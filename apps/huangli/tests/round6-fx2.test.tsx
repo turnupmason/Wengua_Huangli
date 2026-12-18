@@ -80,10 +80,10 @@ describe('新发现 1、2、3：安葬分享', () => {
       }
     });
   }
-  it('详情：已填过世的人的生日，不再写「填了过世的人的生日会自动算进去」；没填照写', () => {
+  it('详情：不写「填了过世的人的生日会自动算进去」这种操作说明（通读 C51）', () => {
     const j = day('anzang', '2026-12-12');
     expect(detailCautions(j, 'anzang', undefined, true).map((c) => c.text).join('')).not.toContain('填了过世的人的生日会自动算进去');
-    expect(detailCautions(j, 'anzang').map((c) => c.text).join('')).toContain('填了过世的人的生日会自动算进去');
+    expect(detailCautions(j, 'anzang').map((c) => c.text).join('')).not.toContain('填了过世的人的生日会自动算进去');
   });
 });
 

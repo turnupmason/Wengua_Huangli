@@ -31,7 +31,7 @@ describe('第六轮 F 区说法', () => {
     expect(p.lines.some((l) => l.startsWith('这天是伏断日'))).toBe(true);
   });
   it('F-22、A-16：「去世的人或孝子属虎的不要用这天」改成照第 6 点说', () => {
-    expect(plainCaution('日冲属虎：亡人或孝子属虎者不用（忌冲亡人命、孝子命）')).toBe('这天冲属虎的人：过世的人属虎的，安葬降一等（填了过世的人的生日会自动算进去）；属虎的孝子当天留意即可');
+    expect(plainCaution('日冲属虎：亡人或孝子属虎者不用（忌冲亡人命、孝子命）')).toBe('这天冲属虎的人：过世的人属虎的，安葬降一等；属虎的孝子当天留意即可');
   });
   it('F-48：个人小事的分享只写冲煞，不点名冲到不去办的家里人', () => {
     expect(chongLine('甲子', { names: ['孩子'], small: true })).toBe('这天冲属马、煞南');
@@ -58,7 +58,7 @@ describe('第六轮 F 区说法', () => {
   });
   it('F-85：搜「成服」有白话说明', () => {
     const r = searchEvents('成服');
-    expect(JSON.stringify(r)).toContain('过世当天或第二天就办');
+    expect(JSON.stringify(r)).toContain('一般过世后第三天');
   });
   it('F-76：过年开市只在含正月初四到初八的月份说', () => {
     expect(hasKaishi('2027-01')).toBe(false);

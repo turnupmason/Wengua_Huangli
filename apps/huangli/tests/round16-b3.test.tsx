@@ -53,9 +53,9 @@ describe('B3-08 同值白虎两天一个说法', () => {
   it('几部书合看是平、因我家降成凶的，黑道日照样「不碍事」，不进不利', () => {
     const p = plainZonghe(z({ tier: '凶', base: '平', why: ['说宜：玉匣记；说忌：无', '黑道'] }));
     expect(p.lines).toContain(BLACK_OK);
-    expect(p.bad.join('')).not.toMatch(/黑道日（不太吉利）/);
+    expect(p.bad.join('')).not.toMatch(/这天是黑道日/);
     const q = plainZonghe(z({ tier: '凶', base: '凶', why: ['说宜：玉匣记；说忌：无', '黑道'] }));
-    expect(q.bad.join('')).toMatch(/黑道日（不太吉利）/);
+    expect(q.bad.join('')).toMatch(/这天是黑道日/); // 通读 B87：不再接「（不太吉利）」
   });
 });
 
@@ -190,8 +190,7 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
   it('「我家」已填的不说「填了我家」', () => expect(s).toMatch(/!zhu && \(!zhuOf\(jia\) \?/));
   it('考试：对方定的照常去，只说一次', () => {
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
-    expect(s).toMatch(/考试、面试定在别的时辰的，按时到场要紧/);
-    expect(s.match(/{tidy\(KAOSHI_AT\)}/g)).toHaveLength(2);
+    expect(s).not.toMatch(/按时到场要紧|出门时间能自己定的/); // 通读 C47：页头一句说清，不说三遍
   });
   it('换店铺、朝向后还停在原来那天', () => expect(s).toMatch(/const keep = !!selected\?\.startsWith\(month\); if \(event !== 'all' && !keep\) setAutoPick\('month'\)/));
 });

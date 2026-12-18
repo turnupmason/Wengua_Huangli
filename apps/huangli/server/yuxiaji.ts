@@ -47,7 +47,7 @@ export { EVENT_LIST, ymd };
 export type { Couple, EventId, Level };
 
 import { aoList, aoMonth, aoMonths, aoTable, aoUse } from './aotou';
-import { eclipseOn, phaseOn } from './astro';
+import { eclipseOn, miemoOf, phaseOn } from './astro';
 
 const GAN = [...'甲乙丙丁戊己庚辛壬癸'];
 const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
@@ -673,7 +673,7 @@ function AO_EVENTS(): EventRule[] {
       miss: (f) => `${f.ganzhi}日无天德月德、益后续世天喜，非黄道日，不在《养子纳婿》所宜之列`,
       extraJi: (f) => (isRenge(f) ? `人隔日（${f.zhi}）：养子纳婿所忌` : null),
       listQuote: `${AO}卷三《养子纳婿》：养子宜天德、月德、天月德合、黄道、益后、续世、六合、天喜；纳婿宜忌与嫁娶同，忌人隔日。`,
-      notes: () => ['入赘（纳婿）请另按「婚嫁」看'],
+      notes: () => ['入赘办婚礼的，日子按「婚嫁」挑'],
     },
     {
       id: 'jiebai', label: '认亲结拜', section: `兄弟结义（${AO}）`, ji: '破',
@@ -898,7 +898,7 @@ export const EVENTS: EventRule[] = [
     notes: (f) => [
       '作灶宜向西南，忌向东北',
       `灶的坐向另有一说（《剋择讲义》）：申子辰寅午戌年灶坐东向西，巳酉丑亥卯未年坐北向南；今年${f.yearZhi}年，${'申子辰寅午戌'.includes(f.yearZhi) ? '坐东向西' : '坐北向南'}`,
-      '只换燃气灶、电磁炉的，古书说的「作灶」指砌砖灶，《剋择讲义》注明燃气灶不算灶，不必另择日',
+      '只换燃气灶（电磁炉同理）的不必另择日：古书说的「作灶」指砌的灶，《剋择讲义》注解本注明「现时瓦斯炉非灶」',
     ],
   },
   {
@@ -1349,7 +1349,15 @@ export const EVENTS: EventRule[] = [
     id: 'shoufeng', label: '受封授职', section: '袭爵受封吉日', ji: '破平收闭',
     list: ganzhiList('甲子，丙寅，丁卯，庚午，丙子，戊寅，甲申，辛卯，癸巳，丁酉，壬午，己亥，庚子，壬寅，癸卯，辛亥，壬子，丁巳，戊午，庚申。'),
     listQuote: '甲子，丙寅，丁卯……戊午，庚申。宜天恩、天德、天赦、岁德、月德、旺、官、民、相、守、天喜，上吉日。忌破、平、收、闭、黑道、荒芜、伏断、灭没、受死、休废、凶败日。',
-    extraJi: (f) => (isFuduan(f) ? '伏断日：袭爵受封所忌' : null),
+    // 1.39.0（D-0034 第 1 条，R-YXJ-2C0-001）：原文所忌的黑道（青龙起例）、受死、休废（正四废）、灭没（真灭没）补算；凶败（十恶大败）已在百事忌里
+    extraJi: (f) => [
+      isFuduan(f) && '伏断日：袭爵受封所忌',
+      // 黑道两套都算：本书建除口诀（建满平收，平收原文已列，这里多出建、满）和通行的青龙起例
+      (dayHuangHei(f).label === '黑道' || '建满'.includes(f.jianchu)) && `黑道日（${dayHuangHei(f).label === '黑道' ? `${dayHuangHei(f).shen}，青龙起例` : `${f.jianchu}日，本书建除口诀`}）：袭爵受封所忌`,
+      SHOUSI[f.monthNo - 1] === f.zhi && '受死日：袭爵受封所忌',
+      isSiFei(f) && `正四废日（${f.ganzhi}）：袭爵受封所忌「休废」`,
+      ((m) => m && `灭没日（${m}）：袭爵受封所忌`)(miemoOf(f)),
+    ].filter((x): x is string => !!x),
   },
   {
     id: 'xingfan', label: '外出经商', section: '商贾兴贩吉日', yi: '成开',
@@ -1558,7 +1566,7 @@ export const EVENTS: EventRule[] = [
       `${YONGJI}逐日大殓吉时：${DALIAN[f.ganzhi].split('').join('、')}时${((b) => (b.length ? `（其中${b.join('、')}时逢丙，《剋择讲义》说入殓忌天兵时）` : ''))(DALIAN[f.ganzhi].split('').filter((z) => GAN[((GAN.indexOf(f.gan) % 5) * 2 + ZHI.indexOf(z)) % 10] === '丙'))}`,
       // 1.29.0（D-0025 第 19 点）
       ...('平收'.includes(f.jianchu) ? [`${f.jianchu}日：入殓不忌平日、收日只是《永吉通书》一说（《剋择讲义》也不列）；几部书合看时《臞仙》说忌，所以等级未必比出殡好`] : []),
-      '官修《协纪辨方书》卷三十五说入殓、成服各有礼制，不问阴阳，只取吉时；过世当天或第二天入殓的照常办，这里给要另挑日子、时辰的人参考',
+      '官修《协纪辨方书》卷三十五说入殓、成服「各有礼制，不问阴阳」，日子照礼俗定，只取吉时；这里给要另挑日子、时辰的人参考',
       // 1.30.0（ZHENGLI 16B-35）：重丧、巳亥那天说一句制化法
       ...(ZHONGSANG[f.monthNo - 1] === f.gan || f.zhi === '巳' || f.zhi === '亥' ? ['《剋择讲义》《永吉通书》都记有制化法：用黄纸朱笔写本月月令四字装小函，入殓时放在棺下，下葬时放在棺上；当天必须入殓的照俗例办'] : []),
     ],
@@ -1906,7 +1914,6 @@ export function d28Hun(f: DayFacts, c: Couple): string[] {
   const xlr = (lm + f.lunarDay - 2) % 6;
   const yangYear = '甲丙戊庚壬'.includes(f.yearGan);
   const G = ['申子辰', '巳酉丑', '寅午戌', '亥卯未'];
-  const sanxiang = G[(G.findIndex((g) => g.includes(f.yearZhi)) + 1) % 4];
   const MX: Record<string, string> = { 子: '卯酉', 午: '卯酉', 卯: '子午', 酉: '子午', 寅: '巳亥', 申: '巳亥', 丑: '辰戌', 未: '辰戌' };
   const HS: Record<string, string> = { 亥子丑: '寅午戌', 寅卯辰: '巳酉丑', 巳午未: '申子辰', 申酉戌: '亥卯未' };
   const sides = ([['新娘', c.bride], ['新郎', c.groom]] as const).filter((x): x is readonly ['新娘' | '新郎', string] => !!x[1]);
@@ -1922,7 +1929,8 @@ export function d28Hun(f: DayFacts, c: Couple): string[] {
     chong6(f.monthZhi, f.zhi) && (KE_GAN[f.gan] === f.monthGanzhi[0] || KE_GAN[f.monthGanzhi[0]] === f.gan) && '这天与本月月建相冲、天干又相克（冲魁月令）：《诹吉便览》说不宜用，只提醒',
     HENGTIAN_FD[f.monthNo - 1].includes(f.xiu) && '这天逢横天伏断（按月看值日星宿）：《禽星易见》说嫁娶忌；只此一书，只提醒',
     f.lunarDay === 1 && '横天朱雀（初一）：《选择求真》考证认为是伪说、屡用无验；这里仍照多部通书算，只附注',
-    !!c.bride && `送亲的人：旧通书按今年（${f.yearZhi}年）说避属${[...sanxiang].map((z) => ANIMAL[z]).join('、')}的；《中华择吉》作者主张按新娘生肖算，避属${[...G[(G.findIndex((g) => g.includes(c.bride!)) + 1) % 4]].map((z) => ANIMAL[z]).join('、')}的，只提醒`,
+    // 1.39.0（D-0034 第 2 条）：几部书都按新娘出生年的三合推（《玉匣记》注「原是女命本生年」，《诹吉便览》「今凡选择多以女命生年三合论」），不按今年太岁
+    !!c.bride && `送亲的人：按新娘的生肖（属${ANIMAL[c.bride]}）算，属${[...G[(G.findIndex((g) => g.includes(c.bride!)) + 1) % 4]].map((z) => ANIMAL[z]).join('、')}的不去送亲，只提醒`,
     ...sides.flatMap(([w, z]) => [
       !hard(z) && MX[z]?.includes(f.zhi) && `这天是属${ANIMAL[z]}的${w}的「命嫌日」（《造命宗镜集》嫁娶歌诀），只提醒`,
       !hard(z) && HS[Object.keys(HS).find((k) => k.includes(z))!].includes(f.zhi) && `这天逢属${ANIMAL[z]}的${w}的「河上翁杀」，只《造命宗镜集》一书这样说，只提醒`,

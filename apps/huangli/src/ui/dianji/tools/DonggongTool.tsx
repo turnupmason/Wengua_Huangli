@@ -313,7 +313,7 @@ export default function DonggongTool() {
                   if (!ms.length) return null;
                   return (
                     <div key={y.yearGz}>
-                      <h4>{tidy(`${y.from.slice(0, 4)}年${y.yongji.grade ? `：「${y.yongji.grade}」` : ''}${y.yongji.sha.length ? `${y.yongji.grade ? '，' : '：'}列了${y.yongji.sha.join('、')}` : ''}`)}</h4>
+                      <h4>{tidy(`${y.from.slice(0, 4)}年${y.yongji.grade ? `：书上标「${y.yongji.grade}」` : ''}${y.yongji.sha.length ? `${y.yongji.grade ? (y.yongji.grade === '不利' ? '，列了' : '，但也列了') : '：书上列了'}${y.yongji.sha.map((x) => x.replace(/剋/g, '克')).join('、')}` : ''}`)}</h4>{/* 通读 A81：标「利」又列年克，说「但也列了」；剋、克统一 */}
                       <ul className="dj-list">{ms.map((m, i) => { const prev = ms[i - 1]; const next = ms[i + 1]; if (m.yongji === null || (prev && prev.monthNo === m.monthNo && prev.yongji === m.yongji)) return null; /* 2026-12-18：冬至前后两段日子相同的合成一行 */ const same = next && next.monthNo === m.monthNo && next.yongji === m.yongji; return <li key={m.from}>{tidy(`${same ? MON[m.monthNo - 1] : monthName(m)}：${yongjiSay(m.yongji)}。`)}</li>; })}</ul>
                     </div>
                   );

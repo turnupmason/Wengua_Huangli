@@ -289,7 +289,8 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
     expect(r.container.querySelectorAll('.leaf-foot details.leaf-foot-why')).toHaveLength(2);
-    expect(txt(r, '.leaf-foot dd')).toMatch(/该吃药、该看病照常/);
+    expect(txt(r, '.leaf-foot dd')).toMatch(/未日各有一句老忌讳/); // 通读 B60：「服药请遵医嘱」在展开里，标题不再说「该看病照常」
+    expect(txt(r, '.leaf-foot dd')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });
   it('H-37：日期框手输越界也提示', async () => {

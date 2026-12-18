@@ -74,6 +74,8 @@ div.pro-warn p { margin: 0; }
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
   /* J-16：核对单一项的依据常常大半页，整行不拆就会把它推到下一页、上一页空出一大块；核对单允许跨页（表头每页重印） */
   .pro-print .print-sheet.ps-check .ps-table tbody tr { break-inside: auto; }
+  /* 通读 A183：行可以跨页，但一段话不拆在两页（时辰格「黑／道」断开） */
+  .pro-print .print-sheet.ps-check .ps-table td p { break-inside: avoid; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */

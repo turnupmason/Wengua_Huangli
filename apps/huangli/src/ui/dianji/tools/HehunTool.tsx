@@ -295,7 +295,7 @@ export default function HehunTool() {
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
             : !f ? '按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看'
             : f.days.length ? '按两人的生肖一天天细看，最近的上吉、次吉日子：'
-            : `往后三年一天天细看，没有上吉、次吉的日子：婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是最近几天「平」的日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
+            : `往后三年一天天细看，没有上吉、次吉的日子：婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (list[0]?.date ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
             <section className="dj-plan">
@@ -322,7 +322,7 @@ export default function HehunTool() {
             <Todo
               items={[
                 ...(married ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
-                ...(incompleteBirth(res) ? [tidy(incompleteBirth(res))] : []),
+                // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 tidy('想看得更细，请懂行的先生看两人完整的八字，看各自最需要哪种五行。'),
               ]}
             />
@@ -355,13 +355,13 @@ export default function HehunTool() {
               <p className="qm-wx is-who">{tidy([<b>女方</b>, WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)])}</p>
               <p>{tidy(res.hubu.text)}</p>
             </More>
-            <More title={married ? '按老法推的婚期（已经结婚的看看就好）' : '更多日子，和书里的月份'}>
+            <More title={married ? '按老法推的婚期' : '更多日子，和书里的月份'}>
               {married && plan}
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
               {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
-              {p.avoidMonths && <><h4 className="dj-h4">每年要避开的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利；按节气算，立春起是正月）"])}</p></>}
+              {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">

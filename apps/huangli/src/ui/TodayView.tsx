@@ -470,7 +470,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
 
 /** 每一项先用白话说明是什么、怎么看（创始人 2026-12-06：「要解释，人都看不懂」）。 */
 const EXPLAIN: Record<string, string> = {
-  zibai: '一白、二黑……九紫九颗星，按年、月、日轮流当值。一白、六白、八白、九紫是吉星，二黑、五黄最凶。修房、动方位时参考。',
+  zibai: '一白、二黑……九紫九颗星，按年、月、日轮流当值。一白、六白、八白、九紫是吉星，二黑、五黄最凶。',
   qinxing: '二十八宿各配一种动物，如「星日马」「虚日鼠」，每天轮一个值日，各有宜忌。',
   huangdao: '一天十二个时辰，每个两小时，各有一位神当值：青龙、明堂、金匮、天德、玉堂、司命为「黄道」吉时，其余为「黑道」。办事挑「大吉」「吉」的时辰。',
   tianmen: '古书说「贵人登天门」的时辰凶神都会躲开，是选时辰的头一件事；同时又犯五不遇这类忌的，就只是一般。白天、夜里各看一位贵人，所以可能有两个时辰。',
@@ -480,7 +480,7 @@ const EXPLAIN: Record<string, string> = {
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
   taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。',
   jinfu: '《玉匣记》金符经的九颗星（妖星、惑星、禾刀、煞贡、直星、卜木、角己、人专、立早）按日轮值，三颗吉星、六颗凶星，主要管修造、嫁娶、开店、上任。和上面的紫白九星不是一回事。',
-  wangxiang: '按五行看这天的日干在这个月是旺、相、休、囚还是死：旺、相是得时，休、囚、死是失时。择日时作参考。',
+  wangxiang: '', // 通读 A38：上面那句已说旺相是什么、怎么看
   suiming: '古人给年份起的雅称，天干、地支各配一名，旧时题字落款常用。',
   dimu: '旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的地名都是古称；「天虫」就是蚕。',
   nayin: '六十甲子两两一组，各配一个五行名，如甲子、乙丑叫「海中金」。旧时用来看年、月、日各属什么五行，和人的生年纳音对照，看相生还是相克。',
@@ -516,7 +516,7 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
     <details className="zl-item">
       <summary>{tidy([!bare && <b>{tidy(SHORT[s.id])}</b>, tidy(s.now)])}</summary>
       <div className="zl-body">
-        <p className="zl-explain">{tidy(EXPLAIN[s.id])}</p>
+        {EXPLAIN[s.id] && <p className="zl-explain">{tidy(EXPLAIN[s.id])}</p>}
         {flat || s.id === 'dimu' ? basis : (
           <details className="zl-hmore">
             <summary>看依据</summary>
@@ -679,7 +679,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   const st = f?.star ? starPlain(f.star) : null;
   // 第五轮 H-02：凶星先说白话「办这几件大事不吉，只作参考」，「一年内家人有灾」这类原话收进「看依据」
   const soft = st && st.good === false ? st.text.match(/^古书说(.+?)碰上它/)?.[1] : '';
-  const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日：古书说这天${soft}不吉。` : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书说', `${st.text}。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
+  const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日，古书说办大事不吉。` /* 通读 A34：几件事列在看依据里，不说两遍 */ : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书说', `${st.text}。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
   const wang = f?.wangxiang && { id: 'wangxiang', title: '旺相', now: explainWangxiang(f.wangxiang) || f.wangxiang, rows: [['这天', f.wangxiang]] as [string, string][], src: '' };
   return (
     <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
@@ -691,8 +691,8 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
             <summary>{tidy("看依据")}</summary>
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
+            <p className="zl-src">{tidy('各时辰的出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。')}</p>
             {items(['tianmen', 'wubuyu', 'jielu']) /* 2026-12-17：方位上面「这天的方位」已有 */}
-            <p className="zl-src">{tidy('出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。')}</p>
           </details>
           <FoldEnd />
         </div>

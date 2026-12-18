@@ -1047,7 +1047,7 @@ export const partnerSay = (ps: { name: string; zheng: boolean; gz: string }[], c
   ].filter(Boolean).join('；')}${z.length ? '；' : '：'}只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。`;
 };
 /** 彭祖百忌先说白话（第六轮 H-35：「未不服药，毒气入肠」先入眼吓人）。 */
-const pengzuShort = (gz: string) => `${gz[0]}日、${gz[1]}日各有一句老忌讳${gz[1] === '未' ? '；该吃药、该看病照常' : ''}`;
+const pengzuShort = (gz: string) => `${gz[0]}日、${gz[1]}日各有一句老忌讳`; // 未日服药那句展开里有「服药请遵医嘱」，标题不再说一遍
 /** 「今天不冲 X」的 X（第六轮 B-09：今日页、选日子页当天黄历同一说法）：只一个人写称呼（属X），一个人没起称呼是「你（属X）」；几个人写「你和家里人」或「『套名』的人」。 */
 export function noChongWho(jia: Jia): string {
   const ppl = familyGz(jia, ymd(new Date()));
@@ -1279,7 +1279,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
-          <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, gentle ? '请避开的一天（点开看）' : '最该避开的一天（点开看）'])}</summary>
+          <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天（点开看）'])}</summary>
           {row('worst', rank.worst, true)}
         </details>
       ) : (

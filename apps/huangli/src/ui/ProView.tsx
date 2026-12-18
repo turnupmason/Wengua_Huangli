@@ -52,7 +52,6 @@ const swapItem = (type: KeTypeId, nvLead: boolean | undefined, itemId: string) =
 // 第五轮 G-37：建除口诀的「黑道」和黄黑道的「黑道」同处出现，写明是另一套叫法
 const proSay = (s: string) => say(
   s
-    .replace(/（填了过世的人的生日会自动算进去）/g, '') // 第六轮回归新发现 2：选日子的操作说明不进日课单、核对单
     .replace(/这里对家里人不利/g, '本单对家里人不利')
     .replace(/这天（满、平、收、建这类日子）算「黑道」；和上面的黄道黑道是两套说法/g, '满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事）')
     .replace(/这天算「黑道」（和上面的黄道黑道是两套说法）/g, '这天也叫「黑道」（与常说的黄道黑道不是一回事）')
@@ -2152,8 +2151,6 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   <p>{tidy(kind === 'client' ? chongNamed(it) : chongLine(it.date))}</p>
                   {kind === 'client' && tsClient(it) && <p>{tidy(tsClient(it))}</p>}
                   {kind === 'master' && jieText(it.date) && <p>{tidy(bjLocal(jieText(it.date), it.date, zone))}</p>}
-                  {/* 1.31.0（D-0027 第 5 条）：定了时辰的，四柱之间互冲互刑只印在核对单 */}
-                  {kind === 'master' && siZhuClash(it.date, normHour(it.hour)) && <p>{tidy(siZhuClash(it.date, normHour(it.hour)))}</p>}
                   {/* 第四轮 G-20：客户单也印交节；第六轮 G-16：没有能用时辰的直说 */}
                   {kind === 'client' && (lateClient(it) ? <p>{tidy(lateClient(it))}</p> : jieClientL(it) && <p>{tidy(jieClientL(it))}</p>)}
                   {kind === 'client' && ztClient(it) && <p>{tidy(ztClient(it))}</p>}
@@ -2180,6 +2177,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                       <>
                         <p>{tidy([levelText(j), " · ", j.jianchu, "日"])}</p>
                         {j.zonghe && <p>{tidy(plainVotes(j.zonghe))}</p>}
+                        {/* 1.31.0（D-0027 第 5 条）：定了时辰的，四柱之间互冲互刑只印在核对单；通读 A183：从窄的农历栏挪到这一栏 */}
+                        {siZhuClash(it.date, normHour(it.hour)) && <p>{tidy(siZhuClash(it.date, normHour(it.hour)))}</p>}
                         {(() => {
                           const who = chongWho(cpl, it.itemId, j.ganzhi);
                           const zh = j.zonghe && plainZonghe(j.zonghe);

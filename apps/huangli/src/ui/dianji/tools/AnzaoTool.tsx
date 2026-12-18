@@ -98,7 +98,8 @@ export default function AnzaoTool() {
           const goodG = gongs(goodOnly);
           // 一句话结论只列短的一边：宜放的方位，或其余要避开的方位（含两说的）
           const avoidG = GONG8.map(([n]) => n).filter((n) => n && !goodG.includes(n));
-          const sayGood = goodG.join('、').length <= avoidG.join('、').length;
+          // 通读 A56：标题只说宜放哪几方（「避开西」会盖住西边偏南那格宜安灶）；灶口和灶位用分号隔开
+          const sayGood = goodG.length > 0;
           const kou = res.yang ? '西' : '南';
           const upcoming = z ? z.chongDays.filter((d) => d >= nowParts().date).slice(0, 3) : [];
           return (
@@ -106,11 +107,11 @@ export default function AnzaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone="ji"
-                head={sayGood ? `灶口朝${kou}，宜放${goodG.join('、')}` : `灶口朝${kou}，避开${avoidG.join('、')}`}
+                head={sayGood ? `灶口朝${kou}；灶宜放在${goodG.join('、')}` : `灶口朝${kou}；${avoidG.join('、')}大多不宜，细看下面的图`}
                 say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。`)}
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
-                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("图上标「不宜」「两说」的格子")}</small></>] : ['宜放的方位', <>{nw(goodG)}<small>{tidy("图上标「宜安灶」的格子")}</small></>],
+                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的格子另有宜有忌，以图为准")}</small></>] : ['宜放的方位', <>{nw(goodG)}</>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
                   ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}。另外${TAIWEI.join('、')}这五种日子，两部书也说不宜安灶`)}</small></> : <>{`${TAIWEI.join('、')}`}<small>{tidy("这五种日子两部书都说不宜安灶；填上女主人出生年，还能看哪些日子要避开")}</small></>],
                 ]}
@@ -154,7 +155,7 @@ export default function AnzaoTool() {
                 </More>
               )}
               <More title="厕所、储物间、水井放哪（老说法）">
-                <p>{tidy(`也是站在房子正中看：厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
+                <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
               </More>
               <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。仅作文化参考。')}</Basis>
             </>

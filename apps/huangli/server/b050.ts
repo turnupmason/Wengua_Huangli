@@ -21,7 +21,7 @@ import KZ24 from './data/B050-24shan.json';
 import S1J from './data/B050-s1-jili.json';
 import S1H from './data/B050-s1-hunyin.json';
 import S2J from './data/B050-s2-jiaqu.json';
-import { BEIJING, eclipseOn, phaseOn } from './astro';
+import { BEIJING, eclipseOn, miemoOf } from './astro';
 import { ANIMAL, CHONG, HUITOU, SANSHA, deShen, isQiWang, pengzu, xingOf, type DayFacts } from './yuxiaji';
 import { cityName, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 
@@ -91,21 +91,7 @@ const bazuo = (grade = '大忌勿用'): Item => ({ name: '正八座日', grade, 
 const BAZUO_EV = new Set<EventId>(['chubin', 'anzang', 'libei', 'pochou', 'gaizang', 'shengji', 'fuzang']);
 
 // ---------------------------------------------------------------- 真灭没、日月食、地空（D-0026 第 3、4 条，16B-25）
-/**
- * 真灭没（书页 632）：朔（初一）逢角、盈（十五）逢牛、上弦与下弦（天文上下弦所在那天）逢虚、望（天文满月所在那天）逢亢、
- * 月尾（小月廿九、大月三十）逢鬼或娄；大月廿九逢鬼、娄不算。月相按办事地日期（server/astro.ts）。
- */
-export function miemoOf(f: DayFacts, zone = BEIJING): string | null {
-  const x = f.xiu;
-  if (f.lunarDay === 1 && x === '角') return '朔日逢角宿';
-  if (f.lunarDay === 15 && x === '牛') return '盈日（十五）逢牛宿';
-  if (f.lunarDay === f.lunarMonthDays && (x === '鬼' || x === '娄')) return `月尾（${f.lunarMonthDays === 30 ? '大月三十' : '小月廿九'}）逢${x}宿`;
-  if (x !== '虚' && x !== '亢') return null;
-  const p = phaseOn(f.date, zone);
-  if (x === '虚' && (p === 1 || p === 3)) return `${p === 1 ? '上弦' : '下弦'}逢虚宿`;
-  if (x === '亢' && p === 2) return '望日（满月）逢亢宿';
-  return null;
-}
+export { miemoOf } from './astro'; // 1.39.0：挪到 astro.ts，《玉匣记》受封也用（yuxiaji 引 b050 会循环）
 /** 日月食（D-0026 第 4 条）：这天办事地能看见的那一次（看不见的不忌）；办事地不在 16 个城市里的，返回 seen:null（只提醒）。 */
 const eclipse = (f: DayFacts, c: B5Ctx) => eclipseOn(f.date, c.zone || BEIJING);
 const eclSay = (f: DayFacts, c: B5Ctx) => eclipse(f, c).filter((e) => e.seen).map((e) => `${e.k}（${cityName(c.zone || BEIJING)}能看见）`).join('、');

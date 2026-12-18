@@ -288,7 +288,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     id: 'shensha',
     title: '吉神宜趋、凶神宜忌',
     now: xj.xiongshen.length ? (xj.jishen.length ? `值日的吉神 ${xj.jishen.length} 位、凶神 ${xj.xiongshen.length} 位。` : `这天值日的只有凶神，${xj.xiongshen.length} 位。`) : `这天值日的都是吉神，没有凶神。`,
-    rows: [['吉神宜趋', xj.jishen.join('、') || '无'], ['凶神宜忌', xj.xiongshen.join('、') || '无']],
+    rows: [...(xj.jishen.length ? [['吉神宜趋', xj.jishen.join('、')]] : []), ...(xj.xiongshen.length ? [['凶神宜忌', xj.xiongshen.join('、')]] : [])] as [string, string][], // 通读 A32：上面一句已说「没有凶神」，表里不再列「无」
     src: '《协纪辨方书》月表（卷二十至三十一）逐日「吉神宜趋」「凶神宜忌」',
   });
 

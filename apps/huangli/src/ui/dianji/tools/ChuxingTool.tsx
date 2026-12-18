@@ -48,12 +48,12 @@ function Compass({ res }: { res: Chuxing }) {
             <div key={f} role="row">
               <b role="rowheader">{tidy(f)}</b>
               <span role="cell"><Tag tone={TONE[t.v]}>{t.v}</Tag></span>
-              <span>{t.why.map(cellSay).map((x, k, all) => <span key={x} className="alm-nw">{x}{k < all.length - 1 ? '、' : ''}</span>) /* 顿号跟前一项，折行不落到行首 */ /* 每一项不拆，格子里不剩「门」一个字 */}</span>
+              <span>{t.why.map(cellSay).map((x) => <span key={x} className="alm-nw" style={{ display: 'block' }}>{x}</span>) /* 通读 A69：一项一行，不用顿号（顿号挂在行尾像话没说完） */ /* 每一项不拆，格子里不剩「门」一个字 */}</span>
             </div>
           );
         })}
       </div>
-      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `已按${res.hour}时出发算。` : ''}「开门」「休门」这类是老书给每个方向排的「门」，三天一换：开、生、休门顺，伤、杜、惊、死门不顺，景门算平。`)}</figcaption>
+      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `已按${res.hour}时出发算。` : ''}`)}{/* 通读 A67：八门是什么，上面「结果里的词」和下面「日家八门」已说 */}</figcaption>
     </figure>
   );
 }
@@ -122,7 +122,7 @@ export default function ChuxingTool() {
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></>],
                   ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
-                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{tidy(mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，这几个时辰出发老书说顺些` : `往${go}去，这几个时辰老书说顺`)}</small></> : <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></>],
+                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{tidy(mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，白天这几个时辰出发老书说顺些` : `往${go}去，白天这几个时辰老书说顺（夜里的见下面十二时辰表）`)}</small></> : <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></>],
                 ]}
               />
               <Todo

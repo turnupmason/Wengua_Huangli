@@ -369,7 +369,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <dt>核心方法</dt><dd>{tidy(b.method)}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">书里的吉日多用干支写（干支是古人给每天的编号，六十天一轮，如「甲子」「庚寅」）。今天是{dayGz(localDate())}日。点表里的干支，就跳到下一个这样的日子看黄历；别的日子是什么干支，在「<a className="dj-inline" href="#/pick">选日子</a>」的<span className="nobr">日历里点那天看。</span></p>}
+        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}书里的吉日多用干支写，今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历。</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}

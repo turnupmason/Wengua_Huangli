@@ -66,7 +66,7 @@ describe('时辰一句结论 hourSay', () => {
     const ny = todayZiliao('2027-01-05', -780).hours.find((h) => h.zhi === '巳')!;
     expect(hourSay(ny)).toContain('9:10 至 11:00');
     expect(hourSay(hour('2031-05-06', '子'))).toContain('0:35 至 01:00 不宜，避开');
-    expect(hourSay(hour('2031-08-08', '子'))).toContain('0:43 至 01:00 很不宜，避开');
+    expect(hourSay(hour('2031-08-08', '子'))).toContain('0:43 至 01:00 别用');
   });
   it('六十日逐时：一句话、不出书名和术语，原因不重复等级，且与等级同向', () => {
     for (let i = 0; i < 60; i++) {
@@ -76,7 +76,7 @@ describe('时辰一句结论 hourSay', () => {
         expect(s.match(/。/g)).toHaveLength(1);
         expect(s.split('：')[1]).not.toMatch(/大吉|次吉|平平/);
         if (jieTag(h) === '交节前，按上月') expect(s).toMatch(/^交节前不用：/);
-        else if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/^(?:\S+ (?:\d+–\d+|\d+ 点到 \d+) 点|交节前不用；\d+:\d+ 至 \d+:00 )(很)?不宜，避开：/);
+        else if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/^(?:\S+ (?:\d+–\d+|\d+ 点到 \d+) 点|交节前不用；\d+:\d+ 至 \d+:00 )(?:不宜，避开|别用)：/);
         else expect(s).not.toMatch(/避开：/);
         expect((s.match(/相犯/g) ?? []).length).toBeLessThanOrEqual(1);
       }

@@ -170,11 +170,14 @@ function DreamTool() {
     zgClose.length ? summary
       : westNames.length ? `西方解梦书认为，梦里的${westNames.slice(0, 3).join('、')}多半反映你最近的心事和处境，不是吉凶预言。`
         : `写出梦里具体见到的东西，比如${examples}；也可以在下面按类别浏览。`;
+  // 通读 A100：上面大字和三张卡已说的几句，下面不再逐字列一遍
+  const topShown = new Set([...(main && !tai ? [main] : []), ...zgClose.filter((e) => !heavy(e) && e !== main).slice(0, 3)]);
+  const closeRest = zgClose.filter((e) => !heavy(e) && !topShown.has(e));
   const zgMore = ready && zgHits.length > 0 && (
-    <More title={zgClose.length ? `《周公解梦》最贴近的 ${zgClose.length} 句` : `《周公解梦》只沾到一个字的 ${zgLoose.length} 句`}>
+    <More title={zgClose.length ? (topShown.size ? `《周公解梦》另外 ${zgClose.length - topShown.size} 句` : `《周公解梦》最贴近的 ${zgClose.length} 句`) : `《周公解梦》只沾到一个字的 ${zgLoose.length} 句`}>
       <p>{tidy('旧时民间梦书，一句七个字：前半是梦里的景象，后半是它预示的事。书是写给男人看的，说到「妻妾」的，可以当作伴侣、家人。')}</p>
       {tai && !zgHits.some((e) => e.ju.includes('妻有孕')) && <p>{tidy('自己梦见怀孕、生孩子，这本书只有「妻有孕」一句，说的是丈夫梦见妻子怀孕。孕期、备孕时做这类梦很常见。')}</p>}
-      {zgClose.some((e) => !heavy(e)) && <ul className="dj-cards">{zgClose.filter((e) => !heavy(e)).map(zgLi)}</ul>}
+      {closeRest.length > 0 && <ul className="dj-cards">{closeRest.map(zgLi)}</ul>}
       {/* 第六轮 I-09：「人死亡」「妻有孕主外私情」这类说得很重的凶句收起来，点开才看，不排在第一眼 */}
       {zgClose.some(heavy) && (
         <details className="dj-about">
