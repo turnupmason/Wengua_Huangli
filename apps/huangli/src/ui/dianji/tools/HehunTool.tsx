@@ -239,12 +239,15 @@ export default function HehunTool() {
           const checking = !free && found === undefined;
           // 小白通读：大字下面那句只数表格里列出来的几项，「1 项相合」在表里找得到（原来连「生日里的忌讳：没有」也算一项相合）
           const LISTED = ['属相合婚', '纳音合婚', '吕才九宫合婚', '八字对看', '配婚年表'];
-          const graded = res.items.filter((i) => LISTED.includes(i.method));
+          // 第八轮 P5（k1 x1 x16 x19）：表里列出「生日里的忌讳（要留意）」那一行时也算一项，项数和表对得上
+          const graded = res.items.filter((i) => LISTED.includes(i.method) || (i.method === '生日里的婚姻忌讳' && i.verdict === '凶'));
           const n = (v: string) => graded.filter((i) => i.verdict === v).length;
           const good = res.level === '上等' || res.level === '中上';
           const item = (m: string) => res.items.find((i) => i.method === m);
           // 2026-12-16：大字只说结论，语气平和；不合的不说「不合」，说以两人相处为重
-          const head = good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
+          // 第八轮 P5（w2 w9 x7）：没有一项「相合」、只是都不冲克的，不说「相合，宜婚」，说平常、可以结婚
+          const plain = good && n('吉') === 0;
+          const head = plain ? `两人八字平常，没有冲克${married ? '' : '，可以结婚'}` : good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
           const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
             const it = item(m);
             if (!it) return null;
@@ -315,7 +318,7 @@ export default function HehunTool() {
             <Answer
               tone={good ? 'ji' : 'ping'}
               head={head}
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
               rows={rows}
             />
             {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}

@@ -200,11 +200,11 @@ describe('R-YXJ-2D0-007 时辰', () => {
 
 describe('R-YXJ-2D0-008 推算', () => {
   it('F33：动工逐日看，有一天到「平」以上才算能动工，给最早那天', { timeout: 120_000 }, () => {
+    // 推算组 C 同做了这一条（okDays 为日期列表，页面按它说「能动工」与最早那天），合并后用 C 的形状
     const a = donggongDays(donggongOf('子', '', undefined, 2027, 1), { shan: '子' });
-    for (const m of a.years[0].months) {
-      if (m.verdict !== '不宜') expect(m.firstOk).toBeTruthy();
-      if (!m.firstOk) expect(m.verdict).toBe('不宜');
-    }
+    const ms = a.years[0].months;
+    expect(ms.every((m) => Array.isArray(m.okDays))).toBe(true);
+    for (const m of ms) for (const d of m.okDays!) expect(['上吉', '次吉', '平']).toContain(z('xiuzao', d, undefined, { shan: '子' }).tier);
   });
   it('P2-2：四维山没选兼向不当选了第一个兼向，整年不判兼向三煞', () => {
     const a = donggongOf('巽', '', undefined, 2029, 1);

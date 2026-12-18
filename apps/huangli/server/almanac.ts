@@ -23,7 +23,7 @@ import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, 
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
-import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf, type DonggongAnswer } from './donggong';
+import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSay';
@@ -879,25 +879,19 @@ function answerDonggong(body: Record<string, unknown>): Answer {
   return { status: 200, body: { ruleset: RULESET_TAG, ...donggongDays(donggongOf(shan, jian, gz || undefined, year as number), { shan, ...(jian ? { jian } : {}), ...(gz ? { gz } : {}) }) } };
 }
 /**
- * 第八轮 F33（D-0035 推荐 A）：「能动工」按逐日看——和选日子「修造起房」同一个等级（zongOf），这个月有一天到「平」以上才算能动工，并给出最早那一天；
- * 整月逐日都不到「平」的，书上看好、平、稍差一律改成「不宜」，写明原因。
+ * 第八轮 D-0035 F33：「哪年哪月动工」每个月再按「选日子 › 修造起房」同一判定逐日算（同 eventMonth 找「最近的好日子」那样），
+ * 记下「平」以上、时段里有能用时辰的日子；页面「能动工」按它算，并给最早那一天。
  */
-export function donggongDays(a: DonggongAnswer, zhu: Zhu): DonggongAnswer {
-  for (const y of a.years)
-    for (const m of y.months) {
-      let ok = 0;
-      let first: { date: string; tier: ZongTier } | undefined;
-      for (let d = m.from; d <= m.to; d = addDays(d, 1)) {
-        const j = judgeAs('xiuzao', d);
-        const t = zongOf('xiuzao', j, j.facts, undefined, zhu).tier;
-        if (TIERS.indexOf(t) > TIERS.indexOf('平')) continue;
-        ok++;
-        first ??= { date: d, tier: t };
-      }
-      m.okDays = ok;
-      if (first) m.firstOk = first;
-      else if (m.verdict !== '不宜') [m.verdict, m.bad] = ['不宜', [...m.bad, '这个月逐日看没有「平」以上的日子（和选日子「修造起房」同一个等级）']];
+export function donggongDays<T extends { years: { months: { from: string; to: string; okDays?: string[] }[] }[] }>(a: T, zhu: Zhu): T {
+  for (const y of a.years) for (const m of y.months) {
+    const ok: string[] = [];
+    for (let d = m.from; d <= m.to; d = addDays(d, 1)) {
+      const j = judgeAs('xiuzao', d);
+      const z = zongOf('xiuzao', j, j.facts, undefined, zhu);
+      if (isGood({ level: j.level, zonghe: z }) && !z.why.includes(NO_HOUR_WHY)) ok.push(d);
     }
+    m.okDays = ok;
+  }
   return a;
 }
 

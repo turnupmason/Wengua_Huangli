@@ -111,11 +111,13 @@ describe('今日分享', () => {
   it('好时辰与今日页「最好」同一挑法：白天的大吉；白天没有才列夜里的并注明（第三轮 C-04、E-03）', () => {
     for (let i = 0; i < 40; i++) {
       const hours = todayZiliao(addDays('2026-12-01', i)).hours;
-      const best = hours.filter((h) => h.verdict === '大吉' && !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-      const day = best.filter((h) => isDayHour(h.zhi)).map((h) => h.zhi);
+      // 第八轮 D2（x6、k14、w9）：白天先按等级挑（大吉→吉→次吉），白天一个都没有才推夜里
+      const ok = hours.filter((h) => !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
+      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && (!d || isDayHour(h.zhi))).map((h) => h.zhi);
+      const want = [lv('大吉', true), lv('吉', true), lv('次吉', true), lv('大吉', false), lv('吉', false), lv('次吉', false)].find((x) => x.length) ?? [];
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
-      expect(got).toEqual(day.length ? day : best.map((h) => h.zhi));
-      if (!day.length && best.length) expect(todayHoursLine(hours)).toMatch(/夜间|清早/); // 第四轮 C-03：全站同一时段说法
+      expect(got).toEqual(want);
+      if (want.length && !want.some(isDayHour)) expect(todayHoursLine(hours)).toMatch(/夜间|清早/); // 第四轮 C-03：全站同一时段说法
     }
     expect(todayShare(leafOf('2026-12-07'), todayZiliao('2026-12-07').hours).ji).not.toContain('诸事不宜');
   });

@@ -8,7 +8,7 @@ import { GUA_TABLE, donggongOf, sanqi } from '../server/donggong';
 import { dayFacts } from '../server/yuxiaji';
 import { xiangzhuOf } from '../server/xiangzhu';
 import { b050Of } from '../server/b050';
-import { answerMember, answerTrial } from '../server/almanac';
+import { answerMember, answerTrial, donggongDays } from '../server/almanac';
 
 const data = (p: string) => JSON.parse(readFileSync(path.resolve('../../docs/sources/data', p), 'utf8'));
 const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -89,7 +89,7 @@ describe('哪年哪月动工页面', () => {
   it('选朝向、生日后列出三年逐月，带去选日子的链接，不漏程序字样', async () => {
     const { vi } = await import('vitest');
     vi.resetModules();
-    vi.doMock('../src/services/api', async (orig) => ({ ...(await orig<object>()), fetchDonggong: async (q: { shan: string; jian?: string; gz?: string; year: number }) => donggongOf(q.shan, q.jian ?? '', q.gz, q.year) }));
+    vi.doMock('../src/services/api', async (orig) => ({ ...(await orig<object>()), fetchDonggong: async (q: { shan: string; jian?: string; gz?: string; year: number }) => donggongDays(donggongOf(q.shan, q.jian ?? '', q.gz, q.year), { shan: q.shan, ...(q.jian ? { jian: q.jian } : {}), ...(q.gz ? { gz: q.gz } : {}) }) })); // 第八轮 F33：和服务器一样带逐日等级
     const { createElement } = await import('react');
     const { fireEvent, render, screen, findByText } = await import('@testing-library/react');
     const { default: DonggongTool } = await import('../src/ui/dianji/tools/DonggongTool');
@@ -103,11 +103,11 @@ describe('哪年哪月动工页面', () => {
     fireEvent.change(screen.getByLabelText(/从哪一年看起/), { target: { value: '2096' } });
     fireEvent.click(screen.getByRole('button', { name: '看年月' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
-    await findByText(box, /修造起房/);
+    await findByText(box, /^选日子 › 修造起房$/); // 第八轮 F33：说明里也提到「修造起房」，只认链接
     const text = box.textContent!;
     expect(text).toContain('2098年');
     expect(text).toMatch(/月(到[^（]+月)?（[^）]*）：(好|平|稍差|不宜)。/); // 2026-12-17：同一原因连着的月份合成「正月到三月（…）」一行
-    expect(text).toMatch(/最近可以动工|现在|都不宜动工/);
+    expect(text).toMatch(/最近能动工的日子：\d{4}年\d+月\d+日|都不宜动工/); // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
     expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);
     vi.doUnmock('../src/services/api');
