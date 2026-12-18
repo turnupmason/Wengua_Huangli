@@ -1001,7 +1001,8 @@ function ChongTop({ f, day, fam, free, onJia, taishen, less = [] }: { f: Almanac
   const [nan, nv] = jiaNames(jia);
   const lead = leadOfJia(jia);
   const other = jia.single ? '' : lead === nan ? nv : lead === nv ? nan : '';
-  const coupleSay = (t: string) => (other && lead ? t.replace(`${other}不主事，留意即可`, `以${lead}为主，${other}当天留意`) : t);
+  // 合并组 F（R5）：chongSay 不再说「X不主事」，正冲另一位是「正冲X（…）：当天留意即可」
+  const coupleSay = (t: string) => (other && lead ? t.replace(`${other}不主事，留意即可`, `以${lead}为主，${other}当天留意`).replace(new RegExp(`(正冲${other}（[^）]*）)：当天留意即可`), `$1：以${lead}为主，${other}当天留意`) : t);
   const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || WEST[f.date.slice(5)] || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
   if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{day}冲属{f.chong}的人。</span>, onJia && <button type="button" onClick={onJia}>填生日，看冲不冲你 ›</button>])}</p>;
   const yr = day === '今天' ? '今年' : '这一年';

@@ -77,7 +77,7 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
     expect(say(r)).toBe('');
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 1 });
-    expect(say(r)).toContain('在上面「按哪一套资料看」里选「我」');
+    expect(say(r)).toContain('在上面「按哪一套资料看」里切换'); // 第八轮 D15-3
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 0 });
     expect(say(r)).toBe('');
