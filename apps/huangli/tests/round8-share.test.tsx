@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { basisOf, eventMonth } from '../server/almanac';
-import { RULESET, ruleChangeSay, sanniangSay, tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
+import { RULESET, sanniangSay, tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { tierTrace, downWhy } from '../src/domain/plain';
 import { leadWhy } from '../src/domain/rank';
 import { say, sayLite } from '../src/domain/say';
@@ -126,7 +126,7 @@ describe('S4、S5 今日分享、称呼', () => {
     expect(shareFam({ name: '（客户）' } as Jia)).toBe('我家');
   });
   it('S5③ 收件人填了我家：落地页冲煞点名「你家」里的人', () => {
-    expect(snapChongLine('titou', '虎', true, '', ['林先生'])).toBe('这天冲属虎的人。按你填的「我家」，林先生属虎，当天留意即可。');
+    expect(snapChongLine('titou', '虎', true, '', '', ['林先生'])).toBe('这天冲属虎的人。按你填的「我家」，林先生属虎，当天留意即可。');
     expect(snapChongLine('titou', '虎', true)).toBe('这天冲属虎的人。');
   });
   it('F37 孩子的事：大人写身份（孩子爸爸、孩子妈妈），不点名字', () => {
@@ -224,11 +224,11 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('男方癸酉命正冲天官（甲子日）')).toBe('这天和新郎的出生年正好相冲，旧书说对他的事业、官运不顺');
     expect(say('女方乙亥命正冲夫星（丙戌日）：书列大忌，只提醒')).toBe('这天和新娘的出生年正好相冲，旧书说对夫妻和睦不顺（官修的书不忌，留意即可）');
     expect(say('《剋择讲义》：这天逢这天（辰日）偏冲女方（丙子年生）的「天嗣」')).not.toContain('这天逢这天');
-    expect(hourBanSay(['按《剋择讲义》看女方的出生年，今年、本月、这天已有寅、子，时辰不要选丑时，否则犯「天嗣绝墓死」', '时辰不要选子时，否则凑成「回头贡杀」'])).toBe('这天时辰不要选丑、子时（按《剋择讲义》看新娘的出生年）');
+    expect(hourBanSay(['按《剋择讲义》看女方的出生年，今年、本月、这天已有寅、子，时辰不要选丑时，否则犯「天嗣绝墓死」', '时辰不要选子时，否则凑成「回头贡杀」'])).toBe('这天时辰不要选丑时（老书说对子嗣不利）、子时（回头贡杀）（按《剋择讲义》看新娘的出生年）'); // 合并组 A／R13-1：同一时辰合一句，名目说白话
     expect(src('domain/almanacShared.ts')).toContain('的新娘这天不太好');
     // T6.2 安床（女方）几条时辰勿取合成一句，看女方的出生年
-    expect(hourBanSay(['时辰不要选戌时，否则犯「孤辰寡宿」', '时辰不要选申时，否则犯「反目」', '时辰不要选丑时，否则犯「夫星绝墓死」'], '女方')).toBe('这天时辰不要选戌、申、丑时（按《剋择讲义》看女方的出生年）');
-    expect(src('ui/PickView.tsx')).toContain("const noteBan = hourBanSay(");
+    expect(hourBanSay(['时辰不要选戌时，否则犯「孤辰寡宿」', '时辰不要选申时，否则犯「反目」', '时辰不要选丑时，否则犯「夫星绝墓死」'], '女方')).toBe('这天时辰不要选戌时（新娘本命的寡宿）、申时（老书说夫妻失和）、丑时（老书说对丈夫不利）（按《剋择讲义》看女方的出生年）');
+    expect(src('ui/PickView.tsx')).toContain("const nv60Ban = hourBanSay("); // 安床那几条在旧俗讲究折叠里合成一句
     // T6.1 时辰避开栏同一部书说两遍
     expect(say('避开申时（15–17 点）：旧说按新娘的出生年不利子嗣（《剋择讲义》），信的避开即可；又古书按新娘的出生年说，这个时辰不宜（《剋择讲义》），避开即可；又申时与新娘的生肖相害（属猪）')).toBe('避开申时（15–17 点）：按《剋择讲义》看新娘的出生年不利；又申时与新娘的生肖相害（属猪）');
   });
@@ -258,7 +258,7 @@ describe('T5、F40 同级排序那一句写日期', () => {
     const fake = (date: string, key: number[]) => ({ date, level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '成', zonghe: { tier: '上吉', key, yes: ['a', 'b', 'c'], no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
     const a = fake('2027-01-14', [0, 1, 3, 1, 0]);
     const b = fake('2027-01-23', [0, 1, 0, 3, 0]);
-    expect(leadWhy(a, [a, b])).toBe('1月23日也是上吉；这一天排前，因为和出生年配合更好');
+    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉（1月23日），1月14日和出生年配合更好，排在前面'); // 合并时用集成分支那一句（同为 F40 a，写出日期、不说「这天」）
   });
 });
 
@@ -276,18 +276,20 @@ describe('X9、U3 分享图折行', () => {
   });
 });
 
-describe('F04 规则变化（显示部分；服务器字段 ruleChange 由组 A 给）', () => {
-  it('详情一句「这天按某月更新的说法从 X 改成 Y，因为…」', () => {
-    expect(ruleChangeSay({ from: '次吉', to: '凶', why: '多算了《董公》一票', month: '2026 年 12 月' })).toBe('这天按2026 年 12 月更新的说法，从「次吉」改成了「凶」，因为多算了《董公》一票。');
-    expect(ruleChangeSay({ from: '凶', to: '凶', why: '', month: '' })).toBe('');
-    expect(ruleChangeSay(undefined)).toBe('');
-    expect(src('ui/PickView.tsx')).toContain('{ruleChangeSay(j.ruleChange) && <p className="alm-why-note">');
-  });
-  it('分享链接带规则集版本 rv、我家标记 j（不签名，旧链接照样核对得上）', () => {
+describe('F04 规则变化（显示部分；服务器 change、/verify ruleChanged 由组 A 给）', () => {
+  it('详情紧跟结论说 change.say，不出版本号', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toContain("q.set('rv', RULESET.version);");
+    expect(s).toContain('{j.change?.say && <p className="alm-why-note">{tidy(j.change.say)}</p>}');
+    expect(s).not.toMatch(/ruleChangeSay|ruleChange/);
+  });
+  it('分享链接只带一个规则集参数 r（签名），落地页按 /verify 的 ruleChanged、change 说规则更新过', () => {
+    const s = src('ui/PickView.tsx');
+    expect(s).toContain("q.set('r', RULESET.version);");
+    expect(s).not.toContain("q.set('rv'");
+    expect(s).toContain('const ruleMoved = !!snapVerify.data?.ruleChanged;');
     expect(s).toContain("q.set('j', zhu.shan && needsHouse(ev) ? '2' : '1');");
-    expect(readFileSync(resolve(__dirname, '../server/shareSign.ts'), 'utf8')).not.toMatch(/'j'|'rv'/); // 组 A 再决定要不要签
+    expect(readFileSync(resolve(__dirname, '../server/shareSign.ts'), 'utf8')).not.toMatch(/'j'/); // j 不签名，只影响落地页那一句
+    expect(src('services/api.ts')).toContain('ruleChanged?: boolean; change?:');
   });
 });
 
@@ -316,7 +318,7 @@ describe('S1 落地页说清是不是按分享人家里的情况算的', () => {
     expect(await screen.findByText(whole(/这是分享的人按自己家里的情况（家里人的出生年）算的/))).toBeTruthy();
   });
   it('旧链接（不带 j）：「分享的人那边算好的结论」，不说「链接没有注明」', async () => {
-    open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&rv=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
+    open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&r=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
   });
 });

@@ -124,10 +124,12 @@ describe('G-64、G-66 此日另有不宜', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   const good = eventMonth('2027-01', 'banjia').days.find(isGood)!;
   it('职业版自定凶日默认勾上；候选日按时辰成了凶的也问、默认勾', () => {
-    expect(buyiOn({}, { custom: true, date: bad.date }, bad)).toBe(true);
+    // 第八轮 K8-3（z6-T5）：职业版默认不勾，家用版照旧默认勾
+    expect(buyiOn({}, { custom: true, date: bad.date }, bad)).toBe(false);
+    expect(buyiOn({ home: true }, { custom: true, date: bad.date }, bad)).toBe(true);
     expect(buyiAsk({ date: good.date }, good)).toBe(false);
     expect(buyiAsk({ date: bad.date, hour: '子时' }, bad)).toBe(true);
-    expect(buyiOn({}, { date: bad.date, hour: '子时' }, bad)).toBe(true);
+    expect(buyiOn({ home: true }, { date: bad.date, hour: '子时' }, bad)).toBe(true);
   });
 });
 
@@ -155,7 +157,7 @@ describe('G-12 单子上的冲煞句点名', () => {
     // 寅日冲猴：女主人 1968 年（戊申）、妈妈都属猴
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.ganzhi[1] === '寅')!;
     const s = chongNamedLine(c, 'banjia', d.date, d.ganzhi, true);
-    expect(s).toMatch(/^冲猴（\S\S）煞北，属猴 .+ 岁者当天宜谨慎；/);
+    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲）煞北，属猴 .+ 岁者当天宜谨慎；/); // 第八轮 R12：两个正冲干支
     expect(s).toContain('女主人（属猴）、家里的妈妈（属猴）当天也留意');
     expect(chongNamedLine(c, 'banjia', d.date, d.ganzhi, false)).not.toContain('妈妈');
   });

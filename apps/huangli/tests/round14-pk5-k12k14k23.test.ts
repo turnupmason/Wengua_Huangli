@@ -11,7 +11,7 @@ import { shareFam, type Jia } from '../src/services/jia';
 import { EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { xzOwners } from '../src/domain/plain';
 import { lateHead } from '../src/domain/rank';
-import { banquetLine, dayShareLines, fixedDay, heedItems, hourHeed, jieLingOf, shareText, type DayShareOpts } from '../src/domain/share';
+import { babyDayHours, banquetLine, dayShareLines, fixedDay, heedItems, hourHeed, jieLingOf, shareText, type DayShareOpts } from '../src/domain/share';
 import { hourWhy, mindOf } from '../src/domain/hourSay';
 import type { ZiliaoHour } from '../src/domain/almanacShared';
 import { sealOf, shareImageContent } from '../src/domain/shareImage';
@@ -110,7 +110,7 @@ describe('K14 分享带时辰：满月酒、宴客带开席一行，和详情页
     it(`满月酒 2026-12-14（${name}）`, () => {
       const o = build('manyue', '2026-12-14', jia);
       if (!isGood(o.judged)) return;
-      const line = banquetLine(o.hours); // 详情页 PickView：{(ev === 'jiaqu' || banquet) && banquetLine(data.hours)}
+      const line = `${banquetLine(o.hours)}${babyDayHours(o.hours, new Set(), o.win)}`; // 详情页 PickView：开席一行；第八轮 X7-2（x19）：满月酒另带白天剃头、拜神的好时辰
       expect(dayShareLines(o).hours).toBe(line);
       expect(shareText(o)).toContain(line);
       expect(imgText(o).img.lines).toContain(line);

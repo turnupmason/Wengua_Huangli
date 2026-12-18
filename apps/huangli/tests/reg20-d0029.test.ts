@@ -24,9 +24,9 @@ const JZ = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'
 describe('H1 做寿材上马杀日在前端统一封顶凶', () => {
   const zhu = { gz: '辛未', shan: '子' };
   const days = eventMonth('2026-12', 'shoumu', undefined, zhu).days as AlmanacJudgedData[];
-  it('12-18 服务器平（仍可用），按生日 1991-06-06 是上马杀日 → 凶，记一条不宜；别的日子不动', () => {
-    // 1.34.0（D-0031）：这天日干休囚、白虎、寅日三条说忌的旧书讲究叠到降一等，服务器次吉→平；仍是可用的日子，上马杀照样压到凶
-    expect(tierOf(days.find((d) => d.date === '2026-12-18')!)).toBe('平');
+  it('12-18 服务器次吉（仍可用），按生日 1991-06-06 是上马杀日 → 凶，记一条不宜；别的日子不动', () => {
+    // 1.34.0（D-0031）时三条说忌的旧书讲究叠到平；1.40.0（D-0035 F03 B）做寿材不动土，只排序不降等，回到次吉；上马杀照样压到凶
+    expect(tierOf(days.find((d) => d.date === '2026-12-18')!)).toBe('次吉');
     const fixed = shangmaFix(days, '1991-06-06', '辛未');
     const d = fixed.find((x) => x.date === '2026-12-18')!;
     expect(tierOf(d)).toBe('凶');
@@ -132,7 +132,8 @@ describe('M2、M4、L10 做寿材、烧灵屋的口吻', () => {
   it('配合小标题：做寿材按本人；烧灵屋不说「安葬降一等」', () => {
     const p = src('src/ui/PickView.tsx');
     expect(p).toMatch(/做寿材、修生基是给在世的人办的，按\$\{jiaWord\}本人的生年看/);
-    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \? '安葬' : ''\}降一等/);
+    // 第八轮 R11-1（z9）：只有安葬、出殡降等（server/xiangzhu.ts WANG_DOWN），烧灵屋、入殓等写「只提醒、不降等」，仍不说「安葬降一等」
+    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \|\| ev === 'chubin' \? `\$\{eventLabel\(ev\)\.replace\(\/（\.\*\$\/, ''\)\}降一等` : '只提醒、不降等'\}/);
   });
 });
 

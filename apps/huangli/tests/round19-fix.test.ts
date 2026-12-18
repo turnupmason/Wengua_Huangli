@@ -35,9 +35,9 @@ const K13: Jia = { name: '张哥家', nanName: '张哥', nvName: '张嫂', birth
 describe('A 规则（仍 1.29.0）', () => {
   it('A1 入宅周堂只提醒、不降等，留意里点名值哪一位（换资料：2027-01 每一天都不因周堂降等）', () => {
     const d = eventMonth('2026-12', 'banjia').days.find((x) => x.date === '2026-12-08')!;
-    // 1.34.0（D-0031）：周堂自己仍不降等；这天另有傍四废日、天牢日，和周堂三条说忌的提醒叠在一起降一等（次吉→平），只这一步
-    expect(d.zonghe!.tier).toBe('平');
-    expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual(['另有 3 条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
+    // 1.34.0（D-0031）时这天三条说忌的提醒叠在一起降一等（次吉→平）；1.40.0（D-0035 F03 B）搬家不动土，只排序不降等，回到次吉
+    expect(d.zonghe!.tier).toBe('次吉');
+    expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual([]);
     expect(d.cautions).toContain('《剋择讲义》：这天入宅周堂值「离」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）');
     for (const x of days('2027-01-01', 31)) expect(has([...b5('banjia', x).down, ...b5('banjia', x).veto], '周堂'), x).toBe(false);
     // 安香周堂（出火）仍降一等
@@ -113,7 +113,8 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
-    expect(pv).toContain("{home && (xz?.notes ?? []).filter((x) => x.startsWith('坐向专忌'))");
+    // 第八轮 F11（D-0035 A）：家用版照印，原词改一句白话、同一天几条合成一句（zxPlain）
+    expect(pv).toContain("{home && zxPlain(xz?.notes ?? [], grave ? '坟'");
   });
   it('10 分享：安葬三丧不连出两行；「《剋择讲义》：」冒号不改逗号', () => {
     const t = shareText(build('anzang', '2026-12-17'));

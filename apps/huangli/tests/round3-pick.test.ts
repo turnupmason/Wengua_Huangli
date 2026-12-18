@@ -148,10 +148,12 @@ describe('F-10 整年降级：未降级时的日子只作参考', () => {
       void plain;
     }
   });
-  it('婚嫁：太岁冲新娘那一年给出原因', () => {
+  it('婚嫁：太岁冲新娘那一年（1.40.0 D-0035 F01 起只提醒、不降等，没有「不算这一条」）', () => {
     const c = { bride: '丑', groom: '寅' };
-    const d = eventMonth('2027-03', 'jiaqu', c).days.find((x) => x.zonghe!.why.some((w) => /太岁冲新娘/.test(w)))!;
-    expect(unYearOf(d, 'jiaqu', undefined, c)?.why.some((w) => /太岁冲新娘/.test(w))).toBe(true);
+    const ds = eventMonth('2027-03', 'jiaqu', c).days;
+    expect(ds.some((x) => x.zonghe!.why.some((w) => /太岁冲新娘/.test(w)))).toBe(false);
+    const d = ds.find((x) => x.cautions.some((w) => /太岁冲新娘/.test(w)))!;
+    expect(unYearOf(d, 'jiaqu', undefined, c)?.why.some((w) => /太岁冲新娘/.test(w)) ?? false).toBe(false);
   });
 });
 

@@ -130,6 +130,8 @@ export function toFanFor(region: Region): (s: string) => string {
       let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
       // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
       if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
+      // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间22时10分）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
+      if (w && w[0] === '北京时间' && w[1].includes('（') && s[i - 1] === '（') w = undefined;
       if (w) {
         out += w[1];
         changed ||= w[0] !== w[1];

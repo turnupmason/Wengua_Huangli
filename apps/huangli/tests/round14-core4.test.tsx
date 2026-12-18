@@ -66,7 +66,7 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     const zg = hit.find((h) => h.name === '张哥')!;
     expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
     expect(f.chongGanzhi).not.toBe('壬戌');
-    expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：古书说最要避开；要一起出面的，可以另挑日子。' /* 第八轮 T3.3：去「只作提醒，不影响日子的等级」 */);
+    expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */
     expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
@@ -295,12 +295,12 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
         }
       expect(off).toEqual([]);
     });
-  // 1.34.0（D-0031）：这天另有两条以上说忌的旧书讲究，上吉降成次吉，仍是这个月最好的一天
-  it('k1 婚嫁 2027-02-21：免费与会员都是次吉', async () => {
+  // 1.34.0（D-0031）曾叠到次吉；1.40.0（D-0035 F01 ③）婚嫁不再叠加，回到上吉，仍是这个月最好的一天
+  it('k1 婚嫁 2027-02-21：免费与会员都是上吉', async () => {
     const a = pickDefaults('jiaqu', K1, TODAY);
     expect(a.couple?.brideGz && a.couple?.groomGz).toBeTruthy();
     const t = await fetchTeaser('2027-02', 'jiaqu', TODAY, a.couple, a.zhu);
-    expect(t.best).toMatchObject({ date: '2027-02-21', tier: '次吉' });
+    expect(t.best).toMatchObject({ date: '2027-02-21', tier: '上吉' });
   });
 });
 

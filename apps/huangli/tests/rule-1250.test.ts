@@ -16,8 +16,8 @@ describe('A-21、F-56：「降一等」就是比不算这一条时低一等', ()
     const two = eventMonth('2026-12', 'banjia', undefined, { gz: '庚子', nv: '壬寅', shan: '子' });
     // 1.28.0（D-0024 第 2 点）：12-12《董公》细判「入宅」不宜记票，几部书合看已是凶（不再升）；加妻子仍不改等级
     // 1.29.0（D-0025 第 14 点）：12-24 逢入宅周堂值刑（《剋择讲义》《永吉》同说）不宜，换同样相合升到次吉的 12-17
-    // 1.34.0（D-0031）：12-17 有五条说忌的旧书讲究，降一等成平（加不加妻子都一样）
-    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-17', '平']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
+    // 1.34.0（D-0031）：12-17 有五条说忌的旧书讲究，降一等成平；1.40.0（D-0035 F03 B）搬家不动土，只排序不降等，回到次吉（加不加妻子都一样）
+    for (const [d, t] of [['2026-12-12', '凶'], ['2026-12-17', '次吉']]) expect([tierOf(day(one, d)), tierOf(day(two, d))], d).toEqual([t, t]);
   });
   it('动土、整年降一等（年克、阴府）：实际等级与「不算这一条时」最多差一等', () => {
     let n = 0;
@@ -134,13 +134,13 @@ describe('第 12 点：订婚也按双方算相刑', () => {
 });
 
 describe('第 13 点：「动土装修」拆成「室内装修」（只看日子）与「破土动工」（照现行）', () => {
-  it('室内装修不看坐向；不填资料时逐日与破土动工相同；旧 id dongtu 仍是破土动工', () => {
+  // 1.40.0（D-0035 F03 D）：室内装修不再借《玉匣记》动土篇算一票，旧书讲究也不叠加降等；别的几部书仍按破土动工那几栏看
+  it('室内装修不看坐向；不填资料时除《玉匣记》一票外几部书与破土动工相同；旧 id dongtu 仍是破土动工', () => {
     expect(NO_SHAN.has('zhuangxiu')).toBe(true);
     const a = eventMonth('2027-03', 'zhuangxiu');
     const b = eventMonth('2027-03', 'dongtu');
-    // 1.34.0（D-0031）：《剋择讲义》白虎日等只对破土动工提醒，两边说忌的旧书讲究条数不同的日子（3/4）等级可以不同；条数相同的逐日相同
-    a.days.forEach((d, i) => { if (d.zonghe!.key[1] === b.days[i].zonghe!.key[1]) expect(d.zonghe!.tier, d.date).toBe(b.days[i].zonghe!.tier); });
-    expect(a.days.filter((d, i) => d.zonghe!.tier !== b.days[i].zonghe!.tier).map((d) => d.date)).toEqual(['2027-03-04']);
+    const rest = (xs: string[]) => xs.filter((x) => x !== '玉匣记');
+    a.days.forEach((d, i) => { expect(rest(d.zonghe!.yes), d.date).toEqual(rest(b.days[i].zonghe!.yes)); expect(rest(d.zonghe!.no), d.date).toEqual(rest(b.days[i].zonghe!.no)); expect([...d.zonghe!.yes, ...d.zonghe!.no]).not.toContain('玉匣记'); });
     const zhu: Zhu = { gz: '庚午', shan: '子' };
     expect(eventMonth('2027-03', 'zhuangxiu', undefined, zhu).usesShan).toBe(false);
     expect(eventMonth('2027-03', 'dongtu', undefined, zhu).usesShan).toBe(true);

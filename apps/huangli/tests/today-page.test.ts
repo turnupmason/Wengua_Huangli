@@ -54,7 +54,7 @@ describe('时辰一句结论 hourSay', () => {
   it('2026-12-07：先一句「几点好不好」，再说原因；黄道判凶、黑道判大吉都点明原因（第三轮 C-16）', () => {
     expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11 点到 1 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
     expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 5–7 点不宜，避开：虽是黄道，但和这天相冲。');
-    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前不用：还算上个月。');
+    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前按上个月算很好：虽是黑道，但有贵人当值，凶神都躲开；只是嫁娶、上任、修造的避开。'); // 第八轮 F20：交节前照写按上个月的好坏
     // 1.23.0（O-01）：这天 10:53 交大雪，巳时（9–11 点）有一部分在交节前，仍属亥月，巳冲亥；D-0021 第 3 点：时冲月建优先，贵人登天门也算凶
     expect(hourSay(hour('2026-12-07', '巳'))).toBe('交节前不用；10:53 至 11:00 不宜，避开：虽有贵人当值，但和这天相克、和这个月相冲。');
     // 冲太岁只忌大事：不再「大吉……大事不用」（n3）
@@ -75,7 +75,7 @@ describe('时辰一句结论 hourSay', () => {
         expect(s).not.toMatch(/《|协纪|月将|阳贵|阴贵|空亡|五不遇|相刑|天罡|河魁|登天门|一天里最好/);
         expect(s.match(/。/g)).toHaveLength(1);
         expect(s.split('：')[1]).not.toMatch(/大吉|次吉|平平/);
-        if (jieTag(h) === '交节前，按上月') expect(s).toMatch(/^交节前不用：/);
+        if (jieTag(h) === '交节前，按上月') expect(s).toMatch(/^交节前按上个月算/); // 第八轮 F20
         else if (['凶', '大凶'].includes(h.verdict)) expect(s).toMatch(/^(?:\S+ (?:\d+–\d+|\d+ 点到 \d+) 点|交节前不用；\d+:\d+ 至 \d+:00 )(?:不宜，避开|别用)：/);
         else expect(s).not.toMatch(/避开：/);
         expect((s.match(/相犯/g) ?? []).length).toBeLessThanOrEqual(1);

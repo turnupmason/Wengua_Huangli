@@ -55,21 +55,19 @@ describe('B2-01、B2-02 只看周末和假日', () => {
 });
 
 describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
-  it('k14：女牛男猪 5/24 太岁冲新娘降一等——分享文字在升降一句说，链接带 tb，落地页照写', () => {
+  // 1.40.0（D-0035 F01 组合 A）：太岁冲新人、归忌对婚嫁只提醒——升降一句不再说太岁冲（不发 tb）；归忌回到「婚嫁不降级」短码 gm；旧链接里的 tb 照旧能解
+  it('k14：女牛男猪 5/24 太岁冲新娘只提醒——升降一句不说，不发 tb', () => {
     const o = opts('jiaqu', '2027-05-24', { bride: '丑', groom: '亥' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).toContain('tb');
-    expect(tierLine(o.judged, { jiaWord: '新人' })).toContain('今年太岁冲新娘');
-    expect(heedFromCodes(s.heedCodes, { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
-    // 分享文字「要留意」里不再说第二遍
-    expect(s.heed).not.toContain('太岁冲新娘');
+    expect(s.heedCodes.split('.')).not.toContain('tb');
+    expect(tierLine(o.judged, { jiaWord: '新人' })).not.toContain('太岁冲新娘');
+    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
-    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级、他书同说，不能用——不再发「婚嫁不降级」短码；旧链接里的 gm 照旧能解
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).not.toContain('gm');
-    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
+    expect(s.heedCodes.split('.')).toContain('gm');
+    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日'))).toBe(false);
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
@@ -80,7 +78,8 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
 
 describe('B2-06d 落地页冲一句说出正冲是哪年生的（分享写「正冲合伙人老王…最要避开」）', () => {
   it('开业 12/18 丙寅日：庚申年生的是正冲', () => {
-    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1920、1980 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。');
+    // 第八轮 R12：两个正冲干支都列（今日页 tkdc 同一份），不列九十岁以上
+    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1980 年）、壬申年（1992 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。');
     // 不给干支、安葬、考试照旧
     expect(snapChongLine('kaiye', '猴')).toBe('这天冲属猴的人；属猴的家人当天留意即可。');
     expect(snapChongLine('kaoshi', '马', true, '甲子')).toBe('这天冲属马的人。');

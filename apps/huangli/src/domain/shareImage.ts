@@ -264,6 +264,8 @@ export function cutNote(s: string): string {
   for (const [a, b] of [['（', '）'], ['(', ')'], ['「', '」'], ['《', '》']]) if (t.lastIndexOf(a) > t.lastIndexOf(b)) t = t.slice(0, t.lastIndexOf(a));
   return `${t.replace(/[\s·，、；：]+$/, '')}…`;
 }
+/** 第八轮 X9-2（k4）：截到 NOTE_MAX 个字时，截断处在括号里的，整个半截括号不印（不留「（虛構」）。 */
+export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return t && n!.length > NOTE_MAX && /（[^）]*$/.test(t) ? t.replace(/\s*（[^）]*$/, '') : t; };
 
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;

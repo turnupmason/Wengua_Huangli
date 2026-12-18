@@ -121,7 +121,7 @@ describe('R35 坐山资料', () => {
   it('造葬日课：竖造未选坐山不能定稿；坟的坐山可以不知道（第五轮 G-24）', () => {
     const c = newCommission('zaozang', '2027-01', new Date('2027-01-01'));
     const ps = finalizeProblems({ ...c, items: ['shuzao', 'anzang'], office: '某某堂', master: '某师傅' });
-    expect(ps).toContain('竖造需要房子的坐山（四维山并选兼向）');
+    expect(ps).toContain('竖造需要房子的坐山（四维山再选兼向或正向）'); // 第八轮 F14
     expect(ps.join()).not.toContain('坟的坐山');
   });
 });

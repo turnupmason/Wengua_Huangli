@@ -257,9 +257,9 @@ describe('第 14、15 条：搬家出火与营造等各事', () => {
     const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 2, 1 + i)).toISOString().slice(0, 10));
     expect(days.some((d) => has(b5('banjia', d).down, '入宅周堂') || has(b5('banjia', d).veto, '入宅周堂'))).toBe(false);
     const d = day('banjia', '2026-12-08');
-    // 1.34.0（D-0031）：周堂自己仍不降等；这天傍四废日、天牢日和周堂三条说忌的提醒叠在一起降一等（次吉→平），why 里只这一行提到周堂
-    expect(d.zonghe!.tier).toBe('平');
-    expect(d.zonghe!.why.filter((w) => w.includes('周堂'))).toEqual(['另有 3 条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
+    // 1.34.0（D-0031）时三条说忌的提醒叠到平；1.40.0（D-0035 F03 B）搬家不动土，叠讲究只排序，回到 1.28.0 的次吉，why 里不提周堂
+    expect(d.zonghe!.tier).toBe('次吉');
+    expect(d.zonghe!.why.filter((w) => w.includes('周堂'))).toEqual([]);
     expect(d.cautions.some((c) => /^《剋择讲义》：这天入宅周堂值「[徙亡耗离刑]」.*只提醒（等级不变）$/.test(c))).toBe(true);
   });
   it('两书相反的只提醒：开池塘开日、装机器平日', () => {

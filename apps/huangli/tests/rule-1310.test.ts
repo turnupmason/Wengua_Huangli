@@ -66,7 +66,9 @@ describe('第 1 条：上册各事忌例表照三级', () => {
   });
   it('嫁娶：归忌、人民离不能用；红纱只季月丑日降一等；往亡（D-0023）、月厌等旧提醒与「吉多可用」类不重复', () => {
     const gj = find((f) => '丑寅子'[(f.monthNo - 1) % 3] === f.zhi);
-    expect(has(b5('jiaqu', gj.date).veto, '归忌日')).toBe(true);
+    // 1.40.0（D-0035 F01 ①、F02 B）：嫁娶归忌回到 D-0023 第 3 点只提醒（1.31.0–1.39.0 不能用）
+    expect(has(b5('jiaqu', gj.date).veto, '归忌日')).toBe(false);
+    expect(b5('jiaqu', gj.date).tips.some((t) => t.startsWith('归忌日：这部书列为嫁娶俗忌'))).toBe(true);
     const hs = find((f) => f.monthNo % 3 === 0 && f.zhi === '丑');
     expect(has(b5('jiaqu', hs.date).down, '红纱')).toBe(true);
     const chou = find((f) => f.monthNo % 3 === 1 && f.zhi === '丑');
@@ -282,7 +284,8 @@ describe('1.31.0 相对 1.30.0：每个变化都由某一类解释（计数）',
       const m = b050Ming(id as EventId, f, undefined, couple);
       const zt = !b.veto.length && b.down.length === 1 && /周堂/.test(b.down[0]);
       // 1.32.0（D-0028）改了两处口径，现行代码不再这样判，按 1.31.0 当时的口径认：Q105 纳婿周堂值夫改只提醒；Q87 忌例表杨公忌改按农历月（旧按节令月）
-      const was131 = id === 'yangzi' && naxuZt(f).zhi === '夫' ? '周堂' : YG_SOLAR[f.monthNo - 1].includes(f.lunarDay) && !YG_SOLAR[Math.abs(f.lunarMonth) - 1].includes(f.lunarDay) ? '剋择三级' : '';
+      // 1.40.0（D-0035 F01 ①）嫁娶归忌改只提醒，1.31.0 时是《剋择讲义》三级「不能用」，这里照当时认
+      const was131 = id === 'yangzi' && naxuZt(f).zhi === '夫' ? '周堂' : (YG_SOLAR[f.monthNo - 1].includes(f.lunarDay) && !YG_SOLAR[Math.abs(f.lunarMonth) - 1].includes(f.lunarDay)) || (id === 'jiaqu' && b.tips.some((t) => t.startsWith('归忌日：'))) ? '剋择三级' : '';
       const r = b.veto.length || b.down.length ? (zt ? '周堂' : '剋择三级') : m.veto.length || m.down.length ? '本命三杀回头贡杀' : was131;
       expect(r, `${id} ${d} ${was}→${now}`).not.toBe('');
       why[r] = (why[r] ?? 0) + 1;

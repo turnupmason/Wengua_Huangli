@@ -50,7 +50,7 @@ describe('第六轮 F 区说法', () => {
     const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] }) as never;
     const s = jieSay([h('子', '大吉'), h('丑', '大吉'), h('亥', '吉', true)]);
     expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22时10分').length).toBe(2);
-    expect(s).toContain('交节以前的子、丑时仍属上个月，不用'); // 第六轮回归 C-20：盘上已标「不用」，不再说「标的大吉」
+    expect(s).toContain('交节以前的子、丑时仍属上个月，按上个月算的好坏见时辰盘，不推荐'); // 第六轮回归 C-20；第八轮 F20：盘上照写按上个月的好坏
     expect(s).not.toContain('大吉」是按')
   });
   it('F-78：破土动工的说明不再以事名开头', () => {
@@ -73,7 +73,7 @@ describe('第六轮 F 区排序与免费预告', () => {
   it('F-17：同级书少的排前，卡上一句说清赢在哪', () => {
     const m = eventMonth('2027-01', 'banjia', undefined, { gz: '辛未' }).days.filter((d) => d.date >= '2027-01-10');
     const r = rankMonth(m);
-    if (r.lead) expect(r.lead).toMatch(/^\d+月\d+日(、\d+月\d+日)?(等 \d+ 天)?也是(上吉|次吉)；这一天排前，因为.+$/); // 第八轮 T5、F40：写出日期
+    if (r.lead) expect(r.lead).toMatch(/^另有 \d+ 天也是(上吉|次吉)（[^）]+），\d+月\d+日.+，排在前面$/); // D-0035 F40（a）：写出另外几天、排前的是哪一天
     const fake = (date: string, key: number[], yes: number) => ({ date, level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '成', zonghe: { tier: '上吉', key, yes: Array(yes).fill('x'), no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
     const c = fake('2027-01-20', [0, 0, 0, 2], 3);
     const d = fake('2027-01-22', [0, 0, 0, 1], 3);
@@ -88,9 +88,9 @@ describe('第六轮 F 区排序与免费预告', () => {
     const a = fake('2027-01-14', [0, 1, 3, 1, 0], 1);
     const b = fake('2027-01-23', [0, 1, 0, 3, 0], 3);
     // 第六轮回归 A-03（第五轮）：两天都没说到坐向的，只说出生年
-    expect(leadWhy(a, [a, b])).toBe(`${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8, 10))}日也是上吉；这一天排前，因为和出生年配合更好`); // 第八轮 T5、F40：写出日期（原断言「另有 1 天也是上吉，这天……排在前面」）
+    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉（1月23日），1月14日和出生年配合更好，排在前面'); // D-0035 F40（a）
     a.zonghe!.xz = { good: ['房子坐向（子山）今年合'], minor: [], veto: [] } as never;
-    expect(leadWhy(a, [a, b])).toBe(`${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8, 10))}日也是上吉；这一天排前，因为和出生年、门的朝向配合更好`); // 第八轮 T5、F40
+    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉（1月23日），1月14日和出生年、门的朝向配合更好，排在前面');
   });
   it('F-86：丧事退一步按先后，俗忌日（除夕、辰日）有别的日子时不排第一', () => {
     const mk = (date: string, c: string[]) => ({ date, level: '忌', cautions: c, zonghe: { tier: '凶', key: [], yes: [], no: ['x'], why: [], unYear: { tier: '平', why: ['房子坐向（子山）今年逢岁破（午年冲子）'] } } }) as unknown as AlmanacJudgedData;

@@ -349,7 +349,8 @@ export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?:
 /** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
 export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);
 /** 核对分享链接（免费）：q 同上，带着 s。 */
-export const verifyLink = (q: string) => postFree<{ ok: boolean }>('/api/almanac/verify', { q }).then((x) => x.ok);
+/** 第八轮 F04：服务器另回 ruleChanged（链接里的规则集版本 r 和现行不同）与这天的 change（落地页说「规则更新过」用）。 */
+export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: boolean; change?: AlmanacJudgedData['change'] }>('/api/almanac/verify', { q });
 /** 房子朝向配日子的免费试用（D-0022 第 30 点）：那一天的依据加那个月最前的五天。 */
 export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
   postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });

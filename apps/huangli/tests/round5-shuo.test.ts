@@ -39,8 +39,9 @@ describe('A 区：说法不打架', () => {
   it('A-13：升了又降，最吉卡两边都说', () => {
     const d = { date: '2026-12-08', level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '定', zonghe: z({ tier: '平', yes: ['协纪辨方书', '鳌头通书', '董公'], no: ['玉匣记'], xz: { cls: '命重', veto: [], minor: ['本命旬空日（甲子旬空戌亥）'], good: ['日支子与本命申三合'], notes: [] } }) } as AlmanacJudgedData;
     const w = bestWhy(d);
-    expect(w).toContain('所以升了一等');
-    expect(w).toContain('所以降了一等');
+    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」
+    expect(w).toMatch(/升一等：/);
+    expect(w).toMatch(/降一等：/);
   });
   it('A-14：各书有名目的事，两部赞成只算次吉，上吉是靠「我家」升的', () => {
     const t = tierTrace({ level: '上吉', zonghe: z({ tier: '上吉', yes: ['协纪辨方书', '鳌头通书'], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙天乙贵人在亥日'], notes: [] } }) });
@@ -78,7 +79,7 @@ describe('C 区：推荐时辰', () => {
   it('A-20、C-08、C-31：交节前的时辰说清不作数；子时写前一天', () => {
     const note = '交节注意：巳时在22时10分交小寒之前，仍属上个月（十一月）';
     const hs = [hour({ zhi: '巳', notes: [note] }), hour({ zhi: '子', range: '23–01点', verdict: '凶', notes: [note.replace('巳', '子')] })];
-    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不用/); // 第六轮回归 C-20
+    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，按上个月算的好坏见时辰盘，不推荐/); // 第六轮回归 C-20；第八轮 F20
     expect(hourLabel(hs[1])).toBe('子时（前一天23点到1点，夜间，交节前，按上月）');
     expect(jieSay([hour({})])).toBe('');
   });

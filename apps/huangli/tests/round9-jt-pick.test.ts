@@ -49,7 +49,7 @@ describe('A-08：页头升降与下面逐条对得上', () => {
   });
   it('婚嫁当天没有冲合、却有婚凶年降等时，「配合」一行不说「没有要降等的不利」', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toMatch(/hunDown\.length \? `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有/);
+    expect(s).toMatch(/hunDown\.length \? `\$\{hunDown\.some\(\(w\) => \/冲\/\.test\(w\)\) \? '' : `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有`\}/); // 第八轮 R13-2：有偏冲的不说「没有冲、合」
   });
 });
 
@@ -151,7 +151,7 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     expect(d.zonghe!.tier).toBe('凶');
     // 1.34.0（D-0031）：不算不利月时几部书合看的「平」又叠说忌的提醒降到凶，和实际一样（退一步不列、不写「相合升一等」）
     expect(tierTrace(d).base).toBe('平');
-    expect(d.zonghe!.unYear!.tier).toBe('凶');
+    expect(d.zonghe!.unYear!.tier).toBe('平'); // 1.40.0（D-0035 F01 ③）：旧讲究对婚嫁不再叠加降等，不算不利月时就是合看的「平」
     // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
     expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
     expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
@@ -172,7 +172,7 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
   it('候选卡、比较、核对单同一函数', async () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
-    expect(out).toBe('（「满」日在《玉匣记》建除口诀里叫「黑道」，但这件事《玉匣记》正取满日，不受影响）');
+    expect(out).toBe('（「满」日在建除里叫「黑道」，但这件事正宜满日，不碍事）'); // 第八轮 T4.5（k6-T4）：不说「正取」
     expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });
@@ -225,7 +225,9 @@ describe('A-08（u3）：婚凶年降一等后相合升回上吉、再羊刃降�
     const t = tierTrace(d, { jiaWord: '你家' });
     expect(t.exact).toBe(true);
     expect(t.steps.join('；')).not.toMatch(/升不上去/);
-    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(3); // 1.34.0（D-0031）：多一步「另有 3 条旧书讲究说这天不宜…降一等成「平」」
-    expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(1);
+    // 1.40.0（D-0035 F01）：婚凶年只提醒、旧讲究不叠加——合看上吉，相合不再往上升，只羊刃降一等成次吉
+    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(1);
+    expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(0);
+    expect(d.zonghe!.tier).toBe('次吉');
   });
 });
