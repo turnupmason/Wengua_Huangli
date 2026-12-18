@@ -523,7 +523,7 @@ export function plainLine(s0: string): string {
   // 某日（神煞）：某事所忌
   if ((m = /^([^：（]+?)日(?:（(.+?)）)?：(.+?)所忌(.*)$/.exec(s))) {
     const extra = m[4] ? cleanup(m[4]) : '';
-    return `这天是${termOf(m[1], m[2])}，${todo(m[3])}${extra}`;
+    return `这天是${termOf(m[1], m[2])}，${m[3] === '原文' ? '古书说这天不宜' : todo(m[3])}${extra}`; // 2026-12-17：「原文所忌」不是事名（原来出「不宜原文」）
   }
   if ((m = /^([^：（]+?)日(?:（(.+?)）)?：忌(.+)$/.exec(s))) return `这天是${termOf(m[1], m[2])}，古书说不宜${m[3]}`;
   if ((m = /^(\S+月)：(.+?)所忌(（.+）)?$/.exec(s))) return `这个月（${m[1]}）古书说不宜${m[2]}${m[3] ?? ''}`;
@@ -664,7 +664,6 @@ export function plainVotes(z: Votes): string {
   return `${who(nb, n, '古书')}说不宜，${y === 1 ? '只有' : ''}${who(yb, y)}说可以`;
 }
 
-const CN = ['零', '一', '两', '三', '四', '五', '六', '七'];
 /** 说到的书都说可以（列表、详情、分享、复制文字同一句）。 */
 export const allYes = (y: number, z: Partial<Votes> = {}) => `说到的 ${dupBook(z) ? y - 1 : y} 部古书都说可以`;
 export const ALL_SEVEN = allYes(6);
@@ -681,12 +680,12 @@ export function plainBooks(z: Votes, tier: string): string {
   const down = ['平', '凶', '大凶'].includes(tier);
   if (!y && !n) return '几部古书都没有明说';
   // 第四轮 A-17：「不宜办，多数书赞成」——赞成什么？说成「古书说可以」；F-86：上吉、次吉都写「都赞成」看不出差别，写上几部
-  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '只有一部书说到，说可以' : allYes(y, z);
-  if (!y) return n === 1 ? '只有一部书说到，说不宜' : '说到的古书都说不宜'; // 第四轮 A-01：只有一部却说「古书都不赞成」
-  if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : `有${CN[n] ?? n}部书不太赞成`;
+  if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '古书说可以' : allYes(y, z);
+  if (!y) return n === 1 ? '古书说不宜' : '说到的古书都说不宜'; // 第四轮 A-01：只有一部却说「古书都不赞成」
+  if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : '也有书不太赞成'; // 2026-12-17 创始人：不报「有一部书」
   // 第四轮 A-12：一样多为什么算凶
   // 1.25.0（A-12，D-0021 第 2 点）：维持从严，写明「一比一按从严」
-  return n === y ? `说可以和说不宜的书一样多${tier === '凶' || tier === '大凶' ? '，稳妥起见算不宜' : ''}` : `多数书说不宜，只有${CN[y] ?? y}部说可以`;
+  return n === y ? `说可以和说不宜的书一样多${tier === '凶' || tier === '大凶' ? '，稳妥起见算不宜' : ''}` : '多数书说不宜';
 }
 /**
  * 第一行。o.why：降等的头一条原因，写进「但另有不利」（第四轮 A-17：「古书都说可以，但和大宝相冲」）；
@@ -701,7 +700,7 @@ export function plainLead(z: Votes, tier: string, o: { why?: string; bad?: numbe
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   // 第六轮 A-15：「都赞成」紧跟「另有不利」读着打架：改说「都说可以」，小不利另见下面逐条
-  else if (o.bad && /^(说到的 \d+ 部古书都说可以|只有一部书说到，说可以)/.test(b)) b = `${b}；只是有些小讲究不太好，见下`; // 2026-12-17：不报数（和下面列的条数对不上）
+  else if (o.bad && /^(说到的 \d+ 部古书都说可以|古书说可以)/.test(b)) b = `${b}；只是有些小讲究不太好，见下`; // 2026-12-17：不报数（和下面列的条数对不上）
   // 2026-12-17：不宜的日子不再说「（另有一处小有利，抵不过，见下）」——下面「✓ 有利」照列
   return `${LEAD_WORD[tier] ?? tier}，${b}`;
 }

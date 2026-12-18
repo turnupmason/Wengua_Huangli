@@ -8,7 +8,7 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
-import { tidy } from './tidy';
+import { setPageCut, tidy } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import './pick.css';
@@ -624,6 +624,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const yearDown = eventReady ? [...new Set(eventData.data!.days.flatMap((d) => [...(d.zonghe?.why ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter(YEAR_DOWN)))] : [];
   // 2026-12-17：页顶已说「这一年整体降一等」的，卡片、列表里只用短称呼，不再整段重说「年克山家……这一条整年都在……」
   const yearCut = (t: string) => (yearDown.length ? t.replace(/房子坐的那一方（大门背后）今年被这一年的年份五行所克（老书叫「年克山家」）|房子坐的那一方今年被这一年的年份五行所克/g, '今年逢「年克山家」').replace(/：这一条整年都在，[^；。]*?都降一等(?:（[^）]*）)?/g, '（整年降一等，见上）') : t);
+  setPageCut(yearDown.length ? yearCut : null); // 当天详情、最吉卡、时辰里也只说短称呼（页顶横幅讲一次）
+  useEffect(() => () => setPageCut(null), []);
   // 两条朝向规则在节气前后交替时，整月都降等，原因要按实际生效日期分开写。
   const directionPeriods = eventReady && !zang && !shanBlock?.length && yearDown.length > 1 && yearDown.every(w => w.startsWith('房子坐向'))
     ? directionYearPeriods(eventData.data!.days) : [];
@@ -1674,7 +1676,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       {/* 2026-12-16 小白通读：几部书怎么计票是给内行看的，折起来；外面只留一句 */}
       <details className="alm-foot">
         <summary>{tidy("结论依据哪几部古书（点开看）")}</summary>
-        {tidy('结论是这几部古书合看的：《玉匣记》《协纪辨方书》《诹吉便览》（和《协纪》同源，算作一部）《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》（收在《选择》卷五）；第八部《剋择讲义》再按每件事查一遍大忌、俗忌，等级可能因此调整。其他通书（如《象吉通书》）的吉日表没有算进来，对照时可能不一样。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。')}
+        {tidy('结论是这几部古书合看的：《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》；第八部《剋择讲义》再按每件事查一遍大忌、俗忌，等级可能因此调整。其他通书（如《象吉通书》）的吉日表没有算进来，对照时可能不一样。月份以节气为界（过了立春才算正月）。择日是传统民俗，只供参考。')}
       </details>
 
       {showBar && (
@@ -2313,7 +2315,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
           {/* 只有一部书说凶、结论仍可办、又不是杨公忌这类老说法的凶日时才宽慰（AI 用户 u1、n5；第三轮 A-08） */}
           {/* 第四轮 A-12：只在次吉以上说，免得「1 比 1 判凶」的日子也读成不用担心 */}
           {/* 第五轮 A-49：只有一部说不宜本来只到「平」，到次吉以上都是靠「我家」升的，不再说「不必太担心」（和「这一条很严」打架） */}
-          {j && ['上吉', '次吉'].includes(tierOf(j)) && j.zonghe?.no.length === 1 && !warns.length && !ygj && <p>{tidy(upped ? `这天只有一部书不赞成，本来只算「平」；${upBy}才升到「${tierOf(j)}」（见上面「为什么」）。` : '这天说可以的书更多，只有一部不赞成，不必太担心。')}</p>}
+          {j && ['上吉', '次吉'].includes(tierOf(j)) && j.zonghe?.no.length === 1 && !warns.length && !ygj && !upped /* 2026-12-17：靠你家升上来的，上面「为什么」已说 */ && <p>{tidy('说可以的书占多数，不必太担心。')}</p>}
           {/* fix16 B3-19（u5）：「我家」已填、只是这件事没按它算（夫妻没选为谁办、婚嫁按选的生肖）的，不说「填了我家」 */}
           {!zhu && (!zhuOf(jia) ? <p>{tidy(["填了「我家」，还会配合家里人的出生年", NO_SHAN.has(ev) || ZANG_EVENTS.has(ev) ? '' : '和房子朝向', "来看。"])}</p> : FOR_WHO.has(ev) ? <p>{tidy('上面「为谁办」选了人，会按那个人的出生年来看。')}</p> : null)}
           {/* 第五轮 A-31：今日页、日历上的宜忌是通用的，不一定列这件事 */}
@@ -2418,13 +2420,13 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
   const no = [...(yxjNo ? [sbName] : []), ...d.books.filter((_, i) => votes[i] === 'no').map(nm)];
   const u = dup ? '票' : '部';
   const tag = (b: AlmanacDuizhao['books'][number], v: string) =>
-    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书，不另算' : '和《协纪辨方书》同源，算作一部') : v === 'yes' ? (b.id === 'quxian' ? '说可以' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说不宜' : `说不宜${lbl}${hitOf(b)}`) : b.id === 'quxian' ? '不算说可以，也不算说不宜' : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : `这天没说到${lbl}`; // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
+    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书，不另算' : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说可以' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说不宜' : `说不宜${lbl}${hitOf(b)}`) : b.id === 'quxian' ? '不好不坏' : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : `这天没说到${lbl}`; // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
   return (
     <section className="alm-duizhao">
       {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
       <details>
       <summary className="alm-basis-title">每部书怎么说<small>{/* 2026-12-17：不报「0 部」，不讲怎么归票 */}{[yes.length ? `${yes.length} ${u}说可以` : '', no.length ? `${no.length} ${u}说不宜` : ''].filter(Boolean).join('、')}<span className="alm-nw">，<Shut t="点开看" /></span></small></summary>
-      <p className="alm-why-note">{tidy(`数下来：说可以的 ${yes.length} ${u}${yes.length ? `（${yes.join(dup ? '、' : '')}）` : ''}，说不宜的 ${no.length} ${u}${no.length ? `（${no.join(dup ? '、' : '')}）` : ''}。`)}</p>
+      {/* 2026-12-17：「数下来：说可以的 N 部……」和标题、逐行标签重复，删 */}
       {!d.mapped && <p className="alm-why-note">{tidy(["「", lbl, "」", tidy('在这几部书的逐日表里找不到对应的说法，下面只列各书这天说宜做、忌做的事。')])}</p>}
       <ul className="alm-books">
         <li>
@@ -2445,7 +2447,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
           <li key={b.id}>
             <p className="alm-row-head">
               <b>{tidy(nm(b))}</b>
-              {b.grade && <span className="alm-tag">这天的等级：{b.grade}</span>}
+              {b.grade && <span className="alm-tag">{tidy(`列为「${b.grade.replace(/（.*）$/, '')}」`)}</span>}
               <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tidy(tag(b, votes[i]))}</span>
             </p>
             {b.note && <p className="alm-src">{tidy(b.note)}</p>}
@@ -2459,7 +2461,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
           </li>
         ))}
       </ul>
-      <p className="alm-src">{tidy(["按节气算，这天是", ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo], "月、", d.ganzhi, "日。《臞仙肘后神枢》只给日子分档：天和、地和、人和当作说可以，天宁、地宁、人宁两边都不算，其余当作说不宜。《董公选择日要览》当天总断为凶的，写作「百事（凶）」。《诹吉便览》是照《协纪辨方书》逐日编的，《协纪》有说法时两部合算一部。"])}</p>
+      <p className="alm-src">{tidy(["按节气算，这天是", ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][d.monthNo], "月、", d.ganzhi, "日。"])}</p>{/* 2026-12-17：《臞仙》分档、《诹吉》合算一部等计票说明不再给用户看 */}
       <FoldEnd />
       </details>
     </section>

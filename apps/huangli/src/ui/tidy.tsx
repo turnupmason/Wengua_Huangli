@@ -8,9 +8,14 @@ const TOKEN = /《[^《》]{1,6}》|[〇一二三四五六七八九]{4}年|[\s\S
 const PUNCT = /^[。，、；：！？…—）」』》〉】)›\s]$/u;
 const OPEN = /^[（「『《〈【(]$/u;
 
+/** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
+let pageCut: ((t: string) => string) | null = null;
+export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
+const say1 = (t: string) => sayLite(pageCut ? pageCut(t) : t);
+
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
-    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? sayLite(x) : x));
+    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x));
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');
@@ -33,7 +38,7 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
     return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{end}</span> : end}</>;
   }
   if (typeof text !== 'string' || text.length < min) return text; // 不是纯文字的原样返回
-  return tidyStr(sayLite(text));
+  return tidyStr(say1(text));
 }
 function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];

@@ -177,7 +177,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       expect(T(r, '.leaf-hours')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
-      expect(T(r, '.zl-say')).toContain('交节前不用，22:10 至 23:00 很好');
+      expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
       expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
       r.unmount();
     }

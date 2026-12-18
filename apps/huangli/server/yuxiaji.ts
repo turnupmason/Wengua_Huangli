@@ -334,7 +334,7 @@ export function baishiJi(f: DayFacts): Warning[] {
   const out: Warning[] = [];
   const lm = Math.abs(f.lunarMonth);
   if (YANGGONG[lm]?.includes(f.lunarDay))
-    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月：《玉匣记》作初二；《协纪辨方书》立成与《象吉通书》卷二十一作初三，《象吉通书》卷二十五又作初二。1.32.0 起只取初三，闰六月同。）通书（象吉、永宁、鳌头）只说杨公忌「忌入宅、分居、归火」，余不忌；专项按《玉匣记》作百事忌。' });
+    out.push({ name: '杨公忌日', quote: '神仙留下十三日，举动须防多损失。一切起造与兴工，不遭火盗定遭凶。婚姻嫁娶亦非宜，不得到头终不吉。（六月：《玉匣记》作初二；《协纪辨方书》立成与《象吉通书》卷二十一作初三，《象吉通书》卷二十五又作初二；这里按初三，闰六月同。）通书（象吉、永宁、鳌头）只说杨公忌「忌入宅、分居、归火」，余不忌；专项按《玉匣记》作百事忌。' });
   if ([5, 14, 23].includes(f.lunarDay)) out.push({ name: '月忌日', quote: '初五十四二十三，年年月月在人间。百事忌。（《永宁通书》只说月忌「忌经商、出行」；专项按《玉匣记》作百事忌。）' });
   const group = Object.keys(SHIE).find((k) => k.includes(f.yearGan))!;
   if (SHIE[group][f.monthNo]?.includes(f.ganzhi)) {

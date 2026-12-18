@@ -1179,7 +1179,7 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
   return (
     <ol className="zl-hours">
       {hours.map((h) => {
-        const more = [...new Set([...h.ref, ...h.other].map(say))].filter(Boolean); // say 清空的（同名目的另一种推法）不列
+        const more = [...new Set([...h.ref, ...h.other].map(say))].filter((x) => x && !/^(值时的星宿|这个时辰轮到的九星)：|别的书不认|《协纪辨方书》不取/.test(x)); // say 清空的（同名目的另一种推法）不列；2026-12-17：只报星名、别的书都不认的也不列
         return (
           <li key={h.zhi}>
             <p className="zl-hhead">
@@ -1237,17 +1237,18 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
   const heedOf = (d: AlmanacJudgedData) => [bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
-  const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) =>
+  const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[], inFold = false) =>
     days.length > 0 && (
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
       <div className={`alm-rank-row is-${kind}${kind === 'best' && tierOf(days[0]) === '平' ? ' is-flat' : ''}`}>
-        <p className="alm-rank-head">
+        {/* 2026-12-17：折叠标题已说「这个月最该避开的一天」，只有一天时卡里不再说一遍 */}
+        {!(inFold && days.length === 1) && <p className="alm-rank-head">
           {/* 第五轮 F-87、F-97：两个月内的不叫「本月」；第五轮 F-72（D-0022）：按等级叫，上吉「最吉」、次吉「本月最好」，第六轮 A-32 未改（维持） */}
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i><span className="sr">：</span>{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
           {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 ? '' : scope}办「{label}」{tidy(kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '的一天（只是「平」；丧事时间紧，这几天相对可用，请和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最好的一天（这段时间没有上吉）')) : gentle ? '古书都不赞成的一天' : '最该避开的一天', 4)}
-        </p>
+        </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}</b>
@@ -1274,14 +1275,14 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
           <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, gentle ? '请避开的一天（点开看）' : '最该避开的一天（点开看）'])}</summary>
-          {row('worst', rank.worst)}
+          {row('worst', rank.worst, true)}
         </details>
       ) : (
         row('worst', rank.worst)
       )}
       <details className="alm-rank-rule">
         <summary>{tidy("点开看怎么比出来的")}</summary>
-        <ul>{RANK_RULE.filter((t) => rank.byDate || !t.startsWith('丧事')) /* 2026-12-17：丧事那条只在丧事页说 */.map((t) => <li key={t}>{tidy(t)}</li>)}<li>{tidy("「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」（两个月以上叫「最好」），只是「平」的叫「相对好一点」。")}</li></ul>
+        <ul>{RANK_RULE.filter((t) => rank.byDate || !t.startsWith('丧事')) /* 2026-12-17：丧事那条只在丧事页说 */.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
       </details>
     </div>
   );

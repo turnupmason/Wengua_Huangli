@@ -1,6 +1,8 @@
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
+/* 2026-12-17：按钮、输入框默认不继承页面字体（候选列表、月份箭头的数字落成 Arial）；:where 不加权重，各处另写的字体照旧 */
+:where(button, input, select, textarea) { font-family: inherit; }
 .app, .app .alm-page {
   --xuan: #f8f5ec; --card: #fffdf7; --leaf: #fffdf9; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, 0.1); --rule-2: rgba(31, 28, 23, 0.18);
   --ji: #226243; --ji-bg: rgba(39, 106, 63, 0.13); --xiong: #9e382c; --xiong-bg: rgba(184, 38, 26, 0.1); --jin: #805713; --zhu: #1d2c28; --zhu-2: #000;

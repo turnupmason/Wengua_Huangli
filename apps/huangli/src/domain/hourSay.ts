@@ -174,6 +174,8 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
       s = h.huang ? `虽是黄道，但${bads || '古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}`;
   }
   // 2026-12-17：交节前已标「交节前不用」，「单看时辰」就只说时辰本身，不再说「还没交节，按上个月算这天不宜」
+  // 跨交节的时辰：结论说的是交节以后那段（「交节前不用；3:40 至 05:00 很不宜」），原因里不再说「还没交节」
+  if (jieTag(h).startsWith('跨交节')) s = s.replace(/[；，、]又?还没交节，按上个月算这天不宜|还没交节，按上个月算这天不宜[；，、]?/g, '');
   if (before && h.bad.some((b) => /^交节前/.test(b))) { const b2 = join2(phrases(h.bad.filter((b) => !/^交节前/.test(b)), BAD, name)); s = `${dao}${goods ? `，${goods}` : ''}${b2 ? `，但${b2}` : ''}`; }
   // 司命黄道入夜不算黄道、按黑道定级（D-0021 第 18 点，C-10）：开头就说清，不说「黑道」免得读成两套
   // 第五轮 C-11、A-37：「司命只管白天」一般人不懂，说成「已入夜，晚上按黑道算」
@@ -212,7 +214,7 @@ const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdic
 export function hourLead(h: ZiliaoHour) {
   const tag = jieTag(h);
   if (tag === '交节前，按上月') return '交节前不用';
-  const when = tag ? `交节前不用，${jieSpan(h)} ` : PERIOD[h.zhi] ?? `${h.zhi}时`;
+  const when = tag ? `交节前不用；${jieSpan(h)} ` : PERIOD[h.zhi] ?? `${h.zhi}时`;
   return `${when}${bigOnly(h) ? '办小事' : ''}${PLAIN[h.verdict] ?? h.verdict}`;
 }
 
