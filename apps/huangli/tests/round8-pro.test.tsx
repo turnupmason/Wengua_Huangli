@@ -289,6 +289,6 @@ describe('页面', () => {
   });
   it('F24（D-0035 A）：已婚两人都填了生日、没选以谁为主，只说「请选一位」', async () => {
     const src = (await import('node:fs')).readFileSync(require.resolve('../src/ui/JiaCard.tsx'), 'utf8');
-    expect(src).toContain("'以谁为主（请选一位）'");
+    expect(src).toContain('以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）'); // 组 D 已做（合并时取 claude/round8 的说法）
   });
 });

@@ -374,7 +374,7 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
 export function yongziHints(xing: string, ming: string, gender: string, lib: ZiLib, yitizi: Set<string>, nannv: NannvData): string[] {
   const out: string[] = [];
   const all = [...xing, ...ming];
-  for (const ch of all) {
+  for (const ch of new Set(all)) { // 第八轮 U10（k1）：姓和名里同一个字出现两次，提示只说一次
     const e = lib.get(ch);
     if (!e) out.push(`「${ch}」未在本字库中查到，不能据此判断能否登记`);
     else if (lib.isFan(ch)) out.push(`「${ch}」是繁体字，本字库对应的规范简化字「${e.z}」`);

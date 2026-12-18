@@ -111,6 +111,8 @@ export interface DgMonth extends DgPart {
   verdict: Verdict;
   /** 《永吉通书》卷八本山本月列的竖造日子（原格，「无」＝书上说无吉）；null＝书上空格。 */
   yongji: string | null;
+  /** 第八轮 D-0035 F33：这个月里按「选日子 › 修造起房」逐日等级是「平」以上、时段里有能用时辰的日子（server/almanac.ts answerDonggong 补上）。 */
+  okDays?: string[];
 }
 export interface DgYear extends DgPart {
   yearGz: string;
@@ -145,13 +147,13 @@ function dayItems(date: string, shan: string, jian: string, gz: string | undefin
   x.minor.forEach((v) => s.add(`m${v}`));
   b.veto.forEach((v) => s.add(`v《剋择讲义》：${v}`));
   b.down.forEach((v) => s.add(`m《剋择讲义》：${v}`));
-  b.notes.forEach((v) => s.add(`n《剋择讲义》：${v}，书说可以制化，只提醒`));
+  b.notes.forEach((v) => s.add(`n《剋择讲义》：${v}，书说可以制化`)); // 第八轮 T12：页面「另有一说」一栏已说明不改标记，不再写「只提醒」
   b.tips.forEach((v) => s.add(`n《剋择讲义》：${v}`));
   for (const n of x.notes) {
     const t = TIP.exec(n);
     if (t) {
       // 本命座年、月两层另算（日柱那一层并进同一个名字，交集会丢）
-      for (const k of splitTop(t[1])) if (!k.startsWith('本命座')) s.add(`${t[2] === '：只提醒' ? 'n' : 'c'}坐山另有${PLAIN_TIP[k] ?? k}（${t[2] === '：只提醒' ? '只提醒' : '《地理正义铅弹子砂水要诀》'}）`);
+      for (const k of splitTop(t[1])) if (!k.startsWith('本命座')) s.add(`${t[2] === '：只提醒' ? 'n' : 'c'}坐山另有${PLAIN_TIP[k] ?? k}${t[2] === '：只提醒' ? '' : '（《地理正义铅弹子砂水要诀》）'}`);
     } else if (n.startsWith('紫白到坐山')) {
       const good = n.includes('排在前面');
       s.add(`${good ? 'g' : 'c'}${n.replace(/。《地理正义铅弹子砂水要诀》说.*$/, '')}（《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶）`);
@@ -193,7 +195,8 @@ export function donggongOf(shan: string, jian: string, gz: string | undefined, y
     if (!s || s.monthGz !== f.monthGanzhi || s.yearGz !== f.yearGanzhi || s.part !== part) segs.push((s = { yearGz: f.yearGanzhi, monthGz: f.monthGanzhi, monthNo: f.monthNo, part, days: [], sets: [], jie: [] }));
     if (s.jie[s.jie.length - 1]?.jie !== jie) s.jie.push({ from: d, jie });
     s.days.push(d);
-    s.sets.push(dayItems(d, shan, key, gz));
+    // 第八轮 P2（z14-B1）：没选兼向就不按兼向判（选日子同样不传）；key 只用来查《永吉》表
+    s.sets.push(dayItems(d, shan, jian, gz));
   }
   // 子月冬至前后一样就并成一段
   for (let i = segs.length - 1; i > 0; i--) {

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { dreamSummary, matchZhougong, zgKey, zgPlain, ZG_TONGYI, ZG_UNCLEAR, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, dreamSummary, matchZhougong, zgKey, zgPlain, ZG_TONGYI, ZG_UNCLEAR, type ZhougongEntry } from '../src/domain/dream';
 import { BOOKS } from '../src/domain/dianjiBooks';
 
 const d = JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong.json'), 'utf8')) as {
@@ -58,10 +58,13 @@ describe('周公解梦：按梦象匹配', () => {
     expect(r).not.toContain('日月落忧没父母');
   });
   it('梦见金鱼跳进怀里：入怀的胎梦条目在前，鱼的条目也列出', () => {
-    const r = hit('梦见金鱼跳进怀里');
-    expect(r.slice(0, 6)).toEqual(expect.arrayContaining(['星入怀主生贵子', '蛇入怀中生贵子', '鹤入怀中生贵子', '燕飞入怀妻贵子']));
-    expect(r).toContain('日入怀贵子月女');
-    expect(r.length).toBeLessThanOrEqual(8);
+    // 第八轮 P4（x5-B3）：入怀的句子也看句中别的东西——日、星、蛇、鹤入怀说的是别的东西入怀，不算贴近（原断言把它们排在前 6 句，按此改）
+    const es = matchZhougong(all, '梦见金鱼跳进怀里');
+    const close = es.filter((e) => !LOOSE.has(e)).map((e) => e.ju);
+    expect(close).not.toEqual(expect.arrayContaining(['星入怀主生贵子']));
+    expect(close).not.toContain('日入怀贵子月女');
+    expect(close.some((j) => j.includes('鱼'))).toBe(true);
+    expect(es.length).toBeLessThanOrEqual(8);
   });
   it('梦见下大雨：带雨的列出；梦里没有狂风、阴暗的，「狂风大雨人死亡」「阴雨晦暗」不列（第四轮 I-01）', () => {
     const r = hit('梦见下大雨');
@@ -135,7 +138,8 @@ describe('周公解梦：第三轮试用', () => {
   });
   it('总评给一句结论；西方条目名被包含的只说一次（第四轮 I-02 I-41）', () => {
     const r = matchZhougong(all, '梦见一条蛇');
-    expect(dreamSummary(r, ['蛇'])).toMatch(/^按《周公解梦》，大体是好兆头（对上 \d 句：吉 \d、凶 \d）；西方解梦书认为，梦里的蛇多半反映你最近的心事和处境，不是吉凶预言。$/);
+    // 第八轮 P4：只有「蛇」一样东西、老书吉凶两说的，直说有吉有凶（原断言「大体是好兆头」按此改）
+    expect(dreamSummary(r, ['蛇'], '梦见一条蛇')).toMatch(/^按《周公解梦》，老书说「蛇」有吉有凶，好坏都有，不必当真（对上 \d 句：吉 \d、凶 \d）；西方解梦书认为，梦里的蛇多半反映你最近的心事和处境，不是吉凶预言。$/);
     expect(dreamSummary([], [])).toBe('《周公解梦》里没有直接对上的句子。');
     expect(dreamSummary([], ['牙齿脱落', '考试', '牙齿'])).toContain('梦里的牙齿脱落、考试多半');
   });

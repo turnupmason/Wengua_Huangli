@@ -51,7 +51,7 @@ export default function WenchangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="填学生的生日（「我家」里填了孩子的可以直接点），看书桌放哪一边、哪几天哪个钟点有好兆头；填了考试日子，顺便看看那天。"
-        note="文昌位按孩子出生那年定，立春前出生的算上一年。"
+        note="文昌位按学生出生那年定，立春前出生的算上一年。"
       >
         {kids.length > 0 && (
           <p className="alm-place-pick pro-wide">
@@ -69,6 +69,11 @@ export default function WenchangTool() {
           const days = nextZhiDays(m.zhi, now.date);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;
+          // 第八轮 P8（n2-B2 x5-B4）：文昌时辰落在夜里（亥、子、丑、寅，21 点到早 5 点）的，直说用不上，白天按日子办
+          const night = '亥子丑寅'.includes(m.zhi);
+          // 第八轮 P8（k16-B3 z1-T4）：不是从「我家」点的孩子、生日在 18 年前的，是考生自己，不叫「孩子」
+          const adult = !ran.who && ran.birth <= `${Number(now.date.slice(0, 4)) - 18}${now.date.slice(4)}`;
+          const kidWord = adult ? '考生' : '孩子';
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -76,17 +81,17 @@ export default function WenchangTool() {
               <Answer
                 tone="ji"
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
-                say={tidy(`老书说文昌星管读书、考试，方位按孩子出生那年定，罗盘上叫「${m.zhi}」位。`)}
+                say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
                   ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
-                  ['挑时辰', `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
+                  ['挑时辰', night ? <>{`${ZHI_HOUR[m.zhi]}（${m.zhi}时）`}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
                   ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>{tidy(`逢「${m.zhi}」的好兆头日子，安心去考`)}</small></> : <>{`${md(exam.date)}是平常日子`}<small>{tidy("不是文昌日也不要紧，照常发挥就好")}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo
                 items={[
-                  tidy(`站在家里或孩子房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
-                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子，${ZHI_HOUR[m.zhi]}去办。`),
+                  tidy(`站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
+                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子${night ? '，白天照常的时间去办' : `，${ZHI_HOUR[m.zhi]}去办`}。`),
                   '考试、上课的时间是学校定的，改不了也没关系。',
                 ]}
               />

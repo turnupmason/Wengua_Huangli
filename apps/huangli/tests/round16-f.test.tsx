@@ -118,7 +118,8 @@ describe('假日短名（F-12，与 U-8 同类）', () => {
     const tw = (d: string) => holidayShort(holidayOf(d, 'tw')!);
     expect(tw('2026-12-25')).toBe('行宪');
     expect(tw('2027-01-01')).toBe('开国');
-    expect(tw('2027-02-27')).toBe('和平');
+    expect(tw('2027-02-28')).toBe('和平');
+    expect(tw('2027-02-27')).toBe('连假'); // 第八轮 D13：连假里的周六不挂纪念日名
     expect(tw('2027-02-07')).toBe('春节');
   });
   it('各地：不截成读不通的半截（农历新、耶稣受、香港特、马丁·），最多三个字', () => {
