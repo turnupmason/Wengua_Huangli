@@ -4,6 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { LATE_RE, TIERS, chongWang, compareZonghe, isGood, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
+import { zhengOf } from './leafExplain';
 import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 第八轮 X5-3（z5）：说到的书只有一部（下面「每部书怎么说」写「1 部说可以」）时，不说「古书都说可以」，说「只有《某书》说到，说可以」（同日课单）。 */
@@ -208,7 +209,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
-      if (first?.notTop && first.of(d) === 0 && first.of(b) > 0) return { date: d.date, why: `「${tierOf(d)}」，但${lossOf(first, d).replace(/安(床|灶)排后/, '不当最吉')}` };
+      if (first?.notTop && first.of(d) <= 0 && first.of(b) > 0) return { date: d.date, why: `「${tierOf(d)}」，但${lossOf(first, d).replace(/安(床|灶)排后/, '不当最吉')}` };
       if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
       if (first && first.of(d) !== first.of(b)) return { date: d.date, why: `同为${tierOf(d)}，但${lossOf(first, d)}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
@@ -229,6 +230,8 @@ function backWhy(d: AlmanacJudgedData): string {
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
     ...dayTags(d).filter((t) => !/^(忌回家的日子|忌搬家的日子|往亡|气往亡)/.test(t)).map((t) => t.replace(/，.*$/, '')),
     minnanJiR(c) && '闽台通书另列的嫁娶忌',
+    // 1.40.0（D-0035 F30、F08）：冲主事人、本命日、安床冲夫妻另一位，同级排后（server/almanac.ts xzBack 给出原因）
+    ...(d.zonghe?.back ?? []),
   ].filter(Boolean);
   return [late && `这天${late.replace(/^这天/, '')}`, xs.length && `这天逢${xs.join('、')}`].filter(Boolean).join('；');
 }
@@ -238,6 +241,11 @@ const minnanJiR = (c: string[]) => c.some((x) => /《剋择讲义》列为(大�
 /** notTop：这一项是 0 的，有别的好日子时也不当第一张（D-0023 第 10 点：家有孕妇，胎神在床月份的安床「同级排后、不当最吉」；第七轮 C12，k1）。 */
 /** loss 可按天说（1.28.0：日胎神在床只排后、月胎神不当最吉，说法不同；src/domain/taishen.ts taishenPrefer）。 */
 export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string | ((d: AlmanacJudgedData) => string); notTop?: boolean };
+/**
+ * 合伙人勾了「也避开」（第八轮 F10，D-0035 推荐 B）：正冲合伙人（天克地冲）的日子同级排后（等级不变）。合伙人只存本机，所以排序在页面这边做，
+ * 选日子开业、签约把它当 rankMonth 的 first 传进来。gz：合伙人出生年干支。
+ */
+export const partnerPrefer = (name: string, gz: string): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天正冲合伙人${name}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
 const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>
@@ -259,7 +267,7 @@ export function kidOrder<T extends AlmanacJudgedData>(days: T[], from: string, s
   return days.filter((d) => d.date >= from && d.date <= until && isGood(d) && !noHourDay(d)).sort((a, b) => Number(tierOf(a) === '平') - Number(tierOf(b) === '平') || (a.date < b.date ? -1 : 1));
 }
 /** kidFrom：宝宝的事从满月（百日）那天起按远近排（kidOrder）。 */
-export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string; soon?: (d: AlmanacJudgedData) => boolean } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean; lead?: string; skipped?: string } {
+export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer, opts: { owners?: Record<string, string>; single?: boolean; jiaWord?: string; byDate?: boolean; kidFrom?: string; kidLabel?: string; today?: string } = {}): { best: AlmanacJudgedData[]; worst: AlmanacJudgedData[]; behind: { date: string; why: string }[]; byDate?: boolean; lead?: string; skipped?: string } {
   const cmp = compareWith(first);
   const eq = (a: AlmanacJudgedData, b: AlmanacJudgedData) => same(a, b) && (!first || first.of(a) === first.of(b));
   // 1.26.0（D-0022 第 1 点）：交节当天没有能用的时辰的，不当最吉、本月最好
@@ -273,7 +281,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   }
   if (opts.byDate) {
     // 1.27.0（D-0023 第 6、11 点）：冲过世的人、逢俗忌（除夕初一、辰日、寅日）的，有别的日子时不当第一张
-    const near = nearFirst(good, opts.soon);
+    const near = nearFirst(good, opts.today);
     const last = bad[bad.length - 1];
     const md0 = near[0] ? `${Number(near[0].date.slice(5, 7))}月${Number(near[0].date.slice(8))}日` : '';
     const why = (d: AlmanacJudgedData) =>

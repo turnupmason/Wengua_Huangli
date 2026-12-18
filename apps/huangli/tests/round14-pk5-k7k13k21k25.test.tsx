@@ -59,15 +59,17 @@ describe('K13（x2、x18）：往亡、气往亡已降一等的，列表小标�
   });
 });
 
-describe('K25（k14）：太岁冲新人已降一等，「太岁冲命最凶」不再另说一遍', () => {
+// 1.40.0（D-0035 F01 组合 A、第八轮 R13-2）：太岁冲新人改只提醒，和《选择求真》「太岁冲命最凶」合成一句（服务器只给一句）
+describe('K25（k14）：太岁冲新人只说一句，「太岁冲命最凶」不再另说一遍', () => {
   const couple: Couple = { bride: '丑', groom: '亥', brideGz: '丁丑', groomGz: '乙亥' };
   // 原资料 k14「我们俩」以妻子为主；换资料：以丈夫为主、不填我家只选生肖带干支
   for (const [name, zhu] of [['以妻子为主', { gz: '丁丑', nv: '乙亥' }], ['以丈夫为主', { gz: '乙亥', nv: '丁丑' }], ['不填我家', undefined]] as [string, Zhu | undefined][])
     for (const d of ['2027-05-24', '2027-06-16'])
       it(`婚嫁 ${d}：${name}`, () => {
         const j = day('jiaqu', d, couple, zhu);
-        expect(j.zonghe!.why.some((w) => /太岁冲新娘的生肖.*降一等$/.test(w))).toBe(true);
-        expect(j.cautions.some((c) => c.includes('太岁冲命最凶'))).toBe(true); // 服务器照旧给
+        expect(j.zonghe!.why.some((w) => /太岁冲新娘的生肖/.test(w))).toBe(false);
+        expect(j.cautions.filter((c) => c.includes('太岁冲新娘'))).toEqual(['今年（未年）太岁冲新娘的生肖（属牛，《选择求真》也这么说），只提醒（等级不变）']);
+        expect(j.cautions.some((c) => c.includes('太岁冲命最凶'))).toBe(false);
         const t = detailCautions(j, 'jiaqu').map((c) => c.text).join('；');
         expect(t).not.toContain('太岁冲命最凶');
       });

@@ -9,7 +9,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { searchEvents } from '../src/domain/eventSearch';
 import { searchHints } from '../src/domain/dianji';
 import { cleanText } from '../src/domain/dianjiClean';
-import { nearFirst, sangSoon, tipName, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { nearFirst, tipName, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { dayTags, leadWhy, oneBook, rankMonth } from '../src/domain/rank';
 import { suOnce, splitWhy, nightUse, PickView } from '../src/ui/PickView';
 import { noteCut, wrapRows, NOTE_MAX } from '../src/domain/shareImage';
@@ -89,14 +89,16 @@ describe('U14：降等理由点名「女方槟榔杀月」，不截成「这个�
 const J = (date: string, tier: string, cautions: string[] = [], extra: Partial<AlmanacJudgedData> = {}) => ({ date, level: '吉', reasons: [], cautions, ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '成', zonghe: { tier, key: [0, 0, 0, 1], yes: ['玉匣记', '协纪辨方书'], no: [], dengdi: null, why: [] }, ...extra }) as unknown as AlmanacJudgedData;
 
 describe('R11-2（D-0035 F16）：入殓、出殡三天内的俗忌日不让', () => {
-  const a = J('2026-12-18', '次吉', ['寅日：彭祖百忌说「寅不祭祀」，留意（只提醒，等级不变）']);
-  const b = J('2026-12-23', '次吉');
+  const C = ['寅日：彭祖百忌说「寅不祭祀」，留意（只提醒，等级不变）'];
+  const a = J('2026-12-18', '次吉', C, { soon: 3 }); // 服务器给入殓、出殡带 soon=3（SOON_SANG）
+  const b = J('2026-12-23', '次吉', [], { soon: 3 });
+  const a0 = J('2026-12-18', '次吉', C); // 安葬：不带 soon
   it('入殓：今天的寅日照排第一；安葬照旧让开', () => {
-    expect(nearFirst([a, b], sangSoon('rulian', '2026-12-18'))[0].date).toBe('2026-12-18');
-    expect(nearFirst([a, b], sangSoon('chubin', '2026-12-16'))[0].date).toBe('2026-12-18'); // 后天也算
-    expect(nearFirst([a, b], sangSoon('chubin', '2026-12-15'))[0].date).toBe('2026-12-23'); // 三天以外照旧让开
-    expect(nearFirst([a, b], sangSoon('anzang', '2026-12-18'))[0].date).toBe('2026-12-23');
-    expect(rankMonth([a, b], true, undefined, { byDate: true, soon: sangSoon('rulian', '2026-12-18') }).best[0].date).toBe('2026-12-18');
+    expect(nearFirst([a, b], '2026-12-18')[0].date).toBe('2026-12-18');
+    expect(nearFirst([a, b], '2026-12-16')[0].date).toBe('2026-12-18'); // 后天也算
+    expect(nearFirst([a, b], '2026-12-15')[0].date).toBe('2026-12-23'); // 三天以外照旧让开
+    expect(nearFirst([a0, b], '2026-12-18')[0].date).toBe('2026-12-23');
+    expect(rankMonth([a, b], true, undefined, { byDate: true, today: '2026-12-18' }).best[0].date).toBe('2026-12-18');
   });
 });
 

@@ -490,6 +490,10 @@ export function plainLine(s0: string): string {
   // fix16 C2-18：债木日 1.8.0 定只提醒（ZHENGLI R28）；cleanup 把「只作提醒」删了，读着像忌了还照排，写明等级不变
   // 第十二轮回归 j2-2：1.29.0 起《剋择讲义》安门的灭门、争讼已算进等级，债木仍照 R28 只提醒（D-0025 第 15 条没点名债木）
   if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变';
+  // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人、新人六害改只提醒（服务器 coupleChecks tips）
+  if ((m = /^今年（(.)年）是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）是属${m[2]}${m[3]}的婚凶年（合婚${m[4] ? `、${m[4]}` : ''}的说法），这里只是提醒，同样等级的日子排在后面`;
+  if ((m = /^今年（(.)年）太岁冲(新郎|新娘)的生肖（(属.)(?:，《选择求真》也这么说)?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）太岁冲${m[2]}（${m[3]}），这里只是提醒，同样等级的日子排在后面`;
+  if ((m = /^这天与(新郎|新娘)的生肖相害（\S\S六害，(属.)）(?:，只提醒（等级不变）)?$/.exec(s))) return `这天和${m[1]}（${m[2]}）的生肖相害，这里只是提醒，同样等级的日子排在后面`;
   // 两句判语用「；」连在一起时，各自译
   if (s.includes('；')) {
     const parts = s.split('；');
@@ -604,7 +608,7 @@ export function plainLine(s0: string): string {
   if ((m = /^(大月|小月)(\S+?)，值门光星$/.exec(s))) return `这天（${m[1]}${m[2]}）值门光星，古书说宜安门`;
   if ((m = /^(\S)为(女方|男方)本命（(\S)）羊刃：《选择求真》称四柱切忌多见$/.exec(s))) return `${m[1]}是${WHO[m[2]]}出生年天干（${m[3]}）的「羊刃」（古书说不吉），《选择求真》说年、月、日、时里最好不要多见`;
   if ((m = /^《剋择讲义》六十女：年月日(\S+?)全，犯(\S+?)女(\S+?)（(.+?)）$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天的地支凑齐了${m[1].split('').join('、')}，犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
-  if ((m = /^《剋择讲义》六十女：年月日已有(\S+?)，(\S+?)女(\S+?)——时辰勿取(\S)时$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天已有${m[1].split('').join('、')}，时辰不要选${m[4]}时，否则犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
+  if ((m = /^《剋择讲义》六十女：年月日已有(\S+?)，(\S+?)女(\S+?)——时辰勿取(\S)时(?:（只提醒）)?$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天已有${m[1].split('').join('、')}，时辰不要选${m[4]}时，否则犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
   if ((m = /^女命(勾绞|当梁)日（(属.)忌(\S)日）$/.exec(s))) return `按女方生肖（${m[2]}），这天（${m[3]}日）是「${m[1]}日」，古书说不宜嫁娶`;
   if (s.startsWith('女命行嫁大利月出《玉匣记》')) return DALIYUE_NOTE.replace(/。$/, '');
   if ((m = /^岁破日（日支(\S)冲太岁(\S)）$/.exec(s))) return `这天是岁破日（这天的${m[1]}和今年的太岁${m[2]}相冲），古书说诸事不宜`;
@@ -799,6 +803,20 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  * 等级是怎么来的（第三轮 A-05、B-04：「4 部说可以却是凶」「稍有不利却掉了两级」要说清）：
  * 先按几部书说可以、说不宜定一个等级，再逐条写降了几等、升了几等。与 server/zonghe.ts 同一个算法；推不回同一个等级时只列原因。
  */
+
+/**
+ * 第八轮 T4.3（z3-T1）：升降几步合成一句——好的一句、不好的一句，结果只说一次（日课卡、选日子卡同一句；ProView、RankCard 接入交组 B、E）。
+ * 例：「几部书合看本是「上吉」；好的：有贵人；不好的：年克山家、日家三煞；最后是「平」」。没有升降的给空。
+ */
+export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters<typeof tierTrace>[1] = {}): string {
+  const t = tierTrace(j, opts);
+  if (!t.steps.length) return '';
+  const strip = (x: string) => x.replace(/，?(降|升)一等成「[^」]+」$|（已经是\S+?，不再往[上下][降升]）$|，?但已经是「[^」]+」，不再往上升$/, '').replace(/^和你家的配合：|^和你家很合：/, '');
+  const up = t.steps.filter((x) => /升一等成|不再往上升/.test(x)).map(strip);
+  const down = t.steps.filter((x) => !/升一等成|不再往上升/.test(x)).map(strip);
+  return [`几部书合看本是「${t.base}」`, up.length ? `好的：${up.join('；')}` : '', down.length ? `不好的：${down.join('；')}` : '', `最后是「${t.final}」`].filter(Boolean).join('；');
+}
+
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
 export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {

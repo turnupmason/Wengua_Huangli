@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.39.0',
+  version: '1.40.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -396,6 +396,8 @@ export interface AlmanacLeafData {
   tiers?: Partial<Record<EventId, ZongTier>>;
   /** 按「我家」另算时（POST kind:'leaf'）：降等的头几条相主原因（原话，页面译成白话；第五轮 H-17：只说不太适合、不说为什么）。 */
   xzWhy?: string[];
+  /** 第八轮 R14：按事给的「我家」降等原因（原话）；页面说哪件事不太合适就取哪件事的，别拿做寿材的理由说出行。 */
+  xzWhyBy?: Partial<Record<EventId, string[]>>;
   /** 1.30.0（D-0026 第 4 条）：这天有日食、月食时的一句（「这天有月全食（北京能看见）」）。 */
   eclipse?: string;
 }
@@ -465,6 +467,13 @@ export interface AlmanacJudgedData {
   huibi?: string[];
   /** 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），不改判定、只印核对单。 */
   ziliao?: string[];
+  /** 入殓、出殡不能等（1.40.0，D-0035 F16 B）：离今天这么多天以内的俗忌日照常排第一，不让（nearFirst）。 */
+  soon?: number;
+  /**
+   * 黄历规则更新后这天的等级变了（第八轮 F04，D-0035 推荐 B；server/ruleChange.ts）：at 更新日期，from／to 前后等级，why 原因，
+   * general＝填了「我家」时这是不看家里情况的变化；say 现成一句（不出版本号）。
+   */
+  change?: { at: string; from: ZongTier; to: ZongTier; why: string[]; general?: true; say: string };
 }
 /**
  * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
@@ -503,6 +512,8 @@ export interface AlmanacZonghe {
   slot?: string;
   /** 说到这件事却没算票的（《董公》干支细判，fix14 K1）：一句如实说明，不影响等级。 */
   unvoted?: string;
+  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。 */
+  back?: string[];
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -575,6 +586,8 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
  */
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+/** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
+export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
 export function sujiNames(cautions: string[] = []): string[] {
   const out: string[] = [];
@@ -598,20 +611,17 @@ export function sujiNames(cautions: string[] = []): string[] {
 }
 /** 安葬冲过世的人的生肖（1.27.0，D-0023 第 6 点）：已降一等，也不当「最近能用」第一张。 */
 export const chongWang = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.xz?.minor.some((x) => /^日支\S冲亡命本命/.test(x));
-/** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。 */
-/** soon：这几天碰上俗忌也不让（D-0035 F16：入殓、出殡不能等，三天内的俗忌日照排第一；见 sangSoon）。 */
-export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(days: T[], soon?: (d: T) => boolean): T[] {
+/** 入殓、出殡三天内的俗忌日不让（1.40.0，D-0035 F16 B）。 */
+export const SOON_SANG: Partial<Record<EventId, number>> = { rulian: 3, chubin: 3 };
+const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+/** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。
+ *  1.40.0（F16）：带 soon 的（入殓、出殡）离 today 三天以内的俗忌日不让；today 不传按本机今天。 */
+export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay()): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || !!soon?.(d)));
+  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
 }
-/** D-0035 F16（B）：入殓、出殡三天内（今天、明天、后天）的俗忌日不让开，给 nearFirst 的 soon。 */
-export const SOON_SANG = new Set<EventId>(['rulian', 'chubin']);
-export const sangSoon = (ev: EventId | 'all', today: string) => (d: { date: string }) => {
-  if (ev === 'all' || !SOON_SANG.has(ev)) return false;
-  const t = new Date(`${today}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 2);
-  return d.date >= today && d.date <= t.toISOString().slice(0, 10);
-};
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
@@ -659,6 +669,8 @@ export interface AlmanacEventAnswer {
   nextFlat?: boolean;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
+  /** 第八轮 R9-1、R2-1：整月一天都不能用时，这个月卡在哪几条（三分之一以上的日子都犯的，最多 4 条，原话；页面译白话放页顶）。 */
+  monthWhy?: string[];
   /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
   shanBlock?: string[];
   /** 婚嫁：合婚的婚凶年与每年不利的月份（与降等同一套，server/almanac.ts hunNoteOf）。 */
@@ -731,7 +743,7 @@ const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另�
 const TIP_GOOD = /日干旺相|天干当令|监造二十二吉|天喜日|藏神合朔|生肖三合|生肖六合|六仪日|成局|种瓜宜戊辰|通泉日|不论朝向都好|天牛不守坟/;
 export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
   // 冲家人本命、冲房子坐向是「我家」那一层的事，各有裁决（D-0012 W3、D-0021 第 11 点、D-0023 第 5、6 点：只提醒），不当旧书讲究叠加
-  !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
+  !tipOnly(c) || yearWide(c) || /排在(前面|后面)|多数人放假/.test(c) /* 1.40.0 F06：除夕、初一另按俗忌同级排后，不当旧书讲究 */ || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
 /** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
 export const tipName = (c: string) => {
   if (/^这个月是女方（属.）的槟榔杀月/.test(c)) return '女方槟榔杀月'; // 第八轮 U14（x8-B4）：别在「（属X）」处截成「这个月是女方」

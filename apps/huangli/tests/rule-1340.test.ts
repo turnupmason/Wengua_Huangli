@@ -2,7 +2,7 @@
  * 规则集 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的每条同级排后、两条以上降一等；说吉的排前；纯说明不进结论。
  */
 import { describe, expect, it } from 'vitest';
-import { TIERS, TIP_DOWN, tipKind, tipName, tipSay, tipOnly } from '../src/domain/almanacShared';
+import { TIP_DOWN, tipKind, tipName, tipSay, tipOnly } from '../src/domain/almanacShared';
 import { eventMonth, judgeAs } from '../server/almanac';
 import { beforeJieOf } from '../server/zonghe';
 import { dayFacts, jieInHours, judge, oldMonthFacts } from '../server/yuxiaji';
@@ -53,11 +53,12 @@ describe('放进结论（2025–2026 搬家、开业、安葬逐日）', () => {
       expect(d.zonghe.key[1], `${ev} ${d.date}`).toBe(cs.filter((c) => tipKind(c) === 'G').length - cs.filter((c) => tipKind(c) === 'J').length);
     }
   });
-  it('边界例：2025-01-09 搬家入宅（地贼日、入宅周堂值徙）次吉→平', () => {
+  // 1.40.0（D-0035 F03 B，R-YXJ-2D0-002）：搬家不动土，叠讲究只排序不降等；动土的事照旧降（破土动工 2027-01-14 见 rule-1400）
+  it('边界例：2025-01-09 搬家入宅（地贼日、入宅周堂值徙）1.34.0 次吉→平；1.40.0 起回到次吉、排序照旧算说忌条数', () => {
     const d = (eventMonth('2025-01', 'banjia') as any).days.find((x: any) => x.date === '2025-01-09');
-    expect(d.zonghe.tier).toBe('平');
-    expect(d.zonghe.why.join('；')).toMatch(/另有 2 条旧书讲究说这天不宜（地贼日、入宅周堂值「徙」），几条叠在一起，降一等/);
-    expect(TIERS.indexOf(d.zonghe.tier)).toBe(2);
+    expect(d.zonghe.tier).toBe('次吉');
+    expect(d.zonghe.why.join('；')).not.toMatch(/另有 \d+ 条旧书讲究/);
+    expect(d.zonghe.key[1]).toBeLessThanOrEqual(-2);
     expect(d.cautions.filter(tipOnly).length).toBeGreaterThanOrEqual(2);
   });
 });

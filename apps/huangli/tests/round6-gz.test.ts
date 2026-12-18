@@ -50,7 +50,7 @@ describe('第六轮 F 区说法', () => {
     const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] }) as never;
     const s = jieSay([h('子', '大吉'), h('丑', '大吉'), h('亥', '吉', true)]);
     expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22时10分').length).toBe(2);
-    expect(s).toContain('交节以前的子、丑时仍属上个月，不用'); // 第六轮回归 C-20：盘上已标「不用」，不再说「标的大吉」
+    expect(s).toContain('交节以前的子、丑时仍属上个月，按上个月算的好坏见时辰盘，不推荐'); // 第六轮回归 C-20；第八轮 F20：盘上照写按上个月的好坏
     expect(s).not.toContain('大吉」是按')
   });
   it('F-78：破土动工的说明不再以事名开头', () => {

@@ -55,21 +55,19 @@ describe('B2-01、B2-02 只看周末和假日', () => {
 });
 
 describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
-  it('k14：女牛男猪 5/24 太岁冲新娘降一等——分享文字在升降一句说，链接带 tb，落地页照写', () => {
+  // 1.40.0（D-0035 F01 组合 A）：太岁冲新人、归忌对婚嫁只提醒——升降一句不再说太岁冲（不发 tb）；归忌回到「婚嫁不降级」短码 gm；旧链接里的 tb 照旧能解
+  it('k14：女牛男猪 5/24 太岁冲新娘只提醒——升降一句不说，不发 tb', () => {
     const o = opts('jiaqu', '2027-05-24', { bride: '丑', groom: '亥' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).toContain('tb');
-    expect(tierLine(o.judged, { jiaWord: '新人' })).toContain('今年太岁冲新娘');
-    expect(heedFromCodes(s.heedCodes, { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
-    // 分享文字「要留意」里不再说第二遍
-    expect(s.heed).not.toContain('太岁冲新娘');
+    expect(s.heedCodes.split('.')).not.toContain('tb');
+    expect(tierLine(o.judged, { jiaWord: '新人' })).not.toContain('太岁冲新娘');
+    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
-    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级、他书同说，不能用——不再发「婚嫁不降级」短码；旧链接里的 gm 照旧能解
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).not.toContain('gm');
-    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
+    expect(s.heedCodes.split('.')).toContain('gm');
+    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日'))).toBe(false);
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
@@ -80,7 +78,8 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
 
 describe('B2-06d 落地页冲一句说出正冲是哪年生的（分享写「正冲合伙人老王…最要避开」）', () => {
   it('开业 12/18 丙寅日：庚申年生的是正冲', () => {
-    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1980 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。'); // 第八轮 R12（n1、w2）：九十岁以上的生年不列
+    // 第八轮 R12：两个正冲干支都列（今日页 tkdc 同一份），不列九十岁以上
+    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1980 年）、壬申年（1992 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。');
     // 不给干支、安葬、考试照旧
     expect(snapChongLine('kaiye', '猴')).toBe('这天冲属猴的人；属猴的家人当天留意即可。');
     expect(snapChongLine('kaoshi', '马', true, '甲子')).toBe('这天冲属马的人。');
@@ -111,8 +110,8 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
   it('x7 婚嫁 9/11：先降（对公婆不利）再升回，不先「升一等」', () => {
     // x7 我家：Vivian 1996（丙子）为主、阿杰 1994（甲戌），准备结婚
     const j = day('jiaqu', '2027-09-11', { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' }, { gz: '丙子', nv: '甲戌' });
-    // 1.34.0（D-0031）：这天另有 5 条说忌的旧书讲究，又降一等；仍按先后写，先降后升，最后是这天的等级
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看本是「上吉」；这个月对公婆稍有不利，降成「次吉」；和新人很合，升回「上吉」；另有 5 条旧书讲究说这天不宜（拦路虎日、日游神在屋里、朱雀日和朱雀中等），几条叠在一起，降成「次吉」' /* 1.34.0（D-0031 追加）：叠讲究那一等按实际最后说 */);
+    // 1.40.0（D-0035 F01 ③）：旧书讲究对婚嫁不再叠加降等（1.34.0 时这天多降一等）；仍按先后写，先降后升，最后是这天的等级
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看本是「上吉」；这个月对公婆稍有不利，降成「次吉」；和新人很合，升回「上吉」');
   });
   it('x1 理发 12/12：空亡日带白话，写「降成「次吉」」，不再「最后是」', () => {
     const j = day('titou', '2026-12-12', undefined, { gz: '庚辰' });

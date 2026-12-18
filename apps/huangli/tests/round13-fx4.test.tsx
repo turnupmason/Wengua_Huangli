@@ -351,7 +351,8 @@ describe('第三次回归后（主会话页面核）：最吉卡「要留意」�
       for (const j of (eventMonth(m, 'jiaqu', a.couple, a.zhu).days as AlmanacJudgedData[]).filter(isGood)) {
         const said = bestWhy(j, { owners, single: false });
         const heed = bestCaution(j, { owners, single: false, said });
-        for (const r of said.split('；').filter((x) => /所以降了一等$/.test(x)).map((x) => x.replace(/，所以降了一等$/, '').replace(/^这天/, ''))) {
+        // 第八轮 R13（X2）：有升有降时写成「降一等：…」「又降一等：…」，两种写法都认
+        for (const r of said.replace(/。$/, '').split('；').filter((x) => /所以降了一等$|^又?降一等：/.test(x)).map((x) => x.replace(/，所以降了一等$/, '').replace(/^又?降一等：/, '').replace(/^这天/, ''))) {
           seen++;
           expect(heed, `${j.date} ${r}`).not.toContain(r);
         }
