@@ -157,7 +157,7 @@ describe('A 区选日子、日课单', () => {
   it('A-05、新发现 1（rA）：以妻子为主，冲到的是阿杰（属猴），不写成 Jessica', () => {
     const jia: Jia = { name: '我们家', nanName: '阿杰', nvName: 'Jessica', birth: '1992-09-10', nvBirth: '1994-05-06', lead: '妻子', shan: '乾' };
     const z = zhuFor(jia, 'banjia')!;
-    expect(plainXz('只提醒：日支寅冲女主人本命申', false, false, xzOwners(z))).toMatch(/^这天冲阿杰（属猴）：阿杰不主事/);
+    expect(plainXz('只提醒：日支寅冲女主人本命申', false, false, xzOwners(z))).toMatch(/^这天冲阿杰（属猴），当天留意即可/); // 第八轮 R5（组 D 转）：不说「X不主事」（原断言「：阿杰不主事」）；点名阿杰不点 Jessica 照旧
     const z2 = zhuFor({ name: '我们家', birth: '1990-03-02', nvBirth: '1993-08-09', lead: '妻子' })!;
     expect(plainXz('日支卯冲事主本命酉', false, false, xzOwners(z2))).toMatch(/和妻子的生肖（属鸡）相冲/);
   });
