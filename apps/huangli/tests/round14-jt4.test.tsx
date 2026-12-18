@@ -93,8 +93,8 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜；真有病照常看医生');
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有原因，不是月忌）；真有病照常看医生');
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病别的古书另说不宜（不是月忌）；考试也不宜；真有病照常看医生') // 第八轮 D7;
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（别的古书另说，不是月忌）；真有病照常看医生');
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
   it('选日子「每部书怎么说」里月忌那一行：这件事这天凶的，不说「古书说宜」（12-13 洗澡凶、理发平）', async () => {
@@ -117,7 +117,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       expect(sum + ji).not.toMatch(/古书说宜/);
       fireEvent.click(r.container.querySelector('.today-often-edit')!);
       expect(T(r, '.today-often-pick')).not.toMatch(/古书说宜/);
-      expect(T(r, '.today-often-pick')).toContain('月忌本身不管理发、洗澡、看病');
+      expect(T(r, '.today-often-pick')).not.toContain('月忌本身不管'); // 第八轮 D10（w3、z5）：编辑面板只留怎么用，月忌那句在月忌那天的总评里说
       const s1 = smallOf(sum);
       r.unmount();
       const p = await pick('muyu', d, { jia: Array.isArray(jia) ? jia[1] : (jia as Jia | undefined) });
@@ -174,7 +174,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const sum = T(r, '.leaf-sum');
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (!jia) expect(sum).toContain('理发、洗澡、考试白天没有能用的时辰');
-      expect(T(r, '.leaf-hours')).toContain('亥时仅 22:10 至 23:00 可用');
+      expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰（22:10 才交小寒）'); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
       expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
@@ -190,8 +190,9 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
   }, 90000);
   it('jieHoursSay：交节以后没有吉的，直说', () => {
     const hs = todayZiliao('2027-01-05').hours;
-    expect(jieHoursSay(hs)).toBe('好时辰：22:10 交小寒，之前的时辰按上个月算，不推荐；亥时仅 22:10 至 23:00 可用');
-    expect(jieHoursSay(hs.map((h) => (h.zhi === '亥' ? { ...h, verdict: '凶' } : h)))).toMatch(/交节以后也没有吉的$/);
+    // 第八轮 D3、F20（首屏按 A）：「今天白天没有推荐的时辰（22:10 才交小寒）」
+    expect(jieHoursSay(hs)).toBe('今天白天没有推荐的时辰（22:10 才交小寒）');
+    expect(jieHoursSay(hs.map((h) => (h.zhi === '亥' ? { ...h, verdict: '凶' } : h)))).toBe('今天白天没有推荐的时辰（22:10 才交小寒）');
   });
   it('立春 2027-02-04 搬家（x5、x15）：凶日不说「只有 9:46 以后能用」', async () => {
     const X5: Jia = { lead: '丈夫', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', name: '我们家' } as Jia;
@@ -235,8 +236,8 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
 
 describe('J5：冲你一重一轻——同一页同一说法', () => {
   it('chongSay：正冲说最要避开，属相相冲说当天留意即可，不说「办大事宜谨慎」「同属相」', () => {
-    expect(chongSay([{ name: '你', zheng: false }], '猪', '这天')).toBe('这天冲你（属猪）：不是正冲，当天留意即可');
-    expect(chongSay([{ name: '妻子', zheng: true, gz: '癸酉' }, { name: '小宝', zheng: false }], '鸡', '这天')).toBe('这天正冲妻子（癸酉年生，属鸡）：古书说最要避开；也冲小宝（属鸡）：不是正冲，当天留意即可');
+    expect(chongSay([{ name: '你', zheng: false }], '猪', '这天')).toBe('这天冲你（属猪）：你办的大事这天不太合适'); // 第八轮 F21（创始人选 A）：主事的人属相相冲照样降等，不说「留意即可」
+    expect(chongSay([{ name: '妻子', zheng: true, gz: '癸酉' }, { name: '小宝', zheng: false }], '鸡', '这天', ['小宝'])).toBe('这天正冲妻子（癸酉年生，属鸡）：古书说最要避开；也冲小宝（属鸡）：不是正冲，当天留意即可');
   });
   for (const [name, d, jia, free] of [['x11 一个人 02-07', '2027-02-07', X11, false], ['x14 免费 12-19 正冲妻子', '2026-12-19', X14, true], ['x14 会员 12-19', '2026-12-19', X14, false], ['阿杰 12-11', '2026-12-11', AJIE, false], ['x19 冲公公 12-11', '2026-12-11', X19, false]] as const) {
     it(`今日页 ${name}：顶上与冲煞一栏同一口径`, async () => {
@@ -266,8 +267,9 @@ describe('J6：今日「好时辰」按我家去掉冲主事人的时辰（和�
       const r = await today(d, { jia });
       const top = T(r, '.leaf-hours');
       expect(top).not.toMatch(new RegExp(`（[^）]*${zhi}[^）]*时）`));
-      if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(top).toContain(`${zhi}时冲`);
-      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时，冲`)) // 2026-12-16 小白通读：先写几点，「13–15 点（未时，冲丈夫）」;
+      // 第八轮 D2（w9）：去掉以后白天还有能用的，首屏不再报「X时冲某，避开」；D4：时辰盘上那一格标「冲某」
+      if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(T(r, '.zl-clock')).toMatch(new RegExp(`冲\\S{1,6}?${zhi}时`));
+      expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时[，]?冲`)) // 2026-12-16 小白通读：先写几点，「13–15 点（未时，冲丈夫）」；第八轮 D2（n3）：连着的并成一段时写「（申酉戌亥时；申时冲你）」
       const share = await shareOf(r);
       expect(share.split('\n').find((l) => l.startsWith('好时辰')) ?? '').not.toContain(`${zhi}时`);
       r.unmount();
@@ -438,7 +440,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
         expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
-        expect(T(r, '.today-often-tip')).not.toContain('点进去另算');
+        expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p, '.alm-verdict-head')).toContain(chip);
@@ -460,12 +462,12 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔），${who}去办的点进去另算`);
-        else expect(T(r, '.today-often-tip')).not.toContain('点进去另算');
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔）；他去办的，点进去看`); // 第八轮 D1（z11、k18）
+        else expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p)).toContain('没选时下面是通用结论');
-        if (hit) expect(T(p, '.alm-why-note')).toContain(`这天冲${who}（属兔），${who}去办的点上面选人`);
+        if (hit) expect(T(p, '.alm-why-note')).toContain(`这天冲${who}（属兔）；他去办的点上面选人` /* 第八轮 D1：spouseChong 改「；他去办的」 */);
         else expect(T(p, '.alm-why-note')).not.toContain('点上面选人');
         p.unmount();
       }
