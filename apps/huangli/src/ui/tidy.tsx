@@ -45,7 +45,15 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
   while (i > 0 && n < 3) { const t = toks[--i]; if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
-  while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
+  for (;;) {
+    while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
+    // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
+    if (i < 2 || toks[i - 1] !== ' ') break;
+    i--;
+    if (/^[0-9A-Za-z]$/.test(toks[i - 1])) continue;
+    for (let k = 0; k < 2 && i > 0 && /^\p{Script=Han}$/u.test(toks[i - 1]); k++) i--;
+    break;
+  }
   i = wordStart(toks, i); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
   if (i === 0) return text;

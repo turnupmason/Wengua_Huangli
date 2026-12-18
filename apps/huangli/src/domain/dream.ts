@@ -57,7 +57,13 @@ export const isTaiDream = (q: string) => /怀孕|懷孕|有孕|生孩子|生小�
  */
 export const PLACES = '新加坡 吉隆坡 马来西亚 马六甲 马尼拉 天津 天水 云南 山东 山西 金门 金边 石家庄 牛津 香港 台湾 澳门 九龙 湾仔 铜锣湾 旺角 天安门 门头沟 马鞍山 鞍山 佛山 乐山 鹿港 鹿儿岛 旧金山 三藩市 火奴鲁鲁 龙岩 白云机场 花莲 宜兰 台中 新竹 高雄 屏东 云林 嘉义 苗栗 金华 金山 石门 青岛 黄石 牛车水'.split(' ');
 // fix16 E-08、E-09：高速（公路）不拆出「高」，抛锚（车坏了）不是锚，奶茶店不拆出奶、店
-export const STOP = [...PLACES, '高速公路', '高速', '抛锚', '奶茶店', '奶茶', '熄火', '汤圆', '湯圓', '死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费', '最近', '附近', '近来', '近期', '将近', '发梦', '發夢', '一直', '直接', '举铁', '撸铁', '天花板'];
+// 第八轮 P4（x11 x8 z13 w9）：今天的复合词整词跳过，不拆出单字（闺蜜≠蜜、健身房≠房、直播间≠直、服务器≠服务、发现≠发）
+export const MODERN = ['闺蜜', '健身房', '健身', '涨粉', '掉粉', '粉丝', '直播间', '直播', '弹幕', '打call', '服务器', '发消息', '发微信', '发信息', '朋友圈', '外卖', '快递', '网购', '游戏', '手游', '电梯', '空调', '冰箱', '电视', '充电', '房东', '房租', '房贷', '车位'];
+export const STOP = [...PLACES, ...MODERN, '高速公路', '高速', '抛锚', '奶茶店', '奶茶', '熄火', '汤圆', '湯圓', '死去的', '去世的', '过世的', '已故的', '已故', '手表', '手錶', '手续', '手续费', '最近', '附近', '近来', '近期', '将近', '发梦', '發夢', '一直', '直接', '举铁', '撸铁', '天花板'];
+/**
+ * 做梦时的处境不是梦的内容（第八轮 P4 z7-T4：「怀孕时梦见白蛇」不是梦见怀孕）：「怀孕时」「孕期」「备孕时」这类开头在「梦见」前的，匹配时去掉。
+ */
+export const dreamText = (q: string) => q.replace(/(?:怀孕|懷孕|孕期|备孕|備孕|怀着孩子|懷着孩子)(?:的)?(?:时候|時候|时|時|期间|期間|里|裡)?[，,、 ]*(?=(?:我|又|还|還|总|總|常|经常|經常)*(?:梦|夢))/g, '');
 /** 话里没有汉字、只有英文时提示「目前只支持中文」（第三轮试用 m5）。 */
 export const notChinese = (q: string) => /[A-Za-z]{2,}/.test(q) && !/\p{Script=Han}/u.test(q);
 
@@ -182,7 +188,7 @@ export const ZG_TONGYI: Record<string, string> = {
 /** 只占位、不对应梦象的说法（「今天」不是梦见天，「手机」不是手，「最近」「发梦」（粤语：做梦）不是梦见什么）。 */
 // 第六轮 I-04：今天才有的东西整词认，不拆成单字去配书（飞机≠飞、高铁≠铁、天花板≠花、举铁≠铁）
 // 第七轮（x12 x10 x20）：熄火（车子熄火）不是火，漏水不对喝水、水蛭，汤圆不拆成圆；地名整词跳过（k4）
-const ZG_STOP = [...PLACES, '高速公路', '公路', '一地', '满地', '遍地', /* 第十轮回归 g6：洒了一地≠地裂地动；公路不对书里「四路通」 */ '熄火', '漏水', '汤圆', '湯圓', '指甲', '美甲', '盔甲', '盘子', '今天', '昨天', '明天', '天天', '白天', '那天', '每天', '前天', '后天', '几天', '日子', '生日', '个月', '手机', '手表', '东西', '地方', '心里', '自己', '出门', '最近', '发梦', '發夢', '飞机', '高铁', '动车', '地铁', '火车', '天花板', '举铁', '撸铁', '健身'];
+const ZG_STOP = [...PLACES, ...MODERN, '发现', '发生', '出发', '服务', /* 第八轮 P4（z10-B1）：周公书里「发」是头发、「枯木再发」，发现、出发不拆 */ '高速公路', '公路', '一地', '满地', '遍地', /* 第十轮回归 g6：洒了一地≠地裂地动；公路不对书里「四路通」 */ '熄火', '漏水', '汤圆', '湯圓', '指甲', '美甲', '盔甲', '盘子', '今天', '昨天', '明天', '天天', '白天', '那天', '每天', '前天', '后天', '几天', '日子', '生日', '个月', '手机', '手表', '东西', '地方', '心里', '自己', '出门', '最近', '发梦', '發夢', '飞机', '高铁', '动车', '地铁', '火车', '天花板', '举铁', '撸铁', '健身'];
 /** 凶句梦象里剩下的动作字，话里说到同义的也算对上（第六轮 I-08：「吃饭」对上「死人食」，没说站着就不列「死人立」）。 */
 const ZG_ACT: Record<string, RegExp> = { 食: /吃|食|饭/, 立: /站|立/, 坐: /坐/, 行: /走|行/, 卧: /躺|睡|卧/, 哭: /哭/, 笑: /笑/, 语: /说话|讲话|语/ };
 
@@ -228,10 +234,12 @@ export const zgRead = (e: ZhougongEntry): ZhougongEntry => {
 
 /** fix16 E-06：话里说到高铁、地铁、公交这类今天的车，后面的「车」也指它，不对书里的车马（「赶不上车」不配「戴官登车」）。 */
 // 第十轮回归 g6：车子抛锚、爆胎、出车祸的梦，不拿书里「车行百事顺和」这类吉句当好兆头（只说开车的照旧对车）
-const MODERN_RIDE = /高铁|动车|地铁|火车|公交|巴士|大巴|出租车|的士|网约车|打车|飞机|航班|抛锚|爆胎|车祸|撞车|追尾|翻车/;
+// 第八轮 P4（x6-T1）：撞墙、撞坏也是出事的车
+const MODERN_RIDE = /高铁|动车|地铁|火车|公交|巴士|大巴|出租车|的士|网约车|打车|飞机|航班|抛锚|爆胎|车祸|撞车|追尾|翻车|撞墙|撞坏|撞到|撞上/;
 /** 长词先认：返回认出的字词（同义说法换成书中字），已被长词占去的字不再拆。 */
 function zgFind(text0: string): Set<string> {
-  const text = MODERN_RIDE.test(text0) ? text0.replace(/火车|车/g, '　') : text0;
+  // 车头、车子、车厢整个盖掉（第八轮 x6-T1：只盖「车」会剩下「头」去配书）
+  const text = MODERN_RIDE.test(text0) ? text0.replace(/火车|车[头子厢]?/g, (m) => '　'.repeat(m.length)) : text0;
   const words: [string, string[]][] = [
     ...ZG_WORDS.map((w): [string, string[]] => [w, [w]]),
     ...Object.entries(ZG_TONGYI).map(([k, v]): [string, string[]] => [k, v.split(' ')]),
@@ -249,6 +257,9 @@ function zgFind(text0: string): Set<string> {
 }
 /** matchZhougong 列出的「只沾到」的句子（句中另有梦里没有的动物；第六轮 I-07）。 */
 export const LOOSE = new WeakSet<ZhougongEntry>();
+/** 第八轮 P4：每句盖掉对上的字和虚字后还剩几个字（剩得多的意思对不上，只进列表、不上大字），和对上的书中字。每次 matchZhougong 按这次的梦重记。 */
+export const LEFT = new WeakMap<ZhougongEntry, number>();
+export const HITS = new WeakMap<ZhougongEntry, string[]>();
 /** 书中的动物（第六轮 I-07）。 */
 // 第十轮 I-07：「蚤飞不茧」校读作「蚕飞」，蚕也算动物（梦见自己飞起来不配蚕飞）
 const ZG_ANIMAL = '蚕 龙 蛇 凤凰 凤 孔雀 鹤 鹦鹉 鸳鸯 凫 鹞 鸠 燕 鸟 鸦 雀 鸡 鹅 鸭 麒麟 象 狮子 虎 狼 狗 骆驼 熊 兔 獐 鹿 猫 鼠 猴 牛 马 驴 骡 猪 豚 羊 犬 龟 鳖 鱼 虾 螃蟹 蛤 水蛭 螺蛳 蛤蜊 飞蛾 蚤 蜂 蝶 蜣螂 蜻蜓 促织 蝙蝠 蜈蚣 蚯蚓 蚊子 蝇'.split(' ');
@@ -279,7 +290,8 @@ const FIRE = /起火|着火|失火|火灾|烧起来|火烧/;
  */
 export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): ZhougongEntry[] {
   const raw = q.replace(/\s+/g, '');
-  const loss = /丢|弄丢|失去|不见了|被偷|被抢|遗失|掉了钱/.test(raw);
+  // 第八轮 P4（z10-B1）：没带、忘带、找不到的东西也不配「得到」「送来」一类的句子
+  const loss = /丢|弄丢|失去|不见了|被偷|被抢|遗失|掉了钱|没带|忘带|忘了带|没拿|找不到/.test(raw);
   // 第五轮 I-06：鞋子丢了不配「著麻鞋」这类穿戴的句子
   const gain = /中奖|六合彩|彩票|万字|发财|横财|捡|拾|红包/.test(raw);
   const spouse = /妻|老婆|太太|媳妇|老公|丈夫|夫/.test(raw);
@@ -303,15 +315,19 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
       if (strong.size ? !(main || (fire && hit.includes('火') && extra === 0)) : extra > 0) return null;
       if (ZG_OMEN.some((w) => rest.includes(w) && !raw.includes(w))) return null;
       if (!spouse && /[妻妾夫]/.test(rest)) return null;
-      if ((loss && /拾|得|受|还|著|穿/.test(x)) || (gain && /分|失|还|驼/.test(x))) return null;
+      if ((loss && /拾|得|受|还|著|穿|送|与/.test(x)) || (gain && /分|失|还|驼/.test(x))) return null;
       const left = rest.replace(ZG_FILLER, '');
       if (e.jx === '凶' && left.length > 1) return null;
       // 第六轮 I-08：凶句剩下的那个字（站着、吃东西……）梦里也得有，不然不列（去世的外婆来看我，不列「死人立」「死人食」）
       if (e.jx === '凶' && ZG_ACT[left] && !ZG_ACT[left].test(raw)) return null;
       // 第六轮 I-07：句中另有梦里没有的动物（追猫配「猫捕鼠」、开车配「鹤驾车」），说的是另一回事：算「只沾到」，排在贴近的后面
       // fix16 E-09：句中另有梦里没有的缠绕、入怀（蛇绕身、蛇入怀），说的也是另一回事
-      const loose = !hit.includes('入怀') && (ZG_ANIMAL.some((w) => rest.includes(w) && !raw.includes(w)) || ['绕', '怀'].some((w) => rest.includes(w) && !found.has(w) && !raw.includes(w) && !(w === '绕' && /缠|盘/.test(raw))));
-      return { e, i, s: hit.reduce((n, w) => n + w.length, 0) * 2 + (main ? 4 : 0) - extra, loose, hit };
+      // 第八轮 P4（x5-B3）：入怀的句子也看句中别的东西（小鱼入怀不配日入怀、星入怀、蛇入怀）
+      const loose = hit.includes('入怀') ? ZG_NOUNS.some((w) => w !== '入怀' && w !== '怀' && rest.includes(w) && !raw.includes(w)) : ZG_ANIMAL.some((w) => rest.includes(w) && !raw.includes(w)) || ['绕', '怀'].some((w) => rest.includes(w) && !found.has(w) && !raw.includes(w) && !(w === '绕' && /缠|盘/.test(raw)));
+      // 第八轮 P4：意思对得上（大字能用）＝剩下没对上的字为 0，或只剩一个而梦里也说了（「食」要梦里吃了）；只对上一个陪衬字（水、屋）的、按季节断的不算
+      const fit = left.length === 0 || (left.length === 1 && (raw.includes(left) || !!ZG_ACT[left]?.test(raw)));
+      const weakOnly = !hit.some((w) => !ZG_WEAK.has(w) && !ZG_VERB.has(w)) && hit.length < 2;
+      return { e, i, s: hit.reduce((n, w) => n + w.length, 0) * 2 + (main ? 4 : 0) - extra, loose, hit, left: fit && !weakOnly && !SEASON_JU[e.ju] ? left.length : left.length + 2 };
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
   // 只沾到的排在贴近的后面，总评里也说明（第六轮 I-07）
@@ -326,7 +342,7 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
   const scored = sorted
     .filter((y) => keep.has(y))
     // 第二次回归 s4 新发现 4：同一句换个梦就可能贴近（先解「飞起来」标了蚕飞只沾到，再解「蚕在飞」不能沿用），每次按这次的梦重标
-    .map((x) => (x.loose ? LOOSE.add(x.e) : LOOSE.delete(x.e), x.e));
+    .map((x) => (x.loose ? LOOSE.add(x.e) : LOOSE.delete(x.e), LEFT.set(x.e, x.left), HITS.set(x.e, x.hit), x.e));
   if (isTaiDream(raw)) scored.sort((a, b) => Number(!/贵子|生子/.test(a.duan)) - Number(!/贵子|生子/.test(b.duan))); // 胎梦句在前
   // D-0022 第 39 点（I-14）：按和梦贴近的程度排（同样贴近的，吉、平在凶前），不再把吉句一律提到前面
   return scored;
@@ -370,6 +386,35 @@ export function zgPlain(e: ZhougongEntry, baihua: Record<string, string> = {}, m
   return `预示${e.duan.replace(/^主/, '').replace(/至$/, '到来').replace(ZG_GLOSS_RE, (w) => ZG_GLOSS[w]).replace(/^有(?=很?不?吉利|大吉|大凶)/, '')}。`;
 }
 
+/** 书中字说回用户的话（牙，不说书里的「齿」）：先认原话里的说法；没有就用书中字。 */
+export const sayWord = (raw: string, w: string) => Object.keys(ZG_TONGYI).filter((k) => raw.includes(k) && ZG_TONGYI[k].split(' ').includes(w)).sort((a, b) => b.length - a.length)[0] ?? w;
+/** 说得很重的凶句（第六轮 I-09）；第八轮 P4（x9 z9 z12 k21）：梦见过世的亲人，凶句一律收起（「死人食 会生病」不排头几条）。 */
+export const zgHeavy = (e: ZhougongEntry, q = '') => e.jx === '凶' && (ZG_HEAVY.test(zgRead(e).duan) || zgFind(q.replace(/\s+/g, '')).has('先亡'));
+export type DreamLead = { kind: 'one'; e: ZhougongEntry } | { kind: 'mixed'; w: string; pair: ZhougongEntry[] } | { kind: 'some'; w: string };
+/**
+ * 第八轮 P4：大字挑哪句——只取意思对得上的（盖掉对上的字后剩字不超过一个，LEFT ≤ 1）；同一样东西老书吉凶两说的，直说有吉有凶；
+ * 都只沾一个字的，用中性说法。凶句里说得很重的不上大字。整理者定的筛法，不是书中规则。
+ */
+export function dreamLead(zg: ZhougongEntry[], q: string): DreamLead | null {
+  const raw = q.replace(/\s+/g, '');
+  const close = zg.filter((e) => !LOOSE.has(e));
+  if (!close.length) return null;
+  const tight = close.filter((e) => (LEFT.get(e) ?? 9) <= 1 && !zgHeavy(e, q));
+  const noun = (e: ZhougongEntry) => (HITS.get(e) ?? []).filter((w) => !ZG_VERB.has(w)).sort((a, b) => b.length - a.length)[0] ?? '';
+  const one = tight[0];
+  if (one) {
+    // 对上的字完全一样（齿＋落）、老书一句说吉一句说凶（齿落更生／齿自落）：直说有吉有凶（说得很重的凶句收起，不算）
+    const key = (e: ZhougongEntry) => [...(HITS.get(e) ?? [])].sort().join();
+    const same = close.filter((x) => key(x) === key(one) && !zgHeavy(x, q));
+    const w = noun(one);
+    const word = sayWord(raw, w);
+    if (w && same.some((x) => x.jx === '吉') && same.some((x) => x.jx === '凶')) return { kind: 'mixed', w: `${HITS.get(one)?.includes('落') && /掉/.test(raw) && !word.includes('掉') ? '掉' : ''}${word}`, pair: same };
+    return { kind: 'one', e: one };
+  }
+  const w = noun(close[0]);
+  return { kind: 'some', w: w ? sayWord(raw, w) : '这个梦' };
+}
+
 /**
  * 顶部一句总评（第三轮 n1 y1；第四轮 I-02 y1：要有一句结论，不只数句数）。
  * 结论只按两本书各自的说法归纳：周公按吉凶句的多少说偏吉、偏凶；西方书按作者的看法说「多半和你最近的心事有关」。
@@ -391,14 +436,23 @@ export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): strin
   const hitW = hit0.filter((w) => !hit0.some((v) => v !== w && v.includes(w)));
   // 说用户自己的话（牙，不说书里的「齿」）
   // fix16 E-07、E-08：先认用户原话里的说法（「牙齿」不说成「齿」）；两个书中字对着同一句话的（过世的→先亡、死人）只说一次
-  const say = (w: string) => Object.keys(ZG_TONGYI).filter((k) => raw.includes(k) && ZG_TONGYI[k].split(' ').includes(w)).sort((a, b) => b.length - a.length)[0] ?? w;
+  const say = (w: string) => sayWord(raw, w);
   const says = (ws: string[]) => [...new Set(ws.map(say))].map((w) => `「${w}」`).join('');
   const part = hitW.length && words.some((w) => !zg.some((e) => covers(e, w)) && !hitW.some((h) => h.includes(w))) ? `，只对上梦里的${says(hitW)}` : '';
-  const first = close[0];
+  // 第八轮 P4（z13-B2）：总评跟大字同一句走（dreamLead），不各说各的
+  const lead = dreamLead(zg, q);
+  const first = lead?.kind === 'one' ? lead.e : close[0];
+  const rest = (a: number, b: number) => (a > b ? '，其余几句多说吉' : b > a ? '，其余几句多说凶' : '');
   const head = !zg.length
     ? '《周公解梦》里没有直接对上的句子'
     : !close.length
       ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${says(hitW.length ? hitW : [...zgFind(raw)].filter((w) => zg.some((e) => covers(e, w)))) || '一样东西'}，说的是别的情景，只作参考`
+      : lead?.kind === 'mixed'
+        ? `按《周公解梦》${part}，老书说「${lead.w}」有吉有凶，好坏都有，不必当真${tally}`
+      : lead?.kind === 'some'
+        ? `按《周公解梦》${part}，没有意思正好对得上的句子，下面几句只是沾到梦里的字（${ji > xiong ? '多说吉' : xiong > ji ? '多说凶' : ji ? '好坏都有' : '说法平常'}），只作参考${tally}`
+      : first.jx === '平'
+        ? `按《周公解梦》${part}，最贴近的一句「${first.ju}」说是平常的梦${rest(ji, xiong)}，不必当真${tally}`
       // 第六轮 I-27：最贴近的一句和多数句子吉凶相反时，先说最贴近的那句，不只数句数
       : first.jx === '凶' && ji > xiong
         ? `按《周公解梦》${part}，最贴近的一句${ZG_HEAVY.test(zgRead(first).duan) ? '是凶兆（说得很重的旧说，已收起）' : `「${first.ju}」是凶兆`}，其余几句多说吉，好坏都有，不必当真${tally}`
@@ -410,4 +464,5 @@ export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): strin
   return `${head}${tail}。`;
 }
 /** 说得很重的凶句（死亡、戴孝、私情……；第六轮 I-09）：页面上收起来，点开才看。 */
-export const ZG_HEAVY = /死|亡|丧|孝|私情|外心|二心/;
+// 第八轮 P4（x9 z9 z12 k21）：生病、「妻妾有奸佞」（白话「不正当的事」）也算说得很重
+export const ZG_HEAVY = /死|亡|丧|孝|私情|外心|二心|病|奸/;
