@@ -253,6 +253,8 @@ export interface ShareImageContent {
 }
 /** 图上加一行字最多几个字（超出的说一声，不悄悄截，第六轮 E-34）。 */
 export const NOTE_MAX = 24;
+/** 第八轮 X9-2（k4）：截到 NOTE_MAX 个字时，截断处在括号里的，整个半截括号不印（不留「（虛構」）。 */
+export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return t && n!.length > NOTE_MAX && /（[^）]*$/.test(t) ? t.replace(/\s*（[^）]*$/, '') : t; };
 
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
@@ -264,7 +266,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map(sayLite);
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: noteCut(opts.note), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
@@ -309,6 +311,9 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
       // 短书名、短引语（《玉匣记》「煞」）不从中间断开，整段挪到下一行（2026-12-17：「《玉匣」「记》」分两行）
       const open = Math.max(cur.lastIndexOf('《'), cur.lastIndexOf('「'));
       if (!carry && open > 0 && !/[》」]/.test(cur.slice(open)) && cur.length - open <= 6) (carry = cur.slice(open)), (cur = cur.slice(0, open));
+      // 第八轮 X9-1（k1）：「11–13 点」这类数字串不拆开（原来「午時（1」「1–13點」）
+      const num = /[\d–:]+$/.exec(cur)?.[0] ?? '';
+      if (!carry && /[\d–:]/.test(ch) && num && num.length < cur.length && num.length <= 8) (carry = num), (cur = cur.slice(0, -num.length));
       rows.push(cur);
       cur = carry + ch;
     } else cur += ch;

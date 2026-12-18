@@ -61,11 +61,11 @@ const FIVE = ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'];
 describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () => {
   it('不主事的正冲只作提醒；属相相冲当天留意即可；不叠「要去的可以另挑」', () => {
     expect(chongSay([{ name: '奶奶', zheng: false }], '鼠', '这天', ['奶奶'])).toBe('这天冲奶奶（属鼠）：不是正冲，当天留意即可');
-    expect(chongSay([{ name: '王丽', zheng: true, gz: '甲戌' }], '狗', '这天', ['王丽'])).toBe('这天正冲王丽（甲戌年生，属狗）：王丽不主事，留意即可');
+    expect(chongSay([{ name: '王丽', zheng: true, gz: '甲戌' }], '狗', '这天', ['王丽'])).toBe('这天正冲王丽（甲戌年生，属狗）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
     // 今日页主事的人正冲说清避开什么
     expect(chongSay([{ name: '妻子', zheng: true, gz: '丙子' }], '鼠', '这天', [], true)).toBe('这天正冲妻子（丙子年生，属鼠）：古书说最要避开，大事另挑日子');
     const two = chongSay([{ name: '婆婆', zheng: true, gz: '庚戌' }, { name: '姐夫', zheng: false }], '狗', '今天', ['婆婆']);
-    expect(two).toBe('今天正冲婆婆（庚戌年生，属狗）：婆婆不主事，留意即可；也冲姐夫（属狗）：姐夫主事的事这天不太合适'); // 第八轮 F21：主事的人属相相冲照样降等
+    expect(two).toBe('今天正冲婆婆（庚戌年生，属狗）：当天留意即可；也冲姐夫（属狗）：姐夫主事的事这天不太合适'); // 第八轮 F21；第八轮 R5：不说「X不主事」：主事的人属相相冲照样降等
     for (const s of [two, chongLine('甲申', { names: ['奶奶'], zheng: ['奶奶'] }), chongLine('甲子', { names: ['婆婆'] }), chongLine('甲子', { names: ['婆婆'], zheng: [] })]) {
       expect(s).not.toMatch(/可以另挑/);
       expect(s).not.toMatch(/最要避开[^；]*只作提醒/);

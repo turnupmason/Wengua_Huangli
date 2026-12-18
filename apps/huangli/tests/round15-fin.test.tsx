@@ -70,14 +70,14 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
   it('x7 爸妈那套：说「在上面「按哪一套资料看」里选「我们家」」；x7「我」那套、y4 本人：不说；y4 客户1：说', async () => {
     const say = (r: { container: HTMLElement }) => [...r.container.querySelectorAll('p.alm-src')].map((e) => e.textContent ?? '').find((x) => x.includes('这一套算')) ?? '';
     let r = await pick('titou', '2026-12', { sets: X7, cur: 1 });
-    expect(say(r)).toBe('现在按「爸妈」这一套算；替自己看的，在上面「按哪一套资料看」里选「我们家」。');
+    expect(say(r)).toBe('现在按「爸妈」这一套算；要换别的一套，在上面「按哪一套资料看」里切换。'); // 第八轮 D15-3（m5、w8）：第一套不一定是自己
     expect(T(r)).not.toContain('在下面「我家」里切回');
     r.unmount();
     r = await pick('titou', '2026-12', { sets: X7, cur: 2 });
     expect(say(r)).toBe('');
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 1 });
-    expect(say(r)).toContain('在上面「按哪一套资料看」里选「我」');
+    expect(say(r)).toContain('在上面「按哪一套资料看」里切换'); // 第八轮 D15-3
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 0 });
     expect(say(r)).toBe('');
@@ -178,16 +178,16 @@ describe('N14（y3）：今日「按我家另算」不把开业、出行算到�
 describe('N15（y2）：合伙人正冲和家里人同一句式，选日子、分享一致', () => {
   it('partnerSay 与 chongSay 同一句式：「正冲X（己卯年生，属兔）：古书说最要避开」', () => {
     const p = partnerSay([{ name: '阿伟', zheng: true, gz: '己卯' }], '兔', '这天');
-    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子；不影响日子的等级。'); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(chongSay([{ name: '妈妈', zheng: true, gz: '己卯' }], '兔', '这天')).toMatch(/^这天正冲妈妈（己卯年生，属兔）：古书说最要避开/);
-    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：当天留意即可；不影响日子的等级。'); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
   });
   it('y2 开业 12/25（癸酉日正冲 1999 己卯）：详情、分享都说正冲合伙人阿伟、古书说最要避开', async () => {
     const r = await pick('kaiye', '2026-12', { sets: [Y2], date: '2026-12-25' });
-    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级');
+    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子；不影响日子的等级'); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(T(r)).not.toContain('是正冲，古书说最要避开');
     const s = await shareOf(r);
-    expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），古书说最要避开/);
+    expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），要一起出面的可以另挑日子/); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     r.unmount();
   }, 60_000);
   it('换资料：x4 合伙人老刘 1998 戊寅，开业 12/18（不正冲时）只说冲，不说正冲', async () => {

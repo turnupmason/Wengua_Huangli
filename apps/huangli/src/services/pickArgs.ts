@@ -9,7 +9,7 @@ import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz,
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 // 第七轮 x9、k23（fix14 K11）：穿耳洞大人小孩都可能办，改为「为谁办」可选自己或已出生的孩子
-export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner', 'shoumu', 'shengji']); // 第四轮 B-54：学手艺也可选；1.30.0：做寿材、修生基可选给哪位大人做
+export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner', 'shoumu', 'shengji', 'shangren' /* D-0035 F46（B）：上任入职只本人去，已婚的也可选为谁办 */]); // 第四轮 B-54：学手艺也可选；1.30.0：做寿材、修生基可选给哪位大人做
 /** 做寿材、修生基是给在世的人做的（1.30.0，D-0026 第 6 条）：按「为谁办」选的那位大人（没选按「我家」本人）算，不问过世的人、不列孩子。 */
 export const LIVING_EV = new Set<EventId | 'all'>(['shoumu', 'shengji']);
 /** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */

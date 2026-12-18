@@ -105,7 +105,7 @@ describe('页面：K21 签约选了店铺，说法照实；K13 列表小标', ()
       const t = r.container.textContent ?? '';
       expect(t).not.toContain('日子好坏只看人）');
       expect(t).toContain('选了店铺，这件事的时段里没有能用时辰的日子最多算「平」');
-      if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*只算「平」，不在候选里/);
+      if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*白天没有能用的时辰，不列/); // 第八轮 X2-2（z13、u2）：不说「只算平」
       r.unmount();
     }, 60_000);
   it('x2 出行 2026-12 列表：12/26（往亡，三合不升回，1.28.0 起是凶）不进列表；列表里的往亡日仍只标一条「已降一等」', async () => {
