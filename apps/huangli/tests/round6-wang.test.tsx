@@ -30,9 +30,10 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
   });
   it('日课种类与日课单页一样多，名字都写到（D-0023 第 20 点：开业、开店合成一个）', () => {
     const kinds = NEW_TYPES.map((t) => KE_TYPES[t].label.replace(/日课$/, ''));
-    expect(kinds).toHaveLength(6);
+    // 第八轮 F18（D-0035「推荐 B」）：加丧事日课，七种
+    expect(kinds).toHaveLength(7);
     const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
-    expect(li[2]).toBe('六');
+    expect(li[2]).toBe('七');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');
   });

@@ -66,7 +66,9 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(s).toMatch(/map\(\(x\) => bjLocal\(tx\(x\), d\.date\)\)/);
     expect(s).toMatch(/const jieClientL = /);
     expect(s).toMatch(/bjLocal\(jieText\(it\.date\), it\.date, zone\)/);
-    expect(s).toMatch(/overseas\(\) \|\| chosenZone\(\)\) && <WhereLine \/>/);
+    // 第八轮 K3（x7-B1、x17-B4、z4-B6）：日课单的办事地记在委托里（带入哪一套跟哪一套），资料区给「时辰按哪里的钟点」选，不用全站开关
+    expect(s).toContain('aria-label="时辰按哪里的钟点（办事地）"');
+    expect(s).toContain('setZoneOverride(c0.where ? { zone: zoneOfWhere(c0.where) } : null)');
   });
 });
 
@@ -75,7 +77,7 @@ describe('s1 新发现 8：两种「黑道」合成一句', () => {
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' }, true)('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
     expect(out).toBe(heiBoth('满'));
     expect(out.match(/黑道/g)!.length).toBe(2);
-    expect(out).toContain('对这件事不碍事');
+    expect(out).toContain('不碍事'); // 第八轮 T4.5：一句说完「但这件事正宜满日，不碍事」
   });
   it('核对单、候选卡、比较、最吉卡：合成后不再另列「按通用说法是黑道日」', () => {
     const s = src('ui/ProView.tsx');

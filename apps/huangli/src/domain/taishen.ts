@@ -12,11 +12,11 @@ export function monthTaishen(lunarLabel: string): string {
   return (key && (MONTH as Record<string, string>)[key]) || '';
 }
 
-/** 安床、安灶碰上这个月胎神在床、在灶时的一句提醒；别的事、别的月份为空。what 可用事名或事项编号。 */
+/** 安床、安灶碰上这个月胎神在床、在灶时的一句提醒；别的事、别的月份为空。what 可用事名或事项编号。第八轮 T4.7（w8-T2）：不带「（只作提醒）」尾巴（竖排存图不过 sayLite）。 */
 export function taishenMonthWarn(lunarLabel: string, what: string): string {
   const t = monthTaishen(lunarLabel);
-  if ((what === '安床' || what === 'anchuang') && t.includes('床')) return `家有孕妇：这个月胎神在${t === '身床' ? '孕妇睡的床' : '卧房的床'}，旧说不宜随便移床、安床；有身孕的先不移旧床，一定要移就避开胎神占床的日子（只作提醒）`;
-  if ((what === '安灶' || what === 'anzao') && t.includes('灶')) return `家有孕妇：这个月胎神在${t === '炉灶' ? '炉子、灶台' : '厨房灶台'}，旧说不宜动灶、安灶（只作提醒）`;
+  if ((what === '安床' || what === 'anchuang') && t.includes('床')) return `家有孕妇：这个月胎神在${t === '身床' ? '孕妇睡的床' : '卧房的床'}，旧说不宜随便移床、安床；有身孕的先不移旧床，一定要移就避开胎神占床的日子`;
+  if ((what === '安灶' || what === 'anzao') && t.includes('灶')) return `家有孕妇：这个月胎神在${t === '炉灶' ? '炉子、灶台' : '厨房灶台'}，旧说不宜动灶、安灶`;
   return '';
 }
 
@@ -47,7 +47,7 @@ export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): s
   const m = taishenMonthWarn(lunarLabel, what);
   if (!taishenDayHit(ganzhi, what)) return m;
   const at = what === 'anzao' || what === '安灶' ? '灶' : '床';
-  return m ? m.replace(/，旧说/, `，这天胎神也正在${at}，旧说`) : `家有孕妇：这天胎神正在${at}，旧说不宜${at === '灶' ? '动灶、安灶' : '随便移床、安床'}（只作提醒）`;
+  return m ? m.replace(/，旧说/, `，这天胎神也正在${at}，旧说`) : `家有孕妇：这天胎神正在${at}，旧说不宜${at === '灶' ? '动灶、安灶' : '随便移床、安床'}`;
 }
 
 /** 预产期前后一个月的搬家、安床、安灶、装修（第五轮起日课单用；fix16 D-21b 选日子同一句）：只作提醒。 */

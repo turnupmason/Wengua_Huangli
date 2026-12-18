@@ -8,6 +8,8 @@ const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:5180';
 const out = process.argv[3] || '.';
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -', m); };
+// 第八轮 F26（D-0035 A）：首页先问「自己家用／替客户出单」；这里照原来的默认走专业版，要家用的进去再勾
+const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); };
 const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 const hash = (page) => page.evaluate(() => location.hash);
@@ -31,7 +33,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.goto(base + '/#/today');
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');
-  await page.click('text=新建婚嫁日课');
+  await newKe(page, 'text=新建婚嫁日课');
   await page.locator('#pro-info').waitFor();
   assert(/^#\/pro\?c=\d{8}-\d{4}$/.test(await hash(page)), `进入委托，地址带委托号：${await hash(page)}`);
   await field(page, '馆号').fill('某某堂');
@@ -90,7 +92,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(!sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /年月日：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「年月日」，到日为止）');
   // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
-  assert(/冲\S（\S\S）煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
+  // 第八轮 K13-4、R12：和今日页同一套正冲名单（两个干支），九十岁以上不列
+  assert(/冲\S（\S\S、\S\S正冲）煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
   const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
   assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
   assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && sheet.includes('盖章'), '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
@@ -139,7 +142,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '页面上的返回逐层回到委托列表');
   // 入宅日课
-  await page.click('text=新建入宅日课');
+  await newKe(page, 'text=新建入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '从哪个月起').fill('2026-12');
@@ -158,7 +161,8 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   const rzSheet = await page.textContent('.print-sheet');
   assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
   assert(rzSheet.includes('大门朝南（坐子山）') && rzSheet.includes('宅主庚午年生') && rzSheet.includes('女主人壬申年生'), '入宅日课表印朝向、宅主与女主人生年（快照里存了）');
-  assert(rzSheet.includes('分金：'), '有朝向的单子留分金空栏给师傅手填（G-06）');
+  // 第八轮 F28（D-0035 C）：分金在资料区选填，没填不印空栏
+  assert(!rzSheet.includes('分金：'), '没填分金的单子不印空的分金栏（F28）');
   await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: `${out}/rike-ruzhai.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });
@@ -167,7 +171,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '浏览器返回两次：打印预览 → 委托页 → 委托列表');
   // 开业开店日课（D-0023 第 20 点，原开业日课）：进去勾开业、签约、安门；签约、安门、开业依次取最早的候选
-  await page.click('text=新建开业开店日课');
+  await newKe(page, 'text=新建开业开店日课');
   assert((await page.locator('.pro-items .pro-why').textContent()).includes('先勾这次要择的事'), '开业开店日课新建先请勾要择的事');
   for (const t of ['签约交易', '安门', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '馆号').fill('某某堂');
@@ -265,7 +269,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.locator('.pro-import').getByText('取消').click();
   assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
   // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
-  await page.click('text=新建入宅日课');
+  await newKe(page, 'text=新建入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '电话').fill('000-0000');
@@ -316,7 +320,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 全部委托');
   // 建房安葬（原造葬，第五轮裁决 38 改名）：竖造、安葬分开填坐山；坐山资料不出页码与复核记录；起始 1901-01 时说「已经过去」
   assert(!(await page.textContent('.pro-start')).includes('造葬日课'), '委托列表不再叫「造葬日课」');
-  await page.click('text=新建建房安葬日课');
+  await newKe(page, 'text=新建建房安葬日课');
   assert(!(await page.isChecked('label:has-text("竖造") input')), '新建建房安葬日课不默认勾竖造（第四轮 G-32）');
   await page.check('label:has-text("竖造（起房、上梁）") input');
   await page.check('label.pro-check:has-text("安葬") input');
@@ -331,7 +335,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '建房安葬委托页（含坐山资料）不出内部用语');
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-47）：建房安葬客户单也能出竖排；有安葬是白事，白底不用红
-  await page.click('text=新建建房安葬日课');
+  await newKe(page, 'text=新建建房安葬日课');
   await page.check('label.pro-check:has-text("家用版") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '从哪个月起').fill('2027-03');
@@ -352,7 +356,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 开业开店日课（家用版）：签约→装修开工→拜神入伙→开张，后一件只列前一件之后的日子（裁决 37，G-07）
-  await page.click('text=新建开业开店日课');
+  await newKe(page, 'text=新建开业开店日课');
   await page.check('label.pro-check:has-text("家用版") input');
   for (const t of ['签约交易', '装修开工', '拜神入伙', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '从哪个月起').fill('2027-03');
@@ -372,13 +376,13 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('.pro-versions button:has-text("日课单")');
   const kdSheet = await page.textContent('.print-sheet');
   for (const s of ['开业开店日课', '签约', '装修开工', '拜神入伙', '开张']) assert(kdSheet.includes(s), `开业开店日课表含「${s}」`);
-  // D-0023 第 26 点（G-69）：家用版印等级，「平」也印
-  assert(/等级：(上吉|次吉|平)/.test(kdSheet), '家用版日课单印等级');
+  // 第八轮 F13（D-0035 B）：家用版两种单子都不印等级（等级只在核对单）；原 D-0023 第 26 点「家用版印等级」作废
+  assert(!/等级：/.test(kdSheet), '家用版日课单不印等级');
   assert(!INTERNAL.test(kdSheet) && !kdSheet.includes('择日师'), '开店日课（家用版）不出内部用语、不印择日师');
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
-  await page.click('text=新建宝宝日课');
+  await newKe(page, 'text=新建宝宝日课');
   // 第七轮 x7、x9、x1：六种日课新建都不默认勾家用版（照首页「新建后勾『家用版』」点下去不会反而取消），这里照首页说的勾上
   assert(!(await page.isChecked('label.pro-check:has-text("家用版") input')), '宝宝日课新建不默认家用版（与其余五种一致）');
   await page.check('label.pro-check:has-text("家用版") input');
@@ -417,7 +421,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 第六轮 G-08、M-10：两日比较开着时改前一项（定前项、自定前项日期），不白屏；比较的日子不在候选里了就收起
-  await page.click('text=新建婚嫁日课');
+  await newKe(page, 'text=新建婚嫁日课');
   await field(page, '女方生肖').selectOption('卯');
   await field(page, '男方生肖').selectOption('辰');
   await field(page, '从哪个月起').fill('2027-03');
@@ -441,7 +445,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 全部委托');
   // 第六轮回归（rG 新发现 1、A-05、A-26、G-01、G-42）：入宅家用版、以女主人为主（男主人 1992 属猴、女主人 1994 属狗），入宅自定 1/23（丙申冲猴）、安床自定 1/9
   const LEAK = /\$|undefined|NaN|\[object|[{}]/;
-  await page.click('text=新建入宅日课');
+  await newKe(page, 'text=新建入宅日课');
   await page.check('label.pro-check:has-text("家用版") input');
   await field(page, '大门朝向').selectOption('子');
   await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
@@ -465,7 +469,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
-  await page.click('text=新建入宅日课');
+  await newKe(page, 'text=新建入宅日课');
   await field(page, '从哪个月起').fill('2099-12');
   await field(page, '看几个月').selectOption('3');
   await card(page, '入宅').locator('.pro-count').waitFor();
