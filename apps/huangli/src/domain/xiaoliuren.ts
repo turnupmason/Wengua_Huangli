@@ -64,7 +64,7 @@ export function lunarOf(date: string, time: string) {
   return { month: Math.abs(month), leap: month < 0, day: l.getDay() as number, zhi: l.getTimeZhi() as string };
 }
 
-// 第八轮 T11：简体农历月和今日页、日历同一叫法「冬月」「腊月」（繁体由 fanti 换成十一月、十二月，K-06）
+// 第八轮 P13／F39：简体农历月名和全站同一叫法「冬月」「腊月」（繁体由 fanti.ts 换回十一月、十二月）
 export const MON_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 export const dayCn = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
 

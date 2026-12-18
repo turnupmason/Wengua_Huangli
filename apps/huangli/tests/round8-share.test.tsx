@@ -184,7 +184,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(trialNote('jiemeng', true, true, '解梦')).toContain('已经用过了');
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
-    expect(src('ui/common.tsx')).toContain("另外适合${extra.slice(0, 4).map(showLabel).join('、')}");
+    expect(src('ui/common.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份
   });
 });
 

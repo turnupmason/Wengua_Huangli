@@ -461,8 +461,10 @@ export function withAlias(s: JiaStore, i: number): Jia | undefined {
   const j = s.sets[i];
   const nm = j?.name?.trim() ?? '';
   if (!j || !j.single || j.nanName?.trim() || isSelfSet(s, i) || !nm || autoName(nm) || /^第\d+套$/.test(nm)) return j;
-  return { ...j, alias: nm.length > 2 && nm.endsWith('家') ? nm.slice(0, -1) : nm };
+  return { ...j, alias: aliasOf(nm) };
 }
+/** 没填称呼时按套名怎么叫（第八轮 D15，k11、k22、m5：预设的「客户」「朋友」「子女」叫「这位客户」「这位朋友」「孩子」，不叫「客户」「子女」）。 */
+export const aliasOf = (nm: string) => ({ 客户: '这位客户', 朋友: '这位朋友', 子女: '孩子', 亲戚: '这位亲戚', 兄弟姐妹: '这位兄弟姐妹' } as Record<string, string>)[nm] ?? (nm.length > 2 && nm.endsWith('家') ? nm.slice(0, -1) : nm);
 export function useJia(): [Jia, (j: Jia) => void] {
   const [s, update] = useJiaStore();
   // 同一份 store 给同一个对象（每次新建会让依赖它的副作用反复触发）
