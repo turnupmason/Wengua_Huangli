@@ -28,7 +28,8 @@ export function wgSay(cs: string[]): string[] {
   if (ps.length < 2) return ps;
   const names = cs.slice(1).map((c) => /^(往亡|气往亡|归忌)日/.exec(c)?.[1] ?? '');
   // fix15 T5（k22）：结尾留「，已降一等」，这天已是凶、没再降的由 noDownFix 换成「不再往下降」（原来写死「合起来只降一等」，和分享「已是凶，不再往下降」打架）
-  return [`${ps[0].replace(/，已降一等$/, '')}；又逢${names.join('、')}日（同一天两样只算一次），已降一等`];
+  // 第八轮第二轮 share#6（T3.5）：不说「同一天两样只算一次」「已降一等」这类算法话；末尾「，降一等」显示层说成「所以差一些」，已是凶的 noDownFix 照旧去掉
+  return [`${ps[0].replace(/，已降一等$/, '')}；这天又是${names.join('、')}日，降一等`];
 }
 /** who：这件事按谁的出生年（fix16 B1-01：正冲到另一位的日子只说「和出生年配合更好」，读着像对冲到的那位也好）。 */
 export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], who?: string): string {
@@ -81,6 +82,8 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
   return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps].join('；')}。`;
 }
 /** 交节当天能用的时辰只剩交节以后一两个、或一个都没有（server/almanac.ts jieCaution）：给那一句的开头，如「这天没有能用的时辰」；没有给空（第五轮 F-01）。 */
+/** 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的时辰只剩一两个（服务器 few），列表、最吉卡注一句。 */
+export const fewTag = (d: { few?: string }) => (d.few ? `能用的时辰只有${d.few}` : '');
 export const lateHead = (cautions: string[]) => LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '';
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
@@ -102,9 +105,10 @@ export function dayTags(d: Pick<AlmanacJudgedData, 'cautions'>): string[] {
     ...(['归忌', '往亡', '气往亡'] as const).map((n) => {
       const x = c.find((y) => y.startsWith(`${n}日：`));
       if (!x) return '';
-      const what = /远回|远行/.test(x) ? (n === '归忌' ? '回程另挑' : '忌出行') : /入宅/.test(x) ? '忌搬家' : /《剋择讲义》列为嫁娶忌/.test(x) ? '婚嫁不降级' : /忌嫁娶/.test(x) ? '忌嫁娶' : /求医/.test(x) ? '看病只提醒' : '';
-      // 第七轮 x2、x18：等级里已降一等的写明（「忌出行」又列在候选里，说清已算进等级）
-      const down = /合看降一等/.test(x) ? '，已降一等' : '';
+      // 第八轮第二轮 share#6（T3.7、z8）：月表小标说人话——不说「婚嫁不降级」「看病只提醒」「已降一等」
+      const what = /远回|远行/.test(x) ? (n === '归忌' ? '回程另挑' : '忌出行') : /入宅/.test(x) ? '忌搬家' : /《剋择讲义》列为嫁娶忌/.test(x) ? '婚嫁照常' : /忌嫁娶/.test(x) ? '忌嫁娶' : /求医/.test(x) ? '看病照常' : '';
+      // 第七轮 x2、x18：等级里已算进去的写明（「忌出行」又列在候选里）；说「所以差一些」，不说「已降一等」。出行逢归忌只关回程，说「回程另挑」就够
+      const down = /合看降一等/.test(x) && what !== '回程另挑' ? '，所以差一些' : '';
       // 第六轮 L-11：归忌说白话；「忌搬家的日子（归忌）：忌搬家」不重复
       return n === '归忌' ? `${guijiSay(x)}${what && !what.startsWith('忌') ? `：${what}` : ''}${down}` : `${n}：${what}${down}`;
     }),
@@ -136,7 +140,7 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   const rest = bestCaution0(d, opts);
   // fix16 B3-20（x3）：最好的一天逢杨公忌（小事不降等）也提一句，免得看了黄历以为选错（求医 12/29）
   const ygj = d.zonghe ? plainZonghe(d.zonghe).lines.find((l) => l.startsWith('这天逢杨公忌：')) : undefined;
-  return [late, ...wg, ...folk, rest, ygj].filter((x) => x && !saidIn(x, opts.said)).join('；');
+  return [late, fewTag(d), ...wg, ...folk, rest, ygj].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
 // 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）

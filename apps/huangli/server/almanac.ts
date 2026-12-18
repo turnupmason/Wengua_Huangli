@@ -26,7 +26,7 @@ import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
-import { PERIOD, evFlawed, usableWindow, windowText } from '../src/domain/hourSay';
+import { PERIOD, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
@@ -290,7 +290,7 @@ export function zongOf(event: EventId, j: Pick<Judged, 'date' | 'level'> & { cau
   const s = stackTips(z, j.cautions ?? judgeAs(event, j.date, couple).cautions, event);
   return { ...s, key: [s.key[0] - back, ...s.key.slice(1)], ...(xb.length ? { back: xb } : {}) };
 }
-const HC_MEMO = new Map<string, { out: string[]; use: string }>();
+const HC_MEMO = new Map<string, { out: string[]; use: string; few?: string }>();
 /**
  * 能用的时辰（1.27.0，D-0023 第 2 点；1.23.0 O-01、1.26.0 只看交节日）：按这件事的时段（usableWindow：开业签约 7–19、出行 5–21、丧事 5–19……）
  * 看还有没有能用的时辰（不凶、不犯这件事专门忌的、不在交节前）。时段里一个都没有：卡上先说「只有夜里……能用」或「这天没有能用的时辰」，
@@ -312,7 +312,7 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
 }
 /** 时段里能用的时辰写成钟点（第七轮 C1：海外与北京等级不同时说「按你所在地的钟点，这天 7–11 点有能用的时辰」）；跨交节的从交节那一刻算。 */
 const clockOf = (m: number) => { const x = ((m % 1440) + 1440) % 1440; return x % 60 ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` : String(x / 60); };
-function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): { out: string[]; use: string } {
+function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): { out: string[]; use: string; few?: string } {
   // 第六轮 O-06：带时区的按当地钟点（与时辰盘 shichenOf 同一换算）：交节时刻换成当地这一天的第几分钟，当地这天开始前已交节的就没有交节前的时辰
   const sh = tz ? tz(date) : 0;
   const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, undefined, { ui: event, zone: tz?.zone });
@@ -326,7 +326,8 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   if (HC_MEMO.size > 20000) HC_MEMO.clear();
   const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, sh, event).hours;
   const win = usableWindow(event);
-  const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !evFlawed(h);
+  // 1.40.1（第八轮第二轮 pick#1，R-YXJ-2D0-009）：和页面「好时辰」同一判法（hourSay noRec）——婚嫁刑、破、害新人的时辰（F19 不推荐）也不算能用
+  const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !noRec(h);
   const inWin = hours.filter((h, i) => ok(h, i) && win.includes(h.zhi));
   const spans: [number, number][] = [];
   for (const h of inWin) {
@@ -361,11 +362,13 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     else if (b.worse) out = [`${sh ? clock : b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」；交节以后的时辰按这个月算`];
   } else if (!inWin.length) {
     // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）
-    const flawed = hours.filter((h) => !/凶/.test(h.verdict) && evFlawed(h));
+    const flawed = hours.filter((h) => !/凶/.test(h.verdict) && noRec(h));
     out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : [flawed.length ? `这天没有能用的时辰：时辰盘上不凶的只有${flawed.map((h) => `${h.zhi}时（标「${h.verdict}」）`).join('、')}，这件事另有忌，也不能用` : '这天没有能用的时辰：十二个时辰都不合适'];
   }
-  HC_MEMO.set(key, { out, use });
-  return { out, use };
+  // 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的只剩一两个，给页面注一句（不进 cautions，不改等级、先后）
+  const few = !b && inWin.length && inWin.length <= 2 ? inWin.map((h) => `${h.zhi}时（${PERIOD[h.zhi]}）`).join('、') : undefined;
+  HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
+  return { out, use, ...(few ? { few } : {}) };
 }
 function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz): AlmanacJudgedData {
   // 1.30.0（D-0026）：办事地不是北京、填了过世的人或坟的，《剋择讲义》那几句按这些重说（日月食、真灭没按办事地；做功德表；古墓杀）
@@ -380,6 +383,7 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
     level: j.level,
     reasons: j.reasons,
     cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)],
+    ...((few) => (few && (zonghe.tier === '上吉' || zonghe.tier === '次吉') ? { few } : {}))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz).few),
     ji: j.ji,
     lunarLabel: j.facts.lunarLabel,
     ganzhi: j.facts.ganzhi,
@@ -500,7 +504,8 @@ export function hunNoteOf(month: string, couple: Couple): string {
   const months = [...byWho].map(([who, ns]) => `${ns.map((n) => `${MONTH_CN[n]}月（约${JIE_START[n]}起）`).join('、')}对${who}不利`);
   const parts = [...years, ...(months.length ? [`每年农历（按节气算）${months.join('；')}`] : [])];
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人只提醒、同级排后；对谁不利的月份仍降一等
-  const tail = [years.length && '婚凶年、太岁冲只作提醒，同样等级的日子排在后面', months.length && '对谁不利的月份里的日子降一等：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
+  // 第八轮第二轮 share#6（T3.7）：页顶这句说人话，不说「只作提醒」「降一等」
+  const tail = [years.length && '逢婚凶年、太岁冲的日子照样能办，只在同样好的日子里排在后面', months.length && '对谁不利的月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
   return parts.length ? `按八字合婚：${parts.join('；')}。年份按立春换年（约 2 月 4 日）。${tail}。` : '';
 }
 /** 节气月大约从公历哪天起（立春约 2 月 4 日起为正月……），只作对照。 */

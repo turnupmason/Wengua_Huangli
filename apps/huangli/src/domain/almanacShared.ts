@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.40.0',
+  version: '1.40.1',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -463,6 +463,8 @@ export interface AlmanacJudgedData {
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
   /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
   tzDiff?: { bj: ZongTier; hours: string };
+  /** 第八轮第二轮 pick#17（X3-2）：不是交节日、这件事的时段里能用的时辰只剩一两个（如「卯时（5–7 点）」），列表、最吉卡注一句；不改等级和先后。 */
+  few?: string;
   /** 当天回避（1.29.0，D-0025 第 18 点）：入殓、出殡、下葬那一刻哪些生年、岁数的人避开，出殡周堂值谁；只在师傅的日课单（专业版）上印。 */
   huibi?: string[];
   /** 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），不改判定、只印核对单。 */

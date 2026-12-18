@@ -124,7 +124,7 @@ describe('K14 分享带时辰：满月酒、宴客带开席一行，和详情页
       const a = pickArgs({ event: 'banjia', jia, today: TODAY, bride: '', groom: '', whoSel: null });
       const good = (eventMonth('2027-01', 'banjia', a.couple, a.zhu).days as AlmanacJudgedData[]).filter(isGood).slice(0, 4);
       expect(good.length).toBeGreaterThan(0);
-      for (const d of good) expect(shareText(build('banjia', d.date, jia))).toMatch(/\n(好时辰：|\d+–\d+ 点没有)/);
+      for (const d of good) expect(shareText(build('banjia', d.date, jia))).toMatch(/\n(好时辰：|\d+–\d+ 点没有|\d+–\d+ 点的时辰都一般)/); // 第八轮第二轮 z2：次吉时辰一句改「…的时辰都一般，挑次吉的」。原断言：/\n(好时辰：|\d+–\d+ 点没有)/
     });
   }
 });

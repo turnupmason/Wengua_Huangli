@@ -148,7 +148,7 @@ describe('其余几条（源码）', () => {
   const pick = src('ui/PickView.tsx');
   const common = src('ui/common.tsx');
   it('B1-07：最吉卡说正冲的长辈', () => expect(pick).toMatch(/fix16 B1-07/));
-  it('B1-11：俗忌日子按先后，名目里有「逢」不再「逢…逢」', () => expect(pick).toMatch(/\[\.\.\.ds\]\.sort\(\)[^\n]*\/逢\/\.test\(n\) \? '：' : '逢'/));
+  it('B1-11：俗忌日子按先后，名目里有「逢」不再「逢…逢」', () => expect(pick).toMatch(/\[\.\.\.ds\]\.sort\(\)[^\n]*\/逢\|\^按\/\.test\(n\) \? '：' : '逢'/)); // 第八轮第二轮 share#7（T6.3）：「按闽台通书……」也不加「逢」。原断言：/逢/.test(n)
   it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));
   it('B1-13：浮条月份只写一次', () => {
     expect(pick).not.toMatch(/alm-bar-short/);
