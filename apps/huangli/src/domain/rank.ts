@@ -37,7 +37,9 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   const xzAll = [best, peers[0]].flatMap((d) => [...(d.zonghe?.xz?.good ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])]).join('；');
   const win = i === -1 ? TIP_WIN : i === 2 && !/坐向|房子|坟|山/.test(xzAll) ? `和${who && who !== '你' ? `${who}的` : ''}出生年配合更好` : KEY_WIN[i];
   // 2026-12-18：说成一句话，不报「先比这一项，再比……」的排序过程
-  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}，这天${win}，排在前面`;
+  // 第八轮 T5、F40（D-0035 选 a）：写出另几天的日期，不说「另有 1 天也是平，这天……」（「这天」读成那一天）
+  const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
+  return i0 < 0 ? '' : `${peers.slice(0, 2).map((d) => md(d.date)).join('、')}${peers.length > 2 ? `等 ${peers.length} 天` : ''}也是${tierOf(best)}；这一天排前，因为${win.replace(/^这天/, '')}`;
 }
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;

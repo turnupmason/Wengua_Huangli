@@ -39,12 +39,15 @@ export const ON_SITE = typeof location !== 'undefined' && /^https?:$/.test(locat
 /** 从任何页面打开账号页；'join' 表示是为开通会员来的。 */
 export const openAccount = (reason: AccountReason = 'account') => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: reason }));
 
+/** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
+export const TOOL_COUNT = 20;
 const PERKS = [
   `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
   '日课单：按用事筛日、比较候选',
-  '推算：八字合婚、起名、解梦、房子朝向配日子、古书论日、古书论年、做七排期',
+  // 第八轮 S8：推算已有 TOOL_COUNT 项（推算页 TOOLS，tests/round8-share 核对数目），常用的放前面
+  `推算 ${TOOL_COUNT} 项：八字合婚、起名、解梦、文昌位与考试、小六壬、出行看日子、本命与流年、做七排期等`,
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
   '典籍全文、全文检索与数据表',
 ];
@@ -53,7 +56,8 @@ const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
-const SHARED = '会员跟着账号走，换设备登录照样能用。「我家」和日课委托只存在这台设备上，换设备前先各自导出备份。';
+// 第八轮 S9：说清在哪导出（「我家」卡片底下「换手机」那一栏；日课委托在出日课页「换新设备」那一栏）
+const SHARED = '会员跟着账号走，换设备登录照样能用。「我家」和日课委托只存在这台设备上：换设备前，「我家」在我家卡片底下「换手机」那一栏导出，日课委托在出日课页「换新设备」那一栏导出。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();

@@ -11,7 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, TRIAL_TOOLS, toolRetry, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, RETRY_TOOLS, TRIAL_TOOLS, toolRetry, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -736,7 +736,7 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
 
 /** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
 export const tagOf = (id: string) =>
-  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天可再免费 1 次' : '每天免费 1 次') : toolRetry(id) ? '已用，可改 1 次' : toolTried(id) ? '免费已用完' : '可免费试 1 次';
+  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天可再免费 1 次' : '每天免费 1 次') : toolRetry(id) ? '已用，可改 1 次' : toolTried(id) ? '免费已用完' : RETRY_TOOLS.has(id) ? '可免费排 2 次' : '可免费试 1 次';
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   return (

@@ -113,7 +113,7 @@ describe('N3（y2）：剃胎头分享按孩子说，不写成「和我的配合
     const s = await shareOf(r);
     expect(s).toContain('为孩子（属马）办');
     expect(s).not.toContain('和我的配合');
-    expect(s).toContain('另有 1 条旧俗讲究，打开链接能看到'); // D-0029：「这个月冲孩子的生肖（属马），只提醒」收进折叠，分享不带
+    expect(s).not.toMatch(/这个月冲孩子|旧俗讲究/); // D-0029：「这个月冲孩子的生肖（属马），只提醒」分享不带；第八轮 S6：它在详情配合栏，不算进「另有 N 条旧俗讲究」（原断言「另有 1 条旧俗讲究」）
     r.unmount();
   }, 60_000);
   it('换资料：夫妻家的孩子（y3 改成已出生的孩子）——分享同样写「和孩子」', async () => {
@@ -177,13 +177,13 @@ describe('N14（y3）：今日「按我家另算」不把开业、出行算到�
 describe('N15（y2）：合伙人正冲和家里人同一句式，选日子、分享一致', () => {
   it('partnerSay 与 chongSay 同一句式：「正冲X（己卯年生，属兔）：古书说最要避开」', () => {
     const p = partnerSay([{ name: '阿伟', zheng: true, gz: '己卯' }], '兔', '这天');
-    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；要一起出面的，可以另挑日子。'); // 第八轮 T3.3
     expect(chongSay([{ name: '妈妈', zheng: true, gz: '己卯' }], '兔', '这天')).toMatch(/^这天正冲妈妈（己卯年生，属兔）：古书说最要避开/);
-    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：留意即可；要一起出面的，可以另挑日子。' /* 第八轮 T3.3 */);
   });
   it('y2 开业 12/25（癸酉日正冲 1999 己卯）：详情、分享都说正冲合伙人阿伟、古书说最要避开', async () => {
     const r = await pick('kaiye', '2026-12', { sets: [Y2], date: '2026-12-25' });
-    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级');
+    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；要一起出面的'); // 第八轮 T3.3
     expect(T(r)).not.toContain('是正冲，古书说最要避开');
     const s = await shareOf(r);
     expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），古书说最要避开/);

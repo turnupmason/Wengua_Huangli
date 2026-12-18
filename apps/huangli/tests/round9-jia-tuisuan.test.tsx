@@ -127,7 +127,8 @@ describe('做七、论日、起名、坐向', () => {
     expect(zxZhu({ birth: '1990-01-01', nvBirth: '1992-01-01' }, '子', '1990-01-01').who).toEqual(['丈夫', '妻子']);
   });
   it('I-05：试用说明只一句，用过后换成「已经用过了」，不再写「可以免费用 1 次」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('可以免费用 1 次');
+    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次'); // 第八轮 S12：做七排期本来就能排 2 次，开头照实说（原断言「可以免费用 1 次」）
+    expect(trialNote('qiming', false, false, '测算')).toContain('可以免费用 1 次');
     const used = trialNote('zuoqi', true, true, '排日期');
     expect(used).toContain('已经用过了');
     expect(used).not.toContain('可以免费用');

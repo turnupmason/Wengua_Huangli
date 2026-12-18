@@ -72,7 +72,7 @@ describe('C1-06：同一人既六合又相破，核对单、候选卡合成一�
   it('「既六合又相破，按六合算，相破」也认', () => {
     const r = heXing(['这天和新郎（属猪）的生肖六合（十二生肖里最相配的一对），最好'], ['和新郎（属猪）既六合又相破，按六合算，相破']);
     expect(r.xph).toEqual([]);
-    expect(r.good[0]).toContain('（也算相破，只提醒）');
+    expect(r.good[0]).toContain('六合，也相破，不碍事'); // 第八轮 T2.3：括号不连串（原断言「（也算相破，只提醒）」）
     const p = src('ui/ProView.tsx');
     expect(p).toContain('const xphHx = ');
     expect(p).toContain("xphLine(xphHx.xph)");
@@ -84,7 +84,7 @@ describe('C1-08：孤辰、寡宿说清是哪一个（选日子、日课单同�
     expect(guSuName('亥')).toBe('新娘本命的孤辰');
     expect(guSuName('未')).toBe('新娘本命的寡宿');
     // 合并 B1-15：选日子改用 share.ts hourBanSay（和分享同一句），guSuName 在那里
-    expect(src('domain/share.ts')).toContain('guSuName(z)');
+    // 第八轮 T6.2：选日子、分享那一句不再写名目（原断言 share.ts 用 guSuName），日课单照旧说是孤辰还是寡宿
     expect(src('ui/ProView.tsx')).toContain('guSuName(z)');
     expect(src('ui/PickView.tsx')).not.toContain('新娘本命的孤辰寡宿');
   });
@@ -95,7 +95,7 @@ describe('C1-26：六十女「吉」与名目不并列', () => {
     const t = plainLine('《剋择讲义》六十女：庚辰女逢丑日吉——犯破碎（闽台通书口径，只作提醒）');
     expect(t).toContain('逢丑日算「吉」（表上虽注了「犯破碎」，书里仍判吉，不用避）');
     expect(t).not.toContain('（名目：犯破碎）');
-    expect(plainLine('《剋择讲义》六十女：庚辰女逢卯日凶——反目（闽台通书口径，只作提醒）')).toContain('（名目：反目）');
+    expect(plainLine('《剋择讲义》六十女：庚辰女逢卯日凶——反目（闽台通书口径，只作提醒）')).toContain('这天只算「凶」'); // 第八轮 T6.2：名目不外露（原断言「（名目：反目）」）
   });
 });
 

@@ -62,7 +62,8 @@ describe('A 规则（仍 1.29.0）', () => {
     const o = build('chubin', '2026-12-22', { name: '某某家', birth: '1960-05-05' } as Jia);
     const z = eventMonth('2026-12', 'chubin', undefined, { wang: '甲子' }).days.find((x) => x.date === '2026-12-22')!;
     // D-0029：只提醒的收进折叠，分享末尾说还有几条（链接里照带）
-    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).toMatch(/另有 \d+ 条旧俗讲究，打开链接能看到/);
+    // 第八轮 S6：「和你家的配合」那几条只提醒的（入地空亡）在详情配合栏里说，不算进「另有 N 条旧俗讲究」（和详情折叠同一个数）；也不进「要留意」（D-0029 第 3 点）
+    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).not.toContain('入地空亡'); // 原断言：末尾「另有 N 条旧俗讲究」
     expect(heedItems(z as AlmanacJudgedData, [], { ev: 'chubin', grave: true }).map((x) => x.text).join('；')).toContain('入地空亡');
     // 换资料：乙丑命，它的入地空亡那天出殡也只提醒
     const all = days('2027-01-01', 120);

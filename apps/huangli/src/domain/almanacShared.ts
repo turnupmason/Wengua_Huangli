@@ -450,7 +450,15 @@ export interface AlmanacJudgedData {
   huibi?: string[];
   /** 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），不改判定、只印核对单。 */
   ziliao?: string[];
+  /**
+   * 规则更新后这天变了（D-0035 F04 B：构建时按前后两版基线比出的「事×日」变化表，服务器给；第八轮组 A 出数据）：
+   * month 是那次更新的月份（「2026 年 12 月」），from／to 是更新前后的等级，why 是一句白话原因。只给页面说明，不改判定。
+   */
+  ruleChange?: { from: string; to: string; why: string; month: string };
 }
+/** 规则变化那一句（D-0035 F04：「这天按某月更新的说法从 X 改成 Y，因为…」）；没有变化给空。 */
+export const ruleChangeSay = (c?: { from: string; to: string; why: string; month: string }) =>
+  c && c.from && c.to && c.from !== c.to ? `这天按${c.month}更新的说法，从「${c.from}」改成了「${c.to}」${c.why ? `，因为${c.why.replace(/[。；，\s]+$/, '')}` : ''}。` : '';
 /**
  * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
  * 日子的干支、宜忌按北京日期；这件事能不能用按所在地的钟点。
@@ -576,7 +584,7 @@ export function sujiNames(cautions: string[] = []): string[] {
     else if (/^民间习俗：清明/.test(c)) out.push('清明');
     else if (/^民间习俗：除夕/.test(c)) out.push('除夕');
     else if ((m = /^(\S+?)：《剋择讲义》列为(大忌|嫁娶忌)/.exec(c))) out.push(`${m[1].replace(/^(\S)日为(\S+?)本命（(属.)）三杀$/, '$1日（$2$3的三杀）')}（闽台通书列为${m[2]}）`);
-    else if ((m = /(\S{2})女逢(\S)日凶——.*闽台通书口径/.exec(c))) out.push(`${m[1]}年生的女方逢${m[2]}日（闽台通书说凶）`);
+    else if ((m = /(\S{2})女逢(\S)日凶——.*闽台通书口径/.exec(c))) out.push(`按闽台通书，属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(m[1][1])]}的新娘这天不太好`); // 第八轮 T6.3：不写「辛巳年生的女方逢卯日（闽台通书说凶）」
     else if ((m = /^民间习俗：([^，（]+)/.exec(c))) out.push(m[1]);
   }
   return [...new Set(out)];

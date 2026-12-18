@@ -87,7 +87,7 @@ describe('换资料复走 w8 爸妈家：升降一句已按爸爸算的冲，不
     for (const jia of [W8, W8N]) {
       const t = shareText(build('banjia', '2026-12-24', jia));
       // 1.29.0（D-0025 第 14 点）：这天入宅周堂值刑（《剋择讲义》《永吉》同说）已封顶凶，相冲这一条照写、写明不再往下降
-      expect(t).toMatch(/和爸妈家的配合：相冲(?!；)/ /* 2026-12-17：不再报「最多只算凶」，等级开头已说 */);
+      expect(t).toMatch(/这天和家里人的生肖相冲(?!；)/ /* 第八轮 T1：说成一句人话，不写「和爸妈家的配合：相冲」（原断言） */);
       expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎）：不主事，留意即可');
       expect(t).not.toMatch(/冲到爸爸|天比地冲/);
     }
@@ -100,7 +100,8 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
       const o = build('anzang', d, W6, { wang: '1955-02-10', fen: '子' });
       const t = shareText(o);
       expect(tierOf(o.judged), d).toBe('凶'); // 等级不变
-      expect(t, d).toContain('最多只算「凶」');
+      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以差一些'); // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
+      expect(t, d).not.toMatch(/最多只算|降成「|升成「/);
       expect(t, d).not.toContain('已按降一等算');
     }
   });

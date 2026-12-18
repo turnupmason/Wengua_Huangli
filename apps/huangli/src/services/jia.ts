@@ -73,7 +73,8 @@ export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.
 export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${j.name}」`);
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
 // 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
-export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!);
+// 第八轮 S5（z11）：自己起的套名里的括号备注（「王先生（客户）」）只在 App 里用，分享出去去掉
+export const shareFam = (j: Jia) => (j.single ? j.nanName?.trim() || '我' : autoName(j.name) ? '我家' : j.name!.replace(/\s*[（(][^（）()]*[）)]\s*/g, '').trim() || '我家');
 /** 时刻规范成 HH:MM（第七轮 K19，k8 k18）：「9:30」「09:30:00」「9：30」都认；「9点」「25:00」等看不懂的给 undefined，按没填算。 */
 export const normTime = (t?: string): string | undefined => {
   const m = t ? /^\s*([01]?\d|2[0-3])[:：]([0-5]\d)(?:[:：][0-5]\d)?\s*$/.exec(t) : null;

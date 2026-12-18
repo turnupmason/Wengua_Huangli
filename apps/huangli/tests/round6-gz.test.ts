@@ -73,7 +73,7 @@ describe('第六轮 F 区排序与免费预告', () => {
   it('F-17：同级书少的排前，卡上一句说清赢在哪', () => {
     const m = eventMonth('2027-01', 'banjia', undefined, { gz: '辛未' }).days.filter((d) => d.date >= '2027-01-10');
     const r = rankMonth(m);
-    if (r.lead) expect(r.lead).toMatch(/^另有 \d+ 天也是(上吉|次吉)，这天.+，排在前面$/);
+    if (r.lead) expect(r.lead).toMatch(/^\d+月\d+日(、\d+月\d+日)?(等 \d+ 天)?也是(上吉|次吉)；这一天排前，因为.+$/); // 第八轮 T5、F40：写出日期
     const fake = (date: string, key: number[], yes: number) => ({ date, level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '成', zonghe: { tier: '上吉', key, yes: Array(yes).fill('x'), no: [], dengdi: null, why: [] } }) as unknown as AlmanacJudgedData;
     const c = fake('2027-01-20', [0, 0, 0, 2], 3);
     const d = fake('2027-01-22', [0, 0, 0, 1], 3);
@@ -88,9 +88,9 @@ describe('第六轮 F 区排序与免费预告', () => {
     const a = fake('2027-01-14', [0, 1, 3, 1, 0], 1);
     const b = fake('2027-01-23', [0, 1, 0, 3, 0], 3);
     // 第六轮回归 A-03（第五轮）：两天都没说到坐向的，只说出生年
-    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉，这天和出生年配合更好，排在前面');
+    expect(leadWhy(a, [a, b])).toBe(`${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8, 10))}日也是上吉；这一天排前，因为和出生年配合更好`); // 第八轮 T5、F40：写出日期（原断言「另有 1 天也是上吉，这天……排在前面」）
     a.zonghe!.xz = { good: ['房子坐向（子山）今年合'], minor: [], veto: [] } as never;
-    expect(leadWhy(a, [a, b])).toBe('另有 1 天也是上吉，这天和出生年、门的朝向配合更好，排在前面');
+    expect(leadWhy(a, [a, b])).toBe(`${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8, 10))}日也是上吉；这一天排前，因为和出生年、门的朝向配合更好`); // 第八轮 T5、F40
   });
   it('F-86：丧事退一步按先后，俗忌日（除夕、辰日）有别的日子时不排第一', () => {
     const mk = (date: string, c: string[]) => ({ date, level: '忌', cautions: c, zonghe: { tier: '凶', key: [], yes: [], no: ['x'], why: [], unYear: { tier: '平', why: ['房子坐向（子山）今年逢岁破（午年冲子）'] } } }) as unknown as AlmanacJudgedData;

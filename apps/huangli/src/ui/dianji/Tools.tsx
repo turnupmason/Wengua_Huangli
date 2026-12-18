@@ -18,7 +18,7 @@ import { taishenWarn } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
 import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
-import { hoursLine } from '../../domain/share';
+import { hoursLine, xzShort } from '../../domain/share';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -913,7 +913,7 @@ function ZuoxiangTool() {
           if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，所以再差一些。`;
           // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
           const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有稍不合的地方，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
-          return tr.base === levelText(j) ? `几部古书合看本来就是「${tr.base}」。另外，${short.join('；')}${where}。` : `几部古书合看本来是「${tr.base}」；${short.join('；')}${where}。`;
+          return `${short.join('；')}${where}。`; // 第八轮 T1.5（x9）：不再「几部古书合看本来是「平」；……」逐级报等级
         };
         // 2026-12-17：上面结论已说「最多算凶」「本身偏凶」的，展开里不再说一遍；只有降了等的才在这里说怎么降的
         const whyLow = !xz?.veto.length && xz?.minor.length ? lowWhy() : '';
@@ -936,7 +936,7 @@ function ZuoxiangTool() {
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
-        const why = xz?.veto.length ? '有一条和你家不合，这天最多算凶' : xz?.minor.length && base && base !== lv ? `几部古书合看本来是「${base}」，和你家有一点不合，降成「${lv}」` : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
+        const why = xz?.veto.length ? '有一条和你家不合，这天最多算凶' : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}，所以算「${lv}」` /* 第八轮 T1.5：不说「本来是平……降成凶」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '室内装修只看日子和家里人的出生年，不看朝向；要破土、打地基的选「破土动工」。' : '';
         const lvTone = lv === '上吉' || lv === '次吉' ? 'ji' : xiongH(lv) ? 'xiong' : 'ping';
         return (
@@ -1229,10 +1229,12 @@ export function SetPick() {
  * 免费试用的一句说明（第六轮 I-05：原来页顶写「可以免费用 1 次」、按钮旁又写「已经用过了」，两句同时在）：
  * 只在这里说一次，随用没用过换掉；用过后输入框锁住、留着那次填的（I-02）。
  */
-export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string): string {
-  if (DAILY_TOOLS.has(id)) return used ? `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次。开通会员可以随时解。` : '解梦每天可以免费用 1 次，解出结果才算用掉。开通会员可以随时解。';
-  if (!used && toolRetry(id)) return `免费的 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
-  return used ? `这一项的免费 1 次已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}。开通会员可以不限次数地算。` : `这一项可以免费用 1 次，算出结果才算用掉${RETRY_TOOLS.has(id) ? '（日子填错了还能改一次）' : ''}；结果留在本机，回来还能看。开通会员可以不限次数地算。`;
+/** fresh：这次打开页面刚用掉的（第八轮 S12：刚解完梦就说「已经用过了，下面是那次的结果」，像在说别人的）。 */
+export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string, fresh = false): string {
+  if (DAILY_TOOLS.has(id)) return used ? (fresh ? '这是今天免费的 1 次，明天还能再解。开通会员可以随时解。' : `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次。开通会员可以随时解。`) : '解梦每天可以免费用 1 次，解出结果才算用掉。开通会员可以随时解。';
+  if (!used && toolRetry(id)) return `免费的第 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
+  // 第八轮 S12（k19、x11）：做七排期免费能排 2 次（填错能改一次，fix16 E-22），开头就说 2 次，不说「1 次」
+  return used ? `这一项的免费${RETRY_TOOLS.has(id) ? ' 2 次' : ' 1 次'}已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}。开通会员可以不限次数地算。` : RETRY_TOOLS.has(id) ? '这一项免费可以排 2 次（日子填错了能改好再排一次），算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。' : '这一项可以免费用 1 次，算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。';
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
@@ -1245,7 +1247,7 @@ export default function Tools({ id, trial, spent, runLabel = '测算' }: { id: s
   if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
   const below = used && (saved !== undefined || !spent) && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
-  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below, runLabel), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below, runLabel, used && !spent), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   return (
     <TrialCtx.Provider value={ctx}>
       {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}

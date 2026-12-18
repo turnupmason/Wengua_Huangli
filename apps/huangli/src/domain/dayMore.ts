@@ -187,7 +187,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
 }
 
 const SKIP = new Set(['名物', '体例', '医药']);
-const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊']; // 第八轮 T11：农历月同今日页叫冬月、腊月
 
 /** 补充的各书说法：七十二候、节令（有才列）、《四民月令》本月事。 */
 export function dayMore(y: number, m: number, d: number, tables: BookTables): BookEntry[] {

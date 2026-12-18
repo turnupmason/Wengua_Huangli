@@ -102,15 +102,17 @@ export function localRegion(): string | null {
 export function approxBoth(region: string | null): string | null {
   const y = approxLocal(YEARLY.price, region);
   const m = approxLocal(MONTHLY.price, region);
-  return y && m ? `${y}、${m.replace(/^约合\S+ /, '')}` : null;
+  return y && m ? `${y}、${noName(m)}` : null;
 }
+/** 第二次写金额时去掉币名（「¥40」）；加元、港币这类符号带字母、不写符号的，留着币名，不然只剩个数（第八轮 S9：「约 8」）。 */
+const noName = (s: string) => (/^约合\S+ \d/.test(s) ? s.replace(/^约合/, '') : s.replace(/^约合\S+ /, ''));
 /** 价格半句：美元价，「约合」本地价各跟在年价、月价后面，按美元扣款（第五轮 D-27：括号别乱套）；地区不在表里只给美元价。 */
 export const priceText = (region: string | null) => {
   const y = approxLocal(YEARLY.price, region);
   const m = approxLocal(MONTHLY.price, region);
   if (!y || !m) return PRICE_SHORT;
   const short = (s: string) => s.replace(/ \/ .*$/, '');
-  return `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（约 ${short(m).replace(/^约合\S+ /, '')}），按美元扣款`;
+  return `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（${/^约合\S+ \d/.test(m) ? short(m) : `约 ${noName(short(m))}`}），按美元扣款`;
 };
 /** 锁卡上的价格一句；开通弹窗用同一个价格半句（第六轮 D-16：两处一个格式）。 */
 export const priceLine = (region: string | null) => PRICE_LINE.replace(PRICE_SHORT, priceText(region));
