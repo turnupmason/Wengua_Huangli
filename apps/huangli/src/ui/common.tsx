@@ -595,7 +595,6 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                 const why = !good && jd?.zonghe ? downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single), ji: jd.ji }) : '';
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
-                const noItem = good && !yiList.includes(ev);
                 const showGeneral = !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
                 return (
@@ -613,17 +612,12 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                       {/* D-0025 第 22 点：三娘煞那句免费版也显示（同归忌、往亡） */}
                       {!jd && sanniangSay(f.lunarLabel, event)}
                       {!jd && '为什么是这一等，是会员内容。'}
-                      {showGeneral && clash && !jl && <b>{tidy(["选「", ev, "」的日子，以上面的", <span className="alm-nw">「{tier}」</span>, "为准。"])}</b>}
-                      {/* 第六轮 F-55：丧葬的通用宜忌已折起，这一行「不论办什么事：吉利的一天，宜开业……」也不放 */}
+                      {/* 2026-12-17 第七批：只说一次——通用说法照列，和这件事的等级不同时补半句；不再「以上面的…为准」「下表只列…」「没有单列」绕三遍 */}
                       {showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
-                        ? <>其他事项：{s.text.slice('总的来说：吉利的一天，'.length)}</>
-                        : <>通用日评：{s.text.replace(/^总的来说：/, '')}</>)}
-                      {/* 第五轮 A-02（w1）：同一意思不再绕三遍，只说一次「以上面这句为准」；第四轮 A-11：只到「平」不说「这天宜」 */}
-                      {showGeneral && !good && !yiList.includes(ev) && !f.ji.includes(ev) && `下表只列通用宜忌，未列出的事项也有单独判断。「${ev}」以上面的「${tier}」为准。`}
-                      {showGeneral && noItem && `下面的通用宜忌没有单列「${ev}」。`}
-                      {showGeneral && !jl && noItem && !clash && `对「${ev}」以上面这句为准。`}
+                        ? <>别的事：{s.text.slice('总的来说：吉利的一天，'.length)}</>
+                        : <>通用说法：{s.text.replace(/^总的来说：/, '')}{clash && !jl ? `这是不论办什么事的说法，不影响「${ev}」。` : ''}</>)}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
-                      {!good && yiList.includes(ev) ? `下面通用的宜栏里有「${ev}」，但${by}不宜，以这一句为准。` : ''}
+                      {!good && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，照这一句。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}
                       {good && event === 'zhuangxiu' && f.ji.some((x) => x === '彩画装饰' || x === '泥壁粉刷') ? `忌栏里的${f.ji.filter((x) => x === '彩画装饰' || x === '泥壁粉刷').map((x) => `「${x}」`).join('')}是单做那一道工序的另一件事，不改室内装修的结论。` : ''}
                     </small>
@@ -1268,7 +1262,8 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
           <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
-          <ul>{rank.behind.map((b) => <li key={b.date}>{tidy([<b>{tidy(md(b.date))}</b>, say(b.why, b.date)])}</li>)}</ul>
+          {/* 2026-12-17 第七批：原因一样的几天并成一行（原来「同为上吉，但……」一字不差列三遍） */}
+          <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{tidy(ds.map((d) => md(d)).join('、'))}</b>, w])}</li>)}</ul>
         </details>
       )}
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}

@@ -164,7 +164,7 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   if (first?.startsWith('排序参考：')) return first.replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '，只影响同等级里的先后，这天仍是最好的一天');
   if (first) return first;
   // 第六轮 F-20：伏断日最吉卡也提一句（不算进等级）
-  if (z.why.some((w) => /（伏断）$/.test(w))) return '这天是伏断日：有的书说诸事难成，不影响等级，只提醒';
+  if (z.why.some((w) => /（伏断）$/.test(w))) return '这天是伏断日，有的书说诸事难成，不影响等级，只提醒';
   return minnanJi(d.cautions) ? '闽台通书（《剋择讲义》）另把这天列为嫁娶忌；' + MINNAN_TAIL : '';
 }
 

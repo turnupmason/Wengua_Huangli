@@ -83,3 +83,25 @@ describe('第 16 条 整年坐向提醒、排法两说不当说忌叠加', async
   it('两说：贵人', () => expect(tipKind('两说：庚年生的人的贵人，这里照《协纪》《六壬大全》取丑、未；另有书取寅、午，只提醒')).toBe('S'));
   it('真说忌的照旧', () => expect(tipKind('这天是罪至日：打官司原文说忌，只提醒')).toBe('J'));
 });
+
+describe('追加（创始人 2026-12-17「4 个更严的做法你按照专业黄历去决定」）', () => {
+  it('a 动土 2027-03-04 未时：勾陈压过贵人登天门，不再大吉', () => {
+    const h = hour('2027-03-04', 'dongtu', '未');
+    expect(h.verdict).not.toBe('大吉');
+    expect(h.notes.join()).toContain('勾陈优先');
+  });
+  it('b 贵人登天门又大事冲太岁的，最多算凶', () => {
+    for (const d of ['2027-03-01', '2027-03-02', '2027-03-03', '2027-03-04', '2027-03-05', '2027-03-06', '2027-03-07'])
+      for (const h of shichenOf(d, 'anmen').hours) if (h.bad.some((b) => /冲太岁/.test(b)) && h.good.some((g) => g.startsWith('贵人登天门'))) expect(['凶', '大凶']).toContain(h.verdict);
+  });
+  it('c 安灶玉堂时《鳌头》也说忌', () => {
+    const h = shichenOf('2027-03-11', 'anzao').hours.find((x) => x.bad.some((b) => b.startsWith('玉堂时不利泥灶')))!;
+    expect(h.jiBy.join()).toContain('鳌头');
+  });
+  it('d 灭白蚁暗金伏断时（2027-03-29 张月鹿，太阴值日子、未时）', () => {
+    const s = shichenOf('2027-03-29', 'chuchong');
+    expect(s.hours.find((x) => x.zhi === '未')!.good.join()).toContain('暗金伏断时');
+    expect(s.hours.find((x) => x.zhi === '午')!.good.join()).not.toContain('暗金伏断时');
+    expect(shichenOf('2027-03-29', 'anzang').hours.find((x) => x.zhi === '未')!.good.join()).not.toContain('暗金伏断时');
+  });
+});

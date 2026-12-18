@@ -27,7 +27,7 @@ import QIN from './data/B043-qinxing.json';
 import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
-import { DALIAN, dayFacts, jieInHours, nvShiJi } from './yuxiaji';
+import { DALIAN, XIU, dayFacts, jieInHours, nvShiJi } from './yuxiaji';
 import { SHAN_ZHI, classOf, tiangangHour, xzHours, zaoZangHour, type XzHour } from './xiangzhu';
 import { b050Hour } from './b050';
 import { beforeJieOf } from './zonghe';
@@ -193,7 +193,7 @@ const DAO_EVENT: { dao: string; ids: EventId[]; ji: boolean; text: string }[] = 
   { dao: '明堂', ids: ['shangren', 'shoufeng', 'chuxing'], ji: true, text: '明堂时利见大人、利有攸往（《选择》择时断例）' },
   { dao: '金匮', ids: ['jiaqu'], ji: true, text: '金匮时宜嫁娶（《选择》择时断例）' },
   { dao: '玉堂', ids: ['anzang', 'shangren', 'shoufeng', 'shangshu'], ji: true, text: '玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）' },
-  { dao: '玉堂', ids: ['anzao', 'xiuchu'], ji: false, text: '玉堂时不利泥灶（《选择》择时断例）' },
+  { dao: '玉堂', ids: ['anzao', 'xiuchu'], ji: false, text: '玉堂时不利泥灶（《选择》择时断例；《鳌头》也说玉堂不宜作灶）' },
   { dao: '白虎', ids: ['qifu', 'jizao'], ji: true, text: '白虎时宜祭祀（《选择》择时断例）' },
   { dao: '勾陈', ids: [...QIZAO_ANZANG], ji: false, text: '勾陈时起造安葬犯之尤凶（《选择》择时断例）' },
 ];
@@ -372,7 +372,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     const aJi = a.吉.filter((n) => n in AO_JI || n.startsWith('天乙'));
     const aHard = a.凶.includes('時破') || wby;
     const aSoft = a.凶.some((n) => n === '時刑' || n === '時害');
-    const sAo: Say = aHard ? '忌' : (aHuang || aJi.length) && !aSoft ? '宜' : !aHuang && !aJi.length ? '忌' : '';
+    // 1.38.0（R-YXJ-2B0-001 追加 c）：《鳌头》卷七玉堂「百事吉，不宜作灶」——安灶、修厨房这一票说忌
+    const aoZao = !!event && (event === 'anzao' || event === 'xiuchu') && aoDao(a) === '玉堂';
+    const sAo: Say = aHard || aoZao ? '忌' : (aHuang || aJi.length) && !aSoft ? '宜' : !aHuang && !aJi.length ? '忌' : '';
     const aoSmall: string[] = [];
     for (const n of aJi) {
       const k = AO_JI[n];
@@ -429,7 +431,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
 
     // 1.26.0（D-0022 第 16 点）：这件事逢旬空的，旬空优先，贵人登天门不再定大吉（同「时冲月建优先」）
     const kongHit = !!event && XUNKONG_JI.has(event) && xunKong.includes(h);
-    const tm = tianmen && !kongHit;
+    // 1.38.0（R-YXJ-2B0-001 追加 a）：起造安葬逢勾陈（《选择》「犯之绝嗣」），同旬空，勾陈优先
+    const gouchen = !!event && name === '勾陈' && QIZAO_ANZANG.has(event);
+    const tm = tianmen && !kongHit && !gouchen;
     // 按事（《选择》择时断例）
     let evGood = false;
     let evBad = false;
@@ -459,6 +463,11 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           if (r.ji) evGood = true;
           else evBad = true;
         }
+      // 1.38.0（R-YXJ-2B0-001 追加 d）：《选择求真》治白蚁塞鼠穴「暗金伏断……日时」：太阴值日子未时、水宿辰亥、金宿丑申、太阳巳、火宿寅酉、木宿午、土宿卯戌
+      if ((ui ?? event) === 'chuchong' && ({ 月: '子未', 水: '辰亥', 金: '丑申', 日: '巳', 火: '寅酉', 木: '午', 土: '卯戌' } as Record<string, string>)[XIU[f.xiu]?.name[1] ?? '']?.includes(h)) {
+        good.push('暗金伏断时（《选择求真》治白蚁、塞鼠穴所用）');
+        evGood = true;
+      }
       if (GUGUA.has(event))
         for (const k of ['孤辰', '寡宿']) {
           const by = [(items.includes(k) || GUGUA_BU['《臞仙》'].has(ganzhi + h + k)) && '《臞仙》', (a.凶.includes(k) || GUGUA_BU['《鳌头》'].has(ganzhi + h + k)) && '《鳌头》'].filter(Boolean);
@@ -480,7 +489,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     let verdict: Verdict = tm ? (hard ? '次吉' : '大吉') : tierOf(says);
     // 贵登天门又犯大忌：写明犯的是哪几样，因果按「本是大吉 → 因为犯了 → 降为次吉」说（第三轮 C-11，n3）；我家再升降的，等级定了再写（见下）
     const hardHits = [h === po && '时破', wby && '五不遇', chongYue && '冲月建', chongSui && big && '冲太岁'].filter(Boolean).join('、');
-    if (chongYue || (!tm && chongSui && big)) verdict = atMost(verdict, '凶');
+    // 1.38.0（R-YXJ-2B0-001 追加 b）：大事时冲太岁同冲月建，贵人登天门也抵不过，最多算凶（《选择求真》日时冲岁大凶）
+    if (chongYue || (chongSui && big)) verdict = atMost(verdict, '凶');
 
     // 我家（H7）
     const x = xz?.[i];
@@ -542,6 +552,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       if (!hard && !wby && h !== po && !capXz && !b5 && !(pre && oldBad) && TIERS.indexOf(verdict) > TIERS.indexOf('次吉')) verdict = '次吉';
     }
     // 第四轮 C-12：注语跟最后的等级走（交节前、你家冲合再改了等级的，写明最后算什么）
+    if (tianmen && gouchen && !kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但盖房、下葬最忌勾陈时（《选择》说犯之绝嗣），勾陈优先，按诸书合看算${verdict}`);
     if (tianmen && kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但这件事逢旬中空亡（本事所忌）${hardHits ? `，又犯${hardHits}` : ''}，旬空优先，按诸书合看算${verdict}`);
     if (tm && jiBy.length && !hard) {
       const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和你家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
@@ -552,7 +563,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (!tianmen && kuigang.length && sQx === '' && /吉/.test(verdict) && !jiBy.length)
       notes.push(`两说：这个时辰逢${kuigang.join('、')}；《鳌头》说和黄道、贵人同到仍可用，${yiBy.join('')}说宜、没有书说忌，所以仍算${verdict}`);
     if (tm && hard)
-      notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po || chongYue ? `降为凶（${h === po ? '时破' : '时冲月建'}最多算凶）` : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
+      notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po || chongYue || (chongSui && big) ? `降为凶（${h === po ? '时破' : chongYue ? '时冲月建' : '大事时冲太岁'}最多算凶）` : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
 
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);

@@ -283,10 +283,10 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
     expect(h[8].notes[0]).toMatch(/^截路空亡：本事不忌/);
     expect(h[0].ref).toContain('旬中空亡（与本事无关）');
     expect(h[7].good).toContain('玉堂时宜安葬、文书喜庆、见大人（《选择》择时断例）');
-    expect(v('anzang')['子']).toBe('次吉'); // 贵登天门，但安葬是大事，子时冲太岁（两说）
+    expect(v('anzang')['子']).toBe('凶'); // 1.38.0 追加 b：贵登天门抵不过大事冲太岁，最多算凶
   });
   it('安灶：玉堂时不利泥灶', () => {
-    expect(eventHours(D, 'anzao').hours[7].bad).toContain('玉堂时不利泥灶（《选择》择时断例）');
+    expect(eventHours(D, 'anzao').hours[7].bad).toContain('玉堂时不利泥灶（《选择》择时断例；《鳌头》也说玉堂不宜作灶）');
     expect(v('anzao')['未']).toBe('次吉');
   });
   it('没有专条的事与今日页综合相同', () => {

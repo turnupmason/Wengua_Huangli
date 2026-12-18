@@ -51,7 +51,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:通用日评：|其他事项：)([^。]*。)/.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
+const sumOf = (t: string) => /(?:通用说法：|别的事：)([^。]*。)/.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /按\S+?另算：([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
@@ -128,7 +128,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       const conflict = !!p.container.querySelector('.leaf-sum.is-ji') && s.startsWith('吉利的一天，');
       const picked = T(p, '.leaf-sum');
       if (conflict) {
-        expect(picked).toContain('其他事项：');
+        expect(picked).toContain('别的事：');
         expect(picked).not.toContain('吉利的一天');
       }
       expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s.slice('吉利的一天，'.length) : s]);
