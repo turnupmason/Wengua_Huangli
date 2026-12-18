@@ -105,7 +105,7 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
     // fix16 D-22：填了过世的人的生日不再挂「过世的人属×的，安葬降一等」假设句；没填但已说冲主祭的人的，不再重复孝子那半句
     .map((c) => ({ raw: c, text: zangSay(borrow(plainCaution(aotouTitou(c, j))), wang, !!j.zonghe?.xz?.notes.some((n) => /冲祭主本命/.test(n))) }))
     // 第二次回归 F 新 2：和结论、「为什么」、一览同一个说法（plain.ts noDownFix）
-    .map((c) => ({ ...c, text: nd(c.text) }))
+    .map((c) => ({ ...c, text: minnanPlain(nd(c.text)) }))
     // 第四轮 F-08：往亡、归忌（搬家、出行最怕）排在留意的最前
     .sort((a, b) => Number(!WG_HEAD.test(a.text)) - Number(!WG_HEAD.test(b.text)));
 }
@@ -120,6 +120,8 @@ const zangSay = (s: string, wang: boolean, zhuji: boolean) => {
   if (t !== s) return t;
   return wang ? s.replace(/^这天冲(属.)的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*；/, '这天冲$1的人：') : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，?(?:安葬|出殡)?差一些[^；]*)；属.的孝子当天留意即可$/, '$1') : s;
 };
+/** 第八轮 T6.2：六十女逢某日半吉／凶那句，选日子、分享说白话，名目（冲夫宫、犯破碎）不外露（日课单另由 ProView 合并）。 */
+export const minnanPlain = (t: string) => t.replace(/^按闽台通书的说法（《剋择讲义》引），(\S\S)年生的女方逢\S日「(凶|半吉)」（名目：[^）]*）/, (_m, gz: string, g: string) => `按闽台通书看女方的出生年（${gz}年生），这天只算${g === '凶' ? '「凶」' : '半吉'}`);
 /** 能用的时辰那一句（结论下面单列；1.27.0 起不限交节当天，见 almanacShared LATE_RE）。 */
 const LATE = LATE_RE;
 /** 清明、冬至、初一十五按节令办的那一句（结论第一行，第五轮 F-02）。 */
@@ -489,7 +491,7 @@ export const shaOf = (ganzhi: string) => SHA[ganzhi[1]] ?? '';
 const ZANG_EV = new Set(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji', 'hulingcuo', 'rulingcuo', 'fuzang']);
 const KID_EV = new Set(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 /** 不用家里人出面的事（开业、签约、入职这类，「事业财务」一组）。 */
-const BIZ_EV = new Set(['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang']);
+export const BIZ_EV = new Set(['kaiye', 'qiyue', 'shoucai', 'jiechu', 'shangren', 'xingfan', 'shoufeng', 'shangshu', 'susong', 'kezhang']);
 /** 冲到不主事的家人怎么办，按事说（fix16 B1-02：丧事不说「要去的可以另挑」，签约、入职不叫宝宝、配偶「要去的另挑」）。 */
 // 婚嫁、订婚：婚期是新人的，家里人（尤其看别人婚期时）不说「另挑」，到场的留意即可（fix16 B1-03）
 export const minorWay = (ev?: string) => (ev && ZANG_EV.has(ev) ? '入殓、封棺、下葬时回避即可' : ev && BIZ_EV.has(ev) ? '不用出面就不碍事' : ev === 'jiaqu' || ev === 'dinghun' ? '婚期按新人定，不必为此另挑' : '要去的可以另挑');

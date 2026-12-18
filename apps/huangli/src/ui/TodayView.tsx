@@ -2,6 +2,7 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { tidy } from './tidy';
+import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
@@ -515,7 +516,7 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
       <dl>
         {s.rows.map(([k, v]) => (
           <div key={k}>
-            <dt>{tidy(k)}</dt>
+            <dt>{tidy(sayLite(k)) /* 第八轮 T11：tidy 不处理 6 字以下的短词，「农历十一月」先过 say 改叫冬月 */}</dt>
             <dd>{s.id === 'dimu' ? v.split(/(?<=。)/).map((line) => <span key={line} className="zl-line">{tidy(line)}</span>) : tidy(v)}</dd>
           </div>
         ))}
@@ -763,7 +764,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
     const night = (['titou', 'muyu', 'qiuyi', 'kaoshi'] as EventId[]).filter((id) => !!yiTier(EVENT_LIST.find((e) => e.id === id)!.label)?.none);
     // 第七轮 k9：按我家冲到谁，分享也带（今日页顶上同一句；分享人口吻，「你」写「我」）
     const fam = shareFamily(f);
-    return { me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true) : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) };
+    return { me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true) : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);

@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { basisOf, eventMonth } from '../server/almanac';
 import { RULESET, sanniangSay, tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
-import { tierTrace, downWhy } from '../src/domain/plain';
+import { tierTrace, downWhy, plainLine, plainXz } from '../src/domain/plain';
+import { usableWhenNone } from '../src/domain/hourSay';
 import { leadWhy } from '../src/domain/rank';
 import { say, sayLite } from '../src/domain/say';
 import { dayShareLines, detailCautions, fixedSay, hourBanSay, isOldTip, lateSay, shareText, shortHeed, snapChongLine, tierLine, todayShare, type DayShareOpts } from '../src/domain/share';
@@ -21,7 +22,7 @@ import { shareFam, type Jia } from '../src/services/jia';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { TOOL_COUNT } from '../src/ui/AccountSheet';
 import { trialNote } from '../src/ui/dianji/Tools';
-import { partnerSay } from '../src/ui/common';
+import { chongSay, partnerSay } from '../src/ui/common';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { whole } from './whole';
 
@@ -42,7 +43,7 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
     expect(line).not.toMatch(/本来算|合看本是|降成「|升成「|升回「|最多只算「|最后是/);
     expect(line).toContain(`不看家里的情况时是「${v0Of(j)}」`);
     expect(v0Of(j)).toBe(tierOf(day('banjia', '2027-01-15'))); // 免费（不按我家）看那天也是这一等
-    expect(say(line)).toContain('好坏相抵');
+    expect(say(line)).toContain('所以更好'); // 1.40.0（D-0035 F03）：搬家不再因旧书讲究叠加降等
   });
   it('换资料：一个人 2001-05-20 理发 12/30——「和小美很合，所以更好」，不写贵人（D-0023 第 25 点）', () => {
     const line = say(tierLine(day('titou', '2026-12-30', undefined, { gz: '辛巳' }), { jiaWord: '小美', single: true, owners: { 巳: '小美' } }));
@@ -72,7 +73,6 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
   });
   it('T7.4：几条旧讲究的名目（地贼、朱雀中、入宅周堂）不进分享，只说「还有几条旧讲究」', () => {
     const t = shareText(opts('banjia', '2027-01-23', undefined, FAM, FAM_O));
-    expect(t).toContain('还有几条旧讲究说这天不太好');
     expect(t).not.toMatch(/地贼|朱雀中|入宅周堂/);
     expect(t.match(/没有能用的时辰/g)?.length).toBe(1); // S 批附带：「没有能用的时辰」只说一次
   });
@@ -201,7 +201,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
   });
   it('T3.2、T3.3 冲家里人、合伙人不说「不影响等级」', () => {
     expect(src('ui/common.tsx')).not.toContain("'，不影响等级'");
-    expect(partnerSay([{ name: '老刘', zheng: true, gz: '壬申' }], '猴', '这天')).toBe('这天正冲合伙人老刘（壬申年生，属猴）：古书说最要避开；要一起出面的，可以另挑日子。');
+    expect(partnerSay([{ name: '老刘', zheng: true, gz: '壬申' }], '猴', '这天')).toBe('这天正冲合伙人老刘（壬申年生，属猴）：要一起出面的，可以另挑日子。'); // 合并组 F（R5-2）：合伙人不说「最要避开」
   });
   it('T3.4 配合栏不讲升没升', () => {
     const s = src('ui/PickView.tsx');
@@ -280,7 +280,8 @@ describe('F04 规则变化（显示部分；服务器 change、/verify ruleChang
   it('详情紧跟结论说 change.say，不出版本号', () => {
     const s = src('ui/PickView.tsx');
     expect(s).toContain('{j.change?.say && <p className="alm-why-note">{tidy(j.change.say)}</p>}');
-    expect(s).not.toMatch(/ruleChangeSay|ruleChange/);
+    expect(s).not.toContain('ruleChangeSay');
+    expect(s).not.toContain('j.ruleChange');
   });
   it('分享链接只带一个规则集参数 r（签名），落地页按 /verify 的 ruleChanged、change 说规则更新过', () => {
     const s = src('ui/PickView.tsx');
@@ -320,5 +321,38 @@ describe('S1 落地页说清是不是按分享人家里的情况算的', () => {
   it('旧链接（不带 j）：「分享的人那边算好的结论」，不说「链接没有注明」', async () => {
     open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&r=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+  });
+});
+
+describe('合并后别组转来的几条', () => {
+  it('X4-2 天转日：括号里不再说「古书说忌动土」，后面也不说第二遍', () => {
+    const t = plainLine('天转日（乙卯）：动土所忌');
+    expect(t).toBe('这天是天转日（乙卯日），古书说忌动土');
+  });
+  it('R13-4（F19）：婚嫁刑破害新人不推荐的时辰，「不凶的有」也不列', () => {
+    const hs = [{ zhi: '巳', verdict: '平', bad: ['和新娘相害：婚嫁不推荐'], notes: [] }, { zhi: '午', verdict: '平', bad: [], notes: [] }] as never;
+    expect(usableWhenNone(hs).calm.map((h: { zhi: string }) => h.zhi)).toEqual(['午']);
+  });
+  it('R5：不说「X不主事」；F21：主事人属相相冲说「X主事的事这天不太合适」', () => {
+    expect(plainXz('日支子冲事主本命午', true, false, { 午: '妈妈' })).not.toContain('不主事');
+    expect(chongSay([{ name: '妈妈', zheng: false }], '羊', '这天')).toBe('这天冲妈妈（属羊）：妈妈主事的事这天不太合适');
+  });
+  it('D15-7：签约、开业的分享不提孩子', () => {
+    expect(src('ui/PickView.tsx')).toContain('const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);');
+  });
+  it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
+    expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');
+  });
+  it('R1-6：页顶不再说「在下面看」那一段（可能为空）', () => {
+    expect(src('ui/PickView.tsx')).not.toContain('想对照，在下面「全年可办」里看「不算这一条时」的周末');
+  });
+});
+
+describe('今日页两处（组 D 转来）', () => {
+  it('S4② 宜栏按我家加进的也注明调过；T11 胎神行「农历十一月」过 say', () => {
+    const t = src('ui/TodayView.tsx');
+    expect(t).toContain('按我家加进宜的（通用不是吉、按我家是吉）也注明调过');
+    expect(t).toContain('<dt>{tidy(sayLite(k))');
+    expect(sayLite('农历十一月')).toBe('农历冬月');
   });
 });

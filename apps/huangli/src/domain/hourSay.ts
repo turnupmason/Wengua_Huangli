@@ -330,7 +330,7 @@ export function dayOthers<T extends H>(hours: T[], ban: Set<string> = new Set(),
  * 先给时段里不凶、也不犯这件事专门忌的；没有就给时段外的大吉、吉、次吉；交节当天跨交节、后段能用的另算（after）。
  */
 export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { calm: T[]; out: T[]; after: T[] } {
-  const ok = (h: T) => !ban.has(h.zhi) && !evFlawed(h);
+  const ok = (h: T) => !ban.has(h.zhi) && !noRec(h); // 第八轮 R13-4（F19）：婚嫁刑破害新人的时辰不推荐，「不凶的有」也不列它（原来「不凶的有巳时」下面又「不推荐：巳时」）
   const calm = hours.filter((h) => win.includes(h.zhi) && ok(h) && !preJie(h) && !/凶/.test(h.verdict));
   const out = hours.filter((h) => !win.includes(h.zhi) && ok(h) && !preJie(h) && ['大吉', '吉', '次吉'].includes(h.verdict));
   const after = hours.filter((h) => ok(h) && jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict));
