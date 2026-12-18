@@ -128,7 +128,7 @@ it('周末筛选的时段例外不带工作日', async () => {
 it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
   const { node } = setup('titai', null);
   await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: 8000 });
-  expect(node('.alm-calnote')?.textContent).toContain('未按宝宝生日筛选');
+  expect(node('.alm-calnote')?.textContent).toContain('还没填宝宝生日');
 });
 
 it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {

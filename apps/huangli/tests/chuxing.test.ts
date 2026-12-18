@@ -78,7 +78,7 @@ describe('出行看日子', () => {
     // 黄沙：孟月午、仲月寅、季月子（节气月）
     expect(chuxing('2026-12-12').huangsha).toBe(chuxing('2026-12-12').dayGz[1] === '寅');
     const f = facing(chuxing('2026-12-09'), '正东');
-    expect(f.join('|')).toMatch(/鹤神.*\|太白.*\|.*死门/);
+    expect(f.join('|')).toMatch(/鹤神.*\|太白/); // 2026-12-18：八门在卡片上说，这里不再重复
     for (const d of ['2026-01-01', '2026-06-21', '2027-02-06']) for (const t of facing(chuxing(d), '西南')) expect(t).not.toMatch(/undefined|NaN|null|\{|\}/);
   });
 });

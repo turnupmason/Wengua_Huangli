@@ -934,7 +934,7 @@ export const EVENTS: EventRule[] = [
     miss: (f) => `${f.ganzhi}日不在《求医治病吉日》之列，亦非执、除、成、开日`,
     listQuote: '己酉，丙辰，壬辰。宜生气、普护、要安、神在，及执、除、成、开日。',
     // 1.27.0（D-0023 第 3、4 点）：往亡、气往亡《协纪》卷十忌求医疗病；看病日子定死，只提醒、不降等
-    notes: (f) => ['只作民俗参考：身体不适请及时就医，急症不择日', ...(WANGWANG[f.monthNo - 1] === f.zhi || isQiWang(f) ? [`${WANGWANG[f.monthNo - 1] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》说忌求医疗病；看病日子定了照常去，只提醒（等级不变）`] : [])],
+    notes: (f) => [...(WANGWANG[f.monthNo - 1] === f.zhi || isQiWang(f) ? [`${WANGWANG[f.monthNo - 1] === f.zhi ? '往亡' : '气往亡'}日：《协纪辨方书》说忌求医疗病；看病日子定了照常去，只提醒（等级不变）`] : [])],
   },
   {
     id: 'titou', label: '理发剃头', section: '小儿剃头吉日',

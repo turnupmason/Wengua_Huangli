@@ -171,7 +171,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const b = pf.includes(M.year);
   add('配婚年表', BOOK, a || b ? '吉' : '中',
     '书末附有两张表：男方每一个出生年份最宜娶哪几个年份的女子，女方每一个出生年份最宜嫁哪几个年份的男子。表里只有「宜配」的年份，不在表上的并不是不合。',
-    `男方 ${M.year} 年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方 ${F.year} 年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里，这一项算平常，不算不合。'}`,
+    `男方 ${M.year} 年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方 ${F.year} 年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里。'}`,
     a || b ? '书中的配婚表说你们相配' : '不在配婚表的名单里，不算不合');
 
   // 5. 婚凶年
@@ -181,7 +181,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 用词与选日子统一：降一等，仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）
   add('婚凶年', `${BOOK}《剋择讲义》`, '参考',
     '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年挑婚期，好日子会少一些。',
-    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这一年也是女方的红鸾年，八字书说容易有婚事，择日书列为不宜出嫁，挑婚期按择日书，这一年不太适合结婚。年按立春分，立春前的日子还算上一年。`);
+    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁，挑婚期按择日书，这年先别办。年按立春分，立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -229,7 +229,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const neg = also.filter((x) => x.includes('相冲')).length;
   const pos = also.length - neg;
   add('八字对看', BOOK, bad ? '凶' : rel.length ? '吉' : '中',
-    '把两人的八字（年、月、日、时四柱）放在一起，先看几个关键处：日干（代表本人）是否「五合」，日支（代表配偶，称夫妻宫）是否相合或相冲，出生月是否相冲；日干相冲、日干同五行一阴一阳、日支半合也一并写出，只作说明。书中强调，真正的八字合婚还要看两人的「用神」能否互补、十神是否协调，这一步要由懂行的师傅看完整八字才能判断。',
+    '把两人的八字（年、月、日、时四柱）放在一起，先看几个关键处：日干（代表本人）是否「五合」，日支（代表配偶，称夫妻宫）是否相合或相冲，出生月是否相冲；书中强调，真正的八字合婚还要看两人的「用神」能否互补、十神是否协调，这一步要由懂行的师傅看完整八字才能判断。',
     `男方八字：${pillars(M)}；女方八字：${pillars(F)}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有六合、六冲。'}${also.length ? `另外，${also.join('；')}${rel.length ? '' : '；这一项按日干五合、日支和生月的六合六冲算，仍算平常'}。` : rel.length ? '' : '这几处是平常的。'}`,
     bad ? `两人的${[dayClash && '生日', monthClash && '生月'].filter(Boolean).join('、')}相冲，书中说不利${rel.length > Number(dayClash) + Number(monthClash) || pos ? '，也有相合之处' : ''}`
       : rel.length ? `两人的生日相合，是好的${neg ? '；另有一处小的相冲，不碍事' : ''}`
@@ -256,7 +256,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const kg = KUIGANG.includes(M.day) || KUIGANG.includes(F.day);
   add('生日里的婚姻忌讳', BOOK, shas.length ? '凶' : '吉',
     '有几种日柱被认为不利婚姻：魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。',
-    (shas.length ? `${shas.join('；')}。` : '按已填资料，未见魁罡或孤鸾。') + missingTime,
+    (shas.length ? `${shas.join('；')}。` : '两人都没有魁罡、孤鸾。') + missingTime,
     // 第六轮 I-26：阴差阳错另作个人提示，这里说「两人合看」，并点一句那一方另有提示
     shas.length ? '生日里带古书说不利婚姻的日子，要多留意' : `已填资料中未见这两项忌讳${ycSay}${incomplete ? '（孤鸾补上出生时刻可再看）' : ''}`,
     [

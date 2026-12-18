@@ -156,7 +156,7 @@ describe('B2-08 免费预告', () => {
     // 1.34.0（D-0031）：3/29 另有说忌的旧书讲究排到后面，最好的成了同样升过一等的 3/9
     expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-09', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
-    expect(src('ui/PickView.tsx')).toContain('很合，本可升一等，但');
+    expect(src('ui/PickView.tsx')).toContain('本来更好，但这天${downWhat}，好坏相抵');
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
     expect(src('ui/PickView.tsx')).toContain("'这天正是周末。'");

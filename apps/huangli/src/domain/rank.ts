@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { LATE_RE, TIERS, chongWang, compareZonghe, isGood, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
-import { BLACK_OK, guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
+import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 综合排序键各项的白话（与 server/zonghe.ts 的 key 同序）。 */
 // 1.25.0（D-0021 第 7、8 点）：排序键前面加了两项——月忌、往亡、归忌排后；说到的书都赞成排前
@@ -13,10 +13,10 @@ const KEY_LOSS = ['这天要留意的事多，同级排在后面', '有古书不
 
 /** 1.34.0 起服务器在排序键第二位插了「旧书小讲究说吉减说忌」（server/zonghe.ts stackTips），键比两张说法表多一项：把下标换回表里的位置，-1 是插进来的那项。 */
 const keyAt = (k: number[], i: number) => (k.length > KEY_WIN.length ? (i === 1 ? -1 : i > 1 ? i - 1 : i) : i);
-const TIP_WIN = '旧书里的小讲究，说这天好的多、说不好的少';
+const TIP_WIN = '旧书里的小讲究说好的多';
 const TIP_LOSS = '旧书里的小讲究，说这天不好的多一些';
 /** 同级时这一天赢在哪一项（与 KEY_LOSS 同序；第六轮 F-17：最吉卡上一句说清书少的为什么排前）。 */
-const KEY_WIN = ['别的日子要留意的事更多', '说到的古书都说可以', '和出生年、门的朝向配合更好', '宜票减去忌票后的得分较高', '碰上的凶神更轻', '有天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处更多', '《臞仙肘后神枢》的等级更高', '是黄道日', '值日星宿古书说吉', '《玉匣记》说上吉'];
+const KEY_WIN = ['要留意的事更少', '说到的古书都说可以', '和出生年、门的朝向配合更好', '宜票减去忌票后的得分较高', '碰上的凶神更轻', '有天赦、天德、月德这类能化解不吉的日子', '《协纪辨方书》记的好处更多', '《臞仙肘后神枢》的等级更高', '是黄道日', '值日星宿古书说吉', '《玉匣记》说上吉'];
 /** 最好的一天和同级排第二的比，赢在哪一项：「同为上吉的还有 3 天，这天排前：和出生年配合更好」；没有同级的给空。 */
 /** 往亡、气往亡、归忌几句（第六轮回归 A-08：同一天逢两样只降一等，不各写「已降一等」）。 */
 export function wgSay(cs: string[]): string[] {
@@ -33,11 +33,11 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   const [ka, kb] = [best.zonghe.key, peers[0].zonghe.key];
   const i0 = ka.findIndex((x, j) => x !== kb[j]);
   const i = i0 < 0 ? i0 : keyAt(ka, i0);
-  const fewer = peers.some((d) => (d.zonghe?.yes.length ?? 0) > best.zonghe!.yes.length);
   // 第六轮回归 A-03（第五轮）：不看朝向的事（室内装修等）只说出生年
   const xzAll = [best, peers[0]].flatMap((d) => [...(d.zonghe?.xz?.good ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])]).join('；');
   const win = i === -1 ? TIP_WIN : i === 2 && !/坐向|房子|坟|山/.test(xzAll) ? `和${who && who !== '你' ? `${who}的` : ''}出生年配合更好` : KEY_WIN[i];
-  return i0 < 0 ? '' : `同为${tierOf(best)}的还有 ${peers.length} 天，这天排前：${win}${fewer && i !== 3 ? '（先比这一项，再比宜票与忌票的差值）' : ''}`;
+  // 2026-12-18：说成一句话，不报「先比这一项，再比……」的排序过程
+  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}，这天${win}，排在前面`;
 }
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
@@ -157,9 +157,9 @@ function bestCaution0(d: AlmanacJudgedData, opts: { owners?: Record<string, stri
   if (down.length > 1) return `${down.map((x) => x.replace(/，已降一等$/, '').replace(/：降一等$/, '')).join('；')}；各降一等`;
   // 第六轮 F-03：只影响排序的轻凶神不当「要留意」
   const pz = plainZonghe(z);
-  const first = [...down, ...xz, ...pz.lines.filter((b) => (b === BLACK_OK || pz.bad.includes(b)) && !b.startsWith('排序参考'))].filter((x) => !saidIn(x, opts.said))[0];
+  // 2026-12-18：黑道日对这件事不碍事的，日期下面已说，最吉卡不再「要留意」
+  const first = [...down, ...xz, ...pz.lines.filter((b) => pz.bad.includes(b) && !/^这天是黑道日/.test(b) && !b.startsWith('排序参考'))].filter((x) => !saidIn(x, opts.said))[0];
   // 第四轮 A-07：最好的一天贴「黑道日（不太吉利）」要说清为什么仍是这一等
-  if (first && (first === BLACK_OK || /^这天是黑道日/.test(first))) return '这天按通用说法是黑道日，对这件事不碍事'; // 2026-12-17：等级卡上已写，不再「几部古书合看仍是…」
   // 第六轮 A-09：最吉卡排第一，不说「只让它在同样等级的日子里排后一点」
   if (first?.startsWith('排序参考：')) return first.replace(/^排序参考：/, '').replace(/，只管同样等级的日子里谁先谁后.*$/, '，只影响同等级里的先后，这天仍是最好的一天');
   if (first) return first;
@@ -181,7 +181,7 @@ export function worstWhy(d: AlmanacJudgedData): string {
   const head = p ? `「${d.zonghe!.tier}」：${[p.summary, ...oneNoDown(p.bad.filter((x) => !x.startsWith('排序参考')).map(noDownFix(d)))].join('；')}。` : d.level;
   // 只说《玉匣记》最主要的一条；和上面重复的（月破、破日）不再说一遍（第三轮 F-18、F-19）；月忌、杨公忌对这件事不算的不说（回归 A-03）
   const ji = d.ji.filter((j) => !j.includes('不在《') && !d.zonghe?.why.some((w) => w.startsWith(`${j}：`))).map(plainYxj).filter((x) => !(/破日|月破|「破」日/.test(x) && /破日|月破|「破」日|诸事不宜/.test(head)));
-  return `${head}${!ji.length ? '' : ji[0].includes('《') ? `${ji[0]}。` /* 已写明哪部书（没有《玉匣记》专篇的看《鳌头》等），不再冠「《玉匣记》说」 */ : `${listBookOf(d)}说不宜，主要是：${ji[0]}。`}`;
+  return `${head}${!ji.length ? '' : ji[0].includes('《') ? `${ji[0]}。` /* 已写明哪部书（没有《玉匣记》专篇的看《鳌头》等），不再冠「《玉匣记》说」 */ : `${listBookOf(d)}说不宜：${ji[0]}。`}`;
 }
 
 /** 排在后面的几天各输在哪一条。 */

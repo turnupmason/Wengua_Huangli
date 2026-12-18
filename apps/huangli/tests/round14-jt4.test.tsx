@@ -183,7 +183,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
     expect(T(p, '.alm-state')).toContain('22时10分以后能用');
-    expect(T(p, '.alm-hours .zl-cap')).toContain('一天分十二个时辰，每个两小时。先挑好日子，再在这天里挑几点办。');
+    expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
     p.unmount();
@@ -366,14 +366,14 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
-    expect(T(r, '.leaf-sum')).toContain('签约这天仍可办');
+    expect(T(r, '.leaf-sum')).toContain('签约这天还能办');
     expect(T(r, '.leaf-sum')).not.toContain('大事别办');
-    expect(T(r, '.leaf-ji-note')).toContain('仍可办');
+    expect(T(r, '.leaf-ji-note')).toContain('还能办');
     r.unmount();
     // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
     const p = await pick('qiyue', '2027-04-29', { jia: X10 }); // 1.34.0（D-0031）：搬家这天成平，改看同一天次吉的签约
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
-    expect(T(p, '.leaf-sum')).toContain('仍可办');
+    expect(T(p, '.leaf-sum')).toContain('还能办');
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);
     p.unmount();
   }, 60000);
@@ -498,13 +498,13 @@ describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——
     expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
     {
       expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
-      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
     }
     p.unmount();
     const r = await today('2027-01-21', { jia: JIE });
     const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
     expect(chip).toMatch(/吉$/);
-    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*仍可办/);
+    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
     r.unmount();
   }, 60000);
 });

@@ -220,12 +220,12 @@ export function judgeAs(event: EventId, date: string, couple?: Couple): Judged {
   // 1.29.0（D-0025）：《剋择讲义》可制、两书相反的只提醒；入殓、出殡、下葬当天有人要回避（家庭版只提一句、不点名，第 18 点）
   // 1.30.0：按这件事自己的表（室内装修按修宅表、新入口按各自的表），不再按 SAME_RULE 指过去的那件事
   // 1.30.0（ZHENGLI N4）：订婚填了女方生肖，这个月是女方的槟榔杀月的提醒一句
-  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}的女方的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
+  const bl = ruleOf(event) === 'dinghun' && couple?.bride && binlangMonth(couple.bride, j1.facts.monthNo) ? [`这个月是女方（属${ZODIAC.find((z) => z.zhi === couple.bride)?.animal}）的槟榔杀月：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`] : [];
   // 1.31.0（D-0027 第 6 条）：槟榔杀日三类（正槟榔杀、槟榔三杀、盘隔山杀），按女方生肖逐日只提醒
   const bd = ruleOf(event) === 'dinghun' && couple?.bride ? binlangDay(couple.bride, j1.facts.zhi) : null;
   // 槟榔杀月里又逢槟榔杀日的并成一句（分享「要留意」条数有限）
   if (bd && bl.length) bl[0] = bl[0].replace('的槟榔杀月：', `的槟榔杀月，这天又是槟榔杀日（${bd}）：`);
-  else if (bd) bl.push(`这天是属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}的女方的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
+  else if (bd) bl.push(`这天是女方（属${ZODIAC.find((z) => z.zhi === couple!.bride)?.animal}）的槟榔杀日（${bd}）：闽台俗说只忌订婚纳采、送聘，台湾最嫌，漳州、厦门一带不拘；书说可以制化（只提醒）`);
   // 第二十轮 L4：按女方生肖的槟榔杀日和按日子干支的那一句说的是一件事，并成一句（干支那句的「宪书不忌」「取禄贵人化解」接在后面）
   const gzBl = bd ? j1.cautions.find((c) => /^\S\S日是闽台俗说的槟榔杀日/.test(c)) : undefined;
   if (gzBl) bl[bl.length - 1] = bl[bl.length - 1].replace(/（只提醒）$/, `；按日子干支（${gzBl.slice(0, 2)}）也是槟榔杀日，${/宪书不忌/.test(gzBl) ? '官修宪书不忌' : '取禄、贵人化解就可以用'}（只提醒）`);
@@ -555,7 +555,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   const rows: AlmanacBasisRow[] = [
     // 黄黑道只用青龙起例这一套（撕页、理由、详情同一个，第三轮 A-01）；建除口诀的黄黑只属《玉匣记》专项，标明出处
     { k: '黄黑道', v: `${t.dao.shen}${t.dao.label}`, tag: [t.dao.label, t.dao.label === '黄道'], q: '按月份起「青龙」，顺排青龙、明堂、天刑、朱雀、金匮、天德、白虎、玉堂、天牢、元武、司命、勾陈；青龙、明堂、金匮、天德、玉堂、司命六个是黄道。', src: '《协纪辨方书》卷七「黄道黑道」' },
-    { k: '建除', v: `${f.jianchu}日`, tag: [`《玉匣记》建除口诀：${t.huangHei.label}`, t.huangHei.label === '黄道' || t.huangHei.label === '可用'], q: `${t.pengzu.jianchu}。`, src: `《玉匣记》建除口诀（只用于《玉匣记》这一部书的判语，和上面的黄道黑道是两套）：${t.huangHei.quote}` },
+    { k: '建除', v: `${f.jianchu}日`, tag: [`《玉匣记》建除口诀：${t.huangHei.label}`, t.huangHei.label === '黄道' || t.huangHei.label === '可用'], q: `${t.pengzu.jianchu}。`, src: `《玉匣记》建除口诀（和上面的黄道黑道是两回事）：${t.huangHei.quote}` },
     ...(t.xiu ? [{ k: '二十八宿', v: t.xiu.name, tag: [t.xiu.luck, t.xiu.luck === '吉'] as [string, boolean], q: t.xiu.song }] : []),
     { k: '九星值日', v: t.jiuxing.star, tag: [t.jiuxing.good ? '吉' : '凶', t.jiuxing.good], q: t.jiuxing.text, src: t.jiuxing.note },
     { k: '彭祖百忌', v: `${f.gan}${f.zhi}`, q: `${t.pengzu.gan}；${t.pengzu.zhi}。` },

@@ -637,6 +637,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 680px) {
   .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
   .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
+  /* 2026-12-18：手机上「今天常看」几个字整段藏起（app.css 藏 span），空的 p 还占一格，第一排按钮比第二排往右缩 8px；整段不占位 */
+  .app .today-hero > p { display: none; }
   .app .today-hero p b, .app .today-hero p b > span { display: inline; text-align: left; }
   .app .today-quick, .app .today-quick > div { display: contents; }
   .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex: 1 0 100%; }

@@ -283,7 +283,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     vi.setSystemTime(new Date(2026, 11, 10, 1, 30));
     member = true;
     const r = render(<TodayView date="2026-12-10" onDate={() => {}} onPick={() => {}} member />);
-    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月10日 算，明天是 12月11日。');
+    expect(txt(r, '.today-night')).toBe('已过半夜：今天是12月10日，明天是12月11日。');
     expect(r.container.textContent).not.toMatch(/你说的/);
   });
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {

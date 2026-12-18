@@ -258,8 +258,9 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
       lines: [
         { label: '诗', text: dimuText(dm.shi) },
-        { label: '卜', text: dimuText(dm.bu) },
-        { label: '说明', text: '诗里的鲁、楚、吴等是古代地名，「天虫」就是蚕。' },
+        { label: '卜辞', text: dimuText(dm.bu) },
+        // 2026-12-18：只说这一年诗里真有的古地名、「天虫」（原来每年同一句「鲁、楚、吴」）
+        ...((t) => ((ps) => (ps.length || t.includes('天虫') ? [{ label: '说明', text: `${ps.length ? `诗里的${ps.join('、')}是古代地名` : ''}${ps.length && t.includes('天虫') ? '，' : ''}${t.includes('天虫') ? '「天虫」就是蚕' : ''}。` }] : []))(['鲁', '卫', '魏', '楚', '吴', '越', '齐', '晋', '秦', '燕', '赵', '韩', '宋', '郑', '蜀', '荆', '梁', '江东'].filter((x) => t.includes(x))))(`${dimuText(dm.shi)}${dimuText(dm.bu)}`),
       ],
     });
   }

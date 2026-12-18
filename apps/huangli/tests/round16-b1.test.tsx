@@ -165,7 +165,7 @@ describe('其余几条（源码）', () => {
   it('B1-17：宜栏不挂「按这件事合看」', () => expect(common).not.toMatch(/tagMany|合看：<b/));
   it('B1-19：套名不夹在书名号里', () => expect(pick).toMatch(/`我家「\$\{jia\.name\}」`/));
   it('B1-20：这页的事不吉也照列；安床不说「为王太太办的事」', () => {
-    expect(common).toMatch(/x !== skip \|\| !!poor\?\.\(x\)/);
+    expect(common).toMatch(/!isSkip\(x\) \|\| !!poor\?\.\(x\)/);
     expect(common).not.toMatch(/为\{host\[0\]\.name\}办的事/);
   });
   it('B1-21：「宜忌和上面一样」不再接「这一行另算」', () => {

@@ -327,7 +327,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   return (
     <section className="pro-io">
       <h3>换新设备：导出、导入委托</h3>
-      <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。本机已有同号的委托默认不覆盖。只给同行一份的，打开那份委托在最下面「导出这一份」。')}</p>
+      <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。这台设备上已有的同一份委托不会被覆盖。只想发一份给同行的，打开那份委托，点最下面「导出这一份」。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
         setMessage(`已发起下载，共 ${list.length} 份委托。请确认文件已保存。`);
@@ -474,8 +474,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     <div className="pro-page">
       <header className="alm-pagehead">
         <div>
-          {/* D-0023 第 21 点（G-14）：底栏改「日课单」，入口先说家里自己也能出 */}
-          <p className="alm-kicker">{tidy("大事分步择日，出一张单子")}</p>
+          {/* 2026-12-18：标题上那行小字和下面一段说的是一回事，删去 */}
           {/* 页面要有 h1（第四轮 L-39） */}
           <h1>日课单</h1>
         </div>
@@ -505,7 +504,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           );
         })}
       </div>
-      <p className="pro-intro">建好后还能换版本、增减要办的事。只办一件事，<span className="nobr">用「<a href="#/pick">选日子</a>」更快。</span></p>
+      <p className="pro-intro">建好后还能改专业版、家用版，增减要办的事。只办一件事，<span className="nobr">用「<a href="#/pick">选日子</a>」更快。</span></p>
       {list.length > 0 && (
         <section className="pro-list">
           <h3>本机保存的委托（{list.length}）</h3>
@@ -1437,7 +1436,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
     const yrLine = xzAllD.some((x) => /今年逢/.test(x)) ? yearXzLine(xzAllD, grave ? '坟' : c.type === 'marriage' ? '' : isShop(c.type) ? '店' : '房子') : '';
     const minorLines = [...(xz?.minor ?? []).filter((x) => !/今年逢/.test(x) && !(chongDown && CHONG_DOWN_RE.test(x))).map((x) => xzT(x, d.date).replace(/（小有不利）/, '')), ...(yrLine && !yrVeto ? [yrLine] : [])];
     const cardNotes = notesOf(d).filter((x) => !noteDays.has(yearNoteSay(x)) && !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`))).map((x) => softYearNote(x, xzAllD)).filter(Boolean);
-    const softYr = yrLine && !yrVeto ? cardNotes.find((x) => /各书说法不一，也有化解的办法，所以只降一等/.test(x)) ?? '' : '';
+    const softYr = yrLine && !yrVeto ? cardNotes.find((x) => /各书说法不一，也能化解，不像岁破/.test(x)) ?? '' : '';
     const more = (
       <>
         {d.zonghe && <small>{tidy(plainVotes(d.zonghe))}</small>}
@@ -1874,7 +1873,6 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   const fenjinLine = fenjin.length > 0 && !home && kind === 'client' && (
     <p className="ps-meta ps-fenjin">
       {fenjin.map((p) => <span key={p}>{p}分金：<i className="ps-blank" /></span>)}
-      {kind === 'client' && <span className="ps-small">（分金是坐山再细分的度数，由师傅现场定好后填写）</span>}
     </p>
   );
   const shop = [v.addr && `馆址：${v.addr}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　');
@@ -2432,7 +2430,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {outWin.length > 0 && (
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}
-          <summary>{tidy(URGENT_SANG.has(event) && outWin.every((h) => '未申酉'.includes(h.zhi)) ? `午后能用的还有 ${outWin.length} 个（出殡下葬一般不过午，点开看）` : `时段外还有 ${outWin.length} 个（${URGENT_SANG.has(event) ? '午后、夜里，出殡下葬一般不过午' : '夜里、清早'}，点开看）`)}</summary>
+          <summary>{tidy(URGENT_SANG.has(event) && outWin.every((h) => '未申酉'.includes(h.zhi)) ? `午后能用的还有 ${outWin.length} 个（出殡下葬一般不过午，点开看）` : `另外还有 ${outWin.length} 个在清早或夜里（${URGENT_SANG.has(event) ? '午后、夜里，出殡下葬一般不过午' : '夜里、清早'}，点开看）`)}</summary>
           <ul>{outWin.map(item)}</ul>
         </details>
       )}

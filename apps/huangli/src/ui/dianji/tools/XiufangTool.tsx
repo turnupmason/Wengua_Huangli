@@ -243,11 +243,11 @@ export default function XiufangTool() {
               <Answer
                 tone={w.tone}
                 head={`${name}：${headWhen}${w.head}`}
-                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样，见下面逐段。' : ''}`)}
+                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`)}
                 rows={[
                   ...((seen: Set<string>) => res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看，原因见下面「这一方为什么这样说」")}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -271,7 +271,6 @@ export default function XiufangTool() {
                   <li><Tag tone="ping">有煞</Tag>{tidy("请先生化解后再动")}</li>
                   <li><Tag tone="xiong">不宜动</Tag>{tidy("这段时间别动")}</li>
                 </ul>
-                {res.m ? <p className="pro-why">{tidy('图上把全年和这个月合在一起看。')}</p> : null}
               </section>
 
               <More title="这一方为什么这样说">

@@ -12,7 +12,7 @@ describe('撕页底部白话解释', () => {
   });
   it('九星均与今日详解一致', () => {
     for (const [star, { ji }] of Object.entries(ZIBAI_MEANING)) {
-      expect(explainZibai(star)).toContain(ji === '平' ? '值平常之星' : `值${ji}星`);
+      expect(explainZibai(star)).toContain(ji === '平' ? '值平星' : `值${ji}星`);
     }
   });
   it('未日的服药旧说不作医疗建议', () => expect(explainPengzu('乙未')).toContain('请遵医嘱'));

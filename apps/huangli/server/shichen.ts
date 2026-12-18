@@ -533,7 +533,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }
     // 交节前按上个月这天不宜（O-01）
-    if (pre && oldBad) bad.push(`交节前：${h}时在${jie!.clock}交${jie!.name}之前，按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${oldDay!.more.length ? `（${oldDay!.more.slice(0, 2).join('；')}）` : ''}`);
+    if (pre && oldBad) bad.push(`交节前：${jie!.clock}才交${jie!.name}，这之前按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${((m) => (m.length ? `（${m.slice(0, 2).join('、')}）` : ''))(oldDay!.more.filter((x, i, a) => !a.some((y, j) => j !== i && y.includes(`（${x}）`))) /* 「月破（破日）」已含「破日」，不再并列 */)}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
     const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) ?? zaoZangHour(event, zhu, f, i, ui) : null; // 1.32.0（D-0028 Q06、Q34）
@@ -677,15 +677,16 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const note = !event
     ? ''
     : [
-        '每个时辰由《协纪》《臞仙》《鳌头》《宗镜》四家合看',
+        // 2026-12-18 第八遍细读：只说依据和该怎么用，不讲「最多算」「升一等」这类定级过程
+        '时辰好坏照《协纪》《臞仙》《鳌头》《宗镜》四部书',
         evHit || LU_CHUXING.has(event) || XUNKONG_JI.has(event) || JIELU_BUJI.has(event) || GUGUA.has(event)
-          ? '，再按《选择》卷四「择时断例」加上本事专门的时辰宜忌：截路空亡只忌陆路出行，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁，各黄黑道对本事另有宜忌的也算进来'
-          : '；《选择》择时断例对本事没有专门的时辰宜忌，与「今日」页的时辰盘相同',
-        big ? '。这件事是大事，时辰冲太岁也算凶' : '',
-        xz ? `。填了「我家」：时辰和家里人生肖${zz?.shan ? '或房子朝向' : ''}相冲的最多算凶；和你家相合、出生年的禄或贵人到这个时辰、能化解这天对你家不利的，升一等（犯时破、五不遇、冲月建、大事冲太岁的不升）` : '',
-        event === 'jiaqu' && couple ? `。时辰冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的最多算凶，与新人生肖相害的降一等` : '',
-        jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰仍按上个月看` : '',
-        '。一个时辰好坏不代表一整天；这件事平常办的那段时间里一个能用的时辰都没有的，这一天最多算「平」。',
+          ? '，再参照《选择》卷四讲这件事的时辰宜忌：截路空亡只忌走陆路，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁'
+          : '',
+        big ? '。这是大事，冲太岁的时辰不用' : '',
+        xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和你家相合、逢禄逢贵人的时辰更好` : '',
+        event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相害的差一些` : '',
+        jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰还算上个月` : '',
+        '。一个时辰好坏不代表一整天。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };
 }

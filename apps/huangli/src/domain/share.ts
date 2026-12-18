@@ -680,7 +680,7 @@ export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => {
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
   return t.jiNote ? `大事都不宜（${t.jiNote}）${ev ? `；另忌${ev}` : ''}` : ev;
 };
-/** 看病的时辰一句（和详情 alm-qiuyi-lead 同一说法）。 */
+/** 看病的时辰一句（分享文字用；页面上页顶已说）。 */
 export const QIUYI_HOURS = '看病的时辰听医院安排，急病照常去';
 /**
  * 分享末行的钟点说法（fix16 B2-07，r1·x17 多伦多）：收件人多在国内，「当地」不知是哪里——东八区或选了「按北京时间排」写北京时间；

@@ -151,7 +151,8 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
 export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: string, rec = false): string {
   const before = jieTag(h) === '交节前，按上月';
   const bads = join2(phrases(h.bad, BAD, name));
-  const goods = join2(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值'));
+  // 2026-12-18：「逢丈夫出生年的贵人」已说了，不再跟一句「有贵人」
+  const goods = join2(((ps) => ps.some((p) => p.includes('出生年的「贵人」')) ? ps.filter((p) => p !== '有贵人') : ps)(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值')));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
   const dao = h.huang ? '黄道' : '黑道';
   let s: string;
@@ -162,17 +163,17 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     case '吉':
       // 有降等原因的写出来（第四轮 C-05：相害、孤辰降了等，理由却只讲好处）
       // 时刑只提醒、不降等，下面另说
-      s = (h.huang ? `黄道${goods ? `，${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`) + (hourBads(h, name) ? `；但${hourBads(h, name)}，打了折扣` : '');
+      s = (h.huang ? `黄道${goods ? `，${goods}` : ''}` : `虽是黑道，但${goods || '有吉神照着'}`) + (hourBads(h, name) ? `；但${hourBads(h, name)}，所以差一点` : '');
       break;
     case '次吉':
-      s = tianmen && bads ? `有贵人当值，本来很好，但${bads}，打了折扣` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，打了折扣' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；又${bads}，打了折扣` : ''}`;
+      s = tianmen && bads ? `有贵人当值，本来很好，但${bads}，所以差一点` : h.huang ? `黄道${goods ? `，${goods}` : ''}，但${bads || '古书说法不一'}${bads ? '，所以差一点' : ''}` : `虽是黑道，但${goods || '有吉神照着'}${bads ? `；又${bads}，所以差一点` : ''}`;
       break;
     case '平':
       s = bads && goods ? `${goods}，又${bads}，好坏相抵` : bads ? `${dao}，但${bads}` : goods ? `${dao}，${goods}，但古书说法不一` : before ? '没有特别的吉凶' : '没有特别的吉凶，小事可以';
       break;
     case '凶':
       // 贵人登天门又冲月建（D-0021 第 3 点：冲月建优先）
-      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不宜'}` : bads ? `黑道，又${bads}` : goods ? '黑道，有点好处，但不够' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书说不宜';
+      s = tianmen && bads ? `虽有贵人当值，但${bads}` : h.huang ? `虽是黄道，但${bads || '几部古书说不好'}` : bads ? `黑道，又${bads}` : goods ? '黑道，只有小吉，抵不过' /* fix16 B3-13（w4）：凶时辰不再把好处逐条说一遍，读着太绕 */ : '黑道，几部古书都说不好';
       break;
     default:
       s = h.huang ? `虽是黄道，但${bads || '古书都说不宜'}` : `黑道${bads ? `，又${bads}` : ''}`;
@@ -194,12 +195,12 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
     const mind = mindOf(h, ppl, shop, s);
     // 前半句已说「相犯」的不再说一遍，紧接着说「介意的可避开」，免得接在别的事后面指代不清（第三轮 C-16，u4）
     if (h.notes.some((n) => n.startsWith('时刑注意')) && s.includes('稍有相犯')) s += '，介意的可避开';
-    const parts = [...new Set(also as string[]), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];
+    const parts = [...(also.length === 2 ? ['坐车、开车出远门和嫁娶、上任、修造的都避开'] : new Set(also as string[])), ...(mind.length ? [`${[...new Set(mind)].join('、')}，介意的可避开`] : [])];
     if (parts.length) s += `；只是${parts.join('，')}`;
     // 冲太岁只忌大事：结论先说「办小事」，这里说原因，不再「大吉……大事不用」（第三轮 C-16，n3）
     if (bigOnly(h)) s += '；和今年太岁相冲，婚嫁、搬家等大事不用';
   }
-  if (before) return `单看时辰，${s}。`; // 2026-12-17：「交节前不用」已说了为什么，不再「这段仍按上个月算」
+  if (before) return '还算上个月。'; // 2026-12-18：「交节前不用」后面不再夸这个时辰本身，读着前后打架
   return `${rec ? recMind(s) : s}。`;
 }
 /** 推荐里的时辰：「介意的可避开」换成「只作提醒，不影响推荐」（逐时说明、按你挑、日课单推荐栏同一说法）。 */

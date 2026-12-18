@@ -52,7 +52,7 @@ export const TOOLS = [
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么摆、拜堂避开哪里', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
   { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按孩子的生日，看书桌放在家里哪一边好、哪些日子和时辰有好兆头；填了考试日子，说那天好不好', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
   { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看唐代《宿曜经》里你的本命星宿，某一天对你宜做什么、不宜做什么，两个人合不合得来', books: ['《宿曜经》', '《选择》'] },
-  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」，每个关用大白话说清是什么意思、可以怎么做', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
+  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」、犯了怎么办', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '按大门朝向和年份，看灶口朝哪边、灶放在屋里哪一方好（平面图标出宜、不宜），哪些日子安灶要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
   { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
   { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选大门朝向（可填当家人生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
@@ -181,7 +181,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
             <a href={`#/dianji/book?b=${b.id}`}>
               <b>{tidy(b.title)}</b>
               {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
-              <small className="dj-by">{b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
+              <small className="dj-by">{b.author === '不详' ? '作者不详' : b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
               <span>{tidy(b.about)}</span>
             </a>
           </li>
@@ -233,7 +233,7 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。不知从哪读起，看下面「先读这几篇」。')}</p>
+        <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书，这里可以读原文和白话讲解。')}</p>
         <SearchBox />
         {ctx.ent !== 'member' && <p className="dj-note">{tidy(["跨书全文检索需会员。", FREE_DOCS, "。"])}</p>}
         {idx && <ContinueReading index={idx} />}
@@ -295,7 +295,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         </details>
       )}
       {/* 小白通读第三轮：只有在选日子理由里见过这部书的人才找，挪到书单后面 */}
-      {lixue && <p className="pro-intro"><span className="dj-intro-2">选日子理由里说的《历学会通》，收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
+      {lixue && <p className="pro-intro"><span className="dj-intro-2">《历学会通》收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
     </div>
   );
 }
@@ -743,7 +743,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">照老黄历和古书里的老方法，替你算一件具体的事。在下面找到你想问的，点进去填一两项，就能看到<span className="alm-nw">白话结论。</span></p>
+        <p className="pro-intro">照老黄历和古书里的老方法，替你算一件具体的事。找到想问的，点进去填一两项，就能看到<span className="alm-nw">白话结论。</span>{ent !== 'member' && '每项可以免费试一次，解梦每天一次。'}</p>
       </header>
       {TOOL_GROUPS.map((g) => {
         const list = TOOLS.filter((t) => t.group === g.id);
@@ -752,7 +752,8 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
             <h2 id={`tg-${g.id}`} className="dj-h dj-tools-h">{g.label}<small>{tidy(phrases(g.say))}</small></h2>
             {list.map((t) => (
               <a key={t.id} href={`#/tuisuan/${t.id}`}>
-                <b>{tidy([t.label, ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
+                {/* 2026-12-18：「可免费试 1 次」上面说过一次，每张卡不再重复；只标用过的和会员专用的 */}
+                <b>{tidy([t.label, ent !== 'member' && !['可免费试 1 次', '每天免费 1 次'].includes(tagOf(t.id)) && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
                 <small>{tidy(t.text)}</small>
               </a>
             ))}

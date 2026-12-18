@@ -152,7 +152,7 @@ describe('H7 我家', () => {
     const b = basisOf('2026-12-08', 'banjia', undefined, zhu);
     expect(b.xzHours).toHaveLength(12);
     expect(b.xzHours!.every((h) => !h.why.some((w) => /时冲(月建|太岁)/.test(w)))).toBe(true);
-    expect(b.hoursNote).toContain('填了「我家」');
+    expect(b.hoursNote).toContain('冲家里人生肖');
   });
 });
 

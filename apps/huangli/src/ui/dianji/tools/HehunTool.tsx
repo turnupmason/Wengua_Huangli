@@ -244,7 +244,7 @@ export default function HehunTool() {
           const good = res.level === '上等' || res.level === '中上';
           const item = (m: string) => res.items.find((i) => i.method === m);
           // 2026-12-16：大字只说结论，语气平和；不合的不说「不合」，说以两人相处为重
-          const head = good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，以两人相处为重';
+          const head = good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${married ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
           const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
             const it = item(m);
             if (!it) return null;
@@ -350,7 +350,7 @@ export default function HehunTool() {
               })}
             </More>
             <More title="两人五行各有几个">
-              <p>{tidy(`每个字各算一次：填了时刻的合计 8 个字，没填的合计 6 个字。一方没有、另一方有的五行，旧书叫「互补」。`)}</p>
+              <p>{tidy(`一方没有、另一方有的五行，旧书叫「互补」。`)}</p>
               <p className="qm-wx is-who">{tidy([<b>男方</b>, WX5.map((x) => <span key={x} className={res.hubu.male[x] ? '' : 'is-que'}>{x} {res.hubu.male[x]}</span>)])}</p>
               <p className="qm-wx is-who">{tidy([<b>女方</b>, WX5.map((x) => <span key={x} className={res.hubu.female[x] ? '' : 'is-que'}>{x} {res.hubu.female[x]}</span>)])}</p>
               <p>{tidy(res.hubu.text)}</p>
@@ -362,7 +362,7 @@ export default function HehunTool() {
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
               {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
               {p.avoidMonths && <><h4 className="dj-h4">每年要避开的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利；按节气算，立春起是正月）"])}</p></>}
-              <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。上面列的日子是都看过的。')}</p>
+              <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <h4 className="dj-h4">{it.method}</h4>

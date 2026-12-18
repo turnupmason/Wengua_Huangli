@@ -198,7 +198,7 @@ describe('5–9', () => {
   });
   it('8 喜神、财神、贵神：甲日喜神东北寅时，财神只给通行历书一个（董公东南列作另一说），协纪阳贵未、曹说相反', () => {
     expect(row('2026-12-06', 'fangwei', '喜神')).toContain('东北（艮方），最好用寅时');
-    expect(row('2026-12-06', 'fangwei', '财神')).toMatch(/^东北（今通行历书/);
+    expect(row('2026-12-06', 'fangwei', '财神')).toMatch(/^东北（现在的黄历/);
     expect(row('2026-12-06', 'fangwei', '财神·另一说')).toBe('东南（《董公选择日要览》）');
     expect(row('2026-12-06', 'fangwei', '贵神·协纪')).toBe('白天（阳贵）在未，西南；夜里（阴贵）在丑，东北');
     expect(row('2026-12-06', 'fangwei', '贵神·曹震圭说')).toContain('白天在丑');
@@ -208,7 +208,7 @@ describe('5–9', () => {
     expect(row('2026-12-06', 'zhuyue', '十月甲寅日')).toBe('河魁（凶）');
     expect(sec('2026-12-06', 'zhuyue').now).toBe('「河魁」日，凶，宜回避。');
     const d = Array.from({ length: 60 }, (_, i) => addDays('2027-01-10', i)).find((x) => dayFacts(x).ganzhi === '癸巳' && dayFacts(x).monthNo === 12);
-    if (d) expect(sec(d, 'zhuyue').note).not.toContain('存疑');
+    if (d) expect(sec(d, 'zhuyue').note ?? '').not.toContain('存疑'); // 2026-12-18：和白话那句重复的说明已删
   });
 });
 
@@ -292,7 +292,7 @@ describe('选了要办的事：按这件事重算时辰（诸书合看＋《选�
   it('没有专条的事与今日页综合相同', () => {
     const base = todayZiliao(D).hours.map((h) => h.verdict);
     expect(eventHours(D, 'caiyi').hours.map((h) => h.verdict)).toEqual(base);
-    expect(eventHours(D, 'caiyi').note).toContain('没有专门的时辰宜忌');
+    expect(eventHours(D, 'caiyi').note).toBe('时辰好坏照《协纪》《臞仙》《鳌头》《宗镜》四部书。一个时辰好坏不代表一整天。');
   });
   it('会员依据答复带本事时辰，不改当日判定', () => {
     const a = answerMember({ kind: 'basis', date: D, event: 'chuxing' });

@@ -112,7 +112,7 @@ export default function AnzaoTool() {
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
                   sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("图上标「不宜」「两说」的格子")}</small></>] : ['宜放的方位', <>{nw(goodG)}<small>{tidy("图上标「宜安灶」的格子")}</small></>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
-                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}。另外${TAIWEI.join('、')}这五种日子，两部书都说不作灶`)}</small></> : <>{`${TAIWEI.join('、')}`}<small>{tidy("这五种日子两部书都说不作灶；填上女主人出生年，还能看哪些日子要避开")}</small></>],
+                  ['避开的日子', z ? <>{`${z.chong}日、${z.zhiChong}日`}<small>{tidy(`黄历每天标着干支，是「${z.chong}」或带「${z.zhiChong}」字的日子不安灶${upcoming.length ? `；最近的${z.chong}日：${upcoming.map(cn).join('、')}` : ''}。另外${TAIWEI.join('、')}这五种日子，两部书也说不宜安灶`)}</small></> : <>{`${TAIWEI.join('、')}`}<small>{tidy("这五种日子两部书都说不宜安灶；填上女主人出生年，还能看哪些日子要避开")}</small></>],
                 ]}
               />
               <Todo

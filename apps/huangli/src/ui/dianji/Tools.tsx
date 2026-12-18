@@ -194,7 +194,7 @@ function DreamTool() {
   );
   const westMore = ready && (westHits.length > 0 || borrowed.size > 0) && (
     <More title={`《解梦大全》的解释（${westNames.length} 个象征）`}>
-      <p>{tidy('美国人编的当代解梦书，不断吉凶，讲梦里的东西代表你心里的什么。看的时候想想三样：梦里的东西、做梦时的心情、你最近的处境。')}</p>
+      <p>{tidy('美国人编的当代解梦书，不讲吉凶，讲梦里的东西代表你心里的什么。看的时候想想三样：梦里的东西、做梦时的心情、你最近的处境。')}</p>
       {/* 第五轮 I-15：「前任」「复合」借的是同一条，合成一句；第六轮 I-28：借来的原条说的是别的事，不列 */}
       {[...borrowed].map((v) => <p key={v}>{tidy(`${approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}按相近的「${v}」看${v === '情人' ? '：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : ''}。`)}</p>)}
       {westHits.length > 0 && <ul className="dj-cards">{westHits.map(card)}</ul>}
@@ -321,7 +321,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
                 <Fragment key={i}>
                   <dt>{tidy(l.label)}</dt>
                   {/* 地母经的诗、卜是韵文：宋体，一句一行（字不改） */}
-                  {l.label === '诗' || l.label === '卜'
+                  {l.label === '诗' || l.label === '卜辞'
                     ? <dd className="dj-verse">{tidy(l.text.replace(/（疑[为作是][^）]*）/g, '').split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>))}</dd>
                     : l.fold ? <dd><details className="dj-about"><summary>{tidy([l.text.slice(0, l.text.indexOf('：')), "，点开看"])}</summary>{l.text.slice(l.text.indexOf('：') + 1)}</details></dd>
                     : <dd>{tidy(l.text)}</dd>}
@@ -421,7 +421,7 @@ function DayTool() {
               />
               <Todo
                 items={[
-                  <>搬家、开业、结婚这类大事，到<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事挑，那里几部书合看。</>,
+                  <>搬家、开业、结婚这类大事，到<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事挑。</>,
                   tone === 'xiong' ? '生日、纪念日碰上这天也不必在意，老黄历说的是办大事。' : '生日、纪念日在这天，图个好彩头。',
                 ]}
               />
@@ -550,7 +550,7 @@ function ZuoqiTool() {
                   <p className="dj-scope">{tidy(`导出的日历含全部 ${res.length} 个日期（已过的也在内），导入一次就好。`)}</p>
                   <More title="各地的不同算法">
                     <p>{tidy("有的地方从过世第二天起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。")}</p>
-                    <p>{tidy("周年和三周年按农历同月同日算，遇闰月按同名平月算，所以公历日子每年不同。")}</p>
+                    <p>{tidy("周年和三周年按农历同月同日算（逢闰月按平月），所以公历日子每年不同。")}</p>
                   </More>
                   <Basis>做七的日子按过世的日子数，是定的，不必另挑日子。出处：《中华择吉》。仅作民俗参考。</Basis>
                 </>
@@ -618,7 +618,7 @@ function YearTool() {
               <Spend input={ran} />
               <Answer
                 head={`${y}年：${gz}${shu}年${dmHead ? `，${dmHead.replace(/[，；]$/, '')}` : ''}`}
-                say={dm?.plain ? tidy('这是《地母经》的说法，全诗在下面。') : undefined}
+                say={undefined}
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>《素问》五运六气，从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
@@ -1013,7 +1013,7 @@ function ZuoxiangTool() {
               <p>{tidy('年从立春算起，月按节气分。')}</p>
               {noHourOut.length > 0 && <p>{tidy(`${noHourOut.map((d) => md(d.date)).join('、')}：这件事的时段里没有能用的时辰，最多算「平」。`)}</p>}
             </More>
-            <Basis>{tidy('和「选日子」同一套判断：几部择日古书合看，再配上你家的大门朝向和家里人的出生年。出处：《协纪辨方书》《造命宗镜集》《剋择讲义》。仅作文化参考。')}</Basis>
+            <Basis>{tidy('出处：《协纪辨方书》《造命宗镜集》《剋择讲义》。仅作文化参考。')}</Basis>
           </>
         );
       })()}
@@ -1111,7 +1111,7 @@ function MenshuiTool() {
               <Answer
                 tone="xiong"
                 head={`${poss(main.hq)}：不开门、不放水`}
-                say={tidy(`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。下面的方位都是站在房子正中看。`)}
+                say={tidy(`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。`)}
                 rows={[
                   ['不开门放水', <>{nwList(poss(main.hq).split('、'))}<small>古书叫「黄泉」</small></>],
                   ['不宜来水', <>{nwList(poss(main.sha).split('、'))}<small>{tidy("古书叫「八煞」：这一方不宜有路、河冲着来，也不宜有高楼压着")}</small></>],

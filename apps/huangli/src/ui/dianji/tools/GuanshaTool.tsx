@@ -59,7 +59,7 @@ function cell(h: Hit | undefined) {
 }
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
-  return `${book}「${nm(h.label)}」：${base}${h.fix ? `书里说：${h.fix}` : ''}`;
+  return `${book}「${nm(h.label)}」：${base}${h.fix ? `书里还说，${h.fix}` : ''}`;
 }
 
 export default function GuanshaTool() {
@@ -86,7 +86,7 @@ export default function GuanshaTool() {
   useReplay(run);
   const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
   const who = ran?.name || '孩子';
-  const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看，${who}没有关煞`;
+  const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
   return (
     <div className="dj-tool">
       <Form
@@ -138,14 +138,14 @@ export default function GuanshaTool() {
                 '孩子身体上有什么事，听医生的。',
               ]}
             />
-            <More title="书里原话怎么说">
-              <p>{tidy(`${who}按节气算：${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}），${res.bz.mZhi}月（按节气分的月），${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `，${res.bz.tZhi}时` : ''}。`)}</p>
+            <More title="书里怎么说">
+              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。`)}</p>
               {hits.length ? (
                 <ul className="dj-list">
                   {hits.map((r) => <li key={r.key}>{tidy([r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter(Boolean).join(' '))}</li>)}
                 </ul>
               ) : res.bz.tZhi ? <p>{tidy('两部书里都没有犯到的关。')}</p> : null}
-              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里说：${r.a!.fix}`)}</p>)}
+              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里还说，${r.a!.fix}`)}</p>)}
             </More>
             <More title="两部书全部的关（对照表）">
               <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，表里写的是生在哪几个时辰才算犯'}；「—」是这部书没有这一项。`)}</p>

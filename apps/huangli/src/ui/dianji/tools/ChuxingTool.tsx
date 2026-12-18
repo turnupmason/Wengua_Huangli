@@ -53,7 +53,7 @@ function Compass({ res }: { res: Chuxing }) {
           );
         })}
       </div>
-      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `已按${res.hour}时出发算。` : ''}「开门」「休门」这类是老书给每个方向排的「门」，三天一换：开、生、休门顺，伤、杜、惊、死门不顺，景门说法不一算平。鹤神、太白是每天换方位的神，出门别迎着走。`)}</figcaption>
+      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `已按${res.hour}时出发算。` : ''}「开门」「休门」这类是老书给每个方向排的「门」，三天一换：开、生、休门顺，伤、杜、惊、死门不顺，景门算平。`)}</figcaption>
     </figure>
   );
 }
@@ -149,10 +149,9 @@ export default function ChuxingTool() {
                   {res.huangsha && <li>{tidy('黄沙日：《董公选择日要览》按节气月排的一种忌日，说最忌出行。')}</li>}
                   {res.biyu && <li>{tidy(`《碧玉经》：农历${res.lunarDay === 1 ? '初一' : res.lunarDay === 8 ? '初八' : res.lunarDay === 15 ? '十五' : '月底'}不宜往${res.biyu}去。`)}</li>}
                 </ul>
-                <p>{tidy('结论是把这些说法合起来数：说好的比说不好的多两条以上算宜，少两条以上算不宜，其余算平；逢黄沙日就算不宜。')}</p>
+                <p>{tidy('这些说法好坏不一时，看哪边多；逢黄沙日一律不宜。')}</p>
               </More>
               <More title="各方向为什么宜、不宜">
-                <p>{tidy('下面几样每天换方位，老书说出门不宜迎着不好的一边走。')}</p>
                 <ul className="dj-list">
                   <li>{tidy(res.hexian.fang
                     ? `鹤神（民间说的一位游神）在${res.hexian.fang}，出行不宜迎着这一方走（《玉匣记》《协纪辨方书》《鳌头通书》都这样排）。`
@@ -181,7 +180,7 @@ export default function ChuxingTool() {
                 {res.riyou && <p>{tidy(`另有日游神这天在屋里${res.riyou}${res.riyou === '中' ? '间' : '边'}：《协纪辨方书》说这一处这天不宜安床、扫屋，和出门无关。`)}</p>}
               </More>
               <More title="十二个时辰出门往哪边">
-                <p>{tidy('《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。一个时辰两个钟头。')}</p>
+                <p>{tidy('《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。')}</p>
                 <div className="dj-table">
                   <table>
                     <caption className="sr">十二时辰出行方向</caption>

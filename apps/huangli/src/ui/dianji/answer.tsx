@@ -37,7 +37,8 @@ export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: React
 }
 
 /** 「可以这样用」：两三条照着做的事。 */
-export function Todo({ items, title = '可以这样用' }: { items: ReactNode[]; title?: string }) {
+export function Todo({ items: all, title = '可以这样用' }: { items: ReactNode[]; title?: string }) {
+  const items = all.filter((x) => x !== '' && x !== null && x !== undefined && x !== false);
   if (!items.length) return null;
   return (
     <section className="dj-todo">

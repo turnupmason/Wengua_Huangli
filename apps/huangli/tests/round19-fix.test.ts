@@ -166,7 +166,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('第八部《剋择讲义》再按每件事查一遍大忌、俗忌，等级可能因此调整');
+    expect(src('src/ui/PickView.tsx')).toContain('每件事再查《剋择讲义》的大忌、俗忌');
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);

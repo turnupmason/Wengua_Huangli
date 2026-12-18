@@ -81,8 +81,8 @@ describe('B3-11 归忌说法', () => {
     expect(tierLine(d)).toMatch(/逢归忌（[^）]+），(降一等|降成「[^」]+」)；回老家、回程的另挑日子/); // 合并 B2-09：推得回等级的写「降成「X」」
   });
   it('免费预告、免费那一天同一句', () => {
-    expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），已降一等；回老家、回程的另挑日子');
-    expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），已降一等');
+    expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
+    expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
     expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{wgFreeLine\(freeWg, event\)\}。`/);
   });
 });

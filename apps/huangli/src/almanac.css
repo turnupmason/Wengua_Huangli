@@ -245,8 +245,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
 .alm-rank-behind summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-size: var(--fs-sm); font-weight: 600; }
 .alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.alm-rank-behind li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; line-height: 1.6; }
-.alm-rank-behind b { font-weight: 600; color: var(--mo); white-space: nowrap; }
+.alm-rank-behind li { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px; line-height: 1.6; } /* 几个日子并列时日期栏最多占一半不到，在「、」后折行，右栏理由不被挤成 0 宽 */
+.alm-rank-behind b { font-weight: 600; color: var(--mo); }
 .alm-rank-rule { font-size: var(--fs-sm); color: var(--mo-3); }
 .alm-rank-rule summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
 .alm-rank-rule ul { margin: 0; padding-left: 20px; line-height: 1.65; }
