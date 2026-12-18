@@ -13,6 +13,7 @@ import { bestHours, dayOthers, hourLead, hourWhy, noRec } from '../src/domain/ho
 import { menMain, menshui } from '../src/domain/menshui';
 import { partnerPrefer } from '../src/domain/rank';
 import { snapChongLine } from '../src/domain/share';
+import { tierOneLine } from '../src/domain/plain';
 import { pregnantOn, taishenRank, youshenPreg } from '../src/domain/taishen';
 import { readFileSync } from 'node:fs';
 
@@ -262,5 +263,15 @@ describe('第八轮 R12、R14 服务器部分', () => {
     const l = leafOf('2026-12-18', { gz: '庚午', nv: '庚午' });
     expect(l.xzWhyBy).toBeTruthy();
     for (const w of l.xzWhy ?? []) expect(w).not.toMatch(/寿命|寿木|生基/);
+  });
+});
+
+describe('第八轮 T4.3：升降几步合成一句', () => {
+  it('竖造（我家庚午、坐巽）2027-03-11：好的、不好的各一句，结果只说一次，不出「降一等成」', () => {
+    const d = eventMonth('2027-03', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).days.find((x) => x.date === '2027-03-11')!;
+    const s = tierOneLine(d);
+    expect(s).toMatch(/^几部书合看本是「平」；不好的：.+；最后是「凶」$/);
+    expect(s).not.toMatch(/降一等成|升一等成|不再往下降/);
+    expect(s.match(/最后是/g)).toHaveLength(1);
   });
 });

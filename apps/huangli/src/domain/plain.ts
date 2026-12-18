@@ -802,6 +802,20 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  * 等级是怎么来的（第三轮 A-05、B-04：「4 部说可以却是凶」「稍有不利却掉了两级」要说清）：
  * 先按几部书说可以、说不宜定一个等级，再逐条写降了几等、升了几等。与 server/zonghe.ts 同一个算法；推不回同一个等级时只列原因。
  */
+
+/**
+ * 第八轮 T4.3（z3-T1）：升降几步合成一句——好的一句、不好的一句，结果只说一次（日课卡、选日子卡同一句；ProView、RankCard 接入交组 B、E）。
+ * 例：「几部书合看本是「上吉」；好的：有贵人；不好的：年克山家、日家三煞；最后是「平」」。没有升降的给空。
+ */
+export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters<typeof tierTrace>[1] = {}): string {
+  const t = tierTrace(j, opts);
+  if (!t.steps.length) return '';
+  const strip = (x: string) => x.replace(/，?(降|升)一等成「[^」]+」$|（已经是\S+?，不再往[上下][降升]）$|，?但已经是「[^」]+」，不再往上升$/, '').replace(/^和你家的配合：|^和你家很合：/, '');
+  const up = t.steps.filter((x) => /升一等成|不再往上升/.test(x)).map(strip);
+  const down = t.steps.filter((x) => !/升一等成|不再往上升/.test(x)).map(strip);
+  return [`几部书合看本是「${t.base}」`, up.length ? `好的：${up.join('；')}` : '', down.length ? `不好的：${down.join('；')}` : '', `最后是「${t.final}」`].filter(Boolean).join('；');
+}
+
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
 export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
