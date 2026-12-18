@@ -579,7 +579,7 @@ export function isAnjinFuduan(f: DayFacts): boolean {
 const AO = '《鳌头通书》';
 const YONGJI = '《永吉通书》';
 /** 《永吉通书》卷十三逐日大殓吉时（书页 485–486；docs/sources/data/B078-j12b-13.json j13-dalian-jishi，原印「己」读作巳时，「丁巳」第十四日当作丁丑）。 */
-const DALIAN: Record<string, string> = Object.fromEntries('甲子申酉 乙丑寅卯 丙寅申酉 丁卯巳申 戊辰巳申 己巳巳申 庚午辰巳 辛未辰巳 壬申未申 癸酉申酉 甲戌申酉 乙亥申酉 丙子卯辰 丁丑卯辰 戊寅巳申 己卯巳申 庚辰巳申 辛巳巳未 壬午巳午 癸未巳未 甲申巳酉 乙酉申酉 丙戌申酉 丁亥巳未 戊子寅申 己丑巳酉 庚寅未申 辛卯卯辰 壬辰申酉 癸巳丑未 甲午丑未 乙未申酉 丙申寅卯 丁酉卯申 戊戌申巳 己亥巳酉 庚子申丑 辛丑卯辰 壬寅亥子 癸卯丑未 甲辰巳申 乙巳申酉 丙午寅卯 丁未亥子 戊申巳申 己酉巳寅 庚戌巳申 辛亥巳未 壬子巳未 癸丑巳未 甲寅巳申 乙卯申酉 丙辰申酉 丁巳巳未 戊午申酉 己未酉巳 庚申未申 辛酉卯辰 壬戌申酉 癸亥申酉'.split(' ').map((x) => [x.slice(0, 2), x.slice(2)]));
+export const DALIAN: Record<string, string> = Object.fromEntries('甲子申酉 乙丑寅卯 丙寅申酉 丁卯巳申 戊辰巳申 己巳巳申 庚午辰巳 辛未辰巳 壬申未申 癸酉申酉 甲戌申酉 乙亥申酉 丙子卯辰 丁丑卯辰 戊寅巳申 己卯巳申 庚辰巳申 辛巳巳未 壬午巳午 癸未巳未 甲申巳酉 乙酉申酉 丙戌申酉 丁亥巳未 戊子寅申 己丑巳酉 庚寅未申 辛卯卯辰 壬辰申酉 癸巳丑未 甲午丑未 乙未申酉 丙申寅卯 丁酉卯申 戊戌申巳 己亥巳酉 庚子申丑 辛丑卯辰 壬寅亥子 癸卯丑未 甲辰巳申 乙巳申酉 丙午寅卯 丁未亥子 戊申巳申 己酉巳寅 庚戌巳申 辛亥巳未 壬子巳未 癸丑巳未 甲寅巳申 乙卯申酉 丙辰申酉 丁巳巳未 戊午申酉 己未酉巳 庚申未申 辛酉卯辰 壬戌申酉 癸亥申酉'.split(' ').map((x) => [x.slice(0, 2), x.slice(2)]));
 
 function aoMonthRule(id: EventId, label: string, name: string, extra: Partial<EventRule> = {}): EventRule {
   const { byMonth, outer } = aoMonth(name);
@@ -693,7 +693,7 @@ function AO_EVENTS(): EventRule[] {
       miss: (f) => `${f.ganzhi}日非六壬理讼制日、伐日（不在《公庭诉讼》所用之列）`,
       extraJi: (f) => [kuiGang(f) && `${kuiGang(f)}日（魁罡）：诉讼所忌`, f.gan === '癸' && '癸日：诉讼所忌'].filter((x): x is string => !!x),
       listQuote: `${AO}卷三《公庭诉讼》：宜天德、月德、天月德合、成、定日；忌破、罪至、刑狱、伏罪、牢日、天狱、天吏、魁罡、勾绞、癸日。六壬理讼：制日上讼下、伐日下讼上。`,
-      notes: (f) => ['仅作民俗参考，不构成法律意见；罪至、刑狱、牢日、天狱、天吏、勾绞未计', ...('成定'.includes(f.jianchu) ? [`${f.jianchu}日：本篇说诉讼宜成日、定日`] : [])],
+      notes: (f) => ['仅作民俗参考，不构成法律意见；刑狱、伏罪、牢日、天狱、天吏、勾绞未计' /* 1.38.0 第 14 条：罪至 1.32.0 起已提醒 */, ...('成定'.includes(f.jianchu) ? [`${f.jianchu}日：本篇说诉讼宜成日、定日`] : [])],
     },
     aoMonthRule('xiuqiao', '修路建桥', '逐月竖桥下桥石上石板行桥通用吉日'),
     { id: 'nibi', label: '泥壁粉刷', section: `泥壁吉日（${AO}）`, list: aoList('泥壁吉日'), ji: '破', listQuote: `${AO}卷四《泥壁吉日》24 日。` },
@@ -1054,7 +1054,9 @@ export const EVENTS: EventRule[] = [
     },
     notes: (f) => [
       ['丙子', '癸丑', '癸未'].includes(f.ganzhi) && '触水龙日：《永吉通书》《鳌头通书》忌行船（只作提醒）',
-      '江河离、河伯死日：《永吉通书》《鳌头通书》另忌，未计',
+      // 1.38.0（R-YXJ-2B0-001 第 1 条）：照 ZHENGLI D5 按日提醒，不再每天一句「另忌，未计」
+      ['壬申', '癸酉'].includes(f.ganzhi) && '这天是江河离日：《鳌头通书》《永吉通书》说忌行船，只提醒',
+      f.ganzhi === '庚辰' && '这天是河伯死日：《鳌头通书》《永吉通书》说忌行船，只提醒',
     ].filter((x): x is string => !!x),
   },
   {
@@ -1126,7 +1128,7 @@ export const EVENTS: EventRule[] = [
     // ZHENGLI R14（创始人 2026-12-06「按建议」）：判定不限季节，立春至立冬前（节气月寅至戌）加注官修与《四民月令》。
     // 2026-12-15：《四民月令》只禁正月至季夏（段 44–45），十一月说「伐竹木」（段 165）；原在七至九月也引本书、十一月不提，改正（只改提示文字）
     notes: (f) =>
-      f.monthNo < 10 ? [`官修《星历考原》：伐木宜立冬后、立春前${f.monthNo <= 6 ? '；《四民月令》：正月至六月不可伐竹木' : ''}。专项按《玉匣记》，不限季节`]
+      f.monthNo < 10 ? [`官修《协纪辨方书》《星历考原》说伐木最好在立冬后、立春前${f.monthNo <= 6 ? '；《四民月令》说正月到六月伐的竹木容易生蛀' : ''}。这里按日子吉凶挑，木料要存放的能等到冬天更好，只说明`]
         : f.monthNo === 11 ? ['《四民月令》十一月「伐竹木」，官修《星历考原》也说立冬后、立春前宜伐'] : [],
   },
   // ---------------- 1.9.0 新增（创始人「确定入口如果有新的就加新的」；规则记录 docs/rules/R-YXJ-C41-001.md）。均据《玉匣记》本篇。
@@ -1465,11 +1467,13 @@ export const EVENTS: EventRule[] = [
       if (TIANZEI[f.monthZhi] === f.zhi) out.push('天贼日：斩草破土所忌（排法据通书）');
       if (tuWen(f) === f.zhi) out.push('土瘟日：斩草破土所忌');
       if (YANGCUO[f.monthNo - 1] === f.ganzhi || YINCUO[f.monthNo - 1] === f.ganzhi) out.push('阴阳错日：斩草破土所忌');
+      // 1.38.0（R-YXJ-2B0-001 第 3 条）：同书安葬篇殡葬忌七宿；鬼宿斩草破土篇列为吉宿，不算
+      if ('角亢奎娄牛星'.includes(f.xiu)) out.push(`${f.xiu}宿值日（殡葬忌用的七宿之一）：斩草破土所忌`);
       return out;
     },
     // 1.11.0（ZHENGLI 11.1 D7）：《永吉通书》另忌土府、土符、土王用事后戊己，只作提醒。
     notes: (f) => [
-      '房尾斗室壁胃毕鬼张轸'.includes(f.xiu) ? `${f.xiu}宿值日，破土吉宿` : `${f.xiu}宿值日：《斩草破土》云「余宿不利」`,
+      '房尾斗室壁胃毕鬼张轸'.includes(f.xiu) ? `${f.xiu}宿值日，破土吉宿` : !'角亢奎娄牛星'.includes(f.xiu) && `${f.xiu}宿值日：《斩草破土》云「余宿不利」，只提醒`,
       f.jianchu === '建' && '土府日（月建）：《永吉通书》斩草破土另忌（只作提醒）',
       TUFU[f.monthZhi] === f.zhi && '土符日：《永吉通书》斩草破土另忌（只作提醒）',
       f.tuWang && '戊己'.includes(f.gan) && '土王用事后戊己日：《永吉通书》斩草破土另忌（只作提醒）',
@@ -1533,7 +1537,7 @@ export const EVENTS: EventRule[] = [
     },
     miss: (f) => `${f.ganzhi}日非受死、月杀、死气、闭、除日，亦非酉亥、甲申壬申日（治白蚁塞鼠穴所用）`,
     listQuote: '治白蚁宜用暗金伏断、受死、月杀、闭、除等日，或酉亥日亦可（白蚁属火，酉亥为火之死绝）。塞鼠穴与治白蚁同法，仍用月杀、死气、受死、闭、除、暗金伏断、天狗日时，及甲申、壬申二日治之最验。',
-    notes: () => ['暗金伏断日时（需七元禽星值年）未计，请师傅复核；本条出胡晖《选择求真》，非《玉匣记》'],
+    notes: () => ['暗金伏断日已按七元禽星值年推算；书里另说的暗金伏断时未计，请师傅复核；本条出胡晖《选择求真》，非《玉匣记》'], // 1.38.0 第 13 条
   },
   // ---------------- 1.12.0 新增（ZHENGLI 11.3 E1–E3，创始人「按建议执行」；规则记录 docs/rules/R-YXJ-1C0-001.md）
   // 日表出《鳌头通书大全》（B013，钟义明校本），宜忌照该书本篇；《玉匣记》无此篇目。
@@ -1854,7 +1858,7 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('xiuzao anzang banjia') && ['丁卯', '甲子', '癸酉', '庚午'][m % 4] === f.ganzhi && '这天是绝烟火日：旧通书说忌造房、安葬、搬家，《中华择吉》作者也批这是吓人的说法，只提醒',
     hongsha(id, f),
     is('chubin rulian') && '角亢奎娄鬼牛星'.includes(f.xiu) && `这天${f.xiu}宿值日：旧书说殡葬忌角、亢、奎、娄、鬼、牛、星七宿，只提醒`,
-    is('zaizhong jingu xiayang zaihe') && (big ? [6, 8, 22, 23] : [8, 11, 12, 17, 19]).includes(ld) && '这天是田痕日：旧书说忌下种，只提醒',
+    // 田痕 1.38.0 起降一等（server/zonghe.ts d28Down，R-YXJ-2B0-001 第 5 条）
     is('famu') && (big ? [2, 8, 12, 17, 20] : [5, 14, 16, 22, 23]).includes(ld) && '这天是山痕日：旧书说忌进山伐木，只提醒',
     is('famu') && (big ? [3, 11, 15, 18, 24, 26, 30] : [1, 5, 13, 16, 26, 28]).includes(ld) && '这天是《酉阳杂俎》所说的入山忌日，只提醒',
     (({ ruxue: '丙寅', qiuyi: '辛未', zaizhong: '丁亥', xingchuan: '庚申' }) as Record<string, string>)[id] === f.ganzhi && `${f.ganzhi}日：旧说「圣贤死日」，这件事忌这天，只提醒`,
@@ -1868,7 +1872,7 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     // Q76 《造命宗镜集》
     is('ruxue shangren banjia') && (xlr === 3 || xlr === 5) && `这天按小六壬排是「${xlr === 3 ? '赤口' : '空亡'}」：《造命宗镜集》说入学、上任、入宅都忌，《协纪辨方书》斥为不经，只提醒`,
     is('ruxue shangren banjia') && (yangYear ? [4, 0] : [1, 3]).includes(xlr) && '这天是「六轮兀日」：《造命宗镜集》说入学、上任、入宅忌，只提醒',
-    is('shangren ruxue') && [2, 4].includes(((yangYear ? 5 : 2) + lm - 1 + ld - 1) % 6) && `按《造命宗镜集》的兀法，这天落在${((yangYear ? 5 : 2) + lm - 1 + ld - 1) % 6 === 2 ? '上' : '下'}兀，书说上任、入学忌，只提醒`,
+    is('shangren ruxue') && [2, 4].includes(((yangYear ? 5 : 2) + lm - 1 + ld - 1) % 6) && `按《造命宗镜集》的兀法，这天落在${((yangYear ? 5 : 2) + lm - 1 + ld - 1) % 6 === 2 ? '上' : '下'}兀，《造命宗镜集》说上任、入学忌；官修《协纪辨方书》《诹吉便览》说兀日是不经之说、已删不用，所以只排在同级后面，只提醒`,
     is('xiuzao banjia') && (() => { const p = ZHI[(ZHI.indexOf(f.yearZhi) + lm - 1 + ld - 1) % 12]; return (p === '子' && f.zhi === '午') || (p === '午' && f.zhi === '子'); })() && '这天按《造命宗镜集》的起例是冰消瓦解日：书说修造、入宅忌，只提醒',
     ((is('anzang') && f.zhi === '戌') || (is('xiuzao') && f.zhi === '辰')) && '《造命宗镜集》说「葬埋不用戌，起造不用辰」，只提醒',
     is('shangren shoufeng') && '闭收危执平除'[m % 6] === f.jianchu && '这天逢游神：《造命宗镜集》说上任、受封不宜，只提醒',

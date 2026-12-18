@@ -559,7 +559,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
     ...(t.xiu ? [{ k: '二十八宿', v: t.xiu.name, tag: [t.xiu.luck, t.xiu.luck === '吉'] as [string, boolean], q: t.xiu.song }] : []),
     { k: '九星值日', v: t.jiuxing.star, tag: [t.jiuxing.good ? '吉' : '凶', t.jiuxing.good], q: t.jiuxing.text, src: t.jiuxing.note },
     { k: '彭祖百忌', v: `${f.gan}${f.zhi}`, q: `${t.pengzu.gan}；${t.pengzu.zhi}。` },
-    { k: '祈福还愿', v: '', tag: [t.qifu.verdict, t.qifu.verdict !== '凶' && t.qifu.verdict !== '未载'], q: t.qifu.quote },
+    { k: '祈福还愿', v: '', tag: [t.qifu.verdict, t.qifu.verdict !== '凶' && t.qifu.verdict !== '未载'], q: t.qifu.quote, ...(event === 'jizao' && t.qifu.verdict === '凶' ? { src: '《玉匣记》祈福篇说这天不宜求福祭祀；祭灶另有专篇，官修《协纪辨方书》《星历考原》都说祭灶择六癸日，所以照祭灶算' } : {}) }, // 1.38.0 R-YXJ-2B0-001 第 7 条（只改说明）
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];

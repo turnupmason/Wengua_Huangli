@@ -2158,7 +2158,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
   const ygj = !!j?.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等'));
   // 伏断日（子虚、丑斗、寅室、卯女、辰箕、巳房、午角、未张、申鬼、酉觜、戌胃、亥壁）
   const xiu = data?.rows.find((r) => r.k === '二十八宿')?.v ?? '';
-  const fuduan = j && xiu && '虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(j.ganzhi[1])] === xiu[0] ? `${j.ganzhi[1]}日逢${xiu[0]}宿` : '';
+  const fuduan = j && xiu && '虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(j.ganzhi[1])] === xiu[0] && !j.reasons.some((r) => r.includes('伏断')) /* 1.38.0 第 13 条：伏断本是这件事所宜 */ ? `${j.ganzhi[1]}日逢${xiu[0]}宿` : '';
   const jieLing = j ? jieLingOf(j.cautions) : undefined;
   // 第六轮 C-02：时辰和「属X的家人」相刑害，写成人名（一个人写「你」或称呼）
   // 回归 C-18：过世的人的生年（wang）也写名，不叫「属猴的家人」
@@ -2670,9 +2670,10 @@ function HourNotes({ hours, ban, win, ev, date }: { hours: NonNullable<AlmanacBa
 
 /** 时段里没进推荐的（第五轮 C-06、C-05）：次吉的也能用；犯这件事专门忌讳的不推荐，说清为什么。say：按你家挑时给原因。 */
 function OtherHours({ hours, ban, win, why, say }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; ban: Set<string>; win?: string; why: (h: NonNullable<AlmanacBasisAnswer['hours']>[number]) => string; say?: (h: NonNullable<AlmanacBasisAnswer['hours']>[number]) => string }) {
-  const { second, flawed } = dayOthers(hours, ban, win);
+  const { more, second, flawed } = dayOthers(hours, ban, win);
   return (
     <>
+      {more.length > 0 && <p className="alm-why-note">{tidy(`${more.map((h) => hourLabel(h)).join('、')}也很好，上面只列了三个。`)}</p>}
       {/* 1.26.0（D-0022 第 20 点）：时段内的次吉当可选，写「也可以」 */}
       {/* 第三次回归 t2（pk3 照实记录）：备选也是给人用的，相刑相破相害和推荐行同一说法「只作提醒，不影响推荐」 */}
       {second.length > 0 && <p className="alm-why-note">{tidy(`也可以（次吉，比上面差一点）：${second.map((h) => `${hourLabel(h)}${say ? `——${recMind(say(h))}` : ''}`).join('；')}`)}</p>}

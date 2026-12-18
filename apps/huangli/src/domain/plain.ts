@@ -792,15 +792,18 @@ export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: strin
   let head: string;
   // 2026-12-17 创始人：「说话要跟真人一样」——开头直接说几部书怎么说（和第一行同一句），不讲「定为」「票数相同按从严」「算一票」
   const v = plainVotes(z);
+  // 1.38.0 第 12 条：只有《玉匣记》《臞仙》说到的事，两部都说可以时，上吉、次吉差在《玉匣记》是否列为上等吉日，要说出来
+  const only2 = y === 2 && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped);
+  const headOf = (tier: string) => (tier === '上吉' ? (only2 ? `${v}；《玉匣记》还把这天列为上等吉日` : v) : only2 && j.level === '吉' ? `${v}；但《玉匣记》只算一般的吉日，不是上等日子` : `${v}，说到的书不多，所以是「次吉」`);
   if (z.dengdi === '下下') [t, head] = ['大凶', '《协纪辨方书》把这天列为最凶的一等，诸事不宜'];
   else if (n >= 3 && !y) [t, head] = ['大凶', v];
   else if (n >= y) [t, head] = ['凶', n === y ? `${v}，一半对一半，稳妥起见算「凶」` : v];
   else if (n) [t, head] = ['平', `${v}${n === 1 && z.no[0] === '玉匣记' ? '（它有自己的吉日名单，这天不在名单里）' : ''}；有书说不宜，最多只能算「平」`];
   // 「各书无对应名目」的事（只有《玉匣记》《臞仙》能说到）两部、《玉匣记》上吉就算上吉（server/zonghe.ts）
-  else if (y >= 3 || (y >= 2 && j.level === '上吉' && (z.mapped === undefined ? ![...z.yes, ...z.no].some((b) => !/^(玉匣记|臞仙)/.test(b)) : !z.mapped))) [t, head] = ['上吉', v];
-  else [t, head] = ['次吉', `${v}，说到的书不多，所以是「次吉」`];
+  else if (y >= 3 || (only2 && j.level === '上吉')) [t, head] = ['上吉', headOf('上吉')];
+  else [t, head] = ['次吉', headOf('次吉')];
   // 1.27.0：服务器给了几部书合看的等级（z.base）就照它起算
-  if (z.base && z.base !== t) [t, head] = [z.base, z.base === '上吉' ? v : z.base === '次吉' ? `${v}，说到的书不多，所以是「次吉」` : head];
+  if (z.base && z.base !== t) [t, head] = [z.base, z.base === '上吉' || z.base === '次吉' ? headOf(z.base) : head];
   const base = t; // 只按几部书定的等级（升降之前），分享链接带给对方（第四轮 E-01）
   const steps: string[] = [];
   const down = (why: string) => {

@@ -27,7 +27,7 @@ import QIN from './data/B043-qinxing.json';
 import NV60 from './data/B050-60nv.json';
 import QUXIAN_FANG from './data/B079-fangshen.json';
 import ZHISHI_RAW from './data/B085-zhishi-720.jsonl';
-import { dayFacts, jieInHours, nvShiJi } from './yuxiaji';
+import { DALIAN, dayFacts, jieInHours, nvShiJi } from './yuxiaji';
 import { SHAN_ZHI, classOf, tiangangHour, xzHours, zaoZangHour, type XzHour } from './xiangzhu';
 import { b050Hour } from './b050';
 import { beforeJieOf } from './zonghe';
@@ -158,8 +158,9 @@ const DESC: Record<string, string> = {
   福星贵人: '福星贵人到时',
   驿马: '驿马到时，利出行走动',
   三合: '与日支三合',
-  天罡: '天罡：凶神，虽有吉星也宜回避',
-  河魁: '河魁：凶神，同天罡',
+  // 1.38.0 第 11 条：「虽有吉星也宜回避」是《臞仙》讲日子的话，不挂在时辰上；时辰照《鳌头》（见下「两说」）
+  天罡: '天罡：凶神',
+  河魁: '河魁：凶神',
   旬中空亡: '旬中空亡：作次凶',
   司命夜: '司命只管白天，酉时到丑时入夜不算黄道，按黑道定级',
 };
@@ -534,6 +535,12 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 1.21.0（D-0019 第 4 条）：时破不推，最多算凶；五不遇降一等（到凶为止；贵登天门已因五不遇定次吉，不再降）
     if (wby && !tm && TIERS.indexOf(verdict) < TIERS.indexOf('凶')) verdict = TIERS[TIERS.indexOf(verdict) + 1];
     if (h === po) verdict = atMost(verdict, '凶');
+    // 1.38.0（R-YXJ-2B0-001 第 8 条）：入殓按专篇逐日大殓吉时（《永吉》卷十三，《鳌头》《中华择吉》《协纪》附录多同）；不犯时破、五不遇、冲月建、大事冲太岁、天兵、冲家里人、交节前按上月的，至少算次吉
+    const dalian = (ui ?? event) === 'rulian' && !!DALIAN[ganzhi]?.includes(h);
+    if (dalian) {
+      good.push('大殓吉时（《永吉通书》卷十三逐日所列，《鳌头》《中华择吉》《协纪》附录多同）');
+      if (!hard && !wby && h !== po && !capXz && !b5 && !(pre && oldBad) && TIERS.indexOf(verdict) > TIERS.indexOf('次吉')) verdict = '次吉';
+    }
     // 第四轮 C-12：注语跟最后的等级走（交节前、你家冲合再改了等级的，写明最后算什么）
     if (tianmen && kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但这件事逢旬中空亡（本事所忌）${hardHits ? `，又犯${hardHits}` : ''}，旬空优先，按诸书合看算${verdict}`);
     if (tm && jiBy.length && !hard) {
@@ -543,7 +550,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 第五轮 F-103：《臞仙》黄道逢天罡、河魁只是不表态（不算说忌），别家说宜的仍可到吉、大吉；凶神列在不利里，写明为什么还是吉
     const kuigang = items.filter((n) => n === '天罡' || n === '河魁');
     if (!tianmen && kuigang.length && sQx === '' && /吉/.test(verdict) && !jiBy.length)
-      notes.push(`两说：这个时辰逢${kuigang.join('、')}，《臞仙》只是不算它好（不算说忌）；${yiBy.join('')}说宜、没有书说忌，所以仍算${verdict}`);
+      notes.push(`两说：这个时辰逢${kuigang.join('、')}；《鳌头》说和黄道、贵人同到仍可用，${yiBy.join('')}说宜、没有书说忌，所以仍算${verdict}`);
     if (tm && hard)
       notes.push(`两说：贵人登天门，《协纪》说神藏煞没、本是大吉；但这个时辰又犯${hardHits}，诸书说凶，所以${h === po || chongYue ? `降为凶（${h === po ? '时破' : '时冲月建'}最多算凶）` : `从大吉降为次吉${verdict !== '次吉' ? `；再按你家的配合，最后算${verdict}` : ''}`}`);
 
@@ -567,6 +574,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       // 黄黑道别名，以及已算进去的时神，不重复
       if (DAO_ALIAS.has(it) || ['截路空亡', '旬中空亡', '时建', '时破', '时害', '六合', '天乙贵人', '八禄', '天官贵人', '福星贵人', '天官贵人·福星贵人', '驿马', '天罡', '河魁'].includes(it)) continue;
       if (GUGUA.has(event!) && (it === '孤辰' || it === '寡宿')) continue;
+      // 1.38.0（R-YXJ-2B0-001 第 9 条）：直时图的十恶大败是禄时落旬空，《协纪》卷七驳为「益属无谓」；不再套日子的「凶日之煞，诸事不宜」
+      if (it === '十恶大败') { ref.push('十恶大败（这天的禄时落在旬空）：《选择》《鳌头》标出，《鳌头》说除安葬外都忌；官修《协纪辨方书》说这个时辰本身就得禄，此说无谓，这里不算'); continue; }
       if (it === '五不遇' || it === '五不过') ref.push('五不遇（《选择》按时支克日干，与诸书时干克日干不同）');
       else if (SHEN[it]) ref.push(`${it}（《选择》：${SHEN[it].ji ? '吉' : '凶'}，${SHEN[it].text}）`);
       else other.push(`${it}（《选择》）`);

@@ -49,6 +49,7 @@
  * 33. 1.35.0（R-YXJ-1Y0-001）：竖造填了生年，本命真禄、真马、真贵人今年或本月飞到坐山、向首的同级排前；不填「我家」的对照表逐日不变（只版本号变）。
  * 34. 1.36.0（R-YXJ-1Z0-001）：祈福还愿按几部书合看进宜忌栏（不再单凭《玉匣记》祈福篇）；各事综合等级逐日不变，撕页样例只有 2026-12-31 忌栏多祈福还愿；正反例见 tests/rule-1360.test.ts。
  * 35. 1.37.0（R-YXJ-2A0-001）：忌栏也只看合看（大凶，或凶而两部以上书说忌），《玉匣记》没专篇的事也进宜忌栏；各事综合等级逐日不变，变的只是撕页宜忌两栏；正反例见 tests/rule-1370.test.ts。
+ * 36. 1.38.0（R-YXJ-2B0-001）：选日子通读 16 处对不上的改正——上梁竖柱岁破、斩草破土七宿、田痕、泥壁修饰垣墙改等级（2025–2028 综合等级 458 个「事×日」变）；入殓吉时、本事所忌时辰、叠讲究不算整年与两说只动时辰和「我家」；正反例见 tests/rule-1380.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -56,7 +57,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.37.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.38.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';

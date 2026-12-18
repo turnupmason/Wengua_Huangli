@@ -838,7 +838,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, why, fest, po
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
   const xiang = less.some((x) => x === '祭祀拜神' || x === '祈福还愿');
   // 第七轮 N14：坐山整年的讲究（年克、阴府等）只降动工这一类（server/xiangzhu.ts 山重；搬家、安床、安灶不在内）
-  const yearWhy = !!why && /今年(逢|犯|的年运)/.test(why);
+  const yearWhy = !!why && /今年(逢|犯|被|的年运)/.test(why); // 1.38.0 第 16 条：白话改成「今年被这一年的年份五行所克」后没认出
   const work = (x: string) => { const id = EVENT_LIST.find((e) => e.label === x)?.id; return !!id && needsHouse(id) && !['banjia', 'anchuang', 'anzao'].includes(ruleOf(id)); };
   const lessWork = yearWhy ? less.filter(work) : [];
   const lessOther = yearWhy ? less.filter((x) => !work(x)) : [];
