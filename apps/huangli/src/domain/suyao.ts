@@ -40,7 +40,7 @@ export function lunarOf(date: string) {
   const m0 = l.getMonth() as number;
   const m = Math.abs(m0);
   const day = l.getDay() as number;
-  return { m, d: day, leap: m0 < 0, text: `${m0 < 0 ? '闰' : ''}${l.getMonthInChinese()}月${l.getDayInChinese()}`, xiu: xiuOf(m, day), week: Solar.fromYmd(y, mo, d).getWeek() as number, xiu28: l.getXiu() as string };
+  return { m, d: day, leap: m0 < 0, text: `${l.getMonthInChinese()}月${l.getDayInChinese()}`, xiu: xiuOf(m, day), week: Solar.fromYmd(y, mo, d).getWeek() as number, xiu28: l.getXiu() as string };
 }
 
 /**

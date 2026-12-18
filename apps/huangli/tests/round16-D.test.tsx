@@ -63,9 +63,9 @@ describe('D-02 快捷身份不当称呼', () => {
   });
   it('一个人带孩子（或长辈）的另一套：「今天不冲 X 和家里人」，不写「X 的人」', () => {
     const s = store([ME, { name: '子女', single: true, birth: '1998-08-08', kids: [{ name: '小宝', birth: '2024-01-01' }] }], 1);
-    expect(noChongWho(withAlias(s, 1)!)).toBe('子女和家里人');
+    expect(noChongWho(withAlias(s, 1)!)).toBe('孩子和家里人'); // 第八轮 D15（m5）：「子女」套叫「孩子」
     expect(noChongWho({ single: true, birth: '1998-08-08', kids: [{ name: '小宝', birth: '2024-01-01' }] })).toBe('你和家里人');
-    expect(noChongWho({ name: '爸妈家', birth: '1966-05-01', nvBirth: '1968-03-15' })).toBe('「爸妈家」的人');
+    expect(noChongWho({ name: '爸妈家', birth: '1966-05-01', nvBirth: '1968-03-15' })).toBe('家里人'); // 第八轮 D6（x13）：套名不当人名
   });
 });
 
@@ -141,15 +141,18 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     open(r.container);
     expect(screen.getByRole('button', { name: '以爸爸为主' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '以妈妈为主' })).toBeTruthy();
-    expect(r.container.querySelector('summary')!.textContent).toContain('还没选以谁为主，暂按爸爸算');
-    expect(r.container.textContent).toContain('还差：以谁为主（已婚的搬家、开业等按主事的那位算；还没选时暂按爸爸算，请选一位）');
+    // 第八轮 F24（创始人选 A）：不让存，提示只说「请选一位」，不再说「暂按爸爸算」
+    expect(r.container.querySelector('summary')!.textContent).toContain('还没选以谁为主');
+    expect(r.container.textContent).not.toContain('暂按爸爸算');
+    expect(r.container.textContent).toContain('还差：以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）');
     expect(r.container.textContent).not.toContain('不默认丈夫，要选一位');
   });
   it('D-04：一个人、称呼是名字的，性别说明不写「李建国是女性的就按李建国的」', () => {
     putSets([{ name: '我', single: true, nanName: '李建国', birth: '1990-01-01' }]);
     const r = render(<JiaCard event="chuxing" />);
     open(r.container);
-    expect(r.container.textContent).toContain('选「女」就按李建国的');
+    expect(r.container.textContent).toContain('你是女性的，就按你的'); // 第八轮 D15（k18）：自己那套说「你」
+    expect(r.container.textContent).not.toContain('李建国是女性的');
     expect(r.container.textContent).not.toContain('李建国是女性的');
     putSets([{ name: '我', single: true, birth: '1990-01-01' }]);
   });
@@ -160,7 +163,7 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     fireEvent.click(screen.getByRole('button', { name: /再加一套（帮/ }));
     fireEvent.click(screen.getByRole('button', { name: '子女' }));
     expect((screen.getByLabelText('称呼') as HTMLInputElement).value).toBe('');
-    expect(screen.getByLabelText('子女的生日（建议填）')).toBeTruthy();
+    expect(screen.getByLabelText('孩子的生日（建议填）')).toBeTruthy(); // 第八轮 D15：「子女」套叫「孩子」
     fireEvent.click(screen.getByRole('button', { name: '准备结婚' }));
     expect((screen.getByLabelText('新郎的称呼') as HTMLInputElement).value).toBe('');
     expect(screen.getByLabelText('新郎的生日（建议填）')).toBeTruthy();

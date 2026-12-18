@@ -13,6 +13,15 @@ import './redesign.css';
 
 startAccounts();
 
+// 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
+const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符
+document.addEventListener('copy', (e) => {
+  const t = getSelection()?.toString() ?? '';
+  if (!t.includes(WJ) || !e.clipboardData) return;
+  e.clipboardData.setData('text/plain', t.replace(new RegExp(WJ, 'g'), ''));
+  e.preventDefault();
+});
+
 // iOS 模拟器真 Safari 量首屏（只在开发服务器、地址带 ?fold= 时）
 if (import.meta.env.DEV && /[?&]fold=/.test(location.search)) void import('./devFold');
 

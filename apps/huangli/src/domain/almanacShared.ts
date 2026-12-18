@@ -285,9 +285,18 @@ const CITIES: Record<string, string> = {
   'Asia/Singapore': '新加坡', 'Asia/Bangkok': '曼谷', 'Asia/Kuala_Lumpur': '吉隆坡', 'Australia/Sydney': '悉尼',
   'America/New_York': '纽约', 'America/Los_Angeles': '洛杉矶', 'America/Denver': '丹佛', 'America/Chicago': '芝加哥',
   'America/Vancouver': '温哥华', 'America/Toronto': '多伦多', 'Europe/London': '伦敦', 'Europe/Paris': '巴黎',
+  // 第八轮 D11（z10、z11、z12、z15）：办事地下拉只列中文常用城市（原来并进系统四百多个英文时区）；常用的放前面，其余按地区排
+  'Asia/Macau': '澳门', 'Asia/Seoul': '首尔', 'Asia/Manila': '马尼拉', 'Asia/Jakarta': '雅加达', 'Asia/Ho_Chi_Minh': '胡志明市', 'Asia/Yangon': '仰光',
+  'Asia/Phnom_Penh': '金边', 'Asia/Kuching': '古晋', 'Asia/Ulaanbaatar': '乌兰巴托', 'Asia/Kolkata': '新德里', 'Asia/Dubai': '迪拜',
+  'Australia/Perth': '珀斯', 'Australia/Melbourne': '墨尔本', 'Australia/Brisbane': '布里斯班', 'Pacific/Auckland': '奥克兰',
+  'America/Edmonton': '卡尔加里', 'America/Winnipeg': '温尼伯', 'America/Halifax': '哈利法克斯', 'America/Phoenix': '凤凰城', 'America/Anchorage': '安克雷奇', 'Pacific/Honolulu': '檀香山',
+  'America/Mexico_City': '墨西哥城', 'America/Lima': '利马', 'America/Sao_Paulo': '圣保罗', 'America/Argentina/Buenos_Aires': '布宜诺斯艾利斯',
+  'Europe/Dublin': '都柏林', 'Europe/Berlin': '柏林', 'Europe/Amsterdam': '阿姆斯特丹', 'Europe/Madrid': '马德里', 'Europe/Rome': '罗马', 'Europe/Moscow': '莫斯科',
+  'Africa/Johannesburg': '约翰内斯堡', 'Africa/Cairo': '开罗', 'Africa/Nairobi': '内罗毕', 'Africa/Lagos': '拉各斯',
 };
-export const cityName = (zone: string) => CITIES[zone] ?? zone.split('/').pop()!.replace(/_/g, ' ');
-export const cityZones = () => [...new Set([...Object.keys(CITIES), ...Intl.supportedValuesOf?.('timeZone') ?? []])];
+/** 没收录中文名的时区说「当地」，不露英文（第八轮 D11；创始人 2026-12-16「不要用英文」）。 */
+export const cityName = (zone: string) => CITIES[zone] ?? '当地';
+export const cityZones = () => Object.keys(CITIES);
 // 与服务端逐日判定一致，采用选定日期的 UTC 正午偏移。
 export function workOffset(date: string, zone = chosenZone()) {
   return zone ? offsetMin(Date.parse(date.slice(0, 10) + 'T12:00:00Z'), zone) : -new Date(date.slice(0, 10) + 'T12:00:00').getTimezoneOffset();

@@ -70,7 +70,7 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
   it('x7 爸妈那套：说「在上面「按哪一套资料看」里选「我们家」」；x7「我」那套、y4 本人：不说；y4 客户1：说', async () => {
     const say = (r: { container: HTMLElement }) => [...r.container.querySelectorAll('p.alm-src')].map((e) => e.textContent ?? '').find((x) => x.includes('这一套算')) ?? '';
     let r = await pick('titou', '2026-12', { sets: X7, cur: 1 });
-    expect(say(r)).toBe('现在按「爸妈」这一套算；替自己看的，在上面「按哪一套资料看」里选「我们家」。');
+    expect(say(r)).toBe('现在按「爸妈」这一套算；要换别的一套，在上面「按哪一套资料看」里切换。'); // 第八轮 D15-3（m5、w8）：第一套不一定是自己
     expect(T(r)).not.toContain('在下面「我家」里切回');
     r.unmount();
     r = await pick('titou', '2026-12', { sets: X7, cur: 2 });
