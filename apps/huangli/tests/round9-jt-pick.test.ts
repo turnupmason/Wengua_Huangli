@@ -172,7 +172,7 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
   it('候选卡、比较、核对单同一函数', async () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
-    expect(out).toBe('（「满」日在《玉匣记》建除口诀里叫「黑道」，但这件事《玉匣记》正取满日，不受影响）');
+    expect(out).toBe('（「满」日在建除里叫「黑道」，但这件事正宜满日，不碍事）'); // 第八轮 T4.5（k6-T4）：不说「正取」
     expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });

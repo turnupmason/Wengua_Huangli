@@ -35,8 +35,9 @@ describe('G-08 自定的凶日', () => {
   it('家用版自定了不是吉日的，「此日另有不宜」默认印；取消勾选就不印', () => {
     expect(buyiOn({ home: true }, { date: bad.date, custom: true }, bad)).toBe(true);
     expect(buyiOn({ home: true }, { date: bad.date, custom: true, buyi: false }, bad)).toBe(false);
-    // 第六轮 G-64：职业版同样默认勾上
-    expect(buyiOn({}, { date: bad.date, custom: true }, bad)).toBe(true);
+    // 第八轮 K8-3（z6-T5）：职业版默认不勾（客户看了犯嘀咕），要印再勾（第六轮 G-64 原为默认勾上）
+    expect(buyiOn({}, { date: bad.date, custom: true }, bad)).toBe(false);
+    expect(buyiOn({}, { date: bad.date, custom: true, buyi: true }, bad)).toBe(true);
     expect(buyiOn({}, { date: bad.date, custom: true, buyi: false }, bad)).toBe(false);
   });
   it('值日宿：这件事的歌诀忌它的，不当理由', () => {
@@ -108,7 +109,9 @@ describe('G-41、G-51、G-73 交节', () => {
 describe('G-69、G-74 冲煞一句', () => {
   it('不说回避；年轻的那一轮再列大一轮', () => {
     const s = chongLine('2027-01-09');
-    expect(s).toMatch(/属马 \d+、\d+ 岁者当天宜谨慎$/);
+    // 第八轮 R12：两个正冲干支各列一轮，九十岁以上不列
+    expect(s).toMatch(/属马 \d+(、\d+)+ 岁者当天宜谨慎$/);
+    expect(s.match(/\d+/g)!.map(Number).every((a) => a <= 90)).toBe(true);
   });
 });
 

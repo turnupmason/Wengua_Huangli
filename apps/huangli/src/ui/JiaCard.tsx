@@ -458,7 +458,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
     // 第五轮 B-25：准备结婚两人一起看，不用选以谁为主（不选先按新郎算）
     // fix15 T17（u3）：已定不改（D-0021 第 22 点：已婚两人都填由用户选、不默认丈夫；第五轮 B-25：准备结婚不用选），说清为什么已婚要选
     // fix16 D-06：和摘要同一说法（没选时暂按丈夫算），不再一处说「先按爸爸算」一处说「不默认丈夫」
-    who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && `以谁为主（已婚的搬家、开业等按主事的那位算；还没选时暂按${me}算，请选一位）`,
+    who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && '以谁为主（请选一位）' /* 第八轮 F24（D-0035）：不让存，只说「请选一位」 */,
     // fix16 D-08：点名是哪一处缺什么
     ...keptPlaces.map((p, i) => (!p.name.trim() ? `另外的地方第 ${i + 1} 处的名称` : !p.shan ? `「${p.name.trim()}」的大门朝向` : '')),
     kidFirst ? !kids[0]?.birth && '孩子的生日' : keptKids.some((k) => !k.birth) && '孩子的生日（不填就点「删去这个孩子」）',

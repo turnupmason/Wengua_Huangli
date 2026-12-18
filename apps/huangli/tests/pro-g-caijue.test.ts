@@ -29,8 +29,9 @@ describe('G-06 冲煞加岁数', () => {
   it('虚岁按办事那年（立春换年）算，取最近一轮', () => {
     // 2027-02-04 甲寅日冲戊申，丁未年：1968 年生，虚岁 60
     // 第五轮 G-69、G-74：不说「回避」；再大一轮到 100 岁也列
-    expect(chongLine('2027-02-04')).toBe('冲猴（戊申）煞北，属猴 60 岁者当天宜谨慎');
-    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S）煞[东南西北]，属\S \d+(、\d+)? 岁者当天宜谨慎$/);
+    // 第八轮 K13-4、R12（k18-T8、x19-T2、w2-T5）：和今日页同一套——两个正冲干支都列，九十岁以上不列
+    expect(chongLine('2027-02-04')).toBe('冲猴（戊申、庚申正冲）煞北，属猴 48、60 岁者当天宜谨慎');
+    expect(chongLine('2027-03-06')).toMatch(/^冲\S（\S\S、\S\S正冲）煞[东南西北]，属\S \d+(、\d+)* 岁者当天宜谨慎$/);
   });
   it('红单日期写汉字', () => {
     expect(cnDate('2027-03-15')).toBe('二〇二七年三月十五日');
@@ -68,7 +69,8 @@ describe('G-14 婚嫁次序提醒', () => {
     expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-08' }))[0].text).toContain('过大礼（纳采）应早于安床');
     const far = orderWarnings('marriage', at({ anchuang: '2027-03-01', jiaqu: '2027-03-17' }));
     expect(far).toHaveLength(1);
-    expect(far[0].text).toBe('安床定在3月1日，离嫁娶（3月17日）有 16 天：通常婚前几天安床，按当地习惯也可不必理会。');
+    // 第八轮 K8-6（z15-T4）：不说「可不必理会」
+    expect(far[0].text).toBe('安床定在3月1日，离嫁娶（3月17日）有 16 天：通常婚前几天安床，按当地习惯早些安床也可以。');
     expect(orderWarnings('marriage', at({ anchuang: '2027-03-10', jiaqu: '2027-03-17' }))).toEqual([]);
   });
 });
