@@ -73,15 +73,16 @@ async function selectedState(page) {
     // 1.28.0（D-0024 第 2 条，董公细判记票）：12/12 董公说忌→凶，出候选；12/21 董公说宜→次吉，进候选
     // 1.29.0（D-0025 第 14 点及追加）：瘟入日等照三级，1 日出候选；第十二轮回归后入宅周堂只提醒（不降等），24、8 日回到候选：24 日次吉、21 日次吉、8 日平、17 日平
     // 1.30.0（D-0026 第 1 条）：入宅表四离「大忌勿用」，21 日（明天冬至）不能用、出候选：24 日次吉、8 日平、17 日平
-    assert(days.join(',') === '16,2,31,19', `${name}: 按你家排好坏 16、2、31、19 日 (${days.join(',')})`);
+    // 1.40.0（D-0035 F03 B）：搬家不动土，叠讲究不再降等，19、31 日回到次吉，四天都是次吉；2 日逢月忌（十一月初五）同级排最后
+    assert(days.join(',') === '16,31,19,2', `${name}: 按你家排好坏 16、31、19、2 日 (${days.join(',')})`);
     let s = await selectedState(page);
     assert(s.leafDay === "16" && s.list === "16" && s.hash.includes("d=2027-12-16"), `${name}: 填好「我家」后自动选中第一个候选 16 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
     await page.$eval('#candidates', (e) => e.scrollIntoView());
     await page.click('.alm-list li:nth-child(2) button');
-    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '2');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '31'); // 1.40.0：第二个候选是 31 日
     s = await selectedState(page);
-    assert(s.list === '2' && s.cell === '2027-12-02', `${name}: 点第二个候选 2 日，月历与详情同步`);
+    assert(s.list === '31' && s.cell === '2027-12-31', `${name}: 点第二个候选 31 日，月历与详情同步`);
     await page.click('.alm-more summary');
     await page.waitForSelector('.alm-rows dt');
     assert((await page.$$eval('.alm-rows dt', (e) => e.map((x) => x.textContent))).includes('建除'), `${name}: 展开后看到建除等细节`);

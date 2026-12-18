@@ -5,7 +5,7 @@ import { tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, sho
 import { follow } from './fanti';
 import { FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
 import { say, sayLite } from './say';
-import { afterLabel, bannedHours, bestHours, evFlawed, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
+import { afterLabel, bannedHours, bestHours, noRec, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
 
@@ -46,7 +46,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const span = windowText(win ?? '辰巳午未申酉戌');
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
   // 第四轮 C-07：次吉里没有上午的，再给上午不凶的「平」
-  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h) && !evFlawed(h as ZiliaoHour));
+  const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h) && !noRec(h as ZiliaoHour));
   if (pick.length) return `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${rec(h).slice(0, -1)}，次吉）`).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
   // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
   const u = usableWhenNone(hours, ban, win);
@@ -150,7 +150,7 @@ export const HEED_CODE: Record<string, string> = {
 /** 按服务器原文认短码（与 rank.ts dayTags 同一认法）。 */
 const CODE_OF: [RegExp, string][] = [
   [/^归忌日：《协纪》《象吉通书》/, 'gb'], [/^往亡日：\S*均忌嫁娶/, 'wj'], [/^往亡日：《协纪辨方书》说忌求医/, 'wq'], [/^气往亡日：/, 'qw'], [/^民间习俗：(除夕|大年初一)一般不出殡/, 'sx'], [/^民间习俗：彭祖百忌「辰不哭泣」.*介意的另挑一天/, 'cn1'], [/^民间习俗：彭祖百忌「辰不哭泣」/, 'cn'], [/^民间习俗：(?:旧说大年初一忌看病|俗说大年初一不看病)/, 'cy'], [/^寅日：彭祖百忌.*介意的另挑一天/, 'yr1'], [/^寅日：彭祖百忌/, 'yr'],
-  [/^归忌日：《剋择讲义》列为嫁娶忌/, 'gm'], [/^归忌日/, 'gj'], [/^往亡日/, 'wg'], [/^民间习俗：七月十五/, 'zy'], [/^民间习俗：农历七月/, 'gy'], [/^民间习俗：正月初一/, 'c1'], [/^民间习俗：正月初三/, 'cg'], [/^民间习俗：正月十五元宵/, 'yx'], [/^民间习俗：清明/, 'qm'], [/^民间习俗：除夕/, 'cx'],
+  [/^归忌日：《剋择讲义》列为嫁娶忌|^《剋择讲义》：归忌日：这部书列为嫁娶俗忌/, 'gm'] /* 1.40.0（D-0035 F01 ①）婚嫁归忌回到只提醒 */, [/^归忌日/, 'gj'], [/^往亡日/, 'wg'], [/^民间习俗：七月十五/, 'zy'], [/^民间习俗：农历七月/, 'gy'], [/^民间习俗：正月初一/, 'c1'], [/^民间习俗：正月初三/, 'cg'], [/^民间习俗：正月十五元宵/, 'yx'], [/^民间习俗：清明/, 'qm'], [/^民间习俗：除夕/, 'cx'],
   [/《剋择讲义》列为(大忌|嫁娶忌)|女逢\S日凶——.*闽台通书口径/, 'mt'],
 ];
 const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
@@ -509,9 +509,14 @@ export function chongRule(cautions: string[], dead = false): { lead?: string; wh
  * 分享文字写「正冲合伙人老王…最要避开」，落地页却只说「家人当天留意即可」——给了 cg 就把哪一年生的是正冲说出来，轻重和分享文字一致。
  */
 export const snapChongLine = (ev: string, a: string, small = false, cg = '') =>
-  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${cg}年（${gzYears(cg)}）生的是正冲，古书说最要避开；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
-/** 某个生年干支最近两轮的公历年（立春换年；落地页说正冲用）。 */
-const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const y = 1984 + i + (1984 + i > new Date().getFullYear() ? -60 : 0); return `${y - 60}、${y} 年`; };
+  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${zhengPair(cg).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，古书说最要避开；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
+/** 某个生年干支最近两轮的公历年（立春换年；落地页说正冲用）。第八轮 R12-2：九十岁以上的不列（和今日页冲煞一段同一截断）。 */
+const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const now = new Date().getFullYear(); const y = 1984 + i + (1984 + i > now ? -60 : 0); return `${[y - 60, y].filter((x) => now - x + 1 <= 90).join('、')} 年`; };
+/**
+ * 第八轮 R12-1：日柱天克地冲的生年有两个（这天的天干克它、它克这天的天干，和今日页 tkdc、分享图同一份）；
+ * 落地页只拿到撕页的「日冲」那一个（这天克它的），另一个天干往后数两位（庚申→壬申）。
+ */
+const zhengPair = (cg: string) => [cg, '甲乙丙丁戊己庚辛壬癸'[('甲乙丙丁戊己庚辛壬癸'.indexOf(cg[0]) + 2) % 10] + cg[1]];
 /** 这天冲的地支（日支对冲），给「我家」比生年用。 */
 export const chongZhi = (ganzhi: string) => { const i = ZHI.indexOf(ganzhi[1]); return i < 0 ? '' : ZHI[(i + 6) % 12]; };
 /** 等级后面的白话（第四轮 E-28：复制文字第一行只写「—— 次吉」，长辈看不懂）。 */

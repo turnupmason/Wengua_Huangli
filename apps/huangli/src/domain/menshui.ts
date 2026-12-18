@@ -46,15 +46,16 @@ export function menshui(shan: string, jian?: string, long?: string): Menshui {
 const shans = (t?: string | null) => [...new Set(t ? [...t].filter((c) => SH.includes(c)) : [])];
 /**
  * 页面上的主说（2026-12-16 改版：小白不在几部书之间挑，分歧收进「更多」）：
- * hq：开门、放水都忌的方位——四路黄泉、地支黄泉、《永吉》卷十、卷八几份里点名最多的（卷八壬、乙山印「黄泉宜」疑误，不算）；
+ * hq：开门、放水都忌的方位——按书计票：《罗经解定》（四路或地支黄泉）、《地理铅弹子》（四路黄泉）、《永吉通书》（卷十、卷八合一票）点名最多的，平票都列（卷八壬、乙山印「黄泉宜」疑误，不算）；
  * sha：八煞方（《铅弹子》纳甲；八个正卦山三说相同，其余山《永吉》不论、只有这一部书）；
  * good：辅星卦吉水方，落在 hq、sha 里的去掉（几说相冲按忌算）。
  */
 export function menMain(m: Menshui): { hq: string[]; sha: string[]; good: string[] } {
   const h = m.huangquan;
   const j8 = h.j8?.[2] && !/黄泉宜/.test(h.j8[2]) ? h.j8[2].replace(/不宜.*/, '') : '';
+  // 第八轮 F35（D-0035 推荐 A）：按书计票——《罗经解定》（四路黄泉或地支黄泉）、《地理铅弹子》（四路黄泉）、《永吉通书》（卷十、卷八合一票）；平票的几方都列
   const n = new Map<string, number>();
-  for (const t of [h.silu, h.dizhi?.join(''), h.j10?.[0], j8]) for (const c of shans(t)) n.set(c, (n.get(c) ?? 0) + 1);
+  for (const t of [`${h.silu ?? ''}${h.dizhi?.join('') ?? ''}`, h.silu, `${h.j10?.[0] ?? ''}${j8}`]) for (const c of shans(t)) n.set(c, (n.get(c) ?? 0) + 1);
   const top = Math.max(...n.values());
   const hq = [...SH].filter((c) => n.get(c) === top);
   const sha = shans(m.basha.najia).filter((c) => !hq.includes(c));

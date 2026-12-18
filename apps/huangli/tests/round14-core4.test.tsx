@@ -295,12 +295,12 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
         }
       expect(off).toEqual([]);
     });
-  // 1.34.0（D-0031）：这天另有两条以上说忌的旧书讲究，上吉降成次吉，仍是这个月最好的一天
-  it('k1 婚嫁 2027-02-21：免费与会员都是次吉', async () => {
+  // 1.34.0（D-0031）曾叠到次吉；1.40.0（D-0035 F01 ③）婚嫁不再叠加，回到上吉，仍是这个月最好的一天
+  it('k1 婚嫁 2027-02-21：免费与会员都是上吉', async () => {
     const a = pickDefaults('jiaqu', K1, TODAY);
     expect(a.couple?.brideGz && a.couple?.groomGz).toBeTruthy();
     const t = await fetchTeaser('2027-02', 'jiaqu', TODAY, a.couple, a.zhu);
-    expect(t.best).toMatchObject({ date: '2027-02-21', tier: '次吉' });
+    expect(t.best).toMatchObject({ date: '2027-02-21', tier: '上吉' });
   });
 });
 

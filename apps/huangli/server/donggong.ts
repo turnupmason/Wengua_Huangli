@@ -111,6 +111,9 @@ export interface DgMonth extends DgPart {
   verdict: Verdict;
   /** 《永吉通书》卷八本山本月列的竖造日子（原格，「无」＝书上说无吉）；null＝书上空格。 */
   yongji: string | null;
+  /** 第八轮 F33：逐日到「平」以上的天数与最早那一天（和选日子修造起房同一等级；server/almanac.ts donggongDays 填）。 */
+  okDays?: number;
+  firstOk?: { date: string; tier: string };
 }
 export interface DgYear extends DgPart {
   yearGz: string;
@@ -193,7 +196,7 @@ export function donggongOf(shan: string, jian: string, gz: string | undefined, y
     if (!s || s.monthGz !== f.monthGanzhi || s.yearGz !== f.yearGanzhi || s.part !== part) segs.push((s = { yearGz: f.yearGanzhi, monthGz: f.monthGanzhi, monthNo: f.monthNo, part, days: [], sets: [], jie: [] }));
     if (s.jie[s.jie.length - 1]?.jie !== jie) s.jie.push({ from: d, jie });
     s.days.push(d);
-    s.sets.push(dayItems(d, shan, key, gz));
+    s.sets.push(dayItems(d, shan, jian, gz)); // 第八轮 P2-2：没选兼向的不当选了第一个兼向（四维山「兼向三煞」只提醒），key 只查《永吉》表
   }
   // 子月冬至前后一样就并成一段
   for (let i = segs.length - 1; i > 0; i--) {

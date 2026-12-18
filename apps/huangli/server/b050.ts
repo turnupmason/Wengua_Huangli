@@ -548,6 +548,8 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
     }
     const also = typeof it.also === 'function' ? it.also(f) : it.also ?? null;
     let act = it.act ?? sanji(it.san, also);
+    // 1.40.0（D-0035 F01 ①、F02 B，R-YXJ-2D0-001）：归忌对婚嫁回到 D-0023 第 3 点——只提醒（《协纪》卷十归忌只忌般移、远回，不忌嫁娶）
+    if (event === 'jiaqu' && /^归忌/.test(it.name)) { tips.push('归忌日：这部书列为嫁娶俗忌；官修《协纪辨方书》说归忌只忌搬家、远行回家，不忌嫁娶，只提醒'); continue; }
     // 杨公忌综合评级已另降一等（D-0019 第 2 条），本书只说时不再降（同说照样不能用）
     if (it.name === '杨公忌' && act === 'down') { tips.push(`这天逢杨公忌：这部书也列为${gradeShow(it.grade)}，已按杨公忌降一等，不重复降`); continue; }
     const g = gradeShow(it.grade);
@@ -654,7 +656,8 @@ export function b050Ming(event: EventId, f: DayFacts, zhu?: Zhu, couple?: Couple
       if (FUXING.nv.正冲天嗣[g] === f.ganzhi) zhong.push(`女方${m.gz}命正冲天嗣（${f.ganzhi}日）`);
       else if (CHONG[ts[1]] === f.zhi) (event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? notes : down).push(`女方${m.gz}命偏冲天嗣（${f.zhi}日，${event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? '天嗣落寅申巳亥，书说偏冲权用' : '偏冲亦忌'}）`);
       // 正冲夫星：裁决只点了妻星、天官、天嗣，夫星只提醒（AI 推定，R-YXJ-1U0-005）
-      if (FUXING.nv.正冲夫星[g] === f.ganzhi) notes.push(`女方${m.gz}命正冲夫星（${f.ganzhi}日）：书列大忌，只提醒`);
+      // 第八轮 R6-2（D-0035 F09 维持只提醒）：「书列大忌」却照推荐读着打架，说清官修的书不忌
+      if (FUXING.nv.正冲夫星[g] === f.ganzhi) notes.push(`女方${m.gz}命正冲夫星（${f.ganzhi}日）：只这部书说冲夫星，官修的书不忌，留意即可`);
     }
   }
   // 裁寿衣（书页 91）：加忌三合入墓（按本人生年三合局的墓支日理解，AI 推定），宜娄宿

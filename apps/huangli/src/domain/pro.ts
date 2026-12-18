@@ -663,14 +663,14 @@ export function chongSha(date: string): string {
 const gzIdx = (gz: string) => [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0;
 /**
  * 单子上的冲煞一句（第三轮 G-06）：「冲马（庚午）煞南，属马 38、98 岁者当天宜谨慎」。
- * 岁数是虚岁：生在所冲干支那一年、到办事这天所在的年（立春为界）的岁数；第五轮 G-74：再大一轮（60 岁）的到 100 岁也列（丧事来的长辈多）。
+ * 岁数是虚岁：生在所冲干支那一年、到办事这天所在的年（立春为界）的岁数；第五轮 G-74 再大一轮（60 岁）的也列；第八轮 R12-2 起到 90 岁为止，和今日页、落地页同一截断。
  * 第五轮 G-69：和选日子、分享同一口径，不说「回避」。
  */
 export function chongLine(date: string): string {
   const s = chongSha(date);
   const gz = /（(\S\S)）/.exec(s)![1];
   const age = ((gzIdx(yearGzOf(date)) - gzIdx(gz) + 60) % 60) + 1;
-  return `${s}，属${animal(gz[1])} ${age}${age + 60 <= 100 ? `、${age + 60}` : ''} 岁者当天宜谨慎`;
+  return `${s}，属${animal(gz[1])} ${age}${age + 60 <= 90 /* 第八轮 R12-2：和今日页一样不列九十岁以上 */ ? `、${age + 60}` : ''} 岁者当天宜谨慎`;
 }
 
 const CN_DIGIT = '〇一二三四五六七八九';

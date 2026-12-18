@@ -84,7 +84,7 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   // 订婚定亲也看双方冲、刑（1.25.0，D-0021 第 12 点），不看婚凶年、忌月。
   // 1.25.0（D-0021 第 23 点，F-44）：只知道一方的，只看这一方（coupleChecks 里另一方的各条不算）
   const hun0 = (event === 'jiaqu' || event === 'dinghun') && (couple?.bride || couple?.groom) ? coupleChecks(f, couple!) : null;
-  const hun = hun0 && event === 'dinghun' ? { veto: hun0.veto, minor: [] } : hun0;
+  const hun = hun0 && event === 'dinghun' ? { veto: hun0.veto, minor: [], tips: [] } : hun0;
   // 1.25.0（F-38，D-0021 程序错）：《玉匣记》说不宜只因妨夫主／妨本身月、冲害新人的，这几条下面已按新人各算一次，不再记它一票
   if (hun && event === 'jiaqu' && level === '忌') {
     const jm = judgeMarriage(f, couple!);
@@ -98,7 +98,8 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
   }
   const yes: string[] = [];
   const no: string[] = [];
-  (level === '忌' ? no : yes).push('玉匣记');
+  // 1.40.0（D-0035 F03 D，R-YXJ-2D0-002）：室内装修不破土，不再借《玉匣记》动土篇记一票（《玉匣记》没有室内装修专篇）
+  if (opt.ui !== 'zhuangxiu') (level === '忌' ? no : yes).push('玉匣记');
   for (const b of dz.books) {
     if (b.one) continue; // 1.28.0（D-0024 第 1 点）：《鳌头》逐日表和那一栏的《鳌头》专门名单合成一票（duizhao.ts AO_SLOT）
     if (b.id === 'quxian') {
@@ -215,11 +216,17 @@ export function zongheOf(date: string, event: EventId, level: Level, f: DayFacts
 }
 
 export const tipWhy = (n: number, names: string[]) => `另有 ${n} 条旧书讲究说这天不宜${names.length ? `（${names.slice(0, 3).join('、')}${n > Math.min(3, names.length) ? '等' : ''}）` : ''}，几条叠在一起`;
-/** 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的同一天两条以上降一等；排序键第二项＝说吉条数−说忌条数（插在原 key[0] 之后）。 */
-export function stackTips(z: AlmanacZonghe, cautions: string[]): AlmanacZonghe {
+/**
+ * 1.40.0（D-0035 F03 B，R-YXJ-2D0-002）：旧书讲究叠加只对动土、起造、开土下葬这类「动土的事」降等；
+ * 不动土的事（室内装修、出行、开业、搬家……）只排序不降等。AI 按事目推定的名单，见规则记录。
+ */
+export const TIP_STACK_DOWN = new Set<EventId>(['dongtu', 'xiuzao', 'xiufang', 'pingji', 'zhuqiang', 'dingsang', 'shuzhu', 'shangliang', 'gaiwu', 'kaigou', 'chuanjing', 'kaitang', 'zuoce', 'cangku', 'chaiwu', 'anzang', 'fuzang', 'pochou', 'gaizang', 'shengji', 'shigu', 'libei']);
+/** 1.34.0（D-0031，R-YXJ-1X0-001）：只提醒的旧书讲究放进结论——说忌的同一天两条以上降一等；排序键第二项＝说吉条数−说忌条数（插在原 key[0] 之后）。
+ *  1.40.0：婚嫁（F01 ③）与不动土的事（F03 B）只排序不降等；event 不传时照降（旧调用）。 */
+export function stackTips(z: AlmanacZonghe, cautions: string[], event?: EventId): AlmanacZonghe {
   const all = [...cautions, ...(z.xz?.notes ?? [])];
   const js = all.filter((c) => tipKind(c) === 'J'), nJ = js.length, nG = all.filter((c) => tipKind(c) === 'G').length;
-  const t2 = nJ >= TIP_DOWN ? down(z.tier) : z.tier;
+  const t2 = nJ >= TIP_DOWN && (!event || TIP_STACK_DOWN.has(event)) ? down(z.tier) : z.tier;
   return { ...z, ...(t2 !== z.tier ? { tier: t2, why: [...z.why, `${tipWhy(nJ, [...new Set(js.map(tipName).filter(Boolean))])}，降一等`] } : {}), key: [z.key[0], nG - nJ, ...z.key.slice(1)] };
 }
 /**
@@ -233,7 +240,7 @@ export function beforeJieOf(date: string, event: EventId, zhu?: Zhu, couple?: Co
   const old = oldMonthFacts(f, jie.name);
   const zOf = (g: DayFacts) => {
     const j = judge(event, date, couple, g);
-    return { j, z: stackTips(zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt), j.cautions) }; // 1.34.0：节前节后同样叠讲究
+    return { j, z: stackTips(zongheOf(date, event, j.level, g, duizhaoOf(date, event, g), zhu, couple, 0, opt), j.cautions, opt.ui ?? event) }; // 1.34.0：节前节后同样叠讲究
   };
   const now = zOf(f);
   const was = zOf(old);

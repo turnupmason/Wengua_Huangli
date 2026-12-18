@@ -31,29 +31,29 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// 1.34.0（D-0031）：2026-12 搬家 12 日以后的平日（17、24）逢两条旧书讲究降成凶，本月剩下没有候选；换到同样格局的 2028-06（只剩周四 15 日、安床周末最好是周六 24 日）
-const JUN28 = '2028-06-12T14:00:00Z';
+// 1.34.0（D-0031）时 2026-12 搬家 12 日以后的平日（17、24）逢两条旧书讲究降成凶，曾换到 2028-06；1.40.0（D-0035 F03 B）搬家不动土、只排序不降等，
+// 2026-12 回到原来的格局（只剩周四 17、24 日，平；安床周末最好是周六 26 日），2028-06 反而多了周日 25 日的候选，换回 2026-12
 it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所选、分享和地址一致', async () => {
-  const { node, getByText, current } = setup('banjia', null, true, '2028-06', undefined, undefined, undefined, undefined, JUN28);
-  await waitFor(() => expect(current()).toBe('2028-06-15'), { timeout: 8000 });
+  const { node, getByText, current } = setup('banjia', null);
+  await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: 8000 });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(current()).toBeNull());
   expect(node('.alm-side .leaf-day')).toBeNull();
   expect(node('.alm-rank-row.is-best')).toBeNull();
   expect(node('.alm-side')?.textContent).not.toContain('复制文字');
-  expect(node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href')).toBe('#/pick?e=anchuang&m=2028-06&wk=1');
+  expect(node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href')).toBe('#/pick?e=anchuang&m=2026-12&wk=1');
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
-  await waitFor(() => expect(current()).toBe('2028-06-24'));
-  expect(node('.alm-rank-row.is-best')?.textContent).toContain('6月24日');
+  await waitFor(() => expect(current()).toBe('2026-12-26'));
+  expect(node('.alm-rank-row.is-best')?.textContent).toContain('12月26日');
   expect(node('#candidates li button[aria-pressed="true"]')?.textContent).toContain('周六');
-  await waitFor(() => expect(node('.alm-side .leaf-day')?.textContent).toBe('24'));
+  await waitFor(() => expect(node('.alm-side .leaf-day')?.textContent).toBe('26'));
   const writeText = vi.fn().mockResolvedValue(undefined);
   const old = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   try {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     fireEvent.click(getByText('复制文字'));
-    await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('6月24日'));
+    await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('12月26日'));
   } finally {
     if (old) Object.defineProperty(navigator, 'clipboard', old);
     else Reflect.deleteProperty(navigator, 'clipboard');
@@ -61,14 +61,14 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
 }, 18000);
 
 it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接同步更新', async () => {
-  const { node } = setup('banjia', '2028-06-15', true, '2028-06', undefined, undefined, undefined, undefined, JUN28);
+  const { node } = setup('banjia', '2026-12-17');
   const link = () => node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href');
   const toggle = () => fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
   toggle();
-  expect(link()).toBe('#/pick?e=anchuang&m=2028-06&d=2028-06-15&wk=1');
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17&wk=1');
   toggle();
-  expect(link()).toBe('#/pick?e=anchuang&m=2028-06&d=2028-06-15');
+  expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17');
 });
 
 it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
@@ -82,22 +82,22 @@ it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合
 }, 12000);
 
 it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
-  const { node, current } = setup('banjia', null, false, '2028-06', undefined, undefined, undefined, undefined, JUN28);
+  const { node, current } = setup('banjia', null, false);
   await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
   expect(node('.alm-teaser')?.textContent).toContain('可考虑');
   expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
-  await waitFor(() => expect(current()).toBe('2028-06-15'));
-  expect(node('[data-date="2028-06-15"]')?.getAttribute('aria-pressed')).toBe('true');
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   fireEvent.click(node('.alm-teaser-day')!);
-  await waitFor(() => expect(current()).toBe('2028-06-15'));
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
   fireEvent.click(node('.alm-teaser-day')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
-  fireEvent.click(node('[data-date="2028-06-15"]')!);
+  fireEvent.click(node('[data-date="2026-12-24"]')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
-  expect(node('.pick-day-details')?.textContent).toContain('6月15日');
+  expect(node('.pick-day-details')?.textContent).toContain('12月24日');
   fireEvent.click(node('.pick-day-details')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(4));
   expect(document.activeElement).toBe(node('.alm-side'));
@@ -167,12 +167,12 @@ it.each([
   expect(node('.alm-side')?.textContent).toContain('办事地时区 · ' + clock);
 }, 15000);
 
-// 1.34.0（D-0031）：12/18 开业逢两条旧书讲究，上吉降成次吉；仍是好日子、通用日评仍不算吉日，以专项为准的说明照查
+// 1.34.0（D-0031）时 12/18 开业叠讲究降成次吉；1.40.0（D-0035 F03 B）开业不动土，回到上吉；通用日评仍不算吉日，以专项为准的说明照查
 it('开业好日子与通用日评不同，先明确开业以专项结果为准', async () => {
   const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toContain('通用说法：不算吉日'), { timeout: 8000 });
-  expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('次吉');
+  expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
   // 2026-12-17 第七批：不再「以上面的「次吉」为准」绕一遍，通用说法后补半句
   expect(node('.alm-side .leaf-sum small')?.textContent).toContain('这是不论办什么事的说法，不影响「开业开张」。');
   expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/为准/);
@@ -213,14 +213,15 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
   await waitFor(() => expect(document.activeElement).toBe(node('.alm-side')));
 }, 15000);
 
-it.each([null, '2028-06-15'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
-  const { node, getByText, current } = setup('banjia', date, false, '2028-06', undefined, undefined, undefined, undefined, JUN28);
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('6月15日'), { timeout: 8000 });
-  await waitFor(() => expect(current()).toBe('2028-06-15'));
+it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
+  const { node, getByText, current } = setup('banjia', date, false);
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: 8000 });
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('6月24日'), { timeout: 8000 });
-  const expected = date ?? '2028-06-24';
+  // 1.40.0：安床不动土、叠讲究只排序，12/18（周五）回到上吉，免费预告最好的一天是 18 日
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  const expected = date ?? '2026-12-18';
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
 }, 20000);
