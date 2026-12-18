@@ -356,3 +356,14 @@ describe('今日页两处（组 D 转来）', () => {
     expect(sayLite('农历十一月')).toBe('农历冬月');
   });
 });
+
+describe('F04 落地页：规则更新过（组件）', () => {
+  it('会员打开 1.40.0 以前的链接，等级对不上：说规则更新过，这天怎么变的只在结论旁说一次', async () => {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '爸妈家', birth: '1962-03-15', nvBirth: '1964-08-20', shan: '酉' }] }));
+    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: true, ruleChanged: true, change: { at: '2026-12-19', from: '凶', to: '平', why: ['x'], say: '这天在 2026 年 12 月黄历更新后从「凶」改成「平」' } }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
+    history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
+    render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();
+    expect(src('ui/PickView.tsx')).toContain("（这天怎么变的，下面结论旁写着）");
+  });
+});

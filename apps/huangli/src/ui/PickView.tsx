@@ -570,9 +570,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const snapOk = snapState === 'ok';
   // fix16 B2-05b、e、f：「为什么（按你这里算）」一行已写出你这里的等级、同不同，下面不再各说一遍
   const mineShown = !!(snapMine && isGood(snapMine));
-  // D-0035 F04 D：链接签进的规则集版本 r 和现在的不一样（/verify 回 ruleChanged），结论对不上时如实说规则更新过；有这天怎么变的（change.say）就照说，不显示版本号
+  // D-0035 F04 D：链接签进的规则集版本 r 和现在的不一样（/verify 回 ruleChanged），结论对不上时如实说规则更新过；不显示版本号
   const ruleMoved = !!snapVerify.data?.ruleChanged;
-  const RULE_MOVED = `这条链接是规则更新之前分享的，之后择日的说法改过${snapVerify.data?.change?.say ? `：${snapVerify.data.change.say.replace(/[。；]+$/, '')}` : ''}；以现在的说法为准，有疑问可以问分享的人。`;
+  // 这天怎么变的（change.say）下面详情结论旁已说一次，这里不再说第二遍
+  const RULE_MOVED = `这条链接是规则更新之前分享的，之后择日的说法改过，所以和分享时不一样${snapVerify.data?.change?.say ? '（这天怎么变的，下面结论旁写着）' : ''}；以现在的说法为准，有疑问可以问分享的人。`;
   const snapCheck = !snap
     ? null
     : snapMine
