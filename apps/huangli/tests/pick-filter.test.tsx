@@ -2,6 +2,8 @@ import { onTestFinished } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { PickView, type PickRoute } from '../src/ui/PickView';
+// waitFor 只是轮询上限：单跑约 3 秒，整套并行（6–7 个 worker）时 8 秒不够，会偶发超时；放宽到 60 秒，通过时不多花时间。
+const WAIT = 60000;
 
 function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string, waitForPanel?: (path: string) => Promise<void>, now = '2026-12-12T14:00:00Z') {
   localStorage.clear();
@@ -35,7 +37,7 @@ afterEach(() => {
 // 2026-12 回到原来的格局（只剩周四 17、24 日，平；安床周末最好是周六 26 日），2028-06 反而多了周日 25 日的候选，换回 2026-12
 it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所选、分享和地址一致', async () => {
   const { node, getByText, current } = setup('banjia', null);
-  await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: 8000 });
+  await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: WAIT });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(current()).toBeNull());
   expect(node('.alm-side .leaf-day')).toBeNull();
@@ -64,7 +66,7 @@ it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接�
   const { node } = setup('banjia', '2026-12-17');
   const link = () => node('.alm-side a[href*="e=anchuang"]')?.getAttribute('href');
   const toggle = () => fireEvent.click(node('#candidates .alm-year-wk button')!);
-  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: WAIT });
   toggle();
   expect(link()).toBe('#/pick?e=anchuang&m=2026-12&d=2026-12-17&wk=1');
   toggle();
@@ -73,7 +75,7 @@ it('搬家直达安床带上手选周四和周末筛选，取消筛选后链接�
 
 it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合适', async () => {
   const { node, getByText, current } = setup('anchuang', '2026-12-26');
-  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('次吉'), { timeout: 8000 });
+  await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('次吉'), { timeout: WAIT });
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('搬家入宅', { selector: '[role=radio]' }));
   await waitFor(() => expect(node('.leaf-sum')?.textContent).toContain('搬家入宅'));
@@ -83,7 +85,7 @@ it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合
 
 it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
   const { node, current } = setup('banjia', null, false);
-  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: WAIT });
   expect(node('.alm-teaser')?.textContent).toContain('可考虑');
   expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
   await waitFor(() => expect(current()).toBe('2026-12-24'));
@@ -105,7 +107,7 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
 
 it('先手选周四、再筛周末，保留原日和筛选，可明确改看周六', async () => {
   const { node, current } = setup('anchuang', '2026-12-24');
-  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: 8000 });
+  await waitFor(() => expect(node('#candidates .alm-year-wk button')).toBeTruthy(), { timeout: WAIT });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(node('.alm-side .pick-outside')?.textContent).toContain('12月24日'));
   expect(current()).toBe('2026-12-24');
@@ -119,7 +121,7 @@ it('先手选周四、再筛周末，保留原日和筛选，可明确改看周�
 it('周末筛选的时段例外不带工作日', async () => {
   // 小寒在北京 22:10，换成海外当地钟点后当天可能还有能用的时辰。
   const { node } = setup('kaiye', null, true, '2027-01', undefined, 'Asia/Shanghai');
-  await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-calnote-nohour')?.textContent).toContain('1月5日'), { timeout: WAIT });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(node('#candidates .alm-year-wk button')?.getAttribute('aria-pressed')).toBe('true'));
   expect(node('.alm-calnote-nohour')?.textContent ?? '').not.toContain('1月5日');
@@ -127,13 +129,13 @@ it('周末筛选的时段例外不带工作日', async () => {
 
 it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
   const { node } = setup('titai', null);
-  await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: WAIT });
   expect(node('.alm-calnote')?.textContent).toContain('还没填宝宝生日');
 });
 
 it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
   const { node } = setup('jiaqu', '2027-12-31', true, '2027-12', { bride: '卯', groom: '午' });
-  await waitFor(() => expect(node('.alm-calnote')?.textContent).toContain('本月没有宜婚嫁的日子'), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-calnote')?.textContent).toContain('本月没有宜婚嫁的日子'), { timeout: WAIT });
   const year = node('.alm-year') as HTMLDetailsElement;
   year.scrollIntoView = vi.fn();
   const button = Array.from(node('.alm-calnote')!.querySelectorAll('button')).find(b => b.textContent === '看全年周末');
@@ -153,7 +155,7 @@ it('从理发详情直接找剃胎头，保留当前月份', async () => {
 
 it('开业预告不改写入口已经选定的日期', async () => {
   const { node, current } = setup('kaiye', '2026-12-23', false);
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: WAIT });
   expect(current()).toBe('2026-12-23');
   expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
 }, 12000);
@@ -164,7 +166,7 @@ it.each([
   ['2027-07', '洛杉矶时间'],
 ])('开业预告和手选详情按办事地在 %s 的时差显示', async (month, clock) => {
   const { node } = setup('kaiye', month + '-18', false, month, undefined, 'America/Los_Angeles');
-  await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: WAIT });
   expect(node('.alm-side')?.textContent).toContain('办事地时区 · ' + clock);
   expect(node('.alm-side')?.textContent).not.toContain('比北京');
 }, 15000);
@@ -173,7 +175,7 @@ it.each([
 it('开业好日子与通用日评不同，先明确开业以专项结果为准', async () => {
   const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
-    .toContain('通用说法：不算吉日'), { timeout: 8000 });
+    .toContain('通用说法：不算吉日'), { timeout: WAIT });
   expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
   // 2026-12-17 第七批：不再「以上面的「次吉」为准」绕一遍，通用说法后补半句
   expect(node('.alm-side .leaf-sum small')?.textContent).toContain('这是不论办什么事的说法，不影响「开业开张」。');
@@ -183,7 +185,7 @@ it('开业好日子与通用日评不同，先明确开业以专项结果为准'
 it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', async () => {
   const { node } = setup('kaiye', '2027-01-23', false, '2027-01', undefined, 'America/Denver');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
-    .toMatch(/对「开业开张」来说：凶/), { timeout: 8000 });
+    .toMatch(/对「开业开张」来说：凶/), { timeout: WAIT });
   expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/下表只列|为准/); // 2026-12-17 第七批：第一句已说凶，不再绕
   expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
 }, 15000);
@@ -194,7 +196,7 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
     const cell = node('[data-date="2028-02-29"]');
     expect(cell).toBeTruthy();
     return cell!;
-  }, { timeout: 8000 });
+  }, { timeout: WAIT });
   const scroll = vi.fn();
   const originalScroll = HTMLElement.prototype.scrollIntoView;
   HTMLElement.prototype.scrollIntoView = scroll;
@@ -205,7 +207,7 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
   await waitFor(() => {
     expect(current()).toBe('2028-03-01');
     expect(document.activeElement).toBe(node('[data-date="2028-03-01"]'));
-  }, { timeout: 8000 });
+  }, { timeout: WAIT });
   const march = node('[data-date="2028-03-01"]')!;
   expect(scroll.mock.contexts).toContain(march);
   fireEvent.click(march, { detail: 0 });
@@ -217,12 +219,12 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
 
 it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
   const { node, getByText, current } = setup('banjia', date, false);
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: WAIT });
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   // 1.40.0：安床不动土、叠讲究只排序，12/18（周五）回到上吉，免费预告最好的一天是 18 日
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: WAIT });
   const expected = date ?? '2026-12-18';
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
@@ -231,7 +233,7 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
 // 1.34.0（D-0031）：2026-12 订婚剩下的平日里周六 26 日讲究最少、排成最好，预告只剩一张；换到最好那天是平日、另有周末平日的 2027-03（不用 2027-04：下面「直达日签」要冷开那个月）
 it('平日预告和周末候选均标注实际等级，卡片不套用吉日底色', async () => {
   const { node } = setup('dinghun', null, false, '2027-03', undefined, undefined, undefined, undefined, '2027-03-12T14:00:00Z');
-  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: 8000 });
+  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: WAIT });
   const teaser = node('.alm-teaser')!;
   expect(teaser.classList.contains('is-flat')).toBe(true);
   const labels = Array.from(teaser.querySelectorAll('em.seal'));
@@ -242,8 +244,8 @@ it('平日预告和周末候选均标注实际等级，卡片不套用吉日底�
 it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {
   const { node } = setup('titai', null, true, '2026-12', undefined, undefined, '2026-11-20');
   const notes = () => node('.alm-manyue-box')?.textContent;
-  await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: 8000 });
-  await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: 8000 });
+  await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: WAIT });
+  await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: WAIT });
   expect(notes()).not.toContain('能剃的是下面列的日子');
 });
 
@@ -257,12 +259,12 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   try {
-    await waitFor(() => expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toMatch(/^(上吉|次吉|平|凶|大凶)$/), { timeout: 8000 });
+    await waitFor(() => expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toMatch(/^(上吉|次吉|平|凶|大凶)$/), { timeout: WAIT });
     expect(hold).toHaveBeenCalledWith(expect.stringMatching(new RegExp('/' + panel + '$')));
     await new Promise((resolve) => setTimeout(resolve, 350));
     expect(scroll).not.toHaveBeenCalled();
   } finally {
     release();
   }
-  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: 8000 });
+  await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: WAIT });
 });
