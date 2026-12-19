@@ -25,6 +25,8 @@ const server = createServer(async (req, res) => {
     return req.pipe(proxy);
   }
   const local = u.pathname.replace(/^\/huangli\/app\//, '/');
+  if (local === '/' && u.search === '?wait') return; // TCP 连接未断但服务器一直不回正文
+  if (local === '/' && u.search === '?gone') return res.writeHead(404).end('gone');
   if (unavailable && local === '/') return res.writeHead(503).end('temporarily unavailable');
   const file = path.resolve(dir, '.' + (local === '/' ? '/index.html' : local));
   if (!file.startsWith(dir + path.sep)) return res.writeHead(400).end();
@@ -52,6 +54,21 @@ const server = createServer(async (req, res) => {
     assert.equal(await gz.innerText(), first);
     unavailable = false;
     console.log('入口 503 时可读缓存日签');
+
+    const t = Date.now();
+    const recovered = await page.goto(base + '/?wait#/today?d=2026-12-24', { timeout: 12000 });
+    assert.equal(recovered.status(), 200);
+    assert(recovered.fromServiceWorker());
+    assert.equal(await gz.innerText(), first);
+    console.log('入口无响应时恢复日签', Date.now() - t, 'ms');
+    const gone = await page.goto(base + '/?gone');
+    assert.equal(gone.status(), 404, '不能用本地外壳掩盖 404');
+    await page.goto(base + '/?test=return#/today?d=2026-12-24');
+    await gz.waitFor();
+    const keys = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await caches.open(k)).keys()))).flat().map(r => r.url));
+    assert(!keys.some(url => url.includes('?test=return')), '带查询参数的导航不能写进离线外壳');
+    await page.goto(base + '/#/today?d=2026-12-24');
+    await gz.waitFor();
 
     await page.context().setOffline(true);
     await page.reload();

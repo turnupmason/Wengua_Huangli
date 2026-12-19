@@ -38,18 +38,31 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb|daily)\//.test(url.pathname)) return;
-  if (/\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
+  if (url.href.startsWith(self.registration.scope) && /\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
     // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
     // 第七轮 k16、w1：第一次打开时外壳还没接管、字体分片没存；断网刷新时上网失败，回空的 504（字体退回系统字），不能让 respondWith 抛异常或回 Response.error()（WebKit 都记成页面错误，正式站 176 条）
     e.respondWith(caches.match(req, { ignoreVary: true }).catch(() => undefined).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
     return;
   }
-  const navigate = req.mode === 'navigate';
-  const saved = () => caches.match(req, { ignoreVary: true })
-    .then((hit) => hit || (navigate ? caches.match(self.registration.scope, { ignoreVary: true }) : undefined))
-    .catch(() => undefined);
-  e.respondWith(fetch(req).then((res) => {
-    if (navigate && res.status >= 500) return saved().then((hit) => hit || res);
-    return put(req, res);
-  }, () => saved().then((hit) => hit || Response.error())));
+  // 只让应用入口回到同版本的外壳。不要缓存带登录参数的导航，也不要接管官网或其他产品的页面。
+  if (req.mode === 'navigate') {
+    const root = new URL(self.registration.scope);
+    if (url.pathname !== root.pathname && url.pathname !== root.pathname + 'index.html') return;
+    const saved = caches.open(CACHE).then(c => c.match(root.href, { ignoreVary: true })).catch(() => undefined);
+    const online = fetch(req).then(async res => {
+      if (res.status >= 500) return (await saved) || res;
+      return res;
+    }, async () => (await saved) || Response.error());
+    // 正常网络始终优先使用服务器版本。连接悬挂时只在已有完整外壳的情况下提前显示，不终止首次请求。
+    const fallback = new Promise(resolve => {
+      const timer = setTimeout(() => resolve(saved.then(hit => hit || online)), 1500);
+      online.then(() => clearTimeout(timer), () => clearTimeout(timer));
+    });
+    e.respondWith(Promise.race([online, fallback]));
+    return;
+  }
+  // 仅存本应用的公开图标与清单，其余同源请求（含站内跳转）不交给离线缓存。
+  if (!['image', 'manifest'].includes(req.destination) || !url.href.startsWith(self.registration.scope) || url.search) return;
+  e.respondWith(fetch(req).then(res => put(req, res), async () =>
+    (await caches.match(req, { ignoreVary: true }).catch(() => undefined)) || Response.error()));
 });

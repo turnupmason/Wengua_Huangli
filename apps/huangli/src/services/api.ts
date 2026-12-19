@@ -67,7 +67,7 @@ async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (e) {
-    if (offline()) throw e;
+    if (offline() || init?.signal?.aborted) throw e;
     await new Promise((r) => setTimeout(r, 400));
     return fetch(url, init);
   }
@@ -380,11 +380,36 @@ export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';
 type PublicMonth = { month: string; rules: string; cells: AlmanacCellData[] };
+const monthBoot = () => globalThis as {
+  __huangliMonthFiles?: Record<string, string>;
+  __huangliMonth?: { month: string; data: Promise<PublicMonth | null>; value?: PublicMonth | null };
+};
+
+function checkedCells(month: string, cells: AlmanacCellData[] | undefined) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
+  if (!Array.isArray(cells) || ![28, 35, 42].includes(cells.length)) return null;
+  const first = new Date(month + '-01T00:00:00Z');
+  const lead = (first.getUTCDay() + 6) % 7;
+  const end = new Date(first);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  if (cells.length !== Math.ceil((lead + (end.getTime() - first.getTime()) / 86400000) / 7) * 7) return null;
+  return cells.every((c, i) => c?.date === new Date(+first + (i - lead) * 86400000).toISOString().slice(0, 10)
+    && typeof c.sub === 'string' && typeof c.huangdao === 'boolean' && typeof c.baishi === 'boolean'
+    && ['', 'fest', 'jq', 'month'].includes(c.subKind)) ? cells : null;
+}
+function readPublicMonth(month: string, result?: PublicMonth | null) {
+  return result?.rules === RULESET_TAG && result.month === month ? checkedCells(month, result.cells) : null;
+}
+function storedMonth(month: string) {
+  return checkedCells(month, kept<AlmanacCellData[]>(MONTH_KEY)?.[ruleKey(month)]);
+}
+/** 只读已到达且校验通过的当月数据，避免首帧空格和翻月时短暂显示旧月。 */
+export function peekMonth(month: string) {
+  const early = monthBoot().__huangliMonth;
+  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
+}
 async function publicMonth(month: string) {
-  const boot = globalThis as {
-    __huangliMonthFiles?: Record<string, string>;
-    __huangliMonth?: { month: string; data: Promise<PublicMonth | null> };
-  };
+  const boot = monthBoot();
   const url = boot.__huangliMonthFiles?.[month];
   if (!url || !/^\d{4}-\d{2}$/.test(month)) return null;
   const early = boot.__huangliMonth;
@@ -394,28 +419,30 @@ async function publicMonth(month: string) {
     if (early?.month === month) delete boot.__huangliMonth;
     const result: PublicMonth | null = early?.month === month ? await early.data :
       await fetch(url, { signal: ctrl.signal, priority: 'high' }).then(r => r.ok ? r.json() : null);
-    if (!result || result.rules !== RULESET_TAG || result.month !== month) return null;
-    const cells = result.cells;
-    if (!Array.isArray(cells) || ![28, 35, 42].includes(cells.length)) return null;
-    const first = new Date(month + '-01T00:00:00Z');
-    const lead = (first.getUTCDay() + 6) % 7;
-    const end = new Date(first);
-    end.setUTCMonth(end.getUTCMonth() + 1);
-    if (cells.length !== Math.ceil((lead + (end.getTime() - first.getTime()) / 86400000) / 7) * 7) return null;
-    return cells.every((c, i) => c?.date === new Date(+first + (i - lead) * 86400000).toISOString().slice(0, 10)
-      && typeof c.sub === 'string' && typeof c.huangdao === 'boolean' && typeof c.baishi === 'boolean'
-      && ['', 'fest', 'jq', 'month'].includes(c.subKind)) ? cells : null;
+    return readPublicMonth(month, result);
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
 }
+async function monthFromServer(month: string) {
+  // 一次超时覆盖网络重试和读取正文，挂起后释放 once 的请求，允许用户再次点按。
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetchAgain(apiBase() + '/api/almanac/month?m=' + month + '&' + rules, { signal: controller.signal });
+    if (!res.ok) throw await failOf(res);
+    return ((await res.json()) as { cells: AlmanacCellData[] }).cells;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
-    const hit = kept<AlmanacCellData[]>(MONTH_KEY)[ruleKey(month)];
+    const hit = storedMonth(month);
     if (hit) return hit;
-    const cells = await publicMonth(month) ?? (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
+    const cells = await publicMonth(month) ?? await monthFromServer(month);
     keep(MONTH_KEY, ruleKey(month), cells, 6);
     return cells;
   });

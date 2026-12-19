@@ -1,6 +1,6 @@
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { monthCells } from '../server/almanac';
-import { fetchMonth } from '../src/services/api';
+import { fetchMonth, peekMonth } from '../src/services/api';
 
 afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
 it('复用已预取的月历，不再请求接口，保留规则版本和完整周', async () => {
@@ -39,4 +39,46 @@ it('没有预载时切换到新月份，从对应静态文件读取，忽略前�
   expect(await fetchMonth(month)).toEqual(cells);
   expect(fetch).toHaveBeenCalledOnce();
   expect(fetch).toHaveBeenCalledWith('june.json', expect.any(Object));
+});
+
+it('月历首帧只读同规则同月份的完整预载，不能把旧月当新月', () => {
+  const month = '2027-07';
+  const cells = monthCells(month);
+  const value = { month, rules: RULESET_TAG, cells };
+  vi.stubGlobal('__huangliMonth', { month, value });
+  expect(peekMonth(month)).toEqual(cells);
+  expect(peekMonth('2027-08')).toBeNull();
+  value.rules = 'previous';
+  expect(peekMonth(month)).toBeNull();
+});
+
+it('损坏的月历缓存不进入首帧，成功重取后可离线读取', async () => {
+  const month = '2027-08';
+  const cells = monthCells(month);
+  const key = 'rules=' + encodeURIComponent(RULESET_TAG) + '|' + month;
+  const fetch = vi.fn().mockResolvedValue(Response.json({ cells }));
+  vi.stubGlobal('fetch', fetch);
+  localStorage.setItem('huangli.month.v1', JSON.stringify({ [key]: cells.slice(7) }));
+  expect(peekMonth(month)).toBeNull();
+  expect(await fetchMonth(month)).toEqual(cells);
+  expect(peekMonth(month)).toEqual(cells);
+  expect(await fetchMonth(month)).toEqual(cells);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('月历接口超时后允许重新查询，不永久复用挂起的请求', async () => {
+  const month = '2027-09';
+  const cells = monthCells(month);
+  vi.useFakeTimers();
+  try {
+    const fetch = vi.fn().mockImplementationOnce((_: string, init: RequestInit) => new Promise((_, reject) => {
+      init.signal!.addEventListener('abort', () => reject(new Error('timeout')));
+    })).mockResolvedValueOnce(Response.json({ cells }));
+    vi.stubGlobal('fetch', fetch);
+    const failed = expect(fetchMonth(month)).rejects.toThrow('timeout');
+    await vi.advanceTimersByTimeAsync(10001);
+    await failed;
+    expect(await fetchMonth(month)).toEqual(cells);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  } finally { vi.useRealTimers(); }
 });
