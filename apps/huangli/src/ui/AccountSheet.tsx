@@ -27,7 +27,8 @@ import {
 } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
 import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } from '../services/native';
-import { purchaseProvider as store } from '../services/store';
+import { purchaseProvider as store, type Offers } from '../services/store';
+import { useCheckout } from '../services/checkout';
 import { tidy } from './tidy';
 
 export type AccountReason = 'account' | 'join';
@@ -67,7 +68,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { year: '
 interface Props {
   reason: AccountReason;
   user: CloudUser | null | undefined;
-  entitlement: { state: EntitlementState; detail: EntitlementAnswer | null; refresh: () => void };
+  entitlement: { state: EntitlementState; detail: EntitlementAnswer | null; refresh: () => Promise<EntitlementAnswer | null> | void };
   onClose: () => void;
   /** 打开页面时就弹的（官网「开通会员」链接）：不放淡入动画（fix15 T1） */
   still?: boolean;
@@ -82,17 +83,20 @@ export function AccountSheet({ reason, user, entitlement, onClose, still }: Prop
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
     const key = (e: KeyboardEvent) => {
+      // 商店在账号面板外挂载收银台，键盘操作由最上层弹窗处理。
+      if (e.defaultPrevented || (e.target instanceof Element && e.target !== document.body && !box.current?.contains(e.target))) return;
       if (e.key === 'Escape') return close.current();
       if (e.key !== 'Tab' || !box.current) return;
       // 登录方式和会员状态会改变可用控件，不能缓存上一次的首尾。
       const items = Array.from(box.current.querySelectorAll<HTMLElement>(
-        'a[href], button, input, textarea, select, iframe, [tabindex]'
+        'a[href], button, input, textarea, select, iframe, summary, [tabindex]'
       )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
-      const edge = e.shiftKey ? items[0] : items[items.length - 1];
-      if (document.activeElement === edge || !items.includes(document.activeElement as HTMLElement)) {
-        e.preventDefault();
-        (e.shiftKey ? items[items.length - 1] : items[0])?.focus();
-      }
+      if (!items.length) return;
+      // WebKit 的默认 Tab 顺序可能略过链接，尤其是 details 中刚展开的入口。
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = i < 0 ? (e.shiftKey ? items.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+      e.preventDefault();
+      items[next].focus();
     };
     window.addEventListener('keydown', key);
     document.documentElement.classList.add('acct-open');
@@ -113,7 +117,7 @@ export function AccountSheet({ reason, user, entitlement, onClose, still }: Prop
           {user === undefined ? (
             <p className="acct-muted">正在读取账号…</p>
           ) : user ? (
-            <Account user={user} entitlement={entitlement} onDone={onClose} />
+            <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} />
           ) : (
             <>
               {reason === 'join' && <Pitch />}
@@ -167,7 +171,21 @@ const COUNTRIES = [
 ] as const;
 
 /** 退款一行（D-0023 第 30 点）。 */
-const Refund = () => <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>;
+const Refund = () => (
+  <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
+);
+
+function BillingHelp() {
+  return (
+    <details className="acct-help">
+      <summary tabIndex={0}>取消续费与申请退款</summary>
+      <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
+      {!isNative() && <p>{tidy(['网页购买可在「管理订阅」取消续费。申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦黄历退款申请">support@wengualabs.com</a>])}</p>}
+      <p>{tidy(['App Store 购买请在 Apple 账户的「订阅」中取消续费，退款请', <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
+      <Refund />
+    </details>
+  );
+}
 
 function SignIn() {
   const [step, setStep] = useState<Step>({ via: 'email', sent: false });
@@ -343,32 +361,48 @@ const PROVIDER: Record<string, string> = { wechat: '微信登录', apple: '通�
 
 function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void }) {
   const { state, detail, refresh } = entitlement;
-  const [busy, setBusy] = useState(false);
+  const member = state === 'member';
+  const checkout = useCheckout(user.id, member, refresh);
+  const [working, setBusy] = useState(false);
+  const busy = working || !!checkout.busy;
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
-  const [prices, setPrices] = useState<Partial<Record<HuangliProductId, string>>>({});
-  const [trials, setTrials] = useState<Partial<Record<HuangliProductId, number>>>({});
+  const [offers, setOffers] = useState<Offers | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const needsOffers = state === 'free' && !checkout.pending && !!store.offers;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [manageable, setManageable] = useState(false);
   useEffect(() => {
     let live = true;
-    void store.manageable?.().then((m) => live && setManageable(m));
-    void store.prices?.().then((p) => live && setPrices(p));
-    void store.freeTrials?.().then((d) => live && setTrials(d));
-    return () => {
-      live = false;
+    void store.manageable?.().then(m => live && setManageable(m)).catch(() => {});
+    return () => { live = false; };
+  }, [user.id, member, checkout.pending]);
+  useEffect(() => {
+    if (!needsOffers || !store.offers) return;
+    let live = true;
+    setOffers(null);
+    // 网络不回包时仍能重试。重试后上一轮的迟到结果不能覆盖新价格。
+    const timer = window.setTimeout(() => { if (live) setOffers({}); }, 12000);
+    const done = (value: Offers) => {
+      window.clearTimeout(timer);
+      if (live) setOffers(value);
     };
-  }, []);
-  const member = state === 'member';
+    void store.offers().then(done, () => done({}));
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [needsOffers, attempt]);
+  const unavailable = (id: HuangliProductId) => needsOffers && !offers?.[id];
+  const missing = needsOffers && offers !== null && HUANGLI_PRODUCTS.some(p => !offers[p.id]);
+  // 官网标价为美元，拿到商店当地报价后，只按它的币种说明扣款。
+  const usd = !needsOffers || (!!offers && Object.values(offers).length > 0 && Object.values(offers).every(o => o?.currency === 'USD'));
   const preferred = requestedProduct();
   const plan = detail?.plan ?? null;
   const price = (id: HuangliProductId) => {
-    const own = prices[id];
+    const own = offers?.[id]?.price;
     const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
     if (!own) return p.price;
     return own.includes('/') ? own : `${own} / ${id.endsWith('yearly') ? '年' : '月'}`;
   };
   // 未取得账号资格时，不承诺试用。
-  const trial = (id: HuangliProductId) => trials[id] ?? 0;
+  const trial = (id: HuangliProductId) => offers?.[id]?.trialDays ?? 0;
   const perform = async (action: () => Promise<string | null>, failed: string) => {
     if (busy) return;
     setBusy(true);
@@ -382,22 +416,6 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       setBusy(false);
     }
   };
-  const buy = (id: HuangliProductId) =>
-    perform(async () => {
-      const r = await store.buy(id);
-      if (r.cancelled) return null;
-      // 后台没给这个套餐（如 Offering 里没挂商品）：根本没打开付款页，不能叫人去「恢复购买」
-      if (r.error === 'product-not-found') return setNote({ text: '暂时开通不了，没有扣款。请稍后再试。', bad: true }), null;
-      if (!r.ok) throw new Error(r.error);
-      refresh();
-      return store.isTest ? '开发测试购买，未扣款；服务器上的会员状态仍由开发开关决定。' : '已开通，谢谢护持。';
-    }, '暂时无法确认开通结果。请先核对订阅记录，已付款可点「恢复购买」。');
-  const restore = () =>
-    perform(async () => {
-      const active = await store.restore();
-      refresh();
-      return active ? '已恢复会员。' : '没有找到可恢复的购买。';
-    }, '恢复购买未完成，请稍后再试。');
   const signOut = () => perform(async () => (await signOutAccount(), onDone(), null), '退出未完成，请重试。');
   const remove = () => perform(async () => (await deleteAccount(), onDone(), null), '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
 
@@ -408,7 +426,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       : state === 'error'
         ? '会员状态未取到'
         : !member
-          ? '免费版'
+          ? checkout.pending ? '正在核对订阅' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
 
   return (
@@ -424,7 +442,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
           {/* 小标和后面的字一样时（如只写「会员」）不重复显示 */}
-          {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status ? null : <span className="acct-badge">{b}</span>; })()}
+          {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status || state === 'free' ? null : <span className="acct-badge">{b}</span>; })()}
           {status}
         </p>
         {state === 'error' && (
@@ -434,30 +452,42 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         )}
       </div>
 
-      {state === 'free' && (
+      {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
+      {!member && checkout.pending && (
+        <div className="acct-pending">
+          <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
+            ? '暂时无法确认开通结果。请先核对订阅记录，已付款请点「恢复购买」，不要重复付款。'
+            : '已收到订阅记录，正在同步会员状态。请勿重复付款。若仍未开通，请点「恢复购买」。')}</p>
+          <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>已核对无有效订阅，返回套餐</button>
+        </div>
+      )}
+      {member && checkout.restored && <p role="status" className="acct-note">已核对，当前账号的会员有效。</p>}
+      {checkout.error && <p role="alert" className="acct-note is-bad">{tidy(checkout.error)}</p>}
+      {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
+      {state === 'free' && !checkout.pending && (
         <>
           <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
           <div className="acct-plans">
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
               return (
-                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available} onClick={() => buy(id)}>
+                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available || unavailable(id)} onClick={() => { setNote(null); void checkout.buy(id); }}>
                   {preferred?.id === id && <span className="acct-plan-tag">官网已选</span>}
                   <span className="acct-plan-name">{p.label}</span>
-                  <span className="acct-plan-price">{price(id)}</span>
-                  {approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
-                  <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>
+                  <span className="acct-plan-price">{unavailable(id) ? offers ? '暂不可用' : '正在查价…' : price(id)}</span>
+                  {!unavailable(id) && approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
+                  {!unavailable(id) && <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>}
 
                 </button>
               );
             })}
           </div>
-          {!isNative() && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
+          {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
+          {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
-          {store.available && <p className="acct-fine">{tidy(store.isTest ? '开发测试购买，不会扣款。' : `${trial('huangli.member.yearly') > 0 || trial('huangli.member.monthly') > 0 ? '试用期过后' : '订阅'}按 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')} 自动续费，${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? '订阅按所选周期自动续费，可在订阅管理页取消。' : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。有免费试用时，试用结束后开始扣款。${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`)}</p>}
           <p className="acct-muted">{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
-          {!isNative() && <p className="acct-muted">{tidy(PAY_NOTE)}</p>}
-          <Refund />
+          {!isNative() && <p className="acct-muted">{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
           <p className="acct-muted">{tidy(FREE_NOTE)}</p>
         </>
       )}
@@ -465,12 +495,13 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
 
       <div className="acct-actions">
-        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={restore}>恢复购买</button>}
+        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
-        {store.manage && (manageable || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
+        {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
       </div>
 
+      <BillingHelp />
       <p className="acct-legal">
         <a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>
         <span aria-hidden="true"> · </span>

@@ -14,7 +14,7 @@ import { displayName, useAccount } from '../services/accounts';
 import { ZoneSelect } from './common';
 import { RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
-import { AccountSheet, ON_SITE, type AccountReason } from './AccountSheet';
+import { AccountSheet, ON_SITE, openAccount, type AccountReason } from './AccountSheet';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import type { PickRoute } from './PickView';
@@ -303,13 +303,13 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {user ? (
-          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); setSheet('account'); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
+          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
         ) : (
           // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
-          <button type="button" className="app-acct" onClick={(e) => { e.currentTarget.focus(); setSheet('account'); }} disabled={user === undefined} aria-label="登录">
+          <button type="button" className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
             <span className="app-acct-t">登录</span>
           </button>

@@ -3,13 +3,18 @@
  * 在 vite build --mode site 后执行，公开结果的内容哈希同时标识清单和离线外壳。
  */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { leafAnswer, oftenOf, tzFnOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
 import { holidayOf, holidayLine } from '../src/domain/holidays';
 import { BIG_IDS } from '../src/domain/plain';
 import { jiaojieOf } from '../src/domain/jiaojie';
+
+// _headers 对本目录发一年强缓存，仅允许带内容指纹的 Vite 产物。
+for (const name of readdirSync('dist/assets')) {
+  if (!/-[\w-]{8}\.[^.]+$/.test(name)) throw Error('静态资源缺少构建指纹 ' + name);
+}
 
 const start = Math.floor(Date.now() / 86400000) - 14;
 const count = 135;
