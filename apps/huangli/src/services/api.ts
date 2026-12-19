@@ -99,11 +99,14 @@ function kept<T>(key: string): Record<string, T> {
     return {};
   }
 }
-/** 按日期结果固定的东西存在这台设备上，只留日期最晚的 n 天（往后预取的日子会挤掉早先看过的）。 */
+/** 按日期结果固定的东西存在这台设备上，按写入顺序保留最近 n 条，避免查询较早日期时把刚拿到的结果丢掉。 */
 function keep<T>(key: string, date: string, x: T, n: number) {
   try {
-    const all = { ...kept<T>(key), [date]: x };
-    const days = Object.keys(all).filter((k) => key === ZILIAO_KEY || k.startsWith(ruleKey(''))).sort().slice(-n);
+    const all = { ...kept<T>(key) };
+    // 覆写已有键不会改变对象枚举顺序。先移除再写，刷新过的结果才会排到最后。
+    delete all[date];
+    all[date] = x;
+    const days = Object.keys(all).filter((k) => key === ZILIAO_KEY || k.startsWith(ruleKey(''))).slice(-n);
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
   } catch {
     /* only a convenience */
@@ -224,7 +227,7 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
-/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
+/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
 function oftenKeys(items: OftenItem[]) {
   const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
@@ -245,8 +248,12 @@ export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
       (x) => {
         try {
           const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
-          for (const d of x.days) d.tiers.forEach((t, i) => { all[sig(d.date, i)] = t; });
-          const ks = Object.keys(all).filter((k) => k.startsWith(ruleKey(''))).sort().slice(-1200);
+          for (const d of x.days) d.tiers.forEach((t, i) => {
+            const key = sig(d.date, i);
+            delete all[key];
+            all[key] = t;
+          });
+          const ks = Object.keys(all).filter((k) => k.startsWith(ruleKey(''))).slice(-1200);
           localStorage.setItem(OFTEN_KEY, JSON.stringify(Object.fromEntries(ks.map((k) => [k, all[k]]))));
         } catch { /* 存不了就算了 */ }
         return x;

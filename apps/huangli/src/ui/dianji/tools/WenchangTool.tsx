@@ -13,7 +13,7 @@ import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay
 type F = { who: string; birth: string; time: string; exam: string };
 const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
 const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).join('、');
-const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 4) + '年'}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
 
@@ -67,6 +67,7 @@ export default function WenchangTool() {
         {res && ran && (() => {
           const m = mainZhi(res);
           const days = nextZhiDays(m.zhi, now.date);
+          const year = now.date.slice(0, 4);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;
           // 第八轮 P8（n2-B2 x5-B4）：文昌时辰落在夜里（亥、子、丑、寅，21 点到早 5 点）的，直说用不上，白天按日子办
@@ -83,9 +84,9 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
-                  ['挑日子', <><Keep>{days.map(md).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
+                  ['挑日子', <><Keep>{days.map((date) => md(date, year)).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', night ? <>{`${ZHI_HOUR[m.zhi]}（${m.zhi}时）`}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
-                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date)}正是文昌日`}<small>{tidy(`逢「${m.zhi}」的好兆头日子，安心去考`)}</small></> : <>{`${md(exam.date)}是平常日子`}<small>{tidy("不是文昌日也不要紧，照常发挥就好")}</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date, year)}正是文昌日`}<small>{tidy(`逢「${m.zhi}」的好兆头日子，安心去考`)}</small></> : <>{`${md(exam.date, year)}是平常日子`}<small>{tidy("不是文昌日也不要紧，照常发挥就好")}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo

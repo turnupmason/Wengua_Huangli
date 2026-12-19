@@ -385,13 +385,20 @@ export const isSelfSet = (s: JiaStore, i: number): boolean => {
 
 /** 导出全部几套（存成本机文件，不上传；同日课单「导出全部委托」）。 */
 /** extra：丧事页填的过世的人生日（huangli.wang）、坟的坐山（huangli.fen）也一起导出（第八轮二 today#10，x20-B5：换手机后要重填）。 */
-export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, sets: s.sets.map(cleanJia), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
+export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, cur: s.cur, sets: s.sets.map(cleanJia), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
+// Date.parse 会把某些不存在的日期进位到下个月，需用 ISO 日历日再核对一次。
+function backupDay(v: unknown): string | undefined {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1901-01-01' || v > '2100-12-31') return;
+  const date = new Date(`${v}T00:00:00Z`);
+  if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v) return v;
+}
+
 /** 导入的文件来自外部：逐项按类型收，认不出的字段丢掉（不让坏数据进本机、推生年时出错）。 */
 export function sanitizeJia(x: unknown): Jia | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const o = x as Record<string, unknown>;
   const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined);
-  const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+  const day = backupDay;
   const tz = (v: unknown) => (typeof v === 'string' && TZ_OPTIONS.some(([k]) => k === v) ? v : undefined);
   const shan = (v: unknown) => (typeof v === 'string' && (SHAN_RING as readonly string[]).includes(v) ? v : undefined);
   const yes = (v: unknown) => (v === true ? true : undefined);
@@ -414,32 +421,50 @@ export function sanitizeJia(x: unknown): Jia | null {
   return Object.keys(out).some((k) => k !== 'name') ? out : null;
 }
 /** 导入：加在已有的几套后面；一模一样的一套不重复加，同名的改名，最多 MAX_SETS 套。文件认不出给 null。 */
-export function importJia(text: string, s: JiaStore): { store: JiaStore; added: number; same: number; over: number; wang?: string; fen?: string } | null {
+export function importJia(text: string, s: JiaStore): { store: JiaStore; added: number; same: number; over: number; invalidDates: number; wang?: string; fen?: string } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return null;
   }
-  const r = raw as { kind?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
+  const r = raw as { kind?: unknown; cur?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
   if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
-  const got = r.sets.map(sanitizeJia).filter((x): x is Jia => !!x);
-  if (!got.length) return null;
+  const wang = backupDay(r.wang);
+  const fen = typeof r.fen === 'string' && (SHAN_RING as readonly string[]).includes(r.fen) ? r.fen : undefined;
   const sets = [...s.sets];
-  let added = 0, same = 0, over = 0;
-  for (const g of got) {
-    // 两边都按同一套字段次序整理后再比（本机存的键次序可能不同）
-    if (sets.some((x) => JSON.stringify(sanitizeJia(x)) === JSON.stringify(g))) { same++; continue; }
+  let invalidDates = r.wang && !wang ? 1 : 0;
+  let added = 0, same = 0, over = 0, cur = s.cur;
+  for (const [i, rawSet] of r.sets.entries()) {
+    const kids = Array.isArray(rawSet?.kids) ? rawSet.kids : [];
+    for (const date of [rawSet?.birth, rawSet?.nvBirth, ...kids.map((k: unknown) => (k as { birth?: unknown } | null)?.birth)]) {
+      if (date && !backupDay(date)) invalidDates++;
+    }
+    const g = sanitizeJia(rawSet);
+    if (!g) continue;
+    // 名称相同时保留双方。再次导入要认得上次自动加过的后缀，且不合并内容不同的家庭。
+    const base = g.name || `第${i + 1}套`;
+    const prefix = `${base.slice(0, 10)}·`;
+    const exists = (name: string) => sets.some((x) => x.name === name);
+    const duplicate = sets.findIndex((x) => {
+      const name = x.name;
+      if (name !== base && !(name?.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length)))) return false;
+      return JSON.stringify(sanitizeJia({ ...x, name: base })) === JSON.stringify(sanitizeJia({ ...g, name: base }));
+    });
+    if (duplicate >= 0) {
+      if (!s.sets.length && r.cur === i) cur = duplicate;
+      same++;
+      continue;
+    }
     if (sets.length >= MAX_SETS) { over++; continue; }
-    const base = g.name || `第${sets.length + 1}套`;
-    const name = sets.some((x) => x.name === base) ? `${base.slice(0, 10)}·${sets.length + 1}` : base;
+    let name = base;
+    for (let suffix = sets.length + 1; exists(name); suffix++) name = prefix + suffix;
+    if (!s.sets.length && r.cur === i) cur = sets.length;
     sets.push({ ...g, name });
     added++;
   }
-  // 过世的人生日、坟坐山：外来文件逐项按格式收
-  const wang = typeof r.wang === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wang) ? r.wang : undefined;
-  const fen = typeof r.fen === 'string' && (SHAN_RING as readonly string[]).includes(r.fen) ? r.fen : undefined;
-  return { store: { cur: s.sets.length ? s.cur : 0, sets }, added, same, over, ...(wang ? { wang } : {}), ...(fen ? { fen } : {}) };
+  if (!added && !same && !over && !wang && !fen) return null;
+  return { store: { cur, sets }, added, same, over, invalidDates, ...(wang ? { wang } : {}), ...(fen ? { fen } : {}) };
 }
 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
@@ -472,6 +497,13 @@ function writeStore(next: JiaStore, persistentOnly = false) {
   }
   listeners.forEach((l) => l(next));
   return true;
+}
+/** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */
+export function restoreJia(text: string) {
+  const result = importJia(text, read());
+  if (!result) return null;
+  if (result.added) writeStore(result.store);
+  return { ...result, memoryOnly };
 }
 /** 只改当前家庭。没有家庭时返回 null，由调用方保存为全局时区。 */
 export function setCurWhere(where: string): boolean | null {

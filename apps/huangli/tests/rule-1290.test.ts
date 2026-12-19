@@ -2,6 +2,8 @@
  * 规则集 1.29.0（D-0025《剋择讲义》下册整理后的裁决，R-YXJ-1S0-001～019）：各条正反、边界例，
  * 以及相对 1.28.0 基线（2025–2028，不带「我家」）每个综合等级变化都由某一条解释、逐条计数。
  */
+// 长循环分批把控制权交回 Vitest，避免阻塞测试进度回传（onTaskUpdate）。
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import base from './fixtures/baseline-yuxiaji-compat-1.29.0.json';
@@ -367,11 +369,12 @@ describe('1.29.0 相对 1.28.0：每个变化都由某一条解释（计数）',
     expect(base.cells).toEqual(v1280.cells);
     expect(base.hours2026_12.today).toEqual(v1280.hours2026_12.today);
   });
-  it('综合等级：每个变化都由某一条解释', { timeout: 600_000 }, () => {
+  it('综合等级：每个变化都由某一条解释', { timeout: 600_000 }, async () => {
     let n = 0;
     const why: Record<string, number> = {};
     for (const [id, byMonth] of Object.entries(v1280.zonghe as Record<string, Record<string, string>>))
       for (const mo of months) {
+        if (mo === months[0]) await yieldToRunner();
         const was = byMonth[mo];
         const now = (base.zonghe as Record<string, Record<string, string>>)[id][mo];
         if (was === now) continue;

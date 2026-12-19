@@ -1717,6 +1717,19 @@ export function d28Notes(id: EventId, f: DayFacts): string[] {
 // ---------------------------------------------------------------- 1.32.0（D-0028）补落：只提醒的各样（R-YXJ-1V0-009、010；说明 d28Say 见 012）
 // 每条只在命中的那天、那件事出现；文字给家庭用户看（白话、用书名，不写书号题号）。按 rule.id 分事：装修、修方、附葬随动土、修造、安葬。
 const ymdNext = (date: string, n: number) => { const [y, m, d] = date.split('-').map(Number); return Solar.fromYmd(y, m, d).next(n).toYmd() as string; };
+// 求子只需知道三个节气前后五天。逐日反复调用 dayFacts 会让一张专题页多算数千次历法。
+// 六月取得的节气表中「冬至」是上年冬至，DONG_ZHI 才是本年冬至。三个区间都不跨公历年。
+const QIUSI_TERMS = new Map<number, [string, string][]>();
+function nearQiusiTerm(year: number, date: string): boolean {
+  let ranges = QIUSI_TERMS.get(year);
+  if (!ranges) {
+    const t = Solar.fromYmd(year, 6, 1).getLunar().getJieQiTable();
+    ranges = ['春分', '夏至', 'DONG_ZHI'].map((name): [string, string] => [t[name].next(-5).toYmd(), t[name].next(5).toYmd()]);
+    QIUSI_TERMS.set(year, ranges);
+  }
+  return ranges.some(([from, to]) => from <= date && date <= to);
+}
+
 const SHE = new Map<number, string[]>();
 /** 春社、秋社：立春、立秋后第五个戊日（交节当天是戊日的，午前交算第一个戊，午后交从下一个戊数起，《臞仙肘后神枢》）。 */
 export function sheRi(y: number): string[] {
@@ -1859,7 +1872,7 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('yangcan') && '巳未申酉丑'.includes(f.yearZhi) && f.monthNo <= 3 && `今年太岁在${f.yearZhi}：《开元占经》引京房说这一年早蚕不好、晚蚕好，只提醒`,
     is('saomu') && (sheRi(Number(prev.slice(0, 4))).includes(prev) || dayFacts(prev).jieqi === '夏至') && `这天是${sheRi(Number(prev.slice(0, 4))).includes(prev) ? '社日' : '夏至'}的第二天：汉代习俗这天上坟祭扫（《四民月令》）；按习俗办的不必另挑日子，只提醒`,
     is('zaizhong') && f.ganzhi === '戊辰' && '戊辰日：《四民月令》说种瓜宜戊辰日；栽种表不分作物，等级照旧，只提醒',
-    is('qiusi') && (['春分', '夏至', '冬至'] as const).some((q) => [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].some((k) => dayFacts(ymdNext(f.date, k)).jieqi === q)) && '这天在春分、夏至或冬至前后五天内：古俗这几天夫妻分房（《四民月令》），只提醒',
+    is('qiusi') && nearQiusiTerm(y, f.date) && '这天在春分、夏至或冬至前后五天内：古俗这几天夫妻分房（《四民月令》），只提醒',
     is('shoufeng ruxue') && '子卯午酉'[Math.floor(m / 3)] === f.zhi && '这天是「不举」日（春子、夏卯、秋午、冬酉）：《三台通书》说升官、考试最嫌；官修《协纪辨方书》已删去这一说，只提醒',
     is('banjia anzang kaiye dongtu') && chong6(f.yearZhi, f.zhi) && (KE_GAN[f.gan] === f.yearGan || KE_GAN[f.yearGan] === f.gan) && '这天与今年太岁地支相冲、天干又相克（冲魁太岁）：《诹吉便览》说不宜用，只提醒',
     is('banjia anzang kaiye dongtu') && chong6(f.monthZhi, f.zhi) && (KE_GAN[f.gan] === f.monthGanzhi[0] || KE_GAN[f.monthGanzhi[0]] === f.gan) && '这天与本月月建相冲、天干又相克（冲魁月令）：《诹吉便览》说不宜用，只提醒',

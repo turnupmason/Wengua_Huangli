@@ -2,6 +2,7 @@
  * 第三次回归后修复（fx4）：regress8/t2 新发现 1–5，以及照实记录的现状（pk3「也可以」备选、fx3 落地页冲一句、fx3 安葬落地页冲说两遍）。
  * 只改说法，不改等级、不改规则集、不重做基线。每条原资料走一遍，再换两三套「我家」；同一天跨页（详情 vs 分享 vs 落地页）写成对比。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { isGood, tierOf, type AlmanacJudgedData, type EventId, type Zhu } from '../src/domain/almanacShared';
@@ -363,3 +364,6 @@ describe('第三次回归后（主会话页面核）：最吉卡「要留意」�
     expect(seen).toBeGreaterThan(0);
   });
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });

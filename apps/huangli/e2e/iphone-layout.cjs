@@ -33,7 +33,11 @@ const base = process.argv[2] || 'http://127.0.0.1:5198/';
               text.selectNodeContents(document.querySelector('.leaf-day'));
               const ink = text.getBoundingClientRect();
               const birth = document.querySelector('.leaf-chong-top button');
+              // 12/14 起，普通行用两个相邻的 44px 点按区，带底色的警告行仍须留出 4px。
+              const compact = birth?.closest('.leaf-chong-top:not(.is-warn)') && !birth.matches('.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line');
               return {
+                requiredGap: compact ? 0 : 4,
+                touch: birth ? Math.min(birth.getBoundingClientRect().height, rect('.leaf-hours > button').height) : null,
                 day: Number(text.toString()), dpr: devicePixelRatio, width: innerWidth, height: innerHeight,
                 left: ink.left - rect('.leaf').left, right: rect('.leaf-week').left - ink.right,
                 gap: birth ? rect('.leaf-hours > button').top - birth.getBoundingClientRect().bottom : null,
@@ -41,7 +45,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5198/';
               };
             });
             const ok = result.day === +day && result.dpr === 3 && result.width === viewport.width && result.left >= 0 &&
-              result.right >= 0 && (result.gap === null || result.gap >= 4) && result.overflow === 0;
+              result.right >= 0 && (result.gap === null || (result.gap >= result.requiredGap && result.touch >= 44)) && result.overflow === 0;
             console.log(JSON.stringify({ name, size, ...result, ok }));
             if (!ok) failures++;
           }

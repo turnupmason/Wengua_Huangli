@@ -82,6 +82,7 @@ export default function ShendanTool() {
     }
   };
   useReplay(run);
+  const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));
   const when = (date: string) => (date === now.date ? '今天' : cn(date).replace(/ .*/, ''));
   return (
@@ -90,7 +91,7 @@ export default function ShendanTool() {
         title="查神诞、斋日"
         runLabel="查一查"
         onRun={run}
-        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        stale={stale}
         lead="看某一天是哪位神佛的生日、是不是吃素的斋日；也可以点一个神名，查今年他的生日在哪天。"
       >
         <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="sd-mode">
@@ -104,8 +105,8 @@ export default function ShendanTool() {
         <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
       </Form>
-      <Live say={res ? (found ? '已列出' : '没有找到') : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result">
+      <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {res && ran && (
           <>
             {found && <Spend key={JSON.stringify(ran)} input={ran} />}

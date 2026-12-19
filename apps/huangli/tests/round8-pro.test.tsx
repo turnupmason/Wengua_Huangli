@@ -233,6 +233,20 @@ describe('页面', () => {
     const v = render(<ProView query={`c=${c.id}&print=client&v=2`} entitlement="free" onRetryEntitlement={() => {}} />);
     expect(v.getByText(/没有第 2 版定稿/)).toBeTruthy();
   });
+  it('新建时未选用途，焦点移到提示，取消后回到原按钮且不误建委托', () => {
+    const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
+    const trigger = v.getByText('新建入宅日课').closest('button')!;
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(v.getByRole('alert'));
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(trigger);
+    fireEvent.click(within(v.getByRole('alert')).getByText('取消'));
+    expect(v.queryByRole('alert')).toBeNull();
+    expect(loadCommissions()).toEqual([]);
+  });
   it('F26（D-0035 A）：首页先问自己家用还是替客户出单，没选就点新建会就地问；家用版新建自动带入「我家」', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', birth: '1984-11-02', nvBirth: '1986-03-20', places: [{ name: '新房', shan: '子', newHome: true }] }] }));
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);

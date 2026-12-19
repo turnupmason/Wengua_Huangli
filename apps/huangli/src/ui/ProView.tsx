@@ -470,6 +470,17 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : null));
   // 第八轮 F26：没先选家用、专业就点了新建：就地问一句
   const [askType, setAskType] = useState<KeTypeId | null>(null);
+  const askPanel = useRef<HTMLDivElement>(null);
+  const askOpener = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (!askType || !askPanel.current) return;
+    askPanel.current.focus({ preventScroll: true });
+    askPanel.current.scrollIntoView?.({ block: 'center' });
+  }, [askType]);
+  const cancelAsk = () => {
+    setAskType(null);
+    askOpener.current?.focus();
+  };
   const startedHomeId = useRef<string | null>(null);
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
   // 刚删掉的一份（可撤销）；存不下时提示（第三轮 u5、m2）
@@ -550,12 +561,14 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         <li>{tidy("定稿，打印或存成图片")}</li>
       </ol>
       <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
-      <Edition home={startHome} onChange={setStartHome} />
+      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
       {askType && (
-        <div className="pro-delask" role="alert">
+        <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelAsk(); } }}>
           <p>{tidy(['新建', KE_TYPES[askType].label, '：这张单子是自己家用，还是替客户出单？'])}</p>
           <button type="button" onClick={() => { setStartHome(true); start(askType, true); }}>自己家用</button>
           <button type="button" onClick={() => { setStartHome(false); start(askType, false); }}>替客户出单</button>
+          <button type="button" onClick={cancelAsk}>取消</button>
         </div>
       )}
       {saveErrNote}
@@ -571,7 +584,9 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七'] : [])];
           return (
-            <button key={t} type="button" onClick={() => start(t)}><span>新建{KE_TYPES[t].label}</span><small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)])}</small></button>
+            <button key={t} type="button" aria-expanded={startHome === null ? askType === t : undefined}
+              aria-controls={askType === t ? 'pro-ask-mode' : undefined}
+              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建{KE_TYPES[t].label}</span><small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)])}</small></button>
           );
         })}
       </div>
@@ -2299,7 +2314,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                 {(!two || pg === 1) && (
                   <footer>
                     <p className="ps-office">{tidyUser(v.office)}</p>
-                    {v.addr && <p>馆址：{tidyUser(r(v.addr))}</p>}
+                    {v.addr && <p className="ps-address">馆址：{r(v.addr)}</p>}
                     {/* 第五轮 G-34、G-12：电话保留阿拉伯数字、委托号的字母数字，都整串横躺（竖排里的英文数字通例），不再一字一行 */}
                     {/* 家用版不印择日师、盖章处（第四轮 G-05）、不印委托编号（第五轮 G-40） */}
                     {(!home || v.phone) && <p>{home ? '' : <>择日师：{tidyUser(v.master)}</>}{v.phone && <>{home ? '' : '　'}电话：<span className="ps-lat">{v.phone}</span></>}</p>}
@@ -2477,7 +2492,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
             <div>
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
               {!v.home ? <p>择日师：{tidyUser(v.master)}</p> : kind === 'master' && v.master && <p>经办人：{tidyUser(v.master)}</p>}
-              {kind === 'client' && shop && <p className="ps-small">{tidyUser(shop)}</p>}
+              {kind === 'client' && shop && <p className="ps-small ps-address">{shop}</p>}
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
           </div>

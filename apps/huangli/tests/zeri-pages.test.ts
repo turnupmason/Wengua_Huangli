@@ -2,6 +2,7 @@
  * 按事看吉日专题页（server/zeri.ts，官网 /huangli/zeri/…）：内容与 App 免费预告同一个函数，不多给会员内容；
  * 繁体页、hreflang、站点地图；页面不出现规则集名称、版本号等内部字样。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, RULESET } from '../src/domain/almanacShared';
 import { teaserOf } from '../server/almanac';
@@ -41,7 +42,8 @@ describe('按事看吉日专题页', () => {
 
   it('婚嫁不先列日子，引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
-    expect(t).toContain('结婚要先选两位新人的生肖');
+    expect(t).toContain('建议填两位新人的生肖');
+    expect(t).toContain('只知道一方的生肖也能先看');
     expect(t).not.toContain('最好的一天：');
   });
 
@@ -72,10 +74,15 @@ describe('按事看吉日专题页', () => {
     }
   });
 
-  // 一件事一条：整个 112 页放在一条里会长时间占住测试进程，机器忙时 vitest 报「Timeout calling onTaskUpdate」
+  // 一件事一条：整个 117 页放在一条里会长时间占住测试进程，机器忙时 vitest 报「Timeout calling onTaskUpdate」
   const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
   it.each(shown.map((e) => e.id))('%s 能出页', (id) => {
-    expect(zeriPage(`/zeri/${id}`, false, NOW).status).toBe(200);
+    for (const hant of [false, true]) {
+      const { status, html } = zeriPage(`/zeri/${id}`, hant, new Date('2026-12-19T15:27:53Z'));
+      expect(status).toBe(200);
+      expect(html).toContain(`#/pick?e=${id}`);
+      if (id !== 'jiaqu') expect(html.match(/class="card month"/g)).toHaveLength(3);
+    }
   });
 
   it('站点地图一页不少', () => {
@@ -84,3 +91,6 @@ describe('按事看吉日专题页', () => {
     expect(xml).not.toContain('jiaoniu');
   });
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });

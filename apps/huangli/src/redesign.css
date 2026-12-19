@@ -1057,3 +1057,35 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
 .tw { all: unset !important; }
+
+/* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
+@media screen and (max-width: 680px) {
+  html[data-fs='3'] .app .today-hero .today-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
+  html[data-fs='3'] .app .today-hero .today-quick button { min-width: 0; padding-inline: 4px; white-space: normal; }
+  html[data-fs='3'] .app .today-hero .today-quick > div:has(> .is-often:nth-last-child(2):nth-child(odd)) > .is-often:nth-last-child(2) { grid-column: 1 / -1; }
+}
+
+/* 候选栏有时比屏幕窄。让时辰说明能换行，筛选按钮在超大字时也不超出卡片。 */
+.app .alm-list .t small .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.app .alm-list .alm-year-wk { max-width: 100%; min-width: 0; }
+.app .alm-list .alm-year-wk button { max-width: 100%; white-space: normal; text-align: center; text-wrap: balance; padding-block: 5px; }
+@media screen and (max-width: 370px) {
+  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li button { grid-template-columns: 3em minmax(0, 1fr); }
+  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li .seals { grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
+}
+
+/* 展开其余宜忌与跨日时辰时，长词组不能把整张日历撑宽。 */
+@media screen and (max-width: 420px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-rest > dl > div { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-rest dt small { display: inline; margin-left: .5em; }
+  .app .today-side { grid-template-columns: minmax(0, 1fr); }
+
+  .app .zl-hours { grid-template-columns: minmax(0, 1fr); }
+  .app .zl-hours .alm-nw { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* 新建日课的用途选择随内容换行，取消按钮和上一排之间留出触控间距。 */
+.app #pro-ask-mode { display: flex; flex-wrap: wrap; gap: 8px; border-color: var(--rule-2); }
+.app #pro-ask-mode p { flex-basis: 100%; margin-bottom: 0; }
+.app #pro-ask-mode button { margin-right: 0; }
