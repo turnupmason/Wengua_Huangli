@@ -50,7 +50,10 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     const pick = bjLocal(late, d.date, 'America/Los_Angeles');
     const pro = bjLocal(plainCaution(late), d.date, 'America/Los_Angeles');
     expect(pro).toBe(pick);
-    expect(pick).toContain('（当地1月5日6时10分）');
+    // 原断言：expect(pick).toContain('（当地1月5日6时10分）')。第八轮 D3-3 起服务器已写「当地6时10分（北京时间22时10分）」，
+    // 再注当地就成了括号套括号（第八轮二轮 pro#1，回归 K3-3）：括号里的北京时间不再注当地，当地钟点照样在句里
+    expect(pick).toContain('当地6时10分（北京时间22时10分）');
+    expect(pick).not.toContain('（当地1月5日6时10分）');
     expect(pick).toContain('辰时');
   });
   it('纽约 1/5（当地 9:10 交小寒）：跨交节的巳时写「巳时后段（9:10 以后）」，不写北京的 22:10', () => {

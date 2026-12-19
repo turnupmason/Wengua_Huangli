@@ -132,6 +132,8 @@ export function toFanFor(region: Region): (s: string) => string {
       if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
       // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间22时10分）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
       if (w && w[0] === '北京时间' && w[1].includes('（') && s[i - 1] === '（') w = undefined;
+      // 第八轮二轮 pro#1（K3-3）：后面注了当地钟点的（人在海外，不是东八区），不说「台灣同一時間」
+      if (w && w[0] === '北京时间' && w[1].includes('（') && /^北京时间(?:\d{1,2}时\d{2}分)?（当地/.test(s.slice(i))) w = undefined;
       if (w) {
         out += w[1];
         changed ||= w[0] !== w[1];
