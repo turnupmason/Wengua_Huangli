@@ -25,6 +25,41 @@ PAGES=(
   "site:huangli/|黄历介绍页"
 )
 # 黄历仓只含产品介绍；官网需明确提供同版预览地址。
+# 其余各页（推算 20 项、选日子各类事、典籍书页与检索、家用版日课单）：只截图供人看，不量首屏（第八轮后「每一页都要在模拟器看过」）。
+PAGES+=(
+  "more:#/tuisuan/qiming|推算-qiming"
+  "more:#/tuisuan/hehun|推算-hehun"
+  "more:#/tuisuan/jiemeng|推算-jiemeng"
+  "more:#/tuisuan/riqi|推算-riqi"
+  "more:#/tuisuan/zuoxiang|推算-zuoxiang"
+  "more:#/tuisuan/nianjing|推算-nianjing"
+  "more:#/tuisuan/menshui|推算-menshui"
+  "more:#/tuisuan/zuoqi|推算-zuoqi"
+  "more:#/tuisuan/xiaoliuren|推算-xiaoliuren"
+  "more:#/tuisuan/zhanyan|推算-zhanyan"
+  "more:#/tuisuan/shendan|推算-shendan"
+  "more:#/tuisuan/chuxing|推算-chuxing"
+  "more:#/tuisuan/yingqin|推算-yingqin"
+  "more:#/tuisuan/wenchang|推算-wenchang"
+  "more:#/tuisuan/suyao|推算-suyao"
+  "more:#/tuisuan/guansha|推算-guansha"
+  "more:#/tuisuan/anzao|推算-anzao"
+  "more:#/tuisuan/xiufang|推算-xiufang"
+  "more:#/tuisuan/donggong|推算-donggong"
+  "more:#/tuisuan/benming|推算-benming"
+  "more:#/pick?e=kaiye&m=2027-01|选日子-开业"
+  "more:#/pick?e=anchuang&m=2027-01|选日子-安床"
+  "more:#/pick?e=titou&m=2027-01|选日子-剃胎头"
+  "more:#/pick?e=manyue&m=2027-01|选日子-满月酒"
+  "more:#/pick?e=zhuangxiu&m=2027-01|选日子-装修"
+  "more:#/pick?e=kaoshi&m=2027-01|选日子-考试"
+  "more:#/pick?e=dongtu&m=2027-01|选日子-动土"
+  "more:#/pick?e=chubin&m=2027-01|选日子-出殡"
+  "more:#/pick?e=jiaqu&m=2027-03&d=2027-03-14|选日子-婚嫁详情"
+  "more:#/dianji/book?b=B007|典籍-一本书"
+  "more:#/dianji/search?q=%E5%BC%80%E5%B8%82|典籍-检索"
+  "more:#/pro?mode=family|日课单-家用版"
+)
 if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
@@ -77,7 +112,7 @@ for name in "${DEVS[@]}"; do
   fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
-    case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
+    case "$path" in app:*) url="$APP${path#app:}";; more:*) url="$APP${path#more:}";; site:*) url="$SITE${path#site:}";; esac
     if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == 'app:#/today?d='* ]]; then
       key="page_${name// /}_${path##*=}"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
