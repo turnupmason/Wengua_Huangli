@@ -49,6 +49,7 @@ async function freeFlow(page, name) {
   await page.click('details:has(.alm-lock) > summary');
   const lock = page.locator('.alm-lock');
   assert((await lock.count()) === 1 && /逐日等级/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「开通会员」按钮`);
+  await page.waitForFunction(() => document.querySelectorAll('.alm-cell').length >= 28, null, { timeout: 15000 }).catch(() => {});
   assert((await count(page, '.alm-cell')) >= 28, `${name}: 免费：月历照常有`);
   await noMemberOnly(page, `${name}: 免费本月`);
   assert(/会员可看/.test(await page.textContent('.alm-basis')), `${name}: 免费：「这一天的依据」说会员可看`);
