@@ -37,9 +37,9 @@ async function checks(engine) {
       await p.close();
       console.log(engine.name(), kind, '失败后重试保留日期');
     }
-    for (const scenario of ['cold','bad','offline','overseas','saved','late']) {
+    for (const scenario of ['cold','bad','offline','overseas','fallback-zone','saved','late']) {
       if (engine === webkit && ['bad','late'].includes(scenario)) continue;
-      const p = await page(scenario === 'overseas' ? {timezoneId:'America/New_York'} : {});
+      const p = await page(scenario === 'overseas' ? {timezoneId:'America/New_York'} : scenario === 'fallback-zone' ? {timezoneId:'Asia/Kathmandu'} : {});
       const seen = [];
       p.on('request', r => seen.push(new URL(r.url())));
       if (scenario === 'saved') await p.addInitScript(() => localStorage.setItem('huangli.jia.v2',JSON.stringify({cur:0,sets:[{birth:'1985-06-12',shan:'子'}]})));
@@ -51,9 +51,9 @@ async function checks(engine) {
       const target = seen.filter(u => u.searchParams.get('d') === date);
       const count = suffix => target.filter(u => u.pathname.endsWith(suffix)).length;
       assert.equal(seen.filter(u => u.pathname.includes('/daily/')).length, scenario === 'saved' ? 0 : 1);
-      assert.equal(count('/day'), ['cold','overseas'].includes(scenario) ? 0 : 1);
-      assert.equal(count('/ziliao'), scenario === 'cold' ? 0 : 1);
-      if (scenario === 'overseas') assert.ok(target.some(u => Number(u.searchParams.get('tz')) < 0));
+      assert.equal(count('/day'), ['cold','overseas','fallback-zone'].includes(scenario) ? 0 : 1);
+      assert.equal(count('/ziliao'), ['cold','overseas'].includes(scenario) ? 0 : 1);
+      if (scenario === 'fallback-zone') assert.ok(target.some(u => u.searchParams.get('tz') === '345'));
       const saved = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('huangli.days.v2') || '{}')).map(v=>v.date));
       assert.ok(saved.includes(date));
       await p.close();

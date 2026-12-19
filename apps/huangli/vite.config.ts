@@ -137,7 +137,9 @@ function dayHint(mode: string): Plugin {
               .then(function (r) { return r.ok ? r.json() : null; })
               .catch(function () { return null; })
               .finally(function () { clearTimeout(timer); });
-            window.__huangliDay = { url: url, date: d, snapshot: snapshot, data: data };
+            var entry = { url: url, date: d, snapshot: snapshot, data: data };
+            window.__huangliDay = entry;
+            if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
         })();` }];
     },

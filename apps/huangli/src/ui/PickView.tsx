@@ -624,7 +624,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     // 第八轮 R11-4（z9）：同一个名目（「大殓吉时」）每天说法不同的，页顶会堆成二十几行；这类留给选中那天的详情说
     const head = (c: string) => c.split(/[：（]/)[0];
     const kinds = s.reduce((m, c) => m.set(head(c), (m.get(head(c)) ?? new Set<string>()).add(c)), new Map<string, Set<string>>());
-    return [...new Set([...every, ...s.filter((c) => (kinds.get(head(c))?.size ?? 0) <= 3)])];
+    // 只填一方的提醒跟着当日结论展示，不再由整月相同说明复制到页顶。
+    return [...new Set([...every, ...s.filter((c) => (kinds.get(head(c))?.size ?? 0) <= 3)])]
+      .filter((c) => !/^只按新[郎娘].*一方算/.test(c));
   })() : [];
   const topSet = new Set(shuoTop);
   // 第八轮第二轮 pick#25②：婚凶年化解那句各天只差「值天德／月德」，页顶说一次（各天详情里照写这天值哪个）

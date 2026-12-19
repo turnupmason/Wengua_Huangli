@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { RULESET_TAG } from '../src/domain/almanacShared';
-import { fetchLeaf, fetchOften, fetchZiliao, setZone } from '../src/services/api';
+import { fetchLeaf, fetchOften, fetchZiliao, peekLeaf, peekTerms, peekOften, peekPublicOften, peekZiliao, setZone } from '../src/services/api';
 
-const boot = globalThis as { __huangliDay?: { url: string; date: string; snapshot: boolean; data: Promise<unknown> } };
+const boot = globalThis as { __huangliDay?: { url: string; date: string; snapshot: boolean; value?: unknown; data: Promise<unknown> } };
 const dateUrl = (d: string) => `/api/almanac/day?d=${d}&rules=${encodeURIComponent(RULESET_TAG)}`;
 afterEach(() => {
   delete boot.__huangliDay;
@@ -82,4 +82,45 @@ it.each(['old', 'wrong-day', 'partial'])('拒绝规则过期、错日和损坏�
   if (kind === 'partial') data.z.hours.length = 0;
   await expect(fetchLeaf(date)).resolves.toEqual({ date });
   expect(network).toHaveBeenCalledOnce();
+});
+
+it('首帧可读精确时区的交节、时辰和等级，切换到同偏移的其他城市不串用', async () => {
+  const date = '2027-03-14';
+  setZone('America/New_York');
+  const x = installPublicDay(date);
+  const terms = ['交节', '交中气', '次日'];
+  const z = { ...x.z, sections: [{ id: '当地' }] };
+  const days = x.days.map(d => ({ ...d, tiers: [{ tier: '凶' }, { tier: '平' }] }));
+  const ny = { offset: -240, z, days, extra: { kaoshi: { tier: '次吉' } } };
+  const value = { ...x, terms, local: { 'America/New_York': ny } };
+  Object.assign(boot.__huangliDay!, { value, data: Promise.resolve(value) });
+  expect(peekLeaf(date)).toEqual(x.leaf);
+  expect(peekZiliao(date)).toEqual(z);
+  expect(peekTerms(date)).toEqual(terms);
+  expect(peekPublicOften(date, 1, [{ e: 'kaoshi' }, { e: 'chuxing' }])?.days[0].tiers).toEqual([{ tier: '次吉' }, { tier: '凶' }]);
+  expect(peekPublicOften(date, 2, [{ e: 'kaoshi' }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'titou', zhu: { gz: '庚午' } }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'titou', couple: { bride: '子' } }])).toBeNull();
+  expect(peekTerms('2027-03-15')).toBeNull();
+  setZone('America/Toronto');
+  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+  setZone('America/New_York');
+  ny.offset = -300;
+  expect(peekZiliao(date)).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+});
+
+it('请求期间改时区，旧结果只写入发起请求的城市', async () => {
+  const date = '2027-03-13';
+  const items = [{ e: 'chuxing' as const }];
+  setZone('America/New_York');
+  const x = installPublicDay(date);
+  const ny = { offset: -300, z: x.z, days: x.days };
+  boot.__huangliDay!.data = Promise.resolve({ ...x, local: { 'America/New_York': ny } });
+  const inFlight = fetchOften(date, 2, items);
+  setZone('Asia/Shanghai');
+  await inFlight;
+  expect(peekOften(date, items)).toEqual([undefined]);
+  setZone('America/New_York');
+  expect(peekOften(date, items)).toEqual([{ tier: '平' }]);
 });

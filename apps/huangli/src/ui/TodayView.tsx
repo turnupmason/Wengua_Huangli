@@ -6,7 +6,7 @@ import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, prefetchDays, whereCn } from '../services/api';
+import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { explainWangxiang } from '../domain/leafExplain';
@@ -123,7 +123,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
   const sc = anyone.length && leaf?.date === date ? spouseChong(jia, leaf, today) : '';
   // fix16 A26：这天的黄历本身没取到（断网），正文已说「网络断了」，这里不再说第二遍
   const leafFailed = !!leafR.error && leaf?.date !== date;
-  const jiaojieOf = useJiaojie(!!leaf?.jieqi);
+  const jiaojieOf = useJiaojie(!!leaf?.jieqi && !peekTerms(date));
   const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
   return (
     <section ref={heroRef} className={shown.join() === OFTEN_DEFAULT.join() ? 'today-hero is-default-set' : 'today-hero'} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
@@ -390,7 +390,8 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   // 先显示当前日期。节假日推算、前后翻页和离线预取不和当前日签、时辰争带宽。
   const ready = leafNow?.date === date && !!z;
   useEffect(() => { if (ready) firstViewReady(); }, [ready]);
-  const holMod = useRemote(region && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;
+  const holidayText = region ? peekHoliday(date, region) : undefined;
+  const holMod = useRemote(region && holidayText === undefined && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;
   const hol = holMod && region ? holMod.holidayOf(date, region) : null;
   useEffect(() => {
     if (!ready) return;
@@ -441,7 +442,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(["已过半夜：今天是", cnDay(date)[0].slice(5), "，明天是", cnDay(addDays(date, 1))[0].slice(5), "。"])}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={hol && holMod && region ? holMod.holidayLine(hol, region) : undefined} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
         {leafFirst && oftenRow}
         <NextGood date={date} onPick={onPick} ids={often} />
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}

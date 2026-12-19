@@ -3,6 +3,7 @@
 """
 from pathlib import Path
 import re
+import json
 import shutil
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -62,3 +63,16 @@ for weight in (400, 600, 900):
     dest = out / f'ui-{weight}.woff2'
     fb.save(dest)
     print(weight, len(cmap), dest.stat().st_size)
+
+# 首屏大日期仅使用十个数字，内联这一小段可避免切换字形时挤动右边的星期和干支。
+from fontTools import subset
+digits = TTFont(out / 'ui-900.woff2', recalcTimestamp=False)
+builder = subset.Subsetter()
+builder.populate(text='0123456789')
+builder.subset(digits)
+digits.save(out / 'date-digits.woff2')
+
+# 即使内联字体也可能晚一帧才生效。导出原始 em 字宽，让手机日期栏预留准确的宽度。
+cmap = digits.getBestCmap()
+advances = [digits['hmtx'][cmap[ord(ch)]][0] / digits['head'].unitsPerEm for ch in '0123456789']
+(out / 'date-widths.json').write_text(json.dumps(advances) + '\n', encoding='utf8')

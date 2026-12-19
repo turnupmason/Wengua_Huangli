@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第五轮手机首屏与地区测试
+
+- 网站构建仍只预取目标日的一份通用 JSON。135 天窗口随 UTC 构建日滚动。每份含北京基准、东京、纽约、洛杉矶、多伦多、伦敦、巴黎、悉尼的差异，以及节气和七地假日。按办事时区名称和当日偏移双重匹配，七日内遇夏令时变化逐日计算。其他城市继续使用原接口。切勿将个人资料写入静态文件。
+- 在 apps/huangli 下运行 npm run build:site 后执行 npx vite-node scripts/verify-daily.ts。逐日检查八组时区的公开结果，含常看八天与宜栏的额外事项。普通构建无静态日签，继续单独运行离线恢复测试。
+- 对带 API 代理的本地官网构建运行 node e2e/startup-regions.cjs http://127.0.0.1:端口/huangli/app/（替换端口）。Chromium、WebKit 各测 11 组，先选窗口内的夏令时切换日。另跑 startup、day-hint、startup-resilience，覆盖未收录时区、失败重试和已保存资料等。
+- 手机冷启动复测用 node e2e/mobile-cold.cjs http://127.0.0.1:端口/huangli/app/ today 1。可把 today 换为窗口内的日期，每组跑 1 到 3 轮。比较同一测试机、相同日期和网络配置下的就绪中位数与 shiftSum。该值只覆盖到就绪后约 1.9 秒，不等同于线上真实用户的 CLS。
+- 修改日期字体后用 scripts/build-ui-fonts.py 同步生成数字子集。首屏观察从导航开始，等宜忌、时辰、常看都可用后继续记录晚到字体引发的位移。测试时标明模拟带宽、时区和实际出口，不用模拟值代表当地用户数据。
+
 ## 2026-12-19 · 黄历第四轮首访、离线更新与手机排版（dev/huangli-coldstart-4-20261219，基于 6337452）
 - 介绍页修改文字后可从官网 /fonts/ 取 wengua-serif-heading.woff2 和 wengua-serif-body.woff2，放在同一个目录。进入 apps/huangli，执行 python scripts/build-intro-fonts.py <目录>，检查 site/huangli 下的字库与页面引用一同提交。仅需 fonttools[woff]、Node Playwright 和 Chromium。
 - 官网按 npm run build:site 构建。scripts/build-daily.ts 使用构建 UTC 日期前 14 天至后 120 天，按内容哈希生成 dist/daily 子目录、替换入口清单和 SW 版本。新访客只读目标日的一个文件。过期仍可正常查日，需重新构建才能滚动首访加速区间。无需改动部署命令。

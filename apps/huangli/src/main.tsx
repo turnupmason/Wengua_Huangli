@@ -11,7 +11,16 @@ import { afterFirstView } from './services/startup';
 import './redesign.css';
 
 // 首屏常用字已在 app.css。完整字库的 unicode-range 样式表较大，不阻塞第一屏。
-afterFirstView(() => { void import('./serif.css').catch(() => {}); });
+afterFirstView(() => {
+  // 常用字还在加载时切入完整字库会短暂改变字宽，令同一句话反复换行。
+  const load = () => { void import('./serif.css').catch(() => {}); };
+  // 读取 fonts.ready 本身可能强制同步布局，留到首帧绘制后再做。
+  const afterPaint = () => {
+    if (document.fonts) void document.fonts.ready.then(load, load);
+    else load();
+  };
+  requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
+});
 startAccounts();
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符

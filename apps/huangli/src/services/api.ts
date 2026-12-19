@@ -114,12 +114,19 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)] ?? null;
+  return storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
 }
 
-// 官网首访并行下载的公开数据。只复用同日期、同规则的结果，个人资料或海外时辰仍走各自接口。
-type PublicDay = OftenAnswer & { date: string; rules: string; leaf: AlmanacLeafData; z: AlmanacZiliao; events: EventId[] };
-type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null> };
+const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
+
+// 已到达的官网快照首帧即可读。时辰、常看按确切时区匹配，未覆盖的时区仍从对应接口取。
+type RegionDay = OftenAnswer & { z: AlmanacZiliao; extra?: Partial<Record<EventId, OftenAnswer['days'][number]['tiers'][number]>> };
+type PublicDay = RegionDay & {
+  date: string; rules: string; leaf: AlmanacLeafData; events: EventId[];
+  local?: Record<string, Partial<RegionDay> & { offset: number }>;
+  holidays?: Record<string, string>; terms?: string[];
+};
+type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | null };
 let firstDay: EarlyDay | undefined;
 function earlyDay(date: string) {
   const boot = globalThis as { __huangliDay?: EarlyDay };
@@ -130,20 +137,44 @@ function earlyDay(date: string) {
   return firstDay?.date === date && firstDay.url === `${apiBase()}/api/almanac/day?d=${date}&${rules}` ? firstDay : undefined;
 }
 
+function validRegion(x: RegionDay, date: string) {
+  return x.z?.date === date && Array.isArray(x.z.hours) && x.z.hours.length === 12 && Array.isArray(x.z.sections) &&
+    Array.isArray(x.days) && x.days.length === 8 && x.days.every((d, i) => typeof d?.date === 'string' &&
+      Date.parse(d.date) === Date.parse(date) + i * 86400000 && Array.isArray(d.tiers));
+}
+function validDay(x: PublicDay | AlmanacLeafData | null | undefined, date: string) {
+  return x && typeof x === 'object' && 'rules' in x && x.rules === RULESET_TAG && x.date === date && x.leaf?.date === date &&
+    !!x.leaf.ganzhi && Array.isArray(x.leaf.yi) && Array.isArray(x.leaf.ji) && Array.isArray(x.events) && validRegion(x, date) ? x : null;
+}
+function peekDay(date: string) {
+  const early = earlyDay(date);
+  return early?.snapshot ? validDay(early.value, date) : null;
+}
 async function publicDay(date: string) {
   const early = earlyDay(date);
-  if (!early?.snapshot) return null;
-  const x = await early.data;
-  return x && typeof x === 'object' && 'rules' in x && x.rules === RULESET_TAG && x.date === date && x.leaf?.date === date &&
-    Array.isArray(x.leaf.yi) && Array.isArray(x.leaf.ji) && x.z?.date === date && Array.isArray(x.z.hours) &&
-    x.z.hours.length === 12 && Array.isArray(x.z.sections) && Array.isArray(x.events) && Array.isArray(x.days) &&
-    x.days.length === 8 && x.days.every((d, i) => typeof d?.date === 'string' && Date.parse(d.date) === Date.parse(date) + i * 86400000) ? x : null;
+  return early?.snapshot ? validDay(await early.data, date) : null;
+}
+function forRegion(x: PublicDay | null, zone: string | null, offset: number) {
+  if (!x) return null;
+  if (!zone) return offset === 480 ? x : null;
+  const patch = x.local?.[zone];
+  if (!patch || patch.offset !== offset) return null;
+  const r = { ...x, ...patch };
+  return validRegion(r, x.date) ? r : null;
+}
+export function peekHoliday(date: string, region: string) {
+  const line = peekDay(date)?.holidays?.[region];
+  return typeof line === 'string' ? line : undefined;
+}
+export function peekTerms(date: string) {
+  const t = peekDay(date)?.terms;
+  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string') ? t : null;
 }
 
 export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
   // 第七轮 C1（x18）：撕页宜忌照书按北京日期，不随时区变（海外按当地钟点的等级只在选日子、常看里）
   return once(`day:${date}`, async () => {
-    const hit = peekLeaf(date);
+    const hit = storedLeaf(date);
     if (hit) return hit;
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
@@ -192,14 +223,16 @@ export const tzName = (date: string): string | null => {
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
-export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
+export const peekZiliao = (date: string) =>
+  kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? forRegion(peekDay(date), tzName(date), workOffset(date))?.z ?? null;
 export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const initial = tz === null ? (await publicDay(date))?.z : null;
+    const zone = tzName(date);
+    const initial = forRegion(await publicDay(date), zone, tz ?? 480)?.z;
     const z = initial ?? await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
     keep(ZILIAO_KEY, k, z, 10);
     return z;
@@ -262,30 +295,50 @@ export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
-function oftenKeys(items: OftenItem[]) {
+function oftenKeys(items: OftenItem[], zone: string | null) {
   const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
-  const sig = (d: string, i: number) => ruleKey(`${d}|${JSON.stringify([wire[i], tzBody(d)])}`);
+  const sig = (d: string, i: number) => ruleKey(`${d}|${JSON.stringify([wire[i], zone ? { tzn: zone } : {}])}`);
   return { wire, sig };
 }
 /** 只在翻日时先显示缓存里完全匹配的这一天；不用它推断后几天。 */
 export function peekOften(date: string, items: OftenItem[]) {
-  const { wire, sig } = oftenKeys(items);
+  const { wire, sig } = oftenKeys(items, tzName(date));
   const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
   return wire.map((_, i) => all[sig(date, i)]);
 }
+function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: string | null, offset: number): OftenAnswer | null {
+  if (!x || n < 1 || n > 8 || wire.some(item => item.zhu || item.couple)) return null;
+  const r = forRegion(x, zone, offset);
+  if (!r) return null;
+  const days: OftenAnswer['days'] = [];
+  for (const d of r.days.slice(0, n)) {
+    const tiers: OftenAnswer['days'][number]['tiers'] = [];
+    for (const { e } of wire) {
+      const i = r.events.indexOf(e);
+      const t = i >= 0 ? d.tiers[i] : n === 1 ? r.extra?.[e] : undefined;
+      if (!t?.tier) return null;
+      tiers.push(t);
+    }
+    days.push({ date: d.date, tiers });
+  }
+  return { days };
+}
+export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
+  const x = peekDay(date);
+  if (!x) return null;
+  const zone = tzName(date);
+  return fromSnapshot(x, oftenKeys(items, zone).wire, n, zone, workOffset(date));
+}
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
-  const { wire, sig } = oftenKeys(items);
-  const body = { d: date, n, ...tzBody(date), items: wire };
+  // 等待响应时可能已经切换城市；写入和断网读取都用发起请求时的时区。
+  const zone = tzName(date);
+  const { wire, sig } = oftenKeys(items, zone);
+  const body = { d: date, n, ...(zone ? { tzn: zone } : {}), items: wire };
   const load = async (): Promise<OftenAnswer> => {
-    if (!('tzn' in body) && wire.every(item => !item.zhu && !item.couple)) {
-      const saved = await publicDay(date);
-      if (saved && n > 0 && n <= saved.days.length) {
-        const indices = wire.map(item => saved.events.indexOf(item.e));
-        const days = saved.days.slice(0, n);
-        if (indices.every(i => i >= 0) && days.every(d => indices.every(i => d?.tiers?.[i]?.tier))) {
-          return { days: days.map(d => ({ date: d.date, tiers: indices.map(i => d.tiers[i]) })) };
-        }
-      }
+    if (earlyDay(date)?.snapshot && wire.every(item => !item.zhu && !item.couple)) {
+      const offset = workOffset(date);
+      const saved = fromSnapshot(await publicDay(date), wire, n, zone, offset);
+      if (saved) return saved;
     }
     return postFree<OftenAnswer>('/api/almanac/often', body);
   };

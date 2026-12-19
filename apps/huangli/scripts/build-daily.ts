@@ -4,20 +4,59 @@
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { leafAnswer, oftenOf } from '../server/almanac';
+import { leafAnswer, oftenOf, tzFnOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
-import { RULESET_TAG, type EventId } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
+import { holidayOf, holidayLine } from '../src/domain/holidays';
+import { BIG_IDS } from '../src/domain/plain';
+import { jiaojieOf } from '../src/domain/jiaojie';
 
 const start = Math.floor(Date.now() / 86400000) - 14;
 const count = 135;
 const dateAt = (i: number) => new Date((start + i) * 86400000).toISOString().slice(0, 10);
 const events: EventId[] = ['chuxing', 'titou', 'qiyue', 'banjia'];
-const days = Array.from({ length: count + 7 }, (_, i) =>
-  oftenOf(dateAt(i), 1, events.map(e => ({ e }))).days[0]);
+// 同一 UTC 偏移的城市也可能有不同的日月食判定，不能按偏移合并等级。
+const zones = ['Asia/Tokyo', 'America/New_York', 'America/Los_Angeles', 'America/Toronto', 'Europe/London', 'Europe/Paris', 'Australia/Sydney'];
+const leaves = Array.from({ length: count }, (_, i) => leafAnswer(dateAt(i)));
+const makeRegion = (zone?: string) => {
+  const tz = tzFnOf(zone);
+  if (tz === null || (zone && !tz)) throw Error('时区不可用 ' + zone);
+  const daily = Array.from({ length: count + 7 }, (_, i) => {
+    const date = dateAt(i);
+    const extraIds: EventId[] = i >= count ? [] : [...new Set<EventId>(['muyu', 'qiuyi', 'kaoshi', ...BIG_IDS,
+      ...EVENT_LIST.filter(e => e.id !== 'jiaqu' && leaves[i].yi.includes(e.label)).map(e => e.id),
+    ])].filter(e => !events.includes(e));
+    const tiers = oftenOf(date, 1, [...events, ...extraIds].map(e => ({ e })), tz).days[0].tiers;
+    return { day: { date, tiers: tiers.slice(0, events.length) },
+      extra: Object.fromEntries(extraIds.map((e, k) => [e, tiers[events.length + k]])) };
+  });
+  return leaves.map((_, i) => {
+    const date = dateAt(i);
+    const shift = tz?.(date) ?? 0;
+    return { offset: 480 + shift, z: todayZiliao(date, shift), extra: daily[i].extra, days: daily.slice(i, i + 8).map(d => d.day) };
+  });
+};
+const base = makeRegion();
+const regions = zones.map(zone => {
+  const results = makeRegion(zone);
+  console.log('已生成', zone);
+  return [zone, results] as const;
+});
 const hash = createHash('sha256');
-const rows = Array.from({ length: count }, (_, i) => {
+const rows = leaves.map((leaf, i) => {
   const date = dateAt(i);
-  const json = JSON.stringify({ rules: RULESET_TAG, date, leaf: leafAnswer(date), z: todayZiliao(date, 0), events, days: days.slice(i, i + 8) });
+  // 只写不同的字段。每个时区先按原接口完整计算，夏令时切换周也逐日计算。
+  const local = Object.fromEntries(regions.map(([zone, results]) => {
+    const r = results[i];
+    const diff = (key: 'z' | 'extra' | 'days') => JSON.stringify(r[key]) === JSON.stringify(base[i][key]) ? {} : { [key]: r[key] };
+    return [zone, { offset: r.offset, ...diff('z'), ...diff('extra'), ...diff('days') }];
+  }));
+  const terms = [jiaojieOf(date), jiaojieOf(date, true), jiaojieOf(dateAt(i + 1))];
+  const holidays = Object.fromEntries((['cn', 'hk', 'tw', 'my', 'sg', 'us', 'ca'] as const).map(region => {
+    const holiday = holidayOf(date, region);
+    return [region, holiday ? holidayLine(holiday, region) : ''];
+  }));
+  const json = JSON.stringify({ holidays, rules: RULESET_TAG, date, leaf, events, ...base[i], local, terms });
   hash.update(json);
   return { date, json };
 });
