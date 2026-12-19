@@ -118,9 +118,13 @@ const swAssets: Plugin = {
     const dir = o.dir!;
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     const files = Object.values(bundle).filter((x) => /\.(js|css)$/.test(x.fileName) && !(x.type === 'chunk' && x.moduleIds.some((m) => /@revenuecat|pinyin-pro/.test(m)))).map((x) => x.fileName);
-    const core = files.filter((f) => html.includes(f));
+    // 登录监听在启动时就需要，不能等到后台预存其他栏目才缓存账号客户端。
+    const core = files.filter((f) => {
+      const item = bundle[f];
+      return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
+    });
     const sw = join(dir, 'sw.js');
-    const build = createHash('sha256').update(files.sort().join()).digest('hex').slice(0, 10);
+    const build = createHash('sha256').update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
     writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };

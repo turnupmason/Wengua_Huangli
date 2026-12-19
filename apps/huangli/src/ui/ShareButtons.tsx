@@ -5,7 +5,7 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareImage';
+import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
 import { tidy } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */

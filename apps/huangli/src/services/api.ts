@@ -78,8 +78,8 @@ async function failOf(res: Response): Promise<Error> {
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
 }
 
-async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
-  const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
+async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
+  const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }
@@ -117,12 +117,12 @@ export function peekLeaf(date: string): AlmanacLeafData | null {
   return kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)] ?? null;
 }
 
-export const fetchLeaf = (date: string) => {
+export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
   // 第七轮 C1（x18）：撕页宜忌照书按北京日期，不随时区变（海外按当地钟点的等级只在选日子、常看里）
   return once(`day:${date}`, async () => {
     const hit = peekLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`);
+    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`, null, priority);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -167,13 +167,13 @@ export const tzName = (date: string): string | null => {
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
 export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
-export const fetchZiliao = (date: string) =>
+export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`);
+    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
     keep(ZILIAO_KEY, k, z, 10);
     return z;
   });
@@ -183,10 +183,18 @@ export const fetchZiliao = (date: string) =>
  */
 export function prefetchDays(dates: string[]) {
   if (offline()) return;
-  const run = () => dates.forEach((d) => { fetchLeaf(d).catch(() => {}); fetchZiliao(d).catch(() => {}); });
-  const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
-  if (idle) idle(run);
-  else setTimeout(run, 2000);
+  let cancelled = false;
+  const run = async () => {
+    for (const d of dates) {
+      if (cancelled || offline()) break;
+      await Promise.allSettled([fetchLeaf(d, 'low'), fetchZiliao(d, 'low')]);
+    }
+  };
+  const timer = setTimeout(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void run(), { timeout: 1500 });
+    else void run();
+  }, 400);
+  return () => { cancelled = true; clearTimeout(timer); };
 }
 /**
  * 发给服务器的「我家」只留生年干支与坐山（第四轮 P-03：称呼 who 只给页面用，不随请求发出去，与「我家」说明一致）。

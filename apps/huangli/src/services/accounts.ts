@@ -88,12 +88,20 @@ export function startAccounts() {
     }
   });
   // 网页 Apple／Google 跳转回来时，客户端在这里读出会话并发 SIGNED_IN。
-  void supabase().then((sb) =>
-    sb.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') setTimeout(returnAfterSignIn, 0);
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') setTimeout(changed, 0);
-    }),
-  );
+  const subscribe = async (recovering = false) => {
+    try {
+      const sb = await supabase();
+      sb.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_IN') setTimeout(returnAfterSignIn, 0);
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') setTimeout(changed, 0);
+      });
+      if (recovering) changed();
+    } catch {
+      // 离线冷开时账号分包可能还没存好。联网后重新订阅，并让账号和会员页重读会话。
+      window.addEventListener('online', () => void subscribe(true), { once: true });
+    }
+  };
+  void subscribe();
 }
 
 /** 现在登录的账号（游客会话不算）。 */

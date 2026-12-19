@@ -3,7 +3,7 @@
  * 跳到古书里最接近的那件事，并写一句「古书里没有『面试』，按『上任入职』看」。表白、约会古书没有相近的事，不硬对。
  * 对照表按裁决建议与试用用户（n1、y1、y2、y4）提的说法整理；只影响找事，不影响判定。
  */
-import { Lunar } from 'lunar-javascript';
+import { qixi } from './startupCalendar.json';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type EventId } from './almanacShared';
 import { toJian } from './fanti';
 import { searchNotes } from './dianji';
@@ -282,13 +282,17 @@ const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周�
 const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 /** 从 now 起（含当天）下一个公历 m 月 d 日、农历 m 月 d 日。 */
 const nextSolar = (m: number, d: number) => (now: Date) => { const y = now.getFullYear(), t = iso(y, now.getMonth() + 1, now.getDate()); return iso(y, m, d) >= t ? iso(y, m, d) : iso(y + 1, m, d); };
-const nextLunar = (m: number, d: number) => (now: Date) => {
-  const t = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  for (const y of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) { const s = Lunar.fromYmd(y, m, d).getSolar().toYmd(); if (s >= t) return s; }
-  return t;
+const nextQixi = (now: Date) => {
+  const year = now.getFullYear();
+  const today = iso(year, now.getMonth() + 1, now.getDate());
+  for (const y of [year, year + 1]) {
+    const md = qixi[y - 1900];
+    if (md && `${y}-${md}` >= today) return `${y}-${md}`;
+  }
+  return today;
 };
 /** fix16 E-04g：有固定日子的纪念日，链到那一天。 */
-const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520'], next: nextSolar(5, 20) }, { words: ['七夕'], next: nextLunar(7, 7) }, { words: ['情人节'], next: nextSolar(2, 14) }];
+const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520'], next: nextSolar(5, 20) }, { words: ['七夕'], next: nextQixi }, { words: ['情人节'], next: nextSolar(2, 14) }];
 /** 英文与拼音（第四轮 Q-13）：几个常用词；事项的拼音编号（kaiye、banjia）也认。 */
 const EN: Record<string, EventId> = { jiehun: 'jiaqu', hunli: 'jiaqu', qiaoqian: 'banjia', lvyou: 'chuxing', lifa: 'titou', wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou', /* 第八轮 U12-16 */ cafe: 'kaiye', coffee: 'kaiye', 'coffee shop': 'kaiye', shop: 'kaiye', store: 'kaiye', restaurant: 'kaiye', tiche: 'qiyue', kaidian: 'kaiye' };
 

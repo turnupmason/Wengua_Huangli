@@ -9,12 +9,12 @@ import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DA
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
-import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, FoldEnd, FIXED_BAD, TIER_LABELS, chongSay, jieDayTail, useJiaojie, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
-import { holidayDefault } from './PickView';
+import { firstViewReady } from '../services/startup';
+import { holidayDefault } from '../services/holidayRegion';
 import { farPickSay, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
@@ -126,7 +126,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
   const jiaojieOf = useJiaojie(!!leaf?.jieqi);
   const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
   return (
-    <section ref={heroRef} className="today-hero" onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
+    <section ref={heroRef} className={shown.join() === OFTEN_DEFAULT.join() ? 'today-hero is-default-set' : 'today-hero'} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b>{tidy([<span>{day}</span>, "常看"])}</b></p>
       <div className="today-quick" aria-busy={loading}>
         <div>
@@ -331,8 +331,6 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     return () => clearInterval(t);
   }, []);
   const [region] = useState(holidayDefault);
-  const holMod = useRemote(region ? 'holidays' : null, () => import('../domain/holidays')).data;
-  const hol = holMod && region ? holMod.holidayOf(date, region) : null;
   // 2026-12-14：「2026-02-30」这种格式对、在范围里却没有的日子，不说「可以查 1901…」
   const noSuch = !!bad && /^\d{4}-\d{2}-\d{2}$/.test(bad) && bad >= '1901-02-19' && bad <= '2099-12-31';
   const [note, setNote] = useState(bad ? (noSuch ? `没有「${bad}」这一天，已回到今天。` : `「${bad}」查不到，已回到今天。${RANGE}`) : '');
@@ -389,11 +387,16 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   const leafNow = useLeaf(date).data;
   // 第二次回归新发现 6：宜栏旁的等级与选日子详情页撕页同一份（common.tsx useYiTier）
   const yiTier = useYiTier(date, onPick);
-  // 联网时先存下往后六天，断网几天打开也有当天的宜忌（第三轮 M-02；第四轮 M-09：宿舍常断两三天）
-  useEffect(() => prefetchDays([1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))), [today]);
-  // V18：往前翻没预取，首翻前一天有约半秒占位；正在看的这天前后各一天也先取（取过的直接用缓存，不重复请求）
-  // 第八轮 U8（x12）：连点「后一天」时停下 0.4 秒再预取前后两天，不每点一下都发
-  useEffect(() => { const t = setTimeout(() => prefetchDays([addDays(date, -1), addDays(date, 1)]), 400); return () => clearTimeout(t); }, [date]);
+  // 先显示当前日期。节假日推算、前后翻页和离线预取不和当前日签、时辰争带宽。
+  const ready = leafNow?.date === date && !!z;
+  useEffect(() => { if (ready) firstViewReady(); }, [ready]);
+  const holMod = useRemote(region && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;
+  const hol = holMod && region ? holMod.holidayOf(date, region) : null;
+  useEffect(() => {
+    if (!ready) return;
+    const dates = [...new Set([addDays(date, -1), addDays(date, 1), ...[1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))])];
+    return prefetchDays(dates.filter((d) => d !== date && d >= MIN_DAY && d <= MAX_DAY));
+  }, [date, today, ready]);
   // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
@@ -774,5 +777,8 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
-    <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => todayImageFile(todayImageContent(...(await args())))} text={async () => todayShareText(...(await args()))} /></>;
+    <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
+      const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
+      return todayImageFile(todayImageContent(...data));
+    }} text={async () => todayShareText(...(await args()))} /></>;
 }

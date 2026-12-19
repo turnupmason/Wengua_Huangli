@@ -1,5 +1,10 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第三轮首屏与离线恢复（dev/huangli-startup-20261219，基于 96efc95）
+- 仅黄历。npm test -- --maxWorkers=7 --minWorkers=1 通过 228 个文件、3,653 项，生成基线的 1 项跳过。两种构建均通过。规则 1.40.0。官网版首屏入口 JS 510,613 字节、CSS 174,442 字节。构建仍有 500 kB 提示，付款大包不在入口。日期表用 npx vite-node scripts/build-startup-calendar.ts 生成，改月相或历法库后重建。字体子集见 scripts/build-ui-fonts.py 与 src/fonts/OFL.txt，保留原字库作回退。
+- 在 apps/huangli 构建 npm run build 与 npm run build:site。用会员、免费两个本地开发服跑 flow、share、round9-jia、round16-b1、round10-jia-tuisuan、backup-recovery 等。旧文案按实际的普通冲与正冲区分、立春换年、同级排序、出生年提醒和新屋名单更新检查。benming 单测补 jsdom 滚动模拟并等待结果定位。
+- e2e/offline-recovery.cjs 对两种 dist 断网重载、切日和重连。e2e/startup.cjs 参数为本地官网构建完整入口（含末尾 /），需将 /huangli/api/ 代理给本地 /api/。模拟慢响应、分包失败和重试，检查入口预算、日期、首次分享图。e2e/cold-load.cjs 同一入口取三次独立上下文，输出各次毫秒数与资源字节。本轮同机 gzip、同一 API，390 × 844、5 Mbps、延迟 100 ms、CPU 降速四倍，2027-01-05 的宜忌、时辰与首个常看等级均出现的中位耗时由 2,531 ms 到 1,602 ms。
+
 ## 2026-12-19 · 黄历换机、离线与窄屏复测（dev/huangli-release-followup-20261219，基于 52fc520）
 - 仅改黄历网页和回归用例。备份 v2 增加可选 cur，旧文件仍可导入。空设备恢复选择，合入已有设备保留本机选择。错误日期跳过并提示，不修改现存历史生日。
 - 在 apps/huangli 运行 npm test -- --maxWorkers=7 --minWorkers=1，226 个文件、3649 项通过，手动制作基线的 1 项跳过。npm run build 与 npm run build:site 均通过。规则仍为 1.40.0，主包仍有体积提示。
