@@ -1,13 +1,17 @@
 /**
  * 端到端冒烟（Playwright，环境里预装；不在 package.json 依赖中）。先起开发服务器：
  *   HUANGLI_DEV_ENTITLEMENT=member HUANGLI_DEV_DELAY_MS=800 npx vite --host 127.0.0.1 --port 5180
- * 再跑：node e2e/flow.cjs [http://127.0.0.1:5180] [截图目录]
+ * 再跑：node e2e/flow.cjs [http://127.0.0.1:5180] [截图目录] [会员地址]
  * 走「独立启动 → 今日黄历 → 搬家入宅 → 本月候选 → 点候选看依据 → 跨月／跨年后选中日一致」，并截手机与桌面图。
  * 断言写死 2026-12（今日页）与 2027-12 搬家（1.34.0 起）的数据（候选按好坏排序）。改判定、升规则集后要按新数据更新这里。
+ * 按服务器的会员状态（/api/entitlement）分两条路：免费版（HUANGLI_DEV_ENTITLEMENT=free）走今日、选日子预告与开通卡、按我家重算预告、
+ * 点预告的日子看通用宜忌、复制文字、翻月、婚嫁选生肖，并断言看不到逐日等级、候选列表、依据原话与时辰；
+ * 另给会员地址（第三个参数）时再测分享落地页：会员复制链接、免费打开。预告只答今天起的月份，免费这条路不固定时钟。
  */
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:5180';
 const shots = process.argv[3] || '.';
+const memberBase = process.argv[4] || '';
 const assert = (c, m) => { if (!c) { throw new Error('FAIL: ' + m); } console.log('ok -', m); };
 
 async function selectedState(page) {
@@ -21,13 +25,100 @@ async function selectedState(page) {
   });
 }
 
+const count = (page, sel) => page.locator(sel).count();
+const ymdSh = (t) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(t);
+const nextMonth = (m) => { const [y, n] = m.split('-').map(Number); return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`; };
+// 免费版看不到的：月历上的逐日等级印、候选列表与排名、详情结论卡、依据原话、选日子里的时辰
+const MEMBER_ONLY = { 月历逐日等级: '.alm-cell .seal, .alm-cell .seal-x', 候选列表: '.alm-list li', 最吉卡: '.alm-rank', 详情结论: '.alm-verdict', 依据原话: '.alm-orig, .alm-quote, .alm-listquote, .alm-tierwhy', 时辰: '.alm-side .zl-hours' };
+async function noMemberOnly(page, tag) {
+  const seen = [];
+  for (const [k, sel] of Object.entries(MEMBER_ONLY)) { const n = await count(page, sel); if (n) seen.push(`${k} ${n}`); }
+  assert(!seen.length, `${tag}：免费看不到逐日等级、候选、依据原话与时辰${seen.length ? `（看到了 ${seen.join('，')}）` : ''}`);
+}
+const teaserDone = (page) => page.waitForFunction(() => { const t = document.querySelector('.alm-teaser')?.textContent ?? ''; return t && !/正在查/.test(t); });
+
+async function freeFlow(page, name) {
+  const today = ymdSh(new Date());
+  const month = today.slice(0, 7);
+  await page.goto(base + `/#/pick?e=banjia&m=${month}`);
+  await page.waitForSelector('.alm-teaser');
+  await teaserDone(page);
+  const teaser = await page.textContent('.alm-teaser');
+  assert(/搬家入宅/.test(teaser) && /好日子|可考虑|没有宜/.test(teaser), `${name}: 免费：本月搬家预告（${teaser.trim().slice(0, 50)}…）`);
+  // 开通卡收在「会员可看逐日等级、依据和时辰」折叠里，点开才看到按钮
+  await page.click('details:has(.alm-lock) > summary');
+  const lock = page.locator('.alm-lock');
+  assert((await lock.count()) === 1 && /逐日等级/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「开通会员」按钮`);
+  assert((await count(page, '.alm-cell')) >= 28, `${name}: 免费：月历照常有`);
+  await noMemberOnly(page, `${name}: 免费本月`);
+  assert(/会员可看/.test(await page.textContent('.alm-basis')), `${name}: 免费：「这一天的依据」说会员可看`);
+  // 点预告里的日子：月历、详情、地址同步，只给这天的通用宜忌
+  const dayBtn = page.locator('.alm-teaser .alm-teaser-day', { hasText: /\d+月\d+日/ }).first();
+  if (await dayBtn.count()) {
+    const label = await dayBtn.textContent();
+    const d = /(\d+)月(\d+)日/.exec(label)[2];
+    await dayBtn.click();
+    await page.waitForFunction((dd) => document.querySelector('.alm-side .leaf-day')?.textContent === dd, d);
+    assert((await page.evaluate(() => location.hash)).includes(`d=${month}-${d.padStart(2, '0')}`), `${name}: 免费：点预告里的 ${label.trim()}，详情与地址跟着到这天`);
+    await noMemberOnly(page, `${name}: 免费点日子后`);
+  } else console.log('note -', name, ': 本月预告没有点得到的日子（这个月余下没有能办的）');
+  // 复制文字：免费也能把这天的通用宜忌发出去
+  const copy = page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+  await copy.click();
+  await page.waitForFunction(() => window.__clip.some((t) => t.includes('这天通用的宜忌')));
+  assert(true, `${name}: 免费：复制文字带这天通用的宜忌`);
+  // 填「我家」保存：预告按你家重算
+  await page.click('.alm-jia > summary');
+  await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
+  await page.click('.alm-jia-eight >> text="西"');
+  await page.click('.alm-jia-ok');
+  await page.waitForFunction(() => /已按/.test(document.querySelector('.alm-teaser small:last-of-type')?.textContent ?? ''));
+  assert(true, `${name}: 免费：填了「我家」，预告写「已按……算」`);
+  await noMemberOnly(page, `${name}: 免费按我家`);
+  // 翻到下个月：预告跟着换月
+  const nm = nextMonth(month);
+  await page.click('button[aria-label="下个月"]');
+  await page.waitForFunction((m) => location.hash.includes(`m=${m}`), nm);
+  await page.waitForFunction((n) => (document.querySelector('.alm-teaser')?.textContent ?? '').includes(`${n}月`) && !/正在查/.test(document.querySelector('.alm-teaser').textContent), Number(nm.slice(5)));
+  assert(true, `${name}: 免费：翻到 ${nm}，预告换成下个月`);
+  await noMemberOnly(page, `${name}: 免费下个月`);
+  if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-free-pick.png`, fullPage: true });
+  // 婚嫁：选好双方生肖才出预告
+  await page.goto(base + `/#/pick?e=jiaqu&m=${month}`);
+  await page.waitForSelector('select[aria-label="女方生肖"]');
+  await page.selectOption('select[aria-label="女方生肖"]', '子');
+  await page.selectOption('select[aria-label="男方生肖"]', '寅');
+  await page.waitForFunction(() => /已按双方的生肖算/.test(document.querySelector('.alm-teaser')?.textContent ?? ''));
+  assert(true, `${name}: 免费：婚嫁选好双方生肖，预告按双方生肖算`);
+  await noMemberOnly(page, `${name}: 免费婚嫁`);
+  // 分享落地页：会员复制明天的出行链接，免费打开看分享人的结论，自己仍看不到逐日等级与依据
+  if (!memberBase) { console.log('note -', name, ': 没给会员地址，跳过分享落地页'); return; }
+  const tomorrow = ymdSh(new Date(Date.now() + 864e5));
+  await page.goto(memberBase + `/#/pick?e=chuxing&m=${tomorrow.slice(0, 7)}&d=${tomorrow}`);
+  await page.waitForSelector('.alm-verdict');
+  await page.getByRole('button', { name: '复制链接', exact: true }).last().click();
+  await page.waitForFunction(() => window.__clip.some((t) => /[#&?]s=/.test(t)));
+  const link = await page.evaluate(() => window.__clip.filter((t) => /[#&?]s=/.test(t)).at(-1));
+  await page.goto(link.replace(/^https?:\/\/[^/#]+/, base));
+  await page.waitForSelector('.alm-snap .seal');
+  const snap = await page.textContent('.alm-snap');
+  assert(/有人分享给你的日子/.test(snap) && /出行/.test(snap), `${name}: 免费打开分享链接：先看到分享的那天和结论`);
+  assert((await count(page, '.alm-lock')) === 1, `${name}: 免费落地页仍有开通卡`);
+  await noMemberOnly(page, `${name}: 免费落地页`);
+  if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-free-landing.png` });
+}
+
 (async () => {
+  const mode = await fetch(base + '/api/entitlement').then((r) => r.json()).then((j) => j.status).catch(() => 'member');
+  console.log(`# 服务器会员状态：${mode}`);
   const browser = await chromium.launch();
   for (const [name, ctxOpts] of [['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }]]) {
     const ctx = await browser.newContext({ ...ctxOpts, timezoneId: 'Asia/Shanghai' }); // 第六轮 O-06：固定东八区，等级不随机器所在地变
+    // 复制文字、复制链接读进 window.__clip（免费那条路用）
+    await ctx.addInitScript(() => { window.__clip = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__clip.push(t); }, write: async (items) => { for (const it of items) window.__clip.push(await (await it.getType('text/plain')).text()); } }, configurable: true }); navigator.canShare = () => false; });
     const page = await ctx.newPage();
     // 断言写死 2026-12 的候选：把「今天」定在 2026-11-30，已过去的日子不当候选（第二轮试用）不影响这些断言
-    await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
+    if (mode !== 'free') await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(base + '/#/today?d=2026-12-06');
@@ -42,6 +133,12 @@ async function selectedState(page) {
     await page.waitForSelector('.zl-hours .zl-say', { state: 'attached' });
     assert((await page.$$('.zl-hours .zl-say')).length === 12, `${name}: 「为什么」12 个时辰各一句`);
     await page.screenshot({ path: `${shots}/${name}-today.png`, fullPage: name === 'desktop' });
+    if (mode === 'free') {
+      await freeFlow(page, name);
+      assert(errors.length === 0, `${name}: 页面无脚本错误 ${errors.join(' | ')}`);
+      await ctx.close();
+      continue;
+    }
     await page.goto(base + '/#/pick?e=banjia&m=2027-12'); // 1.34.0（D-0031）：2026-12 叠讲究后只剩 1 天，改看 2027-12（跨年到 2028-01）
     await page.reload();
     // D-0021 第 21 点：「我家」没填也先给通用结论，顶上提示「填了更准」；填好（虚构：1985-06-12 生、大门朝西）保存后按你家重算

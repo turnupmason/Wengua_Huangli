@@ -1227,7 +1227,7 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
   if (zhi === '子' && date) {
     const d = new Date(`${date}T12:00:00Z`);
     const p = new Date(d.getTime() - 86_400_000);
-    return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日23点到${d.getUTCMonth() + 1}月${d.getUTCDate()}日1点`, night: true };
+    return { span: `${p.getUTCMonth() + 1}月${p.getUTCDate()}日 23 点到 ${d.getUTCMonth() + 1}月${d.getUTCDate()}日 1 点`, night: true };
   }
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
   return { span: range.replace(/^0/, '').replace(/–0/, '–').replace(/(\d)点/, '$1 点'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
@@ -1625,7 +1625,7 @@ export function hourText(hour: string, date: string, ev?: string): string {
   const h = hour.replace(/時/g, '时').replace(/點/g, '点');
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
   if (zhi === '午' && noonNote(ev) && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
-  return zhi === '子' && !/日23点/.test(h) ? `${h}（${hourSpan('子', '', date).span}）` : h;
+  return zhi === '子' && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}）` : h;
 }
 
 /**
