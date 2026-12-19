@@ -33,7 +33,7 @@ describe('today#1（N1）、Kelly：做寿材专用的理由不拿来说别的�
     const c = plainXz('寿命建破魁罡年（今年午年逢本命起「黄泉」，《剋择讲义》大忌开生坟、合寿木）', true, false, o);
     expect(a).toBe('今年小美的岁数逢「上马杀」，老书说大忌做寿材');
     expect(b).toBe('这天犯做寿材的老忌讳（和小美的出生年相冲、箭刃），只一部老书这样说，所以差一些');
-    expect(c).toBe('今年是小美的「黄泉」年（寿命建破魁罡年），老书说大忌做寿材、修生基');
+    expect(c).toBe('今年对小美来说是老书说的凶年（叫「黄泉」），大忌做寿材、修生基'); // 第八轮三 G1：去术语
     for (const t of [a, b, c]) expect(t).not.toMatch(BOOK);
   });
   it('今日页「我家」那一行列事用 showLabel（同顶上「做寿材」，today#8 N2）', () => {
@@ -89,11 +89,11 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
     const own = smallOwn({ titou: '平', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, '阿凯');
     expect(own).toEqual({ ids: ['titou'], who: '阿凯' });
     const t = smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true, own });
-    expect(t).toBe('理发按阿凯的出生年不宜；洗澡、看病别的古书另说不宜（不是月忌）；考试也不宜；真有病照常看医生');
+    expect(t).toBe('理发按阿凯的出生年不宜；洗澡、看病另有老书说这天不宜（不是月忌）；考试也不宜；真有病照常看医生'); // 第八轮三 today#6
   });
   it('没有按人另算的照旧', () => {
     expect(smallOwn({ titou: '凶' }, { titou: '凶' }, '阿凯')).toBeUndefined();
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（别的古书另说，不是月忌）；真有病照常看医生');
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜，不是月忌）；真有病照常看医生'); // 第八轮三 today#6
   });
   it('页面总评、今日分享同一份', () => {
     expect(src('src/ui/common.tsx')).toMatch(/own: event === 'all' && zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/);

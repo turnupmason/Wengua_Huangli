@@ -57,7 +57,8 @@ export function hehunWhen(plan: HehunResult['plan'], found?: HunFound): string[]
   if (found?.days.length) return [`宜婚的日子（选日子 › 婚嫁里最近的）：${say(found.days)}`];
   if (found?.flat.length) return [`往后三年没有上吉、次吉的日子；最近「平」的日子：${say(found.flat)}`];
   if (found) return [];
-  return plan.best.length ? [`${HUN_BEST}（未一天天核对）：${plan.best.slice(0, 2).join('；')}`] : [];
+  // 第八轮三 H1：先说最近能办的（比书上大利月早），和页面同一个次序
+  return [...(plan.soon.length ? [`最近能办的月份（未一天天核对）：${plan.soon.join('；')}`] : []), ...(plan.best.length ? [`${HUN_BEST}（未一天天核对）：${plan.best.slice(0, 2).join('；')}`] : [])];
 }
 /** 节气月（立春起为 1；交节当天按新月，与选日子同口径）。 */
 const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
@@ -284,10 +285,11 @@ export default function HehunTool() {
             sub: monthSay(d),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
-          const bookRows = [...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
+          // 第八轮三 H1（k11、x1）：先列最近能办的（p.soon，比书上大利月还早的），不让人以为要等到书上那一年；和会员列 2027 年的日子对得上
+          const bookRows = [...p.soon.map((x, i) => [x, p.soonAt[i], '最近能办'] as const), ...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
             return {
-              tone: (tag === '大利月' ? 'ji' : 'ping') as Tone, tag,
+              tone: (tag === '也可以' ? 'ping' : 'ji') as Tone, tag,
               main,
               sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?这一年降一等，原本上吉、次吉的日子仍可办/, '')}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}`}>看这个月的日子</a></>}</>,
             };
@@ -298,12 +300,12 @@ export default function HehunTool() {
           const moreDays = f ? list.slice(HUN_ENOUGH, 12).map(dayRow) : [];
           const planHead = checking
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
-            : !f ? '按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看'
+            : !f ? `${p.soon.length ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看`
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? '按两人的生肖一天天细看，从这个月起三年里只找到这一天上吉、次吉（和「选日子 › 婚嫁」从这个月往后看是同一段）：'
             : f.days.length ? '按两人的生肖一天天细看，最近的上吉、次吉日子：'
             : `合婚看的是两人合不合，婚期另要一天天挑：从这个月起三年（和「选日子 › 婚嫁」从这个月往后看是同一段）没有上吉、次吉的日子——婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
-          const firstAt = (list[0]?.date ?? p.bestAt[0] ?? '').slice(0, 7);
+          const firstAt = (list[0]?.date ?? (f ? undefined : p.soonAt[0]) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
             <section className="dj-plan">
               {!married && <h3 className="dj-h">宜婚的日子</h3> /* 已婚时外面折叠的标题已说「按老法推的婚期」 */}
@@ -328,7 +330,7 @@ export default function HehunTool() {
             {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
             <Todo
               items={[
-                ...(married ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
+                ...(married ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : p.soon.length ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 tidy('想看得更细，请懂行的先生看两人完整的八字，看各自最需要哪种五行。'),
               ]}

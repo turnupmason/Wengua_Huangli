@@ -1,5 +1,5 @@
 /** 第六轮规则组（D-0023）：F 区等说法、排序的单元测试（等级规则见 tests/rule-1270.test.ts）。 */
-import { NO_HOUR_WHY, answerFree, answerMember, answerOften, basisOf, eventMonth, leafOf, oftenOf, teaserOf, tzFnOf, type Tz } from '../server/almanac';
+import { NO_HOUR_WHY, answerFree, answerMember, answerOften, basisOf, eventMonth, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf, type Tz } from '../server/almanac';
 import { judge } from '../server/yuxiaji';
 import { tuiYiBu, tierOf, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacZonghe } from '../src/domain/almanacShared';
 import { EVENT_PLAIN } from '../src/domain/eventPlain';
@@ -145,7 +145,7 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
   });
   it('常看的几件、免费预告、出日课（同一 eventMonth）、依据页（tz 分钟）同一个判定；撕页宜栏照书按北京日期（第七轮 C1）', () => {
     expect(leafOf('2027-01-05').yi.some((x) => x.startsWith('开业'))).toBe(false);
-    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).body).toEqual(leafOf('2027-01-05'));
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-01-05&tzn=America/Los_Angeles')).body).toEqual(leafAnswer('2027-01-05')); // 第八轮三 today#6：接口另带 smallWhy
     expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], LA).days[0].tiers[0]).toEqual({ tier: '上吉', tzDiff: { bj: '平', hours: '7–11 点' } });
     expect(oftenOf('2027-01-05', 1, [{ e: 'kaiye' }]).days[0].tiers[0]).toEqual({ tier: '平', none: true });
     expect(teaserOf('2027-01', 'kaiye', undefined, '2027-01-01', undefined, LA).best?.date).toBe('2027-01-05');

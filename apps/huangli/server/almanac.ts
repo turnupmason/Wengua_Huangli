@@ -76,6 +76,34 @@ const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? sh
 
 // ---------------------------------------------------------------- 免费
 
+/**
+ * 第八轮三 today#6（k12、k16、z8、x2）：月忌日等理发、洗澡、看病合看是凶时，说出是逢哪个凶日，不只说「别的古书另说不宜」。
+ * 《协纪辨方书》卷十各神煞「忌」里点名这件事的（docs/sources/data/B007-sun-j10-11.json；同一条的别名只列头一个），
+ * 只在《协纪》这一票这天确实说忌时才取；臞仙那一票说凶的取它的凶日名（河魁、天罡、受死、四废）。只是说明，等级不变。
+ */
+const SHEN_SMALL: Partial<Record<EventId, string[]>> = {
+  titou: ['月建', '月破', '劫煞', '灾煞', '月刑', '月厌'],
+  muyu: ['伏社'],
+  qiuyi: ['月建', '劫煞', '灾煞', '月刑', '月害', '月厌', '平日', '死神', '收日', '满日', '大时', '游祸', '天吏', '死气', '四废', '五墓', '往亡', '气往亡'],
+};
+const SHEN_ALIAS: Record<string, string> = { 小时: '月建', 土府: '月建', 大败: '大时', 咸池: '大时', 致死: '天吏' };
+const QUXIAN_BAD = ['河魁', '天罡', '受死', '四废'];
+/** 撕页接口给的（leafOf 加 smallWhy；leafOf 本身照基线不变）。 */
+export function leafAnswer(date: string, zhu?: Zhu): AlmanacLeafData {
+  const l = leafOf(date, zhu);
+  const w = smallWhyOf(date, l.tiers ?? {}, dayFacts(date));
+  return Object.keys(w).length ? { ...l, smallWhy: w } : l;
+}
+export function smallWhyOf(date: string, tiers: Partial<Record<EventId, ZongTier>>, f: DayFacts): Partial<Record<EventId, string[]>> {
+  return Object.fromEntries((['titou', 'muyu', 'qiuyi'] as const).flatMap((id) => {
+    if (!/凶/.test(tiers[id] ?? '')) return [];
+    const books = duizhaoOf(date, id, f).books;
+    const xj = books.find((b) => b.id === 'xieji');
+    const qx = (books.find((b) => b.id === 'quxian')?.grade ?? '').replace(/（.*/, '');
+    const names = [...new Set([...(xj?.verdict === '忌' ? xj.xiongshen.map((x) => SHEN_ALIAS[x] ?? x).filter((x) => SHEN_SMALL[id]!.includes(x)) : []), ...(QUXIAN_BAD.includes(qx) ? [qx] : [])])].slice(0, 2);
+    return names.length ? [[id, names]] : [];
+  }));
+}
 /** zhu（会员、填了「我家」资料时）：宜忌按事主生年与住宅坐山重算（D-0011 Y9）。 */
 /** 第七轮 C1（x18）：撕页的宜忌、等级照书按北京日期，不随设备时区变（宜栏在洛杉矶列 46 项、北京只有祈福是错的）；海外按当地钟点的等级只在选日子、常看里，并另说一句。 */
 export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
@@ -698,7 +726,7 @@ export function answerFree(path: string, params: URLSearchParams, now = new Date
   if (path === '/api/almanac/day') {
     const d = params.get('d');
     const tz = tzFnOf(params.get('tzn'));
-    return validDay(d) && tz !== null ? { status: 200, body: leafOf(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
+    return validDay(d) && tz !== null ? { status: 200, body: leafAnswer(d), cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
   if (path === '/api/almanac/ziliao') {
     const d = params.get('d');
@@ -868,7 +896,7 @@ export function answerMember(body: unknown): Answer {
   }
   if (body.kind === 'leaf') {
     if (!validDay(body.date) || !zhu) return { status: 400, body: { error: 'bad-request' } };
-    return { status: 200, body: leafOf(body.date, zhu) };
+    return { status: 200, body: leafAnswer(body.date, zhu) };
   }
   if (body.kind === 'shan') {
     const { shan, jian = '', months } = body;

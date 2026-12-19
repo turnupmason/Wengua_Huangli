@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
+import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
 import { isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { fetchTeaser, zhuWire } from '../src/services/api';
 import { pickDefaults } from '../src/services/pickArgs';
@@ -342,8 +342,9 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
   it('宜忌照书按北京日期，不随时区变（今日页撕页、会员按我家的撕页）', () => {
     for (const d of ['2027-01-05', '2027-02-04', '2027-01-16'])
       for (const z of Object.values(ZONES)) {
-        expect(answerFree('/api/almanac/day', new URLSearchParams({ d, tzn: z })).body).toEqual(leafOf(d));
-        expect(answerMember({ kind: 'leaf', date: d, zhu: { gz: '戊寅' }, tzn: z }).body).toEqual(leafOf(d, { gz: '戊寅' }));
+        // 第八轮三 today#6：接口给的撕页另带 smallWhy（leafAnswer＝leafOf＋说明），比的仍是不随时区变
+        expect(answerFree('/api/almanac/day', new URLSearchParams({ d, tzn: z })).body).toEqual(leafAnswer(d));
+        expect(answerMember({ kind: 'leaf', date: d, zhu: { gz: '戊寅' }, tzn: z }).body).toEqual(leafAnswer(d, { gz: '戊寅' }));
       }
     // 1.36.0：祈福还愿按合看（凶）不进宜栏，这天北京宜栏空
     expect(leafOf('2027-01-05').yi).toEqual([]);

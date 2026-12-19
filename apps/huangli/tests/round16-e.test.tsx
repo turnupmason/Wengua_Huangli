@@ -230,7 +230,8 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
     const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-11');
     expect(hehunWhen(r.plan, { days: [{ date: '2027-06-16', tier: '次吉' }], flat: [] })).toEqual(['宜婚的日子（选日子 › 婚嫁里最近的）：2027年6月16日（次吉）']);
-    expect(hehunWhen(r.plan)[0].startsWith(HUN_BEST)).toBe(true); // 取不到时给书里的月份
+    expect(hehunWhen(r.plan).some((x) => x.startsWith(HUN_BEST))).toBe(true); // 取不到时给书里的月份
+    expect(hehunWhen(r.plan)[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/); // 第八轮三 H1：先说最近能办的
   });
   it('E-27：论日、论年页顶不印「不作医疗建议」', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).not.toMatch(/t\.id === 'riqi' \|\| t\.id === 'nianjing' \? 'yunqi'/);

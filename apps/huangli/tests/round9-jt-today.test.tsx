@@ -114,7 +114,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：丈夫主事的大事另挑日子/); // 第八轮三 A3
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
   });
@@ -227,7 +227,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病别的古书另说不宜（不是月忌）/ /* 第八轮 D7 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
+    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）/ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {

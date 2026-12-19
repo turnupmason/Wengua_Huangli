@@ -68,7 +68,7 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     const s = dayShareLines(o);
     expect(s.heedCodes.split('.')).toContain('gm');
     expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日'))).toBe(false);
-    expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
+    expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁照常']); // 第八轮三 A5：不说「不降级」
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
     expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月对新娘的父母稍有不利，已降一等', '今年是新娘（属马）的婚凶年，已降一等', '这天和新郎（属鼠）生肖相害，已降一等']);

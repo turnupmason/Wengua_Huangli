@@ -33,7 +33,21 @@ const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.start
 /** 第五轮 A-05：婚嫁已按新人「太岁冲……降一等」，「我家」那条「太岁冲本命（只提醒，不降等）」不再另印。 */
 /** 第六轮 G-19：嫁娶已按「太岁冲新人」降一等写在不利里，留意里《选择求真》那一句不再重说。 */
 // 第三次回归 t2 附带：妨翁姑／父母、刑新人在降等理由里已列的，「留意」不再说（hunSaid，和选日子详情、分享同一口径）
-const tsCauDup = (x: string, d: Pick<Judged, 'zonghe'>) => (/^\S年太岁冲(女方|男方)本命/.test(x) && !!d.zonghe?.why.some((w) => /太岁冲\S+的生肖.*降一等$/.test(w))) || hunSaid(x, d.zonghe?.why ?? []);
+/**
+ * 第八轮三 A1（finA pro#5）：服务器 why、cautions 里带「《剋择讲义》：」前缀的回头贡杀「只差一字」原话（b050Ming 的 notes，属X的女主人／事主），
+ * 卡上、核对单已由 nv60Notes 从 xz.notes 合进「时辰不要选…」那一句的，不再另列原话（同一个时辰说两遍，还把新娘叫「女主人」）。
+ */
+const HT_ANY = /^(?:《剋择讲义》：)?年月日已有\S+?，属(.)的(\S+?)回头贡杀只差一字：时辰勿取(\S)时(?:（只提醒）)?。?$/;
+// 同一个时辰已由《剋择讲义》六十女那条（cautions，「丁丑女回头贡杀——时辰勿取寅时」）或 xz.notes 的同一条说过的才算重复
+export const htDup = (x: string, d: Pick<Judged, 'zonghe'> & { cautions?: string[] }) => {
+  const m = HT_ANY.exec(x);
+  return !!m && [...(d.zonghe?.xz?.notes ?? []), ...(d.cautions ?? [])].some((n) => n !== x && (HT_ANY.exec(n)?.[3] === m[3] || (n.startsWith('《剋择讲义》六十女：') && n.includes(`时辰勿取${m[3]}时`))));
+};
+/** 候选池里去掉重复的回头贡杀原话（A1；没有重复的原样返回，不换对象）。 */
+const htClean = <T extends Pick<Judged, 'zonghe' | 'cautions'>>(d: T): T => (d.cautions.some((x) => htDup(x, d)) || d.zonghe?.why.some((w) => htDup(w, d)) ? { ...d, cautions: d.cautions.filter((x) => !htDup(x, d)), ...(d.zonghe ? { zonghe: { ...d.zonghe, why: d.zonghe.why.filter((w) => !htDup(w, d)) } } : {}) } : d);
+/** plainZonghe 之前去掉已合进一句的回头贡杀原话（A1）。 */
+const pzOf = (d: Pick<Judged, 'zonghe' | 'cautions'>) => d.zonghe && plainZonghe({ ...d.zonghe, why: d.zonghe.why.filter((w) => !htDup(w, d)) });
+const tsCauDup = (x: string, d: Pick<Judged, 'zonghe' | 'cautions'>) => (/^\S年太岁冲(女方|男方)本命/.test(x) && !!d.zonghe?.why.some((w) => /太岁冲\S+的生肖.*降一等$/.test(w))) || hunSaid(x, d.zonghe?.why ?? []) || htDup(x, d);
 const tsDup = (x: string, d: Pick<Judged, 'zonghe'>) => /^太岁\S冲本命/.test(x) && !!d.zonghe?.why.some((w) => /太岁冲\S+的生肖.*降一等$/.test(w));
 /**
  * 坐山、主命那几条写明是谁（第四轮 G-03、G-10、G-11）：不再统一冠「宅主、朝向」「房子坐山、主事人」，
@@ -144,7 +158,7 @@ export function sortCautions(cs: string[], dead = false, nv = '新娘'): { main:
  * 第八轮二轮 pro#5（F12、T6.2、新-2）：xz.notes 里《剋择讲义》六十女、回头贡杀「只差一字」那几条（安床、入宅、装修……的卡和核对单）
  * 同嫁娶卡合成一句白话（sortCautions）；同一个时辰只说一次。回头贡杀不是女方的（事主），另说一句按谁的生肖。
  */
-const HT_RE = /^年月日已有\S+?，属(.)的(\S+?)回头贡杀只差一字：时辰勿取(\S)时$/;
+const HT_RE = /^(?:《剋择讲义》：)?年月日已有\S+?，属(.)的(\S+?)回头贡杀只差一字：时辰勿取(\S)时(?:（只提醒）)?$/; // 第八轮三 A1：带书名前缀的也认
 export function nv60Notes(notes: string[], nv: string, zhu = '主事人'): string[] {
   const six = notes.filter((x) => x.startsWith('《剋择讲义》六十女：') || HT_RE.test(x));
   if (!six.length) return notes;
@@ -1360,7 +1374,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   const xph = (d: Judged) => (grave ? [] : xphOf(c, it.id, it.ruleEvent, d.ganzhi[1], d.zonghe?.xz?.good));
   // 1.27.0（D-0023 第 5 点，A-13）：入宅等日课不再隐去冲家里人的日子——冲主事的那位服务器已判不宜（不会是候选），冲另一位只提醒、照列并标冲谁
   const chongNew = (d: Judged) => c.type === 'marriage' && chongNewlywed(it.id, d.ganzhi, couple);
-  const pool = (days ?? []).filter((d) => !chongNew(d));
+  const pool = (days ?? []).filter((d) => !chongNew(d)).map(htClean); // 第八轮三 A1：最吉卡「要留意」也不再列重复的回头贡杀原话
   // 1.23.0（G-28）：安葬同一等级里，《永吉》该山本月列入的排前（不改等级）
   const yj = (d: Judged) => (grave && shanDays?.days[d.date]?.anzang ? 1 : 0);
   // 1.27.0（D-0023 第 10 点）：家有孕妇，这个月胎神在床的，安床同一等级里排后、不当最吉（不改等级）
@@ -1404,7 +1418,10 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   const good0 = sink(toWed ? wedOrder(pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)), toWed) : urgent || byNear ? nearOrder(pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)), urgent, c.type !== 'baobao', today) : pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)).sort(compareWith(prefer))); // 1.27.0（D-0023 第 2 点）：这件事的时段里没有能用时辰的不当候选
   // 第五轮裁决 37（G-07）：后一件的候选只列前一件定的日子之后的；第六轮 G-72：先定了后面的，前面的只列它之前的；D-0023 第 15 点：宝宝最多看到满月、百日后 30 天。已定的那天照列
   const inRange = (d: Pick<Judged, 'date'>) => afterBound(d.date, bound) && beforeCap(d.date, cap);
-  const inBound = (d: Pick<Judged, 'date'>) => inRange(d) || (d.date === choice.date && !choice.custom);
+  // 第八轮三 A2（finA pro#10）：婚期没定、暂按嫁娶最近的好日子往前排时，暂按的那天和以后的不当纳采候选（不挂「最好」、不能直接定）；前面一天都没有时照旧列
+  const guessCut = !!toWed?.guess && pool.some((d) => d.date >= today && isGood(d) && !noHourDay(d) && inRange(d) && beforeCap(d.date, toWed));
+  const inBound = (d: Pick<Judged, 'date'>) => (inRange(d) && (!guessCut || beforeCap(d.date, toWed))) || (d.date === choice.date && !choice.custom);
+  const guessN = guessCut ? pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d) && inRange(d) && !beforeCap(d.date, toWed) && d.date !== choice.date).length : 0;
   // D-0023 第 15 点：宝宝日课没填生日，不给通用的日子，先请填生日
   const good = toWed ? sink(wedOrder(good0.filter(inBound), toWed)) : good0.filter(inBound);
   const cut = good0.filter((d) => !afterBound(d.date, bound) && d.date !== choice.date).length;
@@ -1549,7 +1566,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   const [peek, setPeek] = useState('');
   // peek：「最该避开的一天」不是候选，点了在最吉卡下面摊开这一天（只看，不能定）
   const dayCard = (d: Judged, acts = true, fold = false, peeking = false) => {
-    const zh = d.zonghe && plainZonghe(d.zonghe);
+    const zh = pzOf(d);
     const xz = d.zonghe?.xz;
     const cau = sortCautions(d.cautions.filter(shown).filter((x) => !tsCauDup(x, d)), !!zhu?.wang /* 第八轮 R10：丧事日课的出殡也认（原来只认安葬，假设句留在出殡卡上） */, c.type === 'marriage' ? '新娘' : '女主人');
     // 第七轮 k4：卡头已写「这天冲宅主（属X）」的，留意里同一句不再说
@@ -1745,6 +1762,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列`}
             {cut > 0 && `；${sameLow ? '和' : '早于'}${near && good.length > 1 ? '它' /* 前半句已说过是哪一件 */ : bound!.label}${sameLow ? `同一天${cut > 1 ? '和更早' : ''}` : ''}的 ${cut} 天不列${sameLow ? '（这两件不在同一天办）' : ''}`}
             {/* 第七轮 k9：已定的日子本身晚于后一项（自定了更早的后一项）照列，说清，不和「晚于……不列」打架 */}
+            {guessN > 0 && `；${good.length > 1 ? '' : `婚期还没定，先按${toWed!.label}往前排，`}和它同一天${guessN > 1 ? '和更晚' : ''}的 ${guessN} 天不列（纳采在婚期之前办）` /* 第八轮三 A2 */}
             {cutHigh > 0 && !babyGone && `；${sameHigh ? `和${cap!.label}同一天${cutHigh > 1 ? '和更晚' : ''}` : `晚于${cap!.label}`}的${choice.date && !beforeCap(choice.date, cap) ? `其余 ${cutHigh} 天不列（已定的${md(choice.date)}也晚于它，照列；按理${it.label.replace(/（.*?）/g, '')}要在前面，见下面的先后提醒）` : ` ${cutHigh} 天不列${sameHigh ? '（这两件不在同一天办）' : ''}`}`}
             {good.length > 0 && '。'}
             {good.length === 0 && (babyGone ? `。${cap!.label}早就过了，这一项没有能排的日子（宝宝日课只排满月、百日前后的日子）。` /* fix16 C1-14 */ : cut > 0 || cutHigh > 0 ? `。这几个月的候选都${cut > 0 ? `早于${bound!.label}` : `晚于${cap!.label}`}，请${cut > 0 ? '往后看' : '改前后的日子'}。` : `。${noCandWhy(days, today, { ...place, later: !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') ? next : null, nextDown })}`)}
@@ -1911,7 +1929,7 @@ function OtherDay({ it, date, days, couple, zhu, from }: { it: KeItemDef; date: 
 }
 function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT, event, couple, zhu, label }: { onClose: () => void; choose: (day: Judged) => void; selected?: string; label: string; a: Judged; b: Judged; xph: (d: Judged) => string[]; others: { it: KeItemDef; days: Judged[] | null; zhu?: Zhu; from?: { date: string; label: string } }[]; shown: (c: string) => boolean; tx: (s: string) => string; xzT: (x: string, date: string) => string; event: EventId; couple: Couple | null; zhu?: Zhu }) {
   const linesOf = (d: Judged): { lines: [Mark, string][]; minnan: string[] } => {
-    const zh = d.zonghe && plainZonghe(d.zonghe);
+    const zh = pzOf(d);
     const xz = d.zonghe?.xz;
     const cau = sortCautions(d.cautions.filter(shown).filter((x) => !tsCauDup(x, d)), !!zhu?.wang, event === 'jiaqu' || event === 'dinghun' ? '新娘' : '女主人');
     // 第六轮 G-17：吉神已在综合评级里说过的（月德合等），《玉匣记》那一条不再说一遍（同候选卡）
@@ -2374,7 +2392,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                         {siZhuClash(it.date, normHour(it.hour)) && <p>{tidy(siZhuClash(it.date, normHour(it.hour)))}</p>}
                         {(() => {
                           const who = chongWho(cpl, it.itemId, j.ganzhi);
-                          const zh = j.zonghe && plainZonghe(j.zonghe);
+                          const zh = pzOf(j);
                           const heed = cau.main.map(heidaoFor(j, genericHei(j))).map((x) => homeSay(doorSay(bjLocal(x, it.date, zone), grave ? undefined : v.shan?.shan, isShop(c.type)), home).replace(/（填了过世的人的生日会自动算进去）/g, '') /* 第八轮二轮 pro#11：单子上不印操作说明 */);
                           const heiM = heed.some((x) => x.startsWith('按通用说法是黑道日，「'));
                           // 第六轮 G-44：婚嫁的纳采、安床，太岁冲新人只提醒，写明嫁娶那一项另降一等

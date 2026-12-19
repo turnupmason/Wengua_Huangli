@@ -411,6 +411,8 @@ export interface AlmanacLeafData {
   xzWhyBy?: Partial<Record<EventId, string[]>>;
   /** 1.30.0（D-0026 第 4 条）：这天有日食、月食时的一句（「这天有月全食（北京能看见）」）。 */
   eclipse?: string;
+  /** 第八轮三 today#6：理发、洗澡、看病这天合看是凶时，书上点了名的凶日（《协纪》卷十忌这件事的神煞、臞仙的凶日名），总评说「逢××」；只是说明，不改等级。 */
+  smallWhy?: Partial<Record<EventId, string[]>>;
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */

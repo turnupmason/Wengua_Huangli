@@ -81,7 +81,7 @@ describe('D7 总评小事说法', () => {
     expect(smallSay(all, { yueji: true })).not.toMatch(/另有原因/);
   });
   it('杨公忌小事不宜：说是别的古书另说的', () => {
-    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yang: true })).toMatch(/理发这天别的古书另说不宜/);
+    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yang: true })).toMatch(/理发另有老书说这天不宜/); // 第八轮三 today#6：不再「别的古书另说」
   });
 });
 

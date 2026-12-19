@@ -16,6 +16,7 @@ import { pickDefaults } from '../../../services/pickArgs';
 import { AlmanacLocked, fetchBasis, fetchZiliao } from '../../../services/api';
 import { hoursLine } from '../../../domain/share';
 import { bannedHours, hourWindow } from '../../../domain/hourSay';
+import { hoursFor } from '../../TodayView';
 
 type F = { date: string; time: string; fang: '' | Fang };
 const HH: Record<string, string> = { 黄道: '黄道日，宜出行', 黑道: '黑道日，不宜出行', 可用: '可以出行', 不当: '不宜出行' };
@@ -95,7 +96,7 @@ export default function ChuxingTool() {
     const a = pickDefaults('chuxing', jia, nowParts().date);
     fetchBasis(d, 'chuxing', a.couple, a.zhu)
       .then((b) => ({ line: hoursLine(b.hours, bannedHours(b.judged?.cautions), win, 'chuxing') }))
-      .catch((e) => (e instanceof AlmanacLocked ? fetchZiliao(d).then((z) => ({ line: hoursLine(z.hours, undefined, win, 'chuxing'), today: true as const })) : {}))
+      .catch((e) => (e instanceof AlmanacLocked ? fetchZiliao(d).then((z) => ({ line: hoursLine(hoursFor(z.hours, jia).hours /* 第八轮三 H4（z3）：和今日页同一做法，去掉冲「我家」主事人的时辰 */, undefined, win, 'chuxing'), today: true as const })) : {}))
       .catch(() => ({}))
       .then((x) => { if (live) setHl({ date: d, ...x }); });
     return () => { live = false; };
