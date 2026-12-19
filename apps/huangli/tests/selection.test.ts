@@ -41,6 +41,18 @@ describe('跨月详情错位（月历、列表、详情、分享指向同一天�
     expect(selectionForMonth('2026-12', { marking: false, candidates: [], today: '2026-12-06' })).toBe('2026-12-06');
     expect(selectionForMonth('2027-02', { marking: false, candidates: [], today: '2026-12-06' })).toBe('2027-02-01');
   });
+  it('支持范围的首月从 19 日开始，不默认读取 2 月 1 日', () => {
+    const opts = { marking: false, candidates: [], today: '2026-12-06' };
+    expect(selectionForMonth('1901-02', opts)).toBe('1901-02-19');
+    expect(selectionForMonth('1901-02', { ...opts, today: '1901-02-20' })).toBe('1901-02-20');
+    expect(selectionForMonth('1901-02', { ...opts, marking: true, candidates: ['1901-02-02', '1901-02-20'] })).toBe('1901-02-20');
+  });
+  it('坏日期保留有效月，跨月提示与无效日期分开，闰日正常还原', () => {
+    expect(parseRoute('#/pick?m=2027-01&d=2027-02-30')).toMatchObject({ bad: '2027-02-30', pick: { month: '2027-01', date: null } });
+    expect(parseRoute('#/pick?m=2027-02&d=2027-01-15')).toMatchObject({ outsideMonth: '2027-01-15', pick: { month: '2027-02', date: null } });
+    expect(parseRoute('#/pick?m=2027-13&d=2028-02-29')).toMatchObject({ bad: '2027-13', pick: { month: '2028-02', date: '2028-02-29' } });
+    expect(parseRoute('#/pick?d=2028-02-29')).not.toHaveProperty('outsideMonth');
+  });
   it('链接可分享：地址与选中状态互相还原', () => {
     const r = { event: 'jiaqu' as const, month: '2027-03', date: '2027-03-10', bride: '子', groom: '寅' };
     const back = parseRoute(pickHash(r), '2026-12-06');

@@ -122,17 +122,19 @@ function dayHint(mode: string): Plugin {
           try {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             if (navigator.onLine === false) return;
-            if (location.hash.split('?')[0] === '#/pick') {
+            var path = location.hash.split('?')[0];
+            var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
+            files.forEach(function (file) {
+              var link = document.createElement('link');
+              link.rel = 'modulepreload';
+              link.crossOrigin = 'anonymous';
+              link.href = file;
+              document.head.appendChild(link);
+            });
+            if (path === '#/pick') {
               // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
               var q = new URLSearchParams(location.hash.split('?')[1]);
               var m = q.get('m'), date = q.get('d');
-              '__PICK_MODULES__'.forEach(function (file) {
-                var link = document.createElement('link');
-                link.rel = 'modulepreload';
-                link.crossOrigin = 'anonymous';
-                link.href = file;
-                document.head.appendChild(link);
-              });
               if (!m && date && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && new Date(date).toISOString().slice(0,10) === date) m = date.slice(0,7);
               if (!m && !date && !localStorage.getItem('${WHERE_KEY}')) {
                 var local = new Date();
@@ -205,17 +207,25 @@ const swAssets: Plugin = {
       const item = bundle[f];
       return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
     });
-    const pick = files.find(f => f.startsWith('assets/PickView-') && f.endsWith('.js'));
-    // 只追踪静态依赖。动态导入的节假日、分享图、账号等留到实际使用时。
-    const initial = new Set<string>();
-    function visit(file: string) {
-      const item = bundle[file];
-      if (!item || item.type !== 'chunk' || initial.has(file) || html.includes(file)) return;
-      initial.add(file);
-      item.imports.forEach(visit);
+    // 两条入口分别追踪静态依赖。动态导入的节假日、分享图等留到实际使用时。
+    function modulesFor(view: string) {
+      const initial = new Set<string>();
+      function visit(file: string) {
+        const item = bundle[file];
+        if (!item || item.type !== 'chunk' || initial.has(file) || html.includes(file)) return;
+        initial.add(file);
+        item.imports.forEach(visit);
+      }
+      const file = files.find(f => f.startsWith('assets/' + view + '-') && f.endsWith('.js'));
+      if (file) visit(file);
+      return [...initial];
     }
-    if (pick) visit(pick);
-    const entry = html.replace("'__PICK_MODULES__'", JSON.stringify(Array.from(initial, f => './' + f)));
+    const today = modulesFor('TodayView');
+    // 离线首开今日与拆包前一样，安装完成时就须可用。
+    for (const file of today) if (!core.includes(file)) core.push(file);
+    const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
+    const entry = html.replace("'__PICK_MODULES__'", paths(modulesFor('PickView')))
+      .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);

@@ -1407,7 +1407,7 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
  */
 const reload = () => location.reload();
 /** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { preload: () => void } {
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { preload: () => Promise<void> } {
   const subs = new Set<() => void>();
   let ready: ComponentType<P> | null = null;
   const make = () =>
@@ -1440,7 +1440,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
     const R = ready;
     return R ? <R {...props} /> : <L {...props} />;
   }
-  Retry.preload = () => void load().then((c) => (ready = c), () => {});
+  let pending: Promise<void> | undefined;
+  Retry.preload = () => {
+    if (ready) return Promise.resolve();
+    return pending ??= load().then((c) => { ready = c; }, () => { pending = undefined; });
+  };
   return Retry;
 }
 

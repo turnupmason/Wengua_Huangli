@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';
-import { App } from './ui/App';
+import { App, prepareFirstPage } from './ui/App';
 // 选日子和今日共享布局，保留既有样式层叠顺序。
 import './ui/pick.css';
 import './almanac.css';
@@ -55,8 +55,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 // 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
-if (!document.documentElement.dataset.styleFailed) createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+if (!document.documentElement.dataset.styleFailed) void prepareFirstPage().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

@@ -12,25 +12,44 @@ import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, t
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { ZoneSelect } from './common';
-import { RANGE_TEXT } from '../services/api';
+import { fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountSheet, ON_SITE, openAccount, type AccountReason } from './AccountSheet';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import type { PickRoute } from './PickView';
 import { afterFirstView } from '../services/startup';
-import { TodayView } from './TodayView';
 import { tidy } from './tidy';
 
 const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
-// 选日直达时尽早解析已下载的模块，其他路由不取。
-if (typeof location !== 'undefined' && location.hash.split('?')[0] === '#/pick') PickView.preload();
+const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
+
+// 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
+// 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
+export async function prepareFirstPage() {
+  const path = location.hash.split('?')[0];
+  const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
+  if (!view) return;
+  let timer: number | undefined;
+  try {
+    await Promise.race([view.preload(), new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+// 用户准备切到选日时同时取模块和公开月历。只按办事地的当前月份取，和正式进入走同一去重缓存。
+function preparePick() {
+  if (navigator.onLine === false || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  void PickView.preload();
+  void fetchMonth(nowClock().day.slice(0, 7)).catch(() => {});
+}
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -54,11 +73,12 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
     const e = q.get('e');
     const m = q.get('m');
     const month = isMonth(m) ? m! : isDay(d) ? d!.slice(0, 7) : today.slice(0, 7);
-    // 地址里的月份、日期查不到：回到本月，并说一声（第三轮 M-06：选日子静默跳回）
+    // 月份和日期独立校验。冲突时保留指定月，不把另一个月的日期当成已选日。
     const bad = m && !isMonth(m) ? m : d && !isDay(d) ? d : undefined;
     return {
       page: 'pick',
       ...(bad ? { bad } : {}),
+      ...(!bad && isDay(d) && !d!.startsWith(month) ? { outsideMonth: d! } : {}),
       pick: {
         event: e && EVENTS.has(e) ? (e as EventId) : 'all',
         month,
@@ -245,6 +265,10 @@ export function App() {
   useEffect(() => {
     const on = (e: HashChangeEvent) => {
       const next = parseRoute(location.hash);
+      if (next.page === 'pick') {
+        void PickView.preload();
+        void fetchMonth(next.pick.month).catch(() => {});
+      }
       const account = joinAsked();
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
         next.pick.restoreFocus = true;
@@ -318,8 +342,13 @@ export function App() {
         )}
       </header>
       <main className="app-main" id="main" tabIndex={-1}>
-        {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad, "」查不到，已回到本月。", RANGE_TEXT])}</p>}
-        {route.page === 'today' && <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />}
+        {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
+        {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
+        {route.page === 'today' && (
+          <Suspense fallback={<p className="alm-state" role="status">正在打开今日黄历…</p>}>
+            <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+          </Suspense>
+        )}
         {route.page === 'pick' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开选日子…</p>}>
             <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
@@ -371,7 +400,9 @@ function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
   return (
     <>
       {CHANNELS.map((c) => (
-        <a key={c.page} href={c.href} title={c.hint} aria-current={tab === c.page ? 'page' : undefined}>
+        <a key={c.page} href={c.href} title={c.hint}
+          {...(c.page === 'pick' && tab !== 'pick' ? { onPointerEnter: preparePick, onPointerDown: preparePick, onFocus: preparePick } : {})}
+          aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d={c.icon} />

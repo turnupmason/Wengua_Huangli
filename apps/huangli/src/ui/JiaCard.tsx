@@ -439,7 +439,7 @@ export const newSetSay = (name: string) => `「${name}」按当地时间排时�
  */
 /** need 'kid'：这件事只看孩子，填孩子的生日就行（第四轮 B-08）。event：摘要按这件事选的那一处写；fold：这件事不看房子，房子那一段收起来（B-14）。 */
 /** lite：今日页「填生日，看冲不冲你」打开的（第六轮 B-03）：还没有资料时先只露生日（一个人还有性别），其余收起。 */
-export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
+export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { deferForm?: boolean; need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
   const [jia, save] = useJia();
   const [store, update, memoryOnly] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
@@ -460,6 +460,8 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
   const ref = useRef<HTMLDetailsElement>(null);
   // fix16 D-10：卡片展开时下面已有「＋ 再加一套」，上面切换行那个不再放
   const [open, setOpen] = useState(false);
+  // 选日首屏只需摘要。第一次展开后不卸载，保留未保存内容和输入框内部的校验状态。
+  const [formMounted, setFormMounted] = useState(!deferForm);
   const [more, setMore] = useState(false);
   useEffect(() => {
     setMore(false);
@@ -522,6 +524,14 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
   const places = draft.places ?? [];
   const kids = draft.kids ?? [];
   const kidFirst = need === 'kid' && (event === 'titai' || event === 'manyue') && !adding && !more && !jia.kids?.length && kids.length <= 1;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !el || !kidFirst) return;
+    const birth = el.querySelector('input');
+    const bar = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
+    const save = el.querySelector('.alm-jia-ok');
+    if (birth && save && save.getBoundingClientRect().bottom > bar) birth.scrollIntoView?.({ block: 'center' });
+  }, [open, kidFirst]);
   const names = places.map((p) => p.name.trim());
   const elders = draft.elders ?? [];
   // 第五轮 B-23：加了一行却什么都没填的（孩子、长辈、另一处），保存时自动丢掉，不挡保存
@@ -648,14 +658,10 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
     {/* D-0021 第 21 点：没填也能先看通用结论，不再自动摊开挡在日历前面 */}
     <details ref={ref} className={`alm-jia${need ? ' is-need' : ''}`} onToggle={({ currentTarget }) => {
       setOpen(currentTarget.open);
-      if (currentTarget.open && kidFirst) {
-        const birth = currentTarget.querySelector('input');
-        const bar = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
-        const save = currentTarget.querySelector('.alm-jia-ok');
-        if (birth && save && save.getBoundingClientRect().bottom > bar) birth.scrollIntoView?.({ block: 'center' });
-      }
+      if (currentTarget.open) setFormMounted(true);
     }}>
-      <summary>
+      {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
+      <summary onClick={() => setFormMounted(true)}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
         <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (
@@ -676,7 +682,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         )}
         <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>
-      <div className="alm-jia-body">
+      {formMounted && <div className="alm-jia-body">
         {kidFirst ? (
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
@@ -966,7 +972,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
         </div>
         {!adding && <JiaIO editing={JSON.stringify(draft) !== JSON.stringify(jia) || !!Object.keys(birthIssues).length} />}
         </>}
-      </div>
+      </div>}
     </details>
     </BirthIssues.Provider>
   );
