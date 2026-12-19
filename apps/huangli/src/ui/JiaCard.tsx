@@ -13,7 +13,7 @@ import { createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, 
 import { hint } from './common';
 import { isNative } from '../services/native';
 import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, importJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, isSelfSet, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
+import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, isSelfSet, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
@@ -34,26 +34,45 @@ export function saveFile(text: string, name: string) {
 /** 本机记的一项（JSON 字符串）；读不到给 null。 */
 const localGet = (k: string): string | null => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return typeof v === 'string' && v ? v : null; } catch { return null; } };
 /** 换手机：导出、导入「我家」（fix16 D-13，x20）。导出的是本机文件，不上传；导入加在已有的几套后面。 */
-function JiaIO() {
-  const [store, update] = useJiaStore();
+function JiaIO({ editing }: { editing: boolean }) {
+  const editingRef = useRef(editing);
+  useLayoutEffect(() => { editingRef.current = editing; }, [editing]);
+  const [store] = useJiaStore();
   const [msg, setMsg] = useState('');
-  const doImport = (text?: string) => {
-    if (text === undefined) return;
-    const r = importJia(text, store);
-    if (r?.added) update(() => r.store);
-    // 第八轮二 today#10（x20-B5）：过世的人生日、坟坐山一起带过来；这台设备已填过的不覆盖
-    const dead = r ? ([['huangli.wang', r.wang], ['huangli.fen', r.fen]] as const).filter(([k, v]) => v && !localGet(k)) : [];
-    for (const [k, v] of dead) try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 私密窗口存不进去 */ }
-    setMsg(!r ? '这个文件不是「我家」导出的文件，没有导入。' : `导入 ${r.added} 套${r.same ? `；${r.same} 套和这台设备上的一样，没有重复加` : ''}${r.over ? `；${r.over} 套没加（最多 ${MAX_SETS} 套，先删去不用的再导入）` : ''}${dead.length ? `；${dead.map(([k]) => (k === 'huangli.wang' ? '过世的人的生日' : '坟的朝向')).join('、')}也已带过来` : ''}。`);
+  const doImport = (text: string) => {
+    if (editingRef.current) return setMsg('资料有改动，导入已暂停。请先保存，再重新选文件。');
+    const r = restoreJia(text);
+    if (!r) return setMsg('没有可导入的资料，请选择「我家」导出的文件并核对日期。');
+    const notes = [`导入 ${r.added} 套`];
+    if (r.same) notes.push(`${r.same} 套和这台设备上的一样，没有重复加`);
+    if (r.invalidDates) notes.push(`${r.invalidDates} 个生日无效，已略过，请核对后补填`);
+    if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删去不用的再导入）`);
+    if (r.memoryOnly) notes.push('家庭资料只在本页生效，未存入本机，请保留备份');
+    for (const [key, value, label] of [['huangli.wang', r.wang, '过世的人的生日'], ['huangli.fen', r.fen, '坟的朝向']] as const) {
+      if (!value) continue;
+      try {
+        const previous = JSON.parse(localStorage.getItem(key) ?? 'null');
+        if (previous) {
+          notes.push(`${label}已填过，保留本机资料`);
+        } else {
+          localStorage.setItem(key, JSON.stringify(value));
+          notes.push(`${label}也已带过来`);
+        }
+      } catch {
+        notes.push(`${label}未存入本机，请保留备份后重试`);
+      }
+    }
+    setMsg(notes.join('；') + '。');
   };
   return (
     <details className="alm-jia-fine">
       <summary>{tidy("换手机：导出、导入「我家」")}</summary>
       <p className="alm-jia-small">{tidy(["「我家」不会随账号同步。换手机前请导出备份，文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ", MAX_SETS, " 套。"])}</p>
-      {store.sets.length > 0 && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
+      {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
+      {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
       <label className="alm-jia-small">
         导入我家资料
-        <input type="file" accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
+        <input type="file" disabled={editing} accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
           if (!f) return;
           try { doImport(await f.text()); }
           catch { setMsg('读取失败，请检查文件后重新选择。'); } }} />
@@ -945,7 +964,7 @@ export function JiaCard({ need, onSaved, event, fold, lite }: { need?: boolean |
               <button type="button" className="alm-jia-clear" onClick={() => setAskDel(true)}>{multi ? '删去这一套' : '清除我家资料'}</button>
             ))}
         </div>
-        {!adding && <JiaIO />}
+        {!adding && <JiaIO editing={JSON.stringify(draft) !== JSON.stringify(jia) || !!Object.keys(birthIssues).length} />}
         </>}
       </div>
     </details>
