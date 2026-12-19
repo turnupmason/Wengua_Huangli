@@ -10,6 +10,7 @@ const upstream = new URL(process.argv[2]);
 if (!['localhost', '127.0.0.1'].includes(upstream.hostname)) throw Error('仅供本地测试');
 const dir = path.resolve(__dirname, '../dist');
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+let unavailable = false;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url, upstream);
   if (u.origin !== upstream.origin) return res.writeHead(400).end();
@@ -24,6 +25,7 @@ const server = createServer(async (req, res) => {
     return req.pipe(proxy);
   }
   const local = u.pathname.replace(/^\/huangli\/app\//, '/');
+  if (unavailable && local === '/') return res.writeHead(503).end('temporarily unavailable');
   const file = path.resolve(dir, '.' + (local === '/' ? '/index.html' : local));
   if (!file.startsWith(dir + path.sep)) return res.writeHead(400).end();
   try {
@@ -44,6 +46,13 @@ const server = createServer(async (req, res) => {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!document.querySelector('.leaf-gz') && localStorage.getItem('huangli.ziliao.v14')?.includes('2026-12-24'));
     const gz = page.locator('.leaf-gz').first();
     const first = await gz.innerText();
+    unavailable = true;
+    const response = await page.reload();
+    assert.equal(response.status(), 200);
+    assert.equal(await gz.innerText(), first);
+    unavailable = false;
+    console.log('入口 503 时可读缓存日签');
+
     await page.context().setOffline(true);
     await page.reload();
     assert.equal(await gz.innerText(), first);
@@ -78,7 +87,7 @@ const server = createServer(async (req, res) => {
     assert.equal(await gz.innerText(), old);
     const urls = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname)))).flat());
     assert.ok(urls.some(x => x.endsWith('.js')));
-    assert.ok(!urls.some(x => /\/(api|kb)\//.test(x)));
+    assert.ok(!urls.some(x => /\/(api|kb|daily)\//.test(x)));
     assert.deepEqual(errors, []);
     console.log('历史日期、缓存淘汰、接口及典籍缓存边界通过');
   } finally { await browser.close(); }

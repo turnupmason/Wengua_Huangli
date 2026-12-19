@@ -13,8 +13,10 @@ const REST = [];
 const CACHE = `huangli-shell-${BUILD}`;
 
 self.addEventListener('install', (e) => {
-  // 预存失败（弱网）也照样装上，之后靠下面的边用边存
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch(() => {}).then(() => self.skipWaiting()));
+  // 首次安装允许边用边存。升级时若缺入口资源，保留上一版，避免激活后清空唯一能离线打开的版本。
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch((err) => {
+    if (self.registration.active) throw err;
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('huangli-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -27,7 +29,7 @@ self.addEventListener('message', (e) => {
 const put = (req, res) => {
   if (res.ok && res.type === 'basic') {
     const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(req, copy));
+    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
   }
   return res;
 };
@@ -35,18 +37,19 @@ const put = (req, res) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb)\//.test(url.pathname)) return;
+  if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb|daily)\//.test(url.pathname)) return;
   if (/\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
     // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
     // 第七轮 k16、w1：第一次打开时外壳还没接管、字体分片没存；断网刷新时上网失败，回空的 504（字体退回系统字），不能让 respondWith 抛异常或回 Response.error()（WebKit 都记成页面错误，正式站 176 条）
-    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
+    e.respondWith(caches.match(req, { ignoreVary: true }).catch(() => undefined).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
     return;
   }
-  e.respondWith(
-    fetch(req)
-      .then((res) => put(req, res))
-      .catch(() =>
-        caches.match(req, { ignoreVary: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match(self.registration.scope, { ignoreVary: true }) : undefined)).then((r) => r || Response.error()),
-      ),
-  );
+  const navigate = req.mode === 'navigate';
+  const saved = () => caches.match(req, { ignoreVary: true })
+    .then((hit) => hit || (navigate ? caches.match(self.registration.scope, { ignoreVary: true }) : undefined))
+    .catch(() => undefined);
+  e.respondWith(fetch(req).then((res) => {
+    if (navigate && res.status >= 500) return saved().then((hit) => hit || res);
+    return put(req, res);
+  }, () => saved().then((hit) => hit || Response.error())));
 });

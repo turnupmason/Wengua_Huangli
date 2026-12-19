@@ -393,7 +393,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
       }}>导出全部委托</button>}
       <label>
         导入委托文件
-        <input type="file" disabled={reading} accept=".json,application/json" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
+        <input type="file" aria-label="导入委托文件" disabled={reading} accept=".json,application/json" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
       {message && <p role="status">{tidy(message)}</p>}
       {preview && <div className="pro-import">
@@ -2279,11 +2279,11 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
         {red && !mourn && (
           <label className="ps-style">
             <input type="checkbox" checked={noBg} onChange={(e) => setNoBg(e.target.checked)} />
-            不印红底（印在红纸上，或白纸省红墨）
+            不印红底
           </label>
         )}
         {red && <button type="button" className="ps-zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? '查看整页' : '放大阅读'}</button>}
-        <span>{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」；手机上可放大阅读。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}</span>
+        <span>{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」。${mourn ? '' : '用红纸或想省红墨，可选「不印红底」。'}手机上可放大阅读。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}</span>
         {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
         {red && tight && <span className="pro-warn" role="alert">内容太多，竖排两页也放不下：请删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由，或改用横排。</span>}
       </div>

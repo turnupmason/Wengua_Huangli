@@ -14,7 +14,7 @@ const C = [
   { id: 'A03-muyu', url: '#/pick?e=muyu&m=2026-12&d=2026-12-13', not: [/✕ 这天是月忌日/], webkit: true },
   { id: 'A03-titou1229', url: '#/pick?e=titou&m=2026-12&d=2026-12-29', not: [/✕ 这天逢杨公忌/, /已按老规矩降一等/] },
   { id: 'A03-qiuyi1229', url: '#/pick?e=qiuyi&m=2026-12&d=2026-12-29', has: [/这一天对「求医就诊」：上吉/], not: [/杨公忌日（老说法里一年十几个不宜办大事的日子），已降一等/, /已按老规矩降一等/] },
-  { id: 'A03-titou1231', url: '#/pick?e=titou&m=2026-12&d=2026-12-31', has: [/这一天对「理发剃头」：平/, /卷十说月忌日宜/], not: [/✕ 这天是月忌日/] },
+  { id: 'A03-titou1231', url: '#/pick?e=titou&m=2026-12&d=2026-12-31', has: [/这一天对「理发剃头」：凶/, /老通书说这天逢「受死日」/, /卷十说月忌日宜/], not: [/✕ 这天是月忌日/] },
   { id: 'A03-titai0210', url: '#/pick?e=titai&m=2027-02&d=2027-02-10', has: [/这一天对「剃胎头」：大凶/], not: [/✕ 这天是月忌日/] },
   // F-45、F-101：横幅不露「$」
   { id: 'F-45a', url: '#/pick?e=anmen&m=2026-12', jia: ONE, has: [/一整年都不宜安门、破土/] },
@@ -29,10 +29,10 @@ const C = [
   { id: 'F-10', url: '#/pick?e=kaiye&m=2026-12&d=2026-12-18&p=小吃门面', jia: { name: '我', single: true, sex: '男', birth: '1996-05-01', places: [{ name: '小吃门面', shan: '子', shop: true }] }, not: [/另算：「小吃门面」坐的那一方（店门背后）今年逢岁破/] },
   // F-22：安葬一览不再「亡人或孝子属虎者不用」；时辰不叫「属虎的家人」
   { id: 'F-22', url: '#/pick?e=anzang&m=2026-12&d=2026-12-12', ls: { 'huangli.wang': '"1938-03-15"' }, not: [/亡人或孝子属虎者不用/, /属虎的家人/] },
-  // F-23：填坟的朝向后跳日子说原来那天怎样、跳到哪天
-  { id: 'F-23', url: '#/pick?e=anzang&m=2027-01&d=2027-01-11', steps: [{ click: '知道墓碑朝向' }, { select: { label: '坟背靠的方向', value: '午' }, wait: 2500 }], has: [/已按坟背靠的方向重新挑好：原来选的1月11日（周一）现在是「\S+」；丧事按离今天最近能用的排，已换到/], webkit: true },
-  // F-31、第五轮 F-07：怎么比出来的按 1.27.0
-  { id: 'F-31', url: '#/pick?e=banjia&m=2027-01&d=2027-01-09', not: [/搬家逢忌回家的日子（归忌），交节当天/], has: [/出行、搬家碰上[^。]*嫁娶碰上往亡、气往亡的，已直接降一等/, /不限交节当天/] }, // L-11 后术语先说白话；第二次回归新发现 3：不限交节当天
+  // F-23：填坐山时保留用户指定日期，同时提示当天与建议的日子
+  { id: 'F-23', url: '#/pick?e=anzang&m=2027-01&d=2027-01-11', steps: [{ click: '知道墓碑背靠的方向' }, { select: { label: '坟背靠的方向', value: '午' }, wait: 2500 }], has: [/已按坟背靠的方向重新挑好，1月11日（周一）是「凶」，请避开；可优先考虑1月23日（周六）/], webkit: true },
+  // F-31：按当前事项说明整月的降等规则，交节只影响时段
+  { id: 'F-31', url: '#/pick?e=banjia&m=2027-01&d=2027-01-09', not: [/搬家逢忌回家的日子（归忌），交节当天/], has: [/搬家碰上往亡、气往亡、归忌的日子算差一些。/, /交节当天时段里只剩交节以后一两个能用的也算/] },
   // F-47：「为谁办」选了丈夫，详情写丈夫
   { id: 'F-47', url: '#/pick?e=kaoshi&m=2026-12&d=2026-12-16&w=丈夫', jia: TT, not: [/和你家很合/] },
   // F-54：安葬按过世的人
@@ -40,9 +40,9 @@ const C = [
   // F-58：十五剃胎头一览不再三条并列
   { id: 'F-58', url: '#/pick?e=titai&m=2027-02&d=2027-02-20', jia: { name: '我们家', birth: '1990-05-01', nvBirth: '1991-05-01', lead: '丈夫', kids: [{ name: '宝宝', birth: '2027-01-12' }] }, not: [/《鳌头通书》卷三剃头篇忌丙丁、建破、十五/, /农历十五剃头：大吉/] },
   // F-61：只按一方算只说一次
-  { id: 'F-61', url: '#/pick?e=jiaqu&m=2027-03&d=2027-03-04&g=戌', once: [/只按新郎（属狗）一方算/] },
+  { id: 'F-61', url: '#/pick?e=jiaqu&m=2027-03&d=2027-03-04&g=戌', has: [/只按新郎（属狗）一方算：不知道新娘的生肖/], once: [/只按新郎（属狗）一方算/] },
   // F-70：闭日不挂在「凶神」名下
-  { id: 'F-70', url: '#/pick?e=titou&m=2026-12&d=2026-12-27', not: [/凶神轻重：偏重（闭日）/], has: [/逢闭日，建除十二日之一/] },
+  { id: 'F-70', url: '#/pick?e=titou&m=2026-12&d=2026-12-27', not: [/凶神轻重：偏重（闭日）/], has: [/逢闭日（建除十二日之一）/] },
   // F-83、F-29：退一步小字同一个开头只说一次
   { id: 'F-84', url: '#/pick?e=anzang&m=2026-12', ls: { 'huangli.fen': '"子"' }, steps: [{ click: '全年可办' }], not: [/坟背靠的方向（坐山）今年逢阴府太岁；坟背靠的方向（坐山）/] },
   // 第五轮 F-98：满月酒过了满月后 30 天的月份不自相矛盾
@@ -56,7 +56,7 @@ const C = [
   // 新发现 7：免费考试没选为谁办，不说「填了我家的生日」
   { id: 'N7', url: '#/pick?e=kaoshi&m=2026-12', free: true, jia: { name: '我们家', birth: '1995-05-01', nvBirth: '1996-05-01', lead: '丈夫' }, not: [/填了「我家」的生日，会避开冲你生肖/] },
   // 新发现 8：免费安葬不把最近能用叫「最好的一天」
-  { id: 'N8', url: '#/pick?e=anzang&m=2027-01', free: true, not: [/最好的一天是/], has: [/离今天最近能用的一天是/] },
+  { id: 'N8', url: '#/pick?e=anzang&m=2027-01', free: true, not: [/最好的一天是/], has: [/本月可优先考虑1月17日（周日），平，古书说法不一/, /更早的日子不优先选，原因是1月11日/] },
   // 新发现 10：语病
   { id: 'N10', url: '#/pick?e=kaoshi&m=2026-12&d=2026-12-16&w=丈夫', jia: TT, not: [/又有一处不利各降一等/] },
 ];
@@ -66,8 +66,10 @@ const LEAK = /(?<![A-Z])\$|undefined|NaN|\[object|[{}]/;
   const errs = [];
   const fails = [];
   const res = [];
+  let scenarios = 0;
   const browsers = { c: await pw.chromium.launch(), w: await pw.webkit.launch() };
   for (const k of C.filter((x) => !process.env.ONLY || process.env.ONLY.split(',').includes(x.id))) {
+    scenarios++;
     for (const eng of ['c', ...(k.webkit ? ['w'] : []), ...(k.wide ? ['C'] : [])]) {
       const base = { locale: 'zh-CN', timezoneId: 'Asia/Shanghai' };
       const ctx = await browsers[eng === 'w' ? 'w' : 'c'].newContext(eng === 'w' ? { ...pw.devices['iPhone 17'], ...base } : { viewport: { width: eng === 'C' ? 1280 : 390, height: 900 }, ...base });
@@ -91,6 +93,7 @@ const LEAK = /(?<![A-Z])\$|undefined|NaN|\[object|[{}]/;
       const t = `${await p.innerText('body')}\n${toast}`;
       fs.writeFileSync(`${out}/${k.id}-${eng}.txt`, t);
       const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (k.id === 'F-23' && !p.url().includes('d=2027-01-11')) fails.push(`${k.id} ${eng} 改坐山时丢失用户选择的日期`);
       if (ov > 0) fails.push(`${k.id} ${eng} 横向溢出 ${ov}px`);
       const leak = LEAK.exec(t);
       if (leak) fails.push(`${k.id} ${eng} 露代码残留「${t.slice(Math.max(0, leak.index - 15), leak.index + 15).replace(/\n/g, ' ')}」`);
@@ -106,5 +109,5 @@ const LEAK = /(?<![A-Z])\$|undefined|NaN|\[object|[{}]/;
   const all = [...fails, ...errs];
   fs.writeFileSync(`${out}/round10-gz-e2e.txt`, [...res, '', ...all].join('\n'));
   if (all.length) { console.log(all.join('\n')); process.exit(1); }
-  console.log(`ok - 规则组第二轮界面回归 ${C.length} 条全过`);
+  console.log(`ok - 规则组第二轮界面回归 ${scenarios} 条全过`);
 })();

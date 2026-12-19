@@ -12,6 +12,29 @@
 - e2e/flow.cjs、e2e/pro.cjs 按 `/api/entitlement` 自动分会员、免费；免费跑法：`node e2e/flow.cjs <免费地址> <截图目录> <会员地址>`、`node e2e/pro.cjs <免费地址> <输出目录> <会员地址>`（第三个参数可省，省了跳过落地页、已定稿单子两步）。预告只答今天起的月份，免费 flow 不固定时钟。
 - 免费看得到所选那天「对某事来说：平」一句（撕页 tiers，common.tsx），e2e 没把它当逐日等级拦；要不要也收进会员，需创始人定。
 - 验收：见本分支提交说明。没做：e2e/pro-templates.cjs 竖排裁切仍失败（排版，界面账户）；iOS 包没重打。
+## 2026-12-19 · 黄历第六轮会员确认、退款入口与网络
+
+- 账号内通过同一批商店套餐显示价格和试用天数。取消、商品不可用、状态未知、商店受理及服务器确认分别处理。不要把商店受理或客户端缓存当成发放权益的依据。会话内按账号保留未完成操作，待同步时只自动重读两次权益。查价 12 秒、核对购买记录和会员资格各 15 秒后可重试，实际付款不设自动重试。
+- 退款与停止续费分开说明。网页购买联系支持，App Store 走 Apple。退款后是否继续享有会员取决于服务端最新有效权益。没有接入 Stripe + RevenueCat 独立沙盒，本轮均为 SDK 替身和本地开发账号，未操作实际订单。实体手机和实际退款到账仍须另验。
+- 在 apps/huangli 运行 npm test。用未配置账号与商店密钥的本地 Vite 开发站，HUANGLI_DEV_ENTITLEMENT=free，Playwright 安装 Chromium 和 WebKit 后运行 node e2e/billing-flow.cjs http://127.0.0.1:端口 和 node e2e/join-recovery.cjs http://127.0.0.1:端口。两份脚本均只允许本地站，拦截外部请求。
+- public/_headers 只对 /assets/* 和 /daily/* 设一年 immutable。构建时检查 Vite 指纹，日签目录使用全批内容摘要。不要在这两个目录放未版本化文件或用户数据。部署后通过官网检查 HTML、sw.js 仍可重新验证，会员接口仍为 no-store，再检查新版本主脚本、CSS 和日签，并用禁用 Service Worker 的浏览器核实复访传输。
+- Globalping 对公开页面和静态资源按城市选 eyeball-network 探针。它是 ISP 网络中的 HTTPS 探测，不能代替实体手机的渲染、触控、付款或到账验证。
+
+## 2026-12-19 · 黄历第五轮手机首屏与地区测试
+
+- 网站构建仍只预取目标日的一份通用 JSON。135 天窗口随 UTC 构建日滚动。每份含北京基准、东京、纽约、洛杉矶、多伦多、伦敦、巴黎、悉尼的差异，以及节气和七地假日。按办事时区名称和当日偏移双重匹配，七日内遇夏令时变化逐日计算。其他城市继续使用原接口。切勿将个人资料写入静态文件。
+- 在 apps/huangli 下运行 npm run build:site 后执行 npx vite-node scripts/verify-daily.ts。逐日检查八组时区的公开结果，含常看八天与宜栏的额外事项。普通构建无静态日签，继续单独运行离线恢复测试。
+- 对带 API 代理的本地官网构建运行 node e2e/startup-regions.cjs http://127.0.0.1:端口/huangli/app/（替换端口）。Chromium、WebKit 各测 11 组，先选窗口内的夏令时切换日。另跑 startup、day-hint、startup-resilience，覆盖未收录时区、失败重试和已保存资料等。
+- 手机冷启动复测用 node e2e/mobile-cold.cjs http://127.0.0.1:端口/huangli/app/ today 1。可把 today 换为窗口内的日期，每组跑 1 到 3 轮。比较同一测试机、相同日期和网络配置下的就绪中位数与 shiftSum。该值只覆盖到就绪后约 1.9 秒，不等同于线上真实用户的 CLS。
+- 修改日期字体后用 scripts/build-ui-fonts.py 同步生成数字子集。首屏观察从导航开始，等宜忌、时辰、常看都可用后继续记录晚到字体引发的位移。测试时标明模拟带宽、时区和实际出口，不用模拟值代表当地用户数据。
+
+## 2026-12-19 · 黄历第四轮首访、离线更新与手机排版（dev/huangli-coldstart-4-20261219，基于 6337452）
+- 介绍页修改文字后可从官网 /fonts/ 取 wengua-serif-heading.woff2 和 wengua-serif-body.woff2，放在同一个目录。进入 apps/huangli，执行 python scripts/build-intro-fonts.py <目录>，检查 site/huangli 下的字库与页面引用一同提交。仅需 fonttools[woff]、Node Playwright 和 Chromium。
+- 官网按 npm run build:site 构建。scripts/build-daily.ts 使用构建 UTC 日期前 14 天至后 120 天，按内容哈希生成 dist/daily 子目录、替换入口清单和 SW 版本。新访客只读目标日的一个文件。过期仍可正常查日，需重新构建才能滚动首访加速区间。无需改动部署命令。
+- 官网构建后执行 npx vite-node scripts/verify-daily.ts 逐日核对 135 天、3 个公开接口。普通构建不生成这些文件。服务端历法变更后重新构建并更新规则版本。当前规则 1.40.0。
+- 在 apps/huangli 目录以本机官网入口（末尾带 /）分别执行 node e2e/startup.cjs、node e2e/startup-resilience.cjs、node e2e/day-hint.cjs，均需提供 API 代理。另用 node e2e/offline-recovery.cjs 加本机开发服地址验证入口 503 与断网恢复。入口 JS 511,813 字节，CSS 174,669 字节，仍有构建体积提示。
+- 会员与免费开发服务分别作为 node e2e/zw.cjs 的前两个参数，第三个参数指定截图输出目录。覆盖空月份接续查找、字号和简繁、假日说明、日课定稿存图、合婚资料说明、官网分组及窄屏布局。
+
 ## 2026-12-19 · 黄历第三轮首屏与离线恢复（dev/huangli-startup-20261219，基于 96efc95）
 - 追加首访优化（基于 af955c7）。最终全量回归 229 个文件、3,656 项通过，生成基线 1 项跳过。官网第一次查看今日时并行请求公开日签。已有缓存、家庭资料、办事地设置、直接进其他栏目和无效日期不预取。按完整网址复用请求，防止切日串数据和 WebKit 重复下载。最终入口 JS 510,768 字节，首屏三类数据就绪中位耗时由 2,531 ms 降到 1,248 ms（本地同条件各三次，官网受线路影响）。
 - e2e/day-hint.cjs 与 e2e/startup.cjs 共用本地官网入口。Chromium 与 WebKit 均验证首访只下载一次，刷新走本机缓存。两种构建断网重开通过，另模拟了从 96efc95 切换后离线再打开。tests/startup-day.test.ts 覆盖并发复用、网络失败和切日。

@@ -3,11 +3,12 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { full } from '../domain/startupCalendar.json';
-import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
+import dateWidths from '../fonts/date-widths.json';
 import { backIntoView, scrollBehavior } from './motion';
-import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
+import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, jiaNames, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn, youshenPreg } from '../domain/taishen';
@@ -59,7 +60,10 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
   }, [need]);
   // 第四轮 O-12：海外另注当地时间
   // 第六轮回归 O-02：选了「按北京时间排」（办事地在国内）的，交节时刻只写北京时间，不换算成当地
-  return (date, withQi) => (whereCn() ? jjMod?.jiaojieOf(date, withQi) ?? '' : jieLocalDay(bjLocal(jjMod?.jiaojieOf(date, withQi) ?? '', date), date));
+  return (date, withQi) => {
+    const text = peekTerms(date)?.[withQi ? 1 : 0] ?? jjMod?.jiaojieOf(date, withQi) ?? '';
+    return whereCn() ? text : jieLocalDay(bjLocal(text, date), date);
+  };
 }
 /** 时辰盘里按你家算的那几条译成白话。 */
 /** 「看依据」里的一条：你家项写成白话；白话里已写明是谁（你、称呼、新娘……）就不再冠「你家：」。 */
@@ -130,7 +134,7 @@ export function useOften(date: string, ids: EventId[], n = 8) {
     return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
   });
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
-  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items));
+  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
   const cached = useMemo(() => r.loading ? peekOften(date, items) : null, [key, r.loading]);
   const tierOn = (id: EventId, k = 0) => {
@@ -425,10 +429,12 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
   const z = useRemote<AlmanacLeafData>(zk, () => fetchLeafZhu(date, zhu!));
   const mine = z.dataKey === zk && z.data?.date === date ? z.data : null;
   const [y, m, d] = date.split('-').map(Number);
+  // 字体到达前也给右边的星期和干支留出固定起点。字距同 almanac.css 的 .leaf-day。
+  const dayWidth = String(d).split('').reduce((w, digit) => w + dateWidths[Number(digit)] - 0.02, 0);
   const wd = weekday(date);
   const loading = !f && !error;
   // 交节、中气当天（撕页有节气名）才要算时刻
-  const jiaojieOf = useJiaojie(!!f?.jieqi || overseas());
+  const jiaojieOf = useJiaojie((!!f?.jieqi || overseas()) && !peekTerms(date));
   const day = date === nowClock().day ? '今天' : '这天';
   // 忌栏里不是「事」的神煞名（月破、杨公忌日、诸事不宜……）另说一句（第四轮 H-25）
   // 第六轮 O-01：「明日立春」这类日期级的说法按北京日期，海外写明
@@ -555,7 +561,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           if (brief) return null;
           return <p className={`leaf-fest ${f?.festival || (!name && hol) ? '' : name ? 'is-jq' : 'is-blank'}`}>{tidy([name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') /* 第八轮 X8-3（k23）：「清明 · 节，放假」 */ : hol)].filter(Boolean).join(' · '))}</p>;
         })()}
-        <p key={date} className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{tidy(d)}</p>
+        <p key={date} style={{ '--day-width': dayWidth.toFixed(3) + 'em' } as CSSProperties} className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{tidy(d)}</p>
         {/* 第五轮 L-09：「农历十月三十」不拆成「三／十」 */}
         {/* 第六轮 H-01：今日页写短（周几 · 农历日子 · 节日），手机首屏少占一行 */}
         <p className="leaf-week"><span className="alm-nw">{brief ? '周' : '星期'}{WEEK[wd]}</span>{f && <>{'\u00a0· '}<span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {
@@ -1102,10 +1108,10 @@ export function jjShort(t: string): string {
 export function localJie(date: string): string {
   if (whereCn()) return '';
   const off = workOffset(date);
-  if (off >= 480 || !jjMod) return '';
+  if (off >= 480) return '';
   const [y, m, d] = date.split('-').map(Number);
   const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-  const t = jjMod.jiaojieOf(next);
+  const t = peekTerms(date)?.[2] ?? jjMod?.jiaojieOf(next) ?? '';
   const mm = /^北京时间(\d+)时(\d{2})分交(\S+?)：交节以后才按节气算(\S+?)，/.exec(t);
   if (!mm) return '';
   // 北京 next 日 h:mm 在当地是几点

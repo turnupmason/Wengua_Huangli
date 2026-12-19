@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { RULESET_TAG } from '../src/domain/almanacShared';
-import { fetchLeaf } from '../src/services/api';
+import { fetchLeaf, fetchOften, fetchZiliao, peekLeaf, peekTerms, peekOften, peekPublicOften, peekZiliao, setZone } from '../src/services/api';
 
-const boot = globalThis as { __huangliDay?: { url: string; response: Promise<Response | null> } };
+const boot = globalThis as { __huangliDay?: { url: string; date: string; snapshot: boolean; value?: unknown; data: Promise<unknown> } };
 const dateUrl = (d: string) => `/api/almanac/day?d=${d}&rules=${encodeURIComponent(RULESET_TAG)}`;
 afterEach(() => {
   delete boot.__huangliDay;
@@ -14,9 +14,9 @@ it('并行日签只接管一次，组件并发读取不再下载', async () => {
   const date = '2027-01-05';
   const network = vi.fn();
   vi.stubGlobal('fetch', network);
-  boot.__huangliDay = { url: dateUrl(date), response: Promise.resolve(Response.json({ date })) };
+  boot.__huangliDay = { url: dateUrl(date), date, snapshot: false, data: Promise.resolve({ date, ganzhi: '甲申' }) };
   const results = await Promise.all([fetchLeaf(date), fetchLeaf(date)]);
-  expect(results).toEqual([{ date }, { date }]);
+  expect(results).toEqual([{ date, ganzhi: '甲申' }, { date, ganzhi: '甲申' }]);
   expect(network).not.toHaveBeenCalled();
   expect(boot.__huangliDay).toBeUndefined();
 });
@@ -25,7 +25,7 @@ it('预请求网络失败后，页面仍然发起正常请求', async () => {
   const date = '2027-01-06';
   const network = vi.fn().mockResolvedValue(Response.json({ date }));
   vi.stubGlobal('fetch', network);
-  boot.__huangliDay = { url: dateUrl(date), response: Promise.resolve(null) };
+  boot.__huangliDay = { url: dateUrl(date), date, snapshot: false, data: Promise.resolve(null) };
   await expect(fetchLeaf(date)).resolves.toEqual({ date });
   expect(network).toHaveBeenCalledOnce();
 });
@@ -34,7 +34,93 @@ it('预请求后切日，不会把前一天的数据存到新日期', async () =
   const date = '2027-01-08';
   const network = vi.fn().mockResolvedValue(Response.json({ date }));
   vi.stubGlobal('fetch', network);
-  boot.__huangliDay = { url: dateUrl('2027-01-07'), response: Promise.resolve(Response.json({ date: '2027-01-07' })) };
+  boot.__huangliDay = { url: dateUrl('2027-01-07'), date: '2027-01-07', snapshot: false, data: Promise.resolve({ date: '2027-01-07', ganzhi: '丙戌' }) };
   await expect(fetchLeaf(date)).resolves.toEqual({ date });
   expect(network).toHaveBeenCalledWith(dateUrl(date), { priority: 'high' });
+});
+
+function installPublicDay(date: string, rules = RULESET_TAG) {
+  const leaf = { date, ganzhi: '甲申', yi: [], ji: [] };
+  const z = { date, sections: [], hours: Array(12).fill({}) };
+  const days = Array.from({ length: 8 }, (_, i) => ({
+    date: new Date(Date.parse(date) + i * 86400000).toISOString().slice(0, 10),
+    tiers: [{ tier: '平' }, { tier: '上吉' }],
+  }));
+  const data = { date, rules, leaf, z, events: ['chuxing', 'titou'], days };
+  boot.__huangliDay = { url: dateUrl(date), date, snapshot: true, data: Promise.resolve(data) };
+  return data;
+}
+
+it('通用快照按用户的顺序复用日签、时辰与常看，个人与海外结果单独请求', async () => {
+  const date = '2027-02-11';
+  setZone('Asia/Shanghai');
+  const network = vi.fn().mockImplementation(async () => Response.json({ days: [] }));
+  vi.stubGlobal('fetch', network);
+  const x = installPublicDay(date);
+  await expect(fetchOften(date, 1, [{ e: 'titou' }, { e: 'chuxing' }])).resolves.toEqual({
+    days: [{ date, tiers: [{ tier: '上吉' }, { tier: '平' }] }],
+  });
+  await expect(fetchLeaf(date)).resolves.toEqual(x.leaf);
+  await expect(fetchZiliao(date)).resolves.toEqual(x.z);
+  expect(network).not.toHaveBeenCalled();
+  await fetchOften(date, 1, [{ e: 'titou', couple: { bride: '子' } }]);
+  await fetchOften(date, 1, [{ e: 'jiaqu' }]);
+  setZone('America/New_York');
+  await fetchOften(date, 1, [{ e: 'titou' }]);
+  await fetchZiliao(date);
+  expect(network).toHaveBeenCalledTimes(4);
+  expect(network.mock.calls[3][0]).toContain('tz=-300');
+});
+
+it.each(['old', 'wrong-day', 'partial'])('拒绝规则过期、错日和损坏的快照 %s', async kind => {
+  const date = kind === 'old' ? '2027-03-12' : kind === 'wrong-day' ? '2027-03-13' : '2027-03-14';
+  const network = vi.fn().mockImplementation(async () => Response.json({ date }));
+  vi.stubGlobal('fetch', network);
+  const data = installPublicDay(date);
+  if (kind === 'old') data.rules = 'old';
+  if (kind === 'wrong-day') data.days[2].date = date;
+  if (kind === 'partial') data.z.hours.length = 0;
+  await expect(fetchLeaf(date)).resolves.toEqual({ date });
+  expect(network).toHaveBeenCalledOnce();
+});
+
+it('首帧可读精确时区的交节、时辰和等级，切换到同偏移的其他城市不串用', async () => {
+  const date = '2027-03-14';
+  setZone('America/New_York');
+  const x = installPublicDay(date);
+  const terms = ['交节', '交中气', '次日'];
+  const z = { ...x.z, sections: [{ id: '当地' }] };
+  const days = x.days.map(d => ({ ...d, tiers: [{ tier: '凶' }, { tier: '平' }] }));
+  const ny = { offset: -240, z, days, extra: { kaoshi: { tier: '次吉' } } };
+  const value = { ...x, terms, local: { 'America/New_York': ny } };
+  Object.assign(boot.__huangliDay!, { value, data: Promise.resolve(value) });
+  expect(peekLeaf(date)).toEqual(x.leaf);
+  expect(peekZiliao(date)).toEqual(z);
+  expect(peekTerms(date)).toEqual(terms);
+  expect(peekPublicOften(date, 1, [{ e: 'kaoshi' }, { e: 'chuxing' }])?.days[0].tiers).toEqual([{ tier: '次吉' }, { tier: '凶' }]);
+  expect(peekPublicOften(date, 2, [{ e: 'kaoshi' }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'titou', zhu: { gz: '庚午' } }])).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'titou', couple: { bride: '子' } }])).toBeNull();
+  expect(peekTerms('2027-03-15')).toBeNull();
+  setZone('America/Toronto');
+  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+  setZone('America/New_York');
+  ny.offset = -300;
+  expect(peekZiliao(date)).toBeNull();
+  expect(peekPublicOften(date, 1, [{ e: 'chuxing' }])).toBeNull();
+});
+
+it('请求期间改时区，旧结果只写入发起请求的城市', async () => {
+  const date = '2027-03-13';
+  const items = [{ e: 'chuxing' as const }];
+  setZone('America/New_York');
+  const x = installPublicDay(date);
+  const ny = { offset: -300, z: x.z, days: x.days };
+  boot.__huangliDay!.data = Promise.resolve({ ...x, local: { 'America/New_York': ny } });
+  const inFlight = fetchOften(date, 2, items);
+  setZone('Asia/Shanghai');
+  await inFlight;
+  expect(peekOften(date, items)).toEqual([undefined]);
+  setZone('America/New_York');
+  expect(peekOften(date, items)).toEqual([{ tier: '平' }]);
 });
