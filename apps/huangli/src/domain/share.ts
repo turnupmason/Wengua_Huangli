@@ -47,7 +47,8 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   // 1.26.0（D-0022 第 20 点）：时段内的次吉写「也可以」
   // 第四轮 C-07：次吉里没有上午的，再给上午不凶的「平」
   const am = pick.some((h) => '辰巳午'.includes(h.zhi)) ? undefined : hours.find((h) => '辰巳午'.includes(h.zhi) && h.verdict === '平' && !ban?.has(h.zhi) && !jieTag(h) && !noRec(h as ZiliaoHour));
-  if (pick.length) return `${span}没有大吉、吉的时辰；也可以：${pick.map((h) => `${rec(h).slice(0, -1)}，次吉）`).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
+  // 第八轮第二轮 z2（阿May）：「没有大吉、吉的时辰；也可以」让人犯迷糊（到底几点），直说时段里的都一般、挑次吉的
+  if (pick.length) return `${span}的时辰都一般，挑次吉的：${pick.map(rec).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
   // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
   const u = usableWhenNone(hours, ban, win);
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
@@ -565,7 +566,7 @@ export function chongRule(cautions: string[], dead = false): { lead?: string; wh
 // 第八轮 S5（w10）：收件人自己填了「我家」的，冲到他家里谁也点名（mine：收件人家里属这个生肖的人）
 export const snapChongLine = (ev: string, a: string, small = false, cg = '', dayGz = '', mine: string[] = []) => snapChong0(ev, a, small, cg, dayGz) + (mine.length ? `按你填的「我家」，${mine.map((n) => (n === '你' ? '你自己' : n)).join('、')}属${a}，当天留意即可。` : '');
 const snapChong0 = (ev: string, a: string, small = false, cg = '', dayGz = '') =>
-  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${(dayGz ? zhengOf(dayGz) : zhengPair(cg)).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，古书说最要避开；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
+  cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${(dayGz ? zhengOf(dayGz) : zhengPair(cg)).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，${ZANG_EV.has(ev) ? '入殓、封棺、下葬那一刻回避一下' /* 第八轮第二轮 pick#6（x20-T3）：丧事和详情「孝子当天留意」同一轻重 */ : '古书说最要避开'}；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：过世的人属${a}的，安葬降一等；属${a}的孝子当天留意即可。` : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
 /** 某个生年干支最近两轮的公历年（立春换年；落地页说正冲用）。第八轮 R12-2：九十岁以上的不列（和今日页冲煞一段同一截断）。 */
 const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const now = new Date().getFullYear(); const y = 1984 + i + (1984 + i > now ? -60 : 0); return `${[y - 60, y].filter((x) => x >= 1901 && now - x + 1 <= 90).join('、')} 年`; };
 /**

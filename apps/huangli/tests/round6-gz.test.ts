@@ -175,11 +175,11 @@ describe('第六轮 L-11：坐山、归忌、四煞、凶煞说白话，括号�
     expect(fenZuo('子')).toBe('坟坐北（子山）');
     expect(plainXz('子时冲房子坐向', false, true)).toBe(`和${FEN_ZUO}相冲`);
     const d = day('chuxing', '2026-12-18');
-    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑，已降一等');
+    expect(dayTags(d)).toContain('忌回家的日子（归忌）：回程另挑'); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：'忌回家的日子（归忌）：回程另挑，已降一等'
     expect(tierTrace(d).text).toContain('逢归忌（《协纪》忌远回、归家）'); // fix16 B3-11
     expect(pc('归忌日：《协纪辨方书》忌远回、归家；《玉匣记》不忌，合看降一等')).toMatch(/^这天是归忌日（/);
     expect(plainXz('本命天罡四煞（戌命忌丑日）', true, false, xzOwners({ gz: '甲戌' }, true))).toMatch(/^这天对你（属狗）出生年小有不利（四煞日；/);
     expect(explainChongSha('猴', '壬申', '北', 2026, '丙寅')).toContain('不吉的方位（凶煞）在北方');
-    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌），已降一等');
+    expect(dayTags(day('banjia', '2027-01-09'))).toContain('忌搬家的日子（归忌），所以差一些'); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，说「所以差一些」。原断言：'忌搬家的日子（归忌），已降一等'
   });
 });

@@ -47,15 +47,15 @@ describe('K13（x2、x18）：往亡、气往亡已降一等的，列表小标�
   it('x2 出行 12/26：一条「往亡、气往亡：忌出行，已降一等」；三合不升回，平→凶', () => {
     const d = day('chuxing', '2026-12-26', undefined, { gz: '戊寅' });
     expect(d.zonghe!.tier).toBe('凶');
-    expect(dayTags(d)).toEqual(['往亡、气往亡：忌出行，已降一等']);
+    expect(dayTags(d)).toEqual(['往亡、气往亡：忌出行，所以差一些']); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：'往亡、气往亡：忌出行，已降一等'
   });
   it('换资料：不填（出行 2027-08-16）、x18 准备结婚（搬家 12/26）、婚嫁往亡、求医只提醒', () => {
-    for (const t of dayTags(day('chuxing', '2027-08-16'))) if (/往亡/.test(t)) expect(t).toMatch(/忌出行，已降一等$/);
+    for (const t of dayTags(day('chuxing', '2027-08-16'))) if (/往亡/.test(t)) expect(t).toMatch(/忌出行，所以差一些$/); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：/忌出行，已降一等$/
     expect(dayTags(day('chuxing', '2027-08-16')).some((t) => /往亡/.test(t))).toBe(true);
     const b = dayTags(day('banjia', '2026-12-26', undefined, { gz: '戊寅', nv: '己卯' }));
-    expect(b.filter((t) => /往亡/.test(t))).toEqual(['往亡、气往亡：忌搬家，已降一等']);
+    expect(b.filter((t) => /往亡/.test(t))).toEqual(['往亡、气往亡：忌搬家，所以差一些']); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：'往亡、气往亡：忌搬家，已降一等'
     // 已降一等只说一次
-    expect(b.join('').match(/已降一等/g)?.length).toBe(1);
+    expect(b.join('').match(/所以差一些/g)?.length).toBe(1); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：match(/已降一等/g) 一次
   });
 });
 
