@@ -88,6 +88,8 @@ const SHEN_SMALL: Partial<Record<EventId, string[]>> = {
 };
 const SHEN_ALIAS: Record<string, string> = { 小时: '月建', 土府: '月建', 大败: '大时', 咸池: '大时', 致死: '天吏' };
 const QUXIAN_BAD = ['河魁', '天罡', '受死', '四废'];
+/** 小事不宜点不出凶日名时说哪部书（D-0036 第 11 条）：合看 no 里的简称 → 书名，前面的先说。 */
+const SMALL_BOOKS: [string, string][] = [['玉匣记', '玉匣记'], ['鳌头通书', '鳌头通书'], ['协纪辨方书', '协纪辨方书'], ['诹吉便览', '诹吉便览'], ['臞仙', '臞仙肘后神枢'], ['董公选择日要览', '董公选择日要览'], ['历学会通', '历学会通']];
 /** 撕页接口给的（leafOf 加 smallWhy；leafOf 本身照基线不变）。smallWhy 每件：书上点名的凶日名；点不出名的是说忌的书名（带书名号，D-0036 第 11 条）。 */
 export function leafAnswer(date: string, zhu?: Zhu): AlmanacLeafData {
   const l = leafOf(date, zhu);
@@ -102,9 +104,11 @@ export function smallWhyOf(date: string, tiers: Partial<Record<EventId, ZongTier
     const qx = (books.find((b) => b.id === 'quxian')?.grade ?? '').replace(/（.*/, '');
     const names = [...new Set([...(xj?.verdict === '忌' ? xj.xiongshen.map((x) => SHEN_ALIAS[x] ?? x).filter((x) => (SHEN_SMALL[id] ?? []).includes(x)) : []), ...(QUXIAN_BAD.includes(qx) ? [qx] : [])])].slice(0, 2);
     if (names.length) return [[id, names]];
-    // D-0036 第 11 条：点不出凶日名的，说是哪部书的逐日表说不宜（《玉匣记》《鳌头通书》那一票说忌的；带书名号，页面据此和凶日名分开说）
-    const no = zongOf(id, judgeAs(id, date), f, undefined, undefined, undefined, 0).no;
-    const bk = ['玉匣记', '鳌头通书'].filter((b) => no.includes(b)).map((b) => `《${b}》`);
+    // D-0036 第 11 条：点不出凶日名的，说出是哪部书说不宜（合看里说忌的那几票，按 SMALL_BOOKS 先后；都没有时看《剋择讲义》俗忌降等）；
+    // 带书名号，页面据此和凶日名分开说，只用第一部
+    const z = zongOf(id, judgeAs(id, date), f, undefined, undefined, undefined, 0);
+    const bk = SMALL_BOOKS.filter(([k]) => z.no.some((n) => n.startsWith(k))).map(([, b]) => `《${b}》`);
+    if (!bk.length && z.why.some((w) => /^《剋择讲义》：.*不宜$/.test(w))) bk.push('《剋择讲义》');
     return bk.length ? [[id, bk]] : [];
   }));
 }

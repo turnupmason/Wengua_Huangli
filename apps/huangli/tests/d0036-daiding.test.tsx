@@ -120,6 +120,25 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     // 免费接口同一份
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-04-20')).body).toEqual(l);
   });
+  it('不限《玉匣记》《鳌头》：只因《剋择讲义》俗忌降等的也说书名（2027-07-08 理发逢天瘟日），会员、免费、分享同一句', () => {
+    const l = leafAnswer('2027-07-08');
+    expect(l.smallWhy?.titou).toEqual(['《剋择讲义》']);
+    const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
+    expect(sum).toMatch(/《剋择讲义》说这天不宜理发（不是月忌）/);
+    expect(todayShare(l).summary).toMatch(/《剋择讲义》说这天不宜理发/);
+    expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
+  });
+  // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时
+  it('2027 撕页总评里不再有「另有老书说」（每一天都说得出是哪部书或哪个凶日）', () => {
+    for (let i = 0; i < 365; i += 1) {
+      const d = new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10);
+      const l = leafAnswer(d);
+      expect(leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text, d).not.toMatch(/另有老书说/);
+    }
+  }, 300_000);
+  it('协纪等别的书说忌的也说书名', () => {
+    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《协纪辨方书》'] } })).toMatch(/^洗澡、看病照常；《协纪辨方书》逐日表说这天不宜理发（不是月忌）/);
+  });
   it('两部书分开说；没有书、没有凶日名的照旧', () => {
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《鳌头通书》'], muyu: ['《玉匣记》'] } })).toBe('看病照常；《鳌头通书》逐日表说这天不宜理发；《玉匣记》逐日表说这天不宜洗澡（不是月忌），不急的改天');
     expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('洗澡、看病照常；理发另有老书说这天不宜（不是月忌）；考试也不宜，不急的改天');
