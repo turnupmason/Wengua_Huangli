@@ -9,7 +9,8 @@ const at = (m: Record<string, string>) => (id: string) => m[id];
 
 describe('G-57 纳采与安床同一天', () => {
   it('同一天不提醒，纳采晚于安床仍提醒', () => {
-    expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-10' }))).toEqual([]);
+    // 第八轮 K2-5（z5-B7）：同一天给一句提醒（一般先过大礼再安床，按当地习惯同一天也可以），不当排反
+    expect(orderWarnings('marriage', at({ nacai: '2027-03-10', anchuang: '2027-03-10' })).map((x) => x.text)).toEqual(['纳采（过大礼）和安床定在同一天（3月10日）：一般先过大礼、再安床，按当地习惯同一天办也可以。']);
     expect(orderWarnings('marriage', at({ nacai: '2027-03-11', anchuang: '2027-03-10' }))[0].text).toContain('过大礼（纳采）应早于安床');
   });
 });
@@ -34,7 +35,9 @@ describe('G-08 u3 另有不宜', () => {
     expect(BUYI).toBe('此日另有不宜，经师傅权衡选定');
     const good = eventMonth('2027-01', 'banjia').days.find(isGood)!;
     expect(finalize({ ...c, choices: { banjia: { date: good.date, buyi: true } } }, () => good).finals[0].items[0].buyi).toBeUndefined();
-    expect(finalize({ ...c, choices: { banjia: { date: bad.date } } }, () => bad).finals[0].items[0].buyi).toBe(true);
+    // 第八轮 K8-3：职业版默认不勾，要印再勾；家用版照旧默认印
+    expect(finalize({ ...c, choices: { banjia: { date: bad.date } } }, () => bad).finals[0].items[0].buyi).toBeUndefined();
+    expect(finalize({ ...c, home: true, choices: { banjia: { date: bad.date } } }, () => bad).finals[0].items[0].buyi).toBe(true);
   });
 });
 
@@ -46,7 +49,9 @@ describe('装修入伙日课', () => {
   });
   it('排反了提醒（相邻已定的两项比，同一天不算反；没定的跳过）', () => {
     const ok = { dongtu: '2027-03-01', anmen: '2027-03-01', anzao: '2027-04-20', banjia: '2027-04-20', anchuang: '2027-04-22' };
-    expect(orderWarnings('zhuangxiu', at(ok))).toEqual([]);
+    // 第八轮 F29、K11-2（w2-B1）：没填工期、安门和装修开工同一天，提醒一句（先后不算反）
+    expect(orderWarnings('zhuangxiu', at(ok)).map((x) => x.ids)).toEqual([['dongtu', 'anmen']]);
+    expect(orderWarnings('zhuangxiu', at(ok), false, 30)).toEqual([]);
     const w = orderWarnings('zhuangxiu', at({ ...ok, anmen: '2027-02-20' }));
     expect(w.map((x) => x.ids)).toEqual([['dongtu', 'anmen']]);
     expect(w[0].text).toContain('安门（装大门）（2月20日）排在了装修开工（3月1日）之前');

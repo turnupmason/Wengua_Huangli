@@ -195,7 +195,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句；只发这一个勾，不发别的）。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false) => {
@@ -349,7 +349,8 @@ export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?:
 /** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
 export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);
 /** 核对分享链接（免费）：q 同上，带着 s。 */
-export const verifyLink = (q: string) => postFree<{ ok: boolean }>('/api/almanac/verify', { q }).then((x) => x.ok);
+/** 第八轮 F04：服务器另回 ruleChanged（链接里的规则集版本 r 和现行不同）与这天的 change（落地页说「规则更新过」用）。 */
+export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: boolean; change?: AlmanacJudgedData['change'] }>('/api/almanac/verify', { q });
 /** 房子朝向配日子的免费试用（D-0022 第 30 点）：那一天的依据加那个月最前的五天。 */
 export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
   postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });

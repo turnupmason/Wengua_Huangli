@@ -50,11 +50,13 @@ describe('从纽约替北京家人查时辰', () => {
   });
 });
 
-it('所选时区内整段结束才算已过，子时保留当天 23 点', () => {
+// 第八轮 D2（x12）：这一天的子时是前一天 23–1 点，过了 1 点就算已过（原断言「23 点仍有当天的子时」是错的）
+it('所选时区内整段结束才算已过，子时是前一天 23–1 点', () => {
   const picks = ['子', '辰', '未'].map(zhi => ({ zhi }));
-  expect(pastRecommendations(picks, 8)).toEqual([]);
-  expect(pastRecommendations(picks, 9)).toEqual([{ zhi: '辰' }]);
-  expect(pastRecommendations(picks, 23)).toEqual(picks.slice(1));
+  expect(pastRecommendations(picks, 0)).toEqual([]);
+  expect(pastRecommendations(picks, 8)).toEqual([{ zhi: '子' }]);
+  expect(pastRecommendations(picks, 9)).toEqual([{ zhi: '子' }, { zhi: '辰' }]);
+  expect(pastRecommendations(picks, 23)).toEqual(picks);
 });
 
 it('按自选城市逐日换算，日评、即时钟点、图片和文字共用同一时区', () => {

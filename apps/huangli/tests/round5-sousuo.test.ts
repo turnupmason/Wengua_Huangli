@@ -20,7 +20,7 @@ describe('D-0021 第 29 条：搜索', () => {
   });
   it('Q-20 百日宴（1.28.0 起有入口）、抓周指到满月酒；Q-21 车子开光指到提车', () => {
     expect(ids('百日宴')).toEqual(['bairi']);
-    expect(ids('抓周')).toEqual(['manyue']);
+    expect(ids('抓周')).toEqual(['yanke']); // D-0035 F42（B）：抓周在周岁当天办，另挑日子请客按宴客开席
     expect(ids('车子开光')).toEqual(ids('提车'));
     expect(searchEvents('车子开光').hits[0].note).toMatch(/^古书里没有「车子开光」，和提车一起看/);
     expect(ids('开光')).toContain('kaiguang');
@@ -58,7 +58,8 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     for (const q of ['考驾照', '驾照', '四六级']) expect(ids(q), q).toEqual(['kaoshi']);
   });
   it('Q-04：只共一个字的不猜；日常小事直说没有，给今日宜忌链接', () => {
-    for (const q of ['买彩票', '直播', '辞职', '上夜班', '开会', '西藏', '飲茶'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
+    expect(ids('辞职')).toEqual(['shangren']); // 第八轮 U12-11（z2-T8）：辞职不用挑日子，新工作入职看上任入职
+    for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏', '飲茶'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/^没有找到/);

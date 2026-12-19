@@ -9,6 +9,7 @@ import { Solar } from 'lunar-javascript';
 import { tidy } from '../../tidy';
 import { useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
+import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, Basis, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, CHAO_HINT, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint } from '../toolKit';
@@ -124,7 +125,7 @@ function sameSay<T extends { book: string; name: string; theirs: unknown; ours: 
 export default function XiufangTool() {
   const [now] = useState(() => nowYm(nowParts().date));
   const [jia] = useJia();
-  const [sel] = usePlace(jia);
+  const [sel] = usePlace(jia, 'dongtu'); // 第八轮 P2（k7-B2）：和选日子破土一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
   const blank: F = { y: String(now.y), m: String(now.m), shan: start?.shan ?? '', place: start?.name ?? '', fang: '', where: '' };
@@ -275,7 +276,7 @@ export default function XiufangTool() {
 
               <More title="这一方为什么这样说">
                 <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。一白、六白、八白、九紫（合称「紫白」）是每年每月轮到各方的吉星。')}</p>
-                <p>{tidy(`${res.y}年是${res.gz}年（从立春算起）${span ? `；${MON[res.m! - 1]}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
+                <p>{tidy(`${res.y}年是${res.gz}年（从立春算起）${span ? `；${res.m === 11 ? follow('冬月') : res.m === 12 ? follow('腊月') : MON[res.m! - 1] /* 第八轮二 share#3（T11.1）：简体冬月、腊月；「老书叫十一月」那句照旧 */}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
                 <ul className="dj-list">
                   {res.picks.map((p) => (
                     <li key={p.shan}>

@@ -30,9 +30,9 @@ export interface HehunItem { method: string; src: string; verdict: Verdict; abou
 export interface HehunOpts { engaged?: boolean; married?: boolean; noWengGu?: boolean; noFumu?: boolean }
 /**
  * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
- * down：这几年里整年降一等的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30），仍可办。
+ * down：这几年里合婚书说不宜的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30；1.40.0 起选日子不降等，只同级排后），仍可办。
  */
-export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** 女方生肖的大利月、也可以的月（节气月，立春起为 1） */ bestMonths: number[]; okMonths: number[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含降一等的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][]; /** ok 各月（第六轮 I-22：「也可以」也写选日子里有几天、能点过去） */ okAt: string[]; okSpan: [string, string][] }
+export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** 女方生肖的大利月、也可以的月（节气月，立春起为 1） */ bestMonths: number[]; okMonths: number[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含合婚书说不宜的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][]; /** ok 各月（第六轮 I-22：「也可以」也写选日子里有几天、能点过去） */ okAt: string[]; okSpan: [string, string][] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -178,10 +178,10 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const mx1 = t.peihun.hun_xiong_nian.male[mz];
   const mx2 = zhiAt(zi(mz) + 7);
   const fx1 = t.peihun.hun_xiong_nian.female[fz];
-  // 用词与选日子统一：降一等，仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）
+  // 用词与选日子统一：仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）；1.40.0 起选日子只提醒、不降等
   add('婚凶年', `${BOOK}《剋择讲义》`, '参考',
-    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年挑婚期，好日子会少一些。',
-    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁，挑婚期按择日书，这年先别办。年按立春分，立春前的日子还算上一年。`);
+    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年挑婚期，选日子只提醒，同样等级的日子排在后面。',
+    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁；选日子里只作提醒，介意的这年先别办。年按立春分，立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -315,7 +315,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 第七轮 k1（fix14 K9）：手填两人生日的（免费、会员一样）也不写，全站一律只说好坏多少；level 仍返回给需要的地方
   const whole = `合起来看：${LEVEL_SAY[level]}。`;
   const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu}。` : ''}`;
-  // 整年降一等：婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04）；「最好」「也可以」只从不降等的年份里挑
+  // 婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04；1.40.0 起选日子只提醒）；「最好」「也可以」照合婚书只从不犯这几样的年份里挑
   const downOf = (yz: string) => [
     yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',
     CHONG(mz) === yz && `太岁冲男方的生肖（属${ANIMAL[mz]}）`, CHONG(fz) === yz && `太岁冲女方的生肖（属${ANIMAL[fz]}）`,
@@ -326,7 +326,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) {
     const yz = ZHI[(((y - 4) % 12) + 12) % 12];
     const why = downOf(yz);
-    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，降一等`), downYears.push(y)];
+    // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人选日子不降等（只提醒、同级排后）；合婚这里照合婚书说「最好」不挑这几年
+    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，合婚书说这一年不宜，选日子不降等，只是同样等级的日子排在后面`), downYears.push(y)];
     else years.push(y);
   }
   /**
@@ -342,8 +343,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
       // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
-      // 第六轮 I-16：降一等的年份写明原本上吉、次吉的仍可办，不读成「这几年都不能结婚」
-      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；这一年降一等，原本上吉、次吉的日子仍可办' : ''}）` });
+      // 第六轮 I-16：合婚书说不宜的年份写明选日子照常定等级，不读成「这几年都不能结婚」
+      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；合婚书说这一年不宜，选日子照常定等级' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n);
   };
@@ -351,7 +352,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const freed = [...(opts.noWengGu ? grp['翁姑'] ?? [] : []), ...(opts.noFumu ? grp['父母'] ?? [] : [])];
   const best = spans(grp['大利'] ?? [], 6);
   const okList = spans([...(grp['媒人'] ?? []), ...freed], 4);
-  // 最近能办的：降一等的年份也算，比「最好」第一个还早才列（第四轮 I-08：最好的排到几年后）
+  // 最近能办的：合婚书说不宜的年份也算，比「最好」第一个还早才列（第四轮 I-08：最好的排到几年后）
   // 第六轮 I-22：书里「也可以」的月份（不降等）比它还近的，也算最近能办的，按时间先后取两个
   const okSoon = okList.map((x) => ({ ...x, say: x.say.replace(/）$/, '；书里「也可以」的月份）') }));
   const soon = [...spans(grp['大利'] ?? [], 2, [...downYears, ...years].sort((x, y) => x - y)), ...okSoon].sort((x, y) => x.key.localeCompare(y.key)).filter((x) => !best.length || x.key < best[0].key).slice(0, 2);

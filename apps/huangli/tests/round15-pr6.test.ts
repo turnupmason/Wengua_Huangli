@@ -11,7 +11,7 @@ describe('R2（k22 m5）：冲宅主（主事人）一张卡一种说法', () =>
     expect(CHONG_DOWN_RE.test('只提醒：日支未冲祭主本命丑')).toBe(false);
     expect(CHONG_DOWN_RE.test('本命羊刃日（甲命刃在卯）')).toBe(false);
     expect(chongHead(['宅主（属牛）'], 'zaozang', true, true, true)).toBe('这天冲宅主（属牛），已降一等');
-    expect(chongHead(['女主人（属龙）'], 'zhuangxiu', false, true, true)).toBe('这天冲女主人（属龙）：只作提醒，不降等');
+    expect(chongHead(['女主人（属龙）'], 'zhuangxiu', false, true, true)).toBe('这天冲女主人（属龙），留意即可'); // 第八轮 K13-2
   });
 });
 
@@ -77,9 +77,10 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
   it('日课单卡、两日比较、核对单都按「已填亡者」去掉假设句；免费安葬预告不说按我家大人算；凶的不说「仍可以」', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
-    expect(pro).toContain("tsCauDup(x, d)), grave && !!zhu?.wang)");
-    expect(pro).toContain("tsCauDup(x, d)), event === 'anzang' && !!zhu?.wang)");
-    expect(pro).toContain("tsCauDup(x, j)), grave && v.wangRole === '亡者' && !!v.wangGz)");
+    // 第八轮收尾接线组 R10：丧事日课的出殡（zhu.wang 只给葬事）也去假设句，核对单没选亡者／主祭的旧委托按亡者算（原断言「grave && !!zhu?.wang」「event === 'anzang' && !!zhu?.wang」「grave && v.wangRole === '亡者' && !!v.wangGz」）
+    expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
+    expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
+    expect(pro).toContain("tsCauDup(x, j)), (grave || c.type === 'sangshi') && v.wangRole !== '主祭' && !!v.wangGz, "); // 第八轮 F12
     expect(pick).toContain('还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? \'\' : \'、坟的坐山\'}算：填了，结果可能会变。');
     expect(pick).toContain('只能算退一步的选择');
   });
@@ -133,7 +134,8 @@ describe('R14（u2）：自定「平」（时段里没有能用的时辰）与�
     for (const hour of [undefined, '亥时 22:30']) {
       const ch = { date: '2027-01-05', custom: true as const, hour };
       expect(defaultReasons(c, 'qiyue', ch, ping)).toEqual([]);
-      expect(buyiOn(c, ch, ping)).toBe(true);
+      expect(buyiOn(c, ch, ping)).toBe(false); // 第八轮 K8-3（z6-T5）：专业版默认不勾
+      expect(buyiOn({ ...c, home: true }, ch, ping)).toBe(true);
     }
     expect(buyiOn(c, { date: '2027-01-05', custom: true, buyi: false }, ping)).toBe(false);
   });
@@ -152,7 +154,7 @@ describe('R15（w6）：日课单坐子山的说法同选日子', () => {
   it('候选 0 天、最早的日子在换年后：点名下一年又犯什么；不急的事也给最早日期（不说「换年后再看」）', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     const dom = readFileSync(resolve('src/domain/pro.ts'), 'utf8');
-    expect(dom).toContain("又犯${nx.join('、')}${o.grave ? '' : '（只降一等）'}，最早能办的日子见下面");
+    expect(dom).toContain("又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面"); // 第八轮 T4.2：不说「只降一等」
     expect(pro).toContain('nextDown: all.map((a) => a.nextYearDown).find(Boolean) ?? null');
     expect(pro).toContain("{good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button");
   });
@@ -169,7 +171,9 @@ describe('R16（w4）：不能同一天的两件，同一天那天说清', () =>
 describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，坐山整年逢岁破三煞的点明', () => {
   it('核对一句带上整年的讲究（yearXzLine），坟说下葬', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{yearXzLine\(xzAll\(j\)/); // fix16 C2-33：veto、minor 合看
+    // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
+    expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
+    expect(pro).toContain("(yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });
 

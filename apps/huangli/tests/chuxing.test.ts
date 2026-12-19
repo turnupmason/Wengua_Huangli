@@ -84,13 +84,14 @@ describe('出行看日子', () => {
 });
 
 describe('出行看日子：页面结论', () => {
-  it('黄沙日一条就不宜；结论只取宜、平、不宜', () => {
+  // 第八轮 D-0035 F32：黄沙日只算一条不好，不再一票否决（原断言「黄沙日一律不宜」按裁决改）
+  it('黄沙日算一条不好；结论只取宜、平、不宜', () => {
     for (let k = 0; k < 400; k++) {
       const d = new Date(Date.UTC(2026, 0, 1 + k)).toISOString().slice(0, 10);
       const r = chuxing(d);
       const { v, good, bad } = dayVerdict(r);
-      if (r.huangsha) expect(v).toBe('不宜');
-      else expect(v).toBe(good.length - bad.length >= 2 ? '宜' : good.length - bad.length <= -2 ? '不宜' : '平');
+      if (r.huangsha) expect(bad.join()).toContain('黄沙');
+      expect(v).toBe(good.length - bad.length >= 2 ? '宜' : good.length - bad.length <= -2 ? '不宜' : '平');
       const b = bestFang(r);
       if (b) expect(fangTag(r, b).v).toBe('宜');
       // 凶门的方向一定不宜

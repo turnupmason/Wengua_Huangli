@@ -168,7 +168,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       // 第五轮 I-55：「裁新衣会生病」这类吓人的旧说不进白话（原话仍在下面「裁衣」一行）
       plain: `这天是${s(xiu)}宿，经里归为「${group}」一类${GROUP_SAY[group] ? `，${GROUP_SAY[group]}` : ''}。经里的宜忌多是古印度的事（作法、调象马之类），今天大多用不上${cy && !CAIYI_BAD.test(cy) ? `；比如经里说这天裁新衣${cy}，只是旧说` : ''}。`,
       lines: [
-        { label: '推法', text: `农历${MON[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
+        { label: '推法', text: `农历${['冬', '腊'][lm - 11] ?? MON[lm - 1]}月十五日为${s(yx.wang_xiu[lm])}宿，${lunar.getDayInChinese()}数得${s(xiu)}宿` },
         { label: '宿性', text: `${s(info.group_juanxia)}类` },
         ...line('宜', join(info.juanxia_yi)),
         ...line('忌', join(info.juanxia_ji)),

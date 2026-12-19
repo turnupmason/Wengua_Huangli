@@ -48,7 +48,8 @@ describe('大门与水路方位', () => {
   });
   it('页面主说：黄泉取点名最多的；八煞按纳甲；吉水去掉相冲的', () => {
     expect(menMain(menshui('子'))).toEqual({ hq: ['巽', '坤'], sha: ['辰', '戌'], good: [...'壬子癸寅甲乙午申乾'] });
-    expect(menMain(menshui('乾')).hq).toEqual(['辰', '巳']);
+    // 第八轮 D-0035 F35：按书计票，《永吉通书》两处只算一票；坐乾《罗经解定》《铅弹子》都说乙、丙（原断言辰、巳是《永吉》两处算两票）
+    expect(menMain(menshui('乾')).hq).toEqual(['乙', '丙']);
     expect(menMain(menshui('辰')).hq).toEqual(['坤', '乾']); // 两说各一，并列
     expect(menMain(menshui('壬')).hq).toEqual(['巽']); // 卷八「黄泉宜巽」不算
     for (const s of '壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥') {

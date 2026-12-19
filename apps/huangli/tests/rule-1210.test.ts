@@ -66,14 +66,14 @@ describe('第 3 条 命重类夫妻都看', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
     expect(r.veto.join()).not.toContain('女主人');
     expect(r.notes).toContain('只提醒：日支寅冲女主人本命申（庚申命与日柱丙寅天克地冲）');
-    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲）：妻子不主事，留意即可');
+    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲），当天留意即可') /* 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」） */;
   });
   it('只冲妻子生肖（戊寅日，戊不克庚）：只提醒，写明冲妻子', () => {
     const d = dayOf('戊寅');
     const r = xiangzhuOf(d, 'banjia', dayFacts(d), zhu);
     expect(r.veto).toEqual([]);
     expect(r.minor.join()).not.toContain('女主人');
-    expect(plainXz('只提醒：日支寅冲女主人本命申')).toBe('这天冲妻子（属猴）：妻子不主事，留意即可');
+    expect(plainXz('只提醒：日支寅冲女主人本命申')).toBe('这天冲妻子（属猴），当天留意即可'); // 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」）
   });
   it('单身只看本人；安床以女主人为主，丈夫被冲只提醒', () => {
     const d = dayOf('戊寅');
@@ -102,15 +102,17 @@ describe('第 4 条 时辰：时破最多算凶，五不遇降一等，时刑只
   });
 });
 
-describe('第 5 条 婚嫁：太岁冲本命、六害各降一等', () => {
+describe('第 5 条 婚嫁：太岁冲本命、六害（1.21.0 各降一等；1.40.0 起只提醒）', () => {
   it('2026（午年）太岁冲属鼠新娘；2026-12-07 卯日与属龙新郎相害', () => {
     const r = coupleChecks(dayFacts('2026-12-07'), { bride: '子', groom: '辰' });
-    expect(r.minor).toContain('今年（午年）太岁冲新娘的生肖（属鼠），降一等');
-    expect(r.minor).toContain('这天与新郎的生肖相害（卯辰六害，属龙），降一等');
+    // 1.40.0（D-0035 F01 组合 A）：太岁冲新人、六害改只提醒（tips），不再降等
+    expect(r.tips).toContain('今年（午年）太岁冲新娘的生肖（属鼠，《选择求真》也这么说），只提醒（等级不变）');
+    expect(r.tips).toContain('这天与新郎的生肖相害（卯辰六害，属龙），只提醒（等级不变）');
+    expect(r.minor.join()).not.toMatch(/太岁冲|相害/);
   });
   it('反例：卯日对属狗是六合，不算害；2027（未年）不冲属鼠', () => {
-    expect(coupleChecks(dayFacts('2026-12-07'), { bride: '丑', groom: '戌' }).minor.join()).not.toMatch(/相害|太岁冲/);
-    expect(coupleChecks(dayFacts('2027-03-10'), { bride: '子', groom: '戌' }).minor.join()).not.toContain('太岁冲');
+    expect(coupleChecks(dayFacts('2026-12-07'), { bride: '丑', groom: '戌' }).tips.join()).not.toMatch(/相害|太岁冲/);
+    expect(coupleChecks(dayFacts('2027-03-10'), { bride: '子', groom: '戌' }).tips.join()).not.toContain('太岁冲');
   });
 });
 
@@ -136,9 +138,10 @@ describe('第 6 条 婚凶年、忌月与推算「八字合婚」同一套', () 
     const c = { bride: '子', groom: '辰' };
     expect(marriageYear('酉', c)).toEqual(['男命禁婚年：酉年忌属龙的男方娶亲']);
     expect(marriageYear('亥', c)).toEqual(['男命禁婚年：亥年忌属龙的男方娶亲（《剋择讲义》）']);
-    expect(coupleChecks(dayFacts('2029-05-01'), c).minor.join()).toContain('属龙的新郎不宜娶亲');
-    expect(coupleChecks(dayFacts('2031-05-01'), c).minor.join()).toContain('《剋择讲义》');
-    expect(coupleChecks(dayFacts('2030-05-01'), c).minor.join()).not.toContain('不宜娶亲');
+    // 1.40.0 起婚凶年在 tips（只提醒）
+    expect(coupleChecks(dayFacts('2029-05-01'), c).tips.join()).toContain('属龙的新郎不宜娶亲');
+    expect(coupleChecks(dayFacts('2031-05-01'), c).tips.join()).toContain('《剋择讲义》');
+    expect(coupleChecks(dayFacts('2030-05-01'), c).tips.join()).not.toContain('不宜娶亲');
   });
 });
 

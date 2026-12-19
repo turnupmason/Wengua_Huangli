@@ -29,8 +29,8 @@ describe('婚嫁顶部合婚提示（第 6 条）', () => {
     const note = hunNoteOf('2026-12', c);
     expect(note).toMatch(/^按八字合婚：/);
     expect(note).toContain('2027、2029 年是新郎（属虎）的婚凶年'); // 1.21.0：男方两个忌年（生年支后第五、第七位）
-    // 2027（未年）coupleChecks 确实降等
-    expect(coupleChecks({ ...dayFacts('2027-06-15'), yearZhi: '未' }, c).minor.some((x) => x.includes('婚凶年'))).toBe(true);
+    // 2027（未年）coupleChecks 确实算到（1.40.0 D-0035 起只提醒，在 tips）
+    expect(coupleChecks({ ...dayFacts('2027-06-15'), yearZhi: '未' }, c).tips.some((x) => x.includes('婚凶年'))).toBe(true);
     expect(note).toMatch(/对新娘的父母不利/);
   });
   it('只在婚嫁、填了双方生肖时给', () => {

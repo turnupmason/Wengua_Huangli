@@ -9,7 +9,7 @@ import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz,
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
 export const KID_EVENTS = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
 // 第七轮 x9、k23（fix14 K11）：穿耳洞大人小孩都可能办，改为「为谁办」可选自己或已出生的孩子
-export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner', 'shoumu', 'shengji']); // 第四轮 B-54：学手艺也可选；1.30.0：做寿材、修生基可选给哪位大人做
+export const FOR_WHO = new Set<EventId | 'all'>(['ruxue', 'kaoshi', 'titou', 'qiuyi', 'xueyi', 'chuaner', 'shoumu', 'shengji', 'shangren' /* D-0035 F46（B）：上任入职只本人去，已婚的也可选为谁办 */]); // 第四轮 B-54：学手艺也可选；1.30.0：做寿材、修生基可选给哪位大人做
 /** 做寿材、修生基是给在世的人做的（1.30.0，D-0026 第 6 条）：按「为谁办」选的那位大人（没选按「我家」本人）算，不问过世的人、不列孩子。 */
 export const LIVING_EV = new Set<EventId | 'all'>(['shoumu', 'shengji']);
 /** 家里有孩子时默认按孩子的（第四轮 B-15，m4：入学、应试默认「自己」）。 */
@@ -43,7 +43,10 @@ export function readLocal<T>(k: string): T | null {
 export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
 /** 这件事「为谁办」能选的孩子。 */
 /** 第七轮 x9（fix14 K11）：还没出生的孩子只在满月酒、剃胎头（按预产期推满月）里算，别的事不拿来挑日子。 */
-export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365)));
+export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIVING_EV.has(event) ? [] : jia.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && (event === 'manyue' || event === 'bairi' || event === 'titai' || k.birth <= today) && (!SCHOOL.has(event) || k.birth <= shiftDay(today, -3 * 365))
+  // 第八轮 D15（k11）：满月酒、百日宴、剃胎头只列一岁以内的孩子（1998 年生的阿哲不列进「为谁办」）
+  && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));
+const BABY_EV = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai']);
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
 export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
   if (!t) return null;

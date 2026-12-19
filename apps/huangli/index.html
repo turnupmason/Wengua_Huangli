@@ -54,6 +54,26 @@
         </div>
       </div>
     </div>
+    <script>
+      /* 第八轮 U9（w10、x2）：入口脚本没取到时不一直停在「正在加载黄历…」：脚本出错或 15 秒还没打开，给一句和「重试」 */
+      (function () {
+        var shown = false;
+        function fail() {
+          var p = document.querySelector('#root .boot-main p[role=status]');
+          if (shown || !p) return;
+          shown = true;
+          p.textContent = '没打开，可能是网络慢或断了。';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = '重试';
+          b.onclick = function () { location.reload(); };
+          p.appendChild(document.createTextNode(' '));
+          p.appendChild(b);
+        }
+        addEventListener('error', function (e) { var t = e.target; if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) fail(); }, true);
+        setTimeout(fail, 15000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

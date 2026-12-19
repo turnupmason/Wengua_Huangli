@@ -47,27 +47,29 @@ describe('K13（x2、x18）：往亡、气往亡已降一等的，列表小标�
   it('x2 出行 12/26：一条「往亡、气往亡：忌出行，已降一等」；三合不升回，平→凶', () => {
     const d = day('chuxing', '2026-12-26', undefined, { gz: '戊寅' });
     expect(d.zonghe!.tier).toBe('凶');
-    expect(dayTags(d)).toEqual(['往亡、气往亡：忌出行，已降一等']);
+    expect(dayTags(d)).toEqual(['往亡、气往亡：忌出行，所以差一些']); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：'往亡、气往亡：忌出行，已降一等'
   });
   it('换资料：不填（出行 2027-08-16）、x18 准备结婚（搬家 12/26）、婚嫁往亡、求医只提醒', () => {
-    for (const t of dayTags(day('chuxing', '2027-08-16'))) if (/往亡/.test(t)) expect(t).toMatch(/忌出行，已降一等$/);
+    for (const t of dayTags(day('chuxing', '2027-08-16'))) if (/往亡/.test(t)) expect(t).toMatch(/忌出行，所以差一些$/); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：/忌出行，已降一等$/
     expect(dayTags(day('chuxing', '2027-08-16')).some((t) => /往亡/.test(t))).toBe(true);
     const b = dayTags(day('banjia', '2026-12-26', undefined, { gz: '戊寅', nv: '己卯' }));
-    expect(b.filter((t) => /往亡/.test(t))).toEqual(['往亡、气往亡：忌搬家，已降一等']);
+    expect(b.filter((t) => /往亡/.test(t))).toEqual(['往亡、气往亡：忌搬家，所以差一些']); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：'往亡、气往亡：忌搬家，已降一等'
     // 已降一等只说一次
-    expect(b.join('').match(/已降一等/g)?.length).toBe(1);
+    expect(b.join('').match(/所以差一些/g)?.length).toBe(1); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，往亡说「所以差一些」、归忌只说「回程另挑」。原断言见行尾：match(/已降一等/g) 一次
   });
 });
 
-describe('K25（k14）：太岁冲新人已降一等，「太岁冲命最凶」不再另说一遍', () => {
+// 1.40.0（D-0035 F01 组合 A、第八轮 R13-2）：太岁冲新人改只提醒，和《选择求真》「太岁冲命最凶」合成一句（服务器只给一句）
+describe('K25（k14）：太岁冲新人只说一句，「太岁冲命最凶」不再另说一遍', () => {
   const couple: Couple = { bride: '丑', groom: '亥', brideGz: '丁丑', groomGz: '乙亥' };
   // 原资料 k14「我们俩」以妻子为主；换资料：以丈夫为主、不填我家只选生肖带干支
   for (const [name, zhu] of [['以妻子为主', { gz: '丁丑', nv: '乙亥' }], ['以丈夫为主', { gz: '乙亥', nv: '丁丑' }], ['不填我家', undefined]] as [string, Zhu | undefined][])
     for (const d of ['2027-05-24', '2027-06-16'])
       it(`婚嫁 ${d}：${name}`, () => {
         const j = day('jiaqu', d, couple, zhu);
-        expect(j.zonghe!.why.some((w) => /太岁冲新娘的生肖.*降一等$/.test(w))).toBe(true);
-        expect(j.cautions.some((c) => c.includes('太岁冲命最凶'))).toBe(true); // 服务器照旧给
+        expect(j.zonghe!.why.some((w) => /太岁冲新娘的生肖/.test(w))).toBe(false);
+        expect(j.cautions.filter((c) => c.includes('太岁冲新娘'))).toEqual(['今年（未年）太岁冲新娘的生肖（属牛，《选择求真》也这么说），只提醒（等级不变）']);
+        expect(j.cautions.some((c) => c.includes('太岁冲命最凶'))).toBe(false);
         const t = detailCautions(j, 'jiaqu').map((c) => c.text).join('；');
         expect(t).not.toContain('太岁冲命最凶');
       });
@@ -105,7 +107,7 @@ describe('页面：K21 签约选了店铺，说法照实；K13 列表小标', ()
       const t = r.container.textContent ?? '';
       expect(t).not.toContain('日子好坏只看人）');
       expect(t).toContain('选了店铺，这件事的时段里没有能用时辰的日子最多算「平」');
-      if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*只算「平」，不在候选里/);
+      if (name.startsWith('x18')) expect(t).toMatch(/按「公司」大门朝向排时辰，[^）]*12月23日[^）]*白天没有能用的时辰，不列/); // 第八轮 X2-2（z13、u2）：不说「只算平」
       r.unmount();
     }, 60_000);
   it('x2 出行 2026-12 列表：12/26（往亡，三合不升回，1.28.0 起是凶）不进列表；列表里的往亡日仍只标一条「已降一等」', async () => {

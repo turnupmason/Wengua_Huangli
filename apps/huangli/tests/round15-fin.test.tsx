@@ -70,14 +70,14 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
   it('x7 爸妈那套：说「在上面「按哪一套资料看」里选「我们家」」；x7「我」那套、y4 本人：不说；y4 客户1：说', async () => {
     const say = (r: { container: HTMLElement }) => [...r.container.querySelectorAll('p.alm-src')].map((e) => e.textContent ?? '').find((x) => x.includes('这一套算')) ?? '';
     let r = await pick('titou', '2026-12', { sets: X7, cur: 1 });
-    expect(say(r)).toBe('现在按「爸妈」这一套算；替自己看的，在上面「按哪一套资料看」里选「我们家」。');
+    expect(say(r)).toBe('现在按「爸妈」这一套算；要换别的一套，在上面「按哪一套资料看」里切换。'); // 第八轮 D15-3（m5、w8）：第一套不一定是自己
     expect(T(r)).not.toContain('在下面「我家」里切回');
     r.unmount();
     r = await pick('titou', '2026-12', { sets: X7, cur: 2 });
     expect(say(r)).toBe('');
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 1 });
-    expect(say(r)).toContain('在上面「按哪一套资料看」里选「我」');
+    expect(say(r)).toContain('在上面「按哪一套资料看」里切换'); // 第八轮 D15-3
     r.unmount();
     r = await pick('kaoshi', '2026-12', { sets: Y4, cur: 0 });
     expect(say(r)).toBe('');
@@ -86,14 +86,14 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
 });
 
 describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一天，和免费预告同一天', () => {
-  // 1.34.0（D-0031）：12-18 另有说忌的旧书讲究叠到降一等，上吉→次吉；仍是本月唯一的好日子
-  it('x4 开业 2026-12：会员「本月首选12月18日（周五），次吉」，免费预告同一天同一等级', async () => {
+  // 1.34.0（D-0031）：12-18 另有说忌的旧书讲究叠到降一等，上吉→次吉；1.40.0（D-0035 F03 B）开业不动土，不再叠加降等，回到上吉；仍是本月唯一的好日子
+  it('x4 开业 2026-12：会员「本月首选12月18日（周五），上吉」，免费预告同一天同一等级', async () => {
     let r = await pick('kaiye', '2026-12', { sets: [X4] });
     const m = T(r, '.alm-calnote');
-    expect(m).toMatch(/好日子 1 天[^；]*；最好的一天是12月18日（周五），次吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
+    expect(m).toMatch(/好日子 1 天[^；]*；最好的一天是12月18日（周五），上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
-    expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），次吉/);
+    expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），上吉/);
     r.unmount();
   }, 90_000);
   it('换资料：不填我家的出行、y2 剃胎头（按远近排）——出行照写最好那天；剃胎头不说「最好的一天」', async () => {
@@ -113,7 +113,7 @@ describe('N3（y2）：剃胎头分享按孩子说，不写成「和我的配合
     const s = await shareOf(r);
     expect(s).toContain('为孩子（属马）办');
     expect(s).not.toContain('和我的配合');
-    expect(s).toContain('另有 1 条旧俗讲究，打开链接能看到'); // D-0029：「这个月冲孩子的生肖（属马），只提醒」收进折叠，分享不带
+    expect(s).not.toMatch(/这个月冲孩子|旧俗讲究/); // D-0029：「这个月冲孩子的生肖（属马），只提醒」分享不带；第八轮 S6：它在详情配合栏，不算进「另有 N 条旧俗讲究」（原断言「另有 1 条旧俗讲究」）
     r.unmount();
   }, 60_000);
   it('换资料：夫妻家的孩子（y3 改成已出生的孩子）——分享同样写「和孩子」', async () => {
@@ -133,7 +133,8 @@ describe('N4（y2）、N11（y1）：师傅核对单不自相矛盾（源码守�
     // fix16 C2-10：核对单与候选卡同一个函数（xzGoodTail）说升没升
     expect(pv).toMatch(/xz\.good\.map\(\(x, k, all\)[^\n]*xzGoodTail\(j\)/);
     expect(pv).toContain('xzGood.join(\'；\'), xzGoodTail(d)');
-    expect(readFileSync(resolve(__dirname, '../src/domain/pro.ts'), 'utf8')).toContain('（这天另有不利，相合不升等）');
+    // 第八轮 T4.1（w10-T4、u3-T3）：说成「（但抵不过这天的不利）」，不讲「相合不升等」
+    expect(readFileSync(resolve(__dirname, '../src/domain/pro.ts'), 'utf8')).toContain('（但抵不过这天的不利）');
   });
   it('只因行嫁月降等的：核对单合成一句「已降一等」，不打 ✕；表单不再说生年「只提醒、不改吉凶」', () => {
     expect(pv).toMatch(/yxjMonthOnly\(j\) \? \[\['·', yxjMonthLine\(/);
@@ -142,9 +143,9 @@ describe('N4（y2）、N11（y1）：师傅核对单不自相矛盾（源码守�
   });
   it('y1：生年确实改等级——只选女方属马 3/5 是平；带入阿玲 2002（壬午）后六合升次吉（说明照实写的依据）', () => {
     const d = (c: object) => (eventMonth('2027-03', 'jiaqu', c as never).days as AlmanacJudgedData[]).find((x) => x.date === '2027-03-05')!;
-    // 1.34.0（D-0031）：这天另有拦路虎日、六轮兀日等三条说忌的旧书讲究叠到降一等，两边各低一等；生年照样升一等
-    expect(tierOf(d({ bride: '午' }))).toBe('凶');
-    expect(tierOf(d({ bride: '午', brideGz: '壬午' }))).toBe('平');
+    // 1.34.0（D-0031）曾叠到各低一等；1.40.0（D-0035 F01 ③）婚嫁不再叠加，回到平、次吉；生年照样升一等
+    expect(tierOf(d({ bride: '午' }))).toBe('平');
+    expect(tierOf(d({ bride: '午', brideGz: '壬午' }))).toBe('次吉');
   });
 });
 
@@ -177,16 +178,16 @@ describe('N14（y3）：今日「按我家另算」不把开业、出行算到�
 describe('N15（y2）：合伙人正冲和家里人同一句式，选日子、分享一致', () => {
   it('partnerSay 与 chongSay 同一句式：「正冲X（己卯年生，属兔）：古书说最要避开」', () => {
     const p = partnerSay([{ name: '阿伟', zheng: true, gz: '己卯' }], '兔', '这天');
-    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(p).toBe('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */ /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(chongSay([{ name: '妈妈', zheng: true, gz: '己卯' }], '兔', '这天')).toMatch(/^这天正冲妈妈（己卯年生，属兔）：古书说最要避开/);
-    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：只作提醒，不影响日子的等级；要一起出面的，可以另挑日子。');
+    expect(partnerSay([{ name: '阿伟', zheng: false, gz: '辛卯' }], '兔', '这天')).toBe('这天冲合伙人阿伟（属兔）：当天留意即可。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */ /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
   });
   it('y2 开业 12/25（癸酉日正冲 1999 己卯）：详情、分享都说正冲合伙人阿伟、古书说最要避开', async () => {
     const r = await pick('kaiye', '2026-12', { sets: [Y2], date: '2026-12-25' });
-    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：古书说最要避开；只作提醒，不影响日子的等级');
+    expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子'); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(T(r)).not.toContain('是正冲，古书说最要避开');
     const s = await shareOf(r);
-    expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），古书说最要避开/);
+    expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），要一起出面的可以另挑日子/); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     r.unmount();
   }, 60_000);
   it('换资料：x4 合伙人老刘 1998 戊寅，开业 12/18（不正冲时）只说冲，不说正冲', async () => {

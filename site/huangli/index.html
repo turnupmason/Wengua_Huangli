@@ -571,8 +571,8 @@ section.sec.alt { background: var(--card); }
       </div>
       <div class="results" aria-live="polite" aria-atomic="true">
         <div class="verdict" id="move">
-          <p><b>次吉</b>搬家入宅</p>
-          <p>三部书说宜，没有书说忌，本可到上吉；另有三条老讲究说这天不宜搬家，所以是次吉。</p>
+          <p><b>上吉</b>搬家入宅</p>
+          <p>三部书说宜，没有书说忌，所以是上吉；另有三条老讲究说这天不宜搬家，同样上吉的日子里排在后面。</p>
           <a href="/huangli/app/#/pick?e=banjia&amp;m=2027-01&amp;d=2027-01-23">查看 1&nbsp;月 23&nbsp;日的搬家日历 ›</a>
         </div>
         <div class="verdict" id="travel" hidden>
@@ -601,7 +601,7 @@ section.sec.alt { background: var(--card); }
               <tr><th scope="row">历学会通</th><td>—</td><td>—</td><td>—</td></tr>
               <tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td class="avoid" aria-describedby="review-note">俗忌†</td><td>—</td><td>—</td></tr>
             </tbody>
-            <tfoot><tr><th scope="row">综合</th><td>次吉</td><td>平</td><td>凶</td></tr></tfoot>
+            <tfoot><tr><th scope="row">综合</th><td>上吉</td><td>平</td><td>凶</td></tr></tfoot>
           </table>
           <p id="vote-note">* 《玉匣记》的「开张店肆吉日」名单里没有壬寅日，原文并没有直说这天忌开业；问卦按这份名单算它一票忌。<br>
             <a class="vote-source" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md&amp;l=385&amp;h=开张店肆">核对《玉匣记》开张吉日表 ›</a>
@@ -649,7 +649,7 @@ section.sec.alt { background: var(--card); }
         <div class="example">
           <p>婚嫁择日示例 · 2027&nbsp;年</p>
           <time datetime="2027-10-17">10&nbsp;月 17&nbsp;日 · 周日</time>
-          <p>新娘属蛇、新郎属龙。三部书说宜、一部说忌，本来一般；另有几条老讲究说不宜，所以算凶。</p>
+          <p>新娘属蛇、新郎属龙。三部书说宜、一部说忌，所以算一般（平）；另有几条老讲究说不宜，同样一般的日子里排在后面。</p>
         </div>
       </article>
       <article class="scene">
@@ -831,7 +831,7 @@ section.sec.alt { background: var(--card); }
     <div class="pro">
       <div>
         <ul>
-          <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝</b>六种日课，几件事分别筛日；客户自带的日子也能自定，照样逐条判。自家、公司用的勾「家用版」，馆号、署名不必填。</li>
+          <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝、丧事</b>七种日课，几件事分别筛日；客户自带的日子也能自定，照样逐条判。新建时先选自己家用还是替客户出单，自家、公司用的选「家用版」，馆号、署名不必填。</li>
           <li><b>两日比较</b>：并排看两个候选日，连同一天对其他用事的结论。</li>
           <li><b>定稿留档</b>：印四柱、冲煞与「属某几岁者当天宜谨慎」；记下当时的判语，日后重印不变。</li>
           <li><b>客户日课表（横排，或竖排红单；有安葬的为白底）、核对单</b>，A4&nbsp;纸打印或存成电子档，客户单也能存成图片发微信、WhatsApp；客户单不印等级（家用版印等级）。</li>
@@ -951,6 +951,7 @@ var FWL = [];
   function fanOf(s) { var t = toFan(s); return hk ? t.replace(/裡/g, '裏') : t; }
   function set(l, save) {
     var fan = l === 'fan';
+    if (window.keepTailUndo) window.keepTailUndo(); // 先把段尾不断行的小段并回原文字节点，再整段换字
     document.documentElement.lang = fan ? 'zh-Hant' : 'zh-CN';
     list.forEach(function (x) { var v = fan ? fanOf(x[2]) : x[2]; if (x[1]) x[0].setAttribute(x[1], v); else x[0].data = v; });
     document.title = fan ? fanOf(title) : title;
@@ -1119,6 +1120,6 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字用 U+2060 连起来（不足三个汉字时连最后两个；Safari 没有可用的 pretty）。2026-12-14 由两字改三字，并加 a、small */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('([^\\s\\u2060])('+H+')('+H+P+')$'),T=new RegExp('([^\\s\\u2060])('+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if((el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)\u2060]/.test(n.data))l=n;if(!l||/\u2060/.test(l.data.slice(-6)))return;if(T3.test(l.data))l.data=l.data.replace(T3,'$1\u2060$2\u2060$3');else if(T.test(l.data))l.data=l.data.replace(T,'$1\u2060$2')})})();</script>
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
 </body>
 </html>

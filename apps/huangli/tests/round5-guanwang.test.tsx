@@ -18,7 +18,8 @@ describe('O-02 台湾假日（人事行政总处办公日历表）', () => {
   it('新闻稿写明的补假', () => {
     expect(holidayOf('2027-02-09', 'tw')?.name).toBe('春节');
     expect(holidayOf('2027-02-10', 'tw')?.name).toBe('春节');
-    expect(holidayOf('2027-04-06', 'tw')?.name).toBe('儿童节、清明节');
+    expect(holidayOf('2027-04-06', 'tw')?.name).toBe('儿童节补假'); // 第八轮 D13：补假日写「补假」，节日当天才写名字
+    expect(holidayOf('2027-04-05', 'tw')?.name).toBe('儿童节、清明节');
     expect(holidayOf('2027-12-31', 'tw')?.name).toBe('开国纪念日补假');
     expect(holidayOf('2026-02-20', 'tw')?.name).toBe('春节'); // 除夕前一日逢星期日补假，春节连假 9 日
     expect(holidayOf('2026-02-23', 'tw')).toBeNull();
@@ -38,7 +39,8 @@ describe('O-07、O-12 时间口径', () => {
   it('交节时刻在海外另注当地时间，东八区不注', () => {
     const s = '北京时间10时53分交大雪：这天起按节气算十一月';
     expect(bjLocal(s, '2026-12-07', 'America/Los_Angeles')).toBe('北京时间10时53分（当地12月6日18时53分）交大雪：这天起按节气算十一月');
-    expect(bjLocal(s, '2026-12-07', 'Asia/Taipei')).toBe(s);
+    // D-0035 F49（创始人选 B）：港澳台注「台湾同一时间」（原断言 toBe(s)，第六轮 O-05 港澳台不注）
+    expect(bjLocal(s, '2026-12-07', 'Asia/Taipei')).toBe('北京时间10时53分（台湾同一时间）交大雪：这天起按节气算十一月');
     expect(bjLocal(s, '2026-12-07', 'Asia/Shanghai')).toBe(s);
     expect(bjLocal('前一天北京时间23时30分交立春', '2027-02-05', 'Europe/London')).toBe('前一天北京时间23时30分（当地2月4日15时30分）交立春');
   });

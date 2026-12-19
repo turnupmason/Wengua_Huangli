@@ -49,8 +49,9 @@ describe('K22 合婚分享的婚期一句（第七轮 k11）', () => {
   });
   it('还没核对：给书里的大利月并写明是哪本书、没一天天核对', () => {
     const w = hehunWhen(r.plan);
-    expect(w).toHaveLength(1);
-    expect(w[0].startsWith(`${HUN_BEST}（未一天天核对）`)).toBe(true);
+    // 第八轮三 H1：有比大利月更早能办的月份时先列它，大利月那句接在后面
+    expect(w.filter((x) => x.startsWith(`${HUN_BEST}（未一天天核对）`))).toHaveLength(1);
+    expect(w.every((x) => /^(最近能办的月份|按《八字合婚》)/.test(x))).toBe(true);
     expect(HUN_BEST).toContain('《八字合婚》');
   });
   it('页面与分享同一叫法，Tools 里不再有「按书最理想」', () => {

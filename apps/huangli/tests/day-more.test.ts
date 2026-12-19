@@ -58,7 +58,7 @@ it('月相：初一是朔日；节令卡只在有节令时出现', () => {
 
 it('《四民月令》按农历月列，转简体，原文已写的时间不重复；全年文字无漏值', () => {
   const yl = dayMore(2026, 12, 15, tables).find((e) => e.book === '《四民月令》')!; // 农历十一月
-  expect(yl.title).toBe('十一月的家事农事');
+  expect(yl.title).toBe('冬月的家事农事'); // 第八轮 T11：简体农历月同今日页叫冬月（原断言「十一月」）
   const text = yl.lines.map((l) => l.text).join('');
   expect(text).toContain('荐黍');
   expect(text).not.toMatch(/薦|讀|（研水冻）/);

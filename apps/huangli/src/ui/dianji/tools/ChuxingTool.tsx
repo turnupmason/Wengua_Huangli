@@ -2,7 +2,7 @@
  * 推算「出行看日子」：选日子（默认今天）、时刻与要去的方向（都可空）。结果先给一句结论（这天宜不宜出门、往哪边走更顺、几点出发），
  * 再一张八方图；《玉匣记》出行图与诸忌、鹤神、太白、日游神、日家八门、十二时都收在「展开」里。逻辑在 domain/chuxing.ts。
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
@@ -10,6 +10,13 @@ import { ZHI } from '../../../domain/ganzhi';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { useOften } from '../../common';
+import { useJia } from '../../../services/jia';
+import { pickDefaults } from '../../../services/pickArgs';
+import { AlmanacLocked, fetchBasis, fetchZiliao } from '../../../services/api';
+import { hoursLine } from '../../../domain/share';
+import { bannedHours, hourWindow } from '../../../domain/hourSay';
+import { hoursFor } from '../../TodayView';
 
 type F = { date: string; time: string; fang: '' | Fang };
 const HH: Record<string, string> = { 黄道: '黄道日，宜出行', 黑道: '黑道日，不宜出行', 可用: '可以出行', 不当: '不宜出行' };
@@ -19,6 +26,15 @@ const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const TONE: Record<string, Tone> = { 宜: 'ji', 平: 'ping', 不宜: 'xiong' };
 const DAY_SAY = { 宜: '宜出门', 平: '出门平平', 不宜: '不宜出门' };
+/** 第八轮 D-0035 F32：大字照「选日子 › 出行」这一天的等级（和今日页常看的「出行」同一份），出行专书放下面作另一说。 */
+const TIER_V: Record<string, '宜' | '平' | '不宜'> = { 上吉: '宜', 次吉: '宜', 平: '平', 凶: '不宜', 大凶: '不宜' };
+/** 专书说法一行：写实数，不把「一样说好、别的没说」说成「都说好」（z13-B5）。 */
+export function bookSay(good: string[], bad: string[]): string {
+  if (!good.length && !bad.length) return '没有特别的说法';
+  if (!bad.length) return good.length === 1 ? '只有一样说好' : '说到的几样都说好';
+  if (!good.length) return bad.length === 1 ? '只有一样说不好' : '说到的几样都说不好';
+  return '有说好的，也有说不好的';
+}
 /** 白天（卯时到戌时，早 5 点到晚 9 点）的时辰：结论里只写这些，十二时全表在「展开」里。 */
 const DAYTIME = '卯辰巳午未申酉戌';
 /** 结论里的时辰：每个「辰时 7–9 点」不在中间断行。 */
@@ -66,6 +82,25 @@ export default function ChuxingTool() {
   const [res, setRes] = useState<Chuxing | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
+  const [jia] = useJia();
+  // 和今日页「出远门」、常看的「出行」同一份等级（免费也能取）
+  const often = useOften(ran?.date ?? '', ran ? ['chuxing'] : [], 1);
+  const tier = ran ? often.tierOn('chuxing') : undefined;
+  // 几点出门：会员按选日子出行同一挑法（那一天的依据），免费按今日页的时辰盘、出行的时段挑
+  const [hl, setHl] = useState<{ date: string; line?: string; today?: true } | null>(null);
+  useEffect(() => {
+    if (!ran) return;
+    let live = true;
+    const d = ran.date;
+    const win = hourWindow('chuxing');
+    const a = pickDefaults('chuxing', jia, nowParts().date);
+    fetchBasis(d, 'chuxing', a.couple, a.zhu)
+      .then((b) => ({ line: hoursLine(b.hours, bannedHours(b.judged?.cautions), win, 'chuxing') }))
+      .catch((e) => (e instanceof AlmanacLocked ? fetchZiliao(d).then((z) => ({ line: hoursLine(hoursFor(z.hours, jia).hours /* 第八轮三 H4（z3）：和今日页同一做法，去掉冲「我家」主事人的时辰 */, undefined, win, 'chuxing'), today: true as const })) : {}))
+      .catch(() => ({}))
+      .then((x) => { if (live) setHl({ date: d, ...x }); });
+    return () => { live = false; };
+  }, [ran?.date, jia]);
   const run = () => {
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
@@ -84,7 +119,7 @@ export default function ChuxingTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选出门的日子（默认今天）；知道几点出发、往哪个方向去的，也选上。"
-        note="只是老黄历的说法，不改「选日子」里的吉凶等级。"
+        note="大字结论和「选日子 › 出行」同一个等级；出行专书的说法放在下面另看。"
       >
         <Bad at={at('date')}><label>出门日子（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <label>几点出发（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
@@ -96,16 +131,20 @@ export default function ChuxingTool() {
           </select>
         </label>
       </Form>
-      <Live say={res ? `这天${DAY_SAY[dayVerdict(res).v]}` : ''} />
+      <Live say={res ? (tier ? `这天出行${tier.tier}` : `出行专书说这天${DAY_SAY[dayVerdict(res).v]}`) : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
-          const { v, good, bad } = dayVerdict(res);
+          const { v: bookV, good, bad } = dayVerdict(res);
+          // 选日子的等级还没取到（断网、慢网）时，先按专书说，并写明
+          const v = tier ? TIER_V[tier.tier] ?? '平' : bookV;
           const best = bestFang(res);
           const bestMen = best && res.bamen.find((x) => x.fang === best)!.men;
           const fine = FANG8.filter((f) => fangTag(res, f).v !== '不宜'); // 四个凶门总在，不宜的方向至少四个
           const others = fine.filter((f) => f !== best);
           const go = ran.fang || best;
+          // 往这一方去《玉匣记》说吉的白天时辰：第八轮 F32 起放在展开里，上面「几点出发好」照选日子
           const hours = go ? goodHours(go).filter((z) => DAYTIME.includes(z)) : [];
+          const pickLine = hl?.date === res.date ? hl.line?.replace(/^好时辰：/, '') : undefined;
           const mine = ran.fang ? fangTag(res, ran.fang) : null;
           const km = res.kongming;
           const tb = res.taibai;
@@ -113,16 +152,21 @@ export default function ChuxingTool() {
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
-                tone={TONE[v]}
-                head={`${md(res.date)}：${DAY_SAY[v]}${best && v !== '不宜' ? `，往${best}更顺` : ''}`}
-                say={tidy(v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? '没有大好，也没有大忌，照常出门就好。' : '能改期的可以另挑一天；改不了也不必担心，路上多留心就好。')}
+                tone={!tier && !often.failed ? 'ping' : TONE[v]}
+                head={!tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${best && v !== '不宜' ? `，往${best}更顺` : ''}`}
+                say={!tier && !often.failed ? undefined : tidy([
+                  tier ? '和「选日子 › 出行」这一天的结论一样。' : often.failed ? '连上网后，这里换成「选日子 › 出行」这一天的结论；现在先按出行专书说。' : '',
+                  v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? '没有大好，也没有大忌，照常出门就好。' : '能改期的可以另挑一天；改不了也不必担心，路上多留心就好。',
+                ].join(''))}
                 rows={[
-                  // 2026-12-17：不报「说好的 N 条、说不好的 N 条」，说是哪几条
-                  ['老书怎么说', <>{res.huangsha ? '逢黄沙日' : !bad.length ? '都说好' : !good.length ? '都说不好' : '有说好的，也有说不好的'}<small>{tidy(res.huangsha ? '书上说黄沙日最忌出行' : `${good.join('，')}${good.length && bad.length ? '；但' : ''}${bad.join('，')}`)}</small></>],
+                  // 2026-12-17：不报「说好的 N 条、说不好的 N 条」，说是哪几条；第八轮 F32：专书是另一说，不定大字
+                  ['出行专书另一说', <>{bookSay(good, bad)}<small>{tidy(`${good.join('，')}${good.length && bad.length ? '；但' : ''}${bad.join('，')}`)}</small></>],
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
-                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : <>{fine.length ? `${fine.join('、')}可以走` : '这天没有特别顺的方向'}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></>],
+                  // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
+                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></> : <>{res.hour ? '这个钟点往哪边都不太顺' : '这天往哪边都不太顺'}<small>{tidy("非走不可的，路上多留心就好")}</small></>],
                   ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
-                  ['几点出发好', hours.length ? <>{hourList(hours)}<small>{tidy(mine?.v === '不宜' ? `往${go}去这天不太顺；非去不可的，白天这几个时辰出发老书说顺些` : `往${go}去，白天这几个时辰老书说顺（夜里的见下面十二时辰表）`)}</small></> : <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></>],
+                  // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
+                  ['几点出发好', pickLine ? <>{tidy(pickLine)}<small>{tidy(hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和今日页同一份）' : '和「选日子 › 出行」挑的时辰一样')}</small></> : hl?.date === res.date ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
                 ]}
               />
               <Todo
@@ -149,7 +193,7 @@ export default function ChuxingTool() {
                   {res.huangsha && <li>{tidy('黄沙日：《董公选择日要览》按节气月排的一种忌日，说最忌出行。')}</li>}
                   {res.biyu && <li>{tidy(`《碧玉经》：农历${res.lunarDay === 1 ? '初一' : res.lunarDay === 8 ? '初八' : res.lunarDay === 15 ? '十五' : '月底'}不宜往${res.biyu}去。`)}</li>}
                 </ul>
-                <p>{tidy('这些说法好坏不一时，看哪边多；逢黄沙日一律不宜。')}</p>
+                <p>{tidy('这些说法好坏不一时，看哪边多；黄沙日是《董公》一说，算一条不好。上面的大字以「选日子 › 出行」为准。')}</p>
               </More>
               <More title="各方向为什么宜、不宜">
                 <ul className="dj-list">
@@ -181,6 +225,7 @@ export default function ChuxingTool() {
               </More>
               <More title="十二个时辰出门往哪边">
                 <p>{tidy('《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。')}</p>
+                {go && <p>{hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours)}{tidy(mine?.v === '不宜' ? '出发，这本书说顺些（这天往这边本身不太顺）。' : '出发，这本书说顺。')}</> : tidy(`往${go}去，白天没有这本书说顺的时辰。`)}</p>}
                 <div className="dj-table">
                   <table>
                     <caption className="sr">十二时辰出行方向</caption>

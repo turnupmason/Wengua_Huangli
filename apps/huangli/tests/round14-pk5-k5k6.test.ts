@@ -17,7 +17,8 @@ describe('K5 解梦整词匹配', () => {
   it('x6：「车头撞坏了」不拆出头（不配馒头、砍头、头白）', async () => {
     const q = '梦见开车撞墙，车头撞坏了，我没受伤';
     expect(zg(q).filter((j) => /头/.test(j))).toEqual([]);
-    expect(zg(q).length).toBeGreaterThan(0); // 车的句子还在
+    // 第八轮 P4（x6-T1）：撞墙的车（出事的车）不配书里「车行百事顺和」「戴官登车」这类吉句（原断言「车的句子还在」按此改）
+    expect(zg(q).filter((j) => /车/.test(j))).toEqual([]);
     const west = matchDream(await dreamIndex(files, {}), q).map((d) => d.name);
     expect(west).not.toContain('头');
     expect(west).toContain('车');
