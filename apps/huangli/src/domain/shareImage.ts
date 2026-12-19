@@ -7,6 +7,8 @@ import { sayLite } from './say';
 import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, fixedDay, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
+import { showPreview } from './shareDelivery';
+export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
@@ -616,42 +618,12 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   return blob ? new File([blob], name, { type: 'image/png' }) : null;
 }
-/** 能分享文件就调系统分享（shared；取消给空），否则下载 PNG（saved，要提示一声，第四轮 E-25）。 */
-export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail' | ''> {
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: follow('问卦•黄历') });
-      return 'shared';
-    } catch (e) {
-      return (e as Error)?.name === 'AbortError' ? '' : 'fail'; // 取消不算失败
-    }
-  }
-  try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(file);
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    return 'saved';
-  } catch {
-    return 'fail';
-  }
-}
-/**
- * 全站的分享图都先出预览（第六轮回归 E-11：合婚、解梦、起名、日课单图点了直接下载）：画好后交给页面上的预览层（ShareButtons.tsx SharePreview），
- * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
- */
-export const PREVIEW_EVENT = 'huangli:share-image';
-let previewReady = false;
-export const setPreviewReady = (on: boolean) => { previewReady = on; };
 export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
   const file = await renderPng(draw, name);
   if (!file) return '';
-  if (previewReady) return window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown';
-  return deliverPng(file);
+  return showPreview(file);
 }
-/** 预览：把画好的图交给预览层。 */
-export const showPreview = (file: File) => (previewReady ? (window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown' as const) : deliverPng(file));
+
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
 export const dayImageFile = (x: ShareImageContent) => renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 export const todayImageFile = (x: TodayImageContent) => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));

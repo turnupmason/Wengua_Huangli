@@ -36,6 +36,10 @@ export function supabase(): Promise<SupabaseClient> {
     createClient(CLOUD.supabaseUrl, CLOUD.supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'wengua.auth.v1' },
     }),
-  );
+  ).catch((error) => {
+    // 首次加载分包时断网，不能把失败的 Promise 留给重连后的所有请求。
+    client = null;
+    throw error;
+  });
   return client;
 }

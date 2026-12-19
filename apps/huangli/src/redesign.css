@@ -675,7 +675,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .leaf-chong-top button.leaf-chong-more { min-height: 32px; margin: -6px 0 -6px 4px; padding: 0 4px; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
 @media (max-width: 680px) { .app .leaf-chong-top button.leaf-chong-more { font-size: var(--fs-xs); } }
 /* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
-.app .app-brand .nm-dot { font-family: 'Noto Serif SC', var(--hd); }
+.app .app-brand .nm-dot { font-family: 'Wengua UI Serif', 'Noto Serif SC', var(--hd); }
 /* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */
 .app .alm-teaser .seal { display: inline; }
 /* 只有平日可考虑时，预告和逐日列出的等级一样用墨色。 */
@@ -1089,3 +1089,15 @@ html.preview-open { overflow: hidden; }
 .app #pro-ask-mode { display: flex; flex-wrap: wrap; gap: 8px; border-color: var(--rule-2); }
 .app #pro-ask-mode p { flex-basis: 100%; margin-bottom: 0; }
 .app #pro-ask-mode button { margin-right: 0; }
+
+/* 默认四项在取到等级前后各占同一格。短提示和编辑、全部共用下一行，长提示仍可换行。 */
+@media screen and (min-width: 390px) and (max-width: 520px) {
+  html[data-fs='0'] .app .today-hero.is-default-set .is-often {
+    flex: 1 1 calc(25% - 9px); min-width: 0; padding-inline: 2px; white-space: normal;
+  }
+  html[data-fs='0'] .app .today-hero.is-default-set .is-often:first-child { flex-basis: calc(25% + 6px); }
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { flex: 0 0 60px; }
+  html[data-fs='0'] .app .today-hero.is-default-set .more { order: 2; margin-left: auto; }
+  html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { flex: 1 1 12em; text-align: center; line-height: 1.35 !important; text-wrap: balance; }
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-pick { order: 3; }
+}

@@ -2,7 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { phaseOn } from '../domain/moon';
+import { full } from '../domain/startupCalendar.json';
 import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
@@ -32,8 +32,9 @@ let jjLoad: Promise<void> | null = null;
  * 撕页上初一、十五、望日的小字（第四轮 H-17）。2026-12-15：望日按天文月圆那天（D-0028 Q49，与判定同一套月相，北京日期），
  * 原来十五一律写「十五（望日）」，2025–2028 年 49 次望只有 19 次在十五。
  */
+const fullMoonDays = new Set(full);
 export const ldayOf = (date: string, lunarLabel: string): string => {
-  const wang = phaseOn(date) === 2;
+  const wang = fullMoonDays.has(Date.parse(date) / 86400000);
   if (/初一$/.test(lunarLabel)) return '初一';
   if (/十五$/.test(lunarLabel)) return wang ? '十五（望日）' : '十五';
   return wang ? '望日（月圆）' : '';

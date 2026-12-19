@@ -1,3 +1,7 @@
+/* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 900; font-display: swap; src: url('./fonts/ui-900.woff2') format('woff2'); }
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
@@ -12,8 +16,8 @@
   --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   /* 吉凶四色（第三轮 L-06）：吉绿、平绿描边、留意琥珀、凶红 */
   --amber: #805713; --amber-bg: rgba(122, 90, 34, 0.1);
-  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
-  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  --hd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --bd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
 @media screen and (prefers-color-scheme: dark) {

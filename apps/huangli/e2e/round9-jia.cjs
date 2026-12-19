@@ -19,10 +19,10 @@ const open = (p) => p.locator('summary', { hasText: '我家' }).first().click();
 
 // [编号, 端口, 路径, 我家, 动作, 要有的, 不能有的]
 const S = [
-  ['B-02', 'f', '#/today', null, async (p) => { await p.getByRole('button', { name: /填生日，看冲不冲你/ }).click(); await p.waitForTimeout(400); }, ['你的生日（建议填）', '更多：已婚或准备结婚'], ['第 1 位']],
-  ['B-01', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '准备结婚' }).click(); }, ['新郎的生日（建议填）', '新娘的生日'], ['第 1 位', '第 2 位']],
+  ['B-02', 'f', '#/today', null, async (p) => { await p.getByRole('button', { name: /填生日，看冲不冲你/ }).click(); await p.waitForTimeout(400); }, ['你的生日\n建议填', '更多：已婚或准备结婚'], ['第 1 位']],
+  ['B-01', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '准备结婚' }).click(); }, ['新郎的生日\n建议填', '新娘的生日'], ['第 1 位', '第 2 位']],
   ['B-21', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '已婚' }).click(); }, ['还没填：填好点「保存」'], ['已保存']],
-  ['B-05', 'm', '#/pick?e=kaoshi', one(FAM), null, ['这件事只看去办的那个人：先点上面选是谁'], ['还没选为谁办，先按']],
+  ['B-05', 'm', '#/pick?e=kaoshi', one(FAM), null, ['这件事看去办的那个人，在上面选是谁；没选时下面是通用结论。'], ['还没选为谁办，先按']],
   ['B-12', 'm', '#/pick?e=titou&m=2026-12', one(FAM), null, ['大宝'], []],
   ['B-06', 'm', '#/today', one(SUSU), null, ['改我家 ›'], []],
   ['B-08', 'm', '#/pick?e=kaoshi&d=2026-12-31&w=妻子', one(HONG), null, [], ['和阿宏的出生年正面相冲', '和阿宏（属鸡）相破']],
@@ -33,7 +33,7 @@ const S = [
   ['B-22', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, ['美甲店（店铺）大门朝南'], ['美甲店（店铺）大门朝南（老说法']],
   ['C-01', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, [], ['清早出发', '和房子坐向']],
   ['C-11', 'm', '#/pick?e=qiuyi&m=2026-12&d=2026-12-16', one(SUSU), null, ['看病听医院安排，不必择时'], []],
-  ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天23–01'], []],
+  ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天23–1 点'], []],
   ['C-06', 'm', '#/pick?e=kaiye&m=2027-01&d=2027-01-05', one(XM), null, ['跨交节'], ['交节以后能用的时辰只有', '22:10后可用']], // 回归 C-06：这天亥时凶，不挂「后可用」
   ['u5', 'm', '#/pick?e=dinghun&m=2027-01&d=2027-01-14&g=卯', one({ name: '我们家', birth: '1987-08-08', nvBirth: '1989-08-08', lead: '丈夫', shan: '子' }), async (p) => { await p.reload(); await p.waitForTimeout(2500); }, [], []],
 ];
@@ -52,9 +52,11 @@ let fail = 0;
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(String(e)));
-    await p.goto(`${port === 'm' ? MEM : FREE}/${url}`);
+    await p.goto(`${port === 'm' ? MEM : FREE}/${url}`, { waitUntil: 'domcontentloaded' });
     await p.waitForTimeout(3000);
     if (act) await act(p);
+    // 慢机上固定等几秒可能只读到「正在查询」，漏掉跨日时辰或误报没有冲合提示。
+    if (port === 'm' && url.includes('&d=')) await p.locator('.alm-verdict').first().waitFor({ state: 'attached' });
     await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     const txt = await p.evaluate(() => document.body.innerText);
@@ -78,7 +80,7 @@ let fail = 0;
       const p = await ctx.newPage();
       const errs = [];
       p.on('pageerror', (e) => errs.push(String(e)));
-      await p.goto(`${port === 'm' ? MEM : FREE}/${url}`);
+      await p.goto(`${port === 'm' ? MEM : FREE}/${url}`, { waitUntil: 'domcontentloaded' });
       await p.waitForTimeout(2500);
       await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
       const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
