@@ -32,10 +32,11 @@ describe('E-01～E-04 搜一件事', () => {
     }
     expect(searchEvents('什么时辰').link?.label).toBe('看今天的好时辰');
   });
-  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', () => {
+  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
     const box = screen.getByRole('searchbox');
     fireEvent.change(box, { target: { value: '约会' } });
+    await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);

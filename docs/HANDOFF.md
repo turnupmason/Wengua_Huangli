@@ -1,5 +1,10 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第十轮（dev/huangli-pick-10-20261219，基于 8822ed9）
+- 选日历的预取时机、搜索词典和离线首装见本轮 CHANGELOG。正式站构建后对接本地 API，用 node e2e/pick-warm.cjs 和 node e2e/pick-core.cjs 分别传入本地 /huangli/app/ 地址复验。前者在 Chromium、WebKit 做首屏和重连检查，后者用 Chromium 禁用空闲回调，模拟未等后台任务就关页。
+- 核验 npm test -- --maxWorkers=6 --minWorkers=1 --silent（3724 通过，1 个基线生成跳过）、npm run build:site、13 个月历、236 张简繁专题和 117 个专题到选日子入口。会员单据用本地模拟会员测试，没有真实付款或退款。
+- 福州联通仍需运营商排查。Globalping AS4837 对本站两个 IPv4 地址的 TCP 连接都成功过，随后在 TLS 完成前出现 read ECONNRESET。独立平台 ITDOG 的 90 个联通点中只有福州家庭点没拿到页面，厦门、龙岩成功。不能据此锁定重置的发送方或推断全市受影响。未改全站 DNS、证书或安全设置。
+
 ## 2026-12-19 · D-0036 第八轮待定 15 条落实（claude/d0036，基于主线 c9b113ff，后 merge claude/r8-final；规则集 1.40.1，目前仅本地）
 - 决定记录 docs/decisions/0036-round8-daiding.md；逐条改动见 CHANGELOG 本节，排序变化见 docs/rules/CHANGES.md 同日一节。
 - 新字段：`Zhu.one`（「我家」这一套是一个人，`'1'`，服务器只收这个值）；免费预告参数 `pd`（预产期）；撕页 `smallWhy` 的值可以是书名（带书名号）。
@@ -498,6 +503,7 @@
 
 | 会话 | 范围 | 基线 |
 |---|---|---|
+| 黄历第十轮 dev/huangli-pick-10-20261219 | 选日历首屏、断网与福州联通复核 | 8822ed9 |
 | 黄历第九轮 dev/huangli-pick-9-20261219 | 选日首屏、交互与线路复核 | 6e9968a |
 | 黄历第八轮 dev/huangli-pick-8-20261219 | 地区访问、弱网恢复和选日首屏 | 2d57d18 |
 | 黄历第七轮 dev/huangli-mainland-7-20261219 | 公开专题、月历与大陆访问复测 | 2d92839 |

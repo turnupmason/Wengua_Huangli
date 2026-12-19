@@ -346,7 +346,7 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<p className="alm-state" role="status">正在打开今日黄历…</p>}>
-            <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (

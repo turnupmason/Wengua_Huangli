@@ -19,7 +19,6 @@ import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
-import { searchEvents } from '../domain/eventSearch';
 import { sayLite, say } from '../domain/say';
 import { GLOSS, isSang, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, bigJiHead, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { hourLead, hourWhy, jieClock, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
@@ -234,6 +233,9 @@ export function FoldEnd({ label = '收起', onClose }: { label?: string; onClose
   );
 }
 
+// 搜索词典只在聚焦或输入时加载。网络出错仍能按分组选事，已输入的字保留在原框内。
+const loadSearch = () => import('../domain/eventSearch');
+
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 export function EventPicker({ value, onPick, lead, radio, locked, search, marked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
@@ -242,16 +244,31 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
   const [q, setQ] = useState('');
   const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
-  const found = search && q.trim() ? searchEvents(q) : null;
+  const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();
+  const [failed, setFailed] = useState(false);
+  const searching = !!search && !!q.trim();
+  useEffect(() => {
+    if (!searching || dictionary) return;
+    let live = true;
+    const tryLoad = () => {
+      setFailed(false);
+      void loadSearch().then((d) => { if (live) setDictionary(d); }, () => { if (live) setFailed(true); });
+    };
+    tryLoad();
+    window.addEventListener('online', tryLoad);
+    return () => { live = false; window.removeEventListener('online', tryLoad); };
+  }, [searching, dictionary]);
+  const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   return (
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {found ? (
+      {searching && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以直接从下面的分组选择。</p>}
+      {searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>

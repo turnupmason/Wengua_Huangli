@@ -5,16 +5,21 @@
  * 页面、图标先上网、失败再用缓存（发版后不会卡在旧页面）；带哈希的构建文件内容不变，先用缓存。只在正式构建里注册（main.tsx）。
  * 第四轮 M-04：安装时就预存外壳（首屏页面与 JS/CSS），第一次打开、第二天断网也能开；
  * M-05：页面空闲后发 'rest'，再存其余栏目（出日课、推算、典籍）的 JS/CSS，不和首屏抢带宽（M-10）。
- * BUILD、CORE、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
+ * BUILD、CORE、PICK、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
  */
 const BUILD = 'dev';
 const CORE = [];
+const PICK = [];
 const REST = [];
 const CACHE = `huangli-shell-${BUILD}`;
 
 self.addEventListener('install', (e) => {
   // 首次安装允许边用边存。升级时若缺入口资源，保留上一版，避免激活后清空唯一能离线打开的版本。
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch((err) => {
+  e.waitUntil(caches.open(CACHE).then((c) => {
+    if (self.registration.active) return c.addAll(['./', ...CORE, ...PICK]);
+    // addAll 整批成败。首次分开存，单个选日文件失败也不丢今日；空闲预存时再补缺。
+    return Promise.allSettled([c.addAll(['./', ...CORE]), c.addAll(PICK)]);
+  }).catch((err) => {
     if (self.registration.active) throw err;
   }).then(() => self.skipWaiting()));
 });
@@ -23,7 +28,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('message', (e) => {
   if (e.data !== 'rest') return;
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => {}))))));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => {}))))));
 });
 
 const put = (req, res) => {

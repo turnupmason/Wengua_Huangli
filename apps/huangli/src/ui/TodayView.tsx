@@ -307,7 +307,7 @@ function scrollToAsk() {
 }
 /** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
 /** onPick 带上正在看的那天（第五轮 H-26：翻到明天再点「理发」，跳去的是今天）。 */
-export function TodayView({ date: initial, onDate, onPick, member = false, free = false, bad }: { date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
+export function TodayView({ date: initial, onDate, onPick, preparePick, member = false, free = false, bad }: { preparePick?: () => void; date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
   const [direction, setDirection] = useState<'next' | 'prev'>();
@@ -390,6 +390,15 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   // 先显示当前日期。节假日推算、前后翻页和离线预取不和当前日签、时辰争带宽。
   const ready = leafNow?.date === date && !!z;
   useEffect(() => { if (ready) firstViewReady(); }, [ready]);
+  // 读完当日日签才准备选日历。切页、断网、省流量和后台标签都不抢下载。
+  useEffect(() => {
+    if (!ready || !preparePick) return;
+    const timer = window.setTimeout(() => {
+      const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+      if (!document.hidden && !/^(slow-)?2g$/.test(net?.effectiveType ?? '')) preparePick();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [ready, preparePick]);
   const holidayText = region ? peekHoliday(date, region) : undefined;
   const holMod = useRemote(region && holidayText === undefined && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;
   const hol = holMod && region ? holMod.holidayOf(date, region) : null;

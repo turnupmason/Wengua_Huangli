@@ -221,15 +221,21 @@ const swAssets: Plugin = {
       return [...initial];
     }
     const today = modulesFor('TodayView');
-    // 离线首开今日与拆包前一样，安装完成时就须可用。
+    const pick = modulesFor('PickView');
+    // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     for (const file of today) if (!core.includes(file)) core.push(file);
+    const pickOnly = pick.filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
-    const entry = html.replace("'__PICK_MODULES__'", paths(modulesFor('PickView')))
+    const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
-    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
-    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
+    writeFileSync(sw, readFileSync(sw, 'utf8')
+      .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
+      .replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`)
+      .replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)
+      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };
 
