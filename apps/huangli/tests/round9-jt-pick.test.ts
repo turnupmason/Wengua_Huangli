@@ -153,8 +153,10 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     expect(tierTrace(d).base).toBe('平');
     expect(d.zonghe!.unYear!.tier).toBe('平'); // 1.40.0（D-0035 F01 ③）：旧讲究对婚嫁不再叠加降等，不算不利月时就是合看的「平」
     // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
-    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
-    expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
+    // 原断言：ProView 退一步写「几部书合看是「${base}」，和${upWho(...)}相合升一等」。
+    // 第八轮二轮 pro#13（回归 K7-5、y2-T1 要修清单 13）：退一步一段不再讲「升一等」，只说实际等级和不算那几条时的等级（tests/round8b-pro2.test.tsx）
+    expect(src('ui/ProView.tsx')).not.toMatch(/相合升一等/);
+    expect(src('ui/ProView.tsx')).toMatch(/实际是「\$\{tierOf\(d\)\}」，不算这几条是「\$\{d\.zonghe!\.unYear!\.tier\}」/);
   });
 });
 

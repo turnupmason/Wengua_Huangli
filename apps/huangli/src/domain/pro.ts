@@ -864,7 +864,7 @@ export const doorSay = (s: string, shan?: string, shop = false) =>
 /** fix16 C2-10：相合（禄、贵人……）那一句后面说清升没升（同「为什么」）：升了的「（升一等）」，和「（降一等）」对得上；几部书已是上吉的「不再往上升」；不吉的日子不升等。 */
 export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>) =>
   // 第八轮 T4.1（w10-T4、u3-T3、k12-T3）：不说「不再往上升」「相合不升等」这类讲算法的话
-  ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看本来就是「上吉」）' : `（本来是「上吉」；这天另有不利，相抵后是「${tierOf(j)}」）`) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '（好上加好，算高一等）' : !isGood(j) ? '（但抵不过这天的不利）' : ''))(tierTrace(j).steps);
+  ((st) => (st.some((x) => x.includes('不再往上升')) ? (tierOf(j) === '上吉' ? '（几部书合看本来就是「上吉」）' : `（本来是「上吉」；这天另有不利，相抵后是「${tierOf(j)}」）`) : st.some((x) => /很合.*，升一等成「/.test(x)) ? '，所以更好' /* 第八轮二轮 pro#5（T2.3、T4.1）：不说「算高一等」，同选日子「所以更好」 */ : !isGood(j) ? '（但抵不过这天的不利）' : ''))(tierTrace(j).steps);
 
 /** 第八轮 X8-2（z2-T5）：前一句以括号收尾、后一句又以括号起头的，合进一个括号（「（也算相破）（好上加好，算高一等）」→「（也算相破，好上加好，算高一等）」）。 */
 export const joinParen = (a: string, b: string) => (a.endsWith('）') && b.startsWith('（') ? `${a.slice(0, -1)}，${b.slice(1)}` : a + b);
@@ -917,8 +917,10 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     }
     const said = head && items.length > 1 && items.every((x) => x.startsWith(head)) ? `${head}${items.map((x) => x.slice(head.length)).join('；')}` : items.join('；');
     // 第七轮 R15（w6）：换年后又犯的（年克山家等）点名，和选日子同一说法；最早的日子见下面按钮
-    const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter(Boolean);
-    const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year} 年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
+    // 第八轮二轮 pick#10（R9-2）：换年后又犯的，前面已按那一年说过的（「丁未年年克山家」）不再说第二遍
+    const nGz = o.nextDown ? yearGzOf(`${o.nextDown.year}-06-01`) : '';
+    const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter((x) => x && !items.some((y) => y.includes(`${nGz}年`) && y.includes(x)));
+    const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year} 年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
     return `${inSpan}${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
@@ -960,8 +962,10 @@ const mdy = (d: string, from = '') => (from && d.slice(0, 7) < from ? `${Number(
 // 第八轮 F29（n1-B2）：开店日课装修开工不和签约同一天
 const STRICT = new Set(['dongtu>banjia', 'dongtu>kaiye', 'anmen>kaiye', 'qiyue>kaiye', 'qiyue>dongtu']);
 /** 先后要求 [先, 后, 可否同日]：装修入伙、开业开店按 KE_TYPES 的次序两两都比（第五轮 G-06：不只比相邻两项）。 */
+// 第八轮二轮 pro#9（N6，w10、ky）：开店没有工期一栏，店门不和装修开工同一天（同 F29 签约、装修开工不同日）
+const SHOP_STRICT = new Set(['dongtu>anmen']);
 const pairsOf = (type: KeTypeId): [string, string, boolean][] =>
-  SEQ.has(type) ? KE_TYPES[type].items.flatMap((a, i) => KE_TYPES[type].items.slice(i + 1).map((b): [string, string, boolean] => [a.id, b.id, !STRICT.has(`${a.id}>${b.id}`)])) : ORDER[type].map(([a, b, same]) => [a, b, same]);
+  SEQ.has(type) ? KE_TYPES[type].items.flatMap((a, i) => KE_TYPES[type].items.slice(i + 1).map((b): [string, string, boolean] => [a.id, b.id, !STRICT.has(`${a.id}>${b.id}`) && !(isShop(type) && SHOP_STRICT.has(`${a.id}>${b.id}`))])) : ORDER[type].map(([a, b, same]) => [a, b, same]);
 const shortLabel = (type: KeTypeId, id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label.replace(/（.*?）/g, '');
 /**
  * 后一件的候选只列前一件定的日子之后的（第五轮裁决 37，G-07）：排在它前面、已定的几项里最晚的那一天。
@@ -1015,11 +1019,14 @@ const plusDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00
  */
 export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) => string | undefined): { date: string; strict: boolean; label: string } | undefined {
   let out: { date: string; strict: boolean; label: string } | undefined;
+  const low = candBound(c, itemId, dateOf);
   for (const [a, b, same] of pairsOf(c.type)) {
     const d = a === itemId ? dateOf(b) : undefined;
     // 第八轮 K11-1（k1-R5、k1-T9）：自己定的后一项已经早于这一项定的日子（先后已反），只提醒，不拿来缩这一项的候选
     const mine = dateOf(itemId);
     if (d && c.choices[b]?.custom && mine && !beforeCap(mine, { date: d, strict: !same })) continue;
+    // 第八轮二轮 pro#8（K11-1）：自己定的后一项早于这一项的下限（前一件已定的日子），先后已反，不拿来把还没定的这一项卡成 0 天
+    if (d && c.choices[b]?.custom && low && !afterBound(d, { date: low.date, strict: low.strict || !same })) continue;
     if (!d || (out && d > out.date)) continue;
     out = out && d === out.date ? { ...out, strict: out.strict || !same } : { date: d, strict: !same, label: `「${KE_TYPES[c.type].items.find((i) => i.id === b)!.label}」（${md(d)}）` };
   }
