@@ -6,6 +6,8 @@
  * 这是兜底；书目、书名、介绍另在 dianjiBooks.ts 人工撰写，tests/knowledge.test.ts 逐篇扫描禁用词。
  */
 
+import { toJian } from './fanti';
+
 /** 含这些字样的句子整句不显示。 */
 export const INTERNAL =
   /己语|己語|引语|引語|【提示】|≤\s*15|无新增事实|無新增事實|產品|AI|Claude|字小|存疑|程序|产品|测试|JSON|App|现行|审定|录入|整理|盘点|覆盖|逐页|逐条|逐段|逐格|分篇|候选|入口|本表为准|页码|书页|核对|校核|待核|待考|主会话|sha256|Desktop|docs\/|sources\/|knowledge\/|\.(json|jsonl|tsv|md|py|js|mjs|pdf|PDF|docx|txt)\b|Git|台账|创始人|交付|OCR|转录|看图|渲染|PDF|已录|规则集|底本|沿用旧版|代码|编程|脚本|校勘|校对|卷界|区间|笔记者|会话|录文|图版|草稿|检查|照录|照印|待对照|待补|体例约定|名目增删|印本|排印|格全符|全合|逐小节|版心|补白|空白頁|空白页|书志|下栏|上栏|(?:例式|订讹|续至)\s*\d{3,4}|[A-Za-z]{4,}/;
@@ -131,7 +133,8 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
       .replace(/象辞要点/g, '象辞大意');
   // 含内部字样的括注只去括注，不连累整句（如标题「各笔画组字数（本段）」）
   // 第二十轮 M7：表格栏名「上栏」「下栏」本身是书的版式（B101 卷一分上中下三栏），不当内部字样
-  const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && DRAFT.test(c));
+  // 第八轮二 pick#23（U13-1，k1）：繁体写的整理稿（「無從核定」「看圖核定」）也认得出，先转简体再比
+  const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && (DRAFT.test(c) || DRAFT.test(toJian(c))));
   t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
   t = t

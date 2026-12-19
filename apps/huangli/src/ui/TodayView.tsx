@@ -5,20 +5,20 @@ import { tidy } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { useEffect, useRef, useState } from 'react';
-import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { todayImageContent, todayImageFile } from '../domain/shareImage';
 import { explainWangxiang } from '../domain/leafExplain';
-import { laoJi, noTravel, starPlain, jiesuRest } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FoldEnd, FIXED_BAD, TIER_LABELS, chongSay, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
+import { AlmanacLeaf, EventPicker, FoldEnd, FIXED_BAD, TIER_LABELS, chongSay, jieDayTail, useJiaojie, leadOfJia, minorOf, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { holidayDefault } from './PickView';
 import { farPickSay, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
-import { chongFamily, expecting, manyueDay, setWho, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, expecting, jiaNames, manyueDay, setWho, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, pickDefaults } from '../services/pickArgs';
 import { JiaCard, SetSwitch } from './JiaCard';
@@ -123,6 +123,8 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
   const sc = anyone.length && leaf?.date === date ? spouseChong(jia, leaf, today) : '';
   // fix16 A26：这天的黄历本身没取到（断网），正文已说「网络断了」，这里不再说第二遍
   const leafFailed = !!leafR.error && leaf?.date !== date;
+  const jiaojieOf = useJiaojie(!!leaf?.jieqi);
+  const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
   return (
     <section ref={heroRef} className="today-hero" onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b>{tidy([<span>{day}</span>, "常看"])}</b></p>
@@ -153,7 +155,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
       {/* 交节当天这几件白天都没有能用的时辰（下一行说），就不再说点进去另算（w8 1/5 首屏多一行） */}
       {sc && anyone.some((id) => !noneIds.includes(id)) && <p className="today-often-tip">{tidy(`${day}${sc}，点进去看。`)}</p>}
       {/* fix16 A21（x1）：交节当天这件事白天没有能用的时辰，屏上也说（原来只在读屏的标签里），和总评同一句 */}
-      {noneIds.length > 0 && <p className="today-often-tip">{tidy([noneIds.length === shown.length && shown.length > 1 ? '这几件' : noneIds.map(short).join('、'), day, "白天没有能用的时辰。"])}</p>}
+      {noneIds.length > 0 && <p className="today-often-tip">{tidy([noneIds.length === shown.length && shown.length > 1 ? '这几件' : noneIds.map(short).join('、'), day, `白天没有能用的时辰${jieTail}。`])}</p>}
       {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}${day}不宜${FIXED_BAD}`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
       {edit && (
         <div className="today-often-pick">
@@ -230,7 +232,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
       {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : <span className="alm-nw">{`${past.map((h) => h.zhi).join('、')}时${past.length > 1 ? '都' : ''}已过`}</span>}
     </small>}
     {/* 另起一整行（窄屏这一行是两栏网格，放进「查看明天」那一格会把好时辰挤成一列） */}
-    {still && <small className="today-past today-still" style={{ gridColumn: '1 / -1' }}>{`还能用：${clockSay([still.zhi])[0].replace('）', `，${still.verdict}）`)}`}</small>}
+    {still && <small className="today-past today-still" style={{ gridColumn: '1 / -1' }}>{`还能用：${clockSay([still.zhi])[0].replace(/(\d) 点/, '$1点' /* 第八轮二 today#9（N3）：和上一行「13–15点」同一写法 */).replace('）', `，${still.verdict}）`)}`}</small>}
   </p>;
 }
 const dayJie = (hours: ZiliaoHour[]) => hours.map(jieClock).find(Boolean);
@@ -764,11 +766,11 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
     const night = (['titou', 'muyu', 'qiuyi', 'kaoshi'] as EventId[]).filter((id) => !!yiTier(EVENT_LIST.find((e) => e.id === id)!.label)?.none);
     // 第七轮 k9：按我家冲到谁，分享也带（今日页顶上同一句；分享人口吻，「你」写「我」）
     const fam = shareFamily(f);
-    return { me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true) : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
+    return { own: zhuFor(jia) ? smallOwn(f.tiers, tiers, jia.single ? jiaNames(jia)[0] : '家里人') : undefined /* 第八轮二 today#6：同页面总评 */, me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true) : '', f: { ...f, tiers }, night, mine: f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);
-  const args = async () => { const { f, night, mine, chong, me } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true), url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
+  const args = async () => { const { f, night, mine, chong, me, own } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote((await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? '') || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>

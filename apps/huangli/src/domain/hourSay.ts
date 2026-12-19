@@ -4,7 +4,7 @@
  * 先给一句「早上 7–9 点还行」，再说原因（第三轮 C-16，y1）；原因不再重复等级、不出五不遇、相刑这类术语（C-15）。
  * 黄道却判凶、黑道却判吉的，在这一句里点明原因（「虽是黄道，但……」）。
  */
-import type { ZiliaoHour } from './almanacShared';
+import { sameTimeNote, type ZiliaoHour } from './almanacShared';
 
 /** 可推荐的时段（7–21 点）：辰巳午未申酉戌。「最好」先列这些（第二轮试用 n2、n4：凌晨的时辰带娃、上班都用不上）。 */
 export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
@@ -310,7 +310,7 @@ export function jieSay(hours: H[]): string {
   const whole = pre.filter((h) => !half.includes(h));
   const halfOk = half.filter((h) => !evFlawed(h) && ['大吉', '吉', '次吉'].includes(h.verdict));
   // 第八轮 F20：交节前的时辰按上个月排出好坏（时辰盘照标），只是不推荐
-  return `${m ? `这天${m[1]}交${m[2]}，` : ''}交节以前的${!whole.length ? '部分' : whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，按上个月算的好坏见时辰盘，不推荐${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时交节以后的那半段按这个月算是「${halfOk[0].verdict}」` /* 第十轮回归 g3：钟点前面已说，不说第二遍 */ : ''}`;
+  return `${m ? `这天${sameTimeNote(m[1]) /* 第八轮二 F49：港澳台注同一时间 */}交${m[2]}，` : ''}交节以前的${!whole.length ? '部分' : whole.length >= 6 ? '时辰' : `${whole.map((h) => h.zhi).join('、')}时`}仍属上个月，按上个月算的好坏见时辰盘，不推荐${halfOk.length && m ? `；${halfOk.map((h) => h.zhi).join('、')}时交节以后的那半段按这个月算是「${halfOk[0].verdict}」` /* 第十轮回归 g3：钟点前面已说，不说第二遍 */ : ''}`;
 }
 /**
  * 时段里没进推荐、但也能用的（第五轮 C-06：时段内的次吉既不推荐也不列避开，没说为什么）：有大吉、吉时没轮上的次吉，

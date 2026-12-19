@@ -12,7 +12,7 @@ import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgRead,
 import { shareCard, copyWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { MAX_DAY, MIN_DAY, SHAN_RING, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
@@ -472,9 +472,10 @@ function DayTool() {
 }
 
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
-async function exportDates(days: ZuoqiDay[]) {
+async function exportDates(days: ZuoqiDay[], who = '') {
   try {
-    const file = new File([zuoqiCalendar(days)], 'huangli.ics', { type: 'text/calendar' });
+    // 第八轮二 pick#14（R11-8，z9）：文件名说是什么（原「huangli.ics」）；填了称呼的带上
+    const file = new File([zuoqiCalendar(days, new Date(), who)], `${who ? `${who}的` : ''}做七排期.ics`, { type: 'text/calendar' });
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
       return '已分享日历文件，请在日历中确认导入。';
@@ -487,7 +488,7 @@ async function exportDates(days: ZuoqiDay[]) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return '请打开 huangli.ics，在日历中确认导入。';
+    return `请打开「${file.name}」，在日历中确认导入。`;
   } catch (e) {
     return e instanceof Error && e.name === 'AbortError' ? '已取消导出。' : '导出失败，请改用复制文字。';
   }
@@ -495,6 +496,9 @@ async function exportDates(days: ZuoqiDay[]) {
 
 function ZuoqiTool() {
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '');
+  // 第八轮二 pick#15（x20-W5、x20-RT4）：称呼（奶奶、外公）选填，印在图上、文字和日历里
+  const [who0, setWho] = useState('');
+  const who = who0.trim();
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<ZuoqiDay[] | null>(null);
   const { fail, ok, at } = useBad();
@@ -524,7 +528,8 @@ function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="填过世的日子，排出头七到七七、百日和周年。">
-        <Bad at={at('date')}><label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} /><ZhDate value={date} /></label></Bad>
+        <Bad at={at('date')}><label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} />{ran !== date && <ZhDate value={date} /> /* 第八轮二 pick#15：排好后结果第一句已写「过世当天（2026年12月8日，农历…）」，不再「即 …」一行 */}</label></Bad>
+        <label>称呼（选填）<input type="text" maxLength={8} placeholder="如：奶奶、外公" value={who0} onChange={(e) => { setWho(e.target.value); setShared(''); }} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -544,7 +549,7 @@ function ZuoqiTool() {
                   <Answer
                     head={`头七 ${md(qi[0].date)}，七七 ${md(qi[6].date)}`}
                     say={tidy(`过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次。`)}
-                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small>{tidy([lunar(x.date), x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
+                    rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <Todo
                     items={[
@@ -563,16 +568,16 @@ function ZuoqiTool() {
                             <td>{tidy(x.label)}</td>
                             {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                             <td><span className="alm-nw">第 {x.day} 天</span></td>
-                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)} {week(x.date)}</a><small className="alm-nw" style={{ display: 'block' }}>{tidy([lunar(x.date), x.date < today && '已过'].filter(Boolean).join('，'))}</small></td>
+                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)} {week(x.date)}</a><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}</small></td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
-                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
-                    <button type="button" onClick={async () => setShared(await copyWords(['做七排期（问卦•黄历）', `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
-                    <button type="button" onClick={async () => setShared(await exportDates(res))}>导出日历</button>
+                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who} · ` : ''}过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
+                    <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
+                    <button type="button" onClick={async () => setShared(await exportDates(res, who))}>导出日历</button>
                     {shared && <span role="status">{shared}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(`导出的日历含全部 ${res.length} 个日期（已过的也在内），导入一次就好。`)}</p>
@@ -963,7 +968,7 @@ function ZuoxiangTool() {
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
-        const why = xz?.veto.length ? '有一条和你家不合，这天最多算凶' : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以算「${lv}」` /* 第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
+        const why = xz?.veto.length ? '有一条和你家不合，这天最多算凶' : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
         const lvTone = lv === '上吉' || lv === '次吉' ? 'ji' : xiongH(lv) ? 'xiong' : 'ping';
         return (

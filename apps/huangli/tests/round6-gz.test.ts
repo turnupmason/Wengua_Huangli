@@ -16,7 +16,8 @@ const day = (ev: Parameters<typeof eventMonth>[1], d: string, zhu?: Parameters<t
 describe('第六轮 F 区说法', () => {
   it('F-07、F-71：四煞说成小有不利，写明推法出处', () => {
     const t = plainXz('本命天罡四煞（戌命忌丑日）', false, false, xzOwners({ gz: '甲戌' }, true));
-    expect(t).toContain('小有不利（四煞日；《协纪辨方书》卷三十三：属虎、马、狗的忌丑日）');
+    // 第八轮二 today#5（D5-3）：App 页面不写卷数（原断言含「《协纪辨方书》卷三十三：」）
+    expect(t).toContain('小有不利（四煞日；《协纪辨方书》：属虎、马、狗的忌丑日）');
     expect(t).not.toContain('一种凶煞');
   });
   it('F-03、F-70：闭日不叫凶神，排序参考不当「要留意」', () => {
