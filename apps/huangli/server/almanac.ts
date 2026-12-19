@@ -782,8 +782,24 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  */
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
 export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, scope: 'full' | 'month' = 'full'): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
-  // 专题页只展示三个月。不要为一张空月卡触发 eventMonth 的跨月查找或 eventYear 的全年统计。
-  const all = judgedMonth(month, event, couple, zhu, tz);
+  return teaserFromDays(judgedMonth(month, event, couple, zhu, tz), month, event, couple, from, zhu, tz, preg, today, scope);
+}
+
+/** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */
+export function publicTopicMonth(month: string, event: EventId) {
+  const days = judgedMonth(month, event);
+  return (today: string) => {
+    const current = days.find(d => d.date === today);
+    return {
+      day: current ? { tier: tierOf(current), ...(noHourDay(current) ? { none: true as const } : {}) } : undefined,
+      preview: teaserFromDays(days, month, event, undefined, current ? today : null, undefined, undefined, false, today, 'month'),
+    };
+  };
+}
+
+// 专题页只展示三个月。不要为一张空月卡触发 eventMonth 的跨月查找或 eventYear 的全年统计。
+function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId, couple: Couple | undefined, from: string | null | undefined,
+  zhu: Zhu | undefined, tz: Tz | undefined, preg: boolean, today: string | undefined, scope: 'full' | 'month'): ReturnType<typeof teaserOf> {
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};

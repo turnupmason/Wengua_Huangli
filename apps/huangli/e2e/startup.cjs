@@ -59,11 +59,16 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
     await p.close();
     console.log('首屏资源预算、慢网顺序、预取、进选日子、返回和今日分享图通过', sizes);
     const q = await browser.newPage(options);
-    await q.route('**/assets/PickView-*.js', route => route.abort('failed'), { times: 1 });
+    // 预载失效时浏览器可能自动重新请求。持续断开至提示出现，再模拟网络恢复。
+    let down = true;
+    await q.route('**/assets/PickView-*.js', route => down ? route.abort('failed') : route.continue());
     await q.goto(base + '#/pick?e=banjia&m=2026-12&d=2026-12-24');
-    await q.locator('.alm-state[role=alert]').getByRole('button', { name: '重试' }).click();
+    const retry = q.locator('.alm-state[role=alert]').getByRole('button', { name: '重试' });
+    await retry.waitFor();
+    down = false;
+    await retry.click();
     await q.locator('.alm-grid [data-date="2026-12-24"]').first().waitFor();
     assert.ok(q.url().includes('d=2026-12-24'));
-    console.log('分包首次失败可重试，深链接日期保留');
+    console.log('分包连续失败可重试，深链接日期保留');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
