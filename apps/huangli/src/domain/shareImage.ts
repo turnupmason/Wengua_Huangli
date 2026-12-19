@@ -1,6 +1,8 @@
 /**
  * 「把这一天告诉家人」的竖版分享图（1080 宽 PNG，高随内容；2026-12-17 改成一页日历的样子）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
+import { NOTE_MAX } from './shareLimit';
+export { NOTE_MAX } from './shareLimit';
 import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite } from './say';
@@ -254,8 +256,6 @@ export interface ShareImageContent {
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
   fixed?: string;
 }
-/** 图上加一行字最多几个字（超出的说一声，不悄悄截，第六轮 E-34）。 */
-export const NOTE_MAX = 24;
 /**
  * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
  */

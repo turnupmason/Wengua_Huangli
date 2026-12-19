@@ -4,17 +4,12 @@
  */
 import { Solar } from 'lunar-javascript';
 import type { AlmanacCellData } from './almanacShared';
+import { calendarDates } from './calendarDates';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 export function localMonthCells(month: string): AlmanacCellData[] {
-  const [y, m] = month.split('-').map(Number);
-  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const rows = Math.ceil((lead + days) / 7);
-  return Array.from({ length: rows * 7 }, (_, i) => {
-    const d = new Date(Date.UTC(y, m - 1, 1 + i - lead));
-    const date = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-    const l = Solar.fromYmd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()).getLunar();
+  return calendarDates(month).map(({ date }) => {
+    const [y, m, day] = date.split('-').map(Number);
+    const l = Solar.fromYmd(y, m, day).getLunar();
     const jq = l.getJieQi();
     const first = l.getDay() === 1;
     return { date, sub: jq || (first ? `${l.getMonthInChinese()}月` : l.getDayInChinese()), subKind: jq ? 'jq' : first ? 'month' : '', huangdao: false, baishi: false };

@@ -28,6 +28,8 @@ async function run(browser, mode) {
   await cell.or(retry).first().waitFor();
   if (await retry.isVisible()) await retry.click();
   await cell.first().waitFor();
+  // 慢网时会先出现本机公历，原始月历到达并落盘后再核对接口次数，不能把首个格子当成联网完成。
+  await p.waitForFunction(d => localStorage.getItem('huangli.month.v1')?.includes(d), day);
   const summary = () => [calls.filter(x=>/\/assets\/month-.*\.json$/.test(x)).length,calls.filter(x=>x.endsWith('/api/almanac/month')).length];
   const fallback = ['missing','bad','slow'].includes(mode);
   assert.equal(summary()[1], Number(fallback), mode + ' 月历接口次数');

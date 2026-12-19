@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第八轮选日加载、断网与恢复
+
+- 在 apps/huangli 运行 npm run build:site。官网仅为 #/pick 预载 PickView 与静态依赖。核对公开月历、缓存的规则键、日期连续性与周数，切勿为展示首屏而把未经校验的前月数据沿用到下月。calendarDates 只生成公历日期，补农历、节气时才使用 offlineMonth。个人生日在本机核对，做寿材需要的生年规则不可用时不输出未经修正的结论。
+- 本地启动带 API 的官网构建，以 http://127.0.0.1:端口/huangli/app/ 作为参数，分别运行 node e2e/pick-network.cjs、node e2e/topic-month.cjs、node e2e/startup.cjs、node e2e/startup-resilience.cjs、node e2e/startup-regions.cjs 和 node e2e/day-hint.cjs。node e2e/offline-recovery.cjs 的参数则为本地 Vite API 根地址。
+- 等待月历 1.2 秒可先用本地公历，静态请求 3.5 秒后可退回原 API，接口 10 秒未完成则允许重试。慢网回归应分别验证首次可点日、原数据落盘和跨月键盘焦点。应用入口复访等待 1.5 秒已有同版外壳才可提前回退，不持久化带参数的导航。
+- 大陆网络按 IPv4、IPv6 分开记录。福州联通单点出现 TLS 完成前连接重置，南宁偶有 AAAA 解析无结果。判断线路时须区分探针缺测、解析失败、无 HTTP 响应和应用错误。首次到站前的故障需在网络侧继续核查，不能用缓存成功代替。
+
 ## 2026-12-19 · 黄历第七轮专题与月历
 
 - 在 apps/huangli 运行 npm run build:site，再执行 npx vite-node scripts/verify-topics.ts <临时目录>。检查 13 个月历、135 天的 116 项公开预告，逐页对照当日简繁正文。专题预告须在 build-kb 后写入 dist/kb/zeri，只含公开信息。超出覆盖期、资源缺失或校验失败时按原规则实时生成。缓存键含北京时间日期、规则和语言，过期时间最多到次日零点。
@@ -472,6 +479,7 @@
 
 | 会话 | 范围 | 基线 |
 |---|---|---|
+| 黄历第八轮 dev/huangli-pick-8-20261219 | 地区访问、弱网恢复和选日首屏 | 2d57d18 |
 | 黄历第七轮 dev/huangli-mainland-7-20261219 | 公开专题、月历与大陆访问复测 | 2d92839 |
 | 六壬大全逐卷研读进知识库 | B045 | 9c9c189 |
 | 奇门两部与道门定制逐章研读 | B046、B047、B055 | 9c9c189 |

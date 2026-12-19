@@ -124,20 +124,28 @@ function dayHint(mode: string): Plugin {
             if (navigator.onLine === false) return;
             if (location.hash.split('?')[0] === '#/pick') {
               // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
-              var m = new URLSearchParams(location.hash.split('?')[1]).get('m');
-              if ('__PICK_CHUNK__') {
+              var q = new URLSearchParams(location.hash.split('?')[1]);
+              var m = q.get('m'), date = q.get('d');
+              '__PICK_MODULES__'.forEach(function (file) {
                 var link = document.createElement('link');
                 link.rel = 'modulepreload';
                 link.crossOrigin = 'anonymous';
-                link.href = '__PICK_CHUNK__';
+                link.href = file;
                 document.head.appendChild(link);
+              });
+              if (!m && date && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && new Date(date).toISOString().slice(0,10) === date) m = date.slice(0,7);
+              if (!m && !date && !localStorage.getItem('${WHERE_KEY}')) {
+                var local = new Date();
+                m = local.getFullYear() + '-' + String(local.getMonth()+1).padStart(2,'0');
               }
-              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !localStorage.getItem('huangli.month.v1')) {
+              var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
                 var ctrl = new AbortController();
                 var stop = setTimeout(function () { ctrl.abort(); }, 3500);
-                window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
+                var monthHint = window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
                   .then(function (r) { return r.ok ? r.json() : null; })
                   .catch(function () { return null; }).finally(function () { clearTimeout(stop); }) };
+                monthHint.data.then(function (x) { monthHint.value = x; });
               }
               return;
             }
@@ -198,7 +206,16 @@ const swAssets: Plugin = {
       return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
     });
     const pick = files.find(f => f.startsWith('assets/PickView-') && f.endsWith('.js'));
-    const entry = html.replaceAll('__PICK_CHUNK__', pick ? './' + pick : '');
+    // 只追踪静态依赖。动态导入的节假日、分享图、账号等留到实际使用时。
+    const initial = new Set<string>();
+    function visit(file: string) {
+      const item = bundle[file];
+      if (!item || item.type !== 'chunk' || initial.has(file) || html.includes(file)) return;
+      initial.add(file);
+      item.imports.forEach(visit);
+    }
+    if (pick) visit(pick);
+    const entry = html.replace("'__PICK_MODULES__'", JSON.stringify(Array.from(initial, f => './' + f)));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);

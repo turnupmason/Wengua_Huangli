@@ -22,8 +22,10 @@ import { afterFirstView } from '../services/startup';
 import { TodayView } from './TodayView';
 import { tidy } from './tidy';
 
-// 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
+// 选日直达时尽早解析已下载的模块，其他路由不取。
+if (typeof location !== 'undefined' && location.hash.split('?')[0] === '#/pick') PickView.preload();
+// 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
