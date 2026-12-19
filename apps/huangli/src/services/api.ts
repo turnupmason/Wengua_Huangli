@@ -117,19 +117,38 @@ export function peekLeaf(date: string): AlmanacLeafData | null {
   return kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)] ?? null;
 }
 
+// 官网首访并行下载的公开数据。只复用同日期、同规则的结果，个人资料或海外时辰仍走各自接口。
+type PublicDay = OftenAnswer & { date: string; rules: string; leaf: AlmanacLeafData; z: AlmanacZiliao; events: EventId[] };
+type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null> };
+let firstDay: EarlyDay | undefined;
+function earlyDay(date: string) {
+  const boot = globalThis as { __huangliDay?: EarlyDay };
+  if (boot.__huangliDay) {
+    firstDay = boot.__huangliDay;
+    delete boot.__huangliDay;
+  }
+  return firstDay?.date === date && firstDay.url === `${apiBase()}/api/almanac/day?d=${date}&${rules}` ? firstDay : undefined;
+}
+
+async function publicDay(date: string) {
+  const early = earlyDay(date);
+  if (!early?.snapshot) return null;
+  const x = await early.data;
+  return x && typeof x === 'object' && 'rules' in x && x.rules === RULESET_TAG && x.date === date && x.leaf?.date === date &&
+    Array.isArray(x.leaf.yi) && Array.isArray(x.leaf.ji) && x.z?.date === date && Array.isArray(x.z.hours) &&
+    x.z.hours.length === 12 && Array.isArray(x.z.sections) && Array.isArray(x.events) && Array.isArray(x.days) &&
+    x.days.length === 8 && x.days.every((d, i) => typeof d?.date === 'string' && Date.parse(d.date) === Date.parse(date) + i * 86400000) ? x : null;
+}
+
 export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
   // 第七轮 C1（x18）：撕页宜忌照书按北京日期，不随时区变（海外按当地钟点的等级只在选日子、常看里）
   return once(`day:${date}`, async () => {
     const hit = peekLeaf(date);
     if (hit) return hit;
     const path = `/api/almanac/day?d=${date}&${rules}`;
-    // 仅官网无缓存的今日首访会提前发起公开日签请求。完全同址才接手，失败时仍可正常重试。
-    const boot = globalThis as { __huangliDay?: { url: string; response: Promise<Response | null> } };
-    const early = boot.__huangliDay;
-    delete boot.__huangliDay;
-    const response = early?.url === apiBase() + path ? await early.response : null;
-    if (response && !response.ok) throw await failOf(response);
-    const leaf: AlmanacLeafData = response ? await response.json() : await getJSON<AlmanacLeafData>(path, null, priority);
+    const early = earlyDay(date);
+    const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
+    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date ? data : await getJSON<AlmanacLeafData>(path, null, priority);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -180,7 +199,8 @@ export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
+    const initial = tz === null ? (await publicDay(date))?.z : null;
+    const z = initial ?? await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
     keep(ZILIAO_KEY, k, z, 10);
     return z;
   });
@@ -256,8 +276,21 @@ export function peekOften(date: string, items: OftenItem[]) {
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
   const { wire, sig } = oftenKeys(items);
   const body = { d: date, n, ...tzBody(date), items: wire };
+  const load = async (): Promise<OftenAnswer> => {
+    if (!('tzn' in body) && wire.every(item => !item.zhu && !item.couple)) {
+      const saved = await publicDay(date);
+      if (saved && n > 0 && n <= saved.days.length) {
+        const indices = wire.map(item => saved.events.indexOf(item.e));
+        const days = saved.days.slice(0, n);
+        if (indices.every(i => i >= 0) && days.every(d => indices.every(i => d?.tiers?.[i]?.tier))) {
+          return { days: days.map(d => ({ date: d.date, tiers: indices.map(i => d.tiers[i]) })) };
+        }
+      }
+    }
+    return postFree<OftenAnswer>('/api/almanac/often', body);
+  };
   return once(`often:${JSON.stringify(body)}`, () =>
-    postFree<OftenAnswer>('/api/almanac/often', body).then(
+    load().then(
       (x) => {
         try {
           const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };

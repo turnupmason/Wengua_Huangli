@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第四轮首访、离线更新与手机排版（dev/huangli-coldstart-4-20261219，基于 6337452）
+- 介绍页修改文字后可从官网 /fonts/ 取 wengua-serif-heading.woff2 和 wengua-serif-body.woff2，放在同一个目录。进入 apps/huangli，执行 python scripts/build-intro-fonts.py <目录>，检查 site/huangli 下的字库与页面引用一同提交。仅需 fonttools[woff]、Node Playwright 和 Chromium。
+- 官网按 npm run build:site 构建。scripts/build-daily.ts 使用构建 UTC 日期前 14 天至后 120 天，按内容哈希生成 dist/daily 子目录、替换入口清单和 SW 版本。新访客只读目标日的一个文件。过期仍可正常查日，需重新构建才能滚动首访加速区间。无需改动部署命令。
+- 官网构建后执行 npx vite-node scripts/verify-daily.ts 逐日核对 135 天、3 个公开接口。普通构建不生成这些文件。服务端历法变更后重新构建并更新规则版本。当前规则 1.40.0。
+- 在 apps/huangli 目录以本机官网入口（末尾带 /）分别执行 node e2e/startup.cjs、node e2e/startup-resilience.cjs、node e2e/day-hint.cjs，均需提供 API 代理。另用 node e2e/offline-recovery.cjs 加本机开发服地址验证入口 503 与断网恢复。入口 JS 511,813 字节，CSS 174,669 字节，仍有构建体积提示。
+- 会员与免费开发服务分别作为 node e2e/zw.cjs 的前两个参数，第三个参数指定截图输出目录。覆盖空月份接续查找、字号和简繁、假日说明、日课定稿存图、合婚资料说明、官网分组及窄屏布局。
+
 ## 2026-12-19 · 黄历第三轮首屏与离线恢复（dev/huangli-startup-20261219，基于 96efc95）
 - 追加首访优化（基于 af955c7）。最终全量回归 229 个文件、3,656 项通过，生成基线 1 项跳过。官网第一次查看今日时并行请求公开日签。已有缓存、家庭资料、办事地设置、直接进其他栏目和无效日期不预取。按完整网址复用请求，防止切日串数据和 WebKit 重复下载。最终入口 JS 510,768 字节，首屏三类数据就绪中位耗时由 2,531 ms 降到 1,248 ms（本地同条件各三次，官网受线路影响）。
 - e2e/day-hint.cjs 与 e2e/startup.cjs 共用本地官网入口。Chromium 与 WebKit 均验证首访只下载一次，刷新走本机缓存。两种构建断网重开通过，另模拟了从 96efc95 切换后离线再打开。tests/startup-day.test.ts 覆盖并发复用、网络失败和切日。

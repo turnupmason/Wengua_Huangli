@@ -128,12 +128,35 @@ function dayHint(mode: string): Plugin {
             if (!d) d = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
             if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d) || d < '${MIN_DAY}' || d > '${MAX_DAY}' || new Date(d).toISOString().slice(0,10) !== d) return;
             var url = '${api}/api/almanac/day?d=' + d + '&rules=${encodeURIComponent(RULESET_TAG)}';
-            window.__huangliDay = { url: url, response: fetch(url, { priority: 'high' }).catch(function () { return null; }) };
+            var range = '__PUBLIC_DAYS__'.split(',');
+            var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
+            var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 4500);
+            var data = fetch(target, { priority: 'high', signal: controller.signal })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .catch(function () { return null; })
+              .finally(function () { clearTimeout(timer); });
+            window.__huangliDay = { url: url, date: d, snapshot: snapshot, data: data };
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
         })();` }];
     },
   };
 }
+
+const bootStyles: Plugin = {
+  name: 'huangli-boot-styles',
+  apply: 'build',
+  // 骨架的样式已内联。先让浏览器画出它，再等主样式，入口模块仍在样式后执行。
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
+      if (!style) return html;
+      return html.replace(style, '').replace('</body>', style + '\n  </body>');
+    },
+  },
+};
 
 /**
  * 离线外壳的预存清单（第四轮 M-04、M-05）：把 index.html 引用的首屏 JS/CSS 填进 dist/sw.js 的 CORE，其余栏目的填进 REST，
@@ -159,7 +182,7 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText, dayHint(mode), swAssets],
+  plugins: [react(), almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）

@@ -16,16 +16,17 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
     p.on('pageerror', e => errors.push(e.message));
     let release;
     const delay = new Promise(ok => { release = ok; });
-    await p.route('**/api/almanac/day?*', async route => {
-      if (new URL(route.request().url()).searchParams.get('d') === date) await delay;
+    await p.route(/\/api\/almanac\/day\?|\/daily\/[^/]+\/[^/]+\.json$/, async route => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('d') === date || url.pathname.endsWith('/' + date + '.json')) await delay;
       await route.continue();
     });
     await p.goto(base + '#/today?d=' + date, { waitUntil: 'domcontentloaded' });
     await p.locator('.app-head').waitFor();
     await p.waitForTimeout(850);
-    const early = requests.filter(u => /\/almanac\/(day|ziliao)$/.test(u.pathname));
+    const early = requests.filter(u => /\/almanac\/(day|ziliao)$|\/daily\//.test(u.pathname));
     assert.ok(early.length > 0);
-    assert.ok(early.every(u => u.searchParams.get('d') === date), '首屏未就绪时不抢取别的日期');
+    assert.ok(early.every(u => u.searchParams.get('d') === date || u.pathname.endsWith('/' + date + '.json')), '首屏未就绪时不抢取别的日期');
     assert.ok(!requests.some(u => /\/(PickView|ProView|Tools|shareImage|Purchases|serif)-/.test(u.pathname)), '其他栏目和大字库未阻塞首屏');
     release();
     await p.locator('.leaf-yiji').waitFor();
@@ -38,7 +39,7 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
         const el = document.querySelector(sel);
         return entries.find(r => r.name === (el.src || el.href))?.decodedBodySize;
       };
-      return [get('script[type=module][src]'), get('link[rel=stylesheet]')];
+      return [get('script[type=module][src]'), get('link[rel=stylesheet][href*="assets/index-"]')];
     });
     assert.ok(sizes[0] > 0 && sizes[0] < 512 * 1024, '入口 JS 限制 512 KiB');
     assert.ok(sizes[1] > 0 && sizes[1] < 192 * 1024, '入口 CSS 限制 192 KiB');

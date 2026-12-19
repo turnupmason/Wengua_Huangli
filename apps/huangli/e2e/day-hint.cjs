@@ -16,6 +16,7 @@ async function check(engine) {
     p.on('request', r => {
       const url = new URL(r.url());
       if (url.pathname.endsWith('/almanac/day')) days.push(url.searchParams.get('d'));
+      if (url.pathname.includes('/daily/')) days.push(url.pathname.split('/').pop().slice(0, 10));
     });
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(base + route, { waitUntil: 'domcontentloaded' });
@@ -46,8 +47,9 @@ async function check(engine) {
       await q.clock.setFixedTime(new Date('2027-01-01T02:00:00Z'));
       await q.addInitScript(s => { for (const [k,v] of Object.entries(s)) localStorage.setItem(k,v); }, storage);
       const seen = [];
-      await q.route('**/api/almanac/day?*', r => {
-        seen.push(new URL(r.request().url()).searchParams.get('d'));
+      await q.route(/\/api\/almanac\/day\?|\/daily\/[^/]+\/[^/]+\.json$/, r => {
+        const url = new URL(r.request().url());
+        seen.push(url.searchParams.get('d') || url.pathname.split('/').pop().slice(0, 10));
         return r.abort('failed');
       });
       let release;
@@ -56,7 +58,7 @@ async function check(engine) {
       await q.goto(base + hash, { waitUntil: 'commit' });
       await q.locator('.boot-main').waitFor();
       assert.equal(await q.evaluate(() => !!window.__huangliDay), !!expected);
-      if (expected) assert.equal(await q.evaluate(() => window.__huangliDay.response), null);
+      if (expected) assert.equal(await q.evaluate(() => window.__huangliDay.data), null);
       assert.deepEqual(seen, expected ? [expected] : [], hash);
       assert.equal(await q.locator('.boot-main button').count(), 0);
       release();

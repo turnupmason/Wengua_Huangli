@@ -72,7 +72,7 @@ function JiaIO({ editing }: { editing: boolean }) {
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
       <label className="alm-jia-small">
         导入我家资料
-        <input type="file" disabled={editing} accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
+        <input type="file" aria-label="导入我家资料" disabled={editing} accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
           if (!f) return;
           try { doImport(await f.text()); }
           catch { setMsg('读取失败，请检查文件后重新选择。'); } }} />

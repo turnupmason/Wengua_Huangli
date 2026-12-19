@@ -45,7 +45,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById('root')!).render(
+// 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
+if (!document.documentElement.dataset.styleFailed) createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
