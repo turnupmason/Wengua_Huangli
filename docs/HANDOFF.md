@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-18 · 第八轮试用、三轮修复、两遍独立回归（集成分支 claude/round8，基于主线 c4674c8a；规则集 1.40.0）
+- 试用 76 人与问题汇总：docs/feedback/2026-12-18-第八轮-汇总.md；裁决 D-0035（含 2026-12-18 追加 R-YXJ-2D0-009）；修复与回归记录、待创始人定 15 条：docs/feedback/2026-12-18-第八轮-修复与回归.md。
+- 给界面账户的清单：docs/ui/R8-jiemian-qingdan.md。
+- 集成分支上一个已知提交 11fcfbef（fix3）；全量 vitest 3629 过，build、e2e 会员与免费 no-code-leak 过；iOS 首屏 25071bfb 108/108，最终版另跑。
+- 新：丧事日课；规则变化表 `server/data/rule-change.json`（build 核对）与分享链接签进 `r`；`AlmanacJudgedData` 加 `change`、`soon`、`few`、`smallWhy`（撕页）；`hourSay.ts` `noRec`、`xphFallback`。
+- 已知未做：典籍「出处」折叠里的卷数；e2e/pro-templates.cjs 竖排裁切（排版，交界面）；e2e flow/pro 免费版停在会员步骤（脚本按会员写）。
+
 ## 2026-12-19 · 第八轮第二轮修复组 pick2（claude/r8b-pick2，基于 ee3661a2，后并入 claude/round8 7c8ec23f；规则集仍 1.40.0，目前仅本地）
 - 修的是独立回归 pick.md、share.md 要修清单里归选日子与服务器的几条，逐条见 CHANGELOG 本节；改前改后 Playwright 走查脚本在 scratchpad（不入库）。
 - pick#1 按创始人 2026-12-18 追加裁定：婚嫁只剩刑破害新人的时辰时日子不降等、时辰退一步列出（R-YXJ-2D0-009，`hourSay.ts` `xphFallback`），先做的 1.40.1 已撤回。
