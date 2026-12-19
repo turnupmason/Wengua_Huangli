@@ -120,7 +120,28 @@ function dayHint(mode: string): Plugin {
       return [{ tag: 'script', injectTo: 'head', children: `
         (function () {
           try {
-            if (navigator.onLine === false || localStorage.getItem('huangli.days.v2') || localStorage.getItem('huangli.jia.v2') || localStorage.getItem('${WHERE_KEY}')) return;
+            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
+            if (navigator.onLine === false) return;
+            if (location.hash.split('?')[0] === '#/pick') {
+              // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
+              var m = new URLSearchParams(location.hash.split('?')[1]).get('m');
+              if ('__PICK_CHUNK__') {
+                var link = document.createElement('link');
+                link.rel = 'modulepreload';
+                link.crossOrigin = 'anonymous';
+                link.href = '__PICK_CHUNK__';
+                document.head.appendChild(link);
+              }
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !localStorage.getItem('huangli.month.v1')) {
+                var ctrl = new AbortController();
+                var stop = setTimeout(function () { ctrl.abort(); }, 3500);
+                window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
+                  .then(function (r) { return r.ok ? r.json() : null; })
+                  .catch(function () { return null; }).finally(function () { clearTimeout(stop); }) };
+              }
+              return;
+            }
+            if (localStorage.getItem('huangli.days.v2') || localStorage.getItem('huangli.jia.v2') || localStorage.getItem('${WHERE_KEY}')) return;
             var parts = location.hash.split('?');
             if (parts[0] && parts[0] !== '#/today') return;
             var d = new URLSearchParams(parts[1]).get('d');
@@ -176,8 +197,11 @@ const swAssets: Plugin = {
       const item = bundle[f];
       return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
     });
+    const pick = files.find(f => f.startsWith('assets/PickView-') && f.endsWith('.js'));
+    const entry = html.replaceAll('__PICK_CHUNK__', pick ? './' + pick : '');
+    if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
-    const build = createHash('sha256').update(html).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
+    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
     writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };

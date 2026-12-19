@@ -41,4 +41,5 @@ const { chromium } = require('playwright');
   }
   console.log('共', bad, '处，页数', ids.length);
   await b.close();
+  if (bad || ids.length === 0) process.exitCode = 1;
 })();

@@ -10,7 +10,8 @@
  */
 import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
-import { zeriPage, zeriSitemap, beijingToday } from '../server/zeri';
+import { zeriSitemap } from '../server/zeri';
+import { serveTopic } from './topics';
 import { wechatLogin } from '../server/wechat';
 
 interface Env {
@@ -69,7 +70,7 @@ const corsOf = (origin: string | null, env: Env): Record<string, string> => {
 };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: { waitUntil(task: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(request.url);
     const cors = corsOf(request.headers.get('Origin'), env);
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
@@ -100,26 +101,7 @@ export default {
     // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期」最多缓存一小时，不跨北京午夜
     if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
-      if (url.pathname === '/zeri') return Response.redirect(`${url.origin}/huangli/zeri/`, 301);
-      const hant = url.searchParams.get('lang') === 'zh-Hant';
-      const now = new Date();
-      const today = beijingToday(now);
-      const key = new Request(`${url.origin}${url.pathname}?v=2&lang=${hant ? 'hant' : 'hans'}&d=${today}`);
-      const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
-      const hit = await cache?.match(key).catch((error) => {
-        console.warn('zeri cache read failed', error);
-        return undefined;
-      });
-      if (hit) return hit;
-      const { status, html } = zeriPage(url.pathname, hant, now);
-      const midnight = Date.parse(`${today}T00:00:00+08:00`) + 86400000;
-      const ttl = Math.max(0, Math.min(3600, Math.floor((midnight - Date.now()) / 1000)));
-      const res = new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': status === 200 && ttl ? `public, max-age=${ttl}` : 'no-store' } });
-      if (status === 200 && ttl && cache) {
-        try { await cache.put(key, res.clone()); }
-        catch (error) { console.warn('zeri cache write failed', error); }
-      }
-      return res;
+      return serveTopic(url, env.ASSETS, ctx);
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });

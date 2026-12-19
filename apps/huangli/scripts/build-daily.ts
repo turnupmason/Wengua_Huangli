@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { leafAnswer, oftenOf, tzFnOf } from '../server/almanac';
+import { leafAnswer, monthCells, oftenOf, tzFnOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
 import { holidayOf, holidayLine } from '../src/domain/holidays';
@@ -69,9 +69,20 @@ const id = hash.digest('hex').slice(0, 16);
 const dir = 'dist/daily/' + id;
 mkdirSync(dir, { recursive: true });
 for (const { date, json } of rows) writeFileSync(dir + '/' + date + '.json', json);
+// 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
+const months: Record<string, string> = {};
+const monthStart = new Date();
+for (let shift = -2; shift <= 10; shift++) {
+  const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
+  const json = JSON.stringify({ rules: RULESET_TAG, month, cells: monthCells(month) });
+  const fingerprint = createHash('sha256').update(json).digest('hex').slice(0, 8);
+  const name = 'month-' + month + '-' + fingerprint + '.json';
+  months[month] = './assets/' + name;
+  writeFileSync('dist/assets/' + name, json);
+}
 const html = readFileSync('dist/index.html', 'utf8');
 const sw = readFileSync('dist/sw.js', 'utf8');
-if (!html.includes('__PUBLIC_DAYS__')) throw Error('官网入口缺少日期清单');
-writeFileSync('dist/index.html', html.replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
-writeFileSync('dist/sw.js', sw.replace(/const BUILD = '([a-f0-9]+)'/, "const BUILD = '$1-" + id + "'"));
+if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__')) throw Error('官网入口缺少日期清单');
+writeFileSync('dist/index.html', html.replace("'__PUBLIC_MONTHS__'", JSON.stringify(months)).replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
+writeFileSync('dist/sw.js', sw.replace(/const BUILD = '([a-f0-9]+)'/, "const BUILD = '$1-" + id + '-' + createHash('sha256').update(JSON.stringify(months)).digest('hex').slice(0, 8) + "'"));
 console.log('公开日签', dateAt(0), dateAt(count - 1), count, id);

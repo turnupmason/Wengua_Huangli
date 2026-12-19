@@ -379,11 +379,43 @@ export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';
+type PublicMonth = { month: string; rules: string; cells: AlmanacCellData[] };
+async function publicMonth(month: string) {
+  const boot = globalThis as {
+    __huangliMonthFiles?: Record<string, string>;
+    __huangliMonth?: { month: string; data: Promise<PublicMonth | null> };
+  };
+  const url = boot.__huangliMonthFiles?.[month];
+  if (!url || !/^\d{4}-\d{2}$/.test(month)) return null;
+  const early = boot.__huangliMonth;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3500);
+  try {
+    if (early?.month === month) delete boot.__huangliMonth;
+    const result: PublicMonth | null = early?.month === month ? await early.data :
+      await fetch(url, { signal: ctrl.signal, priority: 'high' }).then(r => r.ok ? r.json() : null);
+    if (!result || result.rules !== RULESET_TAG || result.month !== month) return null;
+    const cells = result.cells;
+    if (!Array.isArray(cells) || ![28, 35, 42].includes(cells.length)) return null;
+    const first = new Date(month + '-01T00:00:00Z');
+    const lead = (first.getUTCDay() + 6) % 7;
+    const end = new Date(first);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    if (cells.length !== Math.ceil((lead + (end.getTime() - first.getTime()) / 86400000) / 7) * 7) return null;
+    return cells.every((c, i) => c?.date === new Date(+first + (i - lead) * 86400000).toISOString().slice(0, 10)
+      && typeof c.sub === 'string' && typeof c.huangdao === 'boolean' && typeof c.baishi === 'boolean'
+      && ['', 'fest', 'jq', 'month'].includes(c.subKind)) ? cells : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
     const hit = kept<AlmanacCellData[]>(MONTH_KEY)[ruleKey(month)];
     if (hit) return hit;
-    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
+    const cells = await publicMonth(month) ?? (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
     keep(MONTH_KEY, ruleKey(month), cells, 6);
     return cells;
   });
