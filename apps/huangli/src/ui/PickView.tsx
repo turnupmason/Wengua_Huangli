@@ -1324,7 +1324,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       <>{KID_ASK}</>
                     ) : teaserData.best ? (
                       <>
-                        {URGENT_SANG.has(event) ? '本月可优先考虑' : teaserData.best.tier === '平' ? '没有上吉或次吉的日子，可考虑' : '最好的一天是'}
+                        {teaserData.near && <>{/* 第八轮二 share#3（S7-2）：和会员页顶「满月后最近的好日子」同一天；「最好的一天」仍按等级（fix14 K20） */}{kidFrom ? `${kidMark}后` : ''}最近的好日子是<span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => showDay(teaserData.near!.date)}>{md(teaserData.near.date)}</button>，{teaserData.near.tier}；</span></>}
+                        {URGENT_SANG.has(event) ? '本月可优先考虑' : teaserData.best.tier === '平' ? '没有上吉或次吉的日子，可考虑' : teaserData.near ? '等级最好的是' : '最好的一天是'}
                         {/* 第五轮 L-34：WebKit 里逗号掉到下一行开头 */}
                         <span className="alm-nw"><button type="button" className="alm-teaser-day" onClick={() => showDay(teaserData.best!.date)}>{md(teaserData.best.date)}</button>，</span><em className={`seal ${teaserData.best.tier === '上吉' ? 'is-top' : ''}`} data-lv={teaserData.best.tier}>{teaserData.best.tier}</em>{teaserData.best.ties > 1 ? `（并列的还有 ${teaserData.best.ties - 1} 天）` : ''}{teaserData.best.tier === '平' && <>，古书<span className="alm-nw">说法不一</span></>}
                         {/* 第十二轮回归 j1-4：下面列表里更早的几天为什么不是「最近能用」（同会员列表） */}

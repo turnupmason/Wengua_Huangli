@@ -37,7 +37,9 @@ export function zuoqi(death: string): ZuoqiDay[] {
 }
 
 /** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。 */
-export function zuoqiCalendar(days: ZuoqiDay[], now = new Date()): string {
+/** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */
+export function zuoqiCalendar(days: ZuoqiDay[], now = new Date(), who = ''): string {
+  const name = who.replace(/[\\,;\r\n]/g, '').slice(0, 8);
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
   const compact = (d: string) => d.replace(/-/g, '');
   const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
@@ -49,7 +51,7 @@ export function zuoqiCalendar(days: ZuoqiDay[], now = new Date()): string {
     rows.push(
       'BEGIN:VEVENT', 'UID:zuoqi-' + start + '-' + key + '@wengualabs.com', 'DTSTAMP:' + stamp,
       'DTSTART;VALUE=DATE:' + start, 'DTEND;VALUE=DATE:' + compact(end),
-      'SUMMARY:' + day.label, 'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT',
+      'SUMMARY:' + name + day.label, 'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT',
     );
   }
   return [...rows, 'END:VCALENDAR', ''].join('\r\n');

@@ -20,7 +20,8 @@ describe('我家卡片', () => {
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1960-03-03' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     const sets = screen.getByRole('group', { name: '按哪一套资料看' });
-    expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('第2套');
+    // 第八轮二 today#12（y3-RB5）：没起名的一个人那套按出生年叫（原断言 toBe('第2套')）
+    expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('1960年生的那位');
     fireEvent.click(screen.getByRole('button', { name: '我们家' }));
     expect(screen.getByText(/丈夫属马，妻子属猴/)).toBeTruthy();
     // 旧版那份没动

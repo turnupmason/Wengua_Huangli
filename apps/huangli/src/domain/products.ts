@@ -86,7 +86,8 @@ export function approxLocal(price: string, region: string | null): string | null
   if (!m || !fx) return null;
   return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
 }
-export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准。`;
+// 第八轮二 share#9（x20-T5）：海外的卡按美元扣款，发卡行常另收一笔境外交易手续费，先说一句
+export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准；按美元扣款，发卡行可能另收境外交易手续费。`;
 /** 本机的地区（网页）：时区优先，再看浏览器语言。 */
 export function localRegion(): string | null {
   if (typeof navigator === 'undefined') return null;

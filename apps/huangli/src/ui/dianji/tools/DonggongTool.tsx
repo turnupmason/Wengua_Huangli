@@ -9,6 +9,7 @@ import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { ZHI } from '../../../domain/ganzhi';
+import { follow } from '../../../domain/fanti';
 import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
@@ -21,6 +22,8 @@ const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 四维山的两个兼向（同 src/domain/pro.ts SHAN_JIAN）。 */
 const SHAN_JIAN: Record<string, string[]> = { 艮: ['兼丑未', '兼寅申'], 巽: ['兼辰戌', '兼巳亥'], 坤: ['兼未丑', '兼申寅'], 乾: ['兼戌辰', '兼亥巳'] };
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+/** 第八轮二 share#3（T11.1，F39 a）：简体写冬月、腊月（同今日页）；繁体由字表换回十一月、十二月（follow 走 fanti.ts EXACT）。 */
+const monSay = (i: number) => (i === 10 ? follow('冬月') : i === 11 ? follow('腊月') : MON[i]);
 const GONG_FANG: Record<string, string> = { 坎: '正北', 坤: '西南', 震: '正东', 巽: '东南', 乾: '西北', 兑: '正西', 艮: '东北', 离: '正南' };
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const ymd = (d: string) => `${Number(d.slice(0, 4))}年${md(d)}`;
@@ -143,7 +146,7 @@ export default function DonggongTool() {
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const a = res && typeof res === 'object' ? res : null;
   const today = nowParts().date;
-  const monthName = (m: DgMonth) => `${MON[m.monthNo - 1]}${m.part ? `（${m.part}）` : ''}`;
+  const monthName = (m: DgMonth) => `${monSay(m.monthNo - 1)}${m.part ? `（${m.part}）` : ''}`;
   return (
     <div className="dj-tool">
       <Form
@@ -247,8 +250,8 @@ export default function DonggongTool() {
                           const cur = xs.some((x) => x.m.from <= today && today <= x.m.to);
                           const lvs = [...new Set(xs.map((x) => x.lv))];
                           return (
-                            <li key={i} className={past ? 'is-past' : cur ? 'is-now' : ''} aria-label={`${MON[i]}，${md(xs[0].m.from)}起：${past ? '已过' : xs.map((x) => `${x.m.part ?? ''}${x.lv}`).join('，')}`}>
-                              <b>{tidy(MON[i])}</b>
+                            <li key={i} className={past ? 'is-past' : cur ? 'is-now' : ''} aria-label={`${monSay(i)}，${md(xs[0].m.from)}起：${past ? '已过' : xs.map((x) => `${x.m.part ?? ''}${x.lv}`).join('，')}`}>
+                              <b>{tidy(monSay(i))}</b>
                               <small>{tidy(md(xs[0].m.from))}</small>
                               {past ? <span className="dj-t2 is-ping">已过</span> : lvs.length > 1 ? xs.map((x) => <LvTag key={x.m.from} lv={x.lv} pre={x.m.part === '冬至前' ? '前' : '后'} />) : <LvTag lv={lvs[0]} />}
                             </li>
@@ -323,7 +326,7 @@ export default function DonggongTool() {
                   return (
                     <div key={y.yearGz}>
                       <h4>{tidy(`${y.from.slice(0, 4)}年${y.yongji.grade ? `：书上标「${y.yongji.grade}」` : ''}${y.yongji.sha.length ? `${y.yongji.grade ? (y.yongji.grade === '不利' ? '，列了' : '，但也列了') : '：书上列了'}${y.yongji.sha.map((x) => x.replace(/剋/g, '克')).join('、')}` : ''}`)}</h4>{/* 通读 A81：标「利」又列年克，说「但也列了」；剋、克统一 */}
-                      <ul className="dj-list">{ms.map((m, i) => { const prev = ms[i - 1]; const next = ms[i + 1]; if (m.yongji === null || (prev && prev.monthNo === m.monthNo && prev.yongji === m.yongji)) return null; /* 2026-12-18：冬至前后两段日子相同的合成一行 */ const same = next && next.monthNo === m.monthNo && next.yongji === m.yongji; return <li key={m.from}>{tidy(`${same ? MON[m.monthNo - 1] : monthName(m)}：${yongjiSay(m.yongji)}。`)}</li>; })}</ul>
+                      <ul className="dj-list">{ms.map((m, i) => { const prev = ms[i - 1]; const next = ms[i + 1]; if (m.yongji === null || (prev && prev.monthNo === m.monthNo && prev.yongji === m.yongji)) return null; /* 2026-12-18：冬至前后两段日子相同的合成一行 */ const same = next && next.monthNo === m.monthNo && next.yongji === m.yongji; return <li key={m.from}>{tidy(`${same ? monSay(m.monthNo - 1) : monthName(m)}：${yongjiSay(m.yongji)}。`)}</li>; })}</ul>
                     </div>
                   );
                 })}

@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, isOldTip, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
+import { HEED_CODE, ZANG_EV, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -69,7 +69,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
         // 第三次回归 t2 新发现 2、3：升降一句已说的降等原因（归忌、妨翁姑、刑新人等）不在「要留意」再说一遍
-        expect(/* D-0029：只提醒的不进分享文字，末尾说条数；第八轮 S3⑤：闽台通书说法同（isOldTip） */ isOldTip(x.text) || yearWide(x.text) || text.includes(sayLite(x.text).replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号后的冒号不改；第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* 第八轮 S3⑤：按《剋择讲义》看新娘出生年的「时辰不要选」不进分享（推荐的时辰已避开，原断言要求合成一句照写） */ /时辰不要选\S时/.test(x.text), `${at} ${x.text}`).toBe(true);
+        expect(/* D-0029：只提醒的不进分享文字，末尾说条数；第八轮 S3⑤：闽台通书说法同（isOldTip） */ isOldTip(x.text) || yearWide(x.text) || text.includes(sayLite(x.text).replace(/（填了过世的人的生日会自动算进去）/, '').replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号后的冒号不改；第十二轮回归 j1-8：「《剋择讲义》：」不改逗号 */.replace(/（[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]?）/g, '')) || !!want || saidInTier(x.raw, s.why) || cut || /* 第八轮二 share#9（x20-W4、X9-3）：丧事带书名、名目的几条并进「另有 N 条」 */ ((!!o.grave || ZANG_EV.has(ev)) && zangTerm(x.text) && /另有 \d+ 条/.test(text)) || /* 第八轮 S3⑤：按《剋择讲义》看新娘出生年的「时辰不要选」不进分享（推荐的时辰已避开，原断言要求合成一句照写） */ /时辰不要选\S时/.test(x.text), `${at} ${x.text}`).toBe(true);
       }
       // 落地页：照链接短码写出的「要留意」每一句，分享文字里都有
       expect(s.heedCodes, at).toMatch(/^[\x20-\x7e]*$/);

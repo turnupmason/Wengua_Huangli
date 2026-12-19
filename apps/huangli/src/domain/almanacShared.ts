@@ -333,6 +333,15 @@ export function chosenZone(): string | undefined {
   } catch { /* 无本机存储时按设备时区 */ }
 }
 export const whereCnStored = () => chosenZone() === 'Asia/Shanghai';
+/** 第八轮 F49（创始人选 B）：港澳台和北京同一时间，「北京时间…」后注一句（今日页时辰卡已有，选日子详情、分享文字补上）。 */
+const SAME_TIME: Record<string, string> = { 'Asia/Taipei': '台湾', 'Asia/Hong_Kong': '香港', 'Asia/Macau': '澳门' };
+// 繁体台湾、香港的字表已把「北京时间」写成「北京時間（台灣同一時間）」「香港／北京時間」（fanti.ts），不再注第二遍
+const fanSaid = () => typeof document !== 'undefined' && document.documentElement.lang === 'zh-Hant' && typeof navigator !== 'undefined' && /^zh-(TW|HK|MO)/i.test(navigator.language);
+export function sameTimeNote(text: string, tz = deviceTz()): string {
+  const where = SAME_TIME[tz];
+  if (!where || chosenZone() || fanSaid()) return text;
+  return text.replace(/(北京时间\d{1,2}时\d{2}分)(?!（)/g, `$1（${where}同一时间）`);
+}
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
@@ -345,7 +354,7 @@ export function bjLocal(text: string, date: string, tz?: string): string {
     const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
-    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? all : `${all}（当地同一时间）`;
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
     return `${all}（当地${local}）`;
   });
 }

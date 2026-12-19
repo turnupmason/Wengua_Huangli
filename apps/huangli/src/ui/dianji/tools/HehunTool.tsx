@@ -230,6 +230,8 @@ export default function HehunTool() {
       </Form></div>
       <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
+      {/* 第八轮二 today#16（U9-6，z2）：第一次要载入合婚用表，点了「测算」到出结果之间结果区说一句，不空着 */}
+      {busy && !res && <p className="alm-state" role="status">{tidy("正在算…第一次要载入资料，几秒就好。")}</p>}
       {res === 'net' ? (
         <p className="alm-state is-error" role="alert">{tidy("合婚用的资料暂时取不到，稍后再试。")}</p>
       ) : res === 'bad' ? (

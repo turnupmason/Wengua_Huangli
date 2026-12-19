@@ -98,8 +98,16 @@ function fixTimes<T extends { time?: string; nvTime?: string }>(o: T): T {
 const preset = (j: Jia) => !j.nvName && ((j.nanName === j.name && (j.name === '朋友' || j.name === '客户')) || (j.nanName === '孩子' && j.name === '子女家'));
 export const cleanJia = (j0: Jia): Jia => {
   const { alias: _a, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
-  return fixTimes(j.kids ? { ...j, kids: j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k)) } : j);
+  return fixTimes(j.kids ? { ...j, kids: kidNames(j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k))) } : j);
 };
+/** 第八轮二 today#11（y1-B3、y3-B2）：两个以上没起称呼（或都叫「宝宝」）的孩子按排行叫「大宝」「二宝」……，不一律「宝宝」（摘要成「宝宝属羊、宝宝属羊」分不清）。 */
+const KID_ORDER = ['大宝', '二宝', '三宝', '四宝', '五宝', '六宝'];
+export function kidNames<K extends { name: string }>(kids: K[]): K[] {
+  const blank = (k: K) => !k?.name?.trim() || k.name.trim() === '宝宝';
+  if (kids.filter(blank).length < 2) return kids;
+  const taken = new Set(kids.filter((k) => !blank(k)).map((k) => k.name.trim()));
+  return kids.map((k, i) => { if (!blank(k)) return k; const name = [KID_ORDER[i], ...KID_ORDER].find((x) => x && !taken.has(x)) ?? `孩子${i + 1}`; taken.add(name); return { ...k, name }; });
+}
 
 /** 这一天是不是立春（时刻会影响属相，第四轮 B-56）：同一天早晚推出的生年不同就是。 */
 export const isLichunDay = (birth?: string) => !!birth && yearGz(birth, '00:00') !== yearGz(birth, '23:59');
@@ -316,7 +324,9 @@ export function loadStore(): JiaStore {
       const s = JSON.parse(raw) as JiaStore;
       if (Array.isArray(s?.sets)) {
         // fix16 D-26：没有名字的一套（旧数据、导入的）补上「我」「我们家」「第 N 套」，切换按钮不成空框
-        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }));
+        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }))
+          // 第八轮二 today#12：以前存下的「第4套」（一个人、没起名）读出来也换成称呼、「我」或「1995年生的她」
+          .reduce<Jia[]>((acc, x, i, all) => [...acc, x.single && /^第\d+套$/.test(x.name ?? '') ? { ...x, name: singleSetName(x, [...acc, ...all.slice(i + 1)], x.name!) } : x], []);
         return whereMoved({ cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets });
       }
     }
@@ -345,9 +355,18 @@ export function putJia(s: JiaStore, j: Jia): JiaStore {
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
-  sets[i] = cleanJia({ ...j, where: j.where ?? sets[i]?.where ?? newWhere(i), name: (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套` });
+  const name = (i === 0 && autoName(typed || sets[i]?.name)) ? (j.single ? SINGLE_NAME : FIRST_NAME) : typed || sets[i]?.name || `第${i + 1}套`;
+  sets[i] = cleanJia({ ...j, where: j.where ?? sets[i]?.where ?? newWhere(i), name: j.single && /^第\d+套$/.test(name) ? singleSetName(j, sets.filter((_, k) => k !== i), name) : name });
   return { cur: i, sets };
 }
+/**
+ * 第八轮二 today#12（y3-RB5）：没起名的一个人那套不叫「第4套」——有称呼用称呼，没有就按出生年叫「1995年生的她」。
+ * 不叫「我」：第一套才是替自己看的（isSelfSet），后加的一个人多是替亲友看，叫「我」会被当成本人、称「你」。
+ */
+const singleSetName = (j: Jia, others: Jia[], fallback: string) => {
+  const name = j.nanName?.trim() || (j.birth ? `${Number(j.birth.slice(0, 4))}年生的${j.sex === '女' ? '她' : j.sex === '男' ? '他' : '那位'}` : fallback);
+  return others.some((x) => x.name === name) ? fallback : name;
+};
 /** 再加一套（空的，切到它）；满 MAX_SETS 套不加。 */
 export const addSet = (s: JiaStore): JiaStore => (s.sets.length >= MAX_SETS ? s : { cur: s.sets.length, sets: [...s.sets, { name: `第${s.sets.length + 1}套` }] });
 /** 删去第 i 套；删的是当前这套就回到第一套。 */
@@ -365,7 +384,8 @@ export const isSelfSet = (s: JiaStore, i: number): boolean => {
 // ---------------------------------------------------------------- 换手机：导出、导入（fix16 D-13，x20）
 
 /** 导出全部几套（存成本机文件，不上传；同日课单「导出全部委托」）。 */
-export const exportJia = (s: JiaStore) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, sets: s.sets.map(cleanJia) }, null, 1);
+/** extra：丧事页填的过世的人生日（huangli.wang）、坟的坐山（huangli.fen）也一起导出（第八轮二 today#10，x20-B5：换手机后要重填）。 */
+export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, sets: s.sets.map(cleanJia), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
 /** 导入的文件来自外部：逐项按类型收，认不出的字段丢掉（不让坏数据进本机、推生年时出错）。 */
 export function sanitizeJia(x: unknown): Jia | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
@@ -394,14 +414,14 @@ export function sanitizeJia(x: unknown): Jia | null {
   return Object.keys(out).some((k) => k !== 'name') ? out : null;
 }
 /** 导入：加在已有的几套后面；一模一样的一套不重复加，同名的改名，最多 MAX_SETS 套。文件认不出给 null。 */
-export function importJia(text: string, s: JiaStore): { store: JiaStore; added: number; same: number; over: number } | null {
+export function importJia(text: string, s: JiaStore): { store: JiaStore; added: number; same: number; over: number; wang?: string; fen?: string } | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return null;
   }
-  const r = raw as { kind?: unknown; sets?: unknown };
+  const r = raw as { kind?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
   if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
   const got = r.sets.map(sanitizeJia).filter((x): x is Jia => !!x);
   if (!got.length) return null;
@@ -416,7 +436,10 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
     sets.push({ ...g, name });
     added++;
   }
-  return { store: { cur: s.sets.length ? s.cur : 0, sets }, added, same, over };
+  // 过世的人生日、坟坐山：外来文件逐项按格式收
+  const wang = typeof r.wang === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wang) ? r.wang : undefined;
+  const fen = typeof r.fen === 'string' && (SHAN_RING as readonly string[]).includes(r.fen) ? r.fen : undefined;
+  return { store: { cur: s.sets.length ? s.cur : 0, sets }, added, same, over, ...(wang ? { wang } : {}), ...(fen ? { fen } : {}) };
 }
 
 let mem: JiaStore | null = null; // 私密窗口等存不进去时，只在本页生效
