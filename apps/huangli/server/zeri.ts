@@ -33,7 +33,9 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const tierCls = (t: ZongTier) => (t === '上吉' || t === '次吉' ? 'ji' : t === '平' ? 'ping' : 'xiong');
 const seal = (t: ZongTier) => `<b class="seal ${tierCls(t)}">${t}</b>`;
 /** 段尾不留单字（同 App 的 tidy）：每段、每项、每个链接最后四个字连在一起不拆行；先跑 320、375 宽全页扫过。 */
-const tails = (html: string) => html.replace(/([^<>]{4})(<\/(?:p|li|a|span)>)/g, (m, t: string, end: string) => (/[一-鿿]/.test(t) ? `<span class="nw">${t}</span>${end}` : m));
+// 目录按钮、等级图例本身不换行。不要把最后四个字包成独立的 flex 子项。
+const tails = (html: string) => html.replace(/<nav class="jump"[^>]*>.*?<\/nav>|<p class="legend">.*?<\/p>|([^<>]{4})(<\/(?:p|li|a|span)>)/g,
+  (m, t: string | undefined, end: string) => (t && /[一-鿿]/.test(t) ? `<span class="nw">${t}</span>${end}` : m));
 const pickUrl = (e: EventId, m?: string) => `${APP}#/pick?e=${e}${m ? `&m=${m}` : ''}`;
 
 export type ZeriPage = { status: number; html: string };
@@ -45,8 +47,15 @@ export function zeriPage(path: string, hant: boolean, now = new Date()): ZeriPag
   if (!id) return { status: 200, html: page(indexBody(), indexMeta(), '', hant) };
   const ev = SHOWN.find((e) => e.id === id)?.id;
   if (!ev) return { status: 404, html: page(notFoundBody(), { title: '没有这件事 · 问卦•黄历', desc: '这件事不在选日子的列表里。', canon: `${BASE}/` }, '', hant, true) };
-  const { body, meta } = eventPage(ev, today);
-  return { status: 200, html: page(body, meta, ev, hant) };
+  try {
+    const { body, meta } = eventPage(ev, today);
+    return { status: 200, html: page(body, meta, ev, hant) };
+  } catch (error) {
+    console.error('zeri render failed', ev, today, error);
+    const name = esc(labelOf(ev));
+    const body = `<h1>${name}</h1><section class="card"><p>暂时没能算出这几个月的日子，请稍后重试。</p><p><a class="btn" href="${BASE}/${ev}">重试</a></p><p><a href="${pickUrl(ev)}">进入黄历查看${name}的日子 ›</a></p></section>`;
+    return { status: 503, html: page(body, { title: `${name} · 问卦•黄历`, desc: '暂时无法计算', canon: `${BASE}/${ev}` }, ev, hant, true) };
+  }
 }
 
 export function zeriSitemap(): string {
@@ -68,17 +77,18 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
   let desc = `${name}挑日子：七部择日古书合看，免费看每月最好的一天。`;
   const parts: string[] = [];
   if (couple) {
-    parts.push(`<section class="card"><h2>结婚要先选两位新人的生肖</h2><p>婚期要按新娘、新郎两个人的生肖一起看，冲到任何一方的日子都要避开。到黄历里选上两人的生肖，免费就能看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
-    desc = '结婚挑日子要看两位新人的生肖。选上两人的生肖，免费看每月最好的一天；七部择日古书合看，每天写明理由。';
+    parts.push(`<section class="card"><h2>建议填两位新人的生肖</h2><p>只知道一方的生肖也能先看，结果只按这一方算。选上两人的生肖，就能同时避开冲到新娘或新郎的日子，免费看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
+    desc = '结婚挑日子可以先填一方生肖，建议填双方。免费看每月最好的一天；七部择日古书合看，每天写明理由。';
   } else {
     const t = oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
     if (t) {
       const good = !t.none && (t.tier === '上吉' || t.tier === '次吉');
-      const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}；下面有更好的日子，先用更好的` : `不宜${doing}，请另挑日子`;
+      const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}，也可以看看下面的候选日` : `不宜${doing}，请另挑日子`;
       parts.push(`<p class="today">今天（${md(today)}，${wk(today)}）${seal(t.none ? '平' : t.tier)}<span>${say}。</span></p>`);
     }
+    const previews = months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, 'month'));
     months.forEach((m, i) => {
-      const r = teaserOf(m, ev, undefined, i === 0 ? today : null);
+      const r = previews[i];
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
       if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
@@ -92,8 +102,10 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
         if (r.best.wg?.length) lines.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span></p>`);
         if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}）${r.top ? `，好日子 ${r.top} 天` : ''}。七部择日古书合看，免费看每月最好的一天。`;
-      } else if (r.year) {
-        lines.push(`<p>这个月没有宜${doing}的日子。${r.year.firstTop ? `往后一年里，最近的好日子在 <b class="nw">${ym(r.year.firstTop)}</b>。` : r.year.first ? `往后一年里只有可以考虑的日子，最近的在 <span class="nw">${ym(r.year.first)}</span>。` : '往后一年里也没有。'}</p>`);
+      } else {
+        const next = previews.slice(i + 1).find((p) => p.top) ?? previews.slice(i + 1).find((p) => p.best);
+        const more = next?.best ? `${ym(next.best.date.slice(0, 7))}有${next.top ? '好日子' : '可以考虑的日子'}。` : '可到黄历里查看后面的月份。';
+        lines.push(`<p>这个月没有宜${doing}的日子。${more}</p>`);
       }
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
@@ -237,7 +249,7 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .legend .seal{margin:0;padding:4px 6px;font-size:13px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
+.jump a{display:inline-flex;white-space:nowrap;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
 .jump a:hover{border-color:var(--mo-3)}
 [id^=g]{scroll-margin-top:64px}
 .nw{white-space:nowrap}
@@ -256,7 +268,7 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .plain .events li{margin:0}
 .events a{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--rule);text-decoration:none}
 .events a::after{content:'›';color:var(--mo-3)}
-.events .nm{font:600 17px/1.5 var(--song)}
+.events .nm{font:600 17px/1.5 var(--song);text-wrap:balance}
 .events .desc{color:var(--mo-3);font-size:15px;line-height:1.6}
 .events a:hover{background:var(--card)}
 .events a:hover .nm{text-decoration:underline}

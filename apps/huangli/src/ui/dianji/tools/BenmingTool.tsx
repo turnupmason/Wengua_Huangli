@@ -153,7 +153,7 @@ export default function BenmingTool() {
                 say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : light.length ? '较轻，整年多留意就好；动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
                 rows={[
                   ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : light.length ? <>{`${light[0].kind}太岁，较轻`}<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」，整年多留意就好`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
-                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>没有<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
+                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>未计算<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{tidy(r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨')}</small></>],
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
                   ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；${new Set(r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.length).map((j) => j.kind)).size > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],

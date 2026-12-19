@@ -253,15 +253,17 @@ function DreamTool() {
     requestAnimationFrame(() => backTo(browse.current));
     browse.current?.focus({ preventScroll: true });
   };
+  const staleDream = !!ran && ran !== text.trim();
   const inTheme = theme ? list.filter((d) => d.theme === theme) : [];
   return (
     <div className="dj-tool">
-      <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={!!ran && ran !== text.trim()} lead="用中文写下梦里的人、物和感受。比如「梦见一条蛇在水里，我坐船过河」。">
+      <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={staleDream} lead="用中文写下梦里的人、物和感受。比如「梦见一条蛇在水里，我坐船过河」。">
         <Bad at={at('text')}><label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
-      <Live say={english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result">
+      {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
+      <Live say={staleDream ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream}>
         {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
         {english && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
@@ -435,10 +437,10 @@ function DayTool() {
               {res.length > 0 && <Spend input={ran} />}
               <Answer
                 tone={tone}
-                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : zj && !yi.length ? '，诸事不宜' : ''}`}
+                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日总评：${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : zj && !yi.length ? '，诸事不宜' : ''}`}
                 say={tidy(`${why ? `${why}。` : ''}${tone === 'xiong' ? '能改期的大事换一天办；上班、出门这些平常事照常。' : tone === 'ji' ? '想办的小事可以放在这天。' : '平常的事照常办。'}`)}
                 rows={[
-                  ...(dong ? [['好不好', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy("《董公选择日要览》")}</small></>] as [string, ReactNode]] : []),
+                  ...(dong ? [['单书判断', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy("《董公选择日要览》")}</small></>] as [string, ReactNode]] : []),
                   ...(zj ? [['适合做', <>{yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}<small>{tidy(tone === 'xiong' && yi.length ? '《诹吉便览》这样说；别的书说这天不好，大事还是换一天' : yi.length ? '《诹吉便览》一部书的说法；动土、搬家这类大事以「选日子」的结论为准' /* 第八轮 P11（x4-B5）：今日页同一天可能忌破土 */ : '《诹吉便览》')}</small></>] as [string, ReactNode]] : []),
                   ...(qin ? [['大忌日', bigBad ? <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》：书里说诸事不宜，大事换一天") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></> : <>不是<small>{tidy("《禽星易见》说的两种大忌日（暗金、伏断）都不逢")}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
@@ -650,7 +652,7 @@ function YearTool() {
             <>
               <Spend input={ran} />
               <Answer
-                head={`${y}年：${gz}${shu}年${dmHead ? `，${dmHead.replace(/[，；]$/, '')}` : ''}`}
+                head={`${y}年：${gz}${shu}年${dmHead ? `，古书记载${dmHead.replace(/[，；]$/, '')}` : ''}`}
                 say={undefined}
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
@@ -988,7 +990,7 @@ function ZuoxiangTool() {
             <Todo
               items={[
                 // 没有更合的日子时，下面那一节自己说「换下个月再看」，这里不重复
-                ...(isGood(j) || !best.length ? [] : [`能改的话，换成下面「${Number(ran.date.slice(5, 7))}月更合的日子」里的一天。`]),
+                ...(isGood(j) || !best.length ? [] : [`能改的话，换成下面「${Number(ran.date.slice(5, 7))}月可选的日子」里的一天。`]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 ...(avoidH.length ? [<>避开{nwList(avoidH.map((x) => `${x.zhi}时（${x.range}）`))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
@@ -998,13 +1000,13 @@ function ZuoxiangTool() {
               ]}
             />
             <section>
-              <h3 className="dj-h">{Number(ran.date.slice(5, 7))}月更合的日子</h3>
+              <h3 className="dj-h">{Number(ran.date.slice(5, 7))}月可选的日子</h3>
               {onlyFlat && <p className="dj-scope">{tidy("这个月都只是「平」。想挑吉日，可以看看别的月份。")}</p>}
               {best.length > 1 && <p className="dj-scope">{tidy("先按好坏排；同一等级的照「选日子」的先后（逢月忌日、俗忌的排后）。")}</p>}
               {best.length ? (
                 <div className="dj-zx-days">
                   <TagTable
-                    caption={`${Number(ran.date.slice(5, 7))}月更合的日子`}
+                    caption={`${Number(ran.date.slice(5, 7))}月可选的日子`}
                     rows={best.map((b) => {
                       const l = zxRows(b.zonghe?.xz, solo, ow);
                       const first = [...l.日, ...l.月, ...l.年].find((x) => x.mark !== '·');

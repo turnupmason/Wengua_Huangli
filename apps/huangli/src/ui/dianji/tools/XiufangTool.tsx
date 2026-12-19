@@ -21,6 +21,11 @@ const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋
 const JIE_SAY = (k: string) => ({ XIAO_HAN: '小寒', LI_CHUN: '立春' })[k] ?? k;
 const ymd = (s: { toYmd: () => string }) => s.toYmd();
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+// 冬月可能跨年，腊月也可能整个落在所选年份的下一年。
+function spanDates(s: { a: string; b: string }, year: number, forceYear = false) {
+  const showYear = forceYear || s.a.slice(0, 4) !== s.b.slice(0, 4) || Number(s.a.slice(0, 4)) !== year;
+  return [s.a, s.b].map((d, i) => (showYear && (!i || s.a.slice(0, 4) !== s.b.slice(0, 4)) ? d.slice(0, 4) + '年' : '') + cn(d));
+}
 /** 某年第 m 个节气月：从哪天到哪天（含）。 */
 function monthSpan(y: number, m: number) {
   const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
@@ -187,7 +192,7 @@ export default function XiufangTool() {
             <option value="">不看月份，只看全年</option>
             {MON.map((name, i) => {
               const s = yOk ? monthSpan(yNum, i + 1) : undefined;
-              return <option key={name} value={String(i + 1)}>{s ? `${cn(s.a)}到${cn(s.b)}（老书叫${name}）` : name}</option>;
+              return <option key={name} value={String(i + 1)}>{s ? `${spanDates(s, Number(form.y)).join('到')}（老书叫${name}）` : name}</option>;
             })}
           </select>
         </label>
@@ -221,7 +226,8 @@ export default function XiufangTool() {
           const thisY = res.y === now.y;
           // 2026-12-16 小白通读：「今年十一月」会看成公历 11 月；月份一律说公历从哪天起，眼下这个月说「这个月」
           const curM = !!res.m && thisY && res.m === now.m;
-          const when = !res.m ? (thisY ? '今年' : `${res.y}年`) : curM ? '这个月' : `${thisY ? '' : `${span!.a.slice(0, 4)}年`}${cn(span!.a)}到${cn(span!.b)}`;
+          const [start, end] = span ? spanDates(span, res.y, !thisY) : [];
+          const when = !res.m ? (thisY ? '今年' : `${res.y}年`) : curM ? '这个月' : `${start}到${end}`;
           const buYear = [...res.picks.filter((p) => p.grade === 'bu').flatMap((p) => p.items), ...(isZhong && res.zhongGrade === 'bu' ? res.zhong : [])].some((i) => i.kind === 'bu' && !i.yue);
           const name = isZhong && !res.picks.length ? '房子正中' : gongPicked(ran.fang) ? `${GONG_DIR[GONG.indexOf(gongPicked(ran.fang) as never)]}边` : fangName(ran.fang);
           const extraG = ran.where === '前' || ran.where === '后' ? res.extra.map((e) => e.grade) : [];
@@ -250,7 +256,7 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{cn(span.a)}到<wbr />{cn(span.b)}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo
@@ -276,7 +282,7 @@ export default function XiufangTool() {
 
               <More title="这一方为什么这样说">
                 <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。一白、六白、八白、九紫（合称「紫白」）是每年每月轮到各方的吉星。')}</p>
-                <p>{tidy(`${res.y}年是${res.gz}年（从立春算起）${span ? `；${res.m === 11 ? follow('冬月') : res.m === 12 ? follow('腊月') : MON[res.m! - 1] /* 第八轮二 share#3（T11.1）：简体冬月、腊月；「老书叫十一月」那句照旧 */}从${cn(span.a)}${span.jie}到${cn(span.b)}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
+                <p>{tidy(`${res.y}年是${res.gz}年（从立春算起）${span ? `；${res.m === 11 ? follow('冬月') : res.m === 12 ? follow('腊月') : MON[res.m! - 1] /* 第八轮二 share#3（T11.1）：简体冬月、腊月；「老书叫十一月」那句照旧 */}从${start}${span.jie}到${end}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
                 <ul className="dj-list">
                   {res.picks.map((p) => (
                     <li key={p.shan}>

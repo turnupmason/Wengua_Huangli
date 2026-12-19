@@ -438,10 +438,14 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
   return u ? { ...d, zonghe: { ...d.zonghe!, unYear: u } } : d;
 }
 
-export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz): AlmanacEventAnswer & { usesShan?: boolean } {
-  const days = Array.from({ length: daysIn(month) }, (_, i) => {
+function judgedMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz) {
+  return Array.from({ length: daysIn(month) }, (_, i) => {
     return judgedOf(judgeAs(event, `${month}-${pad(i + 1)}`, couple), event, zhu, couple, tz);
   });
+}
+
+export function eventMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz): AlmanacEventAnswer & { usesShan?: boolean } {
+  const days = judgedMonth(month, event, couple, zhu, tz);
   // 「最近的好日子」先找次吉以上；只有「平」的话，再往后看半年有没有更好的，没有才给最近的平日（AI 用户 u3：「最近」指向勉强日）。
   let nextGood: string | null = null;
   let nextFlat = false;
@@ -777,8 +781,9 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
  * 与会员同一套筛法：带上新人生肖与「我家」（第三轮 D-01）。本月一天都没有时，另说从这个月起 12 个月里有几天、最近的在哪个月（D-02，只给月份）。
  */
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
-  const all = eventMonth(month, event, couple, zhu, tz).days;
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, scope: 'full' | 'month' = 'full'): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier }; year?: { top: number; flat: number; first: string | null; firstTop: string | null }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
+  // 专题页只展示三个月。不要为一张空月卡触发 eventMonth 的跨月查找或 eventYear 的全年统计。
+  const all = judgedMonth(month, event, couple, zhu, tz);
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
   const at = from && TEASER_KID.has(event) ? all.find((d) => d.date === from) : undefined;
   const dayOf = at ? { day: { date: at.date, tier: tierOf(at) } } : {};
@@ -807,7 +812,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
   // 第六轮 F-56（D-0023 第 16 点）：丧事不卡人，免费也列本月和下个月能用的日子（等级与理由会员看）
   const sangDays = URGENT_SANG.has(event)
-    ? [...pickable, ...(month < MAX_MONTH ? eventMonth(shiftMonthS(month, 1), event, couple, zhu, tz).days.filter((d) => isGood(d) && !noHourDay(d)) : [])].map((d) => d.date).sort()
+    ? [...pickable, ...(scope === 'full' && month < MAX_MONTH ? judgedMonth(shiftMonthS(month, 1), event, couple, zhu, tz).filter((d) => isGood(d) && !noHourDay(d)) : [])].map((d) => d.date).sort()
     : [];
   // 第六轮 F-11：最好的那天逢往亡、气往亡、归忌（降等的），免费那一句也带上
   const wg = top.length ? top[0].cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/列为嫁娶忌/.test(c) && /降一等/.test(c)).map((c) => c.slice(0, c.indexOf('日：'))) : [];
@@ -819,7 +824,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   // D-0025 第 22 点：三娘煞免费也提醒——预告「最好的一天」逢三娘煞，给出农历日（客户端说一句，不改等级、先后）
   const sn = top.length && (ruleOf(event) === 'jiaqu' || ruleOf(event) === 'dinghun') ? SANNIANG_DAYS.find((x) => top[0].lunarLabel?.endsWith(x)) : undefined;
   if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}), ...(sn ? { sn } : {}) }, ...near, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
-  if (good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
+  if (scope === 'month' || good.length) return { top: good.length - flat, flat, part, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   const yd = eventYear(month, event, couple, zhu, tz).days.filter((d) => (!from || d.date >= from) && !noHourDay(d));
   const yf = yd.filter((d) => tierOf(d) === '平').length;
   // 只给月份，不给日期；第五轮 D-14：好日子（上吉、次吉）最近的月份另给，免得「最近的在 1 月」指的是「可以考虑」的日子

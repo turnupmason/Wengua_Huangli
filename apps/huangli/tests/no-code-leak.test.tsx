@@ -3,6 +3,8 @@
  * 不得出现 `$`、`undefined`、`NaN`、`[object`、`{`、`}`。页面再走一遍用 e2e/no-code-leak.cjs（真浏览器，含推算、典籍、复制文字）。
  * 别组改了说法，把要看的页面、事项加进下面的清单即可。
  */
+// 长循环分批把控制权交回 Vitest，避免阻塞测试进度回传（onTaskUpdate）。
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { render, waitFor } from '@testing-library/react';
 import { basisOf, eventMonth, handleAlmanacRequest, leafOf } from '../server/almanac';
 import type { AlmanacJudgedData, Couple, EventId, Zhu } from '../src/domain/almanacShared';
@@ -29,9 +31,10 @@ describe('分享文字不露代码残留', () => {
     }
     expect(off).toEqual([]);
   });
-  it('选日子分享（各事、填不填我家、婚嫁）', () => {
+  it('选日子分享（各事、填不填我家、婚嫁）', async () => {
     const off: string[] = [];
     for (const m of ['2026-12', '2027-01']) {
+      await yieldToRunner();
       for (const ev of EVENTS) for (const zhu of [undefined, ZHU]) for (const j of eventMonth(m, ev, undefined, zhu).days as AlmanacJudgedData[]) {
         const t = shareText({ date: j.date, eventLabel: ev, judged: j, hours: basisOf(j.date, ev, undefined, zhu).hours, ev, shan: zhu?.shan, owners: zhu ? { 甲: '乙女士', 戌: '乙女士', 壬: '甲先生', 申: '甲先生' } : {}, jiaWord: zhu ? '我家' : '我', grave: ev === 'anzang' });
         off.push(...bad(t).map((l) => `${ev} ${j.date} ${l}`));

@@ -63,7 +63,8 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await b.page.goto(fl);
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     const t = await body(b.page);
-    assert(/这是分享的人按自己家里的情况（家里人的出生年）算的；为什么是这一天，看分享给你的那段文字/.test(t) && !/分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
+    // 空白浏览器没填「我家」，不能宣称分享人提供过家人的出生年（第八轮 S1）。
+    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
@@ -135,7 +136,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     assert(!(await d.page.isVisible('text=这一天已经过去了')), `${tag}: 海外打开当天的链接不说已经过去`);
     await d.browser.close();
   }
-  // E-33：合婚分享图也带二维码（图比不带时高出二维码那一块；二维码内容用 e2e/qrcheck.py 解码核对）
+  // E-33：合婚分享图实际解码，不依赖二维码在图上的位置。与 qrcheck.py 一样需安装 opencv-python。
   {
     const e = await ctxOf('chromium', null, 390);
     await e.page.addInitScript((j) => localStorage.setItem('huangli.jia.v2', j), JSON.stringify({ cur: 0, sets: [{ name: '我们家', engaged: true, birth: '1994-08-12', nvBirth: '1996-03-15' }] }));
@@ -150,19 +151,15 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     await e.page.waitForSelector('text=图片已存到「下载」里');
     assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());
-    // 二维码底是纯白（图的底色是米色）：看二维码那一块的左上角
-    const white = await e.page.evaluate(async (b64) => {
-      const im = new Image();
-      im.src = `data:image/png;base64,${b64}`;
-      await im.decode();
-      const c = document.createElement('canvas');
-      [c.width, c.height] = [im.width, im.height];
-      const x = c.getContext('2d');
-      x.drawImage(im, 0, 0);
-      const [r, g, bl] = x.getImageData(im.width / 2 - 160, im.height - 190 - 420 + 4, 1, 1).data;
-      return r === 255 && g === 255 && bl === 255;
-    }, png.toString('base64'));
-    assert(white, '合婚分享图带二维码（E-33）');
+    const decode = require('node:child_process').execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), ['-c', `
+import sys, cv2, numpy as np
+img = cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(), dtype=np.uint8), cv2.IMREAD_COLOR)
+small = cv2.resize(img, (540, int(img.shape[0] * 540 / img.shape[1])))
+compressed = cv2.imdecode(cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 50])[1], 1)
+for picture in [img, compressed]:
+    print(cv2.QRCodeDetector().detectAndDecode(picture)[0])
+`], { input: png, encoding: 'utf8' }).trim().split(/\r?\n/);
+    assert(decode.length === 2 && decode.every((url) => url === M + '/#/tuisuan/hehun'), '合婚分享图原图和压缩图均能扫码回到合婚页（E-33）');
     await e.browser.close();
   }
   // 第六轮回归：订婚不带套名（E-10）；安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）；一个人不说「家里人」（新发现 5）

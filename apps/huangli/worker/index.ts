@@ -97,18 +97,28 @@ export default {
       );
       return new Response(JSON.stringify(answer.body), { status: answer.status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
-    // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期」缓存一小时
+    // 按事看吉日专题页（官网 /huangli/zeri/…，官网 Worker 去掉 /huangli 转来）：每天内容会变，边缘按「网址＋北京日期」最多缓存一小时，不跨北京午夜
     if (url.pathname === '/zeri/sitemap.xml') return new Response(zeriSitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
       if (url.pathname === '/zeri') return Response.redirect(`${url.origin}/huangli/zeri/`, 301);
       const hant = url.searchParams.get('lang') === 'zh-Hant';
-      const key = new Request(`${url.origin}${url.pathname}?lang=${hant ? 'hant' : 'hans'}&d=${beijingToday(new Date())}`);
+      const now = new Date();
+      const today = beijingToday(now);
+      const key = new Request(`${url.origin}${url.pathname}?v=2&lang=${hant ? 'hant' : 'hans'}&d=${today}`);
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
-      const hit = await cache?.match(key);
+      const hit = await cache?.match(key).catch((error) => {
+        console.warn('zeri cache read failed', error);
+        return undefined;
+      });
       if (hit) return hit;
-      const { status, html } = zeriPage(url.pathname, hant);
-      const res = new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=3600' : 'no-store' } });
-      if (status === 200 && cache) await cache.put(key, res.clone());
+      const { status, html } = zeriPage(url.pathname, hant, now);
+      const midnight = Date.parse(`${today}T00:00:00+08:00`) + 86400000;
+      const ttl = Math.max(0, Math.min(3600, Math.floor((midnight - Date.now()) / 1000)));
+      const res = new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': status === 200 && ttl ? `public, max-age=${ttl}` : 'no-store' } });
+      if (status === 200 && ttl && cache) {
+        try { await cache.put(key, res.clone()); }
+        catch (error) { console.warn('zeri cache write failed', error); }
+      }
       return res;
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });

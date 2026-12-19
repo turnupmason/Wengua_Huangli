@@ -2297,7 +2297,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                 {(!two || pg === 1) && (
                   <footer>
                     <p className="ps-office">{tidyUser(v.office)}</p>
-                    {v.addr && <p>馆址：{tidyUser(r(v.addr))}</p>}
+                    {v.addr && <p className="ps-address">馆址：{r(v.addr)}</p>}
                     {/* 第五轮 G-34、G-12：电话保留阿拉伯数字、委托号的字母数字，都整串横躺（竖排里的英文数字通例），不再一字一行 */}
                     {/* 家用版不印择日师、盖章处（第四轮 G-05）、不印委托编号（第五轮 G-40） */}
                     {(!home || v.phone) && <p>{home ? '' : <>择日师：{tidyUser(v.master)}</>}{v.phone && <>{home ? '' : '　'}电话：<span className="ps-lat">{v.phone}</span></>}</p>}
@@ -2475,7 +2475,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
             <div>
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
               {!v.home ? <p>择日师：{tidyUser(v.master)}</p> : kind === 'master' && v.master && <p>经办人：{tidyUser(v.master)}</p>}
-              {kind === 'client' && shop && <p className="ps-small">{tidyUser(shop)}</p>}
+              {kind === 'client' && shop && <p className="ps-small ps-address">{shop}</p>}
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
           </div>

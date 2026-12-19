@@ -27,7 +27,13 @@ const LEAK = /(?<!US)\$|undefined|NaN|\bnull\b|\[object|[{}]/;
     for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]):not([inputmode=numeric])), form.pro-form textarea').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill((await inp.evaluate((e) => e.tagName)) === 'TEXTAREA' ? '梦见下雨' : '张');
     for (const inp of await page.locator('form.pro-form input[type=date]').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01');
     await run.click();
-    await page.waitForTimeout(2500);
+    // 首次加载字库、按月筛日可能超过 2.5 秒。等结果或明确的表单错误，避免把仍在计算当成空结果。
+    try {
+      await page.waitForFunction(() => {
+        const text = document.querySelector('.dj-result')?.innerText.trim();
+        return (text && !/^正在|^加载中/.test(text)) || !!document.querySelector('.dj-field-err')?.innerText.trim();
+      }, null, { timeout: 30000 });
+    } catch { bad.push(`${id}：等待结果超时`); continue; }
     const t = (await page.locator('.dj-result').first().innerText().catch(() => '')).trim();
     const err = (await page.locator('.dj-field-err').allInnerTexts()).join(' ');
     if (!t) bad.push(`${id}：没有结果${err ? `（${err}）` : ''}`);

@@ -3,6 +3,7 @@
  * 同一天跨页对比：今日页（总评、忌栏、「换」面板、常看、好时辰、冲不冲）、选日子详情的撕页、分享文字同一个说法。
  * 资料：第七轮各人的「我家」（round7/x?.md），每条另换两套以上再走。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest, leafOf } from '../server/almanac';
 import { EVENT_LIST, type EventId } from '../src/domain/almanacShared';
@@ -80,9 +81,10 @@ const X10: Jia = { name: '我', single: true, sex: '男', birth: '1994-03-15', t
 const AJIE: Jia = { nanName: '阿杰', birth: '1997-08-15', sex: '男', single: true, name: '我' } as Jia;
 
 describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这几件不宜另有原因，各处同一句', () => {
-  it('一年里每个月忌日（通用等级）：总评不把洗澡、看病不宜写进月忌那句，也不说「古书说宜」', () => {
+  it('一年里每个月忌日（通用等级）：总评不把洗澡、看病不宜写进月忌那句，也不说「古书说宜」', async () => {
     const off: string[] = [];
     for (let t = Date.UTC(2026, 11, 1); t < Date.UTC(2027, 11, 1); t += 864e5) {
+      if (new Date(t).getUTCDate() === 1) await yieldToRunner();
       const d = new Date(t).toISOString().slice(0, 10);
       const f = leafOf(d);
       if (!f.ji.includes('月忌日')) continue;
@@ -207,9 +209,10 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
 });
 
 describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
-  it('一年里：标签挂「吉利」的，总评也是吉利的一天；吉利的一天里理发、洗澡、看病、考试有凶的跟一句', () => {
+  it('一年里：标签挂「吉利」的，总评也是吉利的一天；吉利的一天里理发、洗澡、看病、考试有凶的跟一句', async () => {
     const off: string[] = [];
     for (let t = Date.UTC(2026, 11, 1); t < Date.UTC(2027, 11, 1); t += 864e5) {
+      if (new Date(t).getUTCDate() === 1) await yieldToRunner();
       const d = new Date(t).toISOString().slice(0, 10);
       const f = leafOf(d);
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers);
@@ -510,3 +513,6 @@ describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——
     r.unmount();
   }, 60000);
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });

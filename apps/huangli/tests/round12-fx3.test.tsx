@@ -3,6 +3,7 @@
  * 分享文字、分享图、落地页共用一条检查 oneSay：同一结论只说一次（同一生肖的冲、同一降等原因、「不动工就不受影响」）。
  * 只改说法，不改等级。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { basisOf, eventMonth } from '../server/almanac';
@@ -228,3 +229,6 @@ describe('s4 新发现 6：「梦见蚕在飞」对上「蚤飞不茧」（蚕�
     if (bu) expect(LOOSE.has(bu)).toBe(true);
   });
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });
