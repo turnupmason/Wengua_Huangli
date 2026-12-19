@@ -177,3 +177,29 @@ describe('第 15 条：免费合婚「最近能办」按一天天核对过的月
     expect(hehunWhen(plan)).toEqual(['最近能办的月份（未一天天核对）：2027年5月5日至6月5日（节气四月，巳月）']);
   });
 });
+
+describe('独立回归 reg9 四处', () => {
+  it('N1：婚期没定时安床卡说「安床在婚期之前办」，不写死「纳采」', () => {
+    const pv = src('ui/ProView.tsx');
+    expect(pv).not.toMatch(/天不列（纳采在婚期之前办）/);
+    expect(pv).toMatch(/天不列（\$\{it\.label\.replace\(\/（\.\*\?）\/g, ''\)\}在婚期之前办）/);
+  });
+  it('N2：安床冲的是主事的丈夫时，直接说「这天冲丈夫（属马）」，不说「冲夫妻里另一位」', async () => {
+    const { xzOwners } = await import('../src/domain/plain');
+    const zhu = { gz: '丙午', nv: '乙亥', shan: '子', who: ['丈夫', '妻子'] as [string, string] };
+    const days = eventMonth('2027-02', 'anchuang', undefined, { gz: '丙午', nv: '乙亥', shan: '子' }).days.filter((d) => isGood(d) && !noHourDay(d));
+    const r = rankMonth(days, true, undefined, { owners: xzOwners(zhu) });
+    const b = [...r.behind, ...rankMonth(days.filter((d) => d.date !== r.best[0].date), true, undefined, { owners: xzOwners(zhu) }).behind].find((x) => x.date === '2027-02-26');
+    expect(b?.why).toMatch(/这天冲丈夫（属马）/);
+    expect(b?.why).not.toMatch(/另一位/);
+    // 服务器分类字样不动
+    expect(days.find((d) => d.date === '2027-02-26')!.zonghe!.back).toContain('冲夫妻里另一位的生肖');
+  });
+  it('S1：折叠外的说法不带卷数（土符、土王用事、月忌）', async () => {
+    const { say } = await import('../src/domain/say');
+    const { plainYxj } = await import('../src/domain/plain');
+    expect(say('这天是土符日（古书说忌动土）：土神所在，忌破土、兴造动土（推法据《协纪辨方书》卷六）')).toBe('这天是土符日（古书说忌动土）：土神所在，忌破土、兴造动土（推法据《协纪辨方书》）');
+    expect(plainYxj('土王用事后（至四立前一日）：忌兴造动土（《协纪辨方书》卷十）')).not.toMatch(/卷[一二三四五六七八九十]/);
+    expect(src('domain/plain.ts')).not.toMatch(/《协纪辨方书》卷十说月忌不忌/);
+  });
+});

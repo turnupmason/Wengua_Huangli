@@ -339,8 +339,10 @@ export function sayLite(s: string): string { let t = s; for (const [re, to] of D
 export function say(s: string): string {
   let t = s;
   for (const [re, to] of DROP) t = t.replace(re, to as string);
-  return oneVoice(t).replace(/；{2,}/g, '；').replace(/^[；，]|[；，]$/g, '');
+  return noJuan(oneVoice(t)).replace(/；{2,}/g, '；').replace(/^[；，]|[；，]$/g, '');
 }
+/** reg9 S1（D-0036 第 12 条）：卷数只留在「出处」「其他依据（原话）」折叠里；折叠外说人话的句子（say）只留书名，如「（推法据《协纪辨方书》卷六）」→「（推法据《协纪辨方书》）」。 */
+export const noJuan = (t: string) => t.replace(/(《[^》]+》)卷[一二三四五六七八九十百]+(?:[、，]卷[一二三四五六七八九十百]+)*/g, '$1');
 
 /**
  * 「老通书说这天逢「月破日」……」这类条目，碰上的名目在别的条目里已说过（「《玉匣记》说不宜：这天是月破日」

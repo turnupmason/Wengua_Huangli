@@ -645,7 +645,7 @@ export function plainLine(s0: string): string {
   if (s.startsWith('白虎入中宫：忌坐中席')) return '这天是「白虎入中宫」日，古书说宴席不宜坐正中的位子';
   if ((m = /^(春|夏|秋|冬)不作(\S)门$/.exec(s))) return `${m[1]}天不宜造${m[2]}门（大门朝${m[2]}的才要留意）`;
   if ((m = /^(上梁|殡葬日)忌二十八宿中七星：(.+?)（今日(\S)宿）$/.exec(s))) return `这天值日的是${m[3]}宿，古书说${m[1] === '上梁' ? '上梁' : '出殡下葬'}碰上${m[3]}宿不吉（角、亢、奎、娄、鬼、牛、星这七个星宿都忌）`; // 第五轮 F-64：直接说这个宿为什么不行
-  if (s.startsWith('土王用事后')) return '现在是「土王用事」期间（立春、立夏、立秋、立冬前约十八天），古书说不宜动土兴造（《协纪辨方书》卷十）';
+  if (s.startsWith('土王用事后')) return '现在是「土王用事」期间（立春、立夏、立秋、立冬前约十八天），古书说不宜动土兴造（《协纪辨方书》）'; // reg9 S1：折叠外不写卷数
   if (s.startsWith('土王用事：胡晖《选择求真》只忌此段内戊己日')) return '「土王用事」期间：《选择求真》只忌其中的戊日、己日（并忌修房屋正中），这里按《协纪辨方书》整段都忌';
   if ((m = /^([^：（]+?)（(.+?)）：(.+?)所忌$/.exec(s))) return `这天（${m[2]}）是「${m[1]}」，${todo(m[3])}`;
   // 第五轮 F-76：「壬申日：诸神在天……」原话放进「各书怎么说」，这里一句白话
@@ -826,7 +826,7 @@ export function aotouTitou(c: string, j: { ganzhi: string; jianchu?: string; lun
   if (c !== '《鳌头通书》卷三剃头篇忌丙丁、建破、十五') return c;
   const ding = j.ganzhi[0] === '丁' && !!j.ji?.some((x) => x.startsWith('忌丁火日'));
   const hit = ['丙丁'.includes(j.ganzhi[0]) && !ding && `${j.ganzhi[0]}日`, (j.jianchu === '建' || j.jianchu === '破') && `「${j.jianchu}」日`, /十五$/.test(j.lunarLabel) && '农历十五'].filter(Boolean);
-  return hit.length ? `这天是${hit.join('、')}，《鳌头通书》剃头篇说不宜剃头` : ding ? '' : c;
+  return hit.length ? `这天是${hit.join('、')}，《鳌头通书》剃头篇说不宜剃头` : ding ? '' : '《鳌头通书》剃头篇忌丙丁、建破、十五'; // reg9 S1：不写卷数
 }
 
 const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
@@ -1005,7 +1005,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (w.startsWith('杨公忌日，降一等')) put('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等', false);
     // 1.27.0（D-0023 第 1 点）：月忌日这十件事古书说宜、杨公忌只管大事——只提醒，不算好也不算不好
     // 第七轮 J1：这件事这天不宜的（别的书、别的原因），不说「古书说宜」，说清月忌不管、不宜另有原因
-    else if (w.startsWith('月忌日：')) lines.push(`这天逢月忌（初五、十四、廿三）：《协纪辨方书》卷十说月忌不忌祭祀、宴客、洗浴、理发、看病等这几件小事${/凶/.test(z.tier) ? '；这件事这天不宜是别的书另有说法，不是因为月忌' : '，不算忌'}`);
+    else if (w.startsWith('月忌日：')) lines.push(`这天逢月忌（初五、十四、廿三）：《协纪辨方书》说月忌不忌祭祀、宴客、洗浴、理发、看病等这几件小事${/凶/.test(z.tier) ? '；这件事这天不宜是别的书另有说法，不是因为月忌' : '，不算忌'}`);
     else if (w.startsWith('杨公忌日：')) lines.push('这天逢杨公忌：老说法只管婚嫁、动土这类大事，这件事不降等');
     // 第六轮 F-01：往亡、气往亡、归忌降一等由留意那一句说（plainLine），这里不再说一遍
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
