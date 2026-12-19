@@ -88,6 +88,10 @@ html[data-fs='3'] { font-size: 150%; }
 @media (max-width: 359px) { .app-brand { gap: 5px; font-size: var(--fs-md); letter-spacing: 0.02em; } .app-brand img { width: 24px; height: 24px; } }
 @media print { .app-tabbar { display: none !important; } }
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
+/* 分包还在路上时保留正文高度，页脚不会先挤到顶栏下再被推走。只约束频道级加载提示。 */
+@media screen {
+  .app-main > .alm-state[role="status"] { min-height: 100vh; min-height: 100svh; }
+}
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
 .app-ent.is-member { border-color: var(--ji); color: var(--ji); }
