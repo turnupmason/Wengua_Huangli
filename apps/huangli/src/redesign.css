@@ -917,6 +917,8 @@ html.preview-open { overflow: hidden; }
 .app .alm-cell.is-past :is(b, small) { opacity: 1; }
 /* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */
 .app .leaf-yiji li small { opacity: 1; }
+/* 窄屏繁体「有病照常看醫生」不让最后一个字单独占一行，仍允许放大字号时换行。 */
+.app .leaf-yiji li .leaf-yi-tip { text-wrap: balance; }
 
 /* iOS WebKit：空的日期、时刻框什么都不显示，像一块坏掉的空白——补上与 Chrome 一致的日历／钟表图标（桌面 Safari、Chrome 有自己的，不动）；表单里的 background 简写特异性更高，所以用 !important */
 @supports (-webkit-touch-callout: none) {
