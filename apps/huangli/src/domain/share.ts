@@ -36,7 +36,7 @@ export { isDayHour };
  * ban：这天提醒「时辰勿取」的（不推荐）；win：这件事的推荐时段（hourSay.ts hourWindow）。时段里没有大吉、吉时说「能用的」次吉；
  * 上午（辰巳午）没有可用的，再给上午不凶的「平」（第四轮 C-07，u3）。
  */
-export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string, ev?: string): string | undefined {
+export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>)[], ban?: Set<string>, win?: string, ev?: string, hard?: Set<string>): string | undefined {
   if (!hours?.length) return undefined;
   const { hours: best, fallback } = bestHours(hours, ban, win);
   // 第五轮 E-35：按钟点先后写（按推荐度排，长辈以为写错了）
@@ -51,7 +51,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   if (pick.length) return `${span}的时辰都一般，挑次吉的：${pick.map(rec).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
   // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
   // 创始人 2026-12-18（R-YXJ-2D0-009）：婚嫁只剩刑破害新人的时辰，退一步列一个，日子不降等
-  const xf = xphFallback(hours as ZiliaoHour[], ban, win);
+  const xf = xphFallback(hours as ZiliaoHour[], ban, win, hard ?? ban);
   if (xf) return xphSay(xf, win);
   const u = usableWhenNone(hours, ban, win);
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
@@ -853,7 +853,7 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   // fix16 B2-09（r2·x3）：看病和详情同一句「时辰听医院安排」（D-0023 第 24 点），不推时辰、不说和谁相刑
   // 第八轮 S3③（m5）：考试、签约、出行这类日子常定死的，不是好日子也和详情一样说「日子已定改不了的，挑个好时辰」并给好时辰（common.tsx FIXED_DAY 同一组）
   const fixedLine = o.ev && FIXED_EV.has(o.ev) && !isGood(o.judged) && !fixedDay(o.judged.cautions) && !noHourDay(o.judged) ? fixedSay(o.ev, tierOf(o.judged)) : '';
-  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev)) : undefined;
+  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   // 第八轮 S3④（n2）：升降一句真说了冲（「这天和家里人正面相冲」）才把那位从冲煞一句里拿掉；没说的（上吉那天没有那一步）照点名

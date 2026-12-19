@@ -340,12 +340,12 @@ export function usableWhenNone<T extends H & { range?: string }>(hours: T[], ban
  * 创始人 2026-12-18（D-0035 追加，R-YXJ-2D0-009）：婚嫁时段里能推荐的、不凶的都没有，只剩和新人相刑、相破、相害（F19 不推荐）的时辰时，
  * 日子不降等，时辰退一步列一个（等级最高、同级取时段里靠前的）；页面、分享、日课单同一句（xphSay）。时辰盘照常标「不推荐」。
  */
-export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { h: T; kinds: string } | undefined {
+/** hard：书上点名「时辰勿取」的（bannedHours），退一步也不用；ban 里混着刑破害新人的时辰时（选日子页、分享）必须另传，不传就按 ban 算（只会少给，不会错给）。 */
+export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW, hard: Set<string> = ban): { h: T; kinds: string } | undefined {
   if (bestHours(hours, ban, win).hours.length || usableWhenNone(hours, ban, win).calm.length) return undefined;
   const R = ['大吉', '吉', '次吉', '平'];
   const isXph = (h: H) => (h.bad ?? []).some((x) => x.endsWith('：婚嫁不推荐'));
-  // shortcut: 页面把刑破害的时辰也放进 ban，这里 ban 里的刑破害时辰照样可退一步；同一时辰又被「时辰勿取」点名的少见，碰上再把两份 ban 分开传
-  const h = hours.filter((x) => win.includes(x.zhi) && isXph(x) && !evFlawed(x) && !preJie(x) && R.includes(x.verdict)).sort((a, b) => R.indexOf(a.verdict) - R.indexOf(b.verdict) || win.indexOf(a.zhi) - win.indexOf(b.zhi))[0];
+  const h = hours.filter((x) => win.includes(x.zhi) && isXph(x) && !hard.has(x.zhi) && !evFlawed(x) && !preJie(x) && R.includes(x.verdict)).sort((a, b) => R.indexOf(a.verdict) - R.indexOf(b.verdict) || win.indexOf(a.zhi) - win.indexOf(b.zhi))[0];
   if (!h) return undefined;
   return { h, kinds: [...new Set((h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1]).filter(Boolean))].join('、') };
 }

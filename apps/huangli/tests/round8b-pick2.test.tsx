@@ -44,6 +44,17 @@ describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时�
     expect(line).not.toContain('没有好时辰');
     expect(HOURS_LINE.test(line)).toBe(true);
   });
+  it('书上点名「时辰勿取」的不拿来退一步；ban 里混着刑破害时辰时按 hard 判（主会话补，原 shortcut）', () => {
+    const b = basisOf('2028-05-18', 'jiaqu', C('乙亥', '丁丑'));
+    const win = hourWindow('jiaqu');
+    const first = xphFallback(b.hours!, new Set(), win)!;
+    // 第一候选被书上点名勿取：退一步换下一个，或不给，但不会是它
+    expect(xphFallback(b.hours!, new Set(), win, new Set([first.h.zhi]))?.h.zhi).not.toBe(first.h.zhi);
+    // ban 里混进刑破害新人的时辰（选日子页的 xphBan）：另传 hard 时照样退一步
+    const mixed = new Set(b.hours!.filter((h) => (h.bad ?? []).some((x) => x.endsWith('：婚嫁不推荐'))).map((h) => h.zhi));
+    expect(xphFallback(b.hours!, mixed, win, new Set())?.h.zhi).toBe(first.h.zhi);
+    expect(hoursLine(b.hours, mixed, win, 'jiaqu', new Set([first.h.zhi]))).not.toContain(`可用${first.h.zhi}时`);
+  });
   it('反例：有能推荐的时辰的日子不退一步（戊寅郎庚辰娘 2027-05-24）', () => {
     const b = basisOf('2027-05-24', 'jiaqu', C('戊寅', '庚辰'));
     expect(xphFallback(b.hours!, bannedHours(b.judged?.cautions), hourWindow('jiaqu'))).toBeUndefined();
