@@ -37,7 +37,7 @@ describe('today#1（N1）、Kelly：做寿材专用的理由不拿来说别的�
     for (const t of [a, b, c]) expect(t).not.toMatch(BOOK);
   });
   it('今日页「我家」那一行列事用 showLabel（同顶上「做寿材」，today#8 N2）', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\n {4}const farm/);
+    expect(src('src/ui/common.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\r?\n {4}const farm/); // 合并后（第八轮第二轮）：Windows 检出是 CRLF，换行两种都认
   });
 });
 

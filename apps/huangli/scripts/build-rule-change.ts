@@ -16,8 +16,6 @@ import { TIP_STACK_DOWN } from '../server/zonghe';
 
 /** 这一版的改动（R-YXJ-2D0-001～）：按当天的判语认是哪一条让等级变了。 */
 const FROM = '1.39.0';
-/** 1.40.1 和 1.40.0 同批发（第八轮），表仍从 1.39.0 算起；MID 是中间那一版，用来认哪些变化是 1.40.1 那一条带来的。 */
-const MID = '1.40.0';
 const AT = '2026-12-19';
 // 第八轮第二轮 share#2（新-1）：原因句是给用户看的，不说「只提醒的」「降一等」这类内部话；第 2 条只用在不动土的事上，说「这件事」，不点婚嫁
 const REASONS = [
@@ -27,7 +25,6 @@ const REASONS = [
   '室内装修不再借《玉匣记》动土篇（那一篇讲破土）算一票',
   '安床「家有孕妇」那一句只给家里有孕妇的，不再算进几条老讲究',
   '上任的两种兀日算法同一天都落在兀日，只算一条老讲究',
-  '婚嫁这天能挑的时段里，和新人生肖相刑、相破、相害的时辰不推荐，剩下没有好时辰，所以最多算「平」',
 ];
 const COUPLES: Record<string, Couple> = { 子寅: { bride: '子', groom: '寅' }, 卯酉: { bride: '卯', groom: '酉' }, 未辰: { bride: '未', groom: '辰' } };
 const CODE: Record<string, string> = { A: '上吉', B: '次吉', P: '平', X: '凶', Z: '大凶' };
@@ -58,25 +55,22 @@ const read = (v: string) => JSON.parse(readFileSync(fx(v), 'utf8')) as Base;
 
 function buildChange() {
   const a = read(FROM);
-  const m = read(MID);
   const b = read(RULESET.version);
   const days: Record<string, Record<string, string>> = {};
-  const add = (key: string, ev: EventId, couple: Couple | undefined, ma: Record<string, string>, mm: Record<string, string>, mb: Record<string, string>) => {
+  const add = (key: string, ev: EventId, couple: Couple | undefined, ma: Record<string, string>, mb: Record<string, string>) => {
     for (const [mo, sb] of Object.entries(mb)) {
       const sa = ma[mo] ?? '';
-      const sm = mm[mo] ?? '';
       for (let i = 0; i < sb.length; i++) {
         if (!sa[i] || sa[i] === sb[i] || !CODE[sa[i]] || !CODE[sb[i]]) continue;
         const date = `${mo}-${String(i + 1).padStart(2, '0')}`;
-        // 1.39.0→1.40.0 变了的按当天判语认 0–5；1.40.0→1.40.1 变了的就是第 6 条（这一版只改了这一处）
-        const w = [...(sm[i] !== sa[i] ? why(ev, date, couple) : []), ...(sm[i] !== sb[i] ? [6] : [])];
+        const w = why(ev, date, couple);
         if (!w.length) throw new Error(`认不出原因：${key} ${date} ${sa[i]}→${sb[i]}`);
         (days[key] ??= {})[date] = `${sa[i]}${sb[i]}${w.join('')}`;
       }
     }
   };
-  for (const [ev, mb] of Object.entries(b.zonghe)) add(ev, ev as EventId, undefined, a.zonghe[ev] ?? {}, m.zonghe[ev] ?? {}, mb);
-  for (const [ck, mb] of Object.entries(b.zongheJiaqu)) add(`jiaqu|${ck}`, 'jiaqu', COUPLES[ck], a.zongheJiaqu[ck] ?? {}, m.zongheJiaqu[ck] ?? {}, mb);
+  for (const [ev, mb] of Object.entries(b.zonghe)) add(ev, ev as EventId, undefined, a.zonghe[ev] ?? {}, mb);
+  for (const [ck, mb] of Object.entries(b.zongheJiaqu)) add(`jiaqu|${ck}`, 'jiaqu', COUPLES[ck], a.zongheJiaqu[ck] ?? {}, mb);
   return { from: FROM, to: RULESET.version, at: AT, reasons: REASONS, days };
 }
 

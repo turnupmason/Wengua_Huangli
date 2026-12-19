@@ -19,7 +19,7 @@ import { BirthInput, BirthPlace, ZhDate, saveFile } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, urgentRank, hint, levelText, useRemote } from './common';
 import { compareWith, rankMonth } from '../domain/rank';
-import { NOON_NOTE, noonNote, afterLabel, bannedHours, bestHours, evFlawed, noRec, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
+import { NOON_NOTE, noonNote, xphFallback, xphSay, afterLabel, bannedHours, bestHours, evFlawed, noRec, hourBads, hourTag, hourWhy, hourWindow, jieTag, windowText } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
@@ -1985,7 +1985,7 @@ function CmpHours({ date, event, couple, zhu }: { date: string; event: EventId; 
   if (!data?.hours) return <p className="c">{tidy(["好时辰：", error ? <>{errText(error, '时辰')}<RetryBtn onClick={retry} /></> : '…'])}</p>;
   const win = hourWindow(event);
   const { hours, fallback } = bestHours(data.hours.filter((h) => !jieTag(h)), bannedHours(data.judged?.cautions), win);
-  return <p className={hours.length && !fallback ? undefined : 'c'}>{tidy(hours.length ? `好时辰${fallback ? '（只有次吉）' : ''}：${hours.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}）`).join('、')}` : `这天 ${windowText(win)}没有好时辰` /* fix16 C2-07：数字前空一格 */)}</p>;
+  return <p className={hours.length && !fallback ? undefined : 'c'}>{tidy(hours.length ? `好时辰${fallback ? '（只有次吉）' : ''}：${hours.map((h) => `${h.zhi}时（${hourSpan(h.zhi, h.range, date).span}）`).join('、')}` : ((xf) => (xf ? `这天${xphSay(xf, win)}` : `这天 ${windowText(win)}没有好时辰`))(xphFallback(data.hours.filter((h) => !jieTag(h)), bannedHours(data.judged?.cautions), win)) /* fix16 C2-07：数字前空一格；R-YXJ-2D0-009 婚嫁只剩刑破害新人的退一步列一个 */)}</p>;
 }
 
 /** 竖排红单正文最小的缩放（12pt × 0.8125 ≈ 13px；第六轮 G-37：老人看得清）。 */
@@ -2571,6 +2571,8 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const flawed = all.filter(bad0);
   const hours = all.filter((h) => !bad0(h) && win.includes(h.zhi));
   const outer = all.filter((h) => !bad0(h) && !win.includes(h.zhi));
+  // 创始人 2026-12-18（R-YXJ-2D0-009）：婚嫁时段里只剩刑破害新人的时辰，退一步列一个（日子不降等）
+  const xphBack = data?.hours ? xphFallback(data.hours, ban, win) : undefined;
   const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi) || jieTag(h)) ?? [];
   // 师傅工具不说「你家」（第三轮 u2）
   // 第六轮 G-41：「和属狗的家人相害」点名是谁（婚嫁里是新郎、新娘）；C-18：同一人相合不再说相刑，写明亡者或主祭、宅主、女主人
@@ -2633,7 +2635,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {date === ymd(new Date()) && inWin.length > 0 && inWin.every((h) => 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) + 1 <= new Date().getHours()) && <span>这是今天：推荐的时辰都已经过了，今天还要办的，{self}。</span>}
       {noDaytime && <span>这天白天（7–17 点）没有吉时；白天搬东西、做准备不算，{event === 'banjia' ? '入宅（进门、开火）' : '正式办的那一下'}放在下面的时辰即可。</span>}
       {/* 第八轮 F31、K16-5（z7-B5）：满月酒、百日开席不择时，不推荐时辰；办剃头、拜神要挑时辰的折起来看 */}
-      {(event === 'manyue' || event === 'bairi') ? <span>{banquetLine(data?.hours)}。</span> : inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
+      {(event === 'manyue' || event === 'bairi') ? <span>{banquetLine(data?.hours)}。</span> : inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{xphBack ? `${xphSay(xphBack, win)}。` /* R-YXJ-2D0-009 */ : outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {/* fix16 C1-11：和选日子、分享同一句（banquetLine） */}
       {(event === 'manyue' || event === 'bairi') && inWin.length > 0 && <details className="pro-minnan"><summary>{tidy('要办剃头、拜神这些仪式的，好时辰（点开看）')}</summary><ul>{inWin.map(item)}</ul></details>}

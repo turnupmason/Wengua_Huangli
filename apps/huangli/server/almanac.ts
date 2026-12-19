@@ -26,7 +26,7 @@ import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
-import { PERIOD, noRec, usableWindow, windowText } from '../src/domain/hourSay';
+import { PERIOD, evFlawed, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
@@ -326,8 +326,8 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   if (HC_MEMO.size > 20000) HC_MEMO.clear();
   const hours = shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, sh, event).hours;
   const win = usableWindow(event);
-  // 1.40.1（第八轮第二轮 pick#1，R-YXJ-2D0-009）：和页面「好时辰」同一判法（hourSay noRec）——婚嫁刑、破、害新人的时辰（F19 不推荐）也不算能用
-  const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !noRec(h);
+  // 创始人 2026-12-18（D-0035 追加，R-YXJ-2D0-009）：婚嫁刑破害新人的时辰（F19 不推荐）仍算「能用」，日子不因此降等；页面、分享、日课单退一步列出（hourSay xphFallback）
+  const ok = (h: (typeof hours)[number], i: number) => (!b || 120 * i + 60 > b.jie.min) && !/凶/.test(h.verdict) && !evFlawed(h);
   const inWin = hours.filter((h, i) => ok(h, i) && win.includes(h.zhi));
   const spans: [number, number][] = [];
   for (const h of inWin) {
@@ -362,11 +362,12 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     else if (b.worse) out = [`${sh ? clock : b.jie.clock}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」；交节以后的时辰按这个月算`];
   } else if (!inWin.length) {
     // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）
-    const flawed = hours.filter((h) => !/凶/.test(h.verdict) && noRec(h));
+    const flawed = hours.filter((h) => !/凶/.test(h.verdict) && evFlawed(h));
     out = outWin.length ? [`只有${list(outWin)}能用：这件事一般在 ${span}办，这段时间里没有能用的时辰`] : [flawed.length ? `这天没有能用的时辰：时辰盘上不凶的只有${flawed.map((h) => `${h.zhi}时（标「${h.verdict}」）`).join('、')}，这件事另有忌，也不能用` : '这天没有能用的时辰：十二个时辰都不合适'];
   }
   // 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的只剩一两个，给页面注一句（不进 cautions，不改等级、先后）
-  const few = !b && inWin.length && inWin.length <= 2 ? inWin.map((h) => `${h.zhi}时（${PERIOD[h.zhi]}）`).join('、') : undefined;
+  const okRec = inWin.filter((h) => !noRec(h));
+  const few = !b && okRec.length && okRec.length <= 2 ? okRec.map((h) => `${h.zhi}时（${PERIOD[h.zhi]}）`).join('、') : undefined;
   HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
   return { out, use, ...(few ? { few } : {}) };
 }

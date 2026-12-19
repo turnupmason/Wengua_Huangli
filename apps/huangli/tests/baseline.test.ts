@@ -54,8 +54,6 @@
  * 38. 1.40.0（D-0035，R-YXJ-2D0-001～008）：婚嫁组合 A、旧书讲究只对动土的事降等、室内装修不借动土篇、两种兀法合一、安床孕妇一句只给勾了的；
  *     2025–2028 综合等级 2793 个「事×日」变，逐条原因见 server/data/rule-change.json（scripts/build-rule-change.ts 按两版基线生成、认不出原因就报错），
  *     计数见 docs/rules/CHANGES.md 1.40.0；《玉匣记》专项、月历、2026-12 十二时辰与 1.39.0 相同；正反例见 tests/rule-1400.test.ts。
- * 39. 1.40.1（第八轮第二轮 pick#1，R-YXJ-2D0-009）：婚嫁「时段里没有能用的时辰」和页面好时辰同一判法（刑破害新人的时辰也不算能用），这类日子最多「平」；
- *     2025–2028 只有婚嫁三对 28 个「事×日」变（上吉→平 14、次吉→平 14），别的事逐日不变；规则变化表仍从 1.39.0 算起（2785 处），正反例见 tests/round8b-pick2.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -63,7 +61,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.40.1.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.40.0.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';

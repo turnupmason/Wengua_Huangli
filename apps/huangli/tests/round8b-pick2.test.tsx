@@ -1,16 +1,17 @@
 /**
  * 第八轮第二轮修复组 pick2（独立回归 pick.md、share.md 要修清单里归选日子与服务器的几条）。
- * 规则集 1.40.1 只改一处（pick#1，R-YXJ-2D0-009）；其余只改说法、显示，不改等级、先后。
+ * 都只改说法、显示，不改等级、先后（pick#1 按创始人 2026-12-18 追加裁定：日子不降等、时辰退一步列出，R-YXJ-2D0-009）。
  */
 import { render, waitFor } from '@testing-library/react';
-import { answerVerify, eventMonth, eventYear, handleAlmanacRequest, hunNoteOf, judgeAs, zongOf, NO_HOUR_WHY } from '../server/almanac';
+import { answerVerify, basisOf, eventMonth, handleAlmanacRequest, hunNoteOf, NO_HOUR_WHY } from '../server/almanac';
 import { ruleChangeOf } from '../server/ruleChange';
 import { signShare } from '../server/shareSign';
 import { RULESET, noHourDay, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { searchEvents } from '../src/domain/eventSearch';
 import { dayTags, fewTag, wgSay } from '../src/domain/rank';
 import { say } from '../src/domain/say';
-import { hoursLine, snapChongLine } from '../src/domain/share';
+import { HOURS_LINE, hoursLine, snapChongLine } from '../src/domain/share';
+import { bannedHours, hourWindow, xphFallback } from '../src/domain/hourSay';
 import { PickView, splitWhy, type PickRoute } from '../src/ui/PickView';
 import T from '../server/data/rule-change.json';
 
@@ -22,38 +23,38 @@ const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
   return MONTHS.get(k)!.find((x) => x.date === d)!;
 };
 
-describe('pick#1（R-YXJ-2D0-009，1.40.1）：婚嫁时段里只剩刑破害新人的时辰，最多「平」', () => {
-  it('规则集 1.40.1', () => expect(RULESET.version).toBe('1.40.1'));
-  it('正例 k14（乙亥郎、丁丑娘）2028-05-18：次吉→平，进「没有能用的时辰」，不当好日子', () => {
-    const d = day('jiaqu', '2028-05-18', C('乙亥', '丁丑'));
-    expect(d.zonghe!.tier).toBe('平');
-    expect(d.zonghe!.why).toContain(NO_HOUR_WHY);
-    expect(noHourDay(d)).toBe(true);
-    expect(d.cautions.some((c) => /^这天没有能用的时辰：时辰盘上不凶的只有午时/.test(c))).toBe(true);
-  });
-  it('正例 丙子郎乙亥娘 2027-02-21、08-25：都成「平」', () => {
-    expect(day('jiaqu', '2027-02-21', C('丙子', '乙亥')).zonghe!.tier).toBe('平');
-    expect(day('jiaqu', '2027-08-25', C('丙子', '乙亥')).zonghe!.tier).toBe('平');
-  });
-  it('反例：戊寅郎庚辰娘 2027-05-24 仍上吉（时段里有不犯刑破害的好时辰）', () => {
-    const d = day('jiaqu', '2027-05-24', C('戊寅', '庚辰'));
-    expect(d.zonghe!.tier).toBe('上吉');
+describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时辰退一步列出）', () => {
+  it('规则集仍是 1.40.0（1.40.1 没发布，撤回）', () => expect(RULESET.version).toBe('1.40.0'));
+  const K14 = C('乙亥', '丁丑');
+  it('k14（乙亥郎、丁丑娘）2028-05-18：等级仍次吉，不算「没有能用的时辰」', () => {
+    const d = day('jiaqu', '2028-05-18', K14);
+    expect(d.zonghe!.tier).toBe('次吉');
+    expect(d.zonghe!.why).not.toContain(NO_HOUR_WHY);
     expect(noHourDay(d)).toBe(false);
   });
-  it('反例：别的事不受影响（订婚、搬家同一天等级与 1.40.0 基线相同）', () => {
-    const j = judgeAs('dinghun', '2028-05-18', { groom: '亥', bride: '丑' });
-    expect(zongOf('dinghun', j, j.facts, undefined, undefined, { groom: '亥', bride: '丑' }).why).not.toContain(NO_HOUR_WHY);
+  it('页面、分享、日课单同一句：好时辰都和新人相冲，实在要用这天可用午时，介意的另挑', () => {
+    const b = basisOf('2028-05-18', 'jiaqu', K14);
+    const win = hourWindow('jiaqu');
+    const ban = bannedHours(b.judged?.cautions);
+    const x = xphFallback(b.hours!, ban, win)!;
+    expect(x.h.zhi).toBe('午');
+    expect(x.kinds).toContain('相害');
+    const line = hoursLine(b.hours, ban, win, 'jiaqu')!;
+    expect(line).toMatch(/^5–21 点的好时辰都和新人相冲（[^）]*相害[^）]*），实在要用这天，可用午时（11–13 点[^）]*），介意的另挑一天$/);
+    expect(line).not.toContain('没有好时辰');
+    expect(HOURS_LINE.test(line)).toBe(true);
   });
-  it('规则变化表：1.40.1 那一条有原因句（第 6 条），从 1.39.0 算起', () => {
-    expect(T.from).toBe('1.39.0');
-    expect(T.to).toBe('1.40.1');
-    const r = ruleChangeOf('jiaqu', '2027-02-21', { bride: '卯', groom: '酉' });
-    expect(r?.to).toBe('平');
-    expect(r?.say).toContain('和新人生肖相刑、相破、相害的时辰不推荐');
+  it('反例：有能推荐的时辰的日子不退一步（戊寅郎庚辰娘 2027-05-24）', () => {
+    const b = basisOf('2027-05-24', 'jiaqu', C('戊寅', '庚辰'));
+    expect(xphFallback(b.hours!, bannedHours(b.judged?.cautions), hourWindow('jiaqu'))).toBeUndefined();
   });
-  it('15 对新人 2027 次吉以上（前后对照见 docs/rules/CHANGES.md 1.40.1）：丙子郎乙亥娘 2→0、丙子郎戊寅娘 6→1', { timeout: 300_000 }, () => {
-    const n = [['丙子', '乙亥'], ['丙子', '戊寅']].map(([g, b]) => eventYear('2027-01', 'jiaqu', C(g, b)).days.filter((d) => d.date < '2028' && ['上吉', '次吉'].includes(d.zonghe!.tier)).length);
-    expect(n).toEqual([0, 1]);
+  it('反例：别的事没有「婚嫁不推荐」，不退一步（搬家同一天）', () => {
+    const b = basisOf('2028-05-18', 'banjia');
+    expect(xphFallback(b.hours!, new Set(), hourWindow('banjia'))).toBeUndefined();
+  });
+  it('规则变化表仍是 1.39.0→1.40.0', () => {
+    expect([T.from, T.to]).toEqual(['1.39.0', '1.40.0']);
+    expect(ruleChangeOf('jiaqu', '2027-02-21', { bride: '卯', groom: '酉' })?.say ?? '').not.toContain('最多算「平」');
   });
 });
 
@@ -99,7 +100,7 @@ describe('share#7、share#8、pick#25：术语白话、同句不说两遍', () =
     expect(t).toContain('按《剋择讲义》看小雯的出生年不利');
   });
   it('T6.4：偏冲天嗣（书说偏冲权用）、河上翁杀说白话', () => {
-    expect(say('《剋择讲义》：女方乙亥命偏冲天嗣（巳日，天嗣落寅申巳亥，书说偏冲权用）')).toBe('这天和新娘的出生年有些相冲，旧书说对生孩子的事稍有影响，这部书说这种情形可以将就用');
+    expect(say('《剋择讲义》：女方乙亥命偏冲天嗣（巳日，天嗣落寅申巳亥，书说偏冲权用）')).toBe('这天和新娘的出生年有些相冲，旧书说对生孩子的事稍有不顺，不得已时可以用'); // 合并后和 pro2 pick#16 同一句
     expect(say('这天逢属鸡的阿宏的「河上翁杀」')).toContain('（老书说对公公不利）');
   });
   it('S2-2：详情「贵人」后补白话', () => expect(say('有你出生年的「贵人」，更好一些')).toBe('有你出生年的「贵人」，主有人相助，更好一些'));

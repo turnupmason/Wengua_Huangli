@@ -101,8 +101,7 @@ describe('第 22 条：三娘煞那句免费版也显示', () => {
     await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toContain(sanniangSay(d.lunarLabel, 'jiaqu')), { timeout: 12000 });
     r.unmount();
     const q = await pickFree('jiaqu', plain.date, { bride: '子', groom: '丑' });
-    // 1.40.1（R-YXJ-2D0-009）后这对新人 2027-01 免费预告的最好一天变成逢三娘煞的 1/14（平），月预告那句照说；这里只看这天的卡。原断言：expect(q.container.textContent).not.toContain('三娘煞')
-    expect(q.container.querySelector('.leaf-sum')?.textContent).not.toContain('三娘煞');
+    expect(q.container.textContent).not.toContain('三娘煞');
     q.unmount();
   }, 60000);
   it('订婚定亲也有；搬家同一天没有', async () => {

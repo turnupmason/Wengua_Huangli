@@ -5,7 +5,7 @@ import { noHourDay, tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, me
 import { follow } from './fanti';
 import { type SmallOpt, FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
 import { say, sayLite } from './say';
-import { afterLabel, bannedHours, bestHours, noRec, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
+import { afterLabel, bannedHours, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
 
@@ -50,6 +50,9 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   // 第八轮第二轮 z2（阿May）：「没有大吉、吉的时辰；也可以」让人犯迷糊（到底几点），直说时段里的都一般、挑次吉的
   if (pick.length) return `${span}的时辰都一般，挑次吉的：${pick.map(rec).join('、')}${am ? `；上午不凶的有${hourLabel(am).slice(0, -1)}，平）` : ''}`;
   // 第六轮 F-62、C-08（回归）：一个都没有时，和页面「按你挑时辰」同一份（usableWhenNone）：时段里不凶的 → 交节后段 → 时段外能用的 → 直说
+  // 创始人 2026-12-18（R-YXJ-2D0-009）：婚嫁只剩刑破害新人的时辰，退一步列一个，日子不降等
+  const xf = xphFallback(hours as ZiliaoHour[], ban, win);
+  if (xf) return xphSay(xf, win);
   const u = usableWhenNone(hours, ban, win);
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
   const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${u.after.map(afterLabel).join('、')}` : u.out.length ? `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}` : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
@@ -58,7 +61,7 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
-export const HOURS_LINE = /^(好时辰|\d+–\d+ 点没有)/;
+export const HOURS_LINE = /^(好时辰|\d+–\d+ 点(?:没有|的时辰都一般|的好时辰都和新人))/; // 第八轮第二轮 z2、R-YXJ-2D0-009 两种说法也认
 /** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
 // 第六轮 F-82（D-0023 第 15 点）：满月酒、宴客写「开席不择时」
 export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）';
