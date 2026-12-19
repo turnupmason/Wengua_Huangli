@@ -24,7 +24,8 @@ const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
 };
 
 describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时辰退一步列出）', () => {
-  it('规则集仍是 1.40.0（1.40.1 没发布，撤回）', () => expect(RULESET.version).toBe('1.40.0'));
+  // D-0036 追加（R-YXJ-2D0-010）：1.40.1 正式用于单身女性安床时辰不看六十女；pick#1 这一条仍只改说法（原断言「仍是 1.40.0」）
+  it('规则集 1.40.1 不是 pick#1 那次撤回的「最多平」', () => expect(RULESET.version).toBe('1.40.1'));
   const K14 = C('乙亥', '丁丑');
   it('k14（乙亥郎、丁丑娘）2028-05-18：等级仍次吉，不算「没有能用的时辰」', () => {
     const d = day('jiaqu', '2028-05-18', K14);
@@ -63,8 +64,8 @@ describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时�
     const b = basisOf('2028-05-18', 'banjia');
     expect(xphFallback(b.hours!, new Set(), hourWindow('banjia'))).toBeUndefined();
   });
-  it('规则变化表仍是 1.39.0→1.40.0', () => {
-    expect([T.from, T.to]).toEqual(['1.39.0', '1.40.0']);
+  it('规则变化表 1.39.0→1.40.1（1.40.1 只改填了「我家」的单身女性，基线逐日同 1.40.0；原断言 1.40.0）', () => {
+    expect([T.from, T.to]).toEqual(['1.39.0', '1.40.1']);
     expect(ruleChangeOf('jiaqu', '2027-02-21', { bride: '卯', groom: '酉' })?.say ?? '').not.toContain('最多算「平」');
   });
 });
