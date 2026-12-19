@@ -541,6 +541,8 @@ export interface Zhu {
   jian?: string;
   /** 过世的人的生年干支（1.27.0，D-0023 第 6 点：丧事冲逝者降一等；gz 是主祭的人，冲主祭只提醒）。 */
   wang?: string;
+  /** 「我家」这一套是一个人（单身；D-0036 第 3 条）：gz、nv 是同一个人（单身女性的 nv 当女命用）。夫妻同年同干支的不带，仍算两个人。 */
+  one?: '1';
   /** gz、nv 两格各是谁（「我家」的称呼，如丈夫、妻子、新郎、新娘；以妻子为主时换位）。只给页面用，服务器不收。 */
   who?: [string, string];
   /** 女主人（安床、安灶、六十女看的女命）的称呼：不随「以谁为主」换位（第六轮 B-15、C-05）。只给页面用，服务器不收。 */
@@ -558,7 +560,7 @@ export function menXiang(shan: string): { dir: string; from: number; to: number 
 /** 「我家」资料的白话：丈夫（单身说「你」）属什么、妻子属什么、大门朝某方（创始人 2026-12-07：直接说人、不出干支）。 */
 const shuOf = (gz: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}`;
 export const zhuPlain = (z: Zhu, single = false, [a, b] = z.who ?? (single ? ['你', '你'] : ['丈夫', '妻子'])) => [z.gz && `${a}${shuOf(z.gz)}`, !single && z.nv && `${b}${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
-export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.jian ? `+${z.jian}` : ''}${z.wang ? `~${z.wang}` : ''}` : '');
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.jian ? `+${z.jian}` : ''}${z.wang ? `~${z.wang}` : ''}${z.one ? '!' : ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');

@@ -169,9 +169,12 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
   // 第八轮 D7（k12、k16、z8）：「另有原因」说出是什么——逢别的神煞就点名
   // 第八轮三 today#6：没有别的神煞可点名时，按这几件各自书上点名的凶日说（「看病逢「天吏」凶日，老书说不宜」）；书上没点名的说「另有老书说这天不宜」
-  const named = (xs: [EventId, string][]) => [...new Set(xs.flatMap(([id]) => o.smallWhy?.[id] ?? []))].slice(0, 2);
-  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : `${L(xs)}另有老书说这天不宜`);
-  if (o.yueji && bad.length === SMALL.length) return `小事也都不宜（${o.why ? `逢${o.why}` : named(bad).length ? `逢${named(bad).map((n) => `「${n}」`).join('')}凶日` : '另有老书说不宜'}，不是月忌）；真有病照常看医生`;
+  const named = (xs: [EventId, string][]) => [...new Set(xs.flatMap(([id]) => (o.smallWhy?.[id] ?? []).filter((n) => !n.startsWith('《'))))].slice(0, 2);
+  // D-0036 第 11 条：点不出凶日名、只是《玉匣记》《鳌头通书》逐日表说不宜的，说出是哪部书（不写卷数）；两部都没有的仍说「另有老书说这天不宜」
+  const bookOf = (id: EventId) => (o.smallWhy?.[id] ?? []).find((n) => n.startsWith('《'));
+  const bookSay = (xs: [EventId, string][]) => [...[...new Set(xs.map(([id]) => bookOf(id)).filter(Boolean))].map((b) => `${b}逐日表说这天不宜${L(xs.filter(([id]) => bookOf(id) === b))}`), ...(xs.some(([id]) => !bookOf(id)) ? [`${L(xs.filter(([id]) => !bookOf(id)))}另有老书说这天不宜`] : [])].join('；');
+  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : bookSay(xs));
+  if (o.yueji && bad.length === SMALL.length) return `小事也都不宜（${o.why ? `逢${o.why}` : named(bad).length ? `逢${named(bad).map((n) => `「${n}」`).join('')}凶日` : bad.some(([id]) => bookOf(id)) ? bookSay(bad.filter(([id]) => bookOf(id))) : '另有老书说不宜'}，不是月忌）；真有病照常看医生`;
   if (o.yueji) {
     const ex = (xs: [EventId, string][]) => xs.filter(([id]) => YUEJI_SMALL.has(id));
     const eb = ex(bad);

@@ -1407,13 +1407,17 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   // 第八轮二轮 pick#9（R7-4、F06）：开业开店日课第一件（一般是签约）也从最近的好日子排起，不按好的在前把后几件推出所看的月份；除夕、初一照 F06 不当第一张
   const firstNear = isShop(c.type) && !bound && KE_TYPES[c.type].items.find((i) => c.items.includes(i.id))?.id === it.id;
   const byNear = near || firstNear;
+  const holMod = useRemote(holRegion() ? 'holidays' : null, () => import('../domain/holidays')).data;
+  const holOf = (d: string) => (holMod ? holMod.holidayOf(d, holRegion() as HolidayRegion) : null);
+  // D-0036 第 8 条：开业开店日课第一件（一般是签约）逢法定假日（按「日历标假日」那个地区；调休上班日不算）同级排后、不当第一张——多数单位放假，签约、办手续不便
+  const holLate = (d: Pick<Judged, 'date'>) => firstNear && !!holOf(d.date) && !holOf(d.date)!.work;
   // 第八轮 F30、K12、F06（D-0035）：同一等级里，冲主事人、本命日、俗忌日、除夕初一、开业逢鬼月的排后（等级不变）；安床冲嫁日（K2-4）排后
   const wedClash = (d: Judged) => !!toWed && it.id === 'anchuang' && (ZHI.indexOf(d.ganzhi[1]) + 6) % 12 === ZHI.indexOf(dayGzOf(toWed.date)[1]);
   // 第八轮二轮 pick#4（y3-B1）：按日期挑的安床、安灶，家有孕妇时胎神在床、在灶的日子同档排后、不当第一张（同选日子 taishenPrefer）
   const tsLate = (d: Judged) => !!prefer && 'notTop' in prefer && prefer.of(d) < 2;
-  const lateOne = (d: Judged) => tsLate(d) || chongWho(c, it.id, d.ganzhi).length > 0 || benmingWho(c, it.id, d.ganzhi).length > 0 || (!urgent && (sujiDay(d.cautions) || !!newYearDay(d.date))) || (it.ruleEvent === 'kaiye' && ghostMonth(d.date)) || wedClash(d);
+  const lateOne = (d: Judged) => tsLate(d) || chongWho(c, it.id, d.ganzhi).length > 0 || benmingWho(c, it.id, d.ganzhi).length > 0 || (!urgent && (sujiDay(d.cautions) || !!newYearDay(d.date))) || (it.ruleEvent === 'kaiye' && ghostMonth(d.date)) || wedClash(d) || holLate(d);
   // 排后的那一天为什么（最上面那张让开时说）
-  const lateWhy = (d: Judged) => [chongWho(c, it.id, d.ganzhi).length && `这天冲${chongWho(c, it.id, d.ganzhi).join('、')}`, benmingWho(c, it.id, d.ganzhi).length && `这天是${benmingWho(c, it.id, d.ganzhi).join('、')}的本命日`, newYearDay(d.date) && `这天是${newYearDay(d.date)}`, sujiNames(d.cautions)[0] && `逢${sujiNames(d.cautions)[0]}`, it.ruleEvent === 'kaiye' && ghostMonth(d.date) && '在农历七月（鬼月）', wedClash(d) && '和婚期日支相冲', tsLate(d) && (typeof prefer!.loss === 'string' ? prefer!.loss : prefer!.loss(d)).replace(/（家有孕妇，[^）]*）/, '（家有孕妇）')].filter(Boolean).join('、');
+  const lateWhy = (d: Judged) => [chongWho(c, it.id, d.ganzhi).length && `这天冲${chongWho(c, it.id, d.ganzhi).join('、')}`, benmingWho(c, it.id, d.ganzhi).length && `这天是${benmingWho(c, it.id, d.ganzhi).join('、')}的本命日`, newYearDay(d.date) && `这天是${newYearDay(d.date)}`, sujiNames(d.cautions)[0] && `逢${sujiNames(d.cautions)[0]}`, it.ruleEvent === 'kaiye' && ghostMonth(d.date) && '在农历七月（鬼月）', wedClash(d) && '和婚期日支相冲', holLate(d) && !newYearDay(d.date) /* 除夕、初一上面已说 */ && `这天是${holOf(d.date)!.name.replace(/，部分州$/, '')}，放假，多数单位不办公，签约、办手续不便`, tsLate(d) && (typeof prefer!.loss === 'string' ? prefer!.loss : prefer!.loss(d)).replace(/（家有孕妇，[^）]*）/, '（家有孕妇）')].filter(Boolean).join('、');
   const sink = (xs: Judged[]) => (urgent ? xs : sinkSame(xs, (d) => (toWed || byNear ? `${lateDay(d) ? 2 : TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1}` : tierOf(d)), lateOne));
   const good0 = sink(toWed ? wedOrder(pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)), toWed) : urgent || byNear ? nearOrder(pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)), urgent, c.type !== 'baobao', today) : pool.filter((d) => d.date >= today && isGood(d) && !noHourDay(d)).sort(compareWith(prefer))); // 1.27.0（D-0023 第 2 点）：这件事的时段里没有能用时辰的不当候选
   // 第五轮裁决 37（G-07）：后一件的候选只列前一件定的日子之后的；第六轮 G-72：先定了后面的，前面的只列它之前的；D-0023 第 15 点：宝宝最多看到满月、百日后 30 天。已定的那天照列
@@ -1466,7 +1470,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
     const g0 = good[0];
     if (!urgent && c.type !== 'baobao' && g0 && r.best[0] && r.best[0].date !== g0.date && lateOne(r.best[0]) && !lateOne(g0)) return { ...r, best: [g0], lead: undefined, behind: [{ date: r.best[0].date, why: `「${tierOf(r.best[0])}」，${lateWhy(r.best[0])}，有别的日子时不排第一` }, ...r.behind.filter((b) => b.date !== g0.date && b.date !== r.best[0].date)].slice(0, 3) };
     return r;
-  }, [days, today, c.type, couple?.bride, couple?.groom, shanDays, bound?.date, bound?.strict, cap?.date, toWed?.date, choice.date, choice.custom, urgent, firstNear]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [days, today, c.type, couple?.bride, couple?.groom, shanDays, bound?.date, bound?.strict, cap?.date, toWed?.date, choice.date, choice.custom, urgent, firstNear, holMod]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第八轮 K6-1（x3-B1、x8-B2、x10-B2、z2-B3）：「之后没有次吉以上的」要看候选里真没有才说；有就点出来
   const betterLater = (d: Judged, any = false) => {
     // 第八轮二轮 pro#10（N5，m3）：跟着婚期排的（纳采、安床），不推荐婚期当天和以后的日子
@@ -1521,8 +1525,6 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   const noWork = good.some((d) => yearRaw(d).some((x) => stripNoWork(x) !== x));
   const taisui = it.ruleEvent === 'jiaqu' ? [...new Set(good.flatMap((d) => (d.zonghe?.why ?? []).filter((w) => /^今年（\S年）太岁冲/.test(w)).map((w) => w.replace(/^今年（\S年）/, `${yearGzOf(d.date)}年`).replace(/的生肖/, '').replace(/，降一等$/, `：这一年嫁娶的日子都降一等`))))] : [];
   const daliyue = (days ?? []).some((d) => d.cautions.some((x) => x.startsWith(DALI)));
-  const holMod = useRemote(holRegion() ? 'holidays' : null, () => import('../domain/holidays')).data;
-  const holOf = (d: string) => (holMod ? holMod.holidayOf(d, holRegion() as HolidayRegion) : null);
   // 第六轮 G-09：候选按日期排后，第一张不一定是等级最高的：按全部候选里最好的那一等说
   const bestTier = bestTierOf(good);
   // 第六轮 A-31：「不算时次吉」比几部书合看的等级高，是靠和新人（主事人）相合升的一等，写出来，和自定后的卡对得上

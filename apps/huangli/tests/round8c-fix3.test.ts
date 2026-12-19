@@ -20,14 +20,14 @@ const json = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../../..
 describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢哪个凶日（不再「别的古书另说不宜」）', () => {
   const sumOf = (d: string) => { const l = leafOf(d); return leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text; };
   it('2027-01-21：看病逢《协纪》卷十忌求医的「天吏」', () => {
-    expect(leafOf('2027-01-21').smallWhy).toEqual({ qiuyi: ['天吏'] });
+    expect(leafOf('2027-01-21').smallWhy).toEqual({ qiuyi: ['天吏'], kaoshi: ['《玉匣记》'] }); // D-0036 第 11 条：点不出凶日名的带上说忌的书（考试另算）
     expect(sumOf('2027-01-21')).toContain('理发、洗澡照常；看病逢「天吏」凶日，老书说不宜（不是月忌）');
   });
   it('2027-01-12：理发、看病逢「灾煞」（《协纪》灾煞同劫煞，忌剃头、求医）', () => {
     expect(sumOf('2027-01-12')).toContain('理发、看病逢「灾煞」凶日，老书说不宜（不是月忌）');
   });
   it('2026-12-13：洗澡逢臞仙的「河魁」，看病另逢「大时」', () => {
-    expect(leafOf('2026-12-13').smallWhy).toEqual({ muyu: ['河魁'], qiuyi: ['大时', '河魁'] });
+    expect(leafOf('2026-12-13').smallWhy).toEqual({ muyu: ['河魁'], qiuyi: ['大时', '河魁'], kaoshi: ['河魁'] }); // D-0036 第 11 条：考试也算
     expect(sumOf('2026-12-13')).toContain('洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）');
   });
   it('2026-12-22 逢月破照旧点名月破（不改）', () => {
@@ -72,8 +72,8 @@ describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 �
     expect(w[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/);
     expect(w[1]).toMatch(/大利月/);
   });
-  it('页面免费那张表也先列 p.soon', () => {
-    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.p\.soon\.map/);
+  it('页面免费那张表也先列最近能办的（D-0036 第 15 条：核对过的月份；取不到时 p.soon）', () => {
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.\(near !== undefined \? nearRow : p\.soon\.map/);
   });
 });
 
