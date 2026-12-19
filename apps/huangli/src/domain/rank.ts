@@ -208,7 +208,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
   const b = best[0];
   const bd = `${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8))}日`;
   const loss = (i: number, d: AlmanacJudgedData) =>
-    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d) || '这天逢月忌'}，同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
+    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d, opts.owners) || '这天逢月忌'}，${(b.zonghe?.key?.[0] ?? 0) < 0 ? `比 ${bd}要避开的更多，` /* D-0036 第 10 条：两天都排后时说清为什么那天在前 */ : ''}同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
   return sorted
     .filter((d) => !best.includes(d))
     .slice(0, 3)
@@ -228,7 +228,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
  * 同级排后的原因（排序键第一项；server/zonghe.ts、almanac.ts zongOf）：月忌、搬家逢归忌（1.25.0）；
  * 交节以后才能用、俗忌（节令办喜事、鬼月中元、正月初一初三元宵、闽台通书嫁娶忌、寅日丧事，1.26.0）。
  */
-function backWhy(d: AlmanacJudgedData): string {
+function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>): string {
   const c = d.cautions;
   const late = lateHead(c);
   const xs = [
@@ -236,10 +236,21 @@ function backWhy(d: AlmanacJudgedData): string {
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
     ...dayTags(d).filter((t) => !/^(忌回家的日子|忌搬家的日子|往亡|气往亡)/.test(t)).map((t) => t.replace(/，.*$/, '')),
     minnanJiR(c) && '闽台通书另列的嫁娶忌',
-    // 1.40.0（D-0035 F30、F08）：冲主事人、本命日、安床冲夫妻另一位，同级排后（server/almanac.ts xzBack 给出原因）
-    ...(d.zonghe?.back ?? []),
+    // 1.40.0（D-0035 F30、F08）：冲主事人、本命日、安床冲夫妻另一位，同级排后（server/almanac.ts xzBack 给出原因）；冲谁另说（见下）
+    ...(d.zonghe?.back ?? []).filter((x) => !x.startsWith('冲')),
   ].filter(Boolean);
-  return [late && `这天${late.replace(/^这天/, '')}`, xs.length && `这天逢${xs.join('、')}`].filter(Boolean).join('；');
+  const chong = (d.zonghe?.back ?? []).filter((x) => x.startsWith('冲')).map((x) => (x === '冲夫妻里另一位的生肖' ? otherChong(d, owners) || x : x));
+  return [late && `这天${late.replace(/^这天/, '')}`, xs.length && `这天逢${xs.join('、')}`, ...chong.map((x) => `这天${x}`)].filter(Boolean).join('；');
+}
+/**
+ * reg9 N2：安床「冲夫妻里另一位」是按女命（安床看女主人）说的另一位，「我家」里常常正是主事的丈夫——直接说冲谁（「冲丈夫（属马）」）。
+ * 谁从服务器原句「只提醒：日支午冲事主本命子」的地支对上「我家」称呼（owners）；对不上的按事主＝丈夫、女主人＝妻子。
+ */
+function otherChong(d: AlmanacJudgedData, owners?: Record<string, string>): string {
+  const m = (d.zonghe?.xz?.notes ?? []).map((x) => /^只提醒：日支\S冲(事主|女主人)本命(\S)/.exec(x)).find(Boolean);
+  if (!m) return '';
+  const who = owners?.[m[2]] && owners[m[2]] !== '你们俩' ? owners[m[2]] : m[1] === '事主' ? '丈夫' : '妻子';
+  return `冲${who}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(m[2])]}）`;
 }
 const minnanJiR = (c: string[]) => c.some((x) => /《剋择讲义》列为(大忌|嫁娶忌)/.test(x) || /女逢\S日凶——.*闽台通书口径/.test(x));
 
@@ -292,7 +303,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
     const md0 = near[0] ? `${Number(near[0].date.slice(5, 7))}月${Number(near[0].date.slice(8))}日` : '';
     const why = (d: AlmanacJudgedData) =>
       d.date < near[0].date
-        ? `「${tierOf(d)}」，比 ${md0}早，但${chongWang(d) ? '这天冲过世的人的生肖（已降一等）' : `这天逢俗忌（${backWhy(d).replace(/^这天逢/, '') || '民间习俗'}）`}，不排第一`
+        ? `「${tierOf(d)}」，比 ${md0}早，但${chongWang(d) ? '这天冲过世的人的生肖（已降一等）' : `这天逢俗忌（${backWhy(d, opts.owners).replace(/^这天逢/, '') || '民间习俗'}）`}，不排第一`
         : `「${tierOf(d)}」，比 ${md0}晚${tierOf(d) !== tierOf(near[0]) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(near[0])) ? '（等级更好，时间来得及的可以等这天）' : ''}`;
     return { best: near.slice(0, 1), worst: last ? bad.filter((d) => eq(d, last)) : [], behind: near.slice(1, 4).map((d) => ({ date: d.date, why: why(d) })), byDate: true };
   }

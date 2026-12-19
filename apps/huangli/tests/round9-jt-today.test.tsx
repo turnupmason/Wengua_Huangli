@@ -262,10 +262,10 @@ describe('时辰（H-20、H-23、H-41）', () => {
     const hs = [h('辰', '吉'), h('巳', '吉'), h('未', '次吉'), h('子', '凶')];
     expect(todayHoursPick(hs).pick.map((x) => x.zhi)).toEqual(['辰', '巳']);
     expect(todayHoursLine(hs)).toMatch(/^好时辰（这天没有大吉的，这几个是吉）：辰时/);
-    expect(todayHoursShort(hs)).toBe('好时辰（吉）：7–11点（辰巳时）');
+    expect(todayHoursShort(hs)).toBe('好时辰（吉）：7–11 点（辰巳时）'); // 2026-12-19 钟点统一「7–9 点」：原断言「7–11点（辰巳时）」
     const share = todayShare({ date: '2026-12-12', lunarLabel: '冬月初四', ganzhi: '庚申', huangHei: '黄道', yi: [], ji: [] }, [h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')]);
     expect(share.hours).toMatch(/辰时.*巳时.*未时/);
-    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：7–11、13–15点（辰巳未时）');
+    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：7–11、13–15 点（辰巳未时）'); // 2026-12-19 钟点统一：原断言「7–11、13–15点」
   });
   it('H-20：出远门一行说明和上面的通用吉时不同', async () => {
     const r = await page('2026-12-14');

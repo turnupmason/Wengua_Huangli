@@ -2,11 +2,14 @@
  * 出日课端到端（虚构委托）：婚嫁（纳采、安床、嫁娶）分别选日 → 比较候选 → 定稿 → 带馆号打印（A4 PDF）；
  * 再走一份入宅日课、一份开业日课；检查浏览器「返回」逐层回到委托页、委托列表，手机上打印预览按屏宽缩放不横向滚动。
  * 第二轮试用（2026-12-07）：打印单不印内部话与「师傅自填」，客户单按日期排，推荐时辰带入印「推荐」，先后次序提醒，2099-12 越界。
- * 用法同 e2e/flow.cjs：node e2e/pro.cjs [base] [输出目录]
+ * 用法同 e2e/flow.cjs：node e2e/pro.cjs [base] [输出目录] [会员地址]
+ * 按服务器的会员状态（/api/entitlement）分两条路。免费版：能建委托、填资料、切家用版、导出，各项只见开通提示、没有候选与定日，
+ * 定稿列出「还没有定日」；另给会员地址时，在会员端定稿一份入宅日课、把资料搬到免费端，已定稿的单子免费照常能打印。
  */
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:5180';
 const out = process.argv[3] || '.';
+const memberBase = process.argv[4] || '';
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -', m); };
 // 第八轮 F26（D-0035 A）：首页先问「自己家用／替客户出单」；这里照原来的默认走专业版，要家用的进去再勾
 const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); };
@@ -23,13 +26,88 @@ const sheetFits = (page) => page.evaluate(() => [...document.querySelectorAll('.
 const INTERNAL = /yuxiaji|规则集|規則集|审定|審定|底本待核|docs\/|问卦•黄历 出具|師傅自填|师傅自填|日期来源|日期來源|原名：|未计|未計|请师傅复核|請師傅複核|KX|PDF|复核|複核|存疑|手机或电脑|手機或電腦|全天按新月|你家：/;
 const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
 
+// 免费版：委托资料能填、能切家用版、能导出；各项只见开通提示，没有候选、比较、定日；已定稿的单子照常能打印（要会员地址才测）
+async function freePro(page, ctx) {
+  const month = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date()).slice(0, 7);
+  await page.goto(base + '/#/today');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(base + '/#/pro');
+  await newKe(page, 'text=新建入宅日课');
+  await page.locator('#pro-info').waitFor();
+  assert(/^#\/pro\?c=\d{8}-\d{4}$/.test(await hash(page)), `免费：能建委托，地址带委托号：${await hash(page)}`);
+  await field(page, '馆号').fill('某某堂');
+  await field(page, '师傅署名').fill('某师傅');
+  await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
+  await field(page, '从哪个月起').fill(month);
+  await field(page, '大门朝向').selectOption('子');
+  await field(page, '宅主生日').fill('1990-05-01');
+  const lock = page.locator('.pro-page .alm-lock');
+  assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), '免费：委托页有开通卡和「开通会员」按钮');
+  for (const t of ['入宅', '安床']) {
+    const c = card(page, t);
+    await c.waitFor();
+    assert(/开通会员后，这里列这一项的候选日子/.test(await c.textContent()) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
+    assert(!/上吉|次吉|大凶/.test(await c.textContent()), `免费：「${t}」不出逐日等级`);
+  }
+  const fin = page.locator('.pro-final');
+  if (!(await fin.isDisabled())) await fin.click();
+  await page.waitForTimeout(500);
+  assert((await page.locator('.pro-versions li').count()) === 0 && /入宅（搬家入宅）还没有定日/.test(await page.textContent('.pro-problems')), '免费：没定日不能定稿，列出「还没有定日」');
+  assert(!INTERNAL.test(await page.textContent('.pro-page')), '免费：委托页不出内部用语');
+  assert((await page.getByRole('button', { name: /导出这一份/ }).count()) === 1, '免费：能导出这一份');
+  await page.getByText('自己家用（家用版）').first().click();
+  await page.waitForFunction(() => !document.querySelector('#pro-office')?.required);
+  assert(true, '免费：能切成家用版（馆号不再必填）');
+  if (!memberBase) { console.log('note - 没给会员地址，跳过「已定稿的单子免费照常能打印」'); return; }
+  // 会员端定稿一份入宅日课，把本机资料搬到免费端（同一台设备会员到期的情形）
+  const m = await ctx.newPage();
+  await m.goto(memberBase + '/#/today');
+  await m.evaluate(() => localStorage.clear());
+  await m.goto(memberBase + '/#/pro');
+  await newKe(m, 'text=新建入宅日课');
+  await field(m, '馆号').fill('某某堂');
+  await field(m, '师傅署名').fill('某师傅');
+  await field(m, '从哪个月起').fill(month);
+  await field(m, '看几个月').selectOption('2');
+  await m.uncheck('.pro-items label:has-text("安床") input');
+  const rz = card(m, '入宅');
+  await rz.locator('.pro-cands li').first().waitFor();
+  const rzDay = (await rz.locator('.pro-d b').first().textContent()).replace(/（.*$/, '');
+  await rz.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
+  await final(m);
+  await m.waitForSelector('.pro-versions li');
+  const c = /c=([\w-]+)/.exec(await hash(m))[1];
+  const ls = await m.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
+  await m.close();
+  await page.evaluate((x) => { localStorage.clear(); for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v); }, ls);
+  await page.goto(base + `/#/pro?c=${c}`);
+  await page.reload();
+  await page.waitForSelector('.pro-versions li');
+  assert((await page.locator('.pro-page .alm-lock').count()) === 1, '免费：会员时定稿的委托打开仍有开通卡');
+  await page.click('text=客户日课表');
+  await page.waitForSelector('.print-sheet');
+  const sheet = await page.textContent('.print-sheet');
+  assert(sheet.includes('入宅日课') && sheet.includes(rzDay) && sheet.includes('某某堂') && !INTERNAL.test(sheet), `免费：已定稿的单子照常能打印客户日课表（${rzDay}）`);
+  await page.emulateMedia({ media: 'print' });
+  await page.pdf({ path: `${out}/rike-free-ruzhai.pdf`, format: 'A4', printBackground: true });
+  await page.emulateMedia({ media: 'screen' });
+}
+
 (async () => {
+  const mode = await fetch(base + '/api/entitlement').then((r) => r.json()).then((j) => j.status).catch(() => 'member');
+  console.log(`# 服务器会员状态：${mode}`);
   const browser = await chromium.launch();
   // 第六轮 O-06：等级按设备时区判时段里能用的时辰，固定东八区，结果不随跑测试的机器所在地变
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  if (mode === 'free') {
+    await freePro(page, ctx);
+    assert(errors.length === 0, '页面无脚本错误 ' + errors.join(' | '));
+    await browser.close();
+    return;
+  }
   await page.goto(base + '/#/today');
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');

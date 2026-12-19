@@ -664,7 +664,7 @@ export function todayHoursLine(hours?: ZiliaoHour[], noFar = false): string | un
   const { pick, level, far, alt } = todayHoursPick(hours);
   return pick.length ? `${nightHead(pick) ?? `好时辰${level === '大吉' ? '' : `（这天没有大吉的，这几个是${level}）`}：`}${pick.map(hourLabel).join('、')}${noFar ? '' /* 2026-12-17 创始人：好时辰后面接「出远门最好改天」突兀——总评、忌栏已说，和今日页首屏好时辰一样不再说 */ : farPickSay(pick, far, false, true, alt)}` : undefined;
 }
-/** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰、巳、未时）」，和分享同一组时辰。 */
+/** 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：7–11、13–15 点（辰巳未时）」，和分享同一组时辰；钟点全站一种写法「7–9 点」（2026-12-19，原来首屏这一行写「13–15点」）。 */
 export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | undefined {
   const { pick, level, far, alt } = todayHoursPick(hours);
   if (!pick.length) return undefined;
@@ -675,7 +675,7 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
     if (last && last[1] === a) last[1] = (a + 2) % 24;
     else spans.push([a, (a + 2) % 24]);
   }
-  return `${nightHead(pick) ?? `好时辰${level === '大吉' ? '' : `（${level}）`}：`}${spans.map(([a, b]) => `${a}–${b}`).join('、')}点（${pick.map((h) => h.zhi).join('')}时）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
+  return `${nightHead(pick) ?? `好时辰${level === '大吉' ? '' : `（${level}）`}：`}${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点（${pick.map((h) => h.zhi).join('')}时）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */

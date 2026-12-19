@@ -263,15 +263,17 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   if (!z) return undefined;
   const w: Zhu = {};
   for (const k of ['gz', 'nv', 'shan', 'fen', 'wang', 'jian'] as const) if (z[k]) w[k] = z[k];
+  if (z.one) w.one = z.one; // D-0036 第 3 条：一个人的那一套，服务器据此认单身（不再拿 gz 等于 nv 认）
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
 export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
-/** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句；只发这一个勾，不发别的）。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false) => {
+/** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string) => {
   const q = new URLSearchParams({ m: month, e: event, from });
   if (preg) q.set('p', '1');
+  if (preg && due) q.set('pd', due);
   // 只知道一方的只带这一方（1.25.0 F-44）
   if (couple?.bride) q.set('b', couple.bride);
   if (couple?.groom) q.set('g', couple.groom);

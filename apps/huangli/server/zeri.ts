@@ -91,7 +91,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}，也可以看看下面的候选日` : `不宜${doing}，请另挑日子`;
       parts.push(`<p class="today">今天（${md(today)}，${wk(today)}）${seal(t.none ? '平' : t.tier)}<span>${say}。</span></p>`);
     }
-    const previews = preview?.months ?? months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, 'month'));
+    const previews = preview?.months ?? months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
     months.forEach((m, i) => {
       const r = previews[i];
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;

@@ -68,12 +68,12 @@ describe('today#3（F49 B）：港澳台的设备，「北京时间…」后注�
 const H = (zhi: string, range: string, verdict: ZiliaoHour['verdict']) => ({ zhi, range, verdict, dao: '', huang: false, yiBy: [], jiBy: [], yi: '', good: [], bad: [], notes: [], ref: [], other: [] }) as ZiliaoHour;
 describe('today#4（D2-1，k22 爸妈家 12-19）：白天没有能推荐的，先说白天没有合适的', () => {
   const hours = [H('寅', '3–5 点', '大吉'), H('辰', '7–9 点', '大凶'), H('未', '13–15 点', '凶'), H('亥', '21–23 点', '次吉')];
-  it('首屏不直接「好时辰：3–5点（寅时）」', () => {
-    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：3–5点（寅时）');
+  it('首屏不直接「好时辰：3–5 点（寅时）」', () => {
+    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：3–5 点（寅时）'); // 2026-12-19 钟点统一「7–9 点」：原断言「3–5点（寅时）」
     expect(todayHoursLine(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，夜间）');
   });
   it('白天有的照旧', () => {
-    expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰（吉）：9–11点（巳时）');
+    expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰（吉）：9–11 点（巳时）'); // 2026-12-19 钟点统一：原断言「9–11点（巳时）」
   });
 });
 
@@ -102,9 +102,11 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
 });
 
 describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', () => {
-  it('丙日修厨房挂「丙不修灶」提醒；还能用一行数字后不空格；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
+  it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/common.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
-    expect(src('src/ui/TodayView.tsx')).toMatch(/还能用：\$\{clockSay\(\[still\.zhi\]\)\[0\]\.replace\(\/\(\\d\) 点\/, '\$1点'/);
+    // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
+    expect(src('src/ui/TodayView.tsx')).toMatch(/还能用：\$\{clockSay\(\[still\.zhi\]\)\[0\]\.replace\('）'/);
+    expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
   });
