@@ -122,7 +122,14 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
   return once(`day:${date}`, async () => {
     const hit = peekLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`, null, priority);
+    const path = `/api/almanac/day?d=${date}&${rules}`;
+    // 仅官网无缓存的今日首访会提前发起公开日签请求。完全同址才接手，失败时仍可正常重试。
+    const boot = globalThis as { __huangliDay?: { url: string; response: Promise<Response | null> } };
+    const early = boot.__huangliDay;
+    delete boot.__huangliDay;
+    const response = early?.url === apiBase() + path ? await early.response : null;
+    if (response && !response.ok) throw await failOf(response);
+    const leaf: AlmanacLeafData = response ? await response.json() : await getJSON<AlmanacLeafData>(path, null, priority);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });

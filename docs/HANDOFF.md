@@ -1,7 +1,9 @@
 # 交接（HANDOFF）
 
 ## 2026-12-19 · 黄历第三轮首屏与离线恢复（dev/huangli-startup-20261219，基于 96efc95）
-- 仅黄历。npm test -- --maxWorkers=7 --minWorkers=1 通过 228 个文件、3,653 项，生成基线的 1 项跳过。两种构建均通过。规则 1.40.0。官网版首屏入口 JS 510,613 字节、CSS 174,442 字节。构建仍有 500 kB 提示，付款大包不在入口。日期表用 npx vite-node scripts/build-startup-calendar.ts 生成，改月相或历法库后重建。字体子集见 scripts/build-ui-fonts.py 与 src/fonts/OFL.txt，保留原字库作回退。
+- 追加首访优化（基于 af955c7）。最终全量回归 229 个文件、3,656 项通过，生成基线 1 项跳过。官网第一次查看今日时并行请求公开日签。已有缓存、家庭资料、办事地设置、直接进其他栏目和无效日期不预取。按完整网址复用请求，防止切日串数据和 WebKit 重复下载。最终入口 JS 510,768 字节，首屏三类数据就绪中位耗时由 2,531 ms 降到 1,248 ms（本地同条件各三次，官网受线路影响）。
+- e2e/day-hint.cjs 与 e2e/startup.cjs 共用本地官网入口。Chromium 与 WebKit 均验证首访只下载一次，刷新走本机缓存。两种构建断网重开通过，另模拟了从 96efc95 切换后离线再打开。tests/startup-day.test.ts 覆盖并发复用、网络失败和切日。
+- 首个提交 af955c7 仅改黄历。npm test -- --maxWorkers=7 --minWorkers=1 通过 228 个文件、3,653 项，生成基线的 1 项跳过。两种构建均通过。规则 1.40.0。官网版首屏入口 JS 510,613 字节、CSS 174,442 字节。构建仍有 500 kB 提示，付款大包不在入口。日期表用 npx vite-node scripts/build-startup-calendar.ts 生成，改月相或历法库后重建。字体子集见 scripts/build-ui-fonts.py 与 src/fonts/OFL.txt，保留原字库作回退。
 - 在 apps/huangli 构建 npm run build 与 npm run build:site。用会员、免费两个本地开发服跑 flow、share、round9-jia、round16-b1、round10-jia-tuisuan、backup-recovery 等。旧文案按实际的普通冲与正冲区分、立春换年、同级排序、出生年提醒和新屋名单更新检查。benming 单测补 jsdom 滚动模拟并等待结果定位。
 - e2e/offline-recovery.cjs 对两种 dist 断网重载、切日和重连。e2e/startup.cjs 参数为本地官网构建完整入口（含末尾 /），需将 /huangli/api/ 代理给本地 /api/。模拟慢响应、分包失败和重试，检查入口预算、日期、首次分享图。e2e/cold-load.cjs 同一入口取三次独立上下文，输出各次毫秒数与资源字节。本轮同机 gzip、同一 API，390 × 844、5 Mbps、延迟 100 ms、CPU 降速四倍，2027-01-05 的宜忌、时辰与首个常看等级均出现的中位耗时由 2,531 ms 到 1,602 ms。
 
