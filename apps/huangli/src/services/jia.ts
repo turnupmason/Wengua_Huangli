@@ -273,7 +273,7 @@ export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.bir
 /** 生年干支：gz 丈夫一方（单身是自己），nv 妻子一方（单身女性也当女命用）。不管以谁为主，这里不换位。 */
 export const zhuOf = (j: Jia): Zhu | undefined => {
   const own = yearGz(...bjOf(j));
-  const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(...bjOf(j, true)), shan: j.shan || undefined };
+  const z: Zhu = { gz: own, nv: j.single ? (j.sex === '女' ? own : undefined) : yearGz(...bjOf(j, true)), shan: j.shan || undefined, ...(j.single ? { one: '1' as const } : {}) };
   return z.gz || z.nv || z.shan ? z : undefined;
 };
 

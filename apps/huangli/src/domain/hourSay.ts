@@ -34,9 +34,9 @@ export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const end = /–(\d+) ?点$/.exec(h.range);
   return clock && end ? `${clock.at} 至 ${end[1].padStart(2, '0')}:00` : '交节后的部分';
 }
-/** 「巳时（09–11点）」「戌时（19–21点，晚上）」「卯时（05–07点，清早，交节前，按上月）」。 */
+/** 「巳时（9–11 点）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
-export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天23点到1点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
+export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天 23 点到 1 点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
 export const NOON_NOTE = '宜取 11 点到 12 点前半段';
 /** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */

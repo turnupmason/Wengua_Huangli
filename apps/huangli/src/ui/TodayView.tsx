@@ -205,7 +205,7 @@ const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? 
 const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+(?: ?点)?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
-  return text.split(/(\d{1,2}–\d{1,2}点?(?:（[^（）]{1,10}）)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时(?:（[^（）]{1,6}）)?)/) // 全面检查 2026-12-15：「酉时（冲妻子）」整块不断行，段尾不剩「子）」
+  return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?(?:（[^（）]{1,10}）)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时(?:（[^（）]{1,6}）)?)/) // 全面检查 2026-12-15：「酉时（冲妻子）」整块不断行，段尾不剩「子）」
     .map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part);
 }
 
@@ -232,7 +232,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
       {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : <span className="alm-nw">{`${past.map((h) => h.zhi).join('、')}时${past.length > 1 ? '都' : ''}已过`}</span>}
     </small>}
     {/* 另起一整行（窄屏这一行是两栏网格，放进「查看明天」那一格会把好时辰挤成一列） */}
-    {still && <small className="today-past today-still" style={{ gridColumn: '1 / -1' }}>{`还能用：${clockSay([still.zhi])[0].replace(/(\d) 点/, '$1点' /* 第八轮二 today#9（N3）：和上一行「13–15点」同一写法 */).replace('）', `，${still.verdict}）`)}`}</small>}
+    {still && <small className="today-past today-still" style={{ gridColumn: '1 / -1' }}>{`还能用：${clockSay([still.zhi])[0].replace('）', `，${still.verdict}）`) /* 2026-12-19：和上一行同写「13–15 点」 */}`}</small>}
   </p>;
 }
 const dayJie = (hours: ZiliaoHour[]) => hours.map(jieClock).find(Boolean);

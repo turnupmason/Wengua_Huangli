@@ -404,9 +404,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const manyueLater0 = (manyueFrom ?? bairiFrom) && (manyueFrom ?? bairiFrom)!.slice(0, 7) > month ? manyueFrom ?? bairiFrom : null;
   // 免费用户：本月有几天、最好那一天的日期与等级（第三轮 D-03），理由与时辰留给会员；按「我家」算，和会员同一套（第三轮 D-01）
   // 第七轮 C12：家有孕妇时安床按胎神排后（和会员最吉同一挑法），并带胎神那一句
-  const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(event); // 第八轮 R4-2：整月都过了预产期的不按孕妇（shortcut：预产期所在那个月仍整月按孕妇预告，要按天分得服务器收预产期）
-  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? 'p' : ''}` : null;
-  const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu, preg));
+  // 第八轮 R4-2：整月都过了预产期的不按孕妇；D-0036 第 7 条：预产期所在那个月按天判（预产期发给服务器，和会员 pregnantOn 一致）
+  const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(event);
+  const pDue = preg ? jiaDue(jia) : undefined;
+  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}` : null;
+  const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu, preg, pDue));
   const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
   // 第六轮 D-0023 第 1 点（H-38、A-04 k22）：免费从今日点进来，这天这件事的等级和今日「常看的」同一个结论（同一接口），免费也看得到等级（理由仍是会员内容）
   // 只给从今日带过来的那一天（其余日子的等级仍是会员内容）
@@ -926,7 +928,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     return () => window.removeEventListener('scroll', on);
   }, []);
   // 最吉卡另加的「要留意」：冲家里另一位（第五轮 F-33）、出行的煞方（F-34）
-  const nvZhi = !kidGz && !zang && adultZhu?.nv !== adultZhu?.gz ? adultZhu?.nv?.[1] : undefined; // 一个人（女）nv 就是本人，不算另一位
+  const nvZhi = !kidGz && !zang && !adultZhu?.one ? adultZhu?.nv?.[1] : undefined; // 一个人（女）nv 就是本人，不算另一位（D-0036 第 3 条：按 one 认，夫妻同年的仍是两位）
   // 1.26.0（D-0022 第 17 点）：候选上标出和新人、家里人相刑、相破、相害（只提醒；冲另说，婚嫁订婚的新人刑已不列候选、婚嫁害新人已降一等）
   // 第六轮 F-04（我家组同修）：一个人（女）时 gz、nv 是同一个人，去重
   const xphPeople: [string, string][] = zang ? [] : COUPLE_EVENTS.has(event) && couple ? ([['新娘', couple.bride], ['新郎', couple.groom]].filter(([, z]) => !!z) as [string, string][]) : [...new Map([zhu?.gz, zhu?.nv].filter((g): g is string => !!g).map((g): [string, [string, string]] => [`${owners[g[1]] ?? '家里人'}${g[1]}`, [owners[g[1]] ?? '家里人', g[1]]])).values()];
@@ -1373,7 +1375,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {/* 第六轮 F-56（D-0023 第 16 点）：丧事不卡人，免费也列本月和下个月能用的日子 */}
                 {teaserData.sang?.length ? <span className="alm-teaser-sang">本月和下个月能用的日子：{teaserData.sang.slice(0, 12).map((d, i) => <span key={d}>{i ? '、' : ''}<button type="button" className="alm-teaser-day" onClick={() => showDay(d)}>{md(d)}</button></span>)}{teaserData.sang.length > 12 ? ` 等 ${teaserData.sang.length} 天` : ''}（每天的等级和理由开通会员看）。</span> : null}
                 {previewClock && teaserData.best && <small>{tidy([md(teaserData.best.date), " · ", previewClock])}</small>}
-                <small>{/* 第六轮 E-12：「分享人是按他家的情况挑的」上面分享卡已说，这里不再说；E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」 */}{tidy(kid ? `已按${kidName}的出生年算。` : kidGz ? `下面按链接里孩子的生肖（${kidName}）算；这里不知道孩子的生日，${KID_EVENTS.has(event) ? `${kidMark}前的日子也算在内；` : ''}你自己家的孩子，在「我家」填了生日再看。` : KID_EVENTS.has(event) ? (needKid && !snap && teaserData.top + teaserData.flat > 0 ? '' /* fix16 D-17：上一句「宝宝哪天出生？」已说要在「我家」加孩子的生日 */ : '还没填孩子的生日：这件事按孩子的出生年看，在「我家」加一个孩子就能算。') : COUPLE_EVENTS.has(event) && couple ? `已按${couple.bride && couple.groom ? '双方' : couple.groom ? `男方属${animalOf(couple.groom)}` : `女方属${animalOf(couple.bride!)}`}的生肖算${couple.bride && couple.groom ? '' : `（${couple.groom ? '女方' : '男方'}生肖没选）`}。` : zang || wangGz /* 第七轮 R7（k23）：丧事看的是过世的人，不说「已按蔡小姐的出生年算」 */ ? (wangGz ? `已按过世的人的出生年${fen && !FEN_NO_EV.has(event) ? '、坟的坐山' : ''}算。` : `还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? '' : '、坟的坐山'}算：填了，结果可能会变。`) : zhu ? (needsHouse(event) ? `已按${placeLabel || '你家'}的情况算。` : `已按${jia.single ? (zhu.who?.[0] ?? '你') : zhu.nv && zhu.nv !== zhu.gz ? /* fix16 B2-08b（r6·y3）：写是哪两位，不写「你家大人」 */ (zhu.who?.join('、') ?? '你家大人') : zhu.who?.[0] ?? '你'}${!jia.single && zhu.gz && !zhu.nv && zhu.who?.[0] ? `（属${animalOf(zhu.gz[1])}）` : ''}的出生年算${FOR_WHO.has(event) && otherGz ? '；要按另一位算，点上面「为谁办」' : '（这件事日子好坏只看人）'}。`) : event === 'dinghun' ? '还没按双方生肖算：在上面选好男女双方的生肖，会避开冲刑双方的日子，结果可能会变。' : zang ? '还没按过世的人的生日、坟的坐山算：填了，结果可能会变。' : FOR_WHO.has(event) && whoAsk && unpicked ? '还没按人算：在上面「为谁办」选是谁去办，会避开冲他生肖的日子，结果可能会变。' /* 回归新发现 7 */ : jia.kids?.length && !leadBirth(jia) ? `「我家」只填了孩子；${eventLabel(event)}这类大人的事，填上大人的生日才按你家算，结果可能会变。` : '通用预告。填「我家」生日可按生肖重算。')}</small>
+                <small>{/* 第六轮 E-12：「分享人是按他家的情况挑的」上面分享卡已说，这里不再说；E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」 */}{tidy(kid ? `已按${kidName}的出生年算。` : kidGz ? `下面按链接里孩子的生肖（${kidName}）算；这里不知道孩子的生日，${KID_EVENTS.has(event) ? `${kidMark}前的日子也算在内；` : ''}你自己家的孩子，在「我家」填了生日再看。` : KID_EVENTS.has(event) ? (needKid && !snap && teaserData.top + teaserData.flat > 0 ? '' /* fix16 D-17：上一句「宝宝哪天出生？」已说要在「我家」加孩子的生日 */ : '还没填孩子的生日：这件事按孩子的出生年看，在「我家」加一个孩子就能算。') : COUPLE_EVENTS.has(event) && couple ? `已按${couple.bride && couple.groom ? '双方' : couple.groom ? `男方属${animalOf(couple.groom)}` : `女方属${animalOf(couple.bride!)}`}的生肖算${couple.bride && couple.groom ? '' : `（${couple.groom ? '女方' : '男方'}生肖没选）`}。` : zang || wangGz /* 第七轮 R7（k23）：丧事看的是过世的人，不说「已按蔡小姐的出生年算」 */ ? (wangGz ? `已按过世的人的出生年${fen && !FEN_NO_EV.has(event) ? '、坟的坐山' : ''}算。` : `还没按过世的人的生日${fen || FEN_NO_EV.has(event) ? '' : '、坟的坐山'}算：填了，结果可能会变。`) : zhu ? (needsHouse(event) ? `已按${placeLabel || '你家'}的情况算。` : `已按${jia.single ? (zhu.who?.[0] ?? '你') : zhu.nv ? /* fix16 B2-08b（r6·y3）：写是哪两位，不写「你家大人」 */ (zhu.who?.join('、') ?? '你家大人') : zhu.who?.[0] ?? '你'}${!jia.single && zhu.gz && !zhu.nv && zhu.who?.[0] ? `（属${animalOf(zhu.gz[1])}）` : ''}的出生年算${FOR_WHO.has(event) && otherGz ? '；要按另一位算，点上面「为谁办」' : '（这件事日子好坏只看人）'}。`) : event === 'dinghun' ? '还没按双方生肖算：在上面选好男女双方的生肖，会避开冲刑双方的日子，结果可能会变。' : zang ? '还没按过世的人的生日、坟的坐山算：填了，结果可能会变。' : FOR_WHO.has(event) && whoAsk && unpicked ? '还没按人算：在上面「为谁办」选是谁去办，会避开冲他生肖的日子，结果可能会变。' /* 回归新发现 7 */ : jia.kids?.length && !leadBirth(jia) ? `「我家」只填了孩子；${eventLabel(event)}这类大人的事，填上大人的生日才按你家算，结果可能会变。` : '通用预告。填「我家」生日可按生肖重算。')}</small>
               </p>
             )}
             {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
@@ -2695,7 +2697,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '你家', ev, shop, xphN = 0, f
   const living = !!ev && LIVING_EV.has(ev);
   const [jia] = useJia();
   // 第四轮 F-83：「只避开相冲」与下面列的合、空亡、禄、贵人对不上；第五轮 A-03、F-11：室内装修不看房子朝向
-  const head = ev && NO_SHAN.has(ev) ? '' /* 通读 C110：页头已说「不看房子朝向」 */ : xz.cls === '山重' ? '这件事主要看房子朝向，也看家里人的出生年' : xz.cls === '命重' ? '这件事主要看人的出生年' : xz.cls === '葬事' ? `丧葬只看这天和${owners.事主 === '过世的人' ? '过世的人' : '主祭的人'}是否正面相冲` : `这件事主要避开和${zhu?.gz && (!zhu.nv || zhu.nv === zhu.gz) ? owners.事主 ?? (jia.single ? '你' : '家里人') : '家里人'}相冲的日子，也看相合、空亡、禄、贵人`; // fix16 B3-03（k22）：只按一个人算的，不说「家里人」
+  const head = ev && NO_SHAN.has(ev) ? '' /* 通读 C110：页头已说「不看房子朝向」 */ : xz.cls === '山重' ? '这件事主要看房子朝向，也看家里人的出生年' : xz.cls === '命重' ? '这件事主要看人的出生年' : xz.cls === '葬事' ? `丧葬只看这天和${owners.事主 === '过世的人' ? '过世的人' : '主祭的人'}是否正面相冲` : `这件事主要避开和${zhu?.gz && (!zhu.nv || zhu.one) ? owners.事主 ?? (jia.single ? '你' : '家里人') : '家里人'}相冲的日子，也看相合、空亡、禄、贵人`; // fix16 B3-03（k22）：只按一个人算的，不说「家里人」
   // 第八轮 R5（z5）：「X不主事，留意即可」读着像说他不算数，和冲煞一句同一说法
   const p = (r: string) => shopWord(plainXz(r.replace(/^只提醒：日支(\S)冲亡命本命(\S)（(.+)）$/, (_x, _d: string, m: string, t: string) => `这天冲过世的人的生肖（属${animalOf(m)}）：${t}`) /* 第八轮 R11-1（z9）：原文没翻成白话就露出来 */, jia.single, xz.cls === '葬事', owners), shop).replace(/：[^：；（]{1,10}?不主事，留意即可/g, '：当天留意即可');
   const all = [...xz.veto, ...xz.minor, ...xz.good, ...xz.notes];
@@ -2714,7 +2716,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '你家', ev, shop, xphN = 0, f
   // 第四轮 F-19（k10）：这件事按主事人看，另一位被冲也写出来（只提醒，不改等级）
   const dz = j?.ganzhi?.[1];
   // 第六轮：一个人（女）gz、nv 是同一个人，不算「另一位」
-  const nz = zhu?.nv && zhu.nv !== zhu.gz ? zhu.nv[1] : undefined;
+  const nz = zhu?.nv && !zhu.one ? zhu.nv[1] : undefined; // D-0036 第 3 条
   const otherChong = dz && nz && '子丑寅卯辰巳午未申酉戌亥'.indexOf(dz) === ('子丑寅卯辰巳午未申酉戌亥'.indexOf(nz) + 6) % 12 && !all.some((r) => r.includes(`冲`) && r.includes(nz)) ? `这天${j && zhu?.nv && tkdc(j.ganzhi, zhu.nv) ? `正冲${owners[nz] ?? '另一位'}（${zhu.nv}年生，属${animalOf(nz)}）` /* 第十轮回归 g1：和结论同一说法（正冲照写） */ : `和${withShu(owners[nz] ?? '另一位', animalOf(nz))}的生肖相冲`}；这件事按${zhu?.who?.[0] ?? '主事的人'}看，不因此降等，在意的可以另挑` : '';
   // fix16 D-18（x19）：宝宝的事，这天的天干克孩子出生年的天干，日子这段也说一句（时辰里「能调和这天克孩子的不利」不再是第一次提到）；只提醒，不改等级
   const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };

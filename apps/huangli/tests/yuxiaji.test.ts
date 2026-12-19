@@ -93,7 +93,9 @@ describe('黄历接口（server/almanac.ts）', () => {
     const day = answerFree('/api/almanac/day', new URLSearchParams('d=2027-02-06'));
     expect(day.status).toBe(200);
     expect(day.body).toMatchObject({ ganzhi: '丙辰', yearGanzhi: '丁未', festival: '春节', chong: '狗' });
-    expect(JSON.stringify(day.body)).not.toContain('《');
+    // D-0036 第 11 条：月忌小事不宜的书名（smallWhy）免费也给，其余不带出处
+    expect(JSON.stringify({ ...(day.body as object), smallWhy: undefined })).not.toContain('《');
+    expect(Object.values((day.body as { smallWhy?: Record<string, string[]> }).smallWhy ?? {}).flat().every((x) => /^《(玉匣记|鳌头通书|协纪辨方书|诹吉便览|臞仙肘后神枢|董公选择日要览|历学会通|剋择讲义)》$/.test(x) || !x.includes('《'))).toBe(true);
     const month = answerFree('/api/almanac/month', new URLSearchParams('m=2026-12'));
     const cells = (month.body as { cells: { date: string }[] }).cells;
     expect(cells.length % 7).toBe(0);

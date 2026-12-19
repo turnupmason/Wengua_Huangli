@@ -29,7 +29,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
 describe('B3-03 理发 12/27 一个人：小标题与「另有几处小不利」', () => {
   it('只按一个人算的不说「和家里人相冲」；第一行数的是「✕ 不利」里真列出的（不数排序参考、不碍事的黑道日）', () => {
     const s = src('src/ui/PickView.tsx');
-    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.nv === zhu\.gz\)/);
+    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.one\)/); // D-0036 第 3 条：一个人按「我家」单身认，不再 gz 等于 nv
     expect(s).toMatch(/bad: isGood\(j\) \? \(plain\?\.bad \?\? \[\]\)\.filter\(\(r\) => !r\.startsWith\('排序参考'\) && !\/\^这天是黑道日\/\.test\(r\)\)\.length/);
   });
 });

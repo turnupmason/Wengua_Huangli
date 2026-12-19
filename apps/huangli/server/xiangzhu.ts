@@ -526,8 +526,8 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
   if (rk) r.rank = rk;
   // 1.31.0（D-0027 第 5 条）：安床填了女主人生年的，接六十女逐日判语（同婚嫁，只提醒）
   // 第八轮 R13-3（z10）：六十女讲的是女命婚嫁（夫星、反目、天嗣……），一个人（女）安床不看
-  // shortcut: 一个人（女）时「我家」发来的 gz、nv 是同一个干支，按此认；夫妻同年同干支的也会被当成一个人，要分得清得在 Zhu 里另带「一个人」
-  if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv) && zhu.nv !== zhu.gz) r.notes.push(...nvNotes(f, zhu.nv));
+  // D-0036 第 3 条：一个人按「我家」那一套是不是单身认（zhu.one），不再拿 gz 等于 nv 认——夫妻同年同干支的仍是两个人，照看六十女
+  if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv) && !zhu.one) r.notes.push(...nvNotes(f, zhu.nv));
   return r;
 }
 

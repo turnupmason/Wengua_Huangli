@@ -165,7 +165,8 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fillHehun();
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await new Promise((r) => setTimeout(r, 300));
-    expect(calls.filter((c) => c.includes('/api/almanac'))).toEqual([]);
+    // D-0036 第 15 条：免费只取免费的选日子预告（最近能办的月份），不取会员接口
+    expect(calls.filter((c) => c.includes('/api/almanac') && !c.includes('/api/almanac/teaser'))).toEqual([]);
     unmount();
     render(<Tools id="hehun" />);
     fillHehun();

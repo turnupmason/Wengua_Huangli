@@ -1266,7 +1266,7 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
           <li key={h.zhi}>
             <p className="zl-hhead">
               <b>{tidy([h.zhi, "时"])}</b>
-              <span>{jieTag(h) && h.zhi === '子' ? '前一天23–1 点' : h.range}</span>
+              <span>{jieTag(h) && h.zhi === '子' ? '前一天 23–1 点' : h.range}</span>
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{tidy(jieTag(h))}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
