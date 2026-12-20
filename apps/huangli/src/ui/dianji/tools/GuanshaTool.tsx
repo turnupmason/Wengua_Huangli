@@ -85,12 +85,14 @@ export default function GuanshaTool() {
   };
   useReplay(run);
   const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
-  const who = ran?.name || '孩子';
+  // 第九轮 T7（z1-T4）：填的是大人的生日（16 岁以上、不是从「我家」点的孩子），不说「照常带孩子」
+  const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
+  const who = ran?.name || (grown ? '这个生日' : '孩子');
   const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
   return (
     <div className="dj-tool">
       <Form
-        title="小儿关煞"
+        title="孩子的生辰"
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -107,7 +109,7 @@ export default function GuanshaTool() {
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
-      <Live say={res ? head : ''} />
+      <Live say={res ? '关煞已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (
           <>
@@ -116,7 +118,7 @@ export default function GuanshaTool() {
               tone="ping"
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
-              say={tidy(hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
+              say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
               rows={[
                 ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
               ]}

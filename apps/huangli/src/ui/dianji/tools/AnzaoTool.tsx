@@ -61,7 +61,7 @@ export default function AnzaoTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="安灶方位"
+        title="房子朝向和女主人"
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}

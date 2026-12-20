@@ -7,7 +7,9 @@ import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, Basis, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { isLichunDay, useJia, yearGz } from '../../../services/jia';
+import { isLichunDay, jiaNames, useJia, yearGz } from '../../../services/jia';
+import { fetchLeaf } from '../../../services/api';
+import type { ZongTier } from '../../../domain/almanacShared';
 import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 
 type F = { who: string; birth: string; time: string; exam: string };
@@ -21,24 +23,41 @@ export default function WenchangTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
-  const k0 = kids.length === 1 ? kids[0] : undefined;
+  // 第九轮 T6（v9-B3）：「我家」里的大人也能一键带入（只有本人时原来只能手输）
+  const [n0, n1] = jiaNames(jia);
+  const adults = [...(jia.single ? (jia.birth || jia.nvBirth ? [{ name: n0, birth: (jia.birth || jia.nvBirth)!, time: jia.birth ? jia.time : jia.nvTime }] : []) : [
+    ...(jia.birth ? [{ name: n0, birth: jia.birth, time: jia.time }] : []),
+    ...(jia.nvBirth ? [{ name: n1, birth: jia.nvBirth, time: jia.nvTime }] : []),
+  ])].filter((x) => x.birth <= now.date);
+  const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
+  const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
   const [form, setForm] = useDraft<F>('wenchang', useSaved<F>() ?? { who: k0?.name ?? '', birth: k0?.birth ?? '', time: k0?.time ?? '', exam: '' }, JSON.stringify(kids));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);
+  // 第九轮 T6（z8-B3）：考试那天在「选日子 › 应试赴考」是几等（今日页同一套，免费可取）；取不到就不写
+  const [examTier, setExamTier] = useState<ZongTier | undefined>();
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const run = () => {
-    if (!form.birth || form.birth < '1901-01-01' || form.birth > now.date) {
+    // 第九轮 T6（x13-T7）：和起名一样能按预产期算（文昌位只看出生那年），不再说「生日不能晚于今天」
+    if (!form.birth || form.birth < '1901-01-01' || form.birth > '2099-12-31') {
       setRes(null);
-      return fail('birth', !form.birth ? '请先填学生的生日。' : form.birth > now.date ? '生日不能晚于今天，请再看一下。' : `生日请选 ${RANGE_SAY}。`);
+      return fail('birth', !form.birth ? '请先填学生的生日（还没出生的填预产期）。' : `生日请选 ${RANGE_SAY}。`);
     }
     if (form.exam && (form.exam < '1901-01-01' || form.exam > '2099-12-31')) {
       setRes(null);
       return fail('exam', `考试日子请选 ${RANGE_SAY}。`);
     }
+    // 第九轮 T6（z7-B5）：考试日子早于学生生日，多半填错了
+    if (form.exam && form.exam < form.birth) {
+      setRes(null);
+      return fail('exam', '考试日子早于学生的生日，请再看一下填的日子。');
+    }
     ok();
     setRan(form);
+    setExamTier(undefined);
+    if (form.exam) fetchLeaf(form.exam).then((l) => setExamTier(l.tiers?.kaoshi), () => {});
     setRes(wenchang(yearGz(form.birth, form.time)!, now.date, form.exam || undefined));
   };
   useReplay(run);
@@ -53,13 +72,13 @@ export default function WenchangTool() {
         lead="填学生的生日（「我家」里填了孩子的可以直接点），看书桌放哪一边、哪几天哪个钟点有好兆头；填了考试日子，顺便看看那天。"
         note="文昌位按学生出生那年定，立春前出生的算上一年。"
       >
-        {kids.length > 0 && (
+        {people.length > 0 && (
           <p className="alm-place-pick pro-wide">
-            哪个孩子：
-            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
+            {kids.length && !adults.length ? '哪个孩子：' : '用「我家」里谁的生日：'}
+            {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
           </p>
         )}
-        <Bad at={at('birth')}><label>学生生日（公历）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
+        <Bad at={at('birth')}><label>学生生日（公历）<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
         <Bad at={at('exam')}><label>考试日子（可空）<input type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />
@@ -73,11 +92,12 @@ export default function WenchangTool() {
           // 第八轮 P8（n2-B2 x5-B4）：文昌时辰落在夜里（亥、子、丑、寅，21 点到早 5 点）的，直说用不上，白天按日子办
           const night = '亥子丑寅'.includes(m.zhi);
           // 第八轮 P8（k16-B3 z1-T4）：不是从「我家」点的孩子、生日在 18 年前的，是考生自己，不叫「孩子」
-          const adult = !ran.who && ran.birth <= `${Number(now.date.slice(0, 4)) - 18}${now.date.slice(4)}`;
+          const adult = !kids.some((k) => k.name === ran.who && k.birth === ran.birth) && ran.birth <= `${Number(now.date.slice(0, 4)) - 18}${now.date.slice(4)}`;
           const kidWord = adult ? '考生' : '孩子';
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
+              {ran.birth > now.date && <p className="dj-scope">{tidy(`${who}还没出生，按预产期（${ran.birth.slice(0, 4)}年）算；立春前后出生属相会差一年，生了以后按真实生日再看一次。`)}</p>}
               {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；在「我家」填上出生时刻会更准。`)}</p>}
               <Answer
                 tone="ji"
@@ -86,7 +106,7 @@ export default function WenchangTool() {
                 rows={[
                   ['挑日子', <><Keep>{days.map((date) => md(date, year)).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', night ? <>{`${ZHI_HOUR[m.zhi]}（${m.zhi}时）`}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
-                  ...(exam ? [['考试那天', examOk ? <>{`${md(exam.date, year)}正是文昌日`}<small>{tidy(`逢「${m.zhi}」的好兆头日子，安心去考`)}</small></> : <>{`${md(exam.date, year)}是平常日子`}<small>{tidy("不是文昌日也不要紧，照常发挥就好")}</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}${examTier ? `；「选日子 › 应试赴考」这天是「${examTier}」` : ''}；考试日子是学校定的，照常去考`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a></small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo

@@ -147,7 +147,7 @@ describe('第 13 点：「动土装修」拆成「室内装修」（只看日子
     for (const d of eventMonth('2027-03', 'zhuangxiu', undefined, zhu).days) expect(d.zonghe!.xz?.veto.concat(d.zonghe!.xz?.minor ?? []).filter((x) => x.includes('房子')) ?? [], d.date).toEqual([]);
   });
   it('搜索：装修、刷墙到室内装修；破土、打地基到破土动工；旧名「动土装修」两件都给', () => {
-    expect(searchEvents('刷墙').hits.map((h) => h.id)).toEqual(['zhuangxiu']);
+    expect(searchEvents('刷墙').hits.map((h) => h.id)).toEqual(['nibi', 'zhuangxiu']);
     expect(searchEvents('破土').hits.map((h) => h.id)).toEqual(['dongtu', 'pochou']);
     expect(searchEvents('破土').hits[0].note).toContain('墓地开挖');
     expect(searchEvents('墓地破土').hits.map((h) => h.id)).toEqual(['pochou']);

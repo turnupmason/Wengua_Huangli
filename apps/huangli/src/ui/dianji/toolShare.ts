@@ -35,7 +35,8 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   const rows = noWidow(wrapLine(measure, text, width));
   if (rows.length > maxRows) {
     rows.length = maxRows;
-    rows[maxRows - 1] = `${rows[maxRows - 1].slice(0, -1)}…`;
+    // 第九轮 T7（z13-A11）：截断不落在英文单词、数字中间（「打c…」）
+    rows[maxRows - 1] = `${rows[maxRows - 1].slice(0, -1).replace(/(?<=[^A-Za-z0-9])[A-Za-z0-9]+$/, '')}…`;
   }
   return rows;
 }

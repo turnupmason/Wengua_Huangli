@@ -17,6 +17,8 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import './Fang.css';
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+/** 第九轮 T7（z12-T7、z13-A6）：简体同今日页叫冬月、腊月；繁体由字表换回十一月、十二月。 */
+const monSay = (i: number) => (i === 10 ? follow('冬月') : i === 11 ? follow('腊月') : MON[i]);
 const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', 'XIAO_HAN', 'LI_CHUN'];
 const JIE_SAY = (k: string) => ({ XIAO_HAN: '小寒', LI_CHUN: '立春' })[k] ?? k;
 const ymd = (s: { toYmd: () => string }) => s.toYmd();
@@ -192,7 +194,7 @@ export default function XiufangTool() {
             <option value="">不看月份，只看全年</option>
             {MON.map((name, i) => {
               const s = yOk ? monthSpan(yNum, i + 1) : undefined;
-              return <option key={name} value={String(i + 1)}>{s ? `${spanDates(s, Number(form.y)).join('到')}（老书叫${name}）` : name}</option>;
+              return <option key={name} value={String(i + 1)}>{s ? `${spanDates(s, Number(form.y)).join('到')}（老书叫${monSay(i)}）` : monSay(i)}</option>;
             })}
           </select>
         </label>
@@ -214,9 +216,10 @@ export default function XiufangTool() {
             {ZX.map((s) => <option key={s} value={s}>大门朝{menXiang(s).dir}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <label>动工的地方在房子前半边还是后半边（可空）<Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。</Hint>
-          <select value={form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
-            {WHERE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+        <label>动工的地方在房子前半边还是后半边（可空）<Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面「要动工的方位」选中宫。</Hint>
+          <select value={form.where === '中' && form.fang && form.fang !== '中' ? '' : form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
+            {/* 第九轮 T7（z14-A3）：上面已选了某一方（如东南一整方）时不给「屋中」，免得悄悄换成房子正中；要看正中在上面方位里选 */}
+            {WHERE.filter(([v]) => v !== '中' || !form.fang || form.fang === '中').map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </label>
       </Form>
@@ -256,7 +259,7 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${MON[res.m! - 1]}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo

@@ -8,15 +8,15 @@ import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTrie
 import { tidy } from '../tidy';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
-import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, zgRead, dreamLead, dreamSummary, dreamText, isTaiDream, matchDream, matchZhougong, notChinese, readable, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
+import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, zgRead, dreamLead, dreamSummary, dreamText, isTaiDream, matchDream, matchZhougong, notChinese, readable, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { shareCard, copyWords } from './toolShare';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
-import { AlmanacLocked, fetchBasis, fetchEvent, fetchZuoxiangTrial } from '../../services/api';
-import { plainXz, tierTrace, xzOwners } from '../../domain/plain';
+import { AlmanacLocked, fetchBasis, fetchEvent, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
+import { laoJi, leafSummary, plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { dayTags } from '../../domain/rank';
 import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine, xzShort } from '../../domain/share';
@@ -131,7 +131,8 @@ function DreamTool() {
   const shareLines = () => {
     // 第五轮 I-45：分享也带页面上的校注
     // 第八轮 P4：分享只带大字那句和意思对得上的几句，不带只沾一个字的（蛇咬人、他人送笔）
-    const zg = [...(main ? [main] : []), ...rowsZg].map((e) => `「${juOf(e)}」${zgPlain(e, baihua)}`).find((x) => !SCARY.test(x));
+    // 第九轮 T1（v13-B1、z13-A1）：只带大字那句和意思对得上的几句；凶句不进分享
+    const zg = [...(main ? [main] : []), ...rowsZg].filter((e) => e.jx !== '凶').map((e) => `「${juOf(e)}」${zgPlain(e, baihua)}`).find((x) => !SCARY.test(x));
     // 第十轮 I-28、第五轮 I-16：西方一句取页面上显示的那段（折起来的学派、性象征说法不带；借来的「情人」条不带，只带页面那句白话）
     const w = hits.find((d) => !borrowed.has(d.name));
     const west = w ? `西方解梦：梦见${w.name}，${westKeep(w).replace(/[。；].*$/, '')}` : borrowed.has('情人') ? '西方解梦：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : '';
@@ -166,23 +167,12 @@ function DreamTool() {
   /** 大字的吉凶（Todo、颜色跟它走，第八轮 P4 n1-B1：大字说凶，下面不说「好彩头」）。 */
   const leadJx = main ? main.jx : lead ? '两说' : jiN > xiongN ? '吉' : xiongN > jiN ? '凶' : '平';
   /** 大字下的三行：意思也对得上的句子；吉凶两说时列那几句。 */
-  const rowsZg = (lead?.kind === 'mixed' ? lead.pair : zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1)).filter((e) => !heavy(e) && e !== main).slice(0, 3);
+  // 第九轮 T1（k10-B5）：大字说「老书里没有对得上的整句」时，下面不再列句子（只对上次要东西的那句收进展开）
+  const rowsZg = (lead?.kind === 'mixed' ? lead.pair : lead?.kind === 'some' ? [] : zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1)).filter((e) => !heavy(e) && e !== main).slice(0, 3);
   const examples = DREAM_EXAMPLES.filter((w) => !q.includes(w) && !q.includes(w.replace(/^下/, ''))).slice(0, 4).join('、');
   /** 大字：最贴近的一句梦象＋白话，说得温和；凶句不上大字。 */
-  const dreamHead = () => {
-    if (main && !tai) {
-      const x = zgRead(main).xiang.replace(/者$/, '').replace(/^见/, ''); // 不出「梦见见先亡尊长」
-      const own = zgShort(main);
-      const short = [...own].length <= 9 && !/[，；]/.test(own);
-      return `梦见${x}：${main.jx === '凶' ? '旧说要留意，不必当真' : short ? own : main.jx === '吉' ? '老书说是好兆头' : '老书说是平常的梦'}`;
-    }
-    if (lead?.kind === 'mixed') return `梦见${lead.w}：老书有吉有凶`;
-    if (lead?.kind === 'some') return `老书对「${lead.w}」有几种说法`;
-    if (zgClose.length && !tai) return '这个梦：旧说偏凶，不必当真';
-    if (westHits[0]) return `梦见${westHits[0].name}：多和心事有关`;
-    if (borrowed.has('情人')) return '梦见旧情人：多和感情有关';
-    return '这个梦：换个写法再看';
-  };
+  // 第九轮 T1：大字的规则在 dream.ts dreamHeadline（只沾到字、只对上次要东西的不拿那个字当主角）
+  const dreamHead = () => dreamHeadline({ lead, tai, close: zgClose.length, west: westHits, qingren: borrowed.has('情人'), q, short: zgShort });
   const found = zgHits.length > 0 || hits.length > 0;
   // 第八轮 P4（w1-T2）：周公书没对上时先直说
   const dreamSay = () =>
@@ -191,13 +181,16 @@ function DreamTool() {
         : `写出梦里具体见到的东西，比如${examples}；也可以在下面按类别浏览。`;
   // 通读 A100：上面大字和三张卡已说的几句，下面不再逐字列一遍
   const topShown = new Set([...(main && !tai ? [main] : []), ...(tai ? [] : rowsZg)]);
-  const closeRest = zgClose.filter((e) => !heavy(e) && !topShown.has(e));
+  // 第九轮 T1（w3-B2、z11-A2）：意思对不上（盖掉对上的字还剩好几个字）的句子不算「还说了什么」，和只沾一个字的一起收起
+  const fitE = (e: ZhougongEntry) => (LEFT.get(e) ?? 9) <= 1;
+  const closeRest = zgClose.filter((e) => !heavy(e) && !topShown.has(e) && fitE(e));
+  const zgFar = [...zgClose.filter((e) => !heavy(e) && !topShown.has(e) && !fitE(e)), ...zgLoose];
   const heavyN = zgClose.filter(heavy).length;
   // 第八轮 P4（k6-B2 等 7 人）：不出「另外 0 句」；有没列出的才说几句，只剩收起的重句、只沾一个字的句子时照直说
-  const zgTitle = !zgClose.length ? `《周公解梦》只沾到一个字的 ${zgLoose.length} 句`
-    : !topShown.size ? `《周公解梦》最贴近的 ${zgClose.length} 句`
+  const zgTitle = !closeRest.length && !heavyN ? `《周公解梦》只沾到梦里字的 ${zgFar.length} 句`
+    : !topShown.size ? `《周公解梦》最贴近的 ${closeRest.length} 句`
       : closeRest.length ? `点开看《周公解梦》还说了什么（${closeRest.length} 句）`
-        : heavyN || zgLoose.length ? `点开看《周公解梦》收起的${heavyN ? '旧说' : ''}${heavyN && zgLoose.length ? '和' : ''}${zgLoose.length ? '只沾到一个字的句子' : ''}` : '';
+        : heavyN || zgFar.length ? `点开看《周公解梦》收起的${heavyN ? '旧说' : ''}${heavyN && zgFar.length ? '和' : ''}${zgFar.length ? '只沾到梦里字的句子' : ''}` : '';
   const zgMore = ready && zgHits.length > 0 && !!zgTitle && (
     <More title={zgTitle}>
       <p>{tidy('旧时民间梦书，一句七个字：前半是梦里的景象，后半是它预示的事。书是写给男人看的，说到「妻妾」的，可以当作伴侣、家人。')}</p>
@@ -210,13 +203,13 @@ function DreamTool() {
           <ul className="dj-cards">{zgClose.filter(heavy).map(zgLi)}</ul>
         </details>
       )}
-      {zgLoose.length > 0 && (
-        zgClose.length ? (
+      {zgFar.length > 0 && (
+        closeRest.length || heavyN ? (
           <details className="dj-about">
-            <summary>{tidy(["只沾到梦里一个字的 ", zgLoose.length, " 句（说的是别的情景），点开看"])}</summary>
-            <ul className="dj-cards">{zgLoose.map(zgLi)}</ul>
+            <summary>{tidy(["只沾到梦里字的 ", zgFar.length, " 句（说的是别的情景），点开看"])}</summary>
+            <ul className="dj-cards">{zgFar.map(zgLi)}</ul>
           </details>
-        ) : <ul className="dj-cards">{zgLoose.map(zgLi)}</ul>
+        ) : <ul className="dj-cards">{zgFar.map(zgLi)}</ul>
       )}
     </More>
   );
@@ -288,7 +281,7 @@ function DreamTool() {
             )}
             {found && (
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '解梦', big: ran.length > 16 ? `${ran.slice(0, 15)}…` : ran, lines: shareLines(), file: '解梦' })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '解梦', big: ran /* 第九轮 T7（z13-A11）：折两行、放不下才省略，不在英文单词中间截 */, lines: shareLines(), file: '解梦', qr: { url: `${location.origin}${location.pathname}#/tuisuan/jiemeng`, caption: '扫码自己解一解' } /* z13-U2 */ })}>分享图片</button>
                 <button type="button" onClick={async () => setShared(await copyWords(['解梦（问卦•黄历）', `梦：${ran}`, ...shareLines(), '（传统说法，只作民俗文化参考）', `${location.origin}${location.pathname}#/tuisuan/jiemeng`].join('\n')))}>复制文字</button>
                 {shared && <span role="status">{shared}</span>}
               </div>
@@ -365,6 +358,14 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
   );
 }
 
+/** 《董公选择日要览》这天的好坏：按它标的等级（标题冒号后）算，好等级而书里又说「要谨慎」的算平常（第九轮 T2，z12-B1）。 */
+export function dongScore(dong: BookEntry | undefined): -1 | 0 | 1 {
+  if (!dong) return 0;
+  const lv = dong.title.slice(dong.title.indexOf('：') + 1);
+  if (/^(上吉|大吉|吉|次吉|又次吉|小吉|可用|小用)$/.test(lv)) return /要谨慎/.test(dong.plain) ? 0 : 1;
+  if (/^(平|未标吉凶|按日干支分别论断)$/.test(lv)) return 0;
+  return -1;
+}
 /** 节令里的月相，白话。 */
 const MOON_SAY: Record<string, string> = { 朔日: '初一（新月）', 望日: '满月', 上弦: '上弦月', 下弦: '下弦月' };
 /** 常办的事：古书叫法 → 今天的说法（要点、大字里用）。 */
@@ -374,6 +375,8 @@ function DayTool() {
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [more, setMore] = useState<BookEntry[]>([]);
+  // 第九轮 T2（z15-B3、z12-B1）：同一天今日页的宜忌（杨公忌、月忌、诸事不宜），总评先跟它走；取不到就只按古书说
+  const [leaf, setLeaf] = useState<AlmanacLeafData | null>(null);
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
@@ -388,7 +391,8 @@ function DayTool() {
     setRes(null);
     setRan(date);
     try {
-      const t = await loadBookTables([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES]);
+      const [t, lf] = await Promise.all([loadBookTables([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES]), fetchLeaf(date).catch(() => null)]);
+      setLeaf(lf && lf.date === date ? lf : null);
       const p = split(date, '12:00');
       try {
         setMore(dayMore(p.y, p.m, p.d, t));
@@ -419,12 +423,21 @@ function DayTool() {
           const yi0 = yi.find((x) => YI_COMMON.includes(x));
           const bigBad = !!qin && /逢「暗金」|为「伏断」/.test(qin.plain);
           // 2026-12-16 改版：几部书合起来说这天偏好偏坏——董公吉凶为主，诹吉「诸事不宜」、禽星大忌各减一分
-          const dongV = !dong ? 0 : /不好|谨慎/.test(dong.plain) ? -1 : /很好|还可以/.test(dong.plain) ? 1 : 0;
-          const score = dongV - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
+          // 第九轮 T2（z12-B1）：董公好坏按它标的等级算；「次吉」但书里又说「要谨慎」的算平常（原来按白话里有「谨慎」两字就算「说不好」，和「单书判断：次吉」并排打架）
+          const dongV = dongScore(dong);
+          // 第九轮 T2（z15-B3）：今日页这天逢杨公忌、月忌或诸事不宜的，总评先说诸事不宜（和今日页同一结论），古书说好的只作一部书的说法
+          const lao = leaf ? laoJi(leaf.ji) : '';
+          const allBad = !!leaf && (!!lao || leaf.ji.includes('诸事不宜'));
+          const score = allBad ? -1 : dongV - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
           const tone = score < 0 ? 'xiong' : score > 0 ? 'ji' : 'ping';
-          const kind = tone === 'xiong' ? '偏凶的日子' : tone === 'ji' ? '不错的日子' : '平常日子';
+          const kind = allBad ? '' : tone === 'xiong' ? '偏凶的日子' : tone === 'ji' ? '不错的日子' : '平常日子';
+          const leafGood = leaf && !allBad ? leafSummary(leaf.huangHei, leaf.yi, leaf.ji).good : null;
           // 2026-12-16 第二轮：say 只说为什么是这个结论；各书说什么在下面几行，不重复
-          const why = [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && (dongV > 0 ? '《禽星易见》却说是大忌日' : '又逢《禽星易见》说的大忌日')].filter(Boolean).join('，');
+          const why = allBad
+            ? [`黄历上这天${lao ? `逢${lao}` : '诸事不宜'}，和今日页的结论一样`, dongV > 0 && '《董公选择日要览》一部书说好，只作参考'].filter(Boolean).join('；')
+            : [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && (dongV > 0 ? '《禽星易见》却说是大忌日' : '又逢《禽星易见》说的大忌日'),
+              // 和今日页的结论相反时明说这里只是古书各自的说法
+              leafGood === true && tone === 'xiong' && '这是几部古书各自的说法，今日页按黄历合看说这天不错', leafGood === false && tone === 'ji' && '这是几部古书各自的说法，今日页按黄历合看说这天不算吉日'].filter(Boolean).join('，');
           const hou = houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = more.filter((e) => e.book === '节令与月相').flatMap((e) => e.title.split('、')).map((t) => MOON_SAY[t] ?? t);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
@@ -437,11 +450,13 @@ function DayTool() {
               {res.length > 0 && <Spend input={ran} />}
               <Answer
                 tone={tone}
-                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日总评：${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : zj && !yi.length ? '，诸事不宜' : ''}`}
+                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日总评：${allBad ? `${lao ? `逢${lao}，` : ''}诸事不宜` : `${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : zj && !yi.length ? '，诸事不宜' : ''}`}`}
                 say={tidy(`${why ? `${why}。` : ''}${tone === 'xiong' ? '能改期的大事换一天办；上班、出门这些平常事照常。' : tone === 'ji' ? '想办的小事可以放在这天。' : '平常的事照常办。'}`)}
                 rows={[
-                  ...(dong ? [['单书判断', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy("《董公选择日要览》")}</small></>] as [string, ReactNode]] : []),
-                  ...(zj ? [['适合做', <>{yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}<small>{tidy(tone === 'xiong' && yi.length ? '《诹吉便览》这样说；别的书说这天不好，大事还是换一天' : yi.length ? '《诹吉便览》一部书的说法；动土、搬家这类大事以「选日子」的结论为准' /* 第八轮 P11（x4-B5）：今日页同一天可能忌破土 */ : '《诹吉便览》')}</small></>] as [string, ReactNode]] : []),
+                  // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
+                  ...(dong ? [['《董公》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy(`《董公选择日要览》一部书对这天的判断${dongV === 0 && /要谨慎/.test(dong.plain) ? '，书里又说要谨慎' : ''}`)}</small></>] as [string, ReactNode]] : []),
+                  // v9-B2、v10-B4：总评偏凶、诸事不宜的，不列「适合做」
+                  ...(zj && (tone !== 'xiong' || !yi.length) ? [['《诹吉便览》', <>{yi.length ? `宜${yiShow.join('、')}${yi.length > yiShow.length ? '等' : ''}` : '诸事不宜'}<small>{tidy(yi.length ? '《诹吉便览》一部书的说法；动土、搬家这类大事以「选日子」的结论为准' /* 第八轮 P11（x4-B5）：今日页同一天可能忌破土 */ : '《诹吉便览》说这天诸事不宜')}</small></>] as [string, ReactNode]] : []),
                   ...(qin ? [['大忌日', bigBad ? <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》：书里说诸事不宜，大事换一天") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></> : <>不是<small>{tidy("《禽星易见》说的两种大忌日（暗金、伏断）都不逢")}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
                   ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
@@ -527,6 +542,8 @@ function ZuoqiTool() {
   const week = (d: string) => `星期${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
   // 第六轮 I-18（D-0023 第 17 点）：排好的日期能复制、做成图发家族群；带农历
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
+  // 第九轮 T7（x9-RUI1）：图上一行放得下：和过世同一年的不写年份，括号里不写「农历」两字（大字下已写农历）
+  const imgLines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${x.date.slice(0, 4) === ran?.slice(0, 4) ? cnDate(x.date).slice(5) : cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）${x.note ? `，${x.note}` : ''}`);
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="填过世的日子，排出头七到七七、百日和周年。">
@@ -577,7 +594,7 @@ function ZuoqiTool() {
                     </table>
                   </div>
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
-                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who} · ` : ''}过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
+                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)} · 过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
                     <button type="button" onClick={async () => setShared(await exportDates(res, who))}>导出日历</button>
                     {shared && <span role="status">{shared}</span>}
@@ -966,11 +983,17 @@ function ZuoxiangTool() {
         const good = isGood(j);
         const hl = hoursLine(hours, ban, win)?.replace(/^好时辰：/, '');
         const fam = [...(xz?.veto ?? []), ...(xz?.minor ?? []), ...(xz?.good ?? [])][0];
-        const famSay = xz?.veto.length ? '有一条不合' : xz?.minor.length ? '有一点不合' : xz?.good.length ? '相合' : hasBirth ? '没有冲克' : '没填生日';
+        // 第九轮 T6（k13-T4）：说清是年、月还是当天这一层（「今年有一点不合」和月表「这天相合」不打架）
+        const layer = (x: string) => (/今年|太岁|五黄|年克|阴府/.test(x) ? '今年' : /月建/.test(x) ? '这个月' : '这天');
+        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}有一条不合` : xz?.minor.length ? `${layer(xz.minor[0])}有一点不合${layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天') ? '，这天本身相合' : ''}` : xz?.good.length ? '相合' : hasBirth ? '没有冲克' : '没填生日';
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
-        const why = xz?.veto.length ? '有一条和你家不合，这天最多算凶' : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
+        // 第九轮 T6（z11-T2、v10-B3）：说是哪一条不合（和选日子同一短句）；本身已是大凶的不说「最多算凶」
+        const vetoShort = xz?.veto.length ? xzShort(xz.veto[0]) || '有一条和你家不合' : '';
+        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoShort.replace(/^有一条/, '还有一条')}` : `${vetoShort}，所以只算凶`) : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
+        const people = zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia));
+        const whoSay = !hasBirth ? '没填生日，只按大门朝向看。' : `按${people.replace(/，/g, '、')}${ran.birth && ran.birth !== (leadBirth(jia) ?? '') ? '（生日是这里填的）' : `（生日取自「我家」${jia.name ? `的「${jia.name}」` : ''}）`}算。`;
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
         const lvTone = lv === '上吉' || lv === '次吉' ? 'ji' : xiongH(lv) ? 'xiong' : 'ping';
         return (
@@ -979,12 +1002,13 @@ function ZuoxiangTool() {
             <Answer
               tone={lvTone}
               head={`${md(ran.date).replace(/（.*$/, '')}：${lv}${good && recH[0] ? `，${recH[0].zhi}时最好` : ''}`}
-              say={tidy(`这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${why}。` : ''}${evNote}`)}
+              // 第九轮 T6（v14-B2、v13-B5）：结果头一句写明按谁的出生年算（生日从「我家」当前一套带入，也可能是手填的）
+              say={tidy(`${whoSay}这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${why}。` : ''}${evNote}`)}
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}<small>{tidy(same ? `和「${plName}」的资料一致` : places.length ? '改过生日或朝向，和「选日子」里按「我家」挑的不一定一样' : hasBirth ? '' : '没填生日，只看大门朝向')}</small></>],
                 ['和你家', <>{famSay}{fam ? <small>{tidy(noJuan(plainXz(fam, solo, false, ow)))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
                 ...(h ? [['你填的时辰', <>{`${span.zhi}时（${ZHI_HOUR[span.zhi] ?? ''}）：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || '和你家没有特别的冲合'}`)}</small></>] as [string, ReactNode]] : []),
-                ...(hl ? [['好时辰', <>{nwList(hl.split('、'))}{!isGood(j) && <small>{tidy("这天不宜办这件事，不得不这天办时参考")}</small>}</>] as [string, ReactNode]] : []),
+                ...(hl ? [['好时辰', <>{nwList(hl.split('、'))}{!isGood(j) ? <small>{tidy("这天不宜办这件事，不得不这天办时参考")}</small> : recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
               ]}
             />
             <Todo
@@ -1271,6 +1295,8 @@ export function trialNote(id: string, used: boolean, saved: boolean, runLabel: s
   if (DAILY_TOOLS.has(id)) return used ? (fresh ? '这是今天免费的 1 次，明天还能再解。开通会员可以随时解。' : `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次。开通会员可以随时解。`) : '解梦每天可以免费用 1 次，解出结果才算用掉。开通会员可以随时解。';
   if (!used && toolRetry(id)) return `免费的第 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
   // 第八轮 S12（k19、x11）：做七排期免费能排 2 次（填错能改一次，fix16 E-22），开头就说 2 次，不说「1 次」
+  // 第九轮 T4（z1-B2 等 7 人）：刚算完的不说「已经用过了，下面是那次……」
+  if (used && fresh) return RETRY_TOOLS.has(id) ? '这一项免费的 2 次都排过了，结果留在本机，回来还能看。开通会员可以不限次数地算。' : '这是这一项免费的 1 次，结果留在本机，回来还能看。开通会员可以不限次数地算。';
   return used ? `这一项的免费${RETRY_TOOLS.has(id) ? ' 2 次' : ' 1 次'}已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}。开通会员可以不限次数地算。` : RETRY_TOOLS.has(id) ? '这一项免费可以排 2 次（日子填错了能改好再排一次），算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。' : '这一项可以免费用 1 次，算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。';
 }
 

@@ -63,7 +63,7 @@ export default function YingqinTool() {
         </label></Bad>
         <Bad at={at('date')}><label>婚期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
       </Form>
-      <Live say={res ? `新娘上下车面朝${res.jiao}` : ''} />
+      <Live say={res ? '迎亲方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
           const tb = res.taibai;

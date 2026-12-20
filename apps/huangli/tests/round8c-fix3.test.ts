@@ -63,14 +63,14 @@ describe('G1：做寿材的「寿命建破魁罡年」说白话', () => {
 describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 属虎、女 2000 属龙）', () => {
   const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
   const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-18');
-  it('书上大利月排到 2032，最近能办的在 2027', () => {
-    expect(r.plan.bestAt[0] >= '2030').toBe(true);
-    expect(r.plan.soonAt[0].startsWith('2027')).toBe(true);
+  // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明合婚书说这年不宜、选日子照常定等级）
+  it('书上大利月不跳过婚凶年：2027 年就有', () => {
+    expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
+    expect(r.plan.best[0]).toContain('合婚书说这一年不宜，选日子照常定等级');
   });
-  it('分享（还没一天天核对时）先说最近能办的，再说大利月', () => {
+  it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
-    expect(w[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/);
-    expect(w[1]).toMatch(/大利月/);
+    expect(w[0]).toMatch(/^按《八字合婚》女方生肖的大利月（未一天天核对）：2027年/);
   });
   it('页面免费那张表也先列最近能办的（D-0036 第 15 条：核对过的月份；取不到时 p.soon）', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.\(near !== undefined \? nearRow : p\.soon\.map/);

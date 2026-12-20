@@ -217,7 +217,8 @@ describe('pick#14、#15（R11-8、x20-W5、x20-RT4）：做七导出文件名、
     expect(t).toMatch(/做七排期\.ics/);
     expect(t).toMatch(/<label>称呼（选填）<input type="text"/);
     expect(t).toMatch(/\{ran !== date && <ZhDate value=\{date\} \/>/);
-    expect(t).toMatch(/big: `\$\{who \? `\$\{who\} · ` : ''\}过世/);
+    // 第九轮 T7（x9-RUI1）：称呼后用「：」，两行时在这里断，不从年份中间断
+    expect(t).toMatch(/big: `\$\{who \? `\$\{who\}：` : ''\}过世/);
   });
 });
 
