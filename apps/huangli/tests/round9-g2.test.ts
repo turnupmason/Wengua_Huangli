@@ -58,7 +58,7 @@ describe('X2 规则变化说明', () => {
     expect(all.length).toBeGreaterThan(0);
     expect(all.join('\n')).not.toMatch(/排在同样等级的后面|排在后面|只给家里有孕妇|不看家里的情况时/);
     const g = ruleChangeOf('zhuangxiu', '2027-03-06', undefined, { gz: '甲子' });
-    if (g) expect(g.say).toMatch(/^2026 年 12 月黄历更新后，这天不按你家算时从/);
+    if (g) expect(g.say).toMatch(/^(2026 年 12 月黄历更新后，这天不按你家算时从|这天不按你家算时在 12 月)/); // D-0037 Q6：几次更新的合成一句
   });
   it('详情里收进「这天和以前不一样？」折叠', () => {
     expect(pick).toMatch(/<Shut t="这天和以前不一样？" \/>/);
@@ -82,9 +82,9 @@ describe('X5 退一步的时辰', () => {
 describe('X7 同级排后合在一起数（F08 B、D-0024 第 7 条）', () => {
   // z7：以阿芳为主（gz 丈夫甲戌、nv 阿芳丙子），家有孕妇，安床 2027-01：1/1 正冲老公，原来因「没碰上胎神」排第一
   const days = eventMonth('2027-01', 'anchuang', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days as AlmanacJudgedData[];
-  it('冲夫妻那天不再压过日胎神那天当本月最好；卡上不说「要留意的事更少」', () => {
+  it('D-0037 Q2 B：日胎神那天跨档排后，冲夫妻（同级排后）的 1/1 当本月最好；卡上不说「要留意的事更少」', () => {
     const r = rankMonth(days, true, taishenPrefer('anchuang'), { owners: { 戌: '老公', 子: '阿芳' } });
-    expect(r.best[0].date).not.toBe('2027-01-01');
+    expect(r.best[0].date).toBe('2027-01-01'); // 原断言「不是 1/1」（F08 B 时日胎神同级排后）
     expect(r.lead ?? '').not.toMatch(/要留意的事更少/);
   });
   it('宝宝的事：除夕这类俗忌日有别的日子时不当第一张', () => {

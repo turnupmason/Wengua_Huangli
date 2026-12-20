@@ -13,7 +13,8 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { shiftMonth } from './selection';
 import { plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
@@ -326,7 +327,9 @@ export const coupleOf = (c?: Couple | null): Couple | null =>
 /** 开业开店日课进去勾要哪几项（D-0023 第 20 点），建房安葬同；宝宝日课默认家用版（第六轮 G-49：多是家里自己用）。 */
 export function newCommission(type: KeTypeId, from: string, now = new Date()): Commission {
   const id = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`; // 委托编号只用数字（2026-12-16 创始人「不要用英文」；原「K20261216-CXUW」）
-  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from, months: 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'zaozang' || type === 'sangshi' ? { fen: null, wangRole: '亡者' as const } : {}) }; // 第七轮 pr5 x7、x9、x1：宝宝日课也不默认勾家用版（六种一致）；core4 C10：建房安葬新建默认「亡者」
+  // D-0037 Q11 C：婚嫁先问婚期大概几月，默认从下个月起看 6 个月（本月看两个月常常婚期就在后天，纳采、安床排不下）
+  const wed = type === 'marriage';
+  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from: wed ? shiftMonth(from, 1) : from, months: wed ? 6 : 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'zaozang' || type === 'sangshi' ? { fen: null, wangRole: '亡者' as const } : {}) }; // 第七轮 pr5 x7、x9、x1：宝宝日课也不默认勾家用版（六种一致）；core4 C10：建房安葬新建默认「亡者」
 }
 
 /** 这份委托实际要收集的资料（只问会影响推算的）。 */
@@ -1078,15 +1081,17 @@ export const lateDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.so
  * 先次吉以上、再平，同一档按日期先后；交节当天只有交节以后才能用（或没有能用时辰）的排最后。丧事（nearOnly）只按日期，等级照标。
  */
 /** today：入殓、出殡离今天三天以内的俗忌日不让（第八轮 F16，服务器给 d.soon；almanacShared nearFirst），由页面传当天。 */
-export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'> & { soon?: number }>(days: T[], nearOnly = false, push = true, today?: string): T[] {
+/** jump：跨档排后（D-0037 Q1、Q2；almanacShared jumpBand）——这一档里不跨档的排完，才轮到它；丧事（nearOnly）不用。 */
+export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'> & { soon?: number }>(days: T[], nearOnly = false, push = true, today?: string, jump?: (d: T) => number): T[] {
   const band = (d: T) => (lateDay(d) ? 2 : nearOnly || TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
+  if (jump && !nearOnly) return jumpBand(nearOrder(days, false, push, today), band, jump, 1);
   const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // 1.27.0（D-0023 第 6、11 点）：丧事冲过世的人、俗忌日（除夕初一、辰日）有别的日子时不当第一张（同选日子 nearFirst）
   // 第七轮 k10、x9：按前一件挑的（嫁娶跟纳采）也一样——俗忌日（中元、鬼月）有别的日子时不当第一张，列表第一张和「最近的好日子」卡是同一天（同 rank.ts rankMonth byDate）；
   // 宝宝日课（push=false）同选日子满月酒（rank.ts kidOrder）只按远近，不因鬼月往后推
   if (!push) return sorted;
   const first = sorted.filter((d) => band(d) === 0);
-  const out = [...nearFirst(first, today), ...sorted.filter((d) => band(d) !== 0)];
+  const out = [...nearFirst(first, today, nearOnly), ...sorted.filter((d) => band(d) !== 0)];
   // 第八轮 F06 B（n1-B2、z6、z7、z8）：除夕、正月初一有别的能用的日子时不当第一张，就算只有它是次吉（丧事照 nearFirst，不在这里让）
   const k = nearOnly ? -1 : out.findIndex((d) => !newYearDay(d.date) && band(d) < 2);
   return k > 0 && newYearDay(out[0].date) ? [out[k], ...out.slice(0, k), ...out.slice(k + 1)] : out;
@@ -1120,18 +1125,19 @@ export const benmingWho = (c: Commission, itemId: string, ganzhi: string): strin
  * 婚嫁的安床按婚期往前挑（第七轮 x8、k7、k11：安床原跟着纳采排，婚期一往后，安床就离婚期几十上百天）：
  * 先次吉以上、再平，同一档离婚期近的在前；交节当天只有夜里能用的排最后；俗忌日有别的日子时不当第一张（同 nearOrder）。
  */
-export function backOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[]): T[] {
+export function backOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], jump?: (d: T) => number): T[] {
   const band = (d: T) => (lateDay(d) ? 2 : TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
   const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const i = sorted.findIndex((d) => band(d) === band(sorted[0]) && !sujiDay(d.cautions));
-  return i > 0 && band(sorted[i]) === band(sorted[0]) ? [sorted[i], ...sorted.slice(0, i), ...sorted.slice(i + 1)] : sorted;
+  const out = i > 0 && band(sorted[i]) === band(sorted[0]) ? [sorted[i], ...sorted.slice(0, i), ...sorted.slice(i + 1)] : sorted;
+  return jump ? jumpBand(out, band, jump, 1) : out;
 }
 /**
  * 安床按婚期往前挑（fix16 C1-23、C1-24）：婚期（定了的，或还没定时嫁娶眼下最近的好日子）之前的按 backOrder，之后的排在最后。
  * 要先按上下限筛好再排：否则俗忌日的对调会落在筛掉的日子上，列表第一张和卡对不上（C1-23）。
  */
-export function wedOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], wed: { date: string; strict: boolean }): T[] {
-  return [...backOrder(days.filter((d) => beforeCap(d.date, wed))), ...nearOrder(days.filter((d) => !beforeCap(d.date, wed)), false, false)];
+export function wedOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], wed: { date: string; strict: boolean }, jump?: (d: T) => number): T[] {
+  return [...backOrder(days.filter((d) => beforeCap(d.date, wed)), jump), ...nearOrder(days.filter((d) => !beforeCap(d.date, wed)), false, false, undefined, jump)];
 }
 /**
  * 某一项定在 date 会和已定的哪几项先后反了（第五轮 G-07：候选卡标出「早于装修开工（1月5日）」「晚于开业（2月26日）」）。只标，不删候选、不改排序。

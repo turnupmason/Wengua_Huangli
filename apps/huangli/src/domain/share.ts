@@ -949,7 +949,16 @@ export const fixedSay = (ev: string, tier: string) => {
   return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : `${what}的日子定了就照常去，`}${go}`;
 };
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
-export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
+/** D-0037 Q5：天嗣（「这天的天干克新娘出生年的天干，老书说对求子不太顺」）不进分享——发给父母、长辈的不说生孩子的事；页面详情照说。 */
+const TIANSI = /天嗣/;
+export function noTianSi(j: AlmanacJudgedData): AlmanacJudgedData {
+  const z = j.zonghe;
+  const cut = (xs: string[]) => xs.filter((x) => !TIANSI.test(x));
+  if (!z || ![...z.why, ...(z.xz?.veto ?? []), ...(z.xz?.minor ?? []), ...(z.xz?.notes ?? []), ...j.cautions].some((x) => TIANSI.test(x))) return j;
+  return { ...j, cautions: cut(j.cautions), zonghe: { ...z, why: cut(z.why), ...(z.xz ? { xz: { ...z.xz, veto: cut(z.xz.veto), minor: cut(z.xz.minor), notes: cut(z.xz.notes) } } : {}) } };
+}
+export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
+  const o = { ...o0, judged: noTianSi(o0.judged) };
   // 几部书怎么说、升降一句总在前两条，其余好处、坏处再补一条（E-26：降等原因不被截掉）
   // 第七轮 C1：海外按当地钟点的等级和北京不同的，先说一句（收到的人多在国内）
   const tzLine = tzDiffSay(tierOf(o.judged), o.judged.tzDiff, '分享人');

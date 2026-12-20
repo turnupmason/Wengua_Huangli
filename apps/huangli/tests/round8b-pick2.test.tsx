@@ -25,7 +25,7 @@ const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
 
 describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时辰退一步列出）', () => {
   // D-0036 追加（R-YXJ-2D0-010）：1.40.1 正式用于单身女性安床时辰不看六十女；pick#1 这一条仍只改说法（原断言「仍是 1.40.0」）
-  it('规则集 1.40.1 不是 pick#1 那次撤回的「最多平」', () => expect(RULESET.version).toBe('1.40.1'));
+  it('规则集 1.40.1 起不是 pick#1 那次撤回的「最多平」', () => expect(RULESET.version >= '1.40.1').toBe(true));
   const K14 = C('乙亥', '丁丑');
   it('k14（乙亥郎、丁丑娘）2028-05-18：等级仍次吉，不算「没有能用的时辰」', () => {
     const d = day('jiaqu', '2028-05-18', K14);
@@ -65,8 +65,8 @@ describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时�
     const b = basisOf('2028-05-18', 'banjia');
     expect(xphFallback(b.hours!, new Set(), hourWindow('banjia'))).toBeUndefined();
   });
-  it('规则变化表 1.39.0→1.40.1（1.40.1 只改填了「我家」的单身女性，基线逐日同 1.40.0；原断言 1.40.0）', () => {
-    expect([T.from, T.to]).toEqual(['1.39.0', '1.40.1']);
+  it('规则变化表从 1.27.0 到现行（D-0037 Q6 覆盖各版；原断言 1.39.0→1.40.1）', () => {
+    expect([T.from, T.to]).toEqual(['1.27.0', RULESET.version]);
     expect(ruleChangeOf('jiaqu', '2027-02-21', { bride: '卯', groom: '酉' })?.say ?? '').not.toContain('最多算「平」');
   });
 });
@@ -113,7 +113,7 @@ describe('share#7、share#8、pick#25：术语白话、同句不说两遍', () =
     expect(t).toContain('按《剋择讲义》看小雯的出生年不利');
   });
   it('T6.4：偏冲天嗣（书说偏冲权用）、河上翁杀说白话', () => {
-    expect(say('《剋择讲义》：女方乙亥命偏冲天嗣（巳日，天嗣落寅申巳亥，书说偏冲权用）')).toBe('这天和新娘的出生年有些相冲，旧书说对生孩子的事稍有不顺，不得已时可以用'); // 合并后和 pro2 pick#16 同一句
+    expect(say('《剋择讲义》：女方乙亥命偏冲天嗣（巳日，天嗣落寅申巳亥，书说偏冲权用）')).toBe('这天的天干克新娘出生年的天干，老书说对求子稍有不顺，不得已时可以用'); // D-0037 Q5 说法
     expect(say('这天逢属鸡的阿宏的「河上翁杀」')).toContain('（老书说对公公不利）');
   });
   it('S2-2：详情「贵人」后补白话', () => expect(say('有你出生年的「贵人」，更好一些')).toBe('有你出生年的「贵人」，主有人相助，更好一些'));

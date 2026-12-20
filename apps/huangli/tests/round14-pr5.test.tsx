@@ -69,7 +69,7 @@ describe('P2 x9：宝宝日课满月酒同选日子（从满月起按远近，�
     const ds = [dayOf('2027-08-10', '次吉', ghost), dayOf('2027-08-13', '上吉', ghost), dayOf('2027-09-03', '次吉')];
     expect(nearOrder(ds, false, false)[0].date).toBe('2027-08-10');
     expect(nearOrder(ds)[0].date).toBe('2027-09-03');
-    expect(nearOrder(ds)[0].date).toBe(nearFirst(ds)[0].date);
+    expect(nearOrder(ds)[0].date).toBe(nearFirst(ds, undefined, false)[0].date); // D-0037 Q4：丧事（默认）俗忌只让给一样好的；按前一件挑的照旧一档里让
   });
 });
 

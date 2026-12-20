@@ -165,7 +165,7 @@ describe('pick#16 R13-1：嫁娶卡「偏冲天嗣……书说偏冲权用」说
     for (const f of [say, sayLite]) {
       const t = f(raw);
       expect(t).not.toMatch(/偏冲|天嗣|权用|戊寅命/);
-      expect(t).toMatch(/新娘的出生年有些相冲，旧书说对生孩子的事稍有不顺，不得已时可以用/);
+      expect(t).toMatch(/这天的天干克新娘出生年的天干，老书说对求子稍有不顺，不得已时可以用/); // D-0037 Q5 说法
     }
   });
 });
