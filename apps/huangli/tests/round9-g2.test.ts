@@ -71,7 +71,8 @@ describe('X5 退一步的时辰', () => {
   });
   it('婚嫁好时辰都和新人不合的那天，卡上也说（v11-T1）', () => {
     const j = basisOf('2027-01-23', 'jiaqu', { bride: '子', groom: '寅' }).judged!;
-    expect(fewTag(j)).toMatch(/^白天能用的时辰只有卯时（5–7 点，清早），还都和新人不合，只能退一步用/);
+    // 补做2（x6-B3）：卡上和推荐时辰、核对单同一句（xphSay）
+    expect(fewTag(j)).toMatch(/^\d+–\d+ 点的好时辰都和新人\S+?，实在要用这天，可退一步用卯时（5–7 点，清早）（也和新人\S+?），介意的另挑一天$/);
   });
   it('「不推荐」一行不再列退一步给的那个时辰', () => {
     expect(pick).toMatch(/skip=\{best\.length \? undefined : xf\?\.h\.zhi\}/);

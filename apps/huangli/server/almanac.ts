@@ -434,7 +434,11 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   const okRec = inWin.filter((h) => !noRec(h));
   // 第九轮 X5（u3-T3）：婚嫁只剩一两个时辰的，说清是接亲出门的时辰，不是整场婚礼
   // 第九轮 X9（v11-T1）：婚嫁时段里只剩和新人刑破害的时辰（退一步才用）的，卡上也说一句，不等分享才发现
-  const xphOnly = !b && event === 'jiaqu' && !okRec.length && inWin.length ? `${inWin.slice(0, 2).map((h) => PERIOD[h.zhi]).join('、')}，还都和新人不合，只能退一步用；介意的另挑一天` : undefined;
+  // 补做2（x6-B3）：卡上这句和推荐时辰、核对单（hourSay xphSay）同一句；开头「＃」告诉 fewTag 不再冠「白天能用的时辰只有」
+  const xpR = ['大吉', '吉', '次吉', '平'];
+  const xpPick = [...inWin].sort((x, y) => xpR.indexOf(x.verdict) - xpR.indexOf(y.verdict) || win.indexOf(x.zhi) - win.indexOf(y.zhi))[0];
+  const xpKinds = [...new Set(inWin.flatMap((h) => (h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1] ?? '').filter(Boolean)))].join('、') || '不合';
+  const xphOnly = !b && event === 'jiaqu' && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi]}（也和新人${xpKinds}），介意的另挑一天` : undefined;
   const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '（接亲出门的时辰，其余流程不受限）' : ''}` : undefined);
   HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
   return { out, use, ...(few ? { few } : {}) };

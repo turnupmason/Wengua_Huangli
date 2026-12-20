@@ -361,6 +361,8 @@ ul.zl-explain li + li { margin-top: 4px; }
   .app-head, .app-foot, .no-print, .alm-bar { display: none !important; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
   .print-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+  /* 补做2（x5-UI1、k22-B5）：纸上抬头留白收一点（8mm＋6mm → 5mm＋4mm），给五件事的客户单留出一页的余量；屏幕预览不变 */
+  .print-sheet header { padding-bottom: 5mm; margin-bottom: 4mm; }
 }
 
 .alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 var(--fs-md)/1.7 var(--sn); color: var(--jin); }
@@ -1032,3 +1034,5 @@ body .app .today-page .leaf-chong-top button:not(.leaf-chong-edit, .leaf-chong-m
    放在里面的长句子（我家摘要、「点开填（不知道可以跳过）」、冲不冲那一行、日课单首页卡片小字）中文之间不许断，只能靠 overflow-wrap: anywhere 硬拆，
    于是出现「（以姐姐为主｜）」「点开填（｜」「点这里｜填」「「｜我家」」。这几处长句改回正常断行（避头尾照浏览器规则） */
 .app .app-main :is(.alm-jia > summary > span, .fold-hint, .leaf-chong-top button, .pro-edition small) { word-break: normal; }
+/* 补做2（v15-T1）：核对单「·」分组的小标题 */
+.ps-grp { margin-top: 1.5mm !important; }

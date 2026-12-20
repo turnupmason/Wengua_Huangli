@@ -51,7 +51,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:通用说法：|别的事：)([^。]*。)/.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
+const sumOf = (t: string) => /(?:通用说法(?:（[^）]*）)?：|别的事：)([^。]*。)/ /* 补做2（v9-T3）：「通用说法（不论办什么事，不影响「X」）：」 */.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /对\S+?来说，([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
