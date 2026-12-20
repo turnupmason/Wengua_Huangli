@@ -1,4 +1,5 @@
 /** 第七轮试用中途修（fix15 pr6）：日课单、宝宝、丧事、竖排单。资料一律虚构。 */
+import { pickSource } from './pickSource';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,7 +24,7 @@ describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺�
   });
   it('委托资料栏位男方在前（选日子是「男方生肖、女方生肖」）；定稿前摆出新人生肖供核对', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    const pick = pickSource;
     expect(pro).toContain("(['groom', 'bride'] as const).map((k) => {");
     expect(pick.indexOf('aria-label="男方生肖"')).toBeLessThan(pick.indexOf('aria-label="女方生肖"'));
     expect(pro).toContain('新郎、新娘请别填反');
@@ -32,12 +33,12 @@ describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺�
 
 describe('R5（n1）：满月前的日子不说满月酒、剃胎头「可以办」', () => {
   it('日历「未满月」与详情同一认法；详情只给通用宜忌、不出这件事的等级与依据，先说从哪天起挑', () => {
-    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    const pick = pickSource;
     expect(pick).toContain('const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;');
     expect(pick).toContain('const selEarly = !!kidFrom && !!selected && selected >= todayStr && selected < kidFrom;');
     expect(pick).toContain("judged={selEarly ? null : selJudged}");
     expect(pick).toContain("event={selEarly ? 'all' : event}");
-    expect(pick).toContain('{!selEarly && <DayDetail');
+    expect(pick).toContain('{!selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail');
     expect(pick).toContain('还没满月（满月是');
   });
 });
@@ -59,7 +60,7 @@ describe('R6（n3）：宝宝日课剃胎头满月逢丁，前移的前一天也
 
 describe('R6（m3）：理发剃头为还没满月的孩子办，从满月起排、引到剃胎头', () => {
   it('理发剃头选了孩子（kid）时，满月日当下限（同剃胎头）；页上说满月第一次剃头看「剃胎头」', () => {
-    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    const pick = pickSource;
     expect(pick).toContain("const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid &&");
     expect(pick).toContain("满月第一次剃头看\", <a className=\"dj-inline\" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>");
   });
@@ -76,7 +77,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
   });
   it('日课单卡、两日比较、核对单都按「已填亡者」去掉假设句；免费安葬预告不说按我家大人算；凶的不说「仍可以」', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    const pick = pickSource;
     // 第八轮收尾接线组 R10：丧事日课的出殡（zhu.wang 只给葬事）也去假设句，核对单没选亡者／主祭的旧委托按亡者算（原断言「grave && !!zhu?.wang」「event === 'anzang' && !!zhu?.wang」「grave && v.wangRole === '亡者' && !!v.wangGz」）
     expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang /* 第八轮 R10"); // 第八轮 F12：另带女方在这份委托里的称呼（六十女那句白话）
     expect(pro).toContain("tsCauDup(x, d)), !!zhu?.wang, "); // 第八轮 F12：另带女方称呼
@@ -88,7 +89,7 @@ describe('R7（m2 k23 u3）：丧事说法按过世的人', () => {
 
 describe('R11（k23）：安葬选坟的坐山后，原来选的仍能用就留着', () => {
   it('坐山改了同填过世的人一样按「event」重挑（留在仍能用的那天），丧事另点出最近能用的一天', () => {
-    const pick = readFileSync(resolve('src/ui/PickView.tsx'), 'utf8');
+    const pick = pickSource;
     expect(pick).toContain("jumpWhy.current = '已按坟背靠的方向重新挑好'; setAutoPick('event');");
     expect(pick).toContain('；可优先考虑${md(rank.best[0].date)}，见下面');
   });

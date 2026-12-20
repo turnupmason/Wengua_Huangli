@@ -16,7 +16,7 @@ import { fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry } from './common';
+import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
 import { afterFirstView } from '../services/startup';
 import { tidy } from './tidy';
@@ -347,27 +347,27 @@ export function App() {
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开今日黄历…</p>}>
+          <Suspense fallback={<Opening name="今日黄历" />}>
             <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开选日子…</p>}>
+          <Suspense fallback={<Opening name="选日子" />}>
             <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
-          <Suspense fallback={<p className="alm-state" role="status">{tidy("正在打开日课单…")}</p>}>
+          <Suspense fallback={<Opening name="日课单" />}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'tuisuan' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开推算…</p>}>
+          <Suspense fallback={<Opening name="推算" />}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开典籍…</p>}>
+          <Suspense fallback={<Opening name="典籍" />}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}

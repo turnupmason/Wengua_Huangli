@@ -2,6 +2,7 @@
  * 第六轮（D-0023）jt 组：选日子、分享、出日课里 A 区的说法打架（A-01、08、09、10、11、12、14、15、19、22、24、25、26、28、29、31、32、35、36、37；C-19）。
  * 同一结论出现在两处的写成对比：列表／详情／复制文字的书数一句、日历箭头与逐条升降、最吉卡与列表的刑破害。
  */
+import { pickSource } from './pickSource';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -43,12 +44,12 @@ describe('A-15：「都赞成」不紧跟「另有小不利」；值日星宿说
 
 describe('A-08：页头升降与下面逐条对得上', () => {
   it('升一等又降两等，页头写「两处不利各降一等」', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/本来更好，但另有\$\{CN_NUM\[downs2\]\}处不利/); // 第六轮回归 A-08：往亡、归忌同一天合起来只降一等，不重复数
     expect(s).not.toMatch(/又有一处不合降了一等/);
   });
   it('婚嫁当天没有冲合、却有婚凶年降等时，「配合」一行不说「没有要降等的不利」', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/hunDown\.length \? `\$\{hunDown\.some\(\(w\) => \/冲\/\.test\(w\)\) \? '' : `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有`\}/); // 第八轮 R13-2：有偏冲的不说「没有冲、合」
   });
 });
@@ -89,7 +90,7 @@ describe('A-11、A-24：刑破害按人只说一次；既六合又相破说清�
 
 describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () => {
   it('选日子最吉卡「要留意」与详情、出日课核对单都用同一份', () => {
-    const pick = src('ui/PickView.tsx');
+    const pick = pickSource;
     // fix16 B1-05：最吉卡同一句（xphLine，和日课单一样）；选中的那天在详情里说，最吉卡不再说一遍
     expect(pick).toMatch(/xph\(d\)\.length && d\.date !== selected \? xphLine\(xph\(d\)\)/);
     expect(pick).toMatch(/<DayDetail topSaid=\{topSet\} xph=\{xph\}/); // 1.34.0（D-0031）：月份层的说明另传 topSaid，详情不重复
@@ -101,7 +102,7 @@ describe('A-12：列表的刑破害，最吉卡、详情、核对单都接', () 
 
 describe('A-22、A-28：整年降等与「只提醒」、当天核查不打架', () => {
   it('婚嫁顶上已说整年降一等（太岁冲新娘），不再出「只提醒，不降等」', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/const taisui = eventReady && !yearDown\.some\(\(w\) => w\.includes\('太岁冲'\)\)/);
   });
   it('核对单写「当天没有冲、刑」并指向整年那一条', () => {
@@ -113,7 +114,7 @@ describe('A-22、A-28：整年降等与「只提醒」、当天核查不打架',
 
 describe('A-25：日历读屏按实际原因写（禄日、贵人），不一律写「相合」', () => {
   it('读屏、图例不再写死「相合，升了一等」', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).not.toMatch(/'相合，升了一等' : '不合，降了一等'/);
     expect(s).toMatch(/ \$\{lv\}\$\{mv \? `（\$\{moveWhy\(c\.judged!\)\}）`/); // fix14 K12 补：节令当天读屏另写「节令，照习俗当天办」
   });
@@ -165,7 +166,7 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
     expect(src('ui/common.tsx')).toMatch(/tierOf\(days\[0\]\) === '平' \? '相对好一点' : tierOf\(days\[0\]\) === '上吉' \? '最吉' : scope === '本月' \? '本月最好' : '最好'/);
     // 2026-12-17 第六批：「「最吉」是这一段里……」讲标签怎么起名，不再给用户看；标签本身照旧
     // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
-    expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : filtering \? '筛选内最好' : '本月最好'\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : '最近能用'\}<\/em>/);
+    expect(pickSource).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : filtering \? '筛选内最好' : '本月最好'\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : '最近能用'\}<\/em>/);
     expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? \(urgent \? urgentRank\.tag : '最近能用'\) : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
@@ -196,7 +197,7 @@ describe('A-36：年克山家整年降等只管看房子朝向的事', () => {
 describe('A-37：免费婚嫁只选一方，不说「已按双方」', () => {
   it('按选了的那一方说', () => {
     // 合入主线后用的是 B 组同一处的写法：已按双方／男方属X／女方属X 的生肖算
-    expect(src('ui/PickView.tsx')).toMatch(/已按\$\{couple\.bride && couple\.groom \? '双方' : couple\.groom \? `男方属/);
+    expect(pickSource).toMatch(/已按\$\{couple\.bride && couple\.groom \? '双方' : couple\.groom \? `男方属/);
   });
 });
 

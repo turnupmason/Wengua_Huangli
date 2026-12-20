@@ -1,6 +1,7 @@
 /**
  * 第十轮独立回归（regress10，2026-12-12）后的修复。资料全部虚构。
  */
+import { pickSource } from './pickSource';
 import { describe, expect, it } from 'vitest';
 import { yankeFestSay } from '../src/domain/almanacShared';
 import { taishenHeed } from '../src/domain/taishen';
@@ -40,7 +41,7 @@ describe('g5：日课单与选日子同一说法', () => {
   it('选日子安葬牛宿不说两遍（suDup 选日子也用）', () => {
     expect(suDup('值日的牛宿，老说法不吉', { ji: ['值日星宿忌（今日牛宿）'] })).toBe(true);
     expect(suDup('值日星宿（牛宿）的老说法不吉，只作参考', { ji: [] })).toBe(false);
-    expect(src('ui/PickView.tsx').match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(pickSource.match(/suDup\(/g)?.length).toBeGreaterThanOrEqual(2);
   });
   it('C2-22：核对单「只有……以后能用」并成一行；自定凶日说出原因', () => {
     const pro = src('ui/ProView.tsx');
@@ -51,7 +52,7 @@ describe('g5：日课单与选日子同一说法', () => {
 
 describe('g2：为孩子办的事，详情「和宝宝的配合」、满月前的日子也不说爸妈「不主事」', () => {
   it('源码：配合块用 chongSayEv；满月前详情带 chongEv', () => {
-    const pick = src('ui/PickView.tsx');
+    const pick = pickSource;
     expect(pick).toMatch(/chongSayEv\(famHit,/);
     expect(pick).toMatch(/chongEv=\{selEarly && event !== 'all' \? event : undefined\}/);
   });
@@ -74,7 +75,7 @@ describe('g6：解梦', () => {
 
 describe('g6：免费开通卡', () => {
   it('不看房子的事不提房子朝向（源码）', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
+    expect(pickSource).toMatch(/jia\.noHouse \|\| !needsHouse\(event\)/);
   });
 });
 
@@ -99,7 +100,7 @@ describe('第十一轮回归 h1', () => {
   });
   it('分享逐条：不升等那步不写「降一等」；准备结婚一人办的事称呼按本人（源码）', () => {
     expect(src('domain/share.ts')).toContain('if (/不升等$/.test(s)) continue;'); // 第八轮 T1：分享不再逐级报等级，相合不升等那步直接跳过（原断言旧写法 move || '，降一等'）
-    expect(src('ui/PickView.tsx')).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
+    expect(pickSource).toMatch(/jia\.engaged && ENGAGED_SELF\.has\(event\)/);
   });
 });
 

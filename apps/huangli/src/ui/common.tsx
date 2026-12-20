@@ -93,7 +93,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   useEffect(() => {
     if (key === null) {
       // 首次挂载时没有查询任务，保持原引用，避免整页为一组空查询再渲染一次。
-      setState((s) => s.key === null ? s : { key: null, data: null, error: null, dk: null });
+      if (state.key !== null) setState({ key: null, data: null, error: null, dk: null });
       return;
     }
     let live = true;
@@ -1405,6 +1405,21 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
 }
 
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
+// 分包连接一直挂起时，入口骨架已经移除，原有的加载失败处理也不会触发。
+// 保留原请求，迟到的响应仍能直接打开。只有用户主动重试才刷新当前地址。
+export function Opening({ name }: { name: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <p className="alm-state" role="status">
+      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>刷新重试</button></> : tidy(`正在打开${name}…`)}
+    </p>
+  );
+}
+
 /** retry：重新取这一块（lazyRetry 给）；auto：断网时没取到的，现在已连上网就自动再取一次。 */
 export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean }) {
   // 网络回来自动再试（第四轮 M-07：选日子会自动，推算、典籍要手点）
@@ -1434,11 +1449,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
       load().then(
         (c) => ({ default: (ready = c) }),
         () => {
-          // 断网时没取到的，连上网再取这一块；连上网再取还失败（它依赖的块断网时也失败过，浏览器记着），整页重载一次；
-          // 联网时就没取到的，「重试」整页重载
+          // 无论断网还是单个文件中断，都先只重取分包，保留已下载的日签和当前页面。
+          // 浏览器若记住了失败的依赖，联网重取仍失败才重新打开当前地址。
           const off = !navigator.onLine;
           if (!off && soft) reload();
-          return { default: (() => <ChunkFailed retry={off ? again : reload} auto={off} />) as ComponentType<P> };
+          return { default: (() => <ChunkFailed retry={again} auto={off} />) as ComponentType<P> };
         },
       ),
     );

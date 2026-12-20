@@ -1,6 +1,7 @@
 /**
  * fix16 B3（第七轮修复后回归 r1–r6）：选日子各事项细项、时辰与详情。都只改说法，不改等级。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -28,7 +29,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
 
 describe('B3-03 理发 12/27 一个人：小标题与「另有几处小不利」', () => {
   it('只按一个人算的不说「和家里人相冲」；第一行数的是「✕ 不利」里真列出的（不数排序参考、不碍事的黑道日）', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.one\)/); // D-0036 第 3 条：一个人按「我家」单身认，不再 gz 等于 nv
     expect(s).toMatch(/bad: isGood\(j\) \? \(plain\?\.bad \?\? \[\]\)\.filter\(\(r\) => !r\.startsWith\('排序参考'\) && !\/\^这天是黑道日\/\.test\(r\)\)\.length/);
   });
@@ -61,7 +62,7 @@ describe('B3-08 同值白虎两天一个说法', () => {
 
 describe('B3-09 时段外只说一遍', () => {
   it('「能用的只在时段外」已列的，不再折「时段外还有」', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/night\.length > 0 && !\(!best\.length && !u\.calm\.length && !u\.after\.length && u\.out\.length\) && <NightGood/);
     expect(s).toMatch(/night\.length > 0 && !outSaid && <NightGood/);
   });
@@ -178,7 +179,7 @@ describe('B3-28 元旦宴客', () => {
 });
 
 describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面说法', () => {
-  const s = src('src/ui/PickView.tsx');
+  const s = pickSource;
   it('列表：几条合起来降一等的都写出来', () => expect(s).toMatch(/合起来降了一等/));
   it('安床、安灶页三煞不说「只搬进去」', () => expect(s).toMatch(/ev === 'anchuang' \? '只安床、不动工就不受影响'/));
   it('今日「现在」按北京时间的设定走', () => expect(src('src/ui/TodayView.tsx')).toMatch(/const clock = nowClock\(\);/));

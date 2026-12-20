@@ -3,6 +3,7 @@
  * 真浏览器里的量数（WebKit iPhone 17／17 Pro／17 Pro Max、Chromium 360／390／1280 × 四档字号）在 scratchpad/fix16/F-evidence；
  * 这里守住改法不被改回：文字结构（改我家放段末、「›」不单独折行、读屏停顿、句号不落行首）、假日短名、分享图折行与 CSS。
  */
+import { pickSource } from './pickSource';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -108,7 +109,7 @@ describe('选日子（F-09、F-10）', () => {
   });
   it('分享落地页：等级框和后面头一小句不拆开；免费预告里等级字是行内，「。」不落行首', () => {
     // 2026-12-17 改版：等级章挪到大号日子右边；结论两小句各自不拆开
-    expect(src('src/ui/PickView.tsx')).toContain(`.split(/(?<=，)/).map((x, k) => <span key={k} className="alm-nw">{x}</span>)`);
+    expect(pickSource).toContain(`.split(/(?<=，)/).map((x, k) => <span key={k} className="alm-nw">{x}</span>)`);
     expect(src('src/redesign.css')).toMatch(/\.app \.alm-teaser \.seal \{ display: inline; \}/);
   });
 });

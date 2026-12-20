@@ -124,6 +124,9 @@ function dayHint(mode: string): Plugin {
             if (navigator.onLine === false) return;
             var path = location.hash.split('?')[0];
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
+            if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
+              files = files.concat('__DETAIL_MODULES__');
+            }
             files.forEach(function (file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
@@ -224,9 +227,12 @@ const swAssets: Plugin = {
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     for (const file of today) if (!core.includes(file)) core.push(file);
-    const pickOnly = pick.filter(file => !core.includes(file));
+    // 普通月历无需下载详解。带日期的链接并行预取，离线安装仍包含详情。
+    const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
+    const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+      .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

@@ -12,7 +12,19 @@ const OPEN = /^[（「『《〈【(]$/u;
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
 export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
-const say1 = (t: string) => sayLite(pageCut ? pageCut(t) : t);
+// 日期和会员状态先后到达时，固定短句会重复走整套文案规则。
+// 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句。
+const shortLines = new Map<string, string>();
+function say1(t: string) {
+  const line = pageCut ? pageCut(t) : t;
+  if (line.length > 64) return sayLite(line);
+  const hit = shortLines.get(line);
+  if (hit !== undefined) return hit;
+  const result = sayLite(line);
+  if (shortLines.size >= 96) shortLines.clear();
+  shortLines.set(line, result);
+  return result;
+}
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）

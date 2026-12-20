@@ -2,6 +2,7 @@
  * 第八轮第三轮修复组 fix3：最后回归 finB（reg/finB.md）要修的七条——today#6、G1、H1–H5。
  * 等级、规则集不变（yuxiaji-compat@1.40.0）；只改说法与免费版取用的资料。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -93,7 +94,7 @@ describe('H2：剃头丁日两句合一，不写卷数', () => {
 
 describe('H3：海外选的不是今天时，标题不挂「北京已是」', () => {
   it('只在选的是当地今天时说', () => {
-    expect(src('src/ui/PickView.tsx')).toMatch(/here !== bj && date === here \? `（北京已是/);
+    expect(pickSource).toMatch(/here !== bj && date === here \? `（北京已是/);
   });
 });
 
@@ -110,7 +111,7 @@ describe('H4：免费出行推算去掉冲本人的时辰（和今日页 hoursFo
 
 describe('H5：婚嫁、订婚免费预告说「和新人很合」', () => {
   it('预告理由句用 teaserWho（婚嫁、订婚＝新人）', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toMatch(/const teaserWho = coupleEv \? '新人' : jiaWord;/);
     expect(s).toMatch(/`；这天和\$\{teaserWho\}很合，所以更好`/);
     expect(s).not.toMatch(/`；这天和\$\{jiaWord\}很合，所以更好`/);
@@ -180,7 +181,7 @@ describe('A6（finA N1）：「贵人」补的白话幂等', () => {
 
 describe('A7（finA N2）：退一步可用的时辰，时辰盘下不再写「婚嫁不用」', () => {
   it('不推荐一行按 xphFallback 说「实在要用这天可退一步用」', () => {
-    const s = src('src/ui/PickView.tsx');
+    const s = pickSource;
     expect(s).not.toMatch(/婚嫁不用/);
     expect(s).toMatch(/这天好时辰都犯这条，实在要用这天可退一步用\$\{xf\.h\.zhi\}时/);
   });

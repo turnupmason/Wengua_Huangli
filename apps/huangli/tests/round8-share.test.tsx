@@ -2,6 +2,7 @@
  * 第八轮修复组 E（share）：分享、落地页、开通卡与账号说明、显示层说法（S1–S10、S12、S14；T1–T3、T5–T7、T10、T11；X9 文字、U3；D-0035 F04 显示部分、F36、F37、F40）。
  * 只改说法、链接参数与折行，不改等级、规则集。每条照原复现的资料走一遍。
  */
+import { pickSource } from './pickSource';
 import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -104,7 +105,7 @@ describe('S3 分享理由与详情说法一致', () => {
     const s = dayShareLines(o);
     if (!s.why.some((w) => /相冲/.test(w))) expect(s.chong).toContain('正冲妻子');
     expect(s.chong).toContain('也要去的可以另挑');
-    expect(src('ui/PickView.tsx')).not.toContain("small: FOR_WHO.has(event) || event === 'chuxing'"); // 出行分享不再只说冲煞方
+    expect(pickSource).not.toContain("small: FOR_WHO.has(event) || event === 'chuxing'"); // 出行分享不再只说冲煞方
   });
   it('⑤ x7 婚嫁 10/17：闽台通书「冲夫宫、犯破碎」「新娘本命的孤辰」不进「要留意」，收进旧俗讲究', () => {
     const c = { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' };
@@ -130,7 +131,7 @@ describe('S4、S5 今日分享、称呼', () => {
     expect(snapChongLine('titou', '虎', true)).toBe('这天冲属虎的人。');
   });
   it('F37 孩子的事：大人写身份（孩子爸爸、孩子妈妈），不点名字', () => {
-    expect(src('ui/PickView.tsx')).toContain("const kidRole = (n: string) => (share?.kid && n && n === dadN ? '孩子爸爸' : share?.kid && n && n === momN ? '孩子妈妈' : n);");
+    expect(pickSource).toContain("const kidRole = (n: string) => (share?.kid && n && n === dadN ? '孩子爸爸' : share?.kid && n && n === momN ? '孩子妈妈' : n);");
   });
 });
 
@@ -152,7 +153,7 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
     expect(t).not.toContain('按分享方的条件');
   });
   it('S7③ 免费预告「平」后面不接「所以更好」', () => {
-    expect(src('ui/PickView.tsx')).toContain("比别的「平」好一些");
+    expect(pickSource).toContain("比别的「平」好一些");
   });
 });
 
@@ -204,7 +205,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(partnerSay([{ name: '老刘', zheng: true, gz: '壬申' }], '猴', '这天')).toBe('这天正冲合伙人老刘（壬申年生，属猴）：要一起出面的，可以另挑日子。'); // 合并组 F（R5-2）：合伙人不说「最要避开」
   });
   it('T3.4 配合栏不讲升没升', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).not.toContain('有相合，但这天的等级没有因此');
     expect(s).not.toContain('和你家相合，但有下面那处小不利，好坏相抵');
   });
@@ -228,7 +229,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(src('domain/almanacShared.ts')).toContain('的新娘这天不太好');
     // T6.2 安床（女方）几条时辰勿取合成一句，看女方的出生年
     expect(hourBanSay(['时辰不要选戌时，否则犯「孤辰寡宿」', '时辰不要选申时，否则犯「反目」', '时辰不要选丑时，否则犯「夫星绝墓死」'], '女方')).toBe('这天时辰不要选戌时（新娘本命的寡宿）、申时（老书说夫妻失和）、丑时（老书说对丈夫不利）（按《剋择讲义》看女方的出生年）');
-    expect(src('ui/PickView.tsx')).toContain("const nv60Ban = hourBanSay("); // 安床那几条在旧俗讲究折叠里合成一句
+    expect(pickSource).toContain("const nv60Ban = hourBanSay("); // 安床那几条在旧俗讲究折叠里合成一句
     // T6.1 时辰避开栏同一部书说两遍
     expect(say('避开申时（15–17 点）：旧说按新娘的出生年不利子嗣（《剋择讲义》），信的避开即可；又古书按新娘的出生年说，这个时辰不宜（《剋择讲义》），避开即可；又申时与新娘的生肖相害（属猪）')).toBe('避开申时（15–17 点）：按《剋择讲义》看新娘的出生年不利；又申时与新娘的生肖相害（属猪）');
   });
@@ -243,7 +244,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(src('ui/common.tsx')).toContain("const offTopic = (x: string) => !!skip && LIVING_LABELS.has(x) && !LIVING_LABELS.has(skip);");
   });
   it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain("COUPLE_EVENTS.has(event) && ownCouple && jia.engaged ? jiaNames(jia) : ['新郎', '新娘']");
   });
   it('T11 简体农历月叫冬月、腊月（小六壬、神诞），繁体另由 fanti 换', () => {
@@ -278,13 +279,13 @@ describe('X9、U3 分享图折行', () => {
 
 describe('F04 规则变化（显示部分；服务器 change、/verify ruleChanged 由组 A 给）', () => {
   it('详情紧跟结论说 change.say，不出版本号', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain('{j.change?.say && <p className="alm-why-note">{tidy(j.change.say)}</p>}');
     expect(s).not.toContain('ruleChangeSay');
     expect(s).not.toContain('j.ruleChange');
   });
   it('分享链接只带一个规则集参数 r（签名），落地页按 /verify 的 ruleChanged、change 说规则更新过', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain("q.set('r', RULESET.version);");
     expect(s).not.toContain("q.set('rv'");
     expect(s).toContain('const ruleMoved = !!snapVerify.data?.ruleChanged;');
@@ -338,13 +339,13 @@ describe('合并后别组转来的几条', () => {
     expect(chongSay([{ name: '妈妈', zheng: false }], '羊', '这天')).toBe('这天冲妈妈（属羊）：妈妈主事的事这天不太合适');
   });
   it('D15-7：签约、开业的分享不提孩子', () => {
-    expect(src('ui/PickView.tsx')).toContain('const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);');
+    expect(pickSource).toContain('const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);');
   });
   it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
     expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');
   });
   it('R1-6：页顶不再说「在下面看」那一段（可能为空）', () => {
-    expect(src('ui/PickView.tsx')).not.toContain('想对照，在下面「全年可办」里看「不算这一条时」的周末');
+    expect(pickSource).not.toContain('想对照，在下面「全年可办」里看「不算这一条时」的周末');
   });
 });
 
@@ -364,6 +365,6 @@ describe('F04 落地页：规则更新过（组件）', () => {
     history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
     render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();
-    expect(src('ui/PickView.tsx')).toContain("（这天怎么变的，下面结论旁写着）");
+    expect(pickSource).toContain("（这天怎么变的，下面结论旁写着）");
   });
 });

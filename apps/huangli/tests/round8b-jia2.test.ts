@@ -2,6 +2,7 @@
  * 第八轮第二轮修复组 jia2（今日页、我家、推算、分享图、典籍）：独立回归 reg/today.md、share.md、pick.md、pro.md 归本组的各条。
  * 等级、规则集不变（yuxiaji-compat@1.40.0）；只改显示与本机资料。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -168,7 +169,7 @@ describe('share#3：满月酒免费预告和会员同一天；推算月名；做
     expect(t.near?.date).toBe(near[0].date);
     expect(t.best?.date).not.toBe(t.near?.date);
     expect(t.weekend?.date).not.toBe(t.near?.date); // 最近的周末好日子就是这天时不说第二遍
-    expect(src('src/ui/PickView.tsx')).toMatch(/\{kidFrom \? `\$\{kidMark\}后` : ''\}最近的好日子是/);
+    expect(pickSource).toMatch(/\{kidFrom \? `\$\{kidMark\}后` : ''\}最近的好日子是/);
   });
   it('T11.1：动工、修房的节气月简体叫冬月、腊月（繁体由字表换回）；x20-B7：做七的农历月整段走字表', () => {
     expect(src('src/ui/dianji/tools/DonggongTool.tsx')).toMatch(/i === 10 \? follow\('冬月'\) : i === 11 \? follow\('腊月'\)/);

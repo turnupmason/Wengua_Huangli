@@ -16,3 +16,21 @@ it('断网时取失败显示「重试」；连上网自动再取，取到就显�
   expect(n).toBe(2);
   spy.mockRestore();
 });
+
+it('联网时单个分包请求失败，点重试先重取分包并保留日期', async () => {
+  const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+  try {
+    let calls = 0;
+    const Page = lazyRetry(async () => {
+      if (++calls === 1) throw new Error('connection reset');
+      return ({ date }: { date: string }) => <p>日期 {date}</p>;
+    });
+    render(<Suspense fallback={<p>正在打开…</p>}><Page date="2027-01-05" /></Suspense>);
+    const retry = await screen.findByRole('button', { name: '重试' });
+    await act(async () => { retry.click(); });
+    expect(await screen.findByText('日期 2027-01-05')).toBeTruthy();
+    expect(calls).toBe(2);
+  } finally {
+    spy.mockRestore();
+  }
+});
