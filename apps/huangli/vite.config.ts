@@ -127,14 +127,7 @@ function dayHint(mode: string): Plugin {
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
-            if (path === '#/pick') {
-              try {
-                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
-                  files = files.concat('__JIA_MODULES__');
-                }
-              } catch (_) { /* 存储不可用仍预载日历 */ }
-            }
-            files.forEach(function (file) {
+            function preload(file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
@@ -142,7 +135,16 @@ function dayHint(mode: string): Plugin {
               link.dataset.pageHint = '1';
               link.href = file;
               document.head.appendChild(link);
-            });
+            }
+            // 先发出月历请求，读取家庭资料的同步操作可能等待浏览器存储进程。
+            files.forEach(preload);
+            if (path === '#/pick') {
+              try {
+                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
+                  '__JIA_MODULES__'.forEach(preload);
+                }
+              } catch (_) { /* 存储不可用仍预载日历 */ }
+            }
           } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
         })();`;
       return {

@@ -63,14 +63,17 @@
       </div>
     </div>
     <script>
-      /* 第八轮 U9（w10、x2）：入口脚本没取到时不一直停在「正在加载黄历…」：脚本出错或 15 秒还没打开，给一句和「重试」 */
+      /* 第八轮 U9（w10、x2）：入口加载过慢时保留原请求，提供手动重试，不自动重载页面 */
       (function () {
         var shown = false;
-        function fail() {
+        function fail(slow) {
           var p = document.querySelector('#root .boot-main p[role=status]');
-          if (shown || !p) return;
+          if (!p || (shown && slow)) return;
+          var message = document.documentElement.dataset.styleFailed ? '页面样式加载失败，请检查网络。' : slow ? '加载时间较长，可以继续等待或重试。' : '没打开，可能是网络慢或断了。';
+          // 先超时后断开时更新说明，保留重试按钮和键盘焦点。
+          if (shown) { p.firstChild.nodeValue = message; return; }
           shown = true;
-          p.textContent = document.documentElement.dataset.styleFailed ? '页面样式加载失败，请检查网络。' : '没打开，可能是网络慢或断了。';
+          p.textContent = message;
           var b = document.createElement('button');
           b.type = 'button';
           b.textContent = '重试';
@@ -86,7 +89,7 @@
             fail();
           } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload' && !t.dataset.pageHint)) fail();
         }, true);
-        setTimeout(fail, 15000);
+        setTimeout(function () { fail(true); }, 8000);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
