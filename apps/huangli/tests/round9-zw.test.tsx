@@ -54,7 +54,7 @@ describe('免费另给「最近的周末好日子」一天（第 31 点，D-09�
         const earlier = eventMonth(m, e).days.filter((x) => x.date < t.weekend!.date && x.date >= `${m}-01` && [0, 6].includes(new Date(`${x.date}T00:00:00Z`).getUTCDay()) && (t.top > 0 ? ['上吉', '次吉'] : ['上吉', '次吉', '平']).includes(tierOf(x)));
         expect(earlier.filter((x) => x.date !== t.best?.date && !x.cautions.some((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)))).toEqual([]);
       }
-    expect(seen).toBeGreaterThan(5);
+    expect(seen).toBeGreaterThan(4); // 第九轮 X11（v3-B2）：调休上班的周末不算，少了一处
   });
 });
 

@@ -29,6 +29,7 @@ export function ruleChangeOf(event: EventId, date: string, couple?: Couple, zhu?
   const [from, to] = [CODE[v[0]], CODE[v[1]]];
   const why = [...v.slice(2)].map((c) => TABLE.reasons[Number(c)]);
   const [y, m] = TABLE.at.split('-').map(Number);
-  const say = `这天在 ${y} 年 ${m} 月黄历更新后${general ? '（不看家里的情况时）' : ''}从「${from}」改成「${to}」：${why.join('；')}`;
+  // 第九轮 X2（k7-T1）：「不看家里的情况时」括号太小像写错，说「不按你家算时」
+  const say = `${y} 年 ${m} 月黄历更新后，这天${general ? '不按你家算时' : ''}从「${from}」改成「${to}」：${why.join('；')}`;
   return { at: TABLE.at, from, to, why, ...(general ? { general: true as const } : {}), say };
 }

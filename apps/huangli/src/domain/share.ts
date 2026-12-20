@@ -468,7 +468,7 @@ const SIXTY_SAY: Record<string, string> = { 夫星绝墓死: '老书说对丈夫
 /** who：安床、安灶看的是女方（女主人），婚嫁看新娘（第八轮 T6.2：几条合成一句，名目只说白话）。 */
 export function hourBanSay(texts: string[], who = '新娘'): string {
   const ms = texts.map((c) => HOUR_BAN.exec(c)).filter((x): x is RegExpExecArray => !!x);
-  return ms.length ? `这天时辰不要选${[...new Set(ms.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ms.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? guSuName(z) : SIXTY_SAY[x[2]] ?? x[2]) /* fix16 C1-08：说是孤辰还是寡宿；第八轮 R13-1：别的名目说白话 */))].join('、')}）`).join('、')}（按《剋择讲义》看${who}的出生年）` : '';
+  return ms.length ? `这天时辰不要选${[...new Set(ms.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ms.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? guSuName(z) : SIXTY_SAY[x[2]] ?? x[2]) /* fix16 C1-08：说是孤辰还是寡宿；第八轮 R13-1：别的名目说白话 */))].join('、').replace(/、老书说/g, '、') /* 第九轮 X5（z5-A2）：「老书说」只说一次 */}）`).join('、')}（按《剋择讲义》看${who}的出生年）` : '';
 }
 /** 分享的「要留意」一句（旧名，测试与图沿用）。 */
 export function shareHeed(j: AlmanacJudgedData, why: string[], owners?: Record<string, string>, single?: boolean): string {
@@ -837,7 +837,7 @@ export function shortHeed(xs: string[], n = 3, tips = 0, img = false): string {
 const FIXED_EV = new Set(['kaoshi', 'qiyue', 'chuxing']);
 /** 不是好日子时那一句（和详情 PickView 同一说法，D-0024 第 11 点：出行能改期的挑个好日子）。 */
 export const fixedSay = (ev: string, tier: string) => {
-  const what = ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出门';
+  const what = ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出远门'; // 第九轮 X11（v8-T5）：平常出门照常，不宜的是出远门
   const go = ev === 'kaoshi' ? '挑个好时辰出门' : '挑个好时辰';
   return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : `${what}的日子定了就照常去，`}${go}`;
 };

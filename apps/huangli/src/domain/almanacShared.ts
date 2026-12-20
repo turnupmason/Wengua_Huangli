@@ -194,6 +194,13 @@ export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
+ * 借日表、但不借《玉匣记》那一篇说宜说忌的事（D-0035 F03 D：室内装修不破土，不借动土篇）。服务器出 judged 时把《玉匣记》动土篇的理由、忌、
+ * 和只对破土动工的提醒去掉（server/almanac.ts judgedOf），「每部书怎么说」不列《玉匣记》那一格；等级、先后不变（第九轮 X1）。
+ */
+export const NO_YXJ = new Set<EventId>(['zhuangxiu']);
+/** 借动土篇来的、只对破土动工说的提醒（犯土、土痕、动土建屋忌、冬至破土……）；土王用事、日游神在屋里照各书留着。 */
+export const DONGTU_ONLY = /动土|犯土|土痕|破土|动工、上梁|修造动土/;
+/**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
  * 破土、新建、自建房看「破土动工」（原「动土装修」，id 仍是 dongtu，旧链接照旧落到它）。
  */

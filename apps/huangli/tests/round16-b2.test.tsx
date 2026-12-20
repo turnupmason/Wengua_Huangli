@@ -224,7 +224,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {
     const s = src('ui/PickView.tsx');
     expect(s).toContain('为什么（按你这里算也是「${snap.tier}」）：');
-    expect(s).toContain('（和分享时的「${snap.tier}」不同）：');
+    expect(s).toContain('分享的人那边算是「${snap.tier}」：'); // 第九轮 X11（x6-T1）：原「（和分享时的…不同）」
     expect(s).toContain("!zhu && snap.base === tierOf(snapMine) ? null");
     expect(s).toContain("mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'");
   });
