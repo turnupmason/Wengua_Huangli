@@ -40,10 +40,15 @@ function Plan8({ year, who, spot }: { year: number; who: string; spot: (g: strin
         {GRID9.map((g) => {
           const v = spot(g);
           return (
-            <div key={g} role="row" className={g === '中' ? 'dj-plan9-c' : undefined}>
-              <b role="rowheader">{tidy(g === '中' ? '正中' : GONG_FANG[g])}</b>
-              <span role="cell">{v ? <Tag tone={v.tone}>{v.tag}</Tag> : '—'}</span>
-            </div>
+            g === '中' ? (
+              // 设计复审 g5：正中格和安灶、修房、门水同一写法（「房子正中」，下一行是标签），不用方位名的粗衬线
+              <div key={g} role="row" className="dj-plan9-c"><span role="cell">房子正中{v && <><br /><Tag tone={v.tone}>{v.tag}</Tag></>}</span></div>
+            ) : (
+              <div key={g} role="row">
+                <b role="rowheader">{tidy(GONG_FANG[g])}</b>
+                <span role="cell">{v ? <Tag tone={v.tone}>{v.tag}</Tag> : '—'}</span>
+              </div>
+            )
           );
         })}
       </div>

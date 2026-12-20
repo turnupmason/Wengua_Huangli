@@ -118,7 +118,7 @@ export default function AnzaoTool() {
               />
               <Todo
                 items={[
-                  <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜安灶」</span>的格子。</>,
+                  <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜」</span>的格子。</>,
                   <>哪天安灶，到<a className="dj-inline" href="#/pick?e=anzao">选日子 › 安灶</a>里挑{z ? '；挑的时候避开上面说的日子。' : '。'}</>,
                 ]}
               />
@@ -131,12 +131,12 @@ export default function AnzaoTool() {
                     const v = at.get(c);
                     if (!v) return undefined;
                     const both = v.good.length > 0 && v.bad.length > 0;
-                    return both ? { tone: 'ping', tag: '两说' } : v.good.length ? { tone: 'ji', tag: '宜安灶' } : { tone: 'xiong', tag: '不宜' };
+                    return both ? { tone: 'ping', tag: '两说' } : v.good.length ? { tone: 'ji', tag: '宜' } /* 设计复审 g5：和「不宜」成对 */ : { tone: 'xiong', tag: '不宜' };
                   }}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">宜安灶</Tag>{tidy("灶放在这里好")}</li>
-                  <li><Tag tone="xiong">不宜</Tag>{tidy("灶不放这里")}</li>
+                  <li><Tag tone="ji">宜</Tag>{tidy("宜安灶：灶放在这里好")}</li>
+                  <li><Tag tone="xiong">不宜</Tag>{tidy("不宜安灶：灶不放这里")}</li>
                   {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag>{tidy("吉、凶两种说法都有，避开更稳妥")}</li>}
                 </ul>
               </section>

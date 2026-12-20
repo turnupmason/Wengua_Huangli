@@ -67,7 +67,7 @@ type F = { y: string; m: string; shan: string; place: string; fang: string; wher
 
 /** 四档在页面上怎么叫：绿＝能动，灰＝有煞要先化解，红＝不宜动。 */
 const WORD: Record<Grade, { tone: Tone; tag: string; head: string; className?: string }> = {
-  ji: { tone: 'ji', tag: '吉方', head: '是吉方，可以动' },
+  ji: { tone: 'ji', tag: '宜动', head: '是吉方，可以动' }, // 设计复审 g5：标签和「可以动、有煞、不宜动」一套说法
   kong: { tone: 'ji', tag: '可以动', head: '可以动', className: 'xf-kong' }, // 推算 B12：和「吉方」同是绿色，改描边，分得出
   zhi: { tone: 'ping', tag: '有煞', head: '有煞，先化解再动' },
   bu: { tone: 'xiong', tag: '不宜动', head: '不宜动' },
@@ -262,7 +262,7 @@ export default function XiufangTool() {
               />
               <Todo
                 items={[
-                  ...({ bu: ['急着修的，先修下面图上标绿的方位。'], zhi: ['要动这一方，先请当地择日师傅看看怎么化解、哪天动。'], kong: [], ji: [] } as Record<Grade, string[]>)[all],
+                  ...({ bu: ['急着修的，先修下面图上标「宜动」的方位。'], zhi: ['要动这一方，先请当地择日师傅看看怎么化解、哪天动。'], kong: [], ji: [] } as Record<Grade, string[]>)[all],
                   tidy(["哪天动土，到", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>选日子 › 破土动工</a>, "里挑。"]),
                 ]}
               />
@@ -274,7 +274,7 @@ export default function XiufangTool() {
                   spot={(c) => { const g = gradeOf(items.get(c) ?? []); return { tone: WORD[g].tone, tag: WORD[g].tag, className: WORD[g].className }; }}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">吉方</Tag>{tidy("有吉神照到，书上说宜修")}</li>
+                  <li><Tag tone="ji">宜动</Tag>{tidy("有吉神照到（吉方），书上说宜修")}</li>
                   <li><Tag tone="ji" className="xf-kong">可以动</Tag>{tidy("没有吉神也没有凶神，挑个好日子就行")}</li>
                   <li><Tag tone="ping">有煞</Tag>{tidy("要先化解再动")}</li>
                   <li><Tag tone="xiong">不宜动</Tag>{tidy("这段时间别动")}</li>

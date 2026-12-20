@@ -40,7 +40,7 @@ const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> =
   亲: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
 };
 const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '不宜办大事', ping: '有宜有忌' };
-const TAG: Record<Tone, string> = { ji: '吉', xiong: '不宜', ping: '平' };
+const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，大吉', 金刚峰日: '又逢「金刚峰日」，宜做需要魄力的事', 罗刹日: '又逢「罗刹日」，不宜办大事' };
 
 /** 本命宿怎么推的一句。 */
@@ -138,7 +138,7 @@ export default function SuyaoTool() {
               <Todo
                 items={[
                   ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
-                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「吉」的日子。')] : []),
+                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子。')] : []),
                   <>{tidy('这是佛经里的说法，和黄历是两套；要为大事挑日子，')}<a className="dj-inline" href="#/pick">到「选日子」里看</a>。</>,
                 ]}
               />

@@ -68,7 +68,7 @@ function Compass({ res }: { res: Chuxing }) {
             <div key={f} role="row">
               <b role="rowheader">{tidy(f)}</b>
               <span role="cell"><Tag tone={TONE[t.v]}>{t.v}</Tag></span>
-              <span className="cx-why">{lines.map((x) => <span key={x} className="alm-nw" style={{ display: 'block' }}>{x}</span>) /* 通读 A69：一项一行，不用顿号（顿号挂在行尾像话没说完） */ /* 每一项不拆，格子里不剩「门」一个字 */}</span>
+              <span className="cx-why">{lines.map((x, i) => <span key={x} className={`alm-nw${i ? ' cx-ji' : ''}`} style={{ display: 'block' }}>{x}</span>) /* 设计复审 g5：门名之后的都是忌讳，凶色小字，和门名分开 */ /* 通读 A69：一项一行，不用顿号（顿号挂在行尾像话没说完） */ /* 每一项不拆，格子里不剩「门」一个字 */}</span>
             </div>
           );
         })}

@@ -105,7 +105,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
             <div key={k} className="dj-plan9-c" role="row"><span role="cell">{center}</span></div>
           ) : (
             <div key={k} role="row" aria-label={name}>
-              <b role="rowheader">{tidy(name)}</b>
+              <b role="rowheader">{tidy(name.length === 1 ? `正${name}` : name) /* 设计复审 g5：和出行、本命的八方图同一写法 */}</b>
               {[...cs].map((c, i) => {
                 const v = spot(c);
                 const pos = i === 1 ? '正' : sideOf(name, i);
