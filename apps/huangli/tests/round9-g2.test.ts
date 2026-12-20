@@ -2,9 +2,8 @@
  * 第九轮修2（选日子页与排序）：只改说法与同级先后，不改任何一天的等级。
  * X1 室内装修不借《玉匣记》动土篇；X2 规则变化说明；X4 钟点一种写法；X5 退一步时辰；X7 同级排后合在一起数；X9、X11 若干说法。
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { pickSource } from './pickSource';
 import { basisOf, eventMonth } from '../server/almanac';
 import { ruleChangeOf } from '../server/ruleChange';
 import { PERIOD, hourLead, xphSay } from '../src/domain/hourSay';
@@ -12,7 +11,7 @@ import { fewTag, kidOrder, rankMonth } from '../src/domain/rank';
 import { dueNear, taishenPrefer } from '../src/domain/taishen';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
 
-const pick = readFileSync(resolve(__dirname, '../src/ui/PickView.tsx'), 'utf8');
+const pick = pickSource;
 
 describe('X4 钟点只有一种写法', () => {
   it('PERIOD 是「午时（11–13 点，中午）」，不再 12 小时制', () => {

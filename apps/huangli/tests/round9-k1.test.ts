@@ -5,7 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { pickSource } from './pickSource';
 import { COUPLE_WHO, say, sayLite, whoSay, type WhoWords } from '../src/domain/say';
 import { guSuName } from '../src/domain/hourSay';
 
@@ -58,15 +59,15 @@ describe('别的事（安床等）：按「我家」称呼，不叫新娘、新�
 
 describe('接到页面和分享', () => {
   it('选日子页：tidy 的 pageWho 统一换；PickView 按事给叫法，女主人不再写死「新娘」', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain('COUPLE_EVENTS.has(event) ? coupleWho');
     expect(s).toContain('女主人: coupleWho.女');
     expect(s).not.toContain("女主人: '新娘'");
-    expect(src('ui/tidy.tsx')).toContain('whoSay(sayLite(pageCut ? pageCut(t) : t), pageWho)');
+    expect(src('ui/tidy.tsx')).toContain('whoSay(sayLite(line), pageWho)');
   });
   it('分享文字、分享图过同一道；婚嫁分享叫新郎、新娘（E-10 不带名字）', () => {
     expect(src('domain/share.ts')).toContain('whoSay(sayLite(l), opts.who)');
     expect(src('domain/shareImage.ts')).toContain('whoSay(sayLite(l), opts.who)');
-    expect(src('ui/PickView.tsx')).toContain('who: COUPLE_EVENTS.has(event) ? COUPLE_WHO');
+    expect(pickSource).toContain('who: COUPLE_EVENTS.has(event) ? COUPLE_WHO');
   });
 });

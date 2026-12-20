@@ -7,20 +7,24 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
 async function check(engine) {
   const browser = await engine.launch();
   try {
-    for (const [width, locale, region] of [[390, 'zh-TW', 'tw'], [320, 'zh-CN', 'ca']]) {
+    // 超大字折行全露出（第九轮修7 U1）；标准字仍横滑，核对选中的不贴边
+    for (const [width, locale, region, fs] of [[390, 'zh-TW', 'tw', '超大'], [320, 'zh-CN', 'ca', '超大'], [320, 'zh-CN', 'ca', '标准']]) {
       const page = await browser.newPage({ locale, isMobile: true, hasTouch: true, serviceWorkers: 'block',
         viewport: { width, height: 800 }, timezoneId: 'Asia/Shanghai' });
-      await page.addInitScript(r => {
+      await page.addInitScript(([r, f]) => {
         localStorage.setItem('huangli.holiday', r);
-        localStorage.setItem('huangli.fs', '超大');
-      }, region);
+        localStorage.setItem('huangli.fs', f);
+      }, [region, fs]);
       const active = '.alm-hol-btns button[aria-pressed=true]';
       const visible = async () => {
         await page.waitForFunction(selector => {
           const item = document.querySelector(selector);
           if (!item) return false;
           const box = item.getBoundingClientRect();
-          const parent = item.parentElement.getBoundingClientRect();
+          const row = item.parentElement;
+          const parent = row.getBoundingClientRect();
+          // 第九轮修7 U1：特大、超大字时「日历标假日」折行全露出（不横滑），选中的整块在框内即可
+          if (getComputedStyle(row).flexWrap === 'wrap') return box.left >= parent.left && box.right <= parent.right;
           return box.left >= parent.left + 11 && box.right <= parent.right - 23;
         }, active, { timeout: 6000 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -44,7 +48,7 @@ async function check(engine) {
       }
       assert.equal(await selected.getAttribute('data-date'), initial);
       await page.close();
-      console.log(engine.name(), width, '地区还原、横竖切换、重新选择均可见，选日不变');
+      console.log(engine.name(), width, fs, '地区还原、横竖切换、重新选择均可见，选日不变');
     }
   } finally { await browser.close(); }
 }

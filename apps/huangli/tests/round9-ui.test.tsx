@@ -33,7 +33,10 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
 
 describe('U4：离线外壳与加载失败', () => {
   it('选日子分包随外壳一起预存（只开过今日就断网也能进选日子，w5-B3 等）', () => {
-    expect(src('vite.config.ts')).toMatch(/for \(const file of \[\.\.\.today, \.\.\.pick\]\) if \(!core\.includes\(file\)\) core\.push\(file\);/);
+    // 合并主线第十四～十六轮后：选日子分包进安装时就存的 PICK（首次安装逐个存、不拖住今日外壳），不再并入 CORE
+    expect(src('vite.config.ts')).toContain('const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));');
+    expect(src('vite.config.ts')).toContain(".replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)");
+    expect(src('public/sw.js')).toContain("c.addAll(['./', ...CORE, ...PICK])");
   });
   it('栏目渲染出错不黑屏：给「这一页没打开」和重试（v1-B1）', () => {
     const Bad = () => { throw new Error('Lazy element type must resolve to a class or function'); };

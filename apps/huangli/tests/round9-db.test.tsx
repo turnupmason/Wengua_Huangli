@@ -4,7 +4,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { pickSource } from './pickSource';
 import { basisOf, eventMonth, folkNotes } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
 import { KAOSHI_LEAD, folkFixedOf, tierOf } from '../src/domain/almanacShared';
@@ -66,7 +67,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(common).toMatch(/event === 'kaoshi' && !good \? \(/);
     expect(common).toMatch(/能自己挑日子的，对「\{ev\}」来说：/);
     expect(src('ui/TodayView.tsx')).toMatch(/考试面试的日子是定的，照常去考，点「考试面试」挑时辰/);
-    expect(src('ui/PickView.tsx')).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
+    expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');
     expect(wc.indexOf('考试日子是学校定的，照常去考')).toBeLessThan(wc.indexOf('「选日子 › 应试赴考」这天是'));
   });
@@ -125,7 +126,7 @@ describe('D-0037 Q9 A：安门坐山逢今年三煞，卡上直说要等明年�
 
 describe('D-0037 Q10 A：破土页指引修造起房', () => {
   it('破土动工页说「盖房、盖车库这类要立柱上梁的看「修造起房」」', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/盖房、盖车库这类要立柱上梁的看「修造起房」/);
+    expect(pickSource).toMatch(/盖房、盖车库这类要立柱上梁的看「修造起房」/);
   });
 });
 
@@ -191,10 +192,10 @@ describe('各组留下的几条（续）', () => {
     expect(aliasOf('客户')).toBe('这位客户');
   });
   it('y2-A2：补假日格子写「补假」', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/\/补假\$\/\.test\(h\.name\) \/\* 第九轮 DB（y2-A2）/);
+    expect(pickSource).toMatch(/\/补假\$\/\.test\(h\.name\) \/\* 第九轮 DB（y2-A2）/);
   });
   it('k8-R1：替别人看婚嫁不点名我家的人', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/const famOff = !!couple && !!ev && COUPLE_EVENTS\.has\(ev\) && !leads\.length;/);
+    expect(pickSource).toMatch(/const famOff = !!couple && !!ev && COUPLE_EVENTS\.has\(ev\) && !leads\.length;/);
   });
   it('v11-B3：准备结婚没选以谁为主，今日页不说「以X为主」', () => {
     expect(src('ui/common.tsx')).toMatch(/const chose = !jia\.engaged \|\| !!jia\.lead;/);

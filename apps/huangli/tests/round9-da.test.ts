@@ -4,7 +4,8 @@
  * Q5 B＋A 女方 50 岁以上不看天嗣、说法改「天干克」、不进分享（1.41.0，R-YXJ-2E0-001）；Q6 B 规则变化说明覆盖 1.27.0 以来各版；Q11 A＋C 婚期太近。
  */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { pickSource } from './pickSource';
 import { answerTeaser, eventMonth, judgeAs, zongOf } from '../server/almanac';
 import { b050Ming, tianSiOld } from '../server/b050';
 import { dayFacts } from '../server/yuxiaji';
@@ -177,7 +178,7 @@ describe('Q6 B：规则变化说明覆盖 1.27.0 以来各版', () => {
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
   });
   it('详情收在「这天和以前不一样？」折叠里', () => {
-    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/<Shut t="这天和以前不一样？" \/>/);
+    expect(pickSource).toMatch(/<Shut t="这天和以前不一样？" \/>/);
   });
 });
 
