@@ -89,7 +89,8 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
 /** 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的时辰只剩一两个（服务器 few），列表、最吉卡注一句。 */
 // 第九轮 X5（x18-T4）：时段外另有吉时（「另外还有 4 个吉时在清早或夜里」），这里说「白天」
 // 补做2（x6-B3）：「＃」开头的是整句（婚嫁只剩和新人刑破害的时辰，和推荐时辰、核对单同一句），不再冠「白天能用的时辰只有」
-export const fewTag = (d: { few?: string }) => (!d.few ? '' : d.few.startsWith('＃') ? d.few.slice(1) : `白天能用的时辰只有${d.few}`);
+// 回归 rg2 N4：列到晚上的（戌时 19–21 点）不叫「白天」
+export const fewTag = (d: { few?: string }) => (!d.few ? '' : d.few.startsWith('＃') ? d.few.slice(1) : `${/晚上|夜/.test(d.few) ? '' : '白天'}能用的时辰只有${d.few}`);
 export const lateHead = (cautions: string[]) => LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '';
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
@@ -221,7 +222,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
-      if (jumpWith(first)(d) && !jumpWith(first)(b)) return { date: d.date, why: `「${tierOf(d)}」，但${jumpWhy(d, first).replace(/安(床|灶)(同级)?排后/, '不当最吉')}，有别的日子时不当第一张` };
+      if (jumpWith(first)(d) > jumpWith(first)(b)) return /* 回归 rg2 v7-B1：第一张是胎神月（1）时，日胎神跨下来的（2）也说清 */ { date: d.date, why: `「${tierOf(d)}」，但${jumpWhy(d, first).replace(/安(床|灶)(同级)?排后/, '不当最吉')}，有别的日子时不当第一张` };
       if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
       if (first && (first.pen ? first.pen(d) > first.pen(b) && penHead(d, first) < penHead(b, first) : first.of(d) !== first.of(b))) return { date: d.date, why: `同为${tierOf(d)}，但${lossOf(first, d)}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];
@@ -242,6 +243,8 @@ function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>): string 
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
     ...dayTags(d).filter((t) => !/^(忌回家的日子|忌搬家的日子|往亡|气往亡)/.test(t)).map((t) => t.replace(/，.*$/, '')),
     minnanJiR(c) && '闽台通书另列的嫁娶忌',
+    // 回归 rg2 N12：出行、签约这类事的除夕、正月初一（F06 B 同级排后）也说出来，不笼统说「要留意的事更少」
+    ...c.map((x) => /^民间习俗：(除夕|正月初一（春节）)多数人放假/.exec(x)?.[1]).filter(Boolean).map((n) => (n === '除夕' ? '除夕' : '大年初一')),
     // 1.40.0（D-0035 F30、F08）：冲主事人、本命日、安床冲夫妻另一位，同级排后（server/almanac.ts xzBack 给出原因）；冲谁另说（见下）
     ...(d.zonghe?.back ?? []).filter((x) => !x.startsWith('冲')),
   ].filter(Boolean);
@@ -345,7 +348,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   // fix16 C2-13：更好的等级因 notTop 让开了的，最吉卡要说「上吉的都在胎神月」，不说「没有上吉」
   // 第九轮 X9（z7-T3、y2-T2）：一句一层——不再「都碰上这个月胎神在床，这天胎神也正在床（…）」（「这天」指的不是卡上这天）
   // D-0037 Q1、Q2：等级更好、跨档排后了的，卡上说为什么
-  const hi = top && !jw(top) ? good.filter((d) => jw(d) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(top))) : [];
+  const hi = top ? good.filter((d) => jw(d) > jw(top) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(top))) : []; // 回归 rg2 v7-B1：第一张本身是胎神月（1）时，跨下来的日胎神日（2）也要说
   const hiWhy = [...new Set(hi.map((d) => (d.zonghe?.jump?.length ? `正逢${jumpName(d)}（民间一般不办喜事）` : first && preferJump(first, d) ? `碰上胎神在${/灶/.test(lossOf(first, d)) ? '灶' : '床'}（家有孕妇）` : '')).filter(Boolean))];
   const skipped = hi.length ? `「${tierOf(hi[0])}」的${hi.length > 1 ? '几天都' : `${Number(hi[0].date.slice(5, 7))}月${Number(hi[0].date.slice(8))}日`}${hiWhy.join('、')}，有别的日子时不当最好` : undefined;
   // 第九轮 X7（v7-T4，Q2 推荐 A 的说法）：整月都在胎神月、没有可避的日子，卡上直说

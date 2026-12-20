@@ -3,7 +3,7 @@ import { sayPage, tidy } from './tidy';
 import { useEffect, useState, type ReactNode } from 'react';
 import { EVENT_LIST, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
-import { afterLabel, bannedHours, jieTag, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
+import { afterLabel, bannedHours, jieTag, bestHours, chongBan, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, usableWindow, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX } from '../domain/shareLimit';
 import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { oneBook } from '../domain/rank';
@@ -20,7 +20,7 @@ import { type Judged, CN_NUM, animalOf, yxjNoWhy, HOUR_BAN_RE, doLabel, wgFirst,
 /** win：这件事的推荐时段（hourWindow）；door：开业、签约的时辰按哪家店的大门排（D-0021 第 20 点）。 */
 /** share：分享用分享人的口吻（第五轮 E-03）；small：考试、理发这类小事，冲煞句不叫人请择日师（E-09）。 */
 /** chongSaid：落地页顶上已说了这天冲属×（snapChongLine），详情「留意」不再说第二遍（第三次回归 t2，fx3 照实记录②）。 */
-export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, member, judged, lockShown, checking, entError, owners, whoLine, who, jiaWord = '你家', share, win, door, shop, xph, chongSaid, whoNote, leads = [], landingHs }: { topSaid?: Set<string>; shangma?: string; previewTier?: string; landingHs?: string[]; leads?: string[]; whoNote?: string; chongSaid?: boolean; xph?: (d: Judged) => string[]; date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; checking: boolean; entError?: boolean; placeName?: string; owners: Record<string, string>; whoLine?: string; who?: string; jiaWord?: string; share?: { jiaWord: string; owners: Record<string, string>; who?: WhoWords; small: boolean; xph?: string[]; taishen?: boolean; grave?: boolean; kid?: boolean; fam?: string }; win?: string; door?: string; shop?: string }) {
+export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, member, judged, lockShown, checking, entError, owners, whoLine, who, jiaWord = '你家', share, win: win0, door, shop, xph, chongSaid, whoNote, leads = [], landingHs }: { topSaid?: Set<string>; shangma?: string; previewTier?: string; landingHs?: string[]; leads?: string[]; whoNote?: string; chongSaid?: boolean; xph?: (d: Judged) => string[]; date: string; event: EventId | 'all'; couple?: Couple; zhu?: Zhu; member: boolean; judged: Judged | null; lockShown: boolean; checking: boolean; entError?: boolean; placeName?: string; owners: Record<string, string>; whoLine?: string; who?: string; jiaWord?: string; share?: { jiaWord: string; owners: Record<string, string>; who?: WhoWords; small: boolean; xph?: string[]; taishen?: boolean; grave?: boolean; kid?: boolean; fam?: string }; win?: string; door?: string; shop?: string }) {
   const ev = event === 'all' || (event === 'jiaqu' && !couple) ? undefined : event;
   const key = member ? `${date}:${ev ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const remote = useRemote<AlmanacBasisAnswer>(key, () => fetchBasis(date, ev, couple, zhu));
@@ -37,6 +37,8 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const xphNew = (h: { notes?: string[]; bad?: string[] }) => !!h.notes?.some((n) => /^刑破害注意：\S时与新(娘|郎)(相刑|相破|相害)/.test(n)) || !!h.bad?.some((b) => /^你家：\S时与新(娘|郎)的生肖相害/.test(b));
   const xphBan = ev === 'jiaqu' && data?.hours ? new Set(data.hours.filter(xphNew).map((h) => h.zhi)) : new Set<string>();
   const ban = new Set([...bannedHours(j?.cautions), ...coupleBan, ...xphBan]);
+  // 回归 rg2 x9-B2、v14-B3、u2-T2：签约推荐 9–19 点里没有好时辰的，改按能用的 7–19 点挑（和服务器「这件事一般在 7–19 点办」、卡上「白天能用的时辰只有辰时」同一窗口），不再说「建议另挑一天」
+  const win = ev === 'qiyue' && data?.hours && !bestHours(data.hours, ban, win0).hours.length ? usableWindow('qiyue') : win0;
   // 开席不择时（D-0021 第 17 点）：宴客、满月酒不推荐时辰，只说一行
   const banquet = ev === 'yanke' || ev === 'manyue' || ev === 'bairi';
   const plain = j?.zonghe ? plainZonghe(j.zonghe) : null;
@@ -211,8 +213,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const sumText = j && ev ? `${j.zonghe ? oneBook(j.zonghe, ZANG_EVENTS.has(ev) && !isGood(j) ? `${bk(plainBooks(j.zonghe, levelText(j)))}，${jieLing ? '另外择日的请避开这天' : '这天请避开'}` : bk(plainLead(j.zonghe, levelText(j), { why: whyAll || downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji }), bad: isGood(j) ? (plain?.bad ?? []).filter((r) => !r.startsWith('排序参考') && !/^这天是黑道日/.test(r)).length : 0 /* fix16 B3-03（k22）：只数下面「✕ 不利」里真列出来的（排序参考、不碍事的黑道日在「留意」里） */, up: upNote, pros: isGood(j) ? 0 : (plain?.good.length ?? 0) + (j.zonghe.xz?.good.length ?? 0), first: wgFirst(j) }))) /* 第八轮 X5-3（z5） */ : verdictOf(j)}。` : '';
   return (
     <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      {/* 第九轮 X11（ios17-15）：婚嫁没选生肖时详情首屏先说一句，不只剩通用的「大事最好另挑」 */}
-      {!j && ev === 'jiaqu' && !loading && <p className="alm-why-note">{tidy('对「婚嫁」来说：要先在上面选新郎、新娘的生肖，才按两人看这天；下面先是不论办什么事的通用说法。')}</p>}
+      {/* 第九轮 X11（ios17-15）：婚嫁没选生肖那句挪到撕页第一句（common.tsx），会员、免费同一处 */}
       {j && ev && (
         <div className={`alm-verdict ${isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'}`}>{/* fix14 K12 补：节令、做七当天不用红底凶色 */}
           {/* 第六轮 F-39：清明、冬至按节令上坟的，第一句先说照习俗当天办，等级放后面 */}

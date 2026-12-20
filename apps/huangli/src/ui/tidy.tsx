@@ -69,9 +69,11 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
     while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
     if (i < 2 || toks[i - 1] !== ' ') break;
-    i--;
-    if (/^[0-9A-Za-z]$/.test(toks[i - 1])) continue;
-    for (let k = 0; k < 2 && i > 0 && /^\p{Script=Han}$/u.test(toks[i - 1]); k++) i--;
+    if (/^[0-9A-Za-z]$/.test(toks[i - 2])) { i--; continue; }
+    // 回归 rg2 N8：空格前没有可带的字（「腊月十六 · 壬寅日」），空格留在外面——放进不断行的块里会被当成块首空白吃掉，成了「·壬寅日」
+    let j = i - 1;
+    for (let k = 0; k < 2 && j > 0 && /^\p{Script=Han}$/u.test(toks[j - 1]); k++) j--;
+    if (j < i - 1) i = j;
     break;
   }
   i = wordStart(toks, i); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」

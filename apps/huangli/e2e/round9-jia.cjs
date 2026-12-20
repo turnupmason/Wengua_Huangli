@@ -80,7 +80,8 @@ let fail = 0;
     // 慢机上固定等几秒可能只读到「正在查询」，漏掉跨日时辰或误报没有冲合提示。
     if (port === 'm' && url.includes('&d=')) await p.locator('.alm-verdict').first().waitFor({ state: 'attached' });
     await p.waitForTimeout(1500);
-    await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    // 回归 rg2 N14（C-19）：时辰盘收进了折叠里，折叠打开后才长出里面的折叠——一层层打开，直到没有新的（「我家」编辑框不打开：里面的表单标签「新郎（阿杰）的生日」不是页面说法，B-15 照旧）
+    for (let k = 0; k < 4; k++) { const n = await p.evaluate(() => { let n = 0; document.querySelectorAll('details:not([open])').forEach((d) => { if (d.closest('details.alm-jia')) return; d.open = true; n++; }); return n; }); if (!n) break; await p.waitForTimeout(500); }
     const txt = await p.evaluate(() => document.body.innerText);
     if (OUT) fs.writeFileSync(path.join(OUT, `${id}.txt`), `URL ${p.url()}\n---\n${txt}`);
     const bad = [...has.filter((s) => !txt.includes(s)).map((s) => `缺「${s}」`), ...hasNot.filter((s) => txt.includes(s)).map((s) => `不该有「${s}」`), ...errs.map((e) => `pageerror ${e}`)];

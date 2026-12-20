@@ -172,7 +172,10 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   // D-0036 第 11 条：点不出凶日名的，说出是哪部书说不宜（不写卷数；《剋择讲义》是俗忌，不说「逐日表」）；服务器没给书名的仍说「另有老书说这天不宜」
   const bookOf = (id: EventId) => (o.smallWhy?.[id] ?? []).find((n) => n.startsWith('《'));
   const bookSay = (xs: [EventId, string][]) => [...[...new Set(xs.map(([id]) => bookOf(id)).filter(Boolean))].map((b) => `${b}${b === '《剋择讲义》' ? '' : '逐日表'}说这天不宜${L(xs.filter(([id]) => bookOf(id) === b))}`), ...(xs.some(([id]) => !bookOf(id)) ? [`${L(xs.filter(([id]) => !bookOf(id)))}另有老书说这天不宜`] : [])].join('；');
-  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : bookSay(xs));
+  // 回归 rg3 z8-B2：几件各逢各的凶日时分开说（「理发逢「天瘟」、看病逢「灾煞」凶日」），不把别件的主因安到这件头上
+  const nm = (id: EventId) => (o.smallWhy?.[id] ?? []).filter((n) => !n.startsWith('《')).slice(0, 2).join('|');
+  const groups = (xs: [EventId, string][]) => { const g = new Map<string, [EventId, string][]>(); const k0 = xs.map(([id]) => nm(id)).find(Boolean) ?? ''; for (const x of xs) { const k = nm(x[0]) || k0; g.set(k, [...(g.get(k) ?? []), x]); } return [...g]; };
+  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : groups(xs).length > 1 ? `${groups(xs).map(([k, ys]) => `${L(ys)}逢${k.split('|').map((n) => `「${n}」`).join('')}`).join('、')}凶日，老书说不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : bookSay(xs));
   // 第九轮 D3（x20-T2、z12-T4、ios17-3）：前半句已说「大事逢月忌别办」，小事直说因为什么也不宜，不再括号里「不是月忌」
   if (o.yueji && bad.length === SMALL.length) return `小事${o.why ? `因为${o.why}也不宜` : named(bad).length ? `因为${named(bad).join('、')}也不宜` : bad.some(([id]) => bookOf(id)) ? `也不宜（${bookSay(bad.filter(([id]) => bookOf(id)))}）` : '也都不宜（另有老书说不宜）'}；真有病照常看医生`;
   if (o.yueji) {
@@ -1181,6 +1184,9 @@ function plainXz0(s: string, single: boolean, owners: Record<string, string>): s
   const nv = /^女命(\S+)年生，(\S)时：六十女「(.+?)」/.exec(s);
   // 第五轮 C-36：「对子女不利」「主刑伤」吓孕妇，白话只说不宜，名目留在「看依据」原话里
   if (nv) return `${nv[2]}时：古书按${her(nv[1])}的出生年说，这个时辰不宜（《剋择讲义》），避开即可`;
+  // 回归 rg2 N10：「辰时与黄女士的生肖相害（属兔）」「戌时冲陈先生的生肖（属龙）」和同屏「和黄女士（属兔）的生肖相冲」一种语序（同 hourSay phrases）
+  const hn = /^\S时(?:冲|与)(新[郎娘])的生肖(相害|相刑|相破)?（(属.)）(：婚嫁不推荐)?$/.exec(s);
+  if (hn) return `和${hn[1]}（${hn[3]}）的生肖${hn[2] ?? '相冲'}${hn[4] ? '，婚嫁不推荐' : ''}`;
   for (const [re, f] of XZ) {
     const m = re.exec(s);
     if (m) return f(m, who, of);

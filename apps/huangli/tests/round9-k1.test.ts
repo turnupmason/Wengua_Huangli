@@ -5,7 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { pickSource } from './pickSource';
 import { COUPLE_WHO, say, sayLite, whoSay, type WhoWords } from '../src/domain/say';
 import { guSuName } from '../src/domain/hourSay';
@@ -27,7 +28,7 @@ describe('婚嫁、订婚（B-15：「我家」阿杰、小唐）：一律名字
     expect(whoSay('这天刑新娘的生肖（属蛇）；按女方生肖（属蛇），这天是「当梁日」', TANG)).toBe('这天刑小唐的生肖（属蛇）；按小唐生肖（属蛇），这天是「当梁日」');
     expect(whoSay('已按新郎出生年（庚午）、新娘（小唐）出生年（辛巳）', TANG)).toBe('已按阿杰出生年（庚午）、小唐出生年（辛巳）');
     expect(whoSay('「对女方父母不利」；男方父母（公婆）已不在；女方的父母', TANG)).toBe('「对女方父母不利」；男方父母（公婆）已不在；女方的父母');
-    expect(page('男方庚午命偏冲天官（亥日，偏冲亦忌）', TANG)).toBe('这天和阿杰的出生年有些相冲，旧书说对他的事业、官运不太顺');
+    expect(page('男方庚午命偏冲天官（亥日，偏冲亦忌）', TANG)).toBe('按老书推，这天偏冲阿杰出生年的「天官」（不是生肖相冲），旧书说对他的事业、官运不太顺'); // 回归 rg2 N1：点明冲的是天官、夫星，不是生肖
   });
   it('没填称呼、替别人看：叫新郎、新娘，女方男方也换；回头贡杀「只差一字」说白话（v4 订婚页）', () => {
     expect(whoSay('九月是属蛇的女方出嫁的「大利月」', COUPLE_WHO)).toBe('九月是属蛇的新娘出嫁的「大利月」');
@@ -47,7 +48,7 @@ describe('别的事（安床等）：按「我家」称呼，不叫新娘、新�
     expect(page('女方乙巳命偏冲天嗣（亥日，偏冲亦忌）', ma)).toBe('这天的天干克妈妈出生年的天干，老书说对求子不太顺');
   });
   it('已婚丈夫安床：不叫新郎、事主；回头贡杀说白话、按女主人的称呼', () => {
-    expect(page('男方乙亥命偏冲天官（戌日，偏冲亦忌）', lc)).toBe('这天和小刘的出生年有些相冲，旧书说对他的事业、官运不太顺');
+    expect(page('男方乙亥命偏冲天官（戌日，偏冲亦忌）', lc)).toBe('按老书推，这天偏冲小刘出生年的「天官」（不是生肖相冲），旧书说对他的事业、官运不太顺');
     expect(whoSay(sayLite('老通书说这天逢「属猪的事主本命三杀」'), lc)).toBe('老通书说这天逢「属猪的小刘本命三杀」');
     expect(page('年月日已有午戌，属牛的女主人回头贡杀只差一字：时辰勿取寅时', lc)).toBe('今年、本月、这天已有午、戌，按晨晨的生肖（属牛），时辰不要选寅时，否则凑成「回头贡杀」');
     expect(whoSay(`这天时辰不要选寅时（${guSuName('寅')}）`, lc)).toBe('这天时辰不要选寅时（晨晨本命的孤辰）');

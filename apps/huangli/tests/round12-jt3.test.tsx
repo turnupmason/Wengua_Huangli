@@ -11,6 +11,7 @@ import { setWho, shareFam, zhuFor, type Jia } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
 import { TodayView } from '../src/ui/TodayView';
 import { PickView, type PickRoute } from '../src/ui/PickView';
+import { noKao } from '../src/ui/common';
 
 let member = true;
 beforeEach(() => {
@@ -133,7 +134,9 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
         expect(picked).toContain('别的事：');
         expect(picked).not.toContain('吉利的一天');
       }
-      expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s.slice('吉利的一天，'.length) : s]);
+      // 回归 rg2 N2：考试页凶日第一句已说「照常去考」，通用那句去掉考试（noKao），其余逐字一致
+      const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
+      expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s2.slice('吉利的一天，'.length) : s2]);
       p.unmount();
     }
   }, 120_000);
