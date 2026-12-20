@@ -14,7 +14,8 @@ try {
 // 加载过程中仍能收起；一旦接替，保存、切套和未保存草稿均由原表单管理。
 export function PickJiaCard({ saved, ...props }: ComponentProps<typeof Card> & { saved: boolean }) {
   const [open, setOpen] = useState(false);
-  const [hasSaved] = useState(saved);
+  // 第九轮 D7：整页重载前填到一半的「我家」（JiaCard 的 DRAFT_KEY）要接着开着，不收成折叠栏
+  const [hasSaved] = useState(() => { try { return saved || !!sessionStorage.getItem('huangli.jia.draft'); } catch { return saved; } });
   const focused = useRef(false);
   const { Component, error } = Card.useChunk(saved || hasSaved || open);
   // 按下到浏览器切换 open 之间不能替换焦点所在的 summary；收起后迟到的请求也不能把它重新展开。

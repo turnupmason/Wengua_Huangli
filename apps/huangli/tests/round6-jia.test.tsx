@@ -188,3 +188,14 @@ describe('换套（B-02）', () => {
     expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
   });
 });
+
+describe('第九轮 D7 × 选日首屏折叠栏', () => {
+  it('还没存过「我家」、整页重载前填到一半的草稿：重载后表单开着、草稿接回', async () => {
+    sessionStorage.setItem('huangli.jia.draft', JSON.stringify({ cur: 0, adding: false, who: 'single', draft: { single: true, birth: '1990-05-05' } }));
+    try {
+      const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2099-01' })} onRoute={() => {}} />);
+      await waitFor(() => expect([...container.querySelectorAll<HTMLInputElement>('.alm-jia-body input')].some((i) => i.value === '1990-05-05')).toBe(true));
+      expect(container.querySelector<HTMLDetailsElement>('details.alm-jia')?.open).toBe(true);
+    } finally { sessionStorage.clear(); }
+  });
+});

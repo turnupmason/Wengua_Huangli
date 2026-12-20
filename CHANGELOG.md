@@ -1,5 +1,11 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-20 · 合主线 17–19 轮后修整（claude/r9-fix 合进 origin/claude/huangli-bootstrap 2b2d86b3；规则集 1.41.0 不变，基线逐日不变）
+- 合并取舍（以主线性能结构为骨架，两边意图都留）：`fanti.ts` 主线字表首次转换时才建（`toFanFor` 内缓存、反查表按需）与第九轮 DB 的 e8 选项、RF5「北京時間（台灣同一時間）22:10」括号后不留空格都成立；`App.tsx` 主线换页取消回位计时器，第九轮 D6 换了地址不回位的判断照留；`DayDetail.tsx` 主线 useLeaf 与第九轮 useYiTier、deadKnownSay、heXing 都引入；`JiaCard.tsx` 主线「首次挂载不被晚到的 effect 清掉草稿」（lastJia）与第九轮 D7 整页重载接回草稿（boot、skipJia）合在一处，表单在 initialOpen 或有草稿时都先挂上；`PickView.tsx` 主线 PickJiaCard 折叠栏、全年查询状态 nearStatus／noNearBurial 与第九轮 X11 套名、gapSay、ngMd、flatBtn 都留，暂厝句用第九轮说法（先请师傅调兼向）、按主线改成带「到那时前后／选好日子后」的 zancuo；`Tools.tsx` 主线解梦迟到不更新（live）与第九轮回归 N2 mlClean 都留。
+- 「我家」空提示挪进主线的 `EmptyJiaHint.tsx`，带上第九轮 U2 的 tidy（句尾「填」不单独掉行）。
+- 选日子首屏折叠栏（主线 PickJiaCard）：还没存过「我家」但会话里有没存的草稿（第九轮 D7：填到一半点「改按北京时间」整页重载）时，直接换成完整表单、接回草稿；原来会收成折叠栏，草稿要再点开才出现。`tests/round6-jia.test.tsx` 加一条（改前失败、改后通过）。
+- 源码核对断言跟上新位置：`round9-rf2`（暂厝那行外面套了 nearStatus）、`round9-ui`（U2 那句在 EmptyJiaHint）。
+- 验证：tsc 通过；vitest 全量 256 个文件通过、1 跳过（4118 通过、1 跳过）；`MAKE_BASELINE=1` 重做后 tests/fixtures 无差异；e2e flow（会员、免费＋会员）、pro（会员、免费）、pro-templates、share、no-code-leak（会员、免费各 264 页）、round9-jia、round9-dianji 全过；官网构建上 pick-* 14 个（含主线新加 default-load、family-load、return、year-recovery）与 offline-recovery 全过。
 ## 2026-12-20 · 第九轮 RF5：D-0037 追加两项（分支 claude/r9-rf5，基于 55213593；规则集 1.41.0 不变，等级、判定、排序不变，基线逐日不变）
 - 出行、签约加「为谁办」（v11-B3，创始人 2026-12-20）：和求医、考试、理发同一套（`pickArgs.ts` FOR_WHO）。选日子出行、签约页出「为谁办」，选了按那一位的出生年看冲不冲；没选不替人挑，先给通用结论（不再准备结婚没选以谁为主就默认按新郎）；勾了「拿手机的是我」的那位叫「你」。签约只列大人（孩子不出面签约），出行可选孩子。今日页常看跟着：没选时提示「出远门、理发、签约标的是通用等级；Mandy去办的，点「出远门」选Mandy再看」，选过的按那位算；分享、复制文字带「按Mandy的出生年算」和链接里的为谁办。日课单开店的签约本来就按委托的事主一个人，不变。
 - 交节时刻一律「22:10」：源头 `jiaojie.ts` jieClock、`server/shichen.ts`（海外「当地6:10（北京时间22:10）」）、`server/almanac.ts`（「只有北京时间22:10以后能用」）、日课单 `pro.ts`（「当天22:10以前仍属…」）一起改，各处解析跟着改（`almanacShared` bjLocal／sameTimeNote、`common.tsx`、`DayDetail`、`PickView`、`ProView`、`share.ts` 落地页短码、`say.ts`、繁体 `fanti.ts`）。竖排红单仍把钟点转汉字（「二十二点十分」）。
