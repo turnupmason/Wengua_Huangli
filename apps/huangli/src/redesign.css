@@ -1239,3 +1239,8 @@ html.preview-open { overflow: hidden; }
   html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { order: 2; flex: none; margin-left: auto; padding-inline: 8px; border: 0; background: none; color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; }
   html[data-fs='0'] .app .today-hero.is-default-set .more { margin-left: 0; }
 }
+/* 设计复审 g2-A2：选日子详情里，撕页卡上已有「对「X」来说：等级，……」，下面结论卡再写「这一天对「X」：等级」是第二遍——
+   标题只留给读屏（闽台通书另有忌的那一行照旧显示），卡片从说明那句开始 */
+.app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+.app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) ~ .alm-verdict-sum { margin-top: 0; color: var(--mo); font-weight: 600; }
+.app .alm-page .alm-side .alm-verdict { position: relative; }

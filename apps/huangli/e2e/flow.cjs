@@ -188,11 +188,13 @@ async function freeFlow(page, name) {
     // 跨月（跨年）：12 月 → 次年 1 月
     await page.click('button[aria-label="下个月"]');
     await page.waitForFunction(() => location.hash.includes('m=2028-01'));
-    await page.waitForFunction(() => document.querySelector('.alm-list h3')?.textContent.includes('2028年1月') && document.querySelector('.alm-side .leaf-top span')?.textContent.includes('2028年1月'));
+    // 设计复审 g2-A2：这个月只有一天候选、正是「最好」卡那天时，不另列一张列表卡——第一个候选从「最好」卡读
+    await page.waitForFunction(() => (document.querySelector('.alm-list h3')?.textContent.includes('2028年1月') || /^1月\d+日/.test(document.querySelector('.alm-rank-row.is-best button b')?.textContent ?? '')) && document.querySelector('.alm-side .leaf-top span')?.textContent.includes('2028年1月'));
     await page.waitForTimeout(300);
     s = await selectedState(page);
-    const janFirst = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent)[0]);
-    assert(s.top && s.top.includes('2028年1月') && s.leafDay === janFirst && s.list === janFirst && s.hash.includes(`d=2028-01-${String(janFirst).padStart(2, '0')}`), `${name}: 跨年到 2028-01 后详情跟着到新月第一个候选 ${janFirst} 日（旧版会停在 12 月 1 日）`);
+    const solo = !(await page.$('#candidates'));
+    const janFirst = solo ? await page.$eval('.alm-rank-row.is-best button b', (e) => String(Number(/月(\d+)日/.exec(e.textContent)[1]))) : await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent)[0]);
+    assert(s.top && s.top.includes('2028年1月') && s.leafDay === janFirst && (solo ? s.list === null : s.list === janFirst) && s.hash.includes(`d=2028-01-${String(janFirst).padStart(2, '0')}`), `${name}: 跨年到 2028-01 后详情跟着到新月第一个候选 ${janFirst} 日（旧版会停在 12 月 1 日）`);
     // 回到 12 月
     await page.click('button[aria-label="上个月"]');
     await page.waitForFunction(() => location.hash.includes('m=2027-12'));

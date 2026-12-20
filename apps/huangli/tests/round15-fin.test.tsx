@@ -85,12 +85,14 @@ describe('N1（x7 y4）：替别人那一套看时的提示，切换钮在上面
   }, 90_000);
 });
 
+// 设计复审 g2-A2（2026-12-20）：本月最好的一天由页头「本月最好…」一句说，日历上方那句只说天数，不再说第二遍
 describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一天，和免费预告同一天', () => {
   // 1.34.0（D-0031）：12-18 另有说忌的旧书讲究叠到降一等，上吉→次吉；1.40.0（D-0035 F03 B）开业不动土，不再叠加降等，回到上吉；仍是本月唯一的好日子
   it('x4 开业 2026-12：会员「本月首选12月18日（周五），上吉」，免费预告同一天同一等级', async () => {
     let r = await pick('kaiye', '2026-12', { sets: [X4] });
-    const m = T(r, '.alm-calnote');
-    expect(m).toMatch(/好日子 1 天[^；]*；最好的一天是12月18日（周五），上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
+    expect(T(r, '.alm-calnote')).toMatch(/好日子 1 天/);
+    expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
+    expect(T(r, '.pick-brief button')).toMatch(/本月最好 12月18日（周五）：上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
     expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），上吉/);
@@ -98,10 +100,11 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
   }, 90_000);
   it('换资料：不填我家的出行、y2 剃胎头（按远近排）——出行照写最好那天；剃胎头不说「最好的一天」', async () => {
     let r = await pick('chuxing', '2026-12');
-    expect(T(r, '.alm-calnote')).toMatch(/；最好的一天是\d+月\d+日（周.），(上吉|次吉)/);
+    expect(T(r, '.pick-brief button')).toMatch(/本月最好 \d+月\d+日（周.）：(上吉|次吉)/);
     r.unmount();
     r = await pick('titai', '2026-12', { sets: [Y2] });
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
+    expect(T(r, '.pick-brief button')).not.toContain('本月最好');
     r.unmount();
   }, 90_000);
 });
