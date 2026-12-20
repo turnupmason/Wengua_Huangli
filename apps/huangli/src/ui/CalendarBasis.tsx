@@ -1,0 +1,38 @@
+import type { ReactNode } from 'react';
+import { shareBase, shareText } from '../domain/share';
+import { AlmanacLock, useLeaf } from './common';
+import { ShareButtons } from './ShareButtons';
+import { tidy } from './tidy';
+
+type Status = { checking: boolean; entError?: boolean; lockShown?: boolean };
+
+export function PublicBasis({ checking, entError, lockShown, children }: Status & { children: ReactNode }) {
+  return (
+    <section className="alm-basis">
+      <h3 className="alm-basis-title">这一天的依据</h3>
+      {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
+      {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy('这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。')}</p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
+      {children}
+    </section>
+  );
+}
+
+export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
+  return day.error
+    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
+}
+
+// 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。
+export function CalendarBasis({ date, ...status }: Status & { date: string }) {
+  const day = useLeaf(date);
+  const leaf = day.data?.date === date ? day.data : null;
+  const text = async () => shareText({ date, leaf, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
+  return (
+    <PublicBasis {...status}>
+      {!leaf && <LeafNotice day={day} />}
+      <ShareButtons disabled={!leaf} text={text} />
+    </PublicBasis>
+  );
+}

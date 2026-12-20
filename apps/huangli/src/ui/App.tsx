@@ -18,7 +18,6 @@ import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './Accoun
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
-import { DayDetail } from './dayDetailChunk';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
@@ -34,8 +33,6 @@ export async function prepareFirstPage() {
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
   const loading = view.preload();
-  // 普通月历确定会显示今天，详情下载与首屏并行，但不纳入首屏的等待条件。
-  if (location.hash === '#/pick') void DayDetail.preload();
   let timer: number | undefined;
   try {
     await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
@@ -51,12 +48,11 @@ function preparePick() {
   const view = PickView.preload();
   const month = fetchMonth(day.slice(0, 7)).catch(() => null);
   // 先让出带宽给月历。在今日停留时，优先准备普通月历的默认日，避免切页后
-  // 才启动详情分包、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
+  // 才启动日签请求、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
   if (backgroundDelay(0) !== 0) return;
   void Promise.all([view, month]).then(([, cells]) => {
     if (!cells || document.hidden || navigator.onLine === false || backgroundDelay(0) !== 0) return;
     if (location.hash && !/^#\/today(?:\?|$)/.test(location.hash)) return;
-    void DayDetail.preload();
     void fetchLeaf(day, 'low').catch(() => {});
   });
 }
@@ -313,8 +309,6 @@ export function App() {
       if (next.page === 'pick') {
         void PickView.preload();
         void fetchMonth(next.pick.month).catch(() => {});
-        // 低速网或省流模式下，今日页不预取详情；真正切换时就可以和月历同时启动。
-        if (location.hash === '#/pick') void DayDetail.preload();
       }
       const account = joinAsked();
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {

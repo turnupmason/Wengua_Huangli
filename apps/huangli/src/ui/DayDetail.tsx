@@ -10,8 +10,9 @@ import { oneBook } from '../domain/rank';
 import { taishenHeed } from '../domain/taishen';
 import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../services/api';
 import { chongFamily, chongPartners, partnerLabel, familyGz, jiaNames, needsHouse, tkdc, useJia, zhuFor, zhuOf } from '../services/jia';
-import { AlmanacLock, FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, HourClock, HourList, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf } from './common';
+import { FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, HourClock, HourList, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf } from './common';
 import { deadKnownSay, heXing, plainLine, suDup } from '../domain/plain';
+import { LeafNotice, PublicBasis } from './CalendarBasis';
 import { ShareButtons } from './ShareButtons';
 import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS } from '../services/pickArgs';
 import { say, type WhoWords } from '../domain/say';
@@ -156,9 +157,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
       {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${eventLabel(ev)}」：${levelText(j)}。`)}{clockSay(date) && `${clockSay(date)}。`}
         {tidy(`发出去的图和文字里会有称呼、生肖，发之前看一眼${note.trim() ? '（图上也会带上你加的那行字）' : ''}；生日、朝向这些资料不会发出去。对方点开链接能看到这一天和结论，详细依据要开通会员才能看。`, 6)}</p>}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
-      {needsLeaf && (day.error
-        ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
-        : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>)}
+      {needsLeaf && <LeafNotice day={day} />}
       <ShareButtons disabled={needsLeaf} image={j && ev ? async () => {
         const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
         return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr });
@@ -167,13 +166,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   );
   if (!member || error instanceof AlmanacLocked)
     return (
-      <section className="alm-basis">
-        <h3 className="alm-basis-title">这一天的依据</h3>
-        {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
-        {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
-        {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy('这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。')}</p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
-        {shareBtns}
-      </section>
+      <PublicBasis checking={checking} entError={entError} lockShown={lockShown}>{shareBtns}</PublicBasis>
     );
   const dao = data?.rows.find((r) => r.k === '黄黑道');
   const general = data?.rows.find((r) => r.k === '建除');

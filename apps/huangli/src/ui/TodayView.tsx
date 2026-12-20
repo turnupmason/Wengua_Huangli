@@ -417,11 +417,9 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 读完当日日签才准备选日历。切页、断网、省流量和后台标签都不抢下载。
   useEffect(() => {
     if (!ready || !preparePick) return;
-    const timer = window.setTimeout(() => {
-      const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
-      if (!document.hidden && !/^(slow-)?2g$/.test(net?.effectiveType ?? '')) preparePick();
-    }, 0);
-    return () => window.clearTimeout(timer);
+    // 当前日签与时辰都已挂载。直接排入下载，避免排到邻近日签和离线预存之后。
+    const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+    if (!document.hidden && !/^(slow-)?2g$/.test(net?.effectiveType ?? '')) preparePick();
   }, [ready, preparePick]);
   const holidayText = region ? peekHoliday(date, region) : undefined;
   const holMod = useRemote(region && holidayText === undefined && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;

@@ -8,7 +8,7 @@ const base = new URL(process.argv[2]);
 if (!['localhost','127.0.0.1'].includes(base.hostname)) throw Error('仅供本地测试');
 const html = readFileSync('dist/index.html','utf8');
 const files = JSON.parse(/window.__huangliMonthFiles = (\{[^;]+\});/.exec(html)[1]);
-const month = Object.keys(files).sort()[3];
+const month = Object.keys(files).sort()[4]; // 使用入口内置两个月之后的第一个月，确实覆盖独立文件和接口回退。
 const day = month + '-15';
 const root = base.href + '#/pick?e=banjia';
 // 小模块合并后农历库可能和交节模块同包。按库的实际内容定位，另断言未被首屏预载。
@@ -58,18 +58,19 @@ async function exercise(engine) {
     await slow.addInitScript(() => {
       // 从选日页面挂载开始量，排除浏览器启动和脚本下载时间。
       const check = new MutationObserver(() => {
-        if (document.querySelector('.alm-grid')) window.gridAt ??= performance.now();
-        if (document.querySelector('.alm-grid .alm-cell:enabled')) {
-          window.tapDelay = performance.now() - window.gridAt;
-          check.disconnect();
-        }
+        // 同一轮 DOM 提交里查两次 performance.now() 也可能相差 0.1 毫秒。
+        // 直接断言首次观察到网格时就有可点日期。
+        const grid = document.querySelector('.alm-grid');
+        if (!grid) return;
+        window.firstGridEnabled = !!grid.querySelector('.alm-cell:enabled');
+        check.disconnect();
       });
       check.observe(document, { childList:true, subtree:true });
     });
     await slow.goto(root+'&m='+month);
     await cell(slow,day).waitFor();
     assert(!await slow.evaluate(()=>localStorage.getItem('huangli.month.v1')));
-    assert.equal(await slow.evaluate(() => window.tapDelay), 0, '第一批可点日期应随月历一起出现');
+    assert.equal(await slow.evaluate(() => window.firstGridEnabled), true, '第一批可点日期应随月历一起出现');
     const position = () => cell(slow,day).evaluate(el => el.getBoundingClientRect().top + scrollY);
     const before = await position();
     await slow.waitForTimeout(1450);

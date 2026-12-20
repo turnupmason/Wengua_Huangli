@@ -1,0 +1,51 @@
+// 本地免费 API：同一天从普通月历和指定日期进入，正文、链接、繁简体必须一致。
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const base = new URL(process.argv[2]);
+if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('仅供本地测试');
+
+async function copy(b, locale, direct, dates) {
+  const p = await b.newPage({ locale, timezoneId: 'Asia/Tokyo', serviceWorkers: 'block',
+    viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
+  const errors = [], details = [];
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('request', r => { if (r.url().includes('/DayDetail-')) details.push(r.url()); });
+  await p.addInitScript(() => {
+    window.copies = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async text => window.copies.push(text),
+      write: async items => {
+        for (const item of items) window.copies.push(await (await item.getType('text/plain')).text());
+      },
+    } });
+  });
+  const month = dates[0].slice(0, 7);
+  await p.goto(base.href + '#/pick?m=' + month + (direct ? '&d=' + dates[0] : ''));
+  for (const [i, date] of dates.entries()) {
+    const cell = p.locator('.alm-cell[data-date="' + date + '"]');
+    await cell.waitFor();
+    if (await cell.getAttribute('aria-pressed') !== 'true') await cell.press('Enter');
+    await p.locator('.alm-cell[data-date="' + date + '"][aria-pressed=true]').waitFor();
+    await p.locator('.alm-basis .today-share button:enabled').last().press('Enter');
+    await p.waitForFunction(n => window.copies.length > n, i);
+    assert((await p.evaluate(n => window.copies[n], i)).includes('#/pick?m=' + month + '&d=' + date));
+  }
+  assert.equal(details.length, Number(direct));
+  assert.deepEqual(errors, []);
+  const copies = await p.evaluate(() => window.copies);
+  await p.close();
+  return copies;
+}
+(async () => {
+  for (const engine of [chromium, webkit]) {
+    const b = await engine.launch();
+    try {
+      for (const locale of ['zh-CN', 'zh-HK']) {
+        const dates = ['2027-01-15', '2027-01-31', '2027-01-01', '2027-01-15'];
+        const plain = await copy(b, locale, false, dates);
+        assert.deepEqual(plain, await copy(b, locale, true, dates));
+        console.log(engine.name(), locale, dates.length, '次切日，普通月历与指定日期复制逐字一致');
+      }
+    } finally { await b.close(); }
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });

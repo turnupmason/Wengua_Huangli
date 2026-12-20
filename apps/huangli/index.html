@@ -92,7 +92,7 @@
           if (t.tagName === 'LINK' && t.rel === 'stylesheet') {
             document.documentElement.dataset.styleFailed = '1';
             fail();
-          } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload')) fail();
+          } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload' && !t.dataset.pageHint)) fail();
         }, true);
         setTimeout(fail, 15000);
       })();

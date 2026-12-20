@@ -13,7 +13,9 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
     await first.goto(url);
     const cells = '.alm-grid .alm-cell';
     await first.locator(cells).first().waitFor();
-    await first.waitForFunction(() => navigator.serviceWorker.controller && localStorage.getItem('huangli.month.v1')?.includes('2027-01-15'));
+    await first.waitForFunction(() => navigator.serviceWorker.controller && (
+      window.__huangliInitialMonths?.['2027-01']?.cells.some(c => c.date === '2027-01-15') ||
+      localStorage.getItem('huangli.month.v1')?.includes('2027-01-15')));
     const paths = await first.evaluate(async () => {
       const key = (await caches.keys()).find(k => k.startsWith('huangli-shell-'));
       return (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname);

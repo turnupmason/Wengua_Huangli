@@ -116,6 +116,10 @@ describe('F-05 节假日', () => {
 describe('D-05 约合本地货币', () => {
   it('按浏览器地区换算，取整；不认得的地区不显示', () => {
     expect(fxRegion(['zh-CN'])).toBe('CN');
+    expect(fxRegion(['zh-Hant-HK'])).toBe('HK');
+    expect(fxRegion(['en-US', 'zh-hans-sg'])).toBe('SG');
+    expect(fxRegion(['zh-TW'], 'America/Toronto')).toBe('CA');
+    expect(fxRegion(['zh-Hant-TW-u-nu-hanidec'])).toBe('TW');
     expect(fxRegion(['zh-HK', 'en'])).toBe('HK');
     expect(fxRegion(['zh-Hant'])).toBe('TW');
     expect(fxRegion(['en-US'])).toBeNull();

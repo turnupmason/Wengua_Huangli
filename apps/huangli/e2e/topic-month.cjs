@@ -6,7 +6,7 @@ const base = new URL(process.argv[2]);
 if (!['localhost','127.0.0.1'].includes(base.hostname)) throw Error('仅供本地测试');
 const html = readFileSync('dist/index.html','utf8');
 const files = JSON.parse(/window.__huangliMonthFiles = (\{[^;]+\});/.exec(html)[1]);
-const month = Object.keys(files).sort()[3];
+const month = Object.keys(files).sort()[4]; // 使用入口内置两个月之后的第一个月，确实覆盖独立文件和接口回退。
 const day = month + '-15';
 const dest = base + '#/pick?e=banjia&m=' + month + '&d=' + day;
 async function run(browser, mode) {

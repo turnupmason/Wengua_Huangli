@@ -11,7 +11,7 @@
  */
 import { useEffect, useState } from 'react';
 import { setTokenProvider } from './api';
-import { CLOUD, accountsReady, supabase } from './cloud';
+import { CLOUD, SESSION_KEY, accountsReady, onFirstAccountUse, supabase } from './cloud';
 
 export interface CloudUser {
   id: string;
@@ -70,8 +70,18 @@ const devCode = (code: string) => {
 const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
 
 let started = false;
+let guest = false;
+
+function freshCalendarVisit() {
+  // 只优化没有回调参数、没有本机会话的公开入口。存储受限时由 SDK 自己恢复会话。
+  if (location.search || (location.hash && !/^#\/(?:today|pick)(?:\?|$)/.test(location.hash))) return false;
+  if (/[?&](?:join|access_token|refresh_token|code|error|token_hash)=/.test(location.hash)) return false;
+  try {
+    return !localStorage.getItem(SESSION_KEY) && !localStorage.getItem(SESSION_KEY + '-code-verifier');
+  } catch { return false; }
+}
 /** 程序启动时调用一次：接上令牌，登录状态变化时通知各页。 */
-export function startAccounts() {
+export function startAccounts(deferGuests = false) {
   if (started) return;
   started = true;
   if (DEV_ACCOUNTS) {
@@ -80,6 +90,7 @@ export function startAccounts() {
   }
   if (!accountsReady()) return;
   setTokenProvider(async () => {
+    if (guest) return null;
     try {
       const { data } = await (await supabase()).auth.getSession();
       return data.session?.access_token ?? null;
@@ -101,13 +112,34 @@ export function startAccounts() {
       window.addEventListener('online', () => void subscribe(true), { once: true });
     }
   };
-  void subscribe();
+  if (!deferGuests || !freshCalendarVisit()) {
+    void subscribe();
+    return;
+  }
+  // 访客仍请求服务器核对会员资格。仅推迟下载账号 SDK，跨标签登录也能唤醒它。
+  guest = true;
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SESSION_KEY && e.newValue) void supabase().catch(() => {});
+  };
+  const onResume = () => {
+    if (document.visibilityState === 'visible' && !freshCalendarVisit()) void supabase().catch(() => {});
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('pageshow', onResume);
+  document.addEventListener('visibilitychange', onResume);
+  onFirstAccountUse(() => {
+    guest = false;
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('pageshow', onResume);
+    document.removeEventListener('visibilitychange', onResume);
+    void subscribe(true);
+  });
 }
 
 /** 现在登录的账号（游客会话不算）。 */
 export async function currentUser(): Promise<CloudUser | null> {
   if (DEV_ACCOUNTS) return devRead();
-  if (!accountsReady()) return null;
+  if (guest || !accountsReady()) return null;
   const { data } = await (await supabase()).auth.getSession();
   const u = data.session ? toUser(data.session.user) : null;
   return u && !u.anonymous ? u : null;

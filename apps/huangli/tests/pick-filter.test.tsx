@@ -1,7 +1,7 @@
 import { onTestFinished } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
-import { PickView, type PickRoute } from '../src/ui/PickView';
+import { PickView, pickClock, type PickRoute } from '../src/ui/PickView';
 // waitFor 只是轮询上限：单跑约 3 秒，整套并行（6–7 个 worker）时 8 秒不够，会偶发超时；放宽到 60 秒，通过时不多花时间。
 const WAIT = 60000;
 
@@ -267,4 +267,20 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
     release();
   }
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: WAIT });
+});
+
+it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期差', () => {
+  localStorage.clear();
+  localStorage.setItem('huangli.where', 'Pacific/Auckland');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date('2027-04-03T11:15:00Z'));
+    expect(pickClock('2027-04-04')).toContain('北京已是4月3日');
+    expect(pickClock('2027-04-03')).not.toContain('北京已是');
+    vi.setSystemTime(new Date('2027-04-03T16:15:00Z'));
+    expect(pickClock('2027-04-04')).not.toContain('北京已是');
+  } finally {
+    vi.useRealTimers();
+    localStorage.clear();
+  }
 });

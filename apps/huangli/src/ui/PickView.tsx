@@ -13,7 +13,7 @@ import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import { holidayDefault } from '../services/holidayRegion';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { guiyueDay, jumpDay, tipKind, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { guiyueDay, jumpDay, tipKind, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, type AlmanacBasisAnswer, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
@@ -39,6 +39,7 @@ import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV,
 import { livingYears } from '../domain/livingYears';
 import { COUPLE_WHO, dropSaid, say, type WhoWords } from '../domain/say';
 import { DayDetail } from './dayDetailChunk';
+import { CalendarBasis } from './CalendarBasis';
 
 export type Judged = AlmanacJudgedData;
 
@@ -110,8 +111,10 @@ export function pickClock(date: string) {
   if (zone === 'Asia/Shanghai') return '北京时间';
   const city = cityName(zone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || '当地'));
   // 第八轮（今日页 D12 同一说法）：不写「比北京晚 N 小时」；当地和北京不是同一天时说「（北京已是X月X日）」
-  const bj = ymd(new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000));
-  const here = ymd(new Date(Date.now() + (new Date().getTimezoneOffset() + offset) * 60000));
+  // 夏令时切换日凌晨与正午可能相差一小时。当天提示按此刻的办事地日期判断。
+  const now = new Date();
+  const bj = new Date(now.getTime() + 480 * 60000).toISOString().slice(0, 10);
+  const here = nowClock(now).day;
   // 第八轮三 H3（m5、z4）：只在选的是当地今天时说，别的日子挂「北京已是」读着像在说那一天
   return `${city}时间${here !== bj && date === here ? `（北京已是${Number(bj.slice(5, 7))}月${Number(bj.slice(8))}日）` : ''}`;
 }
@@ -187,7 +190,6 @@ function FirstDetail({ defer, date, children }: { defer: boolean; date: string; 
   const [ready, setReady] = useState(!defer);
   useLayoutEffect(() => {
     if (ready || !defer) return;
-    void DayDetail.preload();
     // 提交时就排到首帧之后。后台恢复或省电时动画帧可能暂停，不能让详情永远等帧。
     const show = () => setReady(true);
     let timer = window.setTimeout(show, 250);
@@ -204,18 +206,33 @@ function FirstDetail({ defer, date, children }: { defer: boolean; date: string; 
 // 只移动横向滚动条，避免 scrollIntoView 顺带把整页从月历拉到页底。
 function revealHoliday(button: HTMLButtonElement | null) {
   const bar = button?.parentElement;
-  if (!button || !bar || typeof ResizeObserver === 'undefined') return;
-  const observer = new ResizeObserver(() => {
+  if (!button || !bar) return;
+  let timer: number;
+  const reveal = () => {
+    if (!bar.clientWidth || !button.isConnected) return;
+    window.clearTimeout(timer);
     if (bar.scrollWidth <= bar.clientWidth) return;
     const box = bar.getBoundingClientRect();
     const active = button.getBoundingClientRect();
     const left = active.left - box.left - 16;
     const right = active.right - box.right + 24;
     if (left < 0 || right > 0) bar.scrollLeft += left < 0 ? left : right;
-  });
-  observer.observe(bar);
-  observer.observe(button);
-  return () => observer.disconnect();
+  };
+  // WebKit 有时没有首次尺寸通知。把兜底留到首帧后，正常收到通知就取消。
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(reveal, 150);
+  };
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
+  observer?.observe(bar);
+  observer?.observe(button);
+  schedule();
+  window.addEventListener('resize', schedule);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('resize', schedule);
+    observer?.disconnect();
+  };
 }
 
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */
@@ -311,6 +328,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     backIntoView(pickedRef.current);
   };
   const member = entitlement === 'member';
+  useLayoutEffect(() => {
+    if (member && selected && deferDetail) void DayDetail.preload();
+  }, [member, selected, deferDetail]);
   // 只知道一方的生肖也能挑（D-0021 第 23 点，F-44）：只按这一方算
   // 第五轮 C-03：新人就是「我家」里的两人（准备结婚，或点了「用我家的生日」）时，带上出生年，时辰按六十女、孤辰寡宿再筛，和出日课一样
   const [fromJia, setFromJia] = useState(false);
@@ -457,8 +477,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid && manyueDay(kid.birth) >= todayStr ? manyueDay(kid.birth) : null;
   // 晚上 8 点以后今天不再当候选（第四轮 F-33：22:30 仍推今天）
   // 第五轮 O-05：在海外替国内家人挑，北京那边已经过去（或已过晚上 8 点）的日子也不推荐：两边取晚的
-  const bjNow = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
-  const bjLate = bjNow.getHours() >= 20 ? shiftDay(ymd(bjNow), 1) : ymd(bjNow);
+  // 北京 20:00 起按次日算。直接按 UTC 换日，避免再次套用设备夏令时。
+  const bjLate = new Date(Date.now() + 12 * 3600000).toISOString().slice(0, 10);
   const late0 = hourNow >= 20 ? shiftDay(todayStr, 1) : todayStr;
   const late = bjLate > late0 ? bjLate : late0;
   // 1.26.0（D-0022 第 13 点）：剃胎头满月那天逢丁，按《选择》「逢丁日……前后移一日」，前一天也能剃，不灰
@@ -915,7 +935,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   const goDate = (date: string) => {
     if (deferDetail) setDeferDetail(false);
-    void DayDetail.preload();
+    if (member || event !== 'all' || !plainEntry) void DayDetail.preload();
     if (date !== selected && !keyboardMonth.current) pushNext.current = true;
     keyboardMonth.current = false;
     explicitDate.current = tapped.current = date;
@@ -1933,7 +1953,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {bedLink && <p className="alm-src">{tidy([bedLink, tidy('；入宅、安床想一起排，可以在「日课单」做入宅日课。')])}</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jiaDue(jia, todayStr)} ganzhi={(selJudged ?? byDate.get(selected))?.ganzhi} />}
-            {!selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, who: COUPLE_EVENTS.has(event) ? COUPLE_WHO /* 第六轮 E-10：婚嫁分享不带「我家」名字，叫新郎、新娘 */ : pageWho && { 男: pageWho.男 === '你' ? '我' : pageWho.男, 女: pageWho.女 === '你' ? '我' : pageWho.女 } /* 第九轮 K1：分享和页面同一叫法（我家称呼「你」写「我」） */, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
+            {!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (
+              <CalendarBasis date={selected} checking={entitlement === 'checking'} entError={entitlement === 'error'} />
+            ) : !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, who: COUPLE_EVENTS.has(event) ? COUPLE_WHO /* 第六轮 E-10：婚嫁分享不带「我家」名字，叫新郎、新娘 */ : pageWho && { 男: pageWho.男 === '你' ? '我' : pageWho.男, 女: pageWho.女 === '你' ? '我' : pageWho.女 } /* 第九轮 K1：分享和页面同一叫法（我家称呼「你」写「我」） */, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
           </FirstDetail>
         ) : filteredEmpty ? (
           <p className="alm-empty-detail">{tidy(["本月没有符合筛选的日期，请换个月份或取消筛选。", bedLink])}</p>
