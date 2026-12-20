@@ -120,7 +120,7 @@ describe('pro#11 N7：丧事家用版不叫人找师傅、不印操作说明', (
 
 describe('pro#13 K7-5、y2-T1：0 候选「退一步」一段', () => {
   it('不讲升一等、妨夫月、判为伪托', () => {
-    const seg = pv.slice(pv.indexOf('const tui = tuiYiBu('), pv.indexOf('民间常见先暂厝'));
+    const seg = pv.slice(pv.indexOf('const tui = tuiYiBu('), pv.indexOf('调不了的民间常先暂厝'));
     expect(seg).not.toMatch(/tuiUp\(|hunLax\(/);
     expect(seg).toMatch(/（按新娘的生肖算）/);
   });

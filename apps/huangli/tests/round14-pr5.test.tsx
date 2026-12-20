@@ -225,7 +225,7 @@ describe('P10 x1：没定时辰、这天时段里没有好时辰的，单子上�
     const c: Commission = { ...newCommission('marriage', '2027-02'), home: true, couple: { bride: '寅', groom: '辰' }, items: ['jiaqu'], choices: { jiaqu: { date: '2027-02-26' } } };
     const v = withDayHours(finalize(c, () => b.judged!), () => (s.startsWith('好时辰') ? '' : `这天${s}`)).finals[0];
     // 创始人 2026-12-18（R-YXJ-2D0-009）：这天时段里只剩和新人刑破害的时辰，核对单退一步列一个。原断言：toContain('没有')
-    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toMatch(/没有|好时辰都和新人相冲（[^）]+），实在要用这天，可用\S时/);
+    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toMatch(/没有|好时辰都和新人[^，]+，实在要用这天，可退一步用\S时/); // 第九轮 X5：刑破害不说成相冲
     // 第八轮 K8-1（k18-B9、u3-B3）：这一句只进核对单，客户单只印「时辰另定」
     expect(src('ui/ProView.tsx')).toContain("master && it.dayHours && !lateOf(it) ? `：${it.dayHours"); 
   });

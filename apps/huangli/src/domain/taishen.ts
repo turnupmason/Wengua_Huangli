@@ -51,11 +51,11 @@ export function taishenWarn(lunarLabel: string, ganzhi: string, what: string): s
 }
 
 /** 预产期前后一个月的搬家、安床、安灶、装修（第五轮起日课单用；fix16 D-21b 选日子同一句）：只作提醒。 */
-export function dueNear(c: { due?: string }, itemId: string, date: string): string {
+export function dueNear(c: { due?: string; type?: string }, itemId: string, date: string): string {
   // fix16 D-21b：选日子搬家、安床、安灶、装修也用这一句（x13：装修也要提醒）
   if (!c.due || !['banjia', 'anchuang', 'anzao', 'zhuangxiu'].includes(itemId)) return '';
   const gap = Math.round((Date.parse(date) - Date.parse(c.due)) / 86_400_000);
-  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，请家人按实际情况商量${itemId === 'zhuangxiu' ? '如何减少装修的噪声、气味' : itemId === 'anzao' ? '安灶安排' : itemId === 'anchuang' ? '安床安排' : '搬家安排'}（只作提醒）` : '';
+  return Math.abs(gap) <= 30 ? `这天在预产期（${Number(c.due.slice(5, 7))}月${Number(c.due.slice(8, 10))}日）${gap < 0 ? '前' : gap > 0 ? '后' : '当天'}${gap ? ` ${Math.abs(gap)} 天` : ''}，请家人按实际情况商量${itemId === 'zhuangxiu' ? '如何减少装修的噪声、气味' : itemId === 'anzao' ? '安灶安排' : itemId === 'anchuang' ? '安床安排' : /^kai/.test(c.type ?? '') ? '谁去店里拜神入伙' /* 第九轮 X7（x1-B5）：开店日课的拜神入伙不是搬家 */ : '搬家安排'}（只作提醒）` : '';
 }
 
 /**
@@ -84,4 +84,6 @@ export const taishenPrefer = (what: 'anchuang' | 'anzao', due?: string) => ({
   of: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 2 : taishenRank(d.lunarLabel, d.ganzhi, what)),
   loss: (d: { lunarLabel: string; ganzhi: string }) => (taishenRank(d.lunarLabel, d.ganzhi, what) === 1 ? '这天胎神正在床（家有孕妇，安床同级排后）' : taishenRank(d.lunarLabel, d.ganzhi, what) === -1 ? '这个月胎神在床，这天胎神也正在床（家有孕妇，安床排后）' : what === 'anzao' ? '这个月胎神在灶（家有孕妇，安灶排后）' : '这个月胎神在床（家有孕妇，安床排后）'),
   notTop: true,
+  // 第九轮 X7（v7-B1、z7-B1）：日胎神在床、月胎神在床各算一条同级排后，和冲夫妻、俗忌一起数（D-0024 第 7 条、F08 B 都是同级排后，谁也不压过谁）
+  pen: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 0 : ({ 2: 0, 1: 1, 0: 1, [-1]: 2 } as Record<number, number>)[taishenRank(d.lunarLabel, d.ganzhi, what)]),
 });

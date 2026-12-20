@@ -1332,7 +1332,9 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
   const heedOf = (d: AlmanacJudgedData) => [bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
   // 第八轮 R8（n2、w10、x8，D-0024 第 16 点只排后）：农历七月（鬼月）的日子等级照标，但不叫「最吉」「本月最好」，卡头写「可考虑」
-  const ghost = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) => kind === 'best' && !rank.byDate && tierOf(days[0]) !== '平' && guiyueDay(days[0].cautions);
+  // 第九轮 X9（n4-B4、w7-T3）：赤狗日同鬼月写「可考虑」（先后不变，跨档让开归待定 Q1）
+  const chigou = (d: AlmanacJudgedData) => d.cautions.some((x) => x.startsWith('民间习俗：正月初三'));
+  const ghost = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) => kind === 'best' && !rank.byDate && tierOf(days[0]) !== '平' && (guiyueDay(days[0].cautions) || chigou(days[0]));
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[], inFold = false) =>
     days.length > 0 && (
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）
@@ -1343,7 +1345,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : ghost(kind, days) ? '可考虑' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}<span style={{ fontSize: 0 }}>：</span></i>{/* 第九轮 J5（y4-T5 等）：冒号并进标签、留在行内（.sr 是绝对定位，复制、读出来单独成一行） */}{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
-          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「{label}」{tidy(ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢农历七月（鬼月）` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最好的一天（这段时间没有上吉）')) : gentle ? '古书都不赞成的一天' : '最该避开的一天', 4)}
+          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「{label}」{tidy(ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢${guiyueDay(days[0].cautions) ? '农历七月（鬼月）' : '正月初三赤狗日（民间多不办喜事）'}` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最好的一天（这段时间没有上吉）')) : gentle ? '古书都不赞成的一天' : '最该避开的一天', 4)}
         </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
@@ -1379,7 +1381,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       )}
       <details className="alm-rank-rule">
         <summary>{tidy("这些日子是怎么比出来的")}</summary>
-        <ul>{RANK_RULE.filter((t) => rank.byDate || !t.startsWith('丧事')) /* 2026-12-17：丧事那条只在丧事页说 */.map((t) => <li key={t}>{tidy(rankRuleFor(t, label))}</li>)}</ul>
+        <ul>{RANK_RULE.filter((t) => (rank.byDate && gentle) || !t.startsWith('丧事')) /* 2026-12-17：丧事那条只在丧事页说；第九轮 X8（w5-B1、m3-T1）：宝宝的事也按日子先后排，不出丧事这句 */.map((t) => <li key={t}>{tidy(rankRuleFor(t, label).replace(/和你家出生年/, `和${single && jiaWord ? `${jiaWord}的` : '你家'}出生年` /* 第九轮 X8（w7-R2） */))}</li>)}</ul>
       </details>
     </div>
   );

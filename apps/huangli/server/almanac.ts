@@ -19,13 +19,14 @@ import { duizhaoOf } from './duizhao';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
-import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, DONGTU_ONLY, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
 import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
+import { holidayOf } from '../src/domain/holidays';
 import { PERIOD, evFlawed, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenHeed, taishenRank } from '../src/domain/taishen';
@@ -389,7 +390,8 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     const hhmm = sh ? ['', String(Math.floor(b.jie.min / 60)), String(b.jie.min % 60).padStart(2, '0')] : /(\d+)时(\d+)分/.exec(b.jie.clock);
     const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后）` : `${h.zhi}时（${h.range}）`; }).join('、');
     // 第六轮回归 A-45：「只到「凶」」不通，说「会落到」（选日子结论下、留意栏、日课单同一句）
-    const pre = b.worse ? `交节以前按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」` : '交节以前的时辰仍属上个月，不推荐';
+    // 第九轮 X5（u5-B1）：说的是交节以前那几个时辰，不是整天（原「按上个月算这天犯月破」读着像整天犯月破）
+    const pre = b.worse ? `交节以前的时辰按上个月算，${more.length ? `犯${more.join('、')}，` : ''}会落到「${b.tier}」，不用` : '交节以前的时辰仍属上个月，不推荐';
     if (!inWin.length && !outWin.length) out = [`这天没有能用的时辰：${clock}才交${b.jie.name}，${pre}；交节以后的时辰也不合适`];
     // 第六轮 C-06（我家组）：点名是哪个时辰，跨交节的写「X时后段（22:10 以后）」；F-14：不说整个时辰
     else if (!inWin.length) out = [`只有${clock}以后能用：那时才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
@@ -405,7 +407,10 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   }
   // 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的只剩一两个，给页面注一句（不进 cautions，不改等级、先后）
   const okRec = inWin.filter((h) => !noRec(h));
-  const few = !b && okRec.length && okRec.length <= 2 ? okRec.map((h) => `${h.zhi}时（${PERIOD[h.zhi]}）`).join('、') : undefined;
+  // 第九轮 X5（u3-T3）：婚嫁只剩一两个时辰的，说清是接亲出门的时辰，不是整场婚礼
+  // 第九轮 X9（v11-T1）：婚嫁时段里只剩和新人刑破害的时辰（退一步才用）的，卡上也说一句，不等分享才发现
+  const xphOnly = !b && event === 'jiaqu' && !okRec.length && inWin.length ? `${inWin.slice(0, 2).map((h) => PERIOD[h.zhi]).join('、')}，还都和新人不合，只能退一步用；介意的另挑一天` : undefined;
+  const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '（接亲出门的时辰，其余流程不受限）' : ''}` : undefined);
   HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
   return { out, use, ...(few ? { few } : {}) };
 }
@@ -445,7 +450,13 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
   if (bj !== zonghe.tier) d.tzDiff = { bj, hours: hourInfo(event, j.date, zhu, couple, '次吉', tz).use };
   // 不算整年那几条时的等级（1.25.0，D-0021 第 4、5 点「退一步」；只作参考，等级不变）
   const u = unYearOf(d, event, zhu, couple, true, tz);
-  return u ? { ...d, zonghe: { ...d.zonghe!, unYear: u } } : d;
+  return noYxj(u ? { ...d, zonghe: { ...d.zonghe!, unYear: u } } : d, event);
+}
+/** 第九轮 X1（D-0035 F03 D）：室内装修不借《玉匣记》动土篇——理由、忌、只对破土动工的提醒都不出（等级、先后照旧，level 只留给基线）。 */
+function noYxj(d: AlmanacJudgedData, event: EventId): AlmanacJudgedData {
+  if (!NO_YXJ.has(event)) return d;
+  const keep = (c: string) => !DONGTU_ONLY.test(c) || /^土王用事|日游神/.test(c);
+  return { ...d, reasons: [], ji: [], cautions: d.cautions.filter(keep), ...(d.jieOld ? { jieOld: { ...d.jieOld, reasons: [] } } : {}) };
 }
 
 function judgedMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz) {
@@ -648,7 +659,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
   const sc = event ? shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tzShift, event) : null;
   // 第五轮 J-01：这件事专门吉日名单的原文（只是显示，不参与判定）
   const er = event ? YXJ_EVENTS.find((e) => e.id === ruleOf(event)) : undefined;
-  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote && event ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) };
+  return { ruleset: RULESET_TAG, rows, judged, duizhao: duizhaoOf(date, event && ruleOf(event)), ...(sc ? { hours: sc.hours, hoursNote: sc.note } : {}), ...(sc?.xz ? { xzHours: sc.xz } : {}), ...(er?.listQuote && event && !NO_YXJ.has(event) ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) };
 }
 
 // ---------------------------------------------------------------- 请求
@@ -847,7 +858,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 第六轮 F-11：最好的那天逢往亡、气往亡、归忌（降等的），免费那一句也带上
   const wg = top.length ? top[0].cautions.filter((c) => /^(往亡|气往亡|归忌)日：/.test(c) && !/列为嫁娶忌/.test(c) && /降一等/.test(c)).map((c) => c.slice(0, c.indexOf('日：'))) : [];
   // D-0023 第 31 点：免费另给「最近的周末好日子」一天（随手看的人多问周末）；最好的那天就是最近的周末，不另给
-  const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => [0, 6].includes(new Date(`${d.date}T00:00:00Z`).getUTCDay()));
+  const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => [0, 6].includes(new Date(`${d.date}T00:00:00Z`).getUTCDay()) && !holidayOf(d.date, 'cn')?.work); // 第九轮 X11（v3-B2）：大陆调休上班的周末不算
   const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   const before = URGENT_SANG.has(event) && top.length ? top.filter((d) => d.date < top[0].date).map((d) => ({ date: d.date, why: chongWang(d) ? '冲过世的人的生肖' : sujiNames(d.cautions)[0] ?? '民间俗忌' })) : [];

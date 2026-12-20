@@ -531,6 +531,7 @@ function ZuoqiTool() {
     setRan(date);
     setShared('');
     setRes(zuoqi(date));
+    try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
   };
   useReplay(run);
   const lunar = (d: string) => {

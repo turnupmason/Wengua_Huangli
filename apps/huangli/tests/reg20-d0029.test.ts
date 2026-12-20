@@ -133,7 +133,7 @@ describe('M2、M4、L10 做寿材、烧灵屋的口吻', () => {
     const p = src('src/ui/PickView.tsx');
     expect(p).toMatch(/做寿材、修生基是给在世的人办的，按\$\{jiaWord\}本人的生年看/);
     // 第八轮 R11-1（z9）：只有安葬、出殡降等（server/xiangzhu.ts WANG_DOWN），烧灵屋、入殓等写「只提醒、不降等」，仍不说「安葬降一等」
-    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \|\| ev === 'chubin' \? `\$\{eventLabel\(ev\)\.replace\(\/（\.\*\$\/, ''\)\}降一等` : '只提醒、不降等'\}/);
+    expect(p).toMatch(/只冲生肖的\$\{ev === 'anzang' \|\| ev === 'chubin' \? `\$\{eventLabel\(ev\)\.replace\(\/（\.\*\$\/, ''\)\}降一等` : '当天留意即可'/);  // 第九轮 X11（z9-A1）：原「只提醒、不降等」
   });
 });
 

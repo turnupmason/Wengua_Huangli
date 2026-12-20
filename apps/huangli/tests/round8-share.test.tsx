@@ -280,7 +280,7 @@ describe('X9、U3 分享图折行', () => {
 describe('F04 规则变化（显示部分；服务器 change、/verify ruleChanged 由组 A 给）', () => {
   it('详情紧跟结论说 change.say，不出版本号', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toContain('{j.change?.say && <p className="alm-why-note">{tidy(j.change.say)}</p>}');
+    expect(s).toContain('{j.change?.say && <details className="alm-why-all"><summary><Shut t="这天和以前不一样？" /></summary><p className="alm-why-note">{tidy(`${j.change.say}。`)}</p></details>}'); // 第九轮 X2：收进折叠
     expect(s).not.toContain('ruleChangeSay');
     expect(s).not.toContain('j.ruleChange');
   });
@@ -365,6 +365,6 @@ describe('F04 落地页：规则更新过（组件）', () => {
     history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
     render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();
-    expect(src('ui/PickView.tsx')).toContain("（这天怎么变的，下面结论旁写着）");
+    expect(src('ui/PickView.tsx')).toContain("（这天怎么变的，下面「这天和以前不一样？」里写着）");
   });
 });

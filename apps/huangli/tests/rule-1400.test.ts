@@ -230,7 +230,7 @@ describe('第八轮 F04：规则变化表、分享带版本', () => {
   });
   it('详情给一句「这天在某月更新后从 X 改成 Y」，不出版本号', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^这天在 2026 年 12 月黄历更新后从「\S+」改成「\S+」：/);
+    expect(c?.say).toMatch(/^2026 年 12 月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：/); // 第九轮 X2
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
     const g = ruleChangeOf('zhuangxiu', '2027-01-14', undefined, { gz: '甲子' });
     expect(g?.general).toBe(true);

@@ -41,7 +41,8 @@ describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时�
     expect(x.h.zhi).toBe('午');
     expect(x.kinds).toContain('相害');
     const line = hoursLine(b.hours, ban, win, 'jiaqu')!;
-    expect(line).toMatch(/^5–21 点的好时辰都和新人相冲（[^）]*相害[^）]*），实在要用这天，可用午时（11–13 点[^）]*），介意的另挑一天$/);
+    // 第九轮 X5：刑破害不说成「相冲」，退一步写明也和新人不合（原断言：相冲（…相害…），实在要用这天，可用午时）
+    expect(line).toMatch(/^5–21 点的好时辰都和新人[^，]*相害[^，]*，实在要用这天，可退一步用午时（11–13 点[^）]*）（也和新人[^）]+），介意的另挑一天$/);
     expect(line).not.toContain('没有好时辰');
     expect(HOURS_LINE.test(line)).toBe(true);
   });
@@ -134,7 +135,7 @@ describe('pick#17（X3-2）、pick#22（U12-4）、z2', () => {
   it('出行 2027-02-20（属兔）：时段里只剩卯时，列表注「能用的时辰只有卯时」，等级不变', () => {
     const d = day('chuxing', '2027-02-20', undefined, { gz: '己卯' });
     expect(d.zonghe!.tier).toBe('上吉');
-    expect(fewTag(d)).toBe('能用的时辰只有卯时（清早 5–7 点）');
+    expect(fewTag(d)).toBe('白天能用的时辰只有卯时（5–7 点，清早）'); // 第九轮 X4、X5：钟点一种写法，时段外另有吉时时说「白天」
     expect(d.cautions.some((c) => c.includes('卯时（清早'))).toBe(false); // 不进 cautions，不改先后
   });
   it('搜「搬工位」：日常小事，不猜开业开张', () => {

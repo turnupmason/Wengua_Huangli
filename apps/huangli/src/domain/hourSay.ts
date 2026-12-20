@@ -32,7 +32,7 @@ export function jieClock(h: { notes?: string[] }) {
 export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const clock = jieClock(h);
   const end = /–(\d+) ?点$/.exec(h.range);
-  return clock && end ? `${clock.at} 至 ${end[1].padStart(2, '0')}:00` : '交节后的部分';
+  return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分'; // 第九轮 X5（v8-T1）：前后都不补零（「8:18 至 9:00」）
 }
 /** 「巳时（9–11 点）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
@@ -45,8 +45,9 @@ export const noonNote = (ev?: string) => ev === 'jiaqu';
 export const guSuName = (z: string) => `新娘本命的${'寅巳申亥'.includes(z) ? '孤辰' : '寡宿'}`;
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
-/** 时辰的家常说法（第三轮 C-16，y1：「早上 7–9 点还行」）。 */
-export const PERIOD: Record<string, string> = { 子: '半夜 11 点到 1 点', 丑: '凌晨 1–3 点', 寅: '凌晨 3–5 点', 卯: '清早 5–7 点', 辰: '早上 7–9 点', 巳: '上午 9–11 点', 午: '中午 11 点到 1 点', 未: '下午 1–3 点', 申: '下午 3–5 点', 酉: '傍晚 5–7 点', 戌: '晚上 7–9 点', 亥: '夜里 9–11 点' };
+/** 时辰的家常说法：第九轮 X4 起全站一种写法「午时（11–13 点，中午）」（原「中午 11 点到 1 点」与推荐栏「13–15 点」两套）。 */
+const NOON: Record<string, string> = { 子: '半夜', 丑: '凌晨', 寅: '凌晨', 卯: '清早', 辰: '早上', 巳: '上午', 午: '中午', 未: '下午', 申: '下午', 酉: '傍晚', 戌: '晚上', 亥: '夜里' };
+export const PERIOD: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z, i) => [z, `${z}时（${(2 * i + 23) % 24}–${2 * i + 1} 点，${NOON[z]}）`]));
 const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '别用' }; // 通读 C71：「很不宜」不是口语
 
 // 逐条吉凶项 → 短语（按严重程度排，句子里最多说两样）；不出术语（第三轮 C-15：五不遇、相刑、空亡看不懂）
@@ -221,7 +222,7 @@ const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdic
 export function hourLead(h: ZiliaoHour) {
   const tag = jieTag(h);
   if (tag === '交节前，按上月') return `交节前按上个月算${PLAIN[h.verdict] ?? h.verdict}`;
-  const when = tag ? `交节前不用；${jieSpan(h)} ` : PERIOD[h.zhi] ?? `${h.zhi}时`;
+  const when = tag ? `交节前不用；${jieSpan(h)} ` : NOON[h.zhi] ? `${NOON[h.zhi]} ${h.range}` : `${h.zhi}时`; // 逐时表头已写「午时」，这里「中午 11–13 点」（第九轮 X4：不再 12 小时制）
   return `${when}${bigOnly(h) ? '办小事' : ''}${PLAIN[h.verdict] ?? h.verdict}`;
 }
 
@@ -349,7 +350,8 @@ export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Se
   if (!h) return undefined;
   return { h, kinds: [...new Set((h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1]).filter(Boolean))].join('、') };
 }
-export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人相冲（${x.kinds}），实在要用这天，可用${hourLabel(x.h)}，介意的另挑一天`;
+// 第九轮 X5（k19-B4、m3-B2、w10-B4）：刑破害不说成「相冲」；退一步的这个时辰页面「不推荐」那行不再列（PickView OtherHours skip），免得「可用卯时」紧接「不推荐：卯时」
+export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h)}（也和新人${x.kinds || '不合'}），介意的另挑一天`;
 /** 跨交节、后段能用的时辰：「亥时后段（22:10 以后）」。 */
 export function afterLabel(h: { zhi: string; notes?: string[] }) {
   const clock = jieClock(h);
