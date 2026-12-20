@@ -10,7 +10,8 @@
 .dj-crumb { font: var(--fs-md) var(--sn); color: var(--mo-3); }
 .dj-crumb a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--mo-2); }
 /* 正文里的行内链接：点按区域上下各扩 11px，不撑开行高（第三轮 L-09「在这里读」只有 22px 高） */
-.dj-inline { padding: 11px 2px; margin: -11px -2px; }
+/* 典籍预载后不能改变选日、今日的行内按钮。 */
+:where(.dj-page) .dj-inline { padding: 11px 2px; margin: -11px -2px; }
 
 .dj-search { display: flex; gap: 8px; margin-top: 10px; }
 .dj-search input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }

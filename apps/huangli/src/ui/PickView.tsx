@@ -25,8 +25,9 @@ import { oneBook, KID_SPAN, bestWhy, compareWith, wgSay, dayTags, fewTag, kidOrd
 import { dueNear, pregnantOn, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';
 import { firstViewReady } from '../services/startup';
 import { AlmanacLocked, errText, fetchBasis, fetchEvent, fetchLeaf, fetchMonth, peekMonth, fetchOften, fetchTeaser, fetchYear, fetchZiliao, signLink, verifyLink, type EventAnswer, type OftenAnswer, type Teaser, type YearAnswer } from '../services/api';
-import type { EntitlementState } from '../services/entitlement';
+import { wasMember, type EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
+import * as holidayTables from '../domain/holidayTables';
 import { TRIAL_NOTE } from '../domain/products';
 import { BirthInput, JiaCard, jiaReady } from './JiaCard';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
@@ -34,7 +35,7 @@ import { AlmanacLeaf, AlmanacLock, FoldEnd, chongSayEv, CHUXING_LEAD, EventPicke
 import { plainCaution, plainLine, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { ShareButtons } from './ShareButtons';
-import { openAccount } from './AccountSheet';
+import { openAccount } from './AccountFrame';
 import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
 import { livingYears } from '../domain/livingYears';
 import { dropSaid, say } from '../domain/say';
@@ -176,7 +177,6 @@ const hashParam = (k: string) => (typeof location === 'undefined' ? null : new U
 
 export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: { entitlement: EntitlementState; onRetryEntitlement: () => void; initial: PickRoute; onRoute: (r: PickRoute) => void }) {
   const { day: todayStr, h: hourNow } = nowClock();
-  const jiaojieOf = useJiaojie();
   const [month, setMonth] = useState(initial.month);
   const [selected, setSelected] = useState<string | null>(initial.date);
   // 2026-12-14（交互自查）：PickView 每次换地址都重建；列表视图、全年、两个排序开关和「是不是手点的日子」记在这条浏览器历史记录上，返回、前进、刷新回到原样
@@ -360,10 +360,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const marking = event !== 'all' && !needCouple;
   const [y, m] = month.split('-').map(Number);
   const listRef = useRef<HTMLDivElement>(null);
-  // 节假日（第三轮 F-05）：数据与农历推算按需加载，不进首屏
+  // 这里只在会员候选列表使用交节时刻，点开某一天时由日签独立加载。
+  const jiaojieOf = useJiaojie(member && marking);
   const [holRegion, setHolRegion] = useState<HolidayRegion | ''>(holidayDefault);
-  const holMod = useRemote(holRegion ? 'holidays' : null, () => import('../domain/holidays')).data;
-  const hol: HolOf = (d) => (holMod && holRegion ? holMod.holidayOf(d, holRegion) : null);
+  // 会员的全年候选可能越过已公布的年份。普通月历只在需要估算时才取计算库。
+  const needFull = holRegion && (member || holidayTables.needsHolidayCalendar(y, m, holRegion));
+  const fullHolidays = useRemote(needFull ? 'holidays' : null, () => import('../domain/holidays')).data;
+  const holMod = holRegion ? fullHolidays ?? holidayTables : null;
+  const hol: HolOf = (d) => holRegion ? (fullHolidays?.holidayOf ?? holidayTables.publishedHoliday)(d, holRegion) : null;
   /** 格子里写当地节日名的（第六轮 O-08）：大陆以外的地区、单日的节日（不写补假、翌日这类，也不写大陆连休）。 */
   const westHol = (h: Holiday | null) => !!h && !h.work && holRegion !== 'cn' && !/补假|翌日|第一个|假期/.test(h.name);
   // 断网后重试（第三轮 M-04）：网络回来自动再取一次，也可手点「重试」
@@ -417,7 +421,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第八轮 R4-2：整月都过了预产期的不按孕妇；D-0036 第 7 条：预产期所在那个月按天判（预产期发给服务器，和会员 pregnantOn 一致）
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(event);
   const pDue = preg ? jiaDue(jia) : undefined;
-  const teaserKey = marking && entitlement === 'free' && month >= todayStr.slice(0, 7) ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}` : null;
+  const [previousMember] = useState(wasMember);
+  const previewMonth = marking && month >= todayStr.slice(0, 7);
+  const reservePreview = previewMonth && !previousMember;
+  const teaserKey = previewMonth && entitlement === 'free' ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}` : null;
   const teaser = useRemote<Teaser>(teaserKey, () => fetchTeaser(month, event, from, couple, zhu, preg, pDue));
   const teaserData = teaser.dataKey === teaserKey ? teaser.data : null;
   // 第六轮 D-0023 第 1 点（H-38、A-04 k22）：免费从今日点进来，这天这件事的等级和今日「常看的」同一个结论（同一接口），免费也看得到等级（理由仍是会员内容）
@@ -450,24 +457,23 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const timer = window.setTimeout(() => setSlowMonth(monthKey), 1200);
     return () => window.clearTimeout(timer);
   }, [monthKey, fetchedSame, monthData.error]);
-  const useLocal = !fetchedSame && !!(monthData.data || monthData.error || initial.restoreFocus || slowMonth === monthKey);
-  // 仅在需要本机补算时读取农历库，加载失败仍可用公历选日、切月和恢复焦点。
-  const localCalendar = useRemote(useLocal ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
-  const offCells = useMemo(() => useLocal ? localCalendar?.localMonthCells(month) ?? calendarDates(month) : null, [useLocal, localCalendar, month]);
-  const cells: Cell[] = ((fetchedSame ? monthData.data : offCells) ?? []).map((c) => {
+  // 首帧即用当月公历，网络只补内容。慢请求才启动本机农历计算，避免挤占首屏带宽。
+  const needLunar = !fetchedSame && !!(monthData.data || monthData.error || initial.restoreFocus || slowMonth === monthKey);
+  const localCalendar = useRemote(needLunar ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
+  const currentCells = useMemo(() => fetchedSame && monthData.data ? monthData.data :
+    localCalendar?.localMonthCells(month) ?? calendarDates(month), [fetchedSame, monthData.data, localCalendar, month]);
+  const cells: Cell[] = currentCells.map((c) => {
     const wd = weekday(c.date);
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
-  const sameMonth = fetchedSame || !!offCells;
-  const monthFail = !sameMonth && !!monthData.error;
-  // 日历格子上方已说「日历（和择日）暂时连不上…重试」：日历说明里不再说第二遍（第五轮 M-05；本机画了农历时 monthFail 是 false，原来两处各一个重试）
-  const gridNet = (!sameMonth || !!offCells) && !!monthData.error;
+  // 月历与事项都出错时只放一个重试按钮。
+  const gridNet = !fetchedSame && !!monthData.error;
   useLayoutEffect(() => {
-    if (!sameMonth || !focusDay.current) return;
+    if (!focusDay.current) return;
     const day = document.querySelector<HTMLButtonElement>(`.alm-cell[data-date="${focusDay.current}"]`);
     if (day) day.focus();
     focusDay.current = '';
-  }, [sameMonth, month]);
+  }, [month]);
   // 切月和异步预告会推移日历。只在键盘或历史导航的焦点被遮挡时滚动。
   function revealKeyboardDay() {
     const day = document.activeElement;
@@ -479,7 +485,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       day.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     }
   }
-  useLayoutEffect(revealKeyboardDay, [initial, month, selected, sameMonth, fetchedSame, eventReady, teaserData]);
+  useLayoutEffect(revealKeyboardDay, [initial, month, selected, fetchedSame, eventReady, teaserData]);
   // 断网时同一页只说一次（第六轮 M-07）：日历 0、择日 1、预告 2
   const calNet = useNetOnce(monthData.error && !fetchedSame ? monthData.error : null, 0);
   const evNet = useNetOnce(eventData.error, 1);
@@ -1068,6 +1074,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         : <p className="alm-state" role="status">正在核对做寿材的生年规则…</p>}
     </div>
   );
+  // 只有列出两个月候选日的急事才需要长预告。没有日期清单时收回多余空间。
+  const previewKind = event !== 'all' && URGENT_SANG.has(event) && (!teaserData || teaserData.sang?.length)
+    ? 'dates' : needKid && !snap ? 'child' : undefined;
+  // 丧葬类在预告下方只有一行说明，按实际换行占位，确认免费后才可见、可操作。
+  const sangNotice = SANG.has(event) && (
+    <p className="alm-src" style={entitlement === 'checking' ? { visibility: 'hidden' } : undefined}>想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{TRIAL_NOTE}</p>
+  );
+
   return (
     <div className="alm-page">
       {/* 页面要有 h1（第四轮 L-39） */}
@@ -1079,7 +1093,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>
       </header>
 
-      <div className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`} onKeyDown={(e) => {
+      <div data-preview={previewKind} className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`} onKeyDown={(e) => {
         if (pickerOpen && event !== 'all' && e.key === 'Escape' && !e.nativeEvent.isComposing) {
           e.preventDefault(); // type=search 在 Chromium 中默认会清掉尚未提交的搜索词
           closePicker();
@@ -1354,7 +1368,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             </details>
           </div>
         )}
-        {event !== 'all' && entitlement === 'checking' && <p className="alm-state" role="status">{tidy(["正在确认会员资格…确认后自动标出", eventLabel(event), "的日子，不用重新选。"])}</p>}
+        {event !== 'all' && entitlement === 'checking' && (
+          <>
+            <p className={reservePreview ? 'alm-teaser is-waiting' : 'pick-summary-space'} role="status">
+              {tidy(["正在确认会员资格…确认后自动标出", eventLabel(event), "的日子，不用重新选。"])}
+            </p>
+            {reservePreview && (sangNotice || <div className="pick-summary-space" aria-hidden="true" />)}
+          </>
+        )}
         {event !== 'all' && entitlement === 'error' && (
           <p className="alm-state is-error" role="alert">
             会员资格暂时查不到，免费内容照常可看。<button type="button" onClick={onRetryEntitlement}>重试</button>
@@ -1362,7 +1383,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {event !== 'all' && entitlement === 'free' && (
           <>
-            {!teaserData && teaserKey && !teaser.error && <p className="alm-teaser" role="status">{tidy(["正在查 ", m, " 月的", eventLabel(event), "日期…"])}</p>}
+            {!teaserData && teaserKey && !teaser.error && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", eventLabel(event), "日期…"])}</p>}
             {teaserData && (
               <p className={teaserData.top === 0 && teaserData.flat > 0 ? 'alm-teaser is-flat' : 'alm-teaser'} role="status">
                 {teaserData.top + teaserData.flat > 0 ? (
@@ -1420,9 +1441,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
             {!teaserData && teaser.error && teaserKey && teaserNet && <p className="alm-wait">{tidy(/400 range/.test(String((teaser.error as Error)?.message)) ? '暂时查不到这个月的预告。请核对设备日期和办事地时区。' /* fix15 T26（w8）：不说「超出 1901–2099」 */ : <>{errText(teaser.error, '本月选日预告')}<button type="button" onClick={teaser.retry}>重试</button></>)}</p>}
             {/* D-0021 第 26 点（D-11）：丧葬类不放价格大卡，只放一行；其余锁卡写清会员多看到什么（D-12、D-17） */}
-            {SANG.has(event) ? (
-              <p className="alm-src">想看每天的依据、哪几天合适，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{TRIAL_NOTE}</p>
-            ) : (
+            {sangNotice || (
               <details className="pick-benefits" onToggle={({ currentTarget }) => {
                 /* D56：320 宽点开后「开通会员」落在底栏下面，看不到；露出来（和「我家」点开的做法一样） */
                 const go = currentTarget.open && currentTarget.querySelector('.alm-lock button');
@@ -1497,7 +1516,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </>
             ) : !eventReady ? (
               // 第五轮 M-05：日历也没取到时只在日历上说一次，不再两句、两个重试
-              eventData.error ? (monthFail ? <>日历取到后再为{eventLabel(event)}择日</> : evNet && !(gridNet && calNet) ? <>{errText(eventData.error, '择日')}{retryBtn}</> : <>连上网后自动标出。</>) : <>正在为{eventLabel(event)}择日…</>
+              eventData.error ? (evNet && !(gridNet && calNet) ? <>{errText(eventData.error, '择日')}{retryBtn}</> : <>连上网后自动标出。</>) : <>正在为{eventLabel(event)}择日…</>
             ) : filteredEmpty ? (
               <>本月没有符合筛选的候选日{restOnly && !restIn ? '（这个月还没有点选能办的日子）' : ''}。<button type="button" onClick={() => { changeWeekend(false); setPtAvoid(false); setRestOnly(false); }}>取消筛选</button></>
             ) : good.length ? (
@@ -1584,7 +1603,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const current = (e.target as HTMLElement).closest<HTMLButtonElement>('.alm-cell')?.dataset.date;
             const step = listView && /^Arrow(Up|Down)$/.test(e.key) ? (e.key === 'ArrowUp' ? -1 : 1) : calStep(e.key);
-            if (!current || !step || !sameMonth) return;
+            if (!current || !step) return;
             e.preventDefault();
             const next = shiftDay(current, step);
             if (next < MIN_DAY || next > MAX_DAY) return;
@@ -1598,10 +1617,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             }
           }}>
             {/* 未取得服务器月历时，明确本机能显示的内容。 */}
-            {(!sameMonth || offCells) && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : eventLabel(event) + '日期'}…`)}</p>}
+            {!fetchedSame && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : eventLabel(event) + '日期'}…`)}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {/* 第五轮 M-20：取不到这个月时不留上个月的格子（标题已是新月份，格子还是旧数字） */}
-            {!monthFail && cells.map((c) => {
+            {cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               // 还没出生的日子也不标吉凶（第四轮 F-37）
               // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）；格子里写「未满月」（第五轮 F-105：四个字在手机上挤成一串），读屏仍念「还没满月」
@@ -1634,7 +1653,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   {listView && <span>周{WEEK[weekday(c.date)]}</span>}
                   {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
                   <small data-three={early || dingDay || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub)}</small>
-                  {listView && lv ? <span>{jie ? '节令' : lv}</span> : marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                  {listView && lv ? <span>{jie ? '节令' : lv}</span> : marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
             })}

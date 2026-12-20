@@ -431,9 +431,28 @@ async function monthFromServer(month: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const res = await fetchAgain(apiBase() + '/api/almanac/month?m=' + month + '&' + rules, { signal: controller.signal });
-    if (!res.ok) throw await failOf(res);
-    return ((await res.json()) as { cells: AlmanacCellData[] }).cells;
+    const url = apiBase() + '/api/almanac/month?m=' + month + '&' + rules;
+    // 收到响应头后也可能中断。两次尝试共用时限，错误月、残缺周和截断的 JSON 均不能写入缓存。
+    let canRetry = true;
+    const read = async (retry: boolean) => {
+      const res = await fetch(url, { signal: controller.signal, cache: retry ? 'reload' : 'default' });
+      if (!res.ok) {
+        canRetry = res.status >= 500;
+        throw await failOf(res);
+      }
+      const data = await res.json() as { cells?: AlmanacCellData[] } | null;
+      const cells = checkedCells(month, data?.cells);
+      if (!cells) throw new Error('invalid month data');
+      return cells;
+    };
+    try {
+      return await read(false);
+    } catch (error) {
+      if (!canRetry || offline() || controller.signal.aborted) throw error;
+      await new Promise(resolve => setTimeout(resolve, 400));
+      if (offline() || controller.signal.aborted) throw error;
+      return await read(true);
+    }
   } finally {
     clearTimeout(timer);
   }

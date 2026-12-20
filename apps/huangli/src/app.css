@@ -881,7 +881,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-24：「不论办什么事」一句不再半透明（对比度不够 4.5）；「换」按钮宽也到 44；行内小链接点按区（原规则只在典籍样式里，选日子页没载入） */
 .leaf-sum small { opacity: 1; }
 .today-often-edit { min-width: 44px; min-height: 44px; }
-.app a.dj-inline { padding: 11px 2px; margin: -11px -2px; } /* 只给行内小链接；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
+.app a.dj-inline, .app .alm-pick > .alm-src > button.dj-inline { padding: 11px 2px; margin: -11px -2px; } /* 行内小链接和会员说明里的按钮；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
 /* L-20、L-03：日期、时间框（WebKit 下是文本框）用站内字体与字号，随字号档放大；不再是衬线白框 */
 :where(.app) input:where([type='date'], [type='time']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang input:where([type='date'], [type='time'], [type='text']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }

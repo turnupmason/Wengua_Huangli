@@ -2,7 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { full } from '../domain/startupCalendar.json';
+import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
@@ -15,7 +15,7 @@ import { taishenWarn, youshenPreg } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
 import { YANKE_FEST, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
-import { openAccount } from './AccountSheet';
+import { openAccount } from './AccountFrame';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
@@ -32,7 +32,6 @@ let jjLoad: Promise<void> | null = null;
  * 撕页上初一、十五、望日的小字（第四轮 H-17）。2026-12-15：望日按天文月圆那天（D-0028 Q49，与判定同一套月相，北京日期），
  * 原来十五一律写「十五（望日）」，2025–2028 年 49 次望只有 19 次在十五。
  */
-const fullMoonDays = new Set(full);
 export const ldayOf = (date: string, lunarLabel: string): string => {
   const wang = fullMoonDays.has(Date.parse(date) / 86400000);
   if (/初一$/.test(lunarLabel)) return '初一';
@@ -93,7 +92,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [failed]);
   useEffect(() => {
     if (key === null) {
-      setState({ key: null, data: null, error: null, dk: null });
+      // 首次挂载时没有查询任务，保持原引用，避免整页为一组空查询再渲染一次。
+      setState((s) => s.key === null ? s : { key: null, data: null, error: null, dk: null });
       return;
     }
     let live = true;
@@ -626,7 +626,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
             {(() => {
               if (awaitingEvent) {
                 return awaitingEvent === 'pending' ? (
-                  <p className="alm-state" role="status">{tidy(["正在查询", eventLabel(event), "的当日结果…"])}</p>
+                  <p key="waiting" className="alm-state leaf-event-wait" role="status">{tidy(["正在查询", eventLabel(event), "的当日结果…"])}</p>
                 ) : (
                   <p className="alm-state is-error" role="alert">暂时查不到{eventLabel(event)}的当日结果。下面仅列通用宜忌。<button type="button" onClick={awaitingEvent}>重试</button></p>
                 );
