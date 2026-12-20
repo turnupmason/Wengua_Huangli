@@ -80,16 +80,31 @@ async function failOf(res: Response): Promise<Error> {
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
 }
 
+// AbortSignal 负责停止传输，独立的计时器负责让调用方结束等待（包括正文读取器忽略取消的情况）。
+async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('calendar timeout'));
+      controller.abort();
+    }, ms);
+  });
+  try {
+    return await Promise.race([read(controller.signal), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
 // once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
 async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
   for (let attempt = 0; ; attempt++) {
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let httpError = false;
-    const read = async () => {
+    const read = async (signal: AbortSignal) => {
       const res = await fetch(apiBase() + path, {
-        ...init, signal: controller.signal, ...(attempt ? { cache: 'reload' as const } : {}),
+        ...init, signal, ...(attempt ? { cache: 'reload' as const } : {}),
       });
       if (!res.ok) {
         httpError = true;
@@ -98,16 +113,9 @@ async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
       return (await res.json()) as T;
     };
     try {
-      return await Promise.race([read(), new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          controller.abort();
-          reject(new Error('calendar timeout'));
-        }, 5000);
-      })]);
+      return await boundedRead(5000, read);
     } catch (error) {
       if (httpError || attempt || offline()) throw error;
-    } finally {
-      clearTimeout(timer);
     }
     await new Promise(resolve => setTimeout(resolve, 400));
     if (offline()) throw new Error('offline');
@@ -453,29 +461,24 @@ async function publicMonth(month: string) {
   const url = boot.__huangliMonthFiles?.[month];
   if (!url || !/^\d{4}-\d{2}$/.test(month)) return null;
   const early = boot.__huangliMonth;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3500);
   try {
     if (early?.month === month) delete boot.__huangliMonth;
-    const result: PublicMonth | null = early?.month === month ? await early.data :
-      await fetch(url, { signal: ctrl.signal, priority: 'high' }).then(r => r.ok ? r.json() : null);
+    const result = await boundedRead<PublicMonth | null>(3500, signal =>
+      early?.month === month ? early.data :
+        fetch(url, { signal, priority: 'high' }).then(r => r.ok ? r.json() : null));
     return readPublicMonth(month, result);
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 async function monthFromServer(month: string) {
   // 一次超时覆盖网络重试和读取正文，挂起后释放 once 的请求，允许用户再次点按。
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
-  try {
+  return boundedRead(10000, async signal => {
     const url = apiBase() + '/api/almanac/month?m=' + month + '&' + rules;
     // 收到响应头后也可能中断。两次尝试共用时限，错误月、残缺周和截断的 JSON 均不能写入缓存。
     let canRetry = true;
     const read = async (retry: boolean) => {
-      const res = await fetch(url, { signal: controller.signal, cache: retry ? 'reload' : 'default' });
+      const res = await fetch(url, { signal, cache: retry ? 'reload' : 'default' });
       if (!res.ok) {
         canRetry = res.status >= 500;
         throw await failOf(res);
@@ -488,14 +491,12 @@ async function monthFromServer(month: string) {
     try {
       return await read(false);
     } catch (error) {
-      if (!canRetry || offline() || controller.signal.aborted) throw error;
+      if (!canRetry || offline() || signal.aborted) throw error;
       await new Promise(resolve => setTimeout(resolve, 400));
-      if (offline() || controller.signal.aborted) throw error;
+      if (offline() || signal.aborted) throw error;
       return await read(true);
     }
-  } finally {
-    clearTimeout(timer);
-  }
+  });
 }
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {

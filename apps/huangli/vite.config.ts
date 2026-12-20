@@ -134,6 +134,18 @@ function dayHint(mode: string): Plugin {
               link.href = file;
               document.head.appendChild(link);
             });
+            // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
+            // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
+            function loadHint(file, ms) {
+              var ctrl = new AbortController(), timer;
+              var deadline = new Promise(function (resolve) {
+                timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
+              });
+              var request = fetch(file, { priority: 'high', signal: ctrl.signal })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function () { return null; });
+              return Promise.race([request, deadline]).finally(function () { clearTimeout(timer); });
+            }
             if (path === '#/pick') {
               // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
               var q = new URLSearchParams(location.hash.split('?')[1]);
@@ -145,11 +157,7 @@ function dayHint(mode: string): Plugin {
               }
               var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
               if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
-                var ctrl = new AbortController();
-                var stop = setTimeout(function () { ctrl.abort(); }, 3500);
-                var monthHint = window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
-                  .then(function (r) { return r.ok ? r.json() : null; })
-                  .catch(function () { return null; }).finally(function () { clearTimeout(stop); }) };
+                var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
                 monthHint.data.then(function (x) { monthHint.value = x; });
               }
               return;
@@ -165,12 +173,7 @@ function dayHint(mode: string): Plugin {
             var range = '__PUBLIC_DAYS__'.split(',');
             var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
             var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
-            var controller = new AbortController();
-            var timer = setTimeout(function () { controller.abort(); }, 4500);
-            var data = fetch(target, { priority: 'high', signal: controller.signal })
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .catch(function () { return null; })
-              .finally(function () { clearTimeout(timer); });
+            var data = loadHint(target, 4500);
             var entry = { url: url, date: d, snapshot: snapshot, data: data };
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });

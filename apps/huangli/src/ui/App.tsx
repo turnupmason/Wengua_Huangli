@@ -12,12 +12,13 @@ import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, t
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { ZoneSelect } from './common';
-import { fetchMonth, RANGE_TEXT } from '../services/api';
+import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
+import { DayDetail } from './dayDetailChunk';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
@@ -43,8 +44,18 @@ export async function prepareFirstPage() {
 // 用户准备切到选日时同时取模块和公开月历。只按办事地的当前月份取，和正式进入走同一去重缓存。
 function preparePick() {
   if (navigator.onLine === false || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  void PickView.preload();
-  void fetchMonth(nowClock().day.slice(0, 7)).catch(() => {});
+  const { day } = nowClock();
+  const view = PickView.preload();
+  const month = fetchMonth(day.slice(0, 7)).catch(() => null);
+  // 先让出带宽给月历。在今日停留时，优先准备普通月历的默认日，避免切页后
+  // 才启动详情分包、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
+  if (backgroundDelay(0) !== 0) return;
+  void Promise.all([view, month]).then(([, cells]) => {
+    if (!cells || document.hidden || navigator.onLine === false || backgroundDelay(0) !== 0) return;
+    if (location.hash && !/^#\/today(?:\?|$)/.test(location.hash)) return;
+    void DayDetail.preload();
+    void fetchLeaf(day, 'low').catch(() => {});
+  });
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));

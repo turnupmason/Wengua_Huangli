@@ -6,11 +6,12 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
 const options = { viewport: { width: 375, height: 812 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block' };
 const pick = /\/PickView-.*\.js$/;
 const month = /\/month-.*\.json$|\/almanac\/month$/;
+const detail = /\/DayDetail-.*\.js$/;
 const dictionary = /\/eventSearch-.*\.js$/;
 async function test(engine) {
   const browser = await engine.launch();
   try {
-    for (const net of ['4g', '2g', 'slow-2g', 'saveData']) {
+    for (const net of ['4g', '3g', '2g', 'slow-2g', 'saveData']) {
       const p = await browser.newPage(options);
       const requests = [];
       p.on('request', r => requests.push(new URL(r.url()).pathname));
@@ -35,8 +36,10 @@ async function test(engine) {
       await p.locator('.today-hours').first().waitFor();
       await p.waitForTimeout(1250);
       const count = re => requests.filter(u => re.test(u)).length;
-      assert.equal(count(pick), Number(net === '4g'), net);
-      assert.equal(count(month), Number(net === '4g'), net);
+      const warm = net === '4g' || net === '3g';
+      assert.equal(count(pick), Number(warm), net);
+      assert.equal(count(month), Number(warm), net);
+      assert.equal(count(detail), Number(net === '4g'), '仅普通网络提前准备详情');
       if (net !== '4g') {
         assert.equal(count(/\/api\/almanac\/(day|ziliao)$/), 0, '慢网不抢取邻近日签和时辰');
         assert.equal(count(/\/DianjiView-.*\.js$/), 0, '慢网不抢取典籍');
@@ -45,6 +48,8 @@ async function test(engine) {
       await p.locator('.alm-cell[aria-current="date"]').waitFor();
       assert.equal(count(pick), 1);
       assert.equal(count(month), 1);
+      await p.locator('.alm-side .alm-basis').first().waitFor();
+      assert.equal(count(detail), 1, '切页后复用详情模块');
       assert.equal(count(dictionary), 0);
       await p.close();
       console.log(engine.name(), net, '首屏后预取、进入去重通过');

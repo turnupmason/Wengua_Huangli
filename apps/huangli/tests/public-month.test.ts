@@ -108,3 +108,46 @@ it('串月及缺一周的接口数据都不入库，用户能再试，400 不自
   expect(await fetchMonth(month)).toEqual(cells);
   expect(fetch).toHaveBeenCalledTimes(4);
 });
+
+it('月历预取不响应取消时，3.5 秒后仍可回退接口且不接收迟到的旧月', async () => {
+  vi.useFakeTimers();
+  try {
+    const month = '2028-07';
+    const cells = monthCells(month);
+    let resolve!: (data: object) => void;
+    const data = new Promise(done => { resolve = done; });
+    vi.stubGlobal('__huangliMonthFiles', { [month]: 'month.json' });
+    vi.stubGlobal('__huangliMonth', { month, data });
+    const fetch = vi.fn().mockResolvedValue(Response.json({ cells }));
+    vi.stubGlobal('fetch', fetch);
+    const ready = fetchMonth(month);
+    await vi.advanceTimersByTimeAsync(3501);
+    expect(await ready).toEqual(cells);
+    resolve({ month, rules: RULESET_TAG, cells: [] });
+    await vi.advanceTimersByTimeAsync(1);
+    expect(peekMonth(month)).toEqual(cells);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
+});
+
+it('月历接口收到响应头后正文一直挂起：超时释放，手动重试可用', async () => {
+  vi.useFakeTimers();
+  try {
+    const month = '2028-08';
+    const cells = monthCells(month);
+    const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: () => new Promise(() => {}) })
+      .mockResolvedValueOnce(Response.json({ cells }));
+    vi.stubGlobal('fetch', fetch);
+    const first = fetchMonth(month);
+    expect(fetchMonth(month)).toBe(first);
+    const failed = expect(first).rejects.toThrow('timeout');
+    await vi.advanceTimersByTimeAsync(10001);
+    await failed;
+    expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(await fetchMonth(month)).toEqual(cells);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
+});
