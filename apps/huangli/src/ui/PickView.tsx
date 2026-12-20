@@ -13,7 +13,7 @@ import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import { holidayDefault } from '../services/holidayRegion';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EVENT_LIST, guiyueDay, tipKind, tipSay, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, NO_YXJ, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, RULESET, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
+import { EVENT_LIST, guiyueDay, jumpDay, tipKind, tipSay, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, NO_YXJ, chongWang, noHourDay, sanniangSay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, ymd, type AlmanacBasisAnswer, type AlmanacDuizhao, type AlmanacCellData, tzDiffSay, RULESET, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
@@ -554,7 +554,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const yearNear = useRemote<YearAnswer>(yearNearKey, () => fetchYear(nearFrom, event as EventId, couple, zhu));
   const nearDays = yearNear.dataKey === yearNearKey && yearNear.data ? smFix(yearNear.data.days).filter((d) => d.date >= from && isGood(d) && !noHourDay(d)) : [];
   const ngRec = nextGood0 ? nearDays.find((d) => d.date === nextGood0) : undefined;
-  const ngAlt = ngRec && sujiDay(ngRec.cautions) ? nearDays.find((d) => !sujiDay(d.cautions) && !chongWang(d) && (tierOf(d) !== '平' || tierOf(ngRec) === '平')) : undefined;
+  // D-0037 Q1 B：喜事逢初一、赤狗、元宵、除夕的（zonghe.jump），往后不逢俗忌的「平」也可以顶上
+  const ngAlt = ngRec && sujiDay(ngRec.cautions) ? nearDays.find((d) => !sujiDay(d.cautions) && !chongWang(d) && (tierOf(d) !== '平' || tierOf(ngRec) === '平' || (jumpDay(ngRec) > 0 && tierOf(ngRec) === '次吉'))) : undefined;
   const zangNear = zang && !good.length && yearNear.dataKey === yearNearKey && yearNear.data ? nearDays.find((d) => !sujiDay(d.cautions) && !chongWang(d)) ?? nearDays[0] ?? null : undefined;
   const nextGood = kidPast ? null : zangNear !== undefined ? zangNear?.date ?? null : good.length ? nextGood0 : (ngAlt?.date ?? nextGood0) ?? (nearDays.find((d) => tierOf(d) !== '平') ?? nearDays[0])?.date ?? null;
   // 第三次回归 t2 新发现 4：最近那天只是「平」的不叫「好日子」

@@ -3,7 +3,7 @@ import { eventMonth, leafOf, teaserOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { xiangzhuOf } from '../server/xiangzhu';
 import { dayFacts, isQiWang, wangGuiOf } from '../server/yuxiaji';
-import { chongWang, nearFirst, noHourDay, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { chongWang, nearFirst, noHourDay, shuBackOf, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { hourWindow, usableWindow, windowText } from '../src/domain/hourSay';
 import { jiaMove, plainZonghe, tierTrace } from '../src/domain/plain';
 import { bestCaution, bestWhy, dayTags, kidOrder, rankMonth } from '../src/domain/rank';
@@ -195,8 +195,9 @@ describe('第 15 点：满月酒、剃胎头按离满月近排，最多 30 天',
     const days = [...eventMonth('2026-12', 'manyue').days, ...eventMonth('2027-01', 'manyue').days];
     const o = kidOrder(days, '2026-12-20');
     expect(o.every((d) => d.date >= '2026-12-20' && d.date <= '2027-01-19')).toBe(true);
-    const goods = o.filter((d) => tierOf(d) !== '平').map((d) => d.date);
+    const goods = o.filter((d) => tierOf(d) !== '平' && !shuBackOf(d).length && !d.zonghe?.jump).map((d) => d.date); // D-0037 Q1、Q3：赤口、初一这类排到后面
     expect(goods).toEqual([...goods].sort());
+    expect(o.findIndex((d) => shuBackOf(d).length > 0 && tierOf(d) !== '平')).not.toBe(0);
     expect(rankMonth(days, true, undefined, { kidFrom: '2026-12-20' }).best[0].date).toBe(o[0].date);
   });
 });

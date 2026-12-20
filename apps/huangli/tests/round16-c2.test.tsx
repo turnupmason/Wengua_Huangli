@@ -103,7 +103,7 @@ describe('C2-13：安床上吉都在胎神月', () => {
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
     const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
-    expect(r.skipped).toBe('「上吉」的几天都碰上胎神在床（家有孕妇，不当最好）'); // 第九轮 X9（z7-T3）：一句一层
+    expect(r.skipped).toBe('「上吉」的2月26日碰上胎神在床（家有孕妇），有别的日子时不当最好'); // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
     expect(src('ui/common.tsx')).toContain("rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一`");
   });
 });

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
-import { isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { compareZonghe, isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { fetchTeaser, zhuWire } from '../src/services/api';
 import { pickDefaults } from '../src/services/pickArgs';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
@@ -229,7 +229,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
       if (alt) expect(taishenMonthWarn(r.best[0].lunarLabel, 'anchuang')).toBe('');
       else expect(tierOf(r.best[0])).not.toBe('平');
       // 等级更高的胎神日，说明里写「不当最吉」
-      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉/.test(x.why))).toBe(true);
+      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉|不当第一张/.test(x.why))).toBe(true); // D-0037 Q2：说「有别的日子时不当第一张」
       // 不带 notTop（安葬《永吉》同级排前那种）照旧按等级取第一
       const rank = (t: string) => ['上吉', '次吉', '平'].indexOf(t);
       expect(rank(tierOf(rankMonth(good, false, { ...prefer, notTop: undefined }).best[0]))).toBe(Math.min(...good.map((d) => rank(tierOf(d)))));
@@ -284,7 +284,7 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
           if (t.top !== c.top || t.flat !== c.flat) off.push(`${ev} ${month} 天数 免费 ${t.top}+${t.flat} 会员 ${c.top}+${c.flat}`);
           if (t.best) {
             const best = good.find((d) => d.date === t.best!.date);
-            const topTier = good.map(tierOf).sort((x, y) => ['上吉', '次吉', '平'].indexOf(x) - ['上吉', '次吉', '平'].indexOf(y))[0];
+            const topTier = tierOf([...good].sort(compareZonghe)[0]); // D-0037 Q1：喜事逢初一、赤狗这类跨档排后，最好的一天按同一排法
             if (!best || tierOf(best) !== t.best.tier || (!URGENT_SANG.has(ev) && t.best.tier !== topTier)) off.push(`${ev} ${month} 最好 免费 ${t.best.date} ${t.best.tier} 会员 ${best ? tierOf(best) : '无'}/${topTier}`);
           }
           if (t.year) {

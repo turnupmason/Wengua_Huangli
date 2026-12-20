@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, ZANG_EV, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
+import { HEED_CODE, ZANG_EV, heedPlain, noTianSi, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -40,7 +40,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
   it(`逐日比对（${cases.length} 天次）`, () => {
     for (const [ev, d, c, z] of cases) {
       const o = opts(ev, d, c, z, { grave: ev === 'anzang' });
-      const j = o.judged;
+      const j = noTianSi(o.judged); // D-0037 Q5：天嗣不进分享，比对按去掉天嗣的那一份
       const text = shareText(o);
       const img = shareImageContent(o);
       const s = dayShareLines(o);

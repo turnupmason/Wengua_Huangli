@@ -619,6 +619,17 @@ function mingsOf(ev: EventId, zhu?: Zhu, couple?: Couple): Ming[] {
   } else if (SANSHA_ACT[ev] && gzOf(zhu?.gz)) out.push({ who: '本人', zhi: zhu!.gz![1], gz: zhu!.gz });
   return out;
 }
+/**
+ * 1.41.0（D-0037 Q5 B，R-YXJ-2E0-001）：女方办事那年满 50 周岁以上的，天嗣（正冲、偏冲）不看——不降不说。
+ * 周岁＝办事日期所在年（立春起）减出生年（立春起）；差不到 18 的按再大一个甲子算（女主人、新娘不会是小孩）。
+ * shortcut: 生日只存在设备上、服务器只有生年干支，当年生日前后可能差一岁；要精确到生日须由页面另传，等创始人要再做。
+ */
+const JZ60 = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + '子丑寅卯辰巳午未申酉戌亥'[i % 12]);
+export const TIANSI_AGE = 50;
+export function tianSiOld(gz: string, f: Pick<DayFacts, 'yearGanzhi'>): boolean {
+  const a = (JZ60.indexOf(f.yearGanzhi) - JZ60.indexOf(gz) + 60) % 60;
+  return (a < 18 ? a + 60 : a) >= TIANSI_AGE;
+}
 const MU: Record<string, string> = { 申: '辰', 子: '辰', 辰: '辰', 寅: '戌', 午: '戌', 戌: '戌', 巳: '丑', 酉: '丑', 丑: '丑', 亥: '未', 卯: '未', 未: '未' };
 /**
  * 某事某天按人的生肖、生年（《剋择讲义》乾坤二造忌例）：veto 不能用、down 降一等、notes 只提醒。
@@ -653,8 +664,9 @@ export function b050Ming(event: EventId, f: DayFacts, zhu?: Zhu, couple?: Couple
       else if (CHONG[FUXING.nan.天官[g][1]] === f.zhi) down.push(`男方${m.gz}命偏冲天官（${f.zhi}日，偏冲亦忌）`);
     } else {
       const ts = FUXING.nv.天嗣[g];
-      if (FUXING.nv.正冲天嗣[g] === f.ganzhi) zhong.push(`女方${m.gz}命正冲天嗣（${f.ganzhi}日）`);
-      else if (CHONG[ts[1]] === f.zhi) (event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? notes : down).push(`女方${m.gz}命偏冲天嗣（${f.zhi}日，${event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? '天嗣落寅申巳亥，书说偏冲权用' : '偏冲亦忌'}）`);
+      const kid = !tianSiOld(m.gz, f); // 1.41.0（D-0037 Q5）：过了生育年龄不看天嗣
+      if (kid && FUXING.nv.正冲天嗣[g] === f.ganzhi) zhong.push(`女方${m.gz}命正冲天嗣（${f.ganzhi}日）`);
+      else if (kid && CHONG[ts[1]] === f.zhi) (event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? notes : down).push(`女方${m.gz}命偏冲天嗣（${f.zhi}日，${event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? '天嗣落寅申巳亥，书说偏冲权用' : '偏冲亦忌'}）`);
       // 正冲夫星：裁决只点了妻星、天官、天嗣，夫星只提醒（AI 推定，R-YXJ-1U0-005）
       // 第八轮 R6-2（D-0035 F09 维持只提醒）：「书列大忌」却照推荐读着打架，说清官修的书不忌
       if (FUXING.nv.正冲夫星[g] === f.ganzhi) notes.push(`女方${m.gz}命正冲夫星（${f.ganzhi}日）：只这部书说冲夫星，官修的书不忌，留意即可`);

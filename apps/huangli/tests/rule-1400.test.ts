@@ -218,19 +218,19 @@ describe('R-YXJ-2D0-008 推算', () => {
 });
 
 describe('第八轮 F04：规则变化表、分享带版本', () => {
-  it('变化表和两版基线一致，每条都有原因', () => {
+  it('变化表和各版基线一致，每条都有原因（D-0037 Q6：1.27.0 起各版，只收 2026-12 以后）', () => {
     const t = JSON.parse(readFileSync('server/data/rule-change.json', 'utf8'));
     expect(t.to).toBe(RULESET.version);
     const a = JSON.parse(readFileSync(`tests/fixtures/baseline-${RULESET.id}-${t.from}.json`, 'utf8'));
     const b = JSON.parse(readFileSync(`tests/fixtures/baseline-${RULESET.id}-${t.to}.json`, 'utf8'));
     let n = 0;
-    for (const [ev, ms] of Object.entries(b.zonghe as Record<string, Record<string, string>>)) for (const [mo, s] of Object.entries(ms)) for (let i = 0; i < s.length; i++) if (a.zonghe[ev]?.[mo]?.[i] && a.zonghe[ev][mo][i] !== s[i]) { n++; expect(t.days[ev][`${mo}-${String(i + 1).padStart(2, '0')}`].slice(0, 2)).toBe(a.zonghe[ev][mo][i] + s[i]); }
-    for (const v of Object.values(t.days as Record<string, Record<string, string>>)) for (const x of Object.values(v)) expect(x.length).toBeGreaterThan(2);
+    for (const [ev, ms] of Object.entries(b.zonghe as Record<string, Record<string, string>>)) for (const [mo, s] of Object.entries(ms)) if (mo >= t.since) for (let i = 0; i < s.length; i++) if (a.zonghe[ev]?.[mo]?.[i] && a.zonghe[ev][mo][i] !== s[i]) { n++; expect(t.days[ev][`${mo}-${String(i + 1).padStart(2, '0')}`].slice(0, 2)).toBe(a.zonghe[ev][mo][i] + s[i]); }
+    for (const v of Object.values(t.days as Record<string, Record<string, string>>)) for (const x of Object.values(v)) expect(x).toMatch(/^[ABPXZ]{2}([a-z][ABPXZ]\d*)+$/);
     expect(n).toBeGreaterThan(0);
   });
   it('详情给一句「这天在某月更新后从 X 改成 Y」，不出版本号', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');
-    expect(c?.say).toMatch(/^2026 年 12 月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：/); // 第九轮 X2
+    expect(c?.say).toMatch(/^(2026 年 12 月黄历更新后，这天(不按你家算时)?从「\S+」改成「\S+」：|这天(不按你家算时)?在 12 月 \d+ 日以前的版本是「\S+」，几次更新后[升降]成「\S+」：主因是)/); // 第九轮 X2；D-0037 Q6 几次更新合成一句
     expect(c?.say).not.toMatch(/1\.\d+\.\d+|yuxiaji|规则集/);
     const g = ruleChangeOf('zhuangxiu', '2027-01-14', undefined, { gz: '甲子' });
     expect(g?.general).toBe(true);

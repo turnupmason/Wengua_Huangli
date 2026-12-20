@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.40.1',
+  version: '1.41.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -534,8 +534,10 @@ export interface AlmanacZonghe {
   slot?: string;
   /** 说到这件事却没算票的（《董公》干支细判，fix14 K1）：一句如实说明，不影响等级。 */
   unvoted?: string;
-  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。 */
+  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。D-0037 Q3：宴客赤口、破家日，书点名的伏断也在这里。 */
   back?: string[];
+  /** 跨档排后的俗忌（D-0037 Q1 B：婚嫁、订婚、入宅、开业、宴客逢正月初一、初三赤狗、元宵、除夕）：有低一档但不逢俗忌的日子时不当第一张，等级不变（compareZonghe）。 */
+  jump?: string[];
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -641,17 +643,54 @@ const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${Stri
 const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 /** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。
  *  1.40.0（F16）：带 soon 的（入殓、出殡）离 today 三天以内的俗忌日不让；today 不传按本机今天。 */
-export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay()): T[] {
+/** D-0037 Q4 C（sang：丧事按日子先后排时）：俗忌日只让给更晚、等级不比它差的日子（同级排后，次吉一定在平前）；冲过世的人的照旧让（已降一等）。
+ *  不是丧事的（日课单按前一件挑、上吉次吉算一档）照旧：一档里有别的日子就让。 */
+export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay(), sang = true): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon))));
+  const ok = (d: T) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
+  const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
+  const i = near.findIndex((d, j) => !chongWang(d) && (ok(d) || (sang && !near.some((e, k) => k > j && ok(e) && ti(e) <= ti(d)))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
+}
+/** 丧事第一张逢俗忌、仍排第一时（D-0037 Q4：后面没有一样好、又不逢俗忌的），介意的可用哪一天：后面不逢俗忌、不冲过世的人里等级最好、最近的一天。 */
+export function sujiAltOf<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(near: T[]): T | undefined {
+  if (!near[0] || !sujiDay(near[0].cautions) || chongWang(near[0])) return undefined;
+  const ok = near.slice(1).filter((d) => !chongWang(d) && !sujiDay(d.cautions));
+  const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
+  return ok.length ? ok.reduce((a, b) => (ti(b) < ti(a) ? b : a)) : undefined;
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
-/** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
+/**
+ * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。
+ * 只管能用的日子（上吉、次吉、平）。zonghe.jump（服务器给的喜事俗忌）算 2。返回 [排序用的档, 是不是跨档的]。
+ */
+export function sortTier(d: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, j = 0): [number, number] {
+  const t = TIERS.indexOf(tierOf(d));
+  const k = t <= 2 ? Math.max(j, d.zonghe?.jump?.length ? 2 : 0) : 0;
+  return !k ? [t, 0] : [k === 2 ? t + 1 : Math.max(t, Math.min(t + 1, 1)), 1];
+}
+/** 先比排序用的档，同档里不跨档的在前，再比真实等级。ja、jb：页面另算的跨档（家有孕妇的胎神，rank.ts compareWith）。 */
+export function compareTier(a: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, ja = 0, jb = 0): number {
+  const [x, y] = [sortTier(a, ja), sortTier(b, jb)];
+  return x[0] - y[0] || x[1] - y[1] || TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+}
+/**
+ * 已按档（或日期段）排好的列表，把跨档排后的日子挪到低一档那一段里不跨档的日子后面（D-0037 Q1、Q2；按日子先后排的日课单、宝宝的事用）。
+ * band：这一天在第几段（0 上吉次吉、1 平……）；flat：「平」那一段的编号（j＝1 的不挪进这一段）；late 段（> flat）不动。其余先后不变。
+ */
+export function jumpBand<T>(xs: T[], band: (d: T) => number, jump: (d: T) => number, flat = 1): T[] {
+  const at = (d: T): [number, number] => { const b = band(d), k = b <= flat ? jump(d) : 0; return !k ? [b, 0] : [k === 2 ? b + 1 : Math.max(b, Math.min(b + 1, flat - 1)), 1]; };
+  return xs.map((d, i) => ({ d, i, r: at(d) })).sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i).map((x) => x.d);
+}
+/** D-0037 Q3：同级排后的书点名之忌（宴客赤口、「会客主破家」日、伏断、横天伏断；服务器 zongOf 放进 zonghe.back）。 */
+export const shuBackOf = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe?.back ?? []).filter((x) => /^(赤口日|「会客主破家」日|横天伏断|伏断日)/.test(x));
+/** 服务器给的喜事俗忌（zonghe.jump）。 */
+export const jumpDay = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe?.jump?.length ? 2 : 0);
+/** 排先后：等级优先（跨档排后的按低一档，D-0037），同级再逐项比较排序键（越大越好）。 */
 export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
-  const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+  const t = compareTier(a, b);
   if (t) return t;
   const [ka, kb] = [a.zonghe?.key ?? [], b.zonghe?.key ?? []];
   for (let i = 0; i < Math.min(ka.length, kb.length); i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
