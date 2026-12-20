@@ -1,5 +1,9 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-20 · 合主线 21–23 轮后修整（claude/r9-fix 合进 origin/claude/huangli-bootstrap 917ad270；规则集 1.41.0 不变，基线逐日不变）
+- 合并取舍（以主线性能结构为骨架，两边意图都留）：`PickView.tsx` 主线普通月历免费分支 `CalendarBasis`（不加载详情分包）与第九轮 K1 分享称呼（婚嫁叫新郎新娘、我家「你」写「我」）都留，import 留第九轮 jumpDay；`DayDetail.tsx` 主线把开通卡、读取提示挪进 `CalendarBasis.tsx` 的 PublicBasis／LeafNotice，第九轮 useYiTier、deadKnownSay、heXing 照引；`almanac.css` 主线 `.alm-lock + .today-share` 间距与第九轮生肖框收折、新人生肖两栏都留；`pick-filter.test` 主线 pickClock 与第九轮 WAIT 都留；`e2e/pick-holiday-visibility` 主线 standard／silent／large 四种之外加回第九轮修7 的 320 宽加拿大标准字横滑不贴边一组（std-ca），特大超大折行全露出的判断沿用。
+- 普通月历复制文字与指定日期一致（第九轮 S5、修4）：主线新 `CalendarBasis` 复制只用服务器日签，填了「我家」的用户从普通月历复制写「这天通用的宜忌」、宜栏不按我家合看的等级，和同一天从指定日期进入（DayDetail）复制的「这天的宜忌（按我家调过）」不一样。改为同 DayDetail：宜栏并进 useYiTier 的我家等级、带 previewMine。`e2e/pick-copy-parity.cjs` 加「我家」一组（改前 10 天逐日不一致，改后逐字一致）。
+- 验证：tsc 通过；vitest 全量 257 个文件通过、1 跳过（4139 通过、1 跳过）；`MAKE_BASELINE=1` 重做后 tests/fixtures 无差异；e2e flow（会员、免费＋会员）、pro（会员、免费）、pro-templates、share、no-code-leak（会员、免费）、round9-jia、round9-dianji 全过；官网构建上 pick-* 18 个（含主线新加 copy-parity、inline-month、member-late、priority）与 offline-recovery 全过，修整后重建再跑 copy-parity（含我家组）、priority、detail-load、default-load、member-late 全过。
 ## 2026-12-20 · 合主线 17–19 轮后修整（claude/r9-fix 合进 origin/claude/huangli-bootstrap 2b2d86b3；规则集 1.41.0 不变，基线逐日不变）
 - 合并取舍（以主线性能结构为骨架，两边意图都留）：`fanti.ts` 主线字表首次转换时才建（`toFanFor` 内缓存、反查表按需）与第九轮 DB 的 e8 选项、RF5「北京時間（台灣同一時間）22:10」括号后不留空格都成立；`App.tsx` 主线换页取消回位计时器，第九轮 D6 换了地址不回位的判断照留；`DayDetail.tsx` 主线 useLeaf 与第九轮 useYiTier、deadKnownSay、heXing 都引入；`JiaCard.tsx` 主线「首次挂载不被晚到的 effect 清掉草稿」（lastJia）与第九轮 D7 整页重载接回草稿（boot、skipJia）合在一处，表单在 initialOpen 或有草稿时都先挂上；`PickView.tsx` 主线 PickJiaCard 折叠栏、全年查询状态 nearStatus／noNearBurial 与第九轮 X11 套名、gapSay、ngMd、flatBtn 都留，暂厝句用第九轮说法（先请师傅调兼向）、按主线改成带「到那时前后／选好日子后」的 zancuo；`Tools.tsx` 主线解梦迟到不更新（live）与第九轮回归 N2 mlClean 都留。
 - 「我家」空提示挪进主线的 `EmptyJiaHint.tsx`，带上第九轮 U2 的 tidy（句尾「填」不单独掉行）。
