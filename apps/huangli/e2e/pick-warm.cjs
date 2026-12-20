@@ -34,6 +34,8 @@ async function test(engine) {
         release();
       }
       await p.locator('.today-hours').first().waitFor();
+      // 日签已到，结束测试拦截。让后续月历走浏览器原生网络，避免 WebKit 拦截暂停触发超时回退。
+      await p.unroute('**/daily/*/2027-01-05.json');
       await p.waitForTimeout(1250);
       const count = re => requests.filter(u => re.test(u)).length;
       const warm = net === '4g' || net === '3g';

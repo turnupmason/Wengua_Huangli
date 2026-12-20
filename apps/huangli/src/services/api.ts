@@ -110,8 +110,8 @@ async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise
 
 // 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
 // once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
-async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+async function readCalendar<T>(path: string, init: RequestInit, alreadyTried = false): Promise<T> {
+  for (let attempt = alreadyTried ? 1 : 0; ; attempt++) {
     let httpError = false;
     const read = async (signal: AbortSignal) => {
       const res = await fetch(apiBase() + path, {
@@ -134,7 +134,7 @@ async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
 }
 
 async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
-  if (!auth && (path.startsWith('/api/almanac/day?') || path.startsWith('/api/almanac/ziliao?'))) {
+  if (!auth && path.startsWith('/api/almanac/ziliao?')) {
     return readCalendar<T>(path, { priority });
   }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
@@ -237,7 +237,11 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
     const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
-    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date ? data : await getJSON<AlmanacLeafData>(path, null, priority);
+    // HTML 已经请求过同一接口时，只补一次。静态快照是另一资源，不消耗接口重试次数。
+    const triedDay = !!early && !early.snapshot;
+    if (triedDay && firstDay === early) firstDay = undefined;
+    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
+      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });

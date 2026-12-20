@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
@@ -122,8 +122,17 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   const preview = waiting ? hit : null;
   return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
 }
-export function useLeaf(date: string | null) {
+function useDaySource(date: string | null) {
   return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
+}
+
+// 选日的宜忌、依据和复制共用同一次读取及重试，避免一处恢复、另一处还报错。
+export const DaySource = createContext<{ date: string; result: ReturnType<typeof useDaySource> } | null>(null);
+export function useLeaf(date: string | null) {
+  const source = useContext(DaySource);
+  const shared = source?.date === date ? source.result : null;
+  const own = useDaySource(shared ? null : date);
+  return shared ?? own;
 }
 /**
  * 常看的几件这几天的等级（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：和「选日子」同一个结论——同一天同一件事，

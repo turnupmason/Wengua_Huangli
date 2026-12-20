@@ -33,9 +33,12 @@ export async function prepareFirstPage() {
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
+  const loading = view.preload();
+  // 普通月历确定会显示今天，详情下载与首屏并行，但不纳入首屏的等待条件。
+  if (location.hash === '#/pick') void DayDetail.preload();
   let timer: number | undefined;
   try {
-    await Promise.race([view.preload(), new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
+    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
   } finally {
     window.clearTimeout(timer);
   }
@@ -294,6 +297,8 @@ export function App() {
       if (next.page === 'pick') {
         void PickView.preload();
         void fetchMonth(next.pick.month).catch(() => {});
+        // 低速网或省流模式下，今日页不预取详情；真正切换时就可以和月历同时启动。
+        if (location.hash === '#/pick') void DayDetail.preload();
       }
       const account = joinAsked();
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {

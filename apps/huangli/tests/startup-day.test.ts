@@ -124,3 +124,25 @@ it('请求期间改时区，旧结果只写入发起请求的城市', async () =
   setZone('America/New_York');
   expect(peekOften(date, items)).toEqual([{ tier: '平' }]);
 });
+
+it('日签预请求与接口共用两次机会，超时后手动重试重新获得完整预算', async () => {
+  vi.useFakeTimers();
+  try {
+    const date = '2028-06-08';
+    boot.__huangliDay = { url: dateUrl(date), date, snapshot: false, data: Promise.resolve(null) };
+    const network = vi.fn()
+      .mockImplementationOnce(() => new Promise(() => {}))
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce(Response.json({ date }));
+    vi.stubGlobal('fetch', network);
+    const failed = expect(fetchLeaf(date)).rejects.toThrow('timeout');
+    await vi.advanceTimersByTimeAsync(5001);
+    await failed;
+    expect(network).toHaveBeenCalledTimes(1);
+    expect(network.mock.calls[0][1].cache).toBe('reload');
+    const retried = fetchLeaf(date);
+    await vi.advanceTimersByTimeAsync(401);
+    expect(await retried).toEqual({ date });
+    expect(network).toHaveBeenCalledTimes(3);
+  } finally { vi.useRealTimers(); }
+});

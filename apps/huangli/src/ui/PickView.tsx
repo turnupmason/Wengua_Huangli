@@ -31,7 +31,7 @@ import { TRIAL_NOTE } from '../domain/products';
 import { PickJiaCard, BirthInput } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { Opening, AlmanacLeaf, AlmanacLock, FoldEnd, chongSayEv, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { DaySource, useLeaf, Opening, AlmanacLeaf, AlmanacLock, FoldEnd, chongSayEv, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
@@ -176,18 +176,21 @@ const routeOf = (h: string) => { const [p0, q = ''] = h.split('?'); const u = ne
 // 只更新手机屏幕下方的详情，避免为显示它再渲染整个月历。
 // 模块和日签同时启动。按帧显示，不等待网络；用户手选日期时立即放行。
 function FirstDetail({ defer, date, children }: { defer: boolean; date: string; children: ReactNode }) {
+  const result = useLeaf(date);
   const [ready, setReady] = useState(!defer);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ready || !defer) return;
     void DayDetail.preload();
-    void fetchLeaf(date).catch(() => {});
-    let timer: number | undefined;
+    // 提交时就排到首帧之后。后台恢复或省电时动画帧可能暂停，不能让详情永远等帧。
+    const show = () => setReady(true);
+    let timer = window.setTimeout(show, 250);
     const frame = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setReady(true), 0);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(show, 0);
     });
     return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [ready, defer, date]);
-  return ready || !defer ? children : null;
+  return ready || !defer ? <DaySource.Provider value={{ date, result }}>{children}</DaySource.Provider> : null;
 }
 
 // 地区栏在窄屏可横滑。恢复上次地区、切换地区或旋转屏幕后，不让勾选项藏在渐隐区。
