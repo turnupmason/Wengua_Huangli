@@ -42,10 +42,11 @@ export async function prepareFirstPage() {
 }
 
 // 用户准备切到选日时同时取模块和公开月历。只按办事地的当前月份取，和正式进入走同一去重缓存。
-function preparePick() {
+function preparePick(moduleOnly = false) {
   if (navigator.onLine === false || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  const { day } = nowClock();
   const view = PickView.preload();
+  if (moduleOnly) return;
+  const { day } = nowClock();
   const month = fetchMonth(day.slice(0, 7)).catch(() => null);
   // 先让出带宽给月历。在今日停留时，优先准备普通月历的默认日，避免切页后
   // 才启动日签请求、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
@@ -440,12 +441,14 @@ const CHANNELS: { page: Route['page']; href: string; label: string; icon: string
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
 
+const pickIntent = () => preparePick();
+
 function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
   return (
     <>
       {CHANNELS.map((c) => (
         <a key={c.page} href={c.href} title={c.hint}
-          {...(c.page === 'pick' && tab !== 'pick' ? { onPointerEnter: preparePick, onPointerDown: preparePick, onFocus: preparePick } : {})}
+          {...(c.page === 'pick' && tab !== 'pick' ? { onPointerEnter: pickIntent, onPointerDown: pickIntent, onFocus: pickIntent } : {})}
           aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

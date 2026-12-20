@@ -15,22 +15,26 @@ assert.deepEqual(paths, [main, html.match(/href="([^"]*\/react-[^"]+\.js)"/)[1],
 const split = html.indexOf('<meta name="viewport"');
 assert(split > 0 && split < 512 && html.indexOf(main) < split);
 const root = base.pathname;
-async function run(engine, hints) {
+const pick = /"(\.\/assets\/PickView-[\w-]+\.js)"/.exec(html)[1];
+const pageSplit = html.indexOf('</script>', html.indexOf(pick)) + '</script>'.length;
+assert(pageSplit > split && pageSplit < 2600 && pageSplit < html.indexOf('__huangliInitialMonths'));
+async function run(engine, hints, withPage = false) {
+  const cut = withPage ? pageSplit : split;
   let release, firstRequest;
   const blocked = new Promise(resolve => { release = resolve; });
   const requested = new Promise(resolve => { firstRequest = resolve; });
-  const counts = new Map(paths.map(file => [new URL(file, base).href, 0]));
+  const counts = new Map([...paths, pick].map(file => [new URL(file, base).href, 0]));
   const server = createServer(async (req, res) => {
     const u = new URL(req.url, base);
     if (u.origin !== base.origin) return res.writeHead(400).end();
     if (u.pathname === root) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...(hints && { Link: link }) });
-      res.write(html.slice(0, split));
+      res.write(html.slice(0, cut));
       await blocked;
-      return res.end(html.slice(split));
+      return res.end(html.slice(cut));
     }
     if (counts.has(u.href)) counts.set(u.href, counts.get(u.href) + 1);
-    if (u.href === new URL(main, base).href) firstRequest();
+    if (u.href === new URL(withPage ? pick : main, base).href) firstRequest();
     try {
       const reply = await fetch(u);
       res.writeHead(reply.status, { 'Content-Type': reply.headers.get('content-type') || 'text/plain' });
@@ -48,15 +52,18 @@ async function run(engine, hints) {
     let timer;
     try {
       await Promise.race([requested, new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Error('首段 HTML 没有触发主脚本请求')), 6000);
+        timer = setTimeout(() => reject(Error('首段 HTML 未触发 ' + (withPage ? pick : main))), 6000);
       })]);
     } finally { clearTimeout(timer); release(); }
     await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
     for (const [url, n] of counts) assert.equal(n, 1, url);
     assert.deepEqual(errors, []);
-    console.log(engine.name(), hints ? '有 Link' : '无 Link', '首段启动，主脚本、React 与样式各一次');
+    console.log(engine.name(), hints ? '有 Link' : '无 Link', withPage ? '月历数据到达前启动选日脚本' : '首段启动，主脚本、React、选日与样式各一次');
   } finally { release(); await browser.close(); server.close(); server.closeAllConnections(); }
 }
 (async () => {
-  for (const engine of [chromium, webkit]) for (const hints of [true, false]) await run(engine, hints);
+  for (const engine of [chromium, webkit]) for (const hints of [true, false]) {
+    await run(engine, hints);
+    await run(engine, hints, true);
+  }
 })().catch(e => { console.error(e); process.exitCode = 1; });

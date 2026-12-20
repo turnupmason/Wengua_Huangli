@@ -34,3 +34,14 @@ export function backgroundDelay(normal: number): number | null {
   if (net?.effectiveType === '3g') return 6000;
   return normal;
 }
+
+/** 只信这次实际传输的入口，避免把内存缓存、离线外壳或省流模式误作高速网络。 */
+export function fastEntryTransfer() {
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; rtt?: number; downlink?: number } }).connection;
+  if (net?.saveData || navigator.onLine === false || (net?.rtt ?? 0) >= 500 || (net?.downlink ?? Infinity) < 1) return false;
+  const url = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src;
+  if (!url || typeof performance.getEntriesByName !== 'function') return false;
+  const entry = performance.getEntriesByName(url, 'resource')[0] as PerformanceResourceTiming | undefined;
+  return !!entry && entry.transferSize >= 65536 && entry.duration > 0 && entry.duration < 1000 &&
+    performance.now() - entry.responseEnd < 5000;
+}

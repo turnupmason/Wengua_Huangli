@@ -95,7 +95,7 @@ self.addEventListener('fetch', (e) => {
     }).catch(async () => (await saved) || Response.error());
     // 没有已存外壳时让首次请求继续。已有外壳才结束卡住的下载。
     // 普通回访有同版本外壳时，慢连接不必阻塞首屏。登录回调和强制刷新仍优先等网络。
-    const delay = url.search || req.cache === 'reload' || req.cache === 'no-cache' ? 1500 : 450;
+    const delay = url.search || req.cache === 'reload' || req.cache === 'no-cache' ? 1500 : 250;
     const fallback = new Promise(resolve => {
       const timer = setTimeout(async () => {
         const hit = await saved;
