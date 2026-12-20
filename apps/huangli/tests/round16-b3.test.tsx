@@ -188,7 +188,8 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
     expect(s).not.toContain('降一等也能办');
   });
   it('全年列表标题和正文同一说法、同一条数', () => expect(s).toMatch(/如果不算「\{reliefWhy\.short\}」\{reliefN > 1/));
-  it('「我家」已填的不说「填了我家」', () => expect(s).toMatch(/!zhu && \(!zhuOf\(jia\) \?/));
+  // 走查 2026-12-20：没填我家的也不在当天详情里说（页头「我家」一行已请人填），已填的更不说
+  it('「我家」已填的不说「填了我家」', () => { expect(s).not.toMatch(/填了「我家」，还会配合/); expect(s).toMatch(/!zhu && zhuOf\(jia\) && FOR_WHO\.has\(ev\)/); });
   it('考试：对方定的照常去，只说一次', () => {
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
     expect(s).not.toMatch(/按时到场要紧|出门时间能自己定的/); // 通读 C47：页头一句说清，不说三遍

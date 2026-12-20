@@ -992,3 +992,5 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 @media (forced-colors: active) {
   .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) { appearance: auto; background: none; }
 }
+/* 走查 2026-12-20：没套站内样式的链接（如「书目里没有这本书。回典籍」）不再是浏览器默认的蓝紫色；零特指度，不压任何已有样式 */
+:where(.app a:not([class])) { color: inherit; text-underline-offset: 3px; }

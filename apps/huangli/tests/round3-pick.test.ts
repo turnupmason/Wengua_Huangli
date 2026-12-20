@@ -100,7 +100,7 @@ describe('A-02 撕页标签服从总评', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '定', ji: ['诸事不宜'], yi: [] })[0]).toEqual({ text: '诸事不宜（虽是黄道日）', good: null });
     expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [], yi: [] })[0].good).toBe(null);
     expect(leafTags({ huangHei: '黑道', jianchu: '定', ji: [], yi: ['搬家入宅'] })[0].good).toBe(null);
-    expect(leafTags({ huangHei: '黑道', jianchu: '平' })[0].text).toBe('黑道日 · 不太吉利');
+    expect(leafTags({ huangHei: '黑道', jianchu: '平' })[0].text).toBe('黑道日：不太吉利');
   });
 });
 

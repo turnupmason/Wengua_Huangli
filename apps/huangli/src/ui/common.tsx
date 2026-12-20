@@ -606,16 +606,16 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
               {leafTags({ ...f, tiers }).map((t) => {
                 // 事项判凶时只留黄道、建除的历法名称，避免在凶的结论前挂绿色「吉利」。
                 if (jt && !jGood && t.good !== false) {
-                  return <span key={t.text}>{t.good ? f.huangHei + '日' : t.text.split(' · ')[0]}</span>;
+                  return <span key={t.text}>{t.good ? f.huangHei + '日' : t.text.split('：')[0]}</span>;
                 }
                 // 从某件事进来、这件事可以办：凶的标签注明不碍这件事（第四轮 A-03：上吉与「危日 · 凡事小心」同屏）
                 // 2026-12-18：这件事正用这种日子的（筑墙用闭日），不说「不碍事」
-                const fits = !!jd?.reasons.some((r) => r.startsWith(`${t.text.split(' · ')[0]}，`));
+                const fits = !!jd?.reasons.some((r) => r.startsWith(`${t.text.split('：')[0]}，`));
                 // 《玉匣记》受封篇原文写明忌黑道，不能说「不碍事」
                 const ok = jGood && !fits && !(event === 'shoufeng' && /^黑道日/.test(t.text)) && (t.good === false || /^黑道日/.test(t.text));
                 // 第五轮 A-04：黑道日不再接两个括号，写成「黑道日，对××不碍事」
                 // 第六轮 F-89：不再接一个括号，写成「危日 · 凡事小心，对室内装修不碍事」
-                const text = ok && /^黑道日/.test(t.text) ? `${t.text.replace(/( · |，).*$/, '')}，对${eventLabel(event)}不碍事` : `${t.text}${ok ? `，对${eventLabel(event)}不碍事` : ''}`;
+                const text = ok && /^黑道日/.test(t.text) ? `${t.text.replace(/(：|，).*$/, '')}，对${eventLabel(event)}不碍事` : `${t.text}${ok ? `，对${eventLabel(event)}不碍事` : ''}`;
                 return <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{text}</span>;
               })}
             </p>}
@@ -947,7 +947,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
             {/* 第七轮 N14（y3）：朝向整年的讲究只管动工的事；不太适合里不看朝向的（开业、出行等）另说是按出生年算的，不再一句里「主要因为朝向」又「开门营业不受影响」 */}
-            {why && less.length > 0 && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${plainList(lessWork)}`}主要因为{house}的朝向今年有讲究，只影响在这处动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响{tidy(`（${houseWhys[0].replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11：括号里不再套括号；第八轮 D5（k7、n2）：不再夹「坐乾、亥、酉、丁的年克按冬至前后分开算」 */}）。`)}</>}{lessOther.length > 0 && (personWhys.length ? <>{plainList(lessOther)}主要因为{tidy(`${personWhys.join('；')}。`, 6)}</> : <>{plainList(lessOther)}不看朝向，是按{jia.single ? jiaNames(jia)[0] /* 第八轮 D5（k6）：不说「按『出租屋』的出生年」 */ : '家里人'}的出生年另算的，为什么在「选日子」里点这件事看。</>)}</> : <>主要因为{alsoHit ? <>{why}；这天也<span className="alm-nw">冲{alsoHit}。</span></> : tidy(`${why}。`, 6)}</>)}
+            {why && less.length > 0 && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${plainList(lessWork)}`}主要因为{house}的朝向今年有讲究，只影响在这处动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响{tidy(`（${houseWhys[0].replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11：括号里不再套括号；第八轮 D5（k7、n2）：不再夹「坐乾、亥、酉、丁的年克按冬至前后分开算」 */}）。`)}</>}{lessOther.length > 0 && (personWhys.length ? <>{plainList(lessOther)}主要因为{tidy(`${personWhys.join('；')}。`, 6)}</> : <>{plainList(lessOther)}不看朝向，是按{jia.single ? jiaNames(jia)[0] /* 第八轮 D5（k6）：不说「按『出租屋』的出生年」 */ : '家里人'}的出生年另算的，{tidy('为什么在「选日子」里点这件事看。') /* 走查 2026-12-20：768 宽繁体段尾剩「看。」 */}</>)}</> : <>主要因为{alsoHit ? <>{why}；这天也<span className="alm-nw">冲{alsoHit}。</span></> : tidy(`${why}。`, 6)}</>)}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
           </>
@@ -1231,7 +1231,7 @@ export function WhereLine() {
   const [store] = useJiaStore();
   const set = store.sets.length > 1 ? `「${store.sets[store.cur]?.name}」这一套：` : '';
   return (
-    <p className="zl-local">
+    <p className="zl-local zl-whereline">
       {set}{cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : zone ? `时辰和交节按${cityName(zone)}时间排。` : '时辰按手机所在地的钟点排。'}
       <button type="button" className="zl-where" onClick={() => { if (setWhereCn(!cn)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>{cn ? '改按当地钟点 ›' : '在国内办事？改按北京时间 ›'}</button>
     </p>
@@ -1349,7 +1349,7 @@ export const rankRuleFor = (t: string, label: string) => t
   .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
   .replace('，丧事逢辰日、寅日', /安葬|破土|成服|入殓|出殡|移柩|丧|拾骨|立碑|安灵/.test(label) ? '，丧事逢辰日、寅日' : '')
   .replace(WG_TAIL, /出行/.test(label) ? '出行碰上往亡、气往亡、归忌的日子算差一些。' : /搬家|入宅/.test(label) ? '搬家碰上往亡、气往亡、归忌的日子算差一些。' : /婚嫁|嫁娶/.test(label) ? '嫁娶碰上往亡、气往亡的日子算差一些。' : ''); // 第八轮 T3：不说「已算」
-export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, fixed, near }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; fixed?: boolean; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
+export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, near }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
   const heedOf = (d: AlmanacJudgedData) => [bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
@@ -1365,7 +1365,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : ghost(kind, days) ? '可考虑' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i><span className="sr">：</span>{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
-          {tidy([`${kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「${label}」`, ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢农历七月（鬼月）` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}
+          {tidy([`${kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「${label}」`, ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢农历七月（鬼月）` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : '能用的一天（只是「平」）' /* 走查 2026-12-20：出行这类「日子定了照常办」月历上方已说，卡头不说第二遍 */ /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}
         </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>

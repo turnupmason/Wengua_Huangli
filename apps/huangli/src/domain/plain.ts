@@ -39,7 +39,7 @@ export const OLD_NAME: Record<string, string> = {
 export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }): { text: string; good: boolean | null }[] {
   // 第六轮回归 A-07、新发现 6：宜栏里按这件事合看都不吉的，不当「宜」算（不挂「吉利」）
   const f = { ...f0, yi: f0.yi && goodYi(f0.yi, f0.tiers) };
-  const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
+  const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日：吉利', true], 黑道: ['黑道日：不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
   const hh = HH[f.huangHei];
   const wang = laoJi(f.ji ?? []);
   // 第四轮 A-06：黄道日而宜栏空（月忌、杨公忌、没有特别宜的事）不挂「吉利」
@@ -47,12 +47,12 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
   const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
-  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日 · 大事另挑，宜的几件照办`, good: null }];
+  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日：大事另挑，宜的几件照办`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
-  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日 · 宜的几件照办`, good: null }];
+  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日：宜的几件照办`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
-    { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
+    { text: `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
   ];
 }
 

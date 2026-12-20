@@ -165,7 +165,7 @@ it.each([
 ])('开业预告和手选详情按办事地在 %s 的时差显示', async (month, clock) => {
   const { node } = setup('kaiye', month + '-18', false, month, undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-teaser')?.textContent).toContain(clock), { timeout: 8000 });
-  expect(node('.alm-side')?.textContent).toContain('办事地时区 · ' + clock);
+  expect(node('.alm-side')?.textContent).toContain('时辰按' + clock);
   expect(node('.alm-side')?.textContent).not.toContain('比北京');
 }, 15000);
 

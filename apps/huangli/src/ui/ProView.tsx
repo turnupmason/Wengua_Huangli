@@ -579,14 +579,14 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </p>
       )}
       <div className="pro-start">
-        {/* 第五轮 G-60：小字和里面的用事同一叫法；「·」跟前一项连排（行首不出现「·」），「）」本身带右空，后面不再加空格 */}
+        {/* 第五轮 G-60：小字和里面的用事同一叫法；走查 2026-12-20：间隔号改顿号，跟前一项连排，行尾不挂「·」 */}
         {/* D-0023 第 20 点（G-02）：开业、开店合成「开业开店日课」，进去勾要哪几项；建房安葬也是进去勾 */}
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七'] : [])];
           return (
             <button key={t} type="button" aria-expanded={startHome === null ? askType === t : undefined}
               aria-controls={askType === t ? 'pro-ask-mode' : undefined}
-              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建{KE_TYPES[t].label}</span><small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)])}</small></button>
+              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建{KE_TYPES[t].label}</span><small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? '、' : ''}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : '' /* 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
           );
         })}
       </div>
@@ -1048,8 +1048,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第六轮 G-01、G-14（D-0023 第 21 点）：家用版不先摆馆号、署名，不问馆址、电话；「客户称呼」叫「单子写给谁」
   const officeFields = (
     <>
-      <label><span>{hint(home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} maxLength={SHORT_MAX} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '可留空' : '例：某某堂'} /></label>
-      <label><span>{hint(home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" aria-label={home ? '经办人' : '师傅署名'} required={!home} maxLength={SHORT_MAX} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '可留空' : '例：某师傅'} /></label>
+      <label><span>{hint(home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} maxLength={SHORT_MAX} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? undefined : '例：某某堂'} /></label>
+      <label><span>{hint(home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" aria-label={home ? '经办人' : '师傅署名'} required={!home} maxLength={SHORT_MAX} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? undefined : '例：某师傅'} /></label>
     </>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -1081,7 +1081,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input aria-label="馆址" maxLength={SHORT_MAX} value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="如：某某路某号" /></label>}
           {!home && <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" aria-label="电话" maxLength={SHORT_MAX} value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>}
           {/* 第八轮 K5-6（x9-R12）：有安葬的写明是在世的家属；K15-2：补 aria-label */}
-          <label><span>{hint(home ? (hasWang(c) ? '单子写给谁（即「客户称呼」；写在世的家属，不是过世的人，选填）' : '单子写给谁（即「客户称呼」，选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input aria-label={home ? '单子写给谁' : '客户称呼'} maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : '可留空'} /></label>
+          <label><span>{hint(home ? (hasWang(c) ? '单子写给谁（即「客户称呼」；写在世的家属，不是过世的人，选填）' : '单子写给谁（即「客户称呼」，选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input aria-label={home ? '单子写给谁' : '客户称呼'} maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : undefined} /></label>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {needs.has('couple') && (
             <>
@@ -1893,7 +1893,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       {(choice.date || !it.ruleEvent) && (
       <div className="pro-form">
         <label>
-          <span>{hint('时辰（可留空）')}</span>
+          <span>{hint('时辰（选填）')}</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="如：巳时（9–11 点）" />
         </label>
         {choice.hour?.trim() && !proTime(choice.hour) && <p className="pro-warn" role="note">{tidy("无法核验同日先后顺序和时柱。请选推荐时辰，或填写明确的钟点，如「早上八点」或「08:00」。")}</p>}
@@ -1913,7 +1913,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           </>
         )}
         {it.ruleEvent && (
-          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
+          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（选填）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
         )}
       </div>
       )}

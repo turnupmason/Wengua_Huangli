@@ -227,7 +227,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   // 第八轮 D2（z2）：好时辰都过了，说此刻或接下来还能用的（次吉以上，不在交节前）
   const ZH = '子丑寅卯辰巳午未申酉戌亥';
   const still = ended ? hours.find((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !jieTag(h) && h.zhi !== '子' && ZH.indexOf(h.zhi) * 2 + 1 > clock.h) : undefined;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间 · ' : overseas() ? '当地 · ' : ''}${tail ? text.slice(0, -tail.length) : text}`)}{ended && <span className="alm-nw">{tail ? tail.replace(/）$/, '，已过）') : '；都已过'}</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间的' : overseas() ? '当地的' : '' /* 走查 2026-12-20：不用「 · 」拼 */}${tail ? text.slice(0, -tail.length) : text}`)}{ended && <span className="alm-nw">{tail ? tail.replace(/）$/, '，已过）') : '；都已过'}</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
       {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : <span className="alm-nw">{`${past.map((h) => h.zhi).join('、')}时${past.length > 1 ? '都' : ''}已过`}</span>}
     </small>}
@@ -418,6 +418,29 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     return () => shortScreen.removeEventListener('change', update);
   }, [shortScreen]);
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} />;
+  // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
+  const [wideMq] = useState(() => typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : null);
+  const [wide, setWide] = useState(wideMq?.matches ?? false);
+  useEffect(() => {
+    if (!wideMq?.addEventListener) return;
+    const update = () => setWide(wideMq.matches);
+    wideMq.addEventListener('change', update);
+    return () => wideMq.removeEventListener('change', update);
+  }, [wideMq]);
+  const folds = z && <TodayFolds date={date} z={z} />;
+  const basis = (
+    <details className="today-basis">
+      <summary>{tidy("日期、时辰怎么算")}</summary>
+      <ul>
+        <li>{tidy(`${TIME_BASIS.civilDate.replace(/。$/, '')}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）。` /* 第二十轮 L9：不出英文时区代码 */)}</li>
+        <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar.replace(/出生时刻照出生地.*$/, ''))}</li>
+        <li>{tidy(TIME_BASIS.monthBuild)}</li>
+        <li>{tidy(TIME_BASIS.lunarDayRules)}</li>
+        <li>{tidy(TIME_BASIS.supported)}</li>
+        <li>{tidy('干支、农历、节气是历法；宜忌、冲煞是传统择日的说法。')}</li>
+      </ul>
+    </details>
+  );
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
     <div className="today-page" data-direction={direction}>
@@ -466,12 +489,14 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
           return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
         })}
+        {wide && folds}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
+        {wide && basis}
       </div>
       <div className="today-side">
         <TodayHours date={date} z={z} error={zr.error} go={go} clock={clock} />
         {z && <TodayPlaces date={date} z={z} onJia={openJia} />}
-        {z && <TodayFolds date={date} z={z} />}
+        {!wide && folds}
         {/* 手机上先折起（第三轮 H-07：整页太长）；桌面照旧展开；上面「更多」点了会打开 */}
         <details className="today-ask" open={askOpen} onToggle={(e) => setAskOpen(e.currentTarget.open)}>
           <summary><h2>要办什么事？</h2><small>{tidy(askOpen ? '收起' : '点开选')}</small></summary>
@@ -480,17 +505,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           <EventPicker value={null} onPick={(e) => onPick(e, date)} search />
           <FoldEnd />
         </details>
-        <details className="today-basis">
-          <summary>{tidy("日期、时辰怎么算")}</summary>
-          <ul>
-            <li>{tidy(`${TIME_BASIS.civilDate.replace(/。$/, '')}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）。` /* 第二十轮 L9：不出英文时区代码 */)}</li>
-            <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar.replace(/出生时刻照出生地.*$/, ''))}</li>
-            <li>{tidy(TIME_BASIS.monthBuild)}</li>
-            <li>{tidy(TIME_BASIS.lunarDayRules)}</li>
-            <li>{tidy(TIME_BASIS.supported)}</li>
-            <li>{tidy('干支、农历、节气是历法；宜忌、冲煞是传统择日的说法。')}</li>
-          </ul>
-        </details>
+        {!wide && basis}
       </div>
     </div>
   );
@@ -605,12 +620,12 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
       {/* 第八轮 F49（创始人选 B）：港澳台注一句和北京同一时间 */}
       {!zone && !overseas() && SAME_TIME[tz] && <p className="zl-local">{tidy(`${SAME_TIME[tz]}和北京同一时间，时辰照这里的钟点。`)}</p>}
       {!zone && overseas() && (
-        <p className="zl-local">{tidy([cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '当地'), "时间 · ", cnDay(date, true)[0] /* 第八轮 D12（n4、m5）：创始人 2026-12-17「比北京晚多少小时不需要」，不写时差 */])}</p>
+        <p className="zl-local">{tidy([cnDay(date, true)[0], "，按", cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '当地'), "时间" /* 第八轮 D12（n4、m5）：创始人 2026-12-17「比北京晚多少小时不需要」，不写时差 */])}</p>
       )}
       {zone && (isToday || date !== localDay) && (
         <p className="zl-local">
           {/* 第八轮 D12（x7）：「北京时间 · 12月19日 · 和北京同一时间（设备所在地为12月18日）」读不通 → 「按北京时间排（你那边还是12月18日）」 */}
-          {cityName(zone)}时间 · {cnDay(date, true)[0]}
+          {cnDay(date, true)[0]}，按{cityName(zone)}时间
           {isToday && differentDay && <span style={{ display: 'inline-block' }}>（你那边还是{cnDay(localDay, true)[0]}）</span>}
         </p>
       )}

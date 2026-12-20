@@ -98,7 +98,7 @@ describe('D9 今日页标签', () => {
   it('黄道日宜少忌多统一「能办的事不多」；黑道日宜的几件照办和建除合成一枚', () => {
     const many = Array.from({ length: 20 }, (_, i) => `忌${i}`);
     expect(leafTags({ huangHei: '黄道', jianchu: '满', yi: ['认亲结拜'], ji: ['开业开张', '出行远行', ...many] }).map((t) => t.text).join('|')).not.toMatch(/宜少忌多/);
-    expect(leafTags({ huangHei: '黑道', jianchu: '满', yi: ['开业开张'], ji: ['搬家入宅'] })).toEqual([{ text: '黑道日、满日 · 宜的几件照办', good: null }]);
+    expect(leafTags({ huangHei: '黑道', jianchu: '满', yi: ['开业开张'], ji: ['搬家入宅'] })).toEqual([{ text: '黑道日、满日：宜的几件照办', good: null }]);
   });
   it('分享逢归忌：「今天出门可以，回家、回程的另挑一天」', () => {
     const leaf = leafOf('2026-12-18');

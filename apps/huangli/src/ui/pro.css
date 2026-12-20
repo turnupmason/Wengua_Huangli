@@ -178,6 +178,9 @@ div.pro-warn p { margin: 0; }
 .pro-intro a { color: var(--mo); }
 @media (min-width: 681px) { .app .pro-page .pro-start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .app .pro-page .pro-start { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 走查 2026-12-20：两张版本卡与下面的新建卡同列宽、同间距，左右边对齐 */
+@media (min-width: 681px) { .app .pro-page .pro-edition { gap: 12px; } }
+@media (min-width: 960px) { .app .pro-page .pro-edition { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) {
   .pro-edition .pro-check { flex-wrap: wrap; align-content: start; padding: 8px; gap: 6px; }
   .pro-edition .pro-check > span { display: contents; }
@@ -269,3 +272,12 @@ div.pro-warn p { margin: 0; }
 .app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { max-width: 46em; }
 /* 特大、超大字的手机：两种版本上下排，说明不再挤成一行四五个字 */
 @media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .pro-edition { grid-template-columns: minmax(0, 1fr); } }
+/* 走查 2026-12-20：资料表单里男方、女方的「生肖、生年」原来跟着前一格接着排，男方落在三四列、女方换到一二列，对不齐；
+   电脑上各占一组两格、从第一列起排，「打印双方生肖」另起一行 */
+@media (min-width: 681px) {
+  .app .pro-page .pro-form > .pro-pair { display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: end; }
+  .app .pro-page .pro-form > .pro-pair:first-of-type { grid-column: 1 / span 2; }
+  .app .pro-page .pro-form > .pro-pair + .pro-pair + .pro-check { grid-column: 1 / -1; }
+}
+/* 一件件要排的事是各自一张卡，卡与卡之间留空（原来上下贴在一起） */
+.app .pro-page .pro-card + .pro-card { margin-top: 16px; }

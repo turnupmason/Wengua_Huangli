@@ -539,3 +539,15 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
   .app .dj-page .dj-intro dd + dt { margin-top: 0; }
 }
 .app .dj-summary p.dj-lead { margin-top: 14px; max-width: 46em; }
+/* 走查 2026-12-20：每组先露的书，电脑上一排三本，手机上一本（「展开其余」的数随之不同） */
+.dj-rest-narrow { display: none; }
+@media (max-width: 680px) {
+  .dj-books:not(.is-all) > li:nth-child(n+2) { display: none; }
+  .dj-rest-wide { display: none; }
+  .dj-rest-narrow { display: inline; }
+}
+@media (min-width: 681px) { .dj-more-books.is-narrow-only { display: none; } }
+/* 走查 2026-12-20：分类跳转和「按要办的事」两排按钮紧挨着，一方一圆；全站按钮都是胶囊，这里也一样 */
+.app .dj-jump button { border-radius: 999px; }
+/* 电脑上分类按钮会折行，不是左右滑：去掉手机用的右端渐隐（原来第一行最后一颗「奇门」被淡成灰色，像不能点） */
+@media (min-width: 681px) { .app .dj-jump { -webkit-mask-image: none; mask-image: none; padding-right: 0; } }

@@ -72,7 +72,7 @@ describe('A-07、新发现 6（rA）、新发现 2（rH）：总评说「宜某�
       const f = leafOf(d);
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text;
       if (f.tiers?.qifu && !/吉/.test(f.tiers.qifu)) expect(s).not.toMatch(/宜祈福还愿/);
-      expect(leafTags(f)[0].text === '黄道日 · 吉利' && f.yi.every((l) => l === '祈福还愿') && !/吉/.test(f.tiers?.qifu ?? '吉')).toBe(false);
+      expect(leafTags(f)[0].text === '黄道日：吉利' && f.yi.every((l) => l === '祈福还愿') && !/吉/.test(f.tiers?.qifu ?? '吉')).toBe(false);
     }
     const r = await page('2027-01-05');
     expect(T(r, '.leaf-sum')).not.toMatch(/吉利的一天，宜祈福还愿/);

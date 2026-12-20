@@ -129,14 +129,15 @@ describe('第 8 条：会员状态取不到时，推算照样能用（按免费�
 describe('第 2 条：典籍首页展开的书单，点进书再返回还展开着', () => {
   const book = (id: string) => ({ id, title: `《书${id}》`, field: 'zeri', author: '某某', era: '清', about: '', method: '', toc: [], docs: [{ path: `${id}.md`, title: id }] });
   it('「展开其余」记在本标签页，重新进首页时当场就是展开的', async () => {
-    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3'].map(book) }], docCount: 3 });
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3', 'B4', 'B5'].map(book) }], docCount: 5 });
     const view = render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: '展开其余 2 部' }));
-    expect(screen.getByText('《书B3》')).toBeTruthy();
+    expect(screen.queryByText('《书B5》')).toBeNull(); // 电脑上先露三本（手机上样式只露一本）
+    fireEvent.click(await screen.findByRole('button', { name: /^展开其余/ }));
+    expect(screen.getByText('《书B5》')).toBeTruthy();
     view.unmount();
     render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
     await act(async () => {});
-    expect(await screen.findByText('《书B3》')).toBeTruthy();
+    expect(await screen.findByText('《书B5》')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /展开其余/ })).toBeNull();
   });
 });

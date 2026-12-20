@@ -153,7 +153,8 @@ function lixueNote(idx: DianjiIndex) {
 }
 
 /** 每个门类先列 1 部（该门最常用的那部），其余点开再列（第五轮 J-03 y4：360 宽首页 7304px；第六轮 J-05 k12：列 4 部仍约 5243px）。 */
-const BOOKS_SHOWN = 1;
+// 走查 2026-12-20：电脑上一排三本，只露一本时右边空两格；先给三本，手机上（一栏）用样式只露第一本
+const BOOKS_SHOWN = 3;
 /** 首页点开过的书单、专门的书（2026-12-14 交互自查：点进一本书再按返回，展开的书单收回去了）。只记在本标签页。 */
 const OPENED = 'dj-home-open';
 const opened = (): string[] => {
@@ -175,7 +176,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
   const rest = books.length - BOOKS_SHOWN;
   return (
     <>
-      <ul className="dj-books">
+      <ul className={`dj-books${all ? ' is-all' : ''}`}>
         {(all || rest <= 0 ? books : books.slice(0, BOOKS_SHOWN)).map((b) => (
           <li key={b.id}>
             <a href={`#/dianji/book?b=${b.id}`}>
@@ -187,7 +188,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {rest > 0 && !all && <button type="button" className="pro-back dj-more-books" onClick={() => (setAll(true), keepOpened(id, true))}>展开其余 {rest} 部</button>}
+      {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余 <span className="dj-rest-wide">{rest}</span><span className="dj-rest-narrow">{books.length - 1}</span> 部</button>}
     </>
   );
 }
@@ -274,7 +275,7 @@ function Home({ ctx }: { ctx: Ctx }) {
               <ul>
                 {g.picks.map((p) => (
                   <li key={p.href}>
-                    <a href={p.href}>{p.title}·{p.section}</a>
+                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${p.section}》` : `${p.title}·${p.section}`}</a>
                     <small>{tidy(p.why)}</small>
                   </li>
                 ))}
