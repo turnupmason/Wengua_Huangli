@@ -77,8 +77,11 @@ describe('F3 其他原句', () => {
 describe('大凶不说「最多只算凶」（v8-B2、v9-B1）', () => {
   const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
   it('选日子「和你家的配合」、推算房子朝向配日子按等级换说法', () => {
-    expect(src('ui/PickView.tsx')).toMatch(/capSay = j\?\.zonghe\?\.tier === '大凶' \? '单这一条就不宜' : '最多只算凶'/);
-    expect(src('ui/PickView.tsx')).toContain("`✕ 不宜${j?.zonghe?.tier === '大凶' ? '' : '（最多只算凶）'}：`");
-    expect(src('ui/dianji/Tools.tsx')).toContain("lv === '大凶' ? '单这一条就不宜' : '这天最多算凶'");
+    expect(src('ui/PickView.tsx')).toContain("const dx = !!j && tierOf(j) === '大凶';"); // 合并修2：同一处修2 写法（dx），意思不变
+    expect(src('ui/PickView.tsx')).toContain("capSay = dx ? '单这一条就不宜' : '最多只算凶'");
+    expect(src('ui/PickView.tsx')).toContain('dx ? "✕ 不宜：" : "✕ 不宜（最多只算凶）："');
+    // 合并修5：推算房子朝向这句修5（T6）已改成按等级说哪一条，大凶说「这一天本身就是大凶」，不再有「最多算凶」
+    expect(src('ui/dianji/Tools.tsx')).toContain("lv === '大凶' ? `几部古书合看，这一天本身就是大凶");
+    expect(src('ui/dianji/Tools.tsx')).not.toContain("，这天最多算凶'"); // 注释里提到的不算
   });
 });
