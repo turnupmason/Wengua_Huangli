@@ -1,12 +1,16 @@
 /**
  * 「把这一天告诉家人」的竖版分享图（1080 宽 PNG，高随内容；2026-12-17 改成一页日历的样子）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
+import { NOTE_MAX } from './shareLimit';
+export { NOTE_MAX } from './shareLimit';
 import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite } from './say';
 import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, fixedDay, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
+import { showPreview } from './shareDelivery';
+export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
@@ -159,7 +163,8 @@ function vertical(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  [...text].forEach((ch, i) => ctx.fillText(ch, x, y + i * size * 1.18));
+  // 第八轮 T11（z11）：逐字画时繁体转换只看得到单字，「冬月十二」没换成「十一月十二」——整列先转
+  [...follow(text)].forEach((ch, i) => ctx.fillText(ch, x, y + i * size * 1.18));
   ctx.restore();
 }
 /**
@@ -176,7 +181,7 @@ export function paintHero(ctx: CanvasRenderingContext2D, yTop: number, o: { day:
   const half = Math.max(150, ctx.measureText(o.day).width / 2);
   const vs = 46;
   const colTop = base - 214;
-  vertical(ctx, o.lunar, W / 2 - half - 92, colTop + (4 - [...o.lunar].length) * vs * 0.59, vs, INK2);
+  vertical(ctx, o.lunar, W / 2 - half - 92, colTop + (4 - [...follow(o.lunar)].length) * vs * 0.59, vs, INK2);
   vertical(ctx, o.week, W / 2 + half + 92, colTop + (4 - [...o.week].length) * vs * 0.59, vs, INK2);
   // 干支一行：年、月墨二，日金色
   const parts = o.gz.split(' ').filter(Boolean);
@@ -251,20 +256,30 @@ export interface ShareImageContent {
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
   fixed?: string;
 }
-/** 图上加一行字最多几个字（超出的说一声，不悄悄截，第六轮 E-34）。 */
-export const NOTE_MAX = 24;
+/**
+ * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
+ */
+export function cutNote(s: string): string {
+  const cs = [...s.trim()];
+  if (cs.length <= NOTE_MAX) return cs.join('');
+  let t = cs.slice(0, NOTE_MAX - 1).join('');
+  for (const [a, b] of [['（', '）'], ['(', ')'], ['「', '」'], ['《', '》']]) if (t.lastIndexOf(a) > t.lastIndexOf(b)) t = t.slice(0, t.lastIndexOf(a));
+  return `${t.replace(/[\s·，、；：]+$/, '')}…`;
+}
+/** 第八轮 X9-2（k4）：截到 NOTE_MAX 个字时，截断处在括号里的，整个半截括号不印（不留「（虛構」）。 */
+export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return t && n!.length > NOTE_MAX && /（[^）]*$/.test(t) ? t.replace(/\s*（[^）]*$/, '') : t; };
 
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
-  // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
-  const s = dayShareLines(opts);
+  // 和复制文字同一套几行（第五轮 E-31：两边说法不一）；图上只有二维码，说「扫码能看到」（第八轮 S6）
+  const s = dayShareLines({ ...opts, img: true });
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map(sayLite);
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note?.slice(0, NOTE_MAX), flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedDay(j.cautions) ? { fixed: fixedDay(j.cautions) } : {}), ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
@@ -297,21 +312,27 @@ const SANG = '#4a4a46';
 /** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
 const NO_HEAD = '，。、；：？！）」』》〉…·';
 const NO_TAIL = '（「『《〈';
-/** 逐字折行（中文没有空格可断），守行首行尾的禁则：行首标点挤回上一行，行尾开引号挪到下一行。 */
+/**
+ * 折行时不拆开的一小块（第八轮 U3、X9：「11–13点」拆成「1｜1–13点」、「酉｜时」、「2｜029年」）：
+ * 连续数字（连同中间的「–」「:」「.」、后面紧跟的年月日点时分等单位）、「酉时」这类时辰、英文词、8 字以内的括号短注、6 字以内的书名和引语。
+ */
+const UNIT = /\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部次个]|\s?点)?|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,6}》|「[^「」]{1,6}」|[\s\S]/gu;
+/**
+ * 折行（中文没有空格可断）：按上面的小块往下排，守行首行尾的禁则——行首标点挤回上一行，行尾开引号、开括号挪到下一行。
+ * 今日、选日子、推算各项的分享图同一个（第八轮 U3：原来两份，规则不一样）。
+ */
 export function wrapRows(measure: (s: string) => number, text: string, width: number): string[] {
   const rows: string[] = [];
   let cur = '';
-  for (const ch of text) {
-    if (cur && measure(cur + ch) > width && !NO_HEAD.includes(ch)) {
-      // 行尾是开引号、书名号：带着它换行
-      let carry = '';
-      while (cur.length > 1 && NO_TAIL.includes(cur[cur.length - 1])) (carry = cur[cur.length - 1] + carry), (cur = cur.slice(0, -1));
-      // 短书名、短引语（《玉匣记》「煞」）不从中间断开，整段挪到下一行（2026-12-17：「《玉匣」「记》」分两行）
-      const open = Math.max(cur.lastIndexOf('《'), cur.lastIndexOf('「'));
-      if (!carry && open > 0 && !/[》」]/.test(cur.slice(open)) && cur.length - open <= 6) (carry = cur.slice(open)), (cur = cur.slice(0, open));
-      rows.push(cur);
-      cur = carry + ch;
-    } else cur += ch;
+  for (const tok of text.match(UNIT) ?? []) {
+    if (!cur || measure(cur + tok) <= width || NO_HEAD.includes(tok)) { cur += tok; continue; }
+    // 一块本身就比一行宽（很长的数字串）：只好逐字拆
+    if (tok.length > 1 && measure(tok) > width) { for (const ch of tok) { if (measure(cur + ch) > width && cur) { rows.push(cur); cur = ''; } cur += ch; } continue; }
+    // 行尾是开引号、书名号、开括号：带着它换行
+    let carry = '';
+    while (cur.length > 1 && NO_TAIL.includes(cur[cur.length - 1])) (carry = cur[cur.length - 1] + carry), (cur = cur.slice(0, -1));
+    rows.push(cur);
+    cur = carry + tok;
   }
   if (cur) rows.push(cur);
   return rows;
@@ -597,42 +618,12 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   return blob ? new File([blob], name, { type: 'image/png' }) : null;
 }
-/** 能分享文件就调系统分享（shared；取消给空），否则下载 PNG（saved，要提示一声，第四轮 E-25）。 */
-export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail' | ''> {
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: follow('问卦•黄历') });
-      return 'shared';
-    } catch (e) {
-      return (e as Error)?.name === 'AbortError' ? '' : 'fail'; // 取消不算失败
-    }
-  }
-  try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(file);
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    return 'saved';
-  } catch {
-    return 'fail';
-  }
-}
-/**
- * 全站的分享图都先出预览（第六轮回归 E-11：合婚、解梦、起名、日课单图点了直接下载）：画好后交给页面上的预览层（ShareButtons.tsx SharePreview），
- * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
- */
-export const PREVIEW_EVENT = 'huangli:share-image';
-let previewReady = false;
-export const setPreviewReady = (on: boolean) => { previewReady = on; };
 export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
   const file = await renderPng(draw, name);
   if (!file) return '';
-  if (previewReady) return window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown';
-  return deliverPng(file);
+  return showPreview(file);
 }
-/** 预览：把画好的图交给预览层。 */
-export const showPreview = (file: File) => (previewReady ? (window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: file })), 'shown' as const) : deliverPng(file));
+
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
 export const dayImageFile = (x: ShareImageContent) => renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
 export const todayImageFile = (x: TodayImageContent) => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));

@@ -279,7 +279,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const zz = event && zz1 && PERSONAL.has(event) ? { ...zz1, nv: undefined } : zz1;
   const xz = event && zz && (zz.gz || zz.shan || zz.nv) ? xzHours(f, zz, event) : undefined;
   // 1.27.0（第六轮，主会话转）：安床只有确有女命（nv：妻子，或一个人且填了女）才查六十女、埋儿杀；一个男的、没填性别的不拿他的生年当女命
-  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? zhu?.nv || couple?.brideGz : undefined;
+  // 1.40.1（D-0036 追加，R-YXJ-2D0-010）：一个人（单身女性，zhu.one）安床不当女命——日子这层已不看六十女（第八轮 R13-3），时辰勿取、埋儿杀也不看
+  const woman = event === 'jiaqu' ? couple?.brideGz || zhu?.gz : event === 'anchuang' ? (zhu?.one ? undefined : zhu?.nv) || couple?.brideGz : undefined;
   const maier = woman ? MAIER.get(woman) : undefined;
   // 1.23.0（C-07）：六十女「时辰勿取」接进时辰盘，婚嫁、安床最多算凶（同埋儿时）
   const nvShi = woman ? nvShiJi(f, woman) : [];
@@ -525,11 +526,15 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         }
         if (event === 'jiaqu' && LIUHAI[z] === h) {
           downXz = true;
-          bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）`);
+          bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）：婚嫁不推荐`);
         }
+        // 1.40.0（D-0035 F19 B，R-YXJ-2D0-007）：婚嫁时辰刑、破、害新人任一方的不进推荐（等级、能不能用都不变；刑、破原只提醒）——src/domain/hourSay.ts noRec
+        const xp = event === 'jiaqu' && z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : event === 'jiaqu' && PO[z] === h ? '相破' : '';
+        if (xp) bad.push(`你家：${h}时与${who}的生肖${xp}（${SHU(z)}）：婚嫁不推荐`);
       }
     for (const [who, z] of marks) {
-      const k = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : LIUHAI[z] === h && !(event === 'jiaqu' && who.startsWith('新')) ? '相害' : '';
+      if (event === 'jiaqu' && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
+      const k = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : LIUHAI[z] === h ? '相害' : '';
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }
     // 交节前按上个月这天不宜（O-01）
@@ -604,7 +609,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   const cross = hours.find((h) => jieTag(h).startsWith('跨交节'));
   const pick = (v: string[]) => hours.filter((h) => v.includes(h.verdict) && h !== cross && !pre.includes(h.zhi)).map((h) => h.zhi);
   const limit = (z: string) => {
-    if (pre.includes(z)) return '，交节前不用';
+    if (pre.includes(z)) return '，交节前按上个月算，不推荐';
     if (!cross || cross.zhi !== z) return '';
     return /凶/.test(cross.verdict) || evFlawed(cross) ? '，交节后也不推荐' : `，仅 ${jieSpan(cross)} 可用`;
   };
@@ -614,7 +619,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     {
       id: 'huangdao',
       title: '十二时辰吉凶（诸书合看）',
-      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前不用：${shiShort(pre)}` : ''}${cross ? `；${cross.zhi}时跨交节，算${cross.verdict}${limit(cross.zhi)}` : ''}。`,
+      now: `好时辰：${shiShort(pick(['大吉']))}；也可用：${shiShort(pick(['吉', '次吉']))}；宜避开：${shiShort(pick(['凶', '大凶']))}${pre.length ? `；交节前按上个月算（不推荐）：${pre.map((z) => `${z}时${hours.find((x) => x.zhi === z)!.verdict}`).join('、')}` : ''}${cross ? `；${cross.zhi}时跨交节，算${cross.verdict}${limit(cross.zhi)}` : ''}。`,
       rows: [
         ['黄道（吉）', hours.filter((x) => x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
         ['黑道（凶）', hours.filter((x) => !x.huang).map((x) => `${x.zhi}（${x.dao.slice(0, 2)}）`).join('　')],
@@ -684,7 +689,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           : '',
         big ? '。这是大事，冲太岁的时辰不用' : '',
         xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和你家相合、逢禄逢贵人的时辰更好` : '',
-        event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相害的差一些` : '',
+        event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相刑、相破、相害的不推荐` : '',
         jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰还算上个月` : '',
         '。一个时辰好坏不代表一整天。',
       ].join('');

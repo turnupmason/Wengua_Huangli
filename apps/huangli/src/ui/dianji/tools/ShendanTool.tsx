@@ -16,7 +16,7 @@ type F = { mode: Mode; date: string; name: string };
 type Res =
   | { mode: 'day'; x: DayInfo; next: DayInfo[] }
   | { mode: 'month'; lunar: LunarDay; days: DayInfo[]; missed: string[] }
-  | { mode: 'name'; y: number; q: string; hits: ReturnType<typeof findShen> };
+  | { mode: 'name'; y: number; q: string; hits: (ReturnType<typeof findShen>[number] & { next?: true })[] };
 
 const MODES: [Mode, string][] = [['day', '这一天'], ['month', '农历月'], ['name', '找神佛']];
 const COMMON = ['观音', '关圣', '财神', '土地', '灶君', '文昌', '玉皇', '孔子'];
@@ -75,10 +75,14 @@ export default function ShendanTool() {
     else if (form.mode === 'month') setRes({ mode: 'month', ...shendanMonth(form.date) });
     else {
       const y = shendanDay(form.date).lunar.y;
-      setRes({ mode: 'name', y, q: form.name.trim(), hits: findShen(form.name, y) });
+      // 第八轮 P7（k23 m2 z2 z4 z6）：这一年已过（早于选的日子）的，给下一年的日子
+      const next = findShen(form.name, y + 1);
+      const hits = findShen(form.name, y).map((h, i) => (h.date && h.date >= form.date) || !next[i]?.date ? h : { ...next[i], next: true as const });
+      setRes({ mode: 'name', y, q: form.name.trim(), hits });
     }
   };
   useReplay(run);
+  const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));
   const when = (date: string) => (date === now.date ? '今天' : cn(date).replace(/ .*/, ''));
   return (
@@ -87,7 +91,7 @@ export default function ShendanTool() {
         title="查神诞、斋日"
         runLabel="查一查"
         onRun={run}
-        stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        stale={stale}
         lead="看某一天是哪位神佛的生日、是不是吃素的斋日；也可以点一个神名，查今年他的生日在哪天。"
       >
         <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="sd-mode">
@@ -101,8 +105,8 @@ export default function ShendanTool() {
         <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
       </Form>
-      <Live say={res ? (found ? '已列出' : '没有找到') : ''} />
-      <div ref={box} tabIndex={-1} className="dj-result">
+      <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
+      <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {res && ran && (
           <>
             {found && <Spend key={JSON.stringify(ran)} input={ran} />}
@@ -212,7 +216,7 @@ export default function ShendanTool() {
                 <>
                   <Answer
                     head={res.hits.length === 1 ? `${res.q}：农历${MON_CN[res.hits[0].m - 1]}月${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
-                    say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是农历 ${res.y} 年的。`)}
+                    say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${res.hits.some((h) => h.next) ? `（农历 ${res.y} 年已过的，给的是下一年的日子）` : ''}。`)}
                     rows={res.hits.slice(0, 5).map((h) => [
                       `农历${MON_CN[h.m - 1]}月${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,

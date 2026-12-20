@@ -8,7 +8,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { isGood, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { bestWhy, rankMonth } from '../src/domain/rank';
 import { ALL_SEVEN, plainBooks, plainLead, plainVotes, plainZonghe } from '../src/domain/plain';
-import { detailCautions, dayShareLines, heedFromCodes, noHourSay, shareText, type DayShareOpts } from '../src/domain/share';
+import { detailCautions, dayShareLines, hourHeed, heedFromCodes, noHourSay, shareText, type DayShareOpts } from '../src/domain/share';
 import { sealOf, shareImageContent, showPreview } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { SharePreview } from '../src/ui/ShareButtons';
@@ -98,7 +98,8 @@ describe('新发现 5：一个人用时不说「家里人」', () => {
   it('店铺的时辰写「店门朝向」', () => {
     const hours = [{ zhi: '未', range: '13–15', verdict: '大吉', notes: ['刑破害注意：未时与「美甲店」的坐向（子山）相害（只提醒，不改等级）'] }] as never;
     const t = shareText({ ...opts('kaiye', '2026-12-18'), hours, fam: '我', shop: true });
-    expect(t).toContain('未时和店门朝向相害');
+    expect(t).not.toContain('相害'); // 第八轮 T1.4：分享只列时辰（原断言「未时和店门朝向相害」）
+    expect(hourHeed(hours, undefined, undefined, { fam: '我', shop: true })).toBe('未时和店门朝向相害'); // 详情仍按店门朝向说
   });
 });
 

@@ -51,6 +51,10 @@
  * 35. 1.37.0（R-YXJ-2A0-001）：忌栏也只看合看（大凶，或凶而两部以上书说忌），《玉匣记》没专篇的事也进宜忌栏；各事综合等级逐日不变，变的只是撕页宜忌两栏；正反例见 tests/rule-1370.test.ts。
  * 36. 1.38.0（R-YXJ-2B0-001）：选日子通读 16 处对不上的改正——上梁竖柱岁破、斩草破土七宿、田痕、泥壁修饰垣墙改等级（2025–2028 综合等级 458 个「事×日」变）；入殓吉时、本事所忌时辰、叠讲究不算整年与两说只动时辰和「我家」；正反例见 tests/rule-1380.test.ts。
  * 37. 1.39.0（R-YXJ-2C0-001）：受封授职补算《玉匣记》原文所忌的黑道、受死、休废、灭没（2025–2028《玉匣记》专项 189 天、综合等级 153 天变，只会变差）；送亲按新娘出生年只是提醒；正反例见 tests/rule-1390.test.ts。
+ * 38. 1.40.0（D-0035，R-YXJ-2D0-001～008）：婚嫁组合 A、旧书讲究只对动土的事降等、室内装修不借动土篇、两种兀法合一、安床孕妇一句只给勾了的；
+ *     2025–2028 综合等级 2793 个「事×日」变，逐条原因见 server/data/rule-change.json（scripts/build-rule-change.ts 按两版基线生成、认不出原因就报错），
+ *     计数见 docs/rules/CHANGES.md 1.40.0；《玉匣记》专项、月历、2026-12 十二时辰与 1.39.0 相同；正反例见 tests/rule-1400.test.ts。
+ * 39. 1.40.1（D-0036 追加，R-YXJ-2D0-010）：单身女性安床时辰不看六十女——只在填了「我家」一个人时起作用，基线逐日与 1.40.0 相同（只换版本号）；正反例见 tests/rule-1401.test.ts。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -58,7 +62,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.39.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.40.1.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
@@ -544,7 +548,9 @@ describe('1.21.0：杨公忌、青龙黄黑道、婚嫁加项、时破五不遇�
           if (now === was) return;
           n++;
           expect(Z.indexOf(now), `${pair} ${d}`).toBeGreaterThan(Z.indexOf(was));
-          const hun = coupleChecks(dayFacts(d), c);
+          // 1.40.0 起婚凶年、太岁冲、六害挪到 tips（只提醒）；1.21.0 时它们都是降等项，这里照当时合起来认
+          const h0 = coupleChecks(dayFacts(d), c);
+          const hun = { minor: [...h0.minor, ...h0.tips] };
           const why = ygj(d) || hun.minor.length >= 2 || hun.minor.some((x) => /太岁冲|相害|剋择讲义/.test(x));
           expect(why, `${pair} ${d} ${hun.minor.join('；')}`).toBe(true);
         });

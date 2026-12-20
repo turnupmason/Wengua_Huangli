@@ -124,10 +124,12 @@ describe('G-64、G-66 此日另有不宜', () => {
   const bad = eventMonth('2027-01', 'banjia').days.find((d) => !isGood(d))!;
   const good = eventMonth('2027-01', 'banjia').days.find(isGood)!;
   it('职业版自定凶日默认勾上；候选日按时辰成了凶的也问、默认勾', () => {
-    expect(buyiOn({}, { custom: true, date: bad.date }, bad)).toBe(true);
+    // 第八轮 K8-3（z6-T5）：职业版默认不勾，家用版照旧默认勾
+    expect(buyiOn({}, { custom: true, date: bad.date }, bad)).toBe(false);
+    expect(buyiOn({ home: true }, { custom: true, date: bad.date }, bad)).toBe(true);
     expect(buyiAsk({ date: good.date }, good)).toBe(false);
     expect(buyiAsk({ date: bad.date, hour: '子时' }, bad)).toBe(true);
-    expect(buyiOn({}, { date: bad.date, hour: '子时' }, bad)).toBe(true);
+    expect(buyiOn({ home: true }, { date: bad.date, hour: '子时' }, bad)).toBe(true);
   });
 });
 
@@ -144,7 +146,7 @@ describe('G-42、G-43 整年提醒', () => {
 describe('G-23 又合又刑合成一句', () => {
   it('同一人六合又相刑：并进六合那一句', () => {
     const r = heXing(['这天和女主人（属猴）的生肖六合（十二生肖里最相配的一对），最好'], ['和女主人（属猴）相刑', '和妈妈（属鼠）相破']);
-    expect(r.good[0]).toContain('（也算相刑，只提醒）');
+    expect(r.good[0]).toContain('六合，也相刑，不碍事'); // 第八轮 T2.3：括号不连串（原断言「（也算相刑，只提醒）」）
     expect(r.xph).toEqual(['和妈妈（属鼠）相破']);
   });
 });
@@ -155,7 +157,7 @@ describe('G-12 单子上的冲煞句点名', () => {
     // 寅日冲猴：女主人 1968 年（戊申）、妈妈都属猴
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.ganzhi[1] === '寅')!;
     const s = chongNamedLine(c, 'banjia', d.date, d.ganzhi, true);
-    expect(s).toMatch(/^冲猴（\S\S）煞北，属猴 .+ 岁者当天宜谨慎；/);
+    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲）煞北，属猴 .+ 岁者当天宜谨慎；/); // 第八轮 R12：两个正冲干支
     expect(s).toContain('女主人（属猴）、家里的妈妈（属猴）当天也留意');
     expect(chongNamedLine(c, 'banjia', d.date, d.ganzhi, false)).not.toContain('妈妈');
   });
@@ -303,6 +305,6 @@ describe('G-39 单子上的午时', () => {
     expect(hourText('午时（11–13点）', '2027-02-21')).toBe('午时（11–13点）');
     expect(hourText('午时（11–13点，宜取 11 点到 12 点前半段）', '2027-02-21', 'jiaqu')).toBe('午时（11–13点，宜取 11 点到 12 点前半段）');
     expect(hourText('午时（11:30）', '2027-02-21')).toBe('午时（11:30）');
-    expect(hourText('子时', '2027-03-06')).toBe('子时（3月5日23点到3月6日1点）');
+    expect(hourText('子时', '2027-03-06')).toBe('子时（3月5日 23 点到 3月6日 1 点）'); // 2026-12-19 钟点统一（数字与「点」之间一个空格）：原断言「3月5日23点到3月6日1点」
   });
 });

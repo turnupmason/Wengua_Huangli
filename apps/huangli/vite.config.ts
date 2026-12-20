@@ -5,6 +5,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { docsFiles } from './scripts/docsFiles';
+import { MAX_DAY, MIN_DAY, RULESET_TAG, WHERE_KEY } from './src/domain/almanacShared';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -107,6 +108,89 @@ const jsonlText: Plugin = {
   transform: (code, id) => (id.endsWith('.jsonl') ? { code: `export default ${JSON.stringify(code)};`, map: null } : undefined),
 };
 
+// 新设备第一次打开今日页，让公开日签和脚本并行下载。WebKit 不一定复用 link 预载的 fetch，直接保留请求交给 fetchLeaf。
+// 有日签缓存或自选办事地时一律交给应用决定日期。预加载失败不触发入口脚本的失败提示。
+function dayHint(mode: string): Plugin {
+  const api = loadEnv(mode, here, 'VITE_').VITE_API_BASE;
+  return {
+    name: 'huangli-day-hint',
+    apply: 'build',
+    transformIndexHtml(html) {
+      if (mode !== 'site' || api !== '/huangli') return html;
+      return [{ tag: 'script', injectTo: 'head', children: `
+        (function () {
+          try {
+            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
+            if (navigator.onLine === false) return;
+            var path = location.hash.split('?')[0];
+            var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
+            files.forEach(function (file) {
+              var link = document.createElement('link');
+              link.rel = 'modulepreload';
+              link.crossOrigin = 'anonymous';
+              link.href = file;
+              document.head.appendChild(link);
+            });
+            if (path === '#/pick') {
+              // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
+              var q = new URLSearchParams(location.hash.split('?')[1]);
+              var m = q.get('m'), date = q.get('d');
+              if (!m && date && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && new Date(date).toISOString().slice(0,10) === date) m = date.slice(0,7);
+              if (!m && !date && !localStorage.getItem('${WHERE_KEY}')) {
+                var local = new Date();
+                m = local.getFullYear() + '-' + String(local.getMonth()+1).padStart(2,'0');
+              }
+              var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
+                var ctrl = new AbortController();
+                var stop = setTimeout(function () { ctrl.abort(); }, 3500);
+                var monthHint = window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
+                  .then(function (r) { return r.ok ? r.json() : null; })
+                  .catch(function () { return null; }).finally(function () { clearTimeout(stop); }) };
+                monthHint.data.then(function (x) { monthHint.value = x; });
+              }
+              return;
+            }
+            if (localStorage.getItem('huangli.days.v2') || localStorage.getItem('huangli.jia.v2') || localStorage.getItem('${WHERE_KEY}')) return;
+            var parts = location.hash.split('?');
+            if (parts[0] && parts[0] !== '#/today') return;
+            var d = new URLSearchParams(parts[1]).get('d');
+            var now = new Date();
+            if (!d) d = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+            if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d) || d < '${MIN_DAY}' || d > '${MAX_DAY}' || new Date(d).toISOString().slice(0,10) !== d) return;
+            var url = '${api}/api/almanac/day?d=' + d + '&rules=${encodeURIComponent(RULESET_TAG)}';
+            var range = '__PUBLIC_DAYS__'.split(',');
+            var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
+            var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 4500);
+            var data = fetch(target, { priority: 'high', signal: controller.signal })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .catch(function () { return null; })
+              .finally(function () { clearTimeout(timer); });
+            var entry = { url: url, date: d, snapshot: snapshot, data: data };
+            window.__huangliDay = entry;
+            if (snapshot) data.then(function (x) { entry.value = x; });
+          } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
+        })();` }];
+    },
+  };
+}
+
+const bootStyles: Plugin = {
+  name: 'huangli-boot-styles',
+  apply: 'build',
+  // 骨架的样式已内联。先让浏览器画出它，再等主样式，入口模块仍在样式后执行。
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
+      if (!style) return html;
+      return html.replace(style, '').replace('</body>', style + '\n  </body>');
+    },
+  },
+};
+
 /**
  * 离线外壳的预存清单（第四轮 M-04、M-05）：把 index.html 引用的首屏 JS/CSS 填进 dist/sw.js 的 CORE，其余栏目的填进 REST，
  * BUILD 换成这次构建的哈希（换版时旧缓存整个删掉）。付款（RevenueCat）、拼音库不预存：要联网才有用、体积大。
@@ -118,20 +202,54 @@ const swAssets: Plugin = {
     const dir = o.dir!;
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     const files = Object.values(bundle).filter((x) => /\.(js|css)$/.test(x.fileName) && !(x.type === 'chunk' && x.moduleIds.some((m) => /@revenuecat|pinyin-pro/.test(m)))).map((x) => x.fileName);
-    const core = files.filter((f) => html.includes(f));
+    // 登录监听在启动时就需要，不能等到后台预存其他栏目才缓存账号客户端。
+    const core = files.filter((f) => {
+      const item = bundle[f];
+      return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
+    });
+    // 两条入口分别追踪静态依赖。动态导入的节假日、分享图等留到实际使用时。
+    function modulesFor(view: string) {
+      const initial = new Set<string>();
+      function visit(file: string) {
+        const item = bundle[file];
+        if (!item || item.type !== 'chunk' || initial.has(file) || html.includes(file)) return;
+        initial.add(file);
+        item.imports.forEach(visit);
+      }
+      const file = files.find(f => f.startsWith('assets/' + view + '-') && f.endsWith('.js'));
+      if (file) visit(file);
+      return [...initial];
+    }
+    const today = modulesFor('TodayView');
+    const pick = modulesFor('PickView');
+    // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
+    for (const file of today) if (!core.includes(file)) core.push(file);
+    const pickOnly = pick.filter(file => !core.includes(file));
+    const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
+    const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+      .replace("'__TODAY_MODULES__'", paths(today));
+    if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
-    const build = createHash('sha256').update(files.sort().join()).digest('hex').slice(0, 10);
-    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
+    writeFileSync(sw, readFileSync(sw, 'utf8')
+      .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
+      .replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`)
+      .replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)
+      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText, swAssets],
+  plugins: [react(), almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
-  build: { target: 'es2020', rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] } } } },
+  build: { target: 'es2020', rollupOptions: { output: {
+    manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
+    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+  } } },
   test: {
     globals: true,
     environment: 'jsdom',

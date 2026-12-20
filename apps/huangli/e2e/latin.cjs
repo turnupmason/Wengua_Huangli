@@ -14,6 +14,8 @@ function scan() {
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const el = n.parentElement; if (!el || skip(el)) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    // 登录提供方使用官方名称，仍检查同屏其他文字和占位符。
+    if (/^(通过 Apple 登录|使用 Google 登录)$/.test(n.data.trim())) continue;
     for (const m of n.data.matchAll(/[A-Za-z][A-Za-z.\-]*/g)) out.add(`${m[0]}｜${n.data.trim().slice(Math.max(0, m.index - 12), m.index + m[0].length + 12)}`);
   }
   for (const e of document.querySelectorAll('input[placeholder], textarea[placeholder]')) { const p = e.getAttribute('placeholder'); if (/[A-Za-z]/.test(p) && !skip(e)) out.add(`placeholder｜${p}`); }

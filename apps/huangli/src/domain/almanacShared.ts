@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.39.0',
+  version: '1.40.1',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -285,9 +285,18 @@ const CITIES: Record<string, string> = {
   'Asia/Singapore': '新加坡', 'Asia/Bangkok': '曼谷', 'Asia/Kuala_Lumpur': '吉隆坡', 'Australia/Sydney': '悉尼',
   'America/New_York': '纽约', 'America/Los_Angeles': '洛杉矶', 'America/Denver': '丹佛', 'America/Chicago': '芝加哥',
   'America/Vancouver': '温哥华', 'America/Toronto': '多伦多', 'Europe/London': '伦敦', 'Europe/Paris': '巴黎',
+  // 第八轮 D11（z10、z11、z12、z15）：办事地下拉只列中文常用城市（原来并进系统四百多个英文时区）；常用的放前面，其余按地区排
+  'Asia/Macau': '澳门', 'Asia/Seoul': '首尔', 'Asia/Manila': '马尼拉', 'Asia/Jakarta': '雅加达', 'Asia/Ho_Chi_Minh': '胡志明市', 'Asia/Yangon': '仰光',
+  'Asia/Phnom_Penh': '金边', 'Asia/Kuching': '古晋', 'Asia/Ulaanbaatar': '乌兰巴托', 'Asia/Kolkata': '新德里', 'Asia/Dubai': '迪拜',
+  'Australia/Perth': '珀斯', 'Australia/Melbourne': '墨尔本', 'Australia/Brisbane': '布里斯班', 'Pacific/Auckland': '奥克兰',
+  'America/Edmonton': '卡尔加里', 'America/Winnipeg': '温尼伯', 'America/Halifax': '哈利法克斯', 'America/Phoenix': '凤凰城', 'America/Anchorage': '安克雷奇', 'Pacific/Honolulu': '檀香山',
+  'America/Mexico_City': '墨西哥城', 'America/Lima': '利马', 'America/Sao_Paulo': '圣保罗', 'America/Argentina/Buenos_Aires': '布宜诺斯艾利斯',
+  'Europe/Dublin': '都柏林', 'Europe/Berlin': '柏林', 'Europe/Amsterdam': '阿姆斯特丹', 'Europe/Madrid': '马德里', 'Europe/Rome': '罗马', 'Europe/Moscow': '莫斯科',
+  'Africa/Johannesburg': '约翰内斯堡', 'Africa/Cairo': '开罗', 'Africa/Nairobi': '内罗毕', 'Africa/Lagos': '拉各斯',
 };
-export const cityName = (zone: string) => CITIES[zone] ?? zone.split('/').pop()!.replace(/_/g, ' ');
-export const cityZones = () => [...new Set([...Object.keys(CITIES), ...Intl.supportedValuesOf?.('timeZone') ?? []])];
+/** 没收录中文名的时区说「当地」，不露英文（第八轮 D11；创始人 2026-12-16「不要用英文」）。 */
+export const cityName = (zone: string) => CITIES[zone] ?? '当地';
+export const cityZones = () => Object.keys(CITIES);
 // 与服务端逐日判定一致，采用选定日期的 UTC 正午偏移。
 export function workOffset(date: string, zone = chosenZone()) {
   return zone ? offsetMin(Date.parse(date.slice(0, 10) + 'T12:00:00Z'), zone) : -new Date(date.slice(0, 10) + 'T12:00:00').getTimezoneOffset();
@@ -300,7 +309,13 @@ const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
  * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
  */
 let whereMemo: [string | null, string | null, string | undefined] | null = null;
+/** 日课单按委托自己的办事地（第八轮 K3）：日课单页打开时设，离开时清（null）。shortcut: 模块级状态，同一时刻只有一份日课单页。 */
+let zoneOverride: { zone: string | undefined } | null = null;
+export const setZoneOverride = (z: { zone: string | undefined } | null) => { zoneOverride = z; };
+/** 委托记的办事地 → 时区（cn 北京、local 手机所在地不设、其余照时区名）。 */
+export const zoneOfWhere = (w: string) => (w === 'cn' ? 'Asia/Shanghai' : w === 'local' || !validZone(w) ? undefined : w);
 export function chosenZone(): string | undefined {
+  if (zoneOverride) return zoneOverride.zone;
   try {
     if (typeof localStorage === 'undefined') return;
     const raw = localStorage.getItem('huangli.jia.v2'), g = localStorage.getItem('huangli.where');
@@ -318,19 +333,30 @@ export function chosenZone(): string | undefined {
   } catch { /* 无本机存储时按设备时区 */ }
 }
 export const whereCnStored = () => chosenZone() === 'Asia/Shanghai';
+/** 第八轮 F49（创始人选 B）：港澳台和北京同一时间，「北京时间…」后注一句（今日页时辰卡已有，选日子详情、分享文字补上）。 */
+const SAME_TIME: Record<string, string> = { 'Asia/Taipei': '台湾', 'Asia/Hong_Kong': '香港', 'Asia/Macau': '澳门' };
+// 繁体台湾、香港的字表已把「北京时间」写成「北京時間（台灣同一時間）」「香港／北京時間」（fanti.ts），不再注第二遍
+const fanSaid = () => typeof document !== 'undefined' && document.documentElement.lang === 'zh-Hant' && typeof navigator !== 'undefined' && /^zh-(TW|HK|MO)/i.test(navigator.language);
+export function sameTimeNote(text: string, tz = deviceTz()): string {
+  const where = SAME_TIME[tz];
+  if (!where || chosenZone() || fanSaid()) return text;
+  return text.replace(/(北京时间\d{1,2}时\d{2}分)(?!（)/g, `$1（${where}同一时间）`);
+}
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
-  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m) => {
+  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m, at0: number) => {
+    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地6时10分（北京时间22时10分）」的，括号里那个不再注当地，不出两层括号
+    if (text[at0 - 1] === '（') return all;
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
     const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
-    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? all : `${all}（当地同一时间）`;
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
     return `${all}（当地${local}）`;
   });
 }
@@ -381,8 +407,12 @@ export interface AlmanacLeafData {
   tiers?: Partial<Record<EventId, ZongTier>>;
   /** 按「我家」另算时（POST kind:'leaf'）：降等的头几条相主原因（原话，页面译成白话；第五轮 H-17：只说不太适合、不说为什么）。 */
   xzWhy?: string[];
+  /** 第八轮 R14：按事给的「我家」降等原因（原话）；页面说哪件事不太合适就取哪件事的，别拿做寿材的理由说出行。 */
+  xzWhyBy?: Partial<Record<EventId, string[]>>;
   /** 1.30.0（D-0026 第 4 条）：这天有日食、月食时的一句（「这天有月全食（北京能看见）」）。 */
   eclipse?: string;
+  /** 第八轮三 today#6：理发、洗澡、看病这天合看是凶时，书上点了名的凶日（《协纪》卷十忌这件事的神煞、臞仙的凶日名），总评说「逢××」；只是说明，不改等级。 */
+  smallWhy?: Partial<Record<EventId, string[]>>;
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
@@ -446,10 +476,19 @@ export interface AlmanacJudgedData {
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
   /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
   tzDiff?: { bj: ZongTier; hours: string };
+  /** 第八轮第二轮 pick#17（X3-2）：不是交节日、这件事的时段里能用的时辰只剩一两个（如「卯时（5–7 点）」），列表、最吉卡注一句；不改等级和先后。 */
+  few?: string;
   /** 当天回避（1.29.0，D-0025 第 18 点）：入殓、出殡、下葬那一刻哪些生年、岁数的人避开，出殡周堂值谁；只在师傅的日课单（专业版）上印。 */
   huibi?: string[];
   /** 1.30.0（ZHENGLI 16B-41、16C-05）：师傅核对单上的资料（安后土吉凶方、大小月建），不改判定、只印核对单。 */
   ziliao?: string[];
+  /** 入殓、出殡不能等（1.40.0，D-0035 F16 B）：离今天这么多天以内的俗忌日照常排第一，不让（nearFirst）。 */
+  soon?: number;
+  /**
+   * 黄历规则更新后这天的等级变了（第八轮 F04，D-0035 推荐 B；server/ruleChange.ts）：at 更新日期，from／to 前后等级，why 原因，
+   * general＝填了「我家」时这是不看家里情况的变化；say 现成一句（不出版本号）。
+   */
+  change?: { at: string; from: ZongTier; to: ZongTier; why: string[]; general?: true; say: string };
 }
 /**
  * 海外等级与北京不同的那天说一句（第七轮 C1，x18、x16）：选日子详情、最吉卡、今日常看、分享文字同一句。
@@ -488,6 +527,8 @@ export interface AlmanacZonghe {
   slot?: string;
   /** 说到这件事却没算票的（《董公》干支细判，fix14 K1）：一句如实说明，不影响等级。 */
   unvoted?: string;
+  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。 */
+  back?: string[];
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -500,6 +541,8 @@ export interface Zhu {
   jian?: string;
   /** 过世的人的生年干支（1.27.0，D-0023 第 6 点：丧事冲逝者降一等；gz 是主祭的人，冲主祭只提醒）。 */
   wang?: string;
+  /** 「我家」这一套是一个人（单身；D-0036 第 3 条）：gz、nv 是同一个人（单身女性的 nv 当女命用）。夫妻同年同干支的不带，仍算两个人。 */
+  one?: '1';
   /** gz、nv 两格各是谁（「我家」的称呼，如丈夫、妻子、新郎、新娘；以妻子为主时换位）。只给页面用，服务器不收。 */
   who?: [string, string];
   /** 女主人（安床、安灶、六十女看的女命）的称呼：不随「以谁为主」换位（第六轮 B-15、C-05）。只给页面用，服务器不收。 */
@@ -517,7 +560,7 @@ export function menXiang(shan: string): { dir: string; from: number; to: number 
 /** 「我家」资料的白话：丈夫（单身说「你」）属什么、妻子属什么、大门朝某方（创始人 2026-12-07：直接说人、不出干支）。 */
 const shuOf = (gz: string) => `属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}`;
 export const zhuPlain = (z: Zhu, single = false, [a, b] = z.who ?? (single ? ['你', '你'] : ['丈夫', '妻子'])) => [z.gz && `${a}${shuOf(z.gz)}`, !single && z.nv && `${b}${shuOf(z.nv)}`, z.shan && `大门朝${menXiang(z.shan).dir}`].filter(Boolean).join('，');
-export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.jian ? `+${z.jian}` : ''}${z.wang ? `~${z.wang}` : ''}` : '');
+export const zhuKey = (z?: Zhu) => (z && (z.gz || z.nv || z.shan || z.fen || z.wang) ? `${z.gz ?? ''}${z.nv ?? ''}${z.shan ?? ''}${z.fen ? `/${z.fen}` : ''}${z.jian ? `+${z.jian}` : ''}${z.wang ? `~${z.wang}` : ''}${z.one ? '!' : ''}` : '');
 export const TIERS: ZongTier[] = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 显示用等级：有综合评级用综合评级；旧定稿快照只有玉匣记等级时照旧折算。 */
 export const tierOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>): ZongTier => j.zonghe?.tier ?? (j.level === '忌' ? '凶' : j.level === '上吉' ? '上吉' : '次吉');
@@ -560,6 +603,8 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
  */
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+/** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
+export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
 export function sujiNames(cautions: string[] = []): string[] {
   const out: string[] = [];
@@ -576,17 +621,22 @@ export function sujiNames(cautions: string[] = []): string[] {
     else if (/^民间习俗：清明/.test(c)) out.push('清明');
     else if (/^民间习俗：除夕/.test(c)) out.push('除夕');
     else if ((m = /^(\S+?)：《剋择讲义》列为(大忌|嫁娶忌)/.exec(c))) out.push(`${m[1].replace(/^(\S)日为(\S+?)本命（(属.)）三杀$/, '$1日（$2$3的三杀）')}（闽台通书列为${m[2]}）`);
-    else if ((m = /(\S{2})女逢(\S)日凶——.*闽台通书口径/.exec(c))) out.push(`${m[1]}年生的女方逢${m[2]}日（闽台通书说凶）`);
+    else if ((m = /(\S{2})女逢(\S)日凶——.*闽台通书口径/.exec(c))) out.push(`按闽台通书，属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(m[1][1])]}的新娘这天不太好`); // 第八轮 T6.3：不写「辛巳年生的女方逢卯日（闽台通书说凶）」
     else if ((m = /^民间习俗：([^，（]+)/.exec(c))) out.push(m[1]);
   }
   return [...new Set(out)];
 }
 /** 安葬冲过世的人的生肖（1.27.0，D-0023 第 6 点）：已降一等，也不当「最近能用」第一张。 */
 export const chongWang = (d: Pick<AlmanacJudgedData, 'zonghe'>) => !!d.zonghe?.xz?.minor.some((x) => /^日支\S冲亡命本命/.test(x));
-/** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。 */
-export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(days: T[]): T[] {
+/** 入殓、出殡三天内的俗忌日不让（1.40.0，D-0035 F16 B）。 */
+export const SOON_SANG: Partial<Record<EventId, number>> = { rulian: 3, chubin: 3 };
+const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+/** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。
+ *  1.40.0（F16）：带 soon 的（入殓、出殡）离 today 三天以内的俗忌日不让；today 不传按本机今天。 */
+export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay()): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const i = near.findIndex((d) => !chongWang(d) && !sujiDay(d.cautions));
+  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
@@ -636,6 +686,8 @@ export interface AlmanacEventAnswer {
   nextFlat?: boolean;
   /** 婚嫁：当年禁婚年提醒。 */
   yearWarn: string[];
+  /** 第八轮 R9-1、R2-1：整月一天都不能用时，这个月卡在哪几条（三分之一以上的日子都犯的，最多 4 条，原话；页面译白话放页顶）。 */
+  monthWhy?: string[];
   /** 填了坐山、且是动土修造一类时：坐山本年逢岁破、三煞，整年不宜（1.17.0 起年克山家、阴府只算稍有不利）。 */
   shanBlock?: string[];
   /** 婚嫁：合婚的婚凶年与每年不利的月份（与降等同一套，server/almanac.ts hunNoteOf）。 */
@@ -708,9 +760,10 @@ const TIP_SHUO = /只说明|只作资料|没法按年月算|不必另挑|不另�
 const TIP_GOOD = /日干旺相|天干当令|监造二十二吉|天喜日|藏神合朔|生肖三合|生肖六合|六仪日|成局|种瓜宜戊辰|通泉日|不论朝向都好|天牛不守坟/;
 export const tipKind = (c: string): 'J' | 'G' | 'S' | null =>
   // 冲家人本命、冲房子坐向是「我家」那一层的事，各有裁决（D-0012 W3、D-0021 第 11 点、D-0023 第 5、6 点：只提醒），不当旧书讲究叠加
-  !tipOnly(c) || yearWide(c) || /排在(前面|后面)/.test(c) || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
+  !tipOnly(c) || yearWide(c) || /排在(前面|后面)|多数人放假/.test(c) /* 1.40.0 F06：除夕、初一另按俗忌同级排后，不当旧书讲究 */ || /冲\S{0,6}(本命|坐向|坐山)|^日冲属/.test(c) ? null : TIP_SHUO.test(c) ? 'S' : TIP_GOOD.test(c) && !/休囚|忌|不宜|不用/.test(c) ? 'G' : 'J';
 /** 1.34.0：一条讲究的短名（降等理由里点名用）；太长、带书名的不点名，给空。 */
 export const tipName = (c: string) => {
+  if (/^这个月是女方（属.）的槟榔杀月/.test(c)) return '女方槟榔杀月'; // 第八轮 U14（x8-B4）：别在「（属X）」处截成「这个月是女方」
   const m = /（(日干休囚)）/.exec(c);
   const n = m ? m[1] : c.replace(/^(不动工)?只提醒：/, '').replace(/^《[^》]+》：/, '').replace(/^这天(是|逢|在|按)?/, '').split(/[：，（；]/)[0];
   // 一条里本身带顿号的（「朱雀中、离别日」）改说「和」，免得点名个数看着比条数多

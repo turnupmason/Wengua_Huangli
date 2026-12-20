@@ -26,7 +26,7 @@ const tipOf = (el: HTMLElement) => document.getElementById(el.getAttribute('aria
 
 describe('第 3 条：推算首页的小标签和工具里的试用说明一致', () => {
   it('做七排过一次写「已用，可改 1 次」，改过一次写「免费已用完」', () => {
-    expect(tagOf('zuoqi')).toBe('可免费试 1 次');
+    expect(tagOf('zuoqi')).toBe('可免费排 2 次'); // 第八轮 S12：做七免费能排 2 次，标签照实写（原断言「可免费试 1 次」）
     markToolTried('zuoqi', '2024-12-30');
     expect(tagOf('zuoqi')).toBe('已用，可改 1 次');
     markToolTried('zuoqi', '2024-12-31');

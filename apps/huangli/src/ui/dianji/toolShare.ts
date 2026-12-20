@@ -3,7 +3,7 @@
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
-import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, rule, sharePng } from '../../domain/shareImage';
+import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -30,34 +30,9 @@ const SANG = '#4a4a46';
 /** 这张图的品牌、边框、网址用什么颜色、什么底色。 */
 // 2026-12-17 改版：和今日、选日子的分享图同一个墨色顶条与品牌色（原来是朱红，红在别处只用于「凶」）
 export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: '#1d2c28', bg: '#fffcf4' });
-/** 不放在行首的标点（放不下时连同前一个字一起换行）。 */
-const NO_HEAD = /^[，。、；：！？）」』》〉”’…]/;
-
-/** 逐字折行，行首不留标点；超过 maxRows 行截断加省略号。 */
+/** 折行，超过 maxRows 行截断加省略号（第八轮 U3：和今日、选日子的分享图同一个折行，数字、时辰、年份、括号短注不拆；末行不留孤字）。 */
 export function wrapRows(measure: (s: string) => number, text: string, width: number, maxRows: number): string[] {
-  const rows: string[] = [];
-  let cur = '';
-  for (const ch of text) {
-    if (measure(cur + ch) <= width) {
-      cur += ch;
-      continue;
-    }
-    // fix16 F-22：括号里的短注（「（农历冬月初六）」）不从中间断开，整段挪到下一行
-    const open = cur.lastIndexOf('（');
-    if (open > 0 && !cur.includes('）', open) && cur.length - open <= 8) {
-      rows.push(cur.slice(0, open));
-      cur = cur.slice(open) + ch;
-      continue;
-    }
-    if (NO_HEAD.test(ch) && cur.length > 1) {
-      rows.push(cur.slice(0, -1));
-      cur = cur.slice(-1) + ch;
-    } else {
-      rows.push(cur);
-      cur = ch;
-    }
-  }
-  if (cur) rows.push(cur);
+  const rows = noWidow(wrapLine(measure, text, width));
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = `${rows[maxRows - 1].slice(0, -1)}…`;

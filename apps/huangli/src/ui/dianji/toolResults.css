@@ -117,6 +117,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .dj-result .dj-intro dt { min-width: 4em; }
 @media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
 
+.app .dj-result[hidden] { display: none; }
 /* 解梦《梦林玄解》：原文与白话（2026-12-18） */
 .dj-yuan { margin: 8px 0 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--rule-2); font: var(--fs-md)/1.9 var(--hd); color: var(--mo); }
 .dj-yuan p { margin: 0; }

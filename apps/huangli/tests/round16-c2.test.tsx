@@ -47,11 +47,13 @@ describe('C2-03：先后次序合成一条', () => {
 describe('C2-01、C2-21：定稿前核对', () => {
   it('C2-01：「自定日的理由默认留空」只对自定的那一项', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("c.choices[it.id]?.custom && t.startsWith(`${it.label}定在`)) ? `；自定日的${home ? '' : '客户单'}理由默认留空` : ''");
+    // 第八轮 T4.6（w3-T1）：不说「冲煞一句会点名…理由默认留空」这类给开发看的话，只说「单子上会写明」
+    expect(s).toContain("`（${home ? '单子' : '客户单'}上会写明）`");
+    expect(s).not.toContain('理由默认留空');
   });
   it('C2-21：冲家里人、合伙人按日子合成一条', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（只作提醒）`");
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（留意即可）`"); // 第八轮 K13-2
     expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
   });
 });
@@ -81,8 +83,9 @@ describe('C2-10：相合不升等写清原因', () => {
   it('几部书已是上吉、又降了一等的：「相合不再往上升」', () => {
     const d = { level: '吉', ji: [], zonghe: { tier: '次吉', base: '上吉', yes: ['玉匣记', '协纪辨方书'], no: [], why: ['说宜：玉匣记、协纪辨方书'], key: [], xz: { cls: '命重', veto: [], minor: ['旬空：本命庚辰旬空在寅'], good: ['本命庚禄在申'], notes: [] } } } as unknown as J;
     // 第二十轮 M8：相合不升、另有不利降等的，说清相抵后是几等
-    expect(xzGoodTail(d)).toBe('（几部书合看本是「上吉」，相合不再往上升；但这天另有不利要降等，相抵后是「次吉」）');
-    expect(xzGoodTail({ ...d, zonghe: { ...d.zonghe!, tier: '上吉' } } as J)).toBe('（几部书合看已经是「上吉」，相合不再往上升）');
+    // 第八轮 T4.1：不讲「不再往上升」，只说本来几等、相抵后几等
+    expect(xzGoodTail(d)).toBe('（本来是「上吉」；这天另有不利，相抵后是「次吉」）');
+    expect(xzGoodTail({ ...d, zonghe: { ...d.zonghe!, tier: '上吉' } } as J)).toBe('（几部书合看本来就是「上吉」）');
   });
 });
 
@@ -111,8 +114,9 @@ describe('C2-15：安门卡降等说一次、说全', () => {
   const d = eventMonth('2027-02', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-02-05')!;
   it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
     const w = bestWhy(d, { jiaWord: '宅主' });
-    expect(w).toContain('所以升了一等');
-    expect(w).toContain('「羊刃」日，所以降了一等');
+    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」，不挤在一句里
+    expect(w).toMatch(/升一等：/);
+    expect(w).toMatch(/降一等：[^；]*「羊刃」日/);
     expect(w).not.toContain('（小有不利），所以降了一等');
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });
@@ -145,8 +149,9 @@ describe('C2-29、C2-30', () => {
   });
   it('C2-30：年克山家单独说，没填女主人的不说女主人', () => {
     const d = { zonghe: { tier: '次吉', yes: [], no: [], why: [], key: [], xz: { cls: '山重', veto: [], minor: ['今年逢年克山家（丁未年纳音水克癸山）'], good: [], notes: [] } } } as unknown as J;
-    expect(downCause([d], '宅主', '房子')).toBe('因房子的朝向这一年逢年克山家降过一等');
-    expect(downCause([d], '宅主')).toBe('因对宅主不利降过一等');
+    // 第八轮 T4.2：不说「降过一等」
+    expect(downCause([d], '宅主', '房子')).toBe('因房子的朝向这一年逢年克山家，差了一些');
+    expect(downCause([d], '宅主')).toBe('因对宅主不利，差了一些');
     expect(src('ui/ProView.tsx')).toContain("downCause(good, downWho2, downPlace)");
   });
 });
@@ -183,5 +188,6 @@ describe('其余几条（源码）', () => {
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
   it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : `从「${shortLabel(bound!.label)}」当天起`'));
   it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
-  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('"」之后，最近的", md(rank.best[0].date), "要晚 ", lateBy, " 天。"'));
+  // 第八轮 K6-3（n4-B2）：「最近的」就是下面那张卡，写明它的等级
+  it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('"」之后，最近能用的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"'));
 });

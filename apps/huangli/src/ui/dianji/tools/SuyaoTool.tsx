@@ -13,7 +13,7 @@ import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useRevea
 type F = { a: string; b: string; day: string };
 type Res = { a: Person; b?: Person; day: DayFor; dayB?: DayFor; week: DayFor[] };
 const ok = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1901-01-01' && d <= '2099-12-31';
-const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊']; // 第八轮 T11：农历月同今日页叫冬月、腊月
 const WEEK = '日一二三四五六';
 const cn = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;

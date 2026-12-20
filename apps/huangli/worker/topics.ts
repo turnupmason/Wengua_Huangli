@@ -1,0 +1,80 @@
+import { RULESET_TAG, TIERS } from '../src/domain/almanacShared';
+import { beijingToday, nextMonth, topicEvents, zeriPage, type TopicPreview } from '../server/zeri';
+
+type Assets = { fetch(input: Request | string): Promise<Response> };
+type Context = { waitUntil(task: Promise<unknown>): void };
+type DailyTopics = { date: string; rules: string; events: Record<string, TopicPreview> };
+const eligible = new Set<string>(topicEvents);
+// 只保留一份已解析的公开数据，不在请求间传递未完成的网络请求。
+let last: { source: Assets; data: DailyTopics } | undefined;
+
+async function readDay(source: Assets, date: string): Promise<DailyTopics | undefined> {
+  if (last?.source === source && last.data.date === date) return last.data;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1200);
+  try {
+    const r = await source.fetch(new Request('https://assets.local/kb/zeri/' + date + '.json', { signal: controller.signal }));
+    // 超过预计算窗口时，静态资源绑定也可能回 200 的 SPA 入口。
+    if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) return;
+    const data = await r.json() as DailyTopics;
+    if (data?.date !== date || data.rules !== RULESET_TAG || !data.events) return;
+    last = { source, data };
+    return data;
+  } catch {
+    return;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function validTopic(p: TopicPreview | undefined, date: string): p is TopicPreview {
+  if (!p?.day || !TIERS.includes(p.day.tier) || !Array.isArray(p.months) || p.months.length !== 3) return false;
+  let month = date.slice(0, 7);
+  const inMonth = (s: string) => typeof s === 'string' && s.slice(0, 7) === month && s >= date && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  for (const r of p.months) {
+    if (!r || !Number.isInteger(r.top) || !Number.isInteger(r.flat) || r.top < 0 || r.flat < 0 || !!r.best !== !!(r.top + r.flat)) return false;
+    if (r.best && (!inMonth(r.best.date) || !TIERS.includes(r.best.tier))) return false;
+    if (r.weekend && (!inMonth(r.weekend.date) || !TIERS.includes(r.weekend.tier))) return false;
+    if (r.sang && (!Array.isArray(r.sang) || !r.sang.every(inMonth))) return false;
+    month = nextMonth(month);
+  }
+  return true;
+}
+
+export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promise<Response> {
+  const hant = url.searchParams.get('lang') === 'zh-Hant';
+  if (url.pathname === '/zeri') return Response.redirect(url.origin + '/huangli/zeri/' + (hant ? '?lang=zh-Hant' : ''), 301);
+  const now = new Date();
+  const today = beijingToday(now);
+  const key = new Request(url.origin + url.pathname + '?v=3&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
+  const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+  const hit = await cache?.match(key).catch(error => {
+    console.warn('zeri cache read failed', error);
+    return undefined;
+  });
+  if (hit) return hit;
+
+  const id = url.pathname.slice('/zeri/'.length).replace(/\/$/, '');
+  const candidate = eligible.has(id) ? (await readDay(source, today))?.events[id] : undefined;
+  const preview = validTopic(candidate, today) ? candidate : undefined;
+  let result = zeriPage(url.pathname, hant, now, preview);
+  // 即使预计算文件中某一条损坏，也只让这一页回到实时计算。
+  if (preview && result.status !== 200) result = zeriPage(url.pathname, hant, now);
+  const { status, html } = result;
+  const midnight = Date.parse(today + 'T00:00:00+08:00') + 86400000;
+  const ttl = Math.max(0, Math.min(3600, Math.floor((midnight - Date.now()) / 1000)));
+  const res = new Response(html, { status, headers: {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': status === 200 && ttl ? 'public, max-age=' + ttl : 'no-store',
+  } });
+  if (status === 200 && ttl && cache) {
+    const copy = res.clone();
+    const save = async () => {
+      try { await cache.put(key, copy); }
+      catch (error) { console.warn('zeri cache write failed', error); }
+    };
+    if (ctx) ctx.waitUntil(save());
+    else await save();
+  }
+  return res;
+}

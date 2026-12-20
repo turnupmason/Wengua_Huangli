@@ -21,6 +21,7 @@
 2. 改 `apps/huangli/server/` 中的实现，**升 `RULESET.version`**（`src/domain/almanacShared.ts`）；新规则集用新 `id`（例如 `xieji-guanxiu@0.1.0`）。
 3. 在 `docs/rules/CHANGES.md` 记录：哪些日期、哪些用事的结论变了，依据，旧版本与新版本号。
 4. `MAKE_BASELINE=1 npx vitest run tests/make-baseline.test.ts` 重做基线（新基线文件名带新版本），保留旧基线文件，供复现。
+   再跑 `npx vite-node scripts/build-rule-change.ts`（先把脚本里的 `FROM`、`AT`、`REASONS` 和认原因的 `why()` 改成这一版的），生成「事×日」变化表 `server/data/rule-change.json`，选日子详情据此说「这天在某月更新后从 X 改成 Y」；认不出原因会报错。`npm run build` 用 `--check` 核对表与两版基线（第八轮 F04，1.40.0 起）。
 5. 更新 CHANGELOG、EVENTS、HANDOFF。
 
 ## 复现旧结果

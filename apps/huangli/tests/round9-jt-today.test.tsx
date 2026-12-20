@@ -114,7 +114,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
     const r = await page('2027-02-06', { jia: ZHANG });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：古书说最要避开/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：丈夫主事的大事另挑日子/); // 第八轮三 A3
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
   });
@@ -163,7 +163,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）
     const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲「我们家」的人；宜栏几件对「我们家」不太合适/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲家里人；通用宜里的\S+对「我们家」不太合适/ /* 第八轮 D6：套名不当人名、点名几件、不说「宜栏」 */), { timeout: 5000 });
   });
 });
 
@@ -227,7 +227,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）/); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
+    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）/ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {
@@ -247,7 +247,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
     expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
-    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰/));
+    // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰|白天没有合适的时辰；(夜里|清早)可用：/));
   });
   it('H-43：破五节俗说开市，这天诸事不宜时补一句', async () => {
     const r = await page('2027-02-10');
@@ -261,10 +262,10 @@ describe('时辰（H-20、H-23、H-41）', () => {
     const hs = [h('辰', '吉'), h('巳', '吉'), h('未', '次吉'), h('子', '凶')];
     expect(todayHoursPick(hs).pick.map((x) => x.zhi)).toEqual(['辰', '巳']);
     expect(todayHoursLine(hs)).toMatch(/^好时辰（这天没有大吉的，这几个是吉）：辰时/);
-    expect(todayHoursShort(hs)).toBe('好时辰（吉）：7–11点（辰巳时）');
+    expect(todayHoursShort(hs)).toBe('好时辰（吉）：7–11 点（辰巳时）'); // 2026-12-19 钟点统一「7–9 点」：原断言「7–11点（辰巳时）」
     const share = todayShare({ date: '2026-12-12', lunarLabel: '冬月初四', ganzhi: '庚申', huangHei: '黄道', yi: [], ji: [] }, [h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')]);
     expect(share.hours).toMatch(/辰时.*巳时.*未时/);
-    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：7–11、13–15点（辰巳未时）');
+    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：7–11、13–15 点（辰巳未时）'); // 2026-12-19 钟点统一：原断言「7–11、13–15点」
   });
   it('H-20：出远门一行说明和上面的通用吉时不同', async () => {
     const r = await page('2026-12-14');
@@ -316,7 +317,8 @@ describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
   it('O-05：同是东八区的海外（新加坡）注「当地同一时间」；大陆、港台不注', () => {
     expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Singapore')).toBe('北京时间4时50分（当地同一时间）交冬至');
     expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Shanghai')).toBe('北京时间4时50分交冬至');
-    expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Taipei')).toBe('北京时间4时50分交冬至');
+    // D-0035 F49（创始人选 B）：港澳台注同一时间（原断言 toBe('北京时间4时50分交冬至')）
+    expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Taipei')).toBe('北京时间4时50分（台湾同一时间）交冬至');
   });
   it('O-07：繁体台湾不把交节「北京時間」换成「台灣時間」', () => {
     expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('北京時間（台灣同一時間）22時10分交小寒');

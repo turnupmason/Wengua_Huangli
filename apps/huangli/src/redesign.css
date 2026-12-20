@@ -35,7 +35,7 @@
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .app .leaf-top { background: var(--zhu-bg); }
-.app .leaf-day { font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
+.app .leaf-day { font-family: 'Wengua Date', var(--hd); font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
 .app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
 .app .leaf-gz b { color: var(--jin); }
 .app .leaf-yiji i { border-radius: 4px; font-weight: 900; }
@@ -638,7 +638,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   .app .today-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; }
   .app .today-hero > p { flex: none; margin: 0 2px 0 0; }
   /* 2026-12-18：手机上「今天常看」几个字整段藏起（app.css 藏 span），空的 p 还占一格，第一排按钮比第二排往右缩 8px；整段不占位 */
-  .app .today-hero > p { display: none; }
+  .app .today-hero > p:first-child { display: none; } /* 第八轮 D1：只藏「今天常看」那一行，下面的提示句（.today-often-tip 也是 p）照显示 */
   .app .today-hero p b, .app .today-hero p b > span { display: inline; text-align: left; }
   .app .today-quick, .app .today-quick > div { display: contents; }
   .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex: 1 0 100%; }
@@ -675,7 +675,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .leaf-chong-top button.leaf-chong-more { min-height: 32px; margin: -6px 0 -6px 4px; padding: 0 4px; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
 @media (max-width: 680px) { .app .leaf-chong-top button.leaf-chong-more { font-size: var(--fs-xs); } }
 /* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
-.app .app-brand .nm-dot { font-family: 'Noto Serif SC', var(--hd); }
+.app .app-brand .nm-dot { font-family: 'Wengua UI Serif', 'Noto Serif SC', var(--hd); }
 /* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */
 .app .alm-teaser .seal { display: inline; }
 /* 只有平日可考虑时，预告和逐日列出的等级一样用墨色。 */
@@ -693,6 +693,9 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .pro-intro .dj-intro-2 { display: block; margin-top: max(24px, 0.75em); }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
 .app .alm-cell .alm-mv { top: 4px; left: 7px; right: auto; font-size: min(var(--fs-sm), 12px); }
+@media (min-width: 768px) {
+  .app .alm-grid:not(.as-list) .alm-cell .alm-mv { left: calc(50% - 29px); font-size: 13px; }
+}
 .app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
 /* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
 .app .leaf-yiji > .leaf-xiang { padding-inline: 18px; }
@@ -756,7 +759,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-quick button { flex: 1 0 auto; }
   .app .today-hero .today-quick button.more { flex-grow: 0; }
   .app .today-page .leaf-body { --lb-g: 22px; }
-  .app .today-page .leaf-gz { display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: .94rem; }
+  .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; }
+  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: .94rem; }
   .app .today-page .leaf-gz > * { white-space: nowrap; }
   .app .today-page .leaf-week { text-wrap: balance; }
 }
@@ -913,6 +917,8 @@ html.preview-open { overflow: hidden; }
 .app .alm-cell.is-past :is(b, small) { opacity: 1; }
 /* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */
 .app .leaf-yiji li small { opacity: 1; }
+/* 窄屏繁体「有病照常看醫生」不让最后一个字单独占一行，仍允许放大字号时换行。 */
+.app .leaf-yiji li .leaf-yi-tip { text-wrap: balance; }
 
 /* iOS WebKit：空的日期、时刻框什么都不显示，像一块坏掉的空白——补上与 Chrome 一致的日历／钟表图标（桌面 Safari、Chrome 有自己的，不动）；表单里的 background 简写特异性更高，所以用 !important */
 @supports (-webkit-touch-callout: none) {
@@ -1057,3 +1063,51 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
 .tw { all: unset !important; }
+
+/* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
+@media screen and (max-width: 680px) {
+  html[data-fs='3'] .app .today-hero .today-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
+  html[data-fs='3'] .app .today-hero .today-quick button { min-width: 0; padding-inline: 4px; white-space: normal; }
+  html[data-fs='3'] .app .today-hero .today-quick > div:has(> .is-often:nth-last-child(2):nth-child(odd)) > .is-often:nth-last-child(2) { grid-column: 1 / -1; }
+}
+
+/* 候选栏有时比屏幕窄。让时辰说明能换行，筛选按钮在超大字时也不超出卡片。 */
+.app .alm-list .t small .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.app .alm-list .alm-year-wk { max-width: 100%; min-width: 0; }
+.app .alm-list .alm-year-wk button { max-width: 100%; white-space: normal; text-align: center; text-wrap: balance; padding-block: 5px; }
+@media screen and (max-width: 370px) {
+  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li button { grid-template-columns: 3em minmax(0, 1fr); }
+  html:is([data-fs='0'], [data-fs='1']) .app .alm-list li .seals { grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
+}
+
+/* 展开其余宜忌与跨日时辰时，长词组不能把整张日历撑宽。 */
+@media screen and (max-width: 420px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-rest > dl > div { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-fs='2'], [data-fs='3']) .app .leaf-rest dt small { display: inline; margin-left: .5em; }
+  .app .today-side { grid-template-columns: minmax(0, 1fr); }
+
+  .app .zl-hours { grid-template-columns: minmax(0, 1fr); }
+  .app .zl-hours .alm-nw { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* 新建日课的用途选择随内容换行，取消按钮和上一排之间留出触控间距。 */
+.app #pro-ask-mode { display: flex; flex-wrap: wrap; gap: 8px; border-color: var(--rule-2); }
+.app #pro-ask-mode p { flex-basis: 100%; margin-bottom: 0; }
+.app #pro-ask-mode button { margin-right: 0; }
+
+/* 默认四项在取到等级前后各占同一格。短提示和编辑、全部共用下一行，长提示仍可换行。 */
+@media screen and (min-width: 390px) and (max-width: 520px) {
+  html[data-fs='0'] .app .today-hero.is-default-set .is-often {
+    flex: 1 1 calc(25% - 9px); min-width: 0; padding-inline: 2px; white-space: normal;
+  }
+  html[data-fs='0'] .app .today-hero.is-default-set .is-often:first-child { flex-basis: calc(25% + 6px); }
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { flex: 0 0 60px; }
+  html[data-fs='0'] .app .today-hero.is-default-set .more { order: 2; margin-left: auto; }
+  html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { flex: 1 1 12em; text-align: center; line-height: 1.35 !important; text-wrap: balance; }
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-pick { order: 3; }
+}
+/* 凌晨打开时，日期提示不要紧贴换日按钮或把最后几个字挤到下一行。 */
+@media screen and (max-width: 680px) {
+  .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
+}

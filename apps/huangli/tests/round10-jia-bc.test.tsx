@@ -39,7 +39,7 @@ describe('C-06、C-08、C-20：交节、没有好时辰时的说法和页面同�
     const zi = pre('子', '吉', true);
     expect(jieSay([zi])).toContain('交节以前的部分仍属上个月');
     expect(jieSay([{ ...zi, bad: ['本事所忌'] }])).not.toContain('交节以后的那半段');
-    expect(s).toContain('仍属上个月，不用');
+    expect(s).toContain('仍属上个月，按上个月算的好坏见时辰盘，不推荐'); // 第八轮 F20
     expect(s).not.toMatch(/标的「大吉」|不作数/);
     expect(s).toContain('交节以后的那半段按这个月算是');
   });

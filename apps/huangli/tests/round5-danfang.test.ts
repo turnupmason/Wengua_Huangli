@@ -30,8 +30,8 @@ describe('只知道男方（属鼠）', () => {
     expect(js.some((j) => j.ji.some((x) => x.startsWith('女命当梁日')))).toBe(true);
     expect(js[0].cautions.some((x) => x.startsWith('只按'))).toBe(false);
   });
-  it('男方婚凶年（未年忌属鼠新郎）照降一等', () => {
-    expect(coupleChecks(dayFacts('2027-04-15'), c).minor.join()).toContain('属鼠的新郎不宜娶亲');
+  it('男方婚凶年（未年忌属鼠新郎）照算（1.40.0 D-0035 起只提醒）', () => {
+    expect(coupleChecks(dayFacts('2027-04-15'), c).tips.join()).toContain('属鼠的新郎不宜娶亲');
   });
   it('接口收一方；两方都没有仍要生肖', () => {
     const r = answerMember({ kind: 'event', month: '2027-04', event: 'jiaqu', couple: { groom: '子' } });
@@ -71,15 +71,15 @@ describe('只知道女方（属鸡）', () => {
     expect(coupleChecks(dayFacts('2027-04-15'), c).minor.join()).toContain('对新郎不利');
     for (const d of [...daysOf('2027-04'), ...daysOf('2026-06')]) {
       const k = coupleChecks(dayFacts(d), c);
-      expect([...k.veto, ...k.minor].join()).not.toMatch(GROOM_SIDE);
+      expect([...k.veto, ...k.minor, ...k.tips].join()).not.toMatch(GROOM_SIDE);
       const j = judgeMarriage(dayFacts(d), c);
       expect(j.ji.join()).not.toContain('男方');
       expect(j.cautions[0]).toMatch(/^只按新娘（属鸡）一方算：不知道新郎的生肖，男方婚凶年，以及冲、刑、害新郎的日子都没有算/);
     }
   });
   it('反例：填了男方（属鼠）就照查男方婚凶年、太岁冲新郎', () => {
-    expect(coupleChecks(dayFacts('2027-04-15'), { bride: '酉', groom: '子' }).minor.join()).toContain('属鼠的新郎不宜娶亲');
-    expect(coupleChecks(dayFacts('2026-06-15'), { bride: '酉', groom: '子' }).minor.join()).toContain('太岁冲新郎');
+    expect(coupleChecks(dayFacts('2027-04-15'), { bride: '酉', groom: '子' }).tips.join()).toContain('属鼠的新郎不宜娶亲'); // 1.40.0 起在 tips
+    expect(coupleChecks(dayFacts('2026-06-15'), { bride: '酉', groom: '子' }).tips.join()).toContain('太岁冲新郎');
   });
   it('时辰只看新娘', () => {
     const s = shichenOf('2027-04-15', 'jiaqu', undefined, c);

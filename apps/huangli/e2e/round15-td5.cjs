@@ -41,7 +41,7 @@ async function open(base, hash, jk, o = {}) {
   return { ctx, page };
 }
 const text = (p, sel = 'main') => p.locator(sel).first().innerText();
-const copy = async (p) => { await p.locator('main button:has-text("复制文字")').first().click(); await p.waitForTimeout(700); return p.evaluate(() => window.__copied || ''); };
+const copy = async (p) => { await p.locator('main button:has-text("复制文字")').first().click(); await p.waitForTimeout(700); await p.waitForFunction(() => !!window.__copied); return p.evaluate(() => window.__copied); };
 
 (async () => {
   wk = await webkit.launch();
@@ -71,9 +71,10 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       await page.waitForTimeout(5000);
       const t = await text(page);
       const c = await copy(page);
-      check('T2 页面不说冲新娘「只作提醒」', !/冲小林（属兔）：只作提醒|小林（属相相冲/.test(t) && /新娘（已算进上面「婚嫁」的等级）/.test(t), (t.match(/家里属兔的：[^\n]*/) ?? [''])[0]);
-      check('T2 时辰、理由一律叫新娘', !/和小林（属兔）的生肖相冲|小林出生年/.test(t), '');
-      check('T2 分享不降两次、不带名字', !/小林/.test(c) && !/，降一等/.test(c), (c.match(/几部古书合看[^\n]*/) ?? [''])[0]);
+      check('T2 页面不说冲新娘「只作提醒」', !/冲小林（属兔）：只作提醒|小林（属相相冲/.test(t) && /小林（已算进上面「婚嫁」的等级）/.test(t), (t.match(/家里属兔的：[^\n]*/) ?? [''])[0]);
+      // 第八轮 T10：自用页采用「我家」称呼，对外分享仍隐去双方姓名。
+      check('T2 本机时辰与理由按填写的称呼显示', /和小林（属兔）的生肖相冲/.test(t) && /小林出生年/.test(t), '');
+      check('T2 分享不降两次、不带名字', /新娘/.test(c) && !/小林|阿哲/.test(c) && !/，降一等/.test(c), (c.match(/几部古书合看[^\n]*/) ?? [''])[0]);
       await ctx.close();
     }
     // T3 婚嫁 8/16：盘上未时标「不推荐」，文字不说「时辰盘上也没有不凶的」
@@ -90,8 +91,8 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       const { ctx, page } = await open(M, `#/today?d=${d}`, jk);
       await page.waitForTimeout(4500);
       const t = await text(page);
-      const tier = (t.match(/出行(上吉|次吉|平|凶|大凶)/) ?? [])[1];
-      check(`T4 ${d} ${jk ?? '不填'} 出行${tier}`, !(tier && !/凶/.test(tier) && /不宜出远门/.test(t)), (t.match(/出远门\n[^\n]*/) ?? [''])[0].replace(/\n/g, ' '));
+      const tier = await page.locator('.today-quick button.is-often').filter({ hasText: '出远门' }).locator('b').innerText();
+      check(`T4 ${d} ${jk ?? '不填'} 出行${tier}`, /^(上吉|次吉|平|凶|大凶)$/.test(tier) && (/凶/.test(tier) || !/不宜出远门/.test(t)), (t.match(/出远门\n[^\n]*/) ?? [''])[0].replace(/\n/g, ' '));
       await ctx.close();
     }
     // T5 归忌日今日分享提归忌；12/26 往亡「合起来只降一等」不再出现
@@ -99,12 +100,13 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       const { ctx, page } = await open(M, '#/today?d=2026-12-18', 'k22');
       await page.waitForTimeout(4500);
       const c = await copy(page);
-      check('T5 12/18 今日分享提归忌', /归忌/.test(c), (c.match(/[^\n]*归忌[^\n]*/) ?? [''])[0]);
+      // 第八轮 D9：分享写清出发与回程的区别。
+      check('T5 12/18 页面提归忌，分享说明回程另挑', /归忌/.test(await text(page)) && /今天出门可以，回家、回程的另挑一天/.test(c), (c.match(/[^\n]*回程[^\n]*/) ?? [''])[0]);
       await ctx.close();
       const r = await open(M, '#/pick?e=chuxing&m=2026-12&d=2026-12-26', 'k22');
       await r.page.waitForTimeout(5000);
       const t = await text(r.page);
-      check('T5 12/26 详情不说「合起来只降一等」', !/合起来只降一等/.test(t) && /不再往下降/.test(t), (t.match(/逢往亡日[^\n]*/) ?? [''])[0]);
+      check('T5 12/26 详情不说「合起来只降一等」', !/合起来只降一等/.test(t) && /不宜办，[^\n]*逢往亡日[^\n]*气往亡日/.test(t) && /和我很合也抵不掉/.test(await copy(r.page)), (t.match(/逢往亡日[^\n]*/) ?? [''])[0]);
       await r.ctx.close();
     }
     // T6 断网：常看的等级用存过的；没存过写「连上网后显示」
@@ -115,7 +117,7 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       await page.locator('button[aria-label="后一天"]').first().click();
       await page.waitForTimeout(2500);
       const hero = await text(page, '.today-hero');
-      check('T6 断网翻到明天：常看仍有等级', /出行(上吉|次吉|平|凶|大凶)/.test(hero), hero.replace(/\n/g, ' ').slice(0, 80));
+      check('T6 断网翻到明天：常看仍有等级', /出远门\s*(上吉|次吉|平|凶|大凶)/.test(hero), hero.replace(/\n/g, ' ').slice(0, 80));
       await ctx.close();
       const r = await open(M, '#/today', 'k22');
       await r.page.waitForTimeout(800);
@@ -170,11 +172,12 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       for (const e of ['banjia', 'anchuang']) {
         const { ctx, page } = await open(M, `#/pick?e=${e}&m=2027-01&d=2027-01-23`, 'k21', { chromium: true });
         await page.waitForTimeout(5000);
-        const t = await text(page);
+        // 只比对本事项的总评。日签另列的订婚等事项按各自的事主算。
+        const t = await text(page, '.alm-verdict');
         lines.push(t);
         await ctx.close();
       }
-      check('T12 安床页不再「为阿傑办的事，最多只算凶」、不再按阿傑另算', !/为阿傑办的事/.test(lines[1]) && !/主要因为这天和阿傑的生肖（属猴）相冲/.test(lines[1]), (lines[1].match(/按「新房」另算：[^\n]*/) ?? [''])[0].slice(0, 120));
+      check('T12 安床页不再「为阿傑办的事，最多只算凶」、不再按阿傑另算', /和Jessica（属狗）的生肖三合/.test(lines[1]) && /冲阿傑（属猴）/.test(lines[1]) && !/为阿傑办的事/.test(lines[1]) && !/主要因为这天和阿傑的生肖（属猴）相冲/.test(lines[1]), lines[1].slice(0, 120));
     }
     // T19、T20 冲不主事的家人
     {
@@ -189,7 +192,7 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       const b = await open(M, '#/pick?e=chuxing&m=2027-01&d=2027-01-05', 'u5', { chromium: true });
       await b.page.waitForTimeout(5000);
       const tb = await text(b.page);
-      const S = '这天正冲奶奶（戊寅年生，属虎）：古书说最要避开；奶奶不主事，只作提醒，要去的可以另挑';
+      const S = '这天正冲奶奶（戊寅年生，属虎）：当天留意即可';
       check('T20 今日、选日子同一句', ta.includes(S) && tb.includes(S), '');
       await a.ctx.close();
       await b.ctx.close();

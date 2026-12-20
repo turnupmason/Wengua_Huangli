@@ -9,7 +9,7 @@ import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { ZHI } from '../../../domain/ganzhi';
 import { GONG_FANG, GONG_SHAN, benming, type Benming } from '../../../domain/benming';
-import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, yearGz, type Jia } from '../../../services/jia';
+import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
@@ -67,8 +67,10 @@ export default function BenmingTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
   const people = peopleOf(jia, now.date);
-  const blank = formOf(people[0], now.date.slice(0, 4));
-  const [form, setForm] = useDraft<F>('benming', useSaved<F>() ?? blank, JSON.stringify([jia.name, people[0]]));
+  // 第八轮 P10（k21-B4）：「我家」以妻子为主的，先填妻子
+  const lead = (!jia.single && wifeLead(jia) && people.find((p) => p.name === jiaNames(jia)[1] && p.birth === jia.nvBirth)) || people[0];
+  const blank = formOf(lead, now.date.slice(0, 4));
+  const [form, setForm] = useDraft<F>('benming', useSaved<F>() ?? blank, JSON.stringify([jia.name, lead]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<{ r: Benming; gz: string; one: Jia } | null>(null);
@@ -147,13 +149,14 @@ export default function BenmingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={ts ? 'ping' : 'ji'}
-                head={`${r.year}年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : '不犯太岁'}${r.star ? `，值${r.star.name}` : ''}`}
-                say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
+                head={`${r.year}年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? `${light[0].kind}太岁（较轻）` : '不犯太岁'}${r.star ? `，值${r.star.name}` : ''}`}
+                say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : light.length ? '较轻，整年多留意就好；动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
                 rows={[
-                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : <>不犯<small>{tidy(light.length ? `${shu(res.gz)}和${shu(r.yearGz)}民间算「相${light[0].kind}」，比犯太岁轻得多，不必在意` : '不值、不冲，也不刑、害、破')}</small></>],
-                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>没有<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
+                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : light.length ? <>{`${light[0].kind}太岁，较轻`}<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」，整年多留意就好`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
+                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>未计算<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{tidy(r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨')}</small></>],
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；每 60 天轮一次`)}</small></>],
+                  // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；${new Set(r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.length).map((j) => j.kind)).size > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],
                 ]}
               />
               <Todo

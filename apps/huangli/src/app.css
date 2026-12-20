@@ -1,3 +1,8 @@
+/* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
+@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 900; font-display: swap; src: url('./fonts/ui-900.woff2') format('woff2'); }
+@font-face { font-family: 'Wengua Date'; font-weight: 900; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+0030-0039; }
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
@@ -12,8 +17,8 @@
   --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   /* 吉凶四色（第三轮 L-06）：吉绿、平绿描边、留意琥珀、凶红 */
   --amber: #805713; --amber-bg: rgba(122, 90, 34, 0.1);
-  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
-  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  --hd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --bd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
 @media screen and (prefers-color-scheme: dark) {
@@ -83,6 +88,10 @@ html[data-fs='3'] { font-size: 150%; }
 @media (max-width: 359px) { .app-brand { gap: 5px; font-size: var(--fs-md); letter-spacing: 0.02em; } .app-brand img { width: 24px; height: 24px; } }
 @media print { .app-tabbar { display: none !important; } }
 .app-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 120px; }
+/* 分包还在路上时保留正文高度，页脚不会先挤到顶栏下再被推走。只约束频道级加载提示。 */
+@media screen {
+  .app-main > .alm-state[role="status"] { min-height: 100vh; min-height: 100svh; }
+}
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
 .app-ent.is-member { border-color: var(--ji); color: var(--ji); }
@@ -492,7 +501,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-list .seals { grid-column: 2; grid-au
 /* ---------------------------------------------------------------- 第四轮试用（H 今日页、L 视觉字号无障碍） */
 /* H-04、L-27：手机上宣传卡只留标题一行；「更多」贴在一排的右边，滑不完也看得见（L-06） */
 @media (max-width: 680px) {
-  .today-hero p span { display: none; }
+  .today-hero > p:first-child span { display: none; } /* 第八轮 D1：只藏第一行「今天常看」的小字，不连提示句（tidy 包的 span）一起藏 */
 }
 /* L-27：放大字号时大日子收小，总评回到第一屏 */
 html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 3.25rem; }

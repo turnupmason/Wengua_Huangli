@@ -209,14 +209,14 @@ export function facing(r: Chuxing, f: Fang): string[] {
 }
 
 /**
- * 页面上的一句结论（2026-12-16 改版）：这一天各书说好、说不好的各几条。黄沙日书说「最忌」，一条就算不宜；
- * 其余好的比不好的多两条以上算宜，少两条以上算不宜，中间算平。
+ * 出行专书这一天的说法（2026-12-16 改版）：各书说好、说不好的各几条；好的比不好的多两条以上算宜，少两条以上算不宜，中间算平。
+ * 第八轮 D-0035 F32：页面大字照选日子出行的等级，这里只作「出行专书另一说」；黄沙日是《董公》一说，算一条不好，不再一票否决。
  */
 export function dayVerdict(r: Chuxing): { v: '宜' | '平' | '不宜'; good: string[]; bad: string[] } {
   const good = [r.kongming.good && `诸葛出行图是「${r.kongming.name}」吉日`, r.jue.hit && '出行诀说这天宜出门', r.huanghei === '黄道' && '出行歌算黄道日', ...r.shun.map((s) => `四顺日「${s}」`)].filter((x): x is string => !!x);
-  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '黄沙日，最忌出行'].filter((x): x is string => !!x);
+  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
   const d = good.length - bad.length;
-  return { v: r.huangsha || d <= -2 ? '不宜' : d >= 2 ? '宜' : '平', good, bad };
+  return { v: d <= -2 ? '不宜' : d >= 2 ? '宜' : '平', good, bad };
 }
 
 /** 一个方向这天宜不宜：鹤神、太白、《碧玉经》忌方、凶门、填了时辰而那个时辰忌这一方，任一样就不宜；景门两说，算平；其余吉门算宜。 */

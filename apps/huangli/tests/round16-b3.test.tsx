@@ -29,7 +29,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
 describe('B3-03 理发 12/27 一个人：小标题与「另有几处小不利」', () => {
   it('只按一个人算的不说「和家里人相冲」；第一行数的是「✕ 不利」里真列出的（不数排序参考、不碍事的黑道日）', () => {
     const s = src('src/ui/PickView.tsx');
-    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.nv === zhu\.gz\)/);
+    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.one\)/); // D-0036 第 3 条：一个人按「我家」单身认，不再 gz 等于 nv
     expect(s).toMatch(/bad: isGood\(j\) \? \(plain\?\.bad \?\? \[\]\)\.filter\(\(r\) => !r\.startsWith\('排序参考'\) && !\/\^这天是黑道日\/\.test\(r\)\)\.length/);
   });
 });
@@ -78,7 +78,7 @@ describe('B3-11 归忌说法', () => {
   });
   it('复制文字（升降一句）说回程另挑', () => {
     const d = eventMonth('2026-12', 'chuxing', undefined, { gz: '戊寅' }).days.find((x) => x.date === '2026-12-18')!;
-    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），(降一等|降成「[^」]+」)；回老家、回程的另挑日子/); // 合并 B2-09：推得回等级的写「降成「X」」
+    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），所以差一些；回老家、回程的另挑日子/); // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
   });
   it('免费预告、免费那一天同一句', () => {
     expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');

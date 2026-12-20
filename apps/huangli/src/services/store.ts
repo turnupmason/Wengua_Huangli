@@ -30,6 +30,8 @@ export interface PurchaseResult {
   error?: string;
 }
 
+export type Offers = Partial<Record<HuangliProductId, { price: string; trialDays: number; currency?: string }>>;
+
 export interface PurchaseProvider {
   /** false：还不能付款（开通页说明原因）。 */
   available: boolean;
@@ -38,10 +40,8 @@ export interface PurchaseProvider {
   buy(product: HuangliProductId): Promise<PurchaseResult>;
   /** 从 RevenueCat 重新读这个账号的黄历会员；返回是否有效。 */
   restore(): Promise<boolean>;
-  /** 付款页自己的本地价格。 */
-  prices?(): Promise<Partial<Record<HuangliProductId, string>>>;
-  /** 这个账号每种订阅还能免费试用几天（Stripe 里设的，用过就没有）。 */
-  freeTrials?(): Promise<Partial<Record<HuangliProductId, number>>>;
+  /** 一次读取同一批商品的本地价格和试用资格，避免两次请求返回不同版本。 */
+  offers?(): Promise<Offers>;
   /** 打开 Stripe 的订阅管理页（换卡、取消）。 */
   manage?(): Promise<void>;
   /** 这个账号在商店里有没有能管理的订阅（服务器没认成会员时也要能取消）。 */
@@ -108,8 +108,6 @@ async function active(purchases: Purchases): Promise<boolean> {
   return huangliActive((await purchases.getCustomerInfo()).entitlements.active).some((e) => countsAsMember(e));
 }
 
-const changed = () => window.dispatchEvent(new Event('huangli:auth-changed'));
-
 const webStore: PurchaseProvider = {
   available: true,
   isTest: false,
@@ -119,7 +117,6 @@ const webStore: PurchaseProvider = {
       const pkg = (await packages(purchases)).get(product);
       if (!pkg) return { ok: false, error: 'product-not-found' };
       await purchases.purchase({ rcPackage: pkg, ...(email ? { customerEmail: email } : {}), selectedLocale: checkoutLocale() });
-      changed();
       return { ok: true };
     } catch (e) {
       const { ErrorCode } = await import('@revenuecat/purchases-js');
@@ -129,35 +126,22 @@ const webStore: PurchaseProvider = {
   },
   async restore() {
     const { purchases } = await ready();
-    const on = await active(purchases);
-    changed();
-    return on;
+    return active(purchases);
   },
-  async prices() {
-    try {
-      const { purchases } = await ready();
-      const all = await packages(purchases);
-      const out: Partial<Record<HuangliProductId, string>> = {};
-      for (const id of Object.values(PACKAGE_PRODUCT)) if (all.get(id)) out[id] = productOf(all.get(id)!).price.formattedPrice;
-      return out;
-    } catch {
-      return {};
+  async offers() {
+    const { purchases } = await ready();
+    const all = await packages(purchases);
+    const out: Offers = {};
+    for (const id of Object.values(PACKAGE_PRODUCT)) {
+      const pkg = all.get(id);
+      if (!pkg) continue;
+      const product = productOf(pkg);
+      if (product.price?.formattedPrice) out[id] = {
+        price: product.price.formattedPrice, currency: product.price.currency,
+        trialDays: isoDays(product.freeTrialPhase?.periodDuration),
+      };
     }
-  },
-  async freeTrials() {
-    try {
-      const { purchases } = await ready();
-      const all = await packages(purchases);
-      const out: Partial<Record<HuangliProductId, number>> = {};
-      for (const id of Object.values(PACKAGE_PRODUCT)) {
-        const phase = all.get(id) ? productOf(all.get(id)!).freeTrialPhase : null;
-        const days = phase ? isoDays(phase.periodDuration) : 0;
-        if (days) out[id] = days;
-      }
-      return out;
-    } catch {
-      return {};
-    }
+    return out;
   },
   async manageable() {
     try {
@@ -217,7 +201,6 @@ export const nativeStore: PurchaseProvider = {
       const pkg = (await nativePackages()).get(product);
       if (!pkg) return { ok: false, error: 'product-not-found' };
       await (await rcNative()).purchasePackage({ aPackage: pkg });
-      changed();
       return { ok: true };
     } catch (e) {
       return (e as { userCancelled?: boolean | null })?.userCancelled ? { ok: false, cancelled: true } : { ok: false, error: (e as Error)?.message ?? 'purchase-failed' };
@@ -225,29 +208,18 @@ export const nativeStore: PurchaseProvider = {
   },
   async restore() {
     const { customerInfo } = await (await rcNative()).restorePurchases();
-    changed();
     return huangliActive(customerInfo.entitlements.active).length > 0;
   },
-  async prices() {
-    try {
-      const out: Partial<Record<HuangliProductId, string>> = {};
-      for (const [id, p] of await nativePackages()) out[id as HuangliProductId] = p.product.priceString;
-      return out;
-    } catch {
-      return {};
+  async offers() {
+    const out: Offers = {};
+    for (const [id, pkg] of await nativePackages()) {
+      const t = pkg.product.introPrice;
+      if (pkg.product.priceString) out[id as HuangliProductId] = {
+        price: pkg.product.priceString,
+        trialDays: t && t.price === 0 ? (UNIT_DAYS[t.periodUnit] ?? 0) * t.periodNumberOfUnits : 0,
+      };
     }
-  },
-  async freeTrials() {
-    try {
-      const out: Partial<Record<HuangliProductId, number>> = {};
-      for (const [id, p] of await nativePackages()) {
-        const t = p.product.introPrice;
-        if (t && t.price === 0) out[id as HuangliProductId] = (UNIT_DAYS[t.periodUnit] ?? 0) * t.periodNumberOfUnits;
-      }
-      return out;
-    } catch {
-      return {};
-    }
+    return out;
   },
   async manage() {
     const { customerInfo } = await (await rcNative()).getCustomerInfo();

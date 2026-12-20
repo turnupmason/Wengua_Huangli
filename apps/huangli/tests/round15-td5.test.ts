@@ -60,7 +60,8 @@ describe('T5 往亡、气往亡已是凶：详情、分享、落地页同一句'
   it('结论第一句不再写死「合起来只降一等」', () => {
     const s = wgSay(['往亡日：《协纪辨方书》《永吉通书》忌远行，合看降一等', '气往亡日：《协纪辨方书》《剋择讲义》均忌，合看降一等'])[0];
     expect(s).not.toMatch(/合起来只降一等/);
-    expect(s).toMatch(/同一天两样只算一次）?，已降一等$/);
+    // 第八轮第二轮 share#6（T3.5）：不再说「同一天两样只算一次」。原断言：toMatch(/同一天两样只算一次）?，已降一等$/)
+    expect(s).toMatch(/这天又是气往亡日，降一等$/);
   });
   it('落地页和分享一样不说「不再往下降」（2026-12-17 创始人「去掉」）', () => {
     expect(heedFromCodes('wg.qw0', {}, '凶').join('；')).not.toMatch(/不再往下降/);
@@ -85,7 +86,7 @@ describe('T8（D-0023 补记 C-15）推荐的好时辰不再叫人避开', () =>
     for (const t of [todayHoursLine(hs)!, todayHoursShort(hs)!, farPickSay([{ zhi: '巳' }, { zhi: '申' }], ['巳'])]) expect(t).not.toMatch(/避开/);
   });
   it('推荐的都犯截路时说另挑（不点名避开推荐的）', () => {
-    expect(farPickSay([{ zhi: '巳' }], ['巳'], true)).toBe('，出远门另看下面');
+    expect(farPickSay([{ zhi: '巳' }], ['巳'], true)).toBe('，出远门的时辰见下'); // 第八轮 D2（w10）
     expect(farPickSay([{ zhi: '巳' }], ['巳'], false, true)).not.toMatch(/避开巳/);
   });
 });
@@ -129,15 +130,15 @@ describe('T20 冲到不主事的家人：今日、选日子、分享同一句', 
   it('今日与选日子同一个函数、同一句', () => {
     const today = chongSay(nai, '虎', '这天', ['奶奶']);
     // fix16 A01a：不主事的正冲只说一种轻重，不再「最要避开」又「只作提醒」
-    expect(today).toBe('这天正冲奶奶（戊寅年生，属虎）：奶奶不主事，留意即可');
+    expect(today).toBe('这天正冲奶奶（戊寅年生，属虎）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
   });
   it('主事的人照旧（不加「不主事」）', () => {
     expect(chongSay([{ name: '你', zheng: true, gz: '戊寅' }], '虎', '这天')).toBe('这天正冲你（戊寅年生，属虎）：古书说最要避开');
-    expect(chongSay([{ name: '丈夫', zheng: false }], '兔', '今天')).toBe('今天冲丈夫（属兔）：不是正冲，当天留意即可');
+    expect(chongSay([{ name: '丈夫', zheng: false }], '兔', '今天')).toBe('今天冲丈夫（属兔）：丈夫主事的事这天不太合适'); // 第八轮 F21（创始人选 A）
   });
   it('分享：正冲照写、不带出生年，同一句「不主事，留意即可」；给了正冲名单、只是属相相冲的「不是正冲，当天留意即可」（fix16 A01a）', () => {
-    expect(chongLine('甲申', { names: ['奶奶'], zheng: ['奶奶'] })).toBe('这天冲属虎、煞南；正冲奶奶（属虎，天克地冲）：奶奶不主事，留意即可');
-    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不主事，留意即可');
+    expect(chongLine('甲申', { names: ['奶奶'], zheng: ['奶奶'] })).toBe('这天冲属虎、煞南；正冲奶奶（属虎，天克地冲）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
+    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：当天留意即可');
     expect(chongLine('甲子', { names: ['婆婆'], zheng: [] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不是正冲，当天留意即可');
   });
 });

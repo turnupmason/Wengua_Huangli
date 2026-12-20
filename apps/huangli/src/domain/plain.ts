@@ -45,9 +45,11 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第四轮 A-06：黄道日而宜栏空（月忌、杨公忌、没有特别宜的事）不挂「吉利」
   // 第五轮 A-04、A-23：「黑道日（下面几件事仍宜）」和「不算吉日，但宜……」第一眼像矛盾，说成不碍事
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
-  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但宜少忌多' : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
+  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
   if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日 · 大事另挑，宜的几件照办`, good: null }];
+  // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
+  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日 · 宜的几件照办`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
     { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
@@ -70,7 +72,7 @@ const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.inclu
 // 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
-const isSang = (label: string) => groupOf(label) === '丧葬' || groupOf(label) === '修坟寿材';
+export const isSang = (label: string) => groupOf(label) === '丧葬' || groupOf(label) === '修坟寿材';
 /**
  * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
  * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
@@ -110,7 +112,21 @@ export const smallBad = (tiers?: Tiers) => (tiers ? SMALL.filter(([id]) => /凶/
  * night：这几件这天按选日子是「这件事的时段里没有能用的时辰」（交节当天白天在交节前，常看的 none；第七轮 J3、D-0023 第 2 点）——不说「照常」。
  * yueji：逢月忌（第七轮 J1）：月忌不管理发、洗澡、看病（1.27.0，《协纪》卷十所宜），这几件不宜是别的书、别的原因，分开说，不写进月忌那半句。
  */
-export type SmallOpt = { night?: EventId[]; yueji?: boolean };
+/** me：冲到主事的人时他的称呼（第八轮 F22 按 C：宜的只剩宝宝、丧事这类替别人办的事时，总评说「今天冲你，没有特别宜你办的事」）。 */
+/** why：这天另逢的神煞（月破、天瘟等，第八轮 D7：不再只说「另有原因」）；yang：逢杨公忌（不宜的小事是别的书另说的）。 */
+/**
+ * own：这几件小事按「我家」才不宜（通用不凶），单说是按谁的出生年（第八轮二 today#6，x2 阿凯的「空亡」：原来并进「别的古书另说」）。
+ * 只说按谁、不说名目：免费和会员、页面和分享同一句（具体名目在会员「按你家另算」那一行）。
+ */
+export const smallOwn = (generic: Tiers | undefined, tiers: Tiers | undefined, who: string): SmallOpt['own'] => {
+  const ids = SMALL.map(([id]) => id).filter((id) => /凶/.test(tiers?.[id] ?? '') && !!generic?.[id] && !/凶/.test(generic[id]!));
+  return ids.length ? { ids, who } : undefined;
+};
+/** jieTail：交节落在白天时「白天没有能用的时辰」后补的半句（第八轮二 today#13）。 */
+/** smallWhy：理发、洗澡、看病这天逢的、书上点名忌这件事的凶日（服务器 leaf.smallWhy，第八轮三 today#6）。 */
+export type SmallOpt = { night?: EventId[]; jieTail?: string; yueji?: boolean; why?: string; yang?: boolean; me?: string; own?: { ids: EventId[]; who: string }; smallWhy?: Partial<Record<EventId, string[]>> };
+const KID_IDS = new Set<EventId>(['manyue', 'bairi', 'titai', 'duanru', 'zuolan']);
+const forOthers = (x: string) => isSang(x) || KID_IDS.has(LABEL_ID.get(x)!);
 /** 月忌不管的三件（《协纪辨方书》卷十月忌日所宜：沐浴、整容剃头、求医疗病；考试不在内，server/zonghe.ts YUEJI_YI）。 */
 const YUEJI_SMALL = new Set<EventId>(['titou', 'muyu', 'qiuyi']);
 /**
@@ -121,6 +137,8 @@ const BIG: [EventId, string][] = [['banjia', '搬家'], ['kaiye', '开业'], ['q
 export const BIG_IDS = BIG.map(([id]) => id);
 /** 这天按各件事合看仍可办的大事（举前三件）。 */
 export const bigOk = (tiers?: Tiers) => BIG.filter(([id]) => /吉/.test(tiers?.[id] ?? '')).map(([, l]) => l);
+/** 诸事不宜的日子按各件事合看仍吉的大事（选日子同一结论）：总评说「不过签约这天还能办」，宜栏也列出来（第八轮 D7 z8：总评说签约能办、宜栏没有签约）。 */
+export const bigOkLabels = (tiers?: Tiers) => BIG.filter(([id]) => /吉/.test(tiers?.[id] ?? '')).map(([id]) => EVENT_LIST.find((e) => e.id === id)!.label);
 const bigList = (ok: string[]) => `${ok.slice(0, 3).join('、')}${ok.length > 3 ? '等' : ''}`;
 /** 诸事不宜那天的大事半句：有仍可办的说出来；都不凶也都不吉的不说「别办」。 */
 const bigSay = (tiers?: Tiers) => {
@@ -134,15 +152,29 @@ export const bigJiHead = (tiers?: Tiers) => { const ok = bigOk(tiers); return ok
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
 /** 「日常小事照常」那半句：按这天各件小事的实际等级说哪件照常、哪件不宜（第六轮回归 A-03：月忌等日子四件全不忌的很少，不能一律说照常）。 */
-export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
+export const smallSay = (tiers?: Tiers, o: SmallOpt = {}): string => {
+  const own = SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') && !!o.own?.ids.includes(id));
+  if (!own.length) return smallSay0(tiers, o);
+  const rest = smallSay0(Object.fromEntries(Object.entries(tiers ?? {}).filter(([id]) => !own.some(([x]) => x === id))) as Tiers, { ...o, own: undefined });
+  const tail = own.some(([id]) => id === 'qiuyi') && !/真有病/.test(rest) ? '；真有病照常看医生' : '';
+  return [`${own.map(([, l]) => l).join('、')}按${o.own!.who}的出生年不宜`, rest === '小事、日常出门照常' ? '' : rest].filter(Boolean).join('；') + tail;
+};
+const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   const bad = SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? ''));
   const night = SMALL.filter(([id]) => !bad.some(([b]) => b === id) && !!o.night?.includes(id));
   const ok = SMALL.filter(([id]) => tiers?.[id] && !bad.some(([b]) => b === id) && !night.some(([n]) => n === id));
   const L = (xs: [EventId, string][]) => xs.map(([, l]) => l).join('、');
-  const nightSay = night.length ? `${L(night)}白天没有能用的时辰` : '';
+  const nightSay = night.length ? `${L(night)}白天没有能用的时辰${o.jieTail ?? ''}` : '';
   const tail = [...bad, ...night].some(([id]) => id === 'qiuyi') ? '；真有病照常看医生' : bad.length || night.length ? '，不急的改天' : '';
   // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
-  if (o.yueji && bad.length === SMALL.length) return '小事也都不宜（另有原因，不是月忌）；真有病照常看医生';
+  // 第八轮 D7（k12、k16、z8）：「另有原因」说出是什么——逢别的神煞就点名
+  // 第八轮三 today#6：没有别的神煞可点名时，按这几件各自书上点名的凶日说（「看病逢「天吏」凶日，老书说不宜」）；书上没点名的说「另有老书说这天不宜」
+  const named = (xs: [EventId, string][]) => [...new Set(xs.flatMap(([id]) => (o.smallWhy?.[id] ?? []).filter((n) => !n.startsWith('《'))))].slice(0, 2);
+  // D-0036 第 11 条：点不出凶日名的，说出是哪部书说不宜（不写卷数；《剋择讲义》是俗忌，不说「逐日表」）；服务器没给书名的仍说「另有老书说这天不宜」
+  const bookOf = (id: EventId) => (o.smallWhy?.[id] ?? []).find((n) => n.startsWith('《'));
+  const bookSay = (xs: [EventId, string][]) => [...[...new Set(xs.map(([id]) => bookOf(id)).filter(Boolean))].map((b) => `${b}${b === '《剋择讲义》' ? '' : '逐日表'}说这天不宜${L(xs.filter(([id]) => bookOf(id) === b))}`), ...(xs.some(([id]) => !bookOf(id)) ? [`${L(xs.filter(([id]) => !bookOf(id)))}另有老书说这天不宜`] : [])].join('；');
+  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : bookSay(xs));
+  if (o.yueji && bad.length === SMALL.length) return `小事也都不宜（${o.why ? `逢${o.why}` : named(bad).length ? `逢${named(bad).map((n) => `「${n}」`).join('')}凶日` : bad.some(([id]) => bookOf(id)) ? bookSay(bad.filter(([id]) => bookOf(id))) : '另有老书说不宜'}，不是月忌）；真有病照常看医生`;
   if (o.yueji) {
     const ex = (xs: [EventId, string][]) => xs.filter(([id]) => YUEJI_SMALL.has(id));
     const eb = ex(bad);
@@ -152,7 +184,7 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
     if (!eb.length && !ex(night).length) return ['理发、洗澡、看病这类小事月忌不管，照常', nightSay, kb.length ? `${L(kb)}这天不宜` : ''].filter(Boolean).join('；') + tail;
     return [
       eo.length ? `${L(eo)}照常` : '',
-      eb.length ? `${L(eb)}另有原因不宜（不是月忌）` : '',
+      eb.length ? `${badSay(eb)}（不是月忌）` : '',
       nightSay,
       kb.length ? `${L(kb)}${eb.length ? '也' : '这天'}不宜` : '',
     ].filter(Boolean).join('；') + tail;
@@ -160,7 +192,8 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}) => {
   if (!bad.length && !night.length) return '小事、日常出门照常';
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
   if (bad.length === SMALL.length) return '小事也都不宜；真有病照常看医生';
-  return [ok.length ? `${L(ok)}照常` : '', nightSay, bad.length ? `${L(bad)}这天也不宜` : ''].filter(Boolean).join('；') + tail;
+  // 第八轮 D7（z15）：杨公忌本身只管大事，小事不宜是别的古书这天另说的（所以两次杨公忌小事说法会不同）
+  return [ok.length ? `${L(ok)}照常` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天也不宜`) : ''].filter(Boolean).join('；') + tail;
 };
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
 const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
@@ -190,7 +223,8 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     // 2026-12-17：月忌又逢杨公忌（端午）两样都说，和下面宜忌说明对得上
     const mark = [...new Set([wang, ...ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')].filter((x): x is string => !!x).map((x) => x.replace(/日$|（.*?）$/g, '')))].join('、');
     // 第七轮 J1：月忌不管理发、洗澡、看病（1.27.0），这几件这天不宜另有原因，分开说
-    return { text: `总的来说：${day}${huang ? '虽是黄道日，但' : ''}${mark ? `逢${mark}，` : ''}${bigSay(tiers)}；${smallSay(tiers, { ...o, yueji: wang === '月忌' })}。`, good: false };
+    const others = mark.split('、').filter((x) => x && x !== wang).join('、');
+    return { text: `总的来说：${day}${huang ? '虽是黄道日，但' : ''}${mark ? `逢${mark}，` : ''}${bigSay(tiers)}；${smallSay(tiers, { ...o, yueji: wang === '月忌', yang: wang === '杨公忌', why: others })}。`, good: false };
   }
   // 第五轮 A-34：黄道而逢破日，忌一大串，不说「吉利的一天」
   if (huang && yi.length && ji.some((x) => /破日/.test(x))) return { text: `总的来说：${day}逢破日，大事不宜；只宜${top(yi)}。`, good: false };
@@ -204,6 +238,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const off = smallOff(tiers, o);
     return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜${off.includes('看病') ? '；真有病照常看医生' : ''}` : ''}。`, good: true };
   }
+  if (o.me && yi.length && yi.every(forOthers)) return { text: `总的来说：${day}冲${o.me}，没有特别宜${o.me}办的事，大事另挑日子；${dailySay(tiers, ji.includes('出行远行'), o)}。`, good: false };
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
   if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；别的大事另挑日子。`, good: true };
@@ -415,6 +450,8 @@ export const isInternal = (s: string) => /未计|尚未计入|请师傅复核/.t
 
 const cleanup = (s: string) =>
   pengzuPlain(s)
+    // 第八轮三 H2：丁日剃头《玉匣记》引彭祖百忌、《鳌头》剃头篇都忌，合成一句（aotouTitou 不再另说丁日）
+    .replace(/^忌丁火日（彭祖百忌说丁日不宜剃头，古书说头上会生疮）$/, '忌丁火日（彭祖百忌说丁日不宜剃头，古书说头上会生疮；《鳌头通书》剃头篇也说丁日不宜）')
     .replace(/；?(专项|本口径)(按|从)《玉匣记》[^；。]*/g, '')
     // 第三轮 F-33：写清是哪一派、本 App 不降级（创始人 1.8.0、1.10.0 定的「只提醒」）
     .replace(/《剋择讲义》列为(大忌|嫁娶忌)(（官修不忌）)?/g, (_x, k: string) => `《剋择讲义》（闽台通书）列为${k}；${MINNAN_TAIL}`)
@@ -477,6 +514,10 @@ export function plainLine(s0: string): string {
   // fix16 C2-18：债木日 1.8.0 定只提醒（ZHENGLI R28）；cleanup 把「只作提醒」删了，读着像忌了还照排，写明等级不变
   // 第十二轮回归 j2-2：1.29.0 起《剋择讲义》安门的灭门、争讼已算进等级，债木仍照 R28 只提醒（D-0025 第 15 条没点名债木）
   if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变';
+  // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人、新人六害改只提醒（服务器 coupleChecks tips）
+  if ((m = /^今年（(.)年）是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）是属${m[2]}${m[3]}的婚凶年（合婚${m[4] ? `、${m[4]}` : ''}的说法），这里只是提醒，同样等级的日子排在后面`;
+  if ((m = /^今年（(.)年）太岁冲(新郎|新娘)的生肖（(属.)(?:，《选择求真》也这么说)?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）太岁冲${m[2]}（${m[3]}），这里只是提醒，同样等级的日子排在后面`;
+  if ((m = /^这天与(新郎|新娘)的生肖相害（\S\S六害，(属.)）(?:，只提醒（等级不变）)?$/.exec(s))) return `这天和${m[1]}（${m[2]}）的生肖相害，这里只是提醒，同样等级的日子排在后面`;
   // 两句判语用「；」连在一起时，各自译
   if (s.includes('；')) {
     const parts = s.split('；');
@@ -527,6 +568,9 @@ export function plainLine(s0: string): string {
   // 某日（神煞）：某事所忌
   if ((m = /^([^：（]+?)日(?:（(.+?)）)?：(.+?)所忌(.*)$/.exec(s))) {
     const extra = m[4] ? cleanup(m[4]) : '';
+    // 第八轮 X4-2（x14）：名目的白话已是「古书说忌动土」，后面不再接「古书说不宜动土」说第二遍
+    const g = GLOSS[m[1]] ?? '';
+    if (/^古书说忌/.test(g) && todo(m[3]).endsWith(g.slice(4))) return `这天是${m[1]}日${m[2] ? `（${/^\S\S$/.test(m[2]) ? `${m[2]}日` : m[2]}）` : ''}，${g}${extra}`;
     return `这天是${termOf(m[1], m[2])}，${m[3] === '原文' ? '古书说这天不宜' : todo(m[3])}${extra}`; // 2026-12-17：「原文所忌」不是事名（原来出「不宜原文」）
   }
   if ((m = /^([^：（]+?)日(?:（(.+?)）)?：忌(.+)$/.exec(s))) return `这天是${termOf(m[1], m[2])}，古书说不宜${m[3]}`;
@@ -540,7 +584,7 @@ export function plainLine(s0: string): string {
   if ((m = /^年月日已有(\S+)，(女方|男方)(属.)：时辰勿取(\S)时（回头贡杀，《剋择讲义》）$/.exec(s))) return `今年、本月、这天已有${m[1]}，${WHO[m[2]]}${m[3]}：时辰不要选${m[4]}时，否则凑成「回头贡杀」（《剋择讲义》）`;
   if ((m = /^(\S+?)日与(女方|男方)本命(\S+?)天剋地冲：(.+)$/.exec(s))) return `这天（${m[1]}日）和${WHO[m[2]]}出生年（${m[3]}）的干支正好相冲（天干相克、地支相冲），${m[4].replace('称最凶', '说这是最凶的')}`;
   if ((m = /^(\S+?)日旬空落(女方|男方)本命(禄|贵人|驿马)（.+?）：(.+)$/.exec(s))) return `这天会让${WHO[m[2]]}出生年的「${m[3]}」落空，${m[4].replace(/忌$/, '说不宜')}`;
-  if ((m = /^(?:《剋择讲义》六十女：)?(\S+?)女逢(\S)日(凶|半吉|吉)——(.+?)（闽台通书口径，只作提醒）$/.exec(s))) return m[3] === '吉' ? `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日算「吉」（表上虽注了「${m[4]}」，书里仍判吉，不用避）` /* fix16 C1-26：「吉」和「犯破碎」并列读不通 */ : `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日「${m[3]}」（名目：${m[4]}）；${MINNAN_TAIL}`;
+  if ((m = /^(?:《剋择讲义》六十女：)?(\S+?)女逢(\S)日(凶|半吉|吉)——(.+?)（闽台通书口径，只作提醒）$/.exec(s))) return m[3] === '吉' ? `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日算「吉」（表上虽注了「${m[4]}」，书里仍判吉，不用避）` /* fix16 C1-26：「吉」和「犯破碎」并列读不通 */ : `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日「${m[3]}」（名目：${m[4]}）；${MINNAN_TAIL}`; /* 日课单 ProView sortCautions 按这句合并（组 B）；选日子、分享在 share.ts detailCautions 里再说白话（第八轮 T6.2） */
   if ((m = /^(\S+?)月妨(父母|翁姑|夫主|本身)(（.+）)?$/.exec(s))) return `按女方生肖，${m[1]}月出嫁对${MARRY_WHO[m[2]]}不利${m[3] ? m[3].replace('（无翁姑或父母者不忌）', '（父母或公婆已不在的不忌）') : ''}`;
   if ((m = /^(\S+?)月为小利月（利媒人），可用而次之$/.exec(s))) return `${m[1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`;
   if ((m = /^(\S+?)月为(属.)女命行嫁大利月$/.exec(s))) return `${m[1]}月是${m[2]}的女方出嫁的「大利月」（通书的说法，官修的书不取）`;
@@ -591,7 +635,7 @@ export function plainLine(s0: string): string {
   if ((m = /^(大月|小月)(\S+?)，值门光星$/.exec(s))) return `这天（${m[1]}${m[2]}）值门光星，古书说宜安门`;
   if ((m = /^(\S)为(女方|男方)本命（(\S)）羊刃：《选择求真》称四柱切忌多见$/.exec(s))) return `${m[1]}是${WHO[m[2]]}出生年天干（${m[3]}）的「羊刃」（古书说不吉），《选择求真》说年、月、日、时里最好不要多见`;
   if ((m = /^《剋择讲义》六十女：年月日(\S+?)全，犯(\S+?)女(\S+?)（(.+?)）$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天的地支凑齐了${m[1].split('').join('、')}，犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
-  if ((m = /^《剋择讲义》六十女：年月日已有(\S+?)，(\S+?)女(\S+?)——时辰勿取(\S)时$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天已有${m[1].split('').join('、')}，时辰不要选${m[4]}时，否则犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
+  if ((m = /^《剋择讲义》六十女：年月日已有(\S+?)，(\S+?)女(\S+?)——时辰勿取(\S)时(?:（只提醒）)?$/.exec(s))) return `按《剋择讲义》看女方的出生年（${m[2]}）：今年、本月、这天已有${m[1].split('').join('、')}，时辰不要选${m[4]}时，否则犯「${m[3]}」（${SIXTY[m[3]] ?? '凶'}）`;
   if ((m = /^女命(勾绞|当梁)日（(属.)忌(\S)日）$/.exec(s))) return `按女方生肖（${m[2]}），这天（${m[3]}日）是「${m[1]}日」，古书说不宜嫁娶`;
   if (s.startsWith('女命行嫁大利月出《玉匣记》')) return DALIYUE_NOTE.replace(/。$/, '');
   if ((m = /^岁破日（日支(\S)冲太岁(\S)）$/.exec(s))) return `这天是岁破日（这天的${m[1]}和今年的太岁${m[2]}相冲），古书说诸事不宜`;
@@ -601,7 +645,7 @@ export function plainLine(s0: string): string {
   if (s.startsWith('白虎入中宫：忌坐中席')) return '这天是「白虎入中宫」日，古书说宴席不宜坐正中的位子';
   if ((m = /^(春|夏|秋|冬)不作(\S)门$/.exec(s))) return `${m[1]}天不宜造${m[2]}门（大门朝${m[2]}的才要留意）`;
   if ((m = /^(上梁|殡葬日)忌二十八宿中七星：(.+?)（今日(\S)宿）$/.exec(s))) return `这天值日的是${m[3]}宿，古书说${m[1] === '上梁' ? '上梁' : '出殡下葬'}碰上${m[3]}宿不吉（角、亢、奎、娄、鬼、牛、星这七个星宿都忌）`; // 第五轮 F-64：直接说这个宿为什么不行
-  if (s.startsWith('土王用事后')) return '现在是「土王用事」期间（立春、立夏、立秋、立冬前约十八天），古书说不宜动土兴造（《协纪辨方书》卷十）';
+  if (s.startsWith('土王用事后')) return '现在是「土王用事」期间（立春、立夏、立秋、立冬前约十八天），古书说不宜动土兴造（《协纪辨方书》）'; // reg9 S1：折叠外不写卷数
   if (s.startsWith('土王用事：胡晖《选择求真》只忌此段内戊己日')) return '「土王用事」期间：《选择求真》只忌其中的戊日、己日（并忌修房屋正中），这里按《协纪辨方书》整段都忌';
   if ((m = /^([^：（]+?)（(.+?)）：(.+?)所忌$/.exec(s))) return `这天（${m[2]}）是「${m[1]}」，${todo(m[3])}`;
   // 第五轮 F-76：「壬申日：诸神在天……」原话放进「各书怎么说」，这里一句白话
@@ -637,12 +681,13 @@ export const softJi = (j: { zonghe?: { why: string[] } }, x: string) => (x === '
 export const plainYxj = plainLine;
 export const plainCaution = plainLine;
 /** 第七轮 R7（m2）：已填过世的人生日（亡者）的，冲不冲他卡头已说，「过世的人属×的，安葬降一等」这种假设句不再说，只留孝子那半句。 */
-export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，(安葬|出殡)降一等[^；]*；/, '这天冲$1的人：');
+// 第八轮 R10（u2-B5、w4-B2、w6-B1、z9-B5）：显示层已把「降一等」改成「差一些」的也认（日课单、分享是先改字再去假设句）
+export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：过世的人属.的，(安葬|出殡)(?:降一等|差一些)[^；]*；/, '这天冲$1的人：');
 /**
  * 选日子、分享里安葬「这天冲属×的人」一句（fix16 D-22）：填了过世的人的生日，假设句不再说（同 deadKnownSay）；
  * 没填、但「和主祭的人的配合」已说冲主祭的人、孝子当天留意的，这里只留过世的人那半句，孝子那半句不再说第二遍。
  */
-export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)降一等[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
+export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)(?:降一等|差一些)[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
 type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;
@@ -774,10 +819,14 @@ export function dayScope(dao: string, jianchu: string, warns: string[], god = ''
 export const titaiNoteShown = (c: string, j: { ganzhi: string; lunarLabel: string }) =>
   c.startsWith('《选择》说剃胎头「满月即剃」') ? j.ganzhi.startsWith('丁') : c.startsWith('农历十五两说') ? /十五$/.test(j.lunarLabel) : true;
 /** 《鳌头》剃头篇的提醒只说这天犯的那一条（第四轮 F-16，n2：每天都挂「忌丙丁、建破、十五」）。 */
-export function aotouTitou(c: string, j: { ganzhi: string; jianchu?: string; lunarLabel: string }): string {
+/**
+ * 第八轮三 H2（k19）：不写卷数；丁日已有「忌丁火日（彭祖百忌…）」那一句（DING_JI，已并进《鳌头》也忌丁日），这里不再说丁日，只剩丁日时给空（调用处不列）。
+ */
+export function aotouTitou(c: string, j: { ganzhi: string; jianchu?: string; lunarLabel: string; ji?: string[] }): string {
   if (c !== '《鳌头通书》卷三剃头篇忌丙丁、建破、十五') return c;
-  const hit = ['丙丁'.includes(j.ganzhi[0]) && `${j.ganzhi[0]}日`, (j.jianchu === '建' || j.jianchu === '破') && `「${j.jianchu}」日`, /十五$/.test(j.lunarLabel) && '农历十五'].filter(Boolean);
-  return hit.length ? `这天是${hit.join('、')}，《鳌头通书》卷三剃头篇说不宜剃头` : c;
+  const ding = j.ganzhi[0] === '丁' && !!j.ji?.some((x) => x.startsWith('忌丁火日'));
+  const hit = ['丙丁'.includes(j.ganzhi[0]) && !ding && `${j.ganzhi[0]}日`, (j.jianchu === '建' || j.jianchu === '破') && `「${j.jianchu}」日`, /十五$/.test(j.lunarLabel) && '农历十五'].filter(Boolean);
+  return hit.length ? `这天是${hit.join('、')}，《鳌头通书》剃头篇说不宜剃头` : ding ? '' : '《鳌头通书》剃头篇忌丙丁、建破、十五'; // reg9 S1：不写卷数
 }
 
 const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
@@ -785,6 +834,23 @@ const TIER_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
  * 等级是怎么来的（第三轮 A-05、B-04：「4 部说可以却是凶」「稍有不利却掉了两级」要说清）：
  * 先按几部书说可以、说不宜定一个等级，再逐条写降了几等、升了几等。与 server/zonghe.ts 同一个算法；推不回同一个等级时只列原因。
  */
+
+/**
+ * 第八轮 T4.3（z3-T1）：升降几步合成一句——好的一句、不好的一句，结果只说一次（日课卡、选日子卡同一句；ProView、RankCard 接入交组 B、E）。
+ * 例：「几部书合看本是「上吉」；好的：有贵人；不好的：年克山家、日家三煞；最后是「平」」。没有升降的给空。
+ */
+/** steps：已改成白话的升降几步（rank.ts bestWhy 的「…，所以升了一等」），不给就用 tierTrace 原句。 */
+export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters<typeof tierTrace>[1] = {}, steps?: string[]): string {
+  const t = tierTrace(j, opts);
+  const st = steps ?? t.steps;
+  if (!st.length) return '';
+  const strip = (x: string) => x.replace(/，?(降|升)一等成「[^」]+」$|，所以(升|降)了一等$|（已经是\S+?，不再往[上下][降升]）$|，?但已经是「[^」]+」，不再往上升$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '');
+  const isUp = (x: string) => /升一等成|不再往上升|所以升了一等$/.test(x);
+  const up = st.filter(isUp).map(strip);
+  const down = st.filter((x) => !isUp(x)).map(strip);
+  return [`几部书合看本是「${t.base}」`, up.length ? `好的：${up.join('；')}` : '', down.length ? `不好的：${down.join('；')}` : '', `最后是「${t.final}」`].filter(Boolean).join('；');
+}
+
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
 export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
@@ -939,7 +1005,7 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
     else if (w.startsWith('杨公忌日，降一等')) put('这天逢杨公忌（老说法里每年十三个左右的凶日；《玉匣记》说诸事不宜，《协纪辨方书》《诹吉便览》认为不可靠），按老规矩降一等', false);
     // 1.27.0（D-0023 第 1 点）：月忌日这十件事古书说宜、杨公忌只管大事——只提醒，不算好也不算不好
     // 第七轮 J1：这件事这天不宜的（别的书、别的原因），不说「古书说宜」，说清月忌不管、不宜另有原因
-    else if (w.startsWith('月忌日：')) lines.push(`这天逢月忌（初五、十四、廿三）：《协纪辨方书》卷十说月忌不忌祭祀、宴客、洗浴、理发、看病等这几件小事${/凶/.test(z.tier) ? '；这件事这天不宜是别的书另有说法，不是因为月忌' : '，不算忌'}`);
+    else if (w.startsWith('月忌日：')) lines.push(`这天逢月忌（初五、十四、廿三）：《协纪辨方书》说月忌不忌祭祀、宴客、洗浴、理发、看病等这几件小事${/凶/.test(z.tier) ? '；这件事这天不宜是别的书另有说法，不是因为月忌' : '，不算忌'}`);
     else if (w.startsWith('杨公忌日：')) lines.push('这天逢杨公忌：老说法只管婚嫁、动土这类大事，这件事不降等');
     // 第六轮 F-01：往亡、气往亡、归忌降一等由留意那一句说（plainLine），这里不再说一遍
     else if (/^(往亡|气往亡|归忌)\S*日（/.test(w)) continue;
@@ -976,13 +1042,17 @@ const byZhi = (who: Record<string, string>, zhi: string, role: string) => (who[z
 const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => string][] = [
   // 第二十轮 H1：做寿材的上马杀日（前端 shangma.ts 按「我家」生日算）
   [/^上马杀日（(\d+)岁，\S(\S)年生）$/, (m, who) => `这天是${byZhi(who, m[2], '事主')}（${m[1]} 岁）的上马杀日，《剋择讲义》说大忌做寿材，不能用`],
+  // 第八轮二 today#1（N1）：做寿材、修生基按在世的人生年的几条（server/xiangzhu.ts shoumuOf），今日页按事说原因时也说白话，不露书名、「降一等」
+  [/^寿命建破魁罡年（今年\S年逢本命起「(\S+)」/, (m, who) => `今年对${who.事主}来说是老书说的凶年（叫「${m[1]}」），大忌做寿材、修生基`] /* 第八轮三 G1（z3）：不出「寿命建破魁罡年」术语 */,
+  [/^上马杀年（/, (_m, who) => `今年${who.事主}的岁数逢「上马杀」，老书说大忌做寿材`],
+  [/^寿生坟寿木年全忌：(.+?)（《/, (m, who) => `这天犯做寿材的老忌讳（${m[1].split(/、(?![^（]*）)/).map((x) => ({ 日冲本命: `和${who.事主}的出生年相冲`, 日逢本命三杀: '三杀', 日犯本命三刑: `和${who.事主}的出生年相刑`, 箭刃双全: '箭刃', 回头贡杀: '回头贡杀', 日犯三合: '三合', 日月入墓: '入墓', 本命忌日: '本命忌日' } as Record<string, string>)[x.replace(/（.*$/, '')] ?? x.replace(/（.*$/, '')).join('、')}），只一部老书这样说，所以差一些`],
   [/^(事主|女主人|女命|祭主|亡命)\S+命与日柱\S+天克地冲$/, (m, who) => `这天和${who[m[1]]}的出生年正面相冲（天干相克、地支相冲），古书说最要避开`],
   // 第六轮回归新发现 1：以妻子为主时，服务器的「事主」「女主人」是按换位后的格子说的；认人先按被冲的生肖（地支）找，找不到再按角色
   [/^日支\S冲(事主|女主人|女命|祭主|亡命)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相冲`],
   // 1.27.0（D-0023 第 5、6 点）：冲到不主事的家人、主祭的人只提醒，不降等；全站一个说法
   [/^只提醒：日支\S冲祭主本命(\S)/, (m, who) => `这天冲${who.祭主}（属${ANIMAL_OF[m[1]]}）：丧事按过世的人看，冲主祭的人、孝子只提醒，不降等；属${ANIMAL_OF[m[1]]}的孝子当天留意`],
   [/^只提醒：日支\S冲(事主|女主人|亡命)本命(\S)(（\S+命与日柱\S+天克地冲）)?$/, (m, who) =>
-    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲）：${byZhi(who, m[2], m[1])}不主事，留意即可` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}：${m[1] === '亡命' ? '只提醒' : `${byZhi(who, m[2], m[1])}不主事，留意即可`}`],
+    m[3] ? `这天和${byZhi(who, m[2], m[1])}的出生年正面相冲（天干相克、地支相冲），当天留意即可` : `这天冲${withShu(byZhi(who, m[2], m[1]), ANIMAL_OF[m[2]])}，当天留意即可`] /* 第八轮 R5（组 D 转）：不说「X不主事」（读着像说他不算数）；丧事冲过世的人也不说「只提醒」（T3.9） */,
   // 1.25.0（F-26）：订婚也看相刑
   [/^日支\S刑(事主|女主人|女命|祭主)本命(\S)$/, (m, who) => `这天和${withShu(`${byZhi(who, m[2], m[1])}的生肖`, ANIMAL_OF[m[2]])}相刑，订婚和婚嫁一样不选`],
   // 1.25.0（F-46）：搬家冲房子朝向只提醒
@@ -990,8 +1060,8 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^天比地冲（\S+对(\S)\S）/, (m, _w, of) => `这天和${of(m[1])}出生年天干相同、地支相冲：《协纪辨方书》说要避，《永吉通书》说不必`],
   // 第六轮 F-07：「一种凶煞」吓人（求医分享图也印），说成小有不利
   [/^本命羊刃日（(\S)命/, (m, _w, of) => `这天是${of(m[1])}出生年的「羊刃」日（小有不利）`],
-  // 第六轮 F-71：写明推法出处
-  [/^本命天罡四煞（(\S)命忌(\S)日）/, (m, _w, of) => `这天对${of(m[1])}出生年小有不利（四煞日；《协纪辨方书》卷三十三：属${['寅午戌', '申子辰', '巳酉丑', '亥卯未'].find((g) => g.includes(m[1]))!.split('').map((z) => ANIMAL_OF[z]).join('、')}的忌${m[2]}日）`],
+  // 第六轮 F-71：写明推法出处；第八轮二 today#5（D5-3）：App 页面不写卷数（原「《协纪辨方书》卷三十三：」）
+  [/^本命天罡四煞（(\S)命忌(\S)日）/, (m, _w, of) => `这天对${of(m[1])}出生年小有不利（四煞日；《协纪辨方书》：属${['寅午戌', '申子辰', '巳酉丑', '亥卯未'].find((g) => g.includes(m[1]))!.split('').map((z) => ANIMAL_OF[z]).join('、')}的忌${m[2]}日）`],
   [/^本命旬空日（(\S)/, (m, _w, of) => `这天是${of(m[1])}出生年的「空亡」日，古书说办事容易落空`],
   // 1.28.0（D-0024 第 19 点追加）：本命日只提醒（选日子详情、日课单、分享同一句）
   [/^本命日（(事主|女主人)(\S)(\S)命，日柱\S+）：部分通书忌(\S+)$/, (m, who) => `这天是${withShu(byZhi(who, m[3], m[1]), ANIMAL_OF[m[3]])}的本命日（干支和出生年一样，都是${m[2]}${m[3]}）：《鳌头通书》等部分通书说${m[4]}忌本命日，《协纪辨方书》不作通忌，只提醒`],
@@ -1016,17 +1086,17 @@ const XZ: [RegExp, (m: RegExpExecArray, who: Record<string, string>, of: Of) => 
   [/^消灭日：/, () => '这天是《铅弹子》说的「消灭日」，盖房、动土都要避开'],
   // 1.32.0（D-0028 Q05–Q08、Q34）：造葬坐山另看的几样（都以「房子坐的那一方」开头，同一处只说一次）
   [/^月克山家（/, () => `${ZUO}被这个月的五行所克（老书叫「月克山家」）`],
-  [/^日克山家（/, () => `${ZUO}被这天的五行所克（老书叫「日克山家」），只提醒`],
-  [/^年家(五黄|暗建)到坐山（\S+）(：安葬只提醒)?$/, (m) => `${ZUO}今年逢「${m[1]}」${m[2] ? '，安葬只提醒' : ''}`],
+  [/^日克山家（/, () => `${ZUO}被这天的五行所克（老书叫「日克山家」），留意即可`], // 第八轮 T4.4：不说「只提醒」
+  [/^年家(五黄|暗建)到坐山（\S+）(：安葬只提醒)?$/, (m) => `${ZUO}今年逢「${m[1]}」${m[2] ? '，安葬留意即可' : ''}`],
   [/^日家三煞到坐山/, () => `${ZUO}这天犯三煞（日家三煞）`],
   [/^坐山忌日（/, () => `${ZUO}这天逢老书说的坐向忌日（八煞、天星地曜之类）`],
   // 1.33.0（D-0030）：《铅弹子》分三层、紫白到坐山
   [/^本命座（/, () => `${ZUO}这天正好轮到当家人的出生年（《铅弹子》叫「本命座」，说大忌）`],
-  [/^坐山另有(\S+)（《地理正义铅弹子砂水要诀》）：同等的日子排在后面，等级不变$/, (m) => `${ZUO}这天还逢${m[1].split(/、(?![^（]*）)/).map((x) => `「${x}」`).join('')}（《铅弹子》的说法），同样等级的日子排在后面`],
-  [/^紫白到坐山（\S+）：(本月|今年)(\S\S)\S*。.*排在(前面|后面)/, (m) => `${m[1] === '本月' ? '这个月' : '今年'}到${ZUO}的紫白星是「${m[2]}」，《铅弹子》说是${m[3] === '前面' ? '好方' : '不利的方'}，同样等级的日子排在${m[3]}`],
+  [/^坐山另有(\S+)（《地理正义铅弹子砂水要诀》）：同等的日子排在后面，等级不变$/, (m) => `${ZUO}这天还逢${m[1].split(/、(?![^（]*）)/).map((x) => `「${x}」`).join('')}（《铅弹子》说是凶星，到这一方不太好）`], // 第八轮 T4.4（w6-T2）：不讲排序
+  [/^紫白到坐山（\S+）：(本月|今年)(\S\S)\S*。.*排在(前面|后面)/, (m) => `${m[1] === '本月' ? '这个月' : '今年'}到${ZUO}的紫白星是「${m[2]}」，《铅弹子》说是${m[3] === '前面' ? '好方' : '不利的方'}`],
   [/^真禄马贵人到山向：(.*)。《协纪/, (m) => `当家人出生年的${[...new Set(m[1].match(/真禄|真马|真贵人/g))].map((x) => `「${x}」`).join('')}${[/今年/.test(m[1]) && '今年', /本月/.test(m[1]) && '这个月'].filter(Boolean).join('、')}飞到${/坐\S+山/.test(m[1]) ? ZUO : ''}${/坐\S+山/.test(m[1]) && /向首/.test(m[1]) ? '或' : ''}${/向首/.test(m[1]) ? '房子朝的那一方' : ''}，老书说造房大吉，同样等级的日子排在前面`],
-  [/^坐山所喜：/, () => `这天到${ZUO}的干支正是它所喜的（《铅弹子》），同样等级的日子排在前面`],
-  [/^坐山忌月（/, () => `${ZUO}这个月逢《铅弹子》说的八煞，只提醒`],
+  [/^坐山所喜：/, () => `这天到${ZUO}的干支正是它所喜的（《铅弹子》说好）`],
+  [/^坐山忌月（/, () => `${ZUO}这个月逢《铅弹子》说的八煞，留意即可`],
   [/^坐山另有(\S+)：只提醒$/, (m) => `${ZUO}这天还逢${m[1].split(/、(?![^（]*）)/).map((x) => `「${x}」`).join('') /* 第二十轮 M5：括号里的顿号不拆 */}（老书的说法，各书不一），只提醒`],
   [/^当日\S日与房子坐向（\S+山）(三合|六合|同气)$/, () => '这天和房子朝向相合'],
   [/^今年五黄飞到房子坐向/, () => `今年「五黄」（最凶的方位星）到了${ZUO}，古书说整年不宜动工`],

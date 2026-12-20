@@ -1,5 +1,104 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第十一轮（dev/huangli-pick-11-20261219，基于 f996748，规则集仍为 1.40.1）
+- npm run build:site 通过。Vitest 首次运行因进程通信中断，按文件补跑，合计 3724 通过，1 个基线生成跳过。核对 13 个月历、236 张简繁专题、117 个选日入口。node e2e/pick-fold.cjs 和 pick-network.cjs 传本地官网构建 /huangli/app/ 地址可复验，另测离线、旧缓存升级和失败回退。
+- 福州联通 AS4837 探针在取得 HTTP 响应前反复断开，其他城市同运营商可达。未获 ICP 备案确认，未切换 DNS、Cloudflare 配置或调整安全策略。需联通线路排查与同点复测，不能用前端部署成功代替恢复证明。
+
+## 2026-12-19 · 黄历第十轮（dev/huangli-pick-10-20261219，基于 8822ed9）
+- 选日历的预取时机、搜索词典和离线首装见本轮 CHANGELOG。正式站构建后对接本地 API，用 node e2e/pick-warm.cjs 和 node e2e/pick-core.cjs 分别传入本地 /huangli/app/ 地址复验。前者在 Chromium、WebKit 做首屏和重连检查，后者用 Chromium 禁用空闲回调，模拟未等后台任务就关页。
+- 核验 npm test -- --maxWorkers=6 --minWorkers=1 --silent（3724 通过，1 个基线生成跳过）、npm run build:site、13 个月历、236 张简繁专题和 117 个专题到选日子入口。会员单据用本地模拟会员测试，没有真实付款或退款。
+- 福州联通仍需运营商排查。Globalping AS4837 对本站两个 IPv4 地址的 TCP 连接都成功过，随后在 TLS 完成前出现 read ECONNRESET。独立平台 ITDOG 的 90 个联通点中只有福州家庭点没拿到页面，厦门、龙岩成功。不能据此锁定重置的发送方或推断全市受影响。未改全站 DNS、证书或安全设置。
+
+## 2026-12-19 · D-0036 第八轮待定 15 条落实（claude/d0036，基于主线 c9b113ff，后 merge claude/r8-final；规则集 1.40.1，目前仅本地）
+- 决定记录 docs/decisions/0036-round8-daiding.md；逐条改动见 CHANGELOG 本节，排序变化见 docs/rules/CHANGES.md 同日一节。
+- 新字段：`Zhu.one`（「我家」这一套是一个人，`'1'`，服务器只收这个值）；免费预告参数 `pd`（预产期）；撕页 `smallWhy` 的值可以是书名（带书名号）。
+- 改前改后 Playwright 走查脚本与截图在 scratchpad（不入库）。
+- 第 11 条按创始人补充不限两部书：只因《剋择讲义》俗忌降等的也说书名；2025–2028 撕页总评已无「另有老书说」。
+- 第 10 条只改排序、不升版本（CHANGES.md）；第 8 条只管开店日课第一件。
+- reg9 补修 N1、N2、S1 已做；S2 创始人 2026-12-19 定做：规则集 1.40.1（R-YXJ-2D0-010），单身女性安床时辰不看六十女，不填「我家」逐日同 1.40.0，单身女性×日 32 个平升次吉／上吉；已先 merge claude/r8-final（ee15df43）。免费今日页单事等级保持可见（只记决定）。
+## 2026-12-19 · 钟点写法统一、免费版端到端（claude/clock-e2e，基于主线 c9b113ff；规则集仍 1.40.0，目前仅本地）
+- 钟点全站「7–9 点」：服务器 `range` 早已是这个写法（12-17 第三批），本分支改了显示层剩下的今日首屏好时辰、「还能用」、交节子时、日课单子时跨日、时辰盘交节子时格；服务器没动。改前改后全站扫、改了哪些旧断言见 CHANGELOG 本节；扫描脚本在会话草稿区（不入库，思路同 CHANGELOG）。
+- e2e/flow.cjs、e2e/pro.cjs 按 `/api/entitlement` 自动分会员、免费；免费跑法：`node e2e/flow.cjs <免费地址> <截图目录> <会员地址>`、`node e2e/pro.cjs <免费地址> <输出目录> <会员地址>`（第三个参数可省，省了跳过落地页、已定稿单子两步）。预告只答今天起的月份，免费 flow 不固定时钟。
+- 免费看得到所选那天「对某事来说：平」一句（撕页 tiers，common.tsx），e2e 没把它当逐日等级拦；要不要也收进会员，需创始人定。
+- 验收：见本分支提交说明。没做：e2e/pro-templates.cjs 竖排裁切仍失败（排版，界面账户）；iOS 包没重打。
+## 2026-12-19 · 黄历第九轮选日入口和范围边界
+
+- 在 apps/huangli 运行 npm run build:site，确认直达 #/pick 只预载对应分包及静态依赖。今日的静态依赖仍放入离线 CORE。prepareFirstPage 最多等 80 毫秒，分包挂起仍可切页。月历预取沿用 fetchMonth 的月份缓存和请求去重。
+- 以本地官网构建的 /huangli/app/ 完整 URL 运行 node e2e/pick-boundaries.cjs，核对首次展开「我家」、草稿、无效日期、月份冲突、首尾日期、闰年键盘跨月、今日模块重试与返回、分包挂起时页脚不挤入首屏。另跑第八轮网络与启动用例。用本地会员开发服根地址运行 node e2e/backup-recovery.cjs，核对两种浏览器互相恢复。
+- 首月的第一天不可查，默认选择与 Tab 停靠点都必须是可用日期。直接点击「点这里加孩子的生日」要同步提供输入框，脚本展开还需支持 toggle。保留 tests/round6-jia.test.tsx 中的即时输入断言。
+- 网络复测要区分 TCP 建立、TLS 完成、HTTP 状态和浏览器绘制。仅有地域探针的连接重置无法定位责任方。安全事件抽样为空也不能证明握手成功。复测应保留同运营商其他城市与相同地区公共对照，缺少 IPv6 探针时单列缺测。
+
+## 2026-12-19 · 黄历第八轮选日加载、断网与恢复
+
+- 在 apps/huangli 运行 npm run build:site。官网仅为 #/pick 预载 PickView 与静态依赖。核对公开月历、缓存的规则键、日期连续性与周数，切勿为展示首屏而把未经校验的前月数据沿用到下月。calendarDates 只生成公历日期，补农历、节气时才使用 offlineMonth。个人生日在本机核对，做寿材需要的生年规则不可用时不输出未经修正的结论。
+- 本地启动带 API 的官网构建，以 http://127.0.0.1:端口/huangli/app/ 作为参数，分别运行 node e2e/pick-network.cjs、node e2e/topic-month.cjs、node e2e/startup.cjs、node e2e/startup-resilience.cjs、node e2e/startup-regions.cjs 和 node e2e/day-hint.cjs。node e2e/offline-recovery.cjs 的参数则为本地 Vite API 根地址。
+- 等待月历 1.2 秒可先用本地公历，静态请求 3.5 秒后可退回原 API，接口 10 秒未完成则允许重试。慢网回归应分别验证首次可点日、原数据落盘和跨月键盘焦点。应用入口复访等待 1.5 秒已有同版外壳才可提前回退，不持久化带参数的导航。
+- 大陆网络按 IPv4、IPv6 分开记录。福州联通单点出现 TLS 完成前连接重置，南宁偶有 AAAA 解析无结果。判断线路时须区分探针缺测、解析失败、无 HTTP 响应和应用错误。首次到站前的故障需在网络侧继续核查，不能用缓存成功代替。
+
+## 2026-12-19 · 黄历第七轮专题与月历
+
+- 在 apps/huangli 运行 npm run build:site，再执行 npx vite-node scripts/verify-topics.ts <临时目录>。检查 13 个月历、135 天的 116 项公开预告，逐页对照当日简繁正文。专题预告须在 build-kb 后写入 dist/kb/zeri，只含公开信息。超出覆盖期、资源缺失或校验失败时按原规则实时生成。缓存键含北京时间日期、规则和语言，过期时间最多到次日零点。
+- 专题标题改字后，从上一步得到的全量 HTML 运行 python -B scripts/build-topic-font.py <临时目录>，按新摘要替换 server/zeri.ts 的字体路径，并同步 public/assets。使用项目的 Noto Serif SC 和 src/fonts/OFL.txt，需 fonttools[woff]。繁体保留系统字体。
+- 运行 node e2e/zeri-scan.cjs、node e2e/topic-links.cjs 核对页面，用带 API 代理的本地官网构建运行 node e2e/topic-month.cjs。复测冷开、断网、延迟、静态资源故障和月历分包恢复。公开月历只保存通用日期信息，不写入个人资料。在线上通过站点地图逐项核对简繁内容、分享地址与字体，再复核应用入口和缓存策略。
+- 大陆区域测量使用 Globalping 运营商网络对公开地址发起 HTTPS GET。下载时长与浏览器首绘、首次看见月历须分项记录。单次探针、弱网模拟都不能替代真实手机和长时间线上用户数据。
+
+## 2026-12-19 · 黄历第六轮会员确认、退款入口与网络
+
+- 账号内通过同一批商店套餐显示价格和试用天数。取消、商品不可用、状态未知、商店受理及服务器确认分别处理。不要把商店受理或客户端缓存当成发放权益的依据。会话内按账号保留未完成操作，待同步时只自动重读两次权益。查价 12 秒、核对购买记录和会员资格各 15 秒后可重试，实际付款不设自动重试。
+- 退款与停止续费分开说明。网页购买联系支持，App Store 走 Apple。退款后是否继续享有会员取决于服务端最新有效权益。没有接入 Stripe + RevenueCat 独立沙盒，本轮均为 SDK 替身和本地开发账号，未操作实际订单。实体手机和实际退款到账仍须另验。
+- 在 apps/huangli 运行 npm test。用未配置账号与商店密钥的本地 Vite 开发站，HUANGLI_DEV_ENTITLEMENT=free，Playwright 安装 Chromium 和 WebKit 后运行 node e2e/billing-flow.cjs http://127.0.0.1:端口 和 node e2e/join-recovery.cjs http://127.0.0.1:端口。两份脚本均只允许本地站，拦截外部请求。
+- public/_headers 只对 /assets/* 和 /daily/* 设一年 immutable。构建时检查 Vite 指纹，日签目录使用全批内容摘要。不要在这两个目录放未版本化文件或用户数据。部署后通过官网检查 HTML、sw.js 仍可重新验证，会员接口仍为 no-store，再检查新版本主脚本、CSS 和日签，并用禁用 Service Worker 的浏览器核实复访传输。
+- Globalping 对公开页面和静态资源按城市选 eyeball-network 探针。它是 ISP 网络中的 HTTPS 探测，不能代替实体手机的渲染、触控、付款或到账验证。
+
+## 2026-12-19 · 黄历第五轮手机首屏与地区测试
+
+- 网站构建仍只预取目标日的一份通用 JSON。135 天窗口随 UTC 构建日滚动。每份含北京基准、东京、纽约、洛杉矶、多伦多、伦敦、巴黎、悉尼的差异，以及节气和七地假日。按办事时区名称和当日偏移双重匹配，七日内遇夏令时变化逐日计算。其他城市继续使用原接口。切勿将个人资料写入静态文件。
+- 在 apps/huangli 下运行 npm run build:site 后执行 npx vite-node scripts/verify-daily.ts。逐日检查八组时区的公开结果，含常看八天与宜栏的额外事项。普通构建无静态日签，继续单独运行离线恢复测试。
+- 对带 API 代理的本地官网构建运行 node e2e/startup-regions.cjs http://127.0.0.1:端口/huangli/app/（替换端口）。Chromium、WebKit 各测 11 组，先选窗口内的夏令时切换日。另跑 startup、day-hint、startup-resilience，覆盖未收录时区、失败重试和已保存资料等。
+- 手机冷启动复测用 node e2e/mobile-cold.cjs http://127.0.0.1:端口/huangli/app/ today 1。可把 today 换为窗口内的日期，每组跑 1 到 3 轮。比较同一测试机、相同日期和网络配置下的就绪中位数与 shiftSum。该值只覆盖到就绪后约 1.9 秒，不等同于线上真实用户的 CLS。
+- 修改日期字体后用 scripts/build-ui-fonts.py 同步生成数字子集。首屏观察从导航开始，等宜忌、时辰、常看都可用后继续记录晚到字体引发的位移。测试时标明模拟带宽、时区和实际出口，不用模拟值代表当地用户数据。
+
+## 2026-12-19 · 黄历第四轮首访、离线更新与手机排版（dev/huangli-coldstart-4-20261219，基于 6337452）
+- 介绍页修改文字后可从官网 /fonts/ 取 wengua-serif-heading.woff2 和 wengua-serif-body.woff2，放在同一个目录。进入 apps/huangli，执行 python scripts/build-intro-fonts.py <目录>，检查 site/huangli 下的字库与页面引用一同提交。仅需 fonttools[woff]、Node Playwright 和 Chromium。
+- 官网按 npm run build:site 构建。scripts/build-daily.ts 使用构建 UTC 日期前 14 天至后 120 天，按内容哈希生成 dist/daily 子目录、替换入口清单和 SW 版本。新访客只读目标日的一个文件。过期仍可正常查日，需重新构建才能滚动首访加速区间。无需改动部署命令。
+- 官网构建后执行 npx vite-node scripts/verify-daily.ts 逐日核对 135 天、3 个公开接口。普通构建不生成这些文件。服务端历法变更后重新构建并更新规则版本。当前规则 1.40.0。
+- 在 apps/huangli 目录以本机官网入口（末尾带 /）分别执行 node e2e/startup.cjs、node e2e/startup-resilience.cjs、node e2e/day-hint.cjs，均需提供 API 代理。另用 node e2e/offline-recovery.cjs 加本机开发服地址验证入口 503 与断网恢复。入口 JS 511,813 字节，CSS 174,669 字节，仍有构建体积提示。
+- 会员与免费开发服务分别作为 node e2e/zw.cjs 的前两个参数，第三个参数指定截图输出目录。覆盖空月份接续查找、字号和简繁、假日说明、日课定稿存图、合婚资料说明、官网分组及窄屏布局。
+
+## 2026-12-19 · 黄历第三轮首屏与离线恢复（dev/huangli-startup-20261219，基于 96efc95）
+- 追加首访优化（基于 af955c7）。最终全量回归 229 个文件、3,656 项通过，生成基线 1 项跳过。官网第一次查看今日时并行请求公开日签。已有缓存、家庭资料、办事地设置、直接进其他栏目和无效日期不预取。按完整网址复用请求，防止切日串数据和 WebKit 重复下载。最终入口 JS 510,768 字节，首屏三类数据就绪中位耗时由 2,531 ms 降到 1,248 ms（本地同条件各三次，官网受线路影响）。
+- e2e/day-hint.cjs 与 e2e/startup.cjs 共用本地官网入口。Chromium 与 WebKit 均验证首访只下载一次，刷新走本机缓存。两种构建断网重开通过，另模拟了从 96efc95 切换后离线再打开。tests/startup-day.test.ts 覆盖并发复用、网络失败和切日。
+- 首个提交 af955c7 仅改黄历。npm test -- --maxWorkers=7 --minWorkers=1 通过 228 个文件、3,653 项，生成基线的 1 项跳过。两种构建均通过。规则 1.40.0。官网版首屏入口 JS 510,613 字节、CSS 174,442 字节。构建仍有 500 kB 提示，付款大包不在入口。日期表用 npx vite-node scripts/build-startup-calendar.ts 生成，改月相或历法库后重建。字体子集见 scripts/build-ui-fonts.py 与 src/fonts/OFL.txt，保留原字库作回退。
+- 在 apps/huangli 构建 npm run build 与 npm run build:site。用会员、免费两个本地开发服跑 flow、share、round9-jia、round16-b1、round10-jia-tuisuan、backup-recovery 等。旧文案按实际的普通冲与正冲区分、立春换年、同级排序、出生年提醒和新屋名单更新检查。benming 单测补 jsdom 滚动模拟并等待结果定位。
+- e2e/offline-recovery.cjs 对两种 dist 断网重载、切日和重连。e2e/startup.cjs 参数为本地官网构建完整入口（含末尾 /），需将 /huangli/api/ 代理给本地 /api/。模拟慢响应、分包失败和重试，检查入口预算、日期、首次分享图。e2e/cold-load.cjs 同一入口取三次独立上下文，输出各次毫秒数与资源字节。本轮同机 gzip、同一 API，390 × 844、5 Mbps、延迟 100 ms、CPU 降速四倍，2027-01-05 的宜忌、时辰与首个常看等级均出现的中位耗时由 2,531 ms 到 1,602 ms。
+
+## 2026-12-19 · 黄历换机、离线与窄屏复测（dev/huangli-release-followup-20261219，基于 52fc520）
+- 仅改黄历网页和回归用例。备份 v2 增加可选 cur，旧文件仍可导入。空设备恢复选择，合入已有设备保留本机选择。错误日期跳过并提示，不修改现存历史生日。
+- 在 apps/huangli 运行 npm test -- --maxWorkers=7 --minWorkers=1，226 个文件、3649 项通过，手动制作基线的 1 项跳过。npm run build 与 npm run build:site 均通过。规则仍为 1.40.0，主包仍有体积提示。
+- 本地会员开发服配合 e2e/backup-recovery.cjs 真实下载文件，在 Chromium、WebKit 之间双向导入，再刷新核对。e2e/offline-recovery.cjs 用构建出的 dist 和本地 API 实测缓存满、断网、切日、重连。普通版和官网版均通过。
+- clip-audit 检查 160 组。interaction-audit 覆盖 390、1280 下各 29 页，发现新建日课焦点问题，修复后在 320、390、1280 单独复跑该页，0 处。iphone-navigation 检查 24 组，iphone-layout 验证 300 次尺寸变化。普通行按已有样式检查点按区至少 44px 且不重叠，警告行仍需留 4px。
+- 更新旧端到端断言以对应第八轮 T10 的自用称呼、D9 的回程提示、按行搜典籍和「出远门」标签。测试资料均为虚构，未进行实际付款、收发验证码、苹果真机或实体打印测试。
+
+## 2026-12-19 · 黄历网页核查与修复（dev/huangli-web-qa-20261219，基于 c9b113f）
+- 范围仅黄历应用、专题页和本仓库的介绍页，等级、计费、会员权限及存储格式不变。已有生日只存公历，不能反推出当初是否误选闰月，未改写历史资料。
+- 用 2026-12-19 15:27:53 UTC 重放求子，定位到按日反复取节气和空月整年查找。开发机首轮约 4.3 秒，优化后约 0.27 秒，机器负载会影响结果。未取得原 1101 的生产日志，不能据此认定唯一原因。
+- 本地验证用虚构资料。会员服跑 e2e/web-qa.cjs、tools-all.cjs、flow.cjs、pro.cjs、pro-templates.cjs，另起免费服跑 share.cjs。分享检查按 S1 验证空白账号，用 OpenCV 核对原图和压缩图二维码，需 Python、opencv-python 及 Playwright。未操作真实订阅、真机或实体打印机。
+- Chromium/WebKit 在 320、390 超大字下验证换闰月、重选、保存与刷新。20 个工具均返回结果。6 类日课模板 × 家用/专业 × 两种引擎共 24 组横竖排通过。专题页 117 项加目录，简繁各在 320、375、1280 检查，末次扫描 0 处。发布时以远端 SHA 和官网实际内容为准。
+- 最终验证 npm test -- --maxWorkers=7 --minWorkers=1，224 个测试文件、3636 项通过，手动生成基线的 1 项按设计跳过，进程退出码 0。长循环分批让出事件循环，避免 onTaskUpdate 超时，检查范围不变。npm run typecheck、npm run build、npm run build:site 通过。构建仍有大于 500 kB 的分包提示。
+
+## 2026-12-18 · 第八轮试用、三轮修复、两遍独立回归（集成分支 claude/round8，基于主线 c4674c8a；规则集 1.40.0）
+- 试用 76 人与问题汇总：docs/feedback/2026-12-18-第八轮-汇总.md；裁决 D-0035（含 2026-12-18 追加 R-YXJ-2D0-009）；修复与回归记录、待创始人定 15 条：docs/feedback/2026-12-18-第八轮-修复与回归.md。
+- 给界面账户的清单：docs/ui/R8-jiemian-qingdan.md。
+- 集成分支上一个已知提交 11fcfbef（fix3）；全量 vitest 3629 过，build、e2e 会员与免费 no-code-leak 过；iOS 首屏 25071bfb 108/108，最终版另跑。
+- 新：丧事日课；规则变化表 `server/data/rule-change.json`（build 核对）与分享链接签进 `r`；`AlmanacJudgedData` 加 `change`、`soon`、`few`、`smallWhy`（撕页）；`hourSay.ts` `noRec`、`xphFallback`。
+- 已知未做：典籍「出处」折叠里的卷数；e2e/pro-templates.cjs 竖排裁切（排版，交界面）；e2e flow/pro 免费版停在会员步骤（脚本按会员写；2026-12-19 claude/clock-e2e 已补免费分支）。
+
+## 2026-12-19 · 第八轮第二轮修复组 pick2（claude/r8b-pick2，基于 ee3661a2，后并入 claude/round8 7c8ec23f；规则集仍 1.40.0，目前仅本地）
+- 修的是独立回归 pick.md、share.md 要修清单里归选日子与服务器的几条，逐条见 CHANGELOG 本节；改前改后 Playwright 走查脚本在 scratchpad（不入库）。
+- pick#1 按创始人 2026-12-18 追加裁定：婚嫁只剩刑破害新人的时辰时日子不降等、时辰退一步列出（R-YXJ-2D0-009，`hourSay.ts` `xphFallback`），先做的 1.40.1 已撤回。
+- 新字段 `AlmanacJudgedData.few`（时段里能用的时辰只剩一两个，非交节日）只用于列表、最吉卡注一句，不进 cautions、不改先后。
+- 没做、待定见交付：非交节日只剩一两个能用时辰要不要也同级排后；安床同级都排后时（冲夫妻一方 vs 除夕）谁当首选。
+
 ## 2026-12-17 · 全站扫重复句和内部话（claude/say-sweep，基于主线 90a6f408）
 - PR #40（分享图改版＋断语四遍清理）已合（90a6f408），已上线（线上 index 里查到新说法）。
 - 本分支：全站 136 页展开后找同页重复与讲算法的话，逐条改，见 CHANGELOG 本节。显示层过滤仍只在 `src/domain/say.ts`；`RankCard` 三行现在也过 `sayLite`。
@@ -13,7 +112,7 @@
 - 第八批（2026-12-18，等级不变）：两份通读清单逐条改说法、排版、官网重复句，见 CHANGELOG 同日一节。
 - 第九批（2026-12-18，规则集 **1.39.0**，D-0034、R-YXJ-2C0-001）：第八批留下的四处逐条对原书改完——受封授职补算《玉匣记》原文所忌的黑道、受死、休废、灭没（2025–2028 综合等级 153 天变，只会变差）；送亲按新娘出生年（几部书一致，按今年太岁是误会）；成服按《协纪》卷三十五「入殓、成服各有礼制，不问阴阳」、旧时过世后第三天前后；燃气灶写明出自《剋择讲义》注解本。另把两份通读清单里跳过、存疑的逐条做完（今日页、选日子、推算、典籍、日课单打印跨页），见 CHANGELOG 同日第九批。没做：《解梦大全》928 条释义里的碎句（数据整理，量大，另做）；iOS 包没重打（原生壳读线上服务器，服务器说法要部署后才变）。
 - 动工「稍差」：《协纪》卷三十三修造逢年克不能制，所以页面不再说「能化解」；要不要另做化解说明，需创始人定。
-- 还没做：「各书怎么说」折叠里的「合算一票」是讲各书怎么合看的，保留；时辰钟点在选日子／房子朝向写「07–09点」、推算其他页写「7–9 点」，两种写法没统一（牵涉服务器时辰数据和多处测试，单独做）。
+- 还没做：「各书怎么说」折叠里的「合算一票」是讲各书怎么合看的，保留；时辰钟点在选日子／房子朝向写「07–09点」、推算其他页写「7–9 点」，两种写法没统一（牵涉服务器时辰数据和多处测试，单独做；2026-12-19 claude/clock-e2e 已统一成「7–9 点」，服务器那边第三批其实已改好）。
 
 ## 2026-12-17 · 分享图、分享落地页改版（claude/share-look，基于主线 753b51d）
 - PR #39 已合（753b51d）、官网 PR #24 已合，均已上线。
@@ -408,6 +507,11 @@
 
 | 会话 | 范围 | 基线 |
 |---|---|---|
+| 黄历第十一轮 dev/huangli-pick-11-20261219 | 选日首帧、快网及福州联通跟进 | f996748 |
+| 黄历第十轮 dev/huangli-pick-10-20261219 | 选日历首屏、断网与福州联通复核 | 8822ed9 |
+| 黄历第九轮 dev/huangli-pick-9-20261219 | 选日首屏、交互与线路复核 | 6e9968a |
+| 黄历第八轮 dev/huangli-pick-8-20261219 | 地区访问、弱网恢复和选日首屏 | 2d57d18 |
+| 黄历第七轮 dev/huangli-mainland-7-20261219 | 公开专题、月历与大陆访问复测 | 2d92839 |
 | 六壬大全逐卷研读进知识库 | B045 | 9c9c189 |
 | 奇门两部与道门定制逐章研读 | B046、B047、B055 | 9c9c189 |
 | 臞仙720格录入与淮南子簠簋整理 | B079、B026、B072 | 9c9c189 |

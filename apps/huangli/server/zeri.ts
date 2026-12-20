@@ -24,7 +24,7 @@ const doLabel = (e: EventId) => (e === 'manyue' ? '办满月酒' : e === 'bairi'
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const wk = (d: string) => `周${WEEK[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 const ym = (m: string) => `${m.slice(0, 4)}年${Number(m.slice(5))}月`;
-const nextMonth = (m: string) => {
+export const nextMonth = (m: string) => {
   const [y, n] = m.split('-').map(Number);
   return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`;
 };
@@ -33,20 +33,34 @@ export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).
 const tierCls = (t: ZongTier) => (t === '上吉' || t === '次吉' ? 'ji' : t === '平' ? 'ping' : 'xiong');
 const seal = (t: ZongTier) => `<b class="seal ${tierCls(t)}">${t}</b>`;
 /** 段尾不留单字（同 App 的 tidy）：每段、每项、每个链接最后四个字连在一起不拆行；先跑 320、375 宽全页扫过。 */
-const tails = (html: string) => html.replace(/([^<>]{4})(<\/(?:p|li|a|span)>)/g, (m, t: string, end: string) => (/[一-鿿]/.test(t) ? `<span class="nw">${t}</span>${end}` : m));
+// 目录按钮、等级图例本身不换行。不要把最后四个字包成独立的 flex 子项。
+const tails = (html: string) => html.replace(/<nav class="jump"[^>]*>.*?<\/nav>|<p class="legend">.*?<\/p>|([^<>]{4})(<\/(?:p|li|a|span)>)/g,
+  (m, t: string | undefined, end: string) => (t && /[一-鿿]/.test(t) ? `<span class="nw">${t}</span>${end}` : m));
 const pickUrl = (e: EventId, m?: string) => `${APP}#/pick?e=${e}${m ? `&m=${m}` : ''}`;
 
+export type TopicPreview = {
+  day: { tier: ZongTier; none?: true };
+  months: ReturnType<typeof teaserOf>[];
+};
+export const topicEvents = SHOWN.map(e => e.id).filter(id => id !== 'jiaqu');
 export type ZeriPage = { status: number; html: string };
 
 /** 路径是 /zeri、/zeri/、/zeri/<事>（Worker 去掉了 /huangli 前缀）；/zeri/sitemap.xml 另回 XML。 */
-export function zeriPage(path: string, hant: boolean, now = new Date()): ZeriPage {
+export function zeriPage(path: string, hant: boolean, now = new Date(), preview?: TopicPreview): ZeriPage {
   const id = path.replace(/^\/zeri\/?/, '').replace(/\/$/, '');
   const today = beijingToday(now);
   if (!id) return { status: 200, html: page(indexBody(), indexMeta(), '', hant) };
   const ev = SHOWN.find((e) => e.id === id)?.id;
   if (!ev) return { status: 404, html: page(notFoundBody(), { title: '没有这件事 · 问卦•黄历', desc: '这件事不在选日子的列表里。', canon: `${BASE}/` }, '', hant, true) };
-  const { body, meta } = eventPage(ev, today);
-  return { status: 200, html: page(body, meta, ev, hant) };
+  try {
+    const { body, meta } = eventPage(ev, today, preview);
+    return { status: 200, html: page(body, meta, ev, hant) };
+  } catch (error) {
+    console.error('zeri render failed', ev, today, error);
+    const name = esc(labelOf(ev));
+    const body = `<h1>${name}</h1><section class="card"><p>暂时没能算出这几个月的日子，请稍后重试。</p><p><a class="btn" href="${BASE}/${ev}">重试</a></p><p><a href="${pickUrl(ev)}">进入黄历查看${name}的日子 ›</a></p></section>`;
+    return { status: 503, html: page(body, { title: `${name} · 问卦•黄历`, desc: '暂时无法计算', canon: `${BASE}/${ev}` }, ev, hant, true) };
+  }
 }
 
 export function zeriSitemap(): string {
@@ -59,7 +73,7 @@ const alt = (u: string): [string, string][] => [['zh-Hans', u], ['zh-Hant', `${u
 
 type Meta = { title: string; desc: string; canon: string };
 
-function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
+function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: string; meta: Meta } {
   const name = labelOf(ev);
   const doing = doLabel(ev);
   const months = [today.slice(0, 7), nextMonth(today.slice(0, 7)), nextMonth(nextMonth(today.slice(0, 7)))];
@@ -68,17 +82,18 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
   let desc = `${name}挑日子：七部择日古书合看，免费看每月最好的一天。`;
   const parts: string[] = [];
   if (couple) {
-    parts.push(`<section class="card"><h2>结婚要先选两位新人的生肖</h2><p>婚期要按新娘、新郎两个人的生肖一起看，冲到任何一方的日子都要避开。到黄历里选上两人的生肖，免费就能看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
-    desc = '结婚挑日子要看两位新人的生肖。选上两人的生肖，免费看每月最好的一天；七部择日古书合看，每天写明理由。';
+    parts.push(`<section class="card"><h2>建议填两位新人的生肖</h2><p>只知道一方的生肖也能先看，结果只按这一方算。选上两人的生肖，就能同时避开冲到新娘或新郎的日子，免费看每个月最好的一天。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
+    desc = '结婚挑日子可以先填一方生肖，建议填双方。免费看每月最好的一天；七部择日古书合看，每天写明理由。';
   } else {
-    const t = oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
+    const t = preview?.day ?? oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
     if (t) {
       const good = !t.none && (t.tier === '上吉' || t.tier === '次吉');
-      const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}；下面有更好的日子，先用更好的` : `不宜${doing}，请另挑日子`;
+      const say = t.none ? `这天没有合适的时辰，${doing}请另挑日子` : good ? `宜${doing}` : t.tier === '平' ? `可以${doing}，也可以看看下面的候选日` : `不宜${doing}，请另挑日子`;
       parts.push(`<p class="today">今天（${md(today)}，${wk(today)}）${seal(t.none ? '平' : t.tier)}<span>${say}。</span></p>`);
     }
+    const previews = preview?.months ?? months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
     months.forEach((m, i) => {
-      const r = teaserOf(m, ev, undefined, i === 0 ? today : null);
+      const r = previews[i];
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
       if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
@@ -92,8 +107,10 @@ function eventPage(ev: EventId, today: string): { body: string; meta: Meta } {
         if (r.best.wg?.length) lines.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span></p>`);
         if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}）${r.top ? `，好日子 ${r.top} 天` : ''}。七部择日古书合看，免费看每月最好的一天。`;
-      } else if (r.year) {
-        lines.push(`<p>这个月没有宜${doing}的日子。${r.year.firstTop ? `往后一年里，最近的好日子在 <b class="nw">${ym(r.year.firstTop)}</b>。` : r.year.first ? `往后一年里只有可以考虑的日子，最近的在 <span class="nw">${ym(r.year.first)}</span>。` : '往后一年里也没有。'}</p>`);
+      } else {
+        const next = previews.slice(i + 1).find((p) => p.top) ?? previews.slice(i + 1).find((p) => p.best);
+        const more = next?.best ? `${ym(next.best.date.slice(0, 7))}有${next.top ? '好日子' : '可以考虑的日子'}。` : '可到黄历里查看后面的月份。';
+        lines.push(`<p>这个月没有宜${doing}的日子。${more}</p>`);
       }
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
@@ -169,7 +186,7 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:site_name" content="Wengua Labs">
 <meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.desc)}">
-<meta property="og:url" content="${SITE}${self}">
+<meta property="og:url" content="${SITE}${self}${hant ? '?lang=zh-Hant' : ''}">
 <meta property="og:image" content="${SITE}/huangli/img/og.png">
 <meta name="theme-color" content="#f4ecd6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
@@ -200,9 +217,8 @@ const LEGEND = `<p class="legend"><span>${seal('上吉')}${seal('次吉')}好日
 
 // 配色、字体照官网介绍页（site/huangli/index.html）：纸黄底、墨黑字，绿只给吉、红只给凶；跟随系统深浅色。
 const CSS = `
-@font-face{font-family:'WenguaSerifHeading';src:url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:'WenguaSerif';src:url('/fonts/wengua-serif-body.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'WenguaDotHeading';src:url('/fonts/wengua-dot-heading.woff2') format('woff2');font-weight:100 900;unicode-range:U+2022}
+@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-0d69a335.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:'WenguaDotHeading';src:url('/fonts/wengua-dot-heading.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
 :root{--xuan:#f4ecd6;--card:#fbf6e8;--mo:#1f1c17;--mo-2:#4a453c;--mo-3:#6e675b;--rule:rgba(31,28,23,.12);--ji:#276a3f;--xiong:#b8261a;--jin:#7a5a22;--on:#f4ecd6;
 --song:'WenguaDotHeading','WenguaSerifHeading','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;--body:'WenguaSerif','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;
 --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Segoe UI','Microsoft YaHei',sans-serif}
@@ -214,10 +230,10 @@ a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--jin);outline-offset:2px;border-radius:4px}
 .in,main{max-width:720px;margin:0 auto;padding:0 16px}
 .sn{border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--xuan);z-index:1}
-.sn .in{display:flex;align-items:center;gap:12px;min-height:56px}
+.sn .in{display:flex;align-items:center;gap:12px;min-height:56px;padding-top:env(safe-area-inset-top,0px)}
 .brand{font:600 18px/1 var(--song);text-decoration:none;margin-right:auto}
-.lang{font-size:15px;color:var(--mo-2);min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
-.go{background:var(--mo);color:var(--on);text-decoration:none;border-radius:10px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;font-size:15px}
+.lang{font-size:15px;color:var(--mo-2);min-height:44px;display:inline-flex;align-items:center;padding:0 6px;justify-content:center;min-width:44px}
+.go{background:var(--mo);color:var(--on);text-decoration:none;border-radius:10px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
 .crumb{font-size:14px;color:var(--mo-3);margin:20px 0 8px}
 .crumb a{color:var(--mo-2)}
 h1{font:600 30px/1.3 var(--song);margin:0 0 8px}
@@ -237,9 +253,9 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .legend .seal{margin:0;padding:4px 6px;font-size:13px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
+.jump a{display:inline-flex;white-space:nowrap;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
 .jump a:hover{border-color:var(--mo-3)}
-[id^=g]{scroll-margin-top:64px}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
 .nw{white-space:nowrap}
 .best .d,.card .d{font:600 18px var(--song)}
 .best small{display:block;font-size:14px;color:var(--mo-3)}
@@ -256,7 +272,7 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .plain .events li{margin:0}
 .events a{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--rule);text-decoration:none}
 .events a::after{content:'›';color:var(--mo-3)}
-.events .nm{font:600 17px/1.5 var(--song)}
+.events .nm{font:600 17px/1.5 var(--song);text-wrap:balance}
 .events .desc{color:var(--mo-3);font-size:15px;line-height:1.6}
 .events a:hover{background:var(--card)}
 .events a:hover .nm{text-decoration:underline}
@@ -266,5 +282,9 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .btn{display:inline-block;padding:12px 18px;line-height:24px;border-radius:10px;background:var(--mo);color:var(--on);text-decoration:none;font-weight:600}
 footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px 0 40px;font-size:14px;color:var(--mo-3)}
 footer p{margin:0 0 6px}
+footer a,.crumb a{display:inline-block;line-height:44px}
+footer a{padding:0 2px}
+@media (max-width:359px){.sn .in{gap:6px}.go{padding:0 10px}.card{padding-inline:14px}}
+@media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:720px){h1{font-size:36px}}
 `;

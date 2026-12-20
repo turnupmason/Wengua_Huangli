@@ -116,7 +116,7 @@ html.acct-open { overflow: hidden; }
 .acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); }
 .acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--ji); font-weight: 700; }
 
-.acct-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.acct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .acct-plan {
   position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 14px; border: 1.5px solid var(--rule-2);
   background: var(--leaf); color: var(--mo); text-align: left; cursor: pointer;
@@ -132,7 +132,7 @@ html.acct-open { overflow: hidden; }
 @media (max-width: 340px) { .acct-plans { grid-template-columns: 1fr; } }
 
 .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.acct-ghost, .acct-danger { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.acct-ghost, .acct-danger { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .acct-ghost:hover { border-color: var(--mo-3); }
 .acct-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .acct-legal { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); }
@@ -142,3 +142,21 @@ html.acct-open { overflow: hidden; }
 /* 回官网：账号页底部（第三轮 L-11） */
 .acct-site { margin: 14px 0 0; text-align: center; }
 .acct-site a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--mo-2); font-size: var(--fs-sm); }
+
+/* 小屏、长邮箱、当地币种与放大字号不撑出账号面板。 */
+.acct-me, .acct-who > div, .acct-plan { min-width: 0; overflow-wrap: anywhere; }
+.acct-plans { row-gap: 20px; }
+.acct-plan { grid-template-columns: minmax(0, 1fr); }
+.acct-plan-price { max-width: 100%; }
+.acct-badge { flex-shrink: 0; }
+.acct-help { margin-top: 12px; border-block: 1px solid var(--rule); font-size: var(--fs-sm); }
+.acct-help summary { padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); }
+.acct-help p { margin: 0 0 10px !important; }
+.acct-help a { display: inline-block; max-width: 100%; color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
+.acct-help .acct-email { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: var(--fs-sm); }
+.acct-pending .acct-link { text-align: left; }
+.acct-body { overscroll-behavior: contain; }
+@media (max-width: 480px) {
+  html:is([data-fs='2'], [data-fs='3']) .acct-plans { grid-template-columns: minmax(0, 1fr); }
+  .acct { max-height: calc(100dvh - max(24px, env(safe-area-inset-top, 0px))); }
+}

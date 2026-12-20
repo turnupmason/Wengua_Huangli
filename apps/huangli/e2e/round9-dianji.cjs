@@ -20,8 +20,12 @@ async function run(label, engine, opts) {
   await page.goto(`${base}/#/dianji/search?q=${encodeURIComponent('入宅 先后')}`);
   await page.waitForSelector('#dj-total', { timeout: 30000 });
   const t = await page.evaluate(() => document.body.innerText);
-  ok(/这几个词不在同一句里，分开搜各有结果/.test(t) && /先后\s*、\s*入宅|入宅\s*、\s*先后/.test(t), 'J-03 建议说分开搜、两个词之间有顿号');
+  ok(/没查到同时含这些词的行，分开搜各有结果/.test(t) && /先后\s*、\s*入宅|入宅\s*、\s*先后/.test(t), 'J-03 建议说分开搜、两个词之间有顿号');
   ok(!(await over()), 'J-03 无横向溢出');
+  for (const term of ['入宅', '先后']) {
+    const href = await page.getByRole('link', { name: '改搜「' + term + '」' }).getAttribute('href', { timeout: 5000 });
+    ok(new URLSearchParams(href.split('?')[1]).get('q') === term, 'J-03 改搜链接指向' + term);
+  }
 
   await page.goto(`${base}/#/dianji`);
   await page.waitForSelector('.dj-books', { timeout: 15000 });
@@ -56,8 +60,8 @@ async function run(label, engine, opts) {
   await page.goto(`${base}/#/pick`);
   await page.waitForSelector('.alm-search input');
   await page.fill('.alm-search input', '约会');
-  await page.waitForTimeout(300);
-  const f = await page.$eval('.alm-found', (e) => e.innerText);
+  // 搜索词典独立加载，等到真实结果出现再核对两个出口。
+  const f = await page.locator('.alm-found').innerText({ timeout: 10000 });
   ok(/今天宜不宜出门见人/.test(f) && /出行远行/.test(f), 'Q-01 搜「约会」给今日与出行两个出口');
   ok(!(await over()), 'Q-01 无横向溢出');
   ok(!errs.length, `无 pageerror${errs.length ? `：${errs.join(' | ')}` : ''}`);
