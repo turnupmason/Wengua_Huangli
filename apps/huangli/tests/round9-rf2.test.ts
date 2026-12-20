@@ -15,7 +15,6 @@ import { plainXz } from '../src/domain/plain';
 import { compareWith, fewTag, rankMonth } from '../src/domain/rank';
 import { say, sayLite } from '../src/domain/say';
 import { taishenPrefer } from '../src/domain/taishen';
-import { nearOrder } from '../src/domain/pro';
 import { noKao } from '../src/ui/common';
 
 const common = readFileSync(resolve(__dirname, '../src/ui/common.tsx'), 'utf8');
@@ -45,16 +44,16 @@ describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神
   });
 });
 
-describe('Q1：清明办喜事只在卡上提醒，不算俗忌、不排后（各项一致）', () => {
-  it('sujiDay 不认清明；鬼月、初一照认', () => {
-    expect(sujiDay(['民间习俗：清明是扫墓祭祖的日子，民间少办喜事（只提醒，等级不变）'])).toBe(false);
+describe('Q1：清明、法定假日不跨档，只同级排后、卡上提醒（D-0022 第 8 点、F06 B 照旧）', () => {
+  it('sujiDay 认清明（同级排后）；初一照认', () => {
+    expect(sujiDay(['民间习俗：清明是扫墓祭祖的日子，民间少办喜事（只提醒，等级不变）'])).toBe(true);
     expect(sujiDay(['民间习俗：正月初一（春节）一般不办喜事（只提醒，等级不变）'])).toBe(true);
   });
-  it('开业 2027-04-05 清明上吉：日课单按日期挑也排第一，不再让给次吉', () => {
-    const days = eventMonth('2027-04', 'kaiye').days as AlmanacJudgedData[];
-    const good = days.filter((x) => ['上吉', '次吉'].includes(x.zonghe!.tier) && x.date >= '2027-04-01');
-    expect(good.find((x) => x.date === '2027-04-05')!.zonghe!.tier).toBe('上吉');
-    expect(nearOrder(good, false, true, '2026-12-19')[0].date).toBe('2027-04-05');
+  it('开业 2027-04-05 清明：zonghe.jump 不含清明（不跨档），排序键第一项同级排后', () => {
+    const d = (eventMonth('2027-04', 'kaiye').days as AlmanacJudgedData[]).find((x) => x.date === '2027-04-05')!;
+    expect(d.cautions.some((c) => c.startsWith('民间习俗：清明'))).toBe(true);
+    expect(d.zonghe!.jump ?? []).toEqual([]);
+    expect(d.zonghe!.key[0]).toBeLessThan(0);
   });
 });
 

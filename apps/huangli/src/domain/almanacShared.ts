@@ -609,9 +609,9 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
- * D-0037 Q1（回归 rg1 Q1、rg2）：清明办喜事只在卡上提醒一句，不算俗忌、不排后（原来开业日课清明上吉排到次吉后面，安灶不让，各项不一）。
+ * D-0037 Q1：清明、法定假日只同级排后、卡上提醒一句，不进跨档（server jumpOf 的 JUMP_RE 不含清明；跨档只管赤狗、初一、元宵、除夕）。
  */
-export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(?!清明)|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
+export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
 export const guiyueDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：(七月十五|农历七月)/.test(c));
 /** 这天碰上的俗忌叫什么（fix14 K2：x20、x9、x3、k8、k14，月份说明不再一律写「如春节、鬼月」）；和 sujiDay 同一份认法。 */
