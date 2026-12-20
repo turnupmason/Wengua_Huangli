@@ -126,10 +126,10 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
   });
   it('不限《玉匣记》《鳌头》：只因《剋择讲义》俗忌降等的也说书名（2027-07-08 理发逢天瘟日），会员、免费、分享同一句', () => {
     const l = leafAnswer('2027-07-08');
-    expect(l.smallWhy?.titou).toEqual(['《剋择讲义》']);
+    expect(l.smallWhy?.titou).toEqual(['天瘟']); // 回归 rg3 z8-B2：《剋择讲义》俗忌压到凶的点出凶日名，和选日子结论同一主因
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
-    expect(sum).toMatch(/《剋择讲义》说这天不宜理发（不是月忌）/);
-    expect(todayShare(l).summary).toMatch(/《剋择讲义》说这天不宜理发/);
+    expect(sum).toMatch(/理发逢「天瘟」凶日，老书说不宜（不是月忌）/);
+    expect(todayShare(l).summary).toMatch(/理发逢「天瘟」凶日/);
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时

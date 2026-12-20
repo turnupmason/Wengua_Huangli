@@ -609,6 +609,7 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
+ * D-0037 Q1：清明、法定假日只同级排后、卡上提醒一句，不进跨档（server jumpOf 的 JUMP_RE 不含清明；跨档只管赤狗、初一、元宵、除夕）。
  */
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
@@ -663,12 +664,13 @@ export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
 /**
  * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。
- * 只管能用的日子（上吉、次吉、平）。zonghe.jump（服务器给的喜事俗忌）算 2。返回 [排序用的档, 是不是跨档的]。
+ * 只管能用的日子（上吉、次吉、平）。zonghe.jump（服务器给的喜事俗忌）算 2。返回 [排序用的档, 跨档的轻重 0/1/2]。
+ * 回归 rg2 v7-B1：同一档里胎神月（1）排在日胎神正在床（2）前面——否则上吉跨下来的日胎神日和次吉的胎神月日打平，又按真实等级把日胎神日排回第一。
  */
 export function sortTier(d: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, j = 0): [number, number] {
   const t = TIERS.indexOf(tierOf(d));
   const k = t <= 2 ? Math.max(j, d.zonghe?.jump?.length ? 2 : 0) : 0;
-  return !k ? [t, 0] : [k === 2 ? t + 1 : Math.max(t, Math.min(t + 1, 1)), 1];
+  return !k ? [t, 0] : [k === 2 ? t + 1 : Math.max(t, Math.min(t + 1, 1)), k];
 }
 /** 先比排序用的档，同档里不跨档的在前，再比真实等级。ja、jb：页面另算的跨档（家有孕妇的胎神，rank.ts compareWith）。 */
 export function compareTier(a: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, ja = 0, jb = 0): number {
@@ -680,7 +682,7 @@ export function compareTier(a: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, b: P
  * band：这一天在第几段（0 上吉次吉、1 平……）；flat：「平」那一段的编号（j＝1 的不挪进这一段）；late 段（> flat）不动。其余先后不变。
  */
 export function jumpBand<T>(xs: T[], band: (d: T) => number, jump: (d: T) => number, flat = 1): T[] {
-  const at = (d: T): [number, number] => { const b = band(d), k = b <= flat ? jump(d) : 0; return !k ? [b, 0] : [k === 2 ? b + 1 : Math.max(b, Math.min(b + 1, flat - 1)), 1]; };
+  const at = (d: T): [number, number] => { const b = band(d), k = b <= flat ? jump(d) : 0; return !k ? [b, 0] : [k === 2 ? b + 1 : Math.max(b, Math.min(b + 1, flat - 1)), k]; };
   return xs.map((d, i) => ({ d, i, r: at(d) })).sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i).map((x) => x.d);
 }
 /** D-0037 Q3：同级排后的书点名之忌（宴客赤口、「会客主破家」日、伏断、横天伏断；服务器 zongOf 放进 zonghe.back）。 */
