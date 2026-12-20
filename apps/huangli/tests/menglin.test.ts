@@ -70,6 +70,32 @@ describe('甘德图：按时令、日干支', () => {
     expect(matchGande(cells, '梦见竹叶满空飞', d).map((x) => x.id)).toEqual(['3']);
     expect(matchGande(cells, '梦见入怀', d)).toEqual([]);
   });
+  it('平常说法也对得上：字按次序、相隔不远；太阳、月亮、星星认作日、月、星', () => {
+    const c2: MenglinGande[] = [
+      { id: '4', b: '天日月星', c: '春季梦', t: '日　映水', g: '吉', y: '', at: '' },
+      { id: '5', b: '天日月星', c: '春季梦', t: '天　低黑', g: '', y: '丧事', at: '' },
+    ];
+    expect(matchGande(c2, '梦见太阳映在水里', d).map((x) => x.id)).toEqual(['4']);
+    expect(matchGande(c2, '梦见天很低很黑', d).map((x) => x.id)).toEqual(['5']);
+    // 隔得太远不算
+    expect(matchGande(c2, '梦见太阳映着远处很远很远的一片水', d)).toEqual([]);
+  });
+});
+
+describe('梦林玄解排序：主梦象优先、去世的亲人', () => {
+  const es = [
+    { t: '池中灶', k: ['池塘', '灶台', '水里'] },
+    { t: '虺蛇', k: ['蛇', '小蛇', '毒蛇'] },
+    { t: '上天见父母', k: ['上天', '父母', '去世的父母'] },
+    { t: '命子冠', k: ['给儿子戴帽', '父亲', '儿子'] },
+  ];
+  it('「蛇在水里」先列说蛇的，不先列只对上「水里」的', () => {
+    expect(matchMenglin(es, '梦见一条蛇在水里')[0].t).toBe('虺蛇');
+  });
+  it('「死去的父亲」「过世的妈妈」对上「去世的父母」', () => {
+    expect(matchMenglin(es, '梦见死去的父亲').map((e) => e.t)).toContain('上天见父母');
+    expect(matchMenglin(es, '梦见过世的妈妈来看我').map((e) => e.t)).toContain('上天见父母');
+  });
 });
 
 describe('B102 生成数据', () => {

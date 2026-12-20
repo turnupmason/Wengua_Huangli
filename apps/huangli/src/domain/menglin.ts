@@ -46,10 +46,18 @@ export function zhunVerdict(picked: MenglinCheck[]): string {
 export const MENGLIN_DATA = 'sources/data/B102-menglin-jiemeng.json';
 
 // 不是梦里东西的说法（「今天」不是梦见天，「手机」不是手）；地名等沿用《解梦大全》那边的表
-const ML_STOP = [...STOP, '今天', '昨天', '明天', '昨晚', '昨夜', '晚上', '白天', '天天', '每天', '那天', '几天', '前天', '后天', '一天', '半天', '天花板', '手机', '手表', '东西', '地方', '自己', '我们', '你们', '他们', '一个', '一只', '一条', '一些', '好像', '觉得', '感觉', '然后', '后来', '突然', '梦见', '梦到', '做梦', '一直', '发梦', '高铁', '飞机', '地铁'];
+// 「死去的」「过世的」这类说法在《周公解梦》那边整段盖掉（免得拆出「死」）；这本书有「去世的父母」这样的检索词，所以统一成「去世的」留着
+const ML_DEAD = /死去的|过世的|過世的|已故的|死了的|去世了的/g;
+const ML_STOP = [...STOP.filter((w) => !/^(死去的|去世的|过世的|已故的|已故)$/.test(w)), '今天', '昨天', '明天', '昨晚', '昨夜', '晚上', '白天', '天天', '每天', '那天', '几天', '前天', '后天', '一天', '半天', '天花板', '手机', '手表', '东西', '地方', '自己', '我们', '你们', '他们', '一个', '一只', '一条', '一些', '好像', '觉得', '感觉', '然后', '后来', '突然', '梦见', '梦到', '做梦', '一直', '发梦', '高铁', '飞机', '地铁'];
 
 /** 把停用的说法盖成空格，避免拆出单字。 */
-const blank = (q: string) => ML_STOP.slice().sort((a, b) => b.length - a.length).reduce((s, w) => (w && s.includes(w) ? s.split(w).join('　'.repeat(w.length)) : s), q.replace(/\s+/g, ''));
+const stop = (q: string) => ML_STOP.slice().sort((a, b) => b.length - a.length).reduce((s, w) => (w && s.includes(w) ? s.split(w).join('　'.repeat(w.length)) : s), q);
+/** 书里多说「父母」不分父、母：说到父亲、妈妈的，再附一份换成「父母」的，两份都去对。 */
+const blank = (q: string) => {
+  const n = q.replace(/\s+/g, '').replace(ML_DEAD, '去世的');
+  const p = n.replace(/父亲|母亲|爸爸|妈妈|老爸|老妈/g, '父母');
+  return stop(p === n ? n : n + '　' + p);
+};
 
 /** 一条对上了哪些检索词（长词盖住的短词不再算）。 */
 export function mlHitKeys(e: { k: string[] }, text: string): string[] {
@@ -67,7 +75,8 @@ export function matchMenglin<T extends { k: string[]; t: string }>(all: T[], q: 
   const scored = all
     .map((e) => {
       const keys = mlHitKeys(e, text);
-      const score = keys.reduce((s, k) => s + k.length * k.length + (k === e.k[0] ? 1 : 0), 0);
+      // 对上条目的主梦象（第一个检索词）加重：「蛇在水里」先列说蛇的，再列只对上「水里」这种场景词的
+      const score = keys.reduce((s, k) => s + k.length * k.length + (k === e.k[0] ? 4 : 0), 0);
       return { e, keys, score, long: keys.some((k) => k.length >= 2) };
     })
     .filter((x) => x.score > 0);
@@ -111,6 +120,23 @@ export function gandeOn(c: string, d: DreamDay): boolean {
 
 /** 在梦里找甘德图的格子：格中梦象「横行字　描述」两段都写到了才算；没有横行字的整句写到才算。只取当天时令、日干支对得上的。 */
 export function matchGande(all: MenglinGande[], q: string, d: DreamDay): MenglinGande[] {
-  const text = blank(q);
-  return all.filter((g) => gandeOn(g.c, d) && g.t.split('　').filter(Boolean).every((p) => text.includes(p)));
+  // 表里用一个字说天象（日、月、星），人们说「太阳」「月亮」「星星」
+  const text = blank(q).replace(/太阳/g, '日').replace(/月亮/g, '月').replace(/星星/g, '星');
+  return all.filter((g) => gandeOn(g.c, d) && g.t.split('　').filter(Boolean).every((p) => near(text, p)));
+}
+
+/** 两字以上的描述（「映水」「低黑」）：字按次序出现、相隔不远就算（「映在水里」「很低很黑」）；单字（横行的「天」「日」）要原样出现。 */
+function near(text: string, p: string): boolean {
+  if (p.length === 1) return text.includes(p);
+  for (let i = text.indexOf(p[0]); i >= 0; i = text.indexOf(p[0], i + 1)) {
+    let at = i;
+    let ok = true;
+    for (const c of p.slice(1)) {
+      const j = text.indexOf(c, at + 1);
+      if (j < 0 || j - at > 3) { ok = false; break; }
+      at = j;
+    }
+    if (ok) return true;
+  }
+  return false;
 }

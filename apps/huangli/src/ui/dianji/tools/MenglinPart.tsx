@@ -83,7 +83,7 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
       <ul className="dj-cards">
         {hits.map((z) => (
           <li key={z.id}>
-            <b>{tidy(z.t)}</b>{z.ch && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}
+            <b>{tidy(z.t)}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
             <p>{tidy(z.bh)}</p>
             <blockquote className="dj-yuan"><p>{tidy(z.y)}</p></blockquote>
           </li>

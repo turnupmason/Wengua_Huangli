@@ -158,7 +158,8 @@ function DreamTool() {
     const west = w ? `西方解梦：梦见${w.name}，${westKeep(w).replace(/[。；].*$/, '')}` : borrowed.has('情人') ? '西方解梦：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : '';
     // 免责只留一句：图片底部、复制文字末尾各自带；周公没有贴近的句子时只带「；」后西方那半句，不把「书里没有」带出去
     const mlLine = mlHits.map((e) => `《梦林玄解》「${e.t}」：${e.bh.split(/(?<=。)/)[0]}`).find((x) => !SCARY.test(x));
-    return [zgClose.length ? summary.replace(/，见下面/, '') : summary.split('；').slice(1).join('；'), mlLine, zg, west].filter((x): x is string => !!x);
+    // 和页面一致：《梦林玄解》在前，再《周公解梦》、西方
+    return [mlLine, zgClose.length ? summary.replace(/，见下面/, '') : summary.split('；').slice(1).join('；'), zg, west].filter((x): x is string => !!x);
   };
 
   // 第八轮 P4：梦见过世的亲人，凶句一律收起（zgHeavy）

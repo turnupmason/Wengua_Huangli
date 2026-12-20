@@ -3,7 +3,8 @@
 ## 2026-12-19 · 《梦林玄解》（B102）收书与解梦接入（claude/menglin-xuanjie，已合入当时的主线；PR 待创始人看，不合并）
 - 31 册 2495 页逐页录文、8821 条机读、5746 条白话全部完成；甘德图 3075 格按做梦那天显示。详细见 CHANGELOG 同日条与 `docs/sources/books/B102.md`。
 - 要人看的：`docs/sources/books/B102/bh/v*-疑.md`（白话拿不准的条目，典故人物多凭常识写，没逐条查史书）；`books/B102/抽查50.md`（随机 50 条对图结果）。
-- 没做：浏览器里实际点解梦页（本会话加开发服务器配置被拒）；`topic-previews` 4 条在 Node 26 本机失败，主线同样失败，需在 Node 22 上复跑确认。
+- 浏览器已走查（创始人在 launch.json 加了 `menglin` 配置，端口 5251），修了排序、去世亲人、甘德图对格、复制文字次序等，见 CHANGELOG。
+- 没做：`topic-previews` 4 条在 Node 26 本机失败，主线同样失败，需在 Node 22 上复跑确认。
 - 改了解梦页结构；另一会话 `claude/jiemeng-shuo` 在改《解梦大全》数据，合并时两边都保留。
 ## 2026-12-19 · 黄历第十三轮（dev/huangli-pick-13-20261219，基于 fbbd141，规则集仍为 1.40.1）
 - npm run build:site、Vitest 全量 3734 通过，跳过 1 个基线生成测试。新增 public-month 正文损坏、错月、短周和 400 处理。望日间距由 scripts/build-startup-calendar.ts 生成，1901–2100 年 2474 个望日与原算法逐个核对。
