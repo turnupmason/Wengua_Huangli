@@ -84,12 +84,12 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
   it('A04 k18：李建国一家 12/20 正冲王丽（以丈夫为主）——今日页和选日子同一轻重', async () => {
     const r = await page('2026-12-20', { jia: LI });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：以李建国为主，王丽当天留意/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」
+    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
     expect(t).not.toMatch(/王丽[^；]*古书说最要避开/);
   });
   it('A04 w5：以妻子为主，12/20 正冲丈夫只提醒；12/22 正冲妻子说清避开什么', async () => {
     let r = await page('2026-12-20', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：以妻子为主，丈夫当天留意/); // 第八轮 D6
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲妻子（丙子年生，属鼠）：妻子主事的大事另挑日子/); // 第八轮三 A3
@@ -127,7 +127,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('A01b：冲到夫妻一位的提醒一行说完', async () => {
     const SIS: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1994-08-08', nvBirth: '1996-03-03', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-11-20' }], elders: [{ name: '婆婆', year: 1970 }], pregnant: true };
     const r = await page('2026-12-22', { jia: SIS });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/今天冲姐姐（属鼠）；她去办的，点进去看。/) /* 第八轮 D1 */);
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/理发标的是通用等级；姐姐去办的，点「理发」选姐姐再看。/) /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
     expect(txt(r, '.today-often-tip')).not.toMatch(/现在标的是通用等级/);
   });
 });
@@ -146,7 +146,7 @@ describe('A26：断网一句', () => {
 describe('A05：宜栏下一件事只说一遍、件数一致', () => {
   it('k14「我们俩」12/11：合成一句后不再另说「对谁不太合适」，按我家另算不再列、不再数宜栏那几项', async () => {
     const r = await page('2026-12-11', { jia: LIANG });
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对「我们俩」来说/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对我们俩来说/) /* 第九轮 D5：套名不带引号 */, { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
     // 2026-12-16 创始人「两处都改」「没动的都必须处理好」：宜栏按我家只列吉的；通用宜里拿掉的在「按我家另算」一句点名，不另起一句
     await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/[^。]*等 \d+ 项就不太合适/), { timeout: 5000 });

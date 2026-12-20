@@ -282,7 +282,8 @@ export function App() {
       const y = history.state?.y;
       if (typeof y === 'number' && y > 0) {
         let tries = 0;
-        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
+        const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
+        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
         requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）

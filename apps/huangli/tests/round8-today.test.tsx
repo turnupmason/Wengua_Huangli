@@ -77,7 +77,7 @@ describe('D6、F21 冲不冲一句', () => {
 describe('D7 总评小事说法', () => {
   it('月忌日小事全不宜：说逢的是什么（月破），不说「另有原因」', () => {
     const all = { titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' } as const;
-    expect(smallSay(all, { yueji: true, why: '月破' })).toBe('小事也都不宜（逢月破，不是月忌）；真有病照常看医生');
+    expect(smallSay(all, { yueji: true, why: '月破' })).toBe('小事因为月破也不宜；真有病照常看医生'); // 第九轮 D3（z12-T4）：前半句已说「大事逢月忌别办」
     expect(smallSay(all, { yueji: true })).not.toMatch(/另有原因/);
   });
   it('杨公忌小事不宜：说是别的古书另说的', () => {

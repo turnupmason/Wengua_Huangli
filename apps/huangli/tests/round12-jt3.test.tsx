@@ -83,7 +83,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；真有病照常看医生/);
+        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }
@@ -100,6 +100,8 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     const r = await today('2027-02-05', { jia: WIFE });
     const s = sumOf(T(r, '.leaf-sum'));
     expect(s).toMatch(/宜/);
+    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，总评先说「今天冲妻子，没有特别宜妻子办的事」，不再举宜的事
+    if (/^今天冲妻子，没有特别宜妻子办的事/.test(s)) return;
     const ex = (/宜(.+?)(等)?；/.exec(s)?.[1] ?? '').split('、');
     expect(ex.length).toBeGreaterThan(0);
     for (const l of ex) {
@@ -191,7 +193,7 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
     expect(setWho(XZ)).toBe('小周');
     expect(setWho(XZ2)).toBe('你');
     expect(setWho({ single: true })).toBe('你');
-    expect(setWho({ name: '爸妈家' })).toBe('「爸妈家」');
+    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5：套名不带引号进句子
     expect(shareFam(XZ2)).toBe('我');
     expect(shareFam(XZ)).toBe('小周');
   });

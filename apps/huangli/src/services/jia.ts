@@ -69,7 +69,8 @@ const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
  * 页面上说「按谁看」：一家人写「『爸妈家』」（第四轮 B-02）；一个人和冲不冲、冲煞里点名的同一个叫法（jiaNames：填了称呼写称呼，没填写「你」），
  * 不再一会儿「小周」一会儿「你」、一会儿「你」一会儿「『我自己』」（第二次回归 rH 新 4）。
  */
-export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : j.name ? `「${j.name}」` : '你家');
+// 第九轮 D5（x13-R2、x19-T2、v4-T4、v5-T2、v14-T2）：套名不带引号进句子，自己那套（没起名、「我们家」「第 N 套」）叫「你家」——「对『我们家』来说」「已按『我们家』」读着怪
+export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : j.name);
 /** 选日子「已按你家的情况算」「你家大门朝北」里的「你家」（fix16 D-01）：替亲友开的一套写套名（「『姐姐家』」），自己那套（没起名、「我们家」「第 N 套」）仍叫「你家」。 */
 export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${j.name}」`);
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
@@ -190,7 +191,8 @@ export function moveForWho(d: Jia, wed: boolean): Jia {
 export function jiaNames(j: Jia): [string, string] {
   if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
-  return [j.nanName?.trim() || a, j.nvName?.trim() || b];
+  const al = j.alias && oneSide(j) ? j.alias : ''; // 只填了一方的客户那套（withAlias）
+  return [j.nanName?.trim() || (al && j.birth ? al : a), j.nvName?.trim() || (al && j.nvBirth ? al : b)];
 }
 /**
  * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
@@ -519,7 +521,9 @@ const NO_JIA: Jia = {};
 export function withAlias(s: JiaStore, i: number): Jia | undefined {
   const j = s.sets[i];
   const nm = j?.name?.trim() ?? '';
-  if (!j || !j.single || j.nanName?.trim() || isSelfSet(s, i) || !nm || autoName(nm) || /^第\d+套$/.test(nm)) return j;
+  // 第九轮 D7（k11-R1）：替客户开的已婚一套只填了一方、没填称呼，也按套名叫（「这位客户」），不叫「妻子」
+  const unnamed = j && (j.single ? !j.nanName?.trim() : oneSide(j) && !j.nanName?.trim() && !j.nvName?.trim());
+  if (!j || !unnamed || isSelfSet(s, i) || !nm || autoName(nm) || /^第\d+套$/.test(nm)) return j;
   return { ...j, alias: aliasOf(nm) };
 }
 /** 没填称呼时按套名怎么叫（第八轮 D15，k11、k22、m5：预设的「客户」「朋友」「子女」叫「这位客户」「这位朋友」「孩子」，不叫「客户」「子女」）。 */

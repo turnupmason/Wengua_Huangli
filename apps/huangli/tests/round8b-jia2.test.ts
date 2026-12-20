@@ -93,10 +93,10 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
   });
   it('没有按人另算的照旧', () => {
     expect(smallOwn({ titou: '凶' }, { titou: '凶' }, '阿凯')).toBeUndefined();
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜，不是月忌）；真有病照常看医生'); // 第八轮三 today#6
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说「大事逢月忌」，不再括号「不是月忌」
   });
   it('页面总评、今日分享同一份', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/own: event === 'all' && zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/);
+    expect(src('src/ui/common.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/); // 第九轮：选日子「不论办什么事」那一句也按同一份（和今日页同一句）
     expect(src('src/ui/TodayView.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tiers,/);
   });
 });
@@ -105,7 +105,7 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/common.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
-    expect(src('src/ui/TodayView.tsx')).toMatch(/还能用：\$\{clockSay\(\[still\.zhi\]\)\[0\]\.replace\('）'/);
+    expect(src('src/ui/TodayView.tsx')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行（原断言认 still 那一小行）
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
@@ -152,7 +152,7 @@ describe('today#12（y3-RB5）：没起名的一个人那套不叫「第4套」'
 
 describe('today#13（D3-3，伦敦 1/5 当地 14:10 交节）：交节落在白天的补一句', () => {
   it('当地白天交节的说「交节以后的几个时辰也都不好」；国内 22:10 交节的不说', () => {
-    expect(jieDayTail('北京时间22时10分（当地1月5日14时10分）交小寒：…', '2027-01-05')).toBe('（14点多交节，交节以后的几个时辰也都不好）');
+    expect(jieDayTail('北京时间22时10分（当地1月5日14时10分）交小寒：…', '2027-01-05')).toBe('（14点多交节，交节以后的时辰对这几件也不合适）'); // 第九轮 D4（ios17-2、x17-B1）：下一行还推夜里亥时、海外巳时后段能用，不说「也都不好」
     expect(jieDayTail('北京时间22时10分交小寒：…', '2027-01-05')).toBe('');
     expect(jieDayTail('北京时间22时10分（当地1月5日6时10分）交小寒', '2027-01-05')).toBe('');
     expect(smallSay({ titou: '平' }, { night: ['titou'], jieTail: '（14点多交节，交节以后的几个时辰也都不好）' })).toMatch(/^理发白天没有能用的时辰（14点多交节/);
