@@ -2,7 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
-import { full } from '../domain/startupCalendar.json';
+import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { sayPage, tidy } from './tidy';
@@ -15,11 +15,10 @@ import { taishenWarn, youshenPreg } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
 import { KAOSHI_LEAD, YANKE_FEST, folkFixedOf, folkFixedSay, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
-import { openAccount } from './AccountSheet';
+import { openAccount } from './AccountFrame';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
-import { searchEvents } from '../domain/eventSearch';
 import { say } from '../domain/say';
 import { GLOSS, isSang, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, bigJiHead, yiNone, festLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { hourLead, hourWhy, jieClock, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
@@ -33,7 +32,6 @@ let jjLoad: Promise<void> | null = null;
  * 撕页上初一、十五、望日的小字（第四轮 H-17）。2026-12-15：望日按天文月圆那天（D-0028 Q49，与判定同一套月相，北京日期），
  * 原来十五一律写「十五（望日）」，2025–2028 年 49 次望只有 19 次在十五。
  */
-const fullMoonDays = new Set(full);
 export const ldayOf = (date: string, lunarLabel: string): string => {
   const wang = fullMoonDays.has(Date.parse(date) / 86400000);
   if (/初一$/.test(lunarLabel)) return '初一';
@@ -96,7 +94,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [failed]);
   useEffect(() => {
     if (key === null) {
-      setState({ key: null, data: null, error: null, dk: null });
+      // 首次挂载时没有查询任务，保持原引用，避免整页为一组空查询再渲染一次。
+      if (state.key !== null) setState({ key: null, data: null, error: null, dk: null });
       return;
     }
     let live = true;
@@ -238,24 +237,44 @@ export function FoldEnd({ label = '收起', onClose }: { label?: string; onClose
   );
 }
 
+// 搜索词典只在聚焦或输入时加载。网络出错仍能按分组选事，已输入的字保留在原框内。
+const loadSearch = () => import('../domain/eventSearch');
+
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search, marked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
   const [q, setQ] = useState('');
   const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
-  const found = search && q.trim() ? searchEvents(q) : null;
+  const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();
+  const [failed, setFailed] = useState(false);
+  const searching = !collapsed && !!search && !!q.trim();
+  useEffect(() => {
+    if (!searching || dictionary) return;
+    let live = true;
+    const tryLoad = () => {
+      setFailed(false);
+      void loadSearch().then((d) => { if (live) setDictionary(d); }, () => { if (live) setFailed(true); });
+    };
+    tryLoad();
+    window.addEventListener('online', tryLoad);
+    return () => { live = false; window.removeEventListener('online', tryLoad); };
+  }, [searching, dictionary]);
+  // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
+  if (collapsed) return null;
+  const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   return (
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {found ? (
+      {searching && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以直接从下面的分组选择。</p>}
+      {searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
@@ -614,7 +633,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
             {(() => {
               if (awaitingEvent) {
                 return awaitingEvent === 'pending' ? (
-                  <p className="alm-state" role="status">{tidy(["正在查询", eventLabel(event), "的当日结果…"])}</p>
+                  <p key="waiting" className="alm-state leaf-event-wait" role="status">{tidy(["正在查询", eventLabel(event), "的当日结果…"])}</p>
                 ) : (
                   <p className="alm-state is-error" role="alert">暂时查不到{eventLabel(event)}的当日结果。下面仅列通用宜忌。<button type="button" onClick={awaitingEvent}>重试</button></p>
                 );
@@ -1436,6 +1455,21 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
 }
 
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
+// 分包连接一直挂起时，入口骨架已经移除，原有的加载失败处理也不会触发。
+// 保留原请求，迟到的响应仍能直接打开。只有用户主动重试才刷新当前地址。
+export function Opening({ name }: { name: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <p className="alm-state" role="status">
+      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>刷新重试</button></> : tidy(`正在打开${name}…`)}
+    </p>
+  );
+}
+
 /** retry：重新取这一块（lazyRetry 给）；auto：断网时没取到的，现在已连上网就自动再取一次。 */
 export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean }) {
   // 网络回来自动再试（第四轮 M-07：选日子会自动，推算、典籍要手点）
@@ -1469,11 +1503,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
       load().then(
         (c) => ({ default: (ready = c) }),
         () => {
-          // 断网时没取到的，连上网再取这一块；连上网再取还失败（它依赖的块断网时也失败过，浏览器记着），整页重载一次；
-          // 联网时就没取到的，「重试」整页重载
+          // 无论断网还是单个文件中断，都先只重取分包，保留已下载的日签和当前页面。
+          // 浏览器若记住了失败的依赖，联网重取仍失败才重新打开当前地址。
           const off = !navigator.onLine;
           if (!off && soft) reload();
-          return { default: (() => <ChunkFailed retry={off ? again : reload} auto={off} />) as ComponentType<P> };
+          return { default: (() => <ChunkFailed retry={again} auto={off} />) as ComponentType<P> };
         },
       ),
     );

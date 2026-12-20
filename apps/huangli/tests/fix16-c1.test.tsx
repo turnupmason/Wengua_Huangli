@@ -2,6 +2,7 @@
  * 第七轮修复后回归（fix16 C1，日课单：婚嫁、宝宝、建房安葬）。资料一律虚构。
  * 不改等级、不改规则集：只改日课单的排序口径（同已定的俗忌排后）、说法与单子上印的内容。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
@@ -90,7 +91,7 @@ describe('C1-08：孤辰、寡宿说清是哪一个（选日子、日课单同�
     expect(src('domain/share.ts')).toContain('guSuName(z)');
     // 第八轮 F12（D-0035 b）：日课单六十女、孤辰寡宿的「时辰勿取」合成一句白话，不再列名目（选日子、分享照旧用 guSuName）
     expect(src('ui/ProView.tsx')).not.toContain('guSuName(z)');
-    expect(src('ui/PickView.tsx')).not.toContain('新娘本命的孤辰寡宿');
+    expect(pickSource).not.toContain('新娘本命的孤辰寡宿');
   });
 });
 

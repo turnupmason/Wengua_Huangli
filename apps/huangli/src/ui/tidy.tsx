@@ -14,8 +14,20 @@ let pageCut: ((t: string) => string) | null = null;
 export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
 /** 这一页两位的叫法（第九轮 K1：婚嫁按「我家」名字，没填或替别人看叫新郎、新娘；别的事按「我家」称呼）：在 sayLite 之后换，say 写死的「和新娘的出生年」也换得到。同 pageCut，PickView 设、卸载时清。 */
 let pageWho: WhoWords | undefined;
-export const setPageWho = (w: WhoWords | undefined) => { pageWho = w; };
-const say1 = (t: string) => whoSay(sayLite(pageCut ? pageCut(t) : t), pageWho);
+// 日期和会员状态先后到达时，固定短句会重复走整套文案规则。
+// 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句；叫法一换就清（结果里已换过叫法）。
+const shortLines = new Map<string, string>();
+export const setPageWho = (w: WhoWords | undefined) => { pageWho = w; shortLines.clear(); };
+function say1(t: string) {
+  const line = pageCut ? pageCut(t) : t;
+  if (line.length > 64) return whoSay(sayLite(line), pageWho);
+  const hit = shortLines.get(line);
+  if (hit !== undefined) return hit;
+  const result = whoSay(sayLite(line), pageWho);
+  if (shortLines.size >= 96) shortLines.clear();
+  shortLines.set(line, result);
+  return result;
+}
 /** 不经 tidy 直接放进页面的整句（最吉卡）也过同一道：sayLite＋这一页的缩写和叫法。 */
 export const sayPage = say1;
 

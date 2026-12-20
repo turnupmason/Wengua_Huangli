@@ -60,8 +60,8 @@ async function run(label, engine, opts) {
   await page.goto(`${base}/#/pick`);
   await page.waitForSelector('.alm-search input');
   await page.fill('.alm-search input', '约会');
-  await page.waitForTimeout(300);
-  const f = await page.$eval('.alm-found', (e) => e.innerText);
+  // 搜索词典独立加载，等到真实结果出现再核对两个出口。
+  const f = await page.locator('.alm-found').innerText({ timeout: 10000 });
   ok(/今天宜不宜出门见人/.test(f) && /出行远行/.test(f), 'Q-01 搜「约会」给今日与出行两个出口');
   ok(!(await over()), 'Q-01 无横向溢出');
   ok(!errs.length, `无 pageerror${errs.length ? `：${errs.join(' | ')}` : ''}`);

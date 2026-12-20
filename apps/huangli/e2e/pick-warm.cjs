@@ -1,0 +1,99 @@
+// node e2e/pick-warm.cjs http://127.0.0.1:53083/huangli/app/ （官网构建，带本地 API）
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const base = new URL(process.argv[2]);
+if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本地测试');
+const options = { viewport: { width: 375, height: 812 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block' };
+const pick = /\/PickView-.*\.js$/;
+const month = /\/month-.*\.json$|\/almanac\/month$/;
+const detail = /\/DayDetail-.*\.js$/;
+const dictionary = /\/eventSearch-.*\.js$/;
+async function test(engine) {
+  const browser = await engine.launch();
+  try {
+    for (const net of ['4g', '3g', '2g', 'slow-2g', 'saveData']) {
+      const p = await browser.newPage(options);
+      const requests = [];
+      p.on('request', r => requests.push(new URL(r.url()).pathname));
+      await p.addInitScript(type => Object.defineProperty(navigator, 'connection', {
+        configurable: true, value: { saveData: type === 'saveData', effectiveType: type },
+      }), net);
+      // 有意暂扣今天的公开日签，在首屏还没准备好时不准预取选日脚本或下一个月。
+      let release;
+      const hold = new Promise(resolve => { release = resolve; });
+      await p.route('**/daily/*/2027-01-05.json', async route => {
+        await hold;
+        await route.continue().catch(() => {});
+      });
+      await p.goto(base + '#/today?d=2027-01-05', { waitUntil: 'domcontentloaded' });
+      await p.locator('.today-page').first().waitFor();
+      try {
+        assert(requests.some(u => u.endsWith('/2027-01-05.json')));
+        assert(!requests.some(u => pick.test(u) || month.test(u)), '日签未到，选日预取不得抢带宽');
+      } finally {
+        release();
+      }
+      await p.locator('.today-hours').first().waitFor();
+      await p.waitForTimeout(1250);
+      const count = re => requests.filter(u => re.test(u)).length;
+      const warm = net === '4g' || net === '3g';
+      assert.equal(count(pick), Number(warm), net);
+      assert.equal(count(month), Number(warm), net);
+      assert.equal(count(detail), Number(net === '4g'), '仅普通网络提前准备详情');
+      if (net !== '4g') {
+        assert.equal(count(/\/api\/almanac\/(day|ziliao)$/), 0, '慢网不抢取邻近日签和时辰');
+        assert.equal(count(/\/DianjiView-.*\.js$/), 0, '慢网不抢取典籍');
+      }
+      await p.locator('a[href="#/pick"]:visible').last().click();
+      await p.locator('.alm-cell[aria-current="date"]').waitFor();
+      assert.equal(count(pick), 1);
+      assert.equal(count(month), 1);
+      await p.locator('.alm-side .alm-basis').first().waitFor();
+      assert.equal(count(detail), 1, '切页后复用详情模块');
+      assert.equal(count(dictionary), 0);
+      await p.close();
+      console.log(engine.name(), net, '首屏后预取、进入去重通过');
+    }
+    for (const fail of [false, true]) {
+      const p = await browser.newPage(options);
+      const errors = [];
+      p.on('pageerror', e => errors.push(e.message));
+      let release;
+      const hold = new Promise(ok => { release = ok; });
+      let down = fail;
+      await p.route('**/assets/eventSearch-*.js', async route => {
+        await hold;
+        await (down ? route.abort() : route.continue());
+      });
+      await p.goto(base + '#/pick?m=2027-01');
+      const box = p.locator('.alm-search input:visible').first();
+      await box.fill('约会');
+      await p.getByText('正在查找事项…').waitFor();
+      await p.locator('.alm-search button:visible').first().click();
+      assert.equal(await box.inputValue(), '');
+      await box.fill('搬家');
+      await box.fill('約會');
+      release();
+      if (fail) {
+        await p.getByText(/搜索暂时不可用/).waitFor();
+        assert.equal(await box.inputValue(), '約會');
+        await p.locator('.alm-groups:visible button').last().click();
+        down = false;
+        await p.context().setOffline(true);
+        await p.context().setOffline(false);
+        await p.locator('.alm-found a[href="#/today"]').waitFor();
+        assert.equal(await box.inputValue(), '約會');
+      } else {
+        await p.locator('.alm-found a[href="#/today"]').waitFor();
+        assert.equal(await p.locator('.alm-hit button').count(), 1);
+        await p.locator('.alm-hit button').click();
+        await p.waitForFunction(() => location.hash.includes('e=chuxing'));
+      }
+      assert.deepEqual(errors, []);
+      await p.close();
+      console.log(engine.name(), fail ? '无词典仍能分组选择' : '慢速词典、清空、连续输入、繁体选择通过');
+    }
+  } finally { await browser.close(); }
+}
+(async () => { for (const engine of [chromium, webkit]) await test(engine); })()
+  .catch(e => { console.error(e); process.exitCode = 1; });

@@ -6,6 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
+import { backgroundDelay } from './startup';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
@@ -33,7 +34,8 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;
   if (!p) {
     p = load();
-    p.catch(() => cache.delete(key));
+    // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
+    p.catch(() => { if (cache.get(key) === p) cache.delete(key); });
     cache.set(key, p);
     if (cache.size > 400) cache.delete(cache.keys().next().value!);
   }
@@ -78,7 +80,52 @@ async function failOf(res: Response): Promise<Error> {
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
 }
 
+// AbortSignal 负责停止传输，独立的计时器负责让调用方结束等待（包括正文读取器忽略取消的情况）。
+async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('calendar timeout'));
+      controller.abort();
+    }, ms);
+  });
+  try {
+    return await Promise.race([read(controller.signal), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
+// once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
+async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    let httpError = false;
+    const read = async (signal: AbortSignal) => {
+      const res = await fetch(apiBase() + path, {
+        ...init, signal, ...(attempt ? { cache: 'reload' as const } : {}),
+      });
+      if (!res.ok) {
+        httpError = true;
+        throw await failOf(res);
+      }
+      return (await res.json()) as T;
+    };
+    try {
+      return await boundedRead(5000, read);
+    } catch (error) {
+      if (httpError || attempt || offline()) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+    if (offline()) throw new Error('offline');
+  }
+}
+
 async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
+  if (!auth && (path.startsWith('/api/almanac/day?') || path.startsWith('/api/almanac/ziliao?'))) {
+    return readCalendar<T>(path, { priority });
+  }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
@@ -242,7 +289,8 @@ export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
  * 只在空闲时、联网时做，失败不管。
  */
 export function prefetchDays(dates: string[]) {
-  if (offline()) return;
+  const delay = backgroundDelay(400);
+  if (delay === null || offline()) return;
   let cancelled = false;
   const run = async () => {
     for (const d of dates) {
@@ -253,7 +301,7 @@ export function prefetchDays(dates: string[]) {
   const timer = setTimeout(() => {
     if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void run(), { timeout: 1500 });
     else void run();
-  }, 400);
+  }, delay);
   return () => { cancelled = true; clearTimeout(timer); };
 }
 /**
@@ -413,30 +461,42 @@ async function publicMonth(month: string) {
   const url = boot.__huangliMonthFiles?.[month];
   if (!url || !/^\d{4}-\d{2}$/.test(month)) return null;
   const early = boot.__huangliMonth;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3500);
   try {
     if (early?.month === month) delete boot.__huangliMonth;
-    const result: PublicMonth | null = early?.month === month ? await early.data :
-      await fetch(url, { signal: ctrl.signal, priority: 'high' }).then(r => r.ok ? r.json() : null);
+    const result = await boundedRead<PublicMonth | null>(3500, signal =>
+      early?.month === month ? early.data :
+        fetch(url, { signal, priority: 'high' }).then(r => r.ok ? r.json() : null));
     return readPublicMonth(month, result);
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 async function monthFromServer(month: string) {
   // 一次超时覆盖网络重试和读取正文，挂起后释放 once 的请求，允许用户再次点按。
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
-  try {
-    const res = await fetchAgain(apiBase() + '/api/almanac/month?m=' + month + '&' + rules, { signal: controller.signal });
-    if (!res.ok) throw await failOf(res);
-    return ((await res.json()) as { cells: AlmanacCellData[] }).cells;
-  } finally {
-    clearTimeout(timer);
-  }
+  return boundedRead(10000, async signal => {
+    const url = apiBase() + '/api/almanac/month?m=' + month + '&' + rules;
+    // 收到响应头后也可能中断。两次尝试共用时限，错误月、残缺周和截断的 JSON 均不能写入缓存。
+    let canRetry = true;
+    const read = async (retry: boolean) => {
+      const res = await fetch(url, { signal, cache: retry ? 'reload' : 'default' });
+      if (!res.ok) {
+        canRetry = res.status >= 500;
+        throw await failOf(res);
+      }
+      const data = await res.json() as { cells?: AlmanacCellData[] } | null;
+      const cells = checkedCells(month, data?.cells);
+      if (!cells) throw new Error('invalid month data');
+      return cells;
+    };
+    try {
+      return await read(false);
+    } catch (error) {
+      if (!canRetry || offline() || signal.aborted) throw error;
+      await new Promise(resolve => setTimeout(resolve, 400));
+      if (offline() || signal.aborted) throw error;
+      return await read(true);
+    }
+  });
 }
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
@@ -467,7 +527,9 @@ export const wechatTokenHash = (code: string) => postFree<{ tokenHash: string }>
 
 /** 免费的 POST（免费预告）：不带登录令牌。 */
 async function postFree<T>(path: string, body: object): Promise<T> {
-  const res = await fetchAgain(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  if (path === '/api/almanac/teaser' || path === '/api/almanac/often') return readCalendar<T>(path, init);
+  const res = await fetchAgain(`${apiBase()}${path}`, init);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }

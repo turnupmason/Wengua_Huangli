@@ -2,6 +2,7 @@
  * D-0036（创始人 2026-12-19）第八轮待定 15 条里要改的 6 条：3 单身安床、7 免费孕妇按天、8 开店第一件让开假日、
  * 10 安床除夕比冲夫妻一方更靠后、11 月忌小事说出是哪部书、15 免费合婚最近能办的月份。只用虚构资料。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { answerFree, eventMonth, leafAnswer, smallWhyOf, teaserOf } from '../server/almanac';
@@ -47,7 +48,7 @@ describe('第 3 条：单身按「我家」那一套认，不再拿 gz 等于 nv
     expect(q('2').status).toBe(400);
   });
   it('页面不再用 gz 等于 nv 认一个人', () => {
-    const pv = src('ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).not.toMatch(/nv !== (adultZhu\?|zhu)\.gz|nv === zhu\.gz/);
     expect(readFileSync(resolve(__dirname, '../server/xiangzhu.ts'), 'utf8')).toMatch(/event === 'anchuang' && zhu\.nv && gzOk\(zhu\.nv\) && !zhu\.one/);
   });
@@ -76,7 +77,7 @@ describe('第 7 条：免费孕妇提醒按天判预产期，和会员一致', (
     expect(q('明天').status).toBe(400);
   });
   it('页面发预产期，去掉 shortcut 注释', () => {
-    const pv = src('ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue\)/);
     expect(pv).not.toMatch(/shortcut：预产期所在那个月仍整月按孕妇预告/);
   });

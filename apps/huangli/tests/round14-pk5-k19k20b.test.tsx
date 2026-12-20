@@ -3,6 +3,7 @@
  * K19：所有时刻框统一认法（normTime）：「9点」「25:00」「abc」按没填算；存「我家」前规范成 HH:MM，旧数据里已存的非法值读出时去掉。
  * K20 补：满月酒、剃胎头按离满月近排时，「最吉／本月最好」只给等级排第一的那天，且和免费预告的「最好的一天」同一天。
  */
+import { pickSource } from './pickSource';
 import { afterEach, describe, expect, it } from 'vitest';
 import { badTime, cleanJia, loadStore, manyueDay, normTime, putJia, yearGz, type Jia } from '../src/services/jia';
 import { okTime, spanOf } from '../src/ui/dianji/Tools';
@@ -99,7 +100,7 @@ describe('K20 补：宝宝的事「最好」只给等级最高那天，免费、
     expect(tierBest.map((d) => d.date)).not.toContain('2026-12-11');
   });
   it('列表标题：按远近排的不说「好的在前」（源码）', () => {
-    const src = readFileSync('src/ui/PickView.tsx', 'utf8');
+    const src = pickSource;
     // 1.28.0：百日宴从百日那天起（kidMark）
     expect(src).toContain("kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'");
     const pro = readFileSync('src/ui/ProView.tsx', 'utf8');

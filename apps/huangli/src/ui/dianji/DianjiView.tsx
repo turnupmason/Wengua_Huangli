@@ -39,7 +39,7 @@ export const TOOL_GROUPS = [
 export const TOOLS = [
   { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起名：填姓和生日，帮你配好名字；已经想好的名字，也能看看笔画、读音和用字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人的生日，按老辈的合婚方法看合不合，再看哪几个月适合结婚', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，看老辈人的《周公解梦》说是好是坏，再看现代解梦书怎么解读', books: ['《周公解梦》', '《解梦大全》'] },
+  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，先看明代梦书《梦林玄解》的原文和白话，再看《周公解梦》和现代解梦书；还能照书自查这个梦准不准，做了恶梦看书里怎么化解', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
   { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、适合做什么，还有这几天大自然的时令变化（七十二候）、是不是三伏数九', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天和你家的房子朝向、家里人的生肖合不合，几点办最好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看是什么属相年、老通书怎么说这一年的收成和雨水，还有几龙治水、春牛图这些过年的老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
@@ -58,7 +58,7 @@ export const TOOLS = [
   { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选大门朝向（可填当家人生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
   { id: 'benming', group: 'ming', label: '本命与流年', text: '按一个人的生日，看这一年犯不犯太岁、家里哪一边别动土、哪几天办大事要避开', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
+const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B102: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }

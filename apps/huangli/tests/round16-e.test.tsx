@@ -1,6 +1,7 @@
 /**
  * fix16 E 组（第七轮修复后回归 regress9）：搜索、解梦、推算、起名、典籍、开通卡、登录框文字。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -32,10 +33,11 @@ describe('E-01～E-04 搜一件事', () => {
     }
     expect(searchEvents('什么时辰').link?.label).toBe('看今天的好时辰');
   });
-  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', () => {
+  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
     const box = screen.getByRole('searchbox');
     fireEvent.change(box, { target: { value: '约会' } });
+    await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
@@ -215,7 +217,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/common.tsx')).toMatch(/x === '买房置产' && f\.ji\.includes\('签约交易'\)/);
   });
   it('E-24：一个人不说「你家每个人」；白话讲解不列为会员；付款说明先不写银联（D-0024 第 27 条）', () => {
-    expect(src('src/ui/PickView.tsx')).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);
+    expect(pickSource).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).not.toMatch(/银联/);
     expect(src('../../site/huangli/index.html')).not.toMatch(/银联/);

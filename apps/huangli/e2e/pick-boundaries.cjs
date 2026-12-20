@@ -54,7 +54,12 @@ async function exercise(engine) {
     console.log(engine.name(), '跨月冲突、最早与最晚日期、闰日键盘往返通过');
     await p.close();
 
+    // 此处单测键盘触发的预载。用 2G 关闭首屏完成后的自动预载，避免等待测试代码时已经取完。
+    // 4G 首屏顺序与自动预载由 pick-warm 单独检查。
     const q = await b.newPage(opts);
+    await q.addInitScript(() => Object.defineProperty(navigator, 'connection', {
+      configurable: true, value: { effectiveType: '2g', saveData: false },
+    }));
     q.on('pageerror', e => errors.push(e.message));
     const seen = [];
     q.on('request', req => seen.push(new URL(req.url()).pathname));

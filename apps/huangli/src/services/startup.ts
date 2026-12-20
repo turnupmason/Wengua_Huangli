@@ -24,3 +24,13 @@ export function afterFirstView(task: () => void) {
   void pending.then(() => { if (live) task(); });
   return () => { live = false; };
 }
+
+/** 只调度非当前页的后台预取。节省流量时不下载，慢网把带宽先留给正在看的页面和切页。 */
+export function backgroundDelay(normal: number): number | null {
+  if (typeof navigator === 'undefined') return normal;
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (net?.saveData) return null;
+  if (net?.effectiveType === '2g' || net?.effectiveType === 'slow-2g') return 15000;
+  if (net?.effectiveType === '3g') return 6000;
+  return normal;
+}

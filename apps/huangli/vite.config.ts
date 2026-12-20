@@ -124,6 +124,9 @@ function dayHint(mode: string): Plugin {
             if (navigator.onLine === false) return;
             var path = location.hash.split('?')[0];
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
+            if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
+              files = files.concat('__DETAIL_MODULES__');
+            }
             files.forEach(function (file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
@@ -131,6 +134,18 @@ function dayHint(mode: string): Plugin {
               link.href = file;
               document.head.appendChild(link);
             });
+            // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
+            // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
+            function loadHint(file, ms) {
+              var ctrl = new AbortController(), timer;
+              var deadline = new Promise(function (resolve) {
+                timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
+              });
+              var request = fetch(file, { priority: 'high', signal: ctrl.signal })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function () { return null; });
+              return Promise.race([request, deadline]).finally(function () { clearTimeout(timer); });
+            }
             if (path === '#/pick') {
               // 专题深链：在入口模块执行前取目标月和选日子分包，不加载其他频道。
               var q = new URLSearchParams(location.hash.split('?')[1]);
@@ -142,11 +157,7 @@ function dayHint(mode: string): Plugin {
               }
               var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
               if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
-                var ctrl = new AbortController();
-                var stop = setTimeout(function () { ctrl.abort(); }, 3500);
-                var monthHint = window.__huangliMonth = { month: m, data: fetch(months[m], { priority: 'high', signal: ctrl.signal })
-                  .then(function (r) { return r.ok ? r.json() : null; })
-                  .catch(function () { return null; }).finally(function () { clearTimeout(stop); }) };
+                var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
                 monthHint.data.then(function (x) { monthHint.value = x; });
               }
               return;
@@ -162,12 +173,7 @@ function dayHint(mode: string): Plugin {
             var range = '__PUBLIC_DAYS__'.split(',');
             var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
             var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
-            var controller = new AbortController();
-            var timer = setTimeout(function () { controller.abort(); }, 4500);
-            var data = fetch(target, { priority: 'high', signal: controller.signal })
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .catch(function () { return null; })
-              .finally(function () { clearTimeout(timer); });
+            var data = loadHint(target, 4500);
             var entry = { url: url, date: d, snapshot: snapshot, data: data };
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
@@ -222,16 +228,25 @@ const swAssets: Plugin = {
     }
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
-    // 离线首开今日与拆包前一样，安装完成时就须可用。
-    // 第九轮 U4（w5-B3 等 7 行）：选日子分包也随外壳一起存，只开过今日就断网，点「选日子」仍打得开（原来在 REST，页面空闲后才存）
-    for (const file of [...today, ...pick]) if (!core.includes(file)) core.push(file);
+    // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
+    // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
+    // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
+    for (const file of today) if (!core.includes(file)) core.push(file);
+    // 普通月历无需下载详解。带日期的链接并行预取，离线安装仍包含详情。
+    const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
+    const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+      .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');
-    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
-    writeFileSync(sw, readFileSync(sw, 'utf8').replace("const BUILD = 'dev';", `const BUILD = '${build}';`).replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`).replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
+    const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
+    writeFileSync(sw, readFileSync(sw, 'utf8')
+      .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
+      .replace('const CORE = [];', `const CORE = ${JSON.stringify(['icon.svg', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', ...core])};`)
+      .replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)
+      .replace('const REST = [];', `const REST = ${JSON.stringify(files.filter((f) => !core.includes(f)))};`));
   },
 };
 
@@ -241,7 +256,11 @@ export default defineConfig(({ mode }) => ({
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
-  build: { target: 'es2020', rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] } } } },
+  build: { target: 'es2020', rollupOptions: { output: {
+    manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
+    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+  } } },
   test: {
     globals: true,
     environment: 'jsdom',

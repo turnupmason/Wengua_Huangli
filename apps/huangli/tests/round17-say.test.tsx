@@ -1,6 +1,7 @@
 /**
  * D-0024（创始人 2026-12-12）说法与功能组：第 8、11、17、25 条。不改等级、不改规则集。资料一律虚构（甲先生、乙女士、公公、婆婆）。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, render, waitFor } from '@testing-library/react';
@@ -46,7 +47,7 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
 describe('第 11 条：出行页顶「能改期的挑个好日子；日子定了的，挑个好时辰」', () => {
   it('出行一句改了；签约、考试、看病不动', () => {
     expect(CHUXING_LEAD).toBe('能改期的挑个好日子；日子定了的，挑个好时辰。');
-    const p = src('src/ui/PickView.tsx');
+    const p = pickSource;
     expect(p).toMatch(/: CHUXING_LEAD \/\* D-0024 第 11 点；D-0035 F45/); // D-0035 F45：签约也照出行说
     expect(p).toContain("'看病听医院安排，不必择时。'");
     expect(p).toContain("'这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。'");
@@ -72,7 +73,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
     expect(searchNotes('三娘煞')[0]).toMatch(/收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句/);
   });
   it('选日子详情、日课单候选卡各提醒一句', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');
+    expect(pickSource).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');
     expect(src('src/ui/ProView.tsx')).toContain('{sanniangSay(d.lunarLabel, it.ruleEvent) && <small className="c">');
   });
 });

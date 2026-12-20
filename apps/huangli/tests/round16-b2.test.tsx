@@ -2,6 +2,7 @@
  * fix16 B2（第七轮修复后回归 regress9）：分享、落地页、免费预告、只看周末和假日、假日地区。
  * 只改说法与假日表，不改等级、不改规则集、不重做基线。每条原资料走一遍，再换资料；同一天分享文字、落地页、详情、免费预告对比。
  */
+import { pickSource } from './pickSource';
 import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +33,7 @@ describe('B2-03 加拿大联邦法定假日（《加拿大劳工法》第 166 �
     for (const [, n] of caFederal(2027)) expect(holidayShort({ name: n }).length).toBeLessThanOrEqual(3);
   });
   it('选日子、日课单的地区按钮与记住的值都认 ca', () => {
-    expect(src('ui/PickView.tsx')).toContain("['ca', '加拿大（联邦）']");
+    expect(pickSource).toContain("['ca', '加拿大（联邦）']");
     expect(src('ui/ProView.tsx')).toContain("'us', 'ca'].includes(s)");
   });
 });
@@ -47,7 +48,7 @@ describe('B2-04 美国补假不套两层括号', () => {
 
 describe('B2-01、B2-02 只看周末和假日', () => {
   it('空了按标没标假日说，筛选后不再提示最吉卡还保留工作日', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain("`这个月没有落在${wkWord}的，取消可看全部`");
     expect(s).not.toContain("'这个月没有落在周末的，取消可看全部'");
     expect(s).not.toContain('上面「${bestTag}」的${bestHid.map((d) => md(d.date)).join(\'、\')}也在内');
@@ -137,7 +138,7 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     const t = shareText(o);
     expect(t).toContain(QIUYI_HOURS);
     expect(t).not.toMatch(/相刑，只作提醒|时辰按/);
-    expect(src('ui/PickView.tsx')).toContain("ev !== 'qiuyi') q.set('hs', hs)");
+    expect(pickSource).toContain("ev !== 'qiuyi') q.set('hs', hs)");
   });
   it('x5 这个月相冲：说冲谁的生肖，不说「和家里人的配合有一处小不合」', () => {
     const j = day('banjia', '2027-01-23', undefined, { gz: '辛未', nv: '癸酉', shan: '子' });
@@ -158,14 +159,14 @@ describe('B2-08 免费预告', () => {
     // 1.34.0（D-0031）：3/29 另有说忌的旧书讲究排到后面，最好的成了同样升过一等的 3/9
     expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-09', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
-    expect(src('ui/PickView.tsx')).toContain("本来更好，但这天${downWhat}，${evened ? '好坏相抵' : '还是更好一些'}"); // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
+    expect(pickSource).toContain("本来更好，但这天${downWhat}，${evened ? '好坏相抵' : '还是更好一些'}"); // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
-    expect(src('ui/PickView.tsx')).toContain("'这天正是周末。'");
-    expect(src('ui/PickView.tsx')).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
+    expect(pickSource).toContain("'这天正是周末。'");
+    expect(pickSource).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
   });
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {
-    expect(src('ui/PickView.tsx')).toContain("(zhu.who?.join('、') ?? '你家大人')");
+    expect(pickSource).toContain("(zhu.who?.join('、') ?? '你家大人')");
   });
   it('d（y4）：考试、理发这类只看去办的人，免费也不单独一行说冲到家里别人', () => {
     expect(src('ui/common.tsx')).toContain('const freeFam = FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam;');
@@ -222,7 +223,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
     expect(screen.getByText(whole('有人分享给你的日子'))).toBeTruthy();
   });
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {
-    const s = src('ui/PickView.tsx');
+    const s = pickSource;
     expect(s).toContain('为什么（按你这里算也是「${snap.tier}」）：');
     expect(s).toContain('分享的人那边算是「${snap.tier}」：'); // 第九轮 X11（x6-T1）：原「（和分享时的…不同）」
     expect(s).toContain("!zhu && snap.base === tierOf(snapMine) ? null");

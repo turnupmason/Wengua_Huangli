@@ -40,9 +40,10 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     expect(note('结婚纪念日')).toMatch(/^纪念日不用挑婚期/);
     expect(searchEvents('结婚纪念日').link?.href).toBe('#/today');
   });
-  it('界面：搜「约会」先给今日出口，再给出行远行', () => {
+  it('界面：搜「约会」先给今日出口，再给出行远行', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
+    await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
     expect(screen.getByRole('button', { name: '出行远行' })).toBeTruthy();
     expect(screen.getByLabelText('搜「约会」找到的事').textContent).toContain('古书里没有「约会」的专条');

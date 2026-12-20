@@ -1,6 +1,6 @@
 /** 推算「起名」：看一个名字的笔画五格、读音、用字，或按生日配名。字表在本机解开（domain/qiming.ts）。 */
 import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
-import { openAccount } from '../../AccountSheet';
+import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShare';
 import { useJia, useJiaStore, isLichunDay } from '../../../services/jia';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';

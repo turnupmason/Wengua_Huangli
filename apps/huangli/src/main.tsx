@@ -7,7 +7,7 @@ import './ui/pick.css';
 import './almanac.css';
 import './app.css';
 import './account.css';
-import { afterFirstView } from './services/startup';
+import { afterFirstView, backgroundDelay } from './services/startup';
 import './redesign.css';
 
 // 首屏常用字已在 app.css。完整字库的 unicode-range 样式表较大，不阻塞第一屏。
@@ -47,7 +47,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const warm = (sw: ServiceWorker | null) => {
       if (!sw || sw === sent) return;
       sent = sw;
-      afterFirstView(() => idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 }));
+      afterFirstView(() => {
+        const delay = backgroundDelay(0);
+        if (delay === null) return;
+        const queue = () => idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 });
+        if (delay) window.setTimeout(queue, delay);
+        else queue();
+      });
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => warm(navigator.serviceWorker.controller));
     navigator.serviceWorker.ready.then((r) => warm(r.active));

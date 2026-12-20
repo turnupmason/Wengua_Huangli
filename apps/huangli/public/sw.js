@@ -5,16 +5,29 @@
  * 页面、图标先上网、失败再用缓存（发版后不会卡在旧页面）；带哈希的构建文件内容不变，先用缓存。只在正式构建里注册（main.tsx）。
  * 第四轮 M-04：安装时就预存外壳（首屏页面与 JS/CSS），第一次打开、第二天断网也能开；
  * M-05：页面空闲后发 'rest'，再存其余栏目（出日课、推算、典籍）的 JS/CSS，不和首屏抢带宽（M-10）。
- * BUILD、CORE、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
+ * BUILD、CORE、PICK、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
  */
 const BUILD = 'dev';
 const CORE = [];
+const PICK = [];
 const REST = [];
 const CACHE = `huangli-shell-${BUILD}`;
 
 self.addEventListener('install', (e) => {
   // 首次安装允许边用边存。升级时若缺入口资源，保留上一版，避免激活后清空唯一能离线打开的版本。
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch((err) => {
+  e.waitUntil(caches.open(CACHE).then((c) => {
+    if (self.registration.active) return c.addAll(['./', ...CORE, ...PICK]);
+    // 首次安装时，单个图标、详情或选日分包中断不应拖住整套离线入口。
+    // 主入口仍整批写入；可选资源独立保存，超时只取消本次预存。升级仍按上面的整批校验。
+    const essential = CORE.filter(file => /\.(js|css)$/.test(file));
+    const extra = [...CORE.filter(file => !essential.includes(file)), ...PICK];
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const optional = Promise.allSettled(extra.map(file => c.add(new Request(
+      new URL(file, self.registration.scope), { signal: ctrl.signal },
+    )))).finally(() => clearTimeout(timer));
+    return Promise.allSettled([c.addAll(['./', ...essential]), optional]);
+  }).catch((err) => {
     if (self.registration.active) throw err;
   }).then(() => self.skipWaiting()));
 });
@@ -23,7 +36,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('message', (e) => {
   if (e.data !== 'rest') return;
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => {}))))));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => {}))))));
 });
 
 const put = (req, res) => {
@@ -49,13 +62,25 @@ self.addEventListener('fetch', (e) => {
     const root = new URL(self.registration.scope);
     if (url.pathname !== root.pathname && url.pathname !== root.pathname + 'index.html') return;
     const saved = caches.open(CACHE).then(c => c.match(root.href, { ignoreVary: true })).catch(() => undefined);
-    const online = fetch(req).then(async res => {
+    // 收到 200 后正文仍可能卡住或中断。仅在已有缓存时检查小型入口 HTML 是否读完，
+    // 保留原响应（含策略和最终 URL），不缓存本次导航、登录参数或 API。
+    const ctrl = new AbortController();
+    const online = fetch(req, { signal: ctrl.signal }).then(async res => {
       if (res.status >= 500) return (await saved) || res;
+      if (res.status === 200 && res.headers.get('content-type')?.includes('text/html') && await saved) {
+        await res.clone().arrayBuffer();
+      }
       return res;
-    }, async () => (await saved) || Response.error());
-    // 正常网络始终优先使用服务器版本。连接悬挂时只在已有完整外壳的情况下提前显示，不终止首次请求。
+    }).catch(async () => (await saved) || Response.error());
+    // 没有已存外壳时让首次请求继续。已有外壳才结束卡住的下载。
     const fallback = new Promise(resolve => {
-      const timer = setTimeout(() => resolve(saved.then(hit => hit || online)), 1500);
+      const timer = setTimeout(async () => {
+        const hit = await saved;
+        if (hit) {
+          resolve(hit);
+          ctrl.abort();
+        }
+      }, 1500);
       online.then(() => clearTimeout(timer), () => clearTimeout(timer));
     });
     e.respondWith(Promise.race([online, fallback]));

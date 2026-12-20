@@ -45,8 +45,9 @@ describe('专项推算 · 家庭用户', () => {
     render(<Tools id="jiemeng" />);
     change(screen.getByPlaceholderText('梦见……'), '梦见流星、剪刀和白衣');
     submit('解梦');
-    const sum = await screen.findByText(whole(/按《周公解梦》/));
-    expect(sum.textContent).not.toMatch(/\d+\s?句/);
+    // 2026-12-19 起总评先看《梦林玄解》，对不上才按《周公解梦》；两种都不报句数
+    await screen.findByText(/分享会带上你写的梦/, undefined, { timeout: 8000 });
+    expect(document.querySelector('.dj-ans')!.textContent).not.toMatch(/\d+\s?句/);
   });
   it('跨年做七写明起算日和周年口径', () => {
     render(<Tools id="zuoqi" />);

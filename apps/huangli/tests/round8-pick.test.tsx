@@ -2,8 +2,7 @@
  * 第八轮修复组 F（pick）：选日子页、搜索、典籍检索。资料一律虚构。
  * 汇总 docs/feedback/2026-12-18-第八轮-汇总.md：X1–X12、R5/R9–R14（选日子页说法）、U12–U14；D-0035 F10、F16、F17、F40、F42、F43、F44、F45、F46、F48。
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { pickSource } from './pickSource';
 import { render, waitFor, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { searchEvents } from '../src/domain/eventSearch';
@@ -19,7 +18,6 @@ import { FOR_WHO } from '../src/services/pickArgs';
 import { handleAlmanacRequest } from '../server/almanac';
 
 const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
-const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 
 describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F42、F43）', () => {
   it('子串不误配：交房租不是交房，请人吃饭不是招人', () => {
@@ -178,7 +176,7 @@ describe('R5：冲到家里人、合伙人一种轻重，不说「不主事」',
     expect(t).not.toMatch(/最要避开|只作提醒/);
   });
   it('源码：选日子页 XzBlock 把服务器原句的「X不主事，留意即可」换成同一句', () => {
-    expect(src('src/ui/PickView.tsx')).toMatch(/不主事，留意即可\/g, '：当天留意即可'/);
+    expect(pickSource).toMatch(/不主事，留意即可\/g, '：当天留意即可'/);
   });
 });
 
@@ -221,7 +219,7 @@ describe('F46：上任入职可选「为谁办」', () => {
 });
 
 describe('源码：选日子页几处说法（改前的写法不再出现）', () => {
-  const s = () => src('src/ui/PickView.tsx');
+  const s = () => pickSource;
   it('X1-1（F45）签约页顶同出行；X1-2 考试凶日说钟点对方定', () => {
     expect(s()).not.toMatch(/'日子定了就照常去，挑个好时辰。'/);
     expect(s()).toMatch(/ev === 'kaoshi' \? '能自己选日子的，另挑一天。' \/\* D-0037 Q7 B/); // D-0037 Q7 B：「日子是定的，照常去考」已在撕页第一句说

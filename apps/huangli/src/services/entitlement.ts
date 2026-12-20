@@ -31,6 +31,9 @@ const savedState = (): 'free' | 'member' | null => {
     return null;
   }
 };
+// 仅供查询期间估算占位高度，不能据此解锁内容或跳过服务器校验。
+export const wasMember = () => savedState() === 'member';
+
 const saveState = (s: 'free' | 'member') => {
   try {
     localStorage.setItem(LAST_KEY, s);

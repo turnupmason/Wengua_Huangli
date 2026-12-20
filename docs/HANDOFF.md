@@ -1,5 +1,30 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 《梦林玄解》（B102）收书与解梦接入（claude/menglin-xuanjie，已合入当时的主线；PR 待创始人看，不合并）
+- 31 册 2495 页逐页录文、8821 条机读、5746 条白话全部完成；甘德图 3075 格按做梦那天显示。详细见 CHANGELOG 同日条与 `docs/sources/books/B102.md`。
+- 要人看的：`docs/sources/books/B102/bh/v*-疑.md`（白话拿不准的条目，典故人物多凭常识写，没逐条查史书）；`books/B102/抽查50.md`（随机 50 条对图结果）。
+- 浏览器已走查（创始人在 launch.json 加了 `menglin` 配置，端口 5251），修了排序、去世亲人、甘德图对格、复制文字次序等，见 CHANGELOG。
+- 没做：`topic-previews` 4 条在 Node 26 本机失败，主线同样失败，需在 Node 22 上复跑确认。
+- 改了解梦页结构；另一会话 `claude/jiemeng-shuo` 在改《解梦大全》数据，合并时两边都保留。
+## 2026-12-19 · 黄历第十三轮（dev/huangli-pick-13-20261219，基于 fbbd141，规则集仍为 1.40.1）
+- npm run build:site、Vitest 全量 3734 通过，跳过 1 个基线生成测试。新增 public-month 正文损坏、错月、短周和 400 处理。望日间距由 scripts/build-startup-calendar.ts 生成，1901–2100 年 2474 个望日与原算法逐个核对。
+- 选日窗口挂起月份请求时，公历按钮与日历同时出现，1.2 秒后才考虑补算本机农历。e2e/pick-network.cjs、pick-boundaries、pick-warm 传本地官网构建 /huangli/app/ 地址。e2e/offline-recovery.cjs 传本地开发服务器地址，涵盖无响应、200 后正文挂起、截断、503 和 404。
+- 两种引擎模拟连续截断、错月后手动重试并保留 2028-02-29。离线入口保护仅适用于已有外壳的回访。福州联通 AS4837 在入口、专题、官网根路径与 www 的请求均出现 TLS 完成前重置，同网 Cloudflare 对照可达。未修改站外 DNS 和安全配置，待运营商与 Cloudflare 结合握手记录排查。
+
+## 2026-12-19 · 黄历第十二轮（dev/huangli-pick-12-20261219，基于 aba1b32，规则集仍为 1.40.1）
+- 对照 aba1b32，用 2025–2030 年七个地区共 15337 个日期与地区组合比对假日。全量 Vitest 首次 3732 通过、1 项基线生成跳过。后续发现婚嫁等待文案遗漏“确认后自动标出”，恢复原文后定向复跑 6 文件 59 项通过。
+- 用 npm run build:site 后的本地官网构建对接免费 API，node e2e/pick-stable.cjs <本地 /huangli/app/ 地址> 检查会员确认、月度预告、登录分包卡住时关闭与重开。pick-network、pick-core、pick-warm、pick-fold、启动恢复、跨时区、“我家”及推算 20 项另测。桌面日签的细微文字位移与各类个性化长文仍需持续观察。
+- 福州联通 IPv4 在 TLS 完成前重置。无当地用户和福州 IPv6 测速点，未变更 DNS、Cloudflare 配置和安全策略，需运营商与边缘服务双方排查。
+
+## 2026-12-19 · 黄历第十一轮（dev/huangli-pick-11-20261219，基于 f996748，规则集仍为 1.40.1）
+- npm run build:site 通过。Vitest 首次运行因进程通信中断，按文件补跑，合计 3724 通过，1 个基线生成跳过。核对 13 个月历、236 张简繁专题、117 个选日入口。node e2e/pick-fold.cjs 和 pick-network.cjs 传本地官网构建 /huangli/app/ 地址可复验，另测离线、旧缓存升级和失败回退。
+- 福州联通 AS4837 探针在取得 HTTP 响应前反复断开，其他城市同运营商可达。未获 ICP 备案确认，未切换 DNS、Cloudflare 配置或调整安全策略。需联通线路排查与同点复测，不能用前端部署成功代替恢复证明。
+
+## 2026-12-19 · 黄历第十轮（dev/huangli-pick-10-20261219，基于 8822ed9）
+- 选日历的预取时机、搜索词典和离线首装见本轮 CHANGELOG。正式站构建后对接本地 API，用 node e2e/pick-warm.cjs 和 node e2e/pick-core.cjs 分别传入本地 /huangli/app/ 地址复验。前者在 Chromium、WebKit 做首屏和重连检查，后者用 Chromium 禁用空闲回调，模拟未等后台任务就关页。
+- 核验 npm test -- --maxWorkers=6 --minWorkers=1 --silent（3724 通过，1 个基线生成跳过）、npm run build:site、13 个月历、236 张简繁专题和 117 个专题到选日子入口。会员单据用本地模拟会员测试，没有真实付款或退款。
+- 福州联通仍需运营商排查。Globalping AS4837 对本站两个 IPv4 地址的 TCP 连接都成功过，随后在 TLS 完成前出现 read ECONNRESET。独立平台 ITDOG 的 90 个联通点中只有福州家庭点没拿到页面，厦门、龙岩成功。不能据此锁定重置的发送方或推断全市受影响。未改全站 DNS、证书或安全设置。
+
 ## 2026-12-19 · D-0036 第八轮待定 15 条落实（claude/d0036，基于主线 c9b113ff，后 merge claude/r8-final；规则集 1.40.1，目前仅本地）
 - 决定记录 docs/decisions/0036-round8-daiding.md；逐条改动见 CHANGELOG 本节，排序变化见 docs/rules/CHANGES.md 同日一节。
 - 新字段：`Zhu.one`（「我家」这一套是一个人，`'1'`，服务器只收这个值）；免费预告参数 `pd`（预产期）；撕页 `smallWhy` 的值可以是书名（带书名号）。
@@ -498,6 +523,10 @@
 
 | 会话 | 范围 | 基线 |
 |---|---|---|
+| 黄历第十三轮 dev/huangli-pick-13-20261219 | 月历首帧、弱网与正文中断恢复、宽屏日签稳定性 | fbbd141 |
+| 黄历第十二轮 dev/huangli-pick-12-20261219 | 选日冷启、布局偏移与福州联通复验 | aba1b32 |
+| 黄历第十一轮 dev/huangli-pick-11-20261219 | 选日首帧、快网及福州联通跟进 | f996748 |
+| 黄历第十轮 dev/huangli-pick-10-20261219 | 选日历首屏、断网与福州联通复核 | 8822ed9 |
 | 黄历第九轮 dev/huangli-pick-9-20261219 | 选日首屏、交互与线路复核 | 6e9968a |
 | 黄历第八轮 dev/huangli-pick-8-20261219 | 地区访问、弱网恢复和选日首屏 | 2d57d18 |
 | 黄历第七轮 dev/huangli-mainland-7-20261219 | 公开专题、月历与大陆访问复测 | 2d92839 |

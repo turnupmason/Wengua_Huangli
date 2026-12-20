@@ -12,21 +12,24 @@ import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, t
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { ZoneSelect } from './common';
-import { fetchMonth, RANGE_TEXT } from '../services/api';
+import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
-import { AccountSheet, ON_SITE, openAccount, type AccountReason } from './AccountSheet';
+import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry } from './common';
+import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
-import { afterFirstView } from '../services/startup';
+import { DayDetail } from './dayDetailChunk';
+import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
+const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
 const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
 export async function prepareFirstPage() {
+  if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
@@ -41,8 +44,18 @@ export async function prepareFirstPage() {
 // 用户准备切到选日时同时取模块和公开月历。只按办事地的当前月份取，和正式进入走同一去重缓存。
 function preparePick() {
   if (navigator.onLine === false || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  void PickView.preload();
-  void fetchMonth(nowClock().day.slice(0, 7)).catch(() => {});
+  const { day } = nowClock();
+  const view = PickView.preload();
+  const month = fetchMonth(day.slice(0, 7)).catch(() => null);
+  // 先让出带宽给月历。在今日停留时，优先准备普通月历的默认日，避免切页后
+  // 才启动详情分包、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
+  if (backgroundDelay(0) !== 0) return;
+  void Promise.all([view, month]).then(([, cells]) => {
+    if (!cells || document.hidden || navigator.onLine === false || backgroundDelay(0) !== 0) return;
+    if (location.hash && !/^#\/today(?:\?|$)/.test(location.hash)) return;
+    void DayDetail.preload();
+    void fetchLeaf(day, 'low').catch(() => {});
+  });
 }
 /**
  * 第九轮 U4（v1-B1）：栏目渲染出错（如分包没下载完整，React 报「Lazy element type must resolve to a class or function」）不整页黑屏：
@@ -254,7 +267,8 @@ export function App() {
   useEffect(() => {
     let t: number | undefined;
     const cancel = afterFirstView(() => {
-      t = window.setTimeout(DianjiView.preload, 1500);
+      const delay = backgroundDelay(1500);
+      if (delay !== null) t = window.setTimeout(DianjiView.preload, delay);
     });
     return () => { cancel(); window.clearTimeout(t); };
   }, []);
@@ -276,7 +290,14 @@ export function App() {
     if (sheet === 'join' && user && ent.state === 'member') closeAccount();
   }, [sheet, user, ent.state]);
   useEffect(() => {
+    let focusFrame = 0;
+    let focusTimer: number | undefined;
+    const cancelFocus = () => {
+      cancelAnimationFrame(focusFrame);
+      window.clearTimeout(focusTimer);
+    };
     const on = (e: HashChangeEvent) => {
+      cancelFocus();
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -300,10 +321,20 @@ export function App() {
         requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
-      if (!account) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
+      if (!account) {
+        const from = document.activeElement;
+        focusFrame = requestAnimationFrame(() => {
+          // focus 会同步计算布局。先画出新页面，用户已点进输入框或按键选日时保留新焦点。
+          focusTimer = window.setTimeout(() => {
+            if (document.activeElement === from || document.activeElement === document.body) {
+              document.getElementById('main')?.focus({ preventScroll: true });
+            }
+          }, 0);
+        });
+      }
     };
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return () => { cancelFocus(); window.removeEventListener('hashchange', on); };
   }, []);
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {
@@ -343,13 +374,13 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {user ? (
-          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
+          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
         ) : (
           // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
-          <button type="button" className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
+          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
             <span className="app-acct-t">登录</span>
           </button>
@@ -359,27 +390,27 @@ export function App() {
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开今日黄历…</p>}>
-            <TodayView key={nav} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+          <Suspense fallback={<Opening name="今日黄历" />}>
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开选日子…</p>}>
+          <Suspense fallback={<Opening name="选日子" />}>
             <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
-          <Suspense fallback={<p className="alm-state" role="status">{tidy("正在打开日课单…")}</p>}>
+          <Suspense fallback={<Opening name="日课单" />}>
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'tuisuan' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开推算…</p>}>
+          <Suspense fallback={<Opening name="推算" />}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
-          <Suspense fallback={<p className="alm-state" role="status">正在打开典籍…</p>}>
+          <Suspense fallback={<Opening name="典籍" />}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
@@ -388,7 +419,13 @@ export function App() {
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />}
+      {sheet && (
+        <AccountFrame still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount}>
+          <Suspense fallback={<p className="acct-muted" role="status">正在读取账号…</p>}>
+            <AccountContent reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />
+          </Suspense>
+        </AccountFrame>
+      )}
       <SharePreview />
       <footer className="app-foot">
         <span>传统择日是民俗文化，仅供参考，不替代专业意见。</span>{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}

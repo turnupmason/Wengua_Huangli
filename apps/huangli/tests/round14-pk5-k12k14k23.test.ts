@@ -2,6 +2,7 @@
  * fix14 pk5：K12（头七、冬至这类日子定了的祭拜不说「另挑」；做七分享图素色）、K14（满月酒、宴客分享带开席一行；搬家等分享带好时辰）、
  * K23（分享图印章只按等级，提醒放正文）。只改说法，不改等级。
  */
+import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -58,7 +59,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('做七排期点进来的每一次都带上叫法；只认这几个名字', () => {
     expect(src('src/ui/dianji/Tools.tsx')).toContain('&zq=${encodeURIComponent(x.label)}');
     expect(zuoqi('2026-12-08').map((x) => x.label).every((l) => ZUOQI_LABELS.includes(l))).toBe(true);
-    expect(src('src/ui/PickView.tsx')).toMatch(/ZUOQI_LABELS\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
+    expect(pickSource).toMatch(/ZUOQI_LABELS\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
   });
   it('撕页、详情、分享认同一句（头七与冬至、清明同一口径）', () => {
     const c = zuoqiCaution('头七');
@@ -67,7 +68,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(fixedDay([c])).toBe('这天是头七');
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
-    expect(src('src/ui/PickView.tsx')).not.toContain('alm-why-note alm-jieling');
+    expect(pickSource).not.toContain('alm-why-note alm-jieling');
     expect(src('src/ui/common.tsx')).toContain('<b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))');
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
@@ -117,7 +118,7 @@ describe('K14 分享带时辰：满月酒、宴客带开席一行，和详情页
     });
   }
   it('PickView 分享不再把满月酒、宴客的时辰去掉', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('coupleLine, hours: data?.hours, win,');
+    expect(pickSource).toContain('coupleLine, hours: data?.hours, win,');
   });
   for (const [name, jia] of [['k13 张哥家', K13], ['不填', NONE], ['一个人', ONE]] as const) {
     it(`搬家 2027-01 好日子的分享都带好时辰（${name}）`, () => {
@@ -179,7 +180,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     }
   }
   it('日历格、图例、撕页、详情的颜色：节令当天不用凶色', () => {
-    const pv = src('src/ui/PickView.tsx');
+    const pv = pickSource;
     expect(pv).toContain('const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);');
     expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
