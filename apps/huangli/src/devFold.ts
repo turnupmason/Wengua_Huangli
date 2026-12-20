@@ -70,7 +70,7 @@ if (tag && jia !== null) {
     const until = async <T,>(f: () => T | null | undefined | false) => { for (let i = 0; i < 150; i++) { const x = f(); if (x) return x; await new Promise((r) => setTimeout(r, 200)); } throw new Error('日课单走不下去'); };
     const btn = (sel: string, text: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((e) => e.textContent?.trim().startsWith(text));
     try {
-      (await until(() => btn('button', '新建入宅日课'))).click();
+      (await until(() => btn('button', '新建：入宅日课') ?? btn('button', '新建入宅日课'))).click(); /* 回归 ios17p-4 起按钮写「新建：X日课」 */
       await until(() => document.querySelector('#pro-office'));
       for (const id of ['banjia', 'anchuang']) {
         await until(() => document.querySelector(`#pro-item-${id} .pro-count`));
