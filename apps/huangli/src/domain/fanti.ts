@@ -119,7 +119,7 @@ function tables(region: Region) {
 
 /** 某地区的简 → 繁（测试与官网字表用）。 */
 const NUM_BEFORE = /[\d〇一二两三四五六七八九十几百千]\s?$/;
-export function toFanFor(region: Region): (s: string) => string {
+export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s: string) => string {
   // 简体首屏无需创建整套字表。首次真正转换时同步建立，避免繁体首帧闪回简体。
   let cached: ReturnType<typeof tables> | undefined;
   return (s) => {
@@ -133,14 +133,17 @@ export function toFanFor(region: Region): (s: string) => string {
       let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
       // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
       if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
-      // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间22时10分）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
+      // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间 22:10）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
       if (w && w[0] === '北京时间' && w[1].includes('（') && s[i - 1] === '（') w = undefined;
       // 第八轮二轮 pro#1（K3-3）：后面注了当地钟点的（人在海外，不是东八区），不说「台灣同一時間」
-      if (w && w[0] === '北京时间' && w[1].includes('（') && /^北京时间(?:\d{1,2}时\d{2}分)?（当地/.test(s.slice(i))) w = undefined;
+      if (w && w[0] === '北京时间' && w[1].includes('（') && /^北京时间(?: ?\d{1,2}:\d{2})?（当地/.test(s.slice(i))) w = undefined;
+      // 第九轮 DB（k6-B2）：手机不在东八区（人在洛杉矶看繁体）时不按语言猜台湾，「北京时间」不注「台灣同一時間」
+      if (w && w[0] === '北京时间' && w[1].includes('（') && !o.e8) w = undefined;
       if (w) {
         out += w[1];
         changed ||= w[0] !== w[1];
         i += w[0].length;
+        if (w[1].endsWith('）') && s[i] === ' ') i++; // 第九轮 RF5：「北京時間（台灣同一時間）22:10」——括号后不留钟点前的空格
         continue;
       }
       const t = M.get(c);
@@ -192,7 +195,7 @@ export function toJian(s: string): string {
 }
 
 /** 简体 → 繁体：先按词，再逐字；不在表里的字（含已是繁体的字、标点、字母）原样。港澳、台湾按浏览器语言用各自的说法。 */
-export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : ''));
+export const toFan = toFanFor(regionOf(typeof navigator !== 'undefined' ? navigator.language : ''), { e8: new Date().getTimezoneOffset() === -480 }); // e8：手机在东八区（台湾本地）才注「台灣同一時間」
 
 // ---------------------------------------------------------------- 当前设置
 

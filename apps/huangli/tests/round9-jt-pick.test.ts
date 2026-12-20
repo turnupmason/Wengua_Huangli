@@ -157,7 +157,8 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     // 原断言：ProView 退一步写「几部书合看是「${base}」，和${upWho(...)}相合升一等」。
     // 第八轮二轮 pro#13（回归 K7-5、y2-T1 要修清单 13）：退一步一段不再讲「升一等」，只说实际等级和不算那几条时的等级（tests/round8b-pro2.test.tsx）
     expect(src('ui/ProView.tsx')).not.toMatch(/相合升一等/);
-    expect(src('ui/ProView.tsx')).toMatch(/实际是「\$\{tierOf\(d\)\}」，不算这几条是「\$\{d\.zonghe!\.unYear!\.tier\}」/);
+    // 第九轮 J5（k7-B3、n4-T2）：退一步一天一行「这天本身是「次吉」，只因……才算「凶」」，不括号套括号
+    expect(src('ui/ProView.tsx')).toMatch(/这天本身是「\$\{d\.zonghe!\.unYear!\.tier\}」，\$\{whyOf\(d\) \? `只因\$\{whyOf\(d\)\}，` : ''\}才算「\$\{tierOf\(d\)\}」/);
   });
 });
 

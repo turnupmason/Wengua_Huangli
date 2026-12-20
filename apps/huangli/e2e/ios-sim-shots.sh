@@ -11,6 +11,7 @@ SITE="${3:-https://wengualabs.com}"; SITE="${SITE%/}/"
 IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max}"
 # 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
 PAGES=(
+  # 第九轮 U6：四张「今日-」在本机开发服务器上由 devFold 翻到宜忌、时辰再截（首屏已由下面「首屏-none-某天」截过，原来两张一模一样）
   "app:#/today?d=2026-12-13|今日-月忌"
   "app:#/today?d=2026-12-22|今日-冬至月破"
   "app:#/today?d=2027-01-05|今日-交节"
@@ -25,6 +26,41 @@ PAGES=(
   "site:huangli/|黄历介绍页"
 )
 # 黄历仓只含产品介绍；官网需明确提供同版预览地址。
+# 其余各页（推算 20 项、选日子各类事、典籍书页与检索、家用版日课单）：只截图供人看，不量首屏（第八轮后「每一页都要在模拟器看过」）。
+PAGES+=(
+  "more:#/tuisuan/qiming|推算-qiming"
+  "more:#/tuisuan/hehun|推算-hehun"
+  "more:#/tuisuan/jiemeng|推算-jiemeng"
+  "more:#/tuisuan/riqi|推算-riqi"
+  "more:#/tuisuan/zuoxiang|推算-zuoxiang"
+  "more:#/tuisuan/nianjing|推算-nianjing"
+  "more:#/tuisuan/menshui|推算-menshui"
+  "more:#/tuisuan/zuoqi|推算-zuoqi"
+  "more:#/tuisuan/xiaoliuren|推算-xiaoliuren"
+  "more:#/tuisuan/zhanyan|推算-zhanyan"
+  "more:#/tuisuan/shendan|推算-shendan"
+  "more:#/tuisuan/chuxing|推算-chuxing"
+  "more:#/tuisuan/yingqin|推算-yingqin"
+  "more:#/tuisuan/wenchang|推算-wenchang"
+  "more:#/tuisuan/suyao|推算-suyao"
+  "more:#/tuisuan/guansha|推算-guansha"
+  "more:#/tuisuan/anzao|推算-anzao"
+  "more:#/tuisuan/xiufang|推算-xiufang"
+  "more:#/tuisuan/donggong|推算-donggong"
+  "more:#/tuisuan/benming|推算-benming"
+  "more:#/pick?e=kaiye&m=2027-01|选日子-开业"
+  "more:#/pick?e=anchuang&m=2027-01|选日子-安床"
+  "more:#/pick?e=titai&m=2027-01|选日子-剃胎头"
+  "more:#/pick?e=manyue&m=2027-01|选日子-满月酒"
+  "more:#/pick?e=zhuangxiu&m=2027-01|选日子-装修"
+  "more:#/pick?e=kaoshi&m=2027-01|选日子-考试"
+  "more:#/pick?e=dongtu&m=2027-01|选日子-动土"
+  "more:#/pick?e=chubin&m=2027-01|选日子-出殡"
+  "more:#/pick?e=jiaqu&m=2027-03&d=2027-03-14|选日子-婚嫁详情"
+  "more:#/dianji/book?b=B007|典籍-一本书"
+  "more:#/dianji/search?q=%E5%BC%80%E5%B8%82|典籍-检索"
+  "app:#/pro?mode=family|日课单-家用版"
+)
 if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
@@ -77,7 +113,7 @@ for name in "${DEVS[@]}"; do
   fi
   for item in "${PAGES[@]}"; do
     path="${item%%|*}"; label="${item##*|}"
-    case "$path" in app:*) url="$APP${path#app:}";; site:*) url="$SITE${path#site:}";; esac
+    case "$path" in app:*) url="$APP${path#app:}";; more:*) url="$APP${path#more:}";; site:*) url="$SITE${path#site:}";; esac
     if [[ "$APP" == http://127.0.0.1:5198/* && -n "${FOLD_LOG:-}" && "$path" == 'app:#/today?d='* ]]; then
       key="page_${name// /}_${path##*=}"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
@@ -85,6 +121,8 @@ for name in "${DEVS[@]}"; do
       view="${path#app:#/}"
       case "$view" in
         pick*) event="${view#*e=}"; view="pick_${event%%&*}" ;;
+        # 第九轮 U6：家用版日课单由 src/devFold.ts 在页面里走到客户单再报到（不再只截「选家用还是专业版」的入口页）
+        'pro?mode=family') view="profamily" ;;
       esac
       key="screen_${name// /}_$view"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"

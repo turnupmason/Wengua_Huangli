@@ -179,7 +179,9 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(toolTried('hehun')).toBe(true));
     expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(true);
-    expect(document.body.textContent!.split('已经用过了').length - 1).toBe(1);
+    // 第九轮 T4（z1-B2）：刚用掉的这一次说「这是这一项免费的 1 次」，整页只说一次，不说「已经用过了」
+    expect(document.body.textContent!.split('这是这一项免费的 1 次').length - 1).toBe(1);
+    expect(document.body.textContent).not.toContain('已经用过了');
     expect(document.body.textContent).not.toContain('可以免费用 1 次');
   });
   it('I-18（第 17 点）：做七排期有复制文字、分享图片，复制的文字带农历；I-38：每一次能点到选日子祭祀', async () => {

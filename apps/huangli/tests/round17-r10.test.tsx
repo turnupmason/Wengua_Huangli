@@ -45,7 +45,7 @@ describe('g5：日课单与选日子同一说法', () => {
   });
   it('C2-22：核对单「只有……以后能用」并成一行；自定凶日说出原因', () => {
     const pro = src('ui/ProView.tsx');
-    expect(pro).toMatch(/heed\.filter\(\(x\) => !\(lateOf\(it\) && x\.startsWith\(lateOf\(it\)\)\)\)/);
+    expect(pro).toMatch(/heed\.filter\(\(x\) => !\(lateOf\(it\) && x\.startsWith\(lateOf\(it\)\)\)/);
     expect(pro).toMatch(/plainBooks\(j\.zonghe, tierOf\(j\)\)\}）：/);
   });
 });

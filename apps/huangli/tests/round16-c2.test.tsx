@@ -53,7 +53,7 @@ describe('C2-01、C2-21：定稿前核对', () => {
   });
   it('C2-21：冲家里人、合伙人按日子合成一条', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.join('、')}（留意即可）`"); // 第八轮 K13-2
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map((w) => w.replace(/^(?:家里的)?(.+?)（属(.)）$/, '属$2的$1')).join('、')}，留意即可`"); // 第八轮 K13-2；第九轮 J5：不两个括号连着
     expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
   });
 });
@@ -103,8 +103,8 @@ describe('C2-13：安床上吉都在胎神月', () => {
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
     const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
-    expect(r.skipped).toBe('「上吉」的日子都碰上这个月胎神在床（家有孕妇，不当最吉）');
-    expect(src('ui/common.tsx')).toContain("rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一`");
+    expect(r.skipped).toBe('「上吉」的2月26日碰上胎神在床（家有孕妇），有别的日子时不当最好'); // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
+    expect(src('ui/common.tsx')).toContain("rank.skipped ? `最好的一天；${rank.skipped}，这天在「次吉」里排第一`"); // 回归 rg2 y2-T2：不再冒号连冒号
   });
 });
 
@@ -186,7 +186,7 @@ describe('其余几条（源码）', () => {
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
   it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
-  it('C2-25：「当天起」同页首', () => expect(s).toContain('bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : `从「${shortLabel(bound!.label)}」当天起`'));
+  it('C2-25：「当天起」同页首', () => expect(s).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : `从「${/是丁日/.test(bound!.label) ? '满月前一天' : shortLabel(bound!.label)}」当天起`")); // 第九轮 J5
   it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
   // 第八轮 K6-3（n4-B2）：「最近的」就是下面那张卡，写明它的等级
   it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('"」之后，最近能用的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"'));

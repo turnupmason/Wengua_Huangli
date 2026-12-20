@@ -282,6 +282,8 @@ const swAssets: Plugin = {
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
+    // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
+    // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
     for (const file of today) if (!core.includes(file)) core.push(file);
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));

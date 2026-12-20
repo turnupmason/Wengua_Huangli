@@ -18,6 +18,9 @@ describe('我家卡片', () => {
     expect(screen.queryByText('已保存')).toBeNull();
     expect(localStorage.getItem('huangli.jia.v2')).toBeNull();
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1960-03-03' } });
+    // 第九轮 D7（x17-B2）：人在海外新加一套要选在国内还是这边办事
+    const here = screen.queryByRole('button', { name: '在我这边（当地钟点）' });
+    if (here) fireEvent.click(here);
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     const sets = screen.getByRole('group', { name: '按哪一套资料看' });
     // 第八轮二 today#12（y3-RB5）：没起名的一个人那套按出生年叫（原断言 toBe('第2套')）

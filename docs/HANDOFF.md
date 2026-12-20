@@ -1,5 +1,11 @@
 # 交接（HANDOFF）
 
+## 2026-12-20 · 第九轮试用、修复、两遍独立回归（集成分支 claude/r9-fix，基于主线 8822ed98，已合入主线 810002dc；规则集 1.41.0）
+- 91 位虚构试用（76 老＋15 新），898 条→70 组；修 1–7、D-0037（创始人选定 12 题，Q5 升规则集 1.41.0：女方满 50 周岁不看偏冲天嗣）、补做 2、三路独立回归、回归后三组修复。逐项见 `docs/feedback/2026-12-19-第九轮-汇总.md`、`docs/feedback/2026-12-20-第九轮-修复与回归.md`、`docs/decisions/0037-round9-daiding.md`。
+- 验证（16307f18）：tsc；vitest 4078 通过；e2e flow／pro／no-code-leak 两套、pro-templates、share、round9-jia、round9-dianji、主线 pick-* 10 项、offline-recovery 全过；1.41.0 基线重做无变化。第二遍独立回归与 iOS 模拟器结果见交接回复与修复与回归记录第三节。
+- 给界面账户：`docs/ui/R9-jiemian-qingdan.md`（本轮改了什么＋界面清单；iPhone 17 超大字号首屏要改结构，解梦 menglin.ts 头条取法改了请看）。
+- 待创始人定：今日凶神栏补「受死」、出行签约加「为谁办」、求医按性别、应试赴考／考试面试改名、交节时刻与时段词写法统一。
+
 ## 2026-12-19 · 《梦林玄解》（B102）收书与解梦接入（claude/menglin-xuanjie，已合入当时的主线；PR 待创始人看，不合并）
 - 31 册 2495 页逐页录文、8821 条机读、5746 条白话全部完成；甘德图 3075 格按做梦那天显示。详细见 CHANGELOG 同日条与 `docs/sources/books/B102.md`。
 - 要人看的：`docs/sources/books/B102/bh/v*-疑.md`（白话拿不准的条目，典故人物多凭常识写，没逐条查史书）；`books/B102/抽查50.md`（随机 50 条对图结果）。

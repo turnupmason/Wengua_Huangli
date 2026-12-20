@@ -117,7 +117,7 @@ describe('/api/knowledge', () => {
     expect(drafts.slice(0, 20)).toEqual([]);
     const dream = ((await call('/api/knowledge/dream', true)).body as { symbols: { name: string; text: string }[] }).symbols;
     expect(draftHits('解梦', dream.map((x) => `${x.name}：${x.text}`).join('\n'))).toEqual([]);
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('全文、检索要会员；未登录 401，免费 403；工具数据免费试用开放', async () => {
     expect((await call('/api/knowledge/doc?p=knowledge/liuren/B044-大六壬指南.md', null)).status).toBe(401);
@@ -178,7 +178,7 @@ describe('/api/knowledge', () => {
     expect(r.suggest).toEqual(['嫁娶']);
     const hit = await find(`q=${encodeURIComponent('嫁娶')}`);
     expect(hit.suggest).toBeUndefined();
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('第三轮典籍：协纪篇名不重复、滴天髓算法节撤下、六壬段号与校记旗标清掉、地母经标原文', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
@@ -248,7 +248,7 @@ describe('/api/knowledge', () => {
     expect(byBook.books).toEqual(p1.books);
     const byField = await find(`${q}&f=${one.field}`);
     expect(byField.total).toBe(p1.books.filter((b) => b.field === one.field).reduce((n, b) => n + b.n, 0));
-  }, 60000);
+  }); // 用全局 testTimeout（180 秒）：全文扫描单跑约 13 秒，整套并行时会过 60 秒
 
   it('分段笔记按内容取篇名（《滴天髓》类分段不再叫「读书笔记」）', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;

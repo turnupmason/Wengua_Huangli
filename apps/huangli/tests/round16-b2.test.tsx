@@ -113,7 +113,7 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     const j = day('jiaqu', '2027-09-11', { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' }, { gz: '丙子', nv: '甲戌' });
     // 1.34.0（D-0031）：这天另有 5 条说忌的旧书讲究，又降一等；仍按先后写，先降后升，最后是这天的等级
     // 第八轮 T1：不再逐级报等级（原断言「几部古书合看本是「上吉」；……降成「次吉」；……升回「上吉」；……降成「次吉」」），好的、坏的各说一次，结果一句
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('和新人很合，但这个月对公婆稍有不利，好坏相抵；不看家里的情况时是「次吉」'); // 禄日不写（D-0023 第 25 点）；1.40.0（D-0035 F01 ③）旧书讲究对婚嫁不再叠加降等
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('和新人很合，但这个月对公婆稍有不利，总的还是好一些；不看家里的情况时是「次吉」'); // 第九轮 S1（k1-B2 同型）：结论比不看家里好，不说「好坏相抵」 // 禄日不写（D-0023 第 25 点）；1.40.0（D-0035 F01 ③）旧书讲究对婚嫁不再叠加降等
   });
   it('x1 理发 12/12：空亡日带白话，写「降成「次吉」」，不再「最后是」', () => {
     const j = day('titou', '2026-12-12', undefined, { gz: '庚辰' });
@@ -129,7 +129,7 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
         expect(line, `${ev} ${j.date}`).not.toMatch(/最后是|降成「|升成「|升回「|最多只算「|本来算|合看本是/);
         const v0 = /不看家里的情况时是「(.+?)」/.exec(line)?.[1];
         if (v0) expect(v0, `${ev} ${j.date} ${line}`).toBe(tierTrace({ ...j, zonghe: { ...j.zonghe!, xz: undefined } }).final);
-        expect(line, `${ev} ${j.date}`).toMatch(/所以更好|所以差一些|好坏相抵|还是更好一些/);
+        expect(line, `${ev} ${j.date}`).toMatch(/所以更好|所以差一些|好坏相抵|总的还是好一些|所以不宜|出发可以/); // 第九轮 S1：凶、大凶说「所以不宜」
       }
     }
   });
@@ -159,7 +159,7 @@ describe('B2-08 免费预告', () => {
     // 1.34.0（D-0031）：3/29 另有说忌的旧书讲究排到后面，最好的成了同样升过一等的 3/9
     expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-09', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
-    expect(pickSource).toContain('本来更好，但这天${downWhat}，好坏相抵');
+    expect(pickSource).toContain("本来更好，但${/^这个月/.test(downWhat) ? '' : '这天'}${downWhat}，${evened ? '好坏相抵' : '还是更好一些'}"); // 第九轮二遍回归 N-C：「这个月…」前不加「这天」 // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
     expect(pickSource).toContain("'这天正是周末。'");
@@ -211,7 +211,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText(whole('好时辰：午时（11–13 点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13 点，中午）；午时和新娘（属兔）相破，不碍事') /* 第九轮 RF5：时段词 */)).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
@@ -225,7 +225,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   it('b、e、f（会员）：「为什么」一行带你这里的等级和同不同，下面不再各说一遍（源码守住，页面见 e2e 证据）', () => {
     const s = pickSource;
     expect(s).toContain('为什么（按你这里算也是「${snap.tier}」）：');
-    expect(s).toContain('（和分享时的「${snap.tier}」不同）：');
+    expect(s).toContain('分享的人那边算是「${snap.tier}」：'); // 第九轮 X11（x6-T1）：原「（和分享时的…不同）」
     expect(s).toContain("!zhu && snap.base === tierOf(snapMine) ? null");
     expect(s).toContain("mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'");
   });

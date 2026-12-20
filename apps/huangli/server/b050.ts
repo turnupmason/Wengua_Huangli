@@ -440,7 +440,7 @@ export const naxuZt = (f: DayFacts): NaxuPos => {
 const EXTRA: Partial<Record<EventId | 'gongde', Item[]>> = {
   // 1.31.0（D-0027 第 2 条，R-YXJ-1U0-002）：纳采周堂、纳婿周堂值凶最多降一等；安床周堂只提醒（一个月约一半日子值凶）
   dinghun: [{ name: '纳采周堂', grade: ZT_CAP, san: '俗', act: 'down', hit: (f) => nacaiZt(f) === '杀', say: '纳采周堂值杀' }],
-  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」（凶位）：书说逢显星、曲星、传星或值日可制，没有就贴黄纸写「显曲传到此」；一个月约一半日子值凶，只提醒（等级不变）` }],
+  anchuang: [{ name: '安床周堂', grade: '凶位', san: '俗', act: 'note', hit: (f) => '疾凶倒病'.includes(anchuangZt(f)), tip: (f) => `这天安床周堂值「${anchuangZt(f)}」，不太好；一个月约一半日子值凶，只提醒（等级不变）` /* 第九轮 z10-T1：化解办法（贴黄纸）只印核对单资料，见 ziliaoOf */ }],
   yangzi: [
     // 1.32.0（D-0028 Q105 选 B）：入口不分收养、入赘，值夫也只提醒，入赘的自己避开
     { name: '纳婿周堂值夫', grade: ZT_CAP, san: '俗', act: 'note', hit: (f) => naxuZt(f).zhi === '夫', tip: () => '这天纳婿周堂值「夫」：书说入赘的忌这天（女家招婿进门），收养不论；入赘的请避开这天，只提醒（等级不变）' },
@@ -564,12 +564,12 @@ export function b050Of(event: EventId, f: DayFacts, c: B5Ctx = {}): { veto: stri
   if (notes.some((n) => /虎/.test(n)) && '井尾牛壁'[ssn] === f.xiu) tips.push(`这天是麒麟日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢麒麟日可制白虎`);
   if (notes.some((n) => /朱雀/.test(n)) && '危昴胃毕'[ssn] === f.xiu) tips.push(`这天是凤凰日（${'春夏秋冬'[ssn]}${f.xiu}宿值日），书说逢凤凰日可制朱雀`);
   // 罗天大退（ZHENGLI 16B-43）：书说「伪退」，闽广一带避，浙皖等地不忌
-  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：书说是「伪退」，合生旺进补就可用；闽广一带避，浙皖等地不忌（只提醒）。《选择求真》也辨为伪说，所列日子与本书不全同');
+  if (notes.some((n) => /大退/.test(n))) tips.push('大退日（罗天大退）：多数地方不忌，只有闽广一带避；书说这是「伪退」（不是真的退气），日子合生旺、进补就可用（只提醒）。《选择求真》也认为不可靠，所列日子与本书不全同'); // 第九轮 w5-T2
   // 1.32.0（D-0028 Q79）：《选择求真》的反方说明（等级照本书三级，不变）
   const all = [...veto, ...down, ...notes];
-  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火：《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这天（绝处逢生）；这里照《剋择讲义》算，只说明');
-  if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱：《选择求真》引胡晖说是伪说；这里照《剋择讲义》算，只说明');
-  if (all.some((n) => /披麻/.test(n))) tips.push('披麻：《选择求真》引胡晖说是伪说；这里照《剋择讲义》算，只说明');
+  if (all.some((n) => /绝烟/.test(n))) tips.push('正绝烟火这一条：《剋择讲义》列为忌，《选择求真》列表后斥为「以伪传伪」，还说有名家作灶专取这种日子（绝处逢生），只说明');
+  if (all.some((n) => /红纱|红沙/.test(n))) tips.push('红纱日这一条：《剋择讲义》列为忌，《选择求真》引胡晖说是后人附会、不可靠，只说明'); // 第九轮 F2（x6-T3）：不再「《剋择讲义》：红纱：」两个冒号连着；页顶也会列，不说「这天」
+  if (all.some((n) => /披麻/.test(n))) tips.push('披麻日这一条：《剋择讲义》列为忌，《选择求真》引胡晖说是后人附会、不可靠，只说明');
   // 古墓杀（第十、十一期各山小注「此忌祖坟傍附而葬，他事不忌」）：附葬祖坟填了坟的坐向才提醒（D-0026 第 5 条）
   if (event === 'fuzang' && c.fen) tips.push(...zuoxiangNotes('fuzang', c.fen, c.jian, f).filter((x) => x.includes('古墓杀')));
   return { veto: [...new Set(veto)], down: [...new Set(down)], notes: [...new Set(notes.filter((n) => !/大退/.test(n)))], tips: [...new Set(tips)], solo };
@@ -583,7 +583,7 @@ export const b050Why = (b: ReturnType<typeof b050Of>) => [
 /** 只提醒的那几样（选日子详情「留意」）。 */
 export const b050Note = (b: ReturnType<typeof b050Of>) => [
   ...(b.notes.length ? [`${B050_BOOK}：这天逢${b.notes.join('、')}，书说可以制化或只是两书说法相反，只提醒（等级不变）`] : []),
-  ...b.tips.map((t) => `${B050_BOOK}：${t}`),
+  ...b.tips.map((t) => (t.includes(B050_BOOK) ? t : `${B050_BOOK}：${t}`)), // 句子里已点了书名的不再挂「《剋择讲义》：」
 ];
 /**
  * 订婚纳采的槟榔杀日（1.31.0，D-0027 第 6 条，候选 S1-09；书页 86–89「女命十二地支与十二地支日吉凶论」）：
@@ -619,6 +619,17 @@ function mingsOf(ev: EventId, zhu?: Zhu, couple?: Couple): Ming[] {
   } else if (SANSHA_ACT[ev] && gzOf(zhu?.gz)) out.push({ who: '本人', zhi: zhu!.gz![1], gz: zhu!.gz });
   return out;
 }
+/**
+ * 1.41.0（D-0037 Q5 B，R-YXJ-2E0-001）：女方办事那年满 50 周岁以上的，天嗣（正冲、偏冲）不看——不降不说。
+ * 周岁＝办事日期所在年（立春起）减出生年（立春起）；差不到 18 的按再大一个甲子算（女主人、新娘不会是小孩）。
+ * shortcut: 生日只存在设备上、服务器只有生年干支，当年生日前后可能差一岁；要精确到生日须由页面另传，等创始人要再做。
+ */
+const JZ60 = Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚辛壬癸'[i % 10] + '子丑寅卯辰巳午未申酉戌亥'[i % 12]);
+export const TIANSI_AGE = 50;
+export function tianSiOld(gz: string, f: Pick<DayFacts, 'yearGanzhi'>): boolean {
+  const a = (JZ60.indexOf(f.yearGanzhi) - JZ60.indexOf(gz) + 60) % 60;
+  return (a < 18 ? a + 60 : a) >= TIANSI_AGE;
+}
 const MU: Record<string, string> = { 申: '辰', 子: '辰', 辰: '辰', 寅: '戌', 午: '戌', 戌: '戌', 巳: '丑', 酉: '丑', 丑: '丑', 亥: '未', 卯: '未', 未: '未' };
 /**
  * 某事某天按人的生肖、生年（《剋择讲义》乾坤二造忌例）：veto 不能用、down 降一等、notes 只提醒。
@@ -653,8 +664,9 @@ export function b050Ming(event: EventId, f: DayFacts, zhu?: Zhu, couple?: Couple
       else if (CHONG[FUXING.nan.天官[g][1]] === f.zhi) down.push(`男方${m.gz}命偏冲天官（${f.zhi}日，偏冲亦忌）`);
     } else {
       const ts = FUXING.nv.天嗣[g];
-      if (FUXING.nv.正冲天嗣[g] === f.ganzhi) zhong.push(`女方${m.gz}命正冲天嗣（${f.ganzhi}日）`);
-      else if (CHONG[ts[1]] === f.zhi) (event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? notes : down).push(`女方${m.gz}命偏冲天嗣（${f.zhi}日，${event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? '天嗣落寅申巳亥，书说偏冲权用' : '偏冲亦忌'}）`);
+      const kid = !tianSiOld(m.gz, f); // 1.41.0（D-0037 Q5）：过了生育年龄不看天嗣
+      if (kid && FUXING.nv.正冲天嗣[g] === f.ganzhi) zhong.push(`女方${m.gz}命正冲天嗣（${f.ganzhi}日）`);
+      else if (kid && CHONG[ts[1]] === f.zhi) (event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? notes : down).push(`女方${m.gz}命偏冲天嗣（${f.zhi}日，${event === 'jiaqu' && '寅申巳亥'.includes(ts[1]) ? '天嗣落寅申巳亥，书说偏冲权用' : '偏冲亦忌'}）`);
       // 正冲夫星：裁决只点了妻星、天官、天嗣，夫星只提醒（AI 推定，R-YXJ-1U0-005）
       // 第八轮 R6-2（D-0035 F09 维持只提醒）：「书列大忌」却照推荐读着打架，说清官修的书不忌
       if (FUXING.nv.正冲夫星[g] === f.ganzhi) notes.push(`女方${m.gz}命正冲夫星（${f.ganzhi}日）：只这部书说冲夫星，官修的书不忌，留意即可`);
@@ -705,6 +717,8 @@ const ZTD = ZT as unknown as {
   除灵周堂: Record<'大月' | '小月', Record<string, { zhi: string; ji: boolean; bi: string }>>;
 };
 const HUIBI_EV = new Set<EventId>(['rulian', 'chubin', 'anzang', 'chuling']);
+/** 周堂里的单字称呼说成白话（第九轮 F1：「婿」「男」像漏字）。 */
+const QIN: Record<string, string> = { 父: '父亲', 母: '母亲', 男: '儿子', 女: '女儿', 孙: '孙辈', 妇: '媳妇', 婿: '女婿' };
 /**
  * 当天回避（只在师傅的日课单上印；家庭版详情只提一句、不点名，见 server/almanac.ts）：
  * 六十日的呼之人（书页 567，入殓、移柩、安葬之时少避片刻）；安葬掩土时太岁压某几岁（568）；出殡移柩周堂、除灵周堂值谁、谁回避（570–571、590–591）。
@@ -715,20 +729,20 @@ export function huibiOf(event: EventId, f: DayFacts): string[] {
   if (event !== 'chuling') {
     const act = event === 'rulian' ? '入殓' : event === 'chubin' ? '起棺移柩' : '下葬';
     const dh = ZTD.六十日的呼之人.day[f.ganzhi];
-    if (dh?.length) out.push(`${dh.join('、')}年生的人${act}那一刻少避片刻（的呼）`);
+    if (dh?.length) out.push(`${dh.join('、')}年生的人${act}那一刻暂避片刻（老规矩叫「的呼」）`); // 第九轮 F1：括号里的名目说清是什么
   }
-  if (event === 'anzang') out.push('掩土时七、十六、二十五、三十四、四十三、五十二岁的人避片刻（太岁压；以后每九年一轮）'); // 原书后两数印作六十七、七十六（校勘只留在文档，R-YXJ-1S0-018）
+  if (event === 'anzang') out.push('掩土时七、十六、二十五、三十四、四十三、五十二岁的人避片刻（老规矩叫「太岁压」；再往上每加九岁也要避）'); // 原书后两数印作六十七、七十六（校勘只留在文档，R-YXJ-1S0-018）
   if (event === 'chubin' || event === 'chuling') {
     const tb = event === 'chubin' ? ZTD.移柩周堂 : ZTD.除灵周堂;
     const z = tb[f.lunarMonthDays === 30 ? '大月' : '小月'][LUNAR[f.lunarDay]];
     const nm = event === 'chubin' ? '移柩周堂' : '除灵周堂';
     const where = event === 'chubin' ? '（停柩在厅堂才论）' : '';
-    if (z) out.push(z.ji ? `${nm}值「亡」：大吉，不必回避${where}` : `${nm}值「${z.zhi}」：${z.bi.replace(/^仙命之/, '过世的人的')}${where}`);
+    if (z) out.push(z.ji ? `${nm}值「亡」：大吉，不必回避${where}` : `${nm}值「${QIN[z.zhi] ?? z.zhi}」：${z.bi.replace(/^仙命之(.)/, (_, w: string) => `过世的人的${QIN[w] ?? w}`)}${where}`); // 第九轮 F1：「婿」「男」说成女婿、儿子
   }
   // 1.32.0（D-0028 Q74 第 5、15 条）：葬日周堂（《永宁通书》《鳌头通书》，大月从父顺数、小月从母逆数），值到的那位下葬时回避片刻；除灵焚化回避（《臞仙肘后神枢》）
   if (event === 'anzang') {
     const who = (f.lunarMonthDays === 30 ? ['父', '男', '孙', '亡人', '女夫', '母', '女', '客'] : ['母', '女夫', '亡人', '孙', '男', '父', '客', '女'])[(f.lunarDay - 1) % 8];
-    out.push(who === '亡人' ? '葬日周堂值「亡人」：吉，不必回避' : `葬日周堂值「${who}」：下葬那一刻${({ 父: '父亲辈', 母: '母亲辈', 男: '儿子', 女: '女儿', 孙: '孙辈', 女夫: '女婿', 客: '来送葬的客人' } as Record<string, string>)[who]}暂避片刻`);
+    out.push(who === '亡人' ? '葬日周堂值「亡人」：吉，不必回避' : `葬日周堂值「${QIN[who === '女夫' ? '婿' : who] ?? who}」：下葬那一刻${({ 父: '父亲辈', 母: '母亲辈', 男: '儿子', 女: '女儿', 孙: '孙辈', 女夫: '女婿', 客: '来送葬的客人' } as Record<string, string>)[who]}暂避片刻`);
   }
   if (event === 'chuling') out.push('除灵焚化灵屋、灵位时，孕妇、产妇、出家人、守寡的人和孝子避开片刻（《臞仙肘后神枢》）');
   return out;
@@ -743,6 +757,8 @@ const GONG_NO: Record<string, number> = { 坎: 1, 坤: 2, 震: 3, 巽: 4, 中: 5
 const ZTX = ZT as unknown as { 安后土吉凶方: { shan: Record<string, Record<string, { fang: string; ji: boolean }>> }; 小月建: { yang: string[]; yin: string[] } };
 export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
   const out: string[] = [];
+  // 第九轮 z10-T1：安床周堂值凶的化解办法（原在「留意」里，住宿舍的人用不上），只印核对单
+  if (event === 'anchuang' && '疾凶倒病'.includes(anchuangZt(f))) out.push(`安床周堂值「${anchuangZt(f)}」的化解：书说逢显星、曲星、传星或值日可制，没有就贴黄纸写「显曲传到此」（《剋择讲义》）`);
   if (fen && (event === 'anzang' || event === 'libei' || event === 'fuzang')) {
     const k = Object.keys(ZTX.安后土吉凶方.shan).find((x) => x.includes(fen));
     const t = k ? ZTX.安后土吉凶方.shan[k] : undefined;
@@ -761,9 +777,9 @@ export function ziliaoOf(event: EventId, f: DayFacts, fen?: string): string[] {
   return out;
 }
 /** 家庭版详情那一句（不点名年龄、生年）。 */
-export const HUIBI_HOME = '老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，请师傅看）';
+export const HUIBI_HOME = '老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯；在意的可以再请懂行的人看）'; // 第九轮 F1：选日子、分享、日课单同一说法
 /** 除灵的家庭版那一句（D-0026，16B-37）。 */
-export const HUIBI_HOME_CHULING = '老规矩：除灵当天按「除灵周堂」，有一位亲属要在门外、堂后或房里回避片刻（各家讲究不同，请师傅看）';
+export const HUIBI_HOME_CHULING = '老规矩：除灵当天按「除灵周堂」，有一位亲属要在门外、堂后或房里回避片刻（各家讲究不同，按自家习惯；在意的可以再请懂行的人看）';
 
 // ---------------------------------------------------------------- 过世的人（D-0025 第 10、11 条）与坐向专忌（第 16 条）
 type Xm = Record<string, string>;

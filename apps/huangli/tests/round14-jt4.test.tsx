@@ -32,9 +32,10 @@ const NOW = '2026-12-11';
 const at = (d: string) => { const [y, m, dd] = d.split('-').map(Number); vi.setSystemTime(new Date(y, m - 1, dd, 9, 20)); };
 // 本机跑测试的时区不一定是北京：选「在国内办事」（按北京时间排），和第七轮试用（Asia/Shanghai）同一口径
 const seed = (jia?: Jia | Jia[], cur = 0) => (localStorage.clear(), setWhereCn(true), jia && localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur, sets: Array.isArray(jia) ? jia : [jia] })));
-async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boolean } = {}) {
+async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boolean; local?: Record<string, string> } = {}) {
   member = !o.free;
   seed(o.jia, o.cur);
+  for (const [k, v] of Object.entries(o.local ?? {})) localStorage.setItem(k, v);
   at(NOW);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 10000 });
@@ -44,11 +45,11 @@ async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boo
   await new Promise((res) => setTimeout(res, 500));
   return r;
 }
-async function pick(ev: EventId, d: string, o: { jia?: Jia } = {}) {
+async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {}) {
   member = true;
   seed(o.jia);
   at(NOW);
-  const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
+  const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '', ...(o.who ? { who: o.who } : {}) };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   await waitFor(() => expect(r.container.querySelector('.alm-verdict-head')).not.toBeNull(), { timeout: 12000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 12000 });
@@ -57,7 +58,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia } = {}) {
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 理发、洗澡、看病、考试那半句：「大事别办；」或「古书说大事都不宜；」之后到句号。 */
-const smallOf = (t: string) => /(?:大事别办|大事都不宜)；([^。]*)。/.exec(t)?.[1] ?? '';
+const smallOf = (t: string) => /(?:大事别办|大事都不宜|大事逢[^；。]*?别办)；([^。]*)。/.exec(t)?.[1] ?? ''; // 第九轮 D3：月忌那天改「大事逢月忌别办；…」
 /** 分享：点「复制文字」，拿复制出去的文字。 */
 async function shareOf(r: { container: HTMLElement }) {
   let got = '';
@@ -90,13 +91,14 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       if (!f.ji.includes('月忌日')) continue;
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text;
       const bad = ['titou', 'muyu', 'qiuyi'].filter((e) => /凶/.test(f.tiers?.[e as EventId] ?? ''));
-      if (/古书说宜/.test(s) || !/月忌不管|不是月忌/.test(s) || (bad.length && !/另有不宜|不是月忌/.test(s)) || /(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
+      // 第九轮 D3（x20-T2、ios17pm-2）：前半句改「大事逢月忌别办」，小事不宜直说因为什么（不再括号「不是月忌」）
+      if (/古书说宜/.test(s) || !/大事逢[^；]*月忌/.test(s) || (bad.length && !/不是月忌|小事因为|小事也都不宜|逢「|老书说/.test(s)) ||/(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
     }
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
     expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有老书说这天不宜（不是月忌）；考试也不宜；真有病照常看医生') // 第八轮 D7；第八轮三 today#6：没点名凶日时的说法;
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜，不是月忌）；真有病照常看医生'); // 第八轮三 today#6
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说大事逢月忌
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
   it('选日子「每部书怎么说」里月忌那一行：这件事这天凶的，不说「古书说宜」（12-13 洗澡凶、理发平）', async () => {
@@ -143,21 +145,23 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       }
     }
     expect(off).toEqual([]);
-    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间22时10分才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
+    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间 22:10 才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
   });
   it('出行 2027-02-04（往亡）、2027-01-05（x16，没有能用的时辰）、签约 12-20（x5 正冲妻子）详情：不说照常去', async () => {
     const X5: Jia = { lead: '丈夫', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', places: [{ name: '新房', shan: '乾', newHome: true }], kids: [{ name: '大宝', birth: '2022-04-10', sex: '女' }, { name: '二宝', birth: '2027-03-20' }], pregnant: true, elders: [{ name: '婆婆', year: 1963 }], name: '我们家' } as Jia;
     for (const [ev, d, jia] of [['chuxing', '2027-02-04', X15b], ['chuxing', '2027-01-05', X16], ['qiyue', '2026-12-20', X5], ['kaoshi', '2026-12-11', X16]] as const) {
-      const r = await pick(ev, d, { jia });
+      const r = await pick(ev, d, { jia, ...(ev !== 'kaoshi' ? { who: 'self' } : {}) }); // 第九轮 RF5：出行、签约改为「为谁办」，选主事的那一位（原来默认按我家）
       const verdict = T(r, '.alm-verdict-head');
-      if (/凶/.test(verdict)) {
+      // D-0037 Q7 B（创始人 2026-12-19）：考试、面试的日子是别人定的，凶日也先说「照常去考」，等级放后一行；签约、出行仍不说
+      if (/凶/.test(verdict) && ev === 'kaoshi') expect(T(r, '.leaf-sum')).toMatch(/^考试、面试的日子是定的，照常去考/);
+      else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
       if (d === '2027-01-05') expect(T(r, '.alm-why-note')).toContain('也没有能用的时辰，能改就改一天');
       r.unmount();
     }
   }, 90000);
-  it('今日页常看的考试凶：提示不说「照常去」', async () => {
+  it('今日页常看的考试凶：先说照常去考，等级放后（D-0037 Q7 B）', async () => {
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi']));
     member = true;
     seed(X16);
@@ -165,7 +169,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     at(NOW);
     const r = render(<TodayView date={NOW} onDate={() => {}} onPick={() => {}} member free={false} />);
     await waitFor(() => expect(r.container.querySelector('.today-often-tip')).not.toBeNull(), { timeout: 10000 });
-    expect(T(r, '.today-often-tip')).toBe('考试面试今天不宜；日子已定改不了的，挑个好时辰。');
+    expect(T(r, '.today-often-tip')).toBe('考试面试的日子是定的，照常去考，点「考试面试」挑时辰（今天按书算凶）。'); // D-0037 Q7 B：先说照常去，等级放后
   }, 30000);
 });
 
@@ -184,7 +188,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
-    expect(T(p, '.alm-state')).toContain('22时10分以后能用');
+    expect(T(p, '.alm-state')).toContain('22:10 以后能用');
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
@@ -383,7 +387,7 @@ describe('主会话补充（第七轮 x10）', () => {
     p.unmount();
   }, 60000);
   it('J1：不填我家时 4/29 大事只到「平」，说「最好另挑日子」；12/13、12/31 大事都凶，仍说「大事别办」', () => {
-    for (const [d, w] of [['2027-04-29', '大事最好另挑日子'], ['2026-12-13', '大事别办'], ['2026-12-31', '大事别办']]) {
+    for (const [d, w] of [['2027-04-29', '大事逢月忌，最好另挑日子'], ['2026-12-13', '大事逢月忌别办'], ['2026-12-31', '别办']] /* 第九轮 D3：月忌只管大事，说「大事逢月忌…」 */) {
       const f = leafOf(d);
       expect(leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text).toContain(w);
     }
@@ -421,7 +425,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/按你的出生年/g, '按我的出生年')); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
@@ -442,7 +446,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
-        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(按|冲|宜)你/g, '$1我')); // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮：分享人口吻「按我的出生年」
         expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
@@ -465,8 +469,8 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`冲${who}（属兔）；他去办的，点进去看`); // 第八轮 D1（z11、k18）
-        else expect(T(r, '.today-often-tip')).not.toContain('点进去看');
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`出远门、理发、签约是通用等级，${who}去办的点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
+        else expect(T(r, '.today-often-tip')).not.toContain('是通用等级');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p)).toContain('没选时下面是通用结论');
@@ -485,7 +489,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       const r = await today('2026-12-14', { jia, free });
       const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(冲|宜|按)你/g, '$1我')); // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮 D8（F22 C）：分享人口吻「冲我，没有特别宜我办的事」
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');
@@ -498,15 +502,16 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
 describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——撕页总评、忌栏不一刀「大事别办」', () => {
   const JIE: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1986-04-04', nvBirth: '1988-10-10', lead: '妻子', shan: '子', kids: [{ name: '宝宝', birth: '2026-11-20', sex: '男' }], elders: [{ name: '奶奶', year: 1940 }], places: [{ name: '奶茶店', shan: '卯', shop: true, partner: { name: '老李', year: 1985 } }] } as Jia;
   it('选日子签约 1/21 与今日 1/21：签约可以办，同页不说「大事别办」，说签约仍可办', async () => {
-    const p = await pick('qiyue', '2027-01-21', { jia: JIE });
+    // 第九轮 RF5（D-0037 追加）：签约改为「为谁办」，选姐姐去签（原来夫妻家默认按以谁为主的姐姐）
+    const p = await pick('qiyue', '2027-01-21', { jia: JIE, who: '妻子' });
     const v = T(p, '.alm-verdict-head');
     expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
     {
       expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
-      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
+      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*(还能办|可以办)/); // RF5：签约按为谁办的那一位算，选日子页这句走「对「签约交易」来说：次吉，可以办」
     }
     p.unmount();
-    const r = await today('2027-01-21', { jia: JIE });
+    const r = await today('2027-01-21', { jia: JIE, local: { 'huangli.who:姐姐家:qiyue': JSON.stringify('妻子') } }); // 选日子页选过姐姐，常看跟着按姐姐
     const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
     expect(chip).toMatch(/吉$/);
     expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*还能办/);

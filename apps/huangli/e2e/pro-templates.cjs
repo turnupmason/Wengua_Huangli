@@ -15,7 +15,7 @@ async function check(page, template, home, engine) {
   const panel = (id) => page.locator('#pro-item-' + id);
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tag + ' 横向溢出');
   await page.goto(base + '/#/pro' + (home ? '?mode=family' : ''));
-  await page.getByText('新建' + template + '日课').first().click();
+  await page.getByText('新建：' + template + '日课').first().click();
   // 第八轮 F26：专业版没先选的，首页就地问一句
   if (!home) await page.getByRole('button', { name: '替客户出单' }).first().click();
   await page.waitForSelector('#pro-office');
@@ -63,7 +63,8 @@ async function check(page, template, home, engine) {
   assert.equal(await sheet.locator('tbody tr').count(), templates[template].length);
   if (template === '入宅') {
     assert.deepEqual(await sheet.locator('td[data-k="用事"]').allTextContents(), ['安床', '入宅']);
-    assert.match(await sheet.innerText(), /原项目顺序为入宅、安床/);
+    // 第九轮 J5（x3-T3）：给家里人看的单子不解释排序；专业版照印
+    if (home) assert(!(await sheet.innerText()).includes('原项目顺序')); else assert.match(await sheet.innerText(), /原项目顺序为入宅、安床/);
   }
   assert.equal((await sheet.innerText()).includes('择日师：某师傅'), !home);
   await fits();

@@ -6,7 +6,8 @@
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
-import { ANIMALS, Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { PERIOD } from '../../../domain/hourSay';
+import { ANIMALS, Bad, BadTime, Form, Live, Spend, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -15,7 +16,7 @@ import { bzOf, guansha, type Bz, type Hit } from '../../../domain/guansha';
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
 const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
-const hours = (z: string) => [...z].map((c) => `${c}时（${ZHI_HOUR[c]}）`).join('、');
+const hours = (z: string) => [...z].map((c) => PERIOD[c]).join('、');
 /** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
 const nm = (label: string) => label.replace(/□/g, '');
 const short = (label: string) => nm(label).replace(/（.*）$/, '');
@@ -85,12 +86,14 @@ export default function GuanshaTool() {
   };
   useReplay(run);
   const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
-  const who = ran?.name || '孩子';
+  // 第九轮 T7（z1-T4）：填的是大人的生日（16 岁以上、不是从「我家」点的孩子），不说「照常带孩子」
+  const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
+  const who = ran?.name || (grown ? '这个生日' : '孩子');
   const head = !res ? '' : hits.length ? `按老书，${who}有 ${hits.length} 个关` : res.bz.tZhi ? `按老书，${who}没有关煞` : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
   return (
     <div className="dj-tool">
       <Form
-        title="小儿关煞"
+        title="孩子的生辰"
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -107,7 +110,7 @@ export default function GuanshaTool() {
         <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
-      <Live say={res ? head : ''} />
+      <Live say={res ? '关煞已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (
           <>
@@ -116,9 +119,9 @@ export default function GuanshaTool() {
               tone="ping"
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
-              say={tidy(hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
+              say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
               rows={[
-                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
+                ['出生时刻', res.bz.tZhi ? <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
               ]}
             />
             {hits.length > 0 && (

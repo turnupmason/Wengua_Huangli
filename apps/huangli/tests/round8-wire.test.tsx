@@ -63,7 +63,7 @@ describe('2. F19（z15-B1）：日课单推荐时辰和选日子同一个判法 
   });
   it('日课单 HourPick 用 noRec（源码）：不再自带只认刑、害的正则', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('const bad0 = noRec;');
+    expect(pro).toContain('const bad0 = (h: ZiliaoHour) => noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
     expect(pro).not.toMatch(/时与新\[郎娘\]\(\?:的生肖\)\?相\[刑害\]/);
   });
 });
@@ -99,7 +99,7 @@ describe('4. R8（n2、w10、x8）：鬼月的日子不叫「最吉」「本月�
   it('不是鬼月的照旧', () => {
     const rank = rankMonth(days('2027-09', 'banjia'));
     const r = render(<RankCard rank={rank} label="搬家入宅" scope="本月" onPick={() => {}} />);
-    expect(r.container.querySelector('.is-best .alm-rank-head i')!.textContent).toMatch(/^(最吉|本月最好|相对好一点)$/);
+    expect(r.container.querySelector('.is-best .alm-rank-head i')!.textContent).toMatch(/^(最吉|本月最好|相对好一点)：$/); // 第九轮 J5：冒号并进标签
   });
 });
 

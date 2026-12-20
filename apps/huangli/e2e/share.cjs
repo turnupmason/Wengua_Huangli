@@ -50,7 +50,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     assert(!(await overflow(a.page)), `${tag}: 预览不横向溢出`);
     if (shots) await a.page.screenshot({ path: `${shots}/share-preview-${tag}.png` });
     await btn(a.page, '关闭').click();
-    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 电话 000-0000 1234');
+    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 欢迎新老顾客光临 · 地址某某路某号 · 电话 000-0000 1234'); // 第九轮 S6：图上放两行（40 字），超过才提示
     assert(/超出 \d+ 个字/.test(await body(a.page)), `${tag}: 加一行字超长有提示，不悄悄截（E-34）`);
     assert((await a.page.getByLabel('图上加一行字（选填）').inputValue()).endsWith('1234'), `${tag}: 粘贴的字不被截掉`);
     await a.page.getByLabel('图上加一行字（选填）').fill('');
@@ -176,7 +176,7 @@ for picture in [img, compressed]:
       return t;
     };
     const a = await copied([{ name: '我们俩', engaged: true, birth: '1998-05-20', nvBirth: '2000-08-16', nanName: '阿哲', nvName: '小雨', lead: '丈夫', noHouse: true }], '/#/pick?e=dinghun&m=2027-02&d=2027-02-08');
-    assert(/男方属虎，女方属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
+    assert(/新郎属虎，新娘属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
     const b = await copied([{ name: '我们家', birth: '1988-05-20', nvBirth: '1990-08-12', nanName: '张磊', nvName: '小芳', lead: '丈夫', shan: '子' }], '/#/pick?e=anzang&m=2026-12&d=2026-12-12', { 'huangli.wang': '1955-02-10', 'huangli.fen': '子' });
     assert(!/房子朝向|和我家的配合|填了过世的人的生日|家里的情况/.test(b), '安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）');
     const c = await copied([{ name: '我', single: true, sex: '男', birth: '1994-03-01', noHouse: true }], '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');

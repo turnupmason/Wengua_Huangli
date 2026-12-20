@@ -33,11 +33,12 @@ function MlItem({ e }: { e: MenglinEntry }) {
 }
 
 /** 最贴近的几条，直接摊开。 */
-export function MlTop({ hits }: { hits: MenglinEntry[] }) {
+/** loose：没有一条说的情形和梦对得上（第九轮回归 v13-B1），照直说只沾到字。 */
+export function MlTop({ hits, loose = false }: { hits: MenglinEntry[]; loose?: boolean }) {
   if (!hits.length) return null;
   return (
     <section className="pro-card dj-ml">
-      <h3>{tidy('《梦林玄解》怎么说')}<small>{tidy('明代梦书集大成之作，三十四卷')}</small></h3>
+      <h3>{tidy(loose ? '《梦林玄解》没有说到这个情形，只沾到梦里字的几条' : '《梦林玄解》怎么说')}<small>{tidy('明代梦书集大成之作，三十四卷')}</small></h3>
       <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} />)}</ul>
     </section>
   );
@@ -129,8 +130,8 @@ export function MlZhunAsk({ check, on, setOn, stop }: { check: MenglinCheck[]; o
   const verdict = zhunVerdict(picked);
   return (
     <div className="dj-zhun pro-wide">
-      <p className="dj-zhun-h"><b>{tidy('先看这个梦要不要解')}</b></p>
-      <p>{tidy('《梦林玄解》说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选；都没有就不用勾。')}</p>
+      {/* 第九轮回归（ios17-8）：标题并进说明一段，首屏露出第一个勾选 */}
+      <p className="dj-zhun-h"><b>先看这个梦要不要解：</b>{tidy('《梦林玄解》说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选；都没有就不用勾。')}</p>
       <ul className="dj-zhun-q">
         {check.map((c, i) => (
           <li key={i}>

@@ -59,7 +59,10 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
   });
   it('Q-04：只共一个字的不猜；日常小事直说没有，给今日宜忌链接', () => {
     expect(ids('辞职')).toEqual(['shangren']); // 第八轮 U12-11（z2-T8）：辞职不用挑日子，新工作入职看上任入职
-    for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏', '飲茶'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
+    // 第九轮 T9（x15-T3）：粤语「饮茶」是上茶楼吃饭，指到宴客开席（先说平常不用挑）
+    expect(searchEvents('飲茶').hits.map((h) => h.id)).toEqual(['yanke']);
+    expect(searchEvents('飲茶').hits[0].note).toMatch(/平常不用挑日子/);
+    for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/^没有找到/);

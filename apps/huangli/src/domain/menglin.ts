@@ -90,11 +90,88 @@ export function matchMenglin<T extends { k: string[]; t: string }>(all: T[], q: 
   const free = (k: string) => [...text].some((c, i) => c === k && !covered.has(i));
   return scored
     .filter((x) => x.long || x.keys.some(free))
+    .filter((x) => !mlContra(x.e, text))
     .sort((a, b) => b.score - a.score || b.keys.length - a.keys.length || a.e.t.length - b.e.t.length)
     .slice(0, limit)
     .map((x) => x.e);
 }
 
+/**
+ * 第九轮回归（v13-B1）：条目说「无血」「不流血」，梦里却流了血——说的是反面情形，不列（「掉牙还流了好多血」头条成了「牙落无血」）。
+ * 梦里自己也说「没流血」「不见血」的照列。
+ */
+function mlContra(e: { t: string; k: string[] }, text: string): boolean {
+  const neg = [...e.t.matchAll(/[无不没]([一-鿿])/g), ...e.k.flatMap((k) => [...k.matchAll(/^[无不没]流?([一-鿿])$/g)])].map((m) => m[1]);
+  return neg.some((c) => [...text].some((x, i) => x === c && !/[无不没]/.test(text.slice(Math.max(0, i - 3), i))));
+}
+/** 书里的字 → 今天常说的字（判断条目说的情形对不对得上，mlFit 用）。 */
+const ML_SYN: Record<string, string> = { 齿: '牙', 落: '掉跌', 足: '脚', 首: '头', 目: '眼', 口: '嘴', 食: '吃', 饮: '喝', 行: '走', 舟: '船', 妻: '老婆太太', 夫: '老公', 犬: '狗', 豕: '猪', 屋: '房', 宅: '房家', 绕: '缠', 遶: '缠', 水: '河江海湖', 釜: '锅', 衣: '服', 履: '鞋', 鬚: '胡' };
+/** 标题里不算「情形」的字。 */
+const ML_GEN = new Set([...'见梦之而于其中上下内外在有自得被无不没']);
+/**
+ * 第九轮回归（v13-B1 及 T1 七句）：条目标题说的情形梦里缺了几成（标题里既没出现在梦里、也没由对上的检索词说到的字）。
+ * 「无血」「不流血」这种反面说的，梦里没提就不算缺（「梦见掉牙」对得上「牙落无血」）。
+ */
+export function mlMiss(e: { t: string; k: string[] }, q: string): number {
+  const text = blank(q);
+  const keys = mlHitKeys(e, text);
+  // 第九轮二遍回归 N-D：标题的字在梦里的先后也要对得上——「天雨粥」（天上下粥）的「天」「雨」在「下雨天」里是倒着的（说的是下雨的天），不算对上
+  const at = (c: string) => Math.min(...[c, ...(ML_SYN[c] ?? '')].flatMap((w) => [text.indexOf(w), ...keys.filter((k) => k.includes(w)).map((k) => text.indexOf(k))]).filter((i) => i >= 0), Infinity);
+  const negd = new Set([...e.t.matchAll(/[无不没](.)/g)].map((m) => m[1]));
+  const cs = [...e.t].filter((c) => !ML_GEN.has(c) && !negd.has(c) && /[一-鿿]/.test(c));
+  if (!cs.length) return 1;
+  const ps = cs.map(at).filter((i) => i < Infinity);
+  // 按标题次序、在梦里位置不往回走的最长一串（最长不降子序列）才算对上
+  const run = ps.map(() => 1);
+  ps.forEach((p, i) => { for (let j = 0; j < i; j++) if (ps[j] <= p) run[i] = Math.max(run[i], run[j] + 1); });
+  return (cs.length - Math.max(0, ...run)) / cs.length;
+}
+/**
+ * 对得上：标题说的情形缺不到三分之一；两个字的标题（「虺蛇」）对上了主梦象（第一个检索词）也算。
+ * 「工地塌方」只沾到「地」的「汗流地下」、「漏水」只沾到「水」的「水入心」、「砸到脚」的「足在手上」都不算。
+ */
+export function mlFit(e: { t: string; k: string[] }, q: string): boolean {
+  const m = mlMiss(e, q);
+  return m <= 1 / 3 || ([...e.t].length <= 2 && m <= 0.5 && mlHitKeys(e, blank(q)).includes(e.k[0]));
+}
+/** 对得上的放前面（缺得少的先），其余照原来的先后；head：头一条对得上的，没有就不给（大字照周公书的规则）。 */
+export function mlOrder<T extends { k: string[]; t: string }>(hits: T[], q: string, limit = 8): { hits: T[]; head: T | undefined } {
+  const fit = hits.filter((e) => mlFit(e, q)).map((e) => ({ e, m: mlMiss(e, q) })).sort((a, b) => a.m - b.m).map((x) => x.e);
+  return { hits: [...fit, ...hits.filter((e) => !fit.includes(e))].slice(0, limit), head: fit[0] };
+}
+/**
+ * 第九轮回归（N2）：白话里的校勘语（「原文作……，有存疑字，意思不明」「（『郡』字存疑）」「缺字」「□□□」）是整理笔记，不给用户看：
+ * 带这些话的括号整段去掉，带这些话的句子去掉；整段都去光了才退到只去逗号分开的那一小段。原文照书（缺字仍是 □）。
+ */
+// 第九轮二遍回归 rg3-N2：「舟埒是什么地方不明」「意思也不明」「谁的荣光不明」这类整理话也算
+const ML_NOTE = /意思(?:也|都)?不明|，也不明|(?:什么|是谁|谁的|地名|样子)[^，。；（）]{0,8}不明(?![白朗])|结局不明|名字缺|读不大通|[字句]不明|所指不明|原文缺|标题缺|末字缺|怎么拆说不清|不全明白|存疑|缺字|缺了字|缺一字|缺两字|缺讹|拿不准|读不通|读不懂|看不清|字不清|□|原文作|原文名字|后两字缺/;
+/** 按句读切开，但「」『』里引的原文不切（第九轮二遍回归 rg3-N2：引号里的原文带句号，切开后半截残句没有校勘语，漏进白话、引号也不闭合）。 */
+const mlSplit = (s: string, re: RegExp) => {
+  const out: string[] = [];
+  let cur = '', q = 0;
+  for (const ch of s) {
+    cur += ch;
+    if (/[「『]/.test(ch)) q++;
+    else if (/[」』]/.test(ch)) q = Math.max(0, q - 1);
+    else if (!q && re.test(ch)) { out.push(cur); cur = ''; }
+  }
+  return cur ? [...out, cur] : out;
+};
+export function mlPlain(b: string): string {
+  if (!b || !ML_NOTE.test(b)) return b;
+  const s = b.replace(/（[^（）]*）/g, (p) => (ML_NOTE.test(p) ? '' : p));
+  const keep = (parts: string[]) => parts.filter((c) => !ML_NOTE.test(c) && (c.match(/「/g) ?? []).length === (c.match(/」/g) ?? []).length).join('').replace(/[；，、：]+$/, '');
+  const out = keep(mlSplit(s, /[。；]/)) || keep(mlSplit(s, /[，。；]/));
+  return out ? (/[。！？」]$/.test(out) ? out : `${out}。`) : '';
+}
+/** 整份数据的白话过一遍 mlPlain（解梦页取到数据时）。 */
+export const mlClean = (d: MenglinData): MenglinData => ({
+  ...d,
+  entries: d.entries.map((e) => ({ ...e, bh: mlPlain(e.bh), li: e.li.map((l) => ({ ...l, bh: mlPlain(l.bh) })) })),
+  zheng: d.zheng.map((z) => ({ ...z, bh: mlPlain(z.bh) })),
+  rang: d.rang.map((r) => ({ ...r, bh: mlPlain(r.bh) })),
+  zhun: d.zhun.map((r) => ({ ...r, bh: mlPlain(r.bh) })),
+});
 /** 原文里用于页面的那几段（解、占、注），按书上的次序。 */
 export const mlYuan = (e: Pick<MenglinEntry, 'y'>) => e.y.map(([, s]) => s).join('');
 /** 页面标签：书上有等语就用书上的（大吉、半吉……），没有就用归并的吉凶。 */

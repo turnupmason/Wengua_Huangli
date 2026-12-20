@@ -7,7 +7,7 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
@@ -56,6 +56,19 @@ function preparePick(moduleOnly = false) {
     if (location.hash && !/^#\/today(?:\?|$)/.test(location.hash)) return;
     void fetchLeaf(day, 'low').catch(() => {});
   });
+}
+/**
+ * 第九轮 U4（v1-B1）：栏目渲染出错（如分包没下载完整，React 报「Lazy element type must resolve to a class or function」）不整页黑屏：
+ * 就地说一句、给「重试」（整页重载，坏掉的分包缓存不复用）。换页（nav 变）时再试着画一次；不用 key，免得日课单换层时整页重建丢状态。
+ */
+export class PageBoundary extends Component<{ children: ReactNode; nav: number }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(prev: { nav: number }) { if (prev.nav !== this.props.nav && this.state.failed) this.setState({ failed: false }); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <p className="alm-state is-error" role="alert">这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button></p>;
+  }
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
@@ -311,7 +324,8 @@ export function App() {
       const y = history.state?.y;
       if (typeof y === 'number' && y > 0) {
         let tries = 0;
-        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
+        const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
+        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
         restoreFrame = requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
@@ -380,7 +394,7 @@ export function App() {
           </button>
         )}
       </header>
-      <main className="app-main" id="main" tabIndex={-1}>
+      <main className="app-main" id="main" tabIndex={-1}><PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
@@ -408,7 +422,7 @@ export function App() {
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
-      </main>
+      </PageBoundary></main>
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />

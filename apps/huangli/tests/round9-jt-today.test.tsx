@@ -53,7 +53,7 @@ afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标明', async () => {
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
-  for (const zhi of ['寅', '辰', '未']) expect(summary).toMatch(new RegExp(`（[子丑寅卯辰巳午未申酉戌亥]*${zhi}[子丑寅卯辰巳午未申酉戌亥]*时，已过）`)); // 2026-12-16：「3–5点（寅时，已过）」
+  for (const zhi of ['寅', '辰', '未']) expect(summary).toMatch(new RegExp(`[子丑寅卯辰巳午未申酉戌亥]*${zhi}[子丑寅卯辰巳午未申酉戌亥]*时（[^）]*，已过）`)); // 第九轮 RF5：「寅时（3–5 点，凌晨，已过）」（原「3–5点（寅时，已过）」）
   expect(summary).not.toContain('夜里还有');
 });
 
@@ -85,8 +85,8 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   });
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试面试(今天|这天)不宜；日子已定改不了的，挑个好时辰/));
-    expect(txt(r, '.today-often-tip')).not.toMatch(/照常去/);
+    // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试面试的日子是定的，照常去考，点「考试面试」挑时辰（(今天|这天)按书算(凶|大凶)）/));
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -163,7 +163,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
     // 丈夫乙亥年生：这天是他的羊刃日（不冲）
     const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲家里人；通用宜里的\S+对「我们家」不太合适/ /* 第八轮 D6：套名不当人名、点名几件、不说「宜栏」 */), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲家里人；通用宜里的\S+对你家不太合适/ /* 第八轮 D6：套名不当人名、点名几件、不说「宜栏」；第九轮 D5：自己那套叫「你家」，不带引号 */), { timeout: 5000 });
   });
 });
 
@@ -197,7 +197,9 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const a = leafSummary('黄道', [], ['月忌日']).text;
     const b = leafSummary('黄道', [], ['诸事不宜']).text;
     // 第七轮 J1：大结论同一句；后半句月忌另说「月忌不管理发、洗澡、看病」
-    expect(a.replace(/逢月忌，/, '').split('大事别办；')[0]).toBe(b.split('大事别办；')[0]);
+    // 第九轮 D3（ios17pm-2、x20-T2）：月忌只管大事，改说「大事逢月忌别办」，不再和诸事不宜同一句「老说法诸事不宜，大事别办」（后半句「理发照常」字面打架）
+    expect(a).toContain('虽是黄道日，但大事逢月忌别办；');
+    expect(b).toContain('虽是黄道日，但老说法诸事不宜，大事别办；');
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
@@ -227,7 +229,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）/ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
+    expect(txt(r, '.leaf-sum')).toMatch(/理发照常；洗澡逢「河魁」、看病逢「大时」「河魁」凶日，老书说不宜（不是月忌）/ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {
@@ -239,13 +241,13 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('立春的好时辰只在时段之间换行；合看为凶的不在宜栏', async () => {
     const r = await page('2027-02-04');
     await waitFor(() => expect(txt(r, '.leaf-hours')).toContain('13–15'), { timeout: 8000 });
-    expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15');
+    expect([...r.container.querySelectorAll('.leaf-hours .alm-nw')].map(x => x.textContent)).toContain('13–15'); // 第九轮 RF5：首屏短写「未戌时（13–15、19–21 点）」，钟点段不拆
     // 1.36.0：单凭《玉匣记》列宜、合看为凶的祈福还愿不再进宜栏
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/《玉匣记》列宜|合看：凶/);
     expect(txt(r, '.zl-sum .is-xiong .alm-nw')).toMatch(/[子丑寅卯辰巳午未申酉戌亥]时/);
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
-    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
+    expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐'); // 第九轮 D3（k10-T2、x12-T2）：不写「十二月」（同屏农历「冬月」） // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
     await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰|白天没有合适的时辰；(夜里|清早)可用：/));
@@ -262,10 +264,10 @@ describe('时辰（H-20、H-23、H-41）', () => {
     const hs = [h('辰', '吉'), h('巳', '吉'), h('未', '次吉'), h('子', '凶')];
     expect(todayHoursPick(hs).pick.map((x) => x.zhi)).toEqual(['辰', '巳']);
     expect(todayHoursLine(hs)).toMatch(/^好时辰（这天没有大吉的，这几个是吉）：辰时/);
-    expect(todayHoursShort(hs)).toBe('好时辰（吉）：7–11 点（辰巳时）'); // 2026-12-19 钟点统一「7–9 点」：原断言「7–11点（辰巳时）」
+    expect(todayHoursShort(hs)).toBe('好时辰：辰巳时（7–11 点，吉）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前 // 2026-12-19 钟点统一「7–9 点」：原断言「7–11点（辰巳时）」
     const share = todayShare({ date: '2026-12-12', lunarLabel: '冬月初四', ganzhi: '庚申', huangHei: '黄道', yi: [], ji: [] }, [h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')]);
     expect(share.hours).toMatch(/辰时.*巳时.*未时/);
-    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：7–11、13–15 点（辰巳未时）'); // 2026-12-19 钟点统一：原断言「7–11、13–15点」
+    expect(todayHoursShort([h('辰', '大吉'), h('巳', '大吉'), h('未', '大吉')])).toBe('好时辰：辰巳未时（7–11、13–15 点）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词 // 2026-12-19 钟点统一：原断言「7–11、13–15点」
   });
   it('H-20：出远门一行说明和上面的通用吉时不同', async () => {
     const r = await page('2026-12-14');
@@ -315,13 +317,13 @@ describe('交节时刻、时区（O-01、O-04、O-05、O-07）', () => {
     expect(shichenOf('2026-12-06').hours.some((x) => x.notes.some((n) => n.startsWith('交节后')))).toBe(false);
   });
   it('O-05：同是东八区的海外（新加坡）注「当地同一时间」；大陆、港台不注', () => {
-    expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Singapore')).toBe('北京时间4时50分（当地同一时间）交冬至');
-    expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Shanghai')).toBe('北京时间4时50分交冬至');
-    // D-0035 F49（创始人选 B）：港澳台注同一时间（原断言 toBe('北京时间4时50分交冬至')）
-    expect(bjLocal('北京时间4时50分交冬至', '2026-12-22', 'Asia/Taipei')).toBe('北京时间4时50分（台湾同一时间）交冬至');
+    expect(bjLocal('北京时间 4:50 交冬至', '2026-12-22', 'Asia/Singapore')).toBe('北京时间 4:50（当地同一时间）交冬至');
+    expect(bjLocal('北京时间 4:50 交冬至', '2026-12-22', 'Asia/Shanghai')).toBe('北京时间 4:50 交冬至');
+    // D-0035 F49（创始人选 B）：港澳台注同一时间（原断言 toBe('北京时间 4:50 交冬至')）
+    expect(bjLocal('北京时间 4:50 交冬至', '2026-12-22', 'Asia/Taipei')).toBe('北京时间 4:50（台湾同一时间）交冬至');
   });
   it('O-07：繁体台湾不把交节「北京時間」换成「台灣時間」', () => {
-    expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('北京時間（台灣同一時間）22時10分交小寒');
+    expect(toFanFor('tw')('北京时间 22:10 交小寒')).toBe('北京時間（台灣同一時間）22:10 交小寒');
   });
   it('常看的几件接口：交节当天没有能用时辰的标 none', () => {
     const d = oftenOf('2027-01-05', 1, [{ e: 'dongtu' }]).days[0].tiers[0];

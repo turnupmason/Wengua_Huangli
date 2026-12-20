@@ -79,12 +79,12 @@ describe('B3-11 归忌说法', () => {
   });
   it('复制文字（升降一句）说回程另挑', () => {
     const d = eventMonth('2026-12', 'chuxing', undefined, { gz: '戊寅' }).days.find((x) => x.date === '2026-12-18')!;
-    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），所以差一些；回老家、回程的另挑日子/); // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
+    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），出发可以，回老家、回程的另挑日子/); // 第九轮 S1（x10-B2）：只因归忌降等的说「出发可以」 // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
   });
   it('免费预告、免费那一天同一句', () => {
     expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
     expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
-    expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{wgFreeLine\(freeWg, event\)\}。`/);
+    expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{\/凶\/\.test\(tier\) \? wgFreeLine\(freeWg, event\)\.replace\('，所以差一些', '，也是原因之一'\)[^:]*: wgFreeLine\(freeWg, event\)\}。`/); // 第九轮二遍回归 N-E：凶的不说「差一些」
   });
 });
 
@@ -118,15 +118,15 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.date === '2027-01-05');
     const c = d?.cautions.find((x) => x.startsWith('只有北京时间')) ?? '';
     if (c) {
-      expect(c).toMatch(/^只有北京时间22时10分以后能用：那时才交小寒/);
-      expect(c.match(/北京时间22时10分/g)).toHaveLength(1);
+      expect(c).toMatch(/^只有北京时间 22:10 以后能用：那时才交小寒/);
+      expect(c.match(/北京时间 22:10/g)).toHaveLength(1);
     }
   });
-  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间3时40分以后能用」', () => {
+  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间 3:40 以后能用」', () => {
     const d = eventMonth('2027-03', 'zhuangxiu', undefined, { gz: '丙子', shan: '癸' }).days.find((x) => x.date === '2027-03-06')!;
     const c = d.cautions.filter((x) => /^只有/.test(x));
-    expect(c.join('')).not.toMatch(/只有北京时间3时40分以后能用/);
-    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间3时40分交惊蛰/);
+    expect(c.join('')).not.toMatch(/只有北京时间 3:40 以后能用/);
+    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间 3:40 交惊蛰/);
   });
 });
 

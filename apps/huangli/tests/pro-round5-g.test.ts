@@ -51,8 +51,8 @@ describe('G-14、G-22 只知一方生肖', () => {
     const c: Commission = { ...newCommission('marriage', '2027-03'), office: '某某堂', master: '某师傅', items: ['jiaqu'], couple: { bride: '午', groom: '' }, choices: { jiaqu: { date: '2027-03-10' } } };
     expect(finalizeProblems(c)).toEqual([]);
     expect(finalizeProblems({ ...c, couple: { bride: '', groom: '' } })).toContain('嫁娶至少要选一方的生肖');
-    expect(coupleText({ bride: '午', groom: '' })).toBe('女方属马（只按女方算）');
-    expect(coupleText({ bride: '午', groom: '丑' })).toBe('男方属牛，女方属马'); // 第七轮 R3：男方在前
+    expect(coupleText({ bride: '午', groom: '' })).toBe('新娘属马（只按新娘算）');
+    expect(coupleText({ bride: '午', groom: '丑' })).toBe('新郎属牛，新娘属马'); // 第七轮 R3：新郎在前；第九轮 K1：按身份叫
     expect(coupleOf({ bride: '', groom: '丑', brideGz: '' })).toEqual({ groom: '丑' });
     expect(coupleOf({ bride: '', groom: '' })).toBeNull();
   });

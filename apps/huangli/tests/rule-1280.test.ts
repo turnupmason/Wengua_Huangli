@@ -4,7 +4,7 @@ import { AO_SLOT, duizhaoOf, dongXi } from '../server/duizhao';
 import { classOf, xiangzhuOf } from '../server/xiangzhu';
 import { WANG_NO_UP } from '../server/zonghe';
 import { dayFacts, judge, wangGuiOf } from '../server/yuxiaji';
-import { EVENT_GROUPS, EVENT_LIST, RULESET, ruleOf, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, RULESET, ruleOf, shuBackOf, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { KE_TYPES } from '../src/domain/pro';
 import { bookVote, plainXz, tierTrace } from '../src/domain/plain';
 import { heedItems } from '../src/domain/share';
@@ -208,7 +208,7 @@ describe('第 7、13 点：家有孕妇，安床日胎神在床同级排后；�
     expect(taishenRank(b.lunarLabel, b.ganzhi, 'anchuang')).toBe(2);
     const r = rankMonth([a, b], true, taishenPrefer('anchuang'));
     expect(r.best.map((d) => d.date)).toEqual(['2027-03-02']);
-    expect(r.behind[0].why).toContain('这天胎神正在床（家有孕妇，安床同级排后）');
+    expect(r.behind[0].why).toBe('「上吉」，但这天胎神正在床（家有孕妇），有别的日子时不当第一张'); // D-0037 Q2 B 起跨档排后（原「安床同级排后」）
   });
   it('只剩日胎神在床的上吉时，仍当最吉（只排后、不让位）', () => {
     const lab = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].find((m) => !taishenMonthWarn(`${m}月初一`, 'anchuang'))!;
@@ -233,7 +233,7 @@ describe('第 16 点：婚嫁农历七月（鬼月）、中元同级排后', () 
     expect(gui.length).toBeGreaterThan(0);
     for (const d of gui) expect(d.zonghe!.key[0], d.date).toBeLessThanOrEqual(-2);
     const yk = eventMonth('2027-08', 'yanke').days.filter((d) => d.cautions.some((x) => /^民间习俗：农历七月/.test(x)));
-    for (const d of yk) expect(d.zonghe!.key[0], d.date).toBeGreaterThanOrEqual(-1);
+    for (const d of yk) expect(d.zonghe!.key[0], d.date).toBeGreaterThanOrEqual(shuBackOf(d).length ? -2 : -1); // D-0037 Q3：宴客赤口、破家日另排后一位
   });
 });
 
@@ -243,8 +243,11 @@ describe('第 18 点：准备结婚的一对，一个人办的事只看本人', 
     for (const ev of ['qiyue', 'chuxing'] as const) expect(pickArgs({ event: ev, jia, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv, ev).toBeUndefined();
     for (const ev of ['banjia', 'anchuang'] as const) expect(pickArgs({ event: ev, jia, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv, ev).toBeTruthy();
   });
-  it('反例：已婚夫妻签约照旧两人都看（D-0019）', () => {
-    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv).toBeTruthy();
+  // D-0037 追加（创始人 2026-12-20）：签约改为「为谁办」，已婚夫妻也只按去办的那一位；没选时给通用结论。原反例「已婚夫妻签约照旧两人都看（D-0019）」改用开业
+  it('反例：已婚夫妻开业照旧两人都看（D-0019）；签约改为选为谁办', () => {
+    expect(pickArgs({ event: 'kaiye', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv).toBeTruthy();
+    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu).toBeUndefined();
+    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: -2 }).zhu?.nv).toBeUndefined();
   });
 });
 

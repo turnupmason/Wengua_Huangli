@@ -4,12 +4,14 @@ const assert = require('node:assert/strict');
 const base = new URL(process.argv[2]);
 if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('仅供本地测试');
 
-async function copy(b, locale, direct, dates) {
+async function copy(b, locale, direct, dates, jia) {
   const p = await b.newPage({ locale, timezoneId: 'Asia/Tokyo', serviceWorkers: 'block',
     viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' });
   const errors = [], details = [];
   p.on('pageerror', e => errors.push(e.message));
   p.on('request', r => { if (r.url().includes('/DayDetail-')) details.push(r.url()); });
+  // 第九轮 S5、修4：填了「我家」的，复制的宜忌两边都按我家调过
+  if (jia) await p.addInitScript(j => localStorage.setItem('huangli.jia.v1', j), JSON.stringify(jia));
   await p.addInitScript(() => {
     window.copies = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
@@ -40,11 +42,12 @@ async function copy(b, locale, direct, dates) {
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
-      for (const locale of ['zh-CN', 'zh-HK']) {
+      for (const [locale, jia] of [['zh-CN'], ['zh-HK'], ['zh-CN', { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子' }]]) {
         const dates = ['2027-01-15', '2027-01-31', '2027-01-01', '2027-01-15'];
-        const plain = await copy(b, locale, false, dates);
-        assert.deepEqual(plain, await copy(b, locale, true, dates));
-        console.log(engine.name(), locale, dates.length, '次切日，普通月历与指定日期复制逐字一致');
+        const plain = await copy(b, locale, false, dates, jia);
+        assert.deepEqual(plain, await copy(b, locale, true, dates, jia));
+        if (jia) assert(plain.every(t => t.includes('按我家调过')));
+        console.log(engine.name(), locale, jia ? '我家' : '', dates.length, '次切日，普通月历与指定日期复制逐字一致');
       }
     } finally { await b.close(); }
   }

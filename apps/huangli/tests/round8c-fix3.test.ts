@@ -25,14 +25,14 @@ describe('today#6：通用月忌日理发、洗澡、看病不宜的，说出逢
     expect(sumOf('2027-01-21')).toContain('理发、洗澡照常；看病逢「天吏」凶日，老书说不宜（不是月忌）');
   });
   it('2027-01-12：理发、看病逢「灾煞」（《协纪》灾煞同劫煞，忌剃头、求医）', () => {
-    expect(sumOf('2027-01-12')).toContain('理发、看病逢「灾煞」凶日，老书说不宜（不是月忌）');
+    expect(sumOf('2027-01-12')).toContain('理发逢「天瘟」、看病逢「灾煞」凶日，老书说不宜（不是月忌）'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上；理发是《剋择讲义》天瘟日压到凶的，和选日子结论同一主因
   });
   it('2026-12-13：洗澡逢臞仙的「河魁」，看病另逢「大时」', () => {
     expect(leafOf('2026-12-13').smallWhy).toEqual({ muyu: ['河魁'], qiuyi: ['大时', '河魁'], kaoshi: ['河魁'] }); // D-0036 第 11 条：考试也算
-    expect(sumOf('2026-12-13')).toContain('洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）');
+    expect(sumOf('2026-12-13')).toContain('洗澡逢「河魁」、看病逢「大时」「河魁」凶日，老书说不宜（不是月忌）'); // 回归 rg3 z8-B2：各件逢的凶日不同时分开说，不把别件的凶日安到这件头上
   });
   it('2026-12-22 逢月破照旧点名月破（不改）', () => {
-    expect(sumOf('2026-12-22')).toContain('小事也都不宜（逢月破，不是月忌）');
+    expect(sumOf('2026-12-22')).toContain('大事逢月忌、月破别办；小事因为月破也不宜'); // 第九轮 D3（z12-T4）：不再「（逢月破，不是月忌）」
   });
   it('四天的总评、分享都不再有「别的古书另说」', () => {
     for (const d of ['2027-01-21', '2027-01-12', '2026-12-13', '2026-12-22']) {
@@ -64,14 +64,14 @@ describe('G1：做寿材的「寿命建破魁罡年」说白话', () => {
 describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 属虎、女 2000 属龙）', () => {
   const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
   const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-18');
-  it('书上大利月排到 2032，最近能办的在 2027', () => {
-    expect(r.plan.bestAt[0] >= '2030').toBe(true);
-    expect(r.plan.soonAt[0].startsWith('2027')).toBe(true);
+  // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明合婚书说这年不宜、选日子照常定等级）
+  it('书上大利月不跳过婚凶年：2027 年就有', () => {
+    expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
+    expect(r.plan.best[0]).toContain('合婚书说这一年不宜，选日子照常定等级');
   });
-  it('分享（还没一天天核对时）先说最近能办的，再说大利月', () => {
+  it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
-    expect(w[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/);
-    expect(w[1]).toMatch(/大利月/);
+    expect(w[0]).toMatch(/^按《八字合婚》女方生肖的大利月（未一天天核对）：2027年/);
   });
   it('页面免费那张表也先列最近能办的（D-0036 第 15 条：核对过的月份；取不到时 p.soon）', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.\(near !== undefined \? nearRow : p\.soon\.map/);
@@ -183,6 +183,6 @@ describe('A7（finA N2）：退一步可用的时辰，时辰盘下不再写「�
   it('不推荐一行按 xphFallback 说「实在要用这天可退一步用」', () => {
     const s = pickSource;
     expect(s).not.toMatch(/婚嫁不用/);
-    expect(s).toMatch(/这天好时辰都犯这条，实在要用这天可退一步用\$\{xf\.h\.zhi\}时/);
+    expect(s).toMatch(/这天好时辰都和新人\$\{xf\.kinds \|\| '不合'\}，实在要用这天，可退一步用\$\{xf\.h\.zhi\}时/); // 第九轮 X5
   });
 });

@@ -33,7 +33,7 @@ describe('C-15：推荐第一名不再是要人避开的时辰', () => {
 });
 
 describe('C-06、C-08、C-20：交节、没有好时辰时的说法和页面同一份', () => {
-  const pre = (zhi: string, verdict: string, part = false) => H(zhi, verdict, { notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] });
+  const pre = (zhi: string, verdict: string, part = false) => H(zhi, verdict, { notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间 22:10 交小寒之前，仍属上个月（子月）`] });
   it('C-20：说明不再说「标的大吉不作数」', () => {
     const s = jieSay([pre('辰', '大吉'), pre('巳', '大吉'), pre('亥', '大吉', true)]);
     const zi = pre('子', '吉', true);
@@ -52,7 +52,7 @@ describe('C-06、C-08、C-20：交节、没有好时辰时的说法和页面同�
   it('C-06：交节后段能用时，不说「时辰盘上也没有不凶的」', () => {
     const u = usableWhenNone([pre('辰', '凶'), pre('亥', '大吉', true)], new Set(), '辰巳午未申酉');
     expect(u.after.map((h) => h.zhi)).toEqual(['亥']);
-    expect(hoursLine([pre('辰', '凶'), pre('亥', '大吉', true)], new Set(), '辰巳午未申酉')).toContain('交节以后能用的只有亥时后段（22:10 以后）');
+    expect(hoursLine([pre('辰', '凶'), pre('亥', '大吉', true)], new Set(), '辰巳午未申酉')).toContain('交节以后能用的只有亥时后段（22:10 以后，夜里）'); // 第九轮 RF5：时段词
   });
 });
 

@@ -18,9 +18,9 @@ describe('R2（k22 m5）：冲宅主（主事人）一张卡一种说法', () =>
 
 describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺序（男方在前）', () => {
   it('单子上男方在前；只知一方照写', () => {
-    expect(coupleText({ bride: '卯', groom: '辰' })).toBe('男方属龙，女方属兔');
-    expect(coupleText({ bride: '卯', groom: '辰', brideGz: '己卯', groomGz: '庚辰' })).toBe('男方属龙（庚辰年生），女方属兔（己卯年生）');
-    expect(coupleText({ bride: '', groom: '辰' })).toBe('男方属龙（只按男方算）');
+    expect(coupleText({ bride: '卯', groom: '辰' })).toBe('新郎属龙，新娘属兔');
+    expect(coupleText({ bride: '卯', groom: '辰', brideGz: '己卯', groomGz: '庚辰' })).toBe('新郎属龙（庚辰年生），新娘属兔（己卯年生）');
+    expect(coupleText({ bride: '', groom: '辰' })).toBe('新郎属龙（只按新郎算）');
   });
   it('委托资料栏位男方在前（选日子是「男方生肖、女方生肖」）；定稿前摆出新人生肖供核对', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
@@ -53,7 +53,7 @@ describe('R6（n3）：宝宝日课剃胎头满月逢丁，前移的前一天也
     const c = { ...newCommission('baobao', '2026-12'), zhuBirth: '2026-11-20' };
     expect(babyDays(c)!.manyue).toBe('2026-12-19');
     expect(dayGz('2026-12-19')[0]).toBe('丁');
-    expect(candBound(c, 'titai', at())).toEqual({ date: '2026-12-18', strict: false, label: '满月逢丁前移一天（12月18日）' });
+    expect(candBound(c, 'titai', at())).toEqual({ date: '2026-12-18', strict: false, label: '满月（12月19日）是丁日，老说法丁日不剃头，提前一天（12月18日）' }); // 第九轮 J5：不说「逢丁前移」
     expect(candBound(c, 'manyue', at())!.date).toBe('2026-12-19');
     const c2 = { ...c, zhuBirth: '2026-11-21' };
     expect(candBound(c2, 'titai', at())!.date).toBe('2026-12-20');
@@ -121,7 +121,7 @@ describe('R12（pk5 K19 遗留）：日课单委托资料的出生时刻同「�
 describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () => {
   it('折起的候选卡，「民间习俗：」那条从「看理由和留意」移到卡头（不重复）', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日：彭祖百忌/.test(x)) : [];');
+    expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日[：（]/.test(x)) : [];'); // 第九轮 J5：寅日那句改成同卡头的说法（yinDay）
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
     expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{tidy(x)}</small>)}');
   });
@@ -184,7 +184,7 @@ describe('R5 补（w5）：宝宝日课定在满月以前，卡上说还没满�
   it('babyEarly 只认满月（逢丁前移）那条下限，卡头与「定稿前请再核对」同一句', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // fix16 C1-13：百日早于第 100 天同样提醒（同一个 babyEarly）
-    expect(pro).toContain("return b && /^(满月|百日)/.test(b.label) && date < b.date ? `${b.label.startsWith('百日') ? '还没到百日' : '还没满月'}：${b.label}以前不办");
+    expect(pro).toContain("return b && /^(满月|百日)/.test(b.label) && date < b.date ? `${b.label.startsWith('百日') ? '还没到百日' : '还没满月'}：${/是丁日/.test(b.label) ? `${md(b.date)}（满月是丁日，提前一天）` : b.label}以前不办");
     expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{tidy(babyEarly(c, it.id, d.date, dateOf))}</small>}');
     expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}；确定要用这一天`] : []),');
   });

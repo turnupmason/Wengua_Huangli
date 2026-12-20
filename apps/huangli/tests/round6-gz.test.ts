@@ -48,9 +48,9 @@ describe('第六轮 F 区说法', () => {
     expect(banquetLine([{ zhi: '酉', verdict: '凶' }, { zhi: '戌', verdict: '凶' }])).toMatch(/^开席不择时：这天晚宴/);
   });
   it('F-14：跨交节的亥时后半段单说能用，不和「不作数」混在一起', () => {
-    const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间22时10分交小寒之前，仍属上个月（子月）`] }) as never;
+    const h = (zhi: string, verdict: string, part = false) => ({ zhi, verdict, notes: [`交节注意：${zhi}时${part ? '有一部分' : ''}在北京时间 22:10 交小寒之前，仍属上个月（子月）`] }) as never;
     const s = jieSay([h('子', '大吉'), h('丑', '大吉'), h('亥', '吉', true)]);
-    expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22时10分').length).toBe(2);
+    expect(s).toContain('亥时交节以后的那半段按这个月算是'); expect(s.split('22:10').length).toBe(2);
     expect(s).toContain('交节以前的子、丑时仍属上个月，按上个月算的好坏见时辰盘，不推荐'); // 第六轮回归 C-20；第八轮 F20：盘上照写按上个月的好坏
     expect(s).not.toContain('大吉」是按')
   });
@@ -136,7 +136,7 @@ describe('第六轮 O-06：带时区按当地钟点判时段里能用的时辰',
     expect(tierOf(la)).toBe('上吉');
     expect(la.zonghe!.why).not.toContain(NO_HOUR_WHY);
     // fix16 B3-23：当地 6:10 已交节、时段 7–19 点整段在交节以后，不说「只有 X 以后能用」，直说时段里能用的
-    expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（7–9 点）、巳时（9–11 点）');
+    expect(la.cautions.join()).toContain('这段时间里能用的只有辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     // 纽约当地 9:10 交节：1.30.0（D-0026 第 1 条）起上个月这天逢财离不能用，跨交节的巳时整个不取，时段里没有能用的
     expect(tierOf(kaiye(tzFnOf('America/New_York')!))).toBe('平');
     expect(kaiye(tzFnOf('America/New_York')!).cautions.join()).not.toContain('巳时后段');

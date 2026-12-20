@@ -60,7 +60,7 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     expect(T(r, '.leaf-sum')).toContain('理发照常'); // 2026-12-17：宜忌说明不再把总评说一遍
     expect(T(r, '.leaf-sum')).toContain('有病照常看医生');
     // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
-    expect(T(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）；考试也不宜/ /* 第八轮 D7；第八轮三 today#6：说出逢哪个凶日 */); // 2026-12-17：宜忌说明不再把总评说一遍
+    expect(T(r, '.leaf-sum')).toMatch(/理发照常；洗澡逢「河魁」、看病逢「大时」「河魁」凶日，老书说不宜（不是月忌）；考试也不宜/ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6：说出逢哪个凶日 */); // 2026-12-17：宜忌说明不再把总评说一遍
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);
     r.unmount();
   });
@@ -143,7 +143,7 @@ describe('O-02、新发现 7（rA）：海外', () => {
     setWhereCn(true);
     expect(whereCn()).toBe(true);
     expect(tzOf('2027-01-05')).toBeNull();
-    expect(bjLocal('北京时间22时10分交小寒', '2027-01-05')).toBe('北京时间22时10分交小寒');
+    expect(bjLocal('北京时间 22:10 交小寒', '2027-01-05')).toBe('北京时间 22:10 交小寒');
     setWhereCn(false);
     expect(whereCn()).toBe(false);
   });
@@ -188,7 +188,7 @@ describe('A 区选日子、日课单', () => {
     expect(downWhy(z)).toMatch(/降了一等/);
   });
   it('A-33：交节当天没有能用时辰的「平」不叫「可考虑」', () => {
-    expect(verdictOf({ level: '吉', zonghe: { tier: '平', no: [], yes: ['a'], why: [], key: [] } as unknown as AlmanacZonghe, cautions: ['这天没有能用的时辰：北京时间22时10分才交小寒'] })).not.toMatch(/可考虑/);
+    expect(verdictOf({ level: '吉', zonghe: { tier: '平', no: [], yes: ['a'], why: [], key: [] } as unknown as AlmanacZonghe, cautions: ['这天没有能用的时辰：北京时间 22:10 才交小寒'] })).not.toMatch(/可考虑/);
   });
   it('A-45：交节说明说「会落到」，不说「只到」', () => {
     const d = eventMonth('2027-01', 'zhuangxiu').days.find((x) => x.date === '2027-01-05')!;

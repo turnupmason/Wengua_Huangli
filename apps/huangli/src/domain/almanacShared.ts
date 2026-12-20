@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.40.1',
+  version: '1.41.0',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -194,6 +194,11 @@ export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };
 export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
 /**
+ * 借日表、但不借《玉匣记》那一篇说宜说忌的事（D-0035 F03 D：室内装修不破土，不借动土篇）。服务器出 judged 时把《玉匣记》动土篇的理由、忌、
+ * 和只对破土动工的提醒去掉（server/almanac.ts judgedOf），「每部书怎么说」不列《玉匣记》那一格；等级、先后不变（第九轮 X1）。
+ */
+export const NO_YXJ = new Set<EventId>(['zhuangxiu']);
+/**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
  * 破土、新建、自建房看「破土动工」（原「动土装修」，id 仍是 dongtu，旧链接照旧落到它）。
  */
@@ -257,7 +262,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !== -480;
 
 /**
- * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）后面注「（当地M月D日H时MM分）」；
+ * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）写成「当地M月D日H时MM分（北京时间H时MM分）」——
+ * 补做2（x17-T2）：先当地后北京，和服务器的「当地9时10分（北京时间22时10分）」同一顺序（原来先北京后当地，同屏两种写法）；
  * date 是北京时间那天的公历日期。东八区（大陆、港澳、台湾、新加坡等）不注；tz 不给用设备时区。
  */
 /** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
@@ -340,24 +346,25 @@ const fanSaid = () => typeof document !== 'undefined' && document.documentElemen
 export function sameTimeNote(text: string, tz = deviceTz()): string {
   const where = SAME_TIME[tz];
   if (!where || chosenZone() || fanSaid()) return text;
-  return text.replace(/(北京时间\d{1,2}时\d{2}分)(?!（)/g, `$1（${where}同一时间）`);
+  return text.replace(/(北京时间 ?\d{1,2}:\d{2}) ?(?!（)/g, `$1（${where}同一时间）`);
 }
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
-  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m, at0: number) => {
-    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地6时10分（北京时间22时10分）」的，括号里那个不再注当地，不出两层括号
-    if (text[at0 - 1] === '（') return all;
+  return text.replace(/(前一天)?北京时间 ?(\d{1,2}):(\d{2})( ?)/g, (all0, prev, h, m, sp: string, at0: number) => {
+    const all = all0.slice(0, all0.length - sp.length); // 第九轮 RF5：钟点后的空格换成括号时去掉（「（北京时间 22:10）交」）
+    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地 6:10（北京时间 22:10）」的，括号里那个不再注当地，不出两层括号
+    if (text[at0 - 1] === '（') return all0;
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
-    const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
+    const local = `${Number(p.month)}月${Number(p.day)}日 ${Number(p.hour)}:${p.minute}`;
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
-    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
-    return `${all}（当地${local}）`;
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日 ${bj.getUTCHours()}:${m}`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all0, tz ?? deviceTz()) : `${all}（当地同一时间）`;
+    return `当地 ${local}（${all}）`;
   });
 }
 
@@ -366,7 +373,7 @@ export function bjLocal(text: string, date: string, tz?: string): string {
  * 时辰盘已按同一时刻比（服务器 tz），这一句跟着改，不再说「交节以前的时辰仍属上个月」。
  */
 export function jieLocalDay(text: string, date: string): string {
-  const m = /^(\S+?（当地(\d+)月(\d+)日\S+?）交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
+  const m = /^(.*?当地 ?(\d+)月(\d+)日.+?交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
   if (!m) return text;
   // 节不会落在 1 月 1 日前后（小寒在 1 月 5、6 日），月日直接比
   const local = Number(m[2]) * 100 + Number(m[3]);
@@ -527,8 +534,10 @@ export interface AlmanacZonghe {
   slot?: string;
   /** 说到这件事却没算票的（《董公》干支细判，fix14 K1）：一句如实说明，不影响等级。 */
   unvoted?: string;
-  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。 */
+  /** 同级排后的「我家」原因（1.40.0，D-0035 F30、F08：冲主事人、本命日、安床冲夫妻另一位）；只说为什么排后，等级不变。D-0037 Q3：宴客赤口、破家日，书点名的伏断也在这里。 */
   back?: string[];
+  /** 跨档排后的俗忌（D-0037 Q1 B：婚嫁、订婚、入宅、开业、宴客逢正月初一、初三赤狗、元宵、除夕）：有低一档但不逢俗忌的日子时不当第一张，等级不变（compareZonghe）。 */
+  jump?: string[];
 }
 /** 「我家」资料：事主（宅长）生年干支、女主人生年干支、住宅坐山。生日只存在设备上，只传干支与坐山。 */
 export interface Zhu {
@@ -601,6 +610,7 @@ export function sanniangSay(lunarLabel: string | undefined, ev: string | null | 
 /**
  * 俗忌日（1.26.0，D-0022 第 8、9 点；1.27.0 D-0023 第 11 点扩到除夕初一、辰日的丧事）：民间习俗提醒、闽台通书另列的嫁娶忌、寅日丧事「寅不祭祀」。
  * 只改先后、不改等级：同级排后；丧事按离今天最近排时，有别的日子就不当「最近能用」第一张。
+ * D-0037 Q1：清明、法定假日只同级排后、卡上提醒一句，不进跨档（server jumpOf 的 JUMP_RE 不含清明；跨档只管赤狗、初一、元宵、除夕）。
  */
 export const sujiDay = (cautions: string[] = []) => cautions.some((c) => /^民间习俗：|^寅日：彭祖百忌/.test(c) || /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
 /** 鬼月、中元（第八轮 R8：日课单鬼月的日子不标「最好」；server zongOf 婚嫁、开业鬼月再排后一位，同一认法）。 */
@@ -634,17 +644,55 @@ const localDay = () => { const t = new Date(); return `${t.getFullYear()}-${Stri
 const addDay = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 /** 丧事按离今天最近排（1.26.0）；俗忌日、冲过世的人的日子，有别的日子时不当第一张（1.27.0，D-0023 第 6、11 点）。
  *  1.40.0（F16）：带 soon 的（入殓、出殡）离 today 三天以内的俗忌日不让；today 不传按本机今天。 */
-export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay()): T[] {
+/** D-0037 Q4 C（sang：丧事按日子先后排时）：俗忌日只让给更晚、等级不比它差的日子（同级排后，次吉一定在平前）；冲过世的人的照旧让（已降一等）。
+ *  不是丧事的（日课单按前一件挑、上吉次吉算一档）照旧：一档里有别的日子就让。 */
+export function nearFirst<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe' | 'soon'>>(days: T[], today = localDay(), sang = true): T[] {
   const near = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
-  const i = near.findIndex((d) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon))));
+  const ok = (d: T) => !chongWang(d) && (!sujiDay(d.cautions) || (!!d.soon && d.date >= today && d.date < addDay(today, d.soon)));
+  const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
+  const i = near.findIndex((d, j) => !chongWang(d) && (ok(d) || (sang && !near.some((e, k) => k > j && ok(e) && ti(e) <= ti(d)))));
   return i > 0 ? [near[i], ...near.slice(0, i), ...near.slice(i + 1)] : near;
+}
+/** 丧事第一张逢俗忌、仍排第一时（D-0037 Q4：后面没有一样好、又不逢俗忌的），介意的可用哪一天：后面不逢俗忌、不冲过世的人里等级最好、最近的一天。 */
+export function sujiAltOf<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' | 'zonghe'>>(near: T[]): T | undefined {
+  if (!near[0] || !sujiDay(near[0].cautions) || chongWang(near[0])) return undefined;
+  const ok = near.slice(1).filter((d) => !chongWang(d) && !sujiDay(d.cautions));
+  const ti = (d: T) => (d.zonghe ? TIERS.indexOf(d.zonghe.tier) : 0);
+  return ok.length ? ok.reduce((a, b) => (ti(b) < ti(a) ? b : a)) : undefined;
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
-/** 排先后：等级优先，同级再逐项比较排序键（越大越好）。 */
+/**
+ * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。
+ * 只管能用的日子（上吉、次吉、平）。zonghe.jump（服务器给的喜事俗忌）算 2。返回 [排序用的档, 跨档的轻重 0/1/2]。
+ * 回归 rg2 v7-B1：同一档里胎神月（1）排在日胎神正在床（2）前面——否则上吉跨下来的日胎神日和次吉的胎神月日打平，又按真实等级把日胎神日排回第一。
+ */
+export function sortTier(d: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, j = 0): [number, number] {
+  const t = TIERS.indexOf(tierOf(d));
+  const k = t <= 2 ? Math.max(j, d.zonghe?.jump?.length ? 2 : 0) : 0;
+  return !k ? [t, 0] : [k === 2 ? t + 1 : Math.max(t, Math.min(t + 1, 1)), k];
+}
+/** 先比排序用的档，同档里不跨档的在前，再比真实等级。ja、jb：页面另算的跨档（家有孕妇的胎神，rank.ts compareWith）。 */
+export function compareTier(a: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe'>, ja = 0, jb = 0): number {
+  const [x, y] = [sortTier(a, ja), sortTier(b, jb)];
+  return x[0] - y[0] || x[1] - y[1] || TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+}
+/**
+ * 已按档（或日期段）排好的列表，把跨档排后的日子挪到低一档那一段里不跨档的日子后面（D-0037 Q1、Q2；按日子先后排的日课单、宝宝的事用）。
+ * band：这一天在第几段（0 上吉次吉、1 平……）；flat：「平」那一段的编号（j＝1 的不挪进这一段）；late 段（> flat）不动。其余先后不变。
+ */
+export function jumpBand<T>(xs: T[], band: (d: T) => number, jump: (d: T) => number, flat = 1): T[] {
+  const at = (d: T): [number, number] => { const b = band(d), k = b <= flat ? jump(d) : 0; return !k ? [b, 0] : [k === 2 ? b + 1 : Math.max(b, Math.min(b + 1, flat - 1)), k]; };
+  return xs.map((d, i) => ({ d, i, r: at(d) })).sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i).map((x) => x.d);
+}
+/** D-0037 Q3：同级排后的书点名之忌（宴客赤口、「会客主破家」日、伏断、横天伏断；服务器 zongOf 放进 zonghe.back）。 */
+export const shuBackOf = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe?.back ?? []).filter((x) => /^(赤口日|「会客主破家」日|横天伏断|伏断日)/.test(x));
+/** 服务器给的喜事俗忌（zonghe.jump）。 */
+export const jumpDay = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe?.jump?.length ? 2 : 0);
+/** 排先后：等级优先（跨档排后的按低一档，D-0037），同级再逐项比较排序键（越大越好）。 */
 export function compareZonghe(a: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>, b: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'date'>): number {
-  const t = TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b));
+  const t = compareTier(a, b);
   if (t) return t;
   const [ka, kb] = [a.zonghe?.key ?? [], b.zonghe?.key ?? []];
   for (let i = 0; i < Math.min(ka.length, kb.length); i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
@@ -744,6 +792,19 @@ export interface EntitlementAnswer {
 /** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
 export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
 export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;
+/**
+ * D-0037 Q7 B（创始人 2026-12-19）：日子由节俗定死的几件——小年祭灶（北方腊月廿三、南方廿四）、正月初四到初八开市。
+ * 这天第一句先说「日子是定的，照常办，下面帮你挑时辰」，等级放后一行（不改等级）；server folkNotes 写进逐日提醒，免费撕页按同一口径认。
+ */
+export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number): string {
+  if (event === 'jizao' && lunarMonth === 12 && (lunarDay === 23 || lunarDay === 24)) return lunarDay === 23 ? '北方小年' : '南方小年';
+  if (event === 'kaiye' && lunarMonth === 1 && lunarDay >= 4 && lunarDay <= 8) return `正月初${'四五六七八'[lunarDay - 4]}`;
+  return '';
+}
+export const folkFixedSay = (event: EventId, day: string) =>
+  event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
+/** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时第一句先说照常去，等级放后一行（不改等级）。 */
+export const KAOSHI_LEAD = '考试、面试的日子是定的，照常去考，下面帮你挑时辰';
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。

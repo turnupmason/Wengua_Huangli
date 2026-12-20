@@ -64,8 +64,11 @@ describe('第 7 条：免费孕妇提醒按天判预产期，和会员一致', (
     expect(teaserOf('2027-09', 'anchuang', undefined, null, undefined, undefined, true, undefined, '2027-09-10').best!.date).toBe('2027-09-17');
     // 预产期在月底：和整月按孕妇一样
     expect(teaserOf('2027-09', 'anchuang', undefined, null, undefined, undefined, true, undefined, '2027-09-30').best).toEqual(preg.best);
-    // 2027-03：最好那天 3/27 胎神正在床；预产期 3/20 以后不带胎神那一句
-    expect(teaserOf('2027-03', 'anchuang', undefined, null, undefined, undefined, true).best!.ts).toMatch(/胎神正在床/);
+    // 2027-03：3/27 胎神正在床——D-0037 Q2 B 起跨档排后，有别的好日子时不当最好；预产期 3/20 以后照常算 3/27、不带胎神那一句
+    const m3 = teaserOf('2027-03', 'anchuang', undefined, null, undefined, undefined, true).best!;
+    expect(m3.date).not.toBe('2027-03-27');
+    expect(m3.ts ?? '').not.toMatch(/胎神正在床/);
+    expect(teaserOf('2027-03', 'anchuang', undefined, null, undefined, undefined, true, undefined, '2027-03-20').best!.date).toBe('2027-03-27');
     expect(teaserOf('2027-03', 'anchuang', undefined, null, undefined, undefined, true, undefined, '2027-03-20').best!.ts).toBeUndefined();
   });
   it('接口收 pd（只收日期），不合法的不收', () => {
@@ -123,10 +126,10 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
   });
   it('不限《玉匣记》《鳌头》：只因《剋择讲义》俗忌降等的也说书名（2027-07-08 理发逢天瘟日），会员、免费、分享同一句', () => {
     const l = leafAnswer('2027-07-08');
-    expect(l.smallWhy?.titou).toEqual(['《剋择讲义》']);
+    expect(l.smallWhy?.titou).toEqual(['天瘟']); // 回归 rg3 z8-B2：《剋择讲义》俗忌压到凶的点出凶日名，和选日子结论同一主因
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
-    expect(sum).toMatch(/《剋择讲义》说这天不宜理发（不是月忌）/);
-    expect(todayShare(l).summary).toMatch(/《剋择讲义》说这天不宜理发/);
+    expect(sum).toMatch(/理发逢「天瘟」凶日，老书说不宜（不是月忌）/);
+    expect(todayShare(l).summary).toMatch(/理发逢「天瘟」凶日/);
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时

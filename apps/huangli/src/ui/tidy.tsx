@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { sayLite } from '../domain/say';
+import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
@@ -12,8 +12,24 @@ const OPEN = /^[（「『《〈【(]$/u;
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
 export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
-// 必须先按本页语境缩写，再复用相同文案的转换结果。
-const say1 = (t: string) => sayLite(pageCut ? pageCut(t) : t);
+/** 这一页两位的叫法（第九轮 K1：婚嫁按「我家」名字，没填或替别人看叫新郎、新娘；别的事按「我家」称呼）：在 sayLite 之后换，say 写死的「和新娘的出生年」也换得到。同 pageCut，PickView 设、卸载时清。 */
+let pageWho: WhoWords | undefined;
+// 日期和会员状态先后到达时，固定短句会重复走整套文案规则。
+// 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句；叫法一换就清（结果里已换过叫法）。
+const shortLines = new Map<string, string>();
+export const setPageWho = (w: WhoWords | undefined) => { pageWho = w; shortLines.clear(); };
+function say1(t: string) {
+  const line = pageCut ? pageCut(t) : t;
+  if (line.length > 64) return whoSay(sayLite(line), pageWho);
+  const hit = shortLines.get(line);
+  if (hit !== undefined) return hit;
+  const result = whoSay(sayLite(line), pageWho);
+  if (shortLines.size >= 96) shortLines.clear();
+  shortLines.set(line, result);
+  return result;
+}
+/** 不经 tidy 直接放进页面的整句（最吉卡）也过同一道：sayLite＋这一页的缩写和叫法。 */
+export const sayPage = say1;
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
@@ -53,9 +69,11 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
     while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
     if (i < 2 || toks[i - 1] !== ' ') break;
-    i--;
-    if (/^[0-9A-Za-z]$/.test(toks[i - 1])) continue;
-    for (let k = 0; k < 2 && i > 0 && /^\p{Script=Han}$/u.test(toks[i - 1]); k++) i--;
+    if (/^[0-9A-Za-z]$/.test(toks[i - 2])) { i--; continue; }
+    // 回归 rg2 N8：空格前没有可带的字（「腊月十六 · 壬寅日」），空格留在外面——放进不断行的块里会被当成块首空白吃掉，成了「·壬寅日」
+    let j = i - 1;
+    for (let k = 0; k < 2 && j > 0 && /^\p{Script=Han}$/u.test(toks[j - 1]); k++) j--;
+    if (j < i - 1) i = j;
     break;
   }
   i = wordStart(toks, i, cacheable); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」

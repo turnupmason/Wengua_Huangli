@@ -21,6 +21,6 @@ it('好时辰都过了：「已过」在同一个括号里，或接「；都已�
   const r = render(<TodayView date="2026-12-13" onDate={() => {}} onPick={() => {}} member free={false} />);
   await waitFor(() => expect(r.container.querySelector('.leaf-hours')).not.toBeNull(), { timeout: 15000 });
   const t = r.container.querySelector('.leaf-hours')!.textContent ?? '';
-  expect(t).toMatch(/，已过）|；都已过/);
+  expect(t).toMatch(/的好时辰都已过/); // 第九轮 D4（x6-R1、y3-T1）：已过的不再列，都过了直说「今天的好时辰都已过」，旁边「查看明天」
   expect(t).not.toContain('）（');
 }, 60000);

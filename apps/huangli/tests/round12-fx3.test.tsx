@@ -88,7 +88,7 @@ describe('换资料复走 w8 爸妈家：升降一句已按爸爸算的冲，不
     for (const jia of [W8, W8N]) {
       const t = shareText(build('banjia', '2026-12-24', jia));
       // 1.29.0（D-0025 第 14 点）：这天入宅周堂值刑（《剋择讲义》《永吉》同说）已封顶凶，相冲这一条照写、写明不再往下降
-      expect(t).toMatch(/这天和家里人的生肖相冲(?!；)/ /* 第八轮 T1：说成一句人话，不写「和爸妈家的配合：相冲」（原断言） */);
+      expect(t).toMatch(/这天和爸爸的生肖相冲(?!；)/ /* 第八轮 T1：说成一句人话，不写「和爸妈家的配合：相冲」（原断言）；D-0037 Q8 a：不利的点名是谁（原「和家里人」） */);
       expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
       expect(t).not.toMatch(/冲到爸爸|天比地冲/);
     }
@@ -101,7 +101,7 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
       const o = build('anzang', d, W6, { wang: '1955-02-10', fen: '子' });
       const t = shareText(o);
       expect(tierOf(o.judged), d).toBe('凶'); // 等级不变
-      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以差一些'); // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
+      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以不宜'); // 第九轮 S1（y2-T3）：凶日收尾说「所以不宜」 // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
       expect(t, d).not.toMatch(/最多只算|降成「|升成「/);
       expect(t, d).not.toContain('已按降一等算');
     }
@@ -129,9 +129,10 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
     expect(t).toContain('这天冲属虎、煞南；属虎的孝子当天留意即可');
     expect(t).not.toMatch(/属虎的家人|过世的人属虎的，安葬降一等/);
   });
-  it('不填我家 1/6：冲属兔一句里说过世的人降一等、孝子留意，不再另起一行', () => {
+  it('不填我家 1/6：冲属兔一句里孝子留意，不再另起一行；没填过世的人不出假设句（第九轮回归 n3-RT3，原断言要「过世的人属兔的，安葬差一些」）', () => {
     const t = shareText(build('anzang', '2027-01-06', NONE));
-    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬差一些；属兔的孝子当天留意即可');
+    expect(t).toContain('这天冲属兔、煞东；属兔的孝子当天留意即可');
+    expect(t).not.toContain('过世的人属兔的');
     expect(count(t, '冲属兔')).toBe(1);
     expect(t).not.toContain('属兔的家人');
   });
@@ -141,15 +142,18 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
       if (!c) continue;
       const a = c.raw[3];
       const share = dayShareLines(build('anzang', d.date, NONE)).chong;
-      for (const part of [`过世的人属${a}的，安葬降一等`, `属${a}的孝子当天留意即可`]) {
-        expect(c.text, d.date).toContain(part);
-        expect(share, d.date).toContain(part);
-        expect(snapChongLine('anzang', a), d.date).toContain(part);
+      // 第九轮回归（n3-RT3）：没填过世的人，详情、分享都不出「过世的人属×的，安葬降一等」假设句（原断言要有），只说孝子
+      for (const t of [c.text, share]) {
+        expect(t, d.date).toContain(`属${a}的孝子当天留意即可`);
+        expect(t, d.date).not.toMatch(/过世的人属.的/);
       }
+      // 第九轮 S2（w6-B3、x3-B5）：落地页不写「过世的人属×的，安葬降一等」假设句（分享人按过世的人算过、真冲到的链接带 wc 码），只说孝子
+      expect(snapChongLine('anzang', a), d.date).toContain(`属${a}的孝子当天留意即可`);
+      expect(snapChongLine('anzang', a), d.date).not.toContain('降一等');
     }
   });
   it('落地页的冲一句和分享同一说法', () => {
-    expect(snapChongLine('anzang', '兔')).toBe('这天冲属兔的人：过世的人属兔的，安葬降一等；属兔的孝子当天留意即可。');
+    expect(snapChongLine('anzang', '兔')).toBe('这天冲属兔的人：属兔的孝子当天留意即可。'); // 第九轮 S2（w6-B3）
   });
 });
 
