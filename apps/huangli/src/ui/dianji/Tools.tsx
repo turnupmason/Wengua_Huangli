@@ -78,21 +78,31 @@ function DreamTool() {
   const [dreamDate, setDreamDate] = useState(() => nowParts().date);
   const [shared, setShared] = useState('');
   const [zhun, setZhun] = useState<number[]>([]);
-  const loadDreams = () => {
+  const [loadVersion, setLoadVersion] = useState(0);
+  useEffect(() => {
+    // 三份资料分别返回。退出或重试时，旧请求不能更新新一轮结果。
+    let live = true;
     setAll(null);
     setZg(null);
     setMl(null);
-    loadBookTables([MENGLIN_DATA]).then((t) => setMl(mlClean(t['B102-menglin-jiemeng.json'] as MenglinData) /* 第九轮回归 N2：白话里的校勘语不给用户看 */), () => setMl('net'));
-    fetchDreams().then(setAll, () => setAll('net'));
+    loadBookTables([MENGLIN_DATA]).then(
+      t => { if (live) setMl(mlClean(t['B102-menglin-jiemeng.json'] as MenglinData) /* 第九轮回归 N2：白话里的校勘语不给用户看 */); },
+      () => { if (live) setMl('net'); },
+    );
+    fetchDreams().then(
+      data => { if (live) setAll(data); },
+      () => { if (live) setAll('net'); },
+    );
     loadBookTables([ZHOUGONG_DATA, ZHOUGONG_BAIHUA]).then(
       (t) => {
+        if (!live) return;
         setZg((t['B097-zhougong.json'] as { entries: ZhougongEntry[] }).entries);
         setBaihua((t['B097-zhougong-baihua.json'] as { baihua: Record<string, string> }).baihua);
       },
-      () => setZg('net'),
+      () => { if (live) setZg('net'); },
     );
-  };
-  useEffect(loadDreams, []);
+    return () => { live = false; };
+  }, [loadVersion]);
   const list = Array.isArray(all) ? all : [];
   const DREAM_EXAMPLES = ['蛇', '鱼', '牙齿', '下雨', '棺材', '大水'];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
@@ -296,7 +306,7 @@ function DreamTool() {
       {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
       <Live say={staleDream || zhunStopped ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
-        {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={loadDreams}>重试</button></p>}
+        {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={() => setLoadVersion(v => v + 1)}>重试</button></p>}
         {english && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {ready && found && <Spend input={ran} />}

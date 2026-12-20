@@ -22,20 +22,23 @@ import { DayDetail } from './dayDetailChunk';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
-const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
-const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
-const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
+const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
+const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView), '选日子');
+const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
-// 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
+// 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
 export async function prepareFirstPage() {
   if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
+  const loading = view.preload();
+  // 普通月历确定会显示今天，详情下载与首屏并行，但不纳入首屏的等待条件。
+  if (location.hash === '#/pick') void DayDetail.preload();
   let timer: number | undefined;
   try {
-    await Promise.race([view.preload(), new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
+    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
   } finally {
     window.clearTimeout(timer);
   }
@@ -71,9 +74,9 @@ export class PageBoundary extends Component<{ children: ReactNode; nav: number }
   }
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
-const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
+const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
-const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
+const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
@@ -292,16 +295,23 @@ export function App() {
   useEffect(() => {
     let focusFrame = 0;
     let focusTimer: number | undefined;
-    const cancelFocus = () => {
+    let restoreFrame = 0;
+    let restoreTimer: number | undefined;
+    // 前一页还在等内容撑高时再次换页，不能把新页拉回旧位置。
+    const cancelNavigation = () => {
+      cancelAnimationFrame(restoreFrame);
+      window.clearTimeout(restoreTimer);
       cancelAnimationFrame(focusFrame);
       window.clearTimeout(focusTimer);
     };
     const on = (e: HashChangeEvent) => {
-      cancelFocus();
+      cancelNavigation();
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
         void fetchMonth(next.pick.month).catch(() => {});
+        // 低速网或省流模式下，今日页不预取详情；真正切换时就可以和月历同时启动。
+        if (location.hash === '#/pick') void DayDetail.preload();
       }
       const account = joinAsked();
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
@@ -317,8 +327,8 @@ export function App() {
       if (typeof y === 'number' && y > 0) {
         let tries = 0;
         const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
-        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
-        requestAnimationFrame(back);
+        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
+        restoreFrame = requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       if (!account) {
@@ -334,7 +344,7 @@ export function App() {
       }
     };
     window.addEventListener('hashchange', on);
-    return () => { cancelFocus(); window.removeEventListener('hashchange', on); };
+    return () => { cancelNavigation(); window.removeEventListener('hashchange', on); };
   }, []);
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {

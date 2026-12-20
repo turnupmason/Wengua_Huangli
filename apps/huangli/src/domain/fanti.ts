@@ -120,9 +120,12 @@ function tables(region: Region) {
 /** 某地区的简 → 繁（测试与官网字表用）。 */
 const NUM_BEFORE = /[\d〇一二两三四五六七八九十几百千]\s?$/;
 export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s: string) => string {
-  const { M, W } = tables(region);
+  // 简体首屏无需创建整套字表。首次真正转换时同步建立，避免繁体首帧闪回简体。
+  let cached: ReturnType<typeof tables> | undefined;
   return (s) => {
+    if (!s) return s;
     if (EXACT[s]) return EXACT[s];
+    const { M, W } = cached ??= tables(region);
     let out = '';
     let changed = false;
     for (let i = 0; i < s.length; ) {
@@ -158,8 +161,8 @@ export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s
  * 繁体 → 简体，只给搜索比对用（第四轮 Q-08、K-08：繁体打「裝修」「訂婚」「入厝」要搜得到）。
  * 用同一张字表反查：先按词（頭髮→头发），再逐字；台湾、香港两种字形（爲、為）都认，另补几个异体（樑、牀）。
  */
-const RJ = new Map<string, string>([['樑', '梁'], ['牀', '床'], ['祕', '秘'], ['峯', '峰'], ['羣', '群'], ['衞', '卫'], ['菸', '烟'], ['舖', '铺'], ['媽', '妈'], ['週', '周']]); // fix15 T11（m2）：「週歲」搜不到（週在字表里只按「週一」这类词转）
-{
+function searchTables() {
+  const RJ = new Map<string, string>([['樑', '梁'], ['牀', '床'], ['祕', '秘'], ['峯', '峰'], ['羣', '群'], ['衞', '卫'], ['菸', '烟'], ['舖', '铺'], ['媽', '妈'], ['週', '周']]); // fix15 T11（m2）：「週歲」搜不到（週在字表里只按「週一」这类词转）
   const j = [...JIAN];
   [...FAN].forEach((f, i) => {
     if (!RJ.has(f)) RJ.set(f, j[i]);
@@ -167,17 +170,19 @@ const RJ = new Map<string, string>([['樑', '梁'], ['牀', '床'], ['祕', '秘
   });
   for (const [k, v] of Object.entries({ ...CHAR, ...HK_CHAR })) if (k !== v && !RJ.has(v)) RJ.set(v, k);
   RJ.delete('苧'); // 苧也是简体字
-}
-const RW = new Map<string, [string, string][]>();
-{
+  const RW = new Map<string, [string, string][]>();
   const t = `${WORDS} ${HK_WORDS}`.trim().split(/\s+/);
   for (let i = 0; i < t.length; i += 2) {
     const list = RW.get(t[i + 1][0]) ?? [];
     list.push([t[i + 1], t[i]]);
     RW.set(t[i + 1][0], list.sort((a, b) => b[0].length - a[0].length));
   }
+  return { RJ, RW };
 }
+let reverse: ReturnType<typeof searchTables> | undefined;
 export function toJian(s: string): string {
+  if (!s) return s;
+  const { RJ, RW } = reverse ??= searchTables();
   let out = '';
   for (let i = 0; i < s.length; ) {
     const w = RW.get(s[i])?.find(([a]) => s.startsWith(a, i));
@@ -271,7 +276,7 @@ export const follow = (s: string) => (cur === 'fan' ? keepOwn(s) : s);
  * 输入框里的字另见 text()（提示语照转）。
  */
 export const KEEP = '[data-nofan], pre, script, style, [contenteditable]';
-const ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-k']; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
+const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'alt', 'data-k']; // data-k：打印单窄屏卡片的栏名（第四轮 G-33）
 /** 节点 → { 文字或属性名: [React 写的原字, 我们显示的字] } */
 const memo = new WeakMap<Node, Map<string, [string, string]>>();
 
@@ -289,49 +294,48 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
 }
 // 「周{WEEK[d]}」在 JSX 里是两个文字节点，「周」单独转不出「週」（第三轮 K-04：列表「周四」、详情「週四」混用）
 const WEEK_NEXT = /^[一二三四五六日天末]/;
-const convText = (t: Text) => (s: string) => {
-  const f = keepOwn(s);
+const convText = (t: Text, names: string[]) => (s: string) => {
+  const f = keepOwn(s, toFan, names);
   const n = t.nextSibling;
   return f.endsWith('周') && n instanceof Text && WEEK_NEXT.test(n.data) ? `${f.slice(0, -1)}週` : f;
 };
 // textarea 里的字是用户打的（input 的值不是文字节点，本来就碰不到）
-function text(t: Text) {
+function text(t: Text, names: string[]) {
   const el = t.parentElement;
   if (!el || el.tagName === 'TEXTAREA') return;
-  apply(t, '', t.data, (v) => (t.data = v), convText(t));
+  apply(t, '', t.data, (v) => (t.data = v), convText(t, names));
 }
-function attrs(el: Element) {
-  for (const a of ATTRS) {
-    const v = el.getAttribute(a);
-    if (v !== null) apply(el, a, v, (x) => el.setAttribute(a, x));
-  }
+function attr(el: Element, key: string, names: string[]) {
+  const v = el.getAttribute(key);
+  if (v !== null) apply(el, key, v, x => el.setAttribute(key, x), s => keepOwn(s, toFan, names));
+}
+function attrs(el: Element, names: string[]) {
+  for (const a of ATTRS) attr(el, a, names);
 }
 const kept = (n: Node) => !!(n instanceof Element ? n : n.parentElement)?.closest(KEEP);
 
-function walk(root: Node) {
+function walk(root: Node, names: string[]) {
   if (kept(root)) return;
-  if (root instanceof Text) return text(root);
-  if (root instanceof Element) attrs(root);
+  if (root instanceof Text) return text(root, names);
+  if (root instanceof Element) attrs(root, names);
   const it = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n instanceof Element && n.matches(KEEP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
   for (let n = it.nextNode(); n; n = it.nextNode()) {
-    if (n instanceof Text) text(n);
-    else attrs(n as Element);
+    if (n instanceof Text) text(n, names);
+    else attrs(n as Element, names);
   }
 }
 
 let obs: MutationObserver | null = null;
 const onMutate = (list: MutationRecord[]) => {
+  // 一批变动共享同一份用户称呼，避免每个文字节点反复读取两份本机资料。
+  const names = ownNames();
   for (const r of list) {
-    if (r.type === 'childList') r.addedNodes.forEach(walk);
+    if (r.type === 'childList') r.addedNodes.forEach(n => walk(n, names));
     else if (kept(r.target)) continue;
-    else if (r.type === 'characterData') text(r.target as Text);
-    else if (r.attributeName) {
-      const el = r.target as Element;
-      const v = el.getAttribute(r.attributeName);
-      if (v !== null) apply(el, r.attributeName, v, (x) => el.setAttribute(r.attributeName!, x));
-    }
+    else if (r.type === 'characterData') text(r.target as Text, names);
+    else if (r.attributeName) attr(r.target as Element, r.attributeName, names);
   }
 };
 
@@ -347,13 +351,13 @@ export function setLang(l: Lang, save = true) {
   }
   const root = document.documentElement;
   root.lang = l === 'fan' ? 'zh-Hant' : 'zh-Hans';
-  if (l === 'fan' && !obs) {
-    obs = new MutationObserver(onMutate);
+  // 首次以简体打开时，React 写出的就是原字，不必扫描整个页面。
+  if (l === 'jian' && !obs) return;
+  obs?.disconnect();
+  walk(root, l === 'fan' ? ownNames() : []);
+  // 首次转换写回的文字无需再由观察器处理一遍。
+  if (l === 'fan') {
+    obs ??= new MutationObserver(onMutate);
     obs.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-  }
-  walk(root); // 换回简体时把原字放回
-  if (l === 'jian' && obs) {
-    obs.disconnect();
-    obs = null;
-  }
+  } else obs = null;
 }

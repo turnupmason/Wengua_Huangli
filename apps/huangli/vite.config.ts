@@ -127,6 +127,13 @@ function dayHint(mode: string): Plugin {
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
+            if (path === '#/pick') {
+              try {
+                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
+                  files = files.concat('__JIA_MODULES__');
+                }
+              } catch (_) { /* 存储不可用仍预载日历 */ }
+            }
             files.forEach(function (file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
@@ -136,12 +143,12 @@ function dayHint(mode: string): Plugin {
             });
             // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
             // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
-            function loadHint(file, ms) {
+            function loadHint(file, ms, priority) {
               var ctrl = new AbortController(), timer;
               var deadline = new Promise(function (resolve) {
                 timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
               });
-              var request = fetch(file, { priority: 'high', signal: ctrl.signal })
+              var request = fetch(file, { priority: priority || 'high', signal: ctrl.signal })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .catch(function () { return null; });
               return Promise.race([request, deadline]).finally(function () { clearTimeout(timer); });
@@ -155,10 +162,27 @@ function dayHint(mode: string): Plugin {
                 var local = new Date();
                 m = local.getFullYear() + '-' + String(local.getMonth()+1).padStart(2,'0');
               }
-              var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
+              var cached;
+              try { cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}'); }
+              catch (_) { /* 本机月历记录损坏时仍预取本月 */ }
               if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
                 var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
                 monthHint.data.then(function (x) { monthHint.value = x; });
+              }
+              // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
+              // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
+              if (!q.toString() && !localStorage.getItem('huangli.days.v2') &&
+                  !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
+                  !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
+                var today = new Date();
+                var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+                if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
+                  var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
+                  var leaf = loadHint(leafUrl, 3000, 'low').then(function (v) {
+                    return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
+                  });
+                  window.__huangliDay = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                }
               }
               return;
             }
@@ -238,6 +262,7 @@ const swAssets: Plugin = {
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__DETAIL_MODULES__'", paths(detail))
+      .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

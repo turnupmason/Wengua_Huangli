@@ -286,6 +286,9 @@ export const wifeLead = (j: Jia) => !j.single && j.lead === '妻子';
 /** 主事人的生日；主事人没填、另一方填了的，按另一方（D-0021 第 23 点：只按已知一方算）。 */
 export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.birth || (j.single ? undefined : j.nvBirth));
 
+/** 按事选日要用的是否已填（D-0021 第 21 点起没填也能先看通用结论，这里只决定要不要提示「填了更准」）。house：这件事要不要看房子；只看人的事传 false，只要生日。 */
+export const jiaReady = (j: Jia, house = true) => !!leadBirth(j) && (!house || !!j.shan || !!j.noHouse);
+
 /** 生年干支：gz 丈夫一方（单身是自己），nv 妻子一方（单身女性也当女命用）。不管以谁为主，这里不换位。 */
 export const zhuOf = (j: Jia): Zhu | undefined => {
   const own = yearGz(...bjOf(j));

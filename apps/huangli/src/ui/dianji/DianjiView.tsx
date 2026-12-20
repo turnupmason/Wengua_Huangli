@@ -26,7 +26,7 @@ const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6
 import '../../dianji.css';
 import './tuisuan.css';
 
-const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
+const Tools = lazyRetry(() => import('./Tools').then((m) => m.default), '推算工具');
 
 /** 推算首页分组（2026-12-15 工具多了按用途分）。 */
 export const TOOL_GROUPS = [

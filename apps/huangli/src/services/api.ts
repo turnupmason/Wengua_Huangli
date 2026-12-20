@@ -30,12 +30,23 @@ export function setTokenProvider(p: () => Promise<string | null>) {
 export const currentToken = () => tokenProvider();
 
 const cache = new Map<string, Promise<unknown>>();
+// 日签和月历在同一规则下不变。同步读取复用请求已校验的结果，
+// 避免切页时重新解析整份本地缓存。换地区、淘汰、失败都跟随原请求失效。
+const publicResults = new WeakMap<Promise<unknown>, unknown>();
+function readyPublic<T>(key: string): T | undefined {
+  const request = cache.get(key);
+  return request ? publicResults.get(request) as T | undefined : undefined;
+}
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;
   if (!p) {
-    p = load();
-    // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
-    p.catch(() => { if (cache.get(key) === p) cache.delete(key); });
+    const request = p = load();
+    request.then(value => {
+      if (key.startsWith('day:') || key.startsWith('month:')) publicResults.set(request, value);
+    }, () => {
+      // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
+      if (cache.get(key) === request) cache.delete(key);
+    });
     cache.set(key, p);
     if (cache.size > 400) cache.delete(cache.keys().next().value!);
   }
@@ -99,8 +110,8 @@ async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise
 
 // 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
 // once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
-async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+async function readCalendar<T>(path: string, init: RequestInit, alreadyTried = false): Promise<T> {
+  for (let attempt = alreadyTried ? 1 : 0; ; attempt++) {
     let httpError = false;
     const read = async (signal: AbortSignal) => {
       const res = await fetch(apiBase() + path, {
@@ -123,7 +134,7 @@ async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
 }
 
 async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
-  if (!auth && (path.startsWith('/api/almanac/day?') || path.startsWith('/api/almanac/ziliao?'))) {
+  if (!auth && path.startsWith('/api/almanac/ziliao?')) {
     return readCalendar<T>(path, { priority });
   }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
@@ -161,7 +172,7 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
+  return readyPublic<AlmanacLeafData>(`day:${date}`) ?? storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
 }
 
 const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
@@ -226,7 +237,11 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
     const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
-    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date ? data : await getJSON<AlmanacLeafData>(path, null, priority);
+    // HTML 已经请求过同一接口时，只补一次。静态快照是另一资源，不消耗接口重试次数。
+    const triedDay = !!early && !early.snapshot;
+    if (triedDay && firstDay === early) firstDay = undefined;
+    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
+      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -453,6 +468,8 @@ function storedMonth(month: string) {
 }
 /** 只读已到达且校验通过的当月数据，避免首帧空格和翻月时短暂显示旧月。 */
 export function peekMonth(month: string) {
+  const ready = readyPublic<AlmanacCellData[]>(`month:${month}`);
+  if (ready) return ready;
   const early = monthBoot().__huangliMonth;
   return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
 }
@@ -534,17 +551,25 @@ async function postFree<T>(path: string, body: object): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function post<T>(body: object): Promise<T> {
-  const auth = await tokenProvider();
-  const res = await fetchAgain(`${apiBase()}/api/almanac`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 401) throw new AlmanacLocked('sign-in');
-  if (res.status === 403) throw new AlmanacLocked('member');
-  if (!res.ok) throw await failOf(res);
-  return (await res.json()) as T;
+async function post<T>(body: { kind: string; [key: string]: unknown }): Promise<T> {
+  const read = async (signal?: AbortSignal) => {
+    const auth = await tokenProvider();
+    if (signal?.aborted) throw new Error('calendar timeout');
+    const res = await fetchAgain(`${apiBase()}/api/almanac`, {
+      method: 'POST', ...(signal ? { signal } : {}),
+      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 401) throw new AlmanacLocked('sign-in');
+    if (res.status === 403) throw new AlmanacLocked('member');
+    if (!res.ok) throw await failOf(res);
+    return (await res.json()) as T;
+  };
+  // 会员选日的共享查询也要覆盖取令牌、响应头和 JSON 正文；超时后 once 会释放相同查询。
+  // 年表计算较慢，留更长时间；分享签名和其他工具保持原有请求策略。
+  if (body.kind === 'year') return boundedRead(20000, read);
+  if (['event', 'basis', 'leaf'].includes(body.kind)) return boundedRead(15000, read);
+  return read();
 }
 
 

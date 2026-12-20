@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { sayPage, tidy } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
@@ -80,12 +80,16 @@ const markText = (x: string, single?: boolean, name?: XzName) => {
  */
 export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: () => T | null): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
   // dk：data 是哪个 key 取到的。出错时 data 仍留着上一次的，但 dk 不跟着换（第四轮 M-02：断网翻月仍把上个月的天数当这个月的）
-  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>({ key: null, data: null, error: null, dk: null });
+  // 同步快照首帧即可用。仍执行 load 校验，但同一结果无需重绘整页。
+  // 换办事地时同一查询也需更新。未启用的查询不用读取本机设置。
+  const where = key === null ? null : chosenZone();
+  const hit = useMemo(() => key === null ? null : peek?.() ?? null, [key, where]);
+  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>(() => ({
+    key: hit == null ? null : key, data: hit, error: null, dk: hit == null ? null : key,
+  }));
   const [tries, setTries] = useState(0);
   const prevKey = useRef<string | null>(null);
   const failed = state.key === key && !!state.error;
-  // D-0024 第 25 点：切到记着另一处钟点的那套「我家」，同一个 key 也按新的钟点重取（服务器那边的缓存键已带时区）
-  const where = chosenZone();
   useEffect(() => {
     if (!failed) return;
     const on = () => setTries((n) => n + 1);
@@ -101,7 +105,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
     let live = true;
     const go = () =>
       load().then(
-        (data) => live && setState({ key, data, error: null, dk: key }),
+        (data) => live && setState(s => s.key === key && s.dk === key && !s.error && Object.is(s.data, data)
+          ? s : { key, data, error: null, dk: key }),
         (error) => live && setState((s) => ({ key, data: s.data, error, dk: s.dk })),
       );
     // fix16 A20（x12）：从一个 key 换到另一个（连点「后一天」）等 0.15 秒再取；还没取就又换了的，这一个不发请求（原来连点 25 次发 133 个）
@@ -116,11 +121,20 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [key, tries, where]); // eslint-disable-line react-hooks/exhaustive-deps
   // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
   const waiting = key !== null && state.key !== key;
-  const hit = useMemo(() => waiting ? peek?.() : null, [key, waiting, where]);
-  return { data: key === null ? null : hit ?? state.data, error: state.key === key ? state.error : null, loading: waiting && hit == null, dataKey: hit != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
+  const preview = waiting ? hit : null;
+  return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
 }
-export function useLeaf(date: string | null) {
+function useDaySource(date: string | null) {
   return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
+}
+
+// 选日的宜忌、依据和复制共用同一次读取及重试，避免一处恢复、另一处还报错。
+export const DaySource = createContext<{ date: string; result: ReturnType<typeof useDaySource> } | null>(null);
+export function useLeaf(date: string | null) {
+  const source = useContext(DaySource);
+  const shared = source?.date === date ? source.result : null;
+  const own = useDaySource(shared ? null : date);
+  return shared ?? own;
 }
 /**
  * 常看的几件这几天的等级（第六轮 D-0023 第 1 点，A-02、A-03、A-04）：和「选日子」同一个结论——同一天同一件事，
@@ -339,6 +353,8 @@ const REST_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
 const LABEL_TO_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
 /** kid：家里有孩子（第八轮 D9 z7：宝宝的事按孩子生日算，常看「满月 次吉」，这里按通用是「平」，同页两个等级）：宝宝的事不在这里列，另说一句。 */
 function RestTiers({ date, tiers, skip, kid }: { date: string; tiers?: Partial<Record<EventId, string>>; skip: string[]; kid?: boolean }) {
+  // 折叠时只需件数，展开后才创建百余个链接。原生 details 仍负责键盘和读屏交互。
+  const [opened, setOpened] = useState(false);
   if (!tiers) return null;
   const rest = EVENT_LIST.filter((e) => tiers[e.id] && shownItem(e.label) && !skip.includes(e.label) && !(kid && KID_LABELS.has(e.label)));
   if (!rest.length) return null;
@@ -346,16 +362,16 @@ function RestTiers({ date, tiers, skip, kid }: { date: string; tiers?: Partial<R
   if (new Set(rest.map((e) => tiers[e.id])).size === 1 && /凶/.test(tiers[rest[0].id] ?? '')) return null;
   const m = date.slice(0, 7);
   return (
-    <details className="leaf-foot-more leaf-rest">
+    <details className="leaf-foot-more leaf-rest" onToggle={e => setOpened(e.currentTarget.open)}>
       <summary><span>{tidy(["其余 ", rest.length, '\u00a0', "件事，这天怎么样"])}</span></summary>
-      <dl>
+      {opened && <dl>
         {REST_ORDER.map((t) => [t, yiOrder(rest.filter((e) => tiers[e.id] === t).map((e) => e.label))] as const).filter(([, xs]) => xs.length).map(([t, xs]) => (
           <div key={t} data-level={t}>
             <dt>{t}<small>{tidy([xs.length, '\u00a0', "件"])}</small></dt>
             <dd>{(() => { const one = (x: string, i: number) => <Fragment key={x}><a href={`#/pick?e=${LABEL_TO_ID.get(x)}&m=${m}&d=${date}`}>{showLabel(x)}</a>{i < xs.length - 1 ? '、' : ''}</Fragment>; const k = xs.length > 1 ? xs.length - 2 : xs.length - 1; return [...xs.slice(0, k).map((x, i) => <span key={x} className="alm-nw">{one(x, i)}</span>), <span key="end" className="alm-nw">{xs.slice(k).map((x, j) => one(x, k + j))}</span>]; })() /* 最后两项连着，末行不只剩「买猪」 */}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       {kid && <p className="leaf-xiang">{tidy('满月酒、百日宴这些宝宝的事，按宝宝的生日另算，去「选日子」看那件事。')}</p>}
     </details>
   );
@@ -1514,44 +1530,41 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
  */
 const reload = () => location.reload();
 /** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { preload: () => Promise<void> } {
-  const subs = new Set<() => void>();
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string) {
+  // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
-  const make = () =>
-    lazy(() =>
-      load().then(
-        (c) => ({ default: (ready = c) }),
-        () => {
-          // 无论断网还是单个文件中断，都先只重取分包，保留已下载的日签和当前页面。
-          // 浏览器若记住了失败的依赖，联网重取仍失败才重新打开当前地址。
-          const off = !navigator.onLine;
-          if (!off && soft) reload();
-          return { default: (() => <ChunkFailed retry={again} auto={off} />) as ComponentType<P> };
-        },
-      ),
-    );
-  let soft = false;
-  let L = make();
-  function again() {
-    soft = true;
-    L = make();
-    subs.forEach((f) => f());
+  let pending: Promise<void> | undefined;
+  const request = () => pending ??= load().then((c) => { ready = c; }).finally(() => { pending = undefined; });
+  function useChunk(active = true) {
+    const [attempt, again] = useReducer((n: number) => n + 1, 0);
+    const [failed, setFailed] = useState<{ attempt: number; offline: boolean } | null>(null);
+    const [, refresh] = useReducer((n: number) => n + 1, 0);
+    const R = ready;
+    // 已显示加载提示时，模块到达后直接更新。避免 Suspense 继续保留提示约 300ms。
+    useLayoutEffect(() => {
+      if (R || !active) return;
+      let live = true;
+      if (ready) refresh();
+      else void request().then(() => { if (live) refresh(); }, () => {
+        if (!live) return;
+        const offline = !navigator.onLine;
+        if (!offline && attempt) reload();
+        setFailed({ attempt, offline });
+      });
+      return () => { live = false; };
+    }, [R, attempt, active]);
+    return {
+      Component: R,
+      error: failed?.attempt === attempt ? <ChunkFailed retry={again} auto={failed.offline} /> : null,
+    };
   }
   function Retry(props: P) {
-    const [, bump] = useReducer((n: number) => n + 1, 0);
-    // 布局阶段就登记：子组件 ChunkFailed 一挂上就可能自动再取（auto），要在它的 useEffect 之前登记好
-    useLayoutEffect(() => {
-      subs.add(bump);
-      return () => void subs.delete(bump);
-    }, []);
-    const R = ready;
-    return R ? <R {...props} /> : <L {...props} />;
+    const { Component: R, error } = useChunk();
+    if (R) return <R {...props} />;
+    return error ?? <Opening name={name ?? '页面'} />;
   }
-  let pending: Promise<void> | undefined;
-  Retry.preload = () => {
-    if (ready) return Promise.resolve();
-    return pending ??= load().then((c) => { ready = c; }, () => { pending = undefined; });
-  };
+  Retry.useChunk = useChunk;
+  Retry.preload = () => ready ? Promise.resolve() : request().catch(() => {});
   return Retry;
 }
 

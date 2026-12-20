@@ -21,7 +21,25 @@ describe('R9：家有孕妇旁边能填预产期', () => {
     localStorage.clear();
     render(<JiaCard />);
     fireEvent.change(screen.getByLabelText('预产期'), { target: { value: '2000-01-01' } });
-    expect(document.body.textContent).toMatch(/预产期要在今天到一年后之间/);
+    expect(document.body.textContent).toMatch(/预产期要在明天到一年后之间/);
     expect(screen.getByLabelText('预产期')).toBeTruthy();
   });
+});
+
+it('闰日填写预产期：明天开始，下一年二月底截止，原生选择器与表单校验一致', () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(2028, 1, 29, 12));
+    localStorage.clear();
+    render(<JiaCard />);
+    const due = screen.getByLabelText('预产期') as HTMLInputElement;
+    expect([due.min, due.max]).toEqual(['2028-03-01', '2029-02-28']);
+    fireEvent.change(due, { target: { value: '2029-03-01' } });
+    expect(due.validity.rangeOverflow).toBe(true);
+    fireEvent.blur(due);
+    expect(screen.getByLabelText('预产期')).toBe(due);
+    fireEvent.change(due, { target: { value: '2029-02-28' } });
+    fireEvent.blur(due);
+    expect(screen.queryByLabelText('预产期')).toBeNull();
+  } finally { vi.useRealTimers(); }
 });
