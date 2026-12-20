@@ -59,8 +59,8 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
   return tidyStr(say1(text));
 }
 /** 用户自己写的字（意见、备注、馆号、署名、称呼；第八轮 K4）：只管断行，不过 sayLite 改字。 */
-export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text || text.length < min ? text : tidyStr(text));
-function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
+export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text || text.length < min ? text : tidyStr(text, false));
+function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
@@ -76,7 +76,7 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
     if (j < i - 1) i = j;
     break;
   }
-  i = wordStart(toks, i); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
+  i = wordStart(toks, i, cacheable); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
   if (i === 0) return text;
   const out: ReactNode[] = [];
@@ -101,16 +101,30 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
 }
 
 const SEG = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+// 只存词界附近至多六个字符的偏移，位置随上下文变化时重新分词。
+const boundaries = new Map<string, number>();
 /** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */
-function wordStart(toks: string[], i: number): number {
+function wordStart(toks: string[], i: number, cacheable: boolean): number {
   if (!SEG || i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
   const from = Math.max(0, i - 4);
   const text = toks.slice(from, i + 2).join('');
   const at = toks.slice(from, i).join('').length;
-  for (const sg of SEG.segment(text)) {
-    if (sg.index < at && sg.index + sg.segment.length > at && sg.isWordLike) return Math.max(i - (at - sg.index), i - 3);
+  const key = at + ':' + text;
+  let offset = boundaries.get(key);
+  if (offset === undefined) {
+    offset = 0;
+    for (const sg of SEG.segment(text)) {
+      if (sg.index >= at) break;
+      if (sg.index + sg.segment.length > at && sg.isWordLike) {
+        offset = Math.min(at - sg.index, 3);
+        break;
+      }
+    }
+    if (!cacheable) return i - offset;
+    if (boundaries.size >= 128) boundaries.delete(boundaries.keys().next().value!);
+    boundaries.set(key, offset);
   }
-  return i;
+  return i - offset;
 }
 /** 一块文字（字符串、数字、元素里的文字）有多长；数不清的算很长 */
 function textLen(x: ReactNode): number {

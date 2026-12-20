@@ -389,12 +389,26 @@ function depthAt(t: string, off: number): number {
   }
   return d;
 }
+// 时辰、宜忌和依据会反复处理相同的短句。页面内共享纯文字结果，逐条淘汰，避免整批失效。
+// 不缓存 React 节点、长段落或页面特有的缩写函数。
+const shortLines = new Map<string, string>();
 /** 只删内部话、不动标点（tidy 也用：页面上的整句都过一遍）。 */
-export function sayLite(s: string): string { let t = s; for (const [re, to] of DROP) t = t.replace(re, to as string); return oneParen(t); }
-export function say(s: string): string {
+export function sayLite(s: string): string {
+  if (!s) return s;
+  const cacheable = typeof window !== 'undefined' && s.length <= 128;
+  const hit = cacheable ? shortLines.get(s) : undefined;
+  if (hit !== undefined) return hit;
   let t = s;
   for (const [re, to] of DROP) t = t.replace(re, to as string);
   t = oneParen(t);
+  if (cacheable) {
+    if (shortLines.size >= 192) shortLines.delete(shortLines.keys().next().value!);
+    shortLines.set(s, t);
+  }
+  return t;
+}
+export function say(s: string): string {
+  const t = sayLite(s);
   return noJuan(oneVoice(t)).replace(/；{2,}/g, '；').replace(/^[；，]|[；，]$/g, '');
 }
 /** 一页（一段分享）里的两位：男 = 新郎或丈夫一方，女 = 新娘或妻子一方。named：婚嫁页按「我家」名字叫，页面上所有「新郎」「新娘」也换成名字。 */
