@@ -287,17 +287,18 @@ export default function HehunTool() {
             const it = item(m);
             if (!it) return null;
             const short = (say ? say(it.short) : it.short).replace(/，平常$/, '');
-            return [label, <>{ROW_SAY[it.verdict]}<small>{tidy(short)}</small></>];
+            // 设计复审 g4：「要留意」用琥珀色（全站提醒色），和「相合」「平常」分得出；不用红色（第六轮 I-17）
+            return [label, <>{it.verdict === '凶' ? <span className="dj-heed">{ROW_SAY[it.verdict]}</span> : ROW_SAY[it.verdict]}<small>{tidy(short)}</small></>];
           };
           const hubuShort = res.hubu.text.replace(/[^。]*少算了一柱[^。]*。/, '').replace(/。$/, ''); // 推算 C8：和上面几行一样不带句号
           const rows = [
             row('生肖', '属相合婚'),
-            row('出生年五行（纳音）', '纳音合婚'),
+            row('纳音五行', '纳音合婚'), // 设计复审 g4：原「出生年五行（纳音）」在左栏折两行
             row('命宫配对', '吕才九宫合婚', (s) => s.replace(/是下等婚$/, '书里排在下等；书中也说，只要不相妨克，也可以成亲')),
             row('两人生日', '八字对看'),
             row('配婚年表', '配婚年表'),
-            item('生日里的婚姻忌讳')?.verdict === '凶' ? ['生日里的忌讳', <>要留意<small>{tidy(item('生日里的婚姻忌讳')!.short)}</small></>] as [ReactNode, ReactNode] : null,
-            ['八字五行互补', <>{res.hubu.ok === false ? '没有完全补上' : res.hubu.ok ? '能互补' : '都不缺'}<small>{tidy(hubuShort)}</small></>] as [ReactNode, ReactNode],
+            item('生日里的婚姻忌讳')?.verdict === '凶' ? ['生日里的忌讳', <><span className="dj-heed">要留意</span><small>{tidy(item('生日里的婚姻忌讳')!.short)}</small></>] as [ReactNode, ReactNode] : null,
+            ['八字五行互补', <>{res.hubu.ok === false ? <span className="dj-heed">没有完全补上</span> : res.hubu.ok ? '能互补' : '都不缺'}<small>{tidy(hubuShort)}</small></>] as [ReactNode, ReactNode],
           ].filter((x): x is [ReactNode, ReactNode] => !!x);
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算

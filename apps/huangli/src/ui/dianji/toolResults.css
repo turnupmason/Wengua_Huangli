@@ -190,3 +190,5 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-tt > li.is-on { margin-inline: -10px; padding-inline: 10px; border-radius: 8px; background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
 /* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
+/* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
+.dj-ans-rows dd .dj-heed { color: var(--amber); }
