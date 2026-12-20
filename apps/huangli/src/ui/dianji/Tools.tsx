@@ -989,15 +989,11 @@ function ZuoxiangTool() {
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
-<<<<<<< HEAD
-        const why = xz?.veto.length ? `有一条和你家不合，${lv === '大凶' ? '单这一条就不宜' : '这天最多算凶'}` /* 第九轮 v8-B2：大凶不说「最多算凶」 */ : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
-=======
         // 第九轮 T6（z11-T2、v10-B3）：说是哪一条不合（和选日子同一短句）；本身已是大凶的不说「最多算凶」
         const vetoShort = xz?.veto.length ? xzShort(xz.veto[0]) || '有一条和你家不合' : '';
         const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoShort.replace(/^有一条/, '还有一条')}` : `${vetoShort}，所以只算凶`) : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
         const people = zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia));
         const whoSay = !hasBirth ? '没填生日，只按大门朝向看。' : `按${people.replace(/，/g, '、')}${ran.birth && ran.birth !== (leadBirth(jia) ?? '') ? '（生日是这里填的）' : `（生日取自「我家」${jia.name ? `的「${jia.name}」` : ''}）`}算。`;
->>>>>>> claude/r9-g5
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
         const lvTone = lv === '上吉' || lv === '次吉' ? 'ji' : xiongH(lv) ? 'xiong' : 'ping';
         return (
