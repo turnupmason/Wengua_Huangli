@@ -49,7 +49,7 @@ PAGES+=(
   "more:#/tuisuan/benming|推算-benming"
   "more:#/pick?e=kaiye&m=2027-01|选日子-开业"
   "more:#/pick?e=anchuang&m=2027-01|选日子-安床"
-  "more:#/pick?e=titou&m=2027-01|选日子-剃胎头"
+  "more:#/pick?e=titai&m=2027-01|选日子-剃胎头"
   "more:#/pick?e=manyue&m=2027-01|选日子-满月酒"
   "more:#/pick?e=zhuangxiu&m=2027-01|选日子-装修"
   "more:#/pick?e=kaoshi&m=2027-01|选日子-考试"
