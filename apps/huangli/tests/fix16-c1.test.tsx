@@ -134,7 +134,7 @@ describe('宝宝日课（C1-10～C1-16）', () => {
   it('C1-10：月忌对这件事不算忌的，候选卡、比较不再说「《玉匣记》说不宜」', () => {
     const p = src('ui/ProView.tsx');
     expect(p).toContain("d.ji.some((x) => !softJi(d, x)) && <small className=\"c\">");
-    expect(p).toContain("d.ji.filter((x) => !softJi(d, x)).map((x) => `《玉匣记》说不宜：");
+    expect(p).toContain("d.ji.filter((x) => !softJi(d, x) && !haiOnly(x)).map((x) => `《玉匣记》说不宜："); // 第九轮 J10（k11-B4）：婚嫁六害只提醒
   });
   it('C1-11：满月酒、百日没定时辰，定稿区和单子同说「开席不择时」；时辰旁同选日子一句', () => {
     const p = src('ui/ProView.tsx');

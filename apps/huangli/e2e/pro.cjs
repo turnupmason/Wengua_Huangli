@@ -118,10 +118,10 @@ async function freePro(page, ctx) {
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   assert(await page.isChecked('label:has-text("打印客户称呼") input'), '新委托默认打印客户称呼（第三轮 u1、u3）');
-  await field(page, '女方生肖').selectOption('丑');
-  assert((await field(page, '女方生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
+  await field(page, '新娘（女方）生肖').selectOption('丑');
+  assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
-  await field(page, '男方生肖').selectOption('巳');
+  await field(page, '新郎（男方）生肖').selectOption('巳');
   await field(page, '从哪个月起').fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
   assert((await field(page, '看几个月').locator('option').count()) === 6, '看几个月最多 6 个月（第五轮裁决 37，G-53）');
   await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：2028 年 3–5 月嫁娶有 5 月 6 日、18 日
@@ -225,7 +225,7 @@ async function freePro(page, ctx) {
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '从哪个月起').fill('2026-12');
   await field(page, '看几个月').selectOption('1');
-  assert((await page.locator('label:has-text("女方生肖")').count()) === 0, '入宅日课不问生肖');
+  assert((await page.locator('label:has-text("女方）生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
   await field(page, '大门朝向').selectOption('子');
   await field(page, '宅主生日').fill('1990-05-01');
@@ -500,8 +500,8 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 全部委托');
   // 第六轮 G-08、M-10：两日比较开着时改前一项（定前项、自定前项日期），不白屏；比较的日子不在候选里了就收起
   await newKe(page, 'text=新建婚嫁日课');
-  await field(page, '女方生肖').selectOption('卯');
-  await field(page, '男方生肖').selectOption('辰');
+  await field(page, '新娘（女方）生肖').selectOption('卯');
+  await field(page, '新郎（男方）生肖').selectOption('辰');
   await field(page, '从哪个月起').fill('2027-03');
   await field(page, '看几个月').selectOption('6');
   const ac8 = card(page, '安床');

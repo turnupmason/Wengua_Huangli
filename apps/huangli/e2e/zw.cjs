@@ -158,8 +158,8 @@ const tasks = {
       const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
       await field('馆号').fill('某某堂');
       await field('师傅署名').fill('某师傅');
-      await field('女方生肖').selectOption('丑');
-      await field('男方生肖').selectOption('巳');
+      await field('新娘（女方）生肖').selectOption('丑');
+      await field('新郎（男方）生肖').selectOption('巳');
       await field('从哪个月起').fill('2027-03');
       await field('看几个月').selectOption('3');
       for (const t of ['纳采', '安床', '嫁娶']) {
@@ -352,8 +352,8 @@ const tasks = {
     await field('馆号').fill('某某堂');
     await field('师傅署名').fill('某师傅');
     await field('客户称呼').fill('甲先生、乙女士（虚构）');
-    await field('女方生肖').selectOption('丑');
-    await field('男方生肖').selectOption('巳');
+    await field('新娘（女方）生肖').selectOption('丑');
+    await field('新郎（男方）生肖').selectOption('巳');
     await field('从哪个月起').fill('2027-03');
     await field('看几个月').selectOption('3');
     await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });

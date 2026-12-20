@@ -99,10 +99,10 @@ describe('P4 k7、x12、k10：装修入伙的工期', () => {
   it('填了工期：入宅、安床从装完以后挑；没填照旧只排在开工之后', () => {
     expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.date).toBe('2027-04-18');
     expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.label).toContain('装修完工（开工后约 2 个月'); // 第八轮 K14-1（k4-T3）：「约」后空一格
-    expect(candBound(base, 'banjia', dateOf(base))?.date).toBe('2027-02-17');
+    expect(candBound(base, 'banjia', dateOf(base))?.date).toBe('2027-03-19'); // 第九轮 J4（F29 B）：没填工期按约一个月
     // 第八轮 F29（D-0035 B，w2-B1、m2-B2）：填了工期，安门、安灶排在装修后段（开工后过一半工期）；没填照旧从开工当天起
     expect(candBound({ ...base, gongqi: 60 }, 'anmen', dateOf(base))?.date).toBe('2027-03-19');
-    expect(candBound(base, 'anmen', dateOf(base))?.date).toBe('2027-02-17');
+    expect(candBound(base, 'anmen', dateOf(base))?.date).toBe('2027-03-04'); // 第九轮 J4：没填工期按约一个月的一半
     expect(gongqiText(15)).toBe('半个月');
   });
   it('开工 3 天就入宅：定稿前提醒（要勾已核对）；填了工期按工期说', () => {
