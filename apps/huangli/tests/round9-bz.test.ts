@@ -10,9 +10,10 @@ import { leafSummary, meLead, xphLine } from '../src/domain/plain';
 import { noCandWhy, swapZhu } from '../src/domain/pro';
 import { fewTag } from '../src/domain/rank';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
+import { pickSource } from './pickSource';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
-const pick = src('src/ui/PickView.tsx');
+const pick = pickSource; // 选日子源码含按需加载的 DayDetail
 const pro = src('src/ui/ProView.tsx');
 const common = src('src/ui/common.tsx');
 

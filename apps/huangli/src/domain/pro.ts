@@ -1665,16 +1665,7 @@ export const candRange = (x: string, dates: string[], total: number) => {
 };
 /** 候选里最好的那一等（第六轮 G-09：候选按日期排后，第一张不一定最好）。 */
 export const bestTierOf = (days: Pick<AlmanacJudgedData, 'level' | 'zonghe'>[]): ZongTier | null => (days.length ? TIERS[Math.min(...days.map((d) => TIERS.indexOf(tierOf(d))))] : null);
-/** 同一人既六合、又刑（破、害）的合成一句（第六轮 G-23）：good 是相合的白话，xph 是「和某某（属X）相刑」。 */
-export function heXing(good: string[], xph: string[]): { good: string[]; xph: string[] } {
-  // fix16 C1-06：「和新郎（属猪）既六合又相破，按六合算，相破」也认（寅亥、巳申），不再和「✓ 生肖六合」各说一遍
-  const both = xph.map((x) => /^和(.+?（属.）)(?:既六合又)?相(.)/.exec(x)).filter((m): m is RegExpExecArray => !!m && good.some((g) => g.includes(`${m[1]}的生肖六合`)));
-  return {
-    good: good.map((g) => { const m = both.find((b) => g.includes(`${b[1]}的生肖六合`)); return m ? `${g.replace(/（十二生肖里最相配的一对）(，最好)?/, '')}，也相${m[2]}，不碍事` : g; /* 第八轮 T2.3：不再「（最相配的一对）（也算相刑）（升一等）」三个括号连着，也不「最相配」又「相刑」 */ }),
-    xph: xph.filter((x) => !both.some((b) => b.input === x)),
-  };
-}
-export { xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts
+export { heXing, xphLine } from './plain'; // fix16 B1-05：选日子也用这一句，挪到 plain.ts；heXing 补做2 同理（DayDetail 不连带日课与农历库）
 /** 单子上的冲煞一句（第六轮 G-12）：点名委托里被冲的人；家用版连家里其他人（D-0024 第 8 点：宝宝日课家用版也印，专业版客户单仍不印）。 */
 export function chongNamedLine(c: Commission, itemId: string, date: string, ganzhi: string | undefined, home: boolean): string {
   if (!ganzhi) return chongLine(date);

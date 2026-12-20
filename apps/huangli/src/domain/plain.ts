@@ -411,6 +411,15 @@ export function xingPoHai(dayZhi: string, people: [string, string][], skip: stri
     return k && !skip.includes(k) ? [XPH_HE[z] === dayZhi ? (heOk ? `和${withShu(who, ani(z))}既六合又相${k}（按六合算，相${k}只提醒）` : `和${withShu(who, ani(z))}既六合又相${k}（这件事升等只看主事的那一位，这个六合不加分；相${k}只提醒）`) : `和${withShu(who, ani(z))}相${k}`] : [];
   }))];
 }
+/** 同一人既六合、又刑（破、害）的合成一句（第六轮 G-23）：good 是相合的白话，xph 是「和某某（属X）相刑」。 */
+export function heXing(good: string[], xph: string[]): { good: string[]; xph: string[] } {
+  // fix16 C1-06：「和新郎（属猪）既六合又相破，按六合算，相破」也认（寅亥、巳申），不再和「✓ 生肖六合」各说一遍
+  const both = xph.map((x) => /^和(.+?（属.）)(?:既六合又)?相(.)/.exec(x)).filter((m): m is RegExpExecArray => !!m && good.some((g) => g.includes(`${m[1]}的生肖六合`)));
+  return {
+    good: good.map((g) => { const m = both.find((b) => g.includes(`${b[1]}的生肖六合`)); return m ? `${g.replace(/（十二生肖里最相配的一对）(，最好)?/, '')}，也相${m[2]}，不碍事` : g; /* 第八轮 T2.3：不再「（最相配的一对）（也算相刑）（升一等）」三个括号连着，也不「最相配」又「相刑」 */ }),
+    xph: xph.filter((x) => !both.some((b) => b.input === x)),
+  };
+}
 /**
  * 候选卡、核对单的刑破害一句（第七轮 k4、x7）：同一生肖、同一种的几个人合成一句（「和宅主、外婆（都属虎）」）；
  * 「既六合又相破，按六合算，相破」改成「既六合又相破（按六合算，相破只提醒）」，不再读不通。
