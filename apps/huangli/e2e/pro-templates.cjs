@@ -63,7 +63,7 @@ async function check(page, template, home, engine) {
   assert.equal(await sheet.locator('tbody tr').count(), templates[template].length);
   if (template === '入宅') {
     assert.deepEqual(await sheet.locator('td[data-k="用事"]').allTextContents(), ['安床', '入宅']);
-    assert.match(await sheet.innerText(), /原项目顺序为入宅、安床/);
+    assert.doesNotMatch(await sheet.innerText(), /原项目顺序/); // 设计复审 g3：客户单不印，只印在师傅核对单
   }
   assert.equal((await sheet.innerText()).includes('择日师：某师傅'), !home);
   await fits();

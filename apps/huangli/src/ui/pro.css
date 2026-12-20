@@ -311,3 +311,13 @@ div.pro-warn p { margin: 0; }
 /* 同一行两张卡等高时，矮的那张把多出的高度分给各行，日期被往下推：内容靠上，按钮压底 */
 .pro-cands li { align-content: start; grid-template-rows: auto auto 1fr; }
 .pro-cands li > .pro-acts { align-self: end; }
+/* 设计复审 g3：竖排单堂号原是全单最小的字（固定 13pt，正文随缩字到 24pt），改和用事标题同级；盖章框里的字和落款小字一样大 */
+.print-sheet.ps-red .ps-red-body .ps-office { font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.3em; }
+.ps-red-body .ps-seal { font-size: max(0.71em, 11px); }
+.print-sheet.ps-red footer.is-bare { margin-block-start: 0; border-right: 0; padding: 0; }
+/* 设计复审 g3：工具条固定两行——两个按钮各半宽；勾选项靠左、「放大阅读」靠右；底下「返回」和顶上一样是文字链接 */
+@media (max-width: 600px) {
+  .print-tools > .ps-style { flex: 0 1 auto; justify-content: flex-start; padding: 0; }
+  .print-tools > button.ps-zoom { flex: 0 0 auto; margin-inline-start: auto; }
+}
+.app .pro-print-end button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); }
