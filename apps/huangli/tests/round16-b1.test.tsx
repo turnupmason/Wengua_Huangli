@@ -24,15 +24,15 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
     // 合并冲突修（2026-12-12）：为孩子办的事主事的是孩子，爸妈正冲不说「不主事」；只是属相相冲照说「不是正冲」再接要到场
     expect(chongSayEv([{ name: '妻子', zheng: false }], '狗', '这天', ['妻子'], 'manyue', ['丈夫', '妻子'])).toBe('这天冲妻子（属狗）：不是正冲，当天留意即可；妻子要到场，介意的可以另挑');
     expect(chongSayEv([{ name: '妻子', zheng: true, gz: '甲戌' }, { name: '奶奶', zheng: true, gz: '甲戌' }], '狗', '这天', ['妻子', '奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('这天正冲妻子（甲戌年生，属狗）：妻子要到场，介意的可以另挑；也正冲奶奶（甲戌年生，属狗）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
-    expect(chongLine('庚辰', { names: ['妻子'], zheng: ['妻子'], ev: 'manyue', parents: ['丈夫', '妻子'] })).toBe('这天冲属狗、煞南；正冲妻子（属狗，天克地冲）；妻子要到场，介意的可以另挑');
+    expect(chongLine('庚辰', { names: ['妻子'], zheng: ['妻子'], ev: 'manyue', parents: ['丈夫', '妻子'] })).toBe('这天冲属狗、煞南；正冲妻子（属狗）；妻子要到场，介意的可以另挑');
     expect(chongLine('庚辰', { names: ['妻子', '奶奶'], zheng: ['妻子', '奶奶'], ev: 'manyue', parents: ['丈夫', '妻子'] })).not.toContain('妻子不主事');
     expect(chongLine('庚辰', { names: ['妻子'], ev: 'manyue', parents: ['丈夫', '妻子'] })).not.toContain('不主事');
     // 满月酒冲到奶奶（不是爸妈）仍照旧
     expect(minorTail(['奶奶'], 'manyue', ['丈夫', '妻子'])).toBe('奶奶当天留意即可，要去的可以另挑'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
   });
   it('安葬冲到家里人：入殓、封棺、下葬时回避（x20）', () => {
-    expect(minorWay('anzang')).toBe('入殓、封棺、下葬时回避即可');
-    expect(chongLine('丙寅', { names: ['媽媽'], ev: 'anzang' })).toContain('当天留意即可，入殓、封棺、下葬时回避即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
+    expect(minorWay('anzang')).toBe('入殓、封棺、下葬时回避一下'); // 第九轮 S7（n1-T1）：不两个「即可」
+    expect(chongLine('丙寅', { names: ['媽媽'], ev: 'anzang' })).toContain('当天留意即可，入殓、封棺、下葬时回避一下'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
     expect(chongLine('丙寅', { names: ['媽媽'], ev: 'anzang' })).not.toContain('要去的可以另挑');
   });
   it('上任入职、签约冲到配偶、宝宝：不用出面（k18、k6、k10）', () => {

@@ -152,9 +152,9 @@ describe('X9：分享图', () => {
     expect(rows.some((r) => /\d$/.test(r) && /^\d/.test(rows[rows.indexOf(r) + 1] ?? ''))).toBe(false);
   });
   it('图上那行字截断时不留半个括号', () => {
-    const n = '陳記新店開張 · 電話 8123 4567（虛構）';
+    const n = '陳記新店開張 · 電話 8123 4567 · 地址某某路某某號（虛構大廈三樓四室）'; // 第九轮 S6：NOTE_MAX 改 40，换一句更长的
     expect(n.length).toBeGreaterThan(NOTE_MAX);
-    expect(noteCut(n)).toBe('陳記新店開張 · 電話 8123 4567');
+    expect(noteCut(n)).toBe('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號');
     expect(noteCut('短的（照印）')).toBe('短的（照印）');
   });
 });

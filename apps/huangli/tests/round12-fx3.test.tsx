@@ -101,7 +101,7 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
       const o = build('anzang', d, W6, { wang: '1955-02-10', fen: '子' });
       const t = shareText(o);
       expect(tierOf(o.judged), d).toBe('凶'); // 等级不变
-      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以差一些'); // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
+      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以不宜'); // 第九轮 S1（y2-T3）：凶日收尾说「所以不宜」 // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
       expect(t, d).not.toMatch(/最多只算|降成「|升成「/);
       expect(t, d).not.toContain('已按降一等算');
     }
@@ -144,12 +144,14 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
       for (const part of [`过世的人属${a}的，安葬降一等`, `属${a}的孝子当天留意即可`]) {
         expect(c.text, d.date).toContain(part);
         expect(share, d.date).toContain(part);
-        expect(snapChongLine('anzang', a), d.date).toContain(part);
       }
+      // 第九轮 S2（w6-B3、x3-B5）：落地页不写「过世的人属×的，安葬降一等」假设句（分享人按过世的人算过、真冲到的链接带 wc 码），只说孝子
+      expect(snapChongLine('anzang', a), d.date).toContain(`属${a}的孝子当天留意即可`);
+      expect(snapChongLine('anzang', a), d.date).not.toContain('降一等');
     }
   });
   it('落地页的冲一句和分享同一说法', () => {
-    expect(snapChongLine('anzang', '兔')).toBe('这天冲属兔的人：过世的人属兔的，安葬降一等；属兔的孝子当天留意即可。');
+    expect(snapChongLine('anzang', '兔')).toBe('这天冲属兔的人：属兔的孝子当天留意即可。'); // 第九轮 S2（w6-B3）
   });
 });
 

@@ -421,7 +421,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/按你的出生年/g, '按我的出生年')); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
@@ -442,7 +442,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
-        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/按你的出生年/g, '按我的出生年')); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
         expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
@@ -485,7 +485,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       const r = await today('2026-12-14', { jia, free });
       const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum); // fix16 A13：分享也带节日第一句
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/按你的出生年/g, '按我的出生年')); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');

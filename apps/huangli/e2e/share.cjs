@@ -50,7 +50,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     assert(!(await overflow(a.page)), `${tag}: 预览不横向溢出`);
     if (shots) await a.page.screenshot({ path: `${shots}/share-preview-${tag}.png` });
     await btn(a.page, '关闭').click();
-    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 电话 000-0000 1234');
+    await a.page.getByLabel('图上加一行字（选填）').fill('小美美甲 · 开业大吉 · 欢迎新老顾客光临 · 地址某某路某号 · 电话 000-0000 1234'); // 第九轮 S6：图上放两行（40 字），超过才提示
     assert(/超出 \d+ 个字/.test(await body(a.page)), `${tag}: 加一行字超长有提示，不悄悄截（E-34）`);
     assert((await a.page.getByLabel('图上加一行字（选填）').inputValue()).endsWith('1234'), `${tag}: 粘贴的字不被截掉`);
     await a.page.getByLabel('图上加一行字（选填）').fill('');
