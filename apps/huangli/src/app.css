@@ -916,6 +916,11 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   html:is([data-fs='2'], [data-fs='3']) .today-hero > p:first-child { display: none; }
   html:is([data-fs='2'], [data-fs='3']) .today-night { font-size: var(--fs-xs); }
   html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-gz { font-size: var(--fs-sm); }
+  /* 第九轮二遍回归 U1（iPhone 17 特大、常看五项、春节那天星期农历折两行）：撕页头几行收紧行距、间距，「宜」第一行回到底栏上方 */
+  html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-week { line-height: 1.2; }
+  html:is([data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-tags, .leaf-chong-top) { margin-top: 0; }
+  html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-sum { margin-top: 2px; }
+  html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji .is-yi { padding-top: 0; } /* 上面好时辰按钮已留出 44px 点按高，不再另空 6px */
 }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */

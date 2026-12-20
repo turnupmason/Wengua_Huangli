@@ -84,7 +84,7 @@ describe('B3-11 归忌说法', () => {
   it('免费预告、免费那一天同一句', () => {
     expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
     expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
-    expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{wgFreeLine\(freeWg, event\)\}。`/);
+    expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{\/凶\/\.test\(tier\) \? wgFreeLine\(freeWg, event\)\.replace\('，所以差一些', '，也是原因之一'\)[^:]*: wgFreeLine\(freeWg, event\)\}。`/); // 第九轮二遍回归 N-E：凶的不说「差一些」
   });
 });
 

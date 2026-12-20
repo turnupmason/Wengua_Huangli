@@ -348,12 +348,53 @@ const DROP: [RegExp, To][] = [
   [/[^、；。（）：\s]{0,3}□[^、；。（）\s]{0,3}、/g, ''],
   // 回归 rg2 n1-T2：「和我很合：……；和我的配合：羊刃……」——同一个人刚说很合，后半句改「不过：」
   [/(和([^；：。]{1,12})很合：[^。]*?)；和\2的配合：/g, '$1；不过：'],
+  // 第九轮二遍回归 N-C：放进括号里的句子本身带括号的，先改成不带括号的说法（其余的由 oneParen 合并）
+  [/（这天（(\S{1,3}日)）/g, '（这天是$1，'],
+  [/（月破（破日）/g, '（月破'],
 ];
+/**
+ * 第九轮二遍回归 N11、N-C（rg4）：括号连括号「（甲）（乙）」、括号里再套括号「（甲（乙））」合成一个括号，用「；」分隔：
+ * 「卯时（5–7 点，清早）（和新人的生肖相害）」→「卯时（5–7 点，清早；和新人的生肖相害）」；「（…挑卯时（清早 5–7 点））」→「（…挑卯时；清早 5–7 点）」。
+ * 「」里的括号（「入宅（入伙）」）是名字的一部分，不动。
+ */
+export function oneParen(s: string): string {
+  if (!s.includes('（')) return s;
+  let t = s.replace(/）（/g, '；');
+  // 括号里套的那一对只在句读处合（后面紧跟收括号或「，；」）；夹在半句中间的（「1月8日（次吉）、1月1日（次吉）」）合了反而读不通，由出句的地方改写
+  for (let k = 0; k < 3; k++) {
+    const t2 = t.replace(/（([^（）「」]*)）([）；，])/g, (m, x: string, nx: string, off: number) => (depthAt(t, off) >= 1 && nestedIn(t, off) === 1 ? `；${x}${nx === '）' ? '）' : '；'}` : m));
+    if (t2 === t) break;
+    t = t2;
+  }
+  return t;
+}
+/** off 所在的外层括号里一共套了几对括号（列了几项的「1月8日（次吉）、1月1日（次吉）」不合）。 */
+function nestedIn(t: string, off: number): number {
+  let st = -1, d = 0, q = 0;
+  for (let i = 0; i < off; i++) { const ch = t[i]; if (ch === '「') q++; else if (ch === '」') q = Math.max(0, q - 1); else if (!q && ch === '（') { if (!d) st = i; d++; } else if (!q && ch === '）') d = Math.max(0, d - 1); }
+  let n = 0;
+  d = 0; q = 0;
+  for (let i = st; i >= 0 && i < t.length; i++) { const ch = t[i]; if (ch === '「') q++; else if (ch === '」') q = Math.max(0, q - 1); else if (!q && ch === '（') { d++; if (d === 2) n++; } else if (!q && ch === '）') { d--; if (!d) break; } }
+  return n;
+}
+/** off 之前还没收的「（」有几个（「」里的不算）。 */
+function depthAt(t: string, off: number): number {
+  let d = 0, q = 0;
+  for (let i = 0; i < off; i++) {
+    const ch = t[i];
+    if (ch === '「') q++;
+    else if (ch === '」') q = Math.max(0, q - 1);
+    else if (!q && ch === '（') d++;
+    else if (!q && ch === '）') d = Math.max(0, d - 1);
+  }
+  return d;
+}
 /** 只删内部话、不动标点（tidy 也用：页面上的整句都过一遍）。 */
-export function sayLite(s: string): string { let t = s; for (const [re, to] of DROP) t = t.replace(re, to as string); return t; }
+export function sayLite(s: string): string { let t = s; for (const [re, to] of DROP) t = t.replace(re, to as string); return oneParen(t); }
 export function say(s: string): string {
   let t = s;
   for (const [re, to] of DROP) t = t.replace(re, to as string);
+  t = oneParen(t);
   return noJuan(oneVoice(t)).replace(/；{2,}/g, '；').replace(/^[；，]|[；，]$/g, '');
 }
 /** 一页（一段分享）里的两位：男 = 新郎或丈夫一方，女 = 新娘或妻子一方。named：婚嫁页按「我家」名字叫，页面上所有「新郎」「新娘」也换成名字。 */

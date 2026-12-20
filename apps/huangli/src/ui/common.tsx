@@ -676,7 +676,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
-                      {!jd && !!freeWg?.length && `${wgFreeLine(freeWg, event)}。`}
+                      {!jd && !!freeWg?.length && `${/凶/.test(tier) ? wgFreeLine(freeWg, event).replace('，所以差一些', '，也是原因之一') /* 第九轮二遍回归 N-E：已说「凶，不宜」的不再说「差一些」，轻重一致 */ : wgFreeLine(freeWg, event)}。`}
                       {/* D-0025 第 22 点：三娘煞那句免费版也显示（同归忌、往亡） */}
                       {!jd && sanniangSay(f.lunarLabel, event)}
                       {!jd && event === 'all' && '各书怎么说、哪个时辰好，会员可看。' /* 选日子页下面「这一天的依据」已说 */}

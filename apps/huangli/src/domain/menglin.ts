@@ -114,12 +114,17 @@ const ML_GEN = new Set([...'见梦之而于其中上下内外在有自得被无�
  */
 export function mlMiss(e: { t: string; k: string[] }, q: string): number {
   const text = blank(q);
-  const kc = mlHitKeys(e, text).join('');
-  const has = (c: string) => text.includes(c) || kc.includes(c);
+  const keys = mlHitKeys(e, text);
+  // 第九轮二遍回归 N-D：标题的字在梦里的先后也要对得上——「天雨粥」（天上下粥）的「天」「雨」在「下雨天」里是倒着的（说的是下雨的天），不算对上
+  const at = (c: string) => Math.min(...[c, ...(ML_SYN[c] ?? '')].flatMap((w) => [text.indexOf(w), ...keys.filter((k) => k.includes(w)).map((k) => text.indexOf(k))]).filter((i) => i >= 0), Infinity);
   const negd = new Set([...e.t.matchAll(/[无不没](.)/g)].map((m) => m[1]));
   const cs = [...e.t].filter((c) => !ML_GEN.has(c) && !negd.has(c) && /[一-鿿]/.test(c));
   if (!cs.length) return 1;
-  return cs.filter((c) => !has(c) && ![...(ML_SYN[c] ?? '')].some(has)).length / cs.length;
+  const ps = cs.map(at).filter((i) => i < Infinity);
+  // 按标题次序、在梦里位置不往回走的最长一串（最长不降子序列）才算对上
+  const run = ps.map(() => 1);
+  ps.forEach((p, i) => { for (let j = 0; j < i; j++) if (ps[j] <= p) run[i] = Math.max(run[i], run[j] + 1); });
+  return (cs.length - Math.max(0, ...run)) / cs.length;
 }
 /**
  * 对得上：标题说的情形缺不到三分之一；两个字的标题（「虺蛇」）对上了主梦象（第一个检索词）也算。
@@ -138,12 +143,25 @@ export function mlOrder<T extends { k: string[]; t: string }>(hits: T[], q: stri
  * 第九轮回归（N2）：白话里的校勘语（「原文作……，有存疑字，意思不明」「（『郡』字存疑）」「缺字」「□□□」）是整理笔记，不给用户看：
  * 带这些话的括号整段去掉，带这些话的句子去掉；整段都去光了才退到只去逗号分开的那一小段。原文照书（缺字仍是 □）。
  */
-const ML_NOTE = /意思不明|名字缺|读不大通|[字句]不明|所指不明|原文缺|标题缺|末字缺|怎么拆说不清|不全明白|存疑|缺字|缺了字|缺一字|缺两字|缺讹|拿不准|读不通|读不懂|看不清|字不清|□|原文作|原文名字|后两字缺/;
+// 第九轮二遍回归 rg3-N2：「舟埒是什么地方不明」「意思也不明」「谁的荣光不明」这类整理话也算
+const ML_NOTE = /意思(?:也|都)?不明|，也不明|(?:什么|是谁|谁的|地名|样子)[^，。；（）]{0,8}不明(?![白朗])|结局不明|名字缺|读不大通|[字句]不明|所指不明|原文缺|标题缺|末字缺|怎么拆说不清|不全明白|存疑|缺字|缺了字|缺一字|缺两字|缺讹|拿不准|读不通|读不懂|看不清|字不清|□|原文作|原文名字|后两字缺/;
+/** 按句读切开，但「」『』里引的原文不切（第九轮二遍回归 rg3-N2：引号里的原文带句号，切开后半截残句没有校勘语，漏进白话、引号也不闭合）。 */
+const mlSplit = (s: string, re: RegExp) => {
+  const out: string[] = [];
+  let cur = '', q = 0;
+  for (const ch of s) {
+    cur += ch;
+    if (/[「『]/.test(ch)) q++;
+    else if (/[」』]/.test(ch)) q = Math.max(0, q - 1);
+    else if (!q && re.test(ch)) { out.push(cur); cur = ''; }
+  }
+  return cur ? [...out, cur] : out;
+};
 export function mlPlain(b: string): string {
   if (!b || !ML_NOTE.test(b)) return b;
   const s = b.replace(/（[^（）]*）/g, (p) => (ML_NOTE.test(p) ? '' : p));
-  const keep = (parts: string[]) => parts.filter((c) => !ML_NOTE.test(c)).join('').replace(/[；，、：]+$/, '');
-  const out = keep(s.split(/(?<=[。；])/)) || keep(s.split(/(?<=[，。；])/));
+  const keep = (parts: string[]) => parts.filter((c) => !ML_NOTE.test(c) && (c.match(/「/g) ?? []).length === (c.match(/」/g) ?? []).length).join('').replace(/[；，、：]+$/, '');
+  const out = keep(mlSplit(s, /[。；]/)) || keep(mlSplit(s, /[，。；]/));
   return out ? (/[。！？」]$/.test(out) ? out : `${out}。`) : '';
 }
 /** 整份数据的白话过一遍 mlPlain（解梦页取到数据时）。 */
