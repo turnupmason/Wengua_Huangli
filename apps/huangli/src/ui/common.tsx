@@ -15,7 +15,7 @@ import { taishenWarn, youshenPreg } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
 import { YANKE_FEST, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
-import { openAccount } from './AccountSheet';
+import { openAccount } from './AccountFrame';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { RANK_RULE, bestCaution, bestWhy, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
@@ -93,7 +93,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [failed]);
   useEffect(() => {
     if (key === null) {
-      setState({ key: null, data: null, error: null, dk: null });
+      // 首次挂载时没有查询任务，保持原引用，避免整页为一组空查询再渲染一次。
+      setState((s) => s.key === null ? s : { key: null, data: null, error: null, dk: null });
       return;
     }
     let live = true;

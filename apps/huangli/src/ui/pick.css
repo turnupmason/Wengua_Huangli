@@ -122,3 +122,58 @@ details[open] > summary .fold-hint::after { content: "收起"; }
   .app .alm-cal > .alm-year-wk { margin: 6px 0 0; }
   .app .alm-cal > .alm-year-wk button { border-radius: 10px; padding-inline: 10px; font-size: var(--fs-sm); }
 }
+
+/* 正文和小字的行数按可用宽度估算。宝宝提示和丧葬两个月的日期较长。
+   不设固定高度或裁切，超过预留高度时仍可读全，日期按钮仍可聚焦。 */
+.app .alm-pick > .alm-teaser {
+  align-content: center;
+  min-block-size: calc(30px + 1.7em * var(--preview-lines, 1) + 1.7 * var(--fs-sm));
+}
+.app .alm-pick[data-preview="dates"] { --preview-lines: 3.5; }
+.app .alm-pick[data-preview="child"] { --preview-lines: 1.2; }
+.app .alm-pick > .alm-teaser.is-waiting {
+  display: grid;
+  color: var(--mo-2);
+}
+.app .alm-pick[data-preview="dates"] > .alm-teaser.is-waiting::after {
+  content: '';
+  height: 3.5em;
+  margin-top: 1em;
+  background: repeating-linear-gradient(to bottom, currentColor 0 .5em, transparent .5em 1.5em);
+  opacity: .09;
+}
+.app .alm-pick > .pick-summary-space {
+  font: var(--fs-sm)/1.5 var(--sn);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  color: var(--mo-2);
+  min-block-size: max(44px, calc(20px + 1.6 * var(--fs-sm)));
+}
+@media (max-width: 680px) {
+  .app .alm-pick > .alm-teaser {
+    min-block-size: calc(26px + 1.55em * var(--preview-lines, 4) + 1.55 * var(--fs-sm));
+  }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 11.25; }
+}
+@media (max-width: 359px) {
+  .app .alm-pick { --preview-lines: 6; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 7.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 13.25; }
+}
+
+/* 宽屏日签与月历并排。详情未到时，给日签正文留位，避免下方依据和分享按钮先出现再跳走。 */
+@media (min-width: 1000px) {
+  .app .alm-side .leaf.is-loading {
+    min-block-size: max(460px, calc(100vh - 185px));
+  }
+  .app .alm-side .leaf.is-loading::after {
+    content: '';
+    display: block;
+    margin: 16px 24px;
+    height: 7em;
+    background: repeating-linear-gradient(to bottom, currentColor 0 .55em, transparent .55em 2em);
+    opacity: .07;
+  }
+}

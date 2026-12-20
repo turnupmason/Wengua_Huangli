@@ -2,7 +2,7 @@
  * 推算工具共用的部件（2026-12-15 从 Tools.tsx 拆出，新工具各自一个文件时共用）：试用记账、输入框、结果区、错话、解释一节。
  */
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { openAccount } from '../AccountSheet';
+import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
 import { MAX_DAY, MIN_DAY } from '../../domain/almanacShared';
 import { normTime } from '../../services/jia';

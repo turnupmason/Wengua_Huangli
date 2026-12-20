@@ -14,19 +14,21 @@ import { displayName, useAccount } from '../services/accounts';
 import { ZoneSelect } from './common';
 import { fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
-import { AccountSheet, ON_SITE, openAccount, type AccountReason } from './AccountSheet';
+import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry } from './common';
 import type { PickRoute } from './PickView';
 import { afterFirstView } from '../services/startup';
 import { tidy } from './tidy';
 
+const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
 const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
 export async function prepareFirstPage() {
+  if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
@@ -329,13 +331,13 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {user ? (
-          <button type="button" className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
+          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
           </button>
         ) : (
           // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
-          <button type="button" className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
+          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
             <span className="app-acct-t">登录</span>
           </button>
@@ -374,7 +376,13 @@ export function App() {
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
       </nav>
-      {sheet && <AccountSheet still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />}
+      {sheet && (
+        <AccountFrame still={still} reason={sheet} user={user} entitlement={ent} onClose={closeAccount}>
+          <Suspense fallback={<p className="acct-muted" role="status">正在读取账号…</p>}>
+            <AccountContent reason={sheet} user={user} entitlement={ent} onClose={closeAccount} />
+          </Suspense>
+        </AccountFrame>
+      )}
       <SharePreview />
       <footer className="app-foot">
         <span>传统择日是民俗文化，仅供参考，不替代专业意见。</span>{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
