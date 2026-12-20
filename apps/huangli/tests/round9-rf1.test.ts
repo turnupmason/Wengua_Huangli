@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { candBound, dayHits, isBlank, newCommission, newlywedChecked, orderClash, orderWarnings, shaWait, sinkTier, type Commission } from '../src/domain/pro';
+import { candBound, dayHits, nearOrder, sinkSame, isBlank, newCommission, newlywedChecked, orderClash, orderWarnings, shaWait, sinkTier, type Commission } from '../src/domain/pro';
 import { xphSay } from '../src/domain/hourSay';
+import { jumpDay, sujiDay, tierOf, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { homeTail, zxPlain } from '../src/ui/ProView';
 
 const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
@@ -30,6 +31,20 @@ describe('k18-B1、k18-B3：按日子先后排时同级排后不跨档', () => {
     expect(pro).toContain('const cross = (d: Judged) => Number(tsLate(d)) + Number(!urgent && !!newYearDay(d.date));');
     expect(pro).toContain('urgent ? sinkTier(xs, tierOf, urgentLate, urgentLate, false)');
     expect(pro).toContain("(urgent || (byNear && c.type !== 'baobao') ||");
+  });
+});
+
+describe('协调追问：赤狗、元宵在日课单按日子排时仍跨档（服务器 zonghe.jump，D-0037 Q1 B）', () => {
+  const mk = (date: string, tier: string, folk?: string) => ({ date, level: '吉', cautions: folk ? [`民间习俗：${folk}`] : [], zonghe: { tier, key: [0], yes: [], no: [], dengdi: null, why: [], ...(folk ? { jump: [folk] } : {}) } }) as unknown as AlmanacJudgedData;
+  // 同 ProView 的 sink：先 nearOrder（jq 跨档），再胎神、除夕初一段内排后，再 sinkTier 同级排后（俗忌算 move）
+  const band = (d: AlmanacJudgedData) => (['上吉', '次吉'].includes(tierOf(d)) ? '0' : '1');
+  const run = (xs: AlmanacJudgedData[]) => sinkTier(sinkSame(nearOrder(xs, false, true, '2027-01-01', jumpDay), band, () => false), (d) => band(d) + tierOf(d), (d) => sujiDay(d.cautions));
+  it('上吉的赤狗日排到更晚的次吉后面；有别的上吉也不会被 sinkTier 提回前面', () => {
+    expect(run([mk('2027-02-08', '上吉', '正月初三俗称「赤狗日」'), mk('2027-02-17', '次吉'), mk('2027-03-05', '上吉')]).map((d) => d.date)).toEqual(['2027-02-17', '2027-03-05', '2027-02-08']);
+  });
+  it('次吉的元宵排到「平」后面；只有它一档时照当第一张', () => {
+    expect(run([mk('2027-02-20', '次吉', '正月十五元宵'), mk('2027-03-15', '平')]).map((d) => d.date)).toEqual(['2027-03-15', '2027-02-20']);
+    expect(run([mk('2027-02-20', '次吉', '正月十五元宵')]).map((d) => d.date)).toEqual(['2027-02-20']);
   });
 });
 
