@@ -8,9 +8,9 @@ import { NOTE_MAX } from '../domain/shareLimit';
 import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { oneBook } from '../domain/rank';
 import { taishenHeed } from '../domain/taishen';
-import { AlmanacLocked, errText, fetchBasis, fetchLeaf, fetchZiliao, signLink } from '../services/api';
+import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../services/api';
 import { chongFamily, chongPartners, partnerLabel, familyGz, jiaNames, needsHouse, tkdc, useJia, zhuFor, zhuOf } from '../services/jia';
-import { AlmanacLock, FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, HourClock, HourList, TzDiffNote, eventLabel, levelText, useRemote, verdictOf } from './common';
+import { AlmanacLock, FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, HourClock, HourList, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, verdictOf } from './common';
 import { plainLine, suDup } from '../domain/plain';
 import { ShareButtons } from './ShareButtons';
 import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS } from '../services/pickArgs';
@@ -125,7 +125,8 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const zhengHit = j ? chongFamily(jia, `?${chongZhi(j.ganzhi)}`, today, j.ganzhi).filter((h) => h.zheng && !leads.includes(h.name) && !kidOff(h.name)).map((h) => (h.name === '你' ? '我' : kidNames.has(h.name) ? (share?.kid ? '家里另一个孩子' : '孩子') : kidRole(h.name))).concat(/* 第七轮 N15：正冲合伙人，分享和页面同一句 */ ev === 'kaiye' || (ev === 'qiyue' && shop) ? chongPartners(jia, `?${chongZhi(j.ganzhi)}`, shop, j.ganzhi).filter((p) => p.zheng).map((p) => partnerLabel(p.name)) : []) : [];
   const chong = { names: hit, zheng: zhengHit, known: familyGz(jia, today).length > 0, small: share?.small, parents: ev && KID_EVENTS.has(ev) ? (zhuFor(jia)?.who ?? []).map((n: string) => (n === '你' ? '我' : kidRole(n))) : [] };
   // fix15 T13（n4）：婚嫁没选新人生肖、只看黄历时，复制文字带这一天通用的宜忌，不只有日期
-  const day = useRemote(`day:${date}`, () => fetchLeaf(date));
+  // 和上方日签同步读取已看过的日期，避免回看时复制按钮再禁用 300ms。
+  const day = useLeaf(date);
   const leafDay = day.data?.date === date ? day.data : null;
   const needsLeaf = !j && !leafDay;
   const opts = () => ({ previewTier, previewMine: !!(zhu?.gz || zhu?.nv || zhu?.shan), leaf: leafDay, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? eventLabel(event) : undefined, judged: j, coupleLine, hours: data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid });

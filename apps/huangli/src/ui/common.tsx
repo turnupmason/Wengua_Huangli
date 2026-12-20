@@ -78,12 +78,16 @@ const markText = (x: string, single?: boolean, name?: XzName) => {
  */
 export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: () => T | null): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
   // dk：data 是哪个 key 取到的。出错时 data 仍留着上一次的，但 dk 不跟着换（第四轮 M-02：断网翻月仍把上个月的天数当这个月的）
-  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>({ key: null, data: null, error: null, dk: null });
+  // 同步快照首帧即可用。仍执行 load 校验，但同一结果无需重绘整页。
+  // 换办事地时同一查询也需更新。未启用的查询不用读取本机设置。
+  const where = key === null ? null : chosenZone();
+  const hit = useMemo(() => key === null ? null : peek?.() ?? null, [key, where]);
+  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>(() => ({
+    key: hit == null ? null : key, data: hit, error: null, dk: hit == null ? null : key,
+  }));
   const [tries, setTries] = useState(0);
   const prevKey = useRef<string | null>(null);
   const failed = state.key === key && !!state.error;
-  // D-0024 第 25 点：切到记着另一处钟点的那套「我家」，同一个 key 也按新的钟点重取（服务器那边的缓存键已带时区）
-  const where = chosenZone();
   useEffect(() => {
     if (!failed) return;
     const on = () => setTries((n) => n + 1);
@@ -99,7 +103,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
     let live = true;
     const go = () =>
       load().then(
-        (data) => live && setState({ key, data, error: null, dk: key }),
+        (data) => live && setState(s => s.key === key && s.dk === key && !s.error && Object.is(s.data, data)
+          ? s : { key, data, error: null, dk: key }),
         (error) => live && setState((s) => ({ key, data: s.data, error, dk: s.dk })),
       );
     // fix16 A20（x12）：从一个 key 换到另一个（连点「后一天」）等 0.15 秒再取；还没取就又换了的，这一个不发请求（原来连点 25 次发 133 个）
@@ -114,8 +119,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   }, [key, tries, where]); // eslint-disable-line react-hooks/exhaustive-deps
   // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
   const waiting = key !== null && state.key !== key;
-  const hit = useMemo(() => waiting ? peek?.() : null, [key, waiting, where]);
-  return { data: key === null ? null : hit ?? state.data, error: state.key === key ? state.error : null, loading: waiting && hit == null, dataKey: hit != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
+  const preview = waiting ? hit : null;
+  return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
 }
 export function useLeaf(date: string | null) {
   return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
@@ -335,6 +340,8 @@ const REST_ORDER = ['上吉', '次吉', '平', '凶', '大凶'];
 const LABEL_TO_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
 /** kid：家里有孩子（第八轮 D9 z7：宝宝的事按孩子生日算，常看「满月 次吉」，这里按通用是「平」，同页两个等级）：宝宝的事不在这里列，另说一句。 */
 function RestTiers({ date, tiers, skip, kid }: { date: string; tiers?: Partial<Record<EventId, string>>; skip: string[]; kid?: boolean }) {
+  // 折叠时只需件数，展开后才创建百余个链接。原生 details 仍负责键盘和读屏交互。
+  const [opened, setOpened] = useState(false);
   if (!tiers) return null;
   const rest = EVENT_LIST.filter((e) => tiers[e.id] && shownItem(e.label) && !skip.includes(e.label) && !(kid && KID_LABELS.has(e.label)));
   if (!rest.length) return null;
@@ -342,16 +349,16 @@ function RestTiers({ date, tiers, skip, kid }: { date: string; tiers?: Partial<R
   if (new Set(rest.map((e) => tiers[e.id])).size === 1 && /凶/.test(tiers[rest[0].id] ?? '')) return null;
   const m = date.slice(0, 7);
   return (
-    <details className="leaf-foot-more leaf-rest">
+    <details className="leaf-foot-more leaf-rest" onToggle={e => setOpened(e.currentTarget.open)}>
       <summary><span>{tidy(["其余 ", rest.length, '\u00a0', "件事，这天怎么样"])}</span></summary>
-      <dl>
+      {opened && <dl>
         {REST_ORDER.map((t) => [t, yiOrder(rest.filter((e) => tiers[e.id] === t).map((e) => e.label))] as const).filter(([, xs]) => xs.length).map(([t, xs]) => (
           <div key={t} data-level={t}>
             <dt>{t}<small>{tidy([xs.length, '\u00a0', "件"])}</small></dt>
             <dd>{(() => { const one = (x: string, i: number) => <Fragment key={x}><a href={`#/pick?e=${LABEL_TO_ID.get(x)}&m=${m}&d=${date}`}>{showLabel(x)}</a>{i < xs.length - 1 ? '、' : ''}</Fragment>; const k = xs.length > 1 ? xs.length - 2 : xs.length - 1; return [...xs.slice(0, k).map((x, i) => <span key={x} className="alm-nw">{one(x, i)}</span>), <span key="end" className="alm-nw">{xs.slice(k).map((x, j) => one(x, k + j))}</span>]; })() /* 最后两项连着，末行不只剩「买猪」 */}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       {kid && <p className="leaf-xiang">{tidy('满月酒、百日宴这些宝宝的事，按宝宝的生日另算，去「选日子」看那件事。')}</p>}
     </details>
   );

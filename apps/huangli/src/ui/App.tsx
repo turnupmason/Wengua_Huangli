@@ -279,12 +279,17 @@ export function App() {
   useEffect(() => {
     let focusFrame = 0;
     let focusTimer: number | undefined;
-    const cancelFocus = () => {
+    let restoreFrame = 0;
+    let restoreTimer: number | undefined;
+    // 前一页还在等内容撑高时再次换页，不能把新页拉回旧位置。
+    const cancelNavigation = () => {
+      cancelAnimationFrame(restoreFrame);
+      window.clearTimeout(restoreTimer);
       cancelAnimationFrame(focusFrame);
       window.clearTimeout(focusTimer);
     };
     const on = (e: HashChangeEvent) => {
-      cancelFocus();
+      cancelNavigation();
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -303,8 +308,8 @@ export function App() {
       const y = history.state?.y;
       if (typeof y === 'number' && y > 0) {
         let tries = 0;
-        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
-        requestAnimationFrame(back);
+        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
+        restoreFrame = requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       if (!account) {
@@ -320,7 +325,7 @@ export function App() {
       }
     };
     window.addEventListener('hashchange', on);
-    return () => { cancelFocus(); window.removeEventListener('hashchange', on); };
+    return () => { cancelNavigation(); window.removeEventListener('hashchange', on); };
   }, []);
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {

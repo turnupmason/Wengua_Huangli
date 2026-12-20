@@ -30,12 +30,23 @@ export function setTokenProvider(p: () => Promise<string | null>) {
 export const currentToken = () => tokenProvider();
 
 const cache = new Map<string, Promise<unknown>>();
+// 日签和月历在同一规则下不变。同步读取复用请求已校验的结果，
+// 避免切页时重新解析整份本地缓存。换地区、淘汰、失败都跟随原请求失效。
+const publicResults = new WeakMap<Promise<unknown>, unknown>();
+function readyPublic<T>(key: string): T | undefined {
+  const request = cache.get(key);
+  return request ? publicResults.get(request) as T | undefined : undefined;
+}
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;
   if (!p) {
-    p = load();
-    // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
-    p.catch(() => { if (cache.get(key) === p) cache.delete(key); });
+    const request = p = load();
+    request.then(value => {
+      if (key.startsWith('day:') || key.startsWith('month:')) publicResults.set(request, value);
+    }, () => {
+      // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
+      if (cache.get(key) === request) cache.delete(key);
+    });
     cache.set(key, p);
     if (cache.size > 400) cache.delete(cache.keys().next().value!);
   }
@@ -161,7 +172,7 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
+  return readyPublic<AlmanacLeafData>(`day:${date}`) ?? storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
 }
 
 const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
@@ -453,6 +464,8 @@ function storedMonth(month: string) {
 }
 /** 只读已到达且校验通过的当月数据，避免首帧空格和翻月时短暂显示旧月。 */
 export function peekMonth(month: string) {
+  const ready = readyPublic<AlmanacCellData[]>(`month:${month}`);
+  if (ready) return ready;
   const early = monthBoot().__huangliMonth;
   return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
 }

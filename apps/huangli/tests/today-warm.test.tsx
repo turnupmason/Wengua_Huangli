@@ -1,8 +1,8 @@
 import { calendarDates } from '../src/domain/calendarDates';
 import { RULESET_TAG } from '../src/domain/almanacShared';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { peekOften, peekZiliao, setZone } from '../src/services/api';
-import { useLeaf } from '../src/ui/common';
+import { useLeaf, useRemote } from '../src/ui/common';
 
 const rules = `rules=${encodeURIComponent(RULESET_TAG)}`;
 
@@ -60,4 +60,42 @@ it('升级后不复用旧规则的日签、月历与常看结果，新日签仍�
   for (const [url] of vi.mocked(fetch).mock.calls) {
     expect(new URL(String(url), 'https://example.org').searchParams.get('rules')).toBe(RULESET_TAG);
   }
+});
+
+it('已预热的公开月历和日签不依赖磁盘，换地区后释放内存快照', async () => {
+  const { fetchLeaf, fetchMonth, peekLeaf, peekMonth } = await import('../src/services/api');
+  const date = '2033-06-04';
+  const month = date.slice(0, 7);
+  setZone('Asia/Tokyo');
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(Response.json({ date, ganzhi: '甲子' }))
+    .mockResolvedValueOnce(Response.json({ cells: calendarDates(month) })));
+  const leaf = await fetchLeaf(date);
+  const grid = await fetchMonth(month);
+  localStorage.removeItem('huangli.days.v2');
+  localStorage.removeItem('huangli.month.v1');
+  expect(peekLeaf(date)).toBe(leaf);
+  expect(peekMonth(month)).toBe(grid);
+  setZone('Asia/Shanghai');
+  expect(peekLeaf(date)).toBeNull();
+  expect(peekMonth(month)).toBeNull();
+});
+
+it('相同快照不再重绘，真实的新答复仍会替换预览', async () => {
+  const first = { v: 1 };
+  const next = { v: 2 };
+  const load = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(next);
+  let renders = 0;
+  const { result } = renderHook(() => {
+    renders++;
+    return useRemote('test', load, () => first);
+  });
+  expect(result.current.data).toBe(first);
+  expect(result.current.loading).toBe(false);
+  const before = renders;
+  await act(async () => {});
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(renders).toBe(before);
+  await act(async () => result.current.retry());
+  expect(result.current.data).toBe(next);
 });
