@@ -17,10 +17,10 @@ const pv = src('ui/ProView.tsx');
 describe('pro#1 K3-3：繁体台湾、人在海外', () => {
   it('后面注了当地钟点的「北京時間」不再加「台灣同一時間」，不出两层括号', () => {
     const tw = toFanFor('tw');
-    expect(tw('北京时间22:10（当地1月5日6:10）交小寒')).toBe('北京時間22:10（當地1月5日6:10）交小寒');
-    expect(tw('北京时间22:10（当地同一时间）交小寒')).not.toMatch(/台灣同一時間/);
+    expect(tw('北京时间 22:10（当地 1月5日 6:10）交小寒')).toBe('北京時間 22:10（當地 1月5日 6:10）交小寒');
+    expect(tw('北京时间 22:10（当地同一时间）交小寒')).not.toMatch(/台灣同一時間/);
     // 人在台湾（不注当地钟点）照旧
-    expect(tw('北京时间22:10交小寒')).toBe('北京時間（台灣同一時間）22:10交小寒');
+    expect(tw('北京时间 22:10 交小寒')).toBe('北京時間（台灣同一時間）22:10 交小寒');
   });
 });
 
@@ -173,8 +173,8 @@ describe('pick#16 R13-1：嫁娶卡「偏冲天嗣……书说偏冲权用」说
 describe('pro#1 K3-3：海外交节句不出两层括号（bjLocal）', () => {
   it('服务器已写「当地…（北京时间…）」的，括号里那个不再注当地', async () => {
     const { bjLocal } = await import('../src/domain/almanacShared');
-    expect(bjLocal('只有当地6:10（北京时间22:10）以后能用', '2027-01-05', 'America/Los_Angeles')).toBe('只有当地6:10（北京时间22:10）以后能用');
-    expect(bjLocal('北京时间22:10交小寒', '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地1月5日6:10（北京时间22:10）交小寒$/) // 补做2（x17-T2）;
+    expect(bjLocal('只有当地 6:10（北京时间 22:10）以后能用', '2027-01-05', 'America/Los_Angeles')).toBe('只有当地 6:10（北京时间 22:10）以后能用');
+    expect(bjLocal('北京时间 22:10 交小寒', '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地 1月5日 6:10（北京时间 22:10）交小寒$/) // 补做2（x17-T2）;
   });
 });
 

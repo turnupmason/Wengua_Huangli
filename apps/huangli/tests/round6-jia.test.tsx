@@ -169,11 +169,11 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {
-    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间5:50交冬至' });
+    const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间 5:50 交冬至' });
     // 第六轮 E-03：先说大结论，书上单列的事放后面
     expect(jiBody(t)).toBe('大事都不宜（逢月破）；另忌祈福还愿');
     expect(t.jiesu).toBe('做冬');
-    expect(t.jieTime).toBe('北京时间5:50交冬至');
+    expect(t.jieTime).toBe('北京时间 5:50 交冬至');
   });
 });
 

@@ -63,9 +63,9 @@ describe('一句理由（C-05、C-09、C-10、C-13）', () => {
 
 describe('交节时刻与注语（O-01、C-12、C-22、A-22）', () => {
   it('服务器与页面同一钟点：按秒四舍五入', () => {
-    expect(jieInHours('2026-12-07')?.clock).toBe('北京时间10:53'); // 10:52:32
-    expect(jieInHours('2027-01-05')?.clock).toBe('北京时间22:10'); // 22:09:58
-    expect(jieClock({ getHour: () => 23, getMinute: () => 59, getSecond: () => 45 })).toBe('北京时间23:59');
+    expect(jieInHours('2026-12-07')?.clock).toBe('北京时间 10:53'); // 10:52:32
+    expect(jieInHours('2027-01-05')?.clock).toBe('北京时间 22:10'); // 22:09:58
+    expect(jieClock({ getHour: () => 23, getMinute: () => 59, getSecond: () => 45 })).toBe('北京时间 23:59');
   });
   it('贵登天门的注语跟最后的等级走；冲月建不再说「一律算凶」', () => {
     for (const d of ['2027-01-05', '2026-12-07', '2027-03-06'])

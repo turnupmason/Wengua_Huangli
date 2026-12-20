@@ -2286,7 +2286,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   // 第七轮 x7、x17：交节以后还有能用的时辰的（海外按当地钟点时常见），客户单和核对单同一说法，不说「交节前后的时辰都不合适」
   const lateClient = (it: FinalVersion['items'][number]) => {
     if (!lateOf(it)) return '';
-    const ok = /交节以后[^；]*?能用的只有(.+)$/.exec(it.judged?.cautions.find((x) => /^只有\S+以后能用：/.test(x)) ?? '')?.[1];
+    const ok = /交节以后[^；]*?能用的只有(.+)$/.exec(it.judged?.cautions.find((x) => /^只有[^：]+以后能用：/.test(x)) ?? '')?.[1];
     return `${lateOf(it)}：${ok && !/，定的\S时在交节以前$/.test(lateOf(it)) ? `交节以后能用的只有${ok}${v.where === 'local' ? '（当地钟点）' : ''}` : `交节前后的时辰都不合适，${home ? '请和家里人另商量' : '时辰请师傅另择'}`}`;
   };
   // 第七轮 x7、x17：写明时辰按哪里的钟点（定稿时记下）：替国内家人出单的切了北京时间就写北京时间，不写含糊的「办事当地」
@@ -2869,7 +2869,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   // 第八轮 D3-5（m2-R3/B1）：交节前的时辰只说按上个月这天的等级，不再接「按这个月算是大吉」的好话（和「此日另有不宜」那句、核对单一致）
   const oldTier = data?.judged?.jieOld ? tierOf(data.judged.jieOld) : '';
   const now = th ? (jieTag(th) && !afterJie ? `${th.zhi}时在交节以前，仍属上个月${oldTier ? `，按上个月算这天是「${oldTier}」` : ''}，不能用` : `${th.zhi}时${afterJie ? '（手填的钟点在交节以后，按新的月份论）' : ''}这天「${th.verdict}」${ban.has(th.zhi) ? '（这天提醒时辰勿取）' : ''}：${say(th).replace(/。$/, '')}`) : undefined;
-  const jieAt = /当天(\d+):(\d{2})以前/.exec(jieText(date));
+  const jieAt = /当天 ?(\d+):(\d{2}) ?以前/.exec(jieText(date));
   useEffect(() => {
     if (data && now !== note) onNote(now);
   }, [data, now]); // eslint-disable-line react-hooks/exhaustive-deps

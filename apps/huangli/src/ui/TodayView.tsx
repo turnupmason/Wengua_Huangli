@@ -15,7 +15,7 @@ import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, ji
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, jieAfterLabel, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
@@ -171,7 +171,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, dflt = OFTEN_DEFAULT }: { d
       {/* fix16 A01b：一行说完（原「…点进去选人（理发现在标的是通用等级）」折两行，挤掉首屏宜栏） */}
       {/* 交节当天这几件白天都没有能用的时辰（下一行说），就不再说点进去另算（w8 1/5 首屏多一行） */}
       {/* 第九轮 D2（k1-T1、k4-T4、z5-T4、z7-T4）：冲谁总评下面已说，这里只说怎么看，不再说第二遍「冲某某」；写明点哪件、选谁 */}
-      {sc && anyone.some((id) => !noneIds.includes(id)) && ((w, xs) => <p className="today-often-tip">{tidy(`${xs.map(short).join('、')}标的是通用等级；${w}去办的，点「${short(xs[0])}」选${w}再看。`)}</p>)(/^冲(.+?)（/.exec(sc)?.[1] ?? '', anyone.filter((id) => !noneIds.includes(id)))}
+      {sc && anyone.some((id) => !noneIds.includes(id)) && ((w, xs) => <p className="today-often-tip">{tidy(xs.length > 1 ? `${xs.map(short).join('、')}是通用等级，${w}去办的点进去选${w}。` /* 第九轮 RF5：出行、签约也选为谁办，几件时写短，首屏不比原来多一行 */ : `${short(xs[0])}标的是通用等级；${w}去办的，点「${short(xs[0])}」选${w}再看。`)}</p>)(/^冲(.+?)（/.exec(sc)?.[1] ?? '', anyone.filter((id) => !noneIds.includes(id)))}
       {/* fix16 A21（x1）：交节当天这件事白天没有能用的时辰，屏上也说（原来只在读屏的标签里），和总评同一句 */}
       {/* 第九轮 D1（ios17-1）：点名是哪几件，不说「这几件」 */}
       {/* 标「凶」的不再跟一句没时辰（等级已说不宜），只说标「无时辰」的那几件 */}
@@ -244,7 +244,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   // 第九轮 D4（x17-B1）：海外交节落在白天，跨交节那个时辰后段能用（常看按它算次吉），白天别的都不行时说出来，不说「白天没有合适的」
   // 第九轮回归：分享同一个挑法（share.ts todayHoursAhead）
   const { past, ahead, jh, still } = todayHoursAhead(hours, date === clock.day ? clock.h : undefined);
-  const line = jh ? `好时辰：${jieAfterLabel(jh)}` : todayHoursShort(ahead, noFar);
+  const line = jh ? `好时辰：${jh.zhi}时（${jieAfterSpan(jh)}，交节以后）` /* 第九轮 RF5：首屏短写不带时段词（分享、展开处带） */ : todayHoursShort(ahead, noFar);
   // 第八轮 D3（F20 按 A）：交节当天白天都在交节前的，直说「今天白天没有推荐的时辰（22:10 才交小寒）」，原因点进去看
   const text0 = line ?? (!past.length ? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours, day) : '好时辰：这天没有吉的时辰') : `${day}的好时辰都已过`);
   // 第九轮 D4（ios17pm-1、v3-T4）：等级不放在「好时辰（吉）：」括号里接冒号，放进时辰括号；写明首屏是通用的（按某件事看去选日子）

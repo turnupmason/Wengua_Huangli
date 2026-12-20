@@ -346,24 +346,25 @@ const fanSaid = () => typeof document !== 'undefined' && document.documentElemen
 export function sameTimeNote(text: string, tz = deviceTz()): string {
   const where = SAME_TIME[tz];
   if (!where || chosenZone() || fanSaid()) return text;
-  return text.replace(/(北京时间\d{1,2}:\d{2})(?!（)/g, `$1（${where}同一时间）`);
+  return text.replace(/(北京时间 ?\d{1,2}:\d{2}) ?(?!（)/g, `$1（${where}同一时间）`);
 }
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
-  return text.replace(/(前一天)?北京时间(\d{1,2}):(\d{2})/g, (all, prev, h, m, at0: number) => {
-    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地6:10（北京时间22:10）」的，括号里那个不再注当地，不出两层括号
-    if (text[at0 - 1] === '（') return all;
+  return text.replace(/(前一天)?北京时间 ?(\d{1,2}):(\d{2})( ?)/g, (all0, prev, h, m, sp: string, at0: number) => {
+    const all = all0.slice(0, all0.length - sp.length); // 第九轮 RF5：钟点后的空格换成括号时去掉（「（北京时间 22:10）交」）
+    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地 6:10（北京时间 22:10）」的，括号里那个不再注当地，不出两层括号
+    if (text[at0 - 1] === '（') return all0;
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
-    const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}:${p.minute}`;
+    const local = `${Number(p.month)}月${Number(p.day)}日 ${Number(p.hour)}:${p.minute}`;
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
-    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}:${m}`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
-    return `当地${local}（${all}）`;
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日 ${bj.getUTCHours()}:${m}`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all0, tz ?? deviceTz()) : `${all}（当地同一时间）`;
+    return `当地 ${local}（${all}）`;
   });
 }
 
@@ -372,7 +373,7 @@ export function bjLocal(text: string, date: string, tz?: string): string {
  * 时辰盘已按同一时刻比（服务器 tz），这一句跟着改，不再说「交节以前的时辰仍属上个月」。
  */
 export function jieLocalDay(text: string, date: string): string {
-  const m = /^(\S*?当地(\d+)月(\d+)日\S+?交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
+  const m = /^(.*?当地 ?(\d+)月(\d+)日.+?交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
   if (!m) return text;
   // 节不会落在 1 月 1 日前后（小寒在 1 月 5、6 日），月日直接比
   const local = Number(m[2]) * 100 + Number(m[3]);

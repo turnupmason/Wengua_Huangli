@@ -91,7 +91,7 @@ describe('S3 分享理由与详情说法一致', () => {
     expect(tierOf(j)).toMatch(/凶/);
     expect(t).toContain(sayLite(lateSay(late, tierOf(j))).slice(0, 20));
     expect(t).toContain('交节以前的时辰仍属上个月');
-    expect(t).not.toContain('只有北京时间9:46以后能用');
+    expect(t).not.toContain('只有北京时间 9:46 以后能用');
   });
   it('③ 考试 12/19 凶日：第一行已说「日子是定的，照常去考」（D-0037 Q7 B），理由里不再说「这天不宜考试」；好时辰照给（图、文字同一份）', () => {
     const o = opts('kaoshi', '2026-12-19');

@@ -118,15 +118,15 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.date === '2027-01-05');
     const c = d?.cautions.find((x) => x.startsWith('只有北京时间')) ?? '';
     if (c) {
-      expect(c).toMatch(/^只有北京时间22:10以后能用：那时才交小寒/);
-      expect(c.match(/北京时间22:10/g)).toHaveLength(1);
+      expect(c).toMatch(/^只有北京时间 22:10 以后能用：那时才交小寒/);
+      expect(c.match(/北京时间 22:10/g)).toHaveLength(1);
     }
   });
-  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间3:40以后能用」', () => {
+  it('凌晨 3:40 交惊蛰、时段 7–19 点：说时段里能用的是哪几个，不说「只有北京时间 3:40 以后能用」', () => {
     const d = eventMonth('2027-03', 'zhuangxiu', undefined, { gz: '丙子', shan: '癸' }).days.find((x) => x.date === '2027-03-06')!;
     const c = d.cautions.filter((x) => /^只有/.test(x));
-    expect(c.join('')).not.toMatch(/只有北京时间3:40以后能用/);
-    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间3:40交惊蛰/);
+    expect(c.join('')).not.toMatch(/只有北京时间 3:40 以后能用/);
+    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间 3:40 交惊蛰/);
   });
 });
 

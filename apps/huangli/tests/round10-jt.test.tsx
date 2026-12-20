@@ -143,7 +143,7 @@ describe('O-02、新发现 7（rA）：海外', () => {
     setWhereCn(true);
     expect(whereCn()).toBe(true);
     expect(tzOf('2027-01-05')).toBeNull();
-    expect(bjLocal('北京时间22:10交小寒', '2027-01-05')).toBe('北京时间22:10交小寒');
+    expect(bjLocal('北京时间 22:10 交小寒', '2027-01-05')).toBe('北京时间 22:10 交小寒');
     setWhereCn(false);
     expect(whereCn()).toBe(false);
   });
@@ -188,7 +188,7 @@ describe('A 区选日子、日课单', () => {
     expect(downWhy(z)).toMatch(/降了一等/);
   });
   it('A-33：交节当天没有能用时辰的「平」不叫「可考虑」', () => {
-    expect(verdictOf({ level: '吉', zonghe: { tier: '平', no: [], yes: ['a'], why: [], key: [] } as unknown as AlmanacZonghe, cautions: ['这天没有能用的时辰：北京时间22:10才交小寒'] })).not.toMatch(/可考虑/);
+    expect(verdictOf({ level: '吉', zonghe: { tier: '平', no: [], yes: ['a'], why: [], key: [] } as unknown as AlmanacZonghe, cautions: ['这天没有能用的时辰：北京时间 22:10 才交小寒'] })).not.toMatch(/可考虑/);
   });
   it('A-45：交节说明说「会落到」，不说「只到」', () => {
     const d = eventMonth('2027-01', 'zhuangxiu').days.find((x) => x.date === '2027-01-05')!;

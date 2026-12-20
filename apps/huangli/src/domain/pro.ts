@@ -442,7 +442,7 @@ export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j:
   if (j && !ch.custom && liChengfu(c, itemId) && !isGood(j)) return [CHENGFU_LI]; // 第九轮：成服照礼排的日子
   if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || oddDay(j)))) return [];
   // 第六轮 G-16：这天没有能用的时辰（或定的时辰在交节以前、交节以后才能用）的，不列好处
-  if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有\S+以后能用：/.test(x) && (!proTime(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
+  if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有[^：]+以后能用：/.test(x) && (!proTime(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
   return clientReasons(j);
 }
 /**
@@ -676,7 +676,7 @@ export function siZhu(date: string, hour = ''): string {
     const a = (sh ? bjSolar(date, 30) : Solar.fromYmdHms(...ymd3, 0, 30, 0)).getLunar();
     const b = (sh ? bjSolar(date, 1410) : Solar.fromYmdHms(...ymd3, 23, 30, 0)).getLunar();
     const [ya, yb] = [a.getYearInGanZhiExact(), b.getYearInGanZhiExact()];
-    return `${ya}年 ${a.getMonthInGanZhiExact()}月（${sh ? '当地' : ''}${hm2(jm)}交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
+    return `${ya}年 ${a.getMonthInGanZhiExact()}月（${sh ? '当地 ' : ''}${hm2(jm)} 交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
   }
   // 海外当地整天都在交节以后（以前）：月柱按当地这一天的那一刻
   const ow = !zhi && jq && JIE_MONTH[jq.getName()] && sh ? bjSolar(date, 720).getLunar() : null;
@@ -764,15 +764,15 @@ export function jieText(date: string): string {
   const s = jq.getSolar();
   const name: string = jq.getName();
   const mon = JIE_MONTH[name];
-  if (!mon) return `${jieClock(s)}交${name}（中气，不换月）`;
+  if (!mon) return `${jieClock(s)} 交${name}（中气，不换月）`;
   const prev = `${name === '立春' ? '上一年的' : ''}${JIE_MONTH[MONTH_ORDER[(MONTH_ORDER.indexOf(name) + 11) % 12]]}`;
   // 第五轮 G-73：不再列「交节以前的子时到亥时（亥时有一部分在交节以后）」，直说几点以前
   // 第三次回归 t1 新发现 4：当地整天在交节以前的，写明日子照北京时间、时辰照当地钟点，不然「日子按新月、时辰按旧月」读着绕
   // 第二次回归 O-02：海外按当地钟点说（与时辰盘同一时区）；当地整天都在交节以后（以前）的直说
   const jm = jieMinOf(date, s);
   const sh = !!jieShift(date);
-  const tail = !sh ? `当天${hm2(jm)}以前仍属${prev}` : jm < 0 ? '当地这一整天都在交节以后' : jm >= 1440 ? `当地这一整天的时辰都还在交节以前，时辰仍按${prev}看（日子照北京时间换月，时辰照当地钟点）` : `当地当天${hm2(jm)}以前仍属${prev}`;
-  return `${jieClock(s)}交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；${tail}`;
+  const tail = !sh ? `当天 ${hm2(jm)} 以前仍属${prev}` : jm < 0 ? '当地这一整天都在交节以后' : jm >= 1440 ? `当地这一整天的时辰都还在交节以前，时辰仍按${prev}看（日子照北京时间换月，时辰照当地钟点）` : `当地当天 ${hm2(jm)} 以前仍属${prev}`;
+  return `${jieClock(s)} 交${name}：日子按${name === '立春' ? '新一年的' : ''}${mon}论；${tail}`;
 }
 /** 定的时辰整个在交节以前（手填了钟点的按钟点）：true。没定时辰、不是换月的交节日、跨着交节或在交节以后：false。 */
 export function preJieHour(date: string, hour = ''): boolean {
@@ -806,7 +806,7 @@ export function oldJianchu(date: string): string {
 export function jieClient(date: string, hour = ''): string {
   const jq = solarOf(date).getLunar().getCurrentJieQi();
   if (!jq || !JIE_MONTH[jq.getName()]) return '';
-  const head = `这天${jieClock(jq.getSolar())}交${jq.getName()}`;
+  const head = `这天${jieClock(jq.getSolar())} 交${jq.getName()}`;
   const jm = jieMinOf(date, jq.getSolar()); // 海外按当地钟点（第二次回归 O-02）
   if (jm < 0 || jm >= 1440) return head; // 海外当地整天都在交节以后（以前），不说「交节前后按不同的月份」
   if (!hour.trim()) return ''; // 2026-12-18：时辰没定的，四柱那行已写「X时交Y以后为Z月」，不再说第二遍
@@ -1589,7 +1589,7 @@ export function zhuOfItemOf(c: Commission, it: Pick<KeItemDef, 'id' | 'ruleEvent
  * 这天能不能用的那一句（第六轮 G-16）：交节当天没有能用的时辰；或只有交节以后才能用、而定的时辰（没定的也算）在交节以前。没有问题给空。
  */
 export function noUseHour(j: Pick<AlmanacJudgedData, 'cautions' | 'date'>, hour = ''): string {
-  const x = j.cautions.find((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c));
+  const x = j.cautions.find((c) => /^(只有[^：]+以后能用|这天没有能用的时辰)：/.test(c));
   if (!x) return '';
   if (x.startsWith('这天没有能用的时辰')) return '这天没有能用的时辰';
   const zhi = proTime(hour)?.zhi;
@@ -1742,7 +1742,7 @@ const SHU12 = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 export function topicOf(x: string): string {
   if (/^已查|^✓/.test(x)) return '';
   // 第八轮 K14-7（u2-RT8）：「最多算平」和「只有 22:10 以后能用」是同一件事（交节当天能用的时辰）
-  if (/^(只有\S+以后能用|这天没有能用的时辰)|没有能用的时辰，最多算「平」|最多算「平」.*能用的时辰/.test(x)) return 'jie';
+  if (/^(只有[^：]+以后能用|这天没有能用的时辰)|没有能用的时辰，最多算「平」|最多算「平」.*能用的时辰/.test(x)) return 'jie';
   // 第八轮 K14-8（w6-T5）：值日星宿不吉说两遍（「值日的虚宿老说法不吉」「虚宿值日……古书说忌」）
   const su = /值日的(\S)宿|(\S)宿值日|今日(\S)宿/.exec(x);
   if (su && /不吉|忌|凶/.test(x)) return `su:${su[1] ?? su[2] ?? su[3]}`;

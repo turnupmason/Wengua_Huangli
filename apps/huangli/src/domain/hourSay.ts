@@ -27,9 +27,11 @@ export const jieTag = (h: { notes?: string[] }) => {
 };
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
-  const m = /在(前一天)?(?:北京时间|当地)?(\d+):(\d{2})(?:（[^）]*）)?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
+  const m = /在(前一天)?(?:北京时间|当地)? ?(\d+):(\d{2})(?:（[^）]*）)? ?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
   return m && { at: `${m[1] ?? ''}${Number(m[2])}:${m[3]}`, name: m[4] };
 }
+/** 钟点后面接汉字时留一个空格（「北京时间 22:10 交小寒」）；以「）」收尾的（「当地 6:10（北京时间 22:10）」）不加（第九轮 RF5：全站钟点数字前后一个空格）。 */
+export const clockGap = (c: string) => (/\d$/.test(c) ? `${c} ` : c);
 /** 跨节时辰只取交节后的部分，子时到当天 01:00。 */
 export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const clock = jieClock(h);
@@ -364,10 +366,10 @@ export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Se
 }
 // 第九轮 X5（k19-B4、m3-B2、w10-B4）：刑破害不说成「相冲」；退一步的这个时辰页面「不推荐」那行不再列（PickView OtherHours skip），免得「可用卯时」紧接「不推荐：卯时」
 export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
-/** 跨交节、后段能用的时辰：「亥时后段（22:10 以后）」。 */
+/** 跨交节、后段能用的时辰：「亥时后段（22:10 以后，夜里）」（时段词同 server/almanac.ts named，第九轮 RF5）。 */
 export function afterLabel(h: { zhi: string; notes?: string[] }) {
   const clock = jieClock(h);
-  return `${h.zhi}时后段（${clock ? `${clock.at} 以后` : '交节以后'}）`;
+  return `${h.zhi}时后段（${clock ? `${clock.at} 以后` : '交节以后'}，${hourTag(h.zhi)}）`;
 }
 /** 时段外（夜里、清早）的大吉、吉：不进推荐，折起来另列「夜里还有」，不叫首选。 */
 export const nightGood = <T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW) => orderHours(hours.filter((h) => !win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !noRec(h) && (h.verdict === '大吉' || h.verdict === '吉')));

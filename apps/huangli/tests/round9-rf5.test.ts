@@ -84,12 +84,12 @@ describe('② 时辰一律带时段词（同一来源 hourSay）', () => {
     expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申酉戌亥时（15–23 点，下午到夜里；戌时冲丈夫）']);
     expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);
   });
-  it('今日首屏短写法与分享长写法：都是时辰在前、带时段词', () => {
+  it('今日首屏短写法与分享长写法：都是时辰在前；分享带时段词，首屏不比原来长', () => {
     const hs = [fix(H('辰', '大吉')), fix(H('巳', '大吉')), fix(H('未', '大吉'))];
-    expect(todayHoursShort(hs)).toBe('好时辰：辰巳时（7–11 点，早上到上午）、未时（13–15 点，下午）');
+    expect(todayHoursShort(hs)).toBe('好时辰：辰巳未时（7–11、13–15 点）'); // 首屏短写：时辰在前、字数同原来「7–11、13–15 点（辰巳未时）」，时段词在展开处
     expect(todayHoursLine(hs)).toBe('好时辰：辰时（7–9 点，早上）、巳时（9–11 点，上午）、未时（13–15 点，下午）');
-    expect(todayHoursShort([fix(H('巳', '吉'))])).toBe('好时辰：巳时（9–11 点，上午，吉）');
-    expect(todayHoursShort([fix(H('辰', '吉')), fix(H('未', '吉'))])).toBe('好时辰：辰时（7–9 点，早上）、未时（13–15 点，下午），都是吉');
+    expect(todayHoursShort([fix(H('巳', '吉'))])).toBe('好时辰：巳时（9–11 点，吉）');
+    expect(todayHoursShort([fix(H('辰', '吉')), fix(H('未', '吉'))])).toBe('好时辰：辰未时（7–9、13–15 点，吉）');
   });
   it('日课单时辰同一说法；括号里再接说明不出「）（」', () => {
     expect(proHourLabel('巳', '09–11点')).toBe('巳时（9–11 点，上午）');
@@ -102,17 +102,26 @@ describe('② 时辰一律带时段词（同一来源 hourSay）', () => {
 
 describe('② 交节时刻一律「22:10」', () => {
   it('交节一句、日课单、时辰盘注、选日子留意都写 22:10，不再「22时10分」', () => {
-    expect(jiaojieOf('2027-01-05')).toBe('北京时间22:10交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月');
-    expect(jieText('2027-01-05')).toMatch(/^北京时间22:10交小寒：.*当天22:10以前仍属/);
+    expect(jiaojieOf('2027-01-05')).toBe('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月');
+    expect(jieText('2027-01-05')).toMatch(/^北京时间 22:10 交小寒：.*当天 22:10 以前仍属/);
     const notes = shichenOf('2027-01-05').hours.flatMap((h) => h.notes);
-    expect(notes.some((n) => n.includes('在北京时间22:10交小寒之前'))).toBe(true);
+    expect(notes.some((n) => n.includes('在北京时间 22:10 交小寒之前'))).toBe(true);
     const day = eventMonth('2027-01', 'banjia').days.find((d) => d.date === '2027-01-05')!;
-    expect(day.cautions.join()).toContain('只有北京时间22:10以后能用');
+    expect(day.cautions.join()).toContain('只有北京时间 22:10 以后能用');
     const all = [jiaojieOf('2027-01-05'), jieText('2027-01-05'), ...notes, ...day.cautions].join();
     expect(all).not.toMatch(/\d时\d{2}分/);
+    // 第九轮 RF5 追加：钟点数字前后接汉字一律留一个空格（「北京时间 22:10 交小寒」「当天 22:10 以前」）
+    expect(all).not.toMatch(/[一-鿿]\d{1,2}:\d{2}|\d:\d{2}[一-鿿]/);
+    // 海外（洛杉矶比北京晚 16 小时）：时辰盘注「当地 6:10（北京时间 22:10）」
+    const la = shichenOf('2027-01-05', undefined, undefined, undefined, -960).hours.flatMap((h) => h.notes).join();
+    expect(la).toContain('在当地 6:10（北京时间 22:10）交小寒之前');
   });
-  it('海外写「当地1月5日6:10（北京时间22:10）」；落地页短码 J2210 也是 22:10', () => {
-    expect(bjLocal(jiaojieOf('2027-01-05'), '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地1月5日6:10（北京时间22:10）交小寒/);
-    expect(heedFromCodes('J2210')).toEqual(['这天交节，只有北京时间22:10以后能用']);
+  it('首屏短写字数不比原来多（原「7–11、13–15 点（辰巳未时）」）', () => {
+    const hs = [fix(H('辰', '大吉')), fix(H('巳', '大吉')), fix(H('未', '大吉'))];
+    expect(todayHoursShort(hs)!.length).toBe('好时辰：7–11、13–15 点（辰巳未时）'.length);
+  });
+  it('海外写「当地 1月5日 6:10（北京时间 22:10）」；落地页短码 J2210 也是 22:10', () => {
+    expect(bjLocal(jiaojieOf('2027-01-05'), '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地 1月5日 6:10（北京时间 22:10）交小寒/);
+    expect(heedFromCodes('J2210')).toEqual(['这天交节，只有北京时间 22:10 以后能用']);
   });
 });

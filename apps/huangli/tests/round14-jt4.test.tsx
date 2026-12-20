@@ -145,7 +145,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       }
     }
     expect(off).toEqual([]);
-    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间22:10才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
+    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间 22:10 才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
   });
   it('出行 2027-02-04（往亡）、2027-01-05（x16，没有能用的时辰）、签约 12-20（x5 正冲妻子）详情：不说照常去', async () => {
     const X5: Jia = { lead: '丈夫', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', places: [{ name: '新房', shan: '乾', newHome: true }], kids: [{ name: '大宝', birth: '2022-04-10', sex: '女' }, { name: '二宝', birth: '2027-03-20' }], pregnant: true, elders: [{ name: '婆婆', year: 1963 }], name: '我们家' } as Jia;
@@ -188,7 +188,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
-    expect(T(p, '.alm-state')).toContain('22:10以后能用');
+    expect(T(p, '.alm-state')).toContain('22:10 以后能用');
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
@@ -469,8 +469,8 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`出远门、理发、签约标的是通用等级；${who}去办的，点「出远门」选${who}再看`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
-        else expect(T(r, '.today-often-tip')).not.toContain('标的是通用等级');
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`出远门、理发、签约是通用等级，${who}去办的点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
+        else expect(T(r, '.today-often-tip')).not.toContain('是通用等级');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p)).toContain('没选时下面是通用结论');

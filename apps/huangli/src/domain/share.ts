@@ -5,7 +5,7 @@ import { noHourDay, overseas, tipOnly, yearWide, chosenZone, cityName, LATE_RE, 
 import { follow } from './fanti';
 import { type SmallOpt, bigOkLabels, FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
-import { afterLabel, bannedHours, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD, recLabel, runLabel, usableWhenNone, windowText } from './hourSay';
+import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { zhengOf } from './leafExplain';
 
@@ -121,7 +121,7 @@ export function detailCautions(j: AlmanacJudgedData, ev: string, shan?: string, 
     .sort((a, b) => Number(!WG_HEAD.test(a.text)) - Number(!WG_HEAD.test(b.text)));
 }
 /** 交节那一句（结论下面、分享同一句，第七轮 J13、第八轮 S3②）：凶日不说「只有 X 以后能用」，说成交节前的不算、交节后也只是相对好一点。 */
-export const lateSay = (late: string, tier: string) => (/凶/.test(tier) ? late.replace(/^只有(\S*?北京时间[^：]*?)以后能用：那时才交/, '这天$1才交').replace(/^只有[^：]+能用：/, '').replace(/里能用的只有/, '里相对好一点的只有') : late);
+export const lateSay = (late: string, tier: string) => (/凶/.test(tier) ? late.replace(/^只有([^：]*?北京时间[^：]*?) ?以后能用：那时才交/, (_m, c: string) => `这天${clockGap(c)}才交`).replace(/^只有[^：]+能用：/, '').replace(/里能用的只有/, '里相对好一点的只有') : late);
 /**
  * 第八轮 R10（u2、w4、w6、z9）：服务器那句已写成「过世的人属×的差一些」，plain.ts 的 zangChongSay 只认「降一等」，假设句去不掉；
  * 这里「降一等」「差一些」两种都认（plain.ts 归说法组，不动）。
@@ -214,7 +214,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     // 第九轮 S2（x5-B3）：凶日交节和分享文字同一轻重（lateSay），不说「几点以后能用」
-    if (late) return [/凶/.test(tier) ? `这天北京时间${Number(late[1])}:${late[2]}才交节，交节以前的时辰不推荐，交节以后也只是相对好一点` : `这天交节，只有北京时间${Number(late[1])}:${late[2]}以后能用`];
+    if (late) return [/凶/.test(tier) ? `这天北京时间 ${Number(late[1])}:${late[2]} 才交节，交节以前的时辰不推荐，交节以后也只是相对好一点` : `这天交节，只有北京时间 ${Number(late[1])}:${late[2]} 以后能用`];
     // 第九轮 S2（v4-T3）：凶日落地页也带几部书说不宜（B＋说不宜的部数＋说可以的部数）
     const bk = /^B(\d)(\d)$/.exec(c);
     if (bk) return [Number(bk[2]) ? `有 ${bk[1]} 部古书说不宜（${bk[2]} 部说可以）` : `说到的 ${bk[1]} 部古书都说不宜`];
@@ -435,9 +435,9 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
   const fam = o.fam ?? '家里人';
   const items: HeedItem[] = [];
   const late = j.cautions.find((c) => LATE.test(c));
-  if (late) { const m = /^只有北京时间(\d+):(\d{2})以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.startsWith('这天没有能用的时辰') ? HEED_CODE.D /* fix15（u3 文字 4）：不再「时段里没有能用的时辰，这天没有能用的时辰」说两遍 */ : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
+  if (late) { const m = /^只有北京时间 ?(\d+):(\d{2}) ?以后能用/.exec(late); items.push({ code: m ? `J${m[1]}${m[2]}` : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? 'J' : late.includes('没有能用的时辰') ? 'D' : '', text: m ? heedFromCodes(`J${m[1]}${m[2]}`)[0] : late.startsWith('这天没有能用的时辰') && /才交/.test(late) ? heedFromCodes('J')[0] : late.startsWith('这天没有能用的时辰') ? HEED_CODE.D /* fix15（u3 文字 4）：不再「时段里没有能用的时辰，这天没有能用的时辰」说两遍 */ : late.includes('没有能用的时辰') ? `${HEED_CODE.D}，${late.replace(/：.*$/, '')}` : late.replace(/：.*$/, '') }); }
   // 第八轮 S3②（x5）：凶日交节那一句和详情同一句（「交节以前的时辰仍属上个月，不推荐；交节以后……相对好一点的只有未时」），不再「只有 9 时 46 分以后能用」紧跟「凶」
-  if (late && items[0] && /凶/.test(tierOf(j)) && /^只有\S*?北京时间/.test(late)) items[0] = { ...items[0], text: lateSay(late, tierOf(j)) };
+  if (late && items[0] && /凶/.test(tierOf(j)) && /^只有[^：]*?北京时间/.test(late)) items[0] = { ...items[0], text: lateSay(late, tierOf(j)) };
   // 升降一句已写「没有能用的时辰」的，「要留意」不再说第二遍（链接短码照带，落地页没有升降那一句）
   if (items[0] && /没有能用的时辰/.test(items[0].text) && why.some((w) => w.includes(items[0].text.replace(/，.*$/, '')))) items[0] = { ...items[0], text: '' };
   // fix16 B2-06a：婚嫁按新人降等的几条，分享文字在升降一句里说了（不再写），短码带给落地页
@@ -784,21 +784,23 @@ export function todayHoursLine(hours?: ZiliaoHour[], noFar = false): string | un
   return pick.length ? `${nightHead(pick) ?? `好时辰${level === '大吉' ? '' : `（${nightBig ? '白天' : '这天'}没有大吉的，${pick.length > 1 ? '这几个' : '这个'}是${level}）`}：`}${pick.map(hourLabel).join('、')}${noFar ? '' /* 2026-12-17 创始人：好时辰后面接「出远门最好改天」突兀——总评、忌栏已说，和今日页首屏好时辰一样不再说 */ : farPickSay(pick, far, false, true, alt)}` : undefined;
 }
 /**
- * 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：辰巳时（7–11 点，早上到上午）、未时（13–15 点，下午）」，和分享同一组时辰。
- * D-0037 追加（2026-12-20）：时辰在前、带时段词（hourSay runLabel），原「7–11、13–15 点（辰巳未时）」；等级放进时辰的括号（只一段）或句尾「都是吉」（第九轮 D4 ios17pm-1：不放在「好时辰（吉）：」）。
+ * 首屏一行的短写法（第六轮 H-01、H-41：两行时第二行被底栏压住，看着少一个）：「好时辰：辰巳未时（7–11、13–15 点）」，和分享同一组时辰。
+ * D-0037 追加：时辰在前（原「7–11、13–15 点（辰巳未时）」），字数和原来一样；首屏放不下时段词，时段词在下面「最好」「也可以」与分享、详情里（第九轮 RF5，首屏不比原来多一行）。
+ * 等级放进括号「（…，吉）」（第九轮 D4 ios17pm-1：不放在「好时辰（吉）：」）。
  */
 export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | undefined {
   const { pick, level, far, alt } = todayHoursPick(hours);
   if (!pick.length) return undefined;
-  const runs: string[][] = [];
+  const spans: [number, number][] = [];
   for (const h of byClock(pick)) {
-    const last = runs[runs.length - 1];
-    if (last && ZHI.indexOf(h.zhi) === ZHI.indexOf(last[last.length - 1]) + 1) last.push(h.zhi);
-    else runs.push([h.zhi]);
+    const a = (ZHI.indexOf(h.zhi) * 2 + 23) % 24;
+    const last = spans[spans.length - 1];
+    if (last && last[1] === a) last[1] = (a + 2) % 24;
+    else spans.push([a, (a + 2) % 24]);
   }
   const head = nightHead(pick);
-  const lv = !head && level !== '大吉' ? level : '';
-  return `${head ?? '好时辰：'}${runs.map((r) => runLabel(r, lv && runs.length === 1 ? `，${lv}` : '')).join('、')}${lv && runs.length > 1 ? `，都是${lv}` : ''}${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
+  const lv = !head && level !== '大吉' ? `，${level}` : '';
+  return `${head ?? '好时辰：'}${pick.map((h) => h.zhi).join('')}时（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
