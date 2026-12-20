@@ -1132,3 +1132,22 @@ html.preview-open { overflow: hidden; }
   .app .alm-page :is(.alm-notes, .alm-foot, .alm-hun-more, .alm-infoline) :is(p, ul, ol, dl) { max-width: 44em; }
   .app .alm-jia > .alm-jia-body, .app .alm-lock > :is(p, ul, button) { max-width: 40rem; }
 }
+/* 设计复审 g2-A6/A7/A8：电脑上「我家」展开后卡片整宽、表单只占左边 640px，右边空一大片，保存条也只盖住左半——卡片跟表单一样宽；
+   手机上保存条原来两行（按钮一行、提示和收起一行），连底栏占掉屏幕底部约 190px：压成一行，提示字夹在两颗按钮中间 */
+@media (min-width: 1024px) { .app details.alm-jia[open] { max-width: calc(40rem + 34px); } }
+@media (max-width: 680px) {
+  .app details.alm-jia[open] .alm-jia-bar { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
+  .app details.alm-jia[open] .alm-jia-bar > span { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs, .8125rem); line-height: 1.4; }
+  .app details.alm-jia[open] .alm-jia-bar > button { flex: none; width: auto; min-width: 0; padding-inline: 18px; }
+}
+/* 设计复审 g4-A3：复选框标签是「框＋字」两列，第三个子元素（说明小字）掉进 22px 宽的首列，一行一两个字竖着排 */
+.app .pro-form label:has(> input[type='checkbox']) > small { grid-column: 2; }
+/* 设计复审 g1-A2：今日「最近的好日子」几件折行后，第二行行首挂一道竖线、两行之间空一大块（line-height: 3）——改成 flex 排，件与件之间留空，不用竖线 */
+.app .today-next:has(button + button) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; row-gap: 0; line-height: 1.6; }
+@media (min-width: 681px) { .app .today-next button + button::before { content: none; } }
+.app .alm-jia-hint.is-inline { display: inline; margin: 0 0 0 .5em; }
+/* 设计复审 g2-B1：「平」用虚线框，选中后成了「实线＋虚线」双框，像焦点环——平日改细实线 */
+.app .alm-cell:has(> .seal[data-lv='平'])::before { border: 1px solid var(--rule-2); }
+/* 设计复审 g1-B5：十二时辰里八格「凶」都填粉底，满屏粉红把三格「大吉」淹了——凶只留红字不填底，大凶照旧实底 */
+.app .zl-clock li[data-lv='凶'] { background: transparent; border-color: var(--rule); }
+.app .zl-clock li[data-lv='凶'] > em { color: var(--xiong); }

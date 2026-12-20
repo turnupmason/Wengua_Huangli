@@ -193,7 +193,7 @@ export default function XiufangTool() {
             <option value="">不看月份，只看全年</option>
             {MON.map((name, i) => {
               const s = yOk ? monthSpan(yNum, i + 1) : undefined;
-              return <option key={name} value={String(i + 1)}>{s ? `${spanDates(s, Number(form.y)).join('到')}（老书叫${name}）` : name}</option>;
+              return <option key={name} value={String(i + 1)}>{s ? `${name}（${[s.a, s.b].map((d) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`).join('到')}）` /* 设计复审 g5-A2：原来「2026年12月7日到2027年1月4日（老书叫…）」手机上截断，月名在前、日期写短 */ : name}</option>;
             })}
           </select>
         </label>
@@ -203,7 +203,7 @@ export default function XiufangTool() {
             {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </label></Bad>
-        {places.length > 0 && (
+        {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>)}

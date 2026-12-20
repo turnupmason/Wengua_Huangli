@@ -298,3 +298,26 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 .app .today-hours > .zl-whereline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
 @media (min-width: 1000px) { .app .alm-pick.is-folded { row-gap: 8px; } .app .alm-pick.is-folded > .pick-brief { margin-top: 2px; } }
 .app .alm-pick > .alm-couple { margin-top: 12px; }
+/* 走查 2026-12-20（设计复审 g2-A1）：右栏自己滚动时，底边截在半行字上像坏了——还有内容就在底部渐隐 40px，滚到底渐隐消失；
+   不支持滚动时间线的浏览器照旧（右栏有细滚动条） */
+@property --side-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes alm-side-fade { from, 96% { --side-fade: 40px; } to { --side-fade: 0px; } }
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1000px) {
+    .app .alm-page > .alm-side {
+      mask-image: linear-gradient(#000 calc(100% - var(--side-fade)), transparent);
+      animation: alm-side-fade linear both; animation-timeline: scroll(self);
+    }
+  }
+}
+/* 设计复审 g2-A5：整月没有好日子时，「最近是…」「看下个月」「看全年周末」原来各占一行、方角，和下面圆角「换成列表」两种样子；
+   改成和工具行同一种圆角按钮、在说明后面接着排，第一颗（最近的好日子）做主按钮 */
+.app .alm-cal > .alm-calnote.is-empty > button {
+  display: inline-flex; align-items: center; min-height: 40px; margin: 8px 8px 0 0; padding: 0 14px;
+  border: 1px solid var(--rule-2); border-radius: 999px; background: transparent; color: var(--mo);
+  font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
+}
+.app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--mo); background: var(--mo); color: var(--xuan); }
+@media (max-width: 680px) { .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; } }
+/* 设计复审 g2：没填「我家」时那句金色提示用了粗体，比事项名旁的按钮还抢眼——常规字重 */
+.app .alm-pick > .alm-jia:not([open]) > summary > span { font-weight: 400; }

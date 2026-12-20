@@ -163,7 +163,7 @@ export default function DonggongTool() {
         lead="选房子大门朝向，填当家人的生日（选填），看接下来三年里哪些月份适合动工起房、哪些月份不宜。"
         note="完整生日留在本机，查询时只提交朝向、兼向、起始年和出生年的干支。"
       >
-        {places.length > 0 && (
+        {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name, jian: '' })}>{p.name}</button>)}

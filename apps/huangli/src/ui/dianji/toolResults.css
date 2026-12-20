@@ -147,3 +147,25 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 合婚表单（推算 B2）：「家里长辈的情况」和别的折叠标题一样加粗；三个复选框间距一样 */
 .app .dj-tool .alm-elders > summary { font-weight: 700; }
 .app .dj-tool .alm-elders > label + label { margin-top: 16px; }
+/* 设计复审 g5-A1：上面一条只该管真正折到行首的括号；tidy 的不断行小段（.alm-nw，inline-block）开头的括号也被当成行首裁成半格，
+   「空亡(这一课)」「(老说法)」看着像半角——小段里一律不裁 */
+.dj-tool .alm-nw { text-spacing-trim: space-all; }
+
+/* ===== 设计复审 2026-12-20（g4、g5 共性） ===== */
+/* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
+.dj-tintro-more > summary, .dj-tintro-read summary { font-size: var(--fs-md); }
+.dj-tintro-h { font-size: var(--fs-sm); }
+/* 结论卡左边色条加在 14px 圆角上弯成月牙：改成卡内一道直的色条，上下离开圆角 */
+.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--jin); }
+.dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
+.dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }
+.dj-ans::before { content: ''; position: absolute; inset-block: 16px; inset-inline-start: -1px; width: 4px; border-radius: 0 3px 3px 0; background: var(--ans-bar); }
+/* 结论表左栏原来按各页最长标签定宽（60–120px 不等），换个工具值列就左右跳：各页一样宽；手机上标签在上、值在下 */
+@supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 6em minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .dj-ans-rows { display: block; }
+  .dj-ans-rows > div { display: block; padding: 10px 0; }
+  .dj-ans-rows dt { margin-bottom: 2px; font-size: var(--fs-sm); }
+}
+/* 表单卡标题紧贴第一个字段（8px），字段之间却隔 26px，标题像属于第一个字段 */
+.dj-tool .pro-card > h2.dj-h { margin-bottom: 18px; }

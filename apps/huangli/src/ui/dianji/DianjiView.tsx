@@ -651,7 +651,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
   if (!it)
     return (
       <details>
-        <summary>{tidy(["说明与出处 · ", CULTURE_LINE])}</summary>
+        <summary>{tidy(["说明与出处：", CULTURE_LINE])}</summary>
         <p>{tidy(text)}</p>
         <p>{tidy(["出处：", books.join('')])}</p>
       </details>

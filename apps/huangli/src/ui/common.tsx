@@ -1493,5 +1493,5 @@ export const hint = (t: string) => {
   if (end) for (let k = t.length - 1, d = 0; k >= 0; k--) if (t[k] === '）') d++; else if (t[k] === '（' && !--d) { i = k; break; }
   // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
   const rest = end ? t.slice(i + 1, -1) : t.slice(i + 1).replace('）', '');
-  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}`}>{tidy(rest)}</small></>;
+  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}${rest.length <= 3 ? ' is-inline' : '' /* 设计复审 g3-A1：「选填」这类两三个字的跟在标签同一行，同一排的标签不再一高一低 */}`}>{tidy(rest)}</small></>;
 };

@@ -281,3 +281,12 @@ div.pro-warn p { margin: 0; }
 }
 /* 一件件要排的事是各自一张卡，卡与卡之间留空（原来上下贴在一起） */
 .app .pro-page .pro-card + .pro-card { margin-top: 16px; }
+/* 设计复审 g3-A2：电脑上勾选框（家有孕妇、印在单子上……）跟着输入框排，夹进「从哪个月起、看几个月、抬头」那一排，经办人被挤到下一行——勾选框一律自成一行 */
+@media (min-width: 681px) { .app .pro-page .pro-form > .pro-check { grid-column: 1 / -1; } }
+/* 设计复审 g3：说明段末尾一两个字单独成行（「…里 / 取消勾选。」） */
+.app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { text-wrap: pretty; }
+/* 设计复审 g3：候选卡「看理由和留意」光一行小字，看不出能点——和别的折叠行一样带 ›，展开后转成向下 */
+.pro-cands .pro-why-fold > summary { list-style: none; gap: 6px; }
+.pro-cands .pro-why-fold > summary::-webkit-details-marker { display: none; }
+.pro-cands .pro-why-fold > summary::after { content: '›'; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.pro-cands .pro-why-fold[open] > summary::after { transform: rotate(90deg); }

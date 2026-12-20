@@ -1623,10 +1623,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <span className="alm-calnote-go"><button type="button" className="dj-inline" onClick={() => listRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>看候选 ↓</button></span>
               <button type="button" onClick={openYear}>{top ? '看全年可办的日子 ↓' : '看全年的好日子 ↓'}</button>
             </>}
-            {eventReady && (allGood.length > 0 || wkOnly) && <button type="button" aria-pressed={wkOnly} onClick={(e) => changeWeekend(!wkOnly, e.currentTarget)}>{wkOnly ? '✓ ' : ''}筛选{wkWord}候选</button>}
             <button type="button" className="pick-layout" aria-pressed={listView} onClick={() => setListView(!listView)}>{listView ? '换回月历' : '换成列表'}</button>
           </div>
-          {wkOnly && <small className="pick-tools-note">{tidy("只筛选推荐和候选日，月历仍显示整月。")}</small>}
           {least && (
             // 第四轮 F-66：先说整年的忌让这个月哪天都不好，再给相对最不坏的一天和时辰
             <p className="alm-why-note alm-least">
@@ -1702,6 +1700,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
                   <small data-three={early || dingDay || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub)}</small>
                   {listView && lv ? <span>{jie ? '节令' : lv}</span> : marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                  {/* 设计复审 g1-A4：免费选了事，月历上一个记号都没有，预告里说的那天也找不到——给预告里的那天盖同样的印 */}
+                  {marking && !member && !lv && !snap && !needKid && teaserData?.best?.date === c.date && <em className="seal" data-lv={teaserData.best.tier}>{teaserData.best.tier}</em>}
                 </button>
               );
             })}
@@ -1719,11 +1719,17 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   <span><em className="seal-key is-top">上吉</em>最好</span>
                   <span><em className="seal-key" data-lv="次吉">次吉</em>可以办</span>
                   <span><em className="seal-key" data-lv="平">平</em>可考虑</span>
-                  <span><em className="seal-x-key is-num" aria-hidden="true">15</em>凶（印灰）<small className="sr">：日期印成灰色</small></span>{/* 走查 2026-12-20：只写「凶」读成「15 天凶」 */}
+                  <span><em className="seal-x-key is-num" aria-hidden="true">15</em>凶（日期变灰）</span>{/* 走查 2026-12-20：只写「凶」读成「15 天凶」 */}
                   <span><em className="seal-x-key is-dx">✕</em>大凶</span>
                 </span>
                 {cells.some((c) => c.judged && c.date >= todayStr && !isGood(c.judged) && fixedDay(c.judged.cautions)) && <span><em className="seal-key" data-lv="平">节令</em>按节令照习俗当天办（点开看另外择日的等级）</span>}
                 {zhu && cells.some((c) => c.judged && c.date >= todayStr && jiaMove(c.judged)) && <span><i className="alm-mv-key"><b className="is-up">↑</b><b className="is-down">↓</b></i>因{jiaWord}的情况变好、变差的日子（点日子看原因）</span>}
+              </>
+            ) : marking ? (
+              <>
+                {/* 设计复审 g1-A4：免费选了事，月历不画黄道、百事忌的点，图例也不写 */}
+                {!snap && !needKid && teaserData?.best && <span><em className="seal-key" data-lv={teaserData.best.tier}>{teaserData.best.tier}</em>上面预告里说的那一天</span>}
+                <span><i className="sq-today" />今天</span>
               </>
             ) : (
               <>

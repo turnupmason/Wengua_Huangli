@@ -68,7 +68,7 @@ export default function AnzaoTool() {
         lead="选房子大门朝向，填女主人出生年份和安灶的年份，看古书说灶宜朝哪边、放在屋里哪一方，哪些日子安灶要避开女主人。"
         note="厨房格局、烟道水电按实际来；安灶的日子到「选日子 › 安灶」挑。"
       >
-        {places.length > 0 && (
+        {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>)}

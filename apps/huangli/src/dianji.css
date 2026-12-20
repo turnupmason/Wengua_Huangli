@@ -551,3 +551,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-jump button { border-radius: 999px; }
 /* 电脑上分类按钮会折行，不是左右滑：去掉手机用的右端渐隐（原来第一行最后一颗「奇门」被淡成灰色，像不能点） */
 @media (min-width: 681px) { .app .dj-jump { -webkit-mask-image: none; mask-image: none; padding-right: 0; } }
+/* 设计复审 g4-A1：上面一条被 redesign.css 的 .app .pro-back.dj-more-books 压过，电脑上露出「展开其余 0 部」「-1 部」 */
+@media (min-width: 681px) { .app .pro-back.dj-more-books.is-narrow-only { display: none; } }
+/* 设计复审 g4-A2：同一行书卡等高后，内容少的卡把多出的高度摊到各行之间，作者行悬在中间——内容一律靠上 */
+.dj-books a { align-content: start; }

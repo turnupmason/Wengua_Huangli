@@ -994,3 +994,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 }
 /* 走查 2026-12-20：没套站内样式的链接（如「书目里没有这本书。回典籍」）不再是浏览器默认的蓝紫色；零特指度，不压任何已有样式 */
 :where(.app a:not([class])) { color: inherit; text-underline-offset: 3px; }
+/* 设计复审 g1-A1：「今天不冲家里人；……」粗体结论后面紧接一句小字太岁、再接一颗按钮，一段里三种字号，行距忽大忽小、「丈夫」被拆两行——
+   结论一行；太岁、胎神另起一行小字；「改我家 ›」跟在最后 */
+.app .leaf-chong-top small.leaf-taisui { display: block; margin: 6px 0 0; line-height: 1.55; }
+.app .leaf-chong-top small.leaf-taisui + small.leaf-taisui { margin-top: 2px; }
+.app .leaf-chong-top button.leaf-chong-edit { margin: 2px 0 -6px; padding-inline: 0; }
