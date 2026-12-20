@@ -103,8 +103,9 @@ export default function ShendanTool() {
           <span id="sd-common">常查的神</span>
           {COMMON.map((n) => <button key={n} type="button" onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
         </div>
-        <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
+        {/* 设计复审 g5：用不上的不摆出来——名字框只在「找神佛」时出现；日期说明只说当前这一种 */}
+        <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>{form.mode === 'month' ? '选那个月里的任一天。' : '选那一年里的任一天。'}</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        {form.mode === 'name' && <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} placeholder="如 观音、关圣、土地" onChange={(e) => set({ name: e.target.value })} /></label></Bad>}
       </Form>
       <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>

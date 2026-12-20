@@ -176,12 +176,13 @@ export default function DonggongTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <label>门有没有偏一点（兼向，选填）<Hint>{`${JIAN_HINT}只有大门正朝东北、东南、西南、西北时才要选。`}</Hint>
-          <select value={jians ? form.jian : ''} disabled={!jians} onChange={(e) => set({ jian: e.target.value })}>
-            <option value="">{jians ? '不兼，或不知道' : form.shan ? '这个朝向不用选' : '先选大门朝向'}</option>
-            {(jians ?? []).map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir)}（坐{form.shan}兼{j[1]}）</option>)}
+        {/* 设计复审 g5：只有大门正朝东北、东南、西南、西北时才问兼向，别的朝向不摆灰框 */}
+        {jians && <label>门有没有偏一点（兼向，选填）<Hint>{JIAN_HINT}</Hint>
+          <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
+            <option value="">不兼，或不知道</option>
+            {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir)}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
-        </label>
+        </label>}
         <Bad at={at('birth')}><label>当家人的生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
       </Form>

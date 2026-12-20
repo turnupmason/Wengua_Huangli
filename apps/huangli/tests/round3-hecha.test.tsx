@@ -6,7 +6,6 @@ import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { BirthInput } from '../src/ui/JiaCard';
 import Tools from '../src/ui/dianji/Tools';
-import { whole } from './whole';
 
 // 合婚用的机读表直接读仓库 docs/
 vi.mock('../src/services/knowledge', async (orig) => ({

@@ -121,10 +121,11 @@ export default function BenmingTool() {
           </p>
         )}
         <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
-        <Bad at={at('byear')}><label>只知道出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
-          <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} disabled={!!form.birth} placeholder={form.birth ? '已填生日，不用填' : '如 1985'} value={form.birth ? '' : form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
-          {!form.birth && <small className="alm-jia-small alm-zhdate">{tidy(gzNow ? `即 ${gzNow}年，${shu(gzNow)}` : ' ')}</small> /* 推算 B7：填了生日不留空行 */}
-        </label></Bad>
+        {/* 设计复审 g5：填了生日就不再摆「只知道出生年」 */}
+        {!form.birth && <Bad at={at('byear')}><label>只知道出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
+          <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} placeholder="如 1985" value={form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
+          <small className="alm-jia-small alm-zhdate">{tidy(gzNow ? `即 ${gzNow}年，${shu(gzNow)}` : ' ')}</small>
+        </label></Bad>}
         <label>性别（排值年星用）
           <select value={form.sex} onChange={(e) => set({ sex: e.target.value as F['sex'] })}>
             <option value="">不选</option>

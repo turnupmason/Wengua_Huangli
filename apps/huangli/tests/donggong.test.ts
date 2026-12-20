@@ -96,7 +96,7 @@ describe('哪年哪月动工页面', () => {
     HTMLElement.prototype.scrollIntoView = vi.fn(); // jsdom 没有，结果出来时工具会滚到结果
     render(createElement(DonggongTool));
     fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '子' } });
-    expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(true); // 兼向一直在，不适用时灰掉（选了不跳版）
+    expect(screen.queryByLabelText(/兼向/)).toBeNull(); // 设计复审 g5：正朝向不问兼向，不摆灰框
     fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '乾' } });
     fireEvent.change(screen.getByLabelText(/兼向/), { target: { value: '兼亥巳' } });
     fireEvent.change(screen.getByLabelText(/当家人的生日/), { target: { value: '1981-06-01' } });
