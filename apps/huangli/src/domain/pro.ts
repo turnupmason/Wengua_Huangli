@@ -134,7 +134,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'sangshi',
     label: '丧事日课',
     items: [
-      { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '与「选日子」里的「成服戴孝」挑法相同：按离今天近的排；填了过世的人生日，冲过世的人生肖的只提醒。这几个月没有好日子的，另列一定要这个月办时相对最不坏的一天。' },
+      { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '成服照礼办：旧礼在大殓以后，一般是过世后第三天（过世当天算第一天）；《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。这里从第三天（已过了就从今天）起列 5 天，按日子先后，等级照通书成服吉日表写，供参考；没填过世的日子从今天起列。' },
       { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '与「选日子」里的「出殡」挑法相同：按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
       { id: 'anzang', label: '安葬（下葬）', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '与建房安葬日课的「安葬」挑法相同：候选依《安葬吉日》等古书合看；选了坟的坐山，按坐山筛；填了过世的人生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
@@ -383,7 +383,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
       const j0 = it.ruleEvent ? judgedOf(it.id, ch.date!) : null;
       // 1.26.0（D-0022 第 1 点，G-42）：定在交节以前的时辰，等级与理由按上个月这天写
       const j = j0 && byHour(j0, ch.date!, ch.hour);
-      const buyi = buyiOn(c, ch, j);
+      const buyi = !(liChengfu(c, it.id) && !ch.custom) && buyiOn(c, ch, j); // 第九轮：成服照礼排的，不印「另有不宜」
       return {
         itemId: it.id,
         label: it.label,
@@ -436,6 +436,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
 /** 第七轮 R14（u2）：自定的日子不是吉日，或是「这件事的时段里没有能用的时辰、最多算平」的日子（noHourDay）：理由默认留空、「此日另有不宜」默认勾，平、凶一样。 */
 const oddDay = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) => !isGood(j) || noHourDay({ cautions: j.cautions ?? [] });
 export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'reasons' | 'zonghe' | 'ganzhi' | 'date'> & Partial<Pick<AlmanacJudgedData, 'ji' | 'cautions'>>) | null): string[] {
+  if (j && !ch.custom && liChengfu(c, itemId) && !isGood(j)) return [CHENGFU_LI]; // 第九轮：成服照礼排的日子
   if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || oddDay(j)))) return [];
   // 第六轮 G-16：这天没有能用的时辰（或定的时辰在交节以前、交节以后才能用）的，不列好处
   if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有\S+以后能用：/.test(x) && (!proTime(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
@@ -1008,6 +1009,21 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   const own = ding ? { date: ding, label: `满月逢丁前移一天（${mdy(ding, c.from)}）` } : bb && (itemId === 'manyue' || itemId === 'titai') ? { date: bb.manyue, label: `满月（${mdy(bb.manyue, c.from)}）` } : bb && itemId === 'bairi' ? { date: bb.bairi, label: `百日（${mdy(bb.bairi, c.from)}）` } : null;
   return own && (!prev || own.date > prev.date) ? { ...own, strict: false } : prev;
 }
+/**
+ * 丧事日课的成服照礼排（第九轮 w6、v15 等 13 人：按成服吉日表挑，12 月一天都没有，排到三七，出殡被拖到五七）：
+ * 《协纪》卷三十五「入殓、成服各有礼制，不问阴阳」，旧礼一般过世后第三天（过世当天算第一天，同做七）。
+ * 候选从第三天（已过了就从今天）起连列 CHENGFU_SPAN 天，按日子先后，等级照写不当门槛；没填过世的日子从今天起。不改任何一天的等级。
+ */
+export const CHENGFU_SPAN = 5;
+export const liChengfu = (c: Pick<Commission, 'type'>, itemId: string) => c.type === 'sangshi' && itemId === 'chengfu';
+export function chengfuSpan(c: Pick<Commission, 'type' | 'death'>, itemId: string, today: string): { from: string; to: string; third?: string } | null {
+  if (!liChengfu(c, itemId)) return null;
+  const third = c.death ? plusDays(c.death, 2) : undefined;
+  const from = third && third > today ? third : today;
+  return { from, to: plusDays(from, CHENGFU_SPAN - 1), ...(third ? { third } : {}) };
+}
+/** 成服照礼定的日子不是吉日时，单子上的理由（不印「另有不宜」）。 */
+export const CHENGFU_LI = '成服照礼在大殓以后办，一般是过世后第三天；官修《协纪辨方书》说「不问阴阳」';
 /** 这一天在不在下限之后（已定的那天另算）。 */
 export const afterBound = (date: string, b?: { date: string; strict: boolean }) => !b || date > b.date || (!b.strict && date === b.date);
 /** 宝宝日课最多看到满月、百日后几天（D-0023 第 15 点）。 */
