@@ -13,6 +13,8 @@ DATA = os.path.join(ROOT, 'docs/sources/data')
 TAGS = '版心 封面 空白 集 卷 署 部 題 等 占 解 例 注 法 咒 符 圖 目 文 核'.split()
 # 扫描时重拍的半叶：整页与前面某页逐字相同，只留在逐页录文里，不再分条（值为与之相同的页）
 DUP = {'v29p061': 'v29p059'}
+# 疑缺叶：这一页之前少了一叶，页首那段的题在缺叶里（叶码十九跳到廿一）
+GAP_BEFORE = {'v12p040'}
 BODY = {'等', '占', '解', '例', '注', '法', '咒', '符', '圖', '文'}
 
 
@@ -67,6 +69,9 @@ def main():
             last = None  # 下一页开头接续的半句（缺叶之后）没有题，也不接到重拍页上
             state['gap'] = True
             continue
+        if where in GAP_BEFORE:
+            last = None
+            state['gap'] = True
         for i, (tag, cont, text) in enumerate(pg['segs']):
             if i > 1:
                 state['gap'] = False
@@ -97,11 +102,11 @@ def main():
                 last = None
                 continue
             if tag == '題' and not (cont and last):
-                last = {'id': f'{where}-{len([e for e in entries if e["pages"][0] == where]) + 1}', 'ji': state['ji'], 'juan': state['juan'],
+                last = {'id': f'{where}-{len([e for e in entries if e["pages"][0] == where and not e["id"].endswith("-0")]) + 1}', 'ji': state['ji'], 'juan': state['juan'],
                         'bu': state['bu'], 'lei': state['lei'], 'title': text, 'deng': '', 'parts': [], 'pages': [where]}
                 entries.append(last)
                 continue
-            if last is None and cont and tag in ('占', '解', '例') and state.get('gap'):
+            if last is None and (cont or where in GAP_BEFORE) and tag in ('占', '解', '例') and state.get('gap'):
                 # 缺叶之后接续的半段：题在缺叶里，另立一条，题记作「（题在缺叶）」
                 last = {'id': f'{where}-0', 'ji': state['ji'], 'juan': state['juan'], 'bu': state['bu'], 'lei': state['lei'],
                         'title': '（题在缺叶）', 'deng': '', 'parts': [], 'pages': [where]}

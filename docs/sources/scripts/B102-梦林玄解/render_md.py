@@ -86,7 +86,8 @@ def main():
         elif tag == '注':
             L.append(f'（{text}）')
         elif tag in ('符', '圖'):
-            L.append(f'〔{text}〕')
+            # 符图是录文时对图形的描述（不是原书文字）；「上框」一类说法改成读者看得懂的「上方框内」
+            L.append('〔' + re.sub(r'([上下])框', r'\1方的框', text) + '〕')
         elif tag == '目':
             L.append(f'- {text}')
         else:  # 解、文、法、署
