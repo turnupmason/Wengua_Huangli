@@ -51,7 +51,7 @@ export const TOOLS = [
   { id: 'chuxing', group: 'ri', label: '出行看日子', text: '选出门的日子（可加出发时刻和方向），看老黄历说这天出门好不好、往哪边走更顺、几点出发好', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么摆、拜堂避开哪里', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
   { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按学生（自己或孩子）的生日，看书桌放在家里哪一边好、哪些日子和时辰有好兆头；填了考试日子，说那天好不好', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
-  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看唐代《宿曜经》里你的本命星宿，某一天对你宜做什么、不宜做什么，两个人合不合得来', books: ['《宿曜经》', '《选择》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看唐代《宿曜经》里你的本命星宿，某一天对你宜做什么、不宜做什么，两个人合不合得来', books: ['《宿曜经》', '《选择》（古今图书集成本）'] },
   { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」、犯了怎么办', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '按大门朝向和年份，看灶口朝哪边、灶放在屋里哪一方好（平面图标出宜、不宜），哪些日子安灶要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
   { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
@@ -631,22 +631,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
 /** 工具页顶上的介绍卡：用途一句常显；怎么用、得到什么常显；结果里的词点开看。没写介绍的退回原来的一段说明。 */
 function ToolIntroCard({ id, text, books }: { id: string; text: string; books: readonly string[] }) {
   const it = INTROS[id];
-  // 第一次打开这一项：「怎么用、能得到什么」展开；以后默认收起，点开再看（手机上介绍卡不占满一屏）
-  const key = `huangli.intro.${id}`;
-  const [first] = useState(() => {
-    try {
-      return localStorage.getItem(key) !== '1';
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, '1');
-    } catch {
-      /* 隐私模式存不了：每次都展开 */
-    }
-  }, [key]);
+  // 第九轮 T7（ios17-8）：「怎么用、能得到什么」一律默认收起（原来第一次打开这一项展开，iOS 上每次都是第一次，首屏看不到输入框）
   if (!it)
     return (
       <details>
@@ -658,7 +643,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
   return (
     <section className="dj-tintro" aria-label="这一项怎么用">
       <p className="dj-tintro-use">{tidy(it.use)}</p>
-      <details className="dj-tintro-more" open={first}>
+      <details className="dj-tintro-more">
       <summary>{tidy("怎么用、能得到什么")}</summary>
       <div className="dj-tintro-cols">
         <div>

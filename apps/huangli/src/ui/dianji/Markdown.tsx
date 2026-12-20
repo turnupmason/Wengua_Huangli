@@ -178,6 +178,8 @@ function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactN
 /** 按月排的吉日干支表（首列是正月、二月……）：表上先说一句怎么读（第六轮 J-04 x4：《象吉通书·开张店肆》满屏干支看不懂）。 */
 export const isMonthGzTable = (rows: string[][]) => rows.some((r) => /^(正|[二三四五六七八九十]|十一|十二|冬|腊)月$/.test(r[0] ?? '')) && rows.some((r) => r.slice(1).some((c) => GZ_CELL.test(c)));
 
+/** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）。 */
+const OPEN_BATCH = 10;
 /** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
 function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
   const [all, setAll] = useState(hit);
@@ -539,7 +541,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
         {fold && (
           <p className="dj-fold-all">
             全篇 {secs.length} 节
-            <button type="button" onClick={() => setOpen(new Set(allOpen ? [] : secs))}>{allOpen ? '全部收起' : '全部展开'}</button>
+            {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
+            <button type="button" onClick={() => setOpen(new Set(allOpen ? [] : [...open, ...secs.filter((x) => !open.has(x)).slice(0, OPEN_BATCH)]))}>{allOpen ? '全部收起' : secs.length - open.size > OPEN_BATCH ? `再展开 ${OPEN_BATCH} 节（还有 ${secs.length - open.size} 节）` : '全部展开'}</button>
           </p>
         )}
         {fold

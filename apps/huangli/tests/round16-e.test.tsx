@@ -52,7 +52,7 @@ describe('E-01～E-04 搜一件事', () => {
       expect(ids(q)[0], q).toBe(id);
       expect(searchEvents(q).none, q).toBeUndefined();
     }
-    expect(note('美睫')).toMatch(/古书里没有「美睫」，按「理发剃头」看/);
+    expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发剃头」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
     expect(searchEvents('生BB').none).toMatch(/听医生安排/);
     expect(searchEvents('去世').hits).toEqual([]); // 去世不当出行
   });
@@ -164,7 +164,7 @@ describe('E-12～E-22 推算、起名', () => {
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
-    expect(t).toMatch(/!isGood\(j\) && <small>\{tidy\("这天不宜办这件事，不得不这天办时参考"\)\}<\/small>/);
+    expect(t).toMatch(/!isGood\(j\) \? <small>\{tidy\("这天不宜办这件事，不得不这天办时参考"\)\}<\/small>/); // 第九轮 T6：好的日子另注最好的时辰
     expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费试用列前三名/);
   });
   it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {
@@ -231,7 +231,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-11');
     expect(hehunWhen(r.plan, { days: [{ date: '2027-06-16', tier: '次吉' }], flat: [] })).toEqual(['宜婚的日子（选日子 › 婚嫁里最近的）：2027年6月16日（次吉）']);
     expect(hehunWhen(r.plan).some((x) => x.startsWith(HUN_BEST))).toBe(true); // 取不到时给书里的月份
-    expect(hehunWhen(r.plan)[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/); // 第八轮三 H1：先说最近能办的
+    expect(hehunWhen(r.plan)[0]).toMatch(/^按《八字合婚》女方生肖的大利月（未一天天核对）：2027年/); // 第九轮 T5（k11-B2）：大利月不再跳过婚凶年，2027 年就有
   });
   it('E-27：论日、论年页顶不印「不作医疗建议」', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).not.toMatch(/t\.id === 'riqi' \|\| t\.id === 'nianjing' \? 'yunqi'/);
