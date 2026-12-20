@@ -22,8 +22,8 @@ describe('婚嫁生肖框（B-01、B-02、B-33）', () => {
   it('以新娘为主：名字仍对男方、女方，不对调', () => {
     putSets([ajie]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
-    expect(screen.getByText('阿杰（男方）生肖')).toBeTruthy();
-    expect(screen.getByText('小唐（女方）生肖')).toBeTruthy();
+    expect(screen.getByText('阿杰的生肖')).toBeTruthy();
+    expect(screen.getByText('小唐的生肖')).toBeTruthy();
     expect((screen.getByLabelText('男方生肖') as HTMLSelectElement).value).toBe('午');
     expect((screen.getByLabelText('女方生肖') as HTMLSelectElement).value).toBe('巳');
   });

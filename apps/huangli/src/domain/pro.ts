@@ -316,9 +316,9 @@ export interface Commission {
 const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
 export const shanText = (s: Shan) => `坐${s.shan}山${s.jian ? `（${s.jian}）` : ''}`;
 // 只知一方的写明只按这一方算（第五轮 G-14）
-/** 单子上的新人生肖。第七轮 R3（k21）：男方在前，和选日子、委托资料栏位同一顺序。 */
+/** 单子上的新人生肖。第七轮 R3（k21）：新郎在前，和选日子、委托资料栏位同一顺序。第九轮 K1：按身份叫新郎、新娘，和单子正文同一叫法（原「男方属…女方属…」）。 */
 export const coupleText = (c: Couple) =>
-  [c.groom && `男方属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ''}`, c.bride && `女方属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ''}`].filter(Boolean).join('，') + (!c.bride !== !c.groom ? `（只按${c.bride ? '女方' : '男方'}算）` : '');
+  [c.groom && `新郎属${animal(c.groom)}${c.groomGz ? `（${c.groomGz}年生）` : ''}`, c.bride && `新娘属${animal(c.bride)}${c.brideGz ? `（${c.brideGz}年生）` : ''}`].filter(Boolean).join('，') + (!c.bride !== !c.groom ? `（只按${c.bride ? '新娘' : '新郎'}算）` : '');
 /** 发给服务器的新人生肖：只知一方的只发这一方（空串不发；第五轮 G-14、G-22，同选日子）；一方都没选为 null。 */
 export const coupleOf = (c?: Couple | null): Couple | null =>
   c && (c.bride || c.groom) ? { ...c, bride: c.bride || undefined, groom: c.groom || undefined, brideGz: (c.bride && c.brideGz) || undefined, groomGz: (c.groom && c.groomGz) || undefined } : null;
@@ -1551,7 +1551,7 @@ export const HUN_MONTH_RE = /^这个月（节气月\S+?月）对\S+?不利，降
  * 不说「说到的 3 部古书都说可以」紧接「《玉匣记》说不宜」，合成一句；「不利」里同一条不再列。
  */
 export const yxjMonthOnly = (d: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => d.level === '忌' && !!d.zonghe?.yes.some((n) => n.includes('玉匣记')) && (d.zonghe?.why ?? []).some((w) => HUN_MONTH_RE.test(w));
-export const yxjMonthLine = (ji: string[]) => `其中《玉匣记》另按女方生肖说：${ji.map((x) => x.replace(/^按女方生肖，/, '')).join('；')}，已降一等`;
+export const yxjMonthLine = (ji: string[]) => `其中《玉匣记》另按新娘的生肖说：${ji.map((x) => x.replace(/^按女方生肖，/, '')).join('；')}，已降一等`;
 /**
  * 候选少时「因……降过一等」说实际的原因（第七轮 x10、k1：婚嫁降等是因这个月对公婆不利，不是「对新人不利」）。
  * who：说不出具体原因时（坐山、生年的不利）用的人。没有降过等的给空。

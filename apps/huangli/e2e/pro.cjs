@@ -167,7 +167,7 @@ async function freePro(page, ctx) {
   assert(/&print=client&v=1$/.test(await hash(page)), `打印预览地址：${await hash(page)}`);
   const sheet = await page.textContent('.print-sheet');
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
-  assert(!sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
+  assert(!sheet.includes('新娘属') && !sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /年月日：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「年月日」，到日为止）');
   // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
   // 第八轮 K13-4、R12：和今日页同一套正冲名单（两个干支），九十岁以上不列

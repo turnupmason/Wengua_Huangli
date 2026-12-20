@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { sayLite } from '../domain/say';
+import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
@@ -12,7 +12,12 @@ const OPEN = /^[（「『《〈【(]$/u;
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
 export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
-const say1 = (t: string) => sayLite(pageCut ? pageCut(t) : t);
+/** 这一页两位的叫法（第九轮 K1：婚嫁按「我家」名字，没填或替别人看叫新郎、新娘；别的事按「我家」称呼）：在 sayLite 之后换，say 写死的「和新娘的出生年」也换得到。同 pageCut，PickView 设、卸载时清。 */
+let pageWho: WhoWords | undefined;
+export const setPageWho = (w: WhoWords | undefined) => { pageWho = w; };
+const say1 = (t: string) => whoSay(sayLite(pageCut ? pageCut(t) : t), pageWho);
+/** 不经 tidy 直接放进页面的整句（最吉卡）也过同一道：sayLite＋这一页的缩写和叫法。 */
+export const sayPage = say1;
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）

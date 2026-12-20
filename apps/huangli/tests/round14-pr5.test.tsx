@@ -159,7 +159,7 @@ describe('P6 文字', () => {
   it('k4：《玉匣记》名单说可以、只因行嫁月降等的，不说「《玉匣记》说不宜」', () => {
     const j = eventMonth('2027-01', 'jiaqu', { bride: '未', groom: '卯' }).days.find((d) => d.date === '2027-01-23')!;
     expect(yxjMonthOnly(j)).toBe(true);
-    expect(yxjMonthLine(['按女方生肖，十二月出嫁对新娘本人不利'])).toBe('其中《玉匣记》另按女方生肖说：十二月出嫁对新娘本人不利，已降一等');
+    expect(yxjMonthLine(['按女方生肖，十二月出嫁对新娘本人不利'])).toBe('其中《玉匣记》另按新娘的生肖说：十二月出嫁对新娘本人不利，已降一等');
     expect(j.zonghe!.why.some((w) => HUN_MONTH_RE.test(w))).toBe(true);
   });
   it('k4：同生肖几个人的「既六合又相破」合成一句、读得通', () => {

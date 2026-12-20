@@ -17,9 +17,9 @@ describe('R2（k22 m5）：冲宅主（主事人）一张卡一种说法', () =>
 
 describe('R3（k21）：婚嫁日课新人栏位、单子与选日子同一顺序（男方在前）', () => {
   it('单子上男方在前；只知一方照写', () => {
-    expect(coupleText({ bride: '卯', groom: '辰' })).toBe('男方属龙，女方属兔');
-    expect(coupleText({ bride: '卯', groom: '辰', brideGz: '己卯', groomGz: '庚辰' })).toBe('男方属龙（庚辰年生），女方属兔（己卯年生）');
-    expect(coupleText({ bride: '', groom: '辰' })).toBe('男方属龙（只按男方算）');
+    expect(coupleText({ bride: '卯', groom: '辰' })).toBe('新郎属龙，新娘属兔');
+    expect(coupleText({ bride: '卯', groom: '辰', brideGz: '己卯', groomGz: '庚辰' })).toBe('新郎属龙（庚辰年生），新娘属兔（己卯年生）');
+    expect(coupleText({ bride: '', groom: '辰' })).toBe('新郎属龙（只按新郎算）');
   });
   it('委托资料栏位男方在前（选日子是「男方生肖、女方生肖」）；定稿前摆出新人生肖供核对', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');

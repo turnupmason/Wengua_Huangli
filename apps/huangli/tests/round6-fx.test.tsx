@@ -241,7 +241,7 @@ describe('落地页（E 区）', () => {
   });
   it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
     open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5&v=%E6%AC%A1%E5%90%89&h=mt&s=abc', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' });
-    expect(await screen.findByText(whole(/这是分享的人按男方属猪、女方属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按新郎属猪、新娘属牛算的（不看房子朝向）；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
     expect(screen.getByText(whole(`要留意：${sayLite(HEED_CODE.mt)}`))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
   });

@@ -176,7 +176,7 @@ for picture in [img, compressed]:
       return t;
     };
     const a = await copied([{ name: '我们俩', engaged: true, birth: '1998-05-20', nvBirth: '2000-08-16', nanName: '阿哲', nvName: '小雨', lead: '丈夫', noHouse: true }], '/#/pick?e=dinghun&m=2027-02&d=2027-02-08');
-    assert(/男方属虎，女方属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
+    assert(/新郎属虎，新娘属龙/.test(a) && !/我们俩|阿哲|小雨/.test(a), '订婚分享不带「我家」套名（E-10）');
     const b = await copied([{ name: '我们家', birth: '1988-05-20', nvBirth: '1990-08-12', nanName: '张磊', nvName: '小芳', lead: '丈夫', shan: '子' }], '/#/pick?e=anzang&m=2026-12&d=2026-12-12', { 'huangli.wang': '1955-02-10', 'huangli.fen': '子' });
     assert(!/房子朝向|和我家的配合|填了过世的人的生日|家里的情况/.test(b), '安葬分享不说房子朝向、「和我家的配合」、操作说明（新发现 1、2）');
     const c = await copied([{ name: '我', single: true, sex: '男', birth: '1994-03-01', noHouse: true }], '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');

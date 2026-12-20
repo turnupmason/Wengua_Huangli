@@ -242,9 +242,9 @@ describe('T2、T3、T6、T7 显示层说法', () => {
   it('T7.7 考试页不提做寿材、修生基的讲究', () => {
     expect(src('ui/common.tsx')).toContain("const offTopic = (x: string) => !!skip && LIVING_LABELS.has(x) && !LIVING_LABELS.has(skip);");
   });
-  it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘', () => {
+  it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘（第九轮 K1 起由 tidy 的 pageWho 统一换，女方、男方也换）', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toContain("COUPLE_EVENTS.has(event) && ownCouple && jia.engaged ? jiaNames(jia) : ['新郎', '新娘']");
+    expect(s).toContain("COUPLE_EVENTS.has(event) && ownCouple && jia.engaged && (n[0] !== '新郎' || n[1] !== '新娘') ? { 男: n[0], 女: n[1], named: true } : COUPLE_WHO");
   });
   it('T11 简体农历月叫冬月、腊月（小六壬、神诞），繁体另由 fanti 换', () => {
     expect(MON_CN.slice(10)).toEqual(['冬', '腊']);
