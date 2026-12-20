@@ -534,17 +534,25 @@ async function postFree<T>(path: string, body: object): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function post<T>(body: object): Promise<T> {
-  const auth = await tokenProvider();
-  const res = await fetchAgain(`${apiBase()}/api/almanac`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 401) throw new AlmanacLocked('sign-in');
-  if (res.status === 403) throw new AlmanacLocked('member');
-  if (!res.ok) throw await failOf(res);
-  return (await res.json()) as T;
+async function post<T>(body: { kind: string; [key: string]: unknown }): Promise<T> {
+  const read = async (signal?: AbortSignal) => {
+    const auth = await tokenProvider();
+    if (signal?.aborted) throw new Error('calendar timeout');
+    const res = await fetchAgain(`${apiBase()}/api/almanac`, {
+      method: 'POST', ...(signal ? { signal } : {}),
+      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 401) throw new AlmanacLocked('sign-in');
+    if (res.status === 403) throw new AlmanacLocked('member');
+    if (!res.ok) throw await failOf(res);
+    return (await res.json()) as T;
+  };
+  // 会员选日的共享查询也要覆盖取令牌、响应头和 JSON 正文；超时后 once 会释放相同查询。
+  // 年表计算较慢，留更长时间；分享签名和其他工具保持原有请求策略。
+  if (body.kind === 'year') return boundedRead(20000, read);
+  if (['event', 'basis', 'leaf'].includes(body.kind)) return boundedRead(15000, read);
+  return read();
 }
 
 

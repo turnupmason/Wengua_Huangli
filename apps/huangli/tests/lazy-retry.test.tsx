@@ -34,3 +34,37 @@ it('联网时单个分包请求失败，点重试先重取分包并保留日期'
     spy.mockRestore();
   }
 });
+
+it('还在预取时进入页面只请求一次，分包到达就显示最新日期', async () => {
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  const load = vi.fn(async () => {
+    await gate;
+    return ({ day }: { day: string }) => <p>选中 {day}</p>;
+  });
+  const Page = lazyRetry(load, '选日子');
+  const pending = Page.preload();
+  const view = render(<Page day="初一" />);
+  expect(screen.getByRole('status').textContent).toContain('选日子');
+  view.rerender(<Page day="初二" />);
+  await act(async () => { finish(); await pending; });
+  expect(screen.getByText('选中 初二')).toBeTruthy();
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
+it('预取失败不影响首次进入，关闭页面后迟到的错误不刷新其他栏目', async () => {
+  let fail!: () => void;
+  let calls = 0;
+  const Page = lazyRetry(async () => {
+    if (++calls === 1) throw Error('preload');
+    if (calls === 2) await new Promise<void>((_, reject) => { fail = () => reject(Error('later')); });
+    return () => <p>已重新打开</p>;
+  });
+  await Page.preload();
+  const view = render(<Page />);
+  view.unmount();
+  await act(async () => { fail(); });
+  render(<Page />);
+  expect(await screen.findByText('已重新打开')).toBeTruthy();
+  expect(calls).toBe(3);
+});

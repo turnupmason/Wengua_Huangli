@@ -22,12 +22,12 @@ import { DayDetail } from './dayDetailChunk';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
-const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
-const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
-const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
+const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
+const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView), '选日子');
+const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
-// 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
+// 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
 export async function prepareFirstPage() {
   if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
@@ -58,9 +58,9 @@ function preparePick() {
   });
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
-const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
+const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
-const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
+const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 

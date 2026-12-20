@@ -11,8 +11,10 @@ import { tidy } from './tidy';
 import { backIntoView } from './motion';
 import { createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hint } from './common';
+import { shiftDay } from '../services/pickArgs';
+import { EmptyJiaHint } from './EmptyJiaHint';
 import { isNative } from '../services/native';
-import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
+import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, isSelfSet, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 
@@ -120,8 +122,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): st
     .join('；');
 }
 
-/** 按事选日要用的是否已填（D-0021 第 21 点起没填也能先看通用结论，这里只决定要不要提示「填了更准」）。house：这件事要不要看房子；只看人的事传 false，只要生日。 */
-export const jiaReady = (j: Jia, house = true) => !!leadBirth(j) && (!house || !!j.shan || !!j.noHouse);
+export { jiaReady } from '../services/jia';
 
 const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
@@ -142,7 +143,8 @@ export const ZhDate = ({ value, id, extra }: { value?: string; id?: string; extr
 /** 预产期最晚填到一年后。 */
 /** 有资料时第一次画出来就展开；之后开合由用户（原来 open 绑在资料上：删掉最后一个孩子，整段在手指下收起）。 */
 const openOnce = (on: boolean) => (el: HTMLDetailsElement | null) => { if (el && on && !el.dataset.seen) el.open = true; if (el) el.dataset.seen = '1'; };
-const dueMax = (today: string) => `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
+// 按本机日历校验生日，和 jiaDue 一致。闰日的下一年没有 2 月 29 日。
+const dueMax = (today: string) => `${Number(today.slice(0, 4)) + 1}${today.endsWith('-02-29') ? '-02-28' : today.slice(4)}`;
 function DueInput({ kids, today, onAdd }: { kids: { name: string; birth: string }[]; today: string; onAdd: (v: string) => void }) {
   const [bad, setBad] = useState(false);
   const due = kids.find((k) => k.birth > today);
@@ -152,8 +154,8 @@ function DueInput({ kids, today, onAdd }: { kids: { name: string; birth: string 
     <label className="alm-jia-small">
       <span>{tidy('预产期（选填，填了记在上面「孩子」里）')}</span>
       {/* 2026-12-14：最晚一年后；失焦才记（日期框逐位输入时，日填到第一位就已是合法日期，曾提前存下） */}
-      <input type="date" aria-label="预产期" min={today} max={dueMax(today)} onChange={(e) => { const v = e.target.value; setBad(!!v && (v <= today || v > dueMax(today))); }} onBlur={(e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v > today && v <= dueMax(today)) onAdd(v); }} />
-      {bad && <small>{tidy([' ', tidy('预产期要在今天到一年后之间；已出生的，在上面「孩子」里填生日。')])}</small>}
+      <input type="date" aria-label="预产期" min={shiftDay(today, 1)} max={dueMax(today)} onChange={(e) => { const v = e.target.value; setBad(!!v && (v <= today || v > dueMax(today))); }} onBlur={(e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v > today && v <= dueMax(today)) onAdd(v); }} />
+      {bad && <small>{tidy([' ', tidy('预产期要在明天到一年后之间；已出生的，在上面「孩子」里填生日。')])}</small>}
     </label>
   );
 }
@@ -439,7 +441,7 @@ export const newSetSay = (name: string) => `「${name}」按当地时间排时�
  */
 /** need 'kid'：这件事只看孩子，填孩子的生日就行（第四轮 B-08）。event：摘要按这件事选的那一处写；fold：这件事不看房子，房子那一段收起来（B-14）。 */
 /** lite：今日页「填生日，看冲不冲你」打开的（第六轮 B-03）：还没有资料时先只露生日（一个人还有性别），其余收起。 */
-export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { deferForm?: boolean; need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
+export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOpen, restoreFocus }: { initialOpen?: boolean; restoreFocus?: boolean; deferForm?: boolean; need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
   const [jia, save] = useJia();
   const [store, update, memoryOnly] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
@@ -459,11 +461,20 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
   const [saved, setSaved] = useState(false);
   const ref = useRef<HTMLDetailsElement>(null);
   // fix16 D-10：卡片展开时下面已有「＋ 再加一套」，上面切换行那个不再放
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!initialOpen);
+  useLayoutEffect(() => {
+    if (!initialOpen || !ref.current) return;
+    ref.current.open = true;
+    if (restoreFocus && document.activeElement === document.body) ref.current.querySelector('summary')?.focus({ preventScroll: true });
+  }, []); // 只在首次接替折叠栏时展开，之后由用户控制
   // 选日首屏只需摘要。第一次展开后不卸载，保留未保存内容和输入框内部的校验状态。
-  const [formMounted, setFormMounted] = useState(!deferForm);
+  const [formMounted, setFormMounted] = useState(!deferForm || !!initialOpen);
   const [more, setMore] = useState(false);
+  // 首次挂载已用当前资料初始化。晚到的 effect 不能清掉刚输入的第一笔草稿。
+  const lastJia = useRef(jia);
   useEffect(() => {
+    if (lastJia.current === jia) return;
+    lastJia.current = jia;
     setMore(false);
     setDraft(jia);
     setWho(whoOf(jia));
@@ -520,7 +531,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
   // 开业、签约没选店铺：时辰不按朝向排，摘要不写「按家挑」（D-0021 第 20 点）
   // 第五轮 B-09、B-21：不看房子朝向的事（签约、室内装修、开业还没有店铺）摘要只写人
   const sum = jiaSummary(jia, place, !!event && event !== 'all' && !needsHouse(event) && !(shopHour(event) && place), (event === 'jiaqu' || event === 'dinghun') && !jia.engaged && !jia.single);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = ymd(new Date());
   const places = draft.places ?? [];
   const kids = draft.kids ?? [];
   const kidFirst = need === 'kid' && (event === 'titai' || event === 'manyue') && !adding && !more && !jia.kids?.length && kids.length <= 1;
@@ -673,12 +684,10 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
           place ? <span>{tidy(sum)}</span> : <span className="alm-jia-must">已按生日算（{sum}）；大门朝向没填，房子那部分没算，点这里填</span>
         ) : need === true && (place || jia.shan) ? (
           <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
-        ) : need ? (
-          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `还没按你家算，填上${need === 'birth' ? '生日' : '生日和大门朝向'}更准，点这里填`}</span>
-        ) : sum ? (
+        ) : !need && sum ? (
           <span>{tidy(sum)}</span>
         ) : (
-          <span className="alm-jia-empty">{event && event !== 'all' && !needsHouse(event) ? '还没填（填个生日，就能看冲不冲你）' : liteOn ? '填生日，看每天冲不冲你' /* 2026-12-16 小白通读：今日页只要生日，标题不说朝向 */ : open ? '填生日和房子朝向' : '点开填生日和房子朝向'}</span>
+          <EmptyJiaHint need={need} event={event} liteOn={liteOn} open={open} />
         )}
         <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>

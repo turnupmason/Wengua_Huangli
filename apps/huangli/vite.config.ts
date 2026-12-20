@@ -127,6 +127,13 @@ function dayHint(mode: string): Plugin {
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
+            if (path === '#/pick') {
+              try {
+                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
+                  files = files.concat('__JIA_MODULES__');
+                }
+              } catch (_) { /* 存储不可用仍预载日历 */ }
+            }
             files.forEach(function (file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
@@ -236,6 +243,7 @@ const swAssets: Plugin = {
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__DETAIL_MODULES__'", paths(detail))
+      .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

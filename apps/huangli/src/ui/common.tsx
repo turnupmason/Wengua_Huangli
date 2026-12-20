@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
 import { tidy } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
@@ -1441,44 +1441,41 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
  */
 const reload = () => location.reload();
 /** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> & { preload: () => Promise<void> } {
-  const subs = new Set<() => void>();
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string) {
+  // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
-  const make = () =>
-    lazy(() =>
-      load().then(
-        (c) => ({ default: (ready = c) }),
-        () => {
-          // 无论断网还是单个文件中断，都先只重取分包，保留已下载的日签和当前页面。
-          // 浏览器若记住了失败的依赖，联网重取仍失败才重新打开当前地址。
-          const off = !navigator.onLine;
-          if (!off && soft) reload();
-          return { default: (() => <ChunkFailed retry={again} auto={off} />) as ComponentType<P> };
-        },
-      ),
-    );
-  let soft = false;
-  let L = make();
-  function again() {
-    soft = true;
-    L = make();
-    subs.forEach((f) => f());
+  let pending: Promise<void> | undefined;
+  const request = () => pending ??= load().then((c) => { ready = c; }).finally(() => { pending = undefined; });
+  function useChunk(active = true) {
+    const [attempt, again] = useReducer((n: number) => n + 1, 0);
+    const [failed, setFailed] = useState<{ attempt: number; offline: boolean } | null>(null);
+    const [, refresh] = useReducer((n: number) => n + 1, 0);
+    const R = ready;
+    // 已显示加载提示时，模块到达后直接更新。避免 Suspense 继续保留提示约 300ms。
+    useLayoutEffect(() => {
+      if (R || !active) return;
+      let live = true;
+      if (ready) refresh();
+      else void request().then(() => { if (live) refresh(); }, () => {
+        if (!live) return;
+        const offline = !navigator.onLine;
+        if (!offline && attempt) reload();
+        setFailed({ attempt, offline });
+      });
+      return () => { live = false; };
+    }, [R, attempt, active]);
+    return {
+      Component: R,
+      error: failed?.attempt === attempt ? <ChunkFailed retry={again} auto={failed.offline} /> : null,
+    };
   }
   function Retry(props: P) {
-    const [, bump] = useReducer((n: number) => n + 1, 0);
-    // 布局阶段就登记：子组件 ChunkFailed 一挂上就可能自动再取（auto），要在它的 useEffect 之前登记好
-    useLayoutEffect(() => {
-      subs.add(bump);
-      return () => void subs.delete(bump);
-    }, []);
-    const R = ready;
-    return R ? <R {...props} /> : <L {...props} />;
+    const { Component: R, error } = useChunk();
+    if (R) return <R {...props} />;
+    return error ?? <Opening name={name ?? '页面'} />;
   }
-  let pending: Promise<void> | undefined;
-  Retry.preload = () => {
-    if (ready) return Promise.resolve();
-    return pending ??= load().then((c) => { ready = c; }, () => { pending = undefined; });
-  };
+  Retry.useChunk = useChunk;
+  Retry.preload = () => ready ? Promise.resolve() : request().catch(() => {});
   return Retry;
 }
 

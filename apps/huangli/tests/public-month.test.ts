@@ -1,6 +1,6 @@
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { monthCells } from '../server/almanac';
-import { fetchMonth, peekMonth } from '../src/services/api';
+import { fetchMonth, peekMonth, fetchYear, fetchEvent, fetchBasis, fetchLeafZhu } from '../src/services/api';
 
 afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
 it('复用已预取的月历，不再请求接口，保留规则版本和完整周', async () => {
@@ -149,5 +149,29 @@ it('月历接口收到响应头后正文一直挂起：超时释放，手动重�
     expect(fetch).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(1);
     expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
+});
+
+it('会员月历、全年、依据和家庭日签正文挂起，释放后能重新取数', async () => {
+  vi.useFakeTimers();
+  try {
+    const queries = [
+      () => fetchYear('2030-04', 'anzang'),
+      () => fetchEvent('2030-04', 'banjia'),
+      () => fetchBasis('2030-04-20', 'banjia'),
+      () => fetchLeafZhu('2030-04-20', { gz: '甲子' }),
+    ];
+    for (const query of queries) {
+      const request = vi.fn().mockResolvedValueOnce({ ok: true, json: () => new Promise(() => {}) })
+        .mockResolvedValueOnce(Response.json({ fresh: true }));
+      vi.stubGlobal('fetch', request);
+      const first = query();
+      const failed = expect(first).rejects.toThrow('timeout');
+      await vi.advanceTimersByTimeAsync(20001);
+      await failed;
+      expect(request.mock.calls[0][1].signal.aborted).toBe(true);
+      expect(await query()).toEqual({ fresh: true });
+      expect(request).toHaveBeenCalledTimes(2);
+    }
   } finally { vi.useRealTimers(); }
 });
