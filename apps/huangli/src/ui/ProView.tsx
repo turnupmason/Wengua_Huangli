@@ -389,7 +389,7 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span>自己家用（家用版）<small>不用填<span className="nobr">馆号、署名</span>，默认从「我家」带入</small></span>
+        <span>自己家用（家用版）<small>不用填<span className="nobr">馆号、署名，</span>默认从「我家」带入{/* 第九轮 U2：逗号跟着不拆的「馆号、署名」，不落行首 */}</small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />

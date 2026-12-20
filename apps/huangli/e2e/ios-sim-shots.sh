@@ -11,6 +11,7 @@ SITE="${3:-https://wengualabs.com}"; SITE="${SITE%/}/"
 IFS=',' read -r -a DEVS <<< "${SIM_DEVICES:-iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max}"
 # 要看的页面（不填「我家」的状态；填了我家的最挤情况由 Playwright 在 Mac 上跑 today-fold.cjs 核）
 PAGES=(
+  # 第九轮 U6：四张「今日-」在本机开发服务器上由 devFold 翻到宜忌、时辰再截（首屏已由下面「首屏-none-某天」截过，原来两张一模一样）
   "app:#/today?d=2026-12-13|今日-月忌"
   "app:#/today?d=2026-12-22|今日-冬至月破"
   "app:#/today?d=2027-01-05|今日-交节"
@@ -58,7 +59,7 @@ PAGES+=(
   "more:#/pick?e=jiaqu&m=2027-03&d=2027-03-14|选日子-婚嫁详情"
   "more:#/dianji/book?b=B007|典籍-一本书"
   "more:#/dianji/search?q=%E5%BC%80%E5%B8%82|典籍-检索"
-  "more:#/pro?mode=family|日课单-家用版"
+  "app:#/pro?mode=family|日课单-家用版"
 )
 if [ "${PRODUCT_ONLY:-0}" != 1 ]; then PAGES+=("site:|公司首页"); fi
 FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
@@ -120,6 +121,8 @@ for name in "${DEVS[@]}"; do
       view="${path#app:#/}"
       case "$view" in
         pick*) event="${view#*e=}"; view="pick_${event%%&*}" ;;
+        # 第九轮 U6：家用版日课单由 src/devFold.ts 在页面里走到客户单再报到（不再只截「选家用还是专业版」的入口页）
+        'pro?mode=family') view="profamily" ;;
       esac
       key="screen_${name// /}_$view"
       open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"

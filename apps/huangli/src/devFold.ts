@@ -26,12 +26,12 @@ if (tag && jia !== null) {
   location.replace(`${location.pathname}?${q}${location.hash}`);
 } else if (tag) {
   // 逐页检查确认当前标签、事项和指定日期，避免 Safari 截到上一页。
-  const sections: Record<string, string> = { pro: '.pro-start', tuisuan: '.dj-tools', dianji: '.dj-books li' };
+  const sections: Record<string, string> = { pro: '.pro-start', tuisuan: '.dj-tools', dianji: '.dj-books li', profamily: '.print-sheet' };
   const events: Record<string, string> = { banjia: '搬家入宅', jiaqu: '婚嫁', chuxing: '出行', anzang: '安葬' };
   const screenReady = () => {
     const [page, event] = tag.split('_').slice(2);
     if (page !== 'pick' && !Object.hasOwn(sections, page)) return false;
-    if (!document.querySelector(`a[aria-current="page"][href="#/${page}"]`)) return false;
+    if (!document.querySelector(`a[aria-current="page"][href="#/${page === 'profamily' ? 'pro' : page}"]`)) return false;
     if (page !== 'pick') return !!document.querySelector(sections[page]);
     const date = document.querySelector('.alm-cell[aria-pressed="true"]')?.getAttribute('data-date');
     if (!events[event] || !document.querySelector('.alm-picked b')?.textContent?.includes(events[event])) return false;
@@ -65,6 +65,23 @@ if (tag && jia !== null) {
     const line = `${tag} ${JSON.stringify(f)} ${miss.length || f.横向 > 0 ? `✗${miss.length ? ' 看不到：' + miss.join('、') : ''}${f.横向 > 0 ? ' 横向溢出' : ''}` : '✓'}`;
     return line;
   };
+  // 第九轮 U6：「日课单-家用版」截家用版日课单本身——在页面里照 e2e/pro-templates.cjs 走一遍：新建入宅日课（家用）→ 每项定第一个候选 → 定稿 → 打开客户单
+  if (tag.endsWith('_profamily') && !document.querySelector('.print-sheet')) void (async () => {
+    const until = async <T,>(f: () => T | null | undefined | false) => { for (let i = 0; i < 150; i++) { const x = f(); if (x) return x; await new Promise((r) => setTimeout(r, 200)); } throw new Error('日课单走不下去'); };
+    const btn = (sel: string, text: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((e) => e.textContent?.trim().startsWith(text));
+    try {
+      (await until(() => btn('button', '新建入宅日课'))).click();
+      await until(() => document.querySelector('#pro-office'));
+      for (const id of ['banjia', 'anchuang']) {
+        await until(() => document.querySelector(`#pro-item-${id} .pro-count`));
+        (await until(() => btn(`#pro-item-${id} .pro-cands li button`, '定为此日'))).click();
+      }
+      const sure = document.querySelector<HTMLInputElement>('.pro-sure input');
+      if (sure && !sure.checked) sure.click();
+      (await until(() => document.querySelector<HTMLButtonElement>('.pro-final:not(:disabled)'))).click();
+      (await until(() => document.querySelector<HTMLButtonElement>('.pro-versions button'))).click();
+    } catch (e) { console.error(e); }
+  })();
   // Safari 可能在后台预加载。前台、字体和内容连续就绪后才报到，回传失败可以重试。
   const start = Date.now();
   let stable = 0;
@@ -84,6 +101,8 @@ if (tag && jia !== null) {
     stable = body ? (body === previous ? stable + 1 : 1) : 0;
     previous = body;
     if (body && stable >= 6) {
+      // 第九轮 U6：「今日-某天」不再和「首屏-none-某天」是同一张图：报到前翻到宜忌、时辰，截这一天首屏以下的内容
+      if (page) document.querySelector('.today-page .leaf-yiji')?.scrollIntoView({ block: 'start', behavior: 'instant' });
       try {
         const response = await fetch('/__fold' + (page || screen ? '?ready' : ''), { method: 'POST', body: page ? tag : body });
         if (response.ok) return;

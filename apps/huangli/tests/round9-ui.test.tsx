@@ -1,0 +1,79 @@
+/**
+ * 第九轮 修7（界面布局、离线外壳、官网介绍页）：U2 拆行、U4 离线外壳与兜底、U5 介绍页、U6 价格提示。
+ * 大字号首屏（U1）、打印页数（U3）是排版结果，用 Playwright 量（scratchpad round9/fix-g7），最终以 iOS 模拟器为准。
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { render } from '@testing-library/react';
+import { tidy } from '../src/ui/tidy';
+import { PageBoundary } from '../src/ui/App';
+import { priceLine } from '../src/domain/products';
+
+const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
+/** tidy 之后不断行的整块（span.alm-nw）里的字 */
+const nw = (t: string) => [...render(<p>{tidy(t)}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent);
+
+describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量行、iOS 模拟器为准）', () => {
+  it('根因：按钮、折叠标题的 keep-all 不再管里面的长句（我家摘要、「点开填（…）」、冲不冲一行、日课单首页小字），不再被 overflow-wrap 硬拆出「（以姐姐为主｜）」「点开填（｜」「「｜我家」」', () => {
+    expect(src('src/app.css')).toContain('.app .app-main :is(.alm-jia > summary > span, .fold-hint, .leaf-chong-top button, .pro-edition small) { word-break: normal; }');
+  });
+  it('「1月5日」白天没有时辰那句每个日期整块（ios17-9）', () => {
+    expect(src('src/ui/PickView.tsx')).toContain('<span key={d.date} className="alm-nw">{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`}</span>');
+  });
+  it('满月框「第 1 天」「第 30 天」不拆（y1-T1）；「点这里填」句尾不单留「填」（ios17pm-4）；「整年多留意就好。」不单留「好。」（k19-B8）', () => {
+    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 30 天</span>');
+    expect(src('src/ui/JiaCard.tsx')).toContain("{tidy(need === 'kid'");
+    expect(src('src/ui/common.tsx')).toContain('整年多<span className="alm-nw">留意就好。</span>');
+  });
+  it('「点开填（…）」走 tidy，开括号不挂行尾', () => {
+    expect(src('src/ui/PickView.tsx')).toContain('const Shut = ({ t }: { t: ReactNode }) => <span className="fold-hint"><span>{tidy(t)}</span></span>;');
+    expect(nw('知道墓碑背靠的方向？点开填（不知道可以跳过）').join('')).toMatch(/跳过）$/);
+  });
+});
+
+describe('U4：离线外壳与加载失败', () => {
+  it('选日子分包随外壳一起预存（只开过今日就断网也能进选日子，w5-B3 等）', () => {
+    expect(src('vite.config.ts')).toMatch(/for \(const file of \[\.\.\.today, \.\.\.pick\]\) if \(!core\.includes\(file\)\) core\.push\(file\);/);
+  });
+  it('栏目渲染出错不黑屏：给「这一页没打开」和重试（v1-B1）', () => {
+    const Bad = () => { throw new Error('Lazy element type must resolve to a class or function'); };
+    const err = console.error;
+    console.error = () => {};
+    try {
+      const { container } = render(<PageBoundary nav={0}><Bad /></PageBoundary>);
+      expect(container.textContent).toMatch(/这一页没打开/);
+      expect(container.querySelector('button')?.textContent).toBe('重试');
+    } finally { console.error = err; }
+  });
+  it('启动兜底按设备语言出繁体（x15-B1）', () => {
+    const html = src('index.html');
+    expect(html).toMatch(/zh-\(hk\|tw\|mo\|hant\)/);
+    expect(html).toContain('沒打開，可能是網路慢或斷了。');
+    expect(html).toContain('正在載入黃曆…');
+    expect(html).toContain("b.textContent = fan ? '重試' : '重试';");
+  });
+});
+
+describe('U5：官网介绍页', () => {
+  const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
+  it('段尾不断行不拆 flex、grid 里的字（「搬　家入宅」「查看今｜日黄历」）', () => {
+    expect(page).toContain("if(/flex|grid/.test(getComputedStyle(l.parentNode).display))return;");
+  });
+  it('figcaption 只给直接子元素上金色宋体（「未填个人资料」后三字不再变色）', () => {
+    expect(page).toContain('.sample figcaption > span:first-child {');
+  });
+  it('示例卡不再「没有书说忌」又「三条老讲究说不宜」读着打架（ios17-4）', () => {
+    expect(page).toContain('另有三条民间老讲究（不是书上的宜忌，不改等级）说这天不宜搬家');
+  });
+  it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
+    expect(page).toContain('每项可免费试 1&nbsp;次（做七排期 2&nbsp;次）');
+    expect(page).toContain('出生年的「空亡」日');
+  });
+});
+
+describe('U6：价格卡', () => {
+  it('锁卡写了「约合」本地价的，也说发卡行可能另收手续费（v5-T1）；没有约合的不说', () => {
+    expect(priceLine('AU')).toMatch(/约合澳元.*发卡行可能另收境外交易手续费/);
+    expect(priceLine(null)).not.toContain('手续费');
+  });
+});

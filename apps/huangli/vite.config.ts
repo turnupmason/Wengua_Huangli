@@ -221,10 +221,12 @@ const swAssets: Plugin = {
       return [...initial];
     }
     const today = modulesFor('TodayView');
+    const pick = modulesFor('PickView');
     // 离线首开今日与拆包前一样，安装完成时就须可用。
-    for (const file of today) if (!core.includes(file)) core.push(file);
+    // 第九轮 U4（w5-B3 等 7 行）：选日子分包也随外壳一起存，只开过今日就断网，点「选日子」仍打得开（原来在 REST，页面空闲后才存）
+    for (const file of [...today, ...pick]) if (!core.includes(file)) core.push(file);
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
-    const entry = html.replace("'__PICK_MODULES__'", paths(modulesFor('PickView')))
+    const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

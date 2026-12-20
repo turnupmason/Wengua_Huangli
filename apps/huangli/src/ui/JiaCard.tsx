@@ -697,7 +697,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
         ) : need === true && (place || jia.shan) ? (
           <span className="alm-jia-must">{sum}。已按大门朝向算，还没填生日，点这里补充</span>
         ) : need ? (
-          <span className="alm-jia-must">{need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `还没按你家算，填上${need === 'birth' ? '生日' : '生日和大门朝向'}更准，点这里填`}</span>
+          <span className="alm-jia-must">{tidy(need === 'kid' ? '点这里加孩子的生日（还没出生的填预产期）' /* fix16 D-09：下面「宝宝哪天出生？」已说明是通用结论，这里只指路 */ : `还没按你家算，填上${need === 'birth' ? '生日' : '生日和大门朝向'}更准，点这里填` /* 第九轮 U2（ios17pm-4）：句尾「填」不单独掉行 */)}</span>
         ) : sum ? (
           <span>{tidy(sum)}</span>
         ) : (

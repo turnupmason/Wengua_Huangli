@@ -760,7 +760,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-hero .today-quick button.more { flex-grow: 0; }
   .app .today-page .leaf-body { --lb-g: 22px; }
   .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; }
-  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: .94rem; }
+  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: var(--fs-md); } /* 第九轮 U6（n4-R5）：.94rem 是孤档 15.04px，归到正文档 */
   .app .today-page .leaf-gz > * { white-space: nowrap; }
   .app .today-page .leaf-week { text-wrap: balance; }
 }
@@ -811,7 +811,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 .app .alm-search button { min-width: 48px; min-height: 44px; }
 .app .alm-groups button { min-height: 44px; }
 .app .alm-side .leaf-day { font-size: clamp(60px, 18vw, 80px); }
-.app .alm-side .leaf-sum { text-wrap: balance; }
+/* 第九轮 U6（ios17-14、w6-UI1、z6-U1）：不再 balance——Safari 把整段总评、「通用说法」小字排到卡片六七成宽，右边空一大块 */
 .app .leaf-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
 .app .leaf-verdict.is-flat b { background: var(--mo-2); color: var(--leaf); }
 .app .leaf-sum.is-flat { border-color: var(--mo-3); }
@@ -1033,7 +1033,7 @@ html.preview-open { overflow: hidden; }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
 .app .leaf-gz .leaf-gz-q { position: relative; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
-.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -12px; }
+.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -13px; } /* 第九轮 U6（n4-R6）：点按区 44×44 */
 .app .leaf-gz .leaf-gz-q[aria-expanded='true'] { border-color: var(--jin); color: var(--jin); }
 .app .leaf-gz-say { text-align: left; }
 .app .leaf-gz-say .dj-inline { margin-inline-start: .5em; }
