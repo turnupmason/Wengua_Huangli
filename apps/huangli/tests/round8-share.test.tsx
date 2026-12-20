@@ -56,8 +56,8 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
   });
   it('T1.2 k22 出行 12/26：往亡只说一次「和我很合也抵不掉」，不说「降的那一等不被相合抵掉」', () => {
     const t = shareText(opts('chuxing', '2026-12-26', undefined, { gz: '己卯' }, { jiaWord: '我', single: true, fam: '我', owners: { 卯: '我' } }));
-    expect(t).toContain('逢往亡、气往亡（《协纪》《永吉》忌远行），和我很合也抵不掉');
-    expect(t).toContain('这天是我的四煞日');
+    expect(t).toContain('和我很合，可这天逢往亡、气往亡（《协纪》《永吉》忌远行）'); // 第九轮 S1（k22-R4）：往亡排前、不算「抵不掉」的账
+    expect(t).toContain('这天又是我的四煞日');
     expect(t).not.toMatch(/不被相合抵掉|不因此变好|降成「/);
     expect(t.match(/逢往亡/g)?.length).toBe(1);
   });
@@ -271,7 +271,8 @@ describe('X9、U3 分享图折行', () => {
     expect(toolWrap(m, '合婚：2029年2月10日最好，别的都缺。', 130, 5).at(-1)!.length).toBeGreaterThan(1); // 末行不留孤字
   });
   it('图上那行字超长时不留半个括号', () => {
-    expect(cutNote('陳記新店開張 · 電話 8123 4567（虛構）')).toBe('陳記新店開張 · 電話 8123 4567…');
+    expect(cutNote('陳記新店開張 · 電話 8123 4567（虛構）')).toBe('陳記新店開張 · 電話 8123 4567（虛構）'); // 第九轮 S6（k4-R2）：图上放两行，这句不再截
+    expect(cutNote('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號某某大廈三樓（虛構）')).toBe('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號某某大廈三樓…');
     expect(cutNote('短一点')).toBe('短一点');
   });
 });

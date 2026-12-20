@@ -85,7 +85,7 @@ describe('C 区：推荐时辰', () => {
   });
   it('A-48：午宴、晚宴时辰全凶时不只说「落在不凶的时辰」', () => {
     const bad = ['午', '未', '酉', '戌'].map((zhi) => hour({ zhi, verdict: '凶' }));
-    expect(banquetLine(bad)).toMatch(/午宴（11–15 点）、晚宴（17–21 点）的时辰都标凶.*按习惯的时间开席也可以/);
+    expect(banquetLine(bad)).toMatch(/午宴（11–15 点）、晚宴（17–21 点）的时辰都标凶.*按习惯的时间开席就行；介意的另挑一天/); // 第九轮 S3（v7-T3）：不说「请师傅再看」
     expect(banquetLine([hour({ zhi: '午', verdict: '吉' })])).toBe(BANQUET_LINE);
   });
   // fix15 T8（D-0023 补记 C-15：推荐了又叫人避开属错误）：改说出远门挑哪个

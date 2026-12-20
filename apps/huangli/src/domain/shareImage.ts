@@ -316,7 +316,9 @@ const NO_TAIL = '（「『《〈';
  * 折行时不拆开的一小块（第八轮 U3、X9：「11–13点」拆成「1｜1–13点」、「酉｜时」、「2｜029年」）：
  * 连续数字（连同中间的「–」「:」「.」、后面紧跟的年月日点时分等单位）、「酉时」这类时辰、英文词、8 字以内的括号短注、6 字以内的书名和引语。
  */
-const UNIT = /\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部次个]|\s?点)?|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,6}》|「[^「」]{1,6}」|[\s\S]/gu;
+// 第九轮 S6（v2-U1）：「未时（13–15 点）」时辰连同后面的短钟点整块不拆
+const UNIT_BASE = /\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部次个]|\s?点)?|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,6}》|「[^「」]{1,6}」|[\s\S]/gu;
+const UNIT = /[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部次个]|\s?点)?|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,6}》|「[^「」]{1,6}」|[\s\S]/gu;
 /**
  * 折行（中文没有空格可断）：按上面的小块往下排，守行首行尾的禁则——行首标点挤回上一行，行尾开引号、开括号挪到下一行。
  * 今日、选日子、推算各项的分享图同一个（第八轮 U3：原来两份，规则不一样）。
@@ -324,8 +326,12 @@ const UNIT = /\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部
 export function wrapRows(measure: (s: string) => number, text: string, width: number): string[] {
   const rows: string[] = [];
   let cur = '';
-  for (const tok of text.match(UNIT) ?? []) {
+  const toks = text.match(UNIT) ?? [];
+  for (let i = 0; i < toks.length; i++) {
+    const tok = toks[i];
     if (!cur || measure(cur + tok) <= width || NO_HEAD.includes(tok)) { cur += tok; continue; }
+    // 「未时（13–15 点）」一块放不下时，先换行整块挪下去；新起一行也放不下的，拆回「未时」和括号里的小块（第九轮 S6），不逐字拆
+    if (/^.时（/.test(tok) && measure(tok) > width) { toks.splice(i, 1, tok.slice(0, 2), ...(tok.slice(2).match(UNIT_BASE) ?? [])); i--; continue; }
     // 一块本身就比一行宽（很长的数字串）：只好逐字拆
     if (tok.length > 1 && measure(tok) > width) { for (const ch of tok) { if (measure(cur + ch) > width && cur) { rows.push(cur); cur = ''; } cur += ch; } continue; }
     // 行尾是开引号、书名号、开括号：带着它换行
@@ -392,7 +398,9 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const yEvent = y;
   y += 82;
   const yNote = x.note ? y : 0;
-  if (x.note) y += 60;
+  ctx.font = `600 40px ${SANS}`;
+  const noteRows = x.note ? wrap(ctx, x.note, W - PAD * 2 - 120, 2) : []; // 第九轮 S6（k4-R2）：一行放不下折成两行，不截
+  y += 60 * noteRows.length;
   const yHero = y + 10;
   // 先在空画布上量出正中一组的高度
   const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join(' · ') });
@@ -412,7 +420,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   ctx.textAlign = 'center';
   text('要办的事', yEvent - 4, `32px ${SANS}`, INK3);
   text(x.event, yEvent + 66, `700 64px ${SERIF}`);
-  if (x.note) text(x.note, yNote + 52, `600 40px ${SANS}`, accent);
+  noteRows.forEach((r, i) => text(r, yNote + 52 + i * 60, `600 40px ${SANS}`, accent));
   paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join(' · ') });
   // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的
   const seal = sealOf(x.tier, x.flatDown, x.late, x);
@@ -486,7 +494,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   // 总评：两边细线的「总评」小标题（吉绿、凶红、平墨），下面宋体一段，不再整段红字
   const tone = x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? INK : x.good ? GREEN : RED;
   ctx.font = `600 40px ${SERIF}`;
-  const sum = wrap(ctx, x.summary, IR - IL, 6);
+  const sum = wrap(ctx, x.summary, IR - IL - 40, 6); // 第九轮 S6（y4-U2）：行尾挤进的标点不伸出两栏右边
   // 宜、忌并排两栏，一行一件（老黄历的样子）；宜栏空写一句，忌里的神煞名写在忌栏顶上
   const colW = (IR - IL - 28) / 2;
   ctx.font = `600 40px ${SERIF}`;
@@ -495,13 +503,14 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
   ctx.font = `30px ${SANS}`;
   // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
-  const jiNote = x.jiNote ? ['大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
+  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? ['大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
   const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 44 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
   ctx.font = `38px ${SANS}`;
   const info = [
     x.mine ? (['注', x.mine, JIN] as const) : null,
+    x.far ? (['出远门', x.far, JIN] as const) : null, // 第九轮 S4（x19-B1）：单独一行
     // 2026-12-17 创始人看不懂「时辰  申时（15–17点）（出远门最好改天）」：标「好时辰」，补充的话另起一行
     x.hours ? (/^好时辰/.test(x.hours) ? (['好时辰', x.hours.replace(/^好时辰(?:（(.*?)）)?：(.*)$/, (_, lv, rest) => `${rest}${lv ? `；${lv.replace(/的，/, '，')}` : ''}`), GREEN] as const) : (['时辰', x.hours, GREEN] as const)) : null,
     x.chongsha ? (['冲煞', x.chongsha, JIN] as const) : null,
