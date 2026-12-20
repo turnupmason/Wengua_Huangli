@@ -19,18 +19,18 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
   afterEach(() => setJieShift(() => 0));
   it('洛杉矶 2027-01-05（北京 22:10 交小寒＝当地 6:10）：辰时在交节以后，不再说「定的辰时在交节以前」', () => {
     setJieShift(LA);
-    expect(jieText('2027-01-05')).toContain('当地当天6时10分以前仍属十一月');
+    expect(jieText('2027-01-05')).toContain('当地当天6:10以前仍属十一月');
     expect(preJieHour('2027-01-05', '辰时（7–9点）')).toBe(false);
     expect(preJieHour('2027-01-05', '丑时（1–3点）')).toBe(true);
     // 卯时 5–7 点跨着当地 6:10
     expect(jieClient('2027-01-05', '卯时')).toContain('卯时跨着交节');
     // 四柱：日柱、时柱按当地，月柱按同一刻对节气（当地 8 点＝北京次日 0 点，已交小寒）
     expect(siZhu('2027-01-05', '辰时')).toBe('丙午年 辛丑月 甲申日 戊辰时');
-    const late = '只有北京时间22时10分以后能用：北京时间22时10分才交小寒，交节以前的时辰仍属上个月，不推荐；交节以后 7–21 点里能用的只有辰时（07–09点）、巳时（09–11点）';
+    const late = '只有北京时间22:10以后能用：北京时间22:10才交小寒，交节以前的时辰仍属上个月，不推荐；交节以后 7–21 点里能用的只有辰时（07–09点）、巳时（09–11点）';
     expect(noUseHour({ cautions: [late], date: '2027-01-05' }, '辰时（7–9点）')).toBe('');
   });
   it('按北京时间（东八区或选了「按北京时间」）与原来一样', () => {
-    expect(jieText('2027-01-05')).toContain('当天22时10分以前仍属十一月');
+    expect(jieText('2027-01-05')).toContain('当天22:10以前仍属十一月');
     expect(preJieHour('2027-01-05', '辰时')).toBe(true);
     expect(siZhu('2027-01-05', '辰时')).toBe('丙午年 庚子月 甲申日 戊辰时');
   });
@@ -50,15 +50,15 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     const pick = bjLocal(late, d.date, 'America/Los_Angeles');
     const pro = bjLocal(plainCaution(late), d.date, 'America/Los_Angeles');
     expect(pro).toBe(pick);
-    // 原断言：expect(pick).toContain('（当地1月5日6时10分）')。第八轮 D3-3 起服务器已写「当地6时10分（北京时间22时10分）」，
+    // 原断言：expect(pick).toContain('（当地1月5日6:10）')。第八轮 D3-3 起服务器已写「当地6:10（北京时间22:10）」，
     // 再注当地就成了括号套括号（第八轮二轮 pro#1，回归 K3-3）：括号里的北京时间不再注当地，当地钟点照样在句里
-    expect(pick).toContain('当地6时10分（北京时间22时10分）');
-    expect(pick).not.toContain('（当地1月5日6时10分）');
+    expect(pick).toContain('当地6:10（北京时间22:10）');
+    expect(pick).not.toContain('（当地1月5日6:10）');
     expect(pick).toContain('辰时');
   });
   it('纽约 1/5（当地 9:10 交小寒）：跨交节的巳时写「巳时后段（9:10 以后）」，不写北京的 22:10', () => {
     const si = shichenOf('2027-01-05', 'kaiye', undefined, undefined, -780).hours.find((h) => h.zhi === '巳')!;
-    expect(si.notes?.find((n) => n.startsWith('交节注意'))).toContain('在当地9时10分（北京时间22时10分）交小寒之前');
+    expect(si.notes?.find((n) => n.startsWith('交节注意'))).toContain('在当地9:10（北京时间22:10）交小寒之前');
     expect(afterLabel(si)).toBe('巳时后段（9:10 以后）');
     const hai = shichenOf('2027-01-05', 'kaiye').hours.find((h) => h.zhi === '亥')!;
     expect(afterLabel(hai)).toBe('亥时后段（22:10 以后）');

@@ -7,7 +7,7 @@ import { backIntoView, scrollBehavior } from './motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
-import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
+import { isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
@@ -15,7 +15,7 @@ import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, ji
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, jieAfterLabel, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
@@ -225,7 +225,8 @@ const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? 
 const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+(?: ?点)?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
-  return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?(?:（[^（）]{1,16}）)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,3}时(?:（[^（）]{1,6}）)?)/) // 全面检查 2026-12-15：「酉时（冲妻子）」整块不断行，段尾不剩「子）」
+  // D-0037 追加：时辰在前「申酉时（15–19 点，下午到傍晚）」，时辰名、钟点、时段词各自不拆，括号里逗号、分号后可以折行
+  return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,4}时|(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里)(?:到(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里))?)/)
     // 第九轮 D9（k19-B2、k22-B2、m5-B1、n1-B1）：括号里「；」后可以折行（「5–13 点（卯辰巳午时；午时冲你）」整块不折，特大字号伸出卡片 7–17px）
     .map((part, i) => i % 2 ? part.split(/(?<=；)/).map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : part);
 }
@@ -243,11 +244,11 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   // 第九轮 D4（x17-B1）：海外交节落在白天，跨交节那个时辰后段能用（常看按它算次吉），白天别的都不行时说出来，不说「白天没有合适的」
   // 第九轮回归：分享同一个挑法（share.ts todayHoursAhead）
   const { past, ahead, jh, still } = todayHoursAhead(hours, date === clock.day ? clock.h : undefined);
-  const line = jh ? `好时辰：${jieAfterSpan(jh)}（${jh.zhi}时，交节以后）` : todayHoursShort(ahead, noFar);
+  const line = jh ? `好时辰：${jieAfterLabel(jh)}` : todayHoursShort(ahead, noFar);
   // 第八轮 D3（F20 按 A）：交节当天白天都在交节前的，直说「今天白天没有推荐的时辰（22:10 才交小寒）」，原因点进去看
   const text0 = line ?? (!past.length ? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours, day) : '好时辰：这天没有吉的时辰') : `${day}的好时辰都已过`);
   // 第九轮 D4（ios17pm-1、v3-T4）：等级不放在「好时辰（吉）：」括号里接冒号，放进时辰括号；写明首屏是通用的（按某件事看去选日子）
-  const text1 = past.length && line ? line.replace(/^[^：]*：(?=\d)/, still) : text0.replace(/^好时辰（(吉|次吉)）：(.+?点（[^）]+)）/, '通用好时辰：$2，$1）').replace(/^好时辰：/, '通用好时辰：');
+  const text1 = past.length && line ? line.replace(/^[^：]*：(?=[子丑寅卯辰巳午未申酉戌亥])/, still) : text0.replace(/^好时辰：/, '通用好时辰：'); // D-0037 追加：等级已在 todayHoursShort 放进时辰括号
   // 第九轮 D4（x12-T5）：「白天没有合适的时辰；…；未时冲阿杰，避开」读着像未时本来能用——说成「未时本来大吉，但冲阿杰」
   const offNote = off.map((o) => `${o.zhi}时本来${z.hours.find((h) => h.zhi === o.zhi)?.verdict ?? '能用'}，但冲${o.who}`).join('；');
   const text = !offNote || !line ? text1 : text1.startsWith('白天没有合适的时辰') ? text1.replace('白天没有合适的时辰', `白天没有合适的时辰（${offNote}）`) : `${text1}；${offNote}`;
@@ -308,11 +309,11 @@ function clockRuns(zhis: string[], past: Set<string> = new Set()) {
   }
   return runs.map((r) => [(ZHI.indexOf(r[0]) * 2 + 23) % 24, ZHI.indexOf(r[r.length - 1]) * 2 + 1, r] as const);
 }
-/** 「15–17点（申时，已过）」「5–15点（卯辰巳午未时）」：和首屏好时辰一行同一写法，先写几点，不懂时辰的人也看得懂。 */
+/** 「申时（15–17 点，下午，已过）」「卯辰巳午未时（5–15 点，清早到下午）」：和首屏好时辰一行同一写法（D-0037 追加：时辰在前、带时段词，hourSay runLabel）。 */
 export const clockSay = (zhis: string[], past: Set<string> = new Set(), tag: (zhi: string) => string = () => '') =>
-  clockRuns(zhis, past).map(([a, b, r]) => `${a}–${b} 点（${r.join('')}时${r.length === 1 ? (tag(r[0]) ? `，${tag(r[0])}` : '') : r.filter(tag).map((x) => `；${x}时${tag(x)}`).join('')}${past.has(r[0]) ? '，已过' : ''}）`);
-/** 「避开申、酉时」→「避开申、酉时（15–19点）」。 */
-const withClock = (t: string) => t.replace(/([子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥])*)时/g, (m, xs: string) => `${m}（${clockRuns(xs.split('、')).map(([a, b]) => `${a}–${b}`).join('、')} 点）`);
+  clockRuns(zhis, past).map(([, , r]) => runLabel(r, `${r.length === 1 ? (tag(r[0]) ? `，${tag(r[0])}` : '') : r.filter(tag).map((x) => `；${x}时${tag(x)}`).join('')}${past.has(r[0]) ? '，已过' : ''}`));
+/** 「避开申、酉时」→「避开申酉时（15–19 点，下午到傍晚）」。 */
+const withClock = (t: string) => t.replace(/([子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥])*)时/g, (_m, xs: string) => clockRuns(xs.split('、')).map(([, , r]) => runLabel(r)).join('、'));
 
 // 第三次回归 t1 新发现 1：平滑滚动偶尔被展开后的重排打断、停在半路；等展开排好再滚，0.8 秒后还不在屏上就直接跳过去
 function scrollToAsk() {

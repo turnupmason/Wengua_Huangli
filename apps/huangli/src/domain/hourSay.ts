@@ -9,11 +9,13 @@ import { sameTimeNote, type ZiliaoHour } from './almanacShared';
 /** 可推荐的时段（7–21 点）：辰巳午未申酉戌。「最好」先列这些（第二轮试用 n2、n4：凌晨的时辰带娃、上班都用不上）。 */
 export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
 /**
- * 时段口径（第四轮 C-03、C-04、C-06：卯时标「夜间」、戌时叫「白天」、出日课亥时不标夜间——三处三种）：全站只用这一个。
- * 辰到申（7–17 点）不注；卯「清早」，酉「傍晚」，戌「晚上」；亥子丑寅（21–5 点）「夜间」。
+ * 时段词（D-0037 追加，创始人 2026-12-20「时辰一律带时段词」）：全站只用这一张表，十二个时辰都注，「巳时（9–11 点，上午）」「子时（23–1 点，半夜）」。
+ * 原第四轮 C-03 的「辰到申不注、亥子丑寅都叫夜间」与第九轮 X4 的 PERIOD 两套并成这一套。
  */
-const TAG: Record<string, string> = { 卯: '清早', 酉: '傍晚', 戌: '晚上', 亥: '夜间', 子: '夜间', 丑: '夜间', 寅: '夜间' };
-export const hourTag = (zhi: string) => TAG[zhi] ?? '';
+const NOON: Record<string, string> = { 子: '半夜', 丑: '凌晨', 寅: '凌晨', 卯: '清早', 辰: '早上', 巳: '上午', 午: '中午', 未: '下午', 申: '下午', 酉: '傍晚', 戌: '晚上', 亥: '夜里' };
+export const hourTag = (zhi: string) => NOON[zhi] ?? '';
+/** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
+export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /**
  * 交节当天在交节前的时辰（D-0021 第 6 点，C-12）：标「交节前，按上月」，不进推荐。服务器在这样的时辰注「交节注意」（server/shichen.ts）；
@@ -25,7 +27,7 @@ export const jieTag = (h: { notes?: string[] }) => {
 };
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
-  const m = /在(前一天)?(?:北京时间|当地)?(\d+)时(\d+)分(?:（[^）]*）)?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
+  const m = /在(前一天)?(?:北京时间|当地)?(\d+):(\d{2})(?:（[^）]*）)?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
   return m && { at: `${m[1] ?? ''}${Number(m[2])}:${m[3]}`, name: m[4] };
 }
 /** 跨节时辰只取交节后的部分，子时到当天 01:00。 */
@@ -34,7 +36,7 @@ export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const end = /–(\d+) ?点$/.exec(h.range);
   return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分'; // 第九轮 X5（v8-T1）：前后都不补零（「8:18 至 9:00」）
 }
-/** 「巳时（9–11 点）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」。 */
+/** 「巳时（9–11 点，上午）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」；时段词每个时辰都注（D-0037 追加）。 */
 // 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
 export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天 23 点到 1 点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
@@ -45,9 +47,18 @@ export const noonNote = (ev?: string) => ev === 'jiaqu';
 export const guSuName = (z: string) => `新娘本命的${'寅巳申亥'.includes(z) ? '孤辰' : '寡宿'}`;
 export const recLabel = (h: { zhi: string; range: string; notes?: string[] }, ev?: string) => (h.zhi === '午' && noonNote(ev) ? hourLabel(h).replace(/）$/, `，${NOON_NOTE}）`) : hourLabel(h));
 
-/** 时辰的家常说法：第九轮 X4 起全站一种写法「午时（11–13 点，中午）」（原「中午 11 点到 1 点」与推荐栏「13–15 点」两套）。 */
-const NOON: Record<string, string> = { 子: '半夜', 丑: '凌晨', 寅: '凌晨', 卯: '清早', 辰: '早上', 巳: '上午', 午: '中午', 未: '下午', 申: '下午', 酉: '傍晚', 戌: '晚上', 亥: '夜里' };
-export const PERIOD: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z, i) => [z, `${z}时（${(2 * i + 23) % 24}–${2 * i + 1} 点，${NOON[z]}）`]));
+/** 时辰的家常说法「午时（11–13 点，中午）」：和 hourLabel 同一来源（第九轮 X4；D-0037 追加）。 */
+export const PERIOD: Record<string, string> = Object.fromEntries([...'子丑寅卯辰巳午未申酉戌亥'].map((z) => [z, hourLabel({ zhi: z, range: zhiRange(z) })]));
+/**
+ * 连着的几个时辰并成一段：「辰巳时（7–11 点，早上到上午）」「申时（15–17 点，下午）」（D-0037 追加：今日页、分享原先「7–11 点（辰巳时）」先写钟点，统一成时辰在前、带时段词）。
+ * extra 带着自己的分隔号放进同一个括号（「，已过」「；戌时冲丈夫」），不出括号连括号。
+ */
+export function runLabel(zs: string[], extra = '') {
+  const i0 = ZHI.indexOf(zs[0]);
+  const i1 = ZHI.indexOf(zs[zs.length - 1]);
+  const [a, b] = [NOON[zs[0]], NOON[zs[zs.length - 1]]];
+  return `${zs.join('')}时（${(2 * i0 + 23) % 24}–${2 * i1 + 1} 点，${a === b ? a : `${a}到${b}`}${extra}）`;
+}
 const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '别用' }; // 通读 C71：「很不宜」不是口语
 
 // 逐条吉凶项 → 短语（按严重程度排，句子里最多说两样）；不出术语（第三轮 C-15：五不遇、相刑、空亡看不懂）

@@ -11,7 +11,7 @@
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
 import { jieClock, jieHm } from './jiaojie';
-import { NOON_NOTE, noonNote, bestHours, isNightHour, orderHours } from './hourSay';
+import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
@@ -610,7 +610,7 @@ let jieShift: (date: string) => number = () => 0;
 export const setJieShift = (f: (date: string) => number) => void (jieShift = f);
 /** 交节在当地这一天的第几分钟（<0：当地这天开始前已交；≥1440：当地这天过完才交）。 */
 const jieMinOf = (date: string, s: Parameters<typeof jieHm>[0]) => { const [h, m] = jieHm(s); return h * 60 + m + jieShift(date); };
-const hm2 = (n: number) => `${Math.floor(n / 60)}时${String(n % 60).padStart(2, '0')}分`;
+const hm2 = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; // D-0037 追加：钟点写「22:10」
 /** 当地 date 这天第 min 分钟是北京的哪一刻（年柱、月柱按这一刻对节气）。 */
 const bjSolar = (date: string, min: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -1310,6 +1310,8 @@ export function hourSpan(zhi: string, range: string, date?: string): { span: str
   if (zhi === '子') return { span: '23 点到次日 1 点', night: true };
   return { span: range.replace(/^0/, '').replace(/–0/, '–').replace(/(\d)点/, '$1 点'), night: isNightHour(zhi) }; // 亥时也算夜间，和选日子同一口径（第四轮 C-06）
 }
+/** 日课单上的时辰「巳时（9–11 点，上午）」「子时（12月5日 23 点到 12月6日 1 点，半夜）」：时段词同选日子（hourSay hourTag，D-0037 追加）；more 接在同一个括号里。 */
+export const proHourLabel = (zhi: string, range: string, date?: string, more = '') => `${zhi}时（${hourSpan(zhi, range, date).span}，${hourTag(zhi)}${more}）`;
 
 // ---------------------------------------------------------------- 本机存储
 
@@ -1729,7 +1731,7 @@ export function hourText(hour: string, date: string, ev?: string): string {
   const h = hour.replace(/時/g, '时').replace(/點/g, '点');
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
   if (zhi === '午' && noonNote(ev) && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
-  return zhi === '子' && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}）` : h;
+  return zhi === '子' && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}，${hourTag('子')}）` : h;
 }
 
 /**

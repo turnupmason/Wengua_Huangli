@@ -4,7 +4,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { pickSource } from './pickSource';
 import { basisOf, eventMonth, folkNotes } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
@@ -183,7 +184,7 @@ describe('各组留下的几条', () => {
 describe('各组留下的几条（续）', () => {
   it('k6-B2：繁体＋手机不在东八区，「北京时间」不注「台灣同一時間」；在台湾照注', () => {
     expect(toFanFor('tw', { e8: false })('在国内办事？改按北京时间')).not.toMatch(/台灣同一時間/);
-    expect(toFanFor('tw')('北京时间22时10分交小寒')).toBe('北京時間（台灣同一時間）22時10分交小寒');
+    expect(toFanFor('tw')('北京时间22:10交小寒')).toBe('北京時間（台灣同一時間）22:10交小寒');
   });
   it('z11-T1：套名括号备注不进句子', () => {
     expect(setWho({ name: '王先生（客户）', birth: '1980-01-01', nvBirth: '1982-01-01' })).toBe('王先生');

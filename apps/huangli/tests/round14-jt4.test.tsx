@@ -32,9 +32,10 @@ const NOW = '2026-12-11';
 const at = (d: string) => { const [y, m, dd] = d.split('-').map(Number); vi.setSystemTime(new Date(y, m - 1, dd, 9, 20)); };
 // 本机跑测试的时区不一定是北京：选「在国内办事」（按北京时间排），和第七轮试用（Asia/Shanghai）同一口径
 const seed = (jia?: Jia | Jia[], cur = 0) => (localStorage.clear(), setWhereCn(true), jia && localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur, sets: Array.isArray(jia) ? jia : [jia] })));
-async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boolean } = {}) {
+async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boolean; local?: Record<string, string> } = {}) {
   member = !o.free;
   seed(o.jia, o.cur);
+  for (const [k, v] of Object.entries(o.local ?? {})) localStorage.setItem(k, v);
   at(NOW);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 10000 });
@@ -44,11 +45,11 @@ async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boo
   await new Promise((res) => setTimeout(res, 500));
   return r;
 }
-async function pick(ev: EventId, d: string, o: { jia?: Jia } = {}) {
+async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {}) {
   member = true;
   seed(o.jia);
   at(NOW);
-  const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
+  const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '', ...(o.who ? { who: o.who } : {}) };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   await waitFor(() => expect(r.container.querySelector('.alm-verdict-head')).not.toBeNull(), { timeout: 12000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 12000 });
@@ -144,12 +145,12 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       }
     }
     expect(off).toEqual([]);
-    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间22时10分才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
+    expect(verdictOf({ level: '凶', zonghe: { tier: '凶', why: [], no: ['x'] }, cautions: ['这天没有能用的时辰：北京时间22:10才交小寒'] } as never, 'chuxing')).toBe('不宜；时段里也没有能用的时辰，能改就改一天');
   });
   it('出行 2027-02-04（往亡）、2027-01-05（x16，没有能用的时辰）、签约 12-20（x5 正冲妻子）详情：不说照常去', async () => {
     const X5: Jia = { lead: '丈夫', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', places: [{ name: '新房', shan: '乾', newHome: true }], kids: [{ name: '大宝', birth: '2022-04-10', sex: '女' }, { name: '二宝', birth: '2027-03-20' }], pregnant: true, elders: [{ name: '婆婆', year: 1963 }], name: '我们家' } as Jia;
     for (const [ev, d, jia] of [['chuxing', '2027-02-04', X15b], ['chuxing', '2027-01-05', X16], ['qiyue', '2026-12-20', X5], ['kaoshi', '2026-12-11', X16]] as const) {
-      const r = await pick(ev, d, { jia });
+      const r = await pick(ev, d, { jia, ...(ev !== 'kaoshi' ? { who: 'self' } : {}) }); // 第九轮 RF5：出行、签约改为「为谁办」，选主事的那一位（原来默认按我家）
       const verdict = T(r, '.alm-verdict-head');
       // D-0037 Q7 B（创始人 2026-12-19）：考试、面试的日子是别人定的，凶日也先说「照常去考」，等级放后一行；签约、出行仍不说
       if (/凶/.test(verdict) && ev === 'kaoshi') expect(T(r, '.leaf-sum')).toMatch(/^考试、面试的日子是定的，照常去考/);
@@ -187,7 +188,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       r.unmount();
     }
     const p = await pick('titou', '2027-01-05', { jia: X11 });
-    expect(T(p, '.alm-state')).toContain('22时10分以后能用');
+    expect(T(p, '.alm-state')).toContain('22:10以后能用');
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
     expect(T(p, '.leaf-sum')).toContain('理发、洗澡、考试白天没有能用的时辰');
@@ -468,7 +469,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.textContent!.replace('理发', '');
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`理发标的是通用等级；${who}去办的，点「理发」选${who}再看`); // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`出远门、理发、签约标的是通用等级；${who}去办的，点「出远门」选${who}再看`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
         else expect(T(r, '.today-often-tip')).not.toContain('标的是通用等级');
         r.unmount();
         const p = await pick('titou', d, { jia });
@@ -501,15 +502,16 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
 describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——撕页总评、忌栏不一刀「大事别办」', () => {
   const JIE: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1986-04-04', nvBirth: '1988-10-10', lead: '妻子', shan: '子', kids: [{ name: '宝宝', birth: '2026-11-20', sex: '男' }], elders: [{ name: '奶奶', year: 1940 }], places: [{ name: '奶茶店', shan: '卯', shop: true, partner: { name: '老李', year: 1985 } }] } as Jia;
   it('选日子签约 1/21 与今日 1/21：签约可以办，同页不说「大事别办」，说签约仍可办', async () => {
-    const p = await pick('qiyue', '2027-01-21', { jia: JIE });
+    // 第九轮 RF5（D-0037 追加）：签约改为「为谁办」，选姐姐去签（原来夫妻家默认按以谁为主的姐姐）
+    const p = await pick('qiyue', '2027-01-21', { jia: JIE, who: '妻子' });
     const v = T(p, '.alm-verdict-head');
     expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
     {
       expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
-      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
+      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*(还能办|可以办)/); // RF5：签约按为谁办的那一位算，选日子页这句走「对「签约交易」来说：次吉，可以办」
     }
     p.unmount();
-    const r = await today('2027-01-21', { jia: JIE });
+    const r = await today('2027-01-21', { jia: JIE, local: { 'huangli.who:姐姐家:qiyue': JSON.stringify('妻子') } }); // 选日子页选过姐姐，常看跟着按姐姐
     const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
     expect(chip).toMatch(/吉$/);
     expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*还能办/);

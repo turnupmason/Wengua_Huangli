@@ -20,7 +20,7 @@ import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
 import { laoJi, leafSummary, plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { dayTags } from '../../domain/rank';
-import { bannedHours, bestHours, hourLabel, hourWindow, jieTag, orderHours, windowText } from '../../domain/hourSay';
+import { bannedHours, bestHours, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine, xzShort } from '../../domain/share';
 import { eventLabel, levelText, verdictOf } from '../common';
 import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
@@ -804,7 +804,7 @@ export function spanOf(date: string, time: string) {
     年: yr === p.y ? `那一年（${yr}年）` : `那一年（还没到立春，算${yr}年）`,
     月: `那个月（${a.getMonth()}月${a.getDay()}日–${b.getMonth()}月${b.getDay()}日）`,
     日: `当天（${p.m}月${p.d}日）`,
-    时: zhi ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}）` : '时辰',
+    时: zhi ? `那个时辰（${zhi}时，${ZHI_HOUR[zhi] ?? ''}，${hourTag(zhi)}）` : '时辰',
     zhi,
   } as Record<string, string>;
 }
@@ -1059,7 +1059,7 @@ function ZuoxiangTool() {
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}<small>{tidy(same ? `和「${plName}」的资料一致` : places.length ? '改过生日或朝向，和「选日子」里按「我家」挑的不一定一样' : hasBirth ? '' : '没填生日，只看大门朝向')}</small></>],
                 [`和${jw}`, <>{famSay}{fam ? <small>{tidy(noJuan(plainXz(fam, solo, false, ow)))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
-                ...(h ? [['你填的时辰', <>{`${span.zhi}时（${ZHI_HOUR[span.zhi] ?? ''}）：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}没有特别的冲合`}`)}</small></>] as [string, ReactNode]] : []),
+                ...(h ? [['你填的时辰', <>{`${PERIOD[span.zhi] ?? ''}：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}没有特别的冲合`}`)}</small></>] as [string, ReactNode]] : []),
                 ...(hl ? [['好时辰', <>{nwList(hl.split('、'))}{!isGood(j) ? <small>{tidy("这天不宜办这件事，不得不这天办时参考")}</small> : recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
               ]}
             />
@@ -1068,7 +1068,7 @@ function ZuoxiangTool() {
                 // 没有更合的日子时，下面那一节自己说「换下个月再看」，这里不重复
                 ...(isGood(j) || !best.length ? [] : [`能改的话，换成下面「${Number(ran.date.slice(5, 7))}月可选的日子」里的一天。`]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
-                ...(avoidH.length ? [<>避开{nwList(avoidH.map((x) => `${x.zhi}时（${x.range}）`))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
+                ...(avoidH.length ? [<>避开{nwList(avoidH.map(hourLabel))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia, ran.date) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),
                 ...(expecting(jia, ran.date) && youshenPreg(j.ganzhi, ran.event) ? [`${youshenPreg(j.ganzhi, ran.event)}。`] : []), // 第八轮 R4-1：安床日游神只给家有孕妇的
@@ -1120,7 +1120,7 @@ function ZuoxiangTool() {
                       <td>
                         {/* 第六轮 I-33：相合的时辰没进推荐的，说清为什么（旬空、不在时段里……），不和推荐打架 */}
                         <p>{tidy(goodH.length ? `和你家生肖、朝向相合的时辰：${orderHours(goodH).map((x) => `${hourLabel(x)}${x.verdict}${/夜间|清早/.test(hourLabel(x)) && /^（不在 /.test(notRec(x)) ? '' /* 已写「夜间」，不再说不在白天时段里 */ : notRec(x)}`).join('、')}` : hasBirth ? '这天没有特别合你家的时辰' : '没填生日，时辰没按家里人的生肖挑')}</p>
-                        {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `本身${x.verdict}`}）`).join('；')])}</p>}
+                        {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${hourTag(x.zhi)}，${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `本身${x.verdict}`}）`).join('；')])}</p>}
                       </td>
                     </tr>
                   )}

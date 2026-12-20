@@ -50,7 +50,7 @@ describe('竖排与纪年（G-15、G-40）、交节（G-20）', () => {
   });
   it('交节日客户单提醒；时辰没定的不再叫人定在交节以后（第五轮 G-41）', () => {
     expect(jieClient('2027-01-05')).toBe(''); // 四柱那行已写交节前后各是哪个月
-    expect(cnNums(jieClient('2027-01-05', '辰时'))).toMatch(/^这天北京时间二十二时十\S?分交小寒$/);
+    expect(cnNums(jieClient('2027-01-05', '辰时'))).toMatch(/^这天北京时间二十二点十分交小寒$/); // 第九轮 RF5：交节时刻改「22:10」，竖排照旧转汉字（二十二点十分）
     expect(jieClient('2027-01-05', '辰时')).not.toContain('时辰请');
     expect(jieClient('2027-01-06')).toBe('');
   });

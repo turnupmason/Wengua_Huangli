@@ -126,7 +126,7 @@ describe('分享文字（E 区）', () => {
     const o = opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
     const s = dayShareLines(o);
     expect(s.heedCodes).toBe('gj');
-    expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间22时10分以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
+    expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间22:10以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
     expect(heedFromCodes('zz.x')).toEqual([]);
   });
   it('E-23 赤狗日写明意思；E-36 不再两个冒号连着', () => {

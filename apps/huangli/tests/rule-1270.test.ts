@@ -51,7 +51,7 @@ describe('第 2 点：能用的时辰按这件事的时段', () => {
     expect(windowText(hourWindow('titou'))).toBe('7–21 点');
     expect(windowText(usableWindow('anzang'))).toBe('5–19 点');
   });
-  it('开业 2027-01-05：7–19 点没有能用的时辰 → 平，卡上「只有北京时间22时10分以后能用」，不当本月最好', () => {
+  it('开业 2027-01-05：7–19 点没有能用的时辰 → 平，卡上「只有北京时间22:10以后能用」，不当本月最好', () => {
     const m = eventMonth('2027-01', 'kaiye').days;
     const d = m.find((x) => x.date === '2027-01-05')!;
     expect(d.zonghe!.tier).toBe('平');

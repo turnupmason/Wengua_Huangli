@@ -54,12 +54,12 @@ describe('today#2（D8-1／F22）：冲到主事人那天，分享第一句和�
 
 describe('today#3（F49 B）：港澳台的设备，「北京时间…」后注同一时间', () => {
   it('台北、香港、澳门注；北京、洛杉矶不注；已带括号的不再套', () => {
-    expect(sameTimeNote('北京时间22时10分交小寒', 'Asia/Taipei')).toBe('北京时间22时10分（台湾同一时间）交小寒');
-    expect(sameTimeNote('北京时间22时10分交小寒', 'Asia/Hong_Kong')).toBe('北京时间22时10分（香港同一时间）交小寒');
-    expect(sameTimeNote('北京时间22时10分交小寒', 'Asia/Macau')).toBe('北京时间22时10分（澳门同一时间）交小寒');
-    expect(sameTimeNote('北京时间22时10分交小寒', 'Asia/Shanghai')).toBe('北京时间22时10分交小寒');
-    expect(sameTimeNote('北京时间22时10分交小寒', 'America/Los_Angeles')).toBe('北京时间22时10分交小寒');
-    expect(sameTimeNote('北京时间22时10分（当地同一时间）', 'Asia/Taipei')).toBe('北京时间22时10分（当地同一时间）');
+    expect(sameTimeNote('北京时间22:10交小寒', 'Asia/Taipei')).toBe('北京时间22:10（台湾同一时间）交小寒');
+    expect(sameTimeNote('北京时间22:10交小寒', 'Asia/Hong_Kong')).toBe('北京时间22:10（香港同一时间）交小寒');
+    expect(sameTimeNote('北京时间22:10交小寒', 'Asia/Macau')).toBe('北京时间22:10（澳门同一时间）交小寒');
+    expect(sameTimeNote('北京时间22:10交小寒', 'Asia/Shanghai')).toBe('北京时间22:10交小寒');
+    expect(sameTimeNote('北京时间22:10交小寒', 'America/Los_Angeles')).toBe('北京时间22:10交小寒');
+    expect(sameTimeNote('北京时间22:10（当地同一时间）', 'Asia/Taipei')).toBe('北京时间22:10（当地同一时间）');
   });
   it('今日分享的交节那句也过 sameTimeNote', () => {
     expect(src('src/ui/TodayView.tsx')).toMatch(/jiaojie: sameTimeNote\(/);
@@ -70,11 +70,11 @@ const H = (zhi: string, range: string, verdict: ZiliaoHour['verdict']) => ({ zhi
 describe('today#4（D2-1，k22 爸妈家 12-19）：白天没有能推荐的，先说白天没有合适的', () => {
   const hours = [H('寅', '3–5 点', '大吉'), H('辰', '7–9 点', '大凶'), H('未', '13–15 点', '凶'), H('亥', '21–23 点', '次吉')];
   it('首屏不直接「好时辰：3–5 点（寅时）」', () => {
-    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：3–5 点（寅时）'); // 2026-12-19 钟点统一「7–9 点」：原断言「3–5点（寅时）」
-    expect(todayHoursLine(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，夜间）');
+    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，凌晨）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前 // 2026-12-19 钟点统一「7–9 点」：原断言「3–5点（寅时）」
+    expect(todayHoursLine(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，凌晨）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
   });
   it('白天有的照旧', () => {
-    expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰（吉）：9–11 点（巳时）'); // 2026-12-19 钟点统一：原断言「9–11点（巳时）」
+    expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰：巳时（9–11 点，上午，吉）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、等级进时辰括号 // 2026-12-19 钟点统一：原断言「9–11点（巳时）」
   });
 });
 
@@ -154,9 +154,9 @@ describe('today#12（y3-RB5）：没起名的一个人那套不叫「第4套」'
 
 describe('today#13（D3-3，伦敦 1/5 当地 14:10 交节）：交节落在白天的补一句', () => {
   it('当地白天交节的说「交节以后的几个时辰也都不好」；国内 22:10 交节的不说', () => {
-    expect(jieDayTail('北京时间22时10分（当地1月5日14时10分）交小寒：…', '2027-01-05')).toBe('（14点多交节，交节以后的时辰对这几件也不合适）'); // 第九轮 D4（ios17-2、x17-B1）：下一行还推夜里亥时、海外巳时后段能用，不说「也都不好」
-    expect(jieDayTail('北京时间22时10分交小寒：…', '2027-01-05')).toBe('');
-    expect(jieDayTail('北京时间22时10分（当地1月5日6时10分）交小寒', '2027-01-05')).toBe('');
+    expect(jieDayTail('北京时间22:10（当地1月5日14:10）交小寒：…', '2027-01-05')).toBe('（14点多交节，交节以后的时辰对这几件也不合适）'); // 第九轮 D4（ios17-2、x17-B1）：下一行还推夜里亥时、海外巳时后段能用，不说「也都不好」
+    expect(jieDayTail('北京时间22:10交小寒：…', '2027-01-05')).toBe('');
+    expect(jieDayTail('北京时间22:10（当地1月5日6:10）交小寒', '2027-01-05')).toBe('');
     expect(smallSay({ titou: '平' }, { night: ['titou'], jieTail: '（14点多交节，交节以后的几个时辰也都不好）' })).toMatch(/^理发白天没有能用的时辰（14点多交节/);
   });
 });

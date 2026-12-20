@@ -96,3 +96,5 @@
 | 出行、签约「为谁办」 | 加 | 出行、签约也像求医、考试那样选家里哪一位去办，按那位的出生年看冲不冲（v11-B3） |
 | 求医《千金要方》按性别 | 维持 | 两句都写，注明「只说女子，男子不论」这类；不按性别隐藏，排序不变 |
 | 钟点写法 | 都统一 | 交节时刻一律「22:10」这种写法；时辰一律带时段词，如「巳时（9–11 点，上午）」 |
+
+落实（第九轮 RF5，分支 claude/r9-rf5）：出行、签约进「为谁办」（`src/services/pickArgs.ts` FOR_WHO；签约只列大人）；交节时刻源头改「22:10」（`src/domain/jiaojie.ts` jieClock、`server/shichen.ts`、`server/almanac.ts`），时段词全站一张表（`src/domain/hourSay.ts` hourTag／PERIOD／runLabel，日课单 `pro.ts` proHourLabel）。等级、判定、排序不变，规则集 1.41.0。

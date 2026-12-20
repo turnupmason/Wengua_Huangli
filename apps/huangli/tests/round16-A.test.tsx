@@ -127,7 +127,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('A01b：冲到夫妻一位的提醒一行说完', async () => {
     const SIS: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1994-08-08', nvBirth: '1996-03-03', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-11-20' }], elders: [{ name: '婆婆', year: 1970 }], pregnant: true };
     const r = await page('2026-12-22', { jia: SIS });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/理发标的是通用等级；姐姐去办的，点「理发」选姐姐再看。/) /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/出远门、理发、签约标的是通用等级；姐姐去办的，点「出远门」选姐姐再看。/) /* 第九轮 RF5：出行、签约也选为谁办 */ /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
     expect(txt(r, '.today-often-tip')).not.toMatch(/现在标的是通用等级/);
   });
 });

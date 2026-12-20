@@ -5,7 +5,8 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { PERIOD } from '../../../domain/hourSay';
+import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -46,7 +47,7 @@ export default function ZhanyanTool() {
         </label></Bad>
         <label>什么时候（时辰）
           <select value={form.zhi} onChange={(e) => setForm({ ...form, zhi: e.target.value })}>
-            {[...ZHI].map((z) => <option key={z} value={z}>{ZHI_HOUR[z]}（{z}时）</option>)}
+            {[...ZHI].map((z) => <option key={z} value={z}>{PERIOD[z]}</option>)}
           </select>
         </label>
       </Form>
@@ -58,7 +59,7 @@ export default function ZhanyanTool() {
           const sides = res.lr?.map(([who, t]) => ({ who, say: calmOf(t), tone: toneOf(t) }));
           const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
           const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', calmOf(res.yxj)]];
-          rows.push(['什么时候', `${ZHI_HOUR[res.zhi]}（${res.zhi}时）`]);
+          rows.push(['什么时候', PERIOD[res.zhi]]);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -80,7 +81,7 @@ export default function ZhanyanTool() {
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(ZHI_HOUR[z])}</b> : ZHI_HOUR[z])}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{tidy(t)}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>

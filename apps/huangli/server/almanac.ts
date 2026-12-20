@@ -27,7 +27,7 @@ import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { holidayOf } from '../src/domain/holidays';
-import { PERIOD, evFlawed, noRec, usableWindow, windowText } from '../src/domain/hourSay';
+import { PERIOD, evFlawed, hourTag, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove } from '../src/domain/plain';
@@ -411,11 +411,11 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   if (b) {
     // 第四轮 O-18：「月破（破日）」「破日」只说一次；先说犯什么再说只到几等
     const more = b.more.filter((x, i) => !b.more.some((y, k) => k !== i && y !== x && y.includes(x))).slice(0, 2);
-    // 第八轮 D3-3（x15、k22）：海外按当地钟点算的，交节时刻也写当地几点（括号里北京时间），不说「只有北京时间22时10分以后能用」
-    const clock = sh && jl >= 0 && jl < 1440 ? `当地${Math.floor(jl / 60)}时${String(jl % 60).padStart(2, '0')}分（${b0!.jie.clock.replace(/^前一天/, '')}）` : b.jie.clock.replace(/^前一天/, '');
+    // 第八轮 D3-3（x15、k22）：海外按当地钟点算的，交节时刻也写当地几点（括号里北京时间），不说「只有北京时间22:10以后能用」
+    const clock = sh && jl >= 0 && jl < 1440 ? `当地${Math.floor(jl / 60)}:${String(jl % 60).padStart(2, '0')}（${b0!.jie.clock.replace(/^前一天/, '')}）` : b.jie.clock.replace(/^前一天/, '');
     // 海外写当地几点（交节时刻 clock 仍是北京时间，页面另注当地）
-    const hhmm = sh ? ['', String(Math.floor(b.jie.min / 60)), String(b.jie.min % 60).padStart(2, '0')] : /(\d+)时(\d+)分/.exec(b.jie.clock);
-    const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后）` : `${h.zhi}时（${h.range}）`; }).join('、');
+    const hhmm = sh ? ['', String(Math.floor(b.jie.min / 60)), String(b.jie.min % 60).padStart(2, '0')] : /(\d+):(\d{2})/.exec(b.jie.clock);
+    const named = (hs: typeof hours) => hs.map((h) => { const i = hours.indexOf(h); return 120 * i - 60 < b.jie.min && hhmm ? `${h.zhi}时后段（${hhmm[1]}:${hhmm[2]} 以后，${hourTag(h.zhi)}）` : PERIOD[h.zhi]; }).join('、');
     // 第六轮回归 A-45：「只到「凶」」不通，说「会落到」（选日子结论下、留意栏、日课单同一句）
     // 第九轮 X5（u5-B1）：说的是交节以前那几个时辰，不是整天（原「按上个月算这天犯月破」读着像整天犯月破）
     const pre = b.worse ? `交节以前的时辰按上个月算，${more.length ? `犯${more.join('、')}，` : ''}会落到「${b.tier}」，不用` : '交节以前的时辰仍属上个月，不推荐';

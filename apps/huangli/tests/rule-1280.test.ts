@@ -243,8 +243,11 @@ describe('第 18 点：准备结婚的一对，一个人办的事只看本人', 
     for (const ev of ['qiyue', 'chuxing'] as const) expect(pickArgs({ event: ev, jia, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv, ev).toBeUndefined();
     for (const ev of ['banjia', 'anchuang'] as const) expect(pickArgs({ event: ev, jia, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv, ev).toBeTruthy();
   });
-  it('反例：已婚夫妻签约照旧两人都看（D-0019）', () => {
-    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv).toBeTruthy();
+  // D-0037 追加（创始人 2026-12-20）：签约改为「为谁办」，已婚夫妻也只按去办的那一位；没选时给通用结论。原反例「已婚夫妻签约照旧两人都看（D-0019）」改用开业
+  it('反例：已婚夫妻开业照旧两人都看（D-0019）；签约改为选为谁办', () => {
+    expect(pickArgs({ event: 'kaiye', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu?.nv).toBeTruthy();
+    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: null }).zhu).toBeUndefined();
+    expect(pickArgs({ event: 'qiyue', jia: { ...jia, engaged: false }, today: '2026-12-12', bride: '', groom: '', whoSel: -2 }).zhu?.nv).toBeUndefined();
   });
 });
 

@@ -346,23 +346,23 @@ const fanSaid = () => typeof document !== 'undefined' && document.documentElemen
 export function sameTimeNote(text: string, tz = deviceTz()): string {
   const where = SAME_TIME[tz];
   if (!where || chosenZone() || fanSaid()) return text;
-  return text.replace(/(北京时间\d{1,2}时\d{2}分)(?!（)/g, `$1（${where}同一时间）`);
+  return text.replace(/(北京时间\d{1,2}:\d{2})(?!（)/g, `$1（${where}同一时间）`);
 }
 export function bjLocal(text: string, date: string, tz?: string): string {
   if (!text) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
-  return text.replace(/(前一天)?北京时间(\d{1,2})时(\d{2})分/g, (all, prev, h, m, at0: number) => {
-    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地6时10分（北京时间22时10分）」的，括号里那个不再注当地，不出两层括号
+  return text.replace(/(前一天)?北京时间(\d{1,2}):(\d{2})/g, (all, prev, h, m, at0: number) => {
+    // 第八轮二轮 pro#1（K3-3）：服务器已写成「当地6:10（北京时间22:10）」的，括号里那个不再注当地，不出两层括号
     if (text[at0 - 1] === '（') return all;
     const [y, mo, d] = date.split('-').map(Number);
     const at = Date.UTC(y, mo - 1, d - (prev ? 1 : 0), Number(h) - 8, Number(m));
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).formatToParts(at).map((x) => [x.type, x.value]));
-    const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}时${p.minute}分`;
+    const local = `${Number(p.month)}月${Number(p.day)}日${Number(p.hour)}:${p.minute}`;
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
-    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
+    if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}:${m}`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
     return `当地${local}（${all}）`;
   });
 }

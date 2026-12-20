@@ -6,7 +6,8 @@
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
-import { ANIMALS, Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { PERIOD } from '../../../domain/hourSay';
+import { ANIMALS, Bad, BadTime, Form, Live, Spend, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -15,7 +16,7 @@ import { bzOf, guansha, type Bz, type Hit } from '../../../domain/guansha';
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
 const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
-const hours = (z: string) => [...z].map((c) => `${c}时（${ZHI_HOUR[c]}）`).join('、');
+const hours = (z: string) => [...z].map((c) => PERIOD[c]).join('、');
 /** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
 const nm = (label: string) => label.replace(/□/g, '');
 const short = (label: string) => nm(label).replace(/（.*）$/, '');
@@ -120,7 +121,7 @@ export default function GuanshaTool() {
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
               say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
               rows={[
-                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
+                ['出生时刻', res.bz.tZhi ? <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
               ]}
             />
             {hits.length > 0 && (

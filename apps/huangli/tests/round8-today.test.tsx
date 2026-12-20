@@ -45,8 +45,8 @@ describe('D2 首屏好时辰挑法', () => {
     expect(pastRecommendations([{ zhi: '子' }, { zhi: '辰' }], 8)).toEqual([{ zhi: '子' }]);
   });
   it('避开栏连着的时辰带「冲丈夫」也并成一段', () => {
-    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['15–23 点（申酉戌亥时；戌时冲丈夫）']);
-    expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['19–21 点（戌时，冲丈夫）']);
+    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申酉戌亥时（15–23 点，下午到夜里；戌时冲丈夫）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
+    expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);
   });
   it('首屏不说「出远门另看下面」', () => {
     expect(farPickSay([{ zhi: '未' }], ['未'], true)).toBe('，出远门的时辰见下');

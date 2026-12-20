@@ -130,10 +130,10 @@ export function toFanFor(region: Region, o: { e8?: boolean } = { e8: true }): (s
       let w = W.get(c)?.find(([a]) => s.startsWith(a, i));
       // 第六轮新发现：「7 天后」「三天后」里的「天后」不是女神天后，照「後」转
       if (w && w[0] === '天后' && NUM_BEFORE.test(s.slice(Math.max(0, i - 2), i))) w = undefined;
-      // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间22时10分）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
+      // 第八轮 K3-3（k6-RT8、k6-T3）：「（北京时间22:10）」已在括号里的不再套「（台灣同一時間）」，不出两层括号
       if (w && w[0] === '北京时间' && w[1].includes('（') && s[i - 1] === '（') w = undefined;
       // 第八轮二轮 pro#1（K3-3）：后面注了当地钟点的（人在海外，不是东八区），不说「台灣同一時間」
-      if (w && w[0] === '北京时间' && w[1].includes('（') && /^北京时间(?:\d{1,2}时\d{2}分)?（当地/.test(s.slice(i))) w = undefined;
+      if (w && w[0] === '北京时间' && w[1].includes('（') && /^北京时间(?:\d{1,2}:\d{2})?（当地/.test(s.slice(i))) w = undefined;
       // 第九轮 DB（k6-B2）：手机不在东八区（人在洛杉矶看繁体）时不按语言猜台湾，「北京时间」不注「台灣同一時間」
       if (w && w[0] === '北京时间' && w[1].includes('（') && !o.e8) w = undefined;
       if (w) {

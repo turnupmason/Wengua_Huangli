@@ -10,7 +10,8 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { isLichunDay, jiaNames, useJia, yearGz } from '../../../services/jia';
 import { fetchLeaf } from '../../../services/api';
 import type { ZongTier } from '../../../domain/almanacShared';
-import { Bad, Form, Live, Spend, ZHI_HOUR, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { PERIOD } from '../../../domain/hourSay';
+import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 
 type F = { who: string; birth: string; time: string; exam: string };
 const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
@@ -105,14 +106,14 @@ export default function WenchangTool() {
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
                   ['挑日子', <><Keep>{days.map((date) => md(date, year)).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
-                  ['挑时辰', night ? <>{`${ZHI_HOUR[m.zhi]}（${m.zhi}时）`}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
+                  ['挑时辰', night ? <>{PERIOD[m.zhi]}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : PERIOD[m.zhi]],
                   ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试日子是学校定的，照常去考`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{tidy(examTier ? `（「选日子 › 应试赴考」这天是「${examTier}」）` : '') /* D-0037 Q7 B：先说照常去考，等级放后 */}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo
                 items={[
                   tidy(`站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
-                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子${night ? '，白天照常的时间去办' : `，${ZHI_HOUR[m.zhi]}去办`}。`),
+                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子${night ? '，白天照常的时间去办' : `，${PERIOD[m.zhi]}去办`}。`),
                   '考试、上课的时间是学校定的，改不了也没关系。',
                 ]}
               />

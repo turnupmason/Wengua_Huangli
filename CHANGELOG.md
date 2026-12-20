@@ -1,5 +1,12 @@
 # 更新记录（问卦•黄历）
 
+## 2026-12-20 · 第九轮 RF5：D-0037 追加两项（分支 claude/r9-rf5，基于 55213593；规则集 1.41.0 不变，等级、判定、排序不变，基线逐日不变）
+- 出行、签约加「为谁办」（v11-B3，创始人 2026-12-20）：和求医、考试、理发同一套（`pickArgs.ts` FOR_WHO）。选日子出行、签约页出「为谁办」，选了按那一位的出生年看冲不冲；没选不替人挑，先给通用结论（不再准备结婚没选以谁为主就默认按新郎）；勾了「拿手机的是我」的那位叫「你」。签约只列大人（孩子不出面签约），出行可选孩子。今日页常看跟着：没选时提示「出远门、理发、签约标的是通用等级；Mandy去办的，点「出远门」选Mandy再看」，选过的按那位算；分享、复制文字带「按Mandy的出生年算」和链接里的为谁办。日课单开店的签约本来就按委托的事主一个人，不变。
+- 交节时刻一律「22:10」：源头 `jiaojie.ts` jieClock、`server/shichen.ts`（海外「当地6:10（北京时间22:10）」）、`server/almanac.ts`（「只有北京时间22:10以后能用」）、日课单 `pro.ts`（「当天22:10以前仍属…」）一起改，各处解析跟着改（`almanacShared` bjLocal／sameTimeNote、`common.tsx`、`DayDetail`、`PickView`、`ProView`、`share.ts` 落地页短码、`say.ts`、繁体 `fanti.ts`）。竖排红单仍把钟点转汉字（「二十二点十分」）。
+- 时辰一律带时段词「巳时（9–11 点，上午）」「子时（23–1 点，半夜）」：时段词全站一张表（`hourSay.ts` hourTag，原「辰到申不注、亥子丑寅都叫夜间」与 PERIOD 两套并一），hourLabel、PERIOD、新 runLabel（连着的「辰巳时（7–11 点，早上到上午）」）、日课单 proHourLabel 都走它。今日页首屏、「最好／也可以／避开／出远门」、分享、推荐时辰按钮、两日比较、核对单、推算各工具（出行、文昌、占验、关煞、安灶、小六壬、填时辰）原来「7–11 点（辰巳时）」先写钟点的一律改成时辰在前；首屏等级放进时辰括号（只一段）或句尾「都是吉」。时辰盘格子、逐时表头仍只写钟点（下一行已有「早上 7–9 点…」）。
+- 测试：新增 `tests/round9-rf5.test.ts`；照新口径改旧断言（交节「22时10分」→「22:10」35 个文件机械替换；时段词与时辰在前：pro、pro-kaiye、pro-round4-g、pro-round6、pro-round6b、r5-shichen、round3-pick、round4-hours、round5-shuo、round6-gz、round8-today、round8b-jia2、round9-jt-today、round9-rf3、round14-pr5、round16-b2、rule-1260；出行签约为谁办：round14-jt4、round14-pk5-k7k13k21k25、round16-A、rule-1280 反例改用开业）。
+- 验证：tsc 通过；vitest 全量 256 个文件通过、1 跳过（4108 通过、1 跳过）；`MAKE_BASELINE=1` 重做后 tests/fixtures 无差异；e2e flow（会员；免费＋会员落地）、pro（会员 125 项；免费）、pro-templates、share、no-code-leak（会员、免费各 264 页）、round9-jia、round9-dianji 全过；build:site 构建上 pick-core／fold／detail-load／read-deadline／boundaries／network／stable／switch-recovery／warm／holiday-visibility 与 offline-recovery 全过（pick-network 首轮一次 0.1 ms 计时抖动，重跑两次都过）。
+- 留意：今日页首屏好时辰一行加了时段词后变长，360×740、冲人那天（常看提示也多一件）会折成两行、第二行落到底栏下（本机 Chromium 预筛），交界面账户看首屏排布。
 ## 2026-12-20 · 第九轮二遍回归后修复 RF4（分支 claude/r9-rf4，基于 0cf3ddd2；规则集 1.41.0 不变，等级、判定、排序不变，只改说法、显示）
 - 日课单 0 候选（k19-B1、m3-B1、n4-B3／N-B）：两件之间没有能用的，句尾改说「纳采和嫁娶之间这几天诸书合看，没有一天到「次吉」以上」，不再和前面刚列的 1/8、1/1（次吉）自相矛盾；退一步不放进括号。
 - 装修入伙安床（z6-B4）：入宅后头几天就进了农历七月的，定稿区「安床定在入宅之后 37 天」接一句「入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久」（鬼月同级排后的口径不变）。
