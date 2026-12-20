@@ -12,7 +12,7 @@ describe('R9：家有孕妇旁边能填预产期', () => {
     fireEvent.change(due, { target: { value: soon.v } });
     expect(screen.getByLabelText('预产期')).toBeTruthy(); // 还在输入，不记
     fireEvent.blur(due, { target: { value: soon.v } });
-    expect(screen.getByText(new RegExp(`预产期：${soon.say}（在上面「孩子」里改`))).toBeTruthy();
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(`预产期：${soon.say}（在上面「孩子」里改`))).toBeTruthy();
     expect(screen.queryByLabelText('预产期')).toBeNull();
     expect((screen.getByRole('checkbox', { name: /^家有孕妇/ }) as HTMLInputElement).checked).toBe(true);
     expect([...document.querySelectorAll('input[type=date]')].some((x) => (x as HTMLInputElement).value === soon.v)).toBe(true);

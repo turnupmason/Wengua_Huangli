@@ -105,7 +105,7 @@ describe('H4：免费出行推算去掉冲本人的时辰（和今日页 hoursFo
     expect(hoursFor(hours, jia).hours.map((h) => h.zhi)).toEqual(['卯', '午']);
   });
   it('ChuxingTool 免费分支用 hoursFor', () => {
-    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/hoursLine\(hoursFor\(z\.hours, jia\)\.hours/);
+    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/two\(hoursFor\(z\.hours, jia\)\.hours/); // 推算 A3：免费分支照旧先 hoursFor 去掉冲本人的时辰，再交给 two（按方向去掉忌的时辰后 hoursLine）
   });
 });
 

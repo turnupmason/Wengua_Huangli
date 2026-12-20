@@ -65,7 +65,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 }
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-couple label { display: grid; gap: 6px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.alm-couple select { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
+.alm-couple select { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background-color: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); } /* 字号、箭头和别的下拉一样（走查 2026-12-20） */
 /* 「我家」资料卡（1.15.0 相主扶山） */
 .alm-jia { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-jia summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--mo); }
@@ -248,7 +248,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
 .alm-rank-behind summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-size: var(--fs-sm); font-weight: 600; }
-.alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 2px 8px; }
+.alm-rank-behind ul > li { grid-column: 1 / -1; grid-template-columns: subgrid; } /* 几行共用一条分栏线，右栏起点对齐（走查 2026-12-20） */
 .alm-rank-behind li { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px; line-height: 1.6; } /* 几个日子并列时日期栏最多占一半不到，在「、」后折行，右栏理由不被挤成 0 宽 */
 .alm-rank-behind b { font-weight: 600; color: var(--mo); }
 .alm-rank-rule { font-size: var(--fs-sm); color: var(--mo-3); }
@@ -261,7 +262,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-list h3 small { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); }
 .alm-list ul { list-style: none; margin: 0; padding: 0; }
 .alm-list li + li { border-top: 1px solid var(--rule); }
-.alm-list button { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.alm-list .d b { white-space: nowrap; } /* 「12/16」不拆成两行（走查 2026-12-20：全年列表深色下拆行） */
+.alm-list button { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .alm-list button:hover { background: var(--rule); }
 .alm-list button.on { background: var(--ji-bg); box-shadow: inset 0 0 0 2px var(--zhu); }
 .alm-list .d { display: grid; justify-items: center; }
@@ -365,6 +367,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-tag { padding: 0 9px; border-radius: 999px; font: 600 var(--fs-sm)/1.7 var(--sn); }
 .alm-tag.is-yi { background: var(--ji-bg); color: var(--ji); }
 .alm-tag.is-ji { background: var(--xiong-bg); color: var(--xiong); }
+.alm-tag:not(.is-yi):not(.is-ji) { background: var(--rule); color: var(--mo-2); font-weight: 500; } /* 走查 2026-12-20：「没说到」「不好不坏」也是标签，灰底，不像粗黑正文 */
 .alm-quote { margin: 0; font: var(--fs-md)/1.8 var(--bd); color: var(--mo-2); }
 .alm-src { margin: 4px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-3); }
 .alm-foot { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-3); }
@@ -382,8 +385,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
   .alm-cell b { width: min(1.75rem, 100%); height: 1.75rem; font-size: var(--fs-lg); }
   .alm-cell .seal { padding: 0 3px; }
   .alm-cell small { line-height: 0.875rem; height: 0.875rem; }
-  .alm-grid.is-marking .alm-cell { height: 4.875rem; padding-top: 0.4375rem; }
-  .alm-grid.is-marking .alm-cell .seal { bottom: 0.375rem; height: 1.0625rem; line-height: 0.9375rem; }
+  .alm-grid.is-marking .alm-cell { height: 5.125rem; padding-top: 0.5rem; }
+  .alm-grid.is-marking .alm-cell .seal { bottom: 0.5rem; height: 1.0625rem; line-height: 0.9375rem; } /* 走查 2026-12-20：印章不贴格子底边 */
   .alm-ym select, .alm-ymsel::after { font-size: var(--fs-xl); }
   .leaf-day { font-size: 6rem; }
 }
@@ -426,7 +429,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-events button.is-locked:not(.on) { color: var(--mo-2); }
 .alm-lock { margin-top: 10px; padding: 16px; border-radius: 14px; border: 1px dashed var(--rule-2); background: linear-gradient(180deg, rgba(160, 135, 87, 0.08), transparent); text-align: center; }
 .alm-lock-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
-.alm-lock-title span { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
+.alm-lock-title .alm-lock-badge { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
 .alm-lock-text { word-break: keep-all; margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第六轮 L-13：正文段落不再用 text-wrap: pretty（WebKit 下提前折行、右边空一大块；上轮只取消了一段） */

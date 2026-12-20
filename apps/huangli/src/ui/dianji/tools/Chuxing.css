@@ -1,2 +1,4 @@
 /* 出行：结论里的时辰「辰时 7–9 点」整段不断行（超大字号窄屏放不下时才在段内折行） */
 .cx-nw { display: inline-block; max-width: 100%; }
+/* 推算 A4：八方图格子里门名、神煞一项一行（格子的 span 默认是横排 flex） */
+.dj-plan9-grid > div > span.cx-why { display: grid; justify-items: start; gap: 0; }

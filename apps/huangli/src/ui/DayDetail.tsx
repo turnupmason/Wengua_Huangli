@@ -380,10 +380,10 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
         </div>
       )}
       <details className="alm-more">
-        <summary><Shut t="点开看黄黑道、建除、二十八宿、九星、彭祖百忌等细节" /></summary>
+        <summary><Shut t="点开看黄黑道、建除、二十八宿等细节" /></summary>
         {data ? (
           <dl className="alm-rows">
-            {data.rows.map((r) => (
+            {data.rows.filter((r) => r.k !== '九星值日' && r.k !== '彭祖百忌' /* 走查 2026-12-20：上面撕页已有金符九星、彭祖百忌，同一页不再说第二遍 */).map((r) => (
               <div key={r.k + r.v} className={r.k === '百事忌' ? 'is-warn' : ''}>
                 <dt>{tidy(r.k)}</dt>
                 <dd>
@@ -434,7 +434,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
   const no = [...(yxjNo ? [sbName] : []), ...d.books.filter((_, i) => votes[i] === 'no').map(nm)];
   const u = dup ? '票' : '部';
   const tag = (b: AlmanacDuizhao['books'][number], v: string) =>
-    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书' : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说可以' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说不宜' : `说不宜${lbl}${hitOf(b)}`) : b.id === 'quxian' ? '不好不坏' : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : `这天没说到${lbl}`; // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
+    v === 'merged' ? (b.one ? '和上面的专门名单是同一部书' : '和《协纪辨方书》同源') : v === 'yes' ? (b.id === 'quxian' ? '说这天好' : `说可以${lbl}${hitOf(b)}`) : v === 'no' ? (b.id === 'quxian' ? '说这天不好' : `说不宜${lbl}${hitOf(b)}`) /* 走查 2026-12-20：《臞仙》只论日子好坏不点名事，原写「说可以」像漏了事名 */ : b.id === 'quxian' ? '不好不坏' : b.xi ? `细判笼统说${b.xi === '忌' ? '不宜' : '可以'}，没点名${lbl || '这件事'}` : `这天没说到${lbl}`; // 第四轮 A-29；fix14 K1 董公细判：有专篇、只是没说到这天的，不写「没有提到」
   return (
     <section className="alm-duizhao">
       {/* 整块折起，只露部数（第三轮 L-14：搬家页太长） */}
@@ -452,7 +452,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
           <p className="alm-src">{tidy((why ? `${why}。` : '') + (sb === '《玉匣记》' ? '按名单逐条怎么说，在上面「点开看各书怎么说」里。' : why?.includes('《玉匣记》') ? `《玉匣记》没有专讲这件事的篇章，这句出自它的建除口诀。` /* 2026-12-17：结拜等按《玉匣记》建除口诀判，不再说「看《鳌头》名单」两头打架 */ : `《玉匣记》没有这件事的专篇，这一票用${sb}${sb === '《永吉通书》' ? '专讲这件事的忌日（书里只列忌、不列宜）' : '的专门吉日名单'}。`))}</p>
           {list && (
             <details className="alm-src alm-listquote">
-              <summary>{tidy(((t) => { const i = t.lastIndexOf('（'); return i >= 0 && t.slice(i).includes('点开看') ? <>{t.slice(0, i)}（<Shut t={t.slice(i + 1, -1)} />）</> : t; })(listSummary(sb, list.section, lbl)))}</summary>
+              <summary><span>{tidy(((t) => { const i = t.lastIndexOf('（'); return i >= 0 && t.slice(i).includes('点开看') ? <>{t.slice(0, i)}（<Shut t={t.slice(i + 1, -1)} />）</> : t; })(listSummary(sb, list.section, lbl)))}</span></summary>{/* 包一层：summary 是 flex，几段文字会各成一列竖排（走查 2026-12-20） */}
               <p>{tidy(list.quote)}</p>
             </details>
           )}

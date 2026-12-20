@@ -6,6 +6,7 @@
  * 这里只管在用户写的梦里找条目，排先后；显示在 ui/dianji/Tools.tsx 的解梦工具。
  */
 import { STOP } from './dream';
+import { toJian } from './fanti';
 
 export type MlJx = '吉' | '凶' | '平' | '看情形';
 export interface MenglinEntry {
@@ -77,8 +78,11 @@ export function matchMenglin<T extends { k: string[]; t: string }>(all: T[], q: 
   const scored = all
     .map((e) => {
       const keys = mlHitKeys(e, text);
-      // 对上条目的主梦象（第一个检索词）加重：「蛇在水里」先列说蛇的，再列只对上「水里」这种场景词的
-      const score = keys.reduce((s, k) => s + k.length * k.length + (k === e.k[0] ? 4 : 0), 0);
+      // 对上条目的主梦象（第一个检索词）加重：「蛇在水里」先列说蛇的，再列只对上「水里」这种场景词的。
+      // 推算 A1：标题里还说着梦里没写到的另一件事（「耕田雨下」的「耕田」，别的检索词「种田」也说它），不加重——「下雨」先列「阴雨」「细雨」
+      const miss = [...e.t].filter((c) => !text.includes(c) && !e.k[0]?.includes(c));
+      const other = e.k.slice(1).some((k) => k.length >= 2 && [...k].some((c) => miss.includes(c)) && ![...k].some((c) => e.k[0]?.includes(c)));
+      const score = keys.reduce((s, k) => s + k.length * k.length + (k === e.k[0] && !other ? 4 : 0), 0);
       return { e, keys, score, long: keys.some((k) => k.length >= 2) };
     })
     .filter((x) => x.score > 0);
@@ -141,4 +145,48 @@ function near(text: string, p: string): boolean {
     if (ok) return true;
   }
   return false;
+}
+
+/** 页面上的简体：转换表没收的两个字（推算 B8：「眞君」「迴倾」）。 */
+const JIAN_MORE: Record<string, string> = { 眞: '真', 迴: '回' };
+/** 标题、白话转简体（原文行不转，照数据原样）。 */
+export const mlJian = (s: string) => toJian(s).replace(/[眞迴]/g, (c) => JIAN_MORE[c]);
+
+const QK = /意思不明|意思不全|读不通|读不顺|存疑|拿不准|缺[一二两三四几多]*字|有缺|录文|照原文|字不清|分不清|人名看不清/;
+/**
+ * 推算 C1：白话里的校勘话（「有存疑字，意思不明」「缺一字」「「烦」字存疑」）不上页面——带这类话的括号整个去掉，
+ * 这类分句去掉（紧挨着的「原文作「…」」也去掉）；cut 为真时原文行另注一句小字。白话数据本身不改。
+ */
+export function mlPlain(bh: string): { text: string; cut: boolean } {
+  let cut = false;
+  // 括号里带校勘话的整个去掉（括号里可能套「」，不套括号）
+  let t = bh.replace(/（[^（）]*）/g, (m) => (QK.test(m) || /^（(?:原文作|中间|前一字|首字)/.test(m) ? ((cut = true), '') : m));
+  // 只在引号外的逗号、分号、句号处分句（引号里的原文不拆开）
+  const parts: string[] = [];
+  let cur = '';
+  let depth = 0;
+  for (const c of t) {
+    cur += c;
+    if (c === '「' || c === '『') depth++;
+    else if ((c === '」' || c === '』') && depth) depth--;
+    else if (!depth && '，；。'.includes(c)) { parts.push(cur); cur = ''; }
+  }
+  if (cur) parts.push(cur);
+  // 「末了「……」一句，意思不明」：只剩「……一句」读不通，一起去掉（引原文的「原文说「……」」保留，免得前后两句接错）
+  const onlyQuote = (p: string) => /^[^「」]{0,8}「[^」]*」[一两几]?句[，；]$/.test(p);
+  const dropAt = parts.map((p) => QK.test(p));
+  for (let i = parts.length - 2; i >= 0; i--) if (!dropAt[i] && dropAt[i + 1] && onlyQuote(parts[i])) dropAt[i] = true;
+  const keep: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    const drop = dropAt[i];
+    if (!drop) { keep.push(p); continue; }
+    cut = true;
+    // 去掉的分句的标点更重（。＞；＞，）时，挪给前一句
+    const rank = (c: string) => '，；。'.indexOf(c);
+    const end = p.slice(-1);
+    if (keep.length && rank(end) > rank(keep[keep.length - 1].slice(-1)) && rank(keep[keep.length - 1].slice(-1)) >= 0) keep[keep.length - 1] = keep[keep.length - 1].slice(0, -1) + end;
+  }
+  t = keep.join('').replace(/[，；]$/, '。').replace(/^[，；。]+/, '');
+  return { text: mlJian(t), cut };
 }

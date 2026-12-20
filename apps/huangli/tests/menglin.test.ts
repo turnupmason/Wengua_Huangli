@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { gandeOn, matchGande, matchMenglin, mlHitKeys, zhunStop, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
+import { gandeOn, matchGande, matchMenglin, mlHitKeys, mlJian, mlPlain, zhunStop, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
 
 // 虚构的小数据，只测匹配规则
 const mini = [
@@ -19,7 +19,8 @@ describe('matchMenglin', () => {
   });
   it('单字落在别条已对上的长词里不算，单独出现的照算', () => {
     const r = matchMenglin([...mini, { id: 'd', t: '水里行走', k: ['水里', '走路'] }], '我在水里看见蛇');
-    expect(r.map((e) => e.id)).toEqual(['d', 'a']);
+    // 推算 A1 起「水里行走」标题里的「行走」梦里没写到，主梦象不再加重，排在「蛇」后面；这里只验两条都列出
+    expect(r.map((e) => e.id).sort()).toEqual(['a', 'd']);
   });
   it('被更长的已命中词包住的短词不重复算', () => {
     expect(mlHitKeys(mini[0], '水里的蛇')).toEqual(['水里的蛇']);
@@ -131,5 +132,28 @@ describe('B102 生成数据', () => {
   });
   it('自查每问都有原文出处', () => {
     for (const c of d.check) expect(c.src.length).toBeGreaterThan(0);
+  });
+});
+
+describe('mlPlain：白话里的校勘话不上页面（推算 C1）', () => {
+  it('去掉说存疑、缺字的分句和括注，引号里的原文不拆开', () => {
+    expect(mlPlain('天上下冰块。婚事上大吉（「婚姻」二字存疑）。阴事（原文缺一字）扰乱。')).toEqual({ text: '天上下冰块。婚事上大吉。阴事扰乱。', cut: true });
+    expect(mlPlain('梦见它，原文说「主鼎，天下之镇」，「鼎」字存疑，意思不明；总之不是一般的兆头。').text).toBe('梦见它，原文说「主鼎，天下之镇」；总之不是一般的兆头。');
+  });
+  it('没有校勘话的原样', () => {
+    expect(mlPlain('凡事顺利。')).toEqual({ text: '凡事顺利。', cut: false });
+  });
+  it('标题转简体，含转换表没收的眞、迴', () => {
+    expect(mlJian('大道眞君')).toBe('大道真君');
+  });
+});
+
+describe('推算 A1：整句对上的排在只沾一个梦象的前面', () => {
+  it('「下雨」先列阴雨，不先列标题还说着耕田的「耕田雨下」', () => {
+    const es = [
+      { t: '耕田雨下', k: ['下雨', '种田', '雨中耕地'] },
+      { t: '阴雨', k: ['阴雨', '阴天下雨', '下雨'] },
+    ];
+    expect(matchMenglin(es, '梦见下雨，走在河边')[0].t).toBe('阴雨');
   });
 });

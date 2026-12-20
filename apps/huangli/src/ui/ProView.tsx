@@ -341,11 +341,11 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span>自己家用（家用版）<small>不用填<span className="nobr">馆号、署名</span>，默认从「我家」带入</small></span>
+        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}<span className="nobr">家用版：</span><span className="nobr">不用填</span><span className="nobr">馆号、署名，</span><span className="nobr">默认从</span><span className="nobr">「我家」带入</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
-        <span>替客户出单（专业版）<small>择日师出单，要填<span className="nobr">馆号、署名</span></small></span>
+        <span><b>替客户出单</b><small><span className="nobr">专业版：</span><span className="nobr">择日师用，</span><span className="nobr">要填</span><span className="nobr">馆号、署名</span></small></span>
       </label>
     </div>
   );
@@ -385,7 +385,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   };
   return (
     <section className="pro-io">
-      <h3>换新设备：导出、导入委托</h3>
+      <h3>换手机：导出、导入委托</h3>
       <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。这台设备上已有的同一份委托不会被覆盖。只想发一份给同行的，打开那份委托，点最下面「导出这一份」。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);

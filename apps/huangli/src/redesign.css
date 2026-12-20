@@ -16,7 +16,8 @@
 .app .zl-clock li[data-lv='大吉'] { background: var(--ji); border-color: var(--ji); }
 .app .zl-clock li[data-lv='大吉'] :is(b, span, em) { color: var(--on-ji); }
 .app .zl-clock li[data-lv='吉'] { background: var(--ji-bg); border-color: transparent; }
-.app .zl-clock li[data-lv='次吉'] { background: var(--leaf); border-color: var(--ji); }
+/* 次吉只描一圈淡绿，比「吉」的整块浅绿轻（深色下原先亮绿圈比「吉」还醒目） */
+.app .zl-clock li[data-lv='次吉'] { background: var(--leaf); border-color: color-mix(in srgb, var(--ji) 50%, var(--rule-2)); }
 .app .zl-clock li[data-lv='次吉'] > em { color: var(--ji); }
 .app .zl-clock li[data-lv='平'] { background: transparent; border-color: var(--rule-2); }
 .app .zl-clock li[data-lv='凶'] { background: var(--xiong-bg); border-color: transparent; }
@@ -31,6 +32,10 @@
 .app .zl-clock li.is-off[data-lv] :is(b, span, em) { color: var(--mo-3); background: none; padding: 0; }
 /* 第七轮 N6（w9）：交节那几个角标（「交节前」「22:10后可用」）比格子宽，骑在格子上边时左右互相盖住；放进格子里、放不下就折行 */
 .app .zl-clock li .zl-now.is-pre { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; white-space: normal; text-align: center; }
+/* 走查 2026-12-20：带「不推荐」「22:10后可用」小签的格子内容整体比同排低半行；格内一律贴底排，小签占上面空出的地方；小签字不拆，太长缩字 */
+.app .zl-clock li { align-content: end; }
+.app .zl-clock li .zl-now.is-pre { white-space: normal; font-size: min(var(--fs-xs), 3.2vw); line-height: 1.2; }
+html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-space: normal; }
 
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
@@ -320,7 +325,7 @@
 /* ---------- 会员锁（样稿「会员」）：实线卡、左对齐；能看什么列成勾选清单；价格墨色；按钮通栏 ---------- */
 .app .alm-lock { padding: 18px; border: 1px solid var(--rule-2); background: var(--leaf); text-align: left; }
 .app .alm-lock-title { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; font: 700 var(--fs-lg)/1.45 var(--hd); text-wrap: balance; }
-.app .alm-lock-title span { order: -1; border-radius: 4px; background: var(--mo); color: var(--xuan); }
+.app .alm-lock-title .alm-lock-badge { order: -1; border-radius: 4px; background: var(--mo); color: var(--xuan); }
 .app .alm-lock-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .alm-lock-list li { display: grid; grid-template-columns: 1.2em 1fr; gap: 6px; }
 .app .alm-lock-list li::before { content: '✓'; color: var(--ji); font-weight: 700; }
@@ -362,6 +367,7 @@
 .app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
 .app .dj-crumb a:only-child::before { content: '‹ '; font-size: var(--fs-lg); }
 .app .dj-crumb a:not(:only-child) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
+.app .dj-crumb a:not(:only-child) { min-width: 0; padding-inline: 6px; margin-inline: -6px; } /* 走查 2026-12-20：两字的「典籍」被 44px 最小宽撑出一截空；点按区改用内边距 */
 /* 五行缺的不是「凶」：虚线灰框，不用红 */
 .app .qm-wx .is-que { color: var(--mo-3); border: 1px dashed var(--mo-3); background: none; }
 /* 合婚、论日等的「吉／半吉／凶」也照等级色：吉＝浅绿底，半吉＝绿框，凶＝红框，参考＝灰（半吉原来是赭） */
@@ -465,6 +471,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app :is(details.dj-fold, .dj-deep, .dj-files) > summary::after,
 :lang(zh-Hant) .app :is(details.dj-fold, .dj-deep, .dj-files):not([open]) > summary::after { content: '›'; flex: none; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-xl)/1 var(--sn); transition: transform .15s; }
 .app :is(details.dj-fold, .dj-deep, .dj-files)[open] > summary::after { content: '›'; transform: rotate(90deg); }
+/* 走查 2026-12-20：副标题折到第二行时箭头被挤到第三行、离标题很远；改成左两行文字、右边箭头竖直居中 */
+.app .dj-deep > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+.app .dj-deep > summary small { grid-column: 1; }
+.app .dj-deep > summary::after { grid-column: 2; grid-row: 1 / span 2; }
 .app .dj-fold-all button { border-radius: 10px; color: var(--mo); }
 .app .dj-page > .dj-crumb { margin-bottom: -10px; }
 /* 吉凶小标一律方章（4px），和日历、时辰、清单的等级章同形；分享按钮同按钮圆角 */
@@ -692,7 +702,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
 .app .pro-intro .dj-intro-2 { display: block; margin-top: max(24px, 0.75em); }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
-.app .alm-cell .alm-mv { top: 4px; left: 7px; right: auto; font-size: min(var(--fs-sm), 12px); }
+.app .alm-cell .alm-mv { top: 8px; left: 9px; right: auto; font-size: min(var(--fs-sm), 12px); }
 @media (min-width: 768px) {
   .app .alm-grid:not(.as-list) .alm-cell .alm-mv { left: calc(50% - 29px); font-size: 13px; }
 }
@@ -903,7 +913,7 @@ html.preview-open { overflow: hidden; }
 /* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
 /* 最好／最该避开的一天：按钮里是整段理由，keep-all 只在标点处折，一行停在半截、右边空一大块（官网样图可见）；按正文折行 */
-.app :is(.alm-page, .today-page, .pro-page, .dj-page) .alm-rank-row > button { word-break: normal; overflow-wrap: break-word; } /* 权重要和上一条 keep-all（0,3,1）相同、写在它后面才盖得住；原写法 .app .alm-rank-row > button 只有 0,2,1，没生效 */
+.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(.alm-rank-row > button, .alm-list li > button) { word-break: normal; overflow-wrap: break-word; } /* 走查 2026-12-20：全年列表每行也是按钮，「平，」后面整句掉到下一行 */ /* 权重要和上一条 keep-all（0,3,1）相同、写在它后面才盖得住；原写法 .app .alm-rank-row > button 只有 0,2,1，没生效 */
 /* 好时辰是整句话，不是短标签：照常在汉字间折行（短句、括号、钟点已由 TodayView keepParen 和不断行空格保住），否则只能在数字中间断成「2／2:10」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) .leaf-hours > button { word-break: normal; }
 /* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */
@@ -933,7 +943,7 @@ html.preview-open { overflow: hidden; }
 /* 「填上生日」按钮是 inline-block，上下 12px 点按区会把那一行撑高（「这里｜就会写。」两行隔得很开）——负外边距抵掉，点按区不变 */
 .app .leaf-mine .leaf-mine-go { margin-block: -12px; }
 /* 版本卡的小字只在「，」「、」处换行（iPhone 上曾剩「署｜名」单字一行），大字号窄屏也不撑出卡片 */
-.app .pro-edition small { word-break: keep-all; overflow-wrap: anywhere; }
+/* 走查 2026-12-20：说明改用 tidy 断行，不再只在标点处折 */
 
 /* U-13：字号调大以后字本身已经够大，行距按比例收一点（大字排版的常规做法），首屏多放一行；只动今日页手机 */
 @media (max-width: 680px) {
@@ -1024,7 +1034,7 @@ html.preview-open { overflow: hidden; }
 .app .alm-pick > .alm-pick-done { position: sticky; bottom: 12px; z-index: 2; display: block; width: 100%; min-height: 48px; margin: 10px 0 4px; border: 0; border-radius: 999px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
 @media (max-width: 680px) { .app .alm-pick > .alm-pick-done { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
 /* 长折叠段底部的「收起」（FoldEnd，2026-12-14）：靠右的细边按钮，不抢正文 */
-.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; width: auto; text-align: center; } /* 放在候选列表里也不被 .alm-list button 撑成整行（走查 2026-12-20） */
 .app .today-jia > .fold-end { margin-top: 8px; }
 .app button.leaf-taisui { border: 0; background: none; padding: 0; color: var(--zhu); font-family: inherit; cursor: pointer; }
 /* 我家卡片的保存一行跟着屏幕走（2026-12-14：卡片展开后两三千像素长，保存、收起都够得着）；手机停在底部标签栏上方 */
@@ -1088,7 +1098,7 @@ html.preview-open { overflow: hidden; }
   .app .today-side { grid-template-columns: minmax(0, 1fr); }
 
   .app .zl-hours { grid-template-columns: minmax(0, 1fr); }
-  .app .zl-hours .alm-nw { white-space: normal; overflow-wrap: anywhere; }
+  html:is([data-fs='2'], [data-fs='3']) .app .zl-hours .alm-nw { white-space: normal; overflow-wrap: anywhere; } /* 只在大字号放开；标准字号下句尾三个字照样不拆（走查 2026-12-20：320 宽剩「利」「人。」） */
 }
 
 /* 新建日课的用途选择随内容换行，取消按钮和上一排之间留出触控间距。 */
@@ -1110,4 +1120,15 @@ html.preview-open { overflow: hidden; }
 /* 凌晨打开时，日期提示不要紧贴换日按钮或把最后几个字挤到下一行。 */
 @media screen and (max-width: 680px) {
   .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
+}
+
+/* 走查 2026-12-20：深色下撕页抬头原是整条米白（--zhu-bg 反色），成了全屏最亮的一块；改用比纸面略亮的墨绿，配浅字 */
+@media screen and (prefers-color-scheme: dark) {
+  .app .leaf-top { background: #2b3a34; color: var(--mo); border-bottom: 1px solid var(--rule-2); }
+}
+
+/* 走查 2026-12-20（桌面 1280）：选日子页整宽的说明、「我家」表单一行到 80～90 字、输入框拉到 1100 像素宽；正文和表单限在约 44 字宽，卡片仍占整宽 */
+@media (min-width: 1024px) {
+  .app .alm-page :is(.alm-notes, .alm-foot, .alm-hun-more, .alm-infoline) :is(p, ul, ol, dl) { max-width: 44em; }
+  .app .alm-jia > .alm-jia-body, .app .alm-lock > :is(p, ul, button) { max-width: 40rem; }
 }

@@ -350,7 +350,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (h === hai) bad.push('时害（与日支相害；协纪：破、刑、害则凶）');
     if (wubuyuXj.includes(h)) bad.push('五不遇（时干克日干），诸事不宜');
     if (xishen.endsWith(h)) good.push(`喜神时（协纪），喜神在${GUA_FANG[xishen[0]]}`);
-    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '阳贵' : '阴贵'}），宜求人办事、见贵人`);
+    if (h === yangGuiZhi || h === yinGuiZhi) good.push(`天乙贵人（协纪：${h === yangGuiZhi ? '白天的阳贵' : '夜里的阴贵'}），宜求人办事、见贵人`);
     if (h === lu) good.push('八禄（本日天干的禄位；协纪定为吉时）');
     const xjGood = good.length - (tianmen ? 1 : 0);
     const xjBad = bad.length;
@@ -425,8 +425,8 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (chongYue) bad.push(`时冲月建（${h}时冲${yueZhi}月${yueZhi === monthZhi ? '' : '，交节前仍属这个月'}）：《宗镜》说大凶、决不可用，最多算凶`);
     if (chongSui) {
       const t = `时冲太岁（${h}时冲${suiHit}年${suiHit === suiZhi ? '' : '，立春前仍属上一年'}）`;
-      if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《求真》）`);
-      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《求真》）；《造命宗镜集》说时冲太岁一概不用`);
+      if (big) bad.push(`${t}：办大事不用（《宗镜》《协纪》《选择求真》）`);
+      else if (event) notes.push(`${t}：本事不算大事，可不论（《协纪》《选择求真》）；《造命宗镜集》说时冲太岁一概不用`);
       else notes.push(`大事注意：${t}，婚嫁、动土修造、安葬、入宅、开业、上任等大事不用，小事可不论`);
     }
 
@@ -573,6 +573,9 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     // 多出协纪的吉凶神，注明哪家说的
     for (const [k, bs] of extraGood) good.push(`${DESC[k]}（${bs.join('')}）`);
     if (aoSmall.length) good.push(`吉星${aoSmall.join('、')}（《鳌头》）`);
+    // 走查 2026-12-20：本事所忌的旬空上面已列（《选择》），《宗镜》并进同一条，不再列两条
+    const kongAt = bad.findIndex((x) => x.startsWith('旬中空亡（本事所忌'));
+    if (kongAt >= 0 && extraBad.has('旬中空亡')) { bad[kongAt] = '旬中空亡（本事所忌，《选择》择时断例；《宗镜》作次凶）'; extraBad.delete('旬中空亡'); }
     for (const [k, bs] of extraBad) bad.push(`${DESC[k]}（${bs.join('')}）`);
 
     // 参考：别家之说，不算进去（H8）
@@ -640,12 +643,12 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         const verdict = (z: string) => hours.find((x) => x.zhi === z)!.verdict;
         const best = tm.filter((z) => verdict(z) === '大吉');
         const rest = tm.filter((z) => !best.includes(z));
-        const good = best.some((z) => limit(z)) ? best.map((z) => `${z}时贵人登天门，算大吉${limit(z)}`) : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
+        const good = best.some((z) => limit(z)) ? best.map((z, k) => (k ? `${z}时同样算大吉${limit(z)}` : `${z}时贵人登天门，算大吉${limit(z)}`)) /* 走查 2026-12-20：两个时辰不再各说一遍「贵人登天门，算大吉」 */ : best.length ? [`${shiShort(best)}贵人登天门，算大吉`] : [];
         return [...good, ...rest.map((z) => `${z}时贵人虽登天门，但又犯别的忌，只算${verdict(z)}${limit(z)}`)].join('；') + '。';
       })(),
       rows: [
         [`协纪表（${jiang}）`, `白天：${dan || '不取'}　夜里：${xi || '不取'}`],
-        ['按推法（月将加时）', `阳贵：${yangGui}时　阴贵：${yinGui}时`],
+        ['按推法（月将加时）', `白天（阳贵）：${yangGui}时　夜里（阴贵）：${yinGui}时` /* 走查 2026-12-20 C11：和贵神一行同样先说白天、夜里 */],
       ],
       src: '《协纪辨方书》卷七「贵登天门时」图与总表（p283–288）；推法同《选择求真》卷二、《永吉通书》卷四',
       note: `月将每过一个中气换一次。${TIANMEN_DOUBT[jiang + gan] ?? ''}《诹吉便览》从严，说贵人登天门也要避开别的凶神；这里遇别的忌也照降等。`,

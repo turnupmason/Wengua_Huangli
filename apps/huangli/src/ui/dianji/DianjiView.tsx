@@ -32,14 +32,14 @@ const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
 export const TOOL_GROUPS = [
   { id: 'jia', label: '婚嫁与孩子', say: '起名、合婚、结婚当天、孩子读书' },
   { id: 'fang', label: '房子与方位', say: '大门、灶台朝哪边好，哪年哪月能动工' },
-  { id: 'ming', label: '按生日看自己', say: '今年要留意什么，两个人合不合得来' },
+  { id: 'ming', label: '按生日看', say: '自己今年要留意什么，两个人合不合得来' },
   { id: 'ri', label: '日子与节令', say: '某一天、某一年怎么样，出门、做七、神诞' },
   { id: 'zhan', label: '梦与兆头', say: '做了个梦、眼皮跳，或心里有事拿不定' },
 ] as const;
 export const TOOLS = [
   { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起名：填姓和生日，帮你配好名字；已经想好的名字，也能看看笔画、读音和用字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人的生日，按老辈的合婚方法看合不合，再看哪几个月适合结婚', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，先看明代梦书《梦林玄解》的原文和白话，再看《周公解梦》和现代解梦书；还能照书自查这个梦准不准，做了恶梦看书里怎么化解', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
+  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，先看明代梦书《梦林玄解》的原文和白话，再看《周公解梦》和现代解梦书；还能照书自查这个梦准不准，做了噩梦看书里怎么化解', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
   { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、适合做什么，还有这几天大自然的时令变化（七十二候）、是不是三伏数九', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天和你家的房子朝向、家里人的生肖合不合，几点办最好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看是什么属相年、老通书怎么说这一年的收成和雨水，还有几龙治水、春牛图这些过年的老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
@@ -346,7 +346,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
-  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(t)}</a></li>)}</ol>;
+  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(t.replace(/）\s+/g, '）'))}</a></li>)}</ol>;
   return (
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
@@ -385,7 +385,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
               {b.docs.map((x, i) => (
                 <li key={x.path}>
                   <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>
-                    {x.title}
+                    {x.title.replace(/）\s+/g, '）') /* 走查 2026-12-20：全角括号自带空隙，后面不再空格 */}
                     {locked && <small className={`dj-tag${i === 0 ? ' is-free' : ''}`}>{tidy(i === 0 ? '免费试读' : '会员')}</small>}
                   </a>
                   {i === 0 && b.toc.length > 0 && sections(x.path)}
@@ -547,12 +547,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
-          <p className="alm-state">{tidy("正在检索…第一次检索要几秒，之后就快了。")}</p>
+          <p className="alm-state">{tidy("正在检索……第一次检索要几秒，之后就快了。")}</p>
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
-              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}共 {ready.total} 处
-              {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按前五个词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
+              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}{ready.total ? <>共 {ready.total} 处</> : '没找到'}{/* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}
+              {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按{terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
               {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
@@ -566,13 +566,13 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               <div className="dj-hint">
                 {ready.suggest?.length ? (
                   <span>
-                    没找到。{suggestLead(terms, ready.suggest)}
+                    {suggestLead(terms, ready.suggest)}
                     {/* 读屏、复制时几个建议之间有顿号，不连成一个词 */}
                     {ready.suggest.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a })} aria-label={`改搜「${a}」`}>{a}</a></Fragment>)}
                   </span>
                 ) : (
                   <span>
-                    没找到。古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
+                    古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
                     {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
                   </span>
                 )}
@@ -707,7 +707,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
-        <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具…第一次打开要几秒，请稍候。")}</p>}>
+        <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具……第一次打开要几秒，请稍候。")}</p>}>
           <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>

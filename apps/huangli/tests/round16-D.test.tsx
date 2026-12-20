@@ -186,7 +186,7 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     fireEvent.change(screen.getByLabelText('长辈的出生年（四位数字）'), { target: { value: '2099' } });
     expect(r.container.textContent).toMatch(/长辈的出生年要在 1901 到 \d{4} 年之间/);
     expect(r.container.textContent).not.toContain('长辈的出生年（不填就点「删去这一位」）');
-    expect(screen.getByRole('button', { name: /再加一套（帮爸妈、子女、朋友、客户看）/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: (n) => n.replace(/\s/g, '').includes('再加一套（帮爸妈、子女、朋友、客户看）') /* 断行包了 span，无障碍名里多出空格 */ })).toBeTruthy();
     const tip = [...r.container.querySelectorAll('summary')].find((s) => s.textContent?.startsWith('孩子、长辈、家有孕妇'))!;
     expect(tip.querySelector('.alm-fold-tip')?.textContent).toBe('，点开');
   });

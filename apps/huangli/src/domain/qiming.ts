@@ -337,9 +337,12 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
   for (const [g, lst] of Object.entries(yy.initial_groups)) for (const i of lst) group[i] = g;
   const rank: Record<string, number> = {};
   for (const g of yy.loud_finals) for (const f of Object.keys(g.finals)) rank[f] = g.rank;
+  // 推算 C2：「韵母」「拗口」一条里说过，下面两字一组的不再说一遍
+  let saidRhyme = false;
   if (new Set(tones).size === 1) {
     const sameRhyme = new Set(P.map((p) => rhymeCore(p[1]))).size === 1;
-    out.push(`全名几个字声调相同，读起来平板、费力${sameRhyme ? '；韵母又相近，更拗口' : ''}`);
+    saidRhyme = sameRhyme;
+    out.push(`全名几个字声调相同，读起来平板、费力${sameRhyme ? '，韵母又相近' : ''}`);
   } else if (tones.slice(fu - 1).some((t, i, a) => i > 0 && t === a[i - 1])) {
     out.push('有相邻两个字声调相同，还可以；最好三个字声调都不同，或第一、三字同调');
   }
@@ -354,7 +357,7 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
     const qiao = (i: string) => ['zh', 'ch', 'sh'].includes(i);
     if (i1 && i2 && i1 !== i2 && g === 'zhchsh-zcs' && qiao(i1) !== qiao(i2)) continue;
     const head = !i1 && !i2 ? '两个字都没有声母，连着读容易粘成一个音' : i1 === i2 ? `两个字都以 ${i1} 开头，读着拗口` : `两个字开头的音（${i1}、${i2}）发音部位相同，连着读费力`;
-    out.push(`「${H[a]}${H[a + 1]}」${head}${P[a][1] === P[a + 1][1] ? '；韵母也相同，像绕口令' : ''}`);
+    out.push(`「${H[a]}${H[a + 1]}」${head}${P[a][1] === P[a + 1][1] && !saidRhyme ? '，韵母也相同，像绕口令' : ''}`);
   }
   // 不相邻的字（姓和名的第二字、复姓和名）开头的音一样，也拗口（《起名指南》：避开和姓声母相同的字；第二轮试用「陈润春」）
   for (let a = 0; a < P.length; a++)

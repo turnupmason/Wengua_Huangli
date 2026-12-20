@@ -35,7 +35,7 @@ describe('我家卡片', () => {
   });
   it('只看人的事（need=birth）：大门朝向收在「用不上」里，不算必填', () => {
     render(<JiaCard need="birth" />);
-    expect(screen.getByText(whole(/这件事用不上，可以以后再填/))).toBeTruthy();
+    expect(screen.getByText(whole(/这件事用不上，以后再填也行/))).toBeTruthy();
     expect(screen.queryByText(/大门朝向（必填）|还差：大门朝向/)).toBeNull();
   });
 });

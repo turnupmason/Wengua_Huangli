@@ -14,7 +14,7 @@ describe('最吉、最凶（诸书综合）', () => {
     expect(r.worst.map((d) => d.date)).toEqual(['2026-12-13']);
     const d31 = eventMonth('2026-12', 'chuxing').days.find((d) => d.date === '2026-12-31')!;
     expect(worstWhy(d31)).toMatch(/^「大凶」：说到的 5 部古书都说不宜；《协纪辨方书》写明这天「诸事不宜」[；。]/); // 1.21.0 青龙起例：31 日为黄道，不再列黑道
-    expect(worstWhy(d31)).toContain('《玉匣记》说不宜：这天是月忌日（每月初五、十四、二十三），古书说诸事不宜。');
+    expect(worstWhy(d31)).toContain('《玉匣记》说不宜：这天是月忌日（每月初五、十四、廿三），古书说诸事不宜。');
     // D-0022 第 3 点：出行逢往亡、归忌降一等
     const d18 = eventMonth('2026-12', 'chuxing').days.find((d) => d.date === '2026-12-18')!;
     expect(d18.zonghe!.tier).toBe('次吉');

@@ -228,7 +228,11 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
     };
   }, []);
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
-  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
+  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 6); // 走查 2026-12-20：8 字的「卷三十三、三十四」不折行时把说明栏挤成一行两三字，收到 6 字
+  // 走查 2026-12-20：「卷次」「部分」这类短栏不折行、只占自己的宽，长的说明栏不再被挤成一行两三个字
+  const shortCols = new Set(head.map((_, j) => j).filter((j) => rows.every((r) => [...(r[j] ?? '')].length <= 4)));
+  if (shortCols.size === head.length) shortCols.clear();
+  const longCols = new Set(head.map((_, j) => j).filter((j) => rows.some((r) => [...(r[j] ?? '')].length > 16)));
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
@@ -255,8 +259,8 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       </div>}
       <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{tidy(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? 'is-short' : longCols.has(j) ? 'is-long' : undefined}>{tidy(il(c))}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : undefined}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
           <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>

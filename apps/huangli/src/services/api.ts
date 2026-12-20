@@ -43,7 +43,7 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 
 /** 可查的范围，越界提示各页同一句（第三轮 M-06）。 */
-export const RANGE_TEXT = '可以查 1901 年 2 月 19 日到 2099 年 12 月 31 日。';
+export const RANGE_TEXT = '可以查1901年2月19日到2099年12月31日。';
 /** 设备说自己断网了。 */
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 /**

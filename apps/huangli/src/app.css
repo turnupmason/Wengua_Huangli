@@ -133,6 +133,7 @@ html[data-fs='3'] { font-size: 150%; }
 
 /* 详情：通用与专项、展开细节、分享 */
 .alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
+.alm-scope:empty { display: none; } /* 条件都不成立时不留一个空框（走查 2026-12-20） */
 .alm-scope p { margin: 0; }
 .alm-scope p + p { margin-top: 6px; }
 .alm-scope b { color: var(--mo); }
@@ -205,7 +206,7 @@ html[data-fs='3'] { font-size: 150%; }
 .zl-clock li.is-ji { background: var(--ji-bg); border-color: transparent; }
 .zl-clock li.is-xiong { background: var(--xiong-bg); border-color: transparent; }
 .is-ji > em, em.is-ji { color: var(--ji); }
-.is-mixed > em, em.is-mixed { color: var(--jin); }
+.is-mixed > em, em.is-mixed { color: var(--ji); } /* 次吉和时辰格、日历一样用绿（走查 2026-12-20：时辰卡里原是赭色） */
 .is-ping > em, em.is-ping { color: var(--mo-2); }
 .is-xiong > em, em.is-xiong { color: var(--xiong); }
 .zl-clock li.is-daxiong { background: var(--xiong-bg); border-color: color-mix(in srgb, var(--xiong) 45%, transparent); }
@@ -238,8 +239,10 @@ em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; bo
 .zl-explain { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--leaf); color: var(--mo-2); font-size: var(--fs-md); line-height: 1.75; }
 ul.zl-explain { padding-left: 28px; }
 ul.zl-explain li + li { margin-top: 4px; }
-.zl-body dl { margin: 0; display: grid; gap: 8px; }
-.zl-body dl div { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 10px; }
+.zl-body dl { margin: 0; display: grid; grid-template-columns: fit-content(7.5em) minmax(0, 1fr); gap: 8px 10px; }
+.zl-body dl div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+/* 走查 2026-12-20：同一张表各行共用一条分栏线；桌面上标签栏放宽，「另一说（时支克日支，协纪不取）」不折成三行 */
+@media (min-width: 681px) { .zl-body dl { grid-template-columns: fit-content(13em) minmax(0, 1fr); } }
 .zl-body dt { color: var(--mo-3); font-size: var(--fs-md); }
 .zl-body dd { margin: 0; color: var(--mo); }
 .zl-line { display: block; }
@@ -256,7 +259,9 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-yi { margin-top: 2px !important; font-size: var(--fs-md); color: var(--mo-2); }
 .zl-shuo { margin-top: 2px !important; font-size: var(--fs-sm); color: var(--mo-3); }
 .zl-marks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-md); line-height: 1.6; }
-.zl-marks li { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; color: var(--mo); }
+.zl-marks { grid-template-columns: max-content minmax(0, 1fr); column-gap: 6px; }
+.zl-marks li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; color: var(--mo); } /* 「吉」「凶」「注意」同一栏宽，正文起点对齐 */
+.zl-marks li > i { justify-self: start; }
 .zl-marks i { font-style: normal; font-size: var(--fs-xs); font-weight: 600; padding: 1px 5px; border-radius: 5px; margin-top: 2px; white-space: nowrap; }
 .zl-marks .is-ji i { background: var(--ji-bg); color: var(--ji); }
 .zl-marks .is-xiong i { background: var(--xiong-bg); color: var(--xiong); }
@@ -718,7 +723,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-bar > span > b { flex: none; margin: 0 0.2em 0 0.25em; } /* 弹性排版吃掉了「宜某事 3 天」里的空格，用边距补 */
 .app:has(.alm-jia[open], .alm-zang :focus, .alm-couple :focus) .alm-bar { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
-.alm-member-tag, .alm-lock-title span { white-space: nowrap; }
+.alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }
@@ -973,7 +978,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(44px, 2.2em);
@@ -985,5 +990,5 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) { appearance: auto; background: none; }
 }

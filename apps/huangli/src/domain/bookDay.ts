@@ -199,7 +199,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
       plain: `${anjin || fuduan ? '' : `这天值日的是「${q.name}」。`}${anjin ? '逢「暗金」，书里说诸事忌，尤忌上任、从军。' : ''}${fuduan ? `${zhi}日逢${xiu}宿为「伏断」，书里说是大忌，诸事不宜。` : ''}${anjin || fuduan ? '' : '按这本书，这天没有暗金、伏断这两种大忌。'}`,
       lines: [
         { label: '值日禽', text: `${q.name}（${q.yao}曜）` },
-        { label: '七元', text: `第${CN[yuan.yuan - 1]}元第${back + 1}日，当令将星${jiang}宿` },
+        { label: '七元', text: `第${CN[yuan.yuan - 1]}元第 ${back + 1} 日，当令将星${jiang}宿` },
         { label: '昼夜', text: q.day_night_seg3 },
         ...line('禽类', q.kind),
         ...line('四时旺衰', q.wangshuai),
@@ -272,7 +272,8 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
       book: '《素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
       // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
-      plain: `这一年${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。`,
+      // 推算 C10：「这一年寒气偏重；上半年偏热」看着打架——写明各按哪一样推的
+      plain: `按岁运，这一年总体${WUYUN[s(dy.wuxing)]}气${s(dy.taiguo_buji) === '太过' ? '偏重' : '偏弱'}；按司天、在泉，上半年偏${LIUQI[s(yq.sitian)]}，下半年偏${LIUQI[s(yq.zaiquan)]}。`,
       lines: [
         { label: '岁运', text: `${s(dy.wuxing)}运${s(dy.taiguo_buji)}（${s(dy.yin)}，${s(dy.ji)}）` },
         ...line('平气', yq.pingqi_tongzheng.length ? `与${join(yq.pingqi_tongzheng)}相同` : ''),

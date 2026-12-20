@@ -127,7 +127,8 @@ export default function HehunTool() {
   const mine = !!jiaFill.md && !!jiaFill.fd && form.md === jiaFill.md && form.fd === jiaFill.fd;
   const engaged = !!jia.engaged && mine;
   // 第六轮 I-24：手填两人生日的也能说「已经结婚」，同样不写「中下」这类等级字眼
-  const married = (!jia.single && !jia.engaged && mine) || !!form.wed;
+  const jiaWed = !jia.single && !jia.engaged && mine;
+  const married = jiaWed || !!form.wed;
   const box = useReveal(res);
   // 只在进页面时按填过的展开；勾掉最后一项时不收起（收起会让下面整块跳动）
   const [eldersOpen] = useState(form.noWengGu || form.noFumu);
@@ -240,11 +241,11 @@ export default function HehunTool() {
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
-        <label>男方出生时刻（可空）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
+        <label>男方出生时刻（选填）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
         <BadTime t={form.mt} />
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
-        <label>女方出生时刻（可空）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
+        <label>女方出生时刻（选填）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         <BadTime t={form.ft} />
         <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
@@ -254,7 +255,7 @@ export default function HehunTool() {
           <label><input type="checkbox" checked={form.noWengGu} onChange={(e) => set({ noWengGu: e.target.checked })} />男方父母（公婆）已不在</label>
           <label><input type="checkbox" checked={form.noFumu} onChange={(e) => set({ noFumu: e.target.checked })} />女方父母已不在</label>
         </details>
-        <label className="pro-wide"><input type="checkbox" checked={!!form.wed} onChange={(e) => set({ wed: e.target.checked })} />两人已经结婚了</label>
+        <label className="pro-wide"><input type="checkbox" checked={!!form.wed || jiaWed} disabled={jiaWed} onChange={(e) => set({ wed: e.target.checked })} />两人已经结婚了{jiaWed && <small className="alm-src">{tidy('（按「我家」的资料，已当作结婚了）')}</small>}</label>
 
 
 
@@ -287,15 +288,15 @@ export default function HehunTool() {
             const short = (say ? say(it.short) : it.short).replace(/，平常$/, '');
             return [label, <>{ROW_SAY[it.verdict]}<small>{tidy(short)}</small></>];
           };
-          const hubuShort = res.hubu.text.replace(/[^。]*少算了一柱[^。]*。/, '');
+          const hubuShort = res.hubu.text.replace(/[^。]*少算了一柱[^。]*。/, '').replace(/。$/, ''); // 推算 C8：和上面几行一样不带句号
           const rows = [
             row('生肖', '属相合婚'),
-            row('出生年五行', '纳音合婚'),
+            row('出生年五行（纳音）', '纳音合婚'),
             row('命宫配对', '吕才九宫合婚', (s) => s.replace(/是下等婚$/, '书里排在下等；书中也说，只要不相妨克，也可以成亲')),
             row('两人生日', '八字对看'),
             row('配婚年表', '配婚年表'),
             item('生日里的婚姻忌讳')?.verdict === '凶' ? ['生日里的忌讳', <>要留意<small>{tidy(item('生日里的婚姻忌讳')!.short)}</small></>] as [ReactNode, ReactNode] : null,
-            ['五行互补', <>{res.hubu.ok === false ? '没有完全补上' : res.hubu.ok ? '能互补' : '都不缺'}<small>{tidy(hubuShort)}</small></>] as [ReactNode, ReactNode],
+            ['八字五行互补', <>{res.hubu.ok === false ? '没有完全补上' : res.hubu.ok ? '能互补' : '都不缺'}<small>{tidy(hubuShort)}</small></>] as [ReactNode, ReactNode],
           ].filter((x): x is [ReactNode, ReactNode] => !!x);
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
@@ -307,7 +308,7 @@ export default function HehunTool() {
           const p = res.plan;
           // 2026-12-16 创始人：婚期以「选日子 › 婚嫁」逐日的等级为准（两人生肖、婚凶年、对新人不利的月份都已算进去），列具体日子；书里的大利月只作说明
           // 2026-12-16 创始人：逐行同一句像复读机，也不把加减等的过程写给用户；只在大利月、也可以的月份注一句
-          const monthSay = (d: HunNear) => (p.bestMonths.includes(jieMonth(d.date)) ? '女方生肖的大利月' : p.okMonths.includes(jieMonth(d.date)) ? '书里也可以的月份' : '');
+          const monthSay = (d: HunNear) => (p.bestMonths.includes(jieMonth(d.date)) ? '女方生肖的大利月' : p.okMonths.includes(jieMonth(d.date)) ? '书里说也可以的月份' : '');
           const dayRow = (d: HunNear) => ({
             tone: (d.tier === '平' ? 'ping' : 'ji') as Tone,
             tag: d.tier,
@@ -333,7 +334,7 @@ export default function HehunTool() {
           const moreDays = f ? list.slice(HUN_ENOUGH, 12).map(dayRow) : [];
           const planHead = checking
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
-            : !f ? (near ? '最近能办的月份已按两人的生肖一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看`)
+            : !f ? (near ? '最近能办的月份已按两人的生肖一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? '按两人的生肖一天天细看，从这个月起三年里只找到这一天上吉、次吉（和「选日子 › 婚嫁」从这个月往后看是同一段）：'
             : f.days.length ? '按两人的生肖一天天细看，最近的上吉、次吉日子：'
@@ -357,7 +358,7 @@ export default function HehunTool() {
             <Answer
               tone={good ? 'ji' : 'ping'}
               head={head}
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}`}（五行互补另看最后一行）。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
               rows={rows}
             />
             {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -402,7 +403,7 @@ export default function HehunTool() {
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
-              {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
+              {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><p className="dj-lead">{tidy('下面这几年，选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
@@ -412,7 +413,7 @@ export default function HehunTool() {
                 </div>
               ))}
             </More>
-            <Basis>{tidy('出处：《八字合婚》《剋择讲义》《臞仙肘后神枢》《鳌头通书》。老辈的合婚方法，仅作文化参考。')}</Basis>
+            <Basis>{tidy('出处：《八字合婚》《剋择讲义》《臞仙肘后神枢》《鳌头通书》。')}</Basis>
             <p className="dj-related no-print">
               <a href="#/dianji/book?b=B080">读《八字合婚》</a>
               {!married && <a href="#/pick?e=jiaqu">挑结婚的日子（选日子 › 婚嫁）</a>}

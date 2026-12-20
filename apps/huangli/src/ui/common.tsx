@@ -5,7 +5,7 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, lazy, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, type Zhu } from '../domain/almanacShared';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView, scrollBehavior } from './motion';
 import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
@@ -185,7 +185,7 @@ const VERDICT: Record<string, string> = { 上吉: '可以办，很好', 次吉: 
 const jieDay = (t: string) => {
   const m = /^北京时间(\d+)时(\d+)分交(\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(t);
   // fix15 T7（k18）：抬头已写新月的月柱（辛丑月），只说「白天仍按十一月」读着像整天按上月；先说宜忌按哪个月，再说交节前的时辰
-  return m && Number(m[1]) >= 17 ? `北京时间${m[1]}时${m[2]}分交${m[3]}：这天的宜忌按${m[4]}看；${m[1]}时${m[2]}分以前的时辰仍按上个月（${m[5]}）算，不推荐` : t;
+  return m && Number(m[1]) >= 17 ? `北京时间${m[1]}时${m[2]}分交${m[3]}：这天的宜忌按节气上的${m[4]}看（不是农历月）；${m[1]}时${m[2]}分以前的时辰仍按上个月（${m[5]}）算，不推荐。` /* 走查 2026-12-20 C10、B14 */ : t;
 };
 /** 丧葬（选日子详情不放「不论办什么事：吉利的一天……」那一行，第六轮 F-55）。 */
 const ZANG_LEAF = new Set<EventId | 'all'>(['anzang', 'pochou', 'gaizang', 'saomu', 'chuling', 'chengfu', 'shoumu', 'rulian', 'chubin', 'shigu', 'libei', 'anling', 'shengji', 'hulingcuo', 'rulingcuo', 'fuzang']);
@@ -550,7 +550,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
   const placeWord = (t: string) => (placeName ? t.replace(/房子坐的那一方（大门背后）/g, `「${placeName}」坐的那一方（${placeShop ? '店门' : '大门'}背后）`) : t);
   const jjLines = f ? (
     <>
-      {jiaojieOf(date, true) && <p className="leaf-jj">{tidy(brief ? jjShort(jiaojieOf(date, true)).replace(/^(?=\d+:)/, overseas() && whereCn() ? '北京时间 ' : '') : jieDay(jiaojieOf(date, true)))}</p>}
+      {jiaojieOf(date, true) && <p className="leaf-jj">{tidy(brief ? jjShort(jiaojieOf(date, true)).replace(/^(?=\d+:)/, overseas() && whereCn() ? '北京时间 ' : '') : jieDay(jiaojieOf(date, true)).replace(/([^。])$/, '$1。'))}</p>}{/* 走查 2026-12-20：交节一句补句号 */}
       {/* 第六轮 D-0023 第 2 点：交节在傍晚以后的，直说「白天仍按上个月」（jieDay；今日页首屏用 jjShort 写短）；O-01：海外当地今天已过了北京明天的交节时刻，写「当地今天几点已交节」（日子仍按北京日期） */}
       {localJie(date) && <p className="leaf-jj">{tidy(localJie(date))}</p>}
       {/* 1.30.0（D-0026 第 4 条）：日食、月食当天说一句（北京能不能看见；按办事地另判的在选日子详情） */}
@@ -658,7 +658,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
                       <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `——${why}` : ''}。</>
                     ) : (
-                      <>对「{ev}」来说：{tierLabel}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${why}` : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
+                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, event) : tierSay(tier, event), why ? `——${why}` : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
@@ -668,8 +668,8 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                       {!jd && event === 'all' && '各书怎么说、哪个时辰好，会员可看。' /* 选日子页下面「这一天的依据」已说 */}
                       {/* 2026-12-17 第七批：只说一次——通用说法照列，和这件事的等级不同时补半句；不再「以上面的…为准」「下表只列…」「没有单列」绕三遍 */}
                       {showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
-                        ? <>别的事：{s.text.slice('总的来说：吉利的一天，'.length)}</>
-                        : <>通用说法：{s.text.replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '') /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」 */}{clash && !jl ? `这是不论办什么事的说法，不影响「${ev}」。` : ''}</>)}
+                        ? <>{tidyUser(`别的事：${s.text.slice('总的来说：吉利的一天，'.length)}`)}</>
+                        : <>{tidyUser(`通用说法：${s.text.replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '')}${clash && !jl ? `这是不论办什么事的说法，不影响「${ev}」。` : ''}`) /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」 ；走查 2026-12-20：句尾不剩两字 */}</>)}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
                       {!good && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，照这一句。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}
@@ -1118,7 +1118,7 @@ export function jjShort(t: string): string {
   if (!m) return t;
   // D-0023 第 2 点（与 jieDay 同一口径）：傍晚以后才交节的，白天仍按上个月
   // fix15 T7（k18）：同 jieDay，先说宜忌按新月，再说白天的时辰按上月
-  return Number(m[1]) >= 17 ? `${m[1]}:${m[2]} 交${m[3]}：宜忌按${m[4]}看；${m[1]}:${m[2]} 以前的时辰仍按${m[5]}算，不推荐` : `${m[1]}:${m[2]} 交${m[3]}，之前的时辰仍按${m[5]}算`;
+  return Number(m[1]) >= 17 ? `${m[1]}:${m[2]} 交${m[3]}：宜忌按节气上的${m[4]}看；${m[1]}:${m[2]} 以前的时辰仍按${m[5]}算，不推荐。` : `${m[1]}:${m[2]} 交${m[3]}，之前的时辰仍按节气上的${m[5]}算。` /* 走查 2026-12-20 C10：页面上方写的是农历「冬月」，这里的十二月是节气月，点明 */;
 }
 /**
  * 海外：当地这一天里已过了北京明天的交节时刻（第六轮 D-0023 第 14 点，O-01：洛杉矶 12/6 傍晚已交大雪）。
@@ -1176,7 +1176,7 @@ function mineLess(f: AlmanacLeafData, mine: AlmanacLeafData, jia: Jia, fest: boo
 export function AlmanacLock({ title, text, action = { label: '开通会员', onClick: () => openAccount('join') } }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="alm-lock">
-      <p className="alm-lock-title">{tidy([<span>会员</span>, title])}</p>
+      <p className="alm-lock-title"><span className="alm-lock-badge">会员</span>{tidy(title)}</p>{/* 徽标不交给 tidy：tidy 的不断行 span 也被徽标样式选中，「还能看」画成黑块（走查 2026-12-20） */}
       {/* 改版：「；」分开的几样做成勾选清单，最后一句（免费照常有的）另起小字；原文一字不改 */}
       {(() => {
         const [body, ...tail] = text.split('。').filter(Boolean);
@@ -1256,7 +1256,7 @@ export function HourClock({ hours, caption, now, off, chong }: { hours: ZiliaoHo
           <li key={h.zhi} data-lv={h.verdict} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === now && <i className="zl-now">现在</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
-            {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">{preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'}后可用`}</i>}
+            {h.zhi !== now && jieTag(h) && <i className="zl-now is-pre">{preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span><wbr /><span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出 */}</i>}
             {h.zhi !== now && !jieTag(h) && (chong?.has(h.zhi) || off?.has(h.zhi)) && <i className="zl-now is-pre">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}</i>}
             <b>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
@@ -1293,20 +1293,20 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
               <b>{tidy([h.zhi, "时"])}</b>
               <span>{jieTag(h) && h.zhi === '子' ? '前一天 23–1 点' : h.range}</span>
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
-              {jieTag(h) && <small>{tidy(jieTag(h))}</small>}
+              {jieTag(h) && <small>{tidy(preOff(h) ? '交节前' : jieTag(h)) /* 走查 2026-12-20 C1：「按上月」由下面正文说，标题不重复 */}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
               <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
             </p>
-            <p className="zl-say">{tidy([<b>{tidy(hourLead(h))}</b>, "：", tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
+            <p className="zl-say">{tidy([<b>{tidy(hourLead(h).replace(/^交节前(?=按上个月算)/, ''))}</b>, "：", tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>
               {(h.good.length > 0 || h.bad.length > 0 || h.notes.length > 0) && (
-                <ul className="zl-marks">
+                <ul className="zl-marks">{/* 走查 2026-12-20：标签和正文各占一格；原来正文被 tidy 拆成几块，句尾那块掉到下一行顶到标签下面 */}
                   {/* 第六轮回归 C-04：白话相同的只列一次；C 新发现：已写明是谁的不再冠「你家：」 */}
-                  {[...new Set(h.good.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-ji">{tidy([<i>吉</i>, tidy(x)])}</li>)}
-                  {[...new Set(h.bad.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-xiong">{tidy([<i>凶</i>, tidy(x)])}</li>)}
-                  {[...new Set(h.notes.filter((x) => !(/^交节注意：/.test(x) && jieTag(h)) && !(/^时刑注意：/.test(x) && h.bad.some((b) => b.startsWith('时刑')))) /* 2026-12-17：上面标签、「凶」一行已说 */.map(say))].map((x, i) => <li key={i} className="is-notice">{tidy([<i>注意</i>, tidy(pplText(x.replace(/^[^：]*注意：/, ''), ppl, shop))])}</li>)}
+                  {[...new Set(h.good.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-ji"><i>吉</i><span>{tidy(x)}</span></li>)}
+                  {[...new Set(h.bad.map((x) => say(markText(x, jia.single, name))))].map((x, i) => <li key={i} className="is-xiong"><i>凶</i><span>{tidy(x)}</span></li>)}
+                  {[...new Set(h.notes.filter((x) => !(/^交节注意：/.test(x) && jieTag(h)) && !(/^时刑注意：/.test(x) && h.bad.some((b) => b.startsWith('时刑')))) /* 2026-12-17：上面标签、「凶」一行已说 */.map(say))].map((x, i) => <li key={i} className="is-notice"><i>注意</i><span>{tidy(pplText(x.replace(/^[^：]*注意：/, ''), ppl, shop))}</span></li>)}
                 </ul>
               )}
               {/* 只作参考、不算进去的再折一层，不和算进去的依据混在一起（第三轮 C-15，y1、n1） */}
@@ -1343,8 +1343,11 @@ export const urgentRank = {
 /** 「怎么比出来的」只说和这件事有关的几句（2026-12-18：原来 117 件事一字不差同一大段，理发页也讲孕妇安床、出行搬家逢往亡）。 */
 const WG_TAIL = /出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。$/;
 export const rankRuleFor = (t: string, label: string) => t
-  .replace('这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可以考虑」。', '当天办这件事的时段里一个好时辰都没有的，不算好日子，也不列进「可以考虑」。')
-  .replace('家有孕妇的，这个月胎神在床的安床也排后；', /安床/.test(label) ? '家有孕妇的，这个月胎神在床的安床也排后；' : '')
+  .replace('这件事一般办的时段里一个能用的时辰都没有的（不限交节当天），最多算「平」，不当最好的一天，也不列进「可考虑」。', '当天办这件事的时段里一个好时辰都没有的，不算好日子，也不列进「可考虑」。')
+  .replace('；家有孕妇的，这个月胎神在床的安床。', /安床/.test(label) ? '；家有孕妇的，这个月胎神在床的安床。' : '。')
+  // 走查 2026-12-20：搬家页不列嫁娶忌、丧事忌，婚嫁页不列丧事忌
+  .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
+  .replace('，丧事逢辰日、寅日', /安葬|破土|成服|入殓|出殡|移柩|丧|拾骨|立碑|安灵/.test(label) ? '，丧事逢辰日、寅日' : '')
   .replace(WG_TAIL, /出行/.test(label) ? '出行碰上往亡、气往亡、归忌的日子算差一些。' : /搬家|入宅/.test(label) ? '搬家碰上往亡、气往亡、归忌的日子算差一些。' : /婚嫁|嫁娶/.test(label) ? '嫁娶碰上往亡、气往亡的日子算差一些。' : ''); // 第八轮 T3：不说「已算」
 export function RankCard({ rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, fixed, near }: { rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; fixed?: boolean; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
@@ -1362,7 +1365,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
           {/* 1.26.0（D-0022 第 12 点）：丧事按离今天最近的可用日子排 */}
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : ghost(kind, days) ? '可考虑' : kind === 'best' ? (tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : scope === '本月' ? '本月最好' : '最好') : gentle ? '请避开' : '最凶'}</i><span className="sr">：</span>{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
-          {kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「{label}」{tidy(ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢农历七月（鬼月）` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最好的一天（这段时间没有上吉）')) : gentle ? '古书都不赞成的一天' : '最该避开的一天', 4)}
+          {tidy([`${kind === 'best' && !rank.byDate && tierOf(days[0]) === '次吉' && scope === '本月' && days.length === 1 && !ghost(kind, days) ? '' : scope}办「${label}」`, ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢农历七月（鬼月）` : kind === 'best' && rank.byDate ? near?.text(days[0]) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(days[0])}」）` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (gentle ? '能用的一天（只是「平」，可以和师傅商量）' : fixed ? '的一天（只是「平」，古书说法不一；日子定了的照常办）' : '能用的一天（只是「平」）' /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : (rank.skipped ? `：${rank.skipped}，这天在「次吉」里排第一` : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}
         </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
@@ -1371,7 +1374,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {/* 第六轮 F-17：同级里书少的为什么排前，一句话写在卡上 */}
             {kind === 'best' && rank.lead && <span className="alm-rank-lead">{sayLite(rank.lead)}。</span>}
-            {kind === 'best' && heedOf(d) && <span className="alm-rank-heed">要留意：{sayLite(say(heedOf(d), d.date))}。</span>}
+            {kind === 'best' && heedOf(d) && <span className="alm-rank-heed">{tidyUser(`要留意：${sayLite(say(heedOf(d), d.date))}。`) /* 走查 2026-12-20：原来没走 tidy，「7–9｜点」、书名在行尾被拆 */}</span>}
           </button>
         ))}
       </div>
@@ -1384,7 +1387,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         <details className="alm-rank-behind">
           <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
           {/* 2026-12-17 第七批：原因一样的几天并成一行（原来「同为上吉，但……」一字不差列三遍） */}
-          <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, w])}</li>)}</ul>
+          <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, ds.length > 1 ? w.replace(/这天/g, ds.length === 2 ? '这两天' : '这几天') : w])}</li>)}</ul>{/* 走查 2026-12-20：两个日期并一行不再说「这天」 */}
         </details>
       )}
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}

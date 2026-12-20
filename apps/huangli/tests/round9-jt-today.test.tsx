@@ -245,7 +245,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(txt(r, '.zl-sum .is-xiong .alm-nw')).toMatch(/[子丑寅卯辰巳午未申酉戌亥]时/);
   });
   it('A-07、H-19：交节当天首屏写交节时刻（短）、好时辰一行不消失', async () => {
-    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按十二月看；22:10 以前的时辰仍按十一月算，不推荐'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
+    expect(jjShort('北京时间22时10分交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按节气上的十二月看；22:10 以前的时辰仍按十一月算，不推荐。'); // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
     await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰|白天没有合适的时辰；(夜里|清早)可用：/));
@@ -298,7 +298,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     const r = await page('2026-12-09');
     const input = r.container.querySelector('.today-date input') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '2100-01-01' } });
-    expect(txt(r, '.today-note')).toMatch(/1901 年 2 月 19 日到 2099 年 12 月 31 日/);
+    expect(txt(r, '.today-note')).toMatch(/1901年2月19日到2099年12月31日/);
   });
   it('H-42：臞仙「凶，宜回避」先说是老说法', async () => {
     const r = await page('2026-12-10');

@@ -14,7 +14,7 @@ import { tidy } from '../tidy';
 export type Tone = 'ji' | 'xiong' | 'ping';
 
 /** 宜／不宜、吉／凶的小标签：带底色，一眼分得出。 */
-export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`dj-t2 is-${tone}`}>{children}</span>;
+export const Tag = ({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) => <span className={`dj-t2 is-${tone}${className ? ` ${className}` : ''}`}>{children}</span>;
 
 /** 结论卡。head：一句话结论；say：一两句白话；rows：要点 [名目, 结果]；tone：整体偏吉偏凶（左边色条）。 */
 export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {
@@ -96,7 +96,7 @@ export const GONG8: [string, string, string][] = [
  * 房子平面九宫格（上北下南、左西右东；站在房子正中看）。每格三行，是这一方的三个细方位（罗盘上的三个字）。
  * spot(c)：这个细方位的标签与色；center：正中那格写什么。
  */
-export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c: string) => { tone: Tone; tag: string } | undefined; center?: ReactNode; caption: string }) {
+export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c: string) => { tone: Tone; tag: string; className?: string } | undefined; center?: ReactNode; caption: string }) {
   return (
     <figure className="dj-plan9">
       <div className="dj-plan9-grid" role="table" aria-label={caption}>
@@ -112,7 +112,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
                 return (
                   <span key={c} role="cell" className={v ? `is-${v.tone}` : ''}>
                     <i>{pos}</i>
-                    {v ? <Tag tone={v.tone}>{v.tag}</Tag> : <em>—</em>}
+                    {v ? <Tag tone={v.tone} className={v.className}>{v.tag}</Tag> : <em>—</em>}
                   </span>
                 );
               })}

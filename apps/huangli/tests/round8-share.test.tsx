@@ -163,9 +163,9 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_COUNT} 项：');
   });
   it('S9① 说清「我家」、日课委托在哪导出', () => {
-    expect(src('ui/AccountSheet.tsx')).toContain('「我家」在我家卡片底下「换手机」那一栏导出，日课委托在出日课页「换新设备」那一栏导出');
+    expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」');
     expect(src('ui/JiaCard.tsx')).toContain('换手机：导出、导入「我家」');
-    expect(src('ui/ProView.tsx')).toContain('换新设备：导出、导入委托');
+    expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入委托');
   });
   it('S9③ 加元月价写币名，不只剩「约 8」', () => {
     expect(priceText('CA')).toMatch(/或 5\.99 美元 \/ 月（约合加元 \d+）/);

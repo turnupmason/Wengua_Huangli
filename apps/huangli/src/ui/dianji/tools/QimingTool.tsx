@@ -375,7 +375,7 @@ export default function QimingTool() {
           rows={[
             ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(sancaiSmall(w))}</small></>] as [ReactNode, ReactNode]] : []),
-            ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('；'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>],
+            ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>],
             ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>],
             ...(wxRow ? [wxRow] : []),
           ]}
@@ -501,7 +501,7 @@ export default function QimingTool() {
           <More title="按出生时间看五行">
             {/* 第六轮 I-10：填的是还没到的日子（预产期），说清只作参考、生了以后按真实生日再算；靠近交节的，月柱会变 */}
             {rf.date > nowParts().date && <p>{tidy([<b>这是预产期</b>, "：按预产期排的八字只作参考，预产期不等于生日，生了以后请按真实的出生日期、时刻再算一次。", jieNear(rf.date)])}</p>}
-            <p>{tidy(["出生时间排出「", bazi.pillars.join(' '), "」", bazi.withTime ? '' : '（没填时刻，只看年、月、日，少算了一柱）', "，数每个字的五行："])}</p>
+            <p>{tidy(["出生时间排出「", bazi.pillars.join(' '), "」", bazi.withTime ? '' : '（年、月、日三柱）' /* 推算 C2：没填时刻上面提示框已说 */, "，数每个字的五行："])}</p>
             <p className="qm-wx">{tidy(WX5.map((x) => <span key={x} className={bazi.count[x] === 0 ? 'is-que' : ''}>{x} {bazi.count[x]}</span>))}</p>
             {que.length ? (
               <p>{tidy([queSay, que.join('、'), "。起名书的做法是用名字补上：用五行属", que.join('、'), "的字（靠字补），或让人格、地格、总格属", que.join('、'), "（靠格补）。配名字时，能补上的排在前面。"])}</p>
@@ -554,7 +554,8 @@ export default function QimingTool() {
                       const pos = rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字';
                       if (zs.length && listed.has(`${i}-${n}`)) return <p key={i} className="qm-eg">{tidy(`${pos} ${n} 画的字上面已列`)}</p>;
                       listed.add(`${i}-${n}`);
-                      return zs.length ? <p key={i} className="qm-eg">{tidy([rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字', "可选：", zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)])}</p> : null;
+                      // 推算 B7：标题和字标签分两栏，标签折行后和第一个标签对齐
+                      return zs.length ? <div key={i} className="qm-eg qm-eg2"><b>{`${rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字'}可选：`}</b><div>{zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)}</div></div> : null;
                     })}
                   </li>
                 ))}
@@ -565,7 +566,7 @@ export default function QimingTool() {
             </More>
           );
         })()}
-        <Basis>{tidy('出处：五格与 81 数按《五行起名详解》（与《姓名判断术批判》《宝宝起名实用宝典》一致的部分），读音、用字按《起名指南》，配名用字出自《易经与起名》《起名指南》，字的五行按《易经与起名》。仅作文化参考。')}</Basis>
+        <Basis>{tidy('出处：五格与 81 数按《五行起名详解》，取它和《姓名判断术批判》《宝宝起名实用宝典》一致的部分；读音、用字按《起名指南》，配名用字出自《易经与起名》《起名指南》，字的五行按《易经与起名》。')}</Basis>
       </>
     );
   }
@@ -609,7 +610,7 @@ export default function QimingTool() {
         note="只在这台设备上计算，姓名和生日都不上传。"
       >
         <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
-        <Bad at={at('ming')}><label>名（可空）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
+        <Bad at={at('ming')}><label>名（选填）<input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
         <label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
             <option value="">不分</option>
@@ -623,13 +624,13 @@ export default function QimingTool() {
             <option value="1">一个字</option>
           </select>
         </label>
-        <Bad at={at('date')}><label>出生日期（公历，可空）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
+        <Bad at={at('date')}><label>出生日期（公历，选填）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
-        <label>出生时刻（可空）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={live} />

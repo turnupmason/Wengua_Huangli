@@ -1,5 +1,10 @@
 # 交接（HANDOFF）
 
+## 2026-12-20 · 全面走查（claude/visual-audit，基于主线 810002dc；规则集不变）
+- 网页（390 浅深、1280）、iOS 模拟器、介绍页、推算 20 个工具逐屏走查并修完，明细见 CHANGELOG 同日条。验证：tsc 通过；vitest 只剩 `topic-previews` 4 条（主线同样失败）；截断、孤字、推算全量三个审计 0 处。
+- 官网首页等七页（Wengua_Meihua）只查不改：`docs/site/OFFICIAL_SITE_AUDIT_2026-12-20.md`，由创始人定何时在原仓库改。
+- 不改的判断项：日期时间不加空格（「22时10分」）为全站写法；载入中一律「……」；日课单仍叫「委托」；今日页桌面两栏高低不齐（B1）、日课单桌面版本卡与类型网格不对齐（B14）留待后续版式调整。
+- 待办：`topic-previews` 4 条在主线也失败（serveTopic 不调用 assets.fetch），需单独查；未传 TestFlight。
 ## 2026-12-19 · 《梦林玄解》（B102）收书与解梦接入（claude/menglin-xuanjie，已合入当时的主线；PR 待创始人看，不合并）
 - 31 册 2495 页逐页录文、8821 条机读、5746 条白话全部完成；甘德图 3075 格按做梦那天显示。详细见 CHANGELOG 同日条与 `docs/sources/books/B102.md`。
 - 要人看的：`docs/sources/books/B102/bh/v*-疑.md`（白话拿不准的条目，典故人物多凭常识写，没逐条查史书）；`books/B102/抽查50.md`（随机 50 条对图结果）。

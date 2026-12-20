@@ -358,12 +358,13 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
  * 第四轮 O-14、O-07：设备不在东八区、还没选过的，不默认「北京时间」，显示「请选出生地」；出生时刻照当地填，App 自己换算。
  */
 export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void; again?: boolean }) {
+  const place = `${who}${/方$/.test(who) ? '' : '的'}出生地`; // 走查 2026-12-20：合婚表单「男方出生日期」「男方出生地」同一句式
   const [bd, bt] = toBeijing(date, time, tz);
   const ask = tz === undefined && overseas();
   return (
     <label>
-      <span>{hint(again ? `${who}的出生地` : `${who}的出生地（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
-      <select aria-label={`${who}的出生地`} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
+      <span>{hint(again ? place : `${place}（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
+      <select aria-label={place} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -615,7 +616,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
   const placesBlock = (
       <div className="alm-jia-places">
         {/* 第四轮 B-11：店铺、公司、厂房放这里，不用另开一套 */}
-        <span className="alm-jia-label">{hint(`另外的地方（选填）：店铺、公司、厂房、新房等，各有自己的大门朝向，加在这里就行，不用另开一套；搬家、动土时可以选按哪一处挑；勾了「是店铺」的，开业按它的大门朝向排时辰（签约默认不按店门，在签约页点店名才按）`)}</span>
+        <span className="alm-jia-label">{hint(`另外的地方（选填）：店铺、公司、厂房、新房等，各有各的大门朝向，加在这里就行，不用另开一套。搬家、动土时可以选按哪一处挑；勾了「是店铺」的，开业按它的大门朝向排时辰；签约默认不按店门，在签约页点店名才按。`) /* 走查 2026-12-20：一句太长、缺句号 */}</span>
         {places.map((p, i) => (
           <div key={i} className="alm-jia-place">
             <input aria-label="地方名称" placeholder="如：新房、新店、厂房" value={p.name} maxLength={12} onChange={(e) => setPlace(i, { name: e.target.value })} />
@@ -754,7 +755,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
         {folded ? (
           <>
             <details className="alm-jia-fine">
-              <summary>{tidy(shopOut ? '住家大门朝向（开业、签约用不上，可以以后再填）' : '房子大门朝向、店铺（这件事用不上，可以以后再填）')}</summary>
+              <summary>{tidy(shopOut ? '住家大门朝向（开业、签约用不上，以后再填也行）' : '房子大门朝向、店铺（这件事用不上，以后再填也行）')}</summary>
               {house}
             </details>
             {shopOut && placesBlock}
@@ -868,7 +869,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
         {folded ? (
           <>
             <details className="alm-jia-fine">
-              <summary>{tidy(shopOut ? '住家大门朝向（开业、签约用不上，可以以后再填）' : '房子大门朝向、店铺（这件事用不上，可以以后再填）')}</summary>
+              <summary>{tidy(shopOut ? '住家大门朝向（开业、签约用不上，以后再填也行）' : '房子大门朝向、店铺（这件事用不上，以后再填也行）')}</summary>
               {house}
             </details>
             {shopOut && placesBlock}
@@ -954,7 +955,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
         <div className="alm-jia-save">
           {/* 第四轮 B-18、B-52：没保存时也看得到，存满时说一声 */}
           {store.sets.length < MAX_SETS ? (
-            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>＋ 再加一套（帮爸妈、子女、朋友、客户看）</button>
+            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>{tidy('＋ 再加一套（帮爸妈、子女、朋友、客户看）')}</button>
           ) : (
             <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删去不用的一套。</span>
           )}

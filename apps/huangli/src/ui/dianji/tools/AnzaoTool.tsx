@@ -80,7 +80,7 @@ export default function AnzaoTool() {
             {ZX.map((s) => <option key={s} value={s}>大门朝{menXiang(s).dir}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('nv')}><label>女主人出生年份（可空）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label>女主人出生年份（选填）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
         <Bad at={at('year')}><label>哪一年安灶<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
@@ -120,7 +120,6 @@ export default function AnzaoTool() {
                 items={[
                   <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜安灶」</span>的格子。</>,
                   <>哪天安灶，到<a className="dj-inline" href="#/pick?e=anzao">选日子 › 安灶</a>里挑{z ? '；挑的时候避开上面说的日子。' : '。'}</>,
-                  '厨房怎么摆，先顾方便、安全和烟道水电；书上的方位作个参考。',
                 ]}
               />
               <section>
@@ -151,13 +150,13 @@ export default function AnzaoTool() {
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${z.zhiChong}时（${ZHI_HOUR[z.zhiChong]}）。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
                   <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${z.lu}时（${ZHI_HOUR[z.lu]}）安灶好，挑日子时可以优先。`)}</p>
-                  <p>{tidy(`两部书都说作灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
+                  <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}
               <More title="厕所、储物间、水井放哪（老说法）">
                 <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
               </More>
-              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。')}</Basis>
             </>
           );
         })()}

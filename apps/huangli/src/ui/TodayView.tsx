@@ -512,7 +512,7 @@ const EXPLAIN: Record<string, string> = {
   suiming: '古人给年份起的雅称，天干、地支各配一名，旧时题字落款常用。',
   dimu: '旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水、牲畜的好坏。诗里的地名都是古称；「天虫」就是蚕。',
   nayin: '六十甲子两两一组，各配一个五行名，如甲子、乙丑叫「海中金」。旧时用来看年、月、日各属什么五行，和人的生年纳音对照，看相生还是相克。',
-  shensha: '通胜上每天那一排「吉神宜趋」「凶神宜忌」：当天值日的吉神、凶神的名字。',
+  shensha: '通书（粤港叫通胜）上每天那一排「吉神宜趋」「凶神宜忌」：当天值日的吉神、凶神的名字。',
   yunqi: '出自《黄帝内经》，按年份干支推这一年的气候：大运看全年偏哪种气，「司天」管上半年，「在泉」管下半年；全年再分六段。',
 };
 const SHORT: Record<string, string> = { nayin: '纳音', shensha: '这天的吉神、凶神', jinfu: '金符九星', wangxiang: '旺相', zibai: '紫白九星', qinxing: '值日星宿', huangdao: '吉时', tianmen: '贵人时辰', wubuyu: '不顺的时辰', jielu: '出门忌的时辰', fangwei: '方位', zhuyue: '臞仙吉凶日', taishen: '胎神占方', suiming: '古年名', dimu: '年景诗（地母经）', yunqi: '气候（五运六气）' };
@@ -636,10 +636,10 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
             {ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), (() => { const fb = ok.filter((x) => isDayHour(x) /* 第八轮 D2（n3-T1）：夜里的时辰不配出远门提示 */ && z.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意'))); return fb.length ? withClock(`；出远门避开${fb.join('、')}时`) /* fix16 A22（x2、x6）：和下面「出远门避开…」对上 */ : ''; })()])}</dd></div>}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(after, 6)}</dd></div>}
             {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{tidy(hourText(clockSay([...bad, ...offNow.map((o) => o.zhi)], new Set(), (zhi) => ((o) => (o ? `冲${o.who}` : ''))(offNow.find((o) => o.zhi === zhi))).join('、')))}</dd></div>}
-            {preJie.length > 0 && <div><dt>交节前</dt><dd>{tidy([jieAt ? `${jieAt} 交节以前的` : '', preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`, "按上个月算，上面盘里标的是按上个月的好坏，不进推荐"])}</dd></div>}
+            {preJie.length > 0 && <div><dt>交节前</dt><dd>{tidy([jieAt ? `${jieAt} 以前的` : '' /* C2：左边已标「交节前」 */, preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`, "按上个月算，上面盘里标的是按上个月的好坏，不进推荐"])}</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{tidy(`${noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (after ? `非走不可的，${after}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐，不再教「避开申、酉时」 */ : `非走不可的，${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁的')}`}` : far?.none ? `出远门这天白天没有能用的时辰${after ? `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，')}`}`)}</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{tidy(`${noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (after ? `非走不可的，${after}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐，不再教「避开申、酉时」 */ : `非走不可的，${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁的')}`}` : far?.none ? `这天白天没有能用的时辰${after ? /* 走查 2026-12-20 C2：左边已标「出远门」 */ `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，')}`}`)}</dd></div>}
           </dl>
         </>
       )}

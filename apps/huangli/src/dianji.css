@@ -52,7 +52,7 @@
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.05em; }
 .dj-field h2 small { font: var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-3); }
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
-.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; } /* 走查 2026-12-20：auto-fill，只露一本时不被拉成整宽 */
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
@@ -157,6 +157,9 @@
 .dj-table td { min-width: 3em; max-width: 28em; }
 .dj-table .dj-cell-src { display: block; font-size: var(--fs-sm); color: var(--mo-3, var(--mo-2)); }
 .dj-table.is-short1 th:first-child, .dj-table.is-short1 td:first-child { white-space: nowrap; }
+.dj-table :is(th, td).is-short { white-space: nowrap; width: 1%; }
+.dj-table :is(th, td).is-long { min-width: 8em; }
+@media (max-width: 480px) { .dj-table th, .dj-table td { padding-inline: 8px; } } /* 长说明栏至少留一行六七个字 */
 /* 宽表：上方一行小字，右缘 56px 渐隐提示还有（第三轮 J-13：原先 28px、淡到 0.35，看不出来） */
 .dj-table-how { margin: 0.8em 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-2); }
 /* 同一节里只在第一张逐月表前说一次怎么读 */
@@ -371,6 +374,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 
 /* 起名 */
 .qm-zis { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+@media (min-width: 681px) { .qm-zis { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } } /* 走查 2026-12-20：桌面卡太窄，「字义请查字典」被折 */
 .qm-zis li { display: grid; gap: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); text-align: center; }
 .qm-zis b { font: 600 1.75rem/1.25 var(--sn); color: var(--mo); }
 .qm-zis .qm-py { font: var(--fs-md) var(--sn); color: var(--mo); }
@@ -505,7 +509,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-field { display: contents; }
 .app .dj-tool .pro-form .dj-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--xiong); box-shadow: 0 0 0 1px var(--xiong); }
 .dj-field-err { margin: 4px 0 0; color: var(--xiong); }
-.dj-fold-end { margin: 12px 0 0; text-align: center; }
+.dj-fold-end { margin: 12px 0 0; }
 .dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }
 
 /* 2026-12-15 推算工具页顶上的介绍卡（干什么用、怎么用、得到什么、结果里的词） */

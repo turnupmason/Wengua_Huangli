@@ -5,3 +5,5 @@
   .app .dj-tuisuan .dj-tools-h { margin-bottom: 2px; }
 }
 .app .dj-tuisuan .dj-tools-h small .dj-ph { display: inline-block; } /* 窄屏只在「、」「，」后换行 */
+/* 桌面走查 4：卡片说明末行不只剩两三个字 */
+.app .dj-tuisuan .dj-tools { text-wrap: pretty; }

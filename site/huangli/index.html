@@ -126,7 +126,7 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .free { margin: 12px 0 0; font: var(--t1)/1.7 var(--sans); color: var(--mo-3); }
 .sample { hanging-punctuation: none; --inset: clamp(14px, 2.4vw, 30px); margin: 0; background: var(--card); border: 1px solid var(--rule-2); border-radius: 16px; box-shadow: 0 22px 50px -28px #231b0d52, 0 2px 5px #231b0d0a; }
 .sample figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #faf5e7; background: #20352f; border-radius: 15px 15px 0 0; padding: 10px var(--inset); font: 500 14px/1.5 var(--sans); }
-.sample figcaption span:first-child { font-family: var(--song); letter-spacing: .08em; color: #ecd4a3; }
+.sample figcaption > span:first-child { font-family: var(--song); letter-spacing: .08em; color: #ecd4a3; }
 .sample-day { display: flex; align-items: center; justify-content: center; gap: 5%; padding: 18px 8px; }
 .sample-day time { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sample-day time span { font: 500 15px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
@@ -177,7 +177,7 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .sample[data-choice="move"] tr > :nth-child(2),
 .sample[data-choice="travel"] tr > :nth-child(3),
 .sample[data-choice="open-shop"] tr > :nth-child(4) { background: var(--hong-bg); }
-.vote-source { display: inline-flex; align-items: center; min-height: 44px; color: var(--ji); text-decoration: underline; text-underline-offset: .24em; }
+.vote-source { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -8px; color: var(--jin); text-decoration: underline; text-underline-offset: .24em; }
 .vote-source:hover { color: var(--hong); }
 .votes p { margin: 12px 0 16px; color: var(--mo-2); font: 14px/1.7 var(--sans); }
 @media (min-width: 720px) and (min-height: 441px) {
@@ -225,7 +225,7 @@ section.sec.alt { background: var(--card); }
 .more a { display: block; text-wrap: balance; flex: 1; border-radius: 12px; min-height: 44px; padding: 8px 10px; color: inherit; } /* 整格可点（第五轮 N-08、N-27） */
 .other-events { margin-top: 10px; }
 .more a:hover, .more a:focus-visible { background: var(--hong-bg); }
-.more-h small a.ml { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; } /* 点按区 44px */
+.more-h small a.ml { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 12px 4px; margin: -12px 0; } /* 点按区 44px，用内边距撑，不撑高行距 */
 .note a.ul, .faq a.ul { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .fr { font-style: normal; color: var(--mo); font-weight: 600; }
 
@@ -272,7 +272,7 @@ section.sec.alt { background: var(--card); }
 .tools b { display: block; margin-bottom: 2px; color: var(--mo); font: 400 var(--t3) var(--song); }
 .tools a:hover b { color: var(--hong); }
 @media (max-width: 559px) { .tools { grid-template-columns: minmax(0, 1fr); gap: 8px; } .tools a { padding: 10px 14px; } } /* 手机一行一项：两栏时每行只剩四五个字 */
-.tools-in .shot { width: min(340px, 100%); margin: 0 auto; border-radius: 12px; border: 1px solid var(--rule-2); }
+.tools-in .shot { width: min(340px, 100%); height: auto; margin: 0 auto; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); }
 .tools-in figure { margin: 0; }
 .tools-in figcaption { margin-top: 6px; text-align: center; font: var(--t1) var(--sans); color: var(--mo-3); }
 
@@ -415,6 +415,7 @@ section.sec.alt { background: var(--card); }
 /* 展开七书计票表后，阅读时仍能看到左栏的选日入口。 */
 @media screen and (min-width: 1024px) and (min-height: 680px) {
   .hero-in > div:first-child { position: sticky; top: 108px; }
+  .tools-in figure { position: sticky; top: 108px; } /* 右栏示例图跟着滚，免得左栏长列表旁边空两屏 */
 }
 @media (min-width: 1024px) {
   :root { --t6: 48px; }
@@ -610,7 +611,7 @@ section.sec.alt { background: var(--card); }
             </tbody>
             <tfoot><tr><th scope="row">综合</th><td>上吉</td><td>平</td><td>凶</td></tr></tfoot>
           </table>
-          <p id="vote-note">* 《玉匣记》的「开张店肆吉日」名单里没有壬寅日，原文并没有直说这天忌开业；问卦按这份名单算它一票忌。<br>
+          <p id="vote-note">* 《玉匣记》的「开张店肆吉日」名单里没有壬寅日，原文并没有直说这天忌开业；这里按这份名单算它一票忌。<br>
             <a class="vote-source" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md&amp;l=385&amp;h=开张店肆">核对《玉匣记》开张吉日表 ›</a>
           </p>
           <p id="review-note">† 《剋择讲义》说这天入宅周堂值「离」，是上面说的三条老讲究之一。</p>
@@ -758,14 +759,14 @@ section.sec.alt { background: var(--card); }
         <details class="tool-group" data-mfold open>
         <summary><h3 class="tools-h">按生日看自己</h3><span>2 项</span></summary>
         <div class="tools">
-          <a href="/huangli/app/#/tuisuan/benming"><b>本命与流年 ›</b>按生日看今年犯不犯太岁、家里哪一边别动土、哪几天办大事要避开。</a>
+          <a href="/huangli/app/#/tuisuan/benming"><b>本命与流年 ›</b>按生日看今年犯不犯太岁、家里哪一边<span class="nw">别动土</span>、哪几天办大事要避开。</a>
           <a href="/huangli/app/#/tuisuan/suyao"><b>宿曜本命宿 ›</b>按农历生日查本命宿，看两人合不合得来、某一天对自己好不好。</a>
         </div>
         </details>
         <details class="tool-group" data-mfold open>
         <summary><h3 class="tools-h">日子与节令</h3><span>5 项</span></summary>
         <div class="tools">
-          <a href="/huangli/app/#/tuisuan/chuxing"><b>出行看日子 ›</b>这天出门好不好、往哪个方向走、几点出发更顺。</a>
+          <a href="/huangli/app/#/tuisuan/chuxing"><b>出行看日子 ›</b>这天出门好不好、往哪个方向走、<span class="nw">几点出发更顺</span>。</a>
           <a href="/huangli/app/#/tuisuan/riqi"><b>古书论日 ›</b>选一天，看几部古书怎么说这天，还有这天的节令、月相和该做的家事。</a>
           <a href="/huangli/app/#/tuisuan/nianjing"><b>古书论年 ›</b>选一年，看《地母经》等古书说的这一年年景。</a>
           <a href="/huangli/app/#/tuisuan/shendan"><b>神诞与斋日 ›</b>查哪天是哪位神佛的诞辰、哪天吃斋，也能按神名查今年的日子。</a>
@@ -809,7 +810,7 @@ section.sec.alt { background: var(--card); }
     </p>
     <div class="plans">
       <div class="plan">
-        <h3>免费</h3>
+        <h3>免费版</h3>
         <p class="p">0&nbsp;美元</p>
         <p class="per">不用登录，查每日宜忌和选日预告</p>
         <details data-mfold open>
@@ -818,7 +819,7 @@ section.sec.alt { background: var(--card); }
             <li>每日宜忌、冲煞、胎神、月历</li>
             <li>今天哪个时辰好<small>照古书排出当天的吉时、凶时和喜神财神方位</small></li>
             <li>有吉日时，看本月最好的一天；本月另有周末好日子的，也给最近的一个。只有「平」时，列出可考虑的日子供参考<small>为什么是这天、哪个时辰好、其余几天，要会员</small></li>
-            <li>「典籍」里的书目与介绍，<b>《玉匣记》全书和其他各书第一篇免费</b></li>
+            <li>「典籍」里的书目与介绍，《玉匣记》全书和其他各书第一篇免费</li>
             <li>日课单：委托资料可以先填好，已定稿的单子<span class="nw">照常能打印</span><small>筛日、比较、定日与定稿，要会员</small></li>
           </ul>
         </details>
@@ -842,8 +843,8 @@ section.sec.alt { background: var(--card); }
         <a class="btn zhu" href="/huangli/app/#/pick?join=1&amp;plan=year">选年付</a>
       </div>
     </div>
-    <details class="note fx-d"><summary>价格以美元计，约合人民币、港币等是多少？<span>点开看</span></summary><p>约合人民币 ¥40／月、¥201／年，港币 47／月、235／年，澳门币 48／月、242／年，新台币 189／月、948／年，新币 8／月、39／年，马币（令吉） 25／月、125／年，加元 8／月、41／年，澳元 9／月、46／年，英镑 £4／月、£22／年。换算仅供参考，实际扣款金额以银行或卡组织为准。</p></details>
-    <p class="note">网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。</p>
+    <details class="note fx-d"><summary>价格以美元计，约合人民币、港币等是多少？<span>点开看</span></summary><p>约合人民币 <span class="nw">¥40／月</span>、<span class="nw">¥201／年</span>，港币 <span class="nw">47／月</span>、<span class="nw">235／年</span>，澳门币 <span class="nw">48／月</span>、<span class="nw">242／年</span>，新台币 <span class="nw">189／月</span>、<span class="nw">948／年</span>，新币 <span class="nw">8／月</span>、<span class="nw">39／年</span>，马币（令吉）<span class="nw">25／月</span>、<span class="nw">125／年</span>，加元 <span class="nw">8／月</span>、<span class="nw">41／年</span>，澳元 <span class="nw">9／月</span>、<span class="nw">46／年</span>，英镑 <span class="nw">£4／月</span>、<span class="nw">£22／年</span>。换算仅供参考，实际扣款金额以银行或卡组织为准。</p></details>
+    <p class="note">网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付</span>，以付款页和发卡行为准；暂时不能用<span class="nw">微信支付</span>、<span class="nw">支付宝</span>。</p>
     <p class="note">可在「我的账号」的「管理订阅」里取消。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
     <p class="note">黄历与<span class="nw">问卦•梅花易数</span>用同一个问卦账号。梅花易数的会员（含永久会员）可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
   </div>
@@ -851,7 +852,7 @@ section.sec.alt { background: var(--card); }
 
 <section class="sec alt" id="pro">
   <div class="wrap">
-    <p class="kicker">家里自己也能出，也给职业择日师</p>
+    <p class="kicker">家里自己也能排，职业择日师也能用</p>
     <h2 class="sec">日课单：从委托到打印</h2>
     <div class="pro">
       <div>
@@ -875,7 +876,7 @@ section.sec.alt { background: var(--card); }
     <p class="kicker">常见问题</p>
     <h2 class="sec">你可能想问</h2>
     <div class="faq">
-      <details><summary>这是算命软件吗？</summary><p>不是。问卦•黄历是挑日子用的：查每天的宜忌，给结婚、搬家、开业等要办的事选日子。常见黄历多照一两部书印宜忌；问卦把八部择日古书放在一起看，定出上吉到大凶五等，每个结论写明出自哪部书。另有起名、八字合婚、看方位、解梦等 20&nbsp;项「推算」，也照古书推，结果先用白话说结论和怎么做，出处可以展开看。择日和推算都是传统民俗文化，结论供参考。</p></details>
+      <details><summary>这是算命软件吗？</summary><p>不是。问卦•黄历是挑日子用的：查每天的宜忌，给结婚、搬家、开业等要办的事选日子。常见黄历多照一两部书印宜忌；这里把八部择日古书放在一起看，定出上吉到大凶五等，每个结论写明出自哪部书。另有起名、八字合婚、看方位、解梦等 20&nbsp;项「推算」，也照古书推，结果先用白话说结论和怎么做，出处可以展开看。择日和推算都是传统民俗文化，结论供参考。</p></details>
       <details><summary>有广告吗？</summary><p>没有。不放广告，也不推送新闻资讯。</p></details>
       <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会标出「本月首选」。只有「平」时，会标明「可考虑」。没有合适的日子也会说明。会员还能看逐日理由，术语附白话解释。</p></details>
       <details><summary>几部书说法不一样，听谁的？</summary><p>各书各自表态，合起来定等级：说宜的书越多、说忌的越少，等级越高（详见<a class="ul" href="#method">等级怎么定</a>）。填了「我家」，和你家生年相合的日子可能升一等。会员点开那一天，能看到每部书怎么说。</p></details>
@@ -887,7 +888,7 @@ section.sec.alt { background: var(--card); }
       <details><summary>分享给别人时，会带上家人的资料吗？</summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary>支持哪些设备？需要下载吗？</summary><p>不用。网页版手机、电脑都能用。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版；安卓版正在筹备。</p></details>
       <details><summary>有繁体吗？</summary><p>有。电脑在顶栏、手机在右上角「菜单」里切换简体、繁体；手机或电脑的语言设成香港、台湾、澳门的中文时，自动显示繁体。</p></details>
-      <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，还要再买吗？</span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
+      <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，<span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary>方法与依据</summary>
         <div class="method">
           <h4>等级怎么定</h4>
@@ -1145,6 +1146,6 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符）。父元素是 flex/grid 时跳过（span 会变成单独一项被推开，如折叠标题「这是算命　软件吗」） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var pd=getComputedStyle(l.parentNode).display;if(/flex|grid/.test(pd))return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
 </body>
 </html>

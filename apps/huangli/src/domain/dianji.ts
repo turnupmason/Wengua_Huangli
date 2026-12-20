@@ -79,7 +79,7 @@ export const FIELDS: DianjiField[] = [
   { id: 'tianwen', label: '天文历算·七政', blurb: '历法、天象、七政推步、宿曜' },
   { id: 'fengshui', label: '风水坐山', blurb: '地理、二十四山' },
   { id: 'qinxing', label: '禽星', blurb: '演禽、二十八宿值日' },
-  { id: 'xiangshu', label: '相术', blurb: '相法' },
+  { id: 'xiangshu', label: '相术', blurb: '面部五官、骨相、气色' },
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
   // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
   { id: 'suishi', label: '岁时·年景', blurb: '按月令安排农事家事，按年看年景收成' },
@@ -87,7 +87,7 @@ export const FIELDS: DianjiField[] = [
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气·医时', blurb: '五运六气、时日宜忌', health: true },
-  { id: 'riben', label: '日本历注', blurb: '日本传承的历注' },
+  { id: 'riben', label: '日本历注', blurb: '日本阴阳道的方位神与逐月吉凶' },
 ];
 
 export const CULTURE_LINE = '仅作文化参考';

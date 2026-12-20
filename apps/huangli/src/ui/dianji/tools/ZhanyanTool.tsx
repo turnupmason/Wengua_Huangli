@@ -110,7 +110,7 @@ export default function ZhanyanTool() {
                   {res.key === '鹊噪' && <p>{tidy('《玉匣记》又说：喜鹊、乌鸦对着自己叫、叫声和平常不同的才算数。')}</p>}
                 </More>
               )}
-              <Basis>{tidy('出处：《玉匣记》《臞仙肘后神枢》。仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《玉匣记》《臞仙肘后神枢》。')}</Basis>
             </>
           );
         })()}

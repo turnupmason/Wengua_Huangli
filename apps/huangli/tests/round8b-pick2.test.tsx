@@ -134,7 +134,7 @@ describe('pick#17（X3-2）、pick#22（U12-4）、z2', () => {
   it('出行 2027-02-20（属兔）：时段里只剩卯时，列表注「能用的时辰只有卯时」，等级不变', () => {
     const d = day('chuxing', '2027-02-20', undefined, { gz: '己卯' });
     expect(d.zonghe!.tier).toBe('上吉');
-    expect(fewTag(d)).toBe('能用的时辰只有卯时（清早 5–7 点）');
+    expect(fewTag(d)).toBe('能用的时辰只有卯时（5–7 点，清早）'); // 走查 2026-12-20：和时辰盘同一种写法
     expect(d.cautions.some((c) => c.includes('卯时（清早'))).toBe(false); // 不进 cautions，不改先后
   });
   it('搜「搬工位」：日常小事，不猜开业开张', () => {

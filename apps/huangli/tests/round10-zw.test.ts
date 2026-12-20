@@ -48,7 +48,7 @@ describe('新发现：繁体里「7 天后」的「后」照「後」转，女�
 });
 
 describe('L-11：选日子图例那一句，术语先说白话', () => {
-  const s = RANK_RULE.find((x) => x.startsWith('同一等级的'))!;
+  const s = RANK_RULE.find((x) => x.startsWith('同一等级'))!;
   it('往亡、归忌都先有白话；不再说「搬家逢忌回家的日子」', () => {
     expect(s).not.toMatch(/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/);
     expect(s).toContain('忌出远门、忌搬家的日子（往亡、气往亡）');

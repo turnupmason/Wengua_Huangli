@@ -62,7 +62,7 @@ describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校
   it('起名：看过一个名字后把姓改成「Li」，上一个名字的结果收掉，错话在姓的框下', async () => {
     render(<Tools id="qiming" />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
-    fireEvent.change(screen.getByLabelText(/名（可空）/), { target: { value: '昕' } });
+    fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await screen.findByText(/每个字的读音/, undefined, { timeout: 15000 });
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: 'Li' } });
@@ -105,7 +105,7 @@ describe('第 7 条：房子朝向配日子的日期从 1901 年 2 月 19 日起
     fireEvent.change(day, { target: { value: '1901-01-10' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await waitFor(() => expect(invalid()).toBe(day));
-    expect(tipOf(day).textContent).toContain('1901 年 2 月 19 日到 2099 年 12 月 31 日');
+    expect(tipOf(day).textContent).toContain('1901年2月19日到2099年12月31日');
     expect(fetch).not.toHaveBeenCalled();
     expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
   });

@@ -1,4 +1,4 @@
-/* 「哪年哪月动工」三年×十二月标签月历：窄屏或大字号每年三行四格（超大字号 320 宽四行三格），375 起两行六格，宽屏一行十二格（大字号两行六格） */
+/* 「哪年哪月动工」三年×十二月标签月历：窄屏或大字号每年三行四格（超大字号 320 宽四行三格），375 起两行六格，宽屏也两行六格 */
 .dg-cal h4 { margin: 14px 0 6px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .dg-cal ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .dg-cal ol li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px 8px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); text-align: center; }
@@ -11,7 +11,9 @@
 @media (max-width: 374px) { html[data-fs='3'] .dg-cal ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 375px) { html:not([data-fs='1'], [data-fs='2'], [data-fs='3']) .dg-cal ol { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 390px) { html[data-fs='1'] .dg-cal ol { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (min-width: 681px) {
-  .dg-cal ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  html:not([data-fs='2'], [data-fs='3']) .dg-cal ol { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-}
+/* 桌面走查 3：电脑上也两行六格（一行十二格贴满整栏、字挤） */
+@media (min-width: 681px) { .dg-cal ol { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* 推算 B8、桌面走查 5：细目里「书上说好的：」等小标签紧贴下面的列表，月份小标题和上一段拉开，节奏一致 */
+.dg-detail h4 { margin-top: 22px; }
+.dg-part > p { margin-top: 6px; }
+.dg-part > ul.dj-list { margin: 2px 0 0; }
