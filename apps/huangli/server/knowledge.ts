@@ -275,9 +275,12 @@ async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Ma
 
 // ---------- 解梦：《解梦大全》下篇象征条目 ----------
 const DREAM_DOC = 'knowledge/minsu/B086-解梦大全.md';
+/** 逐条改成白话整句的释义（2026-12-18，docs/sources/scripts/B086-解梦大全/shuo.py 合并、自检）；有这一条就用它。 */
+export const DREAM_SHUO = 'sources/data/B086-shuo.json';
 let dreams: Promise<DreamSymbol[]> | null = null;
-/** 从《解梦大全》整理稿第八节（按主题的索引）与第九节（逐条释义）建象征表；释义经 cleanText 清理。 */
+/** 从《解梦大全》整理稿第八节（按主题的索引）与第九节（逐条释义）建象征表；释义用 B086-shuo.json 的白话整句，没有的才用整理稿速记经 cleanText 清理。 */
 export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, string>): Promise<DreamSymbol[]> {
+  const shuo: Record<string, string> = JSON.parse(await files.read(DREAM_SHUO)).shuo;
   const lines = (await files.read(DREAM_DOC)).split(/\r?\n/);
   const themeOf = new Map<string, string>();
   let theme = '';
@@ -293,9 +296,10 @@ export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, s
   for (const l of lines.slice(start)) {
     const m = l.match(/^- (?:\*\*)?([^*｜：]{1,24}?)(?:\*\*)?(?:｜[^：]*)?：(.+)$/);
     if (!m) continue;
-    const name = m[1].replace(/^(梦见|梦到|梦中)/, '').trim();
-    // 去掉编者按语：【……】、（注意：……）、（对照……）
-    const text = cleanText(
+    // 同名重收的「逃跑（第二条）」并进第一条，卡片标题不带整理稿编号
+    const name = m[1].replace(/^(梦见|梦到|梦中)/, '').replace(/（第.条）$/, '').trim();
+    // 没改写的才用速记：去掉编者按语【……】、（注意：……）、（对照……）
+    const text = shuo[name] ?? cleanText(
       m[2]
         .replace(/【[^】]*】/g, '')
         .replace(/[（(][^（）()]*(?:注意|对照|可用|本书|译注|比较|卡片|出处|未说明|未提|整理)[^（）()]*[）)]/g, '')
