@@ -116,3 +116,17 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .dj-result .dj-intro { grid-template-columns: fit-content(9em) minmax(0, 1fr); }
 .app .dj-result .dj-intro dt { min-width: 4em; }
 @media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
+
+/* 解梦《梦林玄解》：原文与白话（2026-12-18） */
+.dj-yuan { margin: 8px 0 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--rule-2); font: var(--fs-md)/1.9 var(--hd); color: var(--mo); }
+.dj-yuan p { margin: 0; }
+.dj-yuan .dj-by { display: block; margin-top: 4px; }
+.dj-ml .dj-cards, .dj-more2-body .dj-cards { grid-template-columns: 1fr; }
+.dj-li + .dj-li { margin-top: 10px; }
+.dj-mltext + .dj-mltext { margin-top: 12px; }
+/* 《梦林玄解》准不准自查 */
+.dj-zhun-q { list-style: none; padding: 0; margin: 0.4em 0 0.8em; }
+.dj-zhun-q li { margin: 0.35em 0; }
+.dj-zhun-q label { display: flex; gap: 0.5em; align-items: flex-start; line-height: 1.5; }
+.dj-zhun-q input { margin-top: 0.3em; flex: none; }
+.dj-zhun-a { border-top: 1px solid var(--line, #ddd); padding-top: 0.6em; margin-bottom: 1em; }
