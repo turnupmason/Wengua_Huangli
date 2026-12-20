@@ -227,10 +227,12 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   const zy = ZHUYUE as unknown as ZhuyueData;
   const grade = zy.days[f.ganzhi][f.monthNo - 1];
   const level = /和$/.test(grade) ? '上吉' : /宁$/.test(grade) ? '中吉' : '凶';
+  // 第九轮 v15-B7：表里一格只写一个名，十月申日、冬月卯日受死与天罡同位，把受死也说出来（受死：正戌二辰三亥四巳……）
+  const alsoShousi = level === '凶' && grade !== '受死' && '戌辰亥巳子午丑未寅申卯酉'[f.monthNo - 1] === f.zhi;
   sections.push({
     id: 'zhuyue',
     title: '臞仙逐月吉凶日',
-    now: `「${grade}」日，${level}${level === '凶' ? '，宜回避' : ''}。`,
+    now: `「${grade}」日${alsoShousi ? '（同一天也是「受死」日）' : ''}，${level}${level === '凶' ? '，宜回避' : ''}。`,
     rows: [[`${MONTH_CN[f.monthNo - 1]}月${f.ganzhi}日`, `${grade}（${level}）`]],
     src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」',
   });
