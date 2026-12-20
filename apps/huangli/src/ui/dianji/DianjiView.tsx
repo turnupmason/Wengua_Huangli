@@ -204,7 +204,7 @@ function ContinueReading({ index }: { index: DianjiIndex }) {
   return (
     <a className="dj-continue" href={docHref(book.id, pos.path, `&l=${pos.line}`)}>
       <b>继续阅读</b>
-      <span>{book.title}{doc && doc.title !== book.title && ` · ${doc.title}`}</span>
+      <span>{book.title}{doc && doc.title !== book.title && `：${doc.title}`}</span>
       <small>{tidy([pos.percent, "% ›"])}</small>
     </a>
   );

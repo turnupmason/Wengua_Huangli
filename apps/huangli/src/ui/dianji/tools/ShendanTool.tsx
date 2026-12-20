@@ -193,7 +193,7 @@ export default function ShendanTool() {
                       <TagTable caption="这个月的神佛生日" rows={rows.map(({ d, own }) => ({
                         tone: 'ji',
                         tag: '神诞',
-                        main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : dayCn(d.lunar.d)} · ${cn(d.date)}`,
+                        main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : dayCn(d.lunar.d)}，${cn(d.date)}`,
                         sub: tidy(own.map((s) => `${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')),
                       }))} />
                     </section>

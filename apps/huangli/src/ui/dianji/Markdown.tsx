@@ -253,7 +253,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
-          {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行 · {r[0]}</option>)}
+          {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行：{r[0]}</option>)}
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{tidy(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{tidy(cell(c, j, rows[row]))}</dd></Fragment>)}</dl>
       </div>}

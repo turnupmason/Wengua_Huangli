@@ -91,7 +91,7 @@ function Pitch() {
   return (
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label} · ${requested.price}，登录后确认` : priceText(FX_REGION))}</p>
+      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
       {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{tidy(APPROX_NOTE)}</p>}
       <p className="acct-muted">{tidy(TRIAL_NOTE)}</p>
       <p className="acct-muted">{tidy(PAY_NOTE)}</p>
@@ -382,7 +382,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
-          <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && ' · ', PROVIDER[user.provider] ?? '问卦账号'])}</p>
+          <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>
         </div>
       </div>
 

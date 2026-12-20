@@ -347,7 +347,7 @@ function DreamTool() {
           {theme && (
             <>
               <div className="dj-reading dj-theme-bar" role="group" aria-label="正在看的类别">
-                <span>{theme} · {inTheme.length} 个</span>
+                <span>{theme}（{inTheme.length} 个）</span>
                 <button type="button" onClick={toGroups}>换类别</button>
                 <button type="button" onClick={closeTheme}>收起</button>
               </div>
@@ -619,7 +619,7 @@ function ZuoqiTool() {
                     </table>
                   </div>
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
-                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who} · ` : ''}过世 ${cnDate(ran)}`, sub: `${lunar(ran)} · 过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
+                    <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who}，` : ''}过世 ${cnDate(ran)}`, sub: `${lunar(ran)}，过世当天算第一天`, lines: lines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
                     <button type="button" onClick={async () => setShared(await exportDates(res, who))}>导出日历</button>
                     {shared && <span role="status">{shared}</span>}

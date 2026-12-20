@@ -910,8 +910,8 @@ export function shareText(opts: DayShareOpts): string {
     if (s.taishen) lines.push(s.taishen);
   } else {
     // 第八轮 S7①（n1、k1、x8）：分享人自己就是免费用户，不说「按分享方的条件」；按没按「我家」照实说
-    if (eventLabel && opts.previewTier) lines.push(`${eventLabel} · ${dateLabel(date)} —— ${opts.previewTier}（免费预告，${opts.previewMine ? '按我家的情况' : '没按个人生肖算'}）`);
-    else lines.push(eventLabel ? `${eventLabel} · ${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
+    if (eventLabel && opts.previewTier) lines.push(`${eventLabel}，${dateLabel(date)}：${opts.previewTier}（免费预告，${opts.previewMine ? '按我家的情况' : '没按个人生肖算'}）`);
+    else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
     if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
     if (opts.leaf) {
       const yi = yiTop(goodYi(opts.leaf.yi, opts.leaf.tiers).filter((x) => LEAF_EVENT.has(x))).map(showLabel);

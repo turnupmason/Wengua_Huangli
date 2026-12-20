@@ -353,7 +353,7 @@ export default function HehunTool() {
             <Spend input={ran} />
             <div className="dj-print-head">
               <h1>八字合婚</h1>
-              <p>{tidy(["男方 ", ran.md, ran.mt ? ` ${ran.mt}` : '', " · 女方 ", ran.fd, ran.ft ? ` ${ran.ft}` : '', " · 问卦•黄历"])}</p>
+              <p>{tidy(["男方 ", ran.md, ran.mt ? ` ${ran.mt}` : '', "；女方 ", ran.fd, ran.ft ? ` ${ran.ft}` : ''])}</p>
             </div>
             <Answer
               tone={good ? 'ji' : 'ping'}
@@ -372,7 +372,7 @@ export default function HehunTool() {
             {!married && plan}
             {checking && <p className="dj-lead" role="status">{tidy("正在核对婚期，核对后可分享或打印。")}</p>}
             <div className="dj-share no-print">
-              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)} · 女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: `男方属${animal(res.male.year)}，女方属${animal(res.female.year)}`, sub: '老辈合婚方法', /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>
               <button type="button" disabled={checking} onClick={() => window.print()}>保存或打印</button>
               {shared && <span role="status">{shared}</span>}
