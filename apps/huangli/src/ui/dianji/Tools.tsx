@@ -493,7 +493,7 @@ function DayTool() {
               />
               <Todo
                 items={[
-                  <>搬家、开业、结婚这类大事，到<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>「选日子」</a>按事挑。</>,
+                  tidy(["搬家、开业、结婚这类大事，到「", <a key="a" className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>, "」按事挑。"]), /* 设计复审 g4：引号不进下划线；句尾「按事挑。」不拆行 */
                   tone === 'xiong' ? '生日、纪念日碰上这天也不必在意，老黄历说的是办大事。' : '生日、纪念日在这天，图个好彩头。',
                 ]}
               />
@@ -703,7 +703,7 @@ function YearTool() {
               />
               <Todo
                 items={[
-                  tidy(["想挑这一年办事的日子，到", <a className="dj-inline" href="#/pick">「选日子」</a>, "按事看。"]),
+                  tidy(["想挑这一年办事的日子，到「", <a className="dj-inline" href="#/pick">选日子</a>, "」按事看。"]),
                   '过年时把「几龙治水」、春牛图这些老风俗讲给家里人听，图个热闹。',
                   '种地、出远门请看天气预报。',
                 ]}
@@ -1040,7 +1040,7 @@ function ZuoxiangTool() {
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia, ran.date) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),
                 ...(expecting(jia, ran.date) && youshenPreg(j.ganzhi, ran.event) ? [`${youshenPreg(j.ganzhi, ran.event)}。`] : []), // 第八轮 R4-1：安床日游神只给家有孕妇的
-                <>到<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>「选日子」</a>看{eventLabel(ran.event as EventId)}整个月的日子。</>,
+                <>到「<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>选日子</a>」看{eventLabel(ran.event as EventId)}整个月的日子。</>,
               ]}
             />
             <section>

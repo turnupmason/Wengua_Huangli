@@ -1244,3 +1244,19 @@ html.preview-open { overflow: hidden; }
 .app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
 .app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) ~ .alm-verdict-sum { margin-top: 0; color: var(--mo); font-weight: 600; }
 .app .alm-page .alm-side .alm-verdict { position: relative; }
+/* 设计复审 g1（文字链接四种样子）：正文里「点了去别处」和「就地展开解释」的文字统一一种——主色、细下划线、字重随所在那句
+   （原来有白字粗下划线、金色无下划线、无下划线带 ›、绿色粗体四种）；今日「最近的好日子」是日期推荐，保留绿色粗体，也加下划线 */
+.app .dj-inline,
+.app .leaf-chong-top button:not(.leaf-chong-line),
+.app .leaf-mine :is(a, .leaf-mine-go),
+.app .leaf-hours > button,
+.app .zl-local .zl-where,
+.app details.leaf-foot-why > summary,
+.app .today-next button { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.app .leaf-chong-top button:not(.leaf-chong-line),
+.app .leaf-mine :is(a, .leaf-mine-go),
+.app .leaf-hours > button,
+.app .zl-local .zl-where,
+.app details.leaf-foot-why > summary { color: var(--zhu); font-weight: inherit; }
+.app main :is(p, small) > a:not([class]), .app main :is(p, small) > .nobr > a:not([class]) { color: var(--zhu); font-weight: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.app details.leaf-foot-why > summary { font-weight: 400; } /* 附在粗体那行后的解释，不跟着变粗 */
