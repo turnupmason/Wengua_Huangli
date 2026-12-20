@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, ZANG_EV, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
+import { HEED_CODE, ZANG_EV, fixedDay, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -46,7 +46,8 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const s = dayShareLines(o);
       const at = `${ev} ${d}`;
       // 等级：文字第一行、图上印章、详情（judged）同一等
-      expect(text.split('\n')[0], at).toContain(`—— ${tierOf(j)}（`);
+      // D-0037 Q7 B：正月初四到初八开业开张这类日子定了的，第一行先说照常办，等级放括号「（另外择日办的：X）」
+      expect(text.split('\n')[0], at).toContain(fixedDay(j.cautions) ? `照常办（另外择日办的：${tierOf(j)}）` : `—— ${tierOf(j)}（`);
       expect(img.tier, at).toBe(tierOf(j));
       // 图上的每一行，文字里都有（同一份）
       for (const l of img.lines) expect(text, at).toContain(l.replace('扫码能看到', '打开链接能看到')); // 第八轮 S6：图上只有二维码，说「扫码能看到」

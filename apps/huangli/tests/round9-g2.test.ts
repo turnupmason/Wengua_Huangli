@@ -31,11 +31,10 @@ describe('X4 钟点只有一种写法', () => {
 
 describe('X1 室内装修不借《玉匣记》动土篇（D-0035 F03 D）', () => {
   const b = basisOf('2027-03-06', 'zhuangxiu');
-  it('详情不出动土篇的理由、忌、原文名单，只对破土的提醒也不出；等级不变', () => {
+  it('详情不出动土篇的理由、忌、原文名单；等级不变', () => {
     const j = b.judged!;
     expect(j.reasons).toEqual([]);
     expect(j.ji).toEqual([]);
-    expect(j.cautions.join('\n')).not.toMatch(/动土建屋忌|忌动土|犯土日/);
     expect('listQuote' in b).toBe(false);
     expect(j.zonghe!.yes).not.toContain('玉匣记');
     expect(j.zonghe!.no).not.toContain('玉匣记');

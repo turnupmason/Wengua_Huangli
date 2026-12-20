@@ -52,6 +52,8 @@ export interface Jia {
   noFumu?: boolean;
   /** 不存（fix16 D-01）：替亲友开的一个人那套、没填称呼时怎么叫他（套名，如「阿媽」「闺蜜」）；useJia 读出时按套补上，存的时候去掉。 */
   alias?: string;
+  /** 拿手机的是谁（D-0037 Q12②，x9-T2）：'男'＝丈夫（新郎）那一位、'女'＝妻子（新娘）那一位；勾了之后 App 对这位说「你」（分享里换成「我」）。一个人那套本来就是「你」。 */
+  self?: '男' | '女';
   /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；也可指定 IANA 时区。不记照全站开关（huangli.where）。 */
   where?: string;
 }
@@ -70,9 +72,11 @@ const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
  * 不再一会儿「小周」一会儿「你」、一会儿「你」一会儿「『我自己』」（第二次回归 rH 新 4）。
  */
 // 第九轮 D5（x13-R2、x19-T2、v4-T4、v5-T2、v14-T2）：套名不带引号进句子，自己那套（没起名、「我们家」「第 N 套」）叫「你家」——「对『我们家』来说」「已按『我们家』」读着怪
-export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : j.name);
+/** 套名里的括号备注（「王先生（客户）」）只是给自己分辨的，句子里不带（第九轮 DB，z11-T1；分享早已去掉，见 shareFam）。 */
+const noNote = (n: string) => n.replace(/\s*[（(][^（）()]*[）)]\s*/g, '').trim() || n;
+export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : noNote(j.name));
 /** 选日子「已按你家的情况算」「你家大门朝北」里的「你家」（fix16 D-01）：替亲友开的一套写套名（「『姐姐家』」），自己那套（没起名、「我们家」「第 N 套」）仍叫「你家」。 */
-export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${j.name}」`);
+export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${noNote(j.name)}」`);
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
 // 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
 // 第八轮 S5（z11）：自己起的套名里的括号备注（「王先生（客户）」）只在 App 里用，分享出去去掉
@@ -192,8 +196,13 @@ export function jiaNames(j: Jia): [string, string] {
   if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
   const [a, b] = j.engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'];
   const al = j.alias && oneSide(j) ? j.alias : ''; // 只填了一方的客户那套（withAlias）
-  return [j.nanName?.trim() || (al && j.birth ? al : a), j.nvName?.trim() || (al && j.nvBirth ? al : b)];
+  const n: [string, string] = [j.nanName?.trim() || (al && j.birth ? al : a), j.nvName?.trim() || (al && j.nvBirth ? al : b)];
+  // D-0037 Q12②：勾了「拿手机的是我」的那一位叫「你」（今日页、选日子；分享各处已把「你」换成「我」）
+  if (j.self) n[j.self === '男' ? 0 : 1] = '你';
+  return n;
 }
+/** 不按「拿手机的是我」换成「你」的称呼（日课单给别人看，D-0037 Q12②）。 */
+export const realNames = (j: Jia): [string, string] => jiaNames({ ...j, self: undefined });
 /**
  * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
  * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
@@ -527,7 +536,7 @@ export function withAlias(s: JiaStore, i: number): Jia | undefined {
   return { ...j, alias: aliasOf(nm) };
 }
 /** 没填称呼时按套名怎么叫（第八轮 D15，k11、k22、m5：预设的「客户」「朋友」「子女」叫「这位客户」「这位朋友」「孩子」，不叫「客户」「子女」）。 */
-export const aliasOf = (nm: string) => ({ 客户: '这位客户', 朋友: '这位朋友', 子女: '孩子', 亲戚: '这位亲戚', 兄弟姐妹: '这位兄弟姐妹' } as Record<string, string>)[nm] ?? (nm.length > 2 && nm.endsWith('家') ? nm.slice(0, -1) : nm);
+export const aliasOf = (nm0: string) => { const nm = noNote(nm0); return ({ 客户: '这位客户', 朋友: '这位朋友', 子女: '孩子', 亲戚: '这位亲戚', 兄弟姐妹: '这位兄弟姐妹' } as Record<string, string>)[nm] ?? (nm.length > 2 && nm.endsWith('家') ? nm.slice(0, -1) : nm); };
 export function useJia(): [Jia, (j: Jia) => void] {
   const [s, update] = useJiaStore();
   // 同一份 store 给同一个对象（每次新建会让依赖它的副作用反复触发）

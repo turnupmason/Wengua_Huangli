@@ -13,7 +13,7 @@ import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pi
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, jiaNames, needsHouse, newHomeOf, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn, youshenPreg } from '../domain/taishen';
 import { minorWay, spouseWay } from '../domain/share';
-import { YANKE_FEST, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
+import { KAOSHI_LEAD, YANKE_FEST, folkFixedOf, folkFixedSay, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountSheet';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
@@ -213,6 +213,8 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
   const c = jd?.cautions.find((x) => /^这天是\S+：(按节令|做七的日子)/.test(x));
   if (c) return /^这天是(\S+)：/.exec(c)![1];
   if (!jd && f && event === 'yanke' && YANKE_FEST.has(f.festival)) return f.festival;
+  // D-0037 Q7 B：小年祭灶、正月初四到初八开市（免费按撕页的农历认，同 server folkNotes）
+  if (!jd && f && (event === 'jizao' || event === 'kaiye')) return f.lunarLabel === '腊月廿三' || f.lunarLabel === '腊月廿四' ? folkFixedOf(event, 12, f.lunarLabel.endsWith('三') ? 23 : 24) : /^正月初[四五六七八]$/.test(f.lunarLabel) ? folkFixedOf(event, 1, 4 + '四五六七八'.indexOf(f.lunarLabel.slice(-1))) : '';
   if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
   const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
   if (event === 'qifu') return day;
@@ -642,7 +644,10 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
-                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `——${sayPage(why)}` : ''}。</>
+                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || event === 'kaiye' ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `——${sayPage(why)}` : ''}。</>
+                    ) : event === 'kaoshi' && !good ? (
+                      // D-0037 Q7 B：考试、面试的日子是别人定的，第一句先说照常去，等级放后
+                      <><b className="leaf-jieling">{tidy(`${!jd || noHourDay({ cautions: jd.cautions }) /* 免费看不到时辰、时段里没有能用时辰的，不说挑时辰 */ ? KAOSHI_LEAD.replace('，下面帮你挑时辰', '') : KAOSHI_LEAD}。`)}</b>能自己挑日子的，对「{ev}」来说：{tierLabel}{why ? `——${sayPage(why)}` : ''}。</>
                     ) : (
                       <>对「{ev}」来说：{tierLabel}，{jd ? verdictOf(jd, event) : tierSay(tier, event)}{why ? `——${sayPage(why)}` /* 第九轮 K1：这句不过 tidy，称呼同页 */ : ''}{good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : ''}。</>
                     )}
@@ -693,7 +698,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
             const [host, rest] = [sideHost, sideRest];
             return (
               <>
-                {host.length > 0 && <p className="leaf-mine is-warn">{tidy(`${day}冲${host[0].name}（属${f.chong}）：${event === 'anchuang' || event === 'anzao' ? `${eventLabel(event)}照老规矩看女主人（${host[0].name}）的出生年` : `这件事按${host[0].name}的出生年看`}，${hostCap === 'veto' ? `冲到${host[0].name}最多只算凶` : hostCap === 'minor' ? `冲到${host[0].name}，这天差一些` : '当天留意即可'}。` /* 第八轮 X5-2（x16）：破土动工这类看房子的事冲人只降一等，不说「最多只算凶」 */)}</p>/* fix16 B1-20：安床不是「为王太太办的事」 */}
+                {host.length > 0 && <p className="leaf-mine is-warn">{tidy(`${day}冲${host[0].name}（属${f.chong}）：${event === 'anchuang' || event === 'anzao' ? `${eventLabel(event)}照老规矩看女主人（${host[0].name}）的出生年` : `这件事按${host[0].name}的出生年看`}，${hostCap === 'veto' ? (/大凶/.test(jt ?? '') ? `冲到${host[0].name}，单这一条就不宜` /* 第九轮 DB（修6 留：v8-B2 同一问题）：已是大凶的不说「最多只算凶」 */ : `冲到${host[0].name}最多只算凶`) : hostCap === 'minor' ? `冲到${host[0].name}，这天差一些` : '当天留意即可'}。` /* 第八轮 X5-2（x16）：破土动工这类看房子的事冲人只降一等，不说「最多只算凶」 */)}</p>/* fix16 B1-20：安床不是「为王太太办的事」 */}
                 {/* fix15 T20：和今日页、结论那一句同一说法（正冲照写，不主事只作提醒） */}
                 {rest.length > 0 && <p className="leaf-mine is-warn">{tidy(`${chongSayEv(rest, f.chong, day, rest.map((h) => h.name), chongEv ?? event /* 第十轮回归 g2：满月前的日子按通用看，冲到爸妈仍按满月酒说要到场 */, zhuFor(jia)?.who)}${foldYiji ? '（丧事按过世的人看）' : ''}。`)}</p>/* 第八轮 T3.2：不接「不影响等级」 */}
               </>
@@ -1060,7 +1065,9 @@ function ChongTop({ f, day, fam, free, onJia, taishen, less = [], why = "" }: { 
   const other = jia.single ? '' : lead === nan ? nv : lead === nv ? nan : '';
   // 合并组 F（R5）：chongSay 不再说「X不主事」，正冲另一位是「正冲X（…）：当天留意即可」
   // 第九轮 D2（x5-T2）：「正冲婷婷：以老公为主，婷婷当天留意」绕——冲的是她，先说她自己的大事另挑，再说家里以谁为主的照常
-  const coupleSay = (t: string) => (other && lead ? t.replace(`${other}不主事，留意即可`, `以${lead}为主，${other}当天留意`).replace(new RegExp(`(正冲${other}（[^）]*）)：当天留意即可`), `$1：${other}自己去办的大事另挑，家里以${lead}为主的事照常`) : t);
+  // 第九轮 DB（v11-B3）：准备结婚没选过以谁为主的，不替用户说「以阿Ken为主」
+  const chose = !jia.engaged || !!jia.lead;
+  const coupleSay = (t: string) => (other && lead ? t.replace(`${other}不主事，留意即可`, chose ? `以${lead}为主，${other}当天留意` : `${other}当天留意`).replace(new RegExp(`(正冲${other}（[^）]*）)：当天留意即可`), chose ? `$1：${other}自己去办的大事另挑，家里以${lead}为主的事照常` : `$1：${other}自己去办的大事另挑`) : t);
   const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || WEST[f.date.slice(5)] || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
   if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{day}冲属{f.chong}的人。</span>, onJia && <button type="button" onClick={onJia}>填生日，看冲不冲你 ›</button>])}</p>;
   const yr = day === '今天' ? '今年' : '这一年';

@@ -151,14 +151,16 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     for (const [ev, d, jia] of [['chuxing', '2027-02-04', X15b], ['chuxing', '2027-01-05', X16], ['qiyue', '2026-12-20', X5], ['kaoshi', '2026-12-11', X16]] as const) {
       const r = await pick(ev, d, { jia });
       const verdict = T(r, '.alm-verdict-head');
-      if (/凶/.test(verdict)) {
+      // D-0037 Q7 B（创始人 2026-12-19）：考试、面试的日子是别人定的，凶日也先说「照常去考」，等级放后一行；签约、出行仍不说
+      if (/凶/.test(verdict) && ev === 'kaoshi') expect(T(r, '.leaf-sum')).toMatch(/^考试、面试的日子是定的，照常去考/);
+      else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
       if (d === '2027-01-05') expect(T(r, '.alm-why-note')).toContain('也没有能用的时辰，能改就改一天');
       r.unmount();
     }
   }, 90000);
-  it('今日页常看的考试凶：提示不说「照常去」', async () => {
+  it('今日页常看的考试凶：先说照常去考，等级放后（D-0037 Q7 B）', async () => {
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi']));
     member = true;
     seed(X16);
@@ -166,7 +168,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     at(NOW);
     const r = render(<TodayView date={NOW} onDate={() => {}} onPick={() => {}} member free={false} />);
     await waitFor(() => expect(r.container.querySelector('.today-often-tip')).not.toBeNull(), { timeout: 10000 });
-    expect(T(r, '.today-often-tip')).toBe('考试面试今天不宜；日子已定改不了的，挑个好时辰。');
+    expect(T(r, '.today-often-tip')).toBe('考试面试的日子是定的，照常去考，点「考试面试」挑时辰（今天按书算凶）。'); // D-0037 Q7 B：先说照常去，等级放后
   }, 30000);
 });
 

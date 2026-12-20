@@ -92,11 +92,10 @@ describe('S3 分享理由与详情说法一致', () => {
     expect(t).toContain('交节以前的时辰仍属上个月');
     expect(t).not.toContain('只有北京时间9时46分以后能用');
   });
-  it('③ 考试 12/19 凶日：带「日子已定改不了的，挑个好时辰」和好时辰（图、文字同一份）', () => {
+  it('③ 考试 12/19 凶日：第一行已说「日子是定的，照常去考」（D-0037 Q7 B），理由里不再说「这天不宜考试」；好时辰照给（图、文字同一份）', () => {
     const o = opts('kaoshi', '2026-12-19');
     const s = dayShareLines(o);
-    expect(s.why.join('\n')).toContain(fixedSay('kaoshi', tierOf(o.judged)));
-    expect(s.why.join('\n')).toContain('日子已定改不了的，挑个好时辰出门');
+    expect(s.why.join('\n')).not.toContain(fixedSay('kaoshi', tierOf(o.judged)));
     expect(s.hours).toMatch(/好时辰|没有好时辰|没有大吉/);
   });
   it('④ 出行冲妻子：升降一句没说的冲，冲煞一句照点名', () => {
@@ -339,7 +338,7 @@ describe('合并后别组转来的几条', () => {
     expect(chongSay([{ name: '妈妈', zheng: false }], '羊', '这天')).toBe('这天冲妈妈（属羊）：妈妈主事的事这天不太合适');
   });
   it('D15-7：签约、开业的分享不提孩子', () => {
-    expect(src('ui/PickView.tsx')).toContain('const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);');
+    expect(src('ui/PickView.tsx')).toContain('const kidOff = (n: string) => famOff || (!!ev && BIZ_EV.has(ev) && kidNames.has(n));'); // 第九轮 DB（k8-R1）：替别人看婚嫁也不点名我家的人
   });
   it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
     expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');

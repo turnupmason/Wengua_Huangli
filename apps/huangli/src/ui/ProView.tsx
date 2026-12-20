@@ -7,7 +7,7 @@ import { backIntoView, scrollBehavior } from './motion';
 import { Component, Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenMonthWarn, taishenPrefer, taishenWarn, youshenPreg } from '../domain/taishen';
-import { proTime, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu, importDiff, zhengChong } from '../domain/pro';
+import { proTime, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, shaWait, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu, importDiff, zhengChong } from '../domain/pro';
 import { zuoqi } from '../domain/zuoqi';
 import { COUPLE_WHO, say, sayLite } from '../domain/say';
 import { shiftMonth } from '../domain/selection';
@@ -147,7 +147,7 @@ export function sameTopic(ls: [string, string][]): [string, string][] {
 }
 /** 家用版没有师傅（第八轮 K8-7，x5-T3）。 */
 // 第八轮二轮 pro#11（N7）：丧事回避、「这里没有算」那几句家用版不叫人找师傅
-const homeSay = (x: string, home: boolean) => (home ? homeSix(x).replace(/请师傅定兼向/g, '请懂行的人确认兼向').replace(/（各家讲究不同，请师傅看）/g, '（各家讲究不同，按自家习惯）').replace(/在意的请师傅再看/g, '在意的可以再请懂行的人看').replace(/请师傅看/g, '请懂行的人看').replace(/请师傅/g, '请懂行的人') : x);
+const homeSay = (x: string, home: boolean) => (home ? homeSix(x).replace(/请师傅定兼向/g, '请懂行的人确认兼向').replace(/请师傅看/g, '请懂行的人看').replace(/请师傅/g, '请懂行的人') : x);
 /**
  * 第九轮 J6（w4-T2、w5-T1、w8-R1、z1-T3、m3-T4）：家用版核对单里几句书上的话说成家常话——
  * 六十女「按《剋择讲义》看女主人的出生年（丙子）：这天按闽台通书只算半吉；时辰不要选戌、酉时」→「这天对女主人（属鼠）只算半吉，时辰别选戌、酉时」；
@@ -667,7 +667,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const [jia] = useJia();
   // G-55（创始人 2026-12-09）：安葬没填过世的人生日，按「我家」的主祭算（同选日子）；推算、定稿用 c，存回去的仍是 c0
   // 第七轮 k11：从「我家」带入过哪一套，主祭就按那一套（不按当前选中的另一套）
-  const zangJia = (c0.jiaSet ? loadStore().sets.find((s) => s.name === c0.jiaSet) : undefined) ?? jia;
+  const zangJia = { ...((c0.jiaSet ? loadStore().sets.find((s) => s.name === c0.jiaSet) : undefined) ?? jia), self: undefined }; // D-0037 Q12②：日课单不叫「你」
   // 第八轮 F27（D-0035 B）：只有家用版、没选「不带入」时，安葬没填过世的人生日才按「我家」主祭看
   const c = c0.home && !c0.noJia ? withJiaZang(c0, zhuFor(zangJia, 'anzang')) : c0;
   // 第八轮 K3（x7-B1、x17-B4、z4-B6）：时辰、交节按这份委托的办事地（带入哪一套就按那一套记的国内／海外），不跟「我家」当前那一套
@@ -916,7 +916,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   };
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。
-  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return s.length ? s : Object.keys(jia).length ? [jia] : []; }, [jia]);
+  // D-0037 Q12②：日课单是给别人看的，带入时不按「拿手机的是我」叫「你」，用称呼
+  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return (s.length ? s : Object.keys(jia).length ? [jia] : []).map((x) => ({ ...x, self: undefined })); }, [jia]);
   // 第五轮 G-59：入宅、装修入伙先列新房（同选日子默认按新房）
   // 第六轮 G-77：住的那一处叫「家」，同「我家」表单
   const placesOf = (j: Jia) => {
@@ -983,7 +984,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     const partner = isShop(c.type) && p?.partner && p.partner.year >= 1901 ? [{ name: p.partner.name || '合伙人', gz: gzOfYear(p.partner.year), rel: '合伙人' }] : [];
     // 第八轮 K13-2（x2-B3、w2-T8，D-0024 第 23 点）：没当宅主、店主的另一位按身份叫（男主人、女主人），不用「我家」里的名字
     const kidSet = new Set((j.kids ?? []).map((k) => k.name || '孩子')); // 第八轮 D15-7：记下哪几位是孩子，签约、开业不提
-    const family = [...familyGz(j, today0).filter(([n]) => !used.has(n)).map(([name, gz]) => ({ name: j.single || j.engaged /* 第九轮 J7（k1-T3）：准备结婚那一套没有男女主人，按我家称呼 */ ? name : name === nvn ? '女主人' : name === na ? '男主人' : name, gz, ...(kidSet.has(name) ? { kid: true } : {}) })), ...partner];
+    const family = [...familyGz(j, today0).filter(([n]) => !used.has(n)).map(([name, gz]) => ({ name: j.single || j.engaged /* 第九轮 J7（k1-T3）：准备结婚那一套没有男女主人，按我家称呼 */ || isShop(c.type) || c.type === 'sangshi' /* D-0037 Q8 c：开店、丧事不是宅类，按「我家」称呼 */ ? name : name === nvn ? '女主人' : name === na ? '男主人' : name, gz, ...(kidSet.has(name) ? { kid: true } : {}) })), ...partner];
     // 第四轮 O-11：生日、时刻照「我家」原样带入，出生地一起带，算生年时才换成北京时间（亡者没有出生地一栏，仍先换好）
     const raw = (nv: boolean) => (nv ? { birth: j.nvBirth, time: j.nvTime, tz: j.nvTz } : { birth: j.birth, time: j.time, tz: j.tz });
     const z = raw(two ? false : wifeLead(j));
@@ -1900,6 +1901,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
         <>
           {/* 第七轮 x8、k7、k11：婚嫁先定婚期，纳采、安床再按婚期往前挑 */}
           {/* 第八轮 F25、K2-2：嫁娶已放第一张，纳采、安床按婚期往前排，「建议先定下面的嫁娶」不再每张卡各说一遍 */}
+          {/* D-0037 Q9 A（v15、x4）：坐山今年犯三煞、安门整段挑不出的，装修开工这张先提醒（不改判定） */}
+          {it.id === 'dongtu' && ((ad) => !!ad && <p className="pro-why">{tidy(`先提醒：${ad}；装修开工不看坐山，照常排，大门留到那时再装。`)}</p>)(((od) => (od ? shaWait(od, today, { shop: isShop(c.type), ruzhai: c.items.includes('banjia') }) : ''))(others.find((o) => o.it.id === 'anmen')?.days))}
           <p className="pro-count" ref={listHead}>
             {ymText(months[0])}起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{tidy(good.length)}</b> 天{good.length > 1 ? (urgent ? `，按日子先后${pushed.length ? `；${pushedWhy(pushed)}，有别的日子时不排第一，列在${md(good[0].date)}之后（不讲究这些的可以直接用）` : ''}` : toWed ? `，${toWed.guess ? `婚期还没定，先按${toWed.label}往前、离它最近的好日子排起` : `从${toWed.label}往前、距婚期最近的好日子排起`}${wedPushed.length ? `（${pushedWhy(wedPushed, '距婚期更近')}，有别的日子时不排第一）` : ''}` : near ? `，${bound!.date < today ? `${bound!.label}已经过了，从今天起` /* 第九轮 J5（x2-B3 等）：起点不早于今天 */ : `从${bound!.label}${bound!.strict ? '之后' : '当天起'}`}最近的好日子排起${pushed.length ? `（${pushedWhy(pushed)}，有别的日子时不排第一）` : ''}${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : firstNear ? `，从最近的好日子排起${pushed.length ? `（${pushedWhy(pushed)}，有别的日子时不排第一）` : ''}` : '，好的在前') : ''}
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列`}
@@ -1910,7 +1913,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
             {good.length > 0 && '。'}
             {/* 第九轮 J4（u2-B2，D-0036 第 8 条）：开店第一件逢法定假日、还排在第一张（没有同样好的别的日子）时，卡上说为什么不便 */}
             {good.length > 0 && holLate(good[0]) && `${md(good[0].date)}是${holOf(good[0].date)!.name.replace(/，部分州$/, '')}，放假，多数单位不办公，签约、办手续不便；同样好的日子里只有这天，介意的看下面别的日子。`}
-            {good.length === 0 && (babyGone ? `。${cap!.label}早就过了，这一项没有能排的日子（宝宝日课只排满月、百日前后的日子）。` /* fix16 C1-14 */ : cut > 0 || cutHigh > 0 ? `。${gapWhy}` : `。${noCandWhy(days, today, { ...place, later: !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') ? next : null, nextDown })}`)}
+            {good.length === 0 && (babyGone ? `。${cap!.label}早就过了，这一项没有能排的日子（宝宝日课只排满月、百日前后的日子）。` /* fix16 C1-14 */ : cut > 0 || cutHigh > 0 ? `。${gapWhy}` : `。${(it.id === 'anmen' && shaWait(days, today, { shop: isShop(c.type), ruzhai: c.items.includes('banjia') })) ? `${shaWait(days, today, { shop: isShop(c.type), ruzhai: c.items.includes('banjia') })}；最早能办的日子见下面。` /* D-0037 Q9 A */ : noCandWhy(days, today, { ...place, later: !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') ? next : null, nextDown })}`)}
             {/* 第九轮 J3（z7-B6）：只被后一件挡住（都晚于婚期等）的，给「这一项往前看」，不死在「改前后的日子」 */}
             {good.length === 0 && cutHigh > 0 && !cut && ((m) => m < months[0] && <button type="button" className="pro-later" onClick={() => onLater(m)}>{`这一项往前看，从${ymText(m)}起 ›`}</button>)(((m) => (m < today.slice(0, 7) ? today.slice(0, 7) : m))(shiftMonth(months[0], -months.length)))}
             {/* 第九轮 J5（x16-T3）：「这个月对公婆（女方父母）不利」是老讲究，说清长辈不在的可以勾掉 */}
@@ -1919,7 +1922,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
             {/* 第七轮 R15（w6）：安门等不急的事也和选日子一样直接给最早的日子 */}
             {good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button type="button" className="pro-later" onClick={() => onLater(next.slice(0, 7))}>{`${yearShan ? (grave ? '按坟的坐山算，' : '按坐山算，') : ''}最早要到${dateLabel(next)}：这一项改从${ymText(next.slice(0, 7))}起看 ›` /* 第八轮 K7-1、K7-6 */}</button>}
             {good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && onAllFrom && c.items.length > 1 && <button type="button" className="pro-later" onClick={() => onAllFrom(next.slice(0, 7))}>{`整份从${ymText(next.slice(0, 7))}起重排 ›`}</button>}
-            {good.length === 0 && urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && `丧事不能久等：先请师傅看能不能调整兼向；调不了的，民间常见的做法是先火化寄存（暂厝），到那时前后再下葬，${home ? '和家里人商量' : '和家属商量'}。`}
+            {good.length === 0 && urgent && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && `丧事不能久等：先${home ? '请懂行的人' : '请师傅'}看能不能调整兼向；调不了的，民间常见的做法是先火化寄存（暂厝），到那时前后再下葬，${home ? '和家里人商量' : '和家属商量'}。`}
             {/* 第六轮 G-24：跟着前一件顺延了月份的，说一句 */}
             {fo && !choice.from && /^「/.test(fo.after) && (fo.wed ? `婚期${fo.after}已定，安床按婚期往前挑，这一项改看婚期前的 ${months.length} 个月（${ymText(months[0])}起）。` : `${fo.after}已定，${it.label.replace(/（.*?）/g, '')}只能排在它之后，从${ymText(months[0])}起看 ${months.length} 个月。`) /* 第九轮 J5（w10-T4、x7-T4、z15-T5）：专业版也不说超出了委托的几个月，直说跟着哪一件 */}
             {/* 第四轮 G-51：候选很少或都只到「平」，直说；第六轮 G-09：按全部候选里最好的那一等说；丧事不叫人往后看 */}

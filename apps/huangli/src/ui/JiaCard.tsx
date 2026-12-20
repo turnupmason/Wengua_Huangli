@@ -313,6 +313,12 @@ type Who = '已婚' | '准备结婚' | '一个人' | undefined;
 // 第五轮 B-48：选了「已婚」只填孩子也存成已婚（存下来的不是一个人、又填了东西，就是选过已婚）
 const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结婚' : Object.entries(j).some(([k, v]) => k !== 'name' && v !== undefined) ? '已婚' : undefined);
 /** 输入框到字数上限时说一声（第五轮 B-08：悄悄截掉，括号丢了）。 */
+/** D-0037 Q12②（x9-T2）：两个人那套勾「拿手机的是我」，之后 App 对这位说「你」。 */
+const SelfPick = ({ draft, setDraft, engaged }: { draft: Jia; setDraft: (f: (d: Jia) => Jia) => void; engaged: boolean }) => (
+  <span className="alm-jia-small">拿手机的是我：{(['男', '女'] as const).map((x, i) => (
+    <label key={x}><input type="checkbox" checked={draft.self === x} onChange={(e) => setDraft((d) => ({ ...d, self: e.target.checked ? x : undefined }))} />{(i ? draft.nvName : draft.nanName)?.trim() || (engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'])[i]}</label>
+  ))}</span>
+);
 const MaxNote = ({ v, n }: { v?: string; n: number }) => ((v ?? '').length >= n ? <small className="alm-jia-small" role="note">{tidy(["最多 ", n, " 个字"])}</small> : null);
 /** 新加的一套（还没保存）用的空资料。 */
 /** 新加一套给谁看（第五轮 B-16）：预填的身份、称呼与套名。 */
@@ -530,7 +536,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
   // 照身份整理过的草稿：一个人不留另一方、称呼与「以谁为主」
   const eff: Jia = wed
     ? { ...draft, single: undefined, sex: undefined, engaged: who === '准备结婚' || undefined, nanName: draft.nanName?.trim() || undefined, nvName: draft.nvName?.trim() || undefined }
-    : { ...draft, single: true, engaged: undefined, lead: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
+    : { ...draft, single: true, engaged: undefined, lead: undefined, self: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
   // fix16 D-02：新加的一套选了「子女」「客户」「朋友」、一个人没填称呼的，表单里按套名叫（「子女的生日」），和存下以后各页同一个叫法（withAlias）
   const forOther = adding && !!forWho && forWho !== FOR_WHO[0][0] && !wed && !eff.nanName && !!draft.name?.trim();
   const [me, she] = jiaNames(forOther ? { ...eff, alias: aliasOf(draft.name!.trim()) } : eff);
@@ -752,6 +758,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
             <input aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} value={draft.nanName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nanName: e.target.value }))} />
             <input aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} value={draft.nvName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nvName: e.target.value }))} />
             <MaxNote v={(draft.nanName ?? '').length >= 10 ? draft.nanName : draft.nvName} n={10} />
+            <SelfPick draft={draft} setDraft={setDraft} engaged={who === '准备结婚'} />
           </div>
         ) : (
           <div className="alm-jia-who">
@@ -856,6 +863,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
             <input aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} value={draft.nanName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nanName: e.target.value }))} />
             <input aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} value={draft.nvName ?? ''} maxLength={10} onChange={(e) => setDraft((d) => ({ ...d, nvName: e.target.value }))} />
             <MaxNote v={(draft.nanName ?? '').length >= 10 ? draft.nanName : draft.nvName} n={10} />
+            <SelfPick draft={draft} setDraft={setDraft} engaged={who === '准备结婚'} />
           </div>
         ) : (
           <div className="alm-jia-who">

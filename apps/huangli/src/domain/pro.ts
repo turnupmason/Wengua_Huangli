@@ -574,7 +574,9 @@ export function mergeNotes(notes: string[], itemId: string): string[] {
   for (const n of notes) {
     const m = NO_WORK.exec(n);
     if (!m) {
-      out.push(n.replace(/只搬进去、不动工/g, `只${act}、不动工`));
+      // 第九轮 DB（y1-T3）：合不成一句的（「今年五黄到了房子坐子山」）也先说是什么，再说只搬进去不受影响
+      const h = /^只搬进去、不动工就不受影响(（[^）]*」[^）]*）)?：(.+)$/.exec(n);
+      out.push(h ? `${h[2]}：只${act}、不动工就不受影响${h[1] ?? ''}` : n.replace(/只搬进去、不动工/g, `只${act}、不动工`));
       continue;
     }
     const k = `\u0000${m[2]}${m[3]}`;
@@ -929,6 +931,19 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
   return `${inSpan}诸书合看，没有一天到「次吉」以上（${parts.join('、') || '都不宜'}），可以再往后看。${hourNote}`;
+}
+
+/**
+ * D-0037 Q9 A（创始人 2026-12-19，v15、x4）：安门维持看房子（店）坐山；所看的日子每一天都因坐山逢今年三煞挑不出时，卡上直说「房子坐酉山，今年犯三煞，
+ * 装大门要等明年」（入宅、拜神入伙排在装门之后，也跟着等）。不改判定。不是这种情况的给空。
+ */
+export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruzhai?: boolean } = {}): string {
+  const fut = days.filter((d) => d.date >= today);
+  const shanOf = (d: DayLike) => (d.zonghe?.xz?.veto ?? []).map((x) => /^房子坐向（(\S+?)山）今年逢(?:坐|兼向)?三煞/.exec(x)?.[1]).find(Boolean);
+  if (!fut.length || !fut.every(shanOf)) return '';
+  const home = o.shop ? '店' : '房子';
+  const sh = shanOf(fut[0])!;
+  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，今年不宜装${o.shop ? '店' : '大'}门，要等明年（立春以后）${o.ruzhai ? `；${o.shop ? '拜神入伙' : '入宅'}排在装门之后，也跟着等明年` : ''}。这是整年的讲究，不是这些天本身不好`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */

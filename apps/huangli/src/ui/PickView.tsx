@@ -365,7 +365,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const holMod = useRemote(holRegion ? 'holidays' : null, () => import('../domain/holidays')).data;
   const hol: HolOf = (d) => (holMod && holRegion ? holMod.holidayOf(d, holRegion) : null);
   /** 格子里写当地节日名的（第六轮 O-08）：大陆以外的地区、单日的节日（不写补假、翌日这类，也不写大陆连休）。 */
-  const westHol = (h: Holiday | null) => !!h && !h.work && holRegion !== 'cn' && !/补假|翌日|第一个|假期/.test(h.name);
+  const westHol = (h: Holiday | null) => !!h && !h.work && holRegion !== 'cn' && (/补假$/.test(h.name) /* 第九轮 DB（y2-A2）：补假日格子写「补假」，不只一个「休」配农历 */ || !/补假|翌日|第一个|假期/.test(h.name));
   // 断网后重试（第三轮 M-04）：网络回来自动再取一次，也可手点「重试」
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -1225,7 +1225,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {event === 'chuxing' && <p className="alm-src">{tidy(["看的是出发那一天；", <span className="alm-nw">回程的日子</span>, "不在这里挑。平常出门不用挑日子，这里挑的是出远门、回老家这类讲究的日子；不是好日子也可以照常出门。"])}</p>}
           {/* 1.25.0（D-0021 第 13 点，F-21）：动土装修拆成两件 */}
           {/* 第五轮 A-38：刷墙统一看「室内装修」 */}
-          {event === 'dongtu' && <p className="alm-src">{tidy('破土、打地基、新建或自建房开工看这一件，要看房子坐向当年、当月犯不犯煞；楼房、旧房里面装修看「室内装修」，整栋拆了重盖看「修造起房」。')}</p>}
+          {event === 'dongtu' && <p className="alm-src">{tidy('破土、打地基、新建或自建房开工看这一件，要看房子坐向当年、当月犯不犯煞；楼房、旧房里面装修看「室内装修」；盖房、盖车库这类要立柱上梁的看「修造起房」（整栋拆了重盖也是）。' /* D-0037 Q10 A */)}</p>}
           {/* 第五轮 F-15；第九轮 X1（D-0035 F03 D）：不再借《玉匣记》动土篇 */}
           {event === 'zhuangxiu' && <p className="alm-src">{tidy('只看日子本身和家里人的出生年，不看房子朝向；要破土、打地基、新建的看「破土动工」。古书没有专讲室内装修的，这里不借破土动工的吉日表，挑出的日子和「破土动工」常常不一样。')}</p>}
           {event === 'maifang' && <p className="alm-src">{tidy('买铺位、买车位、买地也看这一件。')}</p>}
@@ -2286,7 +2286,9 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
   // D-0022 第 32 点：孩子不写名字，写「孩子」
   const kidNames = new Set((jia.kids ?? []).map((k) => k.name || '孩子'));
   // 第八轮 D15-7（u5）：签约、开业这类店里的事不用家里人出面，分享里不提孩子（冲煞一句、相刑相破都不列）
-  const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);
+  // 第九轮 DB（k8-R1）：替别人看婚嫁、订婚（选的新人不是「我家」那两位），不点名我家的人（婆婆等）
+  const famOff = !!couple && !!ev && COUPLE_EVENTS.has(ev) && !leads.length;
+  const kidOff = (n: string) => famOff || (!!ev && BIZ_EV.has(ev) && kidNames.has(n));
   // 第八轮 F37（D-0035 选 a，k18）：为孩子办的事，孩子不点名，大人也写身份（「孩子妈妈（属狗）」），不再一个不点名一个点名
   const [dadN, momN] = jia.single ? ['', ''] : jiaNames(jia);
   const kidRole = (n: string) => (share?.kid && n && n === dadN ? '孩子爸爸' : share?.kid && n && n === momN ? '孩子妈妈' : n);
@@ -2406,7 +2408,7 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
           {/* D-0024 第 17 点：纳采、嫁娶逢三娘煞只提醒一句（民间俗忌，不改等级、先后） */}
           {sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">{tidy(sanniangSay(j.lunarLabel, ev))}</p>}
           {/* 第七轮 J2：凶、大凶日（含正冲本人）不说「日子定了就照常去」；时段里没有能用时辰的不叫人「挑下面的好时辰」 */}
-          {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{tidy(ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? (ev === 'kaoshi' ? '这天不宜考试、面试；考试、面试的时间多是对方定的，定了的挑下面的时辰出门；能自己选日子的，另挑一天。' /* 第八轮 X1-2（x1）；凶日不说「照常去」（第七轮 J2） */ : `这天不宜${ev === 'qiyue' ? '签约' : '出远门' /* 第九轮 X11（v8-T5）：平常出门照常 */}${FIXED_BAD.replace('挑个好时辰', '挑下面的好时辰')}。`) : ev === 'kaoshi' ? '这天不算好日子；考试、面试的时间是对方定的，照常去；能自己选的，挑下面的时辰出门。' : ev === 'qiyue' ? '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。' : '这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。' /* D-0024 第 11 点 */)}</p>}
+          {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{tidy(ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? (ev === 'kaoshi' ? '能自己选日子的，另挑一天。' /* D-0037 Q7 B：「日子是定的，照常去考」已在上面撕页第一句说，这里只说能自己选的 */ : `这天不宜${ev === 'qiyue' ? '签约' : '出远门' /* 第九轮 X11（v8-T5）：平常出门照常 */}${FIXED_BAD.replace('挑个好时辰', '挑下面的好时辰')}。`) : ev === 'kaoshi' ? '能自己选日子的，挑个更好的日子。' /* D-0037 Q7 B */ : ev === 'qiyue' ? '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。' : '这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。' /* D-0024 第 11 点 */)}</p>}
           {/* 第五轮 F-43：面试按「应试赴考」看 */}
           {ev === 'shangren' && <p className="alm-why-note">{tidy(["去面试的，按", <a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「应试赴考」</a>, "看这一天；", tidy('这里看的是上任、入职报到。')])}</p>}
             {/* 第八轮 X4-8（z1）：上面撕页「——说可以和说不宜的书一样多……」已说的原因，这里不再说一遍 */}

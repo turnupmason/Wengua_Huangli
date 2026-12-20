@@ -934,6 +934,7 @@ function ZuoxiangTool() {
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const hasBirth = !!(rz.gz || rz.nv);
         const ow = xzOwners(rz, solo);
+        const jw = jia.single ? jiaNames(jia)[0] : solo ? '你' : '你家'; // 第九轮 DB（w7-R2）：一个人时写称呼（没填写「你」），不说「你家」
         const rows = zxRows(j.zonghe?.xz, solo, ow);
         const hours = res.basis.hours ?? [];
         const h = okTime(ran.time) ? hours.find((x) => x.zhi === span.zhi) : undefined;
@@ -962,7 +963,7 @@ function ZuoxiangTool() {
           // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
           // 2026-12-16 小白通读：已经是凶、没再降的，不念「已经是凶，不再往下降」，直接说「本来就是凶，另外……」
           const steps = zxSteps(tr.steps, ran.event as EventId).map((s) => s.replace(/（已经是[^）]*，不再往下降）$/, ''));
-          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和你家有稍不合的地方${where}，所以再差一些。`;
+          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和${jw}有稍不合的地方${where}，所以再差一些。`;
           // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
           const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有稍不合的地方，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
           return `${short.join('；')}${where}。`; // 第八轮 T1.5（x9）：不再「几部古书合看本来是「平」；……」逐级报等级
@@ -991,8 +992,8 @@ function ZuoxiangTool() {
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
         // 第九轮 T6（z11-T2、v10-B3）：说是哪一条不合（和选日子同一短句）；本身已是大凶的不说「最多算凶」
-        const vetoShort = xz?.veto.length ? xzShort(xz.veto[0]) || '有一条和你家不合' : '';
-        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoShort.replace(/^有一条/, '还有一条')}` : `${vetoShort}，所以只算凶`) : xz?.minor.length && base && base !== lv ? `和你家有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
+        const vetoShort = xz?.veto.length ? xzShort(xz.veto[0]) || `有一条和${jw}不合` : '';
+        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoShort.replace(/^有一条/, '还有一条')}` : `${vetoShort}，所以只算凶`) : xz?.minor.length && base && base !== lv ? `和${jw}有一点不合${xzShort(xz.minor[0]) ? `（${xzShort(xz.minor[0])}）` : ''}${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和你家也有一点不合' : ''}` : '';
         const people = zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia));
         const whoSay = !hasBirth ? '没填生日，只按大门朝向看。' : `按${people.replace(/，/g, '、')}${ran.birth && ran.birth !== (leadBirth(jia) ?? '') ? '（生日是这里填的）' : `（生日取自「我家」${jia.name ? `的「${jia.name}」` : ''}）`}算。`;
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
@@ -1007,8 +1008,8 @@ function ZuoxiangTool() {
               say={tidy(`${whoSay}这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${why}。` : ''}${evNote}`)}
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}<small>{tidy(same ? `和「${plName}」的资料一致` : places.length ? '改过生日或朝向，和「选日子」里按「我家」挑的不一定一样' : hasBirth ? '' : '没填生日，只看大门朝向')}</small></>],
-                ['和你家', <>{famSay}{fam ? <small>{tidy(noJuan(plainXz(fam, solo, false, ow)))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
-                ...(h ? [['你填的时辰', <>{`${span.zhi}时（${ZHI_HOUR[span.zhi] ?? ''}）：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || '和你家没有特别的冲合'}`)}</small></>] as [string, ReactNode]] : []),
+                [`和${jw}`, <>{famSay}{fam ? <small>{tidy(noJuan(plainXz(fam, solo, false, ow)))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
+                ...(h ? [['你填的时辰', <>{`${span.zhi}时（${ZHI_HOUR[span.zhi] ?? ''}）：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}没有特别的冲合`}`)}</small></>] as [string, ReactNode]] : []),
                 ...(hl ? [['好时辰', <>{nwList(hl.split('、'))}{!isGood(j) ? <small>{tidy("这天不宜办这件事，不得不这天办时参考")}</small> : recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
               ]}
             />

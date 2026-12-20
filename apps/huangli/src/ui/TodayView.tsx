@@ -4,14 +4,14 @@
 import { tidy } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hourSay';
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FoldEnd, FIXED_BAD, TIER_LABELS, chongSay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
@@ -43,14 +43,24 @@ const OFTEN_MAX = 5;
 /** 自动挂的「宝宝满月」在「编辑」里去掉了：记下是哪个孩子（生日），换了孩子再挂。 */
 const NOKID_KEY = 'huangli.often.nokid';
 const IDS = new Set(EVENT_LIST.map((e) => e.id));
-function readOften(): EventId[] {
+function readOften(): EventId[] | null {
   try {
     const v = JSON.parse(localStorage.getItem(OFTEN_KEY) ?? 'null');
     if (Array.isArray(v)) return v.filter((x): x is EventId => IDS.has(x)).slice(0, OFTEN_MAX);
   } catch {
     /* 读不到用默认 */
   }
-  return OFTEN_DEFAULT;
+  return null;
+}
+/**
+ * D-0037 Q12①（创始人 2026-12-19，v1、v6）：没改过常看的，按「我家」身份默认——学生（本人 12～24 岁，或家里有 12～22 岁的孩子）放考试面试，
+ * 勾了店铺（公司）的加开业。改过（存了）的照存的。
+ */
+export function oftenDefault(jia: Jia, today: string): EventId[] {
+  const age = (b?: string) => (b && /^\d{4}-\d{2}-\d{2}$/.test(b) ? Number(today.slice(0, 4)) - Number(b.slice(0, 4)) - (today.slice(5) < b.slice(5) ? 1 : 0) : -1);
+  const student = (jia.single && age(jia.birth) >= 12 && age(jia.birth) <= 24) || (jia.kids ?? []).some((k) => age(k.birth) >= 12 && age(k.birth) <= 22);
+  const base: EventId[] = student ? ['chuxing', 'titou', 'kaoshi', 'banjia'] : OFTEN_DEFAULT;
+  return (jia.places ?? []).some((p) => p.shop) ? [...base, 'kaiye'] : base;
 }
 const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
 /** 规则组 1.27.0 的 oftenMark：按 leaf.tiers（通用、不按我家）标宜平忌；今日首行用下面 useOften（按我家、为谁办，和选日子同一个判定），两者在一致性测试里互相对照。 */
@@ -74,7 +84,7 @@ const OFTEN_ADD: EventId[] = [...QUICK.map(([e]) => e), 'qiuyi', 'muyu', 'qiyue'
  * 第七轮 J7：这一排只放常看的（带等级）、宝宝满月（家里有满月前后的宝宝，也带等级）、「编辑」和「全部 ›」；其它快捷事项不再跟在后面
  * （手机上多出「结婚 开业 装修 入职」挤掉首屏宜栏第一行；刚去掉的又冒出来；标题「后面是等级」对不上）。要办别的事点「全部 ›」。
  */
-function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (e: EventId, date?: string) => void; onMore: () => void; ids: EventId[]; setIds: (v: EventId[]) => void }) {
+function TopRow({ date, onPick, onMore, ids, setIds, dflt = OFTEN_DEFAULT }: { date: string; onPick: (e: EventId, date?: string) => void; onMore: () => void; ids: EventId[]; setIds: (v: EventId[]) => void; dflt?: EventId[] }) {
   const [edit, setEdit] = useState(false);
   // 加、去掉之后在底部「完成」旁说一声（翻在列表下面时顶上那排看不见；满 5 件也在这里说）
   const [msg, setMsg] = useState('');
@@ -130,7 +140,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
   const jiaojieOf = useJiaojie(!!leaf?.jieqi && !peekTerms(date));
   const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
   return (
-    <section ref={heroRef} className={shown.join() === OFTEN_DEFAULT.join() ? 'today-hero is-default-set' : 'today-hero'} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
+    <section ref={heroRef} className={shown.join() === dflt.join() && shown.length === OFTEN_DEFAULT.length ? 'today-hero is-default-set' : 'today-hero'} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b>{tidy([<span>{day}</span>, "常看"])}</b></p>
       <div className="today-quick" aria-busy={loading}>
         <div>
@@ -166,7 +176,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
       {/* 第九轮 D1（ios17-1）：点名是哪几件，不说「这几件」 */}
       {/* 标「凶」的不再跟一句没时辰（等级已说不宜），只说标「无时辰」的那几件 */}
       {((xs) => xs.length > 0 && <p className="today-often-tip">{tidy([xs.map(short).join('、'), day, `白天没有能用的时辰${jieTail.replace('这几件', xs.length > 1 ? '这几件' : '它')}。`])}</p>)(noneIds.filter((id) => !/凶/.test(tierOn(id)?.tier ?? '')))}
-      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.filter((e) => e !== 'qiuyi').length > 0 && `${fixedBad.filter((e) => e !== 'qiuyi').map(short).join('、')}${day}不宜${FIXED_BAD}`, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
+      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && `考试面试的日子是定的，照常去考，点「考试面试」挑时辰（${day}按书算${tierOn('kaoshi')!.tier}）` /* D-0037 Q7 B：先说照常去，等级放后 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
       {edit && (
         <div className="today-often-pick">
           {/* 第七轮 J1：不说「古书说宜」——月忌本身不管这几件，但别的书这天另说不宜的，等级照样标出来 */}
@@ -371,7 +381,9 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
-  const [often, setOften] = useState(readOften);
+  const [saved, setOften] = useState(readOften);
+  const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
+  const often = saved ?? dflt;
   const openJia = () => {
     setJiaOpen(true);
     requestAnimationFrame(() => {
@@ -420,7 +432,7 @@ export function TodayView({ date: initial, onDate, onPick, member = false, free 
     shortScreen.addEventListener('change', update);
     return () => shortScreen.removeEventListener('change', update);
   }, [shortScreen]);
-  const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} />;
+  const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} dflt={dflt} />;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
     <div className="today-page" data-direction={direction}>
@@ -785,7 +797,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
     // 第九轮 S4（x19-B1）：主事的人正冲、家里有一岁内的孩子时，和页面同带「孩子的满月酒、百日照办」那半句（common.tsx ChongTop）
     const zm = fam.find((h) => h.zheng && !minorOf(jia, [h], leadOfJia(jia)).length)?.name;
     const kidTail = zm && (jia.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= f.date && k.birth > `${Number(f.date.slice(0, 4)) - 1}${f.date.slice(4)}`) ? `；为孩子办的满月酒、百日这些按孩子算，照办，${zm}到场留意即可` : '';
-    return { own: zhuFor(jia) ? smallOwn(f.tiers, tiers, jia.single ? shareFam(jia) /* 分享人口吻：没起称呼写「我」 */ : '家里人' /* 分享里点不点名家里人待 Q8 */) : undefined /* 第八轮二 today#6：同页面总评 */, me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? oneSay(chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true), jia) + kidTail : '', f: { ...f, tiers }, night, mine: !!zhuFor(jia) /* 第九轮 S4（z7-A1）：填了我家，宜栏就是按我家合看的，分享注明 */ || f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
+    return { own: zhuFor(jia) ? smallOwn(f.tiers, tiers, jia.single ? shareFam(jia) /* 分享人口吻：没起称呼写「我」 */ : leadOfJia(jia) ?? '家里人' /* D-0037 Q8 a：不利的点名是谁（同页面总评；「你」在 todayShare 里换成「我」） */) : undefined /* 第八轮二 today#6：同页面总评 */, me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? oneSay(chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true), jia) + kidTail : '', f: { ...f, tiers }, night, mine: !!zhuFor(jia) /* 第九轮 S4（z7-A1）：填了我家，宜栏就是按我家合看的，分享注明 */ || f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);

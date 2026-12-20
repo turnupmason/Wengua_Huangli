@@ -19,7 +19,7 @@ import { duizhaoOf } from './duizhao';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
-import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, DONGTU_ONLY, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
+import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier } from '../src/domain/almanacShared';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -243,8 +243,12 @@ export function folkNotes(event: EventId, f: DayFacts): string[] {
   if (event === 'yanke' && YANKE_FEST.has(f.festival)) out.push(`${yankeFestSay(f.festival)}；下面的等级是给另外择日办的人看的`);
   if (event === 'saomu' || event === 'jisi' || event === 'qifu') {
     const jie = f.jieqi === '清明' || f.jieqi === '冬至' ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : f.lunarDay === 1 ? '农历初一' : f.lunarDay === 15 ? '农历十五' : '';
-    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子；下面的等级是给另外择日办的人看的`);
+    // D-0037 Q7 B：日子是定的，先说照常办、下面帮你挑时辰，等级放后
+    if (jie && (event !== 'qifu' || jie.startsWith('农历'))) out.push(`这天是${jie}：按节令${event === 'qifu' ? '上香拜神' : event === 'saomu' ? '扫墓、上坟' : '拜祭祖先'}的，照习俗当天办，不必另挑日子，下面帮你挑时辰；下面的等级是给另外择日办的人看的`);
   }
+  // D-0037 Q7 B：小年祭灶、正月初四到初八开市，同节令扫墓一个说法（不改等级）
+  const ff = folkFixedOf(event, f.lunarMonth, f.lunarDay);
+  if (ff) out.push(`${folkFixedSay(event, ff)}；下面的等级是给另外择日办的人看的`);
   return out;
 }
 /** 按事判一天：新名字的入口按旧判定（SAME_RULE），剃胎头另加提醒、初五三十不宜；另加民俗、节令提醒（不改等级）。 */
@@ -452,11 +456,13 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
   const u = unYearOf(d, event, zhu, couple, true, tz);
   return noYxj(u ? { ...d, zonghe: { ...d.zonghe!, unYear: u } } : d, event);
 }
-/** 第九轮 X1（D-0035 F03 D）：室内装修不借《玉匣记》动土篇——理由、忌、只对破土动工的提醒都不出（等级、先后照旧，level 只留给基线）。 */
+/**
+ * 第九轮 X1（D-0035 F03 D）：室内装修不借《玉匣记》动土篇——这一篇的理由、忌、名单不出（等级、先后照旧，level 只留给基线）。
+ * 第九轮 DB 组：别的书的提醒（《中华择吉》动土建屋忌、犯土，《臞仙》《鳌头》土痕等）不是动土篇，超出 F03 D 口径，照旧列（只提醒，收在旧俗讲究里）。
+ */
 function noYxj(d: AlmanacJudgedData, event: EventId): AlmanacJudgedData {
   if (!NO_YXJ.has(event)) return d;
-  const keep = (c: string) => !DONGTU_ONLY.test(c) || /^土王用事|日游神/.test(c);
-  return { ...d, reasons: [], ji: [], cautions: d.cautions.filter(keep), ...(d.jieOld ? { jieOld: { ...d.jieOld, reasons: [] } } : {}) };
+  return { ...d, reasons: [], ji: [], ...(d.jieOld ? { jieOld: { ...d.jieOld, reasons: [] } } : {}) };
 }
 
 function judgedMonth(month: string, event: EventId, couple?: Couple, zhu?: Zhu, tz?: Tz) {

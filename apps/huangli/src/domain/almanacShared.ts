@@ -198,8 +198,6 @@ export const ruleOf = (e: EventId): EventId => SAME_RULE[e] ?? e;
  * 和只对破土动工的提醒去掉（server/almanac.ts judgedOf），「每部书怎么说」不列《玉匣记》那一格；等级、先后不变（第九轮 X1）。
  */
 export const NO_YXJ = new Set<EventId>(['zhuangxiu']);
-/** 借动土篇来的、只对破土动工说的提醒（犯土、土痕、动土建屋忌、冬至破土……）；土王用事、日游神在屋里照各书留着。 */
-export const DONGTU_ONLY = /动土|犯土|土痕|破土|动工、上梁|修造动土/;
 /**
  * 不看房子、坟的坐山的事（1.25.0，D-0021 第 13 点）：「室内装修」只看日子，不按开山算（不看岁破、三煞、年克、阴府、月建冲山等）；
  * 破土、新建、自建房看「破土动工」（原「动土装修」，id 仍是 dongtu，旧链接照旧落到它）。
@@ -751,6 +749,19 @@ export interface EntitlementAnswer {
 /** 宴客开席逢这几个节日：按节令一家人聚餐的照常办（server folkNotes 与免费撕页同一句；第十轮回归 B3-28：免费原来不说）。 */
 export const YANKE_FEST = new Set(['元旦', '春节', '元宵节', '端午节', '中秋节', '除夕']);
 export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一家人聚餐、团圆饭的，照常办，不必另挑日子`;
+/**
+ * D-0037 Q7 B（创始人 2026-12-19）：日子由节俗定死的几件——小年祭灶（北方腊月廿三、南方廿四）、正月初四到初八开市。
+ * 这天第一句先说「日子是定的，照常办，下面帮你挑时辰」，等级放后一行（不改等级）；server folkNotes 写进逐日提醒，免费撕页按同一口径认。
+ */
+export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number): string {
+  if (event === 'jizao' && lunarMonth === 12 && (lunarDay === 23 || lunarDay === 24)) return lunarDay === 23 ? '北方小年' : '南方小年';
+  if (event === 'kaiye' && lunarMonth === 1 && lunarDay >= 4 && lunarDay <= 8) return `正月初${'四五六七八'[lunarDay - 4]}`;
+  return '';
+}
+export const folkFixedSay = (event: EventId, day: string) =>
+  event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
+/** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时第一句先说照常去，等级放后一行（不改等级）。 */
+export const KAOSHI_LEAD = '考试、面试的日子是定的，照常去考，下面帮你挑时辰';
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。

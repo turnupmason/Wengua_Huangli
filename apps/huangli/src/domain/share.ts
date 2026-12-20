@@ -140,6 +140,8 @@ const LATE = LATE_RE;
 export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天是\S+：(按节令|做七的日子)/.test(c));
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
+/** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
+export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (ev === 'kaoshi' && !isGood(j) ? '考试、面试的日子是定的' : '');
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。
@@ -310,14 +312,17 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
   const downs: string[] = [];
   // 第六轮回归新发现 1、3：坟的坐山、房子朝向不说成「和我家的配合」，人的才说「和谁的配合」
   const xzKinds = (l: string[]) => {
-    const ks = [...new Set(l.map((x) => xzShort(x, o.grave) || plainXz(x, o.single, o.grave, o.owners)))];
+    const kOf = (x: string) => xzShort(x, o.grave) || plainXz(x, o.single, o.grave, o.owners);
+    const ks = [...new Set(l.map(kOf))];
     const place = ks.filter((k) => PLACE_KIND.test(k));
     const person = ks.filter((k) => !place.includes(k));
     // fix16 B2-09（r2·x1）：「空亡」朋友看不懂，带半句白话（和详情 plain 同一说法）；第八轮 T1：说成一句人话（「这天是我出生年的空亡日」），不说「和我的配合：」
     const who = o.single || /^(新人|孩子|过世的人|主祭的人)$/.test(jw) ? jw : '家里人';
-    const own: Record<string, string> = { 空亡日: `这天是${who}出生年的空亡日（古书说办事容易落空）`, '小有不利（四煞日）': `这天是${who}的四煞日`, 羊刃日: `这天是${who}的羊刃日`, 正面相冲: `这天和${who}正面相冲`, 相冲: `这天和${who}的生肖相冲`, 相刑: `这天和${who}的生肖相刑`, 这个月相冲: `这个月和${who}的生肖相冲` };
+    const own: Record<string, (w: string) => string> = { 空亡日: (w) => `这天是${w}出生年的空亡日（古书说办事容易落空）`, '小有不利（四煞日）': (w) => `这天是${w}的四煞日`, 羊刃日: (w) => `这天是${w}的羊刃日`, 正面相冲: (w) => `这天和${w}正面相冲`, 相冲: (w) => `这天和${w}的生肖相冲`, 相刑: (w) => `这天和${w}的生肖相刑`, 这个月相冲: (w) => `这个月和${w}的生肖相冲` };
+    // D-0037 Q8 a（创始人 2026-12-19）：不利的点名是谁（「这天是爸爸出生年的空亡日」），好的仍写「和我家很合」
+    const mine = l.flatMap((x) => (own[kOf(x)] ? [own[kOf(x)](who === '家里人' ? personOf(x, o.owners) || who : who)] : []));
     const rest = person.filter((k) => !own[k]);
-    return [...person.filter((k) => own[k]).map((k) => own[k]), rest.length ? `和${jw}的配合：${rest.join('、')}` : '', foldKinds(place)].filter(Boolean).join('；');
+    return [...new Set(mine), rest.length ? `和${jw}的配合：${rest.join('、')}` : '', foldKinds(place)].filter(Boolean).join('；');
   };
   const noHour = noHourSay(j);
   // 往亡、归忌这天相合不升等（server WANG_NO_UP）：不另说「不升等（降的那一等不被相合抵掉）」，在往亡那条后面说一句「和我很合也抵不掉」（T1.2）
@@ -361,6 +366,13 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
   return oneVoice(`${line}${v0 && v0 !== z.tier ? `；不看${without}时是「${v0}」` : ''}${back}`);
 }
 const TIER_ORDER_S = ['上吉', '次吉', '平', '凶', '大凶'];
+/** D-0037 Q8 a：服务器「我家」条目（冲、刑、空亡、羊刃、四煞）是按谁的出生年——取称呼（分享人口吻，你→我）；两人同属或认不出的给空。 */
+export const personOf = (x: string, owners: Record<string, string> = {}) => {
+  const m = /本命(\S)$|(\S)命与日柱|（(\S)命[刃忌]|（\S(\S)旬空/.exec(x);
+  const k = m ? m.slice(1).find(Boolean) ?? '' : '';
+  const n = (k && owners[k]) || (/羊刃/.test(x) ? owners.事主 ?? '' : '');
+  return !n || /^(你们俩|我们俩|家里人|新人)$/.test(n) ? '' : n === '你' ? '我' : n;
+};
 
 /** 给家里人看的几句理由：好日子只说好的，坏日子只说坏的（AI 用户 u4、n1、n2：分享图上全是吓人的话）。 */
 /** jiaWord：「和你家很合」里的「你家」换成分享人的口吻（第五轮 E-03：「我家」「张哥家」、孩子的称呼）。 */
@@ -953,8 +965,8 @@ export function dayShareLines(o: DayShareOpts & { judged: AlmanacJudgedData }): 
   // 第八轮 S3③（m5）：考试、签约、出行这类日子常定死的，不是好日子也和详情一样说「日子已定改不了的，挑个好时辰」并给好时辰（common.tsx FIXED_DAY 同一组）
   // 第九轮 S1（x10-B2）：出行只因归忌降等的，升降一句已说「出发可以，回程另挑」，不再接「这天不宜出门」，好时辰照给
   const goOut = o.ev === 'chuxing' && why.some((w) => /出发可以/.test(w));
-  const fixedLine = !goOut && o.ev && FIXED_EV.has(o.ev) && !isGood(o.judged) && !fixedDay(o.judged.cautions) && !noHourDay(o.judged) ? fixedSay(o.ev, tierOf(o.judged)) : '';
-  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
+  const fixedLine = !goOut && o.ev && FIXED_EV.has(o.ev) && !isGood(o.judged) && !fixedOf(o.ev, o.judged) && !noHourDay(o.judged) ? fixedSay(o.ev, tierOf(o.judged)) : '';
+  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (o.ev === 'kaoshi' && !noHourDay(o.judged)) /* D-0037 Q7 B：考试第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   // 第八轮 S3④（n2）：升降一句真说了冲（「这天和家里人正面相冲」）才把那位从冲煞一句里拿掉；没说的（上吉那天没有那一步）照点名
@@ -992,7 +1004,9 @@ export function shareText(opts: DayShareOpts): string {
   if (eventLabel && judged) {
     // fix14 K12（x9）：冬至、清明、头七这类日子定了的，第一句先说照常办，等级是给另外择日的
     const fx = fixedDay(judged.cautions);
-    lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
+    // D-0037 Q7 B：考试、面试不是好日子的，第一行先说照常去考，等级放括号里
+    const kao = !fx && !!fixedOf(opts.ev, judged);
+    lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日 —— ${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `日子是定的，照常去考（能自己挑日子的：${tierOf(judged)}）` : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
     // 第九轮（z2-B1）：「图上加一行字」只印在分享图上，复制文字不带
     if (coupleLine) lines.push(coupleLine);
     if (opts.placeLine) lines.push(opts.placeLine);

@@ -106,7 +106,7 @@ export default function WenchangTool() {
                 rows={[
                   ['挑日子', <><Keep>{days.map((date) => md(date, year)).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', night ? <>{`${ZHI_HOUR[m.zhi]}（${m.zhi}时）`}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : `${ZHI_HOUR[m.zhi]}（${m.zhi}时）`],
-                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}${examTier ? `；「选日子 › 应试赴考」这天是「${examTier}」` : ''}；考试日子是学校定的，照常去考`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a></small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试日子是学校定的，照常去考`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{tidy(examTier ? `（「选日子 › 应试赴考」这天是「${examTier}」）` : '') /* D-0037 Q7 B：先说照常去考，等级放后 */}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo

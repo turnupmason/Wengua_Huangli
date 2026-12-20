@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { candBound, candCap, newCommission, noCandWhy, orderWarnings, prevBound, xzGoodTail, type Commission } from '../src/domain/pro';
 import { nv60Notes } from '../src/ui/ProView';
+import { HUIBI_HOME } from '../server/b050';
 import { toFanFor } from '../src/domain/fanti';
 import { say, sayLite } from '../src/domain/say';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
@@ -112,8 +113,9 @@ describe('pro#10 N5：婚期没定时纳采卡不推荐暂按的婚期当天', (
 
 describe('pro#11 N7：丧事家用版不叫人找师傅、不印操作说明', () => {
   it('homeSay 换掉「请师傅看」「在意的请师傅再看」；单子上去掉「填了…会自动算进去」', () => {
-    expect(pv).toMatch(/（各家讲究不同，按自家习惯）/);
-    expect(pv).toMatch(/在意的可以再请懂行的人看/);
+    // 第九轮 DB：服务器原句已是家常话（修6），ProView 里这两条替换匹配不到、已删；直接核服务器原句
+    expect(HUIBI_HOME).toMatch(/（各家讲究不同，按自家习惯；在意的可以再请懂行的人看）/);
+    expect(pv).toMatch(/\.replace\(\/请师傅\/g, '请懂行的人'\)/);
     expect(pv).toMatch(/\.replace\(\/（填了过世的人的生日会自动算进去）\/g, ''\)/);
   });
 });
