@@ -37,6 +37,27 @@ const S = [
   ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天 23–1 点'], []],
   ['C-06', 'm', '#/pick?e=kaiye&m=2027-01&d=2027-01-05', one(XM), null, ['跨交节'], ['交节以后能用的时辰只有', '22:10后可用']], // 回归 C-06：这天亥时凶，不挂「后可用」
   ['u5', 'm', '#/pick?e=dinghun&m=2027-01&d=2027-01-14&g=卯', one({ name: '我们家', birth: '1987-08-08', nvBirth: '1989-08-08', lead: '丈夫', shan: '子' }), async (p) => { await p.reload(); await p.waitForTimeout(2500); }, [], []],
+  // 第九轮修1 J1：日课单（卡、两日比较、定稿区、核对单）同一张单子只叫新郎、新娘；资料栏「新郎（男方）」「新娘（女方）」
+  ['J1', 'm', '#/pro', null, async (p) => {
+    const c = { id: '20261219-0901', type: 'marriage', createdAt: '2026-12-19T10:00:00+08:00', office: '某某堂（虚构）', master: '某师傅', client: '甲先生（虚构）', couple: { groom: '子', bride: '寅', groomGz: '丙子', brideGz: '戊寅' }, print: { client: true, couple: true }, from: '2028-01', months: 2, items: ['nacai', 'anchuang', 'jiaqu'], choices: { jiaqu: { date: '2028-01-18' }, nacai: { date: '2028-01-02' }, anchuang: { date: '2028-01-16' } }, finals: [] };
+    await p.evaluate((x) => localStorage.setItem('huangli.pro.v1', JSON.stringify([x])), c);
+    await p.goto(p.url().replace(/#.*$/, '#/pro?c=20261219-0901'));
+    await p.reload(); // 列表在进页时读本机，种好委托后要重新载入
+    const jq = p.locator('.pro-card', { has: p.locator('h3', { hasText: '嫁娶' }) });
+    await jq.locator('.pro-cands li').nth(1).waitFor({ timeout: 20000 });
+    for (const k of [0, 1]) await jq.locator('.pro-cands li').nth(k).getByRole('button', { name: '比较' }).click();
+    await p.waitForTimeout(2500);
+    await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    const page = await p.locator('main').innerText();
+    const sure = p.locator('label.pro-sure input');
+    if (await sure.count()) await sure.check();
+    await p.click('.pro-final');
+    await p.waitForTimeout(2000);
+    await p.locator('.pro-versions li').first().getByRole('button').nth(1).click();
+    await p.waitForTimeout(2500);
+    await p.evaluate((t) => document.body.insertAdjacentText('beforeend', t), page);
+  }, ['新郎（男方）生肖', '新娘（女方）生肖', '两日比较', '核对单'], ['女方（', '女方的', '男方的', '按女方生肖', '事主', '嫁娶一项另', '男方生肖（']],
+
 ];
 
 let fail = 0;

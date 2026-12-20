@@ -83,11 +83,12 @@ describe('pro#8 K11-1：反了的自定后项不把还没定的中间项卡成 0
   it('开工 2/17 已定、安灶自定 1/3（早于开工）：安门的上限不按安灶算', () => {
     const c = { ...newCommission('zhuangxiu', '2027-01'), choices: { dongtu: { date: '2027-02-17' }, anzao: { date: '2027-01-03', custom: true } } } as Commission;
     const at = (id: string) => c.choices[id]?.date;
-    expect(candBound(c, 'anmen', at)?.date).toBe('2027-02-17');
+    expect(candBound(c, 'anmen', at)?.date).toBe('2027-03-04'); // 第九轮 J4（F29 B）：没填工期按约一个月，安门从开工后约半个月起（原 2/17 同日）
     expect(candCap(c, 'anmen', at)).toBeUndefined();
     // 没反的照旧卡：安灶自定 3/1，安门不晚于它
-    const c2 = { ...c, choices: { ...c.choices, anzao: { date: '2027-03-01', custom: true } } } as Commission;
-    expect(candCap(c2, 'anmen', (id) => c2.choices[id]?.date)?.date).toBe('2027-03-01');
+    // 第九轮 J4：没填工期按约一个月，安门从 3/4 起，安灶自定在那之后（3/10）才卡
+    const c2 = { ...c, choices: { ...c.choices, anzao: { date: '2027-03-10', custom: true } } } as Commission;
+    expect(candCap(c2, 'anmen', (id) => c2.choices[id]?.date)?.date).toBe('2027-03-10');
   });
 });
 
@@ -119,7 +120,7 @@ describe('pro#11 N7：丧事家用版不叫人找师傅、不印操作说明', (
 
 describe('pro#13 K7-5、y2-T1：0 候选「退一步」一段', () => {
   it('不讲升一等、妨夫月、判为伪托', () => {
-    const seg = pv.slice(pv.indexOf("'退一步：只犯整年一条"), pv.indexOf('民间常见先暂厝'));
+    const seg = pv.slice(pv.indexOf('const tui = tuiYiBu('), pv.indexOf('民间常见先暂厝'));
     expect(seg).not.toMatch(/tuiUp\(|hunLax\(/);
     expect(seg).toMatch(/（按新娘的生肖算）/);
   });
@@ -127,14 +128,15 @@ describe('pro#13 K7-5、y2-T1：0 候选「退一步」一段', () => {
 
 describe('share#3 y3-T3：家用版不说「委托的月份」', () => {
   it('家用版一句', () => {
-    expect(pv).toMatch(/home \? `\$\{fo\.after\}已定，这一项从\$\{ymText\(months\[0\]\)\}起排，看 \$\{months\.length\} 个月。`/);
-    expect(pv).toMatch(/!home && months\[months\.length - 1\] > shiftMonth/);
+    // 第九轮 J5（w10-T4、x7-T4、z15-T5）：专业版也不说「已超出委托的月份」，家用、专业同一句（直说跟着哪一件）
+    expect(pv).toContain("`${fo.after}已定，${it.label.replace(/（.*?）/g, '')}只能排在它之后，从${ymText(months[0])}起看 ${months.length} 个月。`");
+    expect(pv).not.toContain('已超出委托的月份');
   });
 });
 
 describe('pick#4 y3-B1：按日期挑的安灶、安床，胎神月同档排后', () => {
   it('lateOne 认胎神（taishenPrefer），最上面那张说为什么让开', () => {
-    expect(pv).toMatch(/const tsLate = \(d: Judged\) => !!prefer && 'notTop' in prefer && prefer\.of\(d\) < 2;/);
+    expect(pv).toMatch(/const tsLate = \(d: Judged\) => \(!!prefer && 'notTop' in prefer && prefer\.of\(d\) < 2\)/); // 第九轮 J2（k13-B1）：另加安灶日胎神在灶
     expect(pv).toMatch(/const lateOne = \(d: Judged\) => tsLate\(d\) \|\|/);
   });
 });

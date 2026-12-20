@@ -67,10 +67,12 @@ describe('丧事日课：成服照礼排，出殡、安葬不被拖后（过世 
   it('x20、v10：带入「我家」或家用版新建时，「选日子」丧事页填过的过世的人生日、坟坐山一起带（已填的不覆盖；专业版给按钮）', () => {
     const src = readFileSync('src/ui/ProView.tsx', 'utf8');
     expect(src).toContain("hasWang(x) && !x.wangBirth && pickWang ? { wangBirth: pickWang, wangTime: undefined, wangRole: '亡者' as const }");
-    expect(src).toContain("hasFen(x) && !fenOf(x)?.shan && pickFen ? { fen: { shan: pickFen, jian: '' } }");
+    expect(src).toContain("hasFen(x) && !fenOf(x)?.shan && pickFen ? { fen: { shan: pickFen, jian: SHAN_JIAN[pickFen] ? ZHENG_XIANG : '' } }"); // 第九轮 J9：四维山默认不兼（正向）
     expect(src).toContain("fromPick.wangBirth ? {} : { wangBirth: wb, wangTime: wt, wangRole: '主祭' as const }");
     expect(src).toContain("...fromPick, ...who,");
-    expect(src).toContain("if (c0.home && c.type === 'sangshi' && isBlank({ ...c0, home: undefined }) && Object.keys(pickOf(c)).length)");
+    // 第九轮 J9（z8-A1、z9-B2）：丧事家用版默认带入「我家」当前一套（带入时连「选日子」填的一起带，jiaPatch 里 ...fromPick）；「我家」没有能带的仍只带「选日子」填的
+    expect(src).toContain("else if (c.type === 'sangshi' && Object.keys(pickOf(c)).length) set({ ...pickOf(c), jiaAuto: 'pick' });");
+    expect(src).toContain('...fromPick, ...who');
     expect(src).toContain("(!c.wangBirth || (c.wangRole === '主祭' && c.wangBirth !== pickWang)) && pickWang");
   });
 });
