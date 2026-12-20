@@ -129,9 +129,10 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
     expect(t).toContain('这天冲属虎、煞南；属虎的孝子当天留意即可');
     expect(t).not.toMatch(/属虎的家人|过世的人属虎的，安葬降一等/);
   });
-  it('不填我家 1/6：冲属兔一句里说过世的人降一等、孝子留意，不再另起一行', () => {
+  it('不填我家 1/6：冲属兔一句里孝子留意，不再另起一行；没填过世的人不出假设句（第九轮回归 n3-RT3，原断言要「过世的人属兔的，安葬差一些」）', () => {
     const t = shareText(build('anzang', '2027-01-06', NONE));
-    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬差一些；属兔的孝子当天留意即可');
+    expect(t).toContain('这天冲属兔、煞东；属兔的孝子当天留意即可');
+    expect(t).not.toContain('过世的人属兔的');
     expect(count(t, '冲属兔')).toBe(1);
     expect(t).not.toContain('属兔的家人');
   });
@@ -141,9 +142,10 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
       if (!c) continue;
       const a = c.raw[3];
       const share = dayShareLines(build('anzang', d.date, NONE)).chong;
-      for (const part of [`过世的人属${a}的，安葬降一等`, `属${a}的孝子当天留意即可`]) {
-        expect(c.text, d.date).toContain(part);
-        expect(share, d.date).toContain(part);
+      // 第九轮回归（n3-RT3）：没填过世的人，详情、分享都不出「过世的人属×的，安葬降一等」假设句（原断言要有），只说孝子
+      for (const t of [c.text, share]) {
+        expect(t, d.date).toContain(`属${a}的孝子当天留意即可`);
+        expect(t, d.date).not.toMatch(/过世的人属.的/);
       }
       // 第九轮 S2（w6-B3、x3-B5）：落地页不写「过世的人属×的，安葬降一等」假设句（分享人按过世的人算过、真冲到的链接带 wc 码），只说孝子
       expect(snapChongLine('anzang', a), d.date).toContain(`属${a}的孝子当天留意即可`);

@@ -274,6 +274,11 @@ export const jiaDue = (j: Jia, today = ymd(new Date())) => (j.kids ?? []).map((k
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 /** date：看的那一天——过了预产期（宝宝按期已出生）不再按孕妇提醒、排序（第八轮 R4-2，taishen.ts pregnantOn）；不给只看勾没勾。 */
 export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant, date, jiaDue(j)) : !!j.pregnant);
+/**
+ * 第九轮回归（k21-B1、z10-B2）：填了「我家」、到这天家里还没有出生的孩子（没孩子，或孩子还没生）——
+ * 今日页宜栏、总评、分享不列满月酒、百日宴这些宝宝的事（通用宜忌照旧；选日子里那几件照常能查）。
+ */
+export const noBabyYet = (j: Jia, date: string) => !!zhuFor(j) && !(j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= date);
 /** 两个人只填了一个人的生日（D-0021 第 23 点）：只按已知的一方算，页面标明「只按一方算」。 */
 export const oneSide = (j: Jia) => !j.single && !!j.birth !== !!j.nvBirth;
 /** 以妻子为主（B-12）。 */

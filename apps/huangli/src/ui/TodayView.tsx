@@ -11,16 +11,16 @@ import { isDayHour, isNightHour, jieClock, jieSpan, jieTag } from '../domain/hou
 import { shareBase, utcLabel, todayShareText } from '../domain/share';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
-import { chongFamily, expecting, manyueDay, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
-import { FOR_WHO, pickDefaults } from '../services/pickArgs';
+import { FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -240,16 +240,14 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const gen = new Set(todayHoursPick(z.hours).pick.map((h) => h.zhi));
   const off = pick.some((h) => isDayHour(h.zhi)) ? [] : off0.filter((o) => gen.has(o.zhi));
   // 第九轮 D4（x6-R1、k14-R3、y3-T1）：今天已过的推荐不再写在这一行（时辰盘、下面「最好」照标已过），只按还没过的时辰重挑，写「今天还能用」「今晚还能用」
-  const past = date === clock.day ? pastRecommendations(pick, clock.h) : [];
-  const ahead = past.length ? hours.filter((h) => !pastRecommendations([h], clock.h).length) : hours;
-  const rest = todayHoursPick(ahead).pick;
   // 第九轮 D4（x17-B1）：海外交节落在白天，跨交节那个时辰后段能用（常看按它算次吉），白天别的都不行时说出来，不说「白天没有合适的」
-  const jh = !rest.some((h) => isDayHour(h.zhi)) ? ahead.find((h) => jieTag(h).startsWith('跨交节') && ['大吉', '吉', '次吉'].includes(h.verdict) && isDayHour(h.zhi) && !!jieClock(h)) : undefined;
-  const line = jh ? `好时辰：${jieClock(jh)!.at}–${/–(\d+) ?点$/.exec(jh.range)?.[1] ?? ''} 点（${jh.zhi}时，交节以后）` : todayHoursShort(ahead, noFar);
+  // 第九轮回归：分享同一个挑法（share.ts todayHoursAhead）
+  const { past, ahead, jh, still } = todayHoursAhead(hours, date === clock.day ? clock.h : undefined);
+  const line = jh ? `好时辰：${jieAfterSpan(jh)}（${jh.zhi}时，交节以后）` : todayHoursShort(ahead, noFar);
   // 第八轮 D3（F20 按 A）：交节当天白天都在交节前的，直说「今天白天没有推荐的时辰（22:10 才交小寒）」，原因点进去看
   const text0 = line ?? (!past.length ? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours, day) : '好时辰：这天没有吉的时辰') : `${day}的好时辰都已过`);
   // 第九轮 D4（ios17pm-1、v3-T4）：等级不放在「好时辰（吉）：」括号里接冒号，放进时辰括号；写明首屏是通用的（按某件事看去选日子）
-  const text1 = past.length && line ? line.replace(/^[^：]*：(?=\d)/, `${rest.some((h) => isDayHour(h.zhi)) || jh ? '今天' : '今晚'}还能用：`) : text0.replace(/^好时辰（(吉|次吉)）：(.+?点（[^）]+)）/, '通用好时辰：$2，$1）').replace(/^好时辰：/, '通用好时辰：');
+  const text1 = past.length && line ? line.replace(/^[^：]*：(?=\d)/, still) : text0.replace(/^好时辰（(吉|次吉)）：(.+?点（[^）]+)）/, '通用好时辰：$2，$1）').replace(/^好时辰：/, '通用好时辰：');
   // 第九轮 D4（x12-T5）：「白天没有合适的时辰；…；未时冲阿杰，避开」读着像未时本来能用——说成「未时本来大吉，但冲阿杰」
   const offNote = off.map((o) => `${o.zhi}时本来${z.hours.find((h) => h.zhi === o.zhi)?.verdict ?? '能用'}，但冲${o.who}`).join('；');
   const text = !offNote || !line ? text1 : text1.startsWith('白天没有合适的时辰') ? text1.replace('白天没有合适的时辰', `白天没有合适的时辰（${offNote}）`) : `${text1}；${offNote}`;
@@ -304,7 +302,8 @@ function clockRuns(zhis: string[], past: Set<string> = new Set()) {
     const last = runs[runs.length - 1];
     const p = last?.[last.length - 1];
     // 第九轮 D4（y4-T2）：子时是前一天 23 点起，不和丑时并成「23–13 点」（读着像跨了 14 小时写错了）
-    if (p && p !== '子' && ZHI.indexOf(z) === ZHI.indexOf(p) + 1 && past.has(z) === past.has(p)) last.push(z);
+    // 第九轮回归（y4-T2）：清早以前和白天（7 点起）分开写，不出「1–13 点（丑寅卯辰巳午时）」这种 12 小时一段
+    if (p && p !== '子' && z !== '辰' && ZHI.indexOf(z) === ZHI.indexOf(p) + 1 && past.has(z) === past.has(p)) last.push(z);
     else runs.push([z]);
   }
   return runs.map((r) => [(ZHI.indexOf(r[0]) * 2 + 23) % 24, ZHI.indexOf(r[r.length - 1]) * 2 + 1, r] as const);
@@ -798,7 +797,8 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   // 第七轮 J10、J9：宜、总评按页面上同一份等级（宜栏旁「按这件事合看：凶」的不进分享的「宜」）；好时辰和首屏同一组（J6 去掉冲主事人的）
   const shareFamily = (f: AlmanacLeafData) => chongFamily(jia, f.chongGanzhi, nowClock().day, f.ganzhi).map(h => ({ ...h, name: h.name === '你' ? '我' : h.name }));
   const leafFor = async () => {
-    const f = await fetchLeaf(date);
+    const f0 = await fetchLeaf(date);
+    const f = noBabyYet(jia, date) ? { ...f0, yi: f0.yi.filter((l) => !KID_EVENTS.has(EVENT_LIST.find((e) => e.label === l)?.id as EventId)) } : f0; // 第九轮回归（k21-B1、z10-B2）：同页面宜栏
     const tiers = { ...f.tiers, ...Object.fromEntries(f.yi.concat(TIER_LABELS).flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiTier(l)?.tier; return id && t ? [[id, t]] : []; })) };
     const night = (['titou', 'muyu', 'qiuyi', 'kaoshi'] as EventId[]).filter((id) => !!yiTier(EVENT_LIST.find((e) => e.id === id)!.label)?.none);
     // 第七轮 k9：按我家冲到谁，分享也带（今日页顶上同一句；分享人口吻，「你」写「我」）
@@ -806,11 +806,11 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
     // 第九轮 S4（x19-B1）：主事的人正冲、家里有一岁内的孩子时，和页面同带「孩子的满月酒、百日照办」那半句（common.tsx ChongTop）
     const zm = fam.find((h) => h.zheng && !minorOf(jia, [h], leadOfJia(jia)).length)?.name;
     const kidTail = zm && (jia.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= f.date && k.birth > `${Number(f.date.slice(0, 4)) - 1}${f.date.slice(4)}`) ? `；为孩子办的满月酒、百日这些按孩子算，照办，${zm}到场留意即可` : '';
-    return { own: zhuFor(jia) ? smallOwn(f.tiers, tiers, jia.single ? shareFam(jia) /* 分享人口吻：没起称呼写「我」 */ : leadOfJia(jia) ?? '家里人' /* D-0037 Q8 a：不利的点名是谁（同页面总评；「你」在 todayShare 里换成「我」） */) : undefined /* 第八轮二 today#6：同页面总评 */, me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? oneSay(chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true), jia) + kidTail : '', f: { ...f, tiers }, night, mine: !!zhuFor(jia) /* 第九轮 S4（z7-A1）：填了我家，宜栏就是按我家合看的，分享注明 */ || f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
+    return { own: zhuFor(jia) ? smallOwn(f.tiers, tiers, jia.single ? shareFam(jia) /* 分享人口吻：没起称呼写「我」 */ : leadOfJia(jia) ?? '家里人' /* D-0037 Q8 a：不利的点名是谁（同页面总评；「你」在 todayShare 里换成「我」） */) : undefined /* 第八轮二 today#6：同页面总评 */, me: fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name, chong: fam.length ? oneSay(coupleWay(chongSay(fam, f.chong, '这天', minorOf(jia, fam, leadOfJia(jia)), true), jia, '我') /* 第九轮回归 N3：和页面同一轻重 */, jia) + kidTail : '', f: { ...f, tiers }, night, mine: !!zhuFor(jia) /* 第九轮 S4（z7-A1）：填了我家，宜栏就是按我家合看的，分享注明 */ || f.yi.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && /吉/.test(f.tiers?.[id] ?? '') && !/吉/.test(tiers[id] ?? ''); }) || TIER_LABELS.some((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; return !!id && !f.yi.includes(l) && /吉/.test(tiers[id] ?? '') && !/吉/.test(f.tiers?.[id] ?? ''); }) /* 第八轮 S4②（z7）：按我家加进宜的（通用不是吉、按我家是吉）也注明调过 */ };
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);
-  const args = async () => { const { f, night, mine, chong, me, own } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, single: !!jia.single, clock: nowClock() /* 第九轮 S4：非今天不说「今天」、好时辰都过了带「还能用」 */, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote((await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? '') || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
+  const args = async () => { const { f, night, mine, chong, me, own } = await leafFor(); const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? ''; return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, single: !!jia.single, clock: nowClock() /* 第九轮 S4：非今天不说「今天」、好时辰都过了带「还能用」 */, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
