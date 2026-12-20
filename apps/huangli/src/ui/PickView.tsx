@@ -246,11 +246,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (engaged && !bride && !groom) (setBride(engaged.bride), setGroom(engaged.groom));
   }, [engaged?.bride, engaged?.groom]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => writeLocal('huangli.couple', bride || groom ? { bride, groom, ...(noWengGu ? { noWengGu } : {}), ...(noFumu ? { noFumu } : {}) } : null), [bride, groom, noWengGu, noFumu]);
-  // 手机上选定一件事后，选事区收成一行，把屏幕留给日历；点「更换事项」再展开（桌面不受影响，见 almanac.css .alm-pick.is-folded）。
+  // 选定事项后收起列表，把空间留给日历。
   const [pickerOpen, setPickerOpen] = useState(initial.event === 'all');
   // 2026-12-14：事项列表很长，翻下去后顶上的「收起」看不见；底部另给一颗，收起后翻回「要办的事」那一行（同今日「常看 → 编辑」）
   const pickedRef = useRef<HTMLParagraphElement>(null);
-  const closePicker = () => { setPickerOpen(false); backIntoView(pickedRef.current); };
+  const closePicker = () => {
+    setPickerOpen(false);
+    pickedRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    backIntoView(pickedRef.current);
+  };
   const member = entitlement === 'member';
   // 只知道一方的生肖也能挑（D-0021 第 23 点，F-44）：只按这一方算
   // 第五轮 C-03：新人就是「我家」里的两人（准备结婚，或点了「用我家的生日」）时，带上出生年，时辰按六十女、孤辰寡宿再筛，和出日课一样
@@ -855,6 +859,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       setPtAvoid(false);
       setAutoPick('event');
     }
+    if (id !== 'all') {
+      // 从「只看黄历」第一次选事时，下次绘制才有「更换事项」按钮。
+      requestAnimationFrame(() => pickedRef.current?.querySelector('button')?.focus({ preventScroll: true }));
+    }
     setEvent(id);
     setPickerOpen(id === 'all');
     // 换事项时只更新默认推荐，保留主动指定的日期。
@@ -1071,7 +1079,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>
       </header>
 
-      <div className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`} onKeyDown={(e) => { if (pickerOpen && event !== 'all' && e.key === 'Escape') closePicker(); }}>
+      <div className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`} onKeyDown={(e) => {
+        if (pickerOpen && event !== 'all' && e.key === 'Escape' && !e.nativeEvent.isComposing) {
+          e.preventDefault(); // type=search 在 Chromium 中默认会清掉尚未提交的搜索词
+          closePicker();
+        }
+      }}>
       {snap && (
         <div className="alm-snap" role="note">
           {/* 第四轮 E-03：发给朋友、合伙人、师傅的也有，不写「家里人」 */}
@@ -1161,6 +1174,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {member ? '选一件事，在月历上看候选日和理由。' : '免费查每日宜忌和选日预告，会员可看逐日等级和依据。'}
         </p>
         <EventPicker
+          collapsed={event !== 'all' && !pickerOpen}
           value={event}
           onPick={pick}
           radio

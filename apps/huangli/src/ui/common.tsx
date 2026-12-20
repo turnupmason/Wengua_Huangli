@@ -237,7 +237,7 @@ export function FoldEnd({ label = '收起', onClose }: { label?: string; onClose
 const loadSearch = () => import('../domain/eventSearch');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search, marked }: { value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -246,7 +246,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();
   const [failed, setFailed] = useState(false);
-  const searching = !!search && !!q.trim();
+  const searching = !collapsed && !!search && !!q.trim();
   useEffect(() => {
     if (!searching || dictionary) return;
     let live = true;
@@ -258,6 +258,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     window.addEventListener('online', tryLoad);
     return () => { live = false; window.removeEventListener('online', tryLoad); };
   }, [searching, dictionary]);
+  // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
+  if (collapsed) return null;
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   return (
     <>

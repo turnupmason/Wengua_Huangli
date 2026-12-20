@@ -245,7 +245,11 @@ export default defineConfig(({ mode }) => ({
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
-  build: { target: 'es2020', rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] } } } },
+  build: { target: 'es2020', rollupOptions: { output: {
+    manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
+    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+  } } },
   test: {
     globals: true,
     environment: 'jsdom',

@@ -11,7 +11,12 @@ const files = JSON.parse(/window.__huangliMonthFiles = (\{[^;]+\});/.exec(html)[
 const month = Object.keys(files).sort()[3];
 const day = month + '-15';
 const root = base.href + '#/pick?e=banjia';
-const lunar = readdirSync('dist/assets').find(x => x.startsWith('index-') && x.endsWith('.js') && !html.includes(x) && readFileSync('dist/assets/' + x,'utf8').includes('LunarYear'));
+// 小模块合并后农历库可能和交节模块同包。按库的实际内容定位，另断言未被首屏预载。
+const lunar = readdirSync('dist/assets').find(x => {
+  if (!x.endsWith('.js')) return false;
+  const js = readFileSync('dist/assets/' + x, 'utf8');
+  return js.includes('LunarYear') && js.includes('getDayYi') && js.includes('getJieQiTable');
+});
 assert(lunar, '需要能定位农历计算库');
 assert(!html.includes(lunar), '首屏不能同步预载农历库');
 const grid = '.alm-grid .alm-cell';
@@ -36,7 +41,7 @@ async function exercise(engine) {
     await p.goto(root+'&d='+day);
     await cell(p,day).waitFor();
     assert.equal(calls.filter(x=>x.includes('/month-')).length,1);
-    assert(!calls.some(x=>x.includes('shareImage-')||x.includes('shangma-')));
+    assert(!calls.some(x=>x.includes('shareImage-')||x.includes('shangma-')||x.includes('lunarManyue-')));
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
     await cell(p,day).focus();
     await p.keyboard.press('ArrowRight');

@@ -1,5 +1,9 @@
 # 交接（HANDOFF）
 
+## 2026-12-19 · 黄历第十一轮（dev/huangli-pick-11-20261219，基于 f996748，规则集仍为 1.40.1）
+- npm run build:site 通过。Vitest 首次运行因进程通信中断，按文件补跑，合计 3724 通过，1 个基线生成跳过。核对 13 个月历、236 张简繁专题、117 个选日入口。node e2e/pick-fold.cjs 和 pick-network.cjs 传本地官网构建 /huangli/app/ 地址可复验，另测离线、旧缓存升级和失败回退。
+- 福州联通 AS4837 探针在取得 HTTP 响应前反复断开，其他城市同运营商可达。未获 ICP 备案确认，未切换 DNS、Cloudflare 配置或调整安全策略。需联通线路排查与同点复测，不能用前端部署成功代替恢复证明。
+
 ## 2026-12-19 · 黄历第十轮（dev/huangli-pick-10-20261219，基于 8822ed9）
 - 选日历的预取时机、搜索词典和离线首装见本轮 CHANGELOG。正式站构建后对接本地 API，用 node e2e/pick-warm.cjs 和 node e2e/pick-core.cjs 分别传入本地 /huangli/app/ 地址复验。前者在 Chromium、WebKit 做首屏和重连检查，后者用 Chromium 禁用空闲回调，模拟未等后台任务就关页。
 - 核验 npm test -- --maxWorkers=6 --minWorkers=1 --silent（3724 通过，1 个基线生成跳过）、npm run build:site、13 个月历、236 张简繁专题和 117 个专题到选日子入口。会员单据用本地模拟会员测试，没有真实付款或退款。
@@ -503,6 +507,7 @@
 
 | 会话 | 范围 | 基线 |
 |---|---|---|
+| 黄历第十一轮 dev/huangli-pick-11-20261219 | 选日首帧、快网及福州联通跟进 | f996748 |
 | 黄历第十轮 dev/huangli-pick-10-20261219 | 选日历首屏、断网与福州联通复核 | 8822ed9 |
 | 黄历第九轮 dev/huangli-pick-9-20261219 | 选日首屏、交互与线路复核 | 6e9968a |
 | 黄历第八轮 dev/huangli-pick-8-20261219 | 地区访问、弱网恢复和选日首屏 | 2d57d18 |
