@@ -202,3 +202,6 @@ details[open] > summary .fold-hint::after { content: "收起"; }
   /* 等级说明经常刚好在换行边界，异步补字库时不重排整段。 */
   .app .alm-side .leaf-body > .leaf-sum { font-family: var(--sn); text-wrap: wrap; }
 }
+
+/* 窄栏的时辰短评与月度排名常只剩一两个字另起一行。仅平衡这三类短句。 */
+.app .alm-side .zl-yi, .app .alm-side .zl-say, .app .alm-rank-head { text-wrap: balance; }

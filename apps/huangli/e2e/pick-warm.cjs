@@ -48,7 +48,7 @@ async function test(engine) {
       });
       assert.equal(count(pick), Number(warm), net);
       assert.equal(count(month), Number(warm && !inline), mode);
-      assert.equal(count(detail), Number(net === '4g'), '仅普通网络提前准备详情');
+      assert.equal(count(detail), 0, '访客普通月历不预取专项详情');
       if (net !== '4g') {
         assert.equal(count(/\/api\/almanac\/(day|ziliao)$/), 0, '慢网不抢取邻近日签和时辰');
         assert.equal(count(/\/DianjiView-.*\.js$/), 0, '慢网不抢取典籍');
@@ -58,7 +58,8 @@ async function test(engine) {
       assert.equal(count(pick), 1);
       assert.equal(count(month), Number(!inline), mode);
       await p.locator('.alm-side .alm-basis').first().waitFor();
-      assert.equal(count(detail), 1, '切页后复用详情模块');
+      await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+      assert.equal(count(detail), 0, '普通月历宜忌和复制不依赖专项详情');
       assert.equal(count(dictionary), 0);
       await p.close();
       console.log(engine.name(), mode, '首屏后预取、进入去重通过', count(month));

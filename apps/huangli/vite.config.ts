@@ -126,7 +126,7 @@ function dayHint(mode: string): Plugin {
             if (!path || path === '#/today' || plainPick) window.__huangliInitialMonths = '__INITIAL_MONTHS__';
             if (navigator.onLine === false) return;
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
-            if (plainPick || (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d'))) {
+            if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
             if (path === '#/pick') {
@@ -140,8 +140,8 @@ function dayHint(mode: string): Plugin {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
-              // 普通月历的依据在折叠线下。提前下载，主入口和月历脚本仍优先。
-              if (plainPick && file.indexOf('/DayDetail-') >= 0) link.fetchPriority = 'low';
+              // 可重试的页面分包交给各自的加载器处理，不能误报整个应用启动失败。
+              link.dataset.pageHint = '1';
               link.href = file;
               document.head.appendChild(link);
             });
@@ -258,7 +258,7 @@ const swAssets: Plugin = {
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     for (const file of today) if (!core.includes(file)) core.push(file);
-    // 普通月历无需下载详解。带日期的链接并行预取，离线安装仍包含详情。
+    // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
     const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));

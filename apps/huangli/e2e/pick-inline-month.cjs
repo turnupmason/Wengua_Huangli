@@ -39,8 +39,9 @@ async function check(b, route) {
   await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
   assert.deepEqual(await p.evaluate(() => window.__huangliInitialMonths), expected);
   if (route === 'pick') {
-    assert.equal(await p.locator('link[rel=modulepreload][href*="/DayDetail-"]').count(), 1);
-    assert.equal(requests.filter(x => x.includes('/DayDetail-')).length, 1);
+    // 此页固定了时钟，Resource Timing 在模拟时钟下可能为空。冷开时序另见 pick-priority。
+    assert.equal(await p.locator('link[data-page-hint][href*="DayDetail-"]').count(), 0);
+    assert.equal(requests.filter(x => x.includes('/DayDetail-')).length, 0);
   }
   for (const [i, m] of [months[0], months[1], months[0]].entries()) {
     if (i) await p.getByRole('button', { name: i === 1 ? '下个月' : '上个月', exact: true }).press('Enter');

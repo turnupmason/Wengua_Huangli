@@ -34,9 +34,30 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('huangli-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+let filling;
 self.addEventListener('message', (e) => {
   if (e.data !== 'rest') return;
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => {}))))));
+  // 其他频道只在后台填缓存。一次最多两个低优先级请求，避免占满切页时的下载队列。
+  if (!filling) filling = caches.open(CACHE).then(async (c) => {
+    let next = 0;
+    const fill = async () => {
+      while (next < REST.length) {
+        const file = REST[next++];
+        try {
+          if (await c.match(file, { ignoreVary: true })) continue;
+          const controller = new AbortController();
+          const deadline = setTimeout(() => controller.abort(), 15000);
+          try {
+            await c.add(new Request(new URL(file, self.registration.scope), {
+              priority: 'low', signal: controller.signal,
+            }));
+          } finally { clearTimeout(deadline); }
+        } catch { /* 单个可选文件失败仍继续预存其他频道 */ }
+      }
+    };
+    await Promise.all([fill(), fill()]);
+  }).finally(() => { filling = undefined; });
+  e.waitUntil(filling);
 });
 
 const put = (req, res) => {

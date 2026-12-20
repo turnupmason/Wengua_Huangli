@@ -39,6 +39,7 @@ import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV,
 import { livingYears } from '../domain/livingYears';
 import { dropSaid, say } from '../domain/say';
 import { DayDetail } from './dayDetailChunk';
+import { CalendarBasis } from './CalendarBasis';
 
 export type Judged = AlmanacJudgedData;
 
@@ -180,7 +181,6 @@ function FirstDetail({ defer, date, children }: { defer: boolean; date: string; 
   const [ready, setReady] = useState(!defer);
   useLayoutEffect(() => {
     if (ready || !defer) return;
-    void DayDetail.preload();
     // 提交时就排到首帧之后。后台恢复或省电时动画帧可能暂停，不能让详情永远等帧。
     const show = () => setReady(true);
     let timer = window.setTimeout(show, 250);
@@ -302,6 +302,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     backIntoView(pickedRef.current);
   };
   const member = entitlement === 'member';
+  useLayoutEffect(() => {
+    if (member && selected && deferDetail) void DayDetail.preload();
+  }, [member, selected, deferDetail]);
   // 只知道一方的生肖也能挑（D-0021 第 23 点，F-44）：只按这一方算
   // 第五轮 C-03：新人就是「我家」里的两人（准备结婚，或点了「用我家的生日」）时，带上出生年，时辰按六十女、孤辰寡宿再筛，和出日课一样
   const [fromJia, setFromJia] = useState(false);
@@ -881,7 +884,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   const goDate = (date: string) => {
     if (deferDetail) setDeferDetail(false);
-    void DayDetail.preload();
+    if (member || event !== 'all' || !plainEntry) void DayDetail.preload();
     if (date !== selected && !keyboardMonth.current) pushNext.current = true;
     keyboardMonth.current = false;
     explicitDate.current = tapped.current = date;
@@ -1873,7 +1876,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {bedLink && <p className="alm-src">{tidy([bedLink, tidy('；入宅、安床想一起排，可以在「日课单」做入宅日课。')])}</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jiaDue(jia, todayStr)} ganzhi={(selJudged ?? byDate.get(selected))?.ganzhi} />}
-            {!selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
+            {!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (
+              <CalendarBasis date={selected} checking={entitlement === 'checking'} entError={entitlement === 'error'} />
+            ) : !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
           </FirstDetail>
         ) : filteredEmpty ? (
           <p className="alm-empty-detail">{tidy(["本月没有符合筛选的日期，请换个月份或取消筛选。", bedLink])}</p>
