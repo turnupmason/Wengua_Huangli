@@ -72,7 +72,7 @@ export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（
 export function banquetLine(hours?: Pick<ZiliaoHour, 'zhi' | 'verdict'>[]): string {
   const allBad = (zs: string) => { const hs = (hours ?? []).filter((h) => zs.includes(h.zhi)); return hs.length > 0 && hs.every((h) => /凶/.test(h.verdict)); };
   const slot = [allBad('午未') && '午宴（11–15 点）', allBad('酉戌') && '晚宴（17–21 点）'].filter(Boolean);
-  return slot.length ? `开席不择时：这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，介意的请师傅再看` : BANQUET_LINE;
+  return slot.length ? `开席不择时：这天${slot.join('、')}的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席也可以，在意的可以再请懂行的人看` : BANQUET_LINE;
 }
 
 /** 第八轮 X7-2（x19）：满月酒、百日宴白天给孩子剃头、拜神的好时辰（开席不择时，这两样照挑），接在开席那句后面。 */
