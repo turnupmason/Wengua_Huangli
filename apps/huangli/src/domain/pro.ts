@@ -530,7 +530,7 @@ export const chongWho = (c: Commission, itemId: string, ganzhi: string): string[
 export function dayHits(lines: string[], names: string[]): { chong: string[]; xing: string[] } {
   const day = lines.filter((x) => !/太岁|婚凶年|整年/.test(x));
   return {
-    chong: names.filter((w) => day.some((x) => new RegExp(`冲${w}[（的，：]`).test(x))),
+    chong: names.filter((w) => day.some((x) => new RegExp(`冲${w}[（的，：]|[和、]${w}[^，；：]{0,16}相冲|${w}[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]命正冲`).test(x))), // 第九轮回归 N8：「男方庚辰命正冲天官」（页面说成「和新郎的出生年正好相冲」）也算列了冲
     xing: names.filter((w) => day.some((x) => new RegExp(`刑${w}[（的，：]|[和、]${w}[^，；：]{0,16}相刑`).test(x))), // 第七轮：同生肖几个人合成「和宅主、外婆（都属虎）」（xphLine）
   };
 }
@@ -948,7 +948,7 @@ export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruz
   if (!fut.length || !fut.every(shanOf)) return '';
   const home = o.shop ? '店' : '房子';
   const sh = shanOf(fut[0])!;
-  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，今年不宜装${o.shop ? '店' : '大'}门，要等明年（立春以后）${o.ruzhai ? `；${o.shop ? '拜神入伙' : '入宅'}排在装门之后，也跟着等明年` : ''}。这是整年的讲究，不是这些天本身不好`;
+  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，今年不宜装${o.shop ? '店' : '大'}门，要等明年（立春以后）${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也跟着等明年（下面的${o.shop ? '拜神入伙' : '入宅'}先没算装门，照常排）` : ''}。这是整年的讲究，不是这些天本身不好`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
@@ -990,6 +990,9 @@ const SHOP_STRICT = new Set(['dongtu>anmen']);
 const pairsOf = (type: KeTypeId): [string, string, boolean][] =>
   SEQ.has(type) ? KE_TYPES[type].items.flatMap((a, i) => KE_TYPES[type].items.slice(i + 1).map((b): [string, string, boolean] => [a.id, b.id, !STRICT.has(`${a.id}>${b.id}`) && !(isShop(type) && SHOP_STRICT.has(`${a.id}>${b.id}`))])) : ORDER[type].map(([a, b, same]) => [a, b, same]);
 const shortLabel = (type: KeTypeId, id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label.replace(/（.*?）/g, '');
+/** 第九轮回归（z6-B4，J4 改法）：装修入伙的安床可以和入宅同一天，也可以在入宅前几天（先安好床再搬进去）——这几天不算先后反了。入宅日课照旧（ORDER 已说闽粤也有先安床的，由师傅定）。 */
+export const EARLY_OK: Record<string, number> = { 'zhuangxiu:banjia>anchuang': 7 };
+const earlyOk = (type: KeTypeId, a: string, b: string, da: string, db: string) => !!EARLY_OK[`${type}:${a}>${b}`] && da > db && Date.parse(da) - Date.parse(db) <= EARLY_OK[`${type}:${a}>${b}`] * 86_400_000;
 /**
  * 后一件的候选只列前一件定的日子之后的（第五轮裁决 37，G-07）：排在它前面、已定的几项里最晚的那一天。
  * strict：不能同一天（只算这一天之后）。只管列不列候选，不改等级；已定的那天照列。
@@ -998,9 +1001,11 @@ export function prevBound(type: KeTypeId, itemId: string, dateOf: (itemId: strin
   const label = (id: string) => KE_TYPES[type].items.find((i) => i.id === id)!.label;
   let out: { date: string; strict: boolean; label: string } | undefined;
   for (const [a, b, same] of pairsOf(type)) {
-    const d = b === itemId ? dateOf(a) : undefined;
+    const d0 = b === itemId ? dateOf(a) : undefined;
+    const ahead = d0 ? EARLY_OK[`${type}:${a}>${b}`] ?? 0 : 0;
+    const d = d0 && ahead ? plusDays(d0, -ahead) : d0;
     if (!d || (out && d < out.date)) continue;
-    out = out && d === out.date ? { ...out, strict: out.strict || !same } : { date: d, strict: !same, label: `「${label(a)}」（${md(d)}）` };
+    out = out && d === out.date ? { ...out, strict: out.strict || !same } : { date: d, strict: !same, label: ahead ? `「${label(a)}」（${md(d0!)}）前 ${ahead} 天（${md(d)}）` : `「${label(a)}」（${md(d)}）` };
   }
   return out;
 }
@@ -1121,6 +1126,28 @@ export function sinkSame<T>(days: T[], key: (d: T) => string, late: (d: T) => bo
   }
   return out;
 }
+/**
+ * 按日子先后排的列表里同级排后（第九轮回归 k18-B1、k18-B3；D-0037 Q2：冲夫妻一方、本命日不跨档）：
+ * move 的那天只让给它后面第一个同 key、又不 stay 的日子；后面没有这样的日子就不动。
+ * pull（默认）：把那天提到 move 的位置（上吉次吉算一段的日课单，不让上吉排到次吉后面）；pull=false：move 的那天挪到它后面（丧事严格按日子先后，其余不动）。
+ */
+export function sinkTier<T>(days: T[], key: (d: T) => string, move: (d: T) => boolean, stay: (d: T) => boolean = move, pull = true): T[] {
+  const to = days.map((d, i) => (move(d) ? days.findIndex((e, k) => k > i && !stay(e) && key(e) === key(d)) : -1));
+  if (!pull) {
+    const out: T[] = [];
+    days.forEach((d, i) => { if (to[i] < 0) out.push(d); days.forEach((h, k) => { if (to[k] === i) out.push(h); }); });
+    return out;
+  }
+  const used = new Set<number>();
+  const out: T[] = [];
+  days.forEach((d, i) => {
+    if (used.has(i)) return;
+    const j = move(d) ? days.findIndex((e, k) => k > i && !used.has(k) && !stay(e) && key(e) === key(d)) : -1;
+    if (j > 0) { used.add(j); out.push(days[j]); }
+    out.push(d);
+  });
+  return out;
+}
 /** 本命日（第八轮 F30、K12-2）：这天日干支和委托里某人的出生年干支相同。返回那几位的称呼。 */
 export const benmingWho = (c: Commission, itemId: string, ganzhi: string): string[] => peopleOf(c, itemId).filter(([, g]) => g === ganzhi).map(([w]) => w);
 /**
@@ -1157,7 +1184,7 @@ export function orderClash(type: KeTypeId, itemId: string, date: string, dateOf:
     const d = other && dateOf(other);
     if (!d) return [];
     const [da, db] = itemId === a ? [date, d] : [d, date];
-    if (da < db || (same && da === db)) return [];
+    if (da < db || (same && da === db) || earlyOk(type, a, b, da, db)) return [];
     // 第六轮 G-22：同一天不说「晚于」
     const rule = `按理${shortLabel(type, a)}要在${shortLabel(type, b)}之前`;
     return [da === db ? `和${shortLabel(type, other)}同一天（${md(d)}）：${rule}` : `${itemId === a ? '晚于' : '早于'}${shortLabel(type, other)}（${md(d)}）：${rule}`];
@@ -1176,7 +1203,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
   // pair：两项先后反了（或不该同一天）的，候选卡上「先后：」已逐项写了（fix16 C2-03）
   const out: { ids: string[]; text: string; pair?: true }[] = ORDER[type].flatMap(([a, b, same, text]) => {
     const [da, db] = [dateOf(a), dateOf(b)];
-    if (!da || !db || da < db || (same && da === db)) return [];
+    if (!da || !db || da < db || (same && da === db) || earlyOk(type, a, b, da, db)) return [];
     // 第五轮 G-11：签约、开业同一天，和下面「只隔 0 天」合成一条
     if (a === 'qiyue' && b === 'kaiye' && da === db) return [{ ids: [a, b], pair: true, text: `签约和开业定在同一天（${md(da)}）：签的若是租铺、买铺的约，一般要早于开业，中间留出收铺、装修的时间；开业当天和客户签单的不用管。` }];
     return [{ ids: [a, b], pair: true, text: `${home ? text.replace(/由师傅定/g, '自己定') : text}：现在${label(a)}定在${md(da)}，${label(b)}定在${md(db)}。` }];
@@ -1190,7 +1217,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
     const late = new Map<string, { ids: string[]; bs: string[] }>();
     const at0 = out.length;
     seq.forEach((b, k) => {
-      const early = seq.slice(0, k).filter((a) => dateOf(b.id)! < dateOf(a.id)!);
+      const early = seq.slice(0, k).filter((a) => dateOf(b.id)! < dateOf(a.id)! && !earlyOk(type, a.id, b.id, dateOf(a.id)!, dateOf(b.id)!));
       if (early.length) {
         const key = early.map((a) => `${a.label}（${md(dateOf(a.id)!)}）`).join('、');
         const g = late.get(key) ?? { ids: early.map((a) => a.id), bs: [] };
@@ -1500,7 +1527,8 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
 export function isBlank(c: Commission): boolean {
   // 第八轮 F26：新建时自动从「我家」带入、之后什么都没动的，也算空（set 动过资料会去掉 jiaAuto）
   if (c.jiaAuto) return !c.finals.length && !Object.keys(c.choices).length;
-  const n = newCommission(c.type, c.from, new Date(c.createdAt));
+  // 第九轮回归 k21-B6：婚嫁新建时起始月已往后挪一个月（Q11 C），这里按挪之前的月份重建，不然新建的婚嫁永远不算空（不默认带入「我家」）
+  const n = newCommission(c.type, c.type === 'marriage' ? shiftMonth(c.from, -1) : c.from, new Date(c.createdAt));
   return !c.finals.length && JSON.stringify({ ...c, id: '', createdAt: '' }) === JSON.stringify({ ...n, id: '', createdAt: '' });
 }
 

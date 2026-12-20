@@ -32,7 +32,7 @@ async function freePro(page, ctx) {
   await page.goto(base + '/#/today');
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');
-  await newKe(page, 'text=新建入宅日课');
+  await newKe(page, 'text=新建：入宅日课');
   await page.locator('#pro-info').waitFor();
   assert(/^#\/pro\?c=\d{8}-\d{4}$/.test(await hash(page)), `免费：能建委托，地址带委托号：${await hash(page)}`);
   await field(page, '馆号').fill('某某堂');
@@ -64,7 +64,7 @@ async function freePro(page, ctx) {
   await m.goto(memberBase + '/#/today');
   await m.evaluate(() => localStorage.clear());
   await m.goto(memberBase + '/#/pro');
-  await newKe(m, 'text=新建入宅日课');
+  await newKe(m, 'text=新建：入宅日课');
   await field(m, '馆号').fill('某某堂');
   await field(m, '师傅署名').fill('某师傅');
   await field(m, '从哪个月起').fill(month);
@@ -220,7 +220,7 @@ async function freePro(page, ctx) {
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '页面上的返回逐层回到委托列表');
   // 入宅日课
-  await newKe(page, 'text=新建入宅日课');
+  await newKe(page, 'text=新建：入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '从哪个月起').fill('2026-12');
@@ -349,7 +349,7 @@ async function freePro(page, ctx) {
   await page.locator('.pro-import').getByText('取消').click();
   assert((await page.locator('.pro-list li').count()) === nList, '再导入一次：本机已有同号的不覆盖，不重复');
   // G-01：师傅自定候选以外的日子（所看月份以外也行）：照样看判语，须写意见，单子标「师傅自定」；G-32 竖排红单
-  await newKe(page, 'text=新建入宅日课');
+  await newKe(page, 'text=新建：入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '电话').fill('000-0000');
@@ -462,7 +462,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
-  await newKe(page, 'text=新建宝宝日课');
+  await newKe(page, 'text=新建：宝宝日课');
   // 第七轮 x7、x9、x1：六种日课新建都不默认勾家用版（照首页「新建后勾『家用版』」点下去不会反而取消），这里照首页说的勾上
   assert(!(await page.isChecked('label.pro-check:has-text("家用版") input')), '宝宝日课新建不默认家用版（与其余五种一致）');
   await page.check('label.pro-check:has-text("家用版") input');
@@ -525,7 +525,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 全部委托');
   // 第六轮回归（rG 新发现 1、A-05、A-26、G-01、G-42）：入宅家用版、以女主人为主（男主人 1992 属猴、女主人 1994 属狗），入宅自定 1/23（丙申冲猴）、安床自定 1/9
   const LEAK = /\$|undefined|NaN|\[object|[{}]/;
-  await newKe(page, 'text=新建入宅日课');
+  await newKe(page, 'text=新建：入宅日课');
   await page.check('label.pro-check:has-text("家用版") input');
   await field(page, '大门朝向').selectOption('子');
   await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
@@ -549,7 +549,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
-  await newKe(page, 'text=新建入宅日课');
+  await newKe(page, 'text=新建：入宅日课');
   await field(page, '从哪个月起').fill('2099-12');
   await field(page, '看几个月').selectOption('3');
   await card(page, '入宅').locator('.pro-count').waitFor();

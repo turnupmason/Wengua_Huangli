@@ -15,7 +15,7 @@ async function check(page, template, home, engine) {
   const panel = (id) => page.locator('#pro-item-' + id);
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tag + ' 横向溢出');
   await page.goto(base + '/#/pro' + (home ? '?mode=family' : ''));
-  await page.getByText('新建' + template + '日课').first().click();
+  await page.getByText('新建：' + template + '日课').first().click();
   // 第八轮 F26：专业版没先选的，首页就地问一句
   if (!home) await page.getByRole('button', { name: '替客户出单' }).first().click();
   await page.waitForSelector('#pro-office');

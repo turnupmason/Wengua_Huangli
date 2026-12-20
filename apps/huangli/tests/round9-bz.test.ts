@@ -88,7 +88,7 @@ describe('x17-T2：交节时刻先当地后北京', () => {
 
 describe('日课单', () => {
   it('x6-B3：婚嫁只剩和新人刑破害的时辰，卡上和推荐时辰同一句', () => {
-    expect(fewTag({ few: '＃5–21 点的好时辰都和新人相刑，实在要用这天，可退一步用卯时（5–7 点，清早）（也和新人相刑），介意的另挑一天' })).toMatch(/^5–21 点的好时辰都和新人相刑/);
+    expect(fewTag({ few: '＃5–21 点的好时辰都和新人相刑，实在要用这天，可退一步用卯时（5–7 点，清早；也和新人相刑），介意的另挑一天' })).toMatch(/^5–21 点的好时辰都和新人相刑/);
     expect(fewTag({ few: '午时（11–13 点，中午）' })).toBe('白天能用的时辰只有午时（11–13 点，中午）');
     const j = basisOf('2027-01-23', 'jiaqu', { bride: '子', groom: '寅' }).judged as AlmanacJudgedData;
     expect(j.few?.startsWith('＃')).toBe(true);

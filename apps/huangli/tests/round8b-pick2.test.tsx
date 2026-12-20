@@ -42,7 +42,7 @@ describe('pick#1（R-YXJ-2D0-009，创始人 2026-12-18：日子不降等，时�
     expect(x.kinds).toContain('相害');
     const line = hoursLine(b.hours, ban, win, 'jiaqu')!;
     // 第九轮 X5：刑破害不说成「相冲」，退一步写明也和新人不合（原断言：相冲（…相害…），实在要用这天，可用午时）
-    expect(line).toMatch(/^5–21 点的好时辰都和新人[^，]*相害[^，]*，实在要用这天，可退一步用午时（11–13 点[^）]*）（也和新人[^）]+），介意的另挑一天$/);
+    expect(line).toMatch(/^5–21 点的好时辰都和新人[^，]*相害[^，]*，实在要用这天，可退一步用午时（11–13 点[^）]*；也和新人[^）]+），介意的另挑一天$/);
     expect(line).not.toContain('没有好时辰');
     expect(HOURS_LINE.test(line)).toBe(true);
   });

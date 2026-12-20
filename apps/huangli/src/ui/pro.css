@@ -269,3 +269,17 @@ div.pro-warn p { margin: 0; }
    五件连落款排进一页 A4（字号下限 13px 不变）。只在竖排红单（白底单同）上收 */
 .ps-red-body { line-height: 1.65; }
 .ps-red-item { margin: 0 0 0 2mm; padding: 0 0 0 2mm; }
+/* 第九轮回归（补做2 打印）：专业版开店五件（多了择日师、盖章）竖排最小字号仍放不下时，栏距、字距再收一档再判断要不要分两页；字号下限不变 */
+.ps-red-body.is-dense { line-height: 1.45; letter-spacing: 0.02em; }
+.ps-red-body.is-dense .ps-red-item { margin: 0 0 0 1.5mm; padding: 0 0 0 1.5mm; }
+.ps-red-body.is-dense .ps-seal { width: 18mm; height: 18mm; margin: 3mm 0; }
+/* 四件以上的横排单子（专业版开店客户单 2 页→1 页；装修入伙核对单 3 页→2 页）：纸上格子上下留白、行距收一点，字号不变 */
+@media print {
+  .pro-print .print-sheet.ps-many { line-height: 1.5; }
+  .pro-print .print-sheet.ps-many .ps-table :is(th, td) { padding-block: 1.4mm; }
+  .pro-print .print-sheet.ps-many footer { margin-top: 4mm; padding-top: 2mm; }
+  .pro-print .print-sheet.ps-many header { padding-bottom: 3mm; margin-bottom: 3mm; }
+  .pro-print .print-sheet.ps-many header h1 { margin: 1mm 0; }
+  .pro-print .print-sheet.ps-check.ps-many, .pro-print .print-sheet.ps-check.ps-many .ps-table td { line-height: 1.32; }
+  .pro-print .print-sheet.ps-check.ps-many .ps-table :is(th, td) { padding-block: 1mm; }
+}

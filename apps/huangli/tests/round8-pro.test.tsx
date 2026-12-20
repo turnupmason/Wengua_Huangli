@@ -156,7 +156,7 @@ describe('显示层（ProView、plain、fanti、taishen）', () => {
   it('F11：家用版坐向专忌原词合成一句白话（同一天两条只说一次）', () => {
     const s = zxPlain(['坐向专忌（《剋择讲义》子山）：星曜杀日，书说日犯大忌', '坐向专忌（《剋择讲义》子山）：曜杀日，书说日犯大忌', '坐向专忌（《剋择讲义》子山）：刺穴杀（过世的人纳音金），书说取分金相生、吉多可用'], '坟');
     // 第九轮 J6（v6-B1、x14-T3）：写明是哪几条（老通书的说法），不只说「另有 2 条」
-    expect(s).toBe('坟的朝向这天另有几条老讲究：星曜杀、刺穴杀（老通书的说法），下葬时分金对好就能用，在意的可以再请懂行的人看');
+    expect(s).toBe('坟的朝向这天另有几条老讲究：星曜杀、刺穴杀（老通书的说法），下葬时分金对好就能用，只是提醒、不影响等级；在意的可以另挑一天，或再请懂行的人看');
     expect(s).not.toMatch(/剋择/);
   });
   it('T4.5：满日黑道一句说完，不说「正取」', () => {
@@ -236,7 +236,7 @@ describe('页面', () => {
   });
   it('新建时未选用途，焦点移到提示，取消后回到原按钮且不误建委托', () => {
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    const trigger = v.getByText('新建入宅日课').closest('button')!;
+    const trigger = v.getByText('新建：入宅日课').closest('button')!;
     fireEvent.click(trigger);
     expect(document.activeElement).toBe(v.getByRole('alert'));
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -252,9 +252,9 @@ describe('页面', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', birth: '1984-11-02', nvBirth: '1986-03-20', places: [{ name: '新房', shan: '子', newHome: true }] }] }));
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
     expect(v.container.textContent).toContain('先选：这张单子是自己家用，还是替客户出单？');
-    fireEvent.click(v.getByText('新建入宅日课'));
+    fireEvent.click(v.getByText('新建：入宅日课'));
     const ask = v.getByRole('alert');
-    expect(ask.textContent).toContain('新建入宅日课：这张单子是自己家用，还是替客户出单？');
+    expect(ask.textContent).toContain('新建「入宅日课」：这张单子是自己家用，还是替客户出单？');
     expect(loadCommissions()).toEqual([]);
     fireEvent.click(within(ask).getByRole('button', { name: '自己家用' }));
     await waitFor(() => expect(loadCommissions()[0]?.home).toBe(true));

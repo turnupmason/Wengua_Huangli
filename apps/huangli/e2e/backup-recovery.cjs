@@ -39,7 +39,7 @@ async function transfer(sender, receiver) {
   const home = await download(p, '导出我家资料');
   assert.equal(JSON.parse(home.buffer).cur, 1);
   await p.goto(base.origin + '/#/pro');
-  await p.getByText('新建婚嫁日课').first().click();
+  await p.getByText('新建：婚嫁日课').first().click();
   const ask = p.getByRole('button', { name: '替客户出单' });
   if (await ask.count()) await ask.first().click();
   await p.locator('.pro-form label', { hasText: '客户称呼' }).locator('input:not([type=checkbox])').first().fill(client);

@@ -351,7 +351,7 @@ export function xphFallback<T extends H & { range: string }>(hours: T[], ban: Se
   return { h, kinds: [...new Set((h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1]).filter(Boolean))].join('、') };
 }
 // 第九轮 X5（k19-B4、m3-B2、w10-B4）：刑破害不说成「相冲」；退一步的这个时辰页面「不推荐」那行不再列（PickView OtherHours skip），免得「可用卯时」紧接「不推荐：卯时」
-export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h)}（也和新人${x.kinds || '不合'}），介意的另挑一天`;
+export const xphSay = (x: { h: H & { range: string; notes?: string[] }; kinds: string }, win = DEFAULT_WINDOW) => `${windowText(win)}的好时辰都和新人${x.kinds || '相刑、相破或相害'}，实在要用这天，可退一步用${hourLabel(x.h).replace(/）$/, `；也和新人${x.kinds || '不合'}）`) /* 第九轮回归 N4：不两个括号连着 */}，介意的另挑一天`;
 /** 跨交节、后段能用的时辰：「亥时后段（22:10 以后）」。 */
 export function afterLabel(h: { zhi: string; notes?: string[] }) {
   const clock = jieClock(h);

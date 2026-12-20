@@ -438,8 +438,8 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   const xpR = ['大吉', '吉', '次吉', '平'];
   const xpPick = [...inWin].sort((x, y) => xpR.indexOf(x.verdict) - xpR.indexOf(y.verdict) || win.indexOf(x.zhi) - win.indexOf(y.zhi))[0];
   const xpKinds = [...new Set(inWin.flatMap((h) => (h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1] ?? '').filter(Boolean)))].join('、') || '不合';
-  const xphOnly = !b && event === 'jiaqu' && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi]}（也和新人${xpKinds}），介意的另挑一天` : undefined;
-  const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '（接亲出门的时辰，其余流程不受限）' : ''}` : undefined);
+  const xphOnly = !b && event === 'jiaqu' && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi].replace(/）$/, `；也和新人${xpKinds}）`) /* 第九轮回归 N4 */}，介意的另挑一天` : undefined;
+  const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' /* 第九轮回归 N4：不接在时辰括号后面再起括号 */ : ''}` : undefined);
   HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
   return { out, use, ...(few ? { few } : {}) };
 }
