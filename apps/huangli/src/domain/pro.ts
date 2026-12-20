@@ -919,7 +919,9 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
       // fix16 C1-25：服务器找到的最早一天已过了立春（换年），不再说「不用等到换年」
       // 第八轮 K6-2（x6-B3）、K7-3（k23-B3）：不说往后的是「次吉」（服务器给的最早一天可能只是「平」），也不说「换年以后」，直接给最早那天
       const tail = o.later ? '最早能办的日子见下面' : '可以再往后看看，不用等到换年';
-      return `${inSpan}${sd}：这一年办都要差一些（不是不能办），所以没有一天到「次吉」以上；${tail}。${hourNote}`;
+      // 补做2（z12-A2）：连「平」都没有的（年克再加这些天本身的不利），不说「没有一天到次吉」（读着像有「平」可退）
+      const anyFlat = future.some((d) => d.zonghe?.tier === '平');
+      return `${inSpan}${sd}：这一年办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
     }
     // 第九轮 J3（m3-B6）：只降一等的（年克山家等）不列进「挑不出」的原因，只说真正挡住的那几条
     const hard = items.filter((x) => vetoed.has(x));
@@ -1516,6 +1518,11 @@ export function deleteCommission(id: string) {
 // ---------------------------------------------------------------- 第六轮（D-0023）日课组：页面与单子共用的几样，放这里好测
 
 /** 入宅、装修入伙以女主人为主时，入宅、安门、装修开工服务器的事主换成女主人（安床、安灶本来就以女主人为主，不换）。 */
+/**
+ * 补做2（原 ProView 的 shortcut）：以女主人为主的宅类日课，入宅、安门、装修开工这几项服务器的「事主」是女主人；
+ * 页面整页的叫法（setPageWho）按主事人换，这几项先在这里把「事主」「女主人」对调成男主人、女主人，不叫错人。
+ */
+export const swapZhu = (s: string, on: boolean) => (on ? s.replace(/(属.的|按)(事主|女主人)(?=本命|的生肖|回头贡杀)/g, (_m, a: string, x: string) => `${a}${x === '事主' ? '女主人' : '男主人'}`) : s);
 export const swapOfItem = (c: Commission, itemId: string) => isZhai(c.type) && !!c.nvLead && itemId !== 'anchuang' && itemId !== 'anzao' && !!gzOfBirth(c, 'zhu') && !!gzOfBirth(c, 'nv');
 /**
  * 这一项发给服务器的「我家」资料（坐山与主命，1.20.0，D-0018；与选日子「我家」同一套规则，一致性测试对照 services/jia.ts zhuFor）。

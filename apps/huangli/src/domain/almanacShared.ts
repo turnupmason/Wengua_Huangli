@@ -262,7 +262,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const overseas = (at = Date.now()) => new Date(at).getTimezoneOffset() !== -480;
 
 /**
- * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）后面注「（当地M月D日H时MM分）」；
+ * 交节时刻换成当地时间（第四轮 O-12，D-0021 第 30 点）：文中每个「北京时间H时MM分」（前面可带「前一天」）写成「当地M月D日H时MM分（北京时间H时MM分）」——
+ * 补做2（x17-T2）：先当地后北京，和服务器的「当地9时10分（北京时间22时10分）」同一顺序（原来先北京后当地，同屏两种写法）；
  * date 是北京时间那天的公历日期。东八区（大陆、港澳、台湾、新加坡等）不注；tz 不给用设备时区。
  */
 /** 某一瞬间（UTC 毫秒）在 tz 的钟面比 UTC 快多少分钟。 */
@@ -362,7 +363,7 @@ export function bjLocal(text: string, date: string, tz?: string): string {
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
     if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日${bj.getUTCHours()}时${m}分`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all, tz ?? deviceTz()) : `${all}（当地同一时间）`;
-    return `${all}（当地${local}）`;
+    return `当地${local}（${all}）`;
   });
 }
 
@@ -371,7 +372,7 @@ export function bjLocal(text: string, date: string, tz?: string): string {
  * 时辰盘已按同一时刻比（服务器 tz），这一句跟着改，不再说「交节以前的时辰仍属上个月」。
  */
 export function jieLocalDay(text: string, date: string): string {
-  const m = /^(\S+?（当地(\d+)月(\d+)日\S+?）交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
+  const m = /^(\S*?当地(\d+)月(\d+)日\S+?交\S+?)：交节以后才按节气算(\S+?)，交节以前的时辰仍属(\S+)$/.exec(text);
   if (!m) return text;
   // 节不会落在 1 月 1 日前后（小寒在 1 月 5、6 日），月日直接比
   const local = Number(m[2]) * 100 + Number(m[3]);

@@ -615,6 +615,13 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
    不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
 .ps-table .ps-c-ev { width: 5em; }
 .ps-table .ps-c-lunar { width: 10.4em; }
+/* 补做2（x5-UI1、k22-B5）：客户单理由短、农历栏里的冲煞一句长（挤成六七行把五件事撑到第二页）：客户单农历栏放宽，核对单不动 */
+.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 14em; }
+/* 补做2（m2-B3、x5-UI1）：核对单「依据与所忌」最长：时辰栏收窄（多是「时辰另定」），表格字小一号（仍不小于 9pt），五件事的核对单少印一页 */
+@media print {
+  .ps-check .ps-table .ps-hour { width: 4.5em; }
+  .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
+}
 /* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
 /* 「•」各字体宽窄不一（宋体全角、有的半角）：放进固定 .5em 宽的盒子居中，哪种字体都不压字（2026-12-16） */
 .app .app-brand .nm-dot { display: inline-flex; justify-content: center; width: .5em; letter-spacing: 0; }
@@ -744,6 +751,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-page { gap: 8px; }
   .app .today-hero { padding-block: 5px; }
   .app .app-fs-menu { max-height: calc(100dvh - 56px); overflow-y: auto; }
+  /* 补做2（z5-A6）：横屏跳到撕页时，撕页顶上的装订圆点不被顶栏压住 */
+  .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
 @media (pointer: coarse) {
   .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, 1rem); }

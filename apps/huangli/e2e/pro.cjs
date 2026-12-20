@@ -274,6 +274,8 @@ async function freePro(page, ctx) {
   // 第六轮回归新发现 5：最吉卡读得通（「…办「开业开张」的一天：排在「安门（装店门）」…之后、最近的好日子」）
   assert(!/办「开业开张」「/.test(await kyCard.locator('.alm-rank').innerText()), '开业开张最吉卡句子不缺字');
   const kyDay = dates(await kyCard.locator('.pro-cands li.on .pro-d b').textContent())[0];
+  // 补做2（J11）：开店三项起，已定的一项收成「已定 · 改一下」，先展开安门再看
+  for (const t of ['安门', '开业开张']) { const open = card(page, t).getByRole('button', { name: '改一下' }); if (await open.count()) await open.click(); }
   const amDay = dates(await card(page, '安门').locator('.pro-cands li.on .pro-d b').textContent())[0];
   const warnShown = (await card(page, '安门').locator('.pro-warn').count()) > 0;
   assert(warnShown === (amDay >= kyDay), `安门 ${amDay}、开业 ${kyDay}：先后次序提醒${warnShown ? '已显示' : '不需要'}`);

@@ -206,6 +206,8 @@ const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
 /** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
 // fix16 A10（x12）：月忌、诸事不宜的日子宜栏同一句开头（原来 12/13「没有特别宜办的大事」、12/22「没有宜办的事」，分享三天都是前者）
 export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事' : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
+/** 总评「冲主事的人」那一句的开头（leafSummary o.me）；选日子这件事可以办时改说「别的事：这天冲×，别的大事另挑日子」（补做2 k19-B5）。 */
+export const meLead = /^总的来说：(这天|今天)冲(.+?)，没有特别宜.+?办的事，大事另挑日子；/;
 /** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
 /** o.night：时段里没有能用时辰的几件小事（交节当天，第七轮 J3）。 */
 export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: '今天' | '这天' = '这天', tiers?: Tiers, notYi: string[] = [], o: SmallOpt = {}): { text: string; good: boolean } {
@@ -431,7 +433,8 @@ export function xphLine(xs: string[]): string {
     const tail = g.tail.replace(/^既六合又相(.)，按六合算，相.$/, '既六合又相$1（按六合算，相$1只提醒）').replace(/^既六合又相(.)，这件事不因这个六合升等，相.$/, '既六合又相$1（这件事升等只看主事的那一位，这个六合不加分；相$1只提醒）');
     return g.who.length ? `和${g.who.join('、')}（${g.who.length > 1 ? '都' : ''}属${g.ani}）${tail}` : tail;
   });
-  return `这天${say.join('、')}`; // 2026-12-17：不说「只提醒，不改等级」，放在「留意」里就够
+  // 补做2（x3-T2）：只说「相害」不知道要不要紧——单纯的刑、破、害（新人刑害另算进等级，不在这里）末尾说一句「不碍大事」
+  return `这天${say.join('、')}${[...groups.values()].every((g) => /^相.$/.test(g.tail)) ? '，不碍大事' : ''}`; // 2026-12-17：不说「只提醒，不改等级」，放在「留意」里就够
 }
 /** 吉星「三年内升官或添田宅」「升官、发财」对题的事：营造、上任、开业、买房（第六轮 F-46）。 */
 export const UP_OK = new Set<string>(['xiuzao', 'dongtu', 'shangliang', 'gaiwu', 'shangren', 'shoufeng', 'maifang', 'kaiye']);
