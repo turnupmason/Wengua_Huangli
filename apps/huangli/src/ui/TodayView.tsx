@@ -396,7 +396,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const timer = window.setTimeout(() => {
       const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
       if (!document.hidden && !/^(slow-)?2g$/.test(net?.effectiveType ?? '')) preparePick();
-    }, 600);
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [ready, preparePick]);
   const holidayText = region ? peekHoliday(date, region) : undefined;

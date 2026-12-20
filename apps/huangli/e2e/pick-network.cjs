@@ -55,9 +55,25 @@ async function exercise(engine) {
     const held = new Promise(resolve=>release=resolve);
     await slow.route('**/assets/month-*.json',async r=>{await held;await r.abort().catch(()=>{});});
     await slow.route('**/api/almanac/month**',async r=>{await held;await r.continue().catch(()=>{});});
+    await slow.addInitScript(() => {
+      // 从选日页面挂载开始量，排除浏览器启动和脚本下载时间。
+      const check = new MutationObserver(() => {
+        if (document.querySelector('.alm-grid')) window.gridAt ??= performance.now();
+        if (document.querySelector('.alm-grid .alm-cell:enabled')) {
+          window.tapDelay = performance.now() - window.gridAt;
+          check.disconnect();
+        }
+      });
+      check.observe(document, { childList:true, subtree:true });
+    });
     await slow.goto(root+'&m='+month);
     await cell(slow,day).waitFor();
     assert(!await slow.evaluate(()=>localStorage.getItem('huangli.month.v1')));
+    assert.equal(await slow.evaluate(() => window.tapDelay), 0, '第一批可点日期应随月历一起出现');
+    const position = () => cell(slow,day).evaluate(el => el.getBoundingClientRect().top + scrollY);
+    const before = await position();
+    await slow.waitForTimeout(1450);
+    assert(Math.abs(await position() - before) < 1, '慢网提示不能推走公历格子');
     await cell(slow,day).click();
     await slow.waitForFunction(d=>location.hash.includes('d='+d),day);
     release();

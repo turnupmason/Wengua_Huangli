@@ -457,24 +457,23 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const timer = window.setTimeout(() => setSlowMonth(monthKey), 1200);
     return () => window.clearTimeout(timer);
   }, [monthKey, fetchedSame, monthData.error]);
-  const useLocal = !fetchedSame && !!(monthData.data || monthData.error || initial.restoreFocus || slowMonth === monthKey);
-  // 仅在需要本机补算时读取农历库，加载失败仍可用公历选日、切月和恢复焦点。
-  const localCalendar = useRemote(useLocal ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
-  const offCells = useMemo(() => useLocal ? localCalendar?.localMonthCells(month) ?? calendarDates(month) : null, [useLocal, localCalendar, month]);
-  const cells: Cell[] = ((fetchedSame ? monthData.data : offCells) ?? []).map((c) => {
+  // 首帧即用当月公历，网络只补内容。慢请求才启动本机农历计算，避免挤占首屏带宽。
+  const needLunar = !fetchedSame && !!(monthData.data || monthData.error || initial.restoreFocus || slowMonth === monthKey);
+  const localCalendar = useRemote(needLunar ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
+  const currentCells = useMemo(() => fetchedSame && monthData.data ? monthData.data :
+    localCalendar?.localMonthCells(month) ?? calendarDates(month), [fetchedSame, monthData.data, localCalendar, month]);
+  const cells: Cell[] = currentCells.map((c) => {
     const wd = weekday(c.date);
     return { ...c, inMonth: c.date.slice(0, 7) === month, day: Number(c.date.slice(8)), weekend: wd === 0 || wd === 6, judged: marking ? byDate.get(c.date) ?? null : null };
   });
-  const sameMonth = fetchedSame || !!offCells;
-  const monthFail = !sameMonth && !!monthData.error;
-  // 日历格子上方已说「日历（和择日）暂时连不上…重试」：日历说明里不再说第二遍（第五轮 M-05；本机画了农历时 monthFail 是 false，原来两处各一个重试）
-  const gridNet = (!sameMonth || !!offCells) && !!monthData.error;
+  // 月历与事项都出错时只放一个重试按钮。
+  const gridNet = !fetchedSame && !!monthData.error;
   useLayoutEffect(() => {
-    if (!sameMonth || !focusDay.current) return;
+    if (!focusDay.current) return;
     const day = document.querySelector<HTMLButtonElement>(`.alm-cell[data-date="${focusDay.current}"]`);
     if (day) day.focus();
     focusDay.current = '';
-  }, [sameMonth, month]);
+  }, [month]);
   // 切月和异步预告会推移日历。只在键盘或历史导航的焦点被遮挡时滚动。
   function revealKeyboardDay() {
     const day = document.activeElement;
@@ -486,7 +485,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       day.scrollIntoView?.({ block: 'center', behavior: 'instant' });
     }
   }
-  useLayoutEffect(revealKeyboardDay, [initial, month, selected, sameMonth, fetchedSame, eventReady, teaserData]);
+  useLayoutEffect(revealKeyboardDay, [initial, month, selected, fetchedSame, eventReady, teaserData]);
   // 断网时同一页只说一次（第六轮 M-07）：日历 0、择日 1、预告 2
   const calNet = useNetOnce(monthData.error && !fetchedSame ? monthData.error : null, 0);
   const evNet = useNetOnce(eventData.error, 1);
@@ -1517,7 +1516,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </>
             ) : !eventReady ? (
               // 第五轮 M-05：日历也没取到时只在日历上说一次，不再两句、两个重试
-              eventData.error ? (monthFail ? <>日历取到后再为{eventLabel(event)}择日</> : evNet && !(gridNet && calNet) ? <>{errText(eventData.error, '择日')}{retryBtn}</> : <>连上网后自动标出。</>) : <>正在为{eventLabel(event)}择日…</>
+              eventData.error ? (evNet && !(gridNet && calNet) ? <>{errText(eventData.error, '择日')}{retryBtn}</> : <>连上网后自动标出。</>) : <>正在为{eventLabel(event)}择日…</>
             ) : filteredEmpty ? (
               <>本月没有符合筛选的候选日{restOnly && !restIn ? '（这个月还没有点选能办的日子）' : ''}。<button type="button" onClick={() => { changeWeekend(false); setPtAvoid(false); setRestOnly(false); }}>取消筛选</button></>
             ) : good.length ? (
@@ -1604,7 +1603,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const current = (e.target as HTMLElement).closest<HTMLButtonElement>('.alm-cell')?.dataset.date;
             const step = listView && /^Arrow(Up|Down)$/.test(e.key) ? (e.key === 'ArrowUp' ? -1 : 1) : calStep(e.key);
-            if (!current || !step || !sameMonth) return;
+            if (!current || !step) return;
             e.preventDefault();
             const next = shiftDay(current, step);
             if (next < MIN_DAY || next > MAX_DAY) return;
@@ -1618,10 +1617,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             }
           }}>
             {/* 未取得服务器月历时，明确本机能显示的内容。 */}
-            {(!sameMonth || offCells) && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : eventLabel(event) + '日期'}…`)}</p>}
+            {!fetchedSame && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : eventLabel(event) + '日期'}…`)}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {/* 第五轮 M-20：取不到这个月时不留上个月的格子（标题已是新月份，格子还是旧数字） */}
-            {!monthFail && cells.map((c) => {
+            {cells.map((c) => {
               // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
               // 还没出生的日子也不标吉凶（第四轮 F-37）
               // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）；格子里写「未满月」（第五轮 F-105：四个字在手机上挤成一串），读屏仍念「还没满月」
@@ -1654,7 +1653,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   {listView && <span>周{WEEK[weekday(c.date)]}</span>}
                   {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
                   <small data-three={early || dingDay || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub)}</small>
-                  {listView && lv ? <span>{jie ? '节令' : lv}</span> : marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+                  {listView && lv ? <span>{jie ? '节令' : lv}</span> : marking && lv ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
                 </button>
               );
             })}

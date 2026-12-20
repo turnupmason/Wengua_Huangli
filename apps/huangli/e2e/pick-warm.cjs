@@ -17,7 +17,21 @@ async function test(engine) {
       await p.addInitScript(type => Object.defineProperty(navigator, 'connection', {
         configurable: true, value: { saveData: type === 'saveData', effectiveType: type },
       }), net);
-      await p.goto(base + '#/today?d=2027-01-05');
+      // 有意暂扣今天的公开日签，在首屏还没准备好时不准预取选日脚本或下一个月。
+      let release;
+      const hold = new Promise(resolve => { release = resolve; });
+      await p.route('**/daily/*/2027-01-05.json', async route => {
+        await hold;
+        await route.continue().catch(() => {});
+      });
+      await p.goto(base + '#/today?d=2027-01-05', { waitUntil: 'domcontentloaded' });
+      await p.locator('.today-page').first().waitFor();
+      try {
+        assert(requests.some(u => u.endsWith('/2027-01-05.json')));
+        assert(!requests.some(u => pick.test(u) || month.test(u)), '日签未到，选日预取不得抢带宽');
+      } finally {
+        release();
+      }
       await p.locator('.today-hours').first().waitFor();
       await p.waitForTimeout(1250);
       const count = re => requests.filter(u => re.test(u)).length;

@@ -177,3 +177,28 @@ details[open] > summary .fold-hint::after { content: "收起"; }
     opacity: .07;
   }
 }
+
+/* 已能选择日期，补算提示和重试放在末行，不能把手指下的日期推走。 */
+.app .alm-grid .alm-grid-wait { order: 1; padding: 8px 4px; }
+@media (min-width: 1000px) {
+  /* 等待事项等级时暂缺标签、结论与通用说明，为它们保留约五行。 */
+  .app .alm-side .leaf-body > .leaf-event-wait {
+    min-block-size: 9.875rem;
+    display: grid;
+    align-content: center;
+  }
+  /* 日期主体先到时，给农历副标题留出位置，月日和星期无需重新居中。 */
+  .app .alm-side .leaf.is-loading .leaf-week::after {
+    content: '';
+    display: inline-block;
+    inline-size: 7.5em;
+    block-size: .65em;
+    background: currentColor;
+    border-radius: 3px;
+    opacity: .08;
+    margin-inline-start: .5em;
+  }
+  .app .alm-side .leaf-fest:not(.is-blank) { min-inline-size: 8em; }
+  /* 等级说明经常刚好在换行边界，异步补字库时不重排整段。 */
+  .app .alm-side .leaf-body > .leaf-sum { font-family: var(--sn); text-wrap: wrap; }
+}

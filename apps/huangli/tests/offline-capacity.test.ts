@@ -1,3 +1,4 @@
+import { calendarDates } from '../src/domain/calendarDates';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { fetchEvent, fetchLeaf, fetchMonth, fetchOften, fetchZiliao, peekLeaf, peekOften, peekZiliao, setZone } from '../src/services/api';
 
@@ -19,7 +20,7 @@ it('已有多笔远期缓存时，刚写入的历史日签、时辰、月历、�
   vi.stubGlobal('fetch', vi.fn()
     .mockResolvedValueOnce(Response.json({ date }))
     .mockResolvedValueOnce(Response.json({ date }))
-    .mockResolvedValueOnce(Response.json({ cells: [{ date }] }))
+    .mockResolvedValueOnce(Response.json({ cells: calendarDates(month) }))
     .mockResolvedValueOnce(Response.json({ month }))
     .mockResolvedValueOnce(Response.json({ days: [{ date, tiers: [{ tier: '平' }] }] })));
   await fetchLeaf(date);

@@ -1,3 +1,4 @@
+import { calendarDates } from '../src/domain/calendarDates';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { renderHook } from '@testing-library/react';
 import { peekOften, peekZiliao, setZone } from '../src/services/api';
@@ -50,9 +51,9 @@ it('升级后不复用旧规则的日签、月历与常看结果，新日签仍�
   expect(peekOften(date, [{ e: 'titou' }])).toEqual([undefined]);
   vi.stubGlobal('fetch', vi.fn()
     .mockResolvedValueOnce(Response.json(current))
-    .mockResolvedValueOnce(Response.json({ cells: [current] })));
+    .mockResolvedValueOnce(Response.json({ cells: calendarDates('2026-12') })));
   expect(await fetchLeaf(date)).toEqual(current);
-  expect(await fetchMonth('2026-12')).toEqual([current]);
+  expect(await fetchMonth('2026-12')).toEqual(calendarDates('2026-12'));
   expect(peekLeaf(date)).toEqual(current);
   expect(fetch).toHaveBeenCalledTimes(2);
   // WebKit 还会保存一天 HTTP 响应，只换本地键仍会把旧响应写进新缓存。

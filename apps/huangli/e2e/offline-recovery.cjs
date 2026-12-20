@@ -26,6 +26,12 @@ const server = createServer(async (req, res) => {
   }
   const local = u.pathname.replace(/^\/huangli\/app\//, '/');
   if (local === '/' && u.search === '?wait') return; // TCP 连接未断但服务器一直不回正文
+  if (local === '/' && ['?partial', '?cut'].includes(u.search)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': 4096 });
+    res.write('<!doctype html><title>partial</title>');
+    if (u.search === '?cut') setTimeout(() => res.destroy(), 80);
+    return;
+  }
   if (local === '/' && u.search === '?gone') return res.writeHead(404).end('gone');
   if (unavailable && local === '/') return res.writeHead(503).end('temporarily unavailable');
   const file = path.resolve(dir, '.' + (local === '/' ? '/index.html' : local));
@@ -61,6 +67,12 @@ const server = createServer(async (req, res) => {
     assert(recovered.fromServiceWorker());
     assert.equal(await gz.innerText(), first);
     console.log('入口无响应时恢复日签', Date.now() - t, 'ms');
+    for (const query of ['partial', 'cut']) {
+      const nav = await page.goto(base + '/?' + query + '#/today?d=2026-12-24', { timeout: 7000 });
+      assert(nav.fromServiceWorker());
+      assert.equal(await gz.innerText({ timeout: 5000 }), first);
+      console.log(query, '响应头到达、正文挂起或截断时恢复日签');
+    }
     const gone = await page.goto(base + '/?gone');
     assert.equal(gone.status(), 404, '不能用本地外壳掩盖 404');
     await page.goto(base + '/?test=return#/today?d=2026-12-24');

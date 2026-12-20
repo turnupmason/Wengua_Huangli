@@ -82,3 +82,29 @@ it('月历接口超时后允许重新查询，不永久复用挂起的请求', a
     expect(fetch).toHaveBeenCalledTimes(2);
   } finally { vi.useRealTimers(); }
 });
+
+it('月历正文截断后绕过损坏缓存重取一次，完整日期才入库', async () => {
+  const month = '2028-03';
+  const cells = monthCells(month);
+  const fetch = vi.fn().mockResolvedValueOnce(new Response('{"cells":[')).mockResolvedValueOnce(Response.json({ cells }));
+  vi.stubGlobal('fetch', fetch);
+  expect(await fetchMonth(month)).toEqual(cells);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][1].cache).toBe('reload');
+  expect(peekMonth(month)).toEqual(cells);
+});
+
+it('串月及缺一周的接口数据都不入库，用户能再试，400 不自动重试', async () => {
+  const month = '2028-04';
+  const cells = monthCells(month);
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json({ cells: monthCells('2028-03') }))
+    .mockResolvedValueOnce(Response.json({ cells: cells.slice(7) }))
+    .mockResolvedValueOnce(new Response('', { status: 400 }))
+    .mockResolvedValueOnce(Response.json({ cells }));
+  vi.stubGlobal('fetch', fetch);
+  await expect(fetchMonth(month)).rejects.toThrow('invalid month data');
+  expect(localStorage.getItem('huangli.month.v1')).toBeNull();
+  await expect(fetchMonth(month)).rejects.toThrow('almanac 400');
+  expect(await fetchMonth(month)).toEqual(cells);
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
