@@ -150,8 +150,8 @@ const tasks = {
     for (const [eng, dev, name] of [['chromium', { viewport: { width: 390, height: 844 } }, 'c390'], ['webkit', E16, '16e']]) {
       const { ctx, page } = await open(eng, dev);
       await page.goto(M + '/#/pro');
-      await page.locator('text=新建婚嫁日课').waitFor({ timeout: 45000 });
-      await page.click('text=新建婚嫁日课');
+      await page.locator('text=新建：婚嫁日课').waitFor({ timeout: 45000 });
+      await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
     if (await customer.isVisible()) await customer.click();
       const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
@@ -344,7 +344,7 @@ const tasks = {
   async print() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 }, acceptDownloads: true });
     await page.goto(M + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
     if (await customer.isVisible()) await customer.click();
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
@@ -609,7 +609,7 @@ const tasks = {
   async newPro() {
     const { ctx, page } = await open('webkit', devices['iPhone 16']);
     await page.goto(M + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
     if (await customer.isVisible()) await customer.click();
     let seen = false;
@@ -621,7 +621,7 @@ const tasks = {
   async proFree() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
     await page.goto(F + '/#/pro');
-    await page.click('text=新建婚嫁日课');
+    await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
     if (await customer.isVisible()) await customer.click();
     await wait(2500);

@@ -111,7 +111,7 @@ async function freePro(page, ctx) {
   await page.goto(base + '/#/today');
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');
-  await newKe(page, 'text=新建婚嫁日课');
+  await newKe(page, 'text=新建：婚嫁日课');
   await page.locator('#pro-info').waitFor();
   assert(/^#\/pro\?c=\d{8}-\d{4}$/.test(await hash(page)), `进入委托，地址带委托号：${await hash(page)}`);
   await field(page, '馆号').fill('某某堂');
@@ -249,8 +249,8 @@ async function freePro(page, ctx) {
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '浏览器返回两次：打印预览 → 委托页 → 委托列表');
   // 开业开店日课（D-0023 第 20 点，原开业日课）：进去勾开业、签约、安门；签约、安门、开业依次取最早的候选
-  await newKe(page, 'text=新建开业开店日课');
-  assert((await page.locator('.pro-items .pro-why').textContent()).includes('先勾这次要择的事'), '开业开店日课新建先请勾要择的事');
+  await newKe(page, 'text=新建：开业开店日课');
+  assert((await page.locator('.pro-items .pro-why').textContent()).includes('先选这次要择的事'), '开业开店日课新建先请勾要择的事');
   for (const t of ['签约交易', '安门', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
@@ -400,7 +400,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 全部委托');
   // 建房安葬（原造葬，第五轮裁决 38 改名）：竖造、安葬分开填坐山；坐山资料不出页码与复核记录；起始 1901-01 时说「已经过去」
   assert(!(await page.textContent('.pro-start')).includes('造葬日课'), '委托列表不再叫「造葬日课」');
-  await newKe(page, 'text=新建建房安葬日课');
+  await newKe(page, 'text=新建：建房安葬日课');
   assert(!(await page.isChecked('label:has-text("竖造") input')), '新建建房安葬日课不默认勾竖造（第四轮 G-32）');
   await page.check('label:has-text("竖造（起房、上梁）") input');
   await page.check('label.pro-check:has-text("安葬") input');
@@ -415,7 +415,7 @@ async function freePro(page, ctx) {
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '建房安葬委托页（含坐山资料）不出内部用语');
   await page.click('text=‹ 全部委托');
   // 第五轮裁决 38（G-47）：建房安葬客户单也能出竖排；有安葬是白事，白底不用红
-  await newKe(page, 'text=新建建房安葬日课');
+  await newKe(page, 'text=新建：建房安葬日课');
   await page.check('label.pro-check:has-text("家用版") input');
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '从哪个月起').fill('2027-03');
@@ -436,7 +436,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 开业开店日课（家用版）：签约→装修开工→拜神入伙→开张，后一件只列前一件之后的日子（裁决 37，G-07）
-  await newKe(page, 'text=新建开业开店日课');
+  await newKe(page, 'text=新建：开业开店日课');
   await page.check('label.pro-check:has-text("家用版") input');
   for (const t of ['签约交易', '装修开工', '拜神入伙', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '从哪个月起').fill('2027-03');
@@ -501,7 +501,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.click('text=‹ 全部委托');
   // 第六轮 G-08、M-10：两日比较开着时改前一项（定前项、自定前项日期），不白屏；比较的日子不在候选里了就收起
-  await newKe(page, 'text=新建婚嫁日课');
+  await newKe(page, 'text=新建：婚嫁日课');
   await field(page, '新娘（女方）生肖').selectOption('卯');
   await field(page, '新郎（男方）生肖').selectOption('辰');
   await field(page, '从哪个月起').fill('2027-03');
