@@ -1343,21 +1343,21 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {event === 'jiaqu' && <>
             {/* 第五轮 F-12：页太长，说明折起来，日历往上提；怎么挑、大利月、合婚提示、长辈四块再收进一个折叠，首屏先见日历和结论 */}
             <details className="alm-infoline alm-hun-more" open={eldersOpen || undefined}>
-            <summary><span>怎么挑、大利月、合婚提示、<span className="alm-nw">家里长辈（<Shut t="点开看" />）</span></span></summary>
+            <summary><span>怎么挑、大利月、合婚提示、<span className="alm-nw">家里长辈</span></span></summary>
             <details className="alm-infoline">
-              <summary><span>按双方生肖怎么挑（<Shut t="点开看" />）</span></summary>
+              <summary><span>按双方生肖怎么挑</span></summary>
               <p className="alm-src">{tidy('按双方生肖挑，只知道一方的也可以先挑。和新人生肖相冲、相刑的日子不选；碰上新人的婚凶年、对父母公婆不利的月份，只用好日子，一般的日子就别用了。出日课单时会按双方生日再细看（羊刃、贵人等），结论可能和这里不一样。')}</p>
               <p className="alm-src">{tidy(["想按两人生日看合不合、哪几个月最好，可以用「", <a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>, "」。"])}</p>
             </details>
             {/* 第三轮 F-32、F-33：两条说法上的分歧只在这里说一次，默认收起 */}
             <details className="alm-infoline">
-              <summary><span>大利月、闽台通书的大忌（<Shut t="点开看" />）</span></summary>
+              <summary><span>大利月、闽台通书的大忌</span></summary>
               <p>{tidy(DALIYUE_NOTE)}</p>
               <p>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌，官修《协纪辨方书》不忌；碰上的好日子旁边标「闽台通书另有忌」。")}</p>
             </details>
             {/* 1.23.0（F-06）：《玉匣记》「无翁姑或父母者不忌」；措辞温和、放在折叠里 */}
             <details className="alm-elders" open={eldersOpen || undefined}>
-              <summary><span>家里长辈的情况（<Shut t="选填，点开" />）</span></summary>
+              <summary><span>家里长辈的情况（选填）</span></summary>
               <p className="alm-src">{tidy(["古书说「对公婆不利」「对女方父母不利」的月份，长辈已不在的可以不忌，", tidy(`这些月份就不用避。${!jia.single && !jia.engaged && (jia.birth || jia.nvBirth) ? '这里勾的是新人的父母在不在，和「我家」里的长辈无关。' : ''}`) /* 第六轮 B-29 */])}</p>
               <label><input type="checkbox" checked={noWengGu} onChange={(e) => { setElders('noWengGu', e.target.checked); setAutoPick('month'); notify('已重新计算'); }} />男方父母（公婆）已不在</label>
               <label><input type="checkbox" checked={noFumu} onChange={(e) => { setElders('noFumu', e.target.checked); setAutoPick('month'); notify('已重新计算'); }} />女方父母已不在</label>
@@ -1367,7 +1367,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             </details>
             {hunNote && (
               <details className="alm-infoline">
-                <summary><span>合婚提示：哪些年份、月份对新人或家里人不利（<Shut t="点开看" />）</span></summary>
+                <summary><span>合婚提示：哪些年份、月份对新人或家里人不利</span></summary>
                 <p>{tidy(hunNote)}</p>
               </details>
             )}
@@ -1722,7 +1722,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   <span><em className="seal-x-key is-num" aria-hidden="true">15</em>凶（日期变灰）</span>{/* 走查 2026-12-20：只写「凶」读成「15 天凶」 */}
                   <span><em className="seal-x-key is-dx">✕</em>大凶</span>
                 </span>
-                {cells.some((c) => c.judged && c.date >= todayStr && !isGood(c.judged) && fixedDay(c.judged.cautions)) && <span><em className="seal-key" data-lv="平">节令</em>按节令照习俗当天办（点开看另外择日的等级）</span>}
+                {cells.some((c) => c.judged && c.date >= todayStr && !isGood(c.judged) && fixedDay(c.judged.cautions)) && <span><em className="seal-key" data-lv="平">节令</em>按节令照习俗当天办</span>}
                 {zhu && cells.some((c) => c.judged && c.date >= todayStr && jiaMove(c.judged)) && <span><i className="alm-mv-key"><b className="is-up">↑</b><b className="is-down">↓</b></i>因{jiaWord}的情况变好、变差的日子（点日子看原因）</span>}
               </>
             ) : marking ? (
@@ -1879,7 +1879,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
       {/* 2026-12-16 小白通读：几部书怎么计票是给内行看的，折起来；外面只留一句 */}
       <details className="alm-foot">
-        <summary>{tidy("结论依据哪几部古书（点开看）")}</summary>
+        <summary>{tidy("结论依据哪几部古书")}</summary>
         {tidy('依据《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》，每件事再查《剋择讲义》的大忌、俗忌，八部古书合看。别的通书（如《象吉通书》）说法可能不同。月份按节气分，从立春那天起算正月。')}{/* 走查 2026-12-20：和「综合八部古书来看」同一个数；「只供参考」页脚已说 */}
       </details>
 
@@ -2254,8 +2254,8 @@ function TaishenNote({ date, event, due, ganzhi }: { date: string; event: string
 export function listSummary(sb: string, section: string, lbl: string): string {
   const other = /（(《[^》]+》)）$/.exec(section)?.[1];
   const name = section.replace(/（.*）$/, '');
-  if (sb !== '《玉匣记》') return `${sb}「${name.replace(/^.+?·/, '')}」的原文（点开看）`; // 2026-12-17：不写「设斋建醮·逐月设斋建醮吉日」这种带点的篇名
-  return other ? `《玉匣记》没有专讲${lbl.replace(/^办/, '')}的名单，这里按${other}《${name}》看（点开看原文）` : `《玉匣记》「${section}」原文（点开看）`;
+  if (sb !== '《玉匣记》') return `${sb}「${name.replace(/^.+?·/, '')}」的原文`; // 2026-12-17：不写「设斋建醮·逐月设斋建醮吉日」这种带点的篇名
+  return other ? `《玉匣记》没有专讲${lbl.replace(/^办/, '')}的名单，这里按${other}《${name}》看` : `《玉匣记》「${section}」原文`;
 }
 /** 这部书是按哪一项说宜、说不宜的（第五轮 J-12 k18：「说不宜办满月酒」下面照抄四十多项忌，看不出是哪一项）；剃头篇另有说明的不写。 */
 /** 第八轮三 H2：各书一栏的说明不带卷数（「《鳌头通书》卷三专讲剃头的一篇」「卷十说月忌日宜…」），书名照留。 */

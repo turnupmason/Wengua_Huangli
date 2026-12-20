@@ -598,7 +598,6 @@ function ZuoqiTool() {
                   <Todo
                     items={[
                       ...(next ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
-                      '用下面的按钮把日子发到家族群，或加进手机日历。',
                     ]}
                   />
                   {/* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */}

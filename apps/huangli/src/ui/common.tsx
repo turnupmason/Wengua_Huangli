@@ -743,7 +743,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
                 {brief && jjLines}
               </div>
             );
-            if (foldYiji) return <details className="leaf-foot-more"><summary>{tidy("这一天通用的宜忌（不论办什么事，点开看）")}</summary>{yj}</details>;
+            if (foldYiji) return <details className="leaf-foot-more"><summary>{tidy("这一天通用的宜忌（不论办什么事）")}</summary>{yj}</details>;
             // 手机上选了某件事：上面已有这件事的结论和「不论办什么事」一句，整栏通用宜忌（约半屏）默认收起；电脑照旧摊开（U-15）
             if (PHONE_W && event !== 'all' && !brief) return <details className="leaf-foot-more leaf-yiji-fold"><summary>{tidy("通用宜忌（不论办什么事）")}</summary>{yj}</details>;
             return yj;
@@ -777,7 +777,7 @@ export function AlmanacLeaf({ date, eventLookup, judged, event = 'all', chongEv,
           {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
           {!brief && (f.star || f.zibai || f.wangxiang) && (
             <details className="leaf-foot-more">
-              <summary><span>{tidy('金符九星、日家紫白、旺相（老说法，点开看）') /* 第二十轮 L8：右括号不单独占一行；包一层 span，summary 是 flex，不然各段成了并排的列 */}</span></summary>
+              <summary><span>{tidy('金符九星、日家紫白、旺相（老说法）') /* 第二十轮 L8：右括号不单独占一行；包一层 span，summary 是 flex，不然各段成了并排的列 */}</span></summary>
               <dl className="leaf-foot">
                 {f.star && (() => {
                   const st0 = starPlain(f.star);
@@ -1069,7 +1069,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, less = [] }: { f: Almanac
   const heavy = [val.length && `是${names(val)}的本命年`, cho.length && `${names(cho)}冲太岁`].filter(Boolean);
   const suiLine = heavy.length || lightBy.length ? (
     <small className="leaf-taisui">
-      {yr}{heavy.join('，')}{heavy.length && lightBy.length ? '；' : ''}{lightBy.length > 0 && `${lightBy.join('，')}，较轻`}，整年多留意就好。
+      {yr}{heavy.join('，')}{heavy.length && lightBy.length ? '；' : ''}{lightBy.length > 0 && `${lightBy.join('，')}，较轻`}，整年<span className="alm-nw">多留意就好。</span>
     </small>
   ) : null;
   // 第六轮 H-28：勾了「家有孕妇」，胎神也放进这一行（只写这一天的，这个月的在下面方位栏）
@@ -1385,7 +1385,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑（点开看排序原因）' : '为什么差一点（点开看）'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
+          <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑' : '为什么差一点'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
           {/* 2026-12-17 第七批：原因一样的几天并成一行（原来「同为上吉，但……」一字不差列三遍） */}
           <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, ds.length > 1 ? w.replace(/这天/g, ds.length === 2 ? '这两天' : '这几天') : w])}</li>)}</ul>{/* 走查 2026-12-20：两个日期并一行不再说「这天」 */}
         </details>
@@ -1393,7 +1393,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.worst.length > 0 && <hr className="alm-rank-sep" />}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
-          <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天（点开看）'])}</summary>
+          <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天'])}</summary>
           {row('worst', rank.worst, true)}
         </details>
       ) : (

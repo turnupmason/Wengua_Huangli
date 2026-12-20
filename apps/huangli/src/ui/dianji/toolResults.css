@@ -169,3 +169,24 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 }
 /* 表单卡标题紧贴第一个字段（8px），字段之间却隔 26px，标题像属于第一个字段 */
 .dj-tool .pro-card > h2.dj-h { margin-bottom: 18px; }
+/* 结果下方折叠行右边只有灰字「展开」：和全站折叠行一样用 ›，展开转向下（读屏仍由 details 报展开、收起） */
+.dj-more2 > summary::after { content: '›'; font-size: var(--fs-lg); color: var(--mo-3); transition: transform .15s; }
+.dj-more2[open] > summary::after { content: '›'; transform: rotate(90deg); }
+/* 结论表左栏 6em 放不下「《诹吉便览》说宜」，末字孤行：放宽到 7.5em */
+@supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 7.5em minmax(0, 1fr); } }
+/* 禁用且已勾上的复选框深色下灰底灰勾看不出勾了：保留勾的颜色，只降透明度 */
+.app input[type='checkbox']:disabled { accent-color: var(--mo); opacity: .6; }
+/* 解梦「先看这个梦要不要解」每行 28px 高，手指点不准：每行至少 44px，勾选框和第一行字对齐 */
+.dj-zhun-q li { margin: 0; }
+.dj-zhun-q label { min-height: 44px; padding-block: 10px; box-sizing: border-box; gap: 10px; cursor: pointer; }
+.dj-zhun-q input { width: 18px; height: 18px; margin-top: .15em; }
+/* 方位九宫格（安灶、修房）：电脑上方位名在左、「宜安灶」推到最右，中间隔 150px——标签紧跟方位名 */
+@media (min-width: 681px) { .dj-plan9-grid > div > span { justify-content: flex-start; gap: 8px; } }
+/* 结论表 dd 里的说明在手机上 12–13px、一写三四行，中老年读着吃力：和正文同字号、常规字重 */
+.dj-ans-rows dd small { font-size: var(--fs-md); line-height: 1.65; margin-top: 2px; }
+/* 「展开」折叠条第一条比后面高 13px：上下内距一致 */
+.dj-more2 > summary { min-height: 52px; padding-block: 0; }
+.dj-more2 { margin-top: 18px; }
+.dj-tt > li.is-on { margin-inline: -10px; padding-inline: 10px; border-radius: 8px; background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
+/* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
+@media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }

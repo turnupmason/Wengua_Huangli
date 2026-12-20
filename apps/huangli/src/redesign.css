@@ -1151,3 +1151,91 @@ html.preview-open { overflow: hidden; }
 /* 设计复审 g1-B5：十二时辰里八格「凶」都填粉底，满屏粉红把三格「大吉」淹了——凶只留红字不填底，大凶照旧实底 */
 .app .zl-clock li[data-lv='凶'] { background: transparent; border-color: var(--rule); }
 .app .zl-clock li[data-lv='凶'] > em { color: var(--xiong); }
+
+/* ===== 设计复审 g1 B 级（2026-12-20 续三） ===== */
+/* 宜忌的别名另起一行把忌栏拉长一倍、两栏底部错开：别名接在同一行，小一号灰字；「有病照常看医生」这类提示仍另起 */
+.app .leaf-yiji li small:not(.leaf-yi-tip) { display: inline; margin: 0 0 0 .2em; }
+/* 深色下「宜」「忌」两块亮色实底是整屏最亮的东西：改描边浅底 */
+@media screen and (prefers-color-scheme: dark) {
+  .app .leaf-yiji .is-yi i { background: color-mix(in srgb, var(--ji) 18%, transparent); color: var(--ji); box-shadow: inset 0 0 0 1.5px var(--ji); }
+  .app .leaf-yiji .is-ji i { background: color-mix(in srgb, var(--xiong) 18%, transparent); color: var(--xiong); box-shadow: inset 0 0 0 1.5px var(--xiong); }
+}
+/* 「现在」签骑在格子边上又套一圈 2px 外框，和邻格挤：去外框，用格内墨色细框；各行格子一样高（带「冲丈夫」签的那行不再更高） */
+.app .zl-clock { grid-auto-rows: 1fr; }
+.app .zl-clock li.is-now { outline: none; box-shadow: inset 0 0 0 2px var(--mo); }
+/* 月历：选中框、今天的圆贴着格子上沿——数字往下让 3px */
+@media (min-width: 681px) { .app .alm-grid.is-marking .alm-cell { padding-top: calc(.5625rem + 3px); } }
+/* 「休」「班」贴在格子右上角，像属于右边那格：改贴在日期数字右上 */
+.app .alm-cell .alm-hol { right: auto; left: calc(50% + .85rem); top: 5px; }
+/* 电脑上「日历标假日」一行横滑，鼠标看不出能滑：指针设备上露细滚动条 */
+@media (min-width: 681px) and (hover: hover) and (pointer: fine) {
+  .app .alm-cal .alm-hol-btns { scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; padding-bottom: 6px; }
+  .app .alm-cal .alm-hol-btns::-webkit-scrollbar { display: block; height: 6px; }
+  .app .alm-cal .alm-hol-btns::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 3px; }
+}
+/* 手机上 14 个分类折成四行、末行孤零零一个「畜牧」：排成一行左右滑，右边渐隐 */
+@media (max-width: 680px) {
+  .app .alm-groups { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 32px; margin-right: -4px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+  .app .alm-groups::-webkit-scrollbar { display: none; }
+  .app .alm-groups > * { flex: none; }
+}
+/* 电脑上整行折叠条：字在左、› 在 900px 外，眼睛连不上——› 紧跟在字后面 */
+@media (min-width: 1000px) {
+  .app details:is(.pick-benefits, .alm-notes) > summary::after, .app details.alm-foot > summary::after { margin-left: 4px; }
+  .app details:is(.pick-benefits, .alm-notes) > summary, .app details.alm-foot > summary { justify-content: flex-start; }
+}
+/* 「要办什么事？ 收起 ›」用右箭头表示收起：和别处折叠一样，展开后 › 转成朝下 */
+.app .today-ask summary small::after { content: '›'; display: inline-block; margin-left: 4px; transition: transform .15s; }
+.app .today-ask[open] summary small::after { transform: rotate(90deg); }
+/* 「好时辰：…」比上面几行多缩进 4px：按钮内边距抵掉，和段落左缘齐 */
+@media (min-width: 681px) { .app .today-page .leaf-hours > button { margin-inline-start: -4px; } }
+/* 今日分享区：「分享…的黄历」灰色粗体小字紧贴按钮，像注脚——正文墨色作小标题，和按钮隔开 */
+.app .today-page .alm-src:has(> strong:first-child) { margin-bottom: 8px; }
+.app .today-page .alm-src > strong:first-child { color: var(--mo); font: 600 var(--fs-md)/1.6 var(--sn); }
+/* 选日子顶部预告框：电脑上一行六十多个字太长——框照旧通栏，字排到约 46 字就折 */
+@media (min-width: 1000px) { .app .alm-teaser { max-width: calc(46em + 30px); } }
+.app .alm-teaser .alm-teaser-day { margin: 0; }
+/* 撕页卡顶的九个装订孔：深色下像一排噪点、浅色下抢了月份那行——缩小变淡 */
+.app .leaf-ring i { width: 6px; height: 6px; opacity: .7; }
+.app .leaf-ring { top: 9px; gap: 24px; }
+/* 电脑上「要办什么事？」14 个分类折三行、末行只剩「畜牧」：分类胶囊收紧，两行放下 */
+@media (min-width: 681px) { .app .today-ask .alm-groups button { padding-inline: 10px; } .app .today-ask .alm-groups { gap: 6px 5px; } }
+/* 选日子结论卡：组标题不重复 ✓ ✕；不利各条只把 ✕ 标红，正文常规色 */
+.app .alm-why-head > .alm-why-sym { display: none; }
+.app .alm-verdict p.is-bad { color: var(--mo); }
+.app .alm-verdict p.is-bad > .alm-why-mk { color: var(--xiong); font-style: normal; font-weight: 600; }
+.app .alm-verdict p.is-good > .alm-why-mk { color: var(--ji); font-style: normal; font-weight: 600; }
+/* 候选列表选中行 2px 粗框是全页最重的线：降到 1.5px 墨色 */
+.app .alm-list button.on { box-shadow: inset 0 0 0 1.5px var(--mo); }
+/* 「相对好一点」卡里又套一层框、再用虚线隔「要留意」，三层框：内层去框，「要留意」用小标题间距隔开 */
+.app .alm-page .alm-rank-row.is-best.is-flat > button { border-color: transparent; padding-inline: 0; }
+.app .alm-page .alm-rank-row.is-best > button .alm-rank-heed { border-top: 0; padding-top: 2px; }
+/* 婚嫁：男方、女方生肖下拉各 550px 宽只装两个字——限宽靠左并排 */
+@media (min-width: 681px) { .app .alm-couple { grid-template-columns: repeat(2, minmax(0, 15em)); justify-content: start; } }
+/* 婚嫁「怎么挑、大利月…」折叠画成和输入框一样的大框，像文本框：去框，行尾 ›，和别的折叠行一样 */
+.app .alm-couple > details.alm-hun-more { padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.app .alm-couple > details.alm-hun-more > summary { list-style: none; gap: 8px; }
+.app .alm-couple > details.alm-hun-more > summary::-webkit-details-marker { display: none; }
+.app .alm-couple > details.alm-hun-more > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
+.app .alm-couple > details.alm-hun-more[open] > summary::after { transform: rotate(90deg); }
+/* 婚嫁「送亲的人：…」夹在两张卡之间的第三种框：去框成一行提示，上下间距和卡间距一致 */
+.app .alm-pick > p.alm-infoline { margin: 12px 0 0; padding: 0 2px; border: 0; background: none; font-size: var(--fs-sm); }
+/* 「这个月最该避开的一天」排在卡里第一行时，上分隔线贴着卡边成双线 */
+.app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule):first-child { border-top: 0; }
+/* 主按钮未填好时灰底灰字，深色下看不出是按钮：留边框、字用次要墨色 */
+.app :is(.pro-final, .alm-jia-ok, .acct-primary, .dj-run button):disabled { background: transparent; color: var(--mo-2); box-shadow: inset 0 0 0 1px var(--rule-2); cursor: not-allowed; }
+/* 「我家」卡里的折叠项（孩子、长辈、家有孕妇；更细的方向）原是下划线字，和页面别处的 › 折叠行两套样子：统一成折叠行；「，点开」不再显示 */
+.app .alm-fold-tip { display: none; }
+.app .alm-jia-fine > summary { text-decoration: none; list-style: none; gap: 8px; border-top: 1px solid var(--rule); font-weight: 600; }
+.app .alm-jia-fine > summary::-webkit-details-marker { display: none; }
+.app .alm-jia-fine > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
+.app .alm-jia-fine[open] > summary::after { transform: rotate(90deg); }
+@media (min-width: 681px) { .app .alm-pick > .alm-couple { width: fit-content; max-width: 100%; } }
+/* 今日日期行「看周六 ›」「今天」两颗按钮一灰框一墨框：同一种次按钮 */
+.app .today-nav .today-back { border-color: var(--rule-2); }
+/* 设计复审 g1：手机上「编辑」虚线胶囊独占第二行左边、「全部 ›」在右边，中间一片空：「编辑」改成轻文字，和「全部 ›」并排靠右 */
+@media screen and (min-width: 390px) and (max-width: 520px) {
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { order: 2; flex: none; margin-left: auto; padding-inline: 8px; border: 0; background: none; color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; }
+  html[data-fs='0'] .app .today-hero.is-default-set .more { margin-left: 0; }
+}

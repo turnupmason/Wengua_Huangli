@@ -290,3 +290,24 @@ div.pro-warn p { margin: 0; }
 .pro-cands .pro-why-fold > summary::-webkit-details-marker { display: none; }
 .pro-cands .pro-why-fold > summary::after { content: '›'; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .pro-cands .pro-why-fold[open] > summary::after { transform: rotate(90deg); }
+/* 设计复审 g3：删除另起一行，左缘和卡片内容齐（原来多缩进 12px） */
+.app .pro-page .pro-delete { display: block; margin: 18px 0 0; padding-inline: 0; }
+/* 「按生肖、生年具体看什么 ›」受说明段 46em 限宽，› 停在半截、和下面「这一项怎么挑 ›」不齐：折叠本身不限宽，只限里面的正文 */
+.app .pro-page details.pro-minnan.pro-why { max-width: none; }
+.app .pro-page details.pro-minnan.pro-why > small { max-width: 46em; }
+/* 自己定日期的输入框在电脑上拉满整卡只放一个日期；「再列其余几天」按钮和下面标签挤在一起 */
+@media (min-width: 681px) { .app .pro-page .pro-card input[type='date'] { max-width: 16em; } }
+/* 手机上吸顶的步骤条两侧内缩带圆角，下面内容从两边露出来：吸顶时铺满、底色、下边线 */
+@media (max-width: 680px) and (min-height: 550px) {
+  .app .pro-page .pro-steps { margin-inline: -16px; border-radius: 0; border-inline: 0; background: var(--xuan); box-shadow: 0 1px 0 var(--rule-2); }
+}
+/* 设计复审 g3：新建卡副标题在「安灶、」后折行、右边空一截：两行排匀 */
+.app .pro-start small { text-wrap: balance; }
+.app .pro-page .pro-io .pro-why { text-wrap: pretty; }
+/* 设计复审 g3：两栏候选卡，有「★ 最好」的那张印章行更高，左右两张日期不齐：印章行一样高 */
+.pro-cands li > .seals { min-height: 30px; }
+/* 「再列其余几天候选」和下面「不在候选里？自己定日期」只隔 8px */
+.app .pro-page button.pro-later + .pro-form { margin-top: 16px; }
+/* 同一行两张卡等高时，矮的那张把多出的高度分给各行，日期被往下推：内容靠上，按钮压底 */
+.pro-cands li { align-content: start; grid-template-rows: auto auto 1fr; }
+.pro-cands li > .pro-acts { align-self: end; }

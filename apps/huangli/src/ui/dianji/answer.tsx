@@ -49,13 +49,13 @@ export function Todo({ items: all, title = '可以这样用' }: { items: ReactNo
 }
 
 /** 一列标签＋说明的表：方位、时辰、日子逐行，左边宜／不宜标签。 */
-export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode }[]; caption?: string; className?: string }) {
+export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode; on?: boolean }[]; caption?: string; className?: string }) {
   // 标签列按这张表里最长的标签定宽（只有「吉」「平」一个字时不留一大片空）
   const w = Math.max(...rows.map((r) => r.tag.length), 1);
   return (
     <ul className={`dj-tt${className ? ` ${className}` : ''}`} aria-label={caption} style={{ '--tagw': `${w + 1.4}em` } as CSSProperties}>
       {rows.map((r, i) => (
-        <li key={i}>
+        <li key={i} className={r.on ? 'is-on' : undefined} aria-current={r.on || undefined}>
           <Tag tone={r.tone}>{r.tag}</Tag>
           <span>
             <b>{tidy(r.main)}</b>

@@ -413,7 +413,7 @@ export default function QimingTool() {
                   )}
                   {e && <span>{strokes[i]} 画</span>}
                   {wx && <span>五行属{wx}</span>}
-                  {i >= fu && <span className="qm-yi">{tidy(yi ?? '字义请查字典')}</span>}
+                  {i >= fu && yi && <span className="qm-yi">{tidy(yi)}</span> /* 设计复审 g4：查不到字义不再印「字义请查字典」占位 */}
                 </li>
               );
             })}

@@ -555,13 +555,14 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       </header>
       {/* 小白通读第三轮：先说日课单是什么、分几步做 */}
       <p className="pro-intro">{tidy('结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。')}</p>
+      {/* 设计复审 g3：先问自己家用还是替客户，再列步骤（原来步骤①说「点下面要办的事」，紧接着又说「先选」，次序打架） */}
+      <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
+      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
       <ol className="pro-howto">
         <li>点下面要办的事</li>
         <li>{tidy("每一步从候选日子里挑一天")}</li>
         <li>{tidy("定稿，打印或存成图片")}</li>
       </ol>
-      <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
-      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
       {askType && (
         <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelAsk(); } }}>
@@ -1119,7 +1120,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
               {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
               <p className="pro-why">{tidy('生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。')}</p>
-              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么（点开看）")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
+              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -1346,6 +1347,14 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             </ul>
           </>
         )}
+        {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
+        <button type="button" className="pro-later" onClick={() => {
+          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
+          setExported(true);
+        }}>导出这一份（存到本机）</button>
+        {/* 同「导出全部委托」：说一声已发起下载 */}
+        {exported && <p role="status">{tidy("已发起下载这一份委托。请确认文件已保存。")}</p>}
+        {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
         {askDel ? (
           <div className="pro-delask" role="alert">
             <p>{tidy(["要删除这份委托吗？", c.finals.length ? `已定稿的 ${c.finals.length} 版也会一起删掉。` : '', "删掉后回到委托列表，可以撤销一次。"])}</p>
@@ -1355,13 +1364,6 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : (
           <button type="button" className="pro-delete" onClick={() => setAskDel(true)}>删除这份委托</button>
         )}
-        {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
-        <button type="button" className="pro-later" onClick={() => {
-          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
-          setExported(true);
-        }}>导出这一份（存到本机）</button>
-        {/* 同「导出全部委托」：说一声已发起下载 */}
-        {exported && <p role="status">{tidy("已发起下载这一份委托。请确认文件已保存。")}</p>}
       </section>
     </div>
   );
@@ -1646,7 +1648,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
         {heed.length > 0 && (heed.length > 2 ? heed.map((x, k) => <small key={x} className="c">{tidy([k ? '' : '留意：', k ? '· ' : '', x])}</small>) : <small className="c">{tidy(["留意：", heed.join('；')])}</small>)}
         {cau.minnan.length > 0 && (
           <details className="pro-minnan">
-            <summary>{tidy(["另有 ", cau.minnan.length, " 条闽台通书的说法（点开看）"])}</summary>
+            <summary>{tidy(["另有 ", cau.minnan.length, " 条闽台通书的说法"])}</summary>
             {cau.minnan.map((x) => <small key={x}>{tidy(c.pregnant ? x.replace(/（名目：[^）]*）/, '') : x)}</small>)}
           </details>
         )}
@@ -1747,7 +1749,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
     <section className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
       <h3>{cn}、{it.label}</h3>
       {/* 第六轮 G-05：这一项怎么挑的说明折起来 */}
-      <details className="pro-minnan"><summary>{tidy("这一项怎么挑（点开看）")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
+      <details className="pro-minnan"><summary>{tidy("这一项怎么挑")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
       {/* 装修入伙日课（第四轮裁决 28）、开店、宝宝日课（第五轮裁决 38）：几件事前后隔几个月，各项各自从哪个月起看 */}
       {(c.type === 'zhuangxiu' || c.type === 'kaidian' || c.type === 'baobao') && member && (
         <div className="pro-form">
@@ -1807,7 +1809,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           {/* 第四轮 G-12、G-02：大利月两说只说一次（选日子同） */}
           {it.ruleEvent === 'jiaqu' && daliyue && (
             <details className="pro-minnan">
-              <summary>{tidy("大利月、闽台通书的大忌怎么看（点开看）")}</summary>
+              <summary>{tidy("大利月、闽台通书的大忌怎么看")}</summary>
               <small>{tidy(DALIYUE_NOTE)}</small>
               <small>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；官修《协纪辨方书》不忌，只在每天的「留意」里提一句。")}</small>
             </details>
@@ -1980,7 +1982,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
       {l.lines.filter((x) => !other.has(key(x))).map(([m, x]) => <p key={m + x} className={m === '＋' ? undefined : 'c'}>{tidy([m, " ", x])}</p>)}
       {l.minnan.length > 0 && (
         <details className="pro-minnan">
-          <summary>{tidy(["另有 ", l.minnan.length, " 条闽台通书的说法（点开看）"])}</summary>
+          <summary>{tidy(["另有 ", l.minnan.length, " 条闽台通书的说法"])}</summary>
           {l.minnan.map((x) => <small key={x}>{tidy(x)}</small>)}
         </details>
       )}
@@ -2673,7 +2675,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {(event === 'manyue' || event === 'bairi') ? <span>{banquetLine(data?.hours)}。</span> : inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{xphBack ? `${xphSay(xphBack, win)}。` /* R-YXJ-2D0-009 */ : outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {/* fix16 C1-11：和选日子、分享同一句（banquetLine） */}
-      {(event === 'manyue' || event === 'bairi') && inWin.length > 0 && <details className="pro-minnan"><summary>{tidy('要办剃头、拜神这些仪式的，好时辰（点开看）')}</summary><ul>{inWin.map(item)}</ul></details>}
+      {(event === 'manyue' || event === 'bairi') && inWin.length > 0 && <details className="pro-minnan"><summary>{tidy('要办剃头、拜神这些仪式的，好时辰')}</summary><ul>{inWin.map(item)}</ul></details>}
       {outWin.length > 0 && (
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}
