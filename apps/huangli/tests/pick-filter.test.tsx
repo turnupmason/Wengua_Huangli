@@ -1,7 +1,7 @@
 import { onTestFinished } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
-import { PickView, type PickRoute } from '../src/ui/PickView';
+import { PickView, pickClock, type PickRoute } from '../src/ui/PickView';
 
 function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string, waitForPanel?: (path: string) => Promise<void>, now = '2026-12-12T14:00:00Z') {
   localStorage.clear();
@@ -265,4 +265,20 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
     release();
   }
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1), { timeout: 8000 });
+});
+
+it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期差', () => {
+  localStorage.clear();
+  localStorage.setItem('huangli.where', 'Pacific/Auckland');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date('2027-04-03T11:15:00Z'));
+    expect(pickClock('2027-04-04')).toContain('北京已是4月3日');
+    expect(pickClock('2027-04-03')).not.toContain('北京已是');
+    vi.setSystemTime(new Date('2027-04-03T16:15:00Z'));
+    expect(pickClock('2027-04-04')).not.toContain('北京已是');
+  } finally {
+    vi.useRealTimers();
+    localStorage.clear();
+  }
 });

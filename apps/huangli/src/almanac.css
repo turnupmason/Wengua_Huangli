@@ -595,4 +595,5 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-needkid { margin: 8px 0; }
 .alm-fixed-lead { display: block; margin-bottom: 4px; }
 /* 2026-12-16：分享说明和下面三颗按钮之间留出间距（原来贴在一起） */
-.alm-basis .alm-src + .today-share { margin-top: 10px; }
+.alm-basis .alm-src + .today-share,
+.alm-basis .alm-lock + .today-share { margin-top: 10px; }

@@ -147,6 +147,7 @@ function dayHint(mode: string): Plugin {
             });
             // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
             // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
+            var range = '__PUBLIC_DAYS__'.split(',');
             function loadHint(file, ms, priority) {
               var ctrl = new AbortController(), timer;
               var deadline = new Promise(function (resolve) {
@@ -184,7 +185,11 @@ function dayHint(mode: string): Plugin {
                 var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
                 if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
                   var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
-                  var leaf = loadHint(leafUrl, 3000, 'low').then(function (v) {
+                  // 普通月历优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
+                  var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
+                  var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
+                  var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
+                    if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
                     return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
                   });
                   window.__huangliDay = { date: day, url: leafUrl, snapshot: false, data: leaf };
@@ -200,7 +205,6 @@ function dayHint(mode: string): Plugin {
             if (!d) d = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
             if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d) || d < '${MIN_DAY}' || d > '${MAX_DAY}' || new Date(d).toISOString().slice(0,10) !== d) return;
             var url = '${api}/api/almanac/day?d=' + d + '&rules=${encodeURIComponent(RULESET_TAG)}';
-            var range = '__PUBLIC_DAYS__'.split(',');
             var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
             var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
             var data = loadHint(target, 4500);

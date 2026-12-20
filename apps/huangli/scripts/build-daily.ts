@@ -68,7 +68,11 @@ const rows = leaves.map((leaf, i) => {
 const id = hash.digest('hex').slice(0, 16);
 const dir = 'dist/daily/' + id;
 mkdirSync(dir, { recursive: true });
-for (const { date, json } of rows) writeFileSync(dir + '/' + date + '.json', json);
+for (const [i, { date, json }] of rows.entries()) {
+  writeFileSync(dir + '/' + date + '.json', json);
+  // 月历只需要公开撕页。与完整日签共用内容指纹，避免为宜忌下载多个地区的时辰和常看。
+  writeFileSync(dir + '/leaf-' + date + '.json', JSON.stringify({ rules: RULESET_TAG, leaf: leaves[i] }));
+}
 // 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
 const months: Record<string, string> = {};
 // 将本月和下月的公开日期格随官网入口交付。月末跨时区或翻到下月都不必另等网络。
@@ -89,11 +93,15 @@ const sw = readFileSync('dist/sw.js', 'utf8');
 // 入口 HTML 到达之前就可利用响应头开始下载主模块。相对地址兼容官网前缀和独立预览。
 // 只提示内容寻址的入口，不在请求头里猜测用户将打开哪个频道。
 const main = /<script type="module" crossorigin src="(\.\/assets\/index-[\w-]+\.js)"/.exec(html)?.[1];
-if (!main) throw Error('官网入口缺少主模块');
+const react = /<link rel="modulepreload" crossorigin href="(\.\/assets\/react-[\w-]+\.js)"/.exec(html)?.[1];
+const style = /<link rel="stylesheet" crossorigin href="(\.\/assets\/index-[\w-]+\.css)"/.exec(html)?.[1];
+if (!main || !react || !style) throw Error('官网入口缺少主模块、React 或主样式');
+const preload = [main, react, style].map(file =>
+  '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous').join(', ');
 const hints = '\n# Entry preload\n';
 const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
 writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
-  path + '\n  Link: <' + main + '>; rel=preload; as=script; crossorigin=anonymous\n').join('\n'));
+  path + '\n  Link: ' + preload + '\n').join('\n'));
 if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || !html.includes('__INITIAL_MONTHS__')) throw Error('官网入口缺少日期清单');
 writeFileSync('dist/index.html', html
   .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))

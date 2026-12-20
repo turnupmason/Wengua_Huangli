@@ -71,7 +71,11 @@ export function fxRegion(langs: readonly string[], tz?: string): string | null {
   if (byTz) return byTz;
   for (const t of langs) {
     try {
-      const r = new Intl.Locale(t).maximize().region;
+      // 常见语言标签已经写明地区，跳过首屏加载可能子标签表。别名和扩展仍由 Intl 规范化。
+      const tag = /^[a-z]{2,3}(?:-[a-z]{4})?-([a-z]{2})$/i.exec(t)?.[1].toUpperCase();
+      if (tag && FX[tag]) return tag;
+      const locale = new Intl.Locale(t);
+      const r = locale.region ?? locale.maximize().region;
       if (r && FX[r]) return r;
     } catch {
       /* 认不出的语言标签跳过 */

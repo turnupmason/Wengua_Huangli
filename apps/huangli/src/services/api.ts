@@ -238,7 +238,7 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
     const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
-    // HTML 已经请求过同一接口时，只补一次。静态快照是另一资源，不消耗接口重试次数。
+    // 入口预取过单日宜忌（精简文件或接口）时，只补一次。今日的完整快照仍按原逻辑回退。
     const triedDay = !!early && !early.snapshot;
     if (triedDay && firstDay === early) firstDay = undefined;
     const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
