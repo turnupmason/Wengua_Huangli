@@ -334,11 +334,25 @@ const DROP: [RegExp, To][] = [
     return t;
   }],
 ];
+// 时辰、宜忌和依据会反复处理相同的短句。页面内共享纯文字结果，逐条淘汰，避免整批失效。
+// 不缓存 React 节点、长段落或页面特有的缩写函数。
+const shortLines = new Map<string, string>();
 /** 只删内部话、不动标点（tidy 也用：页面上的整句都过一遍）。 */
-export function sayLite(s: string): string { let t = s; for (const [re, to] of DROP) t = t.replace(re, to as string); return t; }
-export function say(s: string): string {
+export function sayLite(s: string): string {
+  if (!s) return s;
+  const cacheable = typeof window !== 'undefined' && s.length <= 128;
+  const hit = cacheable ? shortLines.get(s) : undefined;
+  if (hit !== undefined) return hit;
   let t = s;
   for (const [re, to] of DROP) t = t.replace(re, to as string);
+  if (cacheable) {
+    if (shortLines.size >= 192) shortLines.delete(shortLines.keys().next().value!);
+    shortLines.set(s, t);
+  }
+  return t;
+}
+export function say(s: string): string {
+  const t = sayLite(s);
   return noJuan(oneVoice(t)).replace(/；{2,}/g, '；').replace(/^[；，]|[；，]$/g, '');
 }
 /** reg9 S1（D-0036 第 12 条）：卷数只留在「出处」「其他依据（原话）」折叠里；折叠外说人话的句子（say）只留书名，如「（推法据《协纪辨方书》卷六）」→「（推法据《协纪辨方书》）」。 */

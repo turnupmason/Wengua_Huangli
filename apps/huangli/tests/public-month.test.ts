@@ -175,3 +175,29 @@ it('会员月历、全年、依据和家庭日签正文挂起，释放后能重�
     }
   } finally { vi.useRealTimers(); }
 });
+
+it('本月随入口到达，首帧和正式读取复用同一份已核对的日期格，断网也能翻到下月', async () => {
+  const files = ['2032-01', '2032-02'].map(month => ({ month, rules: RULESET_TAG, cells: monthCells(month) }));
+  vi.stubGlobal('__huangliInitialMonths', Object.fromEntries(files.map(file => [file.month, file])));
+  const network = vi.fn();
+  vi.stubGlobal('fetch', network);
+  for (const { month, cells } of files) {
+    expect(peekMonth(month)).toBe(cells);
+    expect(await fetchMonth(month)).toBe(cells);
+  }
+  expect(network).not.toHaveBeenCalled();
+});
+
+it.each(['2032-03', '2032-04', '2032-05'])('入口月历 %s 规则过期、错月或缺天时回退静态文件', async month => {
+  const file = { month, rules: RULESET_TAG, cells: monthCells(month) };
+  const bad = month === '2032-03' ? { ...file, rules: 'old' } : month === '2032-04'
+    ? { ...file, month: '2032-05' } : { ...file, cells: file.cells.slice(1) };
+  vi.stubGlobal('__huangliInitialMonths', { [month]: bad });
+  vi.stubGlobal('__huangliMonthFiles', { [month]: 'month.json' });
+  const network = vi.fn().mockResolvedValue(Response.json(file));
+  vi.stubGlobal('fetch', network);
+  expect(peekMonth(month)).toBeNull();
+  expect(await fetchMonth(month)).toEqual(file.cells);
+  expect(network).toHaveBeenCalledTimes(1);
+  expect(network.mock.calls[0][0]).toBe('month.json');
+});

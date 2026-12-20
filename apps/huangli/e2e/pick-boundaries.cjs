@@ -82,7 +82,9 @@ async function exercise(engine) {
     }
     await q.locator('.alm-cell[aria-current="date"]').waitFor();
     assert.equal(seen.filter(u => u.includes('/PickView-')).length, 1);
-    assert.equal(seen.filter(u => /\/assets\/month-.*json$|\/api\/almanac\/month$/.test(u)).length, 1);
+    const inline = await q.locator('.alm-cell[aria-current="date"]').evaluate(cell =>
+      !!window.__huangliInitialMonths?.[cell.dataset.date.slice(0, 7)]);
+    assert.equal(seen.filter(u => /\/assets\/month-.*json$|\/api\/almanac\/month$/.test(u)).length, Number(!inline));
     await q.goBack();
     await q.locator('.leaf-yiji').waitFor();
     assert(q.url().includes('2027-01-05'));

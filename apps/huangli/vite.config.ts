@@ -121,10 +121,12 @@ function dayHint(mode: string): Plugin {
         (function () {
           try {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
-            if (navigator.onLine === false) return;
             var path = location.hash.split('?')[0];
+            var plainPick = location.hash === '#/pick';
+            if (!path || path === '#/today' || plainPick) window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+            if (navigator.onLine === false) return;
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
-            if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
+            if (plainPick || (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d'))) {
               files = files.concat('__DETAIL_MODULES__');
             }
             if (path === '#/pick') {
@@ -138,6 +140,8 @@ function dayHint(mode: string): Plugin {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
+              // 普通月历的依据在折叠线下。提前下载，主入口和月历脚本仍优先。
+              if (plainPick && file.indexOf('/DayDetail-') >= 0) link.fetchPriority = 'low';
               link.href = file;
               document.head.appendChild(link);
             });
@@ -165,7 +169,7 @@ function dayHint(mode: string): Plugin {
               var cached;
               try { cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}'); }
               catch (_) { /* 本机月历记录损坏时仍预取本月 */ }
-              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(plainPick && window.__huangliInitialMonths[m]) && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
                 var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
                 monthHint.data.then(function (x) { monthHint.value = x; });
               }

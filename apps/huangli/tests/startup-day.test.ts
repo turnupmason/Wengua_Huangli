@@ -146,3 +146,13 @@ it('日签预请求与接口共用两次机会，超时后手动重试重新获�
     expect(network).toHaveBeenCalledTimes(3);
   } finally { vi.useRealTimers(); }
 });
+
+it('日签缓存为合法 JSON 的 null 时，仍可读取并重新写入', async () => {
+  const date = '2031-07-18';
+  localStorage.setItem('huangli.days.v2', 'null');
+  const network = vi.fn().mockResolvedValue(Response.json({ date }));
+  vi.stubGlobal('fetch', network);
+  expect(await fetchLeaf(date)).toEqual({ date });
+  expect(network).toHaveBeenCalledTimes(1);
+  expect(localStorage.getItem('huangli.days.v2')).toContain(date);
+});

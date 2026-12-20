@@ -152,7 +152,8 @@ const ZILIAO_V = 14; // 11：加纳音、吉神凶神、节俗（第三轮 H-05�
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {
-    return JSON.parse(localStorage.getItem(key) || '{}') as Record<string, T>;
+    const data = JSON.parse(localStorage.getItem(key) || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   } catch {
     return {};
   }
@@ -445,6 +446,7 @@ const MONTH_KEY = 'huangli.month.v1';
 type PublicMonth = { month: string; rules: string; cells: AlmanacCellData[] };
 const monthBoot = () => globalThis as {
   __huangliMonthFiles?: Record<string, string>;
+  __huangliInitialMonths?: Record<string, PublicMonth>;
   __huangliMonth?: { month: string; data: Promise<PublicMonth | null>; value?: PublicMonth | null };
 };
 
@@ -463,6 +465,10 @@ function checkedCells(month: string, cells: AlmanacCellData[] | undefined) {
 function readPublicMonth(month: string, result?: PublicMonth | null) {
   return result?.rules === RULESET_TAG && result.month === month ? checkedCells(month, result.cells) : null;
 }
+// 入口自带的日期格和独立月历文件共用规则、日期和完整性校验。过期或残缺仍走常规读取。
+function initialMonth(month: string) {
+  return readPublicMonth(month, monthBoot().__huangliInitialMonths?.[month]);
+}
 function storedMonth(month: string) {
   return checkedCells(month, kept<AlmanacCellData[]>(MONTH_KEY)?.[ruleKey(month)]);
 }
@@ -471,7 +477,7 @@ export function peekMonth(month: string) {
   const ready = readyPublic<AlmanacCellData[]>(`month:${month}`);
   if (ready) return ready;
   const early = monthBoot().__huangliMonth;
-  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
+  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? initialMonth(month) ?? storedMonth(month);
 }
 async function publicMonth(month: string) {
   const boot = monthBoot();
@@ -517,7 +523,7 @@ async function monthFromServer(month: string) {
 }
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
-    const hit = storedMonth(month);
+    const hit = initialMonth(month) ?? storedMonth(month);
     if (hit) return hit;
     const cells = await publicMonth(month) ?? await monthFromServer(month);
     keep(MONTH_KEY, ruleKey(month), cells, 6);

@@ -258,10 +258,13 @@ export function App() {
     let t: number | undefined;
     const cancel = afterFirstView(() => {
       const delay = backgroundDelay(1500);
-      if (delay !== null) t = window.setTimeout(DianjiView.preload, delay);
+      if (delay !== null) t = window.setTimeout(() => {
+        if (!document.hidden && navigator.onLine !== false) void DianjiView.preload();
+      }, delay);
     });
+    // 用户已切页时重新计时，避免典籍和农历推算脚本在月历首帧执行。
     return () => { cancel(); window.clearTimeout(t); };
-  }, []);
+  }, [nav]);
   const closeAccount = () => {
     setSheet(null);
     setStill(false);
