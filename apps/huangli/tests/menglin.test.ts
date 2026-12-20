@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { gandeOn, matchGande, matchMenglin, mlHitKeys, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
+import { gandeOn, matchGande, matchMenglin, mlHitKeys, zhunStop, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
 
 // 虚构的小数据，只测匹配规则
 const mini = [
@@ -36,6 +36,12 @@ describe('zhunVerdict', () => {
   it('神灵所告：记下来等印证', () => expect(zhunVerdict([c('shen'), c('yes')])).toContain('印证'));
   it('身体引起', () => expect(zhunVerdict([c('body'), c('yes')])).toContain('身体'));
   it('只勾可占的', () => expect(zhunVerdict([c('yes')])).toContain('照书上的条目'));
+  it('不占、身体引起的就不解；可占、神灵所告照常解', () => {
+    expect(zhunStop([c('yes'), c('no')])).toBe(true);
+    expect(zhunStop([c('body')])).toBe(true);
+    expect(zhunStop([c('yes'), c('shen')])).toBe(false);
+    expect(zhunStop([])).toBe(false);
+  });
 });
 
 describe('甘德图：按时令、日干支', () => {

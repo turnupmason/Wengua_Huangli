@@ -237,6 +237,8 @@
 .dj-md li.dj-sub { list-style: '– '; margin-left: 1.2em; }
 .dj-tool .pro-form > label { min-width: 0; }
 .dj-tool select, .dj-tool input { width: 100%; min-width: 0; max-width: 100%; }
+/* 勾选框、单选框不撑满整行，否则字被挤到右边一窄条（解梦「准不准」自查） */
+.dj-tool input[type="checkbox"], .dj-tool input[type="radio"] { width: auto; }
 .dj-tool .pro-check input { width: 20px; }
 .dj-by { font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-books .dj-by { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
