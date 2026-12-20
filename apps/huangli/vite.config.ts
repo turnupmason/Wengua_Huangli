@@ -122,8 +122,8 @@ function dayHint(mode: string): Plugin {
           try {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             var path = location.hash.split('?')[0];
-            var plainPick = location.hash === '#/pick';
-            if (!path || path === '#/today' || plainPick) window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+            // 普通月历、专题和指定日期共用同一份公开日期格。
+            if (!path || path === '#/today' || path === '#/pick') window.__huangliInitialMonths = '__INITIAL_MONTHS__';
             if (navigator.onLine === false) return;
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
@@ -166,12 +166,14 @@ function dayHint(mode: string): Plugin {
                 var local = new Date();
                 m = local.getFullYear() + '-' + String(local.getMonth()+1).padStart(2,'0');
               }
-              var cached;
-              try { cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}'); }
-              catch (_) { /* 本机月历记录损坏时仍预取本月 */ }
-              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(plainPick && window.__huangliInitialMonths[m]) && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
-                var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
-                monthHint.data.then(function (x) { monthHint.value = x; });
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !window.__huangliInitialMonths[m]) {
+                var cached;
+                try { cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}'); }
+                catch (_) { /* 本机月历记录损坏时仍预取目标月 */ }
+                if (!(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
+                  var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
+                  monthHint.data.then(function (x) { monthHint.value = x; });
+                }
               }
               // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
               // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
@@ -219,6 +221,12 @@ const bootStyles: Plugin = {
     order: 'post',
     handler(html) {
       const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
+      // 先让浏览器发现入口和 React。模块仍延后到文档解析完毕才执行。
+      const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
+      if (modules && html.includes('<meta charset="UTF-8" />')) {
+        for (const tag of modules) html = html.replace(tag, '');
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + modules.join('\n    '));
+      }
       if (!style) return html;
       return html.replace(style, '').replace('</body>', style + '\n  </body>');
     },

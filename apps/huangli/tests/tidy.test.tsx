@@ -75,3 +75,15 @@ it('书名前的开括号、后面的标点跟书名一起不拆（不出行尾�
   expect(nw).toContain('（《罗经解定》');
   expect(container.textContent).toBe('另按朝向，亥方忌水流走（《罗经解定》「向忌去、山忌来」）。');
 });
+
+it.each([
+  ['关于「搬家」，先看这几句', '这几句'],
+  ['搬家的日子，不用重新选。', '重新选。'],
+  ['正在找这个月的候选日…', '候选日…'],
+  ['择日是传统民俗，只供参考。', '供参考。'],
+  ['选合适的日子最好', '日子最好'],
+])('专题固定说明保留整词和标点 %s', (text, tail) => {
+  const p = html(text);
+  expect(p.textContent).toBe(text);
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)?.textContent).toBe(tail);
+});

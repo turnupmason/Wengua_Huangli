@@ -86,6 +86,14 @@ for (let shift = -2; shift <= 10; shift++) {
 }
 const html = readFileSync('dist/index.html', 'utf8');
 const sw = readFileSync('dist/sw.js', 'utf8');
+// 入口 HTML 到达之前就可利用响应头开始下载主模块。相对地址兼容官网前缀和独立预览。
+// 只提示内容寻址的入口，不在请求头里猜测用户将打开哪个频道。
+const main = /<script type="module" crossorigin src="(\.\/assets\/index-[\w-]+\.js)"/.exec(html)?.[1];
+if (!main) throw Error('官网入口缺少主模块');
+const hints = '\n# Entry preload\n';
+const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
+writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
+  path + '\n  Link: <' + main + '>; rel=preload; as=script; crossorigin=anonymous\n').join('\n'));
 if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || !html.includes('__INITIAL_MONTHS__')) throw Error('官网入口缺少日期清单');
 writeFileSync('dist/index.html', html
   .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))

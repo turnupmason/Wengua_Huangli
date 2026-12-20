@@ -82,12 +82,20 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   return <span className="tw">{out}</span>;
 }
 
-const SEG = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
-// 只存词界附近至多六个字符的偏移，位置随上下文变化时重新分词。
-const boundaries = new Map<string, number>();
+// 固定说明反复出现在不同专题。预存其词界，让首屏不必为了几句相同的话加载中文词典。
+// 键仍是「切点:左四字右两字」，值为切点向左回退的字数。文案变动或未命中走原生分词。
+const boundaries = new Map<string, number>([
+  ['4:」，先看这几', 0], ['4:依据哪几部古', 0], ['4:民俗，只供参', 0],
+  ['4:子，不用重新', 0], ['4:这个月的候选', 0], ['4:合适的日子最', 1],
+  ['4:能和这里不一', 0], ['4:不算这天的好', 0], ['4:闽台通书另有', 0],
+  ['4:些月份就不用', 0], ['4:朝南）就是子', 1], ['4:，当天留意即', 1],
+  ['4:日子和过世的', 1], ['4:同房受孕的日', 0], ['4:也可以照常出', 1],
+  ['4:排这一天的宜', 0], ['4:在打开当日详', 1], ['4:，再帮你挑时', 0],
+]);
+let segmenter: Intl.Segmenter | undefined;
 /** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */
 function wordStart(toks: string[], i: number, cacheable: boolean): number {
-  if (!SEG || i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
+  if (i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
   const from = Math.max(0, i - 4);
   const text = toks.slice(from, i + 2).join('');
   const at = toks.slice(from, i).join('').length;
@@ -95,7 +103,9 @@ function wordStart(toks: string[], i: number, cacheable: boolean): number {
   let offset = boundaries.get(key);
   if (offset === undefined) {
     offset = 0;
-    for (const sg of SEG.segment(text)) {
+    if (typeof Intl === 'undefined' || !Intl.Segmenter) return i;
+    segmenter ??= new Intl.Segmenter('zh', { granularity: 'word' });
+    for (const sg of segmenter.segment(text)) {
       if (sg.index >= at) break;
       if (sg.index + sg.segment.length > at && sg.isWordLike) {
         offset = Math.min(at - sg.index, 3);

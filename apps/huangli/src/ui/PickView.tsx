@@ -197,18 +197,33 @@ function FirstDetail({ defer, date, children }: { defer: boolean; date: string; 
 // 只移动横向滚动条，避免 scrollIntoView 顺带把整页从月历拉到页底。
 function revealHoliday(button: HTMLButtonElement | null) {
   const bar = button?.parentElement;
-  if (!button || !bar || typeof ResizeObserver === 'undefined') return;
-  const observer = new ResizeObserver(() => {
+  if (!button || !bar) return;
+  let timer: number;
+  const reveal = () => {
+    if (!bar.clientWidth || !button.isConnected) return;
+    window.clearTimeout(timer);
     if (bar.scrollWidth <= bar.clientWidth) return;
     const box = bar.getBoundingClientRect();
     const active = button.getBoundingClientRect();
     const left = active.left - box.left - 16;
     const right = active.right - box.right + 24;
     if (left < 0 || right > 0) bar.scrollLeft += left < 0 ? left : right;
-  });
-  observer.observe(bar);
-  observer.observe(button);
-  return () => observer.disconnect();
+  };
+  // WebKit 有时没有首次尺寸通知。把兜底留到首帧后，正常收到通知就取消。
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(reveal, 150);
+  };
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
+  observer?.observe(bar);
+  observer?.observe(button);
+  schedule();
+  window.addEventListener('resize', schedule);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('resize', schedule);
+    observer?.disconnect();
+  };
 }
 
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */

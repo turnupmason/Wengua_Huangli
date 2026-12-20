@@ -30,13 +30,16 @@ async function check(b, route) {
       return orig(input, init);
     };
   });
-  await p.goto(base.href + '#/' + route, { waitUntil: 'domcontentloaded' });
+  const target = route === 'topic' ? 'pick?e=banjia&m=' + months[0] : route === 'dated'
+    ? 'pick?e=jiaqu&m=' + months[0] + '&d=' + months[0] + '-18' : route;
+  await p.goto(base.href + '#/' + target, { waitUntil: 'domcontentloaded' });
   if (route === 'today') {
     await p.locator('.today-hours').first().waitFor();
     await p.locator('a[href="#/pick"]:visible').last().press('Enter');
   }
   await p.locator('.alm-grid .alm-cell[aria-current="date"]').waitFor();
-  await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+  if (route === 'dated') await p.locator('.alm-cell[aria-pressed=true][data-date="' + months[0] + '-18"]').waitFor();
+  if (route !== 'topic') await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
   assert.deepEqual(await p.evaluate(() => window.__huangliInitialMonths), expected);
   if (route === 'pick') {
     // 此页固定了时钟，Resource Timing 在模拟时钟下可能为空。冷开时序另见 pick-priority。
@@ -59,7 +62,7 @@ async function check(b, route) {
 (async () => {
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
-    try { for (const route of ['pick', 'today']) await check(b, route); }
+    try { for (const route of ['pick', 'today', 'topic', 'dated']) await check(b, route); }
     finally { await b.close(); }
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });
