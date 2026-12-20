@@ -392,6 +392,14 @@ function depthAt(t: string, off: number): number {
 // 时辰、宜忌和依据会反复处理相同的短句。页面内共享纯文字结果，逐条淘汰，避免整批失效。
 // 不缓存 React 节点、长段落或页面特有的缩写函数。
 const shortLines = new Map<string, string>();
+// 每段首屏文字原本都要尝试数百次替换。只跳过确定不含必需字串的规则。
+// 有分支或忽略大小写时不做推断，量词可能让最后一个字可选。每步检查替换后的新文本。
+const replacements = DROP.map(([re, to]) => {
+  const source = re.source;
+  let prefix = re.flags === 'g' && !source.includes('|') ? /^[一-鿿，。、：；「」《》（）！？]+/.exec(source)?.[0] : undefined;
+  if (prefix && /[?*{]/.test(source.charAt(prefix.length))) prefix = prefix.slice(0, -1);
+  return { re, to, prefix };
+});
 /** 只删内部话、不动标点（tidy 也用：页面上的整句都过一遍）。 */
 export function sayLite(s: string): string {
   if (!s) return s;
@@ -399,7 +407,9 @@ export function sayLite(s: string): string {
   const hit = cacheable ? shortLines.get(s) : undefined;
   if (hit !== undefined) return hit;
   let t = s;
-  for (const [re, to] of DROP) t = t.replace(re, to as string);
+  for (const { re, to, prefix } of replacements) {
+    if (!prefix || t.includes(prefix)) t = t.replace(re, to as string);
+  }
   t = oneParen(t);
   if (cacheable) {
     if (shortLines.size >= 192) shortLines.delete(shortLines.keys().next().value!);

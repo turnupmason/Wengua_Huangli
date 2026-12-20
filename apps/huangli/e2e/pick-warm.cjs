@@ -17,7 +17,7 @@ async function test(engine) {
       const requests = [];
       p.on('request', r => requests.push(new URL(r.url()).pathname));
       await p.addInitScript(type => Object.defineProperty(navigator, 'connection', {
-        configurable: true, value: { saveData: type === 'saveData', effectiveType: type },
+        configurable: true, value: { saveData: type === 'saveData', effectiveType: type, downlink: /2g$/.test(type) ? 0.08 : 2 },
       }), net);
       // 有意暂扣今天的公开日签，在首屏还没准备好时不准预取选日脚本或下一个月。
       let release;

@@ -58,7 +58,7 @@ async function exercise(engine) {
     // 4G 首屏顺序与自动预载由 pick-warm 单独检查。
     const q = await b.newPage(opts);
     await q.addInitScript(() => Object.defineProperty(navigator, 'connection', {
-      configurable: true, value: { effectiveType: '2g', saveData: false },
+      configurable: true, value: { effectiveType: '2g', downlink: 0.08, saveData: false },
     }));
     q.on('pageerror', e => errors.push(e.message));
     const seen = [];

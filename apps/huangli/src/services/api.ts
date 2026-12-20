@@ -7,6 +7,7 @@
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
 import { backgroundDelay } from './startup';
+import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '../domain/holidayTables';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
@@ -221,9 +222,14 @@ function forRegion(x: PublicDay | null, zone: string | null, offset: number) {
   const r = { ...x, ...patch };
   return validRegion(r, x.date) ? r : null;
 }
-export function peekHoliday(date: string, region: string) {
+export function peekHoliday(date: string, region: HolidayRegion) {
   const line = peekDay(date)?.holidays?.[region];
-  return typeof line === 'string' ? line : undefined;
+  if (typeof line === 'string') return line;
+  // 今日与月历共享已公布的安排。仅未公布且需要农历推算时，才让今日页取完整计算库。
+  // 空串表示已核对、这天没有假日。undefined 表示还需查询。
+  if ((region === 'cn' || region === 'hk') && isGuessYear(Number(date.slice(0, 4)), region)) return undefined;
+  const h = publishedHoliday(date, region);
+  return h ? holidayLine(h, region) : '';
 }
 export function peekTerms(date: string) {
   const t = peekDay(date)?.terms;

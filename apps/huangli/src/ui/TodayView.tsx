@@ -13,7 +13,7 @@ import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
-import { firstViewReady } from '../services/startup';
+import { firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
 import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
@@ -328,7 +328,7 @@ function scrollToAsk() {
 }
 /** onDate：翻日记进浏览器历史，按返回键能退回前一天（AI 用户 u5）。bad：地址里不能查的日期。 */
 /** onPick 带上正在看的那天（第五轮 H-26：翻到明天再点「理发」，跳去的是今天）。 */
-export function TodayView({ date: initial, onDate, onPick, preparePick, member = false, free = false, bad }: { preparePick?: () => void; date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
+export function TodayView({ date: initial, onDate, onPick, preparePick, member = false, free = false, bad }: { preparePick?: (moduleOnly?: boolean) => void; date: string; onDate: (d: string) => void; onPick: (e: EventId, date?: string) => void; member?: boolean; free?: boolean; bad?: string }) {
   const today = ymd(new Date());
   const [date, setDate] = useState(initial);
   const [direction, setDirection] = useState<'next' | 'prev'>();
@@ -417,10 +417,36 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 读完当日日签才准备选日历。切页、断网、省流量和后台标签都不抢下载。
   useEffect(() => {
     if (!ready || !preparePick) return;
-    // 当前日签与时辰都已挂载。直接排入下载，避免排到邻近日签和离线预存之后。
-    const net = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
-    if (!document.hidden && !/^(slow-)?2g$/.test(net?.effectiveType ?? '')) preparePick();
-  }, [ready, preparePick]);
+    // 今日页可能在后台加载完成。回到前台或重新联网时，再按当前网络决定是否准备选日历。
+    let timer: number | undefined;
+    let started = false;
+    const warm = () => {
+      window.clearTimeout(timer);
+      if (started || document.hidden || navigator.onLine === false) return;
+      const net = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+      if (net?.saveData) return;
+      if (!/^(slow-)?2g$/.test(net?.effectiveType ?? '')) {
+        started = true;
+        preparePick();
+        return;
+      }
+      // 网络等级有时滞后。只在本次入口实际下载很快、页面已稳定时补取模块，绝不预取日期。
+      if (!fastEntryTransfer()) return;
+      timer = window.setTimeout(() => {
+        if (document.hidden || document.fonts?.status === 'loading' || !fastEntryTransfer()) return;
+        started = true;
+        preparePick(true);
+      }, 650);
+    };
+    warm();
+    document.addEventListener('visibilitychange', warm);
+    window.addEventListener('online', warm);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', warm);
+      window.removeEventListener('online', warm);
+    };
+  }, [ready, preparePick, date]);
   const holidayText = region ? peekHoliday(date, region) : undefined;
   const holMod = useRemote(region && holidayText === undefined && (ready || !!zr.error) ? 'holidays' : null, () => import('../domain/holidays')).data;
   const hol = holMod && region ? holMod.holidayOf(date, region) : null;

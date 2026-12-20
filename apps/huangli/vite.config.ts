@@ -117,26 +117,17 @@ function dayHint(mode: string): Plugin {
     apply: 'build',
     transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
-      return [{ tag: 'script', injectTo: 'head', children: `
+      // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
+      const pageHint = `
         (function () {
           try {
-            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
-            var path = location.hash.split('?')[0];
-            // 普通月历、专题和指定日期共用同一份公开日期格。
-            if (!path || path === '#/today' || path === '#/pick') window.__huangliInitialMonths = '__INITIAL_MONTHS__';
             if (navigator.onLine === false) return;
+            var path = location.hash.split('?')[0];
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
-            if (path === '#/pick') {
-              try {
-                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
-                  files = files.concat('__JIA_MODULES__');
-                }
-              } catch (_) { /* 存储不可用仍预载日历 */ }
-            }
-            files.forEach(function (file) {
+            function preload(file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
@@ -144,7 +135,28 @@ function dayHint(mode: string): Plugin {
               link.dataset.pageHint = '1';
               link.href = file;
               document.head.appendChild(link);
-            });
+            }
+            // 先发出月历请求，读取家庭资料的同步操作可能等待浏览器存储进程。
+            files.forEach(preload);
+            if (path === '#/pick') {
+              try {
+                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
+                  '__JIA_MODULES__'.forEach(preload);
+                }
+              } catch (_) { /* 存储不可用仍预载日历 */ }
+            }
+          } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
+        })();`;
+      return {
+        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
+        tags: [{ tag: 'script', injectTo: 'head', children: `
+        (function () {
+          try {
+            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
+            var path = location.hash.split('?')[0];
+            // 普通月历、专题和指定日期共用同一份公开日期格。
+            if (!path || path === '#/today' || path === '#/pick') window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+            if (navigator.onLine === false) return;
             // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
             // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
             var range = '__PUBLIC_DAYS__'.split(',');
@@ -212,7 +224,8 @@ function dayHint(mode: string): Plugin {
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
-        })();` }];
+        })();` }],
+      };
     },
   };
 }

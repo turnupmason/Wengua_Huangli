@@ -98,6 +98,12 @@ const style = /<link rel="stylesheet" crossorigin href="(\.\/assets\/index-[\w-]
 if (!main || !react || !style) throw Error('官网入口缺少主模块、React 或主样式');
 const preload = [main, react, style].map(file =>
   '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous').join(', ');
+// 只有在选日链接上明确停留才准备首屏。直接复用本次构建的入口清单，不能猜测旧文件名。
+const pick = /"(\.\/assets\/PickView-[\w-]+\.js)"/.exec(html)?.[1];
+if (!pick) throw Error('官网入口缺少选日模块');
+const assets = [main, react, style, pick].map(file => '/huangli/app/' + file.slice(2));
+writeFileSync('dist/pick-intent.js', readFileSync('scripts/pick-intent.js', 'utf8')
+  .replace("'__PICK_ASSETS__'", JSON.stringify(assets)));
 const hints = '\n# Entry preload\n';
 const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
 writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
