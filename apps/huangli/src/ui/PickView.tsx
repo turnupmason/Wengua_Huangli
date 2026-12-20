@@ -2355,7 +2355,8 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
     // 第八轮 X2-3（w7）：不是交节日、白天一个能用的都没有的，只说白天没有、哪一段才有，钟点见下面时辰（原来页顶、这里、时辰区三处都列钟点）
     .replace(/^只有([^：]+)能用：这件事一般在 (.+?)办，这段时间里没有能用的时辰$/, (_x, ps: string, span: string) => `${span}没有好时辰，${[...new Set(ps.split('、').map((s) => s.split(' ')[0]))].join('、')}才有（钟点见下面的时辰）`), date) : '';
   // 第五轮 A-14、A-49：靠「我家」升了一等的，第一行就说，免得「有两部书不太赞成」推不出次吉
-  const steps = j?.zonghe ? tierTrace(j, { single: jia.single, owners, jiaWord }).steps : [];
+  const trace = j?.zonghe ? tierTrace(j, { single: jia.single, owners, jiaWord }) : null;
+  const steps = trace?.steps ?? [];
   const upped = steps.some((x) => /，升一等成/.test(x));
   // 第六轮 A-08：降了几等照逐条数（u3：列了两条降一等，页头却说「一处不合」）
   const downs = steps.filter((x) => /，降一等成/.test(x)).length;
@@ -2367,7 +2368,10 @@ function DayDetail({ topSaid, shangma, date, event, previewTier, couple, zhu, me
   const upBy = upWhat ? `${upWhat}，` : `和${jiaWord ?? '你家'}很合，`;
   // 2026-12-18 第八遍细读：「又有一处不利」写明是哪一处，不说「两相抵消」这类算账的话
   const downWhat = downs2 === 1 ? (steps.find((x) => /，降一等成/.test(x) && !(/^逢/.test(x) && /往亡|归忌/.test(x))) ?? '').replace(/^和[^：]{1,12}的配合：/, '').replace(/，降一等成「[^」]+」$/, '').replace(/^这天/, '') : '';
-  const upNote = upped ? `${upBy}${downs2 ? (downWhat ? `本来更好，但这天${downWhat}，好坏相抵` : `本来更好，但另有${CN_NUM[downs2]}处不利`) : '所以更好'}` : undefined;
+  // 第九轮 D5（z7-B2，修3 改）：降的那一等在不看家里时就已算进（不看家里是「平」、结果「次吉」），不说「好坏相抵」；真回到原来那一等才说相抵（同 share.ts）
+  const v0 = trace?.exact && j?.zonghe?.xz ? tierTrace({ ...j, zonghe: { ...j.zonghe, xz: undefined } }).final : '';
+  const evened = !v0 || v0 === trace?.final;
+  const upNote = upped ? `${upBy}${downs2 ? (downWhat ? `本来更好，但这天${downWhat}，${evened ? '好坏相抵' : '还是更好一些'}` : `本来更好，但另有${CN_NUM[downs2]}处不利`) : '所以更好'}` : undefined;
   // 第六轮 A-08（k4）：不宜的日子不止一条原因（往亡又冲家里人）时，第一行把升降都说出来，推得出最后的等级
   const whyAll = steps.length > 1 && steps.every((x) => /(升|降)一等成「|最多只算「/.test(x)) ? steps.map((x) => x.replace(/，所以最多只算「(.+?)」$/, '，最多只算「$1」')).join('；') : '';
   // 结论那一句（下面「为什么」和它说的一样时就不再折叠一遍）

@@ -210,7 +210,8 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
 
 describe('D-01 setWho 不变（今日「按「爸妈家」另算」照旧）', () => {
   it('家庭套写套名，一个人写称呼或你', () => {
-    expect(setWho({ name: '爸妈家' })).toBe('「爸妈家」');
+    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5（x13-R2、v14-T2）：套名不带引号进句子；自己那套叫「你家」
+    expect(setWho({ name: '我们家' })).toBe('你家');
     expect(setWho({ single: true })).toBe('你');
   });
 });

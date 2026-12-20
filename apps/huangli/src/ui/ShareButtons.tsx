@@ -49,9 +49,21 @@ export function SharePreview() {
     return () => (window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // 点「关闭」：先关，再退掉打开时压的那一条（不然要多按一次返回）
+  // 第九轮 D6（m3-B7、n2-B2、n3-B1、n4-B2、y2-B4）：back 是异步的——关掉后马上改地址打开另一天，晚到的 back 把新地址退回原来那天（还滚到原来的位置）。
+  // 退之前记下地址；退回来时如果中间已经换过地址，就照换过的那个打开（replace，不多压一条）
   const close = () => {
     shut();
-    if (history.state?.sharePreview) history.back();
+    if (!history.state?.sharePreview) return;
+    const at = location.href;
+    let wanted = '';
+    // 用事件里的 newURL（换地址和退回的先后不一定，事件到的时候 location 可能已被退回）
+    const onHash = (e: HashChangeEvent) => { if (e.newURL !== at) wanted = e.newURL; };
+    const done = () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onPop); clearTimeout(t); };
+    const onPop = () => setTimeout(() => { done(); if (!wanted) return; if (location.href !== wanted) location.replace(wanted); for (const ms of [60, 300]) setTimeout(() => { if (location.href === wanted) window.scrollTo({ top: 0, behavior: 'instant' }); }, ms); /* 新打开的那天从顶上看（退回时恢复的是原来那天的位置） */ }, 80);
+    const t = setTimeout(done, 3000);
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onPop);
+    history.back();
   };
   const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
   const deliver = async () => {

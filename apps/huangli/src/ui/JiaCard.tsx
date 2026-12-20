@@ -332,6 +332,16 @@ const FOR_WHO: [string, { who?: Who; draft: Partial<Jia> } | null][] = [
 const NEW_SET: Jia = {};
 /** 切换条上的名字（第八轮 D15 z10）：App 起的「我」有称呼时写称呼。 */
 const setLabel = (x: Jia) => (x.name === '我' && x.single && x.nanName?.trim() ? x.nanName.trim() : x.name);
+/** 没保存的「我家」改动（第九轮 D7，w8-B1）：只记在这次会话里（关掉页面就没了），整页重载后接着填。 */
+export const DRAFT_KEY = 'huangli.jia.draft';
+export function readDraft(cur: number): { cur: number; adding: boolean; who: Who; draft: Jia } | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+    return r && r.cur === cur && r.draft && typeof r.draft === 'object' ? r : null;
+  } catch {
+    return null;
+  }
+}
 
 /** 时刻填了看不懂的字（第七轮 K19，k18：不认 time 控件的浏览器能填「9点」）：提示一句，存的时候按没填算。 */
 const TimeBad = ({ t }: { t?: string }) => (badTime(t) ? <small className="alm-jia-small is-error" role="alert">{tidy(["时刻「", t, "」看不懂，存的时候按没填算；请按 24 小时制填，如 09:30。"])}</small> : null);
@@ -402,7 +412,7 @@ export function SetSwitch({ onAdd, hold }: { onAdd?: () => void; hold?: boolean 
       {whereNote && (
         <small className="alm-jia-small" role="status">
           {whereNote}
-          {whereNote === newSetSay(store.sets[store.cur]?.name ?? '') && <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>改按北京时间 ›</button>}
+          {whereNote === newSetSay((store.sets[store.cur] && setLabel(store.sets[store.cur])) ?? '') && <button type="button" className="zl-where" onClick={() => { setWhereCn(true); location.reload(); }}>改按北京时间 ›</button>}
         </small>
       )}
     </div>
@@ -415,7 +425,8 @@ export function SetSwitch({ onAdd, hold }: { onAdd?: () => void; hold?: boolean 
 export function useWhereSwitchNote(store: JiaStore): string {
   const [note, setNote] = useState('');
   const prev = useRef([store.cur, store.sets.length]);
-  const name = store.sets[store.cur]?.name;
+  // 第九轮 D7（x17-B4）：和切换条同一个叫法（一个人「我」那套写称呼「美玲」），不说「『我』这一套」
+  const name = store.sets[store.cur] && setLabel(store.sets[store.cur]);
   const n = store.sets.length;
   useEffect(() => {
     const [cur0, n0] = prev.current;
@@ -444,7 +455,11 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
   const [store, update, memoryOnly] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
   const [place] = usePlace(jia, event);
-  const [draft, setDraft] = useState<Jia>(jia);
+  // 第九轮 D7（w8-B1）：填到一半点「改按北京时间」（整页重载）表单不丢——没保存的改动记在这次会话里，重载后接着填
+  const [boot] = useState(() => readDraft(store.cur));
+  const skipJia = useRef(!!boot);
+  const bootJia = useRef(JSON.stringify(jia));
+  const [draft, setDraft] = useState<Jia>(boot?.draft ?? jia);
   const [birthIssues, setBirthIssues] = useState<Record<string, string>>({});
   const reportBirth = useMemo(() => (id: string, problem?: string) => setBirthIssues((old) => {
     const next = { ...old };
@@ -453,17 +468,22 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
     return next;
   }), []);
   // 新加一套先只在表单里，保存了才加进去、才变成当前这一套（第五轮 B-54：空白新一套自动成当前，今日页按空白算；B-16：没填就显示「已保存」）
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(!!boot?.adding);
   // 已婚还是一个人：不预选（AI 用户 y1、y2、y4：默认已婚、丈夫必填，劝退单身的人）；不选就按「你」一个人算
-  const [who, setWho] = useState<Who>(() => whoOf(jia));
+  const [who, setWho] = useState<Who>(() => (boot ? boot.who : whoOf(jia)));
   const [saved, setSaved] = useState(false);
   const ref = useRef<HTMLDetailsElement>(null);
   // fix16 D-10：卡片展开时下面已有「＋ 再加一套」，上面切换行那个不再放
   const [open, setOpen] = useState(false);
   // 选日首屏只需摘要。第一次展开后不卸载，保留未保存内容和输入框内部的校验状态。
-  const [formMounted, setFormMounted] = useState(!deferForm);
+  const [formMounted, setFormMounted] = useState(!deferForm || !!boot);
   const [more, setMore] = useState(false);
+  useEffect(() => { if (boot && ref.current) ref.current.open = true; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 只管整页重载：在 App 里离开这张卡（换页、收起）照旧不留草稿，下次打开不冒出上回没存的
+  useEffect(() => () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* 不记 */ } }, []);
   useEffect(() => {
+    // 刚接回的草稿，不拿存着的资料盖掉（存着的资料没真变之前都不盖：载入时同一份资料会重发几次）
+    if (skipJia.current) { if (JSON.stringify(jia) === bootJia.current) return; skipJia.current = false; }
     setMore(false);
     setDraft(jia);
     setWho(whoOf(jia));
@@ -558,6 +578,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
     overseas() && wed && draft.nvBirth && draft.nvTime && draft.nvTz === undefined && `${she}的出生地`,
     // fix16 D-07：填了年份但不对的，放到「请核对」里说年份不对，这里只管没填的
     keptElders.some((e) => !e.year) && '长辈的出生年（不填就点「删去这一位」）',
+    overseas() && adding && !draft.where && !!(draft.birth || draft.nvBirth) && '这一套的人在哪里办事（在国内还是在你这边）', // 第九轮 D7（x17-B2）
     keptPlaces.some((p) => p.shop && p.partner && p.partner.name.trim() && !p.partner.year) && '合伙人的出生年（不填就把称呼也清空）',
   ].filter(Boolean);
   const wrong = [
@@ -572,8 +593,9 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
     keptPlaces.some((p) => p.shop && p.partner?.year && !(p.partner.year >= 1901 && p.partner.year <= thisYear)) && `合伙人的出生年要在 1901 到 ${thisYear} 年之间`,
   ].filter(Boolean);
   // 第六轮回归 rB 新发现：今日页空表单什么都没填，不算改过（不显示「改好了」、不能存一套空资料）；只点了身份、起了名字也不算
-  const blank = (x: Jia) => JSON.stringify({ ...x, single: undefined, engaged: undefined, name: undefined }) === '{}';
+  const blank = (x: Jia) => JSON.stringify({ ...x, single: undefined, engaged: undefined, name: undefined, where: undefined }) === '{}';
   const dirty = adding || !store.sets[store.cur] ? !blank(eff) : JSON.stringify(eff) !== JSON.stringify(jia);
+  useEffect(() => { try { if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ cur: store.cur, adding, who, draft })); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* 私密窗口：不记 */ } }, [dirty, draft, adding, who, store.cur]);
   const setPlace = (i: number, p: Partial<NonNullable<Jia['places']>[number]>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
   const setKid = (i: number, k: Partial<{ name: string; birth: string; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   const kidBirth = (i: number) => (
@@ -581,9 +603,10 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
       <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} onChange={(birth) => {
         if (kids[i]) setKid(i, { birth });
         else setDraft({ ...draft, kids: [{ name: '', birth }] });
-        if (birth > today) setDraft((d) => ({ ...d, pregnant: true }));
+        // 第九轮 D7（u3-T5）：只有宝宝的事页「先填孩子」（自己家的宝宝）才顺手勾「家有孕妇」；我家里加孩子填预产期不自动勾（表姐家的宝宝也算进自己家）
+        if (kidFirst && birth > today) setDraft((d) => ({ ...d, pregnant: true }));
       }} />
-      {kids[i]?.birth > today && <p className="alm-jia-small">{tidy(["这天还没到：", kidFirst && draft.pregnant ? '已勾选「家有孕妇」。' : '还没出生的，可以先填预产期；', "生了以后改成真实生日。"])}</p>}
+      {kids[i]?.birth > today && <p className="alm-jia-small">{tidy(["这天还没到：", kidFirst && draft.pregnant ? '已勾选「家有孕妇」。' : '还没出生的，可以先填预产期；', "生了以后改成真实生日。", !kidFirst && !draft.pregnant ? '孕妇住在这个家的，下面勾上「家有孕妇」。' : ''])}</p>}
     </>
   );
   const setElder = (i: number, e: Partial<{ name: string; year: number }>) => setDraft((d) => ({ ...d, elders: (d.elders ?? []).map((x, j) => (j === i ? { ...x, ...e } : x)) }));
@@ -951,6 +974,14 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
           <input aria-label="给这一套起个名字" value={draft.name ?? ''} maxLength={12} placeholder="如：我们家、爸妈家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
           <MaxNote v={draft.name} n={12} />
         </label>
+        {/* 第九轮 D7（x17-B2）：人在海外新加一套，问一句这一套的人在国内还是这边办事（原来默认按手机所在地，替国内爸妈看的出行算成当地钟点） */}
+        {overseas() && adding && (
+          <div className="alm-jia-who" role="group" aria-label="这一套的人在哪里办事">
+            <span className="alm-jia-label">{tidy('这一套的人在哪里办事（时辰按哪里的钟点排）')}</span>
+            <button type="button" aria-pressed={draft.where === 'cn'} onClick={() => setDraft((d) => ({ ...d, where: 'cn' }))}>在国内（北京时间）</button>
+            <button type="button" aria-pressed={draft.where === 'local'} onClick={() => setDraft((d) => ({ ...d, where: 'local' }))}>在我这边（当地钟点）</button>
+          </div>
+        )}
         <div className="alm-jia-save">
           {/* 第四轮 B-18、B-52：没保存时也看得到，存满时说一声 */}
           {store.sets.length < MAX_SETS ? (
