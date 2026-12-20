@@ -7,7 +7,7 @@
 | `https://wengualabs.com/huangli/`、`/huangli/img/*` | 黄历介绍页（静态） | 黄历 Worker 的 `dist/intro/`（`npm run build:site` 最后从本仓库 `site/huangli/` 复制），官网 Worker 把 `/huangli/`、`/huangli/img/*` 转成 `/intro/…` 交给它（创始人 2026-12-16「黄历的介绍不该在梅花易数的仓库里」）。改介绍页只改本仓库，合进主线即上线 |
 | `https://wengualabs.com/huangli/app/` | 黄历网页版（`apps/huangli` 构建产物，hash 路由 `#/today`、`#/pick`、`#/pro`、`#/dianji`） | 黄历 Worker `wengua-huangli`，由官网 Worker 转发 |
 | `https://wengualabs.com/huangli/api/*` | 黄历接口（`/api/almanac`、`/api/entitlement`、`/api/knowledge`） | 同上 |
-| `https://wengualabs.com/huangli/zeri/`、`/huangli/zeri/<事>`、`/huangli/zeri/sitemap.xml` | 按事看吉日专题页（2026-12-14，`server/zeri.ts`；Worker 按当天现算，边缘按日缓存一小时；繁体 `?lang=zh-Hant`） | 同上；官网 Worker 把 `/huangli/zeri*` 去掉 `/huangli` 转来，`robots.txt` 另列它的站点地图 |
+| `https://wengualabs.com/huangli/zeri/`、`/huangli/zeri/<事>`、`/huangli/zeri/sitemap.xml` | 按事看吉日专题页（2026-12-14，`server/zeri.ts`；Worker 读取按北京时间预生成的公开预告，失败或过期后实时计算，缓存最长一小时且不跨日；繁体 `?lang=zh-Hant`） | 同上；官网 Worker 把 `/huangli/zeri*` 去掉 `/huangli` 转来，`robots.txt` 另列它的站点地图 |
 | `https://wengualabs.com/api/almanac` | **原问卦 App 的旧黄历接口（规则 1.0.0）**，iOS 版问卦还在用 | `wengua-app`，**不动** |
 
 黄历接口放在 `/huangli/api/` 下，正是为了不和原问卦的 `/api/almanac` 撞路径。同一个域名，所以问卦账号的登录会话（localStorage `wengua.auth.v1`）两边共用。

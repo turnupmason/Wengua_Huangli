@@ -8,7 +8,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { isGood, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { bestWhy, rankMonth } from '../src/domain/rank';
 import { ALL_SEVEN, plainBooks, plainLead, plainVotes, plainZonghe } from '../src/domain/plain';
-import { detailCautions, dayShareLines, heedFromCodes, noHourSay, shareText, type DayShareOpts } from '../src/domain/share';
+import { detailCautions, dayShareLines, hourHeed, heedFromCodes, noHourSay, shareText, type DayShareOpts } from '../src/domain/share';
 import { sealOf, shareImageContent, showPreview } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { SharePreview } from '../src/ui/ShareButtons';
@@ -26,8 +26,8 @@ const LEAK = /\$|undefined|NaN|\[object|[{}]/;
 describe('E-15：书数说法全站一种「都说可以」', () => {
   it('列表、详情结论块、最吉卡、分享、印章小字都不出「都赞成」', () => {
     expect(ALL_SEVEN).toBe('说到的 6 部古书都说可以');
-    expect(plainBooks({ yes: ['a'], no: [] }, '上吉')).toBe('只有一部书说到，说可以');
-    expect(plainLead({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] }, '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有些小讲究不太好，见下');
+    expect(plainBooks({ yes: ['a'], no: [] }, '上吉')).toBe('古书说可以') // 2026-12-17 创始人：不报「只有一部书」;
+    expect(plainLead({ yes: ['a', 'b', 'c', 'd', 'e', 'f'], no: [] }, '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有几条小讲究不太好');
     expect(plainVotes({ yes: ['a', 'b', 'c'], no: [] })).toBe('说到的 3 部古书都说可以');
     const days = eventMonth('2026-12', 'kaiye', undefined, { gz: '壬戌', nv: '甲子', shan: '子' }).days as AlmanacJudgedData[];
     for (const d of days.filter(isGood)) {
@@ -80,10 +80,10 @@ describe('新发现 1、2、3：安葬分享', () => {
       }
     });
   }
-  it('详情：已填过世的人的生日，不再写「填了过世的人的生日会自动算进去」；没填照写', () => {
+  it('详情：不写「填了过世的人的生日会自动算进去」这种操作说明（通读 C51）', () => {
     const j = day('anzang', '2026-12-12');
     expect(detailCautions(j, 'anzang', undefined, true).map((c) => c.text).join('')).not.toContain('填了过世的人的生日会自动算进去');
-    expect(detailCautions(j, 'anzang').map((c) => c.text).join('')).toContain('填了过世的人的生日会自动算进去');
+    expect(detailCautions(j, 'anzang').map((c) => c.text).join('')).not.toContain('填了过世的人的生日会自动算进去');
   });
 });
 
@@ -98,7 +98,8 @@ describe('新发现 5：一个人用时不说「家里人」', () => {
   it('店铺的时辰写「店门朝向」', () => {
     const hours = [{ zhi: '未', range: '13–15', verdict: '大吉', notes: ['刑破害注意：未时与「美甲店」的坐向（子山）相害（只提醒，不改等级）'] }] as never;
     const t = shareText({ ...opts('kaiye', '2026-12-18'), hours, fam: '我', shop: true });
-    expect(t).toContain('未时和店门朝向相害');
+    expect(t).not.toContain('相害'); // 第八轮 T1.4：分享只列时辰（原断言「未时和店门朝向相害」）
+    expect(hourHeed(hours, undefined, undefined, { fam: '我', shop: true })).toBe('未时和店门朝向相害'); // 详情仍按店门朝向说
   });
 });
 
@@ -154,7 +155,7 @@ describe('新发现 4：丧事落地页的降等不说成「家里的情况」',
     history.replaceState(null, '', '#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%87%B6&v0=%E5%B9%B3&s=abc');
     render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({})} onRoute={() => {}} />);
     // fix16 B2-05a、B2-06c：说降了几等；链接没带 fz（没选坐山）不说坟
-    expect(await screen.findByText(/，降了一等；不看过世的人的出生年时是「平」/)).toBeTruthy();
+    expect(await screen.findByText(/，差了一些：不看过世的人的出生年时是「平」/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况');
   });
 });

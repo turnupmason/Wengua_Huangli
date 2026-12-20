@@ -2,6 +2,7 @@
  * 第三次回归后修复（fx4）：regress8/t2 新发现 1–5，以及照实记录的现状（pk3「也可以」备选、fx3 落地页冲一句、fx3 安葬落地页冲说两遍）。
  * 只改说法，不改等级、不改规则集、不重做基线。每条原资料走一遍，再换两三套「我家」；同一天跨页（详情 vs 分享 vs 落地页）写成对比。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { isGood, tierOf, type AlmanacJudgedData, type EventId, type Zhu } from '../src/domain/almanacShared';
@@ -124,11 +125,13 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
   it('原步骤 T3 1/23、2/21 复制文字（改前两处重复）', () => {
     const a = shareText(build('jiaqu', '2027-01-23', T3('妻子'), { bride: '戌', groom: '未' }).o);
     // 1.31.0（D-0027 第 5 条）：男方辛未命逢壬寅日正冲天官，嫁娶不能用；妨公婆一句改说「不再往下降」，仍不重复
-    expect(a).toContain('男方辛未命正冲天官（壬寅日），最多只算「凶」；这个月对公婆稍有不利'); // 2026-12-17 创始人：分享去掉「（已是「凶」，不再往下降）」
+    expect(a).toContain('这天和新郎的出生年正好相冲，旧书说对他的事业、官运不顺；这个月对公婆稍有不利，所以差一些'); // 第八轮 T1、T6.4：不逐级报等级、「正冲天官」说白话（原断言「男方辛未命正冲天官（壬寅日），最多只算「凶」；……」）
+    expect(a.match(/正好相冲/g)?.length).toBe(1); // 原因只说一次
     expect(a).not.toContain('不再往下降');
     expect(a).not.toContain('十二月出嫁对公婆不利');
     const b = shareText(build('jiaqu', '2027-02-21', T3('丈夫'), { bride: '戌', groom: '未' }).o);
-    expect(b).toContain('这天刑新娘的生肖（属狗），最多只算「凶」');
+    expect(b).toContain('这天刑新娘的生肖（属狗）'); // 第八轮 T1：不报「最多只算「凶」」
+    expect(b).not.toMatch(/最多只算|降成「/);
     expect(b).not.toMatch(/正月出嫁对女方的父母不利|和女方的生肖（属狗）相刑/);
   });
 });
@@ -304,7 +307,7 @@ describe('页面（组件）：同一屏同一说法', () => {
   }, 60_000);
   it('附带 2：婚嫁详情 T3 1/23（以妻子为主）、2/21（以新郎为主）留意不再说妨公婆／父母、刑新娘，✕ 照列', async () => {
     // 1.31.0：1/23 男方正冲天官（嫁娶不能用），妨公婆已不再降等
-    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利'], ['2027-02-21', '丈夫', '刑新娘的生肖（属狗），不宜']] as const) {
+    for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利'], ['2027-02-21', '丈夫', '刑阿雅的生肖（属狗），不宜' /* 第八轮 T10：「我家」那一对按名字叫（原断言「刑新娘的生肖」） */]] as const) {
       const r = await open('jiaqu', d, T3(lead), {}, { bride: '戌', groom: '未' });
       const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· 留意'));
       for (const n of notes) expect(n).not.toMatch(/出嫁对(公婆|女方的父母)不利|和女方的生肖（属狗）相刑/);
@@ -351,7 +354,8 @@ describe('第三次回归后（主会话页面核）：最吉卡「要留意」�
       for (const j of (eventMonth(m, 'jiaqu', a.couple, a.zhu).days as AlmanacJudgedData[]).filter(isGood)) {
         const said = bestWhy(j, { owners, single: false });
         const heed = bestCaution(j, { owners, single: false, said });
-        for (const r of said.split('；').filter((x) => /所以降了一等$/.test(x)).map((x) => x.replace(/，所以降了一等$/, '').replace(/^这天/, ''))) {
+        // 第八轮 R13（X2）：有升有降时写成「降一等：…」「又降一等：…」，两种写法都认
+        for (const r of said.replace(/。$/, '').split('；').filter((x) => /所以降了一等$|^又?降一等：/.test(x)).map((x) => x.replace(/，所以降了一等$/, '').replace(/^又?降一等：/, '').replace(/^这天/, ''))) {
           seen++;
           expect(heed, `${j.date} ${r}`).not.toContain(r);
         }
@@ -360,3 +364,6 @@ describe('第三次回归后（主会话页面核）：最吉卡「要留意」�
     expect(seen).toBeGreaterThan(0);
   });
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });

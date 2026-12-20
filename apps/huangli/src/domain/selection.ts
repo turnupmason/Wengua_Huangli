@@ -1,3 +1,5 @@
+import { MIN_DAY } from './almanacShared';
+
 /**
  * 月历、候选列表、详情与分享指向同一个明确选中的日期（修旧版「跨月详情错位」，见 docs/HANDOFF.md 第四节）。
  *
@@ -5,11 +7,12 @@
  * 所以候选列表换成新月，详情还停在旧日。规则：
  * - 选了事项且新月有候选：选中新月第一个候选日；
  * - 选了事项但新月没有候选：清空选中（详情显示「本月没有候选，可点日历上任意一天查看」）；
- * - 只看黄历：新月含今天则选今天，否则选新月一日。
+ * - 只看黄历：新月含今天则选今天，否则选新月范围内第一天。
  * 用户在日历或列表上点选的日子，只在它属于当前显示的月份时保留。
  */
 export function selectionForMonth(month: string, opts: { marking: boolean; candidates: string[]; today: string }): string | null {
-  if (opts.marking) return opts.candidates.find((d) => d.startsWith(month)) ?? null;
+  if (opts.marking) return opts.candidates.find((d) => d.startsWith(month) && d >= MIN_DAY) ?? null;
+  if (MIN_DAY.startsWith(month) && (!opts.today.startsWith(month) || opts.today < MIN_DAY)) return MIN_DAY;
   return opts.today.startsWith(month) ? opts.today : `${month}-01`;
 }
 

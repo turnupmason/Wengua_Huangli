@@ -61,11 +61,11 @@ const FIVE = ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'];
 describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () => {
   it('不主事的正冲只作提醒；属相相冲当天留意即可；不叠「要去的可以另挑」', () => {
     expect(chongSay([{ name: '奶奶', zheng: false }], '鼠', '这天', ['奶奶'])).toBe('这天冲奶奶（属鼠）：不是正冲，当天留意即可');
-    expect(chongSay([{ name: '王丽', zheng: true, gz: '甲戌' }], '狗', '这天', ['王丽'])).toBe('这天正冲王丽（甲戌年生，属狗）：王丽不主事，留意即可');
+    expect(chongSay([{ name: '王丽', zheng: true, gz: '甲戌' }], '狗', '这天', ['王丽'])).toBe('这天正冲王丽（甲戌年生，属狗）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
     // 今日页主事的人正冲说清避开什么
-    expect(chongSay([{ name: '妻子', zheng: true, gz: '丙子' }], '鼠', '这天', [], true)).toBe('这天正冲妻子（丙子年生，属鼠）：古书说最要避开，大事另挑日子');
+    expect(chongSay([{ name: '妻子', zheng: true, gz: '丙子' }], '鼠', '这天', [], true)).toBe('这天正冲妻子（丙子年生，属鼠）：妻子主事的大事另挑日子'); // 第八轮三 A3：今日页和属相相冲（F21）同一种说法
     const two = chongSay([{ name: '婆婆', zheng: true, gz: '庚戌' }, { name: '姐夫', zheng: false }], '狗', '今天', ['婆婆']);
-    expect(two).toBe('今天正冲婆婆（庚戌年生，属狗）：婆婆不主事，留意即可；也冲姐夫（属狗）：不是正冲，当天留意即可');
+    expect(two).toBe('今天正冲婆婆（庚戌年生，属狗）：当天留意即可；也冲姐夫（属狗）：姐夫主事的事这天不太合适'); // 第八轮 F21；第八轮 R5：不说「X不主事」：主事的人属相相冲照样降等
     for (const s of [two, chongLine('甲申', { names: ['奶奶'], zheng: ['奶奶'] }), chongLine('甲子', { names: ['婆婆'] }), chongLine('甲子', { names: ['婆婆'], zheng: [] })]) {
       expect(s).not.toMatch(/可以另挑/);
       expect(s).not.toMatch(/最要避开[^；]*只作提醒/);
@@ -84,15 +84,15 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
   it('A04 k18：李建国一家 12/20 正冲王丽（以丈夫为主）——今日页和选日子同一轻重', async () => {
     const r = await page('2026-12-20', { jia: LI });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：王丽不主事，留意即可/);
+    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：以李建国为主，王丽当天留意/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」
     expect(t).not.toMatch(/王丽[^；]*古书说最要避开/);
   });
   it('A04 w5：以妻子为主，12/20 正冲丈夫只提醒；12/22 正冲妻子说清避开什么', async () => {
     let r = await page('2026-12-20', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：丈夫不主事，留意即可/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：以妻子为主，丈夫当天留意/); // 第八轮 D6
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲妻子（丙子年生，属鼠）：古书说最要避开，大事另挑日子/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲妻子（丙子年生，属鼠）：妻子主事的大事另挑日子/); // 第八轮三 A3
   });
 });
 
@@ -127,7 +127,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('A01b：冲到夫妻一位的提醒一行说完', async () => {
     const SIS: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1994-08-08', nvBirth: '1996-03-03', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-11-20' }], elders: [{ name: '婆婆', year: 1970 }], pregnant: true };
     const r = await page('2026-12-22', { jia: SIS });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/今天冲姐姐（属鼠），姐姐去办的点进去另算。/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/今天冲姐姐（属鼠）；她去办的，点进去看。/) /* 第八轮 D1 */);
     expect(txt(r, '.today-often-tip')).not.toMatch(/现在标的是通用等级/);
   });
 });
@@ -146,10 +146,10 @@ describe('A26：断网一句', () => {
 describe('A05：宜栏下一件事只说一遍、件数一致', () => {
   it('k14「我们俩」12/11：合成一句后不再另说「对谁不太合适」，按我家另算不再列、不再数宜栏那几项', async () => {
     const r = await page('2026-12-11', { jia: LIANG });
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/按「我们俩」另算/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对「我们俩」来说/), { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
     // 2026-12-16 创始人「两处都改」「没动的都必须处理好」：宜栏按我家只列吉的；通用宜里拿掉的在「按我家另算」一句点名，不另起一句
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/通用宜里的[^。]*等 \d+ 项不太合适，上面宜栏没列/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/[^。]*等 \d+ 项就不太合适/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：/);
     expect(txt(r, '.leaf-yiji')).not.toMatch(/通用的宜里还有|老黄历这天还写着/);
     expect(txt(r, '.leaf-mine')).not.toMatch(/上面的宜里，/);
@@ -161,7 +161,7 @@ describe('A06、A28、A10：标签与宜栏空时的说法', () => {
   it('A06：黑道日又逢危日合成一块，不再「不碍事」「凡事小心」并排', () => {
     const t = leafTags({ huangHei: '黑道', jianchu: '危', yi: ['祭祀拜神'], ji: [] });
     expect(t).toEqual([{ text: '黑道日、危日 · 大事另挑，宜的几件照办', good: null }]);
-    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，宜的几件照办');
+    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日 · 宜的几件照办'); // 第八轮 D9（x16）：两枚合成一枚
   });
   it('A28：宜 5 项、忌 33 项的黄道日也是「宜少忌多」，不挂「吉利」', () => {
     const labels = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id)).map((e) => e.label);
@@ -211,6 +211,6 @@ describe('A08、A16、A17', () => {
 describe('A07：半夜', () => {
   it('刚打开也说得通，并说「明天」是哪天', async () => {
     const r = await page('2026-12-12', { hour: 0 });
-    expect(txt(r, '.today-night')).toBe('半夜了：今天按 12月12日 算，明天是 12月13日。');
+    expect(txt(r, '.today-night')).toBe('已过半夜：今天是12月12日，明天是12月13日。');
   });
 });

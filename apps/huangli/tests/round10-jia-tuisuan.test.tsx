@@ -17,7 +17,8 @@ describe('I-07：只沾到一个字的句子不算「最贴近」、不进总评
     const he = es.find((e) => e.ju === '鹤驾车主征代事');
     if (he) expect(LOOSE.has(he)).toBe(true);
     const close = es.filter((e) => !LOOSE.has(e)).length;
-    expect(dreamSummary(es, [], q)).toContain(close ? `对上 ${close} 句` : '没有贴近的句子');
+    // 第八轮 P4（x6-T1）：撞墙、撞到的车不再配书里车的句子，可能一句都不列（原断言只认「没有贴近的句子」）
+    expect(dreamSummary(es, [], q)).toMatch(close ? `对上 ${close} 句` : /没有(贴近|直接对上)的句子/);
   });
   it('飞起来：不配「蚤飞不茧」（蚕飞）当贴近的句子，总评不说好兆头', () => {
     const q = '梦见自己飞起来';

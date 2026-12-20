@@ -1,17 +1,36 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';
-import { App } from './ui/App';
+import { App, prepareFirstPage } from './ui/App';
+// 选日子和今日共享布局，保留既有样式层叠顺序。
+import './ui/pick.css';
 import './almanac.css';
 import './app.css';
 import './account.css';
-// 思源宋体（按字分片，只下载页面用到的字）：iPhone 没有宋体，不载入就退成黑体（改版评审第 1 条）
-import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/600.css';
-import '@fontsource/noto-serif-sc/900.css';
+import { afterFirstView } from './services/startup';
 import './redesign.css';
 
+// 首屏常用字已在 app.css。完整字库的 unicode-range 样式表较大，不阻塞第一屏。
+afterFirstView(() => {
+  // 常用字还在加载时切入完整字库会短暂改变字宽，令同一句话反复换行。
+  const load = () => { void import('./serif.css').catch(() => {}); };
+  // 读取 fonts.ready 本身可能强制同步布局，留到首帧绘制后再做。
+  const afterPaint = () => {
+    if (document.fonts) void document.fonts.ready.then(load, load);
+    else load();
+  };
+  requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
+});
 startAccounts();
+
+// 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
+const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符
+document.addEventListener('copy', (e) => {
+  const t = getSelection()?.toString() ?? '';
+  if (!t.includes(WJ) || !e.clipboardData) return;
+  e.clipboardData.setData('text/plain', t.replace(new RegExp(WJ, 'g'), ''));
+  e.preventDefault();
+});
 
 // iOS 模拟器真 Safari 量首屏（只在开发服务器、地址带 ?fold= 时）
 if (import.meta.env.DEV && /[?&]fold=/.test(location.search)) void import('./devFold');
@@ -28,15 +47,18 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     const warm = (sw: ServiceWorker | null) => {
       if (!sw || sw === sent) return;
       sent = sw;
-      idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 });
+      afterFirstView(() => idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 }));
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => warm(navigator.serviceWorker.controller));
     navigator.serviceWorker.ready.then((r) => warm(r.active));
   });
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
+if (!document.documentElement.dataset.styleFailed) void prepareFirstPage().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

@@ -19,7 +19,9 @@ it('黄历官网的事项总数、示例链接及票数与选日结果一致', (
     expect(card?.split('</div>')[0]).toContain(`<b>${tierOf(day)}</b>`);
     expect(day.zonghe?.yes).toHaveLength(yes);
     expect(day.zonghe?.no).toHaveLength(no);
-    expect(day.zonghe?.why.join('；').includes('入宅周堂')).toBe(event === 'banjia');
+    // 1.40.0（D-0035 F03 B）：搬家不动土，三条老讲究（含入宅周堂）只排序不降等，不在「为什么」里，只在留意里
+    expect(day.cautions.join('；').includes('入宅周堂')).toBe(event === 'banjia');
+    expect(day.zonghe?.why.join('；').includes('入宅周堂')).toBe(false);
   }
 });
 
@@ -28,7 +30,8 @@ it('婚嫁示例取综合等级，避免误用单书结论', () => {
   expect(page).toContain(`datetime="${day.date}"`);
   expect(day.zonghe?.yes).toHaveLength(3);
   expect(day.zonghe?.no).toHaveLength(1);
-  expect(page).toContain(`新娘属蛇、新郎属龙，三票宜、一票忌，综合为${tierOf(day)}。`);
+  expect(tierOf(day)).toBe('平'); // 1.40.0（D-0035 F01 ③）：老讲究对婚嫁不叠加降等（1.34.0–1.39.0 是凶）
+  expect(page).toContain('新娘属蛇、新郎属龙。三部书说宜、一部说忌，所以算一般（平）；另有几条老讲究说不宜，同样一般的日子里排在后面。');
 });
 
 it('「今日吉凶」示例的宜忌与当天撕页一致（1.37.0 起宜只列上吉、次吉）', () => {

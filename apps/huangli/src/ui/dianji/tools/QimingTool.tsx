@@ -1,6 +1,6 @@
 /** 推算「起名」：看一个名字的笔画五格、读音、用字，或按生日配名。字表在本机解开（domain/qiming.ts）。 */
 import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
-import { openAccount } from '../../AccountSheet';
+import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShare';
 import { useJia, useJiaStore, isLichunDay } from '../../../services/jia';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
@@ -150,7 +150,10 @@ function favOf(d: QmData, xing: string, ming: string, num: string[], mark: strin
 export default function QimingTool() {
   const [jia] = useJia();
   const [store] = useJiaStore();
-  const [form, setForm] = useDraft<QmForm>('qiming', useSaved<QmForm>() ?? { xing: '', ming: '', gender: '', len: '2', date: '', time: '' }, jia.name);
+  // 第八轮 P9（w10 z7）：「我家」只有一个已出生的孩子时，生日、性别、时刻直接带入（和小儿关煞一样）；几个孩子的照旧点按钮选
+  const born = (jia.kids ?? []).filter((k) => k.birth && k.birth <= nowParts().date);
+  const k0 = born.length === 1 ? born[0] : undefined;
+  const [form, setForm] = useDraft<QmForm>('qiming', useSaved<QmForm>() ?? { xing: '', ming: '', gender: k0?.sex ?? '', len: '2', date: k0?.birth ?? '', time: k0?.time ?? '' }, jia.name);
   const [ran, setRan] = useState<QmRun | null>(null);
   const [fan, setFan] = useState<Record<number, string>>({});
   const [data, setData] = useState<QmData | 'net' | null>(null);
@@ -202,7 +205,8 @@ export default function QimingTool() {
     setShared('');
     setBusy(true);
     try {
-      const d = await loadQm();
+      // 第八轮 U9（z11、z13）：字表约 290KB，网慢时第一次常取不到，自动再取一次
+      const d = await loadQm().catch(() => new Promise((r) => setTimeout(r, 1200)).then(loadQm));
       const { pinyin } = (await import('pinyin-pro')) as unknown as { pinyin: Pinyin };
       const name = f.xing + f.ming;
       const py = { num: pinyin(name, { toneType: 'num', type: 'array', surname: 'head', ...PY_OPT }) as string[], mark: pinyin(name, { type: 'array', surname: 'head', ...PY_OPT }) as string[] };
@@ -372,7 +376,7 @@ export default function QimingTool() {
             ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(sancaiSmall(w))}</small></>] as [ReactNode, ReactNode]] : []),
             ['读音', <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('；'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>],
-            ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); return <span key={x} className={b ? 'qm-dalu' : undefined}>{i ? '；' : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>],
+            ['用字', <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>],
             ...(wxRow ? [wxRow] : []),
           ]}
         />
@@ -453,7 +457,7 @@ export default function QimingTool() {
         {pz.length > 0 && (
           <section>
             <h3 className="dj-h">帮你配名字</h3>
-            <p className="dj-lead">{tidy([rf.xing, "姓 · ", rf.gender ? `${rf.gender}孩` : '不分男女', " · 名取", rf.len === '1' ? '一' : '两', "个字"])}</p>
+            <p className="dj-lead">{tidy(`${rf.xing}姓${rf.gender ? `${rf.gender}孩` : '，不分男女'}，名取${rf.len === '1' ? '一' : '两'}个字`)}</p>
             {pzList}
           </section>
         )}
@@ -536,6 +540,7 @@ export default function QimingTool() {
             .sort((a, b) => b.k - a.k)
             .slice(0, 6);
           if (!rankC.length) return null;
+          const listed = new Set<string>(); // 2026-12-17：同一位置、同样笔画的字只列一次，后面不再整排重复
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
@@ -546,6 +551,9 @@ export default function QimingTool() {
                     <p><b>{tidy(c.map((n, i) => `${rf.len === '1' ? '' : i === 0 ? '第一字 ' : '第二字 '}${n} 画`).join('，'))}</b><span className="qm-sc-g">三才{sc.grade}</span></p>
                     {c.map((n, i) => {
                       const zs = eg(n);
+                      const pos = rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字';
+                      if (zs.length && listed.has(`${i}-${n}`)) return <p key={i} className="qm-eg">{tidy(`${pos} ${n} 画的字上面已列`)}</p>;
+                      listed.add(`${i}-${n}`);
                       return zs.length ? <p key={i} className="qm-eg">{tidy([rf.len === '1' ? '' : i === 0 ? '第一字' : '第二字', "可选：", zs.map((z) => <Fragment key={z.z}><span className={que.includes(z.wx) ? 'is-bu' : ''}>{z.z}<small>{tidy(["·", z.wx])}</small></span>{' '}</Fragment>)])}</p> : null;
                     })}
                   </li>

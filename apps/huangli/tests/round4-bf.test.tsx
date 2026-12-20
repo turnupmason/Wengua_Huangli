@@ -96,7 +96,7 @@ describe('选日子的说法（F 区）', () => {
     expect(plainLine('北京时间 22:10交小寒：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「大凶」；交节后的时辰按这个月')).toContain('按上个月算这天会落到「大凶」');
   });
   it('F-16：《鳌头》剃头篇的提醒只说这天犯的那一条', () => {
-    expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》卷三剃头篇说不宜剃头');
-    expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '甲子', jianchu: '破', lunarLabel: '腊月十五' })).toBe('这天是「破」日、农历十五，《鳌头通书》卷三剃头篇说不宜剃头');
+    expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》剃头篇说不宜剃头') // 第八轮三 H2：不写卷数;
+    expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '甲子', jianchu: '破', lunarLabel: '腊月十五' })).toBe('这天是「破」日、农历十五，《鳌头通书》剃头篇说不宜剃头');
   });
 });

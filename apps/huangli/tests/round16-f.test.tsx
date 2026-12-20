@@ -118,7 +118,8 @@ describe('假日短名（F-12，与 U-8 同类）', () => {
     const tw = (d: string) => holidayShort(holidayOf(d, 'tw')!);
     expect(tw('2026-12-25')).toBe('行宪');
     expect(tw('2027-01-01')).toBe('开国');
-    expect(tw('2027-02-27')).toBe('和平');
+    expect(tw('2027-02-28')).toBe('和平');
+    expect(tw('2027-02-27')).toBe('连假'); // 第八轮 D13：连假里的周六不挂纪念日名
     expect(tw('2027-02-07')).toBe('春节');
   });
   it('各地：不截成读不通的半截（农历新、耶稣受、香港特、马丁·），最多三个字', () => {
@@ -155,7 +156,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-02 好时辰折行按字高撑开', /\.app \.today-page \.leaf-hours > button \{ padding-block: 6px; \}/],
     ['F-02、F-03 冲框与好时辰隔开（合并时按主会话 6px→4px）', /\.app \.today-page \.leaf-chong-top \+ \.leaf-hours \{ margin-top: 4px; \}/],
     ['F-03 改我家点按区往上让（间距 4px 时再让 2px）', /\.app \.leaf-chong-top button\.leaf-chong-edit \{ padding-top: 10px; margin: -12px 0 -2px 6px; \}/],
-    ['F-04 顶栏圆点固定用 Noto Serif SC', /\.app \.app-brand \.nm-dot \{ font-family: 'Noto Serif SC', var\(--hd\); \}/],
+    ['F-04 顶栏圆点固定用 Noto Serif SC', /\.app \.app-brand \.nm-dot \{ font-family: 'Wengua UI Serif', 'Noto Serif SC', var\(--hd\); \}/],
     ['F-11 我家卡收起时上下留白一样', /\.app \.alm-jia:not\(\[open\]\) \{ padding-bottom: 4px; \}/],
     ['F-14 节气名不从中间拆开', /\.app \.leaf-week-fest \{ word-break: keep-all; overflow-wrap: anywhere; \}/],
     ['F-15 前一天 23–01 居中', /\.app \.zl-clock li > span \{ text-align: center; \}/],
@@ -170,7 +171,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/b\.text\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?<=——\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/);
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
-    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">选日子理由里说的《历学会通》/);
+    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
     expect(src('src/ui/ProView.tsx')).toMatch(/<span className="alm-nw">发微信<\/span>、WhatsApp）/);
     expect(src('src/ui/common.tsx')).toMatch(/<span className="alm-nw">\{first === 0 \? '看书上列的' : '展开全部'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });

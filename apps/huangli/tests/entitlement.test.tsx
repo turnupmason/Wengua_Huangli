@@ -20,13 +20,27 @@ describe('useEntitlement', () => {
     await act(async () => release!(new Response(JSON.stringify({ status: 'member', signedIn: true }))));
     await waitFor(() => expect(result.current.state).toBe('member'));
   });
+  it('无响应不会一直卡在查询中，重试成功后忽略上一轮迟到的响应', async () => {
+    vi.useFakeTimers();
+    try {
+      let late!: (v: Response) => void;
+      const held = new Promise<Response>(resolve => { late = resolve; });
+      vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(held).mockImplementation(() => reply({ status: 'member', signedIn: true })));
+      const { result } = renderHook(() => useEntitlement());
+      await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
+      expect(result.current.state).toBe('error');
+      await act(async () => { await result.current.refresh(); });
+      await act(async () => late(Response.json({ status: 'free', signedIn: true })));
+      expect(result.current.state).toBe('member');
+    } finally { vi.useRealTimers(); }
+  });
   it('error → retry → free', async () => {
     // 第六轮 M-01：网络失败先自动再取一次，两次都失败才报错
     const f = vi.fn().mockImplementationOnce(() => Promise.reject(new Error('offline'))).mockImplementationOnce(() => Promise.reject(new Error('offline'))).mockImplementation(() => reply({ status: 'free', signedIn: false }));
     vi.stubGlobal('fetch', f);
     const { result } = renderHook(() => useEntitlement());
     await waitFor(() => expect(result.current.state).toBe('error'));
-    act(() => result.current.refresh());
+    await act(async () => { await result.current.refresh(); });
     await waitFor(() => expect(result.current.state).toBe('free'));
   });
 });

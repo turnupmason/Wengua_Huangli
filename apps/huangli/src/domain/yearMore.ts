@@ -81,7 +81,7 @@ export function chunNiu(y: number): ChunNiu {
   const mat = tier(dz, '麻', '苎麻', '丝');
   const zx = xing(dz);
   const yaner = YANER[hz] ?? (isYang(hz) ? '用左手提着' : '用右手提着');
-  const plain = `${y} 年的春牛：牛头${head}、牛身${body}、牛肚${belly}；芒神是${age}模样，${pos}，站在${side(yang)}（按《协纪辨方书》）。`;
+  const plain = `${y}年的春牛：牛头${head}、牛身${body}、牛肚${belly}；芒神是${age}模样，${pos}，站在${side(yang)}（按《协纪辨方书》）。`;
   return {
     gz,
     lichun,
@@ -141,7 +141,6 @@ const HUAINAN_ALT: Record<string, string> = {
   丑: '「稻疾……民食一升」，《开元占经》引作「稻小疾……民食三升」',
 };
 
-const END = '这些是古人的年景说法，不是天气预报，也不用来判断收成。';
 
 /** 补充的各书年景（表格按文件名传入）。 */
 export function yearMore(y: number, tables: BookTables): BookEntry[] {
@@ -151,7 +150,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
   out.push({
     book: '几龙治水、几日得辛',
     title: `正月初一是${ss.gz}日`,
-    plain: `${y} 年是${NUM[ss.long - 1]}龙治水、${NUM[ss.xin - 1]}日得辛、${NUM[ss.niu - 1]}牛耕地。这是旧时通书年页上的说法。`,
+    plain: `${y}年是${NUM[ss.long - 1]}龙治水、${NUM[ss.xin - 1]}日得辛、${NUM[ss.niu - 1]}牛耕地。这是旧时通书年页上的说法。`,
     lines: [
       { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在${chu(ss.long)}，就是${NUM[ss.long - 1]}龙治水` },
       { label: '几日得辛', text: `第一个辛日在${chu(ss.xin)}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
@@ -169,7 +168,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《臞仙肘后神枢》',
       title: `${gz}年岁占`,
-      plain: `明代朱权按年干支逐年说年景：${zy.nianjing.join('，')}。${END}`,
+      plain: `明代朱权按年干支逐年说年景：${zy.nianjing.join('，')}。`,
       lines: [
         { label: '五运', text: `${fix(zy.wuyun_book, zy.wuyun_hedin)}运` },
         { label: '六气', text: fix(zy.liuqi_book, zy.liuqi_hedin) },
@@ -186,7 +185,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
     out.push({
       book: '《淮南子·天文训》',
       title: `${name}之岁`,
-      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${toJian(hn.年景).replace(/^岁/, '')}，民食${hn.民食 === '三斗' ? '三斗（《开元占经》引作「三升」）' : hn.民食}。${END}`,
+      plain: `太阴在${zhi}的年份叫「${name}」。书里说这一年${toJian(hn.年景).replace(/^岁/, '')}，民食${hn.民食 === '三斗' ? '三斗（《开元占经》引作「三升」）' : hn.民食}。`,
       lines: [
         { label: '原文', text: toJian(hn.年景src) },
         { label: '岁星所在', text: `${toJian(hn.岁星舍.join('、'))}，${toJian(hn.晨出)}与太阴同在早晨出现于东方` },

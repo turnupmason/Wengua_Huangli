@@ -81,7 +81,7 @@ describe('以谁为主（B-12）：只换主事人', () => {
     const ow = xzOwners(lead);
     expect(plainXz(`日支寅冲事主本命${lead.gz![1]}`, false, false, ow)).toBe('这天和妻子的生肖（属猴）相冲');
     expect(zhuPlain(lead)).toBe('妻子属猴，丈夫属马，大门朝西');
-    expect(jiaSummary({ ...fam, lead: '妻子' })).toBe('妻子属猴，丈夫属马（以妻子为主）；大门朝西（老说法叫坐卯山）');
+    expect(jiaSummary({ ...fam, lead: '妻子' })).toBe('妻子属猴，丈夫属马（以妻子为主）；大门朝西（坐卯山）');
   });
   it('以妻子为主：妻子没填、丈夫填了，按丈夫一方算（D-0021 第 23 点）', () => {
     expect(jiaReady({ nvBirth: '1980-09-10', lead: '妻子' }, false)).toBe(true);
@@ -101,7 +101,7 @@ describe('身份与称呼（B-11、B-19）', () => {
     // 第四轮 B-39、B-41：一个人也能填称呼
     expect(jiaNames({ single: true, nanName: '王姐' })).toEqual(['王姐', '王姐']);
     expect(jiaSummary({ ...fam, engaged: true })).toContain('新郎属马，新娘属猴');
-    expect(jiaSummary({ ...fam, nanName: '阿仔', nvName: '新抱', kids: [{ name: '孙仔', birth: '2026-11-20' }] })).toBe('阿仔属马，新抱属猴（还没选以谁为主，暂按阿仔算）；大门朝西（老说法叫坐卯山）；孩子：孙仔属马');
+    expect(jiaSummary({ ...fam, nanName: '阿仔', nvName: '新抱', kids: [{ name: '孙仔', birth: '2026-11-20' }] })).toBe('阿仔属马，新抱属猴（还没选以谁为主）；大门朝西（坐卯山）；孩子：孙仔属马');
     const z = zhuFor({ ...fam, nanName: '阿仔', nvName: '新抱' }, 'anchuang')!;
     expect(plainXz(`日支子冲女主人本命${z.nv![1]}`, false, false, xzOwners(z))).toBe('这天和新抱的生肖（属猴）相冲');
   });
@@ -126,7 +126,7 @@ describe('只问用得上的（B-09）', () => {
 
 describe('摘要写坐山（B-14）', () => {
   it('大门朝西（坐卯山）', () => {
-    expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '卯' })).toBe('你属马；大门朝西（老说法叫坐卯山）');
+    expect(jiaSummary({ birth: '1990-06-15', single: true, shan: '卯' })).toBe('你属马；大门朝西（坐卯山）');
   });
 });
 

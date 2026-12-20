@@ -69,7 +69,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 /* 「我家」资料卡（1.15.0 相主扶山） */
 .alm-jia { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
 .alm-jia summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--mo); }
-.alm-jia summary span { color: var(--mo-2); font-size: var(--fs-sm); }
+.alm-jia summary span:not(.alm-nw) { color: var(--mo-2); font-size: var(--fs-sm); }
 .alm-jia-empty { color: var(--mo-3, var(--mo-2)); }
 .alm-jia.is-need { border-color: var(--zhu, var(--xiong)); }
 .alm-jia summary .alm-jia-must { color: var(--zhu, var(--xiong)); font-weight: 600; }
@@ -81,13 +81,17 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-toast { position: fixed; left: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; animation: alm-toast-in .2s ease-out; }
 @keyframes alm-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .alm-toast { animation: none; } }
-.alm-jia-birth { display: grid; gap: 6px; }
+.alm-jia-birth { display: grid; gap: 6px; container-type: inline-size; min-width: 0; }
 .alm-jia-cal, .alm-jia-eight { display: flex; flex-wrap: wrap; gap: 6px; }
 .alm-jia-cal button, .alm-jia-eight button, .alm-jia-add { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-jia-eight button { min-width: 3.4em; }
 .alm-jia-eight button.none { flex-basis: 100%; }
 .alm-jia-lunar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
 .alm-jia-lunar > small { grid-column: 1 / -1; }
+@container (max-width: 22em) {
+  .alm-jia-lunar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alm-jia-lunar > input { grid-column: 1 / -1; }
+}
 .alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--zhu); }
 .alm-jia-fine[open] { display: grid; gap: 10px; }
 .alm-jia-places { display: grid; gap: 8px; }
@@ -241,12 +245,12 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .is-best button { background: var(--ji-bg); }
 .is-worst button { background: var(--xiong-bg); }
 .alm-rank-row button b { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
-.alm-rank-row button span { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
+.alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
 .alm-rank-behind summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-size: var(--fs-sm); font-weight: 600; }
 .alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.alm-rank-behind li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; line-height: 1.6; }
-.alm-rank-behind b { font-weight: 600; color: var(--mo); white-space: nowrap; }
+.alm-rank-behind li { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px; line-height: 1.6; } /* 几个日子并列时日期栏最多占一半不到，在「、」后折行，右栏理由不被挤成 0 宽 */
+.alm-rank-behind b { font-weight: 600; color: var(--mo); }
 .alm-rank-rule { font-size: var(--fs-sm); color: var(--mo-3); }
 .alm-rank-rule summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
 .alm-rank-rule ul { margin: 0; padding-left: 20px; line-height: 1.65; }

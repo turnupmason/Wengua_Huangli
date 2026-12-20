@@ -18,10 +18,10 @@ describe('A 区：说法不打架', () => {
     const six = z({ yes: ['玉匣记', '协纪辨方书', '鳌头通书', '臞仙（天和）', '董公', '历学会通'] });
     expect(plainBooks(six, '上吉')).toBe(ALL_SEVEN);
     expect(ALL_SEVEN).toContain('说到的 6 部'); // 第六轮 E-15：和分享同一句
-    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有些小讲究不太好，见下'); // 第六轮 A-15
+    expect(plainLead(six, '上吉', { bad: 1 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有几条小讲究不太好'); // 第六轮 A-15
   });
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日，宜的几件照办');
+    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日 · 宜的几件照办'); // 第八轮 D9
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日', '诸事不宜'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('诸事不宜（虽是黄道日）');
   });
@@ -39,8 +39,9 @@ describe('A 区：说法不打架', () => {
   it('A-13：升了又降，最吉卡两边都说', () => {
     const d = { date: '2026-12-08', level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '定', zonghe: z({ tier: '平', yes: ['协纪辨方书', '鳌头通书', '董公'], no: ['玉匣记'], xz: { cls: '命重', veto: [], minor: ['本命旬空日（甲子旬空戌亥）'], good: ['日支子与本命申三合'], notes: [] } }) } as AlmanacJudgedData;
     const w = bestWhy(d);
-    expect(w).toContain('所以升了一等');
-    expect(w).toContain('所以降了一等');
+    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」
+    expect(w).toMatch(/升一等：/);
+    expect(w).toMatch(/降一等：/);
   });
   it('A-14：各书有名目的事，两部赞成只算次吉，上吉是靠「我家」升的', () => {
     const t = tierTrace({ level: '上吉', zonghe: z({ tier: '上吉', yes: ['协纪辨方书', '鳌头通书'], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙天乙贵人在亥日'], notes: [] } }) });
@@ -78,8 +79,8 @@ describe('C 区：推荐时辰', () => {
   it('A-20、C-08、C-31：交节前的时辰说清不作数；子时写前一天', () => {
     const note = '交节注意：巳时在22时10分交小寒之前，仍属上个月（十一月）';
     const hs = [hour({ zhi: '巳', notes: [note] }), hour({ zhi: '子', range: '23–01点', verdict: '凶', notes: [note.replace('巳', '子')] })];
-    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，不用/); // 第六轮回归 C-20
-    expect(hourLabel(hs[1])).toBe('子时（前一天23点到1点，夜间，交节前，按上月）');
+    expect(jieSay(hs)).toMatch(/^这天22时10分交小寒，交节以前的巳、子时仍属上个月，按上个月算的好坏见时辰盘，不推荐/); // 第六轮回归 C-20；第八轮 F20
+    expect(hourLabel(hs[1])).toBe('子时（前一天 23 点到 1 点，夜间，交节前，按上月）'); // 2026-12-19 钟点统一：原断言「前一天23点到1点」
     expect(jieSay([hour({})])).toBe('');
   });
   it('A-48：午宴、晚宴时辰全凶时不只说「落在不凶的时辰」', () => {

@@ -3,6 +3,7 @@
  * 分享文字、分享图、落地页共用一条检查 oneSay：同一结论只说一次（同一生肖的冲、同一降等原因、「不动工就不受影响」）。
  * 只改说法，不改等级。
  */
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { basisOf, eventMonth } from '../server/almanac';
@@ -87,8 +88,8 @@ describe('换资料复走 w8 爸妈家：升降一句已按爸爸算的冲，不
     for (const jia of [W8, W8N]) {
       const t = shareText(build('banjia', '2026-12-24', jia));
       // 1.29.0（D-0025 第 14 点）：这天入宅周堂值刑（《剋择讲义》《永吉》同说）已封顶凶，相冲这一条照写、写明不再往下降
-      expect(t).toMatch(/和爸妈家的配合：相冲(，最多只算「凶」|（已是「凶」，不再往下降）)/);
-      expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎）：不主事，留意即可');
+      expect(t).toMatch(/这天和家里人的生肖相冲(?!；)/ /* 第八轮 T1：说成一句人话，不写「和爸妈家的配合：相冲」（原断言） */);
+      expect(t).toContain('这天冲属虎、煞南；冲到外婆（属虎）：当天留意即可'); /* 第八轮 R5：不再说「X不主事」（读着像说他不算数），统一「当天留意即可」 */
       expect(t).not.toMatch(/冲到爸爸|天比地冲/);
     }
   });
@@ -100,7 +101,8 @@ describe('s4 新发现 3：安葬封顶「凶」时不再说「已按降一等�
       const o = build('anzang', d, W6, { wang: '1955-02-10', fen: '子' });
       const t = shareText(o);
       expect(tierOf(o.judged), d).toBe('凶'); // 等级不变
-      expect(t, d).toContain('最多只算「凶」');
+      expect(t, d).toContain('今年逢岁破、今年逢坐三煞，所以差一些'); // 第八轮 T1：分享不逐级报等级（原断言「最多只算「凶」」），原因照说
+      expect(t, d).not.toMatch(/最多只算|降成「|升成「/);
       expect(t, d).not.toContain('已按降一等算');
     }
   });
@@ -123,13 +125,13 @@ describe('s2 新发现、s4 新发现 4：安葬的冲只说一次，不叫「�
   it('只填过世的人 1938（属虎）12/12：升降一句说相冲降一等，冲煞一句只说孝子', () => {
     const t = shareText(build('anzang', '2026-12-12', NONE, { wang: '1938-03-15' }));
     // 1.29.0（D-0025 第 11 点）：戊寅生的过世的人逢庚申日是「寸土无光」（冲命、纳音又相剋），安葬不选，升降一句先说这一条
-    expect(t).toMatch(/和过世的人的配合：(相冲，降成「|寸土无光)/);
+    expect(t).toMatch(/和过世的人的配合：(相冲，所以差一些|寸土无光)/);
     expect(t).toContain('这天冲属虎、煞南；属虎的孝子当天留意即可');
     expect(t).not.toMatch(/属虎的家人|过世的人属虎的，安葬降一等/);
   });
   it('不填我家 1/6：冲属兔一句里说过世的人降一等、孝子留意，不再另起一行', () => {
     const t = shareText(build('anzang', '2027-01-06', NONE));
-    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬降一等；属兔的孝子当天留意即可');
+    expect(t).toContain('这天冲属兔、煞东；过世的人属兔的，安葬差一些；属兔的孝子当天留意即可');
     expect(count(t, '冲属兔')).toBe(1);
     expect(t).not.toContain('属兔的家人');
   });
@@ -227,3 +229,6 @@ describe('s4 新发现 6：「梦见蚕在飞」对上「蚤飞不茧」（蚕�
     if (bu) expect(LOOSE.has(bu)).toBe(true);
   });
 });
+
+// 连续多个同步重算期间也要给 Vitest 回传进度的机会。
+afterEach(async () => { await yieldToRunner(); });

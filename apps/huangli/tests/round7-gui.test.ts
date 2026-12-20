@@ -39,6 +39,6 @@ describe('F-103：《臞仙》因河魁不表态，别家说宜仍大吉，写�
     const h = shichenOf('2027-03-06', 'anzang', { fen: '午' }).hours.find((x) => x.zhi === '巳')!;
     expect(h.verdict).toBe('大吉');
     expect(h.bad.join()).toContain('河魁');
-    expect(h.notes.join()).toMatch(/逢河魁，《臞仙》只是不算它好（不算说忌）；《协纪》《鳌头》《宗镜》说宜、没有书说忌，所以仍算大吉/);
+    expect(h.notes.join()).toMatch(/逢河魁；《鳌头》说和黄道、贵人同到仍可用，《协纪》《鳌头》《宗镜》说宜、没有书说忌，所以仍算大吉/) // 1.38.0 第 11 条;
   });
 });

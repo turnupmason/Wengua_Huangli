@@ -28,7 +28,7 @@ describe('A-01 黄黑道四处同一个说法（青龙起例）', () => {
       const j = b.judged!;
       const lines = plainZonghe(j.zonghe!).lines.join('\n');
       // 第六轮回归新发现 7：从源头说「黄道日」；A-02（第五轮）：合看不凶的黑道日说「对这件事不碍事」
-      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : /凶/.test(j.zonghe!.base ?? j.zonghe!.tier) ? '这天是黑道日' /* fix16 B3-08：按几部书合看的等级 */ : '按通用说法是黑道日');
+      expect(lines, date).toContain(dao === '黄道' ? '这天是黄道日' : /凶/.test(j.zonghe!.base ?? j.zonghe!.tier) ? '这天是黑道日' /* fix16 B3-08：按几部书合看的等级 */ : '黑道日，但对这件事不碍事');
       expect(lines).not.toContain(dao === '黄道' ? '黑道日' : '黄道日');
       for (const r of [...j.reasons, ...j.cautions, ...j.ji].map(plainYxj)) {
         expect(r, `${date} ${r}`).not.toMatch(/黄道吉日|是黑道日|又是黄道日/);
@@ -88,10 +88,10 @@ describe('A-05、B-04 等级怎么来的：逐条写降了几等', () => {
 describe('B-03 相合、相冲写明是谁', () => {
   it('丈夫、妻子、单身的你', () => {
     const o = xzOwners({ gz: '庚午', nv: '乙丑' });
-    expect(plainXz('日支寅与本命午三合', false, false, o)).toBe('这天和丈夫（属马）的生肖三合（三个生肖相配成一组），好');
+    expect(plainXz('日支寅与本命午三合', false, false, o)).toBe('这天和丈夫（属马）的生肖三合（三个生肖相配成一组）');
     expect(plainXz('太岁未冲本命丑', false, false, o)).toMatch(/^今年太岁冲妻子（属牛）的生肖/);
     expect(plainXz('本命羊刃日（庚命刃在酉）', false, false, o)).toMatch(/^这天是丈夫出生年的「羊刃」日/);
-    expect(plainXz('日支寅与本命午三合', true, false, xzOwners({ gz: '庚午' }, true))).toBe('这天和你（属马）的生肖三合（三个生肖相配成一组），好');
+    expect(plainXz('日支寅与本命午三合', true, false, xzOwners({ gz: '庚午' }, true))).toBe('这天和你（属马）的生肖三合（三个生肖相配成一组）');
   });
 });
 
@@ -148,10 +148,12 @@ describe('F-10 整年降级：未降级时的日子只作参考', () => {
       void plain;
     }
   });
-  it('婚嫁：太岁冲新娘那一年给出原因', () => {
+  it('婚嫁：太岁冲新娘那一年（1.40.0 D-0035 F01 起只提醒、不降等，没有「不算这一条」）', () => {
     const c = { bride: '丑', groom: '寅' };
-    const d = eventMonth('2027-03', 'jiaqu', c).days.find((x) => x.zonghe!.why.some((w) => /太岁冲新娘/.test(w)))!;
-    expect(unYearOf(d, 'jiaqu', undefined, c)?.why.some((w) => /太岁冲新娘/.test(w))).toBe(true);
+    const ds = eventMonth('2027-03', 'jiaqu', c).days;
+    expect(ds.some((x) => x.zonghe!.why.some((w) => /太岁冲新娘/.test(w)))).toBe(false);
+    const d = ds.find((x) => x.cautions.some((w) => /太岁冲新娘/.test(w)))!;
+    expect(unYearOf(d, 'jiaqu', undefined, c)?.why.some((w) => /太岁冲新娘/.test(w)) ?? false).toBe(false);
   });
 });
 
@@ -159,7 +161,7 @@ describe('C、E 分享与时辰', () => {
   const h = (zhi: string, verdict: string, range = '') => ({ zhi, verdict, range: range || zhi }) as never;
   it('分享只放白天时辰；白天没有吉时就直说', () => {
     expect(hoursLine([h('丑', '大吉', '01–03点'), h('巳', '吉', '09–11点'), h('申', '大吉', '15–17点')])).toBe('好时辰：巳时（09–11点）、申时（15–17点）');
-    expect(hoursLine([h('丑', '大吉'), h('卯', '次吉', '05–07点'), h('辰', '次吉', '07–09点')])).toBe('7–21 点没有大吉、吉的时辰；也可以：辰时（07–09点，次吉）'); // 第四轮 C-07：「次吉」也是吉，不说「没有吉时」
+    expect(hoursLine([h('丑', '大吉'), h('卯', '次吉', '05–07点'), h('辰', '次吉', '07–09点')])).toBe('7–21 点的时辰都一般，挑次吉的：辰时（07–09点）'); // 第四轮 C-07：「次吉」也是吉，不说「没有吉时」 // 第八轮第二轮 z2：说法改成「…的时辰都一般，挑次吉的：」。原断言：'7–21 点没有大吉、吉的时辰；也可以：…'
     expect(hoursLine([h('丑', '大吉'), h('辰', '凶')])).toMatch(/^7–21 点没有好时辰；能用的只在时段外：丑时/); // 第六轮 C-08
     // 第六轮 F-62：时段里有不凶的先给；什么都没有直说另挑一天
     expect(hoursLine([h('丑', '大吉'), h('辰', '凶'), h('未', '平', '13–15点')])).toBe('7–21 点没有好时辰；不凶的有未时（13–15点，平）');

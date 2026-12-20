@@ -34,7 +34,7 @@ describe('按事限定推荐时段（第 16、19 点）', () => {
   });
   it('开业：戌时不推，只剩次吉；分享一句写「7–19 点没有」', () => {
     expect(bestHours(hours, undefined, hourWindow('kaiye'))).toEqual({ hours: [hours[2]], fallback: true });
-    expect(hoursLine(hours, undefined, hourWindow('kaiye'))).toMatch(/^7–19 点没有大吉、吉的时辰；也可以：巳时/);
+    expect(hoursLine(hours, undefined, hourWindow('kaiye'))).toMatch(/^7–19 点的时辰都一般，挑次吉的：巳时/); // 第八轮第二轮 z2：说法改成「…的时辰都一般，挑次吉的：」。原断言：/^7–19 点没有大吉、吉的时辰；也可以：巳时/
     // 出日课排最前的也是同一挑法
     expect(sortHours(hours, hourWindow('kaiye'))[0].zhi).toBe('巳');
   });

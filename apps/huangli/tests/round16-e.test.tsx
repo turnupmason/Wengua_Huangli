@@ -32,10 +32,11 @@ describe('E-01～E-04 搜一件事', () => {
     }
     expect(searchEvents('什么时辰').link?.label).toBe('看今天的好时辰');
   });
-  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', () => {
+  it('E-02、E-03k：读屏状态把另列的链接算进去；给了相近的几件不说「没有找到」', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
     const box = screen.getByRole('searchbox');
     fireEvent.change(box, { target: { value: '约会' } });
+    await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
@@ -158,8 +159,8 @@ describe('E-12～E-22 推算、起名', () => {
     expect(l.text).toMatch(/^旧时的应验说法，不必当真：/);
   });
   it('E-17b：立春前的日子，年份一栏说清还算上一年', () => {
-    expect(spanOf('2027-01-14', '').年).toBe('那一年（还没到立春，算 2026 年）');
-    expect(spanOf('2027-03-01', '').年).toBe('那一年（2027 年）');
+    expect(spanOf('2027-01-14', '').年).toBe('那一年（还没到立春，算2026年）');
+    expect(spanOf('2027-03-01', '').年).toBe('那一年（2027年）');
   });
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
@@ -222,14 +223,16 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('../../site/huangli/index.html')).toContain(PAY_NOTE); // App 开通卡与介绍页同一句
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
-    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上.*分别导出备份，再到新设备导入/);
+    // 第八轮 S9：说清在哪导出（原断言「换设备前先各自导出备份」）
+    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上：换设备前，「我家」在我家卡片底下「换手机」那一栏导出，日课委托在出日课页「换新设备」那一栏导出/);
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));
     const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
     const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-11');
     expect(hehunWhen(r.plan, { days: [{ date: '2027-06-16', tier: '次吉' }], flat: [] })).toEqual(['宜婚的日子（选日子 › 婚嫁里最近的）：2027年6月16日（次吉）']);
-    expect(hehunWhen(r.plan)[0].startsWith(HUN_BEST)).toBe(true); // 取不到时给书里的月份
+    expect(hehunWhen(r.plan).some((x) => x.startsWith(HUN_BEST))).toBe(true); // 取不到时给书里的月份
+    expect(hehunWhen(r.plan)[0]).toMatch(/^最近能办的月份（未一天天核对）：2027年/); // 第八轮三 H1：先说最近能办的
   });
   it('E-27：论日、论年页顶不印「不作医疗建议」', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).not.toMatch(/t\.id === 'riqi' \|\| t\.id === 'nianjing' \? 'yunqi'/);

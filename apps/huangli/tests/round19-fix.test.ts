@@ -35,9 +35,9 @@ const K13: Jia = { name: '张哥家', nanName: '张哥', nvName: '张嫂', birth
 describe('A 规则（仍 1.29.0）', () => {
   it('A1 入宅周堂只提醒、不降等，留意里点名值哪一位（换资料：2027-01 每一天都不因周堂降等）', () => {
     const d = eventMonth('2026-12', 'banjia').days.find((x) => x.date === '2026-12-08')!;
-    // 1.34.0（D-0031）：周堂自己仍不降等；这天另有傍四废日、天牢日，和周堂三条说忌的提醒叠在一起降一等（次吉→平），只这一步
-    expect(d.zonghe!.tier).toBe('平');
-    expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual(['另有 3 条旧书讲究说这天不宜（傍四废日、天牢日、入宅周堂值「离」），几条叠在一起，降一等']);
+    // 1.34.0（D-0031）时这天三条说忌的提醒叠在一起降一等（次吉→平）；1.40.0（D-0035 F03 B）搬家不动土，只排序不降等，回到次吉
+    expect(d.zonghe!.tier).toBe('次吉');
+    expect(d.zonghe!.why.filter((w) => /降一等/.test(w))).toEqual([]);
     expect(d.cautions).toContain('《剋择讲义》：这天入宅周堂值「离」（凶位，《永吉通书》也这样排）；周堂是轮值俗例，只提醒（等级不变）');
     for (const x of days('2027-01-01', 31)) expect(has([...b5('banjia', x).down, ...b5('banjia', x).veto], '周堂'), x).toBe(false);
     // 安香周堂（出火）仍降一等
@@ -62,7 +62,8 @@ describe('A 规则（仍 1.29.0）', () => {
     const o = build('chubin', '2026-12-22', { name: '某某家', birth: '1960-05-05' } as Jia);
     const z = eventMonth('2026-12', 'chubin', undefined, { wang: '甲子' }).days.find((x) => x.date === '2026-12-22')!;
     // D-0029：只提醒的收进折叠，分享末尾说还有几条（链接里照带）
-    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).toMatch(/另有 \d+ 条旧俗讲究，打开链接能看到/);
+    // 第八轮 S6：「和你家的配合」那几条只提醒的（入地空亡）在详情配合栏里说，不算进「另有 N 条旧俗讲究」（和详情折叠同一个数）；也不进「要留意」（D-0029 第 3 点）
+    expect(shareText({ ...o, judged: z as AlmanacJudgedData, grave: true })).not.toContain('入地空亡'); // 原断言：末尾「另有 N 条旧俗讲究」
     expect(heedItems(z as AlmanacJudgedData, [], { ev: 'chubin', grave: true }).map((x) => x.text).join('；')).toContain('入地空亡');
     // 换资料：乙丑命，它的入地空亡那天出殡也只提醒
     const all = days('2027-01-01', 120);
@@ -112,7 +113,8 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
-    expect(pv).toContain("{home && (xz?.notes ?? []).filter((x) => x.startsWith('坐向专忌'))");
+    // 第八轮 F11（D-0035 A）：家用版照印，原词改一句白话、同一天几条合成一句（zxPlain）
+    expect(pv).toContain("{home && zxPlain(xz?.notes ?? [], grave ? '坟'");
   });
   it('10 分享：安葬三丧不连出两行；「《剋择讲义》：」冒号不改逗号', () => {
     const t = shareText(build('anzang', '2026-12-17'));
@@ -166,7 +168,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('第八部《剋择讲义》按事项复核大忌、俗忌，可能调整等级，不另计票');
+    expect(src('src/ui/PickView.tsx')).toContain('每件事再查《剋择讲义》的大忌、俗忌');
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);

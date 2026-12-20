@@ -78,19 +78,20 @@ describe('出行看日子', () => {
     // 黄沙：孟月午、仲月寅、季月子（节气月）
     expect(chuxing('2026-12-12').huangsha).toBe(chuxing('2026-12-12').dayGz[1] === '寅');
     const f = facing(chuxing('2026-12-09'), '正东');
-    expect(f.join('|')).toMatch(/鹤神.*\|太白.*\|.*死门/);
+    expect(f.join('|')).toMatch(/鹤神.*\|太白/); // 2026-12-18：八门在卡片上说，这里不再重复
     for (const d of ['2026-01-01', '2026-06-21', '2027-02-06']) for (const t of facing(chuxing(d), '西南')) expect(t).not.toMatch(/undefined|NaN|null|\{|\}/);
   });
 });
 
 describe('出行看日子：页面结论', () => {
-  it('黄沙日一条就不宜；结论只取宜、平、不宜', () => {
+  // 第八轮 D-0035 F32：黄沙日只算一条不好，不再一票否决（原断言「黄沙日一律不宜」按裁决改）
+  it('黄沙日算一条不好；结论只取宜、平、不宜', () => {
     for (let k = 0; k < 400; k++) {
       const d = new Date(Date.UTC(2026, 0, 1 + k)).toISOString().slice(0, 10);
       const r = chuxing(d);
       const { v, good, bad } = dayVerdict(r);
-      if (r.huangsha) expect(v).toBe('不宜');
-      else expect(v).toBe(good.length - bad.length >= 2 ? '宜' : good.length - bad.length <= -2 ? '不宜' : '平');
+      if (r.huangsha) expect(bad.join()).toContain('黄沙');
+      expect(v).toBe(good.length - bad.length >= 2 ? '宜' : good.length - bad.length <= -2 ? '不宜' : '平');
       const b = bestFang(r);
       if (b) expect(fangTag(r, b).v).toBe('宜');
       // 凶门的方向一定不宜

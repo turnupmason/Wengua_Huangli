@@ -30,6 +30,11 @@
 .dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.75 var(--sn); color: var(--mo); }
 .dj-ans-rows { margin: 14px 0 0; }
 .dj-ans-rows > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+/* 2026-12-17：左栏按最长的那个标签定宽（各行对齐），不再固定 6.5 字宽，右边的日子少折一行；不支持 subgrid 的照上面 */
+@supports (grid-template-columns: subgrid) {
+  .dj-ans-rows { display: grid; grid-template-columns: fit-content(6.5em) minmax(0, 1fr); column-gap: 16px; }
+  .dj-ans-rows > div { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 16px; }
+}
 .dj-ans-rows dt { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .dj-ans-rows dd { margin: 0; font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .dj-ans-rows dd small { display: block; font-weight: 400; color: var(--mo-2); }
@@ -84,8 +89,9 @@
 .dj-plan9-grid > div > span i { white-space: nowrap; }
 @media (max-width: 360px) { .dj-plan9-grid { gap: 4px; } .dj-plan9-grid > div { padding: 6px 5px 8px; } .dj-plan9-grid > div > span .dj-t2 { padding: 0 3px; } }
 /* 大字号或窄屏：要点改上下排，不挤成一两个字一行 */
+html:is([data-fs='2'], [data-fs='3']) .dj-ans-rows { display: block; }
 html:is([data-fs='2'], [data-fs='3']) .dj-ans-rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-@media (max-width: 360px) { html[data-fs='1'] .dj-ans-rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+@media (max-width: 360px) { html[data-fs='1'] .dj-ans-rows { display: block; } html[data-fs='1'] .dj-ans-rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 html:is([data-fs='2'], [data-fs='3']) .dj-tt li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 /* 平面图：大字号或很窄时，每行的「偏X」和标签可以上下排，不撑出格子 */
 /* 窄屏、大字：方位名一行、标签另起一行靠左（原来折行后上下错开） */
@@ -110,3 +116,5 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .dj-result .dj-intro { grid-template-columns: fit-content(9em) minmax(0, 1fr); }
 .app .dj-result .dj-intro dt { min-width: 4em; }
 @media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
+
+.app .dj-result[hidden] { display: none; }

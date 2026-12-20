@@ -238,7 +238,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
-      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（农历月，按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。")}</p>}
+      {monthly && <p className="dj-table-how">{tidy("怎么读：找你办事那个月（按节气分）那一行，看那天的干支在不在里面。点干支可以看那个月里下一个这天是几月几日。")}</p>}
       {wide && <div className="dj-swipe">
         {rows.length > 0 && <button type="button" aria-expanded={row !== null} onClick={toggleRow}>{row === null ? '逐行读' : '收起逐行读'}</button>}
         {row === null && <div className="dj-page-pair">
@@ -255,7 +255,7 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       </div>}
       <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{tidy(il(c || `第 ${j + 1} 列`))}</th>)}</tr></thead>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{tidy(il(c))}</th>)}</tr></thead>
           <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
@@ -538,7 +538,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
       <div className="dj-md" ref={ref}>
         {fold && (
           <p className="dj-fold-all">
-            全篇分 {secs.length} 节，点标题展开、收起
+            全篇 {secs.length} 节
             <button type="button" onClick={() => setOpen(new Set(allOpen ? [] : secs))}>{allOpen ? '全部收起' : '全部展开'}</button>
           </p>
         )}

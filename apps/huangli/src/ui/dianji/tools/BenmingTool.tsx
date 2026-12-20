@@ -9,7 +9,7 @@ import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { ZHI } from '../../../domain/ganzhi';
 import { GONG_FANG, GONG_SHAN, benming, type Benming } from '../../../domain/benming';
-import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, yearGz, type Jia } from '../../../services/jia';
+import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
@@ -21,10 +21,10 @@ const shu = (gz: string) => `属${ANIMALS[ZHI.indexOf(gz[1])]}`;
 const fang = (g: string) => (g === '中' ? '房子正中（中宫）' : `${GONG_FANG[g]}（${g}宫，${[...GONG_SHAN[g]].join('、')}三山）`);
 const fangShort = (g: string) => (g === '中' ? '正中' : GONG_FANG[g]);
 const JIRI_SAY: Record<Benming['jiri'][number]['kind'], string> = {
-  本命日: '本命日（日子的干支和你的生年干支一样）：《永宁通书》说也忌；选日子里入宅、动工、上任逢本命日只提醒。',
-  天比地冲: '天比地冲（天干相同、地支相冲）：《永宁通书》《协纪辨方书》说忌，另一部书《永吉通书》说不必忌；选日子里只提醒。',
-  天克地冲: '天克地冲（日干克你的生年天干、地支相冲）：《永宁通书》列为本命忌日；选日子里填了生日的，大多数事逢这天不选。',
-  '天克地冲（反）': '天克地冲（你的生年天干克日干、地支相冲）：选日子里填了生日的，大多数事逢这天不选。',
+  本命日: '本命日（日子的干支和你的生年干支一样）：《永宁通书》说也忌，入宅、动工、上任尽量避开。',
+  天比地冲: '天比地冲（天干相同、地支相冲）：《永宁通书》《协纪辨方书》说忌，《永吉通书》说不必忌，介意的可避开。',
+  天克地冲: '天克地冲（日干克你的生年天干、地支相冲）：《永宁通书》列为本命忌日，大事都避开。',
+  '天克地冲（反）': '天克地冲（你的生年天干克日干、地支相冲）：也是相冲的日子，大事都避开。',
 };
 
 /**
@@ -35,7 +35,7 @@ const GRID9 = ['乾', '坎', '艮', '兑', '中', '震', '坤', '离', '巽'];
 function Plan8({ year, spot }: { year: number; spot: (g: string) => { tone: Tone; tag: string } | undefined }) {
   return (
     <figure className="dj-plan9 bm-plan">
-      <div className="dj-plan9-grid" role="table" aria-label={`${year} 年家里各方位`}>
+      <div className="dj-plan9-grid" role="table" aria-label={`${year}年家里各方位`}>
         {GRID9.map((g) => {
           const v = spot(g);
           return (
@@ -67,8 +67,10 @@ export default function BenmingTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
   const people = peopleOf(jia, now.date);
-  const blank = formOf(people[0], now.date.slice(0, 4));
-  const [form, setForm] = useDraft<F>('benming', useSaved<F>() ?? blank, JSON.stringify([jia.name, people[0]]));
+  // 第八轮 P10（k21-B4）：「我家」以妻子为主的，先填妻子
+  const lead = (!jia.single && wifeLead(jia) && people.find((p) => p.name === jiaNames(jia)[1] && p.birth === jia.nvBirth)) || people[0];
+  const blank = formOf(lead, now.date.slice(0, 4));
+  const [form, setForm] = useDraft<F>('benming', useSaved<F>() ?? blank, JSON.stringify([jia.name, lead]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<{ r: Benming; gz: string; one: Jia } | null>(null);
@@ -147,39 +149,40 @@ export default function BenmingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={ts ? 'ping' : 'ji'}
-                head={`${r.year} 年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : '不犯太岁'}${r.star ? `，值${r.star.name}` : ''}`}
-                say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
+                head={`${r.year}年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? `${light[0].kind}太岁（较轻）` : '不犯太岁'}${r.star ? `，值${r.star.name}` : ''}`}
+                say={tidy(ts ? '老说法里这一年做事宜稳当些，动土和大事照下面避开就好。' : light.length ? '较轻，整年多留意就好；动土和大事照下面避开就好。' : '太岁这一年不用担心；动土和大事照下面避开就好。')}
                 rows={[
-                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : <>不犯<small>{tidy(light.length ? `${shu(res.gz)}和${shu(r.yearGz)}民间算「相${light[0].kind}」，比犯太岁轻得多，不必在意` : '不值、不冲，也不刑、害、破')}</small></>],
-                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>没有<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
+                  ['太岁', ts ? <>{tsWord}<small>{tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`)}</small></> : light.length ? <>{`${light[0].kind}太岁，较轻`}<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」，整年多留意就好`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
+                  ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say)}</small></> : <>未计算<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{tidy(r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨')}</small></>],
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；每 60 天轮一次`)}</small></>],
+                  // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；${new Set(r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.length).map((j) => j.kind)).size > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],
                 ]}
               />
               <Todo
                 items={[
                   tidy(`家里要装修、动土的，${r.nianDe === '中' ? '房子正中' : `${noDig}这一边`}这一年先别动；非动不可，到「选日子」挑日子。`),
-                  tidy('搬家、开工、结婚这类大事，避开上面那几天；具体哪天好，以「选日子」里那件事的结论为准。'),
+                  tidy('搬家、开工、结婚这类大事，避开上面列的日子；哪天好，去「选日子」挑。'),
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法在下面「展开」里）。`)] : []),
                 ]}
               />
               <section>
-                <h3 className="dj-h">家里各方位（{r.year} 年）</h3>
+                <h3 className="dj-h">家里各方位（{r.year}年）</h3>
                 <Plan8 year={r.year} spot={(g) => (g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined)} />
               </section>
               <More title="太岁、值年星：书上怎么说">
-                <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year} 年（${r.yearGz}年）从 ${r.year} 年${md(r.from)}立春起，到 ${Number(r.to.slice(0, 4))} 年${md(r.to)}。`)}</p>
+                <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year}年（${r.yearGz}年）从${r.year}年${md(r.from)}立春起，到${Number(r.to.slice(0, 4))}年${md(r.to)}。`)}</p>
                 <h4>太岁</h4>
                 <p>{tidy(`太岁就是这一年的年支，${r.yearGz}年太岁在${zhi}（${shu(r.yearGz)}）。属相和太岁相同叫值太岁（本命年），正相对叫冲太岁，是犯太岁里较重的；民间另说相刑、相害、相破，比这两种轻。`)}</p>
                 {(heavy.length > 0 || light.length > 0) && <p>{tidy('《永吉通书》讲动土起房、下葬的选年：太岁和当家人生年相刑、相冲、相破、相害，叫「战斗太岁」，书说不宜用。平常过日子，民间多是这一年做事稳当些、去拜一拜太岁求个心安。')}</p>}
                 <h4>值年星</h4>
                 {r.star ? (
                   <>
-                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${r.year} 年${who}虚岁 ${r.age}，${ran.sex}命值「${r.star.name}」：${r.star.say}`)}</p>
+                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${r.year}年${who}虚岁 ${r.age}，${ran.sex}命值「${r.star.name}」。`)}</p>
                     <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。是旧时民俗，图个心安就好。`)}</p>
                   </>
                 ) : (
-                  <p>{tidy(!ran.sex ? '选了性别才能排值年星（男女排法不同）。' : `${r.year} 年${who}虚岁 ${r.age}；《玉匣记》的值年星从 11 岁排到 99 岁。`)}</p>
+                  <p>{tidy(!ran.sex ? '选了性别才能排值年星（男女排法不同）。' : `${r.year}年${who}虚岁 ${r.age}；《玉匣记》的值年星从 11 岁排到 99 岁。`)}</p>
                 )}
               </More>
               <More title="每个月别动土的方位">
@@ -209,11 +212,10 @@ export default function BenmingTool() {
                 </div>
               </More>
               <More title="这一年全部要小心的日子">
-                <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相冲的几种日子，每 60 天轮一次：`)}</p>
+                <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次：`)}</p>
                 <ul className="dj-list">
-                  {r.jiri.map((j) => <li key={j.kind}>{tidy(`${j.gz}日：${j.dates.map((d) => `${d.slice(0, 4) === String(r.year) ? '' : `${d.slice(0, 4)} 年`}${md(d)}`).join('、')}。${JIRI_SAY[j.kind]}`)}</li>)}
+                  {r.jiri.map((j) => <li key={j.kind}>{tidy(`${j.gz}日：${j.dates.map((d) => `${d.slice(0, 4) === String(r.year) ? '' : `${d.slice(0, 4)}年`}${md(d)}`).join('、')}。${JIRI_SAY[j.kind]}`)}</li>)}
                 </ul>
-                <p>{tidy('上面「小心的日子」取的是天克地冲这两种，选日子里大多数事逢这几天不选。具体办哪件事、哪天好，以「选日子」里那件事的结论为准。')}</p>
               </More>
               <Basis>{tidy('出处：《玉匣记》《造命宗镜集》《永吉通书》《协纪辨方书》《永宁通书》。都是旧时的讲究，仅作文化参考。')}</Basis>
             </>

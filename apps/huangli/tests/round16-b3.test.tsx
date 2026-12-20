@@ -29,7 +29,7 @@ describe('B3-02 排序参考不接「照常可以办」', () => {
 describe('B3-03 理发 12/27 一个人：小标题与「另有几处小不利」', () => {
   it('只按一个人算的不说「和家里人相冲」；第一行数的是「✕ 不利」里真列出的（不数排序参考、不碍事的黑道日）', () => {
     const s = src('src/ui/PickView.tsx');
-    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.nv === zhu\.gz\)/);
+    expect(s).toMatch(/这件事主要避开和\$\{zhu\?\.gz && \(!zhu\.nv \|\| zhu\.one\)/); // D-0036 第 3 条：一个人按「我家」单身认，不再 gz 等于 nv
     expect(s).toMatch(/bad: isGood\(j\) \? \(plain\?\.bad \?\? \[\]\)\.filter\(\(r\) => !r\.startsWith\('排序参考'\) && !\/\^这天是黑道日\/\.test\(r\)\)\.length/);
   });
 });
@@ -53,9 +53,9 @@ describe('B3-08 同值白虎两天一个说法', () => {
   it('几部书合看是平、因我家降成凶的，黑道日照样「不碍事」，不进不利', () => {
     const p = plainZonghe(z({ tier: '凶', base: '平', why: ['说宜：玉匣记；说忌：无', '黑道'] }));
     expect(p.lines).toContain(BLACK_OK);
-    expect(p.bad.join('')).not.toMatch(/黑道日（不太吉利）/);
+    expect(p.bad.join('')).not.toMatch(/这天是黑道日/);
     const q = plainZonghe(z({ tier: '凶', base: '凶', why: ['说宜：玉匣记；说忌：无', '黑道'] }));
-    expect(q.bad.join('')).toMatch(/黑道日（不太吉利）/);
+    expect(q.bad.join('')).toMatch(/这天是黑道日/); // 通读 B87：不再接「（不太吉利）」
   });
 });
 
@@ -78,11 +78,11 @@ describe('B3-11 归忌说法', () => {
   });
   it('复制文字（升降一句）说回程另挑', () => {
     const d = eventMonth('2026-12', 'chuxing', undefined, { gz: '戊寅' }).days.find((x) => x.date === '2026-12-18')!;
-    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），(降一等|降成「[^」]+」)；回老家、回程的另挑日子/); // 合并 B2-09：推得回等级的写「降成「X」」
+    expect(tierLine(d)).toMatch(/逢归忌（[^）]+），所以差一些；回老家、回程的另挑日子/); // 第八轮 T1：不报「降成「X」」（原断言「逢归忌（……），降成「X」；回老家……」）
   });
   it('免费预告、免费那一天同一句', () => {
-    expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），已降一等；回老家、回程的另挑日子');
-    expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），已降一等');
+    expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
+    expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
     expect(src('src/ui/common.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{wgFreeLine\(freeWg, event\)\}。`/);
   });
 });
@@ -190,8 +190,7 @@ describe('B3-10、B3-14、B3-16、B3-18、B3-19、B3-22、B3-24、B3-26 页面�
   it('「我家」已填的不说「填了我家」', () => expect(s).toMatch(/!zhu && \(!zhuOf\(jia\) \?/));
   it('考试：对方定的照常去，只说一次', () => {
     expect(s).toMatch(/考试、面试的日子和钟点多是对方定的，照常去/);
-    expect(s).toMatch(/考试、面试定在别的时辰的，按时到场要紧/);
-    expect(s.match(/{tidy\(KAOSHI_AT\)}/g)).toHaveLength(2);
+    expect(s).not.toMatch(/按时到场要紧|出门时间能自己定的/); // 通读 C47：页头一句说清，不说三遍
   });
   it('换店铺、朝向后还停在原来那天', () => expect(s).toMatch(/const keep = !!selected\?\.startsWith\(month\); if \(event !== 'all' && !keep\) setAutoPick\('month'\)/));
 });

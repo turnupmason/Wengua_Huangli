@@ -185,7 +185,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   sections.push({
     id: 'qinxing',
     title: '七元禽星',
-    now: xiu ? `${xiu.name}值日，${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}。` : `${f.xiu}宿值日。`,
+    now: xiu ? `${xiu.name}值日，${QIN_YAO[xiu.yao].replace(/^.禽：/, '')}${'虚斗室女箕房角张鬼觜胃壁'['子丑寅卯辰巳午未申酉戌亥'.indexOf(f.zhi)] === f.xiu ? `；但${f.zhi}日逢${f.xiu}宿是伏断日，《禽星易见》说诸事不宜` : ''}。` : `${f.xiu}宿值日。`,
     rows: [
       ['值元', `第${'一二三四五六七'[yuan - 1]}元（这一元的甲子日值${qy.jiazi_xiu}宿）`],
       ['本元四将', Object.entries(qy.si_jiang).map(([k, v]) => `${k}日${v}`).join('、')],
@@ -213,8 +213,8 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     // 财神只给一个方位（第二轮试用 u1、n5）：以今通行历书为主，和市面黄历一致；董公之说列作另一说
     now: `喜神${GUA_FANG[xi[0]]}，财神${caiNow}，贵神白天${FANG[yang]}、夜里${FANG[yin]}。`,
     rows: [
-      ['喜神', `${GUA_FANG[xi[0]]}（${xi[0]}方），最好用${xi[1]}时；协纪、董公两书相同`],
-      ['财神', `${caiNow}（今通行历书的说法，市面黄历多用这个）`],
+      ['喜神', `${GUA_FANG[xi[0]]}（${xi[0]}方），最好用${xi[1]}时；《协纪》《董公》两书相同`],
+      ['财神', `${caiNow}（现在的黄历多用这个说法）`],
       ['财神·另一说', `${DONG_CAI[g]}（《董公选择日要览》）`],
       ['贵神·协纪', `白天（阳贵）在${yang}，${FANG[yang]}；夜里（阴贵）在${yin}，${FANG[yin]}`],
       ['贵神·曹震圭说', `白天在${yin}，${FANG[yin]}；夜里在${yang}，${FANG[yang]}（与协纪相反，协纪认为不对）`],
@@ -227,14 +227,12 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   const zy = ZHUYUE as unknown as ZhuyueData;
   const grade = zy.days[f.ganzhi][f.monthNo - 1];
   const level = /和$/.test(grade) ? '上吉' : /宁$/.test(grade) ? '中吉' : '凶';
-  const doubt = zy._doubtful.find((x) => x.day === f.ganzhi && x.month === f.monthNo);
   sections.push({
     id: 'zhuyue',
     title: '臞仙逐月吉凶日',
     now: `「${grade}」日，${level}${level === '凶' ? '，宜回避' : ''}。`,
     rows: [[`${MONTH_CN[f.monthNo - 1]}月${f.ganzhi}日`, `${grade}（${level}）`]],
     src: '《臞仙肘后神枢》下卷 神机鬼藏章「逐月吉凶日」',
-    note: `天和、地和、人和为上吉；天宁、地宁、人宁为中吉；建、破、天罡、河魁、受死、四废、墓为凶，遇到即使有吉星也应回避。${doubt ? '' : ''}`,
   });
 
   // 10 胎神占方
@@ -267,7 +265,6 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
       [`${f.ganzhi}日`, NY[f.ganzhi]],
     ],
     src: '《协纪辨方书》卷二「纳音」（六十甲子纳音）',
-    note: '年以立春、月以交节为界。',
   });
 
   // 11 之二 宝义制专伐（1.32.0，D-0028 Q64）：日干与日支五行的生克，只作资料，不进判定
@@ -291,9 +288,8 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     id: 'shensha',
     title: '吉神宜趋、凶神宜忌',
     now: xj.xiongshen.length ? (xj.jishen.length ? `值日的吉神 ${xj.jishen.length} 位、凶神 ${xj.xiongshen.length} 位。` : `这天值日的只有凶神，${xj.xiongshen.length} 位。`) : `这天值日的都是吉神，没有凶神。`,
-    rows: [['吉神宜趋', xj.jishen.join('、') || '无'], ['凶神宜忌', xj.xiongshen.join('、') || '无']],
+    rows: [...(xj.jishen.length ? [['吉神宜趋', xj.jishen.join('、')]] : []), ...(xj.xiongshen.length ? [['凶神宜忌', xj.xiongshen.join('、')]] : [])] as [string, string][], // 通读 A32：上面一句已说「没有凶神」，表里不再列「无」
     src: '《协纪辨方书》月表（卷二十至三十一）逐日「吉神宜趋」「凶神宜忌」',
-    note: '这天宜什么、忌什么，以上面的宜忌为准。',
   });
 
   // 13 节俗：节日、节气当天才有

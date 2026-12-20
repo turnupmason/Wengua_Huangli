@@ -30,7 +30,8 @@ export const ALIASES: Partial<Record<EventId, string[]>> = {
   zaihua: ['栽接'], xingchuan: ['乘船', '行船', '装载'], famu: ['伐木'], diaoyu: ['取鱼', '捕鱼', '结网', '畋猎'],
   niulan: ['畜栏', '栏枋'], zhujuan: ['猪栏', '畜栏'], majiu: ['马枋', '栏枋'], jiaoniu: ['教牛'], jiaomaju: ['教马', '教牛马'], chuanniu: ['穿牛'],
   namao: ['纳猫'], naquan: ['纳猫犬'], gaiwu: ['盖屋', '苫盖'], pingji: ['平基'], zhuqiang: ['筑墙', '垣墙', '补垣'],
-  nibi: ['泥饰', '泥墙'], chaiwu: ['破屋'], xiuqiao: ['平治道涂', '治路'], yanke: ['会亲', '宴会', '会客'], chengfu: ['成服'],
+  // 1.38.0（R-YXJ-2B0-001 第 6 条）：泥壁在《协纪》卷十一叫「修饰垣墙」
+  nibi: ['泥饰', '泥墙', '修饰垣墙'], chaiwu: ['破屋'], xiuqiao: ['平治道涂', '治路'], yanke: ['会亲', '宴会', '会客'], chengfu: ['成服'],
   chuling: ['除服'], shoumu: ['寿木'], shengji: ['生坟'], shigu: ['启攒'], libei: ['安葬', '破土'], andui: ['碓'], anji: ['经络'], ranbu: ['起染'], zaojiu: ['酝酿', '造酒'], hejiang: ['合酱'],
   yangcan: ['养蚕'], gehe: ['收割'], gemi: ['割蜂'], shixin: ['试新'], shezhai: ['设斋', '设醮', '建醮'], kezhang: ['雕刻'],
   xiezhen: ['绘像'], chuhuo: ['出火', '香火'], susong: ['词讼'], shangshu: ['表章', '上表', '纳表'], shoufeng: ['受封', '袭爵', '拜封'],
@@ -100,7 +101,7 @@ export function aoTitou(f: Pick<DayFacts, 'date' | 'gan' | 'zhi' | 'ganzhi' | 'j
  * 1.27.0（D-0023 第 1 点，R-YXJ-1Q0-001）：《协纪辨方书》卷十「月忌日〔止注〕宜：祭祀、宴会、沐浴、整容剃头、整手足甲、求医疗病、补垣、
  * 扫舍宇、修饰垣墙、平治道途（余事不注）」——这几件事月忌日不算忌、不排后（《玉匣记》专项判语照旧）。宴会含满月酒，剃头含剃胎头（同一判定）。
  */
-export const YUEJI_YI = new Set<EventId>(['jisi', 'yanke', 'muyu', 'titou', 'qiuyi', 'zhuqiang', 'xiuqiao']);
+export const YUEJI_YI = new Set<EventId>(['jisi', 'yanke', 'muyu', 'titou', 'qiuyi', 'zhuqiang', 'xiuqiao', 'nibi']);
 /** 第六轮回归 A-03：月忌日（不逢月破）《协纪》月表、《诹吉》只写「诸事不宜」的，卷十所宜这几件事按卷十算说可以（逢月破的照月破，忌整容剃头）。 */
 const yuejiYi = (event: EventId | undefined, f: DayFacts) => {
   if (!event || !YUEJI_YI.has(event)) return false;
@@ -136,12 +137,12 @@ export function duizhaoOf(date: string, event?: EventId, f: DayFacts = dayFacts(
     const j35 = id === 'xieji' && event && J35[event] && verdict !== '忌' && b.j35?.includes(J35[event]!) ? J35[event] : undefined;
     if (j35) [verdict, hits] = ['宜', [j35]];
     // 剃头（剃胎头同判）：《鳌头》一票改按卷三剃头篇——篇中说忌的算忌；逐日表说忌的仍忌（从忌）；篇中说宜的算宜；都没说照逐日表（B-30）
-    let note: string | undefined = j35 ? `这部书卷三十五「${j35}」列了这天，算说可以` : verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
+    let note: string | undefined = j35 ? `《协纪辨方书》卷三十五「${j35}」列了这天，算说可以` : verdict === '宜' && yy && (id === 'xieji' || id === 'zhuji') && !hit(b.yi, al ?? []).length ? '月表这天只写「诸事不宜」；卷十说月忌日宜祭祀、宴会、沐浴、整容剃头、求医疗病等十件事，这件事按卷十算说可以' : undefined;
     if (id === 'aotou' && event === 'titou') {
       const t = aoTitou(f, cell.xieji.jishen);
       if (t.ji.length) [verdict, hits] = ['忌', [`剃头篇忌${t.ji.join('、')}`]];
       else if (verdict !== '忌' && t.yi.length) [verdict, hits] = ['宜', [`剃头篇：${t.yi.join('，')}`]];
-      note = `按这部书卷三专讲剃头的一篇（忌丙日、丁日、建日、破日和每月十五；所列吉日及逢天德、月德、黄道、益后、续世的日子为宜）：${
+      note = `按《鳌头通书》卷三专讲剃头的一篇（忌丙日、丁日、建日、破日和每月十五；所列吉日及逢天德、月德、黄道、益后、续世的日子为宜）：${
         t.ji.length ? `这天逢${t.ji.join('、')}，算说不宜` : verdict === '忌' ? `${t.yi.length ? `这天${t.yi.join('，')}，但` : '篇中没说到这天，'}逐日表这天说不宜，从不宜` : t.yi.length ? `这天${t.yi.join('，')}，算说可以` : `篇中没说到这天；按它的逐日表，这天${verdict === '宜' ? '说可以' : '没有说宜也没有说忌'}`
       }`;
     }

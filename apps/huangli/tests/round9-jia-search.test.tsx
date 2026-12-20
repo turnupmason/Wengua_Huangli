@@ -40,9 +40,10 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     expect(note('结婚纪念日')).toMatch(/^纪念日不用挑婚期/);
     expect(searchEvents('结婚纪念日').link?.href).toBe('#/today');
   });
-  it('界面：搜「约会」先给今日出口，再给出行远行', () => {
+  it('界面：搜「约会」先给今日出口，再给出行远行', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
+    await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
     expect(screen.getByRole('button', { name: '出行远行' })).toBeTruthy();
     expect(screen.getByLabelText('搜「约会」找到的事').textContent).toContain('古书里没有「约会」的专条');
@@ -150,6 +151,6 @@ describe('第六轮 J 区', () => {
   it('J-07：满月酒的专门名单出自《鳌头通书》，折叠标题写明《玉匣记》没有专篇', () => {
     expect(listSummary('《玉匣记》', '铺筵设席（《鳌头通书》）', '办满月酒')).toBe('《玉匣记》没有专讲满月酒的名单，这里按《鳌头通书》《铺筵设席》看（点开看原文）');
     expect(listSummary('《玉匣记》', '嫁娶吉日', '婚嫁')).toBe('《玉匣记》「嫁娶吉日」原文（点开看）');
-    expect(listSummary('《鳌头通书》', '铺筵设席（《鳌头通书》）', '宴客开席')).toBe('铺筵设席的出处（点开看）');
+    expect(listSummary('《鳌头通书》', '铺筵设席（《鳌头通书》）', '宴客开席')).toBe('《鳌头通书》「铺筵设席」的原文（点开看）');
   });
 });

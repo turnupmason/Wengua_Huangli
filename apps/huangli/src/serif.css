@@ -1,0 +1,4 @@
+/* 非首屏文字仍使用原有字体分片。 */
+@import '@fontsource/noto-serif-sc/400.css';
+@import '@fontsource/noto-serif-sc/600.css';
+@import '@fontsource/noto-serif-sc/900.css';

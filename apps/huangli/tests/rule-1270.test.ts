@@ -83,7 +83,7 @@ describe('第 3、4 点：往亡、气往亡、归忌', () => {
     const d = day('banjia', '2027-01-09');
     expect(d.zonghe!.why.some((w) => /归忌日（《协纪》忌般移、远回），降一等/.test(w))).toBe(true);
     expect(d.zonghe!.key[0]).toBe(0);
-    expect(dayTags(d)).toContain('忌搬家的日子（归忌），已降一等');
+    expect(dayTags(d)).toContain('忌搬家的日子（归忌），所以差一些'); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，说「所以差一些」。原断言：'忌搬家的日子（归忌），已降一等'
   });
   it('气往亡：交节当天算第一日（2027-02-04 立春 → 02-10）', () => {
     expect(isQiWang(dayFacts('2027-02-10'))).toBe(true);
@@ -96,7 +96,7 @@ describe('第 3、4 点：往亡、气往亡、归忌', () => {
     const c = { bride: '子', groom: '寅' };
     const d = day('jiaqu', '2026-11-17', c);
     expect(d.zonghe!.why.some((w) => /往亡\S*日（《协纪》忌嫁娶），降一等/.test(w))).toBe(true);
-    expect(dayTags(d)).toContain('往亡：忌嫁娶，已降一等');
+    expect(dayTags(d)).toContain('往亡：忌嫁娶，所以差一些'); // 第八轮第二轮 share#6（T3.7）：月表小标不说「已降一等」，说「所以差一些」。原断言：'往亡：忌嫁娶，已降一等'
     // 求医：2027-01-10 己丑（丑月往亡）
     const q = day('qiuyi', '2027-01-10');
     expect(q.zonghe!.why.some((w) => /往亡\S*日（/.test(w))).toBe(false);
@@ -170,7 +170,7 @@ describe('第 10、11 点：胎神在床、俗忌日排后', () => {
     const days = eventMonth('2027-07', 'pochou').days.filter((d) => d.date >= '2027-07-01');
     const r = rankMonth(days, true, undefined, { byDate: true });
     expect(r.best[0].date).toBe(t.best?.date);
-    expect(r.behind.find((d) => d.date === '2027-07-10')?.why.match(/寅不祭祀/g)).toHaveLength(1);
+    expect(r.behind.find((d) => d.date === '2027-07-10')?.why.match(/寅日（老口诀说这天不宜祭拜）/g)).toHaveLength(1); // 第八轮 X3-5（w6）：和日课单同一句白话
   });
   it('开业两票对两票，按实际票数解释从严', () => {
     const t = tierTrace(day('kaiye', '2026-12-24'));

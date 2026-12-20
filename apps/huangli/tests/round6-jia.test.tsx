@@ -128,7 +128,7 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
 describe('摘要（B-07、B-09、B-20、B-21）', () => {
   const j: Jia = { single: true, birth: '1990-06-15', noHouse: true, places: [{ name: '美甲店', shan: '子', shop: true }, { name: '新房', shan: '酉' }] };
   it('只有店铺一处时写店名；另一处写坐山、标店铺', () => {
-    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南；另有新房大门朝东（老说法叫坐酉山）');
+    expect(jiaSummary(j, '美甲店')).toContain('按美甲店（店铺）挑：大门朝南；另有新房大门朝东（坐酉山）');
     expect(jiaSummary({ ...j, places: [j.places![0]] }, '美甲店')).toContain('美甲店（店铺）大门朝南');
   });
   it('不看房子的事只写人', () => {
@@ -146,7 +146,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
   });
   it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
     expect(chongLine('甲子')).toBe('这天冲属马、煞南；属马的家人当天留意即可');
-    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：不主事，留意即可' /* fix15 T20；fix16 A01a：不再叠「要去的可以另挑」 */);
+    expect(chongLine('甲子', { names: ['婆婆'] })).toBe('这天冲属马、煞南；冲到婆婆（属马）：当天留意即可' /* fix15 T20；fix16 A01a：不再叠「要去的可以另挑」；第八轮 R5：不说「不主事」 */);
     expect(chongLine('甲子', { known: true })).toBe('这天冲属马、煞南');
     expect(chongLine('甲子', { small: true })).toBe('这天冲属马、煞南');
   });
@@ -165,7 +165,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
     const why = shareReasons({ ...j, zonghe: { ...j.zonghe!, tier: '上吉' } }, { 甲: '我' }, true, '我');
     expect(why).toContain('这天是黄道日');
     // 第六轮 E-06、P-05：升降合成一句，不写家里人出生年的细节
-    expect(why.join('；')).toContain('几部古书合看本是「次吉」；和我很合，升成「上吉」');
+    expect(why.join('；')).toContain('和我很合，所以更好；不看家里的情况时是「次吉」'); // 第八轮 T1、S2：不报升降、补通用等级（原断言「几部古书合看本是「次吉」；和我很合，升成「上吉」」）
     expect(why.join('；')).not.toMatch(/出生年的「贵人」/);
   });
   it('今日分享：神煞名和事项分开说', () => {

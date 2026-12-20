@@ -1,11 +1,13 @@
 /** 判语白话：原文与术语译成一般人看得懂的话。 */
+// 长循环分批把控制权交回 Vitest，避免阻塞测试进度回传（onTaskUpdate）。
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { isInternal, plainCaution, plainLine, plainYxj, plainZonghe } from '../src/domain/plain';
 
 describe('判语白话', () => {
   it('《玉匣记》判语', () => {
     expect(plainYxj('壬戌日不在《动土开基吉日》之列')).toBe('这天（壬戌日）不在《玉匣记》「动土开基吉日」的名单里');
     expect(plainYxj('九星值卜木：凡造作、嫁娶、移徙、开店、葬埋，遇此，三年之内，主大惊，口舌，财物耗散，百事衰败。')).toBe('当天值日的九星「卜木」是凶星，古书说办大事碰上它不吉（已算进等级，原话见「各书怎么说」）') // 第四轮 F-03：原话不直接摆出;
-    expect(plainYxj('九星值人专，能解诸凶')).toMatch(/^当天值日的九星是「人专」：吉星，能化解不吉/);
+    expect(plainYxj('九星值人专，能解诸凶')).toBe('当天值日的九星「人专」是吉星，能化解不吉');
     expect(plainYxj('闭日，出行通用吉日所忌')).toBe('这天是「闭」日，《玉匣记》「出行通用吉日」说这种日子不宜');
     expect(plainYxj('认不出的照原样')).toBe('认不出的照原样');
   });
@@ -31,7 +33,8 @@ describe('判语白话：全量检查', () => {
     const { isInternal, plainLine } = await import('../src/domain/plain');
     const couples = [{ bride: '子', groom: '午' }, { bride: '卯', groom: '酉' }, { bride: '辰', groom: '戌', brideGz: '丙辰', groomGz: '甲戌' }, { bride: '巳', groom: '亥', brideGz: '己巳', groomGz: '丁亥' }, { bride: '未', groom: '丑' }];
     const bad = new Set<string>();
-    for (let m = 1; m <= 12; m++)
+    for (let m = 1; m <= 12; m++) {
+      await yieldToRunner();
       for (const e of EVENT_LIST)
         for (const c of e.id === 'jiaqu' ? couples : [undefined])
           for (const d of eventMonth(`2027-${String(m).padStart(2, '0')}`, e.id, c as never).days)
@@ -40,6 +43,7 @@ describe('判语白话：全量检查', () => {
               const out = plainLine(s);
               if (/所忌|所宜|之列|本口径|专项按|只作提醒|所用$|《[^》]*$|）（|[；，]$/.test(out)) bad.add(`${out}  <=  ${s}`);
             }
+    }
     expect([...bad]).toEqual([]);
   }, 600_000);
   it('篇名归书：鳌头通书的篇不算在玉匣记名下；多篇名同书只写一次', () => {

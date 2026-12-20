@@ -67,7 +67,7 @@ async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (e) {
-    if (offline()) throw e;
+    if (offline() || init?.signal?.aborted) throw e;
     await new Promise((r) => setTimeout(r, 400));
     return fetch(url, init);
   }
@@ -78,8 +78,8 @@ async function failOf(res: Response): Promise<Error> {
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
 }
 
-async function getJSON<T>(path: string, auth?: string | null): Promise<T> {
-  const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
+async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
+  const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }
@@ -99,11 +99,14 @@ function kept<T>(key: string): Record<string, T> {
     return {};
   }
 }
-/** 按日期结果固定的东西存在这台设备上，只留日期最晚的 n 天（往后预取的日子会挤掉早先看过的）。 */
+/** 按日期结果固定的东西存在这台设备上，按写入顺序保留最近 n 条，避免查询较早日期时把刚拿到的结果丢掉。 */
 function keep<T>(key: string, date: string, x: T, n: number) {
   try {
-    const all = { ...kept<T>(key), [date]: x };
-    const days = Object.keys(all).filter((k) => key === ZILIAO_KEY || k.startsWith(ruleKey(''))).sort().slice(-n);
+    const all = { ...kept<T>(key) };
+    // 覆写已有键不会改变对象枚举顺序。先移除再写，刷新过的结果才会排到最后。
+    delete all[date];
+    all[date] = x;
+    const days = Object.keys(all).filter((k) => key === ZILIAO_KEY || k.startsWith(ruleKey(''))).slice(-n);
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(days.map((d) => [d, all[d]]))));
   } catch {
     /* only a convenience */
@@ -111,15 +114,72 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)] ?? null;
+  return storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
 }
 
-export const fetchLeaf = (date: string) => {
+const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
+
+// 已到达的官网快照首帧即可读。时辰、常看按确切时区匹配，未覆盖的时区仍从对应接口取。
+type RegionDay = OftenAnswer & { z: AlmanacZiliao; extra?: Partial<Record<EventId, OftenAnswer['days'][number]['tiers'][number]>> };
+type PublicDay = RegionDay & {
+  date: string; rules: string; leaf: AlmanacLeafData; events: EventId[];
+  local?: Record<string, Partial<RegionDay> & { offset: number }>;
+  holidays?: Record<string, string>; terms?: string[];
+};
+type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | null };
+let firstDay: EarlyDay | undefined;
+function earlyDay(date: string) {
+  const boot = globalThis as { __huangliDay?: EarlyDay };
+  if (boot.__huangliDay) {
+    firstDay = boot.__huangliDay;
+    delete boot.__huangliDay;
+  }
+  return firstDay?.date === date && firstDay.url === `${apiBase()}/api/almanac/day?d=${date}&${rules}` ? firstDay : undefined;
+}
+
+function validRegion(x: RegionDay, date: string) {
+  return x.z?.date === date && Array.isArray(x.z.hours) && x.z.hours.length === 12 && Array.isArray(x.z.sections) &&
+    Array.isArray(x.days) && x.days.length === 8 && x.days.every((d, i) => typeof d?.date === 'string' &&
+      Date.parse(d.date) === Date.parse(date) + i * 86400000 && Array.isArray(d.tiers));
+}
+function validDay(x: PublicDay | AlmanacLeafData | null | undefined, date: string) {
+  return x && typeof x === 'object' && 'rules' in x && x.rules === RULESET_TAG && x.date === date && x.leaf?.date === date &&
+    !!x.leaf.ganzhi && Array.isArray(x.leaf.yi) && Array.isArray(x.leaf.ji) && Array.isArray(x.events) && validRegion(x, date) ? x : null;
+}
+function peekDay(date: string) {
+  const early = earlyDay(date);
+  return early?.snapshot ? validDay(early.value, date) : null;
+}
+async function publicDay(date: string) {
+  const early = earlyDay(date);
+  return early?.snapshot ? validDay(await early.data, date) : null;
+}
+function forRegion(x: PublicDay | null, zone: string | null, offset: number) {
+  if (!x) return null;
+  if (!zone) return offset === 480 ? x : null;
+  const patch = x.local?.[zone];
+  if (!patch || patch.offset !== offset) return null;
+  const r = { ...x, ...patch };
+  return validRegion(r, x.date) ? r : null;
+}
+export function peekHoliday(date: string, region: string) {
+  const line = peekDay(date)?.holidays?.[region];
+  return typeof line === 'string' ? line : undefined;
+}
+export function peekTerms(date: string) {
+  const t = peekDay(date)?.terms;
+  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string') ? t : null;
+}
+
+export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
   // 第七轮 C1（x18）：撕页宜忌照书按北京日期，不随时区变（海外按当地钟点的等级只在选日子、常看里）
   return once(`day:${date}`, async () => {
-    const hit = peekLeaf(date);
+    const hit = storedLeaf(date);
     if (hit) return hit;
-    const leaf = await getJSON<AlmanacLeafData>(`/api/almanac/day?d=${date}&${rules}`);
+    const path = `/api/almanac/day?d=${date}&${rules}`;
+    const early = earlyDay(date);
+    const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
+    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date ? data : await getJSON<AlmanacLeafData>(path, null, priority);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -163,14 +223,17 @@ export const tzName = (date: string): string | null => {
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
-export const peekZiliao = (date: string) => kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? null;
-export const fetchZiliao = (date: string) =>
+export const peekZiliao = (date: string) =>
+  kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? forRegion(peekDay(date), tzName(date), workOffset(date))?.z ?? null;
+export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const z = await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`);
+    const zone = tzName(date);
+    const initial = forRegion(await publicDay(date), zone, tz ?? 480)?.z;
+    const z = initial ?? await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
     keep(ZILIAO_KEY, k, z, 10);
     return z;
   });
@@ -180,10 +243,18 @@ export const fetchZiliao = (date: string) =>
  */
 export function prefetchDays(dates: string[]) {
   if (offline()) return;
-  const run = () => dates.forEach((d) => { fetchLeaf(d).catch(() => {}); fetchZiliao(d).catch(() => {}); });
-  const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
-  if (idle) idle(run);
-  else setTimeout(run, 2000);
+  let cancelled = false;
+  const run = async () => {
+    for (const d of dates) {
+      if (cancelled || offline()) break;
+      await Promise.allSettled([fetchLeaf(d, 'low'), fetchZiliao(d, 'low')]);
+    }
+  };
+  const timer = setTimeout(() => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void run(), { timeout: 1500 });
+    else void run();
+  }, 400);
+  return () => { cancelled = true; clearTimeout(timer); };
 }
 /**
  * 发给服务器的「我家」只留生年干支与坐山（第四轮 P-03：称呼 who 只给页面用，不随请求发出去，与「我家」说明一致）。
@@ -192,15 +263,17 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   if (!z) return undefined;
   const w: Zhu = {};
   for (const k of ['gz', 'nv', 'shan', 'fen', 'wang', 'jian'] as const) if (z[k]) w[k] = z[k];
+  if (z.one) w.one = z.one; // D-0036 第 3 条：一个人的那一套，服务器据此认单身（不再拿 gz 等于 nv 认）
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
-/** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句；只发这一个勾，不发别的）。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false) => {
+/** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string) => {
   const q = new URLSearchParams({ m: month, e: event, from });
   if (preg) q.set('p', '1');
+  if (preg && due) q.set('pd', due);
   // 只知道一方的只带这一方（1.25.0 F-44）
   if (couple?.bride) q.set('b', couple.bride);
   if (couple?.groom) q.set('g', couple.groom);
@@ -222,29 +295,66 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
 export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
-/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；只留日期最晚的一千来条。 */
+/** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
-function oftenKeys(items: OftenItem[]) {
+function oftenKeys(items: OftenItem[], zone: string | null) {
   const wire = items.map((x) => ({ e: x.e, ...(x.couple ? { couple: x.couple } : {}), ...(zhuWire(x.zhu) ? { zhu: zhuWire(x.zhu) } : {}) }));
-  const sig = (d: string, i: number) => ruleKey(`${d}|${JSON.stringify([wire[i], tzBody(d)])}`);
+  const sig = (d: string, i: number) => ruleKey(`${d}|${JSON.stringify([wire[i], zone ? { tzn: zone } : {}])}`);
   return { wire, sig };
 }
 /** 只在翻日时先显示缓存里完全匹配的这一天；不用它推断后几天。 */
 export function peekOften(date: string, items: OftenItem[]) {
-  const { wire, sig } = oftenKeys(items);
+  const { wire, sig } = oftenKeys(items, tzName(date));
   const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
   return wire.map((_, i) => all[sig(date, i)]);
 }
+function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: string | null, offset: number): OftenAnswer | null {
+  if (!x || n < 1 || n > 8 || wire.some(item => item.zhu || item.couple)) return null;
+  const r = forRegion(x, zone, offset);
+  if (!r) return null;
+  const days: OftenAnswer['days'] = [];
+  for (const d of r.days.slice(0, n)) {
+    const tiers: OftenAnswer['days'][number]['tiers'] = [];
+    for (const { e } of wire) {
+      const i = r.events.indexOf(e);
+      const t = i >= 0 ? d.tiers[i] : n === 1 ? r.extra?.[e] : undefined;
+      if (!t?.tier) return null;
+      tiers.push(t);
+    }
+    days.push({ date: d.date, tiers });
+  }
+  return { days };
+}
+export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
+  const x = peekDay(date);
+  if (!x) return null;
+  const zone = tzName(date);
+  return fromSnapshot(x, oftenKeys(items, zone).wire, n, zone, workOffset(date));
+}
 export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
-  const { wire, sig } = oftenKeys(items);
-  const body = { d: date, n, ...tzBody(date), items: wire };
+  // 等待响应时可能已经切换城市；写入和断网读取都用发起请求时的时区。
+  const zone = tzName(date);
+  const { wire, sig } = oftenKeys(items, zone);
+  const body = { d: date, n, ...(zone ? { tzn: zone } : {}), items: wire };
+  const load = async (): Promise<OftenAnswer> => {
+    if (earlyDay(date)?.snapshot && wire.every(item => !item.zhu && !item.couple)) {
+      const offset = workOffset(date);
+      const saved = fromSnapshot(await publicDay(date), wire, n, zone, offset);
+      if (saved) return saved;
+    }
+    return postFree<OftenAnswer>('/api/almanac/often', body);
+  };
   return once(`often:${JSON.stringify(body)}`, () =>
-    postFree<OftenAnswer>('/api/almanac/often', body).then(
+    load().then(
       (x) => {
         try {
           const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
-          for (const d of x.days) d.tiers.forEach((t, i) => { all[sig(d.date, i)] = t; });
-          const ks = Object.keys(all).filter((k) => k.startsWith(ruleKey(''))).sort().slice(-1200);
+          for (const d of x.days) d.tiers.forEach((t, i) => {
+            const key = sig(d.date, i);
+            delete all[key];
+            all[key] = t;
+          });
+          const ks = Object.keys(all).filter((k) => k.startsWith(ruleKey(''))).slice(-1200);
           localStorage.setItem(OFTEN_KEY, JSON.stringify(Object.fromEntries(ks.map((k) => [k, all[k]]))));
         } catch { /* 存不了就算了 */ }
         return x;
@@ -269,11 +379,89 @@ export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';
+type PublicMonth = { month: string; rules: string; cells: AlmanacCellData[] };
+const monthBoot = () => globalThis as {
+  __huangliMonthFiles?: Record<string, string>;
+  __huangliMonth?: { month: string; data: Promise<PublicMonth | null>; value?: PublicMonth | null };
+};
+
+function checkedCells(month: string, cells: AlmanacCellData[] | undefined) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
+  if (!Array.isArray(cells) || ![28, 35, 42].includes(cells.length)) return null;
+  const first = new Date(month + '-01T00:00:00Z');
+  const lead = (first.getUTCDay() + 6) % 7;
+  const end = new Date(first);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  if (cells.length !== Math.ceil((lead + (end.getTime() - first.getTime()) / 86400000) / 7) * 7) return null;
+  return cells.every((c, i) => c?.date === new Date(+first + (i - lead) * 86400000).toISOString().slice(0, 10)
+    && typeof c.sub === 'string' && typeof c.huangdao === 'boolean' && typeof c.baishi === 'boolean'
+    && ['', 'fest', 'jq', 'month'].includes(c.subKind)) ? cells : null;
+}
+function readPublicMonth(month: string, result?: PublicMonth | null) {
+  return result?.rules === RULESET_TAG && result.month === month ? checkedCells(month, result.cells) : null;
+}
+function storedMonth(month: string) {
+  return checkedCells(month, kept<AlmanacCellData[]>(MONTH_KEY)?.[ruleKey(month)]);
+}
+/** 只读已到达且校验通过的当月数据，避免首帧空格和翻月时短暂显示旧月。 */
+export function peekMonth(month: string) {
+  const early = monthBoot().__huangliMonth;
+  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
+}
+async function publicMonth(month: string) {
+  const boot = monthBoot();
+  const url = boot.__huangliMonthFiles?.[month];
+  if (!url || !/^\d{4}-\d{2}$/.test(month)) return null;
+  const early = boot.__huangliMonth;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3500);
+  try {
+    if (early?.month === month) delete boot.__huangliMonth;
+    const result: PublicMonth | null = early?.month === month ? await early.data :
+      await fetch(url, { signal: ctrl.signal, priority: 'high' }).then(r => r.ok ? r.json() : null);
+    return readPublicMonth(month, result);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function monthFromServer(month: string) {
+  // 一次超时覆盖网络重试和读取正文，挂起后释放 once 的请求，允许用户再次点按。
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const url = apiBase() + '/api/almanac/month?m=' + month + '&' + rules;
+    // 收到响应头后也可能中断。两次尝试共用时限，错误月、残缺周和截断的 JSON 均不能写入缓存。
+    let canRetry = true;
+    const read = async (retry: boolean) => {
+      const res = await fetch(url, { signal: controller.signal, cache: retry ? 'reload' : 'default' });
+      if (!res.ok) {
+        canRetry = res.status >= 500;
+        throw await failOf(res);
+      }
+      const data = await res.json() as { cells?: AlmanacCellData[] } | null;
+      const cells = checkedCells(month, data?.cells);
+      if (!cells) throw new Error('invalid month data');
+      return cells;
+    };
+    try {
+      return await read(false);
+    } catch (error) {
+      if (!canRetry || offline() || controller.signal.aborted) throw error;
+      await new Promise(resolve => setTimeout(resolve, 400));
+      if (offline() || controller.signal.aborted) throw error;
+      return await read(true);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
-    const hit = kept<AlmanacCellData[]>(MONTH_KEY)[ruleKey(month)];
+    const hit = storedMonth(month);
     if (hit) return hit;
-    const cells = (await getJSON<{ cells: AlmanacCellData[] }>(`/api/almanac/month?m=${month}&${rules}`)).cells;
+    const cells = await publicMonth(month) ?? await monthFromServer(month);
     keep(MONTH_KEY, ruleKey(month), cells, 6);
     return cells;
   });
@@ -349,7 +537,8 @@ export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?:
 /** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
 export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);
 /** 核对分享链接（免费）：q 同上，带着 s。 */
-export const verifyLink = (q: string) => postFree<{ ok: boolean }>('/api/almanac/verify', { q }).then((x) => x.ok);
+/** 第八轮 F04：服务器另回 ruleChanged（链接里的规则集版本 r 和现行不同）与这天的 change（落地页说「规则更新过」用）。 */
+export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: boolean; change?: AlmanacJudgedData['change'] }>('/api/almanac/verify', { q });
 /** 房子朝向配日子的免费试用（D-0022 第 30 点）：那一天的依据加那个月最前的五天。 */
 export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
   postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });

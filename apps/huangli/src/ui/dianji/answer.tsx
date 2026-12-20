@@ -37,7 +37,8 @@ export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: React
 }
 
 /** 「可以这样用」：两三条照着做的事。 */
-export function Todo({ items, title = '可以这样用' }: { items: ReactNode[]; title?: string }) {
+export function Todo({ items: all, title = '可以这样用' }: { items: ReactNode[]; title?: string }) {
+  const items = all.filter((x) => x !== '' && x !== null && x !== undefined && x !== false);
   if (!items.length) return null;
   return (
     <section className="dj-todo">
@@ -119,7 +120,7 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
           ),
         )}
       </div>
-      <figcaption>{tidy(`${caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的偏一边、正中、偏另一边。`)}</figcaption>
+      <figcaption>{tidy(`${caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的正中，和往两旁各偏一点的地方。`)}</figcaption>
     </figure>
   );
 }

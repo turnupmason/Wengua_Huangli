@@ -1,0 +1,88 @@
+/**
+ * 官网快照只含公开接口的通用结果。按日期独立下载，跨日、过期版本或自选时区仍由原接口兜底。
+ * 在 vite build --mode site 后执行，公开结果的内容哈希同时标识清单和离线外壳。
+ */
+import { createHash } from 'node:crypto';
+import { readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { leafAnswer, monthCells, oftenOf, tzFnOf } from '../server/almanac';
+import { todayZiliao } from '../server/today-extra';
+import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
+import { holidayOf, holidayLine } from '../src/domain/holidays';
+import { BIG_IDS } from '../src/domain/plain';
+import { jiaojieOf } from '../src/domain/jiaojie';
+
+// _headers 对本目录发一年强缓存，仅允许带内容指纹的 Vite 产物。
+for (const name of readdirSync('dist/assets')) {
+  if (!/-[\w-]{8}\.[^.]+$/.test(name)) throw Error('静态资源缺少构建指纹 ' + name);
+}
+
+const start = Math.floor(Date.now() / 86400000) - 14;
+const count = 135;
+const dateAt = (i: number) => new Date((start + i) * 86400000).toISOString().slice(0, 10);
+const events: EventId[] = ['chuxing', 'titou', 'qiyue', 'banjia'];
+// 同一 UTC 偏移的城市也可能有不同的日月食判定，不能按偏移合并等级。
+const zones = ['Asia/Tokyo', 'America/New_York', 'America/Los_Angeles', 'America/Toronto', 'Europe/London', 'Europe/Paris', 'Australia/Sydney'];
+const leaves = Array.from({ length: count }, (_, i) => leafAnswer(dateAt(i)));
+const makeRegion = (zone?: string) => {
+  const tz = tzFnOf(zone);
+  if (tz === null || (zone && !tz)) throw Error('时区不可用 ' + zone);
+  const daily = Array.from({ length: count + 7 }, (_, i) => {
+    const date = dateAt(i);
+    const extraIds: EventId[] = i >= count ? [] : [...new Set<EventId>(['muyu', 'qiuyi', 'kaoshi', ...BIG_IDS,
+      ...EVENT_LIST.filter(e => e.id !== 'jiaqu' && leaves[i].yi.includes(e.label)).map(e => e.id),
+    ])].filter(e => !events.includes(e));
+    const tiers = oftenOf(date, 1, [...events, ...extraIds].map(e => ({ e })), tz).days[0].tiers;
+    return { day: { date, tiers: tiers.slice(0, events.length) },
+      extra: Object.fromEntries(extraIds.map((e, k) => [e, tiers[events.length + k]])) };
+  });
+  return leaves.map((_, i) => {
+    const date = dateAt(i);
+    const shift = tz?.(date) ?? 0;
+    return { offset: 480 + shift, z: todayZiliao(date, shift), extra: daily[i].extra, days: daily.slice(i, i + 8).map(d => d.day) };
+  });
+};
+const base = makeRegion();
+const regions = zones.map(zone => {
+  const results = makeRegion(zone);
+  console.log('已生成', zone);
+  return [zone, results] as const;
+});
+const hash = createHash('sha256');
+const rows = leaves.map((leaf, i) => {
+  const date = dateAt(i);
+  // 只写不同的字段。每个时区先按原接口完整计算，夏令时切换周也逐日计算。
+  const local = Object.fromEntries(regions.map(([zone, results]) => {
+    const r = results[i];
+    const diff = (key: 'z' | 'extra' | 'days') => JSON.stringify(r[key]) === JSON.stringify(base[i][key]) ? {} : { [key]: r[key] };
+    return [zone, { offset: r.offset, ...diff('z'), ...diff('extra'), ...diff('days') }];
+  }));
+  const terms = [jiaojieOf(date), jiaojieOf(date, true), jiaojieOf(dateAt(i + 1))];
+  const holidays = Object.fromEntries((['cn', 'hk', 'tw', 'my', 'sg', 'us', 'ca'] as const).map(region => {
+    const holiday = holidayOf(date, region);
+    return [region, holiday ? holidayLine(holiday, region) : ''];
+  }));
+  const json = JSON.stringify({ holidays, rules: RULESET_TAG, date, leaf, events, ...base[i], local, terms });
+  hash.update(json);
+  return { date, json };
+});
+const id = hash.digest('hex').slice(0, 16);
+const dir = 'dist/daily/' + id;
+mkdirSync(dir, { recursive: true });
+for (const { date, json } of rows) writeFileSync(dir + '/' + date + '.json', json);
+// 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
+const months: Record<string, string> = {};
+const monthStart = new Date();
+for (let shift = -2; shift <= 10; shift++) {
+  const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
+  const json = JSON.stringify({ rules: RULESET_TAG, month, cells: monthCells(month) });
+  const fingerprint = createHash('sha256').update(json).digest('hex').slice(0, 8);
+  const name = 'month-' + month + '-' + fingerprint + '.json';
+  months[month] = './assets/' + name;
+  writeFileSync('dist/assets/' + name, json);
+}
+const html = readFileSync('dist/index.html', 'utf8');
+const sw = readFileSync('dist/sw.js', 'utf8');
+if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__')) throw Error('官网入口缺少日期清单');
+writeFileSync('dist/index.html', html.replace("'__PUBLIC_MONTHS__'", JSON.stringify(months)).replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
+writeFileSync('dist/sw.js', sw.replace(/const BUILD = '([a-f0-9]+)'/, "const BUILD = '$1-" + id + '-' + createHash('sha256').update(JSON.stringify(months)).digest('hex').slice(0, 8) + "'"));
+console.log('公开日签', dateAt(0), dateAt(count - 1), count, id);

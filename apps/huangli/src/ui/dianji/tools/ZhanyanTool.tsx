@@ -76,7 +76,7 @@ export default function ZhanyanTool() {
                 ]}
               />
               <More title="十二个时辰的原话">
-                <div className="dj-table is-short1">
+                <div className="dj-table is-short1 is-time">
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>

@@ -94,7 +94,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
   it('点推荐带入的时辰记为「推荐」，手填与旧数据记为「师傅自填」；时间基准不再写「按你手机所在地」', () => {
     const day = eventMonth('2026-12', 'banjia').days.find((d) => d.level !== '忌')!.date;
     const base = { ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'] };
-    const pick = finalize({ ...base, choices: { banjia: { date: day, hour: '巳时（9–11点）', hourFrom: 'pick' as const } } }, asData).finals[0];
+    const pick = finalize({ ...base, choices: { banjia: { date: day, hour: '巳时（9–11 点）', hourFrom: 'pick' as const } } }, asData).finals[0];
     expect(pick.items[0].hourSource).toBe('推荐');
     expect(pick.timeBasis).not.toContain('手机');
     const old = finalize({ ...base, choices: { banjia: { date: day, hour: '巳时' } } }, asData).finals[0];
@@ -116,14 +116,14 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     // 第四轮 C-06：亥时（21–23 点）也算夜间，和选日子同一口径
     expect(sortHours(hs).map((h) => h.zhi)).toEqual(['辰', '申', '卯', '寅', '子', '丑', '亥']);
     expect(sortHours(hs).map((h) => h.verdict)).toEqual(['吉', '吉', '吉', '大吉', '吉', '吉', '次吉']);
-    expect(hourSpan('亥', '21–23点').night).toBe(true);
+    expect(hourSpan('亥', '21–23 点').night).toBe(true);
     // 和选日子分享的「好时辰」同一挑法：白天的大吉、吉排最前，卯时大吉也排在白天的吉后面（第三轮 C-04）
-    const hs2 = [{ zhi: '卯', verdict: '大吉' as const, range: '05–07点' }, { zhi: '辰', verdict: '次吉' as const, range: '07–09点' }, { zhi: '申', verdict: '吉' as const, range: '15–17点' }];
+    const hs2 = [{ zhi: '卯', verdict: '大吉' as const, range: '5–7 点' }, { zhi: '辰', verdict: '次吉' as const, range: '7–9 点' }, { zhi: '申', verdict: '吉' as const, range: '15–17 点' }];
     expect(sortHours(hs2).map((h) => h.zhi)).toEqual(['申', '辰', '卯']); // 第四轮：7–21 点的都在清早卯时前
-    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17点）');
-    expect(hourSpan('子', '23–01点')).toEqual({ span: '23 点到次日 1 点', night: true });
-    expect(hourSpan('丑', '01–03点')).toEqual({ span: '1–3点', night: true });
-    expect(hourSpan('巳', '09–11点')).toEqual({ span: '9–11点', night: false });
+    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17 点）');
+    expect(hourSpan('子', '23–1 点')).toEqual({ span: '23 点到次日 1 点', night: true });
+    expect(hourSpan('丑', '1–3 点')).toEqual({ span: '1–3 点', night: true });
+    expect(hourSpan('巳', '9–11 点')).toEqual({ span: '9–11 点', night: false });
     expect(chongAnimal('甲子')).toBe('马');
   });
 });

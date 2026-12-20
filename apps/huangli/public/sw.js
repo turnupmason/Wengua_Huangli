@@ -5,29 +5,36 @@
  * 页面、图标先上网、失败再用缓存（发版后不会卡在旧页面）；带哈希的构建文件内容不变，先用缓存。只在正式构建里注册（main.tsx）。
  * 第四轮 M-04：安装时就预存外壳（首屏页面与 JS/CSS），第一次打开、第二天断网也能开；
  * M-05：页面空闲后发 'rest'，再存其余栏目（出日课、推算、典籍）的 JS/CSS，不和首屏抢带宽（M-10）。
- * BUILD、CORE、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
+ * BUILD、CORE、PICK、REST 由 vite.config.ts 的 swAssets 在构建时填入；开发服务器不注册本文件。
  */
 const BUILD = 'dev';
 const CORE = [];
+const PICK = [];
 const REST = [];
 const CACHE = `huangli-shell-${BUILD}`;
 
 self.addEventListener('install', (e) => {
-  // 预存失败（弱网）也照样装上，之后靠下面的边用边存
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...CORE])).catch(() => {}).then(() => self.skipWaiting()));
+  // 首次安装允许边用边存。升级时若缺入口资源，保留上一版，避免激活后清空唯一能离线打开的版本。
+  e.waitUntil(caches.open(CACHE).then((c) => {
+    if (self.registration.active) return c.addAll(['./', ...CORE, ...PICK]);
+    // addAll 整批成败。首次分开存，单个选日文件失败也不丢今日；空闲预存时再补缺。
+    return Promise.allSettled([c.addAll(['./', ...CORE]), c.addAll(PICK)]);
+  }).catch((err) => {
+    if (self.registration.active) throw err;
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('huangli-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', (e) => {
   if (e.data !== 'rest') return;
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u).then((hit) => hit || c.add(u).catch(() => {}))))));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(REST.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => {}))))));
 });
 
 const put = (req, res) => {
   if (res.ok && res.type === 'basic') {
     const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(req, copy));
+    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
   }
   return res;
 };
@@ -35,18 +42,44 @@ const put = (req, res) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb)\//.test(url.pathname)) return;
-  if (/\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
+  if (req.method !== 'GET' || url.origin !== self.location.origin || /\/(api|kb|daily)\//.test(url.pathname)) return;
+  if (url.href.startsWith(self.registration.scope) && /\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
     // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
     // 第七轮 k16、w1：第一次打开时外壳还没接管、字体分片没存；断网刷新时上网失败，回空的 504（字体退回系统字），不能让 respondWith 抛异常或回 Response.error()（WebKit 都记成页面错误，正式站 176 条）
-    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
+    e.respondWith(caches.match(req, { ignoreVary: true }).catch(() => undefined).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
     return;
   }
-  e.respondWith(
-    fetch(req)
-      .then((res) => put(req, res))
-      .catch(() =>
-        caches.match(req, { ignoreVary: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match(self.registration.scope, { ignoreVary: true }) : undefined)).then((r) => r || Response.error()),
-      ),
-  );
+  // 只让应用入口回到同版本的外壳。不要缓存带登录参数的导航，也不要接管官网或其他产品的页面。
+  if (req.mode === 'navigate') {
+    const root = new URL(self.registration.scope);
+    if (url.pathname !== root.pathname && url.pathname !== root.pathname + 'index.html') return;
+    const saved = caches.open(CACHE).then(c => c.match(root.href, { ignoreVary: true })).catch(() => undefined);
+    // 收到 200 后正文仍可能卡住或中断。仅在已有缓存时检查小型入口 HTML 是否读完，
+    // 保留原响应（含策略和最终 URL），不缓存本次导航、登录参数或 API。
+    const ctrl = new AbortController();
+    const online = fetch(req, { signal: ctrl.signal }).then(async res => {
+      if (res.status >= 500) return (await saved) || res;
+      if (res.status === 200 && res.headers.get('content-type')?.includes('text/html') && await saved) {
+        await res.clone().arrayBuffer();
+      }
+      return res;
+    }).catch(async () => (await saved) || Response.error());
+    // 没有已存外壳时让首次请求继续。已有外壳才结束卡住的下载。
+    const fallback = new Promise(resolve => {
+      const timer = setTimeout(async () => {
+        const hit = await saved;
+        if (hit) {
+          resolve(hit);
+          ctrl.abort();
+        }
+      }, 1500);
+      online.then(() => clearTimeout(timer), () => clearTimeout(timer));
+    });
+    e.respondWith(Promise.race([online, fallback]));
+    return;
+  }
+  // 仅存本应用的公开图标与清单，其余同源请求（含站内跳转）不交给离线缓存。
+  if (!['image', 'manifest'].includes(req.destination) || !url.href.startsWith(self.registration.scope) || url.search) return;
+  e.respondWith(fetch(req).then(res => put(req, res), async () =>
+    (await caches.match(req, { ignoreVary: true }).catch(() => undefined)) || Response.error()));
 });

@@ -32,7 +32,7 @@ describe('A-01：书数一个说法（列表、详情、复制文字）', () => 
 
 describe('A-15：「都赞成」不紧跟「另有小不利」；值日星宿说清是老说法', () => {
   it('有不利时改说「都说可以」，不利另见下面', () => {
-    expect(plainLead(z(6), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有些小讲究不太好，见下');
+    expect(plainLead(z(6), '上吉', { bad: 2 })).toBe('很好，可以办，说到的 6 部古书都说可以；只是有几条小讲究不太好');
     expect(plainLead(z(5), '上吉', { bad: 2 })).not.toMatch(/都赞成/);
   });
   it('值日星宿不吉写「老说法，只作参考」', () => {
@@ -44,12 +44,12 @@ describe('A-15：「都赞成」不紧跟「另有小不利」；值日星宿说
 describe('A-08：页头升降与下面逐条对得上', () => {
   it('升一等又降两等，页头写「两处不利各降一等」', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toMatch(/又有\$\{CN_NUM\[downs2\]\}处不利各降一等/); // 第六轮回归 A-08：往亡、归忌同一天合起来只降一等，不重复数
+    expect(s).toMatch(/本来更好，但另有\$\{CN_NUM\[downs2\]\}处不利/); // 第六轮回归 A-08：往亡、归忌同一天合起来只降一等，不重复数
     expect(s).not.toMatch(/又有一处不合降了一等/);
   });
   it('婚嫁当天没有冲合、却有婚凶年降等时，「配合」一行不说「没有要降等的不利」', () => {
     const s = src('ui/PickView.tsx');
-    expect(s).toMatch(/hunDown\.length \? `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有/);
+    expect(s).toMatch(/hunDown\.length \? `\$\{hunDown\.some\(\(w\) => \/冲\/\.test\(w\)\) \? '' : `当天和\$\{jiaWord\}的生肖、出生年没有冲、合；另有`\}/); // 第八轮 R13-2：有偏冲的不说「没有冲、合」
   });
 });
 
@@ -151,17 +151,19 @@ describe('A-31：退一步「不算时次吉」写出靠相合升的一等（核
     expect(d.zonghe!.tier).toBe('凶');
     // 1.34.0（D-0031）：不算不利月时几部书合看的「平」又叠说忌的提醒降到凶，和实际一样（退一步不列、不写「相合升一等」）
     expect(tierTrace(d).base).toBe('平');
-    expect(d.zonghe!.unYear!.tier).toBe('凶');
+    expect(d.zonghe!.unYear!.tier).toBe('平'); // 1.40.0（D-0035 F01 ③）：旧讲究对婚嫁不再叠加降等，不算不利月时就是合看的「平」
     // 第七轮 C8：和谁相合按吉项分人、坐山（upWhoOf），婚嫁是新人
-    expect(src('ui/ProView.tsx')).toMatch(/几部书合看是「\$\{base\}」，和\$\{upWho\(d\.zonghe\.xz\.good\)\}相合升一等/);
-    expect(src('ui/ProView.tsx')).toContain("upWhoOf(good, c.type === 'marriage' ? '新人'");
+    // 原断言：ProView 退一步写「几部书合看是「${base}」，和${upWho(...)}相合升一等」。
+    // 第八轮二轮 pro#13（回归 K7-5、y2-T1 要修清单 13）：退一步一段不再讲「升一等」，只说实际等级和不算那几条时的等级（tests/round8b-pro2.test.tsx）
+    expect(src('ui/ProView.tsx')).not.toMatch(/相合升一等/);
+    expect(src('ui/ProView.tsx')).toMatch(/实际是「\$\{tierOf\(d\)\}」，不算这几条是「\$\{d\.zonghe!\.unYear!\.tier\}」/);
   });
 });
 
 describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () => {
   it('上吉叫「最吉」，次吉叫「本月最好」（两个月以上「最好」），平叫「相对好一点」：最吉卡、选日子列表、出日课首张同一说法', () => {
     expect(src('ui/common.tsx')).toMatch(/tierOf\(days\[0\]\) === '平' \? '相对好一点' : tierOf\(days\[0\]\) === '上吉' \? '最吉' : scope === '本月' \? '本月最好' : '最好'/);
-    expect(src('ui/common.tsx')).toMatch(/「最吉」是这一段里上吉排第一的一天；没有上吉时，次吉里排第一的叫「本月最好」/);
+    // 2026-12-17 第六批：「「最吉」是这一段里……」讲标签怎么起名，不再给用户看；标签本身照旧
     // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
     expect(src('ui/PickView.tsx')).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : filtering \? '筛选内最好' : '本月最好'\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : '最近能用'\}<\/em>/);
     expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? \(urgent \? urgentRank\.tag : '最近能用'\) : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
@@ -172,7 +174,7 @@ describe('A-35：满日「黑道」与「正宜满日」一句说完', () => {
   it('候选卡、比较、核对单同一函数', async () => {
     const { heidaoFor } = await import('../src/ui/ProView');
     const out = heidaoFor({ reasons: ['满日，正合所宜'], jianchu: '满' })('按《玉匣记》建除口诀，满、平、收、建这类日子也叫「黑道」（与常说的黄道黑道不是一回事），只影响《玉匣记》这一部书');
-    expect(out).toBe('（「满」日在《玉匣记》建除口诀里叫「黑道」，但这件事《玉匣记》正取满日，不受影响）');
+    expect(out).toBe('（「满」日在建除里叫「黑道」，但这件事正宜满日，不碍事）'); // 第八轮 T4.5（k6-T4）：不说「正取」
     expect(src('ui/ProView.tsx')).toMatch(/cau\.main\.map\(heidaoFor\(j, genericHei\(j\)\)\)/);
   });
 });
@@ -215,7 +217,7 @@ describe('A-14：丧事按远近排后，总述按候选里最好的等级说', 
 
 describe('C-19（u5）：交节当天子时盘上写「前一天」', () => {
   it('时辰盘', () => {
-    expect(src('ui/common.tsx')).toMatch(/jieTag\(h\) && h\.zhi === '子' \? <>前一天<br \/>23–01<\/>/); // 两行：一行装不下格子
+    expect(src('ui/common.tsx')).toMatch(/jieTag\(h\) && h\.zhi === '子' \? <>前一天<br \/>23–1<\/>/); // 两行：一行装不下格子
   });
 });
 
@@ -225,7 +227,9 @@ describe('A-08（u3）：婚凶年降一等后相合升回上吉、再羊刃降�
     const t = tierTrace(d, { jiaWord: '你家' });
     expect(t.exact).toBe(true);
     expect(t.steps.join('；')).not.toMatch(/升不上去/);
-    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(3); // 1.34.0（D-0031）：多一步「另有 3 条旧书讲究说这天不宜…降一等成「平」」
-    expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(1);
+    // 1.40.0（D-0035 F01）：婚凶年只提醒、旧讲究不叠加——合看上吉，相合不再往上升，只羊刃降一等成次吉
+    expect(t.steps.filter((x) => /降一等成/.test(x))).toHaveLength(1);
+    expect(t.steps.filter((x) => /升一等成/.test(x))).toHaveLength(0);
+    expect(d.zonghe!.tier).toBe('次吉');
   });
 });

@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { benming, biChong, keChong, starOf, STARS } from '../src/domain/benming';
 import { feiGong, zhenLuMaGui } from '../src/domain/benmingFei';
 import { fanTaisui, taisuiLight } from '../src/services/jia';
@@ -69,15 +69,20 @@ describe('本命与流年', () => {
 });
 
 describe('本命与流年页面', () => {
+  afterEach(() => { Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView'); });
   it('只填出生年、选性别：结论四项和展开各节都出来，不漏程序字样', async () => {
     const { createElement } = await import('react');
     const { fireEvent, render, screen } = await import('@testing-library/react');
     const { default: BenmingTool } = await import('../src/ui/dianji/tools/BenmingTool');
+    // jsdom 未实现滚动，明确等到结果获得焦点的下一帧，避免回调跑到测试结束后。
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
     render(createElement(BenmingTool));
     fireEvent.change(screen.getByLabelText(/只知道出生年/), { target: { value: '1985' } });
     fireEvent.change(screen.getByLabelText(/性别/), { target: { value: '女' } });
     fireEvent.change(screen.getByLabelText(/看哪一年/), { target: { value: '2027' } });
     fireEvent.click(screen.getByRole('button', { name: '看本命' }));
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
     const text = document.querySelector('.dj-result')!.textContent!;
     for (const h of ['太岁', '值年星', '别动土的方位', '小心的日子', '每个月别动土的方位', '吉星这一年、每月到哪', '全部要小心的日子']) expect(text).toContain(h);
     expect(text).toContain('冲太岁');

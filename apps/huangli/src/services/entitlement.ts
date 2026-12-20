@@ -31,6 +31,9 @@ const savedState = (): 'free' | 'member' | null => {
     return null;
   }
 };
+// 仅供查询期间估算占位高度，不能据此解锁内容或跳过服务器校验。
+export const wasMember = () => savedState() === 'member';
+
 const saveState = (s: 'free' | 'member') => {
   try {
     localStorage.setItem(LAST_KEY, s);
@@ -39,7 +42,7 @@ const saveState = (s: 'free' | 'member') => {
   }
 };
 
-export function useEntitlement(): { state: EntitlementState; signedIn: boolean; detail: EntitlementAnswer | null; refresh: () => void } {
+export function useEntitlement(): { state: EntitlementState; signedIn: boolean; detail: EntitlementAnswer | null; refresh: () => Promise<EntitlementAnswer | null> } {
   const [state, setState] = useState<EntitlementState>('checking');
   const [signedIn, setSignedIn] = useState(false);
   const [detail, setDetail] = useState<EntitlementAnswer | null>(null);
@@ -49,9 +52,14 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
     const n = ++seq.current;
     // 已确认过的状态在重查时保留，不闪回「查询中」；只有从未确认过才显示查询中。
     if (last.current === 'error') setState('checking');
-    fetchEntitlement().then(
+    // 断开的移动网络可能一直没有响应，连初次登录和「恢复购买」也要能重试。
+    let timer: number | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => reject(Error('entitlement-timeout')), 15000);
+    });
+    return Promise.race([fetchEntitlement(), deadline]).finally(() => window.clearTimeout(timer)).then(
       (a) => {
-        if (n !== seq.current) return;
+        if (n !== seq.current) return null;
         const next = a.status === 'member' ? 'member' : 'free';
         const was = last.current === 'member' || last.current === 'free' ? last.current : savedState();
         if (was && next !== was) forgetMemberAlmanac();
@@ -60,14 +68,16 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
         setState(next);
         setSignedIn(a.signedIn);
         setDetail(a);
+        return a;
       },
       () => {
-        if (n !== seq.current) return;
+        if (n !== seq.current) return null;
         if (last.current === 'checking' || last.current === 'error') {
           const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
           last.current = offline && savedState() === 'member' ? 'member' : 'error';
           setState(last.current);
         }
+        return null;
       },
     );
   }, []);

@@ -43,8 +43,9 @@ describe('P2 x9：日课单与选日子对同一位过世的人同一说法', ()
     expect(head).toBe('这天冲过世的人（属虎），已降一等');
     expect(head).not.toContain('不降等');
     // 主祭的人（不按亡者降等）、入宅冲女主人照旧只提醒
-    expect(chongHead(['主祭（属虎）'], 'zaozang', false, true, true)).toBe('这天冲主祭（属虎）：只作提醒，不降等');
-    expect(chongHead(['女主人（属猴）'], 'ruzhai', false, true, true)).toContain('只作提醒，不降等');
+    // 第八轮 K13-2（x2-B3、w2-T8）：不降等的说「留意即可」，不说「只作提醒」
+    expect(chongHead(['主祭（属虎）'], 'zaozang', false, true, true)).toBe('这天冲主祭（属虎），留意即可');
+    expect(chongHead(['女主人（属猴）'], 'ruzhai', false, true, true)).toContain('留意即可');
   });
   it('丧事按日子先后，寅日排到后面的说出来；列表第一张就是「最近能用」那一张（同选日子 nearFirst）', () => {
     const good = days.filter((d) => d.date >= '2026-12-11' && ['上吉', '次吉', '平'].includes(d.zonghe!.tier));
@@ -78,7 +79,9 @@ describe('P3 x8、k7、k11：婚嫁安床按婚期往前挑', () => {
     expect(backOrder(ds).map((d) => d.date)).toEqual(['2027-09-08', '2027-08-20', '2027-06-21', '2027-09-05']);
   });
   it('婚期没定时提示先定婚期；婚期已定时安床的候选只到婚期为止', () => {
-    expect(src('ui/ProView.tsx')).toContain('建议先定下面的「嫁娶（迎亲）」（婚期）');
+    // 第八轮 F25（D-0035 A）、K2-2：嫁娶卡放第一张，纳采、安床按婚期往前排，「建议先定下面的嫁娶」不再每张卡说一遍
+    expect(src('ui/ProView.tsx')).not.toContain('建议先定下面的「嫁娶（迎亲）」（婚期）');
+    expect(src('ui/ProView.tsx')).toContain("sort((a, b) => Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu'))");
     const c: Commission = { ...newCommission('marriage', '2027-05'), choices: { nacai: { date: '2027-06-16' }, jiaqu: { date: '2027-09-11' } } };
     expect(candBound(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-06-16');
   });
@@ -95,16 +98,18 @@ describe('P4 k7、x12、k10：装修入伙的工期', () => {
   const dateOf = (c: Commission) => (id: string) => c.choices[id]?.date;
   it('填了工期：入宅、安床从装完以后挑；没填照旧只排在开工之后', () => {
     expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.date).toBe('2027-04-18');
-    expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.label).toContain('装修完工（开工后约2 个月');
+    expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.label).toContain('装修完工（开工后约 2 个月'); // 第八轮 K14-1（k4-T3）：「约」后空一格
     expect(candBound(base, 'banjia', dateOf(base))?.date).toBe('2027-02-17');
-    expect(candBound({ ...base, gongqi: 60 }, 'anmen', dateOf(base))?.date).toBe('2027-02-17');
+    // 第八轮 F29（D-0035 B，w2-B1、m2-B2）：填了工期，安门、安灶排在装修后段（开工后过一半工期）；没填照旧从开工当天起
+    expect(candBound({ ...base, gongqi: 60 }, 'anmen', dateOf(base))?.date).toBe('2027-03-19');
+    expect(candBound(base, 'anmen', dateOf(base))?.date).toBe('2027-02-17');
     expect(gongqiText(15)).toBe('半个月');
   });
   it('开工 3 天就入宅：定稿前提醒（要勾已核对）；填了工期按工期说', () => {
     const w = orderWarnings('zhuangxiu', at({ dongtu: '2027-02-17', banjia: '2027-02-20' }), true).map((x) => x.text).join();
     expect(w).toContain('入宅（2月20日）离装修开工（2月17日）只隔 3 天');
     expect(w).toContain('装修大约要多久');
-    expect(orderWarnings('zhuangxiu', at({ dongtu: '2027-02-17', banjia: '2027-03-10' }), true, 60).map((x) => x.text).join()).toContain('比填的工期（约2 个月）短');
+    expect(orderWarnings('zhuangxiu', at({ dongtu: '2027-02-17', banjia: '2027-03-10' }), true, 60).map((x) => x.text).join()).toContain('比填的工期（约 2 个月）短'); // 第八轮 K14-1
     expect(orderWarnings('zhuangxiu', at({ dongtu: '2027-02-17', banjia: '2027-04-20' }), true, 60)).toEqual([]);
   });
 });
@@ -119,7 +124,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
     // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
     const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
-    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（07–09点）、巳时（09–11点）');
+    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点）、巳时（9–11 点）');
     expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {
@@ -141,8 +146,9 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
 describe('P6 文字', () => {
   it('x10、k1：候选少时说实际的降等原因（对公婆不利），不一律说「对新人不利」', () => {
     const d = dayOf('2027-02-14', '上吉', [], { why: ['这个月（节气月正月）对公婆不利，降一等'] });
-    expect(downCause([d], '新人')).toBe('因这个月对公婆不利降过一等');
-    expect(downCause([dayOf('2027-02-14', '上吉', [], { why: ['这天与新郎的生肖相害（酉戌六害，属狗），降一等'] })], '新人')).toBe('因和新郎的生肖相害降过一等');
+    // 第八轮 T4.2（w9-T2、z3-T2）：不说「降过一等」
+    expect(downCause([d], '新人')).toBe('因这个月对公婆不利，差了一些');
+    expect(downCause([dayOf('2027-02-14', '上吉', [], { why: ['这天与新郎的生肖相害（酉戌六害，属狗），降一等'] })], '新人')).toBe('因和新郎的生肖相害，差了一些');
     expect(downCause([dayOf('2027-02-14', '上吉')], '新人')).toBe('');
   });
   it('x10：最好卡第一句已说「对新郎不利，所以降了一等」，「要留意」不再说一遍', () => {
@@ -178,7 +184,8 @@ describe('P7、P8', () => {
   it('x10：自定的凶、大凶日也要勾「已核对」', () => {
     // 第七轮 R17（fix15 pr6）：坐山整年逢岁破、三煞的，核对句中间另说整年的讲究
     const pv = src('ui/ProView.tsx');
-    const i = pv.indexOf('是自己定的日子，几部古书合看是「${tierOf(j)}」${yearXzLine(');
+    // 第八轮 K7-7（k9-B2）：这天另有月破、正冲的先说当天的，整年的讲究放后面
+    const i = pv.indexOf('是自己定的日子，几部古书合看是「${tierOf(j)}」${dayBad.length');
     expect(i).toBeGreaterThan(0);
     expect(pv.slice(i, i + 400)).toContain('确定要用这一天');
   });
@@ -217,8 +224,10 @@ describe('P10 x1：没定时辰、这天时段里没有好时辰的，单子上�
     const s = hoursLine(b.hours, bannedHours(b.judged?.cautions), hourWindow('jiaqu'), 'jiaqu') ?? '';
     const c: Commission = { ...newCommission('marriage', '2027-02'), home: true, couple: { bride: '寅', groom: '辰' }, items: ['jiaqu'], choices: { jiaqu: { date: '2027-02-26' } } };
     const v = withDayHours(finalize(c, () => b.judged!), () => (s.startsWith('好时辰') ? '' : `这天${s}`)).finals[0];
-    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toContain('没有');
-    expect(src('ui/ProView.tsx')).toContain("`：${it.dayHours}`");
+    // 创始人 2026-12-18（R-YXJ-2D0-009）：这天时段里只剩和新人刑破害的时辰，核对单退一步列一个。原断言：toContain('没有')
+    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toMatch(/没有|好时辰都和新人相冲（[^）]+），实在要用这天，可用\S时/);
+    // 第八轮 K8-1（k18-B9、u3-B3）：这一句只进核对单，客户单只印「时辰另定」
+    expect(src('ui/ProView.tsx')).toContain("master && it.dayHours && !lateOf(it) ? `：${it.dayHours"); 
   });
 });
 
@@ -249,7 +258,7 @@ describe('P14 k10、P15 k11、P16 k13', () => {
   });
   it('k11：带入哪一套「我家」，主祭就按哪一套', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("c.type === 'zaozang' ? { jiaSet: j.name } : {}");
+    expect(s).toContain("c.type === 'zaozang' || c.type === 'sangshi' ? { jiaSet: j.name } : {}"); // 第八轮 F18：丧事日课同
     expect(s).toContain('withJiaZang(c0, zhuFor(zangJia, \'anzang\'))');
   });
   it('k13：安灶的胎神总说「在炉子、灶台」，不说卧房的床、搬家时床先不动', () => {

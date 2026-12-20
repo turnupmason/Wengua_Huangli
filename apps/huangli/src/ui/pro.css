@@ -74,6 +74,8 @@ div.pro-warn p { margin: 0; }
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
   /* J-16：核对单一项的依据常常大半页，整行不拆就会把它推到下一页、上一页空出一大块；核对单允许跨页（表头每页重印） */
   .pro-print .print-sheet.ps-check .ps-table tbody tr { break-inside: auto; }
+  /* 通读 A183：行可以跨页，但一段话不拆在两页（时辰格「黑／道」断开） */
+  .pro-print .print-sheet.ps-check .ps-table td p { break-inside: avoid; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */
@@ -103,6 +105,8 @@ div.pro-warn p { margin: 0; }
 .print-sheet.ps-red { height: 297mm; overflow: hidden; background: #e23b33; color: #000; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; page: hongdan; }
 .ps-red-body { writing-mode: vertical-rl; text-orientation: upright; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; font: calc(12pt * var(--red-k, 1))/1.9 'Noto Serif SC', 'Songti SC', 'STSong', serif; letter-spacing: 0.06em; }
 .ps-red-body p { margin: 0; }
+/* 馆址末尾可能是很长的连续字母，允许在纸张下边缘换列。 */
+.print-sheet .ps-address { overflow-wrap: anywhere; word-break: break-all; }
 .ps-red-body .ps-small { font-size: max(0.71em, 11px); color: #000; } /* 第六轮 n4：落款、编号、依据、分金说明不小于 11px */
 /* 第五轮 G-21：底色改正红（不偏橙），小字、抬头也用纯黑，对比都在 4.5 以上（原 #3a1a14 只有 4.1） */
 /* 第五轮 G-12、G-34：委托号、电话整串横躺（竖排里英文数字的通例），不一字一行 */

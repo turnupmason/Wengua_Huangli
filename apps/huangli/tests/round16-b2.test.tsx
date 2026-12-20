@@ -55,22 +55,20 @@ describe('B2-01、B2-02 只看周末和假日', () => {
 });
 
 describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
-  it('k14：女牛男猪 5/24 太岁冲新娘降一等——分享文字在升降一句说，链接带 tb，落地页照写', () => {
+  // 1.40.0（D-0035 F01 组合 A）：太岁冲新人、归忌对婚嫁只提醒——升降一句不再说太岁冲（不发 tb）；归忌回到「婚嫁不降级」短码 gm；旧链接里的 tb 照旧能解
+  it('k14：女牛男猪 5/24 太岁冲新娘只提醒——升降一句不说，不发 tb', () => {
     const o = opts('jiaqu', '2027-05-24', { bride: '丑', groom: '亥' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).toContain('tb');
-    expect(tierLine(o.judged, { jiaWord: '新人' })).toContain('今年太岁冲新娘');
-    expect(heedFromCodes(s.heedCodes, { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
-    // 分享文字「要留意」里不再说第二遍
-    expect(s.heed).not.toContain('太岁冲新娘');
+    expect(s.heedCodes.split('.')).not.toContain('tb');
+    expect(tierLine(o.judged, { jiaWord: '新人' })).not.toContain('太岁冲新娘');
+    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
-    // 1.31.0（D-0027 第 1 条，候选 S2-01a）：嫁娶归忌照《剋择讲义》三级、他书同说，不能用——不再发「婚嫁不降级」短码；旧链接里的 gm 照旧能解
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
     const s = dayShareLines(o);
-    expect(s.heedCodes.split('.')).not.toContain('gm');
-    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日') && w.endsWith('不宜'))).toBe(true);
-    expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁不降级']);
+    expect(s.heedCodes.split('.')).toContain('gm');
+    expect(o.judged.zonghe!.why.some((w) => w.includes('归忌日'))).toBe(false);
+    expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁照常']); // 第八轮三 A5：不说「不降级」
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
     expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月对新娘的父母稍有不利，已降一等', '今年是新娘（属马）的婚凶年，已降一等', '这天和新郎（属鼠）生肖相害，已降一等']);
@@ -80,7 +78,8 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
 
 describe('B2-06d 落地页冲一句说出正冲是哪年生的（分享写「正冲合伙人老王…最要避开」）', () => {
   it('开业 12/18 丙寅日：庚申年生的是正冲', () => {
-    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1920、1980 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。');
+    // 第八轮 R12：两个正冲干支都列（今日页 tkdc 同一份），不列九十岁以上
+    expect(snapChongLine('kaiye', '猴', false, '庚申')).toBe('这天冲属猴的人：庚申年（1980 年）、壬申年（1992 年）生的是正冲，古书说最要避开；其余属猴的当天留意即可。');
     // 不给干支、安葬、考试照旧
     expect(snapChongLine('kaiye', '猴')).toBe('这天冲属猴的人；属猴的家人当天留意即可。');
     expect(snapChongLine('kaoshi', '马', true, '甲子')).toBe('这天冲属马的人。');
@@ -112,21 +111,24 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     // x7 我家：Vivian 1996（丙子）为主、阿杰 1994（甲戌），准备结婚
     const j = day('jiaqu', '2027-09-11', { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' }, { gz: '丙子', nv: '甲戌' });
     // 1.34.0（D-0031）：这天另有 5 条说忌的旧书讲究，又降一等；仍按先后写，先降后升，最后是这天的等级
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('几部古书合看本是「上吉」；这个月对公婆稍有不利，降成「次吉」；和新人很合，升回「上吉」；另有 5 条旧书讲究说这天不宜（拦路虎日、日游神在屋里、朱雀日和朱雀中等），几条叠在一起，降成「次吉」' /* 1.34.0（D-0031 追加）：叠讲究那一等按实际最后说 */);
+    // 第八轮 T1：不再逐级报等级（原断言「几部古书合看本是「上吉」；……降成「次吉」；……升回「上吉」；……降成「次吉」」），好的、坏的各说一次，结果一句
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('和新人很合，但这个月对公婆稍有不利，好坏相抵；不看家里的情况时是「次吉」'); // 禄日不写（D-0023 第 25 点）；1.40.0（D-0035 F01 ③）旧书讲究对婚嫁不再叠加降等
   });
   it('x1 理发 12/12：空亡日带白话，写「降成「次吉」」，不再「最后是」', () => {
     const j = day('titou', '2026-12-12', undefined, { gz: '庚辰' });
     const line = tierLine(j, { jiaWord: '我', single: true });
-    expect(line).toBe('几部古书合看本是「上吉」；和我的配合：空亡日（古书说办事容易落空），降成「次吉」');
+    expect(line).toBe('这天是我出生年的空亡日（古书说办事容易落空），所以差一些；不看家里的情况时是「上吉」'); // 第八轮 T1：空亡日说人话、不报「降成「次吉」」；S2：补通用等级（原断言「几部古书合看本是「上吉」；和我的配合：空亡日……，降成「次吉」」）
   });
   it('推回同一等级的，每条都写到哪一等，最后一条正是这天的等级（逐事扫一个月）', () => {
     for (const ev of ['banjia', 'titou', 'chuxing', 'kaiye'] as EventId[]) {
       for (const j of eventMonth('2026-12', ev, undefined, { gz: '庚辰', shan: '子' }).days as AlmanacJudgedData[]) {
         const line = tierLine(j, { jiaWord: '我', single: true });
         if (!line || !tierTrace(j).exact) continue;
-        expect(line, `${ev} ${j.date}`).not.toMatch(/最后是/);
-        const last = [...line.matchAll(/(?:降成|升成|升回|最多只算|已是)「(.+?)」/g)].at(-1)?.[1];
-        expect(last, `${ev} ${j.date} ${line}`).toBe(tierOf(j));
+        // 第八轮 T1：不逐级报等级（原断言「最后一条正是这天的等级」）；S2：说了「不看家里的情况时」的，正是去掉家里那一层的等级（落地页 v0 同一个数）
+        expect(line, `${ev} ${j.date}`).not.toMatch(/最后是|降成「|升成「|升回「|最多只算「|本来算|合看本是/);
+        const v0 = /不看家里的情况时是「(.+?)」/.exec(line)?.[1];
+        if (v0) expect(v0, `${ev} ${j.date} ${line}`).toBe(tierTrace({ ...j, zonghe: { ...j.zonghe!, xz: undefined } }).final);
+        expect(line, `${ev} ${j.date}`).toMatch(/所以更好|所以差一些|好坏相抵|还是更好一些/);
       }
     }
   });
@@ -144,7 +146,7 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     expect(items).not.toContain('这个月相冲，只提醒');
   });
   it('k9 推荐时辰又说相害：写明「不影响推荐」', () => {
-    expect(src('domain/share.ts')).toContain('，只作提醒，不影响推荐`');
+    expect(src('domain/share.ts')).not.toContain('，只作提醒，不影响推荐`'); // 第八轮 T1.4：分享的好时辰只列时辰，不再接相害那半句（原断言要写「不影响推荐」）
   });
 });
 
@@ -156,7 +158,7 @@ describe('B2-08 免费预告', () => {
     // 1.34.0（D-0031）：3/29 另有说忌的旧书讲究排到后面，最好的成了同样升过一等的 3/9
     expect(teaserOf('2027-03', 'banjia', undefined, undefined, { gz: '壬午', shan: '子' }).best).toMatchObject({ date: '2027-03-09', tier: '次吉', up: true });
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
-    expect(src('ui/PickView.tsx')).toContain('很合，本可升一等，但');
+    expect(src('ui/PickView.tsx')).toContain('本来更好，但这天${downWhat}，好坏相抵');
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
     expect(src('ui/PickView.tsx')).toContain("'这天正是周末。'");
@@ -188,12 +190,13 @@ const open = (hash: string, r: Partial<PickRoute>) => {
 describe('B2-05、B2-06c、B2-10 落地页', () => {
   it('普通安床链接没有家庭信息，不推断分享人填过出生年或房子朝向', async () => {
     open('#/pick?e=anchuang&m=2026-12&d=2026-12-26&v=%E6%AC%A1%E5%90%89&s=abc', { event: 'anchuang', date: '2026-12-26' });
-    expect(await screen.findByText(/链接没有注明是否使用了家庭资料/)).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/))).toBeTruthy(); // 第八轮 S1：不说「链接没有注明是否使用了家庭资料」（原断言）
+    expect(document.body.textContent).not.toContain('没有注明');
     expect(document.body.textContent).not.toContain('按自己家里的情况');
   });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
-    expect(await screen.findByText(whole(/（家里人的出生年）算的，降了一等；不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/（家里人的出生年）算的，差了一些：不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况降了等');
   });
   it('c（r6·w6）：安葬没选坐山，不说按坟的坐山算；带 fz=1 才说', async () => {
@@ -207,7 +210,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('c（x8）：订婚分享的好时辰和新娘相破，落地页也说（只作提醒，不影响推荐）', async () => {
     open('#/pick?e=dinghun&m=2027-02&d=2027-02-08&b=%E5%8D%AF&g=%E8%BE%B0&v=%E4%B8%8A%E5%90%89&hs=%E5%8D%88&h=cg.xbp&s=abc', { event: 'dinghun', month: '2027-02', date: '2027-02-08', bride: '卯', groom: '辰' });
-    expect(await screen.findByText(whole('好时辰：午时（11–13点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
+    expect(await screen.findByText(whole('好时辰：午时（11–13 点）；午时和新娘（属兔）相破，不碍事'))).toBeTruthy();
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});

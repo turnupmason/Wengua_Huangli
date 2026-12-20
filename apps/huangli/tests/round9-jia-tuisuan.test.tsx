@@ -38,9 +38,11 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
     expect(ZG_HEAVY.test(zgRead(zg.find((x) => x.ju === '自跌水中不出凶')!).duan)).toBe(false);
   });
   it('I-27：最贴近的一句是凶、其余多吉时，总评先说最贴近那句，不只说「大体是好兆头」', () => {
-    const q = '梦见手机掉进水里';
+    // 第八轮 P4：「手机掉进水里」掉的是手机，「自跌水中不出」（自己跌进水里出不来）意思对不上，不再当最贴近的一句；换成意思对得上的梦
+    const q = '梦见自己跌进水里出不来';
     const s = dreamSummary(matchZhougong(zg, q), [], q);
     expect(s).toContain('最贴近的一句「自跌水中不出凶」是凶兆');
+    expect(dreamSummary(matchZhougong(zg, '梦见手机掉进水里'), [], '梦见手机掉进水里')).not.toContain('好兆头');
     expect(s).not.toContain('大体是好兆头');
   });
   it('I-07：只沾到一样东西、说的是别的情景（追猫配猫捕鼠）不说「好兆头」；只对上一部分的说出对上了哪样', () => {
@@ -55,7 +57,8 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
     const es = matchZhougong(zg, '梦见自己开新车撞到了墙，车没事');
     const i = es.findIndex((e) => e.ju === '鹤驾车主征代事');
     if (i >= 0) expect(es.slice(i).every((e) => LOOSE.has(e))).toBe(true);
-    expect(r.length).toBeGreaterThan(0);
+    // 第八轮 P4（x6-T1）：撞墙的车不再配车的句子（原断言「列出几句」按此改）
+    expect(r.filter((x) => /车/.test(x))).toEqual([]);
   });
 });
 
@@ -127,7 +130,8 @@ describe('做七、论日、起名、坐向', () => {
     expect(zxZhu({ birth: '1990-01-01', nvBirth: '1992-01-01' }, '子', '1990-01-01').who).toEqual(['丈夫', '妻子']);
   });
   it('I-05：试用说明只一句，用过后换成「已经用过了」，不再写「可以免费用 1 次」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('可以免费用 1 次');
+    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次'); // 第八轮 S12：做七排期本来就能排 2 次，开头照实说（原断言「可以免费用 1 次」）
+    expect(trialNote('qiming', false, false, '测算')).toContain('可以免费用 1 次');
     const used = trialNote('zuoqi', true, true, '排日期');
     expect(used).toContain('已经用过了');
     expect(used).not.toContain('可以免费用');
@@ -161,7 +165,8 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fillHehun();
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await new Promise((r) => setTimeout(r, 300));
-    expect(calls.filter((c) => c.includes('/api/almanac'))).toEqual([]);
+    // D-0036 第 15 条：免费只取免费的选日子预告（最近能办的月份），不取会员接口
+    expect(calls.filter((c) => c.includes('/api/almanac') && !c.includes('/api/almanac/teaser'))).toEqual([]);
     unmount();
     render(<Tools id="hehun" />);
     fillHehun();

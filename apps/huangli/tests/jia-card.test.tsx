@@ -10,7 +10,7 @@ describe('我家卡片', () => {
     localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1990-06-15', nvBirth: '1980-09-10', shan: '卯' }));
     render(<JiaCard />);
     // 第五轮 B-55：旧资料没选以谁为主，摘要说先按谁算
-    expect(screen.getByText(/丈夫属马，妻子属猴（还没选以谁为主，暂按丈夫算）；大门朝西（老说法叫坐卯山）/)).toBeTruthy();
+    expect(screen.getByText(whole(/^丈夫属马，妻子属猴（还没选以谁为主）；大门朝西（坐卯山）$/))).toBeTruthy(); // 第八轮 F24（创始人选 A）：不让存，不再说「暂按丈夫算」 // 通读 B101：不再接「（点开修改）」
     // 第五轮 B-15、B-16、B-54：「我家」卡外面就有「再加一套」；新一套保存了才加进去、才成当前
     fireEvent.click(screen.getByRole('button', { name: '＋ 再加一套' }));
     expect(screen.getByText(whole(/我家·新的一套（还没保存）/))).toBeTruthy();
@@ -20,7 +20,8 @@ describe('我家卡片', () => {
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1960-03-03' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     const sets = screen.getByRole('group', { name: '按哪一套资料看' });
-    expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('第2套');
+    // 第八轮二 today#12（y3-RB5）：没起名的一个人那套按出生年叫（原断言 toBe('第2套')）
+    expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('1960年生的那位');
     fireEvent.click(screen.getByRole('button', { name: '我们家' }));
     expect(screen.getByText(/丈夫属马，妻子属猴/)).toBeTruthy();
     // 旧版那份没动

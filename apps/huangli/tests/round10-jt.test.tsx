@@ -60,7 +60,7 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     expect(T(r, '.leaf-sum')).toContain('理发照常'); // 2026-12-17：宜忌说明不再把总评说一遍
     expect(T(r, '.leaf-sum')).toContain('有病照常看医生');
     // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
-    expect(T(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病另有原因不宜（不是月忌）；考试也不宜/); // 2026-12-17：宜忌说明不再把总评说一遍
+    expect(T(r, '.leaf-sum')).toMatch(/理发照常；洗澡、看病逢「河魁」「大时」凶日，老书说不宜（不是月忌）；考试也不宜/ /* 第八轮 D7；第八轮三 today#6：说出逢哪个凶日 */); // 2026-12-17：宜忌说明不再把总评说一遍
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);
     r.unmount();
   });
@@ -127,8 +127,8 @@ describe('A-04、新发现 3（rH）：出远门一行', () => {
 describe('H-01、H-26', () => {
   it('H-01：免费版冲不冲一行的会员提示缩成行内一句', async () => {
     const r = await page('2026-12-22', { free: true, jia: { name: '我们家', birth: '1987-06-12', nvBirth: '1996-08-09', pregnant: true, shan: '子', kids: [{ name: '小宝', birth: '2014-07-01' }] } });
-    expect(T(r, '.leaf-chong-top')).toMatch(/（为什么是会员内容 ›）/);
-    expect(T(r, '.leaf-chong-top')).not.toMatch(/另算的宜忌和时辰，是会员内容/);
+    expect(T(r, '.leaf-chong-top')).toMatch(/（为什么？会员可看 ›）/);
+    expect(T(r, '.leaf-chong-top')).not.toMatch(/另算的宜忌和时辰，会员可看/);
   });
   it('H-26：有满月前后的宝宝，「宝宝满月」是这一排第一个', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-05-02', nvBirth: '1992-08-09', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-11-29' }] } });
@@ -157,7 +157,7 @@ describe('A 区选日子、日课单', () => {
   it('A-05、新发现 1（rA）：以妻子为主，冲到的是阿杰（属猴），不写成 Jessica', () => {
     const jia: Jia = { name: '我们家', nanName: '阿杰', nvName: 'Jessica', birth: '1992-09-10', nvBirth: '1994-05-06', lead: '妻子', shan: '乾' };
     const z = zhuFor(jia, 'banjia')!;
-    expect(plainXz('只提醒：日支寅冲女主人本命申', false, false, xzOwners(z))).toMatch(/^这天冲阿杰（属猴）：阿杰不主事/);
+    expect(plainXz('只提醒：日支寅冲女主人本命申', false, false, xzOwners(z))).toMatch(/^这天冲阿杰（属猴），当天留意即可/); // 第八轮 R5（组 D 转）：不说「X不主事」（原断言「：阿杰不主事」）；点名阿杰不点 Jessica 照旧
     const z2 = zhuFor({ name: '我们家', birth: '1990-03-02', nvBirth: '1993-08-09', lead: '妻子' })!;
     expect(plainXz('日支卯冲事主本命酉', false, false, xzOwners(z2))).toMatch(/和妻子的生肖（属鸡）相冲/);
   });

@@ -490,7 +490,7 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
         const [mv, ms] = zbOf(mc, false);
         const zv = mv !== 0 ? mv : yv;
         rk += zv;
-        if (zv !== 0) r.notes.push(`紫白到坐山（${g}宫）：${mv !== 0 ? `本月${ms}` : `今年${ys}`}。《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶，「年白利，不如月白利」：同等的日子排在${zv > 0 ? '前面' : '后面'}，等级不变`);
+        if (zv !== 0) r.notes.push(`紫白到坐山（${g}宫）：${mv !== 0 ? `本月${ms}` : `本月平平，年紫白${ys}`}。《地理正义铅弹子砂水要诀》说生旺方最吉、煞退方凶，「年白利，不如月白利」：同等的日子排在${zv > 0 ? '前面' : '后面'}，等级不变`);
         // Q77 C24：坐山所喜干支（《地理正义铅弹子砂水要诀》）；1.33.0（D-0030）起同级排前，不改等级
         // 全面检查 2026-12-15：书题「此与六十吊宫喜忌图相为表里」——看日柱入中、吊到坐山的干支是不是本山所喜（原比日柱本身，口径不对）
         // 1.35.0：真禄之外加真马、真贵人，今年、本月都看，到坐山、到向都算（只算一次，同级排前）
@@ -525,7 +525,9 @@ export function xiangzhuOf(date: string, event: EventId, f: DayFacts, zhu: Zhu, 
   r.score = w + rk - 2 * r.minor.length - 10 * r.veto.length;
   if (rk) r.rank = rk;
   // 1.31.0（D-0027 第 5 条）：安床填了女主人生年的，接六十女逐日判语（同婚嫁，只提醒）
-  if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv)) r.notes.push(...nvNotes(f, zhu.nv));
+  // 第八轮 R13-3（z10）：六十女讲的是女命婚嫁（夫星、反目、天嗣……），一个人（女）安床不看
+  // D-0036 第 3 条：一个人按「我家」那一套是不是单身认（zhu.one），不再拿 gz 等于 nv 认——夫妻同年同干支的仍是两个人，照看六十女
+  if (event === 'anchuang' && zhu.nv && gzOk(zhu.nv) && !zhu.one) r.notes.push(...nvNotes(f, zhu.nv));
   return r;
 }
 
