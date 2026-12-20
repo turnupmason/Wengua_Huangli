@@ -37,6 +37,10 @@ async function test(engine) {
       const count = re => requests.filter(u => re.test(u)).length;
       assert.equal(count(pick), Number(net === '4g'), net);
       assert.equal(count(month), Number(net === '4g'), net);
+      if (net !== '4g') {
+        assert.equal(count(/\/api\/almanac\/(day|ziliao)$/), 0, '慢网不抢取邻近日签和时辰');
+        assert.equal(count(/\/DianjiView-.*\.js$/), 0, '慢网不抢取典籍');
+      }
       await p.locator('a[href="#/pick"]:visible').last().click();
       await p.locator('.alm-cell[aria-current="date"]').waitFor();
       assert.equal(count(pick), 1);

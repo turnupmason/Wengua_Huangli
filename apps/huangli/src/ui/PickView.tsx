@@ -174,13 +174,49 @@ export const SIGNED = new Map<string, Promise<string>>();
 const zodiacGz = (zhi: string) => { const y0 = new Date().getFullYear(); for (let y = y0; y > y0 - 12; y--) if (gzOfYear(y)[1] === zhi) return gzOfYear(y); return undefined; };
 /** 地址去掉 join、plan（开通页关掉时 App 会改写这两个，不算换了页）后的样子：比一比是不是还停在这一页写的地址上。 */
 const routeOf = (h: string) => { const [p0, q = ''] = h.split('?'); const u = new URLSearchParams(q); u.delete('join'); u.delete('plan'); return `${p0}?${u}`; };
+// 地区栏在窄屏可横滑。恢复上次地区、切换地区或旋转屏幕后，不让勾选项藏在渐隐区。
+// 只移动横向滚动条，避免 scrollIntoView 顺带把整页从月历拉到页底。
+function revealHoliday(button: HTMLButtonElement | null) {
+  const bar = button?.parentElement;
+  if (!button || !bar || typeof ResizeObserver === 'undefined') return;
+  const observer = new ResizeObserver(() => {
+    if (bar.scrollWidth <= bar.clientWidth) return;
+    const box = bar.getBoundingClientRect();
+    const active = button.getBoundingClientRect();
+    const left = active.left - box.left - 16;
+    const right = active.right - box.right + 24;
+    if (left < 0 || right > 0) bar.scrollLeft += left < 0 ? left : right;
+  });
+  observer.observe(bar);
+  observer.observe(button);
+  return () => observer.disconnect();
+}
+
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */
 const hashParam = (k: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.hash.split('?')[1] ?? '').get(k));
 
 export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: { entitlement: EntitlementState; onRetryEntitlement: () => void; initial: PickRoute; onRoute: (r: PickRoute) => void }) {
   const { day: todayStr, h: hourNow } = nowClock();
   const [month, setMonth] = useState(initial.month);
-  const [selected, setSelected] = useState<string | null>(initial.date);
+  // 普通月历的默认日无须等事项或会员查询。第一帧直接选好，避免先渲染空状态再重排整月。
+  const plainEntry = initial.event === 'all' && !initial.date;
+  const [selected, setSelected] = useState<string | null>(() => plainEntry
+    ? selectionForMonth(initial.month, { marking: false, candidates: [], today: todayStr })
+    : initial.date);
+  // 手机普通月历的详情在日历下方。先绘制日期格，指定日、键盘返回和桌面双栏直接显示详情。
+  const [deferDetail, setDeferDetail] = useState(() =>
+    plainEntry && typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 680px)').matches);
+  useEffect(() => {
+    if (!deferDetail) return;
+    // 仅推迟下方排版；日签与详情模块仍并行下载，点选时复用同一个请求。
+    void DayDetail.preload();
+    if (selected) void fetchLeaf(selected).catch(() => {});
+    let timer: number | undefined;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setDeferDetail(false), 0);
+    });
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
+  }, [deferDetail, selected]);
   // 2026-12-14（交互自查）：PickView 每次换地址都重建；列表视图、全年、两个排序开关和「是不是手点的日子」记在这条浏览器历史记录上，返回、前进、刷新回到原样
   const [pv0] = useState((): PickViewState | null => { const v = typeof history === 'undefined' ? null : history.state?.pv; return v && typeof v === 'object' && v.e === initial.event && v.d === initial.date ? v : null; /* 记的是这条记录上这件事、这一天的才用 */ });
   const focusDay = useRef(initial.restoreFocus ? initial.date : '');
@@ -188,7 +224,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [listView, setListView] = useState(!!pv0?.list);
   // 全年列表开着时从哪个月起列：开着翻月、点列表里别的月份，起点不跟着挪（原来整块收起、再开时从新的月份起列）
   const [yearFrom, setYearFrom] = useState<string | null>(() => (typeof pv0?.year === 'string' && /^\d{4}-\d{2}$/.test(pv0.year) && pv0.year >= MIN_MONTH && pv0.year <= MAX_MONTH ? pv0.year : null));
-  const [autoPick, setAutoPick] = useState<null | 'month' | 'event'>(initial.date === null ? 'month' : null);
+  const [autoPick, setAutoPick] = useState<null | 'month' | 'event'>(selected === null ? 'month' : null);
   /** 资料变化后的计算说明。 */
   const jumpWhy = useRef('');
   const [event, setEvent] = useState<EventId | 'all'>(initial.event);
@@ -825,6 +861,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
   };
   const goDate = (date: string) => {
+    if (deferDetail) setDeferDetail(false);
     void DayDetail.preload();
     if (date !== selected && !keyboardMonth.current) pushNext.current = true;
     keyboardMonth.current = false;
@@ -1700,7 +1737,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <span className="alm-hol-btns" role="group" aria-label="日历标假日">
               <span>日历标假日</span>
               {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾'], ['sg', '新加坡'], ['my', '马来西亚'], ['us', '美国（联邦）'], ['ca', '加拿大（联邦）']] as [HolidayRegion | '', string][]).map(([v, t]) => (
-                <button key={v} type="button" aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
+                <button key={v} type="button" ref={holRegion === v ? revealHoliday : undefined} aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
               ))}
             </span>
             {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{tidy([y, "年的假日没有收录（从 ", holMod.FIRST_YEAR, " 年起）。"])}</small> : holMod.isGuessYear(y, holRegion) ? <small>{tidy(holRegion === 'cn' || holRegion === 'hk' ? `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。` : y < holMod.listedFrom(holRegion as 'tw' | 'sg' | 'my') ? `${y}年${REGION_NAME[holRegion]}的假日没有收录。` : holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年${REGION_NAME[holRegion]}的公众假期官方还没公布，假日没有标。`)}</small> : null)}
@@ -1802,7 +1839,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-side" ref={sideRef} tabIndex={-1} aria-label={selected ? md(selected) : undefined}>
         {event === 'titou' && !manyueFrom && selected && <p className="alm-why-note">宝宝第一次理发？<a className="dj-inline" href={`#/pick?e=titai&m=${month}`}>看剃胎头的日子 ›</a></p>}
         {outside && <p className="pick-outside">{tidy(["正在查看手选的", md(selected!), "，不在筛选结果内。"])}</p>}
-        {selected ? (
+        {deferDetail ? null : selected ? (
           <>
             {/* 第四轮 B-22：为孩子办时，「按我家」那一行也按孩子；丧葬类不列喜事的「另外适合」（F-49） */}
             {/* 第五轮 B-39：为孩子办不列「按宝宝另算」一长串和宝宝无关的；冲到家里谁照样提醒。B-27：订婚按别的新人看时不夹「我家」 */}

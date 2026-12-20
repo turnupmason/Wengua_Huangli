@@ -36,7 +36,7 @@ it('预请求后切日，不会把前一天的数据存到新日期', async () =
   vi.stubGlobal('fetch', network);
   boot.__huangliDay = { url: dateUrl('2027-01-07'), date: '2027-01-07', snapshot: false, data: Promise.resolve({ date: '2027-01-07', ganzhi: '丙戌' }) };
   await expect(fetchLeaf(date)).resolves.toEqual({ date });
-  expect(network).toHaveBeenCalledWith(dateUrl(date), { priority: 'high' });
+  expect(network).toHaveBeenCalledWith(dateUrl(date), { priority: 'high', signal: expect.any(AbortSignal) });
 });
 
 function installPublicDay(date: string, rules = RULESET_TAG) {

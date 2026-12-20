@@ -18,7 +18,7 @@ import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './Accoun
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
-import { afterFirstView } from '../services/startup';
+import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
@@ -243,7 +243,8 @@ export function App() {
   useEffect(() => {
     let t: number | undefined;
     const cancel = afterFirstView(() => {
-      t = window.setTimeout(DianjiView.preload, 1500);
+      const delay = backgroundDelay(1500);
+      if (delay !== null) t = window.setTimeout(DianjiView.preload, delay);
     });
     return () => { cancel(); window.clearTimeout(t); };
   }, []);
@@ -265,7 +266,14 @@ export function App() {
     if (sheet === 'join' && user && ent.state === 'member') closeAccount();
   }, [sheet, user, ent.state]);
   useEffect(() => {
+    let focusFrame = 0;
+    let focusTimer: number | undefined;
+    const cancelFocus = () => {
+      cancelAnimationFrame(focusFrame);
+      window.clearTimeout(focusTimer);
+    };
     const on = (e: HashChangeEvent) => {
+      cancelFocus();
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -288,10 +296,20 @@ export function App() {
         requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
-      if (!account) requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
+      if (!account) {
+        const from = document.activeElement;
+        focusFrame = requestAnimationFrame(() => {
+          // focus 会同步计算布局。先画出新页面，用户已点进输入框或按键选日时保留新焦点。
+          focusTimer = window.setTimeout(() => {
+            if (document.activeElement === from || document.activeElement === document.body) {
+              document.getElementById('main')?.focus({ preventScroll: true });
+            }
+          }, 0);
+        });
+      }
     };
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return () => { cancelFocus(); window.removeEventListener('hashchange', on); };
   }, []);
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {

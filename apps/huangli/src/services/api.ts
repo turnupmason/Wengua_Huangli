@@ -6,6 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
+import { backgroundDelay } from './startup';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
@@ -33,7 +34,8 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;
   if (!p) {
     p = load();
-    p.catch(() => cache.delete(key));
+    // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
+    p.catch(() => { if (cache.get(key) === p) cache.delete(key); });
     cache.set(key, p);
     if (cache.size > 400) cache.delete(cache.keys().next().value!);
   }
@@ -78,7 +80,44 @@ async function failOf(res: Response): Promise<Error> {
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
 }
 
+// 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
+// once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
+async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let httpError = false;
+    const read = async () => {
+      const res = await fetch(apiBase() + path, {
+        ...init, signal: controller.signal, ...(attempt ? { cache: 'reload' as const } : {}),
+      });
+      if (!res.ok) {
+        httpError = true;
+        throw await failOf(res);
+      }
+      return (await res.json()) as T;
+    };
+    try {
+      return await Promise.race([read(), new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error('calendar timeout'));
+        }, 5000);
+      })]);
+    } catch (error) {
+      if (httpError || attempt || offline()) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+    if (offline()) throw new Error('offline');
+  }
+}
+
 async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
+  if (!auth && (path.startsWith('/api/almanac/day?') || path.startsWith('/api/almanac/ziliao?'))) {
+    return readCalendar<T>(path, { priority });
+  }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
@@ -242,7 +281,8 @@ export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
  * 只在空闲时、联网时做，失败不管。
  */
 export function prefetchDays(dates: string[]) {
-  if (offline()) return;
+  const delay = backgroundDelay(400);
+  if (delay === null || offline()) return;
   let cancelled = false;
   const run = async () => {
     for (const d of dates) {
@@ -253,7 +293,7 @@ export function prefetchDays(dates: string[]) {
   const timer = setTimeout(() => {
     if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void run(), { timeout: 1500 });
     else void run();
-  }, 400);
+  }, delay);
   return () => { cancelled = true; clearTimeout(timer); };
 }
 /**
@@ -486,7 +526,9 @@ export const wechatTokenHash = (code: string) => postFree<{ tokenHash: string }>
 
 /** 免费的 POST（免费预告）：不带登录令牌。 */
 async function postFree<T>(path: string, body: object): Promise<T> {
-  const res = await fetchAgain(`${apiBase()}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  if (path === '/api/almanac/teaser' || path === '/api/almanac/often') return readCalendar<T>(path, init);
+  const res = await fetchAgain(`${apiBase()}${path}`, init);
   if (!res.ok) throw await failOf(res);
   return (await res.json()) as T;
 }

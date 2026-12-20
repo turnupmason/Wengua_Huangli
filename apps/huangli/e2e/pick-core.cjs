@@ -56,5 +56,31 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
     assert(reload.fromServiceWorker());
     await day.locator('.today-hours').first().waitFor();
     console.log('选日组件下载中断，今日离线重开通过');
+
+    // 图标失败曾使整组入口缓存回滚，详情文件卡住也曾使首次安装一直等不到接管。
+    const limited = await browser.newContext({ timezoneId: 'Asia/Shanghai', locale: 'zh-CN' });
+    let icons = 0, detail = 0;
+    await limited.route('**/apple-touch-icon.png', route => { icons++; return route.abort(); });
+    await limited.route('**/assets/DayDetail-*.js', () => { detail++; }); // 不送响应，等安装超时
+    const start = await limited.newPage();
+    await start.addInitScript(() => { window.requestIdleCallback = () => 0; });
+    await start.goto(base + '#/today?d=2027-01-05');
+    await start.locator('.today-hours').first().waitFor();
+    await start.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
+    assert(icons && detail);
+    const files = await start.evaluate(async () => {
+      const key = (await caches.keys()).find(k => k.startsWith('huangli-shell-'));
+      return (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname);
+    });
+    assert(files.includes(base.pathname));
+    assert(files.some(s => s.includes('/PickView-')));
+    assert(!files.some(s => s.includes('/DayDetail-') || s.includes('/apple-touch-icon.png')));
+    await limited.setOffline(true);
+    assert((await start.reload()).fromServiceWorker());
+    await start.locator('.today-hours').first().waitFor();
+    await start.locator('a[href="#/pick"]:visible').last().click();
+    await start.locator('.alm-cell[aria-current=date]').waitFor();
+    await limited.close();
+    console.log('图标失败、详情挂起，今日可离线重开且仍能切到选日历');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

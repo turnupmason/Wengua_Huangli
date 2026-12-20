@@ -17,8 +17,16 @@ self.addEventListener('install', (e) => {
   // 首次安装允许边用边存。升级时若缺入口资源，保留上一版，避免激活后清空唯一能离线打开的版本。
   e.waitUntil(caches.open(CACHE).then((c) => {
     if (self.registration.active) return c.addAll(['./', ...CORE, ...PICK]);
-    // addAll 整批成败。首次分开存，单个选日文件失败也不丢今日；空闲预存时再补缺。
-    return Promise.allSettled([c.addAll(['./', ...CORE]), c.addAll(PICK)]);
+    // 首次安装时，单个图标、详情或选日分包中断不应拖住整套离线入口。
+    // 主入口仍整批写入；可选资源独立保存，超时只取消本次预存。升级仍按上面的整批校验。
+    const essential = CORE.filter(file => /\.(js|css)$/.test(file));
+    const extra = [...CORE.filter(file => !essential.includes(file)), ...PICK];
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const optional = Promise.allSettled(extra.map(file => c.add(new Request(
+      new URL(file, self.registration.scope), { signal: ctrl.signal },
+    )))).finally(() => clearTimeout(timer));
+    return Promise.allSettled([c.addAll(['./', ...essential]), optional]);
   }).catch((err) => {
     if (self.registration.active) throw err;
   }).then(() => self.skipWaiting()));
