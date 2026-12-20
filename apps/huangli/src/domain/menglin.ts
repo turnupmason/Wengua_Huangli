@@ -43,6 +43,8 @@ export function zhunVerdict(picked: MenglinCheck[]): string {
   if (k.has('body')) return '照书里的说法，这多半是身体引起的梦，不是什么兆头，先把身子调理好。';
   return '照书里的说法，这个梦可以照书上的条目去看。';
 }
+/** 书里说不必占的（「不占」五条等）和身体引起的梦：不再解。 */
+export const zhunStop = (picked: MenglinCheck[]) => picked.some((c) => c.kind === 'no' || c.kind === 'body');
 export const MENGLIN_DATA = 'sources/data/B102-menglin-jiemeng.json';
 
 // 不是梦里东西的说法（「今天」不是梦见天，「手机」不是手）；地名等沿用《解梦大全》那边的表

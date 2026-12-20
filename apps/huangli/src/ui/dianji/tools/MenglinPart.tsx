@@ -3,7 +3,6 @@
  * 梦象条目（原文、白话、书里附的梦例）、梦徵（历代记下来的真梦）、做了不好的梦书里怎么化解（梦禳）、哪些梦可占（梦原）。
  * 匹配与数据见 domain/menglin.ts；这里只管显示。
  */
-import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { More, Tag } from '../answer';
 import { mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
@@ -123,42 +122,48 @@ export function MlRang({ list, open }: { list: MenglinText[]; open?: boolean }) 
   );
 }
 
-/** 哪些梦可以当真、哪些不必占：先按书里的「不占」「可占」几条自查，再列卷首与「梦原」的原文。 */
-export function MlZhun({ list, check }: { list: MenglinText[]; check: MenglinCheck[] }) {
-  const [on, setOn] = useState<number[]>([]);
-  if (!list.length && !check.length) return null;
+/** 解梦之前先自查：做梦时的情形勾一勾，书里说「不占」的、身体引起的，就不必再解（2026-12-19 创始人：放在填梦之前，不准直接不用测）。 */
+export function MlZhunAsk({ check, on, setOn, stop }: { check: MenglinCheck[]; on: number[]; setOn: (v: number[]) => void; stop: boolean }) {
+  if (!check.length) return null;
   const picked = on.map((i) => check[i]);
   const verdict = zhunVerdict(picked);
   return (
-    <More title="这个梦准不准：照书里的说法自己查">
-      {check.length > 0 && (
-        <div className="dj-zhun">
-          <p>{tidy('书里说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选。')}</p>
-          <ul className="dj-zhun-q">
-            {check.map((c, i) => (
-              <li key={i}>
-                <label>
-                  <input type="checkbox" checked={on.includes(i)} onChange={(ev) => setOn(ev.target.checked ? [...on, i] : on.filter((x) => x !== i))} />
-                  {tidy(c.q)}
-                </label>
-              </li>
-            ))}
-          </ul>
-          {verdict && (
-            <div className="dj-zhun-a" aria-live="polite">
-              <p><b>{tidy(verdict)}</b></p>
-              {picked.map((c) => (
-                <div key={c.q} className="dj-mltext">
-                  <p>{tidy(c.say)}</p>
-                  <blockquote className="dj-yuan">
-                    {c.src.map((s, j) => <p key={j}>{tidy(`「${s.y}」`)}<small className="dj-by">{tidy(`《梦林玄解》${s.at}「${s.t}」`)}</small></p>)}
-                  </blockquote>
-                </div>
-              ))}
+    <div className="dj-zhun pro-wide">
+      <p className="dj-zhun-h"><b>{tidy('先看这个梦要不要解')}</b></p>
+      <p>{tidy('《梦林玄解》说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选；都没有就不用勾。')}</p>
+      <ul className="dj-zhun-q">
+        {check.map((c, i) => (
+          <li key={i}>
+            <label>
+              <input type="checkbox" checked={on.includes(i)} onChange={(ev) => setOn(ev.target.checked ? [...on, i] : on.filter((x) => x !== i))} />
+              {tidy(c.q)}
+            </label>
+          </li>
+        ))}
+      </ul>
+      {verdict && (
+        <div id="dj-zhun-a" tabIndex={-1} className="dj-zhun-a" aria-live="polite">
+          <p><b>{tidy(verdict)}</b></p>
+          {stop && <p>{tidy('所以这个梦不用再解了。如果勾错了，取消勾选就能照常解梦。')}</p>}
+          {picked.map((c) => (
+            <div key={c.q} className="dj-mltext">
+              <p>{tidy(c.say)}</p>
+              <blockquote className="dj-yuan">
+                {c.src.map((s, j) => <p key={j}>{tidy(`「${s.y}」`)}<small className="dj-by">{tidy(`《梦林玄解》${s.at}「${s.t}」`)}</small></p>)}
+              </blockquote>
             </div>
-          )}
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** 结果里只留卷首与「梦原」讲哪些梦可占、哪些不必占的原文（自查在填梦之前）。 */
+export function MlZhun({ list }: { list: MenglinText[] }) {
+  if (!list.length) return null;
+  return (
+    <More title="哪些梦准、哪些不必当真：书里的原话">
       <MlText list={list} />
     </More>
   );
