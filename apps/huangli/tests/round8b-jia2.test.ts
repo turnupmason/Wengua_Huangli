@@ -106,7 +106,8 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/common.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
-    expect(src('src/ui/TodayView.tsx')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行（原断言认 still 那一小行）
+    expect(src('src/domain/share.ts')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行；第九轮回归（x6-R1）：挑法挪进 share.ts todayHoursAhead，首屏和分享同用
+    expect(src('src/ui/TodayView.tsx')).toMatch(/todayHoursAhead\(hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
@@ -198,7 +199,7 @@ describe('share#9（x20-W4、X9-3、x20-T5）：丧事分享只说白话；开�
   it('安葬 2027-02-23：要留意不印勾绞、土禁、八座冰消、暗建；并进「另有 N 条」', () => {
     const s = dayShareLines({ judged: j('2027-02', 'anzang', '2027-02-23'), date: '2027-02-23', ev: 'anzang', grave: true, jiaWord: '过世的人', shan: '午', img: true });
     expect(s.heed).not.toMatch(/勾绞|土禁|八座|暗建|《/);
-    expect(s.heed).toMatch(/另有 \d+ 条/);
+    expect(s.heed).not.toMatch(/另有 \d+ 条/); // 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条旧俗讲究」（原断言要有）
   });
   it('入殓 2026-12-18：不印天兵时、《协纪辨方书》卷三十五', () => {
     const s = dayShareLines({ judged: j('2026-12', 'rulian', '2026-12-18'), date: '2026-12-18', ev: 'rulian', jiaWord: '过世的人' });

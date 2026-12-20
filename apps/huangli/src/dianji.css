@@ -521,10 +521,12 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-more > summary::after, .dj-tintro-read summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; transition: transform .15s; }
 .dj-tintro-more[open] > summary::after, .dj-tintro-read[open] summary::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .dj-tintro-more > summary::after, .dj-tintro-read summary::after { transition: none; } }
-.dj-tintro-read dl { margin: 4px 0 0; display: grid; gap: 8px; }
-.dj-tintro-read dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
-.dj-tintro-read dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
-.dj-tintro-foot { margin: 0; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dl { margin: 4px 0 0; display: grid; gap: 8px; }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-tintro-more > .dj-tintro-h { margin-top: 10px; }
+/* 第九轮回归（ios17-8）：说明与出处挪到工具页底 */
+.dj-tintro-foot { margin: 16px 0 0; padding-inline: 4px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 /* 2026-12-17：结果出来后底下已写出处和「仅作参考」，顶上介绍卡这一行不再重复 */
 .dj-toolpage:has(.dj-basis) .dj-tintro-foot { display: none; }
 @media print { .dj-tintro { display: none; } }

@@ -124,7 +124,7 @@ describe('B 说法与显示（不改等级）', () => {
     const c = shareText(build('chuling', '2026-12-22'));
     // D-0029：天贼日可制、只提醒，不进分享文字；冒号规则见 round6-fx
     expect(c).not.toContain('天贼日');
-    expect(c).toMatch(/另有 \d+ 条/);
+    expect(c).not.toMatch(/另有 \d+ 条/); // 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条旧俗讲究」（原断言要有）
     expect(c).not.toContain('《剋择讲义》，');
   });
   it('11 当天回避不带校勘话；全部丧葬 b050 输出没有圈点、校勘字眼', () => {

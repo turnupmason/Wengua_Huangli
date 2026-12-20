@@ -22,10 +22,9 @@ describe('S1 升降一句的收尾和等级同向', () => {
   });
   it('k11-B3 婚嫁 2027-02-26（不看家里是平、结论次吉）：不写「所以差一些」', () => {
     const t = shareText(opts('jiaqu', '2027-02-26', { bride: '辰', groom: '寅', brideGz: '庚辰', groomGz: '戊寅' }, undefined, { jiaWord: '新人' }));
-    // D-0037 Q5：这天降等的一条是天嗣（女方庚辰），分享不说；剩下「这个月对新娘的父母稍有不利，所以差一些」与次吉同向（原断言「总的还是好一些；不看家里的情况时是「平」」）
-    expect(t).toContain('这个月对新娘的父母稍有不利，所以差一些');
-    expect(t).not.toMatch(/天嗣|求子|生孩子/);
-    expect(t).not.toMatch(/所以差一些；不看家里的情况时是「平」/);
+    // D-0037 Q5：降等的一条是天嗣（女方庚辰），分享不说；第九轮回归（k11-B3）：升降照原来的步骤算，说相合的原因、总的好一些（原断言「这个月对新娘的父母稍有不利，所以差一些」）
+    expect(t).toContain('和新人的生肖三合，但这个月对新娘的父母稍有不利，总的还是好一些；不看家里的情况时是「平」');
+    expect(t).not.toMatch(/天嗣|求子|生孩子|所以差一些/);
   });
   it('y2-T3 开业 12/25 大凶：不说「所以差一些」', () => {
     const t = shareText(opts('kaiye', '2026-12-25', undefined, { gz: '庚辰', shan: '乾' }, { ...ME('庚辰', '辰'), shop: true }));
@@ -161,7 +160,7 @@ describe('S4 今日分享与页面一致', () => {
     const z = todayZiliao('2026-12-19');
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShare>[0];
     const t = todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-19', h: 22 } });
-    expect(t.hours).toMatch(/都已过/);
+    expect(t.hours).toMatch(/^今晚还能用：亥时/); // 第九轮回归（x6-R1）：和首屏同一句（原断言「都已过」）
   });
   it('v6-T2：只逢诸事不宜，忌一栏不说两遍', () => {
     expect(jiBody({ ji: ['祈福还愿'], jiMore: false, jiNote: '诸事不宜' })).toBe('诸事不宜');

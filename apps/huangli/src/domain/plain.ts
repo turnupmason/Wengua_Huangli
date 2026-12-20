@@ -124,7 +124,8 @@ export const smallOwn = (generic: Tiers | undefined, tiers: Tiers | undefined, w
 };
 /** jieTail：交节落在白天时「白天没有能用的时辰」后补的半句（第八轮二 today#13）。 */
 /** smallWhy：理发、洗澡、看病这天逢的、书上点名忌这件事的凶日（服务器 leaf.smallWhy，第八轮三 today#6）。 */
-export type SmallOpt = { night?: EventId[]; jieTail?: string; yueji?: boolean; why?: string; yang?: boolean; me?: string; own?: { ids: EventId[]; who: string }; smallWhy?: Partial<Record<EventId, string[]>> };
+/** okTail：「照常」后面补一句（第九轮回归 k22-R5：海外交节当天按当地钟点照常的，说为什么）。 */
+export type SmallOpt = { okTail?: string; night?: EventId[]; jieTail?: string; yueji?: boolean; why?: string; yang?: boolean; me?: string; own?: { ids: EventId[]; who: string }; smallWhy?: Partial<Record<EventId, string[]>> };
 /** 月忌不管的三件（《协纪辨方书》卷十月忌日所宜：沐浴、整容剃头、求医疗病；考试不在内，server/zonghe.ts YUEJI_YI）。 */
 const YUEJI_SMALL = new Set<EventId>(['titou', 'muyu', 'qiuyi']);
 /**
@@ -172,7 +173,18 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   // D-0036 第 11 条：点不出凶日名的，说出是哪部书说不宜（不写卷数；《剋择讲义》是俗忌，不说「逐日表」）；服务器没给书名的仍说「另有老书说这天不宜」
   const bookOf = (id: EventId) => (o.smallWhy?.[id] ?? []).find((n) => n.startsWith('《'));
   const bookSay = (xs: [EventId, string][]) => [...[...new Set(xs.map(([id]) => bookOf(id)).filter(Boolean))].map((b) => `${b}${b === '《剋择讲义》' ? '' : '逐日表'}说这天不宜${L(xs.filter(([id]) => bookOf(id) === b))}`), ...(xs.some(([id]) => !bookOf(id)) ? [`${L(xs.filter(([id]) => !bookOf(id)))}另有老书说这天不宜`] : [])].join('；');
-  const badSay = (xs: [EventId, string][]) => (o.why ? `${L(xs)}逢${o.why}不宜` : named(xs).length ? `${L(xs)}逢${named(xs).map((n) => `「${n}」`).join('')}凶日，老书说不宜` : bookSay(xs));
+  // 第九轮回归（z8-B2）：名字本身带「日」的不再接「凶日」
+  const feng = (ns: string[]) => `${ns.map((n) => `「${n}」`).join('')}${ns.every((n) => /日$/.test(n)) ? '' : '凶日'}`;
+  const nameOf = (id: EventId) => (o.smallWhy?.[id] ?? []).filter((n) => !n.startsWith('《')).join('、');
+  // 点得出凶日名的按名字说；只点得出书名的（《剋择讲义》俗忌定的凶）另按书名说；两样都没有的照旧并进前面
+  const badSay = (xs: [EventId, string][]) => {
+    if (o.why) return `${L(xs)}逢${o.why}不宜`;
+    if (!named(xs).length) return bookSay(xs);
+    const byBook = xs.filter(([id]) => !nameOf(id) && bookOf(id));
+    const rest = xs.filter((x) => !byBook.includes(x));
+    const head = `${L(rest)}逢${feng(named(rest))}`;
+    return [`${head}，老书说不宜`, byBook.length ? bookSay(byBook) : ''].filter(Boolean).join('；');
+  };
   // 第九轮 D3（x20-T2、z12-T4、ios17-3）：前半句已说「大事逢月忌别办」，小事直说因为什么也不宜，不再括号里「不是月忌」
   if (o.yueji && bad.length === SMALL.length) return `小事${o.why ? `因为${o.why}也不宜` : named(bad).length ? `因为${named(bad).join('、')}也不宜` : bad.some(([id]) => bookOf(id)) ? `也不宜（${bookSay(bad.filter(([id]) => bookOf(id)))}）` : '也都不宜（另有老书说不宜）'}；真有病照常看医生`;
   if (o.yueji) {
@@ -189,13 +201,13 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
       kb.length ? `${L(kb)}${eb.length ? '也' : '这天'}不宜` : '',
     ].filter(Boolean).join('；') + tail;
   }
-  if (!bad.length && !night.length) return '小事、日常出门照常';
+  if (!bad.length && !night.length) return `小事、日常出门照常${o.okTail ?? ''}`;
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
   // 第九轮 D3（k10-T1、x12-T4）：说出是哪条（D-0036 第 11 条），不光说「小事也都不宜」
-  if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${named(bad).map((n) => `「${n}」`).join('')}凶日` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; }
+  if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${feng(named(bad))}` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; }
   // 第八轮 D7（z15）：杨公忌本身只管大事，小事不宜是别的古书这天另说的（所以两次杨公忌小事说法会不同）
   // 第九轮 S4（v11-T4，修4 顺带）：别的小事都不宜时，不单留一句「洗澡照常」
-  return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天也不宜`) : ''].filter(Boolean).join('；') + tail;
+  return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常${o.okTail ?? ''}` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天也不宜`) : ''].filter(Boolean).join('；') + tail;
 };
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
 const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {

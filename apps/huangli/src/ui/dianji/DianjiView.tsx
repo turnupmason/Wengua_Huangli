@@ -655,16 +655,20 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
           <ul>{it.get.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
         </div>
       </div>
+      {/* 第九轮回归（ios17-8）：「结果里的词」并进同一个折叠，说明与出处挪到页底（ToolFoot），首屏露出第一个输入框 */}
+      {it.read.length > 0 && <>
+        <h2 className="dj-tintro-h">{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</h2>
+        <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
+      </>}
       </details>
-      {it.read.length > 0 && (
-        <details className="dj-tintro-read">
-          <summary>{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</summary>
-          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
-        </details>
-      )}
-      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>
     </section>
   );
+}
+/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。 */
+function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
+  const it = INTROS[id];
+  if (!it) return null;
+  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>;
 }
 
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
@@ -696,6 +700,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>
+      <ToolFoot id={t.id} books={t.books} />
     </div>
   );
 }

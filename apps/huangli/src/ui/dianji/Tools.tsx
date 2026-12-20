@@ -10,7 +10,7 @@ import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, zgRead, dreamLead, dreamSummary, dreamText, isTaiDream, matchDream, matchZhougong, notChinese, readable, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { shareCard, copyWords } from './toolShare';
-import { MENGLIN_DATA, matchGande, matchMenglin, mlTone, zhunStop, type DreamDay, type MenglinCheck, type MenglinData, type MenglinEntry } from '../../domain/menglin';
+import { MENGLIN_DATA, matchGande, matchMenglin, mlClean, mlFit, mlOrder, mlTone, zhunStop, type DreamDay, type MenglinCheck, type MenglinData, type MenglinEntry } from '../../domain/menglin';
 import { MlGande, MlRang, MlRest, MlTop, MlZheng, MlZhun, MlZhunAsk } from './tools/MenglinPart';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
@@ -82,7 +82,7 @@ function DreamTool() {
     setAll(null);
     setZg(null);
     setMl(null);
-    loadBookTables([MENGLIN_DATA]).then((t) => setMl(t['B102-menglin-jiemeng.json'] as MenglinData), () => setMl('net'));
+    loadBookTables([MENGLIN_DATA]).then((t) => setMl(mlClean(t['B102-menglin-jiemeng.json'] as MenglinData) /* 第九轮回归 N2：白话里的校勘语不给用户看 */), () => setMl('net'));
     fetchDreams().then(setAll, () => setAll('net'));
     loadBookTables([ZHOUGONG_DATA, ZHOUGONG_BAIHUA]).then(
       (t) => {
@@ -104,9 +104,11 @@ function DreamTool() {
   const zgHits = ran && !english && Array.isArray(zg) ? matchZhougong(zg, q) : [];
   // 2026-12-18 创始人：《梦林玄解》是主要依据，先列它的原文和白话
   const mlData = ml && ml !== 'net' ? ml : null;
-  const mlHits = ran && !english && mlData ? matchMenglin(mlData.entries, q) : [];
+  // 第九轮回归（v13-B1 及 T1 七句）：标题说的情形对得上的才上大字、排前面；都对不上时大字照周公书的规则（多半说「没有对得上的」）
+  const mlOrd = ran && !english && mlData ? mlOrder(matchMenglin(mlData.entries, q, 30), q) : { hits: [], head: undefined };
+  const mlHits = mlOrd.hits;
   const zhHits = ran && !english && mlData ? matchMenglin(mlData.zheng, q, 6) : [];
-  const top: MenglinEntry | undefined = mlHits[0];
+  const top: MenglinEntry | undefined = mlOrd.head;
   // 甘德图按做梦那天的季节（按节气）、二分二至、日干支断
   const day = ((): (DreamDay & { when: string }) | null => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dreamDate);
@@ -160,7 +162,7 @@ function DreamTool() {
     const w = hits.find((d) => !borrowed.has(d.name));
     const west = w ? `西方解梦：梦见${w.name}，${westKeep(w).replace(/[。；].*$/, '')}` : borrowed.has('情人') ? '西方解梦：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : '';
     // 免责只留一句：图片底部、复制文字末尾各自带；周公没有贴近的句子时只带「；」后西方那半句，不把「书里没有」带出去
-    const mlLine = mlHits.map((e) => `《梦林玄解》「${e.t}」：${e.bh.split(/(?<=。)/)[0]}`).find((x) => !SCARY.test(x));
+    const mlLine = mlHits.filter((e) => mlFit(e, q)).map((e) => `《梦林玄解》「${e.t}」：${e.bh.split(/(?<=。)/)[0]}`).find((x) => !SCARY.test(x));
     // 和页面一致：《梦林玄解》在前，再《周公解梦》、西方
     return [mlLine, zgClose.length ? summary.replace(/，见下面/, '') : summary.split('；').slice(1).join('；'), zg, west].filter((x): x is string => !!x);
   };
@@ -324,7 +326,7 @@ function DreamTool() {
               </div>
             )}
             {found && <p className="dj-basis no-print">{tidy("分享会带上你写的梦，转发前看一眼。")}</p>}
-            <MlTop hits={mlHits.slice(0, 3)} />
+            <MlTop hits={mlHits.slice(0, 3)} loose={!top} />
             <MlRest hits={mlHits.slice(3)} />
             {day && <MlGande hits={gdHits} when={day.when} />}
             <MlZheng hits={zhHits} />
@@ -779,8 +781,12 @@ export const zxZhu = (jia: Jia, shan: string, birth: string, event?: string): Zh
   const k = wifeLead(jia) ? (['nvBirth', 'nvTime'] as const) : (['birth', 'time'] as const);
   // 第六轮 I-03：「我家」没填大人的生日（新用户直接在这里填自己的生日），就是「你」一个人，不假设有丈夫、妻子
   const solo = soloOf(jia);
+  // 第九轮回归（v14-B2）：手填的生日和这一套主事人的不同，是另一个人（多半是自己）——按「你」一个人算，不套这一套的称呼、不带配偶
+  if (typedBirth(jia, birth)) return zhuFor({ single: true, birth, shan, ...(jia.single ? { sex: jia.sex } : {}) }, event) ?? { shan }; // 一个人那一套改生日：性别照这一套（单身女性的出生年同时当女命）
   return zhuFor({ ...jia, [k[0]]: birth || undefined, [k[1]]: birth === jia[k[0]] ? jia[k[1]] : undefined, shan, noHouse: undefined, ...(solo ? { single: true } : {}) }, event) ?? { shan };
 };
+/** 坐向工具里手填了和「我家」这一套主事人不同的生日。 */
+export const typedBirth = (jia: Jia, birth: string) => !!birth && birth !== (leadBirth(jia) ?? '');
 /** 免费试用那次是按别的一套「我家」算的（第六轮 I-30；早先存的没记哪一套，当同一套）。 */
 const zxOtherSet = (saved: unknown, jia: Jia) => { const s = (saved as { set?: string } | undefined)?.set; return s !== undefined && s !== (jia.name ?? ''); };
 /** 坐向工具按一个人称呼：「我家」选了一个人，或还没填大人的生日（第六轮 I-03）。 */
@@ -879,7 +885,7 @@ function ZuoxiangTool() {
   const [ln, on] = solo ? jiaNames({ ...jia, single: true }) : wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
   const fz = zxZhu(jia, form.shan, form.birth, form.event || undefined);
   // 第五轮 B-01：安床、安灶本来就看女主人、不换位，以妻子为主时 gz 仍是丈夫；按 who 对上名字，生肖不再标反
-  const leadFirst = solo || fz.who?.[0] === ln;
+  const leadFirst = solo || typedBirth(jia, form.birth) || fz.who?.[0] === ln;
   const run = async () => {
     if (otherSet && trial?.spent) return;
     // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
@@ -974,10 +980,11 @@ function ZuoxiangTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
       {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("暂时连不上，稍后再试。")}</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy(`这个日期推算不了，请换一个 ${ALMANAC_SAY}之间的日期。`)}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
+        const solo = soloOf(jia) || typedBirth(jia, ran.birth); // 第九轮回归（v14-B2）：手填别人的生日按「你」一个人说
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);
         const hasBirth = !!(rz.gz || rz.nv);
         const ow = xzOwners(rz, solo);
-        const jw = jia.single ? jiaNames(jia)[0] : solo ? '你' : '你家'; // 第九轮 DB（w7-R2）：一个人时写称呼（没填写「你」），不说「你家」
+        const jw = jia.single && !typedBirth(jia, ran.birth) ? jiaNames(jia)[0] : solo ? '你' : '你家'; // 第九轮 DB（w7-R2）：一个人时写称呼（没填写「你」），不说「你家」
         const rows = zxRows(j.zonghe?.xz, solo, ow);
         const hours = res.basis.hours ?? [];
         const h = okTime(ran.time) ? hours.find((x) => x.zhi === span.zhi) : undefined;

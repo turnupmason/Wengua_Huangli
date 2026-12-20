@@ -100,6 +100,9 @@ export function leafAnswer(date: string, zhu?: Zhu): AlmanacLeafData {
 export function smallWhyOf(date: string, tiers: Partial<Record<EventId, ZongTier>>, f: DayFacts): Partial<Record<EventId, string[]>> {
   return Object.fromEntries((['titou', 'muyu', 'qiuyi', 'kaoshi'] as const).flatMap((id) => {
     if (!/凶/.test(tiers[id] ?? '')) return [];
+    const z = zongOf(id, judgeAs(id, date), f, undefined, undefined, undefined, 0);
+    // 第九轮回归（z8-B2）：多数书说可以、是《剋择讲义》的俗忌（天瘟日等）定的凶，选日子这件事的结论只说它——今日页同一个主因（照 D-0036 第 11 条说书名），不另点协纪的凶神
+    if (z.yes.length > z.no.length && z.why.some((w) => /^《剋择讲义》：.*不宜$/.test(w))) return [[id, ['《剋择讲义》']]];
     const books = duizhaoOf(date, id, f).books;
     const xj = books.find((b) => b.id === 'xieji');
     const qx = (books.find((b) => b.id === 'quxian')?.grade ?? '').replace(/（.*/, '');
@@ -107,7 +110,6 @@ export function smallWhyOf(date: string, tiers: Partial<Record<EventId, ZongTier
     if (names.length) return [[id, names]];
     // D-0036 第 11 条：点不出凶日名的，说出是哪部书说不宜（合看里说忌的那几票，按 SMALL_BOOKS 先后；都没有时看《剋择讲义》俗忌降等）；
     // 带书名号，页面据此和凶日名分开说，只用第一部
-    const z = zongOf(id, judgeAs(id, date), f, undefined, undefined, undefined, 0);
     const bk = SMALL_BOOKS.filter(([k]) => z.no.some((n) => n.startsWith(k))).map(([, b]) => `《${b}》`);
     if (!bk.length && z.why.some((w) => /^《剋择讲义》：.*不宜$/.test(w))) bk.push('《剋择讲义》');
     return bk.length ? [[id, bk]] : [];
