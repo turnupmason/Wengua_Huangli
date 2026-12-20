@@ -11,6 +11,7 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
 import { Answer, Basis, More, Todo } from '../answer';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { zhi: string; date: string };
 const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
@@ -60,7 +61,7 @@ export default function YingqinTool() {
             {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('date')}><label>婚期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><label>婚期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
       </Form>
       <Live say={res ? `新娘上下车面朝${res.jiao}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

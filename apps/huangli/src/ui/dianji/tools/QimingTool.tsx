@@ -12,6 +12,7 @@ import { Answer, Basis, More, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { SetPick, inRange, qmTables } from '../Tools';
 import './Qiming.css';
+import { DateBox } from '../../DateBox';
 
 interface B095Zi { 字: string; 五行: string | null }
 interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei: string | null }
@@ -624,13 +625,13 @@ export default function QimingTool() {
             <option value="1">一个字</option>
           </select>
         </label>
-        <Bad at={at('date')}><label>出生日期（公历，选填）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
+        <Bad at={at('date')}><label>出生日期（公历，选填）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
-        <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={live} />

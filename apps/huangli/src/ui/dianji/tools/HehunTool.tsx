@@ -15,6 +15,7 @@ import { BirthInput, BirthPlace } from '../../JiaCard';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange } from '../Tools';
+import { DateBox } from '../../DateBox';
 
 // ================= 合婚 =================
 const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json', 'sources/data/B013-v3-jiaqu.json'];
@@ -241,11 +242,11 @@ export default function HehunTool() {
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
-        <label>男方出生时刻（选填）<input type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
+        <label>男方出生时刻（选填）<DateBox type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
         <BadTime t={form.mt} />
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
-        <label>女方出生时刻（选填）<input type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
+        <label>女方出生时刻（选填）<DateBox type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         <BadTime t={form.ft} />
         <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}

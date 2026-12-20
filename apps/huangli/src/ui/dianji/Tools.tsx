@@ -49,6 +49,7 @@ import './toolResults.css';
 import { backTo } from './FoldEnd';
 import { DAY_MORE_TABLES, HOU_NTH, dayMore, houOf } from '../../domain/dayMore';
 import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yearMore';
+import { DateBox } from '../DateBox';
 
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
@@ -293,7 +294,7 @@ function DreamTool() {
       <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={staleDream} lead="先看看做梦时有没有下面几种情形，书里说有些梦不必解；再用中文写下梦里的人、物和感受，比如「梦见一条蛇在水里，我坐船过河」。">
         {mlData?.check && <MlZhunAsk check={mlData.check} on={zhun} setOn={setZhun} stop={zhunStopped} />}
         <Bad at={at('text')}><label className="pro-wide">梦的内容<textarea rows={4} value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
-        <label>做梦那天（公历）<input type="date" value={dreamDate} min="1901-01-01" max="2099-12-31" onChange={(e) => setDreamDate(e.target.value)} /><ZhDate value={dreamDate} /></label>
+        <label>做梦那天（公历）<DateBox type="date" value={dreamDate} min="1901-01-01" max="2099-12-31" onChange={(e) => setDreamDate(e.target.value)} /><ZhDate value={dreamDate} /></label>
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
@@ -447,7 +448,7 @@ function DayTool() {
   return (
     <div className="dj-tool">
       <Form title="各部古书怎么看这一天" lead="选一天（1901 至 2099 年），看老黄历说这天好不好、适合做什么。" onRun={run} busy={busy} stale={!!ran && ran !== date}>
-        <Bad at={at('date')}><label>日期（公历）<input type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
+        <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -572,7 +573,7 @@ function ZuoqiTool() {
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="填过世的日子，排出头七到七七、百日和周年。">
-        <Bad at={at('date')}><label>公历日期<input type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} />{ran !== date && <ZhDate value={date} /> /* 第八轮二 pick#15：排好后结果第一句已写「过世当天（2026年12月8日，农历…）」，不再「即 …」一行 */}</label></Bad>
+        <Bad at={at('date')}><label>公历日期<DateBox type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} />{ran !== date && <ZhDate value={date} /> /* 第八轮二 pick#15：排好后结果第一句已写「过世当天（2026年12月8日，农历…）」，不再「即 …」一行 */}</label></Bad>
         <label>称呼（选填）<input type="text" maxLength={8} placeholder="如：奶奶、外公" value={who0} onChange={(e) => { setWho(e.target.value); setShared(''); }} /></label>
       </Form>
       <Live say={Array.isArray(res) ? '头七到七七、百日、周年和三周年的日期已排出' : ''} />
@@ -937,7 +938,7 @@ function ZuoxiangTool() {
             {ZX_OPTIONS.map((s) => <option key={s} value={s}>{dir(s)}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('birth')}><label>{ln}的生日（公历，选填）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></label></Bad>
+        <Bad at={at('birth')}><label>{ln}的生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></label></Bad>
         <Bad at={at('event')}><label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
           {/* 第八轮 P2（k7-B2）：动土、修造等也和选日子一样，还按「家」的换到勾了「要搬进的新家」的那一处 */}
@@ -946,8 +947,8 @@ function ZuoxiangTool() {
             {ZX_EVENTS.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>时刻（选填）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <label>时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">{tidy(["免费试用那一次是按「", saved!.set || '我家', "」算的，结果在那一套下面；在上面「哪一套」点回「", saved!.set || '我家', "」就能再看。"])}</p>}

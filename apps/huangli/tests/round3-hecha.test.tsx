@@ -14,18 +14,21 @@ vi.mock('../src/services/knowledge', async (orig) => ({
   fetchDianjiData: async (p: string) => ({ path: p, text: await readFile(path.resolve('../../docs', p), 'utf8') }),
 }));
 
-describe('O-08 生日框另用中文写一遍日期', () => {
-  it('填了公历生日：框旁写「即 1990年5月6日」；没填不写', () => {
+// 设计复审 2026-12-20：日期框自己盖成中文（DateBox），框外不再「即 ……」写第二遍
+describe('O-08 生日框用中文显示日期（不随系统语言成 mm/dd/yyyy）', () => {
+  it('填了公历生日：框里显示「1990年5月6日」，框外不再写「即 ……」；没填显示「年　月　日」', () => {
     const { rerender } = render(<BirthInput label="你的生日" value="1990-05-06" onChange={() => {}} />);
-    expect(screen.getByText(whole('即 1990年5月6日'))).toBeTruthy();
-    rerender(<BirthInput label="你的生日" value="" onChange={() => {}} />);
+    expect(document.querySelector('.zh-in-show')?.textContent).toBe('1990年5月6日');
     expect(screen.queryByText(/^即 /)).toBeNull();
+    rerender(<BirthInput label="你的生日" value="" onChange={() => {}} />);
+    expect(document.querySelector('.zh-in-show')?.textContent).toBe('年　月　日');
   });
 
-  it('推算工具（古书论日）的日期框也写一遍', () => {
+  it('推算工具（古书论日）的日期框也一样', () => {
     render(<Tools id="riqi" />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2026-12-08' } });
-    expect(screen.getByText(whole('即 2026年12月8日'))).toBeTruthy();
+    expect(document.querySelector('.zh-in-show')?.textContent).toBe('2026年12月8日');
+    expect(screen.queryByText(/^即 /)).toBeNull();
   });
 });
 

@@ -7,6 +7,7 @@ import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string };
 
@@ -49,8 +50,8 @@ export default function XiaoliurenTool() {
         lead="心里想着要问的事，选日子和时刻（默认现在），点「起一课」。"
         note="夜里 23 点以后算子时，日子仍按当天。"
       >
-        <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>时刻<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
+        <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />

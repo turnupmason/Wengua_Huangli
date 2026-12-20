@@ -1260,3 +1260,13 @@ html.preview-open { overflow: hidden; }
 .app details.leaf-foot-why > summary { color: var(--zhu); font-weight: inherit; }
 .app main :is(p, small) > a:not([class]), .app main :is(p, small) > .nobr > a:not([class]) { color: var(--zhu); font-weight: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .app details.leaf-foot-why > summary { font-weight: 400; } /* 附在粗体那行后的解释，不跟着变粗 */
+/* 设计复审（g2、g3、g4）：日期、月份、时刻框没点进去时盖成中文（「1985年6月12日」「2026年12月」「14:30」），点进去编辑时露出原生的 */
+.app .zh-in { position: relative; display: block; min-width: 0; max-width: 100%; }
+.app .zh-in > input { width: 100%; }
+.app .zh-in > input:not(:focus) { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-date-and-time-value { color: transparent; }
+.app .zh-in-show { position: absolute; inset: 0 0 0 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; pointer-events: none; color: var(--mo); font-variant-numeric: tabular-nums; }
+.app .zh-in.is-empty .zh-in-show { color: var(--mo-3); }
+.app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; }
+.app .zh-in:has(input:disabled) .zh-in-show { opacity: .5; }

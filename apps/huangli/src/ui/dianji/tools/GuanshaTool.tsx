@@ -11,6 +11,7 @@ import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import { bzOf, guansha, type Bz, type Hit } from '../../../domain/guansha';
+import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
@@ -104,8 +105,8 @@ export default function GuanshaTool() {
             {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{k.name}</button>)}
           </p>
         )}
-        <Bad at={at('date')}><label>出生日期（公历）<input type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
-        <label>出生时刻（选填）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <Bad at={at('date')}><label>出生日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
+        <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={res ? head : ''} />

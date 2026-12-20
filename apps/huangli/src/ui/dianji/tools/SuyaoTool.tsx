@@ -9,6 +9,7 @@ import { jiaNames, leadBirth, useJia } from '../../../services/jia';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
 type Res = { a: Person; b?: Person; day: DayFor; dayB?: DayFor; week: DayFor[] };
@@ -110,7 +111,7 @@ export default function SuyaoTool() {
         {famRow('a')}
         <Bad at={at('b')}><BirthInput label="对方生日（选填，看两人合不合时填）" value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
-        <Bad at={at('day')}><label>要看的日子（公历）<input type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
+        <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

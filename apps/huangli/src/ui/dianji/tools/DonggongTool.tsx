@@ -17,6 +17,7 @@ import { Answer, Basis, More, Todo, type Tone } from '../answer';
 import { ANIMALS, Bad, CHAO_HINT, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
+import { DateBox } from '../../DateBox';
 
 const ZX_OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 /** 四维山的两个兼向（同 src/domain/pro.ts SHAN_JIAN）。 */
@@ -181,7 +182,7 @@ export default function DonggongTool() {
             {(jians ?? []).map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir)}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>
-        <Bad at={at('birth')}><label>当家人的生日（公历，选填）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>当家人的生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />

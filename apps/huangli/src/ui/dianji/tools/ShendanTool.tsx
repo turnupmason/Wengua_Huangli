@@ -10,6 +10,7 @@ import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, nextDays, shendanDay, 
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import './Shendan.css';
+import { DateBox } from '../../DateBox';
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };
@@ -102,7 +103,7 @@ export default function ShendanTool() {
           <span id="sd-common">常查的神</span>
           {COMMON.map((n) => <button key={n} type="button" onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
         </div>
-        <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
       </Form>
       <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />

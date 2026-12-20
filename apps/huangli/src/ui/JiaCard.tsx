@@ -15,6 +15,7 @@ import { isNative } from '../services/native';
 import { chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, isSelfSet, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
+import { DateBox } from './DateBox';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -128,10 +129,9 @@ const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
-/** 第三轮 O-08：日期框格式随系统语言（英文系统是 月/日/年），旁边另用中文写一遍，免得看错。 */
-/** 2026-12-16：没填时也占一行（不让下面的框跳动）；extra 接在后面，如「，属马」（不再改标签文字）。 */
-export const ZhDate = ({ value, id, extra }: { value?: string; id?: string; extra?: string }) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? <small id={id} className="alm-jia-small alm-zhdate">{tidy(["即 ", Number(value!.slice(0, 4)), "年", Number(value!.slice(5, 7)), "月", Number(value!.slice(8)), "日", extra])}</small> : <small id={id} className="alm-jia-small alm-zhdate" aria-hidden="true">{tidy('\u00a0')}</small>;
+/** 设计复审 2026-12-20：框里已盖成中文日期（DateBox），不再「即 ……」写一遍；只留后面接的「属马」这类。传了 extra 的照旧占一行，免得填上后下面的框跳。 */
+export const ZhDate = (p: { value?: string; id?: string; extra?: string }) =>
+  !('extra' in p) ? null : /^\d{4}-\d{2}-\d{2}$/.test(p.value ?? '') && p.extra ? <small id={p.id} className="alm-jia-small alm-zhdate">{tidy(p.extra.replace(/^，/, ''))}</small> : <small id={p.id} className="alm-jia-small alm-zhdate" aria-hidden="true">{'\u00a0'}</small>;
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */
@@ -152,7 +152,7 @@ function DueInput({ kids, today, onAdd }: { kids: { name: string; birth: string 
     <label className="alm-jia-small">
       <span>{tidy('预产期（选填，填了记在上面「孩子」里）')}</span>
       {/* 2026-12-14：最晚一年后；失焦才记（日期框逐位输入时，日填到第一位就已是合法日期，曾提前存下） */}
-      <input type="date" aria-label="预产期" min={today} max={dueMax(today)} onChange={(e) => { const v = e.target.value; setBad(!!v && (v <= today || v > dueMax(today))); }} onBlur={(e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v > today && v <= dueMax(today)) onAdd(v); }} />
+      <DateBox type="date" aria-label="预产期" min={today} max={dueMax(today)} onChange={(e) => { const v = e.target.value; setBad(!!v && (v <= today || v > dueMax(today))); }} onBlur={(e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v > today && v <= dueMax(today)) onAdd(v); }} />
       {bad && <small>{tidy([' ', tidy('预产期要在今天到一年后之间；已出生的，在上面「孩子」里填生日。')])}</small>}
     </label>
   );
@@ -261,7 +261,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <input type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
           <ZhDate value={value} id={zid} />
         </>
       )}
@@ -342,7 +342,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
     <>
       <label>
         <span>{hint(`${who}的出生时刻（选填）`)}</span>
-        <input type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
+        <DateBox type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
         <TimeBad t={time} />
         {/* 第四轮 B-56：正好是立春那天，主动说 */}
         {isLichunDay(date) ? <small className="alm-jia-small" role="note">{tidy(LICHUN_NOTE(who))}</small> : again ? null /* 第二个人不再重复同一句说明 */ : <small className="alm-jia-small">{tidy("只有生日正好是立春那天才用得上，其他日子出生的不用填。")}</small>}
@@ -782,7 +782,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}
@@ -896,7 +896,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm }: { defer
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<input type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
+              <label className="alm-jia-small">出生时刻（选填，起名用）<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => setKid(i, { time: e.target.value || undefined })} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           ))}

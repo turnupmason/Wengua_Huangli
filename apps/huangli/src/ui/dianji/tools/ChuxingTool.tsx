@@ -17,6 +17,7 @@ import { AlmanacLocked, fetchBasis, fetchZiliao } from '../../../services/api';
 import { hoursLine } from '../../../domain/share';
 import { bannedHours, hourWindow } from '../../../domain/hourSay';
 import { hoursFor } from '../../TodayView';
+import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string; fang: '' | Fang };
 const HH: Record<string, string> = { 黄道: '黄道日，宜出行', 黑道: '黑道日，不宜出行', 可用: '可以出行', 不当: '不宜出行' };
@@ -132,8 +133,8 @@ export default function ChuxingTool() {
         lead="选出门的日子（默认今天）；知道几点出发、往哪个方向去的，也选上。"
         note="大字结论和「选日子 › 出行」同一个等级；出行专书的说法放在下面另看。"
       >
-        <Bad at={at('date')}><label>出门日子（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>几点出发（选填）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
         <BadTime t={form.time} />
         <label>往哪个方向去（选填）
           <select value={form.fang} onChange={(e) => set({ fang: e.target.value as F['fang'] })}>

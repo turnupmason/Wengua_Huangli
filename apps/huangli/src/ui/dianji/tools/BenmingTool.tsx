@@ -13,6 +13,7 @@ import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJi
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { who: string; birth: string; time: string; tz: string; byear: string; sex: '' | '男' | '女'; year: string };
 type Person = { name: string; birth?: string; time?: string; tz?: string; year?: number; sex?: '男' | '女' };
@@ -119,7 +120,7 @@ export default function BenmingTool() {
             {people.map((p) => <button key={p.name} type="button" aria-pressed={form.who === p.name} onClick={() => setForm(formOf(p, form.year))}>{p.name}</button>)}
           </p>
         )}
-        <Bad at={at('birth')}><label>生日（公历，选填）<input type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
         <Bad at={at('byear')}><label>只知道出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
           <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} disabled={!!form.birth} placeholder={form.birth ? '已填生日，不用填' : '如 1985'} value={form.birth ? '' : form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
           {!form.birth && <small className="alm-jia-small alm-zhdate">{tidy(gzNow ? `即 ${gzNow}年，${shu(gzNow)}` : ' ')}</small> /* 推算 B7：填了生日不留空行 */}
