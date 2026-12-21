@@ -213,16 +213,18 @@ function dayHint(mode: string): Plugin {
                   monthHint.data.then(function (x) { monthHint.value = x; });
                 }
               }
-              // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
-              // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
-              if (!q.toString() && !localStorage.getItem('huangli.days.v2') &&
+              // 仅普通月历的设备当天，或链接中明确、与目标月一致且有静态日签的日期。
+              // 未选日的专题等正式选中后再取。低优先级让入口和月历先走，失败由正常读取流程恢复。
+              var datedLeaf = date && range.length === 3 && date >= range[0] && date <= range[1] &&
+                /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && date.slice(0,7) === m && new Date(date).toISOString().slice(0,10) === date;
+              if ((!q.toString() || datedLeaf) && !localStorage.getItem('huangli.days.v2') &&
                   !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
                   !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
                 var today = new Date();
-                var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+                var day = datedLeaf ? date : [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
                 if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
                   var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
-                  // 普通月历优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
+                  // 优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
                   var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
                   var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
                   var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
