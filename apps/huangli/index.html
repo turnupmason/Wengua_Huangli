@@ -14,6 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
     <script>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
+      if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
       // 第九轮 U4（x15-B1）：简繁和 App 同一规则（src/domain/fanti.ts initialLang）：选过按选的，没选过 zh-HK／TW／MO／Hant 用繁体；启动兜底的几句跟着出繁体
@@ -38,6 +39,26 @@
       .boot-lines span:nth-child(2) { width: 62%; margin-bottom: 12px; }
       .boot-lines span:last-child { width: 46%; }
       .boot-main button { min-width: 76px; min-height: 44px; border-radius: 12px; margin: 8px; padding: 6px 16px; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; cursor: pointer; }
+      /* 慢启动时保留原生日期框，也能直接点选公历。进度和重试始终在卡片上方。 */
+      html[data-boot-pick] .boot-main { display: flex; flex-direction: column; }
+      html[data-boot-pick] .boot-main > p { order: -1; margin: 0 0 12px; }
+      .boot-main .boot-picker { height: auto; min-height: 300px; }
+      .boot-picker .boot-lines { padding: 12px 8px; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+      .boot-picker label { font-weight: 600; }
+      .boot-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: center; text-align: center; }
+      .boot-month strong { grid-column: span 5; font-size: min(1rem, 5.3vw); }
+      .boot-month b { padding: 6px 0; font-size: .85rem; }
+      .boot-month button { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; font: 500 min(1rem,6vw)/1.2 system-ui,sans-serif; }
+      .boot-month button:not([data-day]) { font-size: 26px; }
+      .boot-month small { display: block; margin-top: 2px; font: 400 clamp(10px,3.1vw,14px)/1.2 system-ui,sans-serif; overflow-wrap: anywhere; }
+      .boot-month .boot-special { color: #a13a22; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .boot-month .boot-special { color: #ffad8d; } }
+      .boot-month button[aria-pressed=true] small { color: inherit; }
+      .boot-month button:disabled { opacity: .45; cursor: default; }
+      .boot-month button:enabled:hover { background: rgba(130,130,120,.15); }
+      .boot-month button[aria-pressed=true]:enabled { background: #206044; color: white; }
+      .boot-month button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+      #boot-date-note { text-wrap: balance; font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
       .boot-main p { margin: 16px 0 0; text-align: center; font-size: 0.9375rem; color: #4a453c; }
       /* 原生壳在屏幕中央显示进度及重试，品牌和状态放在其上方。 */
       .native .boot { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; height: calc(50vh - 26px); }
@@ -70,12 +91,16 @@
       (function () {
         var shown = false;
         if (document.documentElement.dataset.zt === 'fan') {
+          var brand = document.querySelector('#root .boot-head');
+          if (brand && brand.lastChild) brand.lastChild.textContent = '問卦•黃曆';
           var s0 = document.querySelector('#root .boot-main p[role=status]');
           if (s0) s0.textContent = '正在載入黃曆…';
         }
         function fail(slow) {
           var p = document.querySelector('#root .boot-main p[role=status]');
           if (!p || (shown && slow)) return;
+          // 首包的监听器此时已移除。后到的脚本/样式失败也要取消排队的正文预载。
+          if (!slow) window.__bootMiss = 1;
           var fan = document.documentElement.dataset.zt === 'fan';
           var message = document.documentElement.dataset.styleFailed ? (fan ? '頁面樣式載入失敗，請檢查網路。' : '页面样式加载失败，请检查网络。') : slow ? (fan ? '載入時間較長，可以繼續等待或重試。' : '加载时间较长，可以继续等待或重试。') : (fan ? '沒打開，可能是網路慢或斷了。' : '没打开，可能是网络慢或断了。');
           // 先超时后断开时更新说明，保留重试按钮和键盘焦点。

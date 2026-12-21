@@ -34,18 +34,12 @@ for (const prefetch of [false, true]) {
       assert.equal(requests.length, 0);
       continue;
     }
-    if (!prefetch) {
-      assert.equal(requests.length, 0);
-      if (mode === 'press') fire('pointerdown');
-      tick(150);
-      assert.equal(requests.length, 5);
-    } else {
-      assert.equal(requests.length, 1);
-    }
+    // 不支持 prefetch 的引擎在同一个任务内发出全部提示，避免快速点击只命中 React。
+    assert.equal(requests.length, prefetch ? 1 : 5);
     const react = requests[0];
     assert.match(react.href, /\/react-[\w-]+\.js$/);
     assert.equal(react.rel, prefetch ? 'prefetch' : 'preload');
-    if (mode === 'press' && prefetch) {
+    if (mode === 'press') {
       fire('pointerdown');
       assert.equal(requests.length, 5);
     }

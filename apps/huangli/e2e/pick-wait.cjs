@@ -26,7 +26,7 @@ async function check(browser, engine, mode) {
     await p.goto(url + start, { waitUntil: 'commit' });
     const field = p.locator('#boot-date');
     if (restricted) {
-      await p.locator('.boot-main button').waitFor({ timeout: 30000 });
+      await p.locator('.boot-main p[role=status] button').waitFor({ timeout: 30000 });
       assert.equal(await field.count(), 0);
       assert.equal(new URL(p.url()).hash, start);
     } else {
@@ -72,7 +72,7 @@ async function check(browser, engine, mode) {
       assert.equal(await p.evaluate(() => window.history.length), history);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), p.viewportSize().width);
       assert(await field.evaluate(f => f.getBoundingClientRect().height >= 44));
-      if (plain) await p.locator('.boot-main button').waitFor({ timeout: 20000 });
+      if (plain) await p.locator('.boot-main p[role=status] button').waitFor({ timeout: 20000 });
       release();
       await p.locator('.alm-cell[data-date="2027-02-16"][aria-pressed=true]').waitFor();
       await p.locator('.alm-side .alm-basis').first().waitFor({state:'attached'});

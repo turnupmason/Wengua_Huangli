@@ -1071,7 +1071,20 @@ html.preview-open { overflow: hidden; }
   .app details.alm-jia[open] .alm-jia-bar { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
   .app details.alm-jia[open] .alm-jia-bar > span { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs, .8125rem); line-height: 1.4; }
   .app details.alm-jia[open] .alm-jia-bar > button { flex: none; width: auto; min-width: 0; padding-inline: 18px; }
+  /* 修改或新增时多一颗按钮。提示独占一行，三颗按钮按字数分配宽度，避免将「收起」挤出屏幕。 */
+  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); gap: 6px;
+  }
+  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) > span { grid-area: 1 / 1 / 2 / -1; overflow-wrap: anywhere; }
+  .app details.alm-jia[open] .alm-jia-bar:has(> button + button) > button {
+    justify-self: stretch; margin-inline: 0; padding-inline: 2px; min-height: 48px; height: auto;
+  }
 }
+@media (max-width: 360px) {
+  .app details.alm-jia[open] .alm-jia-bar { gap: 6px; }
+  .app details.alm-jia[open] .alm-jia-bar > button { padding-inline: 6px; }
+}
+@media (max-width: 319px) { .app details.alm-jia[open] .alm-jia-bar { padding-inline: 2px; } }
 /* 设计复审 g4-A3：复选框标签是「框＋字」两列，第三个子元素（说明小字）掉进 22px 宽的首列，一行一两个字竖着排 */
 .app .pro-form label:has(> input[type='checkbox']) > small { grid-column: 2; }
 /* 设计复审 g1-A2：今日「最近的好日子」几件折行后，第二行行首挂一道竖线、两行之间空一大块（line-height: 3）——改成 flex 排，件与件之间留空，不用竖线 */

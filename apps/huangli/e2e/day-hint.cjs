@@ -60,7 +60,7 @@ async function check(engine) {
       assert.equal(await q.evaluate(() => !!window.__huangliDay), !!expected);
       if (expected) assert.equal(await q.evaluate(() => window.__huangliDay.data), null);
       assert.deepEqual(seen, expected ? [expected] : [], hash);
-      assert.equal(await q.locator('.boot-main button').count(), 0);
+      assert.equal(await q.locator('.boot-main p[role=status] button').count(), 0);
       release();
       await q.close();
     }

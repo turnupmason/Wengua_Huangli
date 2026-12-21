@@ -187,23 +187,11 @@ export const SIGNED = new Map<string, Promise<string>>();
 const zodiacGz = (zhi: string) => { const y0 = new Date().getFullYear(); for (let y = y0; y > y0 - 12; y--) if (gzOfYear(y)[1] === zhi) return gzOfYear(y); return undefined; };
 /** 地址去掉 join、plan（开通页关掉时 App 会改写这两个，不算换了页）后的样子：比一比是不是还停在这一页写的地址上。 */
 const routeOf = (h: string) => { const [p0, q = ''] = h.split('?'); const u = new URLSearchParams(q); u.delete('join'); u.delete('plan'); return `${p0}?${u}`; };
-// 只更新手机屏幕下方的详情，避免为显示它再渲染整个月历。
-// 模块和日签同时启动。按帧显示，不等待网络；用户手选日期时立即放行。
-function FirstDetail({ defer, date, children }: { defer: boolean; date: string; children: ReactNode }) {
+// 依据和复制直接接入共享的日签请求，不等日期格画完再挂载。
+// 日签正文由独立的分包按需补齐，不阻塞月历操作。
+function FirstDetail({ date, children }: { date: string; children: ReactNode }) {
   const result = useLeaf(date);
-  const [ready, setReady] = useState(!defer);
-  useLayoutEffect(() => {
-    if (ready || !defer) return;
-    // 提交时就排到首帧之后。后台恢复或省电时动画帧可能暂停，不能让详情永远等帧。
-    const show = () => setReady(true);
-    let timer = window.setTimeout(show, 250);
-    const frame = requestAnimationFrame(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(show, 0);
-    });
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [ready, defer, date]);
-  return ready || !defer ? <DaySource.Provider value={{ date, result }}>{children}</DaySource.Provider> : null;
+  return <DaySource.Provider value={{ date, result }}>{children}</DaySource.Provider>;
 }
 
 // 地区栏在窄屏可横滑。恢复上次地区、切换地区或旋转屏幕后，不让勾选项藏在渐隐区。
@@ -212,28 +200,27 @@ function revealHoliday(button: HTMLButtonElement | null) {
   const bar = button?.parentElement;
   if (!button || !bar) return;
   let timer: number;
+  let frame: number | undefined;
   const reveal = () => {
-    if (!bar.clientWidth || !button.isConnected) return;
-    window.clearTimeout(timer);
-    if (bar.scrollWidth <= bar.clientWidth) return;
+    if (!button.isConnected || !bar.clientWidth || bar.scrollWidth <= bar.clientWidth) return;
     const box = bar.getBoundingClientRect();
     const active = button.getBoundingClientRect();
     const left = active.left - box.left - 16;
     const right = active.right - box.right + 24;
     if (left < 0 || right > 0) bar.scrollLeft += left < 0 ? left : right;
   };
-  // WebKit 有时没有首次尺寸通知。把兜底留到首帧后，正常收到通知就取消。
+  // WebKit 的尺寸通知中连读取宽度都可能再触发通知。等浏览器画完这一帧的
+  // 月历和详情再读，避免在动画帧回调里同步计算还没排好的整页。
   const schedule = () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(reveal, 150);
   };
-  // WebKit 在尺寸通知中同步滚动可能再次触发布局。每帧只校正一次，切页后不再滚动。
-  let frame: number | undefined;
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     if (frame !== undefined) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      reveal();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reveal, 0);
     });
   });
   observer?.observe(bar);
@@ -259,9 +246,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [selected, setSelected] = useState<string | null>(() => plainEntry
     ? selectionForMonth(initial.month, { marking: false, candidates: [], today: todayStr })
     : initial.date);
-  // 手机普通月历的详情在日历下方。先绘制日期格，指定日、键盘返回和桌面双栏直接显示详情。
-  const [deferDetail, setDeferDetail] = useState(() =>
-    plainEntry && typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 680px)').matches);
   // 2026-12-14（交互自查）：PickView 每次换地址都重建；列表视图、全年、两个排序开关和「是不是手点的日子」记在这条浏览器历史记录上，返回、前进、刷新回到原样
   const [pv0] = useState((): PickViewState | null => { const v = typeof history === 'undefined' ? null : history.state?.pv; return v && typeof v === 'object' && v.e === initial.event && v.d === initial.date ? v : null; /* 记的是这条记录上这件事、这一天的才用 */ });
   const focusDay = useRef(initial.restoreFocus ? initial.date : '');
@@ -341,9 +325,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     backIntoView(pickedRef.current);
   };
   const member = entitlement === 'member';
-  useLayoutEffect(() => {
-    if (member && selected && deferDetail) void DayDetail.preload();
-  }, [member, selected, deferDetail]);
   // 只知道一方的生肖也能挑（D-0021 第 23 点，F-44）：只按这一方算
   // 第五轮 C-03：新人就是「我家」里的两人（准备结婚，或点了「用我家的生日」）时，带上出生年，时辰按六十女、孤辰寡宿再筛，和出日课一样
   const [fromJia, setFromJia] = useState(false);
@@ -953,7 +934,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
   };
   const goDate = (date: string) => {
-    if (deferDetail) setDeferDetail(false);
     if (member || event !== 'all' || !plainEntry) void DayDetail.preload();
     if (date !== selected && !keyboardMonth.current) pushNext.current = true;
     keyboardMonth.current = false;
@@ -1252,8 +1232,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   const toolsOn = marking && member && eventReady && !filteredEmpty && good.length > 0;
   const layoutBtn = <button type="button" className="pick-layout" aria-pressed={listView} onClick={() => setListView(!listView)}>{listView ? '换回月历' : '换成列表'}</button>;
+  const folded = event !== 'all' && !pickerOpen;
   return (
-    <div className="alm-page">
+    <div className="alm-page" data-folded={folded || undefined}>
       {/* 页面要有 h1（第四轮 L-39） */}
       <h1 className="sr">选日子</h1>
       <header className="alm-pagehead">
@@ -1262,7 +1243,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>
       </header>
 
-      <div data-preview={previewKind} className={`alm-pick${event !== 'all' && !pickerOpen ? ' is-folded' : ''}`} onKeyDown={(e) => {
+      <div data-preview={previewKind} className={`alm-pick${folded ? ' is-folded' : ''}`} onKeyDown={(e) => {
         if (pickerOpen && event !== 'all' && e.key === 'Escape' && !e.nativeEvent.isComposing) {
           e.preventDefault(); // type=search 在 Chromium 中默认会清掉尚未提交的搜索词
           closePicker();
@@ -1969,7 +1950,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'titou' && !manyueFrom && selected && <p className="alm-why-note">宝宝第一次理发？<a className="dj-inline" href={`#/pick?e=titai&m=${month}`}>看剃胎头的日子<span className="go" aria-hidden="true"> ›</span></a></p>}
         {outside && <p className="pick-outside">{tidy(["正在查看手选的", md(selected!), "，不在筛选结果内。"])}</p>}
         {selected ? (
-          <FirstDetail defer={deferDetail} date={selected}>
+          <FirstDetail date={selected}>
             {/* 第四轮 B-22：为孩子办时，「按我家」那一行也按孩子；丧葬类不列喜事的「另外适合」（F-49） */}
             {/* 第五轮 B-39：为孩子办不列「按宝宝另算」一长串和宝宝无关的；冲到家里谁照样提醒。B-27：订婚按别的新人看时不夹「我家」 */}
             {/* 第五轮 F-46：为谁办选了一位大人，只提醒冲不冲这一位；F-94：丧葬把通用宜忌折起来；室内装修不看房子朝向，「按我家另算」不带朝向 */}

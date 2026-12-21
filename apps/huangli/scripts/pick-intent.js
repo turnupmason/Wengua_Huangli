@@ -8,11 +8,12 @@
   var prefetch = rel.supports('prefetch');
   if (!prefetch && !rel.supports('preload')) return;
   // 预载失败只在用户再次明确指向选日入口时补一次，已成功的文件不再请求。
+  var registration, waitingLink;
   var pending, reactTimer, target, attempts = Object.create(null);
   function cancel() {
     clearTimeout(pending);
     clearTimeout(reactTimer);
-    target = null;
+    target = waitingLink = null;
   }
   function allowed() {
     var net = navigator.connection;
@@ -40,11 +41,17 @@
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
       try {
         if (!reactOnly && navigator.serviceWorker) {
-          navigator.serviceWorker.getRegistration('/huangli/app/').then(function (reg) {
-            if (reg && reg.active && target === link && !document.hidden) {
-              reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
-            }
-          }).catch(function () {});
+          // 按下和悬停可能紧邻发生。复用这次查找，后续访问仍能发现新安装的外壳。
+          waitingLink = link;
+          if (!registration) {
+            registration = navigator.serviceWorker.getRegistration('/huangli/app/');
+            registration.then(function (reg) {
+              registration = null;
+              if (reg && reg.active && target && target === waitingLink && target.isConnected && !document.hidden) {
+                reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
+              }
+            }).catch(function () { registration = null; });
+          }
         }
       } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
       // 本机的同版缓存无需下载。省流量、弱网和触控按下时只通知已安装的外壳。
@@ -82,7 +89,7 @@
     if (press) prepare();
     // 只有 preload 的浏览器可能在跨页时取消第二个计时器，导致只命中 React。
     // 保留一次意图确认，在同一个任务内按 React 优先的顺序发出整组低优先级提示。
-    else if (!prefetch) pending = setTimeout(prepare, 150);
+    else if (!prefetch) pending = setTimeout(prepare, 80);
     else {
       // 给共用且跨版本可缓存的 React 先留一小段下载时间。快速划过、触屏和省流量不预取。
       // 按下时取消两段计时并立即补齐剩余文件，不重新插入已开始的请求。
@@ -121,7 +128,8 @@
         notice.textContent = fan ? '開啟較慢，可再點一次原連結重試。' : '打开较慢，可再点一次原链接重试。';
       }, 5000);
       hide = setTimeout(clearNotice, 12000);
-    }, 700);
+    // 不支持 prefetch 或明确省流量时，尽早反馈已接收的点击。保留原生跳转和取消语义。
+    }, !prefetch || (navigator.connection && navigator.connection.saveData) ? 120 : 700);
   }
   document.addEventListener('click', opening);
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') clearNotice(); });
