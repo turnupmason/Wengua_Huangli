@@ -37,6 +37,20 @@ async function check(browser, width, engaged) {
   }
   await labels.first().click();
   assert(await inputs.first().isChecked());
+  // 保存或刷新后「放弃修改」会消失，须在修改中检查三颗按钮及提示。
+  const bar = panel.locator('.alm-jia-bar').first();
+  await bar.getByRole('button', { name: '放弃修改' }).waitFor();
+  assert.equal(await bar.locator('button').count(), 3);
+  for (const part of await bar.locator('button, span').all()) {
+    const box = await part.boundingBox();
+    assert(box && box.x >= 0 && box.x + box.width <= width, '编辑我家时保存条越出屏幕');
+    if (await part.evaluate(el => el.tagName === 'BUTTON')) {
+      assert(box.height >= 44);
+      assert.equal(await part.evaluate(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; }), 1, '按钮文字不拆行');
+    }
+    assert(await part.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
+  }
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
   await inputs.last().press('Space');
   assert(!(await inputs.first().isChecked()) && await inputs.last().isChecked());
   if (process.env.HL_SELF_SHOT) await group.screenshot({ path: process.env.HL_SELF_SHOT + width + '.png' });
@@ -61,6 +75,7 @@ async function check(browser, width, engaged) {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch();
     try {
+      await check(browser, 280, true);
       await check(browser, 320, false);
       await check(browser, 402, true);
     } finally { await browser.close(); }
