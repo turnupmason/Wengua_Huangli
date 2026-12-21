@@ -64,7 +64,7 @@ describe('E 区：分享', () => {
   it('E-02、E-10、E-28：复制文字第一行带白话，写升等原因与冲煞', () => {
     const j = basisOf('2027-06-16', 'kaiye').judged!;
     const t = shareText({ date: '2027-06-16', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
-    expect(t.split('\n')[0]).toMatch(/—— 上吉（很好，可以办）$/);
+    expect(t.split('\n')[0]).toMatch(/日，上吉（很好，可以办）$/);
     expect(t).not.toContain('某某甲店（虚构）'); // 第九轮（z2-B1）：图上加的那行字不进复制文字
     expect(t).toMatch(/这天冲属猴、煞北/);
   });

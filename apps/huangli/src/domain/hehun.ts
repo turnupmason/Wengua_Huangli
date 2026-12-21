@@ -211,7 +211,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const bad = dayClash || monthClash;
   if (GANHE.some((s) => s.includes(M.day[0]) && s.includes(F.day[0]) && M.day[0] !== F.day[0])) rel.push(`两人的日干 ${M.day[0]}、${F.day[0]} 正好「五合」，书中称为最理想的日干搭配之一`);
   if (dayClash) {
-    rel.push(`两人的日支 ${M.day[1]}、${F.day[1]} 相冲——日支是「夫妻宫」，相冲表示夫妻宫受冲，书中认为不利`);
+    rel.push(`两人的日支 ${M.day[1]}、${F.day[1]} 相冲。日支是「夫妻宫」，相冲表示夫妻宫受冲，书中认为不利`);
   }
   if (pair(shx.he, M.day[1], F.day[1])) rel.push(`两人的日支 ${M.day[1]}、${F.day[1]} 六合，夫妻宫相合，是好的`);
   if (monthClash) {

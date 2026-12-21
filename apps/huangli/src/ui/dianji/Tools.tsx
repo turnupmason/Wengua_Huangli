@@ -243,8 +243,8 @@ function DreamTool() {
   // 第八轮 P4（k6-B2 等 7 人）：不出「另外 0 句」；有没列出的才说几句，只剩收起的重句、只沾一个字的句子时照直说
   const zgTitle = !closeRest.length && !heavyN ? `《周公解梦》只沾到梦里字的 ${zgFar.length} 句`
     : !topShown.size ? `《周公解梦》最贴近的 ${closeRest.length} 句`
-      : closeRest.length ? `点开看《周公解梦》还说了什么（${closeRest.length} 句）`
-        : heavyN || zgFar.length ? `点开看《周公解梦》收起的${heavyN ? '旧说' : ''}${heavyN && zgFar.length ? '和' : ''}${zgFar.length ? '只沾到梦里字的句子' : ''}` : '';
+      : closeRest.length ? `《周公解梦》还说了什么（${closeRest.length} 句）`
+        : heavyN || zgFar.length ? `《周公解梦》收起的${heavyN ? '旧说' : ''}${heavyN && zgFar.length ? '和' : ''}${zgFar.length ? '只沾到梦里字的句子' : ''}` : '';
   // 推算 B9：说明里说「再看《周公解梦》」，没对上也说一声（大字没说过时）
   // 设计复审 g4-40：原是夹在折叠行中间的一句裸字，改成和折叠行同高同线的一行
   const zgMore = ready && !zgHits.length && top ? <p className="dj-more2 dj-none">《周公解梦》<small>没有对上的句子</small></p> : ready && zgHits.length > 0 && !!zgTitle && (
