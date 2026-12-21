@@ -38,7 +38,7 @@
 | g4-32 | A | 合婚「已当作结婚了」说明一字一行 | 已改 | redesign.css:1144 `label:has(> input[type='checkbox']) > small { grid-column: 2 }`；tool-hehun-1280dark-0 一行显示 |  |
 | g4-33 | B | 禁用已勾的复选框深色下看不出勾 | 已改 | toolResults.css:188 `accent-color: var(--mo); opacity: .6`（实量生效）；tool-hehun-1280dark-0 |  |
 | g4-34 | B | 合婚「要留意」无标记，和其他工具不一致 | 已改 | toolResults.css:200 `.dj-heed` 琥珀色；tool-hehun-1280dark-1「要留意」「没有完全补上」琥珀色（CHANGELOG「续九」） |  |
-| g4-35 | C | 合婚「测算」下两行半隐私说明夹导流 | 部分 | 本轮（2026-12-20 晚）：导流句「只知道一方生肖…」挪进 HehunIntro.ts「怎么用」；隐私句没压短：tests/round10-zw.test.ts「P-04：合婚说明照实写发了什么」要求原样写出另带出生年干支与房子朝向，属前几轮定稿。原核：tool-hehun-1280dark-0 仍两行半 | ui/dianji/tools/HehunTool.tsx:239 `note` 只留「生日只在这台设备上计算；查婚期时只把两人的生肖发给服务器。」，「只知道一方生肖…」挪到 HehunIntro.ts 的 `how` |
+| g4-35 | C | 合婚「测算」下两行半隐私说明夹导流 | 已改（创始人 2026-12-21 裁决，见 ledger-main） | 本轮（2026-12-20 晚）：导流句「只知道一方生肖…」挪进 HehunIntro.ts「怎么用」；隐私句没压短：tests/round10-zw.test.ts「P-04：合婚说明照实写发了什么」要求原样写出另带出生年干支与房子朝向，属前几轮定稿。原核：tool-hehun-1280dark-0 仍两行半 | ui/dianji/tools/HehunTool.tsx:239 `note` 只留「生日只在这台设备上计算；查婚期时只把两人的生肖发给服务器。」，「只知道一方生肖…」挪到 HehunIntro.ts 的 `how` |
 | g4-36 | C | 「再填出生时刻，才会换算。」出现两次、像报错 | 本轮已改 | JiaCard.tsx BirthPlace：同页两处出生地都缺出生时刻时，只在后一处（again，合婚的女方）说一次并点名「男方、女方都填上出生时刻，才会换算成北京时间。」；只缺一方时照旧各说各的（jiafix/tool-hehun-1280dark-0）。没改 HehunTool | — |
 | g4-37 | C | 标签「出生年五行（纳音）」折两行 | 已改 | 改叫「纳音五行」（CHANGELOG「续九」，tool-hehun-1280dark-1） |  |
 | g4-38 | B | 《梦林玄解》外卡→彩框内卡→引文竖线三层框 | 本轮已改 | 本轮（2026-12-20 晚）：toolResults.css `.dj-ml .dj-cards li` 去边框、去底色，条目间一条细线；吉凶只留标题旁 Tag；g45fix/tool-jiemeng-1280dark-1。原核：tool-jiemeng-1280dark-1 内卡仍有红、绿、灰描边 | dianji.css:265–267 在 `.dj-ml .dj-cards li` 下去掉 border、background，条目间用 `border-top:1px solid var(--rule)`；吉凶只留标题旁 Tag |

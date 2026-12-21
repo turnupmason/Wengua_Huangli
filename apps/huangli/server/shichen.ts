@@ -561,7 +561,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     if (tianmen && gouchen && !kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但盖房、下葬最忌勾陈时（《选择》说犯之绝嗣），勾陈优先，按诸书合看算${verdict}`);
     if (tianmen && kongHit) notes.push(`两说：贵人登天门，《协纪》说神藏煞没；但这件事逢旬中空亡（本事所忌）${hardHits ? `，又犯${hardHits}` : ''}，旬空优先，按诸书合看算${verdict}`);
     if (tm && jiBy.length && !hard) {
-      const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和你家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
+      const why = [pre && oldBad && '交节前仍属上个月，按上个月这天不宜', capXz && '和我家相冲', downXz && '和新人生肖相害'].filter(Boolean).join('、');
       notes.push(`两说：${jiBy.join('')}说忌；但贵人登天门，《协纪》说神藏煞没、凶神都躲开，${verdict === '大吉' ? '所以仍定大吉' : `本定大吉；但${why || '再按你家的配合'}，最后算${verdict}`}`);
     }
     // 第五轮 F-103：《臞仙》黄道逢天罡、河魁只是不表态（不算说忌），别家说宜的仍可到吉、大吉；凶神列在不利里，写明为什么还是吉
@@ -692,7 +692,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           ? '，再参照《选择》卷四讲这件事的时辰宜忌：截路空亡只忌走陆路，旬中空亡只忌上任、嫁娶、出行、修造入宅、开光，孤辰寡宿只忌婚嫁'
           : '',
         big ? '。这是大事，冲太岁的时辰不用' : '',
-        xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和你家相合、逢禄逢贵人的时辰更好` : '',
+        xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和我家相合、逢禄逢贵人的时辰更好` : '',
         event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相刑、相破、相害的不推荐` : '',
         jie ? `。这天${clockGap(jie.clock)}交${jie.name}，交节前的时辰还算上个月` : '',
         '。一个时辰好坏不代表一整天。',

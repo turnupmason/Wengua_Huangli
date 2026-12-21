@@ -202,7 +202,7 @@ describe('各组留下的几条（续）', () => {
     expect(src('ui/common.tsx')).toMatch(/const chose = !jia\.engaged \|\| !!jia\.lead;/);
   });
   it('w7-R2：房子朝向配日子一个人时写称呼', () => {
-    expect(src('ui/dianji/Tools.tsx')).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '你家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
-    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/'和你家'/);
+    expect(src('ui/dianji/Tools.tsx')).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
+    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/'和我家'/);
   });
 });

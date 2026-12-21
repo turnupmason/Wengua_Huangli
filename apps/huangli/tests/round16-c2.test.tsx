@@ -92,7 +92,7 @@ describe('C2-10：相合不升等写清原因', () => {
 describe('C2-11：时辰「调和」说清克在哪', () => {
   it('日干克出生年、五行克坐向分开说', () => {
     const h = (g: string) => hourWhy({ zhi: '辰', range: '07-09', verdict: '吉', huang: true, dao: '青龙', good: [g], bad: [], notes: [] } as never);
-    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克你家出生年的不利');
+    expect(h('你家：通关：日干癸克本命丙，甲时属木，化克为生')).toContain('能调和这天天干克我家出生年的不利');
     expect(h('你家：通关：日柱吊到子山（坎宫水）的是土，辰时吊到的是金，化克为生')).toContain('能调和这天五行克坐向的不利');
   });
 });

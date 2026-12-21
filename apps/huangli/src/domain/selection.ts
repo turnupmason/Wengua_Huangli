@@ -6,12 +6,13 @@ import { MIN_DAY } from './almanacShared';
  * 旧版（Wengua_Meihua@1549c7c AlmanacSheet.tsx）切月只改 month，selected 仍是上个月的日子，
  * 所以候选列表换成新月，详情还停在旧日。规则：
  * - 选了事项且新月有候选：选中新月第一个候选日；
- * - 选了事项但新月没有候选：清空选中（详情显示「本月没有候选，可点日历上任意一天查看」）；
+ * - 选了事项但新月没有候选：和只看黄历一样选今天或第一天，右栏不空着（复审 g2-48，创始人 2026-12-21；以前清空选中）；
  * - 只看黄历：新月含今天则选今天，否则选新月范围内第一天。
  * 用户在日历或列表上点选的日子，只在它属于当前显示的月份时保留。
  */
 export function selectionForMonth(month: string, opts: { marking: boolean; candidates: string[]; today: string }): string | null {
-  if (opts.marking) return opts.candidates.find((d) => d.startsWith(month) && d >= MIN_DAY) ?? null;
+  const hit = opts.marking && opts.candidates.find((d) => d.startsWith(month) && d >= MIN_DAY);
+  if (hit) return hit;
   if (MIN_DAY.startsWith(month) && (!opts.today.startsWith(month) || opts.today < MIN_DAY)) return MIN_DAY;
   return opts.today.startsWith(month) ? opts.today : `${month}-01`;
 }

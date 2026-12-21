@@ -45,7 +45,7 @@ describe('链接带的另一处房子（E-25、E-13）', () => {
     putSets([{ name: '爸妈家', single: true, birth: '1960-01-01', shan: '卯' }, { name: '我们家', single: true, birth: '1990-06-15', places: [{ name: '新房', shan: '子' }] }]);
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'dongtu', month: '2027-01', date: '2027-01-05', place: '新房' })} onRoute={() => {}} />);
     expect(screen.getByText(/链接是按分享人那边一处房子的大门朝向挑的/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: '切到「我们家」' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '切到「我家」' })).toBeTruthy();
   });
   it('没填「我家」的人：说是通用结论，不说「你的我家」', () => {
     render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-23', place: '新租的房' })} onRoute={() => {}} />);
@@ -141,7 +141,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
   it('按谁算用这一套的名字', () => {
     expect(shareFam({ single: true })).toBe('我');
     expect(shareFam({ single: true, nanName: '王姐' })).toBe('王姐');
-    expect(shareFam({ name: '我们家' })).toBe('我家');
+    expect(shareFam({ name: '我家' })).toBe('我家');
     expect(shareFam({ name: '张哥家' })).toBe('张哥家');
   });
   it('冲煞：点名冲到谁；家里都核过、小事不再叫人请择日师', () => {
