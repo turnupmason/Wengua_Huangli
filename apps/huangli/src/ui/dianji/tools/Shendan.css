@@ -3,3 +3,6 @@
 .app .dj-tool .sd-pick.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .app .dj-tool .sd-pick > span { grid-column: 1 / -1; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
+/* 审图 2026-12-21：超大字号 320 宽时三格放不下「✓ 这一天」，字被截成「这一ヲ」；这一档选中的不加勾（深底已表示选中） */
+html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none; }
+@media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }

@@ -782,7 +782,7 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
-          <summary>{tidy(`${rank.byDate ? '另有' : '另外'} ${rank.behind.length} 天${rank.byDate ? '可考虑' : '为什么差一点'}`) /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
+          <summary>{tidy(`${rank.byDate ? '另有' : '接下来的'} ${rank.behind.length} 天${rank.byDate ? '可考虑' : '为什么差一点'}`) /* 审图 2026-12-21：只列排在后面的前三天，「另外 3 天」读着像其余全部（上面说「另有 4 天也是上吉」对不上） */ /* 一整段字：弹性排版里「另有 」的空格会被吃掉 */}</summary>
           {/* 2026-12-17 第七批：原因一样的几天并成一行（原来「同为上吉，但……」一字不差列三遍） */}
           <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, ds.length > 1 ? w.replace(/这天/g, ds.length === 2 ? '这两天' : '这几天') : w])}</li>)}</ul>{/* 走查 2026-12-20：两个日期并一行不再说「这天」 */}
         </details>

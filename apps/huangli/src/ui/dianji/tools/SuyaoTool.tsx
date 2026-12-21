@@ -140,7 +140,7 @@ export default function SuyaoTool() {
               <Answer
                 tone={p.tone}
                 head={leafBad && p.tone === 'ji' ? `本命${res.a.xiu}宿：《宿曜经》说${when}是你的好日子` : `本命${res.a.xiu}宿，${when}${HEAD[p.tone]}`}
-                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。${leafBad ? `黄历上这天${leafBad}（今日页同一说法）；《宿曜经》是另一套，搬家、开业这类大事以黄历和「选日子」为准。` : ''}`)}
+                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。${leafBad ? `黄历上这天${leafBad}（和「今日」同一说法）；《宿曜经》是另一套，搬家、开业这类大事以黄历和「选日子」为准。` : ''}`)}
                 rows={rows}
               />
               <Todo

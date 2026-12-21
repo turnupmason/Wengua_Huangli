@@ -32,7 +32,7 @@ export function YearResults({ data, all, days, event, today, label, span, wkWord
   // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
   const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
   // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
-  const rowNote = (d: Judged) => [fewTag(d), ...dayTags(d)].filter(Boolean).join('、') || undefined; // 第八轮第二轮 pick#17
+  const rowNote = (d: Judged) => [fewTag(d), ...dayTags(d)].filter(Boolean).join('；') || undefined; // 审图 2026-12-21：几条不同的理由用「；」隔开（原「、」把「另挑一天、中元节」「酉时（…）、忌回家的日子」连成一串） // 第八轮第二轮 pick#17
   const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>

@@ -117,7 +117,7 @@ describe('专项推算 · 家庭用户', () => {
   });
   it.each(['riqi', 'nianjing'])('%s：输入前提示范围，测算后白话可直接读，依据可展开', async (id) => {
     render(<Tools id={id} />);
-    expect(screen.getByText(/1901 至 2099/)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/1901 至 2099/); // 数字连单位包在不断行的块里，文字分在几个元素
     submit();
     await screen.findAllByText('白话');
     const entry = document.querySelector<HTMLDetailsElement>('.dj-book-lines')!;

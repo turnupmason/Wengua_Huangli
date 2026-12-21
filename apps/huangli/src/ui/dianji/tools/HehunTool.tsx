@@ -307,7 +307,7 @@ export default function HehunTool() {
           ].filter((x): x is [ReactNode, ReactNode] => !!x);
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
-            ran.md === ran.fd && `男方、女方填的出生日期一样（${ran.md}），请看看是不是填错了；确实同一天生的，结果照常。`,
+            ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,
             // 第七轮 C6：立春当天出生的提醒，和「我家」同一句
             ...([['男方', ran.md, ran.mt], ['女方', ran.fd, ran.ft]] as const).map(([w, d, t]) => isLichunDay(d) && !t && LICHUN_NOTE(w)),
             (ran.mt >= '23:00' || ran.ft >= '23:00') && '23 点以后出生的（夜里的子时），日子按当天、时辰按子时看；也有老先生算作第二天。',

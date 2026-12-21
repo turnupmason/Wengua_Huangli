@@ -522,7 +522,7 @@ export function searchEvents(q0: string, now = new Date()): EventSearch {
   // 第五轮 Q-06：给一个直接去今日宜忌的链接，不用自己找
   const today = { href: '#/today', label: '看今日宜忌' };
   // fix16 E-03c：只说「看日子」「挑日子」的，先说要选一件事，给常用几件
-  if (HOUR_RE.test(q)) return { hits, link: { href: '#/today', label: '看今天的好时辰' }, none: `「${raw}」：今天的好时辰写在今日页第一屏；要看哪件事的时辰，先搜那件事（如「出门」「搬家」）。` };
+  if (HOUR_RE.test(q)) return { hits, link: { href: '#/today', label: '看今天的好时辰' }, none: `「${raw}」：今天的好时辰写在「今日」第一屏；要看哪件事的时辰，先搜那件事（如「出门」「搬家」）。` };
   if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查个哪天的要怎么什么一]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
   // fix16 E-04a：打扫一类不挑日子
   if (CLEAN.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不用挑日子，打扫随时可以做；旧俗腊月二十四前后扫尘，照节俗办就行。` };

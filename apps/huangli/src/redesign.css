@@ -1024,6 +1024,7 @@ html.preview-open { overflow: hidden; }
 .app .alm-zang-fen > summary::-webkit-details-marker { display: none; }
 .app .alm-zang-fen > summary::after { content: '›'; margin-left: auto; padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .app .alm-zang-fen[open] > summary::after { transform: rotate(90deg); }
+.app .alm-zang-fen > :not(summary) + * { margin-top: 12px; } /* 审图 2026-12-21：坐山下拉和下面「过世的人的生日」原来贴在一起 */
 
 /* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
 .app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -1215,6 +1216,14 @@ html.preview-open { overflow: hidden; }
 .app .zh-in > input:not(:focus) { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-date-and-time-value { color: transparent; }
+/* 审图 2026-12-21：WebKit 时刻框里的「:」是单独的伪元素，不跟上面那条变透明，盖字「时：分」底下透出来成了「时:: 分」 */
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-text { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-hour-field { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-minute-field { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-ampm-field { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-year-field { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-month-field { color: transparent; }
+.app .zh-in > input:not(:focus)::-webkit-datetime-edit-day-field { color: transparent; }
 .app .zh-in-show { position: absolute; inset: 0 0 0 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; pointer-events: none; color: var(--mo); font-variant-numeric: tabular-nums; }
 .app .zh-in.is-empty .zh-in-show { color: var(--mo-3); }
 .app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; }
@@ -1257,3 +1266,21 @@ html.preview-open { overflow: hidden; }
 .app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
 .app .alm-events > .alm-events-more { border-style: dashed; color: var(--mo-2); background: none; }
+
+/* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
+.file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
+.file-pick > input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.file-pick:has(> input:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
+.file-pick:has(> input:disabled) { opacity: .5; cursor: not-allowed; }
+.file-pick:has(> input:disabled) > input { cursor: not-allowed; }
+/* 审图 2026-12-21：「我家」吸底条在超大、特大字号或 360 以下窄屏只说缺什么，括号里的说明不占地方（字段旁边另有说明） */
+html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display: none; }
+@media (max-width: 360px) { .app .alm-jia-bar .alm-jia-paren { display: none; } }
+/* 审图 2026-12-21：折叠标题只有一段文字时，文字先折行，「›」留在同一行右边（原来 flex-wrap 把整段挤到第一行、箭头掉到下一行） */
+.app summary:has(> .tw:only-child) { flex-wrap: nowrap; } /* span.tw 对样式透明（all: unset !important），只能在 summary 上改 */
+/* 审图 2026-12-21：指南针说明和「24 个方向」下拉之间空一行，不贴在一起 */
+.app .alm-jia-fine > .alm-jia-compass + label { margin-top: 14px; }
+/* 审图 2026-12-21：列表右栏「闽台通书另有忌」一行写开，把左边说明挤成一列四五个字；右栏里折成两行，不撑宽 */
+.app .alm-list .seals .alm-minnan { max-width: 4.6em; text-align: right; line-height: 1.35; }
+html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; }
+@media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }

@@ -75,7 +75,7 @@ describe('P1 免费版', () => {
     fireEvent.click(screen.getByRole('button', { name: '看出行' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和今日页同一份/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/和「今日」同一份/));
     expect(box.textContent).toMatch(/出远门能改期的，换一天/);
     vi.doUnmock('../src/services/api');
   });

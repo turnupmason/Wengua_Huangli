@@ -103,7 +103,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-xl); } html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
 /* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
 /* 设计复审 g4-13：外框和推算首页同宽（980px），从首页点进来 H1 左缘不再横跳；内容仍是一栏 46rem，靠左 */
-.app .dj-page.dj-toolpage { max-width: 980px; }
+.app .dj-page.dj-toolpage { max-width: 46rem; margin-inline: auto; } /* 审图 2026-12-21：电脑上内容只占 980 宽版心的左边 46rem，右边空一大块；版心就是 46rem、居中 */
 .app .dj-page.dj-toolpage > * { max-width: 46rem; }
 @media (min-width: 681px) { .app .dj-toolpage .dj-tool .pro-form button[type='submit'] { width: 100%; } }
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
@@ -244,3 +244,13 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .dj-tool .sd-pick + .dj-chips { margin-top: 0; }
 /* 第九轮 iOS 终版：日期框没填时下面不留一行多的空白（「即 …年…月…日」那行填了才出来） */
 .app .dj-tool .pro-form .alm-zhdate[aria-hidden="true"] { display: none; }
+
+/* 审图 2026-12-21：推算页的表在窄屏要左右滑（修房总表、春牛表、本命月表……），原来右边被截看不出能滑。
+   滚动阴影：右边还有内容时右缘一道阴影，滑到头就没有（遮罩跟着内容走，阴影跟着框走）；不用脚本。 */
+.app .dj-tool .dj-table {
+  background:
+    linear-gradient(to right, var(--xuan) 30%, transparent) left center / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--xuan) 30%, transparent) right center / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--mo) 26%, transparent), transparent) right center / 14px 100% no-repeat scroll;
+}
+@media (max-width: 420px) { .app .dj-tool .dj-table :is(th, td) { padding-inline: 7px; } }

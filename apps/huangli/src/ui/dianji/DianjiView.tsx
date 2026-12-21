@@ -179,7 +179,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余 <span className="dj-rest-wide">{rest}</span><span className="dj-rest-narrow">{books.length - 1}</span> 部</button>}
+      {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余<span className="dj-rest-wide">{`\u00a0${rest}\u00a0`}</span><span className="dj-rest-narrow">{`\u00a0${books.length - 1}\u00a0`}</span>部</button> /* 审图 2026-12-21：按钮是弹性排版，数字两边的普通空格被吃掉成「展开其余17部」 */}
     </>
   );
 }

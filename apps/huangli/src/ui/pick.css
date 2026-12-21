@@ -103,11 +103,9 @@
 .app .alm-year-wk + .pick-layout { margin-left: 12px; }
 
 /* 2026-12-14（交互自查）：折叠标题里的「点开看」点开后换成「收起」；字只在这里换，读屏另有展开状态 */
-details[open] > summary .fold-hint > span { display: none; }
-details[open] > summary .fold-hint::after { content: "收起"; }
+/* 审图 2026-12-21：标题照留，不再换成「收起」；只有「点开填」「展开全部」这类提示点开后不显示 */
+details[open] > summary .fold-hint.is-hint { display: none; }
 .fold-hint .fh-rest { font-style: normal; }
-details[open] > summary .fold-hint.is-long::after { content: none; }
-details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 /* 很长的折叠底部的「收起」：全站同一个样子（redesign.css .fold-end） */
 
 /* 2026-12-14（交互自查）：320 宽、超大字号，选中格的印章、↑↓ 压在框线和日期上；图例五格太窄，「上吉」折成两行 */

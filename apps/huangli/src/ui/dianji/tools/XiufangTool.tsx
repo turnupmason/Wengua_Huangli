@@ -366,7 +366,7 @@ export default function XiufangTool() {
                     <tbody>
                       {res.rows.flatMap((r) => r.shans.map((s, i) => (
                         <tr key={s.shan}>
-                          <td>{tidy([i === 1 ? `${r.dir}·` : '', s.shan, "山"])}</td>
+                          <td>{i === 1 ? <><span className="alm-nw">{r.dir}</span><br /></> : null}{s.shan}山</td>{/* 审图 2026-12-21：「东北·艮山」两行写，窄屏第一列不那么宽，右列不被截 */}
                           <td>{short(nianOnly(s.items), /（年紫白）/g)}</td>
                           {ue && <td>{short(yueOnly(s.items), /（月紫白）/g)}</td>}
                         </tr>

@@ -26,7 +26,7 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
     expect(src('src/ui/AlmanacLeaf.tsx')).toContain('整年多<span className="alm-nw">留意就好。</span>');
   });
   it('「点开填（…）」走 tidy，开括号不挂行尾', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('const Shut = ({ t }: { t: ReactNode }) => <span className="fold-hint"><span>{tidy(t)}</span></span>;');
+    expect(src('src/ui/PickView.tsx')).toContain("<span className={hint ? 'fold-hint is-hint' : 'fold-hint'}><span>{tidy(t)}</span></span>;"); // 审图 2026-12-21：点开后标题照留
     expect(nw('知道墓碑背靠的方向？点开填（不知道可以跳过）').join('')).toMatch(/跳过）$/);
   });
 });

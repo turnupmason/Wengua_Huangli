@@ -503,10 +503,10 @@ function DayTool() {
           const leafGood = leaf && !allBad ? leafSummary(leaf.huangHei, leaf.yi, leaf.ji).good : null;
           // 2026-12-16 第二轮：say 只说为什么是这个结论；各书说什么在下面几行，不重复
           const why = allBad
-            ? [`黄历上这天${lao ? `逢${lao}` : '诸事不宜'}，和今日页的结论一样`, dongV > 0 && '《董公选择日要览》一部书说好，只作参考'].filter(Boolean).join('；')
+            ? [`黄历上这天${lao ? `逢${lao}` : '诸事不宜'}，和「今日」的结论一样`, dongV > 0 && '《董公选择日要览》一部书说好，只作参考'].filter(Boolean).join('；')
             : [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && (dongV > 0 ? '《禽星易见》却说是大忌日' : '又逢《禽星易见》说的大忌日'),
               // 和今日页的结论相反时明说这里只是古书各自的说法
-              leafGood === true && tone === 'xiong' && '这是几部古书各自的说法，今日页按黄历合看说这天不错', leafGood === false && tone === 'ji' && '这是几部古书各自的说法，今日页按黄历合看说这天不算吉日'].filter(Boolean).join('，');
+              leafGood === true && tone === 'xiong' && '这是几部古书各自的说法，「今日」按黄历合看说这天不错', leafGood === false && tone === 'ji' && '这是几部古书各自的说法，今日页按黄历合看说这天不算吉日'].filter(Boolean).join('，');
           const hou = houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = more.filter((e) => e.book === '节令与月相').flatMap((e) => e.title.split('、')).map((t) => MOON_SAY[t] ?? t);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
@@ -864,7 +864,8 @@ const xiongH = (v: string) => v === '凶' || v === '大凶';
 /** 页面上不带卷数、书页（「《协纪辨方书》卷三十三」→「《协纪辨方书》」）。 */
 /** 一串时辰、日期用顿号连起来，每一项不从中间断行（「07–09|点」）。 */
 // 分隔号跟在前一项里（放在两项之间会在窄屏单独掉成一行）
-const nwList = (l: string[], sep = '、') => l.map((x, i) => <Fragment key={i}><span className="alm-nw">{x}{i < l.length - 1 ? sep : ''}</span></Fragment>);
+// end：句尾标点跟最后一项一起不拆（审图 2026-12-21：「避开东北、西北｜。」）
+const nwList = (l: string[], sep = '、', end = '') => l.map((x, i) => <Fragment key={i}><span className="alm-nw">{x}{i < l.length - 1 ? sep : end}</span></Fragment>);
 const noJuan = (t: string) => t.replace(/(《[^》]+》)(?:[上下]册)?(?:卷[一二三四五六七八九十百零〇\d]+|书页 ?[\d–-]+)/g, '$1');
 // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
 export const zxSteps = (steps: string[], event: EventId) => steps.map((x) => (event === 'zhuangxiu' ? x.replace(/但已经是「上吉」，不再往上升/, '但室内装修按老规矩不因生肖相合升等') : x));
@@ -1107,7 +1108,7 @@ function ZuoxiangTool() {
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 // 设计复审 g4-50：要避开的比好时辰多时，不列一长串避开的，直说挑哪几个好时辰
                 ...(avoidH.length && recH.length && recH.length < avoidH.length ? [<>挑{nwList(recH.map(hourLabel))}办最稳妥{ran.event === 'kaiye' ? '（开门、剪彩这一刻）' : ''}；另有 {avoidH.length} 个时辰要避开{h ? '' : '，原因见下面逐项'}。</>]
-                  : avoidH.length ? [<>避开{nwList(avoidH.map(hourLabel))}{ran.event === 'kaiye' ? '：开门、剪彩这一刻避开就行，营业照常' : ''}。</>] : []),
+                  : avoidH.length ? [<>避开{ran.event === 'kaiye' ? <>{nwList(avoidH.map(hourLabel))}：开门、剪彩这一刻避开就行，营业<span className="alm-nw">照常。</span></> : nwList(avoidH.map(hourLabel), '、', '。')}</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia, ran.date) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),
                 ...(expecting(jia, ran.date) && youshenPreg(j.ganzhi, ran.event) ? [`${youshenPreg(j.ganzhi, ran.event)}。`] : []), // 第八轮 R4-1：安床日游神只给家有孕妇的
@@ -1277,7 +1278,7 @@ function MenshuiTool() {
               <Todo
                 items={[
                   // 方位名不从中间断开（320 宽大字号曾断成「东｜南偏南」）
-                  <>装修改门、开侧门、开院门时，避开{nwList(poss(main.hq).split('、'))}。</>,
+                  <>装修改门、开侧门、开院门时，避开{nwList(poss(main.hq).split('、'), '、', '。')}</>,
                   <>阳台、院子的排水口和下水，别朝{nwList(poss(main.hq).split('、'))}<span className="alm-nw">排出去。</span></>,
                   <>买房、看房时，留意{nwList(poss(main.sha).split('、'))}有没有路、河直冲过来。</>,
                 ]}
