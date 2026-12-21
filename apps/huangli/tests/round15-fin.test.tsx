@@ -135,7 +135,7 @@ describe('N4（y2）、N11（y1）：师傅核对单不自相矛盾（源码守�
   it('相合不升等：核对单同候选卡带「（这天另有不利，相合不升等）」', () => {
     // fix16 C2-10：核对单与候选卡同一个函数（xzGoodTail）说升没升
     expect(pv).toMatch(/xz\.good\.map\(\(x, k, all\)[^\n]*xzGoodTail\(j\)/);
-    expect(pv).toContain('xzGood.join(\'；\'), xzGoodTail(d)');
+    expect(pv).toContain('xzGood.join(\'；\'), homeTail(xzGoodTail(d), home)'); // 第九轮回归 m3-T4
     // 第八轮 T4.1（w10-T4、u3-T3）：说成「（但抵不过这天的不利）」，不讲「相合不升等」
     expect(readFileSync(resolve(__dirname, '../src/domain/pro.ts'), 'utf8')).toContain('（但抵不过这天的不利）');
   });
@@ -190,7 +190,7 @@ describe('N15（y2）：合伙人正冲和家里人同一句式，选日子、�
     expect(T(r)).toContain('这天正冲合伙人阿伟（己卯年生，属兔）：要一起出面的，可以另挑日子'); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     expect(T(r)).not.toContain('是正冲，古书说最要避开');
     const s = await shareOf(r);
-    expect(s).toMatch(/正冲合伙人阿伟（属兔，天克地冲），要一起出面的可以另挑日子/); /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
+    expect(s).toMatch(/正冲合伙人阿伟（属兔），要一起出面的可以另挑日子/); // 第九轮 S3（x1-T4）：分享不写「天克地冲」 /* 第八轮 R5-2（n3、w2）：合伙人一句不再「最要避开」又「只作提醒」，说要一起出面的另挑 */
     r.unmount();
   }, 60_000);
   it('换资料：x4 合伙人老刘 1998 戊寅，开业 12/18（不正冲时）只说冲，不说正冲', async () => {

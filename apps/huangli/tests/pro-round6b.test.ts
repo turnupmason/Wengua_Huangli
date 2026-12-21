@@ -68,7 +68,7 @@ describe('G-41 婚嫁时辰里的新娘不叫「女主人」', () => {
 describe('新发现 3：竖排红单「年月日」一行的钟点转汉字', () => {
   it('交节日没定时辰的月柱说明也是汉字', () => {
     const t = cnNums(siZhu('2027-01-05'));
-    expect(t).toContain('二十二时十分');
+    expect(t).toContain('二十二点十分'); // 第九轮 RF5：交节时刻改「22:10」，竖排转汉字
     expect(t).not.toMatch(/\d/);
   });
 });

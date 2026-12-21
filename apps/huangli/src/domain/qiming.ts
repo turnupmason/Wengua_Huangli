@@ -348,7 +348,13 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
   }
   if (fu === 2 && P.length > 2 && tones[0] === tones[1] && tones[2] === tones[1]) out.push('复姓两字同调时，名的第一个字最好不要再同调');
   const H = [...hanzi];
-  for (let a = fu - 1; a < P.length - 1; a++) {
+  // 第九轮 T7（v13-T1）：三个字都同一个声母（「唐甜甜」）合成一句，不按两两再说三遍
+  const allSame = P.length > 2 && !!P[0][0] && P.every((p) => p[0] === P[0][0]);
+  if (allSame) {
+    const rhyme = P.findIndex((p, k) => k > 0 && p[1] === P[k - 1][1]);
+    out.push(`「${hanzi}」${P.length === 3 ? '三' : P.length}个字都以 ${P[0][0]} 开头，读着拗口${rhyme > 0 ? `；「${H[rhyme - 1]}${H[rhyme]}」韵母也相同，像绕口令` : ''}`);
+  }
+  for (let a = fu - 1; a < P.length - 1 && !allSame; a++) {
     const [i1, i2] = [P[a][0], P[a + 1][0]];
     const g = group[i1];
     // 书中分组没收 f、r、w、y；同一个声母连着也拗口（第五轮扩字库后配出「睿嵘」）
@@ -360,7 +366,7 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
     out.push(`「${H[a]}${H[a + 1]}」${head}${P[a][1] === P[a + 1][1] && !saidRhyme ? '，韵母也相同，像绕口令' : ''}`);
   }
   // 不相邻的字（姓和名的第二字、复姓和名）开头的音一样，也拗口（《起名指南》：避开和姓声母相同的字；第二轮试用「陈润春」）
-  for (let a = 0; a < P.length; a++)
+  for (let a = 0; a < P.length && !allSame; a++)
     for (let b = Math.max(a + 2, fu); b < P.length; b++)
       if (P[a][0] && P[a][0] === P[b][0]) out.push(`「${H[a]}」「${H[b]}」都以 ${P[a][0]} 开头，读着拗口`);
   const inis = new Set(P.map((p) => p[0]));

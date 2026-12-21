@@ -598,4 +598,9 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-needkid { margin: 8px 0; }
 .alm-fixed-lead { display: block; margin-bottom: 4px; }
 /* 2026-12-16：分享说明和下面三颗按钮之间留出间距（原来贴在一起） */
-.alm-basis .alm-src + .today-share { margin-top: 10px; }
+.alm-basis .alm-src + .today-share,
+.alm-basis .alm-lock + .today-share { margin-top: 10px; }
+/* 补做2（v4-U1）：已用「我家」这一对时，生肖框收在「改生肖、怎么挑……」折叠里 */
+.alm-hun-more .alm-couple-edit { padding: 6px 0 12px 4px; }
+.alm-couple-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 10px; }
+html:is([data-fs='2'], [data-fs='3']) .alm-couple-pick { grid-template-columns: minmax(0, 1fr); }

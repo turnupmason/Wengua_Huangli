@@ -139,7 +139,7 @@ describe('K23 分享图印章只按等级', () => {
       const t = tierOf(o.judged);
       if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: `等级：${t}` });
       expect(seal.text).not.toBe('留意');
-      if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3时40分|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
+      if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3:40|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
     });
   }
   it('全事项：上吉、次吉一律印「好日子」（丧事「可以办」），交节提醒都在正文；不再有「留意」章', () => {

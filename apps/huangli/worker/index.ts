@@ -72,6 +72,12 @@ const corsOf = (origin: string | null, env: Env): Record<string, string> => {
 export default {
   async fetch(request: Request, env: Env, ctx?: { waitUntil(task: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(request.url);
+    // 绑定服务前官网已去掉 /huangli/app 前缀。静态资源默认把 /index.html 重定向到 /，
+    // 会让浏览器离开黄历。内部读同一入口，让浏览器保留原链接、查询参数和所选日期。
+    if (url.pathname === '/index.html' && (request.method === 'GET' || request.method === 'HEAD')) {
+      url.pathname = '/';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
     const cors = corsOf(request.headers.get('Origin'), env);
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

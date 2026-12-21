@@ -117,31 +117,55 @@ function dayHint(mode: string): Plugin {
     apply: 'build',
     transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
-      return [{ tag: 'script', injectTo: 'head', children: `
+      // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
+      const pageHint = `
         (function () {
           try {
-            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             if (navigator.onLine === false) return;
             var path = location.hash.split('?')[0];
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
             if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
               files = files.concat('__DETAIL_MODULES__');
             }
-            files.forEach(function (file) {
+            function preload(file) {
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
+              // 可重试的页面分包交给各自的加载器处理，不能误报整个应用启动失败。
+              link.dataset.pageHint = '1';
               link.href = file;
               document.head.appendChild(link);
-            });
+            }
+            // 先发出月历请求，读取家庭资料的同步操作可能等待浏览器存储进程。
+            files.forEach(preload);
+            if (path === '#/pick') {
+              try {
+                if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
+                  '__JIA_MODULES__'.forEach(preload);
+                }
+              } catch (_) { /* 存储不可用仍预载日历 */ }
+            }
+          } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
+        })();`;
+      return {
+        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
+        tags: [{ tag: 'script', injectTo: 'head', children: `
+        (function () {
+          try {
+            var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
+            var path = location.hash.split('?')[0];
+            // 普通月历、专题和指定日期共用同一份公开日期格。
+            if (!path || path === '#/today' || path === '#/pick') window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+            if (navigator.onLine === false) return;
             // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
             // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
-            function loadHint(file, ms) {
+            var range = '__PUBLIC_DAYS__'.split(',');
+            function loadHint(file, ms, priority) {
               var ctrl = new AbortController(), timer;
               var deadline = new Promise(function (resolve) {
                 timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
               });
-              var request = fetch(file, { priority: 'high', signal: ctrl.signal })
+              var request = fetch(file, { priority: priority || 'high', signal: ctrl.signal })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .catch(function () { return null; });
               return Promise.race([request, deadline]).finally(function () { clearTimeout(timer); });
@@ -155,10 +179,33 @@ function dayHint(mode: string): Plugin {
                 var local = new Date();
                 m = local.getFullYear() + '-' + String(local.getMonth()+1).padStart(2,'0');
               }
-              var cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}');
-              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
-                var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
-                monthHint.data.then(function (x) { monthHint.value = x; });
+              if (m && /^[0-9]{4}-[0-9]{2}$/.test(m) && months[m] && !window.__huangliInitialMonths[m]) {
+                var cached;
+                try { cached = JSON.parse(localStorage.getItem('huangli.month.v1') || '{}'); }
+                catch (_) { /* 本机月历记录损坏时仍预取目标月 */ }
+                if (!(cached && cached['rules=${encodeURIComponent(RULESET_TAG)}|' + m])) {
+                  var monthHint = window.__huangliMonth = { month: m, data: loadHint(months[m], 3500) };
+                  monthHint.data.then(function (x) { monthHint.value = x; });
+                }
+              }
+              // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
+              // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
+              if (!q.toString() && !localStorage.getItem('huangli.days.v2') &&
+                  !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
+                  !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
+                var today = new Date();
+                var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+                if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
+                  var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
+                  // 普通月历优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
+                  var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
+                  var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
+                  var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
+                    if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
+                    return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
+                  });
+                  window.__huangliDay = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                }
               }
               return;
             }
@@ -170,7 +217,6 @@ function dayHint(mode: string): Plugin {
             if (!d) d = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
             if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d) || d < '${MIN_DAY}' || d > '${MAX_DAY}' || new Date(d).toISOString().slice(0,10) !== d) return;
             var url = '${api}/api/almanac/day?d=' + d + '&rules=${encodeURIComponent(RULESET_TAG)}';
-            var range = '__PUBLIC_DAYS__'.split(',');
             var snapshot = range.length === 3 && d >= range[0] && d <= range[1];
             var target = snapshot ? './daily/' + range[2] + '/' + d + '.json' : url;
             var data = loadHint(target, 4500);
@@ -178,7 +224,8 @@ function dayHint(mode: string): Plugin {
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
-        })();` }];
+        })();` }],
+      };
     },
   };
 }
@@ -191,6 +238,12 @@ const bootStyles: Plugin = {
     order: 'post',
     handler(html) {
       const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
+      // 先让浏览器发现入口和 React。模块仍延后到文档解析完毕才执行。
+      const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
+      if (modules && html.includes('<meta charset="UTF-8" />')) {
+        for (const tag of modules) html = html.replace(tag, '');
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + modules.join('\n    '));
+      }
       if (!style) return html;
       return html.replace(style, '').replace('</body>', style + '\n  </body>');
     },
@@ -229,13 +282,16 @@ const swAssets: Plugin = {
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
+    // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
+    // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
     for (const file of today) if (!core.includes(file)) core.push(file);
-    // 普通月历无需下载详解。带日期的链接并行预取，离线安装仍包含详情。
+    // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
     const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__DETAIL_MODULES__'", paths(detail))
+      .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

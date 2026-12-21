@@ -6,6 +6,8 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
 import { jiaNames, leadBirth, useJia } from '../../../services/jia';
+import { fetchLeaf } from '../../../services/api';
+import { laoJi } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
@@ -70,6 +72,8 @@ export default function SuyaoTool() {
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
+  // 第九轮 T6（v2-B1）：黄历（今日页）这天诸事不宜的，宿曜说「好日子」时一并说清是两套（等级都不改）
+  const [leafBad, setLeafBad] = useState('');
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
   const [nan, nv] = jiaNames(jia);
@@ -92,6 +96,9 @@ export default function SuyaoTool() {
     const b = form.b ? personOf(form.b) : undefined;
     const week = Array.from({ length: 7 }, (_, i) => addDay(form.day, i)).filter(ok).map((d) => dayFor(a.xiu, d));
     setRes({ a, b, day: dayFor(a.xiu, form.day), dayB: b && dayFor(b.xiu, form.day), week });
+    setLeafBad('');
+    const day = form.day;
+    fetchLeaf(day).then((l) => { if (l.date === day) setLeafBad(laoJi(l.ji) ? `逢${laoJi(l.ji)}，大事不宜` : l.ji.includes('诸事不宜') ? '诸事不宜' : ''); }, () => {});
   };
   useReplay(run);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
@@ -102,7 +109,7 @@ export default function SuyaoTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="你的生日" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
+        title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -132,8 +139,8 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={p.tone}
-                head={`本命${res.a.xiu}宿，${when}${HEAD[p.tone]}`}
-                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
+                head={leafBad && p.tone === 'ji' ? `本命${res.a.xiu}宿：《宿曜经》说${when}是你的好日子` : `本命${res.a.xiu}宿，${when}${HEAD[p.tone]}`}
+                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。${leafBad ? `黄历上这天${leafBad}（今日页同一说法）；《宿曜经》是另一套，搬家、开业这类大事以黄历和「选日子」为准。` : ''}`)}
                 rows={rows}
               />
               <Todo

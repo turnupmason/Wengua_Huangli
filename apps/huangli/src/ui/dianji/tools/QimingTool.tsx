@@ -154,7 +154,10 @@ export default function QimingTool() {
   // 第八轮 P9（w10 z7）：「我家」只有一个已出生的孩子时，生日、性别、时刻直接带入（和小儿关煞一样）；几个孩子的照旧点按钮选
   const born = (jia.kids ?? []).filter((k) => k.birth && k.birth <= nowParts().date);
   const k0 = born.length === 1 ? born[0] : undefined;
-  const [form, setForm] = useDraft<QmForm>('qiming', useSaved<QmForm>() ?? { xing: '', ming: '', gender: k0?.sex ?? '', len: '2', date: k0?.birth ?? '', time: k0?.time ?? '' }, jia.name);
+  const savedQm = useSaved<QmForm>();
+  const [form, setForm] = useDraft<QmForm>('qiming', savedQm ?? { xing: '', ming: '', gender: k0?.sex ?? '', len: '2', date: k0?.birth ?? '', time: k0?.time ?? '' }, jia.name);
+  // 第九轮 T7（w10-R1）：生日是那个孩子的、性别还空着（早先的草稿），进来就把性别也带上
+  useEffect(() => { if (k0?.sex && !form.gender && form.date === k0.birth && savedQm === undefined) setForm({ ...form, gender: k0.sex }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [ran, setRan] = useState<QmRun | null>(null);
   const [fan, setFan] = useState<Record<number, string>>({});
   const [data, setData] = useState<QmData | 'net' | null>(null);

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
+import { follow } from '../../../domain/fanti';
 import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, nextDays, shendanDay, shendanMonth, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
@@ -26,7 +27,9 @@ const cn = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
   return `${m}月${d}日 周${WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
 };
-const lunarSay = (l: LunarDay) => `农历${l.leap ? '闰' : ''}${MON_CN[l.m - 1]}月${dayCn(l.d)}`;
+/** 第九轮 T7（k1-B5）：农历月名整段过繁体字表（简体冬月、腊月，繁体十一月、十二月），同页一种叫法。 */
+const monCn = (m: number) => follow(`${MON_CN[m - 1]}月`);
+const lunarSay = (l: LunarDay) => `农历${l.leap ? '闰' : ''}${monCn(l.m)}${dayCn(l.d)}`;
 const range = (a: number, b: number) => `${dayCn(a)}到${dayCn(b)}`;
 const daysSay = (ds: number[]) => ds.map(dayCn).join('、');
 const YS_GOOD = ['存亡受福', '吉'];
@@ -145,12 +148,17 @@ export default function ShendanTool() {
                   {res.next.length > 0 && (
                     <section>
                       <h3 className="dj-h">接下来的日子</h3>
-                      <TagTable caption="接下来的神佛生日和斋日" rows={res.next.map((d) => ({
-                        tone: d.shen.length ? 'ji' : 'ping',
-                        tag: d.shen.length ? '神诞' : '斋日',
-                        main: `${cn(d.date)}，${lunarSay(d.lunar)}`,
-                        sub: tidy(d.shen.length ? `${shortNames(d)}${d.zhai ? '；也是斋日' : ''}` : '吃素的日子'),
-                      }))} />
+                      <TagTable caption="接下来的神佛生日和斋日" rows={res.next.map((d, i) => {
+                        // 第九轮 T7（z13-A3）：连着几天的同一条（「初八到十五」）只在第一天写，后面几天写「同上」
+                        const prev = res.next[i - 1];
+                        const cont = !!prev && d.shen.length > 0 && d.shen.every((s) => s.range && prev.shen.some((t) => t.text === s.text));
+                        return {
+                          tone: d.shen.length ? 'ji' : 'ping',
+                          tag: d.shen.length ? '神诞' : '斋日',
+                          main: `${cn(d.date)}，${lunarSay(d.lunar)}`,
+                          sub: tidy(d.shen.length ? `${cont ? '同上，连着几天' : shortNames(d)}${d.zhai ? '；也是斋日' : ''}` : '吃素的日子'),
+                        };
+                      })} />
                     </section>
                   )}
                   <More title={`${x.yansheng ? '设醮、' : ''}北斗下降等老说法`}>
@@ -175,7 +183,7 @@ export default function ShendanTool() {
                 return { d, own };
               }).filter((r) => r.own.length);
               const gs = res.days.filter((d) => d.gengshen).map((d) => dayCn(d.lunar.d));
-              const month = `农历${l.leap ? '闰' : ''}${MON_CN[l.m - 1]}月`;
+              const month = `农历${l.leap ? '闰' : ''}${monCn(l.m)}`;
               return (
                 <>
                   <Answer
@@ -221,10 +229,10 @@ export default function ShendanTool() {
               res.hits.length ? (
                 <>
                   <Answer
-                    head={res.hits.length === 1 ? `${res.q}：农历${MON_CN[res.hits[0].m - 1]}月${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
+                    head={res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
                     say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${res.hits.some((h) => h.next) ? `（农历 ${res.y} 年已过的，给的是下一年的日子）` : ''}。`)}
                     rows={res.hits.slice(0, 5).map((h) => [
-                      `农历${MON_CN[h.m - 1]}月${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
+                      `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
                     ] as [ReactNode, ReactNode])}
                   />
@@ -232,7 +240,7 @@ export default function ShendanTool() {
                   {res.hits.length > 5 && (
                     <More title={`其余 ${res.hits.length - 5} 个日子`}>
                       <ul className="dj-list">
-                        {res.hits.slice(5).map((h) => <li key={`${h.m}-${h.d}-${h.text}`}>{tidy(`农历${MON_CN[h.m - 1]}月${h.to ? range(h.d, h.to) : dayCn(h.d)}，${h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}：${h.ten ? '十殿阎君，' : ''}${h.text}`)}</li>)}
+                        {res.hits.slice(5).map((h) => <li key={`${h.m}-${h.d}-${h.text}`}>{tidy(`农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}，${h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}：${h.ten ? '十殿阎君，' : ''}${h.text}`)}</li>)}
                       </ul>
                     </More>
                   )}

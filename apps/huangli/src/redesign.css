@@ -625,6 +625,13 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
    不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
 .ps-table .ps-c-ev { width: 5em; }
 .ps-table .ps-c-lunar { width: 10.4em; }
+/* 补做2（x5-UI1、k22-B5）：客户单理由短、农历栏里的冲煞一句长（挤成六七行把五件事撑到第二页）：客户单农历栏放宽，核对单不动 */
+.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 14em; }
+/* 补做2（m2-B3、x5-UI1）：核对单「依据与所忌」最长：时辰栏收窄（多是「时辰另定」），表格字小一号（仍不小于 9pt），五件事的核对单少印一页 */
+@media print {
+  .ps-check .ps-table .ps-hour { width: 4.5em; }
+  .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
+}
 /* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
 /* 「•」各字体宽窄不一（宋体全角、有的半角）：放进固定 .5em 宽的盒子居中，哪种字体都不压字（2026-12-16） */
 .app .app-brand .nm-dot { display: inline-flex; justify-content: center; width: .5em; letter-spacing: 0; }
@@ -754,6 +761,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-page { gap: 8px; }
   .app .today-hero { padding-block: 5px; }
   .app .app-fs-menu { max-height: calc(100dvh - 56px); overflow-y: auto; }
+  /* 补做2（z5-A6）：横屏跳到撕页时，撕页顶上的装订圆点不被顶栏压住 */
+  .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
 @media (pointer: coarse) {
   .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, 1rem); }
@@ -770,7 +779,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-hero .today-quick button.more { flex-grow: 0; }
   .app .today-page .leaf-body { --lb-g: 22px; }
   .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; }
-  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: .94rem; }
+  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: var(--fs-md); } /* 第九轮 U6（n4-R5）：.94rem 是孤档 15.04px，归到正文档 */
   .app .today-page .leaf-gz > * { white-space: nowrap; }
   .app .today-page .leaf-week { text-wrap: balance; }
 }
@@ -821,7 +830,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 .app .alm-search button { min-width: 48px; min-height: 44px; }
 .app .alm-groups button { min-height: 44px; }
 .app .alm-side .leaf-day { font-size: clamp(60px, 18vw, 80px); }
-.app .alm-side .leaf-sum { text-wrap: balance; }
+/* 第九轮 U6（ios17-14、w6-UI1、z6-U1）：不再 balance——Safari 把整段总评、「通用说法」小字排到卡片六七成宽，右边空一大块 */
 .app .leaf-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
 .app .leaf-verdict.is-flat b { background: var(--mo-2); color: var(--leaf); }
 .app .leaf-sum.is-flat { border-color: var(--mo-3); }
@@ -1043,7 +1052,7 @@ html.preview-open { overflow: hidden; }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
 .app .leaf-gz .leaf-gz-q { position: relative; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
-.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -12px; }
+.app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -13px; } /* 第九轮 U6（n4-R6）：点按区 44×44 */
 .app .leaf-gz .leaf-gz-q[aria-expanded='true'] { border-color: var(--jin); color: var(--jin); }
 .app .leaf-gz-say { text-align: left; }
 .app .leaf-gz-say .dj-inline { margin-inline-start: .5em; }
@@ -1120,6 +1129,39 @@ html.preview-open { overflow: hidden; }
 /* 凌晨打开时，日期提示不要紧贴换日按钮或把最后几个字挤到下一行。 */
 @media screen and (max-width: 680px) {
   .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
+}
+
+/* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
+.app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.app .alm-jia-self label {
+  display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; min-height: 44px;
+  padding: 4px 12px; border-radius: 12px; border: 1px solid var(--rule-2); color: var(--mo); cursor: pointer;
+}
+.app .alm-jia-self input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
+.app .alm-jia-self label:has(:checked) { border-color: var(--zhu); background: var(--zhu-soft); }
+.app .alm-jia-self label:has(:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
+
+/* 极小屏仍保留日期条与完整判语。用重复显示的日号位置直达宜忌和时辰。 */
+.leaf-jumps { display: none; }
+@media screen and (max-width: 389px) and (max-height: 720px) {
+  html[data-fs='3'] .app .today-page .leaf-body:has(> .leaf-jumps) > .leaf-day { display: none; }
+  html[data-fs='3'] .app .today-page .leaf-body > .leaf-jumps {
+    display: grid; grid-column: 1; grid-row: 1 / 3; align-self: center; gap: 5px;
+  }
+  .app .leaf-jumps button {
+    min-height: 44px; min-width: 44px; padding: 0 7px; border: 1px solid var(--rule-2);
+    border-radius: 10px; background: var(--zhu-soft); color: var(--mo); font: 600 var(--fs-sm)/1.35 var(--sn);
+    white-space: nowrap; cursor: pointer; text-decoration: none;
+  }
+  .app .today-page :is(.leaf-yiji, #today-hours-h) { scroll-margin-top: calc(72px + var(--app-safe-top, 0px)); }
+}
+@media screen and (max-width: 359px) {
+  .app .app-head .app-fs-n { display: none; }
+  .app .today-hours .zl-sum, .app .today-hours .zl-sum > div { grid-template-columns: minmax(0, 1fr); }
+  .app .today-hours .zl-sum dd { min-width: 0; overflow-wrap: anywhere; }
+  /* 出行提醒里「巳时（7–11 点，早上到上午）」在分词后可能被包成一整块。 */
+  .app .today-hours .zl-sum .tw .alm-nw { white-space: normal; overflow-wrap: anywhere; }
+  html[data-fs='3'] .app .today-page .leaf > .leaf-body:has(> .leaf-jumps) { column-gap: 7px; }
 }
 
 /* 走查 2026-12-20：深色下撕页抬头原是整条米白（--zhu-bg 反色），成了全屏最亮的一块；改用比纸面略亮的墨绿，配浅字 */

@@ -27,7 +27,7 @@ describe('A 区：同一处说法不打架', () => {
     expect(plainLead(z(3, 0), '凶', { why: '这天和大宝的生肖（属龙）相冲' })).toBe('不宜办，古书都说可以，但这天和大宝的生肖（属龙）相冲');
   });
   it('A-06：月忌、杨公忌和诸事不宜一套写法；黄道日而宜栏空不挂「吉利」', () => {
-    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天虽是黄道日，但逢月忌，老说法诸事不宜，大事别办；理发、洗澡、看病这类小事月忌不管，照常。$/) // 第六轮 H-22：月忌、诸事不宜同一句；第七轮 J1：月忌不管的几件分开说;
+    expect(leafSummary('黄道', [], ['月忌日', '出行远行']).text).toMatch(/^总的来说：这天虽是黄道日，但大事逢月忌别办；理发、洗澡、看病这类小事月忌不管，照常。$/) /* 第九轮 D3（ios17pm-2）：月忌只管大事，不再「老说法诸事不宜」 */ // 第六轮 H-22：月忌、诸事不宜同一句；第七轮 J1：月忌不管的几件分开说;
     expect(leafSummary('黄道', [], ['杨公忌日']).good).toBe(false);
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日'] })[0].text).toBe('黄道日，但逢月忌');
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');
@@ -65,7 +65,7 @@ describe('E 区：分享', () => {
     const j = basisOf('2027-06-16', 'kaiye').judged!;
     const t = shareText({ date: '2027-06-16', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
     expect(t.split('\n')[0]).toMatch(/—— 上吉（很好，可以办）$/);
-    expect(t.split('\n')[1]).toBe('某某甲店（虚构）');
+    expect(t).not.toContain('某某甲店（虚构）'); // 第九轮（z2-B1）：图上加的那行字不进复制文字
     expect(t).toMatch(/这天冲属猴、煞北/);
   });
   it('E-02：「平」是古书都说可以、因另有不利降下来的，印章下不写「古书说法不一」', () => {

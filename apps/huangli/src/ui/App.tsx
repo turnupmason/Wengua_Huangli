@@ -7,7 +7,7 @@
  *   #/dianji（典籍频道，子路由见 dianji/DianjiView.tsx）
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
@@ -18,49 +18,62 @@ import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './Accoun
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
-import { DayDetail } from './dayDetailChunk';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
-const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent));
-const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView));
-const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView));
+const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
+const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView), '选日子');
+const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
-// 网络卡住时仍交给 Suspense 和原有断网重试，顶栏、登录、切页不依赖这个请求。
+// 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
 export async function prepareFirstPage() {
   if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
+  const loading = view.preload();
   let timer: number | undefined;
   try {
-    await Promise.race([view.preload(), new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
+    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
   } finally {
     window.clearTimeout(timer);
   }
 }
 
 // 用户准备切到选日时同时取模块和公开月历。只按办事地的当前月份取，和正式进入走同一去重缓存。
-function preparePick() {
+function preparePick(moduleOnly = false) {
   if (navigator.onLine === false || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  const { day } = nowClock();
   const view = PickView.preload();
+  if (moduleOnly) return;
+  const { day } = nowClock();
   const month = fetchMonth(day.slice(0, 7)).catch(() => null);
   // 先让出带宽给月历。在今日停留时，优先准备普通月历的默认日，避免切页后
-  // 才启动详情分包、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
+  // 才启动日签请求、显示短暂的加载占位。离开今日后由目标页自己决定需要哪一天。
   if (backgroundDelay(0) !== 0) return;
   void Promise.all([view, month]).then(([, cells]) => {
     if (!cells || document.hidden || navigator.onLine === false || backgroundDelay(0) !== 0) return;
     if (location.hash && !/^#\/today(?:\?|$)/.test(location.hash)) return;
-    void DayDetail.preload();
     void fetchLeaf(day, 'low').catch(() => {});
   });
 }
+/**
+ * 第九轮 U4（v1-B1）：栏目渲染出错（如分包没下载完整，React 报「Lazy element type must resolve to a class or function」）不整页黑屏：
+ * 就地说一句、给「重试」（整页重载，坏掉的分包缓存不复用）。换页（nav 变）时再试着画一次；不用 key，免得日课单换层时整页重建丢状态。
+ */
+export class PageBoundary extends Component<{ children: ReactNode; nav: number }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(prev: { nav: number }) { if (prev.nav !== this.props.nav && this.state.failed) this.setState({ failed: false }); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <p className="alm-state is-error" role="alert">这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button></p>;
+  }
+}
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
-const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default));
+const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
-const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView));
+const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
 
@@ -255,10 +268,13 @@ export function App() {
     let t: number | undefined;
     const cancel = afterFirstView(() => {
       const delay = backgroundDelay(1500);
-      if (delay !== null) t = window.setTimeout(DianjiView.preload, delay);
+      if (delay !== null) t = window.setTimeout(() => {
+        if (!document.hidden && navigator.onLine !== false) void DianjiView.preload();
+      }, delay);
     });
+    // 用户已切页时重新计时，避免典籍和农历推算脚本在月历首帧执行。
     return () => { cancel(); window.clearTimeout(t); };
-  }, []);
+  }, [nav]);
   const closeAccount = () => {
     setSheet(null);
     setStill(false);
@@ -279,12 +295,17 @@ export function App() {
   useEffect(() => {
     let focusFrame = 0;
     let focusTimer: number | undefined;
-    const cancelFocus = () => {
+    let restoreFrame = 0;
+    let restoreTimer: number | undefined;
+    // 前一页还在等内容撑高时再次换页，不能把新页拉回旧位置。
+    const cancelNavigation = () => {
+      cancelAnimationFrame(restoreFrame);
+      window.clearTimeout(restoreTimer);
       cancelAnimationFrame(focusFrame);
       window.clearTimeout(focusTimer);
     };
     const on = (e: HashChangeEvent) => {
-      cancelFocus();
+      cancelNavigation();
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -303,8 +324,9 @@ export function App() {
       const y = history.state?.y;
       if (typeof y === 'number' && y > 0) {
         let tries = 0;
-        const back = () => { if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else window.setTimeout(back, 100); };
-        requestAnimationFrame(back);
+        const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
+        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
+        restoreFrame = requestAnimationFrame(back);
       } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       if (!account) {
@@ -320,7 +342,7 @@ export function App() {
       }
     };
     window.addEventListener('hashchange', on);
-    return () => { cancelFocus(); window.removeEventListener('hashchange', on); };
+    return () => { cancelNavigation(); window.removeEventListener('hashchange', on); };
   }, []);
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {
@@ -372,7 +394,7 @@ export function App() {
           </button>
         )}
       </header>
-      <main className="app-main" id="main" tabIndex={-1}>
+      <main className="app-main" id="main" tabIndex={-1}><PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
@@ -400,7 +422,7 @@ export function App() {
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
-      </main>
+      </PageBoundary></main>
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
@@ -433,12 +455,14 @@ const CHANNELS: { page: Route['page']; href: string; label: string; icon: string
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
 
+const pickIntent = () => preparePick();
+
 function TabLinks({ tab, icons }: { tab: Route['page']; icons?: boolean }) {
   return (
     <>
       {CHANNELS.map((c) => (
         <a key={c.page} href={c.href} title={c.hint}
-          {...(c.page === 'pick' && tab !== 'pick' ? { onPointerEnter: preparePick, onPointerDown: preparePick, onFocus: preparePick } : {})}
+          {...(c.page === 'pick' && tab !== 'pick' ? { onPointerEnter: pickIntent, onPointerDown: pickIntent, onFocus: pickIntent } : {})}
           aria-current={tab === c.page ? 'page' : undefined}>
           {icons && (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

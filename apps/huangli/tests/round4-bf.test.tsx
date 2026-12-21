@@ -55,7 +55,7 @@ describe('为谁办、一个人、立春（B-02、B-15、B-56）', () => {
     expect(s.sets[0].name).toBe('我');
     expect(setWho(s.sets[0])).toBe('你');
     expect(putJia({ cur: 0, sets: [] }, { birth: '1990-06-15' }).sets[0].name).toBe('我们家');
-    expect(setWho({ name: '爸妈家' })).toBe('「爸妈家」');
+    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5：套名不带引号进句子
   });
   it('生日正好是立春那天才提醒填时刻', () => {
     expect(isLichunDay('2027-02-04')).toBe(true);
@@ -93,7 +93,7 @@ describe('选日子的说法（F 区）', () => {
     expect(plainXz('子时冲房子坐向', false, true)).toBe('和坟背靠的方向（坐山）相冲');
   });
   it('F-81：交节前「只到大凶」改「会落到」', () => {
-    expect(plainLine('北京时间 22:10交小寒：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「大凶」；交节后的时辰按这个月')).toContain('按上个月算这天会落到「大凶」');
+    expect(plainLine('北京时间 22:10 交小寒：交节前（时辰在这之前）办的，仍属上个月，按上个月算这天只到「大凶」；交节后的时辰按这个月')).toContain('按上个月算这天会落到「大凶」');
   });
   it('F-16：《鳌头》剃头篇的提醒只说这天犯的那一条', () => {
     expect(aotouTitou('《鳌头通书》卷三剃头篇忌丙丁、建破、十五', { ganzhi: '丙寅', jianchu: '满', lunarLabel: '冬月初十' })).toBe('这天是丙日，《鳌头通书》剃头篇说不宜剃头') // 第八轮三 H2：不写卷数;

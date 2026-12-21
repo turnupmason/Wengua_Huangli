@@ -71,7 +71,11 @@ export function fxRegion(langs: readonly string[], tz?: string): string | null {
   if (byTz) return byTz;
   for (const t of langs) {
     try {
-      const r = new Intl.Locale(t).maximize().region;
+      // 常见语言标签已经写明地区，跳过首屏加载可能子标签表。别名和扩展仍由 Intl 规范化。
+      const tag = /^[a-z]{2,3}(?:-[a-z]{4})?-([a-z]{2})$/i.exec(t)?.[1].toUpperCase();
+      if (tag && FX[tag]) return tag;
+      const locale = new Intl.Locale(t);
+      const r = locale.region ?? locale.maximize().region;
       if (r && FX[r]) return r;
     } catch {
       /* 认不出的语言标签跳过 */
@@ -115,5 +119,9 @@ export const priceText = (region: string | null) => {
   const short = (s: string) => s.replace(/ \/ .*$/, '');
   return `${YEARLY.price}（${short(y)}，${YEARLY.perMonth}），或 ${MONTHLY.price}（${/^约合\S+ \d/.test(m) ? short(m) : `约 ${noName(short(m))}`}），按美元扣款`;
 };
-/** 锁卡上的价格一句；开通弹窗用同一个价格半句（第六轮 D-16：两处一个格式）。 */
-export const priceLine = (region: string | null) => PRICE_LINE.replace(PRICE_SHORT, priceText(region));
+/** 锁卡上的价格一句；开通弹窗用同一个价格半句（第六轮 D-16：两处一个格式）。
+ * 第九轮 U6（v5-T1）：写了「约合」本地价的，锁卡上也说发卡行可能另收手续费（开通卡另有 APPROX_NOTE 一行，锁卡原来没有）。 */
+export const priceLine = (region: string | null) => {
+  const t = priceText(region);
+  return PRICE_LINE.replace(PRICE_SHORT, t === PRICE_SHORT ? t : `${t}，发卡行可能另收境外交易手续费`);
+};

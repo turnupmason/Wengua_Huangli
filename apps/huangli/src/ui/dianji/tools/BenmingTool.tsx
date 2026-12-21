@@ -112,7 +112,7 @@ export default function BenmingTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="看谁、哪一年" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
+        title="生日和要看的年份" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -164,7 +164,7 @@ export default function BenmingTool() {
                   ['值年星', r.star ? <>{r.star.name}<small>{tidy(r.star.say.replace(/。$/, ''))}</small></> : <>未计算<small>{tidy(!ran.sex ? '选了性别才排（男女排法不同）' : r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ['别动土的方位', <>{r.nianDe === '中' ? '房子正中' : `家里${noDig}这一边`}<small>{tidy(r.nianDe === '中' ? '这一年这一处别大修、别动土' : '这一年这一边别大修、别动土；房子朝着这一边无妨')}</small></>],
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}和${who}的生年相冲，搬家、动工、结婚这类大事避开；${r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.some((d) => soon.includes(d))).length > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}冲${who}（和${who}的出生年相冲），${who === '你' ? '' : `${who}要办的`}搬家、动工、结婚这类大事避开；${r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.some((d) => soon.includes(d))).length > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],
                 ]}
               />
               <Todo

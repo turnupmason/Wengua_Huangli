@@ -11,6 +11,7 @@ import { setWho, shareFam, zhuFor, type Jia } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
 import { TodayView } from '../src/ui/TodayView';
 import { PickView, type PickRoute } from '../src/ui/PickView';
+import { noKao } from '../src/ui/common';
 
 let member = true;
 beforeEach(() => {
@@ -51,7 +52,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 总评那一句（选定事项判凶时，用「其他事项」区分通用例子）去掉前缀，只留到第一个句号。 */
-const sumOf = (t: string) => /(?:通用说法：|别的事：)([^。]*。)/.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
+const sumOf = (t: string) => /(?:通用说法(?:（[^）]*）)?：|别的事：)([^。]*。)/ /* 补做2（v9-T3）：「通用说法（不论办什么事，不影响「X」）：」 */.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /对\S+?来说，([^。]*。)/.exec(t)?.[1] ?? '';
 const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
@@ -83,7 +84,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜；真有病照常看医生/);
+        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }
@@ -100,6 +101,8 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     const r = await today('2027-02-05', { jia: WIFE });
     const s = sumOf(T(r, '.leaf-sum'));
     expect(s).toMatch(/宜/);
+    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，总评先说「今天冲妻子，没有特别宜妻子办的事」，不再举宜的事
+    if (/^今天冲妻子，没有特别宜妻子办的事/.test(s)) return;
     const ex = (/宜(.+?)(等)?；/.exec(s)?.[1] ?? '').split('、');
     expect(ex.length).toBeGreaterThan(0);
     for (const l of ex) {
@@ -131,7 +134,9 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
         expect(picked).toContain('别的事：');
         expect(picked).not.toContain('吉利的一天');
       }
-      expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s.slice('吉利的一天，'.length) : s]);
+      // 回归 rg2 N2：考试页凶日第一句已说「照常去考」，通用那句去掉考试（noKao），其余逐字一致
+      const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
+      expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s2.slice('吉利的一天，'.length) : s2]);
       p.unmount();
     }
   }, 120_000);
@@ -191,7 +196,7 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
     expect(setWho(XZ)).toBe('小周');
     expect(setWho(XZ2)).toBe('你');
     expect(setWho({ single: true })).toBe('你');
-    expect(setWho({ name: '爸妈家' })).toBe('「爸妈家」');
+    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5：套名不带引号进句子
     expect(shareFam(XZ2)).toBe('我');
     expect(shareFam(XZ)).toBe('小周');
   });

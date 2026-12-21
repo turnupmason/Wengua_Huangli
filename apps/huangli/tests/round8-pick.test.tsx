@@ -150,9 +150,9 @@ describe('X9：分享图', () => {
     expect(rows.some((r) => /\d$/.test(r) && /^\d/.test(rows[rows.indexOf(r) + 1] ?? ''))).toBe(false);
   });
   it('图上那行字截断时不留半个括号', () => {
-    const n = '陳記新店開張 · 電話 8123 4567（虛構）';
+    const n = '陳記新店開張 · 電話 8123 4567 · 地址某某路某某號（虛構大廈三樓四室）'; // 第九轮 S6：NOTE_MAX 改 40，换一句更长的
     expect(n.length).toBeGreaterThan(NOTE_MAX);
-    expect(noteCut(n)).toBe('陳記新店開張 · 電話 8123 4567');
+    expect(noteCut(n)).toBe('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號');
     expect(noteCut('短的（照印）')).toBe('短的（照印）');
   });
 });
@@ -222,7 +222,7 @@ describe('源码：选日子页几处说法（改前的写法不再出现）', (
   const s = () => pickSource;
   it('X1-1（F45）签约页顶同出行；X1-2 考试凶日说钟点对方定', () => {
     expect(s()).not.toMatch(/'日子定了就照常去，挑个好时辰。'/);
-    expect(s()).toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的，定了的挑下面的时辰出门/);
+    expect(s()).toMatch(/ev === 'kaoshi' \? '能自己选日子的，另挑一天。' \/\* D-0037 Q7 B/); // D-0037 Q7 B：「日子是定的，照常去考」已在撕页第一句说
   });
   it('X2-2 页顶不说「只算平」；X2-8 已用两人的出生年；X2-9 本月最好；X8-1 一个括号', () => {
     expect(s()).not.toMatch(/在办这件事的常用钟点里没有合适的时辰，只算「平」/);

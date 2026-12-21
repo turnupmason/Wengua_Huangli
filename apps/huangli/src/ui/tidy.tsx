@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { sayLite } from '../domain/say';
+import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
@@ -12,19 +12,29 @@ const OPEN = /^[（「『《〈【(]$/u;
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
 export const setPageCut = (f: ((t: string) => string) | null) => { pageCut = f; };
+/** 这一页两位的叫法（第九轮 K1：婚嫁按「我家」名字，没填或替别人看叫新郎、新娘；别的事按「我家」称呼）：在 sayLite 之后换，say 写死的「和新娘的出生年」也换得到。同 pageCut，PickView 设、卸载时清。 */
+let pageWho: WhoWords | undefined;
 // 日期和会员状态先后到达时，固定短句会重复走整套文案规则。
-// 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句。
+// 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句；叫法一换就清（结果里已换过叫法）。
 const shortLines = new Map<string, string>();
+export const setPageWho = (w: WhoWords | undefined) => {
+  // 日期、会员状态更新时可能重建相同称谓的对象。只有语境真的变了才丢弃短句。
+  if (pageWho?.男 === w?.男 && pageWho?.女 === w?.女 && pageWho?.named === w?.named) return;
+  pageWho = w && { ...w };
+  shortLines.clear();
+};
 function say1(t: string) {
   const line = pageCut ? pageCut(t) : t;
-  if (line.length > 64) return sayLite(line);
+  if (line.length > 64) return whoSay(sayLite(line), pageWho);
   const hit = shortLines.get(line);
   if (hit !== undefined) return hit;
-  const result = sayLite(line);
+  const result = whoSay(sayLite(line), pageWho);
   if (shortLines.size >= 96) shortLines.clear();
   shortLines.set(line, result);
   return result;
 }
+/** 不经 tidy 直接放进页面的整句（最吉卡）也过同一道：sayLite＋这一页的缩写和叫法。 */
+export const sayPage = say1;
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
@@ -54,8 +64,8 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
   return tidyStr(say1(text));
 }
 /** 用户自己写的字（意见、备注、馆号、署名、称呼；第八轮 K4）：只管断行，不过 sayLite 改字。 */
-export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text || text.length < min ? text : tidyStr(text));
-function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
+export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text || text.length < min ? text : tidyStr(text, false));
+function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
@@ -64,12 +74,14 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
     while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
     if (i < 2 || toks[i - 1] !== ' ') break;
-    i--;
-    if (/^[0-9A-Za-z]$/.test(toks[i - 1])) continue;
-    for (let k = 0; k < 2 && i > 0 && /^\p{Script=Han}$/u.test(toks[i - 1]); k++) i--;
+    if (/^[0-9A-Za-z]$/.test(toks[i - 2])) { i--; continue; }
+    // 回归 rg2 N8：空格前没有可带的字（「腊月十六 · 壬寅日」），空格留在外面——放进不断行的块里会被当成块首空白吃掉，成了「·壬寅日」
+    let j = i - 1;
+    for (let k = 0; k < 2 && j > 0 && /^\p{Script=Han}$/u.test(toks[j - 1]); k++) j--;
+    if (j < i - 1) i = j;
     break;
   }
-  i = wordStart(toks, i); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
+  i = wordStart(toks, i, cacheable); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
   if (i === 0) return text;
   const out: ReactNode[] = [];
@@ -93,17 +105,47 @@ function tidyStr(text: string): ReactNode { // 2026-12-17：「只提醒、等�
   return <span className="tw">{out}</span>;
 }
 
-const SEG = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+// 固定说明反复出现在不同专题。预存其词界，让首屏不必为了几句相同的话加载中文词典。
+// 键仍是「切点:左四字右两字」，值为切点向左回退的字数。文案变动或未命中走原生分词。
+const boundaries = new Map<string, number>([
+  ['4:」，先看这几', 0], ['4:依据哪几部古', 0], ['4:民俗，只供参', 0],
+  ['4:子，不用重新', 0], ['4:这个月的候选', 0], ['4:合适的日子最', 1],
+  ['4:能和这里不一', 0], ['4:不算这天的好', 0], ['4:闽台通书另有', 0],
+  ['4:些月份就不用', 0], ['4:朝南）就是子', 1], ['4:，当天留意即', 1],
+  ['4:日子和过世的', 1], ['4:同房受孕的日', 0], ['4:也可以照常出', 1],
+  ['4:排这一天的宜', 0], ['4:在打开当日详', 1], ['4:，再帮你挑时', 0],
+  ['4: · 东京时', 1], ['4:买地也看这一', 0], ['4:「破土动工」', 1], ['4:盖看「修造起', 1],
+  ['4:择日的祈福、', 1], ['4:选就按「我家', 0], ['4:己定日子的参', 0], ['2:斩草破土', 0],
+  ['4:我家」的生日', 0], ['4:，不看坟的朝', 0], ['3:打造首饰妆', 1], ['1:出殡（', 0],
+  ['1:拾骨（', 0], ['3:安灵（安牌', 0], ['4:烧灵屋（糊灵', 0], ['4:安灵屋（入灵', 0],
+  ['4:不知道可以跳', 1], ['4:出生的填预产', 0], ['2:（选填，', 0],
+  ['4:工」常常不一', 0], ['4:栋拆了重盖也', 0], ['4:神、祭祖不用', 0],
+]);
+let segmenter: Intl.Segmenter | undefined;
 /** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */
-function wordStart(toks: string[], i: number): number {
-  if (!SEG || i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
+function wordStart(toks: string[], i: number, cacheable: boolean): number {
+  if (i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;
   const from = Math.max(0, i - 4);
   const text = toks.slice(from, i + 2).join('');
   const at = toks.slice(from, i).join('').length;
-  for (const sg of SEG.segment(text)) {
-    if (sg.index < at && sg.index + sg.segment.length > at && sg.isWordLike) return Math.max(i - (at - sg.index), i - 3);
+  const key = at + ':' + text;
+  let offset = boundaries.get(key);
+  if (offset === undefined) {
+    offset = 0;
+    if (typeof Intl === 'undefined' || !Intl.Segmenter) return i;
+    segmenter ??= new Intl.Segmenter('zh', { granularity: 'word' });
+    for (const sg of segmenter.segment(text)) {
+      if (sg.index >= at) break;
+      if (sg.index + sg.segment.length > at && sg.isWordLike) {
+        offset = Math.min(at - sg.index, 3);
+        break;
+      }
+    }
+    if (!cacheable) return i - offset;
+    if (boundaries.size >= 128) boundaries.delete(boundaries.keys().next().value!);
+    boundaries.set(key, offset);
   }
-  return i;
+  return i - offset;
 }
 /** 一块文字（字符串、数字、元素里的文字）有多长；数不清的算很长 */
 function textLen(x: ReactNode): number {

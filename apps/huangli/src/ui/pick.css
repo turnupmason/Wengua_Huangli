@@ -206,6 +206,9 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
   .app .alm-side .leaf-body > .leaf-sum { font-family: var(--sn); text-wrap: wrap; }
 }
 
+/* 窄栏的时辰短评与月度排名常只剩一两个字另起一行。仅平衡这三类短句。 */
+.app .alm-side .zl-yi, .app .alm-side .zl-say, .app .alm-rank-head { text-wrap: balance; }
+
 /* ===== 2026-12-20 版式重整（创始人：「电脑上这样很乱，手机上也是」） =====
    页头原来是「要办的事」「当前某日」「我家」三个底色、边框、高矮都不同的盒子挤在一起。
    改成一条页头：事项名做标题，「更换事项」是小按钮；已选日、我家各一行字，不再各套一个盒子。 */

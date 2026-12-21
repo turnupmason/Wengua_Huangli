@@ -56,7 +56,7 @@
 | g3-48（L88） | B | 红单堂号全单最小、盖章字看不清 | 已改 | pro.css:315 堂号 1.25em、盖章不小于 11px（续十）；e2e/pro-red-mobile「某某堂」与「入宅」同级 | — |
 | g3-49（L89） | B | 家用版白底单两条竖线中间空一整栏 | 已改 | pro.css:317 `footer.is-bare`；e2e/pro-zang-white-mobile 无空栏 | — |
 | g3-50（L90） | B | 剃胎头干支被交节说明撑断 | 已改 | ProView.tsx:2383 交节说明另起 `p.ps-sub`、pro.css:330；e2e/pro-baobao-print-mobile「年月日：丁未年 丁未月 己未日」一行，交节小字另行 | — |
-| g3-51（L91） | C | 客户单印「原项目顺序为…」 | 已改 | ProView.tsx:2105 `kind !== 'client'`；e2e/pro-baobao-print-mobile 不再出现 | — |
+| g3-51（L91） | C | 客户单印「原项目顺序为…」 | 不改 | 合主线后按第九轮 J5：家用版不印，专业版客户单照印（e2e/pro-templates 锁定） | — |
 | g3-52（L92） | B | A4 表农历列最窄折 7 行、时辰列空 | 已改 | pro.css:326–329 公历 6.6em、农历 15em、时辰 6em（续十一）；e2e/pro-kaiye-print-desktop 农历一格 5 行、干支一行 | — |
 | g3-53（L93） | C | 电脑上 A4 纸不居中 | 误报 | 原图是手机 context 改宽截的；CHANGELOG 续十一、HANDOFF 续十一「93 实量已居中（左右各 243px），不改」 | — |
 

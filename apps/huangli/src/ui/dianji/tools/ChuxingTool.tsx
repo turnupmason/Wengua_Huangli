@@ -15,7 +15,7 @@ import { useJia } from '../../../services/jia';
 import { pickDefaults } from '../../../services/pickArgs';
 import { AlmanacLocked, fetchBasis, fetchZiliao } from '../../../services/api';
 import { hoursLine } from '../../../domain/share';
-import { bannedHours, hourWindow } from '../../../domain/hourSay';
+import { bannedHours, hourTag, hourWindow, PERIOD } from '../../../domain/hourSay';
 import { hoursFor } from '../../TodayView';
 import { DateBox } from '../../DateBox';
 
@@ -39,7 +39,7 @@ export function bookSay(good: string[], bad: string[]): string {
 /** 白天（卯时到戌时，早 5 点到晚 9 点）的时辰：结论里只写这些，十二时全表在「展开」里。 */
 const DAYTIME = '卯辰巳午未申酉戌';
 /** 结论里的时辰：每个「辰时 7–9 点」不在中间断行。 */
-const hourList = (zs: string[], end = '') => zs.map((z, i) => <span key={z} className="cx-nw">{`${z}时（${ZHI_HOUR[z]}）${i < zs.length - 1 ? '、' : end}`}</span>); // 推算 B3：和上面「几点出发好」同一写法
+const hourList = (zs: string[], end = '') => zs.map((z, i) => <span key={z} className="cx-nw">{`${PERIOD[z]}${i < zs.length - 1 ? '、' : end}`}</span>);
 /** 八方图格子里的缘由，窄屏一格只放得下四五个字。 */
 const cellSay = (w: string) => w.replace('在这边', '在此').replace('这天忌往这边', '忌往这边').replace(/^(.)时忌这边$/, '$1时忌此').replace('景门，两说', '景门');
 /** 方向宜不宜的缘由，白话一句（fangTag 的 why）。 */
@@ -49,7 +49,7 @@ const whySay = (w: string) =>
   : w === '这天忌往这边' ? '《碧玉经》说这天别往这边去'
   : w === '景门，两说' ? '这天是景门，老书一说顺、一说远行要防盗'
   : /^.门$/.test(w) ? `这天是${w}，老书算${MEN_JI.has(w[0]) ? '顺' : '不顺'}`
-  : /^.时忌这边$/.test(w) ? `${ZHI_HOUR[w[0]]}（${w[0]}时）出发，老书说不宜往这边`
+  : /^.时忌这边$/.test(w) ? `${PERIOD[w[0]]}出发，老书说不宜往这边`
   : w;
 
 /** 八方九宫格（上北下南、左西右东，从出发的地方看）；样式借房子平面图那一套（PlanGrid 是房子二十四山，这里只要八方）。 */
@@ -245,7 +245,7 @@ export default function ChuxingTool() {
                     <caption className="sr">十二时辰出行方向</caption>
                     <thead><tr><th>时辰</th><th>方向</th></tr></thead>
                     <tbody>
-                      {[...ZHI].map((z) => <tr key={z} aria-current={z === res.hour ? 'true' : undefined}><td>{z === res.hour ? <b>{tidy([z, "时"])}</b> : `${z}时`}<br /><small>{tidy(ZHI_HOUR[z])}</small></td><td>{tidy(shiSay(z))}</td></tr>)}
+                      {[...ZHI].map((z) => <tr key={z} aria-current={z === res.hour ? 'true' : undefined}><td>{z === res.hour ? <b>{tidy([z, "时"])}</b> : `${z}时`}<br /><small>{tidy(`${ZHI_HOUR[z]}，${hourTag(z)}`)}</small></td><td>{tidy(shiSay(z))}</td></tr>)}
                     </tbody>
                   </table>
                 </div>

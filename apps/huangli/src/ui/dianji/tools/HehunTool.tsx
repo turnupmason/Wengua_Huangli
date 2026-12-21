@@ -55,8 +55,10 @@ export const HUN_BEST = '按《八字合婚》女方生肖的大利月';
  * 婚期改以「选日子 › 婚嫁」逐日的等级为准（已含两人生肖、婚凶年、对新人不利的月份），书里的月份只作说明。
  */
 /** near（免费，D-0036 第 15 条）：一天天核对过、最近有次吉以上日子的月份（YYYY-MM；null 三年里没有）；不给时照书上的月份说。 */
+/** 第九轮 T5（x11-B2、z5-T3）：农历七月（鬼月）的日子注一句（选日子、日课单都注；只注，不改等级、不去掉）。 */
+export const guiyueOf = (d: string) => Math.abs(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonth()) === 7;
 export function hehunWhen(plan: HehunResult['plan'], found?: HunFound, near?: string | null): string[] {
-  const say = (l: HunNear[]) => l.slice(0, 3).map((d) => `${cnDate(d.date)}（${d.tier}）`).join('、');
+  const say = (l: HunNear[]) => l.slice(0, 3).map((d) => `${cnDate(d.date)}（${d.tier}${guiyueOf(d.date) ? '，逢农历七月鬼月' : ''}）`).join('、');
   if (found?.days.length) return [`宜婚的日子（选日子 › 婚嫁里最近的）：${say(found.days)}`];
   if (found?.flat.length) return [`往后三年没有上吉、次吉的日子；最近「平」的日子：${say(found.flat)}`];
   if (found) return [];
@@ -204,7 +206,7 @@ export default function HehunTool() {
     if (!free || !ran || !res || typeof res !== 'object') return;
     let on = true;
     const cz = czOf(ran);
-    hunNearMonth(hunCouple(res, ran, !!jia.engaged && !!cz), cz, nowParts().date).then((m) => on && setFreeNear(m), () => on && setFreeNear(false));
+    hunNearMonth(hunCouple(res, ran, true), cz, nowParts().date).then((m) => on && setFreeNear(m), () => on && setFreeNear(false));
     return () => void (on = false);
   }, [res, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   // 婚期：从这个月起一年一年取「选日子 › 婚嫁」逐日的等级（会员接口），找够几天上吉、次吉或看满三年为止
@@ -212,7 +214,7 @@ export default function HehunTool() {
     if (free || !ran || !res || typeof res !== 'object') return;
     let on = true;
     const cz = czOf(ran);
-    const couple = hunCouple(res, ran, !!jia.engaged && !!cz);
+    const couple = hunCouple(res, ran, true);
     const today = nowParts().date;
     (async () => {
       const all: { date: string; tier: string }[] = [];
@@ -244,10 +246,13 @@ export default function HehunTool() {
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
         <label>男方出生时刻（选填）<DateBox type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /></label>
         <BadTime t={form.mt} />
+        {/* 第九轮 T5（m5-R3）：填的时候就提示立春出生（和「我家」同一句），不等算完 */}
+        {isLichunDay(form.md) && !form.mt && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('男方'))}</p>}
         <BirthPlace who="男方" date={form.md} time={form.mt} tz={form.mz} onTz={(v) => set({ mz: v })} />
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
         <label>女方出生时刻（选填）<DateBox type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /></label>
         <BadTime t={form.ft} />
+        {isLichunDay(form.fd) && !form.ft && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('女方'))}</p>}
         <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
         {/* 与选日子同一说法（第四轮 I-32）：长辈已不在，对公婆、对女方父母不利的月份不再降一等 */}
         <details className="alm-elders pro-wide" open={eldersOpen}>
@@ -315,13 +320,14 @@ export default function HehunTool() {
             tone: (d.tier === '平' ? 'ping' : 'ji') as Tone,
             tag: d.tier,
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{cnDate(d.date)}</a>,
-            sub: monthSay(d),
+            sub: [monthSay(d), guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑'].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
           // 第八轮三 H1（k11、x1）：先列最近能办的（p.soon，比书上大利月还早的），不让人以为要等到书上那一年；和会员列 2027 年的日子对得上
           // D-0036 第 15 条：免费的「最近能办」按一天天核对过的月份（只说月份），和会员列的日子、免费选日子预告对得上；取不到时照书上的月份
           const near = free && freeNear !== false ? freeNear : undefined;
-          const nearRow = near ? [[`${hunYm(near)}（这个月「选日子 › 婚嫁」里有次吉以上的日子；具体哪天、什么等级，会员看）`, near, '最近能办'] as const] : [];
+          // 第九轮 T5（k11-B2b）：说清按什么核对的
+          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子；具体哪天、什么等级，会员看）`, near, '最近能办'] as const] : [];
           const bookRows = [...(near !== undefined ? nearRow : p.soon.map((x, i) => [x, p.soonAt[i], '最近能办'] as const)), ...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
             return {
@@ -336,11 +342,11 @@ export default function HehunTool() {
           const moreDays = f ? list.slice(HUN_ENOUGH, 12).map(dayRow) : [];
           const planHead = checking
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
-            : !f ? (near ? '最近能办的月份已按两人的生肖一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
+            : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
-            : f.days.length === 1 ? '按两人的生肖一天天细看，从这个月起三年里只找到这一天上吉、次吉（和「选日子 › 婚嫁」从这个月往后看是同一段）：'
-            : f.days.length ? '按两人的生肖一天天细看，最近的上吉、次吉日子：'
-            : `合婚看的是两人合不合，婚期另要一天天挑：从这个月起三年（和「选日子 › 婚嫁」从这个月往后看是同一段）没有上吉、次吉的日子——婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
+            : f.days.length === 1 ? '按两人的生肖和出生年一天天细看，从这个月起三年里只找到这一天上吉、次吉（和「选日子 › 婚嫁」从这个月往后看是同一段）：'
+            : f.days.length ? '按两人的生肖和出生年一天天细看，最近的上吉、次吉日子：'
+            : `合婚看的是两人合不合，婚期另要一天天挑：从这个月起三年（和「选日子 › 婚嫁」从这个月往后看是同一段）没有上吉、次吉的日子——婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (list[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
             <section className="dj-plan">

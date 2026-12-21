@@ -45,8 +45,8 @@ describe('D2 首屏好时辰挑法', () => {
     expect(pastRecommendations([{ zhi: '子' }, { zhi: '辰' }], 8)).toEqual([{ zhi: '子' }]);
   });
   it('避开栏连着的时辰带「冲丈夫」也并成一段', () => {
-    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['15–23 点（申酉戌亥时；戌时冲丈夫）']);
-    expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['19–21 点（戌时，冲丈夫）']);
+    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申酉戌亥时（15–23 点，下午到夜里；戌时冲丈夫）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
+    expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);
   });
   it('首屏不说「出远门另看下面」', () => {
     expect(farPickSay([{ zhi: '未' }], ['未'], true)).toBe('，出远门的时辰见下');
@@ -77,7 +77,7 @@ describe('D6、F21 冲不冲一句', () => {
 describe('D7 总评小事说法', () => {
   it('月忌日小事全不宜：说逢的是什么（月破），不说「另有原因」', () => {
     const all = { titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' } as const;
-    expect(smallSay(all, { yueji: true, why: '月破' })).toBe('小事也都不宜（逢月破，不是月忌）；真有病照常看医生');
+    expect(smallSay(all, { yueji: true, why: '月破' })).toBe('小事因为月破也不宜；真有病照常看医生'); // 第九轮 D3（z12-T4）：前半句已说「大事逢月忌别办」
     expect(smallSay(all, { yueji: true })).not.toMatch(/另有原因/);
   });
   it('杨公忌小事不宜：说是别的古书另说的', () => {
@@ -100,10 +100,11 @@ describe('D9 今日页标签', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '满', yi: ['认亲结拜'], ji: ['开业开张', '出行远行', ...many] }).map((t) => t.text).join('|')).not.toMatch(/宜少忌多/);
     expect(leafTags({ huangHei: '黑道', jianchu: '满', yi: ['开业开张'], ji: ['搬家入宅'] })).toEqual([{ text: '黑道日、满日：宜的几件照办', good: null }]);
   });
-  it('分享逢归忌：「今天出门可以，回家、回程的另挑一天」', () => {
+  it('分享逢归忌：「出远门：逢归忌，这天出门可以，回家、回程的另挑一天」（第九轮 S4：单独一行，非今天不说「今天」）', () => {
     const leaf = leafOf('2026-12-18');
     const t = todayShareText({ ...leaf, yi: [...leaf.yi, '出行远行'] }, undefined, undefined, false, undefined, { wg: '归忌' });
-    expect(t).toContain('今天出门可以，回家、回程的另挑一天');
+    expect(t).toContain('出远门：逢归忌，这天出门可以，回家、回程的另挑一天');
+    expect(todayShareText({ ...leaf, yi: [...leaf.yi, '出行远行'] }, undefined, undefined, false, undefined, { wg: '归忌', clock: { day: '2026-12-18', h: 9 } })).toContain('今天出门可以');
   });
 });
 

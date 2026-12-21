@@ -57,8 +57,8 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
   });
   it('T1.2 k22 出行 12/26：往亡只说一次「和我很合也抵不掉」，不说「降的那一等不被相合抵掉」', () => {
     const t = shareText(opts('chuxing', '2026-12-26', undefined, { gz: '己卯' }, { jiaWord: '我', single: true, fam: '我', owners: { 卯: '我' } }));
-    expect(t).toContain('逢往亡、气往亡（《协纪》《永吉》忌远行），和我很合也抵不掉');
-    expect(t).toContain('这天是我的四煞日');
+    expect(t).toContain('和我很合，可这天逢往亡、气往亡（《协纪》《永吉》忌远行）'); // 第九轮 S1（k22-R4）：往亡排前、不算「抵不掉」的账
+    expect(t).toContain('这天又是我的四煞日');
     expect(t).not.toMatch(/不被相合抵掉|不因此变好|降成「/);
     expect(t.match(/逢往亡/g)?.length).toBe(1);
   });
@@ -91,13 +91,12 @@ describe('S3 分享理由与详情说法一致', () => {
     expect(tierOf(j)).toMatch(/凶/);
     expect(t).toContain(sayLite(lateSay(late, tierOf(j))).slice(0, 20));
     expect(t).toContain('交节以前的时辰仍属上个月');
-    expect(t).not.toContain('只有北京时间9时46分以后能用');
+    expect(t).not.toContain('只有北京时间 9:46 以后能用');
   });
-  it('③ 考试 12/19 凶日：带「日子已定改不了的，挑个好时辰」和好时辰（图、文字同一份）', () => {
+  it('③ 考试 12/19 凶日：第一行已说「日子是定的，照常去考」（D-0037 Q7 B），理由里不再说「这天不宜考试」；好时辰照给（图、文字同一份）', () => {
     const o = opts('kaoshi', '2026-12-19');
     const s = dayShareLines(o);
-    expect(s.why.join('\n')).toContain(fixedSay('kaoshi', tierOf(o.judged)));
-    expect(s.why.join('\n')).toContain('日子已定改不了的，挑个好时辰出门');
+    expect(s.why.join('\n')).not.toContain(fixedSay('kaoshi', tierOf(o.judged)));
     expect(s.hours).toMatch(/好时辰|没有好时辰|没有大吉/);
   });
   it('④ 出行冲妻子：升降一句没说的冲，冲煞一句照点名', () => {
@@ -163,7 +162,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_COUNT} 项：');
   });
   it('S9① 说清「我家」、日课委托在哪导出', () => {
-    expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」');
+    expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
     expect(src('ui/JiaCard.tsx')).toContain('换手机：导出、导入「我家」');
     expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入委托');
   });
@@ -222,8 +221,8 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('只提醒：日支寅冲亡命本命申')).toBe('这天冲过世的人（属猴），留意即可');
   });
   it('T6 闽台术语白话、名目不外露、「这天逢这天」', () => {
-    expect(say('男方癸酉命正冲天官（甲子日）')).toBe('这天和新郎的出生年正好相冲，旧书说对他的事业、官运不顺');
-    expect(say('女方乙亥命正冲夫星（丙戌日）：书列大忌，只提醒')).toBe('这天和新娘的出生年正好相冲，旧书说对夫妻和睦不顺（官修的书不忌，留意即可）');
+    expect(say('男方癸酉命正冲天官（甲子日）')).toBe('按老书推，这天正冲新郎出生年的「天官」（不是生肖相冲），旧书说对他的事业、官运不顺'); // 回归 rg2 N1：点明冲的是天官、夫星，不是生肖
+    expect(say('女方乙亥命正冲夫星（丙戌日）：书列大忌，只提醒')).toBe('按老书推，这天正冲新娘出生年的「夫星」（不是生肖相冲），旧书说对夫妻和睦不顺（官修的书不忌，留意即可）');
     expect(say('《剋择讲义》：这天逢这天（辰日）偏冲女方（丙子年生）的「天嗣」')).not.toContain('这天逢这天');
     expect(hourBanSay(['按《剋择讲义》看女方的出生年，今年、本月、这天已有寅、子，时辰不要选丑时，否则犯「天嗣绝墓死」', '时辰不要选子时，否则凑成「回头贡杀」'])).toBe('这天时辰不要选丑时（老书说对子嗣不利）、子时（回头贡杀）（按《剋择讲义》看新娘的出生年）'); // 合并组 A／R13-1：同一时辰合一句，名目说白话
     expect(src('domain/almanacShared.ts')).toContain('的新娘这天不太好');
@@ -241,11 +240,11 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('（坐乾、亥、酉、丁的年克按冬至前后分开算）')).toBe('（坐乾、亥、酉、丁的，冬至起按下一年算）');
   });
   it('T7.7 考试页不提做寿材、修生基的讲究', () => {
-    expect(src('ui/common.tsx')).toContain("const offTopic = (x: string) => !!skip && LIVING_LABELS.has(x) && !LIVING_LABELS.has(skip);");
+    expect(src('ui/common.tsx')).toContain("const offTopic = (x: string) => LIVING_LABELS.has(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
   });
-  it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘', () => {
+  it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘（第九轮 K1 起由 tidy 的 pageWho 统一换，女方、男方也换）', () => {
     const s = pickSource;
-    expect(s).toContain("COUPLE_EVENTS.has(event) && ownCouple && jia.engaged ? jiaNames(jia) : ['新郎', '新娘']");
+    expect(s).toContain("COUPLE_EVENTS.has(event) && ownCouple && jia.engaged && (n[0] !== '新郎' || n[1] !== '新娘') ? { 男: n[0], 女: n[1], named: true } : COUPLE_WHO");
   });
   it('T11 简体农历月叫冬月、腊月（小六壬、神诞），繁体另由 fanti 换', () => {
     expect(MON_CN.slice(10)).toEqual(['冬', '腊']);
@@ -272,7 +271,8 @@ describe('X9、U3 分享图折行', () => {
     expect(toolWrap(m, '合婚：2029年2月10日最好，别的都缺。', 130, 5).at(-1)!.length).toBeGreaterThan(1); // 末行不留孤字
   });
   it('图上那行字超长时不留半个括号', () => {
-    expect(cutNote('陳記新店開張 · 電話 8123 4567（虛構）')).toBe('陳記新店開張 · 電話 8123 4567…');
+    expect(cutNote('陳記新店開張 · 電話 8123 4567（虛構）')).toBe('陳記新店開張 · 電話 8123 4567（虛構）'); // 第九轮 S6（k4-R2）：图上放两行，这句不再截
+    expect(cutNote('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號某某大廈三樓（虛構）')).toBe('陳記新店開張 · 電話 8123 4567 · 地址某某路某某號某某大廈三樓…');
     expect(cutNote('短一点')).toBe('短一点');
   });
 });
@@ -280,7 +280,7 @@ describe('X9、U3 分享图折行', () => {
 describe('F04 规则变化（显示部分；服务器 change、/verify ruleChanged 由组 A 给）', () => {
   it('详情紧跟结论说 change.say，不出版本号', () => {
     const s = pickSource;
-    expect(s).toContain('{j.change?.say && <p className="alm-why-note">{tidy(j.change.say)}</p>}');
+    expect(s).toContain('{j.change?.say && <details className="alm-why-all"><summary><Shut t="这天和以前不一样？" /></summary><p className="alm-why-note">{tidy(`${j.change.say}。`)}</p></details>}'); // 第九轮 X2：收进折叠
     expect(s).not.toContain('ruleChangeSay');
     expect(s).not.toContain('j.ruleChange');
   });
@@ -339,7 +339,7 @@ describe('合并后别组转来的几条', () => {
     expect(chongSay([{ name: '妈妈', zheng: false }], '羊', '这天')).toBe('这天冲妈妈（属羊）：妈妈主事的事这天不太合适');
   });
   it('D15-7：签约、开业的分享不提孩子', () => {
-    expect(pickSource).toContain('const kidOff = (n: string) => !!ev && BIZ_EV.has(ev) && kidNames.has(n);');
+    expect(pickSource).toContain('const kidOff = (n: string) => famOff || (!!ev && BIZ_EV.has(ev) && kidNames.has(n));'); // 第九轮 DB（k8-R1）：替别人看婚嫁也不点名我家的人
   });
   it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
     expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');
@@ -365,6 +365,6 @@ describe('F04 落地页：规则更新过（组件）', () => {
     history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
     render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();
-    expect(pickSource).toContain("（这天怎么变的，下面结论旁写着）");
+    expect(pickSource).toContain("（这天怎么变的，下面「这天和以前不一样？」里写着）");
   });
 });

@@ -52,7 +52,9 @@ describe('八字合婚（B080）', () => {
     // 婚期写成公历起止。2026 马年（立春年）太岁冲女方属鼠，整年降一等，「最好」从 2027 年起（第三轮 I-04）
     expect(r.hubu.text).toMatch(/缺|不缺/);
     expect(Object.values(r.hubu.male).reduce((x, y) => x + y, 0)).toBe(8);
-    expect(r.plan.best[0]).toBe('2027年7月7日至8月7日（节气六月，未月）');
+    // 第九轮 T5（k11-B2）：婚凶年、太岁冲新人只提醒后，大利月不跳过那几年，只在那一行注一句
+    expect(r.plan.best[0]).toBe('2027年1月5日至2月3日（节气十二月，丑月；合婚书说这一年不宜，选日子照常定等级）');
+    expect(r.plan.best).toContain('2027年7月7日至8月7日（节气六月，未月）');
     expect(r.plan.best).toContain('2028年1月6日至2月3日（节气十二月，丑月）'); // 节气月：小寒到立春前一天
     expect(r.plan.down).toEqual(['2026年立春到2027年立春前（马年）：太岁冲女方的生肖（属鼠），合婚书说这一年不宜']); // 1.40.0 D-0035 F01；「选日子不降等、同级排后」改在表前说一次（走查 2026-12-20）
   });
@@ -129,10 +131,11 @@ describe('八字合婚（B080）', () => {
     expect(r.plan.down[0]).toContain('男方的婚凶年，合婚书说这一年不宜'); // 1.40.0 D-0035 F01；「选日子不降等」改在表前说一次（走查 2026-12-20）
     expect(r.plan.down[2]).toContain('男方的婚凶年（《剋择讲义》）、太岁冲女方的生肖（属兔）');
     expect(r.plan.years).toEqual([2030, 2031, 2033, 2034, 2035]);
-    for (const x of [...r.plan.best, ...r.plan.ok]) expect(x).not.toMatch(/^2027年([3-9]|1[0-2])月|^2028年([2-9]|1[0-2])月|^2029年/);
+    // 第九轮 T5（k11-B2）：合婚书说不宜的年份也列，注明「选日子照常定等级」
+    for (const x of [...r.plan.best, ...r.plan.ok]) if (/^2027年([3-9]|1[0-2])月|^2028年([2-9]|1[0-2])月|^2029年/.test(x)) expect(x).toContain('合婚书说这一年不宜，选日子照常定等级');
     const all = r.items.map((i) => i.text).join() + r.plan.down.join();
     expect(all).not.toMatch(/避开|不宜结婚/);
-    expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁；选日子里只作提醒，介意的这年先别办');
+    expect(r.items.find((i) => i.method === '婚凶年')!.text).toContain('这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁。选日子里这一年照常定等级，同样等级的日子排在后面；介意的这年先别办'); // 第九轮 T5（z7-T5）：不说「只作提醒」
   });
   it('第五轮 I-05、I-36、I-43：已婚不写等级字眼；八字对看带上哪里冲；最近能办的也能连到选日子', () => {
     const a = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1972, m: 11, d: 24, hh: 13 }, tables, 2026, '2026-12-07');
@@ -151,7 +154,7 @@ describe('八字合婚（B080）', () => {
 it('日支、生月均冲时不把另一处冲当成合，缺时刻说明核对范围', () => {
   const r = hehun({ y: 1970, m: 6, d: 25, hh: 13 }, { y: 1970, m: 12, d: 16, hh: null }, tables, 2026, '2026-12-12');
   const short = r.items.find(i => i.method === '八字对看')!.short;
-  expect(short).toContain('生日、生月相冲');
+  expect(short).toContain('两人的日支（夫妻宫）子、午，出生月午月、子月相冲'); // 第九轮 T5（v4-T5）：说清哪两处
   expect(short).not.toContain('也有相合之处');
   expect(r.summary).toContain('缺时刻的一方只核对了日柱');
   expect(r.items.find(i => i.method === '生日里的婚姻忌讳')!.text).toContain('孤鸾要看出生时刻，补上时刻可再看');

@@ -20,6 +20,7 @@
  *   shortcut: 二遁八门方位没列，要另收《诹吉便览》二遁 720 格（B066-erdun，约 300KB）；需要时再复制数据。
  * 数据都是 docs/sources/data/ 的副本（tests/today-extra.test.ts、tests/shichen.test.ts 校验逐字节一致）。
  */
+import { clockGap } from '../src/domain/hourSay';
 import { Solar } from 'lunar-javascript';
 import XIEJI from './data/B007-p269-305.json';
 import AOTOU7 from './data/B013-v7-shijia.json';
@@ -289,7 +290,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
   // 第五轮 O-03：当地的时辰换成同一时刻再和交节比；当地这天开始前已交节的，这天没有交节前的时辰（日子仍按北京日期算）
   const jm = jie0 ? jie0.min + tzShift : 0;
   // 第二次回归 O-02：海外的「交节注意」先写当地几点（时辰是当地钟点；「巳时后段（9:10 以后）」从这里取），北京时间放括号里
-  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地${Math.floor(jm / 60)}时${String(jm % 60).padStart(2, '0')}分（${jie0.clock}）` : jie0.clock };
+  const jie = !jie0 || !tzShift ? jie0 : jm < -60 ? null : { ...jie0, min: Math.min(jm, 1500), clock: jm >= 0 && jm < 1440 ? `当地 ${Math.floor(jm / 60)}:${String(jm % 60).padStart(2, '0')}（${jie0.clock}）` : jie0.clock };
   const oldMonth = jie ? ZHI[(ZHI.indexOf(f.monthZhi) + 11) % 12] : '';
   // 第六轮 D-0023 第 14 点（O-01）：海外（北京以西）当地这一天里已过了北京明天的交节时刻：那以后的时辰按下个月看（时冲月建、立春冲太岁按新的）；
   // 日子（宜忌、建除）仍按北京日期
@@ -415,7 +416,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
     const suiHit = postN ? (chong(h, nextSui) ? nextSui : '') : post && chong(h, suiZhi) ? suiZhi : pre && chong(h, oldSui) ? oldSui : '';
     if (postN) notes.push(`交节后：${h}时${(2 * i - 1) * 60 < ln ? '有一部分' : ''}在当地这天 ${Math.floor(ln / 60)}:${String(ln % 60).padStart(2, '0')}（北京时间次日）交${jn!.name}以后，按下个月（${nextMonth}月）`);
     const chongSui = !!suiHit;
-    if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${jie!.clock}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
+    if (pre) notes.push(`交节注意：${h}时${post ? '有一部分' : ''}在${clockGap(jie!.clock)}交${jie!.name}之前，仍属上个月（${oldMonth}月）`);
     if (chongYue) zb.push('冲月建');
     if (chongSui && big) zb.push('冲太岁');
     // 破、冲月建、大事冲太岁：宗镜作大凶
@@ -538,7 +539,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }
     // 交节前按上个月这天不宜（O-01）
-    if (pre && oldBad) bad.push(`交节前：${jie!.clock}才交${jie!.name}，这之前按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${((m) => (m.length ? `（${m.slice(0, 2).join('、')}）` : ''))(oldDay!.more.filter((x, i, a) => !a.some((y, j) => j !== i && y.includes(`（${x}）`))) /* 「月破（破日）」已含「破日」，不再并列 */)}`);
+    if (pre && oldBad) bad.push(`交节前：${clockGap(jie!.clock)}才交${jie!.name}，这之前按上个月算这天${oldDay!.tier === '大凶' ? '很不宜' : '不宜'}${((m) => (m.length ? `（${m.slice(0, 2).join('、')}）` : ''))(oldDay!.more.filter((x, i, a) => !a.some((y, j) => j !== i && y.includes(`（${x}）`))) /* 「月破（破日）」已含「破日」，不再并列 */)}`);
     // 1.29.0（D-0025 第 9 点，R-YXJ-1S0-009）：按事另忌的时辰判凶（日子等级不变）：动土破土忌庚时（地兵）、上梁入殓忌丙时（天兵）、开业忌壬癸时（截路）、谢土忌天狗下食时；
     // 第 12 点：安葬填了过世的人与坟的坐向，天罡四杀时判凶
     const b5 = event ? b050Hour(ui ?? event, gan, zhi, i) ?? tiangangHour(event, zhu, h) ?? zaoZangHour(event, zhu, f, i, ui) : null; // 1.32.0（D-0028 Q06、Q34）
@@ -693,7 +694,7 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
         big ? '。这是大事，冲太岁的时辰不用' : '',
         xz ? `。冲家里人生肖${zz?.shan ? '或房子朝向' : ''}的时辰不用；和你家相合、逢禄逢贵人的时辰更好` : '',
         event === 'jiaqu' && couple ? `。冲${couple.bride && couple.groom ? '新郎或新娘' : couple.groom ? '新郎（不知道新娘的生肖，只按新郎看）' : '新娘（不知道新郎的生肖，只按新娘看）'}生肖的时辰不用，和新人生肖相刑、相破、相害的不推荐` : '',
-        jie ? `。这天${jie.clock}交${jie.name}，交节前的时辰还算上个月` : '',
+        jie ? `。这天${clockGap(jie.clock)}交${jie.name}，交节前的时辰还算上个月` : '',
         '。一个时辰好坏不代表一整天。',
       ].join('');
   return { hours, sections, note, ...(xz ? { xz } : {}) };

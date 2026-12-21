@@ -11,12 +11,13 @@ const dictionary = /\/eventSearch-.*\.js$/;
 async function test(engine) {
   const browser = await engine.launch();
   try {
-    for (const net of ['4g', '3g', '2g', 'slow-2g', 'saveData']) {
+    for (const mode of ['4g', '3g', '2g', 'slow-2g', 'saveData', '4g-file']) {
+      const net = mode === '4g-file' ? '4g' : mode;
       const p = await browser.newPage(options);
       const requests = [];
       p.on('request', r => requests.push(new URL(r.url()).pathname));
       await p.addInitScript(type => Object.defineProperty(navigator, 'connection', {
-        configurable: true, value: { saveData: type === 'saveData', effectiveType: type },
+        configurable: true, value: { saveData: type === 'saveData', effectiveType: type, downlink: /2g$/.test(type) ? 0.08 : 2 },
       }), net);
       // 有意暂扣今天的公开日签，在首屏还没准备好时不准预取选日脚本或下一个月。
       let release;
@@ -28,18 +29,26 @@ async function test(engine) {
       await p.goto(base + '#/today?d=2027-01-05', { waitUntil: 'domcontentloaded' });
       await p.locator('.today-page').first().waitFor();
       try {
+        // 缺入口月历的构建仍保留原有的单次静态月历读取和预取断言。
+        if (mode === '4g-file') await p.evaluate(() => { delete window.__huangliInitialMonths; });
         assert(requests.some(u => u.endsWith('/2027-01-05.json')));
         assert(!requests.some(u => pick.test(u) || month.test(u)), '日签未到，选日预取不得抢带宽');
       } finally {
         release();
       }
       await p.locator('.today-hours').first().waitFor();
+      // 日签已到，结束测试拦截。让后续月历走浏览器原生网络，避免 WebKit 拦截暂停触发超时回退。
+      await p.unroute('**/daily/*/2027-01-05.json');
       await p.waitForTimeout(1250);
       const count = re => requests.filter(u => re.test(u)).length;
       const warm = net === '4g' || net === '3g';
+      const inline = await p.evaluate(() => {
+        const now = new Date();
+        return !!window.__huangliInitialMonths?.[now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0')];
+      });
       assert.equal(count(pick), Number(warm), net);
-      assert.equal(count(month), Number(warm), net);
-      assert.equal(count(detail), Number(net === '4g'), '仅普通网络提前准备详情');
+      assert.equal(count(month), Number(warm && !inline), mode);
+      assert.equal(count(detail), 0, '访客普通月历不预取专项详情');
       if (net !== '4g') {
         assert.equal(count(/\/api\/almanac\/(day|ziliao)$/), 0, '慢网不抢取邻近日签和时辰');
         assert.equal(count(/\/DianjiView-.*\.js$/), 0, '慢网不抢取典籍');
@@ -47,12 +56,13 @@ async function test(engine) {
       await p.locator('a[href="#/pick"]:visible').last().click();
       await p.locator('.alm-cell[aria-current="date"]').waitFor();
       assert.equal(count(pick), 1);
-      assert.equal(count(month), 1);
+      assert.equal(count(month), Number(!inline), mode);
       await p.locator('.alm-side .alm-basis').first().waitFor();
-      assert.equal(count(detail), 1, '切页后复用详情模块');
+      await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+      assert.equal(count(detail), 0, '普通月历宜忌和复制不依赖专项详情');
       assert.equal(count(dictionary), 0);
       await p.close();
-      console.log(engine.name(), net, '首屏后预取、进入去重通过');
+      console.log(engine.name(), mode, '首屏后预取、进入去重通过', count(month));
     }
     for (const fail of [false, true]) {
       const p = await browser.newPage(options);

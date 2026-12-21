@@ -100,9 +100,10 @@ describe('B 说法与显示（不改等级）', () => {
   });
   it('7 免费丧事预告：最近能用前更早的日子说清为什么排后（换资料：出殡 2027-01）', () => {
     // 1.34.0（D-0031）：2026-12-18 叠了说忌的旧书讲究掉出可用，2026-12 没有排后的日子了；换 2027-01（1/11 寅日排在 1/17 后）
+    // D-0037 Q4 C（x20-B2）：1/11 寅日是上吉，后面不逢俗忌的只有「平」（1/17）——俗忌只同级排后，1/11 照排第一
     const t = teaserOf('2027-01', 'anzang', undefined, '2026-12-13');
-    expect(t.best!.date).toBe('2027-01-17');
-    expect(t.best!.before).toEqual([{ date: '2027-01-11', why: '寅日（老口诀说这天不宜祭拜）' }]);
+    expect(t.best!.date).toBe('2027-01-11');
+    expect(t.best!.before).toBeUndefined();
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
     expect(pickSource).toContain('teaserData.best.before?.length');
@@ -123,7 +124,7 @@ describe('B 说法与显示（不改等级）', () => {
     const c = shareText(build('chuling', '2026-12-22'));
     // D-0029：天贼日可制、只提醒，不进分享文字；冒号规则见 round6-fx
     expect(c).not.toContain('天贼日');
-    expect(c).toMatch(/另有 \d+ 条/);
+    expect(c).not.toMatch(/另有 \d+ 条/); // 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条旧俗讲究」（原断言要有）
     expect(c).not.toContain('《剋择讲义》，');
   });
   it('11 当天回避不带校勘话；全部丧葬 b050 输出没有圈点、校勘字眼', () => {
@@ -169,7 +170,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(plainLine('安门周堂值「债木」：《剋择讲义》《永吉通书》（债不星日）均忌安门；专项按《玉匣记》门光星，只作提醒')).toBe('安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变');
   });
   it('15 页脚、客户单依据、说明把《剋择讲义》算进去（八部）', () => {
-    expect(pickSource).toContain('每件事再查《剋择讲义》的大忌、俗忌');
+    expect(pickSource).toContain('再加《剋择讲义》（查每件事的大忌、俗忌），共八部古书综合来看'); // 第九轮 X11（v13-T5）
     expect(src('src/ui/ProView.tsx')).toContain('《历学会通》《剋择讲义》八部古书综合');
     expect(RANK_RULE[0]).toMatch(/^综合八部古书来看/);
     expect(src('src/domain/pro.ts')).not.toMatch(/七部古书合看；|七部古书合看（/);

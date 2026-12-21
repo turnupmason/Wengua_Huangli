@@ -7,7 +7,7 @@ const base = new URL(process.argv[2]);
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本地测试');
 const html = readFileSync('dist/index.html', 'utf8');
 const months = JSON.parse(/window.__huangliMonthFiles = (\{[^;]+\});/.exec(html)[1]);
-const month = Object.keys(months).sort()[3];
+const month = Object.keys(months).sort()[4]; // 使用入口内置两个月之后的第一个月，确实覆盖独立文件和接口回退。
 const day = month + '-15';
 const date = /var range = '([0-9-]+),/.exec(html)[1];
 

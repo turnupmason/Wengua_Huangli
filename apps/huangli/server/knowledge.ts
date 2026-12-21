@@ -201,6 +201,9 @@ export async function search(
   // 诅咒、厌胜一类的段落：搜的不是这类词就不列（第五轮 J-14 k23：搜「七七」搜出「使对方病、疯或死」）
   const DARK = /诅咒|咒[人死]|针扎|厌胜|魇|使对方/;
   const wantDark = DARK.test(q);
+  // 第九轮 T8（w5-T3）：搜「满月」「百日」多半是问宝宝，讲小孩的句子排在讲月相的前面
+  const baby = /满月|滿月|百日|弥月|彌月/.test(q);
+  const BABY = /小儿|小兒|婴|嬰|胎|宝宝|寶寶|孩|剃|酒|弥月|彌月|生子|产|產|出生/;
   // 先收齐命中再排：白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
   const all: { hit: (typeof out.hits)[number]; rank: number }[] = [];
   for (const f of built0.index.fields)
@@ -223,7 +226,7 @@ export async function search(
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
-            rank: DARK.test(line) ? 2 : table ? 1 : 0,
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });

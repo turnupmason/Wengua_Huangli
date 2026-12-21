@@ -205,6 +205,7 @@ ${keep(tails(body))}
 <p>问卦•黄历由 Wengua Labs 出品。传统择日是民俗文化，仅供参考。</p>
 <p>${keep(`<a href="/huangli/">产品介绍</a> · <a href="${BASE}/">按事看吉日</a>`)} · <a href="/support#almanac">帮助</a> · <a href="/privacy">隐私</a> · <a href="/terms">条款</a></p>
 </div></footer>
+<script async src="/huangli/app/pick-intent.js"></script>
 </body>
 </html>
 `;

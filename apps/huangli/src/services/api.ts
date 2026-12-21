@@ -7,6 +7,7 @@
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
 import { backgroundDelay } from './startup';
+import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '../domain/holidayTables';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
@@ -30,12 +31,23 @@ export function setTokenProvider(p: () => Promise<string | null>) {
 export const currentToken = () => tokenProvider();
 
 const cache = new Map<string, Promise<unknown>>();
+// 日签和月历在同一规则下不变。同步读取复用请求已校验的结果，
+// 避免切页时重新解析整份本地缓存。换地区、淘汰、失败都跟随原请求失效。
+const publicResults = new WeakMap<Promise<unknown>, unknown>();
+function readyPublic<T>(key: string): T | undefined {
+  const request = cache.get(key);
+  return request ? publicResults.get(request) as T | undefined : undefined;
+}
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;
   if (!p) {
-    p = load();
-    // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
-    p.catch(() => { if (cache.get(key) === p) cache.delete(key); });
+    const request = p = load();
+    request.then(value => {
+      if (key.startsWith('day:') || key.startsWith('month:')) publicResults.set(request, value);
+    }, () => {
+      // 旧请求可能在切换办事地清缓存后才失败，不能误删同一键的新请求。
+      if (cache.get(key) === request) cache.delete(key);
+    });
     cache.set(key, p);
     if (cache.size > 400) cache.delete(cache.keys().next().value!);
   }
@@ -99,8 +111,8 @@ async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise
 
 // 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
 // once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
-async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+async function readCalendar<T>(path: string, init: RequestInit, alreadyTried = false): Promise<T> {
+  for (let attempt = alreadyTried ? 1 : 0; ; attempt++) {
     let httpError = false;
     const read = async (signal: AbortSignal) => {
       const res = await fetch(apiBase() + path, {
@@ -123,7 +135,7 @@ async function readCalendar<T>(path: string, init: RequestInit): Promise<T> {
 }
 
 async function getJSON<T>(path: string, auth?: string | null, priority?: RequestPriority): Promise<T> {
-  if (!auth && (path.startsWith('/api/almanac/day?') || path.startsWith('/api/almanac/ziliao?'))) {
+  if (!auth && path.startsWith('/api/almanac/ziliao?')) {
     return readCalendar<T>(path, { priority });
   }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
@@ -141,7 +153,8 @@ const ZILIAO_V = 14; // 11：加纳音、吉神凶神、节俗（第三轮 H-05�
 const ZILIAO_KEY = `huangli.ziliao.v${ZILIAO_V}`;
 function kept<T>(key: string): Record<string, T> {
   try {
-    return JSON.parse(localStorage.getItem(key) || '{}') as Record<string, T>;
+    const data = JSON.parse(localStorage.getItem(key) || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   } catch {
     return {};
   }
@@ -161,7 +174,7 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
+  return readyPublic<AlmanacLeafData>(`day:${date}`) ?? storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
 }
 
 const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
@@ -209,9 +222,14 @@ function forRegion(x: PublicDay | null, zone: string | null, offset: number) {
   const r = { ...x, ...patch };
   return validRegion(r, x.date) ? r : null;
 }
-export function peekHoliday(date: string, region: string) {
+export function peekHoliday(date: string, region: HolidayRegion) {
   const line = peekDay(date)?.holidays?.[region];
-  return typeof line === 'string' ? line : undefined;
+  if (typeof line === 'string') return line;
+  // 今日与月历共享已公布的安排。仅未公布且需要农历推算时，才让今日页取完整计算库。
+  // 空串表示已核对、这天没有假日。undefined 表示还需查询。
+  if ((region === 'cn' || region === 'hk') && isGuessYear(Number(date.slice(0, 4)), region)) return undefined;
+  const h = publishedHoliday(date, region);
+  return h ? holidayLine(h, region) : '';
 }
 export function peekTerms(date: string) {
   const t = peekDay(date)?.terms;
@@ -226,7 +244,11 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
     const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
-    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date ? data : await getJSON<AlmanacLeafData>(path, null, priority);
+    // 入口预取过单日宜忌（精简文件或接口）时，只补一次。今日的完整快照仍按原逻辑回退。
+    const triedDay = !!early && !early.snapshot;
+    if (triedDay && firstDay === early) firstDay = undefined;
+    const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
+      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -315,7 +337,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string; sj?: string; soon?: number }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string) => {
@@ -430,6 +452,7 @@ const MONTH_KEY = 'huangli.month.v1';
 type PublicMonth = { month: string; rules: string; cells: AlmanacCellData[] };
 const monthBoot = () => globalThis as {
   __huangliMonthFiles?: Record<string, string>;
+  __huangliInitialMonths?: Record<string, PublicMonth>;
   __huangliMonth?: { month: string; data: Promise<PublicMonth | null>; value?: PublicMonth | null };
 };
 
@@ -448,13 +471,19 @@ function checkedCells(month: string, cells: AlmanacCellData[] | undefined) {
 function readPublicMonth(month: string, result?: PublicMonth | null) {
   return result?.rules === RULESET_TAG && result.month === month ? checkedCells(month, result.cells) : null;
 }
+// 入口自带的日期格和独立月历文件共用规则、日期和完整性校验。过期或残缺仍走常规读取。
+function initialMonth(month: string) {
+  return readPublicMonth(month, monthBoot().__huangliInitialMonths?.[month]);
+}
 function storedMonth(month: string) {
   return checkedCells(month, kept<AlmanacCellData[]>(MONTH_KEY)?.[ruleKey(month)]);
 }
 /** 只读已到达且校验通过的当月数据，避免首帧空格和翻月时短暂显示旧月。 */
 export function peekMonth(month: string) {
+  const ready = readyPublic<AlmanacCellData[]>(`month:${month}`);
+  if (ready) return ready;
   const early = monthBoot().__huangliMonth;
-  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? storedMonth(month);
+  return (early?.month === month ? readPublicMonth(month, early.value) : null) ?? initialMonth(month) ?? storedMonth(month);
 }
 async function publicMonth(month: string) {
   const boot = monthBoot();
@@ -500,7 +529,7 @@ async function monthFromServer(month: string) {
 }
 export const fetchMonth = (month: string) =>
   once(`month:${month}`, async () => {
-    const hit = storedMonth(month);
+    const hit = initialMonth(month) ?? storedMonth(month);
     if (hit) return hit;
     const cells = await publicMonth(month) ?? await monthFromServer(month);
     keep(MONTH_KEY, ruleKey(month), cells, 6);
@@ -534,17 +563,25 @@ async function postFree<T>(path: string, body: object): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function post<T>(body: object): Promise<T> {
-  const auth = await tokenProvider();
-  const res = await fetchAgain(`${apiBase()}/api/almanac`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 401) throw new AlmanacLocked('sign-in');
-  if (res.status === 403) throw new AlmanacLocked('member');
-  if (!res.ok) throw await failOf(res);
-  return (await res.json()) as T;
+async function post<T>(body: { kind: string; [key: string]: unknown }): Promise<T> {
+  const read = async (signal?: AbortSignal) => {
+    const auth = await tokenProvider();
+    if (signal?.aborted) throw new Error('calendar timeout');
+    const res = await fetchAgain(`${apiBase()}/api/almanac`, {
+      method: 'POST', ...(signal ? { signal } : {}),
+      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+      body: JSON.stringify(body),
+    });
+    if (res.status === 401) throw new AlmanacLocked('sign-in');
+    if (res.status === 403) throw new AlmanacLocked('member');
+    if (!res.ok) throw await failOf(res);
+    return (await res.json()) as T;
+  };
+  // 会员选日的共享查询也要覆盖取令牌、响应头和 JSON 正文；超时后 once 会释放相同查询。
+  // 年表计算较慢，留更长时间；分享签名和其他工具保持原有请求策略。
+  if (body.kind === 'year') return boundedRead(20000, read);
+  if (['event', 'basis', 'leaf'].includes(body.kind)) return boundedRead(15000, read);
+  return read();
 }
 
 

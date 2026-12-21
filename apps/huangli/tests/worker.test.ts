@@ -1,9 +1,26 @@
+// @vitest-environment node
+
 import worker from '../worker/index';
 import { resetKnowledgeIndex } from '../server/knowledge';
 
 const env = { ASSETS: { fetch: async () => new Response('page') }, SUPABASE_URL: '', SUPABASE_ANON_KEY: '', ALLOWED_ORIGINS: 'https://wengualabs.com' };
 
 describe('Worker', () => {
+  it('显式 index.html 在黄历应用内读入口，保留参数、请求方法和响应头', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const assets = { fetch: async (input: Request | string) => {
+        const r = new Request(input);
+        expect(r.url).toBe('https://x/?lang=zh-Hant');
+        expect(r.method).toBe(method);
+        return new Response(method === 'HEAD' ? null : 'app', { headers: { Link: '<./assets/main.js>; rel=preload' } });
+      } };
+      const res = await worker.fetch(new Request('https://x/index.html?lang=zh-Hant', { method }), { ...env, ASSETS: assets });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Location')).toBeNull();
+      expect(res.headers.get('Link')).toContain('preload');
+      expect(await res.text()).toBe(method === 'HEAD' ? '' : 'app');
+    }
+  });
   it('serves the free day leaf and treats everyone as free without accounts', async () => {
     const day = await worker.fetch(new Request('https://x/api/almanac/day?d=2026-12-06'), env);
     expect(day.status).toBe(200);

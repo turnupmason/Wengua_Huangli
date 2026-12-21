@@ -6,13 +6,13 @@
 import { Fragment } from 'react';
 import { tidy } from '../../tidy';
 import { More, Tag } from '../answer';
-import { mlJian, mlPlain, mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
+import { mlJian, mlPlainCut, mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
 
 /** 一条梦象：标题、书上的吉凶、白话在前、原文在后（原文用书上的标点），书里附的梦例收起。 */
 /** 推算 C1：白话里的校勘话去掉后，原文行注一句（原文字不改）。 */
 const CUT_NOTE = '；原文有缺字、存疑字，白话里从略';
 function MlItem({ e }: { e: MenglinEntry }) {
-  const bh = mlPlain(e.bh);
+  const bh = mlPlainCut(e.bh);
   return (
     <li className={e.jx === '吉' ? 'is-ji' : e.jx === '凶' ? 'is-xiong' : undefined}>
       {/* 设计复审 g4-42：「贞吉　否凶」两句判语原挤在一个标签里，按全角空格拆成两个 */}
@@ -26,7 +26,7 @@ function MlItem({ e }: { e: MenglinEntry }) {
         <details className="dj-about">
           <summary>{tidy(`书里附的梦例（${e.li.length} 则）`)}</summary>
           {e.li.map((l, i) => {
-            const lb = mlPlain(l.bh);
+            const lb = mlPlainCut(l.bh);
             return (
               <div key={i} className="dj-li">
                 {lb.text && <p>{tidy(lb.text)}</p>}
@@ -41,11 +41,12 @@ function MlItem({ e }: { e: MenglinEntry }) {
 }
 
 /** 最贴近的几条，直接摊开。 */
-export function MlTop({ hits }: { hits: MenglinEntry[] }) {
+/** loose：没有一条说的情形和梦对得上（第九轮回归 v13-B1），照直说只沾到字。 */
+export function MlTop({ hits, loose = false }: { hits: MenglinEntry[]; loose?: boolean }) {
   if (!hits.length) return null;
   return (
     <section className="pro-card dj-ml">
-      <h3>{tidy('《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
+      <h3>{tidy(loose ? '《梦林玄解》没有说到这个情形，只沾到梦里字的几条' : '《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
       <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} />)}</ul>
     </section>
   );
@@ -89,7 +90,7 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
       <p>{tidy('《梦林玄解》最后五卷「梦徵」，把史书、笔记里记下的梦和后来的事按类收在一起。')}</p>
       <ul className="dj-cards">
         {hits.map((z) => {
-          const zb = mlPlain(z.bh);
+          const zb = mlPlainCut(z.bh);
           return (
             <li key={z.id}>
               <b>{tidy(mlJian(z.t))}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
@@ -107,7 +108,7 @@ function MlText({ list }: { list: MenglinText[] }) {
   return (
     <>
       {list.map((x) => {
-        const xb = mlPlain(x.bh);
+        const xb = mlPlainCut(x.bh);
         return (
           <div key={x.id} className="dj-mltext">
             <h4>{tidy(mlJian(x.t))}</h4>
@@ -143,8 +144,8 @@ export function MlZhunAsk({ check, on, setOn, stop }: { check: MenglinCheck[]; o
   const verdict = zhunVerdict(picked);
   return (
     <div className="dj-zhun pro-wide">
-      <p className="dj-zhun-h"><b>{tidy('先看这个梦要不要解')}</b></p>
-      <p>{tidy('《梦林玄解》说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选；都没有就不用勾。')}</p>
+      {/* 第九轮回归（ios17-8）：标题并进说明一段，首屏露出第一个勾选 */}
+      <p className="dj-zhun-h"><b>先看这个梦要不要解：</b>{tidy('《梦林玄解》说，不是每个梦都要占。做这个梦时有下面哪种情形？可以多选；都没有就不用勾。')}</p>
       <ul className="dj-zhun-q">
         {check.map((c, i) => (
           <li key={i}>

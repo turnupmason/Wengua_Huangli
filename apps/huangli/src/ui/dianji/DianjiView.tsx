@@ -27,7 +27,7 @@ import '../../dianji.css';
 import './tuisuan.css';
 import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式改动（不动 src/dianji.css，别的会话在改）
 
-const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
+const Tools = lazyRetry(() => import('./Tools').then((m) => m.default), '推算工具');
 
 /** 推算首页分组（2026-12-15 工具多了按用途分）。 */
 export const TOOL_GROUPS = [
@@ -53,7 +53,7 @@ export const TOOLS = [
   { id: 'chuxing', group: 'ri', label: '出行看日子', text: '看这天出门好不好、往哪边走顺、几点出发好', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '看接亲那天新娘上下车朝哪边、婚床怎么摆', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
   { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '看学生书桌放哪边好、哪些日子和时辰有好兆头', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
-  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按《宿曜经》看你的本命星宿、某天宜忌、两人合不合', books: ['《宿曜经》', '《选择》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按《宿曜经》看你的本命星宿、某天宜忌、两人合不合', books: ['《宿曜经》', '《选择》（古今图书集成本）'] },
   { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '看灶口朝哪边、灶放在哪一方好，哪些日子要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
   { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房动土前，看今年房子哪一方能动、哪一方不宜', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
@@ -123,7 +123,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜书里的字词，如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );
@@ -602,7 +602,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(h.heading)}</small>}
                           {h.rows > 1 ? (
-                            <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，点开看整张表</span>
+                            <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，看整张表</span>
                           ) : (
                             <span>{tidy(mark(h.text))}</span>
                           )}
@@ -625,22 +625,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
 /** 工具页顶上的介绍卡：用途一句常显；怎么用、得到什么常显；结果里的词点开看。没写介绍的退回原来的一段说明。 */
 function ToolIntroCard({ id, text, books }: { id: string; text: string; books: readonly string[] }) {
   const it = INTROS[id];
-  // 第一次打开这一项：「怎么用、能得到什么」展开；以后默认收起，点开再看（手机上介绍卡不占满一屏）
-  const key = `huangli.intro.${id}`;
-  const [first] = useState(() => {
-    try {
-      return localStorage.getItem(key) !== '1';
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, '1');
-    } catch {
-      /* 隐私模式存不了：每次都展开 */
-    }
-  }, [key]);
+  // 第九轮 T7（ios17-8）：「怎么用、能得到什么」一律默认收起（原来第一次打开这一项展开，iOS 上每次都是第一次，首屏看不到输入框）
   if (!it)
     return (
       <details>
@@ -652,7 +637,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
   return (
     <section className="dj-tintro" aria-label="这一项怎么用">
       <p className="dj-tintro-use">{tidy(it.use)}</p>
-      <details className="dj-tintro-more" open={first}>
+      <details className="dj-tintro-more">
       <summary>{tidy("怎么用、能得到什么")}</summary>
       <div className="dj-tintro-cols">
         <div>
@@ -664,16 +649,20 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
           <ul>{it.get.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
         </div>
       </div>
+      {/* 第九轮回归（ios17-8）：「结果里的词」并进同一个折叠，说明与出处挪到页底（ToolFoot），首屏露出第一个输入框 */}
+      {it.read.length > 0 && <>
+        <h2 className="dj-tintro-h">{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</h2>
+        <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
+      </>}
       </details>
-      {it.read.length > 0 && (
-        <details className="dj-tintro-read">
-          <summary>{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</summary>
-          <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
-        </details>
-      )}
-      <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>
     </section>
   );
+}
+/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。 */
+function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
+  const it = INTROS[id];
+  if (!it) return null;
+  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>;
 }
 
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
@@ -705,6 +694,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
         </Suspense>
       </Gate>
+      <ToolFoot id={t.id} books={t.books} />
     </div>
   );
 }

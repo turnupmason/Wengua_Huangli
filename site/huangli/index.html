@@ -30,8 +30,8 @@
    按钮与选中一律墨色；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-564c56238c.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-3349385ef9.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-b17e91bdb7.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-3e7fa58d1f.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -126,7 +126,7 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .free { margin: 12px 0 0; font: var(--t1)/1.7 var(--sans); color: var(--mo-3); }
 .sample { hanging-punctuation: none; --inset: clamp(14px, 2.4vw, 30px); margin: 0; background: var(--card); border: 1px solid var(--rule-2); border-radius: 16px; box-shadow: 0 22px 50px -28px #231b0d52, 0 2px 5px #231b0d0a; }
 .sample figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #faf5e7; background: #20352f; border-radius: 15px 15px 0 0; padding: 10px var(--inset); font: 500 14px/1.5 var(--sans); }
-.sample figcaption > span:first-child { font-family: var(--song); letter-spacing: .08em; color: #ecd4a3; }
+.sample figcaption > span:first-child { font-family: var(--song); letter-spacing: .08em; color: #ecd4a3; } /* 第九轮 U5（v3-T5）：只管直接子元素；段尾不断行的 span.kt 也是 span:first-child，原来把「人资料」染成金色宋体 */
 .sample-day { display: flex; align-items: center; justify-content: center; gap: 5%; padding: 18px 8px; }
 .sample-day time { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sample-day time span { font: 500 15px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
@@ -584,7 +584,7 @@ section.sec.alt { background: var(--card); }
       <div class="results" aria-live="polite" aria-atomic="true">
         <div class="verdict" id="move">
           <p><b>上吉</b>搬家入宅</p>
-          <p>三部书说宜，没有书说忌，所以是上吉；另有三条老讲究说这天不宜搬家，同样上吉的日子里排在后面。</p>
+          <p>三部书说宜，没有书说忌，所以是上吉。另有三条民间老讲究（不是书上的宜忌，不改等级）说这天不宜搬家，所以在同样上吉的日子里排在后面。</p>
           <a href="/huangli/app/#/pick?e=banjia&amp;m=2027-01&amp;d=2027-01-23">查看 1&nbsp;月 23&nbsp;日的搬家日历 ›</a>
         </div>
         <div class="verdict" id="travel" hidden>
@@ -734,7 +734,7 @@ section.sec.alt { background: var(--card); }
   <div class="wrap">
     <h2 class="sec"><span class="nw">起名、合婚、看方位</span><span class="nw">等 20&nbsp;项推算</span></h2>
     <p class="lead">在「推算」里，按古书的方法替你推一遍。每项结果先用一句白话告诉你结论，再说可以怎么做；各部古书的原话和出处，想看再展开。</p>
-    <span class="tag">每项可免费试 1&nbsp;次，解梦每天免费 1&nbsp;次</span>
+    <span class="tag">每项可免费试 1&nbsp;次（做七排期 2&nbsp;次），解梦每天免费 1&nbsp;次</span>
     <div class="tools-in">
       <div class="tool-groups">
         <details class="tool-group" data-mfold open>
@@ -902,7 +902,7 @@ section.sec.alt { background: var(--card); }
             <li>给择日师的日课附坐山资料，照录《永吉通书》《剋择讲义》的原表。</li>
           </ul>
           <h4>填了「我家」以后</h4>
-          <p>照古书的做法，一般只看家长的出生年，不看完整八字；满月酒、剃胎头等宝宝的事，看宝宝的出生年。和主事那位出生年正冲的日子不用（动土、修造这类以房子为主的事降一等），冲到其他家人（配偶、孩子、长辈、合伙人）只提醒、不降等；和出生年相合的日子可能升一等，具体还要看所办的事和当天的其他条件。动土、修造、搬家还看房子的朝向，冲到朝向的日子降等或不用。推荐时辰会避开和当月、当年相冲的时辰。</p>
+          <p>照古书的做法，一般只看家长的出生年，不看完整八字；满月酒、剃胎头等宝宝的事，看宝宝的出生年。和主事那位出生年正冲的日子不用（动土、修造这类以房子为主的事降一等），冲到其他家人（配偶、孩子、长辈、合伙人）只提醒、不降等；这天如果是主事那位出生年的「空亡」日（古书说办事容易落空），一般降一等；和出生年相合的日子可能升一等，具体还要看所办的事和当天的其他条件。动土、修造、搬家还看房子的朝向，冲到朝向的日子降等或不用。推荐时辰会避开和当月、当年相冲的时辰。</p>
           <h4>117&nbsp;件事怎么数</h4>
           <p>「选日子」里能选的事共 117&nbsp;件，分 13&nbsp;类，「常用」一栏不另算。剃胎头、满月酒、百日宴、室内装修、入殓、出殡（移柩）、拾骨、立碑、安灵、修生基、烧灵屋、安灵屋、附葬祖坟、修方、裁寿衣各算一件；古书里有、现在少有人办的教牛、穿牛鼻、教马驹、作羊栈不在选单里，不算在内。</p>
           <h4>历法</h4>
@@ -943,8 +943,8 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历办说为么内价开单场给择师帮数书选费时预无录会员据业间个资农腊没条讲这叠远两协纪张样从记里后显诹览鳌头枢学义复计综并对离准当见来几点过网络写冲岁询结节气还订双动带详属龙旧进门筛荐类页与装墙铺顶营签约车户宝满请亲厂长试应发烫殡愿庙宫观扫坟论处话参范围项软纸词买针诉梦输笔画读边摆报儿关别适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财虑余绍课较检换仅实际额银组织体暂规则断语职馆连档谨变横竖红电图级设备机导专题吗传统广闻讯标术释听谁态栏着补于殓灵斩启攒寿丧妇钉医称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
-var FF = '問黃曆辦說為麼內價開單場給擇師幫數書選費時預無錄會員據業間個資農臘沒條講這疊遠兩協紀張樣從記裡後顯諏覽鰲頭樞學義復計綜並對離準當見來幾點過網絡寫沖歲詢結節氣還訂雙動帶詳屬龍舊進門篩薦類頁與裝牆鋪頂營簽約車戶寶滿請親廠長試應發燙殯願廟宮觀掃墳論處話參範圍項軟紙詞買針訴夢輸筆畫讀邊擺報兒關別適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財慮餘紹課較檢換僅實際額銀組織體暫規則斷語職館連檔謹變橫豎紅電圖級設備機導專題嗎傳統廣聞訊標術釋聽誰態欄著補於殮靈斬啟攢壽喪婦釘醫稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
+var FJ = '问黄历办说为么内价开单场给择师帮数书选费时预无录会员据业间个资农腊没条讲级这样里后远两协纪张从记显诹览鳌头枢学义复计综并对离准当见来几点过网络写冲岁询结节气还订双动带详属龙进门筛荐类页与装墙铺顶营签约车户满项宝请亲厂长试应发烫殡愿庙宫观扫坟论处话参范围软纸词买针诉梦输笔画读边摆报儿关别适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财虑余绍课较检换仅实际额银组织体暂规则断语职丧馆连档谨变横竖红电图设备机导专题吗传统广闻讯标术释听谁态栏着补于殓灵斩启攒寿妇钉旧医称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
+var FF = '問黃曆辦說為麼內價開單場給擇師幫數書選費時預無錄會員據業間個資農臘沒條講級這樣裡後遠兩協紀張從記顯諏覽鰲頭樞學義復計綜並對離準當見來幾點過網絡寫沖歲詢結節氣還訂雙動帶詳屬龍進門篩薦類頁與裝牆鋪頂營簽約車戶滿項寶請親廠長試應發燙殯願廟宮觀掃墳論處話參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關別適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財慮餘紹課較檢換僅實際額銀組織體暫規則斷語職喪館連檔謹變橫豎紅電圖設備機導專題嗎傳統廣聞訊標術釋聽誰態欄著補於殮靈斬啟攢壽婦釘舊醫稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
 var FW = '登录 登入 腊月 十二月 复核 複核 周四 週四 周日 週日 周六 週六 理发 理髮 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1145,6 +1145,7 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符）。父元素是 flex/grid 时跳过（span 会变成单独一项被推开，如折叠标题「这是算命　软件吗」） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var pd=getComputedStyle(l.parentNode).display;if(/flex|grid/.test(pd))return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;if(/flex|grid/.test(getComputedStyle(l.parentNode).display))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
+<script async src="/huangli/app/pick-intent.js"></script>
 </body>
 </html>

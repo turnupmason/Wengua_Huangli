@@ -100,10 +100,30 @@ describe('选日子（F-09、F-10）', () => {
     member = true;
     seed([]);
     localStorage.setItem('huangli.fen', JSON.stringify('子'));
+    const originalFetch = globalThis.fetch;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    let first = true;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (first && init?.body && JSON.parse(String(init.body)).kind === 'year') {
+        first = false;
+        await gate;
+        return new Response(null, { status: 503 });
+      }
+      return originalFetch(url, init);
+    });
     const route: PickRoute = { event: 'anzang' as EventId, month: '2026-12', date: null, bride: '', groom: '' };
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
+    await waitFor(() => expect(r.container.textContent).toContain('正在查后续日期'), { timeout: 20000 });
+    expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
+    release();
+    const retry = await r.findByText('后续日期查询失败。', { exact: false });
+    expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
+    fireEvent.click(retry.querySelector('button')!);
     await waitFor(() => expect(r.container.textContent ?? '').toMatch(/丧事不能久等/), { timeout: 20000 });
+    expect(r.container.textContent).toContain('往后 12 个月也没有合适的日子');
     const s = r.container.querySelector('.alm-teaser-sang')!;
+    expect(s.textContent).toContain('选好日子后');
     expect(s.textContent).toMatch(/^丧事不能久等：.*请和师傅商量。$/);
     expect(r.container.textContent).not.toMatch(/。丧事不能久等/);
   });

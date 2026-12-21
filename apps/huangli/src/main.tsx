@@ -21,7 +21,7 @@ afterFirstView(() => {
   };
   requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
 });
-startAccounts();
+startAccounts(import.meta.env.MODE === 'site');
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
 const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符
@@ -48,7 +48,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       if (!sw || sw === sent) return;
       sent = sw;
       afterFirstView(() => {
-        const delay = backgroundDelay(0);
+        // 先让出刚能切页的一小段时间给选日模块和用户点击。
+        const delay = backgroundDelay(1200);
         if (delay === null) return;
         const queue = () => idle(() => { if (sw === sent) sw.postMessage('rest'); }, { timeout: 3000 });
         if (delay) window.setTimeout(queue, delay);

@@ -69,7 +69,7 @@ describe('P2 x9：宝宝日课满月酒同选日子（从满月起按远近，�
     const ds = [dayOf('2027-08-10', '次吉', ghost), dayOf('2027-08-13', '上吉', ghost), dayOf('2027-09-03', '次吉')];
     expect(nearOrder(ds, false, false)[0].date).toBe('2027-08-10');
     expect(nearOrder(ds)[0].date).toBe('2027-09-03');
-    expect(nearOrder(ds)[0].date).toBe(nearFirst(ds)[0].date);
+    expect(nearOrder(ds)[0].date).toBe(nearFirst(ds, undefined, false)[0].date); // D-0037 Q4：丧事（默认）俗忌只让给一样好的；按前一件挑的照旧一档里让
   });
 });
 
@@ -99,10 +99,10 @@ describe('P4 k7、x12、k10：装修入伙的工期', () => {
   it('填了工期：入宅、安床从装完以后挑；没填照旧只排在开工之后', () => {
     expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.date).toBe('2027-04-18');
     expect(candBound({ ...base, gongqi: 60 }, 'banjia', dateOf(base))?.label).toContain('装修完工（开工后约 2 个月'); // 第八轮 K14-1（k4-T3）：「约」后空一格
-    expect(candBound(base, 'banjia', dateOf(base))?.date).toBe('2027-02-17');
+    expect(candBound(base, 'banjia', dateOf(base))?.date).toBe('2027-03-19'); // 第九轮 J4（F29 B）：没填工期按约一个月
     // 第八轮 F29（D-0035 B，w2-B1、m2-B2）：填了工期，安门、安灶排在装修后段（开工后过一半工期）；没填照旧从开工当天起
     expect(candBound({ ...base, gongqi: 60 }, 'anmen', dateOf(base))?.date).toBe('2027-03-19');
-    expect(candBound(base, 'anmen', dateOf(base))?.date).toBe('2027-02-17');
+    expect(candBound(base, 'anmen', dateOf(base))?.date).toBe('2027-03-04'); // 第九轮 J4：没填工期按约一个月的一半
     expect(gongqiText(15)).toBe('半个月');
   });
   it('开工 3 天就入宅：定稿前提醒（要勾已核对）；填了工期按工期说', () => {
@@ -124,12 +124,12 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
     // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
     const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
-    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点）、巳时（9–11 点）');
+    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {
     const d = eventMonth('2027-03', 'zhuangxiu').days.find((x) => x.date === '2027-03-06')!;
-    // fix16 B3-23（k7）：凌晨 3:40 交惊蛰、时段 7–19 点，不说「只有北京时间3时40分以后能用」
+    // fix16 B3-23（k7）：凌晨 3:40 交惊蛰、时段 7–19 点，不说「只有北京时间 3:40 以后能用」
     const x = d.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
     expect(x).not.toMatch(/以后能用/);
     expect(/能用的只有(.+)$/.exec(x)?.[1] ?? '').toContain('巳时');
@@ -159,17 +159,17 @@ describe('P6 文字', () => {
   it('k4：《玉匣记》名单说可以、只因行嫁月降等的，不说「《玉匣记》说不宜」', () => {
     const j = eventMonth('2027-01', 'jiaqu', { bride: '未', groom: '卯' }).days.find((d) => d.date === '2027-01-23')!;
     expect(yxjMonthOnly(j)).toBe(true);
-    expect(yxjMonthLine(['按女方生肖，十二月出嫁对新娘本人不利'])).toBe('其中《玉匣记》另按女方生肖说：十二月出嫁对新娘本人不利，已降一等');
+    expect(yxjMonthLine(['按女方生肖，十二月出嫁对新娘本人不利'])).toBe('其中《玉匣记》另按新娘的生肖说：十二月出嫁对新娘本人不利，已降一等');
     expect(j.zonghe!.why.some((w) => HUN_MONTH_RE.test(w))).toBe(true);
   });
   it('k4：同生肖几个人的「既六合又相破」合成一句、读得通', () => {
     const t = xphLine(['和宅主（属虎）既六合又相破，按六合算，相破', '和外婆（属虎）既六合又相破，按六合算，相破']);
     expect(t).toBe('这天和宅主、外婆（都属虎）既六合又相破（按六合算，相破只提醒）');
-    expect(xphLine(['和店主（属蛇）相刑'])).toBe('这天和店主（属蛇）相刑');
+    expect(xphLine(['和店主（属蛇）相刑'])).toBe('这天和店主（属蛇）相刑，不碍大事'); // 补做2（x3-T2）
   });
   it('k4：安灶卡头已写「这天冲宅主」，留意里不再说一遍；k1、k9：自定、已定的日子不和「排在之后」「晚于……不列」打架', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain('.filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`)))');
+    expect(s).toContain('.filter((x) => !chongWho(c, it.id, d.ganzhi).some((w) => x.startsWith(`这天冲${w}`) || (grave && x.startsWith(`这天冲属${/属(.)/.exec(w)?.[1]}的人：`))'); // 第九轮二遍回归 m3-T5：丧事卡头已点名冲主祭，假设句也不再另说
     expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
     expect(s).toContain('已定的${md(choice.date)}也晚于它，照列');
   });
@@ -225,7 +225,7 @@ describe('P10 x1：没定时辰、这天时段里没有好时辰的，单子上�
     const c: Commission = { ...newCommission('marriage', '2027-02'), home: true, couple: { bride: '寅', groom: '辰' }, items: ['jiaqu'], choices: { jiaqu: { date: '2027-02-26' } } };
     const v = withDayHours(finalize(c, () => b.judged!), () => (s.startsWith('好时辰') ? '' : `这天${s}`)).finals[0];
     // 创始人 2026-12-18（R-YXJ-2D0-009）：这天时段里只剩和新人刑破害的时辰，核对单退一步列一个。原断言：toContain('没有')
-    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toMatch(/没有|好时辰都和新人相冲（[^）]+），实在要用这天，可用\S时/);
+    if (!s.startsWith('好时辰')) expect(v.items[0].dayHours).toMatch(/没有|好时辰都和新人[^，]+，实在要用这天，可退一步用\S时/); // 第九轮 X5：刑破害不说成相冲
     // 第八轮 K8-1（k18-B9、u3-B3）：这一句只进核对单，客户单只印「时辰另定」
     expect(src('ui/ProView.tsx')).toContain("master && it.dayHours && !lateOf(it) ? `：${it.dayHours"); 
   });

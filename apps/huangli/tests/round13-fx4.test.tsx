@@ -125,8 +125,8 @@ describe('新发现 2、3：分享升降一句已说的降等原因，「要留�
   it('原步骤 T3 1/23、2/21 复制文字（改前两处重复）', () => {
     const a = shareText(build('jiaqu', '2027-01-23', T3('妻子'), { bride: '戌', groom: '未' }).o);
     // 1.31.0（D-0027 第 5 条）：男方辛未命逢壬寅日正冲天官，嫁娶不能用；妨公婆一句改说「不再往下降」，仍不重复
-    expect(a).toContain('这天和新郎的出生年正好相冲，旧书说对他的事业、官运不顺；这个月对公婆稍有不利，所以差一些'); // 第八轮 T1、T6.4：不逐级报等级、「正冲天官」说白话（原断言「男方辛未命正冲天官（壬寅日），最多只算「凶」；……」）
-    expect(a.match(/正好相冲/g)?.length).toBe(1); // 原因只说一次
+    expect(a).toContain('按老书推，这天正冲新郎出生年的「天官」（不是生肖相冲），旧书说对他的事业、官运不顺；这个月对公婆稍有不利，所以不宜'); // 回归 rg2 N1：点明冲的是天官、夫星，不是生肖 // 第九轮 S1：凶日说「所以不宜」 // 第八轮 T1、T6.4：不逐级报等级、「正冲天官」说白话（原断言「男方辛未命正冲天官（壬寅日），最多只算「凶」；……」）
+    expect(a.match(/正冲新郎/g)?.length).toBe(1); // 原因只说一次
     expect(a).not.toContain('不再往下降');
     expect(a).not.toContain('十二月出嫁对公婆不利');
     const b = shareText(build('jiaqu', '2027-02-21', T3('丈夫'), { bride: '戌', groom: '未' }).o);
@@ -194,7 +194,7 @@ describe('fx3 照实记录①：落地页冲一句和分享文字、选日子详
 describe('附带 1：升降一句同一处（坟、房子）只说一次开头', () => {
   const cnt = (t: string, x: string) => t.split(x).length - 1;
   it('原步骤：T1 坟午 安葬 12/18「坟背靠的方向（坐山）这个月犯三煞、和它相冲」', () => {
-    expect(tierLine(build('anzang', '2026-12-18', T1, { wang: '1956-03-10', fen: '午' }).j, { grave: true, single: true })).toContain('坟背靠的方向（坐山）这个月犯三煞、和它相冲');
+    expect(tierLine(build('anzang', '2026-12-18', T1, { wang: '1956-03-10', fen: '午' }).j, { grave: true, single: true })).toContain('坟背靠的方向（坐山）这个月犯三煞，这天又和坐山相冲'); // 第九轮 S3（x6-T2）：不说「和它」
   });
   // 换资料：葬事（坟午、坟卯、只填过世的人坟子），山重类（修造坐子、动土坐午、上梁坐卯）、搬家坐酉
   const cases: [EventId, Jia, { wang?: string; fen?: string }][] = [
@@ -214,9 +214,9 @@ describe('附带 1：升降一句同一处（坟、房子）只说一次开头',
     });
   it('修造坐子 3/16、动土坐午 2/14（改前「和房子朝向相冲」重说）', () => {
     const a = build('xiuzao', '2027-03-16', { name: '我', single: true, sex: '男', birth: '1975-07-07', shan: '子' } as Jia);
-    expect(dayShareLines(a.o).why.join('\n')).toContain('房子朝向今年被年份五行所克、和它相冲');
+    expect(dayShareLines(a.o).why.join('\n')).toContain('房子朝向今年被年份五行所克，这天又和朝向相冲');
     const b = build('dongtu', '2027-02-14', { name: '我', single: true, sex: '女', birth: '1979-08-08', shan: '午' } as Jia);
-    expect(dayShareLines(b.o).why.join('\n')).toContain('房子朝向今年逢阴府太岁、和它相冲');
+    expect(dayShareLines(b.o).why.join('\n')).toContain('房子朝向今年逢阴府太岁，这天又和朝向相冲');
   });
 });
 

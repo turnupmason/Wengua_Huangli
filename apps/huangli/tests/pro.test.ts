@@ -120,7 +120,7 @@ describe('第二轮试用：时辰来源、先后次序、推荐时辰排序', (
     // 和选日子分享的「好时辰」同一挑法：白天的大吉、吉排最前，卯时大吉也排在白天的吉后面（第三轮 C-04）
     const hs2 = [{ zhi: '卯', verdict: '大吉' as const, range: '5–7 点' }, { zhi: '辰', verdict: '次吉' as const, range: '7–9 点' }, { zhi: '申', verdict: '吉' as const, range: '15–17 点' }];
     expect(sortHours(hs2).map((h) => h.zhi)).toEqual(['申', '辰', '卯']); // 第四轮：7–21 点的都在清早卯时前
-    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17 点）');
+    expect(hoursLine(hs2)).toBe('好时辰：申时（15–17 点，下午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(hourSpan('子', '23–1 点')).toEqual({ span: '23 点到次日 1 点', night: true });
     expect(hourSpan('丑', '1–3 点')).toEqual({ span: '1–3 点', night: true });
     expect(hourSpan('巳', '9–11 点')).toEqual({ span: '9–11 点', night: false });

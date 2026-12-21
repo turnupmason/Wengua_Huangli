@@ -133,13 +133,17 @@ describe('P4 解梦配句', () => {
       const { lead } = run(q);
       expect(lead?.kind === 'one' ? lead.e.ju : '', q).not.toContain(bad);
     }
-    expect(run('梦见蛇').lead).toMatchObject({ kind: 'mixed', w: '蛇' });
+    // 第九轮 T1（w3-B2、z13-A1）：吉凶两说只比意思对得上的句子；「梦见蛇」只有「蛇赤黑口舌青吉」对得上，不再拿「蛇咬人」「蛇多」来凑两说
+    const snake = run('梦见蛇').lead;
+    expect(snake?.kind === 'one' && snake.e.ju).toBe('蛇赤黑口舌青吉');
     expect(run('梦见下大雨').lead).toMatchObject({ kind: 'some' });
   });
-  it('掉牙：老书吉凶两说，直说有吉有凶', () => {
-    expect(run('梦见掉了一颗牙').lead).toMatchObject({ kind: 'mixed', w: '掉牙' });
-    expect(run('梦见自己掉牙，满嘴是血').lead).toMatchObject({ kind: 'mixed', w: '掉牙' });
-    expect(run('梦见掉了一颗牙').sum).toContain('有吉有凶');
+  it('掉牙：梦里没长出来就不拿「齿落更生」来比（第九轮 T1，v13-B1）；总评仍说好坏都有', () => {
+    for (const q of ['梦见掉了一颗牙', '梦见自己掉牙，满嘴是血']) {
+      const l = run(q).lead;
+      expect(l?.kind === 'one' && l.e.ju, q).toBe('齿自落者父母凶');
+    }
+    expect(run('梦见掉了一颗牙').sum).toContain('好坏都有');
   });
   it('否定与「发现」：没带笔不配送笔，「发现」不拆出发（z10-B1）', () => {
     const { zg } = run('梦见考试迟到，找不到考场，最后发现没带笔');
@@ -266,8 +270,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
   it('古书论日：大忌日写明《禽星易见》；适合做注明一部书的说法', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/《禽星易见》：书里说诸事不宜/);
-    expect(t).toMatch(/'《诹吉便览》说宜'/); // 推算 C12：标签写明哪部书
-    expect(t).toMatch(/只是一部书的说法；动土、搬家这类大事以「选日子」的结论为准/);
+    expect(t).toMatch(/《诹吉便览》一部书的说法；动土、搬家这类大事以「选日子」的结论为准/);
   });
   it('宿曜不出「闰闰」；小六壬叫冬月、腊月', () => {
     expect(lunarOf('2009-07-15').text).toBe('闰五月廿三');

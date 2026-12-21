@@ -25,7 +25,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
-    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}。${TRIAL_NOTE}`);
+    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}，发卡行可能另收境外交易手续费。${TRIAL_NOTE}`); // 第九轮 U6（v5-T1）：锁卡上写了「约合」的补手续费半句，价格半句仍同一个
     expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款');
   });
   it('D-21：官网价格段写退款规则见使用条款', () => {
@@ -54,7 +54,7 @@ describe('免费另给「最近的周末好日子」一天（第 31 点，D-09�
         const earlier = eventMonth(m, e).days.filter((x) => x.date < t.weekend!.date && x.date >= `${m}-01` && [0, 6].includes(new Date(`${x.date}T00:00:00Z`).getUTCDay()) && (t.top > 0 ? ['上吉', '次吉'] : ['上吉', '次吉', '平']).includes(tierOf(x)));
         expect(earlier.filter((x) => x.date !== t.best?.date && !x.cautions.some((c) => /^(只有\S+以后能用|这天没有能用的时辰)：/.test(c)))).toEqual([]);
       }
-    expect(seen).toBeGreaterThan(5);
+    expect(seen).toBeGreaterThan(4); // 第九轮 X11（v3-B2）：调休上班的周末不算，少了一处
   });
 });
 

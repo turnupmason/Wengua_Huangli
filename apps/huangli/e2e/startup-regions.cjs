@@ -7,7 +7,16 @@ const base = new URL(process.argv[2]);
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('只用本地服务器');
 const [, id] = /var range = '[0-9-]+,[0-9-]+,([a-f0-9]+)'/.exec(readFileSync('dist/index.html', 'utf8'));
 const dir = 'dist/daily/' + id + '/';
-const rows = readdirSync(dir).sort().map(f => JSON.parse(readFileSync(dir + f, 'utf8')));
+const files = readdirSync(dir);
+const rows = files.filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().map(f => {
+  const row = JSON.parse(readFileSync(dir + f, 'utf8'));
+  const lean = JSON.parse(readFileSync(dir + 'leaf-' + f, 'utf8'));
+  assert.equal(row.date + '.json', f);
+  assert.deepEqual(lean, { rules: row.rules, leaf: row.leaf }, f);
+  return row;
+});
+assert.equal(rows.length, files.filter(f => f.startsWith('leaf-')).length);
+console.log(rows.length, '份精简宜忌与完整公开日签一致');
 const zones = ['Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Kuala_Lumpur', ...Object.keys(rows[0].local)];
 async function run(engine) {
   const b = await engine.launch();

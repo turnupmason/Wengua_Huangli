@@ -13,10 +13,11 @@
 /* 典籍预载后不能改变选日、今日的行内按钮。 */
 :where(.dj-page) .dj-inline { padding: 11px 2px; margin: -11px -2px; }
 
-.dj-search { display: flex; gap: 8px; margin-top: 10px; }
-.dj-search input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
+/* 示例、清除键与两侧留白要能同时放下，窄屏大字时检索键另起一行。 */
+.dj-search { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dj-search input { flex: 100 1 9em; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
 .dj-search input::placeholder { color: var(--mo-3); opacity: 1; }
-.dj-search button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.dj-search button { flex: 1 0 auto; max-width: 100%; min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 .dj-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .dj-tools a { display: grid; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); text-decoration: none; }
@@ -60,11 +61,11 @@
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
 .dj-deep > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font: 600 var(--fs-xl) var(--hd); color: var(--mo); }
 .dj-deep > summary small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
-.dj-deep > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-deep > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-deep[open] > summary::after { content: '收起'; }
 .dj-deep > .dj-field + .dj-field { margin-top: 16px; }
 /* CSS 生成的字不经过简转繁（fanti.ts 只转文字节点） */
-:lang(zh-Hant) :is(.dj-deep, .dj-files, .dj-fold):not([open]) > summary::after { content: '點開看'; }
+:lang(zh-Hant) :is(.dj-deep, .dj-files, .dj-fold):not([open]) > summary::after { content: '展開'; }
 
 .dj-summary p { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .dj-related { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 !important; }
@@ -73,7 +74,7 @@
 /* 书的目录：篇目与第一篇的章节合在一个折叠框里 */
 .dj-files > summary { display: flex; align-items: baseline; gap: 10px; min-height: 44px; line-height: 44px; cursor: pointer; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .dj-files > summary small { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.dj-files > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-files > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-files[open] > summary::after { content: '收起'; }
 .dj-files > ol, .dj-files > .dj-sections { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; max-height: 460px; overflow: auto; }
 .dj-files li { font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
@@ -325,7 +326,7 @@
 details.dj-about { margin-top: 8px; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 details.dj-about summary { min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; cursor: pointer; }
 details.dj-fold > summary { min-height: 44px; display: flex; align-items: center; font: 600 var(--fs-lg) var(--hd); color: var(--mo); cursor: pointer; }
-details.dj-fold > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+details.dj-fold > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-tools a small { line-height: 1.5; }
 @media (max-width: 560px) {
@@ -525,10 +526,12 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-more > summary::after, .dj-tintro-read summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; transition: transform .15s; }
 .dj-tintro-more[open] > summary::after, .dj-tintro-read[open] summary::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .dj-tintro-more > summary::after, .dj-tintro-read summary::after { transition: none; } }
-.dj-tintro-read dl { margin: 4px 0 0; display: grid; gap: 8px; }
-.dj-tintro-read dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
-.dj-tintro-read dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
-.dj-tintro-foot { margin: 0; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dl { margin: 4px 0 0; display: grid; gap: 8px; }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
+.dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-tintro-more > .dj-tintro-h { margin-top: 10px; }
+/* 第九轮回归（ios17-8）：说明与出处挪到工具页底 */
+.dj-tintro-foot { margin: 16px 0 0; padding-inline: 4px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 /* 2026-12-17：结果出来后底下已写出处和「仅作参考」，顶上介绍卡这一行不再重复 */
 .dj-toolpage:has(.dj-basis) .dj-tintro-foot { display: none; }
 @media print { .dj-tintro { display: none; } }

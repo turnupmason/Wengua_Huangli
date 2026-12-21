@@ -9,7 +9,8 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { TAIWEI, anzao, type Anzao } from '../../../domain/anzao';
 import { Answer, Basis, GONG8, More, PlanGrid, Tag, Todo } from '../answer';
-import { ANIMALS, Bad, CHAO_HINT, Hint, Form, nowParts, Live, Spend, ZHI_HOUR, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { PERIOD } from '../../../domain/hourSay';
+import { ANIMALS, Bad, CHAO_HINT, Hint, Form, nowParts, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 import './Fang.css';
 
 type F = { shan: string; place: string; nv: string; year: string };
@@ -61,7 +62,7 @@ export default function AnzaoTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="房子与年份" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
+        title="房子朝向和女主人" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -147,9 +148,9 @@ export default function AnzaoTool() {
                 <More title="为什么避开这几天（女主人）">
                   <p>{tidy(`古书说灶以女主人（管做饭的人）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
                   <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。${ran.year}年的${z.chong}日：${z.chongDays.map(cn).join('、')}。`)}</p>
-                  <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${z.zhiChong}时（${ZHI_HOUR[z.zhiChong]}）。`)}</p>
+                  <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
-                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${z.lu}时（${ZHI_HOUR[z.lu]}）安灶好，挑日子时可以优先。`)}</p>
+                  <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
                   <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}

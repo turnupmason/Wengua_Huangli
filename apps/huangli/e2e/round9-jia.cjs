@@ -27,16 +27,37 @@ const S = [
   ['B-06', 'm', '#/today', one(SUSU), null, ['改我家 ›'], []],
   ['B-08', 'm', '#/pick?e=kaoshi&d=2026-12-31&w=妻子', one(HONG), null, [], ['和阿宏的出生年正面相冲', '和阿宏（属鸡）相破']],
   ['B-09', 'f', '#/pick?e=chuxing&m=2026-12&d=2026-12-18', one({ ...SUSU, nanName: undefined, name: '我自己', birth: '1990-06-15' }), null, ['不冲你（属马）'], ['「我自己」的人']],
-  // 第八轮 T10、D-0024 第 23 条：这对新人填过称呼，选日子按名字显示，并核对按女方出生年判的那一句。
-  ['B-15', 'm', '#/pick?e=jiaqu&m=2027-10&d=2027-10-17', one(TANG), null, ['小唐（女方）生肖', '阿杰（男方）生肖', '按《剋择讲义》看小唐的出生年不利'], ['古书说阿杰', '对小孩不利']],
+  // 第九轮 K1（D-0024 第 23 条）：「我家」填了称呼的新人按名字叫，同一页不再混「新娘」「女方」
+  ['B-15', 'm', '#/pick?e=jiaqu&m=2027-10&d=2027-10-17', one(TANG), null, ['小唐的生肖', '按《剋择讲义》看小唐的出生年不利', '对小唐不利', '小唐（辛巳年生）辰时犯三杀', '这天刑小唐的生肖'], ['古书说阿杰', '对小孩不利', '女方（', '对女方不利', '新娘', '新郎', '你家：女方']],
   ['B-16', 'm', '#/pick?e=titou&m=2026-12&d=2026-12-17', one(SUSU), null, [], ['和苏苏（属龙）相破、和苏苏（属龙）相破', '属龙的家人']],
   ['B-14', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(K9), null, ['冲合伙人老王'], []],
   ['B-22', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, ['美甲店（店铺）大门朝南'], ['美甲店（店铺）大门朝南（老说法']],
   ['C-01', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, [], ['清早出发', '和房子坐向']],
   ['C-11', 'm', '#/pick?e=qiuyi&m=2026-12&d=2026-12-16', one(SUSU), null, ['看病听医院安排，不必择时'], []],
   ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天 23–1 点'], []],
-  ['C-06', 'm', '#/pick?e=kaiye&m=2027-01&d=2027-01-05', one(XM), null, ['跨交节'], ['交节以后能用的时辰只有', '22:10后可用']], // 回归 C-06：这天亥时凶，不挂「后可用」
+  ['C-06', 'm', '#/pick?e=kaiye&m=2027-01&d=2027-01-05', one(XM), null, ['跨交节'], ['交节以后能用的时辰只有', '22:10 后可用']], // 回归 C-06：这天亥时凶，不挂「后可用」
   ['u5', 'm', '#/pick?e=dinghun&m=2027-01&d=2027-01-14&g=卯', one({ name: '我们家', birth: '1987-08-08', nvBirth: '1989-08-08', lead: '丈夫', shan: '子' }), async (p) => { await p.reload(); await p.waitForTimeout(2500); }, [], []],
+  // 第九轮修1 J1：日课单（卡、两日比较、定稿区、核对单）同一张单子只叫新郎、新娘；资料栏「新郎（男方）」「新娘（女方）」
+  ['J1', 'm', '#/pro', null, async (p) => {
+    const c = { id: '20261219-0901', type: 'marriage', createdAt: '2026-12-19T10:00:00+08:00', office: '某某堂（虚构）', master: '某师傅', client: '甲先生（虚构）', couple: { groom: '子', bride: '寅', groomGz: '丙子', brideGz: '戊寅' }, print: { client: true, couple: true }, from: '2028-01', months: 2, items: ['nacai', 'anchuang', 'jiaqu'], choices: { jiaqu: { date: '2028-01-18' }, nacai: { date: '2028-01-02' }, anchuang: { date: '2028-01-16' } }, finals: [] };
+    await p.evaluate((x) => localStorage.setItem('huangli.pro.v1', JSON.stringify([x])), c);
+    await p.goto(p.url().replace(/#.*$/, '#/pro?c=20261219-0901'));
+    await p.reload(); // 列表在进页时读本机，种好委托后要重新载入
+    const jq = p.locator('.pro-card', { has: p.locator('h3', { hasText: '嫁娶' }) });
+    await jq.locator('.pro-cands li').nth(1).waitFor({ timeout: 20000 });
+    for (const k of [0, 1]) await jq.locator('.pro-cands li').nth(k).getByRole('button', { name: '比较' }).click();
+    await p.waitForTimeout(2500);
+    await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    const page = await p.locator('main').innerText();
+    const sure = p.locator('label.pro-sure input');
+    if (await sure.count()) await sure.check();
+    await p.click('.pro-final');
+    await p.waitForTimeout(2000);
+    await p.locator('.pro-versions li').first().getByRole('button').nth(1).click();
+    await p.waitForTimeout(2500);
+    await p.evaluate((t) => document.body.insertAdjacentText('beforeend', t), page);
+  }, ['新郎（男方）生肖', '新娘（女方）生肖', '两日比较', '核对单'], ['女方（', '女方的', '男方的', '按女方生肖', '事主', '嫁娶一项另', '男方生肖（']],
+
 ];
 
 let fail = 0;
@@ -59,7 +80,8 @@ let fail = 0;
     // 慢机上固定等几秒可能只读到「正在查询」，漏掉跨日时辰或误报没有冲合提示。
     if (port === 'm' && url.includes('&d=')) await p.locator('.alm-verdict').first().waitFor({ state: 'attached' });
     await p.waitForTimeout(1500);
-    await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    // 回归 rg2 N14（C-19）：时辰盘收进了折叠里，折叠打开后才长出里面的折叠——一层层打开，直到没有新的（「我家」编辑框不打开：里面的表单标签「新郎（阿杰）的生日」不是页面说法，B-15 照旧）
+    for (let k = 0; k < 4; k++) { const n = await p.evaluate(() => { let n = 0; document.querySelectorAll('details:not([open])').forEach((d) => { if (d.closest('details.alm-jia')) return; d.open = true; n++; }); return n; }); if (!n) break; await p.waitForTimeout(500); }
     const txt = await p.evaluate(() => document.body.innerText);
     if (OUT) fs.writeFileSync(path.join(OUT, `${id}.txt`), `URL ${p.url()}\n---\n${txt}`);
     const bad = [...has.filter((s) => !txt.includes(s)).map((s) => `缺「${s}」`), ...hasNot.filter((s) => txt.includes(s)).map((s) => `不该有「${s}」`), ...errs.map((e) => `pageerror ${e}`)];

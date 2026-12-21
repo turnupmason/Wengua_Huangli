@@ -68,13 +68,21 @@ const rows = leaves.map((leaf, i) => {
 const id = hash.digest('hex').slice(0, 16);
 const dir = 'dist/daily/' + id;
 mkdirSync(dir, { recursive: true });
-for (const { date, json } of rows) writeFileSync(dir + '/' + date + '.json', json);
+for (const [i, { date, json }] of rows.entries()) {
+  writeFileSync(dir + '/' + date + '.json', json);
+  // 月历只需要公开撕页。与完整日签共用内容指纹，避免为宜忌下载多个地区的时辰和常看。
+  writeFileSync(dir + '/leaf-' + date + '.json', JSON.stringify({ rules: RULESET_TAG, leaf: leaves[i] }));
+}
 // 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
 const months: Record<string, string> = {};
+// 将本月和下月的公开日期格随官网入口交付。月末跨时区或翻到下月都不必另等网络。
+const initialMonths: Record<string, unknown> = {};
 const monthStart = new Date();
 for (let shift = -2; shift <= 10; shift++) {
   const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
-  const json = JSON.stringify({ rules: RULESET_TAG, month, cells: monthCells(month) });
+  const data = { rules: RULESET_TAG, month, cells: monthCells(month) };
+  if (shift === 0 || shift === 1) initialMonths[month] = data;
+  const json = JSON.stringify(data);
   const fingerprint = createHash('sha256').update(json).digest('hex').slice(0, 8);
   const name = 'month-' + month + '-' + fingerprint + '.json';
   months[month] = './assets/' + name;
@@ -82,7 +90,28 @@ for (let shift = -2; shift <= 10; shift++) {
 }
 const html = readFileSync('dist/index.html', 'utf8');
 const sw = readFileSync('dist/sw.js', 'utf8');
-if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__')) throw Error('官网入口缺少日期清单');
-writeFileSync('dist/index.html', html.replace("'__PUBLIC_MONTHS__'", JSON.stringify(months)).replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
+// 入口 HTML 到达之前就可利用响应头开始下载主模块。相对地址兼容官网前缀和独立预览。
+// 只提示内容寻址的入口，不在请求头里猜测用户将打开哪个频道。
+const main = /<script type="module" crossorigin src="(\.\/assets\/index-[\w-]+\.js)"/.exec(html)?.[1];
+const react = /<link rel="modulepreload" crossorigin href="(\.\/assets\/react-[\w-]+\.js)"/.exec(html)?.[1];
+const style = /<link rel="stylesheet" crossorigin href="(\.\/assets\/index-[\w-]+\.css)"/.exec(html)?.[1];
+if (!main || !react || !style) throw Error('官网入口缺少主模块、React 或主样式');
+const preload = [main, react, style].map(file =>
+  '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous').join(', ');
+// 只有在选日链接上明确停留才准备首屏。直接复用本次构建的入口清单，不能猜测旧文件名。
+const pick = /"(\.\/assets\/PickView-[\w-]+\.js)"/.exec(html)?.[1];
+if (!pick) throw Error('官网入口缺少选日模块');
+const assets = [main, react, style, pick].map(file => '/huangli/app/' + file.slice(2));
+writeFileSync('dist/pick-intent.js', readFileSync('scripts/pick-intent.js', 'utf8')
+  .replace("'__PICK_ASSETS__'", JSON.stringify(assets)));
+const hints = '\n# Entry preload\n';
+const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
+writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
+  path + '\n  Link: ' + preload + '\n').join('\n'));
+if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || !html.includes('__INITIAL_MONTHS__')) throw Error('官网入口缺少日期清单');
+writeFileSync('dist/index.html', html
+  .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))
+  .replace("'__INITIAL_MONTHS__'", () => JSON.stringify(initialMonths).replace(/</g, '\\u003c'))
+  .replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
 writeFileSync('dist/sw.js', sw.replace(/const BUILD = '([a-f0-9]+)'/, "const BUILD = '$1-" + id + '-' + createHash('sha256').update(JSON.stringify(months)).digest('hex').slice(0, 8) + "'"));
 console.log('公开日签', dateAt(0), dateAt(count - 1), count, id);

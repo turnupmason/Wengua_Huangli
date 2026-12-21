@@ -1,0 +1,51 @@
+import type { ReactNode } from 'react';
+import { shareBase, previewShareText } from '../domain/calendarShare';
+import { AlmanacLock, useLeaf, useYiTier } from './common';
+import { EVENT_LIST } from '../domain/almanacShared';
+import { ShareButtons } from './ShareButtons';
+import { tidy } from './tidy';
+
+type Status = { checking: boolean; entError?: boolean; lockShown?: boolean };
+
+export function PublicBasis({ checking, entError, lockShown, children }: Status & { children: ReactNode }) {
+  return (
+    <section className="alm-basis">
+      <h3 className="alm-basis-title">这一天的依据</h3>
+      {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
+      {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy('这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。')}</p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
+      {children}
+    </section>
+  );
+}
+
+export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
+  return day.error
+    ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
+}
+
+// 日签可能先于本日的家庭等级到达。两种入口共用这道检查，避免把通用宜忌标成按我家调整。
+export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> }) {
+  return tiers.failed
+    ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">正在核对我家的宜忌，稍后可复制。</p>;
+}
+
+// 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。
+export function CalendarBasis({ date, mine, ...status }: Status & { date: string; mine?: boolean }) {
+  const day = useLeaf(date);
+  const leaf0 = day.data?.date === date ? day.data : null;
+  // 第九轮 S5、修4：复制的宜忌和页面同一份——并进按我家合看的等级、标「按我家调过」（同 DayDetail 的 leafMine、previewMine），凶的不当宜
+  const yiT = useYiTier(date, () => undefined, 'all');
+  const leaf = leaf0 && { ...leaf0, tiers: { ...leaf0.tiers, ...Object.fromEntries(leaf0.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })) } };
+  const needsFamily = !!mine && !yiT.matched;
+  const text = async () => previewShareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
+  return (
+    <PublicBasis {...status}>
+      {!leaf && <LeafNotice day={day} />}
+      {leaf && needsFamily && <FamilyNotice tiers={yiT} />}
+      <ShareButtons key={date} disabled={!leaf || needsFamily} text={text} />
+    </PublicBasis>
+  );
+}

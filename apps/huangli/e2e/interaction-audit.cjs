@@ -102,8 +102,21 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         await page.evaluate(() => scrollTo(0, 0));
       }
       // <details>：打开后不空
-      const emptyDetails = await page.evaluate(() => [...document.querySelectorAll('details')].filter((d) => d.getClientRects().length && !d.closest('[hidden]')).map((d) => { d.open = true; const body = [...d.children].filter((c) => c.tagName !== 'SUMMARY'); return body.some((c) => c.textContent.trim() || c.querySelector('img,svg,canvas,button,input')) ? '' : (d.querySelector('summary')?.textContent || '').trim().slice(0, 20); }).filter(Boolean));
-      for (const s of emptyDetails) say(w, pg, `折叠段「${s}」打开是空的`);
+      // 「我家」等表单首次展开才挂载。实际点标题，等浏览器派发 toggle 后再查内容。
+      for (const summary of await page.$$('details > summary:visible')) {
+        if (!await summary.isVisible()) continue;
+        const label = (await summary.textContent() || '').trim().slice(0, 20);
+        const wasOpen = await summary.evaluate(el => el.parentElement.open);
+        if (!wasOpen) await summary.click({ timeout: 5000 });
+        const ok = await page.waitForFunction(el => {
+          const d = el.parentElement;
+          return d?.open && [...d.children].some(c =>
+            c.tagName !== 'SUMMARY' && c.getClientRects().length &&
+            (c.textContent.trim() || c.matches('img,svg,canvas,button,input') || c.querySelector('img,svg,canvas,button,input')));
+        }, summary, { timeout: 2000 }).catch(() => false);
+        if (!ok) say(w, pg, `折叠段「${label}」未打开或内容为空`);
+        if (!wasOpen && await summary.isVisible() && await summary.evaluate(el => el.parentElement.open)) await summary.click({ timeout: 5000 });
+      }
       for (const e of errs) say(w, pg, `脚本报错：${e.slice(0, 120)}`);
       console.error(`… ${w} ${pg} ${n} 个可展开`);
       await page.close();
