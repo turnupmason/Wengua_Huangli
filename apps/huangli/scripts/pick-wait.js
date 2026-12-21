@@ -37,14 +37,17 @@
     note.setAttribute('role', 'status');
     note.id = 'boot-date-note';
     field.setAttribute('aria-describedby', note.id);
-    note.textContent = fan ? '載入後會打開所選日期。' : '加载后会打开所选日期。';
+    note.textContent = fan ? '載入後顯示所選日。' : '加载后显示所选日。';
     // 只画公历。用 UTC 计算星期和月长，避免夏令时或设备时区让日号错一格。
     var book = document.createElement('div');
     book.className = 'boot-month';
     book.setAttribute('role', 'group');
     book.setAttribute('aria-label', fan ? '公曆選日' : '公历选日');
+    // 和 parseRoute 一致，指定月份有效时优先，不误选另一个月的日期。
+    var start = q.get('m');
+    if (!valid(start + '-01') && start !== field.min.slice(0, 7)) start = field.value.slice(0, 7);
+    if (field.value && field.value.slice(0, 7) !== start) field.value = '';
     var initialDay = field.value;
-    var start = initialDay ? initialDay.slice(0, 7) : q.get('m');
     if (!valid(start + '-01') && start !== field.min.slice(0, 7)) {
       var now = new Date();
       start = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -63,6 +66,19 @@
       if (picked) picked.setAttribute('aria-pressed', 'false');
       picked = book.querySelector('[data-day="' + day + '"]');
       if (picked) picked.setAttribute('aria-pressed', 'true');
+    }
+    // 只用随入口到达的公开月份。缺项、旧版本或日期错位时整月退回公历。
+    function labels(m, first, offset, count) {
+      var row = window.__huangliInitialMonths && window.__huangliInitialMonths[m];
+      var size = Math.ceil((offset + count) / 7) * 7;
+      if (!row || row.month !== m || row.rules !== '__BOOT_RULES__' || !Array.isArray(row.cells) || row.cells.length !== size) return;
+      for (var i = 0; i < size; i++) {
+        var c = row.cells[i];
+        if (!c || c.date !== new Date(first + (i - offset) * 86400000).toISOString().slice(0, 10) ||
+            typeof c.sub !== 'string' || typeof c.huangdao !== 'boolean' || typeof c.baishi !== 'boolean' ||
+            !['', 'fest', 'jq', 'month'].includes(c.subKind)) return;
+      }
+      return row.cells;
     }
     function display(m, day) {
       if (m === month) return mark(day);
@@ -108,6 +124,9 @@
       });
       var offset = (new Date(first).getUTCDay() + 6) % 7;
       var count = new Date(Date.UTC(y, n, 0)).getUTCDate();
+      var cells = labels(m, first, offset, count);
+      var names = fan && window.__huangliBootNames;
+      book.setAttribute('aria-label', cells ? (fan ? '公曆及農曆選日' : '公历及农历选日') : (fan ? '公曆選日' : '公历选日'));
       function add(d) {
         var date = m + '-' + String(d).padStart(2, '0');
         var col = (offset + d - 1) % 7;
@@ -116,7 +135,15 @@
           choose({ type: 'change' });
         });
         if (d === 1) b.style.gridColumnStart = String(offset + 1);
-        b.disabled = !valid(date);
+        var cell = cells && cells[offset + d - 1];
+        if (cell && cell.sub) {
+          var sub = document.createElement('small');
+          sub.textContent = names && Object.prototype.hasOwnProperty.call(names, cell.sub) ? names[cell.sub] : cell.sub;
+          if (cell.subKind) sub.className = 'boot-special';
+          b.setAttribute('aria-label', b.getAttribute('aria-label') + ' ' + sub.textContent);
+          b.appendChild(sub);
+        }
+        b.disabled = date < field.min || date > field.max;
         b.dataset.day = date;
         b.setAttribute('aria-pressed', 'false');
         book.appendChild(b);
@@ -166,5 +193,5 @@
     box.parentElement.classList.add('boot-picker');
     box.append(title, field, note, book);
     display(start, initialDay);
-  }, 800);
+  }, 550);
 })();

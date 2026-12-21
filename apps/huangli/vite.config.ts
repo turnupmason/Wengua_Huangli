@@ -118,7 +118,7 @@ function dayHint(mode: string): Plugin {
     async transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
       const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
-        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY).replace('__BOOT_RULES__', RULESET_TAG);
       const fallback = await transformWithEsbuild(wait, 'pick-wait.js', { minify: true, target: 'es2020' });
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
@@ -143,7 +143,24 @@ function dayHint(mode: string): Plugin {
               document.head.appendChild(link);
             }
             // 先发出月历请求，读取家庭资料的同步操作可能等待浏览器存储进程。
-            files.forEach(preload);
+            // 普通月历在低带宽下先让 React 和主程序下载，日签正文不阻塞日期格。
+            // React 命中缓存时立即并行，若预载事件没有到达，也不让正文无限等待。
+            var net = navigator.connection;
+            var slow = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
+              (net.downlink > 0 && net.downlink <= 2.5));
+            var react = slow && path === '#/pick' && !params.get('d') &&
+              document.querySelector('link[rel="modulepreload"][href*="/react-"]');
+            files.forEach(function (file) {
+              if (!react || file.indexOf('/AlmanacLeaf-') < 0) return preload(file);
+              var source = location.hash;
+              var timer = setTimeout(start, 1150);
+              function start() {
+                clearTimeout(timer);
+                react.removeEventListener('load', start);
+                if (location.hash === source && !window.__bootMiss && navigator.onLine !== false) preload(file);
+              }
+              react.addEventListener('load', start);
+            });
             if (path === '#/pick') {
               try {
                 if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
@@ -153,11 +170,15 @@ function dayHint(mode: string): Plugin {
             }
           } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
         })();`;
+      // 首个数据包内保留分包提示，构建后按实际输出补全文件清单。
+      const hint = await transformWithEsbuild(pageHint, 'page-hint.js', { minify: true, target: 'es2020' });
+      const compactHint = hint.code.replace(/"(__[A-Z_]+__)"/g, "'$1'");
       return {
-        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
+        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + compactHint + '</script>'),
         tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
         (function () {
           try {
+            window.__huangliBootNames = '__BOOT_NAMES__';
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             var path = location.hash.split('?')[0];
             // 普通月历、专题和指定日期共用同一份公开日期格。

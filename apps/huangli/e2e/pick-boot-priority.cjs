@@ -1,0 +1,39 @@
+// 构建后直接在可控时钟上执行入口提示，验证 React 命中、丢失 load、慢网换栏等路径。
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
+const html = readFileSync('dist/index.html','utf8');
+const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('/PickView-'))[1];
+assert(!script.includes('__LEAF_MODULES__'));
+for (const mode of ['slow','save','low','fast','unknown','dated','topic','deadline','offline','miss','leave','locked','today']) {
+  const files = [], listeners = new Set(), tasks = new Map();
+  const react = {
+    addEventListener(type,cb) { if (type === 'load') listeners.add(cb); },
+    removeEventListener(type,cb) { if (type === 'load') listeners.delete(cb); },
+  };
+  const connection = mode === 'unknown' ? undefined : mode === 'fast' ? {downlink:10} :
+    mode === 'low' ? {downlink:2, effectiveType:'4g'} : mode === 'save' ? {saveData:true} : {effectiveType:'3g'};
+  const location = {hash:mode === 'today' ? '#/today' : '#/pick' + (mode === 'dated' ? '?d=2027-01-12' : mode === 'topic' ? '?e=banjia' : '')};
+  const env = { URLSearchParams, location, navigator:{connection,onLine:true}, window:{},
+    document:{ head:{appendChild(el){files.push(el.href)}},querySelector(){return react},createElement(){return {dataset:{}}} },
+    localStorage:{getItem(){if(mode==='locked')throw Error('storage disabled');return null}},
+    setTimeout(fn,ms){tasks.set(ms,fn);return ms},clearTimeout(id){tasks.delete(id)} };
+  runInNewContext(script,env);
+  const count = name => files.filter(f=>f.includes('/'+name+'-')).length;
+  assert.equal(count('PickView'),mode==='today'?0:1,mode);
+  if (mode==='today') assert.equal(count('TodayView'),1);
+  const immediate = ['fast','unknown','dated','today'].includes(mode);
+  assert.equal(count('AlmanacLeaf'),immediate?1:0,mode);
+  assert.equal(count('DayDetail'),mode==='dated'?1:0);
+  const staged = !immediate && !['topic','today'].includes(mode);
+  assert.equal(tasks.has(1150),staged,mode);
+  if (mode==='offline') env.navigator.onLine=false;
+  if (mode==='miss') env.window.__bootMiss=1;
+  if (mode==='leave') location.hash='#/today';
+  if(mode==='deadline')tasks.get(1150)();
+  for (const cb of listeners) cb();
+  assert.equal(count('AlmanacLeaf'),['topic','offline','miss','leave'].includes(mode)?0:1,mode);
+  assert.equal(listeners.size,0);
+  assert.equal(tasks.size,0);
+  console.log(mode, files.map(x=>x.split('/').pop().split('-')[0]).join(' '));
+}
