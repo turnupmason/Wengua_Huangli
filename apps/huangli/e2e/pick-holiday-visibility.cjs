@@ -16,13 +16,16 @@ async function check(engine) {
         viewport: { width, height: 800 }, timezoneId: 'Asia/Shanghai' });
       await page.addInitScript(({ r, mode }) => {
         if (mode === 'large' || mode === 'std-ca') {
-          localStorage.setItem('huangli.holiday', r);
+          localStorage.setItem('huangli.holiday', JSON.stringify(r));
           localStorage.setItem('huangli.fs', mode === 'large' ? '超大' : '标准');
         }
         if (mode === 'silent') window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
       }, { r: region, mode });
       const active = '.alm-hol-btns button[aria-pressed=true]';
-      const visible = async () => {
+      const buttons = page.locator('.alm-hol-btns button');
+      const visible = async (index) => {
+        // 旧选项也可能仍在视野里。等本次点击对应的选项选中后再检查它的位置。
+        await buttons.nth(index).and(page.locator(active)).waitFor({ timeout: 6000 });
         await page.waitForFunction(selector => {
           const item = document.querySelector(selector);
           if (!item) return false;
@@ -40,16 +43,17 @@ async function check(engine) {
       const selected = page.locator('.alm-grid .alm-cell[aria-pressed=true]');
       const initial = await selected.getAttribute('data-date');
       await page.evaluate(() => document.fonts.ready);
-      await visible();
+      const initialRegion = region === 'tw' ? 3 : 7;
+      await visible(initialRegion);
       assert.equal(await page.evaluate(() => window.scrollY), 0);
       await page.setViewportSize({ width: 900, height: 420 });
       await page.waitForFunction(() => document.documentElement.clientWidth === 900);
       await page.setViewportSize({ width, height: 800 });
-      await visible();
-      const buttons = page.locator('.alm-hol-btns button');
+      await visible(initialRegion);
       for (const index of [0, 1, 3, 7]) {
         await buttons.nth(index).click();
-        await visible();
+        await visible(index);
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), ['', 'cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca'][index]);
         assert.equal(await buttons.nth(index).getAttribute('aria-pressed'), 'true');
       }
       assert.equal(await selected.getAttribute('data-date'), initial);

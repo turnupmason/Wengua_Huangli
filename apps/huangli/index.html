@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
-    <script>
+    <script data-boot-settings>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
       if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
@@ -58,6 +58,10 @@
       .boot-month button:enabled:hover { background: rgba(130,130,120,.15); }
       .boot-month button[aria-pressed=true]:enabled { background: #206044; color: white; }
       .boot-month button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+      /* 超大字与三字农历月份同时出现时，焦点框不能压在副标题上。 */
+      .boot-month [data-day] { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; }
+      .boot-month button[data-day]:focus-visible { outline-offset: 0; outline-color: #1e302a; border-radius: 6px; }
+      @media (prefers-color-scheme: dark) { .boot-month button[data-day]:focus-visible { outline-color: #fffdf9; } }
       #boot-date-note { text-wrap: balance; font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
       .boot-main p { margin: 16px 0 0; text-align: center; font-size: 0.9375rem; color: #4a453c; }
       /* 原生壳在屏幕中央显示进度及重试，品牌和状态放在其上方。 */
@@ -86,7 +90,7 @@
         </div>
       </div>
     </div>
-    <script>
+    <script data-boot-status>
       /* 第八轮 U9（w10、x2）：入口加载过慢时保留原请求，提供手动重试，不自动重载页面 */
       (function () {
         var shown = false;

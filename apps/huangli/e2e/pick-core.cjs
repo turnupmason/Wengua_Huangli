@@ -42,6 +42,11 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
     let blocked = 0;
     await partial.route('**/assets/PickView-*.js', route => { blocked++; return route.abort(); });
     const day = await partial.newPage();
+    const styles = new Set();
+    day.on('request', r => {
+      const path = new URL(r.url()).pathname;
+      if (r.resourceType() === 'stylesheet' && path.startsWith(base.pathname + 'assets/') && !path.includes('/serif-')) styles.add(path);
+    });
     await day.addInitScript(() => { window.requestIdleCallback = () => 0; });
     await day.goto(base + '#/today?d=2027-01-05');
     await day.locator('.today-hours').first().waitFor();
@@ -51,6 +56,7 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
       const key = (await caches.keys()).find(k => k.startsWith('huangli-shell-'));
       return (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname);
     });
+    for (const style of styles) assert(shell.includes(style), '今日首屏依赖的样式应在离线缓存中 ' + style);
     assert(shell.includes(base.pathname), '选日组件断开不应清空今日入口');
     assert(!shell.some(x => x.includes('/PickView-')));
     await partial.setOffline(true);

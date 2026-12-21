@@ -11,7 +11,7 @@ function visit(prefetch, connection = {}) {
     addEventListener: (name, cb) => { handlers[name] = cb; },
     createElement: () => ({
       relList: { supports: name => name === 'preload' || (name === 'prefetch' && prefetch) },
-      setAttribute() {}, remove() {},
+      setAttribute(key, value) { this[key] = value; }, remove() {},
     }),
   };
   runInNewContext(source, {
@@ -39,6 +39,10 @@ for (const prefetch of [false, true]) {
     const react = requests[0];
     assert.match(react.href, /\/react-[\w-]+\.js$/);
     assert.equal(react.rel, prefetch ? 'prefetch' : 'preload');
+    if (!prefetch) {
+      assert.equal(react.fetchpriority, 'high');
+      assert(requests.slice(1).every(file => file.fetchpriority === 'low'));
+    }
     if (mode === 'press') {
       fire('pointerdown');
       assert.equal(requests.length, 5);

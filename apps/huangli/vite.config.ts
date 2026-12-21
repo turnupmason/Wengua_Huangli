@@ -173,9 +173,7 @@ function dayHint(mode: string): Plugin {
       // 首个数据包内保留分包提示，构建后按实际输出补全文件清单。
       const hint = await transformWithEsbuild(pageHint, 'page-hint.js', { minify: true, target: 'es2020' });
       const compactHint = hint.code.replace(/"(__[A-Z_]+__)"/g, "'$1'");
-      return {
-        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + compactHint + '</script>'),
-        tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
+      const calendarHint = `
         (function () {
           try {
             window.__huangliBootNames = '__BOOT_NAMES__';
@@ -254,8 +252,23 @@ function dayHint(mode: string): Plugin {
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
-        })();` }],
-      };
+        })();`;
+      // 保留首包错误监听和紧随 viewport 的分包提示。将余下的启动代码放在一起，
+      // 减少 WebKit 跨页时反复暂停 HTML 解析。重试与快速选日仍等占位 DOM 就绪才安装。
+      const settings = html.match(/<script data-boot-settings>([\s\S]*?)<\/script>/);
+      const status = html.match(/<script data-boot-status>([\s\S]*?)<\/script>/);
+      if (!settings || !status) throw Error('缺少首屏设置或重试脚本');
+      const boot = `<script>${settings[1]}
+        ${calendarHint}
+        window.__huangliBootUI = function () {
+          ${status[1]}
+          ${fallback.code}
+        };
+      </script>`;
+      return html
+        .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
+        .replace(settings[0], () => boot)
+        .replace(status[0], '<script>window.__huangliBootUI(); delete window.__huangliBootUI;</script>');
     },
   };
 }
@@ -335,15 +348,25 @@ const swAssets: Plugin = {
       if (file) visit(file);
       return [...initial];
     }
+    // 动态页面的静态依赖也可能自带样式（例如今日用到的我家资料）。
+    // 仅在离线清单展开 CSS，入口的 modulepreload 仍然只接受脚本。
+    function withStyles(modules: string[]) {
+      const files = new Set(modules);
+      for (const file of modules) {
+        const item = bundle[file];
+        if (item?.type === 'chunk') item.viteMetadata?.importedCss.forEach(css => files.add(css));
+      }
+      return [...files];
+    }
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
     // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
-    for (const file of today) if (!core.includes(file)) core.push(file);
+    for (const file of withStyles(today)) if (!core.includes(file)) core.push(file);
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
-    const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
+    const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
