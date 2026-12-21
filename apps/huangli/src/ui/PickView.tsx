@@ -223,7 +223,15 @@ function revealHoliday(button: HTMLButtonElement | null) {
     window.clearTimeout(timer);
     timer = window.setTimeout(reveal, 150);
   };
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
+  // WebKit 在尺寸通知中同步滚动可能再次触发布局。每帧只校正一次，切页后不再滚动。
+  let frame: number | undefined;
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    if (frame !== undefined) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      reveal();
+    });
+  });
   observer?.observe(bar);
   observer?.observe(button);
   schedule();
@@ -232,6 +240,7 @@ function revealHoliday(button: HTMLButtonElement | null) {
     window.clearTimeout(timer);
     window.removeEventListener('resize', schedule);
     observer?.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
   };
 }
 
