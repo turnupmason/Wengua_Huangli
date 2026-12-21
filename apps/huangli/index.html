@@ -103,7 +103,7 @@
         function fail(slow) {
           var p = document.querySelector('#root .boot-main p[role=status]');
           if (!p || (shown && slow)) return;
-          // 首包的监听器此时已移除。后到的脚本/样式失败也要取消排队的正文预载。
+          // 后到的脚本和样式失败也要取消排队的正文预载。
           if (!slow) window.__bootMiss = 1;
           var fan = document.documentElement.dataset.zt === 'fan';
           var message = document.documentElement.dataset.styleFailed ? (fan ? '頁面樣式載入失敗，請檢查網路。' : '页面样式加载失败，请检查网络。') : slow ? (fan ? '載入時間較長，可以繼續等待或重試。' : '加载时间较长，可以继续等待或重试。') : (fan ? '沒打開，可能是網路慢或斷了。' : '没打开，可能是网络慢或断了。');
@@ -133,7 +133,6 @@
             fail();
           } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload' && !t.dataset.pageHint)) fail();
         }, true);
-        if (window.earlyBoot) removeEventListener('error', window.earlyBoot, true);
         if (window.__bootMiss) fail();
         setTimeout(function () { fail(true); }, 8000);
       })();

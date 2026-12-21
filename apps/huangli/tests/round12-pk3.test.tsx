@@ -10,7 +10,7 @@ import { bestHours, hourWhy, hourWindow } from '../src/domain/hourSay';
 import { downWhy, noDownFix, plainZonghe, tierWhy, xingPoHai } from '../src/domain/plain';
 import { RANK_RULE, bestCaution, bestWhy, rankMonth, worstWhy } from '../src/domain/rank';
 import { detailCautions, heedFromCodes, heedItems, shareText } from '../src/domain/share';
-import { HourList } from '../src/ui/common';
+import { HourList } from '../src/ui/HourViews';
 import { PickView, yxjNoWhy, type PickRoute } from '../src/ui/PickView';
 
 const MONTHS = new Map<string, AlmanacJudgedData[]>();

@@ -7,7 +7,8 @@ import { plainXz, xzOwners } from '../src/domain/plain';
 import { RANK_RULE } from '../src/domain/rank';
 import { hoursLine } from '../src/domain/share';
 import { JiaCard } from '../src/ui/JiaCard';
-import { HourList, verdictOf } from '../src/ui/common';
+import { verdictOf } from '../src/ui/common';
+import { HourList } from '../src/ui/HourViews';
 
 const H = (zhi: string, verdict: string, x: Partial<ZiliaoHour> = {}): ZiliaoHour =>
   ({ zhi, range: '', verdict, huang: true, dao: '青龙', yi: '', yiBy: [], jiBy: [], good: [], bad: [], notes: [], ref: [], other: [], ...x }) as unknown as ZiliaoHour;

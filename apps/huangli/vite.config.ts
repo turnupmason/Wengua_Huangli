@@ -307,11 +307,15 @@ const bootStyles: Plugin = {
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
       if (modules && html.includes('<meta charset="UTF-8" />')) {
         for (const tag of modules) html = html.replace(tag, '');
-        // 响应头与 HTML 使用相同的优先级。模块下载可早于 body，先记下分段传输时发生的错误。
-        const early = '<script>function earlyBoot(e){var t=e.target;if(t.tagName==="SCRIPT"||t.rel==="modulepreload"&&!t.dataset.pageHint)window.__bootMiss=1}addEventListener("error",earlyBoot,true)</script>';
-        // HTML 保留入口在前，支持响应头的浏览器可优先发现 React。
-        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high">'));
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + early + '\n    ' + priority.join('\n    '));
+        // 直接让解析器发现模块，不在它们前面插入同步脚本。断在首包时由元素自己记录失败，
+        // 即使后面的提示代码尚未到达，也能在重试按钮挂载后立即反馈。
+        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high" onerror="window.__bootMiss=1">'));
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + priority.join('\n    '));
+        // 无响应头预载的浏览器也能和脚本同时下载主样式。实际样式表仍在骨架之后应用。
+        if (style && html.includes('window.__huangliBootUI')) {
+          const preload = style.replace('rel="stylesheet"', 'rel="preload" as="style"');
+          html = html.replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    ' + preload);
+        }
       }
       if (!style) return html;
       return html.replace(style, '').replace('</body>', style.replace('>', ' data-boot-css>') + '\n  </body>');
@@ -400,8 +404,8 @@ export default defineConfig(({ mode }) => ({
     },
     rollupOptions: { output: {
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
-    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
-    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+    // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 3000 } : {}),
   } } },
   test: {
     globals: true,

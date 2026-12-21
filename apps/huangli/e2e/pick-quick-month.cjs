@@ -69,9 +69,14 @@ async function test(b, width, fan) {
     assert.equal(await p.evaluate(() => history.length), count);
     const selected = new URL(p.url()).hash;
     if (fan) assert.match(selected, /e=banjia/);
+    if (width === 375) await p.keyboard.press('ArrowRight');
     release();
     await p.locator('.alm-cell[data-date="2028-01-15"][aria-pressed=true]').waitFor();
     assert.equal(await grid.count(), 0);
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-date')), width === 375 ? '2028-01-16' : '2028-01-15');
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-date')), width === 375 ? '2028-01-17' : '2028-01-16');
+    assert.equal(new URL(p.url()).hash, selected);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
     console.log(b.browserType().name(), width, selected, '超大字、闰日、边界、跨月、键盘及接管通过');

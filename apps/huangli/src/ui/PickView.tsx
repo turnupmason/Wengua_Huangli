@@ -18,7 +18,7 @@ import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } fr
 import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
 import { spouseWay, fixedDay, fixedOf, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
-import { hourLabel, hourWindow } from '../domain/hourSay';
+import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { kzShort, xphLine, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainBooks, plainXz, plainYxj, plainZonghe, taishenOnly, xzOwners } from '../domain/plain';
 import { oneBook, KID_SPAN, bestWhy, compareWith, wgSay, dayTags, fewTag, kidOrder, lateHead, partnerPrefer, rankMonth } from '../domain/rank';
 import { dueNear, pregnantOn, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';
@@ -62,6 +62,8 @@ export interface PickRoute {
   weekend?: boolean;
   /** 仅用于返回选日历史，不写进分享地址。 */
   restoreFocus?: boolean;
+  /** 只在快速月历交给正式月历时接续，不改变当前选日和历史。 */
+  bootFocus?: string;
 }
 
 /** 记在浏览器历史记录（history.state.pv）上的看法：按日期列表、全年列表从哪个月起（开着才有）、合伙人也避开、不急按最好的排、手点的日子。不进网址、不进分享。 */
@@ -248,7 +250,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     : initial.date);
   // 2026-12-14（交互自查）：PickView 每次换地址都重建；列表视图、全年、两个排序开关和「是不是手点的日子」记在这条浏览器历史记录上，返回、前进、刷新回到原样
   const [pv0] = useState((): PickViewState | null => { const v = typeof history === 'undefined' ? null : history.state?.pv; return v && typeof v === 'object' && v.e === initial.event && v.d === initial.date ? v : null; /* 记的是这条记录上这件事、这一天的才用 */ });
-  const focusDay = useRef(initial.restoreFocus ? initial.date : '');
+  const bootFocusPending = useRef(!!initial.bootFocus);
+  const focusDay = useRef(initial.bootFocus ?? (initial.restoreFocus ? initial.date : ''));
   const keyboardDay = useRef(focusDay.current);
   const [listView, setListView] = useState(!!pv0?.list);
   // 全年列表开着时从哪个月起列：开着翻月、点列表里别的月份，起点不跟着挪（原来整块收起、再开时从新的月份起列）
@@ -545,7 +548,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   useLayoutEffect(() => {
     if (!focusDay.current) return;
     const day = document.querySelector<HTMLButtonElement>(`.alm-cell[data-date="${focusDay.current}"]`);
-    if (day) day.focus();
+    // 模块迟到时，用户可能已经移到了页头或登录面板。
+    if (day && (!bootFocusPending.current || document.activeElement === document.body)) day.focus();
+    bootFocusPending.current = false;
     focusDay.current = '';
   }, [month]);
   // 切月和异步预告会推移日历。只在键盘或历史导航的焦点被遮挡时滚动。
@@ -1006,7 +1011,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const sideRef = useRef<HTMLDivElement>(null);
   // fix15 T10（k19、k7、k22）：从今日「常看的」点进来（带 d、不是分享链接）落在页顶，「这一天对理发来说」在五六屏以下；
   // 那一天的结论出来后滚到它（只滚一次，之后点日历不跳）
-  const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus ? initial.date : '');
+  const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus ? initial.date : '');
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
   const panelsLoading = monthData.loading || teaser.loading;
   useEffect(() => {

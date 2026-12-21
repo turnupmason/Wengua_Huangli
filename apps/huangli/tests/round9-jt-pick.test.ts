@@ -219,7 +219,7 @@ describe('A-14：丧事按远近排后，总述按候选里最好的等级说', 
 
 describe('C-19（u5）：交节当天子时盘上写「前一天」', () => {
   it('时辰盘', () => {
-    expect(src('ui/common.tsx')).toMatch(/jieTag\(h\) && h\.zhi === '子' \? <>前一天<br \/>23–1<\/>/); // 两行：一行装不下格子
+    expect(src('ui/HourViews.tsx')).toMatch(/jieTag\(h\) && h\.zhi === '子' \? <>前一天<br \/>23–1<\/>/); // 两行：一行装不下格子
   });
 });
 
