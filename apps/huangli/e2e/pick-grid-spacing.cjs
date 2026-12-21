@@ -7,7 +7,7 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
-      for (const width of [280, 320]) {
+      for (const width of [280, 320, 375, 390, 430]) {
         const p = await b.newPage({ viewport: { width, height: 740 }, isMobile: true, hasTouch: true,
           reducedMotion: 'reduce', timezoneId: 'Asia/Shanghai', locale: 'zh-TW', serviceWorkers: 'block' });
         await p.addInitScript(() => localStorage.setItem('huangli.fs', '超大'));
@@ -25,7 +25,12 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
             if (previous && Math.abs(previous.top - ink.top) < 3) gap = Math.min(gap, ink.left - previous.right);
             previous = ink;
             const tag = cell.querySelector('.alm-hol');
-            if (tag) clearance = Math.min(clearance, ink.top - tag.getBoundingClientRect().bottom);
+            if (tag) {
+              const marker = tag.getBoundingClientRect();
+              const frame = cell.getBoundingClientRect();
+              if (!marker.width || marker.left < frame.left || marker.right > frame.right) throw Error('假日标记超出日期格');
+              clearance = Math.min(clearance, ink.top - marker.bottom);
+            }
           }
           const labels = Array.from(document.querySelector('.alm-side .leaf-top').children);
           const wrapped = labels.some(e => e.clientHeight > 1.9 * parseFloat(getComputedStyle(e).fontSize));

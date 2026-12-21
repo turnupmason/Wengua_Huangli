@@ -1,10 +1,12 @@
 // 入口或 React 仍在等待时，用户可先选日期。只改当前月历地址，不重发请求或写入个人资料。
 (function () {
   if (location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
+  // 正常首屏完成后不再插入控件。弱网或模块卡住时，尽早允许选日。
   setTimeout(function () {
     var box = document.querySelector('#root .boot-lines');
     if (!box || location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
-    var hash = location.hash;
+    var initial = location.hash;
+    var hash = initial;
     var q = new URLSearchParams(hash.split('?')[1]);
     // 仅处理普通月历和公开专题。分享签名、家庭资料、登录回调等由完整应用处理。
     for (var key of q.keys()) if (!['e', 'm', 'd'].includes(key)) return;
@@ -33,18 +35,35 @@
     field.style.cssText = 'display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;border:1px solid currentColor;border-radius:10px;padding:8px;color:inherit;background:transparent;font:inherit;font-size:18px;color-scheme:light dark';
     var note = document.createElement('div');
     note.setAttribute('role', 'status');
+    note.id = 'boot-date-note';
+    field.setAttribute('aria-describedby', note.id);
     note.textContent = fan ? '載入後會打開所選日期。' : '加载后会打开所选日期。';
     function choose(event) {
       if (!field.isConnected || location.hash !== hash || location.search) return;
       var day = field.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
       if (!valid(day)) {
-        if (event.type === 'change' || day.length >= 10) note.textContent = fan ? '請選擇有效日期。' : '请选择有效日期。';
+        // 清空或改写时撤销这次临时选择，保留进入时的月份、专题和指定日期。
+        if (hash !== initial) {
+          try {
+            history.replaceState(history.state, '', initial);
+            hash = initial;
+          } catch (_) {
+            note.textContent = fan ? '請在載入後重新選擇。' : '请在加载后重新选择。';
+            return;
+          }
+        }
+        var invalid = !!field.value && (event.type === 'change' || day.length >= (day.includes('-') ? 10 : 8));
+        field.setAttribute('aria-invalid', String(invalid));
+        note.textContent = invalid ? (fan ? '請選擇有效日期。' : '请选择有效日期。') :
+          (fan ? '載入後會打開原來的頁面。' : '加载后会打开原来的页面。');
         return;
       }
+      field.removeAttribute('aria-invalid');
       q.set('m', day.slice(0, 7));
       q.set('d', day);
       try {
-        history.replaceState(history.state, '', '#/pick?' + q);
+        var next = '#/pick?' + q;
+        if (next !== hash) history.replaceState(history.state, '', next);
         hash = location.hash;
         note.textContent = (fan ? '已選 ' : '已选 ') + day;
       } catch (_) {
@@ -52,9 +71,9 @@
       }
     }
     field.onchange = choose;
-    if (!native) field.oninput = choose;
+    field.oninput = choose;
     box.parentElement.removeAttribute('aria-hidden');
     box.textContent = '';
     box.append(title, field, note);
-  }, 2800);
+  }, 1200);
 })();

@@ -46,6 +46,22 @@ async function check(browser, engine, mode) {
       assert.equal(new URL(p.url()).hash, start);
       await choose('2028-02-29');
       assert.match(p.url(), /d=2028-02-29/);
+      await field.fill('');
+      assert.equal(new URL(p.url()).hash, start, '清空后必须撤销临时日期');
+      assert.doesNotMatch(await p.locator('#boot-date-note').innerText(), /2028-02-29/);
+      if (await field.evaluate(f => f.type === 'text')) {
+        await field.fill('20270229');
+        assert.equal(await field.getAttribute('aria-invalid'), 'true');
+        assert.equal(new URL(p.url()).hash, start);
+      }
+      // 浏览器临时拒绝写历史记录时，不应显示已选成功；恢复后同一天仍可重试。
+      await p.evaluate(() => { history.replaceState = () => { throw new Error('blocked'); }; });
+      await choose('2028-02-29');
+      assert.equal(new URL(p.url()).hash, start);
+      assert.match(await p.locator('#boot-date-note').innerText(), /重新选|重新選/);
+      await p.evaluate(() => { delete history.replaceState; });
+      await choose('2028-02-29');
+      assert.match(p.url(), /d=2028-02-29/);
       const native = await field.evaluate(f => f.type === 'date');
       await field.fill(native ? '2027-02-16' : '20270216');
       await field.blur();
