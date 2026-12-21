@@ -213,16 +213,18 @@ function dayHint(mode: string): Plugin {
                   monthHint.data.then(function (x) { monthHint.value = x; });
                 }
               }
-              // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
-              // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
-              if (!q.toString() && !localStorage.getItem('huangli.days.v2') &&
+              // 仅普通月历的设备当天，或链接中明确、与目标月一致且有静态日签的日期。
+              // 未选日的专题等正式选中后再取。低优先级让入口和月历先走，失败由正常读取流程恢复。
+              var datedLeaf = date && range.length === 3 && date >= range[0] && date <= range[1] &&
+                /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && date.slice(0,7) === m && new Date(date).toISOString().slice(0,10) === date;
+              if ((!q.toString() || datedLeaf) && !localStorage.getItem('huangli.days.v2') &&
                   !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
                   !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
                 var today = new Date();
-                var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+                var day = datedLeaf ? date : [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
                 if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
                   var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
-                  // 普通月历优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
+                  // 优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
                   var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
                   var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
                   var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
@@ -307,11 +309,15 @@ const bootStyles: Plugin = {
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
       if (modules && html.includes('<meta charset="UTF-8" />')) {
         for (const tag of modules) html = html.replace(tag, '');
-        // 响应头与 HTML 使用相同的优先级。模块下载可早于 body，先记下分段传输时发生的错误。
-        const early = '<script>function earlyBoot(e){var t=e.target;if(t.tagName==="SCRIPT"||t.rel==="modulepreload"&&!t.dataset.pageHint)window.__bootMiss=1}addEventListener("error",earlyBoot,true)</script>';
-        // HTML 保留入口在前，支持响应头的浏览器可优先发现 React。
-        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high">'));
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + early + '\n    ' + priority.join('\n    '));
+        // 直接让解析器发现模块，不在它们前面插入同步脚本。断在首包时由元素自己记录失败，
+        // 即使后面的提示代码尚未到达，也能在重试按钮挂载后立即反馈。
+        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high" onerror="window.__bootMiss=1">'));
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + priority.join('\n    '));
+        // 无响应头预载的浏览器也能和脚本同时下载主样式。实际样式表仍在骨架之后应用。
+        if (style && html.includes('window.__huangliBootUI')) {
+          const preload = style.replace('rel="stylesheet"', 'rel="preload" as="style"');
+          html = html.replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    ' + preload);
+        }
       }
       if (!style) return html;
       return html.replace(style, '').replace('</body>', style.replace('>', ' data-boot-css>') + '\n  </body>');
@@ -400,8 +406,8 @@ export default defineConfig(({ mode }) => ({
     },
     rollupOptions: { output: {
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
-    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
-    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+    // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 3000 } : {}),
   } } },
   test: {
     globals: true,

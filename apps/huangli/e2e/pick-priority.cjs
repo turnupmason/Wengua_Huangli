@@ -35,6 +35,10 @@ async function check(b, dated) {
     if (!dated) {
       const sdk = /\/assets\/dist-[^/]+\.js$/;
       await p.waitForLoadState('load');
+      // 访客权益由挂载后的 effect 请求，WebKit 的 load 有时会先到。
+      if (!requests.some(path => path.endsWith('/entitlement'))) {
+        await p.waitForRequest(r => new URL(r.url()).pathname.endsWith('/entitlement'), { timeout: 5000 });
+      }
       assert(requests.some(x => x.endsWith('/entitlement')));
       assert(!requests.some(x => sdk.test(x)));
       const other = await ctx.newPage();

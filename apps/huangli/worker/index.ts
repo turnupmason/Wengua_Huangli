@@ -74,9 +74,19 @@ export default {
     const url = new URL(request.url);
     // 绑定服务前官网已去掉 /huangli/app 前缀。静态资源默认把 /index.html 重定向到 /，
     // 会让浏览器离开黄历。内部读同一入口，让浏览器保留原链接、查询参数和所选日期。
-    if (url.pathname === '/index.html' && (request.method === 'GET' || request.method === 'HEAD')) {
+    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
       url.pathname = '/';
-      return env.ASSETS.fetch(new Request(url, request));
+      const asset = await env.ASSETS.fetch(new Request(url, request));
+      // 入口的 Link 由 build-daily 生成。WebKit 回访时偶尔重新传输响应头预载的三份文件，
+      // 改由 HTML 内的模块和样式标签加载。其他引擎仍能在正文到达前发出请求。
+      if (!asset.headers.has('Link')) return asset;
+      const response = new Response(asset.body, asset);
+      const ua = request.headers.get('User-Agent') || '';
+      if (/AppleWebKit\//i.test(ua) && !/(?:Chrome|Chromium)\//i.test(ua)) response.headers.delete('Link');
+      if (!/(?:^|,)\s*(?:\*|user-agent)\s*(?:,|$)/i.test(response.headers.get('Vary') || '')) {
+        response.headers.append('Vary', 'User-Agent');
+      }
+      return response;
     }
     const cors = corsOf(request.headers.get('Origin'), env);
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {

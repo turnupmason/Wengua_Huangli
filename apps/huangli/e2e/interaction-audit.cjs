@@ -75,18 +75,35 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
           let region = dlg || (ctrl && document.getElementById(ctrl)) || null;
           if (!region && b) { let k = 0; for (let a = b; a && a !== document.body; a = a.parentElement, k++) if (a.getBoundingClientRect().height - (hs[k] ?? 0) > 120) { region = a; break; } }
           if (!region) return 'small'; // 展开的东西不高，原按钮就在旁边
-          if (!dlg) { const r = region.getBoundingClientRect(); if (r.height < innerHeight * 0.8) return 'small'; const bar = [...document.querySelectorAll('.app-tabbar')].find((x) => x.getClientRects().length); window.scrollBy(0, r.bottom - innerHeight + 10 + (bar ? bar.getBoundingClientRect().height : 0)); }
+          if (!dlg) {
+            const r = region.getBoundingClientRect();
+            const panel = region.closest('.alm-side');
+            if (panel && panel !== region && panel.scrollHeight > panel.clientHeight && /auto|scroll/.test(getComputedStyle(panel).overflowY)) {
+              // 桌面日签在独立的滚动栏内，翻动外层页面无法到达宜忌列表末尾。
+              const end = panel.getBoundingClientRect().top + panel.clientTop + panel.clientHeight;
+              panel.scrollBy({ top: r.bottom - end + 10, behavior: 'instant' });
+              if (panel.getBoundingClientRect().bottom > innerHeight) panel.scrollIntoView({ block: 'end', behavior: 'instant' });
+            } else {
+              if (r.height < innerHeight * 0.8) return 'small';
+              const bar = [...document.querySelectorAll('.app-tabbar')].find((x) => x.getClientRects().length);
+              window.scrollBy(0, r.bottom - innerHeight + 10 + (bar ? bar.getBoundingClientRect().height : 0));
+            }
+          }
           const inView = (e) => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return false; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)); return !!hit && (hit === e || e.contains(hit)); };
           if (b && b.isConnected && inView(b)) return 'toggle';
           const scope = dlg || document;
           const closer = [...scope.querySelectorAll('button, a[role="button"]')].find((x) => CLOSE_RE.test((x.getAttribute('aria-label') || x.textContent || '').trim()) && inView(x));
           return closer ? 'closer:' + (closer.getAttribute('aria-label') || closer.textContent).trim() : '';
         }, [sel, CLOSE.source, before.hs]);
-        await page.keyboard.press('Escape');
+        if (reach === 'toggle' && await el.evaluate(b => b.classList.contains('leaf-more'))) {
+          // 宜忌按钮展开后移到列表末尾。实际点按复核，避免只靠 DOM 模拟点击而漏掉遮挡。
+          await el.click({ timeout: 3000 });
+          await page.waitForFunction(s => document.querySelector(s)?.getAttribute('aria-expanded') === 'false', sel, { timeout: 3000 });
+        } else await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
-        const esc = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
-        if (!reach && !esc) say(w, pg, `「${label}」打开后翻到底，屏幕上找不到收起的按钮，Esc 也收不了`);
-        if (!esc) {
+        const closed = await page.evaluate(([s, n0]) => { const b = document.querySelector(s); const d = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((x) => x.getClientRects().length).length; return (b ? b.getAttribute('aria-expanded') !== 'true' : true) && d <= n0; }, [sel, before.dialogs]);
+        if (!reach && !closed) say(w, pg, `「${label}」打开后翻到底，屏幕上找不到收起的按钮，Esc 也收不了`);
+        if (!closed) {
           // 用找到的办法收
           await page.evaluate(([s, re]) => {
             const CLOSE_RE = new RegExp(re);

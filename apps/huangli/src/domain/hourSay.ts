@@ -5,26 +5,14 @@
  * 黄道却判凶、黑道却判吉的，在这一句里点明原因（「虽是黄道，但……」）。
  */
 import { sameTimeNote, type ZiliaoHour } from './almanacShared';
+import { DEFAULT_WINDOW, NOON, hourLabel, hourTag, hourWindow, jieTag } from './hourLabels';
+export { hourLabel, hourTag, hourWindow, jieTag } from './hourLabels';
 
 /** 可推荐的时段（7–21 点）：辰巳午未申酉戌。「最好」先列这些（第二轮试用 n2、n4：凌晨的时辰带娃、上班都用不上）。 */
 export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
-/**
- * 时段词（D-0037 追加，创始人 2026-12-20「时辰一律带时段词」）：全站只用这一张表，十二个时辰都注，「巳时（9–11 点，上午）」「子时（23–1 点，半夜）」。
- * 原第四轮 C-03 的「辰到申不注、亥子丑寅都叫夜间」与第九轮 X4 的 PERIOD 两套并成这一套。
- */
-const NOON: Record<string, string> = { 子: '半夜', 丑: '凌晨', 寅: '凌晨', 卯: '清早', 辰: '早上', 巳: '上午', 午: '中午', 未: '下午', 申: '下午', 酉: '傍晚', 戌: '晚上', 亥: '夜里' };
-export const hourTag = (zhi: string) => NOON[zhi] ?? '';
 /** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
 export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
-/**
- * 交节当天在交节前的时辰（D-0021 第 6 点，C-12）：标「交节前，按上月」，不进推荐。服务器在这样的时辰注「交节注意」（server/shichen.ts）；
- * 一部分在交节前、一部分在后的写「跨交节，前段按上月」。
- */
-export const jieTag = (h: { notes?: string[] }) => {
-  const n = h.notes?.find((x) => x.startsWith('交节注意'));
-  return !n ? '' : n.includes('有一部分') ? '跨交节，前段按上月' : '交节前，按上月';
-};
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
   const m = /在(前一天)?(?:北京时间|当地)? ?(\d+):(\d{2})(?:（[^）]*）)? ?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
@@ -38,9 +26,6 @@ export function jieSpan(h: Pick<ZiliaoHour, 'notes' | 'range'>) {
   const end = /–(\d+) ?点$/.exec(h.range);
   return clock && end ? `${clock.at} 至 ${end[1]}:00` : '交节后的部分'; // 第九轮 X5（v8-T1）：前后都不补零（「8:18 至 9:00」）
 }
-/** 「巳时（9–11 点，上午）」「戌时（19–21 点，晚上）」「卯时（5–7 点，清早，交节前，按上月）」：钟点照服务器 range（server/shichen.ts rangeOf），全站一种写法「7–9 点」；时段词每个时辰都注（D-0037 追加）。 */
-// 第五轮 C-31：交节当天的子时是前一天 23 点起，写明，免得读成当天夜里 23 点（那时已交节）
-export const hourLabel = (h: { zhi: string; range: string; notes?: string[] }) => `${h.zhi}时（${[jieTag(h) && h.zhi === '子' ? '前一天 23 点到 1 点' : h.range, hourTag(h.zhi), jieTag(h)].filter(Boolean).join('，')}）`;
 /** 推荐里的午时注明取前半段（1.26.0，D-0022 第 20 点；C-18 新娘中午 12 点前进门）。 */
 export const NOON_NOTE = '宜取 11 点到 12 点前半段';
 /** 午时注明只给婚嫁：D-0022 第 20 点这句出自 C-18「台湾新娘中午 12 点前进门」（第六轮回归 rC 新发现：别的事不该加）。 */
@@ -264,26 +249,6 @@ export const chongBan = (zhis: (string | undefined)[]) => new Set(zhis.filter((z
 /** 某天的「时辰勿取」（六十女、回头贡杀，只作提醒的）：推荐里不放这几个（第四轮 C-05：同页说不要选戌时，又推荐戌时）。 */
 export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap((c) => /时辰勿取(\S)时/.exec(c)?.[1] ?? []));
 
-/**
- * 推荐时段按事定（D-0021 第 16、19 点；C-07、C-11、C-17）：只此一表。
- * 婚嫁 5–21 点（卯到戌）；白天办的事 7–19 点（辰到酉），签约 9–19 点（巳到酉）；其余 7–21 点（辰到戌）。
- */
-const WINDOW: [string, string[]][] = [
-  // 1.26.0（D-0022 第 19 点）：出行放宽到 5–21 点（赶早班车、夜里开车回家）
-  ['卯辰巳午未申酉戌', ['jiaqu', 'chuxing']],
-  // 开业、签约、考试、安门、祈福（裁决点名），及同是白天外出办的上任入职、入学拜师、扫墓
-  // 第五轮 F-80：室内装修，装修队晚上不开工；1.27.0（D-0023 第 24 点，C-17）：理发放到 7–21 点（下班理发常见）
-  ['辰巳午未申酉', ['kaiye', 'kaoshi', 'anmen', 'qifu', 'shangren', 'ruxue', 'saomu', 'zhuangxiu', 'titai']],
-  // fix16 B3-07（m3）：剃胎头给婴儿剃，推荐 7–19 点（戌时夜里不推荐）；「能不能用」仍按 7–21 点看（usableWindow），等级不变
-  // 第六、七轮 C-13（x2，问题清单「可直接改」）：签约按上班时间推荐 9–19 点（巳到酉）；「能不能用」仍按 7–19 点看（usableWindow），等级不变
-  ['巳午未申酉', ['qiyue']],
-  // 1.26.0（D-0022 第 12 点）：出殡下葬、破土先挑上午（北方「出殡下葬不过午」），午后能用的另列
-  // 1.28.0：出殡（移柩）同安葬，先挑上午
-  ['卯辰巳', ['anzang', 'pochou', 'chubin']],
-];
-const DEFAULT_WINDOW = '辰巳午未申酉戌';
-/** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */
-export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia' ? WINDOW[1][0] : WINDOW.find(([, ids]) => ids.includes(ev ?? ''))?.[0] ?? DEFAULT_WINDOW);
 /**
  * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
  * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。

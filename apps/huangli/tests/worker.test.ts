@@ -6,6 +6,44 @@ import { resetKnowledgeIndex } from '../server/knowledge';
 const env = { ASSETS: { fetch: async () => new Response('page') }, SUPABASE_URL: '', SUPABASE_ANON_KEY: '', ALLOWED_ORIGINS: 'https://wengualabs.com' };
 
 describe('Worker', () => {
+  it('WebKit 用 HTML 加载入口依赖，其他引擎保留首包提示，不改变响应内容和缓存策略', async () => {
+    const link = '<./assets/react-test.js>; rel=preload; as=script';
+    const variants = [
+      ['AppleWebKit/605.1.15 Version/18 Safari/605.1.15', false],
+      ['AppleWebKit/605.1.15 CriOS/125 Mobile/15E148', false],
+      ['AppleWebKit/537.36 Chrome/132 Safari/537.36', true],
+      ['Mozilla/5.0 Firefox/141', true],
+      ['', true],
+    ] as const;
+    for (const [agent, hint] of variants) for (const path of ['/', '/index.html']) {
+      const assets = { fetch: async (input: Request | string) => {
+        const req = new Request(input);
+        expect(req.url).toBe('https://x/?lang=zh-Hant');
+        expect(req.headers.get('If-None-Match')).toBe('"old"');
+        return new Response('app', { headers: { Link: link, Vary: 'Origin', ETag: '"new"', 'Cache-Control': 'max-age=0' } });
+      } };
+      const res = await worker.fetch(new Request('https://x' + path + '?lang=zh-Hant', {
+        headers: { 'User-Agent': agent, 'If-None-Match': '"old"' },
+      }), { ...env, ASSETS: assets });
+      expect(res.headers.get('Link')).toBe(hint ? link : null);
+      expect(res.headers.get('Vary')).toBe('Origin, User-Agent');
+      expect(res.headers.get('ETag')).toBe('"new"');
+      expect(res.headers.get('Cache-Control')).toBe('max-age=0');
+      expect(await res.text()).toBe('app');
+    }
+  });
+  it('WebKit 条件请求保持 304，非入口资源不受影响', async () => {
+    const assets = { fetch: async () => new Response(null, { status: 304, headers: { Link: '<./main.js>; rel=preload', Vary: 'User-Agent' } }) };
+    for (const path of ['/', '/assets/item.js']) {
+      const res = await worker.fetch(new Request('https://x' + path, {
+        method: 'HEAD', headers: { 'User-Agent': 'AppleWebKit/605.1' },
+      }), { ...env, ASSETS: assets });
+      expect(res.status).toBe(304);
+      expect(res.body).toBeNull();
+      expect(res.headers.get('Vary')).toBe('User-Agent');
+      expect(res.headers.has('Link')).toBe(path !== '/');
+    }
+  });
   it('显式 index.html 在黄历应用内读入口，保留参数、请求方法和响应头', async () => {
     for (const method of ['GET', 'HEAD']) {
       const assets = { fetch: async (input: Request | string) => {

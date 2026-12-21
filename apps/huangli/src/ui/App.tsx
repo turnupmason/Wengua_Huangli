@@ -242,7 +242,15 @@ const ACCOUNT_HASH = /^#\/account\/?$/;
 const joinAsked = (): AccountReason | null => (/[?&]join=1\b/.test(location.hash) ? 'join' : ACCOUNT_HASH.test(location.hash) ? 'account' : null);
 
 export function App() {
-  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
+  const [route, setRoute] = useState<Route>(() => {
+    const first = parseRoute(location.hash);
+    // 快速月历即将卸载。只接续键盘焦点，方向键浏览过的日期不等于选中日期。
+    if (first.page === 'pick' && !joinAsked()) {
+      const day = document.querySelector<HTMLButtonElement>('.boot-month [data-day]:focus-visible')?.dataset.day;
+      if (day && day.startsWith(first.pick.month + '-') && isDay(day)) first.pick.bootFocus = day;
+    }
+    return first;
+  });
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
   const ent = useEntitlement();

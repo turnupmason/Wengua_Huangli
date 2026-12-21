@@ -15,6 +15,12 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅限本�
         await p.addInitScript(mode => Object.defineProperty(navigator,'connection',{value:{downlink:mode==='fast'?9:2,effectiveType:'4g'}}),mode);
         p.on('request', r => requests.push(new URL(r.url()).pathname));
         p.on('pageerror', e => errors.push(e.message));
+        const reactEvents = [];
+        for (const event of ['request', 'requestfailed', 'response']) {
+          p.on(event, r => {
+            if (new URL(r.url()).pathname.includes('/react-')) reactEvents.push(event);
+          });
+        }
         await p.route('**/assets/react-*.js', async r => {await hold;await (mode==='failed'?r.abort():r.continue()).catch(()=>{})});
         const leaf = () => requests.filter(s => s.includes('/AlmanacLeaf-')).length;
         if(mode==='cssFailed') await p.route('**/assets/index-*.css',r=>r.abort());
@@ -41,8 +47,16 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅限本�
           assert.equal(leaf(),1);
           assert.deepEqual(errors,[]);
         }
-        assert.equal(requests.filter(s=>s.includes('/react-')).length,1);
-        console.log(mode,'React 请求 1 次，日签正文请求',leaf(),'次');
+        const attempts = requests.filter(s => s.includes('/react-')).length;
+        if (mode === 'failed') {
+          // Chromium 可能在预载已经失败后才解析到 import。只允许失败后重试一次，
+          // 不能并行重复请求，也不能有成功响应。正常路径仍严格要求只有一次请求。
+          const aborted = ['request', 'requestfailed'];
+          assert.deepEqual(reactEvents, attempts === 2 ? [...aborted, ...aborted] : aborted);
+        } else {
+          assert.equal(attempts, 1);
+        }
+        console.log(mode, 'React 请求', attempts, '次，响应', reactEvents.filter(e => e === 'response').length, '次，日签正文请求', leaf(), '次');
       } finally {resume();await p.close()}
     }
   } finally {await b.close()}
