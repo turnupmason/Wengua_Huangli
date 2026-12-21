@@ -17,7 +17,7 @@ import { say, sayLite } from '../src/domain/say';
 import { taishenPrefer } from '../src/domain/taishen';
 import { noKao } from '../src/ui/common';
 
-const common = readFileSync(resolve(__dirname, '../src/ui/common.tsx'), 'utf8');
+const common = readFileSync(resolve(__dirname, '../src/ui/common.tsx'), 'utf8') + '\n' + readFileSync(resolve(__dirname, '../src/ui/AlmanacLeaf.tsx'), 'utf8');
 
 describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神月的次吉', () => {
   // 晨晨／小刘那套（孕妇，预产期 2027-03-05）

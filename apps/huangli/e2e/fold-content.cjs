@@ -40,7 +40,20 @@ const emptyFolds = (page) => page.evaluate(async () => {
     for (const d of empty) bad.push((d.querySelector(':scope > summary')?.innerText ?? '(无标题)').trim().replace(/\s+/g, ' ').slice(0, 40));
   }
   // 合并留下的粘连：链接末尾的「›」后面紧跟着下一句正文（2026-12-20 今日页时辰盘说明）
-  for (const m of document.body.innerText.matchAll(/(.{0,12})›([\u4e00-\u9fff].{0,12})/g)) bad.push(`粘连：${m[1]}›${m[2]}`);
+  // 只查「› 链接后面紧跟的正文」：后面是另一颗按钮或链接（各自是胶囊、另成一块）不算
+  for (const el of document.querySelectorAll('a, button')) {
+    if (!el.offsetHeight || !/›\s*$/.test(el.textContent)) continue;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    w.currentNode = el; let n = null;
+    while ((n = w.nextNode()) && el.contains(n));
+    while (n && !n.textContent.trim()) n = w.nextNode();
+    if (!n || n.parentElement.closest('a, button') || n.parentElement.closest('[hidden], [aria-hidden="true"]')) continue;
+    // 看排出来的位置：下一段字的第一个字和「›」在同一行、紧挨着才算粘连（另起一行、另成一块的不算）
+    const r = document.createRange(); const t0 = n.textContent.search(/\S/); r.setStart(n, t0); r.setEnd(n, t0 + 1);
+    const a = [...el.getClientRects()].pop(), c = r.getClientRects()[0];
+    const sameLine = a && c && Math.abs((c.top + c.bottom) / 2 - (a.top + a.bottom) / 2) < a.height / 2 && c.left >= a.right - 2 && c.left - a.right < 16;
+    if (sameLine && /^[\u4e00-\u9fff]/.test(n.textContent.trim())) bad.push(`粘连：${el.textContent.trim().slice(-12)}${n.textContent.trim().slice(0, 12)}`);
+  }
   // aria-expanded 开关
   for (const b of document.querySelectorAll('button[aria-expanded][aria-controls]')) {
     if (b.offsetParent === null) continue;

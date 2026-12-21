@@ -77,7 +77,7 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
     expect(t).toMatch(/今天冲奶奶（属鼠）：不是正冲，当天留意即可；奶奶今年也冲太岁。/);
     expect(t).not.toMatch(/不主事|另挑/);
     // 第十轮回归：冲到人时太岁、胎神收成一行，点开才列（首屏四样优先）；A24 的说法点开后照旧
-    expect(t).toMatch(/还有太岁的提醒 ›/);
+    expect(t).toMatch(/还有别的太岁的提醒 ›/); // 第九轮 iOS 终版：前一句已说奶奶冲太岁，按钮说「别的」
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
     expect(txt(r, '.leaf-chong-top')).toMatch(/今年是你的本命年/); // A24
   });

@@ -108,7 +108,7 @@ describe('M1、L6 《剋择讲义》那句：首句等处一句白话，出处�
     expect(d.zonghe!.why.some((w) => w.includes('天火日（俗忌不用，《永吉通书》《鳌头通书》也这么说）'))).toBe(true);
   });
   it('今日页：看不见的日月食不说，看得见的说对办事的影响', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).toMatch(/!\/看不见）\$\/\.test\(f\.eclipse\)/);
     expect(c).toMatch(/不宜办大事/);
   });
@@ -185,7 +185,7 @@ describe('L2、L5、L7–L9、L11、L12 说法', () => {
   it('L2 最近的好日子逢俗忌（鬼月）时改挑不逢的', () => expect(p).toMatch(/const ngAlt = ngRec && sujiDay\(ngRec\.cautions\)/));
   it('L5 两套都是黑道时依据只说一次', () => expect(p).toMatch(/c === '黑道日' && !!j\.zonghe\?\.why\.some\(\(w\) => \/\^黑道，\/\.test\(w\)\)/));
   it('L7 L8 L9', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).toMatch(/\{'，'\}<span className="alm-nw">农历/); // 走查 2026-12-20：「·」改逗号
     expect(c).toMatch(/tidy\('金符九星、日家紫白、旺相（老说法）'\)/);
     expect(src('src/ui/TodayView.tsx')).toMatch(/你的设备按\$\{/);

@@ -96,14 +96,22 @@ const main = /<script type="module" crossorigin src="(\.\/assets\/index-[\w-]+\.
 const react = /<link rel="modulepreload" crossorigin href="(\.\/assets\/react-[\w-]+\.js)"/.exec(html)?.[1];
 const style = /<link rel="stylesheet" crossorigin href="(\.\/assets\/index-[\w-]+\.css)"/.exec(html)?.[1];
 if (!main || !react || !style) throw Error('官网入口缺少主模块、React 或主样式');
-const preload = [main, react, style].map(file =>
-  '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous').join(', ');
+const preload = [react, main, style].map(file =>
+  '<' + file + '>; rel=preload; as=' + (file === style ? 'style' : 'script') + '; crossorigin=anonymous' +
+    (file === style ? '' : '; fetchpriority=high')).join(', ');
 // 只有在选日链接上明确停留才准备首屏。直接复用本次构建的入口清单，不能猜测旧文件名。
 const pick = /"(\.\/assets\/PickView-[\w-]+\.js)"/.exec(html)?.[1];
 if (!pick) throw Error('官网入口缺少选日模块');
-const assets = [main, react, style, pick].map(file => '/huangli/app/' + file.slice(2));
+const leaf = /"(\.\/assets\/AlmanacLeaf-[\w-]+\.js)"/.exec(html)?.[1];
+if (!leaf) throw Error('官网入口缺少日签模块');
+const assets = [react, main, style, pick, leaf].map(file => '/huangli/app/' + file.slice(2));
+// 介绍页仅在版本完全匹配时才能提示已安装的离线外壳。日签和月份变化也使提示失效。
+const baseBuild = /const BUILD = '([a-f0-9]+)'/.exec(sw)?.[1];
+if (!baseBuild) throw Error('官网入口缺少离线版本号');
+const build = baseBuild + '-' + id + '-' + createHash('sha256').update(JSON.stringify(months)).digest('hex').slice(0, 8);
 writeFileSync('dist/pick-intent.js', readFileSync('scripts/pick-intent.js', 'utf8')
-  .replace("'__PICK_ASSETS__'", JSON.stringify(assets)));
+  .replace("'__PICK_ASSETS__'", JSON.stringify(assets))
+  .replace('__PICK_BUILD__', build));
 const hints = '\n# Entry preload\n';
 const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
 writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
@@ -113,5 +121,5 @@ writeFileSync('dist/index.html', html
   .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))
   .replace("'__INITIAL_MONTHS__'", () => JSON.stringify(initialMonths).replace(/</g, '\\u003c'))
   .replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
-writeFileSync('dist/sw.js', sw.replace(/const BUILD = '([a-f0-9]+)'/, "const BUILD = '$1-" + id + '-' + createHash('sha256').update(JSON.stringify(months)).digest('hex').slice(0, 8) + "'"));
+writeFileSync('dist/sw.js', sw.replace(`const BUILD = '${baseBuild}'`, `const BUILD = '${build}'`));
 console.log('公开日签', dateAt(0), dateAt(count - 1), count, id);

@@ -15,7 +15,7 @@ import { pickSource } from './pickSource';
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const pick = pickSource; // 选日子源码含按需加载的 DayDetail
 const pro = src('src/ui/ProView.tsx');
-const common = src('src/ui/common.tsx');
+const common = src('src/ui/AlmanacLeaf.tsx');
 
 describe('选日子详情一句只说一次', () => {
   it('k19-B3：几件事同一个原因只说一次', () => {
@@ -63,6 +63,7 @@ describe('「最近」那一句', () => {
   it('v3-T1、v4-T2、v11-T3：隔了整月以上说到哪个月都没有；中间有「平」的也给', () => {
     expect(pick).toMatch(/const gapSay = gapTo \? `，到\$\{ym\(gapTo\)\}都没有好日子/);
     expect(pick).toMatch(/可考虑的最近一天是/);
+    expect(pick).toContain('const flatBtn = flatAlso ? <><br /><span className="alm-nw">可考虑的最近一天是</span>'); // iOS 终版：另起一行，不以「；」开头
   });
 });
 

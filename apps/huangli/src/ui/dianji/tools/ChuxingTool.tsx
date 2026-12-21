@@ -9,7 +9,7 @@ import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHour
 import { ZHI } from '../../../domain/ganzhi';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
-import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { pickDefaults } from '../../../services/pickArgs';
@@ -134,7 +134,7 @@ export default function ChuxingTool() {
         /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
         <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         <label>往哪个方向去（选填）
           <select value={form.fang} onChange={(e) => set({ fang: e.target.value as F['fang'] })}>

@@ -87,7 +87,7 @@ if (tag && jia !== null) {
   let stable = 0;
   let previous: string | undefined;
   const wait = async () => {
-    if (Date.now() - start > 90000) return;
+    if (Date.now() - start > (tag.endsWith('_profamily') ? 180000 : 90000)) return; // 家用版要先走完新建到定稿
     const screen = tag.startsWith('screen_');
     const page = tag.startsWith('page_');
     const today = document.querySelector<HTMLInputElement>('.today-date input')?.value;

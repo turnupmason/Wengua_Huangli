@@ -12,7 +12,8 @@ import { shareBase } from '../domain/calendarShare';
 import { utcLabel, todayShareText } from '../domain/todayShare';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
-import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { AlmanacLeaf } from './AlmanacLeaf';
+import { EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
@@ -141,7 +142,8 @@ function TopRow({ date, onPick, onMore, ids, setIds, dflt = OFTEN_DEFAULT }: { d
   const jiaojieOf = useJiaojie(!!leaf?.jieqi && !peekTerms(date));
   const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
   return (
-    <section ref={heroRef} className={shown.join() === dflt.join() && shown.length === OFTEN_DEFAULT.length ? 'today-hero is-default-set' : 'today-hero'} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
+    // 第九轮 iOS 终版（kids 2/4「考试面试」单独折成两行）：默认四格里有一格名字加等级放不下一行时，四格一律名字在上、等级在下
+    <section ref={heroRef} className={`${shown.join() === dflt.join() && shown.length === OFTEN_DEFAULT.length ? 'today-hero is-default-set' : 'today-hero'}${shown.some((id) => !early(id) && short(id).length + (tierOn(id) ? (tierOn(id)!.none && !/凶/.test(tierOn(id)!.tier) ? 3 : tierOn(id)!.tier.length) : 0) >= 6) ? ' is-stack' : ''}`} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
       <p><b>{tidy([<span>{day}</span>, "常看"])}</b></p>
       <div className="today-quick" aria-busy={loading}>
         <div>
@@ -176,8 +178,9 @@ function TopRow({ date, onPick, onMore, ids, setIds, dflt = OFTEN_DEFAULT }: { d
       {/* fix16 A21（x1）：交节当天这件事白天没有能用的时辰，屏上也说（原来只在读屏的标签里），和总评同一句 */}
       {/* 第九轮 D1（ios17-1）：点名是哪几件，不说「这几件」 */}
       {/* 标「凶」的不再跟一句没时辰（等级已说不宜），只说标「无时辰」的那几件 */}
-      {((xs) => xs.length > 0 && <p className="today-often-tip">{tidy([xs.map(short).join('、'), day, `白天没有能用的时辰${jieTail.replace('这几件', xs.length > 1 ? '这几件' : '它')}。`])}</p>)(noneIds.filter((id) => !/凶/.test(tierOn(id)?.tier ?? '')))}
-      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && `考试面试的日子是定的，照常去考，点「考试面试」挑时辰（${day}按书算${tierOn('kaoshi')!.tier}）` /* D-0037 Q7 B：先说照常去，等级放后 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
+      {/* 第九轮 iOS 终版：理发、洗澡、看病、考试没时辰的总评已点名（连交节那半句），这里只补总评没说的几件，说「也」，两处列的事不再对不上 */}
+      {((xs) => ((rest) => rest.length > 0 && <p className="today-often-tip">{tidy([rest.map(short).join('、'), day, xs.length > rest.length ? '白天也没有能用的时辰。' : `白天没有能用的时辰${jieTail.replace('这几件', rest.length > 1 ? '这几件' : '它')}。`])}</p>)(xs.filter((id) => !SMALL_IDS.includes(id))))(noneIds.filter((id) => !/凶/.test(tierOn(id)?.tier ?? '')))}
+      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && '考试面试的日子是定的，照常去考，点它挑时辰' /* D-0037 Q7 B：先说照常去，等级在上面的格子里；第九轮 iOS 终版：收成一行，首屏「忌」回到底栏上方 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
       {edit && (
         <div className="today-often-pick">
           {/* 第七轮 J1：不说「古书说宜」——月忌本身不管这几件，但别的书这天另说不宜的，等级照样标出来 */}
@@ -235,6 +238,9 @@ function hourText(text: string) {
 function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
   const [jia] = useJia();
   const { hours, off: off0 } = hoursFor(z.hours, jia);
+  // 第九轮 iOS 终版：填了「我家」的已按家里人去掉相冲的时辰，不再叫「通用」
+  const zj = zhuFor(jia);
+  const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '你家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';
   const { noFar } = useNoFar(date);
   const day = date === clock.day ? '今天' : '这天';
   const { pick } = todayHoursPick(hours);
@@ -249,11 +255,13 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   // 第八轮 D3（F20 按 A）：交节当天白天都在交节前的，直说「今天白天没有推荐的时辰（22:10 才交小寒）」，原因点进去看
   const text0 = line ?? (!past.length ? (z.hours.some((h) => jieTag(h)) ? jieHoursSay(hours, day) : '好时辰：这天没有吉的时辰') : `${day}的好时辰都已过`);
   // 第九轮 D4（ios17pm-1、v3-T4）：等级不放在「好时辰（吉）：」括号里接冒号，放进时辰括号；写明首屏是通用的（按某件事看去选日子）
-  const text1 = past.length && line ? line.replace(/^[^：]*：(?=[子丑寅卯辰巳午未申酉戌亥])/, still) : text0.replace(/^好时辰：/, '通用好时辰：'); // D-0037 追加：等级已在 todayHoursShort 放进时辰括号
+  const text1 = past.length && line ? line.replace(/^[^：]*：(?=[子丑寅卯辰巳午未申酉戌亥])/, still) : text0.replace(/^好时辰：/, `${famHours}：`); // D-0037 追加：等级已在 todayHoursShort 放进时辰括号
   // 第九轮 D4（x12-T5）：「白天没有合适的时辰；…；未时冲阿杰，避开」读着像未时本来能用——说成「未时本来大吉，但冲阿杰」
   const offNote = off.map((o) => `${o.zhi}时本来${z.hours.find((h) => h.zhi === o.zhi)?.verdict ?? '能用'}，但冲${o.who}`).join('；');
   const text = !offNote || !line ? text1 : text1.startsWith('白天没有合适的时辰') ? text1.replace('白天没有合适的时辰', `白天没有合适的时辰（${offNote}）`) : `${text1}；${offNote}`;
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${text}${chosenZone() ? `（${cityName(chosenZone()!)}时间）` : overseas() ? '（当地时间）' : ''}` /* 合主线后：句子改成「今天还能用」「都已过」，前缀「当地的」接不上，改句末括号 */)}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
+  // 第九轮 iOS 终版（1/5「夜里可用：亥时」紧跟「交节以后对这几件也不合适」，读着像亥时也能理发）：和别的日子同一个开头「通用好时辰：」
+  const said = text.replace(/^白天没有合适的时辰((?:（[^）]*）)?)；(夜里|清早)可用：/, `${famHours}：白天没有$1，$2`);
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${said}${chosenZone() ? `（${cityName(chosenZone()!)}时间）` : overseas() ? '（当地时间）' : ''}` /* 合主线后：不用「 · 」拼，时区放句末括号 */)}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
     {past.length > 0 && !line && date < MAX_DAY && <small className="today-past"><button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button></small>}
   </p>;
 }

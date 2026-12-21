@@ -214,7 +214,7 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
   it('E-23：按月排的吉日表点干支，跳那一行月份里的下一个', () => {
     expect(nextGzDay('甲申', '2026-12-11')).toBe('2027-01-05');
     expect(nextGzDay('甲申', '2026-12-11', '辰')).toBe('2027-05-05'); // 三月（清明到立夏）
-    expect(src('src/ui/common.tsx')).toMatch(/x === '买房置产' && f\.ji\.includes\('签约交易'\)/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '买房置产' && f\.ji\.includes\('签约交易'\)/);
   });
   it('E-24：一个人不说「你家每个人」；白话讲解不列为会员；付款说明先不写银联（D-0024 第 27 条）', () => {
     expect(pickSource).toMatch(/jia\.single \? '按你的出生年' : '按你家每个人的出生年'/);

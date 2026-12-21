@@ -67,10 +67,10 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
     expect(f.chongGanzhi).not.toBe('壬戌');
     expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */
-    expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
+    expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).not.toMatch(/是\$\{f\.chongGanzhi\}年生的/);
   });
 });
@@ -134,7 +134,7 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
     render(<Tools id="zuoqi" trial runLabel="排日期" />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2099-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
-    expect(screen.getAllByText(/过世的日子不能晚于今天/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).toMatch(/过世的日子不能晚于今天/); // 第九轮 iOS 终版：「日子」整词不拆，包了不断行的 span，按整段文字找
     expect(toolSaved('zuoqi')).toBeUndefined();
     expect(document.body.textContent).not.toMatch(/头七 2099/);
   });

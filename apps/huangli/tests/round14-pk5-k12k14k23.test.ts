@@ -69,7 +69,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
     expect(pickSource).not.toContain('alm-why-note alm-jieling');
-    expect(src('src/ui/common.tsx')).toContain('<b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))');
+    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('<b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))');
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {
@@ -186,7 +186,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
     expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'");
-    expect(src('src/ui/common.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
+    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
   });
 });
 

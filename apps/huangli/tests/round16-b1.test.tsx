@@ -54,7 +54,7 @@ describe('B1-02、B1-03：冲到不主事的家人，按事给办法（今日、
     const pick = pickSource;
     expect(pick).not.toMatch(/要到场的，可以另挑|要到场的可以另挑|也要去的，可以另挑`/);
     expect(pick).toMatch(/spouseWay\(owners\[nvZhi\] \?\? '他', event\)/);
-    expect(src('ui/common.tsx')).not.toMatch(/\$\{m\.join\('、'\)\}不主事，留意即可，要去的可以另挑/);
+    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).not.toMatch(/\$\{m\.join\('、'\)\}不主事，留意即可，要去的可以另挑/);
   });
 });
 
@@ -96,7 +96,7 @@ describe('B1-08：签约没选店铺不按合伙人提醒（源码）', () => {
     const pick = pickSource;
     expect(pick).toMatch(/event === 'kaiye' \|\| \(event === 'qiyue' && placeName\) \? chongPartners/);
     expect(pick.match(/\(ev === 'qiyue' && shop\) \? chongPartners/g)?.length).toBe(2);
-    expect(src('ui/common.tsx')).toMatch(/\(event === 'qiyue' && placeName\)\) \? chongPartners/);
+    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).toMatch(/\(event === 'qiyue' && placeName\)\) \? chongPartners/);
   });
 });
 
@@ -110,7 +110,7 @@ describe('B1-10：「三年内升官或添田宅」只对营造、上任、开�
   it('选日子各处、日课单都走 upOff（源码）', () => {
     expect(pickSource.match(/upOff\(/g)?.length).toBeGreaterThanOrEqual(2);
     expect(src('ui/ProView.tsx')).toMatch(/const tx = \(s: string\) => upOff\(/);
-    expect(src('ui/common.tsx')).toMatch(/text: upOff\(st0\.text, event\)/);
+    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).toMatch(/text: upOff\(st0\.text, event\)/);
   });
 });
 
@@ -147,7 +147,7 @@ describe('B1-24：婚嫁页上已婚的一套不说「只按一方算」', () =>
 
 describe('其余几条（源码）', () => {
   const pick = pickSource;
-  const common = src('ui/common.tsx');
+  const common = src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx');
   it('B1-07：最吉卡说正冲的长辈', () => expect(pick).toMatch(/fix16 B1-07/));
   it('B1-11：俗忌日子按先后，名目里有「逢」不再「逢…逢」', () => expect(pick).toMatch(/\[\.\.\.ds\]\.sort\(\)[^\n]*\/逢\|\^按\/\.test\(n\) \? '：' : '逢'/)); // 第八轮第二轮 share#7（T6.3）：「按闽台通书……」也不加「逢」。原断言：/逢/.test(n)
   it('B1-12：没过去的月份不说「剩下的」', () => expect(pick).toMatch(/isGood\(d\) && d\.date < from\) \? `本月剩下的日子没有宜/));

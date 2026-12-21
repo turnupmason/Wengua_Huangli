@@ -18,8 +18,8 @@ describe('D1 交节日总评：同一串事不说两遍；按谁的出生年点�
   });
   it('交节落在白天那半句：一件事说「它」，几件说「这几件」', () => {
     const tail = jieDayTail('北京时间 9:10 交小寒', '2027-01-05');
-    expect(tail).toBe('（9点多交节，交节以后的时辰对这几件也不合适）');
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['kaoshi'], jieTail: tail })).toContain('考试白天没有能用的时辰（9点多交节，交节以后的时辰对它也不合适）');
+    expect(tail).toBe('（9 点多交节，交节以后的时辰对这几件也不合适）');
+    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['kaoshi'], jieTail: tail })).toContain('考试白天没有能用的时辰（9 点多交节，交节以后的时辰对它也不合适）');
   });
 });
 

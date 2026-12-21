@@ -124,8 +124,11 @@ function dayHint(mode: string): Plugin {
             if (navigator.onLine === false) return;
             var path = location.hash.split('?')[0];
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
-            if (path === '#/pick' && new URLSearchParams(location.hash.split('?')[1]).get('d')) {
-              files = files.concat('__DETAIL_MODULES__');
+            if (path === '#/pick') {
+              var params = new URLSearchParams(location.hash.split('?')[1]);
+              // 未选日期的专题先展示候选日。普通月历和日期深链仍与主程序并行取日签。
+              if (!params.get('e') || params.get('e') === 'all' || params.get('d')) files = files.concat('__LEAF_MODULES__');
+              if (params.get('d')) files = files.concat('__DETAIL_MODULES__');
             }
             function preload(file) {
               var link = document.createElement('link');
@@ -242,10 +245,14 @@ const bootStyles: Plugin = {
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
       if (modules && html.includes('<meta charset="UTF-8" />')) {
         for (const tag of modules) html = html.replace(tag, '');
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + modules.join('\n    '));
+        // 响应头与 HTML 使用相同的优先级。模块下载可早于 body，先记下分段传输时发生的错误。
+        const early = '<script>function earlyBoot(e){var t=e.target;if(t.tagName==="SCRIPT"||t.rel==="modulepreload"&&!t.dataset.pageHint)window.__bootMiss=1}addEventListener("error",earlyBoot,true)</script>';
+        // HTML 保留入口在前，支持响应头的浏览器可优先发现 React。
+        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high">'));
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + early + '\n    ' + priority.join('\n    '));
       }
       if (!style) return html;
-      return html.replace(style, '').replace('</body>', style + '\n  </body>');
+      return html.replace(style, '').replace('</body>', style.replace('>', ' data-boot-css>') + '\n  </body>');
     },
   },
 };
@@ -290,6 +297,7 @@ const swAssets: Plugin = {
     const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+      .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__TODAY_MODULES__'", paths(today));
@@ -310,7 +318,15 @@ export default defineConfig(({ mode }) => ({
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
-  build: { target: 'es2020', rollupOptions: { output: {
+  build: { target: 'es2020',
+    // 只有入口执行后才会动态导入页面。Vite 为日签等分包追溯静态依赖时会重新列出
+    // 正在运行的入口，WebKit 在缓存不可用时可能重下主脚本。保留 HTML 和其余依赖。
+    modulePreload: {
+      resolveDependencies(_file, deps, { hostType }) {
+        return hostType === 'js' ? deps.filter(file => !/^assets\/index-[\w-]+\.js$/.test(file)) : deps;
+      },
+    },
+    rollupOptions: { output: {
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
     // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
     ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),

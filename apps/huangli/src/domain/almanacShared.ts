@@ -364,7 +364,9 @@ export function bjLocal(text: string, date: string, tz?: string): string {
     const bj = new Date(at + 8 * 3600000);
     // 第六轮 O-05：新加坡、吉隆坡、马尼拉、珀斯等同是东八区的海外地方，写明当地同一时间，不让人以为要换算（港澳台、大陆不注）
     if (local === `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日 ${bj.getUTCHours()}:${m}`) return CN_TZ.has(tz ?? deviceTz()) ? sameTimeNote(all0, tz ?? deviceTz()) : `${all}（当地同一时间）`;
-    return `当地 ${local}（${all}）`;
+    // 第九轮 iOS 终版（冬至「当地 12月21日 20:50（北京时间 4:50）」）：北京那边已是另一天的，括号里写上北京的日期
+    const bjMd = `${bj.getUTCMonth() + 1}月${bj.getUTCDate()}日`;
+    return `当地 ${local}（${bjMd === `${Number(p.month)}月${Number(p.day)}日` ? all : `北京时间 ${bjMd} ${Number(h)}:${m}`}）`;
   });
 }
 

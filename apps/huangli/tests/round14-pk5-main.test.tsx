@@ -53,7 +53,7 @@ describe('K4 时段里没有能用时辰的「平」', () => {
     expect(src('src/app.css')).not.toMatch(/alm-calnote-nohour/);
   });
   it('宜栏标的「不太合适」和下面「按某处另算」一样，不再把从哪件事进来的那件列进去', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/mineLess\([^)]*\)\)(, fineYi)?\)\.filter\(\(x\) => !jt \|\| x !== eventLabel\(event\)\)/); // 合并 jt4 J9：mineLess 多一个 fineYi 参数
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/mineLess\([^)]*\)\)(, fineYi)?\)\.filter\(\(x\) => !jt \|\| x !== eventLabel\(event\)\)/); // 合并 jt4 J9：mineLess 多一个 fineYi 参数
   });
 });
 

@@ -161,7 +161,7 @@ describe('A3（finA pick#6）：今日页正冲主事人不说「古书说最要
 
 describe('A4（finA pick#7）：「按我家」那一行的正冲写明是列出的那些事', () => {
   it('MineLine 原因改「这些事古书说最要避开」', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/w\.replace\(\/，古书说最要避开\$\/, '，这些事古书说最要避开'\)/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/w\.replace\(\/，古书说最要避开\$\/, '，这些事古书说最要避开'\)/);
   });
 });
 

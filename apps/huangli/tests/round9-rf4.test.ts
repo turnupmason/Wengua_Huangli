@@ -11,7 +11,7 @@ const src = (f: string) => readFileSync(resolve(f), 'utf8');
 const pro = src('src/ui/ProView.tsx');
 const detail = src('src/ui/DayDetail.tsx');
 const pick = src('src/ui/PickView.tsx');
-const common = src('src/ui/common.tsx');
+const common = src('src/ui/AlmanacLeaf.tsx');
 
 describe('N11、N-C：括号连括号、括号套括号合成一个括号，用「；」分隔', () => {
   it('括号连括号', () => {
@@ -39,7 +39,7 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
     expect(detail).toContain("s.split(/[ （]/)[0]");
     expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`)");
     expect(pro).toContain("oneParen(`${door}朝${menXiang(v.shan.shan).dir}（${shanText(v.shan)}）`)");
-    expect(pick).toContain("ngMd(flatAlso).replace(/）$/, '；平）')");
+    expect(pick).toContain("ngMd(flatAlso).replace(/）$/, '，平）')"); // iOS 终版：括号里用逗号
     expect(pick).toContain("。每天的等级和理由开通会员看。"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
   });
 });
