@@ -184,7 +184,7 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       const { ctx, page } = await open(M, '#/pick?e=kaoshi&m=2026-12&d=2026-12-16', 'n1', { chromium: true });
       await page.waitForTimeout(5000);
       const t = await text(page);
-      check('T19 考试详情不提冲团团（冲煞一栏照列）', !/冲团团（属马）[，：]/.test(t) && /家里属马的：团团/.test(t), (t.match(/对「应试赴考」来说[^\n]*/) ?? [''])[0]);
+      check('T19 考试详情不提冲团团（冲煞一栏照列）', !/冲团团（属马）[，：]/.test(t) && /家里属马的：团团/.test(t), (t.match(/对「考试面试」来说[^\n]*/) ?? [''])[0]);
       await ctx.close();
       const a = await open(M, '#/today?d=2027-01-05', 'u5');
       await a.page.waitForTimeout(4500);

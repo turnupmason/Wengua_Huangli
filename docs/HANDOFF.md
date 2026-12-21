@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-21 · 第九轮收尾（claude/r9-close，基于主线 3bb51e9a；规则集 1.41.0 → 1.41.1，只改名字）
+- 创始人 2026-12-21：「应试赴考／考试面试」交 Claude 定，第十轮先不做，先把第九轮的问题都解决。
+- 统一叫「考试面试」（1.41.1；基线换名后与 1.41.0 逐字相同；老叫法仍搜得到；`tests/r9-close.test.ts`）。
+- 今日页大字号：手机特大字号常看满 5 件也挪到撕页后；超大字号提醒按钮去「还有」与「改我家 ›」并行；冲煞小链接点按区不再叠好时辰。WebKit 预筛常规四档 × 45 屏、重资料特大 24/24 全过，超大 22/24（「姐姐家」12/22 差 21px，记在 CHANGELOG）。
+- 核过不改：长馆址竖排红单（新回归 `e2e/red-long-addr.cjs`）、解梦头条、交节时刻与时段写法、界面清单 3–8 项。
+- 验证：vitest 261 files / 4163 passed、1 skipped；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji、red-long-addr、today-fold（超大）全过。iOS 模拟器检查见交接回复。
+
 ## 2026-12-21 · 第九轮 iOS 终版合入主线（PR #49，claude/r9-ios-polish，合并提交 1b7f5d1f；规则集仍 1.41.0）
 - 按 e51dfb95 三机型真 Safari 截图修的 20 多项（首屏「忌」被底栏挡、动土句子被按钮切开、修房下拉截断、「你家好时辰」与等级、断行标点等），清单见 `docs/ui/R9-jiemian-qingdan.md` 第三节。
 - 期间主线第二十七～三十轮两次合进来（分享拆 todayShare.ts、日签拆 AlmanacLeaf.tsx），验证：tsc；vitest 4160 通过；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji 全过；部署检查通过。

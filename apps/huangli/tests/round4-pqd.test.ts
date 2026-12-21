@@ -59,7 +59,7 @@ describe('Q 区别名只对到现有事项', () => {
     expect(searchEvents('合租').hits[0].note).toMatch(/^古书里没有「合租」/);
     expect(searchEvents('入职').hits[0].note).toBeUndefined();
     expect(searchEvents('乔迁').hits[0].note).toBeUndefined();
-    expect(searchEvents('面试').hits[0].note).toBe('面试当天看「应试赴考」，入职报到看「上任入职」');
+    expect(searchEvents('面试').hits[0].note).toBe('面试当天看「考试面试」，入职报到看「上任入职」');
   });
   it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
     // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有

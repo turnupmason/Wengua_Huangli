@@ -157,7 +157,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
   const jieling = f && (['冬至', '清明'].includes(f.jieqi) ? f.jieqi : ['除夕', '中元'].includes(f.festival) ? f.festival : '');
   // 第六轮 H-03、A-06：书上这天另把理发、求医、考试这类小事也逐项列为忌的（如 12/13 月忌列 101 项），不再一口说「日常小事照常」
   // 第六轮回归 A-03：有逐事等级（leaf.tiers）时按等级说哪件照常、哪件不宜（月忌日洗浴等按卷十已不算忌），书上列不列只作没有等级时的退路
-  const smallJi = f && !f.tiers ? ['理发剃头', '洗头沐浴', '求医就诊', '应试赴考'].filter((x) => f.ji.includes(x)) : [];
+  const smallJi = f && !f.tiers ? ['理发剃头', '洗头沐浴', '求医就诊', '考试面试'].filter((x) => f.ji.includes(x)) : [];
   // 第二次回归新发现 3、5、6：总评举例、「日常照常」、忌栏小事那半句，和宜栏旁的等级、常看的等级同一份（按选日子默认按的人合看，useYiTier）；取到之前用通用的
   const tiers0 = f && yiTier ? { ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiTier(l)?.tier; return id && t ? [[id, t]] : []; })) } : f?.tiers;
   // 选日子页正在看的那件事，按页面上这件事的结论（不按通用等级说「宜安床」，上面又说安床凶）
@@ -526,7 +526,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
   const d0 = mineDiff(f, mine);
   // 第五轮 A-40：冲到家里人的日子，「另外适合」不列喜事
   // 第六轮回归新发现 1：按这件事合看不吉的（宜栏旁标了「按这件事合看：凶」），不再说「也合适」「另外适合」
-  // 2026-12-18：从某件事进来（skip 有值）时不再推荐别的事（「应试赴考」页说「另外适合洗头沐浴」不相干）；做寿材、合寿木是同一件事
+  // 2026-12-18：从某件事进来（skip 有值）时不再推荐别的事（「考试面试」页说「另外适合洗头沐浴」不相干）；做寿材、合寿木是同一件事
   const isSkip = (x: string) => !!skip && showLabel(x) === showLabel(skip);
   const more = skip ? [] : d0.more.filter((x) => !(hit.length && XI_SHI.has(x)) && !poor?.(x));
   // fix16 B1-20（k21）：这页的事按这件事合看也不吉的，照样列进「不太适合」，搬家页、安床页同一天同一张名单（以前各自略去本页的事）
@@ -665,7 +665,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, less = [], why = "" }: { 
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const edit = onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家 ›</button>;
   // 太岁、本命年、胎神的提醒收成一个按钮：冲到家里人时才收（第十一轮回归 h2）；不冲时照列（H-04、H-28：胎神要在首屏）
-  const moreBtn = (cls = '') => <button type="button" className={`leaf-chong-more${cls}`} onClick={() => setMore(true)}>{`还有${[suiLine && (cho.length || lightBy.length ? (also.length ? '别的太岁' /* 第九轮 iOS 终版：前一句已说某人冲太岁，按钮不再像重说一遍 */ : '太岁') : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>;
+  const moreBtn = (cls = '') => <button type="button" className={`leaf-chong-more${cls}`} onClick={() => setMore(true)}><span className="leaf-chong-pre">还有</span>{`${[suiLine && (cho.length || lightBy.length ? (also.length ? '别的太岁' /* 第九轮 iOS 终版：前一句已说某人冲太岁，按钮不再像重说一遍 */ : '太岁') : '本命年') /* 第十一轮回归 h2：只有本命年时不说「太岁」 */, tai && '胎神'].filter(Boolean).join('、')}的提醒 ›`}</button>;
   const shown = more || (!suiLine && !tai);
   const fold = shown ? <>{suiLine}{tai}</> : moreBtn();
   // 第九轮 D8（v8-T7）：这天的干支和家里谁的出生年一样（本命日），今日页也提一句（日课单、选日子已写；1.28.0 只提醒）
@@ -706,7 +706,7 @@ function ChongTop({ f, day, fam, free, onJia, taishen, less = [], why = "" }: { 
 /** 彭祖百忌先说白话（第六轮 H-35：「未不服药，毒气入肠」先入眼吓人）。 */
 const pengzuShort = (gz: string) => `${gz[0]}日、${gz[1]}日各有一句老忌讳`; // 未日服药那句展开里有「服药请遵医嘱」，标题不再说一遍
 /** 宜栏里按你家标「不太合适」的几项（第六轮 H-30：节日聚餐、拜神不标；H-31：理发、看病这类一个人的事，家里不止一个人时不按全家标）。 */
-const PERSONAL_LABELS = new Set(['理发剃头', '洗头沐浴', '求医就诊', '应试赴考', '入学拜师']);
+const PERSONAL_LABELS = new Set(['理发剃头', '洗头沐浴', '求医就诊', '考试面试', '入学拜师']);
 const FEST_SOFT = new Set(['宴客开席', '祭祀拜神']);
 function mineLess(f: AlmanacLeafData, mine: AlmanacLeafData, jia: Jia, fest: boolean, fine?: (label: string) => boolean): string[] {
   const many = familyGz(jia, ymd(new Date())).length > 1;

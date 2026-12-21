@@ -71,7 +71,7 @@ const four = (p) => p.evaluate(() => {
     await go(p, '#/today?d=2026-12-22');
     const t = await p.innerText('body');
     if (!/北京历书日期：12月22日 · 冬至，做冬按这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「北京历书日期……做冬按这一天」'); // 072e3f3 起的说法
-    if (!/你手机所在地（当地）的钟点排/.test(t) || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地，或没有改按北京时间的入口');
+    if (!/时辰按手机所在地的钟点排/.test(t) /* 51da7ad4 起的说法 */ || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地，或没有改按北京时间的入口');
     await browser.close();
   }
   // O-01：洛杉矶 12/6 晚上，北京 12/7 上午交大雪
@@ -93,7 +93,7 @@ const four = (p) => p.evaluate(() => {
   {
     const { browser, p } = await ctx({ tz: 'America/New_York', time: '2026-12-09T10:00:00-05:00', hol: 'us' });
     await go(p, '#/pick?e=chuxing&m=2026-12');
-    const cell = await p.locator('.alm-cell:not(.is-out)').filter({ has: p.locator('b', { hasText: /^25$/ }) }).first().innerText().catch(() => '');
+    const cell = await p.locator('.alm-cell:not(.is-out)').filter({ has: p.locator('b', { hasText: /^25日?$/ }) /* 日子格写「25日」 */ }).first().innerText().catch(() => '');
     if (!/圣诞/.test(cell)) fails.push(`O-08 美国假日 12/25 格子没写圣诞：${cell.replace(/\n/g, ' ')}`);
     await browser.close();
   }

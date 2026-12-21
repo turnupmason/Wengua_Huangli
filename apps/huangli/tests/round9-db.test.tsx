@@ -51,10 +51,10 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(tierOf(j)).toMatch(/凶/);
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
-    const t = shareText({ date: j.date, eventLabel: '应试赴考', judged: j, ev: 'kaoshi' });
+    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
     expect(t.split('\n')[0]).toMatch(new RegExp(`—— 日子是定的，照常去考（能自己挑日子的：${tierOf(j)}）$`));
     expect(t).not.toMatch(/这天不宜考试、面试/);
-    const img = shareImageContent({ date: j.date, eventLabel: '应试赴考', judged: j, ev: 'kaoshi' });
+    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
     expect(img.fixed).toBe('考试、面试的日子是定的');
     expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常办');
   });
@@ -70,7 +70,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(src('ui/TodayView.tsx')).toMatch(/考试面试的日子是定的，照常去考，点它挑时辰/) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');
-    expect(wc.indexOf('考试日子是学校定的，照常去考')).toBeLessThan(wc.indexOf('「选日子 › 应试赴考」这天是'));
+    expect(wc.indexOf('考试日子是学校定的，照常去考')).toBeLessThan(wc.indexOf('「选日子 › 考试面试」这天是'));
   });
 });
 

@@ -33,7 +33,7 @@ const cnDay = (date: string, noYear = false) => {
 export const relDay = (date: string, today: string) => ({ [today]: '今天', [addDays(today, 1)]: '明天', [addDays(today, -1)]: '昨天' })[date] ?? '';
 const cnDate = (date: string) => cnDay(date).join(' ');
 /**
- * 快捷事项（第五轮 Q-15、H-07：年轻人常看的出行、理发、考试排前头；H-13：面试当天看「应试赴考」，入职另一颗；H-25：加白事直达）。
+ * 快捷事项（第五轮 Q-15、H-07：年轻人常看的出行、理发、考试排前头；H-13：面试当天看「考试面试」，入职另一颗；H-25：加白事直达）。
  */
 // fix16 A01：宝宝满月在常看一排写「满月」（第一颗就是它，后面跟等级），常看 4 件＋满月在 iPhone 17 宽排两行
 // fix16 A25（x3）：常看的出行叫「出远门」（出行管的是出远门，随手看的人以为每天出门都凶）；A01：签约交易叫「签约」（D-0022 第 35 点原话），常看一排少折一行
@@ -468,11 +468,14 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
   const [phone] = useState(() => typeof matchMedia === 'function' ? matchMedia('(max-width: 680px)') : null);
-  const [leafFirst, setLeafFirst] = useState(() => !!shortScreen?.matches || (!!phone?.matches && document.documentElement.dataset.fs === '3'));
+  // 第九轮收尾（today-fold 重资料）：特大字号常看满 5 件也折两三行，把「宜」挤出首屏，和超大一样挪到撕页后
+  const [bigFs, setBigFs] = useState(() => (phone?.matches ? Number(document.documentElement.dataset.fs ?? 0) : 0));
+  const [short, setShort] = useState(() => !!shortScreen?.matches);
+  const leafFirst = short || bigFs === 3 || (bigFs === 2 && often.length > 4);
   useEffect(() => {
     if (!shortScreen || !phone) return;
     const root = document.documentElement;
-    const update = () => setLeafFirst(shortScreen.matches || (phone.matches && root.dataset.fs === '3'));
+    const update = () => { setShort(shortScreen.matches); setBigFs(phone.matches ? Number(root.dataset.fs ?? 0) : 0); };
     const sizes = new MutationObserver(update);
     sizes.observe(root, { attributes: true, attributeFilter: ['data-fs'] });
     shortScreen.addEventListener('change', update);

@@ -25,7 +25,7 @@ describe('D-0021 第 29 条：搜索', () => {
     expect(searchEvents('车子开光').hits[0].note).toMatch(/^古书里没有「车子开光」，和提车一起看/);
     expect(ids('开光')).toContain('kaiguang');
   });
-  it('F-20 面试同时给应试赴考和上任入职', () => {
+  it('F-20 面试同时给考试面试和上任入职', () => {
     expect(ids('面试')).toEqual(['kaoshi', 'shangren']);
   });
   it('F-36 做七指到推算 › 做七排期', () => {
