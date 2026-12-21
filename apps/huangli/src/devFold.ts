@@ -70,7 +70,11 @@ if (tag && jia !== null) {
     const until = async <T,>(f: () => T | null | undefined | false) => { for (let i = 0; i < 150; i++) { const x = f(); if (x) return x; await new Promise((r) => setTimeout(r, 200)); } throw new Error('日课单走不下去'); };
     const btn = (sel: string, text: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((e) => e.textContent?.trim().startsWith(text));
     try {
-      (await until(() => btn('button', '新建：入宅日课') ?? btn('button', '新建入宅日课'))).click(); /* 回归 ios17p-4 起按钮写「新建：X日课」 */
+      // 第九轮收尾（iOS b12b2ff5：17 Pro 两次都停在日课单首页）：慢启动时先出的静态首屏点了没反应——没进表单就隔 2 秒再点，最多 30 秒
+      for (let i = 0; i < 15 && !document.querySelector('#pro-office'); i++) {
+        (await until(() => btn('button', '新建：入宅日课') ?? btn('button', '新建入宅日课'))).click(); /* 回归 ios17p-4 起按钮写「新建：X日课」 */
+        for (let k = 0; k < 10 && !document.querySelector('#pro-office'); k++) await new Promise((r) => setTimeout(r, 200));
+      }
       await until(() => document.querySelector('#pro-office'));
       for (const id of ['banjia', 'anchuang']) {
         await until(() => document.querySelector(`#pro-item-${id} .pro-count`));
