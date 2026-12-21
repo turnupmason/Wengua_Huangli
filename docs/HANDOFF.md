@@ -1,5 +1,11 @@
 # 交接（HANDOFF）
 
+## 2026-12-21 · 第九轮 iOS 终版合入主线（PR #49，claude/r9-ios-polish，合并提交 1b7f5d1f；规则集仍 1.41.0）
+- 按 e51dfb95 三机型真 Safari 截图修的 20 多项（首屏「忌」被底栏挡、动土句子被按钮切开、修房下拉截断、「你家好时辰」与等级、断行标点等），清单见 `docs/ui/R9-jiemian-qingdan.md` 第三节。
+- 期间主线第二十七～三十轮两次合进来（分享拆 todayShare.ts、日签拆 AlmanacLeaf.tsx），验证：tsc；vitest 4160 通过；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji 全过；部署检查通过。
+- iOS 检查脚本：家用版日课单页等回传放长，预热页没回传不计；ca1096df 那次 108 项首屏测量全 ✓、各 80 张；合并后 ce58075b 再跑一次（运行 50764271561）：108 ✓、各 80 张，预热没回传按新规只记一句；iPhone 17 与 Pro Max 的「今日-交节」（2027-01-05）页两次都显示「黄历暂时连不上」未回传，Pro 同页正常，同一套代码 ca1096df 三台都过、本机该日接口半秒内返回，判为云端模拟器网络偶发，未改代码。
+- 待创始人定：「应试赴考／考试面试」叫法。
+
 ## 2026-12-20 · 第九轮试用、修复、两遍独立回归（集成分支 claude/r9-fix，基于主线 8822ed98，已合入主线 810002dc；规则集 1.41.0）
 - 91 位虚构试用（76 老＋15 新），898 条→70 组；修 1–7、D-0037（创始人选定 12 题，Q5 升规则集 1.41.0：女方满 50 周岁不看偏冲天嗣）、补做 2、三路独立回归、回归后三组修复。逐项见 `docs/feedback/2026-12-19-第九轮-汇总.md`、`docs/feedback/2026-12-20-第九轮-修复与回归.md`、`docs/decisions/0037-round9-daiding.md`。
 - 验证（16307f18）：tsc；vitest 4078 通过；e2e flow／pro／no-code-leak 两套、pro-templates、share、round9-jia、round9-dianji、主线 pick-* 10 项、offline-recovery 全过；1.41.0 基线重做无变化。第二遍独立回归与 iOS 模拟器结果见交接回复与修复与回归记录第三节。
