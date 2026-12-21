@@ -74,7 +74,8 @@
         hint.rel = prefetch ? 'prefetch' : 'preload';
         if (!prefetch) {
           hint.as = /[.]css$/.test(file) ? 'style' : 'script';
-          hint.setAttribute('fetchpriority', press ? 'high' : 'low');
+          // WebKit 同批预载时给共用的 React 留出优先级，其他分包仍等明确按下再提高。
+          hint.setAttribute('fetchpriority', press || file.indexOf('/react-') !== -1 ? 'high' : 'low');
         }
         hint.href = file;
         hint.crossOrigin = 'anonymous';

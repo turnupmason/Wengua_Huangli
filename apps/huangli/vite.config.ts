@@ -173,9 +173,7 @@ function dayHint(mode: string): Plugin {
       // 首个数据包内保留分包提示，构建后按实际输出补全文件清单。
       const hint = await transformWithEsbuild(pageHint, 'page-hint.js', { minify: true, target: 'es2020' });
       const compactHint = hint.code.replace(/"(__[A-Z_]+__)"/g, "'$1'");
-      return {
-        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + compactHint + '</script>'),
-        tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
+      const calendarHint = `
         (function () {
           try {
             window.__huangliBootNames = '__BOOT_NAMES__';
@@ -254,8 +252,23 @@ function dayHint(mode: string): Plugin {
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
-        })();` }],
-      };
+        })();`;
+      // 保留首包错误监听和紧随 viewport 的分包提示。将余下的启动代码放在一起，
+      // 减少 WebKit 跨页时反复暂停 HTML 解析。重试与快速选日仍等占位 DOM 就绪才安装。
+      const settings = html.match(/<script data-boot-settings>([\s\S]*?)<\/script>/);
+      const status = html.match(/<script data-boot-status>([\s\S]*?)<\/script>/);
+      if (!settings || !status) throw Error('缺少首屏设置或重试脚本');
+      const boot = `<script>${settings[1]}
+        ${calendarHint}
+        window.__huangliBootUI = function () {
+          ${status[1]}
+          ${fallback.code}
+        };
+      </script>`;
+      return html
+        .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
+        .replace(settings[0], () => boot)
+        .replace(status[0], '<script>window.__huangliBootUI(); delete window.__huangliBootUI;</script>');
     },
   };
 }

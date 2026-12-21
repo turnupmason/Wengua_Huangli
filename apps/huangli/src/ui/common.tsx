@@ -357,35 +357,29 @@ export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearG
  * 断网时同一页只说一次「网络断了」：日历（0）优先，其次择日（1）、预告（2）、黄历（3）、时辰（4）；其余各块不再各说一遍。
  * 联网时的出错（服务器答错）各块照旧各说各的。
  */
-const netSay = new Map<number, number>();
-const netSubs = new Set<() => void>();
-let netSeq = 0;
+// useReducer 的 dispatch 在组件生命周期内稳定，可同时作为登记标识和通知函数。
+const netSay = new Map<() => void, number>();
 export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 export function useNetOnce(error: unknown, rank: number): boolean {
-  const id = useRef(0);
-  if (!id.current) id.current = ++netSeq;
   const [, force] = useReducer((x: number) => x + 1, 0);
   const active = !!error && isOffline();
-  // 先订阅再登记：最后一个登记的块通知到所有块，各自重算谁来说
   useLayoutEffect(() => {
-    netSubs.add(force);
-    return () => void netSubs.delete(force);
-  }, []);
-  useLayoutEffect(() => {
-    const me = id.current;
-    if (active) netSay.set(me, rank);
-    else netSay.delete(me);
-    netSubs.forEach((f) => f());
+    // 在线挂载日签时无需通知整个月历重新渲染。只让实际需要断网提示的块参与排序。
+    if (!active) return;
+    netSay.set(force, rank);
+    netSay.forEach((_, notify) => notify());
     return () => {
-      netSay.delete(me);
-      netSubs.forEach((f) => f());
+      netSay.delete(force);
+      netSay.forEach((_, notify) => notify());
     };
-  }, [active, rank]);
+  }, [active, rank, force]);
   if (!active) return true;
-  let best = 0;
-  let bestRank = Infinity;
-  for (const [k, r] of netSay) if (r < bestRank || (r === bestRank && k < best)) (best = k), (bestRank = r);
-  return !netSay.size || best === id.current;
+  let first: (() => void) | undefined;
+  let best = Infinity;
+  for (const [notify, priority] of netSay) {
+    if (priority < best) { best = priority; first = notify; }
+  }
+  return !first || first === force;
 }
 
 /** 做寿材、修生基（给在世的人办的后事，第八轮 T7.7）。 */

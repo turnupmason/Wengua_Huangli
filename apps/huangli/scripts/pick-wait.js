@@ -38,7 +38,7 @@
     note.id = 'boot-date-note';
     field.setAttribute('aria-describedby', note.id);
     note.textContent = fan ? '載入後顯示所選日。' : '加载后显示所选日。';
-    // 只画公历。用 UTC 计算星期和月长，避免夏令时或设备时区让日号错一格。
+    // 用 UTC 计算星期和月长，避免夏令时或设备时区让日号错一格。
     var book = document.createElement('div');
     book.className = 'boot-month';
     book.setAttribute('role', 'group');
@@ -62,10 +62,17 @@
       b.onclick = action;
       return b;
     }
+    // 和正式月历一样，只让一个可选日期进入 Tab 顺序。
+    function tabStop(b) {
+      var last = book.querySelector('[data-day][tabindex="0"]');
+      if (last) last.tabIndex = -1;
+      if (b) b.tabIndex = 0;
+    }
     function mark(day) {
       if (picked) picked.setAttribute('aria-pressed', 'false');
       picked = book.querySelector('[data-day="' + day + '"]');
       if (picked) picked.setAttribute('aria-pressed', 'true');
+      tabStop(picked || book.querySelector('[data-day]:enabled'));
     }
     // 只用随入口到达的公开月份。缺项、旧版本或日期错位时整月退回公历。
     function labels(m, first, offset, count) {
@@ -85,7 +92,7 @@
       month = m;
       var first = Date.parse(m + '-01');
       var y = Number(m.slice(0, 4)), n = Number(m.slice(5));
-      function turn(delta) {
+      function turn(delta, focus) {
         if (!field.isConnected || location.hash !== hash || location.search) return;
         var next = new Date(Date.UTC(y, n - 1 + delta, 1)).toISOString().slice(0, 7);
         var params = new URLSearchParams(q);
@@ -104,6 +111,10 @@
         field.removeAttribute('aria-invalid');
         note.textContent = (fan ? '已選月份 ' : '已选月份 ') + next;
         display(next, '');
+        if (focus) {
+          var cell = book.querySelector('[data-day="' + focus + '"]');
+          if (cell) { cell.focus(); return; }
+        }
         var arrow = book.querySelector(delta < 0 ? '.boot-prev' : '.boot-next');
         (arrow.disabled ? book.querySelector('button:not(:disabled)') : arrow).focus({ preventScroll: true });
       }
@@ -127,6 +138,17 @@
       var cells = labels(m, first, offset, count);
       var names = fan && window.__huangliBootNames;
       book.setAttribute('aria-label', cells ? (fan ? '公曆及農曆選日' : '公历及农历选日') : (fan ? '公曆選日' : '公历选日'));
+      book.onkeydown = function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+        var current = e.target.dataset.day;
+        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!current || !step || location.hash !== hash || location.search) return;
+        e.preventDefault();
+        var date = new Date(Date.parse(current) + step * 86400000).toISOString().slice(0, 10);
+        if (!valid(date)) return;
+        if (date.slice(0, 7) !== month) turn(Math.sign(step), date);
+        else book.querySelector('[data-day="' + date + '"]').focus();
+      };
       function add(d) {
         var date = m + '-' + String(d).padStart(2, '0');
         var col = (offset + d - 1) % 7;
@@ -145,6 +167,8 @@
         }
         b.disabled = date < field.min || date > field.max;
         b.dataset.day = date;
+        b.tabIndex = -1;
+        b.onfocus = function () { tabStop(b); };
         b.setAttribute('aria-pressed', 'false');
         book.appendChild(b);
       }
