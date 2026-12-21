@@ -34,11 +34,18 @@ for (const prefetch of [false, true]) {
       assert.equal(requests.length, 0);
       continue;
     }
-    assert.equal(requests.length, 1);
+    if (!prefetch) {
+      assert.equal(requests.length, 0);
+      if (mode === 'press') fire('pointerdown');
+      tick(150);
+      assert.equal(requests.length, 5);
+    } else {
+      assert.equal(requests.length, 1);
+    }
     const react = requests[0];
     assert.match(react.href, /\/react-[\w-]+\.js$/);
     assert.equal(react.rel, prefetch ? 'prefetch' : 'preload');
-    if (mode === 'press') {
+    if (mode === 'press' && prefetch) {
       fire('pointerdown');
       assert.equal(requests.length, 5);
     }
@@ -56,4 +63,4 @@ for (const prefetch of [false, true]) {
     }
   }
 }
-console.log('预取和预载各 6 组：快速移开、按下、失败重试、慢网、省流量、正常悬停通过');
+console.log('两段预取和单次预载各 6 组：快速移开、按下、失败重试、慢网、省流量、正常悬停通过');

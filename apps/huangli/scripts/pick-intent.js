@@ -80,6 +80,9 @@
       });
     }
     if (press) prepare();
+    // 只有 preload 的浏览器可能在跨页时取消第二个计时器，导致只命中 React。
+    // 保留一次意图确认，在同一个任务内按 React 优先的顺序发出整组低优先级提示。
+    else if (!prefetch) pending = setTimeout(prepare, 150);
     else {
       // 给共用且跨版本可缓存的 React 先留一小段下载时间。快速划过、触屏和省流量不预取。
       // 按下时取消两段计时并立即补齐剩余文件，不重新插入已开始的请求。
