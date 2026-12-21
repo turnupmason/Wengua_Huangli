@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { shareBase, shareText } from '../domain/share';
+import { shareBase, previewShareText } from '../domain/calendarShare';
 import { AlmanacLock, useLeaf, useYiTier } from './common';
 import { EVENT_LIST } from '../domain/almanacShared';
 import { ShareButtons } from './ShareButtons';
@@ -40,12 +40,12 @@ export function CalendarBasis({ date, mine, ...status }: Status & { date: string
   const yiT = useYiTier(date, () => undefined, 'all');
   const leaf = leaf0 && { ...leaf0, tiers: { ...leaf0.tiers, ...Object.fromEntries(leaf0.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })) } };
   const needsFamily = !!mine && !yiT.matched;
-  const text = async () => shareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
+  const text = async () => previewShareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
   return (
     <PublicBasis {...status}>
       {!leaf && <LeafNotice day={day} />}
       {leaf && needsFamily && <FamilyNotice tiers={yiT} />}
-      <ShareButtons disabled={!leaf || needsFamily} text={text} />
+      <ShareButtons key={date} disabled={!leaf || needsFamily} text={text} />
     </PublicBasis>
   );
 }

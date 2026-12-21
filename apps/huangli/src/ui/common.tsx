@@ -12,7 +12,7 @@ import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekPublicOften, peekTerm
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, jiaNames, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn, youshenPreg } from '../domain/taishen';
-import { BIZ_EV, minorWay, spouseWay } from '../domain/share';
+import { BIZ_EV, minorWay, spouseWay } from '../domain/calendarShare';
 import { KAOSHI_LEAD, YANKE_FEST, folkFixedOf, folkFixedSay, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';

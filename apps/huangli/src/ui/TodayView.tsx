@@ -8,14 +8,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
-import { shareBase, utcLabel, todayShareText } from '../domain/share';
+import { shareBase } from '../domain/calendarShare';
+import { utcLabel, todayShareText } from '../domain/todayShare';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, FoldEnd, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
@@ -849,7 +850,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
-    <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
+    <ShareButtons key={date} disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
       const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
       return todayImageFile(todayImageContent(...data));
     }} text={async () => todayShareText(...(await args()))} /></>;

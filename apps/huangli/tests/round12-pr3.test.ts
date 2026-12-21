@@ -147,7 +147,7 @@ describe('s3 新发现：最近的好日子和前一项同一天时不说「之�
 
 describe('s2 新发现：页面文字没有多出来的右括号', () => {
   it('源码里没有写死的「））」；整年讲究那句店说「店」、房子说「房子」', () => {
-    for (const f of ['ui/ProView.tsx', 'ui/PickView.tsx', 'ui/DayDetail.tsx', 'ui/TodayView.tsx', 'ui/common.tsx', 'domain/pro.ts', 'domain/plain.ts', 'domain/share.ts']) expect(src(f)).not.toContain('））');
+    for (const f of ['ui/ProView.tsx', 'ui/PickView.tsx', 'ui/DayDetail.tsx', 'ui/TodayView.tsx', 'ui/common.tsx', 'domain/pro.ts', 'domain/plain.ts', 'domain/share.ts', 'domain/todayShare.ts', 'domain/calendarShare.ts']) expect(src(f)).not.toContain('））');
     // 第七轮 k12：候选卡与核对单同一个 yearXzLine（店说「店」、房子说「房子」）
     expect(src('ui/ProView.tsx')).toMatch(/yearXzLine\(\[\.\.\.xz\.veto, \.\.\.xz\.minor\], grave \? '坟' : c\.type === 'marriage' \? '' : isShop\(c\.type\) \? '店' : '房子'\)/);
     expect(src('domain/pro.ts')).toContain('}的朝向有整年的讲究（${names}'); // 第十二轮回归 j2-1：括号里可再带金山冬至一句

@@ -7,14 +7,15 @@
   if (!rel || !rel.supports) return;
   var prefetch = rel.supports('prefetch');
   if (!prefetch && !rel.supports('preload')) return;
-  var pending, target, started = false;
+  // 预载失败只在用户再次明确指向选日入口时补一次，已成功的文件不再请求。
+  var pending, target, attempts = Object.create(null);
   function cancel() {
     clearTimeout(pending);
     target = null;
   }
   function allowed() {
     var net = navigator.connection;
-    return !started && !document.hidden && navigator.onLine !== false &&
+    return files.length > 0 && !document.hidden && navigator.onLine !== false &&
       !(net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
         net.rtt >= 500 || (typeof net.downlink === 'number' && net.downlink < 1)));
   }
@@ -30,8 +31,10 @@
     target = link;
     pending = setTimeout(function () {
       if (!allowed() || !link.isConnected || target !== link) return;
-      started = true;
-      files.forEach(function (file) {
+      var queue = files;
+      files = [];
+      queue.forEach(function (file) {
+        attempts[file] = (attempts[file] || 0) + 1;
         var hint = document.createElement('link');
         hint.rel = prefetch ? 'prefetch' : 'preload';
         if (!prefetch) {
@@ -40,6 +43,11 @@
         }
         hint.href = file;
         hint.crossOrigin = 'anonymous';
+        hint.onerror = function () {
+          hint.onerror = null;
+          hint.remove();
+          if (attempts[file] < 2) files.push(file);
+        };
         document.head.appendChild(hint);
       });
     }, prefetch ? 150 : 300);
@@ -47,6 +55,39 @@
   function leave(event) {
     if (target && linkOf(event.target) === target && !target.contains(event.relatedTarget)) cancel();
   }
+  // 保留浏览器原生跳转。连接较慢时给出反馈，取消、离开、后退都清除状态。
+  var feedback, warning, hide, notice;
+  function clearNotice() {
+    clearTimeout(feedback);
+    clearTimeout(warning);
+    clearTimeout(hide);
+    if (notice) notice.remove();
+    notice = null;
+  }
+  function opening(event) {
+    clearNotice();
+    var link = linkOf(event.target);
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    var fan = /^zh-(Hant|TW|HK|MO)/i.test(document.documentElement.lang) || /[?&]lang=zh-Hant(?:&|$)/i.test(location.search);
+    feedback = setTimeout(function () {
+      if (event.defaultPrevented || document.hidden || !link.isConnected) return;
+      notice = document.createElement('div');
+      notice.setAttribute('role', 'status');
+      notice.style.cssText = 'position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;background:#1b302c;color:white;border-radius:12px;z-index:1000;pointer-events:none;font:16px/1.5 system-ui';
+      document.body.appendChild(notice);
+      notice.textContent = fan ? '正在開啟選日曆…' : '正在打开选日历…';
+      warning = setTimeout(function () {
+        notice.textContent = fan ? '開啟較慢，可再點一次原連結重試。' : '打开较慢，可再点一次原链接重试。';
+      }, 5000);
+      hide = setTimeout(clearNotice, 12000);
+    }, 700);
+  }
+  document.addEventListener('click', opening);
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') clearNotice(); });
+  window.addEventListener('pagehide', clearNotice);
+  window.addEventListener('pageshow', clearNotice);
+  document.addEventListener('visibilitychange', clearNotice);
   document.addEventListener('pointerover', plan);
   document.addEventListener('pointerout', leave);
   document.addEventListener('focusin', plan);

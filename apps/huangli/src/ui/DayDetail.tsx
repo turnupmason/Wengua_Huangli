@@ -161,7 +161,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
       {needsLeaf && <LeafNotice day={day} />}
       {!needsLeaf && needsFamily && <FamilyNotice tiers={yiT} />}
-      <ShareButtons disabled={needsLeaf || needsFamily} image={j && ev ? async () => {
+      <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={j && ev ? async () => {
         const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
         return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr });
       } : undefined} text={async () => shareText({ ...opts(), note: undefined, url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />

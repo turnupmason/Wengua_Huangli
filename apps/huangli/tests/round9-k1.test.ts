@@ -67,7 +67,7 @@ describe('接到页面和分享', () => {
     expect(src('ui/tidy.tsx')).toContain('whoSay(sayLite(line), pageWho)');
   });
   it('分享文字、分享图过同一道；婚嫁分享叫新郎、新娘（E-10 不带名字）', () => {
-    expect(src('domain/share.ts')).toContain('whoSay(sayLite(l), opts.who)');
+    expect(src('domain/calendarShare.ts')).toContain('whoSay(sayLite(l), opts.who)');
     expect(src('domain/shareImage.ts')).toContain('whoSay(sayLite(l), opts.who)');
     expect(pickSource).toContain('who: COUPLE_EVENTS.has(event) ? COUPLE_WHO');
   });

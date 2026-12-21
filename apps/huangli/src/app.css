@@ -461,6 +461,8 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 第三轮试用（H、L、M 区） */
 .today-share { margin-top: 0; }
+.today-share .share-manual { flex: 1 0 100%; min-width: 0; }
+.share-manual textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin-bottom: 8px; padding: 10px; resize: vertical; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.55 var(--sn); overflow-wrap: anywhere; }
 /* 桌面右栏第一张卡顶上不再有一道像空白分隔的线（n1） */
 .today-folds > .zl-item:first-child { border-top: 0; }
 .today-places .zl-sum { margin-bottom: 0; }
