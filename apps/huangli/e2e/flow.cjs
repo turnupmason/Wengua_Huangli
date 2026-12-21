@@ -30,9 +30,15 @@ const ymdSh = (t) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai
 const nextMonth = (m) => { const [y, n] = m.split('-').map(Number); return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`; };
 // 免费版看不到的：月历上的逐日等级印、候选列表与排名、详情结论卡、依据原话、选日子里的时辰
 const MEMBER_ONLY = { 月历逐日等级: '.alm-cell .seal, .alm-cell .seal-x', 候选列表: '.alm-list li', 最吉卡: '.alm-rank', 详情结论: '.alm-verdict', 依据原话: '.alm-orig, .alm-quote, .alm-listquote, .alm-tierwhy', 时辰: '.alm-side .zl-hours' };
+// 设计复审 cbffe03b 起：顶上预告免费说出的那一天，月历上也盖同一个章——这一格不算泄露
+const teaserSeal = (page) => page.evaluate(() => {
+  const d = document.querySelector('.alm-teaser .alm-teaser-day')?.textContent?.match(/(\d+)月(\d+)日/);
+  if (!d) return 0;
+  return [...document.querySelectorAll('.alm-cell[data-date]')].filter((c) => { const [, m, dd] = c.dataset.date.split('-').map(Number); return m === +d[1] && dd === +d[2] && c.querySelector('.seal'); }).length;
+});
 async function noMemberOnly(page, tag) {
   const seen = [];
-  for (const [k, sel] of Object.entries(MEMBER_ONLY)) { const n = await count(page, sel); if (n) seen.push(`${k} ${n}`); }
+  for (const [k, sel] of Object.entries(MEMBER_ONLY)) { const n = await count(page, sel) - (k === '月历逐日等级' ? await teaserSeal(page) : 0); if (n) seen.push(`${k} ${n}`); }
   assert(!seen.length, `${tag}：免费看不到逐日等级、候选、依据原话与时辰${seen.length ? `（看到了 ${seen.join('，')}）` : ''}`);
 }
 const teaserDone = (page) => page.waitForFunction(() => { const t = document.querySelector('.alm-teaser')?.textContent ?? ''; return t && !/正在查/.test(t); });

@@ -70,7 +70,7 @@ const four = (p) => p.evaluate(() => {
     const { browser, p } = await ctx({ tz: 'America/Los_Angeles', time: '2026-12-21T19:00:00-08:00' });
     await go(p, '#/today?d=2026-12-22');
     const t = await p.innerText('body');
-    if (!/北京历书日期：12月22日 · 冬至，做冬按这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「北京历书日期……做冬按这一天」'); // 072e3f3 起的说法
+    if (!/北京历书日期：12月22日[，·] ?冬至，做冬按这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「北京历书日期……做冬按这一天」'); // 072e3f3 起的说法；主线 2026-12-21 起不用「 · 」拼
     if (!/时辰按手机所在地的钟点排/.test(t) /* 51da7ad4 起的说法 */ || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指手机所在地，或没有改按北京时间的入口');
     await browser.close();
   }

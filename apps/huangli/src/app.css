@@ -329,7 +329,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 今日页第二批（第二轮试用 F）：桌面两栏、时辰一句话、看依据、分享 */
-.today-main, .today-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); /* 第九轮收尾：单列也限宽，免得「要办什么事？」里横滑的分类把整列撑宽、手机整页横滚 */ gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 1000px) {
   .today-page { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .today-hero { grid-column: 1 / -1; }
