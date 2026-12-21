@@ -27,7 +27,7 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
     expect(gz[1]).toBe('未');
     expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, true)).toMatch(/公公（属牛）当天也留意$/);
     expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).not.toContain('公公');
-    expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).toBe('冲牛（乙丑、丁丑正冲）煞西，属牛 31、43 岁者当天宜谨慎'); // 第八轮 K13-4、R12（x19-T2）：和今日页同一套正冲名单
+    expect(chongNamedLine(c, 'bairi', '2027-02-21', gz, false)).toBe('冲牛（乙丑、丁丑正冲），煞西，属牛 31、43 岁者当天宜谨慎'); // 第八轮 K13-4、R12（x19-T2）：和今日页同一套正冲名单
   });
   it('换一套：只有婆婆（属兔）的家，冲兔的日子家用版点名婆婆', () => {
     const c2 = { ...c, family: [{ name: '婆婆', gz: '癸卯' }] } as Commission;

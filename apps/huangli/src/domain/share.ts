@@ -3,7 +3,7 @@
  */
 import { noHourDay, overseas, tipOnly, yearWide, chosenZone, cityName, LATE_RE, isGood, menXiang, showLabel, tierOf, tzDiffSay, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { type SmallOpt, bigOkLabels, FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, smallOff, oneVoice } from './plain';
+import { type SmallOpt, bigOkLabels, FEN_ZUO, LEAF_EVENT, goodYi, smallSay, aotouTitou, isDaliyue, isInternal, laoJi, leafSummary, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, oneVoice } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
@@ -799,7 +799,7 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
     else spans.push([a, (a + 2) % 24]);
   }
   const head = nightHead(pick);
-  const lv = !head && level !== '大吉' ? `，${level}` : '';
+  const lv = !head ? `，${level}` : ''; // 第九轮 iOS 终版：大吉也标，首屏「吉／次吉」不再时有时无
   return `${head ?? '好时辰：'}${pick.map((h) => h.zhi).join('')}时（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
@@ -845,7 +845,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     // 分享里没有「下面」的时辰表；「不太吉利」的大字没人愿意发，说成能做什么（第四轮 E-31）
     // D-0022 第 34 点（H-39）：黑道日的今日图用「今天宜……」开头
     // 第七轮 J4（k4）：节日先说了节俗的，「吉利的一天」后面不再接「宜认亲结拜、学手艺」，和今日页同一句（common.tsx 节日缩写）
-    summary: !black && s.good && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/^总的来说：/, '').replace(/，宜[^；。]*/, '') : !black && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && /，只宜/.test(s.text) ? s.text.replace(/^总的来说：/, '').replace(/，只宜[^；。]*/, '') : black ? blackDay(leaf.date, exampleOf(goodRaw).map(showLabel), leaf.ji.includes('出行远行'), goodRaw.length > exampleOf(goodRaw).length) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', `这天办大事最好另挑日子，${smallSay(leaf.tiers, o)}。`),
+    summary: festNoTravelDup(fl, !black && s.good && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/^总的来说：/, '').replace(/，宜[^；。]*/, '') : !black && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && /，只宜/.test(s.text) ? s.text.replace(/^总的来说：/, '').replace(/，只宜[^；。]*/, '') : black ? blackDay(leaf.date, exampleOf(goodRaw).map(showLabel), leaf.ji.includes('出行远行'), goodRaw.length > exampleOf(goodRaw).length) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('不太吉利，大事最好另挑日子。', `这天办大事最好另挑日子，${smallSay(leaf.tiers, o)}。`)),
     good: s.good && !black,
     yi: top.slice(0, 6),
     more: top.length > 6,

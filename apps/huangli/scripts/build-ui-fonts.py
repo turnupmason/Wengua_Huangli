@@ -18,8 +18,10 @@ labels = ''.join(re.findall(r"\{ id: '[a-z0-9]+', label: '([^']+)'", Path('src/d
 sample = {'400': '\u3000丁上丑丙业乘买事井交产亲任修借做像入出别剃办动医午卯厨发土塑墙壬大头婚子学孵宅安定宜客宴家寅小就工己师席年床应庚开张愿戊房手拍拜捕排搬收易月有未栽梁款水求沐沟没洗洞浴灶照特理甲申画癸的破祀祈神祭福种穿筑签约纳结置考耳职船艺葬行衣裁订认诊试财账赴起辛还远造酉钓钱门雕鱼鸡鸭', '600': ' 0123456789•、。「」一丁三不与丑丙业个么也事二五些亥亲什但位修入六凶出利别剃办医午卦卯历厨发另号吉哪四壬大天头好子字宅安宜客宴家寅小少己巳席常年开张忌急愿戌房拜挑搬改方日时明星昨是月有期未没法洗澡照特理生甲申病的看真破祀祈神祭福等算纳结罡老考胎虽行要认试说诸辰还这远逢道都酉门问音黄（），；？', '900': '1234569、。一中亲元出吃团圆天好宜家差常年忌戚拜改旅春最月照祖祭秋节行赏走远门饼（）：；'}
 # 第九轮 U6（ios17p-3）：推算各项的名字（列表与工具页标题都是 600）也收进来，不再一半常用字、一半回落到别的字体，同一行粗细不一
 tools = ''.join(re.findall(r"label: '([^']+)'", Path('src/ui/dianji/DianjiView.tsx').read_text('utf8')))
+# 第九轮 iOS 终版（真 Safari 截图）：首屏、详情页顶几句加粗的固定说法，缺字回落到别的字体时同一句粗细不一；把这几句的字补进 600
+bold = '对「」来说：要先在上面选新郎、新娘的生肖，才按两人看这天；下面先是不论办什么事的通用说法（不影响）这类大事最好另挑日子不知从哪读起？按要办的事先读这几篇自己家用还是替客户出单'
 for weight in (400, 600, 900):
-    want = {ord(ch) for ch in common + sample[str(weight)] + (labels if weight != 900 else '') + (tools if weight == 600 else '') if ch != ' '}
+    want = {ord(ch) for ch in common + sample[str(weight)] + (labels if weight != 900 else '') + (tools + bold if weight == 600 else '') if ch != ' '}
     font = make_serif(source, weight, want)
     dest = out / f'ui-{weight}.woff2'
     font.save(dest)

@@ -183,7 +183,7 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="修房、动土、装修前，看这一年（这个月）房子哪一方书上说能动、哪一方不宜动。老书的年从立春（约 2 月 4 日）算起。"
+        lead="修房、动土、装修前，看这一年（这个月）房子哪一方书上说能动、哪一方不宜动。老书的年从立春（约 2月4日）算起。"
         note="方位以房子正中为准，用手机指南针量。"
       >
         <Bad at={at('y')}><label>哪一年
@@ -192,11 +192,13 @@ export default function XiufangTool() {
         <label>哪个月（可空）
           <select value={form.m} onChange={(e) => set({ m: e.target.value })}>
             <option value="">不看月份，只看全年</option>
+            {/* 第九轮 iOS 终版：选项只写「冬月（12月7日到1月4日）」，原来带年份和「老书叫」的长句在 Safari 下拉框里被截断；带年份的起止挪到下面一行 */}
             {MON.map((name, i) => {
               const s = yOk ? monthSpan(yNum, i + 1) : undefined;
-              return <option key={name} value={String(i + 1)}>{s ? `${spanDates(s, Number(form.y)).join('到')}（老书叫${monSay(i)}）` : monSay(i)}</option>;
+              return <option key={name} value={String(i + 1)}>{s ? `${monSay(i)}（${cn(s.a)}到${cn(s.b)}）` : monSay(i)}</option>;
             })}
           </select>
+          {yOk && form.m && ((s) => <Hint>{`即 ${spanDates(s, yNum, true).join('到')}，老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)(monthSpan(yNum, Number(form.m)))}
         </label>
         <Bad at={at('fang')}><label>要动工的方位<Hint>站在房子正中，看要动工的地方在哪个方向。只知道大概方向的，选「某某一整方」。</Hint>
           <select value={form.where === '中' ? '中' : form.fang} onChange={(e) => set({ fang: e.target.value, where: e.target.value === '中' ? '中' : form.where === '中' ? '' : form.where })}>
@@ -259,7 +261,7 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy("按房子朝向另看")}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2 月 4 日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo

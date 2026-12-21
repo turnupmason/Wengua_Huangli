@@ -227,7 +227,7 @@ export async function search(
           const table = line.trim().startsWith('|');
           all.push({
             rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0),
-            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' : '') + text.slice(at, at + 160) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
+            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + 160).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, 160)) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });
       }

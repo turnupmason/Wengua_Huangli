@@ -731,7 +731,7 @@ export function chongLine(date: string): string {
   const zs = zhengOf(l.getDayInGanZhi());
   const yIdx = gzIdx(yearGzOf(date));
   const ages = zs.flatMap((gz) => { const a = ((yIdx - gzIdx(gz) + 60) % 60) + 1; return [a, a + 60]; }).filter((a) => a <= 90).sort((a, b) => a - b);
-  return `冲${chongAnimal(l.getDayInGanZhi())}（${zs.join('、')}正冲）煞${l.getDaySha()}${ages.length ? `，属${chongAnimal(l.getDayInGanZhi())} ${ages.join('、')} 岁者当天宜谨慎` : ''}`;
+  return `冲${chongAnimal(l.getDayInGanZhi())}（${zs.join('、')}正冲），煞${l.getDaySha()}${ages.length ? `，属${chongAnimal(l.getDayInGanZhi())} ${ages.join('、')} 岁者当天宜谨慎` : ''}`;
 }
 
 const CN_DIGIT = '〇一二三四五六七八九';
