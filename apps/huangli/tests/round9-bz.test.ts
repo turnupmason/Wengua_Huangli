@@ -15,7 +15,7 @@ import { pickSource } from './pickSource';
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const pick = pickSource; // 选日子源码含按需加载的 DayDetail
 const pro = src('src/ui/ProView.tsx');
-const common = src('src/ui/common.tsx');
+const common = src('src/ui/AlmanacLeaf.tsx');
 
 describe('选日子详情一句只说一次', () => {
   it('k19-B3：几件事同一个原因只说一次', () => {

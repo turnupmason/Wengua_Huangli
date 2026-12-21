@@ -5,7 +5,7 @@ import { markToolTried, toolTried } from '../src/domain/dianji';
 import { chongFamily, expecting, familyGz, gzOfYear, oneSide, zhuFor, type Jia } from '../src/services/jia';
 import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
 import { fetchLeaf } from '../src/services/api';
-import { AlmanacLeaf } from '../src/ui/common';
+import { AlmanacLeaf } from '../src/ui/AlmanacLeaf';
 import { whole } from './whole';
 
 vi.mock('../src/services/api', async (orig) => ({

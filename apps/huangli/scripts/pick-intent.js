@@ -25,11 +25,15 @@
   function plan(event) {
     if (!allowed() || (event.type === 'pointerover' && event.pointerType !== 'mouse')) return;
     var link = linkOf(event.target);
-    if (!link || target === link) return;
+    // 快速点击常在悬停计时前完成。只对主键无修饰的鼠标按下提前启动，不拦截跳转。
+    var press = event.type === 'pointerdown';
+    if (!link || (!press && target === link)) return;
+    if (press && (event.pointerType !== 'mouse' || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented)) return;
     if (event.type === 'focusin' && !link.matches(':focus-visible')) return;
     cancel();
     target = link;
-    pending = setTimeout(function () {
+    function prepare() {
       if (!allowed() || !link.isConnected || target !== link) return;
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
       try {
@@ -41,15 +45,22 @@
           }).catch(function () {});
         }
       } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
+      // 专题不抢日签带宽。用户随后改去普通月历时，只补这一份文件。
+      var query = new URLSearchParams(link.hash.split('?')[1]);
+      var needsLeaf = !query.get('e') || query.get('e') === 'all' || query.has('d');
       var queue = files;
       files = [];
       queue.forEach(function (file) {
+        if (!needsLeaf && file.indexOf('/AlmanacLeaf-') !== -1) {
+          files.push(file);
+          return;
+        }
         attempts[file] = (attempts[file] || 0) + 1;
         var hint = document.createElement('link');
         hint.rel = prefetch ? 'prefetch' : 'preload';
         if (!prefetch) {
           hint.as = /[.]css$/.test(file) ? 'style' : 'script';
-          hint.setAttribute('fetchpriority', 'low');
+          hint.setAttribute('fetchpriority', press ? 'high' : 'low');
         }
         hint.href = file;
         hint.crossOrigin = 'anonymous';
@@ -60,7 +71,9 @@
         };
         document.head.appendChild(hint);
       });
-    }, prefetch ? 150 : 300);
+    }
+    if (press) prepare();
+    else pending = setTimeout(prepare, 150);
   }
   function leave(event) {
     if (target && linkOf(event.target) === target && !target.contains(event.relatedTarget)) cancel();
@@ -99,6 +112,7 @@
   window.addEventListener('pageshow', clearNotice);
   document.addEventListener('visibilitychange', clearNotice);
   document.addEventListener('pointerover', plan);
+  document.addEventListener('pointerdown', plan);
   document.addEventListener('pointerout', leave);
   document.addEventListener('focusin', plan);
   document.addEventListener('focusout', leave);

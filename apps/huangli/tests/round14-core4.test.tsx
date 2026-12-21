@@ -67,10 +67,10 @@ describe('C3（x14、x5）：正冲写这个人自己的生年干支', () => {
     expect(zg).toMatchObject({ gz: '壬戌', zheng: true });
     expect(f.chongGanzhi).not.toBe('壬戌');
     expect(partnerSay([zg], '狗', '这天')).toBe('这天正冲合伙人张哥（壬戌年生，属狗）：要一起出面的，可以另挑日子。'); /* 第八轮 T3.3（组 E）＋R5-2：不说「不影响日子的等级」 */
-    expect(src('src/ui/common.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
+    expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/正冲` : ''\}：办大事宜谨慎/);
   });
   it('页面那两句不再用当天冲的干支当这个人的生年', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).not.toMatch(/是\$\{f\.chongGanzhi\}年生的/);
   });
 });

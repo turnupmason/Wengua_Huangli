@@ -13,7 +13,7 @@ async function check(engine, browser, mode) {
   }, mode);
   await p.goto(url.href);
   const link = p.locator('a.btn[href="/huangli/app/#/pick"]').first();
-  const files = () => paths.filter(x => /\/assets\/(index|react|PickView)-/.test(x));
+  const files = () => paths.filter(x => /\/assets\/(index|react|PickView|AlmanacLeaf)-/.test(x));
   assert.equal(files().length, 0);
   if (mode === 'touch') await link.dispatchEvent('pointerover', { pointerType: 'touch' });
   else if (mode === 'keyboard') {
@@ -28,7 +28,7 @@ async function check(engine, browser, mode) {
     const rel = document.createElement('link').relList;
     return [rel.supports('prefetch'), rel.supports('preload')];
   });
-  const expected = (prefetch || preload) && ['keyboard', 'mouse'].includes(mode) ? 4 : 0;
+  const expected = (prefetch || preload) && ['keyboard', 'mouse'].includes(mode) ? 5 : 0;
   assert.equal(files().length, expected, engine + mode);
   assert.equal(new Set(files()).size, expected);
   assert(!paths.some(x => /\/(api|daily)\/|DayDetail-|lunarManyue-/.test(x)));

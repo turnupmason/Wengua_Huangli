@@ -64,7 +64,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   });
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
     expect(KAOSHI_LEAD).toBe('考试、面试的日子是定的，照常去考，下面帮你挑时辰');
-    const common = src('ui/common.tsx');
+    const common = src('ui/AlmanacLeaf.tsx');
     expect(common).toMatch(/event === 'kaoshi' && !good \? \(/);
     expect(common).toMatch(/能自己挑日子的，对「\{ev\}」来说：/);
     expect(src('ui/TodayView.tsx')).toMatch(/考试面试的日子是定的，照常去考，点「考试面试」挑时辰/);
@@ -177,7 +177,7 @@ describe('各组留下的几条', () => {
     expect(src('ui/ProView.tsx')).toMatch(/丧事不能久等：先\$\{home \? '请懂行的人' : '请师傅'\}看能不能调整兼向/);
   });
   it('撕页冲主事人：已是大凶的不说「最多只算凶」', () => {
-    expect(src('ui/common.tsx')).toMatch(/\/大凶\/\.test\(jt \?\? ''\) \? `冲到\$\{host\[0\]\.name\}，单这一条就不宜`/);
+    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/\/大凶\/\.test\(jt \?\? ''\) \? `冲到\$\{host\[0\]\.name\}，单这一条就不宜`/);
   });
 });
 
