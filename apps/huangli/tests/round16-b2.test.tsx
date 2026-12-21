@@ -147,7 +147,7 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
     expect(items).not.toContain('这个月相冲，只提醒');
   });
   it('k9 推荐时辰又说相害：写明「不影响推荐」', () => {
-    expect(src('domain/share.ts')).not.toContain('，只作提醒，不影响推荐`'); // 第八轮 T1.4：分享的好时辰只列时辰，不再接相害那半句（原断言要写「不影响推荐」）
+    for (const f of ['domain/share.ts', 'domain/todayShare.ts', 'domain/calendarShare.ts']) expect(src(f)).not.toContain('，只作提醒，不影响推荐`'); // 第八轮 T1.4：分享的好时辰只列时辰，不再接相害那半句（原断言要写「不影响推荐」）
   });
 });
 

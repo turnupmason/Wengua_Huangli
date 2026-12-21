@@ -350,11 +350,30 @@ describe('第三次回归 U-1：手机首屏四样先露出', () => {
 
 it('小屏先读日签，放大窗口后常看回到顶部，始终只显示一组', async () => {
   const size = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', (query: string) => query.includes('max-height') ? size : { matches: false });
+  const phone = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('matchMedia', (query: string) => query.includes('max-height') ? size : query === '(max-width: 680px)' ? phone : { matches: false });
   const { container } = await page('2026-12-10');
   expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull();
   size.matches = false;
   act(() => { size.dispatchEvent(new Event('change')); });
   await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
   expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
+  const root = document.documentElement;
+  const previous = root.dataset.fs;
+  try {
+    root.dataset.fs = '3';
+    await waitFor(() => expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull());
+    phone.matches = false;
+    act(() => { phone.dispatchEvent(new Event('change')); });
+    await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
+    phone.matches = true;
+    act(() => { phone.dispatchEvent(new Event('change')); });
+    await waitFor(() => expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull());
+    root.dataset.fs = '0';
+    await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
+    expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
+  } finally {
+    if (previous === undefined) delete root.dataset.fs;
+    else root.dataset.fs = previous;
+  }
 });

@@ -12,7 +12,7 @@ import { errText, fetchLeaf, fetchLeafZhu, fetchOften, peekPublicOften, peekTerm
 import { COUPLE_EVENTS, FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
 import { chongFamily, chongPartners, partnerLabel, expecting, familyGz, fanTaisui, gzOfYear, jiaNames, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { taishenWarn, youshenPreg } from '../domain/taishen';
-import { BIZ_EV, minorWay, spouseWay } from '../domain/share';
+import { BIZ_EV, minorWay, spouseWay } from '../domain/calendarShare';
 import { KAOSHI_LEAD, YANKE_FEST, folkFixedOf, folkFixedSay, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
@@ -157,7 +157,7 @@ export function useOften(date: string, ids: EventId[], n = 8) {
     return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
   };
   // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && !!r.error };
+  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
 }
 /** 理发、洗澡、看病、考试（plain.ts smallSay 的四件）：「日常照常」那几句按这四件的等级说，和常看的同一份。 */
 export const SMALL_IDS: EventId[] = ['titou', 'muyu', 'qiuyi', 'kaoshi'];
@@ -181,7 +181,14 @@ export function useYiTier(date: string | null, onPick: (e: EventId, date: string
   const f = (label: string) => at(label, skip);
   // fix15 T9（k18）：等级取到了（或取不到、断网）才算好；慢网时今日总评先不按通用等级说
   // fix16 B1-22：all＝不跳过这页的事，「不论办什么事」那一句按它说（和今日页同一份，不随这页选的事、为谁办变）
-  return Object.assign(f, { ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
+  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
+}
+
+// 极小屏日签的跳转保留当前日期和 URL，也把读屏与键盘焦点移到正文。
+function jumpToLeaf(target?: Element | null) {
+  if (!(target instanceof HTMLElement)) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
 }
 
 export const WEEK = '日一二三四五六';
@@ -283,7 +290,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
@@ -608,6 +615,12 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
         <p key={date} style={{ '--day-width': dayWidth.toFixed(3) + 'em' } as CSSProperties} className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{tidy(d)}</p>
         {/* 第五轮 L-09：「农历十月三十」不拆成「三／十」 */}
         {/* 第六轮 H-01：今日页写短（周几 · 农历日子 · 节日），手机首屏少占一行 */}
+        {brief && f && (
+          <div className="leaf-jumps" role="group" aria-label="跳到日签内容">
+            <button type="button" onClick={(e) => jumpToLeaf(e.currentTarget.closest('article')?.querySelector('.leaf-yiji'))}>宜忌</button>
+            <button type="button" onClick={() => jumpToLeaf(document.getElementById('today-hours-h'))}>时辰</button>
+          </div>
+        )}
         <p className="leaf-week"><span className="alm-nw">{brief ? '周' : '星期'}{WEEK[wd]}</span>{f && <>{'\u00a0· '}<span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {
           const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           const name = [f.festival || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join(' · ');
@@ -751,7 +764,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
           {partners.length > 0 && <p className="leaf-mine is-warn">{tidy(partnerSay(partners, f.chong, day))}</p>}
           {(() => {
             const yj = (
-              <div className="leaf-yiji">
+              <div className="leaf-yiji" tabIndex={brief ? -1 : undefined}>
                 {event === 'pochou' && <p className="leaf-xiang">{tidy(["「破土动工」指建房打地基。墓地开挖属于", <span className="alm-nw">「斩草破土（葬）」</span>, "，两件事的宜忌分开看。"])}</p>}
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 {/* 2026-12-16：填了我家、按你家的等级还没取到时宜栏先不列，免得通用宜事先出来又被拿掉 */}

@@ -8,14 +8,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
-import { shareBase, utcLabel, todayShareText } from '../domain/share';
+import { shareBase } from '../domain/calendarShare';
+import { utcLabel, todayShareText } from '../domain/todayShare';
 import { explainWangxiang } from '../domain/leafExplain';
 import { laoJi, noTravel, smallOwn, starPlain, jiesuRest } from '../domain/plain';
 import { AlmanacLeaf, EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, HourClock, HourList, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { ShareButtons } from './ShareButtons';
 import { firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/share';
+import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { shenGloss, taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
@@ -465,13 +466,23 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
-  const [leafFirst, setLeafFirst] = useState(shortScreen?.matches ?? false);
+  const [phone] = useState(() => typeof matchMedia === 'function' ? matchMedia('(max-width: 680px)') : null);
+  const [leafFirst, setLeafFirst] = useState(() => !!shortScreen?.matches || (!!phone?.matches && document.documentElement.dataset.fs === '3'));
   useEffect(() => {
-    if (!shortScreen) return;
-    const update = () => setLeafFirst(shortScreen.matches);
+    if (!shortScreen || !phone) return;
+    const root = document.documentElement;
+    const update = () => setLeafFirst(shortScreen.matches || (phone.matches && root.dataset.fs === '3'));
+    const sizes = new MutationObserver(update);
+    sizes.observe(root, { attributes: true, attributeFilter: ['data-fs'] });
     shortScreen.addEventListener('change', update);
-    return () => shortScreen.removeEventListener('change', update);
-  }, [shortScreen]);
+    phone.addEventListener('change', update);
+    update();
+    return () => {
+      sizes.disconnect();
+      shortScreen.removeEventListener('change', update);
+      phone.removeEventListener('change', update);
+    };
+  }, [shortScreen, phone]);
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} dflt={dflt} />;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
@@ -656,7 +667,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
-      <h2 id="today-hours-h">{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
+      <h2 id="today-hours-h" tabIndex={-1}>{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
       {/* 第八轮 F49（创始人选 B）：港澳台注一句和北京同一时间 */}
       {!zone && !overseas() && SAME_TIME[tz] && <p className="zl-local">{tidy(`${SAME_TIME[tz]}和北京同一时间，时辰照这里的钟点。`)}</p>}
       {!zone && overseas() && (
@@ -846,7 +857,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
-    <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
+    <ShareButtons key={date} disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
       const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
       return todayImageFile(todayImageContent(...data));
     }} text={async () => todayShareText(...(await args()))} /></>;

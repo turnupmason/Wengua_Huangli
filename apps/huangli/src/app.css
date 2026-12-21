@@ -461,6 +461,8 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 第三轮试用（H、L、M 区） */
 .today-share { margin-top: 0; }
+.today-share .share-manual { flex: 1 0 100%; min-width: 0; }
+.share-manual textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin-bottom: 8px; padding: 10px; resize: vertical; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.55 var(--sn); overflow-wrap: anywhere; }
 /* 桌面右栏第一张卡顶上不再有一道像空白分隔的线（n1） */
 .today-folds > .zl-item:first-child { border-top: 0; }
 .today-places .zl-sum { margin-bottom: 0; }
@@ -1015,10 +1017,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump button { padding-inline: 7px; min-width: 44px; font-size: var(--fs-sm); }
 }
 @container (max-width: 327px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump:has(.today-back) { grid-column: 1 / -1; justify-content: center; } }
-/* 冲不冲那一段里夹在句中的链接（「认亲结拜」「填生日，看冲不冲你 ›」）：原来按 44 高的按钮排，把所在那一行撑高、链接后空出一截
+/* 冲不冲那一段里夹在句中的链接（「认亲结拜」等）：原来按 44 高的按钮排，把所在那一行撑高、链接后空出一截
    （ios17 couple 2/6「通用宜里的认亲结拜 对我家…」）；改成和字同高的行内链接，点按区用 ::after 往外扩，各档字号都一样 */
-body .app .today-page .leaf-chong-top button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line) { position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font: inherit; line-height: inherit; }
-body .app .today-page .leaf-chong-top button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)::after { content: ''; position: absolute; inset: -8px -4px; }
+body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line) { position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font: inherit; line-height: inherit; }
+body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)::after { content: ''; position: absolute; inset: -8px -4px; }
+/* 「填生日」是独立按钮，保留完整点按区，不让扩展的伪元素盖住下一行的好时辰。 */
+body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margin: 0; padding: 0; font: inherit; }
 /* ---------- 第九轮 修7 U6：界面细节 ---------- */
 /* ios17-11：出行「能改期的挑个好日子；日子定了的，挑个好时辰。」折两行时行距太紧 */
 .app .alm-fixed-lead { line-height: 1.5; }

@@ -87,7 +87,10 @@ describe('版面', () => {
 
 describe('普通月历与指定日期复制同一份（pick-copy-parity 我家组）', () => {
   it('按我家合看的等级取齐前两边都不让复制', () => {
-    expect(src('src/ui/CalendarBasis.tsx')).toContain('<ShareButtons disabled={!leaf || (!!mine && !yiT.ready)} text={text} />');
-    expect(src('src/ui/DayDetail.tsx')).toContain('<ShareButtons disabled={needsLeaf || (!!(zhu?.gz || zhu?.nv || zhu?.shan) && !yiT.ready)');
+    // 主线第二十八轮另做了同一件事（needsFamily：我家等级没取齐时提示并禁用复制），合并后以它为准
+    expect(src('src/ui/CalendarBasis.tsx')).toContain('const needsFamily = !!mine && !yiT.matched;');
+    expect(src('src/ui/CalendarBasis.tsx')).toContain('disabled={!leaf || needsFamily}');
+    expect(src('src/ui/DayDetail.tsx')).toContain('const needsFamily = !j && previewMine && !yiT.matched;');
+    expect(src('src/ui/DayDetail.tsx')).toContain('disabled={needsLeaf || needsFamily}');
   });
 });

@@ -151,7 +151,7 @@ describe('D-0037 Q12：常看按我家身份默认；「拿手机的是我」', 
     // 今日页冲不冲：点名「你」（1992 壬申年生属猴，这天冲猴）
     expect(chongFamily(j, '?申', T).map((h) => h.name)).toEqual(['你']);
     expect(src('ui/ProView.tsx')).toMatch(/\.map\(\(x\) => \(\{ \.\.\.x, self: undefined \}\)\)/);
-    expect(src('ui/JiaCard.tsx')).toMatch(/拿手机的是我：/);
+    expect(src('ui/JiaCard.tsx')).toContain('role="group" aria-label="拿手机的是我"');
   });
 });
 

@@ -11,6 +11,17 @@ const file = (sets: JiaStore['sets'], cur = 0) => exportJia({ cur, sets });
 afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
 
 describe('换设备与重复导入', () => {
+  it('两人资料恢复本人勾选，旧文件、无效值和单人资料不引入称谓', () => {
+    for (const self of ['男', '女'] as const) {
+      const text = file([{ ...a, nvBirth: b.birth, self }]);
+      const saved = importJia(text, empty)!.store;
+      expect(saved.sets[0].self).toBe(self);
+      expect(importJia(text, saved)).toMatchObject({ added: 0, same: 1 });
+    }
+    expect(importJia(file([a]), empty)?.store.sets[0].self).toBeUndefined();
+    expect(sanitizeJia({ ...a, self: '孩子' })?.self).toBeUndefined();
+    expect(sanitizeJia({ ...a, self: '男', single: true })?.self).toBeUndefined();
+  });
   it('空设备还原原先选中的一套，有本机资料时不切换', () => {
     expect(importJia(file([a, b], 1), empty)?.store.cur).toBe(1);
     expect(importJia(file([b]), { cur: 0, sets: [a] })?.store.cur).toBe(0);

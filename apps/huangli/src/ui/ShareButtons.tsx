@@ -125,21 +125,43 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       setBusy(false);
     }
   };
+  const [manual, setManual] = useState('');
+  const copying = useRef(0);
+  useEffect(() => {
+    if (disabled) { setManual(''); setNotice(null); }
+    return () => { copying.current++; };
+  }, [disabled]);
   const copy = async (get: () => string | Promise<string>, ok: string) => {
+    const id = ++copying.current;
+    setManual('');
+    setNotice(null);
     try {
-      // 内容要等网络（签名链接）时，iPhone Safari 只认点按当下交给剪贴板的 ClipboardItem（内容可以是 Promise）
-      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      // 同一次点击只生成一次内容。Safari 要在用户手势内写入，不能先等待签名链接。
+      const value = Promise.resolve(get());
+      let clipboard: Clipboard | undefined;
+      try { clipboard = navigator.clipboard; } catch { /* 受限页面仍允许手动复制 */ }
+      if (typeof ClipboardItem !== 'undefined' && clipboard?.write) {
+        const blob = value.then(t => new Blob([t], { type: 'text/plain' }));
+        // 浏览器可能拒绝构造或写入，根本不读取传进去的 Promise。
+        void blob.catch(() => {});
         try {
-          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': Promise.resolve(get()).then((t) => new Blob([t], { type: 'text/plain' })) })]);
-          return flash(ok);
-        } catch {
-          /* 不支持 Promise 内容的浏览器：照旧写文字 */
-        }
+          await clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+          if (id === copying.current) flash(ok);
+          return;
+        } catch { /* 复用同一份内容尝试纯文本写入 */ }
       }
-      await navigator.clipboard.writeText(await get());
-      flash(ok);
+      const content = await value;
+      if (id !== copying.current) return;
+      try {
+        if (!clipboard?.writeText) return setManual(content);
+        await clipboard.writeText(content);
+        if (id === copying.current) flash(ok);
+      } catch {
+        // 剪贴板被拒绝与网络无关。保留可手选的内容，不自动调起系统分享。
+        if (id === copying.current) setManual(content);
+      }
     } catch {
-      flash('没能复制，请连上网再点一次。');
+      if (id === copying.current) flash('没能复制，内容暂时没准备好，请稍后重试。');
     }
   };
   return (
@@ -147,7 +169,14 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}
       <button type="button" className={image ? 'is-plain' : ''} onClick={() => copy(text, '已复制，粘贴到聊天里就能发出去')} disabled={disabled}>复制文字</button>
       {link && <button type="button" className="is-plain" onClick={() => copy(link, '链接已复制，对方点开就是这一天')}>复制链接</button>}
-      <p role="status" className={notice ? '' : 'sr'}>{tidy(notice?.text)}</p>
+      <p role="status" className={notice || manual ? '' : 'sr'}>{tidy(manual ? '没能复制，请点下方文字全选后手动复制。' : notice?.text)}</p>
+      {manual && !disabled && (
+        <div className="share-manual">
+          <textarea readOnly rows={4} aria-label="手动复制内容" value={manual}
+            onFocus={e => e.currentTarget.select()} onClick={e => e.currentTarget.select()} />
+          <button type="button" className="is-plain" onClick={() => setManual('')}>收起文字</button>
+        </div>
+      )}
     </div>
   );
 }

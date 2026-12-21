@@ -21,6 +21,15 @@ async function copy(b, locale, direct, dates, jia) {
       },
     } });
   });
+  // 让日签先到，按我家合看的等级晚到。不能在这个窗口复制一份贴着家庭标签的通用宜忌。
+  let resume;
+  if (jia) {
+    const gate = new Promise(resolve => { resume = resolve; });
+    await p.route('**/api/almanac/often', async route => {
+      await gate;
+      await route.continue();
+    });
+  }
   const month = dates[0].slice(0, 7);
   await p.goto(base.href + '#/pick?m=' + month + (direct ? '&d=' + dates[0] : ''));
   for (const [i, date] of dates.entries()) {
@@ -28,6 +37,11 @@ async function copy(b, locale, direct, dates, jia) {
     await cell.waitFor();
     if (await cell.getAttribute('aria-pressed') !== 'true') await cell.press('Enter');
     await p.locator('.alm-cell[data-date="' + date + '"][aria-pressed=true]').waitFor();
+    if (jia && i === 0) {
+      await p.locator('.alm-basis [role=status]').filter({ hasText: '正在核对我家的宜忌' }).waitFor();
+      assert.equal(await p.locator('.alm-basis .today-share button:enabled').count(), 0);
+      resume();
+    }
     await p.locator('.alm-basis .today-share button:enabled').last().press('Enter');
     await p.waitForFunction(n => window.copies.length > n, i);
     assert((await p.evaluate(n => window.copies[n], i)).includes('#/pick?m=' + month + '&d=' + date));

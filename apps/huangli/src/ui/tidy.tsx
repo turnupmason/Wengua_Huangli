@@ -17,7 +17,12 @@ let pageWho: WhoWords | undefined;
 // 日期和会员状态先后到达时，固定短句会重复走整套文案规则。
 // 先按本页语境处理，再按处理后的文字复用结果。只在当前页面内存中保留少量短句；叫法一换就清（结果里已换过叫法）。
 const shortLines = new Map<string, string>();
-export const setPageWho = (w: WhoWords | undefined) => { pageWho = w; shortLines.clear(); };
+export const setPageWho = (w: WhoWords | undefined) => {
+  // 日期、会员状态更新时可能重建相同称谓的对象。只有语境真的变了才丢弃短句。
+  if (pageWho?.男 === w?.男 && pageWho?.女 === w?.女 && pageWho?.named === w?.named) return;
+  pageWho = w && { ...w };
+  shortLines.clear();
+};
 function say1(t: string) {
   const line = pageCut ? pageCut(t) : t;
   if (line.length > 64) return whoSay(sayLite(line), pageWho);
@@ -113,6 +118,8 @@ const boundaries = new Map<string, number>([
   ['4:择日的祈福、', 1], ['4:选就按「我家', 0], ['4:己定日子的参', 0], ['2:斩草破土', 0],
   ['4:我家」的生日', 0], ['4:，不看坟的朝', 0], ['3:打造首饰妆', 1], ['1:出殡（', 0],
   ['1:拾骨（', 0], ['3:安灵（安牌', 0], ['4:烧灵屋（糊灵', 0], ['4:安灵屋（入灵', 0],
+  ['4:不知道可以跳', 1], ['4:出生的填预产', 0], ['2:（选填，', 0],
+  ['4:工」常常不一', 0], ['4:栋拆了重盖也', 0], ['4:神、祭祖不用', 0],
 ]);
 let segmenter: Intl.Segmenter | undefined;
 /** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */

@@ -242,10 +242,13 @@ const bootStyles: Plugin = {
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
       if (modules && html.includes('<meta charset="UTF-8" />')) {
         for (const tag of modules) html = html.replace(tag, '');
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + modules.join('\n    '));
+        // 响应头与 HTML 使用相同的优先级。模块下载可早于 body，先记下分段传输时发生的错误。
+        const early = '<script>function earlyBoot(e){var t=e.target;if(t.tagName==="SCRIPT"||t.rel==="modulepreload"&&!t.dataset.pageHint)window.__bootMiss=1}addEventListener("error",earlyBoot,true)</script>';
+        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high">'));
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + early + '\n    ' + priority.join('\n    '));
       }
       if (!style) return html;
-      return html.replace(style, '').replace('</body>', style + '\n  </body>');
+      return html.replace(style, '').replace('</body>', style.replace('>', ' data-boot-css>') + '\n  </body>');
     },
   },
 };
