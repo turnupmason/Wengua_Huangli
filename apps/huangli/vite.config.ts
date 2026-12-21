@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
+import { defineConfig, loadEnv, transformWithEsbuild, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -115,8 +115,11 @@ function dayHint(mode: string): Plugin {
   return {
     name: 'huangli-day-hint',
     apply: 'build',
-    transformIndexHtml(html) {
+    async transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
+      const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
+        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+      const fallback = await transformWithEsbuild(wait, 'pick-wait.js', { minify: true, target: 'es2020' });
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
         (function () {
@@ -152,7 +155,7 @@ function dayHint(mode: string): Plugin {
         })();`;
       return {
         html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
-        tags: [{ tag: 'script', injectTo: 'head', children: `
+        tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
         (function () {
           try {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
@@ -207,7 +210,10 @@ function dayHint(mode: string): Plugin {
                     if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
                     return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
                   });
-                  window.__huangliDay = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  window.__huangliDay = initialLeaf;
+                  // 主程序还在下载时日签可能已到。首帧直接复用校验过的结果。
+                  leaf.then(function (x) { initialLeaf.value = x; });
                 }
               }
               return;
@@ -233,13 +239,35 @@ function dayHint(mode: string): Plugin {
   };
 }
 
+// 合并后，一个漏掉的右括号会把后续整站样式吞进桌面媒体查询。
+// 逐个检查源码，报出原文件和行号；线上、原生壳和普通构建使用相同规则。
+const checkStyles: Plugin = {
+  name: 'huangli-check-styles',
+  apply: 'build',
+  enforce: 'pre',
+  async transform(code, id) {
+    if (!id.endsWith('.css') || !id.includes('/src/') || id.includes('/node_modules/')) return;
+    await transformWithEsbuild(code, id, {
+      loader: 'css', logOverride: { 'css-syntax-error': 'error' }, sourcemap: false,
+    });
+  },
+};
+
 const bootStyles: Plugin = {
   name: 'huangli-boot-styles',
   apply: 'build',
   // 骨架的样式已内联。先让浏览器画出它，再等主样式，入口模块仍在样式后执行。
   transformIndexHtml: {
     order: 'post',
-    handler(html) {
+    async handler(html) {
+      // 启动时使用的样式内联在入口，不经过常规的 CSS 压缩。
+      const inline = html.match(/<style>([\s\S]*?)<\/style>/);
+      if (inline) {
+        const compact = await transformWithEsbuild(inline[1], 'boot.css', {
+          loader: 'css', minify: true, target: 'es2020', logOverride: { 'css-syntax-error': 'error' },
+        });
+        html = html.replace(inline[0], () => '<style>' + compact.code + '</style>');
+      }
       const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
       // 先让浏览器发现入口和 React。模块仍延后到文档解析完毕才执行。
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
@@ -314,16 +342,16 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
+  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
   build: { target: 'es2020',
     // 只有入口执行后才会动态导入页面。Vite 为日签等分包追溯静态依赖时会重新列出
-    // 正在运行的入口，WebKit 在缓存不可用时可能重下主脚本。保留 HTML 和其余依赖。
+    // 已执行的入口及其静态依赖 React。避免动态导入时对这两份模块再发提示，保留 HTML 首次预载。
     modulePreload: {
       resolveDependencies(_file, deps, { hostType }) {
-        return hostType === 'js' ? deps.filter(file => !/^assets\/index-[\w-]+\.js$/.test(file)) : deps;
+        return hostType === 'js' ? deps.filter(file => !/^assets\/(?:index|react)-[\w-]+\.js$/.test(file)) : deps;
       },
     },
     rollupOptions: { output: {

@@ -76,18 +76,18 @@ export const FIELDS: DianjiField[] = [
   { id: 'liuren', label: '六壬', blurb: '起课九宗门、天将、课体、毕法' },
   { id: 'qimen', label: '奇门', blurb: '时家转盘、置闰、格局、八门九星' },
   { id: 'bazi', label: '八字合婚', blurb: '纳音、属相、吕才九宫、四柱合婚与神煞' },
-  { id: 'tianwen', label: '天文历算·七政', blurb: '历法、天象、七政推步、宿曜' },
+  { id: 'tianwen', label: '天文历算、七政', blurb: '历法、天象、七政推步、宿曜' },
   { id: 'fengshui', label: '风水坐山', blurb: '地理、二十四山' },
   { id: 'qinxing', label: '禽星', blurb: '演禽、二十八宿值日' },
-  { id: 'xiangshu', label: '相术', blurb: '相法' },
+  { id: 'xiangshu', label: '相术', blurb: '面部五官、骨相、气色' },
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
   // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
-  { id: 'suishi', label: '岁时·年景', blurb: '按月令安排农事家事，按年看年景收成' },
-  { id: 'minsu', label: '民俗·解梦', blurb: '梦书与人生' },
+  { id: 'suishi', label: '岁时、年景', blurb: '按月令安排农事家事，按年看年景收成' },
+  { id: 'minsu', label: '民俗、解梦', blurb: '梦书与人生' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
-  { id: 'yunqi', label: '运气·医时', blurb: '五运六气、时日宜忌', health: true },
-  { id: 'riben', label: '日本历注', blurb: '日本传承的历注' },
+  { id: 'yunqi', label: '运气、医时', blurb: '五运六气、时日宜忌', health: true },
+  { id: 'riben', label: '日本历注', blurb: '日本阴阳道的方位神与逐月吉凶' },
 ];
 
 export const CULTURE_LINE = '仅作文化参考';
@@ -267,7 +267,7 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
   },
   {
     id: 'nianqing',
-    label: '阴阳师·面相·桃花',
+    label: '阴阳师、面相、桃花',
     picks: [
       { book: 'B072', section: '这部书是什么', why: '题安倍晴明的日本阴阳道历注，阴阳师故事里的那一套' },
       { book: 'B082', section: '卷上二：陈抟先生风鉴——形神气色的总纲', why: '古人看面相先看什么：形、神、气、色' },

@@ -221,11 +221,11 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
     expect(src('src/ui/AccountSheet.tsx')).not.toMatch(/'典籍全文、白话讲解/);
     expect(PAY_NOTE).not.toMatch(/银联/);
     expect(src('../../site/huangli/index.html')).not.toMatch(/银联/);
-    expect(src('../../site/huangli/index.html')).toContain(PAY_NOTE); // App 开通卡与介绍页同一句
+    expect(src('../../site/huangli/index.html').replace(/<\/?span[^>]*>/g, '')).toContain(PAY_NOTE); // App 开通卡与介绍页同一句（介绍页另有不断行的 span）
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
     // 第八轮 S9：说清在哪导出（原断言「换设备前先各自导出备份」）
-    expect(src('src/ui/AccountSheet.tsx')).toMatch(/「我家」和日课委托只存在这台设备上：换设备前，「我家」在我家卡片底下「换手机」那一栏导出，日课委托在日课单页「换新设备」那一栏导出/);
+    expect(src('src/ui/AccountSheet.tsx')).toContain('「我家」和日课单只存在这台设备上，换设备前请先导出：「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));

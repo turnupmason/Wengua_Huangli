@@ -62,14 +62,14 @@ export default function AnzaoTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="房子朝向和女主人"
+        title="房子朝向和女主人" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选房子大门朝向，填女主人出生年份和安灶的年份，看古书说灶宜朝哪边、放在屋里哪一方，哪些日子安灶要避开女主人。"
-        note="厨房格局、烟道水电按实际来；安灶的日子到「选日子 › 安灶」挑。"
+        /* 设计复审 g5-20：按钮下的注不是写给填表人的（挑日子结果里有链接），删去 */
       >
-        {places.length > 0 && (
+        {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
             {places.map((p) => <button key={p.name} type="button" aria-pressed={form.place === p.name} onClick={() => set({ shan: p.shan, place: p.name })}>{p.name}</button>)}
@@ -81,7 +81,7 @@ export default function AnzaoTool() {
             {ZX.map((s) => <option key={s} value={s}>大门朝{menXiang(s).dir}（坐{s}山）</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('nv')}><label>女主人出生年份（可空）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label>女主人出生年份（选填）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
         <Bad at={at('year')}><label>哪一年安灶<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
@@ -119,9 +119,8 @@ export default function AnzaoTool() {
               />
               <Todo
                 items={[
-                  <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜安灶」</span>的格子。</>,
-                  <>哪天安灶，到<a className="dj-inline" href="#/pick?e=anzao">选日子 › 安灶</a>里挑{z ? '；挑的时候避开上面说的日子。' : '。'}</>,
-                  '厨房怎么摆，先顾方便、安全和烟道水电；书上的方位作个参考。',
+                  <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜」</span>的格子。</>,
+                  <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '；挑的时候避开上面说的日子。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />
               <section>
@@ -133,12 +132,12 @@ export default function AnzaoTool() {
                     const v = at.get(c);
                     if (!v) return undefined;
                     const both = v.good.length > 0 && v.bad.length > 0;
-                    return both ? { tone: 'ping', tag: '两说' } : v.good.length ? { tone: 'ji', tag: '宜安灶' } : { tone: 'xiong', tag: '不宜' };
+                    return both ? { tone: 'ping', tag: '两说' } : v.good.length ? { tone: 'ji', tag: '宜' } /* 设计复审 g5：和「不宜」成对 */ : { tone: 'xiong', tag: '不宜' };
                   }}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">宜安灶</Tag>{tidy("灶放在这里好")}</li>
-                  <li><Tag tone="xiong">不宜</Tag>{tidy("灶不放这里")}</li>
+                  <li><Tag tone="ji">宜</Tag>{tidy("宜安灶：灶放在这里好")}</li>
+                  <li><Tag tone="xiong">不宜</Tag>{tidy("不宜安灶：灶不放这里")}</li>
                   {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag>{tidy("吉、凶两种说法都有，避开更稳妥")}</li>}
                 </ul>
               </section>
@@ -152,13 +151,13 @@ export default function AnzaoTool() {
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
                   <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
-                  <p>{tidy(`两部书都说作灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
+                  <p>{tidy(`两部书都说安灶不用${TAIWEI.join('、')}这五种日子（每 60 天各轮到一次）。`)}</p>
                 </More>
               )}
               <More title="厕所、储物间、水井放哪（老说法）">
                 <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
               </More>
-              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。')}</Basis>
             </>
           );
         })()}

@@ -186,8 +186,8 @@ export function previewShareText(opts: DayShareOpts): string {
   // 第八轮 S7①（n1、k1、x8）：分享人自己就是免费用户，不说「按分享方的条件」；按没按「我家」照实说
   // 第九轮 S5（x10-B1）：没有预告等级时，用页面「常看」同一份等级（调用处并进 leaf.tiers），不说「未作专项判断」
   const pt = opts.previewTier || (opts.ev ? opts.leaf?.tiers?.[opts.ev as EventId] : undefined);
-  if (eventLabel && pt) lines.push(`${eventLabel} · ${dateLabel(date)} —— ${pt}（${opts.previewTier ? '免费预告，' : ''}${opts.previewMine ? '按我家的情况' : '没按个人生肖算'}）`);
-  else lines.push(eventLabel ? `${eventLabel} · ${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
+  if (eventLabel && pt) lines.push(`${eventLabel}，${dateLabel(date)}：${pt}（${opts.previewTier ? '免费预告，' : ''}${opts.previewMine ? '按我家的情况' : '没按个人生肖算'}）`);
+  else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
   if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
   if (opts.leaf) {
     // 第九轮 S5（x3-B2、x8-B1）：宜和免费页面同一份——调用处把按我家合看的等级（常看同一份）和这件事的预告等级并进 leaf.tiers，凶的不当宜；赤狗日不列喜事并带那一句

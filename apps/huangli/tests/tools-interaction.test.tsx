@@ -62,7 +62,7 @@ describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校
   it('起名：看过一个名字后把姓改成「Li」，上一个名字的结果收掉，错话在姓的框下', async () => {
     render(<Tools id="qiming" />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
-    fireEvent.change(screen.getByLabelText(/名（可空）/), { target: { value: '昕' } });
+    fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await screen.findByText(/每个字的读音/, undefined, { timeout: 15000 });
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: 'Li' } });
@@ -105,7 +105,7 @@ describe('第 7 条：房子朝向配日子的日期从 1901 年 2 月 19 日起
     fireEvent.change(day, { target: { value: '1901-01-10' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await waitFor(() => expect(invalid()).toBe(day));
-    expect(tipOf(day).textContent).toContain('1901 年 2 月 19 日到 2099 年 12 月 31 日');
+    expect(tipOf(day).textContent).toContain('1901年2月19日到2099年12月31日');
     expect(fetch).not.toHaveBeenCalled();
     expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
   });
@@ -122,21 +122,22 @@ describe('第 8 条：会员状态取不到时，推算照样能用（按免费�
     const run = await screen.findByRole('button', { name: '排日期' }, { timeout: 10000 });
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
     fireEvent.click(run);
-    expect(await screen.findByText(/2025年1月5日 星期日/)).toBeTruthy();
+    expect(await screen.findByText(/2025年1月5日 周日/)).toBeTruthy();
   });
 });
 
 describe('第 2 条：典籍首页展开的书单，点进书再返回还展开着', () => {
   const book = (id: string) => ({ id, title: `《书${id}》`, field: 'zeri', author: '某某', era: '清', about: '', method: '', toc: [], docs: [{ path: `${id}.md`, title: id }] });
   it('「展开其余」记在本标签页，重新进首页时当场就是展开的', async () => {
-    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3'].map(book) }], docCount: 3 });
+    vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3', 'B4', 'B5'].map(book) }], docCount: 5 });
     const view = render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: '展开其余 2 部' }));
-    expect(screen.getByText('《书B3》')).toBeTruthy();
+    expect(screen.queryByText('《书B5》')).toBeNull(); // 电脑上先露三本（手机上样式只露一本）
+    fireEvent.click(await screen.findByRole('button', { name: /^展开其余/ }));
+    expect(screen.getByText('《书B5》')).toBeTruthy();
     view.unmount();
     render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
     await act(async () => {});
-    expect(await screen.findByText('《书B3》')).toBeTruthy();
+    expect(await screen.findByText('《书B5》')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /展开其余/ })).toBeNull();
   });
 });

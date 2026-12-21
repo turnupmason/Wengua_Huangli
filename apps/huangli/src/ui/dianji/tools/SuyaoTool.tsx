@@ -11,6 +11,7 @@ import { laoJi } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
 type Res = { a: Person; b?: Person; day: DayFor; dayB?: DayFor; week: DayFor[] };
@@ -41,7 +42,7 @@ const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> =
   亲: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
 };
 const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '不宜办大事', ping: '有宜有忌' };
-const TAG: Record<Tone, string> = { ji: '吉', xiong: '不宜', ping: '平' };
+const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，大吉', 金刚峰日: '又逢「金刚峰日」，宜做需要魄力的事', 罗刹日: '又逢「罗刹日」，不宜办大事' };
 
 /** 本命宿怎么推的一句。 */
@@ -100,24 +101,25 @@ export default function SuyaoTool() {
     fetchLeaf(day).then((l) => { if (l.date === day) setLeafBad(laoJi(l.ji) ? `逢${laoJi(l.ji)}，大事不宜` : l.ji.includes('诸事不宜') ? '诸事不宜' : ''); }, () => {});
   };
   useReplay(run);
-  const famRow = (k: 'a' | 'b') => fam.length > 0 && (
-    <p className="dj-share pro-wide">{tidy(fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>))}</p>
+  // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
+  const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
+    // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
+    <p className="dj-chips pro-wide">{tidy([...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
       <Form
-        title="生日和要看的日子"
+        title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="填生日，看你的本命宿和这一天对你宜做、不宜做什么；再填一个人的生日，看两人合不合得来。"
       >
-        <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} required /></Bad>
+        <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} /* 设计复审 g5-35：别的推算都不标「必填」，没填时点「看本命宿」会提示 */ /></Bad>
         {famRow('a')}
-        <Bad at={at('b')}><BirthInput label="对方生日（可空，看两人合不合时填）" value={form.b} onChange={(v) => set({ b: v })} /></Bad>
+        <Bad at={at('b')}><BirthInput label="对方生日（选填）" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
-        <p className="dj-share pro-wide"><button type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button></p>
-        <Bad at={at('day')}><label>要看的日子（公历）<input type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
+        <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -144,12 +146,12 @@ export default function SuyaoTool() {
               <Todo
                 items={[
                   ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
-                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「吉」的日子。')] : []),
+                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子。')] : []),
                   <>{tidy('这是佛经里的说法，和黄历是两套；要为大事挑日子，')}<a className="dj-inline" href="#/pick">到「选日子」里看</a>。</>,
                 ]}
               />
               <section>
-                <h3 className="dj-h">{`${md(res.week[0].date)}起一周对你`}</h3>
+                <h3 className="dj-h">{`${md(res.week[0].date)}起一周对你宜不宜`}</h3>
                 <TagTable caption="接下来七天对你宜不宜" rows={res.week.map((x) => {
                   const q = POS[x.pos.name];
                   return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(q.tone === 'xiong' ? `不宜${q.bu}` : `宜${q.yi}`) };
@@ -191,7 +193,7 @@ export default function SuyaoTool() {
                 <p>{tidy(`古人把月亮在天上走一圈经过的星群分成若干段，每段叫一「宿」；《宿曜经》用二十七宿。本人生于${cn(res.a.date)}，农历${res.a.text}。${howSay(res.a)}`)}</p>
                 <p>{tidy(`黄历上这天的值日宿是${d.xiu28}宿，那是二十八宿按天轮值的另一套；《宿曜经》按农历月日推，这天是${d.xiu}宿${d.xiu28 === d.xiu ? '，两边碰巧相同' : ''}。两套不要混看。`)}</p>
               </More>
-              <Basis>{tidy('出处：《宿曜经》，《选择》（清代《古今图书集成》所收）。仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《宿曜经》《选择》（清代《古今图书集成》所收）。')}</Basis>
             </>
           );
         })()}

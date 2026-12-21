@@ -11,6 +11,7 @@ import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, nextDays, shendanDay, 
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import './Shendan.css';
+import { DateBox } from '../../DateBox';
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };
@@ -101,12 +102,14 @@ export default function ShendanTool() {
           <span id="sd-mode">查什么</span>
           {MODES.map(([m, label]) => <button key={m} type="button" aria-pressed={form.mode === m} onClick={() => set({ mode: m })}>{label}</button>)}
         </div>
-        <div className="alm-place-pick sd-pick is-4 pro-wide" role="group" aria-labelledby="sd-common">
+        {/* 设计复审 g5-28：「常查的神」和「查什么」原是两组一模一样的方框——做成小号胶囊；仍常显，点一下就切到按神名查（第八轮 P7 一点即查） */}
+        <div className="dj-chips pro-wide" role="group" aria-labelledby="sd-common">
           <span id="sd-common">常查的神</span>
-          {COMMON.map((n) => <button key={n} type="button" onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
+          {COMMON.map((n) => <button key={n} type="button" aria-pressed={form.name === n} onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
         </div>
-        <Bad at={at('date')}><label>日期（公历）<Hint>查农历月：选那个月里的任一天；找神佛：选那一年里的任一天。</Hint><input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} disabled={form.mode !== 'name'} placeholder={form.mode === 'name' ? '如 观音、关圣、土地' : '先点上面的「找神佛」'} onChange={(e) => set({ name: e.target.value })} /></label></Bad>
+        {/* 设计复审 g5：用不上的不摆出来——名字框只在「找神佛」时出现；日期说明只说当前这一种 */}
+        <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>{form.mode === 'month' ? '选那个月里的任一天。' : '选那一年里的任一天。'}</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        {form.mode === 'name' && <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} placeholder="如 观音、关圣、土地" onChange={(e) => set({ name: e.target.value })} /></label></Bad>}
       </Form>
       <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
@@ -118,10 +121,13 @@ export default function ShendanTool() {
               const w = when(x.date);
               const ex = extras(x);
               const ten = x.shen.some((s) => s.ten);
+              // 设计复审 g5-29：没有神诞、也不是斋日时，大字已说，这两行「没有」「不是」不再写
               const rows: [ReactNode, ReactNode][] = [
                 ['农历', lunarSay(x.lunar).replace('农历', '')],
-                ['神佛生日', x.shen.length ? tidy(x.shen.map((s) => `${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')) : '没有'],
-                ['斋日', x.zhai ? <>是<small>这天吃素</small></> : '不是'],
+                ...(x.shen.length || x.zhai ? [
+                  ['神佛生日', x.shen.length ? tidy(x.shen.map((s) => `${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')) : '没有'],
+                  ['斋日', x.zhai ? <>是<small>这天吃素</small></> : '不是'],
+                ] as [ReactNode, ReactNode][] : []),
               ];
               if (ex.length) rows.push(['另外', tidy(ex.join('；'))]);
               return (
@@ -201,7 +207,7 @@ export default function ShendanTool() {
                       <TagTable caption="这个月的神佛生日" rows={rows.map(({ d, own }) => ({
                         tone: 'ji',
                         tag: '神诞',
-                        main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : dayCn(d.lunar.d)} · ${cn(d.date)}`,
+                        main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : dayCn(d.lunar.d)}，${cn(d.date)}`,
                         sub: tidy(own.map((s) => `${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')),
                       }))} />
                     </section>
@@ -247,7 +253,7 @@ export default function ShendanTool() {
                 />
               )
             )}
-            <Basis>{tidy('出处：神佛生日、斋日按《玉匣记》；庚申日、月底按《道门定制》；祝寿、设醮按《臞仙肘后神枢》。各地供奉的日子不全一样，以当地庙里为准；仅作文化参考。')}</Basis>
+            <Basis>{tidy('出处：神佛生日、斋日按《玉匣记》；庚申日、月底按《道门定制》；祝寿、设醮按《臞仙肘后神枢》。各地供奉的日子不全一样，以当地庙里为准。')}</Basis>
           </>
         )}
       </div>

@@ -54,7 +54,7 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     expect(t).not.toMatch(/不宜出门/);
     expect(t).toMatch(/出行专书另一说/);
     expect(t).toMatch(/黄沙日/);
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和「选日子 › 出行」挑的时辰一样/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/和「选日子」里「出行」挑的时辰一样/) /* 设计复审 g5-19 */);
     expect(box.textContent).toMatch(/几点出发好[^和]*卯/);
     vi.doUnmock('../src/services/api');
   });
@@ -184,7 +184,7 @@ describe('P4 解梦配句', () => {
   it('页面：不出「另外 0 句」；周公没对上时直说；三行白话不截半句', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).not.toMatch(/另外 \$\{zgClose\.length - topShown\.size\} 句/);
-    expect(t).toMatch(/点开看《周公解梦》还说了什么/);
+    expect(t).toMatch(/《周公解梦》还说了什么/) /* 2026-12-21：标题不说「点开看」 */;
     expect(t).toMatch(/《周公解梦》里没有直接对上的句子；/);
     expect(t).toMatch(/!t\.slice\(m\[0\]\.length\)\.includes\('梦见'\)/);
   });

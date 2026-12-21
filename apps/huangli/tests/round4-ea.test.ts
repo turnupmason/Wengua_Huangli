@@ -33,8 +33,8 @@ describe('A 区：同一处说法不打架', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '建', yi: [], ji: ['开业开张'] })[0].text).toBe('黄道日');
   });
   it('A-23：建除标签不和宜忌打架（第四轮 H-08 合并后：只说日子的性子，不点具体的事）', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '执' })[1].text).toBe('执日 · 守成');
-    expect(leafTags({ huangHei: '黑道', jianchu: '开' })[1].text).toBe('开日 · 开通');
+    expect(leafTags({ huangHei: '黑道', jianchu: '执' })[1].text).toBe('执日：守成');
+    expect(leafTags({ huangHei: '黑道', jianchu: '开' })[1].text).toBe('开日：开通');
   });
   it('A-24：「却去其殃」「其门首用辰时祭则吉」算吉利；A-26：葬日不另写等级', () => {
     expect(plainLine('若人求福，门首立愿，即得神下，却去其殃，其门首用辰时祭则吉。')).toMatch(/^《玉匣记》说这天求福祭祀吉利/);
@@ -64,7 +64,7 @@ describe('E 区：分享', () => {
   it('E-02、E-10、E-28：复制文字第一行带白话，写升等原因与冲煞', () => {
     const j = basisOf('2027-06-16', 'kaiye').judged!;
     const t = shareText({ date: '2027-06-16', eventLabel: '开业开张', judged: j, note: '某某甲店（虚构）' });
-    expect(t.split('\n')[0]).toMatch(/—— 上吉（很好，可以办）$/);
+    expect(t.split('\n')[0]).toMatch(/日，上吉（很好，可以办）$/);
     expect(t).not.toContain('某某甲店（虚构）'); // 第九轮（z2-B1）：图上加的那行字不进复制文字
     expect(t).toMatch(/这天冲属猴、煞北/);
   });

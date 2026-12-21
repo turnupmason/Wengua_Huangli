@@ -39,7 +39,7 @@ export const OLD_NAME: Record<string, string> = {
 export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }): { text: string; good: boolean | null }[] {
   // 第六轮回归 A-07、新发现 6：宜栏里按这件事合看都不吉的，不当「宜」算（不挂「吉利」）
   const f = { ...f0, yi: f0.yi && goodYi(f0.yi, f0.tiers) };
-  const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日 · 吉利', true], 黑道: ['黑道日 · 不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
+  const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日：吉利', true], 黑道: ['黑道日：不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
   const hh = HH[f.huangHei];
   const wang = laoJi(f.ji ?? []);
   // 第四轮 A-06：黄道日而宜栏空（月忌、杨公忌、没有特别宜的事）不挂「吉利」
@@ -47,12 +47,12 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
   const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
-  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日 · 大事另挑，宜的几件照办`, good: null }];
+  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日：大事另挑，宜的几件照办`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
-  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日 · 宜的几件照办`, good: null }];
+  if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日：宜的几件照办`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
-    { text: `${f.jianchu}日 · ${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
+    { text: `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' || f.jianchu === '危' || f.jianchu === '闭' ? false : null },
   ];
 }
 
@@ -345,7 +345,7 @@ export const GLOSS: Record<string, string> = {
   长短星: '每月固定的几天，旧说忌签约交易、裁衣、收钱', 河魁: '凶神', 天罡: '凶神', 魁罡: '凶神', 血支: '古书说忌见血', 血忌: '古书说忌见血', 破群: '古书说买禽畜不利', 灭没: '古书说诸事难成',
   转杀: '凶日', 触水龙: '古书说忌行船、造船', 龙神会: '古书说龙神聚会，忌行船', 水痕: '古书说忌行船、做酱', 猖鬼败亡: '凶日', 死气: '古书说这天生气已尽，忌动土、栽种', 月杀: '这个月不吉的日子', 月厌: '这个月的凶神日',
   正四废: '一季里五行最衰弱的日子', 四废: '一季里五行最衰弱的日子', 傍四废: '一季里五行较衰的日子', 归忌: '古书说忌远行回家、搬家', 往亡: '古书说忌出行、搬家', 受死: '凶日，只宜打猎、除虫', 伏断: '古书说诸事难成',
-  土符: '古书说忌动土', 土瘟: '古书说忌动土', 天转: '古书说忌动土', 地转: '古书说忌动土', 四离: '季节交替的前一天，古书说忌出行、嫁娶', 四绝: '季节交替的前一天，古书说忌出行、嫁娶', 天狗: '凶神', 红沙: '凶日', 九丑: '凶日', 杨公忌: '老说法里每年十三个左右的凶日，有闰月的年份多一个', 月忌: '每月初五、十四、二十三', 门光星: '古书说值这颗星的日子宜安门',
+  土符: '古书说忌动土', 土瘟: '古书说忌动土', 天转: '古书说忌动土', 地转: '古书说忌动土', 四离: '季节交替的前一天，古书说忌出行、嫁娶', 四绝: '季节交替的前一天，古书说忌出行、嫁娶', 天狗: '凶神', 红沙: '凶日', 九丑: '凶日', 杨公忌: '老说法里每年十三个左右的凶日，有闰月的年份多一个', 月忌: '每月初五、十四、廿三', 门光星: '古书说值这颗星的日子宜安门',
   江河离: '古书说忌行船', 河伯死: '古书说忌行船', 天地转杀: '古书说忌动土', 冰消瓦解: '凶日', 四逆: '凶日',
   // 第五轮 H-43
   劫煞: '一种凶神，古书说主破财、失盗', 月德合: '一种吉神，古书说办喜事、修造都好', 空亡: '古书说办事容易落空', 旬空: '古书说办事容易落空',
@@ -541,7 +541,9 @@ const MARRY_WHO: Record<string, string> = { 父母: '女方的父母', 翁姑: '
 
 /** 判语、留意事项的白话（认不出的去掉内部用语后照原样）。 */
 export function plainLine(s0: string): string {
-  const s = s0.trim();
+  const s = s0.trim().replace(/（只说明）$/, ''); // 走查 2026-12-20：规则里「只说明」是内部标记，页面不露
+  // 走查 2026-12-20：冒号套冒号、讲作灶的话出现在搬家页顶，改成一句白话（等级不变）
+  if (s.startsWith('正绝烟火：《选择求真》列表后斥为')) return '正绝烟火日：《剋择讲义》忌这天，这里照它算；另一部书《选择求真》认为这一说是以讹传讹，还说有名家专挑这天作灶';
   let m: RegExpExecArray | null;
   // fix16 C2-18：债木日 1.8.0 定只提醒（ZHENGLI R28）；cleanup 把「只作提醒」删了，读着像忌了还照排，写明等级不变
   // 第十二轮回归 j2-2：1.29.0 起《剋择讲义》安门的灭门、争讼已算进等级，债木仍照 R28 只提醒（D-0025 第 15 条没点名债木）
@@ -694,7 +696,7 @@ export function plainLine(s0: string): string {
   }
   // 常见单项
   if (s === '月破（破日）') return '这天是月破日（与本月相冲），诸事不宜';
-  if (s === '月忌日') return '这天是月忌日（每月初五、十四、二十三），古书说诸事不宜';
+  if (s === '月忌日') return '这天是月忌日（每月初五、十四、廿三），古书说诸事不宜';
   if (s === '杨公忌日') return '这天逢杨公忌（老说法里每年十三个左右的凶日，《玉匣记》说诸事不宜）';
   // 第六轮 D-0023 第 14 点（O-01）：日期级按北京日期，海外写明
   if ((m = /^四[离绝]日（明日(\S+)）$/.exec(s))) return `${overseas() ? '按北京日期，' : ''}明天是${m[1]}，这天是季节交替的前一天，古书说诸事不宜`;

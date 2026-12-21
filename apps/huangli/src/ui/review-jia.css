@@ -1,0 +1,36 @@
+/* 设计复审 2026-12-20（g1、g2、g3 里「我家」卡与当天详情的几条）：只放这两处组件的样式，选择器加 .app 起头压过旧规则 */
+
+/* 复审 g2-8、g2-50：页头「我家」那句整句次级墨色（搬家页、婚嫁页同一颜色），只有「点这里填」是链接色 */
+.app .alm-pick > .alm-jia > summary .alm-jia-empty { color: var(--mo-2); }
+.app .alm-jia > summary .alm-jia-go { color: var(--zhu); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* 复审 g2-32：「按哪一套」是分段选择，选中的描边加浅底，不用主按钮的实底；「＋ 再加一套」在这一行是文字链接，不是虚线占位框 */
+.app .alm-jia-who.alm-jia-sets > button[aria-pressed='true'] { background: var(--rule); color: var(--mo); border-color: var(--mo); }
+.app .alm-jia-who.alm-jia-sets > button.alm-jia-add { border-color: transparent; background: none; color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; padding-inline: 6px; }
+
+/* 复审 g2-61：表单底部「再加一套」不能点时看得出不能点；窄屏折行两行一样长，不剩一个孤零零的「客户看）」 */
+.app .alm-jia-save > button.alm-jia-add { text-wrap: balance; }
+.app .alm-jia-save > button.alm-jia-add:disabled { opacity: .5; cursor: not-allowed; }
+
+/* 复审 g2-60：罗盘中间不是按钮——去掉虚线圆，只留一行小字 */
+.app .alm-jia-eight::before { content: '房子正中'; border: 0; border-radius: 0; aspect-ratio: auto; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
+
+/* 复审 g2-25：时辰盘标题右边「每个时辰为什么 ›」，点了在盘下面展开逐时说明 */
+.app .alm-hours > .zl-cap:has(> .alm-hwhy) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.app .alm-hours > .zl-cap > small { flex-basis: 100%; }
+.app .alm-hours > .zl-cap > .alm-hwhy { margin-left: auto; min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; font: 400 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-2); cursor: pointer; white-space: nowrap; }
+.app .alm-hours > .zl-cap > .alm-hwhy .go { transition: transform .15s; }
+.app .alm-hours > .zl-cap > .alm-hwhy[aria-expanded='true'] .go { transform: rotate(90deg); }
+.app .alm-hours > .alm-hwhy-body { margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
+
+/* 复审 g2-41：「按你家挑时辰」已在时辰区里，是小标题，不再是衬线大标题；「出处」带箭头，看得出能点 */
+.app .alm-hours .alm-xz-hours > p.alm-xz-head { margin: 0 0 4px; font: 600 var(--fs-sm)/1.6 var(--sn); letter-spacing: .04em; color: var(--mo-2); }
+.app .alm-xz-hours > details.alm-src > summary { gap: 6px; }
+.app .alm-xz-hours > details.alm-src > summary::after { content: '›'; color: var(--mo-3); font-size: var(--fs-lg); line-height: 1; transition: transform .15s; }
+.app .alm-xz-hours > details.alm-src[open] > summary::after { transform: rotate(90deg); }
+
+/* 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不挂在「细节」「依据」卡底下 */
+.app .alm-share-card { margin-top: 12px; padding: 4px 16px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
+.app .alm-share-card > .alm-share-note { margin-top: 10px; }
+.app .alm-share-card > .alm-src + .today-share { margin-top: 10px; }
+.app .alm-share-card > .today-share:first-child { margin-top: 10px; }

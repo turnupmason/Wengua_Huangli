@@ -148,7 +148,7 @@ describe('新发现 3：「点开看怎么比出来的」和 1.27.0 一致', () 
     expect(t).toContain('除夕');
     expect(t).toContain('辰日');
     expect(t).toContain('胎神在床');
-    expect(t).toContain('不列进「可以考虑」');
+    expect(t).toContain('不列进「可考虑」'); // 走查 2026-12-20：和图例同叫「可考虑」
   });
 });
 
@@ -251,7 +251,7 @@ describe('页面（组件）：同一天各处同一说法', () => {
   it('新发现：洗浴 12/13「每部书怎么说」第一栏不说「月忌…诸事不宜」', async () => {
     const r = await open('muyu', '2026-12-13', null);
     const t = r.container.textContent ?? '';
-    expect(t).not.toContain('这天是月忌日（每月初五、十四、二十三），古书说诸事不宜');
+    expect(t).not.toContain('这天是月忌日（每月初五、十四、廿三），古书说诸事不宜');
     expect(t).toContain('不在《鳌头通书》「洗头沐浴」的名单里');
     r.unmount();
   }, 60_000);

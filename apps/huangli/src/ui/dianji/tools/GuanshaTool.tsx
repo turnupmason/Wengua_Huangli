@@ -3,7 +3,7 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';
@@ -12,6 +12,7 @@ import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import { bzOf, guansha, type Bz, type Hit } from '../../../domain/guansha';
+import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
@@ -55,7 +56,7 @@ function cell(h: Hit | undefined) {
   if (!h || h.zhis === '') return '—';
   if (h.hit === true) return '犯';
   if (h.hit === false) return '不犯';
-  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '请先生看';
+  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「书里怎么说」
   return `${[...h.zhis].join('、')}时`; // 2026-12-17：每格不再重复「生在……才算」，表上方说一次
 }
 function why(h: Hit, book: string) {
@@ -86,6 +87,7 @@ export default function GuanshaTool() {
   };
   useReplay(run);
   const hits = res?.rows.filter((r) => r.a?.hit || r.q?.hit) ?? [];
+  const fixRows = res?.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix) ?? [];
   // 第九轮 T7（z1-T4）：填的是大人的生日（16 岁以上、不是从「我家」点的孩子），不说「照常带孩子」
   const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
   const who = ran?.name || (grown ? '这个生日' : '孩子');
@@ -93,7 +95,7 @@ export default function GuanshaTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="孩子的生辰"
+        title="孩子的生辰" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -106,8 +108,8 @@ export default function GuanshaTool() {
             {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{k.name}</button>)}
           </p>
         )}
-        <Bad at={at('date')}><label>出生日期（公历）<input type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
-        <label>出生时刻（可空）<input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
+        <Bad at={at('date')}><label>出生日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
+        <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={res ? '关煞已列出' : ''} />
@@ -120,8 +122,10 @@ export default function GuanshaTool() {
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
               say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
+              // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ['出生时刻', res.bz.tZhi ? <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
+                ...(hits.length ? [['犯到的关', <>{hits.map((r) => short((r.a?.hit ? r.a : r.q)!.label)).join('、')}<small>{tidy('下面逐个说是什么意思')}</small></>] as [string, ReactNode]] : []),
+                res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
             {hits.length > 0 && (
@@ -143,15 +147,15 @@ export default function GuanshaTool() {
             />
             <More title="书里怎么说">
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。`)}</p>
-              {hits.length ? (
-                <ul className="dj-list">
-                  {hits.map((r) => <li key={r.key}>{tidy([r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter(Boolean).join(' '))}</li>)}
-                </ul>
-              ) : res.bz.tZhi ? <p>{tidy('两部书里都没有犯到的关。')}</p> : null}
-              {res.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix).map((r) => <p key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里还说，${r.a!.fix}`)}</p>)}
+              {!hits.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
+              {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
+              {(hits.length > 0 || fixRows.length > 0) && <ul className="dj-list">
+                {hits.map((r) => <li key={r.key}>{tidy([r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter(Boolean).join(' '))}</li>)}
+                {fixRows.map((r) => <li key={r.key}>{tidy(`${BOOK.a}「${nm(r.a!.label)}」：${r.a!.say}书里还说，${r.a!.fix}`)}</li>)}
+              </ul>}
             </More>
             <More title="两部书全部的关（对照表）">
-              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，表里写的是生在哪几个时辰才算犯'}；「—」是这部书没有这一项。`)}</p>
+              <p>{tidy(`「鳌头」是《鳌头通书》，「臞仙」是《臞仙肘后神枢》。${res.bz.tZhi ? '「犯」是孩子的生辰正落在书上那一格' : '没填出生时刻，看时辰的关写的是生在哪几个时辰才算犯，看出生日、月的关直接写犯、不犯'}；「另有推法」的见上一段；「—」是这部书没有这一项。`)}</p>
               <div className="dj-table is-short1">
                 <table>
                   <thead><tr><th>关</th><th>鳌头</th><th>臞仙</th></tr></thead>
@@ -161,7 +165,7 @@ export default function GuanshaTool() {
                 </table>
               </div>
             </More>
-            <Basis>{tidy('出处：《鳌头通书》《臞仙肘后神枢》。都是旧时民俗，各地讲究不一，仅作文化参考。')}</Basis>
+            <Basis>{tidy('出处：《鳌头通书》《臞仙肘后神枢》。都是旧时民俗，各地讲究不一。')}</Basis>
           </>
         )}
       </div>

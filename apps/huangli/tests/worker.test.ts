@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import worker from '../worker/index';
 import { resetKnowledgeIndex } from '../server/knowledge';
 

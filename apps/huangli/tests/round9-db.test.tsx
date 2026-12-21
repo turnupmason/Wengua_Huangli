@@ -52,7 +52,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
     const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
-    expect(t.split('\n')[0]).toMatch(new RegExp(`—— 日子是定的，照常去考（能自己挑日子的：${tierOf(j)}）$`));
+    expect(t.split('\n')[0]).toMatch(new RegExp(`日，日子是定的，照常去考（能自己挑日子的：${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
     expect(t).not.toMatch(/这天不宜考试、面试/);
     const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
     expect(img.fixed).toBe('考试、面试的日子是定的');

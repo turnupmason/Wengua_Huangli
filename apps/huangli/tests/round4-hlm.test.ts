@@ -29,7 +29,7 @@ describe('H 今日页', () => {
     expect(leafSummary('黑道', [], []).text).toContain('平常干活、出门、买卖照常');
   });
   it('H-08：建除标签不再点具体的事（执日不说「收账」）', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '执' })[1].text).toBe('执日 · 守成');
+    expect(leafTags({ huangHei: '黄道', jianchu: '执' })[1].text).toBe('执日：守成');
     expect(leafTags({ huangHei: '黄道', jianchu: '收' })[1].text).not.toContain('收账');
   });
   it('H-10：宜忌按常用排，理发剃头排在前头，农牧在后', () => {

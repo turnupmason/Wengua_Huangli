@@ -133,6 +133,7 @@ html[data-fs='3'] { font-size: 150%; }
 
 /* 详情：通用与专项、展开细节、分享 */
 .alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
+.alm-scope:empty { display: none; } /* 条件都不成立时不留一个空框（走查 2026-12-20） */
 .alm-scope p { margin: 0; }
 .alm-scope p + p { margin-top: 6px; }
 .alm-scope b { color: var(--mo); }
@@ -205,7 +206,7 @@ html[data-fs='3'] { font-size: 150%; }
 .zl-clock li.is-ji { background: var(--ji-bg); border-color: transparent; }
 .zl-clock li.is-xiong { background: var(--xiong-bg); border-color: transparent; }
 .is-ji > em, em.is-ji { color: var(--ji); }
-.is-mixed > em, em.is-mixed { color: var(--jin); }
+.is-mixed > em, em.is-mixed { color: var(--ji); } /* 次吉和时辰格、日历一样用绿（走查 2026-12-20：时辰卡里原是赭色） */
 .is-ping > em, em.is-ping { color: var(--mo-2); }
 .is-xiong > em, em.is-xiong { color: var(--xiong); }
 .zl-clock li.is-daxiong { background: var(--xiong-bg); border-color: color-mix(in srgb, var(--xiong) 45%, transparent); }
@@ -238,8 +239,10 @@ em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; bo
 .zl-explain { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--leaf); color: var(--mo-2); font-size: var(--fs-md); line-height: 1.75; }
 ul.zl-explain { padding-left: 28px; }
 ul.zl-explain li + li { margin-top: 4px; }
-.zl-body dl { margin: 0; display: grid; gap: 8px; }
-.zl-body dl div { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 10px; }
+.zl-body dl { margin: 0; display: grid; grid-template-columns: fit-content(7.5em) minmax(0, 1fr); gap: 8px 10px; }
+.zl-body dl div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+/* 走查 2026-12-20：同一张表各行共用一条分栏线；桌面上标签栏放宽，「另一说（时支克日支，协纪不取）」不折成三行 */
+@media (min-width: 681px) { .zl-body dl { grid-template-columns: fit-content(13em) minmax(0, 1fr); } }
 .zl-body dt { color: var(--mo-3); font-size: var(--fs-md); }
 .zl-body dd { margin: 0; color: var(--mo); }
 .zl-line { display: block; }
@@ -256,7 +259,9 @@ ul.zl-explain li + li { margin-top: 4px; }
 .zl-yi { margin-top: 2px !important; font-size: var(--fs-md); color: var(--mo-2); }
 .zl-shuo { margin-top: 2px !important; font-size: var(--fs-sm); color: var(--mo-3); }
 .zl-marks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-md); line-height: 1.6; }
-.zl-marks li { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; color: var(--mo); }
+.zl-marks { grid-template-columns: max-content minmax(0, 1fr); column-gap: 6px; }
+.zl-marks li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; color: var(--mo); } /* 「吉」「凶」「注意」同一栏宽，正文起点对齐 */
+.zl-marks li > i { justify-self: start; }
 .zl-marks i { font-style: normal; font-size: var(--fs-xs); font-weight: 600; padding: 1px 5px; border-radius: 5px; margin-top: 2px; white-space: nowrap; }
 .zl-marks .is-ji i { background: var(--ji-bg); color: var(--ji); }
 .zl-marks .is-xiong i { background: var(--xiong-bg); color: var(--xiong); }
@@ -270,15 +275,8 @@ ul.zl-explain li + li { margin-top: 4px; }
 }
 
 /* 出日课 */
-.pro-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
 .pro-intro { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .pro-intro a { color: var(--zhu); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
-.pro-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.pro-start button { display: grid; gap: 4px; min-height: 72px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-lg) var(--hd); text-align: left; cursor: pointer; }
-.pro-start small { font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pro-list button { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-align: left; cursor: pointer; font: var(--fs-md) var(--sn); }
-.pro-list small { color: var(--mo-3); }
 .pro-back { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 .pro-card { padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
 .pro-card h3 { margin: 0 0 8px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
@@ -287,96 +285,18 @@ ul.zl-explain li + li { margin-top: 4px; }
 .pro-form label { display: grid; gap: 4px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
 .pro-form input:not([type='checkbox']), .pro-form select, .pro-form textarea { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
 .pro-form .pro-wide { grid-column: 1 / -1; }
-.pro-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
-.pro-check input { width: 22px; height: 22px; }
-.pro-items { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; }
-.pro-items legend { padding: 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-pending { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.7 var(--sn); font-style: normal; }
 .pro-why { margin: 4px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-3); grid-column: 1 / -1; }
-.pro-count { margin: 8px 0; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-count b { font: 600 var(--fs-xl) var(--hd); color: var(--ji); }
-.pro-cands { list-style: none; margin: 0; padding: 0; }
-.pro-cands li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--rule); }
-.pro-cands li.on { background: var(--ji-bg); border-radius: 10px; }
-.pro-d { display: grid; gap: 2px; }
-.pro-d b { font: 600 var(--fs-lg) var(--bd); }
-.pro-d small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.pro-d small.c { color: var(--jin); }
-.pro-acts { grid-column: 1 / -1; display: flex; gap: 8px; }
-.pro-acts button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.pro-acts button[aria-pressed='true'] { border-color: var(--ji); background: var(--ji); color: var(--on-ji); font-weight: 600; }
-.pro-cmp { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 8px 0; table-layout: fixed; }
-.pro-cmp caption { text-align: left; padding: 0 8px 6px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
-.pro-cmp td { vertical-align: top; padding: 10px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: var(--fs-md)/1.6 var(--sn); }
-.pro-cmp td p { margin: 2px 0; }
-.pro-cmp .c { color: var(--jin); }
-.pro-other { color: var(--mo-2); border-top: 1px dashed var(--rule-2); padding-top: 4px; }
-.pro-other small { display: block; color: var(--xiong); }
 .seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
 .seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
-.pro-problems { margin: 0 0 10px; padding-left: 18px; font: var(--fs-md)/1.8 var(--sn); color: var(--xiong); }
-.pro-final { min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-lg) var(--sn); cursor: pointer; }
-.pro-final:disabled { opacity: 0.4; cursor: default; }
-.pro-versions { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-.pro-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md) var(--sn); }
-.pro-versions span { margin-left: auto; display: flex; gap: 6px; }
-.pro-versions button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mo); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.pro-warn { flex-basis: 100%; color: var(--jin); }
-.pro-delete { margin-top: 14px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--xiong); font: var(--fs-sm) var(--sn); text-decoration: underline; cursor: pointer; }
-
-/* A4 日课表 */
-.print-wrap { display: grid; gap: 12px; justify-items: center; }
-.print-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 210mm; }
-.print-tools button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--mo); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.print-tools span { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.print-sheet {
-  width: 210mm; max-width: 100%; min-height: 297mm; padding: 18mm 16mm; background: #fff; color: #111; box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.5);
-  font: 11pt/1.7 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-}
-.print-sheet header { text-align: center; border-bottom: 2px solid #8a2c22; padding-bottom: 8mm; margin-bottom: 6mm; }
-.ps-office { margin: 0; font: 600 13pt 'Noto Serif SC', serif; letter-spacing: 0.3em; color: #8a2c22; }
-.print-sheet h1 { margin: 3mm 0 2mm; font: 600 22pt 'Noto Serif SC', serif; letter-spacing: 0.3em; }
-.ps-meta { margin: 0; font: 9.5pt 'Noto Sans SC', sans-serif; color: #444; }
-.ps-table { width: 100%; border-collapse: collapse; }
-.ps-table th, .ps-table td { border: 1px solid #999; padding: 3mm 1.8mm; vertical-align: top; text-align: left; }
-.ps-table th { background: #f3eee2; font-weight: 600; white-space: nowrap; }
-.ps-table tr { break-inside: avoid; page-break-inside: avoid; }
-.ps-table td p { margin: 0; }
-.ps-note { margin-top: 2mm !important; color: #5a3d00; }
-.print-sheet footer { margin-top: 8mm; padding-top: 4mm; border-top: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
-.print-sheet footer p { margin: 0 0 2mm; }
-.ps-small { font: 8.5pt/1.6 'Noto Sans SC', sans-serif; color: #555; }
-.ps-table thead { display: table-header-group; }
-.ps-table tfoot { display: table-footer-group; }
-.ps-table tr.ps-running td { border: 0; padding: 1mm 0; text-align: center; font: 8.5pt 'Noto Sans SC', sans-serif; color: #666; background: none; }
-@media (max-width: 800px) { .print-sheet { padding: 8mm 5mm; min-height: 0; font-size: 10pt; } .ps-table th, .ps-table td { padding: 2mm 1.5mm; } }
-/* 屏幕预览：整张 A4 按可用宽度等比缩小（--ps-zoom 由 ProView 的 PrintSheet 算出）；只在屏幕上，打印不受影响。 */
-@media screen {
-  .pro-print .print-sheet { width: 210mm; max-width: none; min-height: 297mm; padding: 18mm 16mm; font-size: 11pt; zoom: var(--ps-zoom, 1); }
-  .pro-print .ps-table th, .pro-print .ps-table td { padding: 3mm 1.8mm; }
-}
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }
   .app-head, .app-foot, .no-print, .alm-bar { display: none !important; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
-  .print-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; }
-  /* 补做2（x5-UI1、k22-B5）：纸上抬头留白收一点（8mm＋6mm → 5mm＋4mm），给五件事的客户单留出一页的余量；屏幕预览不变 */
-  .print-sheet header { padding-bottom: 5mm; margin-bottom: 4mm; }
 }
 
 .alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 var(--fs-md)/1.7 var(--sn); color: var(--jin); }
 
-/* 1.10.0：造葬日课坐山资料、生年干支 */
-.pro-pair { display: contents; }
-.pro-cands .pro-shan { color: var(--mo-3); }
-.pro-cands .pro-shan.is-on { color: var(--yi, #2f6f4e); font-weight: 600; }
-.pro-scroll { overflow-x: auto; }
-.pro-shantable { width: 100%; border-collapse: collapse; margin: 8px 0; font: var(--fs-sm)/1.6 var(--sn); }
-.pro-shantable th, .pro-shantable td { border-top: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
-.pro-shantable td:first-child { white-space: nowrap; }
-.pro-shanpanel details { margin-top: 8px; font: var(--fs-sm)/1.7 var(--sn); }
-.pro-shanpanel details p, .pro-shanpanel details li { margin: 4px 0; overflow-wrap: anywhere; }
 
 /* 可展开的地方都像链接，并写明「点击看」 */
 .zl-hint { display: inline-block; margin-left: 8px; font-size: var(--fs-xs); color: var(--jin); white-space: nowrap; }
@@ -405,13 +325,6 @@ ul.zl-explain li + li { margin-top: 4px; }
 .leaf-sum { margin: 8px 0 0; padding: 6px 12px; border-radius: 10px; font: 600 var(--fs-md)/1.6 var(--sn); text-align: center; }
 .leaf-sum.is-yi { color: var(--ji); background: var(--ji-bg, transparent); }
 .leaf-sum.is-ji { color: var(--xiong); background: var(--xiong-bg, transparent); }
-.pro-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-hours button { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ji); background: transparent; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.pro-hours button em { margin-left: 6px; font-style: normal; color: var(--ji); font-weight: 600; }
-
-/* 出日课：先后次序提醒、往后看三个月 */
-p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--rule); color: var(--xiong); font: var(--fs-md)/1.6 var(--sn); }
-.pro-later { min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 放大字号时月历头可以折行，「今天」不出屏（AI 用户 u1、u3） */
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
@@ -722,7 +635,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-bar > span > b { flex: none; margin: 0 0.2em 0 0.25em; } /* 弹性排版吃掉了「宜某事 3 天」里的空格，用边距补 */
 .app:has(.alm-jia[open], .alm-zang :focus, .alm-couple :focus) .alm-bar { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
-.alm-member-tag, .alm-lock-title span { white-space: nowrap; }
+.alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }
@@ -941,9 +854,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 .alm-notes > p:first-of-type { margin-top: 0; }
 @media (max-width: 680px) {
   /* L-12：选好了事以后，手机上不再留「按事选日 / 要看什么事？」两行大标题 */
-  .alm-page:has(.alm-pick.is-folded) > .alm-pagehead { display: none; }
+  .alm-page[data-folded] > .alm-pagehead { display: none; }
   /* 标题藏了，它那一行的网格还在，下面多出 16px 空行（选日子比今日页低 20px，U-3）：去掉 head 这一行 */
-  .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
+  .alm-page[data-folded] { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
   /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
   .app .alm-bar { display: none; }
 }
@@ -982,7 +895,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(44px, 2.2em);
@@ -994,7 +907,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) { appearance: auto; background: none; }
 }
 /* ---------- 第九轮 修7 U1（F41 B，D-0035）：大、特大、超大字号的手机今日首屏收紧，宜第一行回到底栏以上 ---------- */
 @media (max-width: 680px) {
@@ -1050,3 +963,10 @@ body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margi
 .app .app-main button > .t { word-break: normal; }
 /* 补做2（v15-T1）：核对单「·」分组的小标题 */
 .ps-grp { margin-top: 1.5mm !important; }
+/* 走查 2026-12-20：没套站内样式的链接（如「书目里没有这本书。回典籍」）不再是浏览器默认的蓝紫色；零特指度，不压任何已有样式 */
+:where(.app a:not([class])) { color: inherit; text-underline-offset: 3px; }
+/* 设计复审 g1-A1：「今天不冲家里人；……」粗体结论后面紧接一句小字太岁、再接一颗按钮，一段里三种字号，行距忽大忽小、「丈夫」被拆两行——
+   结论一行；太岁、胎神另起一行小字；「改我家 ›」跟在最后 */
+.app .leaf-chong-top small.leaf-taisui { display: block; margin: 6px 0 0; line-height: 1.55; }
+.app .leaf-chong-top small.leaf-taisui + small.leaf-taisui { margin-top: 2px; }
+.app .leaf-chong-top button.leaf-chong-edit { margin: 2px 0 -6px; padding-inline: 0; }

@@ -75,7 +75,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {
       const o = build('jisi', '2026-12-14', jia, '头七');
       const t = shareText(o);
-      expect(t.split('\n')[0]).toMatch(/—— 这天是头七，照常办（另外择日办的：(上吉|次吉|平|凶|大凶)）$/);
+      expect(t.split('\n')[0]).toMatch(/日，这天是头七，照常办（另外择日办的：(上吉|次吉|平|凶|大凶)）$/);
       expect(t).not.toContain('另挑日子');
       expect(t.split('照常办').length - 1).toBe(1); // 同一句只说一次
       expect(dayShareLines(o).hours).toBeTruthy();
@@ -97,7 +97,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('普通日子（不从做七进来、不是节令）照旧按等级', () => {
     const o = build('jisi', '2026-12-14', X9);
     expect(fixedDay(o.judged.cautions)).toBe('');
-    expect(shareText(o).split('\n')[0]).toMatch(/—— (凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（很好，可以办）|次吉（可以办）)$/);
+    expect(shareText(o).split('\n')[0]).toMatch(/日，(凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（很好，可以办）|次吉（可以办）)$/);
   });
   it('做七分享图素色：灰墨框字、白底，不用红', () => {
     expect(cardInk({ sang: true })).toEqual({ ink: '#4a4a46', bg: '#fafaf8' });
@@ -184,7 +184,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain('const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);');
     expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
-    expect(pv).toContain('按节令照习俗当天办（点开看另外择日的等级）');
+    expect(pv).toContain('按节令照习俗当天办');
     expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'");
     expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
   });

@@ -27,7 +27,7 @@ describe('推算结果定位', () => {
     header.getBoundingClientRect = () => new DOMRect(0, 0, 390, 106);
     if (id === 'qiming') {
       fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
-      fireEvent.change(screen.getByLabelText(/名（可空）/), { target: { value: '昕' } });
+      fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     }
     const observations: string[] = [];
     result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('开通会员继续测算') ? '已更新' : '未更新'));

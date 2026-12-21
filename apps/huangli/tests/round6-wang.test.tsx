@@ -49,7 +49,8 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
       expect(t).toBe(approxLocal(yearly.price, r)!.replace(' / 年', ''));
       const y = approxLocal(yearly.price, r)!.replace(/^约合\S+ (\S+) \/ 年$/, '$1／年');
       const m = approxLocal(monthly.price, r)!.replace(/^约合(\S+) (\S+) \/ 月$/, '$1 $2／月');
-      expect(body).toContain(`${m}、${y}`);
+      // 介绍页金额外包不断行的 span，「马币（令吉）」后面不再空一格（走查 2026-12-20）
+      expect(body.replace(/<span class="nw">|<\/span>/g, '')).toContain(`${m.replace('） ', '）')}、${y}`);
     }
     // 没有脚本时只露人民币一个
     expect(spans.filter((m) => !m[0].includes(' hidden')).map((m) => m[1])).toEqual(['CN']);

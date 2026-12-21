@@ -1,2 +1,6 @@
 /* 起名：结果里的按钮（看这个名字、收藏、分享）每格至少 7.5 个字宽，放不下两格就一格一行（320 宽、超大字号时不再折成三行、两个按钮不一样高） */
 .app .qm-tool .dj-result .dj-share, .app .qm-fav .dj-share { grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); }
+/* 推算 B7：「第一字可选：」一栏，字标签另一栏自己折行，第二行和第一个标签对齐 */
+.qm-eg2 { display: flex; align-items: baseline; gap: 4px; margin: 8px 0 0; }
+.qm-eg2 > b { flex: none; font-weight: 400; }
+.qm-eg2 > div { flex: 1; min-width: 0; }

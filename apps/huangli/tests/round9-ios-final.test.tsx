@@ -22,7 +22,8 @@ describe('断行：词不拆', () => {
     expect(html(tidy('清刻本影印，中医古籍出版社，二〇〇五年'))).toMatch(/<span class="alm-nw">[^<]*中医古籍出版社[^<]*<\/span>/);
   });
   it('选日子「点这里填」整块；动土「可考虑的最近一天」另起一行、括号里用逗号', () => {
-    expect(src('src/ui/EmptyJiaHint.tsx')).toContain('<span className="alm-nw">点这里填</span>');
+    expect(src('src/ui/EmptyJiaHint.tsx')).toContain('<span className="alm-jia-go alm-nw">{t}</span>'); // 合复审 g2-8：「点这里填」整块不拆，另标链接色
+    expect(src('src/ui/EmptyJiaHint.tsx')).toContain("go('点这里填')");
     const pick = pickSource;
     expect(pick).toContain('const flatBtn = flatAlso ? <><br /><span className="alm-nw">可考虑的最近一天是</span>');
     expect(pick).not.toContain("'；平）'");
@@ -80,6 +81,7 @@ describe('版面', () => {
     expect(css).toContain("html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; }");
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {
+    const css = src('src/dianji.css');
     expect(css).toMatch(/\.app \.dj-tools b \{ font-weight: 600;/);
     expect(css).toMatch(/\.app \.dj-head h1 \{[^}]*font-weight: 600;/);
   });

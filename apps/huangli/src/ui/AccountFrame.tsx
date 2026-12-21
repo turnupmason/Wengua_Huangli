@@ -63,7 +63,8 @@ export function AccountFrame({ reason, user, onClose, still, children }: Account
         </header>
         <div className="acct-body">
           {children}
-          {ON_SITE && <p className="acct-site"><a href="/">回官网</a></p>}
+          {/* 设计复审 g3-34：登录单（未登录）不放离开网站的链接，页脚已有；账号页保留 */}
+          {ON_SITE && user && <p className="acct-site"><a href="/">回官网</a></p>}
         </div>
       </section>
     </div>

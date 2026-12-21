@@ -21,15 +21,16 @@ async function check(b, dated) {
     const hint = p.locator('link[data-page-hint][href*="DayDetail-"]');
     assert.equal(await hint.count(), dated ? 1 : 0);
     await p.locator('link[data-page-hint]').first().evaluate(el => el.dispatchEvent(new Event('error')));
-    assert.equal(await p.locator('.boot-main button').count(), 0);
+    assert.equal(await p.locator('.boot-main p[role=status] button').count(), 0);
     if (dated) {
       await p.locator('link[rel=modulepreload]:not([data-page-hint])').first().evaluate(el => el.dispatchEvent(new Event('error')));
-      assert.equal(await p.locator('.boot-main button').count(), 1);
+      assert.equal(await p.locator('.boot-main p[role=status] button').count(), 1);
     } else {
       assert(!requests.some(x => x.includes('/DayDetail-')));
     }
     release();
-    await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+    const card = dated ? '.alm-share-card' : '.alm-basis';
+    await p.locator('.alm-side ' + card + ' .today-share button:enabled').first().waitFor();
     assert.equal(requests.filter(x => x.includes('/DayDetail-')).length, dated ? 1 : 0);
     if (!dated) {
       const sdk = /\/assets\/dist-[^/]+\.js$/;

@@ -6,6 +6,7 @@
  *
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
+import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PICK_COUNT } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
@@ -49,8 +50,10 @@ const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
-// 第八轮 S9：说清在哪导出（「我家」卡片底下「换手机」那一栏；日课委托在日课单页「换新设备」那一栏；第九轮 U6 w10-T1：底栏早已叫「日课单」）
-const SHARED = '会员跟着账号走，换设备登录照样能用。「我家」和日课委托只存在这台设备上：换设备前，「我家」在我家卡片底下「换手机」那一栏导出，日课委托在日课单页「换新设备」那一栏导出。';
+// 第八轮 S9：说清在哪导出（「我家」卡片、「日课单」页底下，两处都叫「换手机」；2026-12-20 走查统一叫法；第九轮 U6 w10-T1 的「出日课页→日课单页」已含在内）
+// 设计复审 g3-30：登录单开头只留会员随账号走一句，本机存储与导出的提醒（S9 的内容不删）挪到单底小字，不把登录按钮往下推
+const SHARED = '会员跟着账号走，换设备登录照样能用。';
+const LOCAL_NOTE = '「我家」和日课单只存在这台设备上，换设备前请先导出：「我家」卡片和「日课单」页底下各有一栏「换手机」。';
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();
@@ -91,7 +94,7 @@ function Pitch() {
   return (
     <div className="acct-pitch">
       <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label} · ${requested.price}，登录后确认` : priceText(FX_REGION))}</p>
+      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
       {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{tidy(APPROX_NOTE)}</p>}
       <p className="acct-muted">{tidy(TRIAL_NOTE)}</p>
       <p className="acct-muted">{tidy(PAY_NOTE)}</p>
@@ -279,7 +282,8 @@ function SignIn() {
             <input id="acct-code" className="acct-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="六位验证码" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
           </>
         )}
-        <button type="submit" className="acct-primary" disabled={busy}>
+        {/* 设计复审 g3-31：邮箱（手机号）没填时「获取验证码」用描边，不和上面 Apple 黑底抢主次；填了再变实心 */}
+        <button type="submit" className={`acct-primary${!sent && step.via !== 'password' && !(step.via === 'phone' ? phone : email).trim() ? ' is-idle' : ''}`} disabled={busy}>
           {busy ? '请稍候…' : step.via === 'password' || sent ? '登录' : '获取验证码'}
         </button>
         {sent && (
@@ -289,7 +293,8 @@ function SignIn() {
           </p>
         )}
         {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
-        {DEV_ACCOUNTS && <p className="acct-dev">{tidy("开发预览（未配账号服务）：本机假账号，验证码填 000000。")}</p>}
+        {/* 设计复审 g3-33：tidy 把句尾「码填 000000。」粘成一块，「验证／码」被拆开；改成「验证码」起整块不拆 */}
+        {DEV_ACCOUNTS && <p className="acct-dev">开发预览（未配账号服务）：本机假账号，<span className="alm-nw">验证码填 000000。</span></p>}
       </form>
       <p className="acct-row acct-alt">
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
@@ -298,6 +303,8 @@ function SignIn() {
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
+      {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
+      <p className="acct-fine">{LOCAL_NOTE.split(/(「我家」)/).map((x, i) => (i % 2 ? <span key={i} className="alm-nw">{x}</span> : x))}</p>
     </div>
   );
 }
@@ -374,7 +381,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         ? '会员状态未取到'
         : !member
           ? checkout.pending ? '正在核对订阅' : '免费版'
-          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到 ${day(detail.until)}）` : ''}`;
 
   return (
     <div className="acct-me">
@@ -382,7 +389,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
-          <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && ' · ', PROVIDER[user.provider] ?? '问卦账号'])}</p>
+          <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>
         </div>
       </div>
 

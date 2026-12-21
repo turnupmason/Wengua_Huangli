@@ -147,7 +147,7 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).not.toMatch(/新账号|3 天/);
     expect(document.body.textContent!.split('先免费试用 7 天').length - 1).toBe(1);
     expect(document.body.textContent).toContain('退款规则见使用条款');
-    expect(document.body.textContent).toContain('「我家」和日课委托只存在这台设备上');
+    expect(document.body.textContent).toContain('「我家」和日课单只存在这台设备上');
     expect(document.body.textContent).not.toContain('记录随账号保存');
     expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
@@ -195,12 +195,12 @@ describe('已登录：四种会员状态', () => {
   });
   it('黄历会员：显示到期日与「只含黄历」，不再推销', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'huangli', plan: 'yearly', until: '2027-12-01T12:00:00Z' }));
-    expect(screen.getByText(/年度会员 · 至 2027年12月1日/)).toBeTruthy();
+    expect(screen.getByText(/年度会员（到 2027年12月1日）/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /月度会员/ })).toBeNull();
   });
   it('梅花易数会员：照样是会员，但页面上不提梅花易数', () => {
     sheet(USER, ent('member', { status: 'member', signedIn: true, source: 'wengua', plan: 'monthly', until: '2027-03-01T12:00:00Z' }));
-    expect(screen.getByText(/月度会员 · 至 2027年3月1日/)).toBeTruthy();
+    expect(screen.getByText(/月度会员（到 2027年3月1日）/)).toBeTruthy();
     expect(document.body.textContent).not.toContain('梅花');
   });
   it('永久会员不写日期', () => {

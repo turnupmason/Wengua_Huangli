@@ -7,7 +7,8 @@ import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, BadTime, Form, Hint, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string };
 
@@ -48,10 +49,10 @@ export default function XiaoliurenTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="心里想着要问的事，选日子和时刻（默认现在），点「起一课」。"
-        note="夜里 23 点以后算子时，日子仍按当天。"
+        /* 设计复审 g5-20：子时的说明挪到时刻框下面 */
       >
-        <Bad at={at('date')}><label>日期（公历）<input type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>时刻<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label>
+        <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
@@ -73,10 +74,10 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}`)}</small></>],
                 ]}
               />
-              <Todo items={[r.todo, ...(/往/.test(r.zhao) ? ['丢了东西，先按上面说的方向找。'] : [])]} />
+              <Todo items={[r.todo, ...(/往/.test(r.zhao) ? ['丢了东西，先按上面说的方向找。'] : []), '要紧的事，照实际情况拿主意。' /* 设计复审 g5-22：从出处行挪来 */]} />
               <section>
                 <h3 className="dj-h">六宫一览</h3>
-                <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head }))} />
+                <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head, on: x.name === g.name }))} /* 设计复审 g5：这一课那一宫加底色，不用读完六行才找到 */ />
               </section>
               <More title="两部古书的原话">
                 <p>{tidy(`《玉匣记》：${g.yxj}`)}</p>
@@ -92,7 +93,7 @@ export default function XiaoliurenTool() {
                 <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
                 <p>{tidy(`这一宫应在${g.shuAlt ?? g.shu}这几个数，可看作几天、几个月或几件事。`)}</p>
               </More>
-              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。小六壬是老辈人掐指的小占法，图个心里有数；要紧的事，照实际情况拿主意。')}</Basis>
+              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。') /* 设计复审 g5-22：出处行只写出处 */}</Basis>
             </>
           );
         })()}

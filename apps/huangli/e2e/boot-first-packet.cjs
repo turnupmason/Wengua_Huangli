@@ -49,7 +49,7 @@ async function check(engine) {
         const url = 'http://127.0.0.1:' + server.address().port + source.pathname + '#/pick?e=banjia&m=2027-01&d=2027-01-15';
         await p.addInitScript(() => {
           const observer = new MutationObserver(() => {
-            if (!document.querySelector('.boot-main button')) return;
+            if (!document.querySelector('.boot-main p[role=status] button')) return;
             window.retryShownAt = Math.round(performance.now());
             observer.disconnect();
           });

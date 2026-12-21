@@ -122,6 +122,8 @@ export function useReveal(key: unknown) {
     if (!key || !el) return;
     // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
     const frame = requestAnimationFrame(() => {
+      // 设计复审 g4-7：第一次打开时展开的「怎么用、能得到什么」，出结果后收起，结果不被挤到首屏外（点开还能看）
+      document.querySelector<HTMLDetailsElement>('.dj-tintro-more[open]')?.removeAttribute('open');
       const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
       el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
       el.focus({ preventScroll: true });
@@ -179,7 +181,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
 }
 /** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
 export const RANGE_SAY = '1901 到 2099 年间的日子';
-export const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))} 年 ${Number(MIN_DAY.slice(5, 7))} 月 ${Number(MIN_DAY.slice(8))} 日到 ${Number(MAX_DAY.slice(0, 4))} 年 ${Number(MAX_DAY.slice(5, 7))} 月 ${Number(MAX_DAY.slice(8))} 日`;
+export const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))}年${Number(MIN_DAY.slice(5, 7))}月${Number(MIN_DAY.slice(8))}日到${Number(MAX_DAY.slice(0, 4))}年${Number(MAX_DAY.slice(5, 7))}月${Number(MAX_DAY.slice(8))}日`;
 
 /** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */
 export function Explain({ title, children, fold }: { title: string; children: ReactNode; fold?: boolean }) {
@@ -203,3 +205,5 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
 export const CHAO_HINT = '站在大门口往外看，门对着哪个方向就选哪个（可用手机指南针量）。括号里是古书的叫法：门朝南，房子背靠北，叫「坐子山」。';
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
+/** 兼向选项（推算 C11）：「门朝南、略偏东」，不写「门往南偏东偏一点」。 */
+export const jianSay = (main: string, p: string) => (main.includes('偏') ? `门朝${main}、略偏向${p.length === 1 ? `正${p}` : p.replace(/偏.*$/, '')}` : `门朝${main}、略偏${p.split('偏')[1] ?? p}`);

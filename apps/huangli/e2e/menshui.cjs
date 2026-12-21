@@ -17,14 +17,14 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
   const shan = page.getByLabel('房子大门朝向');
   await shan.waitFor();
   // 2026-12-16：兼向一栏一直在（没选朝向时灰掉），选了朝向下面不往下跳
-  const longY = async () => (await page.getByLabel(/来龙，可空/).boundingBox()).y;
+  const longY = async () => (await page.getByLabel(/来龙，选填/).boundingBox()).y;
   const y0 = await longY();
   await shan.selectOption(SH[0]);
   if (Math.abs((await longY()) - y0) > 1) bad.push('选了朝向，下面的「来龙」一栏移动了');
   for (const s of SH) for (const long of ['', SH[(SH.indexOf(s) + 5) % 24]]) {
     await shan.selectOption(s);
-    if (long === '') await page.getByLabel(/兼向，可空/).selectOption({ index: 1 });
-    await page.getByLabel(/来龙，可空/).selectOption(long);
+    if (long === '') await page.getByLabel(/兼向，选填/).selectOption({ index: 1 });
+    await page.getByLabel(/来龙，选填/).selectOption(long);
     await page.getByRole('button', { name: '看方位' }).click();
     const box = page.locator('.dj-result');
     await box.locator('.dj-ans').waitFor();

@@ -53,7 +53,7 @@ describe('专项推算 · 家庭用户', () => {
     render(<Tools id="zuoqi" />);
     change(document.querySelector('input[type=date]')!, '2024-12-30');
     submit('排日期');
-    expect(screen.getByText(/2025年1月5日 星期日/)).toBeTruthy();
+    expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
     expect(screen.getByText(/周年和三周年按农历同月同日算/)).toBeTruthy();
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     for (const name of ['分享图片', '复制文字', '导出日历']) {
@@ -69,11 +69,11 @@ describe('专项推算 · 家庭用户', () => {
     submit('排日期');
     view.unmount();
     render(<Tools id="zuoqi" trial />);
-    expect(screen.getByText(/2025年1月5日 星期日/)).toBeTruthy();
+    expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
     expect(screen.getByRole('button', { name: '排日期' }).matches(':disabled')).toBe(false);
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     submit('排日期');
-    expect(screen.getByText(/2025年1月6日 星期一/)).toBeTruthy();
+    expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy();
     expect(screen.getByRole('button', { name: '开通会员继续排日期' })).toBeTruthy();
   });
   it('未提交的姓名只留在当前页内存，切换账号清除', () => {

@@ -8,9 +8,10 @@
   var prefetch = rel.supports('prefetch');
   if (!prefetch && !rel.supports('preload')) return;
   // 预载失败只在用户再次明确指向选日入口时补一次，已成功的文件不再请求。
-  var pending, target, attempts = Object.create(null);
+  var pending, reactTimer, target, attempts = Object.create(null);
   function cancel() {
     clearTimeout(pending);
+    clearTimeout(reactTimer);
     target = null;
   }
   function allowed() {
@@ -23,21 +24,22 @@
     return el && el.closest && el.closest('a[href^="/huangli/app/#/pick"]');
   }
   function plan(event) {
-    if (!allowed() || (event.type === 'pointerover' && event.pointerType !== 'mouse')) return;
+    if (document.hidden || (event.type === 'pointerover' && event.pointerType !== 'mouse')) return;
     var link = linkOf(event.target);
     // 快速点击常在悬停计时前完成。只对主键无修饰的鼠标按下提前启动，不拦截跳转。
     var press = event.type === 'pointerdown';
     if (!link || (!press && target === link)) return;
-    if (press && (event.pointerType !== 'mouse' || event.button !== 0 || event.metaKey ||
+    if (press && (event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented)) return;
     if (event.type === 'focusin' && !link.matches(':focus-visible')) return;
     cancel();
     target = link;
-    function prepare() {
-      if (!allowed() || !link.isConnected || target !== link) return;
+    var earlyReact;
+    function prepare(reactOnly) {
+      if (document.hidden || !link.isConnected || target !== link) return;
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
       try {
-        if (navigator.serviceWorker) {
+        if (!reactOnly && navigator.serviceWorker) {
           navigator.serviceWorker.getRegistration('/huangli/app/').then(function (reg) {
             if (reg && reg.active && target === link && !document.hidden) {
               reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
@@ -45,16 +47,21 @@
           }).catch(function () {});
         }
       } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
+      // 本机的同版缓存无需下载。省流量、弱网和触控按下时只通知已安装的外壳。
+      if (!allowed() || (press && event.pointerType !== 'mouse')) return;
       // 专题不抢日签带宽。用户随后改去普通月历时，只补这一份文件。
       var query = new URLSearchParams(link.hash.split('?')[1]);
       var needsLeaf = !query.get('e') || query.get('e') === 'all' || query.has('d');
       var queue = files;
       files = [];
       queue.forEach(function (file) {
-        if (!needsLeaf && file.indexOf('/AlmanacLeaf-') !== -1) {
+        if (file === earlyReact || (reactOnly && file.indexOf('/react-') === -1) ||
+            (!needsLeaf && file.indexOf('/AlmanacLeaf-') !== -1)) {
           files.push(file);
           return;
         }
+        // 首段若失败，只在下一次明确操作时重试，不能在第二段自动再请求。
+        if (reactOnly) earlyReact = file;
         attempts[file] = (attempts[file] || 0) + 1;
         var hint = document.createElement('link');
         hint.rel = prefetch ? 'prefetch' : 'preload';
@@ -73,7 +80,17 @@
       });
     }
     if (press) prepare();
-    else pending = setTimeout(prepare, 150);
+    // 只有 preload 的浏览器可能在跨页时取消第二个计时器，导致只命中 React。
+    // 保留一次意图确认，在同一个任务内按 React 优先的顺序发出整组低优先级提示。
+    else if (!prefetch) pending = setTimeout(prepare, 80);
+    else {
+      // 给共用且跨版本可缓存的 React 先留一小段下载时间。快速划过、触屏和省流量不预取。
+      // 按下时取消两段计时并立即补齐剩余文件，不重新插入已开始的请求。
+      if (files.some(function (file) { return file.indexOf('/react-') !== -1; })) {
+        reactTimer = setTimeout(function () { prepare(true); }, 80);
+      }
+      pending = setTimeout(prepare, 150);
+    }
   }
   function leave(event) {
     if (target && linkOf(event.target) === target && !target.contains(event.relatedTarget)) cancel();

@@ -193,7 +193,7 @@ describe('S6 分享图排版', () => {
 describe('S5 免费分享的宜忌和免费页面同一份', () => {
   it('x3-B2 求医 12/24（按我家凶）：不再下一句「宜求医就诊」', () => {
     const t = shareText({ date: '2026-12-24', eventLabel: '求医就诊', ev: 'qiuyi', previewTier: '凶', previewMine: true, leaf: { yi: ['求医就诊', '祭祀拜神'], ji: [], lunarLabel: '冬月十六', tiers: {} } });
-    expect(t).toContain('—— 凶（免费预告，按我家的情况）');
+    expect(t).toContain('：凶（免费预告，按我家的情况）' /* 复审：不用「——」 */);
     expect(t).toContain('这天的宜忌（按我家调过）');
     expect(t).not.toMatch(/宜[^；\n]*求医就诊/);
   });
@@ -204,7 +204,7 @@ describe('S5 免费分享的宜忌和免费页面同一份', () => {
   });
   it('x10-B1 出行（常看凶）：带页面同一个等级，不说「未作专项判断」', () => {
     const t = shareText({ date: '2026-12-19', eventLabel: '出行远行', ev: 'chuxing', leaf: { yi: [], ji: ['出行远行'], lunarLabel: '冬月十一', tiers: { chuxing: '凶' } } });
-    expect(t).toContain('—— 凶（没按个人生肖算）');
+    expect(t).toContain('：凶（没按个人生肖算）');
     expect(t).not.toContain('未作专项判断');
   });
   it('z2-B1：「图上加一行字」不进复制文字', () => {

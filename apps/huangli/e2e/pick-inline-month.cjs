@@ -39,7 +39,12 @@ async function check(b, route) {
   }
   await p.locator('.alm-grid .alm-cell[aria-current="date"]').waitFor();
   if (route === 'dated') await p.locator('.alm-cell[aria-pressed=true][data-date="' + months[0] + '-18"]').waitFor();
-  if (route !== 'topic') await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
+  if (route !== 'topic') {
+    // 指定事项的分享已单列在依据卡后，仍需同时确认依据和可用的复制按钮。
+    await p.locator('.alm-side .alm-basis').first().waitFor();
+    const panel = route === 'dated' ? '.alm-share-card' : '.alm-basis';
+    await p.locator('.alm-side ' + panel + ' .today-share button:enabled').filter({ hasText: '复制文字' }).waitFor();
+  }
   assert.deepEqual(await p.evaluate(() => window.__huangliInitialMonths), expected);
   if (route === 'pick') {
     // 此页固定了时钟，Resource Timing 在模拟时钟下可能为空。冷开时序另见 pick-priority。

@@ -160,8 +160,8 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
 describe('A06、A28、A10：标签与宜栏空时的说法', () => {
   it('A06：黑道日又逢危日合成一块，不再「不碍事」「凡事小心」并排', () => {
     const t = leafTags({ huangHei: '黑道', jianchu: '危', yi: ['祭祀拜神'], ji: [] });
-    expect(t).toEqual([{ text: '黑道日、危日 · 大事另挑，宜的几件照办', good: null }]);
-    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日 · 宜的几件照办'); // 第八轮 D9（x16）：两枚合成一枚
+    expect(t).toEqual([{ text: '黑道日、危日：大事另挑，宜的几件照办', good: null }]);
+    expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日：宜的几件照办'); // 第八轮 D9（x16）：两枚合成一枚
   });
   it('A28：宜 5 项、忌 33 项的黄道日也是「宜少忌多」，不挂「吉利」', () => {
     const labels = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id)).map((e) => e.label);

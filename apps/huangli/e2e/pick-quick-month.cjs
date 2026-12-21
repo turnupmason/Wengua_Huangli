@@ -1,0 +1,63 @@
+// 在浏览器内暂缓入口脚本。检查快速月历、跨月、极值及接管，不向服务器写数据。
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const url = new URL(process.argv[2]);
+if (!['127.0.0.1', 'localhost', 'wengualabs.com'].includes(url.hostname)) throw Error('仅限黄历');
+async function test(b, width, fan) {
+  const p = await b.newPage({ locale: fan ? 'zh-TW' : 'zh-CN', serviceWorkers: 'block',
+    timezoneId: 'America/New_York', viewport: { width, height: 740 }, colorScheme: fan ? 'dark' : 'light' });
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  const errors = [];
+  p.on('pageerror', err => errors.push(err.message));
+  await p.route(/\/index-[\w-]+\.js$/, async route => { await hold; await route.continue().catch(() => {}); });
+  const path = fan ? '#/pick?e=banjia&m=2028-01' : '#/pick?m=2028-01';
+  await p.addInitScript(() => { localStorage.setItem('huangli.fs', '超大'); });
+  try {
+    await p.goto(url + path, { waitUntil: 'commit' });
+    const grid = p.locator('.boot-month');
+    const field = p.locator('#boot-date');
+    await grid.waitFor();
+    const count = await p.evaluate(() => history.length);
+    assert.equal(await grid.locator('[data-day]').count(), 31);
+    assert.equal(await grid.locator('[data-day="2028-01-01"]').evaluate(el => el.style.gridColumnStart), '6');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.ok(await grid.locator('button').evaluateAll(all => all.every(e =>
+      e.clientWidth >= 28 && e.clientHeight >= 44 && e.scrollWidth <= e.clientWidth + 1)));
+    if (b.browserType().name() === 'chromium' && process.env.HUANGLI_QA_SHOTS) await p.screenshot({ path: process.env.HUANGLI_QA_SHOTS + '/' + b.browserType().name() + width + '.png', fullPage: true });
+    await grid.locator('.boot-next').press('Enter');
+    assert.equal(await grid.locator('[data-day]').count(), 29);
+    assert.match(p.url(), /m=2028-02/);
+    await grid.locator('[data-day="2028-02-29"]').click();
+    assert.match(p.url(), /d=2028-02-29/);
+    assert.equal(await grid.locator('[aria-pressed=true]').count(), 1);
+    await grid.locator('.boot-prev').click();
+    assert.doesNotMatch(p.url(), /[?&]d=/);
+    assert.equal(await field.inputValue(), '');
+    await field.fill('1901-02-19');
+    assert(await grid.locator('.boot-prev').isDisabled());
+    assert(await grid.locator('[data-day="1901-02-18"]').isDisabled());
+    await field.fill('2099-12-31');
+    assert(await grid.locator('.boot-next').isDisabled());
+    await field.fill('');
+    assert.equal(new URL(p.url()).hash, path);
+    await grid.locator('[data-day="2028-01-15"]').press('Enter');
+    assert.equal(await p.evaluate(() => history.length), count);
+    const selected = new URL(p.url()).hash;
+    if (fan) assert.match(selected, /e=banjia/);
+    release();
+    await p.locator('.alm-cell[data-date="2028-01-15"][aria-pressed=true]').waitFor();
+    assert.equal(await grid.count(), 0);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.deepEqual(errors, []);
+    console.log(b.browserType().name(), width, selected, '超大字、闰日、边界、跨月、键盘及接管通过');
+  } finally { release(); await p.close(); }
+}
+(async () => {
+  for (const engine of [chromium, webkit]) {
+    const b = await engine.launch();
+    try {
+      for (const width of [280, 375, 1280]) await test(b, width, width === 280);
+    } finally { await b.close(); }
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });

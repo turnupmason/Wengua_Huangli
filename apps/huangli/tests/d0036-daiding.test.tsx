@@ -4,6 +4,7 @@
  */
 import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import { answerFree, eventMonth, leafAnswer, smallWhyOf, teaserOf } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
@@ -133,8 +134,10 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时
-  it('2027 撕页总评里不再有「另有老书说」（每一天都说得出是哪部书或哪个凶日）', () => {
+  it('2027 撕页总评里不再有「另有老书说」（每一天都说得出是哪部书或哪个凶日）', async () => {
     for (let i = 0; i < 365; i += 1) {
+      // 全年计算可能超过一分钟，分批让测试进程上报进度，仍逐日核对。
+      if (i % 14 === 0) await yieldToRunner();
       const d = new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10);
       const l = leafAnswer(d);
       expect(leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text, d).not.toMatch(/另有老书说/);

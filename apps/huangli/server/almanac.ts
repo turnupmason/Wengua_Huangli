@@ -600,7 +600,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人只提醒、同级排后；对谁不利的月份仍降一等
   // 第八轮第二轮 share#6（T3.7）：页顶这句说人话，不说「只作提醒」「降一等」
   const tail = [years.length && '逢婚凶年、太岁冲的日子照样能办，只在同样好的日子里排在后面', months.length && '对谁不利的月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
-  return parts.length ? `按八字合婚：${parts.join('；')}。年份按立春换年（约 2 月 4 日）。${tail}。` : '';
+  return parts.length ? `按两人的生肖合婚：${parts.join('；')}。年份按立春换年（约2月4日）。${tail}。` /* 走查 2026-12-20：只看生肖、生年，不叫「八字」（推算里另有八字合婚）；日期写法和前面「约3月6日起」一样不空格 */ : '';
 }
 /** 节气月大约从公历哪天起（立春约 2 月 4 日起为正月……），只作对照。 */
 const JIE_START = ['', '2月4日', '3月6日', '4月5日', '5月6日', '6月6日', '7月7日', '8月8日', '9月8日', '10月8日', '11月7日', '12月7日', '1月6日'];
@@ -690,7 +690,7 @@ export function basisOf(date: string, event?: EventId, couple?: Couple, zhu?: Zh
     ...(t.xiu ? [{ k: '二十八宿', v: t.xiu.name, tag: [t.xiu.luck, t.xiu.luck === '吉'] as [string, boolean], q: t.xiu.song }] : []),
     { k: '九星值日', v: t.jiuxing.star, tag: [t.jiuxing.good ? '吉' : '凶', t.jiuxing.good], q: t.jiuxing.text, src: t.jiuxing.note },
     { k: '彭祖百忌', v: `${f.gan}${f.zhi}`, q: `${t.pengzu.gan}；${t.pengzu.zhi}。` },
-    { k: '祈福还愿', v: '', tag: [t.qifu.verdict, t.qifu.verdict !== '凶' && t.qifu.verdict !== '未载'], q: t.qifu.quote, ...(event === 'jizao' && t.qifu.verdict === '凶' ? { src: '《玉匣记》祈福篇说这天不宜求福祭祀；祭灶另有专篇，官修《协纪辨方书》《星历考原》都说祭灶择六癸日，所以照祭灶算' } : {}) }, // 1.38.0 R-YXJ-2B0-001 第 7 条（只改说明）
+    { k: '《玉匣记》祈福篇', v: '', tag: [t.qifu.verdict, t.qifu.verdict !== '凶' && t.qifu.verdict !== '未载'], q: t.qifu.quote, ...(event === 'jizao' && t.qifu.verdict === '凶' ? { src: '《玉匣记》祈福篇说这天不宜求福祭祀；祭灶另有专篇，官修《协纪辨方书》《星历考原》都说祭灶择六癸日，所以照祭灶算' } : {}) }, // 走查 2026-12-20：原叫「祈福还愿」配「大吉」，和当天忌栏打架；标明只是《玉匣记》祈福篇一家 // 1.38.0 R-YXJ-2B0-001 第 7 条（只改说明）
     ...(t.de.length ? [{ k: '吉神', v: t.de.join('、'), q: '凡嫁娶、动土、交易，宜用天德、月德日。' }] : []),
     ...t.warnings.map((w) => ({ k: '百事忌', v: w.name, tag: ['忌', false] as [string, boolean], q: w.quote })),
   ];

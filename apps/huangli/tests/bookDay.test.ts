@@ -62,7 +62,7 @@ describe('bookDay', () => {
   it('禽星易见：星日马，六元第 51 日，将星觜（六元己酉将）', () => {
     const q = pick(day, '《禽星易见》');
     expect(q.title).toBe('值日禽：星日马');
-    expect(q.get('七元')).toBe('第六元第51日，当令将星觜宿');
+    expect(q.get('七元')).toBe('第六元第 51 日，当令将星觜宿');
     expect(q.get('昼夜')).toBe('日禽');
   });
 
@@ -129,7 +129,7 @@ describe('bookYear', () => {
     const y = bookYear(2026, tables);
     expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太岁丙午年/); // 与今日页一样转简体（第三轮试用 y1）
     expect(pick(y, '《太岁地母经》').plain).toContain('春夏');
-    expect(pick(y, '《素问》').plain).toMatch(/^这一年寒气偏重；上半年偏热，下半年偏燥。/);
+    expect(pick(y, '《素问》').plain).toMatch(/^按岁运，这一年总体寒气偏重；按司天、在泉，上半年偏热，下半年偏燥。/);
     const q = pick(y, '《素问》');
     expect(q.title).toBe('丙午年五运六气：水运太过');
     expect(q.get('司天（主上半年）')).toBe('少阴君火');

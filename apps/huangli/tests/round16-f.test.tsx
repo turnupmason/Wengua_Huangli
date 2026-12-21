@@ -183,17 +183,17 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-15 前一天 23–01 居中', /\.app \.zl-clock li > span \{ text-align: center; \}/],
     ['F-16 最近的好日子按 44px 行距', /\.app \.today-next:has\(button \+ button\) \{ line-height: 3; \}/],
     ['F-16 先看这几句与第一行链接隔开', /\.app \.alm-notes\[open\] > summary \{ margin-bottom: 10px; \}/],
-    ['F-17 箭头在格子左上角里面', /\.app \.alm-cell \.alm-mv \{ top: 4px; left: 7px; right: auto;/],
+    ['F-17 箭头在格子左上角里面', /\.app \.alm-cell \.alm-mv \{ top: 8px; left: 9px;/],
     ['F-19 上香一句与两栏对齐', /\.app \.leaf-yiji > \.leaf-xiang \{ padding-inline: 18px; \}/],
     ['F-20 日课单页不横向溢出', /\.app \.print-wrap \{ grid-template-columns: minmax\(0, 1fr\); \}/],
     ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
-    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/b\.text\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?<=——\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/);
+    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/headShow\(b\.text\)\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?=（\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/); // 2026-12-21：标题「——」显示时换括号，「（」前也可折
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
-    expect(src('src/ui/ProView.tsx')).toMatch(/<span className="alm-nw">发微信<\/span>、WhatsApp）/);
+    expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/<span className="alm-nw">\{first === 0 \? '看书上列的' : '展开全部'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {

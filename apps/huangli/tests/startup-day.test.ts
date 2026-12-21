@@ -10,6 +10,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('普通月历首帧即可复制已到的精简日签，后续读取仍共用原结果', async () => {
+  const date = '2027-03-16';
+  const value = { date, ganzhi: '甲申', yi: ['出行'], ji: [] };
+  const network = vi.fn();
+  vi.stubGlobal('fetch', network);
+  boot.__huangliDay = { url: dateUrl(date), date, snapshot: false, data: Promise.resolve(value), value };
+  expect(peekLeaf('2027-03-17')).toBeNull();
+  expect(peekLeaf(date)).toBe(value);
+  expect(peekTerms(date)).toBeNull();
+  expect(await fetchLeaf(date)).toBe(value);
+  expect(network).not.toHaveBeenCalled();
+});
+
+it('精简日签必须与当前规则、日期和宜忌结构一致才用于首帧', () => {
+  const date = '2027-03-19';
+  const value = { date, ganzhi: '甲申', yi: [], ji: [] };
+  for (const entry of [{ value: { ...value, date: '2027-03-20' } }, { value: { ...value, ji: null } },
+    { value, url: dateUrl(date) + '-old' }, { value, snapshot: true }]) {
+    boot.__huangliDay = { url: dateUrl(date), date, snapshot: false, data: Promise.resolve(null), ...entry };
+    expect(peekLeaf(date)).toBeNull();
+  }
+});
+
 it('并行日签只接管一次，组件并发读取不再下载', async () => {
   const date = '2027-01-05';
   const network = vi.fn();

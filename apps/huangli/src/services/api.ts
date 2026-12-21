@@ -55,7 +55,7 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 
 /** 可查的范围，越界提示各页同一句（第三轮 M-06）。 */
-export const RANGE_TEXT = '可以查 1901 年 2 月 19 日到 2099 年 12 月 31 日。';
+export const RANGE_TEXT = '可以查1901年2月19日到2099年12月31日。';
 /** 设备说自己断网了。 */
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 /**
@@ -174,7 +174,14 @@ function keep<T>(key: string, date: string, x: T, n: number) {
 }
 /** 这台设备上存过的撕页立即给（按日期结果固定），只留最近十来天。 */
 export function peekLeaf(date: string): AlmanacLeafData | null {
-  return readyPublic<AlmanacLeafData>(`day:${date}`) ?? storedLeaf(date) ?? peekDay(date)?.leaf ?? null;
+  const cached = readyPublic<AlmanacLeafData>(`day:${date}`) ?? storedLeaf(date);
+  if (cached) return cached;
+  const early = earlyDay(date);
+  const value = early?.value;
+  if (early?.snapshot) return validDay(value, date)?.leaf ?? null;
+  // 入口已校验规则版本，这里仍须核对 URL、日期和结构，不能将错日或残缺数据用于复制。
+  return value && typeof value === 'object' && 'ganzhi' in value && value.ganzhi && value.date === date &&
+    Array.isArray(value.yi) && Array.isArray(value.ji) ? value : null;
 }
 
 const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
@@ -186,7 +193,7 @@ type PublicDay = RegionDay & {
   local?: Record<string, Partial<RegionDay> & { offset: number }>;
   holidays?: Record<string, string>; terms?: string[];
 };
-type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | null };
+type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | AlmanacLeafData | null };
 let firstDay: EarlyDay | undefined;
 function earlyDay(date: string) {
   const boot = globalThis as { __huangliDay?: EarlyDay };
