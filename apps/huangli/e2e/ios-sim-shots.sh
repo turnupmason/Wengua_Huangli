@@ -66,10 +66,10 @@ FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 # 等到本次目标日期回传。只在没有回传时重试，越界结果照常保留。
 open_measured() {
-  local url="$1" report="$2" key="$3" attempt op i
+  local url="$1" report="$2" key="$3" secs="${4:-55}" attempt op i
   for attempt in 1 2; do
     xcrun simctl openurl "$udid" "$url" & op=$!
-    for i in $(seq 55); do
+    for i in $(seq "$secs"); do
       sleep 1
       if grep -Fq "$key" "$report" 2>/dev/null; then
         kill "$op" 2>/dev/null
@@ -125,7 +125,8 @@ for name in "${DEVS[@]}"; do
         'pro?mode=family') view="profamily" ;;
       esac
       key="screen_${name// /}_$view"
-      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+      # 家用版日课单要在页面里新建、定日、定稿再开客户单，慢的模拟器上 55 秒不够（两次 iOS 检查各有一台超时）
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key" "$([ "$view" = profamily ] && echo 150 || echo 55)"
     else
       xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
       sleep 8
