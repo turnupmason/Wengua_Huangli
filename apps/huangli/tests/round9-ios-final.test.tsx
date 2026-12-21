@@ -84,3 +84,10 @@ describe('版面', () => {
     expect(css).toMatch(/\.app \.dj-head h1 \{[^}]*font-weight: 600;/);
   });
 });
+
+describe('普通月历与指定日期复制同一份（pick-copy-parity 我家组）', () => {
+  it('按我家合看的等级取齐前两边都不让复制', () => {
+    expect(src('src/ui/CalendarBasis.tsx')).toContain('<ShareButtons disabled={!leaf || (!!mine && !yiT.ready)} text={text} />');
+    expect(src('src/ui/DayDetail.tsx')).toContain('<ShareButtons disabled={needsLeaf || (!!(zhu?.gz || zhu?.nv || zhu?.shan) && !yiT.ready)');
+  });
+});

@@ -36,7 +36,8 @@ export function CalendarBasis({ date, mine, ...status }: Status & { date: string
   return (
     <PublicBasis {...status}>
       {!leaf && <LeafNotice day={day} />}
-      <ShareButtons disabled={!leaf} text={text} />
+      {/* 第九轮 iOS 终版（pick-copy-parity 我家组）：按我家合看的等级没取齐前不让复制，否则宜栏少并进几件（「穿井修井」顶了「扫墓祭墓」），和指定日期进来复制的不一样 */}
+      <ShareButtons disabled={!leaf || (!!mine && !yiT.ready)} text={text} />
     </PublicBasis>
   );
 }

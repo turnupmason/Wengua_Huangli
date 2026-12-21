@@ -158,7 +158,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
         {tidy(`发出去的图和文字里会有称呼、生肖，发之前看一眼${note.trim() ? '（图上也会带上你加的那行字）' : ''}；生日、朝向这些资料不会发出去。对方点开链接能看到这一天和结论，详细依据要开通会员才能看。`, 6)}</p>}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
       {needsLeaf && <LeafNotice day={day} />}
-      <ShareButtons disabled={needsLeaf} image={j && ev ? async () => {
+      <ShareButtons disabled={needsLeaf || (!!(zhu?.gz || zhu?.nv || zhu?.shan) && !yiT.ready) /* 同普通月历：按我家的等级取齐了才复制 */} image={j && ev ? async () => {
         const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
         return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr });
       } : undefined} text={async () => shareText({ ...opts(), note: undefined, url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
