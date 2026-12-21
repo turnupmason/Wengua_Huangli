@@ -108,7 +108,7 @@ export function liuren(inp: LiurenInput): LiurenPan {
         return n;
       };
       const ds = pool.map((x) => [x, depth(x)] as const);
-      steps.push(`候选不止一个，就比「涉害」深浅：从各自所在的位置绕回本位，数路上被克几次——${ds.map(([x, n]) => `${x}（在${diOf(x)}上）被克 ${n} 次`).join('，')}；被克多的作初传，一样多再看所在位置。`);
+      steps.push(`候选不止一个，就比「涉害」深浅：从各自所在的位置绕回本位，数路上被克几次：${ds.map(([x, n]) => `${x}（在${diOf(x)}上）被克 ${n} 次`).join('，')}；被克多的作初传，一样多再看所在位置。`);
       const max = Math.max(...ds.map((d) => d[1]));
       tied = ds.filter((d) => d[1] === max).map((d) => d[0]);
       if (tied.length === 1) return [tied[0], '涉害'];

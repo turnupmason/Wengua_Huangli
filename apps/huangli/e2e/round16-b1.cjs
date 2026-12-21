@@ -88,7 +88,7 @@ const load = async (p, url) => {
   await p.goto(`${MEM}/${url}`, { waitUntil: 'domcontentloaded' });
   if (url.includes('&d=')) await p.locator('.alm-verdict').first().waitFor({ state: 'attached' });
   await p.waitForTimeout(url.includes('&d=') ? 1000 : 6000);
-  await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => (d.open = true)); [...document.querySelectorAll('button')].filter((x) => /^(展开全部|点开看全部)/.test(x.textContent || '')).forEach((x) => x.click()); });
+  await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => (d.open = true)); [...document.querySelectorAll('button')].filter((x) => /^(展开全部|点开看全部|看全部)/.test(x.textContent || '')).forEach((x) => x.click()); });
   await p.waitForTimeout(500);
   return p.evaluate(() => document.body.innerText);
 };

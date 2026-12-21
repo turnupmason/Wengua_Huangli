@@ -16,7 +16,7 @@ import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
-import { Markdown, readingPosition, type MdLinks } from './Markdown';
+import { Markdown, readingPosition, type MdLinks, headShow } from './Markdown';
 import { dayGz } from '../../domain/ganzhi';
 import { FoldEnd } from './FoldEnd';
 import { phrases } from './answer';
@@ -266,7 +266,7 @@ function Home({ ctx }: { ctx: Ctx }) {
               <ul>
                 {g.picks.map((p) => (
                   <li key={p.href}>
-                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${p.section}》` : `${p.title}·${p.section}`}</a>
+                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`}</a>
                     <small>{tidy(p.why)}</small>
                   </li>
                 ))}
@@ -600,7 +600,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                       <li key={h.line}>
                         <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
-                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(h.heading)}</small>}
+                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(headShow(h.heading))}</small>}
                           {h.rows > 1 ? (
                             <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，看整张表</span>
                           ) : (

@@ -381,7 +381,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         ? '会员状态未取到'
         : !member
           ? checkout.pending ? '正在核对订阅' : '免费版'
-          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? ` · 至 ${day(detail.until)}` : ''}`;
+          : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到 ${day(detail.until)}）` : ''}`;
 
   return (
     <div className="acct-me">

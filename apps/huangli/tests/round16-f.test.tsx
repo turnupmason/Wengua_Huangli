@@ -189,7 +189,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
-    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/b\.text\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?<=——\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/);
+    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/headShow\(b\.text\)\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?=（\)\/\)\.map\(\(s, k\) => \(s\.length <= 12 \? <span key=\{k\} className="alm-nw">/); // 2026-12-21：标题「——」显示时换括号，「（」前也可折
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
