@@ -167,7 +167,7 @@ describe('B2-08 免费预告', () => {
     expect(pickSource).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
   });
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {
-    expect(pickSource).toContain("(zhu.who?.join('、') ?? '你家大人')");
+    expect(pickSource).toContain("(zhu.who?.join('、') ?? '我家大人')");
   });
   it('d（y4）：考试、理发这类只看去办的人，免费也不单独一行说冲到家里别人', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('const freeFam = FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam;');

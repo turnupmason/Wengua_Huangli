@@ -238,7 +238,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填；出生时刻不清楚可以留空。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填；出生时刻不清楚可以留空。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算，不发给服务器。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}

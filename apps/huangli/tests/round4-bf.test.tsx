@@ -54,7 +54,7 @@ describe('为谁办、一个人、立春（B-02、B-15、B-56）', () => {
     const s = putJia({ cur: 0, sets: [] }, { single: true, birth: '1990-06-15', name: '我们家' });
     expect(s.sets[0].name).toBe('我');
     expect(setWho(s.sets[0])).toBe('你');
-    expect(putJia({ cur: 0, sets: [] }, { birth: '1990-06-15' }).sets[0].name).toBe('我们家');
+    expect(putJia({ cur: 0, sets: [] }, { birth: '1990-06-15' }).sets[0].name).toBe('我家');
     expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5：套名不带引号进句子
   });
   it('生日正好是立春那天才提醒填时刻', () => {

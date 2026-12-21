@@ -228,7 +228,7 @@ export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string
   try {
     for (const j of (JSON.parse(jiaRaw || '{}') as { sets?: Named[] }).sets ?? []) {
       // App 自己起的套名（我们家、我、第 N 套）照常转，只留用户自己填的
-      if (j.name && !/^(我们家|我|第\d+套)$/.test(j.name)) add(j.name);
+      if (j.name && !/^(我家|我们家|我|第\d+套)$/.test(j.name)) add(j.name);
       [j.nanName, j.nvName].forEach(add);
       // 第八轮 D14（k1、w5）：孩子称呼没填时存的是 App 补的「宝宝」，不当用户自填的名字，照常转成「寶寶」
       for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? [])]) if (x?.name !== '宝宝') add(x?.name);

@@ -49,7 +49,7 @@ describe('说法', () => {
   });
   it('首屏好时辰：填了我家改叫「你家好时辰」「你的好时辰」，白天没有的也用同一个开头', () => {
     const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '你家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';");
+    expect(t).toContain("const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '我家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';");
     expect(t).toContain('`${famHours}：白天没有$1，$2`');
   });
   it('日课单冲煞一句括号后补逗号', () => {

@@ -50,11 +50,11 @@ describe('「我家」表单（第 21、22 点）', () => {
     expect(summary).toContain('已按大门朝向算');
     expect(summary).toContain('大门朝东南');
     expect(summary).toContain('还没填生日');
-    expect(summary).not.toContain('没按你家算');
+    expect(summary).not.toContain('没按我家算');
   });
   it('要填时不再自动摊开，提示「填了更准」', () => {
     render(<JiaCard need="birth" />);
-    expect(screen.getByText(/还没按你家算，填上生日更准/)).toBeTruthy();
+    expect(screen.getByText(/还没按我家算，填上生日更准/)).toBeTruthy();
     expect((document.querySelector('details.alm-jia') as HTMLDetailsElement).open).toBe(false);
   });
   it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {

@@ -240,7 +240,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const { hours, off: off0 } = hoursFor(z.hours, jia);
   // 第九轮 iOS 终版：填了「我家」的已按家里人去掉相冲的时辰，不再叫「通用」
   const zj = zhuFor(jia);
-  const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '你家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';
+  const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '我家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';
   const { noFar } = useNoFar(date);
   const day = date === clock.day ? '今天' : '这天';
   const { pick } = todayHoursPick(hours);
@@ -779,7 +779,7 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
         {fang && <div><dt>方位</dt><dd>{tidy(`${fang.now}出门可先朝喜神方向走；求财朝财神方向。`)}</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
-        {taishen && <div><dt>胎神</dt><dd>{tidy(preg ? tidy(taishenOnly(taishen.now) + '你家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。') : <>{taishenOnly(taishen.now)}家有孕妇才要留意。<button type="button" className="dj-inline" onClick={onJia}>{tidy('在「我家」里勾「家有孕妇」 ›')}</button></>)}</dd></div>}
+        {taishen && <div><dt>胎神</dt><dd>{tidy(preg ? tidy(taishenOnly(taishen.now) + '我家有孕妇：这些地方、这个方位别动土、钉钉子、搬重物。') : <>{taishenOnly(taishen.now)}家有孕妇才要留意。<button type="button" className="dj-inline" onClick={onJia}>{tidy('在「我家」里勾「家有孕妇」 ›')}</button></>)}</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}
         {nayin && <div><dt>纳音</dt><dd>{tidy(nayin.now)}</dd></div>}
       </dl>

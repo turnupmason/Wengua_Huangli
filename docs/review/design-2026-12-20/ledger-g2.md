@@ -52,7 +52,7 @@
 | g2-45 | B | 生肖下拉 550px 宽只装两字，箭头样式不一 | 已改 | pick-hunjia-1280dark-0：两枚下拉约 240px 并排，箭头与出生地下拉同款；CHANGELOG 续三 | |
 | g2-46 | B | 「怎么挑、大利月…（点开看）」画成输入框样大框 | 已改 | pick-hunjia-1280dark-0：卡内带分隔线的行 + ›，去掉「（点开看）」 | |
 | g2-47 | B | 「送亲的人」条是第三种框，上下间距不一 | 已改 | pick-hunjia-1280dark-0：去框成一行说明；CHANGELOG 续三 | |
-| g2-48 | B | 右栏只有一个虚线占位框，文案预设「不合适」 | 没改 | pick-hunjia-1280dark-0、-390light-1 | PickView.tsx:1881 文案改「点日历上的一天，看这天的说法」；无选中时默认选今天（同 banjia 页的默认选中逻辑），右栏不留空 |
+| g2-48 | B | 右栏只有一个虚线占位框，文案预设「不合适」 | 已改（创始人 2026-12-21 裁决，见 ledger-main） | pick-hunjia-1280dark-0、-390light-1 | PickView.tsx:1881 文案改「点日历上的一天，看这天的说法」；无选中时默认选今天（同 banjia 页的默认选中逻辑），右栏不留空 |
 | g2-49 | B | 「这个月最该避开的一天」卡顶部双线 | 没改 | pick-hunjia-1280dark-0（放大 z-avoid.png）仍双线。CHANGELOG 续三称已改，但规则 redesign.css:1225 `:first-child` 不生效：探针显示卡的第一个子元素是 `display:none` 的 `<hr class="alm-rank-sep">`（common.tsx:1393），`details` 不是 first-child | common.tsx:1393 改为 `rank.best.length > 0 && rank.worst.length > 0 && <hr …/>`；或 redesign.css:1225 补 `.app .alm-rank > .alm-rank-sep:first-child + :is(.alm-rank-behind, .alm-rank-rule) { border-top: 0; }` |
 | g2-50 | C | 婚嫁页头「我家 还没填（填个生日…）」与搬家页说法、颜色不一 | 本轮已改 | 婚嫁等不看房子的事改「还没填，填上生日能看冲不冲你，点这里填」，和搬家页同一句式；选日子页头 `.alm-jia-empty` 也用 `--mo-2`（review-jia.css），「点这里填」同为链接色 | |
 | g2-51 | C | 「最近是2027年6月16日（周三）›」读不通、年份多余 | 没改 | pick-hunjia-1280dark-0 | PickView.tsx:1616 改「最近的好日子：6月16日（周三）」，跨年才带年份 |
@@ -65,7 +65,7 @@
 | g2-58 | B | 「公历/农历」是贴底页签，与另两组单选不一样 | 已改 | pick-jiaopen-1280dark-0、-390light-0：「公历」「农历」与「已婚…」同为独立圆角按钮，不再贴着输入框 | |
 | g2-59 | B | 「保存」禁用态灰底灰字，深色下看不出是按钮 | 已改 | pick-jiaopen-1280dark-0：禁用态保留边框，字可读；CHANGELOG 续三「主按钮禁用态留边框」 | |
 | g2-60 | B | 九宫格中心「大门」虚线圆像按钮；底部「不知道朝向／住宿舍、合租／不看房子」斜杠拼接 | 本轮已改 | review-jia.css 罗盘中心去掉虚线圆，只留小字「房子正中」；按钮改「不知道朝向、住宿舍或不看房子」（保留第四轮 B-45 住宿舍），jiafix/pick-jiaopen-1280dark-0 | |
-| g2-61 | B | 「＋ 再加一套（帮爸妈…）」折行成孤行，且不能点却看似可点 | 部分 | 样式本轮已改：review-jia.css 不能点时 opacity .5、not-allowed，`text-wrap: balance` 两行一样长不再剩孤行（jiafix/pick-jiaopen-390light-1）。按钮文字不改：tests/round16-D.test.tsx:189 锁定「再加一套（帮爸妈、子女、朋友、客户看）」（D-08 写朋友） | |
+| g2-61 | B | 「＋ 再加一套（帮爸妈…）」折行成孤行，且不能点却看似可点 | 已改（创始人 2026-12-21 裁决，见 ledger-main） | 样式本轮已改：review-jia.css 不能点时 opacity .5、not-allowed，`text-wrap: balance` 两行一样长不再剩孤行（jiafix/pick-jiaopen-390light-1）。按钮文字不改：tests/round16-D.test.tsx:189 锁定「再加一套（帮爸妈、子女、朋友、客户看）」（D-08 写朋友） | |
 | g2-62 | C | 面板已展开，标题仍说「点这里填」 | 本轮已改 | JiaCard.tsx：卡片展开时页头说「填好后点「保存」」，不再说「点这里填」（jiafix/pick-jiaopen-1280dark-0、-390light-0） | |
 | g2-63 | C | 性别、称呼的帮助文字分号串句、拗口 | 本轮已改 | 性别说明「安床、安灶按女主人的出生年…」（去「老规矩看」）；称呼说明一个人「替别人看时填，如「妈妈」」、夫妻「替家人看时可改，如「儿子」「儿媳」」；今日简表同改 | |
 | g2-64 | C | 表单最前面 3 行灰底说明，每次打开先读一段 | 本轮已改 | 灰底说明缩成一句「挑日子看两样：人的出生年、房子大门朝向。替亲友、客户看的，就填他们的。」（第四轮 B-30 替人填照说；哪些事看房子已在「大门朝向」说明里） | |
