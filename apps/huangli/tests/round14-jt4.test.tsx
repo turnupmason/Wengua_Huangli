@@ -169,7 +169,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
     at(NOW);
     const r = render(<TodayView date={NOW} onDate={() => {}} onPick={() => {}} member free={false} />);
     await waitFor(() => expect(r.container.querySelector('.today-often-tip')).not.toBeNull(), { timeout: 10000 });
-    expect(T(r, '.today-often-tip')).toBe('考试面试的日子是定的，照常去考，点「考试面试」挑时辰（今天按书算凶）。'); // D-0037 Q7 B：先说照常去，等级放后
+    expect(T(r, '.today-often-tip')).toBe('考试面试的日子是定的，照常去考，点它挑时辰。'); // D-0037 Q7 B：先说照常去，等级在格子里；iOS 终版收成一行
   }, 30000);
 });
 

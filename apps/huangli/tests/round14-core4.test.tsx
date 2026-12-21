@@ -134,7 +134,7 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
     render(<Tools id="zuoqi" trial runLabel="排日期" />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2099-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
-    expect(screen.getAllByText(/过世的日子不能晚于今天/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).toMatch(/过世的日子不能晚于今天/); // 第九轮 iOS 终版：「日子」整词不拆，包了不断行的 span，按整段文字找
     expect(toolSaved('zuoqi')).toBeUndefined();
     expect(document.body.textContent).not.toMatch(/头七 2099/);
   });

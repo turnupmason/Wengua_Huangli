@@ -112,7 +112,7 @@ describe('第十一轮回归 h2', () => {
     expect(chongFamilyOf({ family: fam, type: 'ruzhai' } as never, '丙子')[0]).toBe('家里的老公（属马）');
   });
   it('只有本命年时折叠按钮不说「太岁」；白底图文件名不叫红单（源码）', () => {
-    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/cho\.length \|\| lightBy\.length \? '太岁' : '本命年'/);
+    expect(src('ui/AlmanacLeaf.tsx')).toMatch(/cho\.length \|\| lightBy\.length \? \(also\.length \? '别的太岁'[^)]*\) : '本命年'/) // 第九轮 iOS 终版：前一句已说冲太岁的说「别的太岁」;
     expect(src('ui/ProView.tsx')).toMatch(/mourn \|\| noBg \? '竖排单' : '红单'/);
   });
 });

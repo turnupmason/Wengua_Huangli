@@ -396,11 +396,11 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span>自己家用（家用版）<small>不用填<span className="nobr">馆号、署名，</span>默认从「我家」带入{/* 第九轮 U2：逗号跟着不拆的「馆号、署名」，不落行首 */}</small></span>
+        <span>自己家用<span className="nobr">（家用版）</span>{/* 第九轮 iOS 终版：括号整块换行，不剩「版）」 */}<small>不用填<span className="nobr">馆号、署名，</span>默认从「我家」带入{/* 第九轮 U2：逗号跟着不拆的「馆号、署名」，不落行首 */}</small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
-        <span>替客户出单（专业版）<small>择日师出单，要填<span className="nobr">馆号、署名</span></small></span>
+        <span>替客户出单<span className="nobr">（专业版）</span><small>择日师出单，要填<span className="nobr">馆号、署名</span></small></span>
       </label>
     </div>
   );

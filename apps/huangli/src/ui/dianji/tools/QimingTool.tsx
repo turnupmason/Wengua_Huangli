@@ -7,7 +7,7 @@ import { SANCAI_RANK, WX5, baziCount, famousOf, buHow, buSay, buWx, goodCombos, 
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { ZhDate } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, Hint } from '../toolKit';
+import { nowParts, okTime, BadTime, split, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh } from '../toolKit';
 import { Answer, Basis, More, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { SetPick, inRange, qmTables } from '../Tools';
@@ -632,7 +632,7 @@ export default function QimingTool() {
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
-        <label>出生时刻（可空）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>出生时刻（可空）<Hint>不清楚可以留空；填上，看五行更准。</Hint><input type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
       </Form>
       <Live say={live} />

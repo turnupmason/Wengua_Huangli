@@ -45,7 +45,7 @@ export function jieDayTail(text: string, date: string): string {
   const h = loc ? (Number(loc[1]) === Number(date.slice(5, 7)) && Number(loc[2]) === Number(date.slice(8)) ? Number(loc[3]) : NaN) : Number(/北京时间 ?(\d+):/.exec(text)?.[1] ?? NaN);
   // 第九轮 D4（ios17-2）：只说白天的（下一行还推夜里亥时，不说「交节以后的几个时辰也都不好」）
   // x17-B1：海外交节在白天、巳时后段通用能用，这里只说对这几件事（各有各的时段）不合适
-  return h >= 7 && h < 21 ? `（${h}点多交节，交节以后的时辰对这几件也不合适）` : '';
+  return h >= 7 && h < 21 ? `（${h} 点多交节，交节以后的时辰对这几件也不合适）` /* 第九轮 iOS 终版：钟点前后留空格（D-0037 追加） */ : '';
 }
 export function useJiaojie(need = true): (date: string, withQi?: boolean) => string {
   const [, setReady] = useState(!!jjMod);

@@ -336,7 +336,7 @@
 .app .dj-tools a { position: relative; align-content: start; border-color: var(--rule-2); color: var(--mo); background: var(--leaf); padding-right: 36px; }
 .app .dj-tools a::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font-size: var(--fs-xl); }
 .app .dj-tools a:hover { border-color: var(--mo); }
-.app .dj-tools b { font-weight: 700; color: var(--mo); }
+.app .dj-tools b { font-weight: 600; color: var(--mo); } /* 第九轮 iOS 终版：600 才落在首屏字库（推算各项名字已收进 600）；700 会挑 900 那份、缺字回落，同一行粗细不一 */
 .app .dj-tools small { color: var(--mo-3); }
 @media (max-width: 680px) {
   /* 手机上一组一个框，组名在框外上方（原来组名在框里贴着左边框） */
@@ -441,7 +441,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* ---------- 推算／典籍页头：返回贴着标题；一句说明放标题下一行；出处与「仅作文化参考」一行小字 ---------- */
 .app .dj-crumb { margin: 0 0 4px; }
 .app .dj-crumb + .dj-head { margin-top: 0; }
-.app .dj-head h1 { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px; font-weight: 700; letter-spacing: 0.04em; }
+.app .dj-head h1 { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px; font-weight: 600; letter-spacing: 0.04em; } /* 同上：工具页、典籍页标题 600 */
 .app .dj-head h1 small { font-size: var(--fs-md); line-height: 1.6; color: var(--mo-2); }
 .app .dj-prov { gap: 2px 10px; margin-top: 0; }
 /* 起名逐字卡：内容从上往下排，间距一致（原来内容少的卡被拉开） */
@@ -1120,6 +1120,34 @@ html.preview-open { overflow: hidden; }
 @media screen and (max-width: 680px) {
   .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
 }
+/* 第九轮 iOS 终版（真 Safari 截图）：
+   ①「改我家 ›」不再浮在右边、比末行高半行，改成跟在段末同一基线（放不下整个换行），点按区用透明外框撑大，不撑高行；
+   ②小字段之间不再左边距 4px（折到行首时像缩进一格、句号后像多一个空格）；
+   ③宜栏只有「没有特别宜办的大事」、忌栏只有「看书上列的 N 项」时，两栏左右并排（原来上下排，忌被挤到底栏下面） */
+@media (max-width: 680px) {
+  .app .today-page .leaf-chong-top button.leaf-chong-edit { float: none; position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font-size: inherit; line-height: 1; white-space: nowrap; } /* 行高 1：不把所在那一行撑高；前面用空格隔开，折到行首时不缩进 */
+  .app .today-page .leaf-chong-top button.leaf-chong-edit::after { content: ''; position: absolute; inset: -8px -6px; }
+  .app .today-page .leaf-chong-top.is-warn:has(.leaf-chong-edit) { padding-right: 10px; }
+  .app .today-page .leaf-chong-top:not(.is-warn):has(.leaf-chong-edit) { padding-right: 0; }
+  .app .today-page .leaf-chong-top .leaf-taisui { margin-left: 0; }
+  .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) > .is-ji { border-top: 0; border-left: 1px solid var(--rule); }
+}
+@media screen and (min-width: 390px) and (max-width: 520px) {
+  html[data-fs='0'] .app .today-hero.is-default-set.is-stack .is-often > b { display: table; margin: 2px auto 0; }
+  /* 默认四格时提示不再居中排（第二行像缩进一格），靠左 */
+  html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; } /* 仍和「编辑」「全部」同一行（单独占一行首屏多一行），只改靠左、不再居中平衡 */
+}
+/* 第九轮 iOS 终版：交节、历书日期这几行和上一段「日常上香……」之间留段距 */
+.app .leaf-yiji > :is(.leaf-xiang, .leaf-jj) + .leaf-jj { padding-top: 6px; }
+/* 第九轮 iOS 终版：典籍面包屑「›」和文字同一条中线，「典籍」后不再被 44px 最小宽撑出大空隙（点按区仍 44 高） */
+.app .dj-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.app .dj-crumb a { min-width: 0; }
+/* 第九轮 iOS 终版：安葬、出殡「知道过世的人的生日？点开填」这张卡也带「›」，看得出能点（同别的折叠） */
+.app .alm-zang-fen > summary { list-style: none; }
+.app .alm-zang-fen > summary::-webkit-details-marker { display: none; }
+.app .alm-zang-fen > summary::after { content: '›'; margin-left: auto; padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.app .alm-zang-fen[open] > summary::after { transform: rotate(90deg); }
 
 /* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
 .app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

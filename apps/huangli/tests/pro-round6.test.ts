@@ -157,7 +157,7 @@ describe('G-12 单子上的冲煞句点名', () => {
     // 寅日冲猴：女主人 1968 年（戊申）、妈妈都属猴
     const d = eventMonth('2027-01', 'banjia').days.find((x) => x.ganzhi[1] === '寅')!;
     const s = chongNamedLine(c, 'banjia', d.date, d.ganzhi, true);
-    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲）煞北，属猴 .+ 岁者当天宜谨慎；/); // 第八轮 R12：两个正冲干支
+    expect(s).toMatch(/^冲猴（\S\S、\S\S正冲），煞北，属猴 .+ 岁者当天宜谨慎；/); // 第八轮 R12：两个正冲干支
     expect(s).toContain('女主人（属猴）、家里的妈妈（属猴）当天也留意');
     expect(chongNamedLine(c, 'banjia', d.date, d.ganzhi, false)).not.toContain('妈妈');
   });

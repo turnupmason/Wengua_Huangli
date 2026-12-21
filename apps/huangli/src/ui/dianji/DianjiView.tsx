@@ -547,7 +547,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
-          <p className="alm-state">{tidy("正在检索…第一次检索要几秒，之后就快了。")}</p>
+          <p className="alm-state">{tidy("正在检索……第一次检索要几秒，之后就快了。")}</p>
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>

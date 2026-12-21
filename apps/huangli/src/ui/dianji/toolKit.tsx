@@ -22,6 +22,8 @@ export function nowParts() {
 export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
 export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
+/** 第九轮 iOS 终版：时刻框跟着手机地区显示（英文系统是「8:11 PM」），框下补一行中文，同日期框下的「即 2026年12月20日」。 */
+export const TimeZh = ({ t }: { t?: string }) => ((n) => (n ? <small className="alm-jia-small alm-zhdate">{tidy(`即 ${Number(n.slice(0, 2))}:${n.slice(3)}（${'子丑寅卯辰巳午未申酉戌亥'[Math.floor((Number(n.slice(0, 2)) + 1) / 2) % 12]}时）`)}</small> : null))(normTime(t))
 export const split = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);

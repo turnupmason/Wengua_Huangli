@@ -66,10 +66,10 @@ FOLD_DAYS=(2026-12-13 2026-12-22 2026-12-31 2027-01-05 2027-02-04 2027-02-06)
 mkdir -p "$OUT"; : > "$OUT/missing.txt"
 # 等到本次目标日期回传。只在没有回传时重试，越界结果照常保留。
 open_measured() {
-  local url="$1" report="$2" key="$3" attempt op i
+  local url="$1" report="$2" key="$3" secs="${4:-55}" attempt op i
   for attempt in 1 2; do
     xcrun simctl openurl "$udid" "$url" & op=$!
-    for i in $(seq 55); do
+    for i in $(seq "$secs"); do
       sleep 1
       if grep -Fq "$key" "$report" 2>/dev/null; then
         kill "$op" 2>/dev/null
@@ -84,7 +84,8 @@ open_measured() {
       xcrun simctl terminate "$udid" com.apple.mobilesafari 2>/dev/null || true
     fi
   done
-  echo "$key" >> "$OUT/未回传.txt"
+  # 预热（第 5 个参数 warm）只为让后面正式各页不抓到起始页：刚开机的第一台模拟器 openurl 常超时，记一句不算漏传；正式各页漏传照算
+  if [ "${5:-}" = warm ]; then echo "预热 $key 未回传（不计）"; else echo "$key" >> "$OUT/未回传.txt"; fi
 }
 for name in "${DEVS[@]}"; do
   udid=$(xcrun simctl list devices available | grep -E "^ +${name} \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
@@ -107,7 +108,7 @@ for name in "${DEVS[@]}"; do
     # 首次打开后 Safari 可能仍显示新功能提示，正式截图前再完整走一次跨页加载。
     if [[ "$APP" == http://127.0.0.1:5198/* ]]; then
       key="screen_warm${name// /}_dianji"
-      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key"
+      open_measured "${APP}?fold=$key#/dianji" "$FOLD_LOG.ready" "$key" 55 warm
       sleep 6
     fi
   fi
@@ -125,7 +126,8 @@ for name in "${DEVS[@]}"; do
         'pro?mode=family') view="profamily" ;;
       esac
       key="screen_${name// /}_$view"
-      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key"
+      # 家用版日课单要在页面里新建、定日、定稿再开客户单，慢的模拟器上 55 秒不够（两次 iOS 检查各有一台超时）
+      open_measured "${APP}?fold=$key${path#app:}" "$FOLD_LOG.ready" "$key" "$([ "$view" = profamily ] && echo 150 || echo 55)"
     else
       xcrun simctl openurl "$udid" "$url" & op=$!; sleep 12; kill "$op" 2>/dev/null
       sleep 8

@@ -131,3 +131,5 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-zhun-q label { display: flex; gap: 0.5em; align-items: flex-start; line-height: 1.5; }
 .dj-zhun-q input { margin-top: 0.3em; flex: none; }
 .dj-zhun-a { border-top: 1px solid var(--line, #ddd); padding-top: 0.6em; margin-bottom: 1em; }
+/* 第九轮 iOS 终版：日期框没填时下面不留一行多的空白（「即 …年…月…日」那行填了才出来） */
+.app .dj-tool .pro-form .alm-zhdate[aria-hidden="true"] { display: none; }
