@@ -74,7 +74,7 @@ describe('起名：字库', () => {
 describe('起名：读音与用字（《起名指南》书中例子）', () => {
   const has = (h: string[], s: string) => h.some((x) => x.includes(s));
   it('声调、声母、末字', () => {
-    expect(has(yinyunHints('张湘江', ['zhang1', 'xiang1', 'jiang1'], 1, yy), '更拗口')).toBe(true);
+    expect(has(yinyunHints('张湘江', ['zhang1', 'xiang1', 'jiang1'], 1, yy), '韵母又相近')).toBe(true); // 推算 C2：不再说「更拗口」
     expect(yinyunHints('杨天丽', ['yang2', 'tian1', 'li4'], 1, yy).some((x) => x.includes('声调'))).toBe(false);
     expect(has(yinyunHints('东方晶', ['dong1', 'fang1', 'jing1'], 2, yy), '复姓')).toBe(true);
     expect(has(yinyunHints('东方闻樱', ['dong1', 'fang1', 'wen2', 'ying1'], 2, yy), '声调')).toBe(false);

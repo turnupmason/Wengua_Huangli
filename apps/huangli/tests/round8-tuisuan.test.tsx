@@ -54,7 +54,7 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     expect(t).not.toMatch(/不宜出门/);
     expect(t).toMatch(/出行专书另一说/);
     expect(t).toMatch(/黄沙日/);
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和「选日子 › 出行」挑的时辰一样/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/和「选日子」里「出行」挑的时辰一样/) /* 设计复审 g5-19 */);
     expect(box.textContent).toMatch(/几点出发好[^和]*卯/);
     vi.doUnmock('../src/services/api');
   });

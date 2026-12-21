@@ -85,7 +85,7 @@ it('原生容器分享可访问的网页，网页保留原路径，通用宜忌�
   expect(utcLabel(-210)).toBe('比北京晚 11 小时 30 分'); // 不写 UTC（2026-12-16）
   expect(utcLabel(480)).toBe('和北京同一时间');
   expect(utcLabel(540)).toBe('比北京早 1 小时');
-  expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅 · 2026年12月12日');
+  expect(shareText({ date: '2026-12-12', eventLabel: '搬家入宅' })).toContain('搬家入宅，2026年12月12日');
 });
 
 it('分享时差签入链接，老链接仍可核验', async () => {
@@ -103,7 +103,7 @@ it('分享时差签入链接，老链接仍可核验', async () => {
 
 it('游客已看到的周末预告保留等级，平不写好日子', () => {
   const text = shareText({ date: '2026-12-20', eventLabel: '破土动工', previewTier: '平' });
-  expect(text).toContain('破土动工 · 2026年12月20日（周日） —— 平');
+  expect(text).toContain('破土动工，2026年12月20日（周日）：平');
   expect(text).not.toMatch(/未作专项判断|好日子/);
 });
 

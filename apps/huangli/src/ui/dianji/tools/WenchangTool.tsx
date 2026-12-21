@@ -12,9 +12,10 @@ import { fetchLeaf } from '../../../services/api';
 import type { ZongTier } from '../../../domain/almanacShared';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { DateBox } from '../../DateBox';
 
 type F = { who: string; birth: string; time: string; exam: string };
-const dirOf = (s: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir;
+const dirOf = (s: string) => ((d) => (d.length === 1 ? `正${d}` : d))(menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir); // 推算 C8：单字方向写「正南」，和其他几项一致
 const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).join('、');
 const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 4) + '年'}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
@@ -79,8 +80,8 @@ export default function WenchangTool() {
             {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
           </p>
         )}
-        <Bad at={at('birth')}><label>学生生日（公历）<input type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
-        <Bad at={at('exam')}><label>考试日子（可空）<input type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>
+        <Bad at={at('birth')}><label>学生生日（公历）<DateBox type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
+        <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -105,7 +106,7 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
-                  ['挑日子', <><Keep>{days.map((date) => md(date, year)).join('、')}</Keep><small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
+                  ['挑日子', <><Keep>{days.map((date, i) => (i && date.slice(0, 4) === days[i - 1].slice(0, 4) ? (date.slice(5, 7) === days[i - 1].slice(5, 7) ? `${Number(date.slice(8))}日` : md(date, date.slice(0, 4))) : md(date, year))).map((x, i) => (i && days[i].slice(0, 4) !== days[i - 1].slice(0, 4) ? `；${x}` : i ? `、${x}` : x)).join('')}</Keep>{/* 设计复审 g5-34：跨年时按年份分组「12月22日；2027年1月3日、15日」，不是第一个不写年、后两个写 */}<small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
                   ['挑时辰', night ? <>{PERIOD[m.zhi]}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : PERIOD[m.zhi]],
                   ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试日子是学校定的，照常去考`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{tidy(examTier ? `（「选日子 › 应试赴考」这天是「${examTier}」）` : '') /* D-0037 Q7 B：先说照常去考，等级放后 */}</small></>] as [string, ReactNode]] : []),
                 ]}
@@ -130,7 +131,7 @@ export default function WenchangTool() {
                 <h4>土曲星、官国星</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}土曲星在${zhiSay(res.tuqu.year)}、官国星在${zhiSay(res.guanguo.year)}；${exam ? '考试那个月' : '这个月'}土曲星在${zhiSay(res.tuqu.month)}、官国星在${zhiSay(res.guanguo.month)}。每年每月都换地方。`)}</p>
               </More>
-              <Basis>{tidy('出处：《永宁通书》《协纪辨方书》《鳌头通书》《永吉通书》《选择求真》。仅作文化参考。')}</Basis>
+              <Basis>{tidy('出处：《永宁通书》《协纪辨方书》《鳌头通书》《永吉通书》《选择求真》。')}</Basis>
             </>
           );
         })()}

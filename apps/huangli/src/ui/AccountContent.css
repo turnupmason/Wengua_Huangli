@@ -39,6 +39,8 @@
 .acct-pw .acct-link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
 .acct-primary:not(:disabled):hover { background: var(--zhu-2); }
+/* 设计复审 g3-31：没填邮箱时是描边次按钮 */
+.app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

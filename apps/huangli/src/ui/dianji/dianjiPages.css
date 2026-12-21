@@ -1,0 +1,27 @@
+/* 典籍首页、书页：设计复审 g4（2026-12-20）的改动。src/dianji.css 由别的会话在改，这里用同等或更高的选择器覆盖，本文件在它之后载入。 */
+
+/* 设计复审 g4-1、g4-25：书页各节折叠行右边原是「展开 ›／收起」文字，和工具页、说明卡的 › 两套写法；统一成 ›，展开时转向下。
+   节标题不再写「收起」，和节末「收起这一节」胶囊也就不是两种「收起」了 */
+.app .dj-sec > summary::after { content: '›'; font: 400 var(--fs-lg)/1 var(--sn); color: var(--mo-3); transition: transform .15s; }
+.app .dj-sec[open] > summary::after { content: '›'; transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .app .dj-sec > summary::after { transition: none; } }
+@media print { .app .dj-sec > summary::after { content: none; } }
+
+/* 设计复审 g4-13：书页外框原是 1060px，和典籍首页、推算首页（980px）左缘对不齐 */
+@media (min-width: 1024px) { .app .dj-page.dj-book { max-width: 980px; } }
+
+/* 设计复审 g4-17：分类跳转和下面「按要办的事」两排胶囊长得一样，分不出哪排是导航——跳转改成纯文字导航，悬停下划线
+   （不加竖线分隔：电脑上折到第二行时行首会挂一道竖线） */
+.app .dj-jump { gap: 0 22px; }
+.app .dj-jump button { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--mo); }
+.app .dj-jump button:hover { border: 0; color: var(--zhu); text-decoration: underline; text-underline-offset: 4px; }
+
+/* 设计复审 g4-23：「这本书」信息卡的名目表一行约 930px，和正文 700px 不一：限到正文同宽 */
+.app .dj-book .dj-summary .dj-intro { max-width: 700px; }
+
+/* 设计复审 g4-24：篇末「下一篇」原落在右半边、分两行右对齐：放进正文列，一行「下一篇：原书要义 ›」靠左 */
+.app .dj-book .dj-pager { display: flex; flex-wrap: wrap; gap: 10px; max-width: 680px; } /* 和正文那一栏的字宽对齐 */
+.app .dj-book .dj-pager a { display: block; flex: 1 1 16em; text-align: start; }
+
+/* 设计复审 g4-18：书卡简介原在任意字间断行（「月｜表」）：只在标点处换行，过长的无标点串仍可断 */
+.app .dj-books a > span:not(.alm-nw) { word-break: keep-all; overflow-wrap: anywhere; }

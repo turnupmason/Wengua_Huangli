@@ -97,7 +97,7 @@ it('选中文件后开始编辑，读取完成也不能覆盖草稿', async () =
   let finish!: (text: string) => void;
   const pending = new Promise<string>((resolve) => { finish = resolve; });
   fireEvent.change(input, { target: { files: [{ text: () => pending }] } });
-  const name = screen.getByLabelText('给这一套起个名字') as HTMLInputElement;
+  const name = screen.getByLabelText('这份资料叫什么') /* 复审 g2-67 */ as HTMLInputElement;
   fireEvent.change(name, { target: { value: '临时草稿' } });
   expect(input.disabled).toBe(true);
   finish(file([b]));

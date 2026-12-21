@@ -3,29 +3,37 @@
  * 梦象条目（原文、白话、书里附的梦例）、梦徵（历代记下来的真梦）、做了不好的梦书里怎么化解（梦禳）、哪些梦可占（梦原）。
  * 匹配与数据见 domain/menglin.ts；这里只管显示。
  */
+import { Fragment } from 'react';
 import { tidy } from '../../tidy';
 import { More, Tag } from '../answer';
-import { mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
+import { mlJian, mlPlainCut, mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
 
 /** 一条梦象：标题、书上的吉凶、白话在前、原文在后（原文用书上的标点），书里附的梦例收起。 */
+/** 推算 C1：白话里的校勘话去掉后，原文行注一句（原文字不改）。 */
+const CUT_NOTE = '；原文有缺字、存疑字，白话里从略';
 function MlItem({ e }: { e: MenglinEntry }) {
+  const bh = mlPlainCut(e.bh);
   return (
     <li className={e.jx === '吉' ? 'is-ji' : e.jx === '凶' ? 'is-xiong' : undefined}>
-      <b>{tidy(e.t)}</b> <Tag tone={mlTone(e.jx)}>{mlTag(e)}</Tag>
-      <p>{tidy(e.bh)}</p>
+      {/* 设计复审 g4-42：「贞吉　否凶」两句判语原挤在一个标签里，按全角空格拆成两个 */}
+      <b>{tidy(mlJian(e.t))}</b> {mlTag(e).split('　').filter(Boolean).map((t, i) => <Fragment key={i}>{i > 0 && ' '}<Tag tone={/凶/.test(t) ? 'xiong' : /吉/.test(t) ? 'ji' : mlTone(e.jx)}>{t}</Tag></Fragment>)}
+      <p>{tidy(bh.text)}</p>
       <blockquote className="dj-yuan">
         {(e.y.length ? e.y.map(([, s]) => s) : e.li.map((l) => l.y)).map((s, i) => <p key={i}>{tidy(s)}</p>)}
-        <small className="dj-by">{tidy(`《梦林玄解》${e.at}`)}</small>
+        <small className="dj-by">{tidy(`《梦林玄解》${e.at}${bh.cut ? CUT_NOTE : ''}`)}</small>
       </blockquote>
       {e.y.length > 0 && e.li.length > 0 && (
         <details className="dj-about">
           <summary>{tidy(`书里附的梦例（${e.li.length} 则）`)}</summary>
-          {e.li.map((l, i) => (
-            <div key={i} className="dj-li">
-              {l.bh && <p>{tidy(l.bh)}</p>}
-              <p className="dj-yuan">{tidy(l.y)}</p>
-            </div>
-          ))}
+          {e.li.map((l, i) => {
+            const lb = mlPlainCut(l.bh);
+            return (
+              <div key={i} className="dj-li">
+                {lb.text && <p>{tidy(lb.text)}</p>}
+                <p className="dj-yuan">{tidy(l.y)}{lb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</p>
+              </div>
+            );
+          })}
         </details>
       )}
     </li>
@@ -38,7 +46,7 @@ export function MlTop({ hits, loose = false }: { hits: MenglinEntry[]; loose?: b
   if (!hits.length) return null;
   return (
     <section className="pro-card dj-ml">
-      <h3>{tidy(loose ? '《梦林玄解》没有说到这个情形，只沾到梦里字的几条' : '《梦林玄解》怎么说')}<small>{tidy('明代梦书集大成之作，三十四卷')}</small></h3>
+      <h3>{tidy(loose ? '《梦林玄解》没有说到这个情形，只沾到梦里字的几条' : '《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
       <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} />)}</ul>
     </section>
   );
@@ -81,13 +89,16 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
     <More title={`古人做过的相似的梦（${hits.length} 则）`}>
       <p>{tidy('《梦林玄解》最后五卷「梦徵」，把史书、笔记里记下的梦和后来的事按类收在一起。')}</p>
       <ul className="dj-cards">
-        {hits.map((z) => (
-          <li key={z.id}>
-            <b>{tidy(z.t)}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
-            <p>{tidy(z.bh)}</p>
-            <blockquote className="dj-yuan"><p>{tidy(z.y)}</p></blockquote>
-          </li>
-        ))}
+        {hits.map((z) => {
+          const zb = mlPlainCut(z.bh);
+          return (
+            <li key={z.id}>
+              <b>{tidy(mlJian(z.t))}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
+              <p>{tidy(zb.text)}</p>
+              <blockquote className="dj-yuan"><p>{tidy(z.y)}</p>{zb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</blockquote>
+            </li>
+          );
+        })}
       </ul>
     </More>
   );
@@ -96,19 +107,22 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
 function MlText({ list }: { list: MenglinText[] }) {
   return (
     <>
-      {list.map((x) => (
-        <div key={x.id} className="dj-mltext">
-          <h4>{tidy(x.t)}</h4>
-          <p>{tidy(x.bh)}</p>
-          <details className="dj-about">
-            <summary>{tidy('看原文')}</summary>
-            <blockquote className="dj-yuan">
-              {x.y.map(([, s], i) => <p key={i}>{tidy(s)}</p>)}
-              <small className="dj-by">{tidy(`《梦林玄解》${x.at}`)}</small>
-            </blockquote>
-          </details>
-        </div>
-      ))}
+      {list.map((x) => {
+        const xb = mlPlainCut(x.bh);
+        return (
+          <div key={x.id} className="dj-mltext">
+            <h4>{tidy(mlJian(x.t))}</h4>
+            <p>{tidy(xb.text)}</p>
+            <details className="dj-about">
+              <summary>{tidy('看原文')}</summary>
+              <blockquote className="dj-yuan">
+                {x.y.map(([, s], i) => <p key={i}>{tidy(s)}</p>)}
+                <small className="dj-by">{tidy(`《梦林玄解》${x.at}${xb.cut ? CUT_NOTE : ''}`)}</small>
+              </blockquote>
+            </details>
+          </div>
+        );
+      })}
     </>
   );
 }

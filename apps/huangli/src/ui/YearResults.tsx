@@ -32,14 +32,14 @@ export function YearResults({ data, all, days, event, today, label, span, wkWord
   // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
   const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
   // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
-  const rowNote = (d: Judged) => [fewTag(d), ...dayTags(d)].filter(Boolean).join(' · ') || undefined; // 第八轮第二轮 pick#17
+  const rowNote = (d: Judged) => [fewTag(d), ...dayTags(d)].filter(Boolean).join('、') || undefined; // 第八轮第二轮 pick#17
   const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
     <li key={d.date}>
       <button type="button" onClick={() => onPick(d.date)}>
         <span className="d"><b>{tidy([Number(d.date.slice(5, 7)), "/", Number(d.date.slice(8))])}</b><small>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
         <span className="t">
           {v && <b className="v">{tidy(v)}</b>}
-          <small>{tidy(`${d.date.slice(0, 4)}年${d.lunarLabel ? ` · 农历${d.lunarLabel}` : ''}${hol?.(d.date) ? ` · ${holText(d.date, hol(d.date)!, tw)}` : ''}${note ? ` · ${note}` : ''}`)}</small>
+          <small>{tidy(`${d.date.slice(0, 4)}年${d.lunarLabel ? `，农历${d.lunarLabel}` : ''}${hol?.(d.date) ? `，${holText(d.date, hol(d.date)!, tw)}` : ''}`)}{note && <><span className="sr">，</span><span className="alm-row">{tidy(note.replace(/^农历七月（鬼月）/, '鬼月'))}</span></>}</small>{/* 走查 2026-12-20：备注另起一行，「·」不落在行尾行首；「农历七月」上面已说 */}
         </span>
         <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
       </button>
@@ -70,8 +70,8 @@ export function YearResults({ data, all, days, event, today, label, span, wkWord
       {top.length ? <ul>{top.map((d, k) => row(d, firstV(top, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([span, "里", weekend ? wkWord : '', "没有次吉以上的日子。"])}</p>}
       {(flat.length > 0 || (weekend && allFlat > 0)) && (
         <>
-          <h3>可以考虑（{flat.length}，都有些不足）</h3>
-          {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可以考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
+          <h3>可考虑（{flat.length} 天，都有些不足）</h3>
+          {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
         </>
       )}
       {relief.length > 0 && (

@@ -88,6 +88,9 @@ function marked(text: string, terms: string[]): ReactNode {
 /** 行内：`代码`、**粗体**、*斜体*、[文字](链接)。 */
 // 纯文字原样放进数组（不包 Fragment），tidy() 才认得出段尾文字
 const plain = (t: ReactNode, k: number) => (typeof t === 'string' ? t : <Fragment key={k}>{t}</Fragment>);
+/** 设计复审 g4-22、g4-26：「十二」「二十二」这类中文数字连着的不拆到两行（窄屏表格里出过「十｜二」）。 */
+const NUM_RUN = /([一二三四五六七八九十廿卅]{2,})/;
+const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string' && NUM_RUN.test(t) ? t.split(NUM_RUN).map((x, i) => (i % 2 ? <span key={`n${k}-${i}`} className="alm-nw">{x}</span> : x)).filter((x) => x !== '') : [plain(t, k)]);
 
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
@@ -95,7 +98,7 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
   let last = 0;
   let k = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    if (m.index > last) out.push(plain(marked(text.slice(last, m.index), terms), k++));
+    if (m.index > last) out.push(...numRuns(marked(text.slice(last, m.index), terms), k++));
     if (m[1] !== undefined) out.push(<code key={k++}>{marked(m[1], terms)}</code>);
     else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms))}</b>);
     else if (m[3] !== undefined) {
@@ -106,7 +109,7 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
     } else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(plain(marked(text.slice(last), terms), k++));
+  if (last < text.length) out.push(...numRuns(marked(text.slice(last), terms), k++));
   return out;
 }
 
@@ -230,7 +233,11 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
     };
   }, []);
   // 首列是「卷一」「正月」这类短标签时不折行（第二轮试用 n4）；首列是长句的表照常折行
-  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 8);
+  const shortFirst = rows.every((r) => [...(r[0] ?? '')].length <= 6); // 走查 2026-12-20：8 字的「卷三十三、三十四」不折行时把说明栏挤成一行两三字，收到 6 字
+  // 走查 2026-12-20：「卷次」「部分」这类短栏不折行、只占自己的宽，长的说明栏不再被挤成一行两三个字
+  const shortCols = new Set(head.map((_, j) => j).filter((j) => rows.every((r) => [...(r[j] ?? '')].length <= 4)));
+  if (shortCols.size === head.length) shortCols.clear();
+  const longCols = new Set(head.map((_, j) => j).filter((j) => rows.some((r) => [...(r[j] ?? '')].length > 16)));
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
@@ -251,14 +258,14 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       </div>}
       {wide && row !== null && <div className="dj-row-read">
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
-          {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行 · {r[0]}</option>)}
+          {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行：{r[0]}</option>)}
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{tidy(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{tidy(cell(c, j, rows[row]))}</dd></Fragment>)}</dl>
       </div>}
       <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col">{tidy(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? 'is-short' : longCols.has(j) ? 'is-long' : undefined}>{tidy(il(c))}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : undefined}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
           <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>

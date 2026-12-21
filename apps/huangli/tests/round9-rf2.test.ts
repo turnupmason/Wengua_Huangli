@@ -142,5 +142,5 @@ describe('页面接线（源码核对）', () => {
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{sayPage(gapSay)') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
   it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('按习俗开市的，日子是定的，照常开门，点那天看时辰'));
   it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常${event === \'kaoshi\' ? \'去考\' : \'办\'}（另挑日子的：${levelText(selJudged)}）'));
-  it('N7：全年折叠的逗号随「点开看」收起', () => expect(pickSource).toContain('<Shut t="，点开看 ›"'));
+  it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });

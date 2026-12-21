@@ -1,3 +1,6 @@
+// @vitest-environment node
+// 这是 Worker 的测试：jsdom 的 AbortSignal 不能传给 Node 的 Request，会在 readDay 里被吞掉、快照永远读不到
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { publicTopicMonth } from '../server/almanac';

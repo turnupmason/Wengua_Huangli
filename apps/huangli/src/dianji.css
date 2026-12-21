@@ -53,7 +53,7 @@
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.05em; }
 .dj-field h2 small { font: var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-3); }
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
-.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; } /* 走查 2026-12-20：auto-fill，只露一本时不被拉成整宽 */
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
@@ -61,11 +61,11 @@
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
 .dj-deep > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font: 600 var(--fs-xl) var(--hd); color: var(--mo); }
 .dj-deep > summary small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
-.dj-deep > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-deep > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-deep[open] > summary::after { content: '收起'; }
 .dj-deep > .dj-field + .dj-field { margin-top: 16px; }
 /* CSS 生成的字不经过简转繁（fanti.ts 只转文字节点） */
-:lang(zh-Hant) :is(.dj-deep, .dj-files, .dj-fold):not([open]) > summary::after { content: '點開看'; }
+:lang(zh-Hant) :is(.dj-deep, .dj-files, .dj-fold):not([open]) > summary::after { content: '展開'; }
 
 .dj-summary p { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .dj-related { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 !important; }
@@ -74,7 +74,7 @@
 /* 书的目录：篇目与第一篇的章节合在一个折叠框里 */
 .dj-files > summary { display: flex; align-items: baseline; gap: 10px; min-height: 44px; line-height: 44px; cursor: pointer; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .dj-files > summary small { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.dj-files > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-files > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-files[open] > summary::after { content: '收起'; }
 .dj-files > ol, .dj-files > .dj-sections { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; max-height: 460px; overflow: auto; }
 .dj-files li { font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
@@ -158,6 +158,9 @@
 .dj-table td { min-width: 3em; max-width: 28em; }
 .dj-table .dj-cell-src { display: block; font-size: var(--fs-sm); color: var(--mo-3, var(--mo-2)); }
 .dj-table.is-short1 th:first-child, .dj-table.is-short1 td:first-child { white-space: nowrap; }
+.dj-table :is(th, td).is-short { white-space: nowrap; width: 1%; }
+.dj-table :is(th, td).is-long { min-width: 8em; }
+@media (max-width: 480px) { .dj-table th, .dj-table td { padding-inline: 8px; } } /* 长说明栏至少留一行六七个字 */
 /* 宽表：上方一行小字，右缘 56px 渐隐提示还有（第三轮 J-13：原先 28px、淡到 0.35，看不出来） */
 .dj-table-how { margin: 0.8em 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-2); }
 /* 同一节里只在第一张逐月表前说一次怎么读 */
@@ -323,7 +326,7 @@
 details.dj-about { margin-top: 8px; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 details.dj-about summary { min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; cursor: pointer; }
 details.dj-fold > summary { min-height: 44px; display: flex; align-items: center; font: 600 var(--fs-lg) var(--hd); color: var(--mo); cursor: pointer; }
-details.dj-fold > summary::after { content: '点开看'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
+details.dj-fold > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-tools a small { line-height: 1.5; }
 @media (max-width: 560px) {
@@ -372,6 +375,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 
 /* 起名 */
 .qm-zis { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+@media (min-width: 681px) { .qm-zis { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } } /* 走查 2026-12-20：桌面卡太窄，「字义请查字典」被折 */
 .qm-zis li { display: grid; gap: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); text-align: center; }
 .qm-zis b { font: 600 1.75rem/1.25 var(--sn); color: var(--mo); }
 .qm-zis .qm-py { font: var(--fs-md) var(--sn); color: var(--mo); }
@@ -506,7 +510,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-field { display: contents; }
 .app .dj-tool .pro-form .dj-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--xiong); box-shadow: 0 0 0 1px var(--xiong); }
 .dj-field-err { margin: 4px 0 0; color: var(--xiong); }
-.dj-fold-end { margin: 12px 0 0; text-align: center; }
+.dj-fold-end { margin: 12px 0 0; }
 .dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }
 
 /* 2026-12-15 推算工具页顶上的介绍卡（干什么用、怎么用、得到什么、结果里的词） */
@@ -538,3 +542,19 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
   .app .dj-page .dj-intro dd + dt { margin-top: 0; }
 }
 .app .dj-summary p.dj-lead { margin-top: 14px; max-width: 46em; }
+/* 走查 2026-12-20：每组先露的书，电脑上一排三本，手机上一本（「展开其余」的数随之不同） */
+.dj-rest-narrow { display: none; }
+@media (max-width: 680px) {
+  .dj-books:not(.is-all) > li:nth-child(n+2) { display: none; }
+  .dj-rest-wide { display: none; }
+  .dj-rest-narrow { display: inline; }
+}
+@media (min-width: 681px) { .dj-more-books.is-narrow-only { display: none; } }
+/* 走查 2026-12-20：分类跳转和「按要办的事」两排按钮紧挨着，一方一圆；全站按钮都是胶囊，这里也一样 */
+.app .dj-jump button { border-radius: 999px; }
+/* 电脑上分类按钮会折行，不是左右滑：去掉手机用的右端渐隐（原来第一行最后一颗「奇门」被淡成灰色，像不能点） */
+@media (min-width: 681px) { .app .dj-jump { -webkit-mask-image: none; mask-image: none; padding-right: 0; } }
+/* 设计复审 g4-A1：上面一条被 redesign.css 的 .app .pro-back.dj-more-books 压过，电脑上露出「展开其余 0 部」「-1 部」 */
+@media (min-width: 681px) { .app .pro-back.dj-more-books.is-narrow-only { display: none; } }
+/* 设计复审 g4-A2：同一行书卡等高后，内容少的卡把多出的高度摊到各行之间，作者行悬在中间——内容一律靠上 */
+.dj-books a { align-content: start; }

@@ -14,7 +14,7 @@ import { tidy } from '../tidy';
 export type Tone = 'ji' | 'xiong' | 'ping';
 
 /** 宜／不宜、吉／凶的小标签：带底色，一眼分得出。 */
-export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`dj-t2 is-${tone}`}>{children}</span>;
+export const Tag = ({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) => <span className={`dj-t2 is-${tone}${className ? ` ${className}` : ''}`}>{children}</span>;
 
 /** 结论卡。head：一句话结论；say：一两句白话；rows：要点 [名目, 结果]；tone：整体偏吉偏凶（左边色条）。 */
 export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {
@@ -49,13 +49,13 @@ export function Todo({ items: all, title = '可以这样用' }: { items: ReactNo
 }
 
 /** 一列标签＋说明的表：方位、时辰、日子逐行，左边宜／不宜标签。 */
-export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode }[]; caption?: string; className?: string }) {
+export function TagTable({ rows, caption, className }: { rows: { tone: Tone; tag: string; main: ReactNode; sub?: ReactNode; on?: boolean }[]; caption?: string; className?: string }) {
   // 标签列按这张表里最长的标签定宽（只有「吉」「平」一个字时不留一大片空）
   const w = Math.max(...rows.map((r) => r.tag.length), 1);
   return (
     <ul className={`dj-tt${className ? ` ${className}` : ''}`} aria-label={caption} style={{ '--tagw': `${w + 1.4}em` } as CSSProperties}>
       {rows.map((r, i) => (
-        <li key={i}>
+        <li key={i} className={r.on ? 'is-on' : undefined} aria-current={r.on || undefined}>
           <Tag tone={r.tone}>{r.tag}</Tag>
           <span>
             <b>{tidy(r.main)}</b>
@@ -96,7 +96,7 @@ export const GONG8: [string, string, string][] = [
  * 房子平面九宫格（上北下南、左西右东；站在房子正中看）。每格三行，是这一方的三个细方位（罗盘上的三个字）。
  * spot(c)：这个细方位的标签与色；center：正中那格写什么。
  */
-export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c: string) => { tone: Tone; tag: string } | undefined; center?: ReactNode; caption: string }) {
+export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c: string) => { tone: Tone; tag: string; className?: string } | undefined; center?: ReactNode; caption: string }) {
   return (
     <figure className="dj-plan9">
       <div className="dj-plan9-grid" role="table" aria-label={caption}>
@@ -105,14 +105,14 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
             <div key={k} className="dj-plan9-c" role="row"><span role="cell">{center}</span></div>
           ) : (
             <div key={k} role="row" aria-label={name}>
-              <b role="rowheader">{tidy(name)}</b>
+              <b role="rowheader">{tidy(name.length === 1 ? `正${name}` : name) /* 设计复审 g5：和出行、本命的八方图同一写法 */}</b>
               {[...cs].map((c, i) => {
                 const v = spot(c);
                 const pos = i === 1 ? '正' : sideOf(name, i);
                 return (
                   <span key={c} role="cell" className={v ? `is-${v.tone}` : ''}>
                     <i>{pos}</i>
-                    {v ? <Tag tone={v.tone}>{v.tag}</Tag> : <em>—</em>}
+                    {v ? <Tag tone={v.tone} className={v.className}>{v.tag}</Tag> : <em>—</em>}
                   </span>
                 );
               })}

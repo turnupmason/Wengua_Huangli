@@ -55,7 +55,7 @@ async function freePro(page, ctx) {
   assert((await page.locator('.pro-versions li').count()) === 0 && /入宅（搬家入宅）还没有定日/.test(await page.textContent('.pro-problems')), '免费：没定日不能定稿，列出「还没有定日」');
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '免费：委托页不出内部用语');
   assert((await page.getByRole('button', { name: /导出这一份/ }).count()) === 1, '免费：能导出这一份');
-  await page.getByText('自己家用（家用版）').first().click();
+  await page.getByText('自己家用', { exact: true }).first().click();
   await page.waitForFunction(() => !document.querySelector('#pro-office')?.required);
   assert(true, '免费：能切成家用版（馆号不再必填）');
   if (!memberBase) { console.log('note - 没给会员地址，跳过「已定稿的单子免费照常能打印」'); return; }

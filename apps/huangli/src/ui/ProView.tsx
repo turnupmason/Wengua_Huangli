@@ -27,6 +27,7 @@ import { fxRegion } from '../domain/products';
 import type { HolidayRegion } from '../domain/holidays';
 import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi } from '../domain/plain';
 import './pro.css';
+import { DateBox } from './DateBox';
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
 const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等'));
@@ -174,7 +175,7 @@ function TimeField({ value, disabled, onChange }: { value?: string; disabled: bo
   const [bad, setBad] = useState('');
   return (
     <>
-      <input type="time" value={value ?? ''} disabled={disabled} onChange={(e) => { const v = e.target.value; setBad(badTime(v) ? v : ''); onChange(normTime(v)); }} />
+      <DateBox type="time" value={value ?? ''} disabled={disabled} onChange={(e) => { const v = e.target.value; setBad(badTime(v) ? v : ''); onChange(normTime(v)); }} />
       {bad && <small className="pro-warn" role="alert">{tidy(["时刻「", bad, "」看不懂，按没填算；请按 24 小时制填，如 09:30。"])}</small>}
     </>
   );
@@ -396,11 +397,11 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span>自己家用<span className="nobr">（家用版）</span>{/* 第九轮 iOS 终版：括号整块换行，不剩「版）」 */}<small>不用填<span className="nobr">馆号、署名，</span>默认从「我家」带入{/* 第九轮 U2：逗号跟着不拆的「馆号、署名」，不落行首 */}</small></span>
+        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}{/* 设计复审 g3-12：手机上三行、拆开「不用填馆号」；只留一句，和右边专业版一样两行（带入「我家」资料里另有一项） */}<span className="nobr">家用版：</span><span className="nobr">不用填馆号、署名</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
-        <span>替客户出单<span className="nobr">（专业版）</span><small>择日师出单，要填<span className="nobr">馆号、署名</span></small></span>
+        <span><b>替客户出单</b><small><span className="nobr">专业版：</span><span className="nobr">择日师用，</span><span className="nobr">要填馆号、署名</span>{/* 设计复审 g3-12：同左边，「要填馆号」不拆 */}</small></span>
       </label>
     </div>
   );
@@ -440,8 +441,9 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   };
   return (
     <section className="pro-io">
-      <h3>换新设备：导出、导入委托</h3>
-      <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。这台设备上已有的同一份委托不会被覆盖。只想发一份给同行的，打开那份委托，点最下面「导出这一份」。')}</p>
+      <h3>换手机：导出、导入委托</h3>
+      {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
+      <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份委托不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
         setMessage(`已发起下载，共 ${list.length} 份委托。请确认文件已保存。`);
@@ -456,11 +458,11 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
         <p role="status">{tidy(["新增 ", count('新增'), " 份 · 重复 ", count('重复'), " 份 · 冲突 ", count('冲突'), " 份 · 格式有误 ", count('跳过'), " 份。将导入 ", total, " 份，跳过 ", preview.rows.length - total, " 份。"])}</p>
         <ol>
           {preview.rows.map(({ status, file, local, reason, fixed }, i) => <li key={i}>
-            <b>{tidy(status)}</b> {file && `${KE_TYPES[file.type].label} · ${file.id}`} {reason}
+            <b>{tidy(status)}</b> {file && `${KE_TYPES[file.type].label}（编号 ${file.id}）`} {reason}
             {fixed && <small className="pro-warn">{tidy(["看不懂、导入时略去：", fixed.join('、')])}</small>}
             {status === '冲突' && local && file && <>
-              <div>本机：{local.client || '未填称呼'} · 定稿 {local.finals.length} 版</div>
-              <div>文件：{file.client || '未填称呼'} · 定稿 {file.finals.length} 版</div>
+              <div>本机：{local.client || '未填称呼'}，定稿 {local.finals.length} 版</div>
+              <div>文件：{file.client || '未填称呼'}，定稿 {file.finals.length} 版</div>
               <div>{tidy(['不同的地方：', importDiff(local, file).join('；')])}</div>
               {local.finals.length > file.finals.length && <p className="pro-warn">{tidy("本机的定稿版本更多，覆盖会丢掉这些定稿。")}</p>}
               <label className="pro-check"><input type="checkbox" checked={replace.includes(file.id)} onChange={(e) => setReplace(e.target.checked ? [...replace, file.id] : replace.filter((id) => id !== file.id))} />覆盖本机 {file.id}</label>
@@ -611,13 +613,14 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       </header>
       {/* 小白通读第三轮：先说日课单是什么、分几步做 */}
       <p className="pro-intro">{tidy('结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。')}</p>
+      {/* 设计复审 g3：先问自己家用还是替客户，再列步骤（原来步骤①说「点下面要办的事」，紧接着又说「先选」，次序打架） */}
+      <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
+      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
       <ol className="pro-howto">
         <li>点下面要办的事</li>
         <li>{tidy("每一步从候选日子里挑一天")}</li>
         <li>{tidy("定稿，打印或存成图片")}</li>
       </ol>
-      <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
-      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
       {askType && (
         <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelAsk(); } }}>
@@ -630,19 +633,19 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
-          已删除委托「{trash.client || KE_TYPES[trash.type].label} · {trash.id}」。
+          已删除委托「{trash.client || KE_TYPES[trash.type].label}」（编号 {trash.id}）。
           <button type="button" onClick={() => { if (update(trash)) setTrash(null); }}>撤销</button>
         </p>
       )}
       <div className="pro-start">
-        {/* 第五轮 G-60：小字和里面的用事同一叫法；「·」跟前一项连排（行首不出现「·」），「）」本身带右空，后面不再加空格 */}
+        {/* 第五轮 G-60：小字和里面的用事同一叫法；走查 2026-12-20：间隔号改顿号，跟前一项连排，行尾不挂「·」 */}
         {/* D-0023 第 20 点（G-02）：开业、开店合成「开业开店日课」，进去勾要哪几项；建房安葬也是进去勾 */}
         {NEW_TYPES.map((t) => {
           const xs = isShop(t) ? KE_TYPES[t].items.map((i) => i.label.replace(/（.*?）/g, '')) : [...KE_TYPES[t].items.map((i) => (t === 'sangshi' ? i.label.replace(/（.*?）/g, '') : i.label)), ...(t === 'zaozang' ? ['坐山资料'] : t === 'sangshi' ? ['做七'] : [])];
           return (
             <button key={t} type="button" aria-expanded={startHome === null ? askType === t : undefined}
               aria-controls={askType === t ? 'pro-ask-mode' : undefined}
-              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建：{KE_TYPES[t].label}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? (x.endsWith('）') ? '·' : ' ·') : ''}</span>{k < a.length - 1 ? (k === a.length - 2 && a[k + 1].length <= 3 ? '\u00a0' : ' ') /* 最后一项两三个字的跟前一项连排，不单独掉一行 */ : ''}</Fragment>)])}</small></button>
+              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建：{KE_TYPES[t].label}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? '、' : ''}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : '' /* 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
           );
         })}
       </div>
@@ -655,7 +658,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
             {list.map((c) => (
               <li key={c.id}>
                 <button type="button" onClick={() => down(proHash(c.id))}>
-                  <b>{tidy([KE_TYPES[c.type].label, " · ", c.id])}</b>
+                  <b>{tidy([KE_TYPES[c.type].label, "（编号 ", c.id, "）"])}</b>
                   {/* 第八轮 K16-4（x11）：带「单子写给谁」或孩子称呼，家里几份分得清 */}
                   <small>{tidyUser([c.home ? '家用版' : '专业版', c.client || c.zhuName ? `${c.client || c.zhuName}` : '', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'].filter(Boolean).join(' · '))}</small>
                 </button>
@@ -665,7 +668,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </section>
       )}
       <ImportPanel list={list} onDone={setList} />
-      <p className="alm-src">{tidy('资料只存在这台手机（电脑）上。')}</p>
+      {/* 设计复审 g3-14：末行「资料只存在这台手机（电脑）上」和上面「换手机」一节说的是一回事，删去 */}
     </div>
   );
 }
@@ -692,6 +695,19 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const member = entitlement === 'member';
   const [askDel, setAskDel] = useState(false);
   const [exported, setExported] = useState(false);
+  // 设计复审 g3-23：步骤条标出正看到哪一步（屏幕中线落在哪一节），不然看着像三个静态标签
+  const [stepAt, setStepAt] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const mid = innerHeight / 2;
+      const rv = document.getElementById('pro-review')?.getBoundingClientRect();
+      const inf = document.getElementById('pro-info')?.getBoundingClientRect();
+      setStepAt(rv && rv.top < mid ? 2 : inf && inf.bottom < mid ? 1 : 0);
+    };
+    f();
+    document.addEventListener('scroll', f, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', f, { capture: true });
+  }, []);
   const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
   // 预览会卸载整张表单。两种返回都等路由把焦点移到正文后，再定位到原版次的按钮。
   const previewId = printRoute && printV ? `pro-${printRoute.kind}-${printV.version}` : null;
@@ -1098,7 +1114,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : (
           <label>
             <span>{hint(label)}</span>
-            <input id={c.type === 'baobao' ? 'pro-baby' : undefined} required={c.type === 'baobao'} type="date" value={b ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
+            <DateBox id={c.type === 'baobao' ? 'pro-baby' : undefined} required={c.type === 'baobao'} type="date" value={b ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
             <ZhDate value={b} />
             {milestones && <small role="status">{tidy(["出生当天算第 1 天。满月（第 30 天）为 ", dateLabel(milestones.manyue), "，百日为 ", dateLabel(milestones.bairi), "。"])}</small>}
           </label>
@@ -1144,8 +1160,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第六轮 G-01、G-14（D-0023 第 21 点）：家用版不先摆馆号、署名，不问馆址、电话；「客户称呼」叫「单子写给谁」
   const officeFields = (
     <>
-      <label><span>{hint(home ? '抬头（选填，例：某家）' : '馆号')}</span><input id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} maxLength={SHORT_MAX} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '可留空' : '例：某某堂'} /></label>
-      <label><span>{hint(home ? '经办人（选填，只印在核对单上）' : '师傅署名')}</span><input id="pro-master" aria-label={home ? '经办人' : '师傅署名'} required={!home} maxLength={SHORT_MAX} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '可留空' : '例：某师傅'} /></label>
+      <label><span>{hint(home ? '抬头（选填）' : '馆号')}</span><input id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} maxLength={SHORT_MAX} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '例：某家' : '例：某某堂'} /></label>
+      <label><span>{hint(home ? '经办人（选填）' : '师傅署名')}</span><input id="pro-master" aria-label={home ? '经办人' : '师傅署名'} required={!home} maxLength={SHORT_MAX} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '只印在核对单上' : '例：某师傅'} /></label>
     </>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -1154,7 +1170,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       <header className="alm-pagehead">
         <div>
           {/* 小白通读第三轮：家用版不说「委托」 */}
-          <p className="alm-kicker">{tidy([type.label, home ? '' : ` · 委托 ${c.id}`])}</p>
+          {/* 设计复审 g3-27：家用版没填称呼时大标题已是「新的××日课单」，眉题不再重复 */}
+          {!(home && !c.client) && <p className="alm-kicker">{tidy([type.label, home ? '' : ` · 委托 ${c.id}`])}</p>}
           <h2>{c.client || (home ? `新的${type.label}单` : '新委托')}</h2>
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ 全部委托</button>
@@ -1164,9 +1181,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {printRoute && !printV && <p className="pro-warn" role="alert">{tidy(`没有第 ${printRoute.v} 版定稿${c.finals.length ? `（现有第 1 到第 ${c.finals.length} 版）` : '（还没定稿）'}，先回到这份单子；已定稿的在最下面选版次打开。`)}</p>}
 
       <nav className="pro-steps" aria-label="日课单步骤">
-        <button type="button" onClick={() => goTo(infoMissing ?? 'pro-info')}>1 资料<small>{tidy(infoMissing ? '去补填' : '已齐')}</small></button>
-        <button type="button" onClick={() => goTo(needsBirth ? 'pro-baby' : pending ?? infoMissing ?? `pro-item-${activeItems[0]?.id}`)}>2 排期<small>{tidy(["已定 ", scheduled, "/", activeItems.length])}</small></button>
-        <button type="button" onClick={() => goTo('pro-review')}>3 定稿与打印<small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
+        <button type="button" aria-current={stepAt === 0 ? 'step' : undefined} onClick={() => goTo(infoMissing ?? 'pro-info')}>1 资料<small>{tidy(infoMissing ? '去补填' : '已齐')}</small></button>
+        <button type="button" aria-current={stepAt === 1 ? 'step' : undefined} onClick={() => goTo(needsBirth ? 'pro-baby' : pending ?? infoMissing ?? `pro-item-${activeItems[0]?.id}`)}>2 排期<small>{tidy(["已定 ", scheduled, "/", activeItems.length])}</small></button>
+        <button type="button" aria-current={stepAt === 2 ? 'step' : undefined} onClick={() => goTo('pro-review')}>3 定稿与打印<small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
       </nav>
       <section className="pro-card" id="pro-info" tabIndex={-1}>
         <h3>一、{home ? '要排的事和家里资料' : '委托资料'}</h3>
@@ -1177,7 +1194,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input aria-label="馆址" maxLength={SHORT_MAX} value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="如：某某路某号" /></label>}
           {!home && <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" aria-label="电话" maxLength={SHORT_MAX} value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>}
           {/* 第八轮 K5-6（x9-R12）：有安葬的写明是在世的家属；K15-2：补 aria-label */}
-          <label><span>{hint(home ? (hasWang(c) ? '单子写给谁（即「客户称呼」；写在世的家属，不是过世的人，选填）' : '单子写给谁（即「客户称呼」，选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input aria-label={home ? '单子写给谁' : '客户称呼'} maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : '可留空'} /></label>
+          <label><span>{hint(home ? (hasWang(c) ? '单子写给谁（即「客户称呼」；写在世的家属，不是过世的人，选填）' : '单子写给谁（即「客户称呼」，选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input aria-label={home ? '单子写给谁' : '客户称呼'} maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : undefined} /></label>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {/* 第九轮 J9（v9-U2）：一个人那一套带入、单子却写给别人（爸妈），宅主是带入的这个人，说一声 */}
           {home && isZhai(c.type) && c.client.trim() && sets[Number(jiaPick.split(':')[0])]?.single && jiaPick && <p className="pro-why">{tidy(['单子上的', zhaiNames(c)[0], '按带入的「', sets[Number(jiaPick.split(':')[0])].name || '我', '」算；替', c.client.trim(), '排的，先在「我家」加一套', c.client.trim(), '的资料再带入，或者选「不带入」把生日留空。'])}</p>}
@@ -1217,7 +1234,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
               {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
               <p className="pro-why">{tidy('生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。')}</p>
-              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么（点开看）")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
+              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -1250,9 +1267,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <button type="button" onClick={() => setJiaAsk(null)}>不换</button>
             </div>
           )}
-          {(c.type === 'marriage' || isZhai(c.type)) && <label className="pro-check"><input type="checkbox" checked={!!c.pregnant} onChange={(e) => set({ pregnant: e.target.checked || undefined })} />家有孕妇（安床、安灶碰上这个月胎神在床、在灶时提醒）</label>}
+          {(c.type === 'marriage' || isZhai(c.type)) && <label className="pro-check"><input type="checkbox" checked={!!c.pregnant} onChange={(e) => set({ pregnant: e.target.checked || undefined })} />家有孕妇<small>{/* 设计复审 g3-29：括号说明太长、手机上拆开「在床」，改成标签下的小字 */}{tidy('安床、安灶碰上这个月胎神在床、在灶时提醒')}</small></label>}
           {/* 第六轮 G-70：预产期前后一个月的入宅、安床提醒一句 */}
-          {(c.type === 'marriage' || isZhai(c.type)) && c.pregnant && <label><span>预产期（选填；入宅、安床落在前后一个月内会提醒）</span><input type="date" value={c.due ?? ''} onChange={(e) => set({ due: e.target.value || undefined })} /><ZhDate value={c.due} /></label>}
+          {(c.type === 'marriage' || isZhai(c.type)) && c.pregnant && <label><span>预产期（选填；入宅、安床落在前后一个月内会提醒）</span><DateBox type="date" value={c.due ?? ''} onChange={(e) => set({ due: e.target.value || undefined })} /><ZhDate value={c.due} /></label>}
           {c.type === 'zaozang' && c.items.includes('shuzao') && shanSelect('房子坐山（竖造）', c.shan, (s) => set({ shan: s }))}
           {hasFen(c) && shanSelect('坟背靠的方向（坐山；安葬，选填）', fen, (s) => set({ fen: s.shan ? s : null }), true)}
           {/* fix16 C1-19：选日子里填过坟背靠的方向的，可一键带入（同下面过世的人生日） */}
@@ -1289,7 +1306,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {c.type === 'sangshi' && (
             <label>
               <span>{hint('过世的日子（选填，填了单子上附做七的日子）')}</span>
-              <input type="date" aria-label="过世的日子" max={MAX_DAY} value={c.death ?? ''} onChange={(e) => set({ death: e.target.value || undefined })} />
+              <DateBox type="date" aria-label="过世的日子" max={MAX_DAY} value={c.death ?? ''} onChange={(e) => set({ death: e.target.value || undefined })} />
               <ZhDate value={c.death} />
               {c.death && <small role="status">{tidy(['做七（过世当天算第一天）：', zuoqi(c.death).slice(0, 7).map((x) => `${x.label} ${md(x.date)}`).join('、')])}</small>}
             </label>
@@ -1308,7 +1325,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           ))}
           <label>
             <span>{c.type === 'marriage' ? '婚期大概几月（从哪个月起看）' : '从哪个月起'}</span>
-            <input type="month" min={FIRST_MONTH} max={LAST_MONTH} value={c.from} onChange={(e) => e.target.value && set({ from: clampMonth(e.target.value) })} />
+            <DateBox type="month" min={FIRST_MONTH} max={LAST_MONTH} value={c.from} onChange={(e) => e.target.value && set({ from: clampMonth(e.target.value) })} />
           </label>
           <label>
             <span>看几个月</span>
@@ -1351,7 +1368,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {stages && <nav aria-label="装修工序" className="pro-summary">
         {activeItems.map((it) => <button type="button" key={it.id} aria-current={current === it ? 'step' : undefined} onClick={() => goTo(`pro-item-${it.id}`)}>
           <b>{tidy(it.label)}</b>
-          <span>{dateOf(it.id) ? dateLabel(dateOf(it.id)!) : '待定'}{warns.some((w) => w.ids.includes(it.id)) ? ' · 待核对' : ''}</span>
+          <span>{dateOf(it.id) ? dateLabel(dateOf(it.id)!) : '待定'}{warns.some((w) => w.ids.includes(it.id)) ? '，待核对' : ''}</span>
         </button>)}
       </nav>}
       {/* 第九轮 J9（x10-T3）：没填宝宝生日，排期区就说先填，不等走到定稿才卡住 */}
@@ -1387,7 +1404,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               const reminder = j && it.ruleEvent !== 'anzang' && xphLine(xphOf(c, it.id, it.ruleEvent, j.ganzhi[1], j.zonghe?.xz?.good));
               return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
                 <b>{tidy(it.label)}</b>
-                <span>{ch?.date ? `${dateLabel(ch.date)} · ${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}` : '去定日'}</span>
+                <span>{ch?.date ? `${dateLabel(ch.date)}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}` : '去定日'}</span>
                 {reminder && <span className="pro-warn">{proSay(reminder) /* 第八轮二轮 pro#4：过一遍说法清理（同候选卡），不露「这件事升等只看主事的那一位」 */}</span>}
               </button>;
             })}
@@ -1426,7 +1443,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         {next && last && !unchanged && <p className="pro-why">{tidy(["与第 ", last.version, " 版相比，", changes.join('，') || '资料或打印设置有改动', "。旧版仍可重印。"])}</p>}
         {retained.length > 0 && <div className="pro-warn" role="alert">
           <p>{tidy("排期有变，以下文字仍沿用上一版。请核对其中提到的日期和时辰。")}</p>
-          {retained.map(it => <p key={it.itemId}>{it.label} · {noteName(home)}：{it.note} <button type="button" className="dj-inline" onClick={() => goTo(`pro-note-${it.itemId}`)}>修改{noteName(home)}</button></p>)}
+          {retained.map(it => <p key={it.itemId}>{it.label}的{noteName(home)}：{it.note} <button type="button" className="dj-inline" onClick={() => goTo(`pro-note-${it.itemId}`)}>修改{noteName(home)}</button></p>)}
         </div>}
         {/* 第六轮 G-74：「已核对」紧挨定稿键，做大一点 */}
         {!problems.length && askSure && !unchanged && <label className="pro-check pro-sure"><input type="checkbox" checked={sure === askSure} onChange={(e) => setSure(e.target.checked ? askSure : '')} />{retained.length ? '已核对以上内容，沿用的文字与新排期一致' : `已核对上面 ${warnings.length} 处，仍按现在的日子定稿`}</label>}
@@ -1434,14 +1451,14 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
-        {!unchanged && member && (problems.length > 0 ? <p className="pro-why" role="note">{tidy(["定稿键要等上面列的 ", problems.length, " 项补齐才能点。"])}</p> : !next ? <p className="pro-why" role="note">{tidy('正在取各项的资料，取到就能定稿。')}</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">{tidy('先勾定稿键上面的「已核对」，定稿键才能点。')}</p> : null)}
+        {!unchanged && member && (problems.length > 0 ? null /* 设计复审 g3-24：上面已列缺项清单和怎么补，不再第三遍说「要等补齐」 */ : !next ? <p className="pro-why" role="note">{tidy('正在取各项的资料，取到就能定稿。')}</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">{tidy('先勾定稿键上面的「已核对」，定稿键才能点。')}</p> : null)}
         {c.finals.length > 0 && (
           <>
             <h4 id="pro-versions" tabIndex={-1}>选择已定稿的版本，预览、打印或存图</h4>
             <ul className="pro-versions">
               {[...c.finals].reverse().map((v) => (
                 <li key={v.version}>
-                  <b>{tidy(["第 ", v.version, " 版"])}</b> · {atText(v.at)}
+                  <b>{tidy(["第 ", v.version, " 版"])}</b>，{atText(v.at)}
                   {reprintNote(v) && <small className="pro-warn">{tidy(reprintNote(v))}</small>}
                   <span>
                     {/* 第六轮 G-01：家用版叫「日课单」「核对单」 */}
@@ -1453,6 +1470,14 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             </ul>
           </>
         )}
+        {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
+        <button type="button" className="pro-later" onClick={() => {
+          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
+          setExported(true);
+        }}>导出这一份（存到本机）</button>
+        {/* 同「导出全部委托」：说一声已发起下载 */}
+        {exported && <p role="status">{tidy("已发起下载这一份委托。请确认文件已保存。")}</p>}
+        {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
         {askDel ? (
           <div className="pro-delask" role="alert">
             <p>{tidy(["要删除这份委托吗？", c.finals.length ? `已定稿的 ${c.finals.length} 版也会一起删掉。` : '', "删掉后回到委托列表，可以撤销一次。"])}</p>
@@ -1462,13 +1487,6 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         ) : (
           <button type="button" className="pro-delete" onClick={() => setAskDel(true)}>删除这份委托</button>
         )}
-        {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
-        <button type="button" className="pro-later" onClick={() => {
-          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
-          setExported(true);
-        }}>导出这一份（存到本机）</button>
-        {/* 同「导出全部委托」：说一声已发起下载 */}
-        {exported && <p role="status">{tidy("已发起下载这一份委托。请确认文件已保存。")}</p>}
       </section>
     </div>
   );
@@ -1824,7 +1842,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
         {heed.length > 0 && (heed.length > 2 ? heed.map((x, k) => <small key={x} className="c">{tidy([k ? '' : '留意：', k ? '· ' : '', x])}</small>) : <small className="c">{tidy(["留意：", heed.join('；')])}</small>)}
         {cau.minnan.length > 0 && (
           <details className="pro-minnan">
-            <summary>{tidy(["另有 ", cau.minnan.length, " 条闽台通书的说法（点开看）"])}</summary>
+            <summary>{tidy(["另有 ", cau.minnan.length, " 条闽台通书的说法"])}</summary>
             {cau.minnan.map((x) => <small key={x}>{tidy(c.pregnant ? x.replace(/（名目：[^）]*）/, '') : x)}</small>)}
           </details>
         )}
@@ -1841,7 +1859,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       <li key={d.date} id={acts ? `cand-${it.id}-${d.date}` : undefined} className={choice.date === d.date ? 'on' : ''}>
         <span className="pro-d">
           <b>{tidy(dateLabel(d.date))}</b>
-          <small>{tidy(["农历", d.lunarLabel, " · ", d.ganzhi, "日 · ", d.jianchu, "日"])}</small>
+          <small>{tidy(["农历", d.lunarLabel, "，", d.ganzhi, "日，", d.jianchu, "日"])}</small>
           {/* 第五轮 O-10：海外另注当地时间 */}
           {jieText(d.date) && <small>{tidy(bjLocal(jieText(d.date), d.date))}</small>}
           {/* 第四轮 G-43：标假日；清明是扫墓的日子 */}
@@ -1927,20 +1945,22 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
     <section className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
       <h3>{cn}、{it.label}</h3>
       {/* 第六轮 G-05：这一项怎么挑的说明折起来 */}
-      <details className="pro-minnan"><summary>{tidy("这一项怎么挑（点开看）")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
+      <details className="pro-minnan"><summary>{tidy("这一项怎么挑")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
+      {/* 设计复审 g3-25：勾选框按纳采、安床、嫁娶排，下面各节嫁娶在前；说一句为什么（不改勾选次序，见 domain/pro.ts） */}
+      {c.type === 'marriage' && it.id === 'jiaqu' && c.items.some((x) => x !== 'jiaqu') && <p className="pro-why">{tidy(['先定婚期，', KE_TYPES.marriage.items.filter((x) => x.id !== 'jiaqu' && c.items.includes(x.id)).map((x) => x.label.replace(/（.*?）/g, '')).join('、'), '按婚期往前挑。'])}</p>}
       {/* 装修入伙日课（第四轮裁决 28）、开店、宝宝日课（第五轮裁决 38）：几件事前后隔几个月，各项各自从哪个月起看 */}
       {(c.type === 'zhuangxiu' || c.type === 'kaidian' || c.type === 'baobao') && member && (
         <div className="pro-form">
           <label>
             {/* 第五轮 G-29：括号跟实际看几个月；G-07：没改过的跟着前一项定的日子 */}
             <span>{hint(`这一项从哪个月起（看 ${months.length} 个月${c.type === 'zhuangxiu' ? '；装修要几个月的，入宅、安床往后挑' : c.type === 'kaidian' && c.items.includes('dongtu') && ['banjia', 'kaiye'].includes(it.id) ? '；装修要几个月的，拜神入伙、开张往后挑' /* fix16 C2-27：同装修入伙 */ : ''}${fo && !choice.from ? (fo.wed ? `；现在看到${fo.after}那个月为止` : `；现在跟着${fo.after}那个月起`) : ''}）`)}</span>
-            <input type="month" min={FIRST_MONTH} max={LAST_MONTH} value={choice.from ?? months[0] ?? c.from} onChange={(e) => e.target.value && onLater(clampMonth(e.target.value))} />
+            <DateBox type="month" min={FIRST_MONTH} max={LAST_MONTH} value={choice.from ?? months[0] ?? c.from} onChange={(e) => e.target.value && onLater(clampMonth(e.target.value))} />
           </label>
         </div>
       )}
       {!it.ruleEvent ? (
         <div className="pro-form">
-          <label><span>师傅自定日期</span><input type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
+          <label><span>师傅自定日期</span><DateBox type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
           <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
@@ -2000,7 +2020,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           {/* 第四轮 G-12、G-02：大利月两说只说一次（选日子同） */}
           {it.ruleEvent === 'jiaqu' && daliyue && (
             <details className="pro-minnan">
-              <summary>{tidy("大利月、闽台通书的大忌怎么看（点开看）")}</summary>
+              <summary>{tidy("大利月、闽台通书的大忌怎么看")}</summary>
               <small>{tidy(DALIYUE_NOTE)}</small>
               <small>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；官修《协纪辨方书》不忌，只在每天的「留意」里提一句。")}</small>
             </details>
@@ -2059,7 +2079,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           <div className="pro-form">
             <label>
               <span>不在候选里？{home ? '自己定日期' : '师傅自定日期'}</span>
-              <input
+              <DateBox
                 type="date"
                 min="1901-01-01"
                 max={MAX_DAY}
@@ -2090,7 +2110,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       {(choice.date || !it.ruleEvent) && (
       <div className="pro-form">
         <label>
-          <span>{hint('时辰（可留空）')}</span>
+          <span>{hint('时辰（选填）')}</span>
           <input value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value, hourFrom: 'hand' })} placeholder="如：巳时（9–11 点）" />
         </label>
         {choice.hour?.trim() && !proTime(choice.hour) && <p className="pro-warn" role="note">{tidy("无法核验同日先后顺序和时柱。请选推荐时辰，或填写明确的钟点，如「早上八点」或「08:00」。")}</p>}
@@ -2110,7 +2130,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           </>
         )}
         {it.ruleEvent && (
-          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（可留空）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
+          <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（选填）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
         )}
       </div>
       )}
@@ -2179,7 +2199,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
   const col = (d: Judged, l: ReturnType<typeof linesOf>, other: Set<string>) => (
     <td>
       <b>{tidy(dateLabel(d.date))}</b>
-      <p>{tidy(["农历", d.lunarLabel, " · ", d.ganzhi, "日 · ", d.jianchu, "日"])}</p>
+      <p>{tidy(["农历", d.lunarLabel, "，", d.ganzhi, "日，", d.jianchu, "日"])}</p>
       <p className={`seal-inline ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tidy(tierOf(d))}</p>
       {d.zonghe && <p className="c">{tidy(plainVotes(d.zonghe))}</p>}
       {/* 第六轮 G-73：两天的好时辰也比 */}
@@ -2187,7 +2207,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
       {l.lines.filter((x) => !other.has(key(x))).map(([m, x]) => <p key={m + x} className={m === '＋' ? undefined : 'c'}>{tidy([m, " ", x])}</p>)}
       {l.minnan.length > 0 && (
         <details className="pro-minnan">
-          <summary>{tidy(["另有 ", l.minnan.length, " 条闽台通书的说法（点开看）"])}</summary>
+          <summary>{tidy(["另有 ", l.minnan.length, " 条闽台通书的说法"])}</summary>
           {l.minnan.map((x) => <small key={x}>{tidy(x)}</small>)}
         </details>
       )}
@@ -2258,7 +2278,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
     if (h && mourn) return '';
     return h ? `${h.name.replace(/，部分州$/, '')}${h.work ? (/调休/.test(h.name) ? '' : '，调休上班') : /，部分州$/.test(h.name) ? '，部分州放假' : '，放假'}` : ''; // 第六轮 R-07
   };
-  const dateText = (d: string) => `${dateLabel(d)}${tw ? `（${minguo(d, true)}）` : ''}${holName(d) ? ` · ${holName(d)}` : ''}`; // 2026-12-17：不再「（周五）（春节，放假）」两个括号连着
+  const dateText = (d: string) => `${dateLabel(d)}${tw ? `（${minguo(d, true)}）` : ''}${holName(d) ? `，${holName(d)}` : ''}`; // 2026-12-17：不再「（周五）（春节，放假）」两个括号连着
   // 有安葬是丧事：客户单不用红线、红字（第四轮 G-31）；竖排也出，白底（第五轮裁决 38，G-47）；只择竖造（起房）是喜事，照常红单
   const mourn = c.type === 'sangshi' || (c.type === 'zaozang' && v.items.some((x) => x.itemId === 'anzang'));
   const red = kind === 'client' && c.sheet === 'red';
@@ -2307,11 +2327,12 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   const atDay = ((p) => `${p.year}-${p.month}-${p.day}`)(Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(v.at)).map((x) => [x.type, x.value])));
   const day = `${Number(atDay.slice(0, 4))}年${Number(atDay.slice(5, 7))}月${Number(atDay.slice(8, 10))}日`;
   // 2026-12-17（日课单审查第 2 条）：委托号、第几版是记账用的，只印在核对单；客户单只写哪天择的
-  const running = kind === 'client' ? `${day}${tw ? `（${minguo(atDay, true)}）` : ''}择` : `${home ? '' : `委托 ${c.id} · `}第 ${v.version} 版定稿 · ${day}${tw ? `（${minguo(atDay, true)}）` : ''}`;
+  const running = kind === 'client' ? `${day}${tw ? `（${minguo(atDay, true)}）` : ''}择` : `${home ? '' : `委托 ${c.id}　`}第 ${v.version} 版定稿　${day}${tw ? `（${minguo(atDay, true)}）` : ''}`;
   // 日期相同按时辰先后，未指定或看不懂的放在当天最后。只排副本，不修改定稿。
   const start = (hour: string) => timeWindow(hour)?.start ?? 1440;
   const items = [...v.items].sort((a, b) => a.date.localeCompare(b.date) || start(a.hour) - start(b.hour));
-  const sequence = !home && items.some((it, i) => it !== v.items[i]) // 第九轮 J5（x3-T3）：给家里人看的不解释排序
+  // 第九轮 J5（x3-T3）：给家里人看的不解释排序；专业版客户单照印（设计复审 g3 曾改成只印核对单，合主线后按 J5）
+  const sequence = !home && items.some((it, i) => it !== v.items[i])
     ? `按时间排列，原项目顺序为${v.items.map((it) => it.label.replace(/（.*?）/g, '')).join('、')}`
     : '';
   const snapshot = (id: string) => v.items.find((x) => x.itemId === id);
@@ -2330,7 +2351,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   const people = v.nvLead ? [v.nvGz && `宅主（女主人）${v.nvGz}年生`, v.zhuGz && `${zhuName}${v.zhuGz}年生`] : [v.zhuGz && `${zhuName}${v.zhuGz}年生${due}`, v.nvGz && `女主人${v.nvGz}年生`];
   // 第八轮 K14-13（z7-T5）：写给的就是孩子本人（称呼相同）的，合成「致 二宝（丙午年生）」
   const selfTo = !!(v.print.client && v.client && !v.nvLead && v.zhuGz && v.client === zhuName);
-  const meta = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter(Boolean).join(' · ');
+  const meta = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter(Boolean).join('　');
   // 嫁娶周堂（第五轮裁决 38，只作资料）：核对单都印；客户单只印值翁姑的那句旧俗提醒
   const zt = (it: FinalVersion['items'][number]) => (it.itemId === 'jiaqu' && c.type === 'marriage' ? zhouTangText(it.date, v.couple?.noWengGu) : '');
   const ztClient = (it: FinalVersion['items'][number]) => (/^周堂值[翁姑]/.test(zt(it)) ? zt(it) : '');
@@ -2484,8 +2505,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
         <button type="button" disabled={red && tight} onClick={() => window.print()}>打印或保存</button>
-        {/* fix16 F-18：「微信」不拆成两行 */}
-        {kind === 'client' && <button type="button" onClick={saveImage}>存成图片（{red && <span className="alm-nw">{sheetLabel}，</span>}<span className="alm-nw">发微信</span>、WhatsApp）</button>}
+        {/* 设计复审 g3：按钮只写「存成图片」（原来括号一长串在手机上折三行），发微信、WhatsApp 写在下面说明里 */}
+        {kind === 'client' && <button type="button" onClick={saveImage}>存成图片</button>}
         {kind === 'client' && (
           <label className="ps-style">
             <input type="checkbox" checked={red} onChange={(e) => onStyle(e.target.checked)} />
@@ -2499,7 +2520,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
           </label>
         )}
         {red && <button type="button" className="ps-zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? '查看整页' : '放大阅读'}</button>}
-        <span>{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」。${mourn ? '' : '用红纸或想省红墨，可选「不印红底」。'}手机上可放大阅读。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}</span>
+        <span>{kind === 'client' ? '存成的图片可以发微信、WhatsApp。' : ''}{red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」。${mourn ? '' : '用红纸或想省红墨，可选「不印红底」。'}手机上可放大阅读。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}</span>
         {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
         {red && tight && <span className="pro-warn" role="alert">内容太多，竖排两页也放不下：请删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由，或改用横排。</span>}
       </div>
@@ -2528,8 +2549,9 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   </section>
                 )}
                 {(!two || pg === 1) && (
-                  <footer>
-                    <p className="ps-office">{tidyUser(v.office)}</p>
+                  // 设计复审 g3：家用版没填馆号、电话时没有落款，不推到最左、不画分隔线，日期和依据接在正文后
+                  <footer className={home && !v.office && !v.phone ? 'is-bare' : undefined}>
+                    {v.office && <p className="ps-office">{tidyUser(v.office)}</p>}
                     {v.addr && <p className="ps-address">馆址：{r(v.addr)}</p>}
                     {/* 第五轮 G-34、G-12：电话保留阿拉伯数字、委托号的字母数字，都整串横躺（竖排里的英文数字通例），不再一字一行 */}
                     {/* 家用版不印择日师、盖章处（第四轮 G-05）、不印委托编号（第五轮 G-40） */}
@@ -2547,13 +2569,13 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
       <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 ? ' ps-many' : ''}`} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
         <header>
           <p className="ps-office">{tidyUser(v.office)}</p>
-          <h1>{kind === 'client' ? title : `${title} · 核对单`}</h1>
+          <h1>{kind === 'client' ? title : `${title}（核对单）`}</h1>
           {meta && <p className="ps-meta">{tidyUser(meta)}</p>}
           {sequence && <p className="ps-meta">{tidy(sequence)}</p>}
           {fenjinLine}
         </header>
         <table className="ps-table">
-          <colgroup><col className="ps-c-ev" /><col /><col className="ps-c-lunar" /><col /><col /></colgroup>
+          <colgroup><col className="ps-c-ev" /><col className="ps-c-day" /><col className="ps-c-lunar" /><col /><col /></colgroup>
           <thead>
             {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
             <tr className="ps-running">
@@ -2589,7 +2611,11 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {j ? <><span className="ps-nw">{j.lunarLabel}</span><span className="ps-nw">（{j.ganzhi}日）</span></> : '—'}
                   {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
                   {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
-                  <p>{tidy(pillars(it).split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
+                  {/* 设计复审 g3：交节那天月柱后的「几时几分交某节以后为某月」原来夹在干支中间，把一行干支撑成两截；另起一行小字 */}
+                  {((pz, jn) => <>
+                    <p>{tidy(pz.replace(jn ? `（${jn}）` : '', '').split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
+                    {jn && <p className="ps-sub">{tidy(jn)}</p>}
+                  </>)(pillars(it), pillars(it).match(/（([^）]*交[^）]*以后为[^）]*)）/)?.[1])}
                   <p>{tidy(kind === 'client' ? chongNamed(it) : chongLine(it.date))}</p>
                   {kind === 'client' && tsClient(it) && <p>{tidy(tsClient(it))}</p>}
                   {kind === 'master' && jieText(it.date) && <p>{tidy(bjLocal(jieText(it.date), it.date, zone))}</p>}
@@ -2599,7 +2625,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {kind === 'client' && huibi(it) && <p>{tidy(huibi(it))}</p>}
                 </td>
                 <td data-k="时辰">
-                  {it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master')}
+                  {(it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master').replace(/^时辰另定/, '另定') /* 设计复审 g3：栏名已是「时辰」，格里不再重复 */).split(/(?=（)/).map((x, k) => <span key={k} className="ps-nw">{x}</span>) /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
                   {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
                   {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
                 </td>
@@ -2619,7 +2645,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   ) : (
                     j && (
                       <>
-                        <p>{tidy([levelText(j), " · ", j.jianchu, "日"])}</p>
+                        <p>{tidy([levelText(j), "，", j.jianchu, "日"])}</p>
                         {j.zonghe && <p>{tidy(plainVotes(j.zonghe))}</p>}
                         {/* 1.31.0（D-0027 第 5 条）：定了时辰的，四柱之间互冲互刑只印在核对单；通读 A183：从窄的农历栏挪到这一栏 */}
                         {siZhuClash(it.date, normHour(it.hour)) && <p>{tidy(siZhuClash(it.date, normHour(it.hour)))}</p>}
@@ -2763,7 +2789,7 @@ function ShanPanel({ state, title = '坐山资料', zheng = false }: { state: { 
   const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
   return (
     <section className="pro-card pro-shanpanel">
-      <h3>{title} · {shanText(d)}</h3>
+      <h3>{title}：{shanText(d)}</h3>
       <p className="pro-why">{tidy('两部通书的坐山表，只供对照，不改候选日的吉凶；两书说法不同的都列出。')}</p>
       <div className="pro-scroll">
         <table className="pro-shantable">
@@ -2792,15 +2818,15 @@ function ShanPanel({ state, title = '坐山资料', zheng = false }: { state: { 
         </table>
       </div>
       <details>
-        <summary>{tidy(["点开看《永吉通书》", y.title, "：山论与避忌"])}</summary>
+        <summary>{tidy(["《永吉通书》", y.title, "：山论与避忌"])}</summary>
         {y.text.map((t) => <p key={t}>{tidy(t)}</p>)}
       </details>
       <details>
-        <summary>{tidy("点开看《永吉通书》造命名课")}</summary>
+        <summary>{tidy("《永吉通书》造命名课")}</summary>
         {y.ke.map((t) => <p key={t}>{tidy(t)}</p>)}
       </details>
       <details>
-        <summary>{tidy(["点开看《剋择讲义》", d.shan, "山总局"])}</summary>
+        <summary>{tidy(["《剋择讲义》", d.shan, "山总局"])}</summary>
         <p>{tidy(k.basic.join('；'))}</p>
         <p>{tidy(["山运：", k.shanyun.join('；')])}</p>
         <p>{tidy(["龙运：", k.longyun.join('；')])}</p>
@@ -2809,7 +2835,7 @@ function ShanPanel({ state, title = '坐山资料', zheng = false }: { state: { 
         <ul>{Object.entries(k.sha).map(([n, v]) => <li key={n}>{tidy([<b>{tidy(n)}</b>, " ", cleanShan(v)])}</li>)}</ul>
       </details>
       <details>
-        <summary>{tidy(["点开看《剋择讲义》", d.shan, "山：时宪度、透地、三元、开禧、七政、剋择"])}</summary>
+        <summary>{tidy(["《剋择讲义》", d.shan, "山：时宪度、透地、三元、开禧、七政、剋择"])}</summary>
         <ul>{Object.entries(k.more).map(([n, v]) => <li key={n}>{tidy([<b>{tidy(n)}</b>, " ", v.join('；')])}</li>)}</ul>
       </details>
     </section>
@@ -2904,7 +2930,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {(event === 'manyue' || event === 'bairi') ? <span>{banquetLine(data?.hours)}。</span> : inWin.length ? <ul>{inWin.map(item)}</ul> : <span>{/* 第六轮回归 C 新发现：交节当天跨交节、后段能用的，推荐栏也直说（与留意、避开同一说法） */}{xphBack ? `${xphSay(xphBack, win)}。` /* R-YXJ-2D0-009 */ : outWin.length ? `这天白天没有好时辰，${self}（时段外的见下面）。` : afterOk.length ? `交节以后能用的只有${afterOk.map(afterLabel).join('、')}，${self}。` : `这一天没有特别好的时辰，${self}。`}</span>}
       {/* D-0023 第 15 点：满月酒、百日晚宴开席不择时 */}
       {/* fix16 C1-11：和选日子、分享同一句（banquetLine） */}
-      {(event === 'manyue' || event === 'bairi') && inWin.length > 0 && <details className="pro-minnan"><summary>{tidy('要办剃头、拜神这些仪式的，好时辰（点开看）')}</summary><ul>{inWin.map(item)}</ul></details>}
+      {(event === 'manyue' || event === 'bairi') && inWin.length > 0 && <details className="pro-minnan"><summary>{tidy('要办剃头、拜神这些仪式的，好时辰')}</summary><ul>{inWin.map(item)}</ul></details>}
       {outWin.length > 0 && (
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}

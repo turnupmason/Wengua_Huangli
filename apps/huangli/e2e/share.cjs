@@ -31,6 +31,8 @@ async function ctxOf(engine, dev, w, tz = 'Asia/Shanghai') {
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 const body = (page) => page.evaluate(() => document.body.innerText);
 const btn = (page, name) => page.getByRole('button', { name, exact: true }).last();
+// 复审 g1-45 以后「复制链接」单独成卡、出来得早：结论出来后页面会自动滚到那一天（fix15 T10），等滚动停了再点，免得点在移动中的按钮上
+const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y = scrollY, n = 0; const t = setInterval(() => { if (scrollY === y) { if (++n > 4) { clearInterval(t); r(true); } } else { y = scrollY; n = 0; } }, 100); }));
 
 (async () => {
   for (const [engine, dev, w] of [['webkit', 'iPhone 17', 0], ['webkit', 'iPhone 16e', 0], ['webkit', 'iPhone 17 Pro Max', 0], ['chromium', null, 390], ['chromium', null, 1280]]) {
@@ -39,7 +41,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     const a = await ctxOf(engine, dev, w);
     await a.page.goto(M + '/#/pick?e=chuxing&m=2026-12&d=2026-12-18');
     await a.page.waitForSelector('.alm-verdict');
-    await btn(a.page, '复制链接').click();
+    await settle(a.page); await btn(a.page, '复制链接').click();
     await a.page.waitForFunction(() => window.__clip.length > 0);
     const link = await a.page.evaluate(() => window.__clip.at(-1));
     const q = new URLSearchParams(link.split('?')[1]);
@@ -88,11 +90,11 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
       await route.fulfill({ status: 503, body: 'unavailable' });
     });
     await b.page.goto(F + '/#/pick?e=chuxing&m=2026-12&d=2026-12-24');
-    const copy = b.page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+    const copy = b.page.locator('.alm-share-card').getByRole('button', { name: '复制文字', exact: true }) /* 复审 g1-45 */;
     await b.page.waitForSelector('text=正在读取这天的宜忌');
     assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
     release();
-    const retry = b.page.locator('.alm-basis').getByRole('button', { name: '重试' });
+    const retry = b.page.locator('.alm-share-card').getByRole('button', { name: '重试' }) /* 复审 g1-45 */;
     await retry.waitFor();
     assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
     await b.page.unroute(dayURL);
@@ -118,7 +120,7 @@ const btn = (page, name) => page.getByRole('button', { name, exact: true }).last
     }, new URL(M).origin);
     await c.page.goto(M + '/#/pick?e=anzang&m=2026-12&d=2026-12-12');
     await c.page.waitForSelector('.alm-verdict');
-    await btn(c.page, '复制链接').click();
+    await settle(c.page); await btn(c.page, '复制链接').click();
     await c.page.waitForFunction(() => window.__clip.length > 0);
     const al = (await c.page.evaluate(() => window.__clip.at(-1))).replace(M, F);
     assert(new URLSearchParams(al.split('?')[1]).get('fz') === '1', `${tag}: 选了坐山，分享标记与资料一致`);

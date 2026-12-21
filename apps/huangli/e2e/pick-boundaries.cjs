@@ -25,7 +25,7 @@ async function exercise(engine) {
     assert(!calls.some(u => u.includes('/TodayView-')));
     assert.equal(await p.locator('.alm-jia-body').count(), 0);
     const summary = p.locator('details.alm-jia > summary');
-    const name = p.locator('input[aria-label="给这一套起个名字"]');
+    const name = p.locator('input[aria-label="这份资料叫什么"]') /* 复审 g2-67 */;
     await summary.click();
     await name.fill('测试草稿');
     await summary.click();

@@ -300,7 +300,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
     const r = await page('2026-12-09');
     const input = r.container.querySelector('.today-date input') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '2100-01-01' } });
-    expect(txt(r, '.today-note')).toMatch(/1901 年 2 月 19 日到 2099 年 12 月 31 日/);
+    expect(txt(r, '.today-note')).toMatch(/1901年2月19日到2099年12月31日/);
   });
   it('H-42：臞仙「凶，宜回避」先说是老说法', async () => {
     const r = await page('2026-12-10');

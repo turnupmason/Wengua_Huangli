@@ -59,7 +59,7 @@
 .dj-more2 > summary::after { content: '展开'; margin-inline-start: auto; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
 .dj-more2[open] > summary::after { content: '收起'; }
 .dj-more2 > summary:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
-.dj-more2-body { padding: 0 0 16px; max-width: 44em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
+.dj-more2-body { padding: 0 0 16px; max-width: none; /* 桌面走查 1：和外层分节线同宽（推算页一栏 46rem） */ font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .dj-more2-body > :first-child { margin-top: 0; }
 .dj-more2-body p { margin: 8px 0 0; }
 .dj-more2-body h4 { margin: 14px 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
@@ -102,7 +102,9 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 超大字号的窄屏：结论大字小一号，两行放得下 */
 @media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-xl); } html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
 /* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
-.app .dj-page.dj-toolpage { max-width: 46rem; }
+/* 设计复审 g4-13：外框和推算首页同宽（980px），从首页点进来 H1 左缘不再横跳；内容仍是一栏 46rem，靠左 */
+.app .dj-page.dj-toolpage { max-width: 980px; }
+.app .dj-page.dj-toolpage > * { max-width: 46rem; }
 @media (min-width: 681px) { .app .dj-toolpage .dj-tool .pro-form button[type='submit'] { width: 100%; } }
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
@@ -131,5 +133,114 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-zhun-q label { display: flex; gap: 0.5em; align-items: flex-start; line-height: 1.5; }
 .dj-zhun-q input { margin-top: 0.3em; flex: none; }
 .dj-zhun-a { border-top: 1px solid var(--line, #ddd); padding-top: 0.6em; margin-bottom: 1em; }
+/* 推算 B10：古书各卡「标签｜内容」两列分界固定在 6 字宽（原来每张卡按自己最长的标签撑开，分界忽左忽右）；更长的标签自己折行 */
+.app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 6em minmax(0, 1fr); }
+.app .dj-result .dj-book-lines .dj-intro dt { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 1fr; } }
+/* 推算 B11：格子里再折叠的一段（「占辞」「应验之说」），点开标题和左边标签同一行高，不往下掉 */
+.app .dj-book-lines dd > details.dj-about { margin-top: 0; }
+.app .dj-book-lines dd > details.dj-about > summary { min-height: 0; padding-block: 0; }
+/* 推算 B5：春牛三书对照表，「苎麻绳」「三尺六寸」「立春日干」这类短词不在中间折开（放不下时表格横滑） */
+.dj-niu td { word-break: keep-all; }
+.dj-niu td .dj-cell-src { white-space: nowrap; }
+/* 推算 B6：折到行首的全角括号「（南）」不多空半格（支持的浏览器生效） */
+.dj-tool { text-spacing-trim: trim-start; }
+
+/* 合婚表单（推算 B2）：「家里长辈的情况」和别的折叠标题一样加粗；三个复选框间距一样 */
+.app .dj-tool .alm-elders > summary { font-weight: 700; }
+.app .dj-tool .alm-elders > label + label { margin-top: 16px; }
+/* 设计复审 g5-A1：上面一条只该管真正折到行首的括号；tidy 的不断行小段（.alm-nw，inline-block）开头的括号也被当成行首裁成半格，
+   「空亡(这一课)」「(老说法)」看着像半角——小段里一律不裁 */
+.dj-tool .alm-nw { text-spacing-trim: space-all; }
+
+/* ===== 设计复审 2026-12-20（g4、g5 共性） ===== */
+/* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
+.dj-tintro-more > summary, .dj-tintro-read summary { font-size: var(--fs-md); }
+.dj-tintro-h { font-size: var(--fs-sm); }
+/* 结论卡左边色条加在 14px 圆角上弯成月牙：改成卡内一道直的色条，上下离开圆角 */
+.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--jin); }
+.dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
+.dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }
+.dj-ans::before { content: ''; position: absolute; inset-block: 16px; inset-inline-start: -1px; width: 4px; border-radius: 0 3px 3px 0; background: var(--ans-bar); }
+/* 结论表左栏原来按各页最长标签定宽（60–120px 不等），换个工具值列就左右跳：各页一样宽；手机上标签在上、值在下 */
+@supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 6em minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .dj-ans-rows { display: block; }
+  .dj-ans-rows > div { display: block; padding: 10px 0; }
+  .dj-ans-rows dt { margin-bottom: 2px; font-size: var(--fs-sm); }
+}
+/* 表单卡标题紧贴第一个字段（8px），字段之间却隔 26px，标题像属于第一个字段 */
+.dj-tool .pro-card > h2.dj-h { margin-bottom: 18px; }
+/* 结果下方折叠行右边只有灰字「展开」：和全站折叠行一样用 ›，展开转向下（读屏仍由 details 报展开、收起） */
+.dj-more2 > summary::after { content: '›'; font-size: var(--fs-lg); color: var(--mo-3); transition: transform .15s; }
+.dj-more2[open] > summary::after { content: '›'; transform: rotate(90deg); }
+/* 结论表左栏 6em 放不下「《诹吉便览》说宜」，末字孤行：放宽到 7.5em */
+@supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 7.5em minmax(0, 1fr); } }
+/* 禁用且已勾上的复选框深色下灰底灰勾看不出勾了：保留勾的颜色，只降透明度 */
+.app input[type='checkbox']:disabled { accent-color: var(--mo); opacity: .6; }
+/* 解梦「先看这个梦要不要解」每行 28px 高，手指点不准：每行至少 44px，勾选框和第一行字对齐 */
+.dj-zhun-q li { margin: 0; }
+.dj-zhun-q label { min-height: 44px; padding-block: 10px; box-sizing: border-box; gap: 10px; cursor: pointer; }
+.dj-zhun-q input { width: 18px; height: 18px; margin-top: .15em; }
+/* 方位九宫格（安灶、修房）：电脑上方位名在左、「宜安灶」推到最右，中间隔 150px——标签紧跟方位名 */
+@media (min-width: 681px) { .dj-plan9-grid > div > span { justify-content: flex-start; gap: 8px; } }
+/* 结论表 dd 里的说明在手机上 12–13px、一写三四行，中老年读着吃力：和正文同字号、常规字重 */
+.dj-ans-rows dd small { font-size: var(--fs-md); line-height: 1.65; margin-top: 2px; }
+/* 「展开」折叠条第一条比后面高 13px：上下内距一致 */
+.dj-more2 > summary { min-height: 52px; padding-block: 0; }
+.dj-more2 { margin-top: 18px; }
+.dj-tt > li.is-on { margin-inline: -10px; padding-inline: 10px; border-radius: 8px; background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
+/* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
+@media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
+/* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
+.dj-ans-rows dd .dj-heed { color: var(--amber); }
+
+/* ===== 设计复审 2026-12-20 第二轮（g4、g5 逐条） ===== */
+/* g5-10：结论表右栏一律 600 粗体，没有重点——主值改常规偏粗，真正的结论另有标签或大字 */
+.dj-ans-rows dd { font-weight: 500; }
+/* g5-17：手机上结论白话、「可以这样用」、要点说明把「指南｜针」「平｜安」拆开——只在标点处换行，一段放不下时才在段内折 */
+.dj-ans-say, .dj-todo li, .dj-ans-rows dd small, .dj-tt small { word-break: keep-all; overflow-wrap: anywhere; }
+/* g5-16：说明卡首句、要点句尾三字不拆（tidy）在电脑上让整行提前折、右边空一截：宽屏放开句尾，交给 text-wrap 防孤字 */
+@media (min-width: 681px) {
+  .dj-tintro :is(.dj-tintro-use, li, dd) { text-wrap: pretty; }
+  .dj-tintro :is(.dj-tintro-use, li, dd) .tw > .alm-nw:last-child { white-space: normal; }
+}
+/* g5-18：结论卡下面又接金色竖线底色框，框和线太多——「点日期看宜忌」「先按好坏排」这类说明改成普通灰色小字 */
+.dj-tool .dj-scope { margin: 8px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm)/1.65 var(--sn); }
+/* g5-11：标签表、方位图底下一条横线，隔 18px 又是第一个折叠条的顶线，成了两条平行线——前一块以横线收尾时折叠条贴上去共用那条线 */
+.dj-tool .dj-result > section:has(> .dj-tt:last-child) + .dj-more2,
+.dj-tool .dj-result > section:has(> .dj-zx-days:last-child) + .dj-more2 { margin-top: 0 !important; border-top: 0; }
+/* g4-54：折叠里的小标题（是什么、要知道什么……）和折叠标题同字号同粗细，像又一层折叠——降一级、灰色 */
+.dj-more2-body h4 { font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+/* g5-12：四页方位九宫格格高各不同（本命 74px、出行 120–134px）：电脑上统一至少 7.5rem（em 跟着格里的小字号走，只有约 75px） */
+@media (min-width: 681px) { .app .dj-tool .dj-plan9-grid > div { min-height: 7.5rem; } }
+/* g4-5、g5-15：手机上三个按钮排成 2+1，最后一个独占一行——三个一排三等分；超大字号放不下时一个一行 */
+@media (max-width: 560px) {
+  .app .dj-tool .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; padding-inline: 8px; }
+  .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
+  html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+}
+/* g4-43：「分享会带上你写的梦」离按钮约 40px，像另一段：紧跟按钮 */
+.dj-tool .dj-result > .dj-share + .dj-basis { margin-top: -4px; } /* 结果区是 grid、行距 12px：减 4px，提示离按钮约 8px */
+/* g4-38：《梦林玄解》外卡→彩框内卡→引文竖线三层框：条目去框去底，条目间一道细线；吉凶只留标题旁的标签 */
+.dj-ml .dj-cards { gap: 0; }
+.dj-ml .dj-cards li, .dj-ml .dj-cards li:is(.is-ji, .is-xiong) { padding: 12px 0; border: 0; border-radius: 0; background: none; }
+.dj-ml .dj-cards li + li { border-top: 1px solid var(--rule); }
+/* g4-40：「《周公解梦》没有对上」原是夹在折叠行中间的一句裸字：和折叠行同高同线，右边灰字 */
+.dj-more2.dj-none { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 0; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.dj-more2.dj-none small { margin-inline-start: auto; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+/* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
+.app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
+.app .dj-tool .dj-chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .dj-tool .dj-chips button:disabled { opacity: .5; cursor: default; }
+.app .dj-tool .dj-chips > span { flex-basis: 100%; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
+/* g5-25：手机卡片式做七表里日期链接是 44px 高的块，字只占 24px，和下面的农历空出约 22px：块缩回字高，点按区用透明的 ::after 补足 44px */
+@media screen and (max-width: 520px) {
+  .app .dj-tool .dj-zuoqi a { position: relative; min-height: 0; padding: 2px 0; }
+  .app .dj-tool .dj-zuoqi a::after { content: ''; position: absolute; inset: -10px 0; }
+}
+/* 设计复审 g5-28：神诞「常查的神」是单独一项，不贴着上一组按钮，照普通字段间距 */
+.app .dj-tool .sd-pick + .dj-chips { margin-top: 0; }
 /* 第九轮 iOS 终版：日期框没填时下面不留一行多的空白（「即 …年…月…日」那行填了才出来） */
 .app .dj-tool .pro-form .alm-zhdate[aria-hidden="true"] { display: none; }

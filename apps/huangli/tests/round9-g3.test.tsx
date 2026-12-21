@@ -58,7 +58,7 @@ describe('D3 小事原因、月忌、交节', () => {
     expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐');
   });
   it('建除平日不写「平平常常」（v3-B4、ios17p-5）', () => {
-    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日 · 不太吉利', '平日 · 平治道路']);
+    expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '平日：平治道路'] /* 复审：标签不用「 · 」 */);
   });
 });
 

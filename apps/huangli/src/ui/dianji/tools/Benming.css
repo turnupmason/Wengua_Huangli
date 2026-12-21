@@ -2,3 +2,5 @@
 .bm-result > * { min-width: 0; }
 /* 本命八方图：一格只有方位和一个标签，不用房子平面图那么高 */
 .bm-plan .dj-plan9-grid > div { min-height: 4.6em; }
+/* 设计复审 g5-6：「看谁」按人数排，不按神诞的三格等分 */
+.app .dj-tool .sd-pick.bm-who { grid-template-columns: repeat(auto-fill, minmax(6em, 1fr)); }

@@ -73,6 +73,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     const field = (label) => p.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」（第五轮重拍）
     const card = (title) => p.locator('.pro-card', { has: p.locator('h3', { hasText: title }) });
     await p.click('text=新建开业开店日课'); // D-0023 第 20 点：开业、开店合成一个，进去勾
+    await p.getByRole('button', { name: '替客户出单', exact: true }).click(); // 新建前先问家用还是替客户出单（2026-12 起）
     await field('馆号').fill('某某堂');
     await field('师傅署名').fill('某师傅');
     await field('客户称呼').fill('某某商行（虚构）');
