@@ -34,7 +34,12 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
 describe('U4：离线外壳与加载失败', () => {
   it('选日子分包随外壳一起预存（只开过今日就断网也能进选日子，w5-B3 等）', () => {
     // 合并主线第十四～十六轮后：选日子分包进安装时就存的 PICK（首次安装逐个存、不拖住今日外壳），不再并入 CORE
-    expect(src('vite.config.ts')).toContain('const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));');
+    const config = src('vite.config.ts');
+    // 离线清单必须连同页面实际依赖的 CSS 一起存，脚本预载不混入样式。
+    expect(config).toContain('withStyles(today)');
+    expect(config).toContain('const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));');
+    expect(config).toContain('item.viteMetadata?.importedCss');
+    expect(config).toContain('paths(today)');
     expect(src('vite.config.ts')).toContain(".replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)");
     expect(src('public/sw.js')).toContain("c.addAll(['./', ...CORE, ...PICK])");
   });
