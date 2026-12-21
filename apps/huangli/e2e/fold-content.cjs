@@ -39,6 +39,8 @@ const emptyFolds = (page) => page.evaluate(async () => {
     if (empty.length) { await new Promise((r) => setTimeout(r, 2000)); empty = empty.filter((d) => d.isConnected && d.offsetHeight > 0 && d.open && !textOf(d)); }
     for (const d of empty) bad.push((d.querySelector(':scope > summary')?.innerText ?? '(无标题)').trim().replace(/\s+/g, ' ').slice(0, 40));
   }
+  // 合并留下的粘连：链接末尾的「›」后面紧跟着下一句正文（2026-12-20 今日页时辰盘说明）
+  for (const m of document.body.innerText.matchAll(/(.{0,12})›([\u4e00-\u9fff].{0,12})/g)) bad.push(`粘连：${m[1]}›${m[2]}`);
   // aria-expanded 开关
   for (const b of document.querySelectorAll('button[aria-expanded][aria-controls]')) {
     if (b.offsetParent === null) continue;
