@@ -6,6 +6,7 @@
  *
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
+import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PICK_COUNT } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';

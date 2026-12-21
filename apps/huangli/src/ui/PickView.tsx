@@ -19,7 +19,7 @@ import { dayGz } from '../domain/ganzhi';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
 import { spouseWay, fixedDay, fixedOf, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourSay';
-import { kzShort, xphLine, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, hunLax, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainBooks, plainXz, plainYxj, plainZonghe, taishenOnly, xzOwners } from '../domain/plain';
+import { kzShort, xphLine, wgFreeLine, softJi, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainBooks, plainXz, plainYxj, plainZonghe, taishenOnly, xzOwners } from '../domain/plain';
 import { oneBook, KID_SPAN, bestWhy, compareWith, wgSay, dayTags, fewTag, kidOrder, lateHead, partnerPrefer, rankMonth } from '../domain/rank';
 import { dueNear, pregnantOn, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';
 import { firstViewReady } from '../services/startup';
@@ -35,12 +35,13 @@ import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayE
 import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
-import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
+import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, engagedOf, kidsFor, pickArgs, readWhoOf, tokenIdxOf } from '../services/pickArgs';
 import { livingYears } from '../domain/livingYears';
 import { COUPLE_WHO, dropSaid, say, type WhoWords } from '../domain/say';
 import { DayDetail } from './dayDetailChunk';
 import { CalendarBasis } from './CalendarBasis';
 
+const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
 const AlmanacLeaf = lazyRetry(() => import('./AlmanacLeaf').then(m => m.AlmanacLeaf), '日签');
 
 export type Judged = AlmanacJudgedData;
@@ -139,12 +140,12 @@ export const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8)
 const dayZhi = (d: string) => '子丑寅卯辰巳午未申酉戌亥'[(((Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse('2026-12-16T00:00:00Z')) / 864e5) % 12) + 12) % 12)];
 export const isChong = (a: string, b: string) => !!a && !!b && ('子丑寅卯辰巳午未申酉戌亥'.indexOf(a) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(b);
 /** 交节当天能用的时辰只剩交节以后（或没有）那一句的开头；海外另注当地时间（第五轮 F-01、O-01）。 */
-const lateOf = (j: Pick<Judged, 'cautions' | 'date'>) => bjLocal(lateHead(j.cautions), j.date);
+export const lateOf = (j: Pick<Judged, 'cautions' | 'date'>) => bjLocal(lateHead(j.cautions), j.date);
 /** 台湾的连假：周末落在假期里的写「连假」，不写成那个节日本身（第五轮 F-26：12/26 周六写成行宪纪念日）。 */
 const TW_DAY: [string, string][] = [['开国纪念日', '01-01'], ['和平纪念日', '02-28'], ['国庆日', '10-10'], ['光复', '10-25'], ['行宪纪念日', '12-25']];
 /** 手机宽度（≤680，底部标签栏那一档）。 */
 const PHONE = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 680px)').matches;
-const holText = (d: string, h: Holiday, tw: boolean) => {
+export const holText = (d: string, h: Holiday, tw: boolean) => {
   if (h.work) return '调休上班';
   const fix = tw ? TW_DAY.find(([k]) => h.name.includes(k)) : undefined;
   // 第六轮 R-07：马来西亚只在部分州放的写「部分州放假」
@@ -176,7 +177,7 @@ function writeLocal(k: string, v: unknown) {
     /* 存不了就算了 */
   }
 }
-type HolOf = (date: string) => Holiday | null;
+export type HolOf = (date: string) => Holiday | null;
 /** 丧葬类：日历上大凶也用灰色，不用红（第四轮 L-03，k23：满屏红叉压力大）。 */
 const SANG = new Set<string>(EVENT_GROUPS.filter((g) => g.label === '丧葬' || g.label === '修坟寿材').flatMap((g) => g.ids));
 /** 签过的分享链接（链接＋新人＋我家 → 签名），本页打开期间复用。 */
@@ -2020,11 +2021,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
 /** 整年那一条的白话（「退一步」列表用，1.25.0）。 */
 /** 同一个开头（「坟背靠的方向（坐山）」「房子坐的那一方（大门背后）」）只说一次（回归 F-29）。 */
-const oneHead = (xs: string[]) => {
+export const oneHead = (xs: string[]) => {
   const h = /^(坟背靠的方向（坐山）|房子坐的那一方（大门背后）)/.exec(xs[0] ?? '')?.[1];
   return h && xs.length > 1 && xs.every((x) => x.startsWith(h)) ? `${h}${xs.map((x) => x.slice(h.length)).join('；')}` : xs.join('；');
 };
-const yearWhyPlain = (w: string, grave = false) => (w.startsWith('房子') ? plainXz(w, false, grave).replace(YEAR_TAIL_RE, '') : hunPlain(w.replace(/，降一等$/, '')));
+export const yearWhyPlain = (w: string, grave = false) => (w.startsWith('房子') ? plainXz(w, false, grave).replace(YEAR_TAIL_RE, '') : hunPlain(w.replace(/，降一等$/, '')));
 /** 坟的坐山整年的讲究（fix14 K18，x17、k8）：按日子先后分段（立春前后是两年），每段犯什么、后果是「不选，最多只算凶」还是「降一等」。 */
 export function zangYearRuns(days: Judged[]): { from: string; to: string; year: string; items: { name: string; veto: boolean }[] }[] {
   const runs: { from: string; to: string; year: string; items: { name: string; veto: boolean }[]; k: string }[] = [];
@@ -2190,48 +2191,13 @@ function YearList({ start, open, onOpen, event, label, couple, zhu, today, onPic
   const r = useRemote<YearAnswer>(key, () => fetchYear(start, event, couple, zhu));
   // 第二次回归新发现 4（1.27.0 第 14 条）：这件事的时段里没有能用时辰的，不进「可以考虑」（等级不变）
   const all = r.dataKey === key && r.data ? fix(r.data.days).filter((d) => isGood(d) && d.date >= today && (!until || d.date <= until) && !noHourDay(d)) : null;
-  // 第五轮 F-01、F-04、F-06：交节以后才能用、鬼月中元、归忌往亡，全年列表也标
-  const rowV = (d: Judged) => (lateOf(d) ? `${tierOf(d)}，但${lateOf(d)}` : verdictOf(d));
-  // 2026-12-17：同一等级的说法只在第一行出现，后面的行看右边标签
-  const firstV = (xs: Judged[], d: Judged, k: number) => (lateOf(d) || xs.findIndex((x) => tierOf(x) === tierOf(d) && !lateOf(x)) === k ? rowV(d) : '');
-  // 第八轮 U2④：分隔的「·」跟前一段走（前面不断行空格），不落在行尾
-  const rowNote = (d: Judged) => [fewTag(d), ...dayTags(d)].filter(Boolean).join(' · ') || undefined; // 第八轮第二轮 pick#17
   const isWk = (d: string) => weekday(d) === 0 || weekday(d) === 6;
   const isFree = (d: string) => { const h = hol?.(d); return h ? !h.work : isWk(d); };
   const wkWord = hol ? '周末和假日' : '周末';
   const days = all?.filter((d) => !weekend || isFree(d.date)) ?? [];
-  const row = (d: { date: string; lunarLabel?: string }, v: string, tier: string, note?: string) => (
-    <li key={d.date}>
-      <button type="button" onClick={() => onPick(d.date)}>
-        <span className="d"><b>{tidy([Number(d.date.slice(5, 7)), "/", Number(d.date.slice(8))])}</b><small>{tidy(`周${WEEK[weekday(d.date)]}`)}</small></span>
-        <span className="t">
-          {v && <b className="v">{tidy(v)}</b>}
-          <small>{tidy(`${d.date.slice(0, 4)}年${d.lunarLabel ? ` · 农历${d.lunarLabel}` : ''}${hol?.(d.date) ? ` · ${holText(d.date, hol(d.date)!, tw)}` : ''}${note ? ` · ${note}` : ''}`)}</small>
-        </span>
-        <span className="seals"><em className={`seal ${tier === '上吉' ? 'is-top' : ''}`} data-lv={tier}>{tier}</em></span>
-      </button>
-    </li>
-  );
-  const top = days.filter((d) => tierOf(d) !== '平');
-  const flat = days.filter((d) => tierOf(d) === '平');
   const hidden = all ? all.length - days.length : 0;
-  const allFlat = all?.filter((d) => tierOf(d) === '平').length ?? 0;
-  // 整年降级时，不算那一条的周末（只作参考，实际等级没变；第三轮 F-10）
-  const relief = r.dataKey === key ? (r.data?.relief?.days ?? []).filter((d) => d.date >= today && isWk(d.date)) : [];
-  // 婚嫁一个周末都没有时：列出只因一项降等才不能办的周末，写明犯了哪一条（只作展示，1.23.0 F-06）
-  // 第四轮 F-28：上面「不算整年那一条」已列过的周末不再列一遍
-  const downOne = all && !all.some((d) => isWk(d.date)) && r.dataKey === key ? (r.data?.downOne ?? []).filter((d) => d.date >= today && !relief.some((x) => x.date === d.date)) : [];
-  // 1.25.0（D-0021 第 4、5 点）：12 个月一天都没有时，退一步的几天（只犯整年一条、其余都吉；葬事是不算那几条时不凶的最好几天）
-  const tui = r.dataKey === key ? fix(r.data?.tuiyibu ?? []).filter((d) => d.date >= today && !d.zonghe?.xz?.veto.some((v) => v.startsWith('上马杀日'))) : [];
-  const grave = ZANG_EVENTS.has(event);
-  const house = (r.data?.relief?.why ?? []).filter((w) => w.startsWith('房子'));
-  const hunW = (r.data?.relief?.why ?? []).filter((w) => !w.startsWith('房子')).map((w) => hunPlain(w.replace(/，降一等$/, '')));
-  const reliefWhy = {
-    // 第六轮 F-44：不再一长句，写成「这两条：丙午年的「年运克」、丁未年的「阴府太岁」（都是房子坐向和那一年不合）」
-    long: [...(house.length ? [`这${house.length > 1 ? `${house.length === 2 ? '两' : house.length}条` : '一条'}：${house.map((w) => { const gz = /（(\S\S)年/.exec(w)?.[1]; const n = /阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年运克' : '整年那一条'; return gz ? `${gz}年的「${n}」` : `「${n}」`; }).join('、')}（都是${grave ? FEN_ZUO : `${place ?? ''}房子的坐向`}和那一年不合${house.some((w) => /阴府/.test(w)) ? '；「阴府太岁」是按坐向和那一年的天干推的整年忌，各书说法不一' : ''}）`] : []), ...hunW].join('；'),
-    short: [...house.map((w) => (/阴府/.test(w) ? '阴府太岁' : /年克/.test(w) ? '年运克' : '整年那一条')), ...hunW.map((w) => (/婚凶年/.test(w) ? '婚凶年' : /太岁冲/.test(w) ? '太岁冲新人' : '整年那一条'))].filter((x, i, a) => a.indexOf(x) === i).join('、'),
-  };
-  const reliefN = house.length + hunW.length;
+  // 标题和周末开关始终可用。展开时结果模块和全年数据并行启动。
+  useEffect(() => { if (open) void YearResults.preload(); }, [open]);
   return (
     <details className="alm-list alm-year" open={open} onToggle={(e) => e.target === e.currentTarget && e.currentTarget.open !== open && onOpen(e.currentTarget.open)}>
       {/* 第四轮 A-30：写清从哪个月起、按哪一处，和免费预告对得上 */}
@@ -2240,45 +2206,14 @@ function YearList({ start, open, onOpen, event, label, couple, zhu, today, onPic
         <button type="button" aria-pressed={weekend} onClick={(e) => setWeekend(!weekend, e.currentTarget)}>{weekend ? `✓ 只看${wkWord}` : `只看${wkWord}`}</button>
         {weekend && all && hidden > 0 && <small>{tidy(["已隐去 ", hidden, " 个工作日"])}</small>}
       </p>
-      {!all ? (
-        <p className="alm-wait" role="status">{tidy(r.error ? errText(r.error, '全年的日子') : `正在算${span}…`)}</p>
+      {open && (r.error ? (
+        <p className="alm-wait" role="alert">{tidy(errText(r.error, '全年的日子'))}<button type="button" onClick={r.retry}>重试</button></p>
+      ) : !all || !r.data ? (
+        <p className="alm-wait" role="status">{tidy(`正在算${span}…`)}</p>
       ) : (
-        <>
-          <h3>宜{label}的日子（{top.length}）</h3>
-          {top.length ? <ul>{top.map((d, k) => row(d, firstV(top, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([span, "里", weekend ? wkWord : '', "没有次吉以上的日子。"])}</p>}
-          {(flat.length > 0 || (weekend && allFlat > 0)) && (
-            <>
-              <h3>可以考虑（{flat.length}，都有些不足）</h3>
-              {flat.length ? <ul>{flat.map((d, k) => row(d, firstV(flat, d, k), tierOf(d), rowNote(d)))}</ul> : <p className="alm-why-note">{tidy([wkWord, "没有可以考虑的日子（工作日里有 ", allFlat, " 天，取消「只看", wkWord, "」可见）。"])}</p>}
-            </>
-          )}
-          {relief.length > 0 && (
-            <>
-              {/* 第五轮 F-78：标题说人话；F-29：「大门朝 X，房子坐的那一方」只说一次；F-35：印章写实际等级 */}
-              <h3>如果不算「{reliefWhy.short}」{reliefN > 1 ? `这${reliefN === 2 ? '两' : reliefN}条` : '这一条'}，这些周末可以考虑（只作参考）</h3>{/* fix16 B3-18（y3）：和下面「如果不算这两条」同一说法、同一条数 */}
-              <p className="alm-why-note">{tidy(["下面这些周末只犯了", reliefWhy.long, "，括号里是不算这一条时的结论；要不要办，可以请择日师看。"])}</p>
-              <ul>{relief.slice(0, 12).map((d) => row(d, `实际：凶（不算这一条时${d.tier}）`, '凶'))}</ul>
-            </>
-          )}
-          {downOne.length > 0 && (
-            <>
-              <h3>婚嫁降等后为「凶」的周末</h3>
-              <p className="alm-why-note">{tidy(`${span}里没有符合条件的周末。下列日期因婚嫁条件降等，实际等级仍是凶。括号里是未计入这些条件时的等级。`)}</p>
-              <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.join('；')))}</ul>
-            </>
-          )}
-          {tui.length > 0 && (
-            <>
-              <h3>{grave ? '丧事不能等：退一步可用的几天' : (event === 'jiaqu' ? '退一步：只犯一条的日子' : '退一步：只犯整年一条的日子')}（等级没有放宽）</h3>
-              <p className="alm-why-note">{tidy([grave ? `${span}一天都没有。下面是不算${FEN_ZUO}整年那几条时不凶、离今天最近的几天；可以先请师傅看能不能调整兼向，调不了的民间常先暂厝，请和师傅商量。` : `${span}一天都没有。下面这些日子只犯了整年的一条${event === 'jiaqu' ? '（或对新人、长辈不利的月份一条）' : ''}，其余都吉（右边是不算这一条时的等级）。`, "实际等级仍是凶，这是退一步的选择，办不办请自己斟酌，或请择日师看。"])}</p>
-              {/* 1.26.0（D-0022 第 6 点）：婚嫁写明是哪一条、有几部书不讲究 */}
-              {/* 第九轮 X11（w6-R3）：丧事写的是「离今天最近的几天」，就按日子先后列（俗忌那天在理由里说） */}
-              <ul>{(grave ? [...tui].sort((a, b) => (a.date < b.date ? -1 : 1)) : tui).map((d) => row(d, `实际：${tierOf(d)}（不算这${d.zonghe!.unYear!.why.length > 1 ? '几' : '一'}条时${d.zonghe!.unYear!.tier}）`, tierOf(d), oneHead([...d.zonghe!.unYear!.why.map((w) => `${yearWhyPlain(w, grave)}${hunLax(w) ? `（${hunLax(w)}）` : ''}`), ...(grave && sujiNames(d.cautions)[0] ? [`又逢${sujiNames(d.cautions)[0]}`] : [])])))}</ul>
-            </>
-          )}
-          <FoldEnd />
-        </>
-      )}
+        <YearResults data={r.data} all={all} days={days} event={event} today={today} label={label}
+          span={span} wkWord={wkWord} weekend={weekend} hol={hol} tw={tw} place={place} onPick={onPick} fix={fix} />
+      ))}
     </details>
   );
 }

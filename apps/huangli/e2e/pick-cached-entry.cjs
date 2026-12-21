@@ -41,24 +41,34 @@ async function run(engine) {
     await p.waitForFunction(() => !!navigator.serviceWorker.controller);
     await p.waitForFunction(async () => !!await caches.match('./'));
     installed = true;
-    for (const mode of old ? ['normal'] : ['normal','wrong','query','file','normal']) {
+    for (const mode of old ? ['normal'] : ['save','slow','touch','normal','wrong','query','file','normal']) {
       await p.goto(base);
+      const localOnly = ['save', 'slow', 'touch'].includes(mode);
+      if (localOnly) await p.evaluate(mode => {
+        Object.defineProperty(navigator, 'connection', { configurable: true, value: {
+          saveData: mode === 'save', effectiveType: mode === 'slow' ? '3g' : '4g'
+        } });
+      }, mode);
       const a = p.locator('a.btn[href="/huangli/app/#/pick"]').first();
       if (mode === 'wrong') {
         await p.evaluate(async () => {
           const reg = await navigator.serviceWorker.getRegistration('/huangli/app/');
           reg.active.postMessage({ type: 'pick-intent', build: 'invalid' });
         });
+      } else if (mode === 'touch') {
+        await a.dispatchEvent('pointerdown', { pointerType: 'touch', button: 0 });
+        await p.waitForTimeout(350);
       } else {
         await p.keyboard.press('Tab');
         await a.focus();
         await p.waitForTimeout(700);
       }
+      if (localOnly) assert.equal(await p.locator('head link[href*="/app/assets/"]').count(), 0);
       const before = reads;
       const started = Date.now();
       if (mode === 'query') await a.evaluate(a => a.href = '/huangli/app/?from=test#/pick');
       if (mode === 'file') await a.evaluate(a => a.href = '/huangli/app/index.html#/pick');
-      if (mode === 'wrong') await a.evaluate(a => a.click());
+      if (mode === 'wrong' || mode === 'touch') await a.evaluate(a => a.click());
       else await p.keyboard.press('Enter');
       await p.waitForURL(/#\/pick/);
       await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
@@ -67,7 +77,7 @@ async function run(engine) {
         return { ttfb: Math.round(n.responseStart), path: location.pathname, search: location.search };
       });
       console.log(JSON.stringify({ browser: engine.name(), mode, requests: reads - before, elapsed: Date.now() - started, ...nav }));
-      assert.equal(reads - before, !old && mode === 'normal' ? 0 : 1, engine.name() + mode);
+      assert.equal(reads - before, !old && (mode === 'normal' || localOnly) ? 0 : 1, engine.name() + mode);
       if (mode === 'query') assert.equal(nav.search, '?from=test');
       if (mode === 'file') assert.equal(nav.path, '/huangli/app/index.html');
     }

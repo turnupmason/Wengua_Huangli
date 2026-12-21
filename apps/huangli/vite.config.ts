@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
+import { defineConfig, loadEnv, transformWithEsbuild, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -115,8 +115,11 @@ function dayHint(mode: string): Plugin {
   return {
     name: 'huangli-day-hint',
     apply: 'build',
-    transformIndexHtml(html) {
+    async transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
+      const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
+        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+      const fallback = await transformWithEsbuild(wait, 'pick-wait.js', { minify: true, target: 'es2020' });
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
         (function () {
@@ -152,7 +155,7 @@ function dayHint(mode: string): Plugin {
         })();`;
       return {
         html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
-        tags: [{ tag: 'script', injectTo: 'head', children: `
+        tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
         (function () {
           try {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
