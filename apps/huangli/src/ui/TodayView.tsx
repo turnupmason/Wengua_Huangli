@@ -261,7 +261,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const text = !offNote || !line ? text1 : text1.startsWith('白天没有合适的时辰') ? text1.replace('白天没有合适的时辰', `白天没有合适的时辰（${offNote}）`) : `${text1}；${offNote}`;
   // 第九轮 iOS 终版（1/5「夜里可用：亥时」紧跟「交节以后对这几件也不合适」，读着像亥时也能理发）：和别的日子同一个开头「通用好时辰：」
   const said = text.replace(/^白天没有合适的时辰((?:（[^）]*）)?)；(夜里|清早)可用：/, `${famHours}：白天没有$1，$2`);
-  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${said}${chosenZone() ? `（${cityName(chosenZone()!)}时间）` : overseas() ? '（当地时间）' : ''}` /* 合主线后：不用「 · 」拼，时区放句末括号 */)}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
+  return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(((zone) => (!zone ? said : /（(?=\d)/.test(said) ? said.replace(/（(?=\d)/, `（${zone} `) : `${said}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */)}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
     {past.length > 0 && !line && date < MAX_DAY && <small className="today-past"><button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button></small>}
   </p>;
 }
