@@ -256,7 +256,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
       {/* 第二十轮 L6：看不见的日月食不说（不忌）；看得见的说清对办事的影响 */}
       {f.eclipse && !/看不见）$/.test(f.eclipse) && <p className="leaf-jj">{tidy(`${f.eclipse}：老通书说${/能看见）$/.test(f.eclipse) ? '能看见日月食的当天' : '当地能看见日月食的话，当天'}不宜办大事`)}。</p>}
       {/* D-0022 第 39 点（O-12）；第六轮 O-04：海外写明节日按北京日期，就是这一天，不用再换算 */}
-      {(f.festival || f.jieqi) && !whereCn() && workOffset(date) !== 480 && <p className="leaf-jj">{tidy(["北京历书日期：", Number(date.slice(5, 7)), "月", Number(date.slice(8)), "日 · ", f.festival || f.jieqi, f.jieqi === '冬至' ? '，做冬按这一天' : '', "。干支和宜忌按历书日期，时辰按办事地钟点。"])}</p>}
+      {(f.festival || f.jieqi) && !whereCn() && workOffset(date) !== 480 && <p className="leaf-jj">{tidy(["北京历书日期：", Number(date.slice(5, 7)), "月", Number(date.slice(8)), "日，", f.festival || f.jieqi, f.jieqi === '冬至' ? '，做冬按这一天' : '', "。干支和宜忌按历书日期，时辰按办事地钟点。"])}</p>}
     </>
   ) : null;
   return (
@@ -363,12 +363,12 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
-                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || event === 'kaiye' ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `——${sayPage(why)}` : ''}。</>
+                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || event === 'kaiye' ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `，${sayPage(why)}` : ''}。</> /* 2026-12-21：不用「——」接理由 */
                     ) : event === 'kaoshi' && !good ? (
                       // D-0037 Q7 B：考试、面试的日子是别人定的，第一句先说照常去，等级放后
-                      <><b className="leaf-jieling">{tidy(`${!jd || noHourDay({ cautions: jd.cautions }) /* 免费看不到时辰、时段里没有能用时辰的，不说挑时辰 */ ? KAOSHI_LEAD.replace('，下面帮你挑时辰', '') : KAOSHI_LEAD}。`)}</b>能自己挑日子的，对「{ev}」来说：{tierLabel}{why ? `——${sayPage(why)}` : ''}。</>
+                      <><b className="leaf-jieling">{tidy(`${!jd || noHourDay({ cautions: jd.cautions }) /* 免费看不到时辰、时段里没有能用时辰的，不说挑时辰 */ ? KAOSHI_LEAD.replace('，下面帮你挑时辰', '') : KAOSHI_LEAD}。`)}</b>能自己挑日子的，对「{ev}」来说：{tierLabel}{why ? `，${sayPage(why)}` : ''}。</> /* 2026-12-21：不用「——」接理由 */
                     ) : (
-                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, event) : tierSay(tier, event), why ? `——${sayPage(why)}` /* 第九轮 K1：称呼同页 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
+                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, event) : tierSay(tier, event), why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
@@ -618,7 +618,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
         )}
         {personal.length > 0 && <>{personal.map(showLabel).join('、')}是一个人的事：只对和这天不合的那一位不太合适，家里其他人照常。</>}
         {softFest.length > 0 && <>节日一家人聚餐、拜神照常。</>}
-        {long && any ? <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '点开看全部'}</button> : null /* 按钮放在段尾，不夹在两句中间 */}
+        {long && any ? <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '看全部' /* 2026-12-21：不说「点开看」 */}</button> : null /* 按钮放在段尾，不夹在两句中间 */}
       </p>
       {/* 第五轮 B-45：冲到的孩子、长辈不在括号里，说清冲不冲是逐个人看的 */}
       {/* 第八轮 D6（k12、n1、z10）：一个人时 detail 也以名字开头，不说「按小美（小美属蛇）」 */}

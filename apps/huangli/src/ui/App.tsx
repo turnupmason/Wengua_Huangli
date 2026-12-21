@@ -365,7 +365,7 @@ export function App() {
   const tab = route.page;
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算' }[tab]} · 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算' }[tab]} - 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">

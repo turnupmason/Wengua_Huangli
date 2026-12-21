@@ -276,6 +276,8 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
 }
 
 /** 标题的可读文字（与书目里的目录同一算法，用来按章节名跳转）。 */
+/** 标题里的「——」只在显示时换（章节定位仍按原标题）：前面已有冒号的，后半句放括号里；否则换冒号（2026-12-21 清套话）。 */
+export const headShow = (s: string) => { const i = s.indexOf('——'); if (i < 0) return s; const rest = s.slice(i + 2).replace(/——/g, '，'); return /[：:]/.test(s.slice(0, i)) ? `${s.slice(0, i)}（${rest}）` : `${s.slice(0, i)}：${rest}`; };
 const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
 interface Head { i: number; level: number; text: string; line: number }
 
@@ -417,7 +419,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
     <ol>
       {matches.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
-          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(h.text)}</button>
+          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(headShow(h.text))}</button>
         </li>
       ))}
     </ol>
@@ -520,7 +522,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           switch (b.t) {
             case 'h': {
               const H = `h${Math.min(6, b.level + 1)}` as 'h2';
-              return <H key={i} {...at}>{il(b.text)}</H>;
+              return <H key={i} {...at}>{il(headShow(b.text))}</H>;
             }
             case 'p':
               return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</p>;
@@ -561,7 +563,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
-                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{b.text.split(/(?<=[：、，；。）」])|(?<=——)/).map((s, k) => (s.length <= 12 ? <span key={k} className="alm-nw">{s}</span> : s))}</H>; })() : one(b, i)}</summary>
+                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{headShow(b.text).split(/(?<=[：、，；。）」])|(?=（)/).map((s, k) => (s.length <= 12 ? <span key={k} className="alm-nw">{s}</span> : s))}</H>; })() : one(b, i)}</summary>
                   {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
                   {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
                   {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}

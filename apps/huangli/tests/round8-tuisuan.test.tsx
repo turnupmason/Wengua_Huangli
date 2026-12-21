@@ -184,7 +184,7 @@ describe('P4 解梦配句', () => {
   it('页面：不出「另外 0 句」；周公没对上时直说；三行白话不截半句', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).not.toMatch(/另外 \$\{zgClose\.length - topShown\.size\} 句/);
-    expect(t).toMatch(/点开看《周公解梦》还说了什么/);
+    expect(t).toMatch(/《周公解梦》还说了什么/) /* 2026-12-21：标题不说「点开看」 */;
     expect(t).toMatch(/《周公解梦》里没有直接对上的句子；/);
     expect(t).toMatch(/!t\.slice\(m\[0\]\.length\)\.includes\('梦见'\)/);
   });

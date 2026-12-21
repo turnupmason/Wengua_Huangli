@@ -455,7 +455,7 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
       {message && <p role="status">{tidy(message)}</p>}
       {preview && <div className="pro-import">
         <h4>导入预览</h4>
-        <p role="status">{tidy(["新增 ", count('新增'), " 份 · 重复 ", count('重复'), " 份 · 冲突 ", count('冲突'), " 份 · 格式有误 ", count('跳过'), " 份。将导入 ", total, " 份，跳过 ", preview.rows.length - total, " 份。"])}</p>
+        <p role="status">{tidy(["新增 ", count('新增'), " 份，重复 ", count('重复'), " 份，冲突 ", count('冲突'), " 份，格式有误 ", count('跳过'), " 份。将导入 ", total, " 份，跳过 ", preview.rows.length - total, " 份。"])}</p>
         <ol>
           {preview.rows.map(({ status, file, local, reason, fixed }, i) => <li key={i}>
             <b>{tidy(status)}</b> {file && `${KE_TYPES[file.type].label}（编号 ${file.id}）`} {reason}
@@ -660,7 +660,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
                 <button type="button" onClick={() => down(proHash(c.id))}>
                   <b>{tidy([KE_TYPES[c.type].label, "（编号 ", c.id, "）"])}</b>
                   {/* 第八轮 K16-4（x11）：带「单子写给谁」或孩子称呼，家里几份分得清 */}
-                  <small>{tidyUser([c.home ? '家用版' : '专业版', c.client || c.zhuName ? `${c.client || c.zhuName}` : '', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'].filter(Boolean).join(' · '))}</small>
+                  <small>{tidyUser([c.home ? '家用版' : '专业版', c.client || c.zhuName ? `${c.client || c.zhuName}` : '', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}</small>
                 </button>
               </li>
             ))}
@@ -1171,7 +1171,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         <div>
           {/* 小白通读第三轮：家用版不说「委托」 */}
           {/* 设计复审 g3-27：家用版没填称呼时大标题已是「新的××日课单」，眉题不再重复 */}
-          {!(home && !c.client) && <p className="alm-kicker">{tidy([type.label, home ? '' : ` · 委托 ${c.id}`])}</p>}
+          {!(home && !c.client) && <p className="alm-kicker">{tidy([type.label, home ? '' : `（委托 ${c.id}）`])}</p>}
           <h2>{c.client || (home ? `新的${type.label}单` : '新委托')}</h2>
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ 全部委托</button>
@@ -1234,7 +1234,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <label className="pro-check"><input type="checkbox" checked={!!c.couple?.noFumu} onChange={(e) => set({ couple: { ...(c.couple ?? { bride: '', groom: '' }), noFumu: e.target.checked || undefined } })} />女方父母已不在</label>
               {/* 小白通读第三轮：先一句白话，术语折进「点开看」 */}
               <p className="pro-why">{tidy('生肖至少选一方：迎亲那天按新人生肖挑得最细，过大礼、安床只避开冲新人生肖的日子。生年选填，填了会按出生年再细看，好坏可能和只填生肖时不同。')}</p>
-              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看——和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
+              <details className="pro-minnan pro-why"><summary>{tidy("按生肖、生年具体看什么")}</summary><small>{/* 第七轮 N11（y1）：照实说生年会改等级 */}{tidy("生肖主要看「嫁娶」（女命行嫁月、当梁勾绞、本命冲穿）；纳采、安床只避开冲新郎或新娘生肖的日子。生年（立春为界）选填：填了，嫁娶、纳采、安床还按出生年细看：和新人出生年天克地冲的不选，逢本命羊刃、四煞、旬空的降一等，逢六合、三合、禄、贵人又没有别的不利的升一等，所以等级可能和只选生肖时不同；另看《剋择讲义》六十女逐日的说法（只提醒）。")}</small></details>
             </>
           )}
           {jiaOpts.length > 0 && (
@@ -1378,7 +1378,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         if (foldOf(it)) return (
           <section key={it.id} className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
             <h3>{'〇一二三四五六七八九十'[i + 2] ?? i + 2}、{it.label}</h3>
-            <p className="pro-why">{tidy(`已定 ${dateLabel(dateOf(it.id)!)}${c.choices[it.id]?.hour?.trim() ? ` · ${c.choices[it.id]!.hour!.trim()}` : ''}`)} <button type="button" className="dj-inline" onClick={() => setOpenIds((xs) => [...xs, it.id])}>改一下</button></p>
+            <p className="pro-why">{tidy(`已定 ${dateLabel(dateOf(it.id)!)}${c.choices[it.id]?.hour?.trim() ? `，${c.choices[it.id]!.hour!.trim()}` : ''}`)} <button type="button" className="dj-inline" onClick={() => setOpenIds((xs) => [...xs, it.id])}>改一下</button></p>
           </section>
         );
         const x = ranges.find((y) => y.it.id === it.id)!;
@@ -2805,7 +2805,7 @@ function ShanPanel({ state, title = '坐山资料', zheng = false }: { state: { 
           </tbody>
         </table>
         {/* 第八轮二轮 pick#11（R9-4）：《永吉》标「利」又注「年剋」的年份，说清结论照年克山家算 */}
-        {((gzs) => gzs.length > 0 && <p className="pro-why">{tidy(`${gzs.map((g) => `${g}年`).join('、')}《永吉》标「利」，同一格又注了「年剋」：候选日的好坏按几部书合看，年克山家照算——安葬不选这一年，竖造等动工的事差一些。`)}</p>)(Object.keys(y.years).filter((gz) => y.years[gz].grade === '利' && y.years[gz].sha.some((s) => /年[剋克]/.test(s))))}
+        {((gzs) => gzs.length > 0 && <p className="pro-why">{tidy(`${gzs.map((g) => `${g}年`).join('、')}《永吉》标「利」，同一格又注了「年剋」：候选日的好坏按几部书合看，年克山家照算，安葬不选这一年，竖造等动工的事差一些。`)}</p>)(Object.keys(y.years).filter((gz) => y.years[gz].grade === '利' && y.years[gz].sha.some((s) => /年[剋克]/.test(s))))}
         {/* 第三轮 J-20：卷八 24 山表通篇印「戊巳」，按《铅弹子》戊己都天推法逐年核过 714/720 格相合，是戊己煞，不是错字 */}
         {Object.values(y.years).some((v) => v.sha.some((s) => s.startsWith('戊巳'))) && <p className="pro-why">{tidy('表中「戊巳」是原书写法，即戊己煞（又称戊己都天）。')}</p>}
         <table className="pro-shantable">
