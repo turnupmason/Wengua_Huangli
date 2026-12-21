@@ -17,3 +17,5 @@
 .dg-detail h4 { margin-top: 22px; }
 .dg-part > p { margin-top: 6px; }
 .dg-part > ul.dj-list { margin: 2px 0 0; }
+/* 设计复审 g5-46：图例里的「粗框：本月」，和月份格的 is-now 同样的边 */
+.fz-key .dg-key-now { display: inline-block; height: 1.3em; border: 2px solid var(--mo); border-radius: 8px; box-sizing: border-box; }

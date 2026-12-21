@@ -3,6 +3,7 @@
  * 梦象条目（原文、白话、书里附的梦例）、梦徵（历代记下来的真梦）、做了不好的梦书里怎么化解（梦禳）、哪些梦可占（梦原）。
  * 匹配与数据见 domain/menglin.ts；这里只管显示。
  */
+import { Fragment } from 'react';
 import { tidy } from '../../tidy';
 import { More, Tag } from '../answer';
 import { mlJian, mlPlain, mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
@@ -14,7 +15,8 @@ function MlItem({ e }: { e: MenglinEntry }) {
   const bh = mlPlain(e.bh);
   return (
     <li className={e.jx === '吉' ? 'is-ji' : e.jx === '凶' ? 'is-xiong' : undefined}>
-      <b>{tidy(mlJian(e.t))}</b> <Tag tone={mlTone(e.jx)}>{mlTag(e)}</Tag>
+      {/* 设计复审 g4-42：「贞吉　否凶」两句判语原挤在一个标签里，按全角空格拆成两个 */}
+      <b>{tidy(mlJian(e.t))}</b> {mlTag(e).split('　').filter(Boolean).map((t, i) => <Fragment key={i}>{i > 0 && ' '}<Tag tone={/凶/.test(t) ? 'xiong' : /吉/.test(t) ? 'ji' : mlTone(e.jx)}>{t}</Tag></Fragment>)}
       <p>{tidy(bh.text)}</p>
       <blockquote className="dj-yuan">
         {(e.y.length ? e.y.map(([, s]) => s) : e.li.map((l) => l.y)).map((s, i) => <p key={i}>{tidy(s)}</p>)}

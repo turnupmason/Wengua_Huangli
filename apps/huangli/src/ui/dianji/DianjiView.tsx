@@ -25,6 +25,7 @@ import { phrases } from './answer';
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 import '../../dianji.css';
 import './tuisuan.css';
+import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式改动（不动 src/dianji.css，别的会话在改）
 
 const Tools = lazyRetry(() => import('./Tools').then((m) => m.default));
 
@@ -36,27 +37,28 @@ export const TOOL_GROUPS = [
   { id: 'ri', label: '日子与节令', say: '某一天、某一年怎么样，出门、做七、神诞' },
   { id: 'zhan', label: '梦与兆头', say: '做了个梦、眼皮跳，或心里有事拿不定' },
 ] as const;
+// 设计复审 g4-28：卡片说明压到一两行（原来三行、末行孤字），细节留给工具页的说明卡
 export const TOOLS = [
-  { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起名：填姓和生日，帮你配好名字；已经想好的名字，也能看看笔画、读音和用字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
-  { id: 'hehun', group: 'jia', label: '八字合婚', text: '填两人的生日，按老辈的合婚方法看合不合，再看哪几个月适合结婚', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，先看明代梦书《梦林玄解》的原文和白话，再看《周公解梦》和现代解梦书；还能照书自查这个梦准不准，做了噩梦看书里怎么化解', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
-  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、适合做什么，还有这几天大自然的时令变化（七十二候）、是不是三伏数九', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
-  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '选大门朝向和一个日子，看这一天和你家的房子朝向、家里人的生肖合不合，几点办最好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看是什么属相年、老通书怎么说这一年的收成和雨水，还有几龙治水、春牛图这些过年的老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
-  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '选大门朝向，看哪几边不宜开门、放水，水从哪边来好；知道屋后山势的，再看老书的招财开门法（五鬼运财）', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
-  { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出头七到七七、百日、周年和三周年各是哪天，可以发给家人、加进手机日历', books: ['《中华择吉》'] },
-  { id: 'xiaoliuren', group: 'zhan', label: '小六壬', text: '心里有事拿不定、丢了东西、在等人：按此刻掐指一算，看顺不顺、往哪边找、人什么时候到', books: ['《玉匣记》', '《鳌头通书》'] },
-  { id: 'zhanyan', group: 'zhan', label: '眼跳耳鸣占', text: '眼皮跳、耳朵发烫、打喷嚏、喜鹊叫……按发生的时候，看老话说是好兆头还是要留点神', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
-  { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '查某一天或某个农历月有没有神佛生日、是不是吃素的斋日；也能按神名查今年他的生日在哪天', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
-  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '选出门的日子（可加出发时刻和方向），看老黄历说这天出门好不好、往哪边走更顺、几点出发好', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
-  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '按新娘属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么摆、拜堂避开哪里', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
-  { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '按学生（自己或孩子）的生日，看书桌放在家里哪一边好、哪些日子和时辰有好兆头；填了考试日子，说那天好不好', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
-  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看唐代《宿曜经》里你的本命星宿，某一天对你宜做什么、不宜做什么，两个人合不合得来', books: ['《宿曜经》', '《选择》'] },
-  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」、犯了怎么办', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
-  { id: 'anzao', group: 'fang', label: '安灶方位', text: '按大门朝向和年份，看灶口朝哪边、灶放在屋里哪一方好（平面图标出宜、不宜），哪些日子安灶要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
-  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房、动土、装修之前，看这一年（这个月）房子哪一方古书说能动、哪一方不宜动，以及有煞时书上怎么化解', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
-  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '选大门朝向（可填当家人生日），看接下来三年里哪一年、哪个月古书说适合动工起房，哪个月整月不宜，每条写明原因', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
-  { id: 'benming', group: 'ming', label: '本命与流年', text: '按一个人的生日，看这一年犯不犯太岁、家里哪一边别动土、哪几天办大事要避开', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
+  { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起名，或看想好的名字笔画、读音和用字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
+  { id: 'hehun', group: 'jia', label: '八字合婚', text: '按老辈的合婚法看两人合不合，哪几个月宜结婚', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，看古代梦书和现代解梦书怎么说', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
+  { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、宜做什么', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
+  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '看某天和你家朝向、家人生肖合不合，几点办好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看属相、老通书说的年景和过年老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
+  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '看大门朝向下，哪边不宜开门放水、水从哪来好', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
+  { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出做七、百日、周年各是哪天', books: ['《中华择吉》'] },
+  { id: 'xiaoliuren', group: 'zhan', label: '小六壬', text: '心里有事拿不定、丢了东西、在等人，掐指算一下', books: ['《玉匣记》', '《鳌头通书》'] },
+  { id: 'zhanyan', group: 'zhan', label: '眼跳耳鸣占', text: '眼皮跳、耳朵烫、喜鹊叫，看老话说是什么兆头', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
+  { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '查哪天是神佛生日、斋日，或某位神今年的生日', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
+  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '看这天出门好不好、往哪边走顺、几点出发好', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
+  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '看接亲那天新娘上下车朝哪边、婚床怎么摆', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
+  { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '看学生书桌放哪边好、哪些日子和时辰有好兆头', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按《宿曜经》看你的本命星宿、某天宜忌、两人合不合', books: ['《宿曜经》', '《选择》'] },
+  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '按孩子的生辰，看老人家说的「犯了什么关」', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
+  { id: 'anzao', group: 'fang', label: '安灶方位', text: '看灶口朝哪边、灶放在哪一方好，哪些日子要避开', books: ['《剋择讲义》', '《造命宗镜集》'] },
+  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '修房动土前，看今年房子哪一方能动、哪一方不宜', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
+  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '按大门朝向，看三年里哪年哪月适合动工起房', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
+  { id: 'benming', group: 'ming', label: '本命与流年', text: '看一个人这一年犯不犯太岁、哪边别动土、哪几天小心', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B102: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
@@ -68,17 +70,6 @@ function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined
   for (const f of index?.fields ?? []) for (const b of f.books) if (b.docs.some((d) => d.path === path)) return b;
 }
 const docHref = (b: string, d: string, extra = '') => `#/dianji/book?b=${b}&d=${encodeURIComponent(d)}${extra}`;
-
-/** 出处只写书名；占卜类「仅作文化参考」，医时类加「不作医疗建议」。 */
-export function Provenance({ field, books }: { field?: string; books?: ReactNode }) {
-  return (
-    <p className="dj-prov">
-      {books && <span>出处：{books}</span>}
-      <span className="dj-warn">{CULTURE_LINE}</span>
-      {fieldOf(field ?? '')?.health && <span className="dj-warn">{HEALTH_LINE}</span>}
-    </p>
-  );
-}
 
 // 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次，解梦每天 1 次
 const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
@@ -358,7 +349,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {b.title}
           <small>{tidy(fieldOf(b.field)?.label)}</small>
         </h1>
-        <Provenance field={b.field} /* 2026-12-17：标题就是书名，不再写「出处：《同一本书》」 */ />
+        {/* 设计复审 g4-14：「仅作文化参考」页脚已说，书页标题下不再重复；医时类的「不作医疗建议」照留 */}
+        {fieldOf(b.field)?.health && <p className="dj-prov"><span className="dj-warn">{HEALTH_LINE}</span></p>}
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
@@ -405,8 +397,9 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <Reader back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
-              {prev ? <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇</small>{prev.title}</a> : <span />}
-              {next ? <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇 ›</small>{next.title}</a> : <span />}
+              {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}
+              {prev && <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇：</small>{prev.title}</a>}
+              {next && <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇：</small>{next.title}<small> ›</small></a>}
             </nav>
           )}
         </article>

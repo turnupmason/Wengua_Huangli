@@ -55,7 +55,7 @@ export default function YingqinTool() {
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选新娘的属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处。"
       >
-        <Bad at={at('zhi')}><label>新娘属相<Hint>「我家」里填了新娘（妻子）生日的，已经自动选好。</Hint>
+        <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>已按「我家」带入。</Hint> /* 设计复审 g5-33：真的带入了才说 */}
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>
             {!form.zhi && <option value="">请选择</option>}
             {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
@@ -78,7 +78,7 @@ export default function YingqinTool() {
                 head={`新娘上下车面朝${res.jiao}`}
                 say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。`)}
                 rows={[
-                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>{tidy("婚期这天老书说的吉方，正好同一边")}</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>{tidy(`婚期这天的喜神方（老书说的吉方）${res.xishen === tbFang ? '；这是新娘上下车时脸朝的方向，和下面迎亲车往哪边开不是一回事' : ''}`) /* 推算 A5 */}</small></>],
+                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>{tidy("婚期这天老书说的吉方，正好同一边")}</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>{tidy(`婚期这天的喜神方（老书说的吉方）`) /* 设计复审 g5-32：「不是一回事」只在「拜堂避开」那一行说一次 */}</small></>],
                   ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{tidy(`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`)}</small></>],
                   ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>{tidy(`老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）${[dirOf(head.zhi), dirOf(tail.zhi)].includes(res.jiao) ? `；这是屋里的位置，和上面上下车面朝${res.jiao}不是一回事` : ''}`) /* 推算 A5 */}</small></>],
                   ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>{tidy("这天「太白」在这边，老书说迎亲不宜迎着它")}</small></> : <>这天哪边都可以<small>{tidy("老书说的「太白」这天不在八方，不忌")}</small></>],

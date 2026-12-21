@@ -58,12 +58,13 @@ export default function ZhanyanTool() {
           const sides = res.lr?.map(([who, t]) => ({ who, say: calmOf(t), tone: toneOf(t) }));
           const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
           const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', calmOf(res.yxj)]];
-          rows.push(['什么时候', `${ZHI_HOUR[res.zhi]}（${res.zhi}时）`]);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={tone}
+                // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
+                say={tidy(`这是《玉匣记》按${res.zhi}时（${ZHI_HOUR[res.zhi]}）说的，换个时辰说法就不同；老话听听就好。`)}
                 head={!sides ? `${name}，${VERDICT[tone]}` : sides[0].tone === sides[1].tone ? `左右${res.key}都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`}
                 rows={rows}
               />

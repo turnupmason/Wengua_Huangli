@@ -263,7 +263,7 @@ export default function XiufangTool() {
               <Todo
                 items={[
                   ...({ bu: ['急着修的，先修下面图上标「宜动」的方位。'], zhi: ['要动这一方，先请当地择日师傅看看怎么化解、哪天动。'], kong: [], ji: [] } as Record<Grade, string[]>)[all],
-                  tidy(["哪天动土，到", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>选日子 › 破土动工</a>, "里挑。"]),
+                  tidy(["哪天动土，", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
                 ]}
               />
               <section>

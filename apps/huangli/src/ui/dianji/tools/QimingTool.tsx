@@ -382,10 +382,10 @@ export default function QimingTool() {
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
+        {/* 设计复审 g4-31：两条只是教点按钮（收藏、展开配名），换成一条能照着做的事 */}
         <Todo items={[
-          ...(mineFav ? [tidy('喜欢这个名字，点下面「收藏这个名字」，能和别的名字并排比较。')] : []),
+          ...(mineFav ? [tidy('和家人一起把两三个名字念一念、写一写，再比较。')] : []),
           ...kidTodo,
-          ...(pz.length ? [tidy(`想换个名字，展开下面「${rf.xing}姓的配名」看看。`)] : []),
         ]} />
         {missing.length > 0 && <p className="alm-state is-error" role="alert">{tidy(["字库里还没有「", missing.join('、'), "」", theseZi(missing.length), "，算不了笔画。这类生僻字，起名书都建议不用。"])}</p>}
         <section>

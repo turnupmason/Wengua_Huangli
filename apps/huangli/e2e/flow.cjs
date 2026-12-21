@@ -64,7 +64,7 @@ async function freeFlow(page, name) {
     await noMemberOnly(page, `${name}: 免费点日子后`);
   } else console.log('note -', name, ': 本月预告没有点得到的日子（这个月余下没有能办的）');
   // 复制文字：免费也能把这天的通用宜忌发出去
-  const copy = page.locator('.alm-basis').getByRole('button', { name: '复制文字', exact: true });
+  const copy = page.locator('.alm-share-card').getByRole('button', { name: '复制文字', exact: true }) /* 复审 g1-45：分享单独一张卡 */;
   await copy.click();
   await page.waitForFunction(() => window.__clip.some((t) => t.includes('这天通用的宜忌')));
   assert(true, `${name}: 免费：复制文字带这天通用的宜忌`);

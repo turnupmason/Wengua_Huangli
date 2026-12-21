@@ -103,11 +103,11 @@ describe('哪年哪月动工页面', () => {
     fireEvent.change(screen.getByLabelText(/从哪一年看起/), { target: { value: '2096' } });
     fireEvent.click(screen.getByRole('button', { name: '看年月' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
-    await findByText(box, /^选日子 › 修造起房$/); // 第八轮 F33：说明里也提到「修造起房」，只认链接
+    await findByText(box, /^去挑修造起房的日子$/); // 第八轮 F33：说明里也提到「修造起房」，只认链接；设计复审 g5-19：链接文字改说去做什么
     const text = box.textContent!;
     expect(text).toContain('2098年');
     expect(text).toMatch(/月(到[^（]+月)?（[^）]*）：(好|平|稍差|不宜)。/); // 2026-12-17：同一原因连着的月份合成「正月到三月（…）」一行
-    expect(text).toMatch(/最近能动工的日子：\d{4}年\d+月\d+日|都不宜动工/); // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
+    expect(text).toMatch(/最近能动工：\d{4}年\d+月\d+日|都不宜动工/); // 设计复审 g5-45：大字写整段「最近能动工：某日至某日」 // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
     expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);
     vi.doUnmock('../src/services/api');

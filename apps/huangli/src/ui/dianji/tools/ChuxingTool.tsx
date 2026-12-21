@@ -131,7 +131,7 @@ export default function ChuxingTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选出门的日子（默认今天）；知道几点出发、往哪个方向去的，也选上。"
-        note="大字结论和「选日子 › 出行」同一个等级；出行专书的说法放在下面另看。"
+        /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
         <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /></label>
@@ -168,7 +168,8 @@ export default function ChuxingTool() {
                 tone={!tier && !often.failed ? 'ping' : TONE[v]}
                 head={!tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${best && v !== '不宜' ? `，往${best}更顺` : ''}`}
                 say={!tier && !often.failed ? undefined : tidy([
-                  tier ? '和「选日子 › 出行」这一天的结论一样。' : often.failed ? '连上网后，这里换成「选日子 › 出行」这一天的结论；现在先按出行专书说。' : '',
+                  // 设计复审 g5-19：正文不写「选日子 › 出行」这种界面路径
+                  tier ? '和「选日子」里「出行」这一天的结论一样。' : often.failed ? '连上网后，这里换成「选日子」里「出行」这一天的结论；现在先按出行专书说。' : '',
                   v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? '没有大好，也没有大忌，照常出门就好。' : '能改期的可以另挑一天；改不了也不必担心，路上多留心就好。',
                 ].join(''))}
                 rows={[
@@ -177,16 +178,16 @@ export default function ChuxingTool() {
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
                   ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></> : <>{res.hour ? '这个钟点往哪边都不太顺' : '这天往哪边都不太顺'}<small>{tidy("非走不可的，路上多留心就好")}</small></>],
-                  ...(mine ? [[`往${ran.fang}去`, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
+                  ...(mine ? [[`往${ran.fang}` /* 设计复审 g5-31：和上一行「往哪边走」不再像同一问 */, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
-                  ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和今日页同一份）' : '和「选日子 › 出行」挑的时辰一样'}${hl?.cut ? `；已去掉《玉匣记》说不宜往${ran.fang}去的时辰` : ''}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
+                  ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和今日页同一份）' : '和「选日子」里「出行」挑的时辰一样'}${hl?.cut ? `；已去掉《玉匣记》说不宜往${ran.fang}去的时辰` : ''}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
                 ]}
               />
               <Todo
                 items={[
                   // 2026-12-17：方向、钟点上面已说，这里只说怎么做
                   tidy(v === '不宜' ? '出远门能改期的，换一天。' : '能自己定的行程，可以排在这天。'),
-                  <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去选日子 › 出行</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
+                  <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
                 ]}
               />
               <section>
@@ -206,7 +207,7 @@ export default function ChuxingTool() {
                   {res.huangsha && <li>{tidy('黄沙日：《董公选择日要览》按节气月排的一种忌日，说最忌出行。')}</li>}
                   {res.biyu && <li>{tidy(`《碧玉经》：农历${res.lunarDay === 1 ? '初一' : res.lunarDay === 8 ? '初八' : res.lunarDay === 15 ? '十五' : '月底'}不宜往${res.biyu}去。`)}</li>}
                 </ul>
-                <p>{tidy(`这些说法好坏不一时，看哪边多${res.huangsha ? '；黄沙日是《董公》一说，算一条不好' : ''}。上面的大字以「选日子 › 出行」为准。`)}</p>
+                <p>{tidy(`这些说法好坏不一时，看哪边多${res.huangsha ? '；黄沙日是《董公》一说，算一条不好' : ''}。上面的大字以「选日子」里「出行」为准。`)}</p>
               </More>
               <More title="各方向为什么宜、不宜">
                 <ul className="dj-list">

@@ -61,12 +61,12 @@ export default function AnzaoTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="安灶方位"
+        title="房子与年份" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选房子大门朝向，填女主人出生年份和安灶的年份，看古书说灶宜朝哪边、放在屋里哪一方，哪些日子安灶要避开女主人。"
-        note="厨房格局、烟道水电按实际来；安灶的日子到「选日子 › 安灶」挑。"
+        /* 设计复审 g5-20：按钮下的注不是写给填表人的（挑日子结果里有链接），删去 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
@@ -119,7 +119,7 @@ export default function AnzaoTool() {
               <Todo
                 items={[
                   <>站在房子正中用指南针看方向，把灶放在标<span className="alm-nw">「宜」</span>的格子。</>,
-                  <>哪天安灶，到<a className="dj-inline" href="#/pick?e=anzao">选日子 › 安灶</a>里挑{z ? '；挑的时候避开上面说的日子。' : '。'}</>,
+                  <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '；挑的时候避开上面说的日子。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />
               <section>

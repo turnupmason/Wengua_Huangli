@@ -3,7 +3,7 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { ANIMALS, Bad, BadTime, Form, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
@@ -92,7 +92,7 @@ export default function GuanshaTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="小儿关煞"
+        title="孩子的生日" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
@@ -119,8 +119,10 @@ export default function GuanshaTool() {
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
               say={tidy(hits.length ? '书上说过了童年就不再论，不必担心。' : '不用特别做什么，照常带孩子就好。')}
+              // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ['出生时刻', res.bz.tZhi ? <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></> : <>没填<small>{tidy("大多数关看生在哪个时辰，填上才看得全")}</small></>],
+                ...(hits.length ? [['犯到的关', <>{hits.map((r) => short((r.a?.hit ? r.a : r.q)!.label)).join('、')}<small>{tidy('下面逐个说是什么意思')}</small></>] as [string, ReactNode]] : []),
+                res.bz.tZhi ? ['出生时刻', <>{`${res.bz.tZhi}时（${ZHI_HOUR[res.bz.tZhi]}）`}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
             {hits.length > 0 && (

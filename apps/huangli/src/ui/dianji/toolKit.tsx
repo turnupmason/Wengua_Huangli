@@ -114,6 +114,8 @@ export function useReveal(key: unknown) {
     if (!key || !el) return;
     // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
     const frame = requestAnimationFrame(() => {
+      // 设计复审 g4-7：第一次打开时展开的「怎么用、能得到什么」，出结果后收起，结果不被挤到首屏外（点开还能看）
+      document.querySelector<HTMLDetailsElement>('.dj-tintro-more[open]')?.removeAttribute('open');
       const top = document.querySelector('.app-head')?.getBoundingClientRect().bottom ?? 0;
       el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
       el.focus({ preventScroll: true });

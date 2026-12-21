@@ -112,20 +112,21 @@ export default function BenmingTool() {
   return (
     <div className="dj-tool">
       <Form
-        title="本命与流年"
+        title="看谁、哪一年" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
         runLabel="看本命"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="选家里的人（「我家」填过的会列出来），或直接填生日；不知道生日的只填出生年。选性别、看哪一年，点「看本命」。"
-        note="全部在手机上算，生日不上传。"
+        /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
       >
         {people.length > 0 && (
-          <p className="alm-place-pick pro-wide">
-            看谁：
+          // 设计复审 g5-6：「看谁：」原是行内带冒号的细字，改成和别的字段一样标签在上、粗体（写法同神诞的「查什么」）
+          <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="bm-who">
+            <span id="bm-who">看谁</span>
             {people.map((p) => <button key={p.name} type="button" aria-pressed={form.who === p.name} onClick={() => setForm(formOf(p, form.year))}>{p.name}</button>)}
-          </p>
+          </div>
         )}
-        <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>生日（公历，选填）<Hint>生日只存在这台设备上，全部在本机算。</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
         {/* 设计复审 g5：填了生日就不再摆「只知道出生年」 */}
         {!form.birth && <Bad at={at('byear')}><label>只知道出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
           <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} placeholder="如 1985" value={form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
@@ -170,7 +171,7 @@ export default function BenmingTool() {
                 items={[
                   tidy(`家里要装修、动土的，${r.nianDe === '中' ? '房子正中' : `${noDig}这一边`}这一年先别动；非动不可，到「选日子」挑日子。`),
                   tidy('搬家、开工、结婚这类大事，避开上面列的日子；哪天好，去「选日子」挑。'),
-                  ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法在下面「展开」里）。`)] : []),
+                  ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法放在结果下方）。`)] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
               <section>

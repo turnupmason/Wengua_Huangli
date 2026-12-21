@@ -321,3 +321,53 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 @media (max-width: 680px) { .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; } }
 /* 设计复审 g2：没填「我家」时那句金色提示用了粗体，比事项名旁的按钮还抢眼——常规字重 */
 .app .alm-pick > .alm-jia:not([open]) > summary > span { font-weight: 400; }
+/* 复审 g1-54、g1-7：电脑上页头「我家」原在右栏最右，离事项名 800px，› 又在更右——左栏只占事项名和「更换事项」的宽，「我家」紧接着排，› 紧跟在字后 */
+@media (min-width: 1000px) {
+  .app .alm-pick.is-folded { grid-template-columns: auto minmax(0, 1fr); }
+  .app .alm-pick.is-folded > .alm-jia:not([open]) { justify-self: start; max-width: 520px; padding-left: 20px; border-left: 1px solid var(--rule); }
+  .app .alm-pick.is-folded > .alm-jia:not([open]) > summary { justify-content: flex-start; }
+  .app .alm-pick.is-folded > .alm-jia:not([open]) > summary::after { margin-left: 4px; }
+}
+/* 复审 g1-40：「换成列表」在月份标题行「今天」旁边，同一种描边胶囊 */
+.app .alm-calhead .pick-layout { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer; }
+.app .alm-calhead .pick-layout[aria-pressed='true'] { border-color: var(--mo); }
+@media (max-width: 680px) { .app .alm-calhead .pick-layout { padding: 0 10px; font-size: var(--fs-sm); } }
+/* 复审 g1-37：还没选事（选事卡展开）时也一样：「结论依据哪几部古书」紧接在月历下，右栏跨两行，左栏下面不空一大块 */
+@media (min-width: 1000px) {
+  .app .alm-page:not(:has(.alm-pick.is-folded)) { grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto auto 1fr; }
+}
+/* 复审 g1-50：「会员可看……」旁的「开通会员」描边按钮；点开那一行后锁卡里已有，不再并列两颗 */
+.app .pick-join { justify-self: start; align-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu); border-radius: 999px; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .pick-benefits[open] + .pick-join { display: none; }
+@media (min-width: 1000px) { .app .alm-pick.is-folded > .pick-join { flex: none; grid-column: 1 / -1; margin-top: -4px; } }
+/* 复审 g1-49：「关于某事，先看这几句」展开的段落和下面预告框同宽（约 46 字），右缘对齐 */
+@media (min-width: 1000px) { .app .alm-pick .alm-notes > :not(summary) { max-width: calc(46em + 30px); } }
+/* 复审 g1-48：预告框句中的日期、「看下个月」是 44px 高的行内块（负外边距被后面的规则清成 0），把第一行撑高——按钮不加上下内边距，点按区交给 ::after 往外扩，不占行高 */
+.app .alm-teaser button.alm-teaser-day { min-height: 0; margin-block: 0; padding-block: 0; line-height: inherit; }
+.app .alm-teaser button.alm-teaser-day::after { inset: -10px -2px; } /* 点按区仍约 44px 高 */
+/* 复审 g2-35：白天没有能用时辰的平日不进候选——格子不画候选框，印章变淡 */
+.app .alm-grid .alm-cell.is-nohour:not(.is-sel)::before { background: none; border-color: transparent; box-shadow: none; }
+.app .alm-grid .alm-cell.is-nohour .seal { opacity: .45; }
+/* 复审 g2-23：「看『安床』的日子……」一段原裸放在两卡之间，套成和卡同宽的轻提示条 */
+.app .alm-src.alm-tip { margin: 16px 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+/* 复审 g3-36：邻月日期和本月凶日同色、只差字重，混在一起——对比度照 L-35 不降，改成邻月格不盖吉凶印、数字小一号 */
+.app .alm-grid .alm-cell.is-out :is(.seal, .seal-x, .alm-mv) { visibility: hidden; }
+.app .alm-grid:not(.as-list) .alm-cell.is-out b { font-size: .86em; }
+.app .alm-calhead .pick-layout { text-decoration: none; }
+/* 手机上标题行放不下第五颗按钮：标题行里那颗藏起，改浮在「点日期看那天的宜忌」那一行右边 */
+.app .pick-layout-m { display: none; }
+@media (max-width: 680px) {
+  .app .alm-calhead .pick-layout { display: none; }
+  .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
+  .app .pick-layout-m .pick-layout { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
+}
+/* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */
+@media (min-width: 1000px) {
+  .app .alm-pick > .alm-jia:not([open]) > summary { justify-content: flex-start; }
+  .app .alm-pick > .alm-jia:not([open]) > summary::after { margin-left: 4px; }
+}
+/* 复审 g1-50：电脑上「开通会员」和「会员可看……」排在同一行 */
+@media (min-width: 1000px) {
+  .app .alm-pick.is-folded > .pick-benefits:not([open]) { grid-column: 1; }
+  .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { grid-column: 2; align-self: center; margin-top: 0; }
+}

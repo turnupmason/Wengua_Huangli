@@ -342,11 +342,11 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}<span className="nobr">家用版：</span><span className="nobr">不用填</span><span className="nobr">馆号、署名，</span><span className="nobr">默认从</span><span className="nobr">「我家」带入</span></small></span>
+        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}{/* 设计复审 g3-12：手机上三行、拆开「不用填馆号」；只留一句，和右边专业版一样两行（带入「我家」资料里另有一项） */}<span className="nobr">家用版：</span><span className="nobr">不用填馆号、署名</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
-        <span><b>替客户出单</b><small><span className="nobr">专业版：</span><span className="nobr">择日师用，</span><span className="nobr">要填</span><span className="nobr">馆号、署名</span></small></span>
+        <span><b>替客户出单</b><small><span className="nobr">专业版：</span><span className="nobr">择日师用，</span><span className="nobr">要填馆号、署名</span>{/* 设计复审 g3-12：同左边，「要填馆号」不拆 */}</small></span>
       </label>
     </div>
   );
@@ -387,7 +387,8 @@ function ImportPanel({ list, onDone }: { list: Commission[]; onDone: (list: Comm
   return (
     <section className="pro-io">
       <h3>换手机：导出、导入委托</h3>
-      <p className="pro-why">{tidy('导出的文件含客户称呼、生日等资料，请妥善保管。在新设备上选文件，核对后再导入。这台设备上已有的同一份委托不会被覆盖。只想发一份给同行的，打开那份委托，点最下面「导出这一份」。')}</p>
+      {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
+      <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份委托不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
         setMessage(`已发起下载，共 ${list.length} 份委托。请确认文件已保存。`);
@@ -611,7 +612,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
         </section>
       )}
       <ImportPanel list={list} onDone={setList} />
-      <p className="alm-src">{tidy('资料只存在这台手机（电脑）上。')}</p>
+      {/* 设计复审 g3-14：末行「资料只存在这台手机（电脑）上」和上面「换手机」一节说的是一回事，删去 */}
     </div>
   );
 }
@@ -635,6 +636,19 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const member = entitlement === 'member';
   const [askDel, setAskDel] = useState(false);
   const [exported, setExported] = useState(false);
+  // 设计复审 g3-23：步骤条标出正看到哪一步（屏幕中线落在哪一节），不然看着像三个静态标签
+  const [stepAt, setStepAt] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const mid = innerHeight / 2;
+      const rv = document.getElementById('pro-review')?.getBoundingClientRect();
+      const inf = document.getElementById('pro-info')?.getBoundingClientRect();
+      setStepAt(rv && rv.top < mid ? 2 : inf && inf.bottom < mid ? 1 : 0);
+    };
+    f();
+    document.addEventListener('scroll', f, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', f, { capture: true });
+  }, []);
   const printV = printRoute && c.finals.find((v) => v.version === printRoute.v);
   // 预览会卸载整张表单。两种返回都等路由把焦点移到正文后，再定位到原版次的按钮。
   const previewId = printRoute && printV ? `pro-${printRoute.kind}-${printV.version}` : null;
@@ -1060,7 +1074,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       <header className="alm-pagehead">
         <div>
           {/* 小白通读第三轮：家用版不说「委托」 */}
-          <p className="alm-kicker">{tidy([type.label, home ? '' : ` · 委托 ${c.id}`])}</p>
+          {/* 设计复审 g3-27：家用版没填称呼时大标题已是「新的××日课单」，眉题不再重复 */}
+          {!(home && !c.client) && <p className="alm-kicker">{tidy([type.label, home ? '' : ` · 委托 ${c.id}`])}</p>}
           <h2>{c.client || (home ? `新的${type.label}单` : '新委托')}</h2>
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ 全部委托</button>
@@ -1070,9 +1085,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {printRoute && !printV && <p className="pro-warn" role="alert">{tidy(`没有第 ${printRoute.v} 版定稿${c.finals.length ? `（现有第 1 到第 ${c.finals.length} 版）` : '（还没定稿）'}，先回到这份单子；已定稿的在最下面选版次打开。`)}</p>}
 
       <nav className="pro-steps" aria-label="日课单步骤">
-        <button type="button" onClick={() => goTo(infoMissing ?? 'pro-info')}>1 资料<small>{tidy(infoMissing ? '去补填' : '已齐')}</small></button>
-        <button type="button" onClick={() => goTo(needsBirth ? 'pro-baby' : pending ?? infoMissing ?? `pro-item-${activeItems[0]?.id}`)}>2 排期<small>{tidy(["已定 ", scheduled, "/", activeItems.length])}</small></button>
-        <button type="button" onClick={() => goTo('pro-review')}>3 定稿与打印<small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
+        <button type="button" aria-current={stepAt === 0 ? 'step' : undefined} onClick={() => goTo(infoMissing ?? 'pro-info')}>1 资料<small>{tidy(infoMissing ? '去补填' : '已齐')}</small></button>
+        <button type="button" aria-current={stepAt === 1 ? 'step' : undefined} onClick={() => goTo(needsBirth ? 'pro-baby' : pending ?? infoMissing ?? `pro-item-${activeItems[0]?.id}`)}>2 排期<small>{tidy(["已定 ", scheduled, "/", activeItems.length])}</small></button>
+        <button type="button" aria-current={stepAt === 2 ? 'step' : undefined} onClick={() => goTo('pro-review')}>3 定稿与打印<small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
       </nav>
       <section className="pro-card" id="pro-info" tabIndex={-1}>
         <h3>一、{home ? '要排的事和家里资料' : '委托资料'}</h3>
@@ -1154,7 +1169,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <button type="button" onClick={() => setJiaAsk(null)}>不换</button>
             </div>
           )}
-          {(c.type === 'marriage' || isZhai(c.type)) && <label className="pro-check"><input type="checkbox" checked={!!c.pregnant} onChange={(e) => set({ pregnant: e.target.checked || undefined })} />家有孕妇（安床、安灶碰上这个月胎神在床、在灶时提醒）</label>}
+          {(c.type === 'marriage' || isZhai(c.type)) && <label className="pro-check"><input type="checkbox" checked={!!c.pregnant} onChange={(e) => set({ pregnant: e.target.checked || undefined })} />家有孕妇<small>{/* 设计复审 g3-29：括号说明太长、手机上拆开「在床」，改成标签下的小字 */}{tidy('安床、安灶碰上这个月胎神在床、在灶时提醒')}</small></label>}
           {/* 第六轮 G-70：预产期前后一个月的入宅、安床提醒一句 */}
           {(c.type === 'marriage' || isZhai(c.type)) && c.pregnant && <label><span>预产期（选填；入宅、安床落在前后一个月内会提醒）</span><DateBox type="date" value={c.due ?? ''} onChange={(e) => set({ due: e.target.value || undefined })} /><ZhDate value={c.due} /></label>}
           {c.type === 'zaozang' && c.items.includes('shuzao') && shanSelect('房子坐山（竖造）', c.shan, (s) => set({ shan: s }))}
@@ -1329,7 +1344,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
-        {!unchanged && member && (problems.length > 0 ? <p className="pro-why" role="note">{tidy(["定稿键要等上面列的 ", problems.length, " 项补齐才能点。"])}</p> : !next ? <p className="pro-why" role="note">{tidy('正在取各项的资料，取到就能定稿。')}</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">{tidy('先勾定稿键上面的「已核对」，定稿键才能点。')}</p> : null)}
+        {!unchanged && member && (problems.length > 0 ? null /* 设计复审 g3-24：上面已列缺项清单和怎么补，不再第三遍说「要等补齐」 */ : !next ? <p className="pro-why" role="note">{tidy('正在取各项的资料，取到就能定稿。')}</p> : askSure && sure !== askSure ? <p className="pro-why" role="note">{tidy('先勾定稿键上面的「已核对」，定稿键才能点。')}</p> : null)}
         {c.finals.length > 0 && (
           <>
             <h4 id="pro-versions" tabIndex={-1}>选择已定稿的版本，预览、打印或存图</h4>
@@ -1751,6 +1766,8 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       <h3>{cn}、{it.label}</h3>
       {/* 第六轮 G-05：这一项怎么挑的说明折起来 */}
       <details className="pro-minnan"><summary>{tidy("这一项怎么挑")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
+      {/* 设计复审 g3-25：勾选框按纳采、安床、嫁娶排，下面各节嫁娶在前；说一句为什么（不改勾选次序，见 domain/pro.ts） */}
+      {c.type === 'marriage' && it.id === 'jiaqu' && c.items.some((x) => x !== 'jiaqu') && <p className="pro-why">{tidy(['先定婚期，', KE_TYPES.marriage.items.filter((x) => x.id !== 'jiaqu' && c.items.includes(x.id)).map((x) => x.label.replace(/（.*?）/g, '')).join('、'), '按婚期往前挑。'])}</p>}
       {/* 装修入伙日课（第四轮裁决 28）、开店、宝宝日课（第五轮裁决 38）：几件事前后隔几个月，各项各自从哪个月起看 */}
       {(c.type === 'zhuangxiu' || c.type === 'kaidian' || c.type === 'baobao') && member && (
         <div className="pro-form">

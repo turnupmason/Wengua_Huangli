@@ -102,7 +102,9 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 超大字号的窄屏：结论大字小一号，两行放得下 */
 @media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-xl); } html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
 /* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
-.app .dj-page.dj-toolpage { max-width: 46rem; }
+/* 设计复审 g4-13：外框和推算首页同宽（980px），从首页点进来 H1 左缘不再横跳；内容仍是一栏 46rem，靠左 */
+.app .dj-page.dj-toolpage { max-width: 980px; }
+.app .dj-page.dj-toolpage > * { max-width: 46rem; }
 @media (min-width: 681px) { .app .dj-toolpage .dj-tool .pro-form button[type='submit'] { width: 100%; } }
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
@@ -192,3 +194,51 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
 /* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
 .dj-ans-rows dd .dj-heed { color: var(--amber); }
+
+/* ===== 设计复审 2026-12-20 第二轮（g4、g5 逐条） ===== */
+/* g5-10：结论表右栏一律 600 粗体，没有重点——主值改常规偏粗，真正的结论另有标签或大字 */
+.dj-ans-rows dd { font-weight: 500; }
+/* g5-17：手机上结论白话、「可以这样用」、要点说明把「指南｜针」「平｜安」拆开——只在标点处换行，一段放不下时才在段内折 */
+.dj-ans-say, .dj-todo li, .dj-ans-rows dd small, .dj-tt small { word-break: keep-all; overflow-wrap: anywhere; }
+/* g5-16：说明卡首句、要点句尾三字不拆（tidy）在电脑上让整行提前折、右边空一截：宽屏放开句尾，交给 text-wrap 防孤字 */
+@media (min-width: 681px) {
+  .dj-tintro :is(.dj-tintro-use, li, dd) { text-wrap: pretty; }
+  .dj-tintro :is(.dj-tintro-use, li, dd) .tw > .alm-nw:last-child { white-space: normal; }
+}
+/* g5-18：结论卡下面又接金色竖线底色框，框和线太多——「点日期看宜忌」「先按好坏排」这类说明改成普通灰色小字 */
+.dj-tool .dj-scope { margin: 8px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm)/1.65 var(--sn); }
+/* g5-11：标签表、方位图底下一条横线，隔 18px 又是第一个折叠条的顶线，成了两条平行线——前一块以横线收尾时折叠条贴上去共用那条线 */
+.dj-tool .dj-result > section:has(> .dj-tt:last-child) + .dj-more2,
+.dj-tool .dj-result > section:has(> .dj-zx-days:last-child) + .dj-more2 { margin-top: 0 !important; border-top: 0; }
+/* g4-54：折叠里的小标题（是什么、要知道什么……）和折叠标题同字号同粗细，像又一层折叠——降一级、灰色 */
+.dj-more2-body h4 { font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+/* g5-12：四页方位九宫格格高各不同（本命 74px、出行 120–134px）：电脑上统一至少 7.5rem（em 跟着格里的小字号走，只有约 75px） */
+@media (min-width: 681px) { .app .dj-tool .dj-plan9-grid > div { min-height: 7.5rem; } }
+/* g4-5、g5-15：手机上三个按钮排成 2+1，最后一个独占一行——三个一排三等分；超大字号放不下时一个一行 */
+@media (max-width: 560px) {
+  .app .dj-tool .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; padding-inline: 8px; }
+  .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
+  html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+}
+/* g4-43：「分享会带上你写的梦」离按钮约 40px，像另一段：紧跟按钮 */
+.dj-tool .dj-result > .dj-share + .dj-basis { margin-top: -4px; } /* 结果区是 grid、行距 12px：减 4px，提示离按钮约 8px */
+/* g4-38：《梦林玄解》外卡→彩框内卡→引文竖线三层框：条目去框去底，条目间一道细线；吉凶只留标题旁的标签 */
+.dj-ml .dj-cards { gap: 0; }
+.dj-ml .dj-cards li, .dj-ml .dj-cards li:is(.is-ji, .is-xiong) { padding: 12px 0; border: 0; border-radius: 0; background: none; }
+.dj-ml .dj-cards li + li { border-top: 1px solid var(--rule); }
+/* g4-40：「《周公解梦》没有对上」原是夹在折叠行中间的一句裸字：和折叠行同高同线，右边灰字 */
+.dj-more2.dj-none { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 0; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.dj-more2.dj-none small { margin-inline-start: auto; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+/* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
+.app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
+.app .dj-tool .dj-chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .dj-tool .dj-chips button:disabled { opacity: .5; cursor: default; }
+.app .dj-tool .dj-chips > span { flex-basis: 100%; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
+/* g5-25：手机卡片式做七表里日期链接是 44px 高的块，字只占 24px，和下面的农历空出约 22px：块缩回字高，点按区用透明的 ::after 补足 44px */
+@media screen and (max-width: 520px) {
+  .app .dj-tool .dj-zuoqi a { position: relative; min-height: 0; padding: 2px 0; }
+  .app .dj-tool .dj-zuoqi a::after { content: ''; position: absolute; inset: -10px 0; }
+}
+/* 设计复审 g5-28：神诞「常查的神」是单独一项，不贴着上一组按钮，照普通字段间距 */
+.app .dj-tool .sd-pick + .dj-chips { margin-top: 0; }

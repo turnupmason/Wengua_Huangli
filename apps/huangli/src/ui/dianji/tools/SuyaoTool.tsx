@@ -96,20 +96,21 @@ export default function SuyaoTool() {
   useReplay(run);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
-    <p className="dj-share pro-wide">{tidy([...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
+    // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
+    <p className="dj-chips pro-wide">{tidy([...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
       <Form
-        title="宿曜本命宿"
+        title="你的生日" /* 设计复审 g5-4：表单标题原和页面 H1 一字不差，改说要填什么 */
         runLabel="看本命宿"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="填生日，看你的本命宿和这一天对你宜做、不宜做什么；再填一个人的生日，看两人合不合得来。"
       >
-        <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} required /></Bad>
+        <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} /* 设计复审 g5-35：别的推算都不标「必填」，没填时点「看本命宿」会提示 */ /></Bad>
         {famRow('a')}
-        <Bad at={at('b')}><BirthInput label="对方生日（选填，看两人合不合时填）" value={form.b} onChange={(v) => set({ b: v })} /></Bad>
+        <Bad at={at('b')}><BirthInput label="对方生日（选填）" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>

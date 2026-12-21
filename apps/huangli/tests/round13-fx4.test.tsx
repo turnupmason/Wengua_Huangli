@@ -309,7 +309,7 @@ describe('页面（组件）：同一屏同一说法', () => {
     // 1.31.0：1/23 男方正冲天官（嫁娶不能用），妨公婆已不再降等
     for (const [d, lead, want] of [['2027-01-23', '妻子', '对公婆不利'], ['2027-02-21', '丈夫', '刑阿雅的生肖（属狗），不宜' /* 第八轮 T10：「我家」那一对按名字叫（原断言「刑新娘的生肖」） */]] as const) {
       const r = await open('jiaqu', d, T3(lead), {}, { bride: '戌', groom: '未' });
-      const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· 留意'));
+      const notes = [...r.container.querySelectorAll('.alm-verdict *')].map((x) => x.textContent ?? '').filter((x) => x.startsWith('· ')); // 复审 g2-40：「和你家的配合」里的留意改在小标题下，每条只以「· 」开头
       for (const n of notes) expect(n).not.toMatch(/出嫁对(公婆|女方的父母)不利|和女方的生肖（属狗）相刑/);
       expect(r.container.querySelector('.alm-verdict')?.textContent).toContain(want);
       r.unmount();

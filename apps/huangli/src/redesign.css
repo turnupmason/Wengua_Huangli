@@ -206,7 +206,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .app-foot > span:first-child { flex: 1 1 100%; }
 .app .app-ent { border: 0; padding: 0; color: var(--mo-3); }
 .app .app-ent.is-member { color: var(--mo-2); }
-.app .app-ent.is-member::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--mo-2); vertical-align: 2px; }
+/* 复审 g2-13：「现在是会员」前的圆点意义不明，去掉 */
 .app .app-site-foot { color: var(--mo-2); text-underline-offset: 3px; }
 
 /* ---------- 「我家」表单（样稿「我家」）：问题墨色、说明小字；每一问之间留白分组；选项方角 ---------- */
@@ -1270,3 +1270,41 @@ html.preview-open { overflow: hidden; }
 .app .zh-in.is-empty .zh-in-show { color: var(--mo-3); }
 .app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; }
 .app .zh-in:has(input:disabled) .zh-in-show { opacity: .5; }
+/* 复审 g1-6：链接末尾的 › 是去向记号，不跟着画下划线（行内块不继承父元素的下划线） */
+.app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */
+/* 复审 g1-29、g1-30：「通用宜里的安门、修厨房对…不太合适」句中的链接是 44px 高、两侧有空隙的行内块，把这一行撑高、前后多出空格——字照常排，点按区靠上下内边距补足、负外边距抵掉 */
+.app .leaf-chong-top button.dj-inline { min-height: 0; margin: -11px 0; padding: 11px 0; vertical-align: baseline; }
+/* 复审 g1-32：「冲丈夫」「冲妻子」是提醒，不用「现在」那种实底胶囊——改成红字描边 */
+.app .zl-clock li .zl-now.is-pre { background: transparent; color: var(--xiong); box-shadow: inset 0 0 0 1px currentColor; }
+/* 复审 g1-38：没选事项的月历（不是 is-marking）今天的圆也顶着选中框，一样往下让 3px */
+@media (min-width: 681px) { .app .alm-grid:not(.is-marking) .alm-cell { padding-top: calc(.5625rem + 3px); } }
+/* 复审 g1-42：电脑上「日历标假日」横滑、第 7 个被渐隐切半——宽屏折行排开，不横滑 */
+@media (min-width: 1000px) { .app .alm-cal .alm-hol-btns { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; } }
+/* 复审 g1-20：分类和下面的事项方块都是框，「常用」实心浅底像主按钮——分类改成文字页签，选中的加粗、下面一道墨线 */
+.app div.alm-groups { gap: 2px 6px; }
+.app div.alm-groups > button { border: 0; border-radius: 0; padding: 0 8px; background: none; color: var(--mo-2); box-shadow: inset 0 -2px 0 transparent; }
+.app div.alm-groups > button:hover { color: var(--mo); }
+.app div.alm-groups > button[aria-pressed='true'] { background: none; color: var(--mo); font-weight: 600; box-shadow: inset 0 -2px 0 var(--mo); }
+/* 复审 g1-15：「日期、时辰怎么算」并进资料卡，和上面几行同一种折叠行，不再是另一张描边卡 */
+.app .today-folds > .today-basis { padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; font: inherit; }
+.app .today-folds > .today-basis > ul { margin: 0; padding: 0 0 12px 18px; color: var(--mo-2); }
+/* 复审 g1-26：手机上第二行左边空着、整块没有标题——「今天常看」放到第二行左边，「编辑」「全部 ›」仍靠右 */
+@media screen and (min-width: 390px) and (max-width: 520px) {
+  html[data-fs='0'] .app .today-hero.is-default-set > p:first-child { display: block; order: 2; margin: 0 auto 0 6px; color: var(--mo-2); font-size: var(--fs-sm); }
+  html[data-fs='0'] .app .today-hero.is-default-set > p:first-child span { display: inline; }
+  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { margin-left: 0; }
+}
+/* 复审 g2-11：全年卡和别的折叠行一样，箭头在行尾，不在副标题里写「点开看 ›」 */
+.app .alm-year > summary { position: relative; padding-right: 32px; }
+.app .alm-year > summary::after { content: '›'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
+.app .alm-year[open] > summary::after { transform: translateY(-50%) rotate(90deg); }
+/* 复审 g2-8：选日子页头「我家」那句不用整句金色（像警告），用次级墨色；填资料的提醒靠箭头和位置 */
+.app .alm-pick > .alm-jia summary .alm-jia-must, .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--mo-2); }
+/* 复审 g2-37：宜栏中间的「丧事：」是分组小标题——小一级、浅色、上面留空，下面几项缩进，看得出管哪几项 */
+.app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
+.app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
+/* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
+.app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 999px; }
+.app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
+/* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
+.app .alm-events > .alm-events-more { border-style: dashed; color: var(--mo-2); background: none; }

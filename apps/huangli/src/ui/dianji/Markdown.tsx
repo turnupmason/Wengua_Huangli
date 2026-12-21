@@ -88,6 +88,9 @@ function marked(text: string, terms: string[]): ReactNode {
 /** 行内：`代码`、**粗体**、*斜体*、[文字](链接)。 */
 // 纯文字原样放进数组（不包 Fragment），tidy() 才认得出段尾文字
 const plain = (t: ReactNode, k: number) => (typeof t === 'string' ? t : <Fragment key={k}>{t}</Fragment>);
+/** 设计复审 g4-22、g4-26：「十二」「二十二」这类中文数字连着的不拆到两行（窄屏表格里出过「十｜二」）。 */
+const NUM_RUN = /([一二三四五六七八九十廿卅]{2,})/;
+const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string' && NUM_RUN.test(t) ? t.split(NUM_RUN).map((x, i) => (i % 2 ? <span key={`n${k}-${i}`} className="alm-nw">{x}</span> : x)).filter((x) => x !== '') : [plain(t, k)]);
 
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
@@ -95,7 +98,7 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
   let last = 0;
   let k = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    if (m.index > last) out.push(plain(marked(text.slice(last, m.index), terms), k++));
+    if (m.index > last) out.push(...numRuns(marked(text.slice(last, m.index), terms), k++));
     if (m[1] !== undefined) out.push(<code key={k++}>{marked(m[1], terms)}</code>);
     else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms))}</b>);
     else if (m[3] !== undefined) {
@@ -106,7 +109,7 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
     } else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(plain(marked(text.slice(last), terms), k++));
+  if (last < text.length) out.push(...numRuns(marked(text.slice(last), terms), k++));
   return out;
 }
 

@@ -25,7 +25,7 @@ import { JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
   const [y, m, d] = date.split('-').map(Number);
-  return [`${noYear ? '' : `${y}年`}${m}月${d}日`, `星期${WEEK[new Date(y, m - 1, d).getDay()]}`] as const;
+  return [`${noYear ? '' : `${y}年`}${m}月${d}日`, `周${WEEK[new Date(y, m - 1, d).getDay()]}` /* 复审 g1-10：全站一律「周几」 */] as const;
 };
 /** 今天、明天、昨天（第四轮 H-23）。 */
 export const relDay = (date: string, today: string) => ({ [today]: '今天', [addDays(today, 1)]: '明天', [addDays(today, -1)]: '昨天' })[date] ?? '';
@@ -142,7 +142,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
           <button type="button" className="today-often-edit" aria-label={edit ? '完成编辑' : '编辑常看事项'} aria-expanded={edit} onClick={() => (edit ? done() : setEdit(true))}>{edit ? '完成' : '编辑'}</button>
         </div>
         {/* 「全部」在一排外面，不盖住按钮（第五轮 L-05） */}
-        <button type="button" className="more" aria-label="全部事项" onClick={onMore}>全部 ›</button>
+        <button type="button" className="more" aria-label="全部事项" onClick={onMore}>全部<span className="go" aria-hidden="true"> ›</span></button>
       </div>
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
       {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); return xs.length ? <TzDiffNote text={xs.map(([id, t]) => `${short(id)}：${tzDiffSay(t!.tier, t!.tzDiff)}`).join('；')} /> : null; })()}
@@ -229,7 +229,7 @@ function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; cloc
   const still = ended ? hours.find((h) => ['大吉', '吉', '次吉'].includes(h.verdict) && !jieTag(h) && h.zhi !== '子' && ZH.indexOf(h.zhi) * 2 + 1 > clock.h) : undefined;
   return <p className="leaf-hours"><button type="button" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{keepParen(`${chosenZone() ? cityName(chosenZone()!) + '时间的' : overseas() ? '当地的' : '' /* 走查 2026-12-20：不用「 · 」拼 */}${tail ? text.slice(0, -tail.length) : text}`)}{ended && <span className="alm-nw">{tail ? tail.replace(/）$/, '，已过）') : '；都已过'}</span>}{off.length > 0 && line ? keepParen(`；${offSay(off)}`) : ''}{/* fix16 F-01：「›」不单独掉到下一行 */}{'\u00a0'}›</button>
     {past.length > 0 && (!ended || date < MAX_DAY) && <small className="today-past">
-      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天 ›</button> : <span className="alm-nw">{`${past.map((h) => h.zhi).join('、')}时${past.length > 1 ? '都' : ''}已过`}</span>}
+      {ended ? <button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button> : <span className="alm-nw">{`${past.map((h) => h.zhi).join('、')}时${past.length > 1 ? '都' : ''}已过`}</span>}
     </small>}
     {/* 另起一整行（窄屏这一行是两栏网格，放进「查看明天」那一格会把好时辰挤成一列） */}
     {still && <small className="today-past today-still" style={{ gridColumn: '1 / -1' }}>{`还能用：${clockSay([still.zhi])[0].replace('）', `，${still.verdict}）`) /* 2026-12-19：和上一行同写「13–15 点」 */}`}</small>}
@@ -355,7 +355,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     onDate(d);
   };
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '本机时区';
-  const [askOpen, setAskOpen] = useState(() => typeof matchMedia === 'undefined' || matchMedia('(min-width: 681px)').matches);
+  const [askOpen, setAskOpen] = useState(false);
   // 没填「我家」时，总评下面「填生日」点了在这里展开（第五轮 H-14：今日页没有填生日的入口）
   const [jiaOpen, setJiaOpen] = useState(false);
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
@@ -427,11 +427,11 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     wideMq.addEventListener('change', update);
     return () => wideMq.removeEventListener('change', update);
   }, [wideMq]);
-  const folds = z && <TodayFolds date={date} z={z} />;
   const basis = (
-    <details className="today-basis">
-      <summary>{tidy("日期、时辰怎么算")}</summary>
-      <ul>
+    // 复审 g1-15：原是单独一张样式不同的卡，并进上面资料卡作最后一行（同一种折叠行）
+    <details className="zl-item today-basis">
+      <summary><b>{tidy("日期、时辰怎么算")}</b></summary>
+      <ul className="zl-body zl-explain">
         <li>{tidy(`${TIME_BASIS.civilDate.replace(/。$/, '')}（你的设备按${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}时间）。` /* 第二十轮 L9：不出英文时区代码 */)}</li>
         <li>{tidy(whereCn() ? '农历日期、节气、交节时刻和时辰都按北京时间算。' : chosenZone() ? `农历、节气按北京日期，时辰和交节按${cityName(chosenZone()!)}时间。出生时刻仍按出生地填写。` : TIME_BASIS.lunar.replace(/出生时刻照出生地.*$/, ''))}</li>
         <li>{tidy(TIME_BASIS.monthBuild)}</li>
@@ -441,14 +441,26 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       </ul>
     </details>
   );
+  const folds = z ? <TodayFolds date={date} z={z} tail={basis} /> : basis;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
+  // 手机上先折起（第三轮 H-07：整页太长）；复审 g1-17：电脑上也先折起，不比撕页还长、抢主角；上面「更多」点了会打开
+  // 复审 g1-27：手机上排在「最近好日子」下面，不沉到整页最底
+  const ask = (
+      <details className="today-ask" open={askOpen} onToggle={(e) => setAskOpen(e.currentTarget.open)}>
+        <summary><h2>要办什么事？</h2><small>{askOpen ? '收起' : '' /* 复审 g1-8：没展开时只留 ›，不写「点开选」 */}</small></summary>
+        {/* 白事也能看（第四轮 H-03 k23、H-05）；「更多」里也有搜索框（H-05：搜索只在选日子页） */}
+        <p>{tidy('选一件事，看这个月哪几天合适、为什么。')}</p>{/* 复审 g1-21：白事各在哪一类，分类按钮和搜索已能找到，这里不再列 */}
+        <EventPicker value={null} onPick={(e) => onPick(e, date)} search />
+        {!wide && <FoldEnd /> /* 复审 g1-18：电脑上标题旁已有「收起」，不再在底部放第二个 */}
+      </details>
+  );
   return (
     <div className="today-page" data-direction={direction}>
       <h1 className="sr">{cnDate(date)} 黄历</h1>
       {/* 第一屏讲清用途（AI 用户 u3）；第六轮 D-0023 第 18 点：常看的几件和挑日子合成一排 */}
       {!leafFirst && oftenRow}
       <div className="today-main">
-        {showZone && <p className="today-note" role="status">{tidy(["分享的人那边", utcLabel(Number(off)), "，时辰按那边排。", Number(off) !== workOffset(date) ? <>{`这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区 ›</button></> : '这里使用相同的时差。', "家庭资料不会随链接传送。"])}</p>}
+        {showZone && <p className="today-note" role="status">{tidy(["分享的人那边", utcLabel(Number(off)), "，时辰按那边排。", Number(off) !== workOffset(date) ? <>{`这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></> : '这里使用相同的时差。', "家庭资料不会随链接传送。"])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
@@ -474,9 +486,10 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(["已过半夜：今天是", cnDay(date)[0].slice(5), "，明天是", cnDay(addDays(date, 1))[0].slice(5), "。"])}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={openJia} after={z ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={openJia} after={z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />} />
         {leafFirst && oftenRow}
         <NextGood date={date} onPick={onPick} ids={often} />
+        {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
         {!jiaOpen && <SetSwitch />}
@@ -489,23 +502,13 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
           return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
         })}
-        {wide && folds}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
-        {wide && basis}
       </div>
       <div className="today-side">
         <TodayHours date={date} z={z} error={zr.error} go={go} clock={clock} />
         {z && <TodayPlaces date={date} z={z} onJia={openJia} />}
-        {!wide && folds}
-        {/* 手机上先折起（第三轮 H-07：整页太长）；桌面照旧展开；上面「更多」点了会打开 */}
-        <details className="today-ask" open={askOpen} onToggle={(e) => setAskOpen(e.currentTarget.open)}>
-          <summary><h2>要办什么事？</h2><small>{tidy(askOpen ? '收起' : '点开选')}</small></summary>
-          {/* 白事也能看（第四轮 H-03 k23、H-05）；「更多」里也有搜索框（H-05：搜索只在选日子页） */}
-          <p>{tidy('选一件事，看这个月哪几天合适、为什么。家里有白事，出殡安葬、除灵在「丧葬」，修坟、寿材在「修坟寿材」，扫墓在「祭祀」。')}</p>
-          <EventPicker value={null} onPick={(e) => onPick(e, date)} search />
-          <FoldEnd />
-        </details>
-        {!wide && basis}
+        {folds /* 复审 g1-15：电脑上「要办什么事？」先收起后右栏变短，资料卡挪到右栏，左右两栏差不多长 */}
+        {wide && ask}
       </div>
     </div>
   );
@@ -632,14 +635,14 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
       {differentDay && date === localDay && (
         <p className="zl-local">
           {cityName(chosenZone()!)}今天是 {cnDay(clock.day, true)[0]}，这里排的是 {cnDay(date, true)[0]}。
-          <button type="button" className="zl-where" onClick={() => go(clock.day)}>看{cityName(chosenZone()!)}今天 ›</button>
+          <button type="button" className="zl-where" onClick={() => go(clock.day)}>看{cityName(chosenZone()!)}今天<span className="go" aria-hidden="true"> ›</span></button>
         </p>
       )}
       {!z && <p className="zl-lead">{tidy(error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…')}</p>}
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock hours={z.hours} now={isToday ? now : undefined} chong={new Map(mine.off.map((o) => [o.zhi, o.who]))} caption={<small>这是通用的时辰{mine.off.length ? '，冲你家的已标出' : ''}；按某件事看，<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」选那件事 ›</a></small>} />
+          <HourClock hours={z.hours} now={isToday ? now : undefined} chong={new Map(mine.off.map((o) => [o.zhi, o.who]))} caption={<small>{mine.off.length ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}想按某件事看时辰：<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」选那件事<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
           <dl className="zl-sum">
             {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{tidy([showHours(bestDay), noFar ? '' /* fix16 A12a：这天不宜出远门，不再教出远门挑哪个时辰 */ : tidy(farPickSay(bestDay.map((zhi) => ({ zhi })), farBad, false, false, ok.filter((x) => isDayHour(x) && !(z?.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意')))).slice(0, 1)).replace(/^（(.*)）$/, '；$1'), 6)])}</dd></div>}
             {bestNight.length > 0 && (
@@ -650,11 +653,11 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
             )}
             {ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), (() => { const fb = ok.filter((x) => isDayHour(x) /* 第八轮 D2（n3-T1）：夜里的时辰不配出远门提示 */ && z.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意'))); return fb.length ? withClock(`；出远门避开${fb.join('、')}时`) /* fix16 A22（x2、x6）：和下面「出远门避开…」对上 */ : ''; })()])}</dd></div>}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(after, 6)}</dd></div>}
-            {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{tidy(hourText(clockSay([...bad, ...offNow.map((o) => o.zhi)], new Set(), (zhi) => ((o) => (o ? `冲${o.who}` : ''))(offNow.find((o) => o.zhi === zhi))).join('、')))}</dd></div>}
+            {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{tidy([hourText(clockSay([...bad, ...offNow.map((o) => o.zhi)]).join('、')), ...(offNow.length ? ['。其中', ...offNow.flatMap((o, k) => [k ? '，' : '', <span key={o.zhi} className="alm-nw">{`${o.zhi}时冲${o.who}`}</span>]), '。'] : [])])}{/* 复审 g1-33：冲家里人的不塞进括号、不用分号，另起半句，「未时冲丈夫」整块不拆 */}</dd></div>}
             {preJie.length > 0 && <div><dt>交节前</dt><dd>{tidy([jieAt ? `${jieAt} 以前的` : '' /* C2：左边已标「交节前」 */, preJie.length > 3 ? `${preJie[0]}时到${preJie[preJie.length - 1]}时` : `${preJie.join('、')}时`, "按上个月算，上面盘里标的是按上个月的好坏，不进推荐"])}</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
-            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{tidy(`${noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (after ? `非走不可的，${after}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐，不再教「避开申、酉时」 */ : `非走不可的，${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁的')}`}` : far?.none ? `这天白天没有能用的时辰${after ? /* 走查 2026-12-20 C2：左边已标「出远门」 */ `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，')}`}`)}</dd></div>}
+            {jielu && <div><dt>出远门</dt><dd>{/* 第六轮回归新发现 3：「出远门另算」只说一次 */}{tidy(((t: string) => t.split('非走不可的').flatMap((x, k) => (k ? [<span key={k} className="alm-nw">非走不可的</span>, x] : [x])))(`${noFar ? `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (after ? `非走不可的，${after}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐，不再教「避开申、酉时」 */ : `非走不可的，${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁的')}`}` : far?.none ? `这天白天没有能用的时辰${after ? /* 走查 2026-12-20 C2：左边已标「出远门」 */ `（${after}）` : ''}，不急的另挑一天。${wgSay ? `${wgSay.slice(1)}。` : ''}` /* fix15 T7（n2）：白天都在交节前的，不再另说「只避申、酉时」 */ : `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${withClock(jielu.now).replace(/^走陆路出门/, '坐车、开车、坐高铁出远门的，')}`}`))}{/* 复审 g1-22：「非走不可的」不拆行 */}</dd></div>}
           </dl>
         </>
       )}
@@ -708,15 +711,15 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
         {nayin && <div><dt>纳音</dt><dd>{tidy(nayin.now)}</dd></div>}
       </dl>
       {/* 上面已有「方位」「纳音」两行答案，说明行不再重复标题 */}
-      {fang && <ZlItem bare s={{ ...fang, now: '点开看喜神、财神、贵神是什么、怎么用' }} />}
-      {taishen && <ZlItem bare s={{ ...taishen, now: '点开看胎神是什么、原书怎么写' }} />}
-      {nayin && <ZlItem bare s={{ ...nayin, now: '点开看纳音是什么，年、月、日各是什么纳音' }} flat />}
+      {fang && <ZlItem bare s={{ ...fang, now: '喜神、财神、贵神是什么，怎么用' }} />}
+      {taishen && <ZlItem bare s={{ ...taishen, now: '胎神是什么，原书怎么写' }} />}
+      {nayin && <ZlItem bare s={{ ...nayin, now: '纳音是什么，年、月、日各是什么纳音' }} flat />}
     </section>
   );
 }
 
 /** 「为什么」（每个时辰一句，依据再折一层）、其他老说法、这一年。 */
-function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
+function TodayFolds({ date, z, tail }: { date: string; z: AlmanacZiliao; tail?: React.ReactNode }) {
   const isToday = date === nowClock().day;
   const [jia] = useJia();
   const by = (id: string) => z.sections.find((s) => s.id === id);
@@ -732,7 +735,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
   return (
     <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
       <details className="zl-item">
-        <summary>{tidy([<b>{tidy("各时辰好坏的原因")}</b>, tidy('点开看每个时辰为什么好、为什么不好')])}</summary>
+        <summary>{tidy([<b>{tidy("各时辰好坏的原因")}</b>, tidy('每个时辰为什么好、为什么不好') /* 复审 g1-8：折叠本身就是点开，不写「点开看」 */])}</summary>
         <div className="zl-body">
           <HourList hours={z.hours} rec={new Set(todayHoursPick(hoursFor(z.hours, jia).hours).pick.map((h) => h.zhi))} />
           <details className="zl-hmore zl-why-basis">
@@ -771,6 +774,7 @@ function TodayFolds({ date, z }: { date: string; z: AlmanacZiliao }) {
         <summary>{tidy([<b>{tidy(isToday ? '今年' : '这一年')}</b>, "年景诗、气候、古年名"])}</summary>
         <div className="zl-body">{items(['dimu', 'yunqi', 'suiming'])}</div>
       </details>
+      {tail}
     </section>
   );
 }
@@ -801,7 +805,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const args = async () => { const { f, night, mine, chong, me, own } = await leafFor(); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote((await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? '') || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
-  return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>分享{cnDay(date)[0]}的黄历</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
+  return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
     <ShareButtons disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
       const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
       return todayImageFile(todayImageContent(...data));
