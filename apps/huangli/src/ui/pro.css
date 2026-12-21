@@ -321,3 +321,17 @@ div.pro-warn p { margin: 0; }
   .print-tools > button.ps-zoom { flex: 0 0 auto; margin-inline-start: auto; }
 }
 .app .pro-print-end button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); }
+/* 设计复审 g3：客户单 A4 栏宽——农历一格内容最多（干支、冲煞、交节），原来 10.4em 折成七行，时辰一栏却空着大半；
+   「年月日：戊申年 丙辰月 戊子日」放得进一行；时辰 6em（「巳时（9–11点）」在「（」前换行）；公历日期、星期各一行 */
+.print-sheet:not(.ps-check) .ps-table .ps-c-day { width: 6.6em; }
+.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 15em; }
+.print-sheet:not(.ps-check) .ps-table th.ps-hour { width: 6em; }
+.print-sheet:not(.ps-check) .ps-table th.ps-hour::after { width: 5em; }
+.ps-table td p.ps-sub { font-size: 0.85em; color: #666; }
+/* 设计复审 g3：「某年某月某日择」手机上比卡片框内缩，改和标题一样居中 */
+@media screen and (max-width: 600px) {
+  .pro-print.print-wrap .ps-table thead, .pro-print.print-wrap .ps-table tr.ps-running, .pro-print.print-wrap .ps-table tr.ps-running td { display: block; }
+  .pro-print.print-wrap .ps-table tr.ps-running td { padding: 0 0 2mm; text-align: center; }
+}
+/* 设计复审 g3：打印时表格占满版心，合并边框右边那半根线落在版心外被裁掉，A4 上表格没有右框线 */
+@media print { .ps-table { width: calc(100% - 1px); } }

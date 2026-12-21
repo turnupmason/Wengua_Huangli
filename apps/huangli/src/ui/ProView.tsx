@@ -2342,7 +2342,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
           {fenjinLine}
         </header>
         <table className="ps-table">
-          <colgroup><col className="ps-c-ev" /><col /><col className="ps-c-lunar" /><col /><col /></colgroup>
+          <colgroup><col className="ps-c-ev" /><col className="ps-c-day" /><col className="ps-c-lunar" /><col /><col /></colgroup>
           <thead>
             {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
             <tr className="ps-running">
@@ -2378,7 +2378,11 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {j ? <><span className="ps-nw">{j.lunarLabel}</span><span className="ps-nw">（{j.ganzhi}日）</span></> : '—'}
                   {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
                   {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
-                  <p>{tidy(pillars(it).split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
+                  {/* 设计复审 g3：交节那天月柱后的「几时几分交某节以后为某月」原来夹在干支中间，把一行干支撑成两截；另起一行小字 */}
+                  {((pz, jn) => <>
+                    <p>{tidy(pz.replace(jn ? `（${jn}）` : '', '').split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
+                    {jn && <p className="ps-sub">{tidy(jn)}</p>}
+                  </>)(pillars(it), pillars(it).match(/（([^）]*交[^）]*以后为[^）]*)）/)?.[1])}
                   <p>{tidy(kind === 'client' ? chongNamed(it) : chongLine(it.date))}</p>
                   {kind === 'client' && tsClient(it) && <p>{tidy(tsClient(it))}</p>}
                   {kind === 'master' && jieText(it.date) && <p>{tidy(bjLocal(jieText(it.date), it.date, zone))}</p>}
@@ -2388,7 +2392,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                   {kind === 'client' && huibi(it) && <p>{tidy(huibi(it))}</p>}
                 </td>
                 <td data-k="时辰">
-                  {it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master')}
+                  {(it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master').replace(/^时辰另定/, '另定') /* 设计复审 g3：栏名已是「时辰」，格里不再重复 */).split(/(?=（)/).map((x, k) => <span key={k} className="ps-nw">{x}</span>) /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
                   {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
                   {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
                 </td>
