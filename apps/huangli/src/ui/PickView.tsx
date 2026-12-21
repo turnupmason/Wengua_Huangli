@@ -8,7 +8,7 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
-import { sayPage, setPageCut, setPageWho, tidy } from './tidy';
+import { sayPage, setPageCut, setPageWho, squeeze, tidy } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
 import { holidayDefault } from '../services/holidayRegion';
@@ -1725,7 +1725,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {least && (
             // 第四轮 F-66：先说整年的忌让这个月哪天都不好，再给相对最不坏的一天和时辰
             <p className="alm-why-note alm-least">
-              {FIXED_DAY.has(event) ? '日子还没定、能自己挑的：' : '实在要这个月办的话，'}{least.year ? `${zang ? '这座坟' : placeLabel || '你家'}今年犯了整年的忌（${least.year}），这个月都不太好；` : ''}{tuiZang.length ? '离今天最近、退一步可用的是' : '凶得最轻的是'}
+              {FIXED_DAY.has(event) ? '日子还没定、能自己挑的：' : '实在要这个月办的话，'}{least.year ? squeeze(`${zang ? '这座坟' : placeLabel || '你家'}今年犯了整年的忌（${least.year}），这个月都不太好；`) : ''}{tuiZang.length ? '离今天最近、退一步可用的是' : '凶得最轻的是'}
               <button type="button" data-lv={tierOf(least.d)} onClick={() => goDate(least.d.date)}>{md(least.d.date).replace(/）$/, `，${tierOf(least.d)}）`)}</button>
               {/* 第五轮 F-89：退一步的日子碰上春节、假日，写出来 */}
               {/^正月初[一二三四五六七]$/.test(least.d.lunarLabel) ? `（${least.d.lunarLabel}，春节假期，工人多半放假）` : hol(least.d.date) && !hol(least.d.date)!.work ? `（${hol(least.d.date)!.name}放假）` : ''}
@@ -1736,7 +1736,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           )}
           {shanBlock?.length && zhu?.shan ? (
             <p className="alm-why-note alm-shan-block">
-              {placeLabel || '你家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、')}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${eventLabel(event)}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住、不动工的不受影响；楼房里面装修看「室内装修」，也不受这一条影响。急着动工的，可以看下面「一定要这个月办」相对最不坏的一天，最好再请师傅看。')}
+              {placeLabel || '你家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{squeeze(shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、'))}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${eventLabel(event)}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住、不动工的不受影响；楼房里面装修看「室内装修」，也不受这一条影响。急着动工的，可以看下面「一定要这个月办」相对最不坏的一天，最好再请师傅看。')}
             </p>
           ) : null}
           {outside && <p className="pick-outside" role="status">手选的{md(selected!)}不在筛选结果内，仍可查看。

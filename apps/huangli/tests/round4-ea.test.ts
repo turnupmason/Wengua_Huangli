@@ -75,7 +75,7 @@ describe('E 区：分享', () => {
   it('E-15、E-33、E-34：今日分享宜栏空也写一句，带方位、节气名', () => {
     const leaf = { date: '2026-12-22', lunarLabel: '冬月初四', ganzhi: '甲寅', huangHei: '黄道', yi: [], ji: ['开市'], jianchu: '成', jieqi: '冬至', festival: '' } as never;
     const t = todayShareText(leaf, [], undefined, false, '喜神东北，财神正北，贵神白天西南、夜里东北。');
-    expect(t).toMatch(/· 冬至/);
+    expect(t).toMatch(/甲寅日，冬至/); // 续十六：文字分享农历行不用「 · 」
     expect(t).toMatch(/宜：没有特别宜办的大事/);
     expect(t).toMatch(/方位：喜神东北，财神正北。/);
   });

@@ -775,7 +775,7 @@ function XzHours({ date, hours, owners, ban, hard, win, badDay, ev, grave = fals
       {bad.map((h) => <p key={h.zhi} className="alm-why-note">{tidy(`避开${hourLabel(h)}：${[...new Set(mine(h.bad).map((r) => r.replace(/^\S时：/, '').replace(/（属(.)）的生肖相(冲|害|刑|破)/g, '（属$1）相$2')))].join('；又')}`)}</p>)}
       <details className="alm-src">
         <summary><span>出处（5 部）</span>{/* 复审 g2-41：箭头见 review-jia.css，看得出能点 */}</summary>
-        《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克{jia.single ? '你' : '家里人'}的出生年时，挑能从中调和的时辰。
+        {tidy(`《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克${jia.single ? '你' : '家里人'}的出生年时，挑能从中调和的时辰。`)}
       </details>
     </div>
   );

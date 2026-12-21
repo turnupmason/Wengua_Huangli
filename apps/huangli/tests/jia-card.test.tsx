@@ -4,6 +4,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { JiaCard } from '../src/ui/JiaCard';
 import { whole } from './whole';
+import { byText } from './textMatch';
 
 describe('我家卡片', () => {
   it('旧版资料成为「我们家」；再加一套后能切换，切回来资料还在', () => {
@@ -34,7 +35,7 @@ describe('我家卡片', () => {
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('button', { name: '以妻子为主' }));
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
-    expect(screen.getByText(/妻子属猴，丈夫属马（以妻子为主）/)).toBeTruthy();
+    expect(screen.getByText(byText(/妻子属猴，丈夫属马（以妻子为主）/))).toBeTruthy();
   });
   it('只看人的事（need=birth）：大门朝向收在「用不上」里，不算必填', () => {
     render(<JiaCard need="birth" />);

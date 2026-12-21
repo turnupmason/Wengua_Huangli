@@ -109,8 +109,9 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/^\s*(?:\d{1,4}＝)?\d{1,3}[a-p]\s*$/, '')
     .replace(/[（(][^（）()]*(?:书页|PDF|[叶葉]\s*\d)[^（）()]*[）)]/g, '')
     .replace(/[（(]?\s*书页\s*[\d–\-~、，,\s]+[）)]?/g, '')
-    .replace(/[（(]?\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?[）)]?/g, '')
-    .replace(/[（(]?¶\d+(?:\s*[–\-]\s*¶?\d+)?[）)]?/g, '')
+    // 段号、¶号引注：成对括号连同列表一起去（「（¶6408、¶6464）」）；单个不带括号的只去记号，不吃掉后面正文的右括号（「（亥将，[4027]）：」）
+    .replace(/[（(]\s*(?:\[\d{2,5}\]|¶\d+)(?:\s*[–\-、，,]\s*(?:\[\d{2,5}\]|¶?\d+))*\s*[）)]/g, '')
+    .replace(/\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?|¶\d+(?:\s*[–\-]\s*¶?\d+)?/g, '')
     .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, '');
   // 《玉管照神局》「上框／下框：卷上 叶2」是版面位置，整条不显示（第三轮 u4）
   if (strict && /^(?:上框|下框)/.test(t)) return '';
@@ -145,6 +146,11 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
   if ((t.match(/\*\*/g) ?? []).length % 2) t = t.replace(/\*\*(?!.*\*\*)/, '');
   if (strict) t = dropCodes(t);
   return t
+    // 引注去掉后留下的标点残渣：「、、」「，）」「，：」「（，」「、。」
+    .replace(/(?:[、，,]\s*){2,}/g, '、')
+    .replace(/。{2,}/g, '。')
+    .replace(/[（(]\s*[，、；;]\s*/g, '（')
+    .replace(/\s*[，、；;]\s*(?=[）)：:。；;]|$)/g, '')
     .replace(/[（(〔【]\s*[，、；;·]?\s*[）)〕】]/g, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s，、；;：:·]+/, '')

@@ -5,7 +5,7 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour } from '../domain/almanacShared';
-import { sayPage, tidy, tidyUser } from './tidy';
+import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 const PHONE_W = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 680px)').matches; // 合主线：撕页挪到 AlmanacLeaf 后，这里的时辰盘另用一份
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
@@ -594,7 +594,7 @@ export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string })
   if (!text) return null;
   return (
     <p className="alm-why-note zl-local">
-      {lead}{text}。
+      {squeeze(`${lead}${text}。`)}
       <button type="button" className="zl-where" onClick={() => { if (setWhereCn(true)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>在国内办事？改按北京时间<span className="go" aria-hidden="true"> ›</span></button>
     </p>
   );
@@ -773,10 +773,10 @@ export function RankCard({ rank, label, scope, onPick, owners, single, say = (s)
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}</b>
-            <span>{sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date))}</span>
+            <span>{squeeze(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {/* 第六轮 F-17：同级里书少的为什么排前，一句话写在卡上 */}
-            {kind === 'best' && rank.lead && <span className="alm-rank-lead">{sayPage(rank.lead)}。</span>}
+            {kind === 'best' && rank.lead && <span className="alm-rank-lead">{squeeze(`${sayPage(rank.lead)}。`)}</span>}
             {kind === 'best' && heedOf(d) && <span className="alm-rank-heed">{tidyUser(`要留意：${sayPage(say(heedOf(d), d.date)).replace(/说不宜（(《[^》]+》)：([^（）]*)）/g, '说不宜，$1说$2') /* 复审 g2-38：括号里不再套书名号加冒号 */}。`) /* 走查 2026-12-20：原来没走 tidy，「7–9｜点」、书名在行尾被拆 */}</span>}
           </button>
         ))}

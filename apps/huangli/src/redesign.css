@@ -781,7 +781,7 @@ html.preview-open { overflow: hidden; }
 /* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
 /* 最好／最该避开的一天：按钮里是整段理由，keep-all 只在标点处折，一行停在半截、右边空一大块（官网样图可见）；按正文折行 */
-.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(.alm-rank-row > button, .alm-list li > button) { word-break: normal; overflow-wrap: break-word; } /* 走查 2026-12-20：全年列表每行也是按钮，「平，」后面整句掉到下一行 */ /* 权重要和上一条 keep-all（0,3,1）相同、写在它后面才盖得住；原写法 .app .alm-rank-row > button 只有 0,2,1，没生效 */
+.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(.alm-rank-row > button, .alm-list li > button, .pick-brief > button) { word-break: normal; overflow-wrap: break-word; } /* 续十六：选日子「已选某日：……（另挑日子的：凶）」整句，keep-all 在 375 宽伸出屏幕 60px */ /* 走查 2026-12-20：全年列表每行也是按钮，「平，」后面整句掉到下一行 */ /* 权重要和上一条 keep-all（0,3,1）相同、写在它后面才盖得住；原写法 .app .alm-rank-row > button 只有 0,2,1，没生效 */
 /* 好时辰是整句话，不是短标签：照常在汉字间折行（短句、括号、钟点已由 TodayView keepParen 和不断行空格保住），否则只能在数字中间断成「2／2:10」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) .leaf-hours > button { word-break: normal; }
 /* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */
@@ -941,6 +941,9 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
 .tw { all: unset !important; }
+/* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
+.pq-r { margin-inline-end: -0.5em; }
+.pq-l { margin-inline-start: -0.5em; }
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {
