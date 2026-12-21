@@ -365,12 +365,12 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 .app .alm-grid .alm-cell.is-out :is(.seal, .seal-x, .alm-mv) { visibility: hidden; }
 .app .alm-grid:not(.as-list) .alm-cell.is-out b { font-size: .86em; }
 .app .alm-calhead .pick-layout { text-decoration: none; }
-/* 手机上标题行放不下第五颗按钮：标题行里那颗藏起，改浮在「点日期看那天的宜忌」那一行右边 */
+/* 手机上标题行放不下第五颗按钮：标题行里那颗藏起，改浮在「点日期看宜忌」那一行右边 */
 .app .pick-layout-m { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
   .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
-  .app .pick-layout-m .pick-layout { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
+  .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
 }
 /* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */
 @media (min-width: 1000px) {

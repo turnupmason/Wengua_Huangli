@@ -77,6 +77,12 @@ async function test(b, width, fan) {
     await p.keyboard.press('ArrowRight');
     assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-date')), width === 375 ? '2028-01-17' : '2028-01-16');
     assert.equal(new URL(p.url()).hash, selected);
+    if (!fan) {
+      const hint = p.locator('.alm-calnote .alm-nw').filter({ hasText: '看宜忌' });
+      assert.equal(await hint.count(), 1);
+      assert.equal(await hint.evaluate(el => el.getClientRects().length), 1);
+      if (width === 375) assert((await p.locator('.pick-layout-m button').boundingBox()).height >= 44);
+    }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
     console.log(b.browserType().name(), width, selected, '超大字、闰日、边界、跨月、键盘及接管通过');
