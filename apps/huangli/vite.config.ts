@@ -348,15 +348,25 @@ const swAssets: Plugin = {
       if (file) visit(file);
       return [...initial];
     }
+    // 动态页面的静态依赖也可能自带样式（例如今日用到的我家资料）。
+    // 仅在离线清单展开 CSS，入口的 modulepreload 仍然只接受脚本。
+    function withStyles(modules: string[]) {
+      const files = new Set(modules);
+      for (const file of modules) {
+        const item = bundle[file];
+        if (item?.type === 'chunk') item.viteMetadata?.importedCss.forEach(css => files.add(css));
+      }
+      return [...files];
+    }
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
     // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
-    for (const file of today) if (!core.includes(file)) core.push(file);
+    for (const file of withStyles(today)) if (!core.includes(file)) core.push(file);
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
-    const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
+    const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))

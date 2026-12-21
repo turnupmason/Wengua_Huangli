@@ -4,7 +4,7 @@
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
@@ -418,6 +418,12 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const taishenTop = expecting(jia, date) && ts ? taishenOnly(ts.now) : undefined; // 第八轮 R4-2：过了预产期不再按孕妇
   // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
   const leafNow = useLeaf(date).data;
+  // 官网快照可能在第一次绘制前就已就绪。若等普通 effect 才保存，立即刷新或断网
+  // 会丢失已显示的日签和时辰。仅提交当前日期已有的结果，沿用一次请求和分区缓存。
+  useLayoutEffect(() => {
+    if (leafNow?.date === date) void fetchLeaf(date).catch(() => {});
+    if (z) void fetchZiliao(date).catch(() => {});
+  }, [date, leafNow, z]);
   // 第二次回归新发现 6：宜栏旁的等级与选日子详情页撕页同一份（common.tsx useYiTier）
   const yiTier = useYiTier(date, onPick);
   // 先显示当前日期。节假日推算、前后翻页和离线预取不和当前日签、时辰争带宽。

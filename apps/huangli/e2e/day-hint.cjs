@@ -23,6 +23,9 @@ async function check(engine) {
     await p.locator('.leaf-yiji').waitFor();
     assert.equal(await p.evaluate(() => window.__huangliDay), undefined);
     assert.equal(days.filter(d => d === date).length, 1, '日签只取一次');
+    // 日期已出现在首屏时就应能立即刷新，无须等待下一次普通 effect。
+    assert(await p.evaluate(d => Object.values(JSON.parse(localStorage.getItem('huangli.days.v2') || '{}'))
+      .some(leaf => leaf.date === d), date), '已显示的公开日签应已保存');
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.locator('.leaf-yiji').waitFor();
     assert.equal(await p.evaluate(() => window.__huangliDay), undefined);
