@@ -38,7 +38,7 @@ describe('today#1（N1）、Kelly：做寿材专用的理由不拿来说别的�
     for (const t of [a, b, c]) expect(t).not.toMatch(BOOK);
   });
   it('今日页「我家」那一行列事用 showLabel（同顶上「做寿材」，today#8 N2）', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\r?\n {4}const farm/); // 合并后（第八轮第二轮）：Windows 检出是 CRLF，换行两种都认
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/exampleOf\(xs\)\.map\(showLabel\)\.join\('、'\)}等 \$\{xs\.length\} 项`;\r?\n {4}const farm/); // 合并后（第八轮第二轮）：Windows 检出是 CRLF，换行两种都认
   });
 });
 
@@ -97,14 +97,14 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说「大事逢月忌」，不再括号「不是月忌」
   });
   it('页面总评、今日分享同一份', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/); // 第九轮：选日子「不论办什么事」那一句也按同一份（和今日页同一句）
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/); // 第九轮：选日子「不论办什么事」那一句也按同一份（和今日页同一句）
     expect(src('src/ui/TodayView.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tiers,/);
   });
 });
 
 describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', () => {
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
-    expect(src('src/ui/common.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
     expect(src('src/domain/todayShare.ts')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行；第九轮回归（x6-R1）：挑法挪进 todayShare.ts todayHoursAhead，首屏和分享同用
     expect(src('src/ui/TodayView.tsx')).toMatch(/todayHoursAhead\(hours/);
@@ -187,7 +187,7 @@ describe('share#5（S4-1）：赤狗日总评、分享首句不举喜事', () =>
     expect(s).toMatch(/理发剃头/);
   });
   it('页面：赤狗日提示挂在显示出来的第一件喜事后（按我家调过的宜栏）；总评不举喜事', () => {
-    const c = src('src/ui/common.tsx');
+    const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
     expect(c).toMatch(/chigou && x === yiOrder\(yiList\.filter\(shownItem\)\)\.find/);
     expect(c).toMatch(/\.\.\.\(chigou \? f\.yi\.filter\(\(x\) => XI_SHI\.has\(x\)\) : \[\]\)/);
   });

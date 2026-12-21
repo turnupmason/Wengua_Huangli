@@ -11,7 +11,7 @@ const src = (f: string) => readFileSync(resolve(f), 'utf8');
 const pro = src('src/ui/ProView.tsx');
 const detail = src('src/ui/DayDetail.tsx');
 const pick = src('src/ui/PickView.tsx');
-const common = src('src/ui/common.tsx');
+const common = src('src/ui/AlmanacLeaf.tsx');
 
 describe('N11、N-C：括号连括号、括号套括号合成一个括号，用「；」分隔', () => {
   it('括号连括号', () => {

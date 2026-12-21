@@ -184,7 +184,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(trialNote('jiemeng', true, true, '解梦')).toContain('已经用过了');
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
-    expect(src('ui/common.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份
+    expect(src('ui/AlmanacLeaf.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份
   });
 });
 
@@ -197,10 +197,10 @@ describe('T2、T3、T6、T7 显示层说法', () => {
   it('T3.1 撕页结论不报「几部书合看本是「平」，因此降了一等」', () => {
     const j = day('chuxing', '2027-01-05', undefined, { gz: '丁丑' });
     if (j.zonghe && !['上吉', '次吉'].includes(tierOf(j))) expect(say(downWhy(j.zonghe, { single: true, owners: { 丑: '阿杰' } }))).not.toMatch(/合看本是|降了一等|几条叠在一起/);
-    expect(src('ui/common.tsx')).toContain('say(downWhy(jd.zonghe');
+    expect(src('ui/AlmanacLeaf.tsx')).toContain('say(downWhy(jd.zonghe');
   });
   it('T3.2、T3.3 冲家里人、合伙人不说「不影响等级」', () => {
-    expect(src('ui/common.tsx')).not.toContain("'，不影响等级'");
+    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).not.toContain("'，不影响等级'");
     expect(partnerSay([{ name: '老刘', zheng: true, gz: '壬申' }], '猴', '这天')).toBe('这天正冲合伙人老刘（壬申年生，属猴）：要一起出面的，可以另挑日子。'); // 合并组 F（R5-2）：合伙人不说「最要避开」
   });
   it('T3.4 配合栏不讲升没升', () => {
@@ -240,7 +240,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('（坐乾、亥、酉、丁的年克按冬至前后分开算）')).toBe('（坐乾、亥、酉、丁的，冬至起按下一年算）');
   });
   it('T7.7 考试页不提做寿材、修生基的讲究', () => {
-    expect(src('ui/common.tsx')).toContain("const offTopic = (x: string) => LIVING_LABELS.has(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
+    expect(src('ui/AlmanacLeaf.tsx')).toContain("const offTopic = (x: string) => LIVING_LABELS.has(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
   });
   it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘（第九轮 K1 起由 tidy 的 pageWho 统一换，女方、男方也换）', () => {
     const s = pickSource;

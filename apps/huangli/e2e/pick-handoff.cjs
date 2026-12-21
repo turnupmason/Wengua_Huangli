@@ -18,22 +18,22 @@ async function check(engine, b, fan) {
   const hints = p.locator('head link[href*="/app/assets/"]');
   await p.keyboard.press('Tab');
   await action.focus();
-  await p.waitForFunction(() => document.querySelectorAll('head link[href*="/app/assets/"]').length === 4);
+  await p.waitForFunction(() => document.querySelectorAll('head link[href*="/app/assets/"]').length === 5);
   const failed = await hints.first().getAttribute('href');
   // 模拟一次预载失败。重新聚焦只补失败文件，再失败不得无限重发。
   await hints.first().dispatchEvent('error');
-  assert.equal(await hints.count(), 3);
+  assert.equal(await hints.count(), 4);
   async function refocus() {
     await action.evaluate(a => a.blur());
     await action.focus();
     await p.waitForTimeout(550);
   }
   await refocus();
-  assert.equal(await hints.count(), 4);
+  assert.equal(await hints.count(), 5);
   assert.equal(await hints.last().getAttribute('href'), failed);
   await hints.last().dispatchEvent('error');
   await refocus();
-  assert.equal(await hints.count(), 3);
+  assert.equal(await hints.count(), 4);
 
   const dest = new URL(await action.getAttribute('href'), url);
   // 导航未提交时，自动化框架会等导航结束再执行定位器。在原文档里观察实际显示的提示。
