@@ -14,6 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
     <script>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
+      if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
       // 第九轮 U4（x15-B1）：简繁和 App 同一规则（src/domain/fanti.ts initialLang）：选过按选的，没选过 zh-HK／TW／MO／Hant 用繁体；启动兜底的几句跟着出繁体
@@ -38,6 +39,22 @@
       .boot-lines span:nth-child(2) { width: 62%; margin-bottom: 12px; }
       .boot-lines span:last-child { width: 46%; }
       .boot-main button { min-width: 76px; min-height: 44px; border-radius: 12px; margin: 8px; padding: 6px 16px; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; cursor: pointer; }
+      /* 慢启动时保留原生日期框，也能直接点选公历。进度和重试始终在卡片上方。 */
+      html[data-boot-pick] .boot-main { display: flex; flex-direction: column; }
+      html[data-boot-pick] .boot-main > p { order: -1; margin: 0 0 12px; }
+      .boot-main .boot-picker { height: auto; min-height: 300px; }
+      .boot-picker .boot-lines { padding: 12px 8px; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+      .boot-picker label { font-weight: 600; }
+      .boot-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: center; text-align: center; }
+      .boot-month strong { grid-column: span 5; font-size: min(1rem, 5.3vw); }
+      .boot-month b { padding: 6px 0; font-size: .85rem; }
+      .boot-month button { min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; font: 500 min(1rem,6vw)/1.2 system-ui,sans-serif; }
+      .boot-month button:not([data-day]) { font-size: 26px; }
+      .boot-month button:disabled { opacity: .45; cursor: default; }
+      .boot-month button:enabled:hover { background: rgba(130,130,120,.15); }
+      .boot-month button[aria-pressed=true]:enabled { background: #206044; color: white; }
+      .boot-month button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+      #boot-date-note { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
       .boot-main p { margin: 16px 0 0; text-align: center; font-size: 0.9375rem; color: #4a453c; }
       /* 原生壳在屏幕中央显示进度及重试，品牌和状态放在其上方。 */
       .native .boot { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; height: calc(50vh - 26px); }

@@ -69,8 +69,8 @@
 .app .alm-teaser .alm-teaser-day { min-height: 0; padding-block: 10px; margin-block: -10px; }
 @supports (height: 1lh) { .app .alm-teaser .alm-teaser-day { padding-block: max(0px, calc((44px - 1lh) / 2)); margin-block: min(0px, calc((1lh - 44px) / 2)); } }
 @media (min-width: 1000px) {
-  .app .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick pick' 'cal side' 'foot foot'; row-gap: 12px; }
-  .app .alm-page:has(.alm-pick.is-folded) > .alm-pagehead,
+  .app .alm-page[data-folded] { grid-template-areas: 'pick pick' 'cal side' 'foot foot'; row-gap: 12px; }
+  .app .alm-page[data-folded] > .alm-pagehead,
   .app .alm-pick.is-folded > :is(.alm-label,.alm-groups,.alm-events,.alm-event-plain,.alm-search,.alm-found) { display: none; }
   .app .alm-pick.is-folded { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
   .app .alm-pick.is-folded > * { flex-basis: 100%; margin: 0; }
@@ -270,7 +270,7 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 .app .alm-calnote .alm-fixed-lead { line-height: 1.6; }
 /* 电脑上右栏（当天详情）比月历长一倍，左栏下面空一大块：右栏固定在视口里、自己滚动；「结论依据哪几部古书」放回左栏月历下 */
 @media (min-width: 1000px) {
-  .app .alm-page:has(.alm-pick.is-folded) { grid-template-areas: 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto 1fr; }
+  .app .alm-page[data-folded] { grid-template-areas: 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto 1fr; }
   .app .alm-page > .alm-side {
     position: sticky; top: calc(72px + var(--app-safe-top, 0px));
     max-height: calc(100vh - 88px - var(--app-safe-top, 0px)); overflow-y: auto; overscroll-behavior: contain;
@@ -345,7 +345,7 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 @media (max-width: 680px) { .app .alm-calhead .pick-layout { padding: 0 10px; font-size: var(--fs-sm); } }
 /* 复审 g1-37：还没选事（选事卡展开）时也一样：「结论依据哪几部古书」紧接在月历下，右栏跨两行，左栏下面不空一大块 */
 @media (min-width: 1000px) {
-  .app .alm-page:not(:has(.alm-pick.is-folded)) { grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto auto 1fr; }
+  .app .alm-page:not([data-folded]) { grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto auto 1fr; }
 }
 /* 复审 g1-50：「会员可看……」旁的「开通会员」描边按钮；点开那一行后锁卡里已有，不再并列两颗 */
 .app .pick-join { justify-self: start; align-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu); border-radius: 999px; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }

@@ -210,7 +210,10 @@ function dayHint(mode: string): Plugin {
                     if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
                     return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
                   });
-                  window.__huangliDay = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  window.__huangliDay = initialLeaf;
+                  // 主程序还在下载时日签可能已到。首帧直接复用校验过的结果。
+                  leaf.then(function (x) { initialLeaf.value = x; });
                 }
               }
               return;
@@ -256,7 +259,15 @@ const bootStyles: Plugin = {
   // 骨架的样式已内联。先让浏览器画出它，再等主样式，入口模块仍在样式后执行。
   transformIndexHtml: {
     order: 'post',
-    handler(html) {
+    async handler(html) {
+      // 启动时使用的样式内联在入口，不经过常规的 CSS 压缩。
+      const inline = html.match(/<style>([\s\S]*?)<\/style>/);
+      if (inline) {
+        const compact = await transformWithEsbuild(inline[1], 'boot.css', {
+          loader: 'css', minify: true, target: 'es2020', logOverride: { 'css-syntax-error': 'error' },
+        });
+        html = html.replace(inline[0], () => '<style>' + compact.code + '</style>');
+      }
       const style = html.match(/<link rel="stylesheet"[^>]+href="[^"]*assets\/index-[^"]+\.css"[^>]*>/)?.[0];
       // 先让浏览器发现入口和 React。模块仍延后到文档解析完毕才执行。
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
