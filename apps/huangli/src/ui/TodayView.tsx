@@ -1,10 +1,10 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
-import { tidy } from './tidy';
+import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { workOffset, nowClock, chosenZone, cityName, EVENT_LIST, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchLeaf, peekZiliao, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
@@ -232,7 +232,7 @@ function hourText(text: string) {
   // D-0037 追加：时辰在前「申酉时（15–19 点，下午到傍晚）」，时辰名、钟点、时段词各自不拆，括号里逗号、分号后可以折行
   return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,4}时|(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里)(?:到(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里))?)/)
     // 第九轮 D9（k19-B2、k22-B2、m5-B1、n1-B1）：括号里「；」后可以折行（「5–13 点（卯辰巳午时；午时冲你）」整块不折，特大字号伸出卡片 7–17px）
-    .map((part, i) => i % 2 ? part.split(/(?<=；)/).map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : part);
+    .map((part, i) => i % 2 ? part.split(/(?<=；)/).map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : <Fragment key={i}>{squeeze(part)}</Fragment>);
 }
 
 function TopHours({ z, date, clock, go }: { z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
@@ -627,7 +627,7 @@ function ZlItem({ s, flat, bare }: { s: AlmanacZiliao['sections'][number]; flat?
   );
   return (
     <details className="zl-item">
-      <summary>{tidy([!bare && <b>{tidy(SHORT[s.id])}</b>, tidy(s.now)])}</summary>
+      <summary>{tidy([!bare && <b>{tidy(SHORT[s.id])}</b>, tidy(bare ? s.now : s.now.replace(/^([^。]*)。$/, '$1') /* 续十六：标题下一行与同组「年景诗、气候、古年名」一样是短语，一句话的不带句号 */)])}</summary>
       <div className="zl-body">
         {EXPLAIN[s.id] && <p className="zl-explain">{tidy(EXPLAIN[s.id])}</p>}
         {flat || s.id === 'dimu' ? basis : (
@@ -709,7 +709,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock hours={z.hours} now={isToday ? now : undefined} chong={new Map(mine.off.map((o) => [o.zhi, o.who]))} caption={<small>{/* 第九轮 D4（x11-T1）：早上一打开「现在」那格是大凶，说清只管挑时辰办大事；合主线后放在句首，链接收尾，免得「›」后面紧接下一句 */}{isToday && /凶/.test(z.hours.find((h) => h.zhi === now)?.verdict ?? '') ? `现在是${now}时（${z.hours.find((h) => h.zhi === now)!.verdict}）：只是说办大事别挑这个时辰，上班、出门这些平常事照常。` : ''}{mine.off.length ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}想按某件事看时辰：<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」选那件事<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
+          <HourClock hours={z.hours} now={isToday ? now : undefined} chong={new Map(mine.off.map((o) => [o.zhi, o.who]))} caption={<small>{/* 第九轮 D4（x11-T1）：早上一打开「现在」那格是大凶，说清只管挑时辰办大事；合主线后放在句首，链接收尾，免得「›」后面紧接下一句 */}{isToday && /凶/.test(z.hours.find((h) => h.zhi === now)?.verdict ?? '') ? squeeze(`现在是${now}时（${z.hours.find((h) => h.zhi === now)!.verdict}）：只是说办大事别挑这个时辰，上班、出门这些平常事照常。`) : ''}{mine.off.length ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}想按某件事看时辰：<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」选那件事<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
           <dl className="zl-sum">
             {bestDay.length > 0 && <div className="is-ji"><dt>最好</dt><dd>{tidy([showHours(bestDay), noFar ? '' /* fix16 A12a：这天不宜出远门，不再教出远门挑哪个时辰 */ : tidy(farPickSay(bestDay.map((zhi) => ({ zhi })), farBad, false, false, ok.filter((x) => isDayHour(x) && !(z?.hours.find((h) => h.zhi === x)?.notes.some((n) => n.startsWith('出门注意')))).slice(0, 1)).replace(/^（(.*)）$/, '；$1'), 6)])}</dd></div>}
             {bestNight.length > 0 && (

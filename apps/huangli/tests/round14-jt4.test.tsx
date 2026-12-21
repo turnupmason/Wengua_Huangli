@@ -180,7 +180,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const sum = T(r, '.leaf-sum');
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (!jia) expect(sum).toContain('理发、洗澡、考试白天没有能用的时辰');
-      expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰（22:10 才交小寒）'); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
+      expect(T(r, '.leaf-hours')).toMatch(/白天没有推荐的时辰（(?:北京时间 )?22:10 才交小寒）/); // 续十五：时区放进时刻括号 // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
       expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');

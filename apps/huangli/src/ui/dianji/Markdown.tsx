@@ -7,7 +7,7 @@ import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
-import { tidy } from '../tidy';
+import { sqMarks, sqPiece, squeeze, tidy } from '../tidy';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -430,7 +430,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
       <nav className="dj-reading" aria-label="阅读导航">
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
-        <span title={cur?.text}>{cur?.text}</span>
+        <span title={cur && headShow(cur.text)}>{cur && squeeze(headShow(cur.text))}</span>
         <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>
@@ -522,7 +522,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           switch (b.t) {
             case 'h': {
               const H = `h${Math.min(6, b.level + 1)}` as 'h2';
-              return <H key={i} {...at}>{il(headShow(b.text))}</H>;
+              return <H key={i} {...at}>{tidy(il(headShow(b.text)))}</H>;
             }
             case 'p':
               return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</p>;
@@ -563,7 +563,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
-                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{headShow(b.text).split(/(?<=[：、，；。）」])|(?=（)/).map((s, k) => (s.length <= 12 ? <span key={k} className="alm-nw">{s}</span> : s))}</H>; })() : one(b, i)}</summary>
+                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return t.split(/(?<=[：、，；。）」])|(?=（)/).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i)}</summary>
                   {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
                   {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
                   {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}

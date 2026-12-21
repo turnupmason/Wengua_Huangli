@@ -403,7 +403,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   y += 60 * noteRows.length;
   const yHero = y + 10;
   // 先在空画布上量出正中一组的高度
-  const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join(' · ') });
+  const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const ySeal = heroBottom + 60;
   const ySub = ySeal + 168 + 62;
   const yRule = ySub + 56;
@@ -421,7 +421,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   text('要办的事', yEvent - 4, `32px ${SANS}`, INK3);
   text(x.event, yEvent + 66, `700 64px ${SERIF}`);
   noteRows.forEach((r, i) => text(r, yNote + 52 + i * 60, `600 40px ${SANS}`, accent));
-  paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join(' · ') });
+  paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的
   const seal = sealOf(x.tier, x.flatDown, x.late, x);
   const sw = 400, sh = 168;
@@ -523,7 +523,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     .map(([label, body, color]) => ({ label, color, lines: (label === '好时辰' ? body.split('；') : [body.replace(/。$/, '')]).flatMap((part, k) => wrap(ctx, part, IR - IL - LW, 6).map((t) => ({ t, aside: k > 0 }))) })); // 好时辰「；」后的补充话另起一行浅一号
   const [lunar, , ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
-  const hero = { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (x.lunar.split(' · ')[1] ?? ''), jie: jie.join(' · ') };
+  const hero = { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (x.lunar.split(' · ')[1] ?? ''), jie: jie.join('、') };
   const yHero = PAD + BAND + 60;
   // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——图上不写钟点一行
   const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, hero);

@@ -235,7 +235,7 @@ export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'>) => {
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): string {
   const t = todayShare(leaf, hours, taishen, mine, fang, more);
   return follow([
-    `${t.date}（${t.week}） ${t.lunar}`,
+    `${t.date}（${t.week}） ${t.lunar.split(' · ').join('，')}`,
     t.jieTime,
     t.summary,
     `宜：${yiBody(t)}`,

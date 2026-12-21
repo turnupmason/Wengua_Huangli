@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import { whole } from './whole';
+import { byText } from './textMatch';
 
 describe('专项推算 · 家庭用户', () => {
   beforeEach(() => {
@@ -96,7 +97,7 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText(/要办的事/), 'zhuangxiu');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
-    expect(await screen.findByText(/这个月都只是「平」/)).toBeTruthy();
+    expect(await screen.findByText(byText(/这个月都只是「平」/))).toBeTruthy();
     expect(document.querySelector('.dj-zx-days')!.textContent).toContain('填了家人生日，可再看合不合');
   });
   it('再次测算坐向，等待期间不沿用上次的结果', async () => {
@@ -108,7 +109,7 @@ describe('专项推算 · 家庭用户', () => {
     change(screen.getByLabelText(/要办的事/), 'kaiye');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
-    await screen.findByText(/这个月都只是「平」/);
+    await screen.findByText(byText(/这个月都只是「平」/));
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     change(screen.getByLabelText(/房子大门朝向/), '子');
     submit();
