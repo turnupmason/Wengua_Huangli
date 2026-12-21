@@ -157,7 +157,7 @@ export function useOften(date: string, ids: EventId[], n = 8) {
     return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
   };
   // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && !!r.error };
+  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
 }
 /** 理发、洗澡、看病、考试（plain.ts smallSay 的四件）：「日常照常」那几句按这四件的等级说，和常看的同一份。 */
 const SMALL_IDS: EventId[] = ['titou', 'muyu', 'qiuyi', 'kaoshi'];
@@ -181,7 +181,7 @@ export function useYiTier(date: string | null, onPick: (e: EventId, date: string
   const f = (label: string) => at(label, skip);
   // fix15 T9（k18）：等级取到了（或取不到、断网）才算好；慢网时今日总评先不按通用等级说
   // fix16 B1-22：all＝不跳过这页的事，「不论办什么事」那一句按它说（和今日页同一份，不随这页选的事、为谁办变）
-  return Object.assign(f, { ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
+  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
 }
 
 export const WEEK = '日一二三四五六';

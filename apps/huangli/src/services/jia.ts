@@ -432,6 +432,7 @@ export function sanitizeJia(x: unknown): Jia | null {
   const j: Jia = {
     name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
+    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
     pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,

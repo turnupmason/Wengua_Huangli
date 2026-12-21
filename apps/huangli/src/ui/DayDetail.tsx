@@ -12,7 +12,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../se
 import { chongFamily, chongPartners, partnerLabel, familyGz, jiaNames, needsHouse, tkdc, useJia, zhuFor, zhuOf } from '../services/jia';
 import { FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, HourClock, HourList, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf } from './common';
 import { deadKnownSay, heXing, plainLine, suDup } from '../domain/plain';
-import { LeafNotice, PublicBasis } from './CalendarBasis';
+import { FamilyNotice, LeafNotice, PublicBasis } from './CalendarBasis';
 import { ShareButtons } from './ShareButtons';
 import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS } from '../services/pickArgs';
 import { say, type WhoWords } from '../domain/say';
@@ -142,7 +142,9 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const evRaw = EVENT_LIST.find((e) => e.id === event)?.label ?? '';
   const leafMine = leafDay && { ...leafDay, tiers: { ...leafDay.tiers, ...Object.fromEntries(leafDay.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.id !== event && e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })), ...(evRaw && yiT.all(evRaw)?.tier ? { [event]: yiT.all(evRaw)!.tier } : {}) } };
   const needsLeaf = !j && !leafDay;
-  const opts = () => ({ previewTier, previewMine: !!(zhu?.gz || zhu?.nv || zhu?.shan), leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? eventLabel(event) : undefined, judged: j, coupleLine, hours: data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who });
+  const previewMine = !!(zhu?.gz || zhu?.nv || zhu?.shan);
+  const needsFamily = !j && previewMine && !yiT.matched;
+  const opts = () => ({ previewTier, previewMine, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? eventLabel(event) : undefined, judged: j, coupleLine, hours: data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who });
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）
   const shareBtns = (
     <>
@@ -158,7 +160,8 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
         {tidy(`发出去的图和文字里会有称呼、生肖，发之前看一眼${note.trim() ? '（图上也会带上你加的那行字）' : ''}；生日、朝向这些资料不会发出去。对方点开链接能看到这一天和结论，详细依据要开通会员才能看。`, 6)}</p>}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
       {needsLeaf && <LeafNotice day={day} />}
-      <ShareButtons disabled={needsLeaf} image={j && ev ? async () => {
+      {!needsLeaf && needsFamily && <FamilyNotice tiers={yiT} />}
+      <ShareButtons disabled={needsLeaf || needsFamily} image={j && ev ? async () => {
         const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
         return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr });
       } : undefined} text={async () => shareText({ ...opts(), note: undefined, url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />

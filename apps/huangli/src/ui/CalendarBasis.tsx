@@ -25,6 +25,13 @@ export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
     : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
 }
 
+// 日签可能先于本日的家庭等级到达。两种入口共用这道检查，避免把通用宜忌标成按我家调整。
+export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> }) {
+  return tiers.failed
+    ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
+    : <p className="alm-wait" role="status">正在核对我家的宜忌，稍后可复制。</p>;
+}
+
 // 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。
 export function CalendarBasis({ date, mine, ...status }: Status & { date: string; mine?: boolean }) {
   const day = useLeaf(date);
@@ -32,11 +39,13 @@ export function CalendarBasis({ date, mine, ...status }: Status & { date: string
   // 第九轮 S5、修4：复制的宜忌和页面同一份——并进按我家合看的等级、标「按我家调过」（同 DayDetail 的 leafMine、previewMine），凶的不当宜
   const yiT = useYiTier(date, () => undefined, 'all');
   const leaf = leaf0 && { ...leaf0, tiers: { ...leaf0.tiers, ...Object.fromEntries(leaf0.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })) } };
+  const needsFamily = !!mine && !yiT.matched;
   const text = async () => shareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
   return (
     <PublicBasis {...status}>
       {!leaf && <LeafNotice day={day} />}
-      <ShareButtons disabled={!leaf} text={text} />
+      {leaf && needsFamily && <FamilyNotice tiers={yiT} />}
+      <ShareButtons disabled={!leaf || needsFamily} text={text} />
     </PublicBasis>
   );
 }

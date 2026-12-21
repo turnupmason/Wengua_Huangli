@@ -317,7 +317,7 @@ const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结�
 /** 输入框到字数上限时说一声（第五轮 B-08：悄悄截掉，括号丢了）。 */
 /** D-0037 Q12②（x9-T2）：两个人那套勾「拿手机的是我」，之后 App 对这位说「你」。 */
 const SelfPick = ({ draft, setDraft, engaged }: { draft: Jia; setDraft: (f: (d: Jia) => Jia) => void; engaged: boolean }) => (
-  <span className="alm-jia-small">拿手机的是我：{(['男', '女'] as const).map((x, i) => (
+  <span className="alm-jia-small alm-jia-self" role="group" aria-label="拿手机的是我"><span>拿手机的是我</span>{(['男', '女'] as const).map((x, i) => (
     <label key={x}><input type="checkbox" checked={draft.self === x} onChange={(e) => setDraft((d) => ({ ...d, self: e.target.checked ? x : undefined }))} />{(i ? draft.nvName : draft.nanName)?.trim() || (engaged ? ['新郎', '新娘'] : ['丈夫', '妻子'])[i]}</label>
   ))}</span>
 );

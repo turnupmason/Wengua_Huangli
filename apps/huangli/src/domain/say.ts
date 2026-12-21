@@ -430,7 +430,7 @@ export const COUPLE_WHO: WhoWords = { 男: '新郎', 女: '新娘' };
  * 只在显示的最后一步用（选日子页 tidy 的 pageWho、分享文字）；判定、排序、日课单认的原句不动。「女方父母」「男方父母」是说长辈，不换。
  */
 export function whoSay(t: string, w?: WhoWords): string {
-  if (!w) return t;
+  if (!w || !/男方|女方|新郎|新娘|事主|女主人/.test(t)) return t;
   const of = (x: string) => (/^(男方|新郎|事主)$/.test(x) ? w.男 : w.女);
   if (w.named) t = t.split(`新郎（${w.男}）`).join(w.男).split(`新娘（${w.女}）`).join(w.女).replace(/新郎|新娘/g, of); // 原第八轮 T10 nameCut
   return t

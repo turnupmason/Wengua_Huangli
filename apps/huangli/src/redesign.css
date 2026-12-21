@@ -1120,3 +1120,13 @@ html.preview-open { overflow: hidden; }
 @media screen and (max-width: 680px) {
   .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
 }
+
+/* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
+.app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.app .alm-jia-self label {
+  display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; min-height: 44px;
+  padding: 4px 12px; border-radius: 12px; border: 1px solid var(--rule-2); color: var(--mo); cursor: pointer;
+}
+.app .alm-jia-self input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
+.app .alm-jia-self label:has(:checked) { border-color: var(--zhu); background: var(--zhu-soft); }
+.app .alm-jia-self label:has(:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }

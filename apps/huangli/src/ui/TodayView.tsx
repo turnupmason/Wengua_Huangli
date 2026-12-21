@@ -458,13 +458,23 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 小屏先读日签，常看事项紧随其后。阅读和键盘焦点按同一顺序。
   const [shortScreen] = useState(() => typeof matchMedia === 'function'
     ? matchMedia('(max-width: 389px) and (max-height: 720px), (max-width: 680px) and (max-height: 660px)') : null);
-  const [leafFirst, setLeafFirst] = useState(shortScreen?.matches ?? false);
+  const [phone] = useState(() => typeof matchMedia === 'function' ? matchMedia('(max-width: 680px)') : null);
+  const [leafFirst, setLeafFirst] = useState(() => !!shortScreen?.matches || (!!phone?.matches && document.documentElement.dataset.fs === '3'));
   useEffect(() => {
-    if (!shortScreen) return;
-    const update = () => setLeafFirst(shortScreen.matches);
+    if (!shortScreen || !phone) return;
+    const root = document.documentElement;
+    const update = () => setLeafFirst(shortScreen.matches || (phone.matches && root.dataset.fs === '3'));
+    const sizes = new MutationObserver(update);
+    sizes.observe(root, { attributes: true, attributeFilter: ['data-fs'] });
     shortScreen.addEventListener('change', update);
-    return () => shortScreen.removeEventListener('change', update);
-  }, [shortScreen]);
+    phone.addEventListener('change', update);
+    update();
+    return () => {
+      sizes.disconnect();
+      shortScreen.removeEventListener('change', update);
+      phone.removeEventListener('change', update);
+    };
+  }, [shortScreen, phone]);
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} dflt={dflt} />;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   return (
