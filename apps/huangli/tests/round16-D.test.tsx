@@ -9,6 +9,7 @@ import { dueNear as proDueNear } from '../src/domain/pro';
 import { cleanJia, elderName, exportJia, famWho, familyGz, importJia, jiaNames, loadStore, sanitizeJia, setWho, withAlias, zhuFor, type Jia, type JiaStore } from '../src/services/jia';
 import { noChongWho } from '../src/ui/common';
 import { JiaCard, jiaSummary } from '../src/ui/JiaCard';
+import { byText } from './textMatch';
 
 const putSets = (sets: Jia[], cur = 0) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur, sets }));
 const ME: Jia = { name: '我', single: true, sex: '女', birth: '1999-06-18', shan: '子' };
@@ -42,9 +43,9 @@ describe('D-01 替亲友开的一套不叫「你」「你家」', () => {
   });
   it('famWho：「已按你家的情况算」「你家大门朝北」在亲友那套写套名，自己那套仍「你家」', () => {
     expect(famWho({ name: '姐姐家', birth: '1992-01-01', nvBirth: '1994-07-07' })).toBe('「姐姐家」');
-    expect(famWho({ name: '我们家', birth: '1992-01-01' })).toBe('你家');
-    expect(famWho({ name: '第3套', birth: '1992-01-01' })).toBe('你家');
-    expect(famWho({ birth: '1992-01-01' })).toBe('你家');
+    expect(famWho({ name: '我们家', birth: '1992-01-01' })).toBe('我家');
+    expect(famWho({ name: '第3套', birth: '1992-01-01' })).toBe('我家');
+    expect(famWho({ birth: '1992-01-01' })).toBe('我家');
   });
 });
 
@@ -86,7 +87,7 @@ describe('D-26 第一套没名字', () => {
     putSets([{ single: true, sex: '男', birth: '2000-08-15', noHouse: true }, { birth: '1966-05-01' }, { name: '爸妈家', birth: '1966-05-01' }]);
     expect(loadStore().sets.map((x) => x.name)).toEqual(['我', '第2套', '爸妈家']);
     putSets([{ birth: '1990-01-01', nvBirth: '1991-01-01' }]);
-    expect(loadStore().sets[0].name).toBe('我们家');
+    expect(loadStore().sets[0].name).toBe('我家');
   });
 });
 
@@ -160,7 +161,7 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     putSets([ME]);
     const r = render(<JiaCard event="chuxing" />);
     open(r.container);
-    fireEvent.click(screen.getByRole('button', { name: /再加一套（帮/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: '＋ 再加一套' }).at(-1)!);
     fireEvent.click(screen.getByRole('button', { name: '子女' }));
     expect((screen.getByLabelText('称呼') as HTMLInputElement).value).toBe('');
     expect(screen.getByLabelText('孩子的生日（建议填）')).toBeTruthy(); // 第八轮 D15：「子女」套叫「孩子」
@@ -186,7 +187,8 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     fireEvent.change(screen.getByLabelText('长辈的出生年（四位数字）'), { target: { value: '2099' } });
     expect(r.container.textContent).toMatch(/长辈的出生年要在 1901 到 \d{4} 年之间/);
     expect(r.container.textContent).not.toContain('长辈的出生年（不填就点「删去这一位」）');
-    expect(screen.getByRole('button', { name: (n) => n.replace(/\s/g, '').includes('再加一套（帮爸妈、子女、朋友、客户看）') /* 断行包了 span，无障碍名里多出空格 */ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: '＋ 再加一套' }).length).toBeGreaterThan(0);
+    expect(screen.getByText(byText(/^(?:可以帮爸妈、子女、朋友、客户各存一套|先保存这一套，才能再加一套)。$/))).toBeTruthy(); // 没保存时说先保存，保存了说能帮谁存 // 复审 g2-61（创始人 2026-12-21）：说明挪到按钮下小字
     const tip = [...r.container.querySelectorAll('summary')].find((s) => s.textContent?.startsWith('孩子、长辈、家有孕妇'))!;
     expect(tip.querySelector('.alm-fold-tip')?.textContent).toBe('，点开');
   });
@@ -202,7 +204,7 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     fireEvent.change(screen.getByLabelText('称呼'), { target: { value: '小周' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(r.container.querySelector('summary [role=status]')!.textContent).toBe('已保存');
-    fireEvent.click(screen.getByRole('button', { name: /再加一套（帮/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: '＋ 再加一套' }).at(-1)!);
     expect(r.container.querySelector('summary')!.textContent).toContain('填好点「保存」才会加上这一套');
     expect(r.container.querySelector('summary [role=status]')!.textContent).toBe('');
   });
@@ -210,8 +212,8 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
 
 describe('D-01 setWho 不变（今日「按「爸妈家」另算」照旧）', () => {
   it('家庭套写套名，一个人写称呼或你', () => {
-    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5（x13-R2、v14-T2）：套名不带引号进句子；自己那套叫「你家」
-    expect(setWho({ name: '我们家' })).toBe('你家');
+    expect(setWho({ name: '爸妈家' })).toBe('爸妈家'); // 第九轮 D5（x13-R2、v14-T2）：套名不带引号进句子；自己那套叫「我家」
+    expect(setWho({ name: '我家' })).toBe('我家');
     expect(setWho({ single: true })).toBe('你');
   });
 });

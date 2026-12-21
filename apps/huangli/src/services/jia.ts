@@ -63,10 +63,12 @@ export const MAX_ELDERS = 4;
 const KEY = 'huangli.jia.v1';
 const KEY2 = 'huangli.jia.v2';
 export const MAX_SETS = 5;
-export const FIRST_NAME = '我们家';
+/** 没起名的一家叫「我家」（g1-9，创始人 2026-12-21 统一叫法；以前叫「我们家」，读出时换掉）。 */
+export const FIRST_NAME = '我家';
+const OLD_FIRST = '我们家';
 /** 一个人、没自己起名时这一套叫「我」（第四轮 B-02：单身看到「按『我们家』」读着怪）。 */
 export const SINGLE_NAME = '我';
-const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
+const autoName = (x?: string) => !x || x === FIRST_NAME || x === OLD_FIRST || x === SINGLE_NAME;
 /**
  * 页面上说「按谁看」：一家人写「『爸妈家』」（第四轮 B-02）；一个人和冲不冲、冲煞里点名的同一个叫法（jiaNames：填了称呼写称呼，没填写「你」），
  * 不再一会儿「小周」一会儿「你」、一会儿「你」一会儿「『我自己』」（第二次回归 rH 新 4）。
@@ -74,9 +76,9 @@ const autoName = (x?: string) => !x || x === FIRST_NAME || x === SINGLE_NAME;
 // 第九轮 D5（x13-R2、x19-T2、v4-T4、v5-T2、v14-T2）：套名不带引号进句子，自己那套（没起名、「我们家」「第 N 套」）叫「你家」——「对『我们家』来说」「已按『我们家』」读着怪
 /** 套名里的括号备注（「王先生（客户）」）只是给自己分辨的，句子里不带（第九轮 DB，z11-T1；分享早已去掉，见 shareFam）。 */
 const noNote = (n: string) => n.replace(/\s*[（(][^（）()]*[）)]\s*/g, '').trim() || n;
-export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : noNote(j.name));
+export const setWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '我家' : noNote(j.name));
 /** 选日子「已按你家的情况算」「你家大门朝北」里的「你家」（fix16 D-01）：替亲友开的一套写套名（「『姐姐家』」），自己那套（没起名、「我们家」「第 N 套」）仍叫「你家」。 */
-export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '你家' : `「${noNote(j.name)}」`);
+export const famWho = (j: Jia) => (j.single ? jiaNames(j)[0] : !j.name || autoName(j.name) || /^第\d+套$/.test(j.name) ? '我家' : `「${noNote(j.name)}」`);
 /** 分享里说按谁算（第五轮 E-02、E-03）：分享人的口吻、用这一套的名字——一个人是称呼或「我」，没起名的一家是「我家」，其余写套名（如「张哥家」）。 */
 // 第二次回归 rH 新 4：一个人只用称呼或「我」（和分享里冲到谁、为谁办同一个叫法），不再用自己起的套名（「我自己」和「我」并列）
 // 第八轮 S5（z11）：自己起的套名里的括号备注（「王先生（客户）」）只在 App 里用，分享出去去掉
@@ -343,7 +345,7 @@ export function loadStore(): JiaStore {
       const s = JSON.parse(raw) as JiaStore;
       if (Array.isArray(s?.sets)) {
         // fix16 D-26：没有名字的一套（旧数据、导入的）补上「我」「我们家」「第 N 套」，切换按钮不成空框
-        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }))
+        const sets = s.sets.filter((x) => x && typeof x === 'object').slice(0, MAX_SETS).map(cleanJia).map((x, i) => (x.name?.trim() === OLD_FIRST ? { ...x, name: FIRST_NAME } : x.name?.trim() ? x : { ...x, name: i ? `第${i + 1}套` : x.single ? SINGLE_NAME : FIRST_NAME }))
           // 第八轮二 today#12：以前存下的「第4套」（一个人、没起名）读出来也换成称呼、「我」或「1995年生的她」
           .reduce<Jia[]>((acc, x, i, all) => [...acc, x.single && /^第\d+套$/.test(x.name ?? '') ? { ...x, name: singleSetName(x, [...acc, ...all.slice(i + 1)], x.name!) } : x], []);
         return whereMoved({ cur: Math.min(Math.max(0, Number(s.cur) || 0), Math.max(0, sets.length - 1)), sets });

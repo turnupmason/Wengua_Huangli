@@ -64,8 +64,8 @@ describe('D3 小事原因、月忌、交节', () => {
 
 describe('D5 共用说法', () => {
   it('套名不带引号进句子，自己那套叫「你家」（x13-R2、x19-T2、v4-T4、v5-T2、v14-T2）', () => {
-    expect(setWho({ name: '我们家', birth: '1990-01-01' })).toBe('你家');
-    expect(setWho({ name: '第2套', birth: '1990-01-01' })).toBe('你家');
+    expect(setWho({ name: '我们家', birth: '1990-01-01' })).toBe('我家');
+    expect(setWho({ name: '第2套', birth: '1990-01-01' })).toBe('我家');
     expect(setWho({ name: '爸妈家', birth: '1960-01-01' })).toBe('爸妈家');
     expect(setWho({ single: true, nanName: '小周', birth: '1990-01-01' })).toBe('小周');
   });

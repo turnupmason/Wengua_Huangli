@@ -351,6 +351,7 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 .app .pick-join { justify-self: start; align-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu); border-radius: 999px; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .pick-benefits[open] + .pick-join { display: none; }
 @media (min-width: 1000px) { .app .alm-pick.is-folded > .pick-join { flex: none; grid-column: 1 / -1; margin-top: -4px; } }
+.app .alm-why-note > .pick-join { display: flex; align-items: center; margin-top: 10px; } /* 复审 g1-51：依据卡里的开通键另起一行 */
 /* 复审 g1-49：「关于某事，先看这几句」展开的段落和下面预告框同宽（约 46 字），右缘对齐 */
 @media (min-width: 1000px) { .app .alm-pick .alm-notes > :not(summary) { max-width: calc(46em + 30px); } }
 /* 复审 g1-48：预告框句中的日期、「看下个月」是 44px 高的行内块（负外边距被后面的规则清成 0），把第一行撑高——按钮不加上下内边距，点按区交给 ::after 往外扩，不占行高 */

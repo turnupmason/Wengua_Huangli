@@ -14,7 +14,7 @@ const markText = (x: string, single?: boolean, name?: XzName) => {
   if (!x.startsWith('你家：')) return x;
   const t = name ? name(x.slice(3)) : plainXz(x.slice(3), single);
   // 第二次回归 C 新发现：白话里已换成人名（与不带称呼的说法不同，如「和Amy的出生年相克」）的也不冠
-  return single || t !== plainXz(x.slice(3), single) || /（属.）|新娘|新郎|丈夫|妻子|女主人|主祭的人|过世的人|坟|「/.test(t) ? t : `你家：${t}`;
+  return single || t !== plainXz(x.slice(3), single) || /（属.）|新娘|新郎|丈夫|妻子|女主人|主祭的人|过世的人|坟|「/.test(t) ? t : `我家：${t}`;
 };
 
 // ---------------------------------------------------------------- 十二时辰（今日页与选日子共用）

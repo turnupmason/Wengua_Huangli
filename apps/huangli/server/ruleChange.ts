@@ -39,7 +39,7 @@ export function ruleChangeOf(event: EventId, date: string, couple?: Couple, zhu?
   if (!steps.length) return undefined; // 表还是旧格式（重做基线的第一遍）
   const at = TABLE.steps[steps[steps.length - 1].k].at;
   // 第九轮 X2（k7-T1）：「不看家里的情况时」括号太小像写错，说「不按你家算时」
-  const who = general ? '不按你家算时' : '';
+  const who = general ? '不按我家算时' : '';
   if (steps.length === 1) {
     const [y, m] = at.split('-').map(Number);
     return { at, from, to, why: steps[0].why, ...(general ? { general: true as const } : {}), say: `${y} 年 ${m} 月黄历更新后，这天${who}从「${from}」改成「${to}」：${steps[0].why.join('；')}` };

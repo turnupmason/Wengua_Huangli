@@ -61,7 +61,7 @@ describe('P-04：合婚说明照实写发了什么', () => {
   it('写明生肖，用了我家生日时另带出生年干支与房子朝向', () => {
     const src = readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8');
     expect(src).not.toContain('只把两人的生肖发给服务器');
-    expect(src).toContain('把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向');
+    expect(src).toContain('生日只在这台设备上计算，不发给服务器。'); // 复审 g4-35（创始人 2026-12-21）：缩成一句，只说生日不上传（仍照实）
   });
 });
 

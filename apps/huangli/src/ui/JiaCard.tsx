@@ -729,7 +729,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
       {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
       <summary onClick={() => setFormMounted(true)}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
-        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
+        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我家' && jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (
           <span className="alm-jia-must">有改动还没保存：点开保存或放弃</span>
         ) : adding ? (
@@ -1014,7 +1014,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         <label>
           <span>{tidy('这份资料叫什么（选填）') /* 复审 g2-67：不再括号套引号、不说抽象的「一套」；不填时的默认名保存后页头、切换钮上看得到 */}</span>
           {/* 第五轮 B-46：店铺、公司也是常见的一套；B-08：放宽到 12 个字，到上限说一声 */}
-          <input aria-label="这份资料叫什么" value={draft.name ?? ''} maxLength={12} placeholder="如：我们家、爸妈家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+          <input aria-label="这份资料叫什么" value={draft.name ?? ''} maxLength={12} placeholder="如：爸妈家、姐姐家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
           <MaxNote v={draft.name} n={12} />
         </label>
         {/* 第九轮 D7（x17-B2）：人在海外新加一套，问一句这一套的人在国内还是这边办事（原来默认按手机所在地，替国内爸妈看的出行算成当地钟点） */}
@@ -1028,11 +1028,11 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         <div className="alm-jia-save">
           {/* 第四轮 B-18、B-52：没保存时也看得到，存满时说一声 */}
           {store.sets.length < MAX_SETS ? (
-            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>{tidy('＋ 再加一套（帮爸妈、子女、朋友、客户看）')}</button>
+            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>＋ 再加一套</button>
           ) : (
             <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删去不用的一套。</span>
           )}
-          {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty) && <span className="alm-jia-small">先保存这一套，才能再加一套。</span>}
+          {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty ? <span className="alm-jia-small">先保存这一套，才能再加一套。</span> : <span className="alm-jia-small">{tidy('可以帮爸妈、子女、朋友、客户各存一套。') /* 复审 g2-61（创始人 2026-12-21）：按钮只写「再加一套」，说明挪到小字 */}</span>)}
           {!!store.sets[store.cur] && !adding &&
             (askDel ? (
               <span role="alert">
