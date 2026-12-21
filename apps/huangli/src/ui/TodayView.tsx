@@ -659,7 +659,7 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
-      <h2 id="today-hours-h">{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
+      <h2 id="today-hours-h" tabIndex={-1}>{differentDay && isToday ? cityName(chosenZone()!) + '今天' : isToday ? '今天' : '这天'}哪个时辰好</h2>
       {/* 第八轮 F49（创始人选 B）：港澳台注一句和北京同一时间 */}
       {!zone && !overseas() && SAME_TIME[tz] && <p className="zl-local">{tidy(`${SAME_TIME[tz]}和北京同一时间，时辰照这里的钟点。`)}</p>}
       {!zone && overseas() && (

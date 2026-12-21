@@ -24,8 +24,11 @@ async function check(engine, browser, mode) {
     if (mode === 'leave') await p.mouse.move(1, 1);
   }
   await p.waitForTimeout(500);
-  const supports = await p.evaluate(() => document.createElement('link').relList.supports('prefetch'));
-  const expected = supports && ['keyboard', 'mouse'].includes(mode) ? 4 : 0;
+  const [prefetch, preload] = await p.evaluate(() => {
+    const rel = document.createElement('link').relList;
+    return [rel.supports('prefetch'), rel.supports('preload')];
+  });
+  const expected = (prefetch || preload) && ['keyboard', 'mouse'].includes(mode) ? 4 : 0;
   assert.equal(files().length, expected, engine + mode);
   assert.equal(new Set(files()).size, expected);
   assert(!paths.some(x => /\/(api|daily)\/|DayDetail-|lunarManyue-/.test(x)));
@@ -34,10 +37,18 @@ async function check(engine, browser, mode) {
     await link.hover();
     await p.waitForTimeout(250);
     assert.equal(files().length, expected);
-    await link.click();
+    if (mode === 'keyboard') await p.keyboard.press('Enter');
+    else await link.click();
     await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
     await p.locator('.alm-basis .today-share button:enabled').first().waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 1280);
+    if (!prefetch && preload) {
+      // 从源页面预载的四个资源应命中 HTTP 缓存，页面不能再传一遍。
+      const reused = await p.evaluate(names => performance.getEntriesByType('resource')
+        .filter(r => names.includes(new URL(r.name).pathname) && r.transferSize === 0)
+        .map(r => new URL(r.name).pathname), files().slice(0, expected));
+      assert.equal(new Set(reused).size, expected, engine + mode + ' 跨页复用');
+    }
   }
   assert.deepEqual(errors, []);
   console.log(engine, mode, expected);

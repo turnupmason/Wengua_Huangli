@@ -184,6 +184,13 @@ export function useYiTier(date: string | null, onPick: (e: EventId, date: string
   return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
 }
 
+// 极小屏日签的跳转保留当前日期和 URL，也把读屏与键盘焦点移到正文。
+function jumpToLeaf(target?: Element | null) {
+  if (!(target instanceof HTMLElement)) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+}
+
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
 export const eventLabel = (id: EventId | 'all') => showLabel(EVENT_LIST.find((e) => e.id === id)?.label ?? '');
@@ -283,7 +290,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="搜事项，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
@@ -608,6 +615,12 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
         <p key={date} style={{ '--day-width': dayWidth.toFixed(3) + 'em' } as CSSProperties} className={`leaf-day ${wd === 0 || wd === 6 ? 'is-weekend' : ''}`}>{tidy(d)}</p>
         {/* 第五轮 L-09：「农历十月三十」不拆成「三／十」 */}
         {/* 第六轮 H-01：今日页写短（周几 · 农历日子 · 节日），手机首屏少占一行 */}
+        {brief && f && (
+          <div className="leaf-jumps" role="group" aria-label="跳到日签内容">
+            <button type="button" onClick={(e) => jumpToLeaf(e.currentTarget.closest('article')?.querySelector('.leaf-yiji'))}>宜忌</button>
+            <button type="button" onClick={() => jumpToLeaf(document.getElementById('today-hours-h'))}>时辰</button>
+          </div>
+        )}
         <p className="leaf-week"><span className="alm-nw">{brief ? '周' : '星期'}{WEEK[wd]}</span>{f && <>{'\u00a0· '}<span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {
           const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           const name = [f.festival || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join(' · ');
@@ -751,7 +764,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
           {partners.length > 0 && <p className="leaf-mine is-warn">{tidy(partnerSay(partners, f.chong, day))}</p>}
           {(() => {
             const yj = (
-              <div className="leaf-yiji">
+              <div className="leaf-yiji" tabIndex={brief ? -1 : undefined}>
                 {event === 'pochou' && <p className="leaf-xiang">{tidy(["「破土动工」指建房打地基。墓地开挖属于", <span className="alm-nw">「斩草破土（葬）」</span>, "，两件事的宜忌分开看。"])}</p>}
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 {/* 2026-12-16：填了我家、按你家的等级还没取到时宜栏先不列，免得通用宜事先出来又被拿掉 */}
