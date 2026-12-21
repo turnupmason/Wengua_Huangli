@@ -1818,7 +1818,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                   <span><em className="seal-key is-top">上吉</em>最好</span>
                   <span><em className="seal-key" data-lv="次吉">次吉</em>可以办</span>
                   <span><em className="seal-key" data-lv="平">平</em>可考虑</span>
-                  <span><em className="seal-x-key is-num" aria-hidden="true">15</em>凶（日期变灰）</span>{/* 走查 2026-12-20：只写「凶」读成「15 天凶」 */}
+                  <span><em className="seal-x-key is-num" aria-hidden="true">15</em><span className="alm-legend-two">凶<small>（日期变灰）</small></span></span>{/* 走查 2026-12-20：只写「凶」读成「15 天凶」 */}
                   <span><em className="seal-x-key is-dx">✕</em>大凶</span>
                 </span>
                 {cells.some((c) => c.judged && c.date >= todayStr && !isGood(c.judged) && fixedDay(c.judged.cautions)) && <span><em className="seal-key" data-lv="平">节令</em>按节令照习俗当天办</span>}

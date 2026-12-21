@@ -14,18 +14,19 @@ const OPEN = /^[（「『《〈【(]$/u;
 const SQ_CLOSE = '）」』》〉】，。、；：';
 const SQ_OPEN = '（「『《〈【';
 /** 文字里哪些位置要收：位置 → r（收右半）／l（收左半）。 */
-export function sqMarks(text: string): Map<number, 'r' | 'l'> | null {
-  let m: Map<number, 'r' | 'l'> | null = null;
+// x：收尾标点后面跟开括号——Chrome 自己不挤这一种（只挤收尾接收尾、开接开），所以哪个内核都收；r、l 只在 WebKit 收（redesign.css）
+export function sqMarks(text: string): Map<number, 'r' | 'l' | 'x'> | null {
+  let m: Map<number, 'r' | 'l' | 'x'> | null = null;
   for (let i = 0; i + 1 < text.length; i++) {
     const a = text[i], b = text[i + 1];
     if (!(SQ_CLOSE.includes(a) || SQ_OPEN.includes(a)) || !(SQ_CLOSE.includes(b) || SQ_OPEN.includes(b))) continue;
-    if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'r');
+    if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, SQ_OPEN.includes(b) ? 'x' : 'r');
     else if (SQ_OPEN.includes(b)) (m ??= new Map()).set(i + 1, 'l');
   }
   return m;
 }
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
-export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l'> | null): ReactNode {
+export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null): ReactNode {
   if (!m) return s;
   const out: ReactNode[] = [];
   let last = 0;
@@ -33,7 +34,7 @@ export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l'> | null)
     const side = m.get(at + k);
     if (!side) continue;
     if (k > last) out.push(s.slice(last, k));
-    out.push(<span key={k} className={`pq-${side}`}>{s[k]}</span>);
+    out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : `pq-${side}`}>{s[k]}</span>);
     last = k + 1;
   }
   if (!out.length) return s;

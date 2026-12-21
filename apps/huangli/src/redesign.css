@@ -942,8 +942,12 @@ html.preview-open { overflow: hidden; }
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
 .tw { all: unset !important; }
 /* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
-.pq-r { margin-inline-end: -0.5em; }
-.pq-l { margin-inline-start: -0.5em; }
+/* Chrome（安卓、电脑）自己会挤相邻标点（text-spacing-trim 默认就挤），再收半格就叠在一起（「中午）。」）：只在不认它的内核（iOS／Safari 的 WebKit）上收 */
+@supports not (text-spacing-trim: normal) {
+  .pq-r { margin-inline-end: -0.5em; }
+  .pq-l { margin-inline-start: -0.5em; }
+}
+.pq-x { margin-inline-end: -0.5em; } /* 「」（」「：《」这类收尾接开括号，Chrome 也不挤，一律收 */
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {
