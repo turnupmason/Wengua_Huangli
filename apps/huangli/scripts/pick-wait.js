@@ -2,6 +2,10 @@
 (function () {
   if (location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
   // 正常首屏完成后不再插入控件。弱网或模块卡住时，尽早允许选日。
+  var net = navigator.connection;
+  // 省流量和慢网不会提前下载页面。先用已经包含在 HTML 内的月历接收选日。
+  var limited = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
+    net.rtt >= 500 || (net.downlink > 0 && net.downlink <= 2.5));
   setTimeout(function () {
     var box = document.querySelector('#root .boot-lines');
     if (!box || location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
@@ -217,5 +221,5 @@
     box.parentElement.classList.add('boot-picker');
     box.append(title, field, note, book);
     display(start, initialDay);
-  }, 550);
+  }, limited ? 220 : 550);
 })();

@@ -20,6 +20,7 @@ async function check(b, dated) {
     await p.waitForFunction(() => document.readyState !== 'loading' && document.querySelector('.boot-main'));
     const hint = p.locator('link[data-page-hint][href*="DayDetail-"]');
     assert.equal(await hint.count(), dated ? 1 : 0);
+    if (dated) assert.equal(await hint.evaluate(el => el.fetchPriority), 'low');
     await p.locator('link[data-page-hint]').first().evaluate(el => el.dispatchEvent(new Event('error')));
     assert.equal(await p.locator('.boot-main p[role=status] button').count(), 0);
     if (dated) {

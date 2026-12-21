@@ -3,10 +3,9 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
-const PHONE_W = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 680px)').matches; // 合主线：撕页挪到 AlmanacLeaf 后，这里的时辰盘另用一份
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { KID_EVENTS, pickDefaults } from '../services/pickArgs';
@@ -246,6 +245,14 @@ export function FoldEnd({ label = '收起', onClose }: { label?: string; onClose
 }
 
 // 搜索词典只在聚焦或输入时加载。网络出错仍能按分组选事，已输入的字保留在原框内。
+// 旋转屏幕、缩放浏览器或进入分屏时只在跨过断点后更新。
+const narrow = typeof matchMedia === 'undefined' ? null : matchMedia('(max-width: 680px)');
+const onWidth = (update: () => void) => {
+  narrow?.addEventListener?.('change', update);
+  return () => narrow?.removeEventListener?.('change', update);
+};
+const isNarrow = () => !!narrow?.matches;
+export const useNarrow = () => useSyncExternalStore(onWidth, isNarrow, () => false);
 const loadSearch = () => import('../domain/eventSearch');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
@@ -255,11 +262,15 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
   const [group, setGroup] = useState(initial);
   // 复审 g1-43：手机上「常用」一组 12 颗排四行，把月历挤到第二屏——先露 6 颗，后面一颗「更多」展开（选中的在后面就全露）
   const [allOn, setAllOn] = useState(false);
+  const focusMore = useRef(false);
+  const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 7 && !EVENT_GROUPS[0].ids.slice(6).some(isOn);
+  const ids = EVENT_GROUPS[group].ids;
   const [q, setQ] = useState('');
   const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();
   const [failed, setFailed] = useState(false);
+  const [attempt, retrySearch] = useReducer((n: number) => n + 1, 0);
   const searching = !collapsed && !!search && !!q.trim();
   useEffect(() => {
     if (!searching || dictionary) return;
@@ -271,7 +282,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     tryLoad();
     window.addEventListener('online', tryLoad);
     return () => { live = false; window.removeEventListener('online', tryLoad); };
-  }, [searching, dictionary]);
+  }, [searching, dictionary, attempt]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   if (collapsed) return null;
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
@@ -279,11 +290,11 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {searching && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以直接从下面的分组选择。</p>}
+      {searching && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
       {searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
@@ -314,12 +325,17 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
       </div>
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
-        {((ids) => (PHONE_W && group === 0 && !allOn && ids.length > 7 && !ids.slice(6).some(isOn) ? ids.slice(0, 6) : ids))(EVENT_GROUPS[group].ids).map((id) => (
-          <button key={id} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} aria-pressed={marked ? isOn(id) : undefined} className={`${isOn(id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
+        {(compact ? ids.slice(0, 6) : ids).map((id, i) => (
+          <button key={id} ref={i === 6 ? el => {
+            if (el && focusMore.current) {
+              focusMore.current = false;
+              el.focus();
+            }
+          } : undefined} type="button" title={EVENT_PLAIN[id]} role={radio ? 'radio' : undefined} aria-checked={radio ? id === value : undefined} aria-pressed={marked ? isOn(id) : undefined} className={`${isOn(id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => onPick(id)}>
             {labelOf(id)}
           </button>
         ))}
-        {PHONE_W && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 7 && !EVENT_GROUPS[0].ids.slice(6).some(isOn) && <button type="button" className="alm-events-more" onClick={() => setAllOn(true)}>更多 {EVENT_GROUPS[0].ids.length - 6} 件</button>}
+        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 6} 件</button>}
       </div>
       </>
       )}

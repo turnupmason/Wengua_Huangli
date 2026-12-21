@@ -139,6 +139,10 @@ function dayHint(mode: string): Plugin {
               link.crossOrigin = 'anonymous';
               // 可重试的页面分包交给各自的加载器处理，不能误报整个应用启动失败。
               link.dataset.pageHint = '1';
+              // 日期和家庭资料的附加模块仍并行准备，避免与 React、入口和月历争抢首批带宽。
+              if (path === '#/pick' && file.indexOf('/PickView-') < 0 && file.indexOf('/AlmanacLeaf-') < 0) {
+                link.fetchPriority = 'low';
+              }
               link.href = file;
               document.head.appendChild(link);
             }

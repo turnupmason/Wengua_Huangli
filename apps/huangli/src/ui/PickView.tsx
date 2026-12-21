@@ -201,39 +201,45 @@ function FirstDetail({ date, children }: { date: string; children: ReactNode }) 
 function revealHoliday(button: HTMLButtonElement | null) {
   const bar = button?.parentElement;
   if (!button || !bar) return;
-  let timer: number;
-  let frame: number | undefined;
-  const reveal = () => {
-    if (!button.isConnected || !bar.clientWidth || bar.scrollWidth <= bar.clientWidth) return;
-    const box = bar.getBoundingClientRect();
-    const active = button.getBoundingClientRect();
+  const adjust = (box: DOMRectReadOnly, active: DOMRectReadOnly) => {
+    if (!button.isConnected || !box.width || !active.width) return;
     const left = active.left - box.left - 16;
     const right = active.right - box.right + 24;
     if (left < 0 || right > 0) bar.scrollLeft += left < 0 ? left : right;
   };
-  // WebKit 的尺寸通知中连读取宽度都可能再触发通知。等浏览器画完这一帧的
-  // 月历和详情再读，避免在动画帧回调里同步计算还没排好的整页。
+  // 让浏览器在完成布局后提供两块的位置。只在选中项或尺寸变化时看一次，
+  // 用户主动横滑查看其他地区时，不把列表拉回选中项。
+  let timer: number | undefined;
+  const position = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+    position?.disconnect();
+    const entry = entries[entries.length - 1];
+    if (entry?.rootBounds) adjust(entry.rootBounds, entry.boundingClientRect);
+  }, { root: bar });
   const schedule = () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(reveal, 150);
-  };
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-    if (frame !== undefined) return;
-    frame = requestAnimationFrame(() => {
-      frame = undefined;
+    if (position) {
+      position.disconnect();
+      position.observe(button);
+    } else {
       window.clearTimeout(timer);
-      timer = window.setTimeout(reveal, 0);
-    });
-  });
+      timer = window.setTimeout(() => adjust(bar.getBoundingClientRect(), button.getBoundingClientRect()), 150);
+    }
+  };
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
   observer?.observe(bar);
   observer?.observe(button);
-  schedule();
-  window.addEventListener('resize', schedule);
+  schedule(); // 首次定位不依赖 ResizeObserver 一定发出通知。
+  // 旋转屏幕时 WebKit 可能先按旧的滚动范围报告位置。等连续的 resize
+  // 结束后再核对一次，不在首次打开时同步测量整个页面。
+  const resized = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(schedule, 150);
+  };
+  window.addEventListener('resize', resized);
   return () => {
     window.clearTimeout(timer);
-    window.removeEventListener('resize', schedule);
+    window.removeEventListener('resize', resized);
     observer?.disconnect();
-    if (frame !== undefined) cancelAnimationFrame(frame);
+    position?.disconnect();
   };
 }
 
@@ -1238,6 +1244,54 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const toolsOn = marking && member && eventReady && !filteredEmpty && good.length > 0;
   const layoutBtn = <button type="button" className="pick-layout" aria-pressed={listView} onClick={() => setListView(!listView)}>{listView ? '换回月历' : '换成列表'}</button>;
   const folded = event !== 'all' && !pickerOpen;
+  // 宜忌、账号和搜索结果先后到达时，复用不含个人判断的日期格。会员择日中
+  // 的升降理由依赖家庭资料，逐次生成；点击统一由外层处理，始终使用最新选日状态。
+  const renderDays = () => cells.map((c) => {
+    // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
+    // 还没出生的日子也不标吉凶（第四轮 F-37）
+    // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）；格子里写「未满月」（第五轮 F-105：四个字在手机上挤成一串），读屏仍念「还没满月」
+    const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;
+    const dingDay = c.date === dingShift;
+    const past = c.date < todayStr || (!!bornOn && c.date < bornOn) || early;
+    const lv = c.judged && !past ? tierOf(c.judged) : undefined;
+    const h = hol(c.date); // 月头月尾借来的日子也标（第四轮 O-09：12 月页上 1 月 1 日没标「休」）
+    // 第九轮 iOS 终版（出行、开业 1/5）：页顶说「白天没有能用的时辰，不列」的那天，格子不再套「可以考虑」的虚线框
+    const noHr = !!c.judged && !past && isGood(c.judged) && noHourDay(c.judged);
+    const ok = !!c.judged && !past && isGood(c.judged) && !noHr;
+    // fix14 K12 补（k23）：清明、冬至、初一十五这类按节令照常办的日子，不盖凶章、不画 ✕，印「节令」（等级照存，点开看另外择日的等级）
+    const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);
+    // 第五轮 F-14：填了「我家」升、降了一等的，格子角上标 ↑↓
+    const mv = lv && zhu ? jiaMove(c.judged!) : 0;
+    const cls = [
+      'alm-cell',
+      c.inMonth ? '' : 'is-out',
+      past ? 'is-past' : '',
+      c.weekend ? 'is-weekend' : '',
+      c.date === todayStr ? 'is-today' : '',
+      c.date === selected ? 'is-sel' : '',
+      noHr ? '' : lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : jie ? '' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
+    ].join(' ');
+    return (
+      <button key={c.date} data-date={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} aria-description={`${c.date.slice(0, 4)}年${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[c.weekday]}${lv ? (jie ? ` 节令，照习俗当天办（另外择日的：${lv}）` : ` ${lv}${mv ? `（${moveWhy(c.judged!)}）` : ''}`) : ''}${h ? ` ${holMod!.holidayLine(h, holRegion as HolidayRegion)}` : ''}${early ? (event === 'bairi' ? ' 还没到百日' : ' 还没满月') : past ? ' 已过' : dingDay ? ' 满月逢丁，按古书前移一日' : c.date === bairi ? ` ${kidName}百日` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} aria-current={c.date === todayStr ? 'date' : undefined} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
+        {/* 第六轮 R-07：只在部分州放的，「休」画虚框，图例写明 */}
+        {h && <i className={`alm-hol${h.work ? ' is-work' : ''}${holMod?.partialHoliday(h) ? ' is-part' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
+        {marking && mv !== 0 && <i className={`alm-mv ${mv > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">{mv > 0 ? '↑' : '↓'}</i>}
+        <b>{c.day}<span className="sr">日</span></b>
+        {c.date === todayStr && listView && <span className="pick-now" aria-hidden="true">今</span>/* 走查 2026-12-20：月历上今天已是实心圆，不再另挂「今」角标 */}
+        {listView && <span>周{WEEK[c.weekday]}</span>}
+        {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
+        <small data-three={early || dingDay || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub)}</small>
+        {listView && lv ? <span>{jie ? '节令' : noHr ? '无时辰' : lv}</span> : marking && lv && !noHr ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
+        {/* 设计复审 g1-A4：免费选了事，月历上一个记号都没有，预告里说的那天也找不到——给预告里的那天盖同样的印 */}
+        {marking && !member && !lv && !snap && !needKid && teaserData?.best?.date === c.date && <em className="seal" data-lv={teaserData.best.tier}>{teaserData.best.tier}</em>}
+      </button>
+    );
+  });
+  const publicDays = useMemo(() => eventReady ? null : renderDays(), [
+    eventReady, cells, listView, selected, tabDate, todayStr, event, marking, member,
+    holMod, holRegion, localCalendar, fetchedSame, kidFrom, bornOn, bairi, kidName, dingShift,
+    snap, needKid, teaserData?.best?.date, teaserData?.best?.tier,
+  ]);
   return (
     <div className="alm-page" data-folded={folded || undefined}>
       {/* 页面要有 h1（第四轮 L-39） */}
@@ -1747,7 +1801,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {outside && <p className="pick-outside" role="status">手选的{md(selected!)}不在筛选结果内，仍可查看。
             {good[0] && <button type="button" onClick={() => showDay(good[0].date)}>改看{md(good[0].date)}</button>}
           </p>}
-          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${(fetchedSame || monthData.error) && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!fetchedSame && !monthData.error} onPointerDown={() => { keyboardDay.current = ''; }} onKeyDown={(e) => {
+          <div className={`alm-grid ${listView ? 'as-list' : ''} ${marking ? 'is-marking' : ''}${SANG.has(event) ? ' is-sang' : ''} ${(fetchedSame || monthData.error) && (!marking || !member || eventReady) ? '' : 'is-loading'}`} role="group" aria-label="日历：方向键换一天，回车选定" aria-busy={!fetchedSame && !monthData.error} onPointerDown={() => { keyboardDay.current = ''; }} onClick={(e) => {
+            const cell = (e.target as HTMLElement).closest<HTMLButtonElement>('button.alm-cell');
+            const day = cell?.dataset.date;
+            if (!day || cell?.disabled) return;
+            if (day === selected && (e.detail > 0 || !keyboardMonth.current)) showDay(day);
+            else goDate(day);
+          }} onKeyDown={(e) => {
             // 方向键在日历里挪（第三轮 L-10：每天一个 Tab 停顿、不支持方向键）；Tab 只停在一个日子上
             const current = (e.target as HTMLElement).closest<HTMLButtonElement>('.alm-cell')?.dataset.date;
             const step = listView && /^Arrow(Up|Down)$/.test(e.key) ? (e.key === 'ArrowUp' ? -1 : 1) : calStep(e.key);
@@ -1767,48 +1827,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 未取得服务器月历时，明确本机能显示的内容。 */}
             {!fetchedSame && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : eventLabel(event) + '日期'}…`)}</p>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
-            {/* 第五轮 M-20：取不到这个月时不留上个月的格子（标题已是新月份，格子还是旧数字） */}
-            {cells.map((c) => {
-              // 已经过去的日子淡显、不标吉凶（AI 用户 n4；第三轮 F-17：没选事、没填生肖时也淡显）
-              // 还没出生的日子也不标吉凶（第四轮 F-37）
-              // 满月酒、剃胎头：满月前的日子灰掉、标「还没满月」（D-0021 第 15 点，F-05）；格子里写「未满月」（第五轮 F-105：四个字在手机上挤成一串），读屏仍念「还没满月」
-              const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;
-              const dingDay = c.date === dingShift;
-              const past = c.date < todayStr || (!!bornOn && c.date < bornOn) || early;
-              const lv = c.judged && !past ? tierOf(c.judged) : undefined;
-              const h = hol(c.date); // 月头月尾借来的日子也标（第四轮 O-09：12 月页上 1 月 1 日没标「休」）
-              // 第九轮 iOS 终版（出行、开业 1/5）：页顶说「白天没有能用的时辰，不列」的那天，格子不再套「可以考虑」的虚线框
-              const noHr = !!c.judged && !past && isGood(c.judged) && noHourDay(c.judged);
-              const ok = !!c.judged && !past && isGood(c.judged) && !noHr;
-              // fix14 K12 补（k23）：清明、冬至、初一十五这类按节令照常办的日子，不盖凶章、不画 ✕，印「节令」（等级照存，点开看另外择日的等级）
-              const jie = !!lv && !ok && !past && !!c.judged && !!fixedDay(c.judged.cautions);
-              // 第五轮 F-14：填了「我家」升、降了一等的，格子角上标 ↑↓
-              const mv = lv && zhu ? jiaMove(c.judged!) : 0;
-              const cls = [
-                'alm-cell',
-                c.inMonth ? '' : 'is-out',
-                past ? 'is-past' : '',
-                c.weekend ? 'is-weekend' : '',
-                c.date === todayStr ? 'is-today' : '',
-                c.date === selected ? 'is-sel' : '',
-                noHr ? '' : lv === '上吉' ? 'lv-top' : ok ? 'lv-yi' : jie ? '' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
-              ].join(' ');
-              return (
-                <button key={c.date} data-date={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} onClick={(e) => c.date === selected && (e.detail > 0 || !keyboardMonth.current) ? showDay(c.date) : goDate(c.date)} aria-description={`${c.date.slice(0, 4)}年${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[c.weekday]}${lv ? (jie ? ` 节令，照习俗当天办（另外择日的：${lv}）` : ` ${lv}${mv ? `（${moveWhy(c.judged!)}）` : ''}`) : ''}${h ? ` ${holMod!.holidayLine(h, holRegion as HolidayRegion)}` : ''}${early ? (event === 'bairi' ? ' 还没到百日' : ' 还没满月') : past ? ' 已过' : dingDay ? ' 满月逢丁，按古书前移一日' : c.date === bairi ? ` ${kidName}百日` : ''}${c.date === todayStr ? ' 今天' : ''}`} aria-pressed={c.date === selected} aria-current={c.date === todayStr ? 'date' : undefined} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
-                  {/* 第六轮 R-07：只在部分州放的，「休」画虚框，图例写明 */}
-                  {h && <i className={`alm-hol${h.work ? ' is-work' : ''}${holMod?.partialHoliday(h) ? ' is-part' : ''}`} aria-hidden="true">{h.work ? '班' : '休'}</i>}
-                  {marking && mv !== 0 && <i className={`alm-mv ${mv > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">{mv > 0 ? '↑' : '↓'}</i>}
-                  <b>{c.day}<span className="sr">日</span></b>
-                  {c.date === todayStr && listView && <span className="pick-now" aria-hidden="true">今</span>/* 走查 2026-12-20：月历上今天已是实心圆，不再另挂「今」角标 */}
-                  {listView && <span>周{WEEK[c.weekday]}</span>}
-                  {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
-                  <small data-three={early || dingDay || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.sub)}</small>
-                  {listView && lv ? <span>{jie ? '节令' : noHr ? '无时辰' : lv}</span> : marking && lv && !noHr ? ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">✕</em> : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? 'dot is-yi' : 'dot'} />}
-                  {/* 设计复审 g1-A4：免费选了事，月历上一个记号都没有，预告里说的那天也找不到——给预告里的那天盖同样的印 */}
-                  {marking && !member && !lv && !snap && !needKid && teaserData?.best?.date === c.date && <em className="seal" data-lv={teaserData.best.tier}>{teaserData.best.tier}</em>}
-                </button>
-              );
-            })}
+            {publicDays ?? renderDays()}
           </div>
           {marking && !member && selected && selected.startsWith(month) && (
             <button type="button" className="pick-day-details" onClick={() => showDay(selected)}>

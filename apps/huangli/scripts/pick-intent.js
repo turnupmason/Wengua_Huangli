@@ -87,7 +87,9 @@
         document.head.appendChild(hint);
       });
     }
-    if (press) prepare();
+    // 受限网络不启动任何资源预取，可立即通知本机已安装的同版外壳。
+    // 键盘快速回车时也能赶在导航前送到，不等待鼠标悬停计时。
+    if (press || !allowed()) prepare();
     // 只有 preload 的浏览器可能在跨页时取消第二个计时器，导致只命中 React。
     // 保留一次意图确认，在同一个任务内按 React 优先的顺序发出整组低优先级提示。
     else if (!prefetch) pending = setTimeout(prepare, 80);
@@ -130,7 +132,7 @@
       }, 5000);
       hide = setTimeout(clearNotice, 12000);
     // 不支持 prefetch 或明确省流量时，尽早反馈已接收的点击。保留原生跳转和取消语义。
-    }, !prefetch || (navigator.connection && navigator.connection.saveData) ? 120 : 700);
+    }, !allowed() ? 0 : !prefetch ? 120 : 700);
   }
   document.addEventListener('click', opening);
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') clearNotice(); });

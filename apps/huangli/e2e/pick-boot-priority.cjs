@@ -37,3 +37,17 @@ for (const mode of ['slow','save','low','fast','unknown','dated','topic','deadli
   assert.equal(tasks.size,0);
   console.log(mode, files.map(x=>x.split('/').pop().split('-')[0]).join(' '));
 }
+// 在资源未齐的情况下，仅用入口内的月历先展示日期。快网保留原来的等待，避免控件闪现。
+const waiting = readFileSync('scripts/pick-wait.js', 'utf8');
+for (const [connection, expected] of [
+  [undefined, 550], [{ effectiveType: '4g', downlink: 9 }, 550],
+  [{ saveData: true }, 220], [{ effectiveType: '3g' }, 220], [{ rtt: 600 }, 220], [{ downlink: 2 }, 220],
+]) {
+  const timers = [];
+  runInNewContext(waiting, {
+    location: { hash: '#/pick', search: '' }, navigator: { connection },
+    setTimeout(_fn, ms) { timers.push(ms); },
+  });
+  assert.deepEqual(timers, [expected]);
+}
+console.log('普通、限速、省流量、高延迟下快速月历等待时间通过');

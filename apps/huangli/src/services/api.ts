@@ -299,16 +299,21 @@ export const tzName = (date: string): string | null => {
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
-export const peekZiliao = (date: string) =>
-  kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, tzOf(date))] ?? forRegion(peekDay(date), tzName(date), workOffset(date))?.z ?? null;
+export const peekZiliao = (date: string) => {
+  const offset = tzOf(date);
+  const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, offset)];
+  if (hit) return hit;
+  const day = peekDay(date);
+  return day ? forRegion(day, tzName(date), offset ?? 480)?.z ?? null : null;
+};
 export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
     const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
     if (hit) return hit;
-    const zone = tzName(date);
-    const initial = forRegion(await publicDay(date), zone, tz ?? 480)?.z;
+    const day = await publicDay(date);
+    const initial = day ? forRegion(day, tzName(date), tz ?? 480)?.z : undefined;
     const z = initial ?? await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
     keep(ZILIAO_KEY, k, z, 10);
     return z;
