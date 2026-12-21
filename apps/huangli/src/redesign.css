@@ -337,22 +337,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 700 var(--fs-lg)/1.5 var(--hd); }
 .app .acct-perks li::before, .app .acct-perks li::marker { color: var(--ji); }
 
-/* ---------- 推算／典籍的工具入口：手机上是一张卡里的清单（标题＋说明＋›），电脑上是浅边卡片网格；不再用墨色粗边 ---------- */
-.app .dj-tools a { position: relative; align-content: start; border-color: var(--rule-2); color: var(--mo); background: var(--leaf); padding-right: 36px; }
-.app .dj-tools a::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font-size: var(--fs-xl); }
-.app .dj-tools a:hover { border-color: var(--mo); }
-.app .dj-tools b { font-weight: 600; color: var(--mo); } /* 第九轮 iOS 终版：600 才落在首屏字库（推算各项名字已收进 600）；700 会挑 900 那份、缺字回落，同一行粗细不一 */
-.app .dj-tools small { color: var(--mo-3); }
-@media (max-width: 680px) {
-  /* 手机上一组一个框，组名在框外上方（原来组名在框里贴着左边框） */
-  .app .dj-tools { grid-template-columns: 1fr; gap: 0; }
-  .app .dj-tools-h { margin: 0 0 10px 2px; }
-  .app .dj-tools a { border: 1px solid var(--rule-2); border-width: 0 1px; border-radius: 0; padding: 14px 40px 14px 16px; background: var(--leaf); }
-  .app .dj-tools-h + a { border-top-width: 1px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
-  .app .dj-tools a:last-child { border-bottom-width: 1px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
-  .app .dj-tools a + a { border-top: 1px solid var(--rule); }
-  .app .dj-tools a:active { background: var(--rule); }
-}
 
 /* ---------- 推算与出日课共用的表单：标签一律墨色 600（原来有的粗有的细）；男方、女方两组之间分隔 ---------- */
 .app .pro-form { gap: 16px 14px; }
@@ -363,33 +347,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .pro-form > .alm-jia-birth ~ .alm-jia-birth { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .app .pro-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { min-height: 48px; border-radius: 10px; border-color: var(--rule-2); background-color: var(--leaf); }
 .app .pro-form :is(input, select, textarea):focus { border-color: var(--mo); outline: none; box-shadow: 0 0 0 3px var(--zhu-soft); }
-/* 面包屑只有一级时就是「返回」 */
-.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
-.app .dj-crumb a:only-child::before { content: '‹ '; font-size: var(--fs-lg); }
-.app .dj-crumb a:not(:only-child) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
-.app .dj-crumb a:not(:only-child) { min-width: 0; padding-inline: 6px; margin-inline: -6px; } /* 走查 2026-12-20：两字的「典籍」被 44px 最小宽撑出一截空；点按区改用内边距 */
-/* 五行缺的不是「凶」：虚线灰框，不用红 */
-.app .qm-wx .is-que { color: var(--mo-3); border: 1px dashed var(--mo-3); background: none; }
-/* 合婚、论日等的「吉／半吉／凶」也照等级色：吉＝浅绿底，半吉＝绿框，凶＝红框，参考＝灰（半吉原来是赭） */
-.app .v-吉 em { color: var(--ji); background: var(--ji-bg); border-color: var(--ji); }
-.app .v-中 em { color: var(--ji); background: none; border-color: var(--ji); }
-.app .dj-bar i.v-中 { background: color-mix(in srgb, var(--ji) 45%, var(--xuan)); }
 
-/* ---------- 典籍首页 ---------- */
-/* 门类横排可以左右滑：右边淡出，看得出后面还有 */
-.app .dj-jump { scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; scroll-padding-inline: 16px; } /* 吸附位置让出左右 16px 边距：否则一加载就把第一颗吸到屏幕边上 */
-.app .dj-jump::-webkit-scrollbar { display: none; }
-.app .dj-jump button { scroll-snap-align: start; border-radius: 10px; color: var(--mo); }
-/* 选中的筛选一律墨底（和选日子的分组一样） */
-.app .dj-guide-tabs button { min-height: 44px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
-.app .dj-guide-tabs button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); box-shadow: none; }
-.app .dj-intro { row-gap: 10px; }
-.app .dj-intro dt { color: var(--mo-3); font-size: var(--fs-sm); }
-@media (max-width: 520px) {
-  .app .dj-intro { grid-template-columns: 1fr; row-gap: 2px; }
-  .app .dj-intro dd { margin: 0 0 10px; }
-}
-.app .dj-sec > summary::after { color: var(--mo-3); }
 
 /* ---------- 焦点：键盘焦点统一墨色框；程序移过去的焦点（tabindex=-1，给读屏用）不画框 ---------- */
 .app :focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
@@ -397,17 +355,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-grid .alm-cell:focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app .alm-search input:focus-visible { outline: 2px solid var(--mo); }
 
-/* ---------- 出日课：新建入口同推算工具——手机是一张卡里的清单，电脑是浅边卡片 ---------- */
-.app .pro-start button { position: relative; align-content: start; text-align: left; border-color: var(--rule-2); background: var(--leaf); color: var(--mo); padding-right: 40px; font-weight: 700; }
-.app .pro-start button::after { content: '＋'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); }
-.app .pro-start button:hover { border-color: var(--mo); }
-.app .pro-start small { font-weight: 400; font-size: var(--fs-sm); color: var(--mo-3); }
-@media (max-width: 680px) {
-  .app .pro-start { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--leaf); overflow: hidden; }
-  .app .pro-start button { border: 0; border-radius: 0; min-height: 64px; padding: 12px 44px 12px 16px; background: none; }
-  .app .pro-start button + button { border-top: 1px solid var(--rule); }
-  .app .pro-start button:active { background: var(--rule); }
-}
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 500; }
@@ -415,26 +362,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
 .app .pro-form label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; }
-/* 候选日的两个动作：「定为此日」是主要动作（墨底），「比较」是次要（描边）；都用按钮圆角 10 */
-.app .pro-acts button { border-radius: 10px; }
-.app .pro-acts button:last-child:not([aria-pressed='true']) { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
-/* 定稿前还缺的：待办清单（赭色提醒、空心圈），不是红色「凶」 */
-.app .pro-problems { list-style: none; padding: 10px 12px; border-radius: 10px; background: var(--rule); color: var(--mo); line-height: 1.7; }
-.app .pro-problems li { display: grid; grid-template-columns: 1.2em 1fr; }
-.app .pro-problems li::before { content: '○'; color: var(--jin); font-size: 0.8em; line-height: 2.1; }
-.app .pro-final { display: block; width: 100%; }
-.app .pro-final:disabled { opacity: 1; background: var(--rule-2); color: var(--mo-3); }
-/* 「请再核对」是提醒，不是凶：左侧赭条、墨字 */
-.app :is(div, p).pro-warn { padding: 10px 12px; border-radius: 10px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); }
-.app .pro-minnan > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--mo); font: 500 var(--fs-md)/1.5 var(--sn); }
-.app .pro-minnan > summary::-webkit-details-marker { display: none; }
-.app .pro-minnan > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
-.app .pro-minnan[open] > summary::after { transform: rotate(90deg); }
-/* 打印页工具条：「返回」是文字返回；「打印」主要（墨底）；「存成图片」次要（描边）；按钮圆角 10 */
-.app .print-tools button { border-radius: 10px; }
-.app .print-tools button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); flex-basis: 100%; justify-content: flex-start; text-align: left; }
-.app .print-tools button:nth-child(2) { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
-.app .print-tools .ps-style input { accent-color: var(--mo); }
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
@@ -444,80 +371,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 }
 html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; }
 
-/* ---------- 推算／典籍页头：返回贴着标题；一句说明放标题下一行；出处与「仅作文化参考」一行小字 ---------- */
-.app .dj-crumb { margin: 0 0 4px; }
-.app .dj-crumb + .dj-head { margin-top: 0; }
-.app .dj-head h1 { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px; font-weight: 600; letter-spacing: 0.04em; } /* 同上：工具页、典籍页标题 600 */
-.app .dj-head h1 small { font-size: var(--fs-md); line-height: 1.6; color: var(--mo-2); }
-.app .dj-prov { gap: 2px 10px; margin-top: 0; }
-/* 起名逐字卡：内容从上往下排，间距一致（原来内容少的卡被拉开） */
-.app .qm-zis li { align-content: start; gap: 2px; }
-.app .qm-zis li b { font: 700 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
-.app .qm-zis li .qm-py { margin-bottom: 4px; color: var(--mo); }
-.app .qm-zis li span:not(.qm-py) { font-size: var(--fs-sm); color: var(--mo-2); }
-/* 起名五格、三才的等级章同合婚：吉＝浅绿底，半吉＝绿框，凶＝红框（半吉原来赭色） */
-.app .qm-ge-head em { border-radius: 4px; color: var(--ji); border-color: var(--ji); }
-.app .qm-ge li.is-ji .qm-ge-head em, .app .qm-ge-head em.is-ji { background: var(--ji-bg); }
-.app .qm-ge li.is-xiong .qm-ge-head em, .app .qm-ge-head em.is-xiong { color: var(--xiong); border-color: var(--xiong); background: none; }
-.app .qm-ge-head .qm-num { font-family: var(--hd); }
-.app .qm-ge-head.qm-sc b { width: auto; white-space: nowrap; }
-.app .qm-ge-head.qm-sc { flex-wrap: wrap; }
-/* 推算结果的几张卡之间留出间隔（原来几乎贴在一起） */
-.app .dj-result { display: grid; gap: 12px; }
-.app .dj-result > .pro-card { margin: 0; }
-/* 推算结果、典籍里折起来的卡：右侧 ›（原来赭色「点开看／收起」字样，窄屏折成两行） */
-.app :is(details.dj-fold, .dj-deep, .dj-files) > summary { list-style: none; gap: 10px; }
-.app :is(details.dj-fold, .dj-deep, .dj-files) > summary::-webkit-details-marker { display: none; }
-.app :is(details.dj-fold, .dj-deep, .dj-files) > summary::after,
-:lang(zh-Hant) .app :is(details.dj-fold, .dj-deep, .dj-files):not([open]) > summary::after { content: '›'; flex: none; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-xl)/1 var(--sn); transition: transform .15s; }
-.app :is(details.dj-fold, .dj-deep, .dj-files)[open] > summary::after { content: '›'; transform: rotate(90deg); }
-/* 走查 2026-12-20：副标题折到第二行时箭头被挤到第三行、离标题很远；改成左两行文字、右边箭头竖直居中 */
-.app .dj-deep > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
-.app .dj-deep > summary small { grid-column: 1; }
-.app .dj-deep > summary::after { grid-column: 2; grid-row: 1 / span 2; }
-.app .dj-fold-all button { border-radius: 10px; color: var(--mo); }
-.app .dj-page > .dj-crumb { margin-bottom: -10px; }
 /* 吉凶小标一律方章（4px），和日历、时辰、清单的等级章同形；分享按钮同按钮圆角 */
 .app .alm-tag { border-radius: 4px; }
-.app .dj-share button { border-radius: 10px; }
 /* 手机上推算的「测算」、我家的「保存」通栏，拇指好点 */
 @media (max-width: 680px) { .app :is(.dj-run button, .alm-jia-ok) { width: 100%; } }
-/* 房子朝向配日子：手机上逐项表改成上下排——标题和「好／不好」一行，说明通栏（原来三栏把说明挤成一窄条） */
-@media (max-width: 560px) {
-  .app table.dj-zx, .app table.dj-zx tbody { display: block; }
-  .app table.dj-zx tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
-  .app table.dj-zx tr:first-child { border-top: 0; }
-  .app table.dj-zx :is(th, td) { display: block; padding: 0; border: 0; text-align: left; }
-  .app table.dj-zx td:last-child { grid-column: 1 / -1; }
-  .app table.dj-zx thead { display: none; }
-}
-.app .dj-lead .seal-inline { margin: 0 2px; }
-@media (max-width: 560px) {
-  .app table.dj-zx th, .app table.dj-zx td:nth-child(2) { width: auto; }
-  .app table.dj-zx td:last-child p { margin: 4px 0 0; }
-}
-.app .dj-zx em { padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); }
-.app .dj-zx tr.is-xiong em { background: var(--xiong-bg); border-color: transparent; }
-.app .dj-zx tr.is-ji em { background: var(--ji-bg); border-color: transparent; }
-.app .dj-related a { border-radius: 10px; }
-.app .dj-verse { font: 500 var(--fs-lg)/1.9 var(--hd); color: var(--mo); letter-spacing: 0.06em; }
-.app .dj-verse span { display: block; }
-.app .dj-intro dd + dt { margin-top: 6px; }
-/* 做七：已过的灰掉；「第几天」不折行；「哪一次」宋体加粗 */
-.app .dj-table tr.is-past td { color: var(--mo-3); }
-/* 第七轮 N7（w9）：只给做七表（第几天）不折行；典籍里的表第二列照常折行，WebKit 下不再挤进右边一列 */
-.app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
-.app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
-.app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
-/* 2026-12-17：第一列是钟点（23–1 点）的表不用标题宋体，数字和别处的钟点同一字体 */
-.app .dj-table.is-short1.is-time td:first-child { font: var(--fs-md)/1.6 var(--sn); font-variant-numeric: tabular-nums; }
-.app .dj-table.is-short1.is-time td:first-child b { font-weight: 700; }
 .app .alm-year > summary { font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .alm-year > summary small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
-/* 打印预览在手机屏上：标题字距收窄、平衡折行，不留单字一行（A4 打印不受影响） */
-@media screen and (max-width: 560px) {
-  .app .print-sheet header h1, .app .print-sheet h1 { letter-spacing: 0.12em; text-wrap: balance; font-size: clamp(1.5rem, 7vw, 2rem); }
-}
 
 /* ---------- 账号：会员不是「吉」——状态卡与头像小点用墨色；提示条中性底；按钮圆角 10 ---------- */
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }

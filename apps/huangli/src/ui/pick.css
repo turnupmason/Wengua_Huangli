@@ -89,6 +89,8 @@
   border: 1px solid currentColor; border-radius: 9px; background: var(--card);
   color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn);
 }
+/* 大字和月历预告尚未到达时，「看某日的通用宜忌」也要留在按钮内。 */
+.app .pick-day-details > .alm-nw { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
 .app .pick-day-details:active { background: var(--rule); }
 .app .pick-wide-hint { display: none; }
 @media (min-width: 1000px) {
@@ -132,6 +134,8 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
   align-content: center;
   min-block-size: calc(30px + 1.7em * var(--preview-lines, 1) + 1.7 * var(--fs-sm));
 }
+/* 电脑上的预告正文限制了行宽，月份和周末候选合起来仍可能换到第二行。 */
+@media (min-width: 1000px) { .app .alm-pick { --preview-lines: 2; } }
 .app .alm-pick[data-preview="dates"] { --preview-lines: 3.5; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 1.2; }
 .app .alm-pick > .alm-teaser.is-waiting {
@@ -153,9 +157,13 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
   color: var(--mo-2);
   min-block-size: max(44px, calc(20px + 1.6 * var(--fs-sm)));
 }
+/* 窄屏会员说明和开通按钮分成两行。只为预计展示免费预告的页面占位。 */
+@media (max-width: 999px) {
+  .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(44px + max(44px, 20px + 1.6 * var(--fs-sm))); }
+}
 @media (max-width: 680px) {
   .app .alm-pick > .alm-teaser {
-    min-block-size: calc(26px + 1.55em * var(--preview-lines, 4) + 1.55 * var(--fs-sm));
+    min-block-size: calc(26px + 1.55em * var(--preview-lines, 5) + 1.55 * var(--fs-sm));
   }
   .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
   .app .alm-pick[data-preview="dates"] { --preview-lines: 11.25; }
@@ -373,16 +381,21 @@ details[open] > summary .fold-hint.is-long::before { content: "收起"; }
 @media (min-width: 1000px) {
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { grid-column: 1; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { grid-column: 2; align-self: center; margin-top: 0; }
+}
+/* 七列不足以并排放大字号日期和假日角标时，单独给角标留一行。
+   同时重置宽屏 left，防止 left + right 把「休」「班」的宽度挤到零。 */
+@container (max-width: 539px) {
+  .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 20px; min-height: 70px; }
+  .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; left: auto; right: 4px; font-size: 11px; }
+}
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
-  .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 18px; min-height: 70px; }
   .app .alm-grid:not(.as-list) > .alm-cell > b { font-size: min(var(--fs-lg), 8cqi); height: 1.25em; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:not([data-three]) { font-size: clamp(12px, 5.4cqi, 14px); }
   .app .alm-grid:not(.as-list) > .alm-cell::before { inset: 1px; border-radius: 8px; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:is([data-three], .is-month, .is-fest) {
     font-size: clamp(11px, 4.6cqi, 13px); letter-spacing: -.065em;
   }
-  .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 5px; right: 5px; font-size: 11px; }
   .app .alm-grid:not(.as-list) > .alm-cell:not(.is-today) > .alm-mv { top: 5px; left: 3px; font-size: 11px; }
   .app .alm-grid:not(.as-list) > .alm-cell > .pick-now { top: 4px; left: 3px; transform: none; }
 }

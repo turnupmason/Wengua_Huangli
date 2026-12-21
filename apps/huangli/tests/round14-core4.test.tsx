@@ -1,5 +1,6 @@
 /** 第七轮试用中途先修（fix14，core4 算法与资料错）：C2–C13。C1（海外时区等级按北京）见 tests/round6-gz.test.ts。都不改等级。 */
 import { readFileSync } from 'node:fs';
+import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
@@ -350,3 +351,6 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
     expect(leafOf('2027-01-05').yi).toEqual([]);
   });
 });
+
+// 连续计算整组月份可能超过一分钟，逐例让出事件循环，避免进度消息超时。
+afterEach(async () => { await yieldToRunner(); });

@@ -236,6 +236,20 @@ function dayHint(mode: string): Plugin {
   };
 }
 
+// 合并后，一个漏掉的右括号会把后续整站样式吞进桌面媒体查询。
+// 逐个检查源码，报出原文件和行号；线上、原生壳和普通构建使用相同规则。
+const checkStyles: Plugin = {
+  name: 'huangli-check-styles',
+  apply: 'build',
+  enforce: 'pre',
+  async transform(code, id) {
+    if (!id.endsWith('.css') || !id.includes('/src/') || id.includes('/node_modules/')) return;
+    await transformWithEsbuild(code, id, {
+      loader: 'css', logOverride: { 'css-syntax-error': 'error' }, sourcemap: false,
+    });
+  },
+};
+
 const bootStyles: Plugin = {
   name: 'huangli-boot-styles',
   apply: 'build',
@@ -317,16 +331,16 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
+  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
   build: { target: 'es2020',
     // 只有入口执行后才会动态导入页面。Vite 为日签等分包追溯静态依赖时会重新列出
-    // 正在运行的入口，WebKit 在缓存不可用时可能重下主脚本。保留 HTML 和其余依赖。
+    // 已执行的入口及其静态依赖 React。避免动态导入时对这两份模块再发提示，保留 HTML 首次预载。
     modulePreload: {
       resolveDependencies(_file, deps, { hostType }) {
-        return hostType === 'js' ? deps.filter(file => !/^assets\/index-[\w-]+\.js$/.test(file)) : deps;
+        return hostType === 'js' ? deps.filter(file => !/^assets\/(?:index|react)-[\w-]+\.js$/.test(file)) : deps;
       },
     },
     rollupOptions: { output: {

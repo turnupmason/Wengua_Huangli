@@ -81,6 +81,7 @@ describe('版面', () => {
     expect(css).toContain("html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; }");
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {
+    const css = src('src/dianji.css');
     expect(css).toMatch(/\.app \.dj-tools b \{ font-weight: 600;/);
     expect(css).toMatch(/\.app \.dj-head h1 \{[^}]*font-weight: 600;/);
   });

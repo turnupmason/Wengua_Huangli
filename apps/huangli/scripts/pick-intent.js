@@ -8,9 +8,10 @@
   var prefetch = rel.supports('prefetch');
   if (!prefetch && !rel.supports('preload')) return;
   // 预载失败只在用户再次明确指向选日入口时补一次，已成功的文件不再请求。
-  var pending, target, attempts = Object.create(null);
+  var pending, reactTimer, target, attempts = Object.create(null);
   function cancel() {
     clearTimeout(pending);
+    clearTimeout(reactTimer);
     target = null;
   }
   function allowed() {
@@ -33,11 +34,12 @@
     if (event.type === 'focusin' && !link.matches(':focus-visible')) return;
     cancel();
     target = link;
-    function prepare() {
+    var earlyReact;
+    function prepare(reactOnly) {
       if (document.hidden || !link.isConnected || target !== link) return;
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
       try {
-        if (navigator.serviceWorker) {
+        if (!reactOnly && navigator.serviceWorker) {
           navigator.serviceWorker.getRegistration('/huangli/app/').then(function (reg) {
             if (reg && reg.active && target === link && !document.hidden) {
               reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
@@ -53,10 +55,13 @@
       var queue = files;
       files = [];
       queue.forEach(function (file) {
-        if (!needsLeaf && file.indexOf('/AlmanacLeaf-') !== -1) {
+        if (file === earlyReact || (reactOnly && file.indexOf('/react-') === -1) ||
+            (!needsLeaf && file.indexOf('/AlmanacLeaf-') !== -1)) {
           files.push(file);
           return;
         }
+        // 首段若失败，只在下一次明确操作时重试，不能在第二段自动再请求。
+        if (reactOnly) earlyReact = file;
         attempts[file] = (attempts[file] || 0) + 1;
         var hint = document.createElement('link');
         hint.rel = prefetch ? 'prefetch' : 'preload';
@@ -75,7 +80,14 @@
       });
     }
     if (press) prepare();
-    else pending = setTimeout(prepare, 150);
+    else {
+      // 给共用且跨版本可缓存的 React 先留一小段下载时间。快速划过、触屏和省流量不预取。
+      // 按下时取消两段计时并立即补齐剩余文件，不重新插入已开始的请求。
+      if (files.some(function (file) { return file.indexOf('/react-') !== -1; })) {
+        reactTimer = setTimeout(function () { prepare(true); }, 80);
+      }
+      pending = setTimeout(prepare, 150);
+    }
   }
   function leave(event) {
     if (target && linkOf(event.target) === target && !target.contains(event.relatedTarget)) cancel();

@@ -30,6 +30,9 @@ async function copy(b, locale, direct, dates, jia) {
       await route.continue();
     });
   }
+  // 普通月历的复制在依据卡内；指定日期使用独立分享卡。两种入口都检查禁用状态与实际复制内容。
+  const share = p.locator('.alm-side :is(.alm-basis, .alm-share-card)');
+  const copyButtons = share.locator('.today-share button:enabled');
   const month = dates[0].slice(0, 7);
   await p.goto(base.href + '#/pick?m=' + month + (direct ? '&d=' + dates[0] : ''));
   for (const [i, date] of dates.entries()) {
@@ -38,11 +41,11 @@ async function copy(b, locale, direct, dates, jia) {
     if (await cell.getAttribute('aria-pressed') !== 'true') await cell.press('Enter');
     await p.locator('.alm-cell[data-date="' + date + '"][aria-pressed=true]').waitFor();
     if (jia && i === 0) {
-      await p.locator('.alm-basis [role=status]').filter({ hasText: '正在核对我家的宜忌' }).waitFor();
-      assert.equal(await p.locator('.alm-basis .today-share button:enabled').count(), 0);
+      await share.locator('[role=status]').filter({ hasText: '正在核对我家的宜忌' }).waitFor();
+      assert.equal(await copyButtons.count(), 0);
       resume();
     }
-    await p.locator('.alm-basis .today-share button:enabled').last().press('Enter');
+    await copyButtons.last().press('Enter');
     await p.waitForFunction(n => window.copies.length > n, i);
     assert((await p.evaluate(n => window.copies[n], i)).includes('#/pick?m=' + month + '&d=' + date));
   }
