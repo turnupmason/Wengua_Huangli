@@ -15,7 +15,7 @@
   }
   function allowed() {
     var net = navigator.connection;
-    return files.length > 0 && !document.hidden && navigator.onLine !== false &&
+    return !document.hidden && navigator.onLine !== false &&
       !(net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
         net.rtt >= 500 || (typeof net.downlink === 'number' && net.downlink < 1)));
   }
@@ -31,6 +31,16 @@
     target = link;
     pending = setTimeout(function () {
       if (!allowed() || !link.isConnected || target !== link) return;
+      // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
+      try {
+        if (navigator.serviceWorker) {
+          navigator.serviceWorker.getRegistration('/huangli/app/').then(function (reg) {
+            if (reg && reg.active && target === link && !document.hidden) {
+              reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
+            }
+          }).catch(function () {});
+        }
+      } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
       var queue = files;
       files = [];
       queue.forEach(function (file) {

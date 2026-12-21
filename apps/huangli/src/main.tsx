@@ -62,7 +62,18 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 // 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
-if (!document.documentElement.dataset.styleFailed) void prepareFirstPage().then(() => {
+// 分段 HTML 下模块可比样式结果先到。并行准备页面，只有主样式实际成功才接管重试界面。
+function bootStyleReady() {
+  const link = document.querySelector<HTMLLinkElement>('link[data-boot-css]');
+  if (!link || link.dataset.ready) return true;
+  return new Promise<boolean>(resolve => {
+    link.addEventListener('load', () => resolve(true), { once: true });
+    link.addEventListener('error', () => resolve(false), { once: true });
+  });
+}
+
+if (!document.documentElement.dataset.styleFailed) void Promise.all([prepareFirstPage(), bootStyleReady()]).then(([, styled]) => {
+  if (!styled || document.documentElement.dataset.styleFailed) return;
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

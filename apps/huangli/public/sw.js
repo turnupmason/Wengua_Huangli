@@ -35,7 +35,16 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('huangli-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 let filling;
+let pickIntent;
 self.addEventListener('message', (e) => {
+  // 仅接受同源黄历介绍页、专题页发来的同版提示。只存路径，不保存参数或用户信息。
+  if (e.data?.type === 'pick-intent' && e.data.build === BUILD && e.source?.url) {
+    const from = new URL(e.source.url);
+    if (from.origin === self.location.origin && (from.pathname === '/huangli/' || from.pathname.startsWith('/huangli/zeri/'))) {
+      pickIntent = { path: from.pathname, until: Date.now() + 10000 };
+    }
+    return;
+  }
   if (e.data !== 'rest') return;
   // 其他频道只在后台填缓存。一次最多两个低优先级请求，避免占满切页时的下载队列。
   if (!filling) filling = caches.open(CACHE).then(async (c) => {
@@ -83,6 +92,14 @@ self.addEventListener('fetch', (e) => {
     const root = new URL(self.registration.scope);
     if (url.pathname !== root.pathname && url.pathname !== root.pathname + 'index.html') return;
     const saved = caches.open(CACHE).then(c => c.match(root.href, { ignoreVary: true })).catch(() => undefined);
+    // 同版入口的单次短期提示只用于普通跨页打开。刷新、显式文件路径、登录回调仍先访问网络。
+    if (pickIntent && Date.now() < pickIntent.until && url.pathname === root.pathname && !url.search &&
+        req.cache === 'default' && req.referrer && req.referrer.startsWith(root.origin + '/') &&
+        new URL(req.referrer).pathname === pickIntent.path) {
+      pickIntent = undefined;
+      e.respondWith(saved.then(hit => hit || fetch(req)));
+      return;
+    }
     // 收到 200 后正文仍可能卡住或中断。仅在已有缓存时检查小型入口 HTML 是否读完，
     // 保留原响应（含策略和最终 URL），不缓存本次导航、登录参数或 API。
     const ctrl = new AbortController();

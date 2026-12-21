@@ -89,6 +89,13 @@
           p.appendChild(document.createTextNode(' '));
           p.appendChild(b);
         }
+        // WebKit 可能在入口模块开始执行之后才派发主样式的加载结果。
+        function styleLoaded(e) {
+          if (e.target.tagName !== 'LINK' || !e.target.hasAttribute('data-boot-css')) return;
+          e.target.dataset.ready = '1';
+          document.removeEventListener('load', styleLoaded, true);
+        }
+        document.addEventListener('load', styleLoaded, true);
         addEventListener('error', function (e) {
           var t = e.target;
           if (!t || !document.querySelector('#root .boot')) return;
@@ -97,6 +104,8 @@
             fail();
           } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload' && !t.dataset.pageHint)) fail();
         }, true);
+        if (window.earlyBoot) removeEventListener('error', window.earlyBoot, true);
+        if (window.__bootMiss) fail();
         setTimeout(function () { fail(true); }, 8000);
       })();
     </script>

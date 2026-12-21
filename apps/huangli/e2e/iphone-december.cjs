@@ -21,10 +21,16 @@ const base = process.argv[2] || 'http://127.0.0.1:5173/';
         const card = rect('.leaf');
         const birth = rect('.leaf-chong-top button');
         const clock = rect('.leaf-hours > button');
+        // 与 iphone-layout 一致：仅普通紧凑行允许相接，两个按钮的点击高度都必须足够。
+        const btn = document.querySelector('.leaf-chong-top button');
+        const compact = btn.closest('.leaf-chong-top:not(.is-warn)') &&
+          !btn.matches('.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line');
         const text = document.createRange();
         text.selectNodeContents(document.querySelector('.leaf-day'));
         const ink = text.getBoundingClientRect();
         return {
+          requiredGap: compact ? 0 : 4,
+          touch: Math.min(birth.height, clock.height),
           left: Math.min(num.left, ink.left) - card.left,
           right: rect('.leaf-week').left - Math.max(num.right, ink.right),
           gap: clock.top - birth.bottom,
@@ -32,11 +38,13 @@ const base = process.argv[2] || 'http://127.0.0.1:5173/';
         };
       });
       console.log(d, JSON.stringify(result));
-      assert.ok(result.left >= 0 && result.right >= 0 && result.gap >= 4 && result.overflow === 0, d);
+      assert.ok(result.left >= 0 && result.right >= 0 && result.gap >= result.requiredGap && result.touch >= 44 && result.overflow === 0, d);
     }
     await page.goto(base + '#/pro?mode=family');
-    await page.waitForSelector('input[name="edition"]');
-    assert.ok(await page.locator('input[name="edition"]').nth(1).isChecked());
+    const family = page.getByRole('radio', { name: /自己家用/ });
+    await family.waitFor();
+    assert.ok(await family.isChecked());
+    assert.equal(await page.getByRole('radio', { name: /替客户出单/ }).isChecked(), false);
     console.log('family link OK');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
