@@ -231,7 +231,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .xl-asks li > span { display: flex; gap: 6px; }
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); }
-.app .xl-asks button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); }
+.app .xl-asks button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
 .dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
 .dj-ask-a > .dj-t2 { flex: none; }

@@ -218,9 +218,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia-label, .app .alm-jia-body label > span:first-child { display: block; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .alm-jia-hint { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.55 var(--sn); color: var(--mo-3); }
 .app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button { border-radius: 10px; color: var(--mo); }
-.app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); box-shadow: none; }
+.app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); box-shadow: none; }
 .app :is(.alm-jia-body input, .alm-jia-body select, .alm-jia-place input) { height: 48px; border-radius: 10px; background: var(--leaf); border-color: var(--rule-2); font-size: var(--fs-md); }
-.app :is(.alm-jia-body input, .alm-jia-body select):focus { border-color: var(--mo); outline: none; box-shadow: 0 0 0 3px var(--zhu-soft); }
+.app :is(.alm-jia-body input, .alm-jia-body select):focus { border-color: var(--mo); box-shadow: 0 0 0 3px var(--zhu-soft); }
 .app .alm-jia-fine > summary { color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .app .alm-jia-add { border-style: dashed; border-color: var(--rule-2); color: var(--mo); border-radius: 10px; }
 .app .alm-jia-place { background: var(--leaf); border-style: solid; border-color: var(--rule); }
@@ -266,7 +266,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* 分组是筛选（胶囊、小一号），事项是要点的选项（方块，大一号），一眼分得开 */
 .app .alm-groups { gap: 6px; }
 .app .alm-groups button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
-.app .alm-groups button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); box-shadow: none; }
+.app .alm-groups button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); box-shadow: none; }
 .app .alm-events { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .app .alm-events button { border-radius: 10px; min-height: 48px; background: var(--leaf); font-weight: 500; }
 .app .alm-events button.on { background: var(--zhu-soft); box-shadow: inset 0 0 0 1.5px var(--mo); border-color: var(--mo); }
@@ -325,7 +325,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 会员锁（样稿「会员」）：实线卡、左对齐；能看什么列成勾选清单；价格墨色；按钮通栏 ---------- */
 .app .alm-lock { padding: 18px; border: 1px solid var(--rule-2); background: var(--leaf); text-align: left; }
 .app .alm-lock-title { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; font: 700 var(--fs-lg)/1.45 var(--hd); text-wrap: balance; }
-.app .alm-lock-title .alm-lock-badge { order: -1; border-radius: 4px; background: var(--mo); color: var(--xuan); }
+.app .alm-lock-title .alm-lock-badge { order: -1; border-radius: 4px; background: var(--zhu-bg); color: var(--on-zhu); }
 .app .alm-lock-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .alm-lock-list li { display: grid; grid-template-columns: 1.2em 1fr; gap: 6px; }
 .app .alm-lock-list li::before { content: '✓'; color: var(--ji); font-weight: 700; }
@@ -348,7 +348,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .pro-form .alm-jia-birth + label, .app .pro-form label + label { margin-top: 0; }
 .app .pro-form > .alm-jia-birth ~ .alm-jia-birth { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .app .pro-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { min-height: 48px; border-radius: 10px; border-color: var(--rule-2); background-color: var(--leaf); }
-.app .pro-form :is(input, select, textarea):focus { border-color: var(--mo); outline: none; box-shadow: 0 0 0 3px var(--zhu-soft); }
+.app .pro-form :is(input, select, textarea):focus { border-color: var(--mo); box-shadow: 0 0 0 3px var(--zhu-soft); }
 
 
 /* ---------- 焦点：键盘焦点统一墨色框；程序移过去的焦点（tabindex=-1，给读屏用）不画框 ---------- */
@@ -358,6 +358,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !important; }
 .app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-grid .alm-cell:focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app .alm-search input:focus-visible { outline: 2px solid var(--mo); }
+.app .today-date:has(input:focus-visible) { outline: 2px solid var(--mo); outline-offset: 2px; } /* 第十一轮键盘走查：日期框是透明盖在上面的，框画在外层 */
 
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
@@ -384,12 +385,12 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 
 /* ---------- 账号：会员不是「吉」——状态卡与头像小点用墨色；提示条中性底；按钮圆角 10 ---------- */
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
-.app .acct-status.is-member .acct-badge { background: var(--mo); color: var(--xuan); }
+.app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
 .app .acct-badge { border-radius: 4px; }
 .app .app-acct.is-member { border-color: var(--mo); }
 .app .app-acct.is-member .app-acct-s { color: var(--mo); }
-.app .app-acct.is-member::after { background: var(--mo); box-shadow: 0 0 0 2px var(--xuan); }
+.app .app-acct.is-member::after { background: var(--zhu-bg); box-shadow: 0 0 0 2px var(--xuan); }
 .app .app-ent.is-member { border-color: transparent; color: var(--mo-2); }
 .app .acct-note { background: var(--rule); color: var(--mo); }
 .app :is(.acct-ghost, .acct-primary) { border-radius: 10px; }

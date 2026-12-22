@@ -37,7 +37,7 @@
 /* 「就定这天」卡（2026-12-22）：和分享卡同一个样子，排在它前面 */
 .app .pick-this h3 { margin: 12px 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .pick-this > .alm-src { margin: 0; }
-.app .pick-this [aria-pressed='true'] { background: var(--mo); border-color: var(--mo); color: var(--xuan); }
+.app .pick-this [aria-pressed='true'] { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
 .app .pick-this .today-shared { margin: 8px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--ji); }
 .app .pick-this .today-shared:empty { display: none; }
 .app .today-page .today-picked { display: grid; justify-items: start; gap: 0; padding: 10px 16px 6px; line-height: 1.6; }
