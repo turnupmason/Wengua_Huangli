@@ -60,13 +60,13 @@ describe('推算首页（p22-8）', () => {
     const box = [...c.querySelectorAll('.dj-tools')].find((x) => x.textContent!.includes('刚用过'))!;
     expect([...box.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/anzao', '#/tuisuan/hehun']);
   });
-  it('房子五项收在一张「房子怎么摆」里，直达链接还在；每一项首页都找得到', () => {
+  it('房子五项收在一张「开门、安灶、动工方位」里，直达链接还在；每一项首页都找得到', () => {
     const c = home();
     expect(c.querySelectorAll('.dj-tools-fold a')).toHaveLength(5);
     for (const t of TOOLS) expect(c.querySelector(`a[href="#/tuisuan/${t.id}"]`), t.id).toBeTruthy();
   });
   it('认不得的工具地址落到推算首页（首版藏起的三项也走这条）', () => {
-    expect(home('#/tuisuan/meiyou').textContent).toContain('房子怎么摆');
+    expect(home('#/tuisuan/meiyou').textContent).toContain('开门、安灶、动工方位');
   });
 });
 
@@ -82,7 +82,7 @@ describe('上架首版不含三项（D-0038 第 12 条）', () => {
     expect(v.TOOL_TOP).toHaveLength(4);
     for (const id of f.HIDDEN_TOOLS) {
       const { container: c } = render(<v.default hash={`#/tuisuan/${id}`} entitlement="free" onRetryEntitlement={() => {}} />);
-      expect(c.textContent).toContain('房子怎么摆');
+      expect(c.textContent).toContain('开门、安灶、动工方位');
       expect(c.textContent).not.toMatch(/解梦|小六壬|眼跳/);
       cleanup();
     }

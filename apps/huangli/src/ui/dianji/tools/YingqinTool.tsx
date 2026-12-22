@@ -9,8 +9,10 @@ import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
+import { readPicked } from '../../../services/picked';
+import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, Basis, More, Todo } from '../answer';
-import { ANIMALS, Bad, Form, Hint, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { zhi: string; date: string };
@@ -23,10 +25,22 @@ const ROOMS: Record<string, string> = {
   '东房北间、西房南间': '住楼房照这个朝向摆就行；旧式院子放在东屋靠北那间，或西屋靠南那间',
 };
 
+/** 第十一轮 r11-14：别处已经填过、定过的新娘属相和婚期（标过「就定这天」的、婚嫁日课单、合婚），直接带入；过去的婚期不带。 */
+export function weddingKnown(today: string): F & { from: string } {
+  const l = readLocal<{ type?: string; couple?: { bride?: string } | null; choices?: Record<string, { date?: string }> }[]>('huangli.pro.v1');
+  const ke = (Array.isArray(l) ? l : []).filter((c) => c?.type === 'marriage');
+  const day = (c: (typeof ke)[number]) => (c.choices?.jiaqu?.date ?? '') >= today ? c.choices!.jiaqu!.date! : '';
+  const one = ke.find(day) ?? ke[0];
+  const mine = readPicked().jiaqu ?? '';
+  return { zhi: one?.couple?.bride ?? readLocal<{ bride?: string }>(HUN_GZ_KEY)?.bride?.[1] ?? '', date: mine >= today ? mine : one ? day(one) : '', from: one?.couple?.bride ? '日课单' : '合婚' };
+}
+
 export default function YingqinTool() {
   const [jia] = useJia();
-  const nv = !jia.single && jia.nvBirth ? yearGz(jia.nvBirth, jia.nvTime)?.[1] ?? '' : '';
-  const [form, setForm] = useDraft<F>('yingqin', useSaved<F>() ?? { zhi: nv, date: '' }, nv);
+  const known = weddingKnown(nowParts().date);
+  const mine = !jia.single && jia.nvBirth ? yearGz(jia.nvBirth, jia.nvTime)?.[1] ?? '' : '';
+  const nv = mine || known.zhi;
+  const [form, setForm] = useDraft<F>('yingqin', useSaved<F>() ?? { zhi: nv, date: known.date }, `${nv}${known.date}`);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Yingqin | null>(null);
@@ -54,13 +68,13 @@ export default function YingqinTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
       >
-        <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>已按「我家」带入。</Hint> /* 设计复审 g5-33：真的带入了才说 */}
+        <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>{`已按${mine ? '「我家」' : known.from}带入。`}</Hint> /* 设计复审 g5-33：真的带入了才说 */}
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>
             {!form.zhi && <option value="">请选择</option>}
             {[...ZHI].map((z, i) => <option key={z} value={z}>属{ANIMALS[i]}</option>)}
           </select>
         </label></Bad>
-        <Bad at={at('date')}><label>婚期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><label>婚期（公历）{!!known.date && form.date === known.date && <Hint>已按你定的婚期带入，可以改。</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
       </Form>
       <Live say={res ? '迎亲方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
