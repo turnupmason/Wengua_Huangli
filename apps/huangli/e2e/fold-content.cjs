@@ -89,18 +89,19 @@ const emptyFolds = (page) => page.evaluate(async () => {
 const ENGINE = process.env.FC_ENGINE || 'chromium';
 const W = Number(process.env.FC_W || 1280);
 const LANG = process.env.FC_LANG || 'zh-CN';
-// FC_PART：分段同时跑（一口气走完要四十分钟，浏览器内存也撑不住）：1/4…4/4 事项分四份，tool 今日、推算、日课单，book 典籍；不给就全走
+// FC_PART：分段同时跑（一口气走完要四十分钟，浏览器内存也撑不住）：1/4…4/4 事项分四份，tool 今日、推算、日课单，book 典籍（book1/2 只走一半）；不给就全走
 const PART = process.env.FC_PART || '';
 const [pi, pn] = /^(\d)\/(\d)$/.exec(PART)?.slice(1).map(Number) ?? [];
-const on = (x) => !PART || PART === x;
+const [bi, bn] = /^book(\d)\/(\d)$/.exec(PART)?.slice(1).map(Number) ?? [];
+const on = (x) => !PART || PART === x || (x === 'book' && !!bn);
 const words = new Map(); // 套话 → 出现的页面
 (async () => {
   const browser = await playwright[ENGINE].launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: W < 700 ? 844 : 900 }, locale: LANG, timezoneId: 'Asia/Shanghai', serviceWorkers: 'block', reducedMotion: 'reduce', isMobile: W < 700 && ENGINE !== 'firefox' && ENGINE !== 'webkit' ? true : undefined, hasTouch: W < 700 });
   if (process.env.FC_JIA) await ctx.addInitScript(() => { if (!localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1')) localStorage.setItem('huangli.jia.v1', JSON.stringify({ birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子' })); });
-  const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  const open = async () => { const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(String(e))); return p; };
+  let page = await open();
   const fails = [];
   const visit = async (hash, ready) => {
     await page.goto(`${BASE}/#${hash}`);
@@ -160,8 +161,8 @@ const words = new Map(); // 套话 → 出现的页面
   // 典籍：逐本打开
   await page.goto(`${BASE}/#/dianji`);
   await page.waitForTimeout(1500);
-  const books = !on('book') ? [] : [...new Set(await page.$$eval('a[href^="#/dianji/"]', (as) => as.map((a) => a.getAttribute('href').replace('#', ''))))];
-  for (const bk of books) await visit(bk, 'main');
+  const books = !on('book') ? [] : [...new Set(await page.$$eval('a[href^="#/dianji/"]', (as) => as.map((a) => a.getAttribute('href').replace('#', ''))))].filter((_, k) => !bn || k % bn === bi - 1);
+  for (const bk of books) { await page.close(); page = await open(); await visit(bk, 'main'); } // 一本换一页：全在一页里开，Chromium 到第四十几本内存撑爆
   if (process.env.FC_TEXT) fs.writeFileSync(process.env.FC_TEXT, [...words].map(([w, h]) => `${h}\t${w}`).join('\n') + '\n');
   console.log(`场景：${ENGINE} ${W} 宽 ${LANG}${process.env.FC_JIA ? ' 填了我家' : ''}；典籍 ${books.length} 本；套话痕迹 ${words.size} 条（不算失败）`);
   await browser.close();
