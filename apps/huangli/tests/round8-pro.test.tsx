@@ -232,11 +232,11 @@ describe('页面', () => {
     const c = { ...newCommission('ruzhai', '2027-01'), home: true };
     saveCommission(c);
     const v = render(<ProView query={`c=${c.id}&print=client&v=2`} entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(v.getByText(/没有第 2 版定稿/)).toBeTruthy();
+    expect(v.container.textContent).toMatch(/没有第 2 版定稿/);
   });
   it('新建时未选用途，焦点移到提示，取消后回到原按钮且不误建委托', () => {
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    const trigger = v.getByText('新建：入宅日课').closest('button')!;
+    const trigger = [...v.container.querySelectorAll('button')].find((b) => b.textContent!.startsWith('新建：入宅日课'))!;
     fireEvent.click(trigger);
     expect(document.activeElement).toBe(v.getByRole('alert'));
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -252,7 +252,7 @@ describe('页面', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', birth: '1984-11-02', nvBirth: '1986-03-20', places: [{ name: '新房', shan: '子', newHome: true }] }] }));
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
     expect(v.container.textContent).toContain('先选：这张单子是自己家用，还是替客户出单？');
-    fireEvent.click(v.getByText('新建：入宅日课'));
+    fireEvent.click([...v.container.querySelectorAll('button')].find((b) => b.textContent!.startsWith('新建：入宅日课'))!);
     const ask = v.getByRole('alert');
     expect(ask.textContent).toContain('新建「入宅日课」：这张单子是自己家用，还是替客户出单？');
     expect(loadCommissions()).toEqual([]);

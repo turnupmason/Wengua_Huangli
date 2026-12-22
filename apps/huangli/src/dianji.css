@@ -16,7 +16,7 @@
   .app .dj-tools a:active { background: var(--rule); }
 }
 /* 面包屑只有一级时就是「返回」 */
-.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
+.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md)/44px var(--sn); } /* 行高写进 font：漏了就回到默认，字贴在 44px 的顶上，「›」显得掉下去 */
 .app .dj-crumb a:only-child::before { content: '‹ '; font-size: var(--fs-lg); }
 .app .dj-crumb a:not(:only-child) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .app .dj-crumb a:not(:only-child) { min-width: 0; padding-inline: 6px; margin-inline: -6px; } /* 走查 2026-12-20：两字的「典籍」被 44px 最小宽撑出一截空；点按区改用内边距 */
@@ -264,7 +264,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-hit { outline: 2px solid var(--jin); outline-offset: 4px; border-radius: 4px; }
 .dj-table { max-width: 100%; overflow: auto; margin: 0.8em 0; border: 1px solid var(--rule); border-radius: 10px; }
 .dj-table table { border-collapse: collapse; font: var(--fs-md)/1.6 var(--sn); min-width: 100%; }
-.dj-table th, .dj-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.dj-table th, .dj-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
 .dj-table th { position: sticky; top: 0; background: var(--card); font-weight: 600; white-space: nowrap; }
 .dj-table td { min-width: 3em; max-width: 28em; }
 .dj-table .dj-cell-src { display: block; font-size: var(--fs-sm); color: var(--mo-3, var(--mo-2)); }

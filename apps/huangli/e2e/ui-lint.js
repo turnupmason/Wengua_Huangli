@@ -20,7 +20,7 @@
   for (let t; (t = tw.nextNode());) {
     if (!t.data.trim()) continue;
     let e = t.parentElement;
-    if (!e || e.closest('script,style,option,svg,[aria-hidden=true]') || !e.getClientRects().length || hidden(e)) continue;
+    if (!e || e.closest('script,style,option,svg,[aria-hidden=true]') || !e.getClientRects().length || hidden(e) || e.closest('details:not([open]) > :not(summary)')) continue; // 合着的折叠：WebKit 用 content-visibility 藏，仍给位置
     while (e.parentElement && (/^(inline|contents)$/.test(cs(e).display) || cs(e).display === 'inline-block')) e = e.parentElement; // 不断行的小块（inline-block）和外面是同一段
     if (!blocks.has(e)) blocks.set(e, []);
     blocks.get(e).push(t);
