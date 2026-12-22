@@ -1,0 +1,81 @@
+/**
+ * 每部书怎么说，照实数（第十一轮 D-0038 第 2 条、第五节）：几部说宜、几部说忌、几部没提；说忌的写出书名和它说了什么。
+ * 免费预告那一天、会员每一天同一处算。只数书、不改票数（票数在 server/zonghe.ts）；《诹吉便览》照《协纪》编，照旧不另算。
+ */
+import { NO_YXJ, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from './almanacShared';
+import { bookVote, plainYxj, softJi } from './plain';
+
+/** 判语里和「哪部书怎么说」有关的那几样；免费预告只给最好那一天（server/almanac.ts teaserFromDays），不带「我家」和新人的话。 */
+export type BookJudged = Pick<AlmanacJudgedData, 'level' | 'ji' | 'reasons' | 'cautions'> & { zonghe?: { yes: string[]; no: string[]; why: string[]; slot?: string } };
+export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string } }
+export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string }
+
+const KZ = '《剋择讲义》';
+const isKz = (w: string) => w.startsWith(KZ);
+/** 给免费预告的那一份：判语只留各书的话（《剋择讲义》的忌和提醒在内），「我家」、新人的升降不带。 */
+export const bookOnly = (j: AlmanacJudgedData): BookJudged => ({
+  level: j.level, ji: j.ji, reasons: j.reasons, cautions: j.cautions.filter(isKz),
+  ...(j.zonghe ? { zonghe: { yes: j.zonghe.yes, no: j.zonghe.no, why: j.zonghe.why.filter(isKz), ...(j.zonghe.slot ? { slot: j.zonghe.slot } : {}) } } : {}),
+});
+
+/**
+ * 「每部书怎么说」第一栏说不宜的理由：月忌、杨公忌对这件事不算忌（只提醒）的不当理由（第二次回归新发现：
+ * 一览写「不算忌」、这一栏却写「月忌日…诸事不宜」；洗浴等借《鳌头》名单的，理由是不在名单里）。
+ */
+export const yxjNoWhy = (j: { ji: string[]; zonghe?: { why: string[] } }) => {
+  const soft = (x: string) => softJi(j as Parameters<typeof softJi>[0], x);
+  return j.ji.find((x) => !x.includes('不在《') && !soft(x)) ?? j.ji.find((x) => !soft(x)) ?? j.ji[0];
+};
+/** 第八轮三 H2：各书一栏的说明不带卷数（「《鳌头通书》卷三专讲剃头的一篇」「卷十说月忌日宜…」），书名照留。 */
+export const noteNoJuan = (t: string) => t.replace(/(《[^》]+》)卷[一二三四五六七八九十百]+/g, '$1').replace(/；卷[一二三四五六七八九十百]+说/g, '；书里说').replace(/按卷[一二三四五六七八九十百]+算/g, '按书里这一条算');
+
+/** 《剋择讲义》只列忌：算进等级的才是「说忌」，书上说可以制化的、两书相反的只是提醒。 */
+export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>): BookRow {
+  const hits = (j.zonghe?.why ?? []).filter((w) => isKz(w) && /，(不宜|降一等)$/.test(w));
+  const what = hits.map((w) => w.replace(/^《剋择讲义》(（[^）]*）)?：(这天)?/, '').replace(/，(不宜|降一等)$/, '')
+    // 书上的轻重标注、别的书也这么说，都在括号里，逐部那一栏另有；这里只说逢什么
+    .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '')).join('；');
+  return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
+}
+
+/** 一部书一行；lbl 是这件事怎么叫（「搬家」）。 */
+export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: string): BookRow[] {
+  const z = j.zonghe;
+  const slot = z?.slot;
+  const no1 = z?.no.includes('玉匣记') || (!z?.yes.includes('玉匣记') && j.level === '忌');
+  const why = no1 ? yxjNoWhy(j) : undefined;
+  const list: BookRow = {
+    name: `《${slot ?? '玉匣记'}》`, says: NO_YXJ.has(ev) ? 'mute' : no1 ? 'no' : 'yes',
+    what: NO_YXJ.has(ev) ? '' : no1 ? (why && !why.includes('不在《') ? plainYxj(why).replace(/，《玉匣记》(?=「)/, '，').replace(/（已算进等级[^）]*）/, '') : `${lbl}的吉日名单里没有这天，按不宜算`) : '',
+  };
+  return [
+    ...(slot ? [{ name: '《玉匣记》', says: 'mute' as const, what: '' }] : []),
+    list,
+    ...d.books.filter((b) => b.short !== slot).map((b): BookRow => {
+      const v = bookVote(b, d.books);
+      const name = `《${b.short}》`;
+      if (v === 'merged') {
+        const xj = d.books.find((x) => x.id === 'xieji');
+        return xj?.verdict === b.verdict ? { name, says: 'same', what: '' } : { name, says: 'same', what: `说${b.verdict === '忌' ? '忌' : '宜'}` };
+      }
+      if (v !== 'no') return { name, says: v === 'yes' ? 'yes' : 'mute', what: '' };
+      if (b.id === 'quxian') return { name, says: 'no', what: `说这天是「${(b.grade ?? '').replace(/（.*/, '')}」，不好` };
+      const hits = b.note ? [] : b.hits.map((h) => h.replace(/^干支细判：/, ''));
+      return { name, says: 'no', what: hits.length ? (hits.every((h) => /^(诸事|百事)/.test(h)) ? '说这天诸事不宜' : `说这天忌「${hits.join('、')}」`) : b.note ? noteNoJuan(b.note).replace(/^.*[：；]/, '').replace(/，(算说|从)不宜$/, '') : '' };
+    }),
+    kzRow(j),
+  ];
+}
+
+/** 「8 部书里，5 部说宜、1 部说忌、2 部没提」。 */
+export function bookTally(rows: BookRow[]): string {
+  const n = (s: BookRow['says']) => rows.filter((r) => r.says === s).length;
+  const same = rows.find((r) => r.says === 'same');
+  const parts = [n('yes') && `${n('yes')} 部说宜`, n('no') && `${n('no')} 部说忌`, n('mute') && `${n('mute')} 部没提`].filter(Boolean).join('、');
+  return `${rows.length} 部书里，${parts}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
+}
+/** 说忌的是哪几部、说了什么；没有说忌的给空。 */
+export const bookNos = (rows: BookRow[]): string => {
+  const no = rows.filter((r) => r.says === 'no');
+  return no.length ? `说忌的是${no.map((r) => `${r.name}${r.what ? `：${r.what.replace(/。$/, '')}` : ''}`).join('；')}` : '';
+};
