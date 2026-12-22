@@ -118,6 +118,8 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead }:
 const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
 /** 已并入别的事、选事里不单列的四件（教牛等）不在宜忌里列，件数和开通卡、官网写的件数（PICK_COUNT）对得上（第四轮 A-20）。 */
 const HIDDEN_LABELS = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id)).map((e) => e.label));
+/** 第十轮 p18-5：查开业、签约、婚嫁这类事时，宜栏不列丧事。 */
+const HAPPY = new Set<string>(['kaiye', 'qiyue', 'jiaqu', 'dinghun', 'banjia', 'anchuang', 'manyue', 'bairi', 'yanke', 'titai']);
 const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
@@ -321,7 +323,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 // 第五轮 A-04：黑道日不再接两个括号，写成「黑道日，对××不碍事」
                 // 第六轮 F-89：不再接一个括号，写成「危日 · 凡事小心，对室内装修不碍事」
                 const text = ok && /^黑道日/.test(t.text) ? `${t.text.replace(/(：|，).*$/, '')}，对${eventLabel(event)}不碍事` : `${t.text}${ok ? `，对${eventLabel(event)}不碍事` : ''}`;
-                return <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : ''}>{text}</span>;
+                return <span key={t.text} className={t.good === true ? 'is-yi' : t.good === false && !ok ? 'is-ji' : ''}>{text}</span>;
               })}
             </p>}
             {gzWhy && <p className="leaf-xiang leaf-gz-say" role="note">
@@ -436,7 +438,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 {/* 2026-12-16：填了我家、按你家的等级还没取到时宜栏先不列，免得通用宜事先出来又被拿掉 */}
                 {/* 第九轮 D6（z13-B2、k23-B4、x2-B5）：按你家的等级没到之前不空着，先列通用的宜，说一句正在排（断网说连上网再排） */}
-                <YiJi kind="yi" lead={zhu && yiTier?.ready === false ? (isOffline() ? `网络断了，先列通用的；连上网再按${setWho(jia)}排：` : `正在按${setWho(jia)}排，先列通用的：`) : allBad && event === 'all' ? '书上说诸事不宜，下面这几件照常办：' : undefined} items={zhu && yiTier?.ready === false ? yiOrder(f.yi.filter(shownItem)) : yiOrder(yiList.filter(shownItem))} none={zhu && yiTier?.ready === false ? `正在按${setWho(jia)}排…` : yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia, f.date) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说；第八轮 R4-2：过了预产期不说 */ : '', expecting(jia, f.date) ? youshenPreg(f.ganzhi, x) /* 第八轮 R4-1：安床日游神只给家有孕妇的（服务器 1.40.0 不再人人都给） */ : '', chigou && x === yiOrder(yiList.filter(shownItem)).find((y) => XI_SHI.has(y)) /* 第八轮二 share#5（S4-1）：按我家调过的宜栏也挂在显示出来的第一件喜事后 */ ? '赤狗日闽台俗忌办喜事，这几件喜事都算' /* fix16 A17（w7）：只在第一件喜事后说一次，不每件都挂 */ : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : '', /* 第八轮二 today#7（F23 A）：和选日子修厨房同一句提醒（server/yuxiaji.ts 1.40.0） */ x === '修厨房' && f.ganzhi[0] === '丙' ? '丙日：老说法「丙不修灶」，要动到灶台的，介意的另挑一天' : ''].filter(Boolean).join('；')} />
+                <YiJi kind="yi" lead={zhu && yiTier?.ready === false ? (isOffline() ? `网络断了，先列通用的；连上网再按${setWho(jia)}排：` : `正在按${setWho(jia)}排，先列通用的：`) : allBad && event === 'all' ? '书上说诸事不宜，下面这几件照常办：' : undefined} items={zhu && yiTier?.ready === false ? yiOrder(f.yi.filter(shownItem)) : yiOrder(yiList.filter((x) => shownItem(x) && !(HAPPY.has(event) && isSang(x))))} none={zhu && yiTier?.ready === false ? `正在按${setWho(jia)}排…` : yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} tip={(x) => [expecting(jia, f.date) ? taishenWarn(f.lunarLabel, f.ganzhi, x) /* 第七轮 C12：日胎神正在床也说；第八轮 R4-2：过了预产期不说 */ : '', expecting(jia, f.date) ? youshenPreg(f.ganzhi, x) /* 第八轮 R4-1：安床日游神只给家有孕妇的（服务器 1.40.0 不再人人都给） */ : '', chigou && x === yiOrder(yiList.filter(shownItem)).find((y) => XI_SHI.has(y)) /* 第八轮二 share#5（S4-1）：按我家调过的宜栏也挂在显示出来的第一件喜事后 */ ? '赤狗日闽台俗忌办喜事，这几件喜事都算' /* fix16 A17（w7）：只在第一件喜事后说一次，不每件都挂 */ : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : '', /* 第八轮二 today#7（F23 A）：和选日子修厨房同一句提醒（server/yuxiaji.ts 1.40.0） */ x === '修厨房' && f.ganzhi[0] === '丙' ? '丙日：老说法「丙不修灶」，要动到灶台的，介意的另挑一天' : ''].filter(Boolean).join('；')} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
                 <YiJi kind="ji" items={f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))} none={jiNote ? '见下方说明' : '无特别所忌'} allBad={allBad} />
                 {/* 2026-12-16：通用宜里按选日子默认按的人合看不到吉、拿掉了的；填了我家的由下面「按你家另算」那一行说（MineLine），这里只管没有那一行的 */}
