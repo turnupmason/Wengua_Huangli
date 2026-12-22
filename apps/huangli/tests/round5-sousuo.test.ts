@@ -66,7 +66,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/^没有找到|老黄历里没有写|^今天财神在/) /* 第十轮 p04-4、p39-7 */;
-      expect(r.link?.href, q).toBe('#/today');
+      expect(r.link?.href, q).toMatch(/^#\/today(\?to=fang)?$/); // 问财位的直达方位卡（第十轮回归 p04）
     }
     expect(ids('实习')).toEqual(['shangren']);
     expect(ids('谈生意')).toEqual(['chuxing', 'qiyue', 'xingfan']); // 第七轮 x18 加外出经商

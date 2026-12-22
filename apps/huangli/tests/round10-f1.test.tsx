@@ -54,7 +54,7 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     expect(cells).toHaveLength(4);
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
-    expect(hair.textContent).toBe('理发27日好');
+    expect(hair.textContent).toBe('理发27日次吉');
     expect(hair.getAttribute('aria-description')).toContain('合看是大凶');
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');

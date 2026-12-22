@@ -451,7 +451,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 平、丧事的理由框用灰底 */
 .app .alm-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
 /* 孕妇那一句：正文色、左边一道线 */
-.app .alm-verdict .pick-preg { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--zhu); background: var(--card); color: var(--mo); font-weight: 600; }
+.app .alm-side .pick-preg { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--zhu); background: var(--card); color: var(--mo); font-weight: 600; }
 /* 预告：能办的天数用正文卡底，「看几月」单独一颗按钮 */
 .app .alm-pick > .alm-teaser.is-flat { background: var(--card); border-color: var(--rule-2); }
 .app .alm-pick > .alm-teaser.is-flat :is(b, .alm-teaser-day) { color: var(--mo); }
