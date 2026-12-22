@@ -189,7 +189,7 @@ describe('E-12～E-22 推算、起名', () => {
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(toolTried('zuoqi')).toBe(false);
     expect(input().closest('fieldset')!.disabled).toBe(false);
-    expect(trialNote('zuoqi', false)).toMatch(/今天、明天随便改/);
+    expect(trialNote('zuoqi', false)).toMatch(/今明两天随便改/);
     fireEvent.change(input(), { target: { value: '2026-11-02' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(toolTried('zuoqi')).toBe(false);
