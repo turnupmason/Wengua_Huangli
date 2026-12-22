@@ -126,7 +126,7 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
     const d = eventMonth('2027-03', 'zhuangxiu', undefined, { gz: '丙子', shan: '癸' }).days.find((x) => x.date === '2027-03-06')!;
     const c = d.cautions.filter((x) => /^只有/.test(x));
     expect(c.join('')).not.toMatch(/只有北京时间 3:40 以后能用/);
-    expect(c[0]).toMatch(/^只有[^：]+能用：北京时间 3:40 交惊蛰/);
+    expect(c[0]).toMatch(/^只有[^：]+能用：这件事一般在 7–19 点办，别的时辰都不合适$/); // 第十轮复测 p29-6：凌晨交节不当理由
   });
 });
 

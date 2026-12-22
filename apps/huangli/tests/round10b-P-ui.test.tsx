@@ -1,0 +1,24 @@
+/** @vitest-environment jsdom
+ * 第十轮复测 P 组（选日子）：要在页面上核的。 */
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { answerMember } from '../server/almanac';
+import { EVENT_LIST } from '../src/domain/almanacShared';
+import { DayDetail } from '../src/ui/DayDetail';
+
+vi.mock('../src/services/api', async (orig) => ({ ...(await orig() as object), fetchBasis: async (date: string, event?: string, couple?: object, zhu?: object) => answerMember({ kind: 'basis', date, event, couple, zhu } as never).body }));
+afterEach(cleanup);
+
+describe('v10-N3：「N 部书里」和下面列出的本数一致', () => {
+  it('全部事项各一天', async () => {
+    for (const { id } of EVENT_LIST) {
+      const couple = id === 'jiaqu' ? { bride: '丑', groom: '亥' } : undefined;
+      const r = render(<DayDetail date="2027-03-18" event={id} couple={couple as never} member judged={null as never} lockShown={false} checking={false} owners={{} as never} />);
+      await waitFor(() => expect(r.container.querySelector('.alm-books'), id).toBeTruthy(), { timeout: 5000 });
+      const said = Number(/(\d+) 部书里/.exec(r.container.querySelector('.alm-duizhao summary')!.textContent!)?.[1]);
+      const names = new Set([...r.container.querySelectorAll('.alm-books > li')].map((li) => /《[^》]+》/.exec(li.textContent!)?.[0]));
+      expect(names.size, `${id} ${[...names].join('')}`).toBe(said);
+      cleanup();
+    }
+  }, 120000);
+});

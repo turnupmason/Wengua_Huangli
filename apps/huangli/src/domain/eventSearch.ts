@@ -16,7 +16,7 @@ import { searchNotes } from './dianji';
  * 第四轮 Q-01～Q-18 补的说法：只对到现有事项，不新增事项。D-0021 第 29 条：百日宴、抓周指到满月酒（Q-20），车子开光指到提车（Q-21）。
  */
 /** today：另给「今天宜不宜出门见人」出口（D-0023 第 23 点：约会、表白一类不硬对古书条目）。 */
-const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean; /** 结果按钮上用的名字（第十轮 p20-1：搜「安神位」就给「安神位」） */ as?: string }[] = [
+const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[] = [
   // 第九轮 T9（v11-B4）：只搜「注册」时两种说清，不出两张打架的说明
   { words: ['注册', '註冊'], to: ['jiaqu', 'kaiye'], note: '「注册」有两种：注册结婚（领证）是登记手续，想挑个好日子参考「婚嫁」；注册公司是跑手续，不用挑日子，开门营业那天看「开业开张」' },
   // 第九轮 T9（v8-B3）：出车对出行；车库对破土、修造、造修仓库
@@ -201,7 +201,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean; /
   { words: ['上坟', '扫墓', '清明祭祖', '拜山', '烧纸', '上供'], to: ['saomu', 'jisi'] },
   { words: ['祭祖', '拜祖先', '拜神', '拜四角', '拜地基主', '地基主'], to: ['jisi'] },
   { words: ['冬至', '做冬', /* 第八轮 U12-13 */ '冬节', '过冬节'], to: ['jisi'], note: '冬至祭祖照节俗在冬至当天；另挑日子拜祭按「祭祀拜神」看' },
-  { words: ['安香', '安香火', '安神位', '安公妈', '安祖先', '香火', '神位', '牌位'], to: ['chuhuo', 'jisi'], as: '安神位（安香火）', note: '神位、香火请出来那天，和到新地方安上去那天，都在这一件里看（古书合在「出火移香火」）；安好以后平常拜祭看「祭祀拜神」' },
+  { words: ['安香', '安香火', '安神位', '安公妈', '安祖先', '香火', '神位', '牌位'], to: ['chuhuo', 'jisi'], note: '神位、香火请出来那天，和到新地方安上去那天，都在这一件里看（古书叫「出火移香火」）；安好以后平常拜祭看「祭祀拜神」' },
   // 1.28.0（D-0024 第 3 点）：出殡（移柩、发引）、入殓各有入口（《永吉通书》卷十三），下葬仍看安葬
   { words: ['出殡', '出山', /* 第九轮 T9（v10-T6）闽南话 */ '送山', '移柩', '发引', '送殡', '起灵', '送葬'], to: ['chubin', 'anzang'], note: '灵柩出门看「出殡（移柩）」，下葬入土看「安葬」' },
   // 第八轮 U12-14（z9-T9）：丧事、白事、守灵、老人走了给一整套
@@ -211,7 +211,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean; /
   { words: ['下葬', '落葬', '葬礼', '骨灰', '入土', '进塔', '晋塔', '树葬', '海葬'], to: ['anzang', 'chubin'], note: '下葬（骨灰进塔、树葬、海葬也一样）看「安葬」，灵柩出门看「出殡（移柩）」' },
   { words: ['入殓', '大殓', '小殓', '入棺', '封钉', '封棺'], to: ['rulian'] },
   // 第七轮 x20：合炉（新亡者的香炉、牌位合进祖先牌位，多在对年前后）
-  { words: ['合炉', '合香', '合祖先牌位'], to: ['jisi', 'chuhuo'], note: '古书里没有「{q}」：合炉多在对年前后办，拜祭按「祭祀拜神」看，请出香火、牌位暂移看「出火移香火」' },
+  { words: ['合炉', '合香', '合祖先牌位'], to: ['jisi', 'chuhuo'], note: '古书里没有「{q}」：合炉多在对年前后办，拜祭按「祭祀拜神」看，请出香火、牌位暂移看「安神位（移香火）」' },
   // 第七轮 x20：台湾说的培墓（新坟头几年清明前后去扫墓、培土）
   { words: ['培墓'], to: ['saomu', 'gaizang'], note: '「{q}」是新坟头几年清明前后的扫墓祭拜（培土、整理），按「扫墓祭墓」看；要动土修坟看「修坟改葬」' },
   // 第六轮 Q-15
@@ -540,7 +540,7 @@ function search0(q0: string, now: Date): EventSearch {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
     social ||= !!a.today;
-    for (const id of a.to) add({ id, label: a.as && id === a.to[0] ? a.as : label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined });
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined });
   }
   const direct = plainIndex.get(q);
   if (direct) {

@@ -124,7 +124,7 @@ describe('选日子（F-09、F-10）', () => {
     expect(r.container.textContent).toMatch(/最早要到20(27|28|29)年/) /* 第十轮 v10-N3：12 个月里没有的接着往后找，写出最早那天、能点 */;
     const s = r.container.querySelector('.alm-teaser-sang')!;
     expect(s.textContent).toContain('到那时前后');
-    expect(s.textContent).toMatch(/^丧事不能久等：.*请和师傅商量。$/);
+    expect(s.textContent).toMatch(/^丧事不能久等：.*和家里人商量。$/); // 第十轮 v10-N5：家属页不叫人找师傅
     expect(r.container.textContent).not.toMatch(/。丧事不能久等/);
   });
   it('分享落地页：等级框和后面头一小句不拆开；免费预告里等级字是行内，「。」不落行首', () => {

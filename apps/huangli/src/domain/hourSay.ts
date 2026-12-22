@@ -147,6 +147,8 @@ export function mindOf(h: Pick<ZiliaoHour, 'notes' | 'good'>, ppl?: HourPeople, 
   ].filter(Boolean) as string[];
   return [...new Set(mind)];
 }
+/** 丧事不说财禄（第十轮 p19-3）：选日子的丧事页整页都过这一道。 */
+export const noLu = (s: string) => s.replace(/（主福气、财禄）/g, '').replace(/但主财禄(?!、)/g, '但有吉神照着').replace(/、主财禄|主财禄、/g, '').replace(/，(?:又)?主财禄/g, '');
 /** 原因（不含等级）：出日课的推荐时辰按钮已写等级，只接这一句（第三轮 C-12、C-16）。ppl：家里人的称呼，「属X的家人」换成人名。 */
 /** shop：按店铺的大门排时辰时的店名（第六轮 C-09、B-20：「和房子坐向相害」写成店）。 */
 /** rec：这个时辰在推荐里（第二次回归 C-15，D-0023 补记：推荐了就不能再叫人避开），相刑相破相害只说「只作提醒，不影响推荐」。 */

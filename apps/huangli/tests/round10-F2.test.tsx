@@ -6,7 +6,7 @@ import { TIERS, tierOf } from '../src/domain/almanacShared';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
 import { notThisYear } from '../src/ui/PickView';
-import { nearBest } from '../src/ui/MyDays';
+import { nearBest } from '../src/domain/decisive';
 import { caiFang, searchEvents } from '../src/domain/eventSearch';
 import { taishenDayHit } from '../src/domain/taishen';
 import { dayGz } from '../src/domain/ganzhi';
@@ -137,7 +137,7 @@ describe('接 F5 的四处', () => {
   it('分享链接打开后不先说要开通会员；出殡有「把后面几天也排好」（p38-7）', () => {
     const s = readFileSync('src/ui/PickView.tsx', 'utf8');
     expect(s).not.toContain('再看一遍，要开通会员');
-    expect(s).toContain('把后面几天也排好 ›');
+    expect(s).toContain('把后面几天也排好');
   });
 });
 

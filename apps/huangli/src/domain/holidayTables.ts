@@ -286,6 +286,9 @@ export function needsHolidayCalendar(y: number, m: number, region: HolidayRegion
 
 // ---------------------------------------------------------------- 页面上的说法（第六轮 R-07）
 
+/** 这天要办公的单位上不上班（第十轮复测 p13-N1：领证、考试签约按同一处算；h 是这天的假日，不标假日的给 null，只看周末）。 */
+export const isOfficeDay = (date: string, h: Holiday | null) => (h ? !!h.work : new Date(`${date}T12:00:00Z`).getUTCDay() % 6 !== 0);
+
 /** 只在部分州放的（马来西亚，名字带「，部分州」）。 */
 export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
 /** 今日页、选日子详情那一行：「可兰经降世日，部分州放假」「圣诞节，公众假期」「调休上班」。 */
