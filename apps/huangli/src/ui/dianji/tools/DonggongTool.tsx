@@ -14,7 +14,7 @@ import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
 import { DateBox } from '../../DateBox';
@@ -184,7 +184,8 @@ export default function DonggongTool() {
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("暂时连不上，稍后再试。")}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : a && ran && (() => {
+        <Fetching what="这三年的资料" busy={busy} net={res === 'net'} retry={run} />
+        {res === 'net' ? null : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : a && ran && (() => {
           // 三年都已过去（查旧年份）时不按今天截，整段照列
           const live = a.years.some((y) => y.months.some((m) => m.to >= today));
           const cut = live ? today : '';

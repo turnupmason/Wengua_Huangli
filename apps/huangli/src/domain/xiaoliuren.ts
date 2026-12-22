@@ -213,7 +213,7 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string): string[] {
-  const kind = askKindOf(q), t = toJian(q), big = BIG.test(t);
+  const kind = askKindOf(q), t = toJian(q), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
   return [
     kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : kind === 'other' || kind === 'day' || (big && kind === 'do') ? '' : ASK_SAY[gong][kind][1],
     /彩票|中奖|刮刮乐|麻将|打牌|扑克|斗地主/.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : '要紧的事，照实际情况拿主意。',

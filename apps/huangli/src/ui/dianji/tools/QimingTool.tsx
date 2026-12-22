@@ -7,7 +7,7 @@ import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { ZhDate } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh } from '../toolKit';
+import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh } from '../toolKit';
 import { Answer, Basis, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { SetPick, inRange, qmTables } from '../Tools';
@@ -288,7 +288,7 @@ export default function QimingTool() {
   const stale = !!ran && JSON.stringify(ran.form) !== JSON.stringify(f2);
   let res: ReactNode = null;
   let live = '';
-  if (data === 'net') res = <p className="alm-state is-error" role="alert">{tidy("起名用的字表没取到：网络可能断了或太慢。连上网后再点一次「测算」。")}</p>;
+  if (data === 'net') res = <Fetching what="起名用的字表" busy={busy} net retry={() => void run()} />;
   else if (data && ran) {
     const rf = { ...ran.form, gender: sexOf(ran.form.gender) };
     const { py, pz, que, bazi } = ran;

@@ -130,16 +130,32 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
           <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
-            <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
+            <button type="submit" disabled={busy}>{busy ? '正在查…' : runLabel}</button>
             {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
-            {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
-            {busy && <span role="status">第一次要几秒，请稍候</span>}
+            <BusySay busy={!!busy} />
           </div>
         )}
       </form>
       {note && <p className="pro-why">{tidy(typeof note === 'string' ? tidy(note) : note)}</p>}
     </section>
   );
+}
+
+/** 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了。一直挂着（读屏才念得出后来的字），不忙时看不见；久了照实说慢。 */
+function BusySay({ busy }: { busy: boolean }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const t = setTimeout(() => setSlow(true), 10000);
+    return () => { clearTimeout(t); setSlow(false); };
+  }, [busy]);
+  return <span role="status" className={busy ? undefined : 'sr'}>{!busy ? '' : slow ? '网络有点慢，还在查，可以接着等' : '正在查，几秒就好'}</span>;
+}
+/** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
+export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
+  const [again, setAgain] = useState(false);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
 /**

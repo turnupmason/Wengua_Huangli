@@ -91,6 +91,7 @@ describe('小六壬答所问（r01-5、r06-7、r39-7、r25-2）', () => {
   });
   it('大事不催人马上做；靠运气的劝一句；骗局不起课', () => {
     for (const g of GONGS) for (const q of ['要不要和他分手', '要不要辞职', '该不该借钱给朋友']) expect(askTodo(g.name, q)).toEqual([expect.stringContaining('商量过再定')]);
+    expect(askTodo('大安', '会不会分手').join('')).not.toContain('再定');
     expect(askTodo('速喜', '要不要买彩票').join('')).toContain('别多花钱');
     expect(helpKind('网上这个兼职是不是骗子')).toBe('money');
   });
