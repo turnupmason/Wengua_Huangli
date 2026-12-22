@@ -10,7 +10,7 @@
 | 右上角 | 「登录」改成「我的」（`#/wode`），账号在那一页第一行；「设置」还在旁边 | `ui/App.tsx`、`ui/MineView.tsx`、`ui/mine.css` |
 | 家里的日子 | 从提醒页搬到「我的」；旧链接 `#/tixing?f=…` 会转过来 | `ui/MineView.tsx` |
 | 开通按钮 | 没试用过的写「免费试 7 天」，试过的写「开通会员」，都走 `joinLabel()` | `domain/products.ts` |
-| 按钮底色 | 朱色只给主要动作，统一用变量 `--zhu-bg` | `redesign.css` |
+| 按钮底色 | 主要按钮是墨绿底浅字（深色模式反过来），统一用变量 `--zhu-bg`、`--on-zhu`；名字里有「zhu」，但不是朱红 | `app.css:15`、`app.css:28` |
 
 ## 二、新的页面和部件
 
