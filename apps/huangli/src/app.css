@@ -170,7 +170,7 @@ html[data-fs='3'] { font-size: 150%; }
 .today-date { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.5em; min-height: 46px; padding: 4px 14px; border-radius: 22px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 var(--fs-lg)/1.35 var(--sn); letter-spacing: 0.02em; cursor: pointer; text-align: center; }
 .today-date > span { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.5em; }
 @media (min-width: 360px) { .today-date span span { white-space: nowrap; } }
-.today-date:hover, .today-nav button:hover { border-color: var(--zhu); }
+@media (hover: hover) { .today-date:hover, .today-nav button:hover { border-color: var(--zhu); } }
 .today-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .today-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .today-ask { padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }

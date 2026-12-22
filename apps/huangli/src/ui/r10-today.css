@@ -40,7 +40,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
   .app .today-page .leaf-body > .leaf-gz ~ .leaf-extra:not(.leaf-day-say):has(+ .leaf-extra, + .leaf-tags) { grid-column: 2; margin: 0; line-height: 1.4; }
 }
 .app .leaf .leaf-extra a { display: inline-block; padding: 4px 0; color: inherit; text-decoration: none; }
-.app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .app .leaf .leaf-day-say, .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
 .app .leaf .leaf-below { padding-block: 10px; }
 .app .leaf .leaf-below:empty { display: none; }
