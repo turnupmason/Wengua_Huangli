@@ -9,7 +9,7 @@
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, REFUND_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -176,7 +176,7 @@ const COUNTRIES = [
 
 /** 退款一行（D-0023 第 30 点）。 */
 const Refund = () => (
-  <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
+  <p className="acct-fine">{tidy([`${isNative() ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
 function BillingHelp() {

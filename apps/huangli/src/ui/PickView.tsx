@@ -73,6 +73,8 @@ export interface PickRoute {
   noWengGu?: boolean;
   noFumu?: boolean;
   weekend?: boolean;
+  /** 从官网「领证」进来：按只是去领证列工作日，不写回网址（记在本机）。 */
+  cert?: boolean;
   /** 仅用于返回选日历史，不写进分享地址。 */
   restoreFocus?: boolean;
   /** 只在快速月历交给正式月历时接续，不改变当前选日和历史。 */
@@ -529,7 +531,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第十轮：考试面试、签约、领证要对方上班
   const officeDay = (d: string): boolean => isOfficeDay(d, hol(d));
   // 第十轮 p13-1、p13-2：婚嫁页点「只是领证」（或从搜「领证」进来）只列工作日，不说接亲、拜堂
-  const [lz, setLz0] = useState(() => readLocal<boolean>('huangli.lingzheng') === true);
+  const [lz, setLz0] = useState(() => initial.cert || readLocal<boolean>('huangli.lingzheng') === true);
   const setLz = (v: boolean) => { setLz0(v); writeLocal('huangli.lingzheng', v || null); if (v) setWkOnly(false); /* 第十轮复测 p13-N3：和「只看周末」只能选一个 */ };
   const cert = event === 'jiaqu' && lz;
   // 第十轮复测 p13-N1、p24-N1：免费预告、往后最近、全年天数都由服务器按同一条只数工作日
@@ -2256,7 +2258,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {cert && hol(selected)?.work && <p className="alm-src alm-tip">{tidy('这天是周末调休上班，各地民政局不一定开，先打电话问一声。') /* r14-5 */}</p>}
             {todaySay && <p className="pick-outside">{tidy(`今天（${Number(todayStr.slice(8))}日）${evL}：${todaySay}。`)}<button type="button" className="dj-inline" onClick={() => showDay(todayStr)}>看今天<span className="go" aria-hidden="true"> ›</span></button></p> /* r02-2 */}
             {detailClock && <p className="alm-src">{tidy([marking && entitlement === 'free' && !previewTier && !selEarly && <b>通用宜忌；</b>, "时辰按", detailClock /* 走查 2026-12-20：不用「 · 」拼标签 */])}</p>}
-            <AlmanacLeaf wayOut={leafNext} needCouple={event === 'jiaqu' && !couple} date={selected} eventLookup={selEarly ? undefined : eventLookup()} judged={selEarly ? null : selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={selEarly || li ? 'all' : event} chongEv={selEarly && event !== 'all' ? event : undefined} evName={cert ? evL : undefined} member={member} free={entitlement === 'free'} freeWg={selEarly || event === 'qiuyi' ? undefined : teaserData?.best?.date === selected ? teaserData.best.wg : freeDayWg} freeTier={selEarly ? undefined : previewTier} freeNone={previewTier === freeDayTier && !!freeDayRow?.none} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : placeName ? (NO_SHAN.has(event as EventId) && placeZhu ? { ...placeZhu, shan: undefined } : placeZhu) : undefined /* fix15 T12（k21）：按某一处另算不随这页的事换主事人（安床页原来按丈夫、搬家页按妻子，同一天宜栏两样） */ /* 第二次回归新发现 6：「按我家另算」和今日页同一来源（zhuFor(我家)），不再只按为谁办的那一个人、不再去掉房子朝向 */} yiTier={yiTier} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : foreignCouple ? [] : undefined} foldYiji={zang} jiaWord={jiaWord} leads={leads} onJia={() => { const d = document.querySelector<HTMLDetailsElement>('details.alm-jia'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} />
+            <AlmanacLeaf wayOut={leafNext} needCouple={event === 'jiaqu' && !couple} date={selected} eventLookup={selEarly ? undefined : eventLookup()} judged={selEarly ? null : selJudged} hol={hol(selected) ? holMod!.holidayLine(hol(selected)!, holRegion as HolidayRegion) : undefined} event={selEarly || li ? 'all' : event} chongEv={selEarly && event !== 'all' ? event : undefined} evName={cert ? evL : undefined} member={member} free={entitlement === 'free'} freeWg={selEarly || event === 'qiuyi' ? undefined : teaserData?.best?.date === selected ? teaserData.best.wg : freeDayWg} freeTier={selEarly ? undefined : previewTier} freeNone={previewTier === freeDayTier && !!freeDayRow?.none} freeOnly={freeDayRow?.only} zhu={event === 'jiaqu' || zang || kidGz || (event === 'dinghun' && couple && !ownCouple) ? null : placeName ? (NO_SHAN.has(event as EventId) && placeZhu ? { ...placeZhu, shan: undefined } : placeZhu) : undefined /* fix15 T12（k21）：按某一处另算不随这页的事换主事人（安床页原来按丈夫、搬家页按妻子，同一天宜栏两样） */ /* 第二次回归新发现 6：「按我家另算」和今日页同一来源（zhuFor(我家)），不再只按为谁办的那一个人、不再去掉房子朝向 */} yiTier={yiTier} placeName={placeName} owners={owners} only={FOR_WHO.has(event) && whoAsk && !kid ? [adultNames[whoIdx === -2 ? 1 : 0]] : foreignCouple ? [] : undefined} foldYiji={zang} jiaWord={jiaWord} leads={leads} onJia={() => { const d = document.querySelector<HTMLDetailsElement>('details.alm-jia'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }} />
             {/* 第五轮 F-67：搬家当天要安床的，直接去看安床 */}
             {bedLink && <p className="alm-src alm-tip">{/* 复审 g2-23：不再裸放在两张卡之间 */}{tidy([bedLink, tidy('；入宅、安床想一起排，可以在「日课单」做入宅日课。')])}</p>}
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}

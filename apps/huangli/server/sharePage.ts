@@ -12,7 +12,7 @@ import { leafAnswer, oftenOf } from './almanac';
 import { gengxinPage } from './gengxin';
 import { esc, md, wk } from './zeri';
 import { qingDay } from '../src/domain/decisive';
-import { nearestGood, pickMonth, topicOf } from './zeriMonth';
+import { nearestGood } from './zeriMonth';
 
 const APP = '/huangli/app/';
 const SITE = 'https://wengualabs.com';
@@ -65,9 +65,7 @@ function better(ev: EventId, date: string): string {
   return g ? `往后最近的好日子是${g.date.slice(0, 4) === date.slice(0, 4) ? '' : `${g.date.slice(0, 4)}年`}${md(g.date)}（${wk(g.date)}${qingDay(g) ? '，逢清明' : ''}）` : '点开看最近哪天好';
 }
 function pick(ev: EventId, date: string) {
-  const t = topicOf(ev, '');
-  const m = pickMonth(t, date.slice(0, 7), date);
-  const j = m.top ? m.best : nearestGood(t, date.slice(0, 7));
+  const j = nearestGood(ev, date);
   return j && /吉/.test(tierOf(j)) ? j : undefined;
 }
 
