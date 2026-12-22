@@ -5,7 +5,7 @@
  * 等级只取现有判定；标题里从不照抄网址里的字。
  */
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIAC, showLabel, tierOf, type Couple, type EventId, type ZongTier } from '../src/domain/almanacShared';
-import { chongZhi, dateLabel } from '../src/domain/calendarShare';
+import { chongZhi, dateLabel, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
 import { todayShare } from '../src/domain/todayShare';
 import { leafAnswer, oftenOf } from './almanac';
@@ -57,7 +57,7 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
   const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
   // 第十一轮 r38-1：免费打开的人看得到的才写（各书理由是会员的）
-  const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
+  const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) && goAnyway(ev) ? `${goAnyway(ev)}。点开看几点合适、要留意什么。` /* 日子定死的事，和复制文字第一行同一句，不催人改日子 */ : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
   return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}`, tier };
 }
 
