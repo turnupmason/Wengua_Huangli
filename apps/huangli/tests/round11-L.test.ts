@@ -11,7 +11,7 @@ const SRC = resolve(__dirname, '../src');
 const files = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; });
 const set = (k: string, v: unknown) => localStorage.setItem(k, JSON.stringify(v));
 const get = (k: string) => JSON.parse(localStorage.getItem(k) ?? 'null');
-const HOME: Jia = { name: '我家', birth: '1990-03-04', nvBirth: '1992-05-06', nanName: '甲先生', nvName: '乙女士', kids: [{ name: '大宝', birth: '2018-01-02' }, { name: '二宝', birth: '2021-03-04' }], elders: [{ name: '奶奶', year: 1945 }], shan: '子', pregnant: true, self: '女' } as unknown as Jia;
+const HOME: Jia = { name: '我家', birth: '1990-03-04', nvBirth: '1992-05-06', nanName: '甲先生', nvName: '乙女士', kids: [{ name: '大宝', birth: '2018-01-02' }, { name: '二宝', birth: '2021-03-04' }], partners: [{ name: '合伙人甲', year: 1988 }], elders: [{ name: '奶奶', year: 1945 }], shan: '子', pregnant: true, self: '女' } as unknown as Jia;
 function fill() {
   putStore({ cur: 0, sets: [HOME, { name: '爸妈家', birth: '1962-07-08' } as Jia] });
   set('huangli.picked.v1', { banjia: ['2027-01-03', '2027-02-05'], titou: '2027-01-04' });
