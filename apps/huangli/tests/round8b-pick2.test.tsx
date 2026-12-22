@@ -102,7 +102,8 @@ describe('share#6（T3.5、T3.7、z8）：月表小标、结论、合婚提示�
   it('合婚提示不说「只作提醒」', () => {
     const s = hunNoteOf('2027-03', { bride: '辰', groom: '寅' });
     expect(s).not.toContain('只作提醒');
-    expect(s).toContain('逢婚凶年、太岁冲的日子照样能办');
+    expect(s).toContain('逢宜缓、太岁冲的年份照样能办');
+    expect(s).not.toContain('婚凶年'); // D-0039：各页同一句「宜缓」
   });
 });
 

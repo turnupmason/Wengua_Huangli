@@ -64,10 +64,10 @@ describe('G1：做寿材的「寿命建破魁罡年」说白话', () => {
 describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 属虎、女 2000 属龙）', () => {
   const tables: HehunTables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') };
   const r = hehun({ y: 1998, m: 5, d: 20 }, { y: 2000, m: 8, d: 16 }, tables, 2026, '2026-12-18');
-  // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明合婚书说这年不宜、选日子照常定等级）
+  // 第九轮 T5（k11-B2）：婚凶年只提醒后，书上大利月不再跳到 2032，2027 年就有（注明这年新人宜缓）
   it('书上大利月不跳过婚凶年：2027 年就有', () => {
     expect(r.plan.bestAt[0].startsWith('2027')).toBe(true);
-    expect(r.plan.best[0]).toContain('合婚书说这一年不宜，选日子照常定等级');
+    expect(r.plan.best[0]).toContain('有老讲究说这年新人宜缓');
   });
   it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);

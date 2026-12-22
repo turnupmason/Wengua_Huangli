@@ -23,7 +23,8 @@ async function check(engine) {
     await chosen.waitFor();
     assert.equal(css, 0);
     // 账号按钮在「我的」页；从选日子就地打开（会员锁、开通按钮）走同一个事件
-    const open = () => p.evaluate(() => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: 'account' })));
+    // 日历画出来时 App 可能还没开始听（合成事件不像真点击会先跑完挂载），没打开就再发
+    const open = () => p.waitForFunction(() => document.querySelector('.acct') || (window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: 'account' })), null));
     const close = p.locator('.acct-x');
     const ready = p.waitForRequest(/\/AccountSheet-[\w-]+\.css$/);
     await open();
