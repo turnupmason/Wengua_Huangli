@@ -5,6 +5,7 @@ import { CROSS } from './one-voice/cross';
 import { FIRST, done, plan, report } from './one-voice/report';
 
 beforeAll(setup);
-afterAll(done);
+const rules = CROSS.filter((r) => !r.screen && !r.daily);
+afterAll(done(rules.length));
 // 全套分几份跑时，只有第一份跑这些
-it.runIf(FIRST).each(CROSS.filter((r) => !r.screen && !r.daily))('$id', async (r) => report(r, await r.run(plan)), 3_600_000);
+it.runIf(FIRST).each(rules)('$id', async (r) => report(r, await r.run(plan)), 3_600_000);

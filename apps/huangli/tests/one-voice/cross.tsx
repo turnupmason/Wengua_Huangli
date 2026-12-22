@@ -12,7 +12,9 @@ import { notices } from '../../src/domain/remind';
 import { TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
 import { cut, line, type Hit, type Root } from './rules';
 
-export interface Plan { days: string[]; months: string[]; full: boolean }
+/** cells：全套时这一块要翻的月历（哪个月、第几件事）；抽样时各规则自己挑。 */
+export interface Plan { days: string[]; cells: [string, number][]; full: boolean }
+const MONTHS = ['2026-12', '2027-01', '2027-02'];
 /** screen：要用到「点进某天」那一批页面的，和同屏规则放在一个文件里跑，页面只开一次。 */
 type Cross = Root & { screen?: true; /** 逐日的：全套时每一份都跑自己那几天 */ daily?: true; run: (p: Plan) => Promise<Hit[]> };
 const GOOD = /^(上吉|次吉)$/;
@@ -59,9 +61,10 @@ export function farOf(p: Page) {
 
 export const CROSS: Cross[] = [
   // ───── 等级 ─────
-  { id: '月历≠真值', daily: true, say: '月历格子、那天的卡片、常看格、宜忌栏的等级不是同一个判定', group: 'P/Q/T', samples: ['r01-2'], run: async ({ days, months, full }) => {
+  { id: '月历≠真值', daily: true, say: '月历格子、那天的卡片、常看格、宜忌栏的等级不是同一个判定', group: 'P/Q/T', samples: ['r01-2'], run: async ({ days, cells, full }) => {
     const out: Hit[] = [];
-    for (const [k, [ev]] of EVENTS.entries()) if (full || k % 4 === 0) for (const jia of full ? JW : [JW[k % 3]]) for (const m of full ? months : [months[k % months.length]]) {
+    for (const [m, k] of full ? cells : [0, 4, 8, 12, 16].map((x) => [MONTHS[x % 3], x] as const)) for (const jia of full ? JW : [JW[k % 3]]) {
+      const [ev] = EVENTS[k];
       const p = await monthPage(m, ev, jia, true);
       for (const c of p.el.querySelectorAll('.alm-cell')) {
         const d = c.getAttribute('data-date')!;
@@ -122,9 +125,10 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '免费最好≠会员最好', daily: true, say: '免费预告说的最好一天，和会员月历的头一名不同', group: 'P', samples: ['r21-13'], run: async ({ months, full }) => {
+  { id: '免费最好≠会员最好', daily: true, say: '免费预告说的最好一天，和会员月历的头一名不同', group: 'P', samples: ['r21-13'], run: async ({ cells, full }) => {
     const out: Hit[] = [];
-    for (const [k, [ev]] of EVENTS.entries()) if (full || k % 4 === 1) for (const jia of full ? JW : [JW[(k + 1) % 3]]) for (const m of full ? months : [months[(k + 1) % months.length]]) {
+    for (const [m, k] of full ? cells : [1, 5, 9, 13].map((x) => [MONTHS[(x + 1) % 3], x] as const)) for (const jia of full ? JW : [JW[(k + 1) % 3]]) {
+      const [ev] = EVENTS[k];
       const f = await monthPage(m, ev, jia, false);
       // 预告里点到名的每一天：「X月X日（周X）」下一句是「，次吉……」
       f.lines.forEach((l, i) => {
@@ -532,9 +536,9 @@ export const CROSS: Cross[] = [
     const out: Hit[] = [];
     for (const { d, ev } of [{ d: '2027-06-16', ev: 'jiaqu' as EventId }, ...(full ? dayScenes(days, true).filter((x) => x.jia === '没填' && x.member) : [])]) {
       const m = await dayPage(d, ev, '没填', true), f = await dayPage(d, ev, '没填', false);
-      const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^\d+月|「/.test(l.slice(0, 6)));
+      const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^\d+月|「/.test(l.slice(0, 6)) && !/^\D{0,4}\d+–\d+ 点/.test(l) /* 说某个时辰的不算 */);
       const key = why && /([^，。；：]{4,40})，?所以差一/.exec(why)?.[1];
-      if (key && !f.txt.includes(key.slice(0, 8))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
+      if (key && !f.txt.includes(key.slice(0, 8)) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
     }
     return out;
   } },

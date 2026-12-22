@@ -67,7 +67,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
   { id: '相对轻一点（凶）', say: '叫人挪到的那天自己也是凶', group: 'P/Q', samples: ['r29-1'],
     test: (p) => { const m = /(相对轻一点|相对好一点|相对好些|稍好)[^（。]{0,24}（[^）]*凶）/.exec(p.txt)?.[0]; return m ? [{ at: p.where, a: ['这一句', m.replace(/\n/g, '')], b: ['应当', '挪过去的那天至少是「平」；没有就直说「前后都差不多，照常去」'] }] : []; } },
   { id: '没有相冲×相刑', say: '「没有相冲、相克」下面又写「相刑」', group: 'Q', samples: ['r20-8'],
-    test: (p) => both(p, /^(· )?没有相冲、?相?克?/, /^(· )?(这天|这天和|和)[^时辰]{1,14}相(刑|害|破)/) },
+    test: (p) => both(p, /^(· )?没有相冲、?相?克?/, /^(· )?这天[^时辰]{1,14}相(刑|害|破)/ /* 「和你相刑」单起一行的是说某个时辰，不算 */) },
   { id: '不碍大事×诸事难成', say: '同一天又「诸事难成」又「不碍大事」', group: 'Q', samples: ['r17-4', 'r11-3'], on: ['day', 'month', 'zuoxiang'],
     test: (p) => {
       const i = Math.max(0, p.lines.findIndex((l) => /^对「/.test(l)));

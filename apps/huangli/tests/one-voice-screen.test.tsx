@@ -8,6 +8,7 @@ import { FIRST, FULL, done, plan, report } from './one-voice/report';
 
 let all: Scene[] = [];
 beforeAll(async () => { setup(); all = await scenes(plan, FULL, FIRST); }, 3_600_000);
-afterAll(done);
+const cross = CROSS.filter((r) => r.screen);
+afterAll(done(PAGE.length + cross.length));
 it.each(PAGE)('$id', (r) => report(r, all.filter((s) => !r.on || r.on.includes(s.kind)).flatMap((s) => r.test(s.p, s))));
-it.each(CROSS.filter((r) => r.screen))('$id', async (r) => report(r, await r.run(plan)), 3_600_000);
+it.each(cross)('$id', async (r) => report(r, await r.run(plan)), 3_600_000);
