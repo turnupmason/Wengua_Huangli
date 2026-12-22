@@ -93,7 +93,7 @@ describe('专项推算 · 家庭用户', () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ basis: { judged }, month: { days: [judged] } })));
     render(<Tools id="zuoxiang" trial />);
-    change(screen.getByLabelText(/房子大门朝向/), '午');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'zhuangxiu');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
@@ -105,13 +105,13 @@ describe('专项推算 · 家庭用户', () => {
     vi.stubGlobal('fetch', vi.fn(async (_url, init) =>
       Response.json(JSON.parse(init.body).kind === 'basis' ? { judged } : { days: [judged] })));
     render(<Tools id="zuoxiang" />);
-    change(screen.getByLabelText(/房子大门朝向/), '午');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'kaiye');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
     await screen.findByText(byText(/这个月都只是「平」/));
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
-    change(screen.getByLabelText(/房子大门朝向/), '子');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '子');
     submit();
     expect(document.querySelector('.dj-zx-days')).toBeNull();
   });

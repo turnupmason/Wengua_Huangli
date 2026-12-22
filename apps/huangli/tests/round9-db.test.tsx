@@ -70,7 +70,8 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(src('ui/TodayView.tsx')).toMatch(/考试面试的日子是定的，照常去考，点它挑时辰/) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');
-    expect(wc.indexOf('考试日子是学校定的，照常去考')).toBeLessThan(wc.indexOf('「选日子 › 考试面试」这天是'));
+    expect(wc).toContain('考试、面试的日子改不了，照常去就好');
+    expect(wc).not.toContain('「选日子 › 考试面试」这天是「'); // 第十轮 z7-N2：好兆头旁边不再摆「凶」
   });
 });
 

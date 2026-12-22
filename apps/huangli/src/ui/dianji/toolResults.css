@@ -222,6 +222,12 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
   .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
 }
+/* 第十轮 p22-7：先问在哪一边，答一句 */
+.dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
+.dj-ask-a > .dj-t2 { flex: none; }
+/* 第十轮 p17-10：几项都用「我家」那套八个方向按钮 */
+.app .dj-tool .dj-face { display: grid; gap: 8px; min-width: 0; }
+.app .dj-tool .dj-face > b { font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 /* 第十轮 p24-10：合婚表单男方、女方各一块 */
 .app .dj-tool .hh-who { display: grid; gap: 14px; min-width: 0; padding: 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--leaf); }
 .app .dj-tool .hh-who > h3 { margin: 0; font: 600 var(--fs-lg)/1.4 var(--hd); color: var(--mo); }
