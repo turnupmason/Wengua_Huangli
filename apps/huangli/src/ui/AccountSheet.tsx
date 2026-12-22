@@ -124,8 +124,8 @@ function Pitch() {
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
 const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
-/** 在哪取消续费，页面各处同一句。 */
-const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '右上角「我的」› 你的账号 ›「管理订阅」');
+/** 在哪取消续费，页面各处同一句。登录后右上角在手机上只剩头像，所以写「右上角进」。 */
+const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '「我的」（右上角进）账号里的「管理订阅」');
 const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE);
 /** 试用怎么收钱，照实说四句：先填付款方式、哪天起扣、在哪取消、退款怎么办（第十一轮 r28-4、r34-1、r34-2，D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
 const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
@@ -519,7 +519,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
           {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? '订阅按所选周期自动续费，可在订阅管理页取消。' : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
-          {tryDays <= 0 && <Refund note />}
+          {store.available && (!needsOffers || offers) && tryDays <= 0 && <Refund note />}
           <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
           <p className="acct-fine">{tidy(FREE_NOTE)}</p>
           {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
