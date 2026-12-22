@@ -39,9 +39,9 @@ describe('E-01～E-04 搜一件事', () => {
     const box = screen.getByRole('searchbox');
     fireEvent.change(box, { target: { value: '约会' } });
     await screen.findByLabelText('搜「约会」找到的事');
-    expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
+    expect(document.querySelector('.sr[role=status]')!.textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/);
     fireEvent.change(box, { target: { value: '搬家好日子' } });
-    expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
+    expect(document.querySelector('.sr[role=status]')!.textContent).toMatch(/^有 \d+ 件相近的/);
     expect(searchEvents('搬家好日子').none).not.toMatch(/^没有找到/);
   });
   it('E-03：原来搜不到的词都有去处（繁体同）', () => {

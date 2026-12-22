@@ -35,7 +35,8 @@ describe('B2-03 加拿大联邦法定假日（《加拿大劳工法》第 166 �
   });
   it('选日子、日课单的地区按钮与记住的值都认 ca', () => {
     expect(pickSource).toContain("['ca', '加拿大（联邦）']");
-    expect(src('ui/ProView.tsx')).toContain("'us', 'ca'].includes(s)");
+    expect(src('ui/ProView.tsx')).toContain('holidayDefault as holRegion'); // 地区由 services/holidayRegion.ts 一处认
+    expect(src('services/holidayRegion.ts')).toContain("'us', 'ca'].includes(");
   });
 });
 
@@ -63,7 +64,7 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     const s = dayShareLines(o);
     expect(s.heedCodes.split('.')).not.toContain('tb');
     expect(tierLine(o.judged, { jiaWord: '新人' })).not.toContain('太岁冲新娘');
-    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toContain('今年太岁冲新娘（属牛），已降一等');
+    expect(heedFromCodes('tb', { bride: '丑', groom: '亥' }, '次吉')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈']); // 第十轮 p11-N1：太岁冲、婚凶年合成一句缓的，旧链接同
   });
   it('m5：5/22 归忌只是闽台通书的嫁娶忌，落地页写「婚嫁不降级」（和全年列表同一说法）', () => {
     const o = opts('jiaqu', '2027-05-22', { bride: '辰', groom: '卯' });
@@ -73,8 +74,8 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
     expect(heedFromCodes('gm')).toEqual(['这天是忌远行回家的日子（归忌），婚嫁照常']); // 第八轮三 A5：不说「不降级」
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
-    expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月对新娘的父母稍有不利，已降一等', '今年是新娘（属马）的婚凶年，已降一等', '这天和新郎（属鼠）生肖相害，已降一等']);
-    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['今年太岁冲新娘（属牛）', '这个月对新郎稍有不利']);
+    expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月对新娘的父母稍有不利，已降一等', '这一年有老讲究说新人宜缓，讲究的先问长辈', '这天和新郎（属鼠）生肖相害，已降一等']);
+    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月对新郎稍有不利']);
   });
 });
 

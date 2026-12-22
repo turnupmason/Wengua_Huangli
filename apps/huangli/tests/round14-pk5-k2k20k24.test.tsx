@@ -129,8 +129,9 @@ describe('页面', () => {
     const r = await open('titai', '2026-12', JJ);
     await waitFor(() => expect(r.container.querySelector('.seals .is-best')).not.toBeNull(), { timeout: 15000 });
     const { tiers, seals } = sealsOk(r);
-    expect(seals).toContain('最近能用');
-    if (tiers.includes('上吉')) expect(seals).toContain('最吉');
+    // 第十轮复测 z9-N8：按远近排的只标一天，标出凭什么（离满月最近），不再另标「最吉」，和日课单一样
+    expect(tiers.length).toBeGreaterThan(0);
+    expect(seals.filter(Boolean)).toEqual(['离满月最近']);
     r.unmount();
   }, 60_000);
   it('K20 换资料：丧事（只填过世的人）按远近排，同样的规矩', async () => {

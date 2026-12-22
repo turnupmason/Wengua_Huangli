@@ -31,7 +31,7 @@ it('开业示例等待及失败时不拿通用吉日替代，重试后显示当�
   const { container } = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: '2027-01-23', bride: '', groom: '' }}
     entitlement="free" onRetryEntitlement={() => {}} onRoute={() => {}} />);
   const side = () => container.querySelector('.alm-side')!;
-  await waitFor(() => expect(side().textContent).toContain('正在查询开业开张'), { timeout: 8000 });
+  await waitFor(() => expect(side().textContent).toContain('正在查询开业开张'), { timeout: 20000 });
   expect(side().querySelector('.leaf-sum, .leaf-tags')).toBeNull();
   release();
   await waitFor(() => expect(side().textContent).toContain('暂时查不到开业开张'), { timeout: 8000 });
@@ -42,4 +42,4 @@ it('开业示例等待及失败时不拿通用吉日替代，重试后显示当�
   expect(side().querySelector('.leaf-sum')?.textContent).toContain('别的事：宜搬家入宅');
   expect(side().querySelector('.leaf-sum')?.textContent).not.toContain('吉利的一天');
   expect(side().querySelector('.leaf-tags')?.textContent).not.toContain('吉利');
-}, 30000);
+}, 60000); // 和别的测试一起跑时首屏分包加载慢

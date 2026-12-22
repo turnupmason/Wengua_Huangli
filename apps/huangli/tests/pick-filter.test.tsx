@@ -127,10 +127,10 @@ it('周末筛选的时段例外不带工作日', async () => {
   expect(node('.alm-calnote-nohour')?.textContent ?? '').not.toContain('1月5日');
 });
 
-it('剃胎头没有宝宝生日时，在首选日期旁说明未按生日筛选', async () => {
+it('剃胎头没有宝宝生日时，先问宝宝哪天出生，不先给日子', async () => {
   const { node } = setup('titai', null);
-  await waitFor(() => expect(node('.alm-calnote-best')).toBeTruthy(), { timeout: WAIT });
-  expect(node('.alm-calnote')?.textContent).toContain('还没填宝宝生日');
+  await waitFor(() => expect(node('.pick-kidask')?.textContent).toContain('宝宝哪天出生'), { timeout: WAIT }); // 第十轮：没填生日不点名哪天最好
+  expect(node('.alm-calnote-best')).toBeNull();
 });
 
 it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
@@ -187,7 +187,7 @@ it('官网开业示例为凶但通用忌栏未列出，仍解释专项结论', a
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
     .toMatch(/对「开业开张」来说：凶/), { timeout: WAIT });
   expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/下表只列|为准/); // 2026-12-17 第七批：第一句已说凶，不再绕
-  expect(node('.pick-wide-hint')?.textContent).toContain('右侧');
+  expect(node('.pick-wide-hint')).toBeNull(); // 第十轮 P 组撤了这行提示：右侧就在眼前
 }, 15000);
 
 it('方向键跨过闰日后，首次回车确认自动选中的日期，再次回车进入详情', async () => {
@@ -288,12 +288,12 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
 // 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
 it('落在不宜的那天：总评下面接本月能办的一天，点了就过去', async () => {
   const { node, current } = setup('banjia', '2026-12-23');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑：12月24日（周四） ›'), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑的一天：12月24日（周四） ›'), { timeout: WAIT });
   fireEvent.click(node('.leaf-wayout button')!);
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   await waitFor(() => expect(node('.leaf-wayout')).toBeNull()); // 能办的那天不再出这一行
 });
-it('免费用户落在不宜的那天，本月没有好日子的只指到月份', async () => {
+it('免费用户落在不宜的那天，本月没有好日子的指到预告里最近那一天（和预告同一天）', async () => {
   const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子在：2027年\d+月 ›$/), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子：2027年4月5日（周一） ›。这天是清明/), { timeout: WAIT });
 });

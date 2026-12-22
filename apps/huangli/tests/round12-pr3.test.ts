@@ -8,6 +8,7 @@ import { shichenOf } from '../server/shichen';
 import { afterLabel } from '../src/domain/hourSay';
 import { bjLocal, LATE_RE } from '../src/domain/almanacShared';
 import { plainCaution } from '../src/domain/plain';
+import { jiaojieOf } from '../src/domain/jiaojie';
 import { chongFamilyOf, dayHits, jieClient, jieText, newlywedChecked, noCandWhy, noUseHour, preJieHour, setJieShift, siZhu } from '../src/domain/pro';
 import { partnerLabel } from '../src/services/jia';
 import { heiBoth, heidaoFor } from '../src/ui/ProView';
@@ -52,7 +53,9 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
     expect(pro).toBe(pick);
     // 原断言：expect(pick).toContain('（当地 1月5日 6:10）')。第八轮 D3-3 起服务器已写「当地 6:10（北京时间 22:10）」，
     // 再注当地就成了括号套括号（第八轮二轮 pro#1，回归 K3-3）：括号里的北京时间不再注当地，当地钟点照样在句里
-    expect(pick).toContain('当地 6:10（北京时间 22:10）');
+    // 第十轮 P 组（7c896d2d）：交节只在交节那一行说，这一句不再重说；那一行仍注当地钟点
+    expect(pick).not.toContain('22:10');
+    expect(bjLocal(jiaojieOf('2027-01-05'), '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地 1月5日 6:10（北京时间 22:10）交小寒/);
     expect(pick).not.toContain('（当地 1月5日 6:10）');
     expect(pick).toContain('辰时');
   });

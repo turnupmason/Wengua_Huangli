@@ -81,15 +81,15 @@ describe('② 时辰一律带时段词（同一来源 hourSay）', () => {
     expect(runLabel(['辰', '巳'])).toBe('辰时、巳时（7–11 点，早上到上午）');
     expect(runLabel(['未', '申'])).toBe('未时、申时（13–17 点，下午）');
     expect(runLabel(['申'], '，已过')).toBe('申时（15–17 点，下午，已过）');
-    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申酉戌亥时（15–23 点，下午到夜里；戌时冲丈夫）']);
+    expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申时、酉时、戌时、亥时（15–23 点，下午到夜里；戌时冲丈夫）']); // 第十轮复测 p37-N1：时辰不连写
     expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);
   });
   it('今日首屏短写法与分享长写法：都是时辰在前；分享带时段词，首屏不比原来长', () => {
     const hs = [fix(H('辰', '大吉')), fix(H('巳', '大吉')), fix(H('未', '大吉'))];
-    expect(todayHoursShort(hs)).toBe('好时辰：辰巳未时（7–11、13–15 点，大吉）'); // 第九轮 iOS 终版：大吉也标 // 首屏短写：时辰在前、字数同原来「7–11、13–15 点（辰巳未时）」，时段词在展开处
+    expect(todayHoursShort(hs)).toBe('好时辰：辰时、巳时、未时（7–11、13–15 点，大吉）'); // 第十轮复测 p37-N1：时辰不连写 // 第九轮 iOS 终版：大吉也标 // 首屏短写：时辰在前、字数同原来「7–11、13–15 点（辰巳未时）」，时段词在展开处
     expect(todayHoursLine(hs)).toBe('好时辰：辰时（7–9 点，早上）、巳时（9–11 点，上午）、未时（13–15 点，下午）');
     expect(todayHoursShort([fix(H('巳', '吉'))])).toBe('好时辰：巳时（9–11 点，吉）');
-    expect(todayHoursShort([fix(H('辰', '吉')), fix(H('未', '吉'))])).toBe('好时辰：辰未时（7–9、13–15 点，吉）');
+    expect(todayHoursShort([fix(H('辰', '吉')), fix(H('未', '吉'))])).toBe('好时辰：辰时、未时（7–9、13–15 点，吉）');
   });
   it('日课单时辰同一说法；括号里再接说明不出「）（」', () => {
     expect(proHourLabel('巳', '09–11点')).toBe('巳时（9–11 点，上午）');
@@ -116,9 +116,9 @@ describe('② 交节时刻一律「22:10」', () => {
     const la = shichenOf('2027-01-05', undefined, undefined, undefined, -960).hours.flatMap((h) => h.notes).join();
     expect(la).toContain('在当地 6:10（北京时间 22:10）交小寒之前');
   });
-  it('首屏短写字数不比原来多（原「7–11、13–15 点（辰巳未时）」）', () => {
+  it('首屏短写只比原来多「时、」（第十轮复测 p37-N1 不连写；原「7–11、13–15 点（辰巳未时）」）', () => {
     const hs = [fix(H('辰', '大吉')), fix(H('巳', '大吉')), fix(H('未', '大吉'))];
-    expect(todayHoursShort(hs)!.length).toBe('好时辰：7–11、13–15 点（辰巳未时）'.length + '，大吉'.length); // 第九轮 iOS 终版：大吉也标（等级不再时有时无），只多这三个字；首屏 36 屏 WebKit 量过宜、忌仍在底栏上方
+    expect(todayHoursShort(hs)!.length).toBe('好时辰：7–11、13–15 点（辰时、巳时、未时）'.length + '，大吉'.length); // 第九轮 iOS 终版：大吉也标（等级不再时有时无），只多这三个字；首屏 36 屏 WebKit 量过宜、忌仍在底栏上方
   });
   it('海外写「当地 1月5日 6:10（北京时间 22:10）」；落地页短码 J2210 也是 22:10', () => {
     expect(bjLocal(jiaojieOf('2027-01-05'), '2027-01-05', 'America/Los_Angeles')).toMatch(/^当地 1月5日 6:10（北京时间 22:10）交小寒/);

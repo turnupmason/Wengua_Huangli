@@ -2,7 +2,7 @@
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
-import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
+import { mingSay, FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
@@ -289,7 +289,8 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   // 第八轮 T1.3（x7）：升降一句写短了（「这个月对新娘的父母稍有不利」），按同一写法比；「没有能用的时辰」一句也只说一次（S 批附带发现）
   // 第九轮 S3（x6-B2）：「按女方生肖，八月出嫁对新娘本人不利」和升降一句「这个月对新娘稍有不利」同一件；（w6-R5）星宿说过的「值日的虚宿，老说法不吉」不再说
   const lineN = line.replace(/这天又/g, '这天'); // 第九轮 S1：往亡在前时其余写「这天又……」，比对时还原
-  const said = (x: string) => !!line && (((m) => !!m && lineN.includes(`这个月对${m[1]}`))(/^按女方生肖，\S+?月出嫁对(新娘|公婆|新郎|新娘的父母)/.exec(x)) || ((m) => !!m && lineN.includes(`${m[1]}宿值日`))(/^值日的(\S)宿，老说法不吉$/.exec(x)) || lineN.includes(x) || say(lineN).includes(say(x)) || (/^另有 \d+ 条旧书讲究说这天不宜/.test(x) ? /还有几条旧讲究/.test(lineN) : /，(不宜|降一等)$/.test(x) ? ((y) => lineN.includes(y) || lineN.includes(hunShort(y)) || say(lineN).includes(say(y)))(x.replace(/，(不宜|降一等)$/, '')) : /^(这件事的时段里|交节当天)没有能用的时辰/.test(x) ? /没有能用的时辰/.test(line) : /^(《剋择讲义》|老通书说这天逢|这天有[日月]\S*食)/.test(x) /* 第二十轮 M1：已改成短白话 */ && (lineN.includes(x) || say(lineN).includes(say(x)) || ((ns) => !!ns && ns.every((n) => lineN.includes(n)))(x.match(/「[^」]+」/g)) /* 升降一句里几条连说成「又逢「天火日」」，按名目认 */)));
+  // 第十轮复测 z7-N3：升降一句已说「对男方的事业不太顺」的，「命正冲天官」是同一条
+  const said = (x: string) => !!line && (((m) => !!m && lineN.includes(m[0]))(/老书说这天对\S+?不太顺/.exec(mingSay(x))) || ((m) => !!m && lineN.includes(`这个月对${m[1]}`))(/^按女方生肖，\S+?月出嫁对(新娘|公婆|新郎|新娘的父母)/.exec(x)) || ((m) => !!m && lineN.includes(`${m[1]}宿值日`))(/^值日的(\S)宿，老说法不吉$/.exec(x)) || lineN.includes(x) || say(lineN).includes(say(x)) || (/^另有 \d+ 条旧书讲究说这天不宜/.test(x) ? /还有几条旧讲究/.test(lineN) : /，(不宜|降一等)$/.test(x) ? ((y) => lineN.includes(y) || lineN.includes(hunShort(y)) || say(lineN).includes(say(y)))(x.replace(/，(不宜|降一等)$/, '')) : /^(这件事的时段里|交节当天)没有能用的时辰/.test(x) ? /没有能用的时辰/.test(line) : /^(《剋择讲义》|老通书说这天逢|这天有[日月]\S*食)/.test(x) /* 第二十轮 M1：已改成短白话 */ && (lineN.includes(x) || say(lineN).includes(say(x)) || ((ns) => !!ns && ns.every((n) => lineN.includes(n)))(x.match(/「[^」]+」/g)) /* 升降一句里几条连说成「又逢「天火日」」，按名目认 */)));
   return [z?.summary, line, ...(z ? (ok ? z.good : z.bad).filter((x) => !said(x)) : []), ...yxj.filter((x) => !said(x))]
     .filter((x): x is string => !!x && !x.startsWith('排序参考'))
     .filter((x) => ok || !line || !/^值日的\S宿，老说法不吉$/.test(x)) // 第十轮 p12-6：页面「不利」没列、收在「另外几条」里的星宿，不拿来当分享的理由
@@ -588,8 +589,6 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第九轮 S3（x20-T1）：丧事给长辈看，理由只留几部书怎么说和升降一句
   const zang0 = o.grave || (!!o.ev && ZANG_EV.has(o.ev));
   const why0 = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3).map((x) => (o.books && o.judged.zonghe && x === plainVotes(o.judged.zonghe) ? o.books : x) /* 第十一轮：几部说宜、几部说忌，和页面同一个数（《剋择讲义》也算一部） */)];
-  // 升降一句已说「对男方的事业不太顺」的，「正冲新郎出生年的「天官」」是同一条，不说第二遍
-  if (why0.some((x) => /不太顺/.test(x))) { const i = why0.findIndex((x) => /^按老书推，这天[正偏]冲(新郎|新娘)出生年的「/.test(x)); if (i >= 0) why0.splice(i, 1); }
   const items = heedItems(o.judged, why0, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam })
     // 第十轮 p19-11：「当天有几种生年、岁数的亲属要回避」没说是哪几种，看了只会不安；分享不带（日课单、详情照说）。「并列两说」是底本考据，分享也不带
     .filter((x) => !/当天有几种生年|并列两说/.test(x.text));
