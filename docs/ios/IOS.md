@@ -104,3 +104,21 @@ Xcode 里：
 - 模拟器（iPhone 18 Pro，iOS 27）：编译通过；今日、选日子、登录页与网页版一致；登录页不显示 Google；点「通过 Apple 登录」已调到系统登录服务，因未签名返回 AKAuthenticationError -7026（缺权限），签名后再测。
 - 接口：App 页面来源是 `capacitor://localhost`，`wrangler.jsonc` 的 `ALLOWED_ORIGINS` 已含它，**合进主线、Worker 重新部署后才生效**；在那之前 App 里显示「黄历暂时连不上」。
 - 构建：`cd apps/huangli && npm run ios:sync`，再用 Xcode 打开 `ios/App/App.xcodeproj`，选团队 MQCLK7GGD2 签名。
+
+## 2026-12-22 · 桌面小组件与手机提醒（D-0038 第四节）
+
+| 项 | 位置 | 说明 |
+|---|---|---|
+| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 桌面小号、中号，锁屏长条、单行；不联网，只读 App 写好的文件 |
+| 数据 | `ios/App/App/WidgetData.swift` → App Group `group.com.wengualabs.huangli` 里的 `almanac.json` | App 每次打开、回到前台、定了日子都会重写；往后 35 天，约一周取一次 |
+| 提醒 | `src/domain/remind.ts` 排、`src/services/remind.ts` 发（`@capacitor/local-notifications`） | 全在本机；默认全关，打开第一个开关才问通知权限；最多排 60 条 |
+| 点开 | 小组件走 `huangli://today`；提醒带着要去的页 | |
+
+**上架前在 Apple 后台要做的（创始人）**：
+1. Certificates, Identifiers & Profiles › Identifiers › App Groups：新建 `group.com.wengualabs.huangli`。
+2. `com.wengualabs.huangli` 勾上 App Groups 并选这一组；新建 App ID `com.wengualabs.huangli.widget`，同样勾上。Xcode 里登录团队账号、保持自动签名时，这两步它会代做。
+3. App 与小组件的版本号（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`）要一起改，不一致传不上去。
+
+不需要推送证书（没有服务器推送）。隐私问卷不变：提醒和小组件都不把资料传出手机。
+
+自动检查：`.github/workflows/ios-widget.yml`（推到 `ios-widget/**` 分支）在模拟器里开提醒、等它弹出来、点开，再把小组件加到桌面，截图在 Artifacts。
