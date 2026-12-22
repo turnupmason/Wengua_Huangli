@@ -33,6 +33,7 @@ import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
 import { nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { lateHead, onlyHours } from '../src/domain/rank';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
 export interface Answer {
@@ -946,7 +947,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
   // 第五轮 F-01：这天交节以后才能用（或没有能用的时辰）的，免费那一句也写明；F-33：这天冲家里另一位的，写明冲谁
-  const late = top.length ? LATE_RE.exec(top[0].cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] : undefined;
+  const late = top.length ? lateHead(top[0].cautions) || onlyHours(top[0], event) || undefined : undefined; // 第十一轮 r20-6：不是交节日、只剩一两个时辰的，免费也说
   const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
   const nv = zhu?.nv?.[1];
   const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
@@ -984,7 +985,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
  * 和选日子同一个判定（judgedOf，含交节封顶、我家、新人），不另写一份规则。免费（今日页本来免费）；只给等级，不给理由。
  * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
  */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz): { days: { date: string; tiers: { tier: ZongTier; none?: true; wg?: string; tzDiff?: { bj: ZongTier; hours: string } }[] }[] } {
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; wg?: string; tzDiff?: { bj: ZongTier; hours: string } }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
@@ -992,7 +993,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}) };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}) };
       }),
     })),
   };
