@@ -11,7 +11,7 @@ import { calendarOf, feedAnswer } from '../server/ical';
 const memo = new Map<string, AlmanacLeafData>();
 const leafFor = (d: string) => memo.get(d) ?? (memo.set(d, leafAnswer(d)), memo.get(d)!);
 const days = digestOf('2026-12-22', 35, undefined, leafFor);
-const src = { days, picked: [{ name: '搬家', hash: '#/pick?e=banjia&m=2027-01&d=2027-01-08', date: '2027-01-08' }], births: [], gods: [] };
+const src = { days, picked: [{ name: '搬家', hash: '#/pick?e=banjia&m=2027-01&d=2027-01-08', date: '2027-01-08' }] };
 describe('提醒怎么排（D-0038 第四节）', () => {
   it('默认全关，一条都没有', () => expect(notices({}, '2026-12-22T09:00', src)).toEqual([]));
   it('每天一条，已过的时刻不排；定好的日子当天只有那一条', () => {
@@ -31,7 +31,7 @@ describe('提醒怎么排（D-0038 第四节）', () => {
   it('初一十五前一晚；不超过苹果的上限', () => {
     const xs = notices({ daily: '07:30', moon: true, picked: true }, '2026-12-22T00:00', src);
     expect(xs.filter((x) => /^明天是/.test(x.title)).map((x) => x.at)).toEqual(['2026-12-22T20:00', '2027-01-07T20:00', '2027-01-21T20:00']);
-    expect(notices({ daily: '07:30', moon: true, birth: true }, '2026-12-22T00:00', { ...src, births: Array.from({ length: 40 }, (_, i) => ({ name: `甲${i}`, date: '2027-03-01', lunar: '正月廿四' })) }).length).toBe(MAX_NOTICES);
+    expect(notices({ daily: '07:30', moon: true, birth: true }, '2026-12-22T00:00', { ...src, home: Array.from({ length: 40 }, (_, i) => ({ title: `甲${i}的农历生日`, date: '2027-03-01', tell: '2027-02-26', lunar: '正月廿四' })) }).length).toBe(MAX_NOTICES);
   });
 });
 describe('农历生日、神诞落在哪天', () => {

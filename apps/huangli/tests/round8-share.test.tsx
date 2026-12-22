@@ -22,7 +22,7 @@ import { priceText, approxBoth } from '../src/domain/products';
 import { shareFam, type Jia } from '../src/services/jia';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { TOOL_COUNT } from '../src/ui/AccountSheet';
-import { trialNote } from '../src/ui/dianji/Tools';
+import { trialNote } from '../src/domain/dianji';
 import { chongSay, partnerSay } from '../src/ui/common';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { whole } from './whole';
@@ -180,7 +180,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   it('S12 做七排期开头就说两天内能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
     localStorage.clear();
     expect(trialNote('zuoqi', false)).toContain('两天内随便改');
-    expect(trialNote('jiemeng', true, true)).toMatch(/^今天的已用，明天再来。/);
+    expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天的已用，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份

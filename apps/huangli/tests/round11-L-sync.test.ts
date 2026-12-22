@@ -6,6 +6,7 @@ import { idOf } from '../src/domain/keepList';
 import { putStore, loadStore, type Jia } from '../src/services/jia';
 import { readPicked } from '../src/services/picked';
 import { setTokenProvider } from '../src/services/api';
+import { setAnswer, setTicked, ticked, answerOf } from '../src/services/homeLine';
 import { readLocalItems } from '../src/services/keep';
 import { leave, leftByOther, loadState, peek, sync, turnOff, turnOn } from '../src/services/keepSync';
 
@@ -89,6 +90,16 @@ describe('两台设备', () => {
     use('B'); later(); pick('2027-01-03', '2027-04-01'); set('huangli.picked.info.v1', { 'banjia|2027-01-03': { n: '乙后起的' } });
     await settle(); use('A'); await settle();
     for (const p of ['A', 'B']) { use(p); await settle(); expect([p, days(), JSON.parse(localStorage.getItem('huangli.picked.info.v1')!)['banjia|2027-01-03'].n]).toEqual([p, ['2027-01-03', '2027-03-01', '2027-04-01'], '乙后起的']); }
+  });
+  it('准备的事打的勾、办完怎么答的，另一台也看得到', async () => {
+    const x = { name: '搬家', date: '2027-01-03' };
+    pick(x.date); await on(); use('B'); await on();
+    use('A'); later(); setTicked(x, ['水、电、燃气过户，网络移机']); setAnswer(x, 'ok'); await settle();
+    use('B'); await settle();
+    expect([ticked(x), answerOf(x)]).toEqual([['水、电、燃气过户，网络移机'], 'ok']);
+    later(); setTicked(x, []); await settle();
+    use('A'); await settle();
+    expect([ticked(x), answerOf(x)]).toEqual([[], 'ok']);
   });
   it('删掉的不冒回来：一台删了，另一台一直开着没改过，也跟着删', async () => {
     pick('2027-01-03', '2027-02-05'); await on(); use('B'); await on();

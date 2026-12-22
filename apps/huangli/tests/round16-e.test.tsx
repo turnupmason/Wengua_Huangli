@@ -8,14 +8,14 @@ import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { searchEvents } from '../src/domain/eventSearch';
 import { EventPicker } from '../src/ui/common';
-import { markToolTried, searchHints, toolTried } from '../src/domain/dianji';
+import { markToolTried, searchHints, toolTried, trialNote } from '../src/domain/dianji';
 import { termPattern, variantTable, dreamIndex } from '../server/knowledge';
 import { LOOSE, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
 import { oldSay } from './oldSay';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
-import Tools, { HUN_BEST, hehunWhen, spanOf, trialNote } from '../src/ui/dianji/Tools';
+import Tools, { HUN_BEST, hehunWhen, spanOf } from '../src/ui/dianji/Tools';
 import { nextGzDay } from '../src/ui/dianji/Markdown';
 import { PAY_NOTE } from '../src/domain/products';
 

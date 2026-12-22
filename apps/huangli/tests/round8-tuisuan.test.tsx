@@ -259,11 +259,11 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
     expect(t).toMatch(/prevDalu \? <span className="qm-dalu">；<\/span>/);
     expect(t).toMatch(/born\.length === 1 \? born\[0\]/);
   });
-  it('本命：破害刑太岁与今日页同一说法；两种相冲的日子各 60 天轮一次；以妻为主先填妻子', () => {
+  it('本命：破害刑太岁轻微不合；小心的日子说清每 12 天一次、这几天最重；以妻为主先填妻子', () => {
     const t = src('src/ui/dianji/tools/BenmingTool.tsx');
     expect(t).not.toMatch(/比犯太岁轻得多，不必在意/);
-    expect(t).toMatch(/整年多留意就好/);
-    expect(t).toMatch(/这两种相冲的日子各 60 天轮一次/);
+    expect(t).toMatch(/比本命年、冲太岁轻得多，照常过就好/); // 第十一轮 r15-5：改成「和太岁轻微不合」
+    expect(t).toMatch(/每 12 天有一天冲\$\{who\}的属相/); // 第十一轮 r24-7：原句读不懂
     expect(t).toMatch(/wifeLead\(jia\)/);
   });
   it('古书论日：大忌日写明《禽星易见》；适合做注明一部书的说法', () => {

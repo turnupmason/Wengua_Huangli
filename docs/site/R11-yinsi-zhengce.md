@@ -35,7 +35,7 @@
 
 清单里「我家」「日课单」两项不变，在它们后面加一项，并把「起名收藏」一项照旧：
 
-> 定好的日子和你给它起的叫法、家里的日子（家人的生日、忌日、纪念日）、提醒怎么设的、问过的事和当时的结果、解过的梦。
+> 定好的日子和你给它起的叫法、准备的事打的勾、办完怎么答的、家里的日子（家人的生日、忌日、纪念日）、提醒怎么设的、问过的事和当时的结果、解过的梦。
 
 末段后面加：
 
@@ -47,7 +47,7 @@
 >
 > 存的内容分两项，你可以分别勾选：
 >
-> - 第一项：「我家」（家里人的生日、出生时刻、出生地时区和称呼，孩子和长辈，房子等处所的名字和朝向）、定好的日子、家里的日子、提醒怎么设的、起名收藏。
+> - 第一项：「我家」（家里人的生日、出生时刻、出生地时区和称呼，孩子和长辈，房子等处所的名字和朝向）、定好的日子（连同准备的事打的勾、办完怎么答的）、家里的日子、提醒怎么设的、起名收藏。
 > - 第二项：问过的事和我的梦。
 >
 > 永远不存的：日课单和客户的资料（名字里带「客户」的那套「我家」也不存），过世的人的生日和坟的朝向，家里有没有孕妇，拜哪几位神，字号、深浅色这类设备设置，以及涉及看病、受伤、轻生的提问。
@@ -94,7 +94,7 @@ First paragraph:
 
 Add to the list:
 
-> Dates you have settled on and the names you gave them, family dates (birthdays, memorial days, anniversaries), your reminder settings, questions you have asked with their results, and dreams you have looked up.
+> Dates you have settled on and the names you gave them, the preparations you ticked off, how you said it went, family dates (birthdays, memorial days, anniversaries), your reminder settings, questions you have asked with their results, and dreams you have looked up.
 
 Add after the last paragraph:
 
@@ -106,7 +106,7 @@ Add after the last paragraph:
 >
 > There are two parts, which you choose separately:
 >
-> - Part one: My family (birth dates, birth times, birthplace time zones and how you call family members; children and elders; names and facing directions of your home and other places), dates you have settled on, family dates, reminder settings and saved baby names.
+> - Part one: My family (birth dates, birth times, birthplace time zones and how you call family members; children and elders; names and facing directions of your home and other places), dates you have settled on (with the preparations you ticked off and how you said it went), family dates, reminder settings and saved baby names.
 > - Part two: questions you have asked, and your dreams.
 >
 > We never store the following there: practitioner commissions and client details (including any “My family” set with 客户, “client”, in its name); a deceased person’s birth date and the grave’s facing direction; whether someone in the family is pregnant; which deities you follow; device settings such as text size and colours; and questions about illness, injury or self-harm.
@@ -146,8 +146,9 @@ App 里能随开关变的，都改成一处出：`apps/huangli/src/services/stay
 | `HehunTool.tsx` | 生日只在这台设备上计算，不发给服务器 | 已接：打开了的只说「合婚只在这台设备上算」 |
 | `QimingTool.tsx` 两处 | 只存在这台设备上；姓名和生日都不上传 | 已接 |
 | `XiaoliurenTool.tsx` | 写下来会记在这台设备上 | 已接 `own` |
-| D 组「我的梦」（`Tools.tsx`，分支 r11c-d） | 只存在这台设备上，回来看不算次数 | **待接**：`stays('own')` |
-| M 组「家里的日子」（`FamilyDays.tsx` 两处，分支 r11d-m） | 只存在这台设备上，记多少个都行 | **待接**：`stays('home')` |
+| 我的梦（`Tools.tsx`） | 只存在这台设备上，回来看不算次数 | 已接 `stays('own')`；解梦介绍里那半句去掉了 |
+| 家里的日子（`FamilyDays.tsx`） | 只存在这台设备上，记多少个都行 | 已接 `stays('home')`；另一处「存在你自己的这台设备上，每年替你换成公历」两种情形都对，不变 |
+| 今天对你（`ForMe.tsx`） | 生日只存在这台设备上，不上传 | 已接，后半句改成「这里不发给服务器」 |
 | `PickView.tsx` 过世的人的生日、坟 | 生日只存在这台设备上 | 不变：这两样不进账号 |
 | `eventSearch.ts` 只有这几天能办 | 只存在这台设备上 | 不变：不进账号 |
 | 介绍页 `site/huangli/index.html` 906 行 | 「我家」和日课单的完整资料保存在当前设备。 | 「我家」的完整资料默认只在当前设备；登录后可以自己打开「存到账号」存一份，随时能删。日课单只在当前设备。 |

@@ -21,6 +21,8 @@ function fill() {
   set('huangli.qiming.fav.v1', [{ name: '李安然', mark: '好', zis: [{ z: '安', wx: '土', yi: '平安', n: 6 }], ren: '1', di: '2', zong: '3', sancai: '吉', bu: '木' }]);
   set('huangli.asks', [{ q: '面试能过吗', date: '2026-12-20', time: '09:30', gong: '大安' }]);
   set('huangli.dreams', [{ q: '梦见下雨', date: '2026-12-21', head: '平常梦' }]);
+  set('huangli.after.v1', { '搬新家|2027-01-03': 'ok', '宝宝出生|2026-12-01': 'seen' });
+  set('huangli.prep.v1', { '搬家|2027-02-05': ['水、电、燃气过户，网络移机'] });
   set('huangli.wang', '2020-02-03');
   set('huangli.often', ['banjia']);
   set('huangli.pro.v1', { orders: [{ client: '客户甲' }] });
@@ -64,8 +66,9 @@ describe('一个文件带走，另一台拿回来', () => {
     expect(text).not.toMatch(/客户甲|access_token|"huangli\.fs"/);
     localStorage.clear();
     const f = readKeepFile(text)!;
-    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 3 个', '家里的日子 1 个', '提醒怎么设的', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '常看的几件事']);
+    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 3 个', '家里的日子 1 个', '提醒怎么设的', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '办完记下的', '要准备的事打的勾', '常看的几件事']);
     expect(takeBack(f).ok).toBe(true);
+    expect([get('huangli.after.v1'), get('huangli.prep.v1')]).toEqual([{ '搬新家|2027-01-03': 'ok', '宝宝出生|2026-12-01': 'seen' }, { '搬家|2027-02-05': ['水、电、燃气过户，网络移机'] }]);
     expect(readLocalItems()).toEqual(before);
     expect([get('huangli.wang'), get('huangli.often'), readPicked().titou]).toEqual(['2020-02-03', ['banjia'], ['2027-01-04']]);
     expect(loadStore().sets[0]).toMatchObject({ pregnant: true, self: '女' }); // 文件在自己手里，整套都带
@@ -136,6 +139,22 @@ describe('哪些能进账号', () => {
     expect([...readLocalItems('home').keys()].some((id) => /asks|dreams/.test(id))).toBe(false);
     // 自己存的文件里，替客户存的那套和它的日子都在
     expect(exportAll()).toMatch(/客户王[^]*titou/);
+  });
+  it('打的勾、办完怎么答的跟着自己定的那天进账号；日课单定下的、宝宝出生没出生的不进', () => {
+    fill();
+    set('huangli.kept.v1', { 'pro:1': [{ name: '搬家', date: '2027-03-06' }] });
+    set('huangli.prep.v1', { ...get('huangli.prep.v1'), '搬家|2027-03-06': ['约好搬家公司，问清几点到、要不要预约电梯'] });
+    const home = readLocalItems('home');
+    expect(home.get(idOf('picked', 'banjia', '2027-01-03'))).toEqual({ n: '搬新家', j: '我家', a: 'ok' });
+    expect(home.get(idOf('picked', 'banjia', '2027-02-05'))).toEqual({ p: ['水、电、燃气过户，网络移机'] });
+    expect(JSON.stringify([...home])).not.toMatch(/2027-03-06|宝宝出生|预约电梯/);
+    // 另一台合进来，勾和答的都在；别处把勾去掉了，这台也去掉
+    localStorage.clear();
+    expect(writeLocalItems(home)).toEqual([]);
+    expect(readLocalItems('home')).toEqual(home);
+    expect(get('huangli.after.v1')).toEqual({ '搬新家|2027-01-03': 'ok' });
+    writeLocalItems(new Map([[idOf('picked', 'banjia', '2027-02-05'), {}]]));
+    expect(readLocalItems('home').get(idOf('picked', 'banjia', '2027-02-05'))).toEqual({});
   });
   it('改一条不碰别的：别处删了一个日子、改了一个孩子，这台只有自己的字段照旧', () => {
     fill();

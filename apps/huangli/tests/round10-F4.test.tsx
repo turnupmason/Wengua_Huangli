@@ -10,7 +10,7 @@ import { lastShan } from '../src/ui/dianji/toolKit';
 import { zaoDay } from '../src/ui/dianji/tools/AnzaoTool';
 import { nextOk } from '../src/ui/dianji/tools/XiufangTool';
 import { okDays } from '../src/ui/dianji/tools/WenchangTool';
-import { addAsk, readAsks } from '../src/ui/dianji/tools/XiaoliurenTool';
+import { addAsk, readAsks } from '../src/domain/asks';
 
 const leaf: Record<string, unknown> = {
   '2027-03-01': { ji: ['诸事不宜'], tiers: { kaoshi: '上吉', ruxue: '上吉' } },

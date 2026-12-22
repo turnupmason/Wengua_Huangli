@@ -7,8 +7,10 @@
 import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
 import { ymd } from '../domain/almanacShared';
 import { helpKind } from '../domain/qiuzhu';
+import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
-import { readPicked } from './picked';
+import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
+import { comingDates, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remind';
 
 /**
@@ -24,10 +26,12 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
-  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.guansha.last': 'near', 'huangli.soon.v1': 'near',
+  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.guansha.last': 'near',
   'huangli.pro.v1': 'pro',
   'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.askremind.v1': 'device', 'huangli.dev-account': 'device',
-  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache', 'huangli.hour.v1': 'cache',
+  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache',
+  // 照家里的日子、定好的日子算出来的，换了设备会重算
+  'huangli.soon.v1': 'cache', 'huangli.hour.v1': 'cache',
   'huangli.ent.last': 'cache', 'huangli.after-sign-in': 'cache', 'huangli.keep.v1': 'cache',
 };
 export const kindOfKey = (k: string) => STORE_KEYS[k] ?? STORE_KEYS[Object.keys(STORE_KEYS).find((x) => x.endsWith('*') && k.startsWith(x.slice(0, -1))) ?? ''];
@@ -152,15 +156,20 @@ const jia: Kind = {
 };
 
 const PICKED = 'huangli.picked.v1', INFO = 'huangli.picked.info.v1';
+/** 打的勾、怎么答的，本机按「叫法|日期」记；跟着自己定的那一天走，日课单定下的不算。 */
+const called = () => new Map<string, Coming>(comingDates('').flatMap((x) => (x.event ? [[`${x.event}|${x.date}`, x] as const] : [])));
 const picked: Kind = {
   raw: [PICKED],
   read() {
     const info = json(INFO);
+    const day = called();
     const out: Vals = new Map();
     for (const [e, ds] of Object.entries(readPicked())) for (const d of ds ?? []) {
       const x = own(info) ? info[`${e}|${d}`] : undefined;
       const { n, j } = (own(x) ? x : {}) as { n?: string; j?: string };
-      out.set(idOf('picked', e, d), { ...(n ? { n } : {}), ...(j ? { j } : {}) });
+      const at = day.get(`${e}|${d}`);
+      const a = at && answerOf(at), p = at ? ticked(at) : [];
+      out.set(idOf('picked', e, d), { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(a ? { a } : {}), ...(p.length ? { p } : {}) });
     }
     return out;
   },
@@ -172,11 +181,19 @@ const picked: Kind = {
       const [e, d] = parseId(id)!.path, k = `${e}|${d}`;
       all[e] = [...new Set([...(all[e] ?? []).filter((x) => x !== d), ...(v === null ? [] : [d])])].sort();
       // t、s（定的时候的等级、按谁算的）各设备自己算，不传；叫法和按哪一套跟着走
-      if (v === null) delete info[k]; else if (info[k] || Object.keys(v as Row).length) info[k] = { ...(own(info[k]) ? info[k] : {}), n: undefined, j: undefined, ...(v as Row) };
+      const { n, j } = (v ?? {}) as Row;
+      if (v === null) delete info[k]; else if (info[k] || n || j) info[k] = { ...(own(info[k]) ? info[k] : {}), n, j };
     }
     const keep = Object.fromEntries(Object.entries(all).filter(([, ds]) => ds.length).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]));
     try { if (Object.keys(info).length || old) localStorage.setItem(INFO, JSON.stringify(info)); } catch { return false; }
-    return put(PICKED, keep, 'huangli:picked');
+    if (!put(PICKED, keep, 'huangli:picked')) return false;
+    const day = called();
+    return [...patch].every(([id, v]) => {
+      const at = v === null ? undefined : day.get(parseId(id)!.path.join('|'));
+      if (!at) return true;
+      const { a, p = [] } = v as { a?: Answer; p?: string[] };
+      return (answerOf(at) === a || setAnswer(at, a!)) && (JSON.stringify(ticked(at)) === JSON.stringify(p) || setTicked(at, p));
+    });
   },
 };
 
@@ -266,7 +283,7 @@ const day = (v: unknown) => typeof v === 'string' && DAY.test(v) && !Number.isNa
 const small = (v: unknown) => JSON.stringify(v)?.length <= 2000;
 /** 「叫法|日期」记着一句或几句的。 */
 const bag = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.values(v).every((x) => (Array.isArray(x) ? x : [x]).every((y) => typeof y === 'string' && y.length <= 200));
-/** 整个一项的，只进文件、不进账号（D-0041 没点名的不放宽）。本机已经有的不动。 */
+/** 整个一项的，只进文件、不进账号（D-0041 没点名的不放宽）。本机已经有的不动。打的勾、怎么答的，自己定的那几天已经跟着「定好的日子」走，这里带的是别处来的（做七、宝宝出生）。 */
 const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.wang': ['过世的人的生日', day],
   'huangli.fen': ['坟的朝向', (v) => sanitizeJia({ shan: v }) !== null],
@@ -286,7 +303,10 @@ export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some
 /** 这台设备上有什么，一行一样。给了 parts：只列这几样，加上从来不进账号的（登出要清掉时，说清会丢什么）。 */
 export function mineLines(parts?: Part[]): string[] {
   const items = [...readLocalItems()].filter(([id, v]) => !parts || parts.includes(partOf(id)!) || localOnly(id, v));
-  return [...describe(items), ...Object.keys(MORE).filter((k) => readMore(k) !== null).map((k) => MORE[k][0])];
+  // 打的勾、怎么答的，跟着定好的日子已经在账号里的，不算没存
+  const kept = new Set(parts?.includes('home') ? [...called().values()].map(dayKey) : []);
+  const has = (v: unknown) => v !== null && (!kept.size || !own(v) || !bag(v) || Object.entries(v).some(([k, x]) => !kept.has(k) && (x as string).length > 0));
+  return [...describe(items), ...Object.keys(MORE).filter((k) => has(readMore(k))).map((k) => MORE[k][0])];
 }
 export function exportAll(): string {
   const items = [...readLocalItems()].filter(([id]) => parseId(id)!.key !== 'jia');
@@ -333,8 +353,10 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
   const left = [...add].filter(([id]) => !now.has(id)).length;
   if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台已经放满'}）`);
   for (const [k, v] of f.more) {
-    if (localStorage.getItem(k) !== null && readMore(k) !== null) continue;
-    try { localStorage.setItem(k, JSON.stringify(v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
+    const mine = readMore(k);
+    const both = k.endsWith('.v1') && own(mine) ? { ...(v as Row), ...mine } : undefined; // 一条一条记的，添没有的
+    if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
+    try { localStorage.setItem(k, JSON.stringify(both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }
   window.dispatchEvent(new Event('storage'));
   return { ok, notes: notes.length ? notes : ['这些这台设备上都有了，没有重复加'] };

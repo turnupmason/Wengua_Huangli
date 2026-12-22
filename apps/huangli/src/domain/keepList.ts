@@ -36,8 +36,12 @@ const RULES: Record<string, Rule> = {
     f === undefined ? v === 1
       : id === undefined ? (JIA_FIELDS as readonly string[]).includes(f) && (text(v, 60) || typeof v === 'boolean')
         : id.length <= 40 && (f === 'kids' ? obj(v, ['name', 'birth', 'sex', 'time']) : f === 'elders' ? obj(v, ['name', 'year']) : f === 'places' && obj(v, ['name', 'shan', 'shop', 'newHome'], 60, { partner: ['name', 'year'] }))) },
-  /** [事, 日期]：n 叫法，j 按哪一套挑的。 */
-  picked: { part: 'home', ok: (p, v) => p.length === 2 && /^[a-z0-9]{2,20}$/i.test(p[0]) && DAY.test(p[1]) && obj(v, ['n', 'j'], 40) },
+  /** [事, 日期]：n 叫法，j 按哪一套挑的，a 办完怎么答的，p 要准备的事打了勾的几条。 */
+  picked: { part: 'home', ok: (p, v) => {
+    if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
+    const { p: ticks, ...rest } = v as { p?: unknown };
+    return obj(rest, ['n', 'j', 'a'], 40) && (ticks === undefined || (Array.isArray(ticks) && ticks.length <= 12 && ticks.every((x) => text(x, 60))));
+  } },
   /** [哪一种, 称呼, 月-日]：from 那一天的公历。 */
   family: { part: 'home', ok: (p, v) => p.length === 3 && /^[a-z]{2,8}$/.test(p[0]) && p[1].length <= 20 && /^\d{1,2}-\d{1,2}$/.test(p[2]) && obj(v, ['from'], 10) },
   /** [哪一项]；gods 是名字的单子。 */

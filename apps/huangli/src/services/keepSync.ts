@@ -298,7 +298,7 @@ export function startKeep() {
   // 没连上的，过一分钟再试
   const go = () => { last = Date.now(); void sync().then(() => { if (loadState()?.trouble === 'net') { window.clearTimeout(t); t = window.setTimeout(go, 60000); } }); };
   const soon = () => { window.clearTimeout(t); t = window.setTimeout(go, 3000); };
-  const keys = Object.values(KINDS).flatMap((k) => k.raw).concat('huangli.picked.info.v1');
+  const keys = Object.values(KINDS).flatMap((k) => k.raw).concat('huangli.picked.info.v1', 'huangli.after.v1', 'huangli.prep.v1');
   // 当场记下改动的时刻；晚几个钟头才连上网，也按改的时候算
   const look = () => {
     if (applying || !loadState() || !on(loadState()!).length) return;
@@ -309,7 +309,7 @@ export function startKeep() {
     stamp(s);
     if (Object.values(s.base).some((b) => b[2] === 1)) { saveState(s); soon(); }
   };
-  for (const e of ['huangli:jia', 'huangli:picked', 'huangli:family', 'huangli:remind', 'storage', 'pagehide']) window.addEventListener(e, look);
+  for (const e of ['huangli:jia', 'huangli:picked', 'huangli:family', 'huangli:after', 'huangli:remind', 'storage', 'pagehide']) window.addEventListener(e, look);
   window.setInterval(() => { if (!document.hidden) look(); }, 5000);
   window.addEventListener('online', go);
   window.addEventListener('huangli:auth-changed', go);

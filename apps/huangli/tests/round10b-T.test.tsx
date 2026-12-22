@@ -177,15 +177,15 @@ describe('起名', () => {
 });
 
 describe('带来带去', () => {
-  it('p01-N1 宿曜「业」日和今日页同一句', () => expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/SuyaoTool.tsx'), 'utf8')).toContain("${daySay('业', () => false)"));
+  it('p01-N1 宿曜「业」日和今日页同一句', () => expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/SuyaoTool.tsx'), 'utf8')).toContain("daySay('业', () => false)")); // 第十一轮 r02-1：今天那一行直接用今日页同一个 daySay，一周表里「业」也是它
   it('p01-N3 今日页带日子过来，直接出那天的结果；论日同理不用再点', async () => {
     location.hash = '#/tuisuan/shendan?d=2027-02-20';
     render(<Tools id="shendan" trial />);
     await waitFor(() => expect(document.querySelector('.dj-ans')?.textContent).toMatch(/2月20日/), { timeout: 10000 });
   }, 15000);
-  it('p02-N3 p20-N1 论日、神诞当天随便换；解梦、小六壬、眼跳一天一次', () => {
+  it('p02-N3 p20-N1 论日、神诞当天随便换；小六壬一天一次；解梦三个、眼跳当天随便改（D-0039、第十一轮 r01-1）', () => {
     for (const id of TRIAL_TOOLS) markToolTried(id, 'a');
-    expect([...TRIAL_TOOLS].filter(toolTried).sort()).toEqual(['jiemeng', 'xiaoliuren', 'zhanyan']);
+    expect([...TRIAL_TOOLS].filter(toolTried).sort()).toEqual(['xiaoliuren']);
   });
   it('p17-10 填过的生日别处带上，大人小孩分开记，换账号清掉', () => {
     noteBirth({ birth: '1990-05-01', sex: '女' });

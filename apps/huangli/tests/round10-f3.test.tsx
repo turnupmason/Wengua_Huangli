@@ -142,6 +142,6 @@ describe('典籍', () => {
 it('在天上飞又掉下来：好话只说是老书的，不和头一句打架', () => {
   const r = look('在天上飞，然后掉下来');
   expect(r.head).toBe('多半是心里没底');
-  expect(r.good).toBe('老书算好兆头；心里不踏实，先照上面说的看');
+  expect(r.good).not.toMatch(/好兆头|老书说好/); // 第十一轮 p21-N8：老书说好的是「上天」，没说到掉下来，不拿来说这个梦好
   expect(r.tone).not.toBe('吉');
 });

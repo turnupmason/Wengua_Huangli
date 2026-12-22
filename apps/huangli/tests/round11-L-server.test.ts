@@ -79,7 +79,7 @@ describe('收什么', () => {
     const good = pick('2027-01-03');
     const bad: Record<string, unknown> = {
       [idOf('pro', 'x')]: { v: 1, t: T0 }, [idOf('jia', '我家', 'pregnant')]: { v: true, t: T0 }, [idOf('jia', '我家', 'self')]: { v: '女', t: T0 }, [idOf('remind', 'gods')]: { v: ['观音诞'], t: T0 }, [idOf('__proto__', 'x')]: { v: 1, t: T0 }, [idOf('constructor', 'x')]: { v: 1, t: T0 },
-      [idOf('picked', 'banjia', '2027-1-3')]: { v: {}, t: T0 }, [idOf('picked', 'banjia', '2027-01-04')]: { v: { evil: 1 }, t: T0 }, [idOf('picked', 'banjia', '2027-01-05')]: { v: { n: 'x'.repeat(99) }, t: T0 },
+      [idOf('picked', 'banjia', '2027-1-3')]: { v: {}, t: T0 }, [idOf('picked', 'banjia', '2027-01-04')]: { v: { evil: 1 }, t: T0 }, [idOf('picked', 'banjia', '2027-01-05')]: { v: { n: 'x'.repeat(99) }, t: T0 }, [idOf('picked', 'banjia', '2027-01-09')]: { v: { p: ['x'.repeat(99)] }, t: T0 }, [idOf('picked', 'banjia', '2027-01-10')]: { v: { p: [{ evil: 1 }] }, t: T0 },
       [idOf('picked', 'banjia', '2027-01-06')]: { v: {}, t: 'now' }, [idOf('asks', '2026-12-22', '09:00', 'abc')]: { v: { q: '问' }, t: T0 }, junk: { v: 1, t: T0 }, ' ["picked","banjia","2027-01-07"]': { v: {}, t: T0 }, [idOf('picked', 'banjia', '2027-01-08')]: null,
     };
     const r = await s.ask('ann', 'POST', { v: 1, part: 'home', items: { ...bad, ...good } });

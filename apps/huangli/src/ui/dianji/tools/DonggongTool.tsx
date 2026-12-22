@@ -158,6 +158,12 @@ export default function DonggongTool() {
     : `${monSay(m0.monthNo - 1)}${m0.part ?? ''}到${monSay(m1.monthNo - 1)}${m1.part ?? ''}（${md(m0.from)}–${md(m1.to)}）`;
   return (
     <div className="dj-tool">
+      {/* 第十一轮 r20-5：先分清做的是哪一样，只装修的人不必填这张表 */}
+      <ul className="dj-list">
+        <li>{tidy(['只装修屋里（刷墙、换地板、换门窗、装修店面）：不用看这一页，', <a key="z" className="dj-inline" href={`#/pick?e=zhuangxiu&m=${now.date.slice(0, 7)}`}>去挑室内装修的日子</a>, '。'])}</li>
+        <li>{tidy(['打地基、挖土、砌墙、修院子：', <a key="t" className="dj-inline" href={`#/pick?e=dongtu&m=${now.date.slice(0, 7)}`}>去挑破土动工的日子</a>, '。'])}</li>
+        <li>{tidy('盖房、翻建、立柱上梁：在下面填，看哪年哪月合适。')}</li>
+      </ul>
       <Form
         title="房子朝向和当家人" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看年月"
@@ -254,9 +260,6 @@ export default function DonggongTool() {
                   !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，拿着单子请师傅看。' : count('好') + count('平') ? '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。' : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? ['标「稍差」的月份不算大忌，实在要用也可以；能等的，用「好」「平」的月份更稳。'] : []),
-                  tidy(['打地基、挖土、砌墙、修院子，看的是「破土动工」，', <a key="d" className="dj-inline" href={`#/pick?e=dongtu&m=${today.slice(0, 7)}`}>去挑破土动工的日子</a>, '。']), // 第十轮复测 p29-4 p29-N1：和选日子同一归法
-                  // 第九轮 T3（v12-B1）：只装修屋里不看这一页
-                  tidy(["只做室内装修（刷墙、换地板、换门窗，不破土、不立柱上梁）不用看这一页，", <a className="dj-inline" href={`#/pick?e=zhuangxiu&m=${today.slice(0, 7)}`}>去挑室内装修的日子</a>, "。"] /* 复审 g5-19：不写界面路径 */),
                 ]}
               />
               <section className="dg-cal" aria-label="三年每个月能不能动工">

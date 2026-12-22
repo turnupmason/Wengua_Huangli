@@ -198,7 +198,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
   // 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不再挂在讲「细节」「依据」的卡底下（免费时那张卡原来只有一个「复制文字」）
   const shareCard = (
     <>
-      {/* 第十轮复测 p06-N2、p07-N2：考试、出行、看病、签约的日子多是别人定的，凶日也能记下 */}{ev && date >= today && (FIXED_DAY.has(ev) || !/凶/.test((j ? tierOf(j) : previewTier) ?? '凶')) && <PickThis event={ev} date={date} label={evL} />}
+      {/* 第十轮复测 p06-N2、p07-N2：考试、出行、看病、签约的日子多是别人定的，凶日也能记下 */}{ev && date >= today && (FIXED_DAY.has(ev) || cert || !/凶/.test((j ? tierOf(j) : previewTier) ?? '凶')) && <PickThis event={ev} date={date} label={evL} />}
       <section className="alm-share-card" aria-label="分享这一天">{shareBtns}</section>
     </>
   );
