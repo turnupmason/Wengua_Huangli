@@ -41,3 +41,32 @@ describe('日子改不了的事，第一句只说照常去（D-0039；r06-2、r0
     expect(whichDay(ds, p, '2026-12-22')).toMatchObject({ kind: 'none', show: { date: '2026-12-28' } });
   });
 });
+
+describe('习俗定的日子，第一句照习俗办（r18-2、r18-6、r19-4）', () => {
+  it('尾牙、做牙、清明立碑：会员判语和免费撕页同一个名目；初一十五不重复；今日页也说', async () => {
+    const { jielingOf } = await import('../src/ui/common');
+    const { folkLead } = await import('../src/domain/plain');
+    const { dayFacts } = await import('../server/yuxiaji');
+    const { leafOf, folkNotes } = await import('../server/almanac');
+    for (const [ev, d, name] of [['jisi', '2027-01-23', '尾牙'], ['jisi', '2027-03-09', '头牙'], ['libei', '2027-04-05', '清明']] as const) {
+      const cautions = folkNotes(ev, dayFacts(d));
+      expect(cautions.filter((c) => c.startsWith(`这天是${name}：按节令`))).toHaveLength(1);
+      expect(jielingOf(ev, { cautions })).toBe(name);
+      expect(jielingOf(ev, null, leafOf(d))).toBe(name);
+    }
+    expect(jielingOf('libei', null, leafOf('2027-04-06'))).toBe('');
+    expect(folkLead('正月初八')).toContain('照常开');
+    expect(folkLead('腊月十六')).toContain('尾牙');
+    expect(folkLead('正月初九')).toBe('');
+  });
+});
+
+describe('《剋择讲义》那句说人话（r17-3、r17-4）', () => {
+  it('一个人既当主事人又当女主人：同一条只说一次；定等级的先说', async () => {
+    const { sameShu, downWhy } = await import('../src/domain/plain');
+    expect(sameShu(['属羊的你本命三杀日又相刑', '属羊的你的女主人本命三杀日又相刑'])).toEqual(['属羊的人本命三杀日又相刑']);
+    expect(sameShu(['属羊的你本命三杀', '属马的她本命三杀'])).toHaveLength(2);
+    const j = eventMonth('2026-12', 'anchuang', undefined, { gz: '辛未', nv: '辛未', one: '1', shan: '午' } as never).days.find((x) => x.date === '2026-12-26')!;
+    expect(downWhy(j.zonghe!, { ji: j.ji })).toMatch(/^老通书说这天逢「三杀」/);
+  });
+});
