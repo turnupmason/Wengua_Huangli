@@ -313,7 +313,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [snapOpen, setSnapOpen] = useState(true);
   const [wantJia, setWantJia] = useState(false);
   // 新人生肖记在本机：刷新、从底栏重进婚嫁都不丢（AI 用户 u3）
-  const saved = initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
+  const [saved] = useState(() => initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple'));
   const [jia, saveJia] = useJia();
   // 「我家」选了「准备结婚」：婚嫁直接用两人的生肖（第四轮 B-03），不用再点一次
   // D-0021 第 23 点（F-44）：只填了一方生日的也带过去，只按一方算
@@ -1496,7 +1496,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {/* 第六轮 L-12：手机上这件事的说明先折成一行，日历往上提（k13：说明能折起来）；桌面照旧展开 */}
         {/* 2026-12-16 小白通读：「这件事的说明（N 条）」并进这一个折叠，不再上下两行各说一遍（没有说明时 app.css 整块藏起） */}
-        <details className="alm-notes" open={(!PHONE && !shuoTop.length) || undefined}>
+        {event !== 'all' && <details className="alm-notes" open={(!PHONE && !shuoTop.length) || undefined}>
           <summary>{tidy(["关于「", eventLabel(event), "」，先看这几句"])}</summary>
           {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
           {/* 第八轮 X2-4（z2、z3）：「我家」没有店铺时不再说「推荐时辰没有按大门朝向排」（签租房、买车合同用不着店门）；开业照旧说一句怎么加店铺 */}
@@ -1525,7 +1525,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {event === 'jisi' && !zqFix && <p className="alm-src">{tidy(["给过世的人做七（头七到七七、百日、周年）的，日子按过世那天往后数，是定的，照常办；在", <a className="dj-inline" href="#/tuisuan/zuoqi">「推算 › 做七排期」</a>, "里算出日子，点进来那天会写明「照常办」，再帮你挑时辰。"])}</p> /* 第八轮 R11-6（w6） */}
           {(event === 'saomu' || event === 'jisi') && <p className="alm-src">清明、冬至、中元、除夕按节令{event === 'saomu' ? '上坟' : '祭祖'}的，照习俗当天办，不用挑日子；这里挑的是另外择日<span className="alm-nw">{event === 'saomu' ? '扫墓、修坟' : '拜祭'}的日子。</span></p>}
           {shuoShow.filter((r) => !taisuiDup(r, taisui) && !/后人附会/.test(r) /* 第十轮 p16-10：书上自己说靠不住的，不摆在「先看这几句」 */).map((r) => <p key={r} className="alm-src">{tidy(plainCaution(r))}</p>)}
-        </details>
+        </details>}
         {/* 第五轮 Q-26：订婚也按双方生肖算冲刑（D-0021），和婚嫁一样能直接选生肖 */}
         {COUPLE_EVENTS.has(event) && (
           <div className="alm-couple">

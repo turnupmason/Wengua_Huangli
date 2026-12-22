@@ -126,7 +126,9 @@
           if (cell) { cell.focus(); return; }
         }
         var arrow = book.querySelector(delta < 0 ? '.boot-prev' : '.boot-next');
-        (arrow.disabled ? book.querySelector('button:not(:disabled)') : arrow).focus({ preventScroll: true });
+        // 到达可选范围的尽头时让键盘继续选日，不把焦点移到反方向的翻月按钮。
+        if (arrow.disabled) book.querySelector('[data-day][tabindex="0"]').focus();
+        else arrow.focus({ preventScroll: true });
       }
       var prev = button('‹', fan ? '上個月' : '上个月', function () { turn(-1); });
       var next = button('›', fan ? '下個月' : '下个月', function () { turn(1); });

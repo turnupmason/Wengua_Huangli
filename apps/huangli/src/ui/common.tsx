@@ -8,7 +8,7 @@ import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, 
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
-import { KID_EVENTS, pickDefaults } from '../services/pickArgs';
+import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { YANKE_FEST, folkFixedOf } from '../domain/almanacShared';
@@ -130,10 +130,11 @@ export function useLeaf(date: string | null) {
 export function useOften(date: string, ids: EventId[], n = 8) {
   const [jia] = useJia();
   const today = ymd(new Date());
-  const items: OftenItem[] = ids.flatMap((e) => {
-    const a = pickDefaults(e, jia, today);
+  const defaults = ids.length ? pickDefaultsFor(jia, today) : null;
+  const items: OftenItem[] = defaults ? ids.flatMap((e) => {
+    const a = defaults(e);
     return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  });
+  }) : [];
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
   const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;

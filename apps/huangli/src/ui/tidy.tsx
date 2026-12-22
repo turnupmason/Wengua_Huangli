@@ -190,6 +190,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
 // 键仍是「切点:左四字右两字」，值为切点向左回退的字数。文案变动或未命中走原生分词。
 const boundaries = new Map<string, number>([
   // 普通月历及六个常用专题。两种浏览器对这些固定词界的分词结果一致。
+  ['4:假日：美国联', 1], ['4:日：加拿大联', 2],
   ['4:假日：中国大', 1], ['4:照常，一家团', 1], ['4:常（逢月忌、', 0],
   ['4:日不宜修盖屋', 0], ['4:婚等大事都不', 0], ['4:稍后再复制链', 1],
   ['4:选一件要办的', 0], ['5:每日宜忌也免费', 0], ['6:在找这个月的候选', 0],
@@ -230,6 +231,8 @@ function wordStart(toks: string[], i: number, cacheable: boolean): number {
   const from = Math.max(0, i - 4);
   const text = toks.slice(from, i + 2).join('');
   const at = toks.slice(from, i).join('').length;
+  // 日柱（如「午日」）是一个双字词元。十二地支下「修｜盖屋」都是词界。
+  if (at === 5 && /^[子丑寅卯辰巳午未申酉戌亥]日不宜修盖屋$/.test(text)) return i;
   const key = at + ':' + text;
   let offset = boundaries.get(key);
   if (offset === undefined) {

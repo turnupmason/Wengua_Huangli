@@ -10,9 +10,15 @@ async function intent(browser) {
   try {
     await p.addInitScript(() => {
       window.lookups = 0;
+      window.notices = 0;
       Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
       Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {
-        getRegistration: async () => { window.lookups++; return undefined; },
+        getRegistration() {
+          window.lookups++;
+          if (window.lookups === 1) return Promise.resolve(undefined);
+          if (window.lookups === 2) return new Promise(resolve => { window.finishOld = resolve; });
+          return Promise.resolve({ active: { postMessage() { window.notices++; } } });
+        },
       } });
     });
     await p.goto(new URL('../', base).href);
@@ -27,9 +33,17 @@ async function intent(browser) {
       const first = window.lookups;
       window.dispatchEvent(new Event('pageshow'));
       press();
-      return [first, window.lookups, document.querySelectorAll('link[href*="/app/assets/"]').length];
+      // 恢复前的查询挂起，恢复后必须重新查询。迟到的旧响应不能二次通知。
+      window.dispatchEvent(new Event('pageshow'));
+      press();
+      await Promise.resolve();
+      window.finishOld({ active: { postMessage() { window.notices++; } } });
+      await Promise.resolve();
+      press();
+      await Promise.resolve();
+      return [first, window.lookups, window.notices, document.querySelectorAll('link[href*="/app/assets/"]').length];
     });
-    assert.deepEqual(counts, [1, 2, 0]);
+    assert.deepEqual(counts, [1, 3, 1, 0]);
     console.log(browser.browserType().name(), '悬停与按下合并，后退重新检查，未预取应用文件');
   } finally { await p.close(); }
 }

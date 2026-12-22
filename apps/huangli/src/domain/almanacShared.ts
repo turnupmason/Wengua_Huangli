@@ -349,7 +349,8 @@ export function sameTimeNote(text: string, tz = deviceTz()): string {
   return text.replace(/(北京时间 ?\d{1,2}:\d{2}) ?(?!（)/g, `$1（${where}同一时间）`);
 }
 export function bjLocal(text: string, date: string, tz?: string): string {
-  if (!text) return text;
+  // 绝大多数宜忌没有交节时间，不必反复读取本机办事地。
+  if (!text || !text.includes('北京时间')) return text;
   // 第六轮回归 O-02：海外选了「办事地在国内，按北京时间排」的，不再注当地时间（services/api.ts whereCn）
   tz ??= chosenZone();
   if (tz === 'Asia/Shanghai') return text;
