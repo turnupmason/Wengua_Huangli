@@ -71,7 +71,9 @@ describe('U5：官网介绍页', () => {
     expect(page).toContain('.sample figcaption > span:first-child {');
   });
   it('示例卡不再「没有书说忌」又「三条老讲究说不宜」读着打架（ios17-4）', () => {
-    expect(page).toContain('另有三条民间老讲究（不是书上的宜忌，不改等级）说这天不宜搬家');
+    // 第十轮 p02-7、p06-13、p11-12、z7-N6：示例日换成 2027-04-17，没有说不宜的老讲究，整句不再需要
+    expect(page).toContain('说到搬家的三部书都说宜，没有书说忌，所以是上吉。');
+    expect(page).not.toMatch(/老讲究[^<]*说(这天)?不宜/);
   });
   it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
     expect(page).toContain('每项可免费试 1&nbsp;次（做七排期 2&nbsp;次）');

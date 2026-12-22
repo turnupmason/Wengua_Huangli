@@ -183,7 +183,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   });
   it('N-06 平板起三张卡并排（720 起是网格）', () => {
     const mq = site.slice(site.indexOf('@media (min-width: 720px)'), site.indexOf('@media (min-width: 1024px)'));
-    expect(mq).toMatch(/\.scenes \{ display: grid; grid-template-columns: repeat\(3/);
+    expect(mq).toMatch(/\.scenes \{ grid-auto-flow: row; grid-template-columns: repeat\(3/); // 第十轮 p15-12：手机起就是网格（横滑），三张卡分界线对齐
   });
   // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
   it('第 31 点：免费写「本月最好的一天；本月另有周末好日子的，也给最近的一个」', () => {
