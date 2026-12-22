@@ -143,7 +143,9 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
   }
   const head = nightHead(pick);
   const lv = !head ? `，${level}` : ''; // 第九轮 iOS 终版：大吉也标，首屏「吉／次吉」不再时有时无
-  return `${head ?? '好时辰：'}${pick.map((h) => `${h.zhi}时`).join('、') /* 第十轮复测 p37-N1：不连写成「未戌时」 */}（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
+  // 第十一轮 r08-1、r30-8：不宜出远门的日子，推荐的时辰盘上又标了「出门避」的，这里也写
+  const away = noFar && far.length ? `，${far.length < pick.length ? `${far.join('、')}时` : ''}出门避` : '';
+  return `${head ?? '好时辰：'}${pick.map((h) => `${h.zhi}时`).join('、') /* 第十轮复测 p37-N1：不连写成「未戌时」 */}（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${away || lv /* 首屏只放得下一样 */}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
 /** 今日页、分享的好时辰不分事情；搬家、结婚这些另有不合用的钟点（第十轮复测 p30-N3、v5-N6：照今日页约了早上 7 点搬家，搬家页说那个钟点不推荐）。 */
 export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那件事看';

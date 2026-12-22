@@ -12,7 +12,7 @@ import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
 import { mineDays, titleOf } from '../src/domain/digest';
 import { hourPlan } from '../src/domain/decisive';
-import { bestHours, farHour, isDayHour, jieTag } from '../src/domain/hourSay';
+import { bestHours, farAvoid } from '../src/domain/hourSay';
 import { bigBad, BIG_LABELS, isQuiet, leafSummary, tagSay } from '../src/domain/plain';
 import { todayShare } from '../src/domain/todayShare';
 import { zhuWire } from '../src/services/api';
@@ -171,14 +171,14 @@ describe('今日页（组件）', () => {
     expect(document.activeElement?.tagName).toBe('H1');
   }, 30000);
 
-  it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试写「照常考」，都不画「大凶」', async () => {
+  it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试单独一行「照常考」（第十一轮 r01-12），都不画「大凶」', async () => {
     const r = await page('2026-12-22', { free: true, jia: JIAS.只填宝宝, often: ['chuxing', 'titou', 'qiyue', 'kaoshi'] });
-    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(5); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
+    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(4); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
     const chips = [...r.container.querySelectorAll('.today-quick .is-often')].map((b) => b.textContent!);
     expect(chips[0]).toBe('满月1月8日');
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
-    expect(chips.join('|')).toMatch(/照常考/);
-    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|近期没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
+    expect(T(r, '.today-hero .today-often-tip')).toMatch(/考试：日子定了的照常考/);
+    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|半年内没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
     expect(T(r, '.today-page')).not.toMatch(/点它挑时辰/);
   }, 30000);
 
@@ -217,7 +217,7 @@ describe('今日页（组件）', () => {
   }, 30000);
 
   it('p07-6：盘上标吉、出远门要避开的，格子里有「出门避」；p28-N2：交节当天只圈跨交节的那一格', async () => {
-    const zhis = todayZiliao('2027-01-23').hours.filter((h) => isDayHour(h.zhi) && farHour(h) && /吉/.test(h.verdict) && !jieTag(h));
+    const zhis = farAvoid(todayZiliao('2027-01-23').hours); // 第十一轮 r27-2、r30-8：盘上和文字同一份名单，夜里的、「平」的也标
     const r = await page('2027-01-23', { now: '2026-12-22' });
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
     expect(r.container.querySelectorAll('.zl-now.is-far').length).toBe(zhis.length);

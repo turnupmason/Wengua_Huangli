@@ -81,7 +81,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .fang-mark { width: 1.25em; height: 1.25em; margin: 0 .1em 0 .25em; vertical-align: -.25em; fill: none; stroke: var(--mo-3); stroke-width: 1.5; }
 .app .fang-mark .is-to { fill: var(--zhu); stroke: none; }
 /* 时辰盘「出门避」（p07-6） */
-.app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; background: transparent; color: var(--xiong); font-size: min(var(--fs-xs), 3.2vw); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
+.app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; background: transparent; color: var(--xiong); font-size: var(--fs-xs); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
 /* 其余事项里的丧葬、农事、养殖（p03-6） */
 .app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
@@ -107,3 +107,13 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 }
 /* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
+/* 时辰盘：「现在」是大凶的，格里写一句平常事照常；要避开出门的「现在」那格两件事一起写（r03-7） */
+.app .zl-clock li .zl-ok { font: var(--fs-xs)/1.2 var(--sn); color: inherit; }
+.app .zl-clock li[data-lv='大凶'] .zl-ok { color: #f6efe3; }
+/* 日期旁的小三角、标签那行最右的「月历」（r36-3、r36-5） */
+.app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
+.app .leaf-tags .leaf-cal { position: relative; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
+.app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -11px -6px; }
+.leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+/* 小标签、宜忌里的字：点按范围撑大（r29-7） */
+.app .leaf-tags > button::after { inset: -11px -3px; }

@@ -127,14 +127,19 @@ export function useLeaf(date: string | null) {
  * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
  * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
  */
+/** 这几件事按「我家」该怎么问（为谁办、哪一对）；没选新人生肖的结婚没有结论，不问。 */
+export function oftenItems(jia: Jia, today: string, ids: EventId[]): OftenItem[] {
+  if (!ids.length) return [];
+  const defaults = pickDefaultsFor(jia, today);
+  return ids.flatMap((e) => {
+    const a = defaults(e);
+    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
+  });
+}
 export function useOften(date: string, ids: EventId[], n = 8) {
   const [jia] = useJia();
   const today = ymd(new Date());
-  const defaults = ids.length ? pickDefaultsFor(jia, today) : null;
-  const items: OftenItem[] = defaults ? ids.flatMap((e) => {
-    const a = defaults(e);
-    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  }) : [];
+  const items = oftenItems(jia, today, ids);
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
   const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;

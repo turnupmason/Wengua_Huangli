@@ -38,19 +38,19 @@ async function page(d: string, onPick: (e: string, d?: string) => void = () => {
 }
 
 describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
-  it('在日期卡里、宜忌前面，标题在格子上方，「查别的事」就在标题旁', async () => {
+  it('在日期卡里、宜忌正下面（第十一轮首屏版面：先看得到宜忌第一行），标题在格子上方，「查别的事」就在标题旁', async () => {
     const c = await page('2026-12-22');
     const hero = c.querySelector('.leaf .today-hero')!;
     const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(c.querySelector('.leaf-sum')!, hero)).toBe(true);
-    expect(before(hero, c.querySelector('.leaf-yiji')!)).toBe(true);
+    expect(before(c.querySelector('.leaf-yiji')!, hero)).toBe(true);
     expect(before(hero.querySelector('.today-often-head')!, hero.querySelector('.today-quick')!)).toBe(true);
     expect(hero.querySelector('.more')!.textContent).toContain('查别的事');
   });
   it('四件都不宜：不摆「大凶」，每件给最近能挑的日子，点了去那一天', async () => {
     const pick = vi.fn();
     const c = await page('2026-12-22', pick);
-    await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('今天都不合适，最近可挑'));
+    await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('今天都不合适，最近的一天' /* 第十一轮 r21-13 */));
     const cells = [...c.querySelectorAll<HTMLElement>('.today-hero .is-often')];
     expect(cells).toHaveLength(4);
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);

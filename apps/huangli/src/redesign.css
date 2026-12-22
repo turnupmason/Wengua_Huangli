@@ -765,7 +765,7 @@ html.preview-open { overflow: hidden; }
    和「次吉」（暗底绿框绿字）、「凶」（淡红底无框）仍一眼分得开 */
 @media screen and (prefers-color-scheme: dark) {
   .app .zl-clock li[data-lv='大吉'] { background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); border-color: var(--ji); }
-  .app .zl-clock li[data-lv='大凶'] { background: var(--leaf); border-color: var(--xiong); } /* 第十轮 p35-7：深色里原来混出灰褐，只留红边 */
+  .app .zl-clock li[data-lv='大凶'] { background: #74261f; border-color: #74261f; } /* 第十一轮 r04-9、r35-2：只有红边时比「凶」还轻；实心深红（不混色，第十轮 p35-7 说混出来发灰褐） */
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
 }
@@ -1231,7 +1231,6 @@ html.preview-open { overflow: hidden; }
 /* 复审 g2-37：宜栏中间的「丧事：」是分组小标题——小一级、浅色、上面留空，下面几项缩进，看得出管哪几项 */
 /* 今日、选日子的日签共用（p04-N3、p13-N6：原来只在今日页懒加载的样式里，直接打开选日子时是默认蓝字） */
 .app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
-.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; }
 .app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
 /* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
@@ -1257,7 +1256,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-wi
 @media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
-.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; }
+.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app .leaf .leaf-below { padding-block: 10px; }

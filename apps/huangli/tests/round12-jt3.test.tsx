@@ -9,6 +9,7 @@ import { exampleOf, leafSummary, smallBad, xzOwners, yiNone, yiOrder } from '../
 import { todayShareText } from '../src/domain/share';
 import { setWho, shareFam, zhuFor, type Jia } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
+import { fullSum } from './leafSum';
 import { TodayView } from '../src/ui/TodayView';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { noKao } from '../src/ui/common';
@@ -84,7 +85,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(T(r, '.leaf-sum')).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第九轮 D3（k10-T1）：说出是哪条
+        expect(fullSum(r)).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第十一轮 r01-9：整句点「为什么」看 // 第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }
@@ -99,7 +100,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
 describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的；今日与选日子同一句', () => {
   it('以妻子为主 2/5：今日总评、选日子「不论办什么事」举的每一项，按选日子默认按的人合看都是吉', async () => {
     const r = await today('2027-02-05', { jia: WIFE });
-    const s = sumOf(T(r, '.leaf-sum'));
+    const s = sumOf(fullSum(r)); // 第十一轮 r01-9：整句点「为什么」看
     expect(s).toMatch(/宜/);
     // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，总评先说「今天冲妻子，没有特别宜妻子办的事」，不再举宜的事
     if (/^今天冲妻子，没有特别宜妻子办的事/.test(s)) return;
@@ -120,7 +121,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     const cases: [Jia | undefined, string, EventId][] = [[undefined, '2027-02-05', 'qiuyi'], [AKAI, '2026-12-12', 'kaoshi'], [CLEAN, '2027-02-05', 'kaiye'], [{ name: '我们俩', engaged: true, birth: '1995-04-02', nvBirth: '1997-09-09' }, '2027-02-05', 'chuxing']];
     for (const [jia, d, ev] of cases) {
       const r = await today(d, { jia });
-      const s = sumOf(T(r, '.leaf-sum'));
+      const s = sumOf(fullSum(r)); // 第十一轮 r01-9：整句点「为什么」看
       for (const b of [...r.container.querySelectorAll('.leaf-yiji .is-yi li')]) {
         const t = b.querySelector('.leaf-yi-tier')?.textContent ?? '';
         if (/凶|平/.test(t)) expect(s).not.toContain(b.firstChild?.textContent ?? '@@');

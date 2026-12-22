@@ -75,9 +75,9 @@ describe('说法', () => {
 
 describe('版面', () => {
   const css = src('src/redesign.css');
-  it('今日首屏：改我家跟在段末、宜忌只有一句时并排、默认四格提示靠左', () => {
-    expect(css).toMatch(/\.leaf-chong-top button\.leaf-chong-edit \{ float: none;[^}]*display: inline;[^}]*line-height: 1;/);
-    expect(css).toContain('.app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }');
+  it('今日首屏：改我家紧跟那一句、没有宜的日子「宜」占一整行（第十一轮 r01-13）、默认四格提示靠左', () => {
+    expect(src('src/ui/r10-today.css')).toMatch(/\.leaf-chong-top button:is\(\.leaf-chong-more, \.leaf-chong-edit\) \{[^}]*display: inline/);
+    expect(css).not.toContain('.leaf-yiji:not(:has(ul)):has(> .is-yi .none)');
     expect(css).toContain("html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; }");
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {

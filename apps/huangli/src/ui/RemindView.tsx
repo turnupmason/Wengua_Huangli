@@ -12,6 +12,7 @@ import { apiBase, tzName } from '../services/api';
 import { kidDays, useJia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useComing, type Coming } from '../services/picked';
+import { PickChanges } from './PickedDays';
 import { myDigest } from '../services/digest';
 import { familyBirths, permission, planned, saveRemind, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
@@ -21,7 +22,8 @@ import { copyWords } from './dianji/toolShare';
 import { tidy } from './tidy';
 import './remind.css';
 
-const short = (d: string) => dateLabel(d).replace(/^\d{4}年/, '');
+/** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
+const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
 
 export function RemindView() {
   const today = nowClock().day;
@@ -35,16 +37,17 @@ export function RemindView() {
   const key = births.map((b) => b.join('')).join();
   useEffect(() => {
     let live = true;
-    import('../domain/lunarNext').then((m) => { if (live) { setBdays(m.lunarBirthdays(births, today)); setShen(m.SHEN.map(([n]) => n)); } }, () => {});
+    import('../domain/lunarNext').then((m) => { if (live) { setBdays(m.lunarBirthdays(births, today, 5)); setShen(m.SHEN.map(([n]) => n)); } }, () => {});
     return () => { live = false; };
   }, [key, today]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bdayLine = bdays.map((b) => `${b.name}：${short(b.date)}，农历${b.lunar}`);
+  const bdayLine = bdays.filter((b, i) => bdays.findIndex((x) => x.name === b.name) === i).map((b) => `${b.name}：${short(b.date)}，农历${b.lunar}`);
   return (
     <div className="remind-page">
       <h1>{hasNativeBridge() ? '提醒与小组件' : '提醒'}</h1>
+      <PickChanges />
       {hasNativeBridge()
         ? <AppRemind picks={picks} kidLine={kidLine} bdayLine={bdayLine} shen={shen} />
-        : <WebRemind picks={picks} kids={kids.map((k) => ({ title: k.name, date: k.date }))} kidLine={kidLine} shen={shen} bdays={bdays.map((b) => ({ title: `${b.name}农历生日`, date: b.date, note: `农历${b.lunar}` }))} bdayLine={bdayLine} />}
+        : <WebRemind picks={picks} kids={kids.map((k) => ({ title: k.name, date: k.date }))} kidLine={kidLine} shen={shen} bdays={bdays.map((b) => ({ title: `${b.name === '你' ? '我的' : b.name}农历生日`, date: b.date, note: `农历${b.lunar}` }))} bdayLine={bdayLine} />}
     </div>
   );
 }
@@ -89,19 +92,22 @@ function AppRemind({ picks, kidLine, bdayLine, shen }: { picks: Coming[]; kidLin
     if (on) { setPerm(await permission(true)); saveRemind(JSON.parse(localStorage.getItem('huangli.remind.v1') ?? '{}')); /* 刚允许通知，再排一次 */ }
   };
   const any = Object.keys(r).length > 0;
+  // 第十一轮 r07-8、r10-8：自己定了日子的，放最上面
+  const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
+    <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。')}</p>
+    <Picks xs={picks} />
+  </Row>;
   return (
     <>
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy('手机没允许通知，现在一条都发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>}
+      {picks.length > 0 && mine}
       <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天早上说一句">
         {r.daily && <label className="remind-time">{tidy('几点提醒')}<DateBox type="time" value={r.daily} onChange={(e) => e.target.value && void change({ daily: e.target.value }, false)} /></label>}
         <p className="remind-note">{tidy('今天宜什么、几点好；不好的日子说能照常做什么、最近哪天好。')}</p>
         {next && <blockquote className="remind-peek"><small>下一条会是这样</small>{tidy(next)}</blockquote>}
       </Row>
-      <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
-        <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。')}</p>
-        <Picks xs={picks} />
-      </Row>
+      {!picks.length && mine}
       <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
       </Row>
@@ -148,8 +154,14 @@ function WebRemind({ picks, kids, kidLine, shen, bdays, bdayLine }: { picks: Com
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制，请长按上面的地址自己复制。'); box.current?.select(); };
+  const mine = <section className="remind-card">
+    <h2>定好的日子</h2>
+    <Picks xs={picks} />
+    {picks.length > 0 && <CalendarButton name="定好的日子" days={() => picks.map((p) => ({ title: p.name, date: p.date }))} />}
+  </section>;
   return (
     <>
+      {picks.length > 0 && mine /* 第十一轮 r07-8、r10-8：自己定了日子的，放最上面 */}
       <section className="remind-card">
         <h2>订到手机日历里</h2>
         <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>
@@ -173,14 +185,11 @@ function WebRemind({ picks, kids, kidLine, shen, bdays, bdayLine }: { picks: Com
               <p role="status">{tidy(msg)}</p>
             </details>
             <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要到时响一下的，把它关掉。')}</p>
+            <p className="remind-note">{tidy('Google 日历的提醒要自己开：在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}
       </section>
-      <section className="remind-card">
-        <h2>定好的日子</h2>
-        <Picks xs={picks} />
-        {picks.length > 0 && <CalendarButton name="定好的日子" days={() => picks.map((p) => ({ title: p.name, date: p.date }))} />}
-      </section>
+      {!picks.length && mine}
       {kids.length > 0 && <section className="remind-card">
         <h2>宝宝满月、百日、周岁</h2>
         <Lines xs={kidLine} empty="" />
@@ -190,7 +199,7 @@ function WebRemind({ picks, kids, kidLine, shen, bdays, bdayLine }: { picks: Com
         <h2>家里人的农历生日</h2>
         <Lines xs={bdayLine} empty={NO_BIRTH} />
         {bdays.length > 0 && <CalendarButton name="农历生日" days={() => bdays} />}
-        {bdays.length > 0 && <p className="remind-note">{tidy('农历生日每年公历日子不同，这里存的是往后一年里的那天。')}</p>}
+        {bdays.length > 0 && <p className="remind-note">{tidy('农历生日每年公历日子不同，这里一次存好往后五年的。')}</p>}
       </section>
     </>
   );

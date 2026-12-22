@@ -14,6 +14,13 @@ export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
 export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
 /** 坐车、开车出远门要避开的时辰（截路、旬空；和 todayShare.ts farBad、选日子「出行」同一判法）。 */
 export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.startsWith('出门注意') || n.startsWith('嫁娶、上任、修造注意'));
+/**
+ * 「出门避」的名单只此一处（第十一轮 r08-1、r27-1、r27-2、r30-8：盘上、「出远门」那行、「也可以」各算一份，对不上）：
+ * 盘上的标、「出远门」一行、「最好」「也可以」的提醒、首屏那句都取它。标「凶」的、交节前的、冲主事人的（skip），盘上另有写法，不进名单。
+ */
+export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean }): string[] => hours.filter((h) => farHour(h) && !/凶/.test(h.verdict) && !jieTag(h) && !skip?.has(h.zhi)).map((h) => h.zhi);
+/** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
+export const farRowSay = (far: string[], abroad = false, must = false) => `${abroad ? '坐飞机、坐火车、开车' : '坐车、开车、坐高铁'}${must ? '的' : '出远门的，'}避开${far.length ? `${far.join('、')}时；标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
@@ -159,7 +166,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   // 回归 rg2 v13-T2、N9：推荐的时辰，时刑（只提醒不降等）有别的不利时不并进「所以差一点」（否则后面接「不碍事」，前后打架）；不推荐的照旧「……稍有相犯，所以差一点，介意的可避开」
   const bads = join2(((ps) => (rec && ps.length > 1 ? ps.filter((p) => p !== '和这天稍有相犯') : ps))(phrases(h.bad, BAD, name)));
   // 2026-12-18：「逢丈夫出生年的贵人」已说了，不再跟一句「有贵人」；回归 rg2 N9：「逢某某出生年的禄（主福气、财禄）」已说了，不再跟「主财禄」
-  const goods = join2(((ps) => ps.filter((p) => !(p === '有贵人' && ps.some((q) => q.includes('出生年的「贵人」'))) && !(p === '主财禄' && ps.some((q) => q.includes('出生年的「禄」')))))(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值')));
+  const goods = join2(((ps) => ps.filter((p) => !(p === '有贵人' && ps.some((q) => q.includes('出生年的「贵人」'))) && !(p === '主财禄' && ps.some((q) => q.includes('出生年的「禄」')))))(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值' && !(p === '利出门' && farHour(h)) /* 第十一轮 r27-13：要避开出门的时辰不说「利出门」 */)));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
   const dao = h.huang ? '黄道' : '黑道';
   let s: string;
@@ -194,7 +201,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   // 好时辰只对某些事要留意的，补半句（大事冲太岁、走陆路截路、嫁娶上任修造逢旬空）
   if (['大吉', '吉', '次吉'].includes(h.verdict)) {
     const also = [
-      h.notes.some((n) => n.startsWith('出门注意')) && '坐车、开车出远门的避开',
+      farHour(h) && '坐车、开车出远门的避开', // 截路、旬空都算，和盘上「出门避」同一份
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
     ].filter(Boolean);
     // 第六轮回归 C 新发现：相犯、相刑相破相害几条合成一句，「介意的可避开」只说一次

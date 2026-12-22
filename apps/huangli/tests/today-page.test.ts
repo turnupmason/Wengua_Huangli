@@ -39,8 +39,8 @@ describe('撕页标签与九星', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '平日：平治道路'] /* 复审：标签不用「 · 」 */); // 第九轮 D3（v3-B4）：「平平常常」配一排凶像结论
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '诸事不宜（虽是黄道日）', good: null });
-    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '黄道日，但逢破日', good: null });
+    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '诸事不宜', good: null } /* 第十一轮 r04-8、r36-8 */);
+    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '逢破日', good: null });
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日：吉利', good: true });
   });
   it('九星写成「立早（凶星）」配白话；煞贡说清是吉星', () => {
@@ -54,7 +54,7 @@ describe('时辰一句结论 hourSay', () => {
   it('2026-12-07：先一句「几点好不好」，再说原因；黄道判凶、黑道判大吉都点明原因（第三轮 C-16）', () => {
     expect(hourSay(hour('2026-12-07', '午'))).toBe('中午 11–13 点不宜，避开：虽是黄道，但和这个月相冲、碰上凶神。');
     expect(hourSay(hour('2026-12-07', '酉'))).toBe('傍晚 17–19 点不宜，避开：虽是黄道，但和这天相冲。');
-    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前按上个月算很好：虽是黑道，但有贵人当值，凶神都躲开；只是嫁娶、上任、修造的避开。'); // 第八轮 F20：交节前照写按上个月的好坏
+    expect(hourSay(hour('2026-12-07', '丑'))).toBe('交节前按上个月算很好：虽是黑道，但有贵人当值，凶神都躲开；只是坐车、开车出远门和嫁娶、上任、修造的都避开。' /* 第十一轮 r08-1：和「出门避」同一份名单 */); // 第八轮 F20：交节前照写按上个月的好坏
     // 1.23.0（O-01）：这天 10:53 交大雪，巳时（9–11 点）有一部分在交节前，仍属亥月，巳冲亥；D-0021 第 3 点：时冲月建优先，贵人登天门也算凶
     expect(hourSay(hour('2026-12-07', '巳'))).toBe('交节前不用；10:53 至 11:00 不宜，避开：虽有贵人当值，但和这天相克、和这个月相冲。');
     // 冲太岁只忌大事：不再「大吉……大事不用」（n3）

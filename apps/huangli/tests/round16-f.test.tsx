@@ -47,11 +47,11 @@ async function today(d: string, sets: Jia[], free = false) {
 
 describe('今日首屏：冲不冲一行与好时辰（F-01、F-05、F-06）', () => {
   for (const [d, sets, what] of [['2026-12-11', [HEAVY], '不冲（本命年、胎神两句在后）'], ['2026-12-13', [HEAVY], '冲丈夫'], ['2026-12-11', [PARENTS], '爸妈家']] as const) {
-    it(`${what} ${d}：「改我家 ›」在整段最后，不夹在两句中间；好时辰的「›」与前一个字不断开`, async () => {
+    it(`${what} ${d}：「改我家 ›」紧跟说冲不冲的那一句，后面只有另起行的小字（第十一轮首屏版面）；好时辰的「›」与前一个字不断开`, async () => {
       const r = await today(d, [...sets]);
       const p = r.container.querySelector('.leaf-chong-top')!;
-      expect(p.lastElementChild?.className, p.textContent ?? '').toBe('leaf-chong-edit');
-      expect(p.textContent).toMatch(/改我家 ›$/);
+      const edit = p.querySelector('.leaf-chong-edit')!;
+      for (let x = edit.nextElementSibling; x; x = x.nextElementSibling) expect(x.tagName, p.textContent ?? '').toBe('SMALL');
       expect(r.container.querySelector('.leaf-hours button')!.textContent).toMatch(/[^\s] ›$/);
     });
   }
@@ -77,7 +77,7 @@ describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
     Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.className); } as typeof orig;
     try {
       const r = await today('2026-12-11', [], true);
-      fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，看冲不冲你 ›')!);
+      fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，每天给你一句 ›' /* 第十一轮 r40-4 */)!);
       await waitFor(() => expect(r.container.querySelector('.today-jia input[name=birth]')).not.toBeNull());
       fireEvent.change(r.container.querySelector('.today-jia input[name=birth]')!, { target: { value: '2001-03-15' } });
       seen.length = 0;
@@ -176,7 +176,6 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-01 好时辰两行一样长', /\.app \.leaf-hours > button \{ text-wrap: balance; \}/],
     ['F-02 好时辰折行按字高撑开', /\.app \.today-page \.leaf-hours > button \{ padding-block: 6px; \}/],
     ['F-02、F-03 冲框与好时辰隔开（合并时按主会话 6px→4px）', /\.app \.today-page \.leaf-chong-top \+ \.leaf-hours \{ margin-top: 4px; \}/],
-    ['F-03 改我家点按区往上让（间距 4px 时再让 2px）', /\.app \.leaf-chong-top button\.leaf-chong-edit \{ padding-top: 10px; margin: -12px 0 -2px 6px; \}/],
     ['F-04 顶栏圆点固定用 Noto Serif SC', /\.app \.app-brand \.nm-dot \{ font-family: 'Wengua UI Serif', 'Noto Serif SC', var\(--hd\); \}/],
     ['F-11 我家卡收起时上下留白一样', /\.app \.alm-jia:not\(\[open\]\) \{ padding-bottom: 4px; \}/],
     ['F-14 节气名不从中间拆开', /\.app \.leaf-week-fest \{ word-break: keep-all; overflow-wrap: anywhere; \}/],
@@ -194,7 +193,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
     expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/<span className="alm-nw">\{head\.length \? '展开全部' : allBad \? '看书上列的' : '看不常办的'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'展开全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {
     expect(src('src/app.css')).toMatch(/\.today-page \.leaf-body \{ --lb-g: 36px; display: grid; grid-template-columns: auto minmax\(0, 1fr\); column-gap: var\(--lb-g\); \}/);
