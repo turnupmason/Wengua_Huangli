@@ -23,6 +23,7 @@ import { zuoqi } from './zuoqi';
 import { manyueDay, normTime, partnerLabel, toBeijing } from '../services/jia';
 import { zhengOf } from './leafExplain';
 import { BIZ_EV } from './share';
+import { shareYear, yearSlow } from './calendarShare';
 
 export type KeTypeId = 'marriage' | 'ruzhai' | 'zaozang' | 'kaiye' | 'zhuangxiu' | 'kaidian' | 'baobao' | 'sangshi';
 /** 开业、开店两种日课看店主与店门朝向（开店日课，第五轮裁决 38）。 */
@@ -86,7 +87,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
       { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '和「选日子」里的「订婚定亲」挑法相同，排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看、再按《剋择讲义》升降（共八部古书；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。' },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依八部古书合看（《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的降一等；和新人生肖相害的日子、老讲究说新人宜缓的年份只提醒，同样好的日子里排后。只知一方生肖的，先按这一方挑。' },
     ],
   },
   ruzhai: {
@@ -105,7 +106,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
       // 第六轮 G-58：自建房上梁的一眼找得到
-      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等七部古书合看、再按《剋择讲义》升降（共八部古书）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。' },
+      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等八部古书合看；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。' },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
@@ -1681,15 +1682,10 @@ export function yearXzLine(raw: string[], place: string): string {
 }
 /** 判语里的「今年（未年）」说的是那天所在的年：看 2028 年 1 月的日子写成「2027 农历年（未年）」，不像在说现在（第十一轮 r11-12）。 */
 const yearOfDate = (z: string, date: string) => { const y = Number(date.slice(0, 4)); return ZHI12[(((y - 4) % 12) + 12) % 12] === z ? y : y - 1; };
-export const yearWord = (x: string, date: string) => x.replace(/今年（([子丑寅卯辰巳午未申酉戌亥])年）/g, (_m, z: string) => `${yearOfDate(z, date)} 农历年（${z}年）`);
-/** 婚嫁这一年的婚凶年、太岁冲新人（服务器提醒原文）：改成合婚那一句的格式，整年只在前面说一次（第十一轮 r11-7）。 */
-export const HUN_YEAR_RE = /^今年（(.)年）(?:是属.的新([郎娘])不宜(?:出嫁|娶亲)的年份|太岁冲新([郎娘])的生肖（属(.))/;
-export function hunYearOf(x: string, date: string): { y: number; why: string } | null {
-  const m = HUN_YEAR_RE.exec(x);
-  if (!m) return null;
-  const who = (m[2] ?? m[3]) === '郎' ? '男方' : '女方';
-  return { y: yearOfDate(m[1], date), why: m[2] ? `${who}的婚凶年${/《剋择讲义》/.test(x) ? '（《剋择讲义》）' : ''}` : `太岁冲${who}的生肖（属${m[4]}）` };
-}
+export const yearWord = (x: string, date: string) => x.replace(/今年（([子丑寅卯辰巳午未申酉戌亥])年）/g, (_m, z: string) => `${yearOfDate(z, date)} 农历年（${z}年）`).replace('今年是新人的婚凶年（男厄、女产年）', yearSlow(shareYear(date)));
+/** 婚凶年、太岁冲新人（服务器提醒原文）说的是哪一年；页面上和合婚同一句（calendarShare hunDownSay、yearSlow，第十一轮 r11-7）。 */
+export const HUN_YEAR_RE = /^今年（(.)年）(?:是属.的新[郎娘]不宜(?:出嫁|娶亲)的年份|太岁冲新[郎娘]的生肖)/;
+export const hunYearOf = (x: string, date: string) => { const m = HUN_YEAR_RE.exec(x); return m ? yearOfDate(m[1], date) : undefined; };
 /** 「年克山家」「阴府太岁」那一句提醒只说这天真碰上的（第七轮 k12：店只逢阴府太岁，却也说年克山家）。raw：服务器 xz.veto、xz.minor 原文。 */
 export const softYearNote = (note: string, raw: string[]) => {
   // 第七轮 R15（w6）：这一年本身犯岁破、三煞（整年不宜）的，「只降一等，不像岁破、三煞那样整年不宜」读着矛盾，不说

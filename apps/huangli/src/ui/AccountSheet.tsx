@@ -117,27 +117,29 @@ function Pitch() {
     <div className="acct-pitch">
       <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
       <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
-      <p className="acct-muted">{tidy('先登录，再选年度或月度确认开通，只登录不会扣款；每个账号限试一次。')}</p>
+      <p className="acct-muted">{tidy('先登录，再选年度或月度；只登录不扣款。')}</p>
       <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
     </div>
   );
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
 const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
-/** 试用怎么收钱，照实说三句（第十一轮 r28-4、D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
+/** 在哪取消续费，页面各处同一句。 */
+const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '右上角「我的」› 你的账号 ›「管理订阅」');
+const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE);
+/** 试用怎么收钱，照实说四句：先填付款方式、哪天起扣、在哪取消、退款怎么办（第十一轮 r28-4、r34-1、r34-2，D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
 const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
 export function trialSteps(days: number, native: boolean, d = after(days)): string[] {
   const on = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return [
-    `先填付款方式，当天不扣钱${native ? '（从你的 Apple 账户扣）' : ''}。`,
-    `今天开通，免费用到 ${on}；从那天起自动续费，按你选的年度或月度扣款。`,
-    native
-      ? '不想续，提前至少 24 小时到 iPhone「设置」› Apple 账户 ›「订阅」里取消，就不收钱。'
-      : `不想续，${on}以前到「我的账号」›「管理订阅」里取消，就不收钱。`,
+    `先填付款方式，当天不扣钱${native ? '（从你的苹果账户扣）' : ''}。`,
+    `${on}起扣款，按你选的年度或月度自动续费；在那之前免费用。`,
+    `不想续，${native ? '提前至少 24 小时到 ' : `${on}以前到`}${cancelAt(native)}取消，就不收钱。`,
+    refundSay(native),
   ];
 }
 /** 扣款日的前一天记一条，再往前一晚提醒：苹果要求提前 24 小时取消，当天才提醒来不及。 */
-const dueDay = (date: string, title = '问卦•黄历试用明天到期，明天起扣款'): IcsDay => ({ title, date, note: isNative() ? '不想续：iPhone「设置」› Apple 账户 ›「订阅」里取消。' : '不想续：打开问卦•黄历，「我的账号」›「管理订阅」里取消。' });
+const dueDay = (date: string, title = '问卦•黄历试用明天到期，明天起扣款'): IcsDay => ({ title, date, note: `不想续：${isNative() ? '' : '打开问卦•黄历，'}${cancelAt()}里取消。` });
 const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) => (
   <div className="acct-steps">
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{tidy(x)}</li>)}</ol>
@@ -180,8 +182,8 @@ const COUNTRIES = [
 ] as const;
 
 /** 退款一行（D-0023 第 30 点）。 */
-const Refund = () => (
-  <p className="acct-fine">{tidy([`${isNative() ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
+const Refund = ({ note }: { note?: boolean }) => (
+  <p className="acct-fine">{tidy([`${note ? refundSay() : ''}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
 function BillingHelp() {
@@ -189,9 +191,9 @@ function BillingHelp() {
     <details className="acct-help">
       <summary tabIndex={0}>取消续费与申请退款</summary>
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
-      {!isNative() && <p>{tidy(['网页购买可在「管理订阅」取消续费。申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
-      <p>{tidy(['App Store 购买请在 Apple 账户的「订阅」中取消续费，退款请', <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
-      <Refund />
+      {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
+      <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
+      <Refund note />
     </details>
   );
 }
@@ -419,6 +421,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   };
   // 未取得账号资格时，不承诺试用。
   const trial = (id: HuangliProductId) => offers?.[id]?.trialDays ?? 0;
+  /** 两种套餐都确认能试用的天数；没确认的不承诺。 */
+  const tryDays = Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'));
   const perform = async (action: () => Promise<string | null>, failed: string) => {
     if (busy) return;
     setBusy(true);
@@ -496,7 +500,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       {state === 'free' && !checkout.pending && (
         <>
           {/* 第十轮：商店确认这个账号能试用时，先大字说；套餐按钮在上，会员有什么、付款细则在下 */}
-          {(['huangli.member.yearly', 'huangli.member.monthly'] as const).every((id) => trial(id) > 0) && <><TrialHead days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} /><TrialSteps calendar days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} /></>}
+          {tryDays > 0 && <><TrialHead days={tryDays} /><TrialSteps calendar days={tryDays} /></>}
           <div className="acct-plans">
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
@@ -514,7 +518,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </div>
           {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
-          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? '订阅按所选周期自动续费，可在订阅管理页取消。' : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。有免费试用时，试用结束后开始扣款。${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? '订阅按所选周期自动续费，可在订阅管理页取消。' : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          {tryDays <= 0 && <Refund note />}
           <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
           <p className="acct-fine">{tidy(FREE_NOTE)}</p>
           {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}

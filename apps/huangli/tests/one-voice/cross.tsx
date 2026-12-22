@@ -9,7 +9,7 @@ import { leafAnswer, oftenOf } from '../../server/almanac';
 import { EVENT_LIST, showLabel, type EventId } from '../../src/domain/almanacShared';
 import { newCommission, saveCommission } from '../../src/domain/pro';
 import { notices } from '../../src/domain/remind';
-import { TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
+import { OPEN, TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
 import { cut, line, type Hit, type Root } from './rules';
 
 /** cells：全套时这一块要翻的月历（哪个月、第几件事）；抽样时各规则自己挑。 */
@@ -314,7 +314,7 @@ export const CROSS: Cross[] = [
       if (a.size && b.size && [...a, ...b].some((h) => !a.has(h) || !b.has(h))) out.push({ at: x.d, a: ['日历订阅、提醒、小组件', `时辰：${x.h}`], b: ['今日页', cut(l)] });
     }
     const cal = calendarOf(new URLSearchParams('k=day'), new Date()) ?? '';
-    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], births: [], gods: [] });
+    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], gods: [] });
     for (const x of rows.slice(1, 12)) {
       if (!cal.includes(x.t)) out.push({ at: x.d, a: ['日历订阅', '标题不同'], b: ['小组件', x.t] });
       const n = say.find((v) => v.at.startsWith(x.d));
@@ -488,20 +488,28 @@ export const CROSS: Cross[] = [
         if ((s.match(/诸事难成|不利|不顺|相刑|三娘煞|说不宜|不太合/g) ?? []).length >= 3 && !/都说可以|说可以|黄道/.test(s)) out.push({ at: `${from} 起 ${type === 'marriage' ? '婚嫁' : '入宅'}日课`, a: ['最好的一天', cut(l)], b: ['理由', cut(s, 160)] });
       }
     }
-    // 清早、夜里另有几个吉时
-    const pick = /另有 (\d+) 个吉时在清早或夜里/.exec((await dayPage('2027-01-23', 'banjia', '没填', true)).txt)?.[1];
-    const pro = await proPage('ruzhai', '2027-01', '2027-01-23');
-    const n = /另外还有 (\d+) 个在清早或夜里/.exec(pro.txt)?.[1];
-    if (pick && n && pick !== n) out.push({ at: at('2027-01-23', '搬家'), a: ['选日子', `另有 ${pick} 个吉时在清早或夜里`], b: ['日课单', `另外还有 ${n} 个`] });
+    // 清早、夜里另有几个时辰能用：白天有好时辰的一天、白天一个都没有的一天，同一家人（日课单填了宅主、女主人生日和坐山）
+    const nights = (p: Page) => /(?:另有|能用的) (\d+) 个(?:吉时|时辰)在清早或夜里/.exec(p.txt)?.[1] ?? (/能用的只在时段外：([^；]*)/.exec(p.txt)?.[1].match(/时（/g)?.length.toString());
+    for (const d of ['2027-01-23', '2027-03-09']) {
+      const pick = nights(await dayPage(d, 'banjia', { birth: '1996-08-14', nvBirth: '1998-03-25', shan: '子' } as Who, true));
+      const pro = nights(await proPage('ruzhai', d.slice(0, 7), d));
+      if (!pick || !pro) out.push(...miss(`${d} 搬家清早、夜里另有几个时辰`));
+      else if (pick !== pro) out.push({ at: at(d, '搬家'), a: ['选日子', `清早、夜里 ${pick} 个`], b: ['日课单', `${pro} 个`] });
+    }
     return out;
   } },
   { id: '婚凶年说得一重一轻', say: '合婚把婚凶年说得很重，选日子首屏、日课单收在折叠里', group: 'C/J/P', samples: ['r11-7', 'r15-4'], run: async () => {
     const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^测算/), tag: '合婚' });
-    const a = line(h, /2027 年是.{1,4}的婚凶年/);
-    if (!a) return miss('合婚页说婚凶年的那句');
-    const p = await dayPage('2027-06-16', 'jiaqu', '没填', false);
-    const b = p.face.find((l) => /婚凶年/.test(l) && !/只提醒/.test(l));
-    return b ? [] : [{ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['选日子 6月16日', '给「次吉，可以办」，婚凶年只收在折叠里'] }];
+    // 2026-12-22 起各处统一说「有老讲究说新人宜缓」（calendarShare yearSlow），页面首屏都要有这一句，也不再直接写「婚凶年」
+    const SLOW = /年有老讲究说新人宜缓/;
+    const a = line(h, SLOW);
+    if (!a) return miss('合婚页说新人宜缓的那句');
+    const out: Hit[] = [];
+    for (const [name, p] of [['选日子 6月16日', await dayPage('2027-06-16', 'jiaqu', '没填', false)], ['日课单 2027年3月起', await proPage('marriage', '2027-03')]] as [string, Page][]) {
+      const old = p.face.find((l) => /婚凶年/.test(l) && !/只提醒/.test(l));
+      if (old || !p.face.some((l) => SLOW.test(l))) out.push({ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: [name, old ? cut(old) : '首屏没有这一句'] });
+    }
+    return out;
   } },
   // ───── 习俗、节令 ─────
   { id: '照习俗办的日子', say: '尾牙、初八开市这类习俗定死的日子，今日页和选日子一处说照常、一处说不宜', group: 'T/P', samples: ['r18-2', 'r18-6'], run: async () => {
@@ -574,7 +582,7 @@ export const CROSS: Cross[] = [
       const p = await see('#/pick?e=jiaqu&m=2027-05', { member: true, ls: { 'huangli.where': 'cn' }, tag: '洛杉矶按北京' });
       const l = line(p, /^日历标假日：/);
       const out: Hit[] = l && /美国/.test(l) ? [{ at: '洛杉矶，改按北京时间', a: ['办事时间', '北京'], b: ['月历', l] }] : [];
-      const b = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^开通会员/), tag: '洛杉矶开通' });
+      const b = await see('#/pick?e=banjia&m=2027-01', { act: tap(OPEN), tag: '洛杉矶开通' });
       const y = line(b, /美元 \/ 年.*人民币/);
       if (y) out.push({ at: '洛杉矶，没选过币种', a: ['开通页', cut(y)], b: ['应当', '不在中国的默认只写美元'] });
       return out;
@@ -609,10 +617,10 @@ export const CROSS: Cross[] = [
     return out;
   } },
   { id: '开通页没说清扣款', say: '开通那一层没说自动续费、几月几日起扣、在哪里取消、退款怎么办', group: 'J', samples: ['r28-4', 'r34-1', 'r34-2', 'r34-8'], run: async () => {
-    const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^开通会员/), tag: '开通层' });
+    const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(OPEN), tag: '开通层' });
     const i = p.lines.findIndex((l) => /先免费试/.test(l));
     const t = p.lines.slice(Math.max(0, i - 3)).join('\n');
-    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,20}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
+    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,30}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
   } },
   { id: '冲你的原因要会员', say: '今日页说「冲你」，原因却写「会员可看」；推算里同一句免费', group: 'T', samples: ['r09-4', 'r39-3'], run: async ({ days }) => {
     const out: Hit[] = [];

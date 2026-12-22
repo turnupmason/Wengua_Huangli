@@ -14,14 +14,14 @@ import { COUPLE_WHO, oneParen, say, sayLite } from '../domain/say';
 import { shiftMonth } from '../domain/selection';
 import { dayGz as dayGzOf, isYang } from '../domain/ganzhi';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
-import { hunDownSay } from '../domain/calendarShare';
+import { hunDownSay, yearSlow } from '../domain/calendarShare';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, fetchTeaser, tzOf, whereCn } from '../services/api';
 import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
 import { BirthInput, BirthPlace, EIGHT, ZhDate, saveFile } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, urgentRank, hint, levelText, useRemote } from './common';
 import { compareWith, jumpWith, lateHead, rankMonth } from '../domain/rank';
-import { NOON_NOTE, noonNote, xphFallback, xphSay, afterLabel, bannedHours, bestHours, evFlawed, noRec, hourBads, hourWhy, hourWindow, jieTag, usableWindow, windowText } from '../domain/hourSay';
+import { NOON_NOTE, noonNote, xphFallback, xphSay, afterLabel, bannedHours, bestHours, evFlawed, nightGood, noRec, hourBads, hourWhy, hourWindow, jieTag, usableWhenNone, usableWindow, windowText } from '../domain/hourSay';
 import { follow } from '../domain/fanti';
 import { shareSheetImage, type SheetRow } from '../domain/shareImage';
 import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
@@ -1936,7 +1936,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
   const noWork = good.some((d) => yearRaw(d).some((x) => stripNoWork(x) !== x));
   const taisui = it.ruleEvent === 'jiaqu' ? [...new Set(good.flatMap((d) => (d.zonghe?.why ?? []).filter((w) => /^今年（\S年）太岁冲/.test(w)).map((w) => w.replace(/^今年（\S年）/, `${yearGzOf(d.date)}年`).replace(/的生肖/, '').replace(/，降一等$/, `：这一年嫁娶的日子都降一等`))))] : [];
   // 第十一轮 r11-7：婚凶年、太岁冲新人和合婚说同一句，放在日子前面，不收在「旧俗讲究」里
-  const hunYears = it.ruleEvent === 'jiaqu' ? [...[...good, ...(picked?.day ? [picked.day] : [])].flatMap((d) => d.cautions.flatMap((x) => hunYearOf(x, d.date) ?? [])).reduce((m, x) => m.set(x.y, new Set([...(m.get(x.y) ?? []), x.why])), new Map<number, Set<string>>())].sort(([a], [b]) => a - b).map(([y, ws]) => ({ y, why: [...ws].join('、') })) : [];
+  const hunYears = it.ruleEvent === 'jiaqu' ? [...new Set([...good, ...(picked?.day ? [picked.day] : [])].flatMap((d) => d.cautions.flatMap((x) => hunYearOf(x, d.date) ?? [])))].sort().map((y) => ({ y })) : [];
   const daliyue = (days ?? []).some((d) => d.cautions.some((x) => x.startsWith(DALI)));
   // 第六轮 G-09：候选按日期排后，第一张不一定是等级最高的：按全部候选里最好的那一等说
   const bestTier = bestTierOf(good);
@@ -2260,7 +2260,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
           {good.length === 0 && cutHigh > 0 && !cut && ((m) => m < months[0] && <button type="button" className="pro-later" onClick={() => onLater(m)}>{`这一项往前看，从${ymText(m)}起 ›`}</button>)(((m) => (m < today.slice(0, 7) ? today.slice(0, 7) : m))(shiftMonth(months[0], -months.length)))}
           {good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && <button type="button" className="pro-later" onClick={() => onLater(next.slice(0, 7))}>{tidy(`${yearShan ? (grave ? '按坟的坐山算，' : '按坐山算，') : ''}最早要到${dateLabel(next)}：这一项改从${ymText(next.slice(0, 7))}起看 ›`) /* 第八轮 K7-1、K7-6；第十轮 v10-N2：「（周三）」不拆行 */}</button>}
           {good.length === 0 && !cut && !cutHigh && next && next > (months[months.length - 1] ?? '') && onAllFrom && c.items.length > 1 && <button type="button" className="pro-later" onClick={() => onAllFrom(next.slice(0, 7))}>{tidy(`整份从${ymText(next.slice(0, 7))}起重排 ›`)}</button>}
-          {one && <p className="pro-why">{tidy(["只按", one[0], "算：不知道", one[1], "的生肖，", it.ruleEvent === 'jiaqu' ? `${one[0] === '女方' ? '男方婚凶年' : '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、女方婚凶年'}，以及和${one[1]}生肖相冲、相刑、相害的日子都没有算` : `冲${one[1] === '女方' ? '新娘' : '新郎'}生肖的日子还没去掉`, "。知道了再在上面资料里选上，日子会重新挑一遍。"])}</p>}
+          {one && <p className="pro-why">{tidy(["只按", one[0], "算：不知道", one[1], "的生肖，", it.ruleEvent === 'jiaqu' ? `${one[0] === '女方' ? '老讲究说男方宜缓的年份' : '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、老讲究说女方宜缓的年份'}，以及和${one[1]}生肖相冲、相刑、相害的日子都没有算` : `冲${one[1] === '女方' ? '新娘' : '新郎'}生肖的日子还没去掉`, "。知道了再在上面资料里选上，日子会重新挑一遍。"])}</p>}
           {/* 第十轮 p19-2、v10-N1、z9-N3：成服照礼办，只给一天、不列等级；吉日表怎么说的收起来，想看的点开 */}
           {li && good.length > 0 && <div className="pro-li">
             <p><b>{tidy(li.third ? (li.third < today ? `过世后第三天（${md(li.third)}）已过，就近照礼办：${dateLabel(good[0].date)}。` : `过世后第三天：${dateLabel(li.third)}，照礼办。`) : '成服一般在过世后第三天：在上面填了过世的日子，就排好是哪天。')}</b></p>
@@ -2645,7 +2645,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
       ...(yearLine(it) ? [] : [yearXzLine(xzAll(j), c.type === 'marriage' ? '' : placeOf(it))]),
       ...xzAll(j).filter((x) => !/今年逢/.test(x)).map((x) => proXz(x, pl).replace(/（小有不利）/, '')),
       ...(j.zonghe?.why ?? []).filter((x) => /，降一等$/.test(x)).map((x) => hunPlain(x.replace(/，降一等$/, '')).replace(/（[^（）]*）/g, '')),
-      ...(c.type === 'marriage' ? j.cautions.flatMap((x) => { const h = hunYearOf(x, it.date); return h ? [`${h.y} 年${h.why.startsWith('太岁') ? '' : '是'}${h.why}`] : []; }) : []),
+      ...(c.type === 'marriage' ? j.cautions.flatMap((x) => { const y = hunYearOf(x, it.date); return y ? [yearSlow(y)] : []; }) : []),
       sanniangSay(j.lunarLabel, ev) && '逢三娘煞',
     ].filter((x): x is string => !!x))];
   };
@@ -3163,7 +3163,9 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const xphBack = data?.hours ? xphFallback(data.hours, ban, win) : undefined;
   const flawed = all.filter(bad0).filter((h) => h.zhi !== xphBack?.h.zhi); // 第九轮 X5（m3-B2）：退一步给了的时辰不同时列「不推荐」
   const hours = all.filter((h) => !bad0(h) && win.includes(h.zhi));
-  const outer = all.filter((h) => !bad0(h) && !win.includes(h.zhi) && h.verdict !== '次吉'); // 第十一轮 r27-10：只数大吉、吉，和选日子「另有 N 个吉时」同一数法（nightGood）
+  // 第十一轮 r27-10：和选日子同一处数——白天有好时辰的，清早、夜里另列大吉、吉（nightGood）；白天一个都没有的，列能用的（usableWhenNone，含次吉）
+  const dayHas = !!data?.hours && bestHours(data.hours, ban, win).hours.length > 0;
+  const outer = (dayHas ? nightGood(data.hours!, ban, win) : usableWhenNone(data?.hours ?? [], ban, win).out).filter((h) => !past(h) && !bad0(h));
   const avoid = data?.hours?.filter((h) => h.verdict === '凶' || h.verdict === '大凶' || ban.has(h.zhi) || jieTag(h)) ?? [];
   // 师傅工具不说「你家」（第三轮 u2）
   // 第六轮 G-41：「和属狗的家人相害」点名是谁（婚嫁里是新郎、新娘）；C-18：同一人相合不再说相刑，写明亡者或主祭、宅主、女主人
@@ -3236,7 +3238,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
         <details className="pro-minnan">
           {/* 第六轮 G-47：安葬午后的另说（同选日子） */}
           {/* 第八轮 T9（n4-B3）：不再「清早或夜里（夜里、清早）」说两遍 */}
-          <summary>{tidy(URGENT_SANG.has(event) ? `${outWin.every((h) => '未申酉'.includes(h.zhi)) ? `午后能用的还有 ${outWin.length} 个` : `另外还有 ${outWin.length} 个在午后或夜里`}${/anzang|chubin/.test(event) ? '（出殡下葬一般不过午）' : ''}` /* 第十轮 v10-N7：成服、入殓不套这句 */ : `另有 ${outWin.length} 个吉时在清早或夜里`)}</summary>
+          <summary>{tidy(URGENT_SANG.has(event) ? `${outWin.every((h) => '未申酉'.includes(h.zhi)) ? `午后能用的还有 ${outWin.length} 个` : `另外还有 ${outWin.length} 个在午后或夜里`}${/anzang|chubin/.test(event) ? '（出殡下葬一般不过午）' : ''}` /* 第十轮 v10-N7：成服、入殓不套这句 */ : `${dayHas ? `另有 ${outWin.length} 个吉时` : `能用的 ${outWin.length} 个时辰`}在清早或夜里`)}</summary>
           <ul>{outWin.map(item)}</ul>
         </details>
       )}

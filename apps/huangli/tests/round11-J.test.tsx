@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clientReasons, freePlan, hunYearOf, KE_TYPES, newCommission, plusDays, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
 import { SAMPLE } from '../src/domain/sampleSheet';
-import { joinLabel, noteTrial } from '../src/domain/products';
+import { joinLabel, noteTrial, REFUND_NOTE } from '../src/domain/products';
 import { ORIGINAL_BOOKS, whiteOnly } from '../src/domain/dianji';
 import { zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
@@ -51,7 +51,7 @@ describe('日课单', () => {
   it('「今年（未年）」写成那一年（r11-12）；腊月过了元旦仍算上一个农历年', () => {
     expect(yearWord('今年（未年）是婚凶年', '2028-01-18')).toBe('2027 农历年（未年）是婚凶年');
     expect(yearWord('今年（午年）犯太岁', '2026-12-30')).toBe('2026 农历年（午年）犯太岁');
-    expect(hunYearOf('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚，《剋择讲义》）', '2028-01-18')?.y).toBe(2027);
+    expect(hunYearOf('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚，《剋择讲义》）', '2028-01-18')).toBe(2027);
   });
   it('客户单有书说不宜的照实印（r20-3）；只说「不影响等级」的不含年克、阴府（r20-10）', () => {
     const z = { yes: ['协纪辨方书'], no: ['玉匣记'], why: [], tier: '平' };
@@ -68,13 +68,15 @@ describe('日课单', () => {
 
 describe('开通页（r28-4、r32-3、D-0039）', () => {
   afterEach(() => localStorage.clear());
-  it('三句：先填付款方式；几月几日起自动续费；在哪取消', () => {
+  it('四句：先填付款方式；几月几日起扣款、自动续费；在哪取消；退款怎么办（r34-1、r34-2）', () => {
     const web = trialSteps(7, false, '2026-12-29');
-    expect(web).toHaveLength(3);
+    expect(web).toHaveLength(4);
     expect(web[0]).toContain('先填付款方式');
-    expect(web[1]).toMatch(/12月29日.*自动续费/);
-    expect(web[2]).toContain('「管理订阅」');
-    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时.*Apple 账户 ›「订阅」/);
+    expect(web[1]).toMatch(/12月29日起扣款.*自动续费/);
+    expect(web[2]).toContain('右上角「我的」› 你的账号 ›「管理订阅」'); // D-0040 第六节：右上角换成「我的」
+    expect(web[3]).toBe(REFUND_NOTE);
+    expect(trialSteps(7, true, '2026-12-29')[3]).toContain('退款由 Apple 处理');
+    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消/);
   });
   it('按钮写「免费试 7 天」；丧葬的事、试过的账号写「开通会员」', () => {
     expect(joinLabel('搬家入宅')).toBe('免费试 7 天');
