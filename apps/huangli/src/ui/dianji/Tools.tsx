@@ -52,6 +52,8 @@ import { backTo } from './FoldEnd';
 import { DAY_MORE_TABLES, HOU_NTH, dayMore, houOf } from '../../domain/dayMore';
 import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yearMore';
 import { DateBox } from '../DateBox';
+import { CrisisHelp } from '../CrisisHelp';
+import { helpInDream, isCrisis } from '../../domain/qiuzhu';
 
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
@@ -116,7 +118,9 @@ function DreamTool() {
   // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配
   // 第八轮 P4（z7-T4）：「怀孕时梦见……」的「怀孕时」是做梦时的处境，不当梦的内容
   const q = ran ? dreamText(lib ? toJian(lib, ran) : ran) : '';
-  const english = !!ran && notChinese(ran);
+  // 第十一轮 r28-1：写的不是梦、是眼下看病或不想活的事，不解梦，只给求助的话（不扣次数、没有分享）
+  const sos = ran ? helpInDream(ran) : null;
+  const english = !!ran && (notChinese(ran) || !!sos);
   const hits = ran && !english ? matchDream(list, q) : [];
   const zgHits = ran && !english && Array.isArray(zg) ? matchZhougong(zg, q) : [];
   // 2026-12-18 创始人：《梦林玄解》是主要依据，先列它的原文和白话
@@ -199,6 +203,8 @@ function DreamTool() {
   /** 对上了（常见的梦、老书、《解梦大全》任一样）：没对上的不算用掉免费次数，也不出分享（第五轮 D-11、第十轮 p13-9）。 */
   const found = seen.length > 0 || !!top || zgFit.length > 0 || westNames.length > 0;
   const gone = !!seen[0]?.word.startsWith('过世的');
+  /** 梦见不想活、跳楼一类：只说安慰的话和求助电话，不列老书、不出分享（r28-1）。 */
+  const quiet = !!seen[0] && isCrisis(q);
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   const shareLines = () => [say, `老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
@@ -284,16 +290,18 @@ function DreamTool() {
       </Form>
       {/* 总评只在结果里出现一次；读屏只报一声「结果已列出」，不把总评念两遍（第四轮 I-02、L-37） */}
       {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
-      <Live say={staleDream || zhunStopped ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
+      <Live say={staleDream || zhunStopped ? '' : sos ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
         {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={() => setLoadVersion(v => v + 1)}>重试</button></p>}
-        {english && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
+        {sos && <CrisisHelp kind={sos} />}
+        {english && !sos && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
-        {ready && found && <Spend input={ran} />}
+        {ready && found && !quiet && <Spend input={ran} />}
         {ready && (
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
-            <Answer tone={old.tone === '吉' && !gone ? 'ji' : undefined} head={head} say={say} rows={found ? [['算好还是不好', old.good], ['老书怎么说', old.say]] : []} />
+            <Answer tone={old.tone === '吉' && !gone ? 'ji' : undefined} head={head} say={say} rows={found && !quiet ? [['算好还是不好', old.good], ['老书怎么说', old.say]] : []} />
+            {quiet && <CrisisHelp />}
             {found && (
               <Todo
                 items={[
@@ -303,14 +311,15 @@ function DreamTool() {
                 ]}
               />
             )}
-            {found && (
+            {found && !quiet && <>
               <div className="dj-share no-print">
                 <button type="button" onClick={() => shareCard({ tool: '解梦', big: head, sub: `我的梦：${ran}`, lines: shareLines(), file: '解梦', qr: { url: `${location.origin}${location.pathname}#/tuisuan/jiemeng`, caption: '扫码自己解一解' } /* z13-U2 */ })}>分享图片</button>
                 <button type="button" onClick={async () => setShared(await copyWords(['解梦（问卦•黄历）', `梦：${ran}`, head, ...shareLines(), '（传统说法，只作民俗文化参考）', `${location.origin}${location.pathname}#/tuisuan/jiemeng`].join('\n')))}>复制文字</button>
                 {shared && <span role="status">{shared}</span>}
               </div>
-            )}
-            {found && <p className="dj-basis no-print">{tidy("分享会带上你写的梦，转发前看一眼。")}</p>}
+              <p className="dj-basis no-print">{tidy("分享会带上你写的梦，转发前看一眼。")}</p>
+            </>}
+            {!quiet && <>
             <MlTop hits={mlOpen} q={q} />
             {tai ? <>{westMore}{zgMore}</> : <>{zgMore}{westMore}</>}
             {foldMore}
@@ -319,6 +328,7 @@ function DreamTool() {
             <MlZheng hits={zhHits.filter((z) => mlFit(z, q))} />
             {!gone && <MlRang list={mlData!.rang} />}
             <MlZhun list={mlData!.zhun} />
+            </>}
             {/* 设计复审 g4-14：「只作民俗参考」页脚已说；g4-44：书名就是读书的链接，底下不再另摆三个「读《…》」 */}
             <Basis>{['出处：', <a key="ml" className="dj-inline" href="#/dianji/book?b=B102">《梦林玄解》</a>, <a key="zg" className="dj-inline" href="#/dianji/book?b=B097">《周公解梦》</a>, <a key="dq" className="dj-inline" href="#/dianji/book?b=B086">《解梦大全》</a>, '。梦多和白天的经历、心情有关。']}</Basis>
           </>
