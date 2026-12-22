@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
 import { lunarOf, xiaoliuren } from '../src/domain/xiaoliuren';
 import { whole } from './whole';
+import { menglinRes } from './menglinStub';
 
 const SYMBOLS = [
   { name: '孩子', theme: '人物与角色', text: '感情需要；创伤性心理医疗：失去孩子的父母常梦见孩子，反映悲恸，直到接受事实。' },
@@ -18,6 +19,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal('fetch', vi.fn(async (u: string) => {
     const url = decodeURIComponent(String(u));
+    const ml = menglinRes(url);
+    if (ml) return ml;
     if (url.includes('/api/knowledge/dream')) return json({ symbols: SYMBOLS });
     const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
     return m ? json({ path: m[1], text: readFileSync(resolve(DOCS, m[1]), 'utf8') }) : new Response('{}', { status: 404 });
@@ -100,6 +103,30 @@ describe('小儿关煞（r40-3、r23-10、r13-9）', () => {
     expect(shown.textContent).not.toMatch(/短命|阎王|鬼门|撞命|五鬼/);
     expect(JSON.parse(localStorage.getItem('huangli.guansha.last')!)).toMatchObject({ date: '2014-06-20', time: '08:00' });
     unmount();
+  });
+});
+
+describe('同一屏不说两样（说法总检查归 D 的两条）', () => {
+  it('林知远：笔画数吉、三才凶，头一句合起来说清、说怎么取舍，不单报「都是吉数」', async () => {
+    render(<Tools id="qiming" />);
+    fireEvent.change(screen.getByPlaceholderText('如：张、欧阳'), { target: { value: '林' } });
+    fireEvent.change(screen.getByLabelText(/^名（选填）/), { target: { value: '知远' } });
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    const t = (await waitFor(() => { const el = document.querySelector('.dj-ans'); expect(el).toBeTruthy(); return el!; }, { timeout: 15000 })).textContent!;
+    expect(t).toMatch(/笔画数都吉，三才（这三个数的五行搭配）配得不好，书里算凶。有两本起名书说三才不如笔画数要紧，不必为它改名/);
+    expect(t).not.toContain('都是吉数');
+  }, 30000);
+  it('小六壬 23 点后：写明这一课按哪部书、和今日页的时辰盘是两种算法；别的时辰不提', () => {
+    render(<Tools id="xiaoliuren" />);
+    fireEvent.change(screen.getByPlaceholderText(/面试能不能过/), { target: { value: '' } }); // 草稿会带来上一条写的
+    const time = document.querySelector('input[type=time]')!;
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-22' } });
+    fireEvent.change(time, { target: { value: '23:20' } });
+    expect(document.querySelector('.dj-tool')!.textContent).toMatch(/这一课按《鳌头通书》，23 点到 0 点仍算当天；今日页的时辰盘从 23 点起算明天的子时，是另一种算法/);
+    fireEvent.click(screen.getByRole('button', { name: '起一课' }));
+    expect(document.querySelector('.dj-ans')!.textContent).toMatch(/农历冬月十四，子时.*23 点到 0 点仍算当天/);
+    fireEvent.change(time, { target: { value: '00:20' } });
+    expect(document.querySelector('.dj-tool')!.textContent).not.toContain('这一课按《鳌头通书》');
   });
 });
 

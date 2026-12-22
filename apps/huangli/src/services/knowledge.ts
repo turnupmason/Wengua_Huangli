@@ -7,7 +7,7 @@ import type { DreamSymbol } from '../domain/dream';
 import { AlmanacLocked, apiBase, boundedRead, currentToken } from './api';
 
 const cache = new Map<string, Promise<unknown>>();
-/** 一直不回的一分钟后算没取到（才有得重试）；解梦的资料约 1.6 MB，时间给宽些。 */
+/** 一直不回的一分钟后算没取到（才有得重试）。 */
 async function get<T>(path: string): Promise<T> {
   const auth = await currentToken();
   return boundedRead(60000, async (signal) => {
@@ -33,6 +33,8 @@ export const fetchDianjiIndex = () => once('index', () => get<DianjiIndex>('/api
 export const fetchDianjiDoc = (p: string) => once(`doc:${p}`, () => get<DianjiFile>(`/api/knowledge/doc?p=${encodeURIComponent(p)}`));
 export const fetchDianjiData = (p: string) => once(`data:${p}`, () => get<DianjiFile>(`/api/knowledge/data?p=${encodeURIComponent(p)}`));
 export const fetchDreams = () => once('dream', () => get<{ symbols: DreamSymbol[] }>('/api/knowledge/dream').then((x) => x.symbols));
+/** 《梦林玄解》拆小的一份（idx、soft、more、e0…、z0…，见 server/menglinPack.ts）。 */
+export const fetchMenglin = <T>(n: string) => once(`ml:${n}`, () => get<T>(`/api/knowledge/menglin?n=${n}`));
 /** 检索一页：o 从第几处起，b 只看某本书，f 只看某门类。 */
 export function searchDianji(q: string, opt: { o?: number; b?: string; f?: string } = {}) {
   const qs = new URLSearchParams({ q });

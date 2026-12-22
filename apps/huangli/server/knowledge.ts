@@ -4,6 +4,7 @@
  *   GET /api/knowledge/doc?p=…          一篇全文（Markdown）——会员；每本书的第一篇免费试读（isTrialDoc）
  *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员
  *   GET /api/knowledge/data?p=…         工具用的机读数据（docs/sources/data/）——会员；界面不直接列出
+ *   GET /api/knowledge/menglin?n=…      解梦用的《梦林玄解》，拆成小份（menglinPack.ts）
  * 发出去的文字一律先经 src/domain/dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
  * 免费与会员的分界见 src/domain/dianji.ts 的 DIANJI_ACCESS。路径只认书目里列出的文件（防越级读取）。
  */
@@ -14,7 +15,9 @@ import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrial
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, cnOrdinal, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
+import type { MenglinData } from '../src/domain/menglin';
 import { ALIASES } from './duizhao';
+import { MENGLIN_PART, packMenglin } from './menglinPack';
 
 /** 读文件的方式由运行环境给（开发服务器读磁盘；Worker 读静态资源）。路径相对 docs/，用「/」。 */
 export interface KnowledgeFiles {
@@ -62,6 +65,8 @@ export interface Prebuilt {
   /** 只读这一篇（kb/doc/<路径>.json）；/doc 用它，不读整本书（第三轮 M-09）。 */
   doc(p: string): Promise<string>;
   dreams(): Promise<DreamSymbol[]>;
+  /** 《梦林玄解》拆小的一份（kb/menglin/<n>.json）。 */
+  menglin(n: string): Promise<unknown>;
 }
 type Built2 = Built & { bookOf?: Record<string, string> };
 export const builtToJson = (b: Built): BuiltJson => ({
@@ -281,6 +286,9 @@ async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Ma
 // ---------- 解梦：《解梦大全》下篇象征条目 ----------
 const DREAM_DOC = 'knowledge/minsu/B086-解梦大全.md';
 let dreams: Promise<DreamSymbol[]> | null = null;
+let menglin: ReturnType<typeof menglinParts> | null = null;
+/** 《梦林玄解》拆小的各份（构建时、开发服务器用）。 */
+export const menglinParts = async (files: KnowledgeFiles) => packMenglin(JSON.parse(await files.read('sources/data/B102-menglin-jiemeng.json')) as MenglinData);
 /** 从《解梦大全》整理稿第八节（按主题的索引）与第九节（逐条释义）建象征表；释义经 cleanText 清理。 */
 export async function dreamIndex(files: KnowledgeFiles, titles: Record<string, string>): Promise<DreamSymbol[]> {
   const lines = (await files.read(DREAM_DOC)).split(/\r?\n/);
@@ -336,12 +344,12 @@ export async function handleKnowledgeRequest(
     const pre = env.pre;
     const read: DocReader = pre ? (p) => pre.cleaned(p, b.bookOf?.[p] ?? '') : (p) => cleanedDoc(env.files, b, p);
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
-    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools' };
+    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools', menglin: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
     // 免费试读：每本书的第一篇按服务器自己的书目判定。
     // 推算每项免费试 1 次（D-0021 第 26 点）：工具用的数据与解梦索引对所有人开放，次数只在用户本机记。
     // shortcut: 免费试用只在本机计次（domain/dianji.ts toolTried），直接调接口或清浏览器数据就能再用；要严格限次得按账号在服务器计次
-    const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream';
+    const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream' || what === 'menglin';
     if (!trial && !dianjiAllowed(need[what], false)) {
       const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
       if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
@@ -362,6 +370,12 @@ export async function handleKnowledgeRequest(
       dreams.catch(() => (dreams = null));
       return { status: 200, body: { symbols: await dreams } };
     }
+    if (what === 'menglin') {
+      const n = req.params.get('n') ?? '';
+      if (!MENGLIN_PART.test(n)) return { status: 404, body: { error: 'not-found' } };
+      const part = pre ? await pre.menglin(n) : (await (menglin ??= menglinParts(env.files)))[n];
+      return part ? { status: 200, body: part } : { status: 404, body: { error: 'not-found' } };
+    }
     const p = req.params.get('p') ?? '';
     if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await (pre ? pre.doc(p) : read(p)) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
@@ -376,6 +390,7 @@ export async function handleKnowledgeRequest(
 export const resetKnowledgeIndex = () => {
   built = null;
   dreams = null;
+  menglin = null;
   variants = null;
   cleaned.clear();
 };
