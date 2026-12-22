@@ -1,7 +1,7 @@
 /** 第十轮 F2：选日子、日详情、搜索。 */
 import { Lunar, Solar } from 'lunar-javascript';
 import { describe, expect, it, vi } from 'vitest';
-import { basisOf, leafOf, monthCells } from '../server/almanac';
+import { basisOf, leafOf, calCells } from '../server/almanac';
 import { TIERS, tierOf } from '../src/domain/almanacShared';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
@@ -12,6 +12,8 @@ import { dayGz } from '../src/domain/ganzhi';
 import { taishenRoom } from '../src/ui/TaishenDays';
 import { taishenPlace } from '../server/today-extra';
 import TAISHEN from '../server/data/B050-taishen.json';
+import { readFileSync } from 'node:fs';
+import { whoSay } from '../src/domain/say';
 
 const NOW = new Date(2026, 11, 21, 10);
 const days = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10));
@@ -113,8 +115,27 @@ describe('假日默认地区', () => {
 
 describe('月历圆点', () => {
   it('撕页写「诸事不宜」的，月历不标黄道绿点（p29-3）', () => {
-    const c = monthCells('2026-12').find((x) => x.date === '2026-12-28')!;
+    const c = calCells('2026-12').find((x) => x.date === '2026-12-28')!;
     expect(c.baishi).toBe(true);
-    for (const x of monthCells('2027-01').filter((y) => y.date.startsWith('2027-01'))) if (leafOf(x.date).ji.includes('诸事不宜')) expect(x.baishi, x.date).toBe(true);
+    for (const x of calCells('2027-01').filter((y) => y.date.startsWith('2027-01'))) if (leafOf(x.date).ji.includes('诸事不宜')) expect(x.baishi, x.date).toBe(true);
+  });
+});
+
+describe('接 F3 的两处', () => {
+  it('搜「梦见蛇」去解梦把字带过去；只搜「解梦」不带（p21-7）', () => {
+    expect(searchEvents('梦见蛇', NOW).link?.href).toBe(`#/tuisuan/jiemeng?q=${encodeURIComponent('梦见蛇')}`);
+    expect(searchEvents('解梦', NOW).link?.href).toBe('#/tuisuan/jiemeng');
+  });
+});
+
+describe('接 F5 的四处', () => {
+  it('闽台通书那条，新娘有名字的写名字（y3-T3）', () => {
+    expect(whoSay('按闽台通书，属虎的新娘这天不太好', { 男: '阿强', 女: '表妹', named: true })).toBe('按闽台通书，属虎的表妹这天不太好');
+    expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/: sayPage\(n\.replace/);
+  });
+  it('分享链接打开后不先说要开通会员；出殡有「把后面几天也排好」（p38-7）', () => {
+    const s = readFileSync('src/ui/PickView.tsx', 'utf8');
+    expect(s).not.toContain('再看一遍，要开通会员');
+    expect(s).toContain('把后面几天也排好 ›');
   });
 });

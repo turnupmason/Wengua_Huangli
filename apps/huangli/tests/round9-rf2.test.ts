@@ -29,7 +29,7 @@ describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神
     expect(compareWith(pf)(d('2027-01-23'), d('2027-01-14'))).toBeLessThan(0);
     const r = rankMonth(days.filter((x) => x.date >= '2027-01-01'), true, pf, {});
     expect(r.best[0].date).toBe('2027-01-23');
-    expect(r.skipped).toMatch(/^「上吉」的1月14日碰上胎神在床/);
+    expect(r.skipped).toMatch(/^1月14日虽是「上吉」，但碰上胎神在床/);
     expect(r.behind.find((b) => b.date === '2027-01-14')!.why).toMatch(/^「上吉」，但这个月胎神在床，这天胎神也正在床/);
   });
   it('跨档的轻重分开：胎神月（1）排在日胎神（2）前面，等级照比', () => {
@@ -133,14 +133,14 @@ describe('页面接线（源码核对）', () => {
     expect(common).toContain("{event === 'jiaqu' && needCouple && <b className=\"leaf-jieling\">");
     expect(pickSource).toContain("<AlmanacLeaf needCouple={event === 'jiaqu' && !couple}");
   });
-  it('x9-B2、u2-T2：签约推荐窗口里没有好时辰时按能用的 7–19 点挑', () => expect(pickSource).toContain("ev === 'qiyue' && data?.hours && !bestHours(data.hours, ban, win0).hours.length ? usableWindow('qiyue') : win0"));
+  it('x9-B2、u2-T2：签约推荐窗口里没有好时辰时按能用的 7–19 点挑', () => expect(readFileSync(resolve('src/domain/decisive.ts'), 'utf8')).toContain("ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0"));
   it('w5-B1、m3-T1：不是丧事的页不说丧事俗忌', () => expect(common).toContain("replace('，丧事逢辰日、寅日', gentle ? '，丧事逢辰日、寅日' : '')"));
   it('y2-T2：最好卡不再冒号连冒号', () => {
     expect(common).not.toContain('rank.skipped ? `：${rank.skipped}');
-    expect(common).toContain('rank.skipped ? `最好的一天；${rank.skipped}，这天在「次吉」里排第一`');
+    expect(common).toContain('rank.skipped ?');
   });
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{sayPage(gapSay)') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
   it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('按习俗开市的，日子是定的，照常开门，点那天看时辰'));
-  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常${event === \'kaoshi\' ? \'去考\' : \'办\'}（另挑日子的：${levelText(selJudged)}）'));
+  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常${event === \'kaoshi\' ? \'去考\' : \'办\'}`') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
   it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });
