@@ -134,14 +134,16 @@ details[open] > summary .alm-fold-tip { display: none; }
 }
 @media (max-width: 359px) { .alm-events button { font-size: var(--fs-sm); } }
 
-/* 手机：选定一件事后选事区收成一行（PickView pickerOpen）；页头收小。桌面不显示这一行。 */
+/* 手机、平板：选定一件事后选事区收成一行（PickView pickerOpen），日历不被挤到下面（F-03）；手机页头收小。桌面不显示这一行。 */
 .alm-picked { display: none; }
-@media (max-width: 680px) {
-  .alm-pagehead h2 { letter-spacing: 0.08em; }
+@media (max-width: 999px) {
   .alm-picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md) var(--sn); color: var(--mo-2); }
   .alm-picked b { color: var(--zhu); font: 600 var(--fs-lg) var(--hd); letter-spacing: 0.04em; }
   .alm-picked button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
   .alm-pick.is-folded .alm-label, .alm-pick.is-folded .alm-groups, .alm-pick.is-folded .alm-events, .alm-pick.is-folded .alm-event-plain { display: none; }
+}
+@media (max-width: 680px) {
+  .alm-pagehead h2 { letter-spacing: 0.08em; }
   .alm-label { font-size: var(--fs-sm); line-height: 1.6; }
   .alm-groups { margin-bottom: 10px; }
   .alm-events { gap: 6px; }
@@ -488,13 +490,6 @@ details[open] > summary .alm-fold-tip { display: none; }
 /* 桌面：左栏不再固定高度、栏内滚动（F-14：最吉卡、候选、全年被切掉，又没有滚动条） */
 @media (min-width: 1000px) {
   .app .alm-page > .alm-calwrap { position: static; max-height: none; overflow: visible; padding: 0; }
-}
-/* 平板：选定事项后选事区也收成一行，日历不被挤到下面（F-03） */
-@media (min-width: 681px) and (max-width: 999px) {
-  .alm-picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md) var(--sn); color: var(--mo-2); }
-  .alm-picked b { color: var(--zhu); font: 600 var(--fs-lg) var(--hd); }
-  .alm-picked button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-  .alm-pick.is-folded .alm-label, .alm-pick.is-folded .alm-groups, .alm-pick.is-folded .alm-events, .alm-pick.is-folded .alm-event-plain { display: none; }
 }
 .alm-bar b.is-zero { color: inherit; }
 /* 选了事时撕页总评：通用的那句退成小字（A-13） */

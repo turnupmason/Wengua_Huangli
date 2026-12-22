@@ -27,6 +27,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const far = !!t.lead && !now; // 翻到后面的月份：更早的月份也许就有，不说「最近」
   // 后面月份最早的就是最好的那天，只说「最好的一天」
   if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后最近的好日子' : `${far ? `${mw}最早` : '最近'}的${[near, t.best, wk].some(sooner) ? `${lead?.tier}日子` : '好日子'}`);
+  else add(t.best, `${mw}最好的一天`);
   // 年前年后、要上班日办的，比「这个月就要办」更要紧，跟在第一行后面
   add(before, '年前最好的一天');
   add(t.spring?.after, '年后最好的一天');

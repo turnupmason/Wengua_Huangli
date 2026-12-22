@@ -165,8 +165,8 @@ export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: strin
     ...(c.groom ? [{ who: '新郎' as const, zhi: step(c.groom, 5), book: '' }, { who: '新郎' as const, zhi: step(c.groom, 7), book: '《剋择讲义》' }] : []),
   ];
 }
-/** 看的这个月（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
-export const slowSay = (month: string, c?: Couple) => { const y = shareYear(`${month}-15`); return c && hunXiongYears(c).some((x) => x.zhi === ZHI[(y - 4) % 12]) ? yearSlow(y) : ''; };
+/** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
+export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); return c && hunXiongYears(c).some((x) => x.zhi === ZHI[(y - 4) % 12]) ? yearSlow(y) : ''; };
 /** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
 export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
