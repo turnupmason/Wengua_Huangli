@@ -6,7 +6,7 @@ export { NOTE_MAX } from './shareLimit';
 import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
-import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 import { shortOf, showPreview } from './shareDelivery';
@@ -276,7 +276,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
-  const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
+  const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
   return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
@@ -344,7 +344,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   return rows;
 }
 /**
- * 品牌名「问卦•黄历」：中间的点单独画成小圆点、两边不留空（第四轮 E-05：衬线字体里 U+2022 两边留白，看着像「问卦 · 黄历」）。
+ * 品牌名「问卦•黄历」：中间的点单独画成小圆点、两边不留空（第四轮 E-05：衬线字体里 U+2022 两边留白，看着像点的两边各空一格）。
  */
 export function drawBrand(ctx: CanvasRenderingContext2D, cx: number, y: number, font: string, color: string, align: 'center' | 'left' = 'center') {
   ctx.save();

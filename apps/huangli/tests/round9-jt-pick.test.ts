@@ -168,7 +168,7 @@ describe('A-32 未改，维持 F-72（D-0022）：最好一天按等级叫', () 
     // 2026-12-17 第六批：「「最吉」是这一段里……」讲标签怎么起名，不再给用户看；标签本身照旧
     // fix14 K20（k12）：按远近排的（宝宝的事、丧事）第一天叫「最近能用」，「最吉／本月最好」只给等级排第一的那天
     expect(pickSource).toMatch(/<em className="seal is-best">\{tierOf\(f\) === '上吉' \? '最吉' : cert \? '工作日里最好' : filtering \? '筛选内最好' : zang \? '优先考虑' : `\$\{mWord\}最好`\}<\/em> : bestDates\.has\(f\.date\) && rank\.byDate && <em className="seal is-best">\{urgent \? urgentRank\.tag : kidFrom \? `离\$\{kidMark\}最近` : '最近能用'\}<\/em>/);
-    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? \(urgent \? urgentRank\.tag : pushTag \|\| '最近能用'\) : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
+    expect(src('ui/ProView.tsx')).toMatch(/const bestSeal = rank\.best\.length \? \(rank\.byDate \? \(urgent \? urgentRank\.tag : together \? '和入宅同一天' : pushTag \|\| '最近能用'\) : tierOf\(rank\.best\[0\]\) === '上吉' \? '最吉' : tierOf\(rank\.best\[0\]\) === '平' \? '相对好一点' : '最好'\)/);
   });
 });
 

@@ -277,6 +277,7 @@ export function ShareBar({ tool, big, lines, path }: { tool: string; big: string
 export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
+export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */
 export function lastShan(): string {
   try {
@@ -289,7 +290,7 @@ export function lastShan(): string {
 /** 选大门朝向：和「我家」同一套八个方向按钮，24 个细方向和指南针度数收在「更细」里（第十轮 p17-10）。optional：可以不选。 */
 export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: BadAt; value: string; onChange: (s: string) => void; hint?: string; optional?: boolean }) {
   const pick = (s: string) => {
-    try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ }
+    keepShan(s);
     onChange(s);
   };
   return (

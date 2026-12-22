@@ -1,7 +1,7 @@
 /** 今日页特有的时辰、提醒与分享。仅在打开今日或生成分享图时加载。 */
 import { showLabel, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, jiLead } from './plain';
+import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, jiLead, taishenPlain } from './plain';
 import { sayLite } from './say';
 import { farHour, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD } from './hourSay';
 import { zhengOf } from './leafExplain';
@@ -208,7 +208,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     // fix16 A18（x18）：页面冲煞栏写的是这天天克地冲的那几个生年（乙丑、癸丑都是正冲），分享同一份，不只写冲的那一个干支
     chongsha: leaf.chong ? `冲${leaf.chong}（${zhengOf(leaf.ganzhi).join('、') || leaf.chongGanzhi}正冲），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
-    taishen: taishen ? `${taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）。` : '',
+    taishen: taishen ? `${taishenPlain(taishen, isToday ? '今天' : '这天')}（家有孕妇留意）。` : '',
     // 第九轮 S4（k6-T1）：「这天冲我（属兔）：我办的大事这天不太合适」→「这天冲我（属兔），我的大事另挑」
     mine: [more.chong?.replace(/：我办的大事(?:这天不太合适|另挑日子)/g, '，我的大事另挑'), mine ? mineNote(more.noHouse, more.single) : ''].filter(Boolean).join('；'),
     // 第九轮 S4（x19-B1、z10-B2）：出远门的讲究单独一行，非今天不说「今天」

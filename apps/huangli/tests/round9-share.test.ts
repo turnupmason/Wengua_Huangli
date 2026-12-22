@@ -85,7 +85,7 @@ describe('S3 分享行话与重复', () => {
   it('x6-T2、z4-T3、z4-T2 搬家 2027-01-15 爸妈家：不说「和它相冲」，六合与「很合」不说两遍', () => {
     const t = shareText(opts('banjia', '2027-01-15', undefined, { gz: '丁未', nv: '乙巳', shan: '子' }, { jiaWord: '爸妈家', fam: '家里人', owners: { 未: '妈妈', 巳: '爸爸' } }));
     expect(t).not.toContain('和它');
-    expect(t).toContain('今年逢坐三煞，这天又和朝向相冲');
+    expect(t).toContain('2026年逢坐三煞，这天又和朝向相冲'); // 第十轮 p11-10：分享写明是哪一年（1月15日还在立春前，算 2026 年）
     expect(t).not.toMatch(/六合、和爸妈家很合/);
   });
   it('x6-B2 婚嫁 2027-10-01：月份原因只说一次，白虎大杀、箭刃名目不进分享', () => {

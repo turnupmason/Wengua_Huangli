@@ -9,7 +9,8 @@ import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, URGENT_SANG, showL
 import { EVENT_PLAIN } from '../src/domain/eventPlain';
 import { toFanFor } from '../src/domain/fanti';
 import { oftenOf, teaserOf } from './almanac';
-import { MONTH_TOPICS, SEASON, monthPage, monthWindow, nearestGood, seasonPage, topicOf, weddingCard, type SeasonId } from './zeriMonth';
+import { qingSay } from '../src/domain/decisive';
+import { MONTH_TOPICS, SEASON, monthPage, monthWindow, nearestGood, qingNote, seasonPage, topicOf, weddingCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -111,6 +112,8 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
     }
     const previews = preview?.months ?? months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
     let far: ReturnType<typeof nearestGood>[] | undefined;
+    // 逢清明的（开业、搬家等），和选日子同一句，另给介意的人一天（第十轮 p34-N1、p34-5）
+    const qing = (b: { date: string; qm?: string }) => (b.qm === undefined ? '' : `<p class="note">${qingSay(b.qm, b.date.slice(0, 4))}。</p>`);
     months.forEach((m, i) => {
       const r = previews[i];
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
@@ -120,12 +123,13 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
         const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
         const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
         lines.push(`<p class="best">${sang ? '可优先考虑' : r.best.tier === '平' ? '可以考虑的一天' : '最好的一天'}：<span class="nw"><b class="d">${best}</b>${seal(r.best.tier)}</span>${ties}</p>`);
+        lines.push(qing(r.best));
         // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
         if (r.best.before?.length) lines.push(`<p class="note">更早还有能用的日子，因为有讲究排在后面：${r.best.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}。</p>`);
         if (r.best.late) lines.push(`<p class="note">这一天要等${esc(r.best.late)}以后才能用。</p>`);
         if (r.best.wg?.length) lines.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span></p>`);
-        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}）${r.top ? `，好日子 ${r.top} 天` : ''}。七部择日古书合看，免费看每月最好的一天。`;
+        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。七部择日古书合看，免费看每月最好的一天。`;
       } else {
         lines.push(`<p>这个月没有宜${doing}的日子。</p>`);
       }
@@ -135,7 +139,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
         const j = next ? undefined : (far ??= [nearestGood(topicOf(ev, name), months[2])])[0];
         const [d, tier] = next ? [next.date, next.tier] : j ? [j.date, tierOf(j)] : ['', '' as ZongTier];
         // 往后一年也没有上吉、次吉的，本月已有「平」就不必再给一个「平」
-        if (d && !(tier === '平' && r.best)) lines.push(`<p>往后最近${tier === '平' ? '可以考虑的日子' : '的好日子'}：<span class="nw"><b class="d">${d.slice(0, 4) === m.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}（${wk(d)}）</b>${seal(tier)}</span></p>`);
+        if (d && !(tier === '平' && r.best)) lines.push(`<p>往后最近${tier === '平' ? '可以考虑的日子' : '的好日子'}：<span class="nw"><b class="d">${d.slice(0, 4) === m.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}（${wk(d)}）</b>${seal(tier)}</span></p>${next ? qing(next) : j ? qingNote(ev, j) : ''}`);
       }
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列

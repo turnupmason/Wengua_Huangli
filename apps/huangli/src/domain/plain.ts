@@ -30,6 +30,13 @@ const JIANCHU_PLAIN: Record<string, string> = { 建: '万事起头', 除: '除�
 export const LEAF_EVENT = new Set<string>([...EVENT_LIST.map((e) => e.label), '嫁娶']);
 /** 胎神一行去掉「家里没有孕妇不用管」（第四轮 H-29：家里有孕妇时；H-30：正文和说明各说一次）。 */
 export const taishenOnly = (now: string) => now.replace(/家里没有孕妇不用管。?/, '');
+/** 分享里的胎神一句（第十轮 p14-5：和今日页同一套白话，不说石碓石磨、鸡窝）；后面另接的（「这件事……」）照留，认不得的照原文。 */
+export function taishenPlain(now: string, day: string): string {
+  const t = taishenOnly(now).replace(/[。；，\s]+$/, '');
+  const m = /^这天在.+?；农历这个月在[^。；]+/.exec(t);
+  const s = m && taishenSay(`${m[0]}。`, day);
+  return s ? `${s.day}；${s.month}${t.slice(m![0].length)}` : t;
+}
 /** 现代家里多半没有的几样（胎神歌诀里的旧物）。 */
 const OLD_HOME = /石碓|石磨|鸡窝|仓库|仓房/;
 /**

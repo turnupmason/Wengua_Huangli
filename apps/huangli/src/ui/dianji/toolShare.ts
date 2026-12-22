@@ -3,6 +3,7 @@
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
+import { dateLabel, shareBase } from '../../domain/calendarShare';
 import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
@@ -107,6 +108,11 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
 export async function shareCard(x: ToolCard) {
+  // 第十轮 p38-N3：没给二维码的（小六壬、眼跳、宿曜、起名、做七……）补上当前这个工具的，只带工具名，不带地址里的资料；p38-N4：说「今天」的印上是哪天
+  const id = /^#\/tuisuan\/([a-z]+)/.exec(location.hash)?.[1];
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码打开这一页' : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
   return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
 

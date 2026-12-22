@@ -214,9 +214,9 @@ describe('附带 1：升降一句同一处（坟、房子）只说一次开头',
     });
   it('修造坐子 3/16、动土坐午 2/14（改前「和房子朝向相冲」重说）', () => {
     const a = build('xiuzao', '2027-03-16', { name: '我', single: true, sex: '男', birth: '1975-07-07', shan: '子' } as Jia);
-    expect(dayShareLines(a.o).why.join('\n')).toContain('房子朝向今年被年份五行所克，这天又和朝向相冲');
+    expect(dayShareLines(a.o).why.join('\n')).toContain('2027年被年份五行所克，这天又和朝向相冲' /* 第十轮 p11-10：分享写明哪一年 */);
     const b = build('dongtu', '2027-02-14', { name: '我', single: true, sex: '女', birth: '1979-08-08', shan: '午' } as Jia);
-    expect(dayShareLines(b.o).why.join('\n')).toContain('房子朝向今年逢阴府太岁，这天又和朝向相冲');
+    expect(dayShareLines(b.o).why.join('\n')).toContain('2027年逢阴府太岁，这天又和朝向相冲');
   });
 });
 
