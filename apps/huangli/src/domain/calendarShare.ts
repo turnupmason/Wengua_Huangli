@@ -103,7 +103,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const y = /^([tkh])([bg])(0?)$/.exec(c);
     const yz = y && (y[2] === 'b' ? couple.bride : couple.groom);
     const down = up || (y?.[3] ?? /^f[1-4](0?)$/.exec(c)?.[1]) ? '' : '，已降一等';
-    if (y && yz && ZHI.includes(yz)) { const who = `${y[2] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yz)]}）`; return [y[1] === 't' ? `今年太岁冲${who}${down}` : y[1] === 'k' ? `今年是${who}的婚凶年${down}` : `这天和${who}生肖相害${down}`]; }
+    if (y && yz && ZHI.includes(yz)) { const who = `${y[2] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yz)]}）`; return [y[1] === 't' || y[1] === 'k' ? yearSlow('这一') /* 和分享文字同一句 */ : `这天和${who}生肖相害${down}`]; }
     const fy = /^f([1-4])0?$/.exec(c);
     if (fy) return [`这个月对${['公婆', '新娘的父母', '新郎', '新娘'][Number(fy[1]) - 1]}稍有不利${down}`]; // 和分享升降一句（hunShort）同一说法，落地页另带属相、降没降
     const x = /^x([bg])([xph])$/.exec(c);
@@ -113,6 +113,14 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
   });
 }
 
+/** 分享里写明是哪一年（第十轮 p11-10：发出去的话过几个月再看，「今年」不知道是哪年）。shortcut: 立春按 2 月 4 日换年，差一天的年份在 2 月 3、5 日；句子里带「（未年）」的按那个字认，不受影响。 */
+export const shareYear = (date: string) => Number(date.slice(0, 4)) - (date.slice(5) < '02-04' ? 1 : 0);
+export const sayYear = (t: string, date: string) => t
+  .replace(/今年（(.)年）/g, (all, z: string) => { const y = shareYear(date); const hit = [y, y - 1, y + 1].find((n) => '子丑寅卯辰巳午未申酉戌亥'[(((n - 4) % 12) + 12) % 12] === z); return hit ? `${hit}年（${z}年）` : all; })
+  .replace(/今年/g, `${shareYear(date)}年`);
+/** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
+export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
+export const YEAR_SLOW = /婚凶年|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
 /** 这天煞在哪一方（日支三合局的对冲方，第五轮 F-34：出行不宜往这边去）。 */

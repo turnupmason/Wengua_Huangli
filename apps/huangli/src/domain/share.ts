@@ -2,12 +2,12 @@
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
-import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice } from './plain';
+import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
-import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, HEED_CODE, XPH_CODE, noDownSay, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
-export { dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
+import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, HEED_CODE, XPH_CODE, noDownSay, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
+export { sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, todayHoursPick, farPickSay, todayHoursAhead, jieAfterSpan, jieAfterLabel, todayHoursShare, todayHoursLine, todayHoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
 export { isDayHour };
@@ -182,7 +182,9 @@ const foldKinds = (ks0: string[]) => {
  */
 function goodKinds(xs: string[], jw: string, o: { single?: boolean; owners?: Record<string, string>; grave?: boolean }): string {
   const who = o.single || /^(新人|孩子|过世的人|主祭的人)$/.test(jw) ? jw : '家里人';
-  const ks = [...new Set(xs.map((x) => (/贵人|禄/.test(x) ? `和${jw}很合` /* D-0023 第 25 点（P-05）：贵人、禄日是出生年的细节，分享不写 */ : /六合/.test(x) ? `和${who}的生肖六合` : /三合/.test(x) ? `和${who}的生肖三合` : plainXz(x, o.single, o.grave, o.owners).replace(/^这天/, '').replace(/（[^（）]*）$/, ''))))];
+  // 第十轮 v12-B4：页面点了名的（和小林六合），分享也点名，不说「家里人」；认不出是谁的照旧
+  const at = (x: string) => { const n = who === '家里人' ? o.owners?.[/本命(\S)(?:六合|三合)/.exec(x)?.[1] ?? ''] : ''; return !n || /^(你们俩|我们俩|家里人|新人)$/.test(n) ? who : n === '你' ? '我' : n; };
+  const ks = [...new Set(xs.map((x) => (/贵人|禄/.test(x) ? `和${jw}很合` /* D-0023 第 25 点（P-05）：贵人、禄日是出生年的细节，分享不写 */ : /六合/.test(x) ? `和${at(x)}的生肖六合` : /三合/.test(x) ? `和${at(x)}的生肖三合` : plainXz(x, o.single, o.grave, o.owners).replace(/^这天/, '').replace(/（[^（）]*）$/, ''))))];
   // 第九轮 S3（z4-T2、z6-T6、x17-T4）：已说「和家里人的生肖六合／三合」的，「和爸妈家很合」同义，不再说
   return ks.filter((k) => !(k === `和${jw}很合` && ks.some((y) => /的生肖(六合|三合)$/.test(y)))).join('、');
 }
@@ -278,7 +280,9 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   // 「大利月」不当好处说（第三轮 F-32）
   const yxj = (ok ? (j.level === '忌' ? [] : j.reasons.filter((r) => !isDaliyue(r))) : j.ji.filter((x) => !x.includes('不在《') && !((x === '月忌日' || x === '杨公忌日') && !!j.zonghe?.why.some((w) => w.startsWith(`${x}：`))) /* 第八轮 S3①（n2、n4）：月忌、杨公忌对这件事只提醒的，和详情（softJi）一样不当不宜的理由 */)).map(plainYxj);
   // 第四轮 E-02、第六轮 E-06：升等、降等（含和家里不合）合成一句，紧跟几部书怎么说
-  const line = tierLine(j, { single, owners, jiaWord, grave });
+  const line0 = tierLine(j, { single, owners, jiaWord, grave });
+  // 第十轮 p12-6：行嫁月压低的，和页面结论一样说清是老讲究（decisive.ts softMonth）
+  const line = !ok && !grave && /这个月对(新娘|新郎|公婆)/.test(line0) ? `${line0}；这是老讲究，不讲究的照常办` : line0;
   // 「三年内升官」这类话不进分享（第四轮 E-26：给宝宝剃胎头的分享写「升官」）；第六轮 E-31：「排序参考」只给自己看
   // fix15 T2：升降一句已说的（「这天冲新娘的生肖（属牛）」），理由里不再单列一行「……，不宜」
   // 第十二轮回归 j1-8：《剋择讲义》那句在「为什么」里已去掉句尾（plainZonghe），升降一句说过的也不再单列一行
@@ -288,6 +292,7 @@ export function shareReasons(j: AlmanacJudgedData, owners?: Record<string, strin
   const said = (x: string) => !!line && (((m) => !!m && lineN.includes(`这个月对${m[1]}`))(/^按女方生肖，\S+?月出嫁对(新娘|公婆|新郎|新娘的父母)/.exec(x)) || ((m) => !!m && lineN.includes(`${m[1]}宿值日`))(/^值日的(\S)宿，老说法不吉$/.exec(x)) || lineN.includes(x) || say(lineN).includes(say(x)) || (/^另有 \d+ 条旧书讲究说这天不宜/.test(x) ? /还有几条旧讲究/.test(lineN) : /，(不宜|降一等)$/.test(x) ? ((y) => lineN.includes(y) || lineN.includes(hunShort(y)) || say(lineN).includes(say(y)))(x.replace(/，(不宜|降一等)$/, '')) : /^(这件事的时段里|交节当天)没有能用的时辰/.test(x) ? /没有能用的时辰/.test(line) : /^(《剋择讲义》|老通书说这天逢|这天有[日月]\S*食)/.test(x) /* 第二十轮 M1：已改成短白话 */ && (lineN.includes(x) || say(lineN).includes(say(x)) || ((ns) => !!ns && ns.every((n) => lineN.includes(n)))(x.match(/「[^」]+」/g)) /* 升降一句里几条连说成「又逢「天火日」」，按名目认 */)));
   return [z?.summary, line, ...(z ? (ok ? z.good : z.bad).filter((x) => !said(x)) : []), ...yxj.filter((x) => !said(x))]
     .filter((x): x is string => !!x && !x.startsWith('排序参考'))
+    .filter((x) => ok || !line || !/^值日的\S宿，老说法不吉$/.test(x)) // 第十轮 p12-6：页面「不利」没列、收在「另外几条」里的星宿，不拿来当分享的理由
     .map((x) =>
       x
         .replace(/。古书说(做大事碰上它，)?三年内[^；。]*$/, '')
@@ -561,6 +566,8 @@ export const fixedSay = (ev: string, tier: string) => {
   return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : `${what}的日子定了就照常去，`}${go}`;
 };
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
+/** 「另有 N 条小提醒」只在文字里说（点得开链接），图上不印（第十轮 p11-N1）。 */
+export const noMore = (heed: string) => heed.replace(/(?:^|；)另有 \d+ 条(?:小提醒|旧俗讲究)[^；]*$/, '');
 /** D-0037 Q5：天嗣（「这天的天干克新娘出生年的天干，老书说对求子不太顺」）不进分享——发给父母、长辈的不说生孩子的事；页面详情照说。 */
 const TIANSI = /天嗣/;
 /** 拿掉天嗣之后的那份 → 原来那份（tierLine 照原来的步骤算升降）。 */
@@ -584,6 +591,9 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const items = heedItems(o.judged, why0, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam })
     // 第十轮 p19-11：「当天有几种生年、岁数的亲属要回避」没说是哪几种，看了只会不安；分享不带（日课单、详情照说）。「并列两说」是底本考据，分享也不带
     .filter((x) => !/当天有几种生年|并列两说/.test(x.text));
+  // 第十轮 p11-N1：发给两家父母的，婚凶年、太岁冲新人几条合成一句缓的；本命三杀、羊刃这类名目只计数，打开链接看
+  const si = items.findIndex((x) => YEAR_SLOW.test(x.text));
+  if (si >= 0) items.splice(0, items.length, ...items.map((x, i) => (i === si ? { ...x, text: yearSlow(shareYear(o.date)) } : YEAR_SLOW.test(x.text) ? { ...x, text: '' } : x)));
   const why = why0.map((w) => onlyHeed(w, items));
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
@@ -594,7 +604,10 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第九轮 S1（x10-B2）：出行只因归忌降等的，升降一句已说「出发可以，回程另挑」，不再接「这天不宜出门」，好时辰照给
   const goOut = o.ev === 'chuxing' && why.some((w) => /出发可以/.test(w));
   const fixedLine = !goOut && o.ev && FIXED_EV.has(o.ev) && !isGood(o.judged) && !fixedOf(o.ev, o.judged) && !noHourDay(o.judged) ? fixedSay(o.ev, tierOf(o.judged)) : '';
-  const hl = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (o.ev === 'kaoshi' && !noHourDay(o.judged)) /* D-0037 Q7 B：考试第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
+  const hl0 = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (o.ev === 'kaoshi' && !noHourDay(o.judged)) /* D-0037 Q7 B：考试第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
+  // 第十轮 p12-6：不宜的日子页面照给时辰（「只在不得不这天办时参考」），分享也写挑哪个时辰；冲得太重、时辰化解不了的不写
+  const force = hl0 === undefined && !zang0 && /凶/.test(tierOf(o.judged)) && !noHourDay(o.judged) && !why.some((w) => /相冲|这天冲/.test(w)) ? hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions)) : undefined;
+  const hl = hl0 ?? (force && /^好时辰：/.test(force) ? `不得不这天办的，挑${force.replace(/^好时辰：/, '')}` : undefined);
   // 升降一句已按他算过的冲（「和爸妈家的配合：相冲，最多只算凶」），冲煞一句不再把他列进「只作提醒」（换资料复走 w8 爸妈家）
   const ow = o.owners ?? {};
   // 第八轮 S3④（n2）：升降一句真说了冲（「这天和家里人正面相冲」）才把那位从冲煞一句里拿掉；没说的（上吉那天没有那一步）照点名
@@ -607,11 +620,11 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第八轮 S6：页顶已说过的（本月每天都有的说明，详情不再列）不算进「另有 N 条」；送亲避属相这类整年的 isOldTip 已不算
   const top = new Set(o.topSaid ? detailCautions(o.judged, o.ev ?? '', o.shan).filter((c) => o.topSaid!.has(c.raw)).map((c) => c.text.replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，')) : []);
   return {
-    why: [...why, ...(fixedLine ? [fixedLine] : [])].map(noDownSay),
+    why: [...why, ...(fixedLine ? [fixedLine] : [])].map(noDownSay).map((x) => sayYear(x, o.date)),
     // 第八轮 S6：「另有 N 条旧俗讲究」和详情折叠同一个认法（isOldTip），页顶已说的不算；S3⑤：闽台通书的说法、按《剋择讲义》看新娘出生年的时辰（推荐的时辰已避开）也不进「要留意」
     // 第八轮 X9-3（k23）：丧事的分享（文字和图同一份），名目（勾绞、土禁、八座冰消、病符……）排到最后，条数多时先收进「另有 N 条」，长辈先看到白话的几条
     // 第八轮二 share#9（x20-W4、X9-3）：丧事分享只说白话——带书名、神煞名目（天兵时、勾绞、土禁、暗建……）的几条不进「要留意」，并进「另有 N 条」
-    heed: noDownSay(((ts) => { const zang = o.grave || (!!o.ev && ZANG_EV.has(o.ev)); const term = zang ? ts.filter(zangTerm) : []; return shortHeed(ts.filter((t) => !term.includes(t)), zang ? 2 : 3 /* 第九轮 S6（z9-T4、x20-T1）：丧事（给长辈看）「要留意」只留两条，文字和图同一份 */, zang ? 0 /* 第九轮回归（x20-T1）：丧事不再接「另有 N 条旧俗讲究」，长辈看的版本只留要紧的 */ : items.filter((x) => x.text && !x.xz && isOldTip(x.text) && !top.has(x.text)).length + term.length); })(items.map((x) => x.text).filter((t) => t && !(hl && /没有好时辰/.test(hl) && t.startsWith(HEED_CODE.D)) /* 第九轮 S3（w7-R6）：好时辰一行已说时段外，不说第二遍 */ && !isOldTip(t) && !yearWide(t.replace('送亲的人，', '送亲的人：')) && !/按《剋择讲义》看(新娘|女方)的出生年）$/.test(t)))),
+    heed: sayYear(noDownSay(((ts) => { const zang = o.grave || (!!o.ev && ZANG_EV.has(o.ev)); const term = zang ? ts.filter(zangTerm) : ts.filter((t) => HUN_TERM.test(t)); return shortHeed(ts.filter((t) => !term.includes(t)), zang ? 2 : 3 /* 第九轮 S6（z9-T4、x20-T1）：丧事（给长辈看）「要留意」只留两条，文字和图同一份 */, zang ? 0 /* 第九轮回归（x20-T1）：丧事不再接「另有 N 条旧俗讲究」，长辈看的版本只留要紧的 */ : items.filter((x) => x.text && !x.xz && isOldTip(x.text) && !top.has(x.text)).length + term.length); })(items.map((x) => x.text).filter((t) => t && !(hl && /没有好时辰/.test(hl) && t.startsWith(HEED_CODE.D)) /* 第九轮 S3（w7-R6）：好时辰一行已说时段外，不说第二遍 */ && !isOldTip(t) && !yearWide(t.replace('送亲的人，', '送亲的人：')) && !/按《剋择讲义》看(新娘|女方)的出生年）$/.test(t)))), o.date),
     heedCodes: items.map((x) => x.code).filter(Boolean).join('.'),
     chong: chongLine(o.judged.ganzhi, { ev: o.ev, ...o.chong, names: o.chong?.names?.filter((n) => !counted.has(n)), ...chongRule(o.judged.cautions, (o.grave && o.jiaWord === '过世的人') || !o.judged.zonghe?.xz?.notes.some((n) => /冲祭主本命/.test(n)) /* 第九轮回归（n3-RT3）：没填过世的人也不出假设句（说了冲主祭的人的照旧） */) }),
     // 第二次回归 C-15（D-0023 补记）：推荐的好时辰不再叫人避开
@@ -619,7 +632,7 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
     hours: hl,
     fang: o.fang ? `方位：${o.fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}` : '',
     // 第六轮 E-28：详情提醒胎神的（家有孕妇、动房子的事），分享也带，和今日分享同一句
-    taishen: o.taishen ? `胎神：${o.taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）` : '',
+    taishen: o.taishen ? `胎神：${taishenPlain(o.taishen, '这天')}（家有孕妇留意）` : '',
   };
 }
 /**
@@ -634,6 +647,8 @@ export const onlyHeed = (line: string, items: { text: string }[]) =>
   });
 /** 丧事分享里不说的一条（带书名、神煞名目，第八轮二 share#9）。 */
 export const zangTerm = (t: string) => ZANG_TERM.test(t) || /《/.test(t);
+/** 婚嫁分享里不直接印的吓人名目（第十轮 p11-N1），并进「另有 N 条」。 */
+export const HUN_TERM = /男厄|女产|羊刃|箭刃|「三杀」|孤辰|寡宿|夫星|天嗣|歌诀说对婚姻不利/;
 const ZANG_TERM = /勾绞|土禁|八座冰消|病符|铅弹子|重丧|重复日|天贼|魁罡|河魁|天罡|阴错|阳错|天兵|暗建|五黄|日流太岁|坐向专忌|卷[一二三四五六七八九十]/;
 export function shareText(opts: DayShareOpts): string {
   const { date, eventLabel, judged, coupleLine } = opts;

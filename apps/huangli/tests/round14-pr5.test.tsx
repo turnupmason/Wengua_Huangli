@@ -124,7 +124,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     const la = eventMonth('2027-01', 'banjia', undefined, undefined, tzFnOf('America/Los_Angeles')!).days.find((d) => d.date === '2027-01-05')!;
     // fix16 B3-23：当地 6:10 已交节、时段整段在交节以后的，说成「只有早上 7–9 点、上午 9–11 点能用」，日课单不再当交节日提示（noUseHour 不取）
     const x = la.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
-    expect(/能用的只有(.+)$/.exec(x)?.[1]).toBe('辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
+    expect(/^只有([^：]+)能用：/.exec(x)?.[1]).toBe('辰时（7–9 点，早上）、巳时（9–11 点，上午）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
     expect(noUseHour({ cautions: la.cautions, date: '2027-01-05' })).toBe('');
   });
   it('k13：国内交节日 3/6 装修开工，客户单取得到「巳时」这一句', () => {
@@ -132,7 +132,7 @@ describe('P5 x7、x17：海外日课单客户单与核对单同一口径', () =>
     // fix16 B3-23（k7）：凌晨 3:40 交惊蛰、时段 7–19 点，不说「只有北京时间 3:40 以后能用」
     const x = d.cautions.find((c) => /^只有[^：]+能用：/.test(c)) ?? '';
     expect(x).not.toMatch(/以后能用/);
-    expect(/能用的只有(.+)$/.exec(x)?.[1] ?? '').toContain('巳时');
+    expect(/^只有([^：]+)能用：/.exec(x)?.[1] ?? '').toContain('巳时'); // 第十轮 v12-N5：能用的时辰一句里只说一遍
   });
   it('定稿记下按哪里的钟点', () => {
     const c: Commission = { ...newCommission('ruzhai', '2027-01'), home: true, items: ['banjia'], choices: { banjia: { date: '2027-01-14' } } };

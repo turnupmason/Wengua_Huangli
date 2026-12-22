@@ -9,7 +9,7 @@ import { basisOf, eventMonth } from '../server/almanac';
 import { signShare, verifyShare, DEV_SHARE_KEY } from '../server/shareSign';
 import { tierOf, yearWide, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { ALL_SEVEN, plainVotes, tierTrace } from '../src/domain/plain';
-import { HEED_CODE, ZANG_EV, fixedDay, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, noTianSi } from '../src/domain/share';
+import { HEED_CODE, HUN_TERM, YEAR_SLOW, sayYear, ZANG_EV, fixedDay, heedPlain, isOldTip, zangTerm, chongLine, dayShareLines, detailCautions, heedFromCodes, heedItems, onlyHeed, hourHeed, jiBody, saidInTier, shareText, tierLine, todayShare, type DayShareOpts, noDownSay, noTianSi } from '../src/domain/share';
 import { say, sayLite } from '../src/domain/say';
 import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -55,7 +55,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
-      const line = noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })); // 2026-12-17：分享不说「不再往下降」
+      const line = sayYear(noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })), d); // 第十轮 p11-10：分享写明哪一年，不写「今年」 // 2026-12-17：分享不说「不再往下降」
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
         expect(text, at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
         // 第八轮 T1：不再逐级报等级（原断言「最后一条写到这天的等级」「升了几次写几次」）；升过的说「更好」，降过的说「差一些」或「好坏相抵」
@@ -66,7 +66,11 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒，打开链接能看到」（链接短码照带，落地页照写）
       const kept = items.map((i) => i.text).filter(Boolean);
       const cut = kept.length > 3 && /另有 \d+ 条小提醒/.test(text); // D-0029：带只提醒条数时说「小提醒和旧俗讲究」；第八轮 S6：旧俗讲究只数详情折叠那几条，总数不再等于 kept.length - 3（原断言按它算）
-      for (const x of detailCautions(j, ev, o.shan)) {
+      for (const x0 of detailCautions(j, ev, o.shan)) {
+        const x = { ...x0, text: sayYear(x0.text, d) };
+        // 第十轮 p11-N1：婚凶年、太岁冲新人合成一句缓的；羊刃、三杀这类名目并进「另有 N 条」
+        if (ev === 'jiaqu' && YEAR_SLOW.test(x.text)) { expect(text, at).toMatch(/\d{4}年有老讲究说新人宜缓/); continue; }
+        if (ev === 'jiaqu' && HUN_TERM.test(x.text)) { expect(text, at).toMatch(/另有 \d+ 条/); continue; }
         // 第二次回归 s4 新发现 4：「日冲属×」并进冲煞一句（chongRule），同一个冲只说一次
         if (/^日冲属(.)：过世的人/.test(x.raw)) { const a = x.raw[3]; expect(s.chong, at).toContain(`这天冲属${a}、`); expect(s.chong, at).toContain(`属${a}的孝子当天留意即可`); expect(text.split(`冲属${a}`).length - 1, at).toBe(1); continue; }
         const want = items.find((i) => i.code && HEED_CODE[i.code] && i.text === HEED_CODE[i.code] && (x.raw.match(/^归忌日/) ? ['gj', 'gb', 'gb0'].includes(i.code) : true)); // 1.27.0：搬家逢归忌另有短码 gb（忌搬家、已降一等）；第二次回归 F 新 2：已是凶降不下去的是 gb0
@@ -78,7 +82,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       expect(s.heedCodes.length, at).toBeLessThan(40);
       // 「有 N 部古书说不宜」：分享文字上面已写「只有《X》说不宜」时不再说第二遍（第五轮 E-31），落地页照写
       // 第三次回归 t2 新发现 2：归忌、往亡已在升降一句说了的，分享文字不再说第二遍，落地页（没有升降那一句）照短码说
-      for (const h of heedFromCodes(s.heedCodes, c)) { const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书(都)?说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else if (/^这天是(月破|亥)日/.test(h)) expect(text, at).toContain(h.slice(3, 5)); /* 第九轮 S2（v4-T3）：凶日落地页带月破、亥日，文字里升降一句已说 */ else expect(text.includes(h) || text.includes(h.replace(/（属.）/, '').replace(/，已降一等$/, '')) /* fix16 B2-06a：新人降等的码，落地页另带属相与「已降一等」 */ || (!!k && s.why.join('').includes(k)) || cut || (/没有能用的时辰/.test(h) && /没有好时辰/.test(text)) /* 第九轮 S3（w7-R6） */ || isOldTip(h) /* 第八轮 S3⑤：闽台通书的说法收进「另有 N 条旧俗讲究」，落地页照短码写 */ || (/^这天交节，只有北京时间/.test(h) && /交节以前的时辰仍属上个月/.test(text)) /* 第八轮 S3②：凶日交节一句和详情同一句，落地页照短码写 */, `${at} ${h}`).toBe(true); }
+      for (const h0 of heedFromCodes(s.heedCodes, c)) { const h = h0.replace(/^这一年有老讲究/, `${/(\d{4})年有老讲究/.exec(text)?.[1]}年有老讲究`); const k = /归忌|气往亡|往亡/.exec(h)?.[0]; if (/部古书(都)?说不宜/.test(h)) expect(text, at).toMatch(/说不宜/); else if (/^这天是(月破|亥)日/.test(h)) expect(text, at).toContain(h.slice(3, 5)); /* 第九轮 S2（v4-T3）：凶日落地页带月破、亥日，文字里升降一句已说 */ else expect(text.includes(h) || text.includes(h.replace(/（属.）/, '').replace(/，已降一等$/, '')) /* fix16 B2-06a：新人降等的码，落地页另带属相与「已降一等」 */ || (!!k && s.why.join('').includes(k)) || cut || (/没有能用的时辰/.test(h) && /没有好时辰/.test(text)) /* 第九轮 S3（w7-R6） */ || isOldTip(h) /* 第八轮 S3⑤：闽台通书的说法收进「另有 N 条旧俗讲究」，落地页照短码写 */ || (/^这天交节，只有北京时间/.test(h) && /交节以前的时辰仍属上个月/.test(text)) /* 第八轮 S3②：凶日交节一句和详情同一句，落地页照短码写 */, `${at} ${h}`).toBe(true); }
       expect(text, at).not.toMatch(/\$|undefined|NaN|\[object|[{}]/);
       expect(text, at).not.toContain('不再往下降'); // 2026-12-17 创始人「去掉」
       expect(text, at).not.toMatch(/；；|：；|；\n/); // 第六轮回归：空的一条不留下多余的分号
