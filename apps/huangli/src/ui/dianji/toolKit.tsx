@@ -53,10 +53,8 @@ export const TrialCtx = createContext<Trial | null>(null);
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
   const t = useContext(TrialCtx);
-  // 从今日页带日子点过来看的那一次不算（D-0038、D-0039；第十一轮 r01-3、r04-7）：改了生日、日子再算才算
-  const [free] = useState(() => (linkDay() ? JSON.stringify(input) : ''));
   useEffect(() => {
-    if (t && !t.spent && JSON.stringify(input) !== free) t.spend(input);
+    if (t && !t.spent) t.spend(input);
     const id = /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1];
     if (id) noteRecent(id);
   }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -77,13 +75,13 @@ export function noteBirth(p: Typed) {
   const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
   typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
 }
-/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；今天的次数用完了也照样看得到。 */
+/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
 export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
     const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return !link ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
+    return !link || trial?.spent ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
     if (!trial?.spent) drafts.set(id, { value: v, scope });
@@ -99,8 +97,9 @@ export const linkDay = () => {
 /** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。linked：今日页带日子过来的，也直接出结果（第十轮复测 p01-N3、p08-N1、p22-N3）。 */
 export function useReplay(run: () => void, linked = false) {
   const saved = useSaved();
+  const spent = useContext(TrialCtx)?.spent;
   useEffect(() => {
-    if (saved !== undefined || linked) run();
+    if (saved !== undefined || (linked && !spent)) run();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
@@ -307,7 +306,7 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
     <Bad at={at}>
       <div className="dj-face pro-wide">
         <b>房子大门朝向{optional && '（选填）'}</b>
-        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边。`}</Hint>
+        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
         {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
         {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
