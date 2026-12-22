@@ -123,7 +123,8 @@ export default function HehunTool() {
   // undefined 正在核对，false 取不到
   const [found, setFound] = useState<HunFound | false>();
   const [attempt, setAttempt] = useState(0);
-  const free = !!useContext(TrialCtx);
+  const trial = useContext(TrialCtx);
+  const free = !!trial;
   // 免费：最近有次吉以上日子的月份（D-0036 第 15 条）；undefined 正在取，false 取不到（照书上的月份说）
   const [freeNear, setFreeNear] = useState<string | null | false>();
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
@@ -133,7 +134,7 @@ export default function HehunTool() {
   useEffect(() => {
     if (lastSet.current === jia.name) return;
     lastSet.current = jia.name;
-    if (!saved && hasJia) setForm({ ...blank, ...fromJia });
+    if (!trial?.spent && hasJia) setForm({ ...blank, ...fromJia });
   }, [jia.name]); // eslint-disable-line react-hooks/exhaustive-deps
   // 「我家」选了准备结婚、生日正是带入的那两个：凶项里「晚婚」一说可以不看（I-03 u3）；已婚夫妻不写等级字眼、婚期只作参考（第五轮 I-05、I-36）
   const mine = !!jiaFill.md && !!jiaFill.fd && form.md === jiaFill.md && form.fd === jiaFill.fd;

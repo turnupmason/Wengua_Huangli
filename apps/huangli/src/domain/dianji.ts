@@ -3,6 +3,7 @@
  * 显示给用户的文字一律经 dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
  */
 import type { EntitlementState } from '../services/entitlement';
+import { CALENDAR_ONLY } from './flags';
 
 export type DianjiFeature = 'index' | 'summary' | 'fulltext' | 'search' | 'tools';
 /**
@@ -21,14 +22,15 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
 
 /**
  * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）。第五轮 D-06、D-11、I-04：算出结果才算用过（没填好、零结果不算）；
- * 用过后同一页也不能再算；那次的输入留在本机，回来还能看到那次的结果（只看，不能改了再算）。
- * D-0022 第 30 点：「房子朝向配日子」也给试 1 次（走免费的试用接口 /api/almanac/trial）；解梦改每天免费 1 次（记的是试的那天，换一天又能用）。
+ * D-0038 第 1、3 条：小事五样每天免费 1 次；其余各项头一次算出结果的那一天里随便改、随便重算，第二天起才锁（做七排期给两天）。
+ * 锁上后，最后一次的输入留在本机，回来还能看到结果（只看，不能改了再算）。
+ * D-0022 第 30 点：「房子朝向配日子」也给试 1 次（走免费的试用接口 /api/almanac/trial）。
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
 export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
-/** 每天可免费用 1 次的（其余每项一共 1 次）。 */
-export const DAILY_TOOLS = new Set(['jiemeng']);
+/** 每天可免费用 1 次的：解梦、小六壬、神诞与斋日、眼跳耳鸣占、古书论日（D-0038 第 1 条）；其余每项一共 1 次。 */
+export const DAILY_TOOLS = new Set(['jiemeng', 'xiaoliuren', 'shendan', 'zhanyan', 'riqi']);
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -38,11 +40,17 @@ function trialMap(): Record<string, number | string> {
     return {};
   }
 }
-/** fix16 E-22（x20）：做七排期过世的日子填错了，免费还能改好再排一次（第二次算出才算用完）。 */
-export const RETRY_TOOLS = new Set(['zuoqi']);
-export const toolTried = (id: string) => (DAILY_TOOLS.has(id) ? trialMap()[id] === localDay() : RETRY_TOOLS.has(id) ? Number(trialMap()[id] ?? 0) >= 2 : !!trialMap()[id]);
-/** 用过一次、还能再改一次的。 */
-export const toolRetry = (id: string) => RETRY_TOOLS.has(id) && trialMap()[id] === 1;
+/** 一共 1 次的，头一次算出结果后有几天能随便改（D-0038 第 3 条）：做七排期两天，其余当天。 */
+export const freeDays = (id: string) => (id === 'zuoqi' ? 2 : 1);
+/** 记的是头一次算出结果的那天；早先记的数目（1、2）按已用过算。还剩几天能随便改（含今天），0 为用完，null 为没用过。 */
+export function toolLeft(id: string): number | null {
+  const v = trialMap()[id];
+  if (!v) return null;
+  if (DAILY_TOOLS.has(id)) return v === localDay() ? 0 : null;
+  if (typeof v !== 'string') return 0;
+  return Math.max(0, freeDays(id) - Math.max(0, Math.round((Date.parse(localDay()) - Date.parse(v)) / 86400000)));
+}
+export const toolTried = (id: string) => toolLeft(id) === 0;
 const LAST_KEY = 'huangli.toolTrial.last';
 function lastMap(): Record<string, unknown> {
   try {
@@ -56,14 +64,24 @@ function lastMap(): Record<string, unknown> {
 export const toolSaved = (id: string): unknown => lastMap()[id] ?? undefined;
 export function markToolTried(id: string, input?: unknown) {
   try {
-    // 改一次的：同一个输入再算（开发时 React 严格模式会把记次跑两遍）不算改
-    const n = Number(trialMap()[id] ?? 0) || 0;
-    if (RETRY_TOOLS.has(id) && n >= 1 && JSON.stringify(lastMap()[id]) === JSON.stringify(input)) return;
-    localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: DAILY_TOOLS.has(id) ? localDay() : RETRY_TOOLS.has(id) ? Math.min(2, n + 1) : 1 }));
+    if (toolLeft(id) === null) localStorage.setItem(TRIAL_KEY, JSON.stringify({ ...trialMap(), [id]: localDay() }));
     if (input !== undefined) localStorage.setItem(LAST_KEY, JSON.stringify({ ...lastMap(), [id]: input }));
   } catch {
     /* 存不了：只在这一次打开里算 */
   }
+}
+const RECENT_KEY = 'huangli.toolRecent';
+/** 推算首页「刚用过」（第十轮 p22-8）：最近看过结果的几项，新的在前，只存本机。 */
+export function recentTools(): string[] {
+  try {
+    const l = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(l) ? l.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+export function noteRecent(id: string) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...recentTools().filter((x) => x !== id)].slice(0, 8))); } catch { /* 存不了就不列 */ }
 }
 /** 免费试读：这一篇是不是某本书的第一篇（按书目顺序）。服务器用自己建的书目判定，不信客户端。 */
 export const isTrialDoc = (index: DianjiIndex | null | undefined, path: string) =>
@@ -83,7 +101,7 @@ export const FIELDS: DianjiField[] = [
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
   // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
   { id: 'suishi', label: '岁时、年景', blurb: '按月令安排农事家事，按年看年景收成' },
-  { id: 'minsu', label: '民俗、解梦', blurb: '梦书与人生' },
+  { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: '梦书与人生' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气、医时', blurb: '五运六气、时日宜忌', health: true },

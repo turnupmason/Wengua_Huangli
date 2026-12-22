@@ -11,7 +11,8 @@ import { INTROS } from './toolIntro';
 import { tidy, squeeze } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, ORIGINAL_BOOKS, RETRY_TOOLS, TRIAL_TOOLS, toolRetry, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, ORIGINAL_BOOKS, TRIAL_TOOLS, recentTools, toolLeft, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
@@ -30,7 +31,7 @@ import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式�
 const Tools = lazyRetry(() => import('./Tools').then((m) => m.default), '推算工具');
 
 /** 推算首页最上面的四项（第十轮 p21-6、p22-8：解梦排第 18 个，要滑三屏）；下面分组里不再重复列。 */
-export const TOOL_TOP = ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
+export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'benming'] : ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
 /** 推算首页分组：自己用得多的（按生日、日子）在前，婚嫁、房子在后（第十轮 p03-7）。 */
 export const TOOL_GROUPS = [
   { id: 'ming', label: '按生日看' },
@@ -42,14 +43,16 @@ export const TOOL_GROUPS = [
 export const TOOLS = [
   { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起个好名字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》'] },
-  { id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
+  ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
   { id: 'riqi', group: 'ri', label: '古书论日', text: '某一天老黄历说好不好', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
   { id: 'zuoqi', group: 'ri', label: '做七排期', text: '做七、百日、周年日期', books: ['《中华择吉》'] },
-  { id: 'xiaoliuren', group: 'ri', label: '小六壬', text: '拿不定主意，掐指一算', books: ['《玉匣记》', '《鳌头通书》'] },
-  { id: 'zhanyan', group: 'ri', label: '眼跳耳鸣占', text: '眼跳、耳热的老说法', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
+  ...(CALENDAR_ONLY ? [] : [
+    { id: 'xiaoliuren', group: 'ri', label: '小六壬', text: '拿不定主意，掐指一算', books: ['《玉匣记》', '《鳌头通书》'] },
+    { id: 'zhanyan', group: 'ri', label: '眼跳耳鸣占', text: '眼跳、耳热的老说法', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
+  ] as const),
   { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '哪天是神佛生日、斋日', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
   { id: 'chuxing', group: 'ri', label: '出行看日子', text: '哪天走、朝哪边走', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '接亲方向、婚床摆法', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
@@ -61,7 +64,7 @@ export const TOOLS = [
   { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '三年里哪个月适合动工', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
   { id: 'benming', group: 'ming', label: '本命与流年', text: '这一年犯不犯太岁', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
 ] as const;
-const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', B086: 'jiemeng', B102: 'jiemeng', B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
+const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', ...(CALENDAR_ONLY ? {} : { B086: 'jiemeng', B102: 'jiemeng' }), B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
 interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
@@ -72,15 +75,14 @@ function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined
 }
 const docHref = (b: string, d: string, extra = '') => `#/dianji/book?b=${b}&d=${encodeURIComponent(d)}${extra}`;
 
-// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次，解梦每天 1 次
+// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
 const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
-const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（解梦每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
+const DAILY = TOOLS.filter((t) => DAILY_TOOLS.has(t.id));
+const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
 const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以一直用（合婚、起名、看房子方位、古书论日等），每项按书中的方法算，用白话讲清楚。`;
-/** 各推算页「测算」按钮的名字（第五轮 I-01）。 */
-const RUN_LABEL: Record<string, string> = { benming: '看本命', donggong: '看年月', xiufang: '看方位', anzao: '看灶位', guansha: '查关煞', suyao: '看本命宿', wenchang: '看文昌', yingqin: '看方位', chuxing: '看出行', shendan: '查一查', zhanyan: '看说法', xiaoliuren: '起一课', jiemeng: '解梦', zuoqi: '排日期', menshui: '看方位' };
 /** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
@@ -558,7 +560,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
-                <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>
+                {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
             {ready.total === 0 && (
@@ -679,7 +681,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
   // 已开通会员的点「重试」取到状态后就不限次数
   const trial = (ctx.ent === 'free' || ctx.ent === 'error') && TRIAL_TOOLS.has(id);
-  if (!t) return <p className="alm-state">没有这个推算。<a href="#/tuisuan">回推算</a></p>;
+  if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
     <div className="dj-page dj-toolpage">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
@@ -697,7 +699,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具……第一次打开要几秒，请稍候。")}</p>}>
-          <Tools id={t.id} trial={trial} spent={tried} runLabel={RUN_LABEL[id] ?? '测算'} />
+          <Tools id={t.id} trial={trial} spent={tried} />
         </Suspense>
       </Gate>
       <ToolFoot id={t.id} books={t.books} />
@@ -728,28 +730,36 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
 
 /** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
 export const tagOf = (id: string) =>
-  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天可再免费 1 次' : '每天免费 1 次') : toolRetry(id) ? '已用，可改 1 次' : toolTried(id) ? '免费已用完' : RETRY_TOOLS.has(id) ? '可免费排 2 次' : '可免费试 1 次';
+  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? '今天随便改' : '可免费试 1 次';
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
     <a key={t.id} href={`#/tuisuan/${t.id}`}>
       {/* 2026-12-18：「可免费试 1 次」上面说过一次，每张卡不再重复；只标用过的和会员专用的 */}
-      <b>{tidy([t.label, ent !== 'member' && !['可免费试 1 次', '每天免费 1 次', '可免费排 2 次'].includes(tagOf(t.id)) && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
+      <b>{tidy([t.label, ent !== 'member' && tagOf(t.id) !== '可免费试 1 次' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
       <small>{tidy(phrases(t.text))}</small>
     </a>
   ));
   const group = (id: string, label: string, list: readonly (typeof TOOLS)[number][]) => (
     <section key={id} className="dj-tools" aria-labelledby={`tg-${id}`}>
       <h2 id={`tg-${id}`} className="dj-h dj-tools-h">{label}</h2>
-      {cards(list)}
+      {id === 'fang' ? (
+        // 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着
+        <details className="dj-tools-fold" open={opened().includes('fang')} onToggle={(e) => keepOpened('fang', e.currentTarget.open)}>
+          <summary><b>房子怎么摆</b><small>{tidy(phrases('大门、灶台、修房动工，看方位和日子'))}</small></summary>
+          <div className="dj-tools">{cards(list)}</div>
+        </details>
+      ) : cards(list)}
     </section>
   );
+  const [recent] = useState(() => recentTools().filter((id) => !TOOL_TOP.includes(id)).flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 3));
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '每项可以免费试一次，解梦每天一次，做七排期两次。' : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，每天能算一次；其余每项免费一次，当天随便改。' : ''}`)}</p>
       </header>
+      {recent.length > 0 && group('recent', '刚用过', recent)}
       {group('top', '常用', TOOL_TOP.map((id) => TOOLS.find((t) => t.id === id)!))}
       {TOOL_GROUPS.map((g) => group(g.id, g.label, TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id))))}
     </div>

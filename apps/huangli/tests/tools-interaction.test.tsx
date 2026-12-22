@@ -1,7 +1,7 @@
 /** 2026-12-14 交互自查：推算首页标签、起名免费次数、填错的栏、旧结果、坐向日期下限、会员状态取不到、典籍书单返回。 */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import DianjiView, { tagOf } from '../src/ui/dianji/DianjiView';
 import { markToolTried } from '../src/domain/dianji';
@@ -25,28 +25,39 @@ const invalid = () => document.querySelector<HTMLElement>('[aria-invalid=true]')
 const tipOf = (el: HTMLElement) => document.getElementById(el.getAttribute('aria-describedby')!.split(' ').pop()!)!;
 
 describe('第 3 条：推算首页的小标签和工具里的试用说明一致', () => {
-  it('做七排过一次写「已用，可改 1 次」，改过一次写「免费已用完」', () => {
-    expect(tagOf('zuoqi')).toBe('可免费排 2 次'); // 第八轮 S12：做七免费能排 2 次，标签照实写（原断言「可免费试 1 次」）
-    markToolTried('zuoqi', '2024-12-30');
-    expect(tagOf('zuoqi')).toBe('已用，可改 1 次');
-    markToolTried('zuoqi', '2024-12-31');
-    expect(tagOf('zuoqi')).toBe('免费已用完');
+  // D-0038 第 1、3 条：当天（做七两天）随便改，过后才算用完；五样每天免费
+  it('一共 1 次的：当天写「今天随便改」，过后写「免费已用完」；早先记的数目按用过算', () => {
+    for (const id of ['zuoqi', 'hehun']) {
+      expect(tagOf(id)).toBe('可免费试 1 次');
+      markToolTried(id, {});
+      expect(tagOf(id)).toBe('今天随便改');
+      for (const old of ['2024-01-01', 1, 2]) {
+        localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: old }));
+        expect(tagOf(id), String(old)).toBe('免费已用完');
+      }
+      localStorage.clear();
+    }
   });
-  it('其余各项用过写「免费已用完」，解梦按天', () => {
-    markToolTried('hehun', {});
-    expect(tagOf('hehun')).toBe('免费已用完');
-    expect(tagOf('jiemeng')).toBe('每天免费 1 次');
-    markToolTried('jiemeng', '蛇');
-    expect(tagOf('jiemeng')).toBe('明天可再免费 1 次');
+  it('每天 1 次的五样：用过写「明天再来」；早先记的数目不挡今天', () => {
+    for (const id of ['jiemeng', 'xiaoliuren', 'shendan', 'zhanyan', 'riqi']) {
+      localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: 1 }));
+      expect(tagOf(id)).toBe('每天免费');
+      markToolTried(id, 'x');
+      expect(tagOf(id)).toBe('明天再来');
+    }
   });
 });
 
-describe('第 6 条：起名免费 1 次用过后，名单里的「看这个名字」也要开通', () => {
-  it('只填姓配出名单后，名单里不能再免费看名字', async () => {
+describe('第 6 条：起名免费用完后，名单里的「看这个名字」也要开通', () => {
+  it('只填姓配出名单：当天能看名字（D-0038 第 3 条），过了当天要开通', async () => {
     render(<Tools id="qiming" trial />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
     fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '男' } }); // 第十轮 p15-2：配名先选男孩女孩
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await screen.findByText(/帮你配名字/, undefined, { timeout: 15000 });
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字' }).length).toBeGreaterThan(0));
+    cleanup();
+    render(<Tools id="qiming" trial spent />);
     await screen.findByText(/帮你配名字/, undefined, { timeout: 15000 });
     await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字（会员）' }).length).toBeGreaterThan(0));
     expect(screen.queryAllByRole('button', { name: '看这个名字' })).toHaveLength(0);

@@ -7,6 +7,13 @@
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app .dj-tuisuan .dj-tools[aria-labelledby='tg-top'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* 房子五项合成一张卡（第十轮 p22-8）：收着是一张卡，点开在下面列五张 */
+.app .dj-tools-fold { grid-column: 1 / -1; }
+.app .dj-tools-fold > summary { position: relative; display: grid; align-content: center; min-height: 64px; padding: 9px 40px 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); color: var(--mo); cursor: pointer; list-style: none; }
+.app .dj-tools-fold > summary::-webkit-details-marker { display: none; }
+.app .dj-tools-fold > summary::after { content: '›'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%) rotate(90deg); color: var(--mo-3); font-size: var(--fs-xl); }
+.app .dj-tools-fold[open] > summary::after { transform: translateY(-50%) rotate(-90deg); }
+.app .dj-tools-fold > .dj-tools { margin-top: 8px; }
 .app .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
 @media (max-width: 680px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -23,6 +30,12 @@
 .app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
 .app .dj-tool-back { margin: 12px 0 0; }
 .app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 500 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
+/* 解梦：《解梦大全》先露三行 */
+.app .dj-tool .dj-chips.dj-dream-parts { margin: 14px 0; }
+.app .dj-tool .dj-dream-parts button[aria-pressed="true"] { border-color: var(--mo); background: var(--mo); color: var(--xuan); }
+.app .dj-west { margin: 16px 0; }
+.app .dj-west > p { margin: 6px 0 0; }
+.app .dj-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* 解梦：选填一行贴着输入框 */
 .app .dj-dream-more > label { margin-bottom: 12px; }
 /* 典籍检索翻页下的一行页码 */

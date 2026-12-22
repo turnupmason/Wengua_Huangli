@@ -502,7 +502,7 @@ export default function QimingTool() {
     );
     res = (
       <>
-        <Spend input={rf} />
+        <Spend input={ran.fromList ? { ...rf, ming: '' } : rf} /* 从名单点进一个名字的，留的是那份名单 */ />
         {hasMing && ran.fromList && from.current && <p className="qm-back no-print"><button type="button" onClick={() => history.back()}>‹ 回到 {pz.length} 个名字</button></p>}
         {ming}
         {suggest}

@@ -8,6 +8,7 @@ import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone } from '../../domain/almanacSha
 import { Direction } from '../JiaCard';
 import { normTime } from '../../services/jia';
 import { shareCard, copyWords } from './toolShare';
+import { noteRecent } from '../../domain/dianji';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -35,17 +36,19 @@ export const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3
 export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
 /**
- * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>），用过后「测算」换成开通的一句；
+ * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>）；用完（D-0038：每天 1 次的当场，其余第二天起）「测算」换成开通的一句；
  * saved 是上次试用的输入：回来时按它重算一次，只给看。
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
 export const TrialCtx = createContext<Trial | null>(null);
-/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）。 */
+/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
     if (t && !t.spent) t.spend(input);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const id = /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1];
+    if (id) noteRecent(id);
+  }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 /** 上次试用的输入（用作输入框的初值）。 */

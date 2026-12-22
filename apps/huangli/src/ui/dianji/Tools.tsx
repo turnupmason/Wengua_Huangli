@@ -4,7 +4,8 @@
  * 单独成块按需加载（含 lunar-javascript）。
  */
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DAILY_TOOLS, RETRY_TOOLS, markToolTried, toolRetry, toolSaved, toolTried } from '../../domain/dianji';
+import { DAILY_TOOLS, freeDays, markToolTried, toolLeft, toolSaved, toolTried } from '../../domain/dianji';
+import { CALENDAR_ONLY } from '../../domain/flags';
 import { tidy } from '../tidy';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -62,11 +63,29 @@ export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunT
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
 const westParts = (d: DreamSymbol) => {
   const parts = readable(d.text).split(/(?<=[；。])/).filter(Boolean);
-  const odd = (x: string) => /死亡|衰落|大凶|弗洛伊德|荣格|基督|耶稣|生殖器|性交|阿尼[玛姆]/.test(x);
+  const odd = (x: string) => /死亡|衰落|大凶|弗洛伊德|荣格|基督|耶稣|生殖器|性交|性征|性方面|阿尼[玛姆]/.test(x);
   const fold = parts.filter(odd);
   return { parts, fold, keep: fold.length < parts.length ? parts.filter((x) => !odd(x)) : parts };
 };
 export const westKeep = (d: DreamSymbol) => westParts(d).keep.join('').replace(/[；，]$/, '。');
+/** 《解梦大全》那段白话：先露三行，点「看全」展开（第十轮 p21-4、p08-7）。 */
+function WestSay({ title, lead, more, children }: { title: string; lead: string; more: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="dj-west">
+      <h3 className="dj-h">{tidy(title)}</h3>
+      {open ? children : <p className={more ? 'dj-clamp3' : undefined}>{tidy(lead)}</p>}
+      {more && <button type="button" className="pro-back" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : '看全'}</button>}
+    </section>
+  );
+}
+/** 露出来的那几行：成句的放前面，零碎的词合成「代表……」（《解梦大全》原是一串提要）。 */
+export function westLine(d: DreamSymbol, word: string): string {
+  const xs = westKeep(d).split(/[；。]/).map((x) => x.trim()).filter(Boolean);
+  const long = xs.filter((x) => x.length > 6);
+  const short = xs.filter((x) => x.length <= 6);
+  return `${word}${long.length ? '：' : ''}${[...long, ...(short.length ? [`${long.length ? '也' : ''}代表${short.join('、')}`] : [])].join('；')}。`;
+}
 function DreamTool() {
   // 第十轮 p21-7：从选日子搜「梦见蛇」过来的（#/tuisuan/jiemeng?q=…），把搜的字带进框里
   const saved = useSaved<string>();
@@ -85,6 +104,7 @@ function DreamTool() {
   const [dreamDate, setDreamDate] = useState(() => nowParts().date);
   const [shared, setShared] = useState('');
   const [zhun, setZhun] = useState<number[]>([]);
+  const [pick, setPick] = useState('');
   const [loadVersion, setLoadVersion] = useState(0);
   useEffect(() => {
     // 三份资料分别返回。退出或重试时，旧请求不能更新新一轮结果。
@@ -115,8 +135,17 @@ function DreamTool() {
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
   // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配
   // 第八轮 P4（z7-T4）：「怀孕时梦见……」的「怀孕时」是做梦时的处境，不当梦的内容
-  const q = ran ? dreamText(lib ? toJian(lib, ran) : ran) : '';
+  const whole = ran ? dreamText(lib ? toJian(lib, ran) : ran) : '';
   const english = !!ran && notChinese(ran);
+  // 第十轮 p08-6：一个梦里有几样（照镜子、剪头发），列成小按钮，点哪个只看哪个
+  const themes0 = ran && !english ? dreamThemes(whole, 5) : [];
+  const parts = [...themes0]
+    .sort((a, b) => a.at - b.at)
+    .map((t) => ({ label: t.word, q: `梦见${t.hit}`, seen: [t] }))
+    .concat(ran && !english ? [...new Set(matchDream(list, whole).map((d) => westWord(d.name, whole)).filter((w) => w.length > 1 && !themes0.some((t) => t.hit.includes(w) || t.word.includes(w) || w.includes(t.hit))))].map((w) => ({ label: w, q: `梦见${w}`, seen: dreamThemes(`梦见${w}`) })) : [])
+    .slice(0, 5);
+  const one = parts.length > 1 ? parts.find((x) => x.label === pick) : undefined;
+  const q = one?.q ?? whole;
   const hits = ran && !english ? matchDream(list, q) : [];
   const zgHits = ran && !english && Array.isArray(zg) ? matchZhougong(zg, q) : [];
   // 2026-12-18 创始人：《梦林玄解》是主要依据，先列它的原文和白话
@@ -126,7 +155,7 @@ function DreamTool() {
   const mlHits = mlOrd.hits;
   const zhHits = ran && !english && mlData ? matchMenglin(mlData.zheng, q, 6) : [];
   const top: MenglinEntry | undefined = mlOrd.head;
-  const seen = ran && !english ? dreamThemes(q) : [];
+  const seen = one?.seen ?? themes0.slice(0, 2);
   // 甘德图按做梦那天的季节（按节气）、二分二至、日干支断
   const day = ((): (DreamDay & { when: string }) | null => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dreamDate);
@@ -166,7 +195,7 @@ function DreamTool() {
   const approx = ran ? approxOf(q) : [];
   const borrowed = new Set(approx.map(([, v]) => v));
   // 第八轮 P4：梦见过世的亲人，凶句一律收起（zgHeavy）
-  const heavy = (e: ZhougongEntry) => zgHeavy(e, q);
+  const heavy = (e: ZhougongEntry) => zgHeavy(e, whole);
   // 2026-12-16 第二轮：原书错字直接按改正的字显示，不在页面上说校读（校读记录在 dream.ts ZG_JIAO）
   const juOf = (e: ZhougongEntry) => (ZG_JIAO[e.ju] ? e.ju.replace(ZG_JIAO[e.ju][0], ZG_JIAO[e.ju][1]) : e.ju);
   // 第十轮 p21-3、p01-1：解梦里不出红标，凶句说「老书说凶」
@@ -198,7 +227,7 @@ function DreamTool() {
         : `没对上你写的梦。写出梦里具体见到的东西，比如${examples}；也可以在下面按类别浏览。`;
   /** 对上了（常见的梦、老书、《解梦大全》任一样）：没对上的不算用掉免费次数，也不出分享（第五轮 D-11、第十轮 p13-9）。 */
   const found = seen.length > 0 || !!top || zgFit.length > 0 || westNames.length > 0;
-  const gone = !!seen[0]?.word.startsWith('过世的');
+  const gone = !!themes0[0]?.word.startsWith('过世的');
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   const shareLines = () => [say, `老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
@@ -226,16 +255,24 @@ function DreamTool() {
       <ul className="dj-cards">{zgOpen.map(zgLi)}</ul>
     </More>
   );
+  const qingrenSay = '你最近的感情状态、心里放不下的事有关';
+  const westLead = [...westHits].sort((a, b) => Number(!westWord(a.name, q)) - Number(!westWord(b.name, q))).map((d, i, a) => { const w = westWord(d.name, q); return westLine(d, w && a.findIndex((x) => westWord(x.name, q) === w) === i ? w : d.name); }).join('');
   const westMore = ready && (westHits.length > 0 || borrowed.size > 0) && (
-    <More title={`《解梦大全》怎么看${westNames.slice(0, 3).join('、')}${westNames.length > 3 ? '等' : ''}`}>
+    <WestSay
+      key={q}
+      title={`《解梦大全》怎么看${westNames.slice(0, 3).join('、')}${westNames.length > 3 ? '等' : ''}`}
+      lead={west1 ? westLead : `多半和${qingrenSay}。`}
+      more={!west1 || westHits.length > 1 || westLead.length > 56 || westParts(west1).fold.length > 0}
+    >
       <p>{tidy('美国人编的当代解梦书，不讲吉凶，讲梦里的东西代表你心里的什么。看的时候想想三样：梦里的东西、做梦时的心情、你最近的处境。')}</p>
       {/* 第五轮 I-15：「前任」「复合」借的是同一条，合成一句；第六轮 I-28：借来的原条说的是别的事，不列 */}
-      {[...borrowed].map((v) => <p key={v}>{tidy(`${approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}按相近的「${v}」看${v === '情人' ? '：梦见旧情人，多半和你最近的感情状态、心里放不下的事有关' : ''}。`)}</p>)}
+      {[...borrowed].map((v) => <p key={v}>{tidy(`${approx.filter(([, x]) => x === v).map(([k]) => `「${k}」`).join('')}按相近的「${v}」看${v === '情人' ? `：梦见旧情人，多半和${qingrenSay}` : ''}。`)}</p>)}
       {westHits.length > 0 && <ul className="dj-cards">{westHits.map(card)}</ul>}
-    </More>
+    </WestSay>
   );
   const go = () => {
     setShared('');
+    setPick('');
     // 自查勾了书里说不必占的：不解梦（也不算用掉免费次数），把结论亮给他看
     if (zhunStopped) {
       setRan(null);
@@ -294,6 +331,12 @@ function DreamTool() {
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             <Answer tone={old.tone === '吉' && !gone ? 'ji' : undefined} head={head} say={say} rows={found ? [['算好还是不好', old.good], ['老书怎么说', old.say]] : []} />
+            {parts.length > 1 && (
+              <div className="dj-chips dj-dream-parts no-print" role="group" aria-label="梦里的几样，点一样只看它">
+                <span>梦里的几样</span>
+                {['', ...parts.map((x) => x.label)].map((l) => <button key={l} type="button" aria-pressed={(one?.label ?? '') === l} onClick={() => (setPick(l), setShared(''))}>{l || '合起来看'}</button>)}
+              </div>
+            )}
             {found && (
               <Todo
                 items={[
@@ -311,8 +354,9 @@ function DreamTool() {
               </div>
             )}
             {found && <p className="dj-basis no-print">{tidy("分享会带上你写的梦，转发前看一眼。")}</p>}
+            {westMore}
             <MlTop hits={mlOpen} q={q} />
-            {tai ? <>{westMore}{zgMore}</> : <>{zgMore}{westMore}</>}
+            {zgMore}
             {foldMore}
             {farMore}
             {day && <MlGande hits={gdHits} when={day.when} />}
@@ -863,7 +907,6 @@ function ZuoxiangTool() {
   // 第五轮 B-01：安床、安灶本来就看女主人、不换位，以妻子为主时 gz 仍是丈夫；按 who 对上名字，生肖不再标反
   const leadFirst = solo || typedBirth(jia, form.birth) || fz.who?.[0] === ln;
   const run = async () => {
-    if (otherSet && trial?.spent) return;
     // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
     // 选日子的资料从 MIN_DAY（1901 年 2 月 19 日）起，原来 1901 年 1 月 1 日到 2 月 18 日也能提交
     // 第八轮 P3（k7-T2）：室内装修不看朝向，不要求选
@@ -892,7 +935,7 @@ function ZuoxiangTool() {
       setBusy(false);
     }
   };
-  useReplay(run);
+  useReplay(() => { if (!otherSet) void run(); });
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;
   const gz = leadFirst ? fz.gz : fz.nv;
@@ -1318,27 +1361,25 @@ export function SetPick() {
  * 免费试用的一句说明（第六轮 I-05：原来页顶写「可以免费用 1 次」、按钮旁又写「已经用过了」，两句同时在）：
  * 只在这里说一次，随用没用过换掉；用过后输入框锁住、留着那次填的（I-02）。
  */
-/** fresh：这次打开页面刚用掉的（第八轮 S12：刚解完梦就说「已经用过了，下面是那次的结果」，像在说别人的）。 */
-export function trialNote(id: string, used: boolean, saved: boolean, runLabel: string, fresh = false): string {
-  if (DAILY_TOOLS.has(id)) return used ? (fresh ? '这是今天免费的 1 次，明天还能再解。开通会员可以随时解。' : `今天的免费解梦已经用过了${saved ? '，下面是那次的结果' : ''}，明天可以再解一次。开通会员可以随时解。`) : '解梦每天可以免费用 1 次，解出结果才算用掉。开通会员可以随时解。';
-  if (!used && toolRetry(id)) return `免费的第 1 次已经排过了；日子填错的，可以改好再点「${runLabel}」重排一次，之后就要开通会员。`;
-  // 第八轮 S12（k19、x11）：做七排期免费能排 2 次（填错能改一次，fix16 E-22），开头就说 2 次，不说「1 次」
-  // 第九轮 T4（z1-B2 等 7 人）：刚算完的不说「已经用过了，下面是那次……」
-  if (used && fresh) return RETRY_TOOLS.has(id) ? '这一项免费的 2 次都排过了，结果留在本机，回来还能看。开通会员可以不限次数地算。' : '这是这一项免费的 1 次，结果留在本机，回来还能看。开通会员可以不限次数地算。';
-  return used ? `这一项的免费${RETRY_TOOLS.has(id) ? ' 2 次' : ' 1 次'}已经用过了${saved ? '，下面是那次填的和算出的结果' : ''}。开通会员可以不限次数地算。` : RETRY_TOOLS.has(id) ? '这一项免费可以排 2 次（日子填错了能改好再排一次），算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。' : '这一项可以免费用 1 次，算出结果才算用掉；结果留在本机，回来还能看。开通会员可以不限次数地算。';
+/** D-0038 第 1、3 条：每天 1 次的，用过说明天再来；一共 1 次的，头一天（做七排期两天）随便改，之后才锁。saved：下面摆着最后那次的结果。 */
+export function trialNote(id: string, used: boolean, saved = false): string {
+  if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : '每天免费 1 次，算出结果才算用掉。';
+  if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
+  const left = toolLeft(id);
+  if (left) return `${left > 1 ? '今天、明天' : '今天'}随便改、随便重算，之后再算要开通会员。`;
+  return `免费 1 次：算出结果的${freeDays(id) > 1 ? '两天内' : '当天'}随便改、随便重算，之后要开通会员。`;
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
-export default function Tools({ id, trial, spent, runLabel = '测算' }: { id: string; trial?: boolean; spent?: boolean; runLabel?: string }) {
+export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
   const [used, setUsed] = useState(!!spent);
-  const [saved, setSaved] = useState(() => (spent || toolRetry(id) ? toolSaved(id) : undefined));
+  const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
-  // fix16 E-22：做七排期第一次算出后还能改一次，第二次算出才锁
   const [store] = useJiaStore();
   if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
-  const below = used && (saved !== undefined || !spent) && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
-  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below, runLabel, used && !spent), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  const below = used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
+  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   return (
     <TrialCtx.Provider value={ctx}>
       {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
@@ -1351,13 +1392,13 @@ function ToolOf({ id }: { id: string }) {
   // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
   if (id === 'qiming') return <QimingTool />;
   if (id === 'zuoxiang') return <ZuoxiangTool key={store.cur} />;
-  if (id === 'jiemeng') return <DreamTool />;
+  if (!CALENDAR_ONLY && id === 'jiemeng') return <DreamTool />;
   if (id === 'riqi') return <DayTool />;
   if (id === 'nianjing') return <YearTool />;
   if (id === 'zuoqi') return <ZuoqiTool />;
   if (id === 'menshui') return <MenshuiTool />;
-  if (id === 'xiaoliuren') return <XiaoliurenTool />;
-  if (id === 'zhanyan') return <ZhanyanTool />;
+  if (!CALENDAR_ONLY && id === 'xiaoliuren') return <XiaoliurenTool />;
+  if (!CALENDAR_ONLY && id === 'zhanyan') return <ZhanyanTool />;
   if (id === 'shendan') return <ShendanTool />;
   if (id === 'chuxing') return <ChuxingTool />;
   if (id === 'yingqin') return <YingqinTool />;
