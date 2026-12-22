@@ -12,6 +12,7 @@ import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth } from '../../../domain/selection';
 import { hunDownSay } from '../../../domain/calendarShare';
+import { holidayDefault } from '../../../services/holidayRegion';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
@@ -154,6 +155,8 @@ export default function HehunTool() {
   const free = !!trial;
   // 免费：最近有次吉以上日子的月份（D-0036 第 15 条）；undefined 正在取，false 取不到（照书上的月份说）
   const [freeNear, setFreeNear] = useState<string | null | false>();
+  /** 只领证的（登记处工作日才办）：最近哪个月的工作日里有好日子，和选日子「只是去领证」同一个结论（p13-N8）。 */
+  const [certNear, setCertNear] = useState<string | null>();
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
   const jiaFill = fromJia;
   // 第十轮（回归新发现）：切「哪一套」后生日框跟着换成那一套的（免费试用锁住时不换）
@@ -251,10 +254,12 @@ export default function HehunTool() {
   // 免费：最近有次吉以上日子的月份（只给月份），和免费选日子预告同一个结论（D-0036 第 15 条）
   useEffect(() => {
     setFreeNear(undefined);
+    setCertNear(undefined);
     if (!free || !ran || !res || typeof res !== 'object' || married || love) return;
     let on = true;
     const { couple, zhu } = hunArgs(res, ran);
     hunNearMonth(couple, zhu, fromDay(ran)).then((m) => on && setFreeNear(m), () => on && setFreeNear(false));
+    hunNearMonth(couple, zhu, fromDay(ran), (m, e, f, c, z) => fetchTeaser(m, e, f, c, z, false, undefined, undefined, holidayDefault() || 'x')).then((m) => on && setCertNear(m), () => {}); // 取不到就不说
     return () => void (on = false);
   }, [res, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   // 婚期：从这个月起一年一年取「选日子 › 婚嫁」逐日的等级（会员接口），找够几天上吉、次吉或看满三年为止
@@ -394,13 +399,13 @@ export default function HehunTool() {
           // D-0036 第 15 条：免费的「最近能办」按一天天核对过的月份（只说月份），和会员列的日子、免费选日子预告对得上；取不到时照书上的月份
           const near = free && freeNear !== false ? freeNear : undefined;
           // 第九轮 T5（k11-B2b）：说清按什么核对的
-          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子，周末也算在内；只领证、要等工作日的，可能会晚些；具体哪天、什么等级，会员看）`, near, '最近能办'] as const] : [];
+          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子，周末也算在内${certNear === near ? '；只领证的，工作日里也有' : ''}；具体哪天、什么等级，会员看）`, near, '最近能办'] as const, ...(certNear && certNear !== near ? [[`${hunYm(certNear)}（登记处工作日才办，这个月的工作日里才有次吉以上的日子）`, certNear, '只领证'] as const] : [])] : [];
           const bookRows = [...(near !== undefined ? nearRow : p.soon.map((x, i) => [x, p.soonAt[i], '最近能办'] as const)), ...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
             return {
               tone: (tag === '也可以' ? 'ping' : 'ji') as Tone, tag,
               main,
-              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?合婚书说这一年不宜，选日子照常定等级/, '')}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}`}>看这个月的日子</a></>}</>,
+              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?有老讲究说这年新人宜缓/, '')}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}${tag === '只领证' ? '&lz=1' : ''}`}>看这个月的日子</a></>}</>,
             };
           });
           const f = found || undefined;
@@ -501,9 +506,9 @@ export default function HehunTool() {
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
-              {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><p className="dj-lead">{tidy('下面这几年，选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
+              {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('老书另有一说，仅供参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
-              <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
+              <p>{tidy('挑具体哪一天还要看两人的生肖和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <h4 className="dj-h4">{it.method}</h4>

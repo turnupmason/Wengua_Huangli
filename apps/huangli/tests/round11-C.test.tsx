@@ -4,13 +4,16 @@ import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIFE, STARS, lifeOf } from '../src/domain/benming';
+import { chuxing, fangTag, stepFang } from '../src/domain/chuxing';
+import { flatGo } from '../src/domain/decisive';
+import { todayZiliao } from '../server/today-extra';
 import { findShen, nextDays } from '../src/domain/shendan';
 import { XING, XIU27, jiaoSay, posOf } from '../src/domain/suyao';
 import { readRemind } from '../src/services/remind';
-import Tools from '../src/ui/dianji/Tools';
+import Tools, { daySum } from '../src/ui/dianji/Tools';
 import BenmingTool from '../src/ui/dianji/tools/BenmingTool';
 import DonggongTool from '../src/ui/dianji/tools/DonggongTool';
-import { hunDownSay } from '../src/ui/dianji/tools/HehunTool';
+import { hunDownSay, hunNearMonth } from '../src/ui/dianji/tools/HehunTool';
 import ShendanTool from '../src/ui/dianji/tools/ShendanTool';
 import { settle } from '../src/ui/dianji/tools/SuyaoTool';
 import WenchangTool, { examDay } from '../src/ui/dianji/tools/WenchangTool';
@@ -38,6 +41,7 @@ describe('宿曜', () => {
     expect(settle('安', () => '大凶')).toEqual({ yi: '收拾屋子', bu: '没有特别要避的' });
     expect(settle('安', () => '上吉').yi).toContain('搬家入住');
     expect(settle('坏', () => '次吉').bu).not.toMatch(/出远门|理发/);
+    expect(settle('坏', () => '平').bu).not.toMatch(/出远门|理发/); // D-0040：黄历说「可考虑」的，宿曜也不另说不宜
     expect(settle('坏', () => '凶').bu).toMatch(/出远门.*理发/);
   });
   it('二十七宿都有一句性情；两人互看给得出话', () => {
@@ -141,4 +145,37 @@ it('旧话不回来：论年「两种推法」、水路「不放水」、宿曜�
   expect(t).toMatch(/zuoqiIcs\(coming/);
   expect(src('ui/dianji/tools/SuyaoTool.tsx')).not.toMatch(/今天对你偏好|之后再算/);
   expect(src('ui/dianji/tools/BenmingTool.tsx')).not.toMatch(/害太岁（较轻/);
+});
+
+describe('一处一个说法（D-0040）', () => {
+  const D60 = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
+  it('出门先朝哪边：喜神方不宜就换财神方，两边都不宜就不说；60 天里三种都有，从不指向不宜往的方向', () => {
+    const got = D60.map((d) => [d, stepFang(d)] as const);
+    expect(new Set(got.map(([, s]) => s?.by ?? '不说'))).toEqual(new Set(['喜神', '财神', '不说']));
+    for (const [d, s] of got) if (s) expect(fangTag(chuxing(d), s.to).v, d).not.toBe('不宜');
+  });
+  it('服务器「方位」那一节带着同一个答案（两边都不宜就没有 step）', () => {
+    for (const d of D60.slice(0, 12)) expect(todayZiliao(d).sections.find((s) => s.id === 'fangwei')!.step, d).toEqual(stepFang(d) ?? undefined);
+  });
+  it('出门是「平」：全站同一句办法', () => {
+    expect(flatGo()).toBe('没有大好，也没有大忌，照常出门就好');
+    expect(flatGo(true)).toMatch(/^没有大好，也没有大忌，照常出门就好；.*仅供参考$/);
+    expect(src('ui/dianji/tools/ChuxingTool.tsx')).not.toMatch(/可以另挑好些的日子/);
+  });
+  it('论日第一句逐件点名，和选日子同一份等级；不笼统说大事能不能办', () => {
+    expect(daySum({ banjia: '上吉', kaiye: '次吉', qiyue: '凶', chuxing: '平' })).toMatch(/^搬家、开业能办；签约另挑日子$/);
+    expect(daySum({ banjia: '平', kaiye: '平' })).toMatch(/平.*可考虑/);
+    expect(daySum({})).toBe('');
+    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/大事不宜，小事照常|大事另挑日子，小事照常/);
+  });
+  it('合婚：只领证的按工作日另找月份，问的是同一个函数', async () => {
+    const asked: string[] = [];
+    const near = (work: boolean) => hunNearMonth({ bride: '寅', groom: '子' }, undefined, '2026-12-22', (m) => (asked.push(m), Promise.resolve({ top: m === (work ? '2027-02' : '2027-01') ? 1 : 0, flat: 0 } as never)));
+    expect(await near(false)).toBe('2027-01');
+    expect(await near(true)).toBe('2027-02');
+    expect(src('ui/dianji/tools/HehunTool.tsx')).toMatch(/holidayDefault\(\) \|\| 'x'/);
+  });
+  it('朝向：凶日不接「这天本身相合」', () => {
+    expect(src('ui/dianji/Tools.tsx')).toMatch(/!isXiong[^`]{0,60}&& layer\(xz\.minor\[0\]\)/);
+  });
 });

@@ -235,5 +235,16 @@ export function bestFang(r: Chuxing): Fang | null {
   }
   return null;
 }
+/**
+ * 出门头几步朝哪边（D-0040「一处一个说法」，r27-3：「今日」叫人朝喜神方走，这里同一天标那一方「不宜」）。
+ * 喜神方这天宜往（fangTag 不是「不宜」）就朝喜神；不宜往的换财神方；两边都不宜就不说（null）。「今日」与各页都取服务器「方位」那一节的 step，不另算。
+ */
+export function stepFang(date: string): { to: Fang; by: '喜神' | '财神' } | null {
+  const r = chuxing(date);
+  const [y, m, d] = date.split('-').map(Number);
+  const cai = Solar.fromYmd(y, m, d).getLunar().getDayPositionCaiDesc() as Fang;
+  const ok = (f: Fang) => fangTag(r, f).v !== '不宜';
+  return ok(XISHEN[r.dayGz[0]]) ? { to: XISHEN[r.dayGz[0]], by: '喜神' } : ok(cai) ? { to: cai, by: '财神' } : null;
+}
 /** 往这一方去，书上说吉的时辰。 */
 export const goodHours = (f: Fang) => [...ZHI].filter((z) => shiFang(z, f) === '吉');
