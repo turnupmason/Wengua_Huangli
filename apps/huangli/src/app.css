@@ -524,23 +524,19 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-list .seal { font-size: var(--fs-md); padding: 1px 8px; }
 /* L-26：出日课推荐时辰按钮可以折行，不撑破版面 */
 .pro-hours button { max-width: 100%; white-space: normal; text-align: left; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
-/* L-18：会员卡说明不按标点硬断（keep-all 让一行停在逗号后、留一大块空） */
-.app .alm-lock-text { word-break: normal; }
 /* H-29：选日子详情里的胎神提醒 */
 .alm-taishen b { margin-right: 8px; color: var(--zhu); }
 
 /* ---------------------------------------------------------------- 第五轮试用（H 今日页、L 视觉字号无障碍） */
 /* L-38、L-27：原生日期框、下拉跟着深色模式走（WebKit 深色下原来是浅底浅字、白底小字） */
 .app { color-scheme: light dark; }
-/* L-06：WebKit 对整句中文的 keep-all 不在标点处断行，一句撑到 560px，整页能横滑；改回正常断行 */
-.alm-page .alm-label, .alm-page .alm-calnote { word-break: normal; }
 /* L-01、L-10、L-28、L-40：表单一列的宽度被最长的一项（长按钮、按最长选项定宽的下拉）撑开，连收起的「我家」也算宽度，整页能横滑：
    列宽不超过卡片，下拉、输入框不超出，长按钮折行 */
 .app :is(.alm-jia-body, .alm-jia-body label, .alm-jia-birth, .alm-jia-place, .alm-zang, .alm-zang label) { grid-template-columns: minmax(0, 1fr); }
 .app :is(select, input:not([type='checkbox']):not([type='radio'])) { max-width: 100%; min-width: 0; }
 .alm-jia-eight button.none { white-space: normal; line-height: 1.35; padding-top: 6px; padding-bottom: 6px; text-align: center; }
 /* L-15：「家有孕妇」「是店铺」勾选框和文字放一行，框不单独占一行 */
-.app :is(.alm-jia-body label.alm-jia-check, .alm-jia-place label.alm-jia-small) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.app :is(.alm-jia-body label.alm-jia-check, .alm-jia-place label.alm-jia-small) { display: flex; align-items: center; gap: 10px; min-height: 44px; line-height: 1.6; padding-block: 4px; }
 .app :is(.alm-jia-check, .alm-jia-place .alm-jia-small) input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--zhu); }
 /* L-03：下拉框默认按最长选项定宽（「1901年（最早能查）」「12月」），箭头离字远近不一。外面包一层，用看不见的同字号副本按当前这一项撑宽，下拉框铺满 */
 .alm-ymsel { position: relative; display: block; }
@@ -889,7 +885,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 .alm-legend-tiers em { min-height: 1.5rem; display: inline-grid; place-items: center; }
 /* 320 宽一格只放得下四五个字：「凶」一行，「（日期变灰）」小一号另起一行，不拆成「凶（日／期变／灰）」 */
 .alm-legend-tiers .alm-legend-two { display: grid; justify-items: center; line-height: 1.25; }
-.alm-legend-tiers .alm-legend-two small { font-size: .8em; white-space: nowrap; letter-spacing: -0.04em; }
+.alm-legend-tiers .alm-legend-two small { font-size: max(12px, .8em); white-space: nowrap; letter-spacing: -0.04em; }
 /* 日历标假日：胶囊排成一行左右滑（和典籍分类、今日「常看的」一样），不再占三行 */
 @media (max-width: 680px) {
   .app .alm-hol-btns { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: calc(100% + 32px); margin: 0 -16px; padding: 2px 32px 2px 16px; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); }

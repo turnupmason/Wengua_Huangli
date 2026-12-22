@@ -11,5 +11,3 @@
 .app .dj-tuisuan .dj-head h1 { font-size: calc(var(--fs-2xl) * 4 / 3); }
 .app .dj-tuisuan .dj-tools-h { font-size: var(--fs-xl); }
 .app .dj-tuisuan > .dj-head { margin-bottom: 12px; }
-/* 设计复审 g4-28：卡片说明压短后，只在标点处换行（不出「合不｜合」「读｜音」） */
-.app .dj-tuisuan .dj-tools a > small { word-break: keep-all; overflow-wrap: anywhere; }

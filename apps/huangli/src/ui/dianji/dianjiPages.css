@@ -24,4 +24,4 @@
 .app .dj-book .dj-pager a { display: block; flex: 1 1 16em; text-align: start; }
 
 /* 设计复审 g4-18：书卡简介原在任意字间断行（「月｜表」）：只在标点处换行，过长的无标点串仍可断 */
-.app .dj-books a > span:not(.alm-nw) { word-break: keep-all; overflow-wrap: anywhere; }
+.app .dj-books a > span:not(.alm-nw) { overflow-wrap: anywhere; }

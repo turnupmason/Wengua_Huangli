@@ -777,11 +777,9 @@ html.preview-open { overflow: hidden; }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
 }
-/* 短标签只在标点处折行，不拆「不看房｜子」「客｜户看」「点这里｜填」；一段放不下时才按字断（同 F-14） */
-/* 只管短标签：按钮、展开标题、「我家」卡片标题；「小标题＋整段正文」的展开标题（旺相、年景诗等，`<b>` 开头）照常按字排，免得「强不｜强」、行首落「，」 */
-.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary:not(:has(> b)), .alm-jia > summary) { word-break: keep-all; overflow-wrap: anywhere; }
-/* 最好／最该避开的一天：按钮里是整段理由，keep-all 只在标点处折，一行停在半截、右边空一大块（官网样图可见）；按正文折行 */
-.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(.alm-rank-row > button, .alm-list li > button, .pick-brief > button) { word-break: normal; overflow-wrap: break-word; } /* 续十六：选日子「已选某日：……（另挑日子的：凶）」整句，keep-all 在 375 宽伸出屏幕 60px */ /* 走查 2026-12-20：全年列表每行也是按钮，「平，」后面整句掉到下一行 */ /* 权重要和上一条 keep-all（0,3,1）相同、写在它后面才盖得住；原写法 .app .alm-rank-row > button 只有 0,2,1，没生效 */
+/* 2026-12-22 版面自动检查：原来按钮、展开标题整体「只在标点处折行」（keep-all），超大字号和小屏放不下时 WebKit 改在任意处硬拆，
+   拆出行首标点、「日｜课」「选｜填」。改回照常按字排（浏览器自己避头尾），常用词由 tidy 护住 */
+.app :is(.alm-page, .today-page, .pro-page, .dj-page) :is(button:not(.alm-cell), summary) { word-break: normal; overflow-wrap: break-word; }
 /* 好时辰是整句话，不是短标签：照常在汉字间折行（短句、括号、钟点已由 TodayView keepParen 和不断行空格保住），否则只能在数字中间断成「2／2:10」 */
 .app :is(.alm-page, .today-page, .pro-page, .dj-page) .leaf-hours > button { word-break: normal; }
 /* J-12：「相对最不坏的某日（凶）」不再用吉色：按那天的等级上色，凶、大凶用凶色，其余用墨色 */
@@ -973,7 +971,7 @@ html.preview-open { overflow: hidden; }
   .app .today-side { grid-template-columns: minmax(0, 1fr); }
 
   .app .zl-hours { grid-template-columns: minmax(0, 1fr); }
-  html:is([data-fs='2'], [data-fs='3']) .app .zl-hours .alm-nw { white-space: normal; overflow-wrap: anywhere; } /* 只在大字号放开；标准字号下句尾三个字照样不拆（走查 2026-12-20：320 宽剩「利」「人。」） */
+  html:is([data-fs='2'], [data-fs='3']) .app .zl-hours .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; } /* 只在大字号放开；标准字号下句尾三个字照样不拆（走查 2026-12-20：320 宽剩「利」「人。」） */
 }
 
 /* 新建日课的用途选择随内容换行，取消按钮和上一排之间留出触控间距。 */
@@ -1055,7 +1053,7 @@ html.preview-open { overflow: hidden; }
   .app .today-hours .zl-sum, .app .today-hours .zl-sum > div { grid-template-columns: minmax(0, 1fr); }
   .app .today-hours .zl-sum dd { min-width: 0; overflow-wrap: anywhere; }
   /* 出行提醒里「巳时（7–11 点，早上到上午）」在分词后可能被包成一整块。 */
-  .app .today-hours .zl-sum .tw .alm-nw { white-space: normal; overflow-wrap: anywhere; }
+  .app .today-hours .zl-sum .tw .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
   html[data-fs='3'] .app .today-page .leaf > .leaf-body:has(> .leaf-jumps) { column-gap: 7px; }
 }
 
@@ -1086,7 +1084,9 @@ html.preview-open { overflow: hidden; }
   }
 }
 @media (max-width: 360px) {
-  .app details.alm-jia[open] .alm-jia-bar { gap: 6px; }
+  .app details.alm-jia[open] .alm-jia-bar { gap: 2px 6px; flex-wrap: wrap; }
+  .app details.alm-jia[open] .alm-jia-bar > span { order: -1; flex: 1 0 100%; text-align: center; }
+  .app details.alm-jia[open] .alm-jia-bar > button { flex: 1 1 0; }
   .app details.alm-jia[open] .alm-jia-bar > button { padding-inline: 6px; }
 }
 @media (max-width: 319px) { .app details.alm-jia[open] .alm-jia-bar { padding-inline: 2px; } }

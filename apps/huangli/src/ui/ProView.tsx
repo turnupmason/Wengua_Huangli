@@ -645,7 +645,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           return (
             <button key={t} type="button" aria-expanded={startHome === null ? askType === t : undefined}
               aria-controls={askType === t ? 'pro-ask-mode' : undefined}
-              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>新建：{KE_TYPES[t].label}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? '、' : ''}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : '' /* 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
+              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>{tidy(`新建：${KE_TYPES[t].label}`)}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{x}{k < a.length - 1 ? '、' : ''}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : '' /* 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
           );
         })}
       </div>
@@ -1474,7 +1474,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         <button type="button" className="pro-later" onClick={() => {
           saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
           setExported(true);
-        }}>导出这一份（存到本机）</button>
+        }}>{tidy('导出这一份（存到本机）')}</button>
         {/* 同「导出全部委托」：说一声已发起下载 */}
         {exported && <p role="status">{tidy("已发起下载这一份委托。请确认文件已保存。")}</p>}
         {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
@@ -1960,7 +1960,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
       )}
       {!it.ruleEvent ? (
         <div className="pro-form">
-          <label><span>师傅自定日期</span><DateBox type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
+          <label><span>{tidy('师傅自定日期')}</span><DateBox type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
           <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><textarea id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} rows={2} placeholder="写明所据何书何法" /></label>
         </div>
       ) : needCouple ? (
@@ -1981,7 +1981,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           {/* 第九轮回归 N3、z6-B6：安门整年犯三煞排不上、跳过了的，后面那件说清这里先没算装门（和安门卡上的说法对上） */}
           {it.id === 'banjia' && c.items.includes('anmen') && !dateOf('anmen') && ((od) => !!od && !!shaWait(od, today) && <p className="pro-why">{tidy(`${isShop(c.type) ? '店门' : '大门'}（安门）今年犯三煞，要等明年，还没定日：下面先没算装门，照常排；要先装好门再${isShop(c.type) ? '拜神入伙' : '入宅'}的，也跟着等明年（见上面「安门」那一项）。`)}</p>)(others.find((o) => o.it.id === 'anmen')?.days)}
           <p className="pro-count" ref={listHead}>
-            {ymText(months[0])}起 {months.length} 个月内{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{tidy(good.length)}</b> 天{good.length > 1 ? (urgent ? `，按日子先后${pushed.length ? `；${pushedSay(pushed)}，有别的日子时不排第一，列在${md(good[0].date)}之后（不讲究这些的可以直接用）` : ''}` : toWed ? `，${toWed.guess ? `婚期还没定，先按${toWed.label}往前、离它最近的好日子排起` : `从${toWed.label}往前、距婚期最近的好日子排起`}${wedPushed.length ? `（${pushedWhy(wedPushed, '距婚期更近')}，有别的日子时不排第一）` : ''}` : near ? `，${bound!.date < today ? `${bound!.label}已经过了，从今天起` /* 第九轮 J5（x2-B3 等）：起点不早于今天 */ : `从${bound!.label}${bound!.strict ? '之后' : / 天（[^）]*）$/.test(bound!.label) ? '起' : '当天起'}`}最近的好日子排起${pushed.length ? oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`) /* 第九轮二遍回归 N-C */ : ''}${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : firstNear ? `，从最近的好日子排起${pushed.length ? oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`) /* 第九轮二遍回归 N-C */ : ''}` : '，好的在前') : ''}
+            {ymText(months[0])}起 <span className="alm-nw">{months.length} 个月内</span>{choice.from ? '（只这一项往后看）' : ''}：候选 <b>{tidy(good.length)}</b> 天{good.length > 1 ? (urgent ? `，按日子先后${pushed.length ? `；${pushedSay(pushed)}，有别的日子时不排第一，列在${md(good[0].date)}之后（不讲究这些的可以直接用）` : ''}` : toWed ? `，${toWed.guess ? `婚期还没定，先按${toWed.label}往前、离它最近的好日子排起` : `从${toWed.label}往前、距婚期最近的好日子排起`}${wedPushed.length ? `（${pushedWhy(wedPushed, '距婚期更近')}，有别的日子时不排第一）` : ''}` : near ? `，${bound!.date < today ? `${bound!.label}已经过了，从今天起` /* 第九轮 J5（x2-B3 等）：起点不早于今天 */ : `从${bound!.label}${bound!.strict ? '之后' : / 天（[^）]*）$/.test(bound!.label) ? '起' : '当天起'}`}最近的好日子排起${pushed.length ? oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`) /* 第九轮二遍回归 N-C */ : ''}${bound!.strict && choice.date && !afterBound(choice.date, bound) ? `（已定的${md(choice.date)}照列在前）` : ''}` : firstNear ? `，从最近的好日子排起${pushed.length ? oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`) /* 第九轮二遍回归 N-C */ : ''}` : '，好的在前') : ''}
             {skipped > 0 && `；冲${c.type === 'marriage' ? (one ? (one[0] === '女方' ? '新娘' : '新郎') : '新郎或新娘') : zhaiNames(c).join('或')}生肖的 ${skipped} 天不列${c.type === 'marriage' && it.id !== 'jiaqu' ? '（选日子那边这种日子照列、同样好的日子里排后；日课单是给新人定的正式日子，直接不列）' /* 第九轮回归 z5-B2 */ : ''}`}
             {cut > 0 && `；${sameLow ? '和' : '早于'}${near && good.length > 1 ? '它' /* 前半句已说过是哪一件 */ : bound!.label}${sameLow ? `同一天${cut > 1 ? '和更早' : ''}` : ''}的 ${cut} 天不列${sameLow ? '（这两件不在同一天办）' : ''}`}
             {/* 第七轮 k9：已定的日子本身晚于后一项（自定了更早的后一项）照列，说清，不和「晚于……不列」打架 */}
@@ -2922,7 +2922,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   return (
     <div className="pro-hours">
       {/* 第二次回归 O-02：人在海外，写明几点是哪里的钟点，可改按北京时间（与选日子同一开关） */}
-      {event !== 'manyue' && event !== 'bairi' && <span>推荐时辰（点一下带入）：</span>}
+      {event !== 'manyue' && event !== 'bairi' && <span>{tidy('推荐时辰（点一下带入）：')}</span>}
       {/* 第五轮 C-27：定的是今天、推荐的时辰都已经过了，直说 */}
       {date === ymd(new Date()) && inWin.length > 0 && inWin.every((h) => 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) + 1 <= new Date().getHours()) && <span>这是今天：推荐的时辰都已经过了，今天还要办的，{self}。</span>}
       {noDaytime && <span>这天白天（7–17 点）没有吉时；白天搬东西、做准备不算，{event === 'banjia' ? '入宅（进门、开火）' : '正式办的那一下'}放在下面的时辰即可。</span>}

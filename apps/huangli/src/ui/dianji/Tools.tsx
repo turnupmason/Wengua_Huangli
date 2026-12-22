@@ -223,7 +223,10 @@ function DreamTool() {
   /** 大字：最贴近的一句梦象＋白话，说得温和；凶句不上大字。 */
   // 第九轮 T1：大字的规则在 dream.ts dreamHeadline（只沾到字、只对上次要东西的不拿那个字当主角）
   // 2026-12-18 创始人：《梦林玄解》对上时它上大字；没对上照第九轮 T1 的周公书大字规则
+  // 2026-12-22 新用户走查：只写了「掉牙」，大字却说「梦见牙落无血」——书里带的条件（无血、不动……）梦里没说到的，只说是最接近的一条
+  const topIf = !!top && [...top.t.matchAll(/[无不没](.)/g)].some((m) => !q.includes(m[1]));
   const dreamHead = () => {
+    if (top && topIf) return `书里最接近的一条：${mlJian(top.t)}`;
     if (top) return `${top.t.length <= 10 ? `梦见${mlJian(top.t)}` : '这个梦'}：${top.jx === '吉' ? '古书说是好兆头' : top.jx === '凶' ? '古书说要留意，不必当真' : top.jx === '平' ? '古书说是平常的梦' : '古书说要看情形'}`;
     return dreamHeadline({ lead, tai, close: zgClose.length, west: westHits, qingren: borrowed.has('情人'), q, short: zgShort });
   };
@@ -330,7 +333,7 @@ function DreamTool() {
             <Answer tone={top ? mlTone(top.jx) : zgClose.length && !tai ? (leadJx === '吉' ? 'ji' : leadJx === '凶' ? 'xiong' : 'ping') : undefined} head={dreamHead()}
               // 「平 2」「8 句」不从字和数字中间断行（不间断空格）
               // 设计复审 g4-41：白话全文就是下面第一条，大字下不再一字不差抄一遍——多句的只取头一句，一句的按吉凶说一句
-              say={top ? ((t) => (t.length > 1 ? t[0] : `《梦林玄解》${top.jx === '吉' ? '说是好兆头' : top.jx === '凶' ? '说要留意，不必当真' : '分人分情形说'}，原文和白话在下面。`))(mlPlainCut(top.bh).text.split(/(?<=。)/).filter(Boolean)) : zgClose.length ? summary.replace(/(（相近的[^）]+）)/, (x) => x.replace(/ /g, '\u00a0')) : tidy(dreamSay())}
+              say={top ? ((t) => (topIf ? tidy('你的梦没说到这个情形的，看下面别的几条；老书的说法，不必当真。') : t.length > 1 ? t[0] : `《梦林玄解》${top.jx === '吉' ? '说是好兆头' : top.jx === '凶' ? '说要留意，不必当真' : '分人分情形说'}，原文和白话在下面。`))(mlPlainCut(top.bh).text.split(/(?<=。)/).filter(Boolean)) : zgClose.length ? summary.replace(/(（相近的[^）]+）)/, (x) => x.replace(/ /g, '\u00a0')) : tidy(dreamSay())}
               rows={top ? [] : [
                 ...(tai ? [] : rowsZg).map((e) => [zgRead(e).xiang.replace(/者$/, ''), <>{zgShort(e)}<small>{tidy(`老书说${e.jx}`)}</small></>] as [string, ReactNode]),
               ]}
@@ -749,10 +752,10 @@ function YearTool() {
               <Answer
                 head={`${y}年：${gz}${shu}年${dmHead ? `，《太岁地母经》说${dmHead.replace(/[，；]$/, '')}` : ''}`} // 推算 C10：只是一家之说，写明是哪部书
                 // 设计复审 g4-52：标题下原直接是表格，没有一句白话——按《素问》五运六气说一句这一年的年景
-                say={yqAll ? tidy(`按《素问》五运六气，这一年总体${yqAll}；老书的年景说法，不是天气预报。`) : undefined}
+                say={yqAll ? tidy(`按《素问》五运六气，全年来看${yqAll}，上下半年各有不同（见「气候」）。老书的年景说法，不是天气预报。`) : undefined}
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
-                  ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>《素问》五运六气，从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
+                  ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>{tidy('推全年和推上下半年是两种推法，所以说得不一样。')}从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
                   ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说龙多反而少雨`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
@@ -1096,7 +1099,7 @@ function ZuoxiangTool() {
               say={tidy(`${whoSay}这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${why}。` : ''}${evNote}`)}
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}<small>{tidy(same ? `和「${plName}」的资料一致` : places.length ? '改过生日或朝向，和「选日子」里按「我家」挑的不一定一样' : hasBirth ? '' : '没填生日，只看大门朝向')}</small></>],
-                [`和${jw}`, <>{famSay}{fam ? <small>{tidy(fams.map((x) => noJuan(plainXz(x, solo, false, ow)).replace(/。$/, '')).join('；'))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
+                ['人和房子合不合', <>{famSay}{fam ? <small>{tidy(fams.map((x) => noJuan(plainXz(x, solo, false, ow)).replace(/。$/, '')).join('；'))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
                 ...(h ? [['你填的时辰', <>{`${PERIOD[span.zhi] ?? ''}：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}没有特别的冲合`}`)}</small></>] as [string, ReactNode]] : []),
                 ...(hl ? [['好时辰', <>{nwList(hl.split('、'))}{!isGood(j) ? <small>{tidy("这天不宜办这件事，不得不这天办时参考")}</small> : recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
               ]}
@@ -1107,7 +1110,7 @@ function ZuoxiangTool() {
                 ...(isGood(j) || !best.length ? [] : [`能改的话，换成下面「${Number(ran.date.slice(5, 7))}月可选的日子」里的一天。`]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 // 设计复审 g4-50：要避开的比好时辰多时，不列一长串避开的，直说挑哪几个好时辰
-                ...(avoidH.length && recH.length && recH.length < avoidH.length ? [<>挑{nwList(recH.map(hourLabel))}办最稳妥{ran.event === 'kaiye' ? '（开门、剪彩这一刻）' : ''}；另有 {avoidH.length} 个时辰要避开{h ? '' : '，原因见下面逐项'}。</>]
+                ...(avoidH.length && recH.length && recH.length < avoidH.length ? [<>{isGood(j) ? '' : '改不了日子的，'}挑{nwList([...recH].sort((a, b) => DAY_ORDER.indexOf(a.zhi) - DAY_ORDER.indexOf(b.zhi)).map(hourLabel))}办最稳妥{ran.event === 'kaiye' ? '（开门、剪彩这一刻）' : ''}；另有 {avoidH.length} 个时辰要避开{h ? '' : '，原因见下面逐项'}。</>]
                   : avoidH.length ? [<>避开{ran.event === 'kaiye' ? <>{nwList(avoidH.map(hourLabel))}：开门、剪彩这一刻避开就行，营业<span className="alm-nw">照常。</span></> : nwList(avoidH.map(hourLabel), '、', '。')}</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia, ran.date) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),

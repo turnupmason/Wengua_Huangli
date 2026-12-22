@@ -174,7 +174,7 @@ details[open] > summary .alm-fold-tip { display: none; }
 .alm-calnote.is-empty { color: var(--mo-2); }
 .alm-calnote button, .alm-wait button { margin: 2px 0 2px 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
-.alm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.alm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); clear: both; } /* clear：上面「换成列表」是浮动的，不清掉的话格子会被挤到它旁边、只剩三分之二宽 */
 .alm-wk { padding: 6px 0 8px; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); border-bottom: 1px solid var(--rule-2); }
 .alm-wk.is-weekend { color: var(--zhu); }
 .alm-cell {
@@ -431,10 +431,9 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-lock { margin-top: 10px; padding: 16px; border-radius: 14px; border: 1px dashed var(--rule-2); background: linear-gradient(180deg, rgba(160, 135, 87, 0.08), transparent); text-align: center; }
 .alm-lock-title { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .alm-lock-title .alm-lock-badge { padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); }
-.alm-lock-text { word-break: keep-all; margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
+.alm-lock-text { margin: 8px auto 0; max-width: 26em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-lock button { margin-top: 12px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第六轮 L-13：正文段落不再用 text-wrap: pretty（WebKit 下提前折行、右边空一大块；上轮只取消了一段） */
-.alm-page .alm-label, .alm-page .alm-calnote, .alm-page .leaf-foot span { word-break: keep-all; }
 
 /* 从服务器取数据时（2026-12-03 起黄历在服务器推算）：保留上一页，淡一点；第一次打开时一句等待。 */
 .alm-grid { position: relative; min-height: 120px; transition: opacity .2s; }
