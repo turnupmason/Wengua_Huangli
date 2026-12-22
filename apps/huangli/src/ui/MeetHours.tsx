@@ -20,7 +20,7 @@ export default function MeetHours() {
   const { day, h } = nowClock();
   const days = meetDays(day);
   const r = useRemote(`meet:${days.join()}`, () => Promise.all(days.map((d) => fetchZiliao(d))));
-  if (!r.data) return r.error ? null : <p className="alm-why-note" role="status">正在看这几天几点合适…</p>;
+  if (!r.data) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
   return (
     <div className="pick-meet">
       {days.map((d, i) => {
