@@ -155,7 +155,7 @@ function LeafExplanation({ title, children, more = false }: {
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWg, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [], underDate, below }: { /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
+export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [], underDate, below }: { /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3);
@@ -357,10 +357,8 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 const fits = !!jd?.reasons.some((r) => r.startsWith(`${t.text.split('：')[0]}，`));
                 // 《玉匣记》受封篇原文写明忌黑道，不能说「不碍事」
                 const ok = jGood && !fits && !(event === 'shoufeng' && /^黑道日/.test(t.text)) && (t.good === false || /^黑道日/.test(t.text));
-                // 第五轮 A-04：黑道日不再接两个括号，写成「黑道日，对××不碍事」
-                // 第六轮 F-89：不再接一个括号，写成「危日 · 凡事小心，对室内装修不碍事」
-                const text = ok && /^黑道日/.test(t.text) ? `${t.text.replace(/(：|，).*$/, '')}，对${eventLabel(event)}不碍事` : `${t.text}${ok ? `，对${eventLabel(event)}不碍事` : ''}`;
-                return tagBtn(t.text, text, t.good === true ? 'is-yi' : t.good === false && !ok ? 'is-ji' : '');
+                if (ok) return null; // 第十一轮 r09-7：不碍事的黑道、危日不挂在最显眼处（买车看见「危」就怕），下面「其他依据」照列
+                return tagBtn(t.text, t.text, t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : '');
               })}
             </p>}
             {tagWhy && !awaitingEvent && <p className="leaf-xiang leaf-gz-say" role="note">{tidy(tagSay(f.huangHei, f.jianchu))}<button type="button" className="dj-inline" onClick={() => setTagWhy(false)}>收起</button></p>}
@@ -397,7 +395,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
                 const go = !good && !!goAnyway(event); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
-                const showGeneral = !go && !(foldYiji && ZANG_LEAF.has(event));
+                const showGeneral = !go && event !== 'qiuyi' /* 看病的人不看「受死」这类字眼（r10-1） */ && !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
                 return (
                   <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl || goAnyway(event) ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
@@ -409,11 +407,11 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
                       <><b className="leaf-jieling">{tidy(`${goAnyway(event)}${goHour ?? ''}。`)}</b><small>{tidy(elseSay(tier))}。</small></>
                     ) : (
-                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, event) : freeNone && tier === '平' ? NO_HOUR_SAY : goodSay(tier, freeOnly ?? '', event), why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
+                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, event) : freeNone && tier === '平' ? NO_HOUR_SAY : goodSay(tier, freeOnly ?? '', event), !jd && freeWhy ? `。${freeWhy}` : '', why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
                     )}
                     <small>
                       {/* fix16 B3-11（x4）：免费版也说逢归忌、往亡降了一等，出行说回程另挑（和免费预告同一句） */}
-                      {!jd && !go && !!freeWg?.length && `${/凶/.test(tier) ? wgFreeLine(freeWg, event).replace('，所以差一些', '，也是原因之一') /* 第九轮二遍回归 N-E：已说「凶，不宜」的不再说「差一些」，轻重一致 */ : wgFreeLine(freeWg, event)}。`}
+                      {!jd && !go && !freeWhy && !!freeWg?.length && `${/凶/.test(tier) ? wgFreeLine(freeWg, event).replace('，所以差一些', '，也是原因之一') /* 第九轮二遍回归 N-E：已说「凶，不宜」的不再说「差一些」，轻重一致 */ : wgFreeLine(freeWg, event)}。`}
                       {/* D-0025 第 22 点：三娘煞那句免费版也显示（同归忌、往亡） */}
                       {!jd && sanniangSay(f.lunarLabel, event)}
                       {!jd && event === 'all' && '各书怎么说、哪个时辰好，会员可看。' /* 选日子页下面「这一天的依据」已说 */}

@@ -428,6 +428,8 @@ export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 /** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；官修《协纪辨方书》和胡晖《选择求真》都认为不可靠、不取。对家里人不利的月份照通书避一避；「大利月」只作参考，不算这天的好处。';
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
+/** 同一个属相、同一条忌说了两位的（夫妻同属，或一个人既当主事人又当女主人），并成「属羊的人」一条（r17-3）。 */
+export const sameShu = (xs: string[]) => { const f = (x: string) => x.replace(/^(属.的).+?(本命)/, '$1人$2'); return [...new Set(xs.map((x) => (xs.filter((y) => f(y) === f(x)).length > 1 ? f(x) : x)))]; };
 /**
  * 第二十轮 M1：《剋择讲义》那句（server/b050.ts b050Why：「《剋择讲义》：这天逢天火日（俗忌不用，《永吉通书》也这么说）；…，不宜」）的短白话。
  * 首句、「为什么」、✕ 不利只说名目；出处、几部书也这么说，只在依据里说一次。句尾「，不宜」「，降一等」照留（tierTrace 认）。
@@ -438,7 +440,7 @@ export function kzShort(w: string): string {
   const raw = m[2].split(/；(?![^（]*）)/);
   // 新人命冲妻星天官等（「男方辛未命正冲天官（壬寅日）」）本是白话，照原样说
   const ming = raw.filter((x) => /^(男方|女方)\S+命/.test(x));
-  const names = raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, ''));
+  const names = sameShu(raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, '')));
   // 带引文的括号（「彭祖百忌「亥不嫁娶」」）照留，不然只剩「亥日」看不懂；级别、出处、能不能看见等括号去掉
   const gloss = new Map(raw.map((x) => [x.replace(/（[^（）]*）/g, ''), (x.match(/（[^（）]*「[^（）]*）/g) ?? []).join('')]));
   const shi = names.filter((x) => /^[日月](全|偏|环|半影|环全)?食$/.test(x));
@@ -448,7 +450,7 @@ export function kzShort(w: string): string {
   const jc = rest.filter((x) => /^[建除满平定执破危成收开闭]日$/.test(x));
   const sha = rest.filter((x) => !jc.includes(x));
   const light = m[1] || m[3] === '，降一等' || rest.every((x) => /周堂/.test(x)); /* 周堂类最多降一等（D-0025 追加），不说「诸事难成」 */
-  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('')}` : ''}${light ? '，稍有不利' : sha.length ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
+  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('').replace(/^「属(.)的人本命三杀(日又相刑)?」$/, (_m, a: string, y?: string) => `「三杀」（一种凶煞），犯属${a}的人${y ? '，又相刑' : ''}`)}` : ''}${light ? '，稍有不利' : sha.length ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
 /**
  * 一段话里同一个开头只说一次（2026-12-17 创始人：「怎么一直重复老通书说，这太脚本机械化」）：
@@ -875,6 +877,9 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
     if (h) return `${plainBooks(z, z.tier)}；又${hunPlain(h.replace(/，(不宜|降一等)$/, '')).replace(/^这天的?/, '').replace(/^(?=往亡|归忌|气往亡)/, '逢').replace(/，稍有不利$/, '')}`; // 第十轮 F2：原来会出「又的地支冲今年太岁」
     return `${plainBooks(z, z.tier)}${x ? `；另外${plainXz(x, opts.single, grave, opts.owners).replace(/^这天/, '')}` : ''}`;
   }
+  // 第十一轮 r17-4：定这个等级的是《剋择讲义》那条「不宜」时先说它，不拿「小有不利」的打头
+  const kz = !z.xz?.veto.length && z.why.slice(1).find((w) => /^《剋择讲义》.*，不宜$/.test(w));
+  if (kz) return hunPlain(kz.replace(/，不宜$/, ''));
   // 第五轮 F-54：又逢杨公忌的一起说，不漏
   if (x) {
     const t = plainXz(x, opts.single, grave, opts.owners);
