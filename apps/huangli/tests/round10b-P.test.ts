@@ -176,3 +176,12 @@ describe('p11-N2：「吞胎」不吓人，看今年、看明年都一样说', (
     for (const y of ['今年', '2027年']) expect(say(`${y}（未年）属牛的新娘犯白虎吞胎：旧俗说宜取太阳、麒麟星到宫、三合六合拱照或贵人登天时制化（整年只提醒）`)).toBe(`${y}（未年）有一条老讲究点到属牛的新娘，不碍结婚，照常办就行（书里叫「白虎吞胎」）`);
   });
 });
+
+describe('p14-5：选日子的胎神和今日页、分享同一套白话', () => {
+  it('详情不再照念「一带、屋外正南方」；落地页不叫人回头找那段文字', () => {
+    const pick = readFileSync(`${__dirname}/../src/ui/PickView.tsx`, 'utf8');
+    expect(pick).toContain('taishenPlain(now');
+    expect(pick).not.toContain('taishenOnly');
+    expect(pick).not.toContain('看分享给你的那段文字'); // p38-N6
+  });
+});

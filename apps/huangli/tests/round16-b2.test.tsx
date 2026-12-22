@@ -193,13 +193,13 @@ const open = (hash: string, r: Partial<PickRoute>) => {
 describe('B2-05、B2-06c、B2-10 落地页', () => {
   it('普通安床链接没有家庭信息，不推断分享人填过出生年或房子朝向', async () => {
     open('#/pick?e=anchuang&m=2026-12&d=2026-12-26&v=%E6%AC%A1%E5%90%89&s=abc', { event: 'anchuang', date: '2026-12-26' });
-    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/))).toBeTruthy(); // 第八轮 S1：不说「链接没有注明是否使用了家庭资料」（原断言）
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，往下看结论和每部书怎么说/))).toBeTruthy(); // 第八轮 S1：不说「链接没有注明是否使用了家庭资料」（原断言）
     expect(document.body.textContent).not.toContain('没有注明');
     expect(document.body.textContent).not.toContain('按自己家里的情况');
   });
   it('a（x11）：写明降了几等、什么降的，不再「因为家里的情况降了等」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&s=abc', {});
-    expect(await screen.findByText(whole(/（家里人的出生年）算的，差了一些：不看家里的情况时是「上吉」；为什么是这一天，看分享给你的那段文字/))).toBeTruthy();
+    expect(await screen.findByText(whole(/（家里人的出生年）算的，差了一些：不看家里的情况时是「上吉」；为什么是这一天，往下看结论和每部书怎么说/))).toBeTruthy();
     expect(document.body.textContent).not.toContain('因为家里的情况降了等');
   });
   it('c（r6·w6）：安葬没选坐山，不说按坟的坐山算；带 fz=1 才说', async () => {
@@ -229,6 +229,6 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
     expect(s).toContain('为什么（按你这里算也是「${snap.tier}」）：');
     expect(s).toContain('分享的人那边算是「${snap.tier}」：'); // 第九轮 X11（x6-T1）：原「（和分享时的…不同）」
     expect(s).toContain("!zhu && snap.base === tierOf(snapMine) ? null");
-    expect(s).toContain("mineShown ? '。' : '；为什么是这一天，看分享给你的那段文字。'");
+    expect(s).toContain("mineShown ? '。' : '；为什么是这一天，往下看结论和每部书怎么说。'");
   });
 });
