@@ -17,6 +17,7 @@ import { AlmanacLocked, fetchBasis, fetchLeaf, fetchZiliao } from '../../../serv
 import { hoursLine } from '../../../domain/share';
 import { noTravel } from '../../../domain/plain';
 import { bannedHours, hourTag, hourWindow, PERIOD } from '../../../domain/hourSay';
+import { endedHours } from '../../../domain/decisive';
 import { hoursFor } from '../../TodayView';
 import { DateBox } from '../../DateBox';
 
@@ -87,7 +88,7 @@ export default function ChuxingTool() {
   const often = useOften(ran?.date ?? '', ran ? ['chuxing'] : [], 1);
   const tier = ran ? often.tierOn('chuxing') : undefined;
   // 几点出门：会员按选日子出行同一挑法（那一天的依据），免费按今日页的时辰盘、出行的时段挑
-  const [hl, setHl] = useState<{ date: string; line?: string; today?: true; vs?: Record<string, string> } | null>(null);
+  const [hl, setHl] = useState<{ date: string; line?: string; gone?: boolean; today?: true; vs?: Record<string, string> } | null>(null);
   // 第十轮 p27-5：这天忌栏另有「出行」的，和今日页说同一句
   const [ji, setJi] = useState<{ date: string; no: boolean } | null>(null);
   useEffect(() => {
@@ -103,7 +104,8 @@ export default function ChuxingTool() {
     const win = hourWindow('chuxing');
     const a = pickDefaults('chuxing', jia, nowParts().date);
     // 第十轮 p07-3：钟点原样照「选日子」的，不再按方向删（删完说「没有好时辰」，和选日子相反）；方向和钟点不合的在下面说一句
-    const two = (hs: Parameters<typeof hoursLine>[0], ban?: Set<string>) => ({ line: hoursLine(hs, ban, win, 'chuxing'), vs: Object.fromEntries((hs ?? []).map((h) => [h.zhi, ban?.has(h.zhi) ? '凶' : h.verdict])) });
+    const gone = endedHours(d, [...ZHI].map((zhi) => ({ zhi })));
+    const two = (hs: Parameters<typeof hoursLine>[0], ban?: Set<string>) => ({ line: hoursLine(hs?.filter((h) => !gone.has(h.zhi)), ban, win, 'chuxing') /* 看今天的，过了的时辰不再推（第十轮复测 v5-N11） */, gone: gone.size > 0, vs: Object.fromEntries((hs ?? []).map((h) => [h.zhi, ban?.has(h.zhi) ? '凶' : h.verdict])) });
     fetchBasis(d, 'chuxing', a.couple, a.zhu)
       .then((b) => two(b.hours, bannedHours(b.judged?.cautions)))
       .catch((e) => (e instanceof AlmanacLocked ? fetchZiliao(d).then((z) => ({ ...two(hoursFor(z.hours, jia).hours /* 第八轮三 H4（z3）：和今日页同一做法，去掉冲「我家」主事人的时辰 */), today: true as const })) : {}))
@@ -185,7 +187,7 @@ export default function ChuxingTool() {
                   // 第十轮回归 p04：填了几点出发的，先答这个钟点好不好（车票、机票改不了的照常走）
                   ...(runZhi && hl?.vs?.[runZhi] && hlOk ? [[`你选的${runZhi}时`, <>{/凶/.test(hl.vs[runZhi]) ? '不太顺' : hl.vs[runZhi] === '平' ? '平常，可以走' : '不错，可以走'}<small>{tidy(/凶/.test(hl.vs[runZhi]) ? `这个时辰是「${hl.vs[runZhi]}」；能改就用下面的时辰，车票、机票定了的照常走` : `这个时辰是「${hl.vs[runZhi]}」`)}</small></>] as [string, ReactNode]] : []),
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
-                  ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和「今日」同一份）' : '和「选日子」里「出行」挑的时辰一样'}${hourNote}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
+                  ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和「今日」同一份）' : '和「选日子」里「出行」挑的时辰一样'}${hl?.gone ? '；今天已经过了的不列' : ''}${hourNote}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
                 ]}
               />
               <Todo

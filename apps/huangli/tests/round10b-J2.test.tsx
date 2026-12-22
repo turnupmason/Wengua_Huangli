@@ -20,6 +20,7 @@ import { placeFrom, type Jia } from '../src/services/jia';
 import { pickArgs, pickDefaults } from '../src/services/pickArgs';
 import { mineTiers } from '../src/ui/common';
 import { TodayView } from '../src/ui/TodayView';
+import ChuxingTool from '../src/ui/dianji/tools/ChuxingTool';
 import SuyaoTool from '../src/ui/dianji/tools/SuyaoTool';
 
 Element.prototype.scrollIntoView ??= () => {}; // jsdom 没有这个，宿曜页出结果时会滚过去
@@ -259,6 +260,24 @@ describe('今日页（组件）', () => {
     const r = render(<SuyaoTool />);
     await waitFor(() => expect(r.container.textContent).toMatch(/办事以黄历为准：/), { timeout: 8000 });
     expect(/办事以黄历为准：[^。]*。/.exec(r.container.textContent!)![0]).not.toMatch(/宜[^，。；]*搬家/);
+  }, 30000);
+
+  it('v5-N11：出行推算看今天，过了的时辰不再推；看别的日子照列', async () => {
+    vi.setSystemTime(new Date(2027, 0, 23, 16, 0));
+    const go = async (d: string) => {
+      cleanup();
+      const r = render(<ChuxingTool />);
+      const box = r.container.querySelector('input[type=date]') as HTMLInputElement;
+      fireEvent.change(box, { target: { value: d } });
+      fireEvent.click(await waitFor(() => { const b = [...r.container.querySelectorAll('button')].find((x) => /看这天|推算|查看|出行/.test(x.textContent ?? '') && x.type === 'submit') ?? r.container.querySelector('button[type=submit], .dj-go'); expect(b).toBeTruthy(); return b as HTMLButtonElement; }));
+      await waitFor(() => expect(r.container.textContent).toMatch(/「选日子」里「出行」挑的/), { timeout: 8000 });
+      return /几点出发好(.*?)和「选日子」[^。]*/.exec(r.container.textContent!)!;
+    };
+    const today = await go('2027-01-23');
+    expect(today[1]).not.toMatch(/[丑寅卯辰巳午]时/);
+    expect(today[0]).toContain('今天已经过了的不列');
+    const later = await go('2027-01-25');
+    expect(later[0]).not.toContain('今天已经过了的不列');
   }, 30000);
 
   it('p39-N2：晚上 9 点，写明今晚 23 点起算明天的子时', async () => {

@@ -273,10 +273,20 @@ class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
             let event = EKEvent(eventStore: store)
             event.title = title
             event.notes = call.getString("notes")
-            event.isAllDay = true
-            event.startDate = day
-            event.endDate = day
-            event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
+            // 有推荐时辰的放在那个钟点（手机当地时间），没有的全天；都在前一晚 8 点提醒
+            let clock = Calendar(identifier: .gregorian)
+            if let from = call.getInt("from"), let to = call.getInt("to"),
+               let start = clock.date(bySettingHour: from, minute: 0, second: 0, of: day),
+               let end = clock.date(bySettingHour: to, minute: 0, second: 0, of: day) {
+                event.startDate = start
+                event.endDate = end
+                event.addAlarm(EKAlarm(relativeOffset: -Double(4 + from) * 3600))
+            } else {
+                event.isAllDay = true
+                event.startDate = day
+                event.endDate = day
+                event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
+            }
             let editor = EKEventEditViewController()
             editor.eventStore = store
             editor.event = event
