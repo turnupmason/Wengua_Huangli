@@ -20,7 +20,7 @@ import { bookHref } from '../domain/dianji';
 import { dayGz } from '../domain/ganzhi';
 import { noLu } from '../domain/hourSay';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
-import { shareBase, spouseWay, fixedDay, fixedOf, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
+import { shareBase, shareYear, spouseWay, fixedDay, fixedOf, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { kzShort, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners } from '../domain/plain';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
@@ -294,7 +294,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     // 第六轮 E-05：h 是「要留意」短码（gj.n1…），落地页照码写句子；旧链接的整句照旧显示
     const h = hashParam('h') ?? '';
     // fix16 B2-10（r2·x6）：v= 空值也出分享卡，走「分享内容未通过核对」，不整块消失
-    return v !== null && initial.date && initial.event !== 'all' ? { date: initial.date, event: initial.event, tier: T.includes(v) ? v : '', offset: hashParam('off'), fz: hashParam('fz') === '1', base: v0 && T.includes(v0) && v0 !== v ? v0 : '', hs: byClock([...(hashParam('hs') ?? '')].filter((z) => ZHI12.includes(z)).slice(0, 3).map((zhi) => ({ zhi }))).map((h) => h.zhi), heed: /^[\x20-\x7e]*$/.test(h) ? heedFromCodes(h, { bride: initial.bride, groom: initial.groom }, T.includes(v) ? v : '', !!v0 && T.includes(v0) && T.includes(v) && T.indexOf(v0) > T.indexOf(v) /* 第九轮回归 k1-B2：总的好了一些，不说「所以差一些」 */).join('；') : h.slice(0, 80), sig: hashParam('s') ?? '', q: location.hash.split('?')[1] ?? '', j: hashParam('j') ?? '' } : null;
+    return v !== null && initial.date && initial.event !== 'all' ? { yes: /(?:^|\.)Y(\d)(?:$|\.)/.exec(h)?.[1], hf: hashParam('hf') === '1', date: initial.date, event: initial.event, tier: T.includes(v) ? v : '', offset: hashParam('off'), fz: hashParam('fz') === '1', base: v0 && T.includes(v0) && v0 !== v ? v0 : '', hs: byClock([...(hashParam('hs') ?? '')].filter((z) => ZHI12.includes(z)).slice(0, 3).map((zhi) => ({ zhi }))).map((h) => h.zhi), heed: /^[\x20-\x7e]*$/.test(h) ? heedFromCodes(h, { bride: initial.bride, groom: initial.groom }, T.includes(v) ? v : '', !!v0 && T.includes(v0) && T.includes(v) && T.indexOf(v0) > T.indexOf(v) /* 第九轮回归 k1-B2：总的好了一些，不说「所以差一些」 */).join('；').replace('这一年有老讲究', `${shareYear(initial.date)}年有老讲究`) /* 第十一轮 r12-6：和分享文字同一句 */ : h.slice(0, 80), sig: hashParam('s') ?? '', q: location.hash.split('?')[1] ?? '', j: hashParam('j') ?? '' } : null;
   });
   // 用户点选或链接指定的日期可用来比较不同事项。即使不在候选内，也保留日期和真实等级。
   const explicitDate = useRef(initial.date);
@@ -1488,7 +1488,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {snap.date < todayStr && <p className="alm-state is-error" role="alert">{tidy("这一天已经过去了；要办的话请另挑日子。")}</p>}
           {snapOpen && (
             <>
-              {snapOk && snap.hs.length > 0 && <p>{tidy(["好时辰：", snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
+              {snapOk && snap.hs.length > 0 && <p>{tidy([snap.hf ? '时辰都一般，挑次吉的' : '好时辰', !snap.offset || Number(snap.offset) === workOffset(snap.date) ? '' : Number(snap.offset) === 480 ? '（北京时间）' : '（分享的人当地的钟点）' /* 第十一轮 r12-5：两地钟点不同时写明是哪边的 */, '：', snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
+              {snapOk && snap.yes && <p>{tidy(`古书：说到这件事的 ${snap.yes} 部都说可以。`)}</p>}
               {/* D-0022 第 34 点（E-12、E-19）：分享时的「要留意」也带上，长辈看得到 */}
               {snapOk && snap.heed && <p>{tidy(["要留意：", snap.heed])}</p>}
               {/* 第五轮 E-24：第一屏就说冲谁、为什么（为什么按你这里算，是会员内容） */}
@@ -1499,7 +1500,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {/* 第五轮 E-08：分享人不一定是男的，不说「他」 */}
               {/* 第六轮 E-07、E-12、E-13、E-14：落地页说明只这一句——按什么算的（分事项）、升降是不是因为家里、为什么看那段文字 */}
               {/* fix16 B2-05a（r1·x11）：写明升降了几等、是什么让它升降，再说不看那一条时是哪一等；B2-05b：上面已有「为什么」的，不再叫人去看分享文字 */}
-              {snapOk && <p className="alm-src">{tidy([snapBasis, snapMove, mineShown ? '。' : '；为什么是这一天，往下看结论和每部书怎么说。'])}</p>}
+              {snapOk && <p className="alm-src">{tidy([snapBasis, snapMove, mineShown || !member ? '。' : '；为什么是这一天，往下看。' /* 第十一轮 r38-1：免费的往下看不到各书理由，不许诺 */])}</p>}
               {/* 第四轮 E-01、E-13：打开时按你这里重算对照，不一样就说为什么 */}
               {snapOk && snapCheck && <p className={snapCheck.warn ? 'alm-state is-error' : 'alm-src'} role={snapCheck.warn ? 'alert' : undefined}>{tidy(snapCheck.text)}</p>}
               {/* 2026-12-14（交互自查）：换了日子或事项后，这句和按钮说的已不是下面那一天；改成回到分享的那天 */}

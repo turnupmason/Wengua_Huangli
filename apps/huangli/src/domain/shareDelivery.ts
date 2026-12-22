@@ -26,8 +26,8 @@ export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail
  * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
  */
 export const PREVIEW_EVENT = 'huangli:share-image';
-/** 第十轮 p38-6：这张图另有 3:4 短版的，预览里给「换短版」；用时才画。 */
-export const shortOf = new WeakMap<File, () => Promise<File | null>>();
+/** 第十轮 p38-6：这张图另有 3:4 短版的（长图 → 短版）。第十一轮 r38-3：预览先出短版，要长的点「换长图」。 */
+export const shortOf = new WeakMap<File, File>();
 let previewReady = false;
 export const setPreviewReady = (on: boolean) => { previewReady = on; };
 /** 预览：把画好的图交给预览层。 */

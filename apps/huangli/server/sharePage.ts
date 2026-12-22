@@ -10,6 +10,7 @@ import { toFanFor } from '../src/domain/fanti';
 import { todayShare } from '../src/domain/todayShare';
 import { leafAnswer, oftenOf } from './almanac';
 import { gengxinPage } from './gengxin';
+import { cardPath } from './shareCard';
 import { esc, md, wk } from './zeri';
 import { qingDay } from '../src/domain/decisive';
 import { nearestGood, pickMonth, topicOf } from './zeriMonth';
@@ -18,7 +19,7 @@ const APP = '/huangli/app/';
 const SITE = 'https://wengualabs.com';
 export type AppPage = { status: number; html: string; to?: string };
 
-const validDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= MIN_DAY && d <= MAX_DAY && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+export const validDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= MIN_DAY && d <= MAX_DAY && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
 /** 不认识的事、不对的日期：回 App 首页，不报错。 */
 const HOME: AppPage = { status: 302, html: '', to: APP };
 
@@ -30,9 +31,9 @@ export function appPage(url: URL): AppPage | null {
   const [kind, date, more] = url.pathname.slice(3).replace(/\/$/, '').split('/');
   const ev = EVENT_LIST.find((e) => e.id === kind && !HIDDEN_EVENTS.includes(e.id));
   if (!date || more !== undefined || !validDay(date) || !(ev || kind === 'today' || kind === 'all')) return HOME;
-  const { title, desc } = ev ? eventCard(ev.id, date, url.searchParams) : dayCard(date);
+  const { title, desc, tier } = ev ? eventCard(ev.id, date, url.searchParams) : { ...dayCard(date), tier: undefined };
   const path = kind === 'today' ? `#/today?d=${date}` : `#/pick?${ev ? `e=${ev.id}&` : ''}m=${date.slice(0, 7)}&d=${date}`;
-  const html = landing(`${title} · 问卦•黄历`, desc, `s/${kind}/${date}`, path, hant);
+  const html = landing(`${title} · 问卦•黄历`, desc, `s/${kind}/${date}`, path, hant, `${SITE}${APP}${cardPath(date, tier)}`);
   return { status: 200, html: hant ? toFanFor('')(html) : html };
 }
 
@@ -55,8 +56,9 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   const chong = ZODIAC.find((z) => z.zhi === chongZhi(leaf.ganzhi))!.animal;
   // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
   const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
-  const tail = !tier ? '点开看结论和理由。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : '点开看为什么、几点合适。';
-  return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}` };
+  // 第十一轮 r38-1：免费打开的人看得到的才写（各书理由是会员的）
+  const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
+  return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}`, tier };
 }
 
 /** D-0038 第五节：坏日子同一眼给出路。婚嫁、订婚要看生肖，丧事不催人改日子，都只说点开看。 */
@@ -72,7 +74,7 @@ function pick(ev: EventId, date: string) {
 }
 
 /** 人点开：参数（? 和 # 后面的）原样接到 App 地址的 # 后面。没有脚本时给一个链接。 */
-function landing(title: string, desc: string, own: string, path: string, hant: boolean): string {
+function landing(title: string, desc: string, own: string, path: string, hant: boolean, image: string): string {
   const to = `${APP}${path}`;
   return `<!doctype html>
 <html lang="${hant ? 'zh-Hant' : 'zh-CN'}">
@@ -89,7 +91,7 @@ function landing(title: string, desc: string, own: string, path: string, hant: b
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${APP}${own}">
-<meta property="og:image" content="${SITE}/huangli/img/og.png">
+<meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">

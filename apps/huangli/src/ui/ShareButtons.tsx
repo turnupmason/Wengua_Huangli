@@ -22,7 +22,8 @@ export function SharePreview() {
       const file = (e as CustomEvent<File>).detail;
       back.current = document.activeElement;
       setMsg('');
-      setShot({ file, url: URL.createObjectURL(file) });
+      const short = shortOf.get(file); // 第十一轮 r38-3：有短版的先出短版
+      setShot({ file: short ?? file, url: URL.createObjectURL(short ?? file), long: short && file });
     };
     window.addEventListener(PREVIEW_EVENT, on);
     setPreviewReady(true);
@@ -81,11 +82,9 @@ export function SharePreview() {
     if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
   };
   // 第十轮 p38-6：今日图另有 3:4 短版，发小红书、朋友圈不被裁
-  const more = shot && (shot.long ?? (shortOf.has(shot.file) ? shot.file : null));
-  const swap = async () => {
-    if (!shot || !more) return;
-    const file = shot.long ?? (await shortOf.get(shot.file)!());
-    if (file) setShot({ file, url: URL.createObjectURL(file), long: shot.long ? undefined : shot.file });
+  const more = shot && (shot.long ?? shortOf.get(shot.file));
+  const swap = () => {
+    if (shot && more) setShot({ file: more, url: URL.createObjectURL(more), long: shot.long ? undefined : shot.file });
   };
   if (!shot) return null;
   return (

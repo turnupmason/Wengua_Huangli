@@ -1,6 +1,7 @@
 /**
  * 推算工具共用的部件（2026-12-15 从 Tools.tsx 拆出，新工具各自一个文件时共用）：试用记账、输入框、结果区、错话、解释一节。
  */
+import { shareBase } from '../../domain/calendarShare';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
@@ -264,10 +265,12 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
 export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
   const [shared, setShared] = useState('');
+  const url = `${shareBase()}#/tuisuan/${path}`; // App 里 location 不是网址，发出去的一律写官网
   return (
     <div className="dj-share no-print">
-      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', `${location.origin}${location.pathname}#/tuisuan/${path}`].join('\n')))}>复制文字</button>
+      {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
+      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', url].join('\n')))}>复制文字</button>
       {shared && <span role="status">{shared}</span>}
     </div>
   );

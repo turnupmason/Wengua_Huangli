@@ -54,7 +54,7 @@ describe('日历订阅', () => {
     expect(t).toMatch(/X-WR-CALNAME:问卦•黄历/);
     const uid = [...t.matchAll(/UID:(\S+)/g)].map((m) => m[1]);
     expect(new Set(uid).size).toBe(uid.length);
-    expect(t).toMatch(/SUMMARY:冬至/); expect(t).toMatch(/SUMMARY:春节/); expect(t).toMatch(/SUMMARY:正月初一/);
+    expect(t).toMatch(/SUMMARY:冬至/); expect(t).toMatch(/SUMMARY:春节/); expect(t).toMatch(/SUMMARY:春节（正月初一）/) /* 第十一轮 r37-9：同一天并成一条 */;
     expect((t.match(/BEGIN:VALARM/g) ?? []).length).toBe(uid.filter((u) => u.startsWith('moon-')).length);
     expect(calendarOf(new URLSearchParams({ k: 'x' }), now)).toBeNull();
     expect(feedAnswer('/api/almanac/digest', new URLSearchParams({ d: '2027-06-01' }), now)!.status).toBe(400);

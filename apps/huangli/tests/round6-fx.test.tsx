@@ -130,7 +130,7 @@ describe('分享文字（E 区）', () => {
   it('E-05 链接只带短码，落地页照码写回同一句', () => {
     const o = opts('chuxing', '2026-12-18', undefined, { gz: '甲戌' });
     const s = dayShareLines(o);
-    expect(s.heedCodes).toBe('gj');
+    expect(s.heedCodes).toMatch(/^gj(\.o\d)?$/); // 第十一轮 r12-6：「另有 N 条」也带短码
     expect(heedFromCodes('gj.cg.mt.J2210.J.n1.xbp', { bride: '卯' })).toEqual([HEED_CODE.gj, HEED_CODE.cg, say(HEED_CODE.mt), '这天交节，只有北京时间 22:10 以后能用', '这天交节，前后都没有能用的时辰', '有 1 部古书说不宜（说可以的更多）', '和新娘（属兔）相破（只提醒）']);
     expect(heedFromCodes('zz.x')).toEqual([]);
   });
@@ -147,9 +147,10 @@ describe('分享文字（E 区）', () => {
   it('E-24 和新人相刑破害（只提醒）进分享，也进链接短码', () => {
     const o = opts('dinghun', '2027-02-08', { bride: '卯', groom: '辰' }, undefined, { xph: ['和新娘（属兔）相破'] });
     const s = dayShareLines(o);
-    expect(s.heed).not.toContain('相破'); // D-0029：只提醒的不进分享文字，末尾说条数；链接短码照带，落地页照写
+    expect(s.heed).not.toContain('相破'); // D-0029：只提醒的不进分享文字，末尾说条数；第十一轮 r12-6：落地页和文字同几条，短码也只带条数（原断言带 xbp）
     expect(s.heed).toMatch(/另有 \d+ 条旧俗讲究/);
-    expect(s.heedCodes.split('.')).toContain('xbp');
+    expect(s.heedCodes.split('.')).not.toContain('xbp');
+    expect(heedFromCodes(s.heedCodes).at(-1)).toBe(/另有 \d+ 条旧俗讲究/.exec(s.heed)![0]);
     // fix15 T25（w8，主会话）：家里人的点名是谁（称呼、属相；不写生年），和冲煞一句「冲到爸爸（属马）」一样
     expect(heedItems(o.judged, [], { xph: ['和爸爸（属马）相刑'] }).map((x) => x.text)).toContain('和爸爸（属马）相刑（只提醒）');
   });
@@ -187,7 +188,7 @@ describe('分享图（E 区）', () => {
     expect(shareImageContent({ ...opts('anzang', '2026-12-12'), grave: true }).sang).toBe(true);
   });
   it('E-30 交节当天前后都没有能用的时辰：印章下直说', () => {
-    expect(sealOf('平', true, '', { noHour: '这天交节，前后都没有能用的时辰' }).sub).toBe('等级：平（古书说可以，但这天交节，前后都没有能用的时辰）');
+    expect(sealOf('平', true, '', { noHour: '这天交节，前后都没有能用的时辰' }).sub).toBe('古书说可以，但这天交节，前后都没有能用的时辰（平）');
   });
   it('E-34 加一行字最多 NOTE_MAX 个字（第九轮 S6：40 字两行），图上不超', () => {
     const x = shareImageContent({ ...opts('kaiye', '2026-12-18'), note: '小美美甲 · 开业大吉 · 欢迎新老顾客光临 · 地址某某路某号 · 电话 000-0000 1234' });
@@ -247,13 +248,13 @@ describe('落地页（E 区）', () => {
   });
   it('E-13、E-07、E-14：说明只一句，婚嫁写双方生肖；不再写「分享人是按他家」「几点办」', async () => {
     open('#/pick?e=jiaqu&m=2027-05&d=2027-05-24&b=%E4%B8%91&g=%E4%BA%A5&v=%E6%AC%A1%E5%90%89&h=mt&s=abc', { event: 'jiaqu', month: '2027-05', date: '2027-05-24', bride: '丑', groom: '亥' });
-    expect(await screen.findByText(whole(/这是分享的人按新郎属猪、新娘属牛算的（不看房子朝向）；为什么是这一天，往下看结论和每部书怎么说/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按新郎属猪、新娘属牛算的（不看房子朝向）。/))).toBeTruthy();
     expect(screen.getByText(whole(`要留意：${sayLite(HEED_CODE.mt)}`))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/分享人是按他家|为什么、几点办|这是分享人那边算好的结果/);
   });
   it('E-13 丧事写过世的人和坟的坐山；E-35 坐山、生日收成一行，不推会员', async () => {
     open('#/pick?e=anzang&m=2026-12&d=2026-12-12&v=%E5%B9%B3&fz=1&s=abc', { event: 'anzang', date: '2026-12-12' });
-    expect(await screen.findByText(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/)).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人按过世的人（或主祭的人）的出生年和坟背靠的方向（坐山）算的/))).toBeTruthy();
     expect(screen.getByRole('button', { name: '填一下' })).toBeTruthy();
     expect(screen.queryByText(/想按你自己家再看一遍/)).toBeNull();
   });

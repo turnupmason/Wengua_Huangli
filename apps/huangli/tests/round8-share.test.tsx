@@ -320,7 +320,7 @@ describe('S1 落地页说清是不是按分享人家里的情况算的', () => {
   });
   it('旧链接（不带 j）：「分享的人那边算好的结论」，不说「链接没有注明」', async () => {
     open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&r=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
-    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，往下看结论和每部书怎么说/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论。/))).toBeTruthy();
   });
 });
 

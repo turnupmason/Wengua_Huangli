@@ -26,13 +26,14 @@ describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', ()
     const t = todayHoursShare(hs);
     expect(t).toBe('好时辰：巳时（9:10–11 点，上午，交节以后）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
   });
-  it('x6-R1：12/19 早上 8 点，冲本人的未时去掉后——分享说「今晚还能用：亥时」，不先推已过的寅时', () => {
+  it('x6-R1：12/19 早上 8 点，冲本人的未时去掉后，分享不写未时，早晚分享同一句', () => {
     const hs = todayZiliao('2026-12-19').hours.filter((x) => x.zhi !== '未'); // hoursFor 去掉冲「我家」本人的（属牛冲未）
-    const t = todayHoursShare(hs, false, 8)!;
-    expect(t).toMatch(/^今晚还能用：亥时/);
-    expect(t).not.toMatch(/寅时|都已过|白天没有合适/);
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShareText>[0];
-    expect(todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h: 8 } })).toContain('今晚还能用：亥时');
+    // 第十一轮 r01-11、r38-5：分享固定写全天的，几点分享都一样（原断言「今晚还能用：亥时」；今日页首屏照旧跟着钟点）
+    const at = (h: number) => todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h } });
+    expect(at(8)).toBe(at(22));
+    expect(at(8)).toContain(todayHoursShare(hs)!.split('（')[0]);
+    expect(at(8)).not.toMatch(/未时|还能用|已过/);
   });
 });
 

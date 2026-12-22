@@ -96,6 +96,9 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const bk = /^B(\d)(\d)$/.exec(c);
     if (bk) return [Number(bk[2]) ? `有 ${bk[1]} 部古书说不宜（${bk[2]} 部说可以）` : `说到的 ${bk[1]} 部古书都说不宜`];
     if (c === 'J') return ['这天交节，前后都没有能用的时辰'];
+    if (c === 'ys') return [yearSlow('这一')];
+    const more = /^([opq])(\d{1,2})$/.exec(c); // 第十一轮 r12-6：文字里的「另有 N 条」
+    if (more) return [`另有 ${more[2]} 条${more[1] === 'o' ? '旧俗讲究' : more[1] === 'p' ? '小提醒' : '小提醒和旧俗讲究'}`];
     const n = /^n(\d)$/.exec(c);
     if (n) return [`有 ${n[1]} 部古书说不宜（说可以的更多）`];
     // fix16 B2-06a（r4·k14）：婚嫁按新人降的等（太岁冲、婚凶年、相害、忌月），落地页没有升降那一句，照短码写出来
@@ -110,7 +113,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const z = x && (x[1] === 'b' ? couple.bride : couple.groom);
     if (x && z && ZHI.includes(z)) return [`和${x[1] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)]}）相${Object.keys(XPH_CODE).find((k) => XPH_CODE[k] === x[2])}（只提醒）`];
     return [];
-  });
+  }).filter((t, i, all) => all.indexOf(t) === i);
 }
 
 /** 分享里写明是哪一年（第十轮 p11-10：发出去的话过几个月再看，「今年」不知道是哪年）。shortcut: 立春按 2 月 4 日换年，差一天的年份在 2 月 3、5 日；句子里带「（未年）」的按那个字认，不受影响。 */
