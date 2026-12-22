@@ -50,4 +50,17 @@ for (const [connection, expected] of [
   });
   assert.deepEqual(timers, [expected]);
 }
-console.log('普通、限速、省流量、高延迟下快速月历等待时间通过');
+for (const [connection, elapsed, expected] of [
+  [{ saveData: true }, 80, 140], [{ saveData: true }, 3000, 0],
+  [{ effectiveType: '2g' }, 220, 0], [{ downlink: 1.5 }, 760, 0],
+  [{ effectiveType: '4g', downlink: 10 }, 100, 550],
+]) {
+  const timers = [];
+  runInNewContext(waiting, {
+    location: { hash: '#/pick', search: '' }, navigator: { connection },
+    performance: { now: () => elapsed },
+    setTimeout(_fn, ms) { timers.push(ms); },
+  });
+  assert.deepEqual(timers, [expected]);
+}
+console.log('普通、限速、省流量、高延迟与入口迟到时快速月历等待时间通过');

@@ -6,6 +6,9 @@
   // 省流量和慢网不会提前下载页面。先用已经包含在 HTML 内的月历接收选日。
   var limited = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
     net.rtt >= 500 || (net.downlink > 0 && net.downlink <= 2.5));
+  // 慢网的等待从导航开始计算。WebKit 有时在首段脚本执行前已经花了数秒。
+  // 保留异步检查，缓存命中、页面已接管或用户已经离开时不再插入临时控件。
+  var elapsed = limited && typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
   setTimeout(function () {
     var box = document.querySelector('#root .boot-lines');
     if (!box || location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
@@ -221,5 +224,5 @@
     box.parentElement.classList.add('boot-picker');
     box.append(title, field, note, book);
     display(start, initialDay);
-  }, limited ? 220 : 550);
+  }, limited ? Math.max(0, 220 - elapsed) : 550);
 })();
