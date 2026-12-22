@@ -1256,6 +1256,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const GUIJI = (d: Judged) => d.cautions.some((c) => c.startsWith('归忌日'));
   // 第十轮复测 p18-N1、p18-8：要约人、办手续的事推荐到假日，次序不动（D-0024 第 24 条照排），接一句最近的上班日
   const hourPool = [...good, ...nearDays]; // 第十轮复测 p24-N2：好时辰都和新人不合的那天，直接说时辰介意的看哪天（次序不动）
+  // 推荐框「要留意」里同一句也指到那天，和下面列表、详情一样
+  const altIn = (t: string, d: string) => (event === 'jiaqu' ? t.replace(/也和新人[^）；]*），介意的另挑一天/, (s) => hourAltSay(s, hourAltDay({ date: d } as Judged, hourPool), md)) : t);
   const workLine = (d: Judged) => workSay(workAlt([...good, ...nearDays], d, event === 'all' ? null : event, hol));
   // 第十轮复测 p09-N1：排第一、行里又没有「好在」的，先说为什么排第一（和推荐框同一个理由）
   const topWin = (d: Judged) => ((m) => (m && rank.best[0]?.date === d.date && !/^好在/.test(rowWhy(d, { single: jia.single, owners, grave: zang })) ? `排第一是因为${m[1]}；` : ''))(/^另有 .+?），\d+月\d+日(.+?)，排在前面$/.exec(rank.lead ?? ''));
@@ -2068,7 +2070,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'titou' && manyueFrom && <p className="alm-why-note">{tidy([kidName, "还没满月（满月是", dayLabel(manyueFrom), "）：满月第一次剃头看", <a className="dj-inline" href={`#/pick?e=titai&m=${manyueFrom.slice(0, 7)}`}>「剃胎头」</a>, "；这里从满月起排，满月前的日子灰掉、不推荐。"])}</p>}
         {/* 第八轮 D15-11（m3）：「加孩子的生日」上面「我家」卡已说，这里只说怎么挑，不说第三遍 */}
         {eventReady && needKid && <p className="alm-why-note alm-needkid">{tidy('满月酒、剃胎头从满月那天起挑，百日宴从出生第 100 天起挑，按离那天近的排，最多看到那天后 30 天；日历上标的是不论宝宝生日的通用等级。')}</p>}
-        {eventReady && !filteredEmpty && !needKid && <RankCard rank={rank} near={urgent ? urgentNear : kidFrom ? { tag: `离${kidMark}最近`, text: () => `，离${kidMark}最近的好日子` } /* 第十轮复测 p40-N2 */ : undefined} label={evL} scope={cert ? `${mWord}工作日` : wkOnly ? `${mWord}${wkWord}` : mWord} onPick={showDay} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} say={(t: string, d: string) => certCut(yearCut(monthSpan(bjLocal(t, d))))} />}
+        {eventReady && !filteredEmpty && !needKid && <RankCard rank={rank} near={urgent ? urgentNear : kidFrom ? { tag: `离${kidMark}最近`, text: () => `，离${kidMark}最近的好日子` } /* 第十轮复测 p40-N2 */ : undefined} label={evL} scope={cert ? `${mWord}工作日` : wkOnly ? `${mWord}${wkWord}` : mWord} onPick={showDay} owners={owners} single={jia.single} foldWorst gentle={zang} jiaWord={jiaWord} heed={rankHeed} say={(t: string, d: string) => certCut(yearCut(monthSpan(bjLocal(altIn(t, d), d))))} />}
 
         {/* 设计复审 g2-A2：这个月只有一天、正是上面「最好／相对好一点」卡那天时，不再另起一张只有这一行的列表卡（同一天一屏里说四五遍） */}
         {eventReady && (allGood.length > 0 || filtering) && !(soloCand && !filtering) && (
