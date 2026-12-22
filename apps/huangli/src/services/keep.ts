@@ -14,8 +14,8 @@ import { comingDates, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remind';
 
 /**
- * mine：用户资料，「存一份」带走；near：和人有关，但只是记着上次选的，不带；device：这台设备自己的设置；
- * pro：日课单，有自己的导出，永远不进「存一份」和账号；cache：缓存、登录、试用。
+ * mine：用户资料，带走。其余四类不带，理由：near 只是记着上次选了什么；device 是这台设备自己的设置、问过没有；
+ * pro 日课单和委托，有自己的导出，永远不进「存一份」和账号；cache 能重算、重取，或是登录状态。
  * 「从这台设备清掉」清 mine、near、cache，留 device、pro。以 * 结尾的是一类键。
  */
 export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'cache'> = {
