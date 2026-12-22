@@ -486,7 +486,7 @@ export const newSetSay = (name: string) => `「${name}」按当地时间排时�
  */
 /** need 'kid'：这件事只看孩子，填孩子的生日就行（第四轮 B-08）。event：摘要按这件事选的那一处写；fold：这件事不看房子，房子那一段收起来（B-14）。 */
 /** lite：今日页「填生日，看冲不冲你」打开的（第六轮 B-03）：还没有资料时先只露生日（一个人还有性别），其余收起。 */
-export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOpen, restoreFocus }: { initialOpen?: boolean; restoreFocus?: boolean; deferForm?: boolean; need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
+export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, initialOpen, restoreFocus }: { born?: boolean; initialOpen?: boolean; restoreFocus?: boolean; deferForm?: boolean; need?: boolean | 'birth' | 'kid'; onSaved?: () => void; event?: string; fold?: boolean; lite?: boolean }) {
   const [jia, save] = useJia();
   const [store, update, memoryOnly] = useJiaStore();
   const [askDel, setAskDel] = useState(false);
@@ -773,7 +773,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         ) : !need && sum ? (
           <span>{tidy(sum)}</span>
         ) : (
-          <EmptyJiaHint need={need} event={event} liteOn={liteOn} open={open} />
+          <EmptyJiaHint born={born} need={need} event={event} liteOn={liteOn} open={open} />
         )}
         <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
       </summary>
