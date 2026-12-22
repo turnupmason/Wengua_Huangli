@@ -6,6 +6,7 @@ import { daysTo, lastEvent, usePicked } from '../services/picked';
 import { eventState, useLine } from '../services/homeLine';
 import { mineDays, titleOf, type DigestDay } from '../domain/digest';
 import { homeSay } from '../domain/homeSay';
+import { nearBest, shortDay, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, homeNow } from '../services/digest';
 import { swipe } from './swipe';
@@ -313,8 +314,6 @@ function FangLine({ z }: { z: AlmanacZiliao }) {
   const fang = fangOf(z);
   return fang && <p className="leaf-extra"><button type="button" className="leaf-fang" onClick={() => document.getElementById('today-places-h')?.scrollIntoView({ behavior: scrollBehavior() })}>财神{fang.cai}<FangMark to={fang.cai} />，喜神{fang.xi}<FangMark to={fang.xi} /><span className="go" aria-hidden="true"> ›</span></button></p>;
 }
-/** 格子里的日子：同月只写「27日」，跨月写「1月5日」。 */
-const shortDay = (d: string, at: string) => cnDay(d)[0].replace(d.slice(0, 7) === at.slice(0, 7) ? /^.*月/ : /^.*年/, '');
 /** 小方向图：上北下南，箭头指过去（第十轮复测 p04-3、p04-N2：「正东」在哪边想半天）。 */
 function FangMark({ to }: { to: string }) {
   const i = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'].indexOf(to.replace(/^正|方$/g, ''));
@@ -934,36 +933,25 @@ const DATED: Partial<Record<EventId, string>> = { kaoshi: '照常考', qiuyi: '�
  * （第十一轮 r04-4、r16-3：只找三周，写「近期没有」，点进去却是 1 月 15 日次吉，差一天结论就反）。
  * at：undefined 还在取，null 半年内没有。from：从第几天看起。
  */
-type Soon = { d: string; t: string };
-type SoonDay = { d: string; tier?: string; none?: boolean };
-/**
- * 头一个能办的：吉的就是它；「平」的要往后七天都没有吉的才算。只看这天自己，日子没过去就一直是它，不今天说这天、明天又说那天（D-0042 第三节）。
- * 后面不到七天可看的「平」先不定。
- */
-export const bestOf = (xs: SoonDay[]): Soon | null => {
-  const good = (x: SoonDay) => GOOD.has(x.tier ?? '') && !x.none;
-  const x = xs.find((y, k) => good(y) || (y.tier === '平' && !y.none && k + 7 < xs.length && !xs.slice(k + 1, k + 8).some(good)));
-  return x ? { d: x.d, t: x.tier! } : null;
-};
-function useSoon(date: string, ids: EventId[], from = 1): { at: (id: EventId) => Soon | null | undefined; failed: boolean } {
+function useSoon(date: string, ids: EventId[], from = 1): { at: (id: EventId) => Near | null | undefined; failed: boolean } {
   const [jia] = useJia();
   const today = ymd(new Date());
   const a = useOften(date, ids);
-  const days = (id: EventId): SoonDay[] => a.ok!.days.map((d, k) => ({ d: d.date, ...a.tierOn(id, k) })).slice(from);
-  const lack = a.ok ? ids.filter((id) => a.tierOn(id) && !bestOf(days(id))) : [];
+  const days = (id: EventId): NearDay[] => a.ok!.days.map((d, k) => ({ d: d.date, ...a.tierOn(id, k) })).slice(from);
+  const lack = a.ok ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
   const key = lack.length ? `soon:${date}:${JSON.stringify(oftenItems(jia, today, lack))}` : null;
-  const far = useRemote<{ key: string; at: Partial<Record<EventId, Soon>> }>(key, async () => {
-    const at: Partial<Record<EventId, Soon>> = {};
+  const far = useRemote<{ key: string; at: Partial<Record<EventId, Near>> }>(key, async () => {
+    const at: Partial<Record<EventId, Near>> = {};
     const seen = new Map(lack.map((id) => [id, days(id)]));
     for (let n = 8; n < 184 && addDays(date, n) <= MAX_DAY; n += 8) {
       const left = oftenItems(jia, today, lack.filter((id) => !at[id]));
       if (!left.length) break;
       const r = await fetchOften(addDays(date, n), 8, left);
-      left.forEach(({ e }, i) => { const xs = seen.get(e)!; xs.push(...r.days.map((d) => ({ d: d.date, ...d.tiers[i] }))); const g = bestOf(xs); if (g) at[e] = g; });
+      left.forEach(({ e }, i) => { const xs = seen.get(e)!; xs.push(...r.days.map((d) => ({ d: d.date, ...d.tiers[i] }))); const g = nearBest(xs); if (g) at[e] = g; });
     }
     return { key: key!, at };
   });
-  return { at: (id) => (!a.ok ? undefined : bestOf(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
+  return { at: (id) => (!a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
 }
 const ID_OF = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 /**

@@ -6,6 +6,7 @@
  * 再用当天黄历过一遍：黄历说忌的不说顺；黄历说吉、书里说不宜的，照实写「两种说法」。不打分、不排名，不写财运桃花，不用「运」字。
  */
 import type { EventId } from './almanacShared';
+import { nearBest, nearSay, shortDay } from './nearBest';
 import { dayFor, lunarOf, personOf, yaoOf } from './suyao';
 
 export type Kind = 'ren' | 'shi' | 'qian' | 'men';
@@ -282,18 +283,17 @@ export function bestDay(days: ForMe[]): ForMe | undefined {
 /** 「周五（12月25日）见面、办事顺」。 */
 export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
 
-export interface Pick { name: string; date: string }
-/** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适。理发先列《宿曜经》不反对的；一天都没有才列黄历说吉的。 */
+export interface Pick { name: string; date: string; /** 还有更好的一天（nearBest.ts） */ best?: string }
+/** 理发：《宿曜经》这几位不宜剃头。黄历等级一样时，不在这几位的那天更好。 */
+export const cutSlow = (birth: string, d: string) => '衰危坏命胎'.includes(dayFor(personOf(birth).xiu, d).pos.name);
+/** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适，近的在前。 */
 export const openDays = (days: ForMe[], k: Kind) => days.filter((x) => x.items.find((i) => i.kind === k)!.open).map((x) => x.date);
-export function hairDays(days: ForMe[]): string[] {
-  const cut = days.filter((x) => good(x.tiers, 'titou'));
-  const own = cut.filter((x) => !'衰危坏命胎'.includes(x.pos));
-  return (own.length ? own : cut).map((x) => x.date);
-}
-/** 往后几天里，约人、买东西、出门、理发各找最近合适的一天，和那天四件的词一致（理发看黄历，《宿曜经》不宜剃头的那几位排后）。没有就不说。 */
+export const hairDays = (days: ForMe[]) => days.filter((x) => good(x.tiers, 'titou')).map((x) => x.date);
+/** 往后几天里，约人、买东西、出门各找最近合适的一天，和那天四件的词一致；理发最近一天、更好的一天和常看同一处算（nearBest.ts，L02-D）。没有就不说。 */
 export function weekPicks(days: ForMe[]): Pick[] {
   const near = (name: string, k: Kind) => openDays(days, k).slice(0, 1).map((date) => ({ name, date }));
-  return [...near('约人', 'ren'), ...near('买东西', 'qian'), ...near('出门', 'men'), ...hairDays(days).slice(0, 1).map((date) => ({ name: '理发', date }))];
+  const hair = nearBest(days.map((x) => ({ d: x.date, tier: x.tiers.titou, slow: cutSlow(x.birth, x.date) })));
+  return [...near('约人', 'ren'), ...near('买东西', 'qian'), ...near('出门', 'men'), ...(hair ? [{ name: '理发', date: hair.d, ...(hair.best ? { best: hair.best.d } : {}) }] : [])];
 }
 /** 「周五」「下周二」；明天写「明天」。一周从星期一起。 */
 export function weekday(date: string, today: string): string {
@@ -301,9 +301,9 @@ export function weekday(date: string, today: string): string {
   const mon = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
   return n === 1 ? '明天' : `${mon + n > 6 ? '下' : ''}周${WEEK[new Date(`${date}T00:00:00Z`).getUTCDay()]}`;
 }
-/** 「约人挑周五，出门挑周六，理发挑下周一」；一样都没有给空。同一天的并着说。 */
+/** 「约人挑周五，出门挑周六，理发挑下周一」；一样都没有给空。同一天的并着说；有更好的一天的单说，日子写法和常看一样。 */
 export function weekLine(picks: Pick[], today: string): string {
   const by = new Map<string, string[]>();
-  for (const p of picks) by.set(p.date, [...(by.get(p.date) ?? []), p.name]);
-  return [...by].sort(([a], [b]) => (a < b ? -1 : 1)).map(([d, n]) => `${n.join('、')}挑${weekday(d, today)}`).join('，');
+  for (const p of picks) if (!p.best) by.set(p.date, [...(by.get(p.date) ?? []), p.name]);
+  return [...[...by].sort(([a], [b]) => (a < b ? -1 : 1)).map(([d, n]) => `${n.join('、')}挑${weekday(d, today)}`), ...picks.filter((p) => p.best).map((p) => `${p.name}${nearSay({ d: p.date, t: '', best: { d: p.best!, t: '' } }, (x) => shortDay(x, today))}`)].join('，');
 }
