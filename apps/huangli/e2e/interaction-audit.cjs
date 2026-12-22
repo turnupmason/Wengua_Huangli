@@ -40,6 +40,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         const RISKY = /删|清空|退出|付|订阅|恢复购买|导入|重置/;
         const xs = [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && !b.closest('[hidden]') && !b.disabled
           && (b.getAttribute('aria-expanded') === 'false' || b.hasAttribute('aria-haspopup') || OPENER.test((b.textContent || '').trim()))
+          // “我家”可能是当前选中的资料套名。它保持选中状态，不是打开面板的开关。
+          && !b.matches('.alm-jia-sets > button[aria-pressed="true"]')
           && !RISKY.test((b.getAttribute('aria-label') || '') + (b.textContent || '')));
         xs.forEach((b, i) => b.setAttribute('data-ia', String(i)));
         return xs.length;

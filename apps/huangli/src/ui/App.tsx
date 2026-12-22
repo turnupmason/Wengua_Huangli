@@ -18,19 +18,12 @@ import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './Accoun
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
+import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
-const PickView = lazyRetry(() => import('./PickView').then((m) => {
-  // 今日页的后台预取和未选日的专题都不能提前执行日签。以异步返回时的实际地址为准。
-  const [path, query] = location.hash.split('?');
-  if (path === '#/pick' && !location.search && navigator.onLine !== false) {
-    const params = new URLSearchParams(query);
-    if (!params.get('e') || params.get('e') === 'all' || params.get('d')) m.prepareCalendarLeaf();
-  }
-  return m.PickView;
-}), '选日子');
+const PickView = lazyRetry(() => import('./PickView').then(m => m.PickView), '选日子');
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
@@ -40,6 +33,12 @@ export async function prepareFirstPage() {
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;
   if (!view) return;
+  // 直达月历时日签和月历文件已由入口预载。并行解析，避免先画空详情再做第二轮排版。
+  // 只等页面模块。即使日签挂起，日期按钮和重试仍能按时接管。
+  if (view === PickView && !location.search && navigator.onLine !== false) {
+    const q = new URLSearchParams(location.hash.split('?')[1]);
+    if (!q.get('e') || q.get('e') === 'all' || q.get('d')) void PickLeaf.preload();
+  }
   const loading = view.preload();
   let timer: number | undefined;
   try {

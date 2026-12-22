@@ -193,7 +193,7 @@ type PublicDay = RegionDay & {
   local?: Record<string, Partial<RegionDay> & { offset: number }>;
   holidays?: Record<string, string>; terms?: string[];
 };
-type EarlyDay = { url: string; date: string; snapshot: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | AlmanacLeafData | null };
+type EarlyDay = { url: string; date: string; snapshot: boolean; fromFile?: boolean; data: Promise<PublicDay | AlmanacLeafData | null>; value?: PublicDay | AlmanacLeafData | null };
 let firstDay: EarlyDay | undefined;
 function earlyDay(date: string) {
   const boot = globalThis as { __huangliDay?: EarlyDay };
@@ -251,11 +251,12 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const path = `/api/almanac/day?d=${date}&${rules}`;
     const early = earlyDay(date);
     const data = !early ? null : early.snapshot ? (await publicDay(date))?.leaf : await early.data;
-    // 入口预取过单日宜忌（精简文件或接口）时，只补一次。今日的完整快照仍按原逻辑回退。
+    // 静态文件和单日接口是两条路径。文件未命中不能耗掉接口的网络重试机会。
+    // 如果入口已经请求过接口，只补一次。HTTP 错误及离线仍交给用户手动重试。
     const triedDay = !!early && !early.snapshot;
     if (triedDay && firstDay === early) firstDay = undefined;
     const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
-      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay);
+      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay && !early?.fromFile);
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });

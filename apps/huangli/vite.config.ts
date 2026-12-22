@@ -235,7 +235,7 @@ function dayHint(mode: string): Plugin {
                     if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
                     return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
                   });
-                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, fromFile: hasLeaf, data: leaf };
                   window.__huangliDay = initialLeaf;
                   // 主程序还在下载时日签可能已到。首帧直接复用校验过的结果。
                   leaf.then(function (x) { initialLeaf.value = x; });

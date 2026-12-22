@@ -8,7 +8,7 @@
   var prefetch = rel.supports('prefetch');
   if (!prefetch && !rel.supports('preload')) return;
   // 预载失败只在用户再次明确指向选日入口时补一次，已成功的文件不再请求。
-  var registration, waitingLink;
+  var registration, waitingLink, checkedAt;
   var pending, reactTimer, target, attempts = Object.create(null);
   function cancel() {
     clearTimeout(pending);
@@ -56,12 +56,14 @@
       // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装离线外壳。
       try {
         if (!reactOnly && navigator.serviceWorker) {
-          // 按下和悬停可能紧邻发生。复用这次查找，后续访问仍能发现新安装的外壳。
+          // 同一次悬停、按下和聚焦可能连续触发。未安装时短暂记住空结果，
+          // 避免省流量模式下在导航前再次跨进程查找。已安装的外壳仍按原规则通知。
           waitingLink = link;
-          if (!registration) {
+          if (!registration && (checkedAt == null || performance.now() - checkedAt >= 1500)) {
             registration = navigator.serviceWorker.getRegistration('/huangli/app/');
             registration.then(function (reg) {
               registration = null;
+              if (!reg || !reg.active) checkedAt = performance.now();
               if (reg && reg.active && target && target === waitingLink && target.isConnected && !document.hidden) {
                 reg.active.postMessage({ type: 'pick-intent', build: '__PICK_BUILD__' });
               }
@@ -153,7 +155,7 @@
   document.addEventListener('click', opening);
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') clearNotice(); });
   window.addEventListener('pagehide', clearNotice);
-  window.addEventListener('pageshow', clearNotice);
+  window.addEventListener('pageshow', function () { checkedAt = undefined; clearNotice(); });
   document.addEventListener('visibilitychange', clearNotice);
   document.addEventListener('pointerover', plan);
   document.addEventListener('pointerdown', plan);

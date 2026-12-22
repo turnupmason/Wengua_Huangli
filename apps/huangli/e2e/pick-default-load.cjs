@@ -36,6 +36,8 @@ async function check(browser, mode) {
       if (file || url.pathname.endsWith('/api/almanac/day')) {
         const d = file ? file[1] : url.searchParams.get('d');
         window.dayReads.push({ d, file: !!file, early: !document.querySelector('.app'), priority: init?.priority });
+        // 精简文件缺失时，首次接口连接也可能被中断。只允许再读一次。
+        if (mode === 'interrupt' && window.dayReads.length === 2) return Promise.reject(new TypeError('network interrupted'));
         if (window.dayReads.length === 1) {
           if (mode === 'wrong' || mode === 'oldRules') return original(input, init).then(async response => {
             const data = await response.json();
@@ -43,7 +45,7 @@ async function check(browser, mode) {
             else data.rules = 'old';
             return Response.json(data);
           });
-          if (file && ['missing','retryText','retryCopy'].includes(mode)) return Promise.resolve(new Response('', { status: 404 }));
+          if (file && ['missing','interrupt','retryText','retryCopy'].includes(mode)) return Promise.resolve(new Response('', { status: 404 }));
           if (mode === 'stuck' || mode === 'body') {
             init.signal.addEventListener('abort', () => { window.aborted++; });
             const never = new Promise(() => {});
@@ -71,7 +73,7 @@ async function check(browser, mode) {
     document.querySelector('.alm-side .today-share button:enabled'), null, {polling: 80, timeout: 16000});
   assert.equal(await p.locator('.alm-grid .alm-cell[aria-pressed=true]').getAttribute('data-date'), selected);
   const reads = await p.evaluate(() => window.dayReads);
-  assert.deepEqual(reads.map(x => x.d), Array(outage ? 3 : retry ? 2 : 1).fill(selected));
+  assert.deepEqual(reads.map(x => x.d), Array(outage || mode === 'interrupt' ? 3 : retry ? 2 : 1).fill(selected));
   assert.equal(reads[0].priority === 'low', early);
   if (early) assert(reads[0].early);
   assert.equal(reads[0].file, early && mode !== 'outside');
@@ -95,7 +97,7 @@ async function check(browser, mode) {
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
-      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','body','stuck','noFrame','retryText','retryCopy']) await check(b, mode);
+      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','interrupt','body','stuck','noFrame','retryText','retryCopy']) await check(b, mode);
     } finally { await b.close(); }
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });
