@@ -27,9 +27,9 @@ import { DateBox } from './DateBox';
 
 /** 导出的文件存到本机（不上传；日课单导出委托、「我家」导出共用）。 */
 export function saveFile(text: string, name: string) {
-  // iPhone App 的网页内核不认 a.download（点了没反应）：改用系统分享，可「存储到文件」
+  // iPhone App 的网页内核不认 a.download（点了没反应），主屏幕图标打开的网页也不稳：改用系统分享，可「存储到文件」
   const file = new File([text], name, { type: 'application/json' });
-  if (hasNativeBridge() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone) && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
