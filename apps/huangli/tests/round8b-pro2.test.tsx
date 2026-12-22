@@ -139,7 +139,7 @@ describe('share#3 y3-T3：家用版不说「委托的月份」', () => {
 describe('pick#4 y3-B1：按日期挑的安灶、安床，胎神月同档排后', () => {
   it('lateOne 认胎神（taishenPrefer），最上面那张说为什么让开', () => {
     expect(pv).toMatch(/const tsLate = \(d: Judged\) => \(!!prefer && 'notTop' in prefer && prefer\.of\(d\) < 2\)/); // 第九轮 J2（k13-B1）：另加安灶日胎神在灶
-    expect(pv).toMatch(/const lateOne = \(d: Judged\) => tsLate\(d\) \|\|/);
+    expect(pv).toMatch(/const lateOne = \(d: Judged\) => lateDay\(d\) \|\| tsLate\(d\) \|\|/); // 第十轮 p18-2：交节当天只同级排后，和胎神等同列
   });
 });
 

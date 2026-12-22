@@ -254,7 +254,7 @@ function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>): string 
     ...(d.zonghe?.back ?? []).filter((x) => !x.startsWith('冲')),
   ].filter(Boolean);
   const chong = (d.zonghe?.back ?? []).filter((x) => x.startsWith('冲')).map((x) => (x === '冲夫妻里另一位的生肖' ? otherChong(d, owners) || x : x));
-  return [late && `这天${late.replace(/^这天/, '')}`, xs.length && `这天逢${xs.join('、')}`, ...chong.map((x) => `这天${x}`)].filter(Boolean).join('；');
+  return [late && `这天${c.some((x) => LATE_RE.test(x) && /交[^，；]{2}[，；]|交节/.test(x)) ? '交节，' : ''}${late.replace(/^这天/, '')}` /* 第十轮：两天都只有上午能用，得说清差在这天交节 */, xs.length && `这天逢${xs.join('、')}`, ...chong.map((x) => `这天${x}`)].filter(Boolean).join('；');
 }
 /**
  * reg9 N2：安床「冲夫妻里另一位」是按女命（安床看女主人）说的另一位，「我家」里常常正是主事的丈夫——直接说冲谁（「冲丈夫（属马）」）。

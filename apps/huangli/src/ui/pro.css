@@ -535,3 +535,15 @@ div.pro-warn p { margin: 0; }
 /* p17-7：竖排红单日期、时辰放大，冲煞缩小放最后 */
 .ps-red-body .ps-red-day { font-size: 1.35em; font-weight: 700; }
 .ps-red-body .ps-red-chong { font-size: max(0.8em, 11px); }
+
+/* 第十轮复测（W 组） */
+/* p17-2：免费版每件事给「选日子」预告的同一天 */
+.app .pro-page .pro-free { display: grid; gap: 6px; margin: 8px 0 12px; justify-items: start; }
+.app .pro-page .pro-free p { margin: 0; }
+.app .pro-page .pro-free p > small { display: block; }
+.app .pro-page .pro-free b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
+.app .pro-page .pro-free small { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+/* v10-N2：两行字的按钮上下留够 */
+.app .pro-page .pro-later { padding-block: 10px; line-height: 1.5; text-align: start; }
+/* v12-N3：日期旁边的等级章 */
+.app .pro-page .alm-rank-row b > .seal { margin-inline-start: 8px; vertical-align: 2px; }

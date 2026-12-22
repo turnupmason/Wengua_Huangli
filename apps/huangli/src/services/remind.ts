@@ -3,14 +3,14 @@
  */
 import { useEffect, useState } from 'react';
 import { registerPlugin } from '@capacitor/core';
-import { chosenZone, nowClock, showLabel, EVENT_LIST, ymd } from '../domain/almanacShared';
+import { chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
 import { notices, type LunarDay, type RemindSet } from '../domain/remind';
 import { digest } from './digest';
-import { chongFamily, jiaNames, leadBirth, loadStore, wifeLead, type Jia } from './jia';
+import { chongFamily, jiaNames, kidDays, leadBirth, loadStore, wifeLead, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
-import { readPicked, upcoming } from './picked';
+import { comingDates } from './picked';
 
 const KEY = 'huangli.remind.v1';
 const EVT = 'huangli:remind';
@@ -20,7 +20,7 @@ export function readRemind(): RemindSet {
     const x = JSON.parse(localStorage.getItem(KEY) ?? '{}') as RemindSet;
     return {
       ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x.daily ?? '') ? { daily: x.daily } : {}),
-      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true ? { birth: true } : {}),
+      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true ? { birth: true } : {}), ...(x.kid === true ? { kid: true } : {}),
       ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
     };
   } catch { return {}; }
@@ -35,8 +35,6 @@ export function useRemind(): RemindSet {
   return r;
 }
 
-const label = (id: string) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
-export const pickedList = (today: string) => upcoming(readPicked(), today).map(([id, date]) => ({ id, date, name: label(id) }));
 /** 家里填了生日的人：[称呼, 公历生日]；自己那位写「你」。 */
 export function familyBirths(j: Jia): [string, string][] {
   const [a, b] = jiaNames(j);
@@ -61,7 +59,7 @@ export async function planned(r: RemindSet, days: DigestDay[]) {
   }
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return notices(r, at, { days, picked: pickedList(today), births, gods, clash: clashOf(j, today) });
+  return notices(r, at, { days, picked: comingDates(today), kids: kidDays(j, today), births, gods, clash: clashOf(j, today) });
 }
 
 const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('WidgetData');
@@ -71,7 +69,7 @@ export function widgetJson(days: DigestDay[], today: string): string {
   return JSON.stringify({
     tz: chosenZone() ?? '',
     days: days.map((x) => ({ d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(x.t), yi: x.yi.map(f), ji: x.ji.map(f), h: x.h ?? '' })),
-    picks: pickedList(today).slice(0, 5).map((p) => ({ d: p.date, name: f(p.name) })),
+    picks: comingDates(today).slice(0, 5).map((p) => ({ d: p.date, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('好时辰'), left: f('离'), more: f('还有'), day: '天', today: '今天', tomorrow: '明天', none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
 }

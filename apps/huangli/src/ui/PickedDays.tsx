@@ -2,9 +2,8 @@
 import { useEffect, useState } from 'react';
 import { type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
-import { daysTo, setPicked, upcoming, usePicked } from '../services/picked';
+import { daysTo, setPicked, useComing, usePicked } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
-import { eventLabel } from './common';
 import { tidy } from './tidy';
 
 export function PickThis({ event, date, label }: { event: EventId; date: string; label: string }) {
@@ -26,13 +25,15 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
 }
 
 export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
-  const days = upcoming(usePicked(), today).slice(0, 3);
+  const days = useComing(today).slice(0, 3);
   if (!days.length) return null;
   return (
     <p className="today-next today-picked">
-      {days.map(([e, d]) => {
+      {days.map(({ key, name, date: d, sang, event, hash }) => {
         const n = daysTo(d, today);
-        return <button key={e} type="button" onClick={() => onPick(e, d)}><b>{tidy(n <= 1 ? `${n ? '明天' : '今天'}${eventLabel(e)}` : `离${eventLabel(e)}还有 ${n} 天`)}</b> <small>{tidy(n < 365 ? dateLabel(d).replace(/^\d{4}年/, '') : dateLabel(d))}<span aria-hidden="true"> ›</span></small></button>;
+        // z9-N9、y3-N9：头七、出殡这类不说「离…还有」，平平说一句
+        const say = n <= 1 ? `${n ? '明天' : '今天'}${sang ? '是' : ''}${name}` : sang ? `${name}，还有 ${n} 天` : `离${name}还有 ${n} 天`;
+        return <button key={key} type="button" onClick={() => (event ? onPick(event, d) : void (location.hash = hash))}><b>{tidy(say)}</b> <small>{tidy(n < 365 ? dateLabel(d).replace(/^\d{4}年/, '') : dateLabel(d))}<span aria-hidden="true"> ›</span></small></button>;
       })}
     </p>
   );
