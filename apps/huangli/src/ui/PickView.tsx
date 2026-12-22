@@ -69,6 +69,8 @@ export interface PickRoute {
   noWengGu?: boolean;
   noFumu?: boolean;
   weekend?: boolean;
+  /** 从官网「领证」进来：按只是去领证列工作日，不写回网址（记在本机）。 */
+  cert?: boolean;
   /** 仅用于返回选日历史，不写进分享地址。 */
   restoreFocus?: boolean;
   /** 只在快速月历交给正式月历时接续，不改变当前选日和历史。 */
@@ -521,7 +523,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第十轮：考试面试、签约、领证要对方上班
   const officeDay = (d: string): boolean => isOfficeDay(d, hol(d));
   // 第十轮 p13-1、p13-2：婚嫁页点「只是领证」（或从搜「领证」进来）只列工作日，不说接亲、拜堂
-  const [lz, setLz0] = useState(() => readLocal<boolean>('huangli.lingzheng') === true);
+  const [lz, setLz0] = useState(() => initial.cert || readLocal<boolean>('huangli.lingzheng') === true);
   const setLz = (v: boolean) => { setLz0(v); writeLocal('huangli.lingzheng', v || null); if (v) setWkOnly(false); /* 第十轮复测 p13-N3：和「只看周末」只能选一个 */ };
   const cert = event === 'jiaqu' && lz;
   // 第十轮复测 p13-N1、p24-N1：免费预告、往后最近、全年天数都由服务器按同一条只数工作日

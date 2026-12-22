@@ -25,7 +25,7 @@ describe('按月看吉日', () => {
   it('最好的一天就是免费预告那一天；列为好日子的没有一部书说忌', () => {
     for (const t of MONTH_TOPICS.filter((x) => x.ev !== 'jiaqu')) for (const m of ['2027-01', '2027-02', '2027-06']) {
       const p = pickMonth(t, m, null);
-      if (!t.also) expect(p.best?.date, `${t.slug} ${m}`).toBe(teaserOf(m, t.ev, undefined, null).best?.date);
+      expect(p.best?.date, `${t.slug} ${m}`).toBe(teaserOf(m, t.ev, undefined, null).best?.date);
       if (p.best) for (const d of eventMonth(m, t.ev).days) if (isGood(d) && /吉/.test(tierOf(d))) expect(d.zonghe!.no, `${t.slug} ${d.date}`).toHaveLength(0);
     }
   });
@@ -51,7 +51,7 @@ describe('按月看吉日', () => {
 
   it('标题、描述各不相同；都进站点地图', () => {
     const heads = MONTH_TOPICS.flatMap((t) => ['2027-01', '2027-02'].map((m) => zeriPage(`/zeri/${t.slug}/${m}`, false, NOW).html));
-    for (const re of [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/]) expect(new Set(heads.map((h) => re.exec(h)![1])).size).toBe(12);
+    for (const re of [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/]) expect(new Set(heads.map((h) => re.exec(h)![1])).size).toBe(14); // r15-11：加了「领证」
     const xml = zeriSitemap(NOW);
     for (const p of ['jiaqu/2027-05', 'tiche/2027-12', 'kaigong', 'chunjie-chuxing']) expect(xml).toContain(`/huangli/zeri/${p}</loc>`);
     expect(xml).toContain('/huangli/app/gengxin</loc>');
@@ -63,13 +63,13 @@ describe('按月看吉日', () => {
     for (const p of ['kaiye/2028-01', 'kaiye/2027-13', 'kaiye/x', 'banjia/2027-01/x', 'constructor', 'dongtu/2027-01']) expect(zeriPage(`/zeri/${p}`, false, NOW).status, p).toBe(404);
   });
 
-  it('应季两页：年份取下一个春节；初四到初八逐天写，坏日子说照常开门', () => {
+  it('应季两页：年份取下一个春节；初四到初八逐天写，照习俗开门、写钟点', () => {
     expect(springOf('2026-12-22')).toMatchObject({ from: '2027-02-06', year: 2027 });
     expect(springOf('2027-03-07').year).toBe(2027); // 正月廿九还算这一年
     expect(springOf('2027-03-08').year).toBe(2028);
     const k = text(zeriPage('/zeri/kaigong', false, NOW).html);
     for (const d of ['2月9日', '2月10日', '2月11日', '2月12日', '2月13日']) expect(k).toContain(d);
-    expect(k).toContain('照常开门');
+    expect(k).toContain('日子是习俗定的，不用另挑'); // r18-5、D-0039：原来写「大凶……照常开门」
     expect(text(zeriPage('/zeri/kaigong', false, new Date('2027-02-20T04:00:00Z')).html)).not.toContain('初四');
     expect(text(zeriPage('/zeri/chunjie-chuxing', false, NOW).html)).toMatch(/年前回家[\s\S]*年后出门、返程[\s\S]*照常走，不用改签/);
   });
@@ -135,7 +135,7 @@ describe('介绍页', () => {
       new Function('currency', 'navigator', 'Intl', src)(currency, { languages, language: languages[0] }, DTF);
       return currency.value;
     };
-    for (const [tz, l] of [['Asia/Shanghai', ['en-US']], ['Asia/Hong_Kong', ['zh-CN']], ['Asia/Singapore', ['en']], ['America/Vancouver', ['zh-CN']], ['Australia/Sydney', ['zh-CN']], ['Europe/London', ['zh-TW']], ['America/Los_Angeles', ['en-US']], ['America/Los_Angeles', ['zh-TW']], ['America/New_York', ['zh-CN']], ['Europe/Paris', ['fr-FR', 'en-GB']], ['', ['bad_tag', 'zh-Hant']]] as [string, string[]][]) expect(run(tz, l), `${tz} ${l}`).toBe(fxRegion(l, tz) ?? '');
+    for (const [tz, l] of [['Asia/Shanghai', ['en-US']], ['Asia/Hong_Kong', ['zh-CN']], ['Asia/Singapore', ['en']], ['America/Vancouver', ['zh-CN']], ['Australia/Sydney', ['zh-CN']], ['Europe/London', ['zh-TW']], ['America/Los_Angeles', ['en-US']], ['America/Los_Angeles', ['zh-TW']], ['America/Los_Angeles', ['zh-CN']], ['America/New_York', ['zh-CN']], ['Europe/Paris', ['fr-FR', 'en-GB']], ['', ['bad_tag', 'zh-Hant']]] as [string, string[]][]) expect(run(tz, l), `${tz} ${l}`).toBe(fxRegion(l, tz) ?? '');
     expect(values).toHaveLength(9);
   });
   it('起名例子：字都带木、人格、地格、总格都吉', () => {

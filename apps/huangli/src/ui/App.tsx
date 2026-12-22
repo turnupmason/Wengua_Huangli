@@ -122,6 +122,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         month,
         date: isDay(d) && d!.startsWith(month) ? d : null,
         ...(q.get('wk') === '1' ? { weekend: true } : {}),
+        ...(q.get('lz') === '1' && e === 'jiaqu' ? { cert: true } : {}), // 官网「领证」进来的（r15-11），只列工作日
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),

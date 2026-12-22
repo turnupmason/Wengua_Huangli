@@ -65,10 +65,13 @@ const TZ_REGION: Record<string, string> = {
   'America/Vancouver': 'CA', 'America/Toronto': 'CA', 'America/Edmonton': 'CA', 'America/Winnipeg': 'CA', 'America/Halifax': 'CA', 'America/Regina': 'CA', 'America/St_Johns': 'CA', 'America/Montreal': 'CA',
 };
 const tzRegion = (tz?: string) => (tz && (TZ_REGION[tz] ?? (tz.startsWith('Australia/') ? 'AU' : undefined))) || null;
+/** 美国各时区：标美国假日（services/holidayRegion.ts）、价格不写「约合」（r32-7：在洛杉矶用中文手机，原来默认折成人民币）。 */
+export const US_TZ = /^(US\/|Pacific\/Honolulu|America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Menominee|Indiana\/|Kentucky\/|North_Dakota\/))/;
 /** 所在时区认得出就按时区；否则浏览器语言里第一个认得出地区的（zh-Hant 算台湾、zh 算大陆）；认不出给 null。 */
 export function fxRegion(langs: readonly string[], tz?: string): string | null {
   const byTz = tzRegion(tz);
   if (byTz) return byTz;
+  if (US_TZ.test(tz ?? '')) return null;
   for (const t of langs) {
     try {
       // 常见语言标签已经写明地区，跳过首屏加载可能子标签表。别名和扩展仍由 Intl 规范化。
