@@ -11,6 +11,7 @@ import { matchZhougong, matchDream, type ZhougongEntry } from '../src/domain/dre
 import { dreamThemes, oldBooks, themeSay, themeTitle } from '../src/domain/dreamPlain';
 import { whole } from './whole';
 import { matchMenglin, mlClean, mlOrder, type MenglinData } from '../src/domain/menglin';
+import { menglinRes } from './menglinStub';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -69,6 +70,8 @@ describe('解梦页', () => {
     Element.prototype.scrollIntoView = () => {};
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       if (url.includes('/api/knowledge/dream')) return new Response(JSON.stringify({ symbols: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
       const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       return m ? new Response(JSON.stringify({ path: m[1], text: doc(m[1]) }), { status: 200, headers: { 'content-type': 'application/json' } }) : new Response('{}', { status: 404 });

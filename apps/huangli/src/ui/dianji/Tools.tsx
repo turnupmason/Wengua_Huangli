@@ -14,7 +14,9 @@ import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHe
 import { dreamMissed, dreamThemes, mlShow, mlWord, oldBooks, themeSay, themeTitle } from '../../domain/dreamPlain';
 import { shareCard, copyWords } from './toolShare';
 import { addDream, readDreams, writeDreams } from '../../domain/myDreams';
-import { MENGLIN_DATA, mlHitKeys, matchGande, matchMenglin, mlClean, mlFit, mlOrder, zhunStop, type DreamDay, type MenglinCheck, type MenglinData, type MenglinEntry } from '../../domain/menglin';
+import { mlHitKeys, matchGande, matchMenglin, mlFit, mlOrder, zhunStop, type DreamDay, type MenglinCheck, type MenglinEntry } from '../../domain/menglin';
+import { useMenglin, type Ml } from './tools/useMenglin';
+import { toJian as quickJian } from '../../domain/fanti';
 import { MlGande, MlItem, MlRang, MlTop, MlZheng, MlZhun, MlZhunAsk } from './tools/MenglinPart';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
@@ -112,25 +114,21 @@ function DreamTool() {
   const [find, setFind] = useState('');
   const [attempt, setAttempt] = useState(0);
   const { fail, ok, at } = useBad();
-  const [lib, setLib] = useState<ZiLib | null>(null);
+  const [lib, setLib] = useState<ZiLib | 'net' | null>(null);
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
-  const [ml, setMl] = useState<MenglinData | 'net' | null>(null);
   const [dreamDate, setDreamDate] = useState(() => nowParts().date);
   const [shared, setShared] = useState('');
   const [zhun, setZhun] = useState<number[]>([]);
   const [pick, setPick] = useState('');
   const [loadVersion, setLoadVersion] = useState(0);
+  const othersIn = Array.isArray(all) && Array.isArray(zg);
+  const { ml, want, fill, late } = useMenglin(loadVersion, othersIn);
   useEffect(() => {
-    // 三份资料分别返回。退出或重试时，旧请求不能更新新一轮结果。
+    // 三本书分别返回（《梦林玄解》见 useMenglin）。退出或重试时，旧请求不能更新新一轮结果。
     let live = true;
     setAll(null);
     setZg(null);
-    setMl(null);
-    loadBookTables([MENGLIN_DATA]).then(
-      t => { if (live) setMl(mlClean(t['B102-menglin-jiemeng.json'] as MenglinData) /* 第九轮回归 N2：白话里的校勘语不给用户看 */); },
-      () => { if (live) setMl('net'); },
-    );
     fetchDreams().then(
       data => { if (live) setAll(data); },
       () => { if (live) setAll('net'); },
@@ -148,9 +146,19 @@ function DreamTool() {
   const list = Array.isArray(all) ? all : [];
   const DREAM_EXAMPLES = ['蛇', '鱼', '牙齿', '下雨', '棺材', '大水'];
   const themes = [...new Set(list.map((d) => d.theme).filter(Boolean))];
-  // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配
+  // 繁体描述先转简体再匹配；字库第一次点「解梦」时才取，取不到就按原文匹配。
+  // 看得出是繁体的先取字库、等它到了再说；其余的等老书那几句到了再取，不和它们抢（第十一轮：慢网上多等半秒）
+  const fan = !!ran && quickJian(ran) !== ran;
+  const booksIn = othersIn && !!ml && ml !== 'net';
+  const softIn = booksIn && ((ml as Ml).soft || late.net);
+  useEffect(() => {
+    if (!ran || (lib && lib !== 'net') || !(fan || softIn)) return;
+    let live = true;
+    qmTables().then((x) => { if (live) setLib(ziLib(x['qiming-zi.json'])); }, () => { if (live) setLib('net'); });
+    return () => { live = false; };
+  }, [ran, attempt, fan, softIn]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第八轮 P4（z7-T4）：「怀孕时梦见……」的「怀孕时」是做梦时的处境，不当梦的内容
-  const whole = ran ? dreamText(lib ? toJian(lib, ran) : ran) : '';
+  const whole = ran ? dreamText(lib && lib !== 'net' ? toJian(lib, ran) : ran) : '';
   // 第十一轮 r28-1：写的不是梦、是眼下看病或不想活的事，不解梦，只给求助的话（不扣次数、没有分享）
   const sos = ran ? helpInDream(ran) : null;
   const english = !!ran && (notChinese(ran) || !!sos);
@@ -170,7 +178,9 @@ function DreamTool() {
   // 第九轮回归（v13-B1 及 T1 七句）：标题说的情形对得上的才上大字、排前面；都对不上时大字照周公书的规则（多半说「没有对得上的」）
   const mlOrd = ran && !english && mlData ? mlOrder(matchMenglin(mlData.entries, q, 30), q) : { hits: [], head: undefined };
   const mlHits = mlOrd.hits;
-  const zhHits = ran && !english && mlData ? matchMenglin(mlData.zheng, q, 6) : [];
+  const zhHits = ran && !english && mlData?.more ? matchMenglin(mlData.more.zheng, q, 6).filter((z) => mlFit(z, q)) : [];
+  const wantIds = [...mlHits, ...zhHits].map((e) => e.id).join();
+  useEffect(() => { if (wantIds && mlData?.soft) want(wantIds.split(',')); }, [wantIds, mlData?.soft]); // eslint-disable-line react-hooks/exhaustive-deps
   const top: MenglinEntry | undefined = mlOrd.head;
   const seen = one?.seen ?? themes0.slice(0, 2);
   // 甘德图按做梦那天的季节（按节气）、二分二至、日干支断
@@ -182,15 +192,15 @@ function DreamTool() {
     const term = l.getJieQi();
     return { season, term, gan: l.getDayGan(), zhi: l.getDayZhi(), when: `${season}季${term ? `、${term}` : ''}、${l.getDayInGanZhi()}日` };
   })();
-  const gdHits = ran && !english && mlData?.gande && day ? matchGande(mlData.gande, q, day) : [];
+  const gdHits = ran && !english && mlData?.more && day ? matchGande(mlData.more.gande, q, day) : [];
   const zhunStopped = zhunStop(zhun.map((i) => mlData?.check?.[i]).filter((c): c is MenglinCheck => !!c));
-  const ready = !!ran && !english && Array.isArray(zg) && Array.isArray(all) && !!mlData;
+  const ready = !!ran && !english && booksIn && !(fan && !lib);
   // 第十轮 I-07：只沾到一个字的句子不算「最贴近」，另折起来、不进总评
   const zgClose = zgHits.filter((e) => !LOOSE.has(e));
   // 第十轮 I-28：借来的「情人」条，总评里写用户说的「前任」，不写「情人」
   // 编辑梦境或后台预取失败时不抢焦点，提交后才定位到提示或结果。
   const failed = all === 'net' || zg === 'net' || ml === 'net';
-  const loading = !failed && !(all && zg && ml);
+  const loading = !failed && (!booksIn || (fan && !lib));
   const box = useReveal(attempt && (ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol, noTheme?: boolean) => {
@@ -233,6 +243,8 @@ function DreamTool() {
   // 第八轮 P4：意思也对得上（盖掉对上的字后剩字不超过一个）的才算说到了这个梦
   const zgFit = zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1);
   const old = oldBooks(q, seen, mlHits, tai ? [] : zgHits, baihua);
+  /** 头两句白话还没到，「老书怎么说」要用到它：先说正在翻，到了再写，免得说了又改。 */
+  const oldWait = !mlData?.soft && mlHits.some((e) => mlFit(e, q) && (e.jx === '吉' || e.jx === '平'));
   /** 大字：先说常见的梦多半和什么有关（dreamPlain.ts），用用户自己的词；不在那张表里的，才看老书和《解梦大全》。 */
   const head = seen.length ? `梦见${themeTitle(seen)}：${seen[0].t.head}`
     : top && mlWord(top, q) ? `梦见${mlWord(top, q)}：${top.jx === '吉' ? '老书说是好兆头' : top.jx === '平' ? '平常的梦' : '不用怕，平常心看'}`
@@ -257,7 +269,7 @@ function DreamTool() {
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
-  const shareLines = () => [say, ...(old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
+  const shareLines = () => [say, ...(oldWait || old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
   const mlOpen = mlShow(q, seen, mlHits);
   const mlFold = mlHits.filter((e) => mlFit(e, q) && !mlOpen.includes(e));
@@ -265,15 +277,15 @@ function DreamTool() {
   const zgOpen = zgFit.filter((e) => !zgFold.includes(e));
   const mlFar = mlHits.filter((e) => !mlFit(e, q));
   const zgFar = zgHits.filter((e) => !zgFit.includes(e));
-  const foldMore = ready && mlFold.length + zgFold.length > 0 && (
+  const foldMore = ready && mlData?.soft && mlFold.length + zgFold.length > 0 && (
     <More title={`老书的原话（旧时说得重，${mlFold.length + zgFold.length} 条）`}>
       <p>{tidy('几百年前的人常拿梦说生死、官司，写的是那时候的担心，不是说你家要出事。当老话看就好。')}</p>
-      <ul className="dj-cards">{mlFold.map((e) => <MlItem key={e.id} e={e} />)}{zgFold.map(zgLi)}</ul>
+      <ul className="dj-cards">{mlFold.map((e) => <MlItem key={e.id} e={fill(e)} />)}{zgFold.map(zgLi)}</ul>
     </More>
   );
-  const farMore = ready && mlFar.length + zgFar.length > 0 && (
+  const farMore = ready && mlData?.soft && mlFar.length + zgFar.length > 0 && (
     <More title={old.bare ? `老书里说「${old.bare}」的另外 ${mlFar.length + zgFar.length} 条` : `只沾到几个字的 ${mlFar.length + zgFar.length} 条，说的是别的梦`}>
-      <ul className="dj-cards">{mlFar.map((e) => <MlItem key={e.id} e={e} />)}{zgFar.map(zgLi)}</ul>
+      <ul className="dj-cards">{mlFar.map((e) => <MlItem key={e.id} e={fill(e)} />)}{zgFar.map(zgLi)}</ul>
     </More>
   );
   const zgMore = ready && zgOpen.length > 0 && (
@@ -332,7 +344,6 @@ function DreamTool() {
     setAttempt((n) => n + 1);
     setRan(t);
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
-    if (!lib) qmTables().then((x) => setLib(ziLib(x['qiming-zi.json'])), () => {});
   };
   // 从选日子搜过来带着字的，等他自己点「解梦」（不替他用掉一个）
   useReplay(() => { if (linked === undefined && !friend) go(); });
@@ -378,7 +389,7 @@ function DreamTool() {
         {ready && (
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
-            <Answer tone={old.tone === '吉' && !gone ? 'ji' : undefined} head={head} say={say} rows={found && !quiet ? [['算好还是不好', old.good], ['老书怎么说', old.say]] : []} />
+            <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ['老书怎么说', old.say]]} />
             {quiet && <CrisisHelp />}
             {missed.length > 0 && !one && !quiet && <p className="dj-basis">{tidy(`梦里的${missed.map((w) => `「${w}」`).join('')}，书里没有单独的说法。`)}</p>}
             {parts.length > 1 && !quiet && (
@@ -406,14 +417,15 @@ function DreamTool() {
             </>}
             {!quiet && <>
             {westMore}
-            <MlTop hits={mlOpen} q={q} />
+            <MlTop hits={mlOpen.map(fill)} q={q} />
             {zgMore}
             {foldMore}
             {farMore}
             {day && <MlGande hits={gdHits} when={day.when} />}
-            <MlZheng hits={zhHits.filter((z) => mlFit(z, q))} />
-            {!gone && <MlRang list={mlData!.rang} />}
-            <MlZhun list={mlData!.zhun} />
+            <MlZheng hits={zhHits.map(fill)} />
+            {mlData!.more && <>{!gone && <MlRang list={mlData!.more.rang} />}<MlZhun list={mlData!.more.zhun} /></>}
+            {late.busy && <p className="alm-state">正在取书里的原话…</p>}
+            <Fetching what="书里的原话" busy={false} net={late.net} retry={late.retry} />
             </>}
             {/* 设计复审 g4-14：「只作民俗参考」页脚已说；g4-44：书名就是读书的链接，底下不再另摆三个「读《…》」 */}
             <Basis>{['出处：', <a key="ml" className="dj-inline" href="#/dianji/book?b=B102">《梦林玄解》</a>, <a key="zg" className="dj-inline" href="#/dianji/book?b=B097">《周公解梦》</a>, <a key="dq" className="dj-inline" href="#/dianji/book?b=B086">《解梦大全》</a>, '。梦多和白天的经历、心情有关。']}</Basis>

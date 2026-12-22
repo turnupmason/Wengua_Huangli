@@ -1,3 +1,5 @@
+import { leafAnswer } from '../server/almanac';
+import { todayShare } from '../src/domain/todayShare';
 import { describe, expect, it } from 'vitest';
 import { digestOf } from '../server/digest';
 
@@ -13,8 +15,8 @@ describe('每天一句（D-0038 第四节）', () => {
   });
   it('没有大事可办的日子先说能做什么，再给下一个吉利的日子', () => {
     const x = xs.find((v) => v.d === '2026-12-28')!;
-    expect(x.t).toBe('办事挑 15–17 点');
-    expect(x.s).toMatch(/^有事要办的，放在 15–17 点之间。大事另挑，下个吉利的日子是1月8日（周五），宜/);
+    expect(x.t).toBe('办事挑 15–19 点'); // 今日页这天是申时、酉时，原来只说头一段
+    expect(x.s).toMatch(/^有事要办的，放在 15–19 点之间。大事另挑，下个吉利的日子是1月8日（周五），宜/);
     const y = xs.find((v) => v.d === '2026-12-25')!;
     expect([y.t, y.p.book, y.p.q]).toEqual(['适合打扫归置', '协纪辨方书', '扫舍宇']);
   });
@@ -25,4 +27,14 @@ describe('每天一句（D-0038 第四节）', () => {
   });
   it('节日先说节俗', () => { expect(xs[0].n).toBe('冬至'); expect(xs[0].s).toMatch(/^冬至：/); });
   it('洛杉矶按当地钟点排', () => { expect(digestOf('2026-12-23', 1, () => -960)[0].d).toBe('2026-12-23'); });
+  it('只给坐车、开车出远门挑的时辰，不算平常办事的钟点', () => {
+    const [x] = digestOf('2027-01-12', 1);
+    expect(x.h).toBe('11–13 点'); // 今日页：非办不可就挑午时；出远门的挑卯时
+  });
+  it('正月初四到初八：分享文字不把开业算进「大事另挑」，和今日页同一句', () => {
+    let n = 0;
+    for (const d of ['2027-02-13', '2028-01-29', '2030-02-09', '2032-02-14']) { const t = todayShare(leafAnswer(d)).summary; expect(t, d).not.toMatch(/开业这类/); if (/搬家、结婚这类大事/.test(t)) n++; }
+    expect(n).toBe(4);
+    expect(todayShare({ ...leafAnswer('2027-02-13'), lunarLabel: '正月初九' }).summary).toMatch(/结婚、开业这类/); // 别的日子照旧
+  });
 });

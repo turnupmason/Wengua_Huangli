@@ -17,6 +17,7 @@ const DOCS = resolve(__dirname, '../../../docs');
 vi.mock('../src/services/knowledge', async (orig) => ({
   ...(await orig<typeof import('../src/services/knowledge')>()),
   fetchDreams: async () => [],
+  fetchMenglin: async (n: string) => (await import('./menglinStub')).menglinRes(`/api/knowledge/menglin?n=${n}`)!.json(),
   fetchDianjiData: async (p: string) => ({ path: p, text: await readFile(resolve(__dirname, '../../../docs', p), 'utf8') }),
 }));
 
