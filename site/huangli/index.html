@@ -1138,7 +1138,7 @@ var FWL = [];
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var one = function (i) {
       var m = new Date(now.getFullYear(), now.getMonth() + i, 1), key = m.getFullYear() + '-' + two(m.getMonth() + 1);
-      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today + tzq, controller ? { signal: controller.signal } : {})
+      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today + tzq + '&scope=month', controller ? { signal: controller.signal } : {})
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); })
         .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '' } : null; });
     };

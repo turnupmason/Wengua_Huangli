@@ -845,7 +845,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   // D-0036 第 7 条：预产期（pd）只拿来按天判还算不算孕妇（和会员 pregnantOn 一致），不存
   const pd = get('pd') || undefined;
   if (tz === null || (pd && !validDay(pd))) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd) };
+  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, get('scope') === 'month' ? 'month' : 'full') }; // scope=month：介绍页只要当月，不必算往后 12 个月
 }
 
 /**

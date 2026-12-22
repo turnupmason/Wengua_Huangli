@@ -18,6 +18,17 @@ describe('选日子免费预告', () => {
     const late = teaserOf('2026-12', 'banjia', undefined, '2026-12-31');
     expect(late.top + late.flat).toBeLessThanOrEqual(all.top + all.flat);
   });
+  it('scope=month（介绍页）：当月结论与完整版一致，只是不带往后 12 个月', () => {
+    const now = new Date('2026-12-22T12:00:00Z');
+    let empty = 0;
+    for (const m of ['2026-12', '2027-01', '2027-02']) for (const e of ['banjia', 'kaiye', 'zhuangxiu', 'lifa', 'dongtu']) {
+      const q = `m=${m}&e=${e}&from=2026-12-22&tzn=America%2FLos_Angeles`;
+      const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(q), now).body as { year?: object };
+      if (year) empty++;
+      expect(answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&scope=month`), now).body, `${m} ${e}`).toEqual(full);
+    }
+    expect(empty).toBeGreaterThan(0); // 确实碰到整月没有好日子的
+  });
   it('接口：只给最好那一天的日期与等级（第三轮 D-03），不给理由；婚嫁缺生肖、参数不对回 400', () => {
     const ok = answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=banjia&from=2026-12-07'), NOW);
     expect(ok.status).toBe(200);
