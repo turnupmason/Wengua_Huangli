@@ -60,9 +60,10 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
   });
-  it('有好有坏：好的排前，等级照标', async () => {
+  it('有好有坏：次序不跟着好坏变（D-0042：r02-4），等级照标', async () => {
     const c = await page('2026-12-27');
-    await waitFor(() => expect(c.querySelector('.today-hero .is-often')!.textContent).toBe('理发次吉'));
+    await waitFor(() => expect([...c.querySelectorAll('.today-hero .is-often')].map((x) => x.textContent)).toContain('理发次吉'));
+    expect(c.querySelector('.today-hero .is-often')!.textContent).toMatch(/^出远门/);
   });
 });
 
@@ -85,19 +86,19 @@ describe('分享（p38-8、p38-9）', () => {
 });
 
 describe('时辰盘（p07-6）', () => {
-  it('盘上标「吉」、出远门却要避开的那天，说明里写「出门避」（第十轮复测 p07-6）；没有这种时辰就不写', async () => {
+  it('盘上标「吉」、出远门却要避开的那天，说明里写「跑长途避」（第十轮复测 p07-6；D-0042 换的字）；没有这种时辰就不写', async () => {
     const odd = (d: string) => todayZiliao(d).hours.some((h) => /吉/.test(h.verdict) && h.notes.some((n) => /^(出门注意|嫁娶、上任、修造注意)/.test(n)));
     const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
     for (const d of [days.find(odd)!, days.find((x) => !odd(x))].filter((x): x is string => !!x)) {
       const c = await page(d);
       await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('这个盘是平常办事用的'));
-      expect(c.querySelector('.today-hours')!.textContent!.includes('标「出门避」的')).toBe(odd(d));
+      expect(c.querySelector('.today-hours')!.textContent!.includes('标「跑长途避」的')).toBe(odd(d));
     }
   });
 });
 
 describe('大凶是什么意思（p28-10）', () => {
-  it('常看里有「大凶」的日子，宜忌下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
+  it('常看里有「大凶」的日子，格子下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
     const says = (c: Element) => c.querySelector('.leaf-below')!.textContent!.includes('不是会出事');
     const c = await page('2026-12-13');
     await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('大凶'));
@@ -146,9 +147,11 @@ describe('神诞、宝宝、给你的一句（p20-2、p40-7、p01-3）', () => {
     for (const p of '命胎业荣衰危坏安成友亲') expect(daySay(p, () => false)).not.toMatch(/签约|搬|出门|请客|凶|[●◎○□]/);
     expect(daySay('无', () => true)).toBe('');
   });
-  it('今天对你（D-0040，取代「给你的一句」）：没填生日的是一张写明「样子」的，放宜忌下面；填了的按生日出', async () => {
+  it('今天对你（D-0040，取代「给你的一句」）：没填生日的只有一行入口，点了就地问（D-0042，r02-3、L01-4）；填了的按生日出', async () => {
     const a = await page('2026-12-22');
-    await waitFor(() => expect(a.querySelector('.leaf-below .leaf-foryou')?.textContent).toContain('样子'), { timeout: 8000 });
+    expect(a.querySelector('.leaf-foryou')).toBeNull();
+    fireEvent.click(a.querySelector('.leaf-chong-top button')!);
+    await waitFor(() => expect(a.querySelector('.leaf-foryou .fm-ask input[type="date"]')).not.toBeNull(), { timeout: 8000 });
     document.body.innerHTML = '';
     put({ name: '我', single: true, sex: '女', birth: '2004-05-16' });
     const b = await page('2026-12-24');

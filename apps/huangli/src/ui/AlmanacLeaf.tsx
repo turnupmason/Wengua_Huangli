@@ -6,7 +6,7 @@ import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { errText, fetchLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO } from '../services/pickArgs';
-import { chongFamily, partnersHit, expecting, familyGz, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { BIZ_EV, elseSay, goAnyway } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
@@ -132,7 +132,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
 }
 
 /** 西方节日（D-0022 第 36 点，H-22）：只标名。 */
-const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
+export const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
 /** 已并入别的事、选事里不单列的四件（教牛等）不在宜忌里列，件数和开通卡、官网写的件数（PICK_COUNT）对得上（第四轮 A-20）。 */
 const HIDDEN_LABELS = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id)).map((e) => e.label));
 /** 第十轮 p18-5：查开业、签约、婚嫁这类事时，宜栏不列丧事。 */
@@ -156,9 +156,9 @@ function LeafExplanation({ title, children, more = false }: {
 /** after：总评下面再放一行（今日页放「好时辰」，第四轮 H-04：首屏就看到几点好）。free：确定是免费版（不是还在查会员）。 */
 /** freeTier：免费版预告里已给出的这一天等级（第五轮 A-02）。only：只提醒冲到这几位（为谁办选了某个人时，第五轮 F-46）；foldYiji：通用宜忌折起来（丧葬，第五轮 F-94）。 */
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
-/** taishen：今日页勾了「家有孕妇」时首屏一句胎神（第六轮 H-28）；yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
+/** yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, taishen, yiTier, jiaWord, leads = [], underDate, below, home }: { /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; taishen?: string; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
+export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, onAsk }: { /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3);
@@ -467,7 +467,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
             })()}
             {wayOut}
             {!brief && event !== 'all' && !(judged && noHourDay(judged) && judged.cautions.some((c) => /能用.*才交/.test(c))) /* 下面结论里已写完整的，不说第二遍 */ && jjLines}
-            {brief && <ChongTop f={f} day={day} fam={fam} me={tiers ? meHit : undefined} onJia={onJia} taishen={taishen} />}
+            {brief && <ChongTop f={f} day={day} fam={fam} me={tiers ? meHit : undefined} onJia={onJia} onAsk={onAsk} />}
             {after}
           </>
         )}
@@ -702,16 +702,18 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
  * 填了「我家」：冲到谁点名，不冲也说一句（H-11、H-29：会员、免费、冲到孩子都说；H-20：一个人用他的称呼）；
  * 没填：说冲哪个属相，给「填生日」入口（H-14、H-34）。免费版只这一句，不给理由（D-0021 第 24 点）。
  */
-function ChongTop({ f, day, fam, onJia, taishen, me }: { f: AlmanacLeafData; day: string; fam: { name: string; zheng: boolean; gz: string }[]; onJia?: () => void; taishen?: string; /** 上面那句已说「今天冲你，大事另挑日子」 */ me?: string }) {
+function ChongTop({ f, day, fam: fam0, onJia, onAsk, me }: { onAsk?: () => void; f: AlmanacLeafData; day: string; fam: { name: string; zheng: boolean; gz: string }[]; onJia?: () => void; /** 上面那句已说「今天冲你，大事另挑日子」 */ me?: string }) {
   const [jia] = useJia();
   // 第十一轮首屏版面（真 Safari 屏高 714）：这一段最多两行。整年一样的（太岁、本命年）和要解释的收进一个小按钮，点开再看；当天的（冲谁、本命日、胎神）照列
   const [more, setMore] = useState(false);
   const today = ymd(new Date());
   const ppl = familyGz(jia, today);
   const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || WEST[f.date.slice(5)] || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
-  const tai = taishen ? <small className="leaf-taisui leaf-tai">{tidy(taishen)}</small> : null; // 第十轮 p14-5：先说今天家里能不能动（plain.ts taishenSay）
-  // 第十轮 p14-4：只勾了「家有孕妇」没填生日的，胎神也放到这里（官网这样写的）
-  if (!ppl.length) return <><p className="leaf-chong-top is-fill">{tidy([<span>{day}冲属{f.chong}的人，平常过日子没影响。</span>, onJia && <button type="button" onClick={onJia}>填生日，看今天对你怎样<span className="go" aria-hidden="true"> ›</span></button>])}</p>{tai && <p className="leaf-extra">{tai}</p>}</>;
+  // 没满月的宝宝冲不冲都照常带（L05-10：首屏一句「正冲宝宝」吓人）
+  const small = new Set((jia.kids ?? []).filter((k) => k.birth <= f.date && f.date < manyueDay(k.birth)).map((k) => k.name || '孩子'));
+  const fam = fam0.filter((h) => !small.has(h.name));
+  const baby = fam0.filter((h) => small.has(h.name)).map((h) => h.name).join('、');
+  if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{day}冲属{f.chong}的人，平常过日子没影响。</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，看今天对你怎样<span className="go" aria-hidden="true"> ›</span></button>])}</p>;
   const yr = day === '今天' ? '今年' : '这一年';
   // D-0022 第 36 点：犯太岁（值太岁＝本命年、冲太岁）；今年出生的孩子不提；民间另说的刑、害、破太岁轻提醒一句
   const ts = fanTaisui(jia, f.yearGanzhi[1], today);
@@ -732,18 +734,18 @@ function ChongTop({ f, day, fam, onJia, taishen, me }: { f: AlmanacLeafData; day
   const bm = ppl.filter(([, gz]) => gz === f.ganzhi).map(([n]) => n);
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const acts = <>
-    {(sui || kid) && <button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <><span className="sr">{yr}</span>{kid ? '还有提醒' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button>}
+    {onAsk && <button type="button" className="leaf-chong-more" onClick={onAsk}>填生日，看今天对你怎样<span className="go" aria-hidden="true"> ›</span></button>}
+    {(sui || kid || bm.length > 0) && <button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{kid || bm.length ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button>}
     {onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家<span className="go" aria-hidden="true"> ›</span></button>}
   </>;
   // 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲，才说大事另挑；只是同属相写「当天留意即可」。干支放进原因那半句，不说两遍
   const said = oneSay(coupleWay(chongSay(fam.map(({ gz: _gz, ...h }) => h), f.chong, day, minorOf(jia, fam, leadOfJia(jia)), true), jia), jia);
   return (
     <p className={`leaf-chong-top${fam.length ? ' is-warn' : ''}`}>
-      {fam.length ? tidyUser(me && fam.length === 1 ? `属${f.chong}，${why}${fam[0].zheng ? '，叫正冲' : ''}。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : `${day}不冲${noChongWho(jia)}。`}
+      {fam.length ? tidyUser(me && fam.length === 1 ? `属${f.chong}，${why}${fam[0].zheng ? '，叫正冲' : ''}。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : baby ? `${day}冲属${f.chong}的，${baby}照常带，不用管。` : `${day}不冲${noChongWho(jia)}。`}
       {acts}
-      {bm.length > 0 && <small className="leaf-taisui">{tidy(`${day}是${bm.join('、')}的本命日，有的通书说大事避开。` /* 收成一行；干支和出生年一样是什么意思，选日子、日课单里写 */)}</small>}
-      {tai}
-      {more && <small className="leaf-taisui">{tidy(`${kid}${sui}`)}</small>}
+      {/* 本命日收进来（r16-4：签约前一晚，首屏挂着「大事避开」） */}
+      {more && <small className="leaf-taisui">{tidy(`${kid}${bm.length ? `${day}是${bm.join('、')}的本命日，有的通书说大事避开。` : ''}${sui}`)}</small>}
     </p>
   );
 }

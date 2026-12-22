@@ -239,7 +239,7 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
       const tag = T(r, '.leaf-tags');
       expect(r.container.querySelector('.today-hero')!.innerHTML).toMatch(/理发[^"]*合看是不宜/); // 第十一轮 r02-5：小事不写「凶」
       // 第十轮 p28-1：四件都不宜时格子写最近能挑的日子，这天的等级读屏标签里照说
-      expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
+      expect(sum).toMatch(/理发[^。]*(不宜|都忌|改天)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       if (/吉利/.test(tag)) expect(sum).toContain('吉利的一天');
       else expect(sum).not.toContain('吉利的一天');
       r.unmount();
@@ -434,7 +434,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const share = await shareOf(r);
       expect(noBig(share.split('\n')[1])).toBe(noBig(T(r, '.leaf-sum'))); // D-0042（L01-5）：页面整句换成首句＋原因，分享和页面比结论，不逐字比
       if (!/吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
-      expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
+      expect(sum).toMatch(/理发[^。]*(不宜|都忌|改天)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
     }, 30000);
   }
