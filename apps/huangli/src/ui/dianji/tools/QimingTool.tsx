@@ -398,7 +398,7 @@ export default function QimingTool() {
     const head = hasMing
       ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (!(putonghua && yin.length) && !yong.length ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
       : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
-    const sayNo = missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : ''}。`;
+    const sayNo = missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
     const yinRow = <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
     const yongRow = <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>;
     const ming = hasMing && (

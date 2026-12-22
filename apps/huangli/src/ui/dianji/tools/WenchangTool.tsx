@@ -12,7 +12,7 @@ import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/plain';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 /** 第十轮 p27-1 p35-1 p06-3：文昌日里去掉诸事不宜、以及「选日子」考试面试和入学拜师都凶的日子；只有一样不凶的写明只宜哪一样；那个时辰凶的也不叫人挑。取不到（断网）给 null。 */
@@ -133,6 +133,7 @@ export default function WenchangTool() {
                   ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
+              {adult && <SaveBirth me={ran} />}
               <Todo
                 items={[
                   tidy(`站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),

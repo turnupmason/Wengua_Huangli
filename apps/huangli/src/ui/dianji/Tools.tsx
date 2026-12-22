@@ -32,7 +32,7 @@ import { deliverIcs } from '../AddToCalendar';
 import { zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, JIAN_HINT, jianSay, TimeZh, ShareBar } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -1084,6 +1084,7 @@ function ZuoxiangTool() {
                 ...(hl && good ? [['好时辰', <>{nwList(hl.split('、'))}{recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
               ]}
             />
+            {solo && <SaveBirth me={{ birth: ran.birth }} />}
             <Todo
               items={[
                 // 没有更合的日子时，下面那一节自己说「换下个月再看」，这里不重复
@@ -1258,7 +1259,8 @@ function MenshuiTool() {
                   // 方位名不从中间断开（320 宽大字号曾断成「东｜南偏南」）
                   <>装修改门、开侧门、开院门时，避开{nwList(poss(main.hq).split('、'), '、', '。')}{tidy('已经开在那边的，不必为此拆改。')}</>,
                   <>阳台、院子的排水口和下水，别朝{nwList(poss(main.hq).split('、'))}<span className="alm-nw">排出去。</span></>,
-                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'))}有没有路、河直冲过来。</>,
+                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'))}有没有路、河直冲过来。{tidy('已经住在那里的，照常住。')}</>,
+                  ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />
               <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`大门朝${menXiang(res.shan).dir}`} lines={[`不开门、不放水：${poss(main.hq)}`, `不宜来水：${poss(main.sha)}`, ...(goodG.length ? [`水从这几方来好：${goodG.join('、')}`] : [])]} />

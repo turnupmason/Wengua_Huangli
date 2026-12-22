@@ -11,7 +11,7 @@ import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacSh
 import { laoJi, leafSummary } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -159,10 +159,11 @@ export default function SuyaoTool() {
                 say={tidy(`${leaf ? huangliSay(leaf, when, p.yi) : '黄历是另一套，办事以黄历为准。'}宿曜说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
                 rows={rows}
               />
+              <SaveBirth me={{ birth: ran.a }} />
               <Todo
                 items={[
                   ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
-                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子。')] : []),
+                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子；挪不了的照常办。')] : []),
                   <>{tidy('这是佛经里的说法，和黄历是两套，说法会不一样；搬家、结婚这类大事，以')}<a className="dj-inline" href="#/pick">「选日子」</a>{tidy('为准。')}</>,
                 ]}
               />

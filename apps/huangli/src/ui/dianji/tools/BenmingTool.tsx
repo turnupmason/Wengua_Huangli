@@ -12,7 +12,7 @@ import { GONG_FANG, GONG_SHAN, benming, type Benming } from '../../../domain/ben
 import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
-import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { who: string; birth: string; time: string; tz: string; byear: string; sex: '' | '男' | '女'; year: string };
@@ -71,7 +71,7 @@ const formOf = (p: Person | undefined, year: string): F => ({ who: p?.name ?? ''
 
 export default function BenmingTool() {
   const [now] = useState(nowParts);
-  const [jia, saveJia] = useJia();
+  const [jia] = useJia();
   const people = peopleOf(jia, now.date);
   // 第八轮 P10（k21-B4）：「我家」以妻子为主的，先填妻子
   const lead = (!jia.single && wifeLead(jia) && people.find((p) => p.name === jiaNames(jia)[1] && p.birth === jia.nvBirth)) || people[0];
@@ -176,12 +176,11 @@ export default function BenmingTool() {
                   ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`${soon.length > 1 ? '这些日子' : '这天'}冲${who}（和${who}的出生年相冲），${who === '你' ? '' : `${who}要办的`}搬家、动工、结婚这类大事避开；冲属相的日子每 12 天就有一天，这几天是其中最重的，${r.jiri.filter((j) => j.kind.startsWith('天克') && j.dates.some((d) => soon.includes(d))).length > 1 ? '这两种相冲的日子各 60 天轮一次' : '每 60 天轮一次'}`)}</small></>],
                 ]}
               />
+              <SaveBirth me={ran} />
               <Todo
                 items={[
                   tidy(`家里要装修、动土的，${r.nianDe === '中' ? '房子正中' : `${noDig}这一边`}这一年先别动；别的方位动工前，先到「修房动土」看今年能不能动（这一页只看${who}的出生年，没算太岁在哪一方）。`),
                   tidy('搬家、开工、结婚这类大事，避开上面列的日子；哪天好，去「选日子」挑。'),
-                  // 第十轮 p10-6：手填的生日，选日子那边不知道，会把小心的日子列成「可考虑」
-                  ...(ran.birth && !people.length ? [tidy([<button key="b" type="button" className="dj-inline" onClick={() => saveJia({ ...jia, single: true, birth: ran.birth, ...(ran.time ? { time: ran.time } : {}), ...(ran.sex ? { sex: ran.sex } : {}) })}>把这个生日记到「我家」</button>, '，「今日」和「选日子」也会替你避开这些日子。'])] : ran.birth && jia.birth === ran.birth ? ['这个生日已在「我家」，「选日子」也会替你避开这些日子。'] : []),
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法放在结果下方）。`)] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
