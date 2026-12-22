@@ -124,8 +124,8 @@ function Pitch() {
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
 const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
-/** 在哪取消续费，页面各处同一句。登录后右上角在手机上只剩头像，所以写「右上角进」。 */
-const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '「我的」（右上角进）账号里的「管理订阅」');
+/** 在哪取消续费，页面各处和官网同一句。 */
+const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '「我的」›「我的账号」›「管理订阅」');
 const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE);
 /** 试用怎么收钱，照实说四句：先填付款方式、哪天起扣、在哪取消、退款怎么办（第十一轮 r28-4、r34-1、r34-2，D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
 const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));

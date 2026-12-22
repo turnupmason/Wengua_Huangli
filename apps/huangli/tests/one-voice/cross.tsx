@@ -6,7 +6,7 @@ import { calendarOf } from '../../server/ical';
 import { appPage } from '../../server/sharePage';
 import { zeriPage } from '../../server/zeri';
 import { leafAnswer, oftenOf } from '../../server/almanac';
-import { EVENT_LIST, showLabel, type EventId } from '../../src/domain/almanacShared';
+import { BOOKS_N, EVENT_LIST, showLabel, type EventId } from '../../src/domain/almanacShared';
 import { newCommission, saveCommission } from '../../src/domain/pro';
 import { notices } from '../../src/domain/remind';
 import { TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
@@ -370,24 +370,19 @@ export const CROSS: Cross[] = [
   } },
   { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r07-3', 'r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
     const out: Hit[] = [];
-    for (const [slug, ev] of [['banjia', 'banjia'], ['kaiye', 'kaiye'], ['chuxing', 'chuxing'], ['qiyue', 'qiyue'], ['tiche', 'qiyue']] as [string, EventId][]) for (const m of full ? ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'] : slug === 'tiche' || slug === 'banjia' ? ['2027-01', '2027-04'] : ['2027-04']) {
-      const p = zeri(`${slug}/${m}`);
-      const i = p.lines.findIndex((l) => /^(最好的一天|相对好的一天)/.test(l));
-      const w = p.lines.slice(i, i + 4).find((l) => new RegExp(`\\d+月\\d+日（周.）${T_RE}`).test(l));
-      const a = await monthPage(m, ev, '没填', false);
-      const k = a.lines.findIndex((l) => /(最好的一天|最好的|可考虑.*)(是|：)$/.test(l));
-      const app = k < 0 ? undefined : dateIn(a.lines[k + 1], `${m}-01`);
-      const name = slug === 'tiche' ? '提车' : nameOf(ev);
-      if (w) {
-        const d = dateIn(w, `${m}-01`)!;
-        const said = new RegExp(`${T_RE}$`).exec(w)?.[1] ?? '';
-        const t = truth(d, ev);
-        if (said !== t.tier) out.push({ at: at(d, name), a: ['网页', w], b: ['App', t.tier] });
-        if (app && app !== d && !(slug === 'tiche' && /提车/.test(a.txt))) out.push({ at: `${m} ${name}`, a: ['网页最好的一天', w], b: ['点进 App 最好的一天', cn(app)] });
-        const q = await dayPage(d, ev, '没填', false);
-        const late = line(q, /只有.{0,12}\d+:\d+.{0,4}以后能用/);
-        if (late && !/\d+:\d+ ?以后/.test(p.txt)) out.push({ at: at(d, name), a: ['网页', w], b: ['App 那天', cut(late)] });
-      } else if (app) out.push({ at: `${m} ${name}`, a: ['网页', cut(line(p, /没有/) ?? '没有合适的日子')], b: ['点进 App', `最好的一天 ${cn(app)}`] });
+    // 头一句：头一个「几月几日（周几）＋等级＋只有几点能用」。网页取那个月的头一张卡（按事页一月一张），App 取月历上面那段预告
+    const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
+    const say = (x: RegExpExecArray | null) => (x ? `${x[1]}月${x[2]}日 ${x[3]}${x[4] ? `，${x[4]}` : ''}` : '没说哪天');
+    const ms = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
+    for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], ['kaoshi', 'kaoshi', [1]], ['maifang', 'maifang', [0]]] as [string, EventId, number[]][]) {
+      const byEvent = slug === 'kaoshi' || slug === 'maifang';
+      for (const m of ms.filter((_, i) => (byEvent ? i < 3 : true) && (full || pick.includes(i)))) {
+        const p = zeri(byEvent ? slug : `${slug}/${m}`);
+        const card = [...p.el.querySelectorAll('section.card')].find((x) => !byEvent || x.querySelector('h2')?.textContent?.startsWith(`${m.slice(0, 4)}年${Number(m.slice(5))}月`));
+        const a = await monthPage(m, ev, '没填', false);
+        const [w, x] = [say(head(card?.textContent ?? '')), say(head(a.el.querySelector('.alm-teaser')?.textContent ?? ''))];
+        if (w !== x) out.push({ at: `${m} ${slug === 'tiche' ? '提车' : nameOf(ev)}`, a: ['网页头一句', w], b: ['点进 App 头一句', x] });
+      }
     }
     // 出行：往后最近的好日子，和按春节前后分开说的那一处
     const w = zeri('chuxing/2026-12');
@@ -402,7 +397,7 @@ export const CROSS: Cross[] = [
     const p = htmlPage('网页 开工吉日', html);
     const out: Hit[] = [];
     for (const a of p.el.querySelectorAll('a')) {
-      if (!/几点好/.test(a.textContent ?? '')) continue;
+      if (!/几点好|看这天/.test(a.textContent ?? '')) continue;
       const h = (a.getAttribute('href') ?? '').replace(/^.*#/, '#');
       const d = /d=(\d{4}-\d{2}-\d{2})/.exec(h)?.[1];
       if (!d || !/^#\//.test(h)) continue;
@@ -611,7 +606,8 @@ export const CROSS: Cross[] = [
     const p = await dayPage('2026-12-26', 'kaoshi', '没填', false);
     const lock = line(p, /(依据|各书怎么说).{0,40}会员/);
     const out: Hit[] = l && lock ? [{ at: '官网首页 对 App', a: ['官网', cut(l)], b: ['App 免费那天', cut(lock)] }] : [];
-    if (/七部(择日)?古书/.test(site.txt) && /八部/.test(site.txt)) out.push({ at: '官网', a: ['一处', '七部古书'], b: ['一处', '八部'] });
+    const n = [...site.txt.matchAll(/([一二三四五六七八九十]+部)(?:择日)?古书/g)].find((x) => x[1] !== BOOKS_N);
+    if (n) out.push({ at: '官网', a: ['一处', n[0]], b: ['评级用的书', BOOKS_N] });
     const btn = site.lines.find((x) => /^选(月|年)付/.test(x));
     if (btn) out.push({ at: '官网价格', a: ['官网按钮', btn], b: ['App 按钮', '开通会员'] });
     return out;

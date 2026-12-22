@@ -75,7 +75,7 @@ describe('开通页（r28-4、r32-3、D-0039）', () => {
     expect(web).toHaveLength(4);
     expect(web[0]).toContain('先填付款方式');
     expect(web[1]).toMatch(/12月29日起扣款.*自动续费/);
-    expect(web[2]).toContain('「我的」（右上角进）账号里的「管理订阅」'); // D-0040 第六节：右上角换成「我的」
+    expect(web[2]).toContain('「我的」›「我的账号」›「管理订阅」'); // D-0040 第六节：右上角换成「我的」
     expect(web[3]).toBe(REFUND_NOTE);
     expect(trialSteps(7, true, '2026-12-29')[3]).toContain('退款由 Apple 处理');
     expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消/);
