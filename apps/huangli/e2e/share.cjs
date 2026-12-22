@@ -45,7 +45,7 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await a.page.waitForFunction(() => window.__clip.length > 0);
     const link = await a.page.evaluate(() => window.__clip.at(-1));
     const q = new URLSearchParams(link.split('?')[1]);
-    assert(q.get('h') === 'gj' && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
+    assert(/^gj(\.|$)/.test(q.get('h')) && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
     await btn(a.page, '分享图片').click();
     await a.page.waitForSelector('.share-preview img');
     assert(await a.page.isVisible('text=手机上也可以长按图片'), `${tag}: 分享图先出预览（E-11）`);

@@ -36,7 +36,9 @@ const teaserSeal = (page) => page.evaluate(() => {
   return [...document.querySelectorAll('.alm-cell[data-date]')].filter((c) => { const [, m, dd] = c.dataset.date.split('-').map(Number); return c.querySelector('.seal') && said.some((d) => m === +d[1] && dd === +d[2]); }).length;
 });
 // D-0038 第 2 条：免费那一天「每部书怎么说」完整打开；别的日子照旧看不到
-const onTeaserDay = (page) => page.evaluate(() => {
+const freeBest = new Set(); // 免费送的那天（预告接口带 books 的一天）；落地页不列预告行，靠它认
+const watchBest = (page) => page.on('response', async (r) => { if (/almanac\/teaser/.test(r.url())) { const j = await r.json().catch(() => null); if (j?.best?.books) freeBest.add(j.best.date); } });
+const onTeaserDay = async (page) => freeBest.has(await page.evaluate(() => new URLSearchParams(location.hash.split('?')[1]).get('d'))) || page.evaluate(() => {
   const days = [...document.querySelectorAll('.alm-teaser :is(.alm-teaser-day, .pick-sum-row)')].map((x) => x.textContent.match(/(\d+)月(\d+)日/)).filter(Boolean);
   const on = document.querySelector('.alm-cell.on[data-date], .alm-cell[aria-pressed="true"][data-date], .alm-cell[aria-selected="true"][data-date]')?.dataset.date.split('-').map(Number);
   return !!on && days.some((d) => on[1] === +d[1] && on[2] === +d[2]);
@@ -135,6 +137,7 @@ async function freeFlow(page, name) {
     // 复制文字、复制链接读进 window.__clip（免费那条路用）
     await ctx.addInitScript(() => { window.__clip = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__clip.push(t); }, write: async (items) => { for (const it of items) window.__clip.push(await (await it.getType('text/plain')).text()); } }, configurable: true }); navigator.canShare = () => false; });
     const page = await ctx.newPage();
+    watchBest(page);
     // 断言写死 2026-12 的候选：把「今天」定在 2026-11-30，已过去的日子不当候选（第二轮试用）不影响这些断言
     if (mode !== 'free') await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
     const errors = [];

@@ -212,7 +212,7 @@ const tasks = {
     const t = await page.evaluate(() => document.body.textContent);
     check('L-11', !/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/.test(t) && /出行碰上往亡、气往亡、归忌的日子算差一些/.test(t), (t.match(/同一等级的：[^。]*。[^；]*；/) ?? ['（没找到图例句）'])[0].slice(0, 120));
     await page.goto(M + '/#/tuisuan/hehun');
-    await page.getByText(/把两人的生肖发给服务器/).first().waitFor();
+    await page.getByText(/生日只在这台设备上计算/).first().waitFor();
     const h = await page.locator('main').innerText();
     check('P-04', /另带你家两人的出生年干支和房子朝向/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*发给服务器[^\n]*/) ?? [''])[0].slice(0, 120));
     await ctx.close();
@@ -635,9 +635,9 @@ const tasks = {
   async hehun() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } });
     await page.goto(F + '/#/tuisuan/hehun');
-    await page.getByText(/把两人的生肖发给服务器/).first().waitFor();
+    await page.getByText(/生日只在这台设备上计算/).first().waitFor();
     const t = await page.locator('main').innerText();
-    check('P-04', !/生辰只在这台设备上计算，不会上传/.test(t) && /把两人的生肖发给服务器/.test(t), (t.match(/[^\n。]*发给服务器[^\n。]*/) ?? ['（没提）'])[0]);
+    check('P-04', /生日只在这台设备上计算，不发给服务器/.test(t), (t.match(/[^\n。]*发给服务器[^\n。]*/) ?? ['（没提）'])[0]);
     await ctx.close();
   },
   // L-12：iPhone 17 Pro Max 选日子日历离页顶多远

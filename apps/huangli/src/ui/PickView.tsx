@@ -622,6 +622,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 首帧即用当月公历，网络只补内容。慢请求才启动本机农历计算，避免挤占首屏带宽。
   const needLunar = !fetchedSame && !!(monthData.data || monthData.error || initial.restoreFocus || slowMonth === monthKey);
   const localCalendar = useRemote(needLunar ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
+  // 第六轮 M-16 回头修：断网时才去取这一小块就取不到了。月历到了、过了首屏再备好（1.3 KB，农历库本页已经在用）
+  useEffect(() => {
+    if (!fetchedSame) return;
+    const timer = window.setTimeout(() => void import('../domain/offlineMonth').catch(() => {}), 3000);
+    return () => window.clearTimeout(timer);
+  }, [fetchedSame]);
   const currentCells = useMemo(() => fetchedSame && monthData.data ? monthData.data :
     localCalendar?.localMonthCells(month) ?? calendarDates(month), [fetchedSame, monthData.data, localCalendar, month]);
   // 同一个日期的星期、周末标记与读屏说明共用一次计算，查询状态变化不重建整月。
