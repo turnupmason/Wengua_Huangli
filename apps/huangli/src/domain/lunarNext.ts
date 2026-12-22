@@ -15,11 +15,17 @@ export function nextLunar(m: number, d: number, today: string): { date: string; 
   }
   throw new Error('农历日期错误');
 }
-/** births：[称呼, 公历生日]。 */
-export const lunarBirthdays = (births: [string, string][], today: string): LunarDay[] => births.filter(([, b]) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today).map(([name, b]) => {
+/** births：[称呼, 公历生日或「农历5-20」]。years：往后存几年（加进手机日历的一次存好几年，第十一轮 r37-7）。 */
+export const lunarBirthdays = (births: [string, string][], today: string, years = 1): LunarDay[] => births.filter(([, b]) => /^农历\d+-\d+$/.test(b) || (/^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today)).flatMap(([name, b]) => {
   const [y, m, d] = b.split('-').map(Number);
-  const l = Solar.fromYmd(y, m, d).getLunar();
-  return { name, ...nextLunar(Math.abs(l.getMonth()), l.getDay(), today) };
+  const l = b.startsWith('农') ? b.slice(2).split('-').map(Number) : ((x) => [Math.abs(x.getMonth()), x.getDay()])(Solar.fromYmd(y, m, d).getLunar());
+  const out: LunarDay[] = [];
+  for (let from = today; out.length < years;) {
+    const n = nextLunar(l[0], l[1], from);
+    out.push({ name, ...n });
+    from = new Date(Date.parse(`${n.date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  }
+  return out;
 }).sort((a, b) => a.date.localeCompare(b.date));
 
 /** 大家常拜的（日子照《玉匣记》诸神诞辰，src/domain/shendanData.ts；测试逐个核对）。 */

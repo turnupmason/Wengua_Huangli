@@ -11,7 +11,7 @@ import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import type { BestBooks } from '../domain/booksSay';
-import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { RULESET_TAG, WHERE_KEY, chosenZone, pageEvent, setEventWhere, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 import type { ShareMore } from '../domain/calendarShare';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
@@ -288,6 +288,8 @@ export const whereCn = () => chosenZone() === 'Asia/Shanghai';
 export const setWhereCn = (v: boolean) => setZone(v ? 'Asia/Shanghai' : '');
 export function setZone(zone: string) {
   if (zone && !validZone(zone)) return false;
+  // 在选日子里换了时区：这件事原来单选的不再盖着它
+  if (pageEvent()) setEventWhere([pageEvent()], null);
   const saved = setCurWhere(zone === 'Asia/Shanghai' ? 'cn' : zone || 'local');
   if (saved === false) return false;
   if (saved === null) try {
@@ -304,11 +306,13 @@ export const tzOf = (date: string): number | null => {
 // 同一次渲染会为日签、时辰、常看事项分别读取设备时区。只复用本次同步调用，
 // 下次操作、切到前台或系统改时区后重新读取。办事地和各日期的夏令时仍逐次计算。
 let deviceZone: string | undefined;
-export const tzName = (date: string): string | null => {
-  const zone = chosenZone();
+export const tzName = (date: string): string | null => zoneName(date, chosenZone());
+/** 这件事按哪里的钟点（第十一轮 r12-3）：单给它选过办事地的照它，没有就跟着全部走。 */
+const zoneOfEvent = (e: string, date: string) => zoneName(date, chosenZone(e));
+const zoneName = (date: string, zone: string | undefined): string | null => {
   if (zone) return zone === 'Asia/Shanghai' ? null : zone;
   const y = date.slice(0, 4);
-  if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
+  if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => new Date(`${d}T12:00:00`).getTimezoneOffset() === -480)) return null;
   try {
     if (deviceZone === undefined) {
       deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -411,9 +415,8 @@ function oftenKeys(items: OftenItem[], zone: string | null) {
 }
 /** 只在翻日时先显示缓存里完全匹配的这一天；不用它推断后几天。 */
 export function peekOften(date: string, items: OftenItem[]) {
-  const { wire, sig } = oftenKeys(items, tzName(date));
   const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
-  return wire.map((_, i) => all[sig(date, i)]);
+  return items.map((x) => all[oftenKeys([x], zoneOfEvent(x.e, date)).sig(date, 0)]);
 }
 function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: string | null, offset: number): OftenAnswer | null {
   if (!x || n < 1 || n > 8 || wire.some(item => item.zhu || item.couple)) return null;
@@ -434,7 +437,7 @@ function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: s
 }
 /** 某件事某一天为什么是这个等级（免费，D-0039）：只在要说原因时取。hour：最好的一段钟点，只给定好的日子提醒用（D-0040 第六节）。 */
 const whyTier = (date: string, { e, couple, zhu }: OftenItem) => {
-  const zone = tzName(date);
+  const zone = zoneOfEvent(e, date);
   const body = { d: date, why: true, ...(zone ? { tzn: zone } : {}), items: [{ e, ...(couple ? { couple } : {}), ...(zhuWire(zhu) ? { zhu: zhuWire(zhu) } : {}) }] };
   return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData; hour?: string }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]));
 };
@@ -442,13 +445,21 @@ export const fetchWhy = (date: string, item: OftenItem) => whyTier(date, item).t
 export const fetchHour = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.hour ?? '');
 export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
   const x = peekDay(date);
-  if (!x) return null;
   const zone = tzName(date);
+  if (!x || items.some((y) => zoneOfEvent(y.e, date) !== zone)) return null;
   return fromSnapshot(x, oftenKeys(items, zone).wire, n, zone, workOffset(date));
 }
-export const fetchOften = (date: string, n: number, items: OftenItem[]) => {
-  // 等待响应时可能已经切换城市；写入和断网读取都用发起请求时的时区。
-  const zone = tzName(date);
+export const fetchOften = async (date: string, n: number, items: OftenItem[]): Promise<OftenAnswer> => {
+  const zones = items.map((x) => zoneOfEvent(x.e, date));
+  const uniq = [...new Set(zones)];
+  if (uniq.length < 2) return oftenIn(date, n, items, uniq.length ? uniq[0] : tzName(date));
+  // 有的事单选了办事地：按时区分开取，再照原来的次序拼回去
+  const parts = await Promise.all(uniq.map((z) => oftenIn(date, n, items.filter((_, i) => zones[i] === z), z)));
+  const at = zones.map((z, i) => [uniq.indexOf(z), zones.slice(0, i).filter((y) => y === z).length] as const);
+  return { days: parts[0].days.slice(0, Math.min(...parts.map((p) => p.days.length))).map((d, k) => ({ date: d.date, tiers: at.map(([p, i]) => parts[p].days[k].tiers[i]) })) };
+};
+// 等待响应时可能已经切换城市；写入和断网读取都用发起请求时的时区。
+const oftenIn = (date: string, n: number, items: OftenItem[], zone: string | null) => {
   const { wire, sig } = oftenKeys(items, zone);
   const body = { d: date, n, ...(zone ? { tzn: zone } : {}), items: wire };
   const load = async (): Promise<OftenAnswer> => {

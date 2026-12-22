@@ -12,7 +12,7 @@ import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
 import { mineDays, titleOf } from '../src/domain/digest';
 import { hourPlan } from '../src/domain/decisive';
-import { bestHours, farHour, isDayHour, jieTag } from '../src/domain/hourSay';
+import { bestHours, farAvoid } from '../src/domain/hourSay';
 import { bigBad, BIG_LABELS, isQuiet, leafSummary, tagSay } from '../src/domain/plain';
 import { todayShare } from '../src/domain/todayShare';
 import { zhuWire } from '../src/services/api';
@@ -116,7 +116,7 @@ describe('坏日子的写法（p28-1、p27-3、p03-5）', () => {
     expect(n).toBeGreaterThan(0);
   });
   it('宜几件的平常日子也带「上班、出门照常」', () => {
-    for (const f of all) { const s = leafSummary(f.huangHei, f.yi, f.ji, '今天', f.tiers).text; if (/不算吉日，但宜/.test(s)) expect(s).toMatch(/上班、出门照常/); }
+    for (const f of all) { const s = leafSummary(f.huangHei, f.yi, f.ji, '今天', f.tiers).text; if (/别的大事另挑日子/.test(s)) expect(s).toMatch(/上班、出门照常/); }
   });
   it('分享：前面说了大事都不宜的，「另忌」不再列搬家、签约', () => {
     for (const f of all) { const t = todayShare(f, undefined); if (bigBad(f.ji)) for (const x of [...BIG_LABELS]) expect(t.ji, `${f.date} ${x}`).not.toContain(showLabel(x)); }
@@ -173,14 +173,14 @@ describe('今日页（组件）', () => {
     expect(document.activeElement?.tagName).toBe('H1');
   }, 30000);
 
-  it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试写「照常考」，都不画「大凶」', async () => {
+  it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试单独一行「照常考」（第十一轮 r01-12），都不画「大凶」', async () => {
     const r = await page('2026-12-22', { free: true, jia: JIAS.只填宝宝, often: ['chuxing', 'titou', 'qiyue', 'kaoshi'] });
-    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(5); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
+    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(4); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
     const chips = [...r.container.querySelectorAll('.today-quick .is-often')].map((b) => b.textContent!);
     expect(chips[0]).toBe('满月1月8日');
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
-    expect(chips.join('|')).toMatch(/照常考/);
-    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|近期没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
+    expect(T(r, '.today-hero .today-often-tip')).toMatch(/考试：日子定了的照常考/);
+    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|半年内没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
     expect(T(r, '.today-page')).not.toMatch(/点它挑时辰/);
   }, 30000);
 
@@ -204,7 +204,7 @@ describe('今日页（组件）', () => {
     expect(T(r, '.leaf-hours')).not.toMatch(/搬家挑/);
   }, 30000);
 
-  it('p01-3、p11-N5：今天对你在冲不冲后面、宜忌前面；两人的点一下换另一位，链接带日期', async () => {
+  it('p01-3、p11-N5：今天对你在冲不冲后面、宜忌前面；两人的点一下换另一位，链接带日期', async () => { // 第十一轮 D-0040：「给你的一句」换成「今天对你」
     const r = await page('2026-12-22', { jia: JIAS['夫妻＋新房朝东（v5-N6）'] });
     const open = async () => { await waitFor(() => expect(r.container.querySelector('.leaf-foryou .fm-four button')).not.toBeNull(), { timeout: 8000 }); fireEvent.click(r.container.querySelector('.leaf-foryou .fm-four button')!); };
     await open();
@@ -221,7 +221,7 @@ describe('今日页（组件）', () => {
   }, 30000);
 
   it('p07-6：盘上标吉、出远门要避开的，格子里有「出门避」；p28-N2：交节当天只圈跨交节的那一格', async () => {
-    const zhis = todayZiliao('2027-01-23').hours.filter((h) => isDayHour(h.zhi) && farHour(h) && /吉/.test(h.verdict) && !jieTag(h));
+    const zhis = farAvoid(todayZiliao('2027-01-23').hours); // 第十一轮 r27-2、r30-8：盘上和文字同一份名单，夜里的、「平」的也标
     const r = await page('2027-01-23', { now: '2026-12-22' });
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
     expect(r.container.querySelectorAll('.zl-now.is-far').length).toBe(zhis.length);

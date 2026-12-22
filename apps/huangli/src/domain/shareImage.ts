@@ -6,6 +6,7 @@ export { NOTE_MAX } from './shareLimit';
 import { tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
+import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -496,7 +497,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const ctx = canvas.getContext('2d')!;
   const IL = PAD + 64, IR = W - PAD - 64; // 正文左右边
   // 总评：两边细线的「总评」小标题（吉绿、凶红、平墨），下面宋体一段，不再整段红字
-  const tone = x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)宜/.test(x.summary)) ? INK : x.good ? GREEN : RED;
+  const tone = PLAIN_DAY.test(x.summary) || (!x.good && /^(今天|这天)(宜|适合|是)/.test(x.summary)) ? INK : x.good ? GREEN : RED;
   ctx.font = `600 40px ${SERIF}`;
   const sum = wrap(ctx, x.summary, IR - IL - 40, 6); // 第九轮 S6（y4-U2）：行尾挤进的标点不伸出两栏右边
   // 宜、忌并排两栏，一行一件（老黄历的样子）；宜栏空写一句，忌里的神煞名写在忌栏顶上
@@ -621,7 +622,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.font = `600 46px ${SERIF}`;
   const calm = calmDay(x);
   const lead = shortSummary(x.summary);
-  const sum = wrap(ctx, !calm ? lead : /^这天|上班、/.test(lead) ? '平常的事照常做，大事另挑日子。' : lead, IR - IL, 2);
+  const sum = wrap(ctx, !calm ? lead : /^这天(?!适合|是)|上班、/.test(lead) ? '平常的事照常做，大事另挑日子。' : lead, IR - IL, 2);
   const yFoot = h - PAD - 316;
   // 总评与宜忌两行合成一块，在日期和撕页线之间上下居中
   const row = 96;
@@ -632,7 +633,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   y += 30;
   const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : '大事都不宜') : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
   const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
-  const mid: [string, string, string][] = calm && !/^这天|上班、/.test(lead) ? [['常', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['常', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
+  const mid: [string, string, string][] = calm && !/^这天(?!适合|是)|上班、/.test(lead) ? [['常', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['常', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
   for (const [label, body, color] of mid) {
     ctx.beginPath();
     ctx.arc(IL + 40, y, 38, 0, Math.PI * 2);

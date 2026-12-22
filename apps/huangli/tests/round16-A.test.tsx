@@ -74,25 +74,26 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
   it('首屏：带孩子长辈 12/22 冲奶奶一句不再折三行（不说两遍「只作提醒」「留意」）', async () => {
     const r = await page('2026-12-22', { jia: KIDS });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今天冲奶奶（属鼠）：不是正冲，当天留意即可；奶奶今年也冲太岁。/);
+    expect(t).toMatch(/今天冲奶奶（属鼠，碰上午日，子午相冲）：不是正冲，当天留意即可。/); // 第十一轮 r09-4、r39-3：为什么冲免费也说；太岁整年一样，收进按钮
     expect(t).not.toMatch(/不主事|另挑/);
     // 第十轮回归：冲到人时太岁、胎神收成一行，点开才列（首屏四样优先）；A24 的说法点开后照旧
-    expect(t).toMatch(/还有别的太岁的提醒 ›/); // 第九轮 iOS 终版：前一句已说奶奶冲太岁，按钮说「别的」
+    expect(t).toMatch(/今年太岁 ›/);
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
-    expect(txt(r, '.leaf-chong-top')).toMatch(/今年是你的本命年/); // A24
+    expect(txt(r, '.leaf-chong-top')).toMatch(/今年是你的本命年，奶奶冲太岁/); // A24
   });
   it('A04 k18：李建国一家 12/20 正冲王丽（以丈夫为主）——今日页和选日子同一轻重', async () => {
     const r = await page('2026-12-20', { jia: LI });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/正冲王丽（甲戌年生，属狗）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
+    expect(t).toMatch(/正冲王丽（属狗，甲戌年碰上戊辰日，干支都相冲）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
     expect(t).not.toMatch(/王丽[^；]*古书说最要避开/);
   });
   it('A04 w5：以妻子为主，12/20 正冲丈夫只提醒；12/22 正冲妻子说清避开什么', async () => {
     let r = await page('2026-12-20', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（甲戌年生，属狗）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（属狗，甲戌年碰上戊辰日，干支都相冲）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲妻子（丙子年生，属鼠）：妻子主事的大事另挑日子/); // 第八轮三 A3
+    expect(txt(r, '.leaf-chong-top')).toMatch(/属鼠，丙子年碰上庚午日，干支都相冲，叫正冲/);
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/今天冲妻子，大事另挑日子/), { timeout: 8000 }); // 第十一轮：主事的人冲到，上面那句已说大事另挑，下面只说为什么
   });
 });
 
@@ -111,7 +112,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   });
   it('常看已满 5 件不再多挂一颗；自动挂的「满月」能在「换」里去掉，加选里不再有「+ 满月」', async () => {
     let r = await page('2026-12-22', { jia: KIDS, often: FIVE });
-    expect(r.container.querySelectorAll('.today-hero button.is-often')).toHaveLength(5);
+    expect(r.container.querySelectorAll('.today-hero :is(button.is-often, .today-often-tip > button)')).toHaveLength(5); // 第十一轮 r01-12：日子定了的单独一行
     r.unmount();
     localStorage.removeItem('huangli.often');
     r = await page('2026-12-22', { jia: KIDS });

@@ -4,7 +4,7 @@
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
-import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { helpKind } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
@@ -129,14 +129,19 @@ export function useLeaf(date: string | null) {
  * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
  * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
  */
+/** 这几件事按「我家」该怎么问（为谁办、哪一对）；没选新人生肖的结婚没有结论，不问。 */
+export function oftenItems(jia: Jia, today: string, ids: EventId[]): OftenItem[] {
+  if (!ids.length) return [];
+  const defaults = pickDefaultsFor(jia, today);
+  return ids.flatMap((e) => {
+    const a = defaults(e);
+    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
+  });
+}
 export function useOften(date: string, ids: EventId[], n = 8) {
   const [jia] = useJia();
   const today = ymd(new Date());
-  const defaults = ids.length ? pickDefaultsFor(jia, today) : null;
-  const items: OftenItem[] = defaults ? ids.flatMap((e) => {
-    const a = defaults(e);
-    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  }) : [];
+  const items = oftenItems(jia, today, ids);
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
   const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
@@ -630,15 +635,22 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
   );
 }
 
-/** 海外等级和北京不同的那天（第七轮 C1）：说一句，旁边就给「改按北京时间」的开关（与 WhereLine 同一个开关）。 */
-export function TzDiffNote({ text, lead = '' }: { text: string; lead?: string }) {
+const NOT_SAVED = '未能保存，仍用原时区。请检查本机存储设置。';
+const reloadIf = (ok: boolean) => { if (ok) location.reload(); else alert(NOT_SAVED); };
+/** 海外等级和北京不同的那天（第七轮 C1）：说一句，旁边就给「改按北京时间」。第十一轮 r12-3：只改这几件事，别的页不跟着变；events 不给就是选日子正看的那件。 */
+export function TzDiffNote({ text, lead = '', events = [pageEvent()] }: { text: string; lead?: string; events?: string[] }) {
   if (!text) return null;
   return (
     <p className="alm-why-note zl-local">
       {squeeze(`${lead}${text}。`)}
-      <button type="button" className="zl-where" onClick={() => { if (setWhereCn(true)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>在国内办事？改按北京时间<span className="go" aria-hidden="true"> ›</span></button>
+      <button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, 'cn'))}>在国内办？{events.length > 1 ? '这几件事' : '这件事'}按北京时间<span className="go" aria-hidden="true"> ›</span></button>
     </p>
   );
+}
+/** 单选过按北京时间的几件事：说一句，能退回（今日页常看下面）。 */
+export function EventZoneNote({ events, names }: { events: string[]; names: string }) {
+  if (!events.length || chosenZone('') === 'Asia/Shanghai' || !overseas()) return null;
+  return <p className="alm-why-note zl-local">{tidy(`${names}按北京时间算，别的照你这边的钟点。`)}<button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, null))}>改回你这边的钟点<span className="go" aria-hidden="true"> ›</span></button></p>;
 }
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。D-0024 第 25 点：改的是当前这一套「我家」。 */
 const zones = cityZones();
@@ -661,15 +673,18 @@ export function ZoneSelect() {
     {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
   </label>;
 }
+/** 第十一轮 r12-3：在选日子里换的只管这一件事；在今日页换的是全部，写明「以后全部」，旁边能退回。 */
 export function WhereLine() {
   const cn = whereCn();
   const zone = chosenZone();
+  const ev = pageEvent();
   const [store] = useJiaStore();
-  const set = store.sets.length > 1 ? `「${store.sets[store.cur]?.name}」这一套：` : '';
+  const set = !ev && store.sets.length > 1 ? `「${store.sets[store.cur]?.name}」这一套：` : '';
+  const swap = () => reloadIf(ev ? setEventWhere([ev], eventWhere(ev) ? null : cn ? 'local' : 'cn') : setWhereCn(!cn));
   return (
     <p className="zl-local zl-whereline">
-      {set}{cn ? '几点几分按办事地（北京时间）排，交节前后也按北京时间算。' : zone ? `时辰和交节按${cityName(zone)}时间排。` : '时辰按你所在地的钟点排。' /* 第十轮 p09-11、p18-11：电脑上看写「手机所在地」不对 */}
-      <button type="button" className="zl-where" onClick={() => { if (setWhereCn(!cn)) location.reload(); else alert('未能保存，仍用原时区。请检查本机存储设置。'); }}>{cn ? '改按当地钟点 ›' : '在国内办事？改按北京时间 ›'}</button>
+      {set}{cn ? `${ev ? '这件事' : '现在全部'}按办事地（北京时间）排，交节前后也按北京时间算。` : zone ? `时辰和交节按${cityName(zone)}时间排。` : '时辰按你所在地的钟点排。' /* 第十轮 p09-11、p18-11：电脑上看写「手机所在地」不对 */}
+      <button type="button" className="zl-where" onClick={swap}>{cn ? (ev ? '这件事改按当地钟点 ›' : '改回当地钟点 ›') : ev ? '在国内办？这件事按北京时间 ›' : '以后全部按北京时间 ›'}</button>
     </p>
   );
 }
@@ -691,7 +706,7 @@ export const urgentRank = {
 };
 
 /** 通用那句去掉「考试」（考试页已先说照常去考，回归 rg2 N2）：「理发、考试这天不宜」→「理发这天不宜」，只剩考试的整段去掉。 */
-export const noKao = (t: string) => t.replace(/、考试|考试、/g, '').replace(/；?考试(?:(?:这天)?也?不宜|白天没有能用的时辰)[^；。]*/g, '');
+export const noKao = (t: string) => t.replace(/、考试|考试、/g, '').replace(/；?考试(?:(?:这天)?也?不宜|照常去|白天没有能用的时辰)[^；。]*/g, '');
 /** 「怎么比出来的」只说和这件事有关的几句（2026-12-18：原来 117 件事一字不差同一大段，理发页也讲孕妇安床、出行搬家逢往亡）。 */
 const WG_TAIL = /出行、搬家碰上古书说忌出远门、忌搬家的日子（往亡、气往亡）或忌远行回家、搬家的日子（归忌），嫁娶碰上往亡、气往亡的，已直接降一等。$/;
 export const rankRuleFor = (t: string, label: string) => t

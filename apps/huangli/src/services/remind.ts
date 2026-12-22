@@ -8,7 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
 import { notices, type RemindSet } from '../domain/remind';
 import { myDigest } from './digest';
-import { chongFamily, jiaNames, kidDays, leadBirth, loadStore, wifeLead, type Jia } from './jia';
+import { elderName, chongFamily, jiaNames, kidDays, leadBirth, loadStore, wifeLead, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
 import { comingDates } from './picked';
 
@@ -35,10 +35,10 @@ export function useRemind(): RemindSet {
   return r;
 }
 
-/** 家里填了生日的人：[称呼, 公历生日]；自己那位写「你」。 */
+/** 家里填了生日的人：[称呼, 公历生日]；自己那位写「你」；长辈只填农历月日，写成「农历5-20」（第十一轮 r37-1）。 */
 export function familyBirths(j: Jia): [string, string][] {
   const [a, b] = jiaNames(j);
-  return [[a, j.birth ?? ''], ...(j.single ? [] : [[b, j.nvBirth ?? '']]), ...(j.kids ?? []).map((k) => [k.name || '宝宝', k.birth])].filter(([, d]) => !!d) as [string, string][];
+  return [[a, j.birth ?? ''], ...(j.single ? [] : [[b, j.nvBirth ?? '']]), ...(j.kids ?? []).map((k) => [k.name || '宝宝', k.birth]), ...(j.elders ?? []).map((e) => [elderName(e, j.elders!), e.lunar && `农历${e.lunar}`])].filter(([, d]) => !!d) as [string, string][];
 }
 const jiaNow = () => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 这天冲主事的人时，怎么称呼。 */

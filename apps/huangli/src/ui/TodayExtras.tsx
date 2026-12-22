@@ -1,12 +1,12 @@
 /**
- * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、给你的一句（p01-3、p22-9、p39-1）。
+ * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、昨天问的准不准（r39-2）；宿曜页的一句 daySay 也在这里。
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
 import { leftSay } from '../domain/countdown';
-import { leadOfJia, useRemote } from './common';
-import { jiaNames, kidMarks, leadBirth, useJia, type Jia } from '../services/jia';
+import type { askToReview, markAsk } from '../domain/asks';
+import { kidMarks, useJia } from '../services/jia';
 import type { EventId } from '../domain/almanacShared';
 
 const DAY = 86400000;
@@ -67,7 +67,7 @@ export function KidLine({ date, day }: { date: string; day: string }) {
 const SAY: Record<string, [string, [string, EventId][]]> = {
   命: ['放慢一点，照常过就好', []], 胎: ['适合静养，早点休息', []], 业: ['书里两处说法相反，照常过就好', []],
   荣: ['和人打交道比平时顺', [['递交材料', 'shangshu'], ['谈生意', 'qiyue']]],
-  衰: ['适合调养歇息，别往远处跑', []], 危: ['适合和人聊聊，别太奔波', [['聚会请客', 'yanke']]],
+  衰: ['适合调养歇息，别太赶', []], 危: ['适合和人聊聊，别太奔波', [['聚会请客', 'yanke']]],
   坏: ['事情容易卡住，急事也慢慢来', []], 安: ['适合收拾屋子、添置用品', [['搬家', 'banjia'], ['安床', 'anchuang']]],
   成: ['学东西容易入门，适合看看书', [['拜师上课', 'ruxue']]], 友: ['适合和朋友、家人说说话', [['聚会请客', 'yanke']]], 亲: ['适合联系久没见的亲友', [['聚会请客', 'yanke']]],
 };
@@ -76,22 +76,20 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
   const ok = say ? more.filter(([, id]) => good(id)).map(([t]) => t) : [];
   return say && `${say}${ok.length ? `；${ok.join('、')}也合适` : ''}。`;
 }
-/** 按哪一位的生日、怎么称呼：主事的那一位。 */
-const whose = (jia: Jia) => { const n = leadOfJia(jia); return n && n !== '我' ? n : '你'; };
-export function DayLine({ date, good }: { date: string; good: (id: EventId) => boolean }) {
-  const [jia] = useJia();
-  // 第十轮复测 p11-N5：两个人都填了生日的，点一下换另一位的那句
-  const two = !jia.single && !!jia.birth && !!jia.nvBirth;
-  const [swap, setSwap] = useState(false);
-  const lead = leadBirth(jia) ?? '';
-  const birth = two && swap ? (lead === jia.nvBirth ? jia.birth! : jia.nvBirth!) : lead;
-  const nv = two && birth === jia.nvBirth; // 第二位（妻子一方）：宿曜页按 &p=nv 认
-  const ok = ISO.test(birth) && birth <= date;
-  const { data, error } = useRemote<{ key: string; pos: string }>(ok ? `suyao:${birth}:${date}` : null, () => import('../domain/suyao').then((m) => ({ key: birth + date, pos: m.dayFor(m.personOf(birth).xiu, date).pos.name })));
-  const say = ok && data?.key === birth + date ? daySay(data.pos, good) : '';
-  if (!ok || error) return null;
-  const name = (isNv: boolean) => { const n = jiaNames(jia)[isNv ? 1 : 0]; return n && n !== '我' ? n : '你'; };
-  const who = two ? name(nv) : whose(jia);
-  // 没算好前先占一行，免得算好后把下面往下推
-  return <p className="leaf-extra leaf-day-say" aria-hidden={!say || undefined}>{say ? <><a href={`#/tuisuan/suyao?d=${date}${nv ? '&p=nv' : ''}`} aria-label={`给${who}的一句：${say}按${who}的生日，出自《宿曜经》，点开看${who}这一天、这一周`}><b>给{who}的一句</b>{tidy(`${say.replace(/。$/, '').split('；')[0]}。`) /* 首屏只放头半句，一行放得下；整句在读屏和点开的宿曜页 */}<small className="alm-nw"><span className="leaf-day-src">按生日 </span>›</small></a>{two && <button type="button" className="leaf-day-swap" onClick={() => setSwap(!swap)}>看{name(!nv)}的</button>}</> : '\u00a0'}</p>;
+/** 昨天问的那一课准不准（第十一轮 r39-2，domain/asks.ts）：一行，点了就记下；看病、轻生这类不会被记。只读这台设备，不联网。 */
+export function AskBack({ today }: { today: string }) {
+  const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: typeof markAsk } | null>(null);
+  const [done, setDone] = useState<'' | '记下了。' | '好，不再问。'>('');
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today), mark: m.markAsk }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  if (!x?.back) return null;
+  const { ask, when } = x.back;
+  const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
+  return (
+    <div className="today-ask-back" role="status">
+      {done ? <p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p> : <>
+        <p>{tidyUser(`${when}问的「${ask.q}」，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
+        <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
+      </>}
+    </div>
+  );
 }

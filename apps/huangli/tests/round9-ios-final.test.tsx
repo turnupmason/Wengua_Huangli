@@ -75,11 +75,10 @@ describe('说法', () => {
 
 describe('版面', () => {
   const css = src('src/redesign.css');
-  it('今日首屏：改我家跟在段末、宜忌只有一句时并排、没人用的默认四格样式不留', () => {
-    expect(css).toMatch(/\.leaf-chong-top button\.leaf-chong-edit \{ float: none;[^}]*display: inline;[^}]*line-height: 1;/);
-    expect(css).toContain('.app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }');
-    // 第十轮 F1（9796da82）今日页先结论后常看，is-default-set 已没有页面用；第十一轮删掉那几块死样式
-    expect(css).not.toContain('is-default-set');
+  it('今日首屏：改我家紧跟那一句、没有宜的日子「宜」占一整行（第十一轮 r01-13）、默认四格提示靠左', () => {
+    expect(src('src/ui/r10-today.css')).toMatch(/\.leaf-chong-top button:is\(\.leaf-chong-more, \.leaf-chong-edit\) \{[^}]*display: inline/);
+    expect(css).not.toContain('.leaf-yiji:not(:has(ul)):has(> .is-yi .none)');
+    expect(css).not.toContain('.is-default-set'); // 第十一轮：默认四格改成每天同一份常看，这个类没有组件用了，样式一并删（提示一律靠左）
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {
     const css = src('src/dianji.css');

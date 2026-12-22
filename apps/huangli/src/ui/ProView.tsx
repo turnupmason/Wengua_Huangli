@@ -364,7 +364,7 @@ export function keepSheet(c: Commission) {
   const f = c.home ? c.finals[c.finals.length - 1] : undefined;
   if (!f) return;
   const sang = c.type === 'sangshi';
-  keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: i.label.replace(/（.*?）/g, ''), date: i.date, hash: proHash(c.id), ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
+  keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: i.label.replace(/（.*?）/g, ''), date: i.date, hash: proHash(c.id, { kind: 'client', v: f.version }) /* 第十一轮 r11-13：点倒数是想看那天，落到成品单，不落到资料表 */, ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
   if (sang && c.death) keepDates('zuoqi', zuoqi(c.death).map((x) => ({ name: x.label, date: x.date, sang: true, hash: '#/tuisuan/zuoqi' })));
 }
 /** 往下一层：新增一条历史，并在这条记录上记下上一层，浏览器「返回」即回上一层。 */

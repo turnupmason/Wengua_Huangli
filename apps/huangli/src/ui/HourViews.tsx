@@ -28,14 +28,14 @@ const preOff = (h: ZiliaoHour) => jieTag(h) === '交节前，按上月';
 /** chong：冲到我家主事的人的时辰（第八轮 D4，今日页传）：格子标「冲某」、不着绿色，和下面「避开」栏、好时辰一句对上。 */
 /** far：盘上标吉、但出远门要避开的时辰（今日页传，第十轮复测 p07-6：绿框「次吉」，只扫一眼盘的人照样会踩）。 */
 export function HourClock({ hours, caption, now, off, chong, far }: { hours: ZiliaoHour[]; caption: ReactNode; now?: string; off?: Set<string>; chong?: Map<string, string>; far?: Set<string> }) {
-  const farTag = (h: ZiliaoHour) => !!far?.has(h.zhi) && !jieTag(h) && !chong?.has(h.zhi) && /吉/.test(h.verdict);
+  const farTag = (h: ZiliaoHour) => !!far?.has(h.zhi); // 名单在 hourSay farAvoid，一处算
   return (
     <>
       <p className="zl-cap">{tidy(caption)}</p>
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
           <li key={h.zhi} data-lv={h.verdict} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
-            {h.zhi === now && <i className="zl-now">现在</i>}
+            {h.zhi === now && <i className="zl-now">{farTag(h) ? '现在，出门避' : '现在'}</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
             {/* 第十轮复测 p28-N2：十一个格子都套红圈看不出哪个能用；红圈只给跨交节的那一个，其余「交节前」用灰字 */}
             {h.zhi !== now && preOff(h) && <i className="zl-now is-pre is-old" aria-hidden="true">交节前</i>}
@@ -49,6 +49,8 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
             <em>{chong?.has(h.zhi) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : h.verdict}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
+            {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵 */}
+            {h.zhi === now && /凶/.test(h.verdict) && <small className="zl-ok">照常出门</small>}
             {farTag(h) && <span className="sr">（出远门避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>

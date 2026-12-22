@@ -97,7 +97,7 @@ describe('B-03 相合、相冲写明是谁', () => {
 
 describe('A-02 撕页标签服从总评', () => {
   it('诸事不宜的黄道日不挂绿色「吉利」；黑道日仍有宜办的事不说「不太吉利」', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '定', ji: ['诸事不宜'], yi: [] })[0]).toEqual({ text: '诸事不宜（虽是黄道日）', good: null });
+    expect(leafTags({ huangHei: '黄道', jianchu: '定', ji: ['诸事不宜'], yi: [] })[0]).toEqual({ text: '诸事不宜', good: null } /* 第十一轮 r04-8、r36-8：不宜的日子不再写「黄道日」 */);
     expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [], yi: [] })[0].good).toBe(null);
     expect(leafTags({ huangHei: '黑道', jianchu: '定', ji: [], yi: ['搬家入宅'] })[0].good).toBe(null);
     expect(leafTags({ huangHei: '黑道', jianchu: '平' })[0].text).toBe('黑道日：不太吉利');

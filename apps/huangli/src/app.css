@@ -728,7 +728,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* 行内 summary 的点按区伸到上下行，焦点边框应留在文字所在的行内。 */
 .app .leaf-foot-why > summary:focus-visible { outline-offset: -4px; }
 .leaf-chong-top .leaf-taisui { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
-.app .leaf-chong-top button.leaf-chong-edit { min-height: 32px; margin: -6px 0 -6px 6px; font-weight: 400; font-size: var(--fs-sm); }
 @media (max-width: 680px) {
   .today-page .leaf-gz { margin-top: 0; font-size: var(--fs-md); }
   .today-page .leaf-tags { margin-top: 4px; }
@@ -910,10 +909,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump button { padding-inline: 7px; min-width: 44px; font-size: var(--fs-sm); }
 }
 @container (max-width: 327px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump:has(.today-back) { grid-column: 1 / -1; justify-content: center; } }
-/* 冲不冲那一段里夹在句中的链接（「认亲结拜」等）：原来按 44 高的按钮排，把所在那一行撑高、链接后空出一截
-   （ios17 couple 2/6「通用宜里的认亲结拜 对我家…」）；改成和字同高的行内链接，点按区用 ::after 往外扩，各档字号都一样 */
-body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more) { position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font: inherit; line-height: inherit; }
-body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more)::after { content: ''; position: absolute; inset: -8px -4px; }
 /* 「填生日」是独立按钮，保留完整点按区，不让扩展的伪元素盖住下一行的好时辰。 */
 body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margin: 0; padding: 0; font: inherit; }
 /* ---------- 第九轮 修7 U6：界面细节 ---------- */
@@ -949,9 +944,3 @@ body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margi
    结论一行；太岁、胎神另起一行小字；「改我家 ›」跟在最后 */
 .app .leaf-chong-top small.leaf-taisui { display: block; margin: 6px 0 0; line-height: 1.55; }
 .app .leaf-chong-top small.leaf-taisui + small.leaf-taisui { margin-top: 2px; }
-.app .leaf-chong-top button.leaf-chong-edit { margin: 2px 0 -6px; padding-inline: 0; }
-/* 第九轮收尾（iOS 真 Safari couple5 12/22：常看满 5 件＋夫妻孕妇，「改我家 ›」独占一行把「宜」第一行压到底栏下 8–13px）：最后一条小字改成行内、「改我家 ›」接在它句末；前面用零高的块状 ::before 断行，仍是每条另起一行 */
-.app .leaf-chong-top small.leaf-taisui:has(+ button.leaf-chong-edit), .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui:last-child { display: inline; margin: 0; }
-.app .leaf-chong-top small.leaf-taisui:has(+ button.leaf-chong-edit)::before, .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui:last-child::before { content: ''; display: block; margin-top: 6px; }
-.app .leaf-chong-top small.leaf-taisui + small.leaf-taisui:has(+ button.leaf-chong-edit)::before, .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui + small.leaf-taisui:last-child::before { margin-top: 2px; }
-.app .leaf-chong-top small.leaf-taisui + button.leaf-chong-edit { margin-block: 0; }

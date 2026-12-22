@@ -114,7 +114,7 @@ describe('今日页称呼与说法', () => {
     expect(clockSay(['丑', '寅', '卯', '辰', '巳', '午'])).toEqual(['丑时、寅时、卯时（1–7 点，凌晨到清早）', '辰时、巳时、午时（7–13 点，早上到中午）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
   });
   it('k22-R5：海外交节当天照常的小事说为什么', () => {
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toMatch(/^理发、洗澡、考试照常（按当地钟点，交节以后的时辰能用）/);
+    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toBe('小事、日常出门照常（按当地钟点，交节以后的时辰能用）；看病照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
     expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' } as never, { okTail: '（按当地钟点，交节以后的时辰能用）' })).toContain('照常（按当地钟点，交节以后的时辰能用）');
   });
   // 合进 r9-fix 时以 RF2 的做法为准（理发点名「天瘟」，看病「灾煞」，分开说）；原断言「《剋择讲义》说这天不宜理发」
@@ -124,13 +124,13 @@ describe('今日页称呼与说法', () => {
     expect(w.titou).toEqual(['天瘟']);
     expect(w.qiuyi).toContain('灾煞');
     const s = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: w }).text;
-    expect(s).toContain('理发逢「天瘟」、看病逢「灾煞」凶日，老书说不宜');
+    expect(s).toContain('理发逢「天瘟」凶日，老书说不宜');
     expect(s).not.toMatch(/理发、看病逢「灾煞」/);
   });
   it('名字以「日」结尾的不接「凶日」，分开说时句尾「凶日」只管同类的前几组', () => {
-    const t = { titou: '凶', muyu: '平', qiuyi: '凶', kaoshi: '平' } as never;
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], qiuyi: ['平日'] } })).toContain('理发逢「天瘟」凶日、看病逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], qiuyi: ['平日'] } })).toContain('理发逢「收日」、看病逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { qiuyi: ['平日'] } })).toContain('看病逢「平日」，老书说不宜');
+    const t = { titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' } as never; // 第十一轮 D-0039：看病不再说不宜，换洗澡验
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], muyu: ['平日'] } })).toContain('理发逢「天瘟」凶日、洗澡逢「平日」，老书说不宜');
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], muyu: ['平日'] } })).toContain('理发逢「收日」、洗澡逢「平日」，老书说不宜');
+    expect(smallSay(t, { yang: true, smallWhy: { muyu: ['平日'] } })).toContain('洗澡逢「平日」，老书说不宜');
   });
 });

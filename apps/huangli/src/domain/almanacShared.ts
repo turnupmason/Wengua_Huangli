@@ -326,8 +326,24 @@ let zoneOverride: { zone: string | undefined } | null = null;
 export const setZoneOverride = (z: { zone: string | undefined } | null) => { zoneOverride = z; };
 /** 委托记的办事地 → 时区（cn 北京、local 手机所在地不设、其余照时区名）。 */
 export const zoneOfWhere = (w: string) => (w === 'cn' ? 'Asia/Shanghai' : w === 'local' || !validZone(w) ? undefined : w);
-export function chosenZone(): string | undefined {
+/**
+ * 只给某件事选的办事地（第十一轮 r12-3：在婚嫁那天改按北京时间，今日页、小六壬全跟着变）：{ 事项: 'cn' | 'local' }，存在本机。
+ * 选日子看这件事时生效；今日页常看、倒数、日历取这件事的等级时也照它（services/api.ts zoneOfEvent）。
+ */
+const EVENT_WHERE = 'huangli.where.event.v1';
+const eventWheres = (): Record<string, unknown> => { try { const x: unknown = JSON.parse(localStorage.getItem(EVENT_WHERE) ?? '{}'); return x && typeof x === 'object' ? x as Record<string, unknown> : {}; } catch { return {}; } };
+export const eventWhere = (e: string): 'cn' | 'local' | undefined => { const v = e ? eventWheres()[e] : undefined; return v === 'cn' || v === 'local' ? v : undefined; };
+/** v 为 null：不单选，跟着全部走。存不了返回 false。 */
+export function setEventWhere(events: string[], v: 'cn' | 'local' | null): boolean {
+  try { localStorage.setItem(EVENT_WHERE, JSON.stringify({ ...eventWheres(), ...Object.fromEntries(events.map((e) => [e, v ?? undefined])) })); return true; } catch { return false; }
+}
+/** 选日子页正看着哪件事（地址里的 e=）；别的页给空。 */
+export const pageEvent = () => (typeof location === 'undefined' ? '' : /^#\/pick\?(?:.*&)?e=(\w+)/.exec(location.hash)?.[1] ?? '');
+/** event：按哪件事的办事地；空字符串＝全部的那个。 */
+export function chosenZone(event = pageEvent()): string | undefined {
   if (zoneOverride) return zoneOverride.zone;
+  const own = eventWhere(event);
+  if (own) return own === 'cn' ? 'Asia/Shanghai' : undefined;
   try {
     if (typeof localStorage === 'undefined') return;
     const raw = localStorage.getItem('huangli.jia.v2'), g = localStorage.getItem('huangli.where');

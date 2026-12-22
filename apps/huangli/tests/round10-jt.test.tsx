@@ -12,6 +12,7 @@ import { setWhereCn, tzOf, whereCn } from '../src/services/api';
 import { zhuFor, type Jia } from '../src/services/jia';
 import { pickArgs } from '../src/services/pickArgs';
 import { verdictOf } from '../src/ui/common';
+import { fullSum } from './leafSum';
 import { TodayView } from '../src/ui/TodayView';
 
 let member = true;
@@ -51,16 +52,17 @@ describe('A-03、A-06、H-03（今日侧）：理发、看病这天不宜的，�
     }
   });
   it('按逐事等级说哪件照常、哪件不宜（规则组 gz2 表：12/13 理发平，洗浴、求医、考试凶；1/30 只有考试凶）', async () => {
-    expect(smallSay(leafOf('2026-12-13').tiers)).toBe('理发照常；洗澡、看病、考试这天不宜；真有病照常看医生');
+    expect(smallSay(leafOf('2026-12-13').tiers)).toBe('理发照常；洗澡这天不宜，不急的改天；看病、考试照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
     // 1.31.0（D-0027 第 1 条）：1/30 是受死日，理发按《剋择讲义》整容剃头表（《鳌头》同说）不能用
-    expect(smallSay(leafOf('2027-01-30').tiers)).toBe('洗澡、看病照常；理发、考试这天不宜，不急的改天');
-    expect(smallSay(leafOf('2026-12-22').tiers)).toBe('小事也都不宜；真有病照常看医生');
+    expect(smallSay(leafOf('2027-01-30').tiers)).toBe('洗澡、看病照常；理发这天不宜，不急的改天；考试照常去');
+    expect(smallSay(leafOf('2026-12-22').tiers)).toBe('理发、洗澡这类小事也都不宜；真有病照常看医生');
     const r = await page('2026-12-13');
     expect(T(r, '.leaf-yiji .is-ji')).not.toContain('理发照常');
-    expect(T(r, '.leaf-sum')).toContain('理发照常'); // 2026-12-17：宜忌说明不再把总评说一遍
-    expect(T(r, '.leaf-sum')).toContain('有病照常看医生');
+    const sum = fullSum(r); // 第十一轮 r01-9：整句点「为什么」看
+    expect(sum).toContain('理发照常'); // 2026-12-17：宜忌说明不再把总评说一遍
+    expect(sum).toContain('看病、考试照常去');
     // 第七轮 J1：月忌不管理发、洗澡、看病，这几件不宜另有原因，分开说
-    expect(T(r, '.leaf-sum')).toMatch(/理发照常；洗澡逢「河魁」、看病逢「大时」「河魁」凶日，老书说不宜（不是月忌）；考试也不宜/ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6：说出逢哪个凶日 */); // 2026-12-17：宜忌说明不再把总评说一遍
+    expect(sum).toMatch(/理发照常；洗澡逢「河魁」凶日，老书说不宜（不是月忌），不急的改天；看病、考试照常去/ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6：说出逢哪个凶日 */); // 2026-12-17：宜忌说明不再把总评说一遍
     expect(T(r, '.leaf-ji-note')).not.toMatch(/书上这天另把洗头沐浴/);
     r.unmount();
   });
@@ -125,9 +127,10 @@ describe('A-04、新发现 3（rH）：出远门一行', () => {
 });
 
 describe('H-01、H-26', () => {
-  it('H-01：免费版冲不冲一行的会员提示缩成行内一句', async () => {
+  it('H-01：免费版冲不冲一行直接写为什么冲，不挂会员提示（第十一轮 r09-4、r39-3，D-0039：坏消息的原因免费给）', async () => {
     const r = await page('2026-12-22', { free: true, jia: { name: '我们家', birth: '1987-06-12', nvBirth: '1996-08-09', pregnant: true, shan: '子', kids: [{ name: '小宝', birth: '2014-07-01' }] } });
-    expect(T(r, '.leaf-chong-top')).toMatch(/（为什么？会员可看 ›）/);
+    expect(T(r, '.leaf-chong-top')).toMatch(/正冲妻子（属鼠，丙子年碰上庚午日，干支都相冲）/);
+    expect(T(r, '.leaf-chong-top')).not.toMatch(/会员/);
     expect(T(r, '.leaf-chong-top')).not.toMatch(/另算的宜忌和时辰，会员可看/);
   });
   it('H-26：有满月前后的宝宝，「宝宝满月」是这一排第一个', async () => {

@@ -41,7 +41,7 @@ describe('D2 冲人一句', () => {
 
 describe('D3 小事原因、月忌、交节', () => {
   it('非月忌的日子小事全不宜，说出是哪条（k10-T1、x12-T4：12/19 月刑、天罡）', () => {
-    expect(smallSay({ titou: '大凶', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { smallWhy: { titou: ['月刑', '天罡'], muyu: ['天罡'] } })).toBe('小事也都不宜（逢「月刑」「天罡」凶日）；真有病照常看医生');
+    expect(smallSay({ titou: '大凶', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { smallWhy: { titou: ['月刑', '天罡'], muyu: ['天罡'] } })).toBe('理发、洗澡这类小事也都不宜（逢「月刑」「天罡」凶日）；真有病照常看医生');
   });
   it('月忌：一句说完大事小事，原因放括号，不再「（…，不是月忌）」（x20-T2、z12-T4、ios17-3）', () => {
     const tiers = { titou: '凶', muyu: '大凶', qiuyi: '大凶', kaoshi: '大凶', banjia: '凶', kaiye: '凶', qiyue: '凶', chuxing: '凶' } as const;

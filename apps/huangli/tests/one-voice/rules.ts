@@ -27,7 +27,9 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
   { id: '照常×凶', say: '一句话里又说「照常去」又说「凶、不宜」', group: 'C（出行）、P/Q（选日子）', samples: ['p04-N4', 'r10-3', 'r16-6', 'r22-1', 'r32-6'],
     test: (p) => {
       // 「不讲究的照常办」不是叫人都照常；「尾牙……照常办。吉利的一天；洗澡、考试这天不宜」点名不宜的是别的几件：只去掉这两样再看
-      const same = (x: string) => x.replace(/不讲究的照常办/g, '').replace(/([^；。，]+)这天不宜/g, (m, who: string) => (who.split('、').some((w) => x.split('照常')[0].includes(w)) ? m : ''));
+      const same = (x: string) => x.replace(/不讲究的照常办/g, '').replace(/([^；。，]+)这天不宜/g, (m, who: string) => (who.split('、').some((w) => x.split('照常')[0].includes(w)) ? m : ''))
+        // 总评「洗澡这天不宜；看病、考试照常去」说的是两件事：理发、洗澡自己没被说「照常去」的，那半句不算
+        .replace(/[^；。]*(理发|洗澡)[^；。]*(不宜|凶日)[^；。]*[；。]?/g, (m) => (/(理发|洗澡)[^；。]*照常(去|办)/.test(x) ? m : ''));
       const l = p.lines.find((x) => /照常(去|走|签|考|开|办|搬)/.test(same(x)) && /凶|不宜[，；。]|，不宜/.test(same(x)) && !/还能挑日子的看这里|上香|拜神/.test(x) && x.length < 90);
       if (l) return [{ at: p.where, a: ['同一句', cut(l)], b: ['D-0039', '日子改不了的，第一句只说怎么办；等级另起一行写「还能挑日子的看这里」'] }];
       // 框里说照常去，下面卡片又说「不宜」
@@ -93,7 +95,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
   { id: '七部×八部', say: '一处说七部古书，一处说八部', group: 'W', samples: ['r27-12', 'r33-7'],
     test: (p) => both(p, /七部(择日)?古书/, /八部/, true).concat(both(p, /七部(择日)?古书/, /部古书/, true)).slice(0, 1) },
   { id: '不算吉日×好彩头', say: '论日：「不算吉日」又「图个好彩头」', group: 'C', samples: ['r09-10'], on: ['riqi'],
-    test: (p) => both(p, /^不算吉日|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
+    test: (p) => both(p, /^不算吉日|别的大事另挑日子|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
   { id: '洗澡不宜×宜沐浴', say: '论日：顶上「洗澡不宜」，下面「宜沐浴」', group: 'C', samples: ['r27-7'], on: ['riqi'],
     test: (p) => both(p, /洗澡.{0,8}不宜/, /^宜.*沐浴/) },
   { id: '忌5件×凶43件', say: '忌栏只列几件，「其余」里却有几十件凶，没说为什么不列', group: 'T', samples: ['r27-8'], on: ['today'],

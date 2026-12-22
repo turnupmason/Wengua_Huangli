@@ -11,6 +11,7 @@ import { apiBase, tzName } from '../services/api';
 import { kidDays, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useComing, type Coming } from '../services/picked';
+import { PickChanges } from './PickedDays';
 import { myDigest } from '../services/digest';
 import { permission, planned, saveRemind, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
@@ -20,9 +21,11 @@ import { copyWords } from './dianji/toolShare';
 import { tidy } from './tidy';
 import './remind.css';
 
+/** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
+const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
 const FamilyDays = lazy(() => import('./FamilyDays').then((m) => ({ default: m.FamilyDays })));
-
-const short = (d: string) => dateLabel(d).replace(/^\d{4}年/, '');
+/** 自己定了日子的放最上面（第十一轮 r07-8、r10-8），其次家里的日子；没定过的，家里的日子先。 */
+const FAMILY = <Suspense fallback={null}><FamilyDays /></Suspense>;
 
 export function RemindView() {
   const today = nowClock().day;
@@ -38,7 +41,7 @@ export function RemindView() {
   return (
     <div className="remind-page">
       <h1>{hasNativeBridge() ? '提醒与小组件' : '提醒'}</h1>
-      <Suspense fallback={null}><FamilyDays /></Suspense>
+      <PickChanges />
       {hasNativeBridge()
         ? <AppRemind picks={picks} kids={kids.length > 0} shen={shen} />
         : <WebRemind jia={jia} picks={picks} shen={shen} />}
@@ -84,14 +87,17 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
     if (on) { setPerm(await permission(true)); saveRemind(JSON.parse(localStorage.getItem('huangli.remind.v1') ?? '{}')); /* 刚允许通知，再排一次 */ }
   };
   const any = Object.keys(r).length > 0;
+  const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
+    <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。')}</p>
+    <Picks xs={picks} />
+  </Row>;
   return (
     <>
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy('手机没允许通知，现在一条都发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>}
-      <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
-        <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。')}</p>
-        <Picks xs={picks} />
-      </Row>
+      {picks.length > 0 && mine}
+      {FAMILY}
+      {!picks.length && mine}
       <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
         <p className="remind-note">{tidy('上面记的生日、忌日、纪念日，提前几天和当天早上各说一次。')}</p>
       </Row>
@@ -144,13 +150,16 @@ function WebRemind({ jia, picks, shen }: { jia: Jia; picks: Coming[]; shen: stri
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制，请长按上面的地址自己复制。'); box.current?.select(); };
+  const mine = <section className="remind-card">
+    <h2>定好的日子</h2>
+    <Picks xs={picks} />
+    {picks.length > 0 && <CalendarButton name="定好的日子" days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
+  </section>;
   return (
     <>
-      <section className="remind-card">
-        <h2>定好的日子</h2>
-        <Picks xs={picks} />
-        {picks.length > 0 && <CalendarButton name="定好的日子" days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
-      </section>
+      {picks.length > 0 && mine}
+      {FAMILY}
+      {!picks.length && mine}
       <section className="remind-card">
         <h2>订到手机日历里</h2>
         <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>
@@ -174,6 +183,7 @@ function WebRemind({ jia, picks, shen }: { jia: Jia; picks: Coming[]; shen: stri
               <p role="status">{tidy(msg)}</p>
             </details>
             <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要到时响一下的，把它关掉。')}</p>
+            <p className="remind-note">{tidy('Google 日历的提醒要自己开：在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}
       </section>

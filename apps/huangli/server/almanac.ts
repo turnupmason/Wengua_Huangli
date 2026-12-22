@@ -146,6 +146,8 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const jiOf = (z: { tier: ZongTier; no: string[] }) => z.tier === '大凶' || (z.tier === '凶' && z.no.length >= 2);
   const ji = [...t.warnings.map((w) => w.name), ...(buyi ? ['诸事不宜', ...zs.filter((r) => r.id === 'qifu' && jiOf(r.zonghe)).map((r) => r.label)] : zs.filter((r) => jiOf(r.zonghe)).map((r) => r.label))];
   if (f.zhi === '亥') ji.push('嫁娶');
+  // 第十一轮（宜乘船×忌出行）：忌栏已说不宜出远门的日子，宜栏不列「乘船出行」（如 2027-01-24）；等级不变，选日子单查乘船照旧
+  if (ji.includes('出行远行') && yi.includes('乘船出行')) yi.splice(yi.indexOf('乘船出行'), 1);
   return {
     date,
     ganzhi: f.ganzhi,
