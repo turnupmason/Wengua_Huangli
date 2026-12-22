@@ -6,7 +6,18 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f5ec" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171f1d" />
     <title>问卦•黄历</title>
-    <meta name="description" content="按要办的事选日子，查看每个候选日的传统依据。" />
+    <meta name="description" content="今天宜什么、忌什么；搬家、结婚、开业哪天好、几点合适，每一天都说清为什么。" />
+    <!-- 链接发到微信、iMessage 等显示的封面（第十轮 p38-3、p33-8）：和介绍页同一张图；抓取程序不看 # 后面，封面不分哪一天 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="问卦•黄历" />
+    <meta property="og:title" content="问卦•黄历：今天宜什么，哪天办事好" />
+    <meta property="og:description" content="点开看这一天的宜忌和好时辰；搬家、结婚、开业，挑个好日子。" />
+    <meta property="og:url" content="https://wengualabs.com/huangli/app/" />
+    <meta property="og:image" content="https://wengualabs.com/huangli/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -82,7 +93,51 @@
         .boot-leaf { background: #232e29; border-color: rgba(198, 177, 139, 0.14); }
         .boot-main p { color: rgba(236, 230, 214, 0.82); }
       }
+      html[data-theme='dark'] .app { color-scheme: dark; }
+      html[data-theme='light'] .app { color-scheme: light; }
     </style>
+    <script data-theme-switch>
+      // 深浅色（第十轮 p32-7）：和官网同一个本机记录（wengua.web.theme），官网选了深色，打开这里也是深色；没选过跟随系统。
+      // 全站深色样式都写在 prefers-color-scheme 里，这里只把这个条件改成恒真、恒假，样式不另写一份。
+      // 0.01px、0.02px 是认得回来的记号（深、浅）。iPhone App 的状态栏跟着系统走，不在这里改。
+      (function () {
+        var Q = /\(prefers-color-scheme:\s*(dark|light)\)|\((?:min|max)-width:\s*0?\.0([12])px\)/g;
+        var root = document.documentElement, mode = '';
+        function read() {
+          if (location.protocol === 'capacitor:') return '';
+          try { var t = localStorage.getItem('wengua.web.theme'); return t === 'dark' || t === 'light' ? t : ''; } catch (e) { return ''; }
+        }
+        function walk(rules) {
+          for (var i = 0; i < rules.length; i++) {
+            var r = rules[i];
+            if (r.media) {
+              var was = r.media.mediaText, now = was.replace(Q, function (_, k, n) {
+                k = k || (n === '1' ? 'dark' : 'light');
+                return mode ? '(' + (k === mode ? 'min' : 'max') + '-width: 0.0' + (k === 'dark' ? 1 : 2) + 'px)' : '(prefers-color-scheme: ' + k + ')';
+              });
+              if (now !== was) r.media.mediaText = now;
+            }
+            if (r.cssRules) walk(r.cssRules);
+          }
+        }
+        function apply() {
+          if (mode) root.dataset.theme = mode; else delete root.dataset.theme;
+          for (var i = 0; i < document.styleSheets.length; i++) try { walk(document.styleSheets[i].cssRules); } catch (e) { /* 别处的样式表读不到 */ }
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m, i) {
+            var k = i ? 'dark' : 'light';
+            m.media = mode ? (k === mode ? 'all' : 'not all') : '(prefers-color-scheme: ' + k + ')';
+          });
+        }
+        function change() { var m = read(); if (m !== mode) { mode = m; apply(); } }
+        change();
+        // 后到的样式表（分页的样式按需加载）
+        addEventListener('load', function (e) { if (mode && e.target.tagName === 'LINK') apply(); }, true);
+        addEventListener('DOMContentLoaded', function () { if (mode) apply(); });
+        new MutationObserver(function (list) { if (mode && list.some(function (x) { return [].some.call(x.addedNodes, function (n) { return n.tagName === 'STYLE'; }); })) apply(); }).observe(document.head, { childList: true });
+        addEventListener('storage', change);
+        addEventListener('huangli:theme', change);
+      })();
+    </script>
   </head>
   <body>
     <div id="root">

@@ -53,14 +53,14 @@ describe('C2-01、C2-21：定稿前核对', () => {
   });
   it('C2-21：冲家里人、合伙人按日子合成一条', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map((w) => w.replace(/^(?:家里的)?(.+?)（属(.)）$/, '属$2的$1')).join('、')}，留意即可`"); // 第八轮 K13-2；第九轮 J5：不两个括号连着
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map(shuOf).join('、')}，留意即可`"); // 第十轮 v12-T6：同一换法收成 shuOf； 第八轮 K13-2；第九轮 J5：不两个括号连着
     expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
   });
 });
 
 describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
   it('C2-04：家用版不用择日师口气', () => expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天'));
-  it('C2-06：家用版「单子写给谁」带原来的叫法', () => expect(src('ui/ProView.tsx')).toContain('单子写给谁（即「客户称呼」，选填）'));
+  it('C2-06：家用版写「写给谁」（第十轮 p11-14、p30-9：不再带「客户称呼」这类行话）', () => expect(src('ui/ProView.tsx')).toContain('写给谁（选填）'));
   it('C2-07：「这天 7–21 点没有好时辰」数字前空一格', () => expect(src('ui/ProView.tsx')).toContain('`这天 ${windowText(win)}没有好时辰`'));
   it('C2-35：用事勾选框、各下拉有 aria-label', () => {
     const s = src('ui/ProView.tsx');

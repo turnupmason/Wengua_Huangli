@@ -154,7 +154,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
 /** 旧委托的「开业日课」（type kaiye，D-0023 第 20 点前建的）：按合成后的开业开店日课看（项目编号都在里面，旧委托、旧导出文件照样打开）。 */
 export const KE_TYPES: Record<KeTypeId, KeTypeDef> = { ...KE_BASE, kaiye: { ...KE_BASE.kaidian, id: 'kaiye' } };
 /** 新建日课的入口（不含旧的开业日课）。 */
-export const NEW_TYPES = (Object.keys(KE_TYPES) as KeTypeId[]).filter((t) => t !== 'kaiye');
+export const NEW_TYPES = (Object.keys(KE_TYPES) as KeTypeId[]).filter((t) => t !== 'kaiye').sort((a, b) => Number(a === 'sangshi') - Number(b === 'sangshi')); // 第十轮 p17-11、p19-7：丧事放最后，不夹在喜事中间
 
 export interface ItemChoice {
   /** 选定日期（YYYY-MM-DD）。 */

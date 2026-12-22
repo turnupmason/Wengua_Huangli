@@ -489,7 +489,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       const r = await today('2026-12-14', { jia, free });
       const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(T(r, '.leaf-sum'))![1];
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(冲|宜|按)你/g, '$1我')); // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮 D8（F22 C）：分享人口吻「冲我，没有特别宜我办的事」
+      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(冲|宜|按)你/g, '$1我').replace(/看病|求医/.test(sum) ? '' : '；真有病照常看医生', '')); // 第十轮 p33-11：没点名看病的，分享不接「真有病照常看医生」 // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮 D8（F22 C）：分享人口吻「冲我，没有特别宜我办的事」
       if (/^(今天|这天)(正)?冲你/.test(T(r, '.leaf-chong-top'))) expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.textContent ?? '');

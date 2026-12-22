@@ -46,7 +46,7 @@ const PERKS = [
   '典籍全文、全文检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课委托资料可以先填好，已定稿的单子照常能打印；推算每项可免费试 1 次（解梦每天 1 次）。';
+const FREE_NOTE = '免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课单的资料可以先填好，已定稿的单子照常能打印；选日子里点任意一天，看这天行不行（会员一次看整月，还有好时辰和理由）；推算每项可免费试 1 次（解梦每天 1 次）。';
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备
@@ -73,8 +73,10 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
         <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} />
       ) : (
         <>
+          {/* 第十轮 p10-5、p13-6、p04-9、p30-7：先说能先试、不收钱和价钱，接着就是登录按钮；会员有什么、付款细则放下面，一句不少 */}
           {reason === 'join' && <Pitch />}
           <SignIn />
+          {reason === 'join' && <PitchMore />}
         </>
       )}
     </>
@@ -93,11 +95,24 @@ function Pitch() {
   const requested = requestedProduct();
   return (
     <div className="acct-pitch">
-      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+      <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
       <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
-      {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{tidy(APPROX_NOTE)}</p>}
-      <p className="acct-muted">{tidy(TRIAL_NOTE)}</p>
-      <p className="acct-muted">{tidy(PAY_NOTE)}</p>
+      <p className="acct-muted">{tidy('先登录，再选年度或月度确认开通，只登录不会扣款；每个账号限试一次。')}</p>
+    </div>
+  );
+}
+/** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
+const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
+/** 会员有什么、付款细则：放在登录按钮下面。 */
+function PitchMore() {
+  return (
+    <div className="acct-more">
+      <p className="acct-more-h">会员有什么</p>
+      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+      <p className="acct-fine">{tidy(FREE_NOTE)}</p>
+      <p className="acct-fine">{tidy(TRIAL_NOTE)}</p>
+      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
+      <p className="acct-fine">{tidy(PAY_NOTE)}</p>
       <Refund />
     </div>
   );
@@ -322,6 +337,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [offers, setOffers] = useState<Offers | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // 第十轮：刚登录完从头看起，先看到套餐按钮（原来停在填验证码时滚到的位置）
+  useEffect(() => { const body = document.querySelector('.acct-body'); if (body) body.scrollTop = 0; }, [user.id]);
   const needsOffers = state === 'free' && !checkout.pending && !!store.offers;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [manageable, setManageable] = useState(false);
@@ -420,7 +437,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
       {state === 'free' && !checkout.pending && (
         <>
-          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+          {/* 第十轮：商店确认这个账号能试用时，先大字说；套餐按钮在上，会员有什么、付款细则在下 */}
+          {(['huangli.member.yearly', 'huangli.member.monthly'] as const).every((id) => trial(id) > 0) && <TrialHead days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} />}
           <div className="acct-plans">
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
@@ -437,12 +455,13 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             })}
           </div>
           {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
-          {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
           {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? '订阅按所选周期自动续费，可在订阅管理页取消。' : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。有免费试用时，试用结束后开始扣款。${isNative() ? '随时可在 iPhone「设置」› Apple 账户 ›「订阅」里取消。付款由 App Store 处理。' : '随时可在「管理订阅」里取消。付款由 Stripe 处理，我们看不到你的卡号。'}`)}</p>}
-          <p className="acct-muted">{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
-          {!isNative() && <p className="acct-muted">{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
-          <p className="acct-muted">{tidy(FREE_NOTE)}</p>
+          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+          <p className="acct-fine">{tidy(FREE_NOTE)}</p>
+          {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
+          <p className="acct-fine">{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+          {!isNative() && <p className="acct-fine">{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
         </>
       )}
 

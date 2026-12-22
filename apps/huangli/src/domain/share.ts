@@ -3,7 +3,7 @@
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, oneVoice } from './plain';
-import { say } from './say';
+import { dropSaid, say } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
 import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, HEED_CODE, XPH_CODE, noDownSay, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
@@ -581,8 +581,11 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const tzLine = tzDiffSay(tierOf(o.judged), o.judged.tzDiff, '分享人');
   // 第九轮 S3（x20-T1）：丧事给长辈看，理由只留几部书怎么说和升降一句
   const zang0 = o.grave || (!!o.ev && ZANG_EV.has(o.ev));
-  const why = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3)];
-  const items = heedItems(o.judged, why, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam });
+  const why0 = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3)];
+  const items = heedItems(o.judged, why0, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam })
+    // 第十轮 p19-11：「当天有几种生年、岁数的亲属要回避」没说是哪几种，看了只会不安；分享不带（日课单、详情照说）。「并列两说」是底本考据，分享也不带
+    .filter((x) => !/当天有几种生年|并列两说/.test(x.text));
+  const why = why0.map((w) => onlyHeed(w, items));
   // 第六轮 C-10：下拉选的新人生肖冲到的时辰也不进分享
   const ban = new Set([...bannedHours(o.judged.cautions), ...(o.ban ?? [])]);
   // fix14 K14（x19）：满月酒、宴客不择时，分享也带详情页同一行开席说法（以前整行不带，家族群最关心几点）
@@ -620,6 +623,16 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
     taishen: o.taishen ? `胎神：${o.taishen.replace(/家里没有孕妇不用管。?/, '').replace(/[。；，\s]+$/, '')}（家有孕妇留意）` : '',
   };
 }
+/**
+ * 第十轮 p12-6：详情「不利」里只列真压低这天的（妨夫月），「三杀」放「留意」；分享的升降一句原来又说一遍「老通书说这天逢「本命三杀」」，两处理由对不上。
+ * 升降一句里还有别的理由、而这几个名目「要留意」已说的，不再说（和详情同一条规则 say.ts dropSaid）。
+ */
+export const onlyHeed = (line: string, items: { text: string }[]) =>
+  line.replace(/；(老通书说这天逢(?:「[^」]+」)+)(?:，稍有不利)?(?=[，；])/g, (all, t: string) => {
+    const who = [...new Set(t.match(/新郎|新娘/g) ?? [])]; // 说的得是同一个人
+    const it = { text: t.replace(/(?:新郎|新娘)本命/g, '本命') };
+    return dropSaid([it, ...items.filter((x) => who.every((w) => x.text.includes(w)))]).includes(it) ? all : '';
+  });
 /** 丧事分享里不说的一条（带书名、神煞名目，第八轮二 share#9）。 */
 export const zangTerm = (t: string) => ZANG_TERM.test(t) || /《/.test(t);
 const ZANG_TERM = /勾绞|土禁|八座冰消|病符|铅弹子|重丧|重复日|天贼|魁罡|河魁|天罡|阴错|阳错|天兵|暗建|五黄|日流太岁|坐向专忌|卷[一二三四五六七八九十]/;
