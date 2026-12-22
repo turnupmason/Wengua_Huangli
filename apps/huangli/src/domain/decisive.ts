@@ -1,0 +1,89 @@
+/**
+ * 「到底是哪一条」（第十轮 F2-4：p07-1、p02-4、p12-5）：数了几部书说可以，等级却是凶、平，用户看不出是谁压低的。
+ * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
+ */
+import { compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './almanacShared';
+import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
+import { wgSay } from './rank';
+import { bannedHours, bestHours, chongBan, hourWindow, usableWindow } from './hourSay';
+import type { EventId } from './almanacShared';
+
+/** 出行、搬家逢往亡、归忌降了一等的那一句（第六轮 F-53；原在 PickView）。 */
+export const wgFirst = (j: Pick<AlmanacJudgedData, 'cautions' | 'zonghe' | 'level' | 'ji'>) => {
+  if (!j.zonghe?.why.some((w) => /^(往亡|气往亡|归忌)\S*日（/.test(w))) return undefined;
+  const c = wgSay(j.cautions.filter((x) => /^(往亡|气往亡|归忌)日：/.test(x) && !/《剋择讲义》列为嫁娶忌/.test(x)))[0];
+  // 第二次回归 F 新 2：已经是凶、降不下去的，不说「已降一等」（和「为什么」「不再往下降」同一说法）
+  return c ? noDownFix(j)(c.replace(/^这天是/, '逢')) : undefined;
+};
+
+type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean };
+const strip = (x: string) =>
+  x.replace(/，?(降|升)一等成「[^」]+」$|，所以最多只算「[^」]+」$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '').replace(/，古书说稍有不利|，稍有不利|（小有不利）/g, '');
+const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
+/** 第十轮 p12-8：「这个月（节气月四月）」写成「立夏到芒种这一段」，免得和公历、农历的四月混在一起。 */
+export const monthSpan = (t: string) => t.replace(/这个月（节气月(正|十[一二]?|[二三四五六七八九])月）/g, (_m, k: string) => `${SPAN[k]}这一段`);
+/** p12-4：第一句不出「妨夫月」这类名目（依据里照写）。 */
+const softMonth = (t: string) => monthSpan(t).replace(/（按[^（）]*行嫁月表[^（）]*）/, '，这是老讲究，不讲究的照常办');
+const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
+
+/** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
+export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
+  const z = j.zonghe;
+  if (!z || ['上吉', '次吉'].includes(tierOf(j))) return '';
+  const t = tierTrace(j, o);
+  if (!t.exact) return '';
+  const downs = t.steps.filter((x) => /，降一等成「|，所以最多只算「/.test(x)).map(strip);
+  const ups = t.steps.filter((x) => /，升一等成「/.test(x)).map(strip);
+  const [y, n] = [z.yes.length, z.no.length];
+  if (!downs.length) {
+    // 只按几部书定的「平」：3 比 1 本来过半，差在有书说不宜
+    if (t.final !== '平' || !n || ups.length) return '';
+    const books = [...new Set(z.no.map((b) => slotBook(z, b)))].join('');
+    return `${y > n ? `${words(y)}部书说可以，但` : ''}${books === '《玉匣记》' ? '《玉匣记》的吉日名单里没有这天' : `${books}说不宜`}，所以只算「平」`;
+  }
+  // 说「这天」时由调用处接「不宜办：」「可考虑：」
+  const wg = wgFirst(j);
+  const why = [...downs.filter((x) => !(wg && /^逢/.test(x) && /往亡|归忌/.test(x))), ...(wg ? [wg] : [])].map((x) => x.replace(/，所以差一些|，已?降一等(?=；|$)/, '').replace(/^这天逢/, '逢'));
+  const uniq = why.filter((x, i) => why.indexOf(x) === i);
+  const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
+  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看本来是「${t.base}」，${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
+}
+
+/** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */
+export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
+  const z = j.zonghe;
+  if (!z) return '';
+  const p = plainZonghe(z);
+  const good = [z.xz?.good[0] ? plainXz(z.xz.good[0], o.single, o.grave, o.owners) : '', ...p.good].find((x) => x && !/^排序参考/.test(x)) ?? '';
+  const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
+  const short = (x: string) => x.replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
+  return softMonth([good && `好在${short(good)}`, no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
+}
+
+/** 一天只说一条最要紧的（几天比一比用）。 */
+export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
+  const lead = leadReason(j, o);
+  if (lead) return lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
+  const z = j.zonghe;
+  if (!z) return '';
+  if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
+  // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条；同一个忌不说第二遍
+  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], j.ji.filter((x) => !x.includes('不在《')).map(plainYxj)[0]].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
+}
+/**
+ * 这件事这天哪些时辰不推荐、按哪一段挑（原在 DayDetail，第十轮挪出来给「我只有这几天能办」同用，钟点只从一处算）。
+ * ban：古书点名勿取的、冲新人的（pair）、和新人相刑相破相害的（xph）。
+ */
+export function hourPlan<T extends Parameters<typeof bestHours>[0][number]>(ev: EventId | undefined, cautions: string[] | undefined, hours: T[] | null | undefined, couple?: { bride?: string; groom?: string } | null, win0 = hourWindow(ev ?? '')) {
+  // 第六轮 C-10、u5：选了新人生肖（只选一方也算），冲到的时辰不进推荐、不进分享
+  const pair = couple && ev && (ev === 'jiaqu' || ev === 'dinghun') ? chongBan([couple.bride, couple.groom]) : new Set<string>();
+  // D-0035 F19：婚嫁时辰和新郎、新娘相刑、相破、相害的不进推荐
+  const hit = (h: { notes?: string[]; bad?: string[] }) => !!h.notes?.some((n) => /^刑破害注意：\S时与新(娘|郎)(相刑|相破|相害)/.test(n)) || !!h.bad?.some((b) => /^你家：\S时与新(娘|郎)的生肖相害/.test(b));
+  const xph = new Set(ev === 'jiaqu' && hours ? hours.filter(hit).map((h) => h.zhi) : []);
+  const ban = new Set([...bannedHours(cautions), ...pair, ...xph]);
+  // 签约推荐的 9–19 点里没有好时辰的，改按能用的 7–19 点挑（和服务器同一窗口）
+  const win = ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0;
+  return { ban, pair, xph, win };
+}
+/** 圈出来的几天排先后（凶的也列）：先比等级，再照选日子同一套同级先后。 */
+export const orderMine = <T extends AlmanacJudgedData>(ds: T[]): T[] => [...ds].sort((a, b) => compareZonghe(a, b) || (a.date < b.date ? -1 : 1));

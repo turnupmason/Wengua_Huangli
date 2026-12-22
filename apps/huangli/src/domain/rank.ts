@@ -5,7 +5,7 @@
  */
 import { LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
-import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierOneLine, tierTrace, tierWhy } from './plain';
+import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 第八轮 X5-3（z5）：说到的书只有一部（下面「每部书怎么说」写「1 部说可以」）时，不说「古书都说可以」，说「只有《某书》说到，说可以」（同日课单）。 */
 export const oneBook = (z: Pick<AlmanacJudgedData['zonghe'] & object, 'yes' | 'no' | 'slot'> | undefined, t: string) =>
@@ -79,11 +79,15 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
   const plainGood = p.good.filter((x) => /^这天是黄道日$/.test(x));
   const plainSteps0 = steps.map((x) => x.replace(/(旧书讲究说这天不宜)（[^（）]*(?:（[^（）]*）[^（）]*)*）/, '$1'));
   const mixed = plainSteps0.some((x) => /，所以升了一等$/.test(x)) && plainSteps0.some((x) => /，所以降了一等$/.test(x));
-  let downs = 0;
-  // 第八轮 T4.3（z3-T1）：升降三步以上又有升有降的（竖造 6/3「降、升、降、降」），不再逐条报升降，合成一句：本是什么、好的、不好的（结果就是卡头的等级，不再说）
-  if (mixed && plainSteps0.length >= 3) return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, tierOneLine(d, opts, plainSteps0).replace(/；最后是「[^」]+」$/, '')].join('；')}。`;
-  const plainSteps = mixed ? plainSteps0.map((x) => { const m = /^(.*)，所以(升|降)了一等$/.exec(x); if (!m) return x; const tag = m[2] === '升' ? '升一等' : downs++ ? '又降一等' : '降一等'; return `${tag}：${m[1]}`; }) : plainSteps0;
-  return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps].join('；')}。`;
+  // 第十轮 z7-N1、z7-T3：有升有降的只说一句结论（抵不抵得过），逐条加减放在这天的「为什么是」里
+  if (mixed) {
+    const of = (w: string) => plainSteps0.filter((x) => x.endsWith(`，所以${w}了一等`)).map((x) => x.replace(/，所以[升降]了一等$/, '').replace(/^这天(?=和|是)/, ''));
+    const [up, dn] = [of('升'), of('降')];
+    const base = tierTrace(d, opts).base;
+    const held = !base || TIERS.indexOf(tierOf(d)) <= TIERS.indexOf(base as (typeof TIERS)[number]);
+    return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, held ? `好在${up[0]}，抵得过这天的小不利` : `虽然${up[0]}，但${dn.join('；')}`].join('；')}。`;
+  }
+  return `「${d.zonghe.tier}」：${[oneBook(d.zonghe, plainLead(d.zonghe, d.zonghe.tier)), ...plainGood, ...plainSteps0].join('；')}。`;
 }
 /** 交节当天能用的时辰只剩交节以后一两个、或一个都没有（server/almanac.ts jieCaution）：给那一句的开头，如「这天没有能用的时辰」；没有给空（第五轮 F-01）。 */
 /** 第八轮第二轮 pick#17（X3-2）：不是交节日、时段里能用的时辰只剩一两个（服务器 few），列表、最吉卡注一句。 */
@@ -350,7 +354,8 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   // D-0037 Q1、Q2：等级更好、跨档排后了的，卡上说为什么
   const hi = top ? good.filter((d) => jw(d) > jw(top) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(top))) : []; // 回归 rg2 v7-B1：第一张本身是胎神月（1）时，跨下来的日胎神日（2）也要说
   const hiWhy = [...new Set(hi.map((d) => (d.zonghe?.jump?.length ? `正逢${jumpName(d)}（民间一般不办喜事）` : first && preferJump(first, d) ? `碰上胎神在${/灶/.test(lossOf(first, d)) ? '灶' : '床'}（家有孕妇）` : '')).filter(Boolean))];
-  const skipped = hi.length ? `「${tierOf(hi[0])}」的${hi.length > 1 ? '几天都' : `${Number(hi[0].date.slice(5, 7))}月${Number(hi[0].date.slice(8))}日`}${hiWhy.join('、')}，有别的日子时不当最好` : undefined;
+  // 第十轮 z7-T3：一读就懂，只说哪天没排第一、为什么
+  const skipped = hi.length ? `${hi.length > 1 ? `另有几天虽是「${tierOf(hi[0])}」，但都` : `${Number(hi[0].date.slice(5, 7))}月${Number(hi[0].date.slice(8))}日虽是「${tierOf(hi[0])}」，但`}${hiWhy.join('、')}，所以不排第一` : undefined;
   // 第九轮 X7（v7-T4，Q2 推荐 A 的说法）：整月都在胎神月、没有可避的日子，卡上直说
   const allTs = !!first?.notTop && good.length > 0 && good.every((d) => first.of(d) <= 0);
   const lead0 = best.length === 1 && top ? leadWhy(top, good, opts.single ? undefined : opts.owners?.事主, first, opts.owners) : '';

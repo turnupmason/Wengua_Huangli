@@ -15,3 +15,13 @@ export function lunarManyue(birth: string): string {
   const nm = LunarMonth.fromYm(l.getYear(), l.getMonth()).next(1);
   return Lunar.fromYmd(nm.getYear(), nm.getMonth(), Math.min(l.getDay(), nm.getDayCount())).getSolar().toYmd();
 }
+/** 从 from 起半年里的农历初一、十五（第十轮 p20-3：加到手机日历，前一晚提醒）。 */
+export function chuyiShiwu(from: string): { date: string; title: string }[] {
+  const out: { date: string; title: string }[] = [];
+  const [y, m, d] = from.split('-').map(Number);
+  let l = Solar.fromYmd(y, m, d).getLunar();
+  for (let i = 0; i < 183; i++, l = l.next(1)) {
+    if (l.getDay() === 1 || l.getDay() === 15) out.push({ date: l.getSolar().toYmd(), title: `农历${l.getMonthInChinese()}月${l.getDay() === 1 ? '初一' : '十五'}` });
+  }
+  return out;
+}

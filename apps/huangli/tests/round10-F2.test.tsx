@@ -1,6 +1,11 @@
-/** 第十轮 F2：选日子、日详情、搜索（条目见 scratchpad/round10/kit/FIX.md 的 F2）。 */
+/** 第十轮 F2：选日子、日详情、搜索。 */
 import { Lunar, Solar } from 'lunar-javascript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { basisOf, leafOf, monthCells } from '../server/almanac';
+import { TIERS, tierOf } from '../src/domain/almanacShared';
+import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
+import { holidayDefault } from '../src/services/holidayRegion';
+import { nearBest } from '../src/ui/MyDays';
 import { caiFang, searchEvents } from '../src/domain/eventSearch';
 import { taishenDayHit } from '../src/domain/taishen';
 import { dayGz } from '../src/domain/ganzhi';
@@ -50,11 +55,66 @@ describe('胎神 14 天表', () => {
   it('占床与选日子同一口径，地点写法同今日页', () => {
     for (const d of days(60)) {
       const gz = dayGz(d);
-      expect(gz).toBe((Lunar.fromDate(new Date(`${d}T12:00:00`)) as Lunar).getDayInGanZhi());
+      expect(gz).toBe(Lunar.fromDate(new Date(`${d}T12:00:00`)).getDayInGanZhi());
       expect(taishenRoom(d).bed).toBe(taishenDayHit(gz, '安床'));
       const has = (p: string) => (/石/.test(p) ? '石' : p.slice(0, 2));
       const server = taishenPlace((TAISHEN.day as Record<string, { zhan: string }>)[gz].zhan).split('、').map(has);
       expect(taishenRoom(d).place.split('、').map(has).every((p) => server.includes(p))).toBe(true);
     }
+  });
+});
+
+describe('一天为什么是这个等级（decisive）', () => {
+  const evs = ['banjia', 'qiyue', 'kaiye', 'jiaqu', 'anchuang', 'manyue', 'chubin', 'anzang', 'kaoshi', 'chuxing', 'dongtu', 'titai'] as const;
+  const judged = (ev: (typeof evs)[number], n: number) => days(n).map((d) => basisOf(d, ev, ev === 'jiaqu' ? { bride: '子', groom: '戌' } as never : undefined).judged!);
+  it('每件事、每一天都说得出话，不露术语、不留半截标点', () => {
+    for (const ev of evs) for (const j of judged(ev, 40)) {
+      const texts = [leadReason(j), rowWhy(j), dayReason(j)];
+      expect(dayReason(j), `${ev} ${j.date}`).not.toBe('');
+      for (const t of texts) expect(t, `${ev} ${j.date}`).not.toMatch(/undefined|^[，。；：]|。。|，，|降一等|节气月|妨夫月|妨翁|规则集/);
+    }
+  });
+  it('说「只算「凶」」的那天，等级就是凶（只换说法，不另算）', () => {
+    for (const ev of evs) for (const j of judged(ev, 40)) {
+      const m = /只算「([^」]+)」$/.exec(leadReason(j));
+      if (m) expect(m[1], `${ev} ${j.date}`).toBe(tierOf(j));
+    }
+  });
+  it('圈的几天：等级好的在前，同一份数据只排不改', () => {
+    const js = judged('banjia', 40), out = orderMine(js);
+    expect(out).toHaveLength(js.length);
+    for (let i = 1; i < out.length; i++) expect(TIERS.indexOf(tierOf(out[i]))).toBeGreaterThanOrEqual(TIERS.indexOf(tierOf(out[i - 1])));
+  });
+  it('签约：有工作日可挑就不推周末', () => {
+    const js = judged('qiyue', 14).filter((j) => /吉|平/.test(tierOf(j)));
+    const wd = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() % 6 !== 0;
+    if (js.some((j) => wd(j.date))) expect(wd(nearBest(js, wd)!.date)).toBe(true);
+  });
+});
+
+describe('假日默认地区', () => {
+  const at = (tz: string, langs: string[]) => {
+    localStorage.clear();
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: tz } as Intl.ResolvedDateTimeFormatOptions);
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(langs);
+    const r = holidayDefault();
+    vi.restoreAllMocks();
+    return r;
+  };
+  it('先看时区：人在美国用中文手机，标美国假日；选过的照旧', () => {
+    expect(at('America/Los_Angeles', ['zh-CN'])).toBe('us');
+    expect(at('America/Indiana/Indianapolis', ['zh-Hans-US'])).toBe('us');
+    expect(at('Asia/Shanghai', ['zh-CN'])).toBe('cn');
+    localStorage.setItem('huangli.holiday', '"cn"');
+    expect(holidayDefault()).toBe('cn');
+    localStorage.clear();
+  });
+});
+
+describe('月历圆点', () => {
+  it('撕页写「诸事不宜」的，月历不标黄道绿点（p29-3）', () => {
+    const c = monthCells('2026-12').find((x) => x.date === '2026-12-28')!;
+    expect(c.baishi).toBe(true);
+    for (const x of monthCells('2027-01').filter((y) => y.date.startsWith('2027-01'))) if (leafOf(x.date).ji.includes('诸事不宜')) expect(x.baishi, x.date).toBe(true);
   });
 });
