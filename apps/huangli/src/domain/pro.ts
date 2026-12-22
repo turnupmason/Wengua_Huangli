@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { BOOKS_N, ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
 import { plainVotes, plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
@@ -86,7 +86,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
       { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '和「选日子」里的「订婚定亲」挑法相同，排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
-      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看、再按《剋择讲义》升降（共八部古书；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。' },
+      { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `候选依${BOOKS_N}古书合看（《剋择讲义》专查忌日；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。` },
     ],
   },
   ruzhai: {
@@ -105,7 +105,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '建房安葬日课', // 第五轮裁决 38（G-67）：原名「造葬日课」听着像丧事，自建房的人不会点
     items: [
       // 第六轮 G-58：自建房上梁的一眼找得到
-      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: '候选依《修造吉日》等七部古书合看、再按《剋择讲义》升降（共八部古书）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。' },
+      { id: 'shuzao', label: '竖造（起房、上梁）', ancient: '竖造', ruleEvent: 'xiuzao', needs: ['shan'], note: `候选依${BOOKS_N}古书合看（《玉匣记》看《起造吉日》一篇，《剋择讲义》专查忌日）；选了坐山、填了主事人生日后再筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利。另列《永吉通书》卷八该山本月竖造吉日与《剋择讲义》该山诸杀，供对照。` },
       { id: 'anzang', label: '安葬', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '候选依《安葬吉日》等古书合看；选了坟的坐山后，按坐山筛：岁破、坐三煞到山不宜，月建冲山不宜，日冲山稍有不利；填了亡者或主祭者生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
