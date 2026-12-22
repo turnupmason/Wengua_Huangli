@@ -55,9 +55,11 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   // 冒号后先断（「梦见被蛇追着咬：」「多半是有件事想躲」），再看逗号、顿号
   const cuts = [...x.big.matchAll(/[：，、；]/g)].map((c) => c.index! + 1).filter((i) => m(x.big.slice(0, i)) <= bigW && m(x.big.slice(i)) <= bigW && i < x.big.length);
   const cut = cuts.find((i) => x.big[i - 1] === '：') ?? cuts[0];
-  const big = fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
+  // 第十一轮 p21-N7：两行还放不下的，结论（冒号后）留作大字，前半截放小字，不截成「多半是…」
+  const colon = !cut && fit.at(-1)!.endsWith('…') && !x.big.endsWith('…') ? x.big.indexOf('：') : -1;
+  const big = colon > 0 ? wrapRows(m, x.big.slice(colon + 1), bigW, 2) : fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
   ctx.font = `40px ${SANS}`;
-  const sub = x.sub ? wrapRows(m, x.sub, W - PAD * 2 - 160, 3) : [];
+  const sub = [colon > 0 ? x.big.slice(0, colon) : '', x.sub ?? ''].filter(Boolean).flatMap((s) => wrapRows(m, s, W - PAD * 2 - 160, 3));
   ctx.font = `38px ${SANS}`;
   const items = x.lines.map((line) => noWidow(wrapRows(m, line, W - PAD * 2 - 200, 10)));
   const yBig = PAD + BAND + 150;
@@ -123,7 +125,7 @@ export const toolCardFile = (x: ToolCard) => renderPng((c) => draw(c, x), follow
 export async function copyWords(text: string): Promise<string> {
   try {
     await navigator.clipboard.writeText(follow(text));
-    return '已复制，可以粘贴发给家人';
+    return '已复制，可以粘贴了';
   } catch {
     return '没能复制，请检查剪贴板权限后重试。';
   }

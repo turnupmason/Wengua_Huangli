@@ -229,7 +229,7 @@ function DreamTool() {
   const found = seen.length > 0 || !!top || zgFit.length > 0 || westNames.length > 0;
   const gone = !!themes0[0]?.word.startsWith('过世的');
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
-  const shareLines = () => [say, `老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`];
+  const shareLines = () => [say, ...(old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
   const mlOpen = mlShow(q, seen, mlHits);
   const mlFold = mlHits.filter((e) => mlFit(e, q) && !mlOpen.includes(e));

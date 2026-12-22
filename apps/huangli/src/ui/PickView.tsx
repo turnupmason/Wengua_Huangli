@@ -544,7 +544,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第十轮复测 p34-N2：「可以考虑的」比最近的好日子早的，那个月也给一个按钮
   const flatMonth = ((yr) => (yr?.near && yr.first && yr.near.tier !== '平' && yr.first.slice(0, 7) < yr.near.date.slice(0, 7) ? yr.first.slice(0, 7) : ''))(teaserData?.year);
   // 第六轮 D-0023 第 1 点（H-38、A-04 k22）：免费从今日点进来，这天这件事的等级和今日「常看的」同一个结论（同一接口），免费也看得到等级（理由仍是会员内容）
-  // 只给从今日带过来的那一天（其余日子的等级仍是会员内容）
+  // 第十一轮 r06-1、r14-1（D-0039）：点哪一天都给这一个等级——原来点月历只给通用宜忌（绿条「吉利的一天」），刷新后同一天变「凶」；理由、几点办、整月标记仍是会员内容
   // 第十轮复测 p16-1、p16-N1：免费填好「我家」后，原来最好那天变成了什么也说；点那天看到的是按家里算的同一个等级
   const [freeWas, setFreeWas] = useState<{ date: string; tier: string; event: string } | null>(null);
   const fwKey = freeWas && freeWas.event === event && marking && entitlement === 'free' && zhu ? `fday:${freeWas.date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
@@ -552,7 +552,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const freeNowRow = freeNow.dataKey === fwKey ? freeNow.data?.days.find((d) => d.date === freeWas?.date)?.tiers[0] : undefined;
   const freeWorse = !!freeNowRow && !!freeWas && TIERS5.indexOf(freeNowRow.tier) > TIERS5.indexOf(freeWas.tier);
   const freeSay = !freeWas || !freeNowRow ? '' : freeNowRow.tier === freeWas.tier ? `${md(freeWas.date)}按家里的情况算，还是「${freeWas.tier}」。` : `${md(freeWas.date)}按家里${zhu?.shan ? '人的出生年和大门朝向' : '人的出生年'}算，从「${freeWas.tier}」变成「${freeNowRow.tier}」${freeNowRow.none && freeWorse ? '，因为白天没有能用的时辰' : ''}。`;
-  const fdKey = marking && entitlement === 'free' && selected && (selected === initial.date || (!!fwKey && selected === freeWas!.date)) ? `fday:${selected}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
+  const fdKey = marking && entitlement === 'free' && selected && selected >= from ? `fday:${selected}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const freeDay = useRemote<OftenAnswer>(fdKey, () => fetchOften(selected!, 1, [{ e: event as EventId, couple, zhu }]));
   const freeDayRow = freeDay.dataKey === fdKey ? freeDay.data?.days.find((day) => day.date === selected)?.tiers[0] : undefined;
   const freeDayTier = freeDayRow?.tier;

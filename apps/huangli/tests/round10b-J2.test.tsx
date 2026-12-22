@@ -270,12 +270,12 @@ describe('今日页（组件）', () => {
       const box = r.container.querySelector('input[type=date]') as HTMLInputElement;
       fireEvent.change(box, { target: { value: d } });
       fireEvent.click(await waitFor(() => { const b = [...r.container.querySelectorAll('button')].find((x) => /看这天|推算|查看|出行/.test(x.textContent ?? '') && x.type === 'submit') ?? r.container.querySelector('button[type=submit], .dj-go'); expect(b).toBeTruthy(); return b as HTMLButtonElement; }));
-      await waitFor(() => expect(r.container.textContent).toMatch(/「选日子」里「出行」挑的/), { timeout: 8000 });
-      return /几点出发好(.*?)和「选日子」[^。]*/.exec(r.container.textContent!)!;
+      await waitFor(() => expect(r.container.textContent).toMatch(/「选日子」里「出行」挑的|今天的好时辰已经过了|今天剩下的钟点没有好时辰/), { timeout: 8000 });
+      return /几点出发好(.*?)(?:和「选日子」[^。]*|今天还要出门的照常走)/.exec(r.container.textContent!)!;
     };
     const today = await go('2027-01-23');
-    expect(today[1]).not.toMatch(/[丑寅卯辰巳午]时/);
-    expect(today[0]).toContain('今天已经过了的不列');
+    // 第十一轮 p04-N5：剩下的钟点没有好的，直说过了，不说成「全天没有好时辰」、不叫人挑已经过去的
+    expect(today[0]).toMatch(/今天的好时辰已经过了|今天剩下的钟点没有好时辰/);
     const later = await go('2027-01-25');
     expect(later[0]).not.toContain('今天已经过了的不列');
   }, 30000);

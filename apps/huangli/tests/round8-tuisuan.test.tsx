@@ -77,7 +77,7 @@ describe('P1 免费版', () => {
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
     await vi.waitFor(() => expect(box.textContent).toMatch(/和「今日」同一份/));
-    expect(box.textContent).toMatch(/日子定了的照常去.*还没定的，另挑一天更好/) // 第十轮复测 p07-N3：和选日子同口气;
+    expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/) // 第十轮复测 p07-N3：和选日子同口气;
     vi.doUnmock('../src/services/api');
   });
 });

@@ -69,7 +69,7 @@ export default function GuanshaTool() {
   const [now] = useState(nowParts);
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
-  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : { date: lastBirth('kid')?.birth ?? '', time: lastBirth('kid')?.time ?? '', name: '' }, jia.name);
+  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? (k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : { date: lastBirth('kid')?.birth ?? '', time: lastBirth('kid')?.time ?? '', name: '' }), jia.name);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
