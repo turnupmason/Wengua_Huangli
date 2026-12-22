@@ -95,3 +95,5 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
 .app .leaf .leaf-extra a { position: relative; }
 .app .leaf .leaf-extra:not(.leaf-day-say) a::after { content: ''; position: absolute; inset: -8px 0; }
+/* 第十轮复测 p28-N2：整格在交节前的只用灰字，不套红圈 */
+.app .zl-clock li .zl-now.is-pre.is-old { color: var(--mo-3); box-shadow: none; font-weight: 400; }
