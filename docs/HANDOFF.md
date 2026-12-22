@@ -1,5 +1,16 @@
 # 交接（HANDOFF）
 
+## 2026-12-22 · 第十轮 46 人重测的修正，加小组件、手机提醒、倒数（分支 claude/round11，上一提交 a0a905a0，含主线 572dbd78；规则集不变 1.41.1）
+
+- 做了什么：见 CHANGELOG 最上面一节「第十轮 46 人重测」；267 条逐条结论与打分在 `docs/feedback/2026-12-21-第十轮-汇总.md` 第九节；替创始人定的事在 `docs/decisions/0038-round10-daiding.md`；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md`。
+- 验证：vitest 293 files / 4536 passed、1 skipped；build:site、build:app；e2e flow×2、share、pro、pro-templates、pick-cell-fit、red-long-addr、round9-jia、round9-dianji、today-fold、no-code-leak；主线的加载检查 sw-pick-timeout、pick-react-stage、pick-start-parallel、pick-quick-month、pick-handoff、startup、topic-month、pick-copy-parity（在本机正式包上跑）。
+- **全量单元测试要一次跑完**：`npx vitest run --maxWorkers=20 --minWorkers=8`，约 3 分多钟。拆成四份同时跑会抢处理器，首屏挂载超时是假失败。
+- **历法缓存** `src/domain/lunarCache.ts`：lunar-javascript 只记一个农历年，1 月、跨年的月份来回重算（一个月 4 秒多）；现在记 16 年，0.6 秒。新增用 `Solar`／`Lunar` 的文件要引它。
+- **入口样式上限** `e2e/startup.cjs` 从 192 改为 200 KiB（线上旧版已 195）；这次清掉约 40 条没人用的样式。再加样式先看能不能删。
+- **小组件与提醒**：推到 `ios-widget/r11` 就跑「iOS 小组件与提醒检查」。**提交 App Store 前创始人要做**：苹果开发者后台给 App 和小组件两个标识都开 App Groups（见 `docs/ios/IOS.md`）。
+- 没核到：微信、iMessage 里的分享卡片（要真机）；锁屏小组件；真机上的提醒到点弹出。
+- 没做：p11-2 要改规则（D-0024 第 26 条已裁决，不动）。
+
 ## 2026-12-22（续二十二）· 官网与 iOS 再逐页看一遍（分支 claude/visual-audit，上一提交 620643cf；未合并、未上线；规则集不变）
 
 - 改了什么见 CHANGELOG「续二十二」。测试与检查结果见本提交说明。
