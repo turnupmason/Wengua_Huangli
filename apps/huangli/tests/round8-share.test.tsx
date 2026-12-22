@@ -239,7 +239,7 @@ describe('T2、T3、T6、T7 显示层说法', () => {
     expect(say('（坐乾、亥、酉、丁的年克按冬至前后分开算）')).toBe('（坐乾、亥、酉、丁的，冬至起按下一年算）');
   });
   it('T7.7 考试页不提做寿材、修生基的讲究', () => {
-    expect(src('ui/AlmanacLeaf.tsx')).toContain("const offTopic = (x: string) => LIVING_LABELS.has(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
+    expect(src('ui/AlmanacLeaf.tsx')).toContain("const offTopic = (x: string) => offTopicOf(jia, x) && !isSkip(x) && !(skip && LIVING_LABELS.has(skip));"); // 第九轮 D5（z13-A4）：今日页（没选事）也不提
   });
   it('T10 「我家」那一对按名字叫（选日子），手选生肖仍叫新郎、新娘（第九轮 K1 起由 tidy 的 pageWho 统一换，女方、男方也换）', () => {
     const s = pickSource;

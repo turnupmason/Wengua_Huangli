@@ -12,7 +12,7 @@ import { apiBase, tzName } from '../services/api';
 import { kidDays, useJia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useComing, type Coming } from '../services/picked';
-import { digest } from '../services/digest';
+import { myDigest } from '../services/digest';
 import { familyBirths, permission, planned, saveRemind, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
@@ -79,7 +79,7 @@ function AppRemind({ picks, kidLine, bdayLine, shen }: { picks: Coming[]; kidLin
     const see = () => { if (!document.hidden) void permission().then(setPerm, () => {}); };
     see();
     document.addEventListener('visibilitychange', see); // 去系统设置里打开回来，提示自己消失
-    void digest().then(setDays, () => {});
+    void myDigest().then(setDays, () => {});
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
   // 给看一眼真会收到的那条，不另写示例

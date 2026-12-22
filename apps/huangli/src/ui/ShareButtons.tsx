@@ -113,7 +113,8 @@ export function SharePreview() {
 }
 
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
-export function ShareButtons({ image, text, link, disabled }: { image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
+/** quick：日期卡里那个「分享 ›」，只有一个字样，点了直接出图（第十轮复测 p38-9：原来只是滚下去，还要再点一次）。 */
+export function ShareButtons({ image, text, link, disabled, quick }: { quick?: string; image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
   // 同一句提示再次出现，也从这次操作重新计时。
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const flash = (text: string) => setNotice({ text });
@@ -178,6 +179,7 @@ export function ShareButtons({ image, text, link, disabled }: { image?: () => Pr
       if (id === copying.current) flash('没能复制，内容暂时没准备好，请稍后重试。');
     }
   };
+  if (quick) return <><button type="button" className="leaf-fang" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : <>{quick}<span className="go" aria-hidden="true"> ›</span></>}</button>{notice && <small role="status">{tidy(notice.text)}</small>}</>;
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}

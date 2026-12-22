@@ -13,8 +13,8 @@ const hour = (d: string, zhi: string) => todayZiliao(d).hours.find((h) => h.zhi 
 
 describe('撕页总评 leafSummary', () => {
   it('诸事不宜：讲清只指大事，小事挑好时辰；今天、这天分开说', () => {
-    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天大事别专门挑；小事、日常出门照常。') // 第十轮 p01-7、p02-3：先说能照做的，不说「诸事不宜」；第六轮 H-22、H-01：短一点，月忌同一句;
-    expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天大事别专门挑/);
+    expect(leafSummary('黑道', [], ['诸事不宜'], '今天').text).toBe('总的来说：今天上班、平常出门照常；大事别专门挑。' /* 第十轮复测 p28-1 */) // 第十轮 p01-7、p02-3：先说能照做的，不说「诸事不宜」；第六轮 H-22、H-01：短一点，月忌同一句;
+    expect(leafSummary('黑道', [], ['诸事不宜']).text).toMatch(/^总的来说：这天上班、平常出门照常；大事别专门挑/);
   });
   it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
     const s = leafSummary('黄道', ['安床', '安葬', '合寿木开生坟', '裁衣做衣', '宴客开席', '买猪'], []).text;
@@ -95,7 +95,7 @@ describe('今日分享', () => {
     expect(t.date).toBe('2026年12月8日');
     expect(t.lunar).toBe(`农历${leaf.lunarLabel} · ${leaf.ganzhi}日`);
     // 1.21.0 青龙起例：12-08 丙辰为天牢黑道；D-0022 第 34 点（H-39）黑道日不用「不太吉利」；第七轮 k9：页面总评已是「不算吉日，但宜……」的，分享照页面同一句
-    expect(t.summary).toMatch(/^不算吉日，但宜[^；]+；别的大事另挑日子。$/);
+    expect(t.summary).toMatch(/^不算吉日，但宜[^；]+；上班、出门照常，别的大事另挑日子。$/ /* 第十轮复测 p03-5 */);
     expect(t.summary).toBe(leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers).text.replace(/^总的来说：/, ''));
     expect(t.yi.length).toBeLessThanOrEqual(6);
     expect(t.yi.join()).not.toMatch(/安葬|寿木/);
@@ -128,7 +128,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toBe('这天大事小事都别专门挑，上班、平常出门照常。'); // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
+    expect(t.summary).toBe('这天上班、平常出门照常；大事小事都别专门挑。'); // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
   });
 });
 

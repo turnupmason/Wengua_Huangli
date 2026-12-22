@@ -89,3 +89,5 @@ export const taishenPrefer = (what: 'anchuang' | 'anzao', due?: string) => ({
   // 第九轮 X7（v7-B1、z7-B1）：日胎神在床、月胎神在床各算一条同级排后，和冲夫妻、俗忌一起数（D-0024 第 7 条、F08 B 都是同级排后，谁也不压过谁）
   pen: (d: { lunarLabel: string; ganzhi: string; date?: string }) => (d.date && !pregnantOn(true, d.date, due) ? 0 : ({ 2: 0, 1: 1, 0: 1, [-1]: 2 } as Record<number, number>)[taishenRank(d.lunarLabel, d.ganzhi, what)]),
 });
+/** 家有孕妇、胎神或日游神在床在灶的日子：安床、安灶不拿来当「宜」的例子（第十轮复测 p14-1；宜栏照列，旁边说明）。 */
+export const pregOff = (f: { lunarLabel: string; ganzhi: string }) => ['安床', '安灶'].filter((x) => taishenWarn(f.lunarLabel, f.ganzhi, x) || youshenPreg(f.ganzhi, x));

@@ -2,10 +2,10 @@
  * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、给你的一句（p01-3、p22-9、p39-1）。
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { tidy } from './tidy';
 import { leadOfJia, useRemote } from './common';
-import { kidMarks, leadBirth, useJia, type Jia } from '../services/jia';
+import { jiaNames, kidMarks, leadBirth, useJia, type Jia } from '../services/jia';
 import type { EventId } from '../domain/almanacShared';
 
 const DAY = 86400000;
@@ -29,11 +29,15 @@ export function shenNames(rows: Row[], m: number, d: number): string[] {
     .map((x) => x.replace(/圣诞$/, '')).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
 }
 let shendan: Row[] | null = null;
-export function ShenLine({ date, lunarLabel }: { date: string; lunarLabel: string }) {
+/** 这个农历日子是谁的神诞（没取到、没有的给空）。 */
+export function useShen(lunarLabel: string): string[] {
   const [rows, setRows] = useState(shendan);
   useEffect(() => { if (!rows) import('../domain/shendanData').then((x) => setRows((shendan = x.SHENDAN)), () => {}); }, [rows]);
+  return useMemo(() => { const md = lunarMD(lunarLabel); return md && rows ? shenNames(rows, ...md) : []; }, [lunarLabel, rows]);
+}
+export function ShenLine({ date, lunarLabel }: { date: string; lunarLabel: string }) {
   const md = lunarMD(lunarLabel);
-  const names = md && rows ? shenNames(rows, ...md) : [];
+  const names = useShen(lunarLabel);
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
   if (!names.length && !bai) return null;
   const text = [names.length && `神诞：${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神上香的日子`].filter(Boolean).join('；');
@@ -75,12 +79,18 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
 const whose = (jia: Jia) => { const n = leadOfJia(jia); return n && n !== '我' ? n : '你'; };
 export function DayLine({ date, good }: { date: string; good: (id: EventId) => boolean }) {
   const [jia] = useJia();
-  const birth = leadBirth(jia) ?? '';
+  // 第十轮复测 p11-N5：两个人都填了生日的，点一下换另一位的那句
+  const two = !jia.single && !!jia.birth && !!jia.nvBirth;
+  const [swap, setSwap] = useState(false);
+  const lead = leadBirth(jia) ?? '';
+  const birth = two && swap ? (lead === jia.nvBirth ? jia.birth! : jia.nvBirth!) : lead;
+  const nv = two && birth === jia.nvBirth; // 第二位（妻子一方）：宿曜页按 &p=nv 认
   const ok = ISO.test(birth) && birth <= date;
   const { data, error } = useRemote<{ key: string; pos: string }>(ok ? `suyao:${birth}:${date}` : null, () => import('../domain/suyao').then((m) => ({ key: birth + date, pos: m.dayFor(m.personOf(birth).xiu, date).pos.name })));
   const say = ok && data?.key === birth + date ? daySay(data.pos, good) : '';
   if (!ok || error) return null;
-  const who = whose(jia);
+  const name = (isNv: boolean) => { const n = jiaNames(jia)[isNv ? 1 : 0]; return n && n !== '我' ? n : '你'; };
+  const who = two ? name(nv) : whose(jia);
   // 没算好前先占一行，免得算好后把下面往下推
-  return <p className="leaf-extra leaf-day-say" aria-hidden={!say || undefined}>{say ? <a href="#/tuisuan/suyao" aria-label={`给${who}的一句：${say}按${who}的生日，出自《宿曜经》，看这一周`}><b>给{who}的一句</b>{tidy(say)}<small className="alm-nw">按生日，《宿曜经》 ›</small></a> : '\u00a0'}</p>;
+  return <p className="leaf-extra leaf-day-say" aria-hidden={!say || undefined}>{say ? <><a href={`#/tuisuan/suyao?d=${date}${nv ? '&p=nv' : ''}`} aria-label={`给${who}的一句：${say}按${who}的生日，出自《宿曜经》，点开看${who}这一天、这一周`}><b>给{who}的一句</b>{tidy(say)}<small className="alm-nw">按生日 ›</small></a>{two && <button type="button" className="leaf-day-swap" onClick={() => setSwap(!swap)}>看{name(!nv)}的</button>}</> : '\u00a0'}</p>;
 }

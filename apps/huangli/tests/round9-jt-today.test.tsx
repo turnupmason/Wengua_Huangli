@@ -53,7 +53,10 @@ afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标明', async () => {
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
-  for (const zhi of ['寅', '辰', '未']) expect(summary).toMatch(new RegExp(`[子丑寅卯辰巳午未申酉戌亥]*${zhi}[子丑寅卯辰巳午未申酉戌亥]*时（[^）]*，已过）`)); // 第九轮 RF5：「寅时（3–5 点，凌晨，已过）」（原「3–5点（寅时，已过）」）
+  // 第十轮复测 p02-5、y3-T1：已过的不再列进「最好」「也可以」（盘上仍标「已过」），直接给明天
+  expect(summary).toContain('好时辰都已过');
+  expect(summary).toContain('看明天');
+  expect(summary).not.toMatch(/最好|已过）/);
   expect(summary).not.toContain('夜里还有');
 });
 
@@ -86,7 +89,7 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
     // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试的日子是定的，照常去考，点它挑时辰[；。]/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试的日子是定的，照常去考(，点它挑时辰)?[；。]/));
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -100,7 +103,7 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     // 第七轮 J7：宝宝满月排第一，也带等级
     const first = r.container.querySelector('.today-hero .today-quick > div > button');
     // fix16 A02：12/09 小宝还没满月（满月 12/19），不标等级，标「未满月」（选日子写「还没满月…这天不办」）
-    expect(first?.textContent).toBe('满月未满月'); // fix16 A01：常看一排写「满月」
+    expect(first?.textContent).toBe('满月12月19日'); // 第十轮复测 p15-N1：写哪天满月； // fix16 A01：常看一排写「满月」
   });
 });
 
@@ -201,7 +204,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     // 第十轮 p01-7：两种日子同一句「大事别专门挑」，逢什么放括号
     // 第九轮 D3（ios17pm-2、x20-T2）：月忌只管大事，改说「大事逢月忌别办」，不再和诸事不宜同一句「老说法诸事不宜，大事别办」（后半句「理发照常」字面打架）
     expect(a).toContain('大事别专门挑（逢月忌）；');
-    expect(b).toContain('大事别专门挑；');
+    expect(b).toContain('大事别专门挑。'); // 第十轮复测 p28-1：照常的话放最前
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');

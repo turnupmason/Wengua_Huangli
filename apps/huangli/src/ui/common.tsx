@@ -410,7 +410,7 @@ export function useNetOnce(error: unknown, rank: number): boolean {
 }
 
 /** 做寿材、修生基（给在世的人办的后事，第八轮 T7.7）。 */
-export const LIVING_LABELS = new Set(['合寿木', '开生坟', '做寿材', '修生基']);
+export const LIVING_LABELS = new Set(['合寿木', '开生坟', '做寿材', '修生基', '裁寿衣' /* 第十轮复测 p05-7：19 岁的人看到「对你来说，裁寿衣就不太合适」 */]);
 /** 替孩子办的事（第八轮 F22：冲到大人那天宜栏只剩这些时，总评不说「但宜满月酒」）。 */
 export const KID_LABELS = new Set([...KID_EVENTS].map((id) => EVENT_LIST.find((e) => e.id === id)?.label ?? ''));
 /** 喜事（冲到家里人那天不在「另外适合」里列，第五轮 A-40）。 */
