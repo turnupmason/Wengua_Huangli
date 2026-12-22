@@ -1,28 +1,55 @@
-/** 定好的日子（「就定这天」）：每件事一天，只存在这台设备；今日页照着倒数。 */
+/** 定好的日子（「就定这天」）：一件事可以定几天（考两天、去程回程，D-0039），只存在这台设备；今日页照着倒数。 */
 import { useEffect, useState } from 'react';
-import { EVENT_LIST, showLabel, type EventId } from '../domain/almanacShared';
-import { isSang } from '../domain/plain';
+import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { dayName } from '../domain/countdown';
+import { dayReason, softMonth } from '../domain/decisive';
+import { isSang, plainXz, xzOwners } from '../domain/plain';
+import { say } from '../domain/say';
+import { fetchOften, fetchWhy } from './api';
+import { loadStore, type Jia, type JiaStore } from './jia';
+import { pickDefaults } from './pickArgs';
 
 const KEY = 'huangli.picked.v1';
+/** 每一天另记的（键「事|日期」）：n 用户看到的叫法（领证）；t 定的时候的等级、s 那时按谁算的、j 那时用的哪一套「我家」，改了资料拿来对。 */
+const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
-export type Picked = Partial<Record<EventId, string>>;
+/** 每件事定了哪几天，早的在前。 */
+export type Picked = Partial<Record<EventId, string[]>>;
+interface Info { n?: string; t?: string; s?: string; j?: string }
 
-export function readPicked(): Picked {
+const readJson = (key: string): Record<string, unknown> => {
   try {
-    const x: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    if (!x || typeof x !== 'object') return {};
-    return Object.fromEntries(Object.entries(x).filter(([e, d]) => EVENT_LIST.some((v) => v.id === e) && /^\d{4}-\d{2}-\d{2}$/.test(String(d))));
+    const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
   } catch { return {}; }
+};
+const infos = () => readJson(INFO) as Record<string, Info>;
+/** 以前一件事存一个日期（字符串），照读。 */
+export function readPicked(): Picked {
+  return Object.fromEntries(Object.entries(readJson(KEY)).filter(([e]) => EVENT_LIST.some((v) => v.id === e))
+    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort()]).filter(([, ds]) => ds.length));
 }
-/** date 为 null：不定了。存不了（无痕、满了）返回 false。 */
-export function setPicked(event: EventId, date: string | null): boolean {
-  const { [event]: _old, ...rest } = readPicked();
+function save(event: EventId, dates: string[], name?: string): boolean {
+  const { [event]: old = [], ...rest } = readPicked();
+  const all: Picked = { ...rest, ...(dates.length ? { [event]: dates } : {}) };
+  const info = Object.fromEntries(Object.entries(infos()).filter(([k]) => { const [e, d] = k.split('|'); return all[e as EventId]?.includes(d); }));
+  if (name) for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { n: name };
   try {
-    localStorage.setItem(KEY, JSON.stringify(date ? { ...rest, [event]: date } : rest));
+    // 只有一天的仍存成一个日期，旧版也读得懂
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries((Object.entries(all) as [EventId, string[]][]).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]))));
+    localStorage.setItem(INFO, JSON.stringify(info));
   } catch { return false; }
   window.dispatchEvent(new Event(EVT));
+  // 定下时就记住等级，以后改了「我家」好对；断网记不下的，下次打开今日页再记
+  if (dates.length) void pickChanges().catch(() => {});
   return true;
 }
+/** 换成这一天（这件事原来定的都换掉）；date 为 null：这件事不定了。name：页面上的叫法（「领证」），和事项同名的不用给。存不了（无痕、满了）返回 false。 */
+export const setPicked = (event: EventId, date: string | null, name?: string): boolean => save(event, date ? [date] : [], name);
+/** 再加一天，原来的留着。 */
+export const addPicked = (event: EventId, date: string, name?: string): boolean => save(event, [...new Set([...(readPicked()[event] ?? []), date])].sort(), name);
+/** 去掉其中一天。 */
+export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
 const LAST = 'huangli.last.v1';
 export const setLastEvent = (e: EventId) => { try { localStorage.setItem(LAST, e); } catch { /* 存不了就不记 */ } };
@@ -30,7 +57,7 @@ export function lastEvent(): EventId | undefined {
   try { const e = localStorage.getItem(LAST); return EVENT_LIST.find((v) => v.id === e)?.id; } catch { return undefined; }
 }
 /** 今天和往后的，近的在前。 */
-export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string][]).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]));
+export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string[]][]).flatMap(([e, ds]) => ds.map((d) => [e, d] as [EventId, string])).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]));
 export const daysTo = (date: string, today: string) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
 
 /**
@@ -56,14 +83,17 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
   return true;
 }
 /** 今天和往后定下的每一天（「就定这天」、加到日历、日课单、做七），近的在前；同名同一天只列一次。今日页倒数、提醒页、小组件同一份。 */
+/** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字。 */
+const keptName = (n: string) => { const e = EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n)); return e ? dayName(e.id, showLabel(e.label)) : n; };
 export interface Coming { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; drop: () => void }
 export function comingDates(today: string): Coming[] {
+  const info = infos();
   const own: Coming[] = upcoming(readPicked(), today).map(([e, date]) => {
     const label = EVENT_LIST.find((v) => v.id === e)!.label;
-    return { key: `${e}|${date}`, name: showLabel(label), date, sang: isSang(label), hash: `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: e, drop: () => void setPicked(e, null) };
+    return { key: `${e}|${date}`, name: info[`${e}|${date}`]?.n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: e, drop: () => void dropPicked(e, date) };
   });
   const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.filter((k) => k.date >= today).map((k) => ({
-    key: `${g}|${k.name}|${k.date}`, name: k.name, date: k.date, sang: !!k.sang, hash: /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${k.date}`,
+    key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date: k.date, sang: !!k.sang, hash: /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${k.date}`,
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));
@@ -71,24 +101,94 @@ export function comingDates(today: string): Coming[] {
   // 同一天同一件事两处都定了：只列一次，删的时候两处一起删
   return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, drop: () => same(x).forEach((y) => y.drop()) }));
 }
-export function useComing(today: string): Coming[] {
-  const [, tick] = useState(0);
+function useTick(...evts: string[]): number {
+  const [n, tick] = useState(0);
   useEffect(() => {
-    const on = () => tick((n) => n + 1);
-    window.addEventListener(EVT, on);
-    window.addEventListener('storage', on);
-    return () => (window.removeEventListener(EVT, on), window.removeEventListener('storage', on));
-  }, []);
+    const on = () => tick((x) => x + 1);
+    for (const e of [...evts, 'storage']) window.addEventListener(e, on);
+    return () => { for (const e of [...evts, 'storage']) window.removeEventListener(e, on); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 事件名是写死的
+  return n;
+}
+export function useComing(today: string): Coming[] {
+  useTick(EVT);
   return comingDates(today);
 }
-
 export function usePicked(): Picked {
-  const [p, set] = useState(readPicked);
+  useTick(EVT);
+  return readPicked();
+}
+
+const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
+const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
+/**
+ * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
+ * 取的是 POST /api/almanac/often 带 why 的那一条，和今日页、选日子同一个判定。
+ */
+export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow()): Promise<string> {
+  const { couple, zhu } = pickDefaults(event, jia, nowClock().day);
+  if (event === 'jiaqu' && !couple) return '';
+  const j = await fetchWhy(date, { e: event, couple, zhu });
+  return j ? softSay(dayReason(j, { single: jia.single, owners: xzOwners(zhu, jia.single) })) : '';
+}
+
+/** 定好的日子里等级变了的一天。say：「搬家 1月23日：按家里人重算，从上吉变成平。」；why：原因一句（可能为空）；hash 看这天，swap 去换一天。 */
+export interface PickChange { event: EventId; date: string; name: string; from: string; to: string; worse: boolean; say: string; why: string; hash: string; swap: string }
+const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
+const md = (d: string) => `${daysTo(d, nowClock().day) < 365 ? '' : `${Number(d.slice(0, 4))}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/**
+ * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
+ * 不替人改日子；看过了点「知道了」用 keepChange 记成新的。
+ */
+export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[] = comingDates(nowClock().day), store: JiaStore = loadStore()): Promise<PickChange[]> {
+  const today = nowClock().day;
+  const out: PickChange[] = [];
+  const seen: Record<string, Info> = {};
+  await Promise.all(list.map(async ({ event, date, name }) => {
+    if (!event || date < today) return;
+    const was = infos()[`${event}|${date}`];
+    // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
+    const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {};
+    const { couple, zhu } = pickDefaults(event, jia, today);
+    if (event === 'jiaqu' && !couple) return; // 没选新人生肖的没有等级
+    const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
+    if (!to) return;
+    const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
+    if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
+    const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
+    // 先说是不是和家里人不合；取不到原因（断网）照样说变了
+    const why = await fetchWhy(date, { e: event, couple, zhu }).then((j) => {
+      const xz = j?.zonghe?.xz;
+      const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
+      const owners = xzOwners(zhu, jia.single);
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? '避开和家里人不合的时辰以后，白天没有能用的了' : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+    }).catch(() => '');
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}` });
+  }));
+  if (Object.keys(seen).length) {
+    const all = infos();
+    const picked = readPicked();
+    for (const [k, v] of Object.entries(seen)) { const [e, d] = k.split('|'); if (picked[e as EventId]?.includes(d)) all[k] = { ...all[k], ...v }; }
+    try { localStorage.setItem(INFO, JSON.stringify(all)); } catch { /* 存不了：下次再记 */ }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+/** 「知道了」：以后拿现在的等级对，这一条不再提。 */
+export function keepChange({ event, date }: PickChange) {
+  const all = infos();
+  const k = `${event}|${date}`;
+  const { n, j } = all[k] ?? {};
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}) } })); } catch { return; }
+  window.dispatchEvent(new Event(EVT));
+}
+/** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */
+export function usePickChanges(): PickChange[] {
+  const [xs, set] = useState<PickChange[]>([]);
+  const n = useTick(EVT, 'huangli:jia');
   useEffect(() => {
-    const on = () => set(readPicked());
-    window.addEventListener(EVT, on);
-    window.addEventListener('storage', on);
-    return () => (window.removeEventListener(EVT, on), window.removeEventListener('storage', on));
-  }, []);
-  return p;
+    let live = true;
+    pickChanges().then((v) => { if (live) set(v); }, () => {});
+    return () => { live = false; };
+  }, [n]);
+  return xs;
 }
