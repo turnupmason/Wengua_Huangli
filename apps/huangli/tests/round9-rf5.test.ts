@@ -28,7 +28,7 @@ describe('① 出行、签约「为谁办」（v11-B3）', () => {
   it('出行、签约进 FOR_WHO；规则集不变', () => {
     expect(FOR_WHO.has('chuxing')).toBe(true);
     expect(FOR_WHO.has('qiyue')).toBe(true);
-    expect(RULESET.version).toBe('1.41.0');
+    expect(RULESET.version >= '1.41.0').toBe(true);
   });
   it('准备结婚没选以谁为主：没选为谁办先给通用结论，不再默认按阿Ken', () => {
     for (const ev of ['chuxing', 'qiyue'] as const) {

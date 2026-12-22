@@ -11,7 +11,7 @@ export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https:/
  */
 export const RULESET = {
   id: 'yuxiaji-compat',
-  version: '1.41.0',
+  version: '1.41.1',
   label: '现有玉匣记口径',
   status: '沿用旧版、底本待核',
   baseline: 'turnupmason/Wengua_Meihua@1549c7c',
@@ -68,7 +68,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
   { id: 'dongtu', label: '破土动工' },
   { id: 'shangren', label: '上任入职' },
   { id: 'ruxue', label: '入学拜师' },
-  { id: 'kaoshi', label: '应试赴考' },
+  { id: 'kaoshi', label: '考试面试' },
   { id: 'shoucai', label: '收账纳财' },
   { id: 'anchuang', label: '安床' },
   { id: 'caiyi', label: '裁衣做衣' },

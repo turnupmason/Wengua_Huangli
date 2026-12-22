@@ -128,7 +128,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
   it('Q-12：「常用」组和今日快捷条一样，有理发、考试面试', () => {
     expect(EVENT_GROUPS[0].ids.slice(0, 3)).toEqual(['chuxing', 'titou', 'kaoshi']);
   });
-  it('Q-22：应试赴考写面试', () => {
+  it('Q-22：考试面试写面试', () => {
     expect(EVENT_PLAIN.kaoshi).toContain('面试');
   });
 });
