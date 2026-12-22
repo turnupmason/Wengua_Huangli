@@ -19,7 +19,7 @@ export function noneWhy(ds: AlmanacJudgedData[]): string {
   if (!ds.length) return '';
   // 第十一轮 r19-1：坐向整年犯的忌，天天都有，先说这条
   const shan = ds.map((d) => (d.zonghe?.xz?.veto ?? []).flatMap((v) => /^房子坐向（\S+山）今年(?:逢|犯)?坐?([^（；，]+)/.exec(v)?.[1] ?? []));
-  if (shan.every((x) => x.length)) return `${ds[0].zonghe?.xz?.cls === '葬事' ? '坟' : '房子'}的坐向今年犯了整年的忌（${[...new Set(shan.flat())].join('、')}），每天都算不好`;
+  if (shan.every((x) => x.length)) return `${ds[0].zonghe?.xz?.cls === '葬事' ? '坟' : '房子'}的坐向今年犯了整年的忌，叫${[...new Set(shan.flat())].map((x) => `「${x}」`).join('')}，每天都算不好`;
   const none = ds.filter((d) => bads(d).some((x) => x.includes('诸事不宜')));
   const jia = ds.filter((d) => !none.includes(d) && jiaMove(d) < 0);
   // 婚嫁按新娘生肖查的行嫁月：整月一样的那一条最该先说

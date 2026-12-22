@@ -1,5 +1,5 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
 import { dayName } from '../domain/countdown';
@@ -27,10 +27,14 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const name = label !== full ? label : undefined;
   const swap = () => { at.forEach((d) => dropPicked(event, d)); return addPicked(event, date, name); };
-  const done = (ok: boolean, msg: string) => setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
+  const box = useRef<HTMLElement>(null);
+  const done = (ok: boolean, msg: string) => {
+    setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
+    setTimeout(() => box.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })); // 按的那颗换掉了，键盘、读屏接着从新的那颗走
+  };
   const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
   return (
-    <section className="pick-this" aria-label="定下这一天">
+    <section ref={box} className="pick-this" aria-label="定下这一天">
       {on ? <a className="pick-main" href="#/tixing">{hasNativeBridge() ? '到时提醒我' : '到时提醒我，或加到手机日历'}<span aria-hidden="true"> ›</span></a>
         : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
           : <button type="button" className="pick-main" onClick={() => done(addPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}

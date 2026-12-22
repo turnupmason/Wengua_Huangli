@@ -35,9 +35,10 @@
 .app .alm-share-card > .alm-src + .today-share { margin-top: 10px; }
 .app .alm-share-card > .today-share:first-child { margin-top: 10px; }
 /* 「就定这天」：在这天的结论下面（第十一轮），主按钮实心，取消定日是小字 */
-.app .pick-this { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
-.app .pick-this > :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: none; cursor: pointer; }
+.app .pick-this { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; text-align: left; }
+.app .pick-this > :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-decoration: none; text-wrap: balance; cursor: pointer; }
 .app .pick-this > .pick-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .pick-this > .next-thing { flex: 1 1 100%; }
 .app .pick-this > p { flex-basis: 100%; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .app .pick-this > p:empty { display: none; }
 .app .pick-this .dj-inline { min-height: 44px; margin-left: 6px; color: var(--mo-3); }
