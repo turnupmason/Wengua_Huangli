@@ -2156,7 +2156,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {eventReady && (allGood.length > 0 || filtering) && !(soloCand && !filtering) && (
           <div className="alm-list" ref={listRef} id="candidates">
             {/* 第五轮 F-111：只看周末时写剩几天；A-17：和上方、底栏同一口径 */}
-            <h3>{cert ? `${y}年${m}月${good.length ? `能去领证的好日子，工作日里有 ${good.length} 天` : '工作日里没有领证的好日子'}` : filtering ? `${y}年${m}月${doL}有 ${good.length} 天符合筛选` : <>{top ? `${y}年${m}月宜${doL}的日子` : `${y}年${m}月可考虑的日子`}<small>{tidy(top ? `${flat ? `${goodWord} ${top} 天，另 ${flat} 天可考虑` : `共 ${good.length} 天`}${/* fix14 K20 补（k18）：按远近排的照实说 */ kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'}` : `共 ${good.length} 天，都有些不足`)}</small></>}</h3>
+            <h3 aria-level={2}>{cert ? `${y}年${m}月${good.length ? `能去领证的好日子，工作日里有 ${good.length} 天` : '工作日里没有领证的好日子'}` : filtering ? `${y}年${m}月${doL}有 ${good.length} 天符合筛选` : <>{top ? `${y}年${m}月宜${doL}的日子` : `${y}年${m}月可考虑的日子`}<small>{tidy(top ? `${flat ? `${goodWord} ${top} 天，另 ${flat} 天可考虑` : `共 ${good.length} 天`}${/* fix14 K20 补（k18）：按远近排的照实说 */ kidRank ? (flat ? `，从${kidMark}那天起好日子在前，各按日子先后` : `，从${kidMark}那天起按日子先后排`) : urgent ? '，按日子先后排' : '，好的在前'}` : `共 ${good.length} 天，都有些不足`)}</small></>}</h3>
             <p className="alm-year-wk">
               <button type="button" aria-pressed={wkOnly} onClick={(e) => changeWeekend(!wkOnly, e.currentTarget)}>{wkOnly ? '✓ ' : ''}只看{wkWord}</button>
               {ptAsk && <button type="button" aria-pressed={ptAvoid} onClick={(e) => { hold(e.currentTarget); setPtAvoid(!ptAvoid); if (ptAvoid && !selected) setAutoPick('month'); }}>{ptAvoid ? '✓ ' : ''}合伙人也避开</button>}
@@ -2216,7 +2216,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           const moved = tui.some((d, i) => i > 0 && d.date < tui[0].date);
           return (
             <div className="alm-list" id="alm-tui">
-              <h3>丧事不能等：本月退一步可用的几天</h3>
+              <h3 aria-level={2}>丧事不能等：本月退一步可用的几天</h3>
               <p className="alm-why-note">{tidy(["这个月一天都没有，原因是", FEN_ZUO, "整年犯的那几条（", [...new Set(tui.flatMap((d) => d.zonghe!.unYear!.why))].map((w) => yearWhyPlain(w, true).replace(/^坟背靠的方向（坐山）/, '')).join('；'), "）。下面是不算这几条时不凶、离今天最近的几天", moved ? `（${tui.filter((d) => d.date < tui[0].date).map((d) => `${Number(d.date.slice(8))}日${chongWang(d) ? '冲过世的人的生肖' : `是${sujiNames(d.cautions)[0] ?? '民间忌下葬的日子'}`}`).join('、')}，有别的日子时排在后面）` : '', "，实际等级仍是凶，是退一步的选择；可以先请懂行的人看能不能调整兼向，调不了的民间常先暂厝，和家里人商量。"])}</p>
               <ul>
                 {tui.map((f) => (

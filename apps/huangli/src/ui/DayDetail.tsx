@@ -541,7 +541,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { bo
   const why = no ? yxjNoWhy(j) : j.level === '忌' ? '' : j.reasons[0];
   return (
     <section className="alm-basis pick-free-books">
-      <h3 className="alm-basis-title">这一天的依据</h3>
+      <h3 aria-level={2} className="alm-basis-title">这一天的依据</h3>
       <p className="alm-why-note pick-books-say">{tidy(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>
       <Duizhao open d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
       <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}

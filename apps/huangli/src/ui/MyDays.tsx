@@ -56,7 +56,7 @@ export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, ju
       </div>}
       {days.length > 0 && (
         <>
-          <h3>我只有这几天能办{list.length > 1 && <small>{tidy('好的在前')}</small>}</h3>
+          <h3 aria-level={2}>我只有这几天能办{list.length > 1 && <small>{tidy('好的在前')}</small>}</h3>
           {(r.loading || hr.loading) && <p className="alm-why-note" role="status">正在比这几天…</p>}
           {!!(r.error || hr.error) && <p className="alm-why-note" role="alert">{retryText(r.error || hr.error)}<button type="button" className="dj-inline" onClick={r.error ? r.retry : hr.retry}>重试</button></p>}
           {lead && <p className="pick-mine-say">{tidy(`${lead}${why(opts) ? `${why(opts)}。` : ''}`)}</p>}
