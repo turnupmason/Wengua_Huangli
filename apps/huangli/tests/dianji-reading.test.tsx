@@ -24,7 +24,7 @@ describe('典籍阅读', () => {
     render(<DianjiView hash="#/dianji" entitlement="member" onRetryEntitlement={vi.fn()} />);
     const input = screen.getByRole<HTMLInputElement>('searchbox');
     fireEvent.change(input, { target: { value: '貴人' } });
-    const count = await screen.findByText(/共 0 部/);
+    const count = await waitFor(() => { const e = [...document.querySelectorAll('.dj-note')].find((x) => /共 0 部/.test(x.textContent ?? '')); if (!e) throw new Error('还没出书目计数'); return e; }); // 第十一轮 r26-5：这句加长后分成几段防断行，按整句找
     expect(input.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('貴人');
   });

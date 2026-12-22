@@ -7,6 +7,7 @@ import { MAX_DAY, nowClock } from '../domain/almanacShared';
 import { KINDS, KIND_NAME, forMeLine, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
+import { stays } from '../services/stays';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
@@ -96,7 +97,7 @@ function Sample() {
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
-          <p>{tidy('生日只存在这台设备上，不上传。')}</p>
+          <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
         </form>
       ) : <div className="fm-four" onClick={() => setAsking(true)} aria-hidden="true">{SAMPLE.map(([n, w, s]) => <div key={n}><Cell name={n} word={w} say={s} /></div>)}</div>}
     </section>

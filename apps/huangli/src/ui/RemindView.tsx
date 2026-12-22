@@ -8,7 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
 import type { RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { kidDays, useJia } from '../services/jia';
+import { kidDays, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useComing, type Coming } from '../services/picked';
 import { PickChanges } from './PickedDays';
@@ -44,7 +44,7 @@ export function RemindView() {
       <PickChanges />
       {hasNativeBridge()
         ? <AppRemind picks={picks} kids={kids.length > 0} shen={shen} />
-        : <WebRemind picks={picks} shen={shen} />}
+        : <WebRemind jia={jia} picks={picks} shen={shen} />}
     </div>
   );
 }
@@ -135,7 +135,7 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
 }
 
 const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['jie', '节气和节日', ''], ['day', '每天一句', '宜什么、几点好']];
-function WebRemind({ picks, shen }: { picks: Coming[]; shen: string[] }) {
+function WebRemind({ jia, picks, shen }: { jia: Jia; picks: Coming[]; shen: string[] }) {
   const r = useRemind();
   const gods = r.gods ?? [];
   const [ks, setKs] = useState(['moon', 'jie']);
@@ -153,7 +153,7 @@ function WebRemind({ picks, shen }: { picks: Coming[]; shen: string[] }) {
   const mine = <section className="remind-card">
     <h2>定好的日子</h2>
     <Picks xs={picks} />
-    {picks.length > 0 && <CalendarButton name="定好的日子" days={() => picks.map((p) => ({ title: p.name, date: p.date }))} />}
+    {picks.length > 0 && <CalendarButton name="定好的日子" days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
   </section>;
   return (
     <>

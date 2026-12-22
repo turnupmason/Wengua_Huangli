@@ -162,7 +162,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_COUNT} 项：');
   });
   it('S9① 说清「我家」、日课委托在哪导出', () => {
-    expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
+    expect(src('ui/AccountSheet.tsx')).toContain('日课单只在这台设备上。换设备前请先存一份：右上角「设置」里的「存一份资料」，日课单在「日课单」页底下') /* D-0040 第三节：我家、定好的日子等合成一个文件，入口在「存一份资料」 */;
     expect(src('ui/JiaCard.tsx')).toContain('换手机：导出、导入「我家」');
     expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入{word}') /* 第十轮 p17-11：家用版叫「单子」，专业版叫「委托」 */;
   });
@@ -320,7 +320,7 @@ describe('S1 落地页说清是不是按分享人家里的情况算的', () => {
   });
   it('旧链接（不带 j）：「分享的人那边算好的结论」，不说「链接没有注明」', async () => {
     open(`#/pick?e=chuxing&m=2026-12&d=2026-12-18&v=%E6%AC%A1%E5%90%89&r=${RULESET.version}&s=abc`, { event: 'chuxing', date: '2026-12-18' });
-    expect(await screen.findByText(whole(/这是分享的人那边算好的结论；为什么是这一天，往下看结论和每部书怎么说/))).toBeTruthy();
+    expect(await screen.findByText(whole(/这是分享的人那边算好的结论。/))).toBeTruthy();
   });
 });
 

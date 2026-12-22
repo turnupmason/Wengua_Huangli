@@ -8,7 +8,8 @@ if (!['127.0.0.1', 'localhost'].includes(intro.hostname)) throw Error('仅供本
 async function check(engine, b, fan) {
   const p = await b.newPage({ locale: fan ? 'zh-HK' : 'zh-CN', viewport: { width: 320, height: 568 }, serviceWorkers: 'block' });
   const errors = [];
-  p.on('pageerror', e => errors.push(e.message));
+  // WebKit 在刷新、后退时，把取消掉的同源请求也报成「due to access control checks」；同源没有跨站可言，只放过这一种
+  p.on('pageerror', e => { if (!/\/huangli\/(app\/)?api\/\S+ due to access control checks/.test(e.message)) errors.push(e.message); });
   const url = new URL(intro);
   if (fan) url.search = '?lang=zh-Hant';
   await p.goto(url.href);

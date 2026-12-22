@@ -15,7 +15,7 @@ import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours } from
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
-import { plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
+import { plainVotes, plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
@@ -82,6 +82,8 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'marriage',
     label: '婚嫁日课',
     items: [
+      // 第十一轮 r11-8：订婚、过大礼、结婚三个日子排一张单子；挑法同「选日子」的订婚定亲，默认不勾
+      { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '和「选日子」里的「订婚定亲」挑法相同，排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
       { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: '候选依七部古书合看、再按《剋择讲义》升降（共八部古书；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，太岁冲新人、婚凶年、和新人生肖相害等各降一等。只知一方生肖的，先按这一方挑。' },
@@ -91,6 +93,9 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     id: 'ruzhai',
     label: '入宅日课',
     items: [
+      // 第十一轮 r16-10：买房的签约、交房也排得进来，默认不勾；古书没有「交房」，两件都按「买房置产」挑（同选日子搜「收楼」）
+      { id: 'qianyue', label: '签约（买房）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '买房签合同按「选日子」里的「买房置产」挑。' },
+      { id: 'jiaofang', label: '交房（收楼）', ancient: '置产', ruleEvent: 'maifang', needs: [], note: '古书里没有「交房」：办手续、拿钥匙按「买房置产」挑；日子由开发商定的，填在「自己定日期」里就行。' },
       { id: 'banjia', label: '入宅（搬家入宅）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝。填了宅主生日、选了大门朝向，再按生年、朝向看：冲宅主生肖不宜，房子朝向的年家忌只提醒。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
     ],
@@ -153,6 +158,8 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
 };
 /** 旧委托的「开业日课」（type kaiye，D-0023 第 20 点前建的）：按合成后的开业开店日课看（项目编号都在里面，旧委托、旧导出文件照样打开）。 */
 export const KE_TYPES: Record<KeTypeId, KeTypeDef> = { ...KE_BASE, kaiye: { ...KE_BASE.kaidian, id: 'kaiye' } };
+/** 可以勾、默认不勾的几件（第十一轮 r11-8、r16-10）：婚嫁的订婚，入宅的签约、交房。 */
+export const OPTIONAL = new Set(['dinghun', 'qianyue', 'jiaofang']);
 /** 新建日课的入口（不含旧的开业日课）。 */
 export const NEW_TYPES = (Object.keys(KE_TYPES) as KeTypeId[]).filter((t) => t !== 'kaiye').sort((a, b) => Number(a === 'sangshi') - Number(b === 'sangshi')); // 第十轮 p17-11、p19-7：丧事放最后，不夹在喜事中间
 
@@ -300,6 +307,8 @@ export interface Commission {
   print: { client: boolean; couple: boolean };
   /** 办事地（第八轮 K3）：时辰、交节按哪里的钟点——cn 北京时间，local 手机所在地，或时区名；从「我家」带入时取那一套记的，没记的照全站开关。 */
   where?: string;
+  /** 我家忌三娘煞（第十一轮 r11-4）：勾了，订婚、过大礼、嫁娶的候选不列这几天；不改等级。 */
+  noSanniang?: true;
   /** 分金（第八轮 F28，选填）：店门、大门、房子、坟各一栏，填了才印在客户单上。 */
   fenjin?: Record<string, string>;
   /** 选了「不带入」（第八轮 F27）：安葬没填过世的人生日时，也不按「我家」的主祭算。 */
@@ -329,7 +338,7 @@ export function newCommission(type: KeTypeId, from: string, now = new Date()): C
   const id = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`; // 委托编号只用数字（2026-12-16 创始人「不要用英文」；原「K20261216-CXUW」）
   // D-0037 Q11 C：婚嫁先问婚期大概几月，默认从下个月起看 6 个月（本月看两个月常常婚期就在后天，纳采、安床排不下）
   const wed = type === 'marriage';
-  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from: wed ? shiftMonth(from, 1) : from, months: wed ? 6 : 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id), choices: {}, finals: [], ...(type === 'zaozang' || type === 'sangshi' ? { fen: null, wangRole: '亡者' as const } : {}) }; // 第七轮 pr5 x7、x9、x1：宝宝日课也不默认勾家用版（六种一致）；core4 C10：建房安葬新建默认「亡者」
+  return { id, type, createdAt: now.toISOString(), office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from: wed ? shiftMonth(from, 1) : from, months: wed ? 6 : 2, items: type === 'zaozang' || isShop(type) ? [] : KE_TYPES[type].items.map((i) => i.id).filter((x) => !OPTIONAL.has(x)), choices: {}, finals: [], ...(type === 'zaozang' || type === 'sangshi' ? { fen: null, wangRole: '亡者' as const } : {}) }; // 第七轮 pr5 x7、x9、x1：宝宝日课也不默认勾家用版（六种一致）；core4 C10：建房安葬新建默认「亡者」
 }
 
 /** 这份委托实际要收集的资料（只问会影响推算的）。 */
@@ -852,8 +861,9 @@ export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | '
     // 第四轮 G-42：黄道日不等于吉日，写明值的是哪位黄道神
     ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
   ].filter((l) => l && !UGLY.test(l) && !suClash(l, j));
-  const n = z?.yes.length ?? 0;
-  return out.length ? out.slice(0, 2) : n ? [`古书里有 ${n} 部说这天可以`] : [];
+  if (!z?.yes.length && !z?.no.length) return out.slice(0, 2);
+  // 第十一轮 r20-3：有书说不宜的，纸上也照实印，和排期页那句同一句（plainVotes）；没有的照旧先列好处
+  return z.no.length ? [...out.slice(0, 1), plainVotes(z)] : out.length ? out.slice(0, 2) : [plainVotes(z)];
 }
 
 /**
@@ -959,12 +969,22 @@ export function reprintNote(v: FinalVersion, current = RULESET_TAG): string | nu
 /** 用事先后（只提醒，不否决、不改候选）：[先, 后, 可否同日, 提醒]。 */
 const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
   marriage: [
+    ['dinghun', 'nacai', true, '订婚一般早于过大礼（也有同一天办的）'],
+    ['dinghun', 'anchuang', false, '订婚应早于安床'],
+    ['dinghun', 'jiaqu', false, '订婚应早于嫁娶'],
     // 第四轮 G-57：同一天不提醒
     ['nacai', 'anchuang', true, '过大礼（纳采）应早于安床'],
     ['nacai', 'jiaqu', false, '纳采应早于嫁娶'],
     ['anchuang', 'jiaqu', false, '安床应在嫁娶之前（通常婚前几天）'],
   ],
-  ruzhai: [['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）']], // 家用版「由师傅定」→「自己定」（第六轮回归 G-01，见 orderWarnings）
+  ruzhai: [
+    ['qianyue', 'jiaofang', false, '先签约，再交房'],
+    ['qianyue', 'banjia', false, '先签约，再入宅'],
+    ['qianyue', 'anchuang', false, '先签约，再安床'],
+    ['jiaofang', 'banjia', true, '先交房（拿到钥匙），再入宅'],
+    ['jiaofang', 'anchuang', true, '先交房（拿到钥匙），再安床'],
+    ['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）'],
+  ], // 家用版「由师傅定」→「自己定」（第六轮回归 G-01，见 orderWarnings）
   zaozang: [],
   sangshi: [], // 第八轮 F18：按 KE_TYPES 的次序两两比（成服、出殡、安葬，同一天可以）
   zhuangxiu: [], // 按 KE_TYPES.zhuangxiu 的次序，已定日子的两两都比（见 orderWarnings）
@@ -1039,6 +1059,35 @@ export function candBound(c: Commission, itemId: string, dateOf: (itemId: string
   return own && (!prev || own.date > prev.date) ? { ...own, strict: false } : prev;
 }
 /**
+ * 免费版几件事各给一天，照先后排（第十一轮 r16-9：安床写在入宅后面，日子却早一个月）。best 是「选日子」免费预告的那一天（D-0038）；
+ * 婚嫁先看婚期，别的件往前找；不合先后的换相邻的月份，都不合就给 after（排在哪一件前后），不硬给一个反的日子。
+ */
+export type FreePick<T> = { day?: T; after?: string };
+export async function freePlan<T extends { date: string }>(c: Commission, today: string, items: KeItemDef[], months: string[], best: (it: KeItemDef, month: string, from: string) => Promise<T | null | undefined>): Promise<Record<string, FreePick<T>>> {
+  const got: Record<string, FreePick<T>> = {};
+  const dateOf = (id: string) => (c.items.includes(id) ? got[id]?.day?.date ?? c.choices[id]?.date : undefined);
+  for (const it of [...items].sort((a, b) => (c.type === 'marriage' ? Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu') : 0))) {
+    if (!it.ruleEvent || chengfuSpan(c, it.id, today)) continue;
+    const [low, cap] = [candBound(c, it.id, dateOf), candCap(c, it.id, dateOf)];
+    const back = c.type === 'marriage' && it.id !== 'jiaqu' && !!cap;
+    const [lo, now] = [low?.date.slice(0, 7) ?? '', today.slice(0, 7)];
+    const start = lo > (months[0] ?? now) ? lo : months[0] ?? now;
+    const ms = Array.from({ length: back ? 3 : months.length }, (_, i) => shiftMonth(back ? cap!.date.slice(0, 7) : start, back ? -i : i)).filter((m) => m >= now && m >= lo && m <= MAX_DAY.slice(0, 7));
+    const from = c.type === 'baobao' && low && low.date > today ? low.date : today;
+    const gap = it.id === 'nacai' || it.id === 'dinghun' ? dateOf('jiaqu') : undefined;
+    got[it.id] = {};
+    for (const m of ms) {
+      const d = await best(it, m, from);
+      if (!d) continue;
+      if (afterBound(d.date, low) && beforeCap(d.date, cap) && (!gap || d.date <= plusDays(gap, -WED_GAP))) { got[it.id] = { day: d }; break; }
+      got[it.id] = { after: cap && !beforeCap(d.date, cap) ? `${cap.label}之前` : low && !afterBound(d.date, low) ? `${low.label}之后` : '婚期之前' };
+    }
+  }
+  return got;
+}
+/** 过大礼（订婚）离婚期至少几天（第十一轮 r11-2）。 */
+export const WED_GAP = 3;
+/**
  * 丧事日课的成服照礼排（第九轮 w6、v15 等 13 人：按成服吉日表挑，12 月一天都没有，排到三七，出殡被拖到五七）：
  * 《协纪》卷三十五「入殓、成服各有礼制，不问阴阳」，旧礼一般过世后第三天（过世当天算第一天，同做七）。
  * 候选从第三天（已过了就从今天）起连列 CHENGFU_SPAN 天，按日子先后，等级照写不当门槛；没填过世的日子从今天起。不改任何一天的等级。
@@ -1057,7 +1106,7 @@ export const CHENGFU_LI = '成服照礼在大殓以后办，一般是过世后�
 export const afterBound = (date: string, b?: { date: string; strict: boolean }) => !b || date > b.date || (!b.strict && date === b.date);
 /** 宝宝日课最多看到满月、百日后几天（D-0023 第 15 点）。 */
 export const BABY_SPAN = 30;
-const plusDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const plusDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 /**
  * 候选的上限：排在它后面、已定的几项里最早的那一天（第六轮 G-72：先定了后面的，前面的不再列在它之后的日子）；
  * 宝宝日课满月酒、剃胎头最多到满月后 30 天，百日最多到第 100 天后 30 天（D-0023 第 15 点）。已定的那天另算。
@@ -1299,7 +1348,7 @@ export function sortHours<T extends Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partia
 /** 时辰钟点的白话：夜间（亥子丑寅）标出，子时注跨日。 */
 /** 1.23.0（F-34，D-0020）：婚嫁日课里纳采、安床也避新人——当天地支冲新郎或新娘生肖的日子不列（同嫁娶）。 */
 export const chongNewlywed = (itemId: string, ganzhi: string, couple?: { bride?: string; groom?: string } | null) =>
-  (itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => !!z && ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
+  (itemId === 'dinghun' || itemId === 'nacai' || itemId === 'anchuang') && !!couple && [couple.bride, couple.groom].some((z) => !!z && ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 6) % 12 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(ganzhi[1]));
 /** date：给了日子时，子时写清公历起讫——这一天的子时从前一天 23 点起（1.23.0 O-01，第三轮 m2：单子印「3/6 子时」客户会在 3/6 夜里办）。 */
 export function hourSpan(zhi: string, range: string, date?: string): { span: string; night: boolean } {
   if (zhi === '子' && date) {
@@ -1414,7 +1463,7 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
   check(['gongqi'], (x) => typeof x === 'number' && Number.isFinite(x) && x > 0, '装修工期');
   check(['where'], (x) => isStr(x) && (x === 'cn' || x === 'local' || /^[A-Za-z0-9_+\-/]{1,64}$/.test(x)), '办事地');
   check(['fenjin'], (x) => !!obj(x) && Object.values(obj(x)!).every((y) => isStr(y) && y.length <= SHORT_MAX), '分金');
-  check(['noJia'], (x) => x === true, '勾选项');
+  check(['noJia', 'noSanniang'], (x) => x === true, '勾选项');
   check(['jiaAuto'], isStr, '称呼');
   if (c.family !== undefined) {
     const f = Array.isArray(c.family) ? c.family.filter(personOk) : [];
@@ -1629,6 +1678,17 @@ export function yearXzLine(raw: string[], place: string): string {
   const jin = /房子坐向（([乾亥酉丁])山）今年逢年克/.exec(ys.join('\n'));
   if (jin && ys.every((x) => /今年逢年克/.test(x))) return `${place}的朝向这一段逢年运克（坐${jin[1]}山的年克按冬至前后分开算，不是整年），这段时间${act}都受影响，不是这天本身不好`;
   return `${place}的朝向有整年的讲究（${names}${jin ? `；其中年运克坐${jin[1]}山按冬至前后分开算` : ''}），这一年${act}都受影响，不是这天本身不好`;
+}
+/** 判语里的「今年（未年）」说的是那天所在的年：看 2028 年 1 月的日子写成「2027 农历年（未年）」，不像在说现在（第十一轮 r11-12）。 */
+const yearOfDate = (z: string, date: string) => { const y = Number(date.slice(0, 4)); return ZHI12[(((y - 4) % 12) + 12) % 12] === z ? y : y - 1; };
+export const yearWord = (x: string, date: string) => x.replace(/今年（([子丑寅卯辰巳午未申酉戌亥])年）/g, (_m, z: string) => `${yearOfDate(z, date)} 农历年（${z}年）`);
+/** 婚嫁这一年的婚凶年、太岁冲新人（服务器提醒原文）：改成合婚那一句的格式，整年只在前面说一次（第十一轮 r11-7）。 */
+export const HUN_YEAR_RE = /^今年（(.)年）(?:是属.的新([郎娘])不宜(?:出嫁|娶亲)的年份|太岁冲新([郎娘])的生肖（属(.))/;
+export function hunYearOf(x: string, date: string): { y: number; why: string } | null {
+  const m = HUN_YEAR_RE.exec(x);
+  if (!m) return null;
+  const who = (m[2] ?? m[3]) === '郎' ? '男方' : '女方';
+  return { y: yearOfDate(m[1], date), why: m[2] ? `${who}的婚凶年${/《剋择讲义》/.test(x) ? '（《剋择讲义》）' : ''}` : `太岁冲${who}的生肖（属${m[4]}）` };
 }
 /** 「年克山家」「阴府太岁」那一句提醒只说这天真碰上的（第七轮 k12：店只逢阴府太岁，却也说年克山家）。raw：服务器 xz.veto、xz.minor 原文。 */
 export const softYearNote = (note: string, raw: string[]) => {

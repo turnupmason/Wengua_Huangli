@@ -81,7 +81,9 @@ describe('今日页说宜不宜 = 选日子按我家的等级（2027 年 1、2 �
         say('明天一行', t, yiIn(t));
       }
       // 提醒、小组件：每天一句按我家筛过
-      for (const x of mineDays(dig, (d, l) => { const t = tiersOf.get(d)!.get(idOf.get(l)!); return t === undefined ? undefined : good(t); })) {
+      const mine = mineDays(dig, (d, l) => tiersOf.get(d)!.get(idOf.get(l)!));
+      mine.forEach((x, i) => { if (i && (x.t === mine[i - 1].t || x.s === mine[i - 1].s)) off.push(`${x.d} 和前一天同一句「${x.t}｜${x.s}」`); }); // 第十一轮：按我家筛过也不许和昨天一样
+      for (const x of mine) {
         for (const l of [...x.yi, ...[...`${x.t}。${x.s.replace(/下个吉利的日子.*$/, '')}`.matchAll(/宜([^；。，]+)/g)].flatMap((m) => m[1].split('、'))]) {
           const t = tiersOf.get(x.d)!.get(idOf.get(l)!);
           if (t && !good(t)) off.push(`${x.d} 提醒「${x.t}｜${x.s}」：${l} 按我家是${t}`);

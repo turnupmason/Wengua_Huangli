@@ -31,7 +31,7 @@ async function check(browser, width, fan, broken) {
     const names = await p.evaluate(() => window.__huangliBootNames);
     for (const month of [a,b]) {
       if (month === b) await grid.locator('.boot-next').press('Enter');
-      const cells = months[month].cells.filter(c => c.date.startsWith(month));
+      const cells = months[month].cells.map(([date, sub]) => ({ date, sub })).filter(c => c.date.startsWith(month));
       const actual = await grid.locator('[data-day]').evaluateAll(all => all.map(el => [el.dataset.day, el.querySelector('small')?.textContent || '', el.getAttribute('aria-label'), el.clientWidth, el.scrollWidth, el.clientHeight]));
       assert.equal(actual.length, cells.length);
       cells.forEach(({date,sub},i) => {

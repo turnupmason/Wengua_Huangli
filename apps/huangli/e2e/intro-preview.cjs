@@ -55,10 +55,43 @@ async function check(browser, metered) {
     await page.close();
   }
 }
+// 模拟主线程暂停，旧的超时任务比已有响应的回调先运行。
+async function delayedTimer(browser) {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  try {
+    await page.addInitScript(() => {
+      const now = performance.now.bind(performance);
+      const later = window.setTimeout.bind(window);
+      let skew = 0;
+      performance.now = () => now() + skew;
+      window.setTimeout = (f, ms, ...args) => {
+        if (ms !== 12000) return later(f, ms, ...args);
+        return later(() => {
+          skew = 12500;
+          f();
+          queueMicrotask(() => window.releasePreview());
+        }, 0);
+      };
+      Object.defineProperty(navigator, 'connection', { value: { saveData: false, downlink: 10 } });
+      const fetch = window.fetch.bind(window);
+      const ready = new Promise(resolve => { window.releasePreview = resolve; });
+      window.fetch = (url, init) => {
+        if (!String(url).includes('/almanac/teaser?')) return fetch(url, init);
+        const date = new URL(url, location.href).searchParams.get('from');
+        return ready.then(() => ({ ok: true, json: async () => ({ top: 1, best: { date, tier: '上吉' } }) }));
+      };
+    });
+    await page.goto(base.href);
+    await page.locator('.ask-out[href*="e=banjia"][href*="&d="]').waitFor({ timeout: 6000 });
+    console.log(browser.browserType().name(), '迟到的定时器没有丢掉已到的预告');
+  } finally { await page.close(); }
+}
+
 (async () => {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch();
     try {
+      await delayedTimer(browser);
       await check(browser, false);
       await check(browser, true);
     } finally { await browser.close(); }

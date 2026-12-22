@@ -79,7 +79,7 @@ describe('第 7 条：免费孕妇提醒按天判预产期，和会员一致', (
   });
   it('页面发预产期，去掉 shortcut 注释', () => {
     const pv = pickSource;
-    expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue, 'now', certWd\)/);
+    expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue, 'now', certWd, offWo\)/ /* 第十一轮：要上班日办的事另带假日地区 */);
     expect(pv).not.toMatch(/shortcut：预产期所在那个月仍整月按孕妇预告/);
   });
 });
@@ -94,7 +94,7 @@ describe('第 8 条：开店日课第一件逢法定假日同级排后、不当�
   it('接线：只管第一件、算进排后与让开的理由', () => {
     const pv = src('ui/ProView.tsx');
     expect(pv).toMatch(/const holLate = \(d: Pick<Judged, 'date'>\) => firstNear && !!holOf\(d\.date\) && !holOf\(d\.date\)!\.work;/);
-    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\);/);
+    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\) \|\|/);
     expect(pv).toMatch(/放假，多数单位不办公，签约、办手续不便/);
   });
 });

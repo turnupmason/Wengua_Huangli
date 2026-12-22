@@ -6,6 +6,7 @@
  */
 import { useContext, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
+import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { ZHI } from '../../../domain/ganzhi';
@@ -14,7 +15,7 @@ import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
 import { DateBox } from '../../DateBox';
@@ -185,12 +186,13 @@ export default function DonggongTool() {
             {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, jianDir(j))}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>}
-        <Bad at={at('birth')}><label>{tidy('当家人的生日（公历，选填）')}<Hint>生日只存在这台设备上；查询时只发出生年的干支，和朝向、年份。</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>{tidy('当家人的生日（公历，选填）')}<Hint>{`${stays('home', '生日')}；查询时只发出生年的干支，和朝向、年份。`}</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("暂时连不上，稍后再试。")}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : a && ran && (() => {
+        <Fetching what="这三年的资料" busy={busy} net={res === 'net'} retry={run} />
+        {res === 'net' ? null : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : a && ran && (() => {
           // 三年都已过去（查旧年份）时不按今天截，整段照列
           const live = a.years.some((y) => y.months.some((m) => m.to >= today));
           const cut = live ? today : '';

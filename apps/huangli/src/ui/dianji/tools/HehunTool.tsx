@@ -1,6 +1,7 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
+import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
@@ -10,11 +11,11 @@ import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth } from '../../../domain/selection';
-import { yearSlow } from '../../../domain/calendarShare';
+import { hunDownSay } from '../../../domain/calendarShare';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange } from '../Tools';
 import { DateBox } from '../../DateBox';
@@ -66,7 +67,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
 export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
-export const hunDownSay = (hit: HehunResult['plan']['downWhy']) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '') /* 第十一轮 r15-3、r15-4、r28-7：和选日子同一句，「婚凶年」原话只在展开里 */;
+export { hunDownSay };
 /** 大字按表里几项相合、几项要留意分（第十轮复测 p24-5：原来四对里三对同一个标题）。 */
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];
@@ -293,7 +294,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算，不发给服务器。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note={keptParts().includes('home') ? '合婚只在这台设备上算。' : '生日只在这台设备上计算，不发给服务器。'} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>两人现在（刚认识的选「恋爱中」）</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v} onClick={() => set({ stage: v })}>{t}</button>)}
@@ -331,9 +332,8 @@ export default function HehunTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
       {/* 第八轮二 today#16（U9-6，z2）：第一次要载入合婚用表，点了「测算」到出结果之间结果区说一句，不空着 */}
       {busy && !res && <p className="alm-state" role="status">{tidy("正在算…第一次要载入资料，几秒就好。")}</p>}
-      {res === 'net' ? (
-        <p className="alm-state is-error" role="alert">{tidy("合婚用的资料暂时取不到，稍后再试。")}</p>
-      ) : res === 'bad' ? (
+      {!busy && <Fetching what="合婚用的资料" busy={false} net={res === 'net'} retry={run} /> /* 正在算那句上面已有 */}
+      {res === 'net' ? null : res === 'bad' ? (
         <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p>
       ) : (
         res && ran && (() => {

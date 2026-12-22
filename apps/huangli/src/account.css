@@ -3,10 +3,14 @@
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0;
   background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer;
 }
+a.app-acct { text-decoration: none; }
+/* 「我的」没登录时和旁边「设置」一样素，红底只留给要办的那一步 */
+.app .app-acct:not(.is-in) { border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 500; }
+.app .app-acct[aria-current] { color: var(--mo); font-weight: 600; }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
 .app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 500; }
 .app-acct img, .app-acct-i { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-.app-acct-i { display: inline-grid; place-items: center; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--hd); }
+.app-acct-i { display: inline-grid; place-items: center; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--hd); }
 .app-acct.is-member { border-color: var(--ji); }
 .app-acct.is-member .app-acct-s { color: var(--ji); font-weight: 600; }
 .app-acct.is-error .app-acct-s { color: var(--xiong); }

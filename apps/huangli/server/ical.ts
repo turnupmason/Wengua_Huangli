@@ -4,7 +4,7 @@
  */
 import { festOf, tzFnOf, validDay } from './almanac';
 import { dayFacts } from './yuxiaji';
-import { digestOf, type LeafFor } from './digest';
+import { digestOf, hoursOn, type LeafFor } from './digest';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
 import { festLead } from '../src/domain/plain';
@@ -13,6 +13,27 @@ import { SHEN, shenDays } from '../src/domain/lunarNext';
 const KINDS = ['moon', 'jie', 'day', 'god'] as const;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 
+/**
+ * 同一天只留一条（第十一轮 r37-9：「八月十五」「中秋」占两行，手机一天只显示两三条）：「中秋（八月十五）」「观音菩萨神诞（二月十九）」。
+ * 说明逐条接着写；有一条要提醒的就提醒。每天一句自己带着节日名，并进来时放在后面。
+ */
+export function oneADay(days: IcsDay[]): IcsDay[] {
+  const kind = (d: IcsDay) => d.uid!.split('-')[0];
+  const by = new Map<string, IcsDay[]>();
+  for (const d of days) by.set(d.date, [...(by.get(d.date) ?? []), d]);
+  return [...by.values()].map((xs) => {
+    if (xs.length < 2) return xs[0];
+    const of = (k: string) => xs.filter((x) => kind(x) === k).map((x) => x.title);
+    const main = [...of('jie'), ...of('god')].join('、');
+    const moon = of('moon')[0];
+    const head = main ? `${main}${moon ? `（${moon}）` : ''}` : moon;
+    const day = of('day')[0];
+    return {
+      ...xs[0], title: [head, day && !head.includes(day) ? day : ''].filter(Boolean).join('，'), note: xs.map((x) => x.note).filter((n, i, all): n is string => !!n && !all.some((m, j) => j !== i && (m ?? '').includes(n) && (m !== n || j < i))).join('\n'),
+      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet),
+    };
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
 /** 参数不对返回 null（400）。 */
 export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: LeafFor): string | null {
   const ks = (params.get('k') ?? '').split(',');
@@ -28,11 +49,11 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
     const f = dayFacts(date);
     if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}` });
     const jie = [festOf(f), f.jieqi].filter(Boolean);
-    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
+    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
   }
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, quiet: true, uid: `day-${x.d}` });
-  const text = icsCalendar(out, now, '问卦•黄历');
+  const text = icsCalendar(oneADay(out), now, '问卦•黄历');
   return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;
 }
 
@@ -47,6 +68,12 @@ export function feedAnswer(path: string, params: URLSearchParams, now = new Date
   if (path !== '/api/almanac/digest') return null;
   const d = params.get('d');
   const tz = tzFnOf(params.get('tzn'));
+  // 「我们家的一年」：一次问几个日子的好时辰，最多 16 天、往后 400 天以内
+  const on = params.get('on')?.split(',');
+  if (on) {
+    if (tz === null || on.length > 16 || on.some((x) => !validDay(x) || Date.parse(x) < now.getTime() - 3 * 864e5 || Date.parse(x) > now.getTime() + 400 * 864e5)) return bad;
+    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(on.map((x) => [x, hoursOn(x, tz, leafFor)])) }) };
+  }
   // 只答今天前后各两天起的：这是给小组件的，不是批量导出
   if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;
   return { status: 200, type: bad.type, body: JSON.stringify({ days: digestOf(d, DIGEST_DAYS, tz, leafFor) }) };

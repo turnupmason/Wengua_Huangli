@@ -64,7 +64,7 @@ export function widgetJson(days: DigestDay[], today: string): string {
   const f = follow;
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => ({ d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(x.t), yi: x.yi.map(f), ji: x.ji.map(f), h: x.h ?? '' })),
+    days: days.map((x) => ({ d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(x.t), yi: (x.yi.length || !x.p.q ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写书里当天宜的小事 */.map(f), ji: x.ji.map(f), h: x.h ?? '' })),
     picks: comingDates(today).slice(0, 5).map((p) => ({ d: p.date, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天', tomorrow: '明天', none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });

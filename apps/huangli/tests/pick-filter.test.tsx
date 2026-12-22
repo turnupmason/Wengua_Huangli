@@ -99,7 +99,7 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
   fireEvent.click(node('[data-date="2026-12-24"]')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
-  expect(node('.pick-day-details')?.textContent).toContain('12月24日');
+  expect(node('.pick-now-row p')?.textContent).toContain('12月24日'); // 第十一轮 r13-10：月历下一句结论带日子，按钮只写「看这天」
   fireEvent.click(node('.pick-day-details')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(4));
   expect(document.activeElement).toBe(node('.alm-side'));
@@ -155,7 +155,7 @@ it('从理发详情直接找剃胎头，保留当前月份', async () => {
 
 it('开业预告不改写入口已经选定的日期', async () => {
   const { node, current } = setup('kaiye', '2026-12-23', false);
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: WAIT });
+  await waitFor(() => expect(node('.alm-teaser-best .alm-teaser-day' /* 第十一轮 r07-6：「可考虑的哪几天」也能点，排在前面 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
   expect(current()).toBe('2026-12-23');
   expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
 }, 12000);
@@ -224,7 +224,7 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   // 1.40.0：安床不动土、叠讲究只排序，12/18（周五）回到上吉，免费预告最好的一天是 18 日
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月18日'), { timeout: WAIT });
+  await waitFor(() => expect(node('.alm-teaser-best .alm-teaser-day' /* 第十一轮 r07-6：「可考虑的哪几天」也能点，排在前面 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
   const expected = date ?? '2026-12-18';
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');

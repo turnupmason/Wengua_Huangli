@@ -22,10 +22,11 @@ async function check(engine) {
     const chosen = p.locator('[data-date="2027-01-15"][aria-pressed=true]');
     await chosen.waitFor();
     assert.equal(css, 0);
-    const account = p.locator('button.app-acct');
+    // 账号按钮在「我的」页；从选日子就地打开（会员锁、开通按钮）走同一个事件
+    const open = () => p.evaluate(() => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: 'account' })));
     const close = p.locator('.acct-x');
     const ready = p.waitForRequest(/\/AccountSheet-[\w-]+\.css$/);
-    await account.click();
+    await open();
     await ready;
     await close.waitFor();
     assert.equal(await p.locator('.acct').evaluate(el => el.clientWidth <= innerWidth), true);
@@ -33,7 +34,7 @@ async function check(engine) {
     await close.waitFor({state:'detached'});
     await chosen.waitFor();
     release();
-    await account.press('Enter');
+    await open();
     await p.locator('.acct-form,.acct-social,.acct-email-link').first().waitFor({state:'attached'});
     const overflow = await p.locator('.acct-body').evaluate(el => el.scrollWidth - el.clientWidth);
     assert(overflow <= 1, '账号面板超宽 ' + overflow);

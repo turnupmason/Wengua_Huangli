@@ -32,7 +32,7 @@
 .app .fm-ask { display: grid; gap: 10px; margin-top: 8px; }
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
-.app .fm-side > button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); }
+.app .fm-side > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 .app .fm-ask > button { min-height: 44px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
 .app .fm-ask > button:disabled { opacity: .45; }
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
@@ -46,7 +46,7 @@
 .app .fm-30 { margin: 4px 0 8px; }
 .app .fm-30 > p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .app .fm-30 > p > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
-.app .fm-30 > p > button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); }
+.app .fm-30 > p > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 .app .fm-30 table { width: 100%; max-width: 560px; border-collapse: collapse; font: var(--fs-sm)/1.3 var(--sn); color: var(--mo); }
 .app .fm-30 caption { padding: 0 0 6px; text-align: left; color: var(--mo-2); }
 .app .fm-30 :is(th, td) { padding: 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: center; }

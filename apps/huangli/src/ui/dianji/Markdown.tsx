@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
-import { toJian } from '../../domain/fanti';
+import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
 import { sqMarks, sqPiece, squeeze, tidy } from '../tidy';
 
@@ -294,6 +294,32 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
 /** 标题里的「——」只在显示时换（章节定位仍按原标题）：前面已有冒号的，后半句放括号里；否则换冒号（2026-12-21 清套话）。 */
 export const headShow = (s: string) => { const i = s.indexOf('——'); if (i < 0) return s; const rest = s.slice(i + 2).replace(/——/g, '，'); return /[：:]/.test(s.slice(0, i)) ? `${s.slice(0, i)}（${rest}）` : `${s.slice(0, i)}：${rest}`; };
 const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
+/** 第十一轮 r26-10：一段（一个小标题到下一个小标题）的可复制文字。 */
+const plainMd = (s: string) => headText(s.replace(/\u0001/g, ''));
+export function sectionText(blocks: Block[], from: number, to: number): string {
+  return blocks.slice(from, to + 1).flatMap((b) => (b.t === 'hr' || b.t === 'h' ? [] : b.t === 'list' ? b.items.map(plainMd) : b.t === 'table' ? [b.head, ...b.rows].map((r) => r.map(plainMd).join('　')) : [b.t === 'code' ? b.text : plainMd(b.text)])).join('\n');
+}
+/** 每段最后一块 → 这一段从哪一块起、小标题是什么。 */
+export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: string }> {
+  const out = new Map<number, { from: number; head: string }>();
+  let [from, head, last] = [0, '', -1];
+  blocks.forEach((b, i) => {
+    if (b.t === 'h') { if (last >= from) out.set(last, { from, head }); [from, head, last] = [i + 1, headShow(headText(b.text)), -1]; }
+    else if (b.t !== 'hr') last = i;
+  });
+  if (last >= from) out.set(last, { from, head });
+  return out;
+}
+function CopySection({ text, cite }: { text: () => string; cite: string }) {
+  const [said, setSaid] = useState('');
+  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => void import('./toolShare').then((m) => m.copyWords(`${text()}\n${cite}`)).then(setSaid)}>复制这一段，带出处</button><span role="status">{said}</span></p>;
+}
+/** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
+export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
+/** 繁体原文：换成简体会变的字占一成以上。 */
+export const isFanText = (src: string) => { const s = src.replace(/\s/g, '').slice(0, 3000); const j = toJian(s); return s.length > 100 && [...s].filter((c, i) => c !== j[i]).length > s.length * 0.1; };
+const JIAN_KEY = 'huangli.dj.jian';
+
 interface Head { i: number; level: number; text: string; line: number }
 
 /** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
@@ -464,8 +490,14 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
 }
 
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back }: { src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
-  const blocks = useMemo(() => parseMarkdown(src), [src]);
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, cite }: { /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
+  const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
+  const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
+  const turn = fan && jian;
+  const blocks = useMemo(() => parseMarkdown(turn ? toJian(src) : src), [src, turn]);
+  const ends = useMemo(() => (cite ? sectionEnds(blocks) : new Map<number, { from: number; head: string }>()), [blocks, !cite]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 第十一轮 r26-2：从这一页点干支去看黄历再返回，展开的节、翻到的位置照原样（记在这条历史记录上，和 App 记滚动位置同一处）
+  const [again] = useState(() => { const s = history.state; return s?.dj?.path === path && s.y > 0 ? (s as { y: number; dj: { open: number[]; limit: number } }) : null; });
   const resume = useMemo(() => {
     const p = line && !terms.length ? readingPosition() : null;
     return p?.path === path && p.line === line ? p : null;
@@ -473,19 +505,28 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const length = useMemo(() => src.trimEnd().split('\n').length, [src]);
   const heads = useMemo(() => blocks.flatMap((b, i): Head[] => (b.t === 'h' && b.level <= 3 ? [{ i, level: b.level, text: headText(b.text), line: b.line }] : [])), [blocks]);
   // 长篇分段显示；要跳到的那一行（或那一节）所在的块一定先显示出来
-  const secAt = section ? heads.find((h) => h.text === section)?.i ?? -1 : -1;
+  const secAt = section ? heads.find((h) => h.text === section || (turn && h.text === toJian(section)))?.i ?? -1 : -1;
   const need = Math.max(line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) + 20 : 0, secAt + 20);
-  const [limit, setLimit] = useState(Math.max(PAGE_BLOCKS, need));
-  const [goto, setGoto] = useState<number | null>(secAt >= 0 ? secAt : null);
+  const [limit, setLimit] = useState(Math.max(PAGE_BLOCKS, need, again?.dj.limit ?? 0));
+  const [goto, setGoto] = useState<number | null>(secAt >= 0 && !again ? secAt : null);
   // 长篇按节折叠（第三轮 J-26）：要跳到的那一节先打开；没有目标时打开第一节。折起的只是不显示，内容都在
   const fold = useMemo(() => foldSections(blocks), [blocks]);
   const secs = fold ? blocks.flatMap((_, i) => (fold.owner[i] === i ? [i] : [])) : [];
   const [open, setOpen] = useState<Set<number>>(() => {
     if (!fold) return new Set();
+    if (again) return new Set(again.dj.open);
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
     const t = lineAt >= 0 ? lineAt : secAt;
     return new Set([t >= 0 ? fold.owner[t] : secs[0]]);
   });
+  useEffect(() => {
+    try { history.replaceState({ ...(history.state ?? {}), dj: { path, open: [...open], limit } }, '', location.href); } catch { /* 频率超限：这次不记 */ }
+  }, [path, open, limit]);
+  useEffect(() => {
+    if (!again) return;
+    const f = requestAnimationFrame(() => window.scrollTo({ top: again.y, behavior: 'instant' }));
+    return () => cancelAnimationFrame(f);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (i: number, on: boolean) => setOpen((o) => (o.has(i) === on ? o : new Set(on ? [...o, i] : [...o].filter((x) => x !== i))));
   const allOpen = secs.every((i) => open.has(i));
   const jump = (i: number) => {
@@ -508,6 +549,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const hit = ref.current.querySelector<HTMLElement>(`[data-row="${line}"]`) ?? els.filter((e) => Number(e.dataset.line) <= line).pop();
     if (hit) {
       if (terms.length) hit.classList.add('dj-hit');
+      if (again) return;
+      // 第十一轮 r26-3：长列表、长段落落在标黄的那个词上，不落在开头
+      const word = terms.length ? (hit.querySelectorAll('li')[line - Number(hit.dataset.line)]?.querySelector('mark') ?? hit.querySelector('mark')) : null;
       const frame = requestAnimationFrame(() => {
         // 先在表内定位行，再把表头带到阅读栏下方。直接滚到 tr 会遮掉表头。
         const table = hit.closest<HTMLElement>('.dj-table');
@@ -515,6 +559,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           const head = table.querySelector('thead')?.offsetHeight ?? 0;
           table.scrollTop += hit.getBoundingClientRect().top - table.getBoundingClientRect().top - head - table.clientTop;
           if (resume?.x) table.scrollLeft = resume.x * (table.scrollWidth - table.clientWidth);
+          else if (word && word.getBoundingClientRect().right > table.getBoundingClientRect().right) table.scrollLeft += word.getBoundingClientRect().left - table.getBoundingClientRect().left - table.clientWidth / 2;
         }
         const block = table?.closest('.dj-table-block') ?? hit;
         const col = resume?.readCol && block.querySelectorAll<HTMLElement>('.dj-row-read dt')[resume.readCol];
@@ -523,6 +568,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           col.style.scrollMarginTop = `calc(${getComputedStyle(picker).top} + ${picker.getBoundingClientRect().height + 10}px)`;
         }
         (col || block).scrollIntoView({ block: 'start', inline: 'nearest' });
+        if (word && !table && word.getBoundingClientRect().bottom > innerHeight * 0.6) word.scrollIntoView({ block: 'center', inline: 'nearest' });
         if (document.activeElement?.id === 'main') hit.focus({ preventScroll: true });
       });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）
@@ -533,6 +579,10 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);
   const one = (b: Block, i: number): ReactNode => {
+    const e = ends.get(i);
+    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} /></Fragment> : plain(b, i);
+  };
+  const plain = (b: Block, i: number): ReactNode => {
           const at = { 'data-line': b.line };
           switch (b.t) {
             case 'h': {
@@ -561,7 +611,21 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
       {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} />}
-      <div className="dj-md" ref={ref}>
+      <div className="dj-md" ref={ref} onCopy={cite && ((e) => {
+        // 自己选中几句来复制，也带上出处（第十一轮 r26-10）；短的多半是拿去查字，不加
+        const t = (window.getSelection()?.toString() ?? '').replace(/\u2060/g, '').trim();
+        if (t.length < 15) return;
+        e.preventDefault();
+        e.stopPropagation(); // main.tsx 的复制处理会把这里写的盖掉
+        e.clipboardData.setData('text/plain', `${t}\n${cite('')}`);
+      })}>
+        {toc && (signNote(src) || fan) && (
+          <div className="dj-signs">
+            {signNote(src) && <span>{tidy(`原文里的记号：${signNote(src)}。`)}</span>}
+            {fan && <button type="button" onClick={() => { setJian(!jian); try { localStorage.setItem(JIAN_KEY, jian ? '0' : '1'); } catch { /* 存不了：只管这一次 */ } }}>{jian ? '看繁体原文' : '换成简体看'}</button>}
+            {turn && <span>{tidy('简体是逐字换的，个别字可能不准，以繁体原文为准。')}</span>}
+          </div>
+        )}
         {fold && (
           <p className="dj-fold-all">
             全篇 {secs.length} 节

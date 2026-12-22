@@ -35,8 +35,9 @@ async function run(engine, browser, [width, height, size, locale]) {
       email: 'a-very-long-local-part-for-layout-recovery-1234567890@example.test', provider: 'email', avatar: null, anonymous: false }));
     localStorage.setItem('huangli.fs', size);
   }, size);
-  await p.goto(base.origin + '/#/today');
-  const account = p.locator('.app-acct.is-in');
+  await p.goto(base.origin + '/#/wode');
+  await p.locator('.app-acct.is-in').waitFor();
+  const account = p.locator('.mine-acct');
   await account.waitFor();
   await p.evaluate(async () => {
     const { purchaseProvider: shop } = await import(performance.getEntriesByType('resource').find(r => new URL(r.name).pathname === '/src/services/store.ts')?.name || '/src/services/store.ts');

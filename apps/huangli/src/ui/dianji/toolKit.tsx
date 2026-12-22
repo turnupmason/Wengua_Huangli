@@ -1,14 +1,17 @@
 /**
  * 推算工具共用的部件（2026-12-15 从 Tools.tsx 拆出，新工具各自一个文件时共用）：试用记账、输入框、结果区、错话、解释一节。
  */
+import { shareBase } from '../../domain/calendarShare';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
+import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
 import { normTime, useJia, type Jia } from '../../services/jia';
 import { shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
+import { joinLabel } from '../../domain/products';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -127,19 +130,35 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? (
-          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
+          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
-            <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
+            <button type="submit" disabled={busy}>{busy ? '正在查…' : runLabel}</button>
             {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
-            {/* 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了 */}
-            {busy && <span role="status">第一次要几秒，请稍候</span>}
+            <BusySay busy={!!busy} />
           </div>
         )}
       </form>
       {note && <p className="pro-why">{tidy(typeof note === 'string' ? tidy(note) : note)}</p>}
     </section>
   );
+}
+
+/** 第五轮 M-08：iPhone 上第一次要两三秒，说一声免得以为坏了。一直挂着（读屏才念得出后来的字），不忙时看不见；久了照实说慢。 */
+function BusySay({ busy }: { busy: boolean }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const t = setTimeout(() => setSlow(true), 10000);
+    return () => { clearTimeout(t); setSlow(false); };
+  }, [busy]);
+  return <span role="status" className={busy ? undefined : 'sr'}>{!busy ? '' : slow ? '网络有点慢，还在查，可以接着等' : '正在查，几秒就好'}</span>;
+}
+/** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
+export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
+  const [again, setAgain] = useState(false);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
 /**
@@ -254,7 +273,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
     try { return localStorage.getItem(NO_SAVE) ? 'no' : 'ask'; } catch { return 'ask'; }
   });
   const put = (j: Jia) => { save(j); setState('saved'); };
-  if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy(['已存进「我家」，只在这台设备上。去', <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
+  if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy([`已存进「我家」，${stays('home')}。去`, <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
   if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
   const opts: [string, () => Jia][] = me ? [['存', () => putBirth(jia, me)]]
     : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
@@ -273,10 +292,12 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
 export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
   const [shared, setShared] = useState('');
+  const url = `${shareBase()}#/tuisuan/${path}`; // App 里 location 不是网址，发出去的一律写官网
   return (
     <div className="dj-share no-print">
-      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', `${location.origin}${location.pathname}#/tuisuan/${path}`].join('\n')))}>复制文字</button>
+      {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
+      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', url].join('\n')))}>复制文字</button>
       {shared && <span role="status">{shared}</span>}
     </div>
   );

@@ -109,7 +109,24 @@ export const hourAltSay = (t: string, x: AlmanacJudgedData | undefined, md: (d: 
 export function fewSay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[], md: (d: string) => string): string {
   return isXph(d) ? `${isGood(d) && tierOf(d) !== '平' ? '日子好，只是' : ''}${hourAltSay(fewTag(d), hourAltDay(d, pool), md)}` : fewTag(d);
 }
-export const lateHead = (cautions: string[]) => LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '';
+/**
+ * 第十一轮 r20-6：好日子一天只有一两个时辰能用时的短话「只有 13–15 点能用」，和等级写在一起（各页、分享、按月网页都用这一句）。
+ * 只认服务器已算好的那两处（交节或平常的 cautions、few），不另算；时段里一个都没有的（noHourDay）另有说法，给空。开席不择时、看病听医院的不说。
+ */
+export function onlyHours(d: { cautions?: string[]; few?: string }, ev?: string): string {
+  if (ev && ['yanke', 'manyue', 'bairi', 'qiuyi'].includes(ev)) return '';
+  const late = d.cautions?.find((c) => LATE_RE.test(c)) ?? '';
+  const src = late ? (late.includes('没有能用的时辰') ? '' : (/能用的只有(.+)$/.exec(late) ?? /^只有([^：]+)能用：/.exec(late))?.[1] ?? '') : d.few?.startsWith('＃') ? '' : d.few ?? '';
+  const spans: [string, string][] = [];
+  for (const [, z, from, a, b] of src.matchAll(/(\S)时(?:后段)?（(?:(\d+:\d\d) 以后|(\d+)–(\d+) 点)/g)) {
+    const [s, e] = [from ?? a, b ?? String(2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) + 1)];
+    const last = spans[spans.length - 1];
+    if (last?.[1] === s) last[1] = e;
+    else spans.push([s, e]);
+  }
+  return spans.length ? `${ev === 'jiaqu' ? '接亲' : ''}只有 ${spans.map((x) => `${x.join('–')} 点`).join('、')}能用` : '';
+}
+export const lateHead = (cautions: string[]) => onlyHours({ cautions }) || (LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '');
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
  */
@@ -167,7 +184,7 @@ export function bestCaution(d: AlmanacJudgedData, opts: { owners?: Record<string
   const ygj = d.zonghe ? plainZonghe(d.zonghe).lines.find((l) => l.startsWith('这天逢杨公忌：')) : undefined;
   // 第六轮 F-20：伏断日最吉卡也提一句（不算进等级）；第十轮 p37-5：前面有别的要留意时也说，免得翻到下面才看到
   const fu = d.zonghe?.why.some((w) => /（伏断）$/.test(w)) && !d.reasons.some((r) => r.includes('伏断')) ? '这天是伏断日，有的书说诸事难成，不影响等级，只提醒' : '';
-  return [late, fewTag(d), ...wg, ...folk, rest, fu, ygj].filter((x) => x && !saidIn(x, opts.said)).join('；');
+  return [late, d.few?.startsWith('＃') ? fewTag(d) : '' /* 只剩一两个时辰的，卡头 onlyHours 已说 */, ...wg, ...folk, rest, fu, ygj].filter((x) => x && !saidIn(x, opts.said)).join('；');
 }
 /** 卡上第一句已说过这一条（去掉「这天」「已降一等」比，第一句写的是「所以降了一等」）。 */
 // 第七轮 x10：「要留意」里的「……，降一等」（没有「已」字）也算已说过（婚嫁 1/23「对新郎不利」卡上说了两遍）

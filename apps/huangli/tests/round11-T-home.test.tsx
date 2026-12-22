@@ -6,6 +6,7 @@ import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac
 import { digestOf } from '../server/digest';
 import { chosenZone, eventWhere, setEventWhere, type EventId } from '../src/domain/almanacShared';
 import { smallBad, smallMissing } from '../src/domain/plain';
+import { dayTip } from '../src/domain/dayTip';
 import { todayLead } from '../src/domain/todayLead';
 import { fetchOften } from '../src/services/api';
 import { AlmanacLeaf } from '../src/ui/AlmanacLeaf';
@@ -50,10 +51,15 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
     const b = render(<AlmanacLeaf date={TODAY} brief member />);
     await waitFor(() => expect(b.container.querySelector('.leaf-ji-lead')?.textContent).toMatch(/大事都不宜，理发、洗澡也改天。/), { timeout: 8000 });
   }, 20_000);
-  it('一句结论能换成「今天能做的一件」', () => {
-    const f = leafAnswer('2027-01-05');
-    const s = todayLead(f, [], '今天', { ...f.tiers, titou: '平' });
-    if (/是.日，适合/.test(s ?? '')) expect(todayLead(f, [], '今天', { ...f.tiers, titou: '平' }, { tip: '翻一翻旧相册' })).toMatch(/^今天适合翻一翻旧相册/);
+  it('没有大事可办的日子，先给书里当天点名的一件小事，和小组件同一件；没有的才按建除说', () => {
+    let named = 0;
+    for (let i = 0; i < 60; i++) {
+      const f = leafAnswer(add(TODAY, i));
+      const s = todayLead(f, [], '今天', f.tiers) ?? '';
+      const tip = dayTip(f);
+      if (tip.q) { named += 1; expect(s, f.date).toContain(`今天${tip.t}：${tip.s}；`); } else expect(s, f.date).toMatch(/^今天是.日，适合/);
+    }
+    expect(named).toBeGreaterThan(15);
   });
 });
 

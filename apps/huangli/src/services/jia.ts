@@ -245,13 +245,26 @@ export function familyGz(j: Jia, today: string): [string, string][] {
 export const elderName = (e: { name: string; year: number }, all: { name: string; year: number }[]) =>
   (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 && e.year ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
 /** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
-export const partnerLabel = (name: string) => (!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`);
+export const partnerLabel = (name: string) => (!name ? '合伙人' : name === '你' || name.startsWith('合伙人') ? name : `合伙人${name}`);
+/**
+ * 合伙人另存成一套资料的（套名写着「合伙」「股东」，第十一轮 r20-2）：看自己这套时照合伙人提醒；切到合伙人那套时，提醒的是「你」。
+ * 原来两套各看各的，同一天一套「很好」、一套「凶」，没人说一声。
+ */
+const PARTNER_SET = /合伙|股东/;
+function partnerSets(j: Jia): { name: string; gz: string }[] {
+  const s = loadStore(), theirs = PARTNER_SET.test(j.name ?? '');
+  return s.sets.flatMap((x, i) => {
+    const gz = x.name === j.name ? undefined : yearGz(...bjOf(x));
+    return gz && (theirs ? i === 0 : PARTNER_SET.test(x.name ?? '')) ? [{ name: theirs ? '你' : x.name!, gz }] : [];
+  });
+}
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
 /** gz：合伙人自己的生年干支（第七轮 C3，x14：正冲那句要写他自己的，不是当天冲的干支）。 */
 export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean; gz: string }[] {
-  return (j.places ?? [])
-    .filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place))
-    .map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) }))
+  return [
+    ...(j.places ?? []).filter((p) => p.shop && p.partner && p.partner.year >= 1901 && (!place || p.name === place)).map((p) => ({ name: p.partner!.name || '合伙人', gz: gzOfYear(p.partner!.year) })),
+    ...partnerSets(j),
+  ]
     .filter((x) => x.gz[1] === chongGz[1])
     .map((x) => ({ name: x.name, gz: x.gz, zheng: dayGz ? tkdc(dayGz, x.gz) : x.gz === chongGz }));
 }
@@ -461,6 +474,8 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
   } catch {
     return null;
   }
+  // 「存一份」的总文件（services/keep.ts）里也有「我家」这一段，在这里选了照样能导入
+  if ((raw as { kind?: unknown } | null)?.kind === 'keep') raw = (raw as { jia?: unknown }).jia;
   const r = raw as { kind?: unknown; cur?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
   if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
   const wang = backupDay(r.wang);
@@ -532,6 +547,8 @@ function writeStore(next: JiaStore, persistentOnly = false) {
   window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
 }
+/** 不在组件里存（services/keep.ts）：整份换成 next，同页各处跟着变；本机原档读不懂、存不进时不动，返回 false。 */
+export const putStore = (next: JiaStore): boolean => writeStore(next, true);
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */
 export function restoreJia(text: string) {
   const result = importJia(text, read());

@@ -179,7 +179,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     render(<Tools id="xiaoliuren" trial />);
     fireEvent.click(screen.getByRole('button', { name: '起一课' }));
     await waitFor(() => expect(toolTried('xiaoliuren')).toBe(true));
-    expect(screen.getByRole('button', { name: '开通会员继续起一课' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '免费试 7 天，继续起一课' /* 第十一轮 r32-3 */ })).toBeTruthy();
     expect(document.body.textContent!.split('今天的已用').length - 1).toBe(1);
   });
   it('I-18（第 17 点）：做七排期有复制文字、分享图片，复制的文字带农历；I-38：每一次能点到选日子祭祀', async () => {

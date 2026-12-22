@@ -4,16 +4,19 @@
  */
 import type { DianjiFile, DianjiIndex, DianjiSearch } from '../domain/dianji';
 import type { DreamSymbol } from '../domain/dream';
-import { AlmanacLocked, apiBase, currentToken } from './api';
+import { AlmanacLocked, apiBase, boundedRead, currentToken } from './api';
 
 const cache = new Map<string, Promise<unknown>>();
+/** 一直不回的一分钟后算没取到（才有得重试）；解梦的资料约 1.6 MB，时间给宽些。 */
 async function get<T>(path: string): Promise<T> {
   const auth = await currentToken();
-  const res = await fetch(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : undefined);
-  if (res.status === 401) throw new AlmanacLocked('sign-in');
-  if (res.status === 403) throw new AlmanacLocked('member');
-  if (!res.ok) throw new Error(`knowledge ${res.status}`);
-  return (await res.json()) as T;
+  return boundedRead(60000, async (signal) => {
+    const res = await fetch(`${apiBase()}${path}`, auth ? { signal, headers: { Authorization: `Bearer ${auth}` } } : { signal });
+    if (res.status === 401) throw new AlmanacLocked('sign-in');
+    if (res.status === 403) throw new AlmanacLocked('member');
+    if (!res.ok) throw new Error(`knowledge ${res.status}`);
+    return (await res.json()) as T;
+  });
 }
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   let p = cache.get(key) as Promise<T> | undefined;

@@ -1,9 +1,10 @@
 /** 第十一轮 D 组：小六壬、解梦页面上的样子。 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
+import { lunarOf, xiaoliuren } from '../src/domain/xiaoliuren';
 import { whole } from './whole';
 
 const SYMBOLS = [
@@ -100,4 +101,67 @@ describe('小儿关煞（r40-3、r23-10、r13-9）', () => {
     expect(JSON.parse(localStorage.getItem('huangli.guansha.last')!)).toMatchObject({ date: '2014-06-20', time: '08:00' });
     unmount();
   });
+});
+
+describe('小六壬先看问法（复走退回 r21-7）', () => {
+  const ask = (q: string, time: string) => {
+    render(<Tools id="xiaoliuren" />);
+    fireEvent.change(screen.getByPlaceholderText(/面试能不能过/), { target: { value: q } });
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-22' } });
+    fireEvent.change(document.querySelector('input[type=time]')!, { target: { value: time } });
+    fireEvent.click(screen.getByRole('button', { name: '起一课' }));
+    return { ans: document.querySelector('.dj-ans')!.textContent!, todo: [...document.querySelectorAll('.dj-todo li')].map((x) => x.textContent!) };
+  };
+  const daan = ['01:00', '03:00', '05:00', '07:00', '09:00', '11:00'].find((t) => { const l = lunarOf('2026-12-22', t); return xiaoliuren(l.month, l.day, l.zhi).gong.name === '大安'; })!;
+  it('「要不要回他消息」得大安：答能不能做，不答人还没出门；有一条能照做的', () => {
+    const { ans, todo } = ask('要不要回他消息', daan);
+    expect(ans).toContain('大安：可以，稳着来');
+    expect(ans).not.toMatch(/出门|动静/);
+    expect(todo).toEqual([expect.stringContaining('照你原来想的做'), expect.stringContaining('照实际情况拿主意')]);
+  });
+  it('分不出类的说这一宫的大意；挑哪天的带去选日子', () => {
+    expect(ask('今天运气怎么样', daan).ans).toContain('大安：安稳，事事顺');
+    cleanup();
+    const { ans, todo } = ask('什么时候搬家比较好', daan);
+    expect(ans).toContain('一课答不了');
+    expect(todo[0]).toBe('想挑哪一天，去选日子');
+  });
+});
+
+describe('第一次要取资料：点下去马上有话，没取到能重试（复走退回）', () => {
+  const fill: Record<string, () => void> = {
+    jiemeng: () => fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '梦见蛇' } }),
+    riqi: () => {},
+    nianjing: () => {},
+    qiming: () => {
+      fireEvent.change(screen.getByPlaceholderText('如：张、欧阳'), { target: { value: '王' } });
+      fireEvent.change(screen.getByLabelText(/^名（选填）/), { target: { value: '小明' } });
+    },
+  };
+  it.each([['jiemeng', '解梦'], ['riqi', '测算'], ['nianjing', '测算'], ['qiming', '测算']])('%s：慢的时候说正在查、按钮点不动；断网说是网络，重试后出结果', async (id, label) => {
+    vi.resetModules();
+    const { default: Fresh } = await import('../src/ui/dianji/Tools'); // 资料取过会记住，另起一份
+    const good = globalThis.fetch;
+    let mode: 'hang' | 'ok' = 'hang';
+    const waiting: ((e: Error) => void)[] = [];
+    vi.stubGlobal('fetch', vi.fn((u: string) => (mode === 'ok' ? good(u) : new Promise((_, no) => waiting.push(no)))));
+    render(<Fresh id={id} />);
+    fill[id]();
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    const btn = await screen.findByRole('button', { name: '正在查…' });
+    expect((btn as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByRole('status').map((x) => x.textContent).join('')).toContain('正在查');
+    const cut = async () => { for (let i = 0; i < 40 && !screen.queryByRole('alert'); i++) { waiting.splice(0).forEach((no) => no(new TypeError('Failed to fetch'))); await act(() => new Promise((r) => setTimeout(r, 100))); } };
+    await cut();
+    expect(screen.getByRole('alert').textContent).toMatch(/没取到，网络可能断了或太慢/);
+    expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.querySelector('.dj-result')!.textContent).toContain('正在查…');
+    await cut(); // 又断一次，还能再试
+    mode = 'ok';
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    await waitFor(() => expect(document.querySelector('.dj-ans')).not.toBeNull(), { timeout: 20000 });
+    expect(screen.queryByRole('alert')).toBeNull();
+  }, 60000);
 });

@@ -105,7 +105,7 @@ describe('X6、X8、X9、X11 说法', () => {
   });
   it('婚凶年说明照 F01：只提醒、同级排后', () => {
     expect(pick).not.toMatch(/一般的日子就别用了/);
-    expect(pick).toMatch(/新人的婚凶年只提醒，同样好的日子里排后/);
+    expect(pick).toMatch(/有老讲究说新人宜缓的年份只提醒，同样好的日子里排后/);
   });
   it('上任、看病不提还没出生的孩子；圈的日子换事项也在；分享图那行字按事项记、复制文字不带', () => {
     expect(pick).toMatch(/const unbornSay = \(\(ks\) => \(\['titou', 'chuaner'\]\.includes\(event\)/);

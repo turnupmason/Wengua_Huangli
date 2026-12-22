@@ -55,6 +55,7 @@ async function run(browser, name, desc, landscape) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), link);
     }
     await page.locator('.app-acct').click();
+    await page.locator('.mine-acct').click();
     await page.locator('.acct[role="dialog"]').waitFor();
     for (const key of ['Shift+Tab', 'Tab']) {
       await page.keyboard.press(key);

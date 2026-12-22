@@ -9,7 +9,7 @@ import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
-import { readPicked } from '../../../services/picked';
+import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, Basis, More, Todo } from '../answer';
 import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
@@ -31,7 +31,7 @@ export function weddingKnown(today: string): F & { from: string } {
   const ke = (Array.isArray(l) ? l : []).filter((c) => c?.type === 'marriage');
   const day = (c: (typeof ke)[number]) => (c.choices?.jiaqu?.date ?? '') >= today ? c.choices!.jiaqu!.date! : '';
   const one = ke.find(day) ?? ke[0];
-  const mine = readPicked().jiaqu?.find((d) => d >= today) ?? '';
+  const mine = comingDates(today).find((c) => c.event === 'jiaqu' && c.name !== '领证')?.date ?? '';
   return { zhi: one?.couple?.bride ?? readLocal<{ bride?: string }>(HUN_GZ_KEY)?.bride?.[1] ?? '', date: mine >= today ? mine : one ? day(one) : '', from: one?.couple?.bride ? '日课单' : '合婚' };
 }
 
