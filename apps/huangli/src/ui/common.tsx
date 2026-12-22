@@ -3,7 +3,7 @@
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
+import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -254,6 +254,7 @@ const onWidth = (update: () => void) => {
 const isNarrow = () => !!narrow?.matches;
 export const useNarrow = () => useSyncExternalStore(onWidth, isNarrow, () => false);
 const loadSearch = () => import('../domain/eventSearch');
+const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
@@ -304,7 +305,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
             setQ('');
             requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
           }}>查看全部事项</button></p>}
-          {found.link && <p className="alm-why-note"><a href={found.link.href}>{found.link.label}<span className="go" aria-hidden="true"> ›</span></a></p>}
+          {[found.link, ...(found.more ?? [])].map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
+          {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>

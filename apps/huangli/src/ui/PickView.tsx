@@ -42,6 +42,7 @@ import { DayDetail } from './dayDetailChunk';
 import { CalendarBasis } from './CalendarBasis';
 
 const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
+const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 const AlmanacLeaf = lazyRetry(() => import('./AlmanacLeaf').then(m => m.AlmanacLeaf), '日签');
 
 export type Judged = AlmanacJudgedData;
@@ -2317,7 +2318,17 @@ function TaishenNote({ date, event, due, ganzhi }: { date: string; event: string
   return (
     <>
       {now && <p className="alm-why-note alm-taishen">{tidy([<b>胎神</b>, taishenOnly(now), "我家有孕妇：这些地方、这个方位这天别动土、钉钉子、搬重物（旧时说法，只作提醒）。"])}</p>}
-      <p className="alm-why-note">{tidy(["家有孕妇", event === 'banjia' ? '搬家' : event === 'zhuangxiu' ? '装修' : event === 'anchuang' ? '安床' : '动土、装修', "，老讲究不是不能办，而是避开胎神所在的地方；万一动到了，古书另有化解的说法，见", <a className="dj-inline" href="#/dianji/book?b=B050&s=%E8%83%8E%E7%A5%9E">《剋择讲义》胎神<span className="go" aria-hidden="true"> ›</span></a>, "（旧时说法，只作参考）。"])}</p>
+      <p className="alm-why-note">{tidy(["家有孕妇", event === 'banjia' ? '搬家' : event === 'zhuangxiu' ? '装修' : event === 'anchuang' ? '安床' : '动土、装修', "，老讲究不是不能办，而是避开胎神所在的地方；这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。"])}</p>
+      {/* 第十轮 p14-2：孕妇不直接送进原书（一打开就是「伤胎」「坠胎」），先写老辈人怎么做，想看原书再点 */}
+      <details className="alm-why-all alm-tips">
+        <summary><Shut t="非动不可的，老辈人怎么做" /></summary>
+        <p className="alm-why-note">{tidy('能等的，换一天、换一处；不能等的，旧俗是先用黄纸写「奉请胎神到此」六个字，上香默请，暂放在僻静没人走动的地方，事情办完再化掉。图个安心。')}</p>
+        <p className="alm-src"><a className="dj-inline" href="#/dianji/book?b=B050&s=%E8%83%8E%E7%A5%9E">想看原书怎么写（旧时用语较重）<span className="go" aria-hidden="true"> ›</span></a></p>
+      </details>
+      <details className="alm-why-all alm-tips">
+        <summary><Shut t="往后 14 天胎神在哪，卧室能不能动" /></summary>
+        <Suspense fallback={null}><TaishenDays from={date} /></Suspense>
+      </details>
       {ys && <p className="alm-why-note">{tidy(`${ys}。`)}</p>}
       {near && <p className="alm-why-note">{tidy(`${near}。`)}</p>}
     </>
