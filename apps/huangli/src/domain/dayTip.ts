@@ -64,11 +64,18 @@ const dayNo = (d: string) => Date.parse(`${d}T00:00:00Z`) / 864e5;
 export const evenDay = (d: string) => dayNo(d) % 2 === 0;
 const at = <T,>(xs: T[], n: number) => xs[((n % xs.length) + xs.length) % xs.length];
 
-/** 书里没有小事可说的：几点办事好、冲哪个属相，隔天换着说；没有钟点的只说属相。chong：冲的干支；hours：好时辰（取第一段）。 */
-export function plainTip(d: string, chong: string, hours?: string): DayTip {
-  const h = evenDay(d) ? undefined : /\d+–\d+/.exec(hours ?? '')?.[0];
+/** 相连的两个时辰并成一段，只留钟点：「好时辰：巳时（9–11 点，上午）、…」→「9–11、15–17 点」。和今日页一样全列（第十一轮 r27-6）。 */
+export const spanOf = (hours = ''): string | undefined => {
+  const span = [...hours.matchAll(/时（(\d+–\d+) ?点/g)].map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0])
+    .reduce<number[][]>((out, x) => (out.at(-1)?.[1] === x[0] ? [...out.slice(0, -1), [out.at(-1)![0], x[1]]] : [...out, x]), []);
+  return span.length ? `${span.map((x) => x.join('–')).join('、')} 点` : undefined;
+};
+
+/** 书里没有小事可说的：几点办事好、冲哪个属相，隔天换着说；没有钟点的只说属相。chong：冲的干支；span：spanOf 的钟点，全说。 */
+export function plainTip(d: string, chong: string, span?: string): DayTip {
+  const h = evenDay(d) ? undefined : span;
   const shu = '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(chong[1])];
-  return h ? { d, t: `办事挑 ${h} 点`, s: `有事要办的，放在 ${h} 点之间` } : { d, t: `属${shu}的悠着点`, s: `上班、平常出门照常，属${shu}的慢半拍` };
+  return h ? { d, t: `办事挑 ${h}`, s: `有事要办的，放在 ${h}之间` } : { d, t: `属${shu}的悠着点`, s: `上班、平常出门照常，属${shu}的慢半拍` };
 }
 
 /** 这天能做的一件小事。hours：todayShare 的好时辰那句，有就给。 */
@@ -79,5 +86,5 @@ export function dayTip(leaf: Pick<AlmanacLeafData, 'date' | 'ji' | 'tiers' | 'xi
   const bad = leaf.ji.some((x) => /诸事不宜|月忌|杨公忌|月破/.test(x));
   const pool = [...xieji(XIEJI_SMALL), ...(bad ? [] : at(YAO_SMALL, n + 4).filter(ok).map((x) => ({ ...x, book: '宿曜经' })))];
   const x = at(pool.length ? pool : xieji([JISI]), n);
-  return x ? { d: leaf.date, t: at(x.t, n), s: at(x.s, n), book: x.book, q: x.q, ...(x.ids[0] ? { k: showLabel(LABEL.get(x.ids[0])!) } : {}) } : plainTip(leaf.date, leaf.chongGanzhi ?? '', hours);
+  return x ? { d: leaf.date, t: at(x.t, n), s: at(x.s, n), book: x.book, q: x.q, ...(x.ids[0] ? { k: showLabel(LABEL.get(x.ids[0])!) } : {}) } : plainTip(leaf.date, leaf.chongGanzhi ?? '', spanOf(hours));
 }
