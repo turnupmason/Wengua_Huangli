@@ -64,6 +64,18 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
   });
 });
 
+describe('时辰盘（p07-6）', () => {
+  it('盘上标「吉」、出远门却要避开的那天，说明里写「出远门另看」；没有这种时辰就不写', async () => {
+    const odd = (d: string) => todayZiliao(d).hours.some((h) => /吉/.test(h.verdict) && h.notes.some((n) => /^(出门注意|嫁娶、上任、修造注意)/.test(n)));
+    const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
+    for (const d of [days.find(odd)!, days.find((x) => !odd(x))].filter((x): x is string => !!x)) {
+      const c = await page(d);
+      await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('想按某件事看时辰'));
+      expect(c.querySelector('.today-hours')!.textContent!.includes('出远门另看')).toBe(odd(d));
+    }
+  });
+});
+
 describe('总评与忌栏（p01-7、p31-7、p25-10）', () => {
   it('坏日子先说能照做的话，破日只叫一个名', () => {
     const t = Object.fromEntries(['banjia', 'kaiye', 'qiyue', 'chuxing', 'dinghun', 'anchuang', 'dongtu', 'maifang', 'xiuzao', 'titou', 'muyu', 'qiuyi', 'kaoshi', 'jiaqu'].map((k) => [k, '大凶'])) as never;
