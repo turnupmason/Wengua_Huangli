@@ -3,6 +3,7 @@
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
+import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
@@ -87,7 +88,7 @@ export default function XiaoliurenTool() {
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         /* 设计复审 g5-20：子时的说明挪到时刻框下面 */
       >
-        <label className="pro-wide">想问什么（选填）<Hint>写下来会记在这台设备上，过后可以回来标准不准。</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
+        <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后可以回来标准不准。`}</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
         <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>

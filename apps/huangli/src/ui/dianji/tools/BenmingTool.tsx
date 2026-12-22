@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy } from '../../tidy';
+import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { ZHI } from '../../../domain/ganzhi';
 import { GONG_FANG, GONG_SHAN, benming, type Benming } from '../../../domain/benming';
@@ -121,7 +122,7 @@ export default function BenmingTool() {
         runLabel="看本命"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        note="生日只存在这台设备上，全部在本机算。" /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
+        note={`${stays('home', '生日')}，全部在本机算。`} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
       >
         {people.length > 0 && (
           // 设计复审 g5-6：「看谁：」原是行内带冒号的细字，改成和别的字段一样标签在上、粗体（写法同神诞的「查什么」）

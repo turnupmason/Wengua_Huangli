@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
+import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
 import { normTime, useJia, type Jia } from '../../services/jia';
@@ -245,7 +246,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
     try { return localStorage.getItem(NO_SAVE) ? 'no' : 'ask'; } catch { return 'ask'; }
   });
   const put = (j: Jia) => { save(j); setState('saved'); };
-  if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy(['已存进「我家」，只在这台设备上。去', <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
+  if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy([`已存进「我家」，${stays('home')}。去`, <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
   if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
   const opts: [string, () => Jia][] = me ? [['存', () => putBirth(jia, me)]]
     : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
