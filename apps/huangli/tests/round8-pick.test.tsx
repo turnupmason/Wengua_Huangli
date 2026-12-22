@@ -43,7 +43,9 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(searchEvents('订机票').hits[0].note).toMatch(/不用挑日子；出发那天按「出行远行」看/);
   });
   it('丧事、守灵、老人走了给一整套；三年到做七排期；安胎、待产同孕妇；贴春联、塔罗', () => {
-    for (const q of ['丧事', '白事', '守灵', '老人走了']) expect(ids(q), q).toEqual(['rulian', 'chengfu', 'chubin', 'anzang', 'chuling']);
+    for (const q of ['丧事', '白事', '守灵']) expect(ids(q), q).toEqual(['rulian', 'chengfu', 'chubin', 'anzang', 'chuling']);
+    expect(ids('老人走了')).toEqual(ids('过世')); // 第十轮复测 p19-1：说人过世的都同「过世」
+    expect([...ids('老人走了')].sort()).toEqual(['anzang', 'chengfu', 'chubin', 'chuling', 'rulian']);
     expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行（第七轮修复的断言照旧）
     expect(searchEvents('三年').link?.href).toBe('#/tuisuan/zuoqi');
     for (const q of ['安胎', '待产']) expect(searchEvents(q).none, q).toMatch(/家有孕妇/);
