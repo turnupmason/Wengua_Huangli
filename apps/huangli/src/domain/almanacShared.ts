@@ -667,6 +667,9 @@ export function sujiAltOf<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' 
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
+/** 第十一轮 r02-5：剪头发、洗澡这类小事，不好的日子只写「不宜」，不写「凶」「大凶」吓人（等级照旧，「为什么」里照列）。 */
+export const SMALL_SOFT = new Set<string>(['titou', 'titai', 'muyu', 'caiyi']);
+export const tierWord = (tier: string, ev?: string) => (/凶/.test(tier) && SMALL_SOFT.has(ev ?? '') ? '不宜' : tier);
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
 /**
  * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。

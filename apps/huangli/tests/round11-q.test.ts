@@ -70,3 +70,28 @@ describe('《剋择讲义》那句说人话（r17-3、r17-4）', () => {
     expect(downWhy(j.zonghe!, { ji: j.ji })).toMatch(/^老通书说这天逢「三杀」/);
   });
 });
+
+describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
+  it('坟的坐向整年犯忌：免费给原因、这个月相对好的一天、往后最早能办的一天，后一天和会员「最早要到」同一天', () => {
+    const zhu = { fen: '子' } as never;
+    const now = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'now');
+    expect(now.none).toMatch(/^坟的坐向今年犯了整年的忌（岁破、三煞）/);
+    expect(now.least).toMatchObject({ date: '2026-12-24' });
+    const y = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'year').year!;
+    expect([y.first, y.next]).toEqual([null, { date: '2028-05-12', tier: '平' }]);
+    // 十二个月里有日子的不多算
+    expect(teaserOf('2026-12', 'libei', undefined, '2026-12-22', undefined, undefined, false, '2026-12-22', undefined, 'year').year!.next).toBeUndefined();
+  });
+  it('同级里说不宜的书更少却排在后面的，说清输在哪', async () => {
+    const { leadWhy, compareWith } = await import('../src/domain/rank');
+    const { isGood, noHourDay } = await import('../src/domain/almanacShared');
+    const ds = eventMonth('2027-01', 'qiyue').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
+    expect(leadWhy(ds[0], ds)).toContain('1月11日说不宜的书虽然少，但');
+  });
+  it('剪头发、洗澡这类小事只写「不宜」；别的事照写等级，好日子不变', async () => {
+    const { tierWord } = await import('../src/domain/almanacShared');
+    expect([tierWord('大凶', 'titou'), tierWord('凶', 'muyu'), tierWord('次吉', 'titou'), tierWord('大凶', 'jiaqu'), tierWord('大凶')]).toEqual(['不宜', '不宜', '次吉', '大凶', '大凶']);
+    expect(goodSay('大凶', '', 'titou')).toBe('改天就行');
+    expect(goodSay('大凶', '', 'jiaqu')).toBe('很不宜，另挑日子');
+  });
+});

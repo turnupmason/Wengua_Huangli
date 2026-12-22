@@ -3,7 +3,7 @@
  */
 import { NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
-import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
@@ -254,7 +254,7 @@ export interface ShareImageContent {
   /** 丧事（第六轮 E-25）：素色，不盖红章「好日子」。 */
   sang?: boolean;
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
-  fixed?: string;
+  fixed?: string; soft?: boolean;
 }
 /**
  * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
@@ -279,11 +279,11 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string } = {}): { text: string; color: string; sub: string } {
+export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (o.fixed) return { text: '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
@@ -291,7 +291,7 @@ export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?:
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: `等级：${tier}` };
   if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: o.noHour ? `等级：平（古书说可以，但${o.noHour}）` : flatDown ? '等级：平（古书都说可以，但另有不利）' : '等级：平（古书说法不一）' };
-  return { text: '不宜', color: INK3, sub: `等级：${tier}` };
+  return { text: '不宜', color: INK3, sub: o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `等级：${tier}` };
 }
 
 const W = 1080;

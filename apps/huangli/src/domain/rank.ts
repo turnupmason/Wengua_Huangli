@@ -49,7 +49,12 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   const others = peers.slice(0, 3).map((d) => md(d.date)).join('、') + (peers.length > 3 ? '等' : '');
   if (i0 >= 0 && back0) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${back0.replace(/^这天/, '')}，同级排后，所以${md(best.date)}排在前面`;
-  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(best.date)}${win}，排在前面`;
+  // 第十一轮 r31-1：同级里有说不宜的书更少、却排在后面的，说清输在哪（不然看着像排反了）
+  const n = best.zonghe.no.length;
+  const less = n ? peers.find((d) => d.zonghe && d.zonghe.no.length < n && !(first?.of && first.of(d) !== first.of(best))) : undefined;
+  const li = less ? ka.findIndex((x, j) => x !== less.zonghe!.key[j]) : -1;
+  const lost = less && li >= 0 ? ((k) => (k === -1 ? '老规矩里的小忌讳多' : k === 0 ? '另外要留意的事多' : k === 1 || k === 2 ? '别的条件差一些' : ''))(keyAt(ka, li)) : '';
+  return i0 < 0 ? '' : `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(best.date)}${win}，排在前面${lost ? `；${md(less!.date)}说不宜的书虽然少，但${lost}，所以排在后面` : ''}`;
 }
 
 const same = (a: AlmanacJudgedData, b: AlmanacJudgedData) => compareZonghe(a, b) === 0;
