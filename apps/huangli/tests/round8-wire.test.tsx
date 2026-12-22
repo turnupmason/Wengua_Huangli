@@ -73,8 +73,8 @@ describe('3. T4.3（z3-T1）：竖造一条理由不再连说四次升降', () =
     const d = days('2027-06', 'xiuzao', undefined, { gz: '庚午', shan: '巽' }).find((x) => x.date === '2027-06-03')!;
     const s = bestWhy(d);
     expect(s).toMatch(/^「平」：/);
-    expect(s).toContain('几部书合看本是「上吉」；好的：');
-    expect(s.match(/不好的：/g)).toHaveLength(1);
+    expect(s).toMatch(/虽然和我家很合/); // 第十轮 z7-N1：好的、不好的合成一句结论
+    expect(s).not.toMatch(/好的：/);
     expect(s).not.toMatch(/所以[升降]了一等|^.*[升降]一等：/);
     expect(s).not.toContain('最后是');
   });

@@ -185,6 +185,13 @@ export function monthCells(month: string): AlmanacCellData[] {
   });
 }
 
+/**
+ * 月历上的点（第十轮 p29-3）：和撕页同一口径，《协纪》那天「诸事不宜」的也标红点（原来黄道日照挂绿点，点开却写诸事不宜）。
+ * 只改点的颜色；monthCells 仍是基线里的那一份。
+ */
+export const calCells = (month: string): AlmanacCellData[] =>
+  monthCells(month).map((c) => (c.baishi ? c : { ...c, baishi: !!duizhaoOf(c.date, undefined, today(c.date).facts).books.find((b) => b.id === 'xieji')?.buyi }));
+
 // ---------------------------------------------------------------- 会员
 
 /** 婚嫁的相主以女命（生年干支选填）为主；其余用「我家」资料。 */
@@ -801,7 +808,7 @@ export function answerFree(path: string, params: URLSearchParams, now = new Date
   }
   if (path === '/api/almanac/month') {
     const m = params.get('m');
-    return validMonth(m) ? { status: 200, body: { cells: monthCells(m) }, cache: true } : { status: 400, body: { error: 'bad-request' } };
+    return validMonth(m) ? { status: 200, body: { cells: calCells(m) }, cache: true } : { status: 400, body: { error: 'bad-request' } };
   }
   if (path === '/api/almanac/teaser') return answerTeaser((k) => params.get(k), now);
   return { status: 404, body: { error: 'not-found' } };

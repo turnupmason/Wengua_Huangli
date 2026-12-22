@@ -57,7 +57,7 @@ describe('E-01～E-04 搜一件事', () => {
     }
     expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发剃头」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
     expect(searchEvents('生BB').none).toMatch(/听医生安排/);
-    expect(searchEvents('去世').hits).toEqual([]); // 去世不当出行
+    expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行
   });
   it('E-03c：只说「看日子」的，先说要选一件事，给常用几件', () => {
     for (const q of ['看日子', '挑个好日子', '选日子']) {

@@ -65,7 +65,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
-      expect(r.none, q).toMatch(/^没有找到/);
+      expect(r.none, q).toMatch(/^没有找到|老黄历里没有写|^今天财神在/) /* 第十轮 p04-4、p39-7 */;
       expect(r.link?.href, q).toBe('#/today');
     }
     expect(ids('实习')).toEqual(['shangren']);
@@ -102,6 +102,6 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     expect(searchEvents('剖腹产').none).not.toMatch(/求子/);
     expect(searchEvents('买铺').hits[0].note).toMatch(/买车位/);
     expect(searchEvents('室内装修').hits).toEqual([{ id: 'zhuangxiu', label: '室内装修' }]);
-    expect(searchEvents('提车').hits[0].note).toMatch(/提车看这两件/);
+    expect(searchEvents('提车').hits[0].note).toMatch(/提车」看「签约交易」/); // 第十轮 p09-2：不先说「古书里没有」
   });
 });

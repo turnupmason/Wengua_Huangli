@@ -39,9 +39,9 @@ describe('A 区：说法不打架', () => {
   it('A-13：升了又降，最吉卡两边都说', () => {
     const d = { date: '2026-12-08', level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '甲子', jianchu: '定', zonghe: z({ tier: '平', yes: ['协纪辨方书', '鳌头通书', '董公'], no: ['玉匣记'], xz: { cls: '命重', veto: [], minor: ['本命旬空日（甲子旬空戌亥）'], good: ['日支子与本命申三合'], notes: [] } }) } as AlmanacJudgedData;
     const w = bestWhy(d);
-    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」
-    expect(w).toMatch(/升一等：/);
-    expect(w).toMatch(/降一等：/);
+    // 第十轮 z7-N1：两边合成一句「好在……，抵得过……」，不列升降几步
+    expect(w).toMatch(/好在.*三合.*抵得过/);
+    expect(w).not.toMatch(/[升降]一等：/);
   });
   it('A-14：各书有名目的事，两部赞成只算次吉，上吉是靠「我家」升的', () => {
     const t = tierTrace({ level: '上吉', zonghe: z({ tier: '上吉', yes: ['协纪辨方书', '鳌头通书'], xz: { cls: '命重', veto: [], minor: [], good: ['本命丙天乙贵人在亥日'], notes: [] } }) });

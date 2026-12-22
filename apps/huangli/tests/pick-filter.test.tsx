@@ -54,7 +54,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
   const old = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   try {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    fireEvent.click(getByText('复制文字'));
+    fireEvent.click(await waitFor(() => getByText('复制文字'), { timeout: WAIT })); // 全量并跑时详情比日签晚到，等一下再点
     await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('12月26日'));
   } finally {
     if (old) Object.defineProperty(navigator, 'clipboard', old);

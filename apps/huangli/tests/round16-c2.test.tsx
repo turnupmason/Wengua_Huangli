@@ -103,8 +103,8 @@ describe('C2-13：安床上吉都在胎神月', () => {
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
     const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
-    expect(r.skipped).toBe('「上吉」的2月26日碰上胎神在床（家有孕妇），有别的日子时不当最好'); // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
-    expect(src('ui/common.tsx')).toContain("rank.skipped ? `最好的一天；${rank.skipped}，这天在「次吉」里排第一`"); // 回归 rg2 y2-T2：不再冒号连冒号
+    expect(r.skipped).toBe('2月26日虽是「上吉」，但碰上胎神在床（家有孕妇），所以不排第一'); // 第十轮 z7-T3：说成一句人话 // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
+    expect(src('ui/common.tsx')).toContain('rank.skipped ? `最合适的一天。${rank.skipped}`'); // 回归 rg2 y2-T2：不再冒号连冒号；第十轮 z7-T3 改短
   });
 });
 
@@ -114,9 +114,10 @@ describe('C2-15：安门卡降等说一次、说全', () => {
   const d = eventMonth('2027-02', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-02-05')!;
   it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
     const w = bestWhy(d, { jiaWord: '宅主' });
-    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」，不挤在一句里
-    expect(w).toMatch(/升一等：/);
-    expect(w).toMatch(/降一等：[^；]*「羊刃」日/);
+    // 第十轮 z7-N1：卡头只写一句结论（好在什么、碰上什么），不列「升一等：」「降一等：」，一步步怎么来的在详情
+    expect(w).toMatch(/好在/);
+    expect(w).toMatch(/抵得过「羊刃」/);
+    expect(w).not.toMatch(/[升降]一等：/);
     expect(w).not.toContain('（小有不利），所以降了一等');
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });

@@ -696,6 +696,7 @@ export function plainLine(s0: string): string {
   }
   // 常见单项
   if (s === '月破（破日）') return '这天是月破日（与本月相冲），诸事不宜';
+  if (s.startsWith('四不祥日')) return '这天是「四不祥日」：农历初四、初七、十六、十九、廿八，古书说不宜上任、就职'; // 第十轮 p02-9：口诀写成白话
   if (s === '月忌日') return '这天是月忌日（每月初五、十四、廿三），古书说诸事不宜';
   if (s === '杨公忌日') return '这天逢杨公忌（老说法里每年十三个左右的凶日，《玉匣记》说诸事不宜）';
   // 第六轮 D-0023 第 14 点（O-01）：日期级按北京日期，海外写明
@@ -797,7 +798,7 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
   if (z.no.length && z.no.length >= z.yes.length) {
     const h = z.why.slice(1).find((w) => /，(不宜|降一等)$/.test(w) && !w.startsWith('杨公忌'));
     // 第九轮 D5（x14-B1）：大凶后面先说几部书都说不宜，不拿一条「稍有不利」的小讲究打头（读着像算错）
-    if (h) return `${plainBooks(z, z.tier)}；又${hunPlain(h.replace(/，(不宜|降一等)$/, '')).replace(/^这天/, '').replace(/，稍有不利$/, '')}`;
+    if (h) return `${plainBooks(z, z.tier)}；又${hunPlain(h.replace(/，(不宜|降一等)$/, '')).replace(/^这天的?/, '').replace(/^(?=往亡|归忌|气往亡)/, '逢').replace(/，稍有不利$/, '')}`; // 第十轮 F2：原来会出「又的地支冲今年太岁」
     return `${plainBooks(z, z.tier)}${x ? `；另外${plainXz(x, opts.single, grave, opts.owners).replace(/^这天/, '')}` : ''}`;
   }
   // 第五轮 F-54：又逢杨公忌的一起说，不漏
