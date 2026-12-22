@@ -76,7 +76,7 @@ export async function settle(c: Element) {
   for (let i = 0; i < 800 && same < 8; i++) {
     await tick();
     const t = c.textContent ?? '';
-    same = t === last && !waiting && !/正在打开|正在算|正在取|加载中/.test(t) ? same + 1 : 0;
+    same = t === last && !waiting && !/正在[^。，\n]{1,16}…|正在打开|加载中/.test(t) ? same + 1 : 0;
     last = t;
   }
 }

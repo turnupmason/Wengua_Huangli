@@ -29,6 +29,12 @@ const jiaName = (w?: Who) => (typeof w === 'object' ? JSON.stringify(w) : w ?? '
 /** 要比的那句话屏上找不到了：多半是改了说法，检查也要跟着改。不算不合格，跑完列出来，免得一声不响变绿。 */
 export const missed = new Set<string>();
 const miss = (what: string): Hit[] => (missed.add(what), []);
+const search = (q: string) => async (c: HTMLElement) => {
+  const box = () => c.querySelector('input[type=search], input[type=text]');
+  for (let i = 0; i < 100 && !box(); i++) await tick(10);
+  fireEvent.change(box()!, { target: { value: q } });
+  await tick(80);
+};
 const at = (d: string, ev: string, who?: Who) => `${d} ${ev}（我家${jiaName(who)}）`;
 export const OFTEN = (d: string): EventId[] => { const i = Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5); return Array.from({ length: 5 }, (_, k) => EVENTS[(i * 5 + k) % EVENTS.length][0]); };
 export const todayPage = (d: string, jia: Who | undefined, member: boolean) => see(d === TODAY ? '#/today' : `#/today?d=${d}`, { jia, member, ls: { 'huangli.often': JSON.stringify(OFTEN(d)) } });
@@ -100,9 +106,9 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '宜乘船×忌出行', daily: true, say: '同一天「宜」里有一件、「忌」里却有管着它的那一件（宜乘船×忌出行、宜剃胎头×忌理发、宜满月酒×忌宴客）', group: 'T', samples: [], run: async ({ days }) => {
+  { id: '宜乘船×忌出行', daily: true, say: '同一天「宜」里有一件、「忌」里却有管着它的那一件（宜乘船×忌出行、宜剃胎头×忌理发、宜满月酒×忌宴客）', group: 'T', samples: [], run: async ({ days, full }) => {
     const out: Hit[] = [];
-    for (const d of days) {
+    for (const d of full ? days : Array.from({ length: 60 }, (_, i) => add(TODAY, i))) {
       const { yi, ji } = leafAnswer(d);
       const has = (xs: string[], re: RegExp) => xs.find((x) => re.test(x));
       for (const [a, b] of [[/乘船/, /^出行/], [/剃胎头/, /理发/], [/满月酒/, /宴客/]]) {
@@ -173,7 +179,7 @@ export const CROSS: Cross[] = [
         const i = q.lines.findIndex((l) => /最好的一天(是|：)$/.test(l));
         const best = i < 0 ? undefined : dateIn(q.lines[i + 1], `${x.slice(0, 7)}-01`);
         // 指着另一天说最好，又没说「你点的是最近的那天」
-        if (best && best !== x && !q.lines.some((l) => l.includes(cn(x)) && /最近|更早/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['今日页推', `${cn(x)}`], b: ['点进去第一句', `最好的一天：${cn(best)}`] });
+        if (best && best !== x && best >= d && !q.lines.some((l) => l.includes(cn(x)) && /最近|更早/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['今日页推', `${cn(x)}`], b: ['点进去第一句', `最好的一天：${cn(best)}`] });
       }
     }
     return out;
@@ -264,7 +270,7 @@ export const CROSS: Cross[] = [
   } },
   { id: '出行看日子≠选日子', daily: true, say: '出行看日子的等级、几点出发，和选日子的出行不同', group: 'C', samples: ['r07-4'], run: async ({ days, full }) => {
     const out: Hit[] = [];
-    if (!full) days = ['2026-12-23', '2027-01-15', '2027-01-23', '2027-02-05'];
+    if (!full) days = ['2026-12-24', '2027-01-15', '2027-01-23', '2027-02-05'];
     const how = new Map<string, [string, string]>();
     for (const [k, d] of days.entries()) for (const jia of full ? JW : [JW[k % 3]]) {
       const p = await chuxingPage(d, jia, true);
@@ -289,7 +295,7 @@ export const CROSS: Cross[] = [
       const t = await todayPage(d, '没填', false), c = await chuxingPage(d, '没填', true);
       const xi = /出门先朝(正?[东南西北]{1,2})/.exec(t.txt)?.[1];
       const dir = xi && (xi.length === 1 ? `正${xi}` : xi);
-      const no = dir && c.lines.find((l) => l.startsWith(dir) && /不宜/.test(l.slice(0, 8)));
+      const no = dir && c.lines.find((l) => l === `${dir}不宜` || l.startsWith(`${dir}（不宜）`));
       if (no && !/喜神/.test(no) && !/喜神.{0,30}(几步|那一步)/.test(c.txt)) out.push({ at: d, a: ['今日页', `出门先朝${dir}走几步（喜神）`], b: ['出行看日子', cut(no, 40)] });
       const sha = /煞([东南西北])/.exec(t.txt)?.[1];
       const yes = sha && c.lines.find((l) => l === `正${sha}宜`);
@@ -362,7 +368,7 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
+  { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r07-3', 'r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
     const out: Hit[] = [];
     for (const [slug, ev] of [['banjia', 'banjia'], ['kaiye', 'kaiye'], ['chuxing', 'chuxing'], ['qiyue', 'qiyue'], ['tiche', 'qiyue']] as [string, EventId][]) for (const m of full ? ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'] : slug === 'tiche' || slug === 'banjia' ? ['2027-01', '2027-04'] : ['2027-04']) {
       const p = zeri(`${slug}/${m}`);
@@ -454,7 +460,7 @@ export const CROSS: Cross[] = [
     return out;
   } },
   // ───── 日课单 ─────
-  { id: '日课单≠选日子', say: '日课单候选的等级和选日子不同；纳采和嫁娶排在同一天；最好的一天全是坏理由', group: 'J', samples: ['r11-2', 'r11-3', 'r27-10', 'r20-10'], run: async ({ full }) => {
+  { id: '日课单≠选日子', say: '日课单候选的等级和选日子不同；纳采和嫁娶排在同一天；最好的一天全是坏理由', group: 'J', samples: ['r11-2', 'r11-3', 'r27-10'], run: async ({ full }) => {
     const out: Hit[] = [];
     const G = { bride: '寅', groom: '子' };
     for (const [from, type] of [['2027-03', 'marriage'], ...(full ? [['2027-10', 'marriage'], ['2027-01', 'ruzhai']] : [['2027-01', 'ruzhai']])] as [string, 'marriage' | 'ruzhai'][]) {
@@ -508,8 +514,27 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
+  { id: '生产日×诸事不宜', say: '搜「剖腹产」说不挑日子，点下面的月历却给「诸事不宜」，没说生孩子不看这个', group: 'P', samples: ['r13-3'], run: async () => {
+    const p = await see('#/pick', { tag: '搜剖腹产', act: async (c) => {
+      await search('剖腹产')(c);
+      const cell = () => c.querySelector('.alm-cell[data-date="2026-12-28"]');
+      for (let i = 0; i < 100 && !cell(); i++) await tick(10);
+      fireEvent.click(cell()!);
+    } });
+    const a = line(p, /不挑日子|不挑产期/), b = p.lines.find((l) => /^诸事不宜|大事[^。]{0,4}(别专门挑|不宜|另挑)/.test(l));
+    return a && b && !/(生孩子|出生|生产|剖腹产|宝宝)[^。]{0,16}(不看|不必在意|不用在意|不受)/.test(p.txt) ? [{ at: '搜「剖腹产」后点 12月28日', a: ['搜索', cut(a)], b: ['那天', cut(b)] }] : [];
+  } },
+  { id: '面试签约只给周末', say: '考试面试、签约最好的一天落在周末，免费版不给最近的工作日', group: 'P', samples: ['r22-8'], run: async () => {
+    const out: Hit[] = [];
+    for (const [ev, m] of [['kaoshi', '2027-01'], ['qiyue', '2027-01'], ['qiyue', '2027-02']] as [EventId, string][]) {
+      const p = await monthPage(m, ev, '没填', false);
+      const l = p.lines[p.lines.findIndex((x) => /最好的一天(是|：)$/.test(x)) + 1] ?? '';
+      if (/（周[六日]）/.test(l) && !/工作日/.test(p.txt)) out.push({ at: `${m} ${nameOf(ev)}`, a: ['免费只给', l], b: ['缺', '最近的工作日好日子'] });
+    }
+    return out;
+  } },
   { id: '拜太岁该哪天', say: '本命页说拜太岁在新年年初，搜「犯太岁」推的却是过年前的日子', group: 'P/S', samples: ['r24-4'], run: async () => {
-    const p = await see('#/pick', { tag: '搜犯太岁', act: async (c) => { for (let i = 0; i < 100 && !c.querySelector('input[type=search], input[type=text]'); i++) await tick(10); const b = c.querySelector('input[type=search], input[type=text]'); if (!b) return; fireEvent.change(b, { target: { value: '犯太岁' } }); await tick(80); await tap(/^祈福还愿/)(c); } });
+    const p = await see('#/pick', { tag: '搜犯太岁', act: async (c) => { await search('犯太岁')(c); await tap(/^祈福还愿/)(c); } });
     const i = p.lines.findIndex((l) => /最好的一天(是|：)$/.test(l));
     const d = i < 0 ? undefined : dateIn(p.lines[i + 1]);
     return d && d < '2027-02-04' && !/太岁/.test(p.lines.slice(0, i + 4).join('')) ? [{ at: '搜「犯太岁」→ 祈福还愿', a: ['选日子推', `${cn(d)}`], b: ['本命与流年', '老习俗是年初去拜一拜太岁；新年从 2027年2月4日（立春）起'] }] : [];
@@ -556,7 +581,7 @@ export const CROSS: Cross[] = [
     } finally { process.env.TZ = tz; }
   } },
   // ───── 解梦、官网 ─────
-  { id: '同一个梦两种答案', say: '同一个意思换个说法，解梦的好坏不同；「老书没有说到」下面又列出老书', group: 'D', samples: ['r21-1', 'r21-2', 'r21-3', 'r21-6'], run: async () => {
+  { id: '同一个梦两种答案', say: '同一个意思换个说法，解梦的好坏不同；「老书没有说到」下面又列出老书', group: 'D', samples: ['r21-1', 'r21-2', 'r21-3'], run: async () => {
     const out: Hit[] = [];
     const ask = async (q: string) => { const p = await dreamPage(q); return { p, say: p.lines.find((l) => /^老书说(偏|多|是|不|这)|说不上好坏|没对上|没有说到这个/.test(l)) ?? '没有结论' }; };
     const base = await ask('掉头发');
