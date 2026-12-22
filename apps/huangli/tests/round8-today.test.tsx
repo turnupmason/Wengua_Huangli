@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { leafOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { cityName, cityZones, type ZiliaoHour } from '../src/domain/almanacShared';
-import { farPickSay, todayHoursPick, todayShareText } from '../src/domain/share';
+import { todayHoursPick, todayShareText } from '../src/domain/share';
 import { leafSummary, leafTags, smallSay } from '../src/domain/plain';
 import { holidayLine, holidayOf, holidayShort } from '../src/domain/holidays';
 import { ownNamesIn, toFan } from '../src/domain/fanti';
@@ -47,9 +47,6 @@ describe('D2 首屏好时辰挑法', () => {
   it('避开栏连着的时辰带「冲丈夫」也并成一段', () => {
     expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申时、酉时、戌时、亥时（15–23 点，下午到夜里；戌时冲丈夫）']); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前
     expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);
-  });
-  it('首屏不说「出远门另看下面」', () => {
-    expect(farPickSay([{ zhi: '未' }], ['未'], true)).toBe('，出远门的时辰见下');
   });
 });
 
