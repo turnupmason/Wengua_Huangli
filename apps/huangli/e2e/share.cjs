@@ -66,7 +66,7 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     const t = await body(b.page);
     // 空白浏览器没填「我家」，不能宣称分享人提供过家人的出生年（第八轮 S1）。
-    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论；为什么是这一天，看分享给你的那段文字/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
+    assert(!q.has('j') && (t.match(/这是分享的人那边算好的结论；为什么是这一天，往下看结论和每部书怎么说/g) ?? []).length === 1 && !/按自己家里的情况|分享人是按他家|这是分享人那边算好的结果/.test(t), `${tag}: 落地页说明只一句（E-07、E-12、E-14）`);
     await b.page.reload();
     await b.page.waitForSelector('text=要留意：这天是忌远行回家的日子（归忌）');
     assert((await b.page.evaluate(() => location.hash)).includes('s='), `${tag}: 刷新后分享卡还在、地址不改（E-21）`);
