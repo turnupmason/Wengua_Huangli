@@ -509,6 +509,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
+  const core = q.replace(/[《》\s]/g, '');
+  const named = (ctx.index?.fields ?? []).flatMap((f) => f.books).filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
   const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
   const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
@@ -531,8 +533,10 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {(hints.length > 0 || notes.length > 0) && (
+      {(hints.length > 0 || notes.length > 0 || named.length > 0) && (
         <p className="dj-hint">
+          {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
+          {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);

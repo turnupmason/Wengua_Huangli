@@ -3,13 +3,13 @@
  * 第十轮复测 D 组：典籍里不许有整理时写给自己的话（p26-2、p26-3）；检索书名排第一（p26-N2）；「每部书怎么说」落到对应的篇（p26-6）。
  * 全库扫描走接口（与 App 看到的同一份文字），扫到就红，报书、行、原句。
  */
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { docsFiles, docsRoot } from '../scripts/docsFiles';
+import { docsFiles } from '../scripts/docsFiles';
 import { handleKnowledgeRequest, resetKnowledgeIndex } from '../server/knowledge';
-import { dropDraft, dropErrata } from '../src/domain/dianjiDraft';
-import type { DianjiIndex, DianjiSearch } from '../src/domain/dianji';
+import { cleanDoc } from '../src/domain/dianjiClean';
+import { dropErrata } from '../src/domain/dianjiDraft';
+import { bookHref, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { EVENT_LIST } from '../src/domain/almanacShared';
 
 const call = async (p: string) =>
   (await handleKnowledgeRequest(
@@ -62,5 +62,67 @@ describe('全库没有草稿话', () => {
       }
     if (process.env.SCAN_OUT) (await import('node:fs')).writeFileSync(process.env.SCAN_OUT, bad.join('\n'));
     expect(bad.slice(0, 30)).toEqual([]);
+  });
+});
+
+const book = async (id: string) => (await call(`/api/knowledge/doc?p=${encodeURIComponent(`dianji/${id}.md`)}`)) as { text: string };
+
+describe('p26-6 每部书落到讲这件事的那一节', () => {
+  it('逐事逐书：落点的标题书里都有', async () => {
+    const NAMES = ['《玉匣记》', '《协纪辨方书》', '《诹吉便览》', '《鳌头通书》', '《臞仙肘后神枢》', '《董公选择日要览》', '《历学会通》', '《剋择讲义》'];
+    const heads = new Map<string, Set<string>>();
+    for (const n of NAMES)
+      for (const { id: ev } of EVENT_LIST)
+        for (const m of '子丑寅卯辰巳午未申酉戌亥') {
+          const q = new URLSearchParams(bookHref(n, ev, m)!.split('?')[1]);
+          const id = q.get('b')!;
+          if (!heads.has(id)) heads.set(id, new Set((await book(id)).text.split('\n').filter((l) => /^##/.test(l)).map((l) => l.replace(/^#+\s*/, '').trim())));
+          const s = q.get('s');
+          if (s === null) expect(id, `${n} ${ev}`).toBe('B050'); // 只有《剋择讲义》没讲的事才到封面
+          else expect([...heads.get(id)!], `${n} ${ev} ${m}`).toContain(s);
+        }
+  });
+  it('几处抽看；不给事项仍到封面', () => {
+    const s = (n: string, ev?: string, m?: string) => new URLSearchParams(bookHref(n, ev, m)!.split('?')[1]).get('s');
+    expect(s('《玉匣记》', 'jiaqu')).toBe('十五、婚嫁');
+    expect(s('《鳌头通书》', 'chuxing')).toBe('出行与行船');
+    expect(s('《董公选择日要览》', 'jiaqu', '寅')).toBe('正月（寅月：立春、雨水）');
+    expect(bookHref('《玉匣记》')).toBe('#/dianji/book?b=B018');
+  });
+});
+
+describe('p26-N2 搜书名，同名书排第一', () => {
+  it.each([['枕中记', '《枕中记》'], ['《枕中记》', '《枕中记》'], ['玉匣记', '《玉匣记》'], ['選擇', '《选择》']])('%s', async (q, title) => {
+    const r = (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`)) as DianjiSearch;
+    expect(r.hits[0].book).toBe(title);
+  });
+  it('两个字的常用词不当书名：搜「择吉」照旧按书目次序', async () => {
+    const r = (await call(`/api/knowledge/search?q=${encodeURIComponent('择吉')}`)) as DianjiSearch;
+    expect(r.hits[0].book).not.toBe('《择吉术》');
+  });
+});
+
+describe('出口清理：去的是记号，书里的话不动（p26-2、p26-3）', () => {
+  const clean = (l: string) => cleanDoc(l, {}, 'knowledge/zeri/B007/02.md');
+  it.each([
+    ['- 某日大吉（旧稿第九节第 5 条）。', '- 某日大吉。'],
+    ['- 甲子日宜出行（癸，转下页）', '- 甲子日宜出行癸'],
+    ['- 月德在丙（见行 123）。', '- 月德在丙。'],
+    ['- 分级只能提示。', '- 分级仅供参考。'],
+  ])('%s', (a, b) => expect(clean(a)).toBe(b));
+  it.each([
+    '- 凡不录者，皆无大碍；见龙在田，利见大人。', // 古书自己的「不录」「见」
+    '- 伏见此日有风，主岁稔。',
+    '- 《协纪》天火按月推，两说并存。',
+    '- 明嘉靖三十五年（1556）刊。', // 年份不是页码
+    '- 无翁姑者亦可用；日辰全吉，无不将亦可用：嫁娶吉日本宽。',
+  ])('不动：%s', (l) => expect(clean(l)).toBe(l));
+  it('疑误表整段去，宋人新校正留下', () => {
+    const t = ['**本篇疑误**：', '', '| 段 | 原文 | 处理 | 说明 |', '|---|---|---|---|', '| 1 | 『甲』 | 改 | 印误 |', '| 2 | 『其令』 | 存 | 新校正云：别本作「其政」 |', '', '正文'];
+    dropErrata(t);
+    expect(t).toHaveLength(8);
+    expect(t.join('\n')).not.toMatch(/印误|疑误/);
+    expect(t.join('\n')).toContain('『其令』：新校正云');
+    expect(t[7]).toBe('正文');
   });
 });
