@@ -458,6 +458,8 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
   } catch {
     return null;
   }
+  // 「存一份」的总文件（services/keep.ts）里也有「我家」这一段，在这里选了照样能导入
+  if ((raw as { kind?: unknown } | null)?.kind === 'keep') raw = (raw as { jia?: unknown }).jia;
   const r = raw as { kind?: unknown; cur?: unknown; sets?: unknown; wang?: unknown; fen?: unknown };
   if (!r || r.kind !== 'jia' || !Array.isArray(r.sets)) return null;
   const wang = backupDay(r.wang);
@@ -529,6 +531,8 @@ function writeStore(next: JiaStore, persistentOnly = false) {
   window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
 }
+/** 不在组件里存（services/keep.ts）：整份换成 next，同页各处跟着变；本机原档读不懂、存不进时不动，返回 false。 */
+export const putStore = (next: JiaStore): boolean => writeStore(next, true);
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */
 export function restoreJia(text: string) {
   const result = importJia(text, read());
