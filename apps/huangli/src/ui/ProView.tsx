@@ -356,6 +356,7 @@ export function parseProQuery(query: string): { c: string | null; print: { kind:
   const v = Number(q.get('v'));
   return { c: q.get('c'), print: (kind === 'client' || kind === 'master') && v > 0 ? { kind, v } : null };
 }
+const okDate = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) && x >= '1901-01-01' && x <= MAX_DAY;
 /** 自家的单子定稿后，几天都记进「定好的日子」（今日页倒数、提醒页同一份；第十轮 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）；替客户出的不记。丧事填了过世日的，做七那几天一起记。 */
 export function keepSheet(c: Commission) {
   const f = c.home ? c.finals[c.finals.length - 1] : undefined;
@@ -597,6 +598,21 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     startedHomeId.current = home ? c.id : null;
     if (update(home ? { ...c, home: true } : c)) down(proHash(c.id));
   };
+  // 第十轮 p19-7：别处「把后面几天也排好」直接进单子：#/pro?new=sangshi&chubin=2026-12-26（自家用；事项 id＝已定的日子）。过世的日子在做七那边填过的带来，过世的人生日、坟向由新单子自己带
+  const fresh = new URLSearchParams(query).get('new');
+  const freshed = useRef('');
+  useEffect(() => {
+    if (!fresh || freshed.current === query || !(NEW_TYPES as string[]).includes(fresh)) return;
+    freshed.current = query;
+    const now = new Date();
+    const q = new URLSearchParams(query);
+    const base = newCommission(fresh as KeTypeId, ymd(now).slice(0, 7), now);
+    const choices = Object.fromEntries(KE_TYPES[base.type].items.flatMap((i) => (okDate(q.get(i.id)) ? [[i.id, { date: q.get(i.id)! }]] : [])));
+    let death: unknown;
+    try { death = fresh === 'sangshi' ? JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null') : null; } catch { /* 读不到就自己填 */ }
+    const c: Commission = { ...base, home: true, ...(Object.keys(choices).length ? { choices, items: [...new Set([...base.items, ...Object.keys(choices)])] } : {}), ...(okDate(death) ? { death } : {}) };
+    if (update(c)) location.replace(proHash(c.id));
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => {
     setList(loadCommissions());
     up(proHash());
@@ -1079,8 +1095,6 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   };
   const jiaFields: [keyof Commission, string][] = [['zhuBirth', `${c.type === 'baobao' ? '宝宝' : isShop(c.type) ? '店主' : c.type === 'zaozang' ? '宅主' : zhaiNames(c)[0]}生日`], ['nvBirth', '女主人生日'], ['wangBirth', '过世的人生日'], ['couple', '新人生肖、生年'], ['shan', isShop(c.type) ? '店门朝向' : c.type === 'zaozang' ? '房子坐山' : '大门朝向'], ['zhuName', '孩子称呼'], ['due', '预产期']];
   const filled = (k: keyof Commission, x: unknown) => (k === 'couple' ? !!((x as Couple | null)?.bride || (x as Couple | null)?.groom) : x != null && x !== '');
-  // 第十轮 v12-N7：单子重新打开、或资料正好就是「我家」那一套的，这一格显示带的是哪一套，不写「不带入」
-  const jiaShown = jiaOpts.find((o) => o.v === jiaPick)?.v ?? (c0.noJia ? '' : jiaOpts.find((o) => { const p = jiaPatch(o.v); const ks = (['zhuBirth', 'nvBirth', 'wangBirth', 'shan', 'couple'] as const).filter((k) => p && filled(k, p[k])); return ks.length > 0 && ks.every((k) => JSON.stringify(p![k]) === JSON.stringify(c0[k])); })?.v ?? '');
   const pickJia = (v: string) => {
     setJiaAsk(null);
     if (!v) {
@@ -1183,6 +1197,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   function pickOf(x: Commission): Partial<Commission> {
     return { ...(hasWang(x) && !x.wangBirth && pickWang ? { wangBirth: pickWang, wangTime: undefined, wangRole: '亡者' as const } : {}), ...(hasFen(x) && !fenOf(x)?.shan && pickFen ? { fen: { shan: pickFen, jian: SHAN_JIAN[pickFen] ? ZHENG_XIANG : '' } } : {}) };
   }
+  // 第十轮 v12-N7：单子重新打开、或资料正好就是「我家」那一套的，这一格显示带的是哪一套，不写「不带入」
+  const jiaShown = jiaOpts.find((o) => o.v === jiaPick)?.v ?? (c0.noJia ? '' : jiaOpts.find((o) => { const p = jiaPatch(o.v); const ks = (['zhuBirth', 'nvBirth', 'wangBirth', 'shan', 'couple'] as const).filter((k) => p && filled(k, p[k])); return ks.length > 0 && ks.every((k) => JSON.stringify(p![k]) === JSON.stringify(c0[k])); })?.v ?? '');
   const home = !!c.home;
   // 第六轮 G-57：先勾要择的事（建房安葬、开业开店进去勾）
   // fix16 C2-35（Z-04 主会话定修）：用事勾选框、各下拉补 aria-label（读屏不只靠外层 label）
