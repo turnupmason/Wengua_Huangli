@@ -16,7 +16,6 @@ import { bookNos, bookRows, bookShare, bookTally, type BestBooks, type BookRow }
 import { oneBook } from '../domain/rank';
 import { endedHours, hourPlan, hourUse, leadReason, monthSpan } from '../domain/decisive';
 import { taishenHeed } from '../domain/taishen';
-import { openAccount } from './AccountFrame';
 import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../services/api';
 import { chongFamily, chongPartners, partnerLabel, familyGz, jiaNames, needsHouse, tkdc, useJia, zhuFor, zhuOf } from '../services/jia';
 import { FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf, weekday } from './common';
@@ -545,7 +544,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { bo
       <h3 className="alm-basis-title">这一天的依据</h3>
       <p className="alm-why-note pick-books-say">{tidy(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>
       <Duizhao open d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
-      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}{grave && <button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button>}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页上面没有，才在这里给 */}
+      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}
     </section>
   );
 }

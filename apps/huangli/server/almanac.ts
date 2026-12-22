@@ -929,7 +929,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const day = (d: AlmanacJudgedData): DayTier => ({ date: d.date, tier: tierOf(d) });
   const least = !ok.length && event !== 'jiaqu' ? leastDay(ahead) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && !office(r.best.date) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
-  return { ...r, ...(r.top ? {} : { none: noneWhy(ahead.filter((d) => !ok.includes(d))) }), ...(least ? { least: day(least) } : {}), ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: day(off) } : {}) };
+  return { ...r, ...(r.top ? {} : { none: `${ok.length ? '其余 ' : ''}${noneWhy(ahead.filter((d) => !ok.includes(d)))}` }), ...(least ? { least: day(least) } : {}), ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: day(off) } : {}) };
 }
 
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */
