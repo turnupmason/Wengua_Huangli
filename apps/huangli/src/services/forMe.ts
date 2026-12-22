@@ -1,0 +1,27 @@
+/** 「今天对你」（src/domain/forMe.ts）要的黄历等级：和今日页常看、选日子同一个接口、同一个判定（免费，生日不上传）。首页、分享图、小组件都从这里取。 */
+import type { EventId } from '../domain/almanacShared';
+import { FOR_ME_EVENTS, forMe, forMeLine, type ForMe, type Tiers } from '../domain/forMe';
+import { nowClock } from '../domain/almanacShared';
+import { fetchOften } from './api';
+import { leadBirth, loadStore, type Jia } from './jia';
+import { pickDefaultsFor } from './pickArgs';
+
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const curJia = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
+
+/** 从 from 起 n 天黄历那几件事的等级（按我家算）；接口一次 8 天。 */
+export async function forMeTiers(from: string, n: number, jia: Jia = curJia()): Promise<{ date: string; tiers: Tiers }[]> {
+  const at = pickDefaultsFor(jia, nowClock().day);
+  const items = FOR_ME_EVENTS.map((e) => { const a = at(e); return { e, couple: a.couple, zhu: a.zhu }; });
+  const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items)));
+  return parts.flatMap((p) => p.days.map((d) => ({ date: d.date, tiers: Object.fromEntries(d.tiers.map((t, i) => [FOR_ME_EVENTS[i], t.tier])) as Partial<Record<EventId, string>> })));
+}
+/** birth 这位从 from 起 n 天，每天四件。 */
+export const forMeDays = async (birth: string, from: string, n: number, jia?: Jia): Promise<ForMe[]> =>
+  (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers)).filter((x): x is ForMe => !!x);
+/** 主事那位某天的一句话（「今天平常见面、办事顺：约老朋友，今天正好。」）；没填生日给空串。 */
+export async function forMeLineOn(date: string, day = '今天'): Promise<string> {
+  const jia = curJia(), birth = leadBirth(jia);
+  const f = birth ? (await forMeDays(birth, date, 1, jia))[0] : undefined;
+  return f ? forMeLine(f, day) : '';
+}

@@ -309,7 +309,7 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
     <Bad at={at}>
       <div className="dj-face pro-wide">
         <b>房子大门朝向{optional && '（选填）'}</b>
-        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边。`}</Hint>
+        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
         {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
         {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
