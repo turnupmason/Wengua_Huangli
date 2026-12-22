@@ -1,12 +1,14 @@
 /** 第十一轮 J 组：日课单、典籍、开通页的新做法。 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { clientReasons, freePlan, hunYearOf, KE_TYPES, newCommission, plusDays, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clientReasons, freePlan, hunYearOf, KE_TYPES, loadCommissions, newCommission, plusDays, saveCommission, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
 import { SAMPLE } from '../src/domain/sampleSheet';
-import { joinLabel, noteTrial } from '../src/domain/products';
+import { joinLabel, noteTrial, REFUND_NOTE } from '../src/domain/products';
 import { ORIGINAL_BOOKS, whiteOnly } from '../src/domain/dianji';
-import { zxPlain } from '../src/ui/ProView';
+import { matesOf } from '../src/services/jia';
+import { ProView, zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
 import { citeOf } from '../src/ui/dianji/DianjiView';
 import { isFanText, parseMarkdown, sectionEnds, sectionText, signNote } from '../src/ui/dianji/Markdown';
@@ -51,7 +53,7 @@ describe('日课单', () => {
   it('「今年（未年）」写成那一年（r11-12）；腊月过了元旦仍算上一个农历年', () => {
     expect(yearWord('今年（未年）是婚凶年', '2028-01-18')).toBe('2027 农历年（未年）是婚凶年');
     expect(yearWord('今年（午年）犯太岁', '2026-12-30')).toBe('2026 农历年（午年）犯太岁');
-    expect(hunYearOf('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚，《剋择讲义》）', '2028-01-18')?.y).toBe(2027);
+    expect(hunYearOf('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚，《剋择讲义》）', '2028-01-18')).toBe(2027);
   });
   it('客户单有书说不宜的照实印（r20-3）；只说「不影响等级」的不含年克、阴府（r20-10）', () => {
     const z = { yes: ['协纪辨方书'], no: ['玉匣记'], why: [], tier: '平' };
@@ -68,13 +70,15 @@ describe('日课单', () => {
 
 describe('开通页（r28-4、r32-3、D-0039）', () => {
   afterEach(() => localStorage.clear());
-  it('三句：先填付款方式；几月几日起自动续费；在哪取消', () => {
+  it('四句：先填付款方式；几月几日起扣款、自动续费；在哪取消；退款怎么办（r34-1、r34-2）', () => {
     const web = trialSteps(7, false, '2026-12-29');
-    expect(web).toHaveLength(3);
+    expect(web).toHaveLength(4);
     expect(web[0]).toContain('先填付款方式');
-    expect(web[1]).toMatch(/12月29日.*自动续费/);
-    expect(web[2]).toContain('「管理订阅」');
-    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时.*Apple 账户 ›「订阅」/);
+    expect(web[1]).toMatch(/12月29日起扣款.*自动续费/);
+    expect(web[2]).toContain('「我的」›「我的账号」›「管理订阅」'); // D-0040 第六节：右上角换成「我的」
+    expect(web[3]).toBe(REFUND_NOTE);
+    expect(trialSteps(7, true, '2026-12-29')[3]).toContain('退款由 Apple 处理');
+    expect(trialSteps(7, true, '2026-12-29')[2]).toMatch(/提前至少 24 小时到 iPhone「设置」里苹果账户的「订阅」取消/);
   });
   it('按钮写「免费试 7 天」；丧葬的事、试过的账号写「开通会员」', () => {
     expect(joinLabel('搬家入宅')).toBe('免费试 7 天');
@@ -114,4 +118,37 @@ describe('典籍', () => {
 it('主按钮一种颜色：按钮底色不用正文墨色（r31-7）', () => {
   for (const f of ['dianji.css', 'redesign.css', 'ui/pick.css', 'ui/pro.css', 'ui/review-jia.css', 'ui/AddToCalendar.css', 'ui/dianji/tuisuan.css', 'ui/dianji/toolResults.css', 'ui/dianji/tools/Qiming.css', 'ui/AccountContent.css'])
     expect(src(f), f).not.toMatch(/background: var\(--mo\)/);
+});
+
+describe('「我家」单独填的合伙人带进日课单（D-0039，r20-1）', () => {
+  // 虚构：店里填的老王和单独填的老王是同一人
+  const JIA = { name: '我家', birth: '1990-05-06', places: [{ name: '小店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }], partners: [{ name: '老王', year: 1985 }, { name: '老李', year: 1988 }] };
+  afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
+  it('同一人只算一次；没写称呼的一处用写了的那个；同年不同名的是两个人', () => {
+    expect(matesOf(JIA).map((x) => x.name)).toEqual(['老王', '老李']);
+    expect(matesOf({ ...JIA, places: [{ ...JIA.places[0], partner: { name: '合伙人', year: 1985 } }] }).map((x) => x.name)).toEqual(['老王', '老李']);
+    expect(matesOf({ ...JIA, partners: [{ name: '老赵', year: 1985 }] }).map((x) => x.name)).toEqual(['老王', '老赵']);
+  });
+  it('开业、开店建单时带入，能改能删；自家装修不带', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [JIA] }));
+    const mates = (id: string) => (loadCommissions().find((x) => x.id === id)!.family ?? []).filter((p) => p.rel === '合伙人').map((p) => p.name);
+    for (const t of ['kaiye', 'kaidian', 'zhuangxiu'] as const) {
+      const c = newCommission(t, '2027-03');
+      saveCommission(c);
+      const v = render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
+      const sel = v.getByLabelText('从「我家」带入（选填）') as HTMLSelectElement;
+      const opt = [...sel.options].find((o) => (t === 'zhuangxiu' ? o.value : /小店/.test(o.text) && o.value))!;
+      if (t !== 'zhuangxiu') expect(opt.text).toContain('带合伙人老王、合伙人老李');
+      fireEvent.change(sel, { target: { value: opt.value } });
+      expect(mates(c.id), t).toEqual(t === 'zhuangxiu' ? [] : ['老王', '老李']);
+      if (t !== 'zhuangxiu') {
+        fireEvent.change(v.getByLabelText('第 2 位合伙人的称呼'), { target: { value: '李姐' } });
+        expect(mates(c.id)).toEqual(['老王', '李姐']);
+        fireEvent.change(v.getByLabelText('第 1 位合伙人的出生年'), { target: { value: '' } });
+        expect(mates(c.id)).toEqual(['李姐']);
+      }
+      cleanup();
+    }
+  });
 });

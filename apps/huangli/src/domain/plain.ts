@@ -179,6 +179,8 @@ const BIG: [EventId, string][] = [['banjia', '搬家'], ['kaiye', '开业'], ['q
 export const BIG_IDS = BIG.map(([id]) => id);
 /** 这天按各件事合看仍可办的大事（举前三件）。 */
 export const bigOk = (tiers?: Tiers) => BIG.filter(([id]) => /吉/.test(tiers?.[id] ?? '')).map(([, l]) => l);
+/** 这天按各件事合看是凶的大事（论日第一句用）。 */
+export const bigNo = (tiers?: Tiers) => BIG.filter(([id]) => /凶/.test(tiers?.[id] ?? '')).map(([, l]) => l);
 /** 诸事不宜的日子按各件事合看仍吉的大事（选日子同一结论）：总评说「不过签约这天还能办」，宜栏也列出来（第八轮 D7 z8：总评说签约能办、宜栏没有签约）。 */
 /** 「大事都不宜」已经包进去的事（分享「另忌」不再逐件列）。 */
 export const BIG_LABELS = new Set(['嫁娶', ...EVENT_LIST.filter((e) => [...BIG_IDS, 'jiaqu', 'zhuangxiu', 'shangliang', 'gaiwu', 'anmen', 'anzao', 'shangren', 'xingfan', 'xingchuan', 'anzang', 'pochou', 'gaizang', 'chubin', 'fenjia', 'yangzi', 'shoucai', 'jiechu'].includes(e.id)).map((e) => e.label)]);

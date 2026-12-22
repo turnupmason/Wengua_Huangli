@@ -190,9 +190,10 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const mx2 = zhiAt(zi(mz) + 7);
   const fx1 = t.peihun.hun_xiong_nian.female[fz];
   // 用词与选日子统一：仍可办；不说「避开」「不宜结婚」（第三轮 F-30，D-0020）；1.40.0 起选日子只提醒、不降等
-  add('婚凶年', `${BOOK}《剋择讲义》`, '参考',
-    '按出生年的生肖，推出哪一年结婚差一些（叫「婚凶年」）。逢这一年挑婚期，选日子只提醒，同样等级的日子排在后面。',
-    `男方的婚凶年是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方的婚凶年是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书说易有婚事；但择日书说不宜出嫁。选日子里这一年照常定等级，同样等级的日子排在后面；介意的这年先别办。年按立春分，立春前的日子还算上一年。`);
+  // D-0039、D-0040：轻重和选日子、日课单一样——有老讲究说宜缓、讲究的先问长辈，不说「不宜出嫁」「先别办」
+  add('新人宜缓的年份', `${BOOK}《剋择讲义》`, '参考',
+    '按出生年的生肖，推出哪几年新人宜缓（书里叫「婚凶年」）。这是老书另有一说，仅供参考：选日子只提醒，同样等级的日子排在后面。',
+    `男方是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书反说易有婚事。选日子里这几年照常定等级，讲究的先问长辈。年按立春分，立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];
@@ -337,7 +338,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu}。` : ''}`;
   // 婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04；1.40.0 起选日子只提醒）；「最好」「也可以」照合婚书只从不犯这几样的年份里挑
   const downOf = (yz: string) => [
-    yz === mx1 && '男方的婚凶年', yz === mx2 && '男方的婚凶年（《剋择讲义》）', yz === fx1 && '女方的婚凶年',
+    yz === mx1 && '男方宜缓', yz === mx2 && '男方宜缓（《剋择讲义》）', yz === fx1 && '女方宜缓',
     CHONG(mz) === yz && `太岁冲男方的生肖（属${ANIMAL[mz]}）`, CHONG(fz) === yz && `太岁冲女方的生肖（属${ANIMAL[fz]}）`,
   ].filter(Boolean) as string[];
   const years: number[] = [];
@@ -348,7 +349,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     const yz = ZHI[(((y - 4) % 12) + 12) % 12];
     const why = downOf(yz);
     // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人选日子不降等（只提醒、同级排后）；合婚这里照合婚书说「最好」不挑这几年
-    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，合婚书说这一年不宜`), downYears.push(y), downWhy.push({ y, why: why.join('、') })];
+    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}`), downYears.push(y), downWhy.push({ y, why: why.join('、') })];
     else years.push(y);
   }
   /**
@@ -364,8 +365,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
       if (a.toYmd() < today) continue;
       const tail = b.getYear() === a.getYear() ? `${b.getMonth()}月${b.getDay()}日` : `${b.getYear()}年${b.getMonth()}月${b.getDay()}日`;
       // 节气七月（申月）和农历七月盂兰月大半重叠，民间多不办喜事（第三轮试用 m1）；只加注，不改月份的取舍
-      // 第六轮 I-16：合婚书说不宜的年份写明选日子照常定等级，不读成「这几年都不能结婚」
-      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；合婚书说这一年不宜，选日子照常定等级' : ''}）` });
+      // 第六轮 I-16：合婚书说不宜的年份只说「宜缓」，不读成「这几年都不能结婚」
+      out.push({ key: a.toYmd(), end: b.toYmd(), say: `${a.getYear()}年${a.getMonth()}月${a.getDay()}日至${tail}（节气${MONTH_CN[m]}月，${ZHI[(m + 1) % 12]}月${m === 7 ? '；和农历七月盂兰月大半重叠，民间多避' : ''}${downYears.includes(y) ? '；有老讲究说这年新人宜缓' : ''}）` });
     }
     return out.sort((x, z) => x.key.localeCompare(z.key)).slice(0, n);
   };

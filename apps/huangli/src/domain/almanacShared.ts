@@ -442,6 +442,8 @@ export interface ZiliaoSection {
   rows: [string, string][];
   src: string;
   note?: string;
+  /** 只有「方位」（fangwei）给：出门头几步朝哪边（chuxing.ts stepFang）；喜神、财神两边这天都不宜往的不给。 */
+  step?: { to: string; by: '喜神' | '财神' };
 }
 /** 十二时辰之一：黄黑道与其宜忌、诸书合看的吉凶（1.18.0，D-0014），吉神、凶神（各注书名与白话），其他异说。 */
 export interface ZiliaoHour {
