@@ -48,7 +48,7 @@ describe('第 1 点：月忌日十事不算忌、杨公忌只管大事', () => {
 
 describe('第 2 点：能用的时辰按这件事的时段', () => {
   it('理发时段 7–21 点（第 24 点）；丧事看 5–19 点', () => {
-    expect(windowText(hourWindow('titou'))).toBe('7–21 点');
+    expect(windowText(hourWindow('titou'))).toBe('9–21 点'); // D-0042（r02-5、L03-6）：只推店里开门的钟点；能不能用仍按 7–21 点看（usableWindow），等级不变
     expect(windowText(usableWindow('anzang'))).toBe('5–19 点');
   });
   it('开业 2027-01-05：7–19 点没有能用的时辰 → 平，卡上「只有北京时间 22:10 以后能用」，不当本月最好', () => {

@@ -56,7 +56,7 @@ async function check(engine) {
       for (const index of [0, 1, 3, 7]) {
         await buttons.nth(index).click();
         await visible(index);
-        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), ['', 'cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca'][index]);
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.holiday'))), ['', 'cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'ca-on', 'ca-bc'][index]);
         assert.equal(await buttons.nth(index).getAttribute('aria-pressed'), 'true');
       }
       assert.equal(await selected.getAttribute('data-date'), initial);

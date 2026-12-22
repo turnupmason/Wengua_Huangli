@@ -224,7 +224,7 @@ describe('源码：选日子页几处说法（改前的写法不再出现）', (
   const s = () => pickSource;
   it('X1-1（F45）签约页顶同出行；X1-2 考试凶日说钟点对方定', () => {
     expect(s()).not.toMatch(/'日子定了就照常去，挑个好时辰。'/);
-    expect(s()).toContain('go ? elseSay(levelText(j))'); // 第十一轮 D-0039：「还能挑日子的看这里：这天凶」
+    expect(s()).toContain('go ? elseSay(levelText(j), ev)'); // 第十一轮 D-0039：「还能挑日子的看这里：这天凶」
   });
   it('X2-2 页顶不说「只算平」；X2-8 已用两人的出生年；X2-9 本月最好；X8-1 一个括号', () => {
     expect(s()).not.toMatch(/在办这件事的常用钟点里没有合适的时辰，只算「平」/);

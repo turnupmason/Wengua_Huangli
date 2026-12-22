@@ -389,8 +389,8 @@ export const CROSS: Cross[] = [
     const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
     const say = (x: RegExpExecArray | null) => (x ? `${x[1]}月${x[2]}日 ${x[3]}${x[4] ? `，${x[4]}` : ''}` : '没说哪天');
     const ms = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
-    for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], ['kaoshi', 'kaoshi', [1]], ['maifang', 'maifang', [0]]] as [string, EventId, number[]][]) {
-      const byEvent = slug === 'kaoshi' || slug === 'maifang';
+    for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], /* 考试：App 不推哪天，只请人记下来（D-0042 L01-6） */ ['maifang', 'maifang', [0]]] as [string, EventId, number[]][]) {
+      const byEvent = slug === 'maifang';
       for (const m of ms.filter((_, i) => (byEvent ? i < 3 : true) && (full || pick.includes(i)))) {
         const p = zeri(byEvent ? slug : `${slug}/${m}`);
         const card = [...p.el.querySelectorAll('section.card')].find((x) => !byEvent || x.querySelector('h2')?.textContent?.startsWith(`${m.slice(0, 4)}年${Number(m.slice(5))}月`));

@@ -265,7 +265,7 @@ export const bannedHours = (cautions: string[] = []) => new Set(cautions.flatMap
  * 「这天还有没有能用的时辰」按这件事的时段看（1.27.0，D-0023 第 2 点）：与推荐同一时段；丧事（安葬、斩草破土、成服）上午优先、下午也算，看 5–19 点。
  * 服务器 server/almanac.ts hourCaution 用它定「最多算平」。shop（店里搬家按白天办）服务器不知道，按默认算。
  */
-export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' || ev === 'chubin' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : ev === 'titai' ? DEFAULT_WINDOW : hourWindow(ev));
+export const usableWindow = (ev?: string) => (ev === 'anzang' || ev === 'pochou' || ev === 'chengfu' || ev === 'chubin' ? '卯辰巳午未申酉' : ev === 'qiyue' ? '辰巳午未申酉' : ev === 'titai' || ev === 'titou' ? DEFAULT_WINDOW : hourWindow(ev));
 /** 时段的钟点说法：「7–21 点」。 */
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const windowText = (win: string) => `${2 * ZHI.indexOf(win[0]) - 1}–${2 * ZHI.indexOf(win[win.length - 1]) + 1} 点`;

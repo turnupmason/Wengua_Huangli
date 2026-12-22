@@ -34,12 +34,19 @@
  * 4. 加拿大联邦法定假日（fix16 B2-03，r1·x17 多伦多用户）：《加拿大劳工法》（Canada Labour Code）第 166 条列的 10 天 general holidays，按固定规则逐年算——
  *    元旦 1/1、耶稣受难日（复活节前的周五）、维多利亚日（5/25 之前的周一）、加拿大国庆日 7/1、劳动节（9 月第一个周一）、
  *    全国真相与和解日 9/30、感恩节（10 月第二个周一）、国殇纪念日（Remembrance Day）11/11、圣诞节 12/25、节礼日 12/26。
- *    逢周末的，法条（第 166(2) 款，2021 年修订）是「前一个或后一个工作日」由雇主定，所以不标补假；各省另有省定假日（如安大略的家庭日），不收。
+ *    逢周末的，法条（第 166(2) 款，2021 年修订）是「前一个或后一个工作日」由雇主定，所以不标补假；各省另有省定假日，见第 5 条。
  *    （canada.ca「Annual vacations and general holidays for employees working for federally regulated employers」，2026-12-11 网上读。）
+ *
+ * 5. 加拿大两省的法定假日（D-0042 L06-9），按固定规则逐年算，同第 4 条不标补假：
+ *    - 安大略：《Employment Standards Act, 2000》的 9 天——元旦、家庭日（2 月第三个周一）、耶稣受难日、维多利亚日、加拿大国庆日、劳动节、感恩节、圣诞节、节礼日。
+ *      真相与和解日、国殇纪念日、8 月第一个周一（Civic Holiday）不是省法定假日，不标。
+ *      （2026-12-22：ontario.ca 官方页自动读取被拒，没亲眼对上；条目与日期规则照安省社区法律教育机构 CLEO「What are the rules about public holidays」页。）
+ *    - 卑诗：《Employment Standards Act》第 1 条的 11 天——元旦、家庭日（2 月第三个周一）、耶稣受难日、维多利亚日、加拿大国庆日、卑诗日（8 月第一个周一）、劳动节、
+ *      真相与和解日、感恩节、国殇纪念日、圣诞节。节礼日不是。（省政府「Statutory holidays」页 2026、2027 年逐日表，2026-12-22 网上读，逐日一致。）
  *
  * 本文件只查日期表。未公布年份的农历换算由 holidays.ts 按需注入。
  */
-export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us' | 'ca';
+export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us' | 'ca' | 'ca-on' | 'ca-bc';
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
 
@@ -190,6 +197,13 @@ export function caFederal(y: number): [string, string][] {
   return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
+/** 加拿大两省的法定假日：联邦那 10 天里省里不放的去掉，加省里自己的（见文件头第 5 条）。 */
+export function caProvince(y: number, p: 'ca-on' | 'ca-bc'): [string, string][] {
+  const no = p === 'ca-on' ? ['真相与和解日', '国殇纪念日'] : ['节礼日'];
+  const own: [string, string][] = [[nthWeekday(y, 2, 1, 3), '家庭日'], ...(p === 'ca-bc' ? [[nthWeekday(y, 8, 1, 1), '卑诗日'] as [string, string]] : [])];
+  return [...caFederal(y).filter(([, n]) => !no.includes(n)), ...own].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+
 interface Conversions {
   lunar: (year: number, month: number, day: number) => string;
   qingming: (year: number) => string;
@@ -225,8 +239,8 @@ function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Ma
     if (weekdayOf(`${y + 1}-01-01`) === 6) put(`${y}-12-31`, '元旦补假');
     return out;
   }
-  if (region === 'ca') {
-    for (const [d, name] of caFederal(y)) put(d, name);
+  if (region === 'ca' || region === 'ca-on' || region === 'ca-bc') {
+    for (const [d, name] of region === 'ca' ? caFederal(y) : caProvince(y, region)) put(d, name);
     return out;
   }
   if (region === 'tw') {
@@ -276,7 +290,7 @@ export function holidayLookup(calendar?: Conversions) {
 export const publishedHoliday = holidayLookup();
 
 /** 这一年的放假安排是不是还没公布（或没收录）：大陆、香港只按法定规则推了节日；台湾、新加坡、马来西亚什么都不标；美国按规则逐年算，不存在没公布。 */
-export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && region !== 'ca' && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
+export const isGuessYear = (y: number, region: HolidayRegion) => y >= FIRST_YEAR && region !== 'us' && !region.startsWith('ca') && !(region === 'cn' ? CN_PUBLISHED : region === 'hk' ? HK_PUBLISHED : region === 'tw' ? TW_PUBLISHED : LISTED[region]!)[y];
 
 // 月首与月末会显示相邻月份的日期，跨年时也需检查借来的那几天。
 export function needsHolidayCalendar(y: number, m: number, region: HolidayRegion) {
@@ -304,7 +318,7 @@ const SHORT: Record<string, string> = {
   孔子诞辰纪念日: '孔诞', 一月一日: '元旦', 马来西亚日: '大马日', 斋月开始: '斋月', 回历元旦: '回历年', 马丁·路德·金纪念日: '金恩日',
   阵亡将士纪念日: '国殇', 退伍军人节: '退伍', 六月节: '六月节', 复活节星期一: '复活节', 圣诞节后第一个平日: '圣诞',
   // fix16 B2（加拿大）；维多利亚日按 F-12 不截半截（原「维多利」），用别名「女王日」
-  维多利亚日: '女王日', 加拿大国庆日: '国庆', 真相与和解日: '和解日', 国殇纪念日: '国殇日',
+  维多利亚日: '女王日', 加拿大国庆日: '国庆', 真相与和解日: '和解日', 国殇纪念日: '国殇日', 家庭日: '家庭日', 卑诗日: '卑诗日',
 };
 /** 格子里的假日短名：最多三个字，不出格子（第六轮新发现：「可兰经降」压过格子边框）；不截成读不通的半截（fix16 F-12）。 */
 export function holidayShort(h: Holiday): string {

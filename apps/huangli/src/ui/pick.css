@@ -100,7 +100,7 @@
 .app .pick-now-row > p > small { display: block; color: var(--mo-2); font: 400 var(--fs-sm)/1.6 var(--sn); }
 .app .pick-now-row > .is-swap { flex-basis: 100%; }
 .app .pick-now-row > :is(.is-fix, .is-swap) { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
-.app .pick-now-row > .is-fix[aria-pressed='true'] { background: none; color: var(--mo); }
+.app .pick-now-row > :is(.is-fix[aria-pressed='true'], .is-swap ~ .is-fix) { background: none; border-color: var(--rule-2); color: var(--mo); }
 /* 电脑上结论卡就在旁边，「就定这天」只留卡里那颗 */
 @media (min-width: 1000px) { .app .pick-now-row > p { flex: 0 1 auto; } .app .pick-now-row > button { display: none; } .app .pick-now-row > .is-swap { display: block; flex: none; padding: 0 16px; } }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
@@ -137,6 +137,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick[data-preview="dates"] { --preview-lines: 10; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
+.app .alm-pick[data-preview='plain'] > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   color: var(--mo-2);
@@ -542,16 +543,18 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* z9-N2：丧事页不用绿牌、绿字、绿框，整页把「吉」色换成墨色 */
 .app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); }
 /* p19-N1、p19-7：成服照礼办；接着排丧事日课 */
-.app .pick-li { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+.app :is(.pick-li, .pick-fixed) { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
 .app .alm-toast-inline.is-worse { background: var(--zhu-soft); color: var(--mo); } /* p16-N4：变差的不用绿底 */
-.app .pick-li p { margin: 0 0 6px; }
-.app .pick-li .dj-inline { display: block; min-height: 44px; }
+.app :is(.pick-li, .pick-fixed) > :is(h3, p) { margin: 0 0 6px; }
+.app .pick-fixed { scroll-margin-top: 64px; outline: none; }
+.app .pick-fixed > h3 { font: 600 var(--fs-lg)/1.5 var(--sn); }
+.app :is(.pick-li, .pick-fixed) > .dj-inline { display: block; min-height: 44px; }
 .app .pick-sang-go { width: auto; margin: 8px 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo); }
 /* p02-N2：过去的整周收起 */
 .app .alm-grid > .pick-early { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
 .app .alm-nav { border-radius: 10px; }
-.app .pick-cal-slot :is(.add-cal > button, .pick-share-go) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn); text-decoration: none; }
+.app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn); text-decoration: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .app .pick-kidask b { font-size: var(--fs-lg); display: block; }

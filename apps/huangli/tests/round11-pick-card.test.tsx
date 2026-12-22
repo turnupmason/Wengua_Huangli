@@ -97,7 +97,9 @@ it.each([['免费', false], ['会员', true]] as const)('%s点到大凶那天：
   await waitFor(() => { expect(c.querySelector('.is-swap')).toBeTruthy(); expect(c.querySelector('.pick-now-row small')).toBeTruthy(); }, { timeout: 30000 });
   expect(c.querySelector('.pick-now-row p')!.textContent).toMatch(/^12月28日（周一），搬家入宅：大凶.{4,}。$/);
   expect(c.querySelector('.is-swap')!.textContent).toBe('换到 1月23日（周六），上吉 ›');
-  expect(c.querySelector('.pick-now-row .is-fix')).toBeNull();
+  // D-0042 ①（r16-5）：哪天都能定，凶的也能，附「日子改不了的，挑几点」（原来凶日不给「就定这天」）
+  expect(c.querySelector('.pick-now-row .is-fix')!.textContent).toBe('就定这天');
+  await waitFor(() => expect(c.textContent).toMatch(/日子改不了的，就定这天，(钟点挑|白天没有吉时)/), { timeout: 30000 });
   expect(c.querySelector('.pick-cal-slot.is-minor')).toBeTruthy();
 }, 60000);
 
