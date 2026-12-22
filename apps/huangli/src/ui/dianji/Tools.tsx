@@ -24,7 +24,8 @@ import { laoJi, leafSummary, plainXz, tierTrace, xzOwners } from '../../domain/p
 import { dayTags } from '../../domain/rank';
 import { bannedHours, bestHours, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine, xzShort } from '../../domain/share';
-import { eventLabel, levelText, verdictOf } from '../common';
+import { eventLabel, levelText, useOften, verdictOf } from '../common';
+import { readPicked } from '../../services/picked';
 import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { ZhDate, useWhereSwitchNote } from '../JiaCard';
@@ -453,6 +454,9 @@ function DayTool() {
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
+  // 第十一轮 r19-3：这天已定下要办的事，先说那件事的等级（和选日子同一份），老书的说法只作参考
+  const mine = ran ? (Object.entries(readPicked()) as [EventId, string][]).filter(([, d]) => d === ran).map(([e]) => e) : [];
+  const mineTier = useOften(ran ?? '', mine, 1);
   const run = async () => {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）
     if (!date || !inRange(date)) {
@@ -482,7 +486,7 @@ function DayTool() {
   useReplay(run);
   return (
     <div className="dj-tool">
-      <Form title="选一天" /* 设计复审 g4-48：表单标题说要填什么，不用问句 */ lead="这天好不好，结论和「今日」页一样；这里多给几部老书各自的原话。1901 至 2099 年都能查。" /* 第十轮 p36-9：先说清和今日页同一结论，免得用掉一次才发现 */ onRun={run} busy={busy} stale={!!ran && ran !== date}>
+      <Form title="选一天" /* 设计复审 g4-48：表单标题说要填什么，不用问句 */ lead="看几部老书对这一天各自怎么说。这天能不能办事，「今日」和「选日子」已经合看过，不用来这里再查。1901 至 2099 年都能查。" /* 第十轮 p36-9：先说清和今日页同一结论，免得用掉一次才发现 */ onRun={run} busy={busy} stale={!!ran && ran !== date}>
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={date} min="1901-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /><ZhDate value={date} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
@@ -492,8 +496,6 @@ function DayTool() {
           const zj = res.find((e) => e.book === '《诹吉便览》');
           const qin = res.find((e) => e.book === '《禽星易见》');
           const yi = (zj?.lines.find((l) => l.label === '宜')?.text.split('、') ?? []).filter((x) => x !== '诸事不宜');
-          // 大字里只挑一件今天常办的事（「上册受封」这类旧时官事不上大字）
-          const yi0 = yi.find((x) => YI_COMMON.includes(x));
           const bigBad = !!qin && /逢「暗金」|为「伏断」/.test(qin.plain);
           // 2026-12-16 改版：几部书合起来说这天偏好偏坏——董公吉凶为主，诹吉「诸事不宜」、禽星大忌各减一分
           // 第九轮 T2（z12-B1）：董公好坏按它标的等级算；「次吉」但书里又说「要谨慎」的算平常（原来按白话里有「谨慎」两字就算「说不好」，和「单书判断：次吉」并排打架）
@@ -505,7 +507,6 @@ function DayTool() {
           const siLi = /四[离绝]日/.exec(leaf?.ji.join('、') ?? '')?.[0] ?? '';
           const score = allBad ? -1 : siLi ? Math.min(0, dongV) : dongV - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
           const tone = score < 0 ? 'xiong' : score > 0 ? 'ji' : 'ping';
-          const kind = tone === 'xiong' ? '几部老书多说不好，大事另挑日子，上班、出门照常' : tone === 'ji' ? '老书说可以办事' : '老书说得平常';
           // 第十轮 p09-3 p22-2：先照抄今日页的总评，再说老书怎么讲；不再自己另起一个「总评」
           const todaySay = leaf ? leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers).text.replace(/^总的来说：/, '') : '';
           // 第十轮复测 p02-3：诸事不宜的日子，大字里就带上「上班、出门照常」，和今日页同一口气
@@ -522,19 +523,23 @@ function DayTool() {
           const yiShow = yiCommon.length ? yiCommon.slice(0, 6).map((x) => YI_PLAIN[x]) : yi.slice(0, 3);
           const bigName = qin?.plain.match(/逢「(暗金)」|为「(伏断)」/)?.slice(1).find(Boolean) ?? '';
           const jj = jiaojieOf(ran);
+          // 第十一轮 r03-9 r05-13 r22-7 r36-6：不再抄今日页的总评，大字只说几部老书怎么讲；老书说好、黄历合看不好的，写明以黄历为准
+          const clash = dongV >= 0 && (allBad || todayBad);
+          const headSay = good && (bads.length || clash) ? '几部老书说法不一' : good ? '老书多说这天好' : bads.length > 1 ? '几部老书都说不好' : bads.length ? '有一部老书说不好' : '几部老书说得平常';
           return (
             <>
               {res.length > 0 && <Spend input={ran} />}
               <Answer
-                tone={tone === 'ji' && todayBad ? 'ping' : tone}
-                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${todayHead || `${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : ''}`}`}
-                say={tidy(`${todaySay ? `${todaySay}这和「今日」页是同一个结论，办事以它为准。` : ''}${booksSay}${todaySay ? '' : tone === 'xiong' ? '能改期的大事换一天办；上班、出门这些平常事照常。' : tone === 'ji' ? '想办的小事可以放在这天。' : '平常的事照常办。'}`)}
+                tone={(tone === 'ji' && todayBad) || (good && bads.length) ? 'ping' : tone}
+                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${headSay}`}
+                say={tidy(`${booksSay}${clash ? `几部书合起来看，${todayHead}。` : ''}上班、出门照常；要办哪件事，以「选日子」里那件事的结论为准。`)}
                 rows={[
+                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${t}，以这个为准` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a>{tidy('；下面老书的说法只作参考')}</small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
                   ...(dong ? [['《董公》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy(`《董公选择日要览》一部书对这天的判断${dongV === 0 && /要谨慎/.test(dong.plain) ? '，书里又说要谨慎' : ''}`)}</small></>] as [string, ReactNode]] : []),
                   // 推算 C12、第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名；v9-B2、v10-B4：总评偏凶的不列宜做的事
                   ...(zj && (tone !== 'xiong' || !yi.length) ? [['《诹吉便览》', <>{yi.length ? `宜${yiShow.join('、')}${yi.length > yiShow.length ? '等' : ''}` : '诸事不宜'}{yi.length > 0 && <small>{tidy('《诹吉便览》一部书的说法；动土、搬家这类大事以「选日子」的结论为准' /* 第八轮 P11（x4-B5）：今日页同一天可能忌破土 */)}</small>}</>] as [string, ReactNode]] : []),
-                  ...(qin || siLi ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy('季节交替的前一天，老说法大事都避开；和「今日」说的一样')}</small></> : bigBad ? <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》：书里说诸事不宜，大事换一天") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></> : <>不是<small>{tidy("《禽星易见》说的两种大忌日（暗金、伏断）都不逢")}</small></>] as [string, ReactNode]] : []),
+                  ...(bigBad || siLi /* 第十一轮 r26-8：没逢上的不列，「不是」扫一眼像说今天不忌 */ ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy('季节交替的前一天，老说法大事都避开；和「今日」说的一样')}</small></> : <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》：书里说诸事不宜，这是一部书的说法") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
                   ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
                   // 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法）
@@ -544,10 +549,11 @@ function DayTool() {
               <Todo
                 items={[
                   tidy(["搬家、开业、结婚这类大事，到「", <a key="a" className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>, "」按事挑。"]), /* 设计复审 g4：引号不进下划线；句尾「按事挑。」不拆行 */
-                  tone === 'xiong' ? '生日、纪念日碰上这天也不必在意，老黄历说的是办大事。' : '生日、纪念日在这天，图个好彩头。',
+                  // 第十一轮 r09-10：不是好日子的，不说「图个好彩头」
+                  tone === 'ji' && !clash ? '生日、纪念日在这天，图个好彩头。' : '生日、纪念日碰上这天不必在意，老书说的是办大事。',
                 ]}
               />
-              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${todayHead || kind}`} lines={[todaySay && `黄历合看：${todaySay}`, booksSay, zj && (tone !== 'xiong' || !yi.length) && `《诹吉便览》说宜：${yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}`, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
+              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[booksSay, clash && `几部书合起来看，${todayHead}`, zj && (tone !== 'xiong' || !yi.length) && `《诹吉便览》说宜：${yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}`, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`${res.length} 本古书各自怎么说`}>
                 <BookEntries entries={res} />
               </More>
@@ -619,23 +625,25 @@ function ZuoqiTool() {
               const today = nowParts().date;
               const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
               const qi = res.slice(0, 7);
-              const next = res.find((x) => x.date >= today);
+              const coming = res.filter((x) => x.date >= today); // 第十一轮 r19-9：过了的不进日历
+              const next = coming[0];
               // 设计复审 g5-24：全都过了的，不在每行写「已过」（原来一页 10 处），表上方说一句
               const allPast = res.every((x) => x.date < today);
               // 设计复审 g5-26：过世不在今年、或头七七七跨年的，大字带年份
+              const passed = !!next && res[0].date < today; // 第十一轮 r19-6：头七过了的，大字写下一次是哪天
               const withY = [qi[0], qi[6]].some((x) => x.date.slice(0, 4) !== today.slice(0, 4));
               const pick = (x: ZuoqiDay) => `#/pick?e=jisi&m=${x.date.slice(0, 7)}&d=${x.date}&zq=${encodeURIComponent(x.label)}`;
               return (
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={`头七 ${(withY ? cnDate : md)(qi[0].date)}，七七 ${(withY ? cnDate : md)(qi[6].date)}`}
-                    say={tidy(`过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次；日子是定的，不必另挑。`) /* 设计复审 g5-22：从出处行挪来 */}
+                    head={passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${(next.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(next.date)} ${week(next.date)}` : `头七 ${(withY ? cnDate : md)(qi[0].date)}，七七 ${(withY ? cnDate : md)(qi[6].date)}`}
+                    say={tidy(`${passed && next.date !== today ? '可以提前约好家人。' : ''}过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次；日子是定的，不必另挑。`) /* 设计复审 g5-22：从出处行挪来 */}
                     rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, !allPast && x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <Todo
                     items={[
-                      ...(next ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
+                      ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
                     ]}
                   />
                   {/* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */}
@@ -658,10 +666,10 @@ function ZuoqiTool() {
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
-                    <button type="button" onClick={async () => setShared(await deliverIcs(zuoqiIcs(res, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
+                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await deliverIcs(zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
                     {shared && <span role="status">{shared}</span>}
                   </fieldset>
-                  <p className="dj-scope">{tidy(`「加到日历」会加全部 ${res.length} 个日期（已过的也在内），加一次就好。`)}</p>
+                  <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>
                   <More title="各地的不同算法">
                     <p>{tidy("有的地方从过世第二天起算，也有的把做七叫「做旬」、把五七叫「大七」。请按家乡习惯。")}</p>
                     <p>{tidy("周年和三周年按农历同月同日算，逢闰月按平月。")}</p>
@@ -738,7 +746,7 @@ function YearTool() {
                 say="老书说的是一年的天时、收成，不是天气预报，也不是说哪个人。"
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春", <span className="alm-nw">（{cnDate(sp.lichun)}）</span>, "算新的一年"])}</small></>],
-                  ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>{tidy('推全年和推上下半年是两种推法，所以说得不一样。')}从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
+                  ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
                   ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说龙多反而少雨`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
