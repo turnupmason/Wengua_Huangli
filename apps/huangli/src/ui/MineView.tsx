@@ -17,6 +17,7 @@ import { jiaReady, useJia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
 import { KeepLine } from './KeepLine';
 import { tidy, tidyUser } from './tidy';
@@ -39,8 +40,8 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
   const today = nowClock().day;
   const picks = useComing(today);
   const [jia] = useJia();
-  const asks = readAsks();
-  const dreams = readDreams();
+  const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
+  const dreams = CALENDAR_ONLY ? [] : readDreams();
   const names = favNames();
   const score = askScore(asks);
   const done = comingDates(`${today.slice(0, 7)}-01`).filter((x) => x.date < today && !x.sang && answerOf(x) !== 'moved').map((x) => x.name);
