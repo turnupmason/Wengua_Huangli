@@ -31,7 +31,7 @@ export function weddingKnown(today: string): F & { from: string } {
   const ke = (Array.isArray(l) ? l : []).filter((c) => c?.type === 'marriage');
   const day = (c: (typeof ke)[number]) => (c.choices?.jiaqu?.date ?? '') >= today ? c.choices!.jiaqu!.date! : '';
   const one = ke.find(day) ?? ke[0];
-  const mine = readPicked().jiaqu ?? '';
+  const mine = readPicked().jiaqu?.find((d) => d >= today) ?? '';
   return { zhi: one?.couple?.bride ?? readLocal<{ bride?: string }>(HUN_GZ_KEY)?.bride?.[1] ?? '', date: mine >= today ? mine : one ? day(one) : '', from: one?.couple?.bride ? '日课单' : '合婚' };
 }
 

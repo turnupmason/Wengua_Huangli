@@ -1,0 +1,16 @@
+/** 「办完一件，接下一件」里首页也要用的几句：认是哪一串、办完第二天怎么问。不碰历法；每一步是哪天在 nextThing.ts。 */
+export type Chain = 'cert' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'sang';
+/** 按倒数里的叫法认（domain/countdown.ts dayName、日课单的叫法、用户看到的「领证」）。 */
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/提车|买车|新车/, 'car'], [/^签约/, 'deal'], [/^买房/, 'house'], [/安葬|出殡|附葬/, 'sang']];
+export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
+/** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门。看病、考试、理发不问。 */
+export const asks = (name: string) => !!chainOf(name) || /^(满月酒|百日宴|出远门)$/.test(name);
+
+const NOUN = /礼$|酒$|宴$/;
+/** 问几天以内的；过了就不再问。 */
+export const ASK_DAYS = 7;
+/** 丧事不问顺不顺利，只轻轻说一句。when：「昨天」或「1月8日」。 */
+export const askSay = (name: string, when: string, sang = false) => (sang ? '这几天辛苦了，好好歇一歇' : `${when}${NOUN.test(name) ? '的' : ''}${name}，顺利吗？`);
+export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
+/** 顺利的能记成每年的纪念日。 */
+export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

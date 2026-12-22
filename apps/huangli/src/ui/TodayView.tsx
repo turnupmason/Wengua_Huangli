@@ -3,7 +3,7 @@
  */
 import { PickedDays } from './PickedDays';
 import { lastEvent, usePicked } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
+import { useLine } from '../services/homeLine';
 import { commonYi, isJiDay, titleOf } from '../domain/digest';
 import { lightOf } from '../domain/todayLead';
 import { digest } from '../services/digest';
@@ -42,6 +42,10 @@ const cnDay = (date: string, noYear = false) => {
   const [y, m, d] = date.split('-').map(Number);
   return [`${noYear ? '' : `${y}年`}${m}月${d}日`, `周${WEEK[new Date(y, m - 1, d).getDay()]}` /* 复审 g1-10：全站一律「周几」 */] as const;
 };
+const ASK_DAY = 'huangli.askday.v1';
+const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今天对你');
+const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
+
 /** 今天、明天、昨天（第四轮 H-23）。 */
 export const relDay = (date: string, today: string) => ({ [today]: '今天', [addDays(today, 1)]: '明天', [addDays(today, -1)]: '昨天' })[date] ?? '';
 const cnDate = (date: string) => cnDay(date).join(' ');
@@ -568,7 +572,12 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     return () => clearTimeout(t);
   }, [date, today]);
   const Fm = ForMeChunk.useChunk().Component, Fa = ForMeAheadChunk.useChunk().Component;
-  const counting = useComing(today).length > 0;
+  const line = useLine(today);
+  // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
+  const asking = line.some((x) => x.ask);
+  const [askDay] = useState(() => { try { return localStorage.getItem(ASK_DAY); } catch { return null; } });
+  useEffect(() => { if (asking) try { localStorage.setItem(ASK_DAY, today); } catch { /* 存不了：答完可能再问一句 */ } }, [asking, today]);
+  const askBack = date === today && !asking && askDay !== today && <AskBack today={today} />;
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} member={member} />;
   const big = useBigHours(date, member, yiTier);
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
@@ -634,14 +643,14 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         </div>
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
         <PickedDays today={today} onPick={onPick} />
-        {/* 第十一轮 r39-2：昨天问的准不准；有倒数的那行占着时挪到宜忌下面 */}
-        {date === today && !counting && <AskBack today={today} />}
+        {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
+        {!line.length && askBack}
         {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
         {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{date === today && counting && <AskBack today={today} />}{date === today && !leadBirth(jia) && Fm && <Fm date={date} member={member} />}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{date === today && Fa && <Fa member={member} onDay={goTop} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{date === today && !leadBirth(jia) && Fm && <Fm date={date} member={member} />}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{date === today && Fa && <Fa member={member} onDay={goTop} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {!!leadBirth(jia) && (Fm ? <Fm date={date} member={member} /> : <div className="leaf-extra leaf-foryou" style={{ height: 104 }} aria-hidden="true" />)}
@@ -650,7 +659,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} />
-        {date === today && <p className="today-next"><a href="#/tixing">{hasNativeBridge() ? '每天早上提醒我' : '订到手机日历'} ›</a></p>}
+        {date === today && <p className="today-next"><a href="#/tixing">家里的日子、到日子提醒 ›</a></p>}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
