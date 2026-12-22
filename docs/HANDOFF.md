@@ -1,6 +1,6 @@
 # 交接（HANDOFF）
 
-## 2026-12-22 · 第十轮收尾（claude/round10，含主线 ca697b1b；规则集不变）
+## 2026-12-22 · 第十轮收尾（claude/round10，含主线 f6200f74；规则集不变）
 
 - 改了什么见 CHANGELOG「第十轮」。问题清单、打分、待创始人定的事都在 `docs/feedback/2026-12-21-第十轮-汇总.md`；给界面账户的说明在 `docs/ui/R10-jiemian-qingdan.md`。
 - **日历**：`src/ui/AddToCalendar.tsx` 的 `deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
