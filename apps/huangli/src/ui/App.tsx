@@ -481,7 +481,7 @@ export function App() {
           </Suspense>
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
-        {route.page === 'wode' && <Suspense fallback={<Opening name="我的" />}><MineView user={user} state={ent.state} /></Suspense>}
+        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} /></Suspense>}
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>

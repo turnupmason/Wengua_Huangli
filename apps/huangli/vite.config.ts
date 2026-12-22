@@ -28,13 +28,18 @@ function almanacApi(mode: string): Plugin {
   return {
     name: 'huangli-almanac-api',
     configureServer(server: ViteDevServer) {
+      // 每天一句、日历订阅要 49 天的撕页：线上读构建时算好的，这里算过的记着（不然每次现算 5 秒，把别的请求都堵住）；改了判定代码就重算
+      const leaves = new Map<string, import('./src/domain/almanacShared').AlmanacLeafData>();
+      let leafAnswer: typeof import('./server/almanac').leafAnswer | undefined;
       const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => {
         const chunks: Buffer[] = [];
         for await (const c of req) chunks.push(c as Buffer);
-        const { handleAlmanacRequest } = (await server.ssrLoadModule('/server/almanac.ts')) as typeof import('./server/almanac');
+        const { handleAlmanacRequest, leafAnswer: answer1 } = (await server.ssrLoadModule('/server/almanac.ts')) as typeof import('./server/almanac');
+        if (leafAnswer !== answer1) { leaves.clear(); leafAnswer = answer1; }
+        const leafFor = (d: string) => { const x = leaves.get(d) ?? answer1(d); leaves.set(d, x); return x; };
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
         const { feedAnswer } = (await server.ssrLoadModule('/server/ical.ts')) as typeof import('./server/ical');
-        const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams) : null;
+        const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams, undefined, leafFor) : null;
         if (feed) { res.statusCode = feed.status; res.setHeader('Content-Type', feed.type); res.end(feed.body); return; }
         const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
         const delay = Number(process.env.HUANGLI_DEV_DELAY_MS || 0);

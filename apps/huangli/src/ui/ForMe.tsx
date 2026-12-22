@@ -67,7 +67,7 @@ export function ForMe({ date, member = false }: { date: string; member?: boolean
             <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${x.word}。${sayOn(x.say, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
               <Cell name={x.name} word={x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />
             </button>
-          )) : (only ? KINDS.slice(0, 1) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span></div>)}
+          )) : (only ? KINDS.slice(0, 1) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span><span>正在算</span></div>)}
         </div>
       )}
       {on && f && (

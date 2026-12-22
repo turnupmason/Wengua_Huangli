@@ -2,7 +2,7 @@
  * 提醒与小组件（D-0038 第四节，第十轮 p36-6、p20-3）。App 里：四种提醒各自开关、小组件怎么放；网页版：订一份日历，或把定好的日子、家人生日加进手机日历。
  * 全部默认关；打开第一个开关时才向系统要通知权限。
  */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
@@ -23,9 +23,8 @@ import './remind.css';
 
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
 const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
-const FamilyDays = lazy(() => import('./FamilyDays').then((m) => ({ default: m.FamilyDays })));
-/** 自己定了日子的放最上面（第十一轮 r07-8、r10-8），其次家里的日子；没定过的，家里的日子先。 */
-const FAMILY = <Suspense fallback={null}><FamilyDays /></Suspense>;
+/** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
+const TO_MINE = <a href="#/wode">去「我的」记和看<span aria-hidden="true"> ›</span></a>;
 
 export function RemindView() {
   const today = nowClock().day;
@@ -96,11 +95,10 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy('手机没允许通知，现在一条都发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>}
       {picks.length > 0 && mine}
-      {FAMILY}
-      {!picks.length && mine}
       <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
-        <p className="remind-note">{tidy('上面记的生日、忌日、纪念日，提前几天和当天早上各说一次。')}</p>
+        <p className="remind-note">{tidy('生日、忌日、纪念日，提前几天和当天早上各说一次。')}{TO_MINE}</p>
       </Row>
+      {!picks.length && mine}
       <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
         <p className="remind-note">{tidy('小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。')}</p>
       </Row>
@@ -158,7 +156,10 @@ function WebRemind({ jia, picks, shen }: { jia: Jia; picks: Coming[]; shen: stri
   return (
     <>
       {picks.length > 0 && mine}
-      {FAMILY}
+      <section className="remind-card">
+        <h2>家里的日子</h2>
+        <p className="remind-note">{tidy('生日、忌日、纪念日，能一次放进手机日历，往后 5 年。')}{TO_MINE}</p>
+      </section>
       {!picks.length && mine}
       <section className="remind-card">
         <h2>订到手机日历里</h2>

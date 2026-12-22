@@ -120,7 +120,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
         {foot && <p className="leaf-ji-note">{tidy(foot)}</p>}
         {fold && (
           <button type="button" className="leaf-more" onClick={(e) => { const box = e.currentTarget.parentElement; setAll(!all); if (all) requestAnimationFrame(() => backIntoView(box)); }} aria-expanded={all}>
-            {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : kind === 'ji' && allBad && !head.length ? '看书上列了哪些' : kind === 'ji' && items.length > 20 ? '别的大事也多半不宜，看是哪些' /* 第十一轮 r05-12、r16-12：「展开全部 74 项」吓人又没用 */ : <><span className="alm-nw">{head.length ? '展开全部' : '看不常办的'}</span> {items.length}{'\u00a0'}项</>}
+            {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : kind === 'ji' && allBad && !head.length ? '看书上列了哪些' : kind === 'ji' && items.length > 20 ? <><span className="alm-nw">别的大事</span><span className="alm-nw">也多半不宜 ›</span></> /* 第十一轮 r05-12、r16-12：「展开全部 74 项」吓人又没用 */ : <><span className="alm-nw">{head.length ? '展开全部' : '看不常办的'}</span> {items.length}{'\u00a0'}项</>}
           </button>
         )}
       </div>

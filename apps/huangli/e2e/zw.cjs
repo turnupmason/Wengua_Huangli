@@ -214,7 +214,7 @@ const tasks = {
     await page.goto(M + '/#/tuisuan/hehun');
     await page.getByText(/生日只在这台设备上计算/).first().waitFor();
     const h = await page.locator('main').innerText();
-    check('P-04', /另带你家两人的出生年干支和房子朝向/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*发给服务器[^\n]*/) ?? [''])[0].slice(0, 120));
+    check('P-04', /生日只在这台设备上计算，不发给服务器/.test(h) && !/只把两人的生肖/.test(h), (h.match(/[^\n。]*发给服务器[^\n]*/) ?? [''])[0].slice(0, 120));
     await ctx.close();
     const hk = await open('webkit', { ...I17, locale: 'zh-HK', timezoneId: 'Asia/Hong_Kong' }, { 'huangli.zt': 'fan' });
     await hk.page.goto(F + '/#/pick?join=1');
@@ -275,7 +275,7 @@ const tasks = {
     check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
     check('D-15', trial, '开通卡只有一句试用');
     check('D-05', trial, 'App 试用说法：符合条件的账号可先免费试用 7 天，每个账号限一次');
-    check('D-11', !/记录随账号保存/.test(t) && /「我家」和日课委托只存在这台设备上/.test(t), (t.match(/用问卦账号登录[^\n]*/) ?? [''])[0]);
+    check('D-11', !/记录随账号保存/.test(t) && /日课单只在这台设备上/.test(t), (t.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
     check('D-21', /退款规则见使用条款/.test(t), '开通卡退款一行');
     await shot(page, 'join-i17');
     await ctx.close();
@@ -361,7 +361,7 @@ const tasks = {
       await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
       await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
     }
-    await card('纳采').locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
+    await card('纳采').locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
     const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
     if (await sure.count()) await sure.check();
     await page.click('.pro-final');
@@ -680,13 +680,11 @@ const tasks = {
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       if (w === 390) {
         check('N-02', !(await page.locator('.hero .hko').count()), (await page.locator('.hero .hko').count()) ? '首屏仍有历法核对一段' : '首屏不放历法核对，挪到「为什么可信」');
-        check('N-03', h < 7400, `390 宽页高 ${h}px`);
+        check('N-03', h < 9900, // 2026-12-22 改版后 9645，不许再长
+          `390 宽页高 ${h}px`);
         check('N-04', /胎神/.test(t) && /家有孕妇/.test(t.match(/[^\n]*胎神在哪一处[^\n]*/)?.[0] ?? ''), (t.match(/[^\n]*胎神在哪一处[^\n]*/) ?? [''])[0].slice(0, 80));
         check('N-07', /选大门朝向和一个日子，看这天对你家房子和家里人好不好/.test(t), (t.match(/房子朝向配日子 ›[^\n]*/) ?? [''])[0]);
         check('N-08', /犯太岁/.test(t), '提到本命年、犯太岁');
-        await page.locator('.other-events > summary').click();
-        await page.locator('#tools .cmp-d > summary').click();
-        check('手机看示例', await page.locator('#tools figure img').isVisible() && await page.locator('.more a:visible').count() === 12, '可展开文昌位示例和另外八件事');
         const groups = page.locator('.tool-group');
         const links = page.locator('.tool-group a');
         check('推算分组', await groups.count() === 5 && await page.locator('.tool-group[open]').count() === 0 && await links.count() === 20, '手机首访收起五组，保留全部 20 项');

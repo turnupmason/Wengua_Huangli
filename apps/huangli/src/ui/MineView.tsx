@@ -20,6 +20,7 @@ import { openAccount } from './AccountFrame';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
 import { KeepLine } from './KeepLine';
+import { PickChanges } from './PickedDays';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
 import './next.css';
@@ -53,6 +54,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : '不登录也能用。开过会员的，登录后就能用。')}</small></span><span aria-hidden="true">›</span>
       </button>
 
+      <PickChanges />
       <section className="remind-card">
         <h2>定好的日子</h2>
         {picks.length ? (

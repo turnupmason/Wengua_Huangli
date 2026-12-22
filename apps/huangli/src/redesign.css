@@ -302,7 +302,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 }
 .app .alm-side .leaf-tags { scroll-margin-block: 88px calc(122px + env(safe-area-inset-bottom)); }
 /* 忌栏顶上的说明：小字、垫底色，和条目分开；顶端与宜栏第一条对齐 */
-.app .leaf-ji-note { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--rule); font: var(--fs-sm)/1.55 var(--sn); color: var(--mo-3); }
+.app .leaf-ji-note { margin: 6px 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--rule); font: var(--fs-sm)/1.55 var(--sn); color: var(--mo-3); }
 /* 一段里同时列有可办和不宜的事，独立于红色忌栏，跨两栏阅读。 */
 .app .leaf-guidance { grid-column: 1 / -1; padding: 12px 16px; border-top: 1px dashed var(--rule-2); }
 .app .leaf-guidance h3 { margin: 0 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
@@ -733,7 +733,7 @@ html.preview-open { overflow: hidden; }
 @media (max-width: 680px) { .app .today-page .leaf-tags { justify-content: flex-start; } }
 /* 「展开全部 N 项」「看书上列的 99 项」：左边和「宜／忌」印章对齐（印章栏 36px＋间距 8px，各档字号相同），两栏时也一行写完、不出卡片 */
 /* 只在手机（印章在事项左边）往左挪；桌面印章在上面，挪了会被卡片切掉成「开全部 31 项」 */
-@media (max-width: 680px) { .app .today-page .leaf-yiji .leaf-more { white-space: nowrap; } .app .today-page .leaf-yiji * + .leaf-more { margin-left: -44px; } } /* 月忌日忌栏只有这个按钮、上面没列表时不挪，不然压住「忌」印章（2026-12-14 iPhone 上 12 月 13 日） */
+@media (max-width: 680px) { .app .today-page .leaf-yiji .leaf-more { max-width: 100%; text-align: left; text-wrap: balance; } .app .today-page .leaf-yiji * + .leaf-more { margin-left: -44px; max-width: calc(100% + 44px); } } /* 月忌日忌栏只有这个按钮、上面没列表时不挪，不然压住「忌」印章（2026-12-14 iPhone 上 12 月 13 日） */
 /* J-05：大字号窄屏「登录」：圆钮装不下两个字，放宽，字照常大小（320 宽仍只留图标）；圆角和旁边「设置」一样 10（第十轮复测 p08-N3） */
 @media (min-width: 360px) and (max-width: 560px) {
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 10px; }
