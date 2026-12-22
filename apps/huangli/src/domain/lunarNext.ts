@@ -1,5 +1,6 @@
 /** 往后一年里的农历生日、神诞落在公历哪天（D-0038 第四节；第十轮 p36-6、p20-3）。带历法库，只在提醒页与排提醒时按需加载。 */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import './lunarCache';
 import type { LunarDay } from './remind';
 
 const iso = (s: { toYmd(): string }) => s.toYmd();

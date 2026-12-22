@@ -2,7 +2,7 @@
  * 第十轮 F1 组（今日页与「我家」表单）：常看放日期卡里、全不宜时给最近的日子、神诞、宝宝第几天、给你的一句、胎神、方位、表单入口。
  * 组件测试真的渲染页面，fetch 接服务器同一个处理函数。
  */
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { configure, fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { explainPengzu } from '../src/domain/leafExplain';
@@ -14,6 +14,7 @@ import { JiaCard } from '../src/ui/JiaCard';
 import { daySay, kidSay, lunarMD, shenNames } from '../src/ui/TodayExtras';
 import { workOffset } from '../src/domain/almanacShared';
 import { fangOf, TodayView } from '../src/ui/TodayView';
+configure({ asyncUtilTimeout: 8000 }); // 整套一起跑时首次加载超过默认的 1 秒
 
 const put = (jia: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
 beforeEach(() => {

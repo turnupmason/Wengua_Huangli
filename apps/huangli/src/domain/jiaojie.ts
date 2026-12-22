@@ -6,6 +6,7 @@
  * 「全天按新月」改说「这天按 X 月算」（O-06：「新月」会读成朔月）。
  */
 import { Solar } from 'lunar-javascript';
+import './lunarCache';
 
 /** 节 → 这一刻起的节气月、之前的节气月（白话，不出「丑月」这类月建名；第四轮 O-04）。 */
 const JIE_MONTH: Record<string, [string, string]> = {

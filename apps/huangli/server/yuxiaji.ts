@@ -38,6 +38,7 @@
  * 杨公忌、月忌、长短星、四不祥按农历日。
  */
 import { LunarMonth, Solar, ShouXingUtil } from 'lunar-javascript';
+import '../src/domain/lunarCache';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
 import { jieClock } from '../src/domain/jiaojie';
 // 《剋择讲义》六十女逐女列便吉凶总局（docs/sources/data/B050-60nv.json 的副本；tests/rule-1100.test.ts 校验两份一致）。
@@ -2376,8 +2377,17 @@ export function wangXiang(f: DayFacts): string {
   return `${f.gan}日${st}于${f.monthZhi}月${lu}`;
 }
 
-/** 今日宜忌一览。 */
+/** 今日宜忌一览。同一天只算一次（月历一格要用两三遍）；取用的地方只读不改。 */
+const TODAY_MEMO = new Map<string, ReturnType<typeof todayOf>>();
 export function today(date: string) {
+  let t = TODAY_MEMO.get(date);
+  if (!t) {
+    if (TODAY_MEMO.size >= 100) TODAY_MEMO.clear();
+    TODAY_MEMO.set(date, (t = todayOf(date)));
+  }
+  return t;
+}
+function todayOf(date: string) {
   const f = dayFacts(date);
   const results = EVENTS.map((e) => ({ id: e.id, label: e.label, j: judgeEvent(e, f) }));
   const q = qifu(f);
