@@ -81,12 +81,12 @@ const own = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'o
 export const isClient = (name?: string) => !!name?.includes('客户');
 
 type Row = Record<string, unknown>;
-const LIST_CAP = { kids: 6, elders: MAX_ELDERS, places: 3 };
+const LIST_CAP = { kids: 6, elders: MAX_ELDERS, places: 3, partners: 3 };
 /** 孩子按生日认（没起名的会自动叫大宝、二宝，名字会变）；长辈按称呼加出生年；地方按名称。同一天生的加序号。 */
 const rowsOf = (list: (typeof JIA_LISTS)[number], xs: Row[]) => {
   const out = new Map<string, Row>();
   for (const x of xs) {
-    const base = String(list === 'kids' ? x.birth : list === 'elders' ? `${x.name}|${x.year}` : x.name);
+    const base = String(list === 'kids' ? x.birth : list === 'elders' || list === 'partners' ? `${x.name}|${x.year}` : x.name);
     let id = base;
     for (let n = 2; out.has(id); n++) id = `${base}·${n}`;
     out.set(id, x);

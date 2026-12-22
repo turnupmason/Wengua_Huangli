@@ -1,5 +1,5 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
 import { dayName } from '../domain/countdown';
@@ -12,6 +12,9 @@ import { tidy } from './tidy';
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
+/** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
+const MORE: Partial<Record<EventId, string>> = { chuxing: '回程那天也能定：翻到那天，点「再加一天」。', kaoshi: '考两天的，翻到另一天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加一天」。' };
+/** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后最显眼的是「到时提醒我」，取消是小字。 */
 export function PickThis({ event, date, label }: { event: EventId; date: string; label: string }) {
   usePicked();
   // 领证和婚礼是同一个事项、两件事：只和同名的比，换领证的日子不动婚礼
@@ -24,18 +27,19 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const name = label !== full ? label : undefined;
   const swap = () => { at.forEach((d) => dropPicked(event, d)); return addPicked(event, date, name); };
-  const done = (ok: boolean, msg: string) => setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
-  const btn = (text: string, go: () => boolean, msg: string) => <button type="button" aria-pressed={on} onClick={() => done(go(), msg)}>{text}</button>;
+  const box = useRef<HTMLElement>(null);
+  const done = (ok: boolean, msg: string) => {
+    setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
+    setTimeout(() => box.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })); // 按的那颗换掉了，键盘、读屏接着从新的那颗走
+  };
+  const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
   return (
-    <section className="alm-share-card pick-this" aria-label="定下这一天">
-      <h3>{tidy(on ? `${label}定在这天` : `${label}就定这天？`)}</h3>
-      <p className="alm-src">{tidy(on && at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : at.length && !on ? `已经定了${at.map(dateLabel).join('、')}。要办两天的（考两场、去程回程），再加一天就好。` : '记在这台设备上，「今日」页会倒数还有几天。')}</p>
-      <div className="today-share">
-        {on ? btn('取消定日', () => dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')
-          : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
-            : btn('就定这天', () => addPicked(event, date, name), '定好了，「今日」页会倒数。')}
-      </div>
-      <p className="today-shared" role="status">{tidy(say)}{on && <> <a href="#/tixing">{hasNativeBridge() ? '到时提醒我 ›' : '到时提醒我，或加到手机日历 ›'}</a></>}</p>
+    <section ref={box} className="pick-this" aria-label="定下这一天">
+      {on ? <a className="pick-main" href="#/tixing">{hasNativeBridge() ? '到时提醒我' : '到时提醒我，或加到手机日历'}<span aria-hidden="true"> ›</span></a>
+        : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
+          : <button type="button" className="pick-main" onClick={() => done(addPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : `${label}已定这天，「今日」页会倒数。`) : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}
+        {on && <button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button>}</p>
       {on && <Suspense fallback={null}><NextThing name={called} date={date} today={nowClock().day} /></Suspense>}
     </section>
   );

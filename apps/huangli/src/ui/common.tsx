@@ -13,7 +13,7 @@ import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften,
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
-import { YANKE_FEST, folkFixedOf } from '../domain/almanacShared';
+import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
@@ -231,7 +231,7 @@ export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
-export const tierSay = (t: string, ev?: EventId | 'all') => (ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
+export const tierSay = (t: string, ev?: EventId | 'all') => (tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
 export const NO_HOUR_SAY = '但这件事的时段里没有能用的时辰，要白天办的另挑一天';
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
@@ -251,10 +251,11 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
   if (!jd && f && event === 'yanke' && YANKE_FEST.has(f.festival)) return f.festival;
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市（免费按撕页的农历认，同 server folkNotes）
   if (!jd && f && (event === 'jizao' || event === 'kaiye')) return f.lunarLabel === '腊月廿三' || f.lunarLabel === '腊月廿四' ? folkFixedOf(event, 12, f.lunarLabel.endsWith('三') ? 23 : 24) : /^正月初[四五六七八]$/.test(f.lunarLabel) ? folkFixedOf(event, 1, 4 + '四五六七八'.indexOf(f.lunarLabel.slice(-1))) : '';
+  if (!jd && event === 'libei') return f?.jieqi === '清明' ? '清明' : '';
   if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
   const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
   if (event === 'qifu') return day;
-  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day;
+  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day || (event === 'jisi' && /初二$|十六$/.test(f.lunarLabel) ? folkFixedOf('jisi', f.lunarLabel.startsWith('腊月') ? 12 : f.lunarLabel.startsWith('二月') ? 2 : 0, f.lunarLabel.endsWith('初二') ? 2 : 16) : '');
 }
 
 /**
@@ -288,7 +289,7 @@ const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.defaul
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -316,12 +317,14 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     return () => { live = false; window.removeEventListener('online', tryLoad); };
   }, [searching, dictionary, attempt]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
-  if (collapsed) return null;
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
   const kind = searching ? helpKind(q) : null;
   const crisis = kind === 'life' || kind === 'harm'; // 看病、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
+  const none = found?.none ?? '';
+  useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  if (collapsed) return null;
   return (
     <>
       {search && (

@@ -885,7 +885,7 @@ html.preview-open { overflow: hidden; }
 @media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
-.app .leaf-gz .leaf-gz-q { position: relative; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
+.app .leaf-gz .leaf-gz-q { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
 .app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -13px; } /* 第九轮 U6（n4-R6）：点按区 44×44 */
 .app .leaf-gz .leaf-gz-q[aria-expanded='true'] { border-color: var(--jin); color: var(--jin); }
 .app .leaf-gz-say { text-align: left; }
@@ -1236,6 +1236,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
 .app .leaf-tags > button { position: relative; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .app .leaf-tags > button > span { display: block; }
-.app .leaf-tags > button::after { content: ''; position: absolute; inset: -9px 0; }
+.app .leaf-tags > button::after { content: ''; position: absolute; inset: -9px 0 -15px; }
 /* 第十轮复测 p40-N1：特大、超大字号，宜忌里的词一条 44 高 */
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li .leaf-yi-a { display: inline-flex; align-items: center; min-height: 44px; }

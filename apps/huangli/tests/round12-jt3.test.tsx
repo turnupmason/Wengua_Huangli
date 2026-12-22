@@ -118,7 +118,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     p.unmount();
   }, 60_000);
   it('换资料：不填、一个人（阿凯）12/12、有孩子 2/5、准备结婚 2/5，今日与选日子总评同一句，且不举同屏标凶的', async () => {
-    const cases: [Jia | undefined, string, EventId][] = [[undefined, '2027-02-05', 'qiuyi'], [AKAI, '2026-12-12', 'kaoshi'], [CLEAN, '2027-02-05', 'kaiye'], [{ name: '我们俩', engaged: true, birth: '1995-04-02', nvBirth: '1997-09-09' }, '2027-02-05', 'chuxing']];
+    const cases: [Jia | undefined, string, EventId][] = [[undefined, '2027-02-05', 'kaiye'] /* 第十一轮 r10-1：看病页不接通用说法，换一件事比 */, [AKAI, '2026-12-12', 'kaoshi'], [CLEAN, '2027-02-05', 'kaiye'], [{ name: '我们俩', engaged: true, birth: '1995-04-02', nvBirth: '1997-09-09' }, '2027-02-05', 'chuxing']];
     for (const [jia, d, ev] of cases) {
       const r = await today(d, { jia });
       const s = sumOf(fullSum(r)); // 第十一轮 r01-9：整句点「为什么」看
@@ -137,6 +137,8 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       }
       // 回归 rg2 N2：考试页凶日第一句已说「照常去考」，通用那句去掉考试（noKao），其余逐字一致
       const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
+      // 第十一轮 D-0039（r32-10）：考试不宜的日子只说照常去和钟点，不接通用说法
+      if (ev === 'kaoshi' && picked.includes('照常去考')) { expect(picked).toContain('还能挑日子的看这里'); p.unmount(); continue; }
       expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s2.slice('吉利的一天，'.length) : s2]);
       p.unmount();
     }

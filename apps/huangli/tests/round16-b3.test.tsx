@@ -84,7 +84,7 @@ describe('B3-11 归忌说法', () => {
   it('免费预告、免费那一天同一句', () => {
     expect(wgFreeLine(['归忌'], 'chuxing')).toBe('这天逢归忌（古书说忌远行回家），所以差一些；回老家、回程的另挑日子');
     expect(wgFreeLine(['归忌'], 'banjia')).toBe('这天逢归忌（古书说忌搬家），所以差一些');
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/!jd && !!freeWg\?\.length && `\$\{\/凶\/\.test\(tier\) \? wgFreeLine\(freeWg, event\)\.replace\('，所以差一些', '，也是原因之一'\)[^:]*: wgFreeLine\(freeWg, event\)\}。`/); // 第九轮二遍回归 N-E：凶的不说「差一些」
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/!jd && !go && !freeWhy && !!freeWg\?\.length && `\$\{\/凶\/\.test\(tier\) \? wgFreeLine\(freeWg, event\)\.replace\('，所以差一些', '，也是原因之一'\)[^:]*: wgFreeLine\(freeWg, event\)\}。`/); // 第九轮二遍回归 N-E：凶的不说「差一些」
   });
 });
 
@@ -133,7 +133,7 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
 describe('B3-17 节令当天结论不用红', () => {
   it('事项章已去掉（U-15），第一句节令当天不配 is-ji，等级字只在吉、凶时上色', () => {
     expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/className={`leaf-verdict/);
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \? '' : 'is-ji'\}/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \|\| goAnyway\(event\) \? '' : 'is-ji'\}/);
     expect(src('src/redesign.css')).toMatch(/\.leaf-sum\.is-ji \.leaf-tier \{ color: var\(--xiong\); \}/);
   });
 });
