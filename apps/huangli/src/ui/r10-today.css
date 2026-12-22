@@ -42,16 +42,13 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 @media (max-width: 680px) {
   .app .leaf .leaf-extra { text-align: left; }
-  .app .today-page .leaf-body > .leaf-gz ~ .leaf-extra:not(.leaf-day-say):has(+ .leaf-extra, + .leaf-tags) { grid-column: 2; margin: 0; line-height: 1.4; }
+  .app .today-page .leaf-body > .leaf-gz ~ .leaf-extra:has(+ .leaf-extra, + .leaf-tags) { grid-column: 2; margin: 0; line-height: 1.4; }
 }
 .app .leaf .leaf-extra a { display: inline-block; padding: 4px 0; color: inherit; text-decoration: none; }
 @media (hover: hover) { .app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; } }
-.app .leaf .leaf-day-say, .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
+.app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
 .app .leaf .leaf-below { padding-block: 10px; }
 .app .leaf .leaf-below:empty { display: none; }
-.app .leaf .leaf-day-say { margin-top: 4px; font-size: var(--fs-md); color: var(--mo); min-height: 2.1em; }
-.app .leaf .leaf-day-say b { margin-right: .6em; font-weight: 600; color: var(--jin); }
-.app .leaf .leaf-day-say small { margin-left: .5em; font-size: var(--fs-xs); color: var(--mo-3); }
 .app .leaf .leaf-fang { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 
 .app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -69,12 +66,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-ahead { display: flex; flex-direction: column; align-items: flex-start; }
 .app .leaf .leaf-ahead button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
-.app .leaf .leaf-day-say { margin: 0; min-height: 1.4em; line-height: 1.4; }
 @media (max-width: 680px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-day-src { display: none; } } /* 大字号首屏紧，只留「›」 */
-.app .leaf .leaf-day-say a { padding: 0; position: relative; display: inline; }
-.app .leaf .leaf-day-say a::after { content: ''; position: absolute; inset: -6px 0; }
-.app .leaf .leaf-day-say .leaf-day-swap { position: relative; margin-left: .5em; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.app .leaf .leaf-day-say .leaf-day-swap::after { content: ''; position: absolute; inset: -12px -6px; }
 /* 胎神那句和「冲属鼠」同字号（p14-N2） */
 .app .today-page .leaf .leaf-chong-top .leaf-tai.leaf-tai { font-size: inherit; line-height: inherit; }
 /* 小方向图（p04-3） */
@@ -86,7 +78,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
 .app .leaf .leaf-extra a { position: relative; }
-.app .leaf .leaf-extra:not(.leaf-day-say) a::after { content: ''; position: absolute; inset: -8px 0; }
+.app .leaf .leaf-extra a::after { content: ''; position: absolute; inset: -8px 0; }
 /* 第十轮复测 p28-N2：整格在交节前的只用灰字，不套红圈 */
 .app .zl-clock li .zl-now.is-pre.is-old { color: var(--mo-3); box-shadow: none; font-weight: 400; }
 /* 实底格子（大吉、大凶）上的小签垫卡片底，红字才看得清 */
@@ -117,3 +109,9 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 /* 小标签、宜忌里的字：点按范围撑大（r29-7） */
 .app .leaf-tags > button::after { inset: -11px -3px; }
+/* 昨天问的准不准（r39-2）：一行高，问的话最多两行小字 */
+.app .today-page .today-ask-back { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
+.app .today-ask-back > p { flex: 1; min-width: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .today-ask-back a { margin-left: .6em; color: var(--ji); }
+.app .today-ask-back > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--ji); font: 600 var(--fs-sm)/1 var(--sn); cursor: pointer; }
+.app .today-ask-back > button:last-child { color: var(--mo-2); font-weight: 400; }
