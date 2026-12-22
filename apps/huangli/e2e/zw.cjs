@@ -515,6 +515,7 @@ const tasks = {
     await page.locator('.alm-grid .alm-cell').first().waitFor();
     await page.evaluate(() => (location.hash = '#/today'));
     await page.locator('.leaf-sum').first().waitFor({ timeout: 15000 });
+    await wait(4000); // 首屏出来、空闲时把断网要用的那块备好（App.tsx），马上断的来不及
     await ctx.setOffline(true);
     const cnt = async () => (await page.locator('body').innerText()).split('网络断了').length - 1;
     await page.evaluate(() => (location.hash = '#/today?d=2027-03-15'));

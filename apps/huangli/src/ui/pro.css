@@ -534,7 +534,7 @@ div.pro-warn p { margin: 0; }
 .pro-li b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
 /* p17-7：竖排红单日期、时辰放大，冲煞缩小放最后 */
 .ps-red-body .ps-red-day { font-size: 1.35em; font-weight: 700; }
-.ps-red-body .ps-red-chong { font-size: max(0.8em, 11px); }
+.ps-red-body .ps-red-chong { font-size: max(0.8em, 12px); }
 
 /* 第十轮复测（W 组） */
 /* p17-2：免费版每件事给「选日子」预告的同一天 */

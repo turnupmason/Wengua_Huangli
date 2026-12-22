@@ -38,7 +38,7 @@ const emptyFolds = (page) => page.evaluate(async () => {
     // 点了没开的（标题被页面接管）才直接设 open，免得和页面自己的开关打架
     for (const d of ds) if (!d.open) d.open = true;
     await new Promise((r) => setTimeout(r, 200));
-    const textOf = (d) => [...d.childNodes].map((c) => (c.nodeType === 3 ? c.textContent.trim() : c.nodeType === 1 && c.tagName !== 'SUMMARY' && c.offsetHeight > 0 && getComputedStyle(c).visibility !== 'hidden' ? c.innerText.trim() : '')).join(''); // 裸文字也算
+    const textOf = (d) => [...d.childNodes].map((c) => (c.nodeType === 3 ? c.textContent.trim() : c.nodeType === 1 && c.tagName !== 'SUMMARY' && (c.offsetHeight > 0 || getComputedStyle(c).display === 'contents') && getComputedStyle(c).visibility !== 'hidden' ? c.innerText.trim() : '')).join(''); // 裸文字也算
     let empty = ds.filter((d) => d.isConnected && d.offsetHeight > 0 && d.open && !textOf(d)); // 点开后被整块换掉的（如「我家」轻量栏换成完整表单）不算
     // 有的折叠点开后才去取数据、挂表单：再等一会儿再看
     if (empty.length) { await new Promise((r) => setTimeout(r, 2000)); empty = empty.filter((d) => d.isConnected && d.offsetHeight > 0 && d.open && !textOf(d)); }
