@@ -9,6 +9,8 @@ import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
+import { CrisisHelp } from '../../CrisisHelp';
+import { helpKind, type HelpKind } from '../../../domain/qiuzhu';
 
 type F = { date: string; time: string; q?: string };
 
@@ -18,7 +20,7 @@ const ASK_KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
     const l = JSON.parse(localStorage.getItem(ASK_KEY) ?? '[]');
-    return Array.isArray(l) ? l.filter((x) => x && typeof x.q === 'string' && READ[x.gong]) : [];
+    return Array.isArray(l) ? l.filter((x) => x && typeof x.q === 'string' && READ[x.gong] && !helpKind(x.q)) : [];
   } catch {
     return [];
   }
@@ -46,9 +48,18 @@ export default function XiaoliurenTool() {
   const [asks, setAsks] = useState(readAsks);
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Xlr | null>(null);
+  const [help, setHelp] = useState<HelpKind | null>(null);
   const { fail, ok, at } = useBad();
-  const box = useReveal(res);
+  const box = useReveal(help ?? res);
   const run = () => {
+    // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
+    const sos = helpKind(form.q);
+    setHelp(sos);
+    if (sos) {
+      ok();
+      setRan(form);
+      return setRes(null);
+    }
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
       return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
@@ -85,6 +96,7 @@ export default function XiaoliurenTool() {
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
+        {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课：'} />}
         {res && g && ran && (() => {
           const r = READ[g.name];
           return (
