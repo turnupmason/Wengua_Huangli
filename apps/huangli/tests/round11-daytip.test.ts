@@ -65,8 +65,8 @@ describe('当天能做的一件小事', () => {
   it('话短：小事 10–22 字，短题两行放得下小组件，每句不超过两行；没有吓人的话、行话', () => {
     for (const x of xs) {
       expect(x.p.s.length, x.p.s).toBeGreaterThanOrEqual(10);
-      expect(x.p.s.length, x.p.s).toBeLessThanOrEqual(22);
-      expect(wide(x.t), x.t).toBeLessThan(14);
+      expect(wide(x.p.s), x.p.s).toBeLessThanOrEqual(22); // 数字按半个字算：钟点和今日页一样全列，可能有两三段
+      expect(wide(x.t), x.t).toBeLessThan(15); // 三段钟点 14.25：小组件两行、字可缩到 0.75，放得下
       for (const s of x.s.split('。')) expect(wide(s), s).toBeLessThanOrEqual(48);
       expect(`${x.t}${x.s}`, x.d).not.toMatch(/诸事不宜|大凶|凶|别出门|破日|月破|月忌|杨公|逢|缓一缓|——|运/);
     }
