@@ -12,7 +12,7 @@ import { recMind } from '../src/domain/hourSay';
 import { chongLine, heedItems, hourBanSay, minorTail, minorWay, spouseWay } from '../src/domain/share';
 import { chongSay, chongSayEv } from '../src/ui/common';
 import { jiaSummary } from '../src/ui/JiaCard';
-import type { Jia } from '../src/services/jia';
+import { partnersHit, type Jia } from '../src/services/jia';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
 
@@ -93,10 +93,15 @@ describe('B1-06：时辰提醒措辞', () => {
 
 describe('B1-08：签约没选店铺不按合伙人提醒（源码）', () => {
   it('列表、最吉卡、详情、分享都要选了店铺', () => {
-    const pick = pickSource;
-    expect(pick).toMatch(/event === 'kaiye' \|\| \(event === 'qiyue' && placeName\) \? chongPartners/);
-    expect(pick.match(/\(ev === 'qiyue' && shop\) \? chongPartners/g)?.length).toBe(2);
-    expect(src('ui/common.tsx') + '\n' + src('ui/AlmanacLeaf.tsx')).toMatch(/\(event === 'qiyue' && placeName\)\) \? chongPartners/);
+    // 第十一轮 r20-1：四处改用同一个函数 partnersHit；没选店铺的只看单独填的合伙人
+    expect(pickSource).toContain('partnersHit(jia, event, placeName,');
+    expect(pickSource.match(/partnersHit\(jia, ev, shop,/g)?.length).toBe(2);
+    expect(src('ui/AlmanacLeaf.tsx')).toContain('partnersHit(jia, event, placeName,');
+    const j = { places: [{ name: '一店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }], partners: [{ name: '阿伟', year: 1997 }] };
+    expect(partnersHit(j, 'qiyue', '', '?丑').map((p) => p.name)).toEqual(['阿伟']);
+    expect(partnersHit(j, 'qiyue', '一店', '?丑').map((p) => p.name)).toEqual(['老王', '阿伟']);
+    expect(partnersHit(j, 'dongtu', '', '?丑').map((p) => p.name)).toEqual(['阿伟']);
+    expect(partnersHit(j, 'jiaqu', '', '?丑')).toEqual([]);
   });
 });
 

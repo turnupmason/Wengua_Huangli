@@ -1,7 +1,7 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { LEAF_EVENT, goodYi, laoJi, yiTop } from './plain';
+import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
 import { NOON_NOTE, hourLabel, hourTag, zhiRange } from './hourSay';
@@ -29,7 +29,10 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
-export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (ev === 'kaoshi' && !isGood(j) ? '考试、面试的日子是定的' : '');
+export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
+/** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。 */
+export const goAnyway = (ev?: string) => (({ kaoshi: '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', chuxing: '票买好了的，照常走' } as Record<string, string>)[ev ?? ''] ?? '');
+export const elseSay = (tier: string) => `还能挑日子的看这里：这天${tier}`;
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。
@@ -178,10 +181,10 @@ export const sayYear = (t: string, date: string) => t
   .replace(/今年（(.)年）/g, (all, z: string) => { const y = shareYear(date); const hit = [y, y - 1, y + 1].find((n) => '子丑寅卯辰巳午未申酉戌亥'[(((n - 4) % 12) + 12) % 12] === z); return hit ? `${hit}年（${z}年）` : all; })
   .replace(/今年/g, `${shareYear(date)}年`);
 /** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
-export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
+export { yearSlow };
 /** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
 export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
-export const YEAR_SLOW = /婚凶年|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
+export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
 /** 这天煞在哪一方（日支三合局的对冲方，第五轮 F-34：出行不宜往这边去）。 */

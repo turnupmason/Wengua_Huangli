@@ -117,7 +117,7 @@ describe('N2：考试页先说照常去考，通用那句不再说「考试这�
     expect(noKao('洗澡照常；考试也不宜；真有病照常看医生')).toBe('洗澡照常；真有病照常看医生');
     expect(noKao('宜祭祀；考试这天也不宜，不急的改天')).toBe('宜祭祀');
   });
-  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } : s0;"));
+  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } :"));
 });
 
 describe('z8-B2（rg3）：理发 1/12 今日与选日子同一个主因', () => {
@@ -141,6 +141,6 @@ describe('页面接线（源码核对）', () => {
   });
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{tidy(sayPage(gapSay))') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
   it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('按习俗开市的，日子是定的，照常开门，点那天看时辰'));
-  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常${event === \'kaoshi\' ? \'去考\' : \'办\'}`') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
+  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常办` : goAnyway(event))') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
   it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });

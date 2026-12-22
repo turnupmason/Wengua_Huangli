@@ -575,7 +575,7 @@ export const CROSS: Cross[] = [
       const p = await see('#/pick?e=jiaqu&m=2027-05', { member: true, ls: { 'huangli.where': 'cn' }, tag: '洛杉矶按北京' });
       const l = line(p, /^日历标假日：/);
       const out: Hit[] = l && /美国/.test(l) ? [{ at: '洛杉矶，改按北京时间', a: ['办事时间', '北京'], b: ['月历', l] }] : [];
-      const b = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^开通会员/), tag: '洛杉矶开通' });
+      const b = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^(?:开通会员|免费试)/), tag: '洛杉矶开通' });
       const y = line(b, /美元 \/ 年.*人民币/);
       if (y) out.push({ at: '洛杉矶，没选过币种', a: ['开通页', cut(y)], b: ['应当', '不在中国的默认只写美元'] });
       return out;
@@ -610,7 +610,7 @@ export const CROSS: Cross[] = [
     return out;
   } },
   { id: '开通页没说清扣款', say: '开通那一层没说自动续费、几月几日起扣、在哪里取消、退款怎么办', group: 'J', samples: ['r28-4', 'r34-1', 'r34-2', 'r34-8'], run: async () => {
-    const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^开通会员/), tag: '开通层' });
+    const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^(?:开通会员|免费试)/), tag: '开通层' });
     const i = p.lines.findIndex((l) => /先免费试/.test(l));
     const t = p.lines.slice(Math.max(0, i - 3)).join('\n');
     return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,20}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));

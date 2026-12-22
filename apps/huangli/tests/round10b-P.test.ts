@@ -67,7 +67,7 @@ describe('p10-N1、p07-N1：「前后三天没有更好的」和圈几天排先�
       for (let i = 3; i < all.length - 3; i++) {
         const near = all.slice(i - 3, i + 4), first = orderMine(near)[0], r = whichDay(all, all[i], '2027-01-01')!;
         // 说「没有更好的」的，圈这七天时它就排第一（同等级同理由的除外）；说有的，指的就是排第一的那天
-        if (r.kind === 'none') expect(orderMine([first, all[i]].reverse())[0].date === all[i].date || tierOf(first) === tierOf(all[i]), `${e} ${all[i].date}`).toBe(true);
+        if (r.kind === 'none') expect(orderMine([first, all[i]].reverse())[0].date === all[i].date || tierOf(first) === tierOf(all[i]) || /凶/.test(tierOf(first)) /* 第十一轮 r08-3：最好的也是凶，不劝人改过去 */, `${e} ${all[i].date}`).toBe(true);
         else expect(r.show.date, `${e} ${all[i].date}`).toBe(first.date);
       }
     }
