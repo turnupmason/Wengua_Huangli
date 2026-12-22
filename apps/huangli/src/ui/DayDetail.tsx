@@ -188,7 +188,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
           {note && <small role={note.length > NOTE_MAX ? 'alert' : undefined} className={note.length > NOTE_MAX ? 'is-over' : undefined}>{tidy(note.length > NOTE_MAX ? `超出 ${note.length - NOTE_MAX} 个字：图上只印得下 ${NOTE_MAX} 个字，请删短一些` : `还能写 ${NOTE_MAX - note.length} 个字`)}</small>}
         </label>
       )}
-      {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${evL}」：${levelText(j)}。`)}{clockSay(date) && `${clockSay(date)}。`}
+      {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${evL}」${ev === 'qiuyi' && !isGood(j) ? '' : `：${levelText(j)}`}。`)}{clockSay(date) && `${clockSay(date)}。`}
         {/* 复审 g2-29：隐私说明缩成一句（原四行比按钮还显眼）；称呼、生肖会发出去这一点照说；第九轮 X11：加的那行字只印在图上，复制文字不带 */}
         {tidy(`发出去的图文会带称呼、生肖${note.trim() ? '和图上你加的那行字' : ''}，不带生日和朝向。`, 6)}</p>}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
@@ -308,7 +308,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
           {/* 第五轮 F-43：面试按「考试面试」看 */}
           {ev === 'shangren' && <p className="alm-why-note">{tidy(["去面试的，按", <a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「考试面试」</a>, "看这一天；", tidy('这里看的是上任、入职报到。')])}</p>}
             {/* 第八轮 X4-8（z1）：上面撕页「——说可以和说不宜的书一样多……」已说的原因，这里不再说一遍 */}
-            <p className="alm-verdict-sum">{tidy(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? (go ? '' : '不宜办。') : go ? sumText.replace(/^(很)?不宜办[：，]/, '这天的不利：') : sumText)}</p>
+            {!(ev === 'qiuyi' && !isGood(j)) /* 看病不出「凶」字，几部书怎么说在下面（D-0042 r10-4） */ && <p className="alm-verdict-sum">{tidy(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? (go ? '' : '不宜办。') : go ? sumText.replace(/^(很)?不宜办[：，]/, '这天的不利：') : sumText)}</p>}
             {banquet && j && tierOf(j) === '平' && weekday(date) % 6 === 0 && <p className="alm-why-note">{tidy('亲友只有周末能来的，照办不妨。')}</p> /* 第十轮复测 p40-6 */}
             {/* D-0038 第五节：书上说法不一的，几部说宜、几部说忌、忌的那部说了什么，照实写（和免费预告同一句） */}
             {split && <p className="alm-why-note pick-books-say">{tidy(`${bookTally(bRows!)}。${bookNos(bRows!)}。${isGood(j) ? `合起来${tierOf(j) === '平' ? '可以考虑' : '可以办'}${ev === 'qiuyi' ? '；急病不看日子' : ''}。` : ''}` /* r40-7、r10-2：写了说忌的，接一句合起来怎样 */)}</p>}
@@ -322,7 +322,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
           {/* D-0021 第 23 点（F-44）：只知道一方生肖，结论下面就写明只按一方算 */}
           {couple && (ev === 'jiaqu' || ev === 'dinghun') && !(couple.bride && couple.groom) && <p className="alm-why-note">{tidy([j.cautions.find((c) => c.startsWith('只按新')) ?? `只按${couple.groom ? '男方' : '女方'}一方算：不知道${couple.groom ? '女方' : '男方'}的生肖，冲、刑${couple.groom ? '女方' : '男方'}生肖的日子没有查；知道了请再核一次`, "。"])}</p>}
           {/* 等级怎么来的：几部书、降了几等（第三轮 A-05、B-04） */}
-          {j.zonghe && plain && !((w) => { const cs = w.replace(/^为什么是「.+?」：|。$/g, '').split('；').slice(1); const sd = seenNorm([sumText]); return cs.every(sd); })(tierWhy(j, { single: jia.single, owners, jiaWord })) /* 2026-12-17：「为什么」除了几部书那句都在结论里说过了，就不再折一遍（几部书怎么说在「各书怎么说」里） */ && (
+          {j.zonghe && plain && !(ev === 'qiuyi' && !isGood(j)) && !((w) => { const cs = w.replace(/^为什么是「.+?」：|。$/g, '').split('；').slice(1); const sd = seenNorm([sumText]); return cs.every(sd); })(tierWhy(j, { single: jia.single, owners, jiaWord })) /* 2026-12-17：「为什么」除了几部书那句都在结论里说过了，就不再折一遍（几部书怎么说在「各书怎么说」里） */ && (
             <details className="alm-why-all alm-tierwhy">
               <summary>{tidy(tierWord(levelText(j), ev) !== levelText(j) ? '为什么不宜' : ["为什么是「", levelText(j), "」"]) /* 复审 g2-43：「几部书怎么说」下面「每部书怎么说」那一处才是逐部列，这里只讲为什么是这一等，两个入口不再同名 */}</summary>
               {/* 2026-12-17：标题已问「为什么是X」，下面不再挂「为什么是「X」：」；「为什么」开头就是几部书那句的，那句不再单说一遍 */}

@@ -316,6 +316,8 @@ const minnanJiR = (c: string[]) => c.some((x) => /《剋择讲义》列为(大�
 /** 看病、手术推哪天，先挑没有一部书说忌的（D-0042 r10-3）：0 没有、1 有。只管推荐先后，等级不变。 */
 export const booksAgainst = (d: Pick<AlmanacJudgedData, 'zonghe'>) => Number(!!d.zonghe?.no.length);
 export type Prefer = { of: (d: AlmanacJudgedData) => number; loss: string | ((d: AlmanacJudgedData) => string); notTop?: boolean; pen?: (d: AlmanacJudgedData) => number; jump?: (d: AlmanacJudgedData) => number };
+/** 会员的看病：和免费预告同一个先后，有书说忌的排后（D-0042 r10-3）。 */
+export const againstPrefer: Prefer = { of: (d) => 1 - booksAgainst(d), jump: (d) => 2 * booksAgainst(d), loss: '有书说这天忌看病' };
 /** Prefer 的跨档：有 jump 用 jump；只有 notTop 的（D-0023 第 10 点那种）＝ of ≤ 0 的不当最好、不拿「平」顶（1）。 */
 export const preferJump = (first: Prefer | undefined, d: AlmanacJudgedData) => (first?.jump ? first.jump(d) : first?.notTop && first.of(d) <= 0 ? 1 : 0);
 /** 这一天跨不跨档（服务器给的喜事俗忌，加上页面另算的胎神）。 */

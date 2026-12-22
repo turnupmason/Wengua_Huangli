@@ -1,9 +1,10 @@
 /** 30 天验收「选日子」（D-0042，编号见 liu30 台账）。整页照用户原样打开，只看屏上露出来的字。 */
 process.env.TZ = 'Asia/Shanghai';
-import { answerFree } from '../server/almanac';
+import { answerFree, eventMonth } from '../server/almanac';
 import { movedSay } from '../src/domain/decisive';
 import { caFederal, caProvince, holidayLine, holidayOf, holidayShort, isGuessYear } from '../src/domain/holidays';
 import { cardRows, rowSay, type CardOpts } from '../src/domain/pickCard';
+import { againstPrefer, rankMonth } from '../src/domain/rank';
 import { aheadDay } from '../src/services/ahead';
 import type { fetchTeaser, Teaser } from '../src/services/api';
 import { holidayDefault } from '../src/services/holidayRegion';
@@ -12,7 +13,8 @@ import { see, setup } from './one-voice/kit';
 
 beforeAll(setup);
 const ME = (birth: string) => ({ single: true, birth, name: '我' }) as Jia;
-const face = async (hash: string, o: Parameters<typeof see>[1] = {}) => (await see(hash, o)).face.join('\n');
+/** 屏上露出来的字，月历图例不算。 */
+const face = async (hash: string, o: Parameters<typeof see>[1] = {}) => (await see(hash, o)).face.join('\n').replace(/^上吉最好.*$/m, '');
 const now = (d: string) => new Date(`${d}T02:00:00Z`);
 const teaser = (q: Record<string, string>, d = '2026-12-23') => answerFree('/api/almanac/teaser', new URLSearchParams(q), now(d)).body as Teaser;
 const cardOf = (e: string, d = '2026-12-23') => { const q = { e, m: d.slice(0, 7), from: d }, t = teaser({ ...q, scope: 'now' }, d); return t.top ? t : { ...t, year: teaser({ ...q, scope: 'year' }, d).year }; };
@@ -40,6 +42,16 @@ it('填生日后等级变了，只有小不利的写明低一级；看病不写�
   expect(movedSay('平', '凶', '老书算小不利', 'qiuyi')).not.toMatch(/凶/);
 });
 
+it('推荐看病的日子，免费和会员同一天（r10-3）', () => {
+  for (let i = 0; i < 24; i++) {
+    const m = `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+    for (const gz of [undefined, '癸酉']) {
+      const free = teaser({ e: 'qiuyi', m, from: `${m}-01`, scope: 'now', ...(gz ? { gz } : {}) }, `${m}-01`).best;
+      expect(rankMonth(eventMonth(m, 'qiuyi', undefined, gz ? { gz } : undefined).days as never, true, againstPrefer).best[0]?.date, m).toBe(free?.date);
+    }
+  }
+});
+
 describe('整页', () => {
   const fixed = (e: string, d: string, n?: string) => ({ 'huangli.picked.v1': { [e]: [d] }, ...(n ? { 'huangli.picked.info.v1': { [`${e}|${d}`]: { n } } } : {}) });
   it('定了的日子：先说已定、几点好，不说凶、不劝换；会员同样（L06-2、r14-1）', async () => {
@@ -47,7 +59,7 @@ describe('整页', () => {
       const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-20', { member, ls: fixed('kaiye', '2027-02-20') });
       expect(t).toMatch(/已定\s*2月20日/);
       expect(t).toMatch(/钟点挑/);
-      expect(t.replace(/^上吉最好.*$/m, '' /* 月历图例 */)).not.toMatch(/换到|另挑日子|不宜/);
+      expect(t).not.toMatch(/换到|另挑日子|不宜/);
     }
     const l = await face('#/pick?e=jiaqu&m=2027-02&d=2027-02-14', { ls: { ...fixed('jiaqu', '2027-02-14', '领证'), 'huangli.lingzheng': true } });
     expect(l).toMatch(/领证已定/);
@@ -71,6 +83,13 @@ describe('整页', () => {
     const t = await face('#/pick?e=qiuyi&m=2027-01', { jia: ME('1993-07-19') });
     expect(t).toMatch(/每天都有书说忌，可以考虑\s*1月2日/);
     expect(t).not.toMatch(/最好的一天是|所以更好/);
+  }, 60_000);
+  it('会员的看病、考试：也不比前后几天、不写最好、不出凶字（L01-6、r10-2、r10-4）', async () => {
+    const q = await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-19', { jia: ME('1993-07-19'), member: true });
+    expect(q).toMatch(/1月19日（周二）：看病、手术听医院安排，照常去/);
+    expect(q).not.toMatch(/更好的是|最好|受死|大凶|「凶」|最该避开/);
+    const k = await face('#/pick?e=kaoshi&m=2027-01', { member: true });
+    expect(k).not.toMatch(/1月最好|最合适的一天|相对好的是/);
   }, 60_000);
   it('考试：不推哪天，请人记下来；今日页「接着看」也一样（L01-6）', async () => {
     const t = await face('#/pick?e=kaoshi&m=2027-01');
