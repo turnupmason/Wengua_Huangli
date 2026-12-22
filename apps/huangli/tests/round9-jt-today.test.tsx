@@ -160,7 +160,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   });
   it('H-18：没填我家，点「填生日」先只露生日（合入主线后用 B 组的 JiaCard lite）', async () => {
     const r = await page('2026-12-09');
-    fireEvent.click(screen.getByRole('button', { name: /填生日/ }));
+    fireEvent.click(screen.getByRole('button', { name: /填生日，看冲不冲/ }));
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
     expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
   });

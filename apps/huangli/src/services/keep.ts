@@ -29,7 +29,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near',
   'huangli.pro.v1': 'pro',
   'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.dev-account': 'device',
-  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache',
+  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache',
   // 照家里的日子、定好的日子算出来的，换了设备会重算
   'huangli.soon.v1': 'cache', 'huangli.hour.v1': 'cache',
   'huangli.ent.last': 'cache', 'huangli.trial.used': 'cache', 'huangli.after-sign-in': 'cache', 'huangli.keep.v1': 'cache',

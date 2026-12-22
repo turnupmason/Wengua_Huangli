@@ -68,7 +68,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang) : undefined;
     const left = p ? daysTo(p.date, x.d) : 0;
     const say = who ? `今天冲${who}，${who}的大事另挑日子，上班、平常出门照常。` : x.s;
-    add(3, { at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h ? `平常办事好时辰 ${x.h}。` : ''}${p && left > 1 && left !== 7 ? `${leftSay(p.name, left)}。` : ''}`, hash: '#/today' });
+    add(3, { at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h && !say.includes('点之间') ? `平常办事好时辰 ${x.h}。` : ''}${p && left > 1 && left !== 7 ? `${leftSay(p.name, left)}。` : ''}`, hash: '#/today' });
   }
   if (r.moon) for (const x of src.days) {
     const m = /(初一|十五)$/.exec(x.l);

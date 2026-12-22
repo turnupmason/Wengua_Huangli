@@ -5,7 +5,7 @@ import { apiBase, fetchOften, tzName } from './api';
 import { loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 
-const DIGEST = 'huangli.digest.v1';
+const DIGEST = 'huangli.digest.v2';
 /** 往后 35 天每天一句；还够 28 天就用手机里存的，约一周取一次。 */
 export async function digest(): Promise<DigestDay[]> {
   const today = nowClock().day;
@@ -28,7 +28,7 @@ export async function digest(): Promise<DigestDay[]> {
   }
 }
 
-/** 提醒、小组件用的每天一句：填了「我家」的，宜的事按我家再筛一遍（和今日页常看同一个接口）；取不到就照通用的。 */
+/** 提醒、小组件用的每天一句：填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口）；取不到就照通用的。 */
 export async function myDigest(): Promise<DigestDay[]> {
   const days = await digest();
   const s = loadStore();
@@ -41,7 +41,7 @@ export async function myDigest(): Promise<DigestDay[]> {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => x.yi))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.p.k ? [x.p.k] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
         const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));
@@ -49,5 +49,5 @@ export async function myDigest(): Promise<DigestDay[]> {
       }
     }
   } catch { return days; }
-  return mineDays(days, (d, l) => { const t = tier.get(`${d}|${l}`); return t === undefined ? undefined : /吉/.test(t); });
+  return mineDays(days, (d, l) => tier.get(`${d}|${l}`));
 }

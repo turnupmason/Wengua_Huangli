@@ -19,10 +19,10 @@ import { hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, laoJi, noTravel, smallOwn, starPlain, jiesuRest, taishenSay } from '../domain/plain';
 import { shenPlain } from '../domain/shenPlain';
-import { DayLine, KidLine, ShenLine, useShen } from './TodayExtras';
+import { KidLine, ShenLine, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf } from './AlmanacLeaf';
-import { EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
+import { EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, useOften, useRemote, useYiTier, lazyRetry } from './common';
 import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
@@ -30,7 +30,7 @@ import { holidayDefault } from '../services/holidayRegion';
 import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
-import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, expecting, leadBirth, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
@@ -41,6 +41,9 @@ const cnDay = (date: string, noYear = false) => {
 };
 /** 今天、明天、昨天（第四轮 H-23）。 */
 export const relDay = (date: string, today: string) => ({ [today]: '今天', [addDays(today, 1)]: '明天', [addDays(today, -1)]: '昨天' })[date] ?? '';
+// 接入示例（K 组）：合并时按最新首页重接
+const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今天对你');
+const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 const cnDate = (date: string) => cnDay(date).join(' ');
 /**
  * 快捷事项（第五轮 Q-15、H-07：年轻人常看的出行、理发、考试排前头；H-13：面试当天看「考试面试」，入职另一颗；H-25：加白事直达）。
@@ -551,6 +554,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     return prefetchDays(dates.filter((d) => d !== date && d >= MIN_DAY && d <= MAX_DAY));
   }, [date, today, ready]);
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} member={member} />;
+  const Fm = ForMeChunk.useChunk().Component, Fa = ForMeAheadChunk.useChunk().Component;
   const big = useBigHours(date, member, yiTier);
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
   const [wideMq] = useState(() => typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : null);
@@ -620,9 +624,9 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{date === today && !leadBirth(jia) && Fm && <Fm date={date} member={member} />}{date === today && Fa && <Fa member={member} onDay={goTop} />}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
-          <DayLine date={date} good={(id) => { const l = labelOf(id); return !!leafNow && leafNow.date === date && !leafNow.ji.includes(l) && /吉/.test(yiTier(l)?.tier ?? leafNow.tiers?.[id] ?? ''); }} />
+          {!!leadBirth(jia) && (Fm ? <Fm date={date} member={member} /> : <div style={{ height: 104 }} />)}
           {z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
           {oftenRow /* 第十轮 p11-13、p32-6、p04-6：日期、结论、时辰在前，常看在后，各机型各字号同一顺序 */}
         </>} />
