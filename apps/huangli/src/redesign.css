@@ -407,7 +407,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* iOS Safari：日期框自带最小宽度会撑出卡片，值默认居中——收回到容器宽、靠左，与其他输入框一致 */
 .app input:is([type='date'], [type='time']) { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
 .app input:is([type='date'], [type='time'])::-webkit-date-and-time-value { text-align: left; }
-.app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
 
 /* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
 .app .qm-pz li { border-color: var(--rule-2); }
@@ -419,16 +418,13 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .qm-wx.is-who > b { padding-right: 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .app .qm-wx span { padding: 4px 0; text-align: center; white-space: nowrap; border-radius: 4px; }
 /* 合婚各法的等级是章：方角 4，与日子等级章一致 */
-.app :is(.v-吉, .v-中, .v-凶, .v-资料, .v-参考) > em, .app .dj-hehun-item :is(h2, h3, header) em { border-radius: 4px; }
-.app details.dj-fold > .dj-hehun-item + .dj-hehun-item { margin-top: 12px; }
+.app :is(.v-吉, .v-中, .v-凶, .v-资料, .v-参考) > em { border-radius: 4px; }
 /* 结果下面的分享、复制、打印：手机上排成整齐的两列，打印占一行 */
 @media (max-width: 560px) {
   .app .dj-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .app .dj-share button { width: 100%; }
   .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
 }
-/* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
-.app .dj-zq-day { white-space: nowrap; }
 /* 深色模式只管屏幕；打印一律浅色纸面（深色模式下打印合婚、日课不再出深底色块） */
 @media print { .app { color-scheme: light; } }
 /* 「会员」「可免费试 1 次」小标：说明而非提醒——描边小章、墨二，不抢标题 */
@@ -535,7 +531,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* U-4：输入时收起的底栏、候选条、目录钮，输完晚 0.4 秒再出来：点输入框下面贴底的按钮时，
    第一下不再被刚冒出来的底栏挡掉（原来失焦一瞬间底栏回来，点击落空） */
 .app .app-tabbar { transition: visibility 0s linear 0.4s; }
-.app .dj-fab { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
 .app .alm-bar { transition: transform 0.2s, opacity 0.2s, visibility 0s linear 0.4s; }
 /* ---------- fix16 F 组（第七轮修复后回归「显示坏了」，创始人授权本会话只修坏掉的，不改样子） ---------- */
 /* F-01：好时辰折两行时两行一样长，不剩孤零零的「›」「巳时 ›」 */
@@ -844,15 +839,10 @@ html.preview-open { overflow: hidden; }
   .app .alm-page details.alm-jia:not([open]) > summary { flex-wrap: nowrap; min-height: 44px; }
   .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; white-space: nowrap; }
   .app .alm-cal:has(.pick-layout-m) > .pick-layout { display: none; }
-  /* 三颗并一排：字小一档、左右留白收窄，点按区仍 44 高 */
-  .app .alm-calnote-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .app .alm-calnote-acts .alm-calnote-go { display: contents; }
-  .app .alm-calnote-acts button { margin: 0; padding-inline: 10px; font-size: var(--fs-sm); }
   /* 收起时最多两行（原来一行截断，「点这里填」被截掉） */
   .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 /* 桌面：这一排仍跟在句子后面，原来靠一个空格隔开，现在给半个字的间距 */
-@media (min-width: 681px) { .app .alm-calnote-acts > .dj-inline { margin-inline-start: 0.5em; } }
 
 /* U-13 与 H-28：不冲时太岁、胎神提醒标准字号照列；手机上字号调大才收成按钮 */
 .app .leaf-chong-more.is-bigfs { display: none; }

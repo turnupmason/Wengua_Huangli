@@ -92,10 +92,8 @@
 /* 大字和月历预告尚未到达时，「看某日的通用宜忌」也要留在按钮内。 */
 .app .pick-day-details > .alm-nw { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
 .app .pick-day-details:active { background: var(--rule); }
-.app .pick-wide-hint { display: none; }
 @media (min-width: 1000px) {
-  .app .pick-day-details, .app .pick-narrow-hint { display: none; }
-  .app .pick-wide-hint { display: inline; }
+  .app .pick-day-details { display: none; }
 }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
 .alm-row { display: block; }
@@ -105,7 +103,6 @@
 /* 2026-12-14（交互自查）：折叠标题里的「点开看」点开后换成「收起」；字只在这里换，读屏另有展开状态 */
 /* 审图 2026-12-21：标题照留，不再换成「收起」；只有「点开填」「展开全部」这类提示点开后不显示 */
 details[open] > summary .fold-hint.is-hint { display: none; }
-.fold-hint .fh-rest { font-style: normal; }
 /* 很长的折叠底部的「收起」：全站同一个样子（redesign.css .fold-end） */
 
 /* 2026-12-14（交互自查）：320 宽、超大字号，选中格的印章、↑↓ 压在框线和日期上；图例五格太窄，「上吉」折成两行 */
@@ -119,9 +116,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 
 /* 2026-12-16 小白通读：日历上面「看候选、看全年、按日期列表」和「筛选周末和假日」同一种按钮（同圆角、同字号），不一圆一方 */
 @media (max-width: 680px) {
-  /* 排成一行的那几颗不要上面那条换行用的空块（它在 flex 里占了一格，第一颗往右缩进、第三颗被挤到下一行） */
-  .app .alm-page .alm-calnote-acts .alm-calnote-go::before { content: none; }
-  .app .alm-page .alm-calnote-acts :is(.alm-calnote-go button, button) { margin: 0; }
   .app .alm-cal > .alm-year-wk { margin: 6px 0 0; }
   .app .alm-cal > .alm-year-wk button { border-radius: 10px; padding-inline: 10px; font-size: var(--fs-sm); }
 }
@@ -270,7 +264,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 @media (hover: hover) { .app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); } }
 .app .alm-cal > .pick-tools button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
-.app .alm-cal > .pick-tools-note { display: block; margin: 0 0 8px; color: var(--mo-3); font: var(--fs-sm)/1.5 var(--sn); }
 /* 出行、签约那句提醒是说明，不是标题：不用绿色粗体 */
 .app .alm-calnote .alm-fixed-lead { color: var(--mo); font-weight: 600; }
 @media (max-width: 680px) {
@@ -601,3 +594,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > .alm-teaser + .pick-benefits:not([open]), .app .alm-pick.is-folded > .alm-teaser + .pick-benefits:not([open]) + .pick-join { margin-top: 10px; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { justify-self: end; margin-left: -60px; }
 }
+/* 280 宽的折叠屏配超大字：月历顶那一行和预告里的日子放不下就换行，不横向出界 */
+@media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app .alm-teaser :is(.alm-teaser-best, .alm-teaser-day, .dj-inline) { white-space: normal; } }

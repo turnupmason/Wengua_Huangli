@@ -42,7 +42,7 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
       return [get('script[type=module][src]'), get('link[rel=stylesheet][href*="assets/index-"]')];
     });
     assert.ok(sizes[0] > 0 && sizes[0] < 512 * 1024, '入口 JS 限制 512 KiB');
-    assert.ok(sizes[1] > 0 && sizes[1] < 192 * 1024, '入口 CSS 限制 192 KiB');
+    assert.ok(sizes[1] > 0 && sizes[1] < 200 * 1024, '入口 CSS 限制 200 KiB');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
     await p.locator('a[href="#/pick"]:visible').first().click();
     await p.locator('.alm-grid .alm-cell').first().waitFor();

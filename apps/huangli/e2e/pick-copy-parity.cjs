@@ -47,7 +47,7 @@ async function copy(b, locale, direct, dates, jia) {
     }
     await copyButtons.last().press('Enter');
     await p.waitForFunction(n => window.copies.length > n, i);
-    assert((await p.evaluate(n => window.copies[n], i)).includes('#/pick?m=' + month + '&d=' + date));
+    assert((await p.evaluate(n => window.copies[n], i)).includes('/s/all/' + date)); // 第十一轮起分享用带标题的短地址
   }
   assert.equal(details.length, Number(direct));
   assert.deepEqual(errors, []);

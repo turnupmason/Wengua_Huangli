@@ -39,7 +39,6 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.16em; color: var(--jin); }
 .alm-pagehead h2 { margin: 2px 0 0; font: 600 var(--fs-2xl)/1.2 var(--hd); letter-spacing: 0.12em; color: var(--mo); }
-.alm-close { align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-size: var(--fs-md); cursor: pointer; }
 
 /* 选事 */
 .alm-label { margin: 0 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
@@ -130,7 +129,6 @@ details[open] > summary .alm-fold-tip { display: none; }
 .alm-elders summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .alm-couple .alm-elders label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); }
 .alm-elders input { width: 22px; height: 22px; }
-.alm-warnline { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: var(--fs-md)/1.7 var(--sn); }
 @media (max-width: 999px) {
   /* 手机上十五件事一眼全看见（2026-12-03：横向滑动时用户找不到要看的事）。 */
   .alm-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
@@ -232,7 +230,6 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .alm-legend .seal-key { transform: none; }
 .sq-today { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--zhu); }
-.sq-ji { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--rule-2); }
 
 /* 本月吉日 */
 .alm-rank { grid-template-columns: minmax(0, 1fr); display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); margin-bottom: 12px; font: var(--fs-md)/1.7 var(--sn); overflow-wrap: anywhere; }
@@ -404,27 +401,9 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
   .alm-calhead { flex-wrap: wrap; gap: 2px; row-gap: 6px; }
   .alm-today-btn { padding: 0 8px; font-size: var(--fs-sm); }
 }
-
-/* 弹层（网站首页） */
-.alm-backdrop { position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); animation: fadeIn 0.2s ease; }
 .alm { width: min(1180px, 100%); max-height: min(94vh, 1000px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px 20px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35); animation: almUp 0.28s ease; }
 @keyframes almUp { from { transform: translateY(30px); opacity: 0; } }
-@media (min-width: 900px) { .alm-backdrop { align-items: center; padding: 20px; } .alm { border-radius: 22px; } }
-.alm-modal .alm-page { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px 22px 24px; -webkit-overflow-scrolling: touch; background: var(--xuan); }
-@media (min-width: 1000px) { .alm-modal .alm-page { padding: 26px 32px 28px; } .alm-modal .alm-page > .alm-side { top: 0; } }
-
-/* 殿中「黄历」一处 */
-.place-panel .alm-page { min-height: 100%; padding: 18px max(16px, var(--safe-l, 0px)) calc(var(--safe-b, 0px) + 96px); background: var(--xuan); }
-@media (min-width: 1000px) { .place-panel .alm-page { padding-top: 32px; padding-bottom: 48px; } }
-
-/* 首页一行 */
-.alm-strip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alm-strip em { font-style: normal; }
-.alm-strip em.is-yi { color: #7fd19c; }
-.alm-strip em.is-ji { color: #f09a8a; }
-.alm-strip i { font-style: normal; opacity: 0.7; }
-.followup-strip.alm-strip span em { font: inherit; font-size: inherit; margin: 0; opacity: 1; }
-.followup-strip.alm-strip > i { margin-left: auto; }
+@media (min-width: 900px) { .alm { border-radius: 22px; } }
 
 /* 免费与会员 */
 .alm-member-tag { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; background: var(--jin); color: var(--on-ji); font: 600 var(--fs-xs)/1.7 var(--sn); vertical-align: 1px; }
@@ -452,7 +431,6 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-foot-more { border-top: 1px solid var(--rule); background: var(--card); }
 .leaf-foot-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 18px; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }
 .leaf-foot-more > .leaf-foot { border-top: 0; padding-top: 0; }
-.alm-gap { margin: 6px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--xiong-bg); color: var(--xiong); font: var(--fs-md)/1.7 var(--sn); }
 .alm-books { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .alm-books li { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); overflow-wrap: anywhere; }
 .alm-books .alm-row-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
