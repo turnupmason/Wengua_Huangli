@@ -26,7 +26,7 @@ export function PickJiaCard({ saved, ...props }: ComponentProps<typeof Card> & {
       <summary onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}
         onPointerDown={() => void Card.preload()} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') void Card.preload(); }}>
         <b>我家</b>
-        <EmptyJiaHint need={props.need} event={props.event} open={open} />
+        <EmptyJiaHint born={props.born} need={props.need} event={props.event} open={open} />
         <span role="status" />
       </summary>
       {open && (error ?? <Opening name="我家资料" />)}

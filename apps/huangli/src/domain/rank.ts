@@ -95,6 +95,20 @@ export function bestWhy(d: AlmanacJudgedData, opts: { owners?: Record<string, st
 // 补做2（x6-B3）：「＃」开头的是整句（婚嫁只剩和新人刑破害的时辰，和推荐时辰、核对单同一句），不再冠「白天能用的时辰只有」
 // 回归 rg2 N4：列到晚上的（戌时 19–21 点）不叫「白天」
 export const fewTag = (d: { few?: string }) => (!d.few ? '' : d.few.startsWith('＃') ? d.few.slice(1) : `${/晚上|夜/.test(d.few) ? '' : '白天'}能用的时辰只有${d.few}`);
+/**
+ * 第十轮复测 p24-N2：婚嫁日子好、好时辰却都和新人不合的，先说日子好，再说时辰介意的看哪一天（离得最近、时辰没这毛病的好日子）；次序、等级不动。
+ * 候选列表、全年列表、当天详情都从这里拿；没有别的日子可指时照旧说「介意的另挑一天」。
+ */
+const isXph = (d: { few?: string }) => !!d.few?.startsWith('＃') && /介意的另挑一天/.test(d.few);
+export function hourAltDay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[]): T | undefined {
+  const far = (x: T) => Math.abs(Date.parse(x.date) - Date.parse(d.date));
+  const ok = pool.filter((x) => x.date !== d.date && isGood(x) && tierOf(x) !== '平' && !x.few?.startsWith('＃')).sort((a, b) => far(a) - far(b));
+  return ok.find((x) => !sujiDay(x.cautions)) ?? ok[0]; // 碰上俗忌的排后，只有它时也给（那天自己会写俗忌）
+}
+export const hourAltSay = (t: string, x: AlmanacJudgedData | undefined, md: (d: string) => string) => (x ? t.replace('介意的另挑一天', `时辰介意的看${md(x.date).replace(/）$/, `，${tierOf(x)}）`)}`) : t);
+export function fewSay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[], md: (d: string) => string): string {
+  return isXph(d) ? `${isGood(d) && tierOf(d) !== '平' ? '日子好，只是' : ''}${hourAltSay(fewTag(d), hourAltDay(d, pool), md)}` : fewTag(d);
+}
 export const lateHead = (cautions: string[]) => LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '';
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。

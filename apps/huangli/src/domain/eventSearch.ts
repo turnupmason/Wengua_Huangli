@@ -588,7 +588,7 @@ function search0(q0: string, now: Date): EventSearch {
   if (/^[\x20-\x7e]+$/.test(raw)) return { hits, none: `没有找到「${raw}」。目前只能用中文搜，比如结婚搜「结婚」「婚礼」，搬家搜「搬家」。` };
   // 字面最接近的：和某个事项名或说法共有两个字以上的，取最多的前三件
   const score = new Map<EventId, number>();
-  const chars = [...new Set(q)];
+  const chars = [...new Set(q.replace(/(没了|走了|不在了|老了)$/, ''))]; // 「钱没了」「手机没了」不拿「没了」两个字去凑丧事（说人过世的上面已认出）
   const bump = (id: EventId, text: string) => score.set(id, Math.max(score.get(id) ?? 0, chars.filter((c) => text.includes(c)).length));
   for (const e of shown) bump(e.id, e.label);
   for (const a of ALIAS) for (const id of a.to) for (const w of a.words) bump(id, w);
