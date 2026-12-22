@@ -159,7 +159,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   // 回归 rg2 v13-T2、N9：推荐的时辰，时刑（只提醒不降等）有别的不利时不并进「所以差一点」（否则后面接「不碍事」，前后打架）；不推荐的照旧「……稍有相犯，所以差一点，介意的可避开」
   const bads = join2(((ps) => (rec && ps.length > 1 ? ps.filter((p) => p !== '和这天稍有相犯') : ps))(phrases(h.bad, BAD, name)));
   // 2026-12-18：「逢丈夫出生年的贵人」已说了，不再跟一句「有贵人」；回归 rg2 N9：「逢某某出生年的禄（主福气、财禄）」已说了，不再跟「主财禄」
-  const goods = join2(((ps) => ps.filter((p) => !(p === '有贵人' && ps.some((q) => q.includes('出生年的「贵人」'))) && !(p === '主财禄' && ps.some((q) => q.includes('出生年的「禄」')))))(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值')));
+  const goods = join2(((ps) => ps.filter((p) => !(p === '有贵人' && ps.some((q) => q.includes('出生年的「贵人」'))) && !(p === '主财禄' && ps.some((q) => q.includes('出生年的「禄」')))))(phrases(h.good, GOOD, name).filter((p) => p !== '贵人当值' && !(p === '利出门' && farHour(h)) /* 出远门要避开的时辰，不拿「利出门」当好处 */)));
   const tianmen = h.good.some((x) => x.startsWith('贵人登天门'));
   const dao = h.huang ? '黄道' : '黑道';
   let s: string;

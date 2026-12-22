@@ -21,7 +21,7 @@ import { bookHref } from '../domain/dianji';
 import { dayGz } from '../domain/ganzhi';
 import { noLu } from '../domain/hourSay';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
-import { shareBase, shareYear, spouseWay, fixedDay, fixedOf, goAnyway, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
+import { shareBase, shareYear, spouseWay, elseSay, fixedDay, fixedOf, goAnyway, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { kzShort, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
@@ -47,7 +47,7 @@ import { TRIAL_NOTE, joinLabel } from '../domain/products';
 import { PickJiaCard, BirthInput } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
+import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
@@ -972,7 +972,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const edgeDays = fixEdgeKey && edgeR.dataKey === fixEdgeKey ? edgeR.data?.days : undefined;
   const fixFound = fixOn && fixSpan.length && (!fixEdgeKey || edgeDays) ? whichDay([...eventData.data!.days, ...(edgeDays ?? [])], fixPick, from, event === 'kaoshi' ? officeDay : undefined) : null; // 签约逢周末假日照排（D-0024 第 24 条）
   // D-0039：坏消息的原因免费——免费点到不是上吉的，说一句差在哪（逐条依据、钟点仍是会员）
-  const whyKey = !member && entitlement === 'free' && selected && event !== 'all' && !(event === 'jiaqu' && !couple) && previewTier && previewTier !== '上吉' && !goAnyway(event) && !selEarly ? `why:${selected}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
+  const whyKey = !member && entitlement === 'free' && selected && event !== 'all' && !(event === 'jiaqu' && !couple) && (previewTier ? previewTier !== '上吉' : fdKey /* 和等级一起去取：点月历和刷新，结论一出来就带着原因 */) && !goAnyway(event) && !selEarly ? `why:${selected}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const whyR = useRemote(whyKey, () => fetchWhy(selected!, { e: event as EventId, couple, zhu }));
   const freeWhy = whyKey && whyR.dataKey === whyKey && whyR.data ? ((t: string) => sayPage(isGood(whyR.data!) ? /差在.*$/.exec(t)?.[0] ?? '' : t))(dayReason(whyR.data, { single: jia.single, owners, jiaWord, grave: zang })) : '';
   // D-0039：日子改不了的事（考试、已买票的出行），不宜的日子第一句照常去，接上最好的钟点；看病听医院安排，不挑
@@ -1436,9 +1436,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const taisuiYear = Number(todayStr.slice(5, 7)) >= 10 ? Number(todayStr.slice(0, 4)) + 1 : todayStr.slice(5) < '02-04' ? Number(todayStr.slice(0, 4)) : 0;
   // 月历下面那一句：点的这天，这件事怎么样
   const pickedTier = member ? selJudged && tierOf(selJudged) : previewTier;
-  const pickedSay = !selected || selEarly || !pickedTier ? '' : selJudged && fixedDay(selJudged.cautions) && !isGood(selJudged) ? '按习俗当天办，不用另挑'
+  // 和这天的日签同一句：日子改不了的先说照常，等级另起一行（D-0039）；照习俗办的免费也认（按日签的农历）
+  const pickedBad = !!pickedTier && !/吉/.test(pickedTier);
+  const pickedGo = pickedBad ? goAnyway(event) : '';
+  const pickedLeaf = useRemote(pickedBad && !member && selected ? `day:${selected}` : null, () => fetchLeaf(selected!)).data;
+  const pickedSay = !selected || selEarly || !pickedTier ? '' : pickedBad && jielingOf(event, selJudged, pickedLeaf?.date === selected ? pickedLeaf : null) ? '按习俗当天办，不用另挑'
     : /凶/.test(pickedTier) && (event === 'manyue' || event === 'bairi') && (selected === kidFrom || selected === bairi) ? '这天不适合摆酒，家里自己过照常' /* r13-6 */
-    : /凶/.test(pickedTier) && FIXED_ASK[event] ? `日子定了的照常${event === 'qiyue' ? '签' : '去'}；还能挑日子的，这天${pickedTier}` : `${tierWord(pickedTier, event)}${(selJudged ? isGood(selJudged) && noHourDay(selJudged) : freeDayRow?.none && !/凶/.test(pickedTier)) ? '，但白天没有能用的时辰' : ''}`;
+    : pickedGo || `${tierWord(pickedTier, event)}${(selJudged ? isGood(selJudged) && noHourDay(selJudged) : freeDayRow?.none && !/凶/.test(pickedTier)) ? '，但白天没有能用的时辰' : ''}`;
   const fixedDays = usePicked()[event as EventId] ?? [];
   const canFix = !!pickRow && !snap && !!pickedTier; // 和结论卡里那颗同一个条件
   // 头一次定直接记下；已经定过别的日子的，去下面选「换成这天」还是「再加一天」（同一张卡，不另做一套）
@@ -2167,7 +2171,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {/* 第十一轮 r13-10、r29-4、r29-6：点了哪天，月历下面当场说一句（读屏跟着念），旁边就能定 */}
           {marking && !needKid && selected?.startsWith(month) && !pickerOpen && (
             <div className="pick-now-row">
-              <p role="status">{tidy(pickedSay && `${md(selected)}，${evL}：${pickedSay}`)}</p>
+              <p role="status">{tidy(pickedSay && `${md(selected)}，${evL}：${pickedSay}`)}{pickedSay && pickedGo && <small>{tidy(elseSay(pickedTier!))}</small>}</p>
               <button type="button" className="pick-day-details" onClick={() => showDay(selected)}>{tidy(pickedSay ? '看这天' : `看${md(selected)}的通用宜忌`)}<span className="go" aria-hidden="true"> ›</span></button>
               {canFix && <button type="button" className="pick-day-details is-fix" aria-pressed={fixedDays.includes(selected)} onClick={fixThis}>{fixedDays.includes(selected) ? '✓ 已定这天' : '就定这天'}</button>}
             </div>

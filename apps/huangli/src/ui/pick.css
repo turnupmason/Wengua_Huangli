@@ -95,6 +95,7 @@
 /* 第十一轮：点了哪天，月历下面一句结论，旁边「看这天」「就定这天」 */
 .app .pick-now-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .app .pick-now-row > p { flex: 1 1 100%; margin: 0; color: var(--mo); font: 600 var(--fs-md)/1.6 var(--sn); }
+.app .pick-now-row > p small { display: block; color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 .app .pick-now-row > p:empty { display: none; }
 .app .pick-now-row > button { flex: 1 1 8em; width: auto; margin: 0; }
 .app .pick-now-row > .is-fix { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
