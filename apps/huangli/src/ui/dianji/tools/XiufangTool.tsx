@@ -259,7 +259,7 @@ export default function XiufangTool() {
           const part = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length;
           const say = {
             bu: '老书说这段时间这一方不宜动土、修造。',
-            zhi: '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。',
+            zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : '这一方有老书说的「煞」，往后一年每个月都有忌；不急的先放一放，急的照下面说的办。', // 余项 9：没有干净的月份时不再叫人换月份
             kong: '这一方没有吉神也没有凶神，挑个好日子就可以动。',
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all];
