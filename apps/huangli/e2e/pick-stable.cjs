@@ -46,7 +46,8 @@ async function check(browser, width, event = 'banjia') {
       return;
     }
     // 表单分包还在路上时能退出，迟到的模块不能把用户拉回登录框。
-    const login = p.locator('.app-acct:visible').first();
+    await p.locator('.app-acct:visible').first().click();
+    const login = p.locator('.mine-acct');
     await login.click();
     await p.locator('.acct[role="dialog"]').waitFor();
     await p.keyboard.press('Escape');
@@ -58,7 +59,9 @@ async function check(browser, width, event = 'banjia') {
     await p.locator('.acct-body input, .acct-body .acct-note').first().waitFor({ state: 'attached' });
     await p.locator('.acct-x').click();
     await p.locator('.acct').waitFor({ state: 'detached' });
-    assert.equal(new URL(p.url()).hash.includes('e=banjia'), true);
+    assert.equal(new URL(p.url()).hash, '#/wode');
+    await p.goBack();
+    await p.waitForFunction(() => location.hash.includes('e=banjia'));
     assert.deepEqual(errors, []);
     console.log(browser.browserType().name(), width, positions, '日历稳定、账号等待及重开通过');
   } finally {

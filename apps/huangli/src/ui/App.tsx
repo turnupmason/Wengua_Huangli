@@ -17,7 +17,7 @@ import { setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
-import { AccountFrame, ON_SITE, openAccount, type AccountReason } from './AccountFrame';
+import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
 import type { PickRoute } from './PickView';
@@ -96,10 +96,11 @@ export class PageBoundary extends Component<{ children: ReactNode; nav: number }
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
 const RemindView = lazyRetry(() => import('./RemindView').then((m) => m.RemindView), '提醒');
+const MineView = lazyRetry(() => import('./MineView').then((m) => m.MineView), '我的');
 const KeepView = lazyRetry(() => import('./KeepPanel').then((m) => m.KeepView), '存一份资料');
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'cunfen' };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'cunfen' } | { page: 'wode' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -116,6 +117,8 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   if (path === '/pro') return { page: 'pro', query };
+  // 早先发给家人的链接是 #/tixing?f=…，家里的日子搬到「我的」以后照样打得开
+  if (path === '/wode' || (path === '/tixing' && q.has('f'))) return { page: 'wode' };
   if (path === '/tixing') return { page: 'tixing' };
   if (path === '/cunfen') return { page: 'cunfen' };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
@@ -432,7 +435,7 @@ export function App() {
   }, []);
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料' }[tab]} - 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的' }[tab]} - 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -448,18 +451,16 @@ export function App() {
         <nav className="app-tabs" aria-label="主要">
           <TabLinks tab={tab} />
         </nav>
-        {user ? (
-          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className={`app-acct is-in is-${ent.state}`} onClick={(e) => { e.currentTarget.focus(); openAccount(); }} aria-label={`我的账号：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '网络不好，会员状态没取到' }[ent.state]}`}>
+        {/* D-0040 第六节：右上角是「我的」，账号在那一页第一行；不登录也有定好的日子、家里的日子，不顶着「登录」两个字 */}
+        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={tab === 'wode' ? 'page' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
+          {user ? <>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
-          </button>
-        ) : (
-          // 字放大或很窄时只留图标，顶栏不折成两行（第四轮 L-01）
-          <button type="button" onPointerEnter={AccountContent.preload} onFocus={AccountContent.preload} className="app-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }} disabled={user === undefined} aria-label="登录">
+          </> : <>
             <svg className="app-acct-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-            <span className="app-acct-t">登录</span>
-          </button>
-        )}
+            <span className="app-acct-t">我的</span>
+          </>}
+        </a>
       </header>
       <main className="app-main" id="main" tabIndex={-1}><PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
@@ -480,6 +481,7 @@ export function App() {
           </Suspense>
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
+        {route.page === 'wode' && <Suspense fallback={<Opening name="我的" />}><MineView user={user} state={ent.state} /></Suspense>}
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>

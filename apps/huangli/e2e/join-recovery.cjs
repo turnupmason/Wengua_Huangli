@@ -54,10 +54,14 @@ async function guest(engine, browser, plan, width) {
   assert.equal(new URL(p.url()).hash, '#/today?d=2027-01-05');
   await p.locator('.leaf-yiji').waitFor();
   await p.locator('.app-acct.is-in').click();
+  await p.locator('.mine-acct').click();
   await p.locator('.acct-me').waitFor();
   assert.equal(await selected.count(), 0);
   await p.goBack();
   await p.locator('.acct').waitFor({ state: 'detached' });
+  assert.equal(new URL(p.url()).hash, '#/wode');
+  await p.goBack();
+  await p.locator('.leaf-yiji').waitFor();
   assert.equal(new URL(p.url()).hash, '#/today?d=2027-01-05');
   assert.deepEqual(errors, []);
   console.log(engine.name(), width, label, '登录校验、重发倒计时、套餐保留、关闭和后退保留日期通过');

@@ -4,7 +4,7 @@
  */
 import { festOf, tzFnOf, validDay } from './almanac';
 import { dayFacts } from './yuxiaji';
-import { digestOf, type LeafFor } from './digest';
+import { digestOf, hoursOn, type LeafFor } from './digest';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
 import { festLead } from '../src/domain/plain';
@@ -68,6 +68,12 @@ export function feedAnswer(path: string, params: URLSearchParams, now = new Date
   if (path !== '/api/almanac/digest') return null;
   const d = params.get('d');
   const tz = tzFnOf(params.get('tzn'));
+  // 「我们家的一年」：一次问几个日子的好时辰，最多 16 天、往后 400 天以内
+  const on = params.get('on')?.split(',');
+  if (on) {
+    if (tz === null || on.length > 16 || on.some((x) => !validDay(x) || Date.parse(x) < now.getTime() - 3 * 864e5 || Date.parse(x) > now.getTime() + 400 * 864e5)) return bad;
+    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(on.map((x) => [x, hoursOn(x, tz, leafFor)])) }) };
+  }
   // 只答今天前后各两天起的：这是给小组件的，不是批量导出
   if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;
   return { status: 200, type: bad.type, body: JSON.stringify({ days: digestOf(d, DIGEST_DAYS, tz, leafFor) }) };

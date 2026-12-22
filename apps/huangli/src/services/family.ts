@@ -10,7 +10,7 @@ import { gzOfYear, loadStore, yearGz } from './jia';
 const KEY = 'huangli.family.v1';
 export const FAMILY_EVT = 'huangli:family';
 /** 放「家里的日子」的那一页；发出去的链接也落在这里。 */
-export const FAMILY_HASH = '#/tixing';
+export const FAMILY_HASH = '#/wode';
 /** 称呼最长几个字；一条链接最多几个日子、多少个字符（多了不认）。 */
 export const NAME_MAX = 12;
 const LINK_ITEMS = 30;
