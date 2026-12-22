@@ -160,7 +160,7 @@ export const holText = (d: string, h: Holiday, tw: boolean) => {
 /** 整年降级的项目（与 server/almanac.ts 的 YEAR_DOWN 同）：婚凶年、太岁冲新人；房子朝向逢年克山家、阴府太岁。 */
 const YEAR_DOWN = (w: string) => /^今年（.年）/.test(w) || /^房子坐向（\S+山）今年逢(年克|阴府)/.test(w);
 const yearOfGz = (d: string) => Number(d.slice(0, 4)) - (d.slice(5, 7) === '01' ? 1 : 0);
-export const notThisYear = (t: string, y: number) => (y ? t.replace(/今年(?=太岁|逢|被|「|是(?:新娘|新郎)[^。；]{0,8}婚凶年)/g, `${y}年`) : t);
+export const notThisYear = (t: string, y: number) => (y ? t.replace(/今年(?=太岁|逢|被|「|是(?:新娘|新郎)[^。；]{0,8}婚凶年)/g, `${y}年`).replace(/今年（(.)年）/g, (_, z: string) => `${'子丑寅卯辰巳午未申酉戌亥'[(y - 4) % 12] === z ? y : y - 1}年（${z}年）` /* 二月立春前那几天还是上一年，按括号里那个字认 */) : t);
 /** 太岁冲生肖的提醒（整年都在）。 */
 export const TAISUI = (w: string) => /^太岁\S冲本命/.test(w);
 /** 第九轮二遍回归 k14-RT3：页顶已单独说「今年太岁冲某某的生肖，整年多留意就好」的，「先看这几句」里同一个人的「今年（×年）太岁冲…留意即可」不再说一遍。 */
