@@ -43,6 +43,10 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-day-say small { margin-left: .5em; font-size: var(--fs-xs); color: var(--mo-3); }
 .app .leaf .leaf-fang { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 
+.app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app .leaf .leaf-fang-row > .leaf-extra { margin: 0; }
+.app .leaf .leaf-fang-row > button { min-width: 44px; margin-left: auto; text-align: right; color: var(--mo); font-weight: 600; }
+
 /* 其余时辰收起（p02-5） */
 .app .today-hours .zl-rest > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 

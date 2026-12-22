@@ -202,7 +202,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
       {/* 标「凶」的不再跟一句没时辰（等级已说不宜），只说标「无时辰」的那几件 */}
       {/* 第九轮 iOS 终版：理发、洗澡、看病、考试没时辰的总评已点名（连交节那半句），这里只补总评没说的几件，说「也」，两处列的事不再对不上 */}
       {!allOff && ((xs) => ((rest) => rest.length > 0 && <p className="today-often-tip">{tidy([rest.map(short).join('、'), day, xs.length > rest.length ? '白天也没有能用的时辰。' : `白天没有能用的时辰${jieTail.replace('这几件', rest.length > 1 ? '这几件' : '它')}。`])}</p>)(xs.filter((id) => !SMALL_IDS.includes(id))))(noneIds.filter((id) => !/凶/.test(tierOn(id)?.tier ?? '')))}
-      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && '考试面试的日子是定的，照常去考，点它挑时辰' /* D-0037 Q7 B：先说照常去，等级在上面的格子里；第九轮 iOS 终版：收成一行，首屏「忌」回到底栏上方 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
+      {fixedBad.length > 0 && <p className="today-often-tip">{tidy([[fixedBad.includes('kaoshi') && '考试的日子是定的，照常去考，点它挑时辰' /* 第十轮：少两个字，「大」字号收成一行；D-0037 Q7 B：先说照常去，等级在上面的格子里；第九轮 iOS 终版：收成一行，首屏「忌」回到底栏上方 */, fixedBad.includes('qiuyi') && '看病听医院安排，不必择时'].filter(Boolean).join('；'), "。"])}</p>}
       {edit && (
         <div className="today-often-pick">
           {/* 第七轮 J1：不说「古书说宜」——月忌本身不管这几件，但别的书这天另说不宜的，等级照样标出来 */}
@@ -555,7 +555,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     <div className="today-page" data-direction={direction}>
       <h1 className="sr">{cnDate(date)} 黄历</h1>
       <div className="today-main">
-        {showZone && <p className="today-note" role="status">{tidy(["分享的人那边", utcLabel(Number(off)), "，时辰按那边排。", Number(off) !== workOffset(date) ? <>{`这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></> : '这里使用相同的时差。', "家庭资料不会随链接传送。"])}</p>}
+        {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
@@ -581,10 +581,12 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{z && !wide && <FangLine z={z} />}<DayLine date={date} good={(id) => { const l = labelOf(id); return !!leafNow && leafNow.date === date && !leafNow.ji.includes(l) && /吉/.test(yiTier(l)?.tier ?? leafNow.tiers?.[id] ?? ''); }} /></>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<button type="button" className="leaf-fang" onClick={() => document.getElementById('today-share')?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })}>分享<span className="go" aria-hidden="true"> ›</span></button></div>}<DayLine date={date} good={(id) => { const l = labelOf(id); return !!leafNow && leafNow.date === date && !leafNow.ji.includes(l) && /吉/.test(yiTier(l)?.tier ?? leafNow.tiers?.[id] ?? ''); }} /></>} after={<>
           {z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={go} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
           {oftenRow /* 第十轮 p11-13、p32-6、p04-6：日期、结论、时辰在前，常看在后，各机型各字号同一顺序 */}
         </>} />
+        {/* 第十轮 p38-9：紧跟日期卡 */}
+        <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} />
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
@@ -599,7 +601,6 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '诸事不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
           return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
         })}
-        <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
       </div>
       <div className="today-side">
         <TodayHours date={date} z={z} error={zr.error} go={go} clock={clock} />
@@ -929,7 +930,7 @@ function TodayShare({ date, z, yiTier, waiting }: { waiting: boolean; date: stri
   const args = async () => { const { f, night, mine, chong, me, own } = await leafFor(); const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? ''; return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, single: !!jia.single, clock: nowClock() /* 第九轮 S4：非今天不说「今天」、好时辰都过了带「还能用」 */, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : `${shareBase()}#/today?d=${date}&off=${workOffset(date)}` }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
-  return <><p className="alm-src">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
+  return <><p className="alm-src" id="today-share">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
     <ShareButtons key={date} disabled={waiting || yiTier.ready === false || leaf?.date !== date} image={async () => {
       const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
       return todayImageFile(todayImageContent(...data));

@@ -12,6 +12,7 @@ import { shenPlain } from '../src/domain/shenPlain';
 import type { Jia } from '../src/services/jia';
 import { JiaCard } from '../src/ui/JiaCard';
 import { daySay, kidSay, lunarMD, shenNames } from '../src/ui/TodayExtras';
+import { workOffset } from '../src/domain/almanacShared';
 import { fangOf, TodayView } from '../src/ui/TodayView';
 
 const put = (jia: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
@@ -61,6 +62,24 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
   it('有好有坏：好的排前，等级照标', async () => {
     const c = await page('2026-12-27');
     await waitFor(() => expect(c.querySelector('.today-hero .is-often')!.textContent).toBe('理发次吉'));
+  });
+});
+
+describe('分享（p38-8、p38-9）', () => {
+  afterEach(() => { location.hash = ''; });
+  it('同一时区打开朋友的链接不写时区，不同才说明', async () => {
+    const here = workOffset('2026-12-22');
+    location.hash = `#/today?d=2026-12-22&off=${here}`;
+    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。');
+    location.hash = `#/today?d=2026-12-22&off=${here - 60}`;
+    const t = (await page('2026-12-22')).querySelector('.today-note')!.textContent!;
+    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。分享的人那边.*重排，结果可能不同/);
+    expect(t).toContain('改办事地时区');
+  });
+  it('分享紧跟日期卡，宜忌下面也有一个「分享」能点过去', async () => {
+    const c = await page('2026-12-22');
+    expect(c.querySelector('.leaf')!.closest('.today-main > *')!.nextElementSibling!.id).toBe('today-share');
+    expect(c.querySelector('.leaf-below .leaf-fang-row')!.textContent).toContain('分享');
   });
 });
 

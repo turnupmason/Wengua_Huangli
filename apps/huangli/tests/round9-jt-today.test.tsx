@@ -86,7 +86,7 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
     // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试面试的日子是定的，照常去考，点它挑时辰[；。]/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试的日子是定的，照常去考，点它挑时辰[；。]/));
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
