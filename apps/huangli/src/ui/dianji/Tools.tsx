@@ -34,7 +34,7 @@ import { deliverIcs } from '../AddToCalendar';
 import { zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, friendLink, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -189,6 +189,7 @@ function DreamTool() {
   // 第十轮 I-28：借来的「情人」条，总评里写用户说的「前任」，不写「情人」
   // 编辑梦境或后台预取失败时不抢焦点，提交后才定位到提示或结果。
   const failed = all === 'net' || zg === 'net' || ml === 'net';
+  const loading = !failed && !(all && zg && ml);
   const box = useReveal(attempt && (ready || english || failed) ? attempt : null);
   // 第五轮 I-12、I-16：吓人的旧说（婚礼「大凶……死亡」）和学派、宗教的说法（弗洛伊德、基督徒）折起来，点开才看
   const card = (d: DreamSymbol, noTheme?: boolean) => {
@@ -329,6 +330,7 @@ function DreamTool() {
     setLook(by);
     setAttempt((n) => n + 1);
     setRan(t);
+    if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
     if (!lib) qmTables().then((x) => setLib(ziLib(x['qiming-zi.json'])), () => {});
   };
   // 从选日子搜过来带着字的，等他自己点「解梦」（不替他用掉一个）
@@ -354,7 +356,7 @@ function DreamTool() {
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
-      <Form title="你梦见了什么" showTitle runLabel="解梦" onRun={go} stale={staleDream}>
+      <Form title="你梦见了什么" showTitle runLabel="解梦" onRun={go} busy={loading && !!ran && !english} stale={staleDream}>
         <Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
         <details className="dj-about pro-wide dj-dream-more">
           <summary>选填：哪天做的梦、当时的情形</summary>
@@ -367,7 +369,7 @@ function DreamTool() {
       {look === 'friend' && ready && found && <p className="alm-state" role="note">{tidy(`朋友${headAll}。细的在下面；写下你的梦，也解一个。`)}</p>}
       <Live say={staleDream || zhunStopped ? '' : sos ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
-        {failed && <p className="alm-state is-error" role="alert">解梦资料暂时取不到。<button type="button" onClick={() => setLoadVersion(v => v + 1)}>重试</button></p>}
+        {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
         {sos && <CrisisHelp kind={sos} />}
         {english && !sos && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
@@ -559,7 +561,8 @@ function DayTool() {
       </Form>
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("古书的资料暂时取不到，稍后再试。")}</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p> : Array.isArray(res) && ran && (() => {
+        <Fetching what="古书的资料" busy={busy} net={res === 'net'} retry={run} />
+        {res === 'net' ? null : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p> : Array.isArray(res) && ran && (() => {
           const dong = res.find((e) => e.book === '《董公选择日要览》');
           const zj = res.find((e) => e.book === '《诹吉便览》');
           const qin = res.find((e) => e.book === '《禽星易见》');
@@ -792,7 +795,8 @@ function YearTool() {
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("古书的资料暂时取不到，稍后再试。")}</p> : Array.isArray(res) && (() => {
+        <Fetching what="古书的资料" busy={busy} net={res === 'net'} retry={run} />
+        {Array.isArray(res) && (() => {
           const gz = yearGanzhi(y);
           const shu = ANIMALS[ZHI.indexOf(gz[1])];
           const dm = res.find((e) => e.book === '《太岁地母经》');
@@ -1081,7 +1085,8 @@ function ZuoxiangTool() {
       </Form>
       {otherSet && trial?.spent && <p className="alm-state">{tidy(["免费试用那一次是按「", saved!.set || '我家', "」算的，结果在那一套下面；在上面「哪一套」点回「", saved!.set || '我家', "」就能再看。"])}</p>}
       <div ref={box} tabIndex={-1} className="dj-result">
-      {res === 'net' ? <p className="alm-state is-error" role="alert">{tidy("暂时连不上，稍后再试。")}</p> : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy(`这个日期推算不了，请换一个 ${ALMANAC_SAY}之间的日期。`)}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : res && ran && j && (() => {
+      <Fetching what="这一天的资料" busy={busy} net={res === 'net'} retry={run} />
+      {res === 'net' ? null : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy(`这个日期推算不了，请换一个 ${ALMANAC_SAY}之间的日期。`)}</p> : res === 'locked' ? <p className="alm-state is-error" role="alert">{tidy("这个工具要会员才能用。")}</p> : res && ran && j && (() => {
         const span = spanOf(ran.date, ran.time);
         const solo = soloOf(jia) || typedBirth(jia, ran.birth); // 第九轮回归（v14-B2）：手填别人的生日按「你」一个人说
         const rz = zxZhu(jia, ran.shan, ran.birth, ran.event);

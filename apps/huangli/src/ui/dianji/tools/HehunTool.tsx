@@ -14,7 +14,7 @@ import { hunDownSay } from '../../../domain/calendarShare';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange } from '../Tools';
 import { DateBox } from '../../DateBox';
@@ -331,9 +331,8 @@ export default function HehunTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
       {/* 第八轮二 today#16（U9-6，z2）：第一次要载入合婚用表，点了「测算」到出结果之间结果区说一句，不空着 */}
       {busy && !res && <p className="alm-state" role="status">{tidy("正在算…第一次要载入资料，几秒就好。")}</p>}
-      {res === 'net' ? (
-        <p className="alm-state is-error" role="alert">{tidy("合婚用的资料暂时取不到，稍后再试。")}</p>
-      ) : res === 'bad' ? (
+      {!busy && <Fetching what="合婚用的资料" busy={false} net={res === 'net'} retry={run} /> /* 正在算那句上面已有 */}
+      {res === 'net' ? null : res === 'bad' ? (
         <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p>
       ) : (
         res && ran && (() => {
