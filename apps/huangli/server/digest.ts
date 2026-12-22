@@ -29,8 +29,8 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
     const yi = common(t.yi).slice(0, 3);
     const next = rows.slice(i + 1).find((r) => r.good && r.t.yi.length);
     const lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji);
-    // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列
-    const off = common(t.ji).slice(0, 2);
+    // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
+    const off = t.jiNote ? ['搬家、结婚等大事'] : common(t.ji).slice(0, 2);
     const say = yi.length
       ? `${good ? '吉利的一天，' : ''}宜${yi.join('、')}${off.length ? `；${off.join('、')}另挑日子` : ''}。`
       : `${t.yi.length ? (lead ? '' : '平常的一天，上班、出门照常。') : '上班、平常出门照常，大事先缓一缓。'}${next ? `下个吉利的日子是${md(next.d)}（${next.t.week}），宜${common(next.t.yi).slice(0, 2).join('、')}。` : ''}`;

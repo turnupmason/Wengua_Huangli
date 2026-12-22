@@ -74,9 +74,10 @@ final class WidgetCheck: XCTestCase {
     }
     func test2Small() { add(size: 0, "6-小号") }
     func test3Medium() {
-        add(size: 1, "7-中号")
+        // 整段在深色下走：桌面小组件跟不跟深色由系统的「自定」决定，选大小那页一定跟
         XCUIDevice.shared.appearance = .dark
         sleep(4)
+        add(size: 1, "7-中号")
         shot("8-桌面深色")
         XCUIDevice.shared.appearance = .light
         guard let w = hit(home, ["今日黄历", "好时辰", "离搬家"], 5) else { return XCTFail("桌面上读不到小组件") }

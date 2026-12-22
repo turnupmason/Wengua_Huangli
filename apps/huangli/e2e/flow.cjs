@@ -36,9 +36,16 @@ const teaserSeal = (page) => page.evaluate(() => {
   if (!d) return 0;
   return [...document.querySelectorAll('.alm-cell[data-date]')].filter((c) => { const [, m, dd] = c.dataset.date.split('-').map(Number); return m === +d[1] && dd === +d[2] && c.querySelector('.seal'); }).length;
 });
+// D-0038 第 2 条：免费那一天「每部书怎么说」完整打开；别的日子照旧看不到
+const onTeaserDay = (page) => page.evaluate(() => {
+  const d = document.querySelector('.alm-teaser .alm-teaser-day')?.textContent?.match(/(\d+)月(\d+)日/);
+  const on = document.querySelector('.alm-cell.on[data-date], .alm-cell[aria-pressed="true"][data-date], .alm-cell[aria-selected="true"][data-date]')?.dataset.date.split('-').map(Number);
+  return !!d && !!on && on[1] === +d[1] && on[2] === +d[2];
+});
 async function noMemberOnly(page, tag) {
   const seen = [];
-  for (const [k, sel] of Object.entries(MEMBER_ONLY)) { const n = await count(page, sel) - (k === '月历逐日等级' ? await teaserSeal(page) : 0); if (n) seen.push(`${k} ${n}`); }
+  const own = await onTeaserDay(page);
+  for (const [k, sel] of Object.entries(MEMBER_ONLY)) { if (own && k === '依据原话') continue; const n = await count(page, sel) - (k === '月历逐日等级' ? await teaserSeal(page) : 0); if (n) seen.push(`${k} ${n}`); }
   assert(!seen.length, `${tag}：免费看不到逐日等级、候选、依据原话与时辰${seen.length ? `（看到了 ${seen.join('，')}）` : ''}`);
 }
 const teaserDone = (page) => page.waitForFunction(() => { const t = document.querySelector('.alm-teaser')?.textContent ?? ''; return t && !/正在查/.test(t); });
