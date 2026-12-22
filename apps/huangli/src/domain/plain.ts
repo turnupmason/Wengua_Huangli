@@ -153,6 +153,8 @@ type Tiers = Partial<Record<EventId, string>>;
 export const goodYi = (yi: string[], tiers?: Tiers) => (tiers ? yi.filter((l) => { const id = LABEL_ID.get(l); const t = id && tiers[id]; return !t || /吉/.test(t); }) : yi);
 /** 这天按选日子合看不宜的日常小事（理发、洗澡、看病、考试；第六轮回归 A-03、H-03：只有这几件这天都不忌，才说「日常小事照常」）。 */
 const SMALL: [EventId, string][] = [['titou', '理发'], ['muyu', '洗澡'], ['qiuyi', '看病'], ['kaoshi', '考试']];
+/** 改不了日子的（同 calendarShare.goAnyway）：总评不说它们「不宜」，要提就写「照常去」（D-0039）；宜忌栏书上原词照列。 */
+const GO = new Set<EventId>(['qiuyi', 'kaoshi', 'chuxing']);
 export const smallBad = (tiers?: Tiers) => (tiers ? SMALL.filter(([id]) => /凶/.test(tiers[id] ?? '')).map(([, l]) => l) : []);
 /**
  * night：这几件这天按选日子是「这件事的时段里没有能用的时辰」（交节当天白天在交节前，常看的 none；第七轮 J3、D-0023 第 2 点）——不说「照常」。
@@ -203,23 +205,24 @@ export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id])
 /** 不是吉日、只宜几件的日子（leafSummary 那一句）：不用绿色，也不当「吉利的一天」。 */
 export const PLAIN_DAY = /别的大事另挑日子|不算吉日/;
 /** 总评点名不宜的小事里书上没单列的（显示名）：忌栏一并列出，和总评同一份（第十一轮 r27-7：总评说洗澡、考试不宜，忌栏没有）。 */
-export const smallMissing = (ji: string[], tiers?: Tiers): string[] => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '')).map(([id]) => EVENT_LIST.find((e) => e.id === id)!.label).filter((l) => !ji.includes(l));
+export const smallMissing = (ji: string[], tiers?: Tiers): string[] => SMALL.filter(([id]) => !GO.has(id) && /凶/.test(tiers?.[id] ?? '')).map(([id]) => EVENT_LIST.find((e) => e.id === id)!.label).filter((l) => !ji.includes(l));
 /** 「日常小事照常」那半句：按这天各件小事的实际等级说哪件照常、哪件不宜（第六轮回归 A-03：月忌等日子四件全不忌的很少，不能一律说照常）。 */
 export const smallSay = (tiers?: Tiers, o: SmallOpt = {}): string => {
-  const own = SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') && !!o.own?.ids.includes(id));
+  const own = SMALL.filter(([id]) => !GO.has(id) && /凶/.test(tiers?.[id] ?? '') && !!o.own?.ids.includes(id));
   if (!own.length) return smallSay0(tiers, o);
   // 第九轮 D1：按出生年已说不宜的，不再进「白天没有能用的时辰」（1/5「理发、洗澡按你的出生年不宜；理发、洗澡、考试白天没有…」说两遍）
   const rest = smallSay0(Object.fromEntries(Object.entries(tiers ?? {}).filter(([id]) => !own.some(([x]) => x === id))) as Tiers, { ...o, own: undefined, night: o.night?.filter((id) => !own.some(([x]) => x === id)) });
-  const tail = own.some(([id]) => id === 'qiuyi') && !/真有病/.test(rest) ? '；真有病照常看医生' : '';
-  return [`${own.map(([, l]) => l).join('、')}按${o.own!.who}的出生年不宜`, rest === '小事、日常出门照常' ? '' : rest].filter(Boolean).join('；') + tail;
+  return [`${own.map(([, l]) => l).join('、')}按${o.own!.who}的出生年不宜`, rest.replace(/^小事、日常出门照常(（[^）]*）)?；?/, '')].filter(Boolean).join('；');
 };
 const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
-  const bad = SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? ''));
-  const night = SMALL.filter(([id]) => !bad.some(([b]) => b === id) && !!o.night?.includes(id));
-  const ok = SMALL.filter(([id]) => tiers?.[id] && !bad.some(([b]) => b === id) && !night.some(([n]) => n === id));
+  const all = smallBad(tiers).length === SMALL.length;
+  const gone = SMALL.filter(([id]) => GO.has(id) && /凶/.test(tiers?.[id] ?? ''));
+  const bad = SMALL.filter(([id]) => (all || !GO.has(id)) && /凶/.test(tiers?.[id] ?? ''));
+  const night = SMALL.filter(([id]) => ![...bad, ...gone].some(([b]) => b === id) && !!o.night?.includes(id));
+  const ok = SMALL.filter(([id]) => tiers?.[id] && ![...bad, ...gone, ...night].some(([b]) => b === id));
   const L = (xs: [EventId, string][]) => xs.map(([, l]) => l).join('、');
   const nightSay = night.length ? `${L(night)}白天没有能用的时辰${(o.jieTail ?? '').replace('这几件', night.length > 1 ? '这几件' : '它')}` : '';
-  const tail = [...bad, ...night].some(([id]) => id === 'qiuyi') ? '；真有病照常看医生' : bad.length || night.length ? '，不急的改天' : '';
+  const tail = (night.some(([id]) => id === 'qiuyi') ? '；真有病照常看医生' : bad.length || night.length ? '，不急的改天' : '') + (gone.length ? `；${L(gone)}照常去` : '');
   // 第十轮回归 iOS（iPhone 17 冬至 12/22 宜第一行掉出首屏 9px）：四件全不宜时一句说完，只点明不是因为月忌
   // 第八轮 D7（k12、k16、z8）：「另有原因」说出是什么——逢别的神煞就点名
   // 第八轮三 today#6：没有别的神煞可点名时，按这几件各自书上点名的凶日说（「看病逢「天吏」凶日，老书说不宜」）；书上没点名的说「另有老书说这天不宜」
@@ -248,7 +251,7 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
     const eo = ex(ok);
     const kb = bad.filter(([id]) => !YUEJI_SMALL.has(id));
     // 第十轮回归（真 Safari 首屏）：一句说短——照常的说照常，不宜的说「另有原因」（不是月忌），考试照月忌说不宜
-    if (!eb.length && !ex(night).length) return ['理发、洗澡、看病这类小事月忌不管，照常', nightSay, kb.length ? `${L(kb)}这天不宜` : ''].filter(Boolean).join('；') + tail;
+    if (!eb.length && !ex(night).length) return [`理发、洗澡${gone.some(([id]) => id === 'qiuyi') ? '' : '、看病'}这类小事月忌不管，照常`, nightSay, kb.length ? `${L(kb)}这天不宜` : ''].filter(Boolean).join('；') + tail;
     return [
       eo.length ? `${L(eo)}照常` : '',
       eb.length ? `${badSay(eb)}（不是月忌）` : '',
@@ -256,7 +259,7 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
       kb.length ? `${L(kb)}${eb.length ? '也' : '这天'}不宜` : '',
     ].filter(Boolean).join('；') + tail;
   }
-  if (!bad.length && !night.length) return `小事、日常出门照常${o.okTail ?? ''}`;
+  if (!bad.length && !night.length) return `小事、日常出门照常${o.okTail ?? ''}${tail}`;
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
   // 第九轮 D3（k10-T1、x12-T4）：说出是哪条（D-0036 第 11 条），不光说「小事也都不宜」
   if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${feng(named(bad))}` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `理发、洗澡这类小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; } // 第十一轮：首屏说「适合剪指甲」的日子，不能又写成什么小事都不行
@@ -269,7 +272,7 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
 const FIT: [EventId, string][] = [...SMALL, ['caiyi', '做衣服'], ['xiezhen', '拍照'], ['diaoyu', '钓鱼'], ['chuchong', '除虫']];
 /** 前面已说「上班、平常出门照常」的，后面只接小事里不一样的。 */
 const smallTail = (tiers?: Tiers, o: SmallOpt = {}) => { const s = smallSay(tiers, o); return !s || s.startsWith('小事、日常出门照常') ? '' : `；${s}`; };
-const goOn = (s: string) => (/照常(?!看)/.test(s) ? s : `上班、平常出门照常；${s}`);
+const goOn = (s: string) => (/照常(?!看|去)/.test(s) ? s : `上班、平常出门照常；${s}`);
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
 const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
   const b = smallOff(tiers, o);
@@ -317,7 +320,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const big = ok.length ? `大事多半不宜，不过${bigList(ok)}这天还能办` : flat ? '大事最好另挑日子' : '大事别专门挑';
     // 第十轮复测 p28-1：先说这天适合什么（没有就说上班出门照常），再说不宜；已说适合的几件后面不再说「照常」
     const fit = tiers ? FIT.filter(([id]) => /吉/.test(tiers[id] ?? '') && !o.night?.includes(id)).slice(0, 2) : [];
-    const small2 = fit.length ? smallSay(Object.fromEntries(Object.entries(tiers!).filter(([id]) => !fit.some(([x]) => x === id))) as Tiers, { ...o, yueji: wang === '月忌', yang: wang === '杨公忌', why: others }).replace(/^理发、洗澡、看病这类小事月忌不管，照常(；|$)/, '') : small;
+    const small2 = fit.length ? smallSay(Object.fromEntries(Object.entries(tiers!).filter(([id]) => !fit.some(([x]) => x === id))) as Tiers, { ...o, yueji: wang === '月忌', yang: wang === '杨公忌', why: others }).replace(/^理发、洗澡(、看病)?这类小事月忌不管，照常(；|$)/, '') : small;
     return { text: `总的来说：${day}${fit.length ? `适合${fit.map(([, l]) => l).join('、')}；` : ''}上班、平常出门照常${o.okTail && small2.startsWith('小事、日常出门照常') ? o.okTail : ''}；${big}${why()}${!small2 || small2.startsWith('小事、日常出门照常') ? '' : `；${small2}`}。`, good: false };
   }
   // 第九轮 D8（k21-B1，F22 C）：冲到主事的人那天，总评先说「冲你，没有特别宜你办的事」，不再「不算吉日，但宜上任入职」「吉利的一天，宜满月酒」
@@ -326,13 +329,13 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   if (huang && yi.length && ji.some((x) => /破日/.test(x))) return { text: `总的来说：${day}逢破日，大事不宜；只宜${top(yi)}；上班、平常出门照常。`, good: false };
   // 第六轮 H-29、A-20：黄道日只宜一两件、忌一大串，不说「吉利的一天」
   if (huang && yi.length && fewYi(yi, ji)) {
-    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
-    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；真有病照常看医生' : ''}` : ''}。`, good: false };
+    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!) && !GO.has(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
+    return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌` : ''}。`, good: false };
   }
   // 第七轮 J4：吉利的一天里理发、洗澡、看病、考试有不宜的（如 2027 年春节），跟一句，不和常看的「凶」打架；等级不改
   if (huang && yi.length) {
-    const off = smallOff(tiers, o);
-    return { text: `总的来说：吉利的一天，宜${top(yi)}${off.length ? `；${off.join('、')}这天不宜${off.includes('看病') ? '；真有病照常看医生' : ''}` : ''}。`, good: true };
+    const off = smallOff(tiers, o), go = off.filter((x) => /看病|考试/.test(x)), no = off.filter((x) => !go.includes(x));
+    return { text: `总的来说：吉利的一天，宜${top(yi)}${no.length ? `；${no.join('、')}这天不宜` : ''}${go.length ? `；${go.join('、')}照常去` : ''}。`, good: true };
   }
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
@@ -340,8 +343,8 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   if (yi.length) return { text: `总的来说：宜${top(yi)}；上班、出门照常，别的大事另挑日子。` /* 第十轮复测 p03-5 */, good: true };
   // 2026-12-16：只有吉的进宜栏，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
   if (huang && fewYi(yi, ji)) {
-    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
-    return { text: `总的来说：${day}上班、平常出门照常；虽是黄道日，但没有特别宜办的大事${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；真有病照常看医生' : ''}` : ''}${smallTail(tiers, o)}。`, good: false };
+    const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!) && !GO.has(LABEL_ID.get(x)!) && !/^理发|^洗头/.test(x) /* 后半句会说 */).slice(0, 3).map(showLabel);
+    return { text: `总的来说：${day}上班、平常出门照常；虽是黄道日，但没有特别宜办的大事${bad.length ? `；${bad.join('、')}这些都忌` : ''}${smallTail(tiers, o)}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」

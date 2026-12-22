@@ -858,7 +858,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big }: { goTop: (day: st
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
             {z && <div><dt>出远门</dt><dd>{tidy(farSay().split(/(非走不可的|[子丑寅卯辰巳午未申酉戌亥]{2,4}时)/) /* 第十轮 p27-7、复审 g1-22：「寅卯时」「非走不可的」不拆成两行 */.map((x, k) => (k % 2 ? <span key={k} className="alm-nw">{x}</span> : x)))}</dd></div>}
           </dl>
-          {isToday && clock.h >= 19 && date < MAX_DAY && <p className="zl-local">{tidy('今晚 23 点起算明天的子时，')}<button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button></p>/* 第十轮复测 p39-N2：晚上 9 点看子时写着「已过」，以为说的是今晚 */}
+          {isToday && clock.h >= 19 && date < MAX_DAY && <p className="zl-local">{tidy('时辰盘从今晚 23 点起算明天的子时（小六壬照《鳌头通书》，过了 0 点才算明天），')}<button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button></p>/* 第十轮复测 p39-N2：晚上 9 点看子时写着「已过」，以为说的是今晚 */}
           {/* 第十轮 p02-5：盘上十二格已标好坏，字里只留「最好」的，其余收起，免得一样的钟点念两遍 */}
           {(bad.length > 0 || offNow.length > 0 || preJie.length > 0 || (best.length > 0 && ok.length > 0)) && (
             <details className="zl-rest">

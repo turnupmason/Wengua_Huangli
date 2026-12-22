@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { chosenZone, eventWhere, setEventWhere, type EventId } from '../src/domain/almanacShared';
-import { smallBad, smallMissing } from '../src/domain/plain';
+import { leafSummary, smallBad, smallMissing } from '../src/domain/plain';
 import { dayTip } from '../src/domain/dayTip';
 import { todayLead } from '../src/domain/todayLead';
 import { fetchOften } from '../src/services/api';
@@ -34,19 +34,20 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const page = (date: string, onDate = () => {}) => render(<TodayView date={date} onDate={onDate} onPick={() => {}} member />);
 
 describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
-  const NAME: Record<string, string> = { 理发: '理发剃头', 洗澡: '洗头沐浴', 看病: '求医', 考试: '考试面试' };
-  it('逐天 60 天：理发、洗澡、看病、考试判不宜的，补进忌栏，书上已列的不重复', () => {
+  const NAME: Record<string, string> = { 理发: '理发剃头', 洗澡: '洗头沐浴' };
+  it('逐天 60 天：理发、洗澡判不宜的，补进忌栏；看病、考试日子改不了，不补、也不说不宜，书上已列的不重复', () => {
     for (let i = 0; i < 60; i++) {
       const f = leafAnswer(add(TODAY, i));
       const add2 = smallMissing(f.ji, f.tiers);
-      for (const x of smallBad(f.tiers)) expect([...f.ji, ...add2].some((j) => j.startsWith(NAME[x].slice(0, 2))), `${f.date} ${x}`).toBe(true);
-      expect(add2.filter((x) => f.ji.includes(x)), f.date).toEqual([]);
+      for (const x of smallBad(f.tiers).filter((y) => NAME[y])) expect([...f.ji, ...add2].some((j) => j.startsWith(NAME[x].slice(0, 2))), `${f.date} ${x}`).toBe(true);
+      expect(add2.filter((x) => f.ji.includes(x) || /^(求医|考试)/.test(x)), f.date).toEqual([]);
+      for (const day of ['今天', '这天'] as const) expect(leafSummary(f.huangHei, f.yi, f.ji, day, f.tiers, [], { smallWhy: f.smallWhy }).text, f.date).not.toMatch(/(看病|考试|求医|出行)[^；。]*(不宜|都忌)/);
     }
   });
-  it('2027-01-23 照原步骤：一句话说洗澡、考试不宜，忌栏头两件就是；诸事不宜的 12-22，忌栏也说理发、洗澡', async () => {
+  it('2027-01-23 照原步骤：一句话说洗澡不宜，忌栏头一件就是；考试照常去；诸事不宜的 12-22，忌栏也说理发、洗澡', async () => {
     const r = render(<AlmanacLeaf date="2027-01-23" brief member />);
-    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/洗澡、考试这天不宜/), { timeout: 8000 });
-    expect([...r.container.querySelectorAll('.is-ji li')].slice(0, 2).map((x) => x.textContent)).toEqual([expect.stringMatching(/^洗头沐浴/), expect.stringMatching(/^考试面试/)]);
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/洗澡这天不宜；考试照常去/), { timeout: 8000 });
+    expect([...r.container.querySelectorAll('.is-ji li')].slice(0, 1).map((x) => x.textContent)).toEqual([expect.stringMatching(/^洗头沐浴/)]);
     cleanup();
     const b = render(<AlmanacLeaf date={TODAY} brief member />);
     await waitFor(() => expect(b.container.querySelector('.leaf-ji-lead')?.textContent).toMatch(/大事都不宜，理发、洗澡也改天。/), { timeout: 8000 });
@@ -208,7 +209,7 @@ describe('出门先朝哪边、出门是「平」怎么说', () => {
     for (const f of ['TodayView', 'DayDetail']) {
       const src = (await import('node:fs')).readFileSync(`src/ui/${f}.tsx`, 'utf8');
       expect(src).not.toMatch(/domain\/chuxing'/); // 带历法库，不进首屏
-      expect(src).toMatch(/先朝\$?\{(f\.)?step\.to\}/);
+      expect(src).toMatch(/朝\$?\{(f\.)?step\.to\}/);
     }
   });
 });

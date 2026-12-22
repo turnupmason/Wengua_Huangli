@@ -94,14 +94,14 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const f = leafOf(d);
       if (!f.ji.includes('月忌日')) continue;
       const s = leafSummary(f.huangHei, f.yi, f.ji, '这天', f.tiers).text;
-      const bad = ['titou', 'muyu', 'qiuyi'].filter((e) => /凶/.test(f.tiers?.[e as EventId] ?? ''));
+      const bad = ['titou', 'muyu'] /* 看病、考试改不了日子，写照常去（D-0039） */.filter((e) => /凶/.test(f.tiers?.[e as EventId] ?? ''));
       // 第九轮 D3（x20-T2、ios17pm-2）：前半句改「大事逢月忌别办」，小事不宜直说因为什么（不再括号「不是月忌」）
       if (/古书说宜/.test(s) || !/大事[^；]*月忌/.test(s) || (bad.length && !/不是月忌|大事小事都别|小事因为|小事也都不宜|逢「|老书说/.test(s)) ||/(洗澡|看病)[^；]*这天也不宜/.test(s)) off.push(`${d} ${s}`);
     }
     expect(off).toEqual([]);
   });
   it('smallSay 月忌：月忌不管的三件分开说；考试照月忌说不宜', () => {
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡、看病另有老书说这天不宜（不是月忌）；考试也不宜；真有病照常看医生') // 第八轮 D7；第八轮三 today#6：没点名凶日时的说法;
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '大凶', kaoshi: '凶' }, { yueji: true })).toBe('理发照常；洗澡另有老书说这天不宜（不是月忌），不急的改天；看病、考试照常去') // 第八轮 D7；第八轮三 today#6：没点名凶日时的说法;
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说大事逢月忌
     expect(smallSay({ titou: '平', muyu: '次吉', qiuyi: '平', kaoshi: '平' }, { yueji: true })).toBe('理发、洗澡、看病这类小事月忌不管，照常');
   });
@@ -228,7 +228,8 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
       const tag = leafTags(f)[0];
       if (tag.good === true && /吉利/.test(tag.text) && !s.good) off.push(`${d} ${tag.text} ${s.text}`);
       const bad = [['titou', '理发'], ['muyu', '洗澡'], ['qiuyi', '看病'], ['kaoshi', '考试']].filter(([e]) => /凶/.test(f.tiers?.[e as EventId] ?? '')).map(([, l]) => l);
-      if (s.text.startsWith('总的来说：吉利的一天') && bad.length && !s.text.includes(`${bad.join('、')}这天不宜`)) off.push(`${d} ${s.text}`);
+      const [no, go] = [bad.filter((x) => !/看病|考试/.test(x)), bad.filter((x) => /看病|考试/.test(x))]; // 第十一轮 D-0039：看病、考试写照常去
+      if (s.text.startsWith('总的来说：吉利的一天') && ((no.length && !s.text.includes(`${no.join('、')}这天不宜`)) || (go.length && !s.text.includes(`${go.join('、')}照常去`)))) off.push(`${d} ${s.text}`);
     }
     expect(off).toEqual([]);
   });
@@ -432,7 +433,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(bare(share.split('\n')[1].replace(/^春节：[^。]*。/, ''))).toBe(bare(sum.replace(/按你的出生年/g, '按我的出生年'))); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
+      expect(bare(share.split('\n')[1].replace(/^春节：[^。]*。/, ''))).toBe(bare(sum.replace(/按你的出生年/g, '按我的出生年').replace(/看病|求医/.test(sum) ? '' : '；真有病照常看医生', ''))); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();

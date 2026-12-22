@@ -90,7 +90,7 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
     const own = smallOwn({ titou: '平', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, '阿凯');
     expect(own).toEqual({ ids: ['titou'], who: '阿凯' });
     const t = smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true, own });
-    expect(t).toBe('理发按阿凯的出生年不宜；洗澡、看病另有老书说这天不宜（不是月忌）；考试也不宜；真有病照常看医生'); // 第八轮三 today#6
+    expect(t).toBe('理发按阿凯的出生年不宜；洗澡另有老书说这天不宜（不是月忌），不急的改天；看病、考试照常去'); // 第八轮三 today#6
   });
   it('没有按人另算的照旧', () => {
     expect(smallOwn({ titou: '凶' }, { titou: '凶' }, '阿凯')).toBeUndefined();
