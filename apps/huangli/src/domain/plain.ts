@@ -255,7 +255,7 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   if (!bad.length && !night.length) return `小事、日常出门照常${o.okTail ?? ''}`;
   // 四件全不宜时一句说完（H-01：免费＋16e＋冬至那一屏总评多一行就把宜栏挤出首屏）
   // 第九轮 D3（k10-T1、x12-T4）：说出是哪条（D-0036 第 11 条），不光说「小事也都不宜」
-  if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${feng(named(bad))}` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; }
+  if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${feng(named(bad))}` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `理发、洗澡这类小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; } // 第十一轮：首屏说「适合剪指甲」的日子，不能又写成什么小事都不行
   // 第八轮 D7（z15）：杨公忌本身只管大事，小事不宜是别的古书这天另说的（所以两次杨公忌小事说法会不同）
   // 第九轮 S4（v11-T4，修4 顺带）：别的小事都不宜时，不单留一句「洗澡照常」
   return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常${o.okTail ?? ''}` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天${ok.length ? '' : '也'}不宜`) : ''].filter(Boolean).join('；') + tail;
@@ -307,7 +307,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const why = (extra = '') => { const t = [mark && `逢${mark}`, extra].filter(Boolean).join('；'); return t ? `（${t}）` : ''; };
     if (!ok.length && !flat && !o.own && smallBad(tiers).length === SMALL.length) {
       // 大事小事都不宜：一句说完；小事另有原因的（不是同一个破日）带在括号里
-      const extra = others ? '' : small.replace(/；真有病照常看医生$/, '').replace(/^小事也都不宜（(.*)）$/, '$1').replace(/^小事因为(.*)也不宜$/, '另逢$1').replace(/^小事(?=逢)/, '另').replace(/^小事也不宜（(.*)）$/, '$1').replace(/^小事也都不宜$/, '');
+      const extra = others ? '' : small.replace(/；真有病照常看医生$/, '').replace(/^理发、洗澡这类小事也都不宜（(.*)）$/, '$1').replace(/^小事因为(.*)也不宜$/, '另逢$1').replace(/^小事(?=逢)/, '另').replace(/^小事也不宜（(.*)）$/, '$1').replace(/^理发、洗澡这类小事也都不宜$/, '');
       return { text: `总的来说：${day}上班、平常出门照常；大事小事都别专门挑${why(extra)}；真有病照常看医生。`, good: false };
     }
     const big = ok.length ? `大事多半不宜，不过${bigList(ok)}这天还能办` : flat ? '大事最好另挑日子' : '大事别专门挑';

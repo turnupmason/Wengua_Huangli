@@ -56,7 +56,7 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
     await waitFor(() => expect(hair.textContent).toBe('理发27日次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
-    expect(hair.getAttribute('aria-description')).toContain('合看是大凶');
+    expect(hair.getAttribute('aria-description')).toContain('合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
   });

@@ -28,7 +28,7 @@ export function lightOf(yi: string[], date: string): string[] {
 }
 
 /** yi：页面上的宜栏（按我家合看过的）；fest：前面已先说了节俗，不再另说适合什么。 */
-export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'jianchu' | 'ji' | 'xiao'>, yi: string[], day: string, tiers: AlmanacLeafData['tiers'], o: Pick<SmallOpt, 'me' | 'night'> & { fest?: boolean } = {}): string | null {
+export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 'xiao'> & { jianchu?: string }, yi: string[], day: string, tiers: AlmanacLeafData['tiers'], o: Pick<SmallOpt, 'me' | 'night'> & { fest?: boolean } = {}): string | null {
   if (!tiers) return null;
   const wang = laoJi(f.ji);
   const bad = !!wang || f.ji.includes('诸事不宜') || (!yi.length && bigBad(f.ji));
@@ -44,6 +44,6 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'jianch
   const off = smallOff(tiers, { night: o.night }).filter((x) => x === '理发' || x === '洗澡');
   // 书里当天点名的一件小事，和「明天」那行、小组件、提醒同一件（dayTip.ts）
   const tip = dayTip({ ...f, tiers });
-  const parts = [o.fest ? '' : light.length ? `适合${light.join('、')}` : tip.q ? `${tip.t}：${tip.s}` : `是${f.jianchu}日，适合${DAY_SAY[f.jianchu] ?? '照常过'}`, big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
+  const parts = [o.fest ? '' : light.length ? `适合${light.join('、')}` : tip.q ? `${tip.t}：${tip.s}` : DAY_SAY[f.jianchu ?? ''] ? `是${f.jianchu}日，适合${DAY_SAY[f.jianchu!]}` : '', big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
   return `${o.fest ? '' : day}${parts.join('；')}。`;
 }

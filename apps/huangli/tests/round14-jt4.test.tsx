@@ -60,6 +60,8 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {})
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 理发、洗澡、看病、考试那半句：「大事别办；」或「古书说大事都不宜；」之后到句号。 */
 // 第十轮 p01-7：先说能照做的「大事别专门挑…上班、平常出门照常（逢月忌）」，小事那半句在分号后
+/** 第十一轮：没大事的日子分享开头先说「今天适合……。」（和首屏同一句），后面仍是页面总评那一句；比后面这句。 */
+const bare = (t: string) => t.replace(/^(今天|这天)[^。；]*适合[^。；]*。/, '').replace(/^这天(适合[^；]*；)?/, '');
 const smallOf = (t: string) => /(?:大事别专门挑|大事最好另挑日子|大事小事都别专门挑)(?:（[^）]*）)?；([^。]*)。/.exec(t)?.[1] ?? ''; // 第九轮 D3：月忌那天改「大事逢月忌别办；…」
 /** 分享：点「复制文字」，拿复制出去的文字。 */
 async function shareOf(r: { container: HTMLElement }) {
@@ -235,7 +237,8 @@ describe('J4：春节 2027-02-06 标签、总评、常看同一口径', () => {
       const r = await today('2027-02-06', { jia });
       const sum = fullSum(r);
       const tag = T(r, '.leaf-tags');
-      expect(r.container.querySelector('.today-hero')!.innerHTML).toMatch(/理发[^"]*合看是大凶/); // 第十轮 p28-1：四件都不宜时格子写最近能挑的日子，这天的等级读屏标签里照说
+      expect(r.container.querySelector('.today-hero')!.innerHTML).toMatch(/理发[^"]*合看是不宜/); // 第十一轮 r02-5：小事不写「凶」
+      // 第十轮 p28-1：四件都不宜时格子写最近能挑的日子，这天的等级读屏标签里照说
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       if (/吉利/.test(tag)) expect(sum).toContain('吉利的一天');
       else expect(sum).not.toContain('吉利的一天');
@@ -429,7 +432,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/^吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/按你的出生年/g, '按我的出生年')); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
+      expect(bare(share.split('\n')[1].replace(/^春节：[^。]*。/, ''))).toBe(bare(sum.replace(/按你的出生年/g, '按我的出生年'))); // 第九轮 S4（x18-B2）：分享里是分享人口吻 // fix16 A13：分享也带节日第一句
       if (!/^吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
       expect(sum).toMatch(/理发[^。]*(不宜|都忌)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
       r.unmount();
@@ -445,12 +448,12 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
       const tiers: string[] = [];
       for (const jia of [J1, J2]) {
         const r = await today(d, { jia });
-        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
+        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         tiers.push(chip);
         const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(fullSum(r))![1];
         if (/凶/.test(chip)) expect(sum).not.toMatch(/理发[^；。]*照常/);
         const share = await shareOf(r);
-        expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(按|冲|宜)你/g, '$1我')); // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮：分享人口吻「按我的出生年」
+        expect(bare(share.split('\n')[1].replace(/^春节：[^。]*。/, ''))).toBe(bare(sum.replace(/(按|冲|宜)你/g, '$1我'))); // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮：分享人口吻「按我的出生年」
         expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
@@ -459,7 +462,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         p.unmount();
       }
       expect(tiers[1]).toBe(tiers[0]);
-      if (d === '2026-12-13') expect(tiers[0]).toMatch(/凶/); // 12/13 辛酉日冲属兔的本人
+      if (d === '2026-12-13') expect(tiers[0]).toMatch(/凶|不宜/); // 12/13 辛酉日冲属兔的本人
     }, 90000);
   }
   // 丈夫 1987 属兔：12/13（辛酉）冲丈夫，12/12（庚申，冲虎）谁也不冲
@@ -471,7 +474,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
       for (const d of ['2026-12-13', '2026-12-12']) {
         const hit = d === '2026-12-13';
         const r = await today(d, { jia });
-        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
+        const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶|不宜)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         expect(chip).toBe(leafOf(d).tiers!.titou);
         if (hit) expect(T(r, '.today-often-tip')).toContain(`上面按一般人算；${who}去办的，点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
         else expect(T(r, '.today-often-tip')).not.toContain('上面按一般人算');
@@ -493,12 +496,12 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       const r = await today('2026-12-14', { jia, free });
       const sum = /^(?:[^。：]{1,4}：[^。]*。)?([^]*?。)/.exec(fullSum(r))![1];
       const share = await shareOf(r);
-      expect(share.split('\n')[1].replace(/^春节：[^。]*。/, '')).toBe(sum.replace(/(冲|宜|按)你/g, '$1我').replace(/看病|求医/.test(sum) ? '' : '；真有病照常看医生', '')); // 第十轮 p33-11：没点名看病的，分享不接「真有病照常看医生」 // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮 D8（F22 C）：分享人口吻「冲我，没有特别宜我办的事」
+      expect(bare(share.split('\n')[1].replace(/^春节：[^。]*。/, ''))).toBe(bare(sum.replace(/(冲|宜|按)你/g, '$1我').replace(/看病|求医/.test(sum) ? '' : '；真有病照常看医生', ''))); // 第十轮 p33-11：没点名看病的，分享不接「真有病照常看医生」 // 第九轮 S4（x18-B2）、D8：分享里是分享人口吻 // fix16 A13：分享也带节日第一句；第九轮 D8（F22 C）：分享人口吻「冲我，没有特别宜我办的事」
       if (/(今天|这天)(正)?冲你/.test(T(r, '.leaf-sum') + T(r, '.leaf-chong-top'))) /* 第十一轮：一个人的在总评那句说 */ expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.getAttribute('aria-description') ?? '');
       expect(btns.length).toBeGreaterThan(3);
-      expect(btns.filter((t) => !/合看是(上吉|次吉|平|凶|大凶)/.test(t))).toEqual([]);
+      expect(btns.filter((t) => !/合看是(上吉|次吉|平|凶|大凶|不宜)/.test(t))).toEqual([]);
       r.unmount();
     }, 30000);
   }

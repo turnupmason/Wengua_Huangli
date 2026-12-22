@@ -4,15 +4,16 @@
 import { PickedDays } from './PickedDays';
 import { lastEvent, usePicked } from '../services/picked';
 import { useLine } from '../services/homeLine';
-import { commonYi, isJiDay, titleOf } from '../domain/digest';
+import { commonYi, titleOf } from '../domain/digest';
 import { lightOf } from '../domain/todayLead';
 import { digest } from '../services/digest';
+import { plainTip } from '../domain/dayTip';
 import { swipe } from './swipe';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
+import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { bestHours, farAvoid, farHour, farRowSay, isDayHour, isNightHour, jieClock, jieSpan, jieTag, runLabel } from '../domain/hourSay';
 import { shareBase } from '../domain/calendarShare';
@@ -195,14 +196,14 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
             if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
             const gd = allOff && !early(id) ? goodDay(id) : undefined;
             if (allOff && !early(id)) return (
-              <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
+              <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}按这件事合看是${tierWord(t!.tier, id)}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
                 {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? <><span className="alm-nw">{shortDay(gd.d, date)}</span><wbr /><span className="alm-nw">{gd.t}</span></> : gd === null ? '半年内没有' : failed || soon.failed ? '看别天' : '…'}</b>
               </button>
             );
             return (
-              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${t.tier}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
+              <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${tierWord(t.tier, id)}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
                 {/* 第九轮 D1（ios17-1）：白天没有能用时辰的不单标「平」「次吉」（下面一句又说没时辰，读着打架），标「无时辰」 */}
-                {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : t && (t.none && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) ? 'is-yi' : ''}>{tidy(t.tier)}</b>)}
+                {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : t && (t.none && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) ? 'is-yi' : ''}>{tidy(tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
               </button>
             );
           })}
@@ -930,7 +931,9 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : today;
   const soon = useSoon(start, go && on ? [on] : [], 0).at;
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
-  const moon = useRemote(go ? `moon:${today}` : null, digest).data?.find((x) => x.d > tm && /(初一|十五)$/.test(x.l));
+  const days = useRemote(go ? `moon:${today}` : null, digest).data;
+  const moon = days?.find((x) => x.d > tm && /(初一|十五)$/.test(x.l));
+  const hours = days?.find((x) => x.d === tm)?.h;
   const say = useMemo(() => {
     if (!f) return '';
     const me = chongFamily(jia, f.chongGanzhi, today, f.ganzhi).find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name;
@@ -938,11 +941,11 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
     const s = todayShare(f, undefined, expecting(jia, tm) ? '在' : undefined);
     const light = lightOf(f.yi, tm);
     const big = commonYi(s.yi).filter((x) => !/^(祭祀|祭扫|扫墓|破土|安葬|上坟|买房|祈福)/.test(x));
-    const t = me ? `冲${me}，大事另挑日子` : light.length ? `适合${light.join('、')}` : big.length || isJiDay(s) ? titleOf({ ...s, yi: big }, f.festival) : /大事|不宜/.test(titleOf(s)) ? '大事缓一缓，上班上课照常' : '平平常常，上班上课照常';
+    const t = me ? `冲${me}，大事另挑日子` : light.length ? `适合${light.join('、')}` : titleOf({ ...s, yi: big, tip: s.tip.q ? s.tip : plainTip(tm, f.chongGanzhi, hours) /* 明天的好时辰，和小组件、提醒同一句 */ }, f.festival);
     // 初一、十五、神诞先写（p20-N3）
     const notes = [f.festival || f.jieqi, /(初一|十五)$/.exec(f.lunarLabel)?.[1], shen[0]].filter((x): x is string => !!x && x !== t);
     return `${notes.length ? `（${notes.slice(0, 2).join('，')}）` : ''}：${t}`;
-  }, [f, jia, shen, today, tm]);
+  }, [f, jia, shen, today, tm, hours]);
   const s = on ? soon(on) : undefined;
   return (
     <div className="leaf-ahead">

@@ -165,3 +165,21 @@ describe('手势和「去填」', () => {
     expect(on.size).toBe(0);
   }, 15_000);
 });
+describe('首屏那句和分享同一句', () => {
+  it('60 天：没大事可办的日子，分享开头就是首屏「今天适合……」；节日、冲家里人的日子不加', async () => {
+    const { leafAnswer } = await import('../server/almanac');
+    const { todayShare } = await import('../src/domain/todayShare');
+    const { todayLead } = await import('../src/domain/todayLead');
+    let n = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
+      const f = leafAnswer(d);
+      const page = todayLead(f, f.yi, '今天', f.tiers);
+      const s = todayShare(f, undefined, undefined, false, undefined, { clock: { day: d, h: 9 } }).summary;
+      if (!page || !/^今天[^；]*适合/.test(page) || /^[^，。]{2,5}：/.test(s)) continue;
+      n++;
+      expect([d, s.split('。')[0]]).toEqual([d, page.split('；')[0]]);
+    }
+    expect(n).toBeGreaterThan(15);
+  });
+});
