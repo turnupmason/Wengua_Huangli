@@ -353,7 +353,7 @@ export default function QimingTool() {
                 <p className="qm-tags"><Tag tone="ji">笔画吉</Tag>{byZi.length > 0 && <Tag tone="ji">{`字带${byZi.join('、')}`}</Tag>}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</p>
                 <p className="dj-share">
                   {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」也和上面的按钮一样换成开通（原来能绕过次数看任意名字） */}
-                  {trial?.spent ? <button type="button" onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => openName(p.show)}>看这个名字</button>}
+                  {trial?.spent ? <button type="button" style={{ gridColumn: '1 / -1' }} onClick={() => openAccount('join')}>开通会员看这个名字</button> : <button type="button" disabled={busy || stale} onClick={() => openName(p.show)}>看这个名字</button>}
                   <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial))}>{isFav(name) ? '已收藏' : '收藏'}</button>
                 </p>
               </li>

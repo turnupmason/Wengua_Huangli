@@ -124,7 +124,7 @@ export default function GuanshaTool() {
               say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论，和健康无关。` : '不用特别做什么，照常带孩子就好。')}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ...(hits.length ? [['犯到的关', <>{hits.map((r) => short((r.a?.hit ? r.a : r.q)!.label)).join('、')}<small>{tidy('下面逐个说是什么意思')}</small></>] as [string, ReactNode]] : []),
+                ...(hits.length ? [['犯到的关', <>{`${hits.length} 个`}<small>{tidy('名字听着吓人，意思都是小时候多照看；下面逐个说')}</small></>] as [string, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />

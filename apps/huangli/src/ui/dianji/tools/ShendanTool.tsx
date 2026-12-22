@@ -229,12 +229,12 @@ export default function ShendanTool() {
               res.hits.length ? (
                 <>
                   <Answer
-                    head={res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
+                    head={/财神/.test(res.q) ? `${res.q}：正月初五接财神` /* 第十轮 p20-6：大家问的多是这一天 */ : res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
                     say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${res.hits.some((h) => h.next) ? `（农历 ${res.y} 年已过的，给的是下一年的日子）` : ''}。`)}
-                    rows={res.hits.slice(0, 5).map((h) => [
+                    rows={(/财神/.test(res.q) ? [['民间接财神', <>{`${jieCaishen(ran.date).slice(0, 4)}年${cn(jieCaishen(ran.date))}`}<small>{tidy('正月初五，迎财神、放鞭炮、店铺开市，各地最常见的习俗')}</small></>]] as [ReactNode, ReactNode][] : []).concat(res.hits.slice(0, 5).map((h) => [
                       `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
-                    ] as [ReactNode, ReactNode]).concat(/财神/.test(res.q) ? [['民间接财神', <>{`${jieCaishen(ran.date).slice(0, 4)}年${cn(jieCaishen(ran.date))}`}<small>{tidy('正月初五，迎财神、放鞭炮、店铺开市，各地最常见的习俗')}</small></>]] : [])}
+                    ] as [ReactNode, ReactNode]))}
                   />
                   <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   {res.hits.length > 5 && (

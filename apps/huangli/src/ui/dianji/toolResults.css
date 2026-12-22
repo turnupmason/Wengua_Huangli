@@ -109,6 +109,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 .app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
+/* 第十轮 p18-10：书名号收尾挤半格（.pq-x 负边距），Safari 算小段宽度时少半格，「《素问》」被挤成两行、出处像拆成几小列——带它的小段不折；320 宽屏照旧可折 */
+@media (min-width: 361px) { .app .dj-result .alm-nw:has(.pq-x) { white-space: nowrap; } }
 /* 结果里一张表、一张图上面的小标题（六宫一览、屋里各个方位……）与「可以这样用」同一个样子 */
 .dj-tool .dj-result h3.dj-h { margin: 0 0 8px; font: 600 var(--fs-lg)/1.5 var(--hd); letter-spacing: 0; color: var(--mo); }
 /* 正中一格是一段居中的话（「房子正中／大门朝南」），不按方位格的左右两栏排；方向字不单独掉到右边 */
