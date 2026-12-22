@@ -19,7 +19,7 @@ const leafFor = (d: string) => leaves.get(d) ?? (leaves.set(d, leafAnswer(d)), l
 let xs: DigestDay[];
 beforeAll(() => { xs = digestOf(FROM, 400, undefined, leafFor); }, 300_000);
 
-const KIND = new Map([...XIEJI_SMALL, ...YAO_SMALL.flat()].flatMap((x) => x.t.map((t) => [t, x] as const)));
+const KIND = new Map([...XIEJI_SMALL, ...YAO_SMALL].flatMap((x) => x.t.map((t) => [t, x] as const)));
 /** 402 宽、15 号字，一行约 24 个字；数字、标点窄的按半个多算。 */
 const wide = (s: string) => [...s].reduce((n, c) => n + (c > '\u2e80' ? 1 : 0.55), 0);
 /** 短题、正文里真说出来的小事（宜两件以上的不说小事）。 */
@@ -56,10 +56,11 @@ describe('当天能做的一件小事', () => {
     expect(off).toEqual([]);
   });
 
-  it('相邻两天短题、正文都不同；任意七天同一件小事最多两次', () => {
+  it('相邻两天短题、正文都不同；同一件小事两周内只说一回，同一句隔二十天以上', () => {
     for (let i = 1; i < xs.length; i++) { expect(xs[i].t, xs[i].d).not.toBe(xs[i - 1].t); expect(xs[i].s, xs[i].d).not.toBe(xs[i - 1].s); }
     const kind = xs.map((x) => { const p = told(x); return p && (KIND.get(p.t)?.t[0] ?? p.t); });
-    kind.forEach((k, i) => { if (k) expect(kind.slice(Math.max(0, i - 6), i + 1).filter((v) => v === k).length, `${xs[i].d} ${k}`).toBeLessThanOrEqual(2); });
+    kind.forEach((k, i) => { if (k && KIND.has(xs[i].p.t)) expect(kind.slice(Math.max(0, i - 13), i).includes(k), `${xs[i].d} ${k}`).toBe(false); });
+    xs.forEach((x, i) => { expect(xs.slice(Math.max(0, i - 19), i).find((v) => v.p.s === x.p.s)?.d, `${x.d} ${x.p.s}`).toBeUndefined(); });
   });
 
   it('话短：小事 10–22 字，短题两行放得下小组件，每句不超过两行；没有吓人的话、行话', () => {
@@ -91,7 +92,7 @@ describe('当天能做的一件小事', () => {
 describe('小组件、提醒、日历订阅都是这一句', () => {
   it('2026-12-25', () => {
     const x = xs.find((v) => v.d === '2026-12-25')!;
-    expect(x.t).toBe('适合剪指甲'); // D-0042：洗澡不当一件事说，轮到下一件
+    expect(x.t).toBe('适合穿新衣服'); // 星期五，《宿曜经》著新衣
     const w = JSON.parse(widgetJson([x], x.d)).days[0];
     expect([w.t, w.yi]).toEqual([x.t, [x.p.s]]); // 中号小组件只有宜那一行
     expect(notices({ daily: '08:00' }, '2026-12-24T09:00', { days: [x], picked: [], gods: [] })[0].body.startsWith(x.s)).toBe(true);

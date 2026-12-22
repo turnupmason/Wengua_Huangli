@@ -18,7 +18,7 @@ describe('每天一句（D-0038 第四节）', () => {
     expect(x.p.q).toBeUndefined();
     expect([x.t, x.s]).toEqual([x.p.t, `${x.p.s}。大事另挑日子。`]);
     const y = xs.find((v) => v.d === '2026-12-25')!;
-    expect([y.t, y.p.book, y.p.q]).toEqual(['适合剪指甲', '协纪辨方书', '整手足甲']); // D-0042：洗澡不当一件事说，轮到下一件
+    expect([y.t, y.p.book, y.p.q]).toEqual(['适合穿新衣服', '宿曜经', '著新衣']); // D-0042：洗澡不当一件事说，轮到下一件
   });
   it('今日页写「大事都不宜」的日子，忌也写大事，不只举一件小的；宜里不会同时有搬家、结婚', () => {
     const leaf = xs.filter((x) => x.ji[0] === '搬家、结婚等大事');

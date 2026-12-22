@@ -203,7 +203,8 @@ function dayHint(mode: string): Plugin {
               (net.downlink > 0 && net.downlink <= 2.5));
             var react = slow && path === '#/pick' && !params.get('d') &&
               document.querySelector('link[rel="modulepreload"][href*="/react-"]');
-            files.forEach(function (file) {
+            // 清单只列文件名，目录在这里补：三十来条各省 9 字节，选日脚本才留在首段 16 KiB 里
+            files.map(function (name) { return './assets/' + name; }).forEach(function (file) {
               if (!react || file.indexOf('/AlmanacLeaf-') < 0) return preload(file);
               var source = location.hash;
               // 省流量跨页时 WebKit 可能在首段脚本前已经停了数秒。等待上限从导航开始算，
@@ -221,7 +222,7 @@ function dayHint(mode: string): Plugin {
             if (path === '#/pick') {
               try {
                 if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
-                  '__JIA_MODULES__'.forEach(preload);
+                  '__JIA_MODULES__'.forEach(function (name) { preload('./assets/' + name); });
                 }
               } catch (_) { /* 存储不可用仍预载日历 */ }
             }
@@ -398,8 +399,8 @@ const bootStyles: Plugin = {
     async handler(html) {
       // 只压缩官网入口标记间的缩进和注释，保留脚本、样式及文字内容。
       if (html.includes('window.__huangliBootUI')) {
-        html = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|>\s+(?=<)/g,
-          part => part.startsWith('<!--') ? '' : part[0] === '>' ? '>' : part);
+        html = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>\s*|<!--[\s\S]*?-->|>\s+(?=<)/g,
+          part => part.startsWith('<!--') ? '' : part[0] === '>' ? '>' : part.trimEnd());
       }
       // 启动时使用的样式内联在入口，不经过常规的 CSS 压缩。
       const inline = html.match(/<style>([\s\S]*?)<\/style>/);
@@ -417,11 +418,11 @@ const bootStyles: Plugin = {
         // 直接让解析器发现模块，不在它们前面插入同步脚本。断在首包时由元素自己记录失败，
         // 即使后面的提示代码尚未到达，也能在重试按钮挂载后立即反馈。
         const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high" onerror="window.__bootMiss=1">'));
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + priority.join('\n    '));
+        html = html.replace('<meta charset="UTF-8" />', '$&' + priority.join(''));
         // 无响应头预载的浏览器也能和脚本同时下载主样式。实际样式表仍在骨架之后应用。
         if (style && html.includes('window.__huangliBootUI')) {
           const preload = style.replace('rel="stylesheet"', 'rel="preload" as="style"');
-          html = html.replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    ' + preload);
+          html = html.replace(/<meta name="viewport"[^>]*>/, tag => tag + preload);
         }
       }
       if (!style) return html;
@@ -478,7 +479,7 @@ const swAssets: Plugin = {
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
     const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));
-    const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
+    const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
