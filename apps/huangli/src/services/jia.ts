@@ -44,7 +44,8 @@ export interface Jia {
   /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
   kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
   /** 长辈（D-0021 第 23 点，B-17、F-35；D-0022 第 24 点起最多 4 位，婚嫁要看双方父母）：只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
-  elders?: { name: string; year: number }[];
+  /** lunar：农历生日「月-日」（选填，第十一轮 r37-1：过农历生日的多是长辈），只用来提醒；只记得月日的 year 为 0。 */
+  elders?: { name: string; year: number; lunar?: string }[];
   /** 家有孕妇（D-0021 第 23 点，B-27）：勾了才显示胎神提醒。 */
   pregnant?: boolean;
   /** 准备结婚：男方父母（公婆）、女方父母已不在（第五轮 B-17：和婚嫁页「家里长辈的情况」同步，存在「我家」里）。 */
@@ -201,6 +202,8 @@ export function moveForWho(d: Jia, wed: boolean): Jia {
   if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvName: undefined, lead: undefined };
   return d;
 }
+/** 两个人的资料对调（第十一轮 r37-2：先按「你」填了生日，再说自己是妻子）。 */
+export const swapSides = (d: Jia): Jia => ({ ...d, birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvName: d.nanName });
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
   if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
@@ -240,7 +243,7 @@ export function familyGz(j: Jia, today: string): [string, string][] {
 }
 /** 长辈的叫法（fix16 D-03）：不填称呼的存成「长辈」；有两位以上都没起称呼的，按出生年分开叫「1966年生的长辈」，不一句里两个「长辈」。 */
 export const elderName = (e: { name: string; year: number }, all: { name: string; year: number }[]) =>
-  (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
+  (e.name?.trim() || '长辈') === '长辈' && all.filter((x) => (x.name?.trim() || '长辈') === '长辈').length > 1 && e.year ? `${e.year}年生的长辈` : e.name?.trim() || '长辈';
 /** 合伙人的叫法：没起称呼的存成「合伙人」，不写成「合伙人合伙人」（第二次回归 rB 新发现 5）。 */
 export const partnerLabel = (name: string) => (!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`);
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
@@ -438,7 +441,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     return { name: str(p.name, 12) ?? '', shan: shan(p.shan) ?? '', shop: yes(p.shop), newHome: yes(p.newHome), partner: pt && year(pt.year) ? { name: str(pt.name, 8) ?? '合伙人', year: year(pt.year) } : undefined };
   }).filter((p) => p.name && p.shan && p.name !== '家');
   const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8) })).filter((k) => k.birth);
-  const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year) })).filter((e) => e.year);
+  const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year), lunar: typeof e.lunar === 'string' && /^([1-9]|1[0-2])-([1-9]|[12]\d|30)$/.test(e.lunar) ? e.lunar : undefined })).filter((e) => e.year || e.lunar);
   const j: Jia = {
     name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),

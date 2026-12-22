@@ -56,7 +56,7 @@ describe('K19 时刻统一校验', () => {
   });
   it('「我家」时刻框下有提示（源码：大人、孩子的时刻框都挂了）', () => {
     const src = readFileSync('src/ui/JiaCard.tsx', 'utf8');
-    expect(src.match(/<TimeBad t=\{k\.time\} \/>/g)?.length).toBe(2);
+    expect(src.match(/<TimeBad t=\{k\.time\} \/>/g)?.length).toBe(1); // 第十一轮：今日页简表与整张表合成一份
     expect(src).toContain('<TimeBad t={time} />');
   });
 });
