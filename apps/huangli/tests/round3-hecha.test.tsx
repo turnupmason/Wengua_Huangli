@@ -1,6 +1,7 @@
 /**
  * 第三轮「待核实」核对后顺手改的显示（docs/feedback/2026-12-08-第三轮-待核实结论.md）。不改等级与基线。
  */
+import { whole } from './whole';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -42,10 +43,10 @@ describe('O-04② 合婚表单出生地', () => {
     fireEvent.change(fd, { target: { value: '1992-06-01' } });
     fireEvent.change(mt, { target: { value: '23:00' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    expect(await screen.findByText(/男方属蛇，/)).toBeTruthy();
+    expect(await screen.findByText(whole(/男方属蛇，/))).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: /男方出生地/ }), { target: { value: 'America/New_York' } });
     expect(document.body.textContent).toContain('换成北京时间是 2月4日 12:00，属马');
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    expect(await screen.findByText(/男方属马，/)).toBeTruthy();
+    expect(await screen.findByText(whole(/男方属马，/))).toBeTruthy();
   });
 });

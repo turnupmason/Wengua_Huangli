@@ -27,7 +27,7 @@ describe('我家卡片', () => {
     // 第八轮二 today#12（y3-RB5）：没起名的一个人那套按出生年叫（原断言 toBe('第2套')）
     expect(sets.querySelector('[aria-pressed="true"]')?.textContent).toBe('1960年生的那位');
     fireEvent.click(screen.getByRole('button', { name: '我家' }));
-    expect(screen.getByText(/丈夫属马，妻子属猴/)).toBeTruthy();
+    expect(screen.getByText(whole(/丈夫属马，妻子属猴/))).toBeTruthy();
     // 旧版那份没动
     expect(JSON.parse(localStorage.getItem('huangli.jia.v1')!).birth).toBe('1990-06-15');
   });

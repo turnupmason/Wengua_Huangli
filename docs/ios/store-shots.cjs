@@ -26,6 +26,10 @@ const SHOTS = [
     await d.nth(0).fill('2015-03-18'); await d.nth(1).fill('2027-06-08');
     await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await to('.dj-ans')(p);
   }],
+  // 只给官网介绍页「打开就是这个样子」第三张用（app-dream），商店不出这张
+  ['7', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), false, async (p) => {
+    await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await to('.dj-ans', 90)(p);
+  }],
 ].filter((s) => !only || only.includes(s[0]));
 // 编号、标题、说明、标签（要会员的写明，App Store 审核指南 2.3.2）
 const COPY = [
