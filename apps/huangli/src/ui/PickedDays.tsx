@@ -13,19 +13,24 @@ const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.Nex
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
-const MORE: Partial<Record<EventId, string>> = { chuxing: '回程那天也能定：翻到那天，点「再加一天」。', kaoshi: '考两天的，翻到另一天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加一天」。' };
+const MORE: Partial<Record<EventId, string>> = { chuxing: '回程那天也能定：翻到那天，点「再加这天」。', kaoshi: '考两天的，翻到另一天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加这天」。' };
+/** 后面再加的那天多半是哪一天：手术后一天的叫「复查」，不能和手术同名（30 天验收 10-1）。 */
+const AGAIN: Partial<Record<EventId, string>> = { chuxing: '返程', qiuyi: '复查' };
+/** 页面上的叫法和事项名不同时（领证、近视手术、回老家）才另记；两处定日按钮都用它。 */
+export const askedName = (event: EventId, label: string) => (label !== showLabel(EVENT_LIST.find((e) => e.id === event)!.label) ? label : undefined);
 /** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后最显眼的是「到时提醒我」，取消是小字。 */
 export function PickThis({ event, date, label }: { event: EventId; date: string; label: string }) {
   usePicked();
   // 领证和婚礼是同一个事项、两件事：只和同名的比，换领证的日子不动婚礼
-  const full = showLabel(EVENT_LIST.find((e) => e.id === event)!.label);
-  const called = label !== full ? label : dayName(event, full);
-  const at = comingDates('').filter((x) => x.event === event && (event !== 'jiaqu' || x.name === called)).map((x) => x.date);
+  // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
+  const name = askedName(event, label);
+  const called = name ?? dayName(event, label);
+  const mine = comingDates('').filter((x) => x.event === event && (event !== 'jiaqu' || x.name === called));
+  const at = mine.map((x) => x.date);
+  const again = at.length && date > at[0] ? AGAIN[event] : undefined;
   const [say, setSay] = useState('');
   useEffect(() => setSay(''), [event, date]);
   const on = at.includes(date);
-  // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
-  const name = label !== full ? label : undefined;
   const swap = () => { at.forEach((d) => dropPicked(event, d)); return addPicked(event, date, name); };
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
@@ -36,11 +41,11 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
   return (
     <section ref={box} className="pick-this" aria-label="定下这一天">
       {on ? <a className="pick-main" href="#/tixing">{hasNativeBridge() ? '到时提醒我' : '到时提醒我，或加到手机日历'}<span aria-hidden="true"> ›</span></a>
-        : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
+        : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn(again ? `再加这天，记成${again}` : '再加一天', () => addPicked(event, date, again ?? name), '加好了，「今日」页两天都会倒数。')}</>
           : <button type="button" className="pick-main" onClick={() => done(addPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : `${label}已定这天，「今日」页会倒数。`) : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : `${mine.find((x) => x.date === date)!.name}已定这天，「今日」页会倒数。`) : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}
         {on && <button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button>}</p>
-      {on && <Suspense fallback={null}><NextThing name={called} date={date} today={nowClock().day} /></Suspense>}
+      {on && <Suspense fallback={null}><NextThing name={mine.find((x) => x.date === date)!.name} date={date} today={nowClock().day} /></Suspense>}
     </section>
   );
 }

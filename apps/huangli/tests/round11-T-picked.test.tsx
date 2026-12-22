@@ -7,7 +7,7 @@ import { leftSay } from '../src/domain/countdown';
 import { loadStore, putJia } from '../src/services/jia';
 import { addPicked, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
 import { keepFromUrl } from '../src/ui/AddToCalendar';
-import { PickChanges, PickThis } from '../src/ui/PickedDays';
+import { askedName, PickChanges, PickThis } from '../src/ui/PickedDays';
 
 const TODAY = '2026-12-22';
 beforeEach(() => {
@@ -43,6 +43,13 @@ describe('一件事定几天', () => {
     expect(screen.getByText('再加一天')).toBeTruthy();
     fireEvent.click(screen.getByText('换成这天'));
     expect(comingDates(TODAY).map((x) => [x.name, x.date])).toEqual([['婚礼', '2027-02-14'], ['领证', '2027-02-22']]);
+  });
+  it('手术用搜的词，后加的一天叫复查，不反过来（30 天验收 10-1）', () => {
+    expect(askedName('qiuyi', '看病')).toBeUndefined();
+    setPicked('qiuyi', '2027-01-18', askedName('qiuyi', '近视手术'));
+    render(<PickThis event="qiuyi" date="2027-01-19" label="看病" />);
+    fireEvent.click(screen.getByText('再加这天，记成复查'));
+    expect(comingDates(TODAY).map((x) => `${x.name}${x.date}`)).toEqual(['近视手术2027-01-18', '复查2027-01-19']);
   });
   it('加到日历叫领证，今日页也叫领证（r14-6）', () => {
     keepFromUrl('https://x/#/pick?e=jiaqu&m=2027-02&d=2027-02-14', '领证');

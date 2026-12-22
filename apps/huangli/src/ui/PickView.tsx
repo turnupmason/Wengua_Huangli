@@ -34,7 +34,7 @@ import { NEEDS_WORK, workAlt, workSay } from '../domain/altDay';
 import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
-import { PickChanges, PickThis } from './PickedDays';
+import { askedName, PickChanges, PickThis } from './PickedDays';
 import { setPicked, usePicked, whyOf } from '../services/picked';
 import { cardRows, cardTitle, rowCard, rowSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName } from '../domain/countdown';
@@ -1471,7 +1471,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const canFix = !!pickRow && !snap && !!pickedTier; // 和结论卡里那颗同一个条件
   // 头一次定直接记下；已经定过别的日子的，去下面选「换成这天」还是「再加一天」（同一张卡，不另做一套）
   const fixThis = () => {
-    if (!fixedDays.length) return void (setPicked(event as EventId, selected!, cert ? '领证' : undefined) ? notify('定好了，「今日」页会倒数。') : notify('没能存下来，请检查浏览器是否开了无痕模式。'));
+    if (!fixedDays.length) return void (setPicked(event as EventId, selected!, askedName(event as EventId, evL)) ? notify('定好了，「今日」页会倒数。') : notify('没能存下来，请检查浏览器是否开了无痕模式。'));
     const b = document.querySelector<HTMLElement>('.pick-this :is(a, button)');
     b?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
     b?.focus({ preventScroll: true });
