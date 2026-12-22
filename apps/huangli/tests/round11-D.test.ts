@@ -1,5 +1,9 @@
 /** 第十一轮 D 组：解梦、小六壬、推算首页、免费次数、起名、关煞。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pinyin } from 'pinyin-pro';
 import { describe, expect, it } from 'vitest';
+import { badSound, parsePinyin, peizi, shu81, strokesOf, twins, ziLib, type PoolZi } from '../src/domain/qiming';
 import { askScore, askToReview, markAsk, readAsks, writeAsks } from '../src/domain/asks';
 import { ASK_SAY, GONGS, askKindOf, lunarOf } from '../src/domain/xiaoliuren';
 import { TOOL_FREE, freeTag, markToolTried, toolLeft, toolTried } from '../src/domain/dianji';
@@ -95,4 +99,44 @@ describe('免费次数（D-0039）', () => {
     expect(TOOL_FREE).toMatch(/解梦每天 3 个.*小六壬每天 1 次/);
     for (const id of ['jiemeng', 'suyao', 'hehun', 'qiming']) expect(freeTag(id)).toMatch(/免费/);
   });
+});
+
+describe('起名（r13-7、r13-8、r23-4、r40-11）', () => {
+  const D = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../../../docs/sources/data', f), 'utf8'));
+  const lib = ziLib(D('qiming-zi.json')), t81 = shu81(D('qiming-wuge.json')), yy = D('B096-yinyun.json'), sc = { b095: D('B095-sancai.json'), b093: D('B093-sancai.json') };
+  const PZ = D('qiming-peizi.json').zi as PoolZi[];
+  const num = (z: string) => pinyin(z, { toneType: 'num' });
+  const list = (x: string, sex: string, loose = false) => {
+    const pool: PoolZi[] = PZ.flatMap((e) => {
+      const z = lib.get(e.z);
+      return !z || e.z === x || (sex && e.sex && e.sex !== sex) || (sex === '男' && e.lei === '柔') || (sex === '女' && e.lei === '刚') ? [] : [{ ...e, n: strokesOf(z, z.fan), py: num(e.z) }];
+    });
+    return peizi(x, [strokesOf(lib.get(x)!, lib.get(x)!.fan)], [num(x)], pool, 2, t81, [], yy, sc, loose ? 4000 : 120, !loose, { loose });
+  };
+  it('连姓谐音：沈凡听着像审犯，配名不出；声调不同的冯子轩不算', () => {
+    const say = (n: string) => badSound([...n].map(num), 1)?.word;
+    expect([say('沈凡轩'), say('杨伟'), say('冯子轩'), say('王明轩')]).toEqual(['审犯', '阳痿', undefined, undefined]);
+    expect(list('沈', '').filter((p) => p.ming.startsWith('凡'))).toEqual([]);
+  });
+  it('「凡：平凡」排在最后；每个名字标得出偏男、偏女、都行', () => {
+    const l = list('周', '');
+    const at = l.map((p, i) => (p.ming.includes('凡') ? i : -1)).filter((i) => i >= 0);
+    for (const i of at) expect(i).toBeGreaterThan(l.length / 2);
+    expect(new Set(l.map((p) => p.sex))).toEqual(new Set(['男', '女', '']));
+  });
+  it('双胞胎：每对共一个字，另一个字声母、韵母都不同；名字不重复；头几对不连着共一个字', () => {
+    for (const x of ['沈', '陈', '李']) {
+      const l = twins(list(x, '男', true), list(x, '女', true));
+      expect(l.length, x).toBeGreaterThan(3);
+      const all = l.flatMap((p) => [p.a.ming, p.b.ming]);
+      expect(new Set(all).size).toBe(all.length);
+      expect(l[0].zi).not.toBe(l[1].zi);
+      for (const p of l) {
+        const i = p.a.ming.indexOf(p.zi);
+        expect(p.b.ming[i]).toBe(p.zi);
+        const [a, b] = [parsePinyin(p.a.py[1 - i]), parsePinyin(p.b.py[1 - i])];
+        expect(a[0] !== b[0] && a[1] !== b[1], p.a.ming + p.b.ming).toBe(true);
+      }
+    }
+  }, 60000);
 });

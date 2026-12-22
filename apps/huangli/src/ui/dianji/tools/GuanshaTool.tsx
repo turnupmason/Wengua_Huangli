@@ -23,20 +23,20 @@ const nm = (label: string) => label.replace(/□/g, '');
 const short = (label: string) => nm(label).replace(/（.*）$/, '');
 /** 每个关用大白话说是什么意思（2026-12-16 创始人「犯到的那些都需要白话文解释」）：照书上的俗忌与名字本意说，不说吓人的话、不涉疾病。 */
 const PLAIN: Record<string, string> = {
-  百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。',
+  百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。打疫苗、体检照常去。',
   千日关: '「千日」大约是三岁以前，这几年多留心别让孩子受惊、着凉。',
   铁蛇关: '小时候带孩子要多费心些，平时多照看。',
-  短命关: '名字是旧时的叫法，不是说寿命短，意思只是小时候多照看些。',
+  短命关: '小时候多照看些就好。',
   夜啼关: '这样的孩子小时候夜里容易哭闹，哄睡多些耐心。',
   四柱关: '小时候别太早让孩子坐学步车、站在栏车里。',
   鸡飞关: '小时候胆子小、容易受惊；离井边、水边远些。',
   断桥关: '小时候少抱孩子过桥、过河。',
   落井关: '小时候离井边、水边、大水缸远些。',
-  阎王关: '名字是旧时的叫法，听着吓人，意思只是小时候多照看些。',
-  鬼门关: '名字是旧时的叫法，意思是小时候别带孩子出远门。',
+  阎王关: '小时候多照看些就好。',
+  鬼门关: '小时候少带孩子出远门；看病、打疫苗照常去。',
   李广箭: '借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰。',
   流霞: '小时候多留心磕碰、划伤。',
-  白虎关: '白虎是旧时说的凶神，借来作名字；意思是小时候多留心磕碰、摔跤。',
+  白虎关: '小时候多留心磕碰、摔跤。',
   雷公关: '小时候怕大响声，打雷、放鞭炮时把孩子护好、捂住耳朵。',
   天狗关: '小时候离狗远些，别让狗吓着、咬着。',
   浴盆关: '刚出生时别用洗脚盆给孩子洗澡；满月以后就不讲究了。',
@@ -44,13 +44,21 @@ const PLAIN: Record<string, string> = {
   四季关: '按出生那天看的关；意思是小时候多照看些。',
   急脚关: '孩子小时候，家里尽量别大修房子、动土。',
   急脚煞: '学走路时多扶着，留心别摔着。',
-  五鬼关: '名字是旧时的叫法，意思是小时候多照看，少去荒僻的地方。',
+  五鬼关: '小时候少去荒僻的地方。',
   金锁关: '别给孩子戴金银锁片、长命锁，衣服少用纽扣、串绳。',
   锁铁蛇关: '和金锁关是一类，小时候少戴锁片、串绳一类的东西。',
   撞命关: '小时候多留心碰撞，跑跳的地方收拾平整。',
   胸关: '小时候多留心胸口别着凉，晚上盖好被子。',
-  鬼关: '名字是旧时的叫法，意思是小时候多照看，天黑少带出门。',
+  鬼关: '小时候天黑少带出门。',
 };
+/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「书里怎么说」里见（第十一轮 r40-3）。 */
+const TOPIC: Record<string, string> = {
+  短命关: '多照看', 阎王关: '多照看', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
+  雷公关: '大响声', 李广箭: '磕碰', 流霞: '划伤', 天狗关: '遇到狗', 断桥关: '过桥', 落井关: '井边水边', 汤火煞: '烫着', 急脚煞: '学走路',
+};
+/** 上次查的那个孩子（只存本机）：离开再回来不用重填（r23-10）。 */
+const LAST = 'huangli.guansha.last';
+const lastForm = (): F | undefined => { try { const v = JSON.parse(localStorage.getItem(LAST) ?? 'null') as F | null; return v && typeof v.date === 'string' && typeof v.time === 'string' ? { ...v, name: String(v.name ?? '') } : undefined; } catch { return undefined; } };
 
 function cell(h: Hit | undefined) {
   if (!h || h.zhis === '') return '—';
@@ -69,7 +77,10 @@ export default function GuanshaTool() {
   const [now] = useState(nowParts);
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
-  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? (k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : { date: lastBirth('kid')?.birth ?? '', time: lastBirth('kid')?.time ?? '', name: '' }), jia.name);
+  /** 「我家」里填的预产期：还没出生的不查。 */
+  const unborn = (jia.kids ?? []).find((k) => k.birth > now.date);
+  const typed = lastBirth('kid');
+  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? (k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : typed && typed.birth <= now.date ? { date: typed.birth, time: typed.time ?? '', name: '' } : lastForm() ?? { date: '', time: '', name: '' }), jia.name);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -80,12 +91,13 @@ export default function GuanshaTool() {
       setRes(null);
       return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '请先填孩子的出生日期。');
     }
-    if (form.date > `${Number(now.date.slice(0, 4)) + 1}${now.date.slice(4)}`) {
+    if (form.date > now.date) {
       setRes(null);
-      return fail('date', '这一天还没到，请核对孩子的出生日期；怀着的可以填预产期，一年以内的都能算。');
+      return fail('date', '还没出生的不查。生了以后，按真实的出生日期和时辰再看。');
     }
     ok();
     setRan(form);
+    try { localStorage.setItem(LAST, JSON.stringify(form)); } catch { /* 存不下就只在这次打开里记着 */ }
     noteBirth({ birth: form.date, time: form.time });
     const bz = bzOf(form.date, okTime(form.time) ? normTime(form.time) : undefined);
     setRes({ bz, rows: guansha(bz) });
@@ -108,10 +120,10 @@ export default function GuanshaTool() {
       >
         {kids.length > 0 && (
           <p className="alm-place-pick pro-wide">
-            哪个孩子：
-            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{k.name}</button>)}
+            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{`用${k.name || '孩子'}的生日`}</button>)}
           </p>
         )}
+        {unborn && <p className="dj-lead pro-wide">{tidy(`${unborn.name || '宝宝'}还没出生，生了再看。`)}</p>}
         <Bad at={at('date')}><label>出生日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
         <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
@@ -128,16 +140,16 @@ export default function GuanshaTool() {
               say={tidy(grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论，和健康无关。` : '不用特别做什么，照常带孩子就好。')}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ...(hits.length ? [['犯到的关', <>{`${hits.length} 个`}<small>{tidy('名字听着吓人，意思都是小时候多照看；下面逐个说')}</small></>] as [string, ReactNode]] : []),
+                ...(hits.length ? [['对上的关', <>{`${hits.length} 个`}<small>{tidy('都是小时候多照看的意思，下面逐个说')}</small></>] as [string, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi]}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
             {hits.length > 0 && (
               <section>
                 <h3 className="dj-h">{hits.length > 1 ? '这几个关' : '这个关'}是什么意思</h3>
-                <TagTable caption="犯到的关和意思" rows={hits.map((r) => ({
+                <TagTable caption="对上的关和意思" rows={hits.map((r) => ({
                   tone: 'ping' as const,
-                  tag: short((r.a?.hit ? r.a : r.q)!.label),
+                  tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label),
                   main: PLAIN[r.key] ?? '旧时的叫法，意思是小时候多照看些。',
                   sub: r.a?.hit && r.q?.hit ? '两部老书都有' : r.a?.hit ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》',
                 }))} />
@@ -150,6 +162,7 @@ export default function GuanshaTool() {
               ]}
             />
             <More title="书里怎么说">
+              {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。`)}</p>
               {!hits.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
