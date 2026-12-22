@@ -115,3 +115,7 @@
 .acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+/* 会员快到期：把到期日加到手机日历（第十一轮 r34-1） */
+.acct-status .add-cal { display: block; margin-top: 10px; }
+.acct-status .add-cal button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn); }
+.acct-status .add-cal small { display: block; margin-top: 6px; color: var(--mo-2); }

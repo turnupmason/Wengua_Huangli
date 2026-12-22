@@ -1,6 +1,7 @@
 /**
  * 账号与会员：服务器的会员来源与到期、网页付款的套餐对应、会员锁打开开通页、登录（开发假账号）与已登录各状态。
  */
+import { trialSay } from '../src/domain/products';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { huangliOf, membershipOf, wenguaOf } from '../server/almanac';
 import { byProduct, HUANGLI_ENTITLEMENT, HUANGLI_OFFERING, isoDays, purchaseProvider } from '../src/services/store';
@@ -133,6 +134,21 @@ it('会员锁的「开通会员」打开开通页', () => {
 const ent = (state: 'checking' | 'free' | 'member' | 'error', detail: object | null = null) => ({ state, detail: detail as never, refresh: vi.fn() });
 const sheet = (user: CloudUser | null, e = ent('free'), reason: 'account' | 'join' = 'account') => render(<AccountSheet reason={reason} user={user} entitlement={e} onClose={() => {}} />);
 const USER: CloudUser = { id: 'u', email: 'jia@example.com', phone: null, name: '', avatar: null, anonymous: false, provider: 'email' };
+
+it('试用快到期：给一个把到期日加到日历的按钮；离到期还久、没登录的不给（第十一轮 r34-1、D-0039）', () => {
+  const at = (days: number) => ent('member', { source: 'huangli', plan: 'yearly', until: new Date(Date.now() + days * 864e5).toISOString() });
+  const { unmount } = sheet(USER, at(7));
+  expect(screen.getByRole('button', { name: /^把到期日/ })).toBeTruthy();
+  unmount();
+  sheet(USER, at(40));
+  expect(screen.queryByRole('button', { name: /^把到期日/ })).toBeNull();
+});
+it('开通页写出要先填付款方式、几月几日起扣、退款怎么算', () => {
+  expect(trialSay('2026-12-25')).toBe('要先填付款方式。今天开始试的话，1月1日起扣款，在那之前取消不收钱。怕忘的，开通后在这一页点一下，把到期日加到手机日历，前一天提醒。');
+  sheet(null, ent('free'), 'join');
+  expect(document.body.textContent).toContain('要先填付款方式。今天开始试的话，');
+  expect(document.body.textContent).toContain('一般不退剩余天数；重复扣、误扣');
+});
 
 describe('登录（开发预览的本机假账号）', () => {
   afterEach(() => localStorage.clear());
