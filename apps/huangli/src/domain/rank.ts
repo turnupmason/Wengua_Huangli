@@ -324,7 +324,7 @@ const penHead = (d: AlmanacJudgedData, first?: Prefer) => (d.zonghe?.key[0] ?? 0
  * 合伙人勾了「也避开」（第八轮 F10，D-0035 推荐 B）：正冲合伙人（天克地冲）的日子同级排后（等级不变）。合伙人只存本机，所以排序在页面这边做，
  * 选日子开业、签约把它当 rankMonth 的 first 传进来。gz：合伙人出生年干支。
  */
-export const partnerPrefer = (name: string, gz: string): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天正冲${!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
+export const partnerPrefer = (name: string, gz: string, zheng = true): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天${zheng ? '正' : ''}冲${!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
 const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>
