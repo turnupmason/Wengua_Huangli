@@ -129,7 +129,7 @@ export const CROSS: Cross[] = [
         const m = new RegExp(`(?:对「.*」来说：|这一天对「.*」：|^(?:已选|当前) ${cn(d)}（周.）：)${T_RE}`).exec(l);
         if (m && m[1] !== t.tier) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', cut(l)], b: ['判定', t.tier] });
       }
-      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l)) && !/满月前的日子不推荐|满月前/.test(p.txt)) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
+      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l)) && !/满月前|还没满月（满月是\d+月\d+日）[^。]*这天不办/.test(p.txt)) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
     }
     return out;
   } },
@@ -589,8 +589,10 @@ export const CROSS: Cross[] = [
     for (const { d, ev } of [{ d: '2027-06-16', ev: 'jiaqu' as EventId }, ...(full ? dayScenes(days, true).filter((x) => x.jia === '没填' && x.member) : [])]) {
       const m = await dayPage(d, ev, '没填', true), f = await dayPage(d, ev, '没填', false);
       const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^(\d+月|农历)|「/.test(l.slice(0, 6)) && !/^\D{0,4}\d+–\d+ 点/.test(l) /* 说某个时辰的不算 */);
-      const key = why && /([^，。；：]{4,40})，?所以差一/.exec(why)?.[1];
-      if (key && !f.txt.includes(key.slice(0, 8)) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
+      // 括号里的月名（节气月五月）两边写法不同，去掉再比整句
+      const bare = (x: string) => x.replace(/（[^（）]*）/g, '');
+      const key = why && /([^，。；：]{4,40})，?所以差一/.exec(bare(why))?.[1];
+      if (key && !bare(f.txt).includes(key) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
     }
     return out;
   } },

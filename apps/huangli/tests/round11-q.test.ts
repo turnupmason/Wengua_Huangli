@@ -104,3 +104,19 @@ it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下�
   expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ \.app \.pick-now-row > button \{ display: none/);
   expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);
 });
+
+describe('续活：同一屏不打架，坏消息有原因', () => {
+  it('出远门要避开的时辰，好处里不说「利出门」；不用避的照说', async () => {
+    const { hourWhy } = await import('../src/domain/hourSay');
+    const h = (notes: string[]) => ({ zhi: '巳', range: '9–11 点', dao: '玉堂', huang: true, verdict: '大吉', good: ['天乙贵人', '驿马'], bad: [], notes }) as unknown as Parameters<typeof hourWhy>[0];
+    expect(hourWhy(h([]))).toBe('黄道，又有贵人、利出门。');
+    expect(hourWhy(h(['出门注意：截路空亡']))).toBe('黄道，又有贵人；只是坐车、开车出远门的避开。');
+    expect(hourWhy(h(['嫁娶、上任、修造注意：旬中空亡']))).not.toContain('利出门');
+  });
+  it('只差几条旧讲究的，先说书里点名的那一条；没有点名的不接「还有」（免费动土 1/23、立碑 3/6）', async () => {
+    const { dayReason } = await import('../src/domain/decisive');
+    const why = (d: string, e: 'dongtu' | 'libei') => dayReason(oftenOf(d, 1, [{ e }], undefined, true).days[0].tiers[0].j!);
+    expect(why('2027-01-23', 'dongtu')).toMatch(/^这天在「土王用事」期间.*古书说不宜动土兴造.*；另有 2 条旧书讲究说这天不宜（日干休囚、日游神在屋里）/);
+    expect(why('2027-03-06', 'libei')).toContain('差在有 2 条旧讲究说这天不太好');
+  });
+});

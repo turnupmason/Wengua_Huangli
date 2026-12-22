@@ -21,7 +21,7 @@ import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../se
 import { chongFamily, partnersHit, partnerLabel, familyGz, jiaNames, needsHouse, tkdc, useJia, zhuFor, zhuOf } from '../services/jia';
 import { FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf, weekday } from './common';
 import { HourClock, HourList } from './HourViews';
-import { deadKnownSay, heXing, plainLine, suDup } from '../domain/plain';
+import { deadKnownSay, heXing, isSang, plainLine, suDup } from '../domain/plain';
 import { FamilyNotice, LeafNotice, PublicBasis } from './CalendarBasis';
 import { ShareButtons } from './ShareButtons';
 import { AddToCalendar } from './AddToCalendar';
@@ -214,12 +214,13 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
     {/* 日签很长，月历那边也放一颗（calSlot：选日子页给的位置） */}
     {calSlot && createPortal(<><AddToCalendar {...cal} label="加到日历" />{shareGo}</>, calSlot)}
   </>;
+  const sang = !!ev && isSang(eventLabel(ev)); // 和选日子页尾「开通会员」那行小字同一批事
   if (!member || error instanceof AlmanacLocked)
     return (
       <>
       {calBtn}
-      {books && ev ? <FreeBooks books={books} ev={ev} grave={ZANG_EVENTS.has(ev)} /> :
-      <PublicBasis checking={checking} entError={entError} lockShown={lockShown} what={evL || undefined}>{null /* 复审 g1-45、g1-51：分享另成一张卡（shareCard），不放在依据卡里 */}</PublicBasis>}
+      {books && ev ? <FreeBooks books={books} ev={ev} sang={sang} /> :
+      <PublicBasis checking={checking} entError={entError} lockShown={lockShown} what={evL || undefined} sang={sang}>{null /* 复审 g1-45、g1-51：分享另成一张卡（shareCard），不放在依据卡里 */}</PublicBasis>}
       {shareCard}
       </>
     );
@@ -522,7 +523,8 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
 function FangLine({ date }: { date: string }) {
   const z = useRemote(`zl:${date}`, () => fetchZiliao(date)).data;
   const f = z?.date === date && z.sections.find((s) => s.id === 'fangwei');
-  return f ? <p className="alm-why-note alm-fang">{tidy(["这天的方位：", f.now.replace(/。$/, ''), f.step ? tidy(`。出门、迎亲先朝${f.step.to}走几步（${f.step.by}）。`) : '。'])}</p> : null;
+  // 朝哪边用服务器给的 step（和今日页「讨个吉利」同一处）；喜神、财神两边这天都不宜往的不给，就不教人朝哪边
+  return f ? <p className="alm-why-note alm-fang">{tidy(`这天的方位：${f.now}${f.step ? `出门、迎亲、开张，头几步朝${f.step.to}走（${f.step.by}的方向）。` : ''}`)}</p> : null;
 }
 
 const hitOf = (b: AlmanacDuizhao['books'][number]) => (b.note || !b.hits.length ? '' : `（这天${b.verdict === '忌' ? '忌' : '宜'}「${b.hits.join('、')}」）`);
@@ -537,7 +539,7 @@ const origLines = (b: { yi: string[]; ji: string[]; jishen: string[]; xiongshen:
 /**
  * 免费预告最好的那一天：每部书怎么说整份打开（D-0038 第 2 条，第十一轮）。等级在上面撕页已说，这里先一句几部说宜、几部说忌，再逐部；几点办仍是会员。
  */
-function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { books: BestBooks; ev: EventId; grave: boolean }) {
+function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, sang }: { books: BestBooks; ev: EventId; sang: boolean }) {
   const rows = bookRows(duizhao, j, ev, doLabel(ev));
   const no = j.level === '忌' && !j.zonghe?.yes.includes('玉匣记');
   const sb = `《${j.zonghe?.slot ?? '玉匣记'}》`;
@@ -547,7 +549,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { bo
       <h3 aria-level={2} className="alm-basis-title">这一天的依据</h3>
       <p className="alm-why-note pick-books-say">{tidy(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>
       <Duizhao open d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
-      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}
+      {!sang && <p className="alm-why-note">{tidy('这天几点办、按家里每个人细算，还有别的日子的依据，会员可看。')}</p>}{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}
     </section>
   );
 }

@@ -26,10 +26,12 @@ export interface Scene { kind: Kind; p: Page; d?: string; ev?: string; jia: stri
 export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[] = [
   { id: '照常×凶', say: '一句话里又说「照常去」又说「凶、不宜」', group: 'C（出行）、P/Q（选日子）', samples: ['p04-N4', 'r10-3', 'r16-6', 'r22-1', 'r32-6'],
     test: (p) => {
-      const l = p.lines.find((x) => /照常(去|签|考|开|办|搬)/.test(x) && /凶|不宜[，；。]|，不宜/.test(x) && !/还能挑日子的看这里|上香|拜神/.test(x) && x.length < 90);
+      // 「不讲究的照常办」不是叫人都照常；「尾牙……照常办。吉利的一天；洗澡、考试这天不宜」点名不宜的是别的几件：只去掉这两样再看
+      const same = (x: string) => x.replace(/不讲究的照常办/g, '').replace(/([^；。，]+)这天不宜/g, (m, who: string) => (who.split('、').some((w) => x.split('照常')[0].includes(w)) ? m : ''));
+      const l = p.lines.find((x) => /照常(去|走|签|考|开|办|搬)/.test(same(x)) && /凶|不宜[，；。]|，不宜/.test(same(x)) && !/还能挑日子的看这里|上香|拜神/.test(x) && x.length < 90);
       if (l) return [{ at: p.where, a: ['同一句', cut(l)], b: ['D-0039', '日子改不了的，第一句只说怎么办；等级另起一行写「还能挑日子的看这里」'] }];
       // 框里说照常去，下面卡片又说「不宜」
-      const x = p.lines.find((l2) => /日子定了的，照常/.test(l2));
+      const x = p.lines.find((l2) => /日子定了的，照常|日子是定的，照常|票买好了的，照常|听医院安排，照常/.test(l2));
       const y = p.lines.find((l2) => /^对「.*」来说：大?凶，不宜/.test(l2));
       return x && y ? [{ at: p.where, a: ['结论框', cut(x)], b: ['当天的卡片', cut(y)] }] : [];
     } },
@@ -112,8 +114,8 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
     test: (p, s) => {
       const v = s.member ? undefined : p.lines.find((l) => /^对「.*」来说：.*凶/.test(l));
       if (!v) return [];
-      const why = /部书|古书都|说不宜|逢|冲|刑|因为|月忌/.test([...p.lines.slice(p.lines.indexOf(v), p.lines.indexOf(v) + 3), line(p, /^\d+ 部书里.*说忌/) ?? ''].join('').replace(/别的事：.*|通用说法：.*/g, ''));
-      const way = /最近的好日子|最好的一天|照常|挑\S时|看下一个/.test(p.txt);
+      const why = /部书|古书都|说不宜|逢|冲|刑|因为|月忌|对[^，。]{1,8}不利|旧讲究说这天不太好（/.test([...p.lines.slice(p.lines.indexOf(v), p.lines.indexOf(v) + 3), line(p, /^\d+ 部书里.*说忌/) ?? ''].join('').replace(/别的事：.*|通用说法：.*/g, ''));
+      const way = /最近的好日子|最好的一天|照常|挑\S时|看下一个|可用的一天：/.test(p.txt);
       return why && way ? [] : [{ at: p.where, a: ['结论', cut(v)], b: ['缺', [!why && '免费的一句原因', !way && '一条出路'].filter(Boolean).join('、')] }];
     } },
   { id: '丧事拿开通当答案', say: '丧事页用「开通」回答问题', group: 'P/Q', samples: ['r19-1'], on: ['month', 'day'],
