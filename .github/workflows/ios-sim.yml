@@ -17,10 +17,13 @@ on:
       devices:
         description: 机型（逗号分隔）
         default: iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max
+      os:
+        description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
+        default: macos-latest
 
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ github.event.inputs.os || 'macos-latest' }}
     timeout-minutes: 250
     env:
       SITE: ${{ github.event.inputs.site || 'http://127.0.0.1:5198/,http://127.0.0.1:5271/' }}

@@ -5,9 +5,13 @@ on:
   push:
     branches: ['ios-widget/**']
   workflow_dispatch:
+    inputs:
+      os:
+        description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
+        default: macos-latest
 jobs:
   widget:
-    runs-on: macos-latest
+    runs-on: ${{ github.event.inputs.os || 'macos-latest' }}
     timeout-minutes: 60
     env:
       OUT: ${{ github.workspace }}/ios-widget
