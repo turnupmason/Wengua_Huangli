@@ -1,4 +1,5 @@
 /** 第十轮复测 P 组（选日子）：同一个结论只从一处算，扫整年核。 */
+import { readFileSync } from 'node:fs';
 import { answerTeaser, calCells, eventMonth, leafOf, yearCount } from '../server/almanac';
 import { kzRow } from '../src/domain/booksSay';
 import { dayReason, leadReason, nearGood, orderMine, rowWhy, sujiSkip, whichDay } from '../src/domain/decisive';
