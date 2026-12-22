@@ -817,6 +817,15 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
   const leaf = useLeaf(date).data;
   const fw = fangOf(z, leaf?.date === date ? leaf.sha : '');
   const ts = taishen && taishenSay(taishen.now, day);
+  // 第十轮回归 p04：选日子搜「财位」点过来的，直接停在这张卡上，不落在页顶
+  useEffect(() => {
+    if (!/[?&]to=fang/.test(location.hash)) return;
+    const k = setTimeout(() => {
+      document.getElementById('today-places-h')?.scrollIntoView?.({ block: 'start' });
+      history.replaceState(history.state, '', '#/today');
+    }, 400); // 等上面的日签排好
+    return () => clearTimeout(k);
+  }, []);
   if (!fang && !taishen) return null;
   return (
     <section className="today-ziliao today-places" aria-labelledby="today-places-h">

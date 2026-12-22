@@ -136,3 +136,11 @@ describe('典籍', () => {
     expect(bookHref('《没收的书》')).toBeNull();
   });
 });
+
+// 第十轮回归 p21：头一句说「心里没底」，下面不再挂「多半算好」
+it('在天上飞又掉下来：好话只说是老书的，不和头一句打架', () => {
+  const r = look('在天上飞，然后掉下来');
+  expect(r.head).toBe('多半是心里没底');
+  expect(r.good).toBe('老书算好兆头；心里不踏实，先照上面说的看');
+  expect(r.tone).not.toBe('吉');
+});

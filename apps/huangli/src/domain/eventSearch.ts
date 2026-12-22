@@ -471,12 +471,12 @@ export function searchEvents(q0: string, now = new Date()): EventSearch {
   const r = search0(q0, now);
   const q = toJian(q0.trim());
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边
-  if (CAI.some((w) => q.includes(w))) {
+  if (CAI.some((w) => q.includes(w)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
     const fang = caiFang(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()));
     return {
       hits: r.hits.filter((h) => h.id === 'qifu' || h.id === 'shoucai'),
       none: `今天财神在${fang}：出门、入座朝${fang}，是老辈人图个吉利的做法。`,
-      link: { href: '#/today', label: '看今天的方位和好时辰' },
+      link: { href: '#/today?to=fang', label: '看今天的方位' },
       more: [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }

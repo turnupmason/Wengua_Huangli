@@ -87,7 +87,7 @@ export default function ChuxingTool() {
   const often = useOften(ran?.date ?? '', ran ? ['chuxing'] : [], 1);
   const tier = ran ? often.tierOn('chuxing') : undefined;
   // 几点出门：会员按选日子出行同一挑法（那一天的依据），免费按今日页的时辰盘、出行的时段挑
-  const [hl, setHl] = useState<{ date: string; line?: string; today?: true } | null>(null);
+  const [hl, setHl] = useState<{ date: string; line?: string; today?: true; vs?: Record<string, string> } | null>(null);
   // 第十轮 p27-5：这天忌栏另有「出行」的，和今日页说同一句
   const [ji, setJi] = useState<{ date: string; no: boolean } | null>(null);
   useEffect(() => {
@@ -103,7 +103,7 @@ export default function ChuxingTool() {
     const win = hourWindow('chuxing');
     const a = pickDefaults('chuxing', jia, nowParts().date);
     // 第十轮 p07-3：钟点原样照「选日子」的，不再按方向删（删完说「没有好时辰」，和选日子相反）；方向和钟点不合的在下面说一句
-    const two = (hs: Parameters<typeof hoursLine>[0], ban?: Set<string>) => ({ line: hoursLine(hs, ban, win, 'chuxing') });
+    const two = (hs: Parameters<typeof hoursLine>[0], ban?: Set<string>) => ({ line: hoursLine(hs, ban, win, 'chuxing'), vs: Object.fromEntries((hs ?? []).map((h) => [h.zhi, ban?.has(h.zhi) ? '凶' : h.verdict])) });
     fetchBasis(d, 'chuxing', a.couple, a.zhu)
       .then((b) => two(b.hours, bannedHours(b.judged?.cautions)))
       .catch((e) => (e instanceof AlmanacLocked ? fetchZiliao(d).then((z) => ({ ...two(hoursFor(z.hours, jia).hours /* 第八轮三 H4（z3）：和今日页同一做法，去掉冲「我家」主事人的时辰 */), today: true as const })) : {}))
@@ -151,6 +151,7 @@ export default function ChuxingTool() {
           const bestMen = best && res.bamen.find((x) => x.fang === best)!.men;
           const fine = FANG8.filter((f) => fangTag(res, f).v !== '不宜'); // 四个凶门总在，不宜的方向至少四个
           const others = fine.filter((f) => f !== best);
+          const runZhi = okTime(ran.time) && ran.time ? zhiOfTime(ran.time) : '';
           const go = ran.fang || best;
           // 往这一方去《玉匣记》说吉的白天时辰：第八轮 F32 起放在展开里，上面「几点出发好」照选日子
           const hours = go ? goodHours(go).filter((z) => DAYTIME.includes(z)) : [];
@@ -180,6 +181,8 @@ export default function ChuxingTool() {
                   // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
                   ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("目的地定了的照常去，不用为方向改行程")}</small></> : <>不用管方向<small>{tidy(`老书这${res.hour ? '个钟点' : '天'}八个方向都没有好说法，方向这一项今天没有好选择，不用管它`.replace('今天', '这天'))}</small></>],
                   ...(mine && fine.length ? [[`你要往${ran.fang}`, mine.v === '不宜' /* 第十轮 p37-3 p04-5 p07-8：出差、探亲的目的地改不了，不再挂红牌 */ ? <>照常去<small>{tidy('老书这天不看好这一边；自己能挑方向的才用避，原因见下面「各方向为什么」')}</small></> : <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
+                  // 第十轮回归 p04：填了几点出发的，先答这个钟点好不好（车票、机票改不了的照常走）
+                  ...(runZhi && hl?.vs?.[runZhi] && hlOk ? [[`你选的${runZhi}时`, <>{/凶/.test(hl.vs[runZhi]) ? '不太顺' : hl.vs[runZhi] === '平' ? '平常，可以走' : '不错，可以走'}<small>{tidy(/凶/.test(hl.vs[runZhi]) ? `这个时辰是「${hl.vs[runZhi]}」；能改就用下面的时辰，车票、机票定了的照常走` : `这个时辰是「${hl.vs[runZhi]}」`)}</small></>] as [string, ReactNode]] : []),
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
                   ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和「今日」同一份）' : '和「选日子」里「出行」挑的时辰一样'}${hourNote}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],
                 ]}
