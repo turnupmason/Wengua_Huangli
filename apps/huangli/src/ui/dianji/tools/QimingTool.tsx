@@ -3,7 +3,7 @@ import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } fro
 import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShare';
 import { useJia, useJiaStore, isLichunDay } from '../../../services/jia';
-import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
+import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { ZhDate } from '../../JiaCard';
@@ -59,9 +59,13 @@ const iniOf = (py: string) => parsePinyin(py)[0];
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 /** gender '都'＝还不知道，男女都看（第十轮 p15-2：不再默认「不分」，先问一声再算）；want、avoid＝想要、不要的字。 */
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string; want?: string; avoid?: string }
-const sexOf = (g: string) => (g === '都' ? '' : g);
+/** 双胞胎（D-0039）：两个孩子各按男、女取字。 */
+const TWIN: Record<string, [string, string]> = { 龙凤: ['男', '女'], 双男: ['男', '男'], 双女: ['女', '女'] };
+const sexOf = (g: string) => (g === '都' || TWIN[g] ? '' : g);
+const LEAN = { 男: '偏男', 女: '偏女', '': '都行' } as const;
 /** fromList：从名单点「看这个名字」来的（名单照旧展开）；自己填的名字，名单收起（第三轮试用 y1）。 */
-interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: (Peizi & { mark: string; show: string })[]; pool: PoolZi[]; que: string[]; /** 想要的字配不上时：是哪几个字、去掉它能配几个（第十轮复测 p23-N1）。 */ noWant?: { zi: string; left: number }; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null; fromList: boolean }
+type Pz = Peizi & { mark: string; show: string };
+interface QmRun { form: QmForm; py: { num: string[]; mark: string[] }; pz: Pz[]; pairs?: { a: Pz; b: Pz; zi: string }[]; pool: PoolZi[]; que: string[]; /** 想要的字配不上时：是哪几个字、去掉它能配几个（第十轮复测 p23-N1）。 */ noWant?: { zi: string; left: number }; bazi: { pillars: string[]; count: Record<string, number>; withTime: boolean } | null; fromList: boolean }
 /** 「一诺」不读成 yí nuò：名字按字的本调注音（第三轮试用 m3）。 */
 /** 窄屏下 .dj-share 两列：带孩子名字的长按钮占满一行。 */
 const WIDE = { gridColumn: '1 / -1' } as const;
@@ -125,7 +129,7 @@ function ziWxOf(d: QmData, ch: string, py: string): readonly [string, string] | 
 }
 
 /** 收藏的名字：存下当时算出的结果，比较时不再重算（只存本机）。 */
-interface QmFav { name: string; mark: string; zis: { z: string; wx: string; yi: string; n: number }[]; ren: number; di: number; zong: number; sancai: string; bu: string }
+interface QmFav { name: string; /** 男孩名、女孩名、都行（早先存的没有） */ sex?: '男' | '女' | ''; mark: string; zis: { z: string; wx: string; yi: string; n: number }[]; ren: number; di: number; zong: number; sancai: string; bu: string }
 const FAV_KEY = 'huangli.qiming.fav.v1';
 const loadFav = (): QmFav[] => {
   try {
@@ -187,11 +191,11 @@ export default function QimingTool() {
       /* 私密窗口等：只在本页生效 */
     }
   };
-  /** 收藏或取消；最多留 6 个（并排比较放得下）。 */
-  const toggleFav = (name: string, make: () => QmFav | null) => {
+  /** 收藏或取消；最多留 12 个（两个孩子各留几个，第十一轮 r23-8）。 */
+  const toggleFav = (name: string, make: () => QmFav | null, sex: '男' | '女' | '' = '') => {
     if (fav.some((x) => x.name === name)) return saveFav(fav.filter((x) => x.name !== name));
     const f = make();
-    if (f) saveFav([...fav, f].slice(-6));
+    if (f) saveFav([...fav, { ...f, sex }].slice(-12));
   };
   /** keepPage：从名单点「看这个名字」时名单不换批（第二轮试用 n2）。 */
   /** 从名单点进一个名字：记下是哪一个，返回时回到名单原位置（第十轮 p23-1）。 */
@@ -254,20 +258,25 @@ export default function QimingTool() {
       }
       // 已经占了三个以上的五行，算过多（八个字分五样，平均不到两个）
       const duo = bazi ? WX5.filter((x) => bazi.count[x] >= 3) : [];
+      const twin = f.ming ? undefined : TWIN[f.gender];
       const match = (w: string) => peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai, 120, true, { duo, want: w });
-      const pz = xe.every(Boolean)
-        ? match(want.join('')).map((p) => ({
-            ...p,
-            show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
-            mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head', ...PY_OPT }) as string[]).join(' '),
-          }))
-        : [];
+      const dress = (p: Peizi): Pz => ({
+        ...p,
+        show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
+        mark: (pinyin(f.xing + p.ming, { type: 'array', surname: 'head', ...PY_OPT }) as string[]).join(' '),
+      });
+      const pz = xe.every(Boolean) && !twin ? match(want.join('')).map(dress) : [];
+      /** 双胞胎：男孩、女孩各配一份，再挑能成对的（两个字的名，共一个字）。 */
+      const sexPool = (sex: string) => pool.filter((z) => (!z.sex || z.sex === sex) && z.lei !== (sex === '男' ? '柔' : '刚'));
+      const twinList = (sex: string) => peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), sexPool(sex), 2, d.t81, que, d.yy, d.sancai, 4000, false, { duo, want: want.join(''), loose: true });
+      const la = twin && xe.every(Boolean) ? twinList(twin[0]) : [];
+      const pairs = twin && twins(la, twin[1] === twin[0] ? la : twinList(twin[1])).map((x) => ({ a: dress(x.a), b: dress(x.b), zi: x.zi }));
       setData(d);
       setFan({});
       if (!keepPage) setPage(0);
       setForm(f);
-      setRan({ form: f, py, pz, pool, que, ...(want.length && !pz.length && xe.every(Boolean) ? { noWant: { zi: want.join('、'), left: match('').length } } : {}), bazi, fromList: keepPage });
-      if (f.gender !== '都') noteBirth({ birth: f.date, time: f.time, sex: f.gender as '男' | '女' | '' });
+      setRan({ form: f, py, pz, pairs, pool, que, ...(want.length && !pz.length && !twin && xe.every(Boolean) ? { noWant: { zi: want.join('、'), left: match('').length } } : {}), bazi, fromList: keepPage });
+      if (f.gender !== '都' && !TWIN[f.gender]) noteBirth({ birth: f.date, time: f.time, sex: f.gender as '男' | '女' | '' });
     } catch {
       setData('net');
     } finally {
@@ -325,7 +334,7 @@ export default function QimingTool() {
     const describe = (text: string) => birthWording(text, partial);
     const verdict = w ? describe(nameVerdict({ grades: [w.ren, w.di, w.zong].map(grade), sancai: sc?.grade, yin: putonghua ? yin.length : 0, yong: yong.length, que, bu })) : '';
     const mineFav = hasMing && w ? favOf(data, rf.xing, rf.ming, py.num, py.mark, que, partial) : null;
-    live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : `已配出 ${pz.length} 个名字`;
+    live = hasMing ? `${rf.xing}${rf.ming}：${verdict}` : ran.pairs ? `已配出 ${ran.pairs.length} 对名字` : `已配出 ${pz.length} 个名字`;
     const isFav = (name: string) => fav.some((x) => x.name === name);
     /** 粤拼与香港证件拼法（字库没有粤语读音的字就不给）；台湾的给注音与台湾护照拼法（第七轮 K10，x20）。 */
     const tw = localRegion() === 'TW';
@@ -337,30 +346,33 @@ export default function QimingTool() {
       const yue = all.map((x) => x.split(' ')[0]);
       return `粤语拼音 ${yue.join(' ')}；香港证件拼法参考 ${yue.map(hkSpell).join(' ')}`;
     };
+    /** 名单里的一个名字；rank 是名字前的小字，sex 收藏时记下是男孩名还是女孩名。 */
+    const nameRow = (p: Pz, rank: string, sex: '男' | '女' | '' = (rf.gender || p.sex) as '男' | '女' | '') => {
+      const zs = [...p.show];
+      const byZi = zs.flatMap((z, k) => (p.fill.includes(p.wx[k]) ? [`${z}属${p.wx[k]}`] : [])); // 第十轮复测 y3-N10：哪个字带哪样
+      const byGe = p.fill.filter((q) => !p.wx.includes(q));
+      const name = rf.xing + p.show;
+      return (
+        <>
+          <p className="qm-pz-name"><span className="qm-rank">{rank}</span><b>{tidy(name)}</b><span>{p.mark}</span>{!rf.gender && !ran.pairs && <span className="qm-lean">{LEAN[p.sex]}</span>}
+            {/* 第十轮复测 y3-N4：两个大按钮收成一行里的小字钮，一屏看得到五六个名字 */}
+            {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」点了去开通（原来能绕过次数看任意名字）；第十轮 p23-9：不再每张卡都写「开通会员」 */}
+            <span className="qm-acts no-print">
+              {trial?.spent ? <button type="button" aria-label="看这个名字（会员）" onClick={() => openAccount('join')}>细看</button> : <button type="button" aria-label="看这个名字" disabled={busy || stale} onClick={() => openName(p.show)}>细看</button>}
+              <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial), sex)}>{isFav(name) ? '已收藏' : '收藏'}</button>
+            </span></p>
+          {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
+          {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
+          {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
+          <p className="qm-yi">{tidy([...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；'))}{byZi.length + byGe.length > 0 && <>{' '}<span className="qm-tags">{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</span></>}</p>
+          {isFav(name) && <p className="qm-go no-print"><button type="button" onClick={() => document.getElementById('qm-fav')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>已收藏 {fav.length} 个，去比较</button></p>}
+        </>
+      );
+    };
     const pzList = pz.length ? (
       <>
         <ul className="qm-pz">
-          {shown.map((p, i) => {
-            const zs = [...p.show];
-            const byZi = zs.flatMap((z, k) => (p.fill.includes(p.wx[k]) ? [`${z}属${p.wx[k]}`] : [])); // 第十轮复测 y3-N10：哪个字带哪样
-            const byGe = p.fill.filter((q) => !p.wx.includes(q));
-            const name = rf.xing + p.show;
-            return (
-              <li key={p.ming} data-ming={p.show}>
-                <p className="qm-pz-name"><span className="qm-rank">第 {i + 1}</span><b>{tidy(name)}</b><span>{p.mark}</span>
-                  {/* 第十轮复测 y3-N4：两个大按钮收成一行里的小字钮，一屏看得到五六个名字 */}
-                  {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」点了去开通（原来能绕过次数看任意名字）；第十轮 p23-9：不再每张卡都写「开通会员」 */}
-                  <span className="qm-acts no-print">
-                    {trial?.spent ? <button type="button" aria-label="看这个名字（会员）" onClick={() => openAccount('join')}>细看</button> : <button type="button" aria-label="看这个名字" disabled={busy || stale} onClick={() => openName(p.show)}>细看</button>}
-                    <button type="button" aria-pressed={isFav(name)} onClick={() => toggleFav(name, () => favOf(data, rf.xing, p.show, [...py.num.slice(0, fu), ...[...p.ming].map(() => '')], p.mark.split(' '), que, partial))}>{isFav(name) ? '已收藏' : '收藏'}</button>
-                  </span></p>
-                {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
-                {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
-                {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
-                <p className="qm-yi">{tidy([...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；'))}{byZi.length + byGe.length > 0 && <>{' '}<span className="qm-tags">{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</span></>}</p>
-              </li>
-            );
-          })}
+          {shown.map((p, i) => <li key={p.ming} data-ming={p.show}>{nameRow(p, `第 ${i + 1}`)}</li>)}
         </ul>
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个（还有 {left} 个）</button></p>
@@ -371,6 +383,24 @@ export default function QimingTool() {
       </>
     ) : null;
     const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；用字能补上所缺五行的排在前面（标着哪个字属什么），靠笔画数补的在后（标「笔画补」），再加上已经过多的那样五行的往后排' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
+    /** 双胞胎：一对一张卡，两个名字上下放。 */
+    const pairList = ran.pairs?.length ? (
+      <>
+        <ul className="qm-pz">
+          {ran.pairs.slice(0, (page + 1) * 6).map((x, i) => (
+            <li key={x.a.ming + x.b.ming} className="qm-pair">
+              <p className="dj-basis">{tidy(`第 ${i + 1} 对，都带「${x.zi}」`)}</p>
+              <div data-ming={x.a.show}>{nameRow(x.a, `${TWIN[ran.form.gender][0]}孩`, TWIN[ran.form.gender][0] as '男' | '女')}</div>
+              <div data-ming={x.b.show}>{nameRow(x.b, `${TWIN[ran.form.gender][1]}孩`, TWIN[ran.form.gender][1] as '男' | '女')}</div>
+            </li>
+          ))}
+        </ul>
+        {ran.pairs.length > (page + 1) * 6
+          ? <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看几对（还有 {ran.pairs.length - (page + 1) * 6} 对）</button></p>
+          : <p className="dj-lead">{tidy(`${ran.pairs.length} 对都列在这里了。想多看，可以在「想要的字」里填一个字再测。`)}</p>}
+        {stale && <p className="dj-lead" role="status">{tidy('填的内容改了，重新点「测算」再看名字。')}</p>}
+      </>
+    ) : null;
     /** 三才一行的小字：天格、人格、地格的五行连起来怎么生克（相同的不写）。 */
     const sancaiSmall = (g: NonNullable<typeof w>) => {
       const [a, b, c] = [g.tian, g.ren, g.di].map(wxOfNum);
@@ -398,9 +428,10 @@ export default function QimingTool() {
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
     const nw = ran.noWant;
+    const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const head = hasMing
       ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (!(putonghua && yin.length) && !yong.length ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
-      : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
+      : ran.pairs?.length ? `${rf.xing}姓双胞胎：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓双胞胎：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
     const yinRow = <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
     const yongRow = <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const [a, b] = x.split(/(?<=规范简化字)(?=「)/); const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>;
@@ -409,7 +440,7 @@ export default function QimingTool() {
         <Answer
           tone={!w ? 'ping' : bad || sancaiBad ? 'ping' : 'ji'}
           head={head}
-          say={tidy(bad || sancaiBad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。${bad ? `笔画上有 ${bad} 个数老书说不吉` : `笔画的三才（三个数的五行搭配）书里算${sc!.grade}`}，这套算法是近代从日本传来的，看看就好。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
+          say={tidy(bad || sancaiBad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。${bad ? `笔画上有 ${bad} 个数老书说不吉` : `三个笔画数都不凶，只有三才（这三个数的五行搭配）书里算${sc!.grade}`}。家里老人常看这个，所以列出来，信不信由你。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
           rows={[
             // 第十轮 p23-11：最想看的是字义，放第一行
             ...(mingIdx.some((i) => data.ziyi[ents[i]?.z ?? chars[i]]) ? [['字义', <>{mingIdx.filter((i) => data.ziyi[ents[i]?.z ?? chars[i]]).map((i) => <span key={i} style={{ display: 'block' }}>{tidy(`${chars[i]}：${data.ziyi[ents[i]?.z ?? chars[i]]}`)}</span>)}</>] as [ReactNode, ReactNode]] : []),
@@ -417,7 +448,7 @@ export default function QimingTool() {
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
             ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(sancaiSmall(w))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -473,7 +504,7 @@ export default function QimingTool() {
         </section>
         {mineFav && (
           <div className="dj-share no-print">
-            <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav)}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
+            <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
             <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [verdict, mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')].filter(Boolean), file: `起名-${mineFav.name}` })}>分享图片</button>
             <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
             {shared && <span role="status">{shared}</span>}
@@ -484,17 +515,19 @@ export default function QimingTool() {
     const suggest = !hasMing && (
       <>
         <Answer
-          tone={pz.length ? 'ji' : 'ping'}
+          tone={pz.length || ran.pairs?.length ? 'ji' : 'ping'}
           head={head}
-          say={tidy(pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo)}
+          say={tidy(ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再测。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo)}
           rows={wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : undefined}
         />
+        {!trial?.spent && <p className="alm-place-pick no-print" role="group" aria-label="换着看">{([['男', '男孩'], ['女', '女孩'], ['都', '都看'], ['龙凤', '一男一女双胞胎']] as const).map(([g, t]) => <button key={g} type="button" aria-pressed={ran.form.gender === g} disabled={busy} onClick={() => run({ gender: g })}>{t}</button>)}</p>}
         {nw && nw.left > 0 && !trial?.spent && <p className="dj-share no-print"><button type="button" style={WIDE} disabled={busy} onClick={() => run({ want: '' })}>去掉「{nw.zi}」，看 {nw.left} 个名字</button></p>}
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
         <Todo items={[
-          ...(pz.length ? [tidy('点「细看」，看每个字的读音、笔画和字义。'), tidy('喜欢的点「收藏」，最多留 6 个放在一起比较。')] : []),
+          ...(pz.length || ran.pairs?.length ? [tidy('点「细看」，看每个字的读音、笔画和字义。'), tidy('喜欢的点「收藏」，最多留 12 个，按男孩、女孩分开比较。')] : []),
           ...kidTodo,
         ]} />
+        {pairList && <section><h3 className="dj-h">成对的名字</h3>{pairList}</section>}
         {pz.length > 0 && (
           <section>
             <h3 className="dj-h">帮你配名字</h3>
@@ -506,8 +539,8 @@ export default function QimingTool() {
     );
     res = (
       <>
-        <Spend input={ran.fromList ? { ...rf, ming: '' } : rf} /* 从名单点进一个名字的，留的是那份名单 */ />
-        {hasMing && ran.fromList && from.current && <p className="qm-back no-print"><button type="button" onClick={() => history.back()}>‹ 回到 {pz.length} 个名字</button></p>}
+        <Spend input={{ ...rf, gender: ran.form.gender, ...(ran.fromList ? { ming: '' } : {}) }} /* 从名单点进一个名字的，留的是那份名单 */ />
+        {hasMing && ran.fromList && from.current && <p className="qm-back no-print"><button type="button" onClick={() => history.back()}>‹ 回到{TWIN[ran.form.gender] ? '名单' : ` ${pz.length} 个名字`}</button></p>}
         {ming}
         {suggest}
         {w && (
@@ -564,7 +597,7 @@ export default function QimingTool() {
             {pz.length ? <>{pzList}{pickHow}</> : <p>{tidy(sayNo)}</p>}
           </More>
         )}
-        {!hasMing && pz.length > 0 && <More title="这些名字是怎么挑的">{pickHow}</More>}
+        {!hasMing && (pz.length > 0 || !!ran.pairs?.length) && <More title="这些名字是怎么挑的">{pickHow}</More>}
         {combos.length > 0 && (() => {
           // 自己挑字的建议（创始人 2026-12-07：建议笔画、偏旁、五行，多方考虑）：笔画组合按三才、天格外格排，每组举出可用的字
           const xs = strokes.slice(0, fu);
@@ -616,10 +649,15 @@ export default function QimingTool() {
   const favGrade = (n: number) => (data && data !== 'net' ? gradeOf(n, data.t81) : '');
   const favSec = fav.length > 0 && data && data !== 'net' && (
           <section className="pro-card qm-fav" id="qm-fav">
-            <h3>收藏的名字<small>{tidy("只存在这台设备上，最多 6 个")}</small></h3>
+            <h3>收藏的名字<small>{tidy("只存在这台设备上，最多 12 个")}</small></h3>
             {/* 第十轮 p23-2：原来是六列的表，手机上错位、对不上谁是谁——一个名字一张卡 */}
+            {/* 第十一轮 r23-8：按男孩、女孩分开放，两个孩子好比 */}
+            <div className="qm-two">
+            {([['男', '男孩'], ['女', '女孩'], ['', '都行']] as const).map(([g, t]) => { const l = fav.filter((f) => (f.sex ?? '') === g); return l.length > 0 && (
+            <div key={t}>
+            {fav.some((f) => f.sex) && <h4 className="dj-h4">{t}</h4>}
             <ul className="qm-cards">
-              {fav.map((f) => (
+              {l.map((f) => (
                 <li key={f.name}>
                   <p className="qm-pz-name"><b>{tidy(f.name)}</b><span>{f.mark}</span></p>
                   <dl>
@@ -631,6 +669,9 @@ export default function QimingTool() {
                 </li>
               ))}
             </ul>
+            </div>
+            ); })}
+            </div>
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏' })}>分享图片</button>
               <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
@@ -658,10 +699,13 @@ export default function QimingTool() {
             <option value="男">男孩</option>
             <option value="女">女孩</option>
             <option value="都">还不知道（男女都看）</option>
+            <option value="龙凤">双胞胎：一男一女</option>
+            <option value="双男">双胞胎：两个男孩</option>
+            <option value="双女">双胞胎：两个女孩</option>
           </select>
         </label></Bad>
         <label>名取几个字
-          <select value={form.len} onChange={(e) => set({ len: e.target.value })}>
+          <select value={TWIN[form.gender] ? '2' : form.len} disabled={!!TWIN[form.gender]} onChange={(e) => set({ len: e.target.value })}>
             <option value="2">两个字</option>
             <option value="1">一个字</option>
           </select>
@@ -683,7 +727,6 @@ export default function QimingTool() {
       <div ref={resRef} tabIndex={-1} className="dj-result">
         {res}
       </div>
-      {fav.length > 0 && favSec && ran && <p className="qm-float no-print"><button type="button" onClick={() => document.getElementById('qm-fav')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>已收藏 {fav.length} 个 · 去比较</button></p> /* 第十轮 p23-8 */}
       {favSec}
     </div>
   );

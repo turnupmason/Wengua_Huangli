@@ -12,7 +12,7 @@ import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacSh
 import { laoJi, leafSummary } from '../../../domain/plain';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -98,7 +98,7 @@ export default function SuyaoTool() {
   const leaf = useMyLeaf(res && ran ? ran.day : null, PLAIN_EV);
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
-  const [friend] = useState(() => { const p = new URLSearchParams(location.hash.split('?')[1] ?? ''), x = p.get('from') === '1' ? p.get('xiu') ?? '' : ''; return x.length === 1 && XIU27.includes(x) ? x : ''; });
+  const [friend] = useState(() => { const x = friendLink()?.get('xiu') ?? ''; return x.length === 1 && XIU27.includes(x) ? x : ''; });
   const [nan, nv] = jiaNames(jia);
   const fam: [string, string][] = [
     ...(jia.birth ? [[nan, jia.birth] as [string, string]] : []),
@@ -129,7 +129,7 @@ export default function SuyaoTool() {
   );
   return (
     <div className="dj-tool">
-      {friend && !res && <Answer head={`朋友的本命宿是${xiuSay(friend)}`} say="在下面填你的生日，看看你是哪一宿。" />}
+      {friend && !res && <Answer head={<>朋友的本命宿是<span className="alm-nw">{friend}宿</span>{xiuSay(friend).slice(2)}</>} say="在下面填你的生日，看看你是哪一宿。" />}
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"

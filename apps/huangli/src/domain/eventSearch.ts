@@ -10,7 +10,7 @@ import { toJian } from './fanti';
 import { dayGz } from './ganzhi';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { askSearch } from './searchAsk';
+import { askSearch, WENCHANG } from './searchAsk';
 
 /**
  * 现代说法 → 古书里最接近的事；note 写在结果旁边，{q} 换成用户打的词（第四轮 Q-07：提示里的词要和输入一样）。
@@ -517,6 +517,8 @@ function search1(q0: string, now: Date): EventSearch {
   if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$|老了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
   // 第十轮 p05-5：两个人的事，另给合不合的入口
   if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, meet: true, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }, ...(r.more ?? [])] };
+  // 第十一轮：读书考试的，另给书桌朝哪边（考驾照的不给）
+  if (!r.link && r.hits[0]?.id === 'kaoshi' && /[高中]考|考[研公编证级试]|[国省月会]考|公务员|事业编|教资|四六级|雅思|托福|期末|[笔初复]试/.test(q)) return { ...r, link: WENCHANG };
   return r;
 }
 /** D-0023 第 23 点给今日、出行两个出口；第十一轮 r04-10 嫌按钮抢眼，改成底下一条链接 */

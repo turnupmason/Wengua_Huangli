@@ -15,9 +15,39 @@ const RE = new RegExp([
 /** 话里有没有轻生、自伤的意思（繁体先转简体）。宁可多认，不漏。 */
 export const isCrisis = (text: string): boolean => RE.test(toJian(text).toLowerCase());
 
-export interface CrisisText { head: string; near: string; danger: string; tel: { label: string; tel: string }[] }
+/** 除了轻生，还有四类不该拿来占的事（第十一轮 r28-1：问「孩子发烧要不要去医院」，小六壬答「不必急在这一时」）。小六壬、解梦用。 */
+export type HelpKind = 'life' | 'harm' | 'ill' | 'doctor' | 'money';
+/** 不是真的在说伤、病的说法，先去掉再认。 */
+const NOT = /发烧友|[饿渴吓累笑气困热冷冻烦忙急]死|被打(?:动|脸|扰|败|折|断|分|卡|回|压|击|招|搅|开|扮|入|乱|消)|打我(?:的)?(?:电话|手机|微信)|(?:感情|内心|心里|心灵|情感)[^，。]{0,4}受伤|头[疼痛]的事|(?:考|当|做|嫁|娶|追|喜欢)[^，。]{0,4}(?:医生|大夫)|医院的?(?:工作|面试|编制|录用|offer|实习)|开门见红/g;
+const WHO: [HelpKind, RegExp][] = [
+  // 被打、被侵害
+  ['harm', /家暴|(?:被|挨)[^，。]{0,5}打(?!电话|分|折|扰|动|脸|断|工|卡|扫|听|印|车|球|包|算)|打我|打老婆|打孩子|动手打|掐(?:我|脖子)|拿刀|强奸|强暴|性侵|猥亵|性骚扰|(?:被|有人|老是?)跟踪|跟踪我|尾随|有人跟着我|威胁(?:我|要)|虐待|囚禁|不让我出门|绑架|勒索/],
+  // 急病、受伤、出血、怀孕不适
+  ['ill', /发烧|发高烧|高烧|低烧|退烧|烧到[三四34]|抽搐|惊厥|昏迷|晕倒|昏倒|晕过去|休克|叫不醒|喘不[上过]|呼吸困难|胸口?[疼痛闷]|心口[疼痛]|心脏[疼痛]|心绞痛|心梗|中风|脑梗|脑出血|吐血|咳血|便血|尿血|流血|出血|失血|骨折|骨裂|摔[伤断破]|摔(?:到|着)了?头|[撞磕碰](?:到|着|了)+头|受伤|烫[伤着]|烧伤|割伤|咬伤|被[^，。]{0,3}[咬蜇]|中毒|误[吞食]|噎|呛到|溺水|触电|过敏|急诊|救护车|急救|上吐下泻|呕吐|吐了|拉肚子|腹泻|肚子[^，。]{0,3}[疼痛]|剧痛|[疼痛]得|见红|破水|胎动|流产|早产|宫缩|保胎|出车祸|(?:怀孕|怀着|孕妇|孕期|有孕)[^。]{0,8}(?:疼|痛|血|不舒服|难受|吐|晕|摔|肿)/],
+  // 看病、吃药、手术（不一定急）
+  ['doctor', /生病|病了|得病|病情|病重|(?:的|这|啥|什么|个)病|看病|治病|就医|就诊|医院|医生|大夫|看中医|手术|开刀|动刀|化疗|放疗|肿瘤|癌|结节|[吃服停用换]药|打针|输液|疫苗|住院|复查|体检|活检|确诊|感冒|咳嗽|头[疼痛晕]|牙[疼痛]|胃[疼痛]|腰[疼痛]|痛经|失眠|抑郁|不舒服|身体|康复|痊愈|剖腹|剖宫|顺产|分娩|打胎|人流|堕胎|血压|血糖|心脏病|糖尿病|新冠|流感|甲流|(?:怀孕|孕妇|孕期)[^。]{0,4}[吃药]/],
+  // 借钱、押钱去赌去炒
+  ['money', /网贷|高利贷|借钱[^，。]{0,4}[炒赌买投]|贷款[^，。]{0,4}[炒赌投]|借贷|套现|炒股|炒币|炒黄金|股票|股市|翻本|回本|加杠杆|满仓|梭哈|赌博|赌球|赌钱|赌场|下注|博彩|刷单/],
+];
+/** 话里说到人命、身体、人身安全、借钱去赌的，是哪一类；都没说到给 null。最要紧的先认。 */
+export function helpKind(text: string | undefined): HelpKind | null {
+  if (!text?.trim()) return null;
+  if (isCrisis(text)) return 'life';
+  const t = toJian(text).replace(/\s+/g, '').replace(NOT, '　');
+  return WHO.find(([, re]) => re.test(t))?.[0] ?? null;
+}
+/** 解梦框里写的不是梦、是眼下的真事（「孩子发烧要不要去医院」「活着没意思」）；写的是梦（「梦见流血」）给 null，照样解。 */
+export function helpInDream(text: string): HelpKind | null {
+  const k = helpKind(text);
+  if (!k || /[梦夢]/.test(text)) return null;
+  const asking = /要不要|该不该|用不用|能不能|可不可以|会不会|是不是|怎么办|怎麼辦|吗|嗎|[？?]/.test(text);
+  return asking || (k === 'life' && !/跳楼|跳樓|跳河|跳江|跳海|跳桥|上吊|自杀$|自殺$/.test(text)) ? k : null;
+}
+
+export interface CrisisText { head: string; near: string; danger: string; /** 被打、被侵害的另有专线 */ tel: { label: string; tel: string }[] }
 /** 求助文字；region 用现有的地区设置（services/holidayRegion 的 holidayDefault）。认不出地区的只写「当地急救电话」，不猜号码。 */
-export function crisisText(region: HolidayRegion | ''): CrisisText {
+export function crisisText(region: HolidayRegion | '', kind: HelpKind = 'life'): CrisisText {
+  if (kind !== 'life') return otherText(region, kind);
   const tel = region === 'cn' ? [{ label: '心理援助热线', tel: '12356' }, { label: '急救', tel: '120' }, { label: '报警', tel: '110' }]
     : region === 'us' ? [{ label: '心理危机热线', tel: '988' }, { label: '急救、报警', tel: '911' }] : [];
   return {
@@ -25,5 +55,28 @@ export function crisisText(region: HolidayRegion | ''): CrisisText {
     near: '先找一个信得过的人，家人、朋友、同事都行，打电话或当面告诉他，请他陪着你。要是你在担心别人，先去陪着他，别让他一个人待着。',
     danger: tel.length ? '有立即的危险，马上打急救电话。想找人说说话，也可以打热线。' : '有立即的危险，马上打当地急救电话。当地的心理援助热线也可以打。',
     tel,
+  };
+}
+/** 看病、受伤、被打、借钱去赌：各说各的，电话同样按地区给。 */
+function otherText(region: HolidayRegion | '', kind: Exclude<HelpKind, 'life'>): CrisisText {
+  const sos = region === 'cn' ? [{ label: '急救', tel: '120' }] : region === 'us' ? [{ label: '急救', tel: '911' }] : [];
+  const call = sos.length ? '马上打急救电话。' : '马上打当地急救电话。';
+  if (kind === 'harm') return {
+    head: '先保住自己，现在就报警。',
+    near: '离开那个人，去有人的地方再打电话。受了伤先去医院，病历和照片都留着。不方便说话，就把你在哪里发给信得过的人，让人替你报警。',
+    danger: sos.length ? '' : '打当地的报警电话。',
+    tel: region === 'cn' ? [{ label: '报警', tel: '110' }, ...sos, { label: '妇女维权', tel: '12338' }] : region === 'us' ? [{ label: '报警、急救', tel: '911' }, { label: '家暴求助', tel: '1-800-799-7233' }] : [],
+  };
+  if (kind === 'money') return {
+    head: '借钱、押钱的事，别靠占问来定。',
+    near: '说吉说凶，赔了都要自己还。借来的钱、赔不起的钱，不拿去炒，不拿去赌。先放一晚，和家里人说一声再决定。',
+    danger: '有人催你马上转钱、借钱，先当骗子防。',
+    tel: [],
+  };
+  return {
+    head: kind === 'ill' ? '现在就去看医生。' : '身体的事，听医生的，该去就去。',
+    near: kind === 'ill' ? '拿不准严不严重，也先去医院，或打电话问医生。' : '约好的检查、手术照常去，药怎么吃问医生。',
+    danger: `${kind === 'ill' ? '喘不上气、叫不醒、抽搐、血止不住、疼得厉害，' : '忽然加重了别等，'}${call}`,
+    tel: sos,
   };
 }

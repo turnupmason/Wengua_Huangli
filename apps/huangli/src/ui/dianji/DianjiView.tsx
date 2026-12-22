@@ -11,7 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy, squeeze } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, ORIGINAL_BOOKS, whiteOnly, TRIAL_TOOLS, recentTools, toolLeft, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import type { EntitlementState } from '../../services/entitlement';
@@ -36,6 +36,7 @@ export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'benming'
 export const TOOL_GROUPS = [
   { id: 'ming', label: '按生日看' },
   { id: 'ri', label: '日子与兆头' },
+  { id: 'xue', label: '读书考试' }, // 第十一轮 r06-8：考生不会去婚嫁里找文昌
   { id: 'jia', label: '婚嫁与孩子' },
   { id: 'fang', label: '房子与方位' },
 ] as const;
@@ -56,7 +57,7 @@ export const TOOLS = [
   { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '哪天是神佛生日、斋日', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
   { id: 'chuxing', group: 'ri', label: '出行看日子', text: '哪天走、朝哪边走', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
   { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '接亲方向、婚床摆法', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
-  { id: 'wenchang', group: 'jia', label: '文昌位与考试', text: '书桌方位、考试日子', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
+  { id: 'wenchang', group: 'xue', label: '文昌位与考试', text: '书桌方位、考试日子', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
   { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '本命星宿、两人合不合', books: ['《宿曜经》', '《选择》（古今图书集成本）'] },
   { id: 'guansha', group: 'jia', label: '小儿关煞', text: '老人说孩子「犯关」', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '灶口朝哪、灶放哪边', books: ['《剋择讲义》', '《造命宗镜集》'] },
@@ -77,8 +78,7 @@ const docHref = (b: string, d: string, extra = '') => `#/dianji/book?b=${b}&d=${
 
 // 第十轮复测 p26-N1：58 部的第一篇都是白话讲解，都免费；《玉匣记》后来另有一篇要会员，不再说「全书免费」；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
 const FREE_DOCS = '每本书的白话讲解都免费';
-const DAILY = TOOLS.filter((t) => DAILY_TOOLS.has(t.id));
-const LOCK_TEXT = `书目、摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
+const LOCK_TEXT = `书目、摘要与目录免费，${FREE_DOCS}；推算里${TOOL_FREE}；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
@@ -702,7 +702,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         </p>
       )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
-        {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（Tools.tsx trialNote），只说一次 */}
+        {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（domain/dianji.ts trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具……第一次打开要几秒，请稍候。")}</p>}>
           <Tools id={t.id} trial={trial} spent={tried} />
         </Suspense>
@@ -733,15 +733,14 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
   return <Home ctx={ctx} />;
 }
 
-/** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
-export const tagOf = (id: string) =>
-  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? (toolLeft(id) === 2 ? '今明两天随便改' : '今天随便改') : '可免费试 1 次';
+/** 推算首页每项的小标签：和工具页里的试用说明同一处出（domain/dianji.ts）。 */
+export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会员');
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
     <a key={t.id} href={`#/tuisuan/${t.id}`}>
-      {/* 2026-12-18：「可免费试 1 次」上面说过一次，每张卡不再重复；只标用过的和会员专用的 */}
-      <b>{tidy([t.label, ent !== 'member' && tagOf(t.id) !== '可免费试 1 次' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
+      {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费 */}
+      <b>{tidy([t.label, ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
       <small>{tidy(phrases(t.text))}</small>
     </a>
   ));
@@ -757,17 +756,17 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       ) : cards(list)}
     </section>
   );
-  // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；列在上面的，「常用」里就不再摆一遍
+  // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片
   const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
-  const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id && !recent.includes(t)) ?? []);
+  const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id) ?? []);
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，天天能用；其余每项免费一次，当天随便改（做七排期两天）。' : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? `${TOOL_FREE}。` : ''}`)}</p>
       </header>
-      {recent.length > 0 && group('recent', '刚用过', recent)}
-      {top.length > 0 && group('top', '常用', top)}
+      {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}
+      {group('top', '常用', top)}
       {TOOL_GROUPS.map((g) => group(g.id, g.label, TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id))))}
     </div>
   );

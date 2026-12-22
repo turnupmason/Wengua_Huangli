@@ -328,6 +328,18 @@ export function parsePinyin(syl: string): [string, string, number] {
 }
 const rhymeCore = (f: string) => (f.length > 1 && 'iuü'.includes(f[0]) ? f.slice(1) : f);
 
+/** 连姓念出来不好听的词（第十一轮 r13-7「沈凡」听着像「审犯」）。shortcut: 手挑的常见词，不是全表；有人再报再加。 */
+const BAD_SOUND: [string, [string, string, number][]][] = '审犯:shen3 fan4|犯人:fan4 ren2|犯法:fan4 fa3|饭桶:fan4 tong3|饭渣:fan4 zha1|肚子疼:du4 zi3 teng2|死人:si3 ren2|失败:shi1 bai4|失身:shi1 shen1|阳痿:yang2 wei3|猥琐:wei3 suo3|糊涂:hu2 tu2|笨蛋:ben4 dan4|傻子:sha3 zi3|骗子:pian4 zi3|流产:liu2 chan3|流氓:liu2 mang2|流血:liu2 xue4|无耻:wu2 chi3|无能:wu2 neng2|无用:wu2 yong4|妖精:yao1 jing1|猪头:zhu1 tou2|猪肉:zhu1 rou4|猪食:zhu1 shi2|狗屎:gou3 shi3|变态:bian4 tai4|倒霉:dao3 mei2|没命:mei2 ming4|没钱:mei2 qian2|没用:mei2 yong4|没戏:mei2 xi4|霉运:mei2 yun4|黑心:hei1 xin1|坏蛋:huai4 dan4|祸害:huo4 hai4|欠债:qian4 zhai4|赔钱:pei2 qian2|输光:shu1 guang1|牢饭:lao2 fan4|假货:jia3 huo4|假药:jia3 yao4|假正经:jia3 zheng4 jing1|贪污:tan1 wu1|胖子:pang4 zi3|聋子:long2 zi3|疯子:feng1 zi3|小三:xiao3 san1|收尸:shou1 shi1|完蛋:wan2 dan4|完了:wan2 le5|魔鬼:mo2 gui3|残废:can2 fei4|残疾:can2 ji2|烂人:lan4 ren2|土匪:tu3 fei3|尸体:shi1 ti3|白痴:bai2 chi1|白费:bai2 fei4|负心:fu4 xin1|下流:xia4 liu2|下贱:xia4 jian4|禽兽:qin2 shou4|送终:song4 zhong1|送死:song4 si3|废人:fei4 ren2|废物:fei4 wu4|阴险:yin1 xian3|愚蠢:yu2 chun3|神经病:shen2 jing1 bing4|屎尿:shi3 niao4|史前:shi3 qian2'
+  .split('|').map((x) => [x.split(':')[0], x.split(':')[1].split(' ').map(parsePinyin)]);
+/** 连姓念，听着像哪个不好听的词：声母、韵母都一样，头一个字声调也一样。 */
+export function badSound(syls: string[], fu: number): { at: number; n: number; word: string } | null {
+  const P = syls.map(parsePinyin);
+  for (let a = fu - 1; a < P.length; a++) for (const [word, W] of BAD_SOUND) {
+    if (a + W.length <= P.length && W.every((x, i) => x[0] === P[a + i][0] && x[1] === P[a + i][1] && (i > 0 || x[2] === P[a][2]))) return { at: a, n: W.length, word };
+  }
+  return null;
+}
+
 /** 读音提示（fu＝姓的字数）。 */
 export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: YinyunData): string[] {
   const P = syls.map(parsePinyin);
@@ -375,6 +387,8 @@ export function yinyunHints(hanzi: string, syls: string[], fu: number, yy: Yinyu
   const [, fin, t] = P[P.length - 1];
   if ((rank[fin] ?? 1) <= 1) out.push('最后一个字的韵母不够响亮，叫起来不够亮');
   if (t === 3) out.push('最后一个字是第三声（拐弯的调），响亮程度稍差');
+  const bad = badSound(syls, fu);
+  if (bad) out.unshift(`「${H.slice(bad.at, bad.at + bad.n).join('')}」连着念，听着像「${bad.word}」`);
   if (yy.homophone_bad[hanzi]) out.push(`读音容易让人联想到「${yy.homophone_bad[hanzi]}」`);
   return out;
 }
@@ -421,7 +435,7 @@ export interface PoolZi { z: string; n: number; wx: string; py: string; sex?: st
  */
 export const clash = (a: PoolZi, b: PoolZi) => (!!a.lei && !!b.lei && (a.lei !== b.lei || a.lei === '刚')) || (!!a.sex && !!b.sex && a.sex !== b.sex);
 /** jin：读音和哪位知名人物相同（第四轮 I-23，只标一句）。 */
-export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[]; jin?: string }
+export interface Peizi { ming: string; n: number[]; w: Wuge; wx: string[]; fill: string[]; jin?: string; /** 偏男、都行、偏女（r13-8） */ sex: '男' | '' | '女'; py: string[] }
 
 /** 稳定的伪随机序（同一个姓每次结果一样，又不按笔画扎堆）。 */
 const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0), 2166136261);
@@ -507,6 +521,9 @@ export function buSay(que: string[], bu: string[]): string {
   return rest.length ? `补上了出生时间里缺的${bu.join('、')}，还缺${rest.join('、')}` : `补上了出生时间里缺的${que.join('、')}`;
 }
 
+/** 字义平淡的字（凡：平凡），配得上也排在最后（第十一轮 r13-7、r40-11）。 */
+const DULL = new Set('凡');
+
 /** 名字偏男（0）、不分（1）、偏女（2）：看字的性别倾向和刚柔。 */
 const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '柔') ? 2 : zs.some((z) => z.sex === '男' || z.lei === '刚') ? 0 : 1);
 
@@ -517,7 +534,7 @@ const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '
  * all：门槛不降（第三轮 I-16，D-0020）。「同一个字最多两次」的名单排在前面，其余同样合格、只是字重复的接在后面，一批批往下翻；
  * 往后翻的同一个字最多再出两次（D-0022 第 39 点，I-33）。
  */
-export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false, pick: { duo?: string[]; want?: string } = {}): Peizi[] {
+export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false, pick: { duo?: string[]; want?: string; /** 给双胞胎配对用：同一个字不限次数 */ loose?: boolean } = {}): Peizi[] {
   const want = new Set(pick.want ?? ''); // 第十轮 p23-10：「想要的字」，名里至少有一个；不受同一个字最多出两次的限制
   const byN = new Map<number, PoolZi[]>();
   for (const p of pool) byN.set(p.n, [...(byN.get(p.n) ?? []), p]);
@@ -535,7 +552,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
       const fill = buWx(que, zs.map((z) => z.wx), w);
       // 第七轮 R10（k18）：「彬飒」「鸿杉」这类男孩名排后仍在名单里，读着别扭，直接不列（女孩名里照用）
       if (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女')) continue;
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: zs.reduce((n, z) => n - (pick.duo?.includes(z.wx) ? 300 : 0), 0) + que.filter((q) => zs.some((z) => z.wx === q)).length * 1000 + fill.length * 100 + base }); // 第十轮 p23-3：靠字补的在前，靠笔画格补的在后；出生时间里已经过多的那样五行，字再加就往后排
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: zs.reduce((n, z) => n - (pick.duo?.includes(z.wx) ? 300 : 0) - (DULL.has(z.z) ? 5000 : 0), 0) + que.filter((q) => zs.some((z) => z.wx === q)).length * 1000 + fill.length * 100 + base }); // 第十轮 p23-3：靠字补的在前，靠笔画格补的在后；出生时间里已经过多的那样五行，字再加就往后排
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);
@@ -551,7 +568,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     // 第五轮 I-32（k18）：和知名人物读音相同或相近（不论声调，如「李宜峰」近「李易峰」）的也不列
     if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || WORD_MING.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same || famousOf(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)]).sound) continue;
     seen.add(ming);
-    if (r.zs.some((z) => !want.has(z.z) && (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
+    if (!pick.loose && r.zs.some((z) => !want.has(z.z) && (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
       if (all) rest.push(r);
       continue;
     }
@@ -568,6 +585,38 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   const more = new Map<string, number>();
   const rest2 = rest.filter((r) => !r.zs.some((z) => !want.has(z.z) && (more.get(z.z) ?? 0) >= 2) && (r.zs.forEach((z) => more.set(z.z, (more.get(z.z) ?? 0) + 1)), true));
   return mark(all ? [...out, ...spread(interleave(rest2, xingN), out)] : out);
+}
+
+/** 双胞胎的一对名字：同一位置共一个字。 */
+export interface Pair { a: Peizi; b: Peizi; zi: string }
+/**
+ * 双胞胎（D-0039、r23-4）：两份名单里各取一个，同一位置用同一个字，另一个字声母、韵母都不同，叫起来分得清；
+ * 每个名字只用一次，同一个字最多两对。a、b 是同一份名单时就是两个男孩（女孩）。
+ */
+export function twins(a0: Peizi[], b0: Peizi[], max = 24): Pair[] {
+  const bright = (l: Peizi[]) => { const x = l.filter((p) => ![...p.ming].some((c) => DULL.has(c))); return x.length ? x : l; }; // 指名要「凡」的才出
+  const [a, b] = [bright(a0), bright(b0)];
+  const out: Pair[] = [];
+  const used = new Set<string>();
+  const count = new Map<string, number>();
+  const by = new Map<string, Peizi[]>();
+  for (const y of b) [...y.ming].forEach((c, i) => by.set(c + i, [...(by.get(c + i) ?? []), y]));
+  for (const cap of [1, 2]) for (const x of a) { // 先每个字出一对，再出第二对，不连着两对共一个字
+    if (out.length >= max) break;
+    if (used.has(x.ming)) continue;
+    for (const i of [0, 1]) {
+      const zi = x.ming[i], j = 1 - i;
+      if ((count.get(zi) ?? 0) >= cap) continue;
+      const [ini, fin] = parsePinyin(x.py[j]);
+      const y = by.get(zi + i)?.find((q) => q.ming !== x.ming && !used.has(q.ming) && !x.ming.includes(q.ming[j]) && parsePinyin(q.py[j])[0] !== ini && parsePinyin(q.py[j])[1] !== fin);
+      if (!y) continue;
+      out.push({ a: x, b: y, zi });
+      used.add(x.ming).add(y.ming);
+      count.set(zi, (count.get(zi) ?? 0) + 1);
+      break;
+    }
+  }
+  return out;
 }
 
 /**
@@ -608,7 +657,7 @@ function interleave(kept: { zs: PoolZi[]; c: number[]; fill: string[]; score: nu
     while (j < kept.length && Math.floor(kept[j].score / 10) === tier) j++;
     const bins: (typeof kept)[number][][] = [[], [], []];
     for (const r of kept.slice(i, j)) bins[sexRank(r.zs)].push(r);
-    for (let k = 0; out.length < j; k++) for (const b of [bins[0], bins[2], bins[1]]) if (b[k]) out.push({ ming: b[k].zs.map((z) => z.z).join(''), n: b[k].c, w: wuge(xingN, b[k].c)!, wx: b[k].zs.map((z) => z.wx), fill: b[k].fill });
+    for (let k = 0; out.length < j; k++) for (const b of [bins[0], bins[2], bins[1]]) if (b[k]) out.push({ ming: b[k].zs.map((z) => z.z).join(''), n: b[k].c, w: wuge(xingN, b[k].c)!, wx: b[k].zs.map((z) => z.wx), fill: b[k].fill, sex: (['男', '', '女'] as const)[sexRank(b[k].zs)], py: b[k].zs.map((z) => z.py) });
     i = j;
   }
   return out;

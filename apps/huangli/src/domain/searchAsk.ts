@@ -12,7 +12,7 @@ const T = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label }
 const BENMING = T('benming', '本命与流年：这一年犯不犯太岁');
 const SUYAO = T('suyao', '宿曜：这一周哪天对你顺');
 const QIMING = T('qiming', '起名');
-const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
+export const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
 const FANG: Go = { href: '#/today?to=fang', label: '今天财神、喜神在哪边' };
 const JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
 const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
@@ -48,7 +48,7 @@ const FEST: [RegExp, string, number, number, string][] = [
 ];
 
 const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
-  [/双胞胎|龙凤胎|双胎|小名|乳名|英文名/, (q) => ({ say: `「${q}」不用挑日子，到推算里起。`, go: [QIMING] })],
+  [/[双三]胞胎|龙凤胎|双胎|(?:兄弟|姐妹|姊妹|兄妹|姐弟|弟弟|妹妹|老二|二宝)[^，。]{0,3}[起取]名|小名|乳名|英文名/, (q) => ({ say: `「${q}」不用挑日子，到推算里起。`, go: [QIMING] })],
   [/书桌|写字台|学习桌|文昌/, () => ({ say: '书桌放房间哪一边，古书看的是「文昌位」，填出生年就有。', go: [WENCHANG] })],
   [/风水|[坐朝][东南西北](?!京|安|海|宁)|坐向|朝向|摆设|布局/, () => ({ say: '房子好不好这里不评。能查的是下面几样，都不用动工，租房子也能看。', go: [WENCHANG, FANG, T('zuoxiang', '房子朝向配日子：哪天和家里的朝向合')] })],
   [/(今[天日]|明[天日]|每[天日]|[本这]周|一周|星期).{0,3}(运势|运气|运程)|(运势|运气|运程).{0,3}(今[天日]|明[天日]|每[天日]|[本这]周|一周)/, () => ({ say: '每天的运气有两处能看：今天宜什么、几点好；填了生日，还能看这一周哪天对你顺。', go: [TODAY, SUYAO] })],

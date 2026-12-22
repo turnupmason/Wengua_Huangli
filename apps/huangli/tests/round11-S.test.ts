@@ -29,7 +29,7 @@ const got = (q: string) => searchEvents(q, NOW11).hits.map((h) => h.id);
 describe('第十一轮：搜索也认「想知道什么」', () => {
   it.each([
     ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang'], ['风水', 'wenchang'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
-    ['占卜', 'xiaoliuren'], ['占卜', 'suyao'], ['龙凤胎起名', 'qiming'], ['吃斋', 'shendan'], ['初一十五', 'shendan'], ['剖腹产', 'qiming'], ['生二胎', 'qiming'],
+    ['占卜', 'xiaoliuren'], ['占卜', 'suyao'], ['龙凤胎起名', 'qiming'], ['双胞胎', 'qiming'], ['兄弟姐妹起名', 'qiming'], ['考研', 'wenchang'], ['考公', 'wenchang'], ['吃斋', 'shendan'], ['初一十五', 'shendan'], ['剖腹产', 'qiming'], ['生二胎', 'qiming'],
   ])('「%s」指到推算 %s', (q, id) => expect(links(q)).toContain(`#/tuisuan/${id}`));
   it('吃斋、初一十五直接说下两次几号，给前一晚提醒', () => {
     expect(searchEvents('吃斋', NOW11).none).toContain('12月23日（周三）十五、1月8日（周五）初一');
