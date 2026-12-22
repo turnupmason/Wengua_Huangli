@@ -6,8 +6,8 @@ import { mingSay, FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFi
 import { dropSaid, say } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
-import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, HEED_CODE, XPH_CODE, noDownSay, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
-export { sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
+import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, HEED_CODE, XPH_CODE, noDownSay, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
+export { elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, todayHoursPick, farPickSay, todayHoursAhead, jieAfterSpan, jieAfterLabel, todayHoursShare, todayHoursLine, todayHoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
 export { isDayHour };
@@ -605,7 +605,7 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第九轮 S1（x10-B2）：出行只因归忌降等的，升降一句已说「出发可以，回程另挑」，不再接「这天不宜出门」，好时辰照给
   const goOut = o.ev === 'chuxing' && why.some((w) => /出发可以/.test(w));
   const fixedLine = !goOut && o.ev && FIXED_EV.has(o.ev) && !isGood(o.judged) && !fixedOf(o.ev, o.judged) && !noHourDay(o.judged) ? fixedSay(o.ev, tierOf(o.judged)) : '';
-  const hl0 = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (o.ev === 'kaoshi' && !noHourDay(o.judged)) /* D-0037 Q7 B：考试第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
+  const hl0 = o.ev === 'qiuyi' && o.hours?.length ? QIUYI_HOURS : isGood(o.judged) || fixedDay(o.judged.cautions) || fixedLine || goOut || (fixedOf(o.ev, o.judged) && !noHourDay(o.judged)) /* D-0037 Q7 B、D-0039：考试、出行第一行已说照常去，好时辰照给 */ ? (o.ev === 'manyue' || o.ev === 'bairi' || o.ev === 'yanke' ? `${banquetLine(o.hours)}${o.ev !== 'yanke' ? babyDayHours(o.hours, ban, o.win) : ''}` : hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions))) : undefined;
   // 第十轮 p12-6：不宜的日子页面照给时辰（「只在不得不这天办时参考」），分享也写挑哪个时辰；冲得太重、时辰化解不了的不写
   const force = hl0 === undefined && !zang0 && /凶/.test(tierOf(o.judged)) && !noHourDay(o.judged) && !why.some((w) => /相冲|这天冲/.test(w)) ? hoursLine(o.hours, ban, o.win, o.ev, bannedHours(o.judged.cautions)) : undefined;
   const hl = hl0 ?? (force && /^好时辰：/.test(force) ? `不得不这天办的，挑${force.replace(/^好时辰：/, '')}` : undefined);
@@ -659,7 +659,7 @@ export function shareText(opts: DayShareOpts): string {
   const fx = fixedDay(judged.cautions);
   // D-0037 Q7 B：考试、面试不是好日子的，第一行先说照常去考，等级放括号里
   const kao = !fx && !!fixedOf(opts.ev, judged);
-  lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `日子是定的，照常去考（能自己挑日子的：${tierOf(judged)}）` : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
+  lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `${goAnyway(opts.ev)}（还能挑日子的：这天${tierOf(judged)}）` : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
   if (opts.out && !fx) lines.push(`${opts.out}。`); // 第十一轮：坏日子发出去也带最近的好日子
   // 第九轮（z2-B1）：「图上加一行字」只印在分享图上，复制文字不带
   if (coupleLine) lines.push(coupleLine);

@@ -808,8 +808,6 @@ export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number
 }
 export const folkFixedSay = (event: EventId, day: string) =>
   event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
-/** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时第一句先说照常去，等级放后一行（不改等级）。 */
-export const KAOSHI_LEAD = '考试、面试的日子是定的，照常去考，下面帮你挑时辰';
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。

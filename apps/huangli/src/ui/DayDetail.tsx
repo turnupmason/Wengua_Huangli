@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, chosenZone, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
-import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
+import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, goAnyway, elseSay, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
 import { afterLabel, bannedHours, jieTag, bestHours, dayOthers, noRec, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX } from '../domain/shareLimit';
 import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
@@ -247,6 +247,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
   // 第十一轮 r20-6：只剩一两个时辰能用的，和等级写在同一行；下面那句只留交节是怎么回事，不把钟点说第二遍
   const only = j && ev && isGood(j) && !cert ? onlyHours(j, ev) : '';
   const lateWhy = only ? lateCau.replace(/^只有(.*?北京时间.*?) ?以后能用：那时才交/, '这天$1 才交').replace(/；交节以后[^；]*能用的只有[^；]*$/, '').replace(/^只有.*$/, '') : lateCau;
+  const go = !!j && !!goAnyway(ev) && !isGood(j) && !jieLing; // D-0039：照常去、挑几点，上面撕页第一句已说；这里只给还能挑日子的人看
   // 第五轮 A-14、A-49：靠「我家」升了一等的，第一行就说，免得「有两部书不太赞成」推不出次吉
   const trace = j?.zonghe ? tierTrace(j, { single: jia.single, owners, jiaWord }) : null;
   const steps = trace?.steps ?? [];
@@ -279,11 +280,11 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
     <section className={`alm-basis ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       {/* 第九轮 X11（ios17-15）：婚嫁没选生肖那句挪到撕页第一句（common.tsx），会员、免费同一处 */}
       {j && ev && (
-        <div className={`alm-verdict ${tierOf(j) === '平' || (ZANG_EVENTS.has(ev) && isGood(j)) ? 'is-flat' /* 第十轮 p16-11、p27-6、z9-N2：「平」和丧事用灰底，不用绿 */ : isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'}`}>{/* fix14 K12 补：节令、做七当天不用红底凶色 */}
+        <div className={`alm-verdict ${tierOf(j) === '平' || (ZANG_EVENTS.has(ev) && isGood(j)) ? 'is-flat' /* 第十轮 p16-11、p27-6、z9-N2：「平」和丧事用灰底，不用绿 */ : isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'}`}>{/* fix14 K12 补：节令、做七当天不用红底凶色 */}
           {/* 第六轮 F-39：清明、冬至按节令上坟的，第一句先说照习俗当天办，等级放后面 */}
           {/* fix14 K12（x9）：节令、做七「照常办」一句放在上面撕页的第一句，这里不再说第二遍 */}
           <p className="alm-verdict-head">
-            {jieLing ? '另外择日办' : '这一天对'}「{evL.slice(0, -1)}<span className="alm-nw">{/* 等级不单独掉到下一行；事项名只连最后一个字，超大字号下长事项名（如斩草破土）照样能折行 */}{evL.slice(-1)}」{jieLing ? '的' : ''}：{levelText(j)}</span>
+            {go ? elseSay(levelText(j)) : <>{jieLing ? '另外择日办' : '这一天对'}「{evL.slice(0, -1)}<span className="alm-nw">{/* 等级不单独掉到下一行；事项名只连最后一个字，超大字号下长事项名（如斩草破土）照样能折行 */}{evL.slice(-1)}」{jieLing ? '的' : ''}：{levelText(j)}</span></>}
             {only && <><span className="sr">，</span><small className="alm-minnan">{tidy(only)}</small></>}
             {isGood(j) && minnanJi(j.cautions) && <><span className="sr">，</span><small className="alm-minnan">闽台通书另有忌</small></> /* 第八轮 X8-4 */}
           </p>
@@ -308,11 +309,11 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
           {sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">{tidy(sanniangSay(j.lunarLabel, ev))}</p>}
           {/* 第七轮 J2：凶、大凶日（含正冲本人）不说「日子定了就照常去」；时段里没有能用时辰的不叫人「挑下面的好时辰」 */}
           {/* 第十轮复测 p07-1：归忌书上管的是远行回家、搬家（《协纪》卷六、卷十），出差的人说清 */}{ev === 'chuxing' && /^逢归忌日（/.test(wgFirst(j!) ?? '') && !/往亡/.test(wgFirst(j!) ?? '') && <p className="alm-why-note">{tidy('归忌说的是远行回家。只是出差、出门办事，不是回家的，关系不大，照常走，挑几点出门就好。')}</p>}
-          {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{tidy(ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? (ev === 'kaoshi' ? '能自己选日子的，另挑一天。' /* D-0037 Q7 B：「日子是定的，照常去考」已在上面撕页第一句说，这里只说能自己选的 */ : `这天不宜${ev === 'qiyue' ? '签约' : '出远门' /* 第九轮 X11（v8-T5）：平常出门照常 */}${FIXED_BAD.replace('挑个好时辰', '挑下面的好时辰')}。`) : ev === 'kaoshi' ? '能自己选日子的，挑个更好的日子。' /* D-0037 Q7 B */ : ev === 'qiyue' ? '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。' : '这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。' /* D-0024 第 11 点 */)}</p>}
+          {ev === 'qiyue' && !isGood(j) && <p className="alm-why-note">{tidy(noHourDay(j!) ? '这天不算好日子，白天也没有能用的时辰，能改就改一天。' : /凶/.test(levelText(j!)) ? `这天不宜签约${FIXED_BAD.replace('挑个好时辰', '挑下面的好时辰')}。` : '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。')}</p>}{/* 考试、看病、出行：照常去、挑几点，撕页第一句已说（D-0039） */}
           {/* 第五轮 F-43：面试按「考试面试」看 */}
           {ev === 'shangren' && <p className="alm-why-note">{tidy(["去面试的，按", <a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「考试面试」</a>, "看这一天；", tidy('这里看的是上任、入职报到。')])}</p>}
             {/* 第八轮 X4-8（z1）：上面撕页「——说可以和说不宜的书一样多……」已说的原因，这里不再说一遍 */}
-            <p className="alm-verdict-sum">{tidy(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? '不宜办。' : sumText)}</p>
+            <p className="alm-verdict-sum">{tidy(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? (go ? '' : '不宜办。') : go ? sumText.replace(/^(很)?不宜办[：，]/, '这天的不利：') : sumText)}</p>
             {banquet && j && tierOf(j) === '平' && weekday(date) % 6 === 0 && <p className="alm-why-note">{tidy('亲友只有周末能来的，照办不妨。')}</p> /* 第十轮复测 p40-6 */}
             {/* D-0038 第五节：书上说法不一的，几部说宜、几部说忌、忌的那部说了什么，照实写（和免费预告同一句） */}
             {split && <p className="alm-why-note pick-books-say">{tidy(`${bookTally(bRows!)}。${bookNos(bRows!)}。`)}</p>}

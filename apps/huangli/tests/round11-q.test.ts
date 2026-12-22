@@ -24,3 +24,20 @@ describe('只有一两个时辰能用的好日子，和等级写在一起（r20-
   });
   it('凶日不接这句', () => expect(goodSay('凶', '只有 13–15 点能用', 'kaiye')).toBe('不宜，另挑日子'));
 });
+
+describe('日子改不了的事，第一句只说照常去（D-0039；r06-2、r08-2、r08-3、r10-3、r32-10）', () => {
+  it('不宜的日子：考试、看病、出行同一处取话；分享、印章照它；好日子不说', async () => {
+    const { fixedOf, goAnyway, elseSay } = await import('../src/domain/calendarShare');
+    const bad = { cautions: [], level: '忌', zonghe: { tier: '大凶' } } as never;
+    const good = { cautions: [], level: '宜', zonghe: { tier: '上吉' } } as never;
+    for (const e of ['kaoshi', 'qiuyi', 'chuxing']) { expect(goAnyway(e)).toMatch(/照常/); expect(fixedOf(e, bad)).not.toBe(''); expect(fixedOf(e, good)).toBe(''); }
+    expect(fixedOf('qiyue', bad)).toBe('');
+    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天凶');
+  });
+  it('前后三天最好的也是凶，不劝人改过去', async () => {
+    const { whichDay } = await import('../src/domain/decisive');
+    const ds = eventMonth('2026-12', 'chuxing').days;
+    const p = ds.find((d) => d.date === '2026-12-28')!;
+    expect(whichDay(ds, p, '2026-12-22')).toMatchObject({ kind: 'none', show: { date: '2026-12-28' } });
+  });
+});

@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { pickSource } from './pickSource';
 import { basisOf, eventMonth, folkNotes } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
-import { KAOSHI_LEAD, folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { goAnyway } from '../src/domain/calendarShare';
 import { fixedDay, fixedOf, jieLingOf, personOf, shareText, tierLine } from '../src/domain/share';
 import { sealOf, shareImageContent } from '../src/domain/shareImage';
 import { mergeNotes, shaWait } from '../src/domain/pro';
@@ -63,7 +64,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(fixedOf('kaoshi', good)).toBe('');
   });
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
-    expect(KAOSHI_LEAD).toBe('考试、面试的日子是定的，照常去考，下面帮你挑时辰');
+    expect(goAnyway('kaoshi')).toBe('考试、面试的日子是定的，照常去考'); // 第十一轮 D-0039：钟点由页面接在后面
     const common = src('ui/AlmanacLeaf.tsx');
     expect(common).toMatch(/event === 'kaoshi' && !good \? \(/);
     expect(common).toMatch(/能自己挑日子的，对「\{ev\}」来说：/);

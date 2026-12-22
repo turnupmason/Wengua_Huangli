@@ -28,7 +28,10 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
-export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (ev === 'kaoshi' && !isGood(j) ? '考试、面试的日子是定的' : '');
+export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
+/** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。 */
+export const goAnyway = (ev?: string) => (({ kaoshi: '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', chuxing: '票买好了的，照常走' } as Record<string, string>)[ev ?? ''] ?? '');
+export const elseSay = (tier: string) => `还能挑日子的看这里：这天${tier}`;
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。
