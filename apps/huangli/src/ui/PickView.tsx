@@ -1945,7 +1945,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               needCouple ? '选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日；现在的点是通用的黄道日和忌日' : <><span className="alm-nw">点日期</span><span className="alm-nw">看宜忌。</span></> /* 复审 g1-41：黄道、百事忌由下面图例说 */
             ) : !member ? (
               <>
-                {tidy(`点任意一天，都能看那天通用的宜忌；要看「${evL}」那天行不行，是会员的`) /* 第十轮复测 p36-4 */}
+                {tidy(`点哪一天都能看这天「${evL}」行不行${SANG.has(event) ? '' : '；每天的理由和几点办，是会员的'}。`) /* D-0039 第 1 条（第十一轮 r14-2、r06-5、r07-7） */}
               </>
             ) : !eventReady ? (
               // 第五轮 M-05：日历也没取到时只在日历上说一次，不再两句、两个重试

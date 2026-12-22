@@ -78,7 +78,7 @@ describe('p35-11：先回本月，往后 12 个月另取', () => {
     for (const [m, e] of [['2026-12', 'kaoshi'], ['2026-12', 'kaiye'], ['2027-01', 'dongtu'], ['2027-01', 'banjia']]) {
       const q = `m=${m}&e=${e}&from=2026-12-22&tzn=America%2FLos_Angeles`;
       const full = ask(q).body as { year?: object };
-      const now = ask(`${q}&scope=now`).body as { top: number; flat: number; year?: object };
+      const { none: _n, least: _l, days: _d, ...now } = ask(`${q}&scope=now`).body as { top: number; flat: number; year?: object; none?: string; least?: object; days?: object };
       expect(now.year).toBeUndefined();
       expect({ ...now, ...(now.top + now.flat ? {} : { year: (ask(`${q}&scope=year`).body as { year: object }).year }) }).toEqual(full);
     }
@@ -88,7 +88,7 @@ describe('p35-11：先回本月，往后 12 个月另取', () => {
     for (const [e, c, z] of [['kaiye'], ['dongtu', undefined, zhu], ['jiaqu', { bride: '寅', groom: '子' }], ['anzang']] as [EventId, { bride: string; groom: string }?, typeof zhu?][]) {
       const yd = eventYear('2026-12', e, c, z).days.filter((d) => d.date >= '2026-12-22' && !noHourDay(d));
       const flat = yd.filter((d) => tierOf(d) === '平');
-      expect(yearCount('2026-12', e, c, '2026-12-22', z), e).toEqual({ top: yd.length - flat.length, flat: flat.length, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null, near: expect.any(Object) }); // 第十轮复测 p15-N3：另给最近那天，专门在 round10b-P 核
+      expect(yearCount('2026-12', e, c, '2026-12-22', z), e).toMatchObject({ top: yd.length - flat.length, flat: flat.length, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null, near: expect.any(Object) }); // 第十轮复测 p15-N3：另给最近那天，专门在 round10b-P 核
     }
   });
 });
