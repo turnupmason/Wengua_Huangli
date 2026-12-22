@@ -98,7 +98,7 @@ export default function XiaoliurenTool() {
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
         </div>
-        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '23 点起算明天的子时，农历也按明天数。' : ''}同一个时辰里，问什么都是同一课；换个时辰再问才会变。`)}</p>
+        <p className="dj-lead pro-wide">{tidy(`按${phoneZone()}。${form.time >= '23' ? '这一课按《鳌头通书》，23 点到 0 点仍算当天；今日页的时辰盘从 23 点起算明天的子时，是另一种算法。0 点以前问什么都是同一课，过了 0 点再问才会变。' : '同一个时辰里，问什么都是同一课；换个时辰再问才会变。'}`)}</p>
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -118,7 +118,7 @@ export default function XiaoliurenTool() {
                 say={tidy(`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`)}
                 rows={[
                   ...(q ? [] : rest.map(([k, l, t]) => [l, k === 'money' && fang ? <>{t}{caiNote}</> : t] as [string, ReactNode])),
-                  ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}`)}</small></>],
+                  ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
               <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />

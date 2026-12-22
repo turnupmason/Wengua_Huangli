@@ -346,8 +346,9 @@ export const CROSS: Cross[] = [
       if (tier && st && tier !== st) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', tier], b: ['分享页', st] });
       // 朋友落地：分享页转去的 App 地址，免费版、没有我家
       const to = /#\/pick\?[^"'\\<]+/.exec(appPage(u)!.html)?.[0].replace(/&amp;/g, '&') ?? `#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`;
-      const f = await see(to + (u.hash ? `&${u.hash.slice(1)}` : ''), { ls: { 'huangli.couple': null }, tag: '朋友打开' });
-      const f2 = f.lines.some((l) => /来说：|来看：/.test(l)) ? f : await see(to, { tag: '朋友打开2' });
+      const more = [u.search, u.hash].filter(Boolean).map((x) => `&${x.slice(1)}`).join(''); // 分享页的脚本把 ? 和 # 后面的都接上
+      const f = await see(to + more, { ls: { 'huangli.couple': null }, tag: '朋友打开' });
+      const f2 = f.lines.some((l) => /来说：|来看：|^有人分享给你的日子$/.test(l)) ? f : await see(to, { tag: '朋友打开2' });
       const hrs = txt.split('\n').filter((l) => /时（\d/.test(l));
       const mine = zhisIn(hrs.join('')).filter((z) => DAY.includes(z));
       if (mine.length && !mine.some((z) => new RegExp(`${z}[^\\n]{0,6}时（|${z}时\\d`).test(f2.txt))) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', cut(hrs[0])], b: ['朋友免费打开', '一个时辰都没有'] });
@@ -356,6 +357,10 @@ export const CROSS: Cross[] = [
       if (promise && lock) out.push({ at: at(d, nameOf(ev)), a: ['落地页顶上', cut(promise)], b: ['翻下去', cut(lock)] });
       const n = /另有 (\d+) 条旧俗讲究/.exec(txt)?.[1];
       if (n && !/旧俗讲究|老讲究/.test(f2.txt)) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', `要留意：另有 ${n} 条旧俗讲究`], b: ['朋友免费打开', '没有这几条'] });
+      // 裁决：发的人看得到的理由、旧俗讲究，朋友点开那张卡片也看得到
+      const why = txt.split('\n').find((l) => /^(这天是[黄黑]道日|值日的.宿|这天（..日）在《)/.test(l) && !f2.txt.includes(l));
+      if (why) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', why], b: ['朋友免费打开', '没有这条理由'] });
+      if (n && !f2.lines.includes('旧俗讲究说了什么（不影响等级）')) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', `另有 ${n} 条旧俗讲究`], b: ['朋友免费打开', '只有条数，没说是哪几条'] });
     }
     return out;
   } },

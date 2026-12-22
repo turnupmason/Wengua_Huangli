@@ -95,9 +95,10 @@ describe('小六壬答所问（r01-5、r06-7、r39-7、r25-2）', () => {
     expect(askTodo('速喜', '要不要买彩票').join('')).toContain('别多花钱');
     expect(helpKind('网上这个兼职是不是骗子')).toBe('money');
   });
-  it('r25-1：23 点起算明天的子时，农历也按明天', () => {
+  it('r25-1：23 点到 0 点仍算当天（《鳌头通书》「半夜子时，上四刻属本日，下四刻属次日」）；原来改成按明天，查了出处改回', () => {
     expect(lunarOf('2026-12-22', '22:59')).toMatchObject({ day: 14, zhi: '亥' });
-    expect(lunarOf('2026-12-22', '23:10')).toEqual(lunarOf('2026-12-23', '00:10'));
+    expect(lunarOf('2026-12-22', '23:10')).toMatchObject({ day: 14, zhi: '子' });
+    expect(lunarOf('2026-12-23', '00:10')).toMatchObject({ day: 15, zhi: '子' });
   });
 });
 

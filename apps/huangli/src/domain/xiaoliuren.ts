@@ -56,12 +56,14 @@ export function xiaoliuren(month: number, day: number, zhi: string, leap = false
   return { month, leap, day, zhi, steps: [m, d, t], gong: GONGS[t] };
 }
 
-/** 公历日期、时刻 → 农历月日与时辰。23 点起是明天的子时，农历也按明天数（第十一轮 r25-1：和今日页「今晚 23 点起算明天的子时」同一说法）；闰月按本月数。 */
+/**
+ * 公历日期、时刻 → 农历月日与时辰；闰月按本月数。23 点到 0 点仍算当天：《鳌头通书》「半夜子时，上四刻属本日，下四刻属次日」（卷一时刻，
+ * docs/knowledge/zeri/B013/part1-天文历法与斗首禽星.md「时刻制度」）；《玉匣记》这一课没说。今日页的时辰盘从 23 点起算明天的子时，两种算法，页面上写明（第十一轮 r25-1）。
+ */
 export function lunarOf(date: string, time: string) {
   const [y, mo, d] = date.split('-').map(Number);
   const [hh, mm] = time.split(':').map(Number);
-  const s = Solar.fromYmdHms(y, mo, d, hh, mm, 0);
-  const l = (hh === 23 ? s.nextDay(1) : s).getLunar();
+  const l = Solar.fromYmdHms(y, mo, d, hh, mm, 0).getLunar();
   const month = l.getMonth() as number;
   return { month: Math.abs(month), leap: month < 0, day: l.getDay() as number, zhi: l.getTimeZhi() as string };
 }

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import { whole } from './whole';
 import { byText } from './textMatch';
+import { menglinRes } from './menglinStub';
 
 describe('专项推算 · 家庭用户', () => {
   beforeEach(() => {
@@ -12,6 +13,8 @@ describe('专项推算 · 家庭用户', () => {
     Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       const data = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       if (data) return Response.json({ path: data[1], text: readFileSync(resolve(__dirname, '../../../docs', data[1]), 'utf8') });
       if (url.includes('/api/knowledge/dream')) return Response.json({ symbols: [] });

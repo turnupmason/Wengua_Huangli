@@ -385,7 +385,7 @@ export default function QimingTool() {
         {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，重新点「测算」再看名字。")}</p>}
       </>
     ) : null;
-    const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，人格、地格、总格都是吉数，三才不凶，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；用字能补上所缺五行的排在前面（标着哪个字属什么），靠笔画数补的在后（标「笔画补」），再加上已经过多的那样五行的往后排' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
+    const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，只留人格、地格、总格三个数都吉、三才也不凶的，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；用字能补上所缺五行的排在前面（标着哪个字属什么），靠笔画数补的在后（标「笔画补」），再加上已经过多的那样五行的往后排' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
     /** 双胞胎：一对一张卡，两个名字上下放。 */
     const pairList = ran.pairs?.length ? (
       <>
@@ -430,6 +430,7 @@ export default function QimingTool() {
     ].filter(Boolean) as string[];
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
+    const allJi = !!w && [w.ren, w.di, w.zong].every((n) => grade(n) === '吉');
     const nw = ran.noWant;
     const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const head = hasMing
@@ -443,14 +444,17 @@ export default function QimingTool() {
         <Answer
           tone={!w ? 'ping' : bad || sancaiBad ? 'ping' : 'ji'}
           head={head}
-          say={tidy(bad || sancaiBad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。${bad ? `笔画上有 ${bad} 个数老书说不吉` : `三个笔画数都不凶，只有三才（这三个数的五行搭配）书里算${sc!.grade}`}。家里老人常看这个，所以列出来，信不信由你。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
+          say={tidy(sancaiBad && !bad
+            // 第十一轮 r23-5：两样合起来先说，不只报「都是吉数」；怎么取舍照两本起名书（下面「三才」一节）
+            ? `笔画数${allJi ? '都吉' : '不凶'}，三才（这三个数的五行搭配）配得不好，书里算${sc!.grade}。有两本起名书说三才不如笔画数要紧，不必为它改名。名字主要看意思、读音和字形。`
+            : bad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。笔画上有 ${bad} 个数老书说不吉${sancaiBad ? '，三才也不好' : ''}。家里老人常看这个，所以列出来，信不信由你。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
           rows={[
             // 第十轮 p23-11：最想看的是字义，放第一行
             ...(mingIdx.some((i) => data.ziyi[ents[i]?.z ?? chars[i]]) ? [['字义', <>{mingIdx.filter((i) => data.ziyi[ents[i]?.z ?? chars[i]]).map((i) => <span key={i} style={{ display: 'block' }}>{tidy(`${chars[i]}：${data.ziyi[ents[i]?.z ?? chars[i]]}`)}</span>)}</>] as [ReactNode, ReactNode]] : []),
             ['读音', yinRow],
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
-            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : sancaiBad ? `数${allJi ? '都吉' : '不凶'}，三才配得不好` : allJi ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
@@ -622,7 +626,7 @@ export default function QimingTool() {
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
-              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格都是吉数，越靠前三才越好。"])}</p>
+              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格三个数都吉，越靠前三才越好。"])}</p>
               <ul className="qm-advice">
                 {rankC.map(({ c, sc }) => (
                   <li key={c.join('-')}>

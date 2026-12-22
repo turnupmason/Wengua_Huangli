@@ -6,6 +6,7 @@ import { ShareButtons } from '../src/ui/ShareButtons';
 import Tools, { westKeep } from '../src/ui/dianji/Tools';
 import { LOOSE, matchZhougong, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
 import { oldSay } from './oldSay';
+import { menglinRes } from './menglinStub';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -43,6 +44,8 @@ describe('I-28、第五轮 I-16：解梦复制文字与页面同一份', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => void (copied = t) }, configurable: true });
     vi.stubGlobal('fetch', vi.fn(async (u: string) => {
       const url = decodeURIComponent(String(u));
+      const ml = menglinRes(url);
+      if (ml) return ml;
       if (url.includes('/api/knowledge/dream')) return new Response(JSON.stringify({ symbols: SYMBOLS }), { status: 200, headers: { 'content-type': 'application/json' } });
       const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(url);
       if (m) return new Response(JSON.stringify({ path: m[1], text: doc(m[1]) }), { status: 200, headers: { 'content-type': 'application/json' } });

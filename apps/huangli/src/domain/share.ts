@@ -3,11 +3,11 @@
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { mingSay, FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
-import { dropSaid, say } from './say';
+import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
-import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
-export { elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
+import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
+export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, todayHoursPick, farPickSay, todayHoursAhead, jieAfterSpan, jieAfterLabel, todayHoursShare, todayHoursLine, todayHoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
 export { isDayHour };
@@ -38,9 +38,6 @@ export function hoursLine(hours?: (Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'>
   const way = u.calm.length ? `；不凶的有${byClock(u.calm).slice(0, 2).map(lab).join('、')}` : u.after.length ? `；交节以后能用的只有${u.after.map(afterLabel).join('、')}` : u.out.length ? (u.out.every((h) => ZHI.indexOf(h.zhi) < ZHI.indexOf((win ?? '辰')[0]) && ZHI.indexOf(h.zhi) >= 3 /* 清早（卯时起）才说赶早，半夜的不算 */) ? `，最好赶早：${byClock(u.out).map(lab).join('、')}` /* 第九轮 S4（v6-T3）：时段外能用的都在清早，说「赶早」，不让「没有好时辰」紧挨「大吉」 */ : `；能用的只在时段外：${byClock(u.out).map(lab).join('、')}`) : '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天';
   return `${span}没有好时辰${way}`;
 } // 第八轮第二轮 z2、R-YXJ-2D0-009 两种说法也认
-/** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
-// 第六轮 F-82（D-0023 第 15 点）：满月酒、宴客写「开席不择时」
-export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）';
 /**
  * 开席一行（第五轮 A-48）：午宴（午、未时）或晚宴（酉、戌时）那几个时辰全标凶时，不能只说「落在不凶的时辰」（等于说办不了）：
  * 说清开席古书没有另外的忌，按习惯开席也可以。
@@ -583,7 +580,7 @@ export function noTianSi(j: AlmanacJudgedData): AlmanacJudgedData {
   TIANSI_ORIG.set(out, j);
   return out;
 }
-export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
+export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }): { why: string[]; heed: string; rest: string[]; heedCodes: string; chong: string; hours?: string; fang: string; taishen: string } {
   const o = { ...o0, judged: noTianSi(o0.judged) };
   // 几部书怎么说、升降一句总在前两条，其余好处、坏处再补一条（E-26：降等原因不被截掉）
   // 第七轮 C1：海外按当地钟点的等级和北京不同的，先说一句（收到的人多在国内）
@@ -631,9 +628,17 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const listed = items.filter((x) => !x.text || heedText.includes(x.text) || /^[DJ]/.test(x.code));
   const more = /另有 (\d+) (条.*)$/.exec(heedText);
   // 文字里列了、没有短码的（少见的几句）落地页写不出来，算进条数
-  const rest = Number(more?.[1] ?? 0) + listed.filter((x) => x.text && !codeOf(x) && !/^只有.*能用$/.test(x.text) /* 落地页「好时辰」一行已写 */).length;
-  const codes = [...new Set([...listed.map(codeOf).filter(Boolean), ...(rest ? [`${/^条旧俗/.test(more?.[2] ?? '') ? 'o' : /和旧俗/.test(more?.[2] ?? '') ? 'q' : 'p'}${rest}`] : [])])];
+  const bare = listed.filter((x) => x.text && !codeOf(x) && !/^只有.*能用$/.test(x.text) /* 落地页「好时辰」一行已写 */);
+  const rest = Number(more?.[1] ?? 0) + bare.length;
+  // 第十一轮裁决：hs 带不了的「几点办」一句（不宜的日子、只在时段外、都和新人相害、开席）也带上；hs 带得了的只补「上午不凶的有……」
+  const hc = !hl ? '' : isGood(o.judged) && /^好时辰：|的时辰都一般，挑次吉的：/.test(hl) ? hl.split('；上午不凶的有').slice(1).map((x) => hourCodeOf(`上午不凶的有${x}`)).join('') : hourCodeOf(sayLite(hl));
+  // 几部书说不宜：和文字、页面同一个数（《剋择讲义》也算一部）
+  const bk = /(?:(\d+) 部说宜、)?(\d+) 部说忌/.exec(o.books ?? '');
+  const codes = [...new Set([...listed.map(codeOf).filter((c) => c && !(c === 'D' && /没有好时辰/.test(hl ?? '') && hc)).map((c) => (bk && /^B\d\d$/.test(c) ? `B${bk[2]}${bk[1] ?? 0}` : c)), hc, ...(rest ? [`${/^条旧俗/.test(more?.[2] ?? '') ? 'o' : /和旧俗/.test(more?.[2] ?? '') ? 'q' : 'p'}${rest}`] : [])])].filter(Boolean);
+  // 「另有 N 条」是哪几条（分享卡上展开看，server/almanac.ts shareCardMore）：没列进「要留意」的，加上列了、没有短码的
+  const cut = said.filter((x) => !heedText.includes(x.text) && !(zang && term.includes(x))), old = zang ? [] : items.filter((x) => x.text && !x.xz && isOldTip(x.text) && !top.has(x.text));
   return {
+    rest: items.filter((x) => bare.includes(x) || (more && (cut.includes(x) || old.includes(x)))).map((x) => sayYear(noDownSay(x.text), o.date)),
     why: [...why, ...(fixedLine ? [fixedLine] : [])].map(noDownSay).map((x) => sayYear(x, o.date)),
     // 第八轮 S6：「另有 N 条旧俗讲究」和详情折叠同一个认法（isOldTip），页顶已说的不算；S3⑤：闽台通书的说法、按《剋择讲义》看新娘出生年的时辰（推荐的时辰已避开）也不进「要留意」
     // 第八轮 X9-3（k23）：丧事的分享（文字和图同一份），名目（勾绞、土禁、八座冰消、病符……）排到最后，条数多时先收进「另有 N 条」，长辈先看到白话的几条
