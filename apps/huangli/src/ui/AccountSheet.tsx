@@ -8,8 +8,8 @@
  */
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { EVENT_LIST, PICK_COUNT, nowClock, showLabel } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, REFUND_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, trialSay, type HuangliProductId } from '../domain/products';
+import { EVENT_LIST, PICK_COUNT, showLabel } from '../domain/almanacShared';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -31,7 +31,6 @@ import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
 import { tidy } from './tidy';
-import { CalendarButton } from './AddToCalendar';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
@@ -115,7 +114,7 @@ function Pitch() {
   );
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
-const TrialHead = ({ days }: { days: number }) => <><p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p><p className="acct-muted">{tidy(trialSay(nowClock().day, days) + (isNative() ? 'App Store 的要提前 24 小时取消。' : ''))}</p></>;
+const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
 /** 会员有什么、付款细则：放在登录按钮下面。 */
 function PitchMore() {
   const label = askedEvent();
@@ -151,7 +150,7 @@ const COUNTRIES = [
 
 /** 退款一行（D-0023 第 30 点）。 */
 const Refund = () => (
-  <p className="acct-fine">{tidy([`${isNative() ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
+  <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
 function BillingHelp() {
@@ -430,10 +429,6 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status || state === 'free' ? null : <span className="acct-badge">{b}</span>; })()}
           {status}
         </p>
-        {/* D-0039、r34-1：试用快到、这一期快到，把日子加到手机日历，前一天提醒。八天内才给，平时不占地方 */}
-        {member && detail?.source === 'huangli' && plan !== 'permanent' && detail.until && Date.parse(detail.until) - Date.now() < 8 * 864e5 && (
-          <CalendarButton label="把到期日加到手机日历，前一天提醒" name="问卦•黄历会员到期" days={() => [{ title: '问卦•黄历会员到期', date: nowClock(new Date(detail.until!)).day, note: '不想续的，今天以前到「我的账号」里点「管理订阅」取消；不取消就自动扣款续期。' }]} />
-        )}
         {state === 'error' && (
           <p className="acct-muted">
             免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
