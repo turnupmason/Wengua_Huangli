@@ -154,15 +154,15 @@ describe('介绍页', () => {
     // 2026-12-01（大雪前）：丙午年、己亥月、己酉日，火土水金，没有木
     expect(dayFacts('2026-12-01').ganzhi).toBe('己酉');
   });
-  it('首屏两张图同一天；坏日子的示例给出路，写的日子和现行结论一致', () => {
-    const alts = [...page.matchAll(/class="(?:phone|peek)"[^>]*alt="([^"]*)"/g)].map((m) => m[1]);
-    expect(alts.map((a) => /1 月 23 日/.test(a))).toEqual([true, true]);
+  it('首屏一张画面；坏日子的示例给出路，写的日子和现行结论一致', () => {
+    // 第十轮 p02-N1、p31-N2：首屏只留一张手机画面（浮层小卡删了），日期、等级、时辰见 site-examples.test.ts
+    expect(page.match(/class="(?:phone|peek)"/g)).toEqual(['class="phone"']);
     expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
     expect(tierOf(eventMonth('2027-04', 'titou').days[28])).toBe('次吉');
     expect(page).toContain('这个月 5&nbsp;日是上吉');
     expect(page).toContain('这个月 29&nbsp;日是次吉');
-    for (const s of ['没有广告，不用登录', '说清为什么', '几部书说法不一，照实写出来']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
+    for (const s of ['没有广告，不用登录', '为什么，用白话告诉你', '每部书怎么说']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
   });
   it('链接都落得到：按月页、更新记录', () => {
     for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);

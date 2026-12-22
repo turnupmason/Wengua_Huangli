@@ -1,8 +1,8 @@
 /**
- * 推荐的这天另有一样不便时，后面接一句「介意的用哪天」：公共假日约不到人、清明少办喜事。只加这一句，推荐哪天、等级、先后都不动（D-0024 第 24 条：逢法定假日照排）。
- * 选日子、日课单、介绍页、专题页同一份。
+ * 推荐的这天另有一样不便时，后面接一句「介意的用哪天」：公共假日约不到人。只加这一句，推荐哪天、等级、先后都不动（D-0024 第 24 条：逢法定假日照排）。
+ * 选日子、日课单同一份。
  */
-import { isGood, sujiDay, tierOf, type AlmanacJudgedData, type EventId, type ZongTier } from './almanacShared';
+import { isGood, sujiDay, tierOf, type AlmanacJudgedData, type EventId } from './almanacShared';
 
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 type Day = Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>;
@@ -22,9 +22,5 @@ export function workAlt<T extends Day>(days: T[], top: Day | undefined, event: E
 /** 「约不到人的看12月29日（次吉）」。 */
 export const workSay = (d: Day | undefined) => (d ? `约不到人的看${md(d.date)}（${tierOf(d)}）` : '');
 
-/** 这天是清明（开业、搬家这类喜事民间少办）。 */
+/** 这天是清明（开业、搬家这类喜事民间少办）。后面接的那句用 decisive.ts 的 qingSay。 */
 export const isQing = (d?: Pick<AlmanacJudgedData, 'cautions'>) => !!d?.cautions.some((c) => c.startsWith('民间习俗：清明'));
-/** 逢清明的，介意的改用后面哪天：下一个「次吉」以上、不逢俗忌的。days 按日期先后（第十轮 p34-5）。 */
-export const qingAlt = <T extends Day>(days: T[], d: T): T | undefined => (isQing(d) ? days.find((x) => x.date > d.date && isGood(x) && tierOf(x) !== '平' && !sujiDay(x.cautions)) : undefined);
-/** 「4月5日是清明，民间少办喜事，介意的用5月24日（周一）」。 */
-export const qingSay = (date: string, alt?: { date: string; tier?: ZongTier }) => `${md(date)}是清明，民间少办喜事${alt ? `，介意的用${md(alt.date)}（周${'日一二三四五六'[new Date(`${alt.date}T00:00:00Z`).getUTCDay()]}）` : '，介意的另挑'}`;

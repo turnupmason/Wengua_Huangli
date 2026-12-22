@@ -151,19 +151,13 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(faq).toContain('家人称呼、生肖或生年干支');
     expect(faq).toContain('二维码和链接只带日期和时差');
     expect(faq).toContain('婚嫁等事项可能带双方生肖、父母是否健在的选项');
-    expect(faq.match(/相合的日子可能升一等/g)).toHaveLength(2);
+    expect(faq.match(/相合的日子可能升一等/g)).toHaveLength(1); // 第十轮 p35-N2：重复的一条问答删了
     expect(faq).not.toMatch(/相合的日子再?升一等/);
   });
-  it('N-05 三张大卡维持今日吉凶、结婚、搬家；装修放第二排第一格', () => {
-    const scenes = [...body.matchAll(/<article class="scene">[\s\S]*?<h3><a href="([^"]+)">([^<]+) ›<\/a>/g)];
-    expect(scenes.map(m => m.slice(1))).toEqual([
-      ['/huangli/app/', '今日吉凶'], ['/huangli/app/#/pick?e=jiaqu', '结婚'], ['/huangli/app/#/pick?e=banjia', '搬家'],
-    ]);
-    expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
-  });
+  // 第十轮 p33-N2、p35-N2：三张场景大卡和首屏按钮重复，删了（原 N-05、N-06）；常办的事都在首屏按钮里
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发'] /* D-0038 第 7 条：显示名改「理发」 */, ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
-      expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
+    for (const [id, label] of [['qiyue', '签约'], ['chuxing', '出行'], ['kaoshi', '面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+      expect(body).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label));
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
       expect(body).toContain(`href="/huangli/app/#/pick?join=1&amp;plan=${period}">选${label}</a>`);
@@ -172,18 +166,14 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
     expect(body).toMatch(/胎神在哪一处、哪个方位；在「我家」勾上家有孕妇/);
     expect(body).toContain('看这天对你家房子和家里人好不好'); // 2026-12-16 小白通读改写 // 句尾四字不拆行（2026-12-14）
-    expect(body).toMatch(/本命年、犯不犯太岁/);
+    expect(body).toMatch(/今年犯不犯太岁/);
     expect(body).toContain('href="/huangli/app/#/tuisuan/zuoqi"');
     expect(body).toContain('竖排红单；有安葬的为白底');
     expect(body).toContain('发微信、WhatsApp');
     expect(body).not.toMatch(/冲到另一位(家人的)?降一等/);
     expect(body).toMatch(/冲到其他家人（[^）]+）只提醒、不降等/g);
     expect(body).toContain('<a class="ml" href="#method">方法与依据 ›</a>');
-    expect(site).toMatch(/\.more-h small a\.ml \{[^}]*min-height: 44px/);
-  });
-  it('N-06 平板起三张卡并排（720 起是网格）', () => {
-    const mq = site.slice(site.indexOf('@media (min-width: 720px)'), site.indexOf('@media (min-width: 1024px)'));
-    expect(mq).toMatch(/\.scenes \{ grid-auto-flow: row; grid-template-columns: repeat\(3/); // 第十轮 p15-12：手机起就是网格（横滑），三张卡分界线对齐
+    expect(site).toMatch(/\na\.ml \{[^}]*min-height: 44px/);
   });
   // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
   // D-0038 第 2 条：最好那天的「每部书怎么说」也免费

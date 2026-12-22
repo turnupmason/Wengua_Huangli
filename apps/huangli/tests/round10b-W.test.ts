@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isQing, qingAlt, qingSay, workAlt, workSay } from '../src/domain/altDay';
+import { workAlt, workSay } from '../src/domain/altDay';
+import { zeriPage } from '../server/zeri';
 import type { AlmanacJudgedData } from '../src/domain/almanacShared';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { eventMonth, tzFnOf } from '../server/almanac';
@@ -19,12 +20,17 @@ describe('推荐哪天（altDay）', () => {
     expect(workAlt(l, l[4], 'qiyue', cn)).toBeUndefined();
     expect(workSay(workAlt(l.slice(0, 3), l[0], 'qiyue', cn))).toBe('');
   });
-  it('清明开业：给下一个不逢俗忌的好日子，和真的判语对得上', () => {
-    const days = ['2027-04', '2027-05'].flatMap((m) => eventMonth(m, 'kaiye').days);
-    const q = days.find((d) => d.date === '2027-04-05')!;
-    expect(isQing(q)).toBe(true);
-    expect(qingSay(q.date, qingAlt(days, q))).toBe('4月5日是清明，民间少办喜事，介意的用5月24日（周一）');
-  });
+  it('清明开业：按事页、按月页提到 4月5日 的地方都接同一句，介意的用 5月24日（p34-N1、p34-5）', () => {
+    const say = '这天是清明，民间少办喜事，介意的用5月24日（周一）';
+    for (const [url, now] of [['/zeri/kaiye', '2026-12-22'], ['/zeri/kaiye', '2027-02-10'], ['/zeri/kaiye/2027-04', '2026-12-22'], ['/zeri/kaiye/2027-03', '2026-12-22'], ['/zeri/kaigong', '2026-12-22']]) {
+      const r = zeriPage(url, false, new Date(`${now}T04:00:00Z`));
+      expect(r.status, url).toBe(200);
+      const h = r.html.replace(/<\/?span[^>]*>/g, '');
+      const n = h.match(/class="d[^>]*>(<a [^>]*>)?(2027年)?4月5日/g)?.length ?? 0;
+      expect(h.split(say).length - 1, url + now).toBe(n);
+      expect(n, url + now).toBeGreaterThan(0);
+    }
+  }, 60000);
 });
 
 describe('日课单', () => {

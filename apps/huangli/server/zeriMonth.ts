@@ -5,10 +5,10 @@
  */
 import { ZODIAC, compareZonghe, isGood, noHourDay, sujiNames, tierOf, type AlmanacJudgedData, type EventId, type ZongTier } from '../src/domain/almanacShared';
 import { chongZhi } from '../src/domain/calendarShare';
-import { leadReason, rowWhy } from '../src/domain/decisive';
+import { leadReason, qingDay, qingSay, rowWhy } from '../src/domain/decisive';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { plainVotes, slotBook } from '../src/domain/plain';
-import { eventMonth, oftenOf, teaserOf } from './almanac';
+import { eventMonth, oftenOf, qingOther, teaserOf } from './almanac';
 import { dayFacts } from './yuxiaji';
 import { APP, BASE, LEGEND, ctaCard, esc, md, nextMonth, pickUrl, seal, wk, ym, type Meta } from './zeri';
 
@@ -65,19 +65,21 @@ function whyLines(j: AlmanacJudgedData): string[] {
   ];
 }
 const chongLine = (j: Pick<AlmanacJudgedData, 'ganzhi' | 'lunarLabel'>) => { const a = animals([chongZhi(j.ganzhi)]); return `农历${j.lunarLabel}，冲${a}，${nw(`属${a}的人避开`)}`; };
-function notes(j: AlmanacJudgedData): string {
-  const suji = sujiNames(j.cautions)[0]?.replace(/（.*?）/g, '');
+/** 逢清明的，接一句介意的用哪天，和选日子同一句（第十轮 p34-N1、p34-5）。 */
+export const qingNote = (ev: EventId, j: AlmanacJudgedData) => (qingDay(j) ? `<p class="note">${qingSay(qingOther(ev, j.date), j.date.slice(0, 4))}。</p>` : '');
+function notes(ev: EventId, j: AlmanacJudgedData): string {
+  const suji = qingDay(j) ? undefined : sujiNames(j.cautions)[0]?.replace(/（.*?）/g, '');
   const h = publishedHoliday(j.date, 'cn');
   return [
     suji && `这天逢${suji}，民间有忌讳，介意的另挑`,
     h && !h.work && `大陆这天放假（${h.name.replace(/，.*$/, '')}）`,
-  ].filter(Boolean).map((x) => `<p class="note">${esc(x as string)}。</p>`).join('');
+  ].filter(Boolean).map((x) => `<p class="note">${esc(x as string)}。</p>`).join('') + qingNote(ev, j);
 }
 const laterLine = (t: MonthTopic, j: AlmanacJudgedData | undefined, win: string[]) => {
   if (!j) return '<p>往后一年也没有特别合适的，到黄历里看相对好的几天。</p>';
   const m = j.date.slice(0, 7);
   const at = `${m.slice(0, 4)}年${day(j.date)}`;
-  return `<p>${good(tierOf(j)) ? '往后最近的好日子' : '往后最近可以考虑的'}：<span class="nw"><b class="d">${win.includes(m) && t.slug ? `<a href="${BASE}/${t.slug}/${m}">${at}</a>` : at}</b>${seal(tierOf(j))}</span></p>`;
+  return `<p>${good(tierOf(j)) ? '往后最近的好日子' : '往后最近可以考虑的'}：<span class="nw"><b class="d">${win.includes(m) && t.slug ? `<a href="${BASE}/${t.slug}/${m}">${at}</a>` : at}</b>${seal(tierOf(j))}</span></p>${qingNote(t.ev, j)}`;
 };
 
 export type Rendered = { body: string; meta: Meta };
@@ -120,7 +122,7 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, win: stri
   const html = `<section class="card"><h2>${good(tier) ? '最好的一天' : '相对好的一天'}<small>${rest}</small></h2>
 <p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tier)}</span></p>
 <p>${chongLine(j)}。</p>
-${whyLines(j).join('\n')}${notes(j)}${two}
+${whyLines(j).join('\n')}${notes(t.ev, j)}${two}
 <p class="more"><a href="${APP}#/pick?e=${t.ev}&m=${month}&d=${j.date}">看这天每部书的原话 ›</a></p></section>
 <section class="card"><h2>${p.top ? `这个月${rest}共有 ${p.top} 天好日子` : `这个月${rest}没有上吉、次吉的日子`}</h2>
 ${p.weekend ? `<p>最近的周末${good(p.weekend.tier) ? '好日子' : '可以考虑的'}：<span class="nw"><b class="d">${day(p.weekend.date)}</b>${seal(p.weekend.tier)}</span></p>` : ''}
@@ -175,7 +177,7 @@ export function weddingCard(month: string, from: string | null, w = weddingPick(
 <p class="best"><span class="nw"><b class="d big">${day(w.date)}</b></span></p>
 <p>${chongLine(f)}。${w.good.length ? `这个月里，适合的新娘生肖最多的一天。` : '这个月没有上吉、次吉的日子，这天是相对好的。'}</p>
 ${line('新娘是好日子', w.good)}${line('新娘可以考虑', w.flat)}${line('新娘要避开', w.bad)}${line('新郎要避开', w.groomBad)}
-${w.good.length ? '' : laterWedding(month)}${why ? `<p>拿新娘属${animals([like])}来说：</p>${whyLines(why).join('\n')}${notes(why)}` : ''}
+${w.good.length ? '' : laterWedding(month)}${why ? `<p>拿新娘属${animals([like])}来说：</p>${whyLines(why).join('\n')}${notes('jiaqu', why)}` : ''}
 <p class="more"><a href="${APP}#/pick?e=jiaqu&m=${month}&d=${w.date}">填两人生肖，看这天为什么 ›</a></p></section>`;
 }
 function weddingMonth(month: string, from: string | null): Main {
@@ -213,7 +215,7 @@ function bestIn(ev: EventId, from: string, to: string): AlmanacJudgedData | unde
   return out.sort(compareZonghe)[0];
 }
 const seasonDay = (h: string, ev: EventId, j: AlmanacJudgedData | undefined, none: string) => `<section class="card"><h2>${h}</h2>${j
-  ? `<p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tierOf(j))}</span></p><p>${chongLine(j)}。</p>${whyLines(j).join('')}${notes(j)}<p class="more"><a href="${APP}#/pick?e=${ev}&m=${j.date.slice(0, 7)}&d=${j.date}">看这天每部书的原话 ›</a></p>`
+  ? `<p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tierOf(j))}</span></p><p>${chongLine(j)}。</p>${whyLines(j).join('')}${notes(ev, j)}<p class="more"><a href="${APP}#/pick?e=${ev}&m=${j.date.slice(0, 7)}&d=${j.date}">看这天每部书的原话 ›</a></p>`
   : `<p>${none}</p>`}</section>`;
 
 export function seasonPage(id: SeasonId, today: string): Rendered {
@@ -237,7 +239,7 @@ export function seasonPage(id: SeasonId, today: string): Rendered {
 <h1>${s.year}年开工吉日<span class="sub">年后哪天开工、开门营业好</span></h1>
 ${LEGEND}
 ${seasonDay(j && !good(tierOf(j)) ? '正月里相对好的一天' : '正月里最好的一天', 'kaiye', j, '正月里没有合适的日子。日子定了的，照常开工，挑个好时辰。')}
-${later ? `<section class="card"><p>想等更好的，出了正月最近的是<span class="nw"><b class="d">${day(later.date)}</b>${seal(tierOf(later))}</span></p></section>` : ''}
+${later ? `<section class="card"><p>想等更好的，出了正月最近的是<span class="nw"><b class="d">${day(later.date)}</b>${seal(tierOf(later))}</span></p>${qingNote('kaiye', later)}</section>` : ''}
 ${rows.length ? `<section class="plain"><h2>初四到初八开工，哪天好</h2>
 <p>${ok.length ? `这几天里，${ok.map((r) => day(r.d)).join('、')}可以。` : '按书上看，这几天都不算好日子。'}不过民间正月初四到初八开工开市是照习俗来的，公司、店里定了哪天就哪天，照常开门，挑个好时辰就行。</p>
 <ul class="rows">${rows.map((r) => `<li><b>${r.n}</b><span>${day(r.d)}${r.h ? `<small>${r.h}</small>` : ''}</span>${seal(r.t)}<a href="${APP}#/today?d=${r.d}">几点好 ›</a></li>`).join('')}</ul></section>` : ''}
