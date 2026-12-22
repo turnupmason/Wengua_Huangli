@@ -23,7 +23,15 @@ import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
-const PickView = lazyRetry(() => import('./PickView').then((m) => m.PickView), '选日子');
+const PickView = lazyRetry(() => import('./PickView').then((m) => {
+  // 今日页的后台预取和未选日的专题都不能提前执行日签。以异步返回时的实际地址为准。
+  const [path, query] = location.hash.split('?');
+  if (path === '#/pick' && !location.search && navigator.onLine !== false) {
+    const params = new URLSearchParams(query);
+    if (!params.get('e') || params.get('e') === 'all' || params.get('d')) m.prepareCalendarLeaf();
+  }
+  return m.PickView;
+}), '选日子');
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
