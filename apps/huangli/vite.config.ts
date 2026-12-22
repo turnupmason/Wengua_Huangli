@@ -191,8 +191,14 @@ function dayHint(mode: string): Plugin {
             var range = '__PUBLIC_DAYS__'.split(',');
             function loadHint(file, ms, priority) {
               var ctrl = new AbortController(), timer;
+              var started = performance.now();
               var deadline = new Promise(function (resolve) {
-                timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
+                function expire() { resolve(null); ctrl.abort(); }
+                timer = setTimeout(function () {
+                  // 主线程堵住时，已收到的日签可能还在等 JSON 回调。只让一次，避免白跑接口。
+                  if (priority === 'low' && performance.now() - started > ms + 60) timer = setTimeout(expire, 80);
+                  else expire();
+                }, ms);
               });
               var request = fetch(file, { priority: priority || 'high', signal: ctrl.signal })
                 .then(function (r) { return r.ok ? r.json() : null; })

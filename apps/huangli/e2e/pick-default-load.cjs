@@ -28,6 +28,20 @@ async function check(browser, mode) {
     if (mode === 'save') Object.defineProperty(navigator, 'connection', {value: {saveData: true}, configurable: true});
     if (mode === 'noFrame') window.requestAnimationFrame = () => 0;
     const original = window.fetch.bind(window);
+    // 模拟主线程暂停后，超时任务排在已经收完的 JSON 回调前面。无需真实阻塞测试机。
+    let finish;
+    if (mode === 'busy' || mode === 'busyStuck') {
+      const schedule = window.setTimeout.bind(window);
+      window.setTimeout = (fn, ms, ...args) => {
+        if (ms !== 1800 || window.deadlineSet) return schedule(fn, ms, ...args);
+        window.deadlineSet = true;
+        return schedule(() => {
+          window.lateTimer = true;
+          fn();
+          if (mode === 'busy') finish?.();
+        }, ms + 150);
+      };
+    }
     window.dayReads = [];
     window.aborted = 0;
     window.fetch = (input, init) => {
@@ -39,6 +53,13 @@ async function check(browser, mode) {
         // 精简文件缺失时，首次接口连接也可能被中断。只允许再读一次。
         if (mode === 'interrupt' && window.dayReads.length === 2) return Promise.reject(new TypeError('network interrupted'));
         if (window.dayReads.length === 1) {
+          if (mode === 'busy' || mode === 'busyStuck') {
+            init.signal.addEventListener('abort', () => { window.aborted++; });
+            return original(input, init).then(async response => {
+              const data = await response.json();
+              return { ok: true, json: () => new Promise(resolve => { finish = () => resolve(data); }) };
+            });
+          }
           if (mode === 'wrong' || mode === 'oldRules') return original(input, init).then(async response => {
             const data = await response.json();
             if (mode === 'wrong') data.leaf.date = '2000-01-01';
@@ -58,7 +79,7 @@ async function check(browser, mode) {
   }, mode);
   const selected = custom ? '2027-01-01' : date;
   const early = !['save','family','zone'].includes(mode);
-  const retry = ['wrong','stuck','missing','oldRules','body'].includes(mode);
+  const retry = ['wrong','stuck','busyStuck','missing','oldRules','body'].includes(mode);
   await p.goto(base.href + '#/pick', {waitUntil:'domcontentloaded'});
   if (outage) {
     const text = p.locator('.alm-side .leaf-wait button');
@@ -78,7 +99,9 @@ async function check(browser, mode) {
   if (early) assert(reads[0].early);
   assert.equal(reads[0].file, early && mode !== 'outside');
   assert(reads.slice(1).every(x => !x.file));
-  if (mode === 'stuck' || mode === 'body') assert.equal(await p.evaluate(() => window.aborted), 1);
+  if (mode === 'busy' || mode === 'busyStuck') assert(await p.evaluate(() => window.lateTimer));
+  if (mode === 'busy') assert.equal(await p.evaluate(() => window.aborted), 0);
+  if (mode === 'stuck' || mode === 'body' || mode === 'busyStuck') assert.equal(await p.evaluate(() => window.aborted), 1);
   if (mode === 'cold') {
     const share = p.locator('.alm-side .alm-basis .alm-lock + .today-share');
     await share.waitFor();
@@ -97,7 +120,7 @@ async function check(browser, mode) {
   for (const engine of [chromium, webkit]) {
     const b = await engine.launch();
     try {
-      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','interrupt','body','stuck','noFrame','retryText','retryCopy']) await check(b, mode);
+      for (const mode of ['cold','zone','family','save','outside','wrong','oldRules','missing','interrupt','busy','busyStuck','body','stuck','noFrame','retryText','retryCopy']) await check(b, mode);
     } finally { await b.close(); }
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });

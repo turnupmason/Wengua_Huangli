@@ -58,6 +58,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         await el.scrollIntoViewIfNeeded().catch(() => {});
         await el.click({ timeout: 5000 }).catch((e) => say(w, pg, `「${label}」点不到：${e.message.split('\n')[0]}`));
         await page.waitForTimeout(500);
+        // 分享图等字体和绘制完成才弹窗。先等当前按钮结束忙碌，再检查弹窗并按 Esc。
+        await page.waitForFunction(s => document.querySelector(s)?.getAttribute('aria-busy') !== 'true', sel, { timeout: 15000 });
         const after = await page.evaluate((s) => {
           const b = document.querySelector(s);
           const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length);
