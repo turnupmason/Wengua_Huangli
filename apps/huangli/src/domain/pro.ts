@@ -1081,16 +1081,16 @@ export function candCap(c: Commission, itemId: string, dateOf: (itemId: string) 
 }
 /** 这一天在不在上限之前。 */
 export const beforeCap = (date: string, b?: { date: string; strict: boolean }) => !b || date < b.date || (!b.strict && date === b.date);
-/** 交节当天能用的时辰只剩交节以后（或一个都没有）的日子（server/almanac.ts jieCaution）。 */
+/** 交节当天能用的时辰只剩一两个（或一个都没有）的日子（server/almanac.ts hourInfo）：只在同一等级里排后（rank.ts RANK_RULE；第十轮 p18-2、v12-N1：日课单原来把这样的「次吉」排到「平」后面）。 */
 export const lateDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((x) => LATE_RE.test(x));
 /**
  * 按日期挑（第六轮根因「出日课按名次取日子」，G-07、G-04、G-11、G-10）：有前一件（满月、百日）的，从它之后最近的好日子排起——
- * 先次吉以上、再平，同一档按日期先后；交节当天只有交节以后才能用（或没有能用时辰）的排最后。丧事（nearOnly）只按日期，等级照标。
+ * 先次吉以上、再平，同一档按日期先后；时段里一个能用的时辰都没有的排最后。丧事（nearOnly）只按日期，等级照标。
  */
 /** today：入殓、出殡离今天三天以内的俗忌日不让（第八轮 F16，服务器给 d.soon；almanacShared nearFirst），由页面传当天。 */
 /** jump：跨档排后（D-0037 Q1、Q2；almanacShared jumpBand）——这一档里不跨档的排完，才轮到它；丧事（nearOnly）不用。 */
 export function nearOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'> & { soon?: number }>(days: T[], nearOnly = false, push = true, today?: string, jump?: (d: T) => number): T[] {
-  const band = (d: T) => (lateDay(d) ? 2 : nearOnly || TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
+  const band = (d: T) => (noHourDay(d) ? 2 : nearOnly || TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
   if (jump && !nearOnly) return jumpBand(nearOrder(days, false, push, today), band, jump, 1);
   const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // 1.27.0（D-0023 第 6、11 点）：丧事冲过世的人、俗忌日（除夕初一、辰日）有别的日子时不当第一张（同选日子 nearFirst）
@@ -1155,7 +1155,7 @@ export const benmingWho = (c: Commission, itemId: string, ganzhi: string): strin
  * 先次吉以上、再平，同一档离婚期近的在前；交节当天只有夜里能用的排最后；俗忌日有别的日子时不当第一张（同 nearOrder）。
  */
 export function backOrder<T extends Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>>(days: T[], jump?: (d: T) => number): T[] {
-  const band = (d: T) => (lateDay(d) ? 2 : TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
+  const band = (d: T) => (noHourDay(d) ? 2 : TIERS.indexOf(tierOf(d)) <= 1 ? 0 : 1);
   const sorted = [...days].sort((a, b) => band(a) - band(b) || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const i = sorted.findIndex((d) => band(d) === band(sorted[0]) && !sujiDay(d.cautions));
   const out = i > 0 && band(sorted[i]) === band(sorted[0]) ? [sorted[i], ...sorted.slice(0, i), ...sorted.slice(i + 1)] : sorted;

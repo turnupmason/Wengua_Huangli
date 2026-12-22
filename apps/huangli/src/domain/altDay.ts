@@ -1,5 +1,5 @@
 /**
- * 推荐框里「这天另有一样不便，介意的用哪天」：公共假日没人上班、清明少办喜事。只换推荐和说法，等级、列表先后不动。
+ * 推荐的这天另有一样不便时，后面接一句「介意的用哪天」：公共假日约不到人、清明少办喜事。只加这一句，推荐哪天、等级、先后都不动（D-0024 第 24 条：逢法定假日照排）。
  * 选日子、日课单、介绍页、专题页同一份。
  */
 import { isGood, sujiDay, tierOf, type AlmanacJudgedData, type EventId, type ZongTier } from './almanacShared';
@@ -10,18 +10,17 @@ type Day = Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>;
 /** 要约别人上班才办得成的事：办手续、请工人（第十轮 p18-N1）。 */
 export const NEEDS_WORK: ReadonlySet<EventId> = new Set<EventId>(['qiyue', 'maifang', 'shangren', 'zhuangxiu', 'dongtu', 'xiuzao', 'xiuchu', 'gaiwu', 'chaiwu', 'nibi', 'anmen', 'anji']);
 type Hol = { name: string; work?: boolean } | null | undefined;
-/**
- * 推荐哪天：list 是已经排好先后的好日子。排第一的逢公共假日时，换成后面第一个上班的日子，off 是让开的那天（旁边用 offSay 说一句）；全是假日就不换。
- * 普通周末不让开（D-0024 第 24 条、D-0038 第 6 条）。
- */
-export function workPick<T extends Day>(list: T[], event: EventId | null | undefined, holOf: (d: string) => Hol): { pick?: T; off?: { day: T; name: string } } {
-  const off = (d: T) => ((h) => (h && !h.work ? h.name.replace(/，部分州$/, '') : ''))(holOf(d.date));
-  const [top] = list;
-  const pick = top && event && NEEDS_WORK.has(event) && off(top) ? list.find((d) => !off(d)) : undefined;
-  return pick ? { pick, off: { day: top, name: off(top) } } : { pick: top };
+/** 推荐的 top 逢公共假日时，离它最近的一个上班日（「次吉」以上、不逢俗忌；周末不算，调休上班算）；不是假日、没有这样的日子给 undefined。 */
+export function workAlt<T extends Day>(days: T[], top: Day | undefined, event: EventId | null | undefined, holOf: (d: string) => Hol): T | undefined {
+  const h = top && holOf(top.date);
+  if (!top || !event || !NEEDS_WORK.has(event) || !h || h.work) return undefined;
+  const at = Date.parse(top.date);
+  const office = (d: string) => ((x) => (x ? !!x.work : ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())))(holOf(d));
+  return days.filter((d) => d.date !== top.date && office(d.date) && isGood(d) && tierOf(d) !== '平' && !sujiDay(d.cautions))
+    .sort((a, b) => Math.abs(Date.parse(a.date) - at) - Math.abs(Date.parse(b.date) - at))[0];
 }
-/** 「1月1日（元旦）也是「次吉」，约得到人也能用」。 */
-export const offSay = (r: { pick?: Day; off?: { day: Day; name: string } }) => (r.off ? `${md(r.off.day.date)}（${r.off.name}）${tierOf(r.off.day) === (r.pick && tierOf(r.pick)) ? '也' : ''}是「${tierOf(r.off.day)}」，约得到人也能用` : '');
+/** 「约不到人的看12月29日（次吉）」。 */
+export const workSay = (d: Day | undefined) => (d ? `约不到人的看${md(d.date)}（${tierOf(d)}）` : '');
 
 /** 这天是清明（开业、搬家这类喜事民间少办）。 */
 export const isQing = (d?: Pick<AlmanacJudgedData, 'cautions'>) => !!d?.cautions.some((c) => c.startsWith('民间习俗：清明'));
