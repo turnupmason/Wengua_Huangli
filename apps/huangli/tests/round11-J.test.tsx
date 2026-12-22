@@ -1,12 +1,14 @@
 /** 第十一轮 J 组：日课单、典籍、开通页的新做法。 */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { clientReasons, freePlan, hunYearOf, KE_TYPES, newCommission, plusDays, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clientReasons, freePlan, hunYearOf, KE_TYPES, loadCommissions, newCommission, plusDays, saveCommission, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
 import { SAMPLE } from '../src/domain/sampleSheet';
 import { joinLabel, noteTrial, REFUND_NOTE } from '../src/domain/products';
 import { ORIGINAL_BOOKS, whiteOnly } from '../src/domain/dianji';
-import { zxPlain } from '../src/ui/ProView';
+import { matesOf } from '../src/services/jia';
+import { ProView, zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
 import { citeOf } from '../src/ui/dianji/DianjiView';
 import { isFanText, parseMarkdown, sectionEnds, sectionText, signNote } from '../src/ui/dianji/Markdown';
@@ -116,4 +118,37 @@ describe('典籍', () => {
 it('主按钮一种颜色：按钮底色不用正文墨色（r31-7）', () => {
   for (const f of ['dianji.css', 'redesign.css', 'ui/pick.css', 'ui/pro.css', 'ui/review-jia.css', 'ui/AddToCalendar.css', 'ui/dianji/tuisuan.css', 'ui/dianji/toolResults.css', 'ui/dianji/tools/Qiming.css', 'ui/AccountContent.css'])
     expect(src(f), f).not.toMatch(/background: var\(--mo\)/);
+});
+
+describe('「我家」单独填的合伙人带进日课单（D-0039，r20-1）', () => {
+  // 虚构：店里填的老王和单独填的老王是同一人
+  const JIA = { name: '我家', birth: '1990-05-06', places: [{ name: '小店', shan: '子', shop: true, partner: { name: '老王', year: 1985 } }], partners: [{ name: '老王', year: 1985 }, { name: '老李', year: 1988 }] };
+  afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
+  it('同一人只算一次；没写称呼的一处用写了的那个；同年不同名的是两个人', () => {
+    expect(matesOf(JIA).map((x) => x.name)).toEqual(['老王', '老李']);
+    expect(matesOf({ ...JIA, places: [{ ...JIA.places[0], partner: { name: '合伙人', year: 1985 } }] }).map((x) => x.name)).toEqual(['老王', '老李']);
+    expect(matesOf({ ...JIA, partners: [{ name: '老赵', year: 1985 }] }).map((x) => x.name)).toEqual(['老王', '老赵']);
+  });
+  it('开业、开店建单时带入，能改能删；自家装修不带', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [JIA] }));
+    const mates = (id: string) => (loadCommissions().find((x) => x.id === id)!.family ?? []).filter((p) => p.rel === '合伙人').map((p) => p.name);
+    for (const t of ['kaiye', 'kaidian', 'zhuangxiu'] as const) {
+      const c = newCommission(t, '2027-03');
+      saveCommission(c);
+      const v = render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
+      const sel = v.getByLabelText('从「我家」带入（选填）') as HTMLSelectElement;
+      const opt = [...sel.options].find((o) => (t === 'zhuangxiu' ? o.value : /小店/.test(o.text) && o.value))!;
+      if (t !== 'zhuangxiu') expect(opt.text).toContain('带合伙人老王、合伙人老李');
+      fireEvent.change(sel, { target: { value: opt.value } });
+      expect(mates(c.id), t).toEqual(t === 'zhuangxiu' ? [] : ['老王', '老李']);
+      if (t !== 'zhuangxiu') {
+        fireEvent.change(v.getByLabelText('第 2 位合伙人的称呼'), { target: { value: '李姐' } });
+        expect(mates(c.id)).toEqual(['老王', '李姐']);
+        fireEvent.change(v.getByLabelText('第 1 位合伙人的出生年'), { target: { value: '' } });
+        expect(mates(c.id)).toEqual(['李姐']);
+      }
+      cleanup();
+    }
+  });
 });

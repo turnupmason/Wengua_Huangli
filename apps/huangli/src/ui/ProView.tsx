@@ -16,7 +16,7 @@ import { dayGz as dayGzOf, isYang } from '../domain/ganzhi';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { hunDownSay, yearSlow } from '../domain/calendarShare';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, fetchTeaser, tzOf, whereCn } from '../services/api';
-import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
+import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, matesOf, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
 import { BirthInput, BirthPlace, EIGHT, ZhDate, saveFile } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, urgentRank, hint, levelText, useRemote } from './common';
@@ -1035,6 +1035,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const dueOf = (j: Jia) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today0).sort()[0];
   // 婚嫁带入的新郎、新娘生年：一个人的那一套按性别算一方（第八轮 K5-8）
   const coupleGzOf = (j: Jia): [string | undefined, string | undefined] => (j.single ? (j.sex === '女' ? [undefined, birthGz(...bjOf(j))] : j.sex === '男' ? [birthGz(...bjOf(j)), undefined] : [undefined, undefined]) : [birthGz(...bjOf(j)), birthGz(...bjOf(j, true))]);
+  const shopMates = (j: Jia, p?: NonNullable<Jia['places']>[number] | null) => (isShop(c.type) ? matesOf({ ...j, places: p ? [p] : [] }) : []);
+  const mateNames = (...a: Parameters<typeof shopMates>) => shopMates(...a).map((x) => partnerLabel(x.name)).join('、');
   const jiaOpts = sets.flatMap((j, si) => {
     const name = j.name || '我家';
     const [zb] = bjOf(j, wifeLead(j));
@@ -1050,8 +1052,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     return [
       // 第五轮 B-34：新家排前面，和选日子搬家默认按新家一致；现住的写明「家（现住）」
       // fix16 C2-23、C2-24：开业开店只列店铺（住家、新房的坐山不能当店门朝向；店铺排第一），没有店的只带生日
-      ...((c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j).map((p, pi) => [p, pi] as const).filter(([p]) => !isShop(c.type) || p.shop).map(([p, pi]) => ({ v: `${si}:${pi}`, t: `${name}：${joinParen(p.name === '家' && j.places?.length ? '家（现住）' : p.name, `（坐${p.shan}山）`) /* 第九轮回归 n2-T4：「家（现住，坐坤山）」 */}${zb ? '，带生日' : ''}${isShop(c.type) && p.partner ? `，带${partnerLabel(p.partner.name)}` : ''}`, n: p === newHomeOf(j) })).sort((a, b) => Number(b.n) - Number(a.n)).map(({ v, t }) => ({ v, t })) : []),
-      ...(zb ? [{ v: `${si}:-1`, t: `${name}：只带生日` }] : []),
+      ...((c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j).map((p, pi) => [p, pi] as const).filter(([p]) => !isShop(c.type) || p.shop).map(([p, pi]) => ({ v: `${si}:${pi}`, t: `${name}：${joinParen(p.name === '家' && j.places?.length ? '家（现住）' : p.name, `（坐${p.shan}山）`) /* 第九轮回归 n2-T4：「家（现住，坐坤山）」 */}${zb ? '，带生日' : ''}${mateNames(j, p) && `，带${mateNames(j, p)}`}`, n: p === newHomeOf(j) })).sort((a, b) => Number(b.n) - Number(a.n)).map(({ v, t }) => ({ v, t })) : []),
+      ...(zb || mateNames(j) ? [{ v: `${si}:-1`, t: `${name}：只带${[zb && '生日', mateNames(j)].filter(Boolean).join('、')}` }] : []),
     ];
   });
   // 第八轮 K3：带入哪一套，办事地就按那一套记的（国内北京时间／海外当地）；没记过的不改
@@ -1084,8 +1086,8 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     // 第五轮 G-16：孩子、长辈和没当宅主、女主人的那一位，只提醒冲不冲
     const [na, nvn] = jiaNames(j);
     const used = new Set(two ? [na, nvn] : [wifeLead(j) ? nvn : na]);
-    // 第六轮 G-21：开业开店带入店铺的，合伙人一起带（只提醒冲不冲）
-    const partner = isShop(c.type) && p?.partner && p.partner.year >= 1901 ? [{ name: p.partner.name || '合伙人', gz: gzOfYear(p.partner.year), rel: '合伙人' }] : [];
+    // 第六轮 G-21：开业开店带入店铺的，合伙人一起带（只提醒冲不冲）；第十一轮：单独填的几位也带，同一人只带一次
+    const partner = shopMates(j, p).map((x) => ({ ...x, rel: '合伙人' }));
     // 第八轮 K13-2（x2-B3、w2-T8，D-0024 第 23 点）：没当宅主、店主的另一位按身份叫（男主人、女主人），不用「我家」里的名字
     const kidSet = new Set((j.kids ?? []).map((k) => k.name || '孩子')); // 第八轮 D15-7：记下哪几位是孩子，签约、开业不提
     const family = [...familyGz(j, today0).filter(([n]) => !used.has(n)).map(([name, gz]) => ({ name: j.single || j.engaged /* 第九轮 J7（k1-T3）：准备结婚那一套没有男女主人，按我家称呼 */ || isShop(c.type) || c.type === 'sangshi' /* D-0037 Q8 c：开店、丧事不是宅类，按「我家」称呼 */ ? name : name === nvn ? '女主人' : name === na ? '男主人' : name, gz, ...(kidSet.has(name) ? { kid: true } : {}) })), ...partner];
@@ -1126,7 +1128,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     }
     const patch = jiaPatch(v);
     if (!patch) return;
-    const what = jiaUndo ? [] : jiaFields.filter(([k]) => k in patch && filled(k, c0[k]) && JSON.stringify(c0[k]) !== JSON.stringify(patch[k])).map(([, t]) => t);
+    const what = jiaUndo ? [] : jiaFields.filter(([k]) => k in patch && filled(k, c0[k]) && JSON.stringify(c0[k]) !== JSON.stringify(patch[k])).map(([, t]) => t).concat(isShop(c.type) && partners.some((x) => !patch.family?.some((f) => f.name === x.name && f.gz === x.gz)) ? ['合伙人'] : []);
     if (what.length) setJiaAsk({ v, what });
     else applyJia(v, patch);
   };
@@ -1228,6 +1230,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     return { ...(hasWang(x) && !x.wangBirth && pickWang ? { wangBirth: pickWang, wangTime: undefined, wangRole: '亡者' as const } : {}), ...(hasFen(x) && !fenOf(x)?.shan && pickFen ? { fen: { shan: pickFen, jian: SHAN_JIAN[pickFen] ? ZHENG_XIANG : '' } } : {}) };
   }
   // 第十轮 v12-N7：单子重新打开、或资料正好就是「我家」那一套的，这一格显示带的是哪一套，不写「不带入」
+  const mateNow = (v: string) => partners.filter((x) => jiaPatch(v)?.family?.some((f) => f.name === x.name && f.gz === x.gz)).map((x) => partnerLabel(x.name));
   const jiaShown = jiaOpts.find((o) => o.v === jiaPick)?.v ?? (c0.noJia ? '' : jiaOpts.find((o) => { const p = jiaPatch(o.v); const ks = (['zhuBirth', 'nvBirth', 'wangBirth', 'shan', 'couple'] as const).filter((k) => p && filled(k, p[k])); return ks.length > 0 && ks.every((k) => JSON.stringify(p![k]) === JSON.stringify(c0[k])); })?.v ?? '');
   const home = !!c.home;
   // 第六轮 G-57：先勾要择的事（建房安葬、开业开店进去勾）
@@ -1339,7 +1342,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             </label>
           )}
           {/* 第十一轮 r20-9：带入的是哪一套、带了什么，直接写出来 */}
-          {jiaShown && ((s, xs) => xs.length > 0 && <p className="pro-why" role="status">{tidy(`已按「我家」里「${s?.name || '我家'}」这一套带入：${xs.join('、')}。不对就换一套，或选「不带入」。`)}</p>)(sets[Number(jiaShown.split(':')[0])], jiaFields.filter(([k]) => filled(k, c0[k])).map(([k, t]) => (/Birth$/.test(k) ? `${t} ${dateLabel(String(c0[k])).replace(/（.*$/, '')}` : k === 'shan' ? `${t.replace(/坐山|朝向/, '')}朝${menXiang(c0.shan!.shan).dir}` : t)))}
+          {jiaShown && ((s, xs) => xs.length > 0 && <p className="pro-why" role="status">{tidy(`已按「我家」里「${s?.name || '我家'}」这一套带入：${xs.join('、')}。不对就换一套，或选「不带入」。`)}</p>)(sets[Number(jiaShown.split(':')[0])], jiaFields.filter(([k]) => filled(k, c0[k])).map(([k, t]) => (/Birth$/.test(k) ? `${t} ${dateLabel(String(c0[k])).replace(/（.*$/, '')}` : k === 'shan' ? `${t.replace(/坐山|朝向/, '')}朝${menXiang(c0.shan!.shan).dir}` : t)).concat(mateNow(jiaShown)))}
           {/* 第八轮 K5-7（x14-R6）：建房安葬没勾竖造，带不进房子坐山 */}
           {jiaOpts.length > 0 && c.type === 'zaozang' && !c.items.includes('shuzao') && <p className="pro-why">{tidy('要带入房子的坐山，先在上面勾「竖造」；只办安葬的，坟的坐山在下面另选。')}</p>}
           {jiaAsk && (
@@ -1412,7 +1415,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {isShop(c.type) && (
             <fieldset className="pro-partners">
               <legend>{hint('合伙人（选填，最多三位）')}</legend>
-              {[...partners, null].slice(0, 3).map((p, k) => (
+              {(partners.length < 3 ? [...partners, null] : partners).map((p, k) => (
                 <div key={k}>
                   <input aria-label={`第 ${k + 1} 位合伙人的称呼`} placeholder="称呼，如：老王" maxLength={8} value={p ? (p.name === '合伙人' ? '' : p.name) : mateName} onChange={(e) => (p ? putPartners(partners.map((x) => (x === p ? { ...x, name: e.target.value || '合伙人' } : x))) : setMateName(e.target.value))} />
                   <select aria-label={`第 ${k + 1} 位合伙人的出生年`} value={p ? adultYear(p.gz) : ''} onChange={(e) => { const y = Number(e.target.value); const mate = { name: mateName.trim() || '合伙人', gz: gzOfYear(y), rel: '合伙人' }; putPartners(p ? partners.flatMap((x) => (x !== p ? [x] : y ? [{ ...x, gz: gzOfYear(y) }] : [])) : [...partners, mate]); if (!p) setMateName(''); }}>
