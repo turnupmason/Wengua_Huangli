@@ -24,7 +24,19 @@ import { afterFirstView, backgroundDelay } from '../services/startup';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
-const PickView = lazyRetry(() => import('./PickView').then(m => m.PickView), '选日子');
+const PickView = lazyRetry(async () => {
+  try {
+    return (await import('./PickView')).PickView;
+  } catch (error) {
+    // 分包被截断时，同一 URL 的 import 可能一直返回第一次的解析错误。
+    // 只为当前选日页补取一次，不刷新、不改地址，离线或已切页仍走常规恢复。
+    const boot = globalThis as { __huangliRetryPick?: () => Promise<typeof import('./PickView')> };
+    const retry = boot.__huangliRetryPick;
+    if (!retry || navigator.onLine === false || location.hash.split('?')[0] !== '#/pick') throw error;
+    delete boot.__huangliRetryPick;
+    return (await retry()).PickView;
+  }
+}, '选日子');
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
