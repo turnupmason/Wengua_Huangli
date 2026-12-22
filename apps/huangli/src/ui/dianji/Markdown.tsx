@@ -89,7 +89,7 @@ function marked(text: string, terms: string[]): ReactNode {
 // 纯文字原样放进数组（不包 Fragment），tidy() 才认得出段尾文字
 const plain = (t: ReactNode, k: number) => (typeof t === 'string' ? t : <Fragment key={k}>{t}</Fragment>);
 /** 设计复审 g4-22、g4-26：「十二」「二十二」这类中文数字连着的不拆到两行（窄屏表格里出过「十｜二」）。 */
-const NUM_RUN = /([一二三四五六七八九十廿卅]{2,})/;
+const NUM_RUN = /([一二三四五六七八九十廿卅]{2,}[、，。；）]?)/; // 连后面一个标点：WebKit 在不断行小块后面会把「、」折到下一行行首
 const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string' && NUM_RUN.test(t) ? t.split(NUM_RUN).map((x, i) => (i % 2 ? <span key={`n${k}-${i}`} className="alm-nw">{x}</span> : x)).filter((x) => x !== '') : [plain(t, k)]);
 
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
@@ -430,7 +430,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
       <nav className="dj-reading" aria-label="阅读导航">
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
-        <span title={cur && headShow(cur.text)}>{cur && squeeze(headShow(cur.text))}</span>
+        <span title={cur && headShow(cur.text)}>{cur ? squeeze(headShow(cur.text)) : '开头'}</span>
         <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>

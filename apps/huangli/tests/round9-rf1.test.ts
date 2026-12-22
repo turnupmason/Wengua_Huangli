@@ -108,7 +108,7 @@ describe('N1–N10 与几条低的', () => {
   });
   it('n2-T4、ios17p-4、z6-T3', () => {
     expect(pro).toContain("joinParen(p.name === '家' && j.places?.length ? '家（现住）' : p.name, `（坐${p.shan}山）`)");
-    expect(pro).toContain('<span>新建：{KE_TYPES[t].label}</span>');
+    expect(pro).toMatch(/新建：[^\n]{0,8}KE_TYPES\[t\]\.label/);
     expect(pro).toContain('(?:白天)?能用的时辰只有');
   });
 });

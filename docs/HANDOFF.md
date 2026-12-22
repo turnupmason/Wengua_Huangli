@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-22（续十九）· 版面自动检查、介绍页首屏重做、App Store 文案与配图（分支 claude/visual-audit，上一提交 8048f66f；规则集不变）
+
+- 改了什么见 CHANGELOG「续十九」。
+- **版面检查**：`LINT=1 SHARD=1/12 node e2e/ui-shots.cjs <开发服务器> <输出目录> <设定>`，不出图，只写问题清单；12 份并行约一两分钟一种设定。
+- **介绍页**合进主线即上线。改了首屏文字要依次跑：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`、`python3 scripts/build-intro-fonts.py <Wengua_Meihua 的 apps/mobile/public/fonts>`（删掉旧的两个 woff2）。首屏「你要办什么事」走 `/huangli/app/api/almanac/teaser`，逐月问，最多四个月。
+- 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了用 `docs/ios/store-shots.cjs` 重拍，`tests/site-examples.test.ts` 会提醒。
+- **待创始人**：App Store 文案定稿与上传；发帖稿由本人发。TestFlight 仍先不传；真机与 VoiceOver 未复查。
+
 ## 2026-12-21 · 第九轮收尾（claude/r9-close，基于主线 3bb51e9a；规则集 1.41.0 → 1.41.1，只改名字）
 - 创始人 2026-12-21：「应试赴考／考试面试」交 Claude 定，第十轮先不做，先把第九轮的问题都解决。
 - 统一叫「考试面试」（1.41.1；基线换名后与 1.41.0 逐字相同；老叫法仍搜得到；`tests/r9-close.test.ts`）。

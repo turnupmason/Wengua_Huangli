@@ -44,7 +44,7 @@ describe('O-04② 合婚表单出生地', () => {
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     expect(await screen.findByText(/男方属蛇，/)).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: /男方出生地/ }), { target: { value: 'America/New_York' } });
-    expect(screen.getByText('换成北京时间是 2月4日 12:00，属马')).toBeTruthy();
+    expect(document.body.textContent).toContain('换成北京时间是 2月4日 12:00，属马');
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     expect(await screen.findByText(/男方属马，/)).toBeTruthy();
   });

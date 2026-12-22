@@ -120,6 +120,17 @@ const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节
 const HIDDEN_LABELS = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id)).map((e) => e.label));
 const shownItem = (x: string) => !HIDDEN_LABELS.has(x);
 
+// 打开时才计算解释和分词。保留原生 details 的键盘、无障碍和展开状态。
+function LeafExplanation({ title, children, more = false }: {
+  title: ReactNode; children: () => ReactNode; more?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  return <details className={more ? 'leaf-foot-more' : 'leaf-foot-why'} onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary>{title}</summary>
+    {open && children()}
+  </details>;
+}
+
 /** 撕页：大日子、农历干支、宜忌、冲煞。数据从服务器取（免费）。 */
 /** zhu：按哪一处房子调宜忌（选日子选了店铺等，AI 用户 n2、n5、u5）；不传用「我家」的家；null 不按家调（婚嫁看新人）。 */
 /** owners：降等原因里「谁」的称呼（选日子为孩子办时按孩子），不传按「我家」。 */
@@ -491,14 +502,13 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}
-            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '' /* 2026-12-17：上面已说，不挂「（见上）」 */ : `（${h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`}`).join('、')}` : ''}`, 4)}<details className="leaf-foot-why"><summary>什么意思</summary><small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small></details></dd></div>
+            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '' /* 2026-12-17：上面已说，不挂「（见上）」 */ : `（${h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`}`).join('、')}` : ''}`, 4)}<LeafExplanation title="什么意思">{() => <small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small>}</LeafExplanation></dd></div>
             {/* 第六轮 H-35：先说白话，吓人的原句收进「什么意思」 */}
-            <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<details className="leaf-foot-why"><summary>原话、什么意思</summary><small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small></details></dd></div>
+            <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<LeafExplanation title="原话、什么意思">{() => <small>{tidy(`原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi)}`)}</small>}</LeafExplanation></dd></div>
           </dl>
           {/* 九星、紫白、旺相是各书的老说法，折起来（第三轮 L-14：选日子页太长）；今日页另收在「其他老说法」 */}
           {!brief && (f.star || f.zibai || f.wangxiang) && (
-            <details className="leaf-foot-more">
-              <summary><span>{tidy('金符九星、日家紫白、旺相（老说法）') /* 第二十轮 L8：右括号不单独占一行；包一层 span，summary 是 flex，不然各段成了并排的列 */}</span></summary>
+            <LeafExplanation more title={<span>{tidy('金符九星、日家紫白、旺相（老说法）') /* 第二十轮 L8：右括号不单独占一行；包一层 span，summary 是 flex，不然各段成了并排的列 */}</span>}>{() => (
               <dl className="leaf-foot">
                 {f.star && (() => {
                   const st0 = starPlain(f.star);
@@ -510,7 +520,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 {f.zibai && <div><dt>日家紫白</dt><dd>{f.zibai}<small>{tidy(explainZibai(f.zibai))}</small></dd></div>}
                 {f.wangxiang && <div><dt>旺相</dt><dd>{tidy(f.wangxiang)}<small>{tidy(explainWangxiang(f.wangxiang))}</small></dd></div>}
               </dl>
-            </details>
+            )}</LeafExplanation>
           )}
         </>
       ) : (

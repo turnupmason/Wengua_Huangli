@@ -2,7 +2,6 @@
 .app .dj-tuisuan .dj-head h1 { font-size: calc(var(--fs-2xl) * 4 / 3); }
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
-.app .dj-tuisuan .dj-tools a > small { word-break: keep-all; overflow-wrap: anywhere; }
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
 @media (min-width: 681px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -27,7 +26,3 @@
 .app .dj-dream-more > label { margin-bottom: 12px; }
 /* 典籍检索翻页下的一行页码 */
 .app .dj-page-no { grid-column: 1 / -1; margin: 0; text-align: center; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-/* 第十轮 p26-10：dianji.css 的 font 简写把面包屑链接的行高冲成 normal，字贴在 44px 点按区顶上，「›」就显得掉下去 */
-.app .dj-crumb a:not(:only-child) { line-height: 44px; }
-/* 特大字号下一小句比一行还长，keep-all 会把逗号甩到下一行开头；这时照常断行 */
-[data-fs="2"] .app :is(.dj-ans-say, .dj-todo li, .dj-ans-rows dd small), [data-fs="3"] .app :is(.dj-ans-say, .dj-todo li, .dj-ans-rows dd small) { word-break: normal; }

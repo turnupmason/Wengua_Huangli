@@ -1,11 +1,12 @@
-import { Fragment, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
 // 只加不断行的 span，复制、读屏的文字不变。只处理纯文字；短于 min 字（默认 6；超大字号、320 宽时一行只放得下十来个字，十字上下的短句也会剩一个字）的原样返回。
 // 第八轮 U2（x16）：「未时（13–15 点）」这类时辰连括号、「13–15点」钟点段也整块不拆（分享落地页好时辰拆成「未／时」）
-const TOKEN = /《[^《》]{1,9}》|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?![年月日时山])|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
+// 2026-12-22 版面自动检查：农历日期（「正月｜初一」「八｜月廿六」）、「（周六）」、等级和常用词（「大｜凶」「能｜用」「什｜么」）也不拆
+const TOKEN = /《[^《》]{1,9}》|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|这个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:年(?:\d{1,2}月)?|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?![年月日时山])|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
 const PUNCT = /^[。，、；：！？…—）」』》〉】)›\s]$/u;
 const OPEN = /^[（「『《〈【(]$/u;
 
@@ -26,11 +27,11 @@ export function sqMarks(text: string): Map<number, 'r' | 'l' | 'x'> | null {
   return m;
 }
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
-export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字
-  if (!m && (nw || (!BRK.test(s) && !NUM.test(s)))) return s;
+export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
+  if (!m && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
   const out: ReactNode[] = [];
   let last = 0;
-  const text = (t: string, k: number) => { if (t) out.push(...(nw ? [t] : numNw(t, k))); };
+  const text = (t: string, k: number) => { if (t) out.push(...((nw ? s.length < 11 : s.length < 17) ? [t] : numNw(t, k))); };
   for (let k = 0; k < s.length; k++) {
     const side = m?.get(at + k);
     const brk = !nw && BRK_AT.test(s[k]) && k + 1 < s.length && !NO_BRK_BEFORE.test(s[k + 1]);
@@ -50,9 +51,9 @@ const BRK = /[，、。；：！？）」』》](?![，、。；：！？）」�
 const NO_BRK_BEFORE = /[，、。；：！？）」』》…—\s]/u;
 // 同一次：数字和后面隔一个空格的量词不拆（「4｜项平常」「13–15｜点」「1｜个吉时」）
 const NUM = /\d(?:[\d.:]*)(?:–\d[\d.:]*)? \p{Script=Han}/u;
-const NUM_G = /\d(?:[\d.:]*)(?:–\d[\d.:]*)? \p{Script=Han}/gu;
+const NUM_G = /\d(?:[\d.:]*)(?:–\d[\d.:]*)? \p{Script=Han}[，、。；：！？）」』》]*/gu; // 后面紧跟的标点一起带上，不落到下一行行首
 function numNw(t: string, at: number): ReactNode[] {
-  if (t.length < 17 || !NUM.test(t)) return [t]; // 短标签（「第 1 版」「共 0 部」）一行放得下，不拆成几段
+  if (!NUM.test(t)) return [t];
   const out: ReactNode[] = [];
   let last = 0;
   for (const mm of t.matchAll(NUM_G)) {
@@ -117,12 +118,15 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
       return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? squeeze(x) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead)}{xs[i - 1]}{squeeze(tail)}</span></>;
     }
     const end = tidy(tail, 1); // 整段只有三个字时 tidy 原样返回：照样包起来（「…</a>按事看。」）
-    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? squeeze(x) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end)}</span> : end}</>;
+    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x) : tidyStr(x)) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end)}</span> : end}</>;
   }
   if (typeof text === 'string' && text.length < min) return squeeze(text);
+  if (isValidElement<{ children?: ReactNode }>(text) && text.type === Fragment) return tidy(Children.toArray(text.props.children), min); // <>文字{变量}链接</> 同数组
   if (typeof text !== 'string') return text; // 不是纯文字的原样返回
   return tidyStr(say1(text));
 }
+/** 一段里文字、数字、按钮混排、写成 JSX 子节点的：同 tidy 数组，管最后一段连着的文字。 */
+export const Tidy = ({ children }: { children: ReactNode }) => <>{tidy(Children.toArray(children))}</>;
 /** 用户自己写的字（意见、备注、馆号、署名、称呼；第八轮 K4）：只管断行，不过 sayLite 改字。 */
 export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text ? text : text.length < min ? squeeze(text) : tidyStr(text, false));
 function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
@@ -131,7 +135,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   let i = toks.length, n = 0;
   while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
   for (;;) {
-    while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
+    while (i > 0 && /^(?:[0-9A-Za-z]|\d{1,4}年)$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
     if (i < 2 || toks[i - 1] !== ' ') break;
     if (/^[0-9A-Za-z]$/.test(toks[i - 2])) { i--; continue; }

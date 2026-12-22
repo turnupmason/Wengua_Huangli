@@ -269,7 +269,7 @@ div.pro-warn p { margin: 0; }
 .print-sheet.ps-mourn .ps-seal { border-color: #555; color: #888; }
 .pro-d details.pro-minnan, .pro-card details.pro-minnan { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .pro-minnan summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.pro-minnan small { display: block; }
+.pro-minnan small { display: block; font-size: inherit; }
 /* 第五轮 G-64：勾选框不被长说明挤窄；客户单公历日期「（周一）」不折开 */
 .pro-check input[type='checkbox'] { flex: none; width: 22px; height: 22px; }
 .ps-nw { white-space: nowrap; }

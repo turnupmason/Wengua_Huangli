@@ -24,6 +24,21 @@
   function linkOf(el) {
     return el && el.closest && el.closest('a[href^="/huangli/app/#/pick"]');
   }
+  // 桌面用户明确悬停时，只提示浏览器预取同源的公共入口。带日期的片段仍由目标页解析。
+  // 不执行页面脚本，省流量、触屏、慢网和不支持的浏览器均不发请求。
+  var documentHint;
+  function hintEntry(link) {
+    if (documentHint || !prefetch || !window.HTMLScriptElement ||
+        !/^#\/pick(?:\?e=[a-z]+(?:&m=\d{4}-\d{2}(?:&d=\d{4}-\d{2}-\d{2})?)?)?$/.test(link.hash) ||
+        !window.HTMLScriptElement.supports || !window.HTMLScriptElement.supports('speculationrules') ||
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    // 浏览器按完整导航地址复用预取。省略片段时，同一入口会在点击后重新请求。
+    rules.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['/huangli/app/' + link.hash] }] });
+    document.head.appendChild(rules);
+    documentHint = rules;
+  }
   function plan(event) {
     if (document.hidden || (event.type === 'pointerover' && event.pointerType !== 'mouse')) return;
     var link = linkOf(event.target);
@@ -38,7 +53,7 @@
     var earlyReact;
     function prepare(reactOnly) {
       if (document.hidden || !link.isConnected || target !== link) return;
-      // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装、不发额外 HTML 请求。
+      // 已安装用户可直接使用刚由本页确认版本的公开外壳。初访不安装离线外壳。
       try {
         if (!reactOnly && navigator.serviceWorker) {
           // 按下和悬停可能紧邻发生。复用这次查找，后续访问仍能发现新安装的外壳。
@@ -56,6 +71,7 @@
       } catch (_) { /* 隐私模式可能禁止访问离线注册，仍允许原生预取 */ }
       // 本机的同版缓存无需下载。省流量、弱网和触控按下时只通知已安装的外壳。
       if (!allowed() || (press && event.pointerType !== 'mouse')) return;
+      if (!press && !reactOnly && event.type === 'pointerover') hintEntry(link);
       // 专题不抢日签带宽。用户随后改去普通月历时，只补这一份文件。
       var query = new URLSearchParams(link.hash.split('?')[1]);
       var needsLeaf = !query.get('e') || query.get('e') === 'all' || query.has('d');

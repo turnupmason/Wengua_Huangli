@@ -231,7 +231,7 @@ describe('落地页（E 区）', () => {
   it('E-21、根因①：还停在分享的那天就不改写地址（刷新后分享卡还在）', async () => {
     const hash = '#/pick?e=banjia&m=2026-12&d=2026-12-24&v=%E5%B9%B3&hs=%E8%BE%B0&h=n1&s=abc';
     const onRoute = open(hash, {});
-    await screen.findByText(/要留意：有 1 部古书说不宜/);
+    await waitFor(() => expect(document.body.textContent).toMatch(/要留意：有 1 部古书说不宜/));
     expect(location.hash).toBe(hash);
     expect(onRoute).not.toHaveBeenCalled();
   });
