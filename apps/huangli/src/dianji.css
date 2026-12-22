@@ -7,13 +7,13 @@
 .app .dj-tools small { color: var(--mo-3); }
 @media (max-width: 680px) {
   /* 手机上一组一个框，组名在框外上方（原来组名在框里贴着左边框） */
-  .app .dj-tools { grid-template-columns: 1fr; gap: 0; }
-  .app .dj-tools-h { margin: 0 0 10px 2px; }
-  .app .dj-tools a { border: 1px solid var(--rule-2); border-width: 0 1px; border-radius: 0; padding: 14px 40px 14px 16px; background: var(--leaf); }
-  .app .dj-tools-h + a { border-top-width: 1px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
-  .app .dj-tools a:last-child { border-bottom-width: 1px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
-  .app .dj-tools a + a { border-top: 1px solid var(--rule); }
-  .app .dj-tools a:active { background: var(--rule); }
+s { grid-template-columns: 1fr; gap: 0; }
+s-h { margin: 0 0 10px 2px; }
+s a { border: 1px solid var(--rule-2); border-width: 0 1px; border-radius: 0; padding: 14px 40px 14px 16px; background: var(--leaf); }
+s-h + a { border-top-width: 1px; border-top-left-radius: 16px; border-top-right-radius: 16px; }
+s a:last-child { border-bottom-width: 1px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+s a + a { border-top: 1px solid var(--rule); }
+s a:active { background: var(--rule); }
 }
 /* 面包屑只有一级时就是「返回」 */
 .app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md)/44px var(--sn); } /* 行高写进 font：漏了就回到默认，字贴在 44px 的顶上，「›」显得掉下去 */
@@ -672,3 +672,8 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 @media (min-width: 681px) { .app .pro-back.dj-more-books.is-narrow-only { display: none; } }
 /* 设计复审 g4-A2：同一行书卡等高后，内容少的卡把多出的高度摊到各行之间，作者行悬在中间——内容一律靠上 */
 .dj-books a { align-content: start; }
+
+/* 第十轮复测 p32-5：两个短框并排（字号调大、放不下时自动一行一个） */
+.app .dj-tool .pro-form .dj-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 16px 12px; align-items: start; }
+.app .dj-tool .pro-form .dj-2col .bm-sex { grid-template-columns: 1fr 1fr; }
+.app .dj-tool .pro-form .dj-2col .bm-sex button { flex: 1; min-height: 48px; }

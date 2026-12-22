@@ -12,7 +12,7 @@ import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, Basis, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint } from '../toolKit';
+import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint } from '../toolKit';
 import './Fang.css';
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
@@ -146,7 +146,7 @@ export default function XiufangTool() {
   const [sel] = usePlace(jia, 'dongtu'); // 第八轮 P2（k7-B2）：和选日子破土一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
-  const blank: F = { y: String(now.y), m: String(now.m), shan: start?.shan ?? '', place: start?.name ?? '', fang: '', where: '' };
+  const blank: F = { y: String(now.y), m: String(now.m), shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', fang: '', where: '' };
   const [form, setForm] = useDraft<F>('xiufang', useSaved<F>() ?? blank, JSON.stringify([jia.name, start]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
@@ -194,7 +194,6 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="修房、动土、装修前，看这一年（这个月）房子哪一方书上说能动、哪一方不宜动。老书的年从立春（约 2月4日）算起。"
         note="方位以房子正中为准，用手机指南针量。"
       >
         <Bad at={at('y')}><label>哪一年
@@ -260,7 +259,8 @@ export default function XiufangTool() {
           const say = {
             bu: '老书说这段时间这一方不宜动土、修造。',
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : '这一方有老书说的「煞」，往后一年每个月都有忌；不急的先放一放，急的照下面说的办。', // 余项 9：没有干净的月份时不再叫人换月份
-            kong: '这一方没有吉神也没有凶神，挑个好日子就可以动。',
+            // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
+            kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all];
           return (

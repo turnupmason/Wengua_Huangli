@@ -128,18 +128,19 @@ export default function ChuxingTool() {
         runLabel="看出行"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选出门的日子；知道几点出发、往哪个方向去的，也选上。"
         /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
         <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
+        <div className="dj-2col pro-wide">
         <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
-        <BadTime t={form.time} />
-        <label>往哪个方向去（选填）
+        <label>往哪边去（选填）
           <select value={form.fang} onChange={(e) => set({ fang: e.target.value as F['fang'] })}>
             <option value="">不选</option>
             {FANG8.map((f) => <option key={f} value={f}>往{f}</option>)}
           </select>
         </label>
+        </div>
+        <BadTime t={form.time} />
       </Form>
       <Live say={res ? (tier ? `这天出行${tier.tier}` : `出行专书说这天${DAY_SAY[dayVerdict(res).v]}`) : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -170,10 +171,10 @@ export default function ChuxingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={!tier && !often.failed ? 'ping' : TONE[v]}
-                head={!tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${v === '不宜' ? '，能改期就改期' : v === '宜' ? '，适合出门' : far ? '，不急的另挑一天' : '，照常出门'}`}
+                head={!tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${v === '不宜' ? `，照常去也行${pickLine && zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走` : ''}` /* 第十轮复测 p07-N3：和选日子同一口气 */ : v === '宜' ? '，适合出门' : far ? '，不急的另挑一天' : '，照常出门'}`}
                 say={!tier && !often.failed ? undefined : tidy([
                   tier ? '' : often.failed ? '连上网后，这里换成「选日子」里「出行」这一天的结论；现在先按出行专书说。' : '',
-                  v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (far ? '出远门几部古书合看是「平」，书上另有忌出行的说法，不急的可以另挑好些的日子；在附近走动照常。' : '没有大好，也没有大忌，照常出门就好。') : `出远门最好另挑一天；在附近走动照常。改不了的也不必担心${pickLine && zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时出发` : ''}，路上多留心就好。`,
+                  v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (far ? '出远门几部古书合看是「平」，书上另有忌出行的说法，不急的可以另挑好些的日子；在附近走动照常。' : '没有大好，也没有大忌，照常出门就好。') : '日子定了的照常去，路上多留心就好；还没定的，另挑一天更好。在附近走动照常。',
                   tier ? '和「选日子」里同一个结论。' : '',
                 ].join(''))}
                 rows={[
@@ -190,7 +191,7 @@ export default function ChuxingTool() {
               <Todo
                 items={[
                   // 2026-12-17：方向、钟点上面已说，这里只说怎么做
-                  ...(v === '不宜' ? ['出远门能改期的，换一天。'] : v === '宜' ? ['能自己定的行程，可以排在这天。'] : []),
+                  ...(v === '宜' ? ['能自己定的行程，可以排在这天。'] : []),
                   <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
                 ]}
               />

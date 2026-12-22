@@ -12,7 +12,7 @@ import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/plain';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 /** 第十轮 p27-1 p35-1 p06-3：文昌日里去掉诸事不宜、以及「选日子」考试面试和入学拜师都凶的日子；只有一样不凶的写明只宜哪一样；那个时辰凶的也不叫人挑。取不到（断网）给 null。 */
@@ -48,7 +48,7 @@ export default function WenchangTool() {
   ])].filter((x) => x.birth <= now.date);
   const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
   const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
-  const [form, setForm] = useDraft<F>('wenchang', useSaved<F>() ?? { who: k0?.name ?? '', birth: k0?.birth ?? '', time: k0?.time ?? '', exam: '' }, JSON.stringify(kids));
+  const [form, setForm] = useDraft<F>('wenchang', useSaved<F>() ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);
@@ -73,6 +73,7 @@ export default function WenchangTool() {
     }
     ok();
     setRan(form);
+    noteBirth(form);
     const gz = yearGz(form.birth, form.time)!;
     const r = wenchang(gz, now.date, form.exam || undefined);
     setRes(r);
@@ -91,7 +92,6 @@ export default function WenchangTool() {
         runLabel="看文昌"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="填学生的生日（「我家」里填了孩子的可以直接点），看书桌放哪一边、哪几天哪个钟点有好兆头；填了考试日子，顺便看看那天。"
         note="文昌位按学生出生那年定，立春前出生的算上一年。"
       >
         {people.length > 0 && (

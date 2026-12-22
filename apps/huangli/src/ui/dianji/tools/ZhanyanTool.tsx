@@ -37,7 +37,6 @@ export default function ZhanyanTool() {
         runLabel="看看"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="眼皮跳、耳朵发烫、打喷嚏、喜鹊叫……选遇到的事和时辰，看老话怎么说。"
       >
         <Bad at={at('sign')}><label>遇到的事
           <select value={form.sign} onChange={(e) => setForm({ ...form, sign: e.target.value })}>

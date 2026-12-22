@@ -98,7 +98,6 @@ export default function ShendanTool() {
         runLabel="查一查"
         onRun={() => run()}
         stale={stale}
-        lead="看某一天是哪位神佛的生日、是不是吃素的斋日；也可以点一个神名，查今年他的生日在哪天。"
       >
         <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="sd-mode">
           <span id="sd-mode">查什么</span>

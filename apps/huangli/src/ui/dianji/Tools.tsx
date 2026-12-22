@@ -19,7 +19,7 @@ import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYe
 import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
-import { AlmanacLocked, fetchBasis, fetchEvent, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
+import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
 import { laoJi, leafSummary, plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { dayTags } from '../../domain/rank';
 import { bannedHours, bestHours, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
@@ -32,7 +32,7 @@ import { deliverIcs } from '../AddToCalendar';
 import { zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -311,7 +311,7 @@ function DreamTool() {
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
-      <Form title="你梦见了什么" runLabel="解梦" onRun={go} stale={staleDream}>
+      <Form title="你梦见了什么" showTitle runLabel="解梦" onRun={go} stale={staleDream}>
         <Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
         <details className="dj-about pro-wide dj-dream-more">
           <summary>选填：哪天做的梦、当时的情形</summary>
@@ -568,7 +568,9 @@ function DayTool() {
 
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
 function ZuoqiTool() {
-  const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '');
+  // 第十轮复测 z9-N4 z9-N6：日课单丧事定稿、上次排过的，过世日存在本机（不放进网址），进来直接排好
+  const [kept] = useState(() => { try { const d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""'); return typeof d === 'string' && inRange(d) && d <= nowParts().date ? d : ''; } catch { return ''; } });
+  const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '', '', kept || undefined);
   // 第八轮二 pick#15（x20-W5、x20-RT4）：称呼（奶奶、外公）选填，印在图上、文字和日历里
   const [who0, setWho] = useState('');
   const who = who0.trim();
@@ -589,7 +591,7 @@ function ZuoqiTool() {
     setRes(zuoqi(date));
     try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
   };
-  useReplay(run);
+  useReplay(run, !!kept);
   const lunar = (d: string) => {
     if (!inRange(d)) return '';
     const l = Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
@@ -603,7 +605,7 @@ function ZuoqiTool() {
   const imgLines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${x.date.slice(0, 4) === ran?.slice(0, 4) ? cnDate(x.date).slice(5) : cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）${x.note ? `，${x.note}` : ''}`);
   return (
     <div className="dj-tool">
-      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} lead="填过世的日子，排出头七到七七、百日和周年。">
+      <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle>
         <Bad at={at('date')}><label>公历日期<DateBox type="date" required value={date} min="1901-01-01" max={nowParts().date} onChange={(e) => { setDate(e.target.value); setShared(''); }} />{ran !== date && <ZhDate value={date} /> /* 第八轮二 pick#15：排好后结果第一句已写「过世当天（2026年12月8日，农历…）」，不再「即 …」一行 */}</label></Bad>
         <label>称呼（选填）<input type="text" maxLength={8} placeholder="如：奶奶、外公" value={who0} onChange={(e) => { setWho(e.target.value); setShared(''); }} /></label>
       </Form>
@@ -887,14 +889,14 @@ function ZuoxiangTool() {
   // 第六轮 I-13：要办的事不默认（原来默认破土动工，没注意就把免费的 1 次用掉了）；选的是店铺就默认开业开张
   // 第六轮 I-30：记下按哪一套算的，换了一套回来能说清那次的结果在哪一套
   const shopEv = (name?: string) => ((jia.places ?? []).find((p) => p.name === name)?.shop ? 'kaiye' : '') as EventId | '';
-  const blank = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', birth: leadBirth(jia) ?? '', event: shopEv(start?.name), date: now.date, time: '', set: jia.name ?? '' };
+  const blank = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', birth: leadBirth(jia) ?? lastBirth('me')?.birth ?? '', event: shopEv(start?.name), date: now.date, time: '', set: jia.name ?? '' };
   const saved = useSaved<typeof blank>();
   const otherSet = zxOtherSet(saved, jia);
-  const [form, setForm] = useDraft('zuoxiang', saved && !otherSet ? saved : blank, JSON.stringify([jia.name, start, blank.birth]));
+  const [form, setForm] = useDraft('zuoxiang', saved && !otherSet ? saved : blank, JSON.stringify([jia.name, start, leadBirth(jia)]));
   // D-0022 第 30 点（D-16、I-03）：免费也能试 1 次，走免费的试用接口（那一天的依据和那个月最前的五天）
   const trial = useContext(TrialCtx);
   const [ran, setRan] = useState<typeof form | null>(null);
-  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer } | 'net' | 'bad' | 'locked' | null>(null);
+  const [res, setRes] = useState<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer; near: { date: string; flat: boolean } | null } | 'net' | 'bad' | 'locked' | null>(null);
   const { fail, ok, at } = useBad();
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<typeof form>) => setForm({ ...form, ...p });
@@ -924,10 +926,20 @@ function ZuoxiangTool() {
     setBusy(true);
     setRes(null);
     setRan(form);
+    noteBirth({ birth: form.birth });
     const zhu = zxZhu(jia, form.shan, form.birth, form.event);
     try {
       const [basis, month] = trial ? await fetchZuoxiangTrial(form.date, form.event as EventId, zhu).then((r) => [r.basis, r.month] as const) : await Promise.all([fetchBasis(form.date, form.event as EventId, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event as EventId, undefined, zhu)]);
-      setRes({ basis, month });
+      // 第十轮复测 v10-N4：这个月没有能挑的，直接给往后最近那天，和选日子页同一个取法（会员从全年里找；免费版用接口带回的那天）
+      const from = nowParts().date;
+      const ok1 = (d: (typeof month.days)[number]) => isGood(d) && d.date >= from && !noHourDay(d);
+      let near = month.nextGood ? { date: month.nextGood, flat: !!month.nextFlat } : null;
+      if (!near && !trial && form.date.slice(0, 7) >= from.slice(0, 7) && !month.days.some(ok1)) {
+        const after = (await fetchYear(form.date.slice(0, 7), form.event as EventId, undefined, zhu)).days.filter(ok1);
+        const top = after.find((d) => tierOf(d) !== '平') ?? after[0];
+        near = top ? { date: top.date, flat: tierOf(top) === '平' } : null;
+      }
+      setRes({ basis, month, near });
     } catch (e) {
       setRes(e instanceof AlmanacLocked ? 'locked' : / 400\b/.test(String((e as Error)?.message)) ? 'bad' : 'net');
     } finally {
@@ -1126,7 +1138,9 @@ function ZuoxiangTool() {
                     })}
                   />
                 </div>
-              ) : <p className="dj-lead">{tidy(ran.date.slice(0, 7) < today.slice(0, 7) ? '这个月已过，请选本月或之后的月份。' : '这个月剩下的日子里没有更合的，可以换下个月再看。')}</p>}
+              ) : <p className="dj-lead">{ran.date.slice(0, 7) < today.slice(0, 7) ? tidy('这个月已过，请选本月或之后的月份。')
+                : res.near ? tidy(['这个月剩下的日子里没有合适的。', res.near.flat ? '最近能办的一天是' : '最近的好日子是', <a key="n" className="dj-inline" href={`#/pick?e=${ran.event}&m=${res.near.date.slice(0, 7)}&d=${res.near.date}`}>{cnDate(res.near.date)}</a>, '。'])
+                  : tidy('这个月剩下的日子里没有合适的，可以换下个月再看。')}</p>}
               {/* fix16 E-19：不足三名时不说「列前三名」 */}
               {trial && best.length >= 3 && <p className="dj-scope">{tidy("免费试用列前三名，会员最多可看五名。")}</p>}
             </section>
@@ -1210,7 +1224,6 @@ function MenshuiTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选大门朝向，看老书说哪几方不宜开门、不宜放水，水从哪几方流来好。知道屋后山势从哪边来的，再看「五鬼运财」。"
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">

@@ -55,14 +55,24 @@ export function Spend({ input }: { input: unknown }) {
 export const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => drafts.clear());
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); typed.me = typed.kid = undefined; });
+/** 「我家」没填时，在一项推算里填过的生日，打开别的推算先带上（第十轮复测 p17-10）。满十八岁算大人的，没满算孩子的。只记在内存里，关了页面、换了账号就没有。 */
+type Typed = { birth: string; time?: string; sex?: '男' | '女' | '' };
+const typed: { me?: Typed; kid?: Typed } = {};
+export const lastBirth = (who: 'me' | 'kid'): Typed | undefined => typed[who];
+export function noteBirth(p: Typed) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.birth)) return;
+  const today = nowParts().date;
+  const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
+  typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
+}
 /** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
-export function useDraft<T>(id: string, initial: T, scope = '', link?: Partial<T>) {
+export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
     const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return link && !trial?.spent ? { ...base, ...link } : base;
+    return !link || trial?.spent ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
     if (!trial?.spent) drafts.set(id, { value: v, scope });
@@ -85,13 +95,14 @@ export function useReplay(run: () => void, linked = false) {
 }
 
 /** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
-export function Form({ title, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
+export function Form({ title, showTitle, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
   return (
     <section className="pro-card">
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
-      <h2 className="dj-h">{title}</h2>
+      {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
+      <h2 className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
       {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
       {lead && !used && <div className="dj-howto">{tidy(lead)}</div>}
       <form
