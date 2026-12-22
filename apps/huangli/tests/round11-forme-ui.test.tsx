@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** 今天对你：没填生日的样子、填完当场变自己的、换人、免费与会员、出处点得开。资料全是虚构的。 */
+/** 今天对你：没填生日的只在点了以后问、填完当场变自己的、换人、免费与会员、出处点得开。资料全是虚构的。 */
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
@@ -33,26 +33,24 @@ const ready = (c: Element) => waitFor(() => expect(c.querySelectorAll('.fm-four 
 const dateBox = (c: Element) => waitFor(() => { const x = c.querySelector<HTMLInputElement>('.fm-ask input[type="date"]'); expect(x).not.toBeNull(); return x!; }, { timeout: 8000 });
 
 describe('今天对你', () => {
-  it('没填生日：写明「样子」；只问生日一项，填完当场是自己的，生日不发出去', async () => {
-    const { container: c } = render(<ForMe date={TODAY} />);
-    expect(text(c)).toContain('今天对你样子');
-    expect(c.querySelector('.fm-four button')).toBeNull();
-    fireEvent.click(c.querySelector('.fm-head button')!);
+  it('没填生日：平常不占地方；点了只问生日一项，填完当场是自己的、先给一句最近哪天顺，生日不发出去（D-0042：r02-3、L01-4、L02-2）', async () => {
+    const bare = render(<ForMe date={TODAY} />).container;
+    expect(bare.innerHTML).toBe('');
+    const { container: c } = render(<ForMe date={TODAY} ask />);
     const box = await dateBox(c);
     expect(c.querySelectorAll('.fm-ask input, .fm-ask select').length).toBe(1);
     expect(c.querySelector<HTMLButtonElement>('.fm-ask button[type="submit"]')!.disabled).toBe(true);
     fireEvent.change(box, { target: { value: '2003-07-09' } });
     fireEvent.submit(c.querySelector('.fm-ask')!);
     await ready(c);
-    expect(text(c)).not.toContain('样子');
+    expect(text(c)).toMatch(/往后看，(周|下周).（12月\d+日），.*顺/);
     expect(c.querySelectorAll('.fm-four button').length).toBe(4);
     expect(loadStore().sets[0]).toMatchObject({ single: true, birth: '2003-07-09' });
     expect(bodies.join()).not.toMatch(/2003-07-09|2003-7-9/);
   });
   it('一家人的先问清是哪一位，记到自己名下', async () => {
     put({ name: '我们家', kids: [{ name: '小宝', birth: '2026-10-05' }] } as Jia);
-    const { container: c } = render(<ForMe date={TODAY} />);
-    fireEvent.click(c.querySelector('.fm-head button')!);
+    const { container: c } = render(<ForMe date={TODAY} ask />);
     fireEvent.change(await dateBox(c), { target: { value: '1998-04-09' } });
     const ok = c.querySelector<HTMLButtonElement>('.fm-ask button[type="submit"]')!;
     expect(ok.disabled).toBe(true);
@@ -83,7 +81,7 @@ describe('今天对你', () => {
     await ready(c);
     await waitFor(() => expect(text(c, '.fm-ahead')).toContain('明天对丈夫'));
     fireEvent.click(within(c as HTMLElement).getByText('看妻子的'));
-    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子看丈夫的/); expect(text(c, '.fm-ahead')).toContain('明天对妻子'); });
+    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看丈夫的/); expect(text(c, '.fm-ahead')).toContain('明天对妻子'); });
     await ready(c);
     fireEvent.click(c.querySelector('.fm-four button')!);
     expect(c.querySelector('.fm-why a')!.getAttribute('href')).toBe(`#/tuisuan/suyao?d=${TODAY}&p=nv`);
@@ -98,15 +96,19 @@ describe('今天对你', () => {
 });
 
 describe('往前看', () => {
-  it('免费：明天一句、往后几天；30 天点了去看会员', async () => {
+  it('免费：明天一句、往后几天；往后 7 天点开就看得到，第 8–30 天写明会员，点了才去开通（D-0042：r10-7、r14-4、L04-8）', async () => {
     put({ name: '我', single: true, birth: '2003-07-09' } as Jia);
     const { container: c } = render(<ForMeAhead onDay={go} />);
-    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/明天对你.*往后几天.*挑.*往后30天/), { timeout: 8000 });
+    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/明天对你.*往后几天.*挑.*往后7天/), { timeout: 8000 });
     fireEvent.click(c.querySelector('.fm-ahead button')!);
     expect(go).toHaveBeenCalledWith('2026-12-23');
     fireEvent.click(c.querySelector('.fm-more')!);
+    await waitFor(() => expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(7), { timeout: 15000 });
+    expect(asked).not.toHaveBeenCalled();
+    const vip = c.querySelector<HTMLButtonElement>('.fm-30 .fm-more')!;
+    expect(vip.textContent).toContain('会员');
+    fireEvent.click(vip);
     expect(asked).toHaveBeenCalledTimes(1);
-    expect(c.querySelector('.fm-30')).toBeNull();
   });
   it('会员：30 天、家里每个人；孩子只看和人、出门，不给大人的句子', async () => {
     put(COUPLE);
