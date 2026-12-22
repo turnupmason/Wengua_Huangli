@@ -2,6 +2,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
+import { hunDownSay } from '../../../domain/plain';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
 import { shareCard, copyWords } from '../toolShare';
@@ -65,7 +66,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
 export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
-export const hunDownSay = (hit: HehunResult['plan']['downWhy']) => (hit.length ? `${hit.map((x) => `${x.y} 年${/^[男女]方的婚凶年/.test(x.why) ? '是' : ''}${x.why}`).join('；')}，老合婚书说${hit.length > 1 ? '这几年' : '这年'}结婚不理想；日子本身的好坏不受影响` : '');
+export { hunDownSay }; // 第十一轮 r11-7：挪到 domain/plain.ts，日课单说同一句
 /** 大字按表里几项相合、几项要留意分（第十轮复测 p24-5：原来四对里三对同一个标题）。 */
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];
