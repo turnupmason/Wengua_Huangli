@@ -14,7 +14,7 @@
    （不加竖线分隔：电脑上折到第二行时行首会挂一道竖线） */
 .app .dj-jump { gap: 0 22px; }
 .app .dj-jump button { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--mo); }
-.app .dj-jump button:hover { border: 0; color: var(--zhu); text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .app .dj-jump button:hover { border: 0; color: var(--zhu); text-decoration: underline; text-underline-offset: 4px; } }
 
 /* 设计复审 g4-23：「这本书」信息卡的名目表一行约 930px，和正文 700px 不一：限到正文同宽 */
 .app .dj-book .dj-summary .dj-intro { max-width: 700px; }

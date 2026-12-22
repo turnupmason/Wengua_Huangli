@@ -51,14 +51,14 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
   min-height: 44px; padding: 0 10px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo);
   font: var(--fs-md) var(--sn); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.alm-events button:hover { border-color: var(--zhu); color: var(--zhu); }
+@media (hover: hover) { .alm-events button:hover { border-color: var(--zhu); color: var(--zhu); } }
 /* 选事分组（2026-12-06：入口增至 40 个，分组显示；换行不横滑） */
 .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .alm-groups button {
   min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo-2);
   font: var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.alm-groups button:hover { border-color: var(--zhu); color: var(--zhu); }
+@media (hover: hover) { .alm-groups button:hover { border-color: var(--zhu); color: var(--zhu); } }
 /* 选中态全站统一：浅底、主色描边、加粗（AI 用户 n4：原有红描边、黑底白字、红底白字三种） */
 .app :is(.alm-events button.on, .alm-groups button[aria-pressed='true'], .app-tabs a[aria-current='page'], .alm-jia-cal button[aria-pressed='true'], .alm-jia-eight button[aria-pressed='true'], .alm-jia-who button[aria-pressed='true'], .alm-place-pick button[aria-pressed='true']) {
   background: var(--zhu-soft); border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--mo); font-weight: 600;
@@ -158,7 +158,7 @@ details[open] > summary .alm-fold-tip { display: none; }
 .alm-cal { padding: 16px 14px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); box-shadow: 0 18px 40px -30px rgba(31, 28, 23, 0.35); }
 .alm-calhead { display: flex; align-items: center; gap: 6px; }
 .alm-nav { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule-2); background: none; color: var(--mo); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
-.alm-nav:hover { border-color: var(--zhu); color: var(--zhu); }
+@media (hover: hover) { .alm-nav:hover { border-color: var(--zhu); color: var(--zhu); } }
 .alm-ym { display: flex; align-items: center; gap: 2px; margin: 0 4px; }
 .alm-ym select, .alm-ymsel::after {
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 20px 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--mo); cursor: pointer;
@@ -166,7 +166,7 @@ details[open] > summary .alm-fold-tip { display: none; }
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: right 7px center, right 3px center; background-size: 4px 4px; background-repeat: no-repeat;
 }
-.alm-ym select:hover { background-color: var(--rule); }
+@media (hover: hover) { .alm-ym select:hover { background-color: var(--rule); } }
 .alm-today-btn { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-today-btn:disabled { opacity: 0.6; cursor: default; }
 .alm-calnote { margin: 8px 2px 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
@@ -182,7 +182,7 @@ details[open] > summary .alm-fold-tip { display: none; }
   border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); cursor: pointer; font-family: inherit; isolation: isolate;
 }
 .alm-cell::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; transition: background 0.15s, box-shadow 0.15s; }
-.alm-cell:hover::before { background: rgba(160, 135, 87, 0.05); }
+@media (hover: hover) { .alm-cell:hover::before { background: rgba(160, 135, 87, 0.05); } }
 .alm-cell b { display: grid; place-items: center; width: min(1.875rem, 100%); height: 1.875rem; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
 .alm-cell small { max-width: 100%; overflow: hidden; white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .alm-cell small.is-fest { color: var(--zhu); font-weight: 600; }
@@ -265,7 +265,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-list li + li { border-top: 1px solid var(--rule); }
 .alm-list .d b { white-space: nowrap; } /* 「12/16」不拆成两行（走查 2026-12-20：全年列表深色下拆行） */
 .alm-list button { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
-.alm-list button:hover { background: var(--rule); }
+@media (hover: hover) { .alm-list button:hover { background: var(--rule); } }
 .alm-list button.on { background: var(--ji-bg); box-shadow: inset 0 0 0 2px var(--zhu); }
 .alm-list .d { display: grid; justify-items: center; }
 .alm-list .d b { font: 600 var(--fs-2xl)/1.1 var(--hd); color: var(--ji); }

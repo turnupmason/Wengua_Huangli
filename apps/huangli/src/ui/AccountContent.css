@@ -38,9 +38,9 @@
 .acct-pw input { padding-right: 64px; }
 .acct-pw .acct-link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
-.acct-primary:not(:disabled):hover { background: var(--zhu-2); }
+@media (hover: hover) { .acct-primary:not(:disabled):hover { background: var(--zhu-2); } }
 /* 设计复审 g3-31：没填邮箱时是描边次按钮 */
-.app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); }
+@media (hover: hover) { .app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); } }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -76,7 +76,7 @@
   background: var(--leaf); color: var(--mo); text-align: left; cursor: pointer;
 }
 .acct-plan.is-best { border-color: var(--zhu); box-shadow: 0 10px 24px -18px var(--zhu); }
-.acct-plan:not(:disabled):hover { border-color: var(--zhu-2); }
+@media (hover: hover) { .acct-plan:not(:disabled):hover { border-color: var(--zhu-2); } }
 .acct-plan:disabled { opacity: 0.6; cursor: default; }
 .acct-plan-tag { position: absolute; top: -10px; right: 10px; padding: 0 8px; border-radius: 999px; background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-xs)/1.8 var(--sn); }
 .acct-plan-name { font: 600 var(--fs-md) var(--hd); }
@@ -87,7 +87,7 @@
 
 .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .acct-ghost, .acct-danger { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.acct-ghost:hover { border-color: var(--mo-3); }
+@media (hover: hover) { .acct-ghost:hover { border-color: var(--mo-3); } }
 .acct-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .acct-legal { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); }
 .acct-confirm { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--xiong-bg); color: var(--mo); }
