@@ -47,9 +47,9 @@ describe('说法', () => {
     expect(todayHoursShort([h('申', '大吉')])).toBe('好时辰：申时（15–17 点，大吉）');
     expect(todayHoursShort([h('辰', '次吉')])).toBe('好时辰：辰时（7–9 点，次吉）');
   });
-  it('首屏好时辰：填了我家改叫「你家好时辰」「你的好时辰」，白天没有的也用同一个开头', () => {
+  it('首屏好时辰：写「平常办事好时辰」，白天没有的也用同一个开头', () => {
     const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("const famHours = zj?.gz || zj?.nv ? `${((w) => (w === '我家' ? w : `${w}的`))(setWho(jia))}好时辰` : '通用好时辰';");
+    expect(t).toContain("const famHours = '平常办事好时辰';"); // 第十轮复测 p30-N3、v5-N6：写明这一行是平常办事用的
     expect(t).toContain('`${famHours}：白天没有$1，$2`');
   });
   it('日课单冲煞一句括号后补逗号', () => {
@@ -57,7 +57,7 @@ describe('说法', () => {
   });
   it('常看提示：考试一句收成一行；交节没时辰的只补总评没说的几件', () => {
     const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("'考试的日子是定的，照常去考，点它挑时辰'");
+    expect(t).toContain('`考试的日子是定的，照常去考${member');
     expect(t).toContain("xs.filter((id) => !SMALL_IDS.includes(id))");
     expect(t).toContain("'白天也没有能用的时辰。'");
   });

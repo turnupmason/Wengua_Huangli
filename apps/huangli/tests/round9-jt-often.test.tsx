@@ -6,7 +6,7 @@
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import { answerFree, answerMember, answerOften, answerTeaser, handleAlmanacRequest } from '../server/almanac';
-import { EVENT_LIST, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
+import { EVENT_LIST, showLabel, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
 import { zhuWire } from '../src/services/api';
 import { pickArgs, pickDefaults } from '../src/services/pickArgs';
 import type { Jia } from '../src/services/jia';
@@ -121,7 +121,7 @@ describe('今日页首行按钮上的字 = 选日子的等级（组件）', () =
         const row = await screen.findByRole('region', { name: /常看的几件/ });
         for (const e of EVENTS.slice(0, 5)) {
           const want = pickTier(e, d, jia);
-          const label = EVENT_LIST.find((x) => x.id === e)!.label;
+          const label = showLabel(EVENT_LIST.find((x) => x.id === e)!.label); // 第十轮复测 p10-N3：显示名
           await waitFor(() => expect(row.querySelector(`button.is-often[aria-description^="${label}："]`)?.getAttribute('aria-description') ?? '').toMatch(new RegExp(`合看是${want}(，|$)`)), { timeout: 4000 });
         }
         unmount();

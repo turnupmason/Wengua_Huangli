@@ -1,10 +1,11 @@
 /** 今日页特有的时辰、提醒与分享。仅在打开今日或生成分享图时加载。 */
 import { showLabel, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, jiLead } from './plain';
+import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, jiLead } from './plain';
 import { sayLite } from './say';
-import { hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD } from './hourSay';
+import { farHour, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD } from './hourSay';
 import { zhengOf } from './leafExplain';
+import { pregOff } from './taishen';
 import { dateLabel, BRAND_URL, ZHI, byClock, XI_SHI, YI_NONE, clockSay } from './calendarShare';
 
 /** 时差说成「比北京晚 13 小时」（不写 UTC−5:00，2026-12-16 创始人「不要用英文」）。off：当地比格林尼治快多少分钟。 */
@@ -65,7 +66,7 @@ export const yiBody = (t: Pick<TodayShare, 'yi' | 'more'>) => (t.yi.length ? `${
  * 第九轮 S4（v14-B1）：出远门不宜的时辰和选日子「出行」同一判法——截路空亡（出门注意）之外，旬中空亡（《选择》择时断例：出行所忌，
  * server/shichen.ts XUNKONG_JI）也算；选日子出行同天巳时逢旬空算大凶，今日页不能再叫人「出远门挑巳时」。
  */
-const farBad = (h: Pick<ZiliaoHour, 'notes'>) => h.notes.some((n) => n.startsWith('出门注意') || n.startsWith('嫁娶、上任、修造注意'));
+const farBad = farHour;
 export function todayHoursPick(hours?: ZiliaoHour[]): { pick: ZiliaoHour[]; level: '大吉' | '吉' | '次吉' | ''; far: string[]; alt: string[] } {
   // 第八轮 D2（x6、k14、w9）：白天先按等级挑（白天大吉→白天吉→白天次吉），白天一个都没有才推夜里（原来白天没大吉就直接推 23–5 点）
   for (const [lv, dayOnly] of [['大吉', true], ['吉', true], ['次吉', true], ['大吉', false], ['吉', false], ['次吉', false]] as const) {
@@ -144,6 +145,8 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
   const lv = !head ? `，${level}` : ''; // 第九轮 iOS 终版：大吉也标，首屏「吉／次吉」不再时有时无
   return `${head ?? '好时辰：'}${pick.map((h) => `${h.zhi}时`).join('、') /* 第十轮复测 p37-N1：不连写成「未戌时」 */}（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
+/** 今日页、分享的好时辰不分事情；搬家、结婚这些另有不合用的钟点（第十轮复测 p30-N3、v5-N6：照今日页约了早上 7 点搬家，搬家页说那个钟点不推荐）。 */
+export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那件事看';
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
 /** night：理发、洗澡、看病、考试里这天时段没有能用时辰的（交节当天，和今日页总评同一份，第七轮 J3）。 */
@@ -162,18 +165,20 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // 第七轮 J10：「宜」只列按这件事合看也吉的（页面宜栏旁标了「按这件事合看：凶」的不当宜发出去）
   // 第八轮 S4①（w7、x8）：赤狗日（正月初三）页面在喜事旁注「闽台俗忌办喜事」，同图节俗栏又写「不办喜事」——分享的宜里不列喜事，免得自相矛盾
   const chigou = leaf.lunarLabel === '正月初三';
+  const notYi = [...(chigou ? leaf.yi.filter((x) => XI_SHI.has(x)) : []), ...(taishen ? pregOff(leaf) : [])];
   // 第八轮二 share#5（S4-1）：总评第一句也不举喜事（原「宜理发剃头、祭祀拜神、订婚定亲等」）
-  const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers, chigou ? leaf.yi.filter((x) => XI_SHI.has(x)) : [], o);
+  const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers, notYi, o);
   // 第九轮 S4（z8-B1）：诸事不宜、月忌那天按各件事合看仍吉的大事（签约……），页面宜栏列了，分享同一份（common.tsx yiList）
   const bigAdd = leaf.ji.includes('诸事不宜') || laoJi(leaf.ji) ? bigOkLabels(leaf.tiers).filter((l) => !leaf.yi.includes(l)) : [];
   const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !(chigou && XI_SHI.has(x)))).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
   const leafLabel = showLabel;
-  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(leafLabel);
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
+  // 第十轮复测 p27-3：前面已说「大事都不宜」的，「另忌」不再列搬家、签约这些大事
+  const jiEv = leaf.ji.filter((x) => LEAF_EVENT.has(x) && !((marks.length || leaf.ji.includes('诸事不宜')) && BIG_LABELS.has(x))).map(leafLabel);
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
-  const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers).filter((x) => !(chigou && XI_SHI.has(x))));
+  const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers).filter((x) => !notYi.includes(x)));
   const good = goodRaw.map(showLabel);
   // 第七轮 k9：页面总评是「不算吉日，但宜……」的，分享照页面这一句（不另写「今天宜……」）；黑道日的「今天宜」只替「不太吉利」那一种（D-0022 第 34 点）
   // 第八轮二 today#2（D8-1／F22）：冲到主事人那天（「今天冲Kelly，没有特别宜Kelly办的事」）和页面同一句，不改成「今天宜满月酒、百日宴」
@@ -198,7 +203,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '').replace('月破', '破日')).join('、')}` : leaf.ji.includes('诸事不宜') ? jiLead(leaf.tiers) /* 第十轮 p31-7：和页面忌栏同一句 */ : '',
     jiesu: more.jiesu?.replace(/[。；，\s]+$/, '').replace(/^[^：。]{1,4}：/, '') ?? '', // 日期一行已写节日名，不再「节俗：冬至：」
     jieTime: more.jiaojie?.split('：')[0] ?? '',
-    hours: todayHoursShare(hours, more.noFar, isToday ? more.clock?.h : undefined), // 第九轮回归（x17-B1、x6-R1）：和首屏同一句（已过的不先写、交节后能用的写出）
+    // 宜里有搬家、开业这类的，写明上面的钟点只管平常办事（p30-N3）
+    hours: ((h) => (h && /时（/.test(h) && top.some((x) => /^(搬家|婚嫁|开业)/.test(x)) ? `${h}；${HOURS_OTHER.replace('，点那件事看', '，另看')}` : h))(todayHoursShare(hours, more.noFar, isToday ? more.clock?.h : undefined)), // 第九轮回归（x17-B1、x6-R1）：和首屏同一句（已过的不先写、交节后能用的写出）
     // fix16 A18（x18）：页面冲煞栏写的是这天天克地冲的那几个生年（乙丑、癸丑都是正冲），分享同一份，不只写冲的那一个干支
     chongsha: leaf.chong ? `冲${leaf.chong}（${zhengOf(leaf.ganzhi).join('、') || leaf.chongGanzhi}正冲），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）
