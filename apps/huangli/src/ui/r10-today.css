@@ -23,7 +23,13 @@
 /* 大字号四件放不下一排：两行两列，标题照留（p35-3） */
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div > .is-often { flex-direction: row; flex-wrap: wrap; gap: 2px 6px; min-height: 48px; }
+/* 标题折成两行时不压到格子 */
+html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero > .today-often-head { margin: 4px 0; }
+/* 特大、五六件：三列两行，不折成三行 */
+html[data-fs='2'] .app .today-page .leaf .today-hero .today-quick > div:is([data-n='5'], [data-n='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-fs='2'] .app .today-page .leaf .today-hero .today-quick > div:is([data-n='5'], [data-n='6']) > .is-often { flex-direction: column; flex-wrap: nowrap; }
 html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head { flex-wrap: wrap; }
+html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > p { flex-basis: 100%; }
 html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b { font-size: var(--fs-sm); }
 @media (max-width: 680px) { html[data-fs='1'] .app .today-page .leaf-gz { font-size: var(--fs-sm); } }
 
