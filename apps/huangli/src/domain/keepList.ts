@@ -43,7 +43,7 @@ const RULES: Record<string, Rule> = {
   /** [哪一项]；gods 是名字的单子。 */
   remind: { part: 'home', ok: (p, v) => p.length === 1 && /^[a-z]{2,12}$/i.test(p[0]) && (v === true || text(v, 5) || (p[0] === 'gods' && Array.isArray(v) && v.length <= 20 && v.every((x) => text(x, 20)))) },
   /** [名字]：当时算出的结果。 */
-  qiming: { part: 'home', ok: (p, v) => p.length === 1 && p[0].length <= 12 && obj(v, ['name', 'mark', 'ren', 'di', 'zong', 'sancai', 'bu'], 400, { zis: ['z', 'wx', 'yi', 'n'] }) },
+  qiming: { part: 'home', ok: (p, v) => p.length === 1 && p[0].length <= 12 && obj(v, ['name', 'sex', 'mark', 'ren', 'di', 'zong', 'sancai', 'bu'], 400, { zis: ['z', 'wx', 'yi', 'n'] }) },
   /** [日期, 时刻, 问的话的短码]；hit 为空是「不用再问」。 */
   asks: { part: 'own', ok: (p, v) => p.length === 3 && DAY.test(p[0]) && p[1].length <= 8 && p[2].length <= 16 && obj(v, ['q', 'date', 'time', 'gong', 'at', 'head', 'hit'], 300) },
   /** [日期, 梦的短码]。 */
@@ -79,6 +79,12 @@ export function mergeItems(items: KeepItems, sent: [string, KeepItem][], now: nu
   for (const [id, x] of sent) {
     const t = Math.min(x.t, now);
     if (!out[id] || t > out[id].t) out[id] = { v: x.v, t };
+  }
+  // 整套「我家」删了，里面早先填的生日、孩子跟着删：别的设备晚到的旧改动不能零零碎碎留在账号里
+  for (const [id, x] of Object.entries(out)) {
+    const p = x.v === null || !id.startsWith('["jia"') ? null : parseId(id);
+    const set = p && p.path.length > 1 ? out[idOf('jia', p.path[0])] : undefined;
+    if (set?.v === null && set.t >= x.t) out[id] = { v: null, t: set.t };
   }
   return out;
 }

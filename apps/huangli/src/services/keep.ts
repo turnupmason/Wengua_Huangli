@@ -19,14 +19,14 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
-  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine',
+  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine',
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
-  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near',
+  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.guansha.last': 'near', 'huangli.soon.v1': 'near',
   'huangli.pro.v1': 'pro',
-  'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dev-account': 'device',
-  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache',
+  'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.askremind.v1': 'device', 'huangli.dev-account': 'device',
+  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache', 'huangli.hour.v1': 'cache',
   'huangli.ent.last': 'cache', 'huangli.after-sign-in': 'cache', 'huangli.keep.v1': 'cache',
 };
 export const kindOfKey = (k: string) => STORE_KEYS[k] ?? STORE_KEYS[Object.keys(STORE_KEYS).find((x) => x.endsWith('*') && k.startsWith(x.slice(0, -1))) ?? ''];
@@ -262,6 +262,8 @@ export function describe(vals: Iterable<[string, unknown]>): string[] {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const day = (v: unknown) => typeof v === 'string' && DAY.test(v) && !Number.isNaN(Date.parse(v));
 const small = (v: unknown) => JSON.stringify(v)?.length <= 2000;
+/** 「叫法|日期」记着一句或几句的。 */
+const bag = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.values(v).every((x) => (Array.isArray(x) ? x : [x]).every((y) => typeof y === 'string' && y.length <= 200));
 /** 整个一项的，只进文件、不进账号（D-0041 没点名的不放宽）。本机已经有的不动。 */
 const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.wang': ['过世的人的生日', day],
@@ -269,6 +271,8 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.zuoqi': ['过世的日子（排做七用）', day],
   'huangli.couple': ['两位新人的生肖', (v) => own(v) && small(v) && Object.values(v).every((x) => typeof x === 'boolean' || (typeof x === 'string' && x.length <= 2))],
   'huangli.hunGz': ['合婚的两人出生年', (v) => own(v) && small(v) && Object.values(v).every((x) => typeof x === 'string' && x.length <= 2)],
+  'huangli.after.v1': ['办完记下的', bag],
+  'huangli.prep.v1': ['要准备的事打的勾', bag],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
   'huangli.place': ['按哪一处挑', (v) => (own(v) && Object.values(v).every((x) => typeof x === 'string' || typeof x === 'number') && small(v)) || (typeof v === 'string' && v.length <= 20) || typeof v === 'number'],

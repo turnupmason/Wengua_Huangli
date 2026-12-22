@@ -17,7 +17,7 @@ function fill() {
   set('huangli.picked.v1', { banjia: ['2027-01-03', '2027-02-05'], titou: '2027-01-04' });
   set('huangli.picked.info.v1', { 'banjia|2027-01-03': { n: '搬新家', t: '次吉', j: '我家' } });
   set('huangli.remind.v1', { picked: true, daily: '08:30', gods: ['观音诞'] });
-  set('huangli.family.v1', [{ id: 'a1', kind: 'shengri', name: '奶奶', m: 8, d: 15, from: '1945-09-20' }]);
+  set('huangli.family.v1', [{ id: 'a1', kind: 'birth', name: '奶奶', m: 8, d: 15, from: '1945-09-20' }]);
   set('huangli.qiming.fav.v1', [{ name: '李安然', mark: '好', zis: [{ z: '安', wx: '土', yi: '平安', n: 6 }], ren: '1', di: '2', zong: '3', sancai: '吉', bu: '木' }]);
   set('huangli.asks', [{ q: '面试能过吗', date: '2026-12-20', time: '09:30', gong: '大安' }]);
   set('huangli.dreams', [{ q: '梦见下雨', date: '2026-12-21', head: '平常梦' }]);
