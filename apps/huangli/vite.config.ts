@@ -141,7 +141,7 @@ function dayHint(mode: string): Plugin {
                   return mod.PickView ? mod : Object.values(mod).find(function (entry) {
                     return entry && typeof entry.PickView === 'function';
                   });
-                });
+                }).catch(window.__pickMiss);
               };
               var link = document.createElement('link');
               link.rel = 'modulepreload';
@@ -310,7 +310,8 @@ function dayHint(mode: string): Plugin {
       const data = (await transformWithEsbuild(calendarHint, 'dates.js', {
         minifyWhitespace: true, target: 'es2020', charset: 'utf8',
       })).code.replace(/"(__[A-Z_]+__)"/g, "'$1'").replace(/(window\.__huangli\w+|var range)='__/g, "$1 = '__");
-      const boot = quick + `<script>${await compact(status[1])}${data}${await compact(labels)}</script>`;
+      const update = readFileSync(join(here, 'scripts/pick-update.js'), 'utf8');
+      const boot = quick + `<script>${await compact(status[1])}${data}${await compact(labels)}${await compact(update)}</script>`;
       const locale = await compact(language[1]);
       const prefs = await compact(settings[1]);
       const themeCode = await compact(theme[1]);
