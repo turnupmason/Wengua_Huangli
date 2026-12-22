@@ -1,7 +1,7 @@
 // 选中具体日期后才需要的时辰、依据、对照和分享。与月历共用同一套判定和说明。
 import { sayPage, tidy } from './tidy';
 import './review-jia.css'; // 复审 g2：「我家」卡与当天详情的复审样式单放一个文件，不动别的会话正在改的样式表
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
 import { afterLabel, bannedHours, jieTag, bestHours, chongBan, dayOthers, noRec, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, usableWindow, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
@@ -116,6 +116,14 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   useEffect(() => setNote(readNote()), [noteKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // 复审 g2-25：时辰「为什么」不再单独一条折叠行，改成时辰盘标题旁一个开关，内容展开在盘下面
   const [hWhy, setHWhy] = useState(false);
+  const hourExplanationId = useId();
+  const hourToggle = useRef<HTMLButtonElement>(null);
+  const closeHours = () => {
+    setHWhy(false);
+    // 逐时说明在小屏上可长达数屏，收起后回到原按钮，避免焦点落到页面底部。
+    hourToggle.current?.focus({ preventScroll: true });
+    hourToggle.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  };
   const keepNote = (v: string) => { setNote(v); try { if (v) localStorage.setItem(noteKey, v); else localStorage.removeItem(noteKey); } catch { /* 存不了就算了 */ } };
   // 第五轮 E-38：出行、婚嫁、开业的分享带喜神财神方位
   const zl = useRemote<AlmanacZiliao>(ev && (['chuxing', 'jiaqu', 'kaiye'].includes(ev) || share?.taishen) ? `zl:${date}` : null, () => fetchZiliao(date)).data;
@@ -402,11 +410,17 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
       {/* 第五轮 F-19：丑日斗宿这类伏断日，说清为什么没算进出行的等级 */}
       {/* 第六轮 F-20（D-0023 第 9 点）：各件事都说，不只出行 */}{ev && fuduan && <p className="alm-why-note">{tidy(["这天是伏断日（", fuduan, "），老说法是这天办事难成；《协纪辨方书》不认这一说，在意的可以另挑一天。"])}</p>}
       {ev && data?.hours && qiuyiFold(ev,
-        <div className="alm-hours">
-          <HourClock hours={data.hours} off={offHours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<button type="button" className="alm-hwhy" aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy('一个时辰两小时。')}</small></>} />
+        <div className="alm-hours" onKeyDown={e => {
+          if (hWhy && e.key === 'Escape' && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeHours();
+          }
+        }}>
+          <HourClock hours={data.hours} off={offHours} caption={<>办「{eventLabel(ev)}」挑哪个时辰<button type="button" className="alm-hwhy" ref={hourToggle} aria-controls={hourExplanationId} aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy('一个时辰两小时。')}</small></>} />
           {/* 收起时用 hidden 而不是不渲染：和原来折叠里一样，逐时说明一直在页面上（查找、读屏展开即得） */}
           {(
-            <div className="zl-body alm-hwhy-body" hidden={!hWhy}>
+            <div className="zl-body alm-hwhy-body" id={hourExplanationId} hidden={!hWhy}>
               <HourList hours={data.hours} name={(w) => shopWord(plainXz(w, jia.single, !!ev && ZANG_EVENTS.has(ev), owners), shop)} ppl={hourPpl} shop={shop} rec={new Set(banquet ? [] : [...bestHours(data.hours, ban, win).hours, ...dayOthers(data.hours, ban, win).second].map((h) => h.zhi))} />
               {data.hoursNote && (
                 <details className="zl-hmore">
@@ -414,6 +428,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
                   <p className="zl-explain">{/* 第六轮回归 C-09、C-18：说明里的「房子朝向」按店铺写店、安葬写坟的坐山；一个人不写「你家」 */}{tidy((ev && ZANG_EVENTS.has(ev) ? data.hoursNote.replace(/房子朝向/g, '坟的坐山').replace(/家里人生肖/g, wangGzOf(zhu) ? '过世的人的生肖' : '家里人生肖') : shopWord(data.hoursNote, shop)).replace(/我家/g, jia.single ? '你' : '我家'))}</p>
                 </details>
               )}
+              {hWhy && <button type="button" className="fold-end" onClick={closeHours}>收起时辰说明</button>}
             </div>
           )}
           {/* 推荐时辰全站一套（第四轮 C-01）：填了「我家」的，上面「按你家挑时辰」就是这几个（婚嫁写明迎亲、拜堂），这里不再列第二遍；没填的婚嫁也总有迎亲一行（C-19） */}

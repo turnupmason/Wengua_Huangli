@@ -8,6 +8,7 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
+import { PickLeaf as AlmanacLeaf } from './PickLeaf';
 import { sayPage, setPageCut, setPageWho, squeeze, tidy } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior } from './motion';
@@ -42,13 +43,6 @@ import { DayDetail } from './dayDetailChunk';
 import { CalendarBasis } from './CalendarBasis';
 
 const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
-const AlmanacLeaf = lazyRetry(() => import('./AlmanacLeaf').then(m => m.AlmanacLeaf), '日签');
-
-// 模块预载只下载源码，真正执行日签还要等 import。普通月历无需等日期按钮全部挂载才开始。
-export function prepareCalendarLeaf() {
-  void AlmanacLeaf.preload();
-}
-
 export type Judged = AlmanacJudgedData;
 
 export interface PickRoute {

@@ -61,7 +61,8 @@ async function check(engine) {
         assert(failed, '故障请求没有到达测试服务器');
         const shown = await p.evaluate(() => window.retryShownAt);
         assert(shown < 5000, '重试出现太慢 ' + shown);
-        if (asset === 'style') assert.match(await p.locator('.boot-main [role=status]').innerText(), /樣式載入失敗/);
+        // 首包迟到时快速月历也有一个选日状态区。只检查承载重试按钮的错误提示。
+        if (asset === 'style') assert.match(await p.locator('.boot-main p[role=status]').filter({ has: p.getByRole('button', { name: '重試', exact: true }) }).innerText(), /樣式載入失敗/);
         assert.equal(await p.locator('.app-head').count(), 0);
         assert((await retry.boundingBox()).height >= 44);
         retrying = true;

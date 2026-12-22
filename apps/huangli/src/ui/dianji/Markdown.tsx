@@ -151,6 +151,22 @@ export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: numbe
 const GZ_CELL = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:[\s、，,]+[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])*$/;
 /** 本机的今天（YYYY-MM-DD）。 */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+// 干支表有几百个链接。逐格调用 getLunar 会在不同年份间反复重算整年节气。
+// 每个公历年只取一次十二节的精确时刻，仍以候选日北京时间 23:00:00 判断月支。
+const MONTH_STARTS = ['小寒', '立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪'];
+const monthStarts = new Map<number, string[]>();
+function gzMonth(date: string) {
+  const year = Number(date.slice(0, 4));
+  let starts = monthStarts.get(year);
+  if (!starts) {
+    const terms = Solar.fromYmd(year, 7, 1).getLunar().getJieQiTable();
+    starts = MONTH_STARTS.map(name => terms[name].toYmdHms());
+    if (monthStarts.size >= 24) monthStarts.delete(monthStarts.keys().next().value!);
+    monthStarts.set(year, starts);
+  }
+  const m = Number(date.slice(5, 7));
+  return '子丑寅卯辰巳午未申酉戌亥子'[date + ' 23:00:00' < starts[m - 1] ? m - 1 : m];
+}
 /** 从今天起下一个某干支日（今天就是的给今天）。 */
 export function nextGzDay(gz: string, from = today(), monthZhi?: string): string {
   const n = (JIAZI.indexOf(gz) - JIAZI.indexOf(dayGz(from)) + 60) % 60;
@@ -159,8 +175,7 @@ export function nextGzDay(gz: string, from = today(), monthZhi?: string): string
   // fix16 E-23（k16）：按月排的吉日表，找那一行月份（节气月；交节当天按新月）里的下一个这天，最多往后找 10 年
   for (let k = 0; k < 61; k++) {
     const d = at(k);
-    const [y, m, dd] = d.split('-').map(Number);
-    if (Solar.fromYmdHms(y, m, dd, 23, 0, 0).getLunar().getMonthZhiExact() === monthZhi) return d;
+    if (gzMonth(d) === monthZhi) return d;
   }
   return at(0);
 }
