@@ -136,7 +136,7 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
   <div className="acct-steps">
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{tidy(x)}</li>)}</ol>
     {calendar
-      ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历试用到期" days={() => [dueDay(after(days - 1))]} />
+      ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历-试用到期" days={() => [dueDay(after(days - 1))]} />
       : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
   </div>
 );
@@ -457,7 +457,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         </p>
         {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
         {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 2 * 864e5 && (
-          <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历会员到期" days={() => [dueDay(ymd(new Date(Date.parse(detail.until!) - 864e5)), '问卦•黄历会员明天到期，自动续费的明天起扣款')]} />
+          <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历-会员到期" days={() => [dueDay(ymd(new Date(Date.parse(detail.until!) - 864e5)), '问卦•黄历会员明天到期，自动续费的明天起扣款')]} />
         )}
         {state === 'error' && (
           <p className="acct-muted">
