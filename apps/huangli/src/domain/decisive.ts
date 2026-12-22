@@ -50,7 +50,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const v0 = z.xz ? tierTrace({ ...j, zonghe: { ...z, xz: undefined } }, o).final : '';
   const mid = v0 && v0 !== t.base && v0 !== t.final ? `不看${o.jiaWord ?? '我家'}的情况是「${v0}」，` : '';
   const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
-  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看本来是「${t.base}」，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
+  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以，但有书说不宜的最多算「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
 }
 
 /** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */

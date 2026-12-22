@@ -90,8 +90,8 @@ export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, ho
 }
 
 /** found：前后三天（没定的往后 7 天）比下来的结果（decisive.ts whichDay）；office：只比了工作日。 */
-export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, load, hour, act, office, extra }: {
-  ask: string; value: string; min: string; max: string; go: (d: string) => void; found?: ReturnType<typeof whichDay>; picked?: AlmanacJudgedData;
+export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, load, hour, act, office, extra, free }: { /** 免费：填了哪天，先回答这件事照常去，不比前后几天 */
+  free?: string; ask: string; value: string; min: string; max: string; go: (d: string) => void; found?: ReturnType<typeof whichDay>; picked?: AlmanacJudgedData;
   loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; hour?: Hour; act: string; office?: boolean; extra?: ReactNode;
 }) {
   // 定了哪天的：前后有更好的才说那一天，没有就给定的这天的钟点
@@ -103,9 +103,10 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
   return (
     <div className="pick-which">
       <label>{ask}<DateBox value={value} min={min} max={max} onChange={(e) => { const v = e.target.value; if (v >= min && v <= max) go(v); }} />{!value && <small>{tidy('点框选日期，也可以直接点月历')}</small>}</label>
-      {show && found && <p>{tidy(found.kind === 'none' ? `${cn(show.date)}前后三天${office ? '的工作日里' : ''}没有更好的，照常去${at}。`
+      {show && found && <p>{tidy(found.kind === 'none' ? `${cn(show.date)}前后三天${office ? '的工作日里' : ''}没有更好的，照常${act === '签约' ? '签' : '去'}${at}。`
         : [found.kind === 'week' ? (/凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对轻一点的是' : '往后 7 天里相对好的是')
-          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，能挪的，` : `能挪一两天的，${cn(picked!.date)}前后${/凶/.test(tierOf(show)) ? '相对轻一点' : '更好'}的是`, btn, found.kind === 'ahead' ? '在同级里排前一点' : '', `${at}。`])}</p>}
+          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常${act === '签约' ? '签' : '去'}就行；能挪的，` : `日子定了的照常${act === '签约' ? '签' : '去'}；能挪一两天的，${cn(picked!.date)}前后${/凶/.test(tierOf(show)) ? '相对轻一点' : '更好'}的是`, btn, found.kind === 'ahead' ? '在同级里排前一点' : '', `${at}。`])}</p>}
+      {free && value && !show && <p>{tidy(`${cn(value)}（${wk(value)}）：${free}`)}</p>}
       {extra}
     </div>
   );

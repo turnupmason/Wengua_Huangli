@@ -198,7 +198,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   // 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不再挂在讲「细节」「依据」的卡底下（免费时那张卡原来只有一个「复制文字」）
   const shareCard = (
     <>
-      {ev && date >= today && !/凶/.test((j ? tierOf(j) : previewTier) ?? '凶') && <PickThis event={ev} date={date} label={evL} />}
+      {/* 第十轮复测 p06-N2、p07-N2：考试、出行、看病、签约的日子多是别人定的，凶日也能记下 */}{ev && date >= today && (FIXED_DAY.has(ev) || !/凶/.test((j ? tierOf(j) : previewTier) ?? '凶')) && <PickThis event={ev} date={date} label={evL} />}
       <section className="alm-share-card" aria-label="分享这一天">{shareBtns}</section>
     </>
   );
@@ -301,6 +301,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
           {/* D-0024 第 17 点：纳采、嫁娶逢三娘煞只提醒一句（民间俗忌，不改等级、先后） */}
           {sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">{tidy(sanniangSay(j.lunarLabel, ev))}</p>}
           {/* 第七轮 J2：凶、大凶日（含正冲本人）不说「日子定了就照常去」；时段里没有能用时辰的不叫人「挑下面的好时辰」 */}
+          {/* 第十轮复测 p07-1：归忌书上管的是远行回家、搬家（《协纪》卷六、卷十），出差的人说清 */}{ev === 'chuxing' && /^逢归忌日（/.test(wgFirst(j!) ?? '') && !/往亡/.test(wgFirst(j!) ?? '') && <p className="alm-why-note">{tidy('归忌说的是远行回家。只是出差、出门办事，不是回家的，关系不大，照常走，挑几点出门就好。')}</p>}
           {FIXED_DAY.has(ev) && !isGood(j) && <p className="alm-why-note">{tidy(ev === 'qiuyi' ? '这天不算好日子；看病以医生安排为准，急病照常去。' : noHourDay(j!) ? `这天不算好日子，${ev === 'kaoshi' ? '考试时段' : '白天'}也没有能用的时辰，能改就改一天。` : /凶/.test(levelText(j!)) ? (ev === 'kaoshi' ? '能自己选日子的，另挑一天。' /* D-0037 Q7 B：「日子是定的，照常去考」已在上面撕页第一句说，这里只说能自己选的 */ : `这天不宜${ev === 'qiyue' ? '签约' : '出远门' /* 第九轮 X11（v8-T5）：平常出门照常 */}${FIXED_BAD.replace('挑个好时辰', '挑下面的好时辰')}。`) : ev === 'kaoshi' ? '能自己选日子的，挑个更好的日子。' /* D-0037 Q7 B */ : ev === 'qiyue' ? '这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。' : '这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。' /* D-0024 第 11 点 */)}</p>}
           {/* 第五轮 F-43：面试按「考试面试」看 */}
           {ev === 'shangren' && <p className="alm-why-note">{tidy(["去面试的，按", <a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「考试面试」</a>, "看这一天；", tidy('这里看的是上任、入职报到。')])}</p>}
@@ -369,7 +370,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
               // 第四轮 F-79：剃胎头初五、三十，《玉匣记》那一条已说过，「专讲胎头」不再说一遍
               // 第五轮 F-08：不改等级的轻凶神不进「✕ 不利」，标「·」排在后面
               // 第二次回归新发现：剃胎头初五、三十《玉匣记》这一票仍说可以时，「专讲胎头」那一条要在「✕ 不利」里说出来（写明初五还是三十）；F 新 2：没降下去的不说「降一等」
-              [...yxjCons, ...(plain?.bad ?? []).filter((r) => !suDup(r, j) && !(wgFirst(j) && /^(?:逢)?(?:往亡|气往亡|归忌|忌回家的日子)/.test(r)) /* 第八轮第二轮 share#6（T3.5）：往亡、归忌结论第一句已说 */ && !(isGood(j) && /^这天是黑道日/.test(r)) /* 2026-12-18：日期下面已说「黑道日，对这件事不碍事」 */ && !(yxjNo && taiJi && r.startsWith('《玉匣记》专讲胎头')) && !r.startsWith('排序参考')).sort((a, b) => Number(!a.startsWith('《玉匣记》专讲胎头')) - Number(!b.startsWith('《玉匣记》专讲胎头'))).map((r): WhyLine => (isGood(j) && /^这天是黑道日/.test(r) ? { mark: '·', text: `按通用说法是黑道日（对${eventLabel(ev)}不碍事）`, note: true } : { mark: '✕', text: r.startsWith('《玉匣记》专讲胎头') ? titaiJi(j.ji) || r : noDown(r).replace(/^(这天逢杨公忌（[^）]*）)，按老规矩(差一些|降一等)$/, '$1；老说法忌出远门、搬家、嫁娶这类大事，所以$2') /* 第八轮 X4-11（k19） */ })), ...cauLines, ...(plain?.bad ?? []).filter((r) => r.startsWith('排序参考')).map((r) => ({ mark: '·', text: r, note: true }))],
+              [...(wgFirst(j) ? [{ mark: '✕', text: `${wgFirst(j)!.split('；')[0].replace(/，已?降一等$/, '')}，${j.zonghe!.no.length && !/凶/.test(j.zonghe!.base ?? '') ? '再降一等' : '降一等'}` }] : []) /* 第十轮复测 p07-1：真正压低它的那一条也列出来 */, ...yxjCons, ...(plain?.bad ?? []).filter((r) => !suDup(r, j) && !(wgFirst(j) && /^(?:逢)?(?:往亡|气往亡|归忌|忌回家的日子)/.test(r)) /* 第八轮第二轮 share#6（T3.5）：往亡、归忌结论第一句已说 */ && !(isGood(j) && /^这天是黑道日/.test(r)) /* 2026-12-18：日期下面已说「黑道日，对这件事不碍事」 */ && !(yxjNo && taiJi && r.startsWith('《玉匣记》专讲胎头')) && !r.startsWith('排序参考')).sort((a, b) => Number(!a.startsWith('《玉匣记》专讲胎头')) - Number(!b.startsWith('《玉匣记》专讲胎头'))).map((r): WhyLine => (isGood(j) && /^这天是黑道日/.test(r) ? { mark: '·', text: `按通用说法是黑道日（对${eventLabel(ev)}不碍事）`, note: true } : { mark: '✕', text: r.startsWith('《玉匣记》专讲胎头') ? titaiJi(j.ji) || r : noDown(r).replace(/^(这天逢杨公忌（[^）]*）)，按老规矩(差一些|降一等)$/, '$1；老说法忌出远门、搬家、嫁娶这类大事，所以$2') /* 第八轮 X4-11（k19） */ })), ...cauLines, ...(plain?.bad ?? []).filter((r) => r.startsWith('排序参考')).map((r) => ({ mark: '·', text: r, note: true }))],
               isGood(j),
               2,
               ev === 'titai' ? undefined : seenNorm([sumText]), // 2026-12-17：结论那句已原样说过的「✕ 不利」不再列一遍（剃胎头初五、三十照 F 新 2 两处都说）

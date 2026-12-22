@@ -101,7 +101,7 @@ export const EVENT_PLAIN: Record<EventId, string> = {
   chuchong: '除白蚁、灭老鼠',
   jisi: '祭拜祖先、神明',
   saomu: '扫墓、祭墓',
-  chuhuo: '搬家或修房前，把祖先牌位、神位的香火请出来暂移别处',
+  chuhuo: '把神位、祖先牌位的香火请出来，或安到新地方，都看这一件',
   chaiwu: '拆旧房子',
   muyu: '洗头、洗澡（古人讲究挑日子）',
   yanke: '请客、办酒席',

@@ -137,7 +137,7 @@ describe('接 F5 的四处', () => {
   it('分享链接打开后不先说要开通会员；出殡有「把后面几天也排好」（p38-7）', () => {
     const s = readFileSync('src/ui/PickView.tsx', 'utf8');
     expect(s).not.toContain('再看一遍，要开通会员');
-    expect(s).toContain('把后面几天也排好 ›');
+    expect(s).toContain('把后面几天也排好');
   });
 });
 
