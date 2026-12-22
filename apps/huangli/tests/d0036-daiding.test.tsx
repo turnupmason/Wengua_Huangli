@@ -79,7 +79,7 @@ describe('第 7 条：免费孕妇提醒按天判预产期，和会员一致', (
   });
   it('页面发预产期，去掉 shortcut 注释', () => {
     const pv = pickSource;
-    expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue, 'now', certWd\)/);
+    expect(pv).toMatch(/fetchTeaser\(month, event, from, couple, zhu, preg, pDue, 'now', certWd, offWo\)/ /* 第十一轮：要上班日办的事另带假日地区 */);
     expect(pv).not.toMatch(/shortcut：预产期所在那个月仍整月按孕妇预告/);
   });
 });

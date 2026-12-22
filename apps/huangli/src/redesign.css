@@ -77,7 +77,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-cell.lv-top .seal { background: var(--leaf); color: var(--ji); border-color: var(--leaf); }
 .app .alm-cell:has(> .seal[data-lv='次吉'])::before { background: none; border: 1.5px solid var(--ji); }
 .app .alm-cell:has(> .seal[data-lv='平'])::before { background: none; border: 1.5px dashed var(--mo-3); }
-.app .alm-cell.lv-dx .seal-x { color: var(--xiong); background: none; box-shadow: none; }
 .app .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--mo); }
 
 /* ---------- 顶栏「Aa」：字号、简繁一个菜单 ---------- */
@@ -693,8 +692,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 .app .alm-groups button { min-height: 44px; }
 .app .alm-side .leaf-day { font-size: clamp(60px, 18vw, 80px); }
 /* 第九轮 U6（ios17-14、w6-UI1、z6-U1）：不再 balance——Safari 把整段总评、「通用说法」小字排到卡片六七成宽，右边空一大块 */
-.app .leaf-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
-.app .leaf-verdict.is-flat b { background: var(--mo-2); color: var(--leaf); }
 .app .leaf-sum.is-flat { border-color: var(--mo-3); }
 .app .leaf-sum.is-yi .leaf-tier { color: var(--ji); }
 .app .leaf-sum.is-ji .leaf-tier { color: var(--xiong); }

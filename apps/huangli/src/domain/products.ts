@@ -37,7 +37,7 @@ export function noteTrial(left: boolean) {
 export function joinLabel(about = ''): string {
   let tried = false;
   try { tried = localStorage.getItem(TRIED) === '1'; } catch { /* 读不了：当没试过 */ }
-  return tried || /葬|殡|殓|丧|坟|墓|灵|成服|做七/.test(about) ? '开通会员' : `免费试 ${YEARLY.trialDays} 天`;
+  return tried || /葬|殡|殓|丧|坟|墓|灵|成服|做七|过世/.test(about) ? '开通会员' : `免费试 ${YEARLY.trialDays} 天`;
 }
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）

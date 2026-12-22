@@ -44,7 +44,7 @@ html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 别处（顶栏登录、撕页页眉、今日页按钮）用 var(--zhu) 作实底配白字：在这些元素里 --zhu 取实底色，深色模式白字才够清楚 */
 .app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
-.app :is(.leaf-yiji i, .leaf-verdict b, .acct-status .acct-badge) { color: var(--on-ji); }
+.app :is(.leaf-yiji i, .acct-status .acct-badge) { color: var(--on-ji); }
 html, body { margin: 0; background: #f8f5ec; }
 /* iPhone 的网页内核会自动放大部分段落的字，App 和手机 Safari 因此和设计不一样：关掉，字号一律按样式表 */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -502,10 +502,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-grid.is-marking .alm-cell .seal { max-width: calc(100% - 2px); overflow: hidden; padding: 0 2px; letter-spacing: 0; font-size: 0.75rem; }
 /* L-03（k12、k14）、L-30、L-32：凶日只把数字变灰，不再每格打叉；大凶只留红色「✕」不画圆圈，不和「今天」的红圆像；
    丧葬类（k23）大凶也用灰色 */
-.alm-cell.lv-ji:not(.lv-dx) .seal-x { display: none; }
-.alm-cell.lv-dx .seal-x, .seal-x-key.is-dx { background: none; box-shadow: none; font-weight: 700; font-size: var(--fs-sm); }
-.alm-grid.is-sang .alm-cell.lv-dx .seal-x, .alm-legend.is-sang .seal-x-key.is-dx { color: var(--mo-2); }
-.seal-x-key.is-num { font: 600 var(--fs-md) var(--hd); color: var(--mo-3); }
 /* L-35：邻月格、占位字对比度 */
 .alm-cell.is-out { opacity: 1; }
 .alm-cell.is-out b, .alm-cell.is-out small { color: var(--mo-3); font-weight: 400; }
@@ -621,7 +617,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 @media (max-width: 680px) { .app-tabbar { background: var(--xuan); -webkit-backdrop-filter: blur(10px); } }
 /* L-04：底栏「选日子」「出日课」不折成两行：窄屏大字时字随屏宽收一点 */
 @media (max-width: 680px) {
-  .app-tabbar a span { white-space: nowrap; font-size: min(var(--fs-sm), calc((100vw - 16px) / 17)); }
+  .app-tabbar a span { white-space: nowrap; font-size: min(var(--fs-sm), calc((100vw - 16px) / 22)); }
 }
 /* L-08、L-11：底部浮条只截前面的事名，天数一直看得见；L-16：填「我家」、在输入框里打字时浮条让开 */
 .alm-bar > span { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
@@ -784,7 +780,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-24：「不论办什么事」一句不再半透明（对比度不够 4.5）；「换」按钮宽也到 44；行内小链接点按区（原规则只在典籍样式里，选日子页没载入） */
 .leaf-sum small { opacity: 1; }
 .today-often-edit { min-width: 44px; min-height: 44px; }
-.app a.dj-inline, .app .alm-pick > .alm-src > button.dj-inline { padding: 11px 2px; margin: -11px -2px; } /* 行内小链接和会员说明里的按钮；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
+.app a.dj-inline, .app .alm-pick > .alm-src > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* 行内小链接和会员说明里的按钮；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
 /* L-20、L-03：日期、时间框（WebKit 下是文本框）用站内字体与字号，随字号档放大；不再是衬线白框 */
 :where(.app) input:where([type='date'], [type='time']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang input:where([type='date'], [type='time'], [type='text']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
