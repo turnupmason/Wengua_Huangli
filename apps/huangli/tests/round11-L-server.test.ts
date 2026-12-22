@@ -190,6 +190,9 @@ describe('怎么合、怎么删', () => {
     expect(cfg).toMatch(/"KEEP_ON": ""\n? *\r?\n? *\}/);
     expect(cfg).toMatch(/"new_sqlite_classes": \["Keep"\]/);
     expect(cfg.slice(cfg.indexOf('"previews"'))).not.toMatch(/durable_objects/);
+    // 绑定、建库和总开关同一次放开：开关关着就不建（建过后台退不回去）
+    expect(/^ *"migrations"/m.test(cfg)).toBe(/"KEEP_ON": "1"/.test(cfg));
+    expect(/^ *"durable_objects"/m.test(cfg)).toBe(/"KEEP_ON": "1"/.test(cfg));
     expect(typeof Keep).toBe('function');
   });
   it('存得住的长什么样：我家各项', () => {

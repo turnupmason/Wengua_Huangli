@@ -17,9 +17,10 @@
     "KEEP_ON": ""
   },
   // 存到账号的资料：每个账号一格 Durable Object。不用先在后台建东西、没有要填的编号，主线部署时自己建好。
-  // 不要删改下面这条 migrations：删掉类等于删掉所有人存的资料。
-  "durable_objects": { "bindings": [{ "name": "KEEP", "class_name": "Keep" }] },
-  "migrations": [{ "tag": "keep-1", "new_sqlite_classes": ["Keep"] }],
+  // 现在先注释着：建过以后，后台就退不回这次之前的版本，所以和 KEEP_ON 同一次放开（docs/RELEASE.md R12）。没有绑定时服务器一律回「没开」。
+  // 放开以后不要删改下面这条 migrations：删掉类等于删掉所有人存的资料。
+  // "durable_objects": { "bindings": [{ "name": "KEEP", "class_name": "Keep" }] },
+  // "migrations": [{ "tag": "keep-1", "new_sqlite_classes": ["Keep"] }],
   // 非主线分支的 Cloudflare 构建跑 `wrangler preview`，必须有这一段。预览一律不接账号：空值时服务器把所有人当免费、不放跨站；也不绑 KEEP，存不了资料。
   "previews": {
     "vars": { "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "", "ALLOWED_ORIGINS": "", "KEEP_ON": "" }
