@@ -1,6 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
+import { PickedDays } from './PickedDays';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
@@ -574,6 +575,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           </span>
         </div>
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
+        <PickedDays today={today} onPick={onPick} />
         {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
         {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}

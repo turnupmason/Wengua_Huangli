@@ -55,7 +55,7 @@ const whySay = (w: string) =>
 const GRID: (Fang | '')[] = ['西北', '正北', '东北', '正西', '', '正东', '西南', '正南', '东南'];
 function Compass({ res }: { res: Chuxing }) {
   return (
-    <figure className="dj-plan9">
+    <figure className="dj-plan9 cx-plan">
       <div className="dj-plan9-grid" role="table" aria-label="这天八个方向宜不宜">
         {GRID.map((f) => {
           if (!f) return <div key="c" className="dj-plan9-c" role="row"><span role="cell">你在这里</span></div>;

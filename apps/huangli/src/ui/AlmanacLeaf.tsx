@@ -193,7 +193,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
   const jdNow = judged?.date === date ? judged : null;
   const night = SMALL_IDS.filter((id) => (id === event ? !!jdNow && noHourDay(jdNow) : !!yiTier?.(EVENT_LIST.find((e) => e.id === id)!.label)?.none));
   // 第二次回归新发现 7：只逢「诸事不宜」时说「这天诸事不宜：」，不说「这天逢诸事不宜」
-  const gl = (m: string) => { const b = m.replace(/日$/, ''); const g = MARK_GLOSS[m] ?? MARK_GLOSS[b] ?? GLOSS[b]; return g && !/（/.test(m) ? `${m}（${g}）` : m; };
+  const gl = (m: string) => { const at = /^(四[离绝])日（(.+)）$/.exec(m); if (at) return `${at[1]}日（${at[2]}；老说法大事都避开这天）`; /* 2026-12-21：海外写了「北京时间明天冬至」的，原来没说四离是什么 */ const b = m.replace(/日$/, ''); const g = MARK_GLOSS[m] ?? MARK_GLOSS[b] ?? GLOSS[b]; return g && !/（/.test(m) ? `${m}（${g}）` : m; };
   // 第九轮 D3（ios17-3）：月忌、杨公忌只管大事，不再接「，诸事不宜」（和总评「大事逢月忌别办；理发照常」一致）
   const jiHeadGloss = jiMarks.every((x) => x === '诸事不宜') ? `${day}诸事不宜` : `${day}逢${jiMarks.filter((x) => x !== '诸事不宜').map(gl).join('、')}${jiMarks.includes('诸事不宜') && !(f && laoJi(f.ji)) ? '，诸事不宜' : ''}`;
   // 2026-12-17：宜忌说明原来几乎逐字重复总评（大事不宜、小事哪件照常、看医生）；改成只说这天逢的是什么，总评没说的才说
@@ -423,7 +423,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                   {/* 第六轮 H-09：节日先说了节俗，后半句不再接「宜认亲结拜、学手艺等」冷门事 */}
                   {/* 第七轮 J4：后半句「理发、考试这天不宜」留着 */}
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
-                  {keepCareReminder(festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */)}
+                  {tidy(keepCareReminder(festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */))}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}
                   {event !== 'all' && <small>{tidy([yiList.includes(eventLabel(event)) ? `通用的宜忌里，${day}宜${eventLabel(event)}。` : f.ji.includes(eventLabel(event)) ? `通用的宜忌里，${day}忌${eventLabel(event)}。` : '', event === 'jiaqu' && needCouple ? "宜忌栏没列的事不等于不宜。" /* 第九轮 iOS 终版：上面已说「下面先是…通用说法」，不再连说两个「下面」 */ : "下面是这一天通用的宜忌，没列的事不等于不宜。"])}</small>}

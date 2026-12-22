@@ -24,3 +24,17 @@ it('iPhone Safari 直接弹系统「添加到日历」；Chrome、微信走分�
   expect(await deliverIcs(D, '搬家')).toContain('已下载');
   expect([click.mock.calls.length, share.mock.calls.length]).toEqual([2, 2]);
 });
+
+it('App 里一次加几天：直接写进系统日历；没给权限的说去哪开', async () => {
+  const addMany = vi.fn(async (_: { days: unknown[] }) => {});
+  vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ addMany }) }));
+  vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+  as(IP + 'Mobile/15E148', 5);
+  const two = [...D, { title: '头七', date: '2027-04-24' }];
+  expect(await deliverIcs(two, '做七')).toContain('2 个日子都加到日历了');
+  expect(addMany.mock.calls[0][0].days).toEqual([{ title: '搬家入宅（上吉）', date: '2027-04-17', notes: '' }, { title: '头七', date: '2027-04-24', notes: '' }]);
+  addMany.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'denied' }));
+  expect(await deliverIcs(two, '做七')).toContain('没有日历权限');
+  expect(share).not.toHaveBeenCalled();
+  vi.doUnmock('@capacitor/core');
+});

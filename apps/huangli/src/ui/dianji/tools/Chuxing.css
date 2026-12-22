@@ -1,2 +1,4 @@
 /* 出行：结论里的时辰「辰时 7–9 点」整段不断行（超大字号窄屏放不下时才在段内折行） */
 .cx-nw { display: inline-block; max-width: 100%; }
+/* 八方图每格只剩方位和宜忌，不留空白 */
+.app .cx-plan .dj-plan9-grid > div { min-height: 4.6em; }

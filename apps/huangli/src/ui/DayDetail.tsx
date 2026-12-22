@@ -5,9 +5,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
-import { EVENT_LIST, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
-import { babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
-import { afterLabel, bannedHours, jieTag, bestHours, dayOthers, evFlawed, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
+import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
+import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
+import { afterLabel, bannedHours, jieTag, bestHours, dayOthers, noRec, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX } from '../domain/shareLimit';
 import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { oneBook } from '../domain/rank';
@@ -18,6 +18,7 @@ import { chongFamily, chongPartners, partnerLabel, familyGz, jiaNames, needsHous
 import { FoldEnd, chongSayEv, FIXED_BAD, FIXED_DAY, TzDiffNote, eventLabel, levelText, useLeaf, useRemote, useYiTier, verdictOf } from './common';
 import { HourClock, HourList } from './HourViews';
 import { deadKnownSay, heXing, plainLine, suDup } from '../domain/plain';
+import { PickThis } from './PickedDays';
 import { FamilyNotice, LeafNotice, PublicBasis } from './CalendarBasis';
 import { ShareButtons } from './ShareButtons';
 import { AddToCalendar } from './AddToCalendar';
@@ -41,6 +42,9 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const j = judged ?? data?.judged ?? null;
   // 不推荐的时辰、挑时辰的时段（domain/decisive.ts hourPlan，和选日子「我只有这几天能办」同一处算）
   const { ban, pair: coupleBan, xph: xphBan, win } = hourPlan(ev, j?.cautions, data?.hours, couple, win0);
+  // 2026-12-21 新用户试用：下面文字说不推荐的（和新人相破等），盘上一律标；盘上标了、下面文字不会点名的（时段外、平），补一句去哪看原因
+  const offs = (data?.hours ?? []).filter((h) => !/凶/.test(h.verdict) && (noRec(h) || ban.has(h.zhi)));
+  const offQuiet = offs.filter((h) => !(/吉/.test(h.verdict) && (coupleBan.has(h.zhi) || xphBan.has(h.zhi) || (win ?? hourWindow()).includes(h.zhi))));
   // 开席不择时（D-0021 第 17 点）：宴客、满月酒不推荐时辰，只说一行
   const banquet = ev === 'yanke' || ev === 'manyue' || ev === 'bairi';
   const plain = j?.zonghe ? plainZonghe(j.zonghe) : null;
@@ -176,11 +180,20 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
       <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={j && ev ? async () => {
         const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
         return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: eventLabel(ev), judged: j }), qr });
+      } : ev && previewTier && !URGENT_SANG.has(ev) ? async () => {
+        // 免费预告那一天也能做成图（只有等级和这天的农历，不带会员才有的理由、时辰）
+        const [{ toolCardFile }, url] = await Promise.all([import('./dianji/toolShare'), shareUrl()]);
+        return toolCardFile({ tool: eventLabel(ev), big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines: [`${doLabel(ev)}：${previewTier}`, previewMine ? '按我家的情况算的' : '还没按家里人的生肖算，定之前先核对一遍', '你看这天行不行？'], file: `${eventLabel(ev)}-${date}`, qr: { url, caption: '扫码看这一天' } });
       } : undefined} text={async () => shareText({ ...opts(), note: undefined, url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
     </>
   );
   // 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不再挂在讲「细节」「依据」的卡底下（免费时那张卡原来只有一个「复制文字」）
-  const shareCard = <section className="alm-share-card" aria-label="分享这一天">{shareBtns}</section>;
+  const shareCard = (
+    <>
+      {ev && date >= today && !/凶/.test((j ? tierOf(j) : previewTier) ?? '凶') && <PickThis event={ev} date={date} label={eventLabel(ev)} />}
+      <section className="alm-share-card" aria-label="分享这一天">{shareBtns}</section>
+    </>
+  );
   // 第十轮 p37-1、p07-12：选好日子先给「加到日历」（带好时辰、链接，前一晚提醒）；链接不带生肖，点开按自己这台设备上的资料算
   // 丧事和凶日的标题不写等级：前一晚弹出「搬家（大凶）」只添堵
   const calTier = [j ? tierOf(j) : previewTier].find((t) => t && !/凶/.test(t) && !(ev && ZANG_EVENTS.has(ev)));
@@ -240,7 +253,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   // 第十轮 p07-1、p02-4、p12-5：几部书说可以、却是凶或平的，第一句直接说压低它的那一条
   const lead = j && ev ? leadReason(j, { single: jia.single, owners, jiaWord, grave: ZANG_EVENTS.has(ev) }) : '';
   // 第十轮回归 p12-7：这件事不推荐的时辰一份名单，格子和「每个时辰为什么」同用（含冲、刑、破、害新人的）
-  const hourOff = new Set((data?.hours ?? []).filter((h) => !/凶/.test(h.verdict) && (evFlawed(h) || ban.has(h.zhi) || coupleBan.has(h.zhi) || xphBan.has(h.zhi))).map((h) => h.zhi));
+  const hourOff = new Set((data?.hours ?? []).filter((h) => !/凶/.test(h.verdict) && (noRec(h) || ban.has(h.zhi))).map((h) => h.zhi));
   const sumText = lead ? bk(`${isGood(j!) ? '可考虑' : ZANG_EVENTS.has(ev!) ? (jieLing ? '另外择日的请避开这天' : '这天请避开') : '不宜办'}：${lead}。`) : j && ev ? `${j.zonghe ? oneBook(j.zonghe, ZANG_EVENTS.has(ev) && !isGood(j) ? `${bk(plainBooks(j.zonghe, levelText(j)))}，${jieLing ? '另外择日的请避开这天' : '这天请避开'}` : bk(plainLead(j.zonghe, levelText(j), { why: whyAll || downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji }), bad: isGood(j) ? (plain?.bad ?? []).filter((r) => !r.startsWith('排序参考') && !/^这天是黑道日/.test(r)).length : 0 /* fix16 B3-03（k22）：只数下面「✕ 不利」里真列出来的（排序参考、不碍事的黑道日在「留意」里） */, up: upNote, pros: isGood(j) ? 0 : (plain?.good.length ?? 0) + (j.zonghe.xz?.good.length ?? 0), first: wgFirst(j) }))) /* 第八轮 X5-3（z5） */ : verdictOf(j)}。` : '';
   return (
     <>
@@ -351,6 +364,8 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
                 {why.shown.map((g) => (
                   <div key={g.head}>
                     <p className="alm-why-head">{head(g.head)}</p>
+                    {/* 2026-12-21 新用户试用：「上吉」下面列着「婚凶年」「对婚姻不利」，不知道信哪个 */}
+                    {g.head === '· 留意' && isGood(j) && <p className="alm-why-note">{tidy(`这几条已经算进去了，这天仍是「${tierOf(j)}」。`)}</p>}
                     {g.items.map(line)}
                   </div>
                 ))}
@@ -437,6 +452,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
           )}
           {/* 推荐时辰全站一套（第四轮 C-01）：填了「我家」的，上面「按你家挑时辰」就是这几个（婚嫁写明迎亲、拜堂），这里不再列第二遍；没填的婚嫁也总有迎亲一行（C-19） */}
           {door && <p className="alm-why-note">{tidy(`${door}。`)}</p>}
+          {offQuiet.length > 0 && <p className="alm-why-note">{tidy(`${offQuiet.map((h) => `${h.zhi}时`).join('、')}标「不推荐」：办这件事另有忌，原因点上面「每个时辰为什么」。`)}</p>}
           <HourNotes hours={data.hours} ban={ban} win={win} ev={ev} date={date} />
           {!banquet && (data.xzHours ? <XzHours date={date} hours={data.hours} owners={owners} ban={ban} hard={bannedHours(j?.cautions)} win={win} badDay={!!j && !isGood(j) && !jieLing /* 第九轮 X11（x20-RT1）：做七、节令照常办的不说「不得不这天办」 */} ev={ev} grave={ZANG_EVENTS.has(ev)} jiaWord={jiaWord} shop={shop} ppl={hourPpl} landingHs={landingHs} /> : <BestLine hours={data.hours} ban={ban} hard={bannedHours(j?.cautions)} win={win} ev={ev} landingHs={landingHs} />)}
           {/* 第六轮 C-10：下拉选的新人生肖冲到的时辰，说清不推荐 */}
@@ -790,7 +806,7 @@ function XzHours({ date, hours, owners, ban, hard, win, badDay, ev, grave = fals
   const u = usableWhenNone(hours, ban, win ?? hourWindow());
   const xf = xphFallback(hours, ban, win ?? hourWindow(), hard);
   // fix15 T3：盘上不凶、只因这件事另有忌不推荐的（和时辰盘上标「不推荐」同一份）
-  const offs = byClock(hours.filter((h) => !xiong(h) && (evFlawed(h) || ban.has(h.zhi))));
+  const offs = byClock(hours.filter((h) => !xiong(h) && (noRec(h) || ban.has(h.zhi))));
   const lab = (h: (typeof hours)[number]) => `${hourLabel(h).slice(0, -1)}，${h.verdict}）`;
   // 第八轮 X7-1（x2）：签约不列半夜、凌晨的时辰（像凑数），只留上班前的辰时、下班后的戌时
   const outU = ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out;

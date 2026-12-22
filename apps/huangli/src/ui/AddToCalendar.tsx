@@ -10,14 +10,27 @@ const opensDirect = () => {
   const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   return !ios || (/Version\/[\d.]+.*Safari\//.test(ua) && !(navigator as { standalone?: boolean }).standalone);
 };
+const inApp = () => !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
 /** 黄历 App：系统自带的新建日程框（ios/App/App/AppleSignIn.swift 的 CalendarPlugin），标题、日期、提醒都填好，点「添加」就行。iOS 17 以前没有，回 null 改走分享。 */
 async function addNative(d: IcsDay): Promise<string | null> {
-  if (!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return null;
+  if (!inApp()) return null;
   try {
     const { registerPlugin } = await import('@capacitor/core');
     const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d) });
     return saved ? '已加到日历，前一天晚上 8 点会提醒。' : '';
   } catch { return null; }
+}
+
+/** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
+async function addMany(days: IcsDay[]): Promise<string | null> {
+  if (!inApp()) return null;
+  try {
+    const { registerPlugin } = await import('@capacitor/core');
+    await registerPlugin<{ addMany(o: { days: { title: string; date: string; notes: string }[] }): Promise<void> }>('CalendarAdd').addMany({ days: days.map((d) => ({ title: d.title, date: d.date, notes: icsText(d) })) });
+    return `${days.length} 个日子都加到日历了，每个都在前一天晚上 8 点提醒。`;
+  } catch (e) {
+    return (e as { code?: string } | null)?.code === 'denied' ? '没有日历权限。到手机「设置」里找到「问卦•黄历」，打开「日历」后再点一次。' : '没能加进日历，请再试一次。';
+  }
 }
 
 /**
@@ -26,7 +39,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
 export async function deliverIcs(days: IcsDay[], name: string): Promise<string> {
   try {
     const list = days.map((d) => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) }));
-    const native = list.length === 1 ? await addNative(list[0]) : null;
+    const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) return native;
     const file = new File([icsCalendar(list)], `${follow(name)}.ics`, { type: 'text/calendar' });
     const direct = opensDirect();

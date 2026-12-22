@@ -141,9 +141,9 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
     const detail = detailCautions(o.judged, 'qiyue').map((c) => c.text).filter((t) => !/时辰不要选\S时，否则/.test(t)).filter(isOldTip).length;
     expect(n).toBe(detail);
   });
-  it('S6② 分享图上说「扫码能看到」，复制文字说「打开链接能看到」', () => {
-    expect(shortHeed(['甲'], 3, 2, true)).toBe('甲；另有 2 条旧俗讲究，扫码能看到');
-    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，打开链接能看到');
+  it('S6② 收到的人没开通也看不到，不再说「打开链接能看到」', () => {
+    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，不影响等级');
+    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，不影响等级');
   });
   it('S7① 免费预告：不说「按分享方的条件」', () => {
     const t = shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', judged: null });

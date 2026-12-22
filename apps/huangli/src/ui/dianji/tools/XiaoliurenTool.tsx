@@ -7,7 +7,7 @@ import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, BadTime, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string; q?: string };
@@ -53,8 +53,12 @@ export default function XiaoliurenTool() {
       setRes(null);
       return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
     }
+    if (!okTime(form.time)) {
+      setRes(null);
+      return fail('time', '请先选时刻；小六壬按时辰起课，没有时刻算不了。');
+    }
     ok();
-    const l = lunarOf(form.date, okTime(form.time) ? form.time : now.time);
+    const l = lunarOf(form.date, form.time);
     setRan(form);
     const r = xiaoliuren(l.month, l.day, l.zhi, l.leap);
     setRes(r);
@@ -75,8 +79,7 @@ export default function XiaoliurenTool() {
       >
         <label className="pro-wide">想问什么（选填）<Hint>写下来会记在这台设备上，过后可以回来标准不准。</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label>
-        <BadTime t={form.time} />
+        <Bad at={at('time')}><label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

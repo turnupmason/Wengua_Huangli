@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
-import { Answer, Basis, More, Todo, type Tone } from '../answer';
+import { Answer, Basis, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
@@ -67,7 +67,7 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={tidy(`${verdict}。这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同；老话听听就好。`)}
+                say={tidy(`${verdict}。这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同${res.key === SIGNS.find((x) => /眼/.test(x.plain || x.key))?.key ? '，和俗话「左眼跳财，右眼跳灾」不是一回事' : ''}；老话听听就好。`)}
                 head={head}
               />
               <Todo
@@ -84,7 +84,7 @@ export default function ZhanyanTool() {
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{phrases(t)}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>
@@ -99,7 +99,7 @@ export default function ZhanyanTool() {
                           <table>
                             <caption className="sr">{res.yaming.col}时鸦鹊从各方来叫所主</caption>
                             <thead><tr><th>从哪方来</th><th>书上说</th></tr></thead>
-                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{tidy(f)}</td><td>{tidy(t)}</td></tr>)}</tbody>
+                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{tidy(f)}</td><td>{phrases(t)}</td></tr>)}</tbody>
                           </table>
                         </div>
                       </>

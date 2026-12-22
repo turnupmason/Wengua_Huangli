@@ -4,7 +4,6 @@ import Capacitor
 import AuthenticationServices
 import EventKitUI
 import WechatSDK
-import WebKit
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
@@ -247,16 +246,20 @@ public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
 class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
     let identifier = "CalendarPlugin"
     let jsName = "CalendarAdd"
-    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise)]
-    private var pending: CAPPluginCall?
-
-    @objc func add(_ call: CAPPluginCall) {
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "addMany", returnType: CAPPluginReturnPromise)]
+    private let store = EKEventStore()
+    private static let format = {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
         format.calendar = Calendar(identifier: .gregorian)
         format.dateFormat = "yyyy-MM-dd"
+        return format
+    }()
+    private var pending: CAPPluginCall?
+
+    @objc func add(_ call: CAPPluginCall) {
         guard #available(iOS 17.0, *), let title = call.getString("title"),
-              let day = call.getString("date").flatMap({ format.date(from: $0) }) else { return call.reject("unavailable") }
+              let day = call.getString("date").flatMap({ Self.format.date(from: $0) }) else { return call.reject("unavailable") }
         DispatchQueue.main.async {
             guard self.pending == nil, let page = self.bridge?.viewController else { return call.reject("unavailable") }
             let store = EKEventStore()
@@ -273,6 +276,41 @@ class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
             editor.editViewDelegate = self
             self.pending = call
             page.present(editor, animated: true)
+        }
+    }
+
+    /// 一次加好几天（做七排期）：系统新建日程框一次只能填一条，分享面板里又没有「日历」，所以直接写进系统日历。只要写入权限（iOS 17 起），读不到用户的日程。
+    @objc func addMany(_ call: CAPPluginCall) {
+        let days = (call.getArray("days") ?? []).compactMap { $0 as? JSObject }
+        let done: (Bool, Error?) -> Void = { ok, _ in
+            DispatchQueue.main.async { ok ? self.save(days, call) : call.reject("没有日历权限。", "denied") }
+        }
+        if #available(iOS 17.0, *) { store.requestWriteOnlyAccessToEvents(completion: done) } else { store.requestAccess(to: .event, completion: done) }
+    }
+
+    private func save(_ days: [JSObject], _ call: CAPPluginCall) {
+        guard !days.isEmpty, let calendar = store.defaultCalendarForNewEvents else { return call.reject("没有可用的日历。") }
+        do {
+            for day in days {
+                guard let title = day["title"] as? String, let date = (day["date"] as? String).flatMap({ Self.format.date(from: $0) }) else {
+                    throw CocoaError(.formatting)
+                }
+                let event = EKEvent(eventStore: store)
+                event.calendar = calendar
+                event.title = title
+                event.notes = day["notes"] as? String
+                event.isAllDay = true
+                event.startDate = date
+                event.endDate = date
+                event.availability = .free
+                event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
+                try store.save(event, span: .thisEvent, commit: false)
+            }
+            try store.commit()
+            call.resolve()
+        } catch {
+            store.reset() // 有一条没存成就都不存，免得只加了一半
+            call.reject("没能加进日历，请再试一次。")
         }
     }
 

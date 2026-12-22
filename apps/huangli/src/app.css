@@ -910,6 +910,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   appearance: none;
   min-height: max(44px, 2.2em);
   padding-inline-end: 30px;
+  text-overflow: ellipsis;
   background-image: linear-gradient(45deg, transparent 50%, var(--mo-2) 50%),
                     linear-gradient(135deg, var(--mo-2) 50%, transparent 50%);
   background-size: 6px 6px;

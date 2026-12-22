@@ -227,7 +227,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
     .map((d) => {
       // 说清差在哪一条（第三轮 A-05：「综合等级只是平」等于没说）
       // 第五轮 B-22：靠「我家」升上来的不说「只算」（读反了）
-      if (jumpWith(first)(d) > jumpWith(first)(b)) return /* 回归 rg2 v7-B1：第一张是胎神月（1）时，日胎神跨下来的（2）也说清 */ { date: d.date, why: `「${tierOf(d)}」，但${jumpWhy(d, first).replace(/安(床|灶)(同级)?排后/, '不当最吉')}，有别的日子时不当第一张` };
+      if (jumpWith(first)(d) > jumpWith(first)(b)) return /* 回归 rg2 v7-B1：第一张是胎神月（1）时，日胎神跨下来的（2）也说清 */ { date: d.date, why: `「${tierOf(d)}」，但${jumpWhy(d, first).replace(/安(床|灶)(同级)?排后/, '不当最吉')}，有别的日子就先选别的` };
       if (tierOf(d) !== tierOf(b)) { const w = tierWhy(d, opts).replace(/^为什么是「.+?」：/, '').replace(/（它有专门[^）]*）/, '').replace(/。$/, ''); return { date: d.date, why: `${/升一等/.test(w) ? '是' : '只算'}「${tierOf(d)}」：${w}` }; }
       if (first && (first.pen ? first.pen(d) > first.pen(b) && penHead(d, first) < penHead(b, first) : first.of(d) !== first.of(b))) return { date: d.date, why: `同为${tierOf(d)}，但${lossOf(first, d)}` };
       const [ka, kb] = [d.zonghe?.key ?? [], b.zonghe?.key ?? []];

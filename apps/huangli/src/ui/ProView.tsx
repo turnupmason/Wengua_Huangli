@@ -404,7 +404,7 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}{/* 设计复审 g3-12：手机上三行、拆开「不用填馆号」；只留一句，和右边专业版一样两行（带入「我家」资料里另有一项） */}<span className="nobr">家用版：</span><span className="nobr">不用填馆号、署名</span></small></span>
+        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}{/* 设计复审 g3-12：手机上三行、拆开「不用填馆号」；只留一句，和右边专业版一样两行（带入「我家」资料里另有一项） */}<span className="nobr">家用版：</span><span className="nobr">免填馆号、署名</span></small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
@@ -1436,7 +1436,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               const reminder = j && it.ruleEvent !== 'anzang' && xphLine(xphOf(c, it.id, it.ruleEvent, j.ganzhi[1], j.zonghe?.xz?.good));
               return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
                 <b>{tidy(it.label)}</b>
-                <span>{ch?.date ? `${dateLabel(ch.date)}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}` : '去定日'}</span>
+                <span>{ch?.date ? tidyUser(`${dateLabel(ch.date)}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}`) : '去定日'}</span>
                 {reminder && <span className="pro-warn">{proSay(reminder) /* 第八轮二轮 pro#4：过一遍说法清理（同候选卡），不露「这件事升等只看主事的那一位」 */}</span>}
               </button>;
             })}
@@ -1995,7 +1995,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
   const shortList = good.filter((d, k) => k < 3 || d.date === choice.date).length;
   return (
     <section className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
-      <h3>{cn}、{it.label}</h3>
+      <h3>{tidy(`${cn}、${it.label}`)}</h3>
       {/* 第六轮 G-05：这一项怎么挑的说明折起来 */}
       <details className="pro-minnan"><summary>{tidy("这一项怎么挑")}</summary><small>{tidy(home ? it.note.replace(/请师傅/g, '请').replace(/供师傅/g, '供') : it.note)}</small></details>
       {/* 设计复审 g3-25：勾选框按纳采、安床、嫁娶排，下面各节嫁娶在前；说一句为什么（不改勾选次序，见 domain/pro.ts） */}
@@ -2140,7 +2140,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
           {/* 师傅自定日期（第三轮 G-01）：任意一天都看判语；定稿须写意见、标「师傅自定」 */}
           <div className="pro-form">
             <label>
-              <span>不在候选里？{home ? '自己定日期' : '师傅自定日期'}</span>
+              <span>{tidy(`不在候选里？${home ? '自己定日期' : '师傅自定日期'}`)}</span>
               <DateBox
                 type="date"
                 min="1901-01-01"

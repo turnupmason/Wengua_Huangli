@@ -51,7 +51,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       expect(text.split('\n')[0], at).toContain(fixedDay(j.cautions) ? `照常办（另外择日办的：${tierOf(j)}）` : `日，${tierOf(j)}（`);
       expect(img.tier, at).toBe(tierOf(j));
       // 图上的每一行，文字里都有（同一份）
-      for (const l of img.lines) expect(text, at).toContain(l.replace('扫码能看到', '打开链接能看到')); // 第八轮 S6：图上只有二维码，说「扫码能看到」
+      for (const l of img.lines) expect(text, at).toContain(l);
       // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));

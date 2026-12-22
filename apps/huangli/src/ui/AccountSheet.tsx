@@ -8,7 +8,7 @@
  */
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { PICK_COUNT } from '../domain/almanacShared';
+import { EVENT_LIST, PICK_COUNT } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
@@ -83,6 +83,17 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   );
 }
 
+/** 从某件事的选日子页点来的：会员有什么里先说这件事能多看到什么。 */
+function askedEvent() {
+  const id = location.hash.startsWith('#/pick') ? new URLSearchParams(location.hash.split('?')[1]).get('e') : null;
+  return EVENT_LIST.find((x) => x.id === id)?.label;
+}
+const forEvent = [
+  '哪几天能办、哪几天别用，全年逐日标好等级',
+  '每一天哪部书说宜、哪部说忌，原话摆给你看',
+  '当天几点办好；填了我家，再按家里人的生肖筛一遍',
+];
+
 function requestedProduct() {
   const query = new URLSearchParams(location.hash.split('?')[1]);
   if (query.get('join') !== '1') return;
@@ -90,7 +101,7 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
-/** 未登录、为开通而来：先说会员有什么，再登录。 */
+/** 未登录、为开通而来：先说能先试和价钱，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
   return (
@@ -105,10 +116,11 @@ function Pitch() {
 const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
 /** 会员有什么、付款细则：放在登录按钮下面。 */
 function PitchMore() {
+  const label = askedEvent();
   return (
     <div className="acct-more">
-      <p className="acct-more-h">会员有什么</p>
-      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+      <p className="acct-more-h">{tidy(label ? `为「${label}」挑日子，开通后能看` : '会员有什么')}</p>
+      <ul className="acct-perks">{(label ? [...forEvent, PERKS[0], ...PERKS.slice(3)] : PERKS).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
       <p className="acct-fine">{tidy(FREE_NOTE)}</p>
       <p className="acct-fine">{tidy(TRIAL_NOTE)}</p>
       {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}

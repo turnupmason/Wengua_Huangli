@@ -193,8 +193,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .today-folds { padding-top: 4px; padding-bottom: 4px; }
 .app .today-ask summary small { color: var(--mo-2); }
 .app .today-basis summary { color: var(--mo-2); font-weight: 500; }
-.app .today-basis summary::after { content: '›'; margin-left: auto; color: var(--mo-3); }
-.app .today-basis[open] summary::after { transform: rotate(90deg); }
 .app .today-ask h2 { font-family: var(--hd); }
 
 /* ---------- 页脚：只在有底部候选条的页面留大空白；会员状态用墨色小字（绿只给吉） ---------- */
@@ -278,7 +276,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::after {
-  content: '›'; margin-left: auto; padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
+  content: '›'; margin-left: auto; padding-left: 8px; transform-origin: calc(50% + 4px) 50%; /* 绕字转，不绕连内边距的框转，不然展开后低一截 */ color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
@@ -295,7 +293,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-list li:has(.seal.is-top) .d b { color: var(--ji); }
 .app .alm-list button.on { background: var(--leaf); box-shadow: inset 0 0 0 2px var(--mo); }
 .app .alm-list .t .v { font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
-.app .alm-list .t small { color: var(--mo-3); text-wrap: balance; }
+.app .alm-list .t small { color: var(--mo-3); }
 @media (max-width: 360px) and (max-height: 610px) {
   .app .alm-page > .alm-side { gap: 8px; }
   .app .alm-side .leaf-body { padding: 8px 12px 16px; }
@@ -352,6 +350,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 焦点：键盘焦点统一墨色框；程序移过去的焦点（tabindex=-1，给读屏用）不画框 ---------- */
 .app :focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app [tabindex='-1']:focus, .app [tabindex='-1']:focus-visible { outline: none; }
+/* 手指点完，程序把焦点挪到别的按钮上，iPhone 也画粗框，像坏了；键盘操作照旧有框（main.tsx 记最后用的是手指还是键盘） */
+html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !important; }
 .app :is(button, a, select, input, summary, textarea):focus-visible, .app .alm-grid .alm-cell:focus-visible, .app .alm-events button:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 .app .alm-search input:focus-visible { outline: 2px solid var(--mo); }
 
@@ -572,7 +572,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (min-width: 768px) {
   .app .alm-grid:not(.as-list) .alm-cell .alm-mv { left: calc(50% - 29px); font-size: 13px; }
 }
-.app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
+.app .alm-cell.lv-top :is(.alm-mv, .alm-hol) { color: var(--on-ji); } /* 上吉的绿底格上，「休」「班」原来是深字，看不清 */
 /* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
 .app .leaf-yiji > .leaf-xiang { padding-inline: 18px; }
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
@@ -600,7 +600,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 @media screen and (min-width: 681px) {
   .app .today-hero { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0; }
   .app .today-hero > p:first-child { margin: 0; }
-  .app .today-hero .today-quick { flex: 1 1 360px; align-items: center; }
+  .app .today-hero .today-quick { flex: 1 1 360px; align-items: center; flex-wrap: nowrap; }
+  .app .today-hero .today-quick button.more { flex: none; } /* 平板宽：四件都标「无时辰」时「全部」原来单独掉到第二行 */
   .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex-basis: 100%; margin: 0; }
   .app .today-hero button { padding-inline: 12px; }
   .app .today-hero button.more { margin-left: auto; }
@@ -610,6 +611,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   }
 }
 @media screen and (min-width: 681px) and (max-width: 999px) {
+  .app .today-hero .today-quick button { padding-inline: 9px; }
   .app .app-tabs a { padding-inline: 7px; font-size: min(16px, var(--fs-md)); }
   .app .app-head { column-gap: 4px; }
   .app .app-brand { font-size: min(18px, var(--fs-lg)); }
@@ -623,8 +625,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   /* 补做2（z5-A6）：横屏跳到撕页时，撕页顶上的装订圆点不被顶栏压住 */
   .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
-@media (pointer: coarse) {
-  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, 1rem); }
+@media (pointer: coarse), (max-width: 400px) {
+  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, min(1rem, 5.4vw)); } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
 }
 @media (prefers-reduced-motion: reduce) {
   html, .app * { scroll-behavior: auto !important; }
@@ -951,9 +953,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {
-  html[data-fs='3'] .app .today-hero .today-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
-  html[data-fs='3'] .app .today-hero .today-quick button { min-width: 0; padding-inline: 4px; white-space: normal; }
-  html[data-fs='3'] .app .today-hero .today-quick > div:has(> .is-often:nth-last-child(2):nth-child(odd)) > .is-often:nth-last-child(2) { grid-column: 1 / -1; }
+  html[data-fs='3'] body .app .today-hero .today-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
+  html[data-fs='3'] body .app .today-hero .today-quick button { min-width: 0; padding-inline: 4px; white-space: normal; }
+  html[data-fs='3'] body .app .today-hero .today-quick > div:has(> .is-often:nth-last-child(2):nth-child(odd)) > .is-often:nth-last-child(2) { grid-column: 1 / -1; }
+  /* 原来被 app.css 的横滑一行盖过，超大字只看得见一件半 */
+  html[data-fs='3'] body .app .today-hero .today-quick > div { display: contents; }
 }
 
 /* 候选栏有时比屏幕窄。让时辰说明能换行，筛选按钮在超大字时也不超出卡片。 */
@@ -1028,11 +1032,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 
 /* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
 .app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.app .alm-jia-self label {
+.app .alm-jia-self:is(.alm-jia-small) label:has(input) { /* 要压过上面「我家」勾选项的顶端对齐 */
   display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; min-height: 44px;
   padding: 4px 12px; border-radius: 12px; border: 1px solid var(--rule-2); color: var(--mo); cursor: pointer;
 }
-.app .alm-jia-self input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
+.app .alm-jia-self:is(.alm-jia-small) label > input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
 .app .alm-jia-self label:has(:checked) { border-color: var(--zhu); background: var(--zhu-soft); }
 .app .alm-jia-self label:has(:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
 
@@ -1228,6 +1232,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit-year-field { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit-month-field { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit-day-field { color: transparent; }
+/* iPhone 点开是弹日历选，不在框里打字：弹着的时候也盖中文（英文系统原来露出「Dec 22, 2026」） */
+@supports (-webkit-touch-callout: none) {
+  .app .zh-in > input:focus { color: transparent; }
+  .app .zh-in > input:focus::-webkit-date-and-time-value { color: transparent; }
+}
 .app .zh-in-show { position: absolute; inset: 0 0 0 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; pointer-events: none; color: var(--mo); font-variant-numeric: tabular-nums; }
 .app .zh-in.is-empty .zh-in-show { color: var(--mo-3); }
 .app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; }

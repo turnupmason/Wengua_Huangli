@@ -197,7 +197,7 @@ describe('share#9（x20-W4、X9-3、x20-T5）：丧事分享只说白话；开�
   const zhu = { gz: '戊辰', wang: '丙申', fen: '午' };
   const j = (m: string, ev: 'anzang' | 'rulian', d: string) => eventMonth(m, ev, undefined, zhu).days.find((x: AlmanacJudgedData) => x.date === d)!;
   it('安葬 2027-02-23：要留意不印勾绞、土禁、八座冰消、暗建；并进「另有 N 条」', () => {
-    const s = dayShareLines({ judged: j('2027-02', 'anzang', '2027-02-23'), date: '2027-02-23', ev: 'anzang', grave: true, jiaWord: '过世的人', shan: '午', img: true });
+    const s = dayShareLines({ judged: j('2027-02', 'anzang', '2027-02-23'), date: '2027-02-23', ev: 'anzang', grave: true, jiaWord: '过世的人', shan: '午' });
     expect(s.heed).not.toMatch(/勾绞|土禁|八座|暗建|《/);
     expect(s.heed).not.toMatch(/另有 \d+ 条/); // 第九轮回归（x20-T1）：丧事分享不再接「另有 N 条旧俗讲究」（原断言要有）
   });

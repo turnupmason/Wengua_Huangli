@@ -87,6 +87,8 @@ export async function hunNearMonth(couple: Couple, zhu: Zhu | undefined, today: 
 }
 /** 节气月（立春起为 1；交节当天按新月，与选日子同口径）。 */
 const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
+/** 按立春分的年（交节当天算新年）。 */
+const jieYear = (d: string) => { const y = Number(d.slice(0, 4)); return jieMonth(d) >= 11 && Number(d.slice(5, 7)) <= 2 ? y - 1 : y; };
 const addYears = (m: string, k: number) => `${Number(m.slice(0, 4)) + k}${m.slice(4)}`;
 
 function incompleteBirth(r: HehunResult) {
@@ -283,8 +285,8 @@ export default function HehunTool() {
         {stage === '结婚' && <details className="alm-elders pro-wide" open={eldersOpen}>
           <summary>{tidy("家里长辈的情况（选填）")}</summary>
           <p className="alm-src">{tidy('长辈已不在的，古书说对公婆、对女方父母不利的月份就不用避开。')}</p>
-          <label><input type="checkbox" checked={form.noWengGu} onChange={(e) => set({ noWengGu: e.target.checked })} />男方父母（公婆）已不在</label>
-          <label><input type="checkbox" checked={form.noFumu} onChange={(e) => set({ noFumu: e.target.checked })} />女方父母已不在</label>
+          <label><input type="checkbox" checked={form.noWengGu} onChange={(e) => set({ noWengGu: e.target.checked })} /><span>{tidy('男方父母（公婆）已不在')}</span></label>
+          <label><input type="checkbox" checked={form.noFumu} onChange={(e) => set({ noFumu: e.target.checked })} /><span>{tidy('女方父母已不在')}</span></label>
         </details>}
       </Form></div>
       <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
@@ -342,7 +344,7 @@ export default function HehunTool() {
             tone: (d.tier === '平' ? 'ping' : 'ji') as Tone,
             tag: d.tier,
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{cnDate(d.date)}</a>,
-            sub: [monthSay(d), guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑', d.heed && `${d.heed}，是老讲究，介意的另挑`].filter(Boolean).join('；'),
+            sub: [monthSay(d), ((x) => x && `合婚书说这一年不太适合（${x.replace(/^[^：]*：/, '').replace(/，合婚书说这一年不宜.*$/, '').replace(/（《[^》]*》）/g, '').replace(/（(属.)）/g, '$1')}），选日子不因此降等，讲究的另挑一年`)(p.down.find((x) => x.startsWith(`${jieYear(d.date)}年立春`))), guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑', d.heed && `${d.heed}，是老讲究，介意的另挑`].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
           // 第八轮三 H1（k11、x1）：先列最近能办的（p.soon，比书上大利月还早的），不让人以为要等到书上那一年；和会员列 2027 年的日子对得上

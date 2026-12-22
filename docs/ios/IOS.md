@@ -100,6 +100,7 @@ Xcode 里：
 - `App.entitlements`：Sign in with Apple；两套构建设置都指向它。
 - iOS 27 SDK 要求 UIScene 生命周期：Info.plist 加 `UIApplicationSceneManifest`，`AppDelegate.swift` 加 `SceneDelegate`（链接回调转给 Capacitor）。
 - `AppleSignIn.swift`：`MainViewController`（Main.storyboard 指向它）注册自带的 `AppleSignIn` 插件，前端 `src/services/native.ts` 用 `registerPlugin('AppleSignIn')`。
+- 模拟器（iPhone 17，2026-12-22）：做七排期点「加到日历」，系统问一次权限，允许后 10 个日子都在日历里，日期正确。真机未核。
 - 模拟器（iPhone 18 Pro，iOS 27）：编译通过；今日、选日子、登录页与网页版一致；登录页不显示 Google；点「通过 Apple 登录」已调到系统登录服务，因未签名返回 AKAuthenticationError -7026（缺权限），签名后再测。
 - 接口：App 页面来源是 `capacitor://localhost`，`wrangler.jsonc` 的 `ALLOWED_ORIGINS` 已含它，**合进主线、Worker 重新部署后才生效**；在那之前 App 里显示「黄历暂时连不上」。
 - 构建：`cd apps/huangli && npm run ios:sync`，再用 Xcode 打开 `ios/App/App.xcodeproj`，选团队 MQCLK7GGD2 签名。
