@@ -37,6 +37,21 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
     ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang'], ['风水', 'wenchang'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
     ['占卜', 'xiaoliuren'], ['占卜', 'suyao'], ['龙凤胎起名', 'qiming'], ['双胞胎', 'qiming'], ['兄弟姐妹起名', 'qiming'], ['考研', 'wenchang'], ['考公', 'wenchang'], ['吃斋', 'shendan'], ['初一十五', 'shendan'], ['剖腹产', 'qiming'], ['生二胎', 'qiming'],
   ])('「%s」指到推算 %s', (q, id) => expect(links(q)).toContain(`#/tuisuan/${id}`));
+  it('犯太岁：年底、立春前直接带到新一年2月的祈福；立春以后照当月（r24-4）', () => {
+    const at = (d: Date) => { const r = searchEvents('犯太岁', d); return [r.more?.map((l) => l.href), r.hits.map((h) => h.id)]; };
+    for (const d of [NOW11, new Date(2026, 9, 1), new Date(2027, 0, 10), new Date(2027, 1, 3)]) expect(at(d)).toEqual([['#/pick?e=qifu&m=2027-02'], []]);
+    for (const d of [new Date(2027, 1, 4), new Date(2027, 5, 1)]) expect(at(d)).toEqual([undefined, ['qifu']]);
+    expect(links('流年')).toEqual(['#/tuisuan/benming']);
+  });
+  it('过大礼、纳采说清是哪一步，另给几件一起排（r11-8）', () => {
+    for (const q of ['过大礼', '纳采', '下聘', '過大禮']) {
+      const r = searchEvents(q, NOW11);
+      expect(r.hits.map((h) => h.id), q).toEqual(['dinghun']);
+      expect(r.hits[0].note, q).toContain('男方把聘礼送到女方家，在订婚以后、婚礼以前');
+      expect(r.link, q).toEqual({ href: '#/pro?new=marriage', label: '几件一起排：订婚、过大礼、安床、婚礼' });
+    }
+    expect(searchEvents('订婚', NOW11).link).toBeUndefined();
+  });
   it('吃斋、初一十五直接说下两次几号，给前一晚提醒', () => {
     expect(searchEvents('吃斋', NOW11).none).toContain('12月23日（周三）十五、1月8日（周五）初一');
     expect(links('初一十五')[0]).toBe('#/tixing');

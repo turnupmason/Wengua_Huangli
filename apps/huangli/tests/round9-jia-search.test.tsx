@@ -122,7 +122,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(ids('返乡')).toEqual(['chuxing']);
     expect(ids('交车')).toEqual(ids('提车'));
     expect(ids('进香')).toEqual(['qifu']);
-    for (const q of ['安太岁', '安太歲']) { expect(note(q), q).toMatch(/庙.*祈福还愿/); expect(searchEvents(q).link?.href, q).toBe('#/tuisuan/benming'); } // 第十一轮 r24-1
+    for (const q of ['安太岁', '安太歲']) { const r = searchEvents(q); expect(JSON.stringify(r), q).toMatch(/庙.*祈福还愿/); expect(r.link?.href, q).toBe('#/tuisuan/benming'); } // 第十一轮 r24-1；r24-4：年底改给带月份的祈福链接，不再是按钮加说明
     for (const q of ['装修', '裝修']) expect(note(q), q).toBe('楼房、旧房里面装修按「室内装修」看');
   });
   it('Q-12：「常用」组和今日快捷条一样，有理发、考试面试', () => {

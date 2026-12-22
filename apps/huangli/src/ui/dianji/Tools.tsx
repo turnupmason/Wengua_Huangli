@@ -523,7 +523,7 @@ function DayTool() {
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   // 第十一轮 r19-3：这天已定下要办的事，先说那件事的等级（和选日子同一份），老书的说法只作参考
-  const mine = ran ? (Object.entries(readPicked()) as [EventId, string][]).filter(([, d]) => d === ran).map(([e]) => e) : [];
+  const mine = ran ? (Object.entries(readPicked()) as [EventId, string[]][]).filter(([, ds]) => ds.includes(ran)).map(([e]) => e) : [];
   const mineTier = useOften(ran ?? '', mine, 1);
   const run = async () => {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）

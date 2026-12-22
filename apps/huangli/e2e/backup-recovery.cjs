@@ -41,7 +41,7 @@ async function transfer(sender, receiver) {
   await p.goto(base.origin + '/#/pro');
   await p.getByText('新建：婚嫁日课').first().click();
   const ask = p.getByRole('button', { name: '替客户出单' });
-  if (await ask.count()) await ask.first().click();
+  if (await ask.count()) await ask.first().click(); await p.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
   await p.locator('.pro-form label', { hasText: /写给谁|客户称呼/ }).locator('input:not([type=checkbox])').first().fill(client);
   await p.waitForFunction(c => localStorage.getItem('huangli.pro.v1')?.includes(c), client);
   await p.locator('button.pro-back').first().click();

@@ -333,7 +333,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo);
   font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
 }
-.app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--mo); background: var(--mo); color: var(--xuan); }
+.app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 @media (max-width: 680px) {
   .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; }
   /* 第十轮 iPhone 看图：主按钮挤在句子中间——手机上另起一行 */
@@ -540,7 +540,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .app .pick-kidask b { font-size: var(--fs-lg); display: block; }
-.app .pick-kidask button { display: block; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--mo); border-radius: 10px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); }
+.app .pick-kidask button { display: block; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
 /* p33-N1：从「每部书怎么说」过来，不被页头盖住标题 */
 .app .alm-duizhao { scroll-margin-top: 64px; }
 /* p22-N6：日期按钮夹在句子里，后面的逗号不掉到下一行开头，和上下行左边对齐 */

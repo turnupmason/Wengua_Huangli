@@ -149,7 +149,9 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[
   // 第五轮 Q-07：婚房
   { words: ['婚房'], to: ['zhuangxiu', 'banjia', 'anchuang'], note: '古书里没有「婚房」：装修按「室内装修」看，搬进去按「搬家入宅」看，放新床按「安床」看' },
   { words: ['试婚纱', '订婚纱', '做礼服'], to: ['caiyi', 'jiaqu'], note: '古书里没有「{q}」：做衣服按「裁衣做衣」看，婚期按「婚嫁」看' },
-  { words: ['订婚', '提亲', '下聘', '过大礼', '文定', '送定', '过彩礼', '彩礼', '纳采'], to: ['dinghun'] },
+  { words: ['订婚', '提亲', '文定', '送定'], to: ['dinghun'] },
+  // 第十一轮 r11-8：说清过大礼是哪一步
+  { words: ['过大礼', '下聘', '过彩礼', '彩礼', '纳采', '送聘礼', '聘礼'], to: ['dinghun'], note: '「{q}」是男方把聘礼送到女方家，在订婚以后、婚礼以前；日子按「订婚定亲」看' },
   { words: ['求婚'], to: ['dinghun'], note: '古时求婚就是提亲，可以看「订婚定亲」的日子' },
   { words: ['开店', '开张', '开市', '开公司', '新店', '开铺', '开档', '新铺', '剪彩', '开机仪式', '开机', '做生意', '奶茶店', '咖啡店', '开咖啡店', '开餐厅', '开饭店', '挂招牌', '招牌', '试营业', '开幕'], to: ['kaiye'] },
   { words: ['开工作室'], to: ['kaiye'], note: '「{q}」按「开业开张」看' },
@@ -517,6 +519,7 @@ function search1(q0: string, now: Date): EventSearch {
   if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$|老了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
   // 第十轮 p05-5：两个人的事，另给合不合的入口
   if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, meet: true, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }, ...(r.more ?? [])] };
+  if (/过大礼|聘|彩礼|纳采/.test(q) && r.hits[0]?.id === 'dinghun') return { ...r, link: { href: '#/pro?new=marriage', label: '几件一起排：订婚、过大礼、安床、婚礼' } };
   // 第十一轮：读书考试的，另给书桌朝哪边（考驾照的不给）
   if (!r.link && r.hits[0]?.id === 'kaoshi' && /[高中]考|考[研公编证级试]|[国省月会]考|公务员|事业编|教资|四六级|雅思|托福|期末|[笔初复]试/.test(q)) return { ...r, link: WENCHANG };
   return r;

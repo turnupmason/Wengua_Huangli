@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { tidy } from './tidy';
+import { leftSay } from '../domain/countdown';
 import { leadOfJia, useRemote } from './common';
 import { jiaNames, kidMarks, leadBirth, useJia, type Jia } from '../services/jia';
 import type { EventId } from '../domain/almanacShared';
@@ -50,7 +51,7 @@ export function kidSay(name: string, birth: string, date: string, day: string): 
   const next = kidMarks(birth).find(([, d]) => d >= date);
   if (!next) return '';
   if (next[1] === date) return next[0] === '百日' ? `${day}是${name}的百日（出生第 100 天）。` : next[0] === '满月' ? `${day}${name}满月。` : `${day}是${name}的周岁生日。`;
-  return `${name}第 ${Math.round((Date.parse(date) - Date.parse(birth)) / DAY) + 1} 天，离${next[0]}还有 ${Math.round((Date.parse(next[1]) - Date.parse(date)) / DAY)} 天。`;
+  return `${name}第 ${Math.round((Date.parse(date) - Date.parse(birth)) / DAY) + 1} 天，${leftSay(next[0], Math.round((Date.parse(next[1]) - Date.parse(date)) / DAY))}。`;
 }
 export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();

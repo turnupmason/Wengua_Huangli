@@ -127,6 +127,10 @@ it('迎亲：日课单、合婚里填过的新娘属相和婚期直接带入；�
   localStorage.setItem('huangli.pro.v1', JSON.stringify([{ type: 'marriage', couple: { bride: '卯' }, choices: { jiaqu: { date: '2027-05-16' } } }]));
   expect(weddingKnown('2026-12-22')).toMatchObject({ zhi: '卯', date: '2027-05-16', from: '日课单' });
   expect(weddingKnown('2028-01-01').date).toBe('');
+  // 领证、婚礼各定一天：迎亲带婚礼那天，不带领证那天
+  localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: ['2027-01-08', '2027-05-16'] }));
+  localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ 'jiaqu|2027-01-08': { n: '领证' } }));
+  expect(weddingKnown('2026-12-22').date).toBe('2027-05-16');
   localStorage.setItem('huangli.pro.v1', '{"a":1}');
   expect(weddingKnown('2026-12-22').zhi).toBe('巳');
 });

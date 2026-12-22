@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { noHourDay, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { leadWhy } from '../domain/rank';
+import { joinLabel } from '../domain/products';
 import { openAccount } from './AccountFrame';
 import { AddToCalendar } from './AddToCalendar';
 import { useRemote, WEEK } from './common';
@@ -27,7 +28,7 @@ export function MyDaysFree() {
   return (
     <section className="pick-mine" aria-label="我只有这几天能办">
       <button type="button" className="pick-mine-go" aria-expanded={open} onClick={() => setOpen(!open)}>我只有这几天能办<span className="alm-member-tag">会员</span></button>
-      {open && <p className="alm-why-note">{tidy('把能办的几天圈出来，替你排出先后，写明每天几点合适、差在哪。')}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
+      {open && <p className="alm-why-note">{tidy('把能办的几天圈出来，替你排出先后，写明每天几点合适、差在哪。')}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel()}</button></p>}
     </section>
   );
 }

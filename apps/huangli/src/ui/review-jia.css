@@ -37,10 +37,17 @@
 /* 「就定这天」卡（2026-12-22）：和分享卡同一个样子，排在它前面 */
 .app .pick-this h3 { margin: 12px 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .pick-this > .alm-src { margin: 0; }
-.app .pick-this [aria-pressed='true'] { background: var(--mo); border-color: var(--mo); color: var(--xuan); }
+.app .pick-this [aria-pressed='true'] { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
 .app .pick-this .today-shared { margin: 8px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--ji); }
 .app .pick-this .today-shared:empty { display: none; }
+/* 定了日子以后改「我家」、等级变了（D-0039）：今日、提醒、选日子同一段 */
+.app .pick-change p { margin: 8px 0; padding: 10px 14px 0; border: 1px solid var(--rule); border-radius: 12px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.app .pick-change p.is-worse { border-color: var(--xiong); }
+.app .pick-change p > b { display: block; }
+.app .pick-change .pick-acts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.app .pick-change .pick-acts > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .app .today-page .today-picked { display: grid; justify-items: start; gap: 0; padding: 10px 16px 6px; line-height: 1.6; }
 .app .today-page .today-picked button { flex-wrap: wrap; justify-content: start; gap: 0 8px; margin: 0 0 0 -4px; min-height: 44px; text-align: start; line-height: 1.6; text-decoration: none; }
 .app .today-page .today-picked :is(b, small) { white-space: nowrap; }
 .app .today-page .today-picked small { color: var(--mo-2); font-weight: 400; }
+.app .today-page .today-picked .is-sang b { color: var(--mo); }
