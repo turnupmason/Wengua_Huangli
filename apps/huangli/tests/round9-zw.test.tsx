@@ -162,7 +162,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
   });
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发剃头'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
       expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {

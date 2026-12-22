@@ -234,11 +234,13 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   // 第九轮 S4（v11-T4，修4 顺带）：别的小事都不宜时，不单留一句「洗澡照常」
   return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常${o.okTail ?? ''}` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天${ok.length ? '' : '也'}不宜`) : ''].filter(Boolean).join('；') + tail;
 };
+/** D-0038 第五节：小事里没有一句「照常」时，先说还能照常做什么，不只剩一串「不宜」。 */
+const goOn = (s: string) => (/照常(?!看)/.test(s) ? s : `上班、平常出门照常；${s}`);
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
 const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
   const b = smallOff(tiers, o);
   if (!b.length) return far ? '平常干活、买卖照常，出远门最好改天' : '平常干活、出门、买卖照常';
-  return `${smallSay(tiers, o)}${far && smallBad(tiers).length < SMALL.length ? '；出远门最好改天' : ''}`;
+  return `${goOn(smallSay(tiers, o))}${far && smallBad(tiers).length < SMALL.length ? '；出远门最好改天' : ''}`;
 };
 /** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
 // fix16 A10（x12）：月忌、诸事不宜的日子宜栏同一句开头（原来 12/13「没有特别宜办的大事」、12/22「没有宜办的事」，分享三天都是前者）
@@ -300,14 +302,14 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // 2026-12-16：只有吉的进宜栏，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
   if (huang && fewYi(yi, ji)) {
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
-    return { text: `总的来说：${day}虽是黄道日，但没有特别宜办的大事${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；真有病照常看医生' : ''}` : ''}；${smallOff(tiers, o).length ? smallSay(tiers, o) : '平常干活、出门照常'}。`, good: false };
+    return { text: `总的来说：${day}虽是黄道日，但没有特别宜办的大事${bad.length ? `；${bad.join('、')}这些都忌${bad.some((x) => /看病|求医/.test(x)) ? '；真有病照常看医生' : ''}` : ''}；${smallOff(tiers, o).length ? `${goOn(smallSay(tiers, o))}` : '平常干活、出门照常'}。`, good: false };
   }
   // 分开「大事」和平常干活，给出路（第四轮 H-03：老人以为不能赶集、下地）
   // 第五轮 A-09：忌栏有「出行远行」时不说「出门照常」
   const far = ji.includes('出行远行');
   // D-0022 第 35 点（H-30）：宜栏空时说「没有特别宜办的大事」，不像通用栏漏了
   // 第二次回归新发现 3、4：理发、洗澡、看病、考试这天有凶的，不说「小事可以办」「平常干活、买卖照常」（和忌栏「小事也都不宜」、常看「考试 凶」打架）
-  if (huang) return smallOff(tiers, o).length ? { text: `总的来说：没有特别宜办的大事；${smallSay(tiers, o)}。`, good: false } : { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true };
+  if (huang) return smallOff(tiers, o).length ? { text: `总的来说：没有特别宜办的大事；${goOn(smallSay(tiers, o))}。`, good: false } : { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true };
   return { text: `总的来说：不太吉利，搬家、结婚、开业这类大事最好另挑日子；${dailySay(tiers, far, o)}。`, good: false };
 }
 
