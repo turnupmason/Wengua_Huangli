@@ -16,7 +16,7 @@
   .app .dj-tools a:active { background: var(--rule); }
 }
 /* 面包屑只有一级时就是「返回」 */
-.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md) var(--sn); }
+.app .dj-crumb a { min-width: 44px; color: var(--mo-2); text-decoration: none; font: 500 var(--fs-md)/44px var(--sn); } /* 行高写进 font：漏了就回到默认，字贴在 44px 的顶上，「›」显得掉下去 */
 .app .dj-crumb a:only-child::before { content: '‹ '; font-size: var(--fs-lg); }
 .app .dj-crumb a:not(:only-child) { text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .app .dj-crumb a:not(:only-child) { min-width: 0; padding-inline: 6px; margin-inline: -6px; } /* 走查 2026-12-20：两字的「典籍」被 44px 最小宽撑出一截空；点按区改用内边距 */
@@ -93,8 +93,9 @@
 .app .dj-zx tr.is-xiong em { background: var(--xiong-bg); border-color: transparent; }
 .app .dj-zx tr.is-ji em { background: var(--ji-bg); border-color: transparent; }
 .app .dj-related a { border-radius: 10px; }
-.app .dj-verse { font: 500 var(--fs-lg)/1.9 var(--hd); color: var(--mo); letter-spacing: 0.06em; }
+.app .dj-verse { font: 500 min(var(--fs-lg), 6.5vw)/1.9 var(--hd); color: var(--mo); letter-spacing: 0.06em; }
 .app .dj-verse span { display: block; }
+html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .app .dj-intro dd + dt { margin-top: 6px; }
 /* 做七：已过的灰掉；「第几天」不折行；「哪一次」宋体加粗 */
 .app .dj-table tr.is-past td { color: var(--mo-3); }
@@ -159,13 +160,13 @@
 .dj-guide li > a:first-child { margin-left: -0.5em; } /* 各篇都以「《」起头：同书名一样悬出半格，与下面的说明行左缘对齐 */
 .dj-guide small { display: block; margin-top: -2px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.05em; }
-.dj-field h2 small { font: var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-3); }
+.dj-field h2 small { font: var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); text-wrap: wrap; } /* 不跟标题一起「两行等长」，免得拆开「天｜将」「七｜政」 */
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
 .dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; } /* 走查 2026-12-20：auto-fill，只露一本时不被拉成整宽 */
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 .dj-books a:hover { border-color: var(--mo-3); }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
-.dj-books span:not(.alm-nw) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
+.dj-books span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
 .dj-deep > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font: 600 var(--fs-xl) var(--hd); color: var(--mo); }
 .dj-deep > summary small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
@@ -263,7 +264,7 @@
 .dj-hit { outline: 2px solid var(--jin); outline-offset: 4px; border-radius: 4px; }
 .dj-table { max-width: 100%; overflow: auto; margin: 0.8em 0; border: 1px solid var(--rule); border-radius: 10px; }
 .dj-table table { border-collapse: collapse; font: var(--fs-md)/1.6 var(--sn); min-width: 100%; }
-.dj-table th, .dj-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.dj-table th, .dj-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
 .dj-table th { position: sticky; top: 0; background: var(--card); font-weight: 600; white-space: nowrap; }
 .dj-table td { min-width: 3em; max-width: 28em; }
 .dj-table .dj-cell-src { display: block; font-size: var(--fs-sm); color: var(--mo-3, var(--mo-2)); }
@@ -355,7 +356,7 @@
 .dj-tool input[type="checkbox"], .dj-tool input[type="radio"] { width: auto; }
 .dj-tool .pro-check input { width: 20px; }
 .dj-by { font: var(--fs-sm) var(--sn); color: var(--jin); }
-.dj-books .dj-by { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
+.dj-books .dj-by { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; line-height: 1.6; } /* 作者、年代同一条基线：年代的行高 1.6，原来比作者低几像素 */
 .dj-intro { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 8px 12px; margin: 0; font: var(--fs-md)/1.75 var(--sn); }
 .dj-intro dt { color: var(--mo-3); font-size: var(--fs-sm); }
 .dj-intro dd { margin: 0; color: var(--mo); overflow-wrap: anywhere; }
@@ -399,7 +400,7 @@
 .dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
 .dj-about, .dj-res { display: grid; gap: 2px; margin: 10px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo-2); }
 .dj-res { color: var(--mo); }
-.dj-about span:not(.alm-nw), .dj-res span:not(.alm-nw) { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-about span:not(.alm-nw, .tw, .pq-r, .pq-l), .dj-res span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-src { display: block; margin-top: 8px; color: var(--mo-3); }
 .dj-more-rows { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--rule); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-more-blocks { display: block; margin: 16px auto 0; }

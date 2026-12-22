@@ -185,7 +185,7 @@ export default function DonggongTool() {
             {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, jianDir(j))}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>}
-        <Bad at={at('birth')}><label>当家人的生日（公历，选填）<Hint>生日只存在这台设备上；查询时只发出生年的干支，和朝向、年份。</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>{tidy('当家人的生日（公历，选填）')}<Hint>生日只存在这台设备上；查询时只发出生年的干支，和朝向、年份。</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />

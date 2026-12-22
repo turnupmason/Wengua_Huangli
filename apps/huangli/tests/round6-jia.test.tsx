@@ -72,7 +72,7 @@ describe('为谁办（E-32、B-40）', () => {
 describe('D51 孩子生日与会员权益', () => {
   it('免费选剃胎头，先填宝宝生日即可保存，权益区不把出生年计算当成会员专属', async () => {
     const { container } = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'titai' })} onRoute={() => {}} />);
-    fireEvent.click(screen.getByText(/点这里加孩子的生日/));
+    fireEvent.click(screen.getByText((_, el) => el?.className === 'alm-jia-must' && /点这里加孩子的生日/.test(el.textContent ?? '')));
     const birth = await screen.findByLabelText('宝宝的生日');
     expect(container.querySelector('.alm-jia input')).toBe(birth);
     expect(screen.getByText((_, el) => el?.tagName === 'P' && /大人的生日可以不填/.test(el.textContent ?? '')) /* 句尾不拆行的 span 把这句分成两段 */.compareDocumentPosition(birth) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -88,7 +88,7 @@ describe('D51 孩子生日与会员权益', () => {
   it('会员选满月酒，填预产期后展开更多资料，保留原家庭和新孩子', async () => {
     putSets([ajie]);
     const { container } = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route({ event: 'manyue' })} onRoute={() => {}} />);
-    fireEvent.click(await screen.findByText(/点这里加孩子的生日/));
+    fireEvent.click(await screen.findByText((_, el) => el?.className === 'alm-jia-must' && /点这里加孩子的生日/.test(el.textContent ?? '')));
     const birth = `${new Date().getFullYear() + 1}-01-15`;
     fireEvent.change(await screen.findByLabelText('宝宝的生日'), { target: { value: birth } });
     fireEvent.click(screen.getByText(/更多资料（孩子称呼/));

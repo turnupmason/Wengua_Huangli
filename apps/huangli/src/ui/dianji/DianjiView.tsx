@@ -651,7 +651,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
       </div>
       {/* 第九轮回归（ios17-8）：「结果里的词」并进同一个折叠，说明与出处挪到页底（ToolFoot），首屏露出第一个输入框 */}
       {it.read.length > 0 && <>
-        <h2 className="dj-tintro-h">{tidy(["结果里的词是什么意思（", it.read.length, " 个）"])}</h2>
+        <h2 className="dj-tintro-h">{tidy(["结果里的词（", it.read.length, " 个）"])}</h2>
         <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
       </>}
       </details>

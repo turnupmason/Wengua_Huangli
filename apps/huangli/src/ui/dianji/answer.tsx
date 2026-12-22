@@ -79,7 +79,7 @@ export function More({ title, children, open }: { title: string; children: React
 
 /** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
 export function phrases(t: string): ReactNode[] {
-  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{p}</span>);
+  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{tidy(p)}</span>);
 }
 
 /** 出处、仅作参考等小字。 */

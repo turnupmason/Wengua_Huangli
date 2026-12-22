@@ -156,7 +156,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
         <label className="alm-share-note">
           <span>{tidy('图上加一行字（选填）') /* 复审 g2-28：举例挪进输入框，标签不再拖一串 */}</span>
           {/* 第六轮 E-34：粘贴超长不再悄悄截掉——照收，超出时说清图上只印得下前 24 个字 */}
-          <input value={note} onChange={(e) => keepNote(e.target.value)} placeholder="如：某某家乔迁、店名电话" /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
+          <input value={note} onChange={(e) => keepNote(e.target.value)} placeholder="如：某某家乔迁" /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
           {note && <small role={note.length > NOTE_MAX ? 'alert' : undefined} className={note.length > NOTE_MAX ? 'is-over' : undefined}>{tidy(note.length > NOTE_MAX ? `超出 ${note.length - NOTE_MAX} 个字：图上只印得下 ${NOTE_MAX} 个字，请删短一些` : `还能写 ${NOTE_MAX - note.length} 个字`)}</small>}
         </label>
       )}

@@ -198,8 +198,6 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* ===== 设计复审 2026-12-20 第二轮（g4、g5 逐条） ===== */
 /* g5-10：结论表右栏一律 600 粗体，没有重点——主值改常规偏粗，真正的结论另有标签或大字 */
 .dj-ans-rows dd { font-weight: 500; }
-/* g5-17：手机上结论白话、「可以这样用」、要点说明把「指南｜针」「平｜安」拆开——只在标点处换行，一段放不下时才在段内折 */
-.dj-ans-say, .dj-todo li, .dj-ans-rows dd small, .dj-tt small { word-break: keep-all; overflow-wrap: anywhere; }
 /* g5-16：说明卡首句、要点句尾三字不拆（tidy）在电脑上让整行提前折、右边空一截：宽屏放开句尾，交给 text-wrap 防孤字 */
 @media (min-width: 681px) {
   .dj-tintro :is(.dj-tintro-use, li, dd) { text-wrap: pretty; }
@@ -232,7 +230,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-more2.dj-none small { margin-inline-start: auto; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 /* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
 .app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
-.app .dj-tool .dj-chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .dj-tool .dj-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
 .app .dj-tool .dj-chips button:disabled { opacity: .5; cursor: default; }
 .app .dj-tool .dj-chips > span { flex-basis: 100%; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 /* g5-25：手机卡片式做七表里日期链接是 44px 高的块，字只占 24px，和下面的农历空出约 22px：块缩回字高，点按区用透明的 ::after 补足 44px */
