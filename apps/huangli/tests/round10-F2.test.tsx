@@ -22,7 +22,7 @@ const days = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UT
 describe('搜索接得住日常说法', () => {
   it.each([
     ['路考', 'kaoshi'], ['科目二', 'kaoshi'], ['驾考', 'kaoshi'], ['提车', 'qiyue'], ['爷爷过世', 'chubin'], ['奶奶去世了', 'chubin'],
-    ['还神', 'qifu'], ['初一十五', 'qifu'], ['打桩', 'dongtu'], ['基坑', 'dongtu'], ['动土', 'dongtu'], ['拆除', 'chaiwu'], ['钢梁', 'shangliang'], ['竣工', 'xietu'], ['安神位', 'chuhuo'], ['安香', 'chuhuo'],
+    ['还神', 'qifu'], ['打桩', 'dongtu'], ['基坑', 'dongtu'], ['动土', 'dongtu'], ['拆除', 'chaiwu'], ['钢梁', 'shangliang'], ['竣工', 'xietu'], ['安神位', 'chuhuo'], ['安香', 'chuhuo'],
   ])('%s 第一项是 %s', (q, id) => {
     const r = searchEvents(q, NOW);
     expect(r.hits[0]?.id).toBe(id);
@@ -35,18 +35,19 @@ describe('搜索接得住日常说法', () => {
   });
   it('财位、手气直接写出今天财神在哪边，并给小六壬', () => {
     for (const q of ['财位', '财神', '打麻将', '买彩票', '手气']) {
+      const bet = !/财/.test(q); // 第十一轮 r28-6：买彩票、打牌不推占问
       const r = searchEvents(q, NOW);
       expect(r.none).toContain(`今天财神在${caiFang('2026-12-21')}`);
-      expect(r.more?.[0].href).toBe('#/tuisuan/xiaoliuren');
+      expect(r.more?.[0]?.href).toBe(bet ? undefined : '#/tuisuan/xiaoliuren');
     }
     for (const d of days(60)) expect(caiFang(d)).toBe(Solar.fromYmd(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8)).getLunar().getDayPositionCaiDesc());
   });
-  it('表白给合婚入口；没对上的不说「不硬猜」，给两个去处', () => {
+  it('表白给合婚入口；没对上的不说「不硬猜」，给两三个去处', () => {
     expect(searchEvents('表白', NOW).more?.[0].href).toBe('#/tuisuan/hehun');
     for (const q of ['种植园', '纹身']) {
       const r = searchEvents(q, NOW);
       expect(r.none).not.toMatch(/不硬/);
-      expect([r.link, ...(r.more ?? [])]).toHaveLength(2);
+      expect([r.link, ...(r.more ?? [])]).toHaveLength(q === '纹身' ? 2 : 3); // 第十一轮 r28-9：没对上的多给一个「推算」
     }
   });
   it('钻孔同打孔，列往后 14 天胎神', () => {

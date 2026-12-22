@@ -5,7 +5,7 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
-import { isCrisis } from '../domain/qiuzhu';
+import { helpKind } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -283,7 +283,7 @@ const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.defaul
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -313,33 +313,41 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   if (collapsed) return null;
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
-  const crisis = searching && isCrisis(q);
+  const kind = searching ? helpKind(q) : null;
+  const crisis = kind === 'life' || kind === 'harm'; // 看病、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
+  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   return (
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => {
+            // 第十一轮 r29-9：回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found) return;
+            e.preventDefault();
+            if (found.hits.length && !found.none) choose(found.hits[0].id);
+            else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
+          }} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {crisis ? <CrisisHelp kind={kind!} /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
-          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
+          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{found.none} <button type="button" className="dj-inline" onClick={() => {
             setQ('');
             requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
           }}>查看全部事项</button></p>}
-          {found.meet && <Suspense fallback={null}><MeetHours /></Suspense> /* 第十轮复测 p05-5 */}
+          {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {[found.link, ...(found.more ?? [])].map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
             {found.hits.map((h) => (
-              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id, q); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
-                {h.label}
+              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
+                {found.hits.length === 1 && !marked ? <>{tidy(`看${found.hits[0].label}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : h.label}
               </button>
             ))}
           </p>

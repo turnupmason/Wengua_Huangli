@@ -69,8 +69,8 @@ describe('E 区：分享', () => {
     expect(t).toMatch(/这天冲属猴、煞北/);
   });
   it('E-02：「平」是古书都说可以、因另有不利降下来的，印章下不写「古书说法不一」', () => {
-    expect(sealOf('平', true).sub).toBe('等级：平（古书都说可以，但另有不利）');
-    expect(sealOf('平').sub).toBe('等级：平（古书说法不一）');
+    expect(sealOf('平', true).sub).toBe('古书都说可以，但另有不利（平）');
+    expect(sealOf('平').sub).toBe('古书说法不一（平）');
   });
   it('E-15、E-33、E-34：今日分享宜栏空也写一句，带方位、节气名', () => {
     const leaf = { date: '2026-12-22', lunarLabel: '冬月初四', ganzhi: '甲寅', huangHei: '黄道', yi: [], ji: ['开市'], jianchu: '成', jieqi: '冬至', festival: '' } as never;

@@ -64,7 +64,7 @@ describe('Q 区别名只对到现有事项', () => {
   it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
     // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有
     const r = searchEvents('种植园');
-    expect(r.none).toMatch(/^没有找到「种植园」/) /* 第十轮 p04-4：不说「不硬猜」 */;
+    expect(r.none).toMatch(/^「种植园」还没有单独的一条/) /* 第十轮 p04-4：不说「不硬猜」；第十一轮 r28-9：不说冷话 */;
     expect(r.hits).toEqual([]);
     // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
     expect(searchEvents('表白').link?.href).toBe('#/today');

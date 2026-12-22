@@ -33,8 +33,9 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
       : `${t.yi.length ? (lead ? '' : '平常的一天，上班、出门照常。') : '上班、平常出门照常，大事先缓一缓。'}${next ? `下个吉利的日子是${md(next.d)}（${next.t.week}），宜${common(next.t.yi).slice(0, 2).join('、')}。` : ''}`;
     // 相连的两个时辰并成一段：「7–9、9–11」→「7–11」
     // 好时辰只留钟点：「好时辰：巳时（9–11 点，上午）、…」→「9–11 点、15–17 点」
-    const span = [...(t.hours ?? '').matchAll(/时（(\d+–\d+) ?点/g)].slice(0, 2).map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0]);
-    if (span.length === 2 && span[0][1] === span[1][0]) span.splice(0, 2, [span[0][0], span[1][1]]);
+    // 第十一轮 r27-6：和今日页一样全列（原来只取两个，少了下午那个大吉）
+    const span = [...(t.hours ?? '').matchAll(/时（(\d+–\d+) ?点/g)].map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0])
+      .reduce<number[][]>((out, x) => (out.at(-1)?.[1] === x[0] ? [...out.slice(0, -1), [out.at(-1)![0], x[1]]] : [...out, x]), []);
     return {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
       t: titleOf(t, leaf.festival),

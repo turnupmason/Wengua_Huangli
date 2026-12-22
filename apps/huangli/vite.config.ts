@@ -91,7 +91,11 @@ function almanacApi(mode: string): Plugin {
       // 分享落地 /s/<事>/<日期>、更新记录 /gengxin，同 worker/index.ts
       const own: Mw = async (req, res) => {
         const { appPage } = (await server.ssrLoadModule('/server/sharePage.ts')) as typeof import('./server/sharePage');
-        const p = appPage(new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost'))!;
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost');
+        const { cardAt } = (await server.ssrLoadModule('/server/shareCard.ts')) as typeof import('./server/shareCard');
+        const card = cardAt(url.pathname);
+        if (card) { res.setHeader('Content-Type', 'image/png'); res.end(Buffer.from(await card)); return; }
+        const p = appPage(url)!;
         res.statusCode = p.status;
         if (p.to) res.setHeader('Location', '/');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');

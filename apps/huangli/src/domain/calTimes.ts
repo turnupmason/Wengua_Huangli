@@ -1,0 +1,31 @@
+/** 加到日历那一条的好时辰（第十轮复测 p29-N3、p37-N3；第十一轮 r02-4）：选日子页和提醒页「定好的日子」同一处算。 */
+import { chosenZone, overseas, type EventId, type ZiliaoHour } from './almanacShared';
+import { byClock, clockSay, shareBase } from './calendarShare';
+import { endedHours } from './decisive';
+import type { IcsDay } from './ics';
+import { bestHours, hourLabel, jieTag } from './hourSay';
+
+export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set<string>, win?: string): Pick<IcsDay, 'hours' | 'at' | 'note'> {
+  if (!hours) return {};
+  const gone = endedHours(date, hours); // 看的是今天，已经过了的钟点不再推荐
+  const hs = byClock(bestHours(hours.filter((h) => !gone.has(h.zhi)), ban, win).hours);
+  if (!hs.length) return {};
+  // 第一个推荐时辰的钟点；跨交节、夜里的，和指定了别处时区的，仍放全天
+  const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(hs[0].zhi);
+  return {
+    hours: hs.map((h) => hourLabel(h)).join('、'),
+    // 第十一轮 r12-5：人在国外、改按北京时间挑的，日历里写明，不然会按当地钟点赴约
+    note: clockSay(date) || (chosenZone() && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
+    ...(i >= 3 && !jieTag(hs[0]) && !chosenZone() ? { at: [2 * i - 1, 2 * i + 1] as [number, number] } : {}),
+  };
+}
+
+/** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事和凶日的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）。链接不带生肖，点开按自己这台设备上的资料算。 */
+export function calDay(o: { ev: EventId | 'all'; name: string; date: string; tier?: string; zang?: boolean; hours?: ZiliaoHour[]; ban: Set<string>; win?: string }): IcsDay & { warn?: string } {
+  const bad = !!o.tier && /凶/.test(o.tier);
+  return {
+    title: `${o.name}${o.tier && !bad && !o.zang ? `（${o.tier}）` : ''}`, date: o.date, ...calTimes(o.date, o.hours, o.ban, o.win),
+    url: `${shareBase()}#/pick?e=${o.ev}&m=${o.date.slice(0, 7)}&d=${o.date}`,
+    ...(bad && !o.zang ? { warn: `留意：黄历上这天对「${o.name}」是${o.tier}，能改日子的另挑一天。` } : {}),
+  };
+}

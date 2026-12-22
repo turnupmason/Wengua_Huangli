@@ -39,7 +39,7 @@ describe('E-01～E-04 搜一件事', () => {
     const box = screen.getByRole('searchbox');
     fireEvent.change(box, { target: { value: '约会' } });
     await screen.findByLabelText('搜「约会」找到的事');
-    expect(screen.getAllByRole('status')[0].textContent).toMatch(/^找到 1 件，另有「今天宜不宜出门见人/); // 第十轮复测 p05-5：后面还有一块「几点合适」在取，另有一句「正在打开」
+    expect(screen.getAllByRole('status')[0].textContent).toMatch(/^可以看「今天宜不宜出门见人/); // 第十一轮 r04-10：「出行远行」按钮改成底下一条链接 // 第十轮复测 p05-5：后面还有一块「几点合适」在取，另有一句「正在打开」
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
     expect(searchEvents('搬家好日子').none).not.toMatch(/^没有找到/);
@@ -56,7 +56,7 @@ describe('E-01～E-04 搜一件事', () => {
       expect(searchEvents(q).none, q).toBeUndefined();
     }
     expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
-    expect(searchEvents('生BB').none).toMatch(/听医生安排/);
+    expect(searchEvents('生BB').none).toMatch(/听医生/); // 第十一轮 r13-11：话改短
     expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行
   });
   it('E-03c：只说「看日子」的，先说要选一件事，给常用几件', () => {
@@ -83,7 +83,7 @@ describe('E-01～E-04 搜一件事', () => {
     expect(searchEvents('七夕', NOW).link?.href).toBe('#/today?d=2027-08-08');
     expect(searchEvents('情人节', NOW).link?.href).toBe('#/today?d=2027-02-14');
     expect(searchEvents('520', new Date(2027, 4, 20, 9)).link?.href).toBe('#/today?d=2027-05-20'); // 当天就是
-    expect(searchEvents('520', NOW).hits[0].note).not.toMatch(/今天|今日/);
+    expect(searchEvents('520', NOW).none).not.toMatch(/今天|今日/);
   });
 });
 

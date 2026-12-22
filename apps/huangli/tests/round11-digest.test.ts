@@ -8,7 +8,7 @@ describe('每天一句（D-0038 第四节）', () => {
       expect(x.t.length, x.d).toBeGreaterThan(1);
       expect(x.s, x.d).not.toMatch(/大凶|凶日|逢「|这天|undefined|月破|破日/);
       expect(x.s, x.d).toMatch(/。$/);
-      if (x.h) expect(x.h, x.d).toMatch(/^\d+–\d+(、\d+–\d+)? 点$/);
+      if (x.h) expect(x.h, x.d).toMatch(/^\d+–\d+(、\d+–\d+)* 点$/);
     }
   });
   it('坏日子先说照常做什么，再给下一个吉利的日子', () => {

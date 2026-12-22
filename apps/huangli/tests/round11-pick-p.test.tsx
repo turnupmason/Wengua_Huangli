@@ -68,7 +68,7 @@ it('我只有这几天能办：给头尾两天就整段圈上；等级一次取�
   const judged = (answerMember({ kind: 'event', month: '2027-03', event: 'chuxing' } as never).body as AlmanacEventAnswer).days;
   const load = vi.fn(async (d: string) => answerMember({ kind: 'basis', date: d, event: 'chuxing' } as never).body as never);
   const addRange = vi.fn();
-  render(<MyDays days={days} on setOn={() => {}} clear={() => {}} remove={() => {}} pick={() => {}} loadKey="t" load={load} judge={async (ds) => judged.filter((d) => ds.includes(d.date))} addRange={addRange} min="2026-12-22" max="2099-12-31" hour={() => ({ t: '辰时', say: '辰时' })} opts={{}} doWhat="出行" out="" share={{ opts: {}, url: "" }} retryText={() => ""} />);
+  render(<MyDays ics={(j) => ({ title: "出行", date: j.date })} days={days} on setOn={() => {}} clear={() => {}} remove={() => {}} pick={() => {}} loadKey="t" load={load} judge={async (ds) => judged.filter((d) => ds.includes(d.date))} addRange={addRange} min="2026-12-22" max="2099-12-31" hour={() => ({ t: '辰时', say: '辰时' })} opts={{}} doWhat="出行" out="" share={{ opts: {}, url: "" }} retryText={() => ""} />);
   await waitFor(() => expect(load).toHaveBeenCalledTimes(6));
   expect(screen.getByText(/另外 14 天也看/)).toBeTruthy();
   const [a, b] = [screen.getByLabelText(/^从/), screen.getByLabelText(/^到/)];

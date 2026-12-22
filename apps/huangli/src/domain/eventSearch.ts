@@ -9,12 +9,16 @@ import { CALENDAR_ONLY, HIDDEN_TOOLS } from './flags';
 import { toJian } from './fanti';
 import { dayGz } from './ganzhi';
 import { searchNotes } from './dianji';
+import { isSang } from './plain';
+import { askSearch, WENCHANG } from './searchAsk';
 
 /**
  * 现代说法 → 古书里最接近的事；note 写在结果旁边，{q} 换成用户打的词（第四轮 Q-07：提示里的词要和输入一样）。
  * 没有 note 的是同一件事的别称（乔迁、入伙、入厝、移徙＝搬家入宅），直接给结果，不说「古书里没有」（第四轮 Q-19）。
  * 第四轮 Q-01～Q-18 补的说法：只对到现有事项，不新增事项。D-0021 第 29 条：百日宴、抓周指到满月酒（Q-20），车子开光指到提车（Q-21）。
  */
+/** 回家另避「归忌」：这两个字先说明白（第十一轮 r03-11、r08-8）。 */
+const GUI_SAY = '有几天老说法不宜回家（叫「归忌」），点到那天会告诉你';
 /** today：另给「今天宜不宜出门见人」出口（D-0023 第 23 点：约会、表白一类不硬对古书条目）。 */
 export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[] = [
   // 第九轮 T9（v11-B4）：只搜「注册」时两种说清，不出两张打架的说明
@@ -36,9 +40,9 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['刷墙', '刷漆', '刷油漆', '刷乳胶漆', '粉刷', '刷白'], to: ['nibi', 'zhuangxiu'], note: '「{q}」按「泥壁粉刷」看；整屋装修看「室内装修」' },
   // 第九轮 T9（k11-T4）：买戒指这类小东西
   { words: ['买戒指', '买钻戒', '买对戒', '买婚戒'], to: ['qiyue'], note: '「{q}」一般不用挑日子；真想挑一天，按「签约交易」看' },
-  // D-0023 第 23 点：约会、表白、相亲、见网友、520、七夕、纪念日古书没有专条，给今日（宜不宜出门见人）与出行两个出口；Q-31 结婚纪念日不带去挑婚期
-  { words: ['约会', '表白', '告白', '相亲', '见网友', '网友见面', '奔现', '520', '七夕', '情人节', '纪念日', '恋爱纪念日', '恋爱'], to: ['chuxing'], today: true, note: '古书里没有「{q}」的专条：想知道今天宜不宜出门见人，看今日的吉凶和冲不冲你；要出远门见面，看「出行远行」' },
-  { words: ['结婚纪念日', '结婚周年', '婚后纪念日'], to: ['chuxing'], today: true, note: '纪念日不用挑婚期，古书也没有专条：想知道今天宜不宜出门庆祝，看今日的吉凶和冲不冲你；出远门庆祝看「出行远行」' },
+  // D-0023 第 23 点：约会、表白、相亲、见网友、520、七夕、纪念日古书没有专条，给今日（宜不宜出门见人）；Q-31 结婚纪念日不带去挑婚期。第十一轮 r04-10：「出行远行」按钮多余，去掉
+  { words: ['约会', '表白', '告白', '相亲', '见网友', '网友见面', '奔现', '520', '七夕', '情人节', '纪念日', '恋爱纪念日', '恋爱'], to: [], today: true, note: '「{q}」两人方便最要紧。想挑个好钟点，看下面这几天。' },
+  { words: ['结婚纪念日', '结婚周年', '婚后纪念日'], to: [], today: true, note: '纪念日就是那一天，不用另挑；想挑个好钟点，看下面这几天。' },
   // D-0023 第 23 点：见家长对宴客开席与出行
   { words: ['见家长', '见公婆', '见岳父母', '见丈母娘'], to: ['yanke', 'chuxing'], note: '古书里没有「{q}」：请两家人吃饭按「宴客开席」看；出远门去对方家按「出行远行」看' },
   // 第六轮 Q-23：求职、找工作要的多是面试那天，和「面试」一样给两件
@@ -92,11 +96,16 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   // 第八轮 U12-6（x7-T5、u3-T4、z3-T5、k16-T4）：订票、订房不挑日子
   { words: ['订机票', '买机票', '订酒店', '订房', '订民宿', '订车', '租车', '抢票', '订票', '买票', '订火车票', '买火车票', '订高铁票', '订车票', '买车票'], to: ['chuxing'], note: '「{q}」不用挑日子；出发那天按「出行远行」看' },
   // 第五轮 Q-24：回家这一趟另要避开归忌；Q-08、Q-13：回乡、回国、回娘家
-  { words: ['回老家', '回家', '回乡', '回国', '回娘家', '回外家', '过年回家', '走亲戚', '返乡', '春运'], to: ['chuxing'], note: '古书里没有「{q}」，按「出行远行」看；回家这一趟还要避开「归忌」日（出行远行的日子里会提醒）' },
+  { words: ['回老家', '回家', '回乡', '回国', '回娘家', '回外家', '过年回家', '走亲戚', '返乡', '春运'], to: ['chuxing'], note: `「{q}」按「出行远行」看。${GUI_SAY}` },
   { words: ['回门', '归宁'], to: ['jiaqu', 'chuxing'], note: '「{q}」一般跟着婚期走（多在婚后第三天），看「婚嫁」定的日子；另挑日子回娘家按「出行远行」看' },
   { words: ['车子开光', '汽车开光', '新车开光', '车开光'], to: ['qiyue', 'chuxing'], note: '古书里没有「{q}」，和提车一起看：签单付款、过户按「签约交易」看；提车后要开远路的，另看「出行远行」；只给车子求平安的，看「祈福还愿」' },
   // 第六轮 Q-11、Q-17、Q-29：三轮车、电动车也是买车；交车同提车
-  { words: ['提车', '买车', '新车', '攞车', '上牌', '过户', '交车', '三轮车', '电动车', '电瓶车', '摩托车'], to: ['qiyue', 'chuxing'], note: '「{q}」看「签约交易」（签单付款、过户、提车那天）；提车后要开远路的，另看「出行远行」' },
+  // 第十一轮 r16-4、r16-5、r09-2：二手房、房子过户说房子的，不讲提车；换车牌、二手车说车的
+  { words: ['二手房', '二手房过户', '房子过户', '房产过户', '房屋过户', '房产证', '办房产证'], to: ['maifang', 'qiyue'], note: '「{q}」按「买房置产」看；只签合同的，看「签约交易」' },
+  { words: ['过户'], to: ['qiyue', 'maifang'], note: '车子过户看「签约交易」，房子过户看「买房置产」' },
+  { words: ['二手车', '买二手车', '换车', '车过户', '车子过户', '车辆过户'], to: ['qiyue'], note: '「{q}」按「签约交易」看：付款、过户、把车开回来那天都算' },
+  { words: ['换车牌', '车牌', '选车牌', '选号', '摇号', '车牌选号', '上车牌'], to: ['qiyue'], note: '选号、换牌照车管所排的日子办，不用挑；付款、提车那天看「签约交易」' },
+  { words: ['提车', '买车', '新车', '攞车', '上牌', '交车', '三轮车', '电动车', '电瓶车', '摩托车'], to: ['qiyue', 'chuxing'], note: '「{q}」看「签约交易」（签单付款、过户、提车那天）；提车后要开远路的，另看「出行远行」' },
   { words: ['签约', '交易'], to: ['qiyue'] },
   { words: ['签合同', '签合约', '合约', '合同', '租店面', '租店', '买卖', '成交', '立契', '签租约', '租铺', '租铺面', '租工作室', '落订', '合伙', '谈判', '贷款', '付定金', '交定金', '定金', '订金', '付订金', '租门面', '租门店', '买设备', '买电脑', '买手机', '买家电'], to: ['qiyue'], note: '「{q}」按「签约交易」看' },
   // fix16 E-03k：买小东西一般不挑日子
@@ -133,12 +142,16 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['装空调'], to: ['anji'], note: '装空调一般不用挑日子，想挑按「安装机器」看；家有孕妇、要在墙上打孔的，搜「打孔」看哪几天胎神不在卧室' },
   // fix16 E-03i：婚宴跟着婚期，另请客按宴客
   { words: ['婚宴', '喜宴', '喜酒', '办喜酒'], to: ['jiaqu', 'yanke'], note: '「{q}」跟着婚期走，日子按「婚嫁」看；另外请亲友吃饭按「宴客开席」看' },
-  { words: ['领证', '登记结婚', '结婚登记', '注册结婚'], to: ['jiaqu'], note: '领证是登记手续，古书没有专门的说法；想挑个好日子，可以参考「婚嫁」' },
+  { words: ['领证', '登记结婚', '结婚登记', '注册结婚'], to: ['jiaqu'], note: '领证只列工作日，参考婚嫁的日子；办婚礼的搜「婚礼」' },
+  // 第十一轮 r15-1
+  { words: ['二婚', '再婚', '复婚', '再嫁', '再娶', '续弦', '重新结婚'], to: ['jiaqu'], note: '「{q}」挑日子的办法一样，看两位的生肖；只去登记的，点进去再点「只是去领证」' },
   { words: ['结婚', '婚礼', '摆喜酒', '办婚礼', '迎娶', '过门', '上头', '斟茶', '敬茶', /* 第八轮 U12-4、7 */ '拜公婆', '拜见公婆', '改口', '送嫁妆', '抬嫁妆'], to: ['jiaqu'], note: '「{q}」的日子按「婚嫁」看' },
   // 第五轮 Q-07：婚房
   { words: ['婚房'], to: ['zhuangxiu', 'banjia', 'anchuang'], note: '古书里没有「婚房」：装修按「室内装修」看，搬进去按「搬家入宅」看，放新床按「安床」看' },
   { words: ['试婚纱', '订婚纱', '做礼服'], to: ['caiyi', 'jiaqu'], note: '古书里没有「{q}」：做衣服按「裁衣做衣」看，婚期按「婚嫁」看' },
-  { words: ['订婚', '提亲', '下聘', '过大礼', '文定', '送定', '过彩礼', '彩礼', '纳采'], to: ['dinghun'] },
+  { words: ['订婚', '提亲', '文定', '送定'], to: ['dinghun'] },
+  // 第十一轮 r11-8：说清过大礼是哪一步
+  { words: ['过大礼', '下聘', '过彩礼', '彩礼', '纳采', '送聘礼', '聘礼'], to: ['dinghun'], note: '「{q}」是男方把聘礼送到女方家，在订婚以后、婚礼以前；日子按「订婚定亲」看' },
   { words: ['求婚'], to: ['dinghun'], note: '古时求婚就是提亲，可以看「订婚定亲」的日子' },
   { words: ['开店', '开张', '开市', '开公司', '新店', '开铺', '开档', '新铺', '剪彩', '开机仪式', '开机', '做生意', '奶茶店', '咖啡店', '开咖啡店', '开餐厅', '开饭店', '挂招牌', '招牌', '试营业', '开幕'], to: ['kaiye'] },
   { words: ['开工作室'], to: ['kaiye'], note: '「{q}」按「开业开张」看' },
@@ -161,7 +174,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['看房', '看楼', '睇楼'], to: ['maifang'], note: '看房不用挑日子；签约、过户按「买房置产」看' },
   // 第五轮 Q-27：买铺、买车位也看买房置产，写一句
   { words: ['买铺', '买铺位', '商铺', '铺面', '买车位', '车位', '买店面'], to: ['maifang'], note: '买铺、买车位也按「买房置产」看' },
-  { words: ['看病', '看医生', '就医', '体检', '求医', '复查', '产检', /* 第九轮 T9（y3-B5） */ '孕检', '住院', '手术', '做手术', '开刀', '拔牙', '治病', '去医院', '医院', '看牙', '牙医', '补牙', '种牙', '植牙', '矫正牙齿', '箍牙', /* fix15 T11（w8） */ '洗牙', '打疫苗', '疫苗', '打针', '挂号', '输液', '打点滴', '睇医生', '看中医', '针灸', 'b超', '胃镜', '肠镜', '智齿', '抽血', '化验', '核磁'], to: ['qiuyi'], note: '看病、打针、手术的时间以医生、医院安排为准；按「看病」只作参考' },
+  { words: ['看病', '看医生', '就医', '体检', '求医', '复查', '产检', /* 第九轮 T9（y3-B5） */ '孕检', '住院', '手术', '做手术', '开刀', '拔牙', '治病', '去医院', '医院', '看牙', '牙医', '补牙', '种牙', '植牙', '矫正牙齿', '箍牙', /* fix15 T11（w8） */ '洗牙', '打疫苗', '疫苗', '打针', '挂号', '输液', '打点滴', '睇医生', '看中医', '针灸', 'b超', '胃镜', '肠镜', '智齿', '抽血', '化验', '核磁', /* 第十一轮 r10-9 */ '激光', '激光手术', '近视手术', '点痣', '祛斑', '微创'], to: ['qiuyi'], note: '看病、打针、手术的时间以医生、医院安排为准；按「看病」只作参考' },
   { words: ['请客', '聚餐', '宴请', '摆酒', '生日宴', '寿宴', '开席', '做生日', '做寿', /* fix16 E-03i */ '办酒席', '酒席', '摆酒席', '办酒', '摆桌'], to: ['yanke'] },
   // 第六轮 Q-16
   { words: ['拜年'], to: ['chuxing', 'yanke'], note: '拜年一般不用挑日子；出远门回乡看「出行远行」，请亲友吃饭看「宴客开席」' },
@@ -179,13 +192,12 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['打耳洞', '穿耳'], to: ['chuaner'] },
   { words: ['断奶'], to: ['duanru'] },
   { words: ['还愿', '许愿', '祈福', '寺庙', /* 第十轮 p20-5 */ '还神', '酬神', '谢神', '答谢神恩'], to: ['qifu'] },
-  { words: ['初一十五', '初一', '十五上香', '初一上香', '拜初一'], to: ['qifu'], note: '初一、十五上香、吃斋是定好的日子，不用挑；要提醒的，点进「祈福还愿」，月历上面可以把往后的初一、十五加到手机日历。专门去庙里许愿、还愿的日子，也在那里挑' },
   // fix16 E-04c、d：日常上香不用挑日子（同安太岁一句说清）
   { words: ['拜佛', '烧香', '上香', '拜庙', '进香'], to: ['qifu'], note: '日常「{q}」、初一十五上香照常，不用挑日子；专门挑日子去庙里许愿、还愿按「祈福还愿」看' },
   // 第六轮 Q-30
   // 第七轮 x20：点光明灯同安太岁，到庙里办
   // fix15 T11（m2）：补财库同安太岁、点光明灯，到庙里办
-  { words: ['安太岁', '拜太岁', '犯太岁', '冲太岁', '点光明灯', '光明灯', '补财库', '补库', '还库'], to: ['qifu'], note: '「{q}」一般到庙里办，照庙方的日子；自己挑日子按「祈福还愿」看' },
+  { words: ['点光明灯', '光明灯', '补财库', '补库', '还库'], to: ['qifu'], note: '「{q}」一般到庙里办，照庙方的日子；自己挑日子按「祈福还愿」看' },
   // fix15 T11（m2）：求签随时去，不挑日子
   { words: ['求签', '抽签', '解签', '求灵签'], to: ['qifu'], note: '「{q}」随时可以去，不用挑日子；专门挑日子去庙里许愿、还愿按「祈福还愿」看' },
   // 第五轮 Q-01：闽台、潮汕说的「拜拜」就是拜神
@@ -196,7 +208,6 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['做十六岁', '做16岁', '十六岁成年礼'], to: ['guanji'], note: '「{q}」是闽台的成年礼，按「冠笄成人礼」看' },
   // 第五轮 Q-23：只搜「开光」时也指给车子、挂件开光的人（「车子开光」这类长说法另有一条，见上）
   { words: ['开光'], to: ['kaiguang', 'qifu'], note: '给神像开光看「神像开光」；给车子、挂件、手串求平安看「祈福还愿」' },
-  { words: ['转运', '改运', '运势'], to: ['qifu'], note: '古书里没有「{q}」这件事，可以看「祈福还愿」' },
   { words: ['求财', '招财', '财运', '财神', '拜财神'], to: ['qifu', 'shoucai'], note: '古书里没有「{q}」这件事：拜财神按「祈福还愿」看；收钱进账按「收账纳财」看' },
   { words: ['上坟', '扫墓', '清明祭祖', '拜山', '烧纸', '上供'], to: ['saomu', 'jisi'] },
   { words: ['祭祖', '拜祖先', '拜神', '拜四角', '拜地基主', '地基主'], to: ['jisi'] },
@@ -237,6 +248,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['灵屋', '糊灵屋', '烧灵屋', '糊灵厝', '灵厝', '纸厝', '纸屋', '烧纸屋', '烧灵厝', '化灵屋', '烧厝'], to: ['hulingcuo', 'rulingcuo'], note: '纸扎灵屋焚化看「烧灵屋（糊灵厝）」；安放到位看「安灵屋（入灵厝）」' },
   { words: ['入灵厝', '安灵屋', '安灵厝', '入厝灵屋'], to: ['rulingcuo'] },
   { words: ['附葬', '附葬祖坟', '添葬', '合葬', '傍附而葬', '葬祖坟'], to: ['fuzang', 'anzang'], note: '葬在祖坟旁边（同一处坟地添葬）看「附葬祖坟」；另起新坟看「安葬」' },
+  { words: ['并骨', '合骨', '并葬', '合墓', '夫妻合葬', '并坟'], to: ['fuzang', 'shigu', 'anzang'], note: '「{q}」是把两位葬到一处：葬进已有的坟看「附葬祖坟」；要先起坟捡骨的，那天看「拾骨（启攒）」；另做新坟一起葬看「安葬」' },
   { words: ['修方', '修一方', '修一角', '局部修缮', '修房子一角', '修一面墙'], to: ['xiufang', 'zhuangxiu'], note: '只修房子某一方位看「修方」；屋里整体装修看「室内装修」' },
   { words: ['新床', '换床', '买床'], to: ['anchuang'] },
   // 第八轮 U12-7（u3-T4）
@@ -280,7 +292,7 @@ const NO_MATCH = ['分手', '纹身', '健身', '家长会',
 /** 民间俗忌，古书里没有、选日子不按它算的（第七轮 x18：搜不到时说清楚，不说「古书里没有对得上的事」）；文字与典籍检索的说明同一份。 */
 const FOLK: { words: string[]; to?: EventId[] }[] = [{ words: ['三娘煞'], to: ['jiaqu', 'dinghun'] }, { words: ['赤狗'] }];
 /** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
-const DOCTOR = ['剖腹产', '剖宫产', '剖腹', '备孕', '怀孕', '试管', '顺产', '生孩子', '生小孩', '坐月子', /* fix16 E-03e */ '生bb', '生宝宝', '生娃', '生仔'];
+const DOCTOR = ['备孕', '怀孕', '试管', '坐月子']; // 剖腹产、生孩子在 searchAsk.ts
 /** 胎神、孕妇一类（第六轮 Q-06）：不挑日子，指到「我家」勾家有孕妇、今日页看胎神。 */
 const TAI = ['胎神', '孕妇', '孕期', '打孔', '钉钉子', '钉钉', '打钉子', /* 第十轮 p14-7：打孔的几种说法 */ '钻孔', '钻墙', '钻洞', '打洞', '电钻', '挂钩', '挂画', '装窗帘杆', /* 第八轮 U12-12 */ '安胎', '养胎', '待产'];
 /** 「开＋店名」「X 开业」（第六轮 Q-03：开健身房、健身房开业、开工作室）。 */
@@ -330,7 +342,8 @@ const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520
 const PINYIN: Record<string, string> = { tiche: '提车', kaidian: '开店', jiehun: '结婚', hunli: '婚礼', qiaoqian: '乔迁', lvyou: '旅游', lifa: '理发', banjia: '搬家' };
 const EN: Record<string, EventId> = { wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou', /* 第八轮 U12-16 */ cafe: 'kaiye', coffee: 'kaiye', 'coffee shop': 'kaiye', shop: 'kaiye', store: 'kaiye', restaurant: 'kaiye' };
 
-export interface EventHit { id: EventId; label: string; note?: string }
+/** said：页面上照这个叫法写（「买车（按签约交易）」，第十一轮 r09-8）；婚嫁、丧事不带。 */
+export interface EventHit { id: EventId; label: string; note?: string; said?: string }
 // 112 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
 export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   jiaqu: ['办婚礼', '迎亲'],
@@ -465,7 +478,7 @@ const CAI = ['财位', '财神', '手气', '打麻将', '麻将', '打牌', '斗
 const LUCK = CALENDAR_ONLY ? { href: '#/today', label: '看今天的黄历' } : { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
 /**
  * 上架首版不放的推算（D-0038 第 12 条：小六壬、眼跳耳鸣、解梦）：搜索里指过去的链接都在这一处滤掉，名单由 hidden 给。
- * 滤掉后没有去处的，改指今日宜忌，说明也不再叫人「到推算里看」「看下面两处」。
+ * 滤掉后没有去处的，改指今日宜忌，说明也不再叫人「到推算里看」。
  */
 export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearch {
   const off = (l?: { href: string }) => !!l && hidden.some((id) => l.href.startsWith(`#/tuisuan/${id}`));
@@ -475,7 +488,7 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
     ...r,
     more: more?.length ? more : undefined,
     link: off(r.link) ? (r.hits.length ? undefined : { href: '#/today', label: '看今日宜忌' }) : r.link,
-    none: r.none?.replace('可以到推算里看', '想看今天好不好，看今日宜忌').replace('看下面两处', '看今日宜忌'),
+    none: r.none?.replace('可以到推算里看', '想看今天好不好，看今日宜忌'),
   };
 }
 /**
@@ -485,24 +498,36 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  */
 export const searchEvents = (q0: string, now = new Date(), hidden = HIDDEN_TOOLS): EventSearch => dropTools(search1(q0, now), hidden);
 function search1(q0: string, now: Date): EventSearch {
-  const r = search0(KIN_GONE.test(toJian(q0.trim())) ? '过世' : q0, now);
-  const q = toJian(q0.trim());
+  const q = toJian(q0.trim()).toLowerCase();
+  const gone = KIN_GONE.test(q);
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边
-  if (CAI.some((w) => q.includes(w)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
+  if ((CAI.some((w) => q.includes(w)) && !/生日|诞/.test(q)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
     const fang = caiFang(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+    const bet = BET.test(q); // 第十一轮 r28-6：买彩票、打牌不推占问
     return {
-      hits: r.hits.filter((h) => h.id === 'qifu' || h.id === 'shoucai'),
-      none: `今天财神在${fang}：出门、入座朝${fang}，是老辈人图个吉利的做法。`,
+      hits: bet ? [] : search0(q0, now).hits.filter((h) => h.id === 'qifu' || h.id === 'shoucai'),
+      none: `今天财神在${fang}：出门、入座朝${fang}，是老辈人图个吉利的做法。${bet ? '赢不赢跟它没关系，别多花钱。' : ''}`,
       link: { href: '#/today?to=fang', label: '看今天的方位' },
-      more: CALENDAR_ONLY ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
+      more: CALENDAR_ONLY || bet ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }
+  // 第十一轮：不是要办的事，是想知道什么（犯太岁、风水、吃斋、占卜……）
+  const asked = gone ? null : askSearch(q, now);
+  if (asked) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: true as const } : {}) };
+  const r = search0(gone ? '过世' : q0, now);
   // 第十轮 p19-1：家里有人过世，做七、百日另在推算里
   if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$|老了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
   // 第十轮 p05-5：两个人的事，另给合不合的入口
-  if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, meet: true, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }] };
+  if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, meet: true, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }, ...(r.more ?? [])] };
+  if (/过大礼|聘|彩礼|纳采/.test(q) && r.hits[0]?.id === 'dinghun') return { ...r, link: { href: '#/pro?new=marriage', label: '几件一起排：订婚、过大礼、安床、婚礼' } };
+  // 第十一轮：读书考试的，另给书桌朝哪边（考驾照的不给）
+  if (!r.link && r.hits[0]?.id === 'kaoshi' && /[高中]考|考[研公编证级试]|[国省月会]考|公务员|事业编|教资|四六级|雅思|托福|期末|[笔初复]试/.test(q)) return { ...r, link: WENCHANG };
   return r;
 }
+/** D-0023 第 23 点给今日、出行两个出口；第十一轮 r04-10 嫌按钮抢眼，改成底下一条链接 */
+const TRIP = { href: '#/pick?e=chuxing', label: '要出远门见面：看「出行远行」' };
+const BET = /手气|麻将|打牌|斗地主|彩票|刮刮乐|抽奖|中奖/;
+const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
 /** 「外婆没了」「爷爷走了」「外公老了」是说人过世（第十轮复测 p19-1）；「钱没了」「手机没了」不是。 */
 const KIN_GONE = /(爷|奶|外公|外婆|姥|爸|妈|父亲|母亲|公公|婆婆|叔|伯|姑|舅|姨|老伴|老人|长辈|太公|太婆|阿公|阿嬷|阿婆)[^，。]{0,2}(没了|走了|老了|不在了)$/;
 function search0(q0: string, now: Date): EventSearch {
@@ -514,13 +539,13 @@ function search0(q0: string, now: Date): EventSearch {
   // 第五轮 Q-25：备孕的人另指到求子、胎神
   // 第六轮 Q-18：备孕、怀孕不说「产期」
   if (DOCTOR.some((w) => q.includes(w)))
-    return { hits: [], none: /备孕|怀孕|试管/.test(q) ? `「${raw}」不挑日子：备孕、怀孕的时间听医生安排，古书不挑。想去庙里求子，看「求子」；家有孕妇的，在「我家」勾上「家有孕妇」，每天就能看胎神在哪。` : `「${raw}」不挑日子：生产、剖腹产、坐月子的时间听医生安排，古书也不挑产期。` };
+    return { hits: [], none: /备孕|怀孕|试管/.test(q) ? `「${raw}」不挑日子：备孕、怀孕的时间听医生安排，古书不挑。想去庙里求子，看「求子」；家有孕妇的，在「我家」勾上「家有孕妇」，每天就能看胎神在哪。` : `「${raw}」不用挑日子，听医生的，好好休息。` };
   // 第九轮 T9（v8-B3）：整词就是日常小事的（修车），不按一段去配「修车库」
   if (DAILY.includes(q)) return { hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (PAPERS.some((w) => q.includes(w))) return { hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${raw}」是办证件、跑手续，不用挑日子；想看去办的那天好不好，看今日宜忌。` };
   if (TAI.some((w) => q.includes(w))) return { hits: [], link: { href: '#/today', label: '看今日胎神在哪' }, none: `「${raw}」不用挑日子：家有孕妇的看今日页的「胎神」（「我家」勾上「家有孕妇」就有），每天写在哪个方位；打孔、钉钉子、搬动家具避开那里就行（旧时说法，没有医学依据，孕期身体上的事听医生的）。`, taishen: true };
   const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
-  const label = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
+  const label = labelOf;
   const folk = FOLK.find((f) => f.words.some((w) => q.includes(w)));
   if (folk) {
     const say = searchNotes(q)[0];
@@ -537,12 +562,12 @@ function search0(q0: string, now: Date): EventSearch {
   const covered = (x: string) => longer.some((o) => o.length > x.length && o.includes(x));
   // 「开＋店名」「X 开业」先给开业开张（事项名本身、已收的说法不另加说明）
   if (KAIYE_RE.test(q) && !shown.some((e) => e.label.includes(q)) && !ALIAS.some((a) => a.words.includes(q))) add({ id: 'kaiye', label: label('kaiye'), note: `「${raw}」按「开业开张」看` });
-  let social = false;
+  let social = '';
   for (const a of ALIAS) {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
-    social ||= !!a.today;
-    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined });
+    if (a.today) social ||= a.note!.replace('{q}', raw);
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: w } : {}) });
   }
   const direct = plainIndex.get(q);
   if (direct) {
@@ -551,7 +576,7 @@ function search0(q0: string, now: Date): EventSearch {
     hits.unshift(hit);
   }
   // 第六轮 Q-20：「回重庆」这类回＋地名
-  if (!hits.length && new RegExp(`^${WHEN}[回返]\\p{Script=Han}{1,4}$`, 'u').test(q)) add({ id: 'chuxing', label: label('chuxing'), note: `古书里没有「${raw}」，按「出行远行」看；回家这一趟还要避开「归忌」日（出行远行的日子里会提醒）` });
+  if (!hits.length && new RegExp(`^${WHEN}[回返]\\p{Script=Han}{1,4}$`, 'u').test(q)) add({ id: 'chuxing', label: label('chuxing'), note: `「${raw}」按「出行远行」看。${GUI_SAY}` });
   // fix16 E-03d、e：「去香港」「去日本」这类去＋地名
   if (!hits.length && new RegExp(`^${WHEN}去\\p{Script=Han}{1,4}$`, 'u').test(q) && !/去(世|逝)/.test(q)) add({ id: 'chuxing', label: label('chuxing'), note: `古书里没有「${raw}」，按「出行远行」看` });
   for (const e of shown) if (e.label.includes(q) || q.includes(e.label)) add({ id: e.id, label: e.label });
@@ -568,11 +593,12 @@ function search0(q0: string, now: Date): EventSearch {
   if (hits.length && HOUR_RE.test(q)) return { hits: hits.map((h, i) => ({ ...h, note: i ? undefined : `问几点的，点下面「看今天的好时辰」；要挑日子，看「${h.label}」` })), link: { href: '#/today', label: '看今天的好时辰' } };
   // fix16 E-04g：520、七夕、情人节链到那一天（今天就是的，链今天）
   const day = DAYS.find((d) => d.words.some((w) => q.includes(w)));
-  if (hits.length && social && day) {
+  if (social && day) {
     const d = day.next(now);
-    return { hits: hits.map((h) => ({ ...h, note: h.note?.replace('今天', '那天').replace('今日', '那天') })), link: { href: `#/today?d=${d}`, label: `${+d.slice(5, 7)}月${+d.slice(8)}日（${WEEK[new Date(`${d}T12:00:00`).getDay()]}）宜不宜出门见人（看那天吉凶和冲不冲你）` } };
+    return { hits, none: `「${raw}」就是那一天，不用另挑。`, link: { href: `#/today?d=${d}`, label: `${+d.slice(5, 7)}月${+d.slice(8)}日（${WEEK[new Date(`${d}T12:00:00`).getDay()]}）宜不宜出门见人（看那天吉凶和冲不冲你）` }, more: [TRIP] };
   }
-  if (hits.length) return social ? { hits, link: { href: '#/today', label: '今天宜不宜出门见人（看今日吉凶和冲不冲你）' } } : { hits };
+  if (social) return { hits, none: social, link: { href: '#/today', label: '今天宜不宜出门见人（看今日吉凶和冲不冲你）' }, more: [TRIP], meet: true };
+  if (hits.length) return { hits };
   // 第五轮 Q-06：给一个直接去今日宜忌的链接，不用自己找
   const today = { href: '#/today', label: '看今日宜忌' };
   // fix16 E-03c：只说「看日子」「挑日子」的，先说要选一件事，给常用几件
@@ -584,17 +610,19 @@ function search0(q0: string, now: Date): EventSearch {
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (SEASON.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」照节俗办：春联、福字一般在除夕（或腊月二十八、二十九）贴，不用另挑；想看那天的宜忌，看今日。` };
   if (OTHER_ARTS.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };
-  if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits, link: today, more: [LUCK], none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
+  if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits, link: today, ...(/票|股|基金|理财|币/.test(q) ? {} : { more: [LUCK] }) /* 第十一轮 r28-6：花钱碰运气的事不推占问 */, none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
   if (/^[\x20-\x7e]+$/.test(raw)) return { hits, none: `没有找到「${raw}」。目前只能用中文搜，比如结婚搜「结婚」「婚礼」，搬家搜「搬家」。` };
-  // 字面最接近的：和某个事项名或说法共有两个字以上的，取最多的前三件
+  // 字面最接近的：和某个事项名或说法有连着两个字相同的，取最多的前三件（第十一轮 r09-2：原来不管连不连着，「换车牌」对到「考试面试」）
   const score = new Map<EventId, number>();
-  const chars = [...new Set(q.replace(/(没了|走了|不在了|老了)$/, ''))]; // 「钱没了」「手机没了」不拿「没了」两个字去凑丧事（说人过世的上面已认出）
-  const bump = (id: EventId, text: string) => score.set(id, Math.max(score.get(id) ?? 0, chars.filter((c) => text.includes(c)).length));
+  const words = ((s) => [...new Set([...s].map((_, i) => s.slice(i, i + 2)).filter((x) => x.length > 1))])(q.replace(/(没了|走了|不在了|老了)$/, '')); // 「钱没了」「手机没了」不拿「没了」两个字去凑丧事（说人过世的上面已认出）
+  const bump = (id: EventId, text: string) => score.set(id, Math.max(score.get(id) ?? 0, words.filter((c) => text.includes(c)).length));
   for (const e of shown) bump(e.id, e.label);
   for (const a of ALIAS) for (const id of a.to) for (const w of a.words) bump(id, w);
-  const near = [...score].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ id, label: label(id) }));
+  if (/礼物|送礼/.test(q)) score.clear(); // 「生日礼物」不去凑宴客开席
+  const near = [...score].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ id, label: label(id) }));
   return near.length
     // fix16 E-03k：给了相近的几件就不以「没有找到」开头
     ? { hits: near, none: `「${raw}」可能是下面这几件，点开看看；都不是的话，也可以在下面分组里找。` }
-    : { hits, link: today, more: [LUCK], none: `没有找到「${raw}」。换个短一点的说法试试，如「搬家」「签约」「看病」；只是想知道今天顺不顺，看下面两处。` };
+    // 第十一轮 r28-9、r40-13：不说冷话，给几个能去的地方
+    : { hits, link: today, more: [LUCK, { href: '#/tuisuan', label: '起名、合婚、书桌方位这些，到推算里挑' }], none: `「${raw}」还没有单独的一条，换个说法也许就有。想知道今天顺不顺，看下面几处。` };
 }

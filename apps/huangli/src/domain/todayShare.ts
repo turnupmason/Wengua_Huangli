@@ -114,10 +114,9 @@ export const jieAfterSpan = (jh: ZiliaoHour) => `${jieClock(jh)!.at}–${/–(\d
 /** 「巳时（9:10–11 点，上午，交节以后）」：今日页首屏与分享同一句（D-0037 追加：时辰在前、带时段词）。 */
 export const jieAfterLabel = (jh: ZiliaoHour) => `${jh.zhi}时（${jieAfterSpan(jh)}，${hourTag(jh.zhi)}，交节以后）`;
 /** 分享的好时辰一行（长写法），和今日页首屏同一组。 */
-export function todayHoursShare(hours: ZiliaoHour[] | undefined, noFar = false, h?: number): string | undefined {
-  const { past, ahead, jh, still } = todayHoursAhead(hours ?? [], h);
-  const line = jh ? `好时辰：${jieAfterLabel(jh)}` : todayHoursLine(ahead, noFar);
-  return line ? (still ? line.replace(/^[^：]*：/, still) : line) : past.length ? '今天的好时辰都已过' : undefined;
+export function todayHoursShare(hours: ZiliaoHour[] | undefined, noFar = false): string | undefined {
+  const { ahead, jh } = todayHoursAhead(hours ?? []);
+  return jh ? `好时辰：${jieAfterLabel(jh)}` : todayHoursLine(ahead, noFar);
 }
 /** noFar：这天不宜出远门（常看出行合看是凶，今日页「出远门」一行同一判断）——fix16 A12、A13：不再教「出远门挑某时」，说出远门改天。 */
 export function todayHoursLine(hours?: ZiliaoHour[], noFar = false): string | undefined {
@@ -204,7 +203,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     jiesu: more.jiesu?.replace(/[。；，\s]+$/, '').replace(/^[^：。]{1,4}：/, '') ?? '', // 日期一行已写节日名，不再「节俗：冬至：」
     jieTime: more.jiaojie?.split('：')[0] ?? '',
     // 宜里有搬家、开业这类的，写明上面的钟点只管平常办事（p30-N3）
-    hours: ((h) => (h && /时（/.test(h) && top.some((x) => /^(搬家|婚嫁|开业)/.test(x)) ? `${h}；${HOURS_OTHER.replace('，点那件事看', '，另看')}` : h))(todayHoursShare(hours, more.noFar, isToday ? more.clock?.h : undefined)), // 第九轮回归（x17-B1、x6-R1）：和首屏同一句（已过的不先写、交节后能用的写出）
+    hours: ((h) => (h && /时（/.test(h) && top.some((x) => /^(搬家|婚嫁|开业)/.test(x)) ? `${h}；${HOURS_OTHER.replace('，点那件事看', '，另看')}` : h))(todayHoursShare(hours, more.noFar)), // 第十一轮 r01-11、r38-5：发出去的多半晚些才看，固定写全天的好时辰（原来跟着钟点变，晚上写「都已过」）；交节后能用的照写
     // fix16 A18（x18）：页面冲煞栏写的是这天天克地冲的那几个生年（乙丑、癸丑都是正冲），分享同一份，不只写冲的那一个干支
     chongsha: leaf.chong ? `冲${leaf.chong}（${zhengOf(leaf.ganzhi).join('、') || leaf.chongGanzhi}正冲），煞${leaf.sha}` : '',
     // 胎神只留占方一句，句末带句号（第四轮 E-31、E-32：「家里没有孕妇不用管」多余又少句号）

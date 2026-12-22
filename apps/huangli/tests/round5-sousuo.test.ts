@@ -8,14 +8,14 @@ describe('D-0021 第 29 条：搜索', () => {
   // D-0023 第 23 点取代：不硬对古书条目，给今日与出行两个出口
   it('Q-04 表白、约会不硬对古书条目', () => {
     for (const q of ['表白', '约会']) {
-      expect(ids(q)).toEqual(['chuxing']);
-      expect(searchEvents(q).hits[0].note).toMatch(/的专条/);
+      expect(ids(q)).toEqual([]); // 第十一轮 r04-10：出行改成链接
+      expect(searchEvents(q).meet).toBe(true);
     }
   });
   it('Q-05 剖腹产、备孕不择日，听医生安排', () => {
     for (const q of ['剖腹产', '备孕', '剖宫产']) {
       expect(ids(q)).toEqual([]);
-      expect(searchEvents(q).none).toMatch(/听医生安排/);
+      expect(searchEvents(q).none).toMatch(/医生/); // 第十一轮 r13-2：话改短
     }
   });
   it('Q-20 百日宴（1.28.0 起有入口）、抓周指到满月酒；Q-21 车子开光指到提车', () => {
@@ -65,7 +65,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
-      expect(r.none, q).toMatch(/^没有找到|老黄历里没有写|^今天财神在/) /* 第十轮 p04-4、p39-7 */;
+      expect(r.none, q).toMatch(/还没有单独的一条|老黄历里没有写|^今天财神在/) /* 第十轮 p04-4、p39-7 */;
       expect(r.link?.href, q).toMatch(/^#\/today(\?to=fang)?$/); // 问财位的直达方位卡（第十轮回归 p04）
     }
     expect(ids('实习')).toEqual(['shangren']);

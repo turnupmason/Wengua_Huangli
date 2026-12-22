@@ -32,7 +32,7 @@ import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
-import { FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
+import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -584,7 +584,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         <summary><h2>要办什么事？</h2><small>{askOpen ? '收起' : '' /* 复审 g1-8：没展开时只留 ›，不写「点开选」 */}</small></summary>
         {/* 白事也能看（第四轮 H-03 k23、H-05）；「更多」里也有搜索框（H-05：搜索只在选日子页） */}
         <p>{tidy('选一件事，看这个月哪几天合适、为什么。')}</p>{/* 复审 g1-21：白事各在哪一类，分类按钮和搜索已能找到，这里不再列 */}
-        <EventPicker value={null} onPick={(e) => onPick(e, date)} search />
+        {/* 第十一轮 r06-4：从搜索选完一件事，停在页顶的结论和月历，不落到今天那张「大凶」卡；翻到别的日子来选的，照旧带那天。r14-8：搜「领证」的直接按领证看 */}
+        <EventPicker value={null} onPick={(e, q, w) => { keepSaid(e, q, w); onPick(e, date === clock.day ? '' : date); }} search />
         {!wide && <FoldEnd /> /* 复审 g1-18：电脑上标题旁已有「收起」，不再在底部放第二个 */}
       </details>
   );
