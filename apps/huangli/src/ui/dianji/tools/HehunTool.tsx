@@ -238,7 +238,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填；出生时刻不清楚可以留空。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算；查婚期的好日子时，把两人的生肖发给服务器，点了「用我家的生日」的，另带你家两人的出生年干支和房子朝向。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" lead="两人的出生日期都要填；出生时刻不清楚可以留空。" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算，不发给服务器。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
@@ -307,7 +307,7 @@ export default function HehunTool() {
           ].filter((x): x is [ReactNode, ReactNode] => !!x);
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
-            ran.md === ran.fd && `男方、女方填的出生日期一样（${ran.md}），请看看是不是填错了；确实同一天生的，结果照常。`,
+            ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,
             // 第七轮 C6：立春当天出生的提醒，和「我家」同一句
             ...([['男方', ran.md, ran.mt], ['女方', ran.fd, ran.ft]] as const).map(([w, d, t]) => isLichunDay(d) && !t && LICHUN_NOTE(w)),
             (ran.mt >= '23:00' || ran.ft >= '23:00') && '23 点以后出生的（夜里的子时），日子按当天、时辰按子时看；也有老先生算作第二天。',

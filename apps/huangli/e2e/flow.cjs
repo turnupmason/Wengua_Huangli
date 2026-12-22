@@ -158,7 +158,7 @@ async function freeFlow(page, name) {
     assert(!(await page.$('.alm-toast-inline')), `${name}: 没点「保存」前不重算`);
     await page.click('.alm-jia-ok');
     await page.waitForSelector('.alm-toast-inline');
-    assert((await page.textContent('.alm-toast-inline')).includes('已按你家重新算好'), `${name}: 保存后选事区下写一句「已算好」`);
+    assert((await page.textContent('.alm-toast-inline')).includes('已按我家重新算好'), `${name}: 保存后选事区下写一句「已算好」`);
     await page.waitForSelector('.alm-state', { timeout: 3000 }).then(() => console.log('ok -', name, ': 查询中提示出现（会员确认前不弹开通页）')).catch(() => console.log('note -', name, ': 查询中提示未捕捉到（太快）'));
     await page.waitForSelector('.alm-list li');
     // 底部条只在日历和候选列表都滚出屏幕时出现（第二轮试用：别压住日历）

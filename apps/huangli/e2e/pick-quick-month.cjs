@@ -25,6 +25,26 @@ async function test(b, width, fan) {
     assert.ok(await grid.locator('button').evaluateAll(all => all.every(e =>
       e.clientWidth >= 28 && e.clientHeight >= 44 && e.scrollWidth <= e.clientWidth + 1)));
     if (b.browserType().name() === 'chromium' && process.env.HUANGLI_QA_SHOTS) await p.screenshot({ path: process.env.HUANGLI_QA_SHOTS + '/' + b.browserType().name() + width + '.png', fullPage: true });
+    // Tab 只停一天。移动焦点不能误选或改写专题。
+    const tabDay = grid.locator('[data-day][tabindex="0"]');
+    const focusedDay = () => p.evaluate(() => document.activeElement.dataset.day);
+    assert.equal(await tabDay.count(), 1);
+    await grid.locator('.boot-next').press('Tab');
+    assert.equal(await focusedDay(), '2028-01-01');
+    await p.keyboard.press('ArrowDown');
+    assert.equal(await focusedDay(), '2028-01-08');
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await focusedDay(), '2028-01-07');
+    assert.equal(await tabDay.getAttribute('data-day'), '2028-01-07');
+    assert.ok(await tabDay.evaluate(b => b.clientHeight >= 52 && Number.parseFloat(getComputedStyle(b).outlineOffset) >= 0));
+    assert.equal(new URL(p.url()).hash, path);
+    await grid.locator('[data-day="2028-01-31"]').press('ArrowRight');
+    assert.equal(await focusedDay(), '2028-02-01');
+    assert.equal(await field.inputValue(), '');
+    assert.doesNotMatch(p.url(), /[?&]d=/);
+    await p.keyboard.press('ArrowUp');
+    assert.equal(await focusedDay(), '2028-01-25');
+    assert.equal(await tabDay.count(), 1);
     await grid.locator('.boot-next').press('Enter');
     assert.equal(await grid.locator('[data-day]').count(), 29);
     assert.match(p.url(), /m=2028-02/);
@@ -37,7 +57,11 @@ async function test(b, width, fan) {
     await field.fill('1901-02-19');
     assert(await grid.locator('.boot-prev').isDisabled());
     assert(await grid.locator('[data-day="1901-02-18"]').isDisabled());
+    await tabDay.press('ArrowLeft');
+    assert.equal(await focusedDay(), '1901-02-19');
     await field.fill('2099-12-31');
+    await tabDay.press('ArrowRight');
+    assert.equal(await focusedDay(), '2099-12-31');
     assert(await grid.locator('.boot-next').isDisabled());
     await field.fill('');
     assert.equal(new URL(p.url()).hash, path);
@@ -45,9 +69,20 @@ async function test(b, width, fan) {
     assert.equal(await p.evaluate(() => history.length), count);
     const selected = new URL(p.url()).hash;
     if (fan) assert.match(selected, /e=banjia/);
+    if (width === 375) await p.keyboard.press('ArrowRight');
     release();
     await p.locator('.alm-cell[data-date="2028-01-15"][aria-pressed=true]').waitFor();
     assert.equal(await grid.count(), 0);
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-date')), width === 375 ? '2028-01-16' : '2028-01-15');
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-date')), width === 375 ? '2028-01-17' : '2028-01-16');
+    assert.equal(new URL(p.url()).hash, selected);
+    if (!fan) {
+      const hint = p.locator('.alm-calnote .alm-nw').filter({ hasText: '看宜忌' });
+      assert.equal(await hint.count(), 1);
+      assert.equal(await hint.evaluate(el => el.getClientRects().length), 1);
+      if (width === 375) assert((await p.locator('.pick-layout-m button').boundingBox()).height >= 44);
+    }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
     console.log(b.browserType().name(), width, selected, '超大字、闰日、边界、跨月、键盘及接管通过');

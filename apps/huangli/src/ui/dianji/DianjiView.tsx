@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy } from '../tidy';
+import { tidy, squeeze } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, DAILY_TOOLS, RETRY_TOOLS, TRIAL_TOOLS, toolRetry, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
@@ -43,7 +43,7 @@ export const TOOLS = [
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '按老辈的合婚法看两人合不合，哪几个月宜结婚', books: ['《八字合婚》', '《剋择讲义》'] },
   { id: 'jiemeng', group: 'zhan', label: '解梦', text: '写下做的梦，看古代梦书和现代解梦书怎么说', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] },
   { id: 'riqi', group: 'ri', label: '古书论日', text: '选一天，看老黄历说这天好不好、宜做什么', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
-  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '看某天和你家朝向、家人生肖合不合，几点办好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '看某天和我家朝向、家人生肖合不合，几点办好', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '选一年，看属相、老通书说的年景和过年老风俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '看大门朝向下，哪边不宜开门放水、水从哪来好', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
   { id: 'zuoqi', group: 'ri', label: '做七排期', text: '填过世的日子，排出做七、百日、周年各是哪天', books: ['《中华择吉》'] },
@@ -179,7 +179,7 @@ function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
           </li>
         ))}
       </ul>
-      {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余 <span className="dj-rest-wide">{rest}</span><span className="dj-rest-narrow">{books.length - 1}</span> 部</button>}
+      {books.length > 1 && !all && <button type="button" className={`pro-back dj-more-books${rest > 0 ? '' : ' is-narrow-only'}`} onClick={() => (setAll(true), keepOpened(id, true))}>展开其余<span className="dj-rest-wide">{`\u00a0${rest}\u00a0`}</span><span className="dj-rest-narrow">{`\u00a0${books.length - 1}\u00a0`}</span>部</button> /* 审图 2026-12-21：按钮是弹性排版，数字两边的普通空格被吃掉成「展开其余17部」 */}
     </>
   );
 }
@@ -232,7 +232,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         {idx && <p className="dj-note">{tidy(bookCount(idx))}</p>}
       </header>
       <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>」。</span>
+        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>{squeeze('」。')}</span>
       </p>
       {!idx && <IndexWait ctx={ctx} />}
       {idx && idx.fields.length > 1 && (
@@ -338,7 +338,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
-  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(t.replace(/）\s+/g, '）'))}</a></li>)}</ol>;
+  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(headShow(t).replace(/）\s+/g, '）'))}</a></li>)}</ol>;
   return (
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
@@ -378,7 +378,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
               {b.docs.map((x, i) => (
                 <li key={x.path}>
                   <a href={docHref(b.id, x.path)} aria-current={x.path === d ? 'page' : undefined}>
-                    {x.title.replace(/）\s+/g, '）') /* 走查 2026-12-20：全角括号自带空隙，后面不再空格 */}
+                    {squeeze(x.title.replace(/）\s+/g, '）')) /* 走查 2026-12-20：全角括号自带空隙，后面不再空格 */}
                     {locked && <small className={`dj-tag${i === 0 ? ' is-free' : ''}`}>{tidy(i === 0 ? '免费试读' : '会员')}</small>}
                   </a>
                   {i === 0 && b.toc.length > 0 && sections(x.path)}

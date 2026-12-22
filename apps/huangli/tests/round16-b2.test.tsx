@@ -15,6 +15,7 @@ import { PickView, type PickRoute } from '../src/ui/PickView';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { whole } from './whole';
+import { byText } from './textMatch';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../src', p), 'utf8');
 const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => (eventMonth(d.slice(0, 7), ev, couple, zhu).days as AlmanacJudgedData[]).find((x) => x.date === d)!;
@@ -166,7 +167,7 @@ describe('B2-08 免费预告', () => {
     expect(pickSource).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
   });
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {
-    expect(pickSource).toContain("(zhu.who?.join('、') ?? '你家大人')");
+    expect(pickSource).toContain("(zhu.who?.join('、') ?? '我家大人')");
   });
   it('d（y4）：考试、理发这类只看去办的人，免费也不单独一行说冲到家里别人', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('const freeFam = FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam;');
@@ -215,7 +216,7 @@ describe('B2-05、B2-06c、B2-10 落地页', () => {
   });
   it('d（y1）：去掉签名的链接不说成「旧版」', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=%E6%AC%A1%E5%90%89', {});
-    expect(await screen.findByText(/这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截）/)).toBeTruthy();
+    expect(await screen.findByText(byText(/这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截）/))).toBeTruthy();
   });
   it('B2-10（x6）：v= 空值也出分享卡，说分享内容未通过核对', async () => {
     open('#/pick?e=titou&m=2026-12&d=2026-12-12&v=&s=abc', {});

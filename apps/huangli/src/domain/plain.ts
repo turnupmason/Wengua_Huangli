@@ -889,7 +889,7 @@ export function tierOneLine(j: Parameters<typeof tierTrace>[0], opts: Parameters
 /** jiaWord：「和你家很合」里的「你家」，为孩子办时是孩子的称呼（第四轮 F-82）。 */
 export const tierWhy = (j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}) => tierTrace(j, opts).text;
 export function tierTrace(j: { level: string; zonghe?: AlmanacZonghe; ji?: string[] }, opts: { single?: boolean; grave?: boolean; owners?: Record<string, string>; jiaWord?: string } = {}): { text: string; exact: boolean; base: string; steps: string[]; final: string } {
-  const jw = opts.jiaWord ?? '你家';
+  const jw = opts.jiaWord ?? '我家';
   const z = j.zonghe;
   if (!z) return { text: '', exact: false, base: '', steps: [], final: '' };
   const [y, n] = [z.yes.length, z.no.length];

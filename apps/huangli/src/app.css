@@ -329,7 +329,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 今日页第二批（第二轮试用 F）：桌面两栏、时辰一句话、看依据、分享 */
-.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); /* 第九轮收尾：单列也限宽，免得「要办什么事？」里横滑的分类把整列撑宽、手机整页横滚 */ gap: 16px; align-content: start; min-width: 0; }
+.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; } /* 续十六：单列网格默认 auto 列宽会被横滑的分组行撑到 950px（手机上点开「要办什么事？」整页变宽） */
 @media (min-width: 1000px) {
   .today-page { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .today-hero { grid-column: 1 / -1; }
@@ -887,6 +887,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
 .alm-legend .alm-legend-tiers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .alm-legend .alm-legend-tiers > span { flex-direction: column; justify-content: flex-end; gap: 4px; text-align: center; }
 .alm-legend-tiers em { min-height: 1.5rem; display: inline-grid; place-items: center; }
+/* 320 宽一格只放得下四五个字：「凶」一行，「（日期变灰）」小一号另起一行，不拆成「凶（日／期变／灰）」 */
+.alm-legend-tiers .alm-legend-two { display: grid; justify-items: center; line-height: 1.25; }
+.alm-legend-tiers .alm-legend-two small { font-size: .8em; white-space: nowrap; letter-spacing: -0.04em; }
 /* 日历标假日：胶囊排成一行左右滑（和典籍分类、今日「常看的」一样），不再占三行 */
 @media (max-width: 680px) {
   .app .alm-hol-btns { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: calc(100% + 32px); margin: 0 -16px; padding: 2px 32px 2px 16px; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); }
@@ -895,7 +898,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(44px, 2.2em);
@@ -907,7 +910,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
 }
 /* ---------- 第九轮 修7 U1（F41 B，D-0035）：大、特大、超大字号的手机今日首屏收紧，宜第一行回到底栏以上 ---------- */
 @media (max-width: 680px) {

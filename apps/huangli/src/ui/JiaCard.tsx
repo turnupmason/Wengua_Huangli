@@ -9,7 +9,7 @@
  */
 import { tidy } from './tidy';
 import { backIntoView } from './motion';
-import { createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { hint } from './common';
 import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放一个文件
 import { shiftDay } from '../services/pickArgs';
@@ -74,8 +74,8 @@ function JiaIO({ editing }: { editing: boolean }) {
       <p className="alm-jia-small">{tidy(["「我家」不会随账号同步。换手机前请导出备份，文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ", MAX_SETS, " 套。"])}</p>
       {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
-      <label className="alm-jia-small">
-        导入我家资料
+      <label className="alm-jia-add file-pick">{/* 审图 2026-12-21：原生文件框在电脑、iPad 上露出英文「Choose File」，改成中文按钮，框藏起来（键盘仍能点） */}
+        导入我家资料（选备份文件）
         <input type="file" aria-label="导入我家资料" disabled={editing} accept=".json,application/json" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = '';
           if (!f) return;
           try { doImport(await f.text()); }
@@ -729,7 +729,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
       {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
       <summary onClick={() => setFormMounted(true)}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
-        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
+        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我家' && jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (
           <span className="alm-jia-must">有改动还没保存：点开保存或放弃</span>
         ) : adding ? (
@@ -1000,7 +1000,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         )}
         <div className="alm-jia-save alm-jia-bar">
           <button type="button" className="alm-jia-ok" disabled={missing.length > 0 || wrong.length > 0 || (!dirty && !memoryOnly)} onClick={commit}>保存</button>
-          <span>{missing.length ? `还差：${missing.join('、')}` : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : adding ? '还没填：填好点「保存」，才会加上这一套' : !store.sets[store.cur] ? '还没填：填好点「保存」' : memoryOnly ? '未存入本机，可重新保存或导出备份' : '已保存'}</span>
+          <span>{missing.length ? <>还差：{missing.map((m, i) => { const k = String(m).search(/（[^（]*）$/); return <Fragment key={i}>{i ? '、' : ''}{k > 0 ? <>{String(m).slice(0, k)}<span className="alm-jia-paren">{String(m).slice(k)}</span></> : m}</Fragment>; })}</> /* 审图 2026-12-21：括号里的说明在大字、窄屏吸底条里藏起来（只藏样子，读屏照读），条子不再占三分之一屏 */ : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : adding ? '还没填：填好点「保存」，才会加上这一套' : !store.sets[store.cur] ? '还没填：填好点「保存」' : memoryOnly ? '未存入本机，可重新保存或导出备份' : '已保存'}</span>
           {adding && <button type="button" className="alm-jia-clear" onClick={stopAdd}>不加了</button>}
           {/* 2026-12-14（交互自查）：卡片展开后很长，顶上的标题是唯一收起处；这里给「放弃修改」「收起」，整行跟着屏幕走 */}
           {!adding && dirty && !!store.sets[store.cur] && <button type="button" className="alm-jia-clear" onClick={() => { setDraft(jia); setWho(whoOf(jia)); }}>放弃修改</button>}
@@ -1014,7 +1014,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         <label>
           <span>{tidy('这份资料叫什么（选填）') /* 复审 g2-67：不再括号套引号、不说抽象的「一套」；不填时的默认名保存后页头、切换钮上看得到 */}</span>
           {/* 第五轮 B-46：店铺、公司也是常见的一套；B-08：放宽到 12 个字，到上限说一声 */}
-          <input aria-label="这份资料叫什么" value={draft.name ?? ''} maxLength={12} placeholder="如：我们家、爸妈家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+          <input aria-label="这份资料叫什么" value={draft.name ?? ''} maxLength={12} placeholder="如：爸妈家、姐姐家、公司" onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
           <MaxNote v={draft.name} n={12} />
         </label>
         {/* 第九轮 D7（x17-B2）：人在海外新加一套，问一句这一套的人在国内还是这边办事（原来默认按手机所在地，替国内爸妈看的出行算成当地钟点） */}
@@ -1028,11 +1028,11 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         <div className="alm-jia-save">
           {/* 第四轮 B-18、B-52：没保存时也看得到，存满时说一声 */}
           {store.sets.length < MAX_SETS ? (
-            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>{tidy('＋ 再加一套（帮爸妈、子女、朋友、客户看）')}</button>
+            <button type="button" className="alm-jia-add" disabled={!store.sets[store.cur] || dirty || adding} onClick={startAdd}>＋ 再加一套</button>
           ) : (
             <span className="alm-jia-small">最多存 {MAX_SETS} 套；要再加，先删去不用的一套。</span>
           )}
-          {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty) && <span className="alm-jia-small">先保存这一套，才能再加一套。</span>}
+          {store.sets.length < MAX_SETS && !adding && (!store.sets[store.cur] || dirty ? <span className="alm-jia-small">先保存这一套，才能再加一套。</span> : <span className="alm-jia-small">{tidy('可以帮爸妈、子女、朋友、客户各存一套。') /* 复审 g2-61（创始人 2026-12-21）：按钮只写「再加一套」，说明挪到小字 */}</span>)}
           {!!store.sets[store.cur] && !adding &&
             (askDel ? (
               <span role="alert">

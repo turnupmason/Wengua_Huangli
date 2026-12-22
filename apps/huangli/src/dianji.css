@@ -185,6 +185,8 @@
 .dj-files > summary::after { content: '展开'; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-files[open] > summary::after { content: '收起'; }
 .dj-files > ol, .dj-files > .dj-sections { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; max-height: 460px; overflow: auto; }
+/* 审图 2026-12-21：小滚动框底部最后一项被切半截，像坏了；底部渐隐，表示还能往下滚（滚到底时留出渐隐的高度，最后一项读得清） */
+@media (min-width: 681px) { .dj-files > ol, .dj-files > .dj-sections { padding-bottom: 28px; -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); } }
 .dj-files li { font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); text-decoration: none; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
@@ -287,7 +289,7 @@
   border: 1px solid var(--mo-3); border-radius: 10px; font: var(--fs-md) var(--sn);
 }
 .dj-find, .dj-row-read select { margin: 10px 0; width: 100%; }
-.dj-toc .dj-find { position: sticky; top: 0; }
+.dj-toc .dj-find { position: sticky; top: 0; z-index: 1; padding-bottom: 6px; background: var(--xuan); } /* 审图 2026-12-21：目录滚到搜索框底下时字透出来叠在一起 */
 .dj-toc-sheet .dj-find { position: sticky; top: 64px; }
 .dj-reader > h2 { scroll-margin-top: calc(76px + var(--app-safe-top)); }
 .dj-row-read dl { display: grid; grid-template-columns: minmax(3em, 1fr) 2fr; gap: 8px; margin: 0; }
@@ -555,7 +557,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 
 /* 只固定正文表格的短行名，长行名折行，留出右侧数据的位置。 */
 @media screen {
-  .dj-md .dj-table { max-height: 58vh; scroll-padding-top: 2.5em; }
+  .dj-md .dj-table { scroll-padding-top: 2.5em; } /* 审图 2026-12-21：去掉 58vh 限高——表格在框里上下滚、末行被框底切掉半行，看不出还能滚；长表本来就只先列几行（「展开全部 N 行」） */
   .dj-md .dj-table table { border-collapse: separate; border-spacing: 0; }
   .dj-md .dj-table th { z-index: 2; }
   .app .dj-md .dj-table.is-short1 :is(td, th):first-child {

@@ -15,6 +15,7 @@ import { NOTE_MAX, sealOf, shareImageContent } from '../src/domain/shareImage';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { SharePreview, ShareButtons } from '../src/ui/ShareButtons';
 import { whole } from './whole';
+import { byText } from './textMatch';
 
 const MONTHS = new Map<string, AlmanacJudgedData[]>();
 const day = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu) => {
@@ -254,7 +255,7 @@ describe('落地页（E 区）', () => {
   });
   it('E-16、E-19：链接里的孩子没有生日，不说「和会员看到的一样」；说明按孩子的生肖', async () => {
     open('#/pick?e=manyue&m=2026-12&d=2026-12-30&v=%E6%AC%A1%E5%90%89&v0=%E4%B8%8A%E5%90%89&w=%E5%8D%88&s=abc', { event: 'manyue', date: '2026-12-30', who: '午' });
-    expect(await screen.findByText(/这是分享的人按孩子（属马）的生肖算的，差了一些：不看孩子的生肖时是「上吉」/)).toBeTruthy();
+    expect(await screen.findByText(byText(/这是分享的人按孩子（属马）的生肖算的，差了一些：不看孩子的生肖时是「上吉」/))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
   });
   it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {

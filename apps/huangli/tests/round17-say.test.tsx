@@ -148,8 +148,8 @@ describe('第 25 条：「我家」每套各记在国内还是海外', () => {
       act(() => btn.click());
       await waitFor(() => expect(r.container.textContent).toContain('已按「爸妈家」的北京时间排时辰。'));
       expect(whereCn()).toBe(true);
-      act(() => [...r.container.querySelectorAll('button')].find((b) => b.textContent === '我们家')!.click());
-      await waitFor(() => expect(r.container.textContent).toContain('已按「我们家」的当地钟点排时辰。'));
+      act(() => [...r.container.querySelectorAll('button')].find((b) => b.textContent === '我家')!.click());
+      await waitFor(() => expect(r.container.textContent).toContain('已按「我家」的当地钟点排时辰。'));
       expect(whereCn()).toBe(false);
       r.unmount();
     } finally {

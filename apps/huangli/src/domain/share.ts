@@ -194,7 +194,7 @@ function goodKinds(xs: string[], jw: string, o: { single?: boolean; owners?: Rec
 export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean } = {}): string {
   const z = j.zonghe;
   if (!z) return '';
-  const jw = o.jiaWord ?? '你家';
+  const jw = o.jiaWord ?? '我家';
   // 第九轮回归（k11-B3、k14-B1）：分享拿掉了天嗣（noTianSi），升降仍按原来的一步步算（不然升了一等却只剩「所以差一些」），只是天嗣那半句不说
   const j0 = TIANSI_ORIG.get(j) ?? j;
   const t = tierTrace(j0, { ...o, jiaWord: jw });

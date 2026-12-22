@@ -4,29 +4,34 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const source = readFileSync('dist/pick-intent.js', 'utf8');
 function visit(prefetch, connection = {}) {
-  const tasks = new Map(), handlers = {}, requests = [];
+  const tasks = new Map(), handlers = {}, requests = [], lookups = [];
+  const serviceWorker = { getRegistration(path) { lookups.push(path); return Promise.resolve(undefined); } };
   const link = { isConnected: true, hash: '#/pick', closest: () => link, contains: () => false };
   const document = {
     head: { appendChild: tag => requests.push(tag) },
     addEventListener: (name, cb) => { handlers[name] = cb; },
     createElement: () => ({
       relList: { supports: name => name === 'preload' || (name === 'prefetch' && prefetch) },
-      setAttribute() {}, remove() {},
+      setAttribute(key, value) { this[key] = value; }, remove() {},
     }),
   };
   runInNewContext(source, {
-    document, navigator: { connection }, URLSearchParams, window: { addEventListener() {} },
+    document, navigator: { connection, serviceWorker }, URLSearchParams, window: { addEventListener() {} },
     setTimeout(fn, ms) { tasks.set(ms, fn); return ms; },
     clearTimeout(id) { tasks.delete(id); },
   });
   const fire = type => handlers[type]({ target: link, type, pointerType: 'mouse', button: 0 });
   const tick = ms => { const fn = tasks.get(ms); tasks.delete(ms); fn?.(); };
-  return { fire, tick, requests };
+  return { fire, tick, requests, lookups };
 }
 for (const prefetch of [false, true]) {
   for (const mode of ['leave', 'press', 'retry', 'slow', 'save', 'normal']) {
-    const { fire, tick, requests } = visit(prefetch, { saveData: mode === 'save', effectiveType: mode === 'slow' ? '3g' : '4g' });
+    const { fire, tick, requests, lookups } = visit(prefetch, { saveData: mode === 'save', effectiveType: mode === 'slow' ? '3g' : '4g' });
     fire('pointerover');
+    if (mode === 'slow' || mode === 'save') {
+      assert.deepEqual(lookups, ['/huangli/app/']);
+      assert.equal(requests.length, 0);
+    }
     if (mode === 'leave') fire('pointerout');
     tick(80);
     if (['leave', 'slow', 'save'].includes(mode)) {
@@ -39,6 +44,10 @@ for (const prefetch of [false, true]) {
     const react = requests[0];
     assert.match(react.href, /\/react-[\w-]+\.js$/);
     assert.equal(react.rel, prefetch ? 'prefetch' : 'preload');
+    if (!prefetch) {
+      assert.equal(react.fetchpriority, 'high');
+      assert(requests.slice(1).every(file => file.fetchpriority === 'low'));
+    }
     if (mode === 'press') {
       fire('pointerdown');
       assert.equal(requests.length, 5);

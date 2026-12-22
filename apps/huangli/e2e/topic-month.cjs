@@ -34,7 +34,11 @@ async function run(browser, mode) {
   const fallback = ['missing','bad','slow'].includes(mode);
   assert.equal(summary()[1], Number(fallback), mode + ' 月历接口次数');
   if (mode !== 'retry') assert.equal(summary()[0],1,mode + ' 静态月历次数');
-  assert.equal(calls.filter(x=>x.includes('/daily/')).length,0);
+  // 专题指定日若在发布快照内，可提前读取当日精简宜忌。禁止误取整份日签或其他日期。
+  const daily = calls.filter(x=>x.includes('/daily/'));
+  const range = /var range = '([^']+)'\.split/.exec(html)?.[1].split(',');
+  const leaf = range?.length === 3 && day >= range[0] && day <= range[1];
+  assert.deepEqual(daily, leaf ? [new URL('daily/' + range[2] + '/leaf-' + day + '.json', base).pathname] : []);
   if (mode === 'normal') {
     assert.equal(calls.filter(x=>x.includes('/PickView-')).length,1);
     assert(calls.findIndex(x=>x.includes('/month-')) < calls.findIndex(x=>x.endsWith('/api/entitlement')));

@@ -118,7 +118,7 @@ function dayHint(mode: string): Plugin {
     async transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
       const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
-        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY).replace('__BOOT_RULES__', RULESET_TAG);
       const fallback = await transformWithEsbuild(wait, 'pick-wait.js', { minify: true, target: 'es2020' });
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
@@ -139,11 +139,32 @@ function dayHint(mode: string): Plugin {
               link.crossOrigin = 'anonymous';
               // 可重试的页面分包交给各自的加载器处理，不能误报整个应用启动失败。
               link.dataset.pageHint = '1';
+              // 日期和家庭资料的附加模块仍并行准备，避免与 React、入口和月历争抢首批带宽。
+              if (path === '#/pick' && file.indexOf('/PickView-') < 0 && file.indexOf('/AlmanacLeaf-') < 0) {
+                link.fetchPriority = 'low';
+              }
               link.href = file;
               document.head.appendChild(link);
             }
             // 先发出月历请求，读取家庭资料的同步操作可能等待浏览器存储进程。
-            files.forEach(preload);
+            // 普通月历在低带宽下先让 React 和主程序下载，日签正文不阻塞日期格。
+            // React 命中缓存时立即并行，若预载事件没有到达，也不让正文无限等待。
+            var net = navigator.connection;
+            var slow = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
+              (net.downlink > 0 && net.downlink <= 2.5));
+            var react = slow && path === '#/pick' && !params.get('d') &&
+              document.querySelector('link[rel="modulepreload"][href*="/react-"]');
+            files.forEach(function (file) {
+              if (!react || file.indexOf('/AlmanacLeaf-') < 0) return preload(file);
+              var source = location.hash;
+              var timer = setTimeout(start, 1150);
+              function start() {
+                clearTimeout(timer);
+                react.removeEventListener('load', start);
+                if (location.hash === source && !window.__bootMiss && navigator.onLine !== false) preload(file);
+              }
+              react.addEventListener('load', start);
+            });
             if (path === '#/pick') {
               try {
                 if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
@@ -153,11 +174,13 @@ function dayHint(mode: string): Plugin {
             }
           } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
         })();`;
-      return {
-        html: html.replace(/<meta name="viewport"[^>]*>/, '$&\n    <script>' + pageHint + '</script>'),
-        tags: [{ tag: 'script', injectTo: 'body', children: fallback.code }, { tag: 'script', injectTo: 'head', children: `
+      // 首个数据包内保留分包提示，构建后按实际输出补全文件清单。
+      const hint = await transformWithEsbuild(pageHint, 'page-hint.js', { minify: true, target: 'es2020' });
+      const compactHint = hint.code.replace(/"(__[A-Z_]+__)"/g, "'$1'");
+      const calendarHint = `
         (function () {
           try {
+            window.__huangliBootNames = '__BOOT_NAMES__';
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             var path = location.hash.split('?')[0];
             // 普通月历、专题和指定日期共用同一份公开日期格。
@@ -194,16 +217,18 @@ function dayHint(mode: string): Plugin {
                   monthHint.data.then(function (x) { monthHint.value = x; });
                 }
               }
-              // 普通月历一定会显示默认日。只提前取已确定的设备当天，不猜有办事地、家庭或查询参数的日期。
-              // 与正式日签共用同一个请求。低优先级让入口和月历先走，失败仍由正常读取流程恢复。
-              if (!q.toString() && !localStorage.getItem('huangli.days.v2') &&
+              // 仅普通月历的设备当天，或链接中明确、与目标月一致且有静态日签的日期。
+              // 未选日的专题等正式选中后再取。低优先级让入口和月历先走，失败由正常读取流程恢复。
+              var datedLeaf = date && range.length === 3 && date >= range[0] && date <= range[1] &&
+                /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && date.slice(0,7) === m && new Date(date).toISOString().slice(0,10) === date;
+              if ((!q.toString() || datedLeaf) && !localStorage.getItem('huangli.days.v2') &&
                   !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
                   !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
                 var today = new Date();
-                var day = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+                var day = datedLeaf ? date : [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
                 if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
                   var leafUrl = '${api}/api/almanac/day?d=' + day + '&rules=${encodeURIComponent(RULESET_TAG)}';
-                  // 普通月历优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
+                  // 优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
                   var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
                   var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
                   var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
@@ -233,8 +258,23 @@ function dayHint(mode: string): Plugin {
             window.__huangliDay = entry;
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
-        })();` }],
-      };
+        })();`;
+      // 保留首包错误监听和紧随 viewport 的分包提示。将余下的启动代码放在一起，
+      // 减少 WebKit 跨页时反复暂停 HTML 解析。重试与快速选日仍等占位 DOM 就绪才安装。
+      const settings = html.match(/<script data-boot-settings>([\s\S]*?)<\/script>/);
+      const status = html.match(/<script data-boot-status>([\s\S]*?)<\/script>/);
+      if (!settings || !status) throw Error('缺少首屏设置或重试脚本');
+      const boot = `<script>${settings[1]}
+        ${calendarHint}
+        window.__huangliBootUI = function () {
+          ${status[1]}
+          ${fallback.code}
+        };
+      </script>`;
+      return html
+        .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
+        .replace(settings[0], () => boot)
+        .replace(status[0], '<script>window.__huangliBootUI(); delete window.__huangliBootUI;</script>');
     },
   };
 }
@@ -273,11 +313,15 @@ const bootStyles: Plugin = {
       const modules = html.match(/<(?:script type="module"[^>]+src="[^"]*assets\/index-[^"]+\.js"><\/script>|link rel="modulepreload"[^>]+href="[^"]*assets\/react-[^"]+\.js">)/g);
       if (modules && html.includes('<meta charset="UTF-8" />')) {
         for (const tag of modules) html = html.replace(tag, '');
-        // 响应头与 HTML 使用相同的优先级。模块下载可早于 body，先记下分段传输时发生的错误。
-        const early = '<script>function earlyBoot(e){var t=e.target;if(t.tagName==="SCRIPT"||t.rel==="modulepreload"&&!t.dataset.pageHint)window.__bootMiss=1}addEventListener("error",earlyBoot,true)</script>';
-        // HTML 保留入口在前，支持响应头的浏览器可优先发现 React。
-        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high">'));
-        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + early + '\n    ' + priority.join('\n    '));
+        // 直接让解析器发现模块，不在它们前面插入同步脚本。断在首包时由元素自己记录失败，
+        // 即使后面的提示代码尚未到达，也能在重试按钮挂载后立即反馈。
+        const priority = modules.map(tag => tag.replace('>', ' fetchpriority="high" onerror="window.__bootMiss=1">'));
+        html = html.replace('<meta charset="UTF-8" />', '$&\n    ' + priority.join('\n    '));
+        // 无响应头预载的浏览器也能和脚本同时下载主样式。实际样式表仍在骨架之后应用。
+        if (style && html.includes('window.__huangliBootUI')) {
+          const preload = style.replace('rel="stylesheet"', 'rel="preload" as="style"');
+          html = html.replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    ' + preload);
+        }
       }
       if (!style) return html;
       return html.replace(style, '').replace('</body>', style.replace('>', ' data-boot-css>') + '\n  </body>');
@@ -314,15 +358,25 @@ const swAssets: Plugin = {
       if (file) visit(file);
       return [...initial];
     }
+    // 动态页面的静态依赖也可能自带样式（例如今日用到的我家资料）。
+    // 仅在离线清单展开 CSS，入口的 modulepreload 仍然只接受脚本。
+    function withStyles(modules: string[]) {
+      const files = new Set(modules);
+      for (const file of modules) {
+        const item = bundle[file];
+        if (item?.type === 'chunk') item.viteMetadata?.importedCss.forEach(css => files.add(css));
+      }
+      return [...files];
+    }
     const today = modulesFor('TodayView');
     const pick = modulesFor('PickView');
     // 安装完就能重开两个入口，尤其是首次直达选日、没等到空闲预存就关页的情况。
     // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
     // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
-    for (const file of today) if (!core.includes(file)) core.push(file);
+    for (const file of withStyles(today)) if (!core.includes(file)) core.push(file);
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
-    const pickOnly = [...pick, ...detail].filter(file => !core.includes(file));
+    const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => './' + f));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
@@ -356,8 +410,8 @@ export default defineConfig(({ mode }) => ({
     },
     rollupOptions: { output: {
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
-    // 官网合并几个小于 1.3 KB 的零散模块。保留今日、选日、搜索和农历库的按需边界。
-    ...(mode === 'site' ? { experimentalMinChunkSize: 1300 } : {}),
+    // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
+    ...(mode === 'site' ? { experimentalMinChunkSize: 3000 } : {}),
   } } },
   test: {
     globals: true,

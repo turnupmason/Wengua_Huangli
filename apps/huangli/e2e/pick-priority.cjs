@@ -20,6 +20,7 @@ async function check(b, dated) {
     await p.waitForFunction(() => document.readyState !== 'loading' && document.querySelector('.boot-main'));
     const hint = p.locator('link[data-page-hint][href*="DayDetail-"]');
     assert.equal(await hint.count(), dated ? 1 : 0);
+    if (dated) assert.equal(await hint.evaluate(el => el.fetchPriority), 'low');
     await p.locator('link[data-page-hint]').first().evaluate(el => el.dispatchEvent(new Event('error')));
     assert.equal(await p.locator('.boot-main p[role=status] button').count(), 0);
     if (dated) {
@@ -35,6 +36,10 @@ async function check(b, dated) {
     if (!dated) {
       const sdk = /\/assets\/dist-[^/]+\.js$/;
       await p.waitForLoadState('load');
+      // 访客权益由挂载后的 effect 请求，WebKit 的 load 有时会先到。
+      if (!requests.some(path => path.endsWith('/entitlement'))) {
+        await p.waitForRequest(r => new URL(r.url()).pathname.endsWith('/entitlement'), { timeout: 5000 });
+      }
       assert(requests.some(x => x.endsWith('/entitlement')));
       assert(!requests.some(x => sdk.test(x)));
       const other = await ctx.newPage();

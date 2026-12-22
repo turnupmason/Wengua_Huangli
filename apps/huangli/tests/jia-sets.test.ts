@@ -20,7 +20,7 @@ describe('多套资料（B-11）', () => {
     const old = { birth: '1990-06-15', time: '08:30', nvBirth: '1980-09-10', shan: '卯', places: [{ name: '奶茶店', shan: '酉' }], kids: [{ name: 'BB', birth: '2026-11-20' }] };
     localStorage.setItem('huangli.jia.v1', JSON.stringify(old));
     const s = loadStore();
-    expect(s).toEqual({ cur: 0, sets: [{ ...old, name: '我们家' }] });
+    expect(s).toEqual({ cur: 0, sets: [{ ...old, name: '我家' }] });
     expect(JSON.parse(localStorage.getItem('huangli.jia.v1')!)).toEqual(old);
   });
   it('没有资料就是空的；新版有就读新版', () => {
@@ -38,11 +38,11 @@ describe('多套资料（B-11）', () => {
   });
   it('加、切换、改名、删，最多 5 套（D-0022 第 24 点）', () => {
     let s = putJia({ cur: 0, sets: [] }, { birth: '1990-06-15' });
-    expect(s.sets[0].name).toBe('我们家');
+    expect(s.sets[0].name).toBe('我家');
     s = addSet(s);
     expect(s.cur).toBe(1);
     s = putJia(s, { ...s.sets[1], name: ' 爸妈家 ', birth: '1960-03-03' });
-    expect(s.sets.map((x) => x.name)).toEqual(['我们家', '爸妈家']);
+    expect(s.sets.map((x) => x.name)).toEqual(['我家', '爸妈家']);
     s = addSet(s);
     expect(s.sets).toHaveLength(3);
     const full = addSet(addSet(s));

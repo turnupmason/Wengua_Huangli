@@ -8,6 +8,7 @@ import { leafAnswer, monthCells, oftenOf, tzFnOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
 import { holidayOf, holidayLine } from '../src/domain/holidays';
+import { toFan } from '../src/domain/fanti';
 import { BIG_IDS } from '../src/domain/plain';
 import { jiaojieOf } from '../src/domain/jiaojie';
 
@@ -77,11 +78,18 @@ for (const [i, { date, json }] of rows.entries()) {
 const months: Record<string, string> = {};
 // 将本月和下月的公开日期格随官网入口交付。月末跨时区或翻到下月都不必另等网络。
 const initialMonths: Record<string, unknown> = {};
+const bootNames: Record<string, string> = {};
 const monthStart = new Date();
 for (let shift = -2; shift <= 10; shift++) {
   const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
   const data = { rules: RULESET_TAG, month, cells: monthCells(month) };
-  if (shift === 0 || shift === 1) initialMonths[month] = data;
+  if (shift === 0 || shift === 1) {
+    initialMonths[month] = data;
+    for (const { sub } of data.cells) {
+      const name = toFan(sub);
+      if (name !== sub) bootNames[sub] = name;
+    }
+  }
   const json = JSON.stringify(data);
   const fingerprint = createHash('sha256').update(json).digest('hex').slice(0, 8);
   const name = 'month-' + month + '-' + fingerprint + '.json';
@@ -120,6 +128,7 @@ if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || 
 writeFileSync('dist/index.html', html
   .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))
   .replace("'__INITIAL_MONTHS__'", () => JSON.stringify(initialMonths).replace(/</g, '\\u003c'))
+  .replace("'__BOOT_NAMES__'", () => JSON.stringify(bootNames).replace(/</g, '\\u003c'))
   .replace('__PUBLIC_DAYS__', [dateAt(0), dateAt(count - 1), id].join(',')));
 writeFileSync('dist/sw.js', sw.replace(`const BUILD = '${baseBuild}'`, `const BUILD = '${build}'`));
 console.log('公开日签', dateAt(0), dateAt(count - 1), count, id);
