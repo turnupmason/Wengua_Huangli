@@ -681,7 +681,7 @@ function ZuoqiTool() {
 }
 
 function YearTool() {
-  const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear()));
+  const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) /* 12 月起默认明年，同「本命与流年」 */);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
   const [more, setMore] = useState<BookEntry[]>([]);
@@ -714,7 +714,7 @@ function YearTool() {
   const niu = Array.isArray(res) ? chunNiu(y) : null;
   return (
     <div className="dj-tool">
-      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead="输入 1901 至 2099 年间的四位公历年份，如 2027。">
+      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead={<>输入 1901 至 2099 年间的四位公历年份，看老书说这一年的年景。想看自己这一年怎样，到<a className="dj-inline" href="#/tuisuan/benming">本命与流年</a>。</>} /* 第十轮 p25-6：先指路，免得用掉一次才发现说的是天时 */>
         <Bad at={at('year')}><label>公历年份<input type="number" inputMode="numeric" min={1901} max={2099} value={year} onChange={(e) => setYear(e.target.value)} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
@@ -732,14 +732,13 @@ function YearTool() {
           const dmHead = (dm?.plain ?? '').replace(/。$/, '').split(/(?<=[，；])/)[0];
           // 设计复审 g4-52：《素问》一句拆开——「总体某气偏重」作白话 say，上下半年留在「气候」一行，不说两遍
           const yqM = yq?.plain.match(/总体(.+?)；按司天、在泉，(.+?)。/);
-          const yqAll = yqM?.[1];
           return (
             <>
               <Spend input={ran} />
               <Answer
                 head={`${y}年：${gz}${shu}年${dmHead ? `，《太岁地母经》说${dmHead.replace(/[，；]$/, '')}` : ''}`} // 推算 C10：只是一家之说，写明是哪部书
-                // 设计复审 g4-52：标题下原直接是表格，没有一句白话——按《素问》五运六气说一句这一年的年景
-                say={yqAll ? tidy(`按《素问》五运六气，这一年总体${yqAll}；老书的年景说法，不是天气预报。`) : undefined}
+                // 第十轮 p26-5：「总体寒气偏重」和下一行「上半年偏热」摆在一起自相矛盾，只留上下半年那一句（总体的收在原话里）
+                say="老书说的是一年的天时、收成，不是天气预报，也不是说哪个人。"
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春（", <span className="alm-nw">{cnDate(sp.lichun)}</span>, "）算新的一年"])}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>《素问》五运六气，从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
@@ -748,8 +747,9 @@ function YearTool() {
               />
               <Todo
                 items={[
+                  tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
                   tidy(["想挑这一年办事的日子，到「", <a className="dj-inline" href="#/pick">选日子</a>, "」按事看。"]),
-                  '过年时把「几龙治水」、春牛图这些老风俗讲给家里人听，图个热闹。',
+                  '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听，图个热闹。',
                   '种地、出远门请看天气预报。',
                 ]}
               />
@@ -759,7 +759,7 @@ function YearTool() {
               </More>
               {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项列表对照 */}
               {niu && (
-                <More title="春牛图：立春的泥牛和芒神">
+                <More title="春牛的颜色：立春的泥牛和芒神">
                   <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。立春 ${cnDate(niu.lichun)}，${niu.dayGz}日。${niu.plain}`)}</p>
                   {/* 已在「展开」里，不再套一层折叠（套在 grid 的 details 里，320 宽表格把整块撑出屏幕） */}
                   <h4>怎么推的</h4>

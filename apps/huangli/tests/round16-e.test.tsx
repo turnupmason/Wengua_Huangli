@@ -166,7 +166,7 @@ describe('E-12～E-22 推算、起名', () => {
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
-    expect(t).toMatch(/!isGood\(j\) \? <small>\{tidy\("这天不宜办这件事，不得不这天办时参考"\)\}<\/small>/); // 第九轮 T6：好的日子另注最好的时辰
+    expect(t).toMatch(/\.\.\.\(hl && good \? \[\['好时辰'/); // 第十轮 p22-4 v10-N7：不宜的日子不再列好时辰，只说换一天
     expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费试用列前三名/);
   });
   it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {

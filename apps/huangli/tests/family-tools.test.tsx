@@ -24,6 +24,7 @@ describe('专项推算 · 家庭用户', () => {
   it('只填出生日期的复姓宝宝先列候选，详情依据排后，六字不说成八字', async () => {
     render(<Tools id="qiming" />);
     change(screen.getByLabelText('姓'), '欧阳');
+    change(screen.getByLabelText(/男孩还是女孩/), '都'); // 第十轮 p15-2：配名先选
     change(document.querySelector('input[type=date]')!, '2026-11-14');
     submit();
     await screen.findByText(whole('按出生时间看五行'), undefined, { timeout: 12000 });

@@ -130,7 +130,7 @@ describe('起名：自动配字', () => {
       for (const c of p.ming) cnt.set(c, (cnt.get(c) ?? 0) + 1);
     }
     expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);
-    const fills = r.map((p) => p.fill.length);
+    const fills = r.map((p) => ['金', '水'].filter((q) => p.wx.includes(q)).length * 10 + p.fill.length); // 第十轮 p23-3：靠字补的先排，同样多的再看连笔画格一共补几样
     expect(fills).toEqual([...fills].sort((a, b) => b - a));
   });
 });
