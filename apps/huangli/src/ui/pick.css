@@ -237,7 +237,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
 }
 .app .alm-pick > .alm-picked > span { display: block; color: var(--mo-3); font: var(--fs-sm)/1.4 var(--sn); white-space: normal; }
-.app .alm-pick > .alm-picked b { display: block; margin-top: 2px; color: var(--mo); font: 700 1.5rem/1.3 var(--hd); letter-spacing: .02em; }
+.app .alm-pick > .alm-picked b { display: block; margin-top: 2px; color: var(--mo); font: 600 1.5rem/1.3 var(--hd); letter-spacing: .02em; }
 .app .alm-pick > .alm-picked button {
   flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px;
   border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn);
@@ -268,7 +268,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo);
   font: 600 var(--fs-sm)/1.2 var(--sn); text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); }
+@media (hover: hover) { .app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); } }
 .app .alm-cal > .pick-tools button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 .app .alm-cal > .pick-tools-note { display: block; margin: 0 0 8px; color: var(--mo-3); font: var(--fs-sm)/1.5 var(--sn); }
 /* 出行、签约那句提醒是说明，不是标题：不用绿色粗体 */
@@ -449,7 +449,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-mine { margin: 12px 0 0; padding: 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-mine > .pick-mine-go { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
 .app .pick-mine > .pick-mine-go[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
-.app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); text-wrap: balance; }
 .app .pick-mine h3 { margin: 12px 0 0; font: 600 var(--fs-md)/1.5 var(--sn); }
 .app .pick-mine h3 small { margin-left: 8px; color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 .app .pick-mine-say { margin: 4px 0 0; }
@@ -499,7 +499,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-both button { margin-right: 10px; }
 .app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .alm-cell > small:is(.is-month, .is-wang) { font-weight: 700; }
-.app .pick-share-go { min-height: 44px; }
+.app .pick-share-go { min-height: 44px; font: 400 var(--fs-sm) var(--sn); } /* 放在月历卡里也用黑体，和「加到日历」对齐 */
 /* 第十轮 p09-8：再加一件 */
 .app .pick-also label { display: block; margin-top: 10px; }
 .app .pick-also select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.3 var(--sn); }

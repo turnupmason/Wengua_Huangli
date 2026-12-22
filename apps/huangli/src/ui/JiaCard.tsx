@@ -889,8 +889,8 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
           {/* 第五轮 B-17：准备结婚的，长辈已不在存在这里，和婚嫁页同步 */}
           {who === '准备结婚' && (
             <>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）</label>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时不用避对女方父母不利的月份）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />{tidy('男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）')}</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />{tidy('女方父母已不在（挑婚期时不用避对女方父母不利的月份）')}</label>
             </>
           )}
           {elders.map((e, i) => (
@@ -1006,8 +1006,8 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
           {/* 第五轮 B-17：准备结婚的，长辈已不在存在这里，和婚嫁页同步 */}
           {who === '准备结婚' && (
             <>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）</label>
-              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />女方父母已不在（挑婚期时不用避对女方父母不利的月份）</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noWengGu} onChange={(e) => setDraft((d) => ({ ...d, noWengGu: e.target.checked || undefined }))} />{tidy('男方父母（公婆）已不在（挑婚期时不用避对公婆不利的月份）')}</label>
+              <label className="alm-jia-small"><input type="checkbox" checked={!!draft.noFumu} onChange={(e) => setDraft((d) => ({ ...d, noFumu: e.target.checked || undefined }))} />{tidy('女方父母已不在（挑婚期时不用避对女方父母不利的月份）')}</label>
             </>
           )}
           {elders.map((e, i) => (

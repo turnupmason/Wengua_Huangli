@@ -172,7 +172,7 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .sample-switch:not([hidden]) { display: grid; margin: 0 var(--inset); grid-template-columns: repeat(3, 1fr); border-radius: 10px; background: var(--hong-bg); padding: 3px; gap: 3px; }
 .sample-switch button { min-height: 44px; border: none; background: none; border-radius: 8px; font: 500 var(--t2) var(--sans); color: var(--mo-2); cursor: pointer; }
 .sample-switch button[aria-pressed="true"] { background: var(--zhu-2); color: var(--on-zhu); }
-.sample-switch button[aria-pressed="false"]:hover { background: var(--hong-bg); }
+@media (hover: hover) { .sample-switch button[aria-pressed="false"]:hover { background: var(--hong-bg); } }
 .results { padding: 14px var(--inset) 6px; }
 .verdict p { margin: 0; }
 .verdict p:first-child { display: flex; gap: 12px; align-items: center; font: 400 18px/1.4 var(--song); }
@@ -197,7 +197,7 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .votes summary::-webkit-details-marker { display: none; }
 .votes summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .votes[open] summary::after { transform: rotate(225deg); }
-.votes summary:hover { color: var(--jin); }
+@media (hover: hover) { .votes summary:hover { color: var(--jin); } }
 .votes table { width: 100%; border-collapse: collapse; font: var(--t1)/1.5 var(--sans); }
 .votes :is(th,td) { text-align: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
 .votes th:first-child { text-align: left; width: 46%; }
@@ -286,7 +286,7 @@ section.sec.alt { background: var(--card); }
 /* 手机上示例图先折起，点标题展开（对照表第十轮 p36-11 起一直展开） */
 .cmp-d > summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
 .cmp-d > summary::-webkit-details-marker { display: none; }
-.cmp-hint { margin-left: auto; font: var(--t1) var(--sans); color: var(--hong); }
+.cmp-hint { flex: none; margin-left: auto; white-space: nowrap; font: var(--t1) var(--sans); color: var(--hong); }
 .cmp-d[open] .cmp-hint { display: none; }
 .cmp-d > summary::after { content: '+'; font: var(--t4)/1 var(--sans); color: var(--hong); }
 .cmp-d[open] > summary::after { content: '−'; }
@@ -298,6 +298,7 @@ section.sec.alt { background: var(--card); }
 .cmp thead th { padding: 8px 6px 6px; word-break: keep-all; text-align: left; font: 600 14px/1.5 var(--sans); color: var(--mo-3); }
 .cmp thead th.us { border-radius: 10px 10px 0 0; background: var(--hong-bg); color: var(--hong); }
 .cmp tbody th { grid-column: 1 / -1; padding: 12px 6px 4px; border-top: 1px solid var(--rule); background: linear-gradient(to right, transparent 58.82%, var(--hong-bg) 58.82%); /* 本产品那一列的底色不被项目名断开：前两列占 2/3.4 */ text-align: left; font: 400 var(--t3)/1.4 var(--song); }
+.cmp td:not(.us) { text-wrap: balance; } /* 右列有不拆的词，Safari 会把逗号甩到行首，不用 */
 .cmp td { padding: 0 6px 12px; font: var(--t1)/1.6 var(--sans); color: var(--mo-2); }
 .cmp td.us { background: var(--hong-bg); color: var(--mo); }
 .cmp tbody tr:last-child td.us { border-radius: 0 0 10px 10px; }
@@ -361,7 +362,7 @@ section.sec.alt { background: var(--card); }
 .plan li small { display: block; font: var(--t1)/1.6 var(--sans); color: var(--mo-3); }
 .plan .btn { margin-top: 14px; }
 .note { margin: 14px 0 0; font: var(--t1)/1.8 var(--sans); color: var(--mo-2); }
-.fx-d summary { position: relative; cursor: pointer; padding: 10px 28px 10px 0; list-style: none; } .fx-d summary::-webkit-details-marker { display: none; } .fx-d summary::after { content: '+'; position: absolute; right: 2px; top: 10px; font: var(--t4)/1 var(--sans); color: var(--hong); } .fx-d[open] summary::after { content: '−'; } .fx-d summary > span { margin-left: 6px; color: var(--hong); } .fx-d[open] summary > span { display: none; } /* 设计复审：只管「点开看」本身，段尾不断行的 span.kt 套在里面，原来也加了左边距，成了「点　开看」 */ .fx-d p { margin: 4px 0 0; } /* 约合各地货币折起（第五轮 N-05、N-12） */
+.fx-d summary { position: relative; cursor: pointer; padding: 10px 28px 10px 0; list-style: none; } .fx-d summary::-webkit-details-marker { display: none; } .fx-d summary::after { content: '+'; position: absolute; right: 2px; top: 10px; font: var(--t4)/1 var(--sans); color: var(--hong); } .fx-d[open] summary::after { content: '−'; } .fx-d p { margin: 4px 0 0; } /* 约合各地货币折起（第五轮 N-05、N-12） */
 
 /* 给择日师 */
 .pro { display: grid; gap: 20px; margin-top: 18px; align-items: center; }
@@ -377,7 +378,7 @@ section.sec.alt { background: var(--card); }
 /* 常见问题、方法与依据（折叠） */
 .faq { margin-top: 18px; border-top: 1px solid var(--rule); }
 .faq details { border-bottom: 1px solid var(--rule); }
-.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 2px; min-height: 44px; font: 400 var(--t3)/1.6 var(--song); }
+.faq summary { text-wrap: balance; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 2px; min-height: 44px; font: 400 var(--t3)/1.6 var(--song); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: '+'; font: var(--t4)/1 var(--sans); color: var(--hong); }
 .faq details[open] > summary::after { content: '−'; }
@@ -971,7 +972,7 @@ section.sec.alt { background: var(--card); }
         <a class="btn zhu" href="/huangli/app/#/pick?join=1&amp;plan=year">选年付</a>
       </div>
     </div>
-    <details class="note fx-d"><summary>价格以美元计，约合人民币、港币等是多少？</summary><p>约合人民币 <span class="nw">¥40／月、</span><span class="nw">¥201／年</span>，港币 <span class="nw">47／月、</span><span class="nw">235／年</span>，澳门币 <span class="nw">48／月、</span><span class="nw">242／年</span>，新台币 <span class="nw">189／月、</span><span class="nw">948／年</span>，新币 <span class="nw">8／月、</span><span class="nw">39／年</span>，马币（令吉）<span class="nw">25／月、</span><span class="nw">125／年</span>，加元 <span class="nw">8／月、</span><span class="nw">41／年</span>，澳元 <span class="nw">9／月、</span><span class="nw">46／年</span>，英镑 <span class="nw">£4／月、</span><span class="nw">£22／年</span>。换算仅供参考，实际扣款金额以银行或卡组织为准。</p></details>
+    <details class="note fx-d"><summary>美元价约合多少人民币、港币？</summary><p>约合人民币 <span class="nw">¥40／月、</span><span class="nw">¥201／年</span>，港币 <span class="nw">47／月、</span><span class="nw">235／年</span>，澳门币 <span class="nw">48／月、</span><span class="nw">242／年</span>，新台币 <span class="nw">189／月、</span><span class="nw">948／年</span>，新币 <span class="nw">8／月、</span><span class="nw">39／年</span>，马币（令吉）<span class="nw">25／月、</span><span class="nw">125／年</span>，加元 <span class="nw">8／月、</span><span class="nw">41／年</span>，澳元 <span class="nw">9／月、</span><span class="nw">46／年</span>，英镑 <span class="nw">£4／月、</span><span class="nw">£22／年</span>。换算仅供参考，实际扣款金额以银行或卡组织为准。</p></details>
     <p class="note">网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付</span>，以付款页和发卡行为准；暂时不能用<span class="nw">微信支付</span>、<span class="nw">支付宝</span>。</p>
     <p class="note">可在「我的账号」的「管理订阅」里取消。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
     <p class="note">黄历与<span class="nw">问卦•梅花易数</span>用同一个问卦账号。梅花易数的会员（含永久会员）可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
@@ -1011,7 +1012,7 @@ section.sec.alt { background: var(--card); }
       <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会标出「本月首选」。只有「平」时，会标明「可考虑」。没有合适的日子，会告诉你最近哪天好。会员还能看逐日理由，术语附白话解释。</p></details>
       <details><summary>几部书说法不一样，听谁的？</summary><p>各书各自表态，合起来定等级：说宜的书越多、说忌的越少，等级越高（详见<a class="ul" href="#method">等级怎么定</a>）。填了「我家」，和你家生年相合的日子可能升一等。哪几部说宜、哪几部说忌，都写明书名：每月最好的那天免费看，其余日子会员可看。</p></details>
       <details><summary>为什么有些日子和纸本黄历不一样？</summary><p>纸本黄历和多数黄历软件照一两部通书印宜忌。这里的宜忌由几部古书合看排出：宜栏只列合看上吉、次吉的事，忌栏列大凶的、和两部以上书说忌的事，其余每件事这天是什么等级，在宜忌下面也能查到。所以有的日子纸本上写着宜，这里没有列，或者反过来。要办哪件事，去「选日子」看那件事。</p></details>
-      <details><summary>「典籍」里那么多书，都用在择日上吗？</summary><p>不全是。择日主要用八部古书。其他书有的补充时辰、方位，有的用于起名。收在「典籍」里的书都能读、能查。</p></details>
+      <details><summary>「典籍」里的书，都用在择日上吗？</summary><p>不全是。择日主要用八部古书。其他书有的补充时辰、方位，有的用于起名。收在「典籍」里的书都能读、能查。</p></details>
       <details><summary>家里办白事，能用吗？</summary><p>能。入殓、出殡（移柩）、安葬可分别选日。除灵、成服戴孝、斩草破土、修坟改葬、拾骨（启攒）、立碑、安灵、做寿材、修生基、扫墓祭墓，也在「选日子」的「丧葬」「修坟寿材」「祭祀」三类里。</p><p>做七按过世的日子往后数，「推算」里的「做七排期」能排出头七到七七、百日、周年和三周年的日期。</p><p>择日师傅还可以为建房、安葬排日课。</p></details>
       <details><summary>家里有孕妇，能看胎神吗？</summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
       <details><summary>家里人的生日会上传吗？</summary><p>选日查询不会上传完整生日、出生时刻或称呼。「我家」和日课单的完整资料保存在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」时，免费选日预告也会发送这个选项。<a class="ul" href="/privacy#almanac">查看隐私说明</a></p></details>

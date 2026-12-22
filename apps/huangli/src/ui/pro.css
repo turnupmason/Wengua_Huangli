@@ -96,7 +96,7 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background:
 /* ---------- 出日课：新建入口同推算工具——手机是一张卡里的清单，电脑是浅边卡片 ---------- */
 .app .pro-start button { position: relative; align-content: start; text-align: left; border-color: var(--rule-2); background: var(--leaf); color: var(--mo); padding-right: 40px; font-weight: 700; }
 .app .pro-start button::after { content: '＋'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); }
-.app .pro-start button:hover { border-color: var(--mo); }
+@media (hover: hover) { .app .pro-start button:hover { border-color: var(--mo); } }
 .app .pro-start small { font-weight: 400; font-size: var(--fs-sm); color: var(--mo-3); }
 @media (max-width: 680px) {
   .app .pro-start { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--leaf); overflow: hidden; }
@@ -112,6 +112,7 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background:
 .app .pro-problems li { display: grid; grid-template-columns: 1.2em 1fr; }
 .app .pro-problems li::before { content: '○'; color: var(--jin); font-size: 0.8em; line-height: 2.1; }
 .app .pro-final { display: block; width: 100%; }
+.app .pro-why + .pro-final { margin-top: 12px; }
 .app .pro-final:disabled { opacity: 1; background: var(--rule-2); color: var(--mo-3); }
 /* 「请再核对」是提醒，不是凶：左侧赭条、墨字 */
 .app :is(div, p).pro-warn { padding: 10px 12px; border-radius: 10px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); }
@@ -336,7 +337,7 @@ div.pro-warn p { margin: 0; }
 .pro-steps button, .pro-summary button { min-width: 0; min-height: 44px; background: none; color: var(--mo); border: 0; padding: 8px; cursor: pointer; font: 600 var(--fs-md)/1.45 var(--sn); }
 .pro-steps button + button { border-left: 1px solid var(--rule); }
 .pro-steps small { display: block; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
-.pro-steps button:hover, .pro-summary button:hover { background: var(--zhu-soft); }
+@media (hover: hover) { .pro-steps button:hover, .pro-summary button:hover { background: var(--zhu-soft); } }
 .pro-summary { display: grid; gap: 1px; margin: 8px 0 14px; }
 .pro-summary button { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); text-align: left; }
 .pro-summary button > span { font-weight: 400; overflow-wrap: anywhere; }
@@ -440,8 +441,6 @@ div.pro-warn p { margin: 0; }
 .app .pro-page .pro-card + .pro-card { margin-top: 16px; }
 /* 设计复审 g3-A2：电脑上勾选框（家有孕妇、印在单子上……）跟着输入框排，夹进「从哪个月起、看几个月、抬头」那一排，经办人被挤到下一行——勾选框一律自成一行 */
 @media (min-width: 681px) { .app .pro-page .pro-form > .pro-check { grid-column: 1 / -1; } }
-/* 设计复审 g3：说明段末尾一两个字单独成行（「…里 / 取消勾选。」） */
-.app .pro-page :is(.pro-intro, .pro-why, .pro-minnan > small) { text-wrap: pretty; }
 /* 设计复审 g3：候选卡「看理由和留意」光一行小字，看不出能点——和别的折叠行一样带 ›，展开后转成向下 */
 .pro-cands .pro-why-fold > summary { list-style: none; gap: 6px; }
 .pro-cands .pro-why-fold > summary::-webkit-details-marker { display: none; }
@@ -460,7 +459,6 @@ div.pro-warn p { margin: 0; }
 }
 /* 设计复审 g3：新建卡副标题在「安灶、」后折行、右边空一截：两行排匀 */
 .app .pro-start small { text-wrap: balance; }
-.app .pro-page .pro-io .pro-why { text-wrap: pretty; }
 /* 设计复审 g3：两栏候选卡，有「★ 最好」的那张印章行更高，左右两张日期不齐：印章行一样高 */
 .pro-cands li > .seals { min-height: 30px; }
 /* 「再列其余几天候选」和下面「不在候选里？自己定日期」只隔 8px */
