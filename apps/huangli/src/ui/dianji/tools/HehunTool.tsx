@@ -11,7 +11,7 @@ import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth } from '../../../domain/selection';
-import { yearSlow } from '../../../domain/calendarShare';
+import { hunDownSay } from '../../../domain/calendarShare';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
@@ -67,7 +67,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
 export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
-export const hunDownSay = (hit: HehunResult['plan']['downWhy']) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '') /* 第十一轮 r15-3、r15-4、r28-7：和选日子同一句，「婚凶年」原话只在展开里 */;
+export { hunDownSay };
 /** 大字按表里几项相合、几项要留意分（第十轮复测 p24-5：原来四对里三对同一个标题）。 */
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];

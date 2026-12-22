@@ -30,7 +30,7 @@ describe('推算结果定位', () => {
       fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     }
     const observations: string[] = [];
-    result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('开通会员继续测算') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
+    result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('免费试 7 天，继续测算') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await waitFor(() => expect(observations.length).toBe(1), { timeout: 10000 });
     expect(observations).toEqual(['已更新']);

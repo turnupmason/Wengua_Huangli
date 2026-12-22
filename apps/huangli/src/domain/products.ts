@@ -28,6 +28,17 @@ const MONTHLY = HUANGLI_PRODUCTS[0];
 export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY.price}`;
 /** 试用一句，App 开通卡、锁卡、官网、条款同一说法（D-0023）。 */
 export const TRIAL_NOTE = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。`;
+const TRIED = 'huangli.trial.used';
+/** 商店查到这个账号能不能试用：试过的（或已是会员的），各处按钮不再写「免费试」。 */
+export function noteTrial(left: boolean) {
+  try { if (left) localStorage.removeItem(TRIED); else localStorage.setItem(TRIED, '1'); } catch { /* 存不了：按钮照旧写免费试，付款页会说清 */ }
+}
+/** 打开开通页的按钮（第十一轮 r32-3、D-0039：最大的卖点写在按钮上）；丧葬的事照旧写「开通会员」。 */
+export function joinLabel(about = ''): string {
+  let tried = false;
+  try { tried = localStorage.getItem(TRIED) === '1'; } catch { /* 读不了：当没试过 */ }
+  return tried || /葬|殡|殓|丧|坟|墓|灵|成服|做七|过世/.test(about) ? '开通会员' : `免费试 ${YEARLY.trialDays} 天`;
+}
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';

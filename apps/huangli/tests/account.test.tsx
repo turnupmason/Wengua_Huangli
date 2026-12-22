@@ -120,12 +120,12 @@ describe('网页付款：只卖黄历自己的商品', () => {
   });
 });
 
-it('会员锁的「开通会员」打开开通页', () => {
+it('会员锁的「免费试 7 天」打开开通页（第十一轮 J、D-0039：按钮照实写试用）', () => {
   const seen: string[] = [];
   const on = (e: Event) => seen.push((e as CustomEvent).detail);
   window.addEventListener('huangli:open-account', on);
   render(<AlmanacLock title="为搬家选日子" text="……" />);
-  fireEvent.click(screen.getByRole('button', { name: '开通会员' }));
+  fireEvent.click(screen.getByRole('button', { name: '免费试 7 天' }));
   window.removeEventListener('huangli:open-account', on);
   expect(seen).toEqual(['join']);
 });

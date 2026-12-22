@@ -94,7 +94,7 @@ describe('第 8 条：开店日课第一件逢法定假日同级排后、不当�
   it('接线：只管第一件、算进排后与让开的理由', () => {
     const pv = src('ui/ProView.tsx');
     expect(pv).toMatch(/const holLate = \(d: Pick<Judged, 'date'>\) => firstNear && !!holOf\(d\.date\) && !holOf\(d\.date\)!\.work;/);
-    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\);/);
+    expect(pv).toMatch(/wedClash\(d\) \|\| holLate\(d\) \|\|/);
     expect(pv).toMatch(/放假，多数单位不办公，签约、办手续不便/);
   });
 });

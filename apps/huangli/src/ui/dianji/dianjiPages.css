@@ -12,8 +12,9 @@
 
 /* 设计复审 g4-17：分类跳转和下面「按要办的事」两排胶囊长得一样，分不出哪排是导航——跳转改成纯文字导航，悬停下划线
    （不加竖线分隔：电脑上折到第二行时行首会挂一道竖线） */
-.app .dj-jump { gap: 0 22px; }
-.app .dj-jump button { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--mo); }
+.app .dj-jump { gap: 0 8px; }
+.app .dj-jump button { min-height: 44px; padding: 0 7px; border: 0; border-radius: 0; background: none; color: var(--mo); }
+.app .dj-jump button:first-child { margin-left: -7px; }
 @media (hover: hover) { .app .dj-jump button:hover { border: 0; color: var(--zhu); text-decoration: underline; text-underline-offset: 4px; } }
 
 /* 设计复审 g4-23：「这本书」信息卡的名目表一行约 930px，和正文 700px 不一：限到正文同宽 */
@@ -29,3 +30,12 @@
 /* p26-1：书名下一眼看出有没有原文 */
 .dj-kind { margin: 8px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
 .dj-kind .dj-tag { margin: 0 8px 0 0; }
+
+/* 第十一轮 r26-9、r26-10：原文的记号说明、简体对照、复制这一段 */
+.dj-signs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-signs button, .dj-only { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
+.dj-only { margin-top: 8px; }
+.dj-only[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
+.dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
+.dj-copy button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media print { .dj-copy, .dj-signs button { display: none; } }

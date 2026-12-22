@@ -80,7 +80,7 @@ describe('专项推算 · 家庭用户', () => {
     cleanup();
     localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoqi: '2024-01-01' })); // 过了两天
     render(<Tools id="zuoqi" trial spent />);
-    expect(screen.getByRole('button', { name: '开通会员继续排日期' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '开通会员，继续排日期' /* 丧事不写免费试 */ })).toBeTruthy();
     expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy(); // 看到的是最后改的那次
   });
   it('未提交的姓名只留在当前页内存，切换账号清除', () => {
