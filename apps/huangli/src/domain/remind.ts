@@ -10,6 +10,7 @@ export interface RemindSet { daily?: string; picked?: boolean; moon?: boolean; b
 export interface Notice { at: string; title: string; body: string; hash: string }
 export interface LunarDay { name: string; date: string; lunar: string }
 
+const daysTo = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 苹果每个 App 最多排 64 条，留几条余地；放不下的下次打开 App 再排。 */
@@ -30,8 +31,11 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   if (r.daily) for (const x of src.days) {
     if (bigDay.has(x.d)) continue;
     const who = src.clash?.(x);
+    // 有定好的日子，早上那句末尾顺便倒数（和今日页、小组件同一个数）；满 7 天那天另有一条，不重说
+    const p = r.picked ? src.picked.find((v) => v.date > x.d) : undefined;
+    const left = p ? daysTo(p.date, x.d) : 0;
     const say = who ? `今天冲${who}，${who}的大事另挑日子，上班、平常出门照常。` : x.s;
-    out.push({ at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h ? `好时辰 ${x.h}。` : ''}`, hash: '#/today' });
+    out.push({ at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h ? `好时辰 ${x.h}。` : ''}${p && left > 1 && left !== 7 ? `离${p.name}还有 ${left} 天。` : ''}`, hash: '#/today' });
   }
   if (r.moon) for (const x of src.days) {
     const m = /(初一|十五)$/.exec(x.l);
