@@ -773,7 +773,7 @@ html.preview-open { overflow: hidden; }
    和「次吉」（暗底绿框绿字）、「凶」（淡红底无框）仍一眼分得开 */
 @media screen and (prefers-color-scheme: dark) {
   .app .zl-clock li[data-lv='大吉'] { background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); border-color: var(--ji); }
-  .app .zl-clock li[data-lv='大凶'] { background: color-mix(in srgb, var(--xiong) 32%, var(--leaf)); border-color: var(--xiong); }
+  .app .zl-clock li[data-lv='大凶'] { background: var(--leaf); border-color: var(--xiong); } /* 第十轮 p35-7：深色里原来混出灰褐，只留红边 */
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
 }

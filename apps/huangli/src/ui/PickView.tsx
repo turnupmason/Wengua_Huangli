@@ -1926,7 +1926,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 <span><i className="sq-today" />今天</span>
               </>
             )}
-            {holRegion && holMod && <span><i className="alm-hol-key">休</i>{REGION_NAME[holRegion]}假日</span>}
+            {holRegion && holMod && <span><i className="alm-hol-key">休</i>放假</span>}
             {holRegion && holMod && cells.some((c) => { const h = hol(c.date); return !!h && holMod.partialHoliday(h); }) && <span><i className="alm-hol-key is-part">休</i>虚框的只在部分州放</span>}
             {holRegion === 'cn' && holMod && <span><i className="alm-hol-key is-work">班</i>调休上班</span>}
           </div>

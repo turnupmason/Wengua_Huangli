@@ -406,7 +406,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
       {ev && !cert && data?.hours && qiuyiFold(ev,
         <div className="alm-hours">
           {banquet && <p className="alm-why-note">{tidy(`${noonSay(data.hours)}${ev === 'manyue' || ev === 'bairi' ? babyDayHours(data.hours, ban, win) : ''}。`)}</p>}
-          <MaybeFold on={banquet}><HourClock hours={data.hours} off={new Set(data.hours.filter((h) => !/凶/.test(h.verdict) && (evFlawed(h) || ban.has(h.zhi))).map((h) => h.zhi))} caption={<>办「{eventLabel(ev)}」挑哪个时辰<button type="button" className="alm-hwhy" aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy('一个时辰两小时。')}</small></>} /></MaybeFold>
+          <MaybeFold on={banquet}><HourClock hours={data.hours} off={new Set(data.hours.filter((h) => !/凶/.test(h.verdict) && (evFlawed(h) || ban.has(h.zhi))).map((h) => h.zhi))} caption={<>{`办「${eventLabel(ev)}」挑哪个时辰`}<button type="button" className="alm-hwhy" aria-expanded={hWhy} onClick={() => setHWhy((v) => !v)}>每个时辰为什么<span className="go" aria-hidden="true">›</span></button>{/* 复审 g2-25：原「时辰 点开看每个时辰为什么吉、为什么凶」一整条折叠行，收成标题右边的开关 */}<small>{tidy('一个时辰两小时。')}</small></>} /></MaybeFold>
           {/* 收起时用 hidden 而不是不渲染：和原来折叠里一样，逐时说明一直在页面上（查找、读屏展开即得） */}
           {(
             <div className="zl-body alm-hwhy-body" hidden={!hWhy}>

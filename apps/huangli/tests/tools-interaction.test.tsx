@@ -48,7 +48,7 @@ describe('第 6 条：起名免费 1 次用过后，名单里的「看这个名�
     fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '男' } }); // 第十轮 p15-2：配名先选男孩女孩
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await screen.findByText(/帮你配名字/, undefined, { timeout: 15000 });
-    await waitFor(() => expect(screen.queryAllByRole('button', { name: '开通会员看这个名字' }).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字（会员）' }).length).toBeGreaterThan(0));
     expect(screen.queryAllByRole('button', { name: '看这个名字' })).toHaveLength(0);
   }, 20000);
   it('会员（不限次数）照常能点「看这个名字」', async () => {

@@ -411,6 +411,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); font-size: var(--fs-sm); padding: 0 12px; }
 .app .alm-pick > .pick-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
+.app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { margin: 2px 0 8px; }
 .app .pick-day-details + .pick-cal-slot .add-cal { margin-top: 10px; }
 
 /* —— 第十轮 F2 —— */
