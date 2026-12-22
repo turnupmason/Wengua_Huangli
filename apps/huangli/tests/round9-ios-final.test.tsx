@@ -78,7 +78,7 @@ describe('版面', () => {
   it('今日首屏：改我家紧跟那一句、没有宜的日子「宜」占一整行（第十一轮 r01-13）、默认四格提示靠左', () => {
     expect(src('src/ui/r10-today.css')).toMatch(/\.leaf-chong-top button:is\(\.leaf-chong-more, \.leaf-chong-edit\) \{[^}]*display: inline/);
     expect(css).not.toContain('.leaf-yiji:not(:has(ul)):has(> .is-yi .none)');
-    expect(css).toContain("html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; }");
+    expect(css).not.toContain('.is-default-set'); // 第十一轮：默认四格改成每天同一份常看，这个类没有组件用了，样式一并删（提示一律靠左）
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {
     const css = src('src/dianji.css');

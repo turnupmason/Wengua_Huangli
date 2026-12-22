@@ -93,7 +93,7 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
     expect(txt(r, '.leaf-chong-top')).toMatch(/属鼠，丙子年碰上庚午日，干支都相冲，叫正冲/);
-    expect(txt(r, '.leaf-sum')).toMatch(/今天冲妻子，大事另挑日子/); // 第十一轮：主事的人冲到，上面那句已说大事另挑，下面只说为什么
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/今天冲妻子，大事另挑日子/), { timeout: 8000 }); // 第十一轮：主事的人冲到，上面那句已说大事另挑，下面只说为什么
   });
 });
 

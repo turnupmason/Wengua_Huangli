@@ -165,7 +165,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   });
   it('H-18：没填我家，点「填生日」先只露生日（合入主线后用 B 组的 JiaCard lite）', async () => {
     const r = await page('2026-12-09');
-    fireEvent.click(screen.getByRole('button', { name: /填生日/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^填生日，看今天对你怎样/ }));
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
     expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
   });
@@ -234,7 +234,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const r = await page('2026-12-10');
     expect(txt(r, '.leaf-yiji .is-ji .leaf-ji-note')).not.toMatch(/上香/);
     expect(txt(r, '.leaf-xiang')).toMatch(/日常上香、初一十五拜神照常.*专门挑日子去许愿、还愿/);
-    expect(txt(r, '.leaf-ji-lead')).toBe('搬家、签约、开业、结婚等大事都不宜。 | 书上另外点名忌：'); // 第十轮 p31-7
+    expect(txt(r, '.leaf-ji-lead')).toBe('搬家、签约、开业、结婚等大事都不宜，理发、洗澡也改天。 | 书上另外点名忌：'); // 第十轮 p31-7；第十一轮 r27-7：和首屏那句同一份
   });
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');

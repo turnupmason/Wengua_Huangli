@@ -102,14 +102,15 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
 });
 
 describe('倒数只占一行', () => {
-  it('同一天的合成一句，别的「另有 1 件」点开看；只有一件的直接去那天', () => {
+  it('同一天的合成一句，别的「另有 1 件」点开看；只有一件的直接去那天', async () => {
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: ['2027-02-12'], anchuang: ['2027-02-12'], chuxing: ['2027-03-06'] }));
     const r = render(<PickedDays today={TODAY} onPick={() => {}} />);
     const btns = () => [...r.container.querySelectorAll('.today-picked button')].map((b) => b.textContent!.replace(/\s/g, ''));
     expect(btns()).toHaveLength(1);
     expect(btns()[0]).toMatch(/搬家.*安床.*还有52天另有1件|安床.*搬家.*还有52天另有1件/);
     fireEvent.click(r.container.querySelector('.today-picked button')!);
-    expect(btns()).toHaveLength(4);
+    await waitFor(() => expect([...r.container.querySelectorAll('.next-more a')].map((a) => a.textContent!.replace(/\s/g, '')).join()).toMatch(/搬家还有52天.*安床还有52天.*出远门还有74天/), { timeout: 8000 }); // 合并 M 组后点开是 LineMore
+    expect(btns()).toHaveLength(1);
     cleanup();
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ libei: ['2027-02-12'] }));
     const go = vi.fn();

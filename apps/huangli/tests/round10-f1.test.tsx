@@ -146,13 +146,13 @@ describe('神诞、宝宝、给你的一句（p20-2、p40-7、p01-3）', () => {
     for (const p of '命胎业荣衰危坏安成友亲') expect(daySay(p, () => false)).not.toMatch(/签约|搬|出门|请客|凶|[●◎○□]/);
     expect(daySay('无', () => true)).toBe('');
   });
-  it('没填生日不出这句；填了的按生日出', async () => {
-    const a = await page('2026-12-24');
-    expect(a.querySelector('.leaf-day-say')).toBeNull();
+  it('今天对你（D-0040，取代「给你的一句」）：没填生日的是一张写明「样子」的，放宜忌下面；填了的按生日出', async () => {
+    const a = await page('2026-12-22');
+    await waitFor(() => expect(a.querySelector('.leaf-below .leaf-foryou')?.textContent).toContain('样子'), { timeout: 8000 });
     document.body.innerHTML = '';
     put({ name: '我', single: true, sex: '女', birth: '2004-05-16' });
     const b = await page('2026-12-24');
-    await waitFor(() => expect(b.querySelector('.leaf-day-say a')?.textContent).toMatch(/^给你的一句/));
+    await waitFor(() => expect(b.querySelectorAll('.leaf-foryou .fm-four button').length).toBe(4), { timeout: 8000 });
   });
 });
 

@@ -3,8 +3,8 @@
 // 需要 Playwright（WebKit）。开发服务器用会员模式（HUANGLI_DEV_ENTITLEMENT=member）。
 const { webkit } = require('playwright');
 const { deviceList } = require('./devices.cjs');
-// 第十一轮：真 Safari 里 17 Pro 屏高 714、底栏顶边 653（Playwright 自带的机型没这么矮），本机按这个尺寸预筛；HL_DEVICES 另设的照设的
-process.env.HL_DEVICES ||= 'iPhone 17 Pro=402x714x874';
+// 第十一轮：真 Safari 里 17、17 Pro 屏高 714、底栏顶边 653，17 Pro Max 屏高 796、底栏 735（Playwright 自带的机型没这么矮），本机按这两个尺寸预筛；HL_DEVICES 另设的照设的
+process.env.HL_DEVICES ||= 'iPhone 17 和 17 Pro=402x714x874,iPhone 17 Pro Max=440x796x956';
 const DEVS = Object.fromEntries(deviceList().map((d) => [d.name, d.desc]));
 const fs = require('fs');
 const [BASE = 'http://127.0.0.1:5180', OUT = 'e2e-out'] = process.argv.slice(2);
@@ -23,8 +23,6 @@ const JIAS = {
 if (!process.env.HL_HEAVY) JIAS.没填 = null;
 // 两条同日的倒数＋另外一条（虚构），每一组都带着量；HL_NOPICK=1 不带
 const PICKED = process.env.HL_NOPICK ? null : JSON.stringify({ banjia: ['2027-02-12'], anchuang: ['2027-02-12'], chuxing: ['2027-03-06'] });
-// 「今天对你」（K 组）没到位的，按版面说明给它留的 104 占位量
-const FORYOU = 104;
 const DAYS = ['2026-12-13', '2026-12-22', '2026-12-31', '2027-01-05', '2027-02-04', '2027-02-06'];
 // HL_HEAVY=1：J-17 的重资料（虚构）＋常看满 5 件，换这几天量
 if (process.env.HL_HEAVY) {
@@ -60,7 +58,8 @@ const four = (p) => p.evaluate(() => {
   for (const dev of Object.keys(DEVS)) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
     const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
     await go(p, `#/today?d=${d}`);
-    await p.evaluate((h) => { const x = document.querySelector('.leaf-foryou') ? null : document.querySelector('.leaf-day-say'); if (x) x.style.height = `${h}px`; }, FORYOU);
+    // 填了生日的，「今天对你」要真的出来了才量
+    if (jia && !(await p.locator('.fm-four button').first().waitFor({ timeout: 8000 }).then(() => true, () => false))) fails.push(`${dev} ${jn} ${d} ${h} 「今天对你」没出来`);
     const f = await four(p);
     // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
     const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });
@@ -81,7 +80,7 @@ const four = (p) => p.evaluate(() => {
     await go(p, '#/today?d=2026-12-22');
     const t = await p.innerText('body');
     if (!/北京历书日期：12月22日[，·] ?冬至，做冬按这一天/.test(t)) fails.push('O-04 洛杉矶冬至没写「北京历书日期……做冬按这一天」'); // 072e3f3 起的说法；主线 2026-12-21 起不用「 · 」拼
-    if (!/时辰按你所在地的钟点排/.test(t) /* 51da7ad4 起的说法 */ || !/在国内办事？改按北京时间/.test(t)) fails.push('O-02 时辰盘下没说「当地」指你所在地，或没有改按北京时间的入口');
+    if (!/时辰按你所在地的钟点排/.test(t) /* 51da7ad4 起的说法 */ || !/以后全部按北京时间/.test(t) /* 第十一轮 r12-3：今日页改的是全部，写明白 */) fails.push('O-02 时辰盘下没说「当地」指你所在地，或没有改按北京时间的入口');
     await browser.close();
   }
   // O-01：洛杉矶 12/6 晚上，北京 12/7 上午交大雪

@@ -202,17 +202,19 @@ describe('今日页（组件）', () => {
     expect(T(r, '.leaf-hours')).not.toMatch(/搬家挑/);
   }, 30000);
 
-  it('p01-3、p11-N5：给你的一句在冲不冲后面、宜忌前面；两人的点一下换另一位，链接带日期', async () => {
+  it('p01-3、p11-N5：今天对你在冲不冲后面、宜忌前面；两人的点一下换另一位，链接带日期', async () => { // 第十一轮 D-0040：「给你的一句」换成「今天对你」
     const r = await page('2026-12-22', { jia: JIAS['夫妻＋新房朝东（v5-N6）'] });
-    await waitFor(() => expect(r.container.querySelector('.leaf-day-say a')).not.toBeNull(), { timeout: 8000 });
+    const open = async () => { await waitFor(() => expect(r.container.querySelector('.leaf-foryou .fm-four button')).not.toBeNull(), { timeout: 8000 }); fireEvent.click(r.container.querySelector('.leaf-foryou .fm-four button')!); };
+    await open();
     const at = (sel: string) => [...r.container.querySelectorAll('*')].indexOf(r.container.querySelector(sel)!);
-    expect(at('.leaf-chong-top')).toBeLessThan(at('.leaf-day-say'));
-    expect(at('.leaf-day-say')).toBeLessThan(at('.leaf-yiji'));
-    const href = () => r.container.querySelector('.leaf-day-say a')!.getAttribute('href');
+    expect(at('.leaf-chong-top')).toBeLessThan(at('.leaf-foryou'));
+    expect(at('.leaf-foryou')).toBeLessThan(at('.leaf-yiji'));
+    const href = () => r.container.querySelector('.leaf-foryou .fm-why a')!.getAttribute('href');
     expect(href()).toBe('#/tuisuan/suyao?d=2026-12-22');
-    expect(T(r, '.leaf-day-say')).toMatch(/^给丈夫的一句/);
-    fireEvent.click(r.container.querySelector('.leaf-day-swap')!);
-    await waitFor(() => expect(T(r, '.leaf-day-say')).toMatch(/^给妻子的一句/), { timeout: 8000 });
+    expect(T(r, '.leaf-foryou')).toMatch(/^今天对丈夫/);
+    fireEvent.click(r.container.querySelector('.leaf-foryou .fm-head button')!);
+    await waitFor(() => expect(T(r, '.leaf-foryou')).toMatch(/^今天对妻子/), { timeout: 8000 });
+    await open();
     expect(href()).toBe('#/tuisuan/suyao?d=2026-12-22&p=nv');
   }, 30000);
 

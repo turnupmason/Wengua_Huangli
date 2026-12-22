@@ -198,6 +198,8 @@ export const jiLead = (tiers?: Tiers) => {
 };
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
+/** 总评点名不宜的小事里书上没单列的（显示名）：忌栏一并列出，和总评同一份（第十一轮 r27-7：总评说洗澡、考试不宜，忌栏没有）。 */
+export const smallMissing = (ji: string[], tiers?: Tiers): string[] => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '')).map(([id]) => EVENT_LIST.find((e) => e.id === id)!.label).filter((l) => !ji.includes(l));
 /** 「日常小事照常」那半句：按这天各件小事的实际等级说哪件照常、哪件不宜（第六轮回归 A-03：月忌等日子四件全不忌的很少，不能一律说照常）。 */
 export const smallSay = (tiers?: Tiers, o: SmallOpt = {}): string => {
   const own = SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') && !!o.own?.ids.includes(id));

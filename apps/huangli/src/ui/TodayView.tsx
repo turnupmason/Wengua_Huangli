@@ -7,6 +7,7 @@ import { useLine } from '../services/homeLine';
 import { commonYi, isJiDay, titleOf } from '../domain/digest';
 import { lightOf } from '../domain/todayLead';
 import { digest } from '../services/digest';
+import { swipe } from './swipe';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
@@ -477,7 +478,19 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 没填「我家」时，总评下面「填生日」点了在这里展开（第五轮 H-14：今日页没有填生日的入口）
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
-  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) openJia(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 提醒页「去填」点过来的
+  // 提醒页「去填」点过来的。上面几块陆续取回来会把表单推出屏外（第十一轮 r37-3），没动手以前跟着滚回来
+  useEffect(() => {
+    if (!/[?&]jia=1\b/.test(location.hash)) return;
+    openJia();
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(() => openJia());
+    const stop = () => ro.disconnect();
+    const evts = ['pointerdown', 'wheel', 'keydown'];
+    ro.observe(document.body);
+    evts.forEach((e) => window.addEventListener(e, stop));
+    const t = window.setTimeout(stop, 8000);
+    return () => { window.clearTimeout(t); stop(); evts.forEach((e) => window.removeEventListener(e, stop)); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
@@ -620,7 +633,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     <div className="today-page" data-direction={direction}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
       <p className="sr" role="status">{direction && [relative, cnDate(date)].filter(Boolean).join('，')}</p>
-      <div className="today-main">
+      {/* 第十一轮 r40-10：日卡左右滑换天，和选日子的日签同一个手势；表单、时辰盘上不换 */}
+      <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)))}>
         {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>

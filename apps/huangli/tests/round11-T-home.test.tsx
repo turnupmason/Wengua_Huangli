@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+/** 第十一轮 T 组，首页收尾：忌栏和一句话同一份、办事地只管一件事、一天只问一句、左右滑换天、「去填」停在表单。资料虚构。 */
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
+import { digestOf } from '../server/digest';
+import { chosenZone, eventWhere, setEventWhere, type EventId } from '../src/domain/almanacShared';
+import { smallBad, smallMissing } from '../src/domain/plain';
+import { todayLead } from '../src/domain/todayLead';
+import { fetchOften } from '../src/services/api';
+import { AlmanacLeaf } from '../src/ui/AlmanacLeaf';
+import { EventZoneNote, WhereLine } from '../src/ui/common';
+import { TodayView } from '../src/ui/TodayView';
+
+const TODAY = '2026-12-22';
+const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+let often: { items: unknown[] }[] = [];
+beforeEach(() => {
+  localStorage.clear(); often = [];
+  location.hash = '#/today';
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T10:00:00`) });
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  Element.prototype.scrollIntoView = vi.fn();
+  vi.stubGlobal('fetch', vi.fn(async (u: string | URL, init?: RequestInit) => {
+    const url = new URL(String(u), 'http://x');
+    if (url.pathname === '/api/almanac/often') { const b = JSON.parse(String(init!.body)); often.push(b); const r = answerOften(b); return new Response(JSON.stringify(r.body), { status: r.status }); }
+    if (url.pathname === '/api/almanac/digest') return new Response(JSON.stringify({ days: digestOf(url.searchParams.get('d')!, 35) }));
+    const r = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body)) }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => true });
+    return new Response(JSON.stringify(r.body), { status: r.status });
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+const page = (date: string, onDate = () => {}) => render(<TodayView date={date} onDate={onDate} onPick={() => {}} member />);
+
+describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
+  const NAME: Record<string, string> = { 理发: '理发剃头', 洗澡: '洗头沐浴', 看病: '求医', 考试: '考试面试' };
+  it('逐天 60 天：理发、洗澡、看病、考试判不宜的，补进忌栏，书上已列的不重复', () => {
+    for (let i = 0; i < 60; i++) {
+      const f = leafAnswer(add(TODAY, i));
+      const add2 = smallMissing(f.ji, f.tiers);
+      for (const x of smallBad(f.tiers)) expect([...f.ji, ...add2].some((j) => j.startsWith(NAME[x].slice(0, 2))), `${f.date} ${x}`).toBe(true);
+      expect(add2.filter((x) => f.ji.includes(x)), f.date).toEqual([]);
+    }
+  });
+  it('2027-01-23 照原步骤：一句话说洗澡、考试不宜，忌栏头两件就是；诸事不宜的 12-22，忌栏也说理发、洗澡', async () => {
+    const r = render(<AlmanacLeaf date="2027-01-23" brief member />);
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/洗澡、考试这天不宜/), { timeout: 8000 });
+    expect([...r.container.querySelectorAll('.is-ji li')].slice(0, 2).map((x) => x.textContent)).toEqual([expect.stringMatching(/^洗头沐浴/), expect.stringMatching(/^考试面试/)]);
+    cleanup();
+    const b = render(<AlmanacLeaf date={TODAY} brief member />);
+    await waitFor(() => expect(b.container.querySelector('.leaf-ji-lead')?.textContent).toMatch(/大事都不宜，理发、洗澡也改天。/), { timeout: 8000 });
+  }, 20_000);
+  it('一句结论能换成「今天能做的一件」', () => {
+    const f = leafAnswer('2027-01-05');
+    const s = todayLead(f, [], '今天', { ...f.tiers, titou: '平' });
+    if (/是.日，适合/.test(s ?? '')) expect(todayLead(f, [], '今天', { ...f.tiers, titou: '平' }, { tip: '翻一翻旧相册' })).toMatch(/^今天适合翻一翻旧相册/);
+  });
+});
+
+describe('按北京时间只管选的那件事（r12-3）', () => {
+  beforeEach(() => { vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'America/Los_Angeles', locale: 'zh-CN' } as Intl.ResolvedDateTimeFormatOptions); });
+  afterEach(() => vi.restoreAllMocks());
+  it('婚嫁单选北京，别的事和今日页照旧；坏数据、清掉都跟回全部的', () => {
+    setEventWhere(['jiaqu'], 'cn');
+    expect(chosenZone('jiaqu')).toBe('Asia/Shanghai');
+    expect(chosenZone('banjia')).toBeUndefined();
+    expect(chosenZone('')).toBeUndefined();
+    location.hash = '#/pick?e=jiaqu&m=2027-03&d=2027-03-06';
+    expect(chosenZone()).toBe('Asia/Shanghai');
+    location.hash = '#/today';
+    expect(chosenZone()).toBeUndefined();
+    setEventWhere(['jiaqu'], null);
+    expect(eventWhere('jiaqu')).toBeUndefined();
+    localStorage.setItem('huangli.where.event.v1', '["坏"');
+    expect(chosenZone('jiaqu')).toBeUndefined();
+  });
+  it('常看的几件分开问：搬家按北京、别的按当地，结果还是照原来的次序', async () => {
+    setEventWhere(['banjia'], 'cn');
+    const r = await fetchOften('2026-12-24', 1, (['banjia', 'chuxing', 'titou'] as EventId[]).map((e) => ({ e })));
+    expect(often).toHaveLength(2);
+    expect(often.map((x) => x.items.length).sort()).toEqual([1, 2]);
+    expect(r.days[0].tiers).toHaveLength(3);
+    expect(r.days[0].tiers.every((t) => !!t.tier)).toBe(true);
+  });
+  it('选日子那天上说清只改这件事；今日页上的写「以后全部」；改了能退回', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...location, hash: '#/pick?e=jiaqu&m=2027-03&d=2027-03-06', reload });
+    const a = render(<WhereLine />);
+    expect(a.container.textContent).toMatch(/这件事按北京时间/);
+    expect(a.container.textContent).not.toMatch(/以后全部/);
+    cleanup();
+    vi.stubGlobal('location', { ...location, hash: '#/today', reload });
+    const b = render(<WhereLine />);
+    expect(b.container.textContent).toMatch(/以后全部按北京时间/);
+    cleanup();
+    setEventWhere(['jiaqu'], 'cn');
+    const c = render(<EventZoneNote events={['jiaqu', 'banjia']} names="婚嫁" />);
+    expect(c.container.textContent).toMatch(/婚嫁按北京时间算，别的照你这边的钟点.*改回/);
+    fireEvent.click(c.container.querySelector('button')!);
+    expect(eventWhere('jiaqu')).toBeUndefined();
+  });
+});
+
+describe('一天只问一句（r39-2）', () => {
+  const asks = JSON.stringify([{ q: '明天面试顺不顺', date: '2026-12-21', time: '10:00', gong: '小吉', at: '2026-12-21', head: '和和气气，好商量' }]);
+  it('没有事情要问：问昨天那一课；标了就记下、不再问', async () => {
+    localStorage.setItem('huangli.asks', asks);
+    const r = page(TODAY);
+    await waitFor(() => expect(r.container.querySelector('.today-ask-back')?.textContent).toMatch(/昨天问的「明天面试顺不顺」/), { timeout: 8000 });
+    fireEvent.click([...r.container.querySelectorAll('.today-ask-back button')].find((b) => b.textContent === '准')!);
+    expect(JSON.parse(localStorage.getItem('huangli.asks')!)[0].hit).toBe(true);
+  }, 15_000);
+  it('昨天搬了家：先问搬家，占问那句当天不出（答完也不出），第二天再问', async () => {
+    localStorage.setItem('huangli.asks', asks);
+    localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: ['2026-12-21'] }));
+    const r = page(TODAY);
+    expect(r.container.querySelector('.today-picked')?.textContent).toMatch(/昨天搬家，顺利吗/);
+    await act(async () => { await new Promise((x) => setTimeout(x, 300)); });
+    expect(r.container.querySelector('.today-ask-back')).toBeNull();
+    cleanup();
+    localStorage.setItem('huangli.after.v1', JSON.stringify({ '搬家|2026-12-21': 'good' }));
+    const again = page(TODAY);
+    await act(async () => { await new Promise((x) => setTimeout(x, 300)); });
+    expect(again.container.querySelector('.today-ask-back')).toBeNull();
+    cleanup();
+    vi.setSystemTime(new Date('2026-12-23T10:00:00'));
+    const next = page('2026-12-23');
+    await waitFor(() => expect(next.container.querySelector('.today-ask-back')?.textContent).toMatch(/前天问的/), { timeout: 8000 });
+  }, 20_000);
+});
+
+describe('手势和「去填」', () => {
+  it('日卡上左右滑换天，竖着滑、在别处滑不换（r40-10）', async () => {
+    const r = page(TODAY);
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 8000 });
+    const h = () => r.container.querySelector('h1')!.textContent;
+    const drag = (el: Element, dx: number, dy: number) => { fireEvent.touchStart(el, { touches: [{ clientX: 300, clientY: 300 }] }); fireEvent.touchEnd(el, { changedTouches: [{ clientX: 300 + dx, clientY: 300 + dy }] }); };
+    const leaf = r.container.querySelector('.leaf-sum')!;
+    drag(leaf, 10, -200); drag(r.container.querySelector('.today-nav')!, -150, 0);
+    expect(h()).toMatch(/12月22日/);
+    drag(leaf, -150, 5);
+    expect(h()).toMatch(/12月23日/);
+    drag(r.container.querySelector('.leaf')!, 150, 5);
+    expect(h()).toMatch(/12月22日/);
+  }, 15_000);
+  it('提醒页「去填」：上面陆续长高，表单滚回来；手一碰就不再动（r37-3）', async () => {
+    const on = new Set<() => void>(); const grow = () => on.forEach((f) => f());
+    vi.stubGlobal('ResizeObserver', class { constructor(public f: () => void) {} observe(el: Element) { if (el === document.body) on.add(this.f); } unobserve() {} disconnect() { on.delete(this.f); } });
+    location.hash = '#/today?jia=1';
+    const r = page(TODAY);
+    await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
+    const roll = Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>;
+    await act(async () => { await new Promise((x) => setTimeout(x, 60)); });
+    const n = roll.mock.calls.length;
+    expect(n).toBeGreaterThan(0);
+    await act(async () => { grow(); await new Promise((x) => setTimeout(x, 60)); });
+    expect(roll.mock.calls.length).toBeGreaterThan(n);
+    fireEvent(window, new Event('pointerdown'));
+    expect(on.size).toBe(0);
+  }, 15_000);
+});

@@ -77,7 +77,7 @@ describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
     Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.className); } as typeof orig;
     try {
       const r = await today('2026-12-11', [], true);
-      fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，每天给你一句 ›' /* 第十一轮 r40-4 */)!);
+      fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，看今天对你怎样 ›' /* 第十一轮 r04-1、D-0040 */)!);
       await waitFor(() => expect(r.container.querySelector('.today-jia input[name=birth]')).not.toBeNull());
       fireEvent.change(r.container.querySelector('.today-jia input[name=birth]')!, { target: { value: '2001-03-15' } });
       seen.length = 0;
