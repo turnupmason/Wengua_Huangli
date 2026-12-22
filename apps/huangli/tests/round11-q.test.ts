@@ -95,3 +95,11 @@ describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
     expect(goodSay('大凶', '', 'jiaqu')).toBe('很不宜，另挑日子');
   });
 });
+
+it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下那颗「就定这天」收起，两颗同一个条件', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { plainLine } = await import('../src/domain/plain');
+  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人宜缓，讲究的先问长辈');
+  expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ \.app \.pick-now-row > button \{ display: none/);
+  expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);
+});
