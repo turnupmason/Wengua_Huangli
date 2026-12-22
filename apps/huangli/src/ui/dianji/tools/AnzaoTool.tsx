@@ -107,6 +107,8 @@ export default function AnzaoTool() {
           const avoidG = GONG8.map(([n]) => n).filter((n) => n && !goodG.includes(n));
           // 通读 A56：标题只说宜放哪几方（「避开西」会盖住西边偏南那格宜安灶）；灶口和灶位用分号隔开
           const sayGood = goodG.length > 0;
+          // 第十一轮 r18-7：图里标「宜」、标题没列到的零散几格，也说一声
+          const extra = goodOnly.filter((c) => !GONG8.some(([n, t]) => goodG.includes(n) && t.includes(c)));
           const kou = res.yang ? '西' : '南';
           // 第十轮 p14-14：不让人拿干支去黄历上一天天对，直接列两个月里要避开的公历日子（食神冲日、冲她生肖的日子、两书说的五种日子）
           const from = avoidFrom(ran.year, nowParts().date, ke);
@@ -122,11 +124,11 @@ export default function AnzaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone="ji"
-                head={sayGood ? `${ran.year}年安灶：灶口朝${kou}，灶宜放在${goodG.join('、')}` : `${ran.year}年安灶：灶口朝${kou}；${avoidG.join('、')}大多不宜`}
-                say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。`)}
+                head={sayGood ? `${ran.year}年安灶：灶口朝${kou}，灶宜放在${goodG.join('、')}${extra.length ? `，另有 ${extra.length} 小格也可以` : ''}` : `${ran.year}年安灶：灶口朝${kou}；${avoidG.join('、')}大多不宜`}
+                say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`)}
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
-                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>] : ['宜放的方位', <>{nw(goodG)}</>],
+                  sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>] : ['宜放的方位', <>{nw(goodOnly.map(dirOf))}</>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
                   ['避开的日子', <>{nw(avoid.map(cn))}<small>{tidy(`从${cn(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
                 ]}
