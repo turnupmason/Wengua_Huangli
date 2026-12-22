@@ -5,14 +5,15 @@
  * 按北京时间、不看「我家」；页面上不出现规则集名称、版本号等内部字样（CLAUDE.md 第四节）。
  * 繁体：同一页 ?lang=zh-Hant，整页逐字转（toFanFor，App 繁体同一份字表），两版互标 hreflang。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, URGENT_SANG, showLabel, tierOf, type EventId, type ZongTier } from '../src/domain/almanacShared';
+import { BOOKS_N, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, PICK_COUNT, URGENT_SANG, showLabel, tierOf, type EventId, type ZongTier } from '../src/domain/almanacShared';
 import { EVENT_PLAIN } from '../src/domain/eventPlain';
 import { toFanFor } from '../src/domain/fanti';
 import { oftenOf, teaserOf } from './almanac';
 import { qingSay } from '../src/domain/decisive';
+import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
-import { onlyHours } from '../src/domain/rank';
-import { MONTH_TOPICS, SEASON, jizaoCard, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, onlySay, qingNote, seasonPage, weddingCard, yearCard, type SeasonId } from './zeriMonth';
+import { lateSay } from '../src/domain/rank';
+import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -98,14 +99,14 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const months = [today.slice(0, 7), nextMonth(today.slice(0, 7)), nextMonth(nextMonth(today.slice(0, 7)))];
   const couple = ev === 'jiaqu';
   const sang = URGENT_SANG.has(ev);
-  let desc = `${name}挑日子：八部择日古书合看，免费看每月最好的一天。`;
+  let desc = `${name}挑日子：${BOOKS_N}择日古书合看，免费看每月最好的一天。`;
   const parts: string[] = [];
   let previews: TopicPreview['months'] = [];
   if (couple) {
     // 第十轮获客调研 5：打开先有日期，再让人选生肖。一个月要比十二个生肖，约一秒，这页只列两个月，往后的在「按月看」
     months.slice(0, 2).forEach((m, i) => parts.push(weddingCard(m, i === 0 ? today : null, undefined, `${ym(m)}先看这天`).replace(/<\/section>$/, `<p class="more"><a href="${BASE}/jiaqu/${m}">${ym(m)}，十二个生肖各看哪天 ›</a></p></section>`)));
     parts.push(`<section class="card"><h2>选上两人的生肖，看得更准</h2><p>上面是不分生肖先给的日子。选上两位新人的生肖，就能避开冲到新娘或新郎的日子；只知道一方也能先看。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
-    desc = '结婚挑日子：先看这个月和下个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。八部择日古书一起看，每天写明理由。';
+    desc = `结婚挑日子：先看这个月和下个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。${BOOKS_N}择日古书一起看，每天写明理由。`;
   } else {
     if (ev === 'jizao') parts.push(jizaoCard(today));
     const t = preview?.day ?? oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
@@ -122,17 +123,21 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
       if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
+      const off = officeFirst(ev, m, i === 0 ? today : null, r.best?.date);
+      const offLine = off ? `<p${r.best ? ' class="best"' : ''}>要上班日办的，最${off.date.startsWith(m) ? '好' : '近'}的是：<span class="nw"><b class="d">${off.date.slice(0, 4) === m.slice(0, 4) ? '' : `${off.date.slice(0, 4)}年`}${md(off.date)}（${wk(off.date)}）</b>${seal(off.tier)}</span>${onlySay(off.late ?? '')}</p>` : '';
       if (r.best) {
+        lines.push(offLine);
         const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
         const only = r.best.late ?? '';
         const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
-        lines.push(`<p class="best">${sang ? '可优先考虑' : r.best.tier === '平' ? '可以考虑的一天' : '最好的一天'}：<span class="nw"><b class="d">${best}</b>${seal(r.best.tier)}</span>${onlySay(only)}${ties}</p>`);
+        lines.push(`<p class="best">${off ? offHead(r.best.date) : ''}${sang ? '可优先考虑' : r.best.tier === '平' ? '可以考虑的一天' : '最好的一天'}：<span class="nw"><b class="d">${best}</b>${seal(r.best.tier)}</span>${onlySay(only)}${ties}</p>`);
         lines.push(qing(r.best));
         // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
         if (r.best.before?.length) lines.push(`<p class="note">更早还有能用的日子，因为有讲究排在后面：${r.best.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}。</p>`);
         if (r.best.wg?.length) lines.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
+        lines.push(springLine(r.spring));
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span>${onlySay(oftenOf(r.weekend.date, 1, [{ e: ev }]).days[0]?.tiers[0]?.only)}</p>`);
-        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}${only ? `，${only}` : ''}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。八部择日古书合看，免费看每月最好的一天。`;
+        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}${only ? `，${only}` : ''}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。${BOOKS_N}择日古书合看，免费看每月最好的一天。`;
       } else {
         lines.push(`<p>这个月没有宜${doing}的日子。</p>`);
       }
@@ -141,8 +146,9 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       if (!sang && !r.top) {
         far = nearestGood(ev, i === 0 ? today : `${m}-01`, (x) => previews[months.indexOf(x)]);
         // 往后一年也没有上吉、次吉的，本月已有「平」就不必再给一个「平」
-        if (far && !(tierOf(far) === '平' && r.best)) lines.push(`<p>往后最近的${far.word}：<span class="nw"><b class="d">${far.date.slice(0, 4) === m.slice(0, 4) ? '' : `${far.date.slice(0, 4)}年`}${md(far.date)}（${wk(far.date)}）</b>${seal(tierOf(far))}</span>${onlySay(onlyHours(far, ev))}</p>${qingNote(ev, far)}`);
+        if (far && !(tierOf(far) === '平' && r.best)) lines.push(aheadLines(ev, m, far, `<p>往后最近的${far.word}：<span class="nw"><b class="d">${far.date.slice(0, 4) === m.slice(0, 4) ? '' : `${far.date.slice(0, 4)}年`}${md(far.date)}（${wk(far.date)}）</b>${seal(tierOf(far))}</span>${onlySay(lateSay(far, ev))}</p>${qingNote(ev, far)}`));
       }
+      if (!r.best) lines.push(offLine); // 先说最近的好日子，再说最近的上班日（同选日子）
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
       if (sangHere.length && !(sangHere.length === 1 && sangHere[0] === r.best?.date)) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
@@ -164,7 +170,7 @@ ${parts.join('\n')}
 <section class="plain">
 <h2>这些日子怎么挑出来的</h2>
 <ul>
-<li>《玉匣记》《协纪辨方书》等八部择日古书逐日合看。其中七部看说宜还是说忌：说宜的越多、说忌的越少，等级越高；另一部《剋择讲义》专门再查一遍忌日。<a class="nw" href="/huangli/#method">详细说明 ›</a></li>
+<li>《玉匣记》《协纪辨方书》等${BOOKS_N}择日古书逐日合看：说宜的越多、说忌的越少，等级越高；《剋择讲义》专查忌日。<a class="nw" href="/huangli/#method">详细说明 ›</a></li>
 <li>这里按北京时间，没有看我家的情况。在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。</li>${kid}${sangLi}
 </ul>
 </section>
@@ -179,12 +185,12 @@ ${sibs.length ? `<section class="plain"><h2>${esc(group!.label)}类的其他事<
 export const ctaCard = (href: string, label: string) => `<section class="card cta">
 <h2>想看得更细？</h2>
 <p><b>免费</b>：每个月最好的一天和每部书怎么说、最近的周末好日子、每天的宜忌。没有广告，不用登录。</p><p><b>会员</b>：全部候选日和逐日依据；按家人出生年和房子朝向再筛，推荐几点办。</p>
-<p class="price">包月 US$5.99，包年 US$29.99；符合条件的账号可先免费试用 7 天。<a class="nw" href="/huangli/#price">价格说明 ›</a></p>
+<p class="price">会员 ${PRICE_SHORT}；符合条件的账号可先免费试用 7 天。<a class="nw" href="/huangli/#price">价格说明 ›</a></p>
 <p><a class="btn" href="${href}">${label} ›</a></p>
 </section>`;
 
 function indexMeta(): Meta {
-  return { title: `按事看吉日：${PICK_COUNT} 件事哪天好 · 问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，八部择日古书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
+  return { title: `按事看吉日：${PICK_COUNT} 件事哪天好 · 问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，${BOOKS_N}择日古书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
 }
 function indexBody(): string {
   const gs = EVENT_GROUPS.filter((g) => g.label !== '常用');

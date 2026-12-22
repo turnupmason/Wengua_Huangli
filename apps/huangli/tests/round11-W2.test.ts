@@ -6,8 +6,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { answerTeaser, oftenOf, teaserOf, yearCount } from '../server/almanac';
 import { gengxinPage } from '../server/gengxin';
 import { zeriPage } from '../server/zeri';
-import { MONTH_TOPICS, monthWindow } from '../server/zeriMonth';
-import { ZODIAC, type EventId } from '../src/domain/almanacShared';
+import { MONTH_TOPICS, WORK_FIRST, monthWindow, officeFirst } from '../server/zeriMonth';
+import { BOOKS_N, RATING_BOOKS, ZODIAC, type EventId } from '../src/domain/almanacShared';
+import { bookRows } from '../src/domain/booksSay';
 import { isOfficeDay, holidayOf } from '../src/domain/holidays';
 import { fxRegion, HUANGLI_PRODUCTS, REFUND_NOTE } from '../src/domain/products';
 import { chongPartners, partnerLabel, type Jia } from '../src/services/jia';
@@ -42,8 +43,12 @@ describe('官网列的日子和 App 一致', () => {
     for (const m of win) {
       const h = html(`${t.slug}/${m}`), list = said(h, m), t0 = free(t.ev, m);
       for (const s of list) expect(s, `${t.slug} ${m}`).toEqual(app(t.ev, s.date));
-      if (t0.best) expect(list[0].date, `${t.slug} ${m} 最好`).toBe(t0.best.date);
-      if (!t0.top) {
+      // 说法总检查：签约、提车这类先给上班日（同选日子头一句），原来那天排第二
+      const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, t0.best?.date);
+      if (off && t0.best) { expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true); expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date); }
+      if (t0.best) expect(list[off ? 1 : 0].date, `${t.slug} ${m} 最好`).toBe(t0.best.date);
+      // 出行：年前那天更近的，不再说「往后最近」（同选日子先说年前）
+      if (!t0.top && !(t.ev === 'chuxing' && list[0]?.date < '2027-02-06' && !h.includes('往后最近'))) {
         const near = /往后最近[^：]*：[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
         expect(near && `${near[1]}-${pad(near[2])}-${pad(near[3])}`, `${t.slug} ${m} 最近`).toBe(t0.year?.lead?.date ?? yearCount(m, t.ev, undefined, TODAY).near?.date); // 第十一轮结论卡：等级最高里最早的那天，和 App 第一行同一天
       }
@@ -94,6 +99,16 @@ describe('官网列的日子和 App 一致', () => {
     for (const m of ['2027-01', '2027-04']) expect(said(html(`tiche/${m}`), m)[0]).toEqual(said(html(`qiyue/${m}`), m)[0]);
     expect(html('tiche/2027-04')).toContain('签约交易');
   });
+  it('书数全站一个来源：名单＝评级真正列的那几部；静态页、日课单、选日子页写的都是这个数', () => {
+    const rows = ((b) => bookRows(b.duizhao, b.judged, 'banjia', '搬家').map((r) => r.name.replace(/[《》]/g, '')))(free('banjia', '2027-01').best!.books!);
+    expect(rows.map((r) => r.replace('钦定', '').replace('选择', '')).sort()).toEqual(RATING_BOOKS.map((b) => b.replace('选择', '')).sort());
+    const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
+    for (const p of ['../../site/huangli/index.html', 'index.html', 'src/domain/pro.ts', 'src/domain/rank.ts', 'src/ui/PickView.tsx', 'server/zeri.ts', 'server/zeriMonth.ts']) for (const [x, n] of src(p).matchAll(/([一二三四五六七八九十]+部)(?:择日)?古书/g)) if (!/^几/.test(x)) expect(n, `${p} ${x}`).toBe(BOOKS_N);
+  });
+  it('先给上班日的几件和选日子同一张单', () => {
+    const list = /WORK_FIRST = new Set<[^>]*>\(\[([^\]]*)\]/.exec(readFileSync(resolve(__dirname, '../src/ui/PickView.tsx'), 'utf8'))![1];
+    expect([...list.matchAll(/'(\w+)'/g)].map((x) => x[1])).toEqual([...WORK_FIRST]);
+  });
   it('都说八部；目录能按现代说法搜到', () => {
     for (const p of ['', 'banjia', 'jiaqu', 'banjia/2027-01', 'kaigong']) expect(html(p)).not.toMatch(/七部择日/);
     const h = html('');
@@ -135,7 +150,7 @@ describe('介绍页（第十一轮）', () => {
       expect(say).toContain(name);
       expect(say).toContain('先填付款方式，当天不扣钱');
       expect(say).toContain(`自动续费，每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}`);
-      expect(say).toContain(`第 ${p.trialDays + 1} 天以前到「我的账号」›「管理订阅」里取消，就不收钱`);
+      expect(say).toContain(`第 ${p.trialDays + 1} 天以前到「我的」›「我的账号」›「管理订阅」里取消，就不收钱`);
     }
     expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });
