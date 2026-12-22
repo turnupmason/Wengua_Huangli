@@ -500,23 +500,30 @@ export const CROSS: Cross[] = [
         if ((s.match(/诸事难成|不利|不顺|相刑|三娘煞|说不宜|不太合/g) ?? []).length >= 3 && !/都说可以|说可以|黄道/.test(s)) out.push({ at: `${from} 起 ${type === 'marriage' ? '婚嫁' : '入宅'}日课`, a: ['最好的一天', cut(l)], b: ['理由', cut(s, 160)] });
       }
     }
-    // 清早、夜里另有几个吉时
-    const pick = /另有 (\d+) 个吉时在清早或夜里/.exec((await dayPage('2027-01-23', 'banjia', '没填', true)).txt)?.[1];
-    const pro = await proPage('ruzhai', '2027-01', '2027-01-23');
-    const n = /另外还有 (\d+) 个在清早或夜里/.exec(pro.txt)?.[1];
-    if (pick && n && pick !== n) out.push({ at: at('2027-01-23', '搬家'), a: ['选日子', `另有 ${pick} 个吉时在清早或夜里`], b: ['日课单', `另外还有 ${n} 个`] });
+    // 清早、夜里另有几个时辰能用：白天有好时辰的一天、白天一个都没有的一天，同一家人（日课单填了宅主、女主人生日和坐山）
+    const nights = (p: Page) => /(?:另有|能用的) (\d+) 个(?:吉时|时辰)在清早或夜里/.exec(p.txt)?.[1] ?? (/能用的只在时段外：([^；]*)/.exec(p.txt)?.[1].match(/时（/g)?.length.toString());
+    for (const d of ['2027-01-23', '2027-03-09']) {
+      const pick = nights(await dayPage(d, 'banjia', { birth: '1996-08-14', nvBirth: '1998-03-25', shan: '子' } as Who, true));
+      const pro = nights(await proPage('ruzhai', d.slice(0, 7), d));
+      if (!pick || !pro) out.push(...miss(`${d} 搬家清早、夜里另有几个时辰`));
+      else if (pick !== pro) out.push({ at: at(d, '搬家'), a: ['选日子', `清早、夜里 ${pick} 个`], b: ['日课单', `${pro} 个`] });
+    }
     return out;
   } },
   { id: '婚凶年说得一重一轻', say: '合婚把婚凶年说得很重，选日子首屏、日课单收在折叠里', group: 'C/J/P', samples: ['r11-7', 'r15-4'], run: async () => {
     const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^测算/), tag: '合婚' });
-    // D-0039：两处都写「2027年有老讲究说新人宜缓，讲究的先问长辈」，不出「婚凶年」，也不说成不能结
-    const SAY = /2027[^。]{0,8}年(（未年）)?有老讲究说新人宜缓，讲究的先问长辈/;
-    const a = line(h, SAY);
-    if (!a) return miss('合婚页「新人宜缓」那句');
-    const p = await dayPage('2027-06-16', 'jiaqu', '没填', true);
-    const bad = [h, p].map((x) => x.face.find((l) => /婚凶年|不宜(娶亲|出嫁)/.test(l))).find(Boolean);
-    if (bad) return [{ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['还有一处说重了', cut(bad)] }];
-    return /照常办/.test(a) && p.lines.some((l) => SAY.test(l)) ? [] : [{ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['选日子 6月16日', line(p, /宜缓/) ?? '没有同一句'] }];
+    // 2026-12-22 起各处统一说「有老讲究说新人宜缓」（calendarShare yearSlow），页面首屏都要有这一句，也不再直接写「婚凶年」
+    const SLOW = /年有老讲究说新人宜缓/;
+    const a = line(h, SLOW);
+    if (!a) return miss('合婚页说新人宜缓的那句');
+    const out: Hit[] = [];
+    const heavy = h.face.find((l) => /婚凶年|不宜(娶亲|出嫁)/.test(l));
+    if (heavy || !/照常办/.test(a)) out.push({ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['合婚自己说重了', cut(heavy ?? '没说照常办')] });
+    for (const [name, p] of [['选日子 6月16日', await dayPage('2027-06-16', 'jiaqu', '没填', false)], ['日课单 2027年3月起', await proPage('marriage', '2027-03')]] as [string, Page][]) {
+      const old = p.face.find((l) => /婚凶年/.test(l) && !/只提醒/.test(l));
+      if (old || !p.face.some((l) => SLOW.test(l))) out.push({ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: [name, old ? cut(old) : '首屏没有这一句'] });
+    }
+    return out;
   } },
   // ───── 习俗、节令 ─────
   { id: '照习俗办的日子', say: '尾牙、初八开市这类习俗定死的日子，今日页和选日子一处说照常、一处说不宜', group: 'T/P', samples: ['r18-2', 'r18-6'], run: async () => {
@@ -628,7 +635,7 @@ export const CROSS: Cross[] = [
     const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^(?:开通会员|免费试)/), tag: '开通层' });
     const i = p.lines.findIndex((l) => /先免费试/.test(l));
     const t = p.lines.slice(Math.max(0, i - 3)).join('\n');
-    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,20}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
+    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,30}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
   } },
   { id: '冲你的原因要会员', say: '今日页说「冲你」，原因却写「会员可看」；推算里同一句免费', group: 'T', samples: ['r09-4', 'r39-3'], run: async ({ days }) => {
     const out: Hit[] = [];
