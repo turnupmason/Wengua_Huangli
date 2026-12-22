@@ -392,7 +392,8 @@ export default function HehunTool() {
             <Answer
               tone={good ? 'ji' : 'ping'}
               head={head}
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')} 项相合`, n('中') && `${n('中')} 项平常`, n('凶') && `${n('凶')} 项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
+              /* 数字和「项」用不断行空格连着（第十轮 p05-8 p33-10） */
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
               rows={rows}
             />
             {/* 第十轮 p24-4：生肖相冲相害是长辈最常问的，结论下面就回答，不藏在折叠里 */}

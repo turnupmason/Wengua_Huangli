@@ -66,9 +66,6 @@ it('p17-4 修房：下一个能动的月份在所选月份之后；到 2098 年�
   expect(nextOk(2026, 12, f)!.a > '2027-02-01').toBe(true);
   expect(nextOk(2098, 12, f)).toBeUndefined();
 });
-  if (r) expect(JSON.stringify(r)).toMatch(/202[678]/);
-  expect(nextOk(2098, 12, { fang: '南', shan: '', where: '' as never })).toBeUndefined();
-});
 it('p27-1 p35-1 文昌日：诸事不宜、两样都凶的去掉；只有一样不凶的写明；凶时不叫人挑；断网给 null', async () => {
   const days = ['2027-03-01', '2027-03-02', '2027-03-03', '2027-03-04'];
   expect(await okDays(days, '午')).toEqual({ days: [{ date: '2027-03-03', use: '入学拜师' }, { date: '2027-03-04', use: '' }], hour: true });
