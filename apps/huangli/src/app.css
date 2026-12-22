@@ -739,7 +739,10 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-foot-why { display: inline; }
 .leaf-foot-why > summary { display: inline; padding: 12px 6px; margin-right: -6px; /* 行内上下内边距不改排版，只把点按区撑到约 41px */ color: var(--jin); font: var(--fs-sm) var(--sn); cursor: pointer; list-style: none; }
 .leaf-foot-why > summary::-webkit-details-marker { display: none; }
-.leaf-foot-why[open] > summary { display: none; }
+/* 展开后仍可再次点按、用回车或空格收起，焦点保留在原处。 */
+.leaf-foot-why[open] > summary { text-decoration: underline; text-underline-offset: .2em; }
+/* 行内 summary 的点按区伸到上下行，焦点边框应留在文字所在的行内。 */
+.app .leaf-foot-why > summary:focus-visible { outline-offset: -4px; }
 .leaf-chong-top .leaf-taisui { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .leaf-chong-top button.leaf-chong-edit { min-height: 32px; margin: -6px 0 -6px 6px; font-weight: 400; font-size: var(--fs-sm); }
 .today-birth { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); }
@@ -975,3 +978,8 @@ body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margi
 .app .leaf-chong-top small.leaf-taisui { display: block; margin: 6px 0 0; line-height: 1.55; }
 .app .leaf-chong-top small.leaf-taisui + small.leaf-taisui { margin-top: 2px; }
 .app .leaf-chong-top button.leaf-chong-edit { margin: 2px 0 -6px; padding-inline: 0; }
+/* 第九轮收尾（iOS 真 Safari couple5 12/22：常看满 5 件＋夫妻孕妇，「改我家 ›」独占一行把「宜」第一行压到底栏下 8–13px）：最后一条小字改成行内、「改我家 ›」接在它句末；前面用零高的块状 ::before 断行，仍是每条另起一行 */
+.app .leaf-chong-top small.leaf-taisui:has(+ button.leaf-chong-edit), .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui:last-child { display: inline; margin: 0; }
+.app .leaf-chong-top small.leaf-taisui:has(+ button.leaf-chong-edit)::before, .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui:last-child::before { content: ''; display: block; margin-top: 6px; }
+.app .leaf-chong-top small.leaf-taisui + small.leaf-taisui:has(+ button.leaf-chong-edit)::before, .app .leaf-chong-top .leaf-chong-extra:has(+ button.leaf-chong-more + button.leaf-chong-edit) > small.leaf-taisui + small.leaf-taisui:last-child::before { margin-top: 2px; }
+.app .leaf-chong-top small.leaf-taisui + button.leaf-chong-edit { margin-block: 0; }

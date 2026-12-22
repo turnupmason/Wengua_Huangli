@@ -18,23 +18,24 @@ const HONG = { name: '我们俩', engaged: true, nanName: '阿宏', nvName: '小
 const open = (p) => p.locator('summary', { hasText: '我家' }).first().click();
 
 // [编号, 端口, 路径, 我家, 动作, 要有的, 不能有的]
+// 第九轮收尾 2026-12-21：主线设计复审后「建议填」并进标签同一行、「改我家›」不留空、时辰格两行写「前一天／23–1」、时辰禁忌合成「这天时辰不要选X时（老书说不吉；…）」，期望跟着改，意思不变
 const S = [
-  ['B-02', 'f', '#/today', null, async (p) => { await p.getByRole('button', { name: /填生日，看冲不冲你/ }).click(); await p.waitForTimeout(400); }, ['你的生日\n建议填', '更多：已婚或准备结婚'], ['第 1 位']],
-  ['B-01', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '准备结婚' }).click(); }, ['新郎的生日\n建议填', '新娘的生日'], ['第 1 位', '第 2 位']],
+  ['B-02', 'f', '#/today', null, async (p) => { await p.getByRole('button', { name: /填生日，看冲不冲你/ }).click(); await p.waitForTimeout(400); }, ['你的生日建议填', '更多：已婚或准备结婚'], ['第 1 位']],
+  ['B-01', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '准备结婚' }).click(); }, ['新郎的生日建议填', '新娘的生日'], ['第 1 位', '第 2 位']],
   ['B-21', 'm', '#/pick?e=banjia', null, async (p) => { await open(p); await p.getByRole('button', { name: '已婚' }).click(); }, ['还没填：填好点「保存」'], ['已保存']],
   ['B-05', 'm', '#/pick?e=kaoshi', one(FAM), null, ['这件事看去办的那个人，在上面选是谁；没选时下面是通用结论。'], ['还没选为谁办，先按']],
   ['B-12', 'm', '#/pick?e=titou&m=2026-12', one(FAM), null, ['大宝'], []],
-  ['B-06', 'm', '#/today', one(SUSU), null, ['改我家 ›'], []],
+  ['B-06', 'm', '#/today', one(SUSU), null, ['改我家›'], []],
   ['B-08', 'm', '#/pick?e=kaoshi&d=2026-12-31&w=妻子', one(HONG), null, [], ['和阿宏的出生年正面相冲', '和阿宏（属鸡）相破']],
   ['B-09', 'f', '#/pick?e=chuxing&m=2026-12&d=2026-12-18', one({ ...SUSU, nanName: undefined, name: '我自己', birth: '1990-06-15' }), null, ['不冲你（属马）'], ['「我自己」的人']],
   // 第九轮 K1（D-0024 第 23 条）：「我家」填了称呼的新人按名字叫，同一页不再混「新娘」「女方」
-  ['B-15', 'm', '#/pick?e=jiaqu&m=2027-10&d=2027-10-17', one(TANG), null, ['小唐的生肖', '按《剋择讲义》看小唐的出生年不利', '对小唐不利', '小唐（辛巳年生）辰时犯三杀', '这天刑小唐的生肖'], ['古书说阿杰', '对小孩不利', '女方（', '对女方不利', '新娘', '新郎', '你家：女方']],
+  ['B-15', 'm', '#/pick?e=jiaqu&m=2027-10&d=2027-10-17', one(TANG), null, ['小唐的生肖', '按《剋择讲义》看小唐的出生年不利', '这天时辰不要选辰时（老书说不吉；按《剋择讲义》看小唐的出生年）', '这天刑小唐的生肖'], ['古书说阿杰', '对小孩不利', '女方（', '对女方不利', '新娘', '新郎', '你家：女方']],
   ['B-16', 'm', '#/pick?e=titou&m=2026-12&d=2026-12-17', one(SUSU), null, [], ['和苏苏（属龙）相破、和苏苏（属龙）相破', '属龙的家人']],
   ['B-14', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(K9), null, ['冲合伙人老王'], []],
   ['B-22', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, ['美甲店（店铺）大门朝南'], ['美甲店（店铺）大门朝南（老说法']],
   ['C-01', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(XM), null, [], ['清早出发', '和房子坐向']],
   ['C-11', 'm', '#/pick?e=qiuyi&m=2026-12&d=2026-12-16', one(SUSU), null, ['看病听医院安排，不必择时'], []],
-  ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天 23–1 点'], []],
+  ['C-19', 'm', '#/pick?e=dongtu&m=2027-01&d=2027-01-05', one(XM), null, ['前一天\n23–1'], []],
   ['C-06', 'm', '#/pick?e=kaiye&m=2027-01&d=2027-01-05', one(XM), null, ['跨交节'], ['交节以后能用的时辰只有', '22:10 后可用']], // 回归 C-06：这天亥时凶，不挂「后可用」
   ['u5', 'm', '#/pick?e=dinghun&m=2027-01&d=2027-01-14&g=卯', one({ name: '我们家', birth: '1987-08-08', nvBirth: '1989-08-08', lead: '丈夫', shan: '子' }), async (p) => { await p.reload(); await p.waitForTimeout(2500); }, [], []],
   // 第九轮修1 J1：日课单（卡、两日比较、定稿区、核对单）同一张单子只叫新郎、新娘；资料栏「新郎（男方）」「新娘（女方）」

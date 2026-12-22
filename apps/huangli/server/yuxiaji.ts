@@ -811,7 +811,7 @@ export const EVENTS: EventRule[] = [
     ].filter((x): x is string => !!x),
   },
   {
-    id: 'kaoshi', label: '应试赴考', section: '应试赴举吉日', ji: '破',
+    id: 'kaoshi', label: '考试面试', section: '应试赴举吉日', ji: '破',
     byMonth: {
       1: EXAM('乙丑，辛未，乙未，丁酉'), 2: EXAM('丙寅，已卯，辛卯，壬寅，癸卯，丙申，丁巳'), 3: EXAM('癸酉，庚辰，丁酉，己酉'),
       4: EXAM('庚辰，甲辰，壬辰，甲子，庚子'), 5: EXAM('甲申，乙亥，庚辰，甲辰，丁亥'), 6: EXAM('丙寅，庚寅，甲寅'), 7: EXAM('辛未，丁未'),

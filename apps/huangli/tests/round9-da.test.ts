@@ -133,7 +133,7 @@ describe('Q4 C：丧事俗忌只同级排后，次吉一定在平前', () => {
 });
 
 describe('Q5 B＋A：偏冲天嗣（1.41.0，R-YXJ-2E0-001）', () => {
-  it('规则集 1.41.0', () => expect(RULESET.version).toBe('1.41.0'));
+  it('规则集 1.41.0 起', () => expect(RULESET.version >= '1.41.0').toBe(true));
   it('女方办事那年满 50 周岁（立春起算）以上不看；不到 18 的按再大一个甲子算', () => {
     const f = dayFacts('2027-03-01'); // 丁未年
     expect(tianSiOld('丁巳', f)).toBe(true); // 1977 年生，50

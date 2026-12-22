@@ -30,8 +30,8 @@
    按钮与选中一律墨色；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-0089bf93fe.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-a4078e843d.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-a09e800230.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-5ea4438124.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -48,6 +48,15 @@
   --song-body: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
   --sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
+/* 介绍页和月历遵守同一省流量选择，避免翻页前先下载两份中文字库。 */
+:root[data-local-fonts] {
+  --song: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --song-body: var(--song);
+}
+:root[data-local-fonts]:lang(zh-Hant) {
+  --song: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+}
+
 </style>
 <style id="night" media="(prefers-color-scheme: dark)">
   /* 深色同 App：墨色按钮反成纸色底、深字 */
@@ -55,6 +64,10 @@
     --ji: #6db585; --xiong: #e8705f; --jin: #c9a86a; --zhu-2: #ede3c8; --on-zhu: #171511; --hong: #ede3c8; --hong-bg: rgba(237, 227, 200, .08); }
 </style>
 <script>
+(function (net) {
+  if (net && (net.saveData || /^(slow-2g|2g)$/.test(net.effectiveType) ||
+      (net.downlink > 0 && net.downlink <= 2.5))) document.documentElement.dataset.localFonts = '';
+})(navigator.connection);
 try {
   var theme = localStorage.getItem('wengua.web.theme');
   if (theme === 'dark' || theme === 'light') {
@@ -727,7 +740,7 @@ section.sec.alt { background: var(--card); }
       <li><a href="/huangli/app/#/pick?e=manyue"><b>宝宝满月酒</b>满月请亲友吃酒</a></li>
       <li><a href="/huangli/app/#/pick?e=dongtu"><b>破土动工</b>建房、厂房开工</a></li>
       <li><a href="/huangli/app/#/pick?e=chuxing"><b>出行远行</b>出远门、开车跑长途</a></li>
-      <li><a href="/huangli/app/#/pick?e=kaoshi"><b>考试、面试</b>都按「应试赴考」看</a></li>
+      <li><a href="/huangli/app/#/pick?e=kaoshi"><b>考试、面试</b>升学、考证、求职都能看</a></li>
       <li><a href="/huangli/app/#/pick?e=titou"><b>理发剃头</b>剪发、烫发、染发</a></li>
       <li><a href="/huangli/app/#/pick?e=anzang"><b>出殡安葬</b>选下葬的日子</a></li>
       <li><a href="/huangli/app/#/pick?e=qifu"><b>祈福还愿</b>去寺庙、宫观求福</a></li>
@@ -976,8 +989,8 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历办说为么内价开单场给择师帮数这听谁书选别条写结业签约装费录时会员换样农发没里张鳌头虑记资冲协纪诹览后枢学讲义复计综贼级两准当对个标绿变摊几点页话来过网络无岁节气还订双动带预详属龙进门筛荐类见与据墙铺顶营车户满项宝请亲厂远长试应烫殡愿庙宫观扫坟论处参范围软纸词买针诉梦输笔画读边摆报儿关从适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财余绍课较检仅实际额银组织体暂规则断语职丧馆并连档谨横竖红电图设备机导专题吗传统广闻讯术释态栏着补于殓灵斩启攒寿妇显钉旧医询称务识间隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
-var FF = '問黃曆辦說為麼內價開單場給擇師幫數這聽誰書選別條寫結業簽約裝費錄時會員換樣農發沒裡張鰲頭慮記資沖協紀諏覽後樞學講義復計綜賊級兩準當對個標綠變攤幾點頁話來過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類見與據牆鋪頂營車戶滿項寶請親廠遠長試應燙殯願廟宮觀掃墳論處參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關從適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財餘紹課較檢僅實際額銀組織體暫規則斷語職喪館並連檔謹橫豎紅電圖設備機導專題嗎傳統廣聞訊術釋態欄著補於殮靈斬啟攢壽婦顯釘舊醫詢稱務識間隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
+var FJ = '问黄历办说为么内价开单场给择师帮数这听谁书选别条写结业签约装费录时会员换样农发没里张鳌头虑记资冲协纪诹览后枢学讲义复计综贼级两准当对个标绿变摊几点页话来过网络无岁节气还订双动带预详属龙进门筛荐类见与据墙铺顶营车户满项宝请亲厂远长试证职烫殡愿庙宫观扫坟论处参范围软纸词买针诉梦输笔画读边摆报儿关从适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财余绍课较检仅实际额银组织体暂规则断语丧馆并连档谨横竖红电图设备机导专题吗传统广闻讯术释态栏着补于殓灵斩启攒寿妇显钉旧医询称务识间隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
+var FF = '問黃曆辦說為麼內價開單場給擇師幫數這聽誰書選別條寫結業簽約裝費錄時會員換樣農發沒裡張鰲頭慮記資沖協紀諏覽後樞學講義復計綜賊級兩準當對個標綠變攤幾點頁話來過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類見與據牆鋪頂營車戶滿項寶請親廠遠長試證職燙殯願廟宮觀掃墳論處參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關從適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財餘紹課較檢僅實際額銀組織體暫規則斷語喪館並連檔謹橫豎紅電圖設備機導專題嗎傳統廣聞訊術釋態欄著補於殮靈斬啟攢壽婦顯釘舊醫詢稱務識間隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
 var FW = '登录 登入 理发 理髮 复核 複核 周四 週四 周日 週日 周六 週六 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周一 週一 周二 週二 周三 週三 周五 週五 冬月 十一月 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
@@ -1239,8 +1252,32 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;if(/flex|grid/.test(getComputedStyle(l.parentNode).display))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var k=l.data.length-m[1].length;if(k>1&&/日子|大凶|小凶|上吉|次吉|开业|開業|搬家|入宅|安葬|装修|裝修|时辰|時辰|什么|什麼|古书|古書|会员|會員/.test(l.data.substr(k-1,2)))k--;var t=l.splitText(k),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};
-/* 常用词不拆两行（2026-12-22，同 App 的 tidy）：连同后面紧跟的标点包起来；换字前先并回原文 */
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail = function () {
+  var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');
+  // 先读样式再一起改 DOM。父子节点可能指向同一段文字，按原顺序只包一次。
+  var changes = new Map();
+  document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function (el) {
+    if (el.classList.contains('kt') || (el.textContent || '').trim().length < 6) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, last;
+    while ((node = walker.nextNode())) if (/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(node.data)) last = node;
+    if (!last || changes.has(last) || last.parentNode.classList.contains('kt')) return;
+    var match = T3.exec(last.data) || T.exec(last.data);
+    if (!match || /flex|grid/.test(getComputedStyle(last.parentNode).display)) return;
+    var at = last.data.length - match[1].length;
+    // 段尾小段从整词开头算起，不把「日｜子变灰」拆开
+    if (at > 1 && /日子|大凶|小凶|上吉|次吉|开业|開業|搬家|入宅|安葬|装修|裝修|时辰|時辰|什么|什麼|古书|古書|会员|會員/.test(last.data.substr(at - 1, 2))) at--;
+    changes.set(last, at);
+  });
+  changes.forEach(function (at, node) {
+    var tail = node.splitText(at), span = document.createElement('span');
+    span.className = 'kt';
+    span.style.whiteSpace = 'nowrap';
+    tail.parentNode.replaceChild(span, tail);
+    span.appendChild(tail);
+  });
+})();
+window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
+<script>/* 常用词不拆两行（2026-12-22，同 App 的 tidy）：连同后面紧跟的标点包起来；换字前先并回原文 */
 window.keepWords=function(){var R=/(上吉|次吉|大凶|小凶|宜忌|开业|開業|搬家|入宅|安葬|装修|裝修|日子|时辰|時辰|什么|什麼|可用|选填|選填|古书|古書|一样|一樣|会员|會員|首篇|月历|月曆)[，。、；：！？）」』》]*/g,w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){var e=n.parentElement;if(n.data.trim().length>7&&!e.closest('script,style,.kt,.kw,button,option')&&!/flex|grid/.test(getComputedStyle(e).display)&&!/nowrap/.test(getComputedStyle(e).whiteSpace))a.push(n)}a.forEach(function(n){var m=[],x;R.lastIndex=0;while((x=R.exec(n.data)))m.push([x.index,x[0].length]);m.reverse().forEach(function(q){n.splitText(q[0]+q[1]);var t=n.splitText(q[0]),sp=document.createElement('span');sp.className='kw';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})};
 window.keepWordsUndo=function(){document.querySelectorAll('span.kw').forEach(function(sp){var a=sp.previousSibling,b=sp.nextSibling;a.data+=sp.textContent+b.data;b.remove();sp.remove()})};window.keepWords();</script>
 <script async src="/huangli/app/pick-intent.js"></script>

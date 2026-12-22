@@ -65,7 +65,34 @@ describe('U4：离线外壳与加载失败', () => {
 describe('U5：官网介绍页', () => {
   const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8');
   it('段尾不断行不拆 flex、grid 里的字（「搬　家入宅」「查看今｜日黄历」）', () => {
-    expect(page).toContain("if(/flex|grid/.test(getComputedStyle(l.parentNode).display))return;");
+    const script = page.match(/<script>[^<]*?\(window\.keepTail\s*=[\s\S]*?<\/script>/)?.[0];
+    expect(script).toBeTruthy();
+    const root = document.createElement('div');
+    root.innerHTML = '<p style="display:flex">查看今日黄历吧</p><p style="display:grid">查看今日黄历吧</p>' +
+      '<p><span>查看今日黄历吧</span></p><p>查看择日的依据</p>';
+    document.body.appendChild(root);
+    try {
+      const api: { keepTail?: () => void; keepTailUndo?: () => void } = {};
+      const source = script!.slice(script!.indexOf('(window.keepTail'), -'</script>'.length);
+      const texts = root.textContent;
+      // 使用实际介绍页脚本检查样式判断及读写顺序，避免绑定局部变量名。
+      const apply = new Function('window', 'document', 'getComputedStyle', source);
+      apply(api, { querySelectorAll: root.querySelectorAll.bind(root), createTreeWalker: document.createTreeWalker.bind(document),
+        createElement: document.createElement.bind(document) }, (el: HTMLElement) => {
+        expect(root.querySelector('.kt')).toBeNull();
+        return getComputedStyle(el);
+      });
+      expect(root.querySelector('[style] .kt')).toBeNull();
+      expect(root.querySelectorAll('.kt')).toHaveLength(2);
+      expect(root.querySelector('.kt .kt')).toBeNull();
+      api.keepTailUndo!();
+      expect(root.querySelector('.kt')).toBeNull();
+      expect(root.textContent).toBe(texts);
+      api.keepTail!();
+      expect(root.querySelectorAll('.kt')).toHaveLength(2);
+    } finally {
+      root.remove();
+    }
   });
   it('figcaption 只给直接子元素上金色宋体（「未填个人资料」后三字不再变色）', () => {
     expect(page).toContain('.sample figcaption > span:first-child {');

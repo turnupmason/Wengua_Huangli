@@ -369,6 +369,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
   .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
+  .app .pick-layout-m ~ .alm-grid { clear: right; } /* 第十轮：说明只一行时，月历被浮着的按钮挤窄、右边空一列（9 人报） */
   .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
 }
 /* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */
@@ -385,13 +386,13 @@ details[open] > summary .fold-hint.is-hint { display: none; }
    同时重置宽屏 left，防止 left + right 把「休」「班」的宽度挤到零。 */
 @container (max-width: 539px) {
   .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 20px; min-height: 70px; }
+  /* 第十轮：上面留了 20px 给「休」，格子没跟着加高，章和 ✕ 就压住农历、节日（p02-2 等 4 人）：20 + 日期 + 农历 + 间距 + 章 + 底边 */
+  .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: calc(4.25rem + 26px); }
   .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; left: auto; right: 4px; font-size: 11px; }
-  /* 上面多留了一行，印章钉在格底，格子要跟着加高，不然「上吉」又压住农历字（创始人 2026-12-04 报过） */
-  .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: auto; min-height: calc(20px + 1.875rem + 1rem + 1.125rem + 14px); }
 }
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
-  .app .alm-grid.is-marking:not(.as-list) > .alm-cell { min-height: calc(40px + 3.2rem); }
+  .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: calc(40px + 3.2rem); }
   .app .alm-grid:not(.as-list) > .alm-cell > b { font-size: min(var(--fs-lg), 8cqi); height: 1.25em; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:not([data-three]) { font-size: clamp(12px, 5.4cqi, 14px); }
   .app .alm-grid:not(.as-list) > .alm-cell::before { inset: 1px; border-radius: 8px; }

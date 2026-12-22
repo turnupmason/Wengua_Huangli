@@ -888,6 +888,8 @@ html.preview-open { overflow: hidden; }
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }
+/* 第九轮收尾（today-fold J-18）：大字号下「还有太岁、胎神的提醒 ›」点按区下沿出 2px，靠和好时辰之间的空隙避开；冲煞里另有链接时上一条把空隙清零，叠 1–2px，这里留回 2px */
+html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)):has(.leaf-chong-more, .leaf-chong-edit) + .leaf-hours { margin-top: 2px; }
 
 /* 2026-12-14：常看「编辑」面板底部的「完成」跟着屏幕走（面板很长，往下翻时顶上那颗看不见）；手机上停在底部标签栏上方 */
 .app .today-hero:has(> .today-often-pick) { overflow: clip; } /* hidden 会让 sticky 失效；clip 一样裁边但不成滚动容器 */
@@ -1056,6 +1058,8 @@ html.preview-open { overflow: hidden; }
   .app .today-hours .zl-sum .tw .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
   html[data-fs='3'] .app .today-page .leaf > .leaf-body:has(> .leaf-jumps) { column-gap: 7px; }
 }
+/* 第九轮收尾（today-fold 重资料：超大字号 12/22 常看满 5 件「宜」第一行低 20px）：手机超大字号时提醒按钮不写「还有」，和「改我家 ›」并成一行，省出一行 */
+@media (max-width: 680px) { html[data-fs='3'] .app .leaf-chong-top .leaf-chong-pre { display: none; } }
 
 /* 走查 2026-12-20：深色下撕页抬头原是整条米白（--zhu-bg 反色），成了全屏最亮的一块；改用比纸面略亮的墨绿，配浅字 */
 @media screen and (prefers-color-scheme: dark) {

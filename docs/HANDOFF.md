@@ -8,6 +8,18 @@
 - 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了用 `docs/ios/store-shots.cjs` 重拍，`tests/site-examples.test.ts` 会提醒。
 - **待创始人**：App Store 文案定稿与上传；发帖稿由本人发。TestFlight 仍先不传；真机与 VoiceOver 未复查。
 
+## 2026-12-21 · 第九轮收尾（claude/r9-close，基于主线 3bb51e9a；规则集 1.41.0 → 1.41.1，只改名字）
+- 创始人 2026-12-21：「应试赴考／考试面试」交 Claude 定，第十轮先不做，先把第九轮的问题都解决。
+- 统一叫「考试面试」（1.41.1；基线换名后与 1.41.0 逐字相同；老叫法仍搜得到；`tests/r9-close.test.ts`）。
+- 今日页大字号：手机特大字号常看满 5 件也挪到撕页后；超大字号提醒按钮去「还有」与「改我家 ›」并行；冲煞小链接点按区不再叠好时辰。WebKit 预筛常规四档 × 45 屏、重资料特大 24/24 全过，超大 22/24（「姐姐家」12/22 差 21px，记在 CHANGELOG）。
+- 核过不改：长馆址竖排红单（新回归 `e2e/red-long-addr.cjs`）、解梦头条、交节时刻与时段写法、界面清单 3–8 项。
+- 验证：vitest 261 files / 4163 passed、1 skipped；build；e2e flow×2、pro、pro-templates、share、no-code-leak×2、round9-jia、round9-dianji、red-long-addr、today-fold（超大）全过。iOS 模拟器检查见交接回复。
+- 合入主线 6d2d7c00 后：**手机今日页点开「要办什么事？」整页横滚约 578px**（线上同样复现；设计复审把分类排成一行横滑后，今日主列是单列 grid 未限宽，被横滑行撑到 952px）——`.today-main, .today-side` 加 `grid-template-columns: minmax(0, 1fr)`；`e2e/round9-jia.cjs` 版式检查原就会查出，现 0 溢出。
+- 官网介绍页 `site/huangli/index.html`「考试、面试」一行原写「都按「应试赴考」看」，改「升学、考证、求职都能看」，繁体字表重做（`MAKE_SITE_FANTI=1`）。
+- 测试跟主线现行说法：`e2e/flow.cjs` 免费月历允许顶上预告说出的那一天盖章（设计复审 cbffe03b 起）；`e2e/round9-jia.cjs` 五处期望（「建议填」同行、「改我家›」、时辰格两行、时辰禁忌合句）；`e2e/today-fold.cjs` O-04 认「12月22日，冬至」。
+- iOS 真 Safari（b12b2ff5）：常看满 5 件＋夫妻孕妇（couple5）12/22，「宜」第一行掉到底栏下 8–13px——主线设计复审 cbffe03b 把冲煞小字逐条另起一行、「改我家 ›」也独占一行，比原来高 66px。最后一条小字改行内、「改我家 ›」接在它句末（前面零高块状 ::before 断行，仍每条另起一行），省一行约 20px（本机 WebKit 669→649，底栏 653）。
+- iOS 逐页「日课单-家用版」：17 Pro 两次停在日课单首页（慢启动静态首屏点了没反应）——`src/devFold.ts`（只在开发服务器）没进表单就隔 2 秒再点，最多 30 秒。
+
 ## 2026-12-21（续十八）· 全站逐屏截图审图后的修正（同分支 claude/visual-audit，上一提交 c74beb4f；规则集不变）
 
 - 创始人 2026-12-21「合并上线，再逐张查，全部弄完。UI设计必须都满分」。改了什么见 CHANGELOG「续十八」。

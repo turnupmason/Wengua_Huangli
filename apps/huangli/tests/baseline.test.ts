@@ -57,6 +57,7 @@
  * 39. 1.40.1（D-0036 追加，R-YXJ-2D0-010）：单身女性安床时辰不看六十女——只在填了「我家」一个人时起作用，基线逐日与 1.40.0 相同（只换版本号）；正反例见 tests/rule-1401.test.ts。
  * 40. 1.41.0（D-0037 Q5，R-YXJ-2E0-001）：女方 50 岁以上不看天嗣——要生年干支，基线（不填「我家」、新人只填生肖）各事综合等级逐日与 1.40.1 相同；
  *     Q1、Q3 只动排序（zonghe.jump、排序键第一项），2026-12 搬家样例里 zonghe 多 back、key 变的几天见 CHANGES；正反例见 tests/round9-da.test.ts。
+ * 41. 1.41.1（第九轮收尾，创始人 2026-12-21 交 Claude 定）：事项「应试赴考」改叫「考试面试」（和今日页快捷按钮一致）——只改名字，各事综合等级、《玉匣记》专项、月历、时辰逐日与 1.41.0 相同，撕页宜忌栏里的名字跟着变。
  * 15. 1.15.0（D-0011）相主扶山只在填了「我家」资料时起作用，不填时逐日与 1.14.0 相同（另见 tests/xiangzhu.test.ts）。
  * 14. 1.13.0（D-0008）只加综合等级；1.14.0（D-0010）只改综合等级的计票（协纪、诹吉合一票，加董公、历学会通）：两版《玉匣记》专项逐日都与 1.12.0 相同。
  * 9. 1.8.0（ZHENGLI 第六节）：门光星大月十二、纳猫乙丑、安葬补判重丧等、七个入口补判原文已列忌项；相对 1.7.0 每个变化都须由这几条解释，婚嫁不变。
@@ -64,7 +65,7 @@
  *    出现解释不了的变化，测试失败。有意修正规则时，先按 docs/rules/RULE_PROCESS.md 升版本、记 CHANGES.md，
  *    再用 MAKE_BASELINE=1 重做新版本基线（旧基线保留），不要直接改断言。
  */
-import base from './fixtures/baseline-yuxiaji-compat-1.41.0.json';
+import base from './fixtures/baseline-yuxiaji-compat-1.41.1.json';
 import v1280 from './fixtures/baseline-yuxiaji-compat-1.28.0.json';
 import v1270 from './fixtures/baseline-yuxiaji-compat-1.27.0.json';
 import v1260 from './fixtures/baseline-yuxiaji-compat-1.26.0.json';
