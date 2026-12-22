@@ -155,10 +155,11 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       const verdict = T(r, '.alm-verdict-head');
       // D-0037 Q7 B（创始人 2026-12-19）：考试、面试的日子是别人定的，凶日也先说「照常去考」，等级放后一行；签约、出行仍不说
       if (/凶/.test(verdict) && ev === 'kaoshi') expect(T(r, '.leaf-sum')).toMatch(/^考试、面试的日子是定的，照常去考/);
+      else if (/凶/.test(verdict) && ev === 'chuxing') expect(T(r, '.leaf-sum')).toMatch(/^票买好了的，照常走/); // 第十一轮 D-0039：出行同考试
       else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
-      if (d === '2027-01-05') expect(T(r, '.alm-why-note')).toContain('也没有能用的时辰，能改就改一天');
+      if (d === '2027-01-05') await waitFor(() => expect(T(r, '.leaf-sum')).toMatch(/白天没有吉时，.+(可以用|钟点办)/));
       r.unmount();
     }
   }, 90000);
@@ -451,7 +452,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
-        expect(T(p, '.alm-verdict-head')).toContain(chip);
+        expect(T(p, '.alm-verdict-head')).toContain(/凶/.test(chip) ? '不宜' : chip); // 第十一轮 r02-5：理发这类小事不写「凶」
         expect(T(p)).not.toContain('没选时下面是通用结论');
         p.unmount();
       }

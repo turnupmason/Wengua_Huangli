@@ -146,8 +146,6 @@ export const tap = (re: RegExp, nth = 0) => async (c: HTMLElement) => {
   }
   throw Error(`页上没有「${re.source}」这个按钮`);
 };
-/** 打开开通页的按钮：能试用的写「免费试 7 天」，试过的写「开通会员」（products.ts joinLabel）。 */
-export const OPEN = /^(开通会员|免费试)/;
 /** 填日期再点。 */
 export const fill = (vals: string[], go: RegExp) => async (c: HTMLElement) => {
   for (let i = 0; i < 300 && c.querySelectorAll('input[type=date]').length < vals.length; i++) await tick(10);

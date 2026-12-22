@@ -15,8 +15,11 @@ describe('v10-N3：「N 部书里」和下面列出的本数一致', () => {
       const couple = id === 'jiaqu' ? { bride: '丑', groom: '亥' } : undefined;
       const r = render(<DayDetail date="2027-03-18" event={id} couple={couple as never} member judged={null as never} lockShown={false} checking={false} owners={{} as never} />);
       await waitFor(() => expect(r.container.querySelector('.alm-books'), id).toBeTruthy(), { timeout: 5000 });
-      const said = Number(/(\d+) 部书里/.exec(r.container.querySelector('.alm-duizhao summary')!.textContent!)?.[1]);
-      const names = new Set([...r.container.querySelectorAll('.alm-books > li')].map((li) => /《[^》]+》/.exec(li.textContent!)?.[0]));
+      const sum = r.container.querySelector('.alm-duizhao summary')!.textContent!;
+      // 第十一轮 r34-6：没有一部说忌的，开头改说「N 部书说可以」「几部书都没提到」，不再报总数
+      if (/没有一部说不好|都没提到/.test(sum)) { cleanup(); continue; }
+      const said = Number(/(\d+) 部书里/.exec(sum)?.[1]);
+      const names = new Set([...r.container.querySelectorAll('.alm-books > li')].flatMap((li) => (/没说到/.test(li.querySelector('.alm-tag')?.textContent ?? '') ? li.querySelector('.alm-row-head')!.textContent! : li.textContent!).match(/《[^》]+》/g)?.slice(0, /没说到/.test(li.querySelector('.alm-tag')?.textContent ?? '') ? 99 : 1) ?? [])); // 第十一轮 r02-8：没提到这件事的几部合成一行，一行数几部
       expect(names.size, `${id} ${[...names].join('')}`).toBe(said);
       cleanup();
     }

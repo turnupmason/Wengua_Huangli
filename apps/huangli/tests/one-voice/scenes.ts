@@ -1,7 +1,7 @@
 /** 同屏规则要看的那些屏：每天的今日页、每件事的某一天、出行看日子，加上试用者照原样走的几步。 */
 import { fireEvent } from '@testing-library/react';
 import { zeriPage } from '../../server/zeri';
-import { OPEN, htmlPage, see, settle, tap, tick, type Who } from './kit';
+import { htmlPage, see, settle, tap, tick, type Who } from './kit';
 import type { Scene } from './rules';
 import { JW, chuxingPage, dayPage, dayScenes, dreamPage, monthPage, namePage, proPage, riqiPage, suyaoPage, todayPage, zuoxiangPage, type Plan } from './cross';
 
@@ -42,7 +42,7 @@ export async function scenes({ days }: Plan, full: boolean, first: boolean): Pro
   await push('pro', '没填', true, proPage('marriage', '2027-10'));
   await push('qiming', '没填', true, namePage('林', '知远'));
   await push('jiemeng', '没填', true, dreamPage('掉头发'));
-  await push('buy', '没填', false, see('#/pick?e=banjia&m=2027-01', { act: tap(OPEN), tag: '开通层' }));
+  await push('buy', '没填', false, see('#/pick?e=banjia&m=2027-01', { act: tap(/^(?:开通会员|免费试)/), tag: '开通层' }));
   await push('other', '没填', false, see('#/tixing'));
   await push('other', '没填', false, see('#/tuisuan'));
   for (const u of ['', 'banjia', 'banjia/2027-01', 'tiche/2027-04', 'kaigong', 'chunjie-chuxing', 'anzang']) await push('site', '没填', false, Promise.resolve(htmlPage(`网页 /huangli/zeri/${u}`, zeriPage(`/zeri/${u}`, false, new Date()).html)));
