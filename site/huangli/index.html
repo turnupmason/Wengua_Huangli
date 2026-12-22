@@ -48,6 +48,15 @@
   --song-body: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
   --sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
+/* 介绍页和月历遵守同一省流量选择，避免翻页前先下载两份中文字库。 */
+:root[data-local-fonts] {
+  --song: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --song-body: var(--song);
+}
+:root[data-local-fonts]:lang(zh-Hant) {
+  --song: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+}
+
 </style>
 <style id="night" media="(prefers-color-scheme: dark)">
   /* 深色同 App：墨色按钮反成纸色底、深字 */
@@ -55,6 +64,10 @@
     --ji: #6db585; --xiong: #e8705f; --jin: #c9a86a; --zhu-2: #ede3c8; --on-zhu: #171511; --hong: #ede3c8; --hong-bg: rgba(237, 227, 200, .08); }
 </style>
 <script>
+(function (net) {
+  if (net && (net.saveData || /^(slow-2g|2g)$/.test(net.effectiveType) ||
+      (net.downlink > 0 && net.downlink <= 2.5))) document.documentElement.dataset.localFonts = '';
+})(navigator.connection);
 try {
   var theme = localStorage.getItem('wengua.web.theme');
   if (theme === 'dark' || theme === 'light') {
@@ -1145,7 +1158,28 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail=function(){var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function(el){if(el.classList.contains('kt')||(el.textContent||'').trim().length<6)return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,l=null;while((n=w.nextNode()))if(/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(n.data))l=n;if(!l||l.parentNode.classList&&l.parentNode.classList.contains('kt'))return;if(/flex|grid/.test(getComputedStyle(l.parentNode).display))return;var m=T3.exec(l.data)||T.exec(l.data);if(!m)return;var t=l.splitText(l.data.length-m[1].length),sp=document.createElement('span');sp.className='kt';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})();window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail = function () {
+  var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');
+  // 先读样式再一起改 DOM。父子节点可能指向同一段文字，按原顺序只包一次。
+  var changes = new Map();
+  document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function (el) {
+    if (el.classList.contains('kt') || (el.textContent || '').trim().length < 6) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, last;
+    while ((node = walker.nextNode())) if (/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(node.data)) last = node;
+    if (!last || changes.has(last) || last.parentNode.classList.contains('kt')) return;
+    var match = T3.exec(last.data) || T.exec(last.data);
+    if (!match || /flex|grid/.test(getComputedStyle(last.parentNode).display)) return;
+    changes.set(last, last.data.length - match[1].length);
+  });
+  changes.forEach(function (at, node) {
+    var tail = node.splitText(at), span = document.createElement('span');
+    span.className = 'kt';
+    span.style.whiteSpace = 'nowrap';
+    tail.parentNode.replaceChild(span, tail);
+    span.appendChild(tail);
+  });
+})();
+window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
 <script async src="/huangli/app/pick-intent.js"></script>
 </body>
 </html>
