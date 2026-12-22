@@ -8,8 +8,8 @@
  */
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { EVENT_LIST, PICK_COUNT, showLabel } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
+import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -30,6 +30,8 @@ import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } 
 import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
+import type { IcsDay } from '../domain/ics';
+import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
@@ -110,11 +112,34 @@ function Pitch() {
       <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
       <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
       <p className="acct-muted">{tidy('先登录，再选年度或月度确认开通，只登录不会扣款；每个账号限试一次。')}</p>
+      <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
     </div>
   );
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
 const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
+/** 试用怎么收钱，照实说三句（第十一轮 r28-4、D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
+const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
+export function trialSteps(days: number, native: boolean, d = after(days)): string[] {
+  const on = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+  return [
+    `先填付款方式，当天不扣钱${native ? '（从你的 Apple 账户扣）' : ''}。`,
+    `今天开通，免费用到 ${on}；从那天起自动续费，按你选的年度或月度扣款。`,
+    native
+      ? '不想续，提前至少 24 小时到 iPhone「设置」› Apple 账户 ›「订阅」里取消，就不收钱。'
+      : `不想续，${on}以前到「我的账号」›「管理订阅」里取消，就不收钱。`,
+  ];
+}
+/** 扣款日的前一天记一条，再往前一晚提醒：苹果要求提前 24 小时取消，当天才提醒来不及。 */
+const dueDay = (date: string, title = '问卦•黄历试用明天到期，明天起扣款'): IcsDay => ({ title, date, note: isNative() ? '不想续：iPhone「设置」› Apple 账户 ›「订阅」里取消。' : '不想续：打开问卦•黄历，「我的账号」›「管理订阅」里取消。' });
+const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) => (
+  <div className="acct-steps">
+    <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{tidy(x)}</li>)}</ol>
+    {calendar
+      ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历试用到期" days={() => [dueDay(after(days - 1))]} />
+      : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
+  </div>
+);
 /** 会员有什么、付款细则：放在登录按钮下面。 */
 function PitchMore() {
   const label = askedEvent();
@@ -369,6 +394,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     const done = (value: Offers) => {
       window.clearTimeout(timer);
       if (live) setOffers(value);
+      if (live && Object.values(value).length > 0) noteTrial(Object.values(value).some((o) => (o?.trialDays ?? 0) > 0));
     };
     void store.offers().then(done, () => done({}));
     return () => { live = false; window.clearTimeout(timer); };
@@ -429,6 +455,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status || state === 'free' ? null : <span className="acct-badge">{b}</span>; })()}
           {status}
         </p>
+        {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
+        {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 2 * 864e5 && (
+          <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历会员到期" days={() => [dueDay(ymd(new Date(Date.parse(detail.until!) - 864e5)), '问卦•黄历会员明天到期，自动续费的明天起扣款')]} />
+        )}
         {state === 'error' && (
           <p className="acct-muted">
             免费内容照常可用。<button type="button" className="acct-link" onClick={refresh}>重试</button>
@@ -451,7 +481,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       {state === 'free' && !checkout.pending && (
         <>
           {/* 第十轮：商店确认这个账号能试用时，先大字说；套餐按钮在上，会员有什么、付款细则在下 */}
-          {(['huangli.member.yearly', 'huangli.member.monthly'] as const).every((id) => trial(id) > 0) && <TrialHead days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} />}
+          {(['huangli.member.yearly', 'huangli.member.monthly'] as const).every((id) => trial(id) > 0) && <><TrialHead days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} /><TrialSteps calendar days={Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'))} /></>}
           <div className="acct-plans">
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
@@ -461,7 +491,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
                   <span className="acct-plan-name">{p.label}</span>
                   <span className="acct-plan-price">{unavailable(id) ? offers ? '暂不可用' : '正在查价…' : price(id)}</span>
                   {!unavailable(id) && approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
-                  {!unavailable(id) && <span className="acct-plan-sub">{trial(id) > 0 ? `前 ${trial(id)} 天免费` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>}
+                  {!unavailable(id) && <span className={trial(id) > 0 ? 'acct-plan-go' : 'acct-plan-sub'}>{trial(id) > 0 ? `免费试 ${trial(id)} 天` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>}
 
                 </button>
               );

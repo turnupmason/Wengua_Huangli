@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { EVENT_GROUPS, HIDDEN_EVENTS, isGood, noHourDay, TIERS, tierOf, type AlmanacJudgedData, type EventId } from '../domain/almanacShared';
 import { fetchEvent, errText } from '../services/api';
+import { joinLabel } from '../domain/products';
 import type { Jia } from '../services/jia';
 import { KID_EVENTS, pickDefaults, ZANG_EVENTS } from '../services/pickArgs';
 import { openAccount } from './AccountFrame';
@@ -51,7 +52,7 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pic
     <section className="pick-mine pick-also" aria-label="再加一件">
       <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}{!member && !open && <span className="alm-member-tag">会员</span>}</button>
       {!open && <small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small>}
-      {open && !member && <p className="alm-why-note">{tidy(`会员可以在「${eventLabel(event)}」之外再加两件，列出这个月几件都合适的日子和每件的等级。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
+      {open && !member && <p className="alm-why-note">{tidy(`会员可以在「${eventLabel(event)}」之外再加两件，列出这个月几件都合适的日子和每件的等级。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel(eventLabel(event))}</button></p>}
       {open && member && <>
         {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}，去掉</button>)}
         {ids.length < MORE_MAX && <p className="pick-also-often">{[...new Set([...(OFTEN[event] ?? []), ...COMMON])].filter(can).slice(0, 6).map((id) => <button key={id} type="button" onClick={() => setMore([...ids, id])}>{eventLabel(id)}</button>)}</p>}
