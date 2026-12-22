@@ -1,0 +1,24 @@
+/**
+ * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
+ * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
+ */
+export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean; /** 按本人生日这天宜缓（forMe.ts cutSlow） */ slow?: boolean }
+export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string } }
+const SCORE: Record<string, number> = { 上吉: 2, 次吉: 1 };
+const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
+
+/**
+ * 头一个能办的：吉的就是它；「平」的要往后七天都没有吉的才算。只看这天自己，日子没过去就一直是它，不今天说这天、明天又说那天（D-0042 第三节）。
+ * 后面不到七天可看的「平」先不定。
+ */
+export function nearBest(xs: NearDay[]): Near | null {
+  const k = xs.findIndex((y, i) => good(y) || (y.tier === '平' && !y.none && i + 7 < xs.length && !xs.slice(i + 1, i + 8).some(good)));
+  if (k < 0) return null;
+  const x = xs[k], score = (y: NearDay) => SCORE[y.tier ?? ''] * 2 + (y.slow ? 0 : 1);
+  const up = good(x) ? xs.slice(k + 1, k + 8).filter((y) => good(y) && !y.slow && score(y) > score(x)).sort((a, b) => score(b) - score(a))[0] : undefined;
+  return { d: x.d, t: x.tier!, ...(up ? { best: { d: up.d, t: up.tier! } } : {}) };
+}
+/** 同一个月写「23日」，别的月写「1月23日」。 */
+export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
+/** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
+export const nearSay = (x: Near, day: (d: string) => string) => (x.best ? `最近 ${day(x.d)}，更好的 ${day(x.best.d)}` : day(x.d));

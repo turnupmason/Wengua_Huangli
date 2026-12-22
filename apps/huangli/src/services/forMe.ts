@@ -10,12 +10,12 @@ import { pickDefaultsFor } from './pickArgs';
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const curJia = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 
-/** 从 from 起 n 天黄历那几件事的等级（按我家算）；接口一次 8 天。 */
+/** 从 from 起 n 天黄历那几件事的等级（按我家算）；接口一次 8 天。白天没有能用的时辰的不算吉日，和常看一样。 */
 export async function forMeTiers(from: string, n: number, jia: Jia = curJia()): Promise<{ date: string; tiers: Tiers }[]> {
   const at = pickDefaultsFor(jia, nowClock().day);
   const items = FOR_ME_EVENTS.map((e) => { const a = at(e); return { e, couple: a.couple, zhu: a.zhu }; });
   const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items)));
-  return parts.flatMap((p) => p.days.map((d) => ({ date: d.date, tiers: Object.fromEntries(d.tiers.map((t, i) => [FOR_ME_EVENTS[i], t.tier])) as Partial<Record<EventId, string>> })));
+  return parts.flatMap((p) => p.days.map((d) => ({ date: d.date, tiers: Object.fromEntries(d.tiers.map((t, i) => [FOR_ME_EVENTS[i], t.none && /吉/.test(t.tier) ? '平' : t.tier])) as Partial<Record<EventId, string>> })));
 }
 /** birth 这位从 from 起 n 天，每天四件；那半句照家里的情况换（怀孕、没满月、要开店，和每天一句同一份）。 */
 export async function forMeDays(birth: string, from: string, n: number, jia?: Jia): Promise<ForMe[]> {
