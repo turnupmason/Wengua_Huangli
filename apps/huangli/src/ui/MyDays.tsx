@@ -16,7 +16,7 @@ type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: strin
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
-export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, hour, opts, doWhat, note, banquet, retryText }: {
+export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, hour, opts, doWhat, note, banquet, retryText, out }: { /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
   days: string[]; on: boolean; setOn: (v: boolean) => void; clear: () => void; remove: (d: string) => void; pick: (d: string) => void;
   loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
 }) {
@@ -40,6 +40,8 @@ export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, ho
           {list.length > 1 && <p className="pick-mine-say">{tidy(bad
             ? opts.grave ? `这几天都不算好，${cn(top.date)}相对好一点；丧事不能等的，请和师傅商量。` : `这几天都不算好日子，${cn(top.date)}相对好一点。日子改不了的照常${doWhat}，挑下面写的钟点就行。`
             : /凶/.test(tierOf(list[1])) ? `选${cn(top.date)}，其余的都不算好日子。` : `先选${cn(top.date)}，再选${cn(list[1].date)}。`)}</p>}
+          {list.length === 1 && bad && <p className="pick-mine-say">{tidy(opts.grave ? `${cn(top.date)}不算好；丧事不能等的，请和师傅商量。` : `${cn(top.date)}不算好日子。日子改不了的照常${doWhat}，挑下面写的钟点就行。`)}</p>}
+          {bad && out && <p className="pick-mine-say">{out}</p>}
           <ol>
             {list.map((j) => {
               const t = hour(at.get(j.date)!);

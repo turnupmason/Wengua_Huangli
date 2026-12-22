@@ -10,6 +10,7 @@ import { backgroundDelay } from './startup';
 import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '../domain/holidayTables';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
+import type { BestBooks } from '../domain/booksSay';
 import { RULESET_TAG, WHERE_KEY, chosenZone, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
@@ -357,11 +358,12 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
   return Object.keys(w).length ? w : undefined;
 };
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
-export interface Teaser { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string; sj?: string; soon?: number }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { /** 出行含春节的月份：年前、年后各最好的一天（D-0038 第 4 条）。 */ spring?: { before: { date: string; tier: string } | null; after: { date: string; tier: string } | null }; top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: string; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string; sj?: string; soon?: number; /** 每部书怎么说，只有这一天有（D-0038 第 2 条）。 */ books?: BestBooks }; near?: { date: string; tier: string }; weekend?: { date: string; tier: string; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string) => {
-  const q = new URLSearchParams({ m: month, e: event, from });
+/** scope：now 只到这个月；year 只要往后 12 个月有几天、最近在哪个月（这个月没有时再取，第十一轮 p35-11：原来一起算，手机上要等 5 到 11 秒）。 */
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year') => {
+  const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}) });
   if (preg) q.set('p', '1');
   if (preg && due) q.set('pd', due);
   // 只知道一方的只带这一方（1.25.0 F-44）

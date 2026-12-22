@@ -23,17 +23,18 @@ describe('选日子免费预告', () => {
     let empty = 0;
     for (const m of ['2026-12', '2027-01', '2027-02']) for (const e of ['banjia', 'kaiye', 'zhuangxiu', 'lifa', 'dongtu']) {
       const q = `m=${m}&e=${e}&from=2026-12-22&tzn=America%2FLos_Angeles`;
-      const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(q), now).body as { year?: object };
+      const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(q), now).body as { year?: object; best?: { books?: object } };
+      if (full.best) delete full.best.books; // D-0038 第 2 条：各书的话只给选日子页，介绍页不带
       if (year) empty++;
       expect(answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&scope=month`), now).body, `${m} ${e}`).toEqual(full);
     }
     expect(empty).toBeGreaterThan(0); // 确实碰到整月没有好日子的
   });
-  it('接口：只给最好那一天的日期与等级（第三轮 D-03），不给理由；婚嫁缺生肖、参数不对回 400', () => {
+  it('接口：只给最好那一天的日期、等级（第三轮 D-03）与每部书怎么说（D-0038）；婚嫁缺生肖、参数不对回 400', () => {
     const ok = answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=banjia&from=2026-12-07'), NOW);
     expect(ok.status).toBe(200);
     expect(JSON.stringify(ok.body).match(/2026-12-\d\d/g)?.length ?? 0).toBeLessThanOrEqual(1);
-    expect(Object.keys((ok.body as { best?: object }).best ?? {}).sort()).toEqual(['date', 'tier', 'ties']);
+    expect(Object.keys((ok.body as { best?: object }).best ?? {}).sort()).toEqual(['books', 'date', 'tier', 'ties']); // D-0038 第 2 条：最好那一天带每部书怎么说（原只给日期与等级）；别的日期照旧拿不到，见上一行
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu'), NOW).status).toBe(400);
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu&b=子&g=寅'), NOW).status).toBe(200);
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2100-01&e=banjia'), NOW).status).toBe(400);

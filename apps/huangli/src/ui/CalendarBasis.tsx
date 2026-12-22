@@ -10,13 +10,13 @@ import { openAccount } from './AccountFrame';
 
 type Status = { checking: boolean; entError?: boolean; lockShown?: boolean };
 
-export function PublicBasis({ checking, entError, lockShown, children }: Status & { children: ReactNode }) {
+export function PublicBasis({ checking, entError, lockShown, what, children }: Status & { /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
   return (
     <section className="alm-basis">
       <h3 className="alm-basis-title">这一天的依据</h3>
       {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
       {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
-      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy('这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。')}{/* 复审 g1-51（创始人 2026-12-21）：说会员可看就给开通键，不再整张卡 */}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy(`${what ? `上面的「通用宜忌」是不论办什么事的说法，不是按「${what}」看的。` : ''}这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。`)}{/* 复审 g1-51（创始人 2026-12-21）：说会员可看就给开通键，不再整张卡 */}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
       {children}
     </section>
   );
