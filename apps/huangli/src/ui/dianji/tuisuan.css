@@ -1,8 +1,8 @@
 /* 推算首页（#/tuisuan）：第十轮 p22-8、p21-6——「常用」四项在最上，手机两列小卡，二十项两屏内看完 */
-.app .dj-tuisuan .dj-head h1 { font-size: calc(var(--fs-2xl) * 4 / 3); }
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
+.app .dj-tuisuan .dj-tools .alm-member-tag { display: block; width: fit-content; margin: 4px 0 0; } /* 「已用，可改 1 次」另起一行时不缩进 */
 @media (min-width: 681px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app .dj-tuisuan .dj-tools[aria-labelledby='tg-top'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -17,7 +17,7 @@
 .app .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
 @media (max-width: 680px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .app .dj-tuisuan .dj-tools a { align-content: center; gap: 0; min-height: 64px; padding: 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; }
+  .app .dj-tuisuan .dj-tools a { align-content: start; gap: 0; min-height: 64px; padding: 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; }
   .app .dj-tuisuan .dj-tools a::after { content: none; }
   .app .dj-tuisuan .dj-tools b { font-size: var(--fs-md); line-height: 1.5; }
   .app .dj-tuisuan .dj-tools small { line-height: 1.45; }
