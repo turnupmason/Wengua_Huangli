@@ -21,7 +21,9 @@
     // 仅处理普通月历和公开专题。分享签名、家庭资料、登录回调等由完整应用处理。
     for (var key of q.keys()) if (!['e', 'm', 'd'].includes(key)) return;
     var fan = document.documentElement.dataset.zt === 'fan';
-    var field = document.createElement('input');
+    function element(tag) { return document.createElement(tag); }
+    function attr(node, key, value) { node.setAttribute(key, value); }
+    var field = element('input');
     field.type = 'date';
     // 部分 WebKit 没有原生日期选择器。数字键盘可直接输入八位，不要求输入横线。
     var native = field.type === 'date';
@@ -33,42 +35,42 @@
     field.min = '__MIN_DAY__';
     field.max = '__MAX_DAY__';
     field.value = q.get('d') || '';
+    var minMonth = field.min.slice(0, 7), maxMonth = field.max.slice(0, 7);
     function valid(day) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < field.min || day > field.max) return false;
       var time = Date.parse(day);
       return isFinite(time) && new Date(time).toISOString().slice(0, 10) === day;
     }
     if (!valid(field.value)) field.value = '';
-    var title = document.createElement('label');
+    var title = element('label');
     title.textContent = fan ? '可以先選日期' : '可以先选日期';
     title.htmlFor = field.id = 'boot-date';
     field.style.cssText = 'display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;border:1px solid currentColor;border-radius:10px;padding:8px;color:inherit;background:transparent;font:inherit;font-size:18px;color-scheme:light dark';
-    var note = document.createElement('div');
-    note.setAttribute('role', 'status');
+    var note = element('div');
+    attr(note, 'role', 'status');
     note.id = 'boot-date-note';
-    field.setAttribute('aria-describedby', note.id);
+    attr(field, 'aria-describedby', note.id);
     note.textContent = fan ? '載入後顯示所選日。' : '加载后显示所选日。';
     // 用 UTC 计算星期和月长，避免夏令时或设备时区让日号错一格。
-    var book = document.createElement('div');
+    var book = element('div');
     book.className = 'boot-month';
-    book.setAttribute('role', 'group');
-    book.setAttribute('aria-label', fan ? '公曆選日' : '公历选日');
+    attr(book, 'role', 'group');
     // 和 parseRoute 一致，指定月份有效时优先，不误选另一个月的日期。
     var start = q.get('m');
-    if (!valid(start + '-01') && start !== field.min.slice(0, 7)) start = field.value.slice(0, 7);
+    if (!valid(start + '-01') && start !== minMonth) start = field.value.slice(0, 7);
     if (field.value && field.value.slice(0, 7) !== start) field.value = '';
     var initialDay = field.value;
-    if (!valid(start + '-01') && start !== field.min.slice(0, 7)) {
+    if (!valid(start + '-01') && start !== minMonth) {
       var now = new Date();
       start = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     }
     var month;
     var picked;
     function button(text, label, action) {
-      var b = document.createElement('button');
+      var b = element('button');
       b.type = 'button';
       b.textContent = text;
-      b.setAttribute('aria-label', label);
+      attr(b, 'aria-label', label);
       b.onclick = action;
       return b;
     }
@@ -79,23 +81,20 @@
       if (b) b.tabIndex = 0;
     }
     function mark(day) {
-      if (picked) picked.setAttribute('aria-pressed', 'false');
+      if (picked) attr(picked, 'aria-pressed', 'false');
       picked = book.querySelector('[data-day="' + day + '"]');
-      if (picked) picked.setAttribute('aria-pressed', 'true');
+      if (picked) attr(picked, 'aria-pressed', 'true');
       tabStop(picked || book.querySelector('[data-day]:enabled'));
     }
-    // 只用随入口到达的公开月份。缺项、旧版本或日期错位时整月退回公历。
-    function labels(m, first, offset, count) {
-      var row = window.__huangliInitialMonths && window.__huangliInitialMonths[m];
-      var size = Math.ceil((offset + count) / 7) * 7;
-      if (!row || row.month !== m || row.rules !== '__BOOT_RULES__' || !Array.isArray(row.cells) || row.cells.length !== size) return;
-      for (var i = 0; i < size; i++) {
-        var c = row.cells[i];
-        if (!c || c.date !== new Date(first + (i - offset) * 86400000).toISOString().slice(0, 10) ||
-            typeof c.sub !== 'string' || typeof c.huangdao !== 'boolean' || typeof c.baishi !== 'boolean' ||
-            !['', 'fest', 'jq', 'month'].includes(c.subKind)) return;
+    function writeHash(next) {
+      try {
+        if (next !== hash) history.replaceState(history.state, '', next);
+        hash = location.hash;
+        return true;
+      } catch (_) {
+        note.textContent = fan ? '請在載入後重新選擇。' : '请在加载后重新选择。';
+        return false;
       }
-      return row.cells;
     }
     function display(m, day) {
       if (m === month) return mark(day);
@@ -106,16 +105,10 @@
         if (!field.isConnected || location.hash !== hash || location.search) return;
         var next = new Date(Date.UTC(y, n - 1 + delta, 1)).toISOString().slice(0, 7);
         var params = new URLSearchParams(q);
-        if (next < field.min.slice(0, 7) || next > field.max.slice(0, 7)) return;
+        if (next < minMonth || next > maxMonth) return;
         params.set('m', next);
         params.delete('d');
-        try {
-          history.replaceState(history.state, '', '#/pick?' + params);
-        } catch (_) {
-          note.textContent = fan ? '請在載入後重新選擇。' : '请在加载后重新选择。';
-          return;
-        }
-        hash = location.hash;
+        if (!writeHash('#/pick?' + params)) return;
         q = params;
         field.value = '';
         field.removeAttribute('aria-invalid');
@@ -134,22 +127,21 @@
       var next = button('›', fan ? '下個月' : '下个月', function () { turn(1); });
       prev.className = 'boot-prev';
       next.className = 'boot-next';
-      prev.disabled = m <= field.min.slice(0, 7);
-      next.disabled = m >= field.max.slice(0, 7);
-      var heading = document.createElement('strong');
+      prev.disabled = m <= minMonth;
+      next.disabled = m >= maxMonth;
+      var heading = element('strong');
       heading.textContent = y + '年' + n + '月';
       book.replaceChildren(prev, heading, next);
       var week = '一二三四五六日';
       Array.from(week).forEach(function (w) {
-        var label = document.createElement('b');
+        var label = element('b');
         label.textContent = w;
         book.appendChild(label);
       });
       var offset = (new Date(first).getUTCDay() + 6) % 7;
       var count = new Date(Date.UTC(y, n, 0)).getUTCDate();
-      var cells = labels(m, first, offset, count);
-      var names = fan && window.__huangliBootNames;
-      book.setAttribute('aria-label', cells ? (fan ? '公曆及農曆選日' : '公历及农历选日') : (fan ? '公曆選日' : '公历选日'));
+      book.dataset.month = m;
+      attr(book, 'aria-label', fan ? '公曆選日' : '公历选日');
       book.onkeydown = function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
         var current = e.target.dataset.day;
@@ -169,59 +161,41 @@
           choose({ type: 'change' });
         });
         if (d === 1) b.style.gridColumnStart = String(offset + 1);
-        var cell = cells && cells[offset + d - 1];
-        if (cell && cell.sub) {
-          var sub = document.createElement('small');
-          sub.textContent = names && Object.prototype.hasOwnProperty.call(names, cell.sub) ? names[cell.sub] : cell.sub;
-          if (cell.subKind) sub.className = 'boot-special';
-          b.setAttribute('aria-label', b.getAttribute('aria-label') + ' ' + sub.textContent);
-          if (cell.subKind === 'month') { b.setAttribute('aria-label', b.getAttribute('aria-label') + '初一'); sub.textContent = '初一'; } // 和正式月历一样写初一（r05-3）
-          b.appendChild(sub);
-        }
         b.disabled = date < field.min || date > field.max;
         b.dataset.day = date;
         b.tabIndex = -1;
         b.onfocus = function () { tabStop(b); };
-        b.setAttribute('aria-pressed', 'false');
+        attr(b, 'aria-pressed', 'false');
         book.appendChild(b);
       }
       for (var i = 1; i <= count; i++) add(i);
       mark(day);
+      if (window.__huangliLabelMonth) window.__huangliLabelMonth(book);
     }
     function choose(event) {
       if (!field.isConnected || location.hash !== hash || location.search) return;
       var day = field.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
       if (!valid(day)) {
         // 清空或改写时撤销这次临时选择，保留进入时的月份、专题和指定日期。
-        if (hash !== initial) {
-          try {
-            history.replaceState(history.state, '', initial);
-            hash = initial;
-          } catch (_) {
-            note.textContent = fan ? '請在載入後重新選擇。' : '请在加载后重新选择。';
-            return;
-          }
-        }
+        if (!writeHash(initial)) return;
         q = new URLSearchParams(initial.split('?')[1]);
         display(start, initialDay);
         var invalid = !!field.value && (event.type === 'change' || day.length >= (day.includes('-') ? 10 : 8));
-        field.setAttribute('aria-invalid', String(invalid));
+        attr(field, 'aria-invalid', String(invalid));
         note.textContent = invalid ? (fan ? '請選擇有效日期。' : '请选择有效日期。') :
           (fan ? '載入後會打開原來的頁面。' : '加载后会打开原来的页面。');
         return;
       }
       field.removeAttribute('aria-invalid');
-      q.set('m', day.slice(0, 7));
-      q.set('d', day);
-      try {
-        var next = '#/pick?' + q;
-        if (next !== hash) history.replaceState(history.state, '', next);
-        hash = location.hash;
-        display(day.slice(0, 7), day);
-        note.textContent = (fan ? '已選 ' : '已选 ') + day;
-      } catch (_) {
-        note.textContent = fan ? '請在載入後重新選擇。' : '请在加载后重新选择。';
-      }
+      // 日期输入通常连续触发 input 和 change。成功后只更新一次选择与读屏提示。
+      var params = new URLSearchParams(q);
+      params.set('m', day.slice(0, 7));
+      params.set('d', day);
+      if (!writeHash('#/pick?' + params)) return;
+      q = params;
+      if (picked && picked.dataset.day === day && note.textContent.endsWith(day)) return;
+      display(day.slice(0, 7), day);
+      note.textContent = (fan ? '已選 ' : '已选 ') + day;
     }
     field.onchange = choose;
     field.oninput = choose;

@@ -161,16 +161,20 @@
         </div>
       </div>
     </div>
-    <script data-boot-status>
-      /* 第八轮 U9（w10、x2）：入口加载过慢时保留原请求，提供手动重试，不自动重载页面 */
+    <script data-boot-language>
       (function () {
-        var shown = false;
         if (document.documentElement.dataset.zt === 'fan') {
           var brand = document.querySelector('#root .boot-head');
           if (brand && brand.lastChild) brand.lastChild.textContent = '問卦•黃曆';
           var s0 = document.querySelector('#root .boot-main p[role=status]');
           if (s0) s0.textContent = '正在載入黃曆…';
         }
+      })();
+    </script>
+    <script data-boot-status>
+      /* 第八轮 U9（w10、x2）：入口加载过慢时保留原请求，提供手动重试，不自动重载页面 */
+      (function () {
+        var shown = false;
         function fail(slow) {
           var p = document.querySelector('#root .boot-main p[role=status]');
           if (!p || (shown && slow)) return;

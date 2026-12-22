@@ -1,3 +1,4 @@
+import { deviceTimeZone } from './deviceZone';
 import { US_TZ, fxRegion } from '../domain/products';
 import { chosenZone } from '../domain/almanacShared';
 import type { HolidayRegion } from '../domain/holidays';
@@ -8,8 +9,7 @@ export function holidayDefault(): HolidayRegion | '' {
   let saved: unknown;
   try { saved = JSON.parse(localStorage.getItem('huangli.holiday') || 'null'); } catch { /* 按浏览器地区 */ }
   if (saved === '' || ['cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'ca-on', 'ca-bc'].includes(typeof saved === 'string' ? saved : '')) return saved as HolidayRegion | '';
-  let tz = chosenZone() ?? ''; // 设置里选了办事地的，跟着办事地（第十一轮 r12-4：在美国替广东的婚礼挑日子）
-  if (!tz) try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* 只看语言 */ }
+  const tz = chosenZone() ?? deviceTimeZone(true) ?? ''; // 设置里选了办事地的，跟着办事地（第十一轮 r12-4：在美国替广东的婚礼挑日子）
   if (US_TZ.test(tz)) return 'us';
   if (tz === 'America/Toronto') return 'ca-on'; // 各省放假不同（D-0042 L06-9）
   if (tz === 'America/Vancouver') return 'ca-bc';

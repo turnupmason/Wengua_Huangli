@@ -1,3 +1,38 @@
+/* L-26：出日课推荐时辰按钮可以折行，不撑破版面 */
+.pro-hours button { max-width: 100%; white-space: normal; text-align: left; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
+/* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */
+@media (max-width: 600px) {
+  .print-tools > button, .print-tools > .ps-style { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 10px; font-size: var(--fs-sm); }
+  .print-tools > span { flex: 1 1 100%; }
+}
+/* L-23：竖排红单整张缩字时，落款、依据、分金说明这些小字不小于 9pt（约 12px），放不下就把整张再缩一点 */
+.print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
+.print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
+.print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }
+/* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
+@media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }
+/* ios17-12：日课单首页两张卡一个样：圆点在左、标题和小字在右，顶端对齐（手机上原来折行排，右卡标题长，圆点单独占一行） */
+.app .pro-edition .pro-check { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
+.app .pro-edition .pro-check > span { display: block; min-width: 0; }
+.app .pro-edition .pro-check > input { margin-top: 0.2em; }
+/* 补做2（v15-T1）：核对单「·」分组的小标题 */
+.ps-grp { margin-top: 1.5mm !important; }
+.app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
+/* 定稿缺项：每条可点，跳到要填的栏 */
+.app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
+@media (hover: hover) { .app .pro-problems button:hover { text-decoration-color: currentColor; } }
+/* A4 表格栏宽：用事至少四字一行、农历「腊月初七（癸巳日）」一行不折（曾挤成「壬寅／日）」）；其余自动，长的依据、理由拿走余下宽度。
+   不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
+.ps-table .ps-c-ev { width: 5em; }
+.ps-table .ps-c-lunar { width: 10.4em; }
+/* 补做2（x5-UI1、k22-B5）：客户单理由短、农历栏里的冲煞一句长（挤成六七行把五件事撑到第二页）：客户单农历栏放宽，核对单不动 */
+.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 14em; }
+/* 补做2（m2-B3、x5-UI1）：核对单「依据与所忌」最长：时辰栏收窄（多是「时辰另定」），表格字小一号（仍不小于 9pt），五件事的核对单少印一页 */
+@media print {
+  .ps-check .ps-table .ps-hour { width: 4.5em; }
+  .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
+}
+
 /* 日课单专用样式随栏目加载。典籍与推算也用到的表单和卡片仍在 app.css。 */
 .pro-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
 .pro-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }

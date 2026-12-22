@@ -122,7 +122,7 @@ describe('日课单', () => {
     expect(pro).toMatch(/只按生肖看这天是「\$\{t0\}」/);
   });
   it('打印：客户单农历栏放宽、核对单字小一号（只在纸上）', () => {
-    const css = src('src/redesign.css');
+    const css = src('src/ui/pro.css');
     expect(css).toMatch(/\.print-sheet:not\(\.ps-check\) \.ps-table \.ps-c-lunar \{ width: 14em; \}/);
     expect(css).toMatch(/\.ps-check \.ps-table td \{ font-size: 9pt;/);
   });
