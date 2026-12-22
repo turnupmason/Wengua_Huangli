@@ -385,7 +385,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 七列不足以并排放大字号日期和假日角标时，单独给角标留一行。
    同时重置宽屏 left，防止 left + right 把「休」「班」的宽度挤到零。 */
 @container (max-width: 539px) {
-  .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 20px; min-height: 70px; }
+  .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 20px; min-height: 82px; /* 第十轮：不选事项时的黄道点原来压在行线上 */ }
   /* 第十轮：上面留了 20px 给「休」，格子没跟着加高，章和 ✕ 就压住农历、节日（p02-2 等 4 人）：20 + 日期 + 农历 + 间距 + 章 + 底边 */
   .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: calc(4.25rem + 26px); }
   .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; left: auto; right: 4px; font-size: 11px; }
@@ -406,8 +406,9 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-side .leaf-top > span { white-space: nowrap; }
 }
 /* 第十轮 F2-1：月历旁的「加到日历」；没内容时不占位 */
-.app .pick-cal-slot { display: block; }
-.app .pick-cal-slot:empty { display: none; }
+.app .pick-cal-slot, .app .alm-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { display: flex; flex-basis: 100%; } /* 两个小入口并排，不叠在结论右边 */
+.app .alm-pick > .pick-brief > .pick-cal-slot:empty, .app .pick-cal-slot:empty { display: none; }
 .app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); font-size: var(--fs-sm); padding: 0 12px; }
 .app .alm-pick > .pick-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
@@ -436,14 +437,16 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-mine li .seal { position: static; transform: none; justify-self: start; }
 .app .pick-mine li .t { grid-column: 1 / -1; display: block; }
 .app .pick-mine li .t small { display: block; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .alm-book-go { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mo-3); }
 /* 哪天考、哪天出发 */
 .app .pick-which { margin: 10px 0 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .app .pick-which label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 600; }
 .app .pick-which input { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
 .app .pick-which p { margin: 6px 0 0; }
 .app .pick-cert { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); }
-.app .pick-cert button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); cursor: pointer; }
-.app .pick-cert button[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
+.app .pick-cert > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); cursor: pointer; }
+.app .pick-cert > button[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
+.app .alm-page button.alm-manyue:not(.alm-cell) { word-break: normal; } /* 第十轮 p15-9：满月那句照常折行，不硬断成「宝宝满月是／2026年…」 */
 .app .pick-cert small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 /* 平、丧事的理由框用灰底 */
 .app .alm-verdict.is-flat { background: var(--zhu-soft); color: var(--mo); }
@@ -468,5 +471,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .zl-hfold > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .app .zl-hfold[open] > summary::after { transform: rotate(90deg); }
 .app .pick-both { margin: 8px 2px 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
+.app .pick-both small { display: block; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .alm-share-card { scroll-margin-top: 80px; }
 .app .pick-both button { margin-right: 10px; }
 .app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
