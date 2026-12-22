@@ -127,10 +127,10 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const { days } = useDays(me?.birth, today, 8, jia);
   const [open, setOpen] = useState(false);
   if (!me || me.birth > today || !days || tm > MAX_DAY) return null;
-  // 明天那句已经说过，往后几天从后天挑起
+  // 从明天挑起：跳过明天的话，明天就能剪头发却写「理发挑下周三」，和「这一周」打架
   // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
   const cut = eventState('titou', today);
-  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(2)).filter((x) => x.name !== '理发' || !(cut.rest || cut.next)), today);
+  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(1)).filter((x) => x.name !== '理发' || !(cut.rest || cut.next)), today);
   return (
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{tidy(forMeLine(days[1], '明天').slice(2, -1))}<span className="go" aria-hidden="true"> ›</span></span></button>}

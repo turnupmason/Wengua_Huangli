@@ -99,3 +99,7 @@ it('填了生日：约人、理发第一个日子就是今日页「往后几天�
     for (const [e, n] of [['yanke', '约人'], ['titou', '理发']]) expect(w.things.find((t) => t.event === e)!.days[0]?.date, `${birth} ${n}`).toBe(picks.find((p) => p.name === n)?.date);
   }
 });
+it('今日页「往后几天」从明天挑起，和「这一周」一样', async () => {
+  const src = (await import('node:fs')).readFileSync(require.resolve('../src/ui/ForMe.tsx'), 'utf8');
+  expect(src).toContain('weekPicks(days.slice(1))');
+});
