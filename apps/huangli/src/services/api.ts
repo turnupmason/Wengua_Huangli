@@ -286,13 +286,20 @@ export const tzOf = (date: string): number | null => {
   const offset = workOffset(date);
   return offset === 480 ? null : offset;
 };
+// 同一次渲染会为日签、时辰、常看事项分别读取设备时区。只复用本次同步调用，
+// 下次操作、切到前台或系统改时区后重新读取。办事地和各日期的夏令时仍逐次计算。
+let deviceZone: string | undefined;
 export const tzName = (date: string): string | null => {
   const zone = chosenZone();
   if (zone) return zone === 'Asia/Shanghai' ? null : zone;
   const y = date.slice(0, 4);
   if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    if (deviceZone === undefined) {
+      deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      queueMicrotask(() => { deviceZone = undefined; });
+    }
+    return deviceZone || null;
   } catch {
     return null;
   }
@@ -606,7 +613,8 @@ export type YearAnswer = AlmanacYearAnswer & { relief?: { why: string[]; days: {
 const EVENT_KEY = 'huangli.event.v2';
 // pro：出日课的请求（第十二轮回归 j1-10：服务器只对它给当天回避 huibi）
 export const fetchEvent = (month: string, event: EventId, couple?: Couple, zhu?: Zhu, pro = false) => {
-  const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}${tzName(month) ? `@${tzName(month)}` : ''}${pro ? ':pro' : ''}`;
+  const zone = tzName(month);
+  const k = `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}${zone ? `@${zone}` : ''}${pro ? ':pro' : ''}`;
   return once(`m:event:${k}`, () =>
     post<EventAnswer>({ kind: 'event', month, event, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(month), ...(pro ? { pro } : {}) }).then(
       (x) => (keep(EVENT_KEY, ruleKey(k), x, 6), x),
