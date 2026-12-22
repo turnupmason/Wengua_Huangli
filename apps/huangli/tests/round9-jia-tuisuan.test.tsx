@@ -2,14 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resolve } from 'node:path';
-import Tools, { trialNote, zxZhu } from '../src/ui/dianji/Tools';
+import Tools, { zxZhu } from '../src/ui/dianji/Tools';
 import { LOOSE, ZG_HEAVY, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
 import { oldSay } from './oldSay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
 import { zuoqi } from '../src/domain/zuoqi';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
-import { toolLeft, toolTried } from '../src/domain/dianji';
+import { toolLeft, toolTried, trialNote } from '../src/domain/dianji';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');

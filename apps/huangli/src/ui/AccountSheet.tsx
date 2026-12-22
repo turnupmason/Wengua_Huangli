@@ -30,6 +30,7 @@ import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } 
 import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
+import { TOOL_FREE } from '../domain/dianji';
 import { tidy } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
@@ -47,7 +48,7 @@ const PERKS = [
   '典籍全文、全文检索与数据表',
 ];
 // 第五轮：定稿要会员（出日课页锁卡、官网同一说法），免费的是先填委托资料、打印已定稿的单子；推算试用一句（D-15）
-const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课单的资料可以先填好，已定稿的单子照常能打印；选日子里先告诉你这个月哪天最好，从「今日」点进来的那天行不行也写明（会员看整月每一天，还有好时辰和理由）；${CALENDAR_ONLY ? '推算里神诞、古书论日每天免费一次' : '推算里解梦、小六壬、神诞、古书论日、眼跳每天免费一次'}，其余每项免费一次，当天随便改，做七排期两天内随便改；典籍里每本书的白话讲解也免费。`;
+const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、月历；日课单的资料可以先填好，已定稿的单子照常能打印；选日子里先告诉你这个月哪天最好，从「今日」点进来的那天行不行也写明（会员看整月每一天，还有好时辰和理由）；推算里${TOOL_FREE}；典籍里每本书的白话讲解也免费。`;
 // 创始人 2026-12-07：黄历页面不出现梅花易数的内容（梅花易数会员照样可用，只是不在这里说）。
 // 第六轮 D-11：「我家」、日课委托只存本机（与使用条款、隐私政策一致），只说会员随账号走。
 // fix16 E-25：日课委托可以导出、导入带到新设备

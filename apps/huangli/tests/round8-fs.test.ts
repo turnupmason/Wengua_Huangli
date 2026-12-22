@@ -54,9 +54,11 @@ describe('第 30 点：免费试用', () => {
     expect(b.month.days.length).toBeLessThanOrEqual(5);
     expect((await call('/api/almanac/trial', { kind: 'zuoxiang', date: '2027-01-14', event: 'jiaqu' })).status).toBe(400);
   });
-  it('解梦每天免费 1 次：今天用过算用过，记的不是今天就还能用', () => {
+  it('解梦每天免费 3 个（D-0039）：同一个再看不算，三个用完才算用过，记的不是今天就还能用', () => {
     localStorage.clear();
-    markToolTried('jiemeng', '梦见蛇');
+    for (const q of ['梦见蛇', '梦见蛇', '梦见鱼']) markToolTried('jiemeng', q);
+    expect(toolTried('jiemeng')).toBe(false);
+    markToolTried('jiemeng', '掉牙');
     expect(toolTried('jiemeng')).toBe(true);
     localStorage.setItem('huangli.toolTrial', JSON.stringify({ jiemeng: '2000-01-01' }));
     expect(toolTried('jiemeng')).toBe(false);

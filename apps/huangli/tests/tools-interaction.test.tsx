@@ -28,7 +28,7 @@ describe('第 3 条：推算首页的小标签和工具里的试用说明一致'
   // D-0038 第 1、3 条：当天（做七两天）随便改，过后才算用完；五样每天免费
   it('一共 1 次的：当天写「今天随便改」，过后写「免费已用完」；早先记的数目按用过算', () => {
     for (const id of ['zuoqi', 'hehun']) {
-      expect(tagOf(id)).toBe('可免费试 1 次');
+      expect(tagOf(id)).toBe('免费 1 次') /* 第十一轮 r22-11 */;
       markToolTried(id, {});
       expect(tagOf(id)).toBe(id === 'zuoqi' ? '今明两天随便改' : '今天随便改'); // 第十轮复测 p19-N3
       for (const old of ['2024-01-01', 1, 2]) {
@@ -38,12 +38,12 @@ describe('第 3 条：推算首页的小标签和工具里的试用说明一致'
       localStorage.clear();
     }
   });
-  it('每天 1 次的五样：用过写「明天再来」；早先记的数目不挡今天', () => {
-    for (const id of ['jiemeng', 'xiaoliuren', 'shendan', 'zhanyan', 'riqi']) {
+  it('每天免费的：解梦 3 个、小六壬 1 次写清数目（D-0039），其余当天随便改；早先记的数目不挡今天', () => {
+    for (const id of ['jiemeng', 'xiaoliuren', 'shendan', 'zhanyan', 'riqi', 'suyao']) {
       localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: 1 }));
-      expect(tagOf(id)).toBe('每天免费');
+      expect(tagOf(id)).toBe(({ jiemeng: '每天免费 3 个', xiaoliuren: '每天免费 1 次' } as Record<string, string>)[id] ?? '每天免费');
       markToolTried(id, 'x');
-      expect(tagOf(id)).toBe(['riqi', 'shendan'].includes(id) ? '每天免费' : '明天再来'); // D-0038 补定（p02-N3、p20-N1）：论日、神诞当天随便换日期
+      expect(tagOf(id)).toBe(({ jiemeng: '今天还剩 2 个', xiaoliuren: '明天再来' } as Record<string, string>)[id] ?? '每天免费'); // D-0038 补定（p02-N3、p20-N1）：论日、神诞当天随便换日期
     }
   });
 });
