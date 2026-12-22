@@ -9,6 +9,7 @@ import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, familyLink, sh
 import { familyAll, familyIcs, homeDays, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
+import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { AskRemind, BabyDays } from './NextThing';
@@ -142,7 +143,7 @@ export function FamilyDays() {
       {got && <Received xs={got} today={today} close={() => { history.replaceState(history.state, '', FAMILY_HASH); setGot(null); setSaid('存好了，每年替你换成公历。'); }} />}
       <section className="home-days is-card">
         <h2>家里的日子</h2>
-        <p><small>{tidy('老人的农历生日、忌日、结婚纪念日，记一次，每年告诉你是公历哪天。只存在这台设备上，记多少个都行。')}</small></p>
+        <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日，记一次，每年告诉你是公历哪天。${stays('home')}，记多少个都行。`)}</small></p>
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} act={x.mine ? <a href="#/today?jia=1" aria-label={`改${x.name}的生日`}>去改</a> : <button type="button" aria-label={`去掉${x.name}`} onClick={() => dropFamily(x.id)}>去掉</button>} />)}</ul>}
         {open === 'add' ? <AddForm today={today} done={(s) => { setOpen(''); setSaid(s); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); setSaid(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
         {said && <p role="status">{tidyUser(said)}</p>}

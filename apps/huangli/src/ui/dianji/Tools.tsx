@@ -7,6 +7,7 @@ import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } fro
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { tidy } from '../tidy';
+import { stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, matchZhougong, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
@@ -422,7 +423,7 @@ function DreamTool() {
       {mine.length > 0 && (
         <section className="xl-asks no-print">
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy('只存在这台设备上，回来看不算次数。')}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>
@@ -1059,7 +1060,7 @@ function ZuoxiangTool() {
             </ol>
           </details>
         }
-        note="生日只存在这台设备上；推算时只把日期、事项、朝向和出生年的干支（海外出生的还有时差）发给服务器。"
+        note={`${stays('home', '生日')}；推算时只把日期、事项、朝向和出生年的干支（海外出生的还有时差）发给服务器。`}
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">

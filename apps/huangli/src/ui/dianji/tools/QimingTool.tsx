@@ -10,6 +10,7 @@ import { ZhDate } from '../../JiaCard';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh } from '../toolKit';
 import { Answer, Basis, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
+import { keptParts, stays } from '../../../services/stays';
 import { SetPick, inRange, qmTables } from '../Tools';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
@@ -182,6 +183,8 @@ export default function QimingTool() {
   useEffect(() => {
     if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 别的设备合进来的、另一个标签页改的：重读，不然下一次收藏会拿旧单子盖掉（D-0041）
+  useEffect(() => { const on = () => setFav(loadFav()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []);
   const saveFav = (l: QmFav[]) => {
     setFavCopied('');
     setFav(l);
@@ -649,7 +652,7 @@ export default function QimingTool() {
   const favGrade = (n: number) => (data && data !== 'net' ? gradeOf(n, data.t81) : '');
   const favSec = fav.length > 0 && data && data !== 'net' && (
           <section className="pro-card qm-fav" id="qm-fav">
-            <h3>收藏的名字<small>{tidy("只存在这台设备上，最多 12 个")}</small></h3>
+            <h3>收藏的名字<small>{tidy(`${stays('home')}，最多 12 个`)}</small></h3>
             {/* 第十轮 p23-2：原来是六列的表，手机上错位、对不上谁是谁——一个名字一张卡 */}
             {/* 第十一轮 r23-8：按男孩、女孩分开放，两个孩子好比 */}
             <div className="qm-two">
@@ -688,7 +691,7 @@ export default function QimingTool() {
         onRun={() => run()}
         busy={busy}
         stale={stale}
-        note="只在这台设备上计算，姓名和生日都不上传。"
+        note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
         <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
         <Bad at={at('ming')}><label>名（选填）<Hint>想帮着起名的空着；看已有的名字才填。</Hint><input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
