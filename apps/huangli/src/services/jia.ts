@@ -182,6 +182,14 @@ export function manyueDay(birth: string): string {
   d.setUTCDate(d.getUTCDate() + 29);
   return d.toISOString().slice(0, 10);
 }
+/** 宝宝的三个日子：满月（第 30 天）、百日（第 100 天）、周岁。今日页、提醒页同一份。 */
+export function kidMarks(birth: string): [string, string][] {
+  const d = new Date(`${birth}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 99);
+  return [['满月', manyueDay(birth)], ['百日', d.toISOString().slice(0, 10)], ['周岁', `${Number(birth.slice(0, 4)) + 1}${birth.slice(4).replace('-02-29', '-02-28')}`]];
+}
+/** 今天和往后、家里宝宝的这三个日子（p40-7、p15-N2）。 */
+export const kidDays = (j: Jia, today: string) => (j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).flatMap((k) => kidMarks(k.birth).filter(([, d]) => d >= today).map(([n, date]) => ({ name: `${k.name?.trim() || '宝宝'}${n}`, date }))).sort((a, b) => a.date.localeCompare(b.date));
 
 /**
  * 改身份时把本人那一行挪到对的位置（第七轮 C2，x13、x5）：一个人选了「女」、填了自己的生日（称呼、时刻、出生地），

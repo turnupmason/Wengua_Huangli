@@ -1,6 +1,6 @@
 /**
  * 日历订阅（D-0038 第四节第 4 条）：网页版没法可靠地定时提醒，订一次由手机日历负责。
- * GET /api/almanac/cal.ics?k=moon,jie,day&tzn=…&lang=zh-Hant。不带任何个人资料；定好的日子、家人生日走「加到日历」存成文件。
+ * GET /api/almanac/cal.ics?k=moon,jie,day,god&g=观音菩萨,财神&tzn=…&lang=zh-Hant（g：订哪几位神的神诞，p20-3）。不带任何个人资料；定好的日子、家人生日走「加到日历」存成文件。
  */
 import { festOf, tzFnOf, validDay } from './almanac';
 import { dayFacts } from './yuxiaji';
@@ -8,8 +8,9 @@ import { digestOf, type LeafFor } from './digest';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
 import { festLead } from '../src/domain/plain';
+import { SHEN, shenDays } from '../src/domain/lunarNext';
 
-const KINDS = ['moon', 'jie', 'day'] as const;
+const KINDS = ['moon', 'jie', 'day', 'god'] as const;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** 参数不对返回 null（400）。 */
@@ -17,6 +18,8 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   const ks = (params.get('k') ?? '').split(',');
   const tz = tzFnOf(params.get('tzn'));
   if (tz === null || !ks.length || ks.some((k) => !(KINDS as readonly string[]).includes(k))) return null;
+  const gods = (params.get('g') ?? '').split(',').filter(Boolean);
+  if (ks.includes('god') && (!gods.length || gods.some((g) => !SHEN.some(([n]) => n === g)))) return null;
   const out: IcsDay[] = [];
   // 从昨天起：各地日子差不到一天
   const t0 = Date.parse(iso(now.getTime() - 864e5));
@@ -27,6 +30,7 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
     const jie = [festOf(f), f.jieqi].filter(Boolean);
     if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
   }
+  if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, quiet: true, uid: `day-${x.d}` });
   const text = icsCalendar(out, now, '问卦•黄历');
   return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;

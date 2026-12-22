@@ -5,12 +5,11 @@
 import { useEffect, useState } from 'react';
 import { tidy } from './tidy';
 import { leadOfJia, useRemote } from './common';
-import { leadBirth, manyueDay, useJia, type Jia } from '../services/jia';
+import { kidMarks, leadBirth, useJia, type Jia } from '../services/jia';
 import type { EventId } from '../domain/almanacShared';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const plus = (d: string, n: number) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
 
 /** 「冬月十五」→ [11, 15]；闰月不算（书上没说闰月的神诞）。 */
 export function lunarMD(label: string): [number, number] | null {
@@ -44,8 +43,7 @@ export function ShenLine({ date, lunarLabel }: { date: string; lunarLabel: strin
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */
 export function kidSay(name: string, birth: string, date: string, day: string): string {
   if (!ISO.test(birth) || birth > date) return '';
-  const year = `${Number(birth.slice(0, 4)) + 1}${birth.slice(4)}`;
-  const next = ([['满月', manyueDay(birth)], ['百日', plus(birth, 99)], ['周岁', year]] as const).find(([, d]) => d >= date);
+  const next = kidMarks(birth).find(([, d]) => d >= date);
   if (!next) return '';
   if (next[1] === date) return next[0] === '百日' ? `${day}是${name}的百日（出生第 100 天）。` : next[0] === '满月' ? `${day}${name}满月。` : `${day}是${name}的周岁生日。`;
   return `${name}第 ${Math.round((Date.parse(date) - Date.parse(birth)) / DAY) + 1} 天，离${next[0]}还有 ${Math.round((Date.parse(next[1]) - Date.parse(date)) / DAY)} 天。`;
