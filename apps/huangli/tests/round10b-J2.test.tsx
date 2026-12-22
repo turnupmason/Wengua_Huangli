@@ -20,6 +20,9 @@ import { placeFrom, type Jia } from '../src/services/jia';
 import { pickArgs, pickDefaults } from '../src/services/pickArgs';
 import { mineTiers } from '../src/ui/common';
 import { TodayView } from '../src/ui/TodayView';
+import SuyaoTool from '../src/ui/dianji/tools/SuyaoTool';
+
+Element.prototype.scrollIntoView ??= () => {}; // jsdom 没有这个，宿曜页出结果时会滚过去
 
 const DAYS = Array.from({ length: 59 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
 const TODAY = '2026-12-22';
@@ -220,8 +223,8 @@ describe('今日页（组件）', () => {
     cleanup();
     const q = await page('2027-01-05', { now: '2026-12-22' });
     await waitFor(() => expect(q.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
-    expect(q.container.querySelectorAll('.zl-now.is-pre').length).toBeLessThanOrEqual(1);
-    for (const li of q.container.querySelectorAll('.zl-clock li.is-off')) if (/交节前/.test(li.textContent!)) expect(li.querySelector('em')!.textContent).not.toMatch(/吉/);
+    expect(q.container.querySelectorAll('.zl-now.is-pre:not(.is-old)').length).toBeLessThanOrEqual(1);
+    for (const li of q.container.querySelectorAll('.zl-clock li.is-off')) if (/交节前/.test(li.textContent!)) expect(li.querySelector('em')!.textContent).toMatch(/吉|凶|平/); // 第八轮 F20（选 B）：照标按上月重判的等级，灰着、不进推荐
   }, 30000);
 
   it('p14-1、p14-N1：家有孕妇、胎神在灶的日子，总评不拿安灶、安床举例，宜栏只提一句、点开看为什么', async () => {
@@ -246,6 +249,16 @@ describe('今日页（组件）', () => {
     cleanup();
     const b = await page('2026-12-22', { hour: 16 });
     await waitFor(() => expect(T(b, '.leaf-hours')).toMatch(/非办不可的?(，今[天晚]还能挑|就挑)：?[申酉]+时/), { timeout: 8000 });
+  }, 30000);
+
+  it('p16-N3：宿曜页说黄历宜不宜，按我家算，和选日子同一个等级', async () => {
+    const name = '一个人＋新房朝南（p16-N1）', j = JIAS[name], d = '2027-01-23';
+    expect(pickTier('banjia', d, j, name)).toBe('平');
+    location.hash = `#/tuisuan/suyao?d=${d}`;
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [j] }));
+    const r = render(<SuyaoTool />);
+    await waitFor(() => expect(r.container.textContent).toMatch(/办事以黄历为准：/), { timeout: 8000 });
+    expect(/办事以黄历为准：[^。]*。/.exec(r.container.textContent!)![0]).not.toMatch(/宜[^，。；]*搬家/);
   }, 30000);
 
   it('p39-N2：晚上 9 点，写明今晚 23 点起算明天的子时', async () => {
