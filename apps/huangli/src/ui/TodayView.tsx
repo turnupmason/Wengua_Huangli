@@ -171,7 +171,7 @@ function TopRow({ date, onPick, onMore, ids, setIds }: { date: string; onPick: (
             const gd = allOff ? goodDay(id) : undefined;
             if (allOff) return (
               <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${labelOf(id)}：${day}按这件事合看是${t!.tier}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : '七天内没有合适的，点开挑一天'}`}>
-                {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? `${cnDay(gd.d)[0].replace(gd.d.slice(0, 7) === date.slice(0, 7) ? /^.*月/ : /^.*年/, '')}${GOOD.has(gd.t) ? '好' : '平'}` : '看别天'}</b>
+                {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? `${cnDay(gd.d)[0].replace(gd.d.slice(0, 7) === date.slice(0, 7) ? /^.*月/ : /^.*年/, '')}${gd.t}` : '看别天'}</b>
               </button>
             );
             return (

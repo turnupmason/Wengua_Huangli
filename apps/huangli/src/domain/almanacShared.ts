@@ -508,7 +508,7 @@ export function tzDiffSay(tier: string, t?: { bj: string; hours: string }, who =
   const zone = chosenZone();
   const place = zone ? cityName(zone) : who + '所在地';
   return TIERS.indexOf(tier as ZongTier) < TIERS.indexOf(t.bj as ZongTier)
-    ? `按${place}的钟点，这天 ${t.hours}有能用的时辰，所以是「${tier}」；在国内办（按北京时间）只算「${t.bj}」`
+    ? `这是按${place}的钟点算的（${t.hours}有能用的时辰）；在国内办（按北京时间）只算「${t.bj}」`
     : `按${place}的钟点，这天这件事一般办的时段里没有能用的时辰，所以只算「${tier}」；在国内办（按北京时间）是「${t.bj}」`;
 }
 

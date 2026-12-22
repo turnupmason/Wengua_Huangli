@@ -27,6 +27,9 @@ const WEEK = '日一二三四五六';
 export default function TaishenDays({ from }: { from?: string }) {
   const base = Date.parse(`${from ?? nowClock().day}T00:00:00Z`);
   const days = Array.from({ length: 14 }, (_, i) => new Date(base + i * 864e5).toISOString().slice(0, 10));
+  // 第十轮回归 p14：两周里没有一天「可以动」的，直接给往后最近的一天，不叫人在表里找
+  const free = (d: string) => ((r) => !r.bed && !r.inside)(taishenRoom(d));
+  const next = days.some(free) ? undefined : Array.from({ length: 60 }, (_, i) => new Date(base + (i + 14) * 864e5).toISOString().slice(0, 10)).find(free);
   return (
     <div className="ts-days">
       <table>
@@ -45,7 +48,7 @@ export default function TaishenDays({ from }: { from?: string }) {
           })}
         </tbody>
       </table>
-      <p className="alm-why-note">{tidy('约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子。旧时说法，没有医学依据，孕期身体上的事听医生的。')}</p>
+      <p className="alm-why-note">{tidy(`${next ? `这两周卧室每天都有讲究：能等的，${+next.slice(5, 7)}月${+next.slice(8)}日起卧室可以动；等不了的，打孔、钉钉子避开写着的那一边` : '约师傅打孔、钉钉子、挪家具，挑卧室「可以动」的日子'}。这张表只看每天的胎神。旧时说法，没有医学依据，孕期身体上的事听医生的。`)}</p>
     </div>
   );
 }

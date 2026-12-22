@@ -430,9 +430,11 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
     // 第六轮 C-06（我家组）：点名是哪个时辰，跨交节的写「X时后段（22:10 以后）」；F-14：不说整个时辰
     else if (!inWin.length) out = [`只有${clockGap(clock)}以后能用：那时才交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里没有能用的时辰，交节以后能用的只有${named(outWin)}`];
     // fix16 B3-23（k7）：交节在这件事的时段开始以前（如凌晨 3:40 交、时段 7–19 点），时段里的时辰本来就都在交节以后，不说「只有 3 时 40 分以后能用」（读着像白天不能办），直说时段里能用的是哪几个
-    else if (inWin.length <= 2 && b.jie.min <= 120 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(win[0]) - 60) out = [`只有${list(inWin)}能用：${clockGap(clock)}交${b.jie.name}，${pre}；这件事一般在 ${span}办，这段时间里能用的只有${named(inWin)}`];
+    else if (inWin.length <= 2 && b.jie.min <= 120 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(win[0]) - 60) out = [`只有${list(inWin)}能用：${clockGap(clock)}交${b.jie.name}；这件事一般在 ${span}办，这段时间里能用的只有${named(inWin)}`];
     // fix16 B3-23、B3-15（k7、k6）：同一句里交节钟点只说一次（后半句说「那时」），海外注当地时间也只注一次
     else if (inWin.length <= 2) out = [`只有${clockGap(clock)}以后能用：那时才交${b.jie.name}，${pre}；交节以后 ${span}里能用的只有${named(inWin)}`];
+    // 第十轮 p29-6：交节在这件事的时段开始以前（凌晨 3:40），白天办的都在交节以后，一句说完，不讲旧月怎么算
+    else if (b.worse && b.jie.min <= 120 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(win[0]) - 60) out = [`${clockGap(clock)}交${b.jie.name}，${span}办的都在交节以后，不受影响`];
     else if (b.worse) out = [`${clockGap(sh ? clock : b.jie.clock)}交${b.jie.name}：交节以前（时辰在这之前）办的仍属上个月，按上个月算这天${more.length ? `犯${more.join('；')}，` : ''}会落到「${b.tier}」；交节以后的时辰按这个月算`];
   } else if (!inWin.length) {
     // fix15 T3（u3）：时辰盘上标吉、只因这件事另有忌（婚嫁的孤辰寡宿等）不能用的，点名，不说「十二个时辰都不合适」（盘上明明标吉）

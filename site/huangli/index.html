@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-b44bb6b989.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-b1df9176ba.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-738fadfb1a.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-dc9cc44d20.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -803,7 +803,7 @@ section.sec.alt { background: var(--card); }
     <h2 class="sec">每个结论都有出处</h2>
     <ul class="trust">
       <li><b>八部择日古书合看</b>按所办的事和家人资料，定出上吉到大凶五等。</li>
-      <li><b>理由写明出处</b>哪部书说宜、哪部书说忌，用白话写明；各书当天的原话也都附上。</li>
+      <li><b>理由写明出处</b>哪部书说宜、哪部书说忌，用白话写明；各书当天的原话也都附上（会员）。</li>
       <li><b>历法逐日比对过</b>农历、节气参照香港天文台公历与农历对照表，日干支另用儒略日算法核对。可查范围见页底。</li>
     </ul>
 
@@ -827,7 +827,7 @@ section.sec.alt { background: var(--card); }
   <div class="wrap">
     <h2 class="sec"><span class="nw">起名、合婚、看方位</span><span class="nw">等 20&nbsp;项推算</span></h2>
     <p class="lead">在「推算」里，按古书的方法替你推一遍。每项结果先用一句白话告诉你结论，再说可以怎么做；各部古书的原话和出处，想看再展开。</p>
-    <span class="tag">每项可免费试 1&nbsp;次（做七排期 2&nbsp;次），解梦每天免费 1&nbsp;次</span>
+    <span class="tag">每项免费试 1&nbsp;次，解梦每天免费 1&nbsp;次</span>
     <div class="feats">
       <div class="feat">
         <h3>给孩子起名</h3>
@@ -967,7 +967,7 @@ section.sec.alt { background: var(--card); }
         <div class="go"><span class="tag">筛日、比较、定日与定稿：会员</span><span class="tag free">委托资料先填好、已定稿的单子照常打印：免费</span></div>
         <div class="go"><!-- 两个说明在一行、两个按钮另起一行；原来混排，「家用版」单独掉到第三行 --><a class="btn zhu" href="/huangli/app/#/pro">专业版排日课</a><a class="btn" href="/huangli/app/#/pro?mode=family">家用版排日课</a></div>
       </div>
-      <img class="shot" data-fan src="/huangli/img/pro.webp" width="794" height="1123" loading="lazy" decoding="async" alt="「日课单」竖排红单打印预览：某某堂开业开店日课（这张只排开业开张一项），日期、农历、四柱、时辰、冲煞与理由，不印等级（示例资料，虚构）">
+      <figure><img class="shot" data-fan src="/huangli/img/pro.webp" width="794" height="1123" loading="lazy" decoding="async" alt="「日课单」竖排红单打印预览：某某堂开业开店日课（这张只排开业开张一项），日期、农历、四柱、时辰、冲煞与理由，不印等级（示例资料，虚构）"><figcaption>示例：开业的日课单，装修入伙是同一种样子</figcaption></figure>
     </div>
   </div>
 </section>
@@ -1131,11 +1131,14 @@ var FWL = [];
     var serial = limited();
     if (got[e]) return got[e];
     var now = new Date(), today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+    // 和 App 同一算法：人在海外，时辰按当地钟点（不带的话洛杉矶看开业会说「没有上吉」，App 里却是 1 月 5 日）
+    var tzq = '';
+    try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && now.getTimezoneOffset() !== -480) tzq = '&tzn=' + encodeURIComponent(tz); } catch (x) {}
     // 预告只在介绍页使用。给整次查询设上限，包含正文读取，避免慢响应一直占着入口。
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var one = function (i) {
       var m = new Date(now.getFullYear(), now.getMonth() + i, 1), key = m.getFullYear() + '-' + two(m.getMonth() + 1);
-      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today, controller ? { signal: controller.signal } : {})
+      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today + tzq, controller ? { signal: controller.signal } : {})
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); })
         .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '' } : null; });
     };

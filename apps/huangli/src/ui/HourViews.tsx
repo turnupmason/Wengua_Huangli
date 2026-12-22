@@ -65,7 +65,7 @@ export function HourClock({ hours, caption, now, off, chong }: { hours: ZiliaoHo
 const HourItem = ({ open, head, children }: { open: boolean; head: ReactNode; children: ReactNode }) => (open ? <li>{head}{children}</li> : <li><details className="zl-hfold"><summary>{head}</summary>{children}</details></li>);
 /** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
 /** rec：推荐的几个时辰（第二次回归 C-15：推荐了就不再写「介意的可避开」）。 */
-export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string> }) {
+export function HourList({ hours, name, ppl, shop, rec, off }: { hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
   const [jia] = useJia();
   return (
     <ol className="zl-hours">
@@ -79,9 +79,9 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{tidy(preOff(h) ? '交节前' : jieTag(h)) /* 走查 2026-12-20 C1：「按上月」由下面正文说，标题不重复 */}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
-              <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
+              <em className={verdictClass(preOff(h) || off?.has(h.zhi) ? '平' : h.verdict)}>{preOff(h) ? '不用' : off?.has(h.zhi) ? '不推荐' : h.verdict}</em>
             </p>}>
-            <p className="zl-say">{tidy([<b>{tidy(hourLead(h).replace(/^交节前(?=按上个月算)/, '') + '：')}</b>, tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
+            <p className="zl-say">{tidy([<b>{tidy(hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, '') + '：')}</b>, tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>

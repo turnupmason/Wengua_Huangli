@@ -87,7 +87,7 @@ export function WhichDay({ ask, value, min, max, go, near, picked, loadKey, load
   return (
     <div className="pick-which">
       <label>{ask}<input type="date" value={value} min={min} max={max} onChange={(e) => { const v = e.target.value; if (v >= min && v <= max) go(v); }} />{!value && <small>{tidy('点框选日期，也可以直接点月历')}</small>}</label>
-      {show && <p>{tidy(!better ? `${cn(show.date)}前后三天没有更好的，照常去${t ? `，${act}挑${t}` : ''}。` : [picked ? `能挪一两天的，${cn(picked.date)}前后更好的是` : '往后 7 天里相对好的是', <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`}</button>, t ? `，${act}挑${t}。` : '。'])}</p>}
+      {show && <p>{tidy(!better ? `${cn(show.date)}前后三天没有更好的，照常去${t ? `，${act}挑${t}` : ''}。` : [picked ? `能挪一两天的，${cn(picked.date)}前后${/凶/.test(tierOf(show)) ? '相对轻一点' : '更好'}的是` : /凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对轻一点的是' : '往后 7 天里相对好的是', <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`}</button>, t ? `，${act}挑${t}。` : '。'])}</p>}
       {extra}
     </div>
   );

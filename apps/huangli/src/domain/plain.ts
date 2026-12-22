@@ -232,7 +232,7 @@ const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   if (bad.length === SMALL.length) { const r = o.why ? `逢${o.why}` : named(bad).length ? `逢${feng(named(bad))}` : bad.every(([id]) => bookOf(id)) ? bookSay(bad) : ''; return `小事也都不宜${r ? `（${r}）` : ''}；真有病照常看医生`; }
   // 第八轮 D7（z15）：杨公忌本身只管大事，小事不宜是别的古书这天另说的（所以两次杨公忌小事说法会不同）
   // 第九轮 S4（v11-T4，修4 顺带）：别的小事都不宜时，不单留一句「洗澡照常」
-  return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常${o.okTail ?? ''}` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天也不宜`) : ''].filter(Boolean).join('；') + tail;
+  return [ok.length && !(bad.length && ok.length === 1 && ok[0][0] === 'muyu') ? `${L(ok)}照常${o.okTail ?? ''}` : '', nightSay, bad.length ? (o.yang ? badSay(bad) : `${L(bad)}这天${ok.length ? '' : '也'}不宜`) : ''].filter(Boolean).join('；') + tail;
 };
 /** 「平常干活、出门、买卖照常」这类话（第二次回归 A-06、新发现 3、4）：只有这四件小事这天都不凶时才说；有凶的改照 smallSay 逐件说。far：书上这天忌出远门。 */
 const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {

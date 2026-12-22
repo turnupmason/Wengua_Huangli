@@ -107,7 +107,7 @@ describe('哪年哪月动工页面', () => {
     const text = box.textContent!;
     expect(text).toContain('2098年');
     expect(text).toMatch(/月(到[^（]+月)?（[^）]*）：(好|平|稍差|不宜)。/); // 2026-12-17：同一原因连着的月份合成「正月到三月（…）」一行
-    expect(text).toMatch(/能动工起房（稍差）；最好等|能动工起房(（稍差）)?：\d{4}年\d+月\d+日|都不宜动工/); // 设计复审 g5-45：大字写整段「最近能动工：某日至某日」 // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
+    expect(text).toMatch(/动工起房最近只有.+（稍差）；最好等|能动工起房（稍差）；最好等|能动工起房(（稍差）)?：\d{4}年\d+月\d+日|都不宜动工/); // 设计复审 g5-45：大字写整段「最近能动工：某日至某日」 // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
     expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);
     vi.doUnmock('../src/services/api');

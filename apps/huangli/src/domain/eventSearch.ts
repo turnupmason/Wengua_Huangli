@@ -116,7 +116,7 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean; /
   { words: ['动土'], to: ['dongtu', 'zhuangxiu'], note: '破土、打地基、新建看「破土动工」；楼房、旧房里面装修看「室内装修」' },
   { words: ['墓地破土', '墓穴破土', '斩草破土', '破土安葬'], to: ['pochou'], note: '墓地开挖前除草动土，看「斩草破土（葬）」' },
   { words: ['破土'], to: ['dongtu', 'pochou'], note: '建房打地基看「破土动工」，墓地开挖看「斩草破土（葬）」' },
-  { words: ['动工', '奠基', '打地基', '挖地基', /* 第十轮 p29-7：工地上的说法 */ '打桩', '试桩', '基坑', '开挖', '挖基坑', '土方'], to: ['dongtu'], note: '「{q}」按「破土动工」看' },
+  { words: ['动工', '奠基', '打地基', '挖地基', /* 第十轮 p29-7：工地上的说法 */ '打桩', '试桩', '基坑', '开挖', '挖基坑', '土方', '挖土', '混凝土', '浇筑'], to: ['dongtu'], note: '「{q}」按「破土动工」看' },
   // 第五轮 Q-10：装门、换门、换锁按「安门」
   { words: ['装门', '换门', '装大门', '换大门', '装防盗门'], to: ['anmen'], note: '古书里没有「{q}」：装门、换门按「安门」看' },
   // fix16 E-04e：只换锁不用挑日子
@@ -499,7 +499,7 @@ function search0(q0: string, now: Date): EventSearch {
   // 第九轮 T9（v8-B3）：整词就是日常小事的（修车），不按一段去配「修车库」
   if (DAILY.includes(q)) return { hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (PAPERS.some((w) => q.includes(w))) return { hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${raw}」是办证件、跑手续，不用挑日子；想看去办的那天好不好，看今日宜忌。` };
-  if (TAI.some((w) => q.includes(w))) return { hits: [], link: { href: '#/today', label: '看今日胎神在哪' }, none: `「${raw}」不用挑日子：家有孕妇的，在「我家」勾上「家有孕妇」，今日页每天写胎神在哪个方位；打孔、钉钉子、搬动家具避开那里就行（旧时说法，没有医学依据，孕期身体上的事听医生的）。`, taishen: true };
+  if (TAI.some((w) => q.includes(w))) return { hits: [], link: { href: '#/today', label: '看今日胎神在哪' }, none: `「${raw}」不用挑日子：家有孕妇的看今日页的「胎神」（「我家」勾上「家有孕妇」就有），每天写在哪个方位；打孔、钉钉子、搬动家具避开那里就行（旧时说法，没有医学依据，孕期身体上的事听医生的）。`, taishen: true };
   const shown = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
   const label = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const folk = FOLK.find((f) => f.words.some((w) => q.includes(w)));

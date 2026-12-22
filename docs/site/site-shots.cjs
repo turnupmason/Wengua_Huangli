@@ -16,7 +16,7 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
   const b = await chromium.launch();
   for (const zt of ['jian', 'fan']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
-    await ctx.addInitScript(([j, z]) => { try { localStorage.setItem('huangli.jia.v1', JSON.stringify(j)); localStorage.setItem('huangli.zt', z); } catch {} }, [JIA, zt]);
+    await ctx.addInitScript(([j, z]) => { try { if (!/e=banjia/.test(location.hash)) /* 首屏搬家图不填「我家」：访客自己打开看到的就是这样（第十轮回归 n1） */ localStorage.setItem('huangli.jia.v1', JSON.stringify(j)); localStorage.setItem('huangli.zt', z); } catch {} }, [JIA, zt]);
     // box(p) 回 [上, 下]（页面坐标）
     const shot = async (name, url, box, now = '2026-12-08', fn) => {
       if (ONLY && !ONLY.includes(name)) return;

@@ -39,7 +39,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
     // 只按几部书定的「平」：3 比 1 本来过半，差在有书说不宜
     if (t.final !== '平' || !n || ups.length) return '';
     const books = [...new Set(z.no.map((b) => slotBook(z, b)))].join('');
-    return `${y > n ? `${words(y)}部书说可以，但` : ''}${books === '《玉匣记》' ? '《玉匣记》的吉日名单里没有这天' : `${books}说不宜`}，所以只算「平」`;
+    return `${y > n ? `${words(y)}部书说可以，但` : ''}${books === '《玉匣记》' && j.ji.every((x) => x.includes('不在《')) ? '《玉匣记》的吉日名单里没有这天' /* 名单里有、被某一条否掉的（第十轮回归 N2，1/11 开业）说「说不宜」，免得和下面「本在名单里」打架 */ : `${books}说不宜`}，所以只算「平」`;
   }
   // 说「这天」时由调用处接「不宜办：」「可考虑：」
   const wg = wgFirst(j);

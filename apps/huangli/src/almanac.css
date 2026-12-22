@@ -349,6 +349,7 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-why-all summary::before { content: '▸ '; }
 .alm-why-all[open] summary::before { content: '▾ '; }
 .alm-why-note { color: var(--mo-3); }
+.alm-why-note.alm-taishen { color: var(--mo); }
 /* 第五轮 L-42：「时段外还有」「这天的方位」原来跟着正文 16，收进 15 一档 */
 .alm-why-note:is(.is-night, .alm-fang) { font: var(--fs-md)/1.7 var(--sn); }
 .alm-verdict-sum { font-weight: 600; color: var(--mo) !important; }

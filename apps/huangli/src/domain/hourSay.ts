@@ -218,10 +218,11 @@ export const recMind = (s: string) =>
 const bigOnly = (h: ZiliaoHour) => ['大吉', '吉', '次吉'].includes(h.verdict) && h.notes.some((n) => n.startsWith('大事注意'));
 
 /** 一句结论：「早上 7–9 点还行」（第三轮 C-16，y1）。 */
-export function hourLead(h: ZiliaoHour) {
+export function hourLead(h: ZiliaoHour, off = false) {
   const tag = jieTag(h);
   if (tag === '交节前，按上月') return `交节前按上个月算${PLAIN[h.verdict] ?? h.verdict}`;
   const when = tag ? `交节前不用；${jieSpan(h)} ` : NOON[h.zhi] ? `${NOON[h.zhi]} ${h.range}` : `${h.zhi}时`; // 逐时表头已写「午时」，这里「中午 11–13 点」（第九轮 X4：不再 12 小时制）
+  if (off) return `${when}不推荐`;
   return `${when}${bigOnly(h) ? '办小事' : ''}${PLAIN[h.verdict] ?? h.verdict}`;
 }
 

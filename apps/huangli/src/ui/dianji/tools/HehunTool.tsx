@@ -40,10 +40,15 @@ const WIDE = { gridColumn: '1 / -1' } as const;
 
 const hunQuery = (r: HehunResult, o: { noWengGu: boolean; noFumu: boolean }) => `&b=${encodeURIComponent(r.female.year[1])}&g=${encodeURIComponent(r.male.year[1])}${o.noWengGu ? '&wg=1' : ''}${o.noFumu ? '&fm=1' : ''}`;
 /** 「选日子 › 婚嫁」里的一天和它的等级。 */
-export interface HunNear { date: string; tier: string }
+export interface HunNear { date: string; tier: string; /** 选日子里写着的老讲究（这个月对新郎不利、披麻日），这里先提一句（第十轮回归 p24）。 */ heed?: string }
 /** 往后看几年（每年一次 fetchYear；找够 HUN_ENOUGH 天上吉、次吉就不再往后取）。改年数时一并改「往后三年」两处说法。 */
 const HUN_YEARS = 3;
 const HUN_ENOUGH = 4;
+/** 这天婚嫁的老讲究，合婚清单里先提一句。 */
+export const hunHeed = (x: Parameters<typeof tierOf>[0] & { cautions?: string[] }): string => {
+  const s = JSON.stringify([x.zonghe, x.cautions]);
+  return [((m) => m && `这个月对${m[1]}不利`)(/这个月[^"]{0,12}对(新[郎娘])/.exec(s)), /披麻/.test(s) && '逢披麻日'].filter(Boolean).join('、');
+};
 /** 婚期核对结果：days 往后三年里的上吉、次吉（按日期），flat 一天都没有时最近的几天「平」。 */
 export interface HunFound { days: HunNear[]; flat: HunNear[] }
 /** 书里月份的叫法（还没一天天核对时用：免费试用、取不到）。 */
@@ -162,7 +167,7 @@ export default function HehunTool() {
     return { couple: { ...a.couple!, groomGz: r.male.year, brideGz: r.female.year }, zhu: a.zhu };
   };
   const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
-  const shareLines = (r: HehunResult) => [...goodBad(r), hubuShare(r), ...when(r)];
+  const shareLines = (r: HehunResult) => [...goodBad(r), /相冲|相害|相刑/.test(r.items.find((i) => i.method === '属相合婚')?.short ?? '') ? '生肖只看出生年，是合婚里最粗的一层' : '', hubuShare(r), ...when(r)].filter(Boolean) as string[];
   /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
     setShared(
@@ -227,12 +232,12 @@ export default function HehunTool() {
     const { couple, zhu: cz } = hunArgs(res, ran);
     const today = fromDay(ran);
     (async () => {
-      const all: { date: string; tier: string }[] = [];
+      const all: HunNear[] = [];
       for (let k = 0; k < HUN_YEARS; k++) {
         const m = addYears(today.slice(0, 7), k);
         if (m > MAX_MONTH) break;
         const y = await fetchYear(m, 'jiaqu', couple, cz);
-        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x) })));
+        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x), heed: hunHeed(x) })));
         if (all.filter((x) => x.tier !== '平').length >= HUN_ENOUGH) break;
       }
       all.sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -303,10 +308,10 @@ export default function HehunTool() {
           // 2026-12-16：大字只说结论，语气平和；不合的不说「不合」，说以两人相处为重
           // 第八轮 P5（w2 w9 x7）：没有一项「相合」、只是都不冲克的，不说「相合，宜婚」，说平常、可以结婚
           const plain = good && n('吉') === 0;
-          // 第十轮 p33-7：相合的不到一半（如 1 项相合、3 项平常、1 项要留意），不写「宜婚」，写「平常偏好，可以结婚」
+          // 第十轮 p33-7：相合的不到一半（如 1 项相合、3 项平常、1 项要留意），不写「宜婚」，写「还不错，可以结婚」
           const soft = n('吉') * 2 < graded.length;
           const noWed = married || love;
-          const head = plain ? `两人八字平常，没有冲克${noWed ? '' : '，可以结婚'}` : good && soft ? `两人八字平常偏好${noWed ? '' : '，可以结婚'}` : good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${noWed ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
+          const head = plain ? `两人八字平常，没有冲克${noWed ? '' : '，可以结婚'}` : good && soft ? `两人八字还不错${noWed ? '' : '，可以结婚'}` : good ? `${res.level === '上等' ? '两人八字相合' : '两人大体相合'}${noWed ? '' : '，宜婚'}` : '几种合婚法说法不一，两人处得来最要紧';
           const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
             const it = item(m);
             if (!it) return null;
@@ -337,7 +342,7 @@ export default function HehunTool() {
             tone: (d.tier === '平' ? 'ping' : 'ji') as Tone,
             tag: d.tier,
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{cnDate(d.date)}</a>,
-            sub: [monthSay(d), guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑'].filter(Boolean).join('；'),
+            sub: [monthSay(d), guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑', d.heed && `${d.heed}，是老讲究，介意的另挑`].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对
           // 第八轮三 H1（k11、x1）：先列最近能办的（p.soon，比书上大利月还早的），不让人以为要等到书上那一年；和会员列 2027 年的日子对得上
