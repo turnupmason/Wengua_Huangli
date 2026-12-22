@@ -192,7 +192,7 @@ function indexBody(): string {
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
     // 城里人少用的几类先收起（r38-9：打开一长条「定磉立柱础」）；搜到、点类别时打开
-    return `<details class="plain grp" id="g${i}"${COLD.test(g.label) ? '' : ' open'}><summary><h2>${esc(g.label)}</h2><small>${ids.length} 件</small></summary><ul class="events">${ids.map((x) => `<li data-k="${esc(wordsOf(x))}"><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${esc(EVENT_PLAIN[x])}</span></a></li>`).join('')}</ul></details>`;
+    return `<details class="plain grp" id="g${i}"${COLD.test(g.label) ? '' : ' open'}><summary><h2>${esc(g.label)}</h2><small>${ids.length} 件</small></summary><ul class="events">${ids.map((x) => `<li data-k="${esc(wordsOf(x))}"><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点上面「领证，按月看」' : esc(EVENT_PLAIN[x])}</span></a></li>`).join('')}</ul></details>`;
   });
   return `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <span>按事看吉日</span></nav>
 <h1>按事看吉日<span class="sub">${PICK_COUNT} 件事，各自哪天好</span></h1>
