@@ -25,3 +25,7 @@
 
 /* 设计复审 g4-18：书卡简介原在任意字间断行（「月｜表」）：只在标点处换行，过长的无标点串仍可断 */
 .app .dj-books a > span:not(.alm-nw) { overflow-wrap: anywhere; }
+
+/* p26-1：书名下一眼看出有没有原文 */
+.dj-kind { margin: 8px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-kind .dj-tag { margin: 0 8px 0 0; }
