@@ -1156,8 +1156,15 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
       });
     }
     var timer;
+    var started = performance.now();
     var limit = new Promise(function (_, reject) {
-      timer = setTimeout(function () { reject(Error('timeout')); }, 12000);
+      function expire() { reject(Error('timeout')); }
+      timer = setTimeout(function () {
+        // WebKit 跨页或主线程繁忙时，超时回调可能排在已到达的响应正文之前。
+        // 仅当定时器本身明显迟到时多让一次，真正挂起的请求仍会取消。
+        if (performance.now() - started > 12150) timer = setTimeout(expire, 180);
+        else expire();
+      }, 12000);
     });
     function finish() {
       clearTimeout(timer);

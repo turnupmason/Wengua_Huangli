@@ -78,8 +78,17 @@ function bootStyleReady() {
   const link = document.querySelector<HTMLLinkElement>('link[data-boot-css]');
   if (!link || link.dataset.ready) return true;
   return new Promise<boolean>(resolve => {
+    // 个别浏览器或扩展可能吞掉 link 的 load。文档加载完成后用实际规则确认，
+    // 不能仅凭出现了 link 就挂载未排版的界面。
+    const check = () => {
+      try {
+        if (!link.disabled && link.sheet?.cssRules.length) resolve(true);
+      } catch { /* 跨域样式仍以自身的 load / error 为准 */ }
+    };
     link.addEventListener('load', () => resolve(true), { once: true });
     link.addEventListener('error', () => resolve(false), { once: true });
+    if (document.readyState === 'complete') check();
+    else window.addEventListener('load', check, { once: true });
   });
 }
 

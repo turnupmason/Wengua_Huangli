@@ -159,6 +159,21 @@ export default {
     if (own) return new Response(own.html, { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    // 发布切换期间，浏览器可能仍在请求上一版的分包。/assets 和 /daily 的正常
+    // 文件长期缓存，但绝不能把 HTML 或未命中结果作为该版本的静态文件缓存。
+    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/daily/')) {
+      if (asset.status === 404 || (asset.ok && /^text\/html\b/i.test(asset.headers.get('Content-Type') || ''))) {
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      }
+      return asset;
+    }
+    // 保留原有的文档深链回退，只对导航返回入口，脚本、样式和数据请求不回退。
+    if (asset.status === 404 && (request.method === 'GET' || request.method === 'HEAD') &&
+        (request.headers.get('Sec-Fetch-Mode') === 'navigate' || request.headers.get('Accept')?.includes('text/html'))) {
+      url.pathname = '/';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+    return asset;
   },
 };

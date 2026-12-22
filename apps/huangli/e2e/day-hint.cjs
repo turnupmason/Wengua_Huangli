@@ -36,7 +36,7 @@ async function datedTopic(b, stamp, mode) {
     await p.locator('.alm-cell[data-date="' + stamp + '"][aria-pressed=true]').waitFor();
     await p.locator('.alm-side .leaf-yiji').waitFor({ state: 'attached' });
     const file = 'leaf-' + stamp + '.json';
-    assert.deepEqual(reads, mode === 'ok' ? [file] : mode === 'save' ? [stamp] : [file, stamp]);
+    assert.deepEqual(reads, mode === 'ok' || mode === 'save' ? [file] : [file, stamp]);
     assert.deepEqual(errors, []);
     console.log(b.browserType().name(), '开业指定日', mode, reads);
   } finally { await p.close(); }

@@ -179,3 +179,17 @@ it('日签缓存为合法 JSON 的 null 时，仍可读取并重新写入', asyn
   expect(network).toHaveBeenCalledTimes(1);
   expect(localStorage.getItem('huangli.days.v2')).toContain(date);
 });
+
+it('交节表按公历日定位，次日交节、已知空日、范围外和残缺行有不同含义', () => {
+  const start = Date.parse('2027-03-13') / 86400000;
+  const next = ['', '', '次日交节'];
+  vi.stubGlobal('__huangliTerms', { rules: RULESET_TAG, start, days: [0, next, ['不完整'], [false, '', '']] });
+  expect(peekTerms('2027-03-12')).toBeNull();
+  expect(peekTerms('2027-03-13')).toEqual(['', '', '']);
+  expect(peekTerms('2027-03-14')).toEqual(next);
+  expect(peekTerms('2027-03-15')).toBeNull();
+  expect(peekTerms('2027-03-16')).toBeNull();
+  expect(peekTerms('2027-03-17')).toBeNull();
+  vi.stubGlobal('__huangliTerms', { rules: 'old', start, days: [0] });
+  expect(peekTerms('2027-03-13')).toBeNull();
+});
