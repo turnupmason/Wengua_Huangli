@@ -6,6 +6,7 @@ export { NOTE_MAX } from './shareLimit';
 import { tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
+import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -496,7 +497,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const ctx = canvas.getContext('2d')!;
   const IL = PAD + 64, IR = W - PAD - 64; // 正文左右边
   // 总评：两边细线的「总评」小标题（吉绿、凶红、平墨），下面宋体一段，不再整段红字
-  const tone = x.summary.startsWith('不算吉日') || (!x.good && /^(今天|这天)(宜|适合|是)/.test(x.summary)) ? INK : x.good ? GREEN : RED;
+  const tone = PLAIN_DAY.test(x.summary) || (!x.good && /^(今天|这天)(宜|适合|是)/.test(x.summary)) ? INK : x.good ? GREEN : RED;
   ctx.font = `600 40px ${SERIF}`;
   const sum = wrap(ctx, x.summary, IR - IL - 40, 6); // 第九轮 S6（y4-U2）：行尾挤进的标点不伸出两栏右边
   // 宜、忌并排两栏，一行一件（老黄历的样子）；宜栏空写一句，忌里的神煞名写在忌栏顶上

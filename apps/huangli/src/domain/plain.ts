@@ -200,6 +200,8 @@ export const jiLead = (tiers?: Tiers) => {
 };
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
+/** 不是吉日、只宜几件的日子（leafSummary 那一句）：不用绿色，也不当「吉利的一天」。 */
+export const PLAIN_DAY = /别的大事另挑日子|不算吉日/;
 /** 总评点名不宜的小事里书上没单列的（显示名）：忌栏一并列出，和总评同一份（第十一轮 r27-7：总评说洗澡、考试不宜，忌栏没有）。 */
 export const smallMissing = (ji: string[], tiers?: Tiers): string[] => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '')).map(([id]) => EVENT_LIST.find((e) => e.id === id)!.label).filter((l) => !ji.includes(l));
 /** 「日常小事照常」那半句：按这天各件小事的实际等级说哪件照常、哪件不宜（第六轮回归 A-03：月忌等日子四件全不忌的很少，不能一律说照常）。 */
@@ -334,7 +336,8 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   }
   // fix16 A09（k16 表姐家）：按家里算合适的只剩丧事（除灵）时，不说「但宜除灵」（家里刚生宝宝读着刺眼），先说大事另挑，丧事放后面
   if (yi.length && yi.every(isSang)) return { text: `总的来说：不算吉日，大事另挑日子；家里有丧事的，${top(yi)}可以办。`, good: true };
-  if (yi.length) return { text: `总的来说：不算吉日，但宜${top(yi)}；上班、出门照常，别的大事另挑日子。` /* 第十轮复测 p03-5 */, good: true };
+  // 第十一轮 r01-9、r39-1：先说能做的，不拿「不算吉日」开头（一周里三天都是这句）；PLAIN_DAY 认这一句，颜色用中性的
+  if (yi.length) return { text: `总的来说：宜${top(yi)}；上班、出门照常，别的大事另挑日子。` /* 第十轮复测 p03-5 */, good: true };
   // 2026-12-16：只有吉的进宜栏，黄道日宜栏空、忌一大串的（如 2026-12-16），也点出都忌的几件，不只说「没有特别宜办的大事」
   if (huang && fewYi(yi, ji)) {
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);

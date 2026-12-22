@@ -91,7 +91,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
   { id: '七部×八部', say: '一处说七部古书，一处说八部', group: 'W', samples: ['r27-12', 'r33-7'],
     test: (p) => both(p, /七部(择日)?古书/, /八部/, true).concat(both(p, /七部(择日)?古书/, /部古书/, true)).slice(0, 1) },
   { id: '不算吉日×好彩头', say: '论日：「不算吉日」又「图个好彩头」', group: 'C', samples: ['r09-10'], on: ['riqi'],
-    test: (p) => both(p, /^不算吉日|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
+    test: (p) => both(p, /^不算吉日|别的大事另挑日子|^\d+月\d+日：(大事另挑|诸事不宜)/, /好彩头/) },
   { id: '洗澡不宜×宜沐浴', say: '论日：顶上「洗澡不宜」，下面「宜沐浴」', group: 'C', samples: ['r27-7'], on: ['riqi'],
     test: (p) => both(p, /洗澡.{0,8}不宜/, /^宜.*沐浴/) },
   { id: '忌5件×凶43件', say: '忌栏只列几件，「其余」里却有几十件凶，没说为什么不列', group: 'T', samples: ['r27-8'], on: ['today'],

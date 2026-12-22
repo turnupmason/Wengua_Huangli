@@ -3,7 +3,7 @@
  * 和 leafSummary 同一份等级、同一份宜栏，只是短；为什么不宜，点「为什么」看 leafSummary 整句。
  * 给 null：这天的整句本来就先说宜什么（吉利的日子），照用整句。
  */
-import { EVENT_LIST, type AlmanacLeafData, type EventId } from './almanacShared';
+import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 import { dayTip } from './dayTip';
 import { bigBad, bigOk, BIG_IDS, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
 
@@ -28,7 +28,7 @@ export function lightOf(yi: string[], date: string): string[] {
 }
 
 /** yi：页面上的宜栏（按我家合看过的）；fest：前面已先说了节俗，不再另说适合什么。 */
-export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 'xiao'> & { jianchu?: string }, yi: string[], day: string, tiers: AlmanacLeafData['tiers'], o: Pick<SmallOpt, 'me' | 'night'> & { fest?: boolean } = {}): string | null {
+export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 'xiao'> & Partial<Pick<AlmanacLeafData, 'jianchu' | 'tiers'>>, yi: string[], day: string, tiers: AlmanacLeafData['tiers'], o: Pick<SmallOpt, 'me' | 'night'> & { fest?: boolean } = {}): string | null {
   if (!tiers) return null;
   const wang = laoJi(f.ji);
   const bad = !!wang || f.ji.includes('诸事不宜') || (!yi.length && bigBad(f.ji));
@@ -43,7 +43,9 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   // 考试、看病的日子多半是定的，照常去，不在这一句里吓人；理发、洗澡挪得动
   const off = smallOff(tiers, { night: o.night }).filter((x) => x === '理发' || x === '洗澡');
   // 书里当天点名的一件小事，和「明天」那行、小组件、提醒同一件（dayTip.ts）
-  const tip = dayTip({ ...f, tiers });
-  const parts = [o.fest ? '' : light.length ? `适合${light.join('、')}` : tip.q ? `${tip.t}：${tip.s}` : DAY_SAY[f.jianchu ?? ''] ? `是${f.jianchu}日，适合${DAY_SAY[f.jianchu!]}` : '', big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
+  // 按通用等级挑（f.tiers），我家不宜的才不说：不然按我家少了一件，挑出来的和小组件不是同一件
+  const tip = dayTip({ ...f, tiers: f.tiers ?? tiers });
+  const own = EVENT_LIST.find((e) => showLabel(e.label) === tip.k)?.id;
+  const parts = [o.fest ? '' : light.length ? `适合${light.join('、')}` : tip.q && !(own && /凶/.test(tiers[own] ?? '')) ? `${tip.t}：${tip.s}` : DAY_SAY[f.jianchu ?? ''] ? `是${f.jianchu}日，适合${DAY_SAY[f.jianchu!]}` : '', big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
   return `${o.fest ? '' : day}${parts.join('；')}。`;
 }

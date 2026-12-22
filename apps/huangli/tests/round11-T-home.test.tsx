@@ -183,6 +183,19 @@ describe('首屏那句和分享同一句', () => {
     expect(n).toBeGreaterThan(15);
   });
 });
+describe('同一天同一件小事', () => {
+  it('60 天：按我家把几件小事降成凶，首屏说的小事仍和小组件同一件；只有这件自己不宜才换', () => {
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
+      const f = leafAnswer(d);
+      const w = digestOf(d, 1)[0].p;
+      const mine = { ...f.tiers, titou: '凶', qiuyi: '凶', ruxue: '凶', yanke: '凶' } as typeof f.tiers;
+      const say = todayLead(f, [], '今天', mine) ?? '';
+      if (!/^今天适合[^；]+：/.test(say)) continue;
+      expect([d, say]).toEqual([d, expect.stringContaining(`${w.t}：${w.s}`)]);
+    }
+  });
+});
 describe('出门先朝哪边、出门是「平」怎么说', () => {
   it('60 天：方位那句只照服务器的 step；两边都不宜的不叫人走（r27-3）', async () => {
     const { todayZiliao } = await import('../server/today-extra');
@@ -193,7 +206,7 @@ describe('出门先朝哪边、出门是「平」怎么说', () => {
     }
     expect(Object.values(by).every((n) => n > 5)).toBe(true);
     for (const f of ['TodayView', 'DayDetail']) {
-      const src = (await import('node:fs')).readFileSync(new URL(`../src/ui/${f}.tsx`, import.meta.url), 'utf8');
+      const src = (await import('node:fs')).readFileSync(`src/ui/${f}.tsx`, 'utf8');
       expect(src).not.toMatch(/domain\/chuxing'/); // 带历法库，不进首屏
       expect(src).toMatch(/先朝\$?\{(f\.)?step\.to\}/);
     }

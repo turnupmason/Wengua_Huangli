@@ -12,7 +12,7 @@ import { BIZ_EV, elseSay, goAnyway } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { say } from '../domain/say';
-import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
+import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 import { softMonth } from '../domain/decisive';
 import { todayLead } from '../domain/todayLead';
@@ -440,7 +440,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
               const lead = brief && event === 'all' ? todayLead(f, yiList, day, tg, { me: meHit, night: ng, fest: !!fest }) : null;
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）
               return (
-                <p className={`leaf-sum ${lead || s.text.includes('不算吉日') ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>
+                <p className={`leaf-sum ${lead || PLAIN_DAY.test(s.text) ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>
                   {/* D-0022 第 35 点（H-01）：节日当天先说节俗，再说宜忌 */}
                   {/* 回归 rg2 ios17-15：婚嫁没选生肖时撕页第一句先说婚嫁（会员、免费同；原来只在会员详情里，还因 ev 为空不出） */}
                   {/* 第十轮复测 p35-N1、p06-N3：免费版没有这天的等级时，也先回答「照常去考」 */}{goAnyway(event) && <b className="leaf-jieling">{tidy(`${goAnyway(event)}。`)}</b>}

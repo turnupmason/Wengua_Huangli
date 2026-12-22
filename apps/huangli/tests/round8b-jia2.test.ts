@@ -48,7 +48,7 @@ describe('today#2（D8-1／F22）：冲到主事人那天，分享第一句和�
     expect(todayShare(leaf, undefined, undefined, true, undefined, { me: 'Kelly' }).summary).toMatch(/^这天冲Kelly，没有特别宜Kelly办的事/);
   });
   it('没冲到主事人的照旧', () => {
-    expect(todayShare(leaf, undefined, undefined, true).summary).toMatch(/^不算吉日，但宜满月酒、百日宴/);
+    expect(todayShare(leaf, undefined, undefined, true).summary).toMatch(/^宜满月酒、百日宴/);
   });
 });
 

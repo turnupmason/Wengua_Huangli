@@ -116,7 +116,7 @@ describe('坏日子的写法（p28-1、p27-3、p03-5）', () => {
     expect(n).toBeGreaterThan(0);
   });
   it('宜几件的平常日子也带「上班、出门照常」', () => {
-    for (const f of all) { const s = leafSummary(f.huangHei, f.yi, f.ji, '今天', f.tiers).text; if (/不算吉日，但宜/.test(s)) expect(s).toMatch(/上班、出门照常/); }
+    for (const f of all) { const s = leafSummary(f.huangHei, f.yi, f.ji, '今天', f.tiers).text; if (/别的大事另挑日子/.test(s)) expect(s).toMatch(/上班、出门照常/); }
   });
   it('分享：前面说了大事都不宜的，「另忌」不再列搬家、签约', () => {
     for (const f of all) { const t = todayShare(f, undefined); if (bigBad(f.ji)) for (const x of [...BIG_LABELS]) expect(t.ji, `${f.date} ${x}`).not.toContain(showLabel(x)); }
