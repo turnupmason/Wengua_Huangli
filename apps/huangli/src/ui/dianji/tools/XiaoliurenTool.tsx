@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
-import { ASK_SAY, GONGS, MON_CN, askKindOf, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
+import { ASK_SAY, GONGS, MON_CN, askKindOf, askTodo, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
@@ -28,9 +28,10 @@ const READ: Record<string, { tone: Tone; tag: string; head: string; say: string;
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
 function answerOf(gong: string, q: string): { head: string; say: string; kind: ReturnType<typeof askKindOf> } {
   const r = READ[gong], kind = q ? askKindOf(q) : 'other';
-  if (!q) return { head: r.head, say: r.say, kind };
-  const [a, b] = kind === 'find' ? [r.zhao, ''] : kind === 'wait' ? [r.deng, ''] : kind === 'money' ? [r.cai, ''] : ASK_SAY[gong][kind];
-  return { head: a, say: `${b}${r.say.split('：')[0]}。` /* 写了问什么的，这一宫只留书上那句比喻 */, kind };
+  // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）
+  if (kind === 'other') return { head: r.head, say: r.say, kind };
+  if (kind === 'day' || kind === 'which') return { head: r.head, say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。${r.say}`, kind };
+  return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
 }
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
@@ -103,8 +104,8 @@ export default function XiaoliurenTool() {
         {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课：'} />}
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', a = answerOf(g.name, q);
-          const rest: [string, string, string][] = [['other', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
-          const fang = a.kind === 'money' && /往/.test(r.cai) || !q && /往/.test(r.cai);
+          const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
+          const fang = /往/.test(r.cai) && (!q || a.kind === 'money');
           const share = `${g.name}：${a.head}`;
           const caiNote = <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small>;
           return (
@@ -119,11 +120,11 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}`)}</small></>],
                 ]}
               />
-              <Todo items={[q ? '' : r.todo, a.kind === 'find' && /往/.test(r.zhao) ? '先按上面说的方向找，再想想最后一次用它是在哪。' : '', q && fang ? caiNote : '', '要紧的事，照实际情况拿主意。']} />
+              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
               {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, `${when(res)}起的课`]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
-                  <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>
+                  <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>
                 </More>
               )}
               <More title="六宫一览">
