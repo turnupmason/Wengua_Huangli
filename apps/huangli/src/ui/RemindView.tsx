@@ -10,9 +10,10 @@ import type { IcsDay } from '../domain/ics';
 import type { LunarDay, RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
 import { useJia } from '../services/jia';
-import { isNative } from '../services/native';
+import { hasNativeBridge } from '../services/platform';
 import { usePicked } from '../services/picked';
-import { digest, familyBirths, permission, pickedList, planned, saveRemind, useRemind } from '../services/remind';
+import { digest } from '../services/digest';
+import { familyBirths, permission, pickedList, planned, saveRemind, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { dateLabel } from '../domain/calendarShare';
 import { copyWords } from './dianji/toolShare';
@@ -39,8 +40,8 @@ export function RemindView() {
   const pickLine = picks.map((p) => `${p.name}：${short(p.date)}`);
   return (
     <div className="remind-page">
-      <h1>{isNative() ? '提醒与小组件' : '提醒'}</h1>
-      {isNative()
+      <h1>{hasNativeBridge() ? '提醒与小组件' : '提醒'}</h1>
+      {hasNativeBridge()
         ? <AppRemind pickLine={pickLine} bdayLine={bdayLine} shen={shen} />
         : <WebRemind picks={picks.map((p) => ({ title: p.name, date: p.date }))} pickLine={pickLine} bdays={bdays.map((b) => ({ title: `${b.name}农历生日`, date: b.date, note: `农历${b.lunar}` }))} bdayLine={bdayLine} />}
     </div>

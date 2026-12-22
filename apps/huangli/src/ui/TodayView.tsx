@@ -3,7 +3,7 @@
  */
 import { PickedDays } from './PickedDays';
 import { lastEvent, usePicked } from '../services/picked';
-import { isNative } from '../services/native';
+import { hasNativeBridge } from '../services/platform';
 import type { DigestDay } from '../domain/digest';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
@@ -794,12 +794,12 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
   const [next, setNext] = useState<DigestDay>();
   const picked = usePicked();
   const last = lastEvent();
-  useEffect(() => afterFirstView(() => { void import('../services/remind').then((m) => m.digest()).then((xs) => setNext(xs.find((x) => x.d === addDays(today, 1))), () => {}); }), [today]);
+  useEffect(() => afterFirstView(() => { void import('../services/digest').then((m) => m.digest()).then((xs) => setNext(xs.find((x) => x.d === addDays(today, 1))), () => {}); }), [today]);
   return (
     <p className="today-next">
       {next && <button type="button" onClick={() => onDay(next.d)}>{tidy(`明天${next.w}：${next.n ? `${next.n}，` : ''}${next.t}`)} ›</button>}
       {last && !(picked[last]! >= today) && <button type="button" onClick={() => onPick(last)}>{tidy(`接着看${short(last)}的日子`)} ›</button>}
-      <a href="#/tixing">{isNative() ? '每天早上提醒我' : '订到手机日历'} ›</a>
+      <a href="#/tixing">{hasNativeBridge() ? '每天早上提醒我' : '订到手机日历'} ›</a>
     </p>
   );
 }

@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { deliverIcs } from '../src/ui/AddToCalendar';
+import { fireEvent, render } from '@testing-library/react';
+import { hasNativeBridge } from '../src/services/platform';
+import { AddToCalendar, CalendarButton, deliverIcs } from '../src/ui/AddToCalendar';
 
 const D = [{ title: '搬家入宅（上吉）', date: '2027-04-17' }];
 const as = (ua: string, touch: number) => {
@@ -37,4 +39,42 @@ it('App 里一次加几天：直接写进系统日历；没给权限的说去哪
   expect(await deliverIcs(two, '做七')).toContain('没有日历权限');
   expect(share).not.toHaveBeenCalled();
   vi.doUnmock('@capacitor/core');
+});
+
+it('批量准备期间重复点击只生成一份，失败后能重试', async () => {
+  as('Chrome', 0);
+  let fail!: () => void;
+  const days = vi.fn(async () => D).mockImplementationOnce(() => new Promise<typeof D>((_, reject) => { fail = reject; }));
+  const ui = render(<CalendarButton name="初一十五" days={days} />);
+  const button = ui.getByRole('button') as HTMLButtonElement;
+  fireEvent.click(button);
+  expect(button.disabled).toBe(true);
+  fireEvent.click(button);
+  expect(days).toHaveBeenCalledTimes(1);
+  fail();
+  expect((await ui.findByRole('status')).textContent).toContain('请稍后重试');
+  expect(button.disabled).toBe(false);
+  fireEvent.click(button);
+  await ui.findByText(/已下载/);
+  expect(click).toHaveBeenCalledTimes(1);
+  ui.unmount();
+});
+
+it('换日清除上一张日签的下载回执', async () => {
+  as('Chrome', 0);
+  const ui = render(<AddToCalendar {...D[0]} />);
+  fireEvent.click(ui.getByRole('button'));
+  await ui.findByRole('status');
+  ui.rerender(<AddToCalendar {...D[0]} date="2027-04-18" />);
+  expect(ui.queryByRole('status')).toBeNull();
+  ui.unmount();
+});
+
+it('网页无桥接时可直接使用，iOS 注入桥接后可识别', () => {
+  vi.stubGlobal('Capacitor', undefined);
+  expect(hasNativeBridge()).toBe(false);
+  vi.stubGlobal('Capacitor', { isNativePlatform: () => false });
+  expect(hasNativeBridge()).toBe(false);
+  vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+  expect(hasNativeBridge()).toBe(true);
 });

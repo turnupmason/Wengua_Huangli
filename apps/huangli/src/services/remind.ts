@@ -3,18 +3,17 @@
  */
 import { useEffect, useState } from 'react';
 import { registerPlugin } from '@capacitor/core';
-import { chosenZone, nowClock, RULESET_TAG, showLabel, EVENT_LIST, ymd } from '../domain/almanacShared';
+import { chosenZone, nowClock, showLabel, EVENT_LIST, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
 import { notices, type LunarDay, type RemindSet } from '../domain/remind';
-import { apiBase, tzName } from './api';
+import { digest } from './digest';
 import { chongFamily, jiaNames, leadBirth, loadStore, wifeLead, type Jia } from './jia';
-import { isNative } from './native';
+import { hasNativeBridge } from './platform';
 import { readPicked, upcoming } from './picked';
 
 const KEY = 'huangli.remind.v1';
 const EVT = 'huangli:remind';
-const DIGEST = 'huangli.digest.v1';
 
 export function readRemind(): RemindSet {
   try {
@@ -34,28 +33,6 @@ export function useRemind(): RemindSet {
   const [r, set] = useState(readRemind);
   useEffect(() => { const on = () => set(readRemind()); window.addEventListener(EVT, on); return () => window.removeEventListener(EVT, on); }, []);
   return r;
-}
-
-/** 往后 35 天每天一句；还够 28 天就用手机里存的，约一周取一次。 */
-export async function digest(): Promise<DigestDay[]> {
-  const today = nowClock().day;
-  const tzn = tzName(today) ?? '';
-  let left: DigestDay[] = [];
-  try {
-    const x = JSON.parse(localStorage.getItem(DIGEST) ?? 'null') as { tzn: string; rules: string; days: DigestDay[] } | null;
-    left = x && x.tzn === tzn && x.rules === RULESET_TAG ? x.days.filter((d) => d.d >= today) : [];
-    if (left[0]?.d === today && left.length >= 28) return left;
-  } catch { /* 坏了就重取 */ }
-  try {
-    const r = await fetch(`${apiBase()}/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
-    if (!r.ok) throw new Error(`digest ${r.status}`);
-    const { days } = (await r.json()) as { days: DigestDay[] };
-    try { localStorage.setItem(DIGEST, JSON.stringify({ tzn, rules: RULESET_TAG, days })); } catch { /* 存不了下次再取 */ }
-    return days;
-  } catch (e) {
-    if (left[0]?.d === today) return left; // 断网：手机里剩下的照用
-    throw e;
-  }
 }
 
 const label = (id: string) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
@@ -110,7 +87,7 @@ export async function permission(ask = false): Promise<'granted' | 'denied' | 'p
 let running: Promise<void> = Promise.resolve();
 /** 重排全部提醒、刷新小组件。一次一趟，后来的排在后面。 */
 export function syncRemind(): Promise<void> {
-  if (!isNative()) return Promise.resolve();
+  if (!hasNativeBridge()) return Promise.resolve();
   return (running = running.then(run, run));
 }
 async function run() {
@@ -129,7 +106,7 @@ async function run() {
 
 /** App 启动时挂一次：回到前台、改了提醒、定了日子、改了我家，都重排。 */
 export function startRemind() {
-  if (!isNative()) return;
+  if (!hasNativeBridge()) return;
   let t = 0;
   const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void syncRemind().catch(() => {}), 1200); };
   for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang']) window.addEventListener(e, soon);

@@ -17,7 +17,8 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
     if (msg.type() === 'error' && msg.text().includes('same key')) errs.push(msg.text());
   });
   await page.goto(U);
-  const shan = page.getByLabel('房子大门朝向');
+  await page.locator('.dj-face .alm-jia-fine > summary').click();
+  const shan = page.getByLabel('大门朝向（24 个方向）');
   await shan.waitFor();
   // 2026-12-16：兼向一栏一直在（没选朝向时灰掉），选了朝向下面不往下跳
   const longY = async () => (await page.getByLabel(/来龙，选填/).boundingBox()).y;
@@ -38,7 +39,7 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
     n += 1;
     const tag = `坐${s}${long ? ` 来龙${long}` : ''}`;
     if (!t.includes(`坐${s}山`)) bad.push(`${tag}：结果不是这个朝向`);
-    for (const h of ['不开门放水', '不宜来水', '水从哪来好', '屋里各个方位', '五鬼运财：老书里的招财开门法', '八个方向来水的吉凶', '八煞的几种说法']) if (!t.includes(h)) bad.push(`${tag}：缺「${h}」`);
+    for (const h of ['不开门放水', '不宜来水', '水从哪来好', '整张方位图', '五鬼运财：老书里的招财开门法', '八个方向来水的吉凶', '八煞的几种说法']) if (!t.includes(h)) bad.push(`${tag}：缺「${h}」`);
     for (const k of ['不开门放水', '不宜来水', '水从哪来好']) if (!new RegExp(`\n${k}\n[^\n]+`).test(t)) bad.push(`${tag}：「${k}」是空的`);
     if (!(long ? /合这一法：屋后山势|这个朝向不用这个方法：屋后山势/ : /就合这一法/).test(t)) bad.push(`${tag}：五鬼运财没说合不合`);
     if (/配不上|不成。|别的书都没有/.test(t)) bad.push(`${tag}：五鬼运财措辞`);

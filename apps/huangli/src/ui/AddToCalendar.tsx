@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy } from './tidy';
-import './AddToCalendar.css';
+import { hasNativeBridge } from '../services/platform';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
 const opensDirect = () => {
@@ -10,10 +10,9 @@ const opensDirect = () => {
   const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   return !ios || (/Version\/[\d.]+.*Safari\//.test(ua) && !(navigator as { standalone?: boolean }).standalone);
 };
-const inApp = () => !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
 /** 黄历 App：系统自带的新建日程框（ios/App/App/AppleSignIn.swift 的 CalendarPlugin），标题、日期、提醒都填好，点「添加」就行。iOS 17 以前没有，回 null 改走分享。 */
 async function addNative(d: IcsDay): Promise<string | null> {
-  if (!inApp()) return null;
+  if (!hasNativeBridge()) return null;
   try {
     const { registerPlugin } = await import('@capacitor/core');
     const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d) });
@@ -23,7 +22,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
 
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
-  if (!inApp()) return null;
+  if (!hasNativeBridge()) return null;
   try {
     const { registerPlugin } = await import('@capacitor/core');
     await registerPlugin<{ addMany(o: { days: { title: string; date: string; notes: string }[] }): Promise<void> }>('CalendarAdd').addMany({ days: days.map((d) => ({ title: d.title, date: d.date, notes: icsText(d) })) });
@@ -64,13 +63,26 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 export function CalendarButton({ label = '加到日历，前一晚提醒', name, days }: { label?: string; name: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function add() {
+    setBusy(true);
+    setMsg('');
+    try {
+      setMsg(await deliverIcs(await days(), name));
+    } catch {
+      // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
+      setMsg('暂时无法准备日程，请稍后重试。');
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <span className="add-cal">
-      <button type="button" onClick={async () => setMsg(await deliverIcs(await days(), name))}>{tidy(label)}</button>
+      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(label)}</button>
       {msg && <small role="status">{tidy(msg)}</small>}
     </span>
   );
 }
 
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
-export const AddToCalendar = ({ label, ...d }: IcsDay & { label?: string }) => <CalendarButton label={label} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;
+export const AddToCalendar = ({ label, ...d }: IcsDay & { label?: string }) => <CalendarButton key={d.date} label={label} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;

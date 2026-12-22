@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
 import { daysTo, setPicked, upcoming, usePicked } from '../services/picked';
-import { isNative } from '../services/native';
+import { hasNativeBridge } from '../services/platform';
 import { eventLabel } from './common';
 import { tidy } from './tidy';
 
@@ -20,7 +20,7 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
       <div className="today-share">
         <button type="button" aria-pressed={on} onClick={pick}>{on ? '取消定日' : at ? '改定这天' : '就定这天'}</button>
       </div>
-      <p className="today-shared" role="status">{tidy(say)}{on && <> <a href="#/tixing">{isNative() ? '到时提醒我 ›' : '到时提醒我，或加到手机日历 ›'}</a></>}</p>
+      <p className="today-shared" role="status">{tidy(say)}{on && <> <a href="#/tixing">{hasNativeBridge() ? '到时提醒我 ›' : '到时提醒我，或加到手机日历 ›'}</a></>}</p>
     </section>
   );
 }

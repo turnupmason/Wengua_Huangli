@@ -160,7 +160,11 @@ function dayHint(mode: string): Plugin {
             files.forEach(function (file) {
               if (!react || file.indexOf('/AlmanacLeaf-') < 0) return preload(file);
               var source = location.hash;
-              var timer = setTimeout(start, 1150);
+              // 省流量跨页时 WebKit 可能在首段脚本前已经停了数秒。等待上限从导航开始算，
+              // 迟到的脚本直接启动当前月历需要的日签，不再等下一次定时器或已错过的 load。
+              var elapsed = typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
+              if (elapsed >= 1150) return start();
+              var timer = setTimeout(start, 1150 - elapsed);
               function start() {
                 clearTimeout(timer);
                 react.removeEventListener('load', start);

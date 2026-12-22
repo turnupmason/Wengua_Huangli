@@ -16,7 +16,7 @@ import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放�
 import { COUPLE_EVENTS, KID_EVENTS, shiftDay } from '../services/pickArgs';
 import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
-import { isNative } from '../services/native';
+import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
@@ -28,7 +28,7 @@ import { DateBox } from './DateBox';
 export function saveFile(text: string, name: string) {
   // iPhone App 的网页内核不认 a.download（点了没反应）：改用系统分享，可「存储到文件」
   const file = new File([text], name, { type: 'application/json' });
-  if (isNative() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+  if (hasNativeBridge() && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;

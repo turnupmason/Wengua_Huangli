@@ -132,10 +132,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   align-content: center;
   min-block-size: calc(30px + 1.7em * var(--preview-lines, 1) + 1.7 * var(--fs-sm));
 }
-/* 电脑上的预告正文限制了行宽，月份和周末候选合起来仍可能换到第二行。 */
-@media (min-width: 1000px) { .app .alm-pick { --preview-lines: 2; } }
-.app .alm-pick[data-preview="dates"] { --preview-lines: 3.5; }
-.app .alm-pick[data-preview="child"] { --preview-lines: 1.2; }
+/* 电脑上的预告限宽，大号候选日期、等级和周末说明会换行。 */
+@media (min-width: 681px) { .app .alm-pick { --preview-lines: 2.5; } }
+.app .alm-pick[data-preview="dates"] { --preview-lines: 10; }
+.app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   color: var(--mo-2);
@@ -166,10 +166,23 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
   .app .alm-pick[data-preview="dates"] { --preview-lines: 11.25; }
 }
+/* 窄屏上，「看下个月」按钮自占一行。两个月的候选清单还会在日期之间折行。
+   只调整免费预告的最小高度，会员月历和普通选日无需留白。 */
+@media (max-width: 500px) {
+  .app .alm-pick { --preview-lines: 8; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 13.75; }
+}
+@media (max-width: 389px) {
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 16.25; }
+}
 @media (max-width: 359px) {
-  .app .alm-pick { --preview-lines: 6; }
+  .app .alm-pick { --preview-lines: 9; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 17.75; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 7.25; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 13.25; }
+}
+@media (max-width: 319px) {
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 20; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 8.25; }
 }
 
 /* 宽屏日签与月历并排。详情未到时，给日签正文留位，避免下方依据和分享按钮先出现再跳走。 */
