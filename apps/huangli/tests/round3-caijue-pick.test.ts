@@ -76,8 +76,9 @@ describe('F-01 搜索与别名', () => {
   // D-0023 第 23 点取代：表白、约会仍不硬对古书条目，改给「今天宜不宜出门见人」与「出行」两个出口
   it('表白、约会不硬对古书条目，给今日与出行两个出口', () => {
     const r = searchEvents('表白');
-    expect(r.hits.map((h) => h.id)).toEqual(['chuxing']);
-    expect(r.hits[0].note).toMatch(/古书里没有「表白」的专条/);
+    // 第十一轮 r04-10：出行这个出口改成底下一条链接，不占按钮
+    expect(r.hits).toEqual([]);
+    expect(r.more?.some((l) => l.href === '#/pick?e=chuxing')).toBe(true);
     expect(r.link?.href).toBe('#/today');
     expect(searchEvents('').hits).toEqual([]);
   });

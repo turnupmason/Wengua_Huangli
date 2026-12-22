@@ -1,0 +1,97 @@
+/**
+ * 搜索里「想知道什么」的那一半（第十一轮 r24-1、r24-2、r17-2、r25-4、r05-1、r36-4 等）：不是要办的事，直接指到推算、神诞页、我家、提醒。
+ * 头一个对上的算；eventSearch.ts 在对事项之前先问这里。说法都是平常话，去处都是现成的页面。
+ */
+import type { EventId } from './almanacShared';
+import years from './lunarYears.json';
+
+export interface Go { href: string; label: string }
+export interface Asked { say: string; go: Go[]; hits?: { id: EventId; note?: string }[]; /** 约人见面：列这几天几点合适 */ meet?: true }
+
+const T = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
+const BENMING = T('benming', '本命与流年：这一年犯不犯太岁');
+const SUYAO = T('suyao', '宿曜：这一周哪天对你顺');
+const QIMING = T('qiming', '起名');
+const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
+const FANG: Go = { href: '#/today?to=fang', label: '今天财神、喜神在哪边' };
+const JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
+const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
+const REMIND: Go = { href: '#/tixing', label: '前一晚提醒我' };
+
+const WEEK = '日一二三四五六';
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
+/** 从 now 那天起（含当天）下一个农历 m 月 d 日，公历写法；m 给 0 是每个月，月给 12、日给 30 是除夕。闰月不算。表里没有的年份给空。
+ * 不用浏览器自带的农历：它把 2027 年春节算成 2 月 7 日（实为 6 日）。 */
+export function nextLunarDay(now: Date, m: number, d: number): string {
+  const from = iso(now);
+  for (const y of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) {
+    const [first, leap, big] = (years as unknown as Record<string, [string, number, string]>)[y] ?? [];
+    if (!first) continue;
+    let t = Date.parse(first);
+    for (let i = 0; i < big!.length; i++) {
+      const len = 29 + Number(big![i]);
+      const mo = leap && i >= leap ? i : i + 1; // 闰月紧跟在本月后面，和本月同一个数
+      const at = new Date(t + (Math.min(d, len) - 1) * 864e5).toISOString().slice(0, 10);
+      if (at >= from && (!m || (mo === m && !(leap && i === leap)))) return at;
+      t += len * 864e5;
+    }
+  }
+  return '';
+}
+/** 日子照习俗定的（D-0039「照习俗的日子办，不用另挑」）：[说法, 叫什么, 农历月, 日, 这天做什么] */
+const FEST: [RegExp, string, number, number, string][] = [
+  [/除夕|年三十|大年夜/, '除夕', 12, 30, '吃年夜饭、守岁'], [/小年(?!轻)/, '小年', 12, 23, '祭灶（南方多在二十四）'],
+  [/尾牙/, '尾牙', 12, 16, '拜土地公、请员工吃饭'], [/头牙/, '头牙', 2, 2, '拜土地公'], [/腊八/, '腊八', 12, 8, '喝腊八粥'],
+  [/元宵/, '元宵', 1, 15, '吃元宵、看灯'], [/端午/, '端午', 5, 5, '吃粽子'], [/中秋/, '中秋', 8, 15, '赏月、吃月饼'], [/重阳/, '重阳', 9, 9, '登高、看长辈'],
+  [/春节|大年初一|正月初一/, '春节', 1, 1, '拜年'], [/中元|鬼节|七月半/, '中元节', 7, 15, '祭祖'],
+];
+
+const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
+  [/双胞胎|龙凤胎|双胎|小名|乳名|英文名/, (q) => ({ say: `「${q}」不用挑日子，到推算里起。`, go: [QIMING] })],
+  [/书桌|写字台|学习桌|文昌/, () => ({ say: '书桌放房间哪一边，古书看的是「文昌位」，填出生年就有。', go: [WENCHANG] })],
+  [/风水|[坐朝][东南西北](?!京|安|海|宁)|坐向|朝向|摆设|布局/, () => ({ say: '房子好不好这里不评。能查的是下面几样，都不用动工，租房子也能看。', go: [WENCHANG, FANG, T('zuoxiang', '房子朝向配日子：哪天和家里的朝向合')] })],
+  [/(今[天日]|明[天日]|每[天日]|[本这]周|一周|星期).{0,3}(运势|运气|运程)|(运势|运气|运程).{0,3}(今[天日]|明[天日]|每[天日]|[本这]周|一周)/, () => ({ say: '每天的运气有两处能看：今天宜什么、几点好；填了生日，还能看这一周哪天对你顺。', go: [TODAY, SUYAO] })],
+  [/太岁|流年|本命年|运势|运程|年运|转运|改运|运气/, (q) => ({
+    say: '填出生年，就能看这一年犯不犯太岁、哪几天要小心。', go: [BENMING],
+    ...(/太岁|转运|改运/.test(q) ? { hits: [{ id: 'qifu' as EventId, note: '去庙里安太岁、点灯，一般照庙方的日子；想自己挑一天，看「祈福还愿」' }] } : {}),
+  })],
+  [/吃斋|吃素|素食|斋日|斋戒|持斋|茹素|初一十五|^(拜)?初一$|^十五$|(初一|十五)(上香|吃斋|吃素)/, (_, now) => {
+    const two = ([[1, '初一'], [15, '十五']] as const).map(([d, n]) => [nextLunarDay(now, 0, d), n]).filter(([x]) => x).sort((a, b) => a[0].localeCompare(b[0]));
+    return { say: `${two.length ? `接下来是${two.map(([x, n]) => `${md(x)}${n}`).join('、')}。` : ''}上香、吃斋照初一、十五，不用另挑。`, go: [REMIND, T('shendan', '神诞与斋日：别的斋日、哪位神哪天生日')], hits: [{ id: 'qifu', note: '专门去庙里许愿、还愿的，日子看「祈福还愿」' }] };
+  }],
+  [/做牙|作牙|牙祭/, () => ({ say: '做牙是每月初二、十六拜土地公，照这两天办，不用另挑。', go: [], hits: [{ id: 'jisi' }] })],
+  [/神诞|神仙生日|(佛|观音|菩萨|关公|妈祖|财神|土地公)(诞|生日|圣诞)/, () => ({ say: '哪位神哪天生日，在推算里点神名就有。', go: [T('shendan', '神诞与斋日'), REMIND] })],
+  [/小六壬|占卜|算卦|卜卦|起卦|占问|占一卦|算一卦|掐指|掷筊|卜杯/, () => ({ say: '拿不定的事，挑一样来问。要紧的事照实际情况拿主意。', go: [T('xiaoliuren', '小六壬：拿不定主意，掐指一算'), T('zhanyan', '眼跳耳鸣：老话怎么说'), SUYAO] })],
+  [/眼皮?跳|跳眼皮|耳鸣|耳热|打喷嚏|心惊/, () => ({ say: '老话按哪个时辰来说，推算里能查。', go: [T('zhanyan', '眼跳耳鸣：老话怎么说')] })],
+  [/宿曜|本命宿|二十七宿/, () => ({ say: '填农历或公历生日就能看。', go: [SUYAO] })],
+  [/关煞|童子煞|小儿煞/, () => ({ say: '填孩子的生日就能查。', go: [T('guansha', '小儿关煞')] })],
+  [/农历|阴历|旧历|阳历|公历|新历|万年历|生日是?(哪天|几号|几月)|^生日$/, () => ({
+    say: '想知道公历那天是农历几号，到「今日」点一下日期，选那天。只记得农历生日的，在「我家」的生日里选「农历」，会换成公历。',
+    go: [TODAY, JIA, { href: '#/tixing', label: '家里人的农历生日，每年提醒' }], hits: [{ id: 'yanke', note: '生日摆酒请客想挑一天，看「宴客开席」' }],
+  })],
+  [/化疗|放疗|透析|堕胎|打胎|人流|流产|引产|出院|转院|癌|肿瘤|抢救|急诊|病危|病重|生病|发烧|高烧|出血|骨折/, (q) => ({
+    say: /抢救|急诊|病危|发烧|高烧|出血|骨折|生病|病重/.test(q) ? '身体的事别等，先去医院，急的打急救电话。不用看日子。' : `「${q}」听医生的，医院排哪天就哪天，不用挑日子。`, go: [],
+  })],
+  [/剖腹|剖宫|顺产|生孩子|生小孩|生bb|生宝宝|生娃|生仔|[生要][二三]胎|^[二三]胎$/, (q) => ({
+    say: /剖/.test(q) ? '医生给的几天都可以，挑哪天都行。生日碰上日历里标「凶」的日子，也不必在意，那些说的是办事，不是生孩子。' : `「${q}」听医生的，哪天生都好，不用挑日子。`,
+    go: [{ href: '#/today?jia=1', label: '到「我家」填预产期，看满月、百日是哪天' }, QIMING],
+  })],
+  [/采访|受访|拜访|做客(?!户)|聚会|见朋友|见同学|同学会|见面(?!礼)/, () => ({ say: '约好的日子照常去。几点合适，看下面。', go: [], meet: true })],
+];
+
+export function askSearch(q: string, now: Date): Asked | null {
+  const hit = ASK.find(([re]) => re.test(q));
+  if (hit) return hit[1](q, now);
+  const f = FEST.find(([re]) => re.test(q));
+  // 「中秋回老家」「端午搬家」说的是那件事，不是问哪天过节
+  if (!f || q.replace(f[0], '').replace(/节|过|今年|明年|是|哪天|几号|那天|什么时候|公司|宴|聚餐|吃/g, '')) return null;
+  const eve = f[1] === '除夕';
+  const at = nextLunarDay(now, f[2], f[3]);
+  const lunar = eve ? '腊月最后一天' : `${['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'][f[2] - 1]}月${f[3] < 11 ? `初${'一二三四五六七八九十'[f[3] - 1]}` : f[3] < 20 ? `十${'一二三四五六'[f[3] - 11]}` : `廿${'一二三四'[f[3] - 21]}`}`;
+  return {
+    say: `${f[1]}是农历${lunar}${at ? `，下一次是${at.slice(0, 4)}年${md(at)}` : ''}：${f[4]}照这天办，不用另挑。`,
+    go: at ? [{ href: `#/today?d=${at}`, label: `看${md(at)}的宜忌和时辰` }] : [],
+    ...(f[1] === '小年' ? { hits: [{ id: 'jizao' as EventId }] } : /牙/.test(f[1]) ? { hits: [{ id: 'yanke' as EventId, note: '改在别的日子请客，看「宴客开席」；拜土地公看「祭祀拜神」' }, { id: 'jisi' as EventId }] } : f[1] === '中元节' ? { hits: [{ id: 'jisi' as EventId }] } : {}),
+  };
+}

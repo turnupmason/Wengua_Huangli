@@ -586,8 +586,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead .alm-today-btn { padding: 0 6px; font-size: 15px; }
 }
 /* p20-N4：初一、十五那颗是配角，描边 */
-.app .pick-chuyi .add-cal { margin-top: 6px; }
-.app .pick-chuyi .add-cal > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); }
+.app :is(.pick-chuyi, .pick-meet) .add-cal { margin: 6px 0 12px; }
+.app :is(.pick-chuyi, .pick-meet) .add-cal > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); }
 /* p10-10：右边「开通会员」不把第二栏撑宽，「我家」和「更换事项」挨着 */
 @media (max-width: 680px) {
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; }

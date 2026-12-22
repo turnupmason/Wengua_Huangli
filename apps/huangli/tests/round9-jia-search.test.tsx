@@ -13,15 +13,15 @@ const ids = (q: string) => searchEvents(q).hits.map((h) => h.id);
 const note = (q: string) => searchEvents(q).hits.map((h) => h.note).filter(Boolean).join('；');
 
 describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口', () => {
-  it('Q-01：约会、表白、相亲、见网友、520、七夕、纪念日不硬对古书条目，写明古书没有专条', () => {
+  it('Q-01：约会、表白、相亲、见网友、520、七夕、纪念日不硬对古书条目（第十一轮 r04-10：出行改成链接）', () => {
     for (const q of ['约会', '表白', '相亲', '见网友', '520', '七夕', '纪念日', '情人节']) {
       const r = searchEvents(q);
-      expect(ids(q), q).toEqual(['chuxing']);
-      expect(r.hits[0].note, q).toMatch(/古书里没有「.+」的专条/);
+      expect(ids(q), q).toEqual([]);
+      expect(r.more?.some((l) => l.href === '#/pick?e=chuxing'), q).toBe(true);
       // fix16 E-04g：520、七夕、情人节链到那一天
       if (['520', '七夕', '情人节'].includes(q)) expect(r.link, q).toEqual({ href: expect.stringMatching(/^#\/today\?d=\d{4}-\d\d-\d\d$/), label: expect.stringMatching(/宜不宜出门见人.*冲不冲你/) });
       else expect(r.link, q).toEqual({ href: '#/today', label: expect.stringMatching(/今天宜不宜出门见人.*冲不冲你/) });
-      expect(r.none, q).toBeUndefined();
+      expect(r.none, q).toBeTruthy();
     }
   });
   it('Q-01：见家长对宴客开席与出行', () => {
@@ -36,8 +36,8 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     }
   });
   it('Q-31：结婚纪念日不带去挑婚期', () => {
-    expect(ids('结婚纪念日')).toEqual(['chuxing']);
-    expect(note('结婚纪念日')).toMatch(/^纪念日不用挑婚期/);
+    expect(ids('结婚纪念日')).toEqual([]);
+    expect(searchEvents('结婚纪念日').none).toMatch(/^纪念日就是那一天，不用另挑/);
     expect(searchEvents('结婚纪念日').link?.href).toBe('#/today');
   });
   it('界面：搜「约会」先给今日出口，再给出行远行', async () => {
@@ -45,8 +45,8 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
     await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
-    expect(screen.getByRole('button', { name: '出行远行' })).toBeTruthy();
-    expect(screen.getByLabelText('搜「约会」找到的事').textContent).toContain('古书里没有「约会」的专条');
+    expect(screen.queryByRole('button', { name: '出行远行' })).toBeNull();
+    expect(screen.getByRole('link', { name: /出行远行/ }).getAttribute('href')).toBe('#/pick?e=chuxing');
   });
 });
 
@@ -75,7 +75,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
       expect(r.link?.href, q).toBe('#/today');
     }
     expect(ids('婴儿床')).toEqual(['anchuang']);
-    expect(searchEvents('坐月子').none).toMatch(/听医生安排/);
+    expect(searchEvents('坐月子').none).toMatch(/听医生/);
   });
   it('Q-07、Q-14、Q-26 买房租房', () => {
     expect(ids('网签')).toEqual(['maifang', 'qiyue']);
@@ -122,7 +122,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(ids('返乡')).toEqual(['chuxing']);
     expect(ids('交车')).toEqual(ids('提车'));
     expect(ids('进香')).toEqual(['qifu']);
-    for (const q of ['安太岁', '安太歲']) expect(note(q), q).toMatch(/到庙里办.*祈福还愿/);
+    for (const q of ['安太岁', '安太歲']) { expect(note(q), q).toMatch(/庙.*祈福还愿/); expect(searchEvents(q).link?.href, q).toBe('#/tuisuan/benming'); } // 第十一轮 r24-1
     for (const q of ['装修', '裝修']) expect(note(q), q).toBe('楼房、旧房里面装修按「室内装修」看');
   });
   it('Q-12：「常用」组和今日快捷条一样，有理发、考试面试', () => {
