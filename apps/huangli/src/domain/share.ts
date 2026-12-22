@@ -562,7 +562,7 @@ export const fixedSay = (ev: string, tier: string) => {
 };
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 /** D-0037 Q5：天嗣（「这天的天干克新娘出生年的天干，老书说对求子不太顺」）不进分享——发给父母、长辈的不说生孩子的事；页面详情照说。 */
-const TIANSI = /天嗣/;
+const TIANSI = /天嗣|对求子不太顺/; // 白话那句也算（第十轮复测 z7-N3 改的说法）
 /** 拿掉天嗣之后的那份 → 原来那份（tierLine 照原来的步骤算升降）。 */
 const TIANSI_ORIG = new WeakMap<AlmanacJudgedData, AlmanacJudgedData>();
 export function noTianSi(j: AlmanacJudgedData): AlmanacJudgedData {

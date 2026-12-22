@@ -354,7 +354,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
   // 第九轮 X9（z7-T3、y2-T2）：一句一层——不再「都碰上这个月胎神在床，这天胎神也正在床（…）」（「这天」指的不是卡上这天）
   // D-0037 Q1、Q2：等级更好、跨档排后了的，卡上说为什么
   const hi = top ? good.filter((d) => jw(d) > jw(top) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(top))) : []; // 回归 rg2 v7-B1：第一张本身是胎神月（1）时，跨下来的日胎神日（2）也要说
-  const hiWhy = [...new Set(hi.map((d) => (d.zonghe?.jump?.length ? `正逢${jumpName(d)}（民间一般不办喜事）` : first && preferJump(first, d) ? `碰上胎神在${/灶/.test(lossOf(first, d)) ? '灶' : '床'}（家有孕妇）` : '')).filter(Boolean))];
+  const hiWhy = [...new Set(hi.map((d) => (d.zonghe?.jump?.length ? `正逢${jumpName(d)}（民间一般不办喜事）` : first && preferJump(first, d) ? `${/这天胎神/.test(lossOf(first, d)) ? '当天胎神就在' : '碰上胎神在'}${/灶/.test(lossOf(first, d)) ? '灶' : '床'}（家有孕妇）` /* 第十轮复测 z7-N1：和「这个月在床」分开说 */ : '')).filter(Boolean))];
   // 第十轮 z7-T3：一读就懂，只说哪天没排第一、为什么
   const skipped = hi.length ? `${hi.length > 1 ? `另有几天虽是「${tierOf(hi[0])}」，但都` : `${Number(hi[0].date.slice(5, 7))}月${Number(hi[0].date.slice(8))}日虽是「${tierOf(hi[0])}」，但`}${hiWhy.join('、')}，所以不排第一` : undefined;
   // 第九轮 X7（v7-T4，Q2 推荐 A 的说法）：整月都在胎神月、没有可避的日子，卡上直说

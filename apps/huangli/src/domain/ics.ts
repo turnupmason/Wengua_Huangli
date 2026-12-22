@@ -1,9 +1,9 @@
 /**
  * 日历文件（.ics）：选好的日子、做七排期共用（第十轮 F2-1：p37-1、p07-12、p36-6 定了日子没法进日历、没有提醒）。
- * 一律是不带时区的全天日程（日子以黄历那天为准，不跟着手机时区跑），默认前一天晚上 8 点提醒；好时辰写在说明里。
+ * 日子以黄历那天为准，不带时区、不跟着手机时区跑：有推荐时辰的放在那个钟点，没有的全天；默认前一天晚上 8 点提醒。
  */
 /** quiet：不带提醒（订阅里的每天一句、节气）。 */
-export interface IcsDay { title: string; date: string; hours?: string; note?: string; url?: string; uid?: string; quiet?: boolean }
+export interface IcsDay { title: string; date: string; hours?: string; note?: string; url?: string; uid?: string; quiet?: boolean; /** 推荐时辰的起止钟点（第十轮复测 p37-N3）：有就放在那个钟点（不带时区，照手机当地时间），没有才全天 */ at?: [number, number] }
 
 const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1');
 /** 规范要求一行不超过 75 字节，超过的折到下一行、行首空一格；按字折，不切断汉字。 */
@@ -35,10 +35,10 @@ export function icsCalendar(days: IcsDay[], now = new Date(), name = ''): string
     const text = icsText(d);
     rows.push(
       'BEGIN:VEVENT', `UID:${d.uid ?? uidOf(d)}@wengualabs.com`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`,
+      ...(d.at ? d.at.map((h, i) => `${i ? 'DTEND' : 'DTSTART'}:${compact(d.date)}T${String(h).padStart(2, '0')}0000`) : [`DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`]),
       `SUMMARY:${esc(d.title)}`, ...(text ? [`DESCRIPTION:${esc(text)}`] : []), ...(d.url ? [`URL:${d.url}`] : []),
       'CLASS:PRIVATE', 'TRANSP:TRANSPARENT',
-      ...(d.quiet ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`明天：${d.title}`)}`, 'TRIGGER:-PT4H', 'END:VALARM']),
+      ...(d.quiet ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`明天：${d.title}`)}`, `TRIGGER:-PT${4 + (d.at?.[0] ?? 0)}H`, 'END:VALARM']),
       'END:VEVENT',
     );
   }

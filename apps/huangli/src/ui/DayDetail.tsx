@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
-import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
+import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, chosenZone, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
@@ -208,8 +208,10 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   // 第十轮复测 p29-N3：看的是今天，已经过了的钟点不再推荐
   const gone = endedHours(date, data?.hours ?? []);
   const calHs = banquet || cert || !data?.hours ? [] : byClock(bestHours(data.hours.filter((h) => !gone.has(h.zhi)), ban, win).hours);
+  // 第十轮复测 p37-N3：第一个推荐时辰的钟点；跨交节、夜里的，和指定了别处时区的，仍放全天
+  const calAt = ((h) => { const i = h ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) : -1; return h && i >= 3 && !jieTag(h) && !chosenZone() ? [2 * i - 1, 2 * i + 1] as [number, number] : undefined; })(calHs[0]);
   const calHours = calHs.map((h) => hourLabel(h)).join('、');
-  const cal = { title: `${evL}${calTier ? `（${calTier}）` : ''}`, date, hours: calHours || undefined, note: (calHours && clockSay(date)) || undefined, url: `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}` };
+  const cal = { title: `${evL}${calTier ? `（${calTier}）` : ''}`, date, hours: calHours || undefined, at: calAt, note: (calHours && clockSay(date)) || undefined, url: `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}` };
   // 第十轮 p38-9：分享按钮在长页最底下，上面放一个小入口带过去
   const shareGo = <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
   const calBtn = ev && date >= today && <>
@@ -543,7 +545,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { bo
       <h3 className="alm-basis-title">这一天的依据</h3>
       <p className="alm-why-note pick-books-say">{tidy(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>
       <Duizhao open d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
-      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>
+      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}{grave && <button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button>}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页上面没有，才在这里给 */}
     </section>
   );
 }

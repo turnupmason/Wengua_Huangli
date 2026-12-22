@@ -467,6 +467,8 @@ export interface AlmanacCellData {
   subKind: '' | 'fest' | 'jq' | 'month';
   huangdao: boolean;
   baishi: boolean;
+  /** 黄道日但能办的事不多（撕页首句同一份判断）：点画空心（第十轮复测 p03-N2） */
+  soft?: true;
 }
 
 /** 选一件事时一天的判语（会员）。 */

@@ -456,7 +456,7 @@ for (const [id, terms] of Object.entries(EVENT_TERMS)) {
   for (const term of terms) plainIndex.set(term, id as EventId);
 }
 
-export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true }
+export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5） */ meet?: true }
 /** 财神方位按日干，同今日页「财神」（今通行历书；测试逐日对过 lunar-javascript）。 */
 const CAI_FANG: Record<string, string> = { 甲: '东北', 乙: '东北', 丙: '西南', 丁: '西南', 戊: '正北', 己: '正北', 庚: '正东', 辛: '正东', 壬: '正南', 癸: '正南' };
 export const caiFang = (date: string) => CAI_FANG[dayGz(date)[0]];
@@ -485,7 +485,7 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  */
 export const searchEvents = (q0: string, now = new Date(), hidden = HIDDEN_TOOLS): EventSearch => dropTools(search1(q0, now), hidden);
 function search1(q0: string, now: Date): EventSearch {
-  const r = search0(q0, now);
+  const r = search0(KIN_GONE.test(toJian(q0.trim())) ? '过世' : q0, now);
   const q = toJian(q0.trim());
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边
   if (CAI.some((w) => q.includes(w)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
@@ -498,11 +498,13 @@ function search1(q0: string, now: Date): EventSearch {
     };
   }
   // 第十轮 p19-1：家里有人过世，做七、百日另在推算里
-  if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
+  if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$|老了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
   // 第十轮 p05-5：两个人的事，另给合不合的入口
-  if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }] };
+  if (/表白|告白|相亲|约会|恋爱|求婚/.test(q)) return { ...r, meet: true, more: [{ href: '#/tuisuan/hehun', label: '看我俩合不合（八字合婚）' }] };
   return r;
 }
+/** 「外婆没了」「爷爷走了」「外公老了」是说人过世（第十轮复测 p19-1）；「钱没了」「手机没了」不是。 */
+const KIN_GONE = /(爷|奶|外公|外婆|姥|爸|妈|父亲|母亲|公公|婆婆|叔|伯|姑|舅|姨|老伴|老人|长辈|太公|太婆|阿公|阿嬷|阿婆)[^，。]{0,2}(没了|走了|老了|不在了)$/;
 function search0(q0: string, now: Date): EventSearch {
   const raw = q0.trim();
   if (!raw) return { hits: [] };

@@ -205,8 +205,8 @@ describe('share#9（x20-W4、X9-3、x20-T5）：丧事分享只说白话；开�
     const s = dayShareLines({ judged: j('2026-12', 'rulian', '2026-12-18'), date: '2026-12-18', ev: 'rulian', jiaWord: '过世的人' });
     expect(s.heed).not.toMatch(/天兵|《|卷三十五/);
   });
-  it('「约合」说明后加一句手续费', () => {
-    expect(APPROX_NOTE).toMatch(/发卡行可能另收境外交易手续费/);
+  it('「约合」说明：按美元扣款；手续费那句去掉（第十轮复测 p04）', () => {
+    expect(APPROX_NOTE).toMatch(/按美元扣款。$/);
   });
 });
 

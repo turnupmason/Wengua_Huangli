@@ -29,7 +29,7 @@ describe('v7-B1（Q2）：当天胎神正在床的上吉不压过只碰上胎神
     expect(compareWith(pf)(d('2027-01-23'), d('2027-01-14'))).toBeLessThan(0);
     const r = rankMonth(days.filter((x) => x.date >= '2027-01-01'), true, pf, {});
     expect(r.best[0].date).toBe('2027-01-23');
-    expect(r.skipped).toMatch(/^1月14日虽是「上吉」，但碰上胎神在床/);
+    expect(r.skipped).toMatch(/^1月14日虽是「上吉」，但当天胎神就在床/ /* z7-N1：和「这个月在床」分开说 */);
     expect(r.behind.find((b) => b.date === '2027-01-14')!.why).toMatch(/^「上吉」，但这个月胎神在床，这天胎神也正在床/);
   });
   it('跨档的轻重分开：胎神月（1）排在日胎神（2）前面，等级照比', () => {

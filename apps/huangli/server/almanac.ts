@@ -30,8 +30,8 @@ import { shichenOf } from './shichen';
 import { holidayOf, isOfficeDay, type HolidayRegion } from '../src/domain/holidays';
 import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
-import { pregnantOn, taishenHeed, taishenRank } from '../src/domain/taishen';
-import { jiaMove } from '../src/domain/plain';
+import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
+import { jiaMove, leafTags } from '../src/domain/plain';
 import { nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
@@ -192,7 +192,8 @@ export function monthCells(month: string): AlmanacCellData[] {
  * 只改点的颜色；monthCells 仍是基线里的那一份。
  */
 export const calCells = (month: string): AlmanacCellData[] =>
-  monthCells(month).map((c) => (c.baishi ? c : { ...c, baishi: !!duizhaoOf(c.date, undefined, today(c.date).facts).books.find((b) => b.id === 'xieji')?.buyi }));
+  monthCells(month).map((c) => (c.baishi ? c : { ...c, baishi: !!duizhaoOf(c.date, undefined, today(c.date).facts).books.find((b) => b.id === 'xieji')?.buyi }))
+    .map((c) => (c.huangdao && !c.baishi && ((l) => !l.yi.length || /^黄道日，但/.test(leafTags(l)[0].text))(leafOf(c.date)) ? { ...c, soft: true as const } : c));
 
 // ---------------------------------------------------------------- 会员
 
@@ -899,7 +900,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   return { top: yd.length - yf, flat: yf, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find(t)?.date.slice(0, 7) ?? null, ...(near ? { near: { date: near.date, tier: near.tier, ...(near.qm && !work ? { qm: yd.find((d) => d.date > near.date && t(d) && !d.sj && !d.qm)?.date ?? '' } : {}) } as NearDay } : {}) };
 }
 /** preg：家有孕妇（第七轮 C12）：安床同级里这个月胎神在床的排后、有别的好日子时不当最好（D-0023 第 10 点，与会员 rankMonth notTop 同一挑法），最好那天带胎神一句。 */
-export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, due?: string, scope: TeaserScope = 'full', work?: (d: string) => boolean): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string; sj?: string; soon?: number; qm?: string; books?: BestBooks }; spring?: { before: DayTier | null; after: DayTier | null }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null; near?: NearDay }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
+export function teaserOf(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, preg = false, today?: string, due?: string, scope: TeaserScope = 'full', work?: (d: string) => boolean): { top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: { date: string; tier: ZongTier; ties: number; before?: { date: string; why: string }[]; late?: string; chong?: string; wg?: string[]; up?: true; tsUp?: { date: string; tier: string }; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string; sj?: string; soon?: number; qm?: string; books?: BestBooks }; spring?: { before: DayTier | null; after: DayTier | null }; near?: { date: string; tier: ZongTier }; weekend?: { date: string; tier: ZongTier; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop: string | null; near?: NearDay }; day?: { date: string; tier: ZongTier }; sang?: string[] } {
   if (scope === 'year') return { top: 0, flat: 0, part: null, year: yearCount(month, event, couple, from, zhu, tz, work) };
   const days = judgedMonth(month, event, couple, zhu, tz);
   return teaserFromDays(work ? days.filter((d) => work(d.date)) : days, month, event, couple, from, zhu, tz, preg, today, due, scope, work);
@@ -971,7 +972,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
     const er = YXJ_EVENTS.find((e) => e.id === ruleOf(event));
     return { books: { judged: bookOnly(top[0]), duizhao: duizhaoOf(top[0].date, ruleOf(event)), ...(er?.listQuote && !NO_YXJ.has(event) ? { listQuote: { section: er.section, quote: listQuoteOf(er.listQuote, event) } } : {}) } };
   };
-  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && pregnantOn(true, top[0].date, due) && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}), ...(sn ? { sn } : {}), ...(sjOf(top[0]) ? { sj: sjOf(top[0]) } : {}), ...(URGENT_SANG.has(event) && top[0].soon && sujiDay(top[0].cautions) && today && (Date.parse(top[0].date) - Date.parse(today)) / 864e5 < top[0].soon ? { soon: top[0].soon } : {}), ...(qingDay(top[0]) && !work ? { qm: yearCount(month, event, couple, addDays(top[0].date, 1), zhu, tz)?.near?.date ?? '' } : {}), ...(scope === 'month' ? {} : books()) }, ...spring, ...near, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
+  if (top.length) return { top: good.length - flat, flat, part, best: { date: top[0].date, tier: tierOf(top[0]), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, top[0]) === 0).length, ...(before.length ? { before } : {}), ...(late ? { late } : {}), ...(chong ? { chong } : {}), ...(wg.length ? { wg } : {}), ...(/* fix16 B2-08c（r6·y1）：和我家很合升了一等的，免费那一句也说（不然「已降一等」像原本更高） */ jiaMove(top[0]) === 1 ? { up: true as const } : {}), ...(preg && pregnantOn(true, top[0].date, due) && taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) ? { ts: taishenHeed(top[0].lunarLabel, top[0].ganzhi, event) } : {}), ...((u) => (preg && u ? { tsUp: { date: u.date, tier: tierOf(u) } } : {}))(good.find((d) => TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(top[0])) && pregnantOn(true, d.date, due) && taishenDayHit(d.ganzhi, event))) /* 第十轮复测 z7-N1：等级更好、只因当天胎神在床没推的那天，免费也说一句 */, ...(top[0].tzDiff ? { tzDiff: top[0].tzDiff } : {}), ...(sn ? { sn } : {}), ...(sjOf(top[0]) ? { sj: sjOf(top[0]) } : {}), ...(URGENT_SANG.has(event) && top[0].soon && sujiDay(top[0].cautions) && today && (Date.parse(top[0].date) - Date.parse(today)) / 864e5 < top[0].soon ? { soon: top[0].soon } : {}), ...(qingDay(top[0]) && !work ? { qm: yearCount(month, event, couple, addDays(top[0].date, 1), zhu, tz)?.near?.date ?? '' } : {}), ...(scope === 'month' ? {} : books()) }, ...spring, ...near, ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
   return { top: 0, flat: 0, part, ...(scope === 'full' ? { year: yearCount(month, event, couple, from, zhu, tz, work) } : {}), ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf };
 }
 

@@ -37,7 +37,7 @@ describe('R5（n1）：满月前的日子不说满月酒、剃胎头「可以办
     expect(pick).toContain('const early = !!kidFrom && c.date >= todayStr && c.date < kidFrom;');
     expect(pick).toContain('const selEarly = !!kidFrom && !!selected && selected >= todayStr && selected < kidFrom;');
     expect(pick).toContain("judged={selEarly ? null : selJudged}");
-    expect(pick).toContain("event={selEarly ? 'all' : event}");
+    expect(pick).toContain("event={selEarly || li ? 'all' : event}");
     // 普通访客入口和完整详情两个分支都不能显示未满月的专项依据。
     expect(pick).toContain("{!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (");
     expect(pick).toContain(': !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail');

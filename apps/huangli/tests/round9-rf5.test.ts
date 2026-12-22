@@ -78,8 +78,8 @@ describe('② 时辰一律带时段词（同一来源 hourSay）', () => {
     expect(Object.values(PERIOD).join()).not.toMatch(/夜间/); // 原 C-03「夜间」并进时段词表
   });
   it('连着的时辰一段：时辰在前、带时段词，附注放同一个括号', () => {
-    expect(runLabel(['辰', '巳'])).toBe('辰巳时（7–11 点，早上到上午）');
-    expect(runLabel(['未', '申'])).toBe('未申时（13–17 点，下午）');
+    expect(runLabel(['辰', '巳'])).toBe('辰时、巳时（7–11 点，早上到上午）');
+    expect(runLabel(['未', '申'])).toBe('未时、申时（13–17 点，下午）');
     expect(runLabel(['申'], '，已过')).toBe('申时（15–17 点，下午，已过）');
     expect(clockSay(['申', '酉', '戌', '亥'], new Set(), (z) => (z === '戌' ? '冲丈夫' : ''))).toEqual(['申酉戌亥时（15–23 点，下午到夜里；戌时冲丈夫）']);
     expect(clockSay(['戌'], new Set(), () => '冲丈夫')).toEqual(['戌时（19–21 点，晚上，冲丈夫）']);

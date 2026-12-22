@@ -535,3 +535,60 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-li p { margin: 0 0 6px; }
 .app .pick-li .dj-inline { display: block; min-height: 44px; }
 .app .pick-sang-go { width: auto; margin: 8px 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo); }
+/* p02-N2：过去的整周收起 */
+.app .alm-grid > .pick-early { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
+.app .alm-nav { border-radius: 10px; }
+.app .pick-cal-slot :is(.add-cal > button, .pick-share-go) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn); text-decoration: none; }
+/* p23-6：没填宝宝生日，先问 */
+.app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
+.app .pick-kidask b { font-size: var(--fs-lg); display: block; }
+.app .pick-kidask button { display: block; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--mo); border-radius: 10px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); }
+/* p33-N1：从「每部书怎么说」过来，不被页头盖住标题 */
+.app .alm-duizhao { scroll-margin-top: 64px; }
+/* p22-N6：日期按钮夹在句子里，后面的逗号不掉到下一行开头，和上下行左边对齐 */
+.app .pick-which p .dj-inline { margin: 0; padding-inline: 0; }
+.app .alm-calnote { margin-inline: 0; }
+@media (max-width: 680px) {
+  /* p06-10：问哪天、输入框并一行 */
+  .app .pick-which label :is(.zh-in, input) { flex: 1 1 130px; min-width: 0; max-width: 200px; }
+  .app .pick-which label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 考试页：先问哪天考，紧跟月历；这个月有几天、看候选这些放月历下面 */
+  .app .alm-cal.is-askfirst { display: flex; flex-direction: column; }
+  .app .alm-cal.is-askfirst > * { order: 3; }
+  .app .alm-cal.is-askfirst > .alm-calhead { order: 0; }
+  .app .alm-cal.is-askfirst > .pick-which { order: 1; }
+  .app .alm-cal.is-askfirst > .alm-grid { order: 2; }
+  /* p10-10：会员多看什么和开通并一行，月历往上提 */
+  .app .alm-pick.is-folded > .pick-benefits:not([open]) { grid-column: 1; margin: 0; }
+  .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { grid-column: 2; align-self: center; margin: 0; }
+}
+/* p36-N1：列表里等级章照月历往左挪了半个字，压在节日名上 */
+.app .alm-grid.as-list button.alm-cell:not(.is-out) > .seal { transform: rotate(-3deg); }
+/* p23-6：上面已问宝宝哪天出生，「我家」没点开时不再重复一行 */
+.app .pick-kidask ~ .alm-jia:not([open]) { display: none; }
+.app .alm-pick:has(> .alm-jia[open]) .pick-kidask button { display: none; }
+/* p05-5：搜「表白」给的几点合适 */
+.app .pick-meet { margin: 10px 0; }
+.app .pick-meet p { margin: 0 0 4px; color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+@media (max-width: 680px) { .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) { justify-self: end; } }
+/* p03-N2：黄道日但能办的事不多，点画空心 */
+.app .dot.is-yi.is-soft { background: none; box-shadow: inset 0 0 0 1.5px var(--ji); }
+/* p03-N3：常一起办的先列出来 */
+.app .pick-also-often { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.app .pick-also-often button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
+/* p09-N2：正在圈日子时，没圈的选中日只留细虚框 */
+.app .alm-grid.is-picking > .alm-cell.is-sel:not(.is-mine)::before { box-shadow: none; outline: 1px dashed var(--mo-3); outline-offset: -2px; background: none; }
+/* p20-10：初一、十五用朱砂色（偏橙，和「凶」的暗红分得开） */
+.app .alm-cell:not(.lv-top) > small:is(.is-month, .is-wang) { color: #b4470f; }
+@media screen and (prefers-color-scheme: dark) { .app .alm-cell:not(.lv-top) > small:is(.is-month, .is-wang) { color: #f0a060; } }
+/* p07-N5：绿格圆角里的「休」「班」往里收 */
+.app .alm-grid:not(.as-list) > .alm-cell.lv-top > .alm-hol { top: 7px; right: 8px; left: auto; }
+/* v10-N2：最近的日子那颗主按钮字多折两行时，上下留够 */
+.app .alm-cal > .alm-calnote.is-empty > button { padding-block: 8px; line-height: 1.5; text-align: left; }
+@media (max-width: 680px) {
+  /* p08-14：特大、超大字号，「今天」留在年月同一行 */
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: nowrap; gap: 0; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead .alm-nav { width: 40px; flex: none; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead .alm-today-btn { padding: 0 6px; font-size: 15px; }
+}
