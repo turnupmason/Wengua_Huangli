@@ -598,5 +598,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* p10-10：右边「开通会员」不把第二栏撑宽，「我家」和「更换事项」挨着 */
 @media (max-width: 680px) {
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; }
+  .app .alm-pick.is-folded > .alm-teaser + .pick-benefits:not([open]), .app .alm-pick.is-folded > .alm-teaser + .pick-benefits:not([open]) + .pick-join { margin-top: 10px; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { justify-self: end; margin-left: -60px; }
 }
