@@ -1348,7 +1348,7 @@ export async function memberOf(sub: string, env: AccountEnv, authorization: stri
 
 /** 整个请求。Worker 与开发服务器共用。 */
 export async function handleAlmanacRequest(
-  req: { method: string; path: string; params: URLSearchParams; authorization: string | null; json(): Promise<unknown> },
+  req: { method: string; path: string; params: URLSearchParams; authorization: string | null; json(): Promise<unknown>; /** 只有开发服务器给：连用 30 天的验收把手机拨到以后，服务器也照那天算 */ now?: Date },
   env: AccountEnv & { member?: (authorization: string | null) => Promise<boolean>; shareKey?: string },
 ): Promise<Answer> {
   try {
@@ -1363,13 +1363,13 @@ export async function handleAlmanacRequest(
       const m = await memberOf(user.sub, env, req.authorization!, true);
       return { status: 200, body: { status: m.member ? 'member' : 'free', signedIn: true, source: m.source, plan: m.plan, until: m.until } };
     }
-    if (req.method === 'GET') return answerFree(req.path, req.params);
+    if (req.method === 'GET') return answerFree(req.path, req.params, req.now);
     if (req.method === 'POST' && req.path === '/api/almanac/teaser') {
       const body = await req.json().catch(() => null);
-      return isObject(body) ? answerTeaser((k) => (typeof body[k] === 'string' ? (body[k] as string) : null)) : { status: 400, body: { error: 'bad-request' } };
+      return isObject(body) ? answerTeaser((k) => (typeof body[k] === 'string' ? (body[k] as string) : null), req.now) : { status: 400, body: { error: 'bad-request' } };
     }
     if (req.method === 'POST' && req.path === '/api/almanac/often') return answerOften(await req.json().catch(() => null));
-    if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null));
+    if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null), req.now);
     if (req.method === 'POST' && req.path === '/api/almanac/verify') return answerVerify(await req.json().catch(() => null), env.shareKey);
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
     let member: boolean;

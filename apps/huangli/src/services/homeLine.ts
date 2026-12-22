@@ -33,6 +33,22 @@ export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(A
 export const ticked = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
 
+/** 办完多少天以内不再推荐（30 天验收 r02-1、L03-4、r10-5：刚剪完两天又催，手术做完还「接着看看病」）。没列的多是一回的事，当 90 天。 */
+const REST: Partial<Record<EventId, number>> = { titou: 21, muyu: 0, jisi: 0, qifu: 0, chuxing: 7, yanke: 7, qiyue: 14, kaoshi: 30 };
+/** 隔一阵该再做的：过了几天算「又到时候了」。 */
+const DUE: Partial<Record<EventId, number>> = { titou: 24 };
+/**
+ * 这件事现在到哪一步，今日页四格、「接着看」、提醒、「我的」都问它，不各算各的。
+ * next：已经定了哪天（name 用户的叫法）；last：上回哪天办的；rest：刚办完，先不推荐；due：隔够了，可以说「上次 12月27日」。
+ */
+export function eventState(e: EventId, today: string): { next?: string; last?: string; name?: string; rest: boolean; due: boolean } {
+  const mine = comingDates('').filter((x) => x.event === e);
+  const next = mine.find((x) => x.date >= today);
+  const last = mine.filter((x) => x.date < today && answerOf(x) !== 'moved').pop();
+  const ago = last ? daysTo(today, last.date) : Infinity;
+  return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: !next && ago < (REST[e] ?? 90), due: !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90 };
+}
+
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 /** 办完了还没答的（往前看 7 天），刚办完的在前。 */
 export const askList = (today: string): Coming[] => comingDates(shift(today, -ASK_DAYS)).filter((x) => x.date < today && asks(x.name) && !answerOf(x)).reverse();

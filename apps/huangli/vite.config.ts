@@ -38,8 +38,9 @@ function almanacApi(mode: string): Plugin {
         if (leafAnswer !== answer1) { leaves.clear(); leafAnswer = answer1; }
         const leafFor = (d: string) => { const x = leaves.get(d) ?? answer1(d); leaves.set(d, x); return x; };
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+        const now = req.headers['x-liu-now'] ? new Date(String(req.headers['x-liu-now'])) : undefined; // 30 天验收拨日子用
         const { feedAnswer } = (await server.ssrLoadModule('/server/ical.ts')) as typeof import('./server/ical');
-        const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams, undefined, leafFor) : null;
+        const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams, now, leafFor) : null;
         if (feed) { res.statusCode = feed.status; res.setHeader('Content-Type', feed.type); res.end(feed.body); return; }
         const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
         const delay = Number(process.env.HUANGLI_DEV_DELAY_MS || 0);
@@ -51,7 +52,7 @@ function almanacApi(mode: string): Plugin {
             }
           : undefined;
         const answer = await handleAlmanacRequest(
-          { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')) },
+          { method: req.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: (req.headers.authorization as string | undefined) ?? null, json: async () => JSON.parse(Buffer.concat(chunks).toString('utf8')), now },
           // 分享链接签名（D-0022 第 33 点）：开发服务器没设 HUANGLI_SHARE_KEY 就用固定的开发密钥（只在本地）
           { supabaseUrl: env.VITE_SUPABASE_URL ?? '', supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? '', revenueCatKey, revenueCatSandbox: true, shareKey: process.env.HUANGLI_SHARE_KEY || 'huangli-dev-share-key', ...(member ? { member } : {}) },
         );
