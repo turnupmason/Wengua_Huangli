@@ -334,7 +334,10 @@ export function App() {
     const cancel = afterFirstView(() => {
       const delay = backgroundDelay(1500);
       if (delay !== null) t = window.setTimeout(() => {
-        if (!document.hidden && navigator.onLine !== false) void DianjiView.preload();
+        if (document.hidden || navigator.onLine === false) return;
+        void DianjiView.preload();
+        // 第六轮 M-16 回头修：断网时才去取这一小块就取不到，翻到没看过的月份没有农历；先备好（1.3 KB，农历库今日、选日子都已在用）
+        import('../domain/offlineMonth').catch(() => {});
       }, delay);
     });
     // 用户已切页时重新计时，避免典籍和农历推算脚本在月历首帧执行。

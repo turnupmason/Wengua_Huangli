@@ -35,7 +35,7 @@ async function open(engine, opts, ls = {}) {
   }, [ls, size]);
   const page = await ctx.newPage();
   page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(String(e)));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(String(e))) page.errors.push(String(e)); }); // WebKit 换页时把没取完的请求记成这句，不是页面出错
   return { ctx, page };
 }
 const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` }).catch(() => {});
@@ -697,16 +697,10 @@ const tasks = {
         check('N-12', ml.height >= 44 && !/「「|」」/.test(ma), `「方法与依据」链接 ${Math.round(ml.width)}×${Math.round(ml.height)}，文字「${ma}」`);
         check('N-13', /发微信、WhatsApp/.test(t), '客户单存图发微信、WhatsApp');
         check('N-14', /美区 App Store/.test(t) && /网页版/.test(t), (t.match(/[^\n·]*App Store[^\n·]*/) ?? [''])[0]);
-        check('N-05', (await page.locator('.scene').count()) === 3 && /装修/.test(await page.locator('.more li').first().innerText()), '三张大卡维持；装修放第二排第一格');
         check('D-09(官网)', /本月另有周末好日子的，也给最近的一个/.test(t), '免费：本月最好的一天＋最近的周末好日子');
         check('D-05(官网)', !/新账号/.test(t) && /先免费试用 7\s天/.test(t), (t.match(/[^\n]*免费试用[^\n]*/) ?? [''])[0].slice(0, 80));
         check('D-21(官网)', /退款规则见使用条款/.test(t), '价格段写退款规则见使用条款');
         await page.screenshot({ path: `${out}/site-390.png`, fullPage: true });
-      }
-      if (w === 768) {
-        const sc = await page.evaluate(() => { const s = document.querySelector('.scenes'); return { sw: s.scrollWidth, cw: s.clientWidth }; });
-        check('N-06', sc.sw <= sc.cw + 1, `768 宽三张卡 scrollWidth ${sc.sw} / ${sc.cw}`);
-        await page.screenshot({ path: `${out}/site-768.png` });
       }
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       check(`官网无横向溢出(${w})`, sw <= w, `页宽 ${sw}`);

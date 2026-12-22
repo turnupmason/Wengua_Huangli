@@ -468,7 +468,7 @@ div.pro-warn p { margin: 0; }
 .pro-cands li > .pro-acts { align-self: end; }
 /* 设计复审 g3：竖排单堂号原是全单最小的字（固定 13pt，正文随缩字到 24pt），改和用事标题同级；盖章框里的字和落款小字一样大 */
 .print-sheet.ps-red .ps-red-body .ps-office { font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.3em; }
-.ps-red-body .ps-seal { font-size: max(0.71em, 11px); }
+.ps-red-body .ps-seal { font-size: max(0.71em, 12px); }
 .print-sheet.ps-red footer.is-bare { margin-block-start: 0; border-right: 0; padding: 0; }
 /* 设计复审 g3：工具条固定两行——两个按钮各半宽；勾选项靠左、「放大阅读」靠右；底下「返回」和顶上一样是文字链接 */
 @media (max-width: 600px) {

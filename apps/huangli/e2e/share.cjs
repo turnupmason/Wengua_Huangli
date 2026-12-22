@@ -25,7 +25,7 @@ async function ctxOf(engine, dev, w, tz = 'Asia/Shanghai') {
   });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => { if (!/due to access control checks/.test(String(e))) errors.push(String(e)); }); // WebKit 换页时把没取完的请求记成这句
   return { browser, page, errors };
 }
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
