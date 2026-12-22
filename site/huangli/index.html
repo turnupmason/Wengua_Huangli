@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-64bdcff38e.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-d7f437fd60.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-6d40ad2a77.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-b643ec7df5.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -762,7 +762,7 @@ section.en-sec { padding-block: 12px; }
         <tr><th scope="row">逢坏日子</th><td data-l="常见黄历软件">多只写<span class="nw">「不宜」</span></td><td data-l="纸本通书">自己往后翻</td><td class="us" data-l="问卦•黄历">写最近哪天好、平常事<span class="nw">照常能做</span></td></tr>
         <tr><th scope="row">看不看你家</th><td data-l="常见黄历软件">多看<span class="nw">生肖冲煞</span></td><td data-l="纸本通书">看生肖冲煞</td><td class="us" data-l="问卦•黄历">按家人出生年、房子朝向再筛，推荐<span class="nw">时辰（会员）</span></td></tr>
         <tr><th scope="row">提醒</th><td data-l="常见黄历软件">多靠每天<span class="nw">推送通知</span></td><td data-l="纸本通书">自己记</td><td class="us" data-l="问卦•黄历">选好的日子、初一十五、节气节日，<span class="nw">订到手机日历</span>；<span class="nw">默认不开</span></td></tr>
-        <tr><th scope="row">免费的部分</th><td data-l="常见黄历软件">免费或低价</td><td data-l="纸本通书">每年买一本</td><td class="us" data-l="问卦•黄历">宜忌、冲煞、月历、吉时，每月最好的一天和理由，《玉匣记》的全部讲解和各书首篇，<span class="nw">一直免费</span></td></tr>
+        <tr><th scope="row">免费的部分</th><td data-l="常见黄历软件">免费或低价</td><td data-l="纸本通书">每年买一本</td><td class="us" data-l="问卦•黄历">宜忌、冲煞、月历、吉时，每月最好的一天和理由，每本书的白话讲解，<span class="nw">一直免费</span></td></tr>
       </tbody>
     </table>
     <p class="cmp-note">指这两类的常见做法，不针对某一家。</p>
@@ -862,7 +862,7 @@ section.en-sec { padding-block: 12px; }
             <li>每日宜忌、冲煞、胎神、月历</li>
             <li>今天哪个时辰好<small>照古书排出当天的吉时、凶时和喜神财神方位</small></li>
             <li>有吉日时，看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个。只有「平」时，列出可考虑的日子供参考<small>几点办、其余几天、按你家细算，要会员</small></li>
-            <li>「典籍」里的书目与介绍，《玉匣记》的讲解全部免费，其他各书免费看第一篇</li>
+            <li>「典籍」里的书目与介绍，每本书的白话讲解都免费</li>
             <li>日课单：委托资料可以先填好，已定稿的单子<span class="nw">照常能打印</span><small>筛日、比较、定日与定稿，要会员</small></li>
           </ul>
         </details>
@@ -967,9 +967,9 @@ section.en-sec { padding-block: 12px; }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内单场课价帮这说听谁书摆别为么话诉办结签约发装没广录几实写来坏费余点会员选对样时当矶机画钟经里国换错间农张鳌头虑记资冲协纪诹览后枢择学讲义复计综贼级读两准标绿变摊给梦见过网络无岁节气还订双动带预详属龙进门筛荐类数页与据墙铺顶营车户宝满请亲检礼师报厂远长职烫殡愿庙宫观扫坟殓论处参范围软纸横闻讯词认买针项鸣诞斋随笔欢虚构坚贞温树忧边输儿关从适条顺该辈现丢东喷鹊区权账号确阅续币种马镑财细绍较仅际额银组织体暂规则断语图丧馆并连档谨竖红电设备导专题吗传统术释态栏着补于灵斩启攒寿妇显钉旧医询称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转们压脚';
-var FF = '問黃曆領證開業試個內單場課價幫這說聽誰書擺別為麼話訴辦結簽約發裝沒廣錄幾實寫來壞費餘點會員選對樣時當磯機畫鐘經裡國換錯間農張鰲頭慮記資沖協紀諏覽後樞擇學講義復計綜賊級讀兩準標綠變攤給夢見過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類數頁與據牆鋪頂營車戶寶滿請親檢禮師報廠遠長職燙殯願廟宮觀掃墳殮論處參範圍軟紙橫聞訊詞認買針項鳴誕齋隨筆歡虛構堅貞溫樹憂邊輸兒關從適條順該輩現丟東噴鵲區權帳號確閱續幣種馬鎊財細紹較僅際額銀組織體暫規則斷語圖喪館並連檔謹豎紅電設備導專題嗎傳統術釋態欄著補於靈斬啟攢壽婦顯釘舊醫詢稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉們壓腳';
-var FW = '理发 理髮 登录 登入 复核 複核 周四 週四 周六 週六 剪发 剪髮 默认 預設 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周五 週五 服务器 伺服器';
+var FJ = '问黄历领证开业试个内单课办价帮关于们这说听谁书摆别为么话诉结签约发装宝满订没广录费选对几样时实当点矶机画国换会错间农里张鳌头虑记资冲协纪诹览后枢择学讲义复计综贼级读两准员标绿写摊给梦见门来图丧师户种筛带条还馆号较并连论档与属岁谨语变横竖红纸电设备导类数据动愿扫车殓殡过处节气软闻讯词坏荐认买针项鸣诞斋余随笔欢虚构坚贞温树忧经详输亲边报儿从适顺该辈现丢东烫喷鹊区预账确页续参币马镑财细绍双检网银体暂阅规则断题吗传统术释栏着妇显钉旧医请询称务识隐维码链载脑将筹组钦脉态独调响专终补诗长灵烧坟寿驹栈运风转远压脚';
+var FF = '問黃曆領證開業試個內單課辦價幫關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂沒廣錄費選對幾樣時實當點磯機畫國換會錯間農裡張鰲頭慮記資沖協紀諏覽後樞擇學講義復計綜賊級讀兩準員標綠寫攤給夢見門來圖喪師戶種篩帶條還館號較並連論檔與屬歲謹語變橫豎紅紙電設備導類數據動願掃車殮殯過處節氣軟聞訊詞壞薦認買針項鳴誕齋餘隨筆歡虛構堅貞溫樹憂經詳輸親邊報兒從適順該輩現丟東燙噴鵲區預帳確頁續參幣馬鎊財細紹雙檢網銀體暫閱規則斷題嗎傳統術釋欄著婦顯釘舊醫請詢稱務識隱維碼鏈載腦將籌組欽脈態獨調響專終補詩長靈燒墳壽駒棧運風轉遠壓腳';
+var FW = '理发 理髮 登录 登入 复核 複核 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 默认 預設 周末 週末 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {

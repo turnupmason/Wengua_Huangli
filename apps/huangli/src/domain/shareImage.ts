@@ -344,7 +344,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   return rows;
 }
 /**
- * 品牌名「问卦•黄历」：中间的点单独画成小圆点、两边不留空（第四轮 E-05：衬线字体里 U+2022 两边留白，看着像「问卦 · 黄历」）。
+ * 品牌名「问卦•黄历」：中间的点单独画成小圆点、两边不留空（第四轮 E-05：衬线字体里 U+2022 两边留白，看着像点的两边各空一格）。
  */
 export function drawBrand(ctx: CanvasRenderingContext2D, cx: number, y: number, font: string, color: string, align: 'center' | 'left' = 'center') {
   ctx.save();

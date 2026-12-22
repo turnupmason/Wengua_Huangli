@@ -27,6 +27,7 @@ import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
 import type { HolidayRegion } from '../domain/holidays';
 import { holidayDefault as holRegion } from '../services/holidayRegion';
 import { workAlt, workSay } from '../domain/altDay';
+import { keepShan, noteBirth } from './dianji/toolKit';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { keepDates } from '../services/picked';
@@ -729,6 +730,11 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   setPageWho(c0.type === 'marriage' ? COUPLE_WHO : { 男: mainName(c0), 女: '女主人' });
   useEffect(() => () => (setZoneOverride(null), setPageWho(undefined)), []);
   const type = KE_TYPES[c.type];
+  // 第十轮 p17-10：自家单子上填的大门朝向、生日，去推算时先带上（丧事、建房安葬填的是坟和过世的人，择日师填的是客户，都不带）
+  const own = c0.home && !['sangshi', 'zaozang'].includes(c0.type) ? c0 : undefined;
+  const ownShan = own?.shan?.shan, ownBirth = (own?.nvLead && own.nvBirth) || own?.zhuBirth, ownTime = own?.nvLead && own.nvBirth ? own.nvTime : own?.zhuTime;
+  useEffect(() => { if (ownShan) keepShan(ownShan); }, [ownShan]);
+  useEffect(() => { if (ownBirth) noteBirth({ birth: ownBirth, time: ownTime }); }, [ownBirth, ownTime]);
   // 可查到 2099-12：起始月截到范围内，往后超出的月份不查（AI 用户 u5）
   const from = clampMonth(c.from);
   const months = useMemo(() => Array.from({ length: c.months }, (_, i) => shiftMonth(from, i)).filter((m) => m <= LAST_MONTH), [from, c.months]);
