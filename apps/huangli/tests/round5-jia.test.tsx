@@ -57,7 +57,7 @@ describe('「我家」表单（第 21、22 点）', () => {
     expect(screen.getByText(/还没按我家算，填上生日更准/)).toBeTruthy();
     expect((document.querySelector('details.alm-jia') as HTMLDetailsElement).open).toBe(false);
   });
-  it('两人都是「建议填」；两人都填了要选以谁为主才能保存', () => {
+  it('两人都是「建议填」；没选以谁为主也能保存（D-0042 L04-10、L05-8 改了第八轮 F24）', () => {
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('button', { name: '已婚' }));
     // 第六轮 B-01（D-0023）：没保存前也按身份叫「丈夫的生日」，不再叫「第 1 位」
@@ -66,8 +66,8 @@ describe('「我家」表单（第 21、22 点）', () => {
     const save = () => screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
     expect(save().disabled).toBe(false); // 只填一个也能存
     fireEvent.change(document.querySelector('input[name="nvBirth"]')!, { target: { value: '1992-03-01' } });
-    expect(save().disabled).toBe(true);
-    expect(screen.getByText(/还差：以谁为主/)).toBeTruthy();
+    expect(save().disabled).toBe(false);
+    expect(screen.queryByText(/还差：以谁为主/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '以妻子为主' }));
     expect(save().disabled).toBe(false);
   });

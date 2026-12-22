@@ -14,12 +14,12 @@ const btn = (name: string) => screen.getByRole('button', { name });
 const birth = (v: string) => fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: v } });
 const first = () => document.querySelector<HTMLInputElement>('.alm-jia-birth input')!;
 
-it('先填自己的生日、再选已婚：先问你是哪一方，没答不给存；答妻子，生日就归妻子，日期还在原处', () => {
+it('先填自己的生日、再选已婚：问你是哪一方，没答也能存（D-0042 L04-10、L05-8）；答妻子，生日就归妻子，日期还在原处', () => {
   render(<JiaCard lite />);
   birth('1992-03-15');
   fireEvent.click(btn('已婚'));
-  expect(document.body.textContent).toContain('还差：你是哪一方');
-  expect((btn('保存') as HTMLButtonElement).disabled).toBe(true);
+  expect(document.body.textContent!.replace(/\s/g, '')).toMatch(/你是哪一方？.*选填；不选，刚才填的生日先记在丈夫那边/);
+  expect((btn('保存') as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(btn('妻子'));
   expect([first().name, first().value]).toEqual(['nvBirth', '1992-03-15']);
   fireEvent.click(btn('丈夫')); // 点错了改回来，跟着搬
@@ -53,7 +53,7 @@ it('长辈只记得农历月日也能存，进提醒；加进日历一次存五�
   fireEvent.click(btn('保存'));
   expect(saved().elders).toEqual([{ name: '婆婆', year: 0, lunar: '5-20' }]);
   expect(sanitizeJia(saved())!.elders).toEqual([{ name: '婆婆', year: 0, lunar: '5-20' }]);
-  const b = familyBirths(saved()).filter(([n]) => n === '婆婆');
+  const b = familyBirths(saved()).filter(([n]) => n === '婆婆').map(([n, d]): [string, string] => [n, d]);
   const xs = lunarBirthdays(b, '2026-12-22', 5);
   expect(xs.map((x) => x.date.slice(0, 4))).toEqual(['2027', '2028', '2029', '2030', '2031']);
   expect(xs[0]).toEqual({ name: '婆婆', date: '2027-06-24', lunar: '五月二十' });

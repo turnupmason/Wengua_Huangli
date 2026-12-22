@@ -34,3 +34,7 @@
   .mine-year li > a { min-height: 0; color: #000; text-decoration: none; }
   .mine-page .mine-year :is(li, small, p) { color: #000; }
 }
+.mine-page .mine-acts { display: flex; gap: 4px; }
+.mine-month .mine-rest { color: var(--mo); }
+.mine-asks li { grid-template-columns: minmax(0, 1fr); }
+.app .mine-page .home-rows .is-sang > a { color: var(--mo); }

@@ -8,6 +8,7 @@ import { KINDS, KIND_NAME, forMeLine, sayOn, shortSay, weekLine, weekPicks, type
 import { forMeDays } from '../services/forMe';
 import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
 import { stays } from '../services/stays';
+import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
@@ -77,6 +78,7 @@ export function ForMe({ date, member = false }: { date: string; member?: boolean
           <a href={`#/tuisuan/suyao?d=${date}${me.nv ? '&p=nv' : ''}`}>{me.name}是{f.xiu}宿，看怎么推的 ›</a>
         </div>
       )}
+      {day === '今天' && <AskDaily />}
     </section>
   );
 }

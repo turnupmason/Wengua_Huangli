@@ -19,7 +19,7 @@ import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
+import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
 
@@ -154,14 +154,14 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
   const [bad, setBad] = useState(false);
   return (
     <label className="alm-jia-small">
-      <span>{tidy('预产期（选填，算满月、胎神用；生了改成真实生日）')}</span>
-      <DateBox type="date" aria-label="预产期" min={shiftDay(today, 1)} max={dueMax(today)} defaultValue={due} onChange={(e) => {
+      <span>{tidy('预产期（选填，算满月、胎神用；生了就填出生那天）')}</span>
+      <DateBox type="date" aria-label="预产期" min={shiftDay(today, -366)} max={dueMax(today)} defaultValue={due} onChange={(e) => {
         const v = e.target.value;
-        const ok = v > today && v <= dueMax(today);
+        const ok = v >= shiftDay(today, -366) && v <= dueMax(today);
         setBad(!!v && !ok);
-        onSet(ok ? v : '');
+        if (ok || !v) onSet(v); // 填错了不动原来的（L05-7）
       }} />
-      {bad && <small>{tidy('预产期要在明天到一年后之间；已出生的，点下面「加一个孩子」填。')}</small>}
+      {bad && <small>{tidy('这天看着不对，预产期最晚填到一年后；更大的孩子，点下面「加一个孩子」填。')}</small>}
     </label>
   );
 }
@@ -633,12 +633,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const [meR, sheR] = [meR0, sheR0];
   const thisYear = Number(today.slice(0, 4));
   // D-0021 第 21、22 点：生日、朝向都可以不填（不填先给通用结论）；两人都填了生日才要选以谁为主
+  // D-0042（30 天验收 L04-10、L05-8）：「你是哪一方」「以谁为主」不选也能存，没选先按丈夫一方看，旁边写明能改。改了第八轮 F24「没选不让存」
   const missing = [
-    mine && !asked && `${adding && forWho && forWho !== FOR_WHO[0][0] ? '刚才填的生日是哪一方的' : '你是哪一方'}`,
-    // 第五轮 B-25：准备结婚两人一起看，不用选以谁为主（不选先按新郎算）
-    // fix15 T17（u3）：已定不改（D-0021 第 22 点：已婚两人都填由用户选、不默认丈夫；第五轮 B-25：准备结婚不用选），说清为什么已婚要选
-    // fix16 D-06：和摘要同一说法（没选时暂按丈夫算），不再一处说「先按爸爸算」一处说「不默认丈夫」
-    who === '已婚' && eff.birth && eff.nvBirth && !eff.lead && '以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）' /* 第八轮 F24（创始人选 A）：不让存，不再说「暂按丈夫算」 */,
     // fix16 D-08：点名是哪一处缺什么
     ...keptPlaces.map((p, i) => (!p.name.trim() ? `另外的地方第 ${i + 1} 处的名称` : !p.shan ? `「${p.name.trim()}」的大门朝向` : '')),
     kidFirst ? !kids[0]?.birth && '孩子的生日' : keptKids.some((k) => !k.birth) && '孩子的生日（不填就点「删去这个孩子」）',
@@ -669,14 +665,20 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const setKid = (i: number, k: Partial<{ name: string; birth: string; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   // 还没出生的那位：在「家有孕妇」下面填的就留在那儿，不再另列一行；在孩子那段里填的照旧
   const [kidRow, setKidRow] = useState(false);
-  const dueAt = kids.findIndex((k) => k.birth > today);
+  // 预产期那一格填了今天或以前的：就是生了，存的时候记成孩子的生日、去掉「家有孕妇」（30 天验收 L05-1）
+  const [bornAt, setBornAt] = useState('');
+  const isDue = (k: { birth: string }) => k.birth > today || (!!bornAt && k.birth === bornAt);
+  const dueAt = kids.findIndex(isDue);
   const dueHere = !kidRow && dueAt >= 0 && !kids[dueAt].sex && !kids[dueAt].time && /^(宝宝|)$/.test(kids[dueAt].name.trim());
-  const setDue = (birth: string) => setDraft((d) => {
+  const setDue = (birth: string) => (setBornAt(birth && birth <= today ? birth : ''), setDraft((d) => {
     const ks = d.kids ?? [];
-    const i = ks.findIndex((k) => k.birth > today);
+    const i = ks.findIndex(isDue);
     const next = !birth ? ks.filter((_, j) => j !== i || !dueHere) : i >= 0 ? ks.map((k, j) => (j === i ? { ...k, birth } : k)) : [...ks, { name: '', birth }];
     return { ...d, pregnant: birth ? true : d.pregnant, kids: next.length ? next : undefined };
-  });
+  }));
+  // 在孩子那一行把预产期改成了真实生日的，也一样
+  const wasDue = jiaDue(jia, today);
+  const isBorn = !adding && !!eff.pregnant && !keptKids.some((k) => k.birth > today) && ((!!bornAt && keptKids.some((k) => k.birth === bornAt)) || (!!wasDue && keptKids.some((k) => k.birth && k.birth <= today && !jia.kids?.some((o) => o.birth === k.birth))));
   const kidBirth = (i: number) => (
     <>
       <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} onChange={(birth) => {
@@ -694,6 +696,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     if (missing.length || wrong.length) return;
     const data: Jia = {
       ...eff,
+      ...(isBorn ? { pregnant: undefined } : {}),
       // 合伙人只跟着店铺存；称呼、出生年都没填的不存（D-0022 第 26 点）
       places: keptPlaces.length ? keptPlaces.map(({ partner, ...p }) => ({ ...p, name: p.name.trim(), ...(p.shop && partner && (partner.name.trim() || partner.year) ? { partner: { name: partner.name.trim() || '合伙人', year: partner.year } } : {}) })) : undefined,
       kids: keptKids.length ? keptKids.map((k) => ({ ...k, name: k.name.trim() || '宝宝' })) : undefined,
@@ -702,6 +705,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     if (adding) update((s) => putJia({ ...s, cur: s.sets.length }, data));
     else save(data);
     setAdding(false);
+    setBornAt('');
     setSaved(true);
     // 收起后把卡片留在眼前，不让页面跳到下面日卡中间（AI 用户 u1）
     if (ref.current) {
@@ -852,7 +856,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         </div>
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="拿手机的是我">
-            <span className="alm-jia-label">{hint(helping ? '刚才填的是哪一方的生日？' : mine && !asked ? '你是哪一方？（刚才填的生日归到你名下）' : '你是哪一方（选了，今日页就叫你「你」）')}</span>
+            <span className="alm-jia-label">{hint(helping ? '刚才填的是哪一方的生日？（选填）' : mine && !asked ? `你是哪一方？（选填；不选，刚才填的生日先记在${mine === '男' ? me : she}那边）` : '你是哪一方（选了，今日页就叫你「你」）')}</span>
             {(['男', '女'] as const).map((x, i) => (
               <button key={x} type="button" aria-pressed={helping ? asked && mine === x : draft.self === x} onClick={() => pickSide(draft.self === x && !helping ? undefined : x)}>{(i ? draft.nvName : draft.nanName)?.trim() || (who === '准备结婚' ? ['新郎', '新娘'] : ['丈夫', '妻子'])[i]}</button>
             ))}
@@ -864,7 +868,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         {wed && !simple && (
           <div className="alm-jia-who" role="group" aria-label="以谁为主">
             {/* D-0021 第 22 点：两人都填了生日由用户选，不默认男方；只填了一个就按填了的那一个 */}
-            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : '必选；房子在谁名下、谁主事，就选谁'}）`)}</span>
+            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : `选填；房子在谁名下、谁主事，就选谁，不选先按${me}看`}）`)}</span>
             <button type="button" aria-pressed={eff.lead === '丈夫'} onClick={() => setDraft((d) => ({ ...d, lead: '丈夫' }))}>以{me}为主</button>
             <button type="button" aria-pressed={eff.lead === '妻子'} onClick={() => setDraft((d) => ({ ...d, lead: '妻子' }))}>以{she}为主</button>
           </div>
@@ -878,6 +882,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
             家有孕妇（提醒胎神方位：这天哪里别动土、钉钉子、搬重物）
           </label>
           {(dueHere || (draft.pregnant && dueAt < 0 && kids.length < 6)) && <DueInput key={formKey} due={dueHere ? kids[dueAt].birth : undefined} today={today} onSet={setDue} />}
+          {isBorn && <p className="alm-jia-small" role="status">{tidy('恭喜！存下后记成孩子的生日，「家有孕妇」替你去掉。')}</p>}
           {kids.map((k, i) => (dueHere && i === dueAt ? null : (
             <div key={i} className="alm-jia-place">
               <input aria-label="孩子的称呼（可不填）" placeholder="称呼可不填，不填就叫「宝宝」" value={k.name} maxLength={8} onChange={(e) => (setKidRow(true), setKid(i, { name: e.target.value }))} />

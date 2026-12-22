@@ -302,8 +302,9 @@ describe('页面', () => {
     expect(src).toContain("仍属上个月${oldTier ? `，按上个月算这天是「${oldTier}」` : ''}，不能用");
     expect(src).toContain("e.clipboardData.setData('text/plain', t.replace(/\u2060/g, ''))");
   });
-  it('F24（D-0035 A）：已婚两人都填了生日、没选以谁为主，只说「请选一位」', async () => {
+  it('F24（D-0035 A）改了（D-0042 L04-10、L05-8）：没选以谁为主也能存，写明先按谁看', async () => {
     const src = (await import('node:fs')).readFileSync(require.resolve('../src/ui/JiaCard.tsx'), 'utf8');
-    expect(src).toContain('以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）'); // 组 D 已做（合并时取 claude/round8 的说法）
+    expect(src).toContain('不选先按${me}看');
+    expect(src).not.toContain('请选一位）');
   });
 });

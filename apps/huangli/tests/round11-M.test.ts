@@ -2,7 +2,7 @@
 /** 第十一轮 M 组（D-0040 第二节第 3、4 条，第六节）：家里的日子、接下一件、应景、提醒占位。资料全是虚构的。 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asks, askSay, chainOf } from '../src/domain/after';
-import { cnNum, lunarToSolar, occurrences, plus, tellOn, weekendBefore, weekOf, zuoqiAhead, type FamilyDay } from '../src/domain/familyDays';
+import { cnNum, lunarMd, lunarToSolar, occurrences, plus, tellOn, weekendBefore, weekOf, zuoqiAhead, type FamilyDay } from '../src/domain/familyDays';
 import { CHONG, dayGz } from '../src/domain/ganzhi';
 import { icsCalendar } from '../src/domain/ics';
 import { prepOf, stepsAhead, stepsOf } from '../src/domain/nextThing';
@@ -74,7 +74,7 @@ describe('家里的日子：每年是公历哪天', () => {
     expect(weekendBefore('2027-01-27', TODAY)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
   });
 });
-const md = (d: string) => { const z = familyAll(TODAY, { birth: d, single: true } as never)[0]; return { m: z.m, d: z.d }; };
+const md = lunarMd;
 
 describe('存在本机、发给家人', () => {
   it('不重复记；补得上年份；去得掉；坏了的存档不出错', () => {
@@ -109,7 +109,7 @@ describe('存在本机、发给家人', () => {
     const xs = familyIcs(familyAll(TODAY), TODAY);
     expect(xs).toHaveLength(10);
     expect(xs.every((x) => x.url?.endsWith(`#/today?d=${x.date}`) && (x.ahead ?? 0) >= 3)).toBe(true);
-    expect(new Set(xs.map((x) => x.title))).toEqual(new Set(['我的农历生日', '爷爷的忌日']));
+    expect(new Set(xs.map((x) => x.title))).toEqual(new Set(['我的生日', '爷爷的忌日']) /* D-0042 r14-3：自己的默认过公历 */);
     expect(xs.filter((x) => /忌日/.test(x.title)).every((x) => !/周末|周六/.test(x.note!) && x.ahead === 3)).toBe(true);
     const t = icsCalendar(xs);
     expect(t.match(/BEGIN:VALARM/g)).toHaveLength(20);
@@ -130,7 +130,7 @@ describe('存在本机、发给家人', () => {
 describe('提醒最多 60 条：家里的日子、定好的日子先占位', () => {
   const memo = new Map<string, AlmanacLeafData>();
   const digest = (from: string, n: number) => digestOf(from, n, undefined, (d) => memo.get(d) ?? (memo.set(d, leafAnswer(d)), memo.get(d)!));
-  const all: RemindSet = { daily: '08:00', picked: true, moon: true, birth: true, kid: true, fest: true, gods: ['观音菩萨', '财神'] };
+  const all: RemindSet = { daily: '08:00', picked: true, moon: true, birth: true, fest: true, gods: ['观音菩萨', '财神'] };
   it('开着每天一句、存 12 个家里的日子、一年不打开，12 个当天一个都不少', () => {
     addFamily(Array.from({ length: 12 }, (_, i) => ({ kind: i % 3 ? 'birth' as const : 'ji' as const, name: `家人${i}`, m: i + 1, d: 28 - i })));
     const home = homeDays(familyAll(TODAY, {}), TODAY);
@@ -209,6 +209,7 @@ describe('办完一件，接下一件', () => {
     for (const n of ['搬家', '领证', '婚礼', '开业', '满月酒', '出远门', '安葬']) {
       const p = prepOf(n)!;
       for (const xs of [p.week, p.eve]) { expect(xs.length, n).toBeGreaterThanOrEqual(2); expect(xs.length, n).toBeLessThanOrEqual(3); }
+      if (p.far) { expect(p.far.length, n).toBeGreaterThanOrEqual(3); expect(p.far.length, n).toBeLessThanOrEqual(4); }
       expect([...p.week, ...p.eve].join()).not.toMatch(/忌|凶|不能|不许|千万/);
     }
   });
@@ -250,7 +251,7 @@ describe('首页倒数那一行', () => {
     addFamily([{ kind: 'birth', name: '奶奶', m: 12, d: 20 }]);
     const items = lineItems(next, await soonDays(next));
     expect(lineOf(items, next)!.say).toBe('奶奶的农历生日还有 3 天');
-    expect(items[0].note).toBe('农历腊月二十。想周末提前过，今天就行'); // 今天是那个周日
+    expect(items[0].note).toMatch(/^农历腊月二十。想周末提前过，今天就行。老习俗：煮碗长寿面/); // 今天是那个周日；D-0042 L04-2：点开写做什么
     expect(lineOf([], TODAY)).toBeNull();
   });
   it('过了预产期还没改生日的问一声；丧事第二天轻轻一句，给下一个要记的日子', () => {

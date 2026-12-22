@@ -15,6 +15,8 @@ import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } f
 import { shichenOf } from './shichen';
 import { duizhaoOf } from './duizhao';
 import { stepFang } from '../src/domain/chuxing';
+import { taishenFang, taishenPlace } from '../src/domain/taishen';
+export { taishenPlace };
 import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
@@ -68,24 +70,6 @@ export const taishenOf = (ganzhi: string) => {
   const t = (TAISHEN.day as Record<string, TaishenDay>)[ganzhi];
   return `${t.zhan}，${t.fang}`;
 };
-/** 胎神所占之处的白话（第三轮 H-06，n2：「厨灶栖」没写白话）：先认两字词，再认单字。 */
-const TS_WORD: [string, string][] = [
-  ['仓库', '仓库'], ['房床', '卧房的床'], ['碓磨', '石碓石磨'], ['鸡栖', '鸡窝'], ['大门', '大门'], ['身床', '孕妇睡的床'],
-  ['门', '门口'], ['床', '床'], ['厨', '厨房'], ['灶', '灶台'], ['炉', '炉子'], ['厕', '厕所'], ['碓', '石碓（舂米的石臼）'], ['磨', '石磨'],
-  ['户', '门户'], ['窗', '窗'], ['堂', '厅堂'], ['房', '卧房'], ['仓', '仓房'], ['栖', '鸡窝'],
-];
-export function taishenPlace(zhan: string): string {
-  const out: string[] = [];
-  for (let s = zhan.replace(/^占/, ''); s; ) {
-    const w = TS_WORD.find(([k]) => s.startsWith(k));
-    if (!w) { out.push(s[0]); s = s.slice(1); continue; }
-    if (!out.includes(w[1])) out.push(w[1]);
-    s = s.slice(w[0].length);
-  }
-  return out.join('、');
-}
-/** 「外东南」→「屋外东南方」，「房内北」→「屋里北边」。 */
-const taishenFang = (fang: string) => fang.replace(/^外(.+)$/, '屋外$1方').replace(/^房内(.+)$/, '屋里$1边');
 /** 逐月胎神按农历月，不问节气；闰月按本月。 */
 const taishenMonth = (lunarMonth: number) => (TAISHEN.month as Record<string, string>)[MONTH_CN[Math.abs(lunarMonth) - 1]];
 

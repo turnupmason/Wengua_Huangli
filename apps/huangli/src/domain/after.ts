@@ -11,6 +11,11 @@ const NOUN = /礼$|酒$|宴$/;
 export const ASK_DAYS = 7;
 /** 丧事不问顺不顺利，只轻轻说一句。when：「昨天」或「1月8日」。 */
 export const askSay = (name: string, when: string, sang = false) => (sang ? '这几天辛苦了，好好歇一歇' : `${when}${NOUN.test(name) ? '的' : ''}${name}，顺利吗？`);
+/** 看病、手术这类：办完只说一句体面的，不问顺不顺利，不接同类（D-0042 第二条）。 */
+const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
+export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
+/** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
+export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /考试|面试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

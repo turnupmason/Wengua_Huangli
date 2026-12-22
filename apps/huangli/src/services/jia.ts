@@ -11,6 +11,8 @@ import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, ty
 import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
 
+/** 生日过公历还是农历（D-0042）。 */
+export type Bd = '公历' | '农历';
 export interface Jia {
   /** 这一套资料叫什么（B-11：如「我们家」「爸妈家」「我们俩」）。 */
   name?: string;
@@ -22,6 +24,9 @@ export interface Jia {
   nvBirth?: string;
   nvTime?: string;
   nvTz?: string;
+  /** 两人的生日过哪种；没选的照 family.ts elderly：长辈农历，别人公历。孩子的在 kids 里。 */
+  bd?: Bd;
+  nvBd?: Bd;
   /** 单身（创始人 2026-12-07：直接说人——夫妻填丈夫、妻子；单身填自己）。单身女性的生年同时当女命用（安床、作灶）。 */
   single?: boolean;
   /** 准备结婚（B-11）：和已婚一样看两个人，称新郎、新娘。 */
@@ -44,7 +49,7 @@ export interface Jia {
   partners?: { name: string; year: number }[];
   /** 孩子（D-0019 第 13 条）：称呼与生日，只存本机；起名时可一键带入生日。称呼不填存「宝宝」（AI 用户 m3）。为孩子办事时只发生年干支（B-05）。 */
   /** sex、time：性别与出生时刻（选填，第五轮 B-18：起名时直接带入，不用再选一次）。 */
-  kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string }[];
+  kids?: { name: string; birth: string; sex?: '男' | '女'; time?: string; bd?: Bd }[];
   /** 长辈（D-0021 第 23 点，B-17、F-35；D-0022 第 24 点起最多 4 位，婚嫁要看双方父母）：只填出生年；只用来提醒这天冲不冲长辈，不降等，不发给服务器。 */
   /** lunar：农历生日「月-日」（选填，第十一轮 r37-1：过农历生日的多是长辈），只用来提醒；只记得月日的 year 为 0。 */
   elders?: { name: string; year: number; lunar?: string }[];
@@ -200,12 +205,18 @@ export const kidDays = (j: Jia, today: string) => (j.kids ?? []).filter((k) => /
  * 反过来只填了妻子一方的改回「一个人」，挪回本人那一行并记成「女」。
  */
 export function moveForWho(d: Jia, wed: boolean): Jia {
-  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvName: d.nvName ?? d.nanName };
-  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvName: undefined, lead: undefined };
+  if (wed && d.sex === '女' && !d.nvBirth) return { ...d, sex: undefined, birth: undefined, time: undefined, tz: undefined, bd: undefined, nanName: undefined, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nvName ?? d.nanName };
+  if (!wed && !d.birth && d.nvBirth) return { ...d, sex: '女', birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvBd: undefined, nvName: undefined, lead: undefined };
   return d;
 }
 /** 两个人的资料对调（第十一轮 r37-2：先按「你」填了生日，再说自己是妻子）。 */
-export const swapSides = (d: Jia): Jia => ({ ...d, birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvName: d.nanName });
+export const swapSides = (d: Jia): Jia => ({ ...d, birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nanName });
+/** 生了：把记着预产期 due 的那个孩子（双胞胎同一天的一起）换成真实生日，去掉「家有孕妇」；没填过预产期的添一个（30 天验收 L05-1、L05-7）。 */
+export function bornOn(j: Jia, due: string | undefined, birth: string): Jia {
+  const kids = j.kids ?? [];
+  const has = !!due && kids.some((k) => k.birth === due);
+  return { ...j, pregnant: undefined, kids: has ? kids.map((k) => (k.birth === due ? { ...k, birth } : k)) : [...kids, { name: '', birth }] };
+}
 /** 两个人怎么称呼：[丈夫一方, 妻子一方]。一个人就是「你」。 */
 export function jiaNames(j: Jia): [string, string] {
   if (j.single) { const me = j.nanName?.trim() || j.alias || '你'; return [me, me]; }
@@ -309,7 +320,7 @@ export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: str
     .filter((x) => x.kind);
 }
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
-export const jiaDue = (j: Jia, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
+export const jiaDue = (j: Pick<Jia, 'kids'>, today = ymd(new Date())) => (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b > today).sort()[0];
 /** 家里有孕妇：「我家」勾了「家有孕妇」才算（D-0021 第 23 点：勾了才显示胎神；第四轮按预产期推的不再用）。 */
 /** date：看的那一天——过了预产期（宝宝按期已出生）不再按孕妇提醒、排序（第八轮 R4-2，taishen.ts pregnantOn）；不给只看勾没勾。 */
 export const expecting = (j: Jia, date?: string) => (date ? pregnantOn(!!j.pregnant, date, jiaDue(j)) : !!j.pregnant);
@@ -460,18 +471,19 @@ export function sanitizeJia(x: unknown): Jia | null {
   const tz = (v: unknown) => (typeof v === 'string' && TZ_OPTIONS.some(([k]) => k === v) ? v : undefined);
   const shan = (v: unknown) => (typeof v === 'string' && (SHAN_RING as readonly string[]).includes(v) ? v : undefined);
   const yes = (v: unknown) => (v === true ? true : undefined);
+  const bd = (v: unknown): Bd | undefined => (v === '公历' || v === '农历' ? v : undefined);
   const year = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 1901 && v <= 2100 ? v : 0);
   const arr = (v: unknown) => (Array.isArray(v) ? v.filter((y): y is Record<string, unknown> => !!y && typeof y === 'object') : []);
   const places = arr(o.places).slice(0, 3).map((p) => {
     const pt = p.partner && typeof p.partner === 'object' ? (p.partner as Record<string, unknown>) : null;
     return { name: str(p.name, 12) ?? '', shan: shan(p.shan) ?? '', shop: yes(p.shop), newHome: yes(p.newHome), partner: pt && year(pt.year) ? { name: str(pt.name, 8) ?? '合伙人', year: year(pt.year) } : undefined };
   }).filter((p) => p.name && p.shan && p.name !== '家');
-  const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8) })).filter((k) => k.birth);
+  const kids = arr(o.kids).slice(0, 6).map((k) => ({ name: str(k.name, 8) ?? '宝宝', birth: day(k.birth) ?? '', sex: k.sex === '男' || k.sex === '女' ? (k.sex as '男' | '女') : undefined, time: str(k.time, 8), bd: bd(k.bd) })).filter((k) => k.birth);
   const elders = arr(o.elders).slice(0, MAX_ELDERS).map((e) => ({ name: str(e.name, 8) ?? '长辈', year: year(e.year), lunar: typeof e.lunar === 'string' && /^([1-9]|1[0-2])-([1-9]|[12]\d|30)$/.test(e.lunar) ? e.lunar : undefined })).filter((e) => e.year || e.lunar);
   const partners = arr(o.partners).slice(0, 3).map((p) => ({ name: str(p.name, 8) ?? '合伙人', year: year(p.year) })).filter((p) => p.year);
   const j: Jia = {
     ...(partners.length ? { partners } : {}),
-    name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz),
+    name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz), bd: bd(o.bd), nvBd: bd(o.nvBd),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
     self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,

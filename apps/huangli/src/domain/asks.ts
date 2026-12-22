@@ -5,8 +5,8 @@
 import { helpKind } from './qiuzhu';
 import { GONGS } from './xiaoliuren';
 
-/** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」。 */
-export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null };
+/** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
+export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string };
 const KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
@@ -25,11 +25,23 @@ export const addAsk = (l: Ask[], x: Ask) => (l.some((y) => sameAsk(x, y)) ? l : 
 /** 标准不准，存好，返回新的一份。 */
 export const markAsk = (a: Ask, hit: boolean | null | undefined) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, hit } : y)));
 
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** 还不知道：过几天再问。 */
+export const LATER_DAYS = 5;
+/** 记下哪天再问，存好，返回新的一份。 */
+export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next } : y)));
+/** 要等结果的（考试过不过、录取、面不面得上、体检报告……）：第二天多半还不知道，隔几天再问（30 天验收 L01-1）。「明天面试顺不顺」当天就知道，照旧第二天问。 */
+export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告/i.test(q);
+/** 哪天起可以问准不准。 */
+export const askFrom = (a: Ask) => a.next ?? plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1);
+
 /** 标过几次、准了几次。 */
 export const askScore = (l: Ask[]) => ({ marked: l.filter((x) => typeof x.hit === 'boolean').length, hit: l.filter((x) => x.hit === true).length });
-/** 今日页用：这几天（昨天起，最多三天前）问过、还没标准不准的最近一课；when 是「昨天」「前天」「3 天前」。没有给 null。 */
+/** 问过两个星期还没答的，不再追着问（「我的」里照样能标）。 */
+const ASK_FOR = 14;
+/** 今日页用：到了该问的时候、还没标准不准的最近一课；when 是「昨天」「前天」「5 天前」。没有给 null。 */
 export function askToReview(today: string, l: Ask[] = readAsks()): { ask: Ask; when: string } | null {
   const ago = (a: Ask) => Math.round((Date.parse(today) - Date.parse(a.at ?? a.date)) / 86400000);
-  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && ago(a) <= 3).sort((a, b) => ago(a) - ago(b))[0];
-  return ask ? { ask, when: ['昨天', '前天', '3 天前'][ago(ask) - 1] } : null;
+  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && today >= askFrom(a) && today < plus(askFrom(a), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
+  return ask ? { ask, when: ['昨天', '前天'][ago(ask) - 1] ?? `${ago(ask)} 天前` } : null;
 }

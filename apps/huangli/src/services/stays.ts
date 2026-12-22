@@ -1,5 +1,6 @@
 /** 资料现在存在哪（D-0041）。页面上「只存在这台设备上」这类话都从这里出：没打开「存到账号」的照旧，打开了的说清账号里也有一份。 */
 import type { Part } from '../domain/keepList';
+import { hasNativeBridge } from './platform';
 
 export const KEEP_KEY = 'huangli.keep.v1';
 /** 这台设备上打开了「存到账号」的是哪几样。总开关没开时谁也打不开，所以不用另问服务器。 */
@@ -9,5 +10,10 @@ export function keptParts(): Part[] {
     return (['home', 'own'] as const).filter((p) => x?.parts?.[p]);
   } catch { return []; }
 }
-/** what 接在前面（「生日」「生日和称呼」），句子不带句号。 */
-export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : '只存在这台设备上'}`;
+export const standalone = () => (navigator as { standalone?: boolean }).standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches;
+/** iPad 的 Safari 自称 Macintosh，靠能不能触摸分（Mac 上是 0）。 */
+export const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
+/** iPhone、iPad 上用 Safari 开的网页（不是 App、不是主屏幕图标、不是微信和别的浏览器）：7 天没打开，存的东西会被系统清掉。 */
+export const iosSafari = () => typeof navigator !== 'undefined' && !hasNativeBridge() && ios() && !standalone() && /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|MicroMessenger|QQ|Weibo|baidu|UCBrowser/i.test(navigator.userAgent);
+/** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
+export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() ? '，iPhone 上 7 天没打开网页可能会被清掉' : ''}`}`;

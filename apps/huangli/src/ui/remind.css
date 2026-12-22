@@ -36,3 +36,6 @@
 .remind-lines.is-picks { padding: 0; list-style: none; }
 .remind-lines.is-picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .remind-lines.is-picks button { flex: none; min-width: 52px; min-height: 44px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .remind-lines .is-sang a { color: var(--mo); }
+.remind-chips.is-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.remind-chips.is-week button { padding: 0; }

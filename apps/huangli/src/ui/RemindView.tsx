@@ -6,11 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
-import type { RemindSet } from '../domain/remind';
+import { eveningAt, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { kidDays, useJia, type Jia } from '../services/jia';
+import { useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
-import { useComing, type Coming } from '../services/picked';
+import { useOpen } from '../services/homeLine';
+import type { Coming } from '../services/picked';
 import { PickChanges } from './PickedDays';
 import { myDigest } from '../services/digest';
 import { permission, planned, saveRemind, useRemind } from '../services/remind';
@@ -28,9 +29,8 @@ const TO_MINE = <a href="#/wode">去「我的」记和看<span aria-hidden="true
 
 export function RemindView() {
   const today = nowClock().day;
-  const picks = useComing(today);
+  const picks = useOpen(today);
   const [jia] = useJia();
-  const kids = kidDays(jia, today);
   const [shen, setShen] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -42,14 +42,14 @@ export function RemindView() {
       <h1>{hasNativeBridge() ? '提醒与小组件' : '提醒'}</h1>
       <PickChanges />
       {hasNativeBridge()
-        ? <AppRemind picks={picks} kids={kids.length > 0} shen={shen} />
+        ? <AppRemind picks={picks} shen={shen} />
         : <WebRemind jia={jia} picks={picks} shen={shen} />}
     </div>
   );
 }
 
 /** 定好的日子：每一天后面能去掉（p37-N2：加到日历自动记下的也能删）。 */
-const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="remind-lines is-picks">{xs.map((x) => <li key={x.key}><a href={x.hash}>{tidy(`${x.name}：${short(x.date)}`)}</a><button type="button" aria-label={`去掉${x.name}${short(x.date)}`} onClick={x.drop}>去掉</button></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
+const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="remind-lines is-picks">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}>{tidy(`${x.name}：${short(x.date)}`)}</a><button type="button" aria-label={`去掉${x.name}${short(x.date)}`} onClick={x.drop}>去掉</button></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
 /** 我拜的神（p20-3）：App 排提醒、网页写进订阅，记在同一处。 */
 function Gods({ shen, on, set }: { shen: string[]; on: string[]; set: (v: string[], added: boolean) => void }) {
   return <div className="remind-chips" role="group" aria-label="我拜的神">
@@ -67,27 +67,29 @@ function Row({ on, set, title, children }: { on: boolean; set: (v: boolean) => v
   );
 }
 
-function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen: string[] }) {
+const WEEK = '一二三四五六日';
+function AppRemind({ picks, shen }: { picks: Coming[]; shen: string[] }) {
   const r = useRemind();
   const [perm, setPerm] = useState<'granted' | 'denied' | 'prompt'>('prompt');
   const [days, setDays] = useState<DigestDay[]>([]);
   const [next, setNext] = useState('');
+  const [miss, setMiss] = useState(false);
   useEffect(() => {
     const see = () => { if (!document.hidden) void permission().then(setPerm, () => {}); };
     see();
     document.addEventListener('visibilitychange', see); // 去系统设置里打开回来，提示自己消失
-    void myDigest().then(setDays, () => {});
+    void myDigest().then(setDays, () => setMiss(true));
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
   // 给看一眼真会收到的那条，不另写示例
-  useEffect(() => { void planned({ daily: r.daily ?? '08:00' }, days).then((xs) => setNext(xs[0] ? `${xs[0].title}。${xs[0].body}` : '')); }, [days, r.daily]);
+  useEffect(() => { void planned({ daily: r.daily ?? '08:00', ...(r.wd ? { wd: r.wd } : {}) }, days).then((xs) => setNext(xs[0] ? `${xs[0].title}。${xs[0].body}` : '')); }, [days, r.daily, r.wd]);
   const change = async (p: Partial<RemindSet>, on: boolean) => {
     saveRemind(Object.fromEntries(Object.entries({ ...r, ...p }).filter(([, v]) => v && (!Array.isArray(v) || v.length))));
     if (on) { setPerm(await permission(true)); saveRemind(JSON.parse(localStorage.getItem('huangli.remind.v1') ?? '{}')); /* 刚允许通知，再排一次 */ }
   };
   const any = Object.keys(r).length > 0;
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
-    <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。')}</p>
+    <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；做七只说前一晚和当天。')}</p>
     <Picks xs={picks} />
   </Row>;
   return (
@@ -96,7 +98,7 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy('手机没允许通知，现在一条都发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>}
       {picks.length > 0 && mine}
       <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
-        <p className="remind-note">{tidy('生日、忌日、纪念日，提前几天和当天早上各说一次。')}{TO_MINE}</p>
+        <p className="remind-note">{tidy('生日、忌日、纪念日，宝宝满月、百日、周岁，提前几天和当天早上各说一次。')}{TO_MINE}</p>
       </Row>
       {!picks.length && mine}
       <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
@@ -105,9 +107,6 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
       <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
       </Row>
-      {(kids || r.kid) && <Row on={!!r.kid} set={(v) => void change({ kid: v }, v)} title="宝宝满月、百日、周岁">
-        <p className="remind-note">{tidy('提前 3 天和前一晚 8 点各说一次。')}</p>
-      </Row>}
       {shen.length > 0 && (
         <section className="remind-card">
           <h2>我拜的神</h2>
@@ -115,9 +114,15 @@ function AppRemind({ picks, kids, shen }: { picks: Coming[]; kids: boolean; shen
           <Gods shen={shen} on={r.gods ?? []} set={(gods, added) => void change({ gods }, added)} />
         </section>
       )}
-      <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天早上说一句">
-        {r.daily && <label className="remind-time">{tidy('几点提醒')}<DateBox type="time" value={r.daily} onChange={(e) => e.target.value && void change({ daily: e.target.value }, false)} /></label>}
-        <p className="remind-note">{tidy('今天宜什么、几点好；不好的日子说能照常做什么、最近哪天好。')}</p>
+      <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天说一句">
+        {r.daily && <>
+          <div className="remind-chips" role="group" aria-label="什么时候说">{([['08:00', '早上说今天'], ['21:00', '晚上说明天']] as const).map(([t, s]) => <button key={t} type="button" aria-pressed={eveningAt(r.daily) === eveningAt(t)} onClick={() => void change({ daily: t }, false)}>{s}</button>)}</div>
+          <label className="remind-time">{tidy('几点提醒')}<DateBox type="time" value={r.daily} onChange={(e) => e.target.value && void change({ daily: e.target.value }, false)} /></label>
+          <div className="remind-chips is-week" role="group" aria-label="周几响">{[...WEEK].map((w, i) => { const all = r.wd ?? '1234567', k = String(i + 1), on = all.includes(k); return <button key={k} type="button" aria-label={`周${w}`} aria-pressed={on} disabled={on && all.length === 1} onClick={() => { const v = [...'1234567'].filter((x) => (x === k ? !on : all.includes(x))).join(''); void change({ wd: v.length < 7 ? v : undefined }, false); }}>{w}</button>; })}</div>
+          <p className="remind-note">{tidy('点掉的那几天不响。晚上 6 点以后响的，说的是明天。')}</p>
+        </>}
+        <p className="remind-note">{tidy('宜什么、几点好；不好的日子说能照常做什么。同一句话七天内不重。')}</p>
+        {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
         {next && <blockquote className="remind-peek"><small>下一条会是这样</small>{tidy(next)}</blockquote>}
       </Row>
       <section className="remind-card">

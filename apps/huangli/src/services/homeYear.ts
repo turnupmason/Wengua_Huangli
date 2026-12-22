@@ -7,12 +7,10 @@ import '../domain/lunarCache';
 import { nowClock } from '../domain/almanacShared';
 import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
 import { seasons } from '../domain/season';
-import { apiBase, tzName } from './api';
-import { digest } from './digest';
 import { zhiOf } from './family';
-import { chongSay, familyAll, hourSay } from './homePlan';
+import { chongSay, dayHours, familyAll, homeAll, hourSay, isZhousui } from './homePlan';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
-import { comingDates } from './picked';
+import { openDates } from './homeLine';
 
 export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
 export interface YearMonth { ym: string; rows: YearRow[] }
@@ -23,12 +21,13 @@ export const yearEnd = (today: string) => { const [y, m] = today.split('-').map(
 /** 按月排好，近的在前；没有日子的月份不列。hours：那天的好时辰「9–11 点」；picks：定好的日子要说的钟点。 */
 export function homeYear(today: string, j: Jia, hours: Record<string, string | undefined> = {}, picks: Record<string, string> = {}): YearMonth[] {
   const end = yearEnd(today);
-  const home = familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
+  const kids = homeAll(today, j).filter((h) => h.kid);
+  const home = kids.map((h): YearRow => ({ date: h.date, title: h.title, kind: 'home', says: [h.kid!] })).concat(familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x)) : undefined;
-    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say].filter((s): s is string => !!s) };
-  }));
+    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
+  }).filter((r) => !isZhousui(kids, r))));
   const fest = seasons(today).map((s): YearRow => ({ date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(s.hour && hours[s.date] ? { hour: `${s.hour}挑 ${hours[s.date]}` } : {}) }));
-  const pick = comingDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   const by = new Map<string, YearRow[]>();
   for (const r of [...pick, ...home, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
   return [...by].map(([ym, rows]) => ({ ym, rows }));
@@ -47,13 +46,11 @@ export function taisuiSay(today: string, j: Jia): string[] {
 }
 
 /** 节令、定好的日子要用的钟点。断网就不写钟点，日子照排。 */
-export async function yearHours(today: string): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
-  const near = Object.fromEntries((await digest().catch(() => [])).map((d) => [d.d, d.h]));
-  const far = seasons(today).filter((s) => s.hour && s.date <= yearEnd(today) && !(s.date in near)).map((s) => s.date);
-  const tzn = tzName(today);
-  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.slice(0, 16).join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? ((await r.json()) as { hours: Record<string, string> }).hours : {})).catch(() => ({})) : {};
-  const own = await Promise.all(comingDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
-  return { hours: { ...near, ...more }, picks: Object.fromEntries(own) };
+export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
+  const ji = familyAll(today, j).filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date));
+  const hours = await dayHours([...ji, ...seasons(today).filter((s) => s.hour).map((s) => s.date)].filter((d) => d <= yearEnd(today)));
+  const own = await Promise.all(openDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
+  return { hours, picks: Object.fromEntries(own) };
 }
 
 /** 一行日期：「1月27日 周三」。 */

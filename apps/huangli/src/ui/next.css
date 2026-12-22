@@ -34,3 +34,23 @@
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more .is-sang :is(a, h3) { color: var(--mo); }
+/* 家里的日子一行点开：备什么、几点好、冲谁 */
+.home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); }
+.app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
+.home-open > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
+.home-more .home-acts { align-items: center; gap: 0 16px; }
+.app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+/* 定好这天以后：先说已定，小字三样在最下面 */
+.app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 700 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
+.pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
+.app .pick-this > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.app .pick-this > .pick-small :is(a, button) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
+.next-says { font-weight: 600; }
+.next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.next-on small { flex: 1; min-width: 10em; }
+.next-quick { display: grid; gap: 4px; justify-items: start; padding: 4px 12px; border-radius: 10px; background: var(--rule); }
+.next-quick > .home-form { width: 100%; box-sizing: border-box; padding-inline: 0; background: none; }
+.next-quick > .keep-note { padding: 0; background: none; }
+.app .next-quick .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.app .next-thing.is-sang :is(a, .next-link), .app .home-rows .is-sang a { color: var(--mo); }

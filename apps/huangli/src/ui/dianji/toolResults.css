@@ -226,6 +226,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
 }
 /* 第十轮 p25-2：小六壬「我的占问」 */
+.app .xl-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 .app .xl-asks ul { list-style: none; margin: 0; padding: 0; }
 .app .xl-asks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
 .app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
