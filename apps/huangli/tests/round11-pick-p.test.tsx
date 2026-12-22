@@ -6,7 +6,9 @@ import { answerFree, answerMember, eventMonth, yearCount } from '../server/alman
 import { isGood, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
 import { leastDay, noneWhy } from '../src/domain/noGood';
 import { holidayDefault } from '../src/services/holidayRegion';
-import { MyDays } from '../src/ui/MyDays';
+import { MyDays, WhichDay } from '../src/ui/MyDays';
+import { goAnyway } from '../src/domain/calendarShare';
+import { whichDay } from '../src/domain/decisive';
 import { swipe } from '../src/ui/swipe';
 
 const NOW = new Date('2026-12-22T12:00:00Z');
@@ -76,6 +78,24 @@ it('我只有这几天能办：给头尾两天就整段圈上；等级一次取�
   fireEvent.change(b, { target: { value: '2027-04-10' } });
   fireEvent.click(screen.getByText('整段圈上'));
   expect(addRange).toHaveBeenCalledWith('2027-04-01', '2027-04-10');
+});
+
+it('哪天签、哪天考：「照常去」只给 goAnyway 名单里的（考试、看病、出行）；签约直接写等级和相对最好的一天（D-0039）', () => {
+  const say = (ev: EventId, i: number) => {
+    const ds = eventMonth('2027-01', ev).days, found = whichDay(ds, ds[i], '2027-01-01')!;
+    const r = render(<WhichDay still={goAnyway(ev)} ask="哪天？" act="签约" value={ds[i].date} min="2027-01-01" max="2027-12-31" go={() => {}} found={found} picked={ds[i]} loadKey="t" load={async () => ({}) as never} />);
+    const t = r.container.querySelector('p')!.textContent!.replace(/[\s\u200b\u2060]/g, ''); r.unmount();
+    return { t, tier: tierOf(ds[i]), kind: found.kind, show: found.show.date };
+  };
+  const kinds = new Set<string>();
+  for (let i = 3; i < 28; i++) {
+    const q = say('qiyue', i); kinds.add(q.kind);
+    expect(q.t).toContain(`1月${i + 1}日是${q.tier}`);
+    expect(q.t).not.toMatch(/照常|日子定了/);
+    if (q.kind !== 'none') expect(q.t).toContain(`是1月${Number(q.show.slice(8))}日`);
+    expect(say('chuxing', i).t).toContain('照常去');
+  }
+  expect(kinds.size).toBeGreaterThan(1);
 });
 
 it('左右滑：滑够远才换；从屏幕边起手、竖着滑、两指都不换（r40-10）', () => {

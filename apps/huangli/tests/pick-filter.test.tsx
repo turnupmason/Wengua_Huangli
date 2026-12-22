@@ -5,6 +5,9 @@ import { PickView, pickClock, type PickRoute } from '../src/ui/PickView';
 // waitFor 只是轮询上限：单跑约 3 秒，整套并行（6–7 个 worker）时 8 秒不够，会偶发超时；放宽到 60 秒，通过时不多花时间。
 const WAIT = 60000;
 
+/** 结论卡里写着这一天的那一行。 */
+const rowOf = (node: (s: string) => HTMLElement | null, day: string) => Array.from(node('.pick-sum')?.querySelectorAll<HTMLElement>('.pick-sum-row') ?? []).find((x) => x.textContent?.includes(day));
+
 function setup(event: PickRoute['event'], date: string | null, member = true, month = '2026-12', couple = { bride: '', groom: '' }, zone?: string, birth?: string, waitForPanel?: (path: string) => Promise<void>, now = '2026-12-12T14:00:00Z') {
   localStorage.clear();
   localStorage.setItem('huangli.holiday', '');
@@ -85,17 +88,19 @@ it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合
 
 it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
   const { node, current } = setup('banjia', null, false);
-  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: WAIT });
-  expect(node('.alm-teaser')?.textContent).toContain('可考虑');
-  expect(node('.alm-teaser')?.textContent).not.toContain('好日子');
+  // 第十一轮结论卡：第一行是往后最近的好日子，当月的「平」在第二行，标题先说这个月没有
+  await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });
+  expect(node('.pick-sum-title')?.textContent).toBe('这个月往后没有搬家的好日子');
+  expect(node('.pick-sum-foot details')?.textContent).toMatch(/\d+ 天可以考虑/); // 天数收进「为什么，几部书怎么说」，标题只说结论
+  expect(rowOf(node, '12月24日')?.textContent).toMatch(/^这个月就要搬：.*平古书说法不一/);
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
-  fireEvent.click(node('.alm-teaser-day')!);
+  fireEvent.click(rowOf(node, '12月24日')!);
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
-  fireEvent.click(node('.alm-teaser-day')!);
+  fireEvent.click(rowOf(node, '12月24日')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
   fireEvent.click(node('[data-date="2026-12-24"]')!);
   await waitFor(() => expect(scroll).toHaveBeenCalledTimes(3));
@@ -155,7 +160,7 @@ it('从理发详情直接找剃胎头，保留当前月份', async () => {
 
 it('开业预告不改写入口已经选定的日期', async () => {
   const { node, current } = setup('kaiye', '2026-12-23', false);
-  await waitFor(() => expect(node('.alm-teaser-best .alm-teaser-day' /* 第十一轮 r07-6：「可考虑的哪几天」也能点，排在前面 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
+  await waitFor(() => expect(node('.pick-sum-row.is-first' /* 第十一轮结论卡：等级最高里最早的一天 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
   expect(current()).toBe('2026-12-23');
   expect(node('[data-date="2026-12-23"]')?.getAttribute('aria-pressed')).toBe('true');
 }, 12000);
@@ -220,12 +225,12 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
 
 it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
   const { node, getByText, current } = setup('banjia', date, false);
-  await waitFor(() => expect(node('.alm-teaser-day')?.textContent).toContain('12月24日'), { timeout: WAIT });
+  await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   fireEvent.click(getByText('更换事项'));
   fireEvent.click(getByText('安床', { selector: '[role=radio]' }));
   // 1.40.0：安床不动土、叠讲究只排序，12/18（周五）回到上吉，免费预告最好的一天是 18 日
-  await waitFor(() => expect(node('.alm-teaser-best .alm-teaser-day' /* 第十一轮 r07-6：「可考虑的哪几天」也能点，排在前面 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
+  await waitFor(() => expect(node('.pick-sum-row.is-first' /* 第十一轮结论卡：等级最高里最早的一天 */)?.textContent).toContain('12月18日'), { timeout: WAIT });
   const expected = date ?? '2026-12-18';
   await waitFor(() => expect(current()).toBe(expected));
   expect(node(`[data-date="${expected}"]`)?.getAttribute('aria-pressed')).toBe('true');
@@ -234,12 +239,13 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
 // 1.34.0（D-0031）：2026-12 订婚剩下的平日里周六 26 日讲究最少、排成最好，预告只剩一张；换到最好那天是平日、另有周末平日的 2027-03（不用 2027-04：下面「直达日签」要冷开那个月）
 it('平日预告和周末候选均标注实际等级，卡片不套用吉日底色', async () => {
   const { node } = setup('dinghun', null, false, '2027-03', undefined, undefined, undefined, undefined, '2027-03-12T14:00:00Z');
-  await waitFor(() => expect(node('.alm-teaser-day')).toBeTruthy(), { timeout: WAIT });
+  await waitFor(() => expect(node('.pick-sum-row.is-first')).toBeTruthy(), { timeout: WAIT });
   const teaser = node('.alm-teaser')!;
   expect(teaser.classList.contains('is-flat')).toBe(true);
   const labels = Array.from(teaser.querySelectorAll('em.seal'));
-  expect(labels.map(x => x.textContent)).toEqual(['平', '平']);
-  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['平', '平']);
+  // 第十一轮结论卡：第一行往后最近的好日子、第二行当月的「平」、第三行最近的周末好日子
+  expect(labels.map(x => x.textContent)).toEqual(['次吉', '平', '次吉']);
+  expect(labels.map(x => x.getAttribute('data-lv'))).toEqual(['次吉', '平', '次吉']);
 });
 
 it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {
@@ -287,12 +293,12 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
 });
 
 // 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
-it('落在不宜的那天：总评下面接本月能办的一天，点了就过去', async () => {
+it('落在不宜的那天：总评下面接往后最近的好日子，点了就过去', async () => {
   const { node, current } = setup('banjia', '2026-12-23');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑的一天：12月24日（周四） ›'), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('最近的好日子：2027年1月23日（周六） ›'), { timeout: WAIT }); // 第十一轮：本月只有「平」的，会员也指到免费结论卡第一行那天
   fireEvent.click(node('.leaf-wayout button')!);
-  await waitFor(() => expect(current()).toBe('2026-12-24'));
-  await waitFor(() => expect(node('.leaf-wayout')).toBeNull()); // 能办的那天不再出这一行
+  await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')).toBeNull(), { timeout: WAIT }); // 能办的那天不再出这一行
 });
 it('免费用户落在不宜的那天，本月没有好日子的指到预告里最近那一天（和预告同一天）', async () => {
   const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');

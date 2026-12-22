@@ -113,8 +113,8 @@ describe('H5：婚嫁、订婚免费预告说「和新人很合」', () => {
   it('预告理由句用 teaserWho（婚嫁、订婚＝新人）', () => {
     const s = pickSource;
     expect(s).toMatch(/const teaserWho = coupleEv \? '新人' : jiaWord;/);
-    expect(s).toMatch(/`；这天和\$\{teaserWho\}很合，所以更好`/);
-    expect(s).not.toMatch(/`；这天和\$\{jiaWord\}很合，所以更好`/);
+    expect(s).toMatch(/`这天和\$\{teaserWho\}很合，所以更好`/); // 第十一轮：几样一起说的用「；」连，句子里不再自带
+    expect(s).not.toMatch(/`；?这天和\$\{jiaWord\}很合，所以更好`/);
   });
 });
 

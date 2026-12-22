@@ -129,7 +129,7 @@ export const CROSS: Cross[] = [
         const m = new RegExp(`(?:对「.*」来说：|这一天对「.*」：|^(?:已选|当前) ${cn(d)}（周.）：)${T_RE}`).exec(l);
         if (m && m[1] !== t.tier) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', cut(l)], b: ['判定', t.tier] });
       }
-      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l)) && !/满月前|还没满月（满月是\d+月\d+日）[^。]*这天不办/.test(p.txt)) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
+      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l)) && !/满月前|还没(满月|到百日).*这天不办/.test(p.txt) /* 说了从哪天起挑，就是怎么办 */) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
     }
     return out;
   } },
@@ -217,7 +217,7 @@ export const CROSS: Cross[] = [
     for (const [k, d] of (full ? days : days.slice(1, 4)).entries()) {
       const ev = EVENTS[(k * 3 + 3) % EVENTS.length][0];
       const direct = await dayPage(d, ev, '没填', false);
-      const tapped = await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}`, { tag: `点${d}`, act: async (c) => { for (let i = 0; i < 100 && !c.querySelector(`.alm-cell[data-date="${d}"]`); i++) await tick(10); const b = c.querySelector(`.alm-cell[data-date="${d}"]`); if (b) fireEvent.click(b); } });
+      const tapped = await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}`, { tag: `点${d}`, act: async (c) => { for (let i = 0; i < 100 && !c.querySelector(`.alm-cell[data-date="${d}"]`); i++) await tick(10); const b = c.querySelector(`.alm-cell[data-date="${d}"]`); if (b) fireEvent.click(b); await tick(350); /* 换一天等 0.3 秒才去取原因（useRemote） */ } });
       const say = (p: Page) => line(p, /对「.*」来说：/) ?? '没有写这件事的等级';
       if (say(direct) !== say(tapped)) out.push({ at: at(d, nameOf(ev)), a: ['月历上点这天', cut(say(tapped))], b: ['刷新、直接打开', cut(say(direct))] });
     }
@@ -395,7 +395,9 @@ export const CROSS: Cross[] = [
         const p = zeri(byEvent ? slug : `${slug}/${m}`);
         const card = [...p.el.querySelectorAll('section.card')].find((x) => !byEvent || x.querySelector('h2')?.textContent?.startsWith(`${m.slice(0, 4)}年${Number(m.slice(5))}月`));
         const a = await monthPage(m, ev, '没填', false);
-        const [w, x] = [say(head(card?.textContent ?? '')), say(head(a.el.querySelector('.alm-teaser')?.textContent ?? ''))];
+        // 结论卡（第十一轮）：头一行大字是日子和等级，「只有几点能用」在它下面的小字里
+        const row = a.el.querySelector('.pick-sum-row'), app = row ? `${row.querySelector('span')!.textContent}，${/但?(接亲)?只有[^能]+能用/.exec(row.querySelector('small')!.textContent!)?.[0] ?? ''}` : a.el.querySelector('.alm-teaser')?.textContent ?? '';
+        const [w, x] = [say(head(card?.textContent ?? '')), say(head(app))];
         if (w !== x) out.push({ at: `${m} ${slug === 'tiche' ? '提车' : nameOf(ev)}`, a: ['网页头一句', w], b: ['点进 App 头一句', x] });
       }
     }

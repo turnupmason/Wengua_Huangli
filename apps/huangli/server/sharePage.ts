@@ -64,7 +64,7 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
 /** D-0038 第五节：坏日子同一眼给出路。婚嫁、订婚要看生肖，丧事不催人改日子，都只说点开看。 */
 function better(ev: EventId, date: string): string {
   const g = ['jiaqu', 'dinghun'].includes(ev) || EVENT_GROUPS.some((x) => /丧/.test(x.label) && x.ids.includes(ev)) ? undefined : pick(ev, date);
-  return g ? `往后最近的好日子是${g.date.slice(0, 4) === date.slice(0, 4) ? '' : `${g.date.slice(0, 4)}年`}${md(g.date)}（${wk(g.date)}${qingDay(g) ? '，逢清明' : ''}）` : '点开看最近哪天好';
+  return g ? `往后最近的${g.word}是${g.date.slice(0, 4) === date.slice(0, 4) ? '' : `${g.date.slice(0, 4)}年`}${md(g.date)}（${wk(g.date)}${qingDay(g) ? '，逢清明' : ''}）` : '点开看最近哪天好';
 }
 function pick(ev: EventId, date: string) {
   const j = nearestGood(ev, date);

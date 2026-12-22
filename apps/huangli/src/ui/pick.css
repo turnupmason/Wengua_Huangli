@@ -95,13 +95,14 @@
 /* 第十一轮：点了哪天，月历下面一句结论，旁边「看这天」「就定这天」 */
 .app .pick-now-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .app .pick-now-row > p { flex: 1 1 100%; margin: 0; color: var(--mo); font: 600 var(--fs-md)/1.6 var(--sn); }
-.app .pick-now-row > p small { display: block; color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 .app .pick-now-row > p:empty { display: none; }
 .app .pick-now-row > button { flex: 1 1 8em; width: auto; margin: 0; }
-.app .pick-now-row > .is-fix { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
+.app .pick-now-row > p > small { display: block; color: var(--mo-2); font: 400 var(--fs-sm)/1.6 var(--sn); }
+.app .pick-now-row > .is-swap { flex-basis: 100%; }
+.app .pick-now-row > :is(.is-fix, .is-swap) { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
 .app .pick-now-row > .is-fix[aria-pressed='true'] { background: none; color: var(--mo); }
 /* 电脑上结论卡就在旁边，「就定这天」只留卡里那颗 */
-@media (min-width: 1000px) { .app .pick-now-row > button { display: none; } }
+@media (min-width: 1000px) { .app .pick-now-row > p { flex: 0 1 auto; } .app .pick-now-row > button { display: none; } .app .pick-now-row > .is-swap { display: block; flex: none; padding: 0 16px; } }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
 .alm-row { display: block; }
 /* 桌面上「筛选周末候选」和「按日期列表查看」同一行，原来只隔 3px，看着粘在一起 */
@@ -127,17 +128,15 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-cal > .alm-year-wk button { border-radius: 10px; padding-inline: 10px; font-size: var(--fs-sm); }
 }
 
-/* 正文和小字的行数按可用宽度估算。宝宝提示和丧葬两个月的日期较长。
-   不设固定高度或裁切，超过预留高度时仍可读全，日期按钮仍可聚焦。 */
-/* 第十轮复测 p13-N4、p38-N5、p06-N4、p08-N6：预留高度只给还没查到的那一刻；查到以后框按字高，不再上下各空两行 */
-.app .alm-pick > .alm-teaser.is-waiting {
-  align-content: center;
-  min-block-size: calc(30px + 1.7em * var(--preview-lines, 1) + 1.7 * var(--fs-sm));
-}
-/* 电脑上的预告限宽，大号候选日期、等级和周末说明会换行。 */
-@media (min-width: 681px) { .app .alm-pick { --preview-lines: 2.5; } }
+/* 月历不跳：等待时和出结果后同一个最小高度（第十一轮；改字号、内边距后跑 e2e/pick-stable.cjs）。行数按各宽度最长的说法量的，超出仍可读全。
+   结论卡（PickSum）恒两格一行：标题、大字、小字两行、折叠一行、底下一行，外加 --sum-wrap 行小字折行；多出来的高度匀给两格。
+   dates 丧葬两个月的日期，child 还没填孩子生日，plain 考试、看病。 */
+.app .alm-pick > .alm-teaser.is-waiting { align-content: center; }
+.app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(30px + 1.7em * var(--preview-lines) + 1.7 * var(--fs-sm)); }
+.app .alm-pick:not([data-preview]) > .alm-teaser:is(.is-waiting, .pick-sum) { min-block-size: calc(99px + 1.35 * var(--fs-xl) + 2.9 * var(--fs-md) + (4.4 + 1.45 * var(--sum-wrap, .1)) * var(--fs-sm)); }
 .app .alm-pick[data-preview="dates"] { --preview-lines: 10; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
+.app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   color: var(--mo-2);
@@ -161,30 +160,35 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 999px) {
   .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(44px + max(44px, 20px + 1.6 * var(--fs-sm))); }
 }
+@media (max-width: 680px) { .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(12px + 3.2 * var(--fs-sm)); } }
+@media (max-width: 359px) { .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(12px + 4.8 * var(--fs-sm)); } }
 @media (max-width: 680px) {
-  .app .alm-pick > .alm-teaser.is-waiting {
-    min-block-size: calc(26px + 1.55em * var(--preview-lines, 5) + 1.55 * var(--fs-sm));
-  }
-  .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 11.25; }
+  .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(26px + 1.55em * var(--preview-lines) + 1.55 * var(--fs-sm)); }
+  .app .alm-pick { --sum-wrap: 1; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 3.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 12.75; }
+  .app .alm-pick[data-preview="plain"] { --preview-lines: 9.5; }
 }
-/* 窄屏上，「看下个月」按钮自占一行。两个月的候选清单还会在日期之间折行。
-   只调整免费预告的最小高度，会员月历和普通选日无需留白。 */
-@media (max-width: 500px) {
-  .app .alm-pick { --preview-lines: 5.5; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 13.75; }
+@media (max-width: 429px) {
+  .app .alm-pick { --sum-wrap: 2; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 14.3; }
+  .app .alm-pick[data-preview="plain"] { --preview-lines: 10.25; }
 }
 @media (max-width: 389px) {
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 16.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 17.25; }
 }
 @media (max-width: 359px) {
-  .app .alm-pick { --preview-lines: 6.5; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 17.75; }
-  .app .alm-pick[data-preview="child"] { --preview-lines: 7.25; }
+  .app .alm-pick { --sum-wrap: 3.1; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 8.1; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 18.5; }
+  .app .alm-pick[data-preview="plain"] { --preview-lines: 13.2; }
 }
 @media (max-width: 319px) {
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 20; }
-  .app .alm-pick[data-preview="child"] { --preview-lines: 8.25; }
+  .app .alm-pick { --sum-wrap: 5.3; }
+  .app .alm-pick[data-preview="child"] { --preview-lines: 9.1; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 20.5; }
+  .app .alm-pick[data-preview="plain"] { --preview-lines: 15.2; }
 }
 
 /* 宽屏日签与月历并排。详情未到时，给日签正文留位，避免下方依据和分享按钮先出现再跳走。 */
@@ -436,6 +440,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
 .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { margin: 2px 0 8px; }
 .app .pick-now-row + .pick-cal-slot { margin-top: 10px; }
+.app .pick-cal-slot.is-minor :is(.add-cal > button, .share-go, button) { border: 0; padding: 0 8px; color: var(--mo-2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 
 /* —— 第十轮 F2 —— */
 /* 凶、大凶直接写字（第十一轮 r02-6、r40-9：浅红点、✕ 看不懂，深色里看不清）；丧事用墨色；「没吉时」＝平但白天没有能用的时辰（p16-3） */
@@ -519,6 +524,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: 10px; align-items: center; }
   .app .alm-pick.is-folded > * { grid-column: 1 / -1; min-width: 0; }
   .app .alm-pick.is-folded > :is(.alm-picked, .pick-brief) { grid-column: 1; }
+  .app .alm-pick.is-folded:has(> .alm-jia.is-need) > .alm-picked { grid-column: 1 / -1; } /* 右边没有「我家」时占满，免得「免费试」补到这一行压住「更换事项」 */
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) { grid-column: 2; margin: 0; }
   .app .alm-pick.is-folded > .pick-brief { margin: 0; }
   .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) { grid-column: 2; margin: 0; align-self: start; }
@@ -640,3 +646,20 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick > .alm-teaser { max-width: none; }
   .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { flex-basis: auto; margin: 0; }
 }
+/* 免费结论卡：标题一句，下面每行一天、整行能点，第一行字最大 */
+.app .pick-sum { display: flex; flex-direction: column; padding: 10px 14px; }
+.app .pick-sum > p { margin: 0; }
+.app .pick-sum-title { font: 600 var(--fs-md)/1.5 var(--sn); }
+.app .pick-sum-row { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .pick-sum-row > span { display: block; }
+.app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
+.app .alm-teaser .pick-sum-row .seal { margin-left: 4px; }
+.app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 700 var(--fs-xl)/1.35 var(--hd); }
+.app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.45; }
+.app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.55 var(--sn); }
+.app .pick-sum-foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0 12px; font-size: var(--fs-sm); }
+.app .pick-sum-foot > details[open] { flex-basis: 100%; }
+.app .pick-sum-foot p { margin: 0 0 8px; }
+.app .pick-sum-foot :is(summary, .pick-sum-next) { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); list-style: none; cursor: pointer; }
+.app .pick-sum-foot summary::-webkit-details-marker { display: none; }
+.app .alm-teaser.pick-sum > small { margin: 0; }

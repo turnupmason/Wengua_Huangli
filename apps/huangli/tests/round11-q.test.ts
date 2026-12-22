@@ -101,7 +101,7 @@ it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下�
   const { plainLine } = await import('../src/domain/plain');
   for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人宜缓，讲究的先问长辈');
   expect(plainLine('今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德（只说明）')).toBe('说新人宜缓的那条老讲究可以化解：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德');
-  expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ \.app \.pick-now-row > button \{ display: none/);
+  expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ .*\.app \.pick-now-row > button \{ display: none/);
   expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);
 });
 

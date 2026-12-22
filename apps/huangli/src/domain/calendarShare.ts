@@ -1,5 +1,5 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
-import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
@@ -182,6 +182,16 @@ export const sayYear = (t: string, date: string) => t
   .replace(/今年/g, `${shareYear(date)}年`);
 /** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
 export { yearSlow };
+/** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
+const step = (z: string, n: number) => ZHI[(ZHI.indexOf(z) + n) % 12];
+export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
+  return [
+    ...(c.bride ? [{ who: '新娘' as const, zhi: step('卯', 12 - ZHI.indexOf(c.bride)), book: '' }] : []),
+    ...(c.groom ? [{ who: '新郎' as const, zhi: step(c.groom, 5), book: '' }, { who: '新郎' as const, zhi: step(c.groom, 7), book: '《剋择讲义》' }] : []),
+  ];
+}
+/** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
+export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); return c && hunXiongYears(c).some((x) => x.zhi === ZHI[(y - 4) % 12]) ? yearSlow(y) : ''; };
 /** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
 export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;

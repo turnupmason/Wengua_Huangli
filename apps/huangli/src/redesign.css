@@ -471,7 +471,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 600; /* 五个分页标题同一粗细、同一字号（走查 2026-12-22） */ letter-spacing: 0.04em; }
 /* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来。日期、时刻用的是弹出的选择器、不弹键盘，选完焦点还留在框里——不算，否则底栏一直不回来 */
-.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar) { visibility: hidden; transition-delay: 0s; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
 @media (hover: hover) { .app .pro-problems button:hover { text-decoration-color: currentColor; } }
@@ -863,8 +863,8 @@ html.preview-open { overflow: hidden; }
 .app .alm-picked { flex-wrap: wrap; }
 .app .pick-brief > details > summary { padding-block: 10px; } /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
-.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
-.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) { padding-block: 0; }
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) + .leaf-hours { margin-top: 0; }
 
 /* 2026-12-14：常看「编辑」面板底部的「完成」跟着屏幕走（面板很长，往下翻时顶上那颗看不见）；手机上停在底部标签栏上方 */
 .app .today-hero:has(> .today-often-pick) { overflow: clip; } /* hidden 会让 sticky 失效；clip 一样裁边但不成滚动容器 */

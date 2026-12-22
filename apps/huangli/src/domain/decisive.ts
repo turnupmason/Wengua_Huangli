@@ -3,7 +3,7 @@
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
-import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
+import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
 import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
@@ -61,14 +61,15 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const good = [z.xz?.good[0] ? plainXz(z.xz.good[0], o.single, o.grave, o.owners) : '', ...p.good].find((x) => x && !/^排序参考/.test(x)) ?? '';
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
   const short = (x: string) => x.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好').replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
-  return softMonth([good && `好在${short(good)}`, no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
+  // r31-1、r40-7：推荐的日子不先说坏处——没有别的好处可说的，先说几部书说可以
+  return softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
 }
 
 /** 一天只说一条最要紧的（几天比一比用）。 */
 export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const lead = leadReason(j, o);
   const z = j.zonghe;
-  const named = j.ji.filter((x) => !x.includes('不在《')).map(plainYxj)[0];
+  const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0];
   if (lead) {
     const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
     // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里
@@ -78,7 +79,7 @@ export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
   }
   if (!z) return '';
   if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
-  // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条；同一个忌不说第二遍
+  // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条（月忌、杨公忌对这件事不算忌的不拿来说）；同一个忌不说第二遍
   return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], named].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
 }
 /**
