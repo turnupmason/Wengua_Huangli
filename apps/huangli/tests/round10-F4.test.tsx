@@ -34,6 +34,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
+afterAll(() => new Promise((r) => setTimeout(r, 1000))); // 出结果后滚动的定时器跑完再拆环境
+
 it('p05-2 合婚：两人都到能登记的年龄才列婚期；立春前算上一年', () => {
   expect(canMarryFrom('2006-10-05', '2007-03-01')).toBe('2028-10-05');
   expect(canMarryFrom('1998-09-09', '2008-02-03')).toBe('2028-02-03');
