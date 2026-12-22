@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { markToolTried } from '../src/domain/dianji';
-import { trialNote, dongScore } from '../src/ui/dianji/Tools';
+import { markToolTried, trialNote } from '../src/domain/dianji';
+import { dongScore } from '../src/ui/dianji/Tools';
 import { guiyueOf } from '../src/ui/dianji/tools/HehunTool';
 import { wrapRows } from '../src/ui/dianji/toolShare';
 import { donggongOf } from '../server/donggong';
@@ -23,7 +23,7 @@ const json = (f: string) => JSON.parse(readFileSync(path.join(DOCS, 'sources/dat
 
 describe('T4 免费推算刚算完', () => {
   it('刚算完：说「今天随便改」，不说已经用完；过了那天才说用完、下面是最后那次（D-0038 第 3 条改了说法）', () => {
-    for (const id of ['xiufang', 'menshui', 'hehun', 'suyao', 'zuoxiang']) {
+    for (const id of ['xiufang', 'menshui', 'hehun', 'anzao', 'zuoxiang']) {
       markToolTried(id);
       expect(trialNote(id, false)).toMatch(/^今天随便改/);
       expect(trialNote(id, true, true)).toMatch(/已用完，下面是最后那次的结果/);

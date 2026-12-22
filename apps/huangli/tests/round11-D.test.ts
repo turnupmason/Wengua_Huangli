@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { askScore, askToReview, markAsk, readAsks, writeAsks } from '../src/domain/asks';
 import { ASK_SAY, GONGS, askKindOf, lunarOf } from '../src/domain/xiaoliuren';
+import { TOOL_FREE, freeTag, markToolTried, toolLeft, toolTried } from '../src/domain/dianji';
+import { dreamMissed, dreamThemes, oldBooks, themeTitle } from '../src/domain/dreamPlain';
+import { dreamText } from '../src/domain/dream';
 import { crisisText, helpInDream, helpKind } from '../src/domain/qiuzhu';
 
 describe('人命、身体、人身安全的事不占（r28-1）', () => {
@@ -55,5 +58,41 @@ describe('昨天那一课准不准（r39-2，今日页用）', () => {
   it('早先记下的看病、轻生的不再列', () => {
     writeAsks([a('孩子发烧要不要去医院', '2026-12-21')]);
     expect(readAsks()).toEqual([]);
+  });
+});
+
+describe('解梦归类与直说（r30-2、p21-N8、r21-1、r21-8、r08-10）', () => {
+  it.each([
+    ['梦见找工作面试被刷下来', '落选'], ['梦见面试没过，HR说不要我', '落选'], ['投简历一直被拒', '被拒'], ['公司裁员，我被裁了', '被裁'], ['表白被拒绝了', '表白被拒'],
+    ['梦到掉发', '掉头发'], ['头发一直掉', '掉头发'], ['头发掉光了', '掉头发'], ['他把我推进水里，我头发全掉光了', '被推'], ['朋友推荐我一家餐厅', '朋友'],
+  ])('%s → %s', (q, w) => expect(themeTitle(dreamThemes(dreamText(q)))).toContain(w));
+  it('落选、被裁不拿老书的「见官」说好说坏', () => {
+    const q = '梦见找工作面试被刷下来';
+    expect(oldBooks(q, dreamThemes(q), [], [], {}).tone).toBe('');
+  });
+  it('没单独说法的几样说一声，平常话不报', () => {
+    expect(dreamMissed('奶奶给我包饺子', ['奶奶'])).toEqual(['饺子']);
+    expect(dreamMissed('老板当众骂我，PPT全是错别字', ['老板', '骂我'])).toEqual(['错别字']);
+    expect(dreamMissed('外婆去世了又活过来跟我说话', ['外婆', '去世', '活'])).toEqual([]);
+  });
+});
+
+describe('免费次数（D-0039）', () => {
+  it('解梦每天三个，同一个梦再点不另算；换三个就用完，第二天又有', () => {
+    localStorage.clear();
+    for (const q of ['蛇', '蛇', '鱼']) markToolTried('jiemeng', q);
+    expect(toolLeft('jiemeng')).toBe(1);
+    markToolTried('jiemeng', '牙');
+    expect(toolTried('jiemeng')).toBe(true);
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ jiemeng: '2020-01-01#3' }));
+    expect(toolLeft('jiemeng')).toBeNull(); // 没用过，三个都在
+  });
+  it('眼跳、宿曜当天随便改；每项都有标签，首页一句说全', () => {
+    localStorage.clear();
+    markToolTried('zhanyan', { sign: 'a' });
+    markToolTried('suyao', { d: 1 });
+    expect([toolTried('zhanyan'), toolTried('suyao')]).toEqual([false, false]);
+    expect(TOOL_FREE).toMatch(/解梦每天 3 个.*小六壬每天 1 次/);
+    for (const id of ['jiemeng', 'suyao', 'hehun', 'qiming']) expect(freeTag(id)).toMatch(/免费/);
   });
 });
