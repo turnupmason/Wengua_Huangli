@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { shareBase, previewShareText } from '../domain/calendarShare';
-import { AlmanacLock, useLeaf, useYiTier } from './common';
+import { AlmanacLock, useLeaf, type useYiTier } from './common';
 import { EVENT_LIST } from '../domain/almanacShared';
 import { ShareButtons } from './ShareButtons';
 import { tidy } from './tidy';
@@ -34,11 +34,10 @@ export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> })
 }
 
 // 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。
-export function CalendarBasis({ date, mine, ...status }: Status & { date: string; mine?: boolean }) {
+export function CalendarBasis({ date, mine, tiers: yiT, ...status }: Status & { date: string; mine?: boolean; tiers: ReturnType<typeof useYiTier> }) {
   const day = useLeaf(date);
   const leaf0 = day.data?.date === date ? day.data : null;
   // 第九轮 S5、修4：复制的宜忌和页面同一份——并进按我家合看的等级、标「按我家调过」（同 DayDetail 的 leafMine、previewMine），凶的不当宜
-  const yiT = useYiTier(date, () => undefined, 'all');
   const leaf = leaf0 && { ...leaf0, tiers: { ...leaf0.tiers, ...Object.fromEntries(leaf0.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })) } };
   const needsFamily = !!mine && !yiT.matched;
   const text = async () => previewShareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });

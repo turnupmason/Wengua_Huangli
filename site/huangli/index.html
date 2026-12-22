@@ -1053,22 +1053,48 @@ var FWL = [];
   function put(t, d, tier, n) {
     el('t').textContent = t; el('d').textContent = d; el('n').textContent = n;
     el('s').textContent = tier; el('s').className = 'ask-s' + (tier === '上吉' ? ' top' : '');
+    // 预告可能在全文排版之后才返回，只处理刚换掉的几行。
+    if (window.keepTail) window.keepTail(out);
   }
   // 从本月起问免费预告，取第一个有上吉、次吉的月份，最多看四个月
+  function limited() {
+    var net = navigator.connection;
+    return net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
+      net.rtt >= 500 || (net.downlink > 0 && net.downlink <= 2.5));
+  }
   function ask(e) {
+    var serial = limited();
     if (got[e]) return got[e];
     var now = new Date(), today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+    // 预告只在介绍页使用。给整次查询设上限，包含正文读取，避免慢响应一直占着入口。
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var one = function (i) {
       var m = new Date(now.getFullYear(), now.getMonth() + i, 1), key = m.getFullYear() + '-' + two(m.getMonth() + 1);
-      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today)
+      return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today, controller ? { signal: controller.signal } : {})
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); })
         .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '' } : null; });
     };
-    // 两个月一起问，省一半等的时间
-    var month = function (i) {
-      return Promise.all([one(i), one(i + 1)]).then(function (r) { return r[0] || r[1] || (i < 2 ? month(i + 2) : null); });
-    };
-    got[e] = month(0);
+    // 先看较早的月份。有结果即显示，不等待下一月，也不让预取失败抹掉有效日期。
+    function month(i) {
+      var first = one(i);
+      var next = serial ? null : one(i + 1).catch(function () { return false; });
+      return first.then(function (best) {
+        if (best) return best;
+        return (next || one(i + 1)).then(function (later) {
+          if (later === false) throw Error('teaser');
+          return later || (i < 2 ? month(i + 2) : null);
+        });
+      });
+    }
+    var timer;
+    var limit = new Promise(function (_, reject) {
+      timer = setTimeout(function () { reject(Error('timeout')); }, 4500);
+    });
+    function finish() {
+      clearTimeout(timer);
+      if (controller) controller.abort();
+    }
+    got[e] = Promise.race([month(0), limit]).finally(finish);
     got[e].catch(function () { delete got[e]; });
     return got[e];
   }
@@ -1092,8 +1118,10 @@ var FWL = [];
     draw();
     ask(a.dataset.e).then(function (b) { if (cur === a) draw(b); }, function () {
       if (cur !== a) return;
-      out.hidden = true; a.removeAttribute('aria-current');
-      if (go) location.href = a.href; // 查不到就直接去 App，不让人白点
+      if (go) { location.href = a.href; return; }
+      // 自动预告失败时保留卡片与入口，不使下方的按钮突然上移。
+      out.href = a.href;
+      put(a.textContent, '', '', out.getAttribute('data-l').split('|')[16]);
     });
   }
   links.forEach(function (a) {
@@ -1103,7 +1131,8 @@ var FWL = [];
     });
   });
   document.getElementById('zt').addEventListener('click', function () { if (cur && !out.hidden) pick(cur); });
-  if (/^http/.test(location.protocol)) pick(links[0]);
+  // 省流量及弱网只在用户选择后查预告，不与跨页入口争带宽。
+  if (/^http/.test(location.protocol) && !limited()) pick(links[0]);
 })();
 (function () {
   var group = document.querySelector('.sample-switch');
@@ -1252,11 +1281,11 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
-<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail = function () {
+<script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail = function (scope) {
   var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');
   // 先读样式再一起改 DOM。父子节点可能指向同一段文字，按原顺序只包一次。
   var changes = new Map();
-  document.querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function (el) {
+  (scope || document).querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function (el) {
     if (el.classList.contains('kt') || (el.textContent || '').trim().length < 6) return;
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, last;
     while ((node = walker.nextNode())) if (/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(node.data)) last = node;

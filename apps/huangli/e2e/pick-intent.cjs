@@ -6,7 +6,14 @@ if (!['localhost', '127.0.0.1'].includes(url.hostname)) throw Error('仅供本�
 async function check(engine, browser, mode) {
   const p = await browser.newPage({ viewport: { width: 1280, height: 780 }, locale: 'zh-CN', serviceWorkers: 'block' });
   const errors = [], paths = [];
-  p.on('request', r => paths.push(new URL(r.url()).pathname));
+  const previews = [];
+  p.on('request', r => {
+    const u = new URL(r.url());
+    // 新版介绍页有自己的搬家预告，只有这个公共请求可在用户进入应用前发生。
+    if (u.origin === url.origin && u.pathname === '/huangli/app/api/almanac/teaser' && u.searchParams.get('e') === 'banjia') {
+      previews.push(u.href);
+    } else paths.push(u.pathname);
+  });
   p.on('pageerror', e => errors.push(e.message));
   await p.addInitScript(mode => {
     Object.defineProperty(navigator, 'connection', { value: { effectiveType: mode === 'slow' ? '3g' : '4g', saveData: mode === 'save' } });
@@ -31,6 +38,8 @@ async function check(engine, browser, mode) {
   const expected = (prefetch || preload) && ['keyboard', 'mouse'].includes(mode) ? 5 : 0;
   assert.equal(files().length, expected, engine + mode);
   assert.equal(new Set(files()).size, expected);
+  assert(previews.length <= 4 && new Set(previews).size === previews.length);
+  if (['save', 'slow'].includes(mode)) assert.equal(previews.length, 0);
   assert(!paths.some(x => /\/(api|daily)\/|DayDetail-|lunarManyue-/.test(x)));
   if (['keyboard', 'mouse'].includes(mode)) {
     await p.mouse.move(1, 1);
