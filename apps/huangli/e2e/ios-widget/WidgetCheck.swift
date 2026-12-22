@@ -26,6 +26,7 @@ final class WidgetCheck: XCTestCase {
         XCTAssertTrue(moon.waitForExistence(timeout: 60), "提醒页没出来")
         sleep(8) // 慢机器上开关已经读得到、画面还停在加载页（2026-12-22 截图），这时点下去没有反应
         shot("1-提醒页")
+        for _ in 0..<4 where moon.frame.maxY > app.frame.height * 0.8 { app.swipeUp(); sleep(1) } // 开关在底栏后面时会点到「推算」（2026-12-22 录像）
         moon.tap()
         // 系统的允许框
         let allow = home.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "允许"])).firstMatch
