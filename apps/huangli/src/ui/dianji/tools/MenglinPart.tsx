@@ -10,6 +10,8 @@ import { mlJian, mlPlainCut, zhunVerdict, type MenglinCheck, type MenglinEntry, 
 
 /** 推算 C1：白话里的校勘话去掉后，原文行注一句（原文字不改）。 */
 const CUT_NOTE = '；原文有缺字、存疑字，白话里从略';
+/** 原话在后面补（useMenglin.ts）。 */
+const WAIT = '正在取书里的原话…';
 /** 书上的判语说成白话（第十轮 p10-1：「贞吉　否凶」看不懂；凶的不标红）。 */
 const JX_SAY = { 吉: '老书说吉', 凶: '老书说凶', 平: '平常', 看情形: '看情形' } as const;
 /**
@@ -17,6 +19,7 @@ const JX_SAY = { 吉: '老书说吉', 凶: '老书说凶', 平: '平常', 看情
  * q：摆在外面的那几条，题目用用户的话（「锅」，不用「釜甑」），只露头一两句白话。
  */
 export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
+  const wait = !e.at; // 原文那一份还没到
   const bh = mlPlainCut(e.bh);
   const soft = q ? mlSoft(e) : '';
   const word = q ? mlWord(e, q) : '';
@@ -24,9 +27,10 @@ export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
   return (
     <li>
       <b>{tidy(word ? `梦见${word}` : mlJian(e.t))}</b> <Tag tone={e.jx === '吉' ? 'ji' : 'ping'}>{JX_SAY[e.jx]}</Tag>
-      <p>{tidy(soft || bh.text)}</p>
+      <p>{tidy(soft || (wait ? WAIT : bh.text))}</p>
       <details className="dj-about">
         <summary>{soft && soft !== bh.text ? '看全文和原文' : '看原文'}</summary>
+        {wait ? <p>{WAIT}</p> : <>
         {soft && soft !== bh.text && <p>{tidy(bh.text)}</p>}
         <blockquote className="dj-yuan">
           {yuan.map((s, i) => <p key={i}>{tidy(s)}</p>)}
@@ -42,6 +46,7 @@ export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
             </div>
           );
         })}
+        </>}
       </details>
     </li>
   );
@@ -91,7 +96,7 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
           return (
             <li key={z.id}>
               <b>{tidy(mlJian(z.t))}</b>{z.ch && !z.ch.includes('□') && <small className="dj-by">{tidy(` ${z.ch}`)}</small>}{/* 书上朝代小注残了一字的（「北□」）不显示，免得像乱码 */}
-              <p>{tidy(zb.text)}</p>
+              <p>{tidy(z.at ? zb.text : WAIT)}</p>
               <blockquote className="dj-yuan"><p>{tidy(z.y)}</p>{zb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</blockquote>
             </li>
           );

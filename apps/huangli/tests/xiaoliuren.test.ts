@@ -22,10 +22,11 @@ describe('小六壬', () => {
     expect(GONGS.find((g) => g.name === '空亡')).toMatchObject({ shu: '一、五、七', shuAlt: '三、六、九' });
     expect(GONGS.filter((g) => g.shuAlt)).toHaveLength(1);
   });
-  it('公历换农历：2026-04-21 是三月初五，8 点是辰时；23 点起算第二天的子时（第十一轮 r25-1：和今日页同一说法）', () => {
+  it('公历换农历：2026-04-21 是三月初五，8 点是辰时；23 点到 0 点仍算当天的子时（《鳌头通书》「半夜子时，上四刻属本日」），过了 0 点算第二天', () => {
     expect(lunarOf('2026-04-21', '08:00')).toEqual({ month: 3, leap: false, day: 5, zhi: '辰' });
     expect(xiaoliuren(3, 5, lunarOf('2026-04-21', '08:00').zhi).gong.name).toBe('小吉');
-    expect(lunarOf('2026-04-21', '23:30')).toMatchObject({ day: 6, zhi: '子' });
+    expect(lunarOf('2026-04-21', '23:30')).toMatchObject({ day: 5, zhi: '子' });
+    expect(lunarOf('2026-04-22', '00:10')).toMatchObject({ day: 6, zhi: '子' });
     expect(lunarOf('2025-07-30', '12:00')).toMatchObject({ month: 6, leap: true }); // 2025 闰六月
   });
   it('不对的输入报错；页面文字不漏占位符', () => {
