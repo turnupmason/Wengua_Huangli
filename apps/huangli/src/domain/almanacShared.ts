@@ -423,6 +423,8 @@ export interface AlmanacLeafData {
   eclipse?: string;
   /** 第八轮三 today#6：理发、洗澡、看病这天合看是凶时，书上点了名的凶日（《协纪》卷十忌这件事的神煞、臞仙的凶日名），总评说「逢××」；只是说明，不改等级。 */
   smallWhy?: Partial<Record<EventId, string[]>>;
+  /** 第十一轮：《协纪》月表这天宜的日常小事（原词：扫舍宇、沐浴……），没有大事可办的日子拿来说能做什么（dayTip.ts）；不改等级、不进宜忌栏。 */
+  xiao?: string[];
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
@@ -667,6 +669,9 @@ export function sujiAltOf<T extends Pick<AlmanacJudgedData, 'date' | 'cautions' 
 }
 export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 /** 这件事的时段里没有能用的时辰（1.27.0，D-0023 第 2 点；1.26.0 只看交节当天）：最多「平」，不进最吉、本月最好、最近能用。 */
+/** 第十一轮 r02-5：剪头发、洗澡这类小事，不好的日子只写「不宜」，不写「凶」「大凶」吓人（等级照旧，「为什么」里照列）。 */
+export const SMALL_SOFT = new Set<string>(['titou', 'titai', 'muyu', 'caiyi']);
+export const tierWord = (tier: string, ev?: string) => (/凶/.test(tier) && SMALL_SOFT.has(ev ?? '') ? '不宜' : tier);
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
 /**
  * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。
@@ -804,12 +809,12 @@ export const yankeFestSay = (fest: string) => `这天是${fest}：按节令一�
 export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number): string {
   if (event === 'jizao' && lunarMonth === 12 && (lunarDay === 23 || lunarDay === 24)) return lunarDay === 23 ? '北方小年' : '南方小年';
   if (event === 'kaiye' && lunarMonth === 1 && lunarDay >= 4 && lunarDay <= 8) return `正月初${'四五六七八'[lunarDay - 4]}`;
+  // 第十一轮 r18-2：初二、十六做牙（二月初二头牙、腊月十六尾牙），日子也是定的
+  if (event === 'jisi' && (lunarDay === 2 || lunarDay === 16)) return lunarMonth === 12 && lunarDay === 16 ? '尾牙' : lunarMonth === 2 && lunarDay === 2 ? '头牙' : `做牙的日子（农历${lunarDay === 2 ? '初二' : '十六'}）`;
   return '';
 }
 export const folkFixedSay = (event: EventId, day: string) =>
-  event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
-/** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时第一句先说照常去，等级放后一行（不改等级）。 */
-export const KAOSHI_LEAD = '考试、面试的日子是定的，照常去考，下面帮你挑时辰';
+  event === 'jisi' ? `这天是${day}：按节令做牙、拜土地公（闽台、广东商家的习俗）的，日子是定的，照常拜，下面帮你挑时辰` : event === 'jizao' ? `这天是${day}：按节令祭灶、送灶君的，日子是定的，照常办，下面帮你挑时辰` : `这天是${day}：按节令开市（民间正月初四到初八开工开市，各地不一）的，日子是定的，照常开门，下面帮你挑时辰`;
 /**
  * D-0029（创始人 2026-12-15）：家庭版详情里「只提醒、不改等级」的一句收进「还有 N 条旧俗讲究 ›」折叠；改了等级的理由照常直接显示；
  * 师傅日课单、核对单照样全列。按文字认：写了只提醒／只附注／只说明／不另加分，又没说降等、不能用的。

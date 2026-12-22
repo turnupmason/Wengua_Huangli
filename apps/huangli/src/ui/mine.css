@@ -1,0 +1,34 @@
+/* 「我的」（#/wode）。卡片用 remind.css，日子一行用 next.css。 */
+.app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.mine-acct small, .mine-page :is(.home-rows, .mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
+.mine-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.app .mine-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.mine-page .keep-line { display: flex; align-items: center; gap: 4px; min-height: 44px; border-top: 1px solid var(--rule); padding-top: 4px; }
+.mine-recap { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
+.app .mine-list a { display: grid; align-content: center; min-height: 56px; padding: 8px 0; text-decoration: none; overflow-wrap: anywhere; }
+.app .mine-list small { font-weight: 400; }
+.mine-list li + li { border-top: 1px solid var(--rule); }
+.mine-ts { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-months { display: grid; gap: 14px; }
+.mine-year h3 { margin: 0 0 2px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
+.mine-year ul { margin: 0; padding: 0; list-style: none; }
+.mine-year li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 10px; padding: 4px 0; border-top: 1px solid var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-year li > a { display: flex; align-items: flex-start; min-height: 44px; box-sizing: border-box; padding-top: 6px; white-space: nowrap; font-weight: 400; }
+.mine-year li > span { display: grid; padding: 6px 0; overflow-wrap: anywhere; }
+.mine-year li.is-fest b { font-weight: 400; }
+.mine-year li.is-sang :is(a, b) { color: var(--mo); }
+.mine-year .home-acts { margin-top: 6px; }
+.mine-rest { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo-2); }
+.mine-rest dt { white-space: nowrap; color: var(--mo-3); }
+.mine-rest dd { margin: 0; overflow-wrap: anywhere; }
+@media print {
+  .mine-page > :not(.mine-year) { display: none; }
+  .app .remind-page.mine-page { max-width: none; padding: 0; }
+  .mine-year { border: 0; padding: 0; }
+  .mine-months { display: block; columns: 2; column-gap: 10mm; }
+  .mine-months > section { break-inside: avoid; margin-bottom: 4mm; }
+  .mine-year li > a { min-height: 0; color: #000; text-decoration: none; }
+  .mine-page .mine-year :is(li, small, p) { color: #000; }
+}

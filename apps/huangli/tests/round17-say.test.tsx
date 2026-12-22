@@ -51,7 +51,6 @@ describe('第 11 条：出行页顶「能改期的挑个好日子；日子定了
     expect(p).toMatch(/: CHUXING_LEAD \/\* D-0024 第 11 点；D-0035 F45/); // D-0035 F45：签约也照出行说
     expect(p).toContain("'看病听医院安排，不必择时。'");
     expect(p).toContain("'这天不算好日子；签约的日子定了就照常去，挑下面的好时辰。'");
-    expect(p).toContain("'这天不算好日子；出门能改期的挑个好日子，日子定了的，挑下面的好时辰。'");
     expect(p).not.toMatch(/出门'\}的日子定了就照常去/);
   });
 });

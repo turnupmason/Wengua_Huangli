@@ -5,7 +5,7 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
-import { isCrisis } from '../domain/qiuzhu';
+import { helpKind } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -13,10 +13,10 @@ import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften,
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
-import { YANKE_FEST, folkFixedOf } from '../domain/almanacShared';
+import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
-import { RANK_RULE, bestCaution, bestWhy, jumpName, worstWhy, type rankMonth } from '../domain/rank';
+import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
 import { bjLocal, guiyueDay, jieLocalDay, noHourDay, ymd } from '../domain/almanacShared';
@@ -226,12 +226,14 @@ export const CHUXING_LEAD = '能改期的挑个好日子；日子定了的，挑
 export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
-export const tierSay = (t: string, ev?: EventId | 'all') => (ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
+export const tierSay = (t: string, ev?: EventId | 'all') => (tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
 export const NO_HOUR_SAY = '但这件事的时段里没有能用的时辰，要白天办的另挑一天';
+/** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
+export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[] }, ev?: EventId | 'all') =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? NO_HOUR_SAY : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string }, ev?: EventId | 'all') =>
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? NO_HOUR_SAY : ev && !/凶/.test(tierOf(j)) && onlyHours(j, ev) ? goodSay(tierOf(j), onlyHours(j, ev), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -244,10 +246,11 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
   if (!jd && f && event === 'yanke' && YANKE_FEST.has(f.festival)) return f.festival;
   // D-0037 Q7 B：小年祭灶、正月初四到初八开市（免费按撕页的农历认，同 server folkNotes）
   if (!jd && f && (event === 'jizao' || event === 'kaiye')) return f.lunarLabel === '腊月廿三' || f.lunarLabel === '腊月廿四' ? folkFixedOf(event, 12, f.lunarLabel.endsWith('三') ? 23 : 24) : /^正月初[四五六七八]$/.test(f.lunarLabel) ? folkFixedOf(event, 1, 4 + '四五六七八'.indexOf(f.lunarLabel.slice(-1))) : '';
+  if (!jd && event === 'libei') return f?.jieqi === '清明' ? '清明' : '';
   if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
   const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
   if (event === 'qifu') return day;
-  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day;
+  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day || (event === 'jisi' && /初二$|十六$/.test(f.lunarLabel) ? folkFixedOf('jisi', f.lunarLabel.startsWith('腊月') ? 12 : f.lunarLabel.startsWith('二月') ? 2 : 0, f.lunarLabel.endsWith('初二') ? 2 : 16) : '');
 }
 
 /**
@@ -281,7 +284,7 @@ const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.defaul
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -309,35 +312,45 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
     return () => { live = false; window.removeEventListener('online', tryLoad); };
   }, [searching, dictionary, attempt]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
-  if (collapsed) return null;
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
-  const crisis = searching && isCrisis(q);
+  const kind = searching ? helpKind(q) : null;
+  const crisis = kind === 'life' || kind === 'harm'; // 看病、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
+  const none = found?.none ?? '';
+  useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  if (collapsed) return null;
   return (
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => {
+            // 第十一轮 r29-9：回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found) return;
+            e.preventDefault();
+            if (found.hits.length && !found.none) choose(found.hits[0].id);
+            else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
+          }} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {crisis ? <CrisisHelp kind={kind!} /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
-          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
+          <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{found.none} <button type="button" className="dj-inline" onClick={() => {
             setQ('');
             requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
           }}>查看全部事项</button></p>}
-          {found.meet && <Suspense fallback={null}><MeetHours /></Suspense> /* 第十轮复测 p05-5 */}
+          {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {[found.link, ...(found.more ?? [])].map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
             {found.hits.map((h) => (
-              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => { onPick(h.id, q); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(h.id)))); }}>
-                {h.label}
+              <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
+                {found.hits.length === 1 && !marked ? <>{tidy(`看${found.hits[0].label}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : h.label}
               </button>
             ))}
           </p>
@@ -713,6 +726,7 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}{kind === 'best' && rank.byDate && <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em>}</b>
+            {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${onlyHours(d)}。`)}</span>}
             <span>{tidy(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
             {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([`${scope}办`, <span key="l" className="alm-nw">{squeeze(`「${label}」`)}</span>, near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。'])}</span>}
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}

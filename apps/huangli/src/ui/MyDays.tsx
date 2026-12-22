@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { noHourDay, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { leadWhy } from '../domain/rank';
+import { AddToCalendar } from './AddToCalendar';
 import { useRemote, WEEK } from './common';
 import { DateBox } from './DateBox';
 import { ShareButtons } from './ShareButtons';
@@ -21,7 +22,7 @@ type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: strin
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
-export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, judge, addRange, min, max, hour, opts, doWhat, note, banquet, retryText, out, hint, share }: { /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
+export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, judge, addRange, min, max, hour, opts, doWhat, note, banquet, retryText, out, hint, share, ics }: { /** 每一天自己的「加到日历」（第十一轮 r37-5：上面那颗加的是正看着的那天，容易加错） */ ics: (j: AlmanacJudgedData, /** 只取了前几天的时辰 */ b?: AlmanacBasisAnswer) => Parameters<typeof AddToCalendar>[0]; /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
   days: string[]; on: boolean; setOn: (v: boolean) => void; clear: () => void; remove: (d: string) => void; pick: (d: string) => void;
   loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; /** 这几天的等级，按月一次取回 */ judge: (ds: string[]) => Promise<AlmanacJudgedData[]>; /** 从哪天到哪天整段圈上 */ addRange: (a: string, b: string) => void; min: string; max: string; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
 }) {
@@ -75,7 +76,7 @@ export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, ju
                       <small>{tidy(dayReason(j, opts), 6)}</small>
                     </span>
                   </button>
-                  <button type="button" className="dj-inline" aria-label={`去掉${cn(j.date)}`} onClick={() => remove(j.date)}>去掉</button>
+                  <span className="pick-mine-acts"><AddToCalendar {...ics(j, at.get(j.date))} label="加到日历" /><button type="button" className="dj-inline" aria-label={`去掉${cn(j.date)}`} onClick={() => remove(j.date)}>去掉</button></span>
                 </li>
               );
             })}
@@ -104,9 +105,9 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
   return (
     <div className="pick-which">
       <label>{ask}<DateBox value={value} min={min} max={max} onChange={(e) => { const v = e.target.value; if (v >= min && v <= max) go(v); }} />{!value && <small>{tidy('点框选日期，也可以直接点月历')}</small>}</label>
-      {show && found && <p>{tidy(found.kind === 'none' ? `${cn(show.date)}前后三天${office ? '的工作日里' : ''}没有更好的，照常${act === '签约' ? '签' : '去'}${at}。`
+      {show && found && <p>{tidy(found.kind === 'none' ? `${cn(show.date)}前后三天${office ? '的工作日里' : ''}${/凶/.test(tierOf(show)) ? '也没有好日子，不用改，照常' /* r08-3：不指去另一个凶日 */ : '没有更好的，照常'}${act === '签约' ? '签' : '去'}${at}。`
         : [found.kind === 'week' ? (/凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对轻一点的是' : '往后 7 天里相对好的是')
-          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常${act === '签约' ? '签' : '去'}就行；能挪的，` : `日子定了的照常${act === '签约' ? '签' : '去'}；能挪一两天的，${cn(picked!.date)}前后${/凶/.test(tierOf(show)) ? '相对轻一点' : '更好'}的是`, btn, found.kind === 'ahead' ? '在同级里排前一点' : '', `${at}。`])}</p>}
+          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常${act === '签约' ? '签' : '去'}就行；能挪的，` : `日子定了的照常${act === '签约' ? '签' : '去'}；能挪一两天的，${cn(picked!.date)}前后更好的是`, btn, found.kind === 'ahead' ? '在同级里排前一点' : '', `${at}。`])}</p>}
       {free && value && !show && <p>{tidy(`${cn(value)}（${wk(value)}）：${free}`)}</p>}
       {extra}
     </div>

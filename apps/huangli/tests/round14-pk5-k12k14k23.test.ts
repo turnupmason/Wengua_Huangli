@@ -137,7 +137,7 @@ describe('K23 分享图印章只按等级', () => {
       const { seal, img } = imgText(o);
       const late = lateHead(o.judged.cautions);
       const t = tierOf(o.judged);
-      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: `等级：${t}` });
+      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: t === '上吉' ? '很好，可以办（上吉）' : '可以办（次吉）' }); // 第十一轮 r38-6：先说白话
       expect(seal.text).not.toBe('留意');
       if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3:40|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
     });
@@ -185,8 +185,8 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
-    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'");
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
+    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底
+    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl || goAnyway(event) ? '' : 'is-ji'");
   });
 });
 

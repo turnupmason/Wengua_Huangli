@@ -34,6 +34,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   add(t.spring?.after, '年后最好的一天');
   if (good(near) && near!.date !== lead?.date) add(near, o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`);
   if (!o.office && !rows.slice(0, 3).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
+  if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');
   if (!rows.length) add(t.least, '这个月相对好一点的');
   return rows;
 }

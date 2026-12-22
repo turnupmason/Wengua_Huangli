@@ -264,7 +264,7 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   try {
-    await waitFor(() => expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toMatch(/^(上吉|次吉|平|凶|大凶)$/), { timeout: WAIT });
+    await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent).toMatch(/上吉|次吉|平|凶/ /* D-0039：出行的凶日第一句是「照常走」，等级在第二行 */), { timeout: WAIT });
     expect(hold).toHaveBeenCalledWith(expect.stringMatching(new RegExp('/' + panel + '$')));
     await new Promise((resolve) => setTimeout(resolve, 350));
     expect(scroll).not.toHaveBeenCalled();
@@ -291,12 +291,12 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
 });
 
 // 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
-it('落在不宜的那天：总评下面接本月能办的一天，点了就过去', async () => {
+it('落在不宜的那天：总评下面接往后最近的好日子，点了就过去', async () => {
   const { node, current } = setup('banjia', '2026-12-23');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑的一天：12月24日（周四） ›'), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('最近的好日子：2027年1月23日（周六） ›'), { timeout: WAIT }); // 第十一轮：本月只有「平」的，会员也指到免费结论卡第一行那天
   fireEvent.click(node('.leaf-wayout button')!);
-  await waitFor(() => expect(current()).toBe('2026-12-24'));
-  await waitFor(() => expect(node('.leaf-wayout')).toBeNull()); // 能办的那天不再出这一行
+  await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')).toBeNull(), { timeout: WAIT }); // 能办的那天不再出这一行
 });
 it('免费用户落在不宜的那天，本月没有好日子的指到预告里最近那一天（和预告同一天）', async () => {
   const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');

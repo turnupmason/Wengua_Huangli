@@ -9,6 +9,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
+import { keptParts } from './services/stays';
 import './redesign.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
@@ -26,6 +27,8 @@ if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView((
 });
 startAccounts(import.meta.env.MODE === 'site');
 if (hasNativeBridge()) afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
+// 打开过「存到账号」的才下载、才联网（D-0041）
+if (keptParts().length) afterFirstView(() => void import('./services/keepSync').then((m) => m.startKeep(), () => {}));
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
 const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符
@@ -75,8 +78,17 @@ function bootStyleReady() {
   const link = document.querySelector<HTMLLinkElement>('link[data-boot-css]');
   if (!link || link.dataset.ready) return true;
   return new Promise<boolean>(resolve => {
+    // 个别浏览器或扩展可能吞掉 link 的 load。文档加载完成后用实际规则确认，
+    // 不能仅凭出现了 link 就挂载未排版的界面。
+    const check = () => {
+      try {
+        if (!link.disabled && link.sheet?.cssRules.length) resolve(true);
+      } catch { /* 跨域样式仍以自身的 load / error 为准 */ }
+    };
     link.addEventListener('load', () => resolve(true), { once: true });
     link.addEventListener('error', () => resolve(false), { once: true });
+    if (document.readyState === 'complete') check();
+    else window.addEventListener('load', check, { once: true });
   });
 }
 

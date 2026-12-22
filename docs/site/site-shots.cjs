@@ -12,7 +12,8 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const scrollTo_ = (sel, gap) => (p) => p.evaluate(([s, g]) => { const e = document.querySelector(s); if (!e) throw Error('没有 ' + s); scrollTo(0, e.getBoundingClientRect().top + scrollY - g); }, [sel, gap]);
 // 名、地址、此刻、时区、视口高、准备、截取范围（没有就拍整个视口）
 const SHOTS = [
-  ['hero', '/#/today', '2027-04-17T06:30:00+08:00', 'Asia/Shanghai', 800],
+  // 提前几天看 4 月 17 日：图上写日期，不写「今天」（公司首页也用这张，r05-9、r35-4）
+  ['hero', '/#/today?d=2027-04-17', '2027-04-12T06:30:00+08:00', 'Asia/Shanghai', 800],
   ['la', '/#/today', '2027-04-17T13:30:00-07:00', 'America/Los_Angeles', 1000, async (p) => {
     await p.evaluate(() => document.querySelectorAll('.app-tabs, .app-top, header').forEach((e) => (e.style.visibility = 'hidden')));
     await scrollTo_('.today-hours', 0)(p);
@@ -32,8 +33,30 @@ const SHOTS = [
 const PRO = [{ id: 'site', type: 'zhuangxiu', createdAt: '2026-12-22T00:00:00.000Z', office: '', master: '', client: '', home: true, couple: null, print: { client: true, couple: false }, from: '2027-02', months: 3, finals: [],
   items: ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'],
   choices: { dongtu: { date: '2027-02-17', hour: '午时' }, anmen: { date: '2027-03-06', hour: '巳时' }, anzao: { date: '2027-04-02', hour: '辰时' }, banjia: { date: '2027-04-17', hour: '未时' }, anchuang: { date: '2027-04-17', hour: '未时' } } }];
+// 「能做成图发朋友」三张（第十一轮 r25-9、r38-9）：就是 App 里点「分享图片」出来的那张，原样取；图是纸色，深浅色同一张。
+// 图上的二维码跟着网址走：按正式网址打开、内容仍从开发服务器取，码才扫得开（不连外网）
+const CARDS = [
+  ['card-xiaoliuren', '/#/tuisuan/xiaoliuren', async (p) => { await p.getByPlaceholder(/能不能[过過]/).fill('钥匙丢哪了'); await p.getByRole('button', { name: /起一[课課]/ }).click(); }],
+  ['card-jiemeng', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), async (p) => { await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); }],
+  ['card-today', '/#/today', async () => {}],
+];
 (async () => {
   const b = await chromium.launch();
+  for (const zt of ['jian', 'fan']) for (const [name, url, prep] of CARDS) {
+    if (ONLY && !ONLY.includes(name)) continue;
+    const c = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
+    await c.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch { /* 私密窗口 */ } }, zt);
+    const p = await c.newPage();
+    await p.route('https://wengualabs.com/**', async (r) => { const u = new URL(r.request().url()); await r.fulfill({ response: await r.fetch({ url: B + u.pathname.replace(/^\/huangli\/app/, '') + u.search }) }); });
+    await p.clock.setFixedTime(new Date('2027-04-17T15:30:00+08:00'));
+    await p.goto('https://wengualabs.com/huangli/app' + url); await p.waitForTimeout(4000); await prep(p); await p.waitForTimeout(1500);
+    await p.getByRole('button', { name: /^分享[图圖]片/ }).first().click();
+    await p.waitForSelector('img[src^="blob:"]', { timeout: 20000 });
+    const png = await p.evaluate(async () => { const r = await fetch(document.querySelector('img[src^="blob:"]').src).then((x) => x.arrayBuffer()); let s = ''; new Uint8Array(r).forEach((x) => { s += String.fromCharCode(x); }); return btoa(s); });
+    require('fs').writeFileSync(`${OUT}${name}${zt === 'fan' ? '-fan' : ''}.png`, Buffer.from(png, 'base64'));
+    console.log(name, zt);
+    await c.close();
+  }
   for (const zt of ['jian', 'fan']) for (const scheme of ['light', 'dark']) for (const [name, url, now, tz, h, prep, box] of SHOTS) {
     if ((ONLY && !ONLY.includes(name)) || (name === 'today' && (zt === 'fan' || scheme === 'dark'))) continue;
     const c = await b.newContext({ viewport: { width: 390, height: h }, deviceScaleFactor: 2, colorScheme: scheme, locale: 'zh-CN', timezoneId: tz });

@@ -90,7 +90,7 @@ describe('按事看吉日专题页', () => {
   it('站点地图一页不少', () => {
     const xml = zeriSitemap();
     // 目录＋每件事＋六件事各 13 个月＋应季两页＋更新记录（第十一轮 W-6、W-2）
-    expect((xml.match(/<loc>/g) ?? []).length).toBe(1 + shown.length + 6 * 13 + 2 + 1);
+    expect((xml.match(/<loc>/g) ?? []).length).toBe(1 + shown.length + 7 * 13 + 2 + 1); // 第十一轮 r15-11：按月看加了「领证」
     expect(xml).not.toContain('jiaoniu');
   });
 });

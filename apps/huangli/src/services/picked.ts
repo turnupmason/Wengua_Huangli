@@ -123,10 +123,10 @@ const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; }
 const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
- * by：选日子页上现选的新人、为谁办。取的是 POST /api/almanac/often 带 why 的那一条，和今日页、选日子同一个判定。
+ * 取的是 POST /api/almanac/often 带 why 的那一条，和今日页、选日子同一个判定。
  */
-export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow(), by: Pick<ReturnType<typeof pickDefaults>, 'couple' | 'zhu'> = pickDefaults(event, jia, nowClock().day)): Promise<string> {
-  const { couple, zhu } = by;
+export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow()): Promise<string> {
+  const { couple, zhu } = pickDefaults(event, jia, nowClock().day);
   if (event === 'jiaqu' && !couple) return '';
   const j = await fetchWhy(date, { e: event, couple, zhu });
   return j ? softSay(dayReason(j, { single: jia.single, owners: xzOwners(zhu, jia.single) })) : '';

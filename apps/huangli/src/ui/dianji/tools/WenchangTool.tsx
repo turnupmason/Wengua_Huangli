@@ -94,12 +94,19 @@ export default function WenchangTool() {
     const z = mainZhi(r).zhi;
     // 第十轮 p22-5：文昌日正好冲考生的属相（如属虎的逢申日），和「本命与流年」里要小心的日子是同一天，一个也不列
     if (CHONG(gz[1]) === z) setGood({ days: [], hour: false });
-    else { const key = JSON.stringify(form); latest.current = key; if (small(form.birth) && !form.exam) return; okDays(nextZhiDays(z, now.date, 8), z).then(async (x) => {
+    else if (!(small(form.birth) && !form.exam)) look(z);
+  };
+  /** 对照黄历；没取到的，在「挑日子」那行能重试。 */
+  const look = (z: string) => {
+    const key = JSON.stringify(form);
+    latest.current = key;
+    setGood(undefined);
+    void okDays(nextZhiDays(z, now.date, 8), z).then(async (x) => {
       if (latest.current === key) setGood(x);
       if (!x?.days.length || x.days.some((d) => d.use !== '入学拜师')) return;
       const exam = await examDay(nextZhiDays(z, now.date, 28).slice(8));
       if (latest.current === key) setGood({ ...x, exam });
-    }); }
+    });
   };
   useReplay(run);
   const who = ran?.who || '学生';
@@ -146,7 +153,7 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${baby ? '孩子还小，先知道以后书桌放哪边就好，不用挑日子。' : ''}`)}
                 rows={[
-                  ...(baby ? [] : [['挑日子', good === undefined ? <>正在对照黄历……</> : !days.length ? <>{good ? '这三个月没有合适的' : '连上网再看'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，不用特意挑；报到、上课照通知的时间去` : good ? '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去' : '要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{days.map((x) => <span key={x.date} className="cx-nw" style={{ display: 'block' }}>{`${md(x.date, year)}${x.use ? `（宜${x.use}）` : ''}`}</span>)}<small>{tidy(`文昌日 12 天一次；黄历说考试、入学都不宜的已经去掉${good?.exam ? `。上面的日子都不宜约考试、面试；要约的，最近一个合适的文昌日是${md(good.exam, year)}` : good?.exam === '' ? '。往后近一年的文昌日都不宜约考试、面试，要约的到「选日子」挑' : ''}`)}</small></>] as [string, ReactNode]]),
+                  ...(baby ? [] : [['挑日子', good === undefined ? <>正在对照黄历……</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => look(m.zhi)}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : !days.length ? <>这三个月没有合适的<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，不用特意挑；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></> : <>{days.map((x) => <span key={x.date} className="cx-nw" style={{ display: 'block' }}>{`${md(x.date, year)}${x.use ? `（宜${x.use}）` : ''}`}</span>)}<small>{tidy(`文昌日 12 天一次；黄历说考试、入学都不宜的已经去掉${good?.exam ? `。上面的日子都不宜约考试、面试；要约的，最近一个合适的文昌日是${md(good.exam, year)}` : good?.exam === '' ? '。往后近一年的文昌日都不宜约考试、面试，要约的到「选日子」挑' : ''}`)}</small></>] as [string, ReactNode]]),
                   // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
                   ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
                   ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/today?d=${exam.date}` /* 第十一轮 r06-3：今日页的时辰盘免费就看得到 */}>看那天的时辰</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),

@@ -52,7 +52,7 @@ describe('F-30、F-32、F-33 用词', () => {
 describe('A-12 最吉卡「要留意」', () => {
   it('只有一部书说不宜时写出是哪部、为什么', () => {
     const d = { date: '2026-12-26', level: '忌', reasons: [], cautions: [], ji: ['九星值禾刀：凶'], zonghe: { tier: '平', key: [], yes: ['协纪辨方书', '鳌头通书', '董公'], no: ['玉匣记'], dengdi: null, why: ['平'] } } as unknown as AlmanacJudgedData;
-    expect(bestCaution(d)).toBe('只有《玉匣记》说不宜：这天有凶星「禾刀」');
+    expect(bestCaution(d)).toBe('只有《玉匣记》说不宜：这天有凶星「禾刀」；另 3 部说可以，合起来可以考虑'); // 第十一轮 r01-7：好日子也说合起来怎么看
   });
   it('都说可以、也没降等时不写', () => {
     const d = { date: '2026-12-26', level: '上吉', reasons: [], cautions: [], ji: [], zonghe: { tier: '上吉', key: [], yes: ['玉匣记', '协纪辨方书', '鳌头通书'], no: [], dengdi: null, why: ['上吉', '黄道'] } } as unknown as AlmanacJudgedData;
@@ -76,8 +76,9 @@ describe('F-01 搜索与别名', () => {
   // D-0023 第 23 点取代：表白、约会仍不硬对古书条目，改给「今天宜不宜出门见人」与「出行」两个出口
   it('表白、约会不硬对古书条目，给今日与出行两个出口', () => {
     const r = searchEvents('表白');
-    expect(r.hits.map((h) => h.id)).toEqual(['chuxing']);
-    expect(r.hits[0].note).toMatch(/古书里没有「表白」的专条/);
+    // 第十一轮 r04-10：出行这个出口改成底下一条链接，不占按钮
+    expect(r.hits).toEqual([]);
+    expect(r.more?.some((l) => l.href === '#/pick?e=chuxing')).toBe(true);
     expect(r.link?.href).toBe('#/today');
     expect(searchEvents('').hits).toEqual([]);
   });

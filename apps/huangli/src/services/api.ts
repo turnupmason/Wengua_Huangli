@@ -94,7 +94,7 @@ async function failOf(res: Response): Promise<Error> {
 }
 
 // AbortSignal 负责停止传输，独立的计时器负责让调用方结束等待（包括正文读取器忽略取消的情况）。
-async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise<T>): Promise<T> {
+export async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -239,9 +239,21 @@ export function peekHoliday(date: string, region: HolidayRegion) {
   const h = publishedHoliday(date, region);
   return h ? holidayLine(h, region) : '';
 }
+function validTerms(t: unknown): t is string[] {
+  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string');
+}
+const noTerms = ['', '', ''];
 export function peekTerms(date: string) {
+  // 精简日签和省流量入口无需为了判断今天、明天是否交节而下载整个历法库。
+  // 日期按公历日序索引，不能用当地午夜相减（夏令时会相差一小时）。
+  const table = (globalThis as { __huangliTerms?: { rules: string; start: number; days: unknown[] } }).__huangliTerms;
+  if (table?.rules === RULESET_TAG && Number.isInteger(table.start) && Array.isArray(table.days)) {
+    const row = table.days[Date.parse(date) / 86400000 - table.start];
+    if (row === 0) return noTerms;
+    if (validTerms(row)) return row;
+  }
   const t = peekDay(date)?.terms;
-  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string') ? t : null;
+  return validTerms(t) ? t : null;
 }
 
 export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
@@ -360,7 +372,7 @@ export const zhuWire = (z?: Zhu): Zhu | undefined => {
 /** 免费预告：本月几天好、最好的一天的日期与等级（第三轮 D-03；理由与时辰不给）；本月没有时，另给 12 个月里的天数与最近的月份。 */
 /** 预告点了名的一天，连同要一起说的几样（server/almanac.ts DayMore）。books：每部书怎么说，只有一天有（D-0038 第 2 条）。 */
 export interface TeaserDay { date: string; tier: string; late?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: string; hours: string }; sn?: string; sj?: string; qm?: string; books?: BestBooks }
-export interface Teaser { /** 出行含春节的月份：年前、年后各最好的一天（D-0038 第 4 条）。 */ spring?: { before: { date: string; tier: string } | null; after: { date: string; tier: string } | null }; top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: TeaserDay & { ties: number; before?: { date: string; why: string }[]; tsUp?: { date: string; tier: string }; soon?: number }; /** 等级最高里最早的好日子：结论卡第一行 */ lead?: TeaserDay; near?: { date: string; tier: string }; weekend?: { date: string; tier: string; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null; /** 最近的那一天（第十轮复测 p15-N3） */ near?: { date: string; tier: string; /** 正逢清明时，下一个好日子 */ qm?: string }; /** 往后最近能办的周末、上班日（第十一轮 p16-N7、r30-3） */ weekend?: { date: string; tier: string }; office?: { date: string; tier: string }; /** 出行：年前最好那天（r03-3） */ before?: { date: string; tier: string }; /** 翻到 near 那个月时第一行的那天 */ lead?: TeaserDay }; /** 没有上吉、次吉时一句原因 */ none?: string; /** 一天都没有时相对好一点的 */ least?: { date: string; tier: string }; /** 「可以考虑」的是哪几天（看病：全部） */ days?: { date: string; tier: string }[]; /** 最好那天不上班的：这个月最好的上班日 */ office?: { date: string; tier: string }; day?: { date: string; tier: string }; sang?: string[] }
+export interface Teaser { /** 出行含春节的月份：年前、年后各最好的一天（D-0038 第 4 条）。 */ spring?: { before: { date: string; tier: string } | null; after: { date: string; tier: string } | null }; top: number; flat: number; part: '上旬' | '中旬' | '下旬' | null; best?: TeaserDay & { ties: number; before?: { date: string; why: string }[]; tsUp?: { date: string; tier: string }; soon?: number }; /** 等级最高里最早的好日子：结论卡第一行 */ lead?: TeaserDay; near?: { date: string; tier: string }; weekend?: { date: string; tier: string; sj?: string }; year?: { top: number; flat: number; first: string | null; firstTop?: string | null; /** 最近的那一天（第十轮复测 p15-N3） */ near?: { date: string; tier: string; /** 正逢清明时，下一个好日子 */ qm?: string }; /** 往后最近能办的周末、上班日（第十一轮 p16-N7、r30-3） */ weekend?: { date: string; tier: string }; /** 十二个月一天都没有时，往后两年里最早能办的一天（r19-1）。 */ next?: { date: string; tier: string }; office?: { date: string; tier: string }; /** 出行：年前最好那天（r03-3） */ before?: { date: string; tier: string }; /** 翻到 near 那个月时第一行的那天 */ lead?: TeaserDay }; /** 没有上吉、次吉时一句原因 */ none?: string; /** 一天都没有时相对好一点的 */ least?: { date: string; tier: string }; /** 「可以考虑」的是哪几天（看病：全部） */ days?: { date: string; tier: string }[]; /** 最好那天不上班的：这个月最好的上班日 */ office?: { date: string; tier: string }; day?: { date: string; tier: string }; sang?: string[] }
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
 /** scope：now 只到这个月；year 只要往后 12 个月有几天、最近在哪个月（这个月没有时再取，第十一轮 p35-11：原来一起算，手机上要等 5 到 11 秒）。 */
@@ -388,7 +400,7 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
-export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; /** 好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ only?: string; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
 function oftenKeys(items: OftenItem[], zone: string | null) {

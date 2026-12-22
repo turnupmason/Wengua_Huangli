@@ -10,9 +10,9 @@ import { daySay } from '../../TodayExtras';
 import { useMyLeaf, useOften } from '../../common';
 import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacShared';
 import { leafSummary } from '../../../domain/plain';
-import { JIAO_JING, JIAO_XUANZE, WANG, XING, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
+import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -105,6 +105,7 @@ export default function SuyaoTool() {
   const weekTiers = useOften(ran?.day ?? '', res && ran ? PLAIN_EV : []);
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
+  const [friend] = useState(() => { const x = friendLink()?.get('xiu') ?? ''; return x.length === 1 && XIU27.includes(x) ? x : ''; });
   const [nan, nv] = jiaNames(jia);
   const fam: [string, string][] = [
     ...(jia.birth ? [[nan, jia.birth] as [string, string]] : []),
@@ -135,6 +136,7 @@ export default function SuyaoTool() {
   );
   return (
     <div className="dj-tool">
+      {friend && !res && <Answer head={<>朋友的本命宿是<span className="alm-nw">{friend}宿</span>{xiuSay(friend).slice(2)}</>} say={`经书说：${XING[friend].replace(/。$/, '')}。在下面填你的生日，看看你是哪一宿。`} />}
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
@@ -150,6 +152,7 @@ export default function SuyaoTool() {
         </details>
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
+      {/* 第十一轮 r38-2：朋友分享来的，先看朋友是哪一宿；地址里只带宿名，不带生日，看这一眼不扣次数 */}
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
@@ -178,7 +181,7 @@ export default function SuyaoTool() {
                 rows={rows}
               />
               <SaveBirth me={{ birth: ran.a }} />
-              <ShareBar tool="宿曜本命宿" path="suyao" big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${when}：${todaySay.replace(/。$/, '')}`, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
+              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${when}：${todaySay.replace(/。$/, '')}`, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h">{`${md(res.week[0].date)}起一周对你宜不宜`}</h3>
                 <TagTable caption="接下来七天对你宜不宜" rows={res.week.map((x, k) => {

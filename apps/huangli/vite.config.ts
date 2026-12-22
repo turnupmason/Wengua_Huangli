@@ -18,6 +18,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  *   HUANGLI_DEV_ENTITLEMENT=free     每个请求都当作免费
  *   HUANGLI_DEV_ENTITLEMENT=error    会员查询失败（验证「查询失败」状态）
  *   HUANGLI_DEV_DELAY_MS=1500        会员查询延迟（验证慢网、冷启动时序）
+ *   HUANGLI_DEV_KEEP=1               打开「存到账号」（D-0041；只放内存，重开就没；不设就和正式站没开总开关时一样回 503）
  *   HUANGLI_SHARE_KEY=…              分享链接签名密钥（不设用固定的开发密钥；正式 Worker 用密钥 SHARE_SIGNING_KEY）
  */
 function almanacApi(mode: string): Plugin {
@@ -59,6 +60,20 @@ function almanacApi(mode: string): Plugin {
       const safe = (h: Mw) => (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => void h(req, res, next).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
       server.middlewares.use('/api/almanac', safe(handler));
       server.middlewares.use('/api/entitlement', safe(handler));
+      // 存到账号（D-0041，server/keep.ts）：同一个处理函数，存储换成内存；只认开发假账号的令牌
+      let keep: ReturnType<typeof import('./server/keepDev').memoryKeep> | undefined;
+      server.middlewares.use('/api/keep', safe(async (req, res) => {
+        const { handleKeep } = (await server.ssrLoadModule('/server/keep.ts')) as typeof import('./server/keep');
+        const { memoryKeep } = (await server.ssrLoadModule('/server/keepDev.ts')) as typeof import('./server/keepDev');
+        keep ??= memoryKeep((a) => (a === 'Bearer dev-token' ? { sub: 'dev-user', anonymous: false } : null));
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost');
+        const r = await handleKeep(new Request(url, { method: req.method, headers: { Authorization: req.headers.authorization ?? '' }, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) }), { ...keep.env, KEEP_ON: process.env.HUANGLI_DEV_KEEP }, {}, keep.verify);
+        res.statusCode = r.status;
+        r.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await r.text());
+      }));
       // 按事看吉日专题页（官网 /huangli/zeri/…）：开发时 /zeri/… 与 /huangli/zeri/… 都能打开，同 worker/index.ts
       const zeri: Mw = async (req, res) => {
         const { zeriPage, zeriSitemap } = (await server.ssrLoadModule('/server/zeri.ts')) as typeof import('./server/zeri');
@@ -76,7 +91,11 @@ function almanacApi(mode: string): Plugin {
       // 分享落地 /s/<事>/<日期>、更新记录 /gengxin，同 worker/index.ts
       const own: Mw = async (req, res) => {
         const { appPage } = (await server.ssrLoadModule('/server/sharePage.ts')) as typeof import('./server/sharePage');
-        const p = appPage(new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost'))!;
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost');
+        const { cardAt } = (await server.ssrLoadModule('/server/shareCard.ts')) as typeof import('./server/shareCard');
+        const card = cardAt(url.pathname);
+        if (card) { res.setHeader('Content-Type', 'image/png'); res.end(Buffer.from(await card)); return; }
+        const p = appPage(url)!;
         res.statusCode = p.status;
         if (p.to) res.setHeader('Location', '/');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -149,6 +168,15 @@ function dayHint(mode: string): Plugin {
               if (params.get('d')) files = files.concat('__DETAIL_MODULES__');
             }
             function preload(file) {
+              // 只保存本次构建已确定的选日入口。失败时换一次模块 URL，绕过浏览器记住的解析失败。
+              if (file.indexOf('/PickView-') !== -1) window.__huangliRetryPick = function () {
+                return import(file + '?retry=1').then(function (mod) {
+                  // Rollup 合并小分包后，页面可能位于模块命名空间中，不依赖压缩后的导出名。
+                  return mod.PickView ? mod : Object.values(mod).find(function (entry) {
+                    return entry && typeof entry.PickView === 'function';
+                  });
+                });
+              };
               var link = document.createElement('link');
               link.rel = 'modulepreload';
               link.crossOrigin = 'anonymous';
@@ -203,7 +231,15 @@ function dayHint(mode: string): Plugin {
             var months = window.__huangliMonthFiles = '__PUBLIC_MONTHS__';
             var path = location.hash.split('?')[0];
             // 普通月历、专题和指定日期共用同一份公开日期格。
-            if (!path || path === '#/today' || path === '#/pick') window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+            if (!path || path === '#/today' || path === '#/pick') {
+              window.__huangliInitialMonths = '__INITIAL_MONTHS__';
+              Object.values(window.__huangliInitialMonths).forEach(function (row) {
+                row.cells = row.cells.map(function (c) {
+                  return { date: c[0], sub: c[1], subKind: c[2], huangdao: c[3], baishi: c[4] };
+                });
+              });
+            }
+            window.__huangliTerms = '__SOLAR_TERMS__';
             if (navigator.onLine === false) return;
             // 有些网络能返回响应头却始终读不完正文。即便取消信号没有让读取结束，
             // 也要释放启动提示，让页面转用常规接口。迟到的结果不能覆盖回退数据。
@@ -248,7 +284,7 @@ function dayHint(mode: string): Plugin {
                 /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) && date.slice(0,7) === m && new Date(date).toISOString().slice(0,10) === date;
               if ((!q.toString() || datedLeaf) && !localStorage.getItem('huangli.days.v2') &&
                   !localStorage.getItem('huangli.jia.v2') && !localStorage.getItem('huangli.jia.v1') &&
-                  !localStorage.getItem('${WHERE_KEY}') && !(navigator.connection && navigator.connection.saveData)) {
+                  !localStorage.getItem('${WHERE_KEY}')) {
                 var today = new Date();
                 var day = datedLeaf ? date : [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
                 if (day >= '${MIN_DAY}' && day <= '${MAX_DAY}') {
@@ -256,14 +292,21 @@ function dayHint(mode: string): Plugin {
                   // 优先取同版精简日签。给静态文件一次机会，超时、错日或版本不符再由 fetchLeaf 补取。
                   var hasLeaf = range.length === 3 && day >= range[0] && day <= range[1];
                   var leafPath = hasLeaf ? './daily/' + range[2] + '/leaf-' + day + '.json' : leafUrl;
-                  var leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, 'low').then(function (v) {
-                    if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
-                    return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
-                  });
-                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, fromFile: hasLeaf, data: leaf };
+                  // 省流量模式只在正式页面实际读取当天宜忌时取精简文件，仍不提前请求。
+                  var save = navigator.connection && navigator.connection.saveData;
+                  if (save && !hasLeaf) return;
+                  var leaf;
+                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, fromFile: hasLeaf,
+                    get data() {
+                      if (!leaf) leaf = loadHint(leafPath, hasLeaf ? 1800 : 3000, save ? 'high' : 'low').then(function (v) {
+                        if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
+                        return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
+                      });
+                      return leaf;
+                    }
+                  };
                   window.__huangliDay = initialLeaf;
-                  // 主程序还在下载时日签可能已到。首帧直接复用校验过的结果。
-                  leaf.then(function (x) { initialLeaf.value = x; });
+                  if (!save) initialLeaf.data.then(function (x) { initialLeaf.value = x; });
                 }
               }
               return;
@@ -289,14 +332,22 @@ function dayHint(mode: string): Plugin {
       const settings = html.match(/<script data-boot-settings>([\s\S]*?)<\/script>/);
       const status = html.match(/<script data-boot-status>([\s\S]*?)<\/script>/);
       if (!settings || !status) throw Error('缺少首屏设置或重试脚本');
-      const boot = `<script>${settings[1]}
+      const theme = html.match(/<script data-theme-switch>([\s\S]*?)<\/script>/);
+      if (!theme) throw Error('缺少首屏主题脚本');
+      // 减少跨页时等待后续 HTML 分段的机会，保留原有的首包预载和脚本执行顺序。
+      const compact = async (js: string) => (await transformWithEsbuild(js, 'boot.js', {
+        minify: true, target: 'es2020', charset: 'utf8',
+      })).code;
+      const boot = `<script>${await compact(settings[1])}
         ${calendarHint}
         window.__huangliBootUI = function () {
-          ${status[1]}
+          ${await compact(status[1])}
           ${fallback.code}
         };
       </script>`;
+      const themeCode = await compact(theme[1]);
       return html
+        .replace(theme[0], () => '<script data-theme-switch>' + themeCode + '</script>')
         .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
         .replace(settings[0], () => boot)
         .replace(status[0], '<script>window.__huangliBootUI(); delete window.__huangliBootUI;</script>');

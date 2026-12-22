@@ -1652,7 +1652,7 @@ function useFreeDays(on: boolean, c: Commission, items: KeItemDef[], months: str
   const today = ymd(new Date(Date.now() + (new Date().getHours() >= 20 ? 864e5 : 0))); // 晚上八点以后从明天算起，同选日子
   const preg = (it: KeItemDef, m: string) => pregnantOn(!!c.pregnant, `${m}-01`, c.due) && ['anchuang', 'anzao', 'banjia'].includes(it.ruleEvent!);
   const key = on ? `pro-free:${c.type}:${today}:${months.join()}:${coupleKey(couple)}:${c.pregnant ? c.due ?? 1 : ''}:${c.gongqi ?? ''}:${c.zhuBirth ?? ''}:${items.map((it) => `${it.id}=${c.choices[it.id]?.date ?? ''}=${zhuKey(zhuOf(it))}`).join()}` : null;
-  return useRemote(key, () => freePlan<FreeBest>(c, today, items, months, async (it, m, from) => (await fetchTeaser(m, it.ruleEvent!, from, couple ?? undefined, zhuOf(it), preg(it, m), preg(it, m) ? c.due : undefined, 'now')).best));
+  return useRemote(key, () => freePlan<FreeBest>(c, today, items, months, async (it, m, from) => it.ruleEvent === 'jiaqu' && !couple ? null /* 没选生肖，嫁娶问不了；别把过大礼、安床一起带倒 */ : (await fetchTeaser(m, it.ruleEvent!, from, couple ?? undefined, zhuOf(it), preg(it, m), preg(it, m) ? c.due : undefined, 'now')).best));
 }
 function FreeDay({ it, c, couple, months, today, r }: { it: KeItemDef; c: Commission; couple: Couple | null; months: string[]; today: string; r: FreeDays }) {
   const ev = it.ruleEvent!;

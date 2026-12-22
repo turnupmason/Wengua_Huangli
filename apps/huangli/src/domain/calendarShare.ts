@@ -1,7 +1,7 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { LEAF_EVENT, goodYi, laoJi, yiTop } from './plain';
+import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
 
@@ -28,7 +28,10 @@ export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天�
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
-export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (ev === 'kaoshi' && !isGood(j) ? '考试、面试的日子是定的' : '');
+export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
+/** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。 */
+export const goAnyway = (ev?: string) => (({ kaoshi: '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', chuxing: '票买好了的，照常走' } as Record<string, string>)[ev ?? ''] ?? '');
+export const elseSay = (tier: string) => `还能挑日子的看这里：这天${tier}`;
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。
@@ -74,6 +77,35 @@ export const HEED_CODE: Record<string, string> = {
   // 第八轮三 A5（finA share#6）：不说「不降级」这类算法话，同 rank.ts 月表小标「婚嫁照常」
   gm: '这天是忌远行回家的日子（归忌），婚嫁照常',
 };
+/** 原来没有短码、分享文字里常列的几句（第十一轮 r12-6：落地页漏了「周堂落在新郎」）。share.ts 按整句反查，改了那边的说法对不上时只算进「另有 N 条」，不会写错。 */
+const HEED_MORE: Record<string, string> = {
+  ...Object.fromEntries([['zb', '新娘'], ['zg', '新郎']].map(([k, w]) => [k, `周堂落在${w}，老书说忌嫁娶，清代官书已不用`])),
+  ...Object.fromEntries([['me', '春', '东'], ['ms', '夏', '南'], ['mw', '秋', '西'], ['mn', '冬', '北']].map(([k, s, d]) => [k, `${s}天不宜造${d}门（大门朝${d}的才要留意）`])),
+  hx: '按《玉匣记》建除口诀，这天算「黑道」（和上面的黄道黑道是两套说法）：老办法是让新人穿黄鞋化解',
+  qz: '《选择求真》说这天不宜嫁娶鼓乐',
+  xj: '官修《星历考原》剃头忌建日',
+  xw: '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）',
+  tw: '「土王用事」期间，《选择求真》只忌其中的戊日、己日（并忌修房屋正中），这里按《协纪辨方书》整段都忌',
+};
+const TITOU = ['「建」日', '「破」日', '丙日', '丁日', '农历十五'], CN_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/** 带字的几句：码 → 句子。 */
+const HEED_FORM: [RegExp, (m: RegExpExecArray, zhi: (k: string) => string) => string][] = [
+  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`],
+  [/^i([bg])$/, (m, zhi) => `这天和${m[1] === 'b' ? '新娘' : '新郎'}（属${zhi(m[1])}）的生肖相害，留意即可`],
+  [/^a([0-4]{1,3})$/, (m) => `这天是${[...m[1]].map((k) => TITOU[Number(k)]).join('、')}，《鳌头通书》剃头篇说不宜剃头`],
+  [/^v([0-2])$/, (m) => `这天是${'平建收'[Number(m[1])]}日，《选择求真》说安床只忌破日，建、平、收日不忌；这里照多部书仍忌`],
+];
+/** 分享文字里的一句 → 短码；认不出给空。 */
+export function heedCodeOf(t: string): string {
+  const k = Object.keys(HEED_MORE).find((x) => HEED_MORE[x] === t);
+  if (k) return k;
+  let m;
+  if ((m = /^(\S+)月是女方的「小利月」/.exec(t))) return CN_MONTH.includes(m[1]) ? `l${CN_MONTH.indexOf(m[1]) + 1}` : '';
+  if ((m = /^这天和(新娘|新郎)（属.）的生肖相害，留意即可$/.exec(t))) return m[1] === '新娘' ? 'ib' : 'ig';
+  if ((m = /^这天是(.+)，《鳌头通书》剃头篇说不宜剃头$/.exec(t))) { const xs = m[1].split('、').map((x) => TITOU.indexOf(x)); return xs.includes(-1) ? '' : `a${xs.join('')}`; }
+  if ((m = /^这天是([平建收])日，《选择求真》说安床只忌破日/.exec(t))) return `v${'平建收'.indexOf(m[1])}`;
+  return '';
+}
 export const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /**
  * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
@@ -89,6 +121,8 @@ export const noDownSay = (t: string) => say(t
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
     if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
+    if (HEED_MORE[c]) return [HEED_MORE[c]];
+    for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     // 第九轮 S2（x5-B3）：凶日交节和分享文字同一轻重（lateSay），不说「几点以后能用」
     if (late) return [/凶/.test(tier) ? `这天北京时间 ${Number(late[1])}:${late[2]} 才交节，交节以前的时辰不推荐，交节以后也只是相对好一点` : `这天交节，只有北京时间 ${Number(late[1])}:${late[2]} 以后能用`];
@@ -96,6 +130,9 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const bk = /^B(\d)(\d)$/.exec(c);
     if (bk) return [Number(bk[2]) ? `有 ${bk[1]} 部古书说不宜（${bk[2]} 部说可以）` : `说到的 ${bk[1]} 部古书都说不宜`];
     if (c === 'J') return ['这天交节，前后都没有能用的时辰'];
+    if (c === 'ys') return [yearSlow('这一')];
+    const more = /^([opq])(\d{1,2})$/.exec(c); // 第十一轮 r12-6：文字里的「另有 N 条」
+    if (more) return [`另有 ${more[2]} 条${more[1] === 'o' ? '旧俗讲究' : more[1] === 'p' ? '小提醒' : '小提醒和旧俗讲究'}`];
     const n = /^n(\d)$/.exec(c);
     if (n) return [`有 ${n[1]} 部古书说不宜（说可以的更多）`];
     // fix16 B2-06a（r4·k14）：婚嫁按新人降的等（太岁冲、婚凶年、相害、忌月），落地页没有升降那一句，照短码写出来
@@ -110,7 +147,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const z = x && (x[1] === 'b' ? couple.bride : couple.groom);
     if (x && z && ZHI.includes(z)) return [`和${x[1] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)]}）相${Object.keys(XPH_CODE).find((k) => XPH_CODE[k] === x[2])}（只提醒）`];
     return [];
-  });
+  }).filter((t, i, all) => all.indexOf(t) === i);
 }
 
 /** 分享里写明是哪一年（第十轮 p11-10：发出去的话过几个月再看，「今年」不知道是哪年）。shortcut: 立春按 2 月 4 日换年，差一天的年份在 2 月 3、5 日；句子里带「（未年）」的按那个字认，不受影响。 */
@@ -119,10 +156,10 @@ export const sayYear = (t: string, date: string) => t
   .replace(/今年（(.)年）/g, (all, z: string) => { const y = shareYear(date); const hit = [y, y - 1, y + 1].find((n) => '子丑寅卯辰巳午未申酉戌亥'[(((n - 4) % 12) + 12) % 12] === z); return hit ? `${hit}年（${z}年）` : all; })
   .replace(/今年/g, `${shareYear(date)}年`);
 /** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
-export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
+export { yearSlow };
 /** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
 export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
-export const YEAR_SLOW = /婚凶年|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
+export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
 /** 这天煞在哪一方（日支三合局的对冲方，第五轮 F-34：出行不宜往这边去）。 */

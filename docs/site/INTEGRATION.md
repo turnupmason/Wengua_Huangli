@@ -143,6 +143,7 @@
 - 对照表「提醒」一行依赖 App 的「加到日历」；该功能没上线就先删这一行。
 - 配色与主按钮照 `apps/huangli/src/app.css`：顶栏、首屏、页脚墨绿 `#1d2c28`；主按钮浅底上墨绿底米白字，墨绿底与深色里米白底墨字，圆角 10。官网（原仓库）同一套，改色要两边一起改。
 - 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/og-shot.cjs`（分享卡）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体）→ 繁体字表。
+- 分享图三张 `card-*.webp`（就是 App 里点「分享图片」出来的那张）也由 `site-shots.cjs` 拍：分享图样式改了要重拍，`ONLY=card-xiaoliuren,card-jiemeng,card-today`。产品名中间的「•」是单独的小字体 `dot-*.woff2`（`docs/site/make-dot-font.py`），介绍页和按事看吉日页共用。
 
 
 | 文案 | 依据 |
@@ -159,7 +160,7 @@
 
 ### 公司首页要配合的（原仓库 `WebWelcome.tsx`，这里不改，第十轮复测 p31-N1、p32-N2）
 
-- 首页手机图直接用本目录的 `hero.webp`、`today.webp`，黄历 Worker 一部署就是现版截图，不用另传；改日期时，首页「图为 2026 年 12 月 24 日的示例」要和 `today.webp` 一起改。
+- 首页手机图直接用本目录的 `hero.webp`（第十一轮起图上只写 4 月 17 日、不写「今天」；深色是 `hero-dark.webp`），黄历 Worker 一部署就是现版截图，不用另传。首页、条款、隐私要改的逐条写在 [R11-shouye-jianyi.md](R11-shouye-jianyi.md)。
 - 首页手机菜单里补一项「价格」→ `/huangli#price`。
 
 ## 7. 价格核对（原问卦，只记录，不改）

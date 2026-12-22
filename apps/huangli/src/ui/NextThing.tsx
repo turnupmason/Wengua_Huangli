@@ -56,7 +56,7 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
             : s.hash && <a href={s.hash} onClick={() => { if (s.e === 'jiaqu') try { localStorage.removeItem('huangli.lingzheng'); } catch { /* 记不下就算了 */ } }}>{s.e ? '去挑' : '去看'}<span aria-hidden="true"> ›</span></a>}
         </li>
       ))}</ul>
-      {chain === 'sang' && !death && <p><a href="#/tixing">{tidy('记下过世那天，做七、百日、周年替你排好')}<span aria-hidden="true"> ›</span></a></p>}
+      {chain === 'sang' && !death && <p><a href="#/wode">{tidy('记下过世那天，做七、百日、周年替你排好')}<span aria-hidden="true"> ›</span></a></p>}
     </div>
   );
 }
@@ -124,7 +124,7 @@ export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
   return (
     <div className="next-thing">
       <h3>{tidy(a === 'ok' ? '恭喜！' : '过去就好，办成了就是好事。')}</h3>
-      {kind && (saved || had ? <p role="status">{tidy('记下了，每年快到这天告诉你。')}<a href="#/tixing">家里的日子<span aria-hidden="true"> ›</span></a></p>
+      {kind && (saved || had ? <p role="status">{tidy('记下了，每年快到这天告诉你。')}<a href="#/wode">家里的日子<span aria-hidden="true"> ›</span></a></p>
         : <div className="home-acts"><button type="button" className="is-main" onClick={() => setSaved(addFamily([{ kind, name: '', m: Number(item.date.slice(5, 7)), d: Number(item.date.slice(8)), from: item.date }]))}>{`把${real}这天记成纪念日`}</button></div>)}
       <NextSteps name={real} date={item.date} today={today} />
     </div>
@@ -183,7 +183,7 @@ export function LineMore({ items, today }: { items: LineItem[]; today: string })
       {rest.map((x) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
-          <a href={x.hash}>{items.length > 1 ? <><b>{tidy(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/tixing') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
+          <a href={x.hash}>{items.length > 1 ? <><b>{tidy(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
           {x.note && <p>{tidy(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p>}
           {(x.event || prepOf(x.name)) && !x.note && <PickMore item={x} today={today} />}
         </li>

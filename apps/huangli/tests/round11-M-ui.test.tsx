@@ -11,7 +11,7 @@ import { addPicked, readPicked } from '../src/services/picked';
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
 vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
-beforeEach(() => { localStorage.clear(); location.hash = '#/tixing'; });
+beforeEach(() => { localStorage.clear(); location.hash = '#/wode'; });
 afterEach(cleanup);
 const btn = (n: string | RegExp) => screen.getByRole('button', { name: n });
 const text = () => document.body.textContent!.replace(/\s/g, '');
@@ -50,7 +50,7 @@ describe('家里的日子', () => {
     fireEvent.change(screen.getByLabelText('你，家里人怎么叫'), { target: { value: '小周' } });
     fireEvent.click(btn('复制链接'));
     await waitFor(() => expect(write).toHaveBeenCalled());
-    expect(decodeURIComponent(write.mock.calls[0][0])).toMatch(/#\/tixing\?f=b,4,4,小周$/);
+    expect(decodeURIComponent(write.mock.calls[0][0])).toMatch(/#\/wode\?f=b,4,4,小周$/);
     expect(write.mock.calls[0][0]).not.toMatch(/1995/);
   });
   it('收到的：不登录就能看、能存；称呼里的标签只当文字；认不出的说一声', () => {
@@ -59,7 +59,7 @@ describe('家里的日子', () => {
     expect(text()).toMatch(/家里人发来2个日子/);
     fireEvent.click(btn(/存进我的/));
     expect(readFamily().map((x) => x.name)).toEqual(['奶奶', '爸妈']);
-    expect(location.hash).toBe('#/tixing');
+    expect(location.hash).toBe('#/wode');
     r.unmount();
     location.hash = '#/tixing?f=' + encodeURIComponent('b,1,1,<b>坏</b>');
     const q = render(<FamilyDays />);

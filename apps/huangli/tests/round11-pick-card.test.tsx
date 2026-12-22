@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answerFree, eventMonth, handleAlmanacRequest, teaserOf } from '../server/almanac';
 import { appPage } from '../server/sharePage';
-import { pickMonth, topicOf } from '../server/zeriMonth';
+import { nearestGood } from '../server/zeriMonth';
 import { LATE_RE, isGood, noHourDay, sujiDay, tierOf, type EventId } from '../src/domain/almanacShared';
 import { cardRows, cardTitle, rowCard, rowSay, type CardOpts } from '../src/domain/pickCard';
 import { dayReason } from '../src/domain/decisive';
@@ -37,10 +37,9 @@ describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s'
     expect(first.date).toBe(clean.length ? clean.map((d) => d.date).sort()[0] : ask(e, at, 'now').best!.date);
     expect(tierOf(days.find((d) => d.date === first.date)!)).toBe(first.tier);
   });
-  it('翻到那个月，第一行还是这天；按月页「往后最近的好日子」也是这天', () => {
+  it('翻到那个月，第一行还是这天；按月页「往后最近的……」也是这天', () => {
     expect(cardRows(cardOf(e, at), opts(at))[0].day.date).toBe(first.date);
-    const p = pickMonth(topicOf(e, ''), at, TODAY);
-    if (first.tier !== '平') expect(p.lead!.date).toBe(first.date);
+    if (first.tier !== '平' && !first.sj /* 当月好日子都逢除夕这类俗忌的，按月页往后跳过它（D-0037） */) expect(nearestGood(e, at === TODAY.slice(0, 7) ? TODAY : `${at}-01`)!.date).toBe(first.date);
   });
   it('按月页「最好的一天」在卡上就写「最好的一天」，同一天', () => {
     if (!t.top) return;
@@ -55,13 +54,13 @@ describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s'
 });
 
 it('发出去的坏日子，写的最近好日子和卡上第一行同一天', () => {
-  for (const e of ['banjia', 'titou', 'anchuang'] as EventId[]) {
+  for (const e of ['banjia', 'titou', 'anchuang', 'kaiye'] as EventId[]) {
     const bad = eventMonth('2026-12', e).days.find((d) => d.date > '2026-12-24' && /凶/.test(tierOf(d)))!.date;
     // 分享是从那天往后数的
     const from = (scope: string) => answerFree('/api/almanac/teaser', new URLSearchParams({ e, m: '2026-12', from: bad, scope }), NOW).body as Teaser;
     const want = from('now').lead ?? from('year').year!.lead!;
     const [, mo, d] = want.date.split('-').map(Number);
-    expect(appPage(new URL(`https://x/s/${e}/${bad}`))!.html, `${e} ${bad}`).toContain(`往后最近的好日子是${want.date.startsWith('2026') ? '' : '2027年'}${mo}月${d}日`);
+    expect(appPage(new URL(`https://x/s/${e}/${bad}`))!.html, `${e} ${bad}`).toMatch(new RegExp(`往后最近的(好|上吉|次吉)日子是${want.date.startsWith('2026') ? '' : '2027年'}${mo}月${d}日`));
   }
 });
 
@@ -87,7 +86,7 @@ it('搬家 2026-12：标题先说结论，第一行是一月的上吉，第二�
   await waitFor(() => expect(c.querySelectorAll('.pick-sum-row').length).toBeGreaterThan(1), { timeout: 30000 });
   expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子，有 1 天可以考虑');
   const [a, b] = c.querySelectorAll('.pick-sum-row');
-  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，还有 31 天');
+  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，但只有 11–13 点能用，还有 31 天');
   expect(b.textContent).toContain('这个月就要搬：12月24日（周四） 平古书说法不一');
   fireEvent.click(a);
   await waitFor(() => expect(go.mock.calls.at(-1)![0]).toMatchObject({ date: '2027-01-23' }), { timeout: 30000 });

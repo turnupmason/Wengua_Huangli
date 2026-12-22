@@ -7,9 +7,9 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, REFUND_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -33,6 +33,8 @@ import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
 import { TOOL_FREE } from '../domain/dianji';
 import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
+import { keptParts, stays } from '../services/stays';
+import { lazyRetry } from './common';
 import { tidy } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
@@ -57,7 +59,10 @@ const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 第八轮 S9：说清在哪导出（「我家」卡片、「日课单」页底下，两处都叫「换手机」；2026-12-20 走查统一叫法；第九轮 U6 w10-T1 的「出日课页→日课单页」已含在内）
 // 设计复审 g3-30：登录单开头只留会员随账号走一句，本机存储与导出的提醒（S9 的内容不删）挪到单底小字，不把登录按钮往下推
 const SHARED = '会员跟着账号走，换设备登录照样能用。';
-const LOCAL_NOTE = '「我家」和日课单只存在这台设备上，换设备前请先导出：「我家」卡片和「日课单」页底下各有一栏「换手机」。';
+// 2026-12-22（D-0040 第三节、D-0041）：「我家」这些改成一个总的「存一份资料」；存在哪由 stays() 说，打开了「存到账号」的不会还说只在这台
+const localNote = () => `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上。换设备前请先存一份：右上角「设置」里的「存一份资料」，日课单在「日课单」页底下。`;
+
+const LeaveAsk = lazyRetry(() => import('./KeepPanel').then((m) => m.LeaveAsk), '退出登录');
 
 /** 网页上按浏览器地区给「约合」本地货币参考价（第三轮 D-05）；原生 App 由商店直接显示本地价，用不到。 */
 const FX_REGION = localRegion();
@@ -176,7 +181,7 @@ const COUNTRIES = [
 
 /** 退款一行（D-0023 第 30 点）。 */
 const Refund = () => (
-  <p className="acct-fine">{tidy(["退款规则见", <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
+  <p className="acct-fine">{tidy([`${isNative() ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
 function BillingHelp() {
@@ -358,7 +363,7 @@ function SignIn() {
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
       {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
-      <p className="acct-fine">{LOCAL_NOTE.split(/(「我家」)/).map((x, i) => (i % 2 ? <span key={i} className="alm-nw">{x}</span> : x))}</p>
+      <p className="acct-fine">{localNote().split(/(「我家」)/).map((x, i) => (i % 2 ? <span key={i} className="alm-nw">{x}</span> : x))}</p>
     </div>
   );
 }
@@ -428,7 +433,16 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     }
   };
   const signOut = () => perform(async () => (await signOutAccount(), onDone(), null), '退出未完成，请重试。');
-  const remove = () => perform(async () => (await deleteAccount(), onDone(), null), '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
+  // 打开过「存到账号」的，登出时问一句这台上的资料留不留，不悄悄带进下一个账号（D-0041）
+  const [leaving, setLeaving] = useState(false);
+  // 先删掉存到账号的资料，再注销；资料没删成就不往下走，免得账号没了、资料还在
+  const remove = () => perform(async () => {
+    const sync = await import('../services/keepSync');
+    if (!(await sync.turnOff(user.id, true))) return '没连上，还没有删除。请连上网再试。';
+    await deleteAccount();
+    onDone();
+    return null;
+  }, '暂时无法确认删除结果。请先核对账号状态，如有疑问请联系支持。');
 
   const name = displayName(user);
   const status =
@@ -515,8 +529,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
         {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
-        <button type="button" className="acct-ghost" disabled={busy} onClick={signOut}>退出登录</button>
+        <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>
       </div>
+      {leaving && <Suspense fallback={<p className="acct-muted">正在读取…</p>}><LeaveAsk signOut={async () => { await signOutAccount(); onDone(); }} cancel={() => setLeaving(false)} /></Suspense>}
+      <p className="acct-fine">{tidy([`${stays('home', '「我家」和定好的日子')}。`, <a key="a" href="#/cunfen" onClick={() => onDone()}>存一份资料</a>])}</p>
 
       <BillingHelp />
       <p className="acct-legal">
@@ -528,7 +544,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       </p>
       {confirmDelete && (
         <div className="acct-confirm" role="alertdialog" aria-label="删除账号">
-          <p>{tidy("删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。开着的订阅请先在「管理订阅」里取消。")}</p>
+          <p>{tidy(`删除后，这个问卦账号及其所有记录、购买与会员一并删除，无法恢复。${keptParts().length ? '存到账号的资料也一起删，这台设备上的还在。' : ''}开着的订阅请先在「管理订阅」里取消。`)}</p>
           <p className="acct-row">
             <button type="button" className="acct-danger" disabled={busy} onClick={remove}>确认删除</button>
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>

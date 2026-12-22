@@ -13,11 +13,14 @@ async function run(browser, mode) {
   const p = await browser.newPage({ serviceWorkers: 'block', locale: 'zh-CN', timezoneId: 'Asia/Shanghai',
     viewport: {width:320,height:720}, isMobile: true, hasTouch: true });
   const calls = [], errors = [];
-  p.on('pageerror', e => errors.push(e.message));
+  // WebKit 在刷新、后退时，把取消掉的同源请求也报成「due to access control checks」；同源没有跨站可言，只放过这一种
+  p.on('pageerror', e => { if (!/\/huangli\/(app\/)?api\/\S+ due to access control checks/.test(e.message)) errors.push(e.message); });
   p.on('request', req => calls.push(new URL(req.url()).pathname));
   if (mode === 'missing') await p.route('**/assets/month-*.json', r => r.fulfill({status:503}));
   if (mode === 'bad') await p.route('**/assets/month-*.json', r => r.fulfill({json:{month:'1998-06',cells:[]}}));
-  if (mode === 'retry') await p.route('**/assets/PickView-*.js', r => r.abort(), {times:1});
+  // 拦截一直开着、只拒第一次：用 times:1 时，撤掉拦截那一刻还在路上的请求不会报出来，日签那条就对不上（第十一轮）
+  let refused = 0;
+  if (mode === 'retry') await p.route('**/assets/PickView-*.js', r => (refused++ ? r.continue() : r.abort()));
   if (mode === 'slow') await p.route('**/assets/month-*.json', async r => {
     await new Promise(done => setTimeout(done, 4200));
     await r.abort().catch(()=>{});
@@ -33,7 +36,7 @@ async function run(browser, mode) {
   const summary = () => [calls.filter(x=>/\/assets\/month-.*\.json$/.test(x)).length,calls.filter(x=>x.endsWith('/api/almanac/month')).length];
   const fallback = ['missing','bad','slow'].includes(mode);
   assert.equal(summary()[1], Number(fallback), mode + ' 月历接口次数');
-  if (mode !== 'retry') assert.equal(summary()[0],1,mode + ' 静态月历次数');
+  assert.equal(summary()[0],1,mode + ' 静态月历次数');
   // 专题指定日若在发布快照内，可提前读取当日精简宜忌。禁止误取整份日签或其他日期。
   const daily = calls.filter(x=>x.includes('/daily/'));
   const range = /var range = '([^']+)'\.split/.exec(html)?.[1].split(',');

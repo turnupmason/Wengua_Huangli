@@ -3,10 +3,10 @@
  */
 import { NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
-import { tierOf, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
-import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 import { shortOf, showPreview } from './shareDelivery';
@@ -254,7 +254,7 @@ export interface ShareImageContent {
   /** 丧事（第六轮 E-25）：素色，不盖红章「好日子」。 */
   sang?: boolean;
   /** 日子定了的（冬至、清明、头七……，fix14 K12）：「这天是头七」，印章写「照常办」。 */
-  fixed?: string;
+  fixed?: string; soft?: boolean;
 }
 /**
  * 图上那行字超长时怎么截（第八轮 X9，k4：截成「…（虛構」少右括号）：按字截到 NOTE_MAX，截断处落在括号里的，连那半个括号一起去掉，末尾加省略号（输入框下已提示超字）。
@@ -279,19 +279,19 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
   const lines = [coupleLine, opts.placeLine, ...s.why, noMore(s.heed) && `要留意：${noMore(s.heed)}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));
   // 第六轮 E-30：交节当天前后都没有能用的时辰而只到「平」的，印章下直说，不写「古书都说可以」
   const noHour = noHourSay(j); // 第六轮回归新发现 6：和升降一句、「要留意」同一句
-  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}) };
+  return { clock: shareClock(date, s.hours), date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: tierOf(j), lines, url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined, flatDown: tierOf(j) === '平' && !!j.zonghe && !j.zonghe.no.length, ...(noHour ? { noHour } : {}), ...(opts.grave ? { sang: true } : {}), ...(fixedOf(opts.ev, j) ? { fixed: fixedOf(opts.ev, j) } : {}) /* D-0037 Q7 B：考试、面试也盖「照常办」 */, ...(lateHead(j.cautions) ? { late: lateHead(j.cautions) } : {}), ...(tierWord(tierOf(j), opts.ev) !== tierOf(j) ? { soft: true } : {}) };
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string } = {}): { text: string; color: string; sub: string } {
+export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (o.fixed) return { text: '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
-  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: `等级：${tier}` };
-  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: o.noHour ? `等级：平（古书说可以，但${o.noHour}）` : flatDown ? '等级：平（古书都说可以，但另有不利）' : '等级：平（古书说法不一）' };
-  return { text: '不宜', color: INK3, sub: `等级：${tier}` };
+  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: tierPlain(tier) };
+  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: `${o.noHour ? `古书说可以，但${o.noHour}` : flatDown ? '古书都说可以，但另有不利' : '古书说法不一'}（平）` };
+  return { text: '不宜', color: INK3, sub: o.sang ? `等级：${tier}` : o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `能挑的话另选一天（${tier}）` };
 }
 
 const W = 1080;
@@ -384,6 +384,32 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRow
   return rows;
 }
 
+/** 等级章：以 (cx, cy) 为中心，好日子实心、其余空心，略斜。 */
+function paintSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sw: number, sh: number, seal: { text: string; color: string }) {
+  const k = sh / 168;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.045);
+  const solid = seal.text === '好日子' || seal.text === '可以办';
+  roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 16 * k);
+  if (solid) {
+    ctx.fillStyle = seal.color;
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = seal.color;
+    ctx.lineWidth = 7 * k;
+    ctx.stroke();
+  }
+  roundRect(ctx, -sw / 2 + 13 * k, -sh / 2 + 13 * k, sw - 26 * k, sh - 26 * k, 9 * k);
+  ctx.strokeStyle = solid ? LEAF : seal.color;
+  ctx.lineWidth = 2.5 * k;
+  ctx.stroke();
+  ctx.font = `700 ${Math.round(104 * k)}px ${SERIF}`;
+  ctx.fillStyle = solid ? LEAF : seal.color;
+  ctx.textAlign = 'center';
+  ctx.fillText(seal.text, 0, 38 * k);
+  ctx.restore();
+}
 export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) {
   canvas.width = W;
   const accent = x.sang ? SANG : ZHU; // 品牌与网址；第六轮 E-25：丧事整张图素色
@@ -424,29 +450,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的
   const seal = sealOf(x.tier, x.flatDown, x.late, x);
-  const sw = 400, sh = 168;
-  ctx.save();
-  ctx.translate(W / 2, ySeal + sh / 2);
-  ctx.rotate(-0.045);
-  const solid = seal.text === '好日子' || seal.text === '可以办';
-  roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 16);
-  if (solid) {
-    ctx.fillStyle = seal.color;
-    ctx.fill();
-  } else {
-    ctx.strokeStyle = seal.color;
-    ctx.lineWidth = 7;
-    ctx.stroke();
-  }
-  roundRect(ctx, -sw / 2 + 13, -sh / 2 + 13, sw - 26, sh - 26, 9);
-  ctx.strokeStyle = solid ? LEAF : seal.color;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.font = `700 104px ${SERIF}`;
-  ctx.fillStyle = solid ? LEAF : seal.color;
-  ctx.textAlign = 'center';
-  ctx.fillText(seal.text, 0, 38);
-  ctx.restore();
+  paintSeal(ctx, W / 2, ySeal + 84, 400, 168, seal);
   // fix16 F-23：等级小字长（「等级：平（古书说可以，但这天交节，前后都没有能用的时辰）」）时字号收小，不顶到边框
   ctx.font = `34px ${SANS}`;
   text(seal.sub, ySub, `${Math.min(34, Math.floor((34 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
@@ -498,12 +502,13 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   // 宜、忌并排两栏，一行一件（老黄历的样子）；宜栏空写一句，忌里的神煞名写在忌栏顶上
   const colW = (IR - IL - 28) / 2;
   ctx.font = `600 40px ${SERIF}`;
-  const yiRows = x.yi.length ? x.yi.map((t, i) => (i === x.yi.length - 1 && x.more ? `${t}等` : t)).flatMap((t) => wrap(ctx, t, colW - 48, 2)) : wrap(ctx, YI_NONE, colW - 48, 3);
+  const calm = calmDay(x);
+  const yiRows = calm ? calm.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.yi.length ? x.yi.map((t, i) => (i === x.yi.length - 1 && x.more ? `${t}等` : t)).flatMap((t) => wrap(ctx, t, colW - 48, 2)) : wrap(ctx, YI_NONE, colW - 48, 3);
   const jiItems = x.ji.map((t, i) => (i === x.ji.length - 1 && x.jiMore ? `${t}等` : t));
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
   ctx.font = `30px ${SANS}`;
   // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
-  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? ['大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
+  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [calm ? '大事另挑日子' : '大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
   const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 44 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
@@ -574,7 +579,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
       yy += 60;
     }
   };
-  col(IL, '宜', GREEN, 'rgba(39, 106, 63, 0.07)', yiRows, []); // 第四轮 E-15：宜栏空也写一句
+  col(IL, calm ? '常' : '宜', GREEN, 'rgba(39, 106, 63, 0.07)', yiRows, []); // 第四轮 E-15：宜栏空也写一句
   col(IL + colW + 28, '忌', RED, 'rgba(184, 38, 26, 0.06)', jiRows, jiNote); // 第五轮 E-15：神煞名另说
   // 细线表格
   y = yInfo;
@@ -600,6 +605,8 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
 }
 
 /** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁）：日期、总评一句、宜忌各三件、二维码。 */
+/** 没有宜办的大事那天，图上不印「宜 没有特别宜办的大事」（第十一轮 r38-4：没人会发一张「今天啥也不行」）：左边改「常」，写平常能照做的；总评没说照常的不改。 */
+export const calmDay = (x: Pick<TodayImageContent, 'yi' | 'summary'>) => (!x.yi.length && /上班、(平常)?出门照常/.test(x.summary) ? ['上班、上学', '平常出门'] : null);
 export const shortSummary = (s: string) => /^.+?[。；]/.exec(s)?.[0].replace(/；$/, '。') ?? s;
 export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) {
   canvas.width = W;
@@ -612,7 +619,9 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   paintLeaf(ctx, h, { left: ym, right: '' });
   const y0 = paintHero(ctx, PAD + BAND + 40, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (gz ?? ''), jie: jie.join('、') });
   ctx.font = `600 46px ${SERIF}`;
-  const sum = wrap(ctx, shortSummary(x.summary), IR - IL, 2);
+  const calm = calmDay(x);
+  const lead = shortSummary(x.summary);
+  const sum = wrap(ctx, !calm ? lead : /^这天|上班、/.test(lead) ? '平常的事照常做，大事另挑日子。' : lead, IR - IL, 2);
   const yFoot = h - PAD - 316;
   // 总评与宜忌两行合成一块，在日期和撕页线之间上下居中
   const row = 96;
@@ -621,8 +630,10 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.fillStyle = INK;
   for (const r of sum) { ctx.fillText(r, W / 2, y); y += 66; }
   y += 30;
-  const ji = x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : '大事都不宜') : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
-  for (const [label, body, color] of [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]] as const) {
+  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : '大事都不宜') : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
+  const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
+  const mid: [string, string, string][] = calm && !/^这天|上班、/.test(lead) ? [['常', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['常', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
+  for (const [label, body, color] of mid) {
     ctx.beginPath();
     ctx.arc(IL + 40, y, 38, 0, Math.PI * 2);
     ctx.fillStyle = color;
@@ -637,17 +648,69 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
     ctx.fillText(body, IL + 108, y + 15, IR - IL - 108);
     y += row;
   }
+  shortFooter(ctx, yFoot, x.qr, ZHU);
+}
+/** 两种短版共用的撕页栏。 */
+function shortFooter(ctx: CanvasRenderingContext2D, yFoot: number, qr: string | undefined, ink: string) {
+  const IL = PAD + 64, IR = W - PAD - 64;
   rule(ctx, yFoot, true);
-  const size = x.qr ? drawQr(ctx, x.qr, IL - 20, yFoot + 24, 270) : 0;
+  const size = qr ? drawQr(ctx, qr, IL - 20, yFoot + 24, 270) : 0;
   const tx = IL + (size ? size + 20 : 0);
-  drawBrand(ctx, tx, yFoot + 118, `600 54px ${SERIF}`, ZHU, 'left');
+  drawBrand(ctx, tx, yFoot + 118, `600 54px ${SERIF}`, ink, 'left');
   ctx.textAlign = 'left';
   ctx.font = `600 36px ${SANS}`;
   ctx.fillStyle = INK;
-  ctx.fillText(x.qr ? '扫码打开这一天' : BRAND_URL, tx, yFoot + 180, IR - tx);
+  ctx.fillText(qr ? '扫码打开这一天' : BRAND_URL, tx, yFoot + 180, IR - tx);
   ctx.font = `28px ${SANS}`;
   ctx.fillStyle = INK3;
   ctx.fillText('传统择日为民俗文化参考', tx, yFoot + 226, IR - tx);
+}
+/** 短版先写哪几条：几点办、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
+export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^不得不这天|开席|^看病的时辰/.test(x), (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
+  .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
+/** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */
+export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
+  canvas.width = W;
+  canvas.height = 1440;
+  const h = canvas.height;
+  const ctx = canvas.getContext('2d')!;
+  const IL = PAD + 64, IR = W - PAD - 64;
+  const accent = x.sang ? SANG : ZHU;
+  const [lunar, gz = '', ...jie] = x.lunar.split(' · ');
+  const { ym, day } = splitDate(x.date);
+  paintLeaf(ctx, h, { left: ym, sang: x.sang });
+  // 顶上一行：左边是什么事，右边盖章
+  const seal = sealOf(x.tier, x.flatDown, x.late, x);
+  const yTop = PAD + BAND + 36;
+  paintSeal(ctx, IR - 150, yTop + 70, 300, 126, seal);
+  ctx.textAlign = 'left';
+  ctx.font = `700 60px ${SERIF}`;
+  ctx.fillStyle = INK;
+  ctx.fillText(x.event, IL, yTop + 74, IR - IL - 330);
+  ctx.font = `32px ${SANS}`;
+  ctx.fillStyle = INK2;
+  ctx.fillText(seal.sub, IL, yTop + 130, IR - IL - 330);
+  const y0 = paintHero(ctx, yTop + 160, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
+  const yFoot = h - PAD - 316;
+  // 能放几行放几行；放不下的整条不印，不截半句
+  ctx.font = `38px ${SANS}`;
+  const room = Math.floor((yFoot - y0 - 60) / 54);
+  let left = room;
+  const rows = [...(x.note ? [x.note] : []), ...shortLines(x.lines)].map((l) => wrap(ctx, l, IR - IL - 36, 8)).filter((r) => r.length <= left && ((left -= r.length), true));
+  let y = y0 + 50 + (yFoot - y0 - 40 - (room - left) * 54) / 2;
+  ctx.textAlign = 'left';
+  for (const r of rows) {
+    ctx.fillStyle = JIN;
+    ctx.save();
+    ctx.translate(IL + 8, y - 13);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.restore();
+    ctx.fillStyle = INK;
+    ctx.font = `38px ${SANS}`;
+    for (const t of r) { ctx.fillText(t, IL + 36, y); y += 54; }
+  }
+  shortFooter(ctx, yFoot, x.qr, accent);
 }
 
 /**
@@ -685,12 +748,19 @@ export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: strin
 }
 
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
-export const dayImageFile = (x: ShareImageContent) => renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
-export const todayImageFile = async (x: TodayImageContent) => {
-  const file = await renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
-  if (file) shortOf.set(file, () => renderPng((c) => drawTodayShort(c, x), follow(`问卦黄历-${x.date}-短版.png`)));
-  return file;
+const withShort = async (long: Promise<File | null>, short: Promise<File | null>) => {
+  const [a, b] = await Promise.all([long, short]);
+  if (a && b) shortOf.set(a, b);
+  return a;
 };
+export const dayImageFile = (x: ShareImageContent) => withShort(
+  renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`)),
+  renderPng((c) => drawDayShort(c, x), follow(`问卦黄历-${x.event}-${x.date}-短版.png`)),
+);
+export const todayImageFile = (x: TodayImageContent) => withShort(
+  renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)),
+  renderPng((c) => drawTodayShort(c, x), follow(`问卦黄历-${x.date}-短版.png`)),
+);
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 

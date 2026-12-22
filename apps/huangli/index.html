@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f5ec" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171f1d" />
     <title>问卦•黄历</title>
-    <meta name="description" content="今天宜什么、忌什么；搬家、结婚、开业哪天好、几点合适，每一天都说清为什么。" />
+    <meta name="description" content="今天宜什么、忌什么；搬家、结婚、开业哪天好、几点合适，每月最好的一天写明为什么。" />
     <!-- 链接发到微信、iMessage 等显示的封面（第十轮 p38-3、p33-8）：和介绍页同一张图；抓取程序不看 # 后面，封面不分哪一天 -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="问卦•黄历" />
@@ -120,9 +120,20 @@
             if (r.cssRules) walk(r.cssRules);
           }
         }
+        // 只处理新到的样式。预载脚本、图标等资源完成时无需再遍历全部规则。
+        var applied = new WeakMap();
+        function update(sheet) {
+          if (!sheet || applied.get(sheet) === mode) return;
+          try {
+            var rules = sheet.cssRules;
+            if (!rules.length) return;
+            walk(rules);
+            applied.set(sheet, mode);
+          } catch (e) { /* 跨域或尚未就绪 */ }
+        }
         function apply() {
           if (mode) root.dataset.theme = mode; else delete root.dataset.theme;
-          for (var i = 0; i < document.styleSheets.length; i++) try { walk(document.styleSheets[i].cssRules); } catch (e) { /* 别处的样式表读不到 */ }
+          for (var i = 0; i < document.styleSheets.length; i++) update(document.styleSheets[i]);
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m, i) {
             var k = i ? 'dark' : 'light';
             m.media = mode ? (k === mode ? 'all' : 'not all') : '(prefers-color-scheme: ' + k + ')';
@@ -131,7 +142,7 @@
         function change() { var m = read(); if (m !== mode) { mode = m; apply(); } }
         change();
         // 后到的样式表（分页的样式按需加载）
-        addEventListener('load', function (e) { if (mode && e.target.tagName === 'LINK') apply(); }, true);
+        document.addEventListener('load', function (e) { if (mode && e.target.tagName === 'LINK' && e.target.rel === 'stylesheet') update(e.target.sheet); }, true);
         addEventListener('DOMContentLoaded', function () { if (mode) apply(); });
         new MutationObserver(function (list) { if (mode && list.some(function (x) { return [].some.call(x.addedNodes, function (n) { return n.tagName === 'STYLE'; }); })) apply(); }).observe(document.head, { childList: true });
         addEventListener('storage', change);
@@ -188,7 +199,7 @@
         addEventListener('error', function (e) {
           var t = e.target;
           if (!t || !document.querySelector('#root .boot')) return;
-          if (t.tagName === 'LINK' && t.rel === 'stylesheet') {
+          if (t.tagName === 'LINK' && t.hasAttribute('data-boot-css')) {
             document.documentElement.dataset.styleFailed = '1';
             fail();
           } else if (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload' && !t.dataset.pageHint)) fail();

@@ -1,0 +1,62 @@
+/**
+ * 我们家的一年（D-0040 第六节，会员的年付理由）：从今天到明年这个月底，家里的日子、节令、定好的日子按月排在一张上，
+ * 每个日子配好哪天过、几点、冲到家里谁；谁犯太岁。全部在本机算，只有钟点问服务器（和每天一句同一处算）。带历法库，按需加载。
+ */
+import { Solar } from 'lunar-javascript';
+import '../domain/lunarCache';
+import { nowClock } from '../domain/almanacShared';
+import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
+import { seasons } from '../domain/season';
+import { apiBase, tzName } from './api';
+import { digest } from './digest';
+import { zhiOf } from './family';
+import { chongSay, familyAll, hourSay } from './homePlan';
+import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
+import { comingDates } from './picked';
+
+export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
+export interface YearMonth { ym: string; rows: YearRow[] }
+
+/** 明年这个月的最后一天：年底打印出来，正好盖住下一整年。 */
+export const yearEnd = (today: string) => { const [y, m] = today.split('-').map(Number); return new Date(Date.UTC(y + 1, m, 0)).toISOString().slice(0, 10); };
+
+/** 按月排好，近的在前；没有日子的月份不列。hours：那天的好时辰「9–11 点」；picks：定好的日子要说的钟点。 */
+export function homeYear(today: string, j: Jia, hours: Record<string, string | undefined> = {}, picks: Record<string, string> = {}): YearMonth[] {
+  const end = yearEnd(today);
+  const home = familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
+    const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x)) : undefined;
+    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say].filter((s): s is string => !!s) };
+  }));
+  const fest = seasons(today).map((s): YearRow => ({ date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(s.hour && hours[s.date] ? { hour: `${s.hour}挑 ${hours[s.date]}` } : {}) }));
+  const pick = comingDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  const by = new Map<string, YearRow[]>();
+  for (const r of [...pick, ...home, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
+  return [...by].map(([ym, rows]) => ({ ym, rows }));
+}
+
+/** 这一年、下一年（立春起算）谁犯太岁，一年一句；都不犯的也说一句。家里没填生年的给空。 */
+export function taisuiSay(today: string, j: Jia): string[] {
+  const from = (y: number) => Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable()['立春'].toYmd() as string;
+  const y0 = Number(today.slice(0, 4)) - (today < from(Number(today.slice(0, 4))) ? 1 : 0);
+  return [y0, y0 + 1].flatMap((y) => {
+    const zhi = yearGz(`${y}-06-01`)![1];
+    const at = y === y0 ? today : from(y);
+    const all = [...fanTaisui(j, zhi, at).map((x) => `${x.name}${x.kind === '值' ? '是本命年' : '冲太岁'}`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}${x.kind}太岁（较轻）`)];
+    return all.length ? [`${y === y0 ? `${mdOf(from(y + 1))}立春以前` : `${y}年${mdOf(from(y))}立春以后`}：${all.join('，')}`] : [];
+  });
+}
+
+/** 节令、定好的日子要用的钟点。断网就不写钟点，日子照排。 */
+export async function yearHours(today: string): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
+  const near = Object.fromEntries((await digest().catch(() => [])).map((d) => [d.d, d.h]));
+  const far = seasons(today).filter((s) => s.hour && s.date <= yearEnd(today) && !(s.date in near)).map((s) => s.date);
+  const tzn = tzName(today);
+  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.slice(0, 16).join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? ((await r.json()) as { hours: Record<string, string> }).hours : {})).catch(() => ({})) : {};
+  const own = await Promise.all(comingDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
+  return { hours: { ...near, ...more }, picks: Object.fromEntries(own) };
+}
+
+/** 一行日期：「1月27日 周三」。 */
+export const rowDate = (d: string) => `${mdOf(d)} ${weekOf(d)}`;
+export const monthName = (ym: string, today = nowClock().day) => `${ym.slice(0, 4) === today.slice(0, 4) ? '' : `${ym.slice(0, 4)}年`}${Number(ym.slice(5))}月`;
+export const leftDays = (d: string, today: string) => { const n = gap(d, today); return n <= 0 ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };

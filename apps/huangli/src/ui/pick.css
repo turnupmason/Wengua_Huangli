@@ -101,7 +101,8 @@
 .app .pick-now-row > .is-swap { flex-basis: 100%; }
 .app .pick-now-row > :is(.is-fix, .is-swap) { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
 .app .pick-now-row > .is-fix[aria-pressed='true'] { background: none; color: var(--mo); }
-@media (min-width: 1000px) { .app .pick-now-row > p { flex: 0 1 auto; } .app .pick-now-row > button { display: none; } .app .pick-now-row > :is(.is-fix, .is-swap) { display: block; flex: none; padding: 0 16px; } }
+/* 电脑上结论卡就在旁边，「就定这天」只留卡里那颗 */
+@media (min-width: 1000px) { .app .pick-now-row > p { flex: 0 1 auto; } .app .pick-now-row > button { display: none; } .app .pick-now-row > .is-swap { display: block; flex: none; padding: 0 16px; } }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
 .alm-row { display: block; }
 /* 桌面上「筛选周末候选」和「按日期列表查看」同一行，原来只隔 3px，看着粘在一起 */
@@ -425,6 +426,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-teaser :is(.alm-teaser-best, .seal.alm-teaser-best, .alm-teaser-best button) { font-family: var(--hd); font-size: var(--fs-xl); font-weight: 700; line-height: 1.5; }
 /* 第十轮 F2-1：月历旁的「加到日历」；没内容时不占位 */
 .app .pick-cal-slot, .app .alm-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal { display: contents; } /* 第十一轮 r36-9：提示排在两颗按钮下面，不挤开「分享这天」 */
+.app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal > small { order: 9; flex-basis: 100%; }
+.app .pick-mine li { flex-wrap: wrap; }
+.app .pick-mine-acts { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: -4px 0 8px; }
 .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { display: flex; flex-basis: 100%; } /* 两个小入口并排，不叠在结论右边 */
 .app .alm-pick > .pick-brief > .pick-cal-slot:empty, .app .pick-cal-slot:empty { display: none; }
 .app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); font-size: var(--fs-sm); padding: 0 12px; }
@@ -607,8 +612,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell:not(.lv-top) > .seal { border: 0; background: none; font: 600 16px/20px var(--sn); transform: translateX(-50%); }
 }
 /* p20-N4：初一、十五那颗是配角，描边 */
-.app .pick-chuyi .add-cal { margin-top: 6px; }
-.app .pick-chuyi .add-cal > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); }
+.app :is(.pick-chuyi, .pick-meet) .add-cal { margin: 6px 0 12px; }
+.app :is(.pick-chuyi, .pick-meet, .pick-mine-acts) .add-cal > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); }
 /* p10-10：右边「开通会员」不把第二栏撑宽，「我家」和「更换事项」挨着 */
 @media (max-width: 680px) {
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; }

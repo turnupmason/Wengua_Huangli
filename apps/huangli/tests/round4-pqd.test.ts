@@ -1,4 +1,5 @@
 /** 第四轮 Q 区（搜索与事项入口）、K-08（繁体搜索）、D 区（价格「约合」、付款说明）可直接改的部分。 */
+import { askSearch } from '../src/domain/searchAsk';
 import { describe, expect, it } from 'vitest';
 import { searchEvents } from '../src/domain/eventSearch';
 import { toJian } from '../src/domain/fanti';
@@ -38,7 +39,8 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('产检')).toEqual(['qiuyi']);
     expect(ids('手术')).toEqual(['qiuyi']);
     expect(ids('冬至')).toEqual(['jisi']);
-    expect(ids('转运')).toEqual(['qifu']);
+    // 第十一轮 S 组：「转运」先给本命年那页，再指去祈福
+    expect(askSearch('转运', new Date('2026-12-22T00:00:00Z'))?.go.map((g) => g.href)).toEqual([expect.stringContaining('benming'), '#/pick?e=qifu&m=2027-02']);
     expect(ids('下葬')).toEqual(['anzang', 'chubin']);
     expect(ids('迁坟')).toEqual(['gaizang']);
     expect(ids('守孝')).toEqual(['chengfu']);
@@ -64,7 +66,7 @@ describe('Q 区别名只对到现有事项', () => {
   it('Q-14、Q-16：搜不到给最接近的几件，口气统一；Q-13 英文提示只支持中文；Q-17 起名指到推算', () => {
     // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有
     const r = searchEvents('种植园');
-    expect(r.none).toMatch(/^没有找到「种植园」/) /* 第十轮 p04-4：不说「不硬猜」 */;
+    expect(r.none).toMatch(/^「种植园」还没有单独的一条/) /* 第十轮 p04-4：不说「不硬猜」；第十一轮 r28-9：不说冷话 */;
     expect(r.hits).toEqual([]);
     // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
     expect(searchEvents('表白').link?.href).toBe('#/today');
@@ -86,7 +88,7 @@ describe('D 区：约合本地价、付款与试用说明', () => {
   it('D-04：锁卡价格一句带约合；D-0023：试用只一句（订阅先试用 7 天）', () => {
     expect(approxBoth('CN')).toBe('约合人民币 ¥201 / 年、¥40 / 月');
     // 第五轮 D-27：约合价各跟在年价、月价后面
-    expect(priceLine('CN')).toBe('会员 29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款。符合条件的账号可先免费试用 7 天，每个账号限一次。试用资格与首次扣款日以付款确认页为准。');
+    expect(priceLine('CN')).toBe('会员 29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款。符合条件的账号可先免费试用 7 天，每个账号限一次。要先填付款方式，第 8 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。');
     expect(priceLine(null)).not.toContain('约合');
     expect(TRIAL_NOTE).not.toMatch(/新账号|3 天/);
   });
