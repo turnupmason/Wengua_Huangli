@@ -13,6 +13,9 @@ const LEAK = /(?<!US)\$|undefined|NaN|null|\[object|[{}]/;
   const page = await (await browser.newContext({ viewport: { width: 390, height: 900 }, locale: 'zh-CN' })).newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && msg.text().includes('same key')) errs.push(msg.text());
+  });
   await page.goto(U);
   const shan = page.getByLabel('房子大门朝向');
   await shan.waitFor();
