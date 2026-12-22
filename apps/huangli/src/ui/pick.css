@@ -327,7 +327,12 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
 }
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--mo); background: var(--mo); color: var(--xuan); }
-@media (max-width: 680px) { .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; } }
+@media (max-width: 680px) {
+  .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; }
+  /* 第十轮 iPhone 看图：主按钮挤在句子中间——手机上另起一行 */
+  .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { display: flex; width: fit-content; margin-bottom: 4px; }
+  .app .alm-cal > .alm-calnote.is-empty > button:first-of-type + br { display: none; }
+}
 /* 设计复审 g2：没填「我家」时那句金色提示用了粗体，比事项名旁的按钮还抢眼——常规字重 */
 .app .alm-pick > .alm-jia:not([open]) > summary > span { font-weight: 400; }
 /* 复审 g1-54、g1-7：电脑上页头「我家」原在右栏最右，离事项名 800px，› 又在更右——左栏只占事项名和「更换事项」的宽，「我家」紧接着排，› 紧跟在字后 */
@@ -388,6 +393,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   /* 第十轮：上面留了 20px 给「休」，格子没跟着加高，章和 ✕ 就压住农历、节日（p02-2 等 4 人）：20 + 日期 + 农历 + 间距 + 章 + 底边 */
   .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: calc(4.25rem + 26px); }
   .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; left: auto; right: 4px; font-size: 11px; }
+  /* 选中的格子有粗边、圆角，「休」往里收，免得压在边框上（第十轮 iPhone 看图） */
+  .app .alm-grid:not(.as-list) > .alm-cell.is-sel > .alm-hol { top: 6px; right: 8px; }
 }
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
