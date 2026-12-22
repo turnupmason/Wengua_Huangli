@@ -115,7 +115,7 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
         while (k > 0 && n < 3) n += real(before[--k]);
         lead = before.slice(k); head[head.length - 1] = before.slice(0, k);
       }
-      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? squeeze(x) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead)}{xs[i - 1]}{squeeze(tail)}</span></>;
+      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x) : tidyStr(x)) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead)}{xs[i - 1]}{squeeze(tail)}</span></>;
     }
     const end = tidy(tail, 1); // 整段只有三个字时 tidy 原样返回：照样包起来（「…</a>按事看。」）
     return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x) : tidyStr(x)) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end)}</span> : end}</>;

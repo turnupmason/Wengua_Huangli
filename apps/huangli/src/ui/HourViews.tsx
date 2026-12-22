@@ -81,7 +81,7 @@ export function HourList({ hours, name, ppl, shop, rec }: { hours: ZiliaoHour[];
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
               <em className={verdictClass(preOff(h) ? '平' : h.verdict)}>{preOff(h) ? '不用' : h.verdict}</em>
             </p>}>
-            <p className="zl-say">{tidy([<b>{tidy(hourLead(h).replace(/^交节前(?=按上个月算)/, ''))}</b>, "：", tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
+            <p className="zl-say">{tidy([<b>{tidy(hourLead(h).replace(/^交节前(?=按上个月算)/, '') + '：')}</b>, tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>

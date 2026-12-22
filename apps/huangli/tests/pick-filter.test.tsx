@@ -284,3 +284,16 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
     localStorage.clear();
   }
 });
+
+// 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
+it('落在不宜的那天：总评下面接本月能办的一天，点了就过去', async () => {
+  const { node, current } = setup('banjia', '2026-12-23');
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑：12月24日（周四） ›'), { timeout: WAIT });
+  fireEvent.click(node('.leaf-wayout button')!);
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  await waitFor(() => expect(node('.leaf-wayout')).toBeNull()); // 能办的那天不再出这一行
+});
+it('免费用户落在不宜的那天，本月没有好日子的只指到月份', async () => {
+  const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子在：2027年\d+月 ›$/), { timeout: WAIT });
+});

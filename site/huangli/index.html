@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-a09e800230.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-5ea4438124.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-b44bb6b989.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-b1df9176ba.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -636,7 +636,7 @@ section.sec.alt { background: var(--card); }
     </div>
     <figure class="shots">
       <img class="phone" data-fan src="/huangli/img/hero.webp" width="390" height="800" fetchpriority="high" decoding="async" alt="问卦•黄历「今日」页：2026 年 12 月 24 日，黄道日，吉利的一天；下面是好时辰和宜、忌两栏">
-      <img class="peek" data-fan src="/huangli/img/pick.webp" width="390" height="301" decoding="async" alt="搬家选日结果：本月办「搬家入宅」最好的一天是 4 月 17 日，上吉，说到的 3 部古书都说可以">
+      <img class="peek" data-fan src="/huangli/img/pick.webp" width="390" height="281" decoding="async" alt="搬家选日结果：本月办「搬家入宅」最好的一天是 4 月 17 日，上吉，说到的 3 部古书都说可以">
     </figure>
   </div>
 </section>
@@ -833,14 +833,14 @@ section.sec.alt { background: var(--card); }
         <h3>给孩子起名</h3>
         <p>填姓和生日，配出一批名字。每个名字都写清读音、字义、五行和笔画，喜欢的可以收藏；自己想好的名字也能拿来看。</p>
         <a class="btn" href="/huangli/app/#/tuisuan/qiming">去起名</a>
-        <figure><img class="shot" data-fan src="/huangli/img/qiming.webp" width="390" height="440" loading="lazy" decoding="async" alt="起名结果示例：林姓女孩，第 1 个名字林诗雯，附拼音、字义、五行与笔画（示例资料，虚构）"><figcaption>林姓女孩，配出的名字（示例）</figcaption></figure>
+        <figure><img class="shot" data-fan src="/huangli/img/qiming.webp" width="390" height="440" loading="lazy" decoding="async" alt="起名结果示例：林姓女孩，第 1 个名字林蔚澄，附拼音、字义，标出「笔画吉」「字带木、水」（示例资料，虚构）"><figcaption>林姓女孩，配出的名字（示例）</figcaption></figure>
       </div>
       <details class="cmp-d feat" data-mfold open>
       <summary><h3>书桌放哪边，哪天去考试</h3><span class="cmp-hint">看示例</span></summary>
       <p>填孩子的生日，算出家里的文昌位，再看哪些日子和时辰报名、拜师好。</p>
       <a class="btn" href="/huangli/app/#/tuisuan/wenchang">看文昌位</a>
       <figure>
-        <img class="shot" data-fan src="/huangli/img/wenchang.webp" width="390" height="641" loading="lazy" decoding="async" alt="推算「文昌位与考试」结果示例：开头一句「文昌位：正南」，下面是挑日子、挑时辰、考试那天，以及「可以这样用」三条（学生生日与考试日子为虚构）">
+        <img class="shot" data-fan src="/huangli/img/wenchang.webp" width="390" height="591" loading="lazy" decoding="async" alt="推算「文昌位与考试」结果示例：开头一句「文昌位：正南」，下面是挑日子、考试那天，以及「可以这样用」两条（学生生日与考试日子为虚构）">
         <figcaption>文昌位与考试：先给结论，再说怎么做（示例）</figcaption>
       </figure>
       </details>
@@ -1054,9 +1054,9 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历办说为么内价开单场给择师帮数这听谁书选别条写结业签约装费录时会员换样农发没里张鳌头虑记资冲协纪诹览后枢学讲义复计综贼级两准当对个标绿变摊几点页话来过网络无岁节气还订双动带预详属龙进门筛荐类见与据墙铺顶营车户满项宝请亲厂远长试证职烫殡愿庙宫观扫坟论处参范围软纸词买针诉梦输笔画读边摆报儿关从适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财余绍课较检仅实际额银组织体暂规则断语丧馆并连档谨横竖红电图设备机导专题吗传统广闻讯术释态栏着补于殓灵斩启攒寿妇显钉旧医询称务识间隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
-var FF = '問黃曆辦說為麼內價開單場給擇師幫數這聽誰書選別條寫結業簽約裝費錄時會員換樣農發沒裡張鰲頭慮記資沖協紀諏覽後樞學講義復計綜賊級兩準當對個標綠變攤幾點頁話來過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類見與據牆鋪頂營車戶滿項寶請親廠遠長試證職燙殯願廟宮觀掃墳論處參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關從適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財餘紹課較檢僅實際額銀組織體暫規則斷語喪館並連檔謹橫豎紅電圖設備機導專題嗎傳統廣聞訊術釋態欄著補於殮靈斬啟攢壽婦顯釘舊醫詢稱務識間隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
-var FW = '登录 登入 理发 理髮 复核 複核 周四 週四 周日 週日 周六 週六 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周一 週一 周二 週二 周三 週三 周五 週五 冬月 十一月 服务器 伺服器';
+var FJ = '问黄历领证开业试个内单场课价帮这说听谁书摆别为么话诉办结签约发装没广录选预费时会员对几样实当钟点矶伦换农里张鳌头虑记资冲协纪诹览后枢择学讲义复计综贼级读两准标绿变摊给梦见来过网络无写岁节气还订双动带详属龙进门筛荐类数页与据墙铺顶营车户宝满请亲医诊检礼师报厂远长职烫殡愿庙宫观扫坟殓论处参范围软纸横闻讯词机买针项笔画欢边输儿关从适条顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财余绍较仅际额银组织体暂规则断语图丧馆并连档谨竖红电设备导专题吗传统术释态栏着补于灵斩启攒寿妇显钉旧询称务识间隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转们压虚构脚';
+var FF = '問黃曆領證開業試個內單場課價幫這說聽誰書擺別為麼話訴辦結簽約發裝沒廣錄選預費時會員對幾樣實當鐘點磯倫換農裡張鰲頭慮記資沖協紀諏覽後樞擇學講義復計綜賊級讀兩準標綠變攤給夢見來過網絡無寫歲節氣還訂雙動帶詳屬龍進門篩薦類數頁與據牆鋪頂營車戶寶滿請親醫診檢禮師報廠遠長職燙殯願廟宮觀掃墳殮論處參範圍軟紙橫聞訊詞機買針項筆畫歡邊輸兒關從適條順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財餘紹較僅際額銀組織體暫規則斷語圖喪館並連檔謹豎紅電設備導專題嗎傳統術釋態欄著補於靈斬啟攢壽婦顯釘舊詢稱務識間隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉們壓虛構腳';
+var FW = '理发 理髮 登录 登入 复核 複核 周四 週四 周六 週六 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周五 週五 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {
