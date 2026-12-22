@@ -128,6 +128,7 @@ describe('起名（r13-7、r13-8、r23-4、r40-11）', () => {
     for (const x of ['沈', '陈', '李']) {
       const l = twins(list(x, '男', true), list(x, '女', true));
       expect(l.length, x).toBeGreaterThan(3);
+      expect(l.some((p) => p.zi === '凡')).toBe(false);
       const all = l.flatMap((p) => [p.a.ming, p.b.ming]);
       expect(new Set(all).size).toBe(all.length);
       expect(l[0].zi).not.toBe(l[1].zi);

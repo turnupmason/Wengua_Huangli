@@ -593,7 +593,9 @@ export interface Pair { a: Peizi; b: Peizi; zi: string }
  * 双胞胎（D-0039、r23-4）：两份名单里各取一个，同一位置用同一个字，另一个字声母、韵母都不同，叫起来分得清；
  * 每个名字只用一次，同一个字最多两对。a、b 是同一份名单时就是两个男孩（女孩）。
  */
-export function twins(a: Peizi[], b: Peizi[], max = 24): Pair[] {
+export function twins(a0: Peizi[], b0: Peizi[], max = 24): Pair[] {
+  const bright = (l: Peizi[]) => { const x = l.filter((p) => ![...p.ming].some((c) => DULL.has(c))); return x.length ? x : l; }; // 指名要「凡」的才出
+  const [a, b] = [bright(a0), bright(b0)];
   const out: Pair[] = [];
   const used = new Set<string>();
   const count = new Map<string, number>();
