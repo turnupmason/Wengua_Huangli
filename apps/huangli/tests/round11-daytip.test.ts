@@ -97,7 +97,7 @@ describe('小组件、提醒、日历订阅都是这一句', () => {
     expect(notices({ daily: '08:00' }, '2026-12-24T09:00', { days: [x], picked: [], gods: [] })[0].body.startsWith(x.s)).toBe(true);
     // 「办事挑 15–17 点」那种日子，提醒后面不再接一遍好时辰
     const y = xs.find((v) => v.d === '2026-12-28')!;
-    expect(notices({ daily: '08:00' }, '2026-12-27T09:00', { days: [y], picked: [], gods: [] })[0].body.split(y.h!.replace(/ 点$/, '')).length).toBe(2);
+    expect(notices({ daily: '08:00' }, '2026-12-27T09:00', { days: [y], picked: [], gods: [] })[0].body).toMatch(/^(?!.*好时辰).*点之间/s);
     const ics = feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date('2026-12-23T02:00:00Z'), leafFor)!.body.replace(/\r?\n[ \t]/g, '');
     expect(ics).toContain(x.t);
     expect(ics).toContain(x.p.s);
