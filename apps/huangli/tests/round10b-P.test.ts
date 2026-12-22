@@ -186,3 +186,11 @@ describe('p14-5：选日子的胎神和今日页、分享同一套白话', () =>
     expect(pick).not.toContain('看分享给你的那段文字'); // p38-N6
   });
 });
+
+describe('p24-N2：推荐框「要留意」也指到同一天', () => {
+  it('推荐框、列表、详情都从 hourAltDay 拿', () => {
+    const pick = readFileSync(`${__dirname}/../src/ui/PickView.tsx`, 'utf8');
+    expect(pick).toContain('bjLocal(altIn(t, d), d)');
+    expect(pick.match(/hourAltDay\(/g)!.length).toBe(2); // 推荐框、详情；列表走 fewSay（里面同一个函数）
+  });
+});
