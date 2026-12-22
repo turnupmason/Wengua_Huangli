@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-59602197bd.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-656a66bcd7.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-e9e7ec803f.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-07f71ff669.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py，第十一轮 r31-6） */
 :root {
   --xuan: #f8f5ec; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
@@ -696,7 +696,7 @@ section.en-sec { padding-block: 12px; }
           <p id="vote-note">* 《鳌头通书》剃头篇说丙日、丁日不剃头，这天是丙寅日。</p>
           <p id="review-note">† 《剋择讲义》说这天逢天贼等小忌，书里有化解的办法，所以只提醒，不改等级。</p>
           <p><a class="vote-source" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md">到「典籍」读《玉匣记》 ›</a></p>
-          <p>表里八部书：前七部投六票，《协纪》和《诹吉》同源，合算一票，两书说法不同时以《协纪》为准。「—」表示这部书当天对这件事没说宜也没说忌，不计票。最后一行《剋择讲义》不计票，只复核忌日。</p>
+          <p>表里八部书，一共六票：《协纪》和《诹吉》同源，合算一票，两书说法不同时以《协纪》为准；最后一行《剋择讲义》不计票，只复核忌日。「—」表示这部书当天对这件事没说宜也没说忌，不计票。</p>
         </div>
       </details>
     </figure>
@@ -921,9 +921,9 @@ section.en-sec { padding-block: 12px; }
         <p class="per">按月以美元扣款<span id="month-estimate" hidden>，<span></span></span></p>
         <details data-mfold open>
           <summary>会员包含什么？</summary>
-          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>典籍其余篇目（各书第二篇起）与全文检索</li><li>推算 20&nbsp;项：八字合婚、起名、解梦、小六壬、出行、文昌位、宿曜本命宿、修房动土方位、哪年哪月动工、大门与水路方位等</li></ul>
+          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li>典籍其余篇目（各书第二篇起）与全文检索</li><li>推算 20&nbsp;项：八字合婚、起名、解梦、小六壬、出行、文昌位、宿曜本命宿、修房动土方位、哪年哪月动工、大门与水路方位等</li></ul>
         </details>
-        <p class="per try">包月：先填付款方式，当天不扣钱。试完自动续费，每月 5.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的账号」›「管理订阅」里取消，就不收钱。</p>
+        <p class="per try">包月：先填付款方式，当天不扣钱。试完自动续费，每月 5.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的」›「我的账号」›「管理订阅」里取消，就不收钱。</p>
         <a class="btn" data-try href="/huangli/app/#/pick?join=1&amp;plan=month">免费试 7&nbsp;天</a>
       </div>
       <div class="plan hl">
@@ -931,13 +931,13 @@ section.en-sec { padding-block: 12px; }
         <p class="p">29.99&nbsp;美元 <small>/ 年</small></p>
         <p class="per">按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="189" hidden>约合新台币 948</span><span data-fx="SG" data-month="8" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8" hidden>约合加元 41</span><span data-fx="AU" data-month="9" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4" hidden>约合英镑 £22</span></span></p>
         <ul><li>月度会员的全部内容</li><li>一年只付一次，约合每月 2.50&nbsp;美元，比按月约省 58%</li></ul>
-        <p class="per try">包年：先填付款方式，当天不扣钱。试完自动续费，每年 29.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的账号」›「管理订阅」里取消，就不收钱。</p>
+        <p class="per try">包年：先填付款方式，当天不扣钱。试完自动续费，每年 29.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的」›「我的账号」›「管理订阅」里取消，就不收钱。</p>
         <a class="btn zhu" data-try href="/huangli/app/#/pick?join=1&amp;plan=year">免费试 7&nbsp;天</a>
       </div>
     </div>
     <details class="note fx-d"><summary>怎么付、怎么取消、退款和收据</summary>
       <p>网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体<span class="nw">哪些卡能付</span>，以付款页和发卡行为准；暂时不能用<span class="nw">微信支付</span>、<span class="nw">支付宝</span>。</p>
-      <p>可在「我的账号」的「管理订阅」里取消。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30&nbsp;天内来信，核实后原路退。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
+      <p>可到「我的」›「我的账号」›「管理订阅」里取消。扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30&nbsp;天内来信，核实后原路退。退款规则见<a class="ul" href="/terms#almanac">使用条款</a>。</p>
       <p>网页付款后，账单会发到你付款时填的邮箱，要报销的留着；在 App Store 买的，收据由 Apple 发。</p>
       <p>黄历与<span class="nw">问卦•梅花易数</span>用同一个问卦账号。梅花易数的会员（含永久会员）可直接使用黄历会员功能；黄历会员只含黄历，不含梅花易数的断语。</p>
     </details>
@@ -953,17 +953,18 @@ section.en-sec { padding-block: 12px; }
       <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会告诉你这个月哪天最好。只有「平」时，会标明「可考虑」。没有合适的日子，会告诉你最近哪天好。会员还能看逐日理由，术语附白话解释。</p></details>
       <details><summary>为什么有些日子和纸本黄历不一样？</summary><p>纸本黄历一般照自家用的那部通书印宜忌。这里的宜忌由几部古书合看排出：宜栏只列合看上吉、次吉的事，忌栏列大凶的、和两部以上书说忌的事，其余每件事这天是什么等级，在宜忌下面也能查到。所以有的日子纸本上写着宜，这里没有列，或者反过来。要办哪件事，去「选日子」看那件事。</p></details>
       <details><summary>家里有孕妇，能看胎神吗？</summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
+      <details><summary>家里的生日、忌日，能排在一起看吗？</summary><p>能。右上角「我的」里有「我们家的一年」：填过的生日、忌日、过节和定好的事排在一张上，写明哪天过、几点好、冲到家里谁。最近的月份免费看，后面的月份列出名字；全年和打印（也能存成 PDF）是会员的。农历生日每年自动换成公历。</p></details>
       <details><summary>家里人的生日会上传吗？</summary><p>选日查询不会上传完整生日、出生时刻或称呼。「我家」和日课单的完整资料保存在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」时，免费选日预告也会发送这个选项。<a class="ul" href="/privacy#almanac">查看隐私说明</a></p></details>
       <details><summary>分享给别人时，会带上家人的资料吗？</summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary>支持哪些设备？需要下载吗？</summary><p>不用。网页版手机、电脑都能用。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版；安卓版正在筹备。iPhone 版还有桌面小组件，和每天早上一句的提醒。</p></details>
       <details><summary>iPhone 版什么时候上架？</summary><p>上架那天会写在<a class="ul" href="/huangli/app/gengxin">更新记录</a>里。现在就能用：在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」，桌面上就有图标，点开和 App 一样。</p></details>
-      <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，<span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
+      <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，<span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录（右上角「我的」›「登录」），黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary>方法与依据</summary>
         <div class="method">
           <h4>等级怎么定</h4>
-          <p>《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书逐日合看（《协纪》《诹吉》一脉相承，算一票）。两书都有说法时，以《协纪》为准。</p>
+          <p>《玉匣记》《钦定协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部古书逐日合看。《剋择讲义》不计票，专查忌日；《协纪》《诹吉》一脉相承，算一票，两书都有说法时，以《协纪》为准。</p>
           <p>先数票：说忌的不少于说宜的（包括哪部书都没表态），先定为「凶」；说宜的更多、但有忌票，先定为「平」；没有忌票，一两票宜通常是「次吉」，三票以上通常是「上吉」。</p>
-          <p>第八部《剋择讲义》不单独计票，按具体事项复核忌日，可能调整等级。遇到大忌，避开当天。俗忌只有这本书提到时降一等，其他书也提到时避开当天。标为「可制」的，和其他书里的零散讲究一样：一天里有两条以上说不宜，降一等；只有一条的，同一等级里排在后面；说宜的排在前面。</p>
+          <p>《剋择讲义》按具体事项复核忌日，可能调整等级。遇到大忌，避开当天。俗忌只有这本书提到时降一等，其他书也提到时避开当天。标为「可制」的，和其他书里的零散讲究一样：一天里有两条以上说不宜，降一等；只有一条的，同一等级里排在后面；说宜的排在前面。</p>
           <p>其他规则也会影响等级。比如《协纪辨方书》的宜忌等第为「下下」，或没有宜票且至少三票忌，先按「大凶」处理。事项专条、家人资料和可用时辰也可能改变最终等级，请以所选事项当天的说明为准。</p>
           <h4>其余的书做什么</h4>
           <ul>
@@ -1021,8 +1022,8 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内单课办价帮关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费选对样时实当矶机画国换会错间农里张鳌头虑记资冲协纪诹览枢择学讲义复计综贼级读两准员标绿写摊给梦见图红扫码丢东来丧师户种筛带条还馆号较并连论档与属岁谨语变横竖纸电设备导边类数据动愿殓殡节斋苹删诞气陆湾马亚进处闻讯坏荐认买针项鸣余随笔欢虚构坚贞温树忧经详输亲报儿从适顺该辈现烫喷鹊区预账钱确页续参币镑财细绍双检阅网银体暂误规则邮销着断题软吗传统术释栏妇显钉旧医请询称务识隐维链载脑将筹组钦脉态独调响专终补诗长灵烧坟寿驹栈运风转浅远压钥脚';
-var FF = '問黃曆領證開業試個內單課辦價幫關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費選對樣時實當磯機畫國換會錯間農裡張鰲頭慮記資沖協紀諏覽樞擇學講義復計綜賊級讀兩準員標綠寫攤給夢見圖紅掃碼丟東來喪師戶種篩帶條還館號較並連論檔與屬歲謹語變橫豎紙電設備導邊類數據動願殮殯節齋蘋刪誕氣陸灣馬亞進處聞訊壞薦認買針項鳴餘隨筆歡虛構堅貞溫樹憂經詳輸親報兒從適順該輩現燙噴鵲區預帳錢確頁續參幣鎊財細紹雙檢閱網銀體暫誤規則郵銷著斷題軟嗎傳統術釋欄婦顯釘舊醫請詢稱務識隱維鏈載腦將籌組欽脈態獨調響專終補詩長靈燒墳壽駒棧運風轉淺遠壓鑰腳';
+var FJ = '问黄历领证开业试个内单课办价帮关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费选对样时实当矶机画国换会错间农里张鳌头虑记资冲协纪诹览枢择学讲义复计综贼级读两准员标绿写摊给梦见图红扫码丢东来丧师户种筛带条还馆号较并连论档与属岁谨语变横竖纸电设备导边类数据动愿殓殡节斋苹删诞气陆湾马亚进处闻讯坏荐认买针项鸣余随笔欢虚构坚贞温树忧经详输亲报儿从适顺该辈现烫喷鹊区预账钱确页续参币镑财细绍双钟检阅网银体暂误规则邮销着断题软吗传统术释栏妇显钉旧医请询称务识隐维链载脑将筹组钦专脉态调响终补诗长灵烧坟寿驹栈运风转浅远压钥脚';
+var FF = '問黃曆領證開業試個內單課辦價幫關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費選對樣時實當磯機畫國換會錯間農裡張鰲頭慮記資沖協紀諏覽樞擇學講義復計綜賊級讀兩準員標綠寫攤給夢見圖紅掃碼丟東來喪師戶種篩帶條還館號較並連論檔與屬歲謹語變橫豎紙電設備導邊類數據動願殮殯節齋蘋刪誕氣陸灣馬亞進處聞訊壞薦認買針項鳴餘隨筆歡虛構堅貞溫樹憂經詳輸親報兒從適順該輩現燙噴鵲區預帳錢確頁續參幣鎊財細紹雙鐘檢閱網銀體暫誤規則郵銷著斷題軟嗎傳統術釋欄婦顯釘舊醫請詢稱務識隱維鏈載腦將籌組欽專脈態調響終補詩長靈燒墳壽駒棧運風轉淺遠壓鑰腳';
 var FW = '理发 理髮 登录 登入 复核 複核 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 默认 預設 周末 週末 重复 重複 邮箱 電郵 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;

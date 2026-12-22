@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { pickSource } from './pickSource';
 import { basisOf, eventMonth, folkNotes } from '../server/almanac';
 import { dayFacts } from '../server/yuxiaji';
-import { KAOSHI_LEAD, folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { folkFixedOf, tierOf } from '../src/domain/almanacShared';
+import { goAnyway } from '../src/domain/calendarShare';
 import { fixedDay, fixedOf, jieLingOf, personOf, shareText, tierLine } from '../src/domain/share';
 import { sealOf, shareImageContent } from '../src/domain/shareImage';
 import { mergeNotes, shaWait } from '../src/domain/pro';
@@ -52,7 +53,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
     const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
-    expect(t.split('\n')[0]).toMatch(new RegExp(`日，日子是定的，照常去考（能自己挑日子的：${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
+    expect(t.split('\n')[0]).toMatch(new RegExp(`日，考试、面试的日子是定的，照常去考（还能挑日子的：这天${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
     expect(t).not.toMatch(/这天不宜考试、面试/);
     const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
     expect(img.fixed).toBe('考试、面试的日子是定的');
@@ -63,10 +64,10 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(fixedOf('kaoshi', good)).toBe('');
   });
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
-    expect(KAOSHI_LEAD).toBe('考试、面试的日子是定的，照常去考，下面帮你挑时辰');
+    expect(goAnyway('kaoshi')).toBe('考试、面试的日子是定的，照常去考'); // 第十一轮 D-0039：钟点由页面接在后面
     const common = src('ui/AlmanacLeaf.tsx');
-    expect(common).toMatch(/event === 'kaoshi' && !good \? \(/);
-    expect(common).toMatch(/能自己挑日子的，对「\{ev\}」来说：/);
+    expect(common).toMatch(/goAnyway\(event\) && !good \? \(/);
+    expect(common).toContain('elseSay(tier)');
     expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');

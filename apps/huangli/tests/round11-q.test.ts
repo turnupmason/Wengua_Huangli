@@ -24,3 +24,83 @@ describe('只有一两个时辰能用的好日子，和等级写在一起（r20-
   });
   it('凶日不接这句', () => expect(goodSay('凶', '只有 13–15 点能用', 'kaiye')).toBe('不宜，另挑日子'));
 });
+
+describe('日子改不了的事，第一句只说照常去（D-0039；r06-2、r08-2、r08-3、r10-3、r32-10）', () => {
+  it('不宜的日子：考试、看病、出行同一处取话；分享、印章照它；好日子不说', async () => {
+    const { fixedOf, goAnyway, elseSay } = await import('../src/domain/calendarShare');
+    const bad = { cautions: [], level: '忌', zonghe: { tier: '大凶' } } as never;
+    const good = { cautions: [], level: '宜', zonghe: { tier: '上吉' } } as never;
+    for (const e of ['kaoshi', 'qiuyi', 'chuxing']) { expect(goAnyway(e)).toMatch(/照常/); expect(fixedOf(e, bad)).not.toBe(''); expect(fixedOf(e, good)).toBe(''); }
+    expect(fixedOf('qiyue', bad)).toBe('');
+    expect(elseSay('凶')).toBe('还能挑日子的看这里：这天凶');
+  });
+  it('前后三天最好的也是凶，不劝人改过去', async () => {
+    const { whichDay } = await import('../src/domain/decisive');
+    const ds = eventMonth('2026-12', 'chuxing').days;
+    const p = ds.find((d) => d.date === '2026-12-28')!;
+    expect(whichDay(ds, p, '2026-12-22')).toMatchObject({ kind: 'none', show: { date: '2026-12-28' } });
+  });
+});
+
+describe('习俗定的日子，第一句照习俗办（r18-2、r18-6、r19-4）', () => {
+  it('尾牙、做牙、清明立碑：会员判语和免费撕页同一个名目；初一十五不重复；今日页也说', async () => {
+    const { jielingOf } = await import('../src/ui/common');
+    const { folkLead } = await import('../src/domain/plain');
+    const { dayFacts } = await import('../server/yuxiaji');
+    const { leafOf, folkNotes } = await import('../server/almanac');
+    for (const [ev, d, name] of [['jisi', '2027-01-23', '尾牙'], ['jisi', '2027-03-09', '头牙'], ['libei', '2027-04-05', '清明']] as const) {
+      const cautions = folkNotes(ev, dayFacts(d));
+      expect(cautions.filter((c) => c.startsWith(`这天是${name}：按节令`))).toHaveLength(1);
+      expect(jielingOf(ev, { cautions })).toBe(name);
+      expect(jielingOf(ev, null, leafOf(d))).toBe(name);
+    }
+    expect(jielingOf('libei', null, leafOf('2027-04-06'))).toBe('');
+    expect(folkLead('正月初八')).toContain('照常开');
+    expect(folkLead('腊月十六')).toContain('尾牙');
+    expect(folkLead('正月初九')).toBe('');
+  });
+});
+
+describe('《剋择讲义》那句说人话（r17-3、r17-4）', () => {
+  it('一个人既当主事人又当女主人：同一条只说一次；定等级的先说', async () => {
+    const { sameShu, downWhy } = await import('../src/domain/plain');
+    expect(sameShu(['属羊的你本命三杀日又相刑', '属羊的你的女主人本命三杀日又相刑'])).toEqual(['属羊的人本命三杀日又相刑']);
+    expect(sameShu(['属羊的你本命三杀', '属马的她本命三杀'])).toHaveLength(2);
+    const j = eventMonth('2026-12', 'anchuang', undefined, { gz: '辛未', nv: '辛未', one: '1', shan: '午' } as never).days.find((x) => x.date === '2026-12-26')!;
+    expect(downWhy(j.zonghe!, { ji: j.ji })).toMatch(/^老通书说这天逢「三杀」/);
+  });
+});
+
+describe('坏消息的说法（r19-1、r19-2、r31-1、r02-5）', () => {
+  it('坟的坐向整年犯忌：免费给原因、这个月相对好的一天、往后最早能办的一天，后一天和会员「最早要到」同一天', () => {
+    const zhu = { fen: '子' } as never;
+    const now = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'now');
+    expect(now.none).toMatch(/^坟的坐向今年犯了整年的忌，叫「岁破」「三煞」，/);
+    expect(now.least).toMatchObject({ date: '2026-12-24' });
+    const y = teaserOf('2026-12', 'fuzang', undefined, '2026-12-22', zhu, undefined, false, '2026-12-22', undefined, 'year').year!;
+    expect([y.first, y.next]).toEqual([null, { date: '2028-05-12', tier: '平' }]);
+    // 十二个月里有日子的不多算
+    expect(teaserOf('2026-12', 'libei', undefined, '2026-12-22', undefined, undefined, false, '2026-12-22', undefined, 'year').year!.next).toBeUndefined();
+  });
+  it('同级里说不宜的书更少却排在后面的，说清输在哪', async () => {
+    const { leadWhy, compareWith } = await import('../src/domain/rank');
+    const { isGood, noHourDay } = await import('../src/domain/almanacShared');
+    const ds = eventMonth('2027-01', 'qiyue').days.filter((d) => isGood(d) && !noHourDay(d)).sort(compareWith());
+    expect(leadWhy(ds[0], ds)).toContain('1月11日说不宜的书虽然少，但');
+  });
+  it('剪头发、洗澡这类小事只写「不宜」；别的事照写等级，好日子不变', async () => {
+    const { tierWord } = await import('../src/domain/almanacShared');
+    expect([tierWord('大凶', 'titou'), tierWord('凶', 'muyu'), tierWord('次吉', 'titou'), tierWord('大凶', 'jiaqu'), tierWord('大凶')]).toEqual(['不宜', '不宜', '次吉', '大凶', '大凶']);
+    expect(goodSay('大凶', '', 'titou')).toBe('改天就行');
+    expect(goodSay('大凶', '', 'jiaqu')).toBe('很不宜，另挑日子');
+  });
+});
+
+it('合并后（D-0039）：各处不再写「婚凶年」，电脑上月历下那颗「就定这天」收起，两颗同一个条件', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { plainLine } = await import('../src/domain/plain');
+  for (const who of ['虎的新郎不宜娶亲', '鸡的新娘不宜出嫁']) expect(plainLine(`今年（未年）是属${who}的年份（合婚说的婚凶年），只提醒（等级不变）`)).toBe('今年（未年）有老讲究说新人宜缓，讲究的先问长辈');
+  expect(plainLine('今年是新人的婚凶年（男厄、女产年）：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德（只说明）')).toBe('说新人宜缓的那条老讲究可以化解：《剋择讲义》说逢三德、三奇、贵人登天门可化，这天值天德');
+  expect(readFileSync('src/ui/pick.css', 'utf8')).toMatch(/min-width: 1000px\) \{ \.app \.pick-now-row > button \{ display: none/);
+  expect(readFileSync('src/ui/PickView.tsx', 'utf8')).toMatch(/const canFix = !!pickRow &&/);
+});
