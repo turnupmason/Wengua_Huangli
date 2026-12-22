@@ -435,7 +435,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .pick-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
 .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { margin: 2px 0 8px; }
-.app .pick-day-details + .pick-cal-slot .add-cal { margin-top: 10px; }
+.app .pick-day-details + .pick-cal-slot { margin-top: 10px; }
 
 /* —— 第十轮 F2 —— */
 /* 浅红点＝凶（p08-9）；「无时」＝平但白天没有能用的时辰（p16-3） */
