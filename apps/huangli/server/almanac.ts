@@ -599,7 +599,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
     const ys = all.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who)));
     // 出处：《剋择讲义》另说的那一年注明（AI 用户 n3：2031 没注出处）
     const ke = ys.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who) && x.includes('《剋择讲义》')));
-    if (ys.length) years.push(`${ys.join('、')} 年是${who}（属${animal(z)}）的婚凶年${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')} 年出自《剋择讲义》）` : ''}`);
+    if (ys.length) years.push(`${ys.join('、')} 年，老讲究说${who}（属${animal(z)}）宜缓${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')} 年出自《剋择讲义》）` : ''}`);
     // 当年太岁冲新人生肖（AI 用户 y3：2027 太岁冲新娘，全年降一等，顶部没写）
     const ts = all.filter((y) => minorOf(y).some((x) => x.includes('太岁冲') && x.includes(who)));
     if (ts.length) years.push(`${ts.join('、')} 年太岁冲${who}（属${animal(z)}）`);
@@ -607,7 +607,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   // 第五轮 F-99：直接说哪一年起不再逢婚凶年、太岁冲新人
   const allMinor = (y: number) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).tips;
   const clear = years.length ? Array.from({ length: 12 }, (_, k) => y0 + k).find((y) => !allMinor(y).some((x) => x.includes('婚凶年') || x.includes('太岁冲'))) : undefined;
-  if (clear) years.push(`往后最近一个不逢婚凶年、太岁冲的是 ${clear} 年`);
+  if (clear) years.push(`往后最近一个宜缓、太岁冲都不逢的是 ${clear} 年`);
   const byWho = new Map<string, number[]>();
   for (let n = 1; n <= 12; n++)
     for (const x of coupleChecks({ ...f0, monthNo: n }, couple).minor) {
@@ -619,7 +619,7 @@ export function hunNoteOf(month: string, couple: Couple): string {
   const parts = [...years, ...(months.length ? [`每年农历（按节气算）${months.join('；')}`] : [])];
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人只提醒、同级排后；对谁不利的月份仍降一等
   // 第八轮第二轮 share#6（T3.7）：页顶这句说人话，不说「只作提醒」「降一等」
-  const tail = [years.length && '逢婚凶年、太岁冲的日子照样能办，只在同样好的日子里排在后面', months.length && '对谁不利的月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
+  const tail = [years.length && '逢宜缓、太岁冲的年份照样能办，只在同样好的日子里排在后面', months.length && '对谁不利的月份里的日子差一些：原本上吉、次吉的仍可办，原本只是「平」的就成了「凶」'].filter(Boolean).join('；');
   return parts.length ? `按两人的生肖合婚：${parts.join('；')}。年份按立春换年（约2月4日）。${tail}。` /* 走查 2026-12-20：只看生肖、生年，不叫「八字」（推算里另有八字合婚）；日期写法和前面「约3月6日起」一样不空格 */ : '';
 }
 /** 节气月大约从公历哪天起（立春约 2 月 4 日起为正月……），只作对照。 */

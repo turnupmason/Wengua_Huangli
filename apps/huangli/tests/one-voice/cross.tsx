@@ -515,10 +515,10 @@ export const CROSS: Cross[] = [
   { id: '婚凶年说得一重一轻', say: '合婚把婚凶年说得很重，选日子首屏、日课单收在折叠里', group: 'C/J/P', samples: ['r11-7', 'r15-4'], run: async () => {
     const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^测算/), tag: '合婚' });
     // D-0039：两处都写「2027年有老讲究说新人宜缓，讲究的先问长辈」，不出「婚凶年」，也不说成不能结
-    const SAY = /2027[^。]{0,8}年有老讲究说新人宜缓，讲究的先问长辈/;
+    const SAY = /2027[^。]{0,8}年(（未年）)?有老讲究说新人宜缓，讲究的先问长辈/;
     const a = line(h, SAY);
     if (!a) return miss('合婚页「新人宜缓」那句');
-    const p = await dayPage('2027-06-16', 'jiaqu', '没填', false);
+    const p = await dayPage('2027-06-16', 'jiaqu', '没填', true);
     const bad = [h, p].map((x) => x.face.find((l) => /婚凶年|不宜(娶亲|出嫁)/.test(l))).find(Boolean);
     if (bad) return [{ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['还有一处说重了', cut(bad)] }];
     return /照常办/.test(a) && p.lines.some((l) => SAY.test(l)) ? [] : [{ at: '2027 年 婚嫁（属鼠＋属虎）', a: ['合婚', cut(a, 120)], b: ['选日子 6月16日', line(p, /宜缓/) ?? '没有同一句'] }];
