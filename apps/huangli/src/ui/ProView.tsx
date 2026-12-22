@@ -11,11 +11,11 @@ import { proHourLabel, proTime, swapZhu, siZhuClash, suDup, xzGoodTail, joinPare
 import { zuoqi } from '../domain/zuoqi';
 import { COUPLE_WHO, oneParen, say, sayLite } from '../domain/say';
 import { shiftMonth } from '../domain/selection';
-import { dayGz as dayGzOf } from '../domain/ganzhi';
+import { dayGz as dayGzOf, isYang } from '../domain/ganzhi';
 import { banquetLine, dateLabel, hunSaid, hoursLine } from '../domain/share';
 import { errText as netText, fetchBasis, fetchEvent, fetchShan, tzOf, whereCn } from '../services/api';
 import { badTime, normTime, bjOf, familyGz, gzOfYear, partnerLabel, jiaNames, loadStore, newHomeOf, useJia, wifeLead, zhuFor, type Jia } from '../services/jia';
-import { BirthInput, BirthPlace, ZhDate, saveFile } from './JiaCard';
+import { BirthInput, BirthPlace, EIGHT, ZhDate, saveFile } from './JiaCard';
 import type { EntitlementState } from '../services/entitlement';
 import { AlmanacLock, RankCard, urgentRank, hint, levelText, useRemote } from './common';
 import { compareWith, jumpWith, lateHead, rankMonth } from '../domain/rank';
@@ -1312,13 +1312,20 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {/* 第五轮裁决 37（G-57）：只说怎么挑的，不说「两边等级不同」吓人 */}
           {c.type !== 'marriage' && (c.type === 'sangshi' ? !wangGzOf(c) : c.type === 'zaozang' ? (c.items.includes('shuzao') && !zhuGz) || (c.items.includes('anzang') && !wangGzOf(c)) : !zhuGz) && <p className="pro-why">{tidy(c.type === 'baobao' ? `先填宝宝生日${jiaOpts.length ? '，或从「我家」带入孩子' : (sets.some((j) => (j.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth))) ? '（「我家」里的孩子都已过了百日，不在这里列；新添的宝宝在「我家」加上后可以从这里带入）' /* 第十轮回归 g4 */ : '（「我家」里还没有一岁以内的孩子：先在「我家」加上，还没出生的填预产期，就能从这里带入）' /* 第九轮 J9（x4-T3） */)}：满月酒、剃胎头从满月那天起挑，百日从出生第 100 天起挑，按离满月、百日近的排；没填生日先不列日子。` : `没填${c.type === 'sangshi' ? mainName(c, 'anzang') : c.type === 'zaozang' ? [c.items.includes('shuzao') && !zhuGz && '宅主', c.items.includes('anzang') && !wangGzOf(c) && mainName(c, 'anzang')].filter(Boolean).join('、') : zhuWho(c.type)}生日：${c.type === 'zaozang' && c.jiaZang ? '竖造' : ''}现在只按日子本身挑；填了生日或从「我家」带入，再按出生年看冲合。${c.type === 'zaozang' && c.jiaZang ? '安葬没填过世的人生日的，先按「我家」的主祭看（见下面）。' : '' /* fix16 C1-27：竖造、安葬两句分开说清，不像前后矛盾 */}`)}</p>}
           {(isZhai(c.type) || isShop(c.type)) && (
-            <label>
+            /* 第十轮第五节：先点八个大方向，24 个细分收在「更细」（同「我家」） */
+            <div className="pro-door">
               <span>{hint(`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`)}</span>
+              <div className="alm-jia-eight" role="group" aria-label={`${isShop(c.type) ? '店门' : '大门'}朝哪边`}>
+                {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={c.shan?.shan === s} onClick={() => set({ shan: c.shan?.shan === s ? null : { shan: s, jian: '' } })}>{d}</button>)}
+              </div>
+              {c.shan?.shan && <small>{tidy(`已选：${isShop(c.type) ? '店门' : '大门'}朝${menXiang(c.shan.shan).dir}`)}</small>}
+              <details className="alm-jia-fine"><summary>更细：24 个方向</summary>
               <select aria-label={`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`} value={c.shan?.shan ?? ''} onChange={(e) => set({ shan: e.target.value ? { shan: e.target.value, jian: '' } : null })}>
                 <option value="">不看朝向</option>
                 {SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]).map((x) => <option key={x} value={x}>{isShop(c.type) ? '店门' : '大门'}朝{menXiang(x).dir}（坐{x}山）</option>)}
               </select>
-            </label>
+              </details>
+            </div>
           )}
           {(isZhai(c.type) || isShop(c.type) || c.type === 'baobao' || (c.type === 'zaozang' && c.items.includes('shuzao'))) && birthInputs(c.type === 'zaozang' ? '宅主生日（竖造；选填）' : isShop(c.type) ? '店主生日（选填）' : c.type === 'baobao' ? '宝宝生日（排期前必填，存草稿可跳过）' : `${zhaiNames(c)[0]}生日（选填）`, 'zhu')}
           {/* 第六轮 G-27：填的是亡者还是主祭，单子上照写 */}
@@ -2355,7 +2362,9 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   // 第六轮 G-20（D-0023 第 10 点）：客户单、红单不印胎神「不宜安床」（长辈看了慌），只印在核对单；D-0024 第 8 点：家用版的单子也印（和核对单同一句），专业版客户单仍不印
   const tsClient = (it: FinalVersion['items'][number]) => (home ? tsWarn(it) : '');
   // 第七轮 k10：逢民间俗忌（中元节、鬼月、除夕初一、辰日丧事……）的，单子上也印（只提醒，等级不变），不只埋在候选卡里
-  const folkOf = (it: FinalVersion['items'][number]) => (it.judged?.cautions ?? []).filter((x) => /^民间习俗：/.test(x)).map((x) => x.replace(/^民间习俗：除夕在家团圆守岁，一般不办喜事.*$/, '这天是除夕，民间一般在家团圆，介意的可另挑一天').replace(/（只提醒，等级不变）$/, '')); // 2026-12-17（日课单审查第 1 条）
+  // 第十轮第五节：安灶的单子印灶口朝向（《剋择讲义》按年轮换，同推算「安灶方位」anzao.ts）
+  const zaoOf = (it: FinalVersion['items'][number]) => { if (it.itemId !== 'anzao') return []; const y = yearGzOf(it.date); return [isYang(y[1]) ? `${y}年安灶：灶口朝西，灶背靠东` : `${y}年安灶：灶口朝南，灶背靠北`]; };
+  const folkOf = (it: FinalVersion['items'][number]) => [...zaoOf(it), ...(it.judged?.cautions ?? []).filter((x) => /^民间习俗：/.test(x)).map((x) => x.replace(/^民间习俗：除夕在家团圆守岁，一般不办喜事.*$/, '这天是除夕，民间一般在家团圆，介意的可另挑一天').replace(/（只提醒，等级不变）$/, ''))]; // 2026-12-17（日课单审查第 1 条）
   const reasonsOf = (it: FinalVersion['items'][number]) => it.clientReasons ?? (it.judged ? clientReasons({ ...it.judged, date: it.date }) : []);
   // 第六轮 G-12：冲煞一句点名委托里被冲的人；家用版连家里其他人一起点名（D-0024 第 8 点：宝宝日课家用版也印；专业版客户单不印）
   // fix16 C2-02（k13）：称呼按这一版快照的「以谁为主」，不按委托现在的（改以女主人为主后重印第 1 版，男主人被叫成宅主又叫男主人）

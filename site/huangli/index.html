@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-4e351fb0fa.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-dffd59b492.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-64bdcff38e.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-d7f437fd60.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -1016,7 +1016,7 @@ section.sec.alt { background: var(--card); }
       <details><summary>家里有孕妇，能看胎神吗？</summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
       <details><summary>家里人的生日会上传吗？</summary><p>选日查询不会上传完整生日、出生时刻或称呼。「我家」和日课单的完整资料保存在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」时，免费选日预告也会发送这个选项。<a class="ul" href="/privacy#almanac">查看隐私说明</a></p></details>
       <details><summary>分享给别人时，会带上家人的资料吗？</summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
-      <details><summary>支持哪些设备？需要下载吗？</summary><p>不用。网页版手机、电脑都能用。iPhone 版会有桌面小组件和每天早上一句的提醒，将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版；安卓版正在筹备。</p></details>
+      <details><summary>支持哪些设备？需要下载吗？</summary><p>不用。网页版手机、电脑都能用。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版；安卓版正在筹备。iPhone 版还有桌面小组件，和每天早上一句的提醒。</p></details>
       <details><summary>有繁体吗？</summary><p>有。电脑在顶栏、手机在右上角「菜单」里切换简体、繁体；手机或电脑的语言设成香港、台湾、澳门的中文时，自动显示繁体。</p></details>
       <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span>会员了，<span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录，黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary>方法与依据</summary>
@@ -1086,9 +1086,9 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内单场课价帮这说听谁书摆别为么话诉办结签约发装没广录几实写来坏费余点会员选对样时当矶机画钟经里国换错间农张鳌头虑记资冲协纪诹览后枢择学讲义复计综贼级读两准标绿变摊给梦见过网络无岁节气还订双动带预详属龙进门筛荐类数页与据墙铺顶营车户宝满请亲检礼师报厂远长职烫殡愿庙宫观扫坟殓论处参范围软纸横闻讯词买针项鸣诞斋随笔欢虚构坚贞温树忧边输儿关从适条顺该辈现丢东喷鹊区权账号确认阅续币种马镑财细绍较仅际额银组织体暂规则断语图丧馆并连档谨竖红电设备导专题吗传统术释态栏着补于灵斩启攒寿妇显钉旧医询称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转们压脚';
-var FF = '問黃曆領證開業試個內單場課價幫這說聽誰書擺別為麼話訴辦結簽約發裝沒廣錄幾實寫來壞費餘點會員選對樣時當磯機畫鐘經裡國換錯間農張鰲頭慮記資沖協紀諏覽後樞擇學講義復計綜賊級讀兩準標綠變攤給夢見過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類數頁與據牆鋪頂營車戶寶滿請親檢禮師報廠遠長職燙殯願廟宮觀掃墳殮論處參範圍軟紙橫聞訊詞買針項鳴誕齋隨筆歡虛構堅貞溫樹憂邊輸兒關從適條順該輩現丟東噴鵲區權帳號確認閱續幣種馬鎊財細紹較僅際額銀組織體暫規則斷語圖喪館並連檔謹豎紅電設備導專題嗎傳統術釋態欄著補於靈斬啟攢壽婦顯釘舊醫詢稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉們壓腳';
-var FW = '理发 理髮 登录 登入 复核 複核 周四 週四 周六 週六 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周五 週五 服务器 伺服器';
+var FJ = '问黄历领证开业试个内单场课价帮这说听谁书摆别为么话诉办结签约发装没广录几实写来坏费余点会员选对样时当矶机画钟经里国换错间农张鳌头虑记资冲协纪诹览后枢择学讲义复计综贼级读两准标绿变摊给梦见过网络无岁节气还订双动带预详属龙进门筛荐类数页与据墙铺顶营车户宝满请亲检礼师报厂远长职烫殡愿庙宫观扫坟殓论处参范围软纸横闻讯词认买针项鸣诞斋随笔欢虚构坚贞温树忧边输儿关从适条顺该辈现丢东喷鹊区权账号确阅续币种马镑财细绍较仅际额银组织体暂规则断语图丧馆并连档谨竖红电设备导专题吗传统术释态栏着补于灵斩启攒寿妇显钉旧医询称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转们压脚';
+var FF = '問黃曆領證開業試個內單場課價幫這說聽誰書擺別為麼話訴辦結簽約發裝沒廣錄幾實寫來壞費餘點會員選對樣時當磯機畫鐘經裡國換錯間農張鰲頭慮記資沖協紀諏覽後樞擇學講義復計綜賊級讀兩準標綠變攤給夢見過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類數頁與據牆鋪頂營車戶寶滿請親檢禮師報廠遠長職燙殯願廟宮觀掃墳殮論處參範圍軟紙橫聞訊詞認買針項鳴誕齋隨筆歡虛構堅貞溫樹憂邊輸兒關從適條順該輩現丟東噴鵲區權帳號確閱續幣種馬鎊財細紹較僅際額銀組織體暫規則斷語圖喪館並連檔謹豎紅電設備導專題嗎傳統術釋態欄著補於靈斬啟攢壽婦顯釘舊醫詢稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉們壓腳';
+var FW = '理发 理髮 登录 登入 复核 複核 周四 週四 周六 週六 剪发 剪髮 默认 預設 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周五 週五 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {

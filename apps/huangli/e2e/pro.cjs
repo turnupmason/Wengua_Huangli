@@ -39,7 +39,7 @@ async function freePro(page, ctx) {
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   await field(page, '从哪个月起').fill(month);
-  await field(page, '大门朝向').selectOption('子');
+  await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await field(page, '宅主生日').fill('1990-05-01');
   const lock = page.locator('.pro-page .alm-lock');
   assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), '免费：委托页有开通卡和「开通会员」按钮');
@@ -227,7 +227,7 @@ async function freePro(page, ctx) {
   await field(page, '看几个月').selectOption('1');
   assert((await page.locator('label:has-text("女方）生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
-  await field(page, '大门朝向').selectOption('子');
+  await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await field(page, '宅主生日').fill('1990-05-01');
   await field(page, '女主人生日').fill('1992-08-08');
   const rz = card(page, '入宅');
@@ -527,7 +527,7 @@ async function freePro(page, ctx) {
   const LEAK = /\$|undefined|NaN|\[object|[{}]/;
   await newKe(page, 'text=新建：入宅日课');
   await page.check('label.pro-check:has-text("家用版") input');
-  await field(page, '大门朝向').selectOption('子');
+  await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
   await page.locator('label', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
   await page.check('label.pro-check:has-text("以女主人为主") input');
