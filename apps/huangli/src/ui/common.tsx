@@ -5,6 +5,8 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { isCrisis } from '../domain/qiuzhu';
+import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
@@ -308,6 +310,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
   }, [searching, dictionary, attempt]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   if (collapsed) return null;
+  // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
+  const crisis = searching && isCrisis(q);
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   return (
     <>
@@ -317,8 +321,8 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {searching && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
+      {crisis ? <CrisisHelp /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `没有对上的事，另有「${found.link.label}」` : '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
