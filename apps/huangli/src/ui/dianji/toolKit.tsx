@@ -6,6 +6,7 @@ import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
 import { MAX_DAY, MIN_DAY, chosenZone } from '../../domain/almanacShared';
 import { normTime } from '../../services/jia';
+import { shareCard, copyWords } from './toolShare';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -200,6 +201,18 @@ export function Explain({ title, children, fold }: { title: string; children: Re
   );
 }
 
+
+/** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
+export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
+  const [shared, setShared] = useState('');
+  return (
+    <div className="dj-share no-print">
+      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool })}>分享图片</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', `${location.origin}${location.pathname}#/tuisuan/${path}`].join('\n')))}>复制文字</button>
+      {shared && <span role="status">{shared}</span>}
+    </div>
+  );
+}
 
 /** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
 export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;

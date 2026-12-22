@@ -29,7 +29,7 @@ import { ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { zuoqi, zuoqiCalendar, type ZuoqiDay } from '../../domain/zuoqi';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, CHAO_HINT, JIAN_HINT, jianSay, TimeZh } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, CHAO_HINT, JIAN_HINT, jianSay, TimeZh, ShareBar } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -55,18 +55,6 @@ import { DateBox } from '../DateBox';
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
 export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunTool';
-
-/** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位原来没有分享，和别的推算一样能做成图、复制文字（写法同解梦）。 */
-function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
-  const [shared, setShared] = useState('');
-  return (
-    <div className="dj-share no-print">
-      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', `${location.origin}${location.pathname}#/tuisuan/${path}`].join('\n')))}>复制文字</button>
-      {shared && <span role="status">{shared}</span>}
-    </div>
-  );
-}
 
 // ================= 解梦 =================
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
