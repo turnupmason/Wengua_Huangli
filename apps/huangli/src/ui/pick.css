@@ -137,6 +137,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick[data-preview="dates"] { --preview-lines: 10; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
+.app .alm-pick[data-preview='plain'] > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   color: var(--mo-2);

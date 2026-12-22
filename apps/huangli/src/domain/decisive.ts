@@ -65,6 +65,13 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   return softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
 }
 
+/** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
+export function movedSay(from: string, to: string, why: string, ev?: string): string {
+  const w = why.replace(/。$/, '');
+  if (ev === 'qiuyi' && /凶/.test(to)) return `这天没列进「能去的」${w ? `：${w}` : ''}；约好了的照常去`;
+  const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
+  return `这天从「${from}」变成「${to}」${w ? `：${w}` : ''}${down ? `，比「${from}」低一级就是「${to}」` : ''}`;
+}
 /** 一天只说一条最要紧的（几天比一比用）。 */
 export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const lead = leadReason(j, o);

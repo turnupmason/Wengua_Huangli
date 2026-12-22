@@ -873,7 +873,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const office = wo === null ? undefined : (d: string) => isOfficeDay(d, wo === 'x' ? null : holidayOf(d, wo as HolidayRegion));
   return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office) }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
 }
-const WD_REGION = new Set(['cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'x']);
+const WD_REGION = new Set(['cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'ca-on', 'ca-bc', 'x']);
 
 /** 逢清明的喜事，介意的改用哪天：往后一年里最近的，和免费预告 best.qm 同一处算（第十轮 p34-5）；婚嫁要按生肖，这里不给。 */
 export const qingOther = (event: EventId, date: string) => (event === 'jiaqu' ? '' : yearCount(date.slice(0, 7), event, undefined, addDays(date, 1)).near?.date ?? '');

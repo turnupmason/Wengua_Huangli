@@ -38,6 +38,7 @@ import { taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, leadBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
+import { aheadDay, certAhead, WHICH_DAY } from '../services/ahead';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -931,7 +932,7 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
   // 第十一轮 r13-5、r23-2：宝宝的事从满月（百日）那天起找，不推一个不能办的日子
   const kid = on === 'manyue' || on === 'titai' || on === 'bairi' ? pickDefaults(on, jia, today).kid?.birth ?? jiaDue(jia, today) : undefined;
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : today;
-  const soon = useSoon(start, go && on ? [on] : [], 0).at;
+  const soon = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
   const days = useRemote(go ? `moon:${today}` : null, digest).data;
   const moon = days?.find((x) => x.d > tm && /(初一|十五)$/.test(x.l));
@@ -948,12 +949,12 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
     const notes = [f.festival || f.jieqi, /(初一|十五)$/.exec(f.lunarLabel)?.[1], shen[0]].filter((x): x is string => !!x && x !== t);
     return `${notes.length ? `（${notes.slice(0, 2).join('，')}）` : ''}：${t}`;
   }, [f, jia, shen, today, tm, tip]);
-  const s = on ? soon(on) : undefined;
+  const s = on ? soon : undefined, name = on && (certAhead(on) ? '领证' : short(on));
   return (
     <div className="leaf-ahead">
       <button type="button" onClick={() => onDay(tm)}>{tidy(`明天${cnDay(tm)[1]}${say}`)}<span className="go" aria-hidden="true"> ›</span></button>
       {moon && <button type="button" onClick={() => onDay(moon.d)}>{tidy(`下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）`)}<span className="go" aria-hidden="true"> ›</span></button>}
-      {on && <button type="button" onClick={() => onPick(on, s?.d)}>{tidy(s ? `接着看${short(on)}：${s.d === today ? '今天' : `${cnDay(s.d)[0].slice(5)}（${cnDay(s.d)[1]}）`}${s.t}` : `接着看${short(on)}的日子`)}<span className="go" aria-hidden="true"> ›</span></button>}
+      {on && <button type="button" onClick={() => onPick(on, s?.d)}>{tidy(WHICH_DAY[on] ?? (s ? `接着看${name}：${s.d === today ? '今天' : `${cnDay(s.d)[0].slice(5)}（${cnDay(s.d)[1]}）`}${s.t}` : `接着看${name}的日子`))}<span className="go" aria-hidden="true"> ›</span></button>}
     </div>
   );
 }

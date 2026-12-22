@@ -576,7 +576,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
 .app .zl-clock li > span { text-align: center; }
 /* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
-html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 13px; }
+html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] { font-size: 13px; }
 
 /* 频道共用。安全区加在内容内侧，不缩小横屏的可滚区域。 */
 @media screen {

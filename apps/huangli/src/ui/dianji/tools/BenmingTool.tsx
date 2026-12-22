@@ -151,7 +151,7 @@ export default function BenmingTool() {
         <div className="dj-2col pro-wide">
           <Bad at={at('year')}><label>看哪一年<input type="number" inputMode="numeric" min={1902} max={2098} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
           <div className="alm-place-pick sd-pick bm-sex" role="group" aria-labelledby="bm-sex">
-            <span id="bm-sex">性别（选了才有工作、感情）</span>
+            <span id="bm-sex">性别</span>
             {(['男', '女'] as const).map((s) => <button key={s} type="button" aria-pressed={form.sex === s} onClick={() => set({ sex: s }) /* r24-8：再点一下不取消 */}>{s}</button>)}
           </div>
         </div>

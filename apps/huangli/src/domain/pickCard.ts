@@ -36,11 +36,12 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   add(before, '年前最好的一天');
   add(t.spring?.after, '年后最好的一天');
   // 好日子还早的，紧跟着给最近能办的（房租、合同等不起，L06-1、r16-3）
-  if (yr?.wait && (now || !t.best) && good(near) && daysTo(near!.date, o.today) > FAR_DAYS && !sooner(before)) add(yr.wait, '最近能办的，不好不坏', '等不及的：');
+  const wait = yr?.wait && !o.kidMark && (now || !t.best) && good(near) && daysTo(near!.date, o.today) > FAR_DAYS && !sooner(before) ? yr.wait : undefined;
+  add(wait, '最近能办的，不好不坏', '等不及的：');
   const first = rows[0]?.day ?? t.best;
   if (o.office && first && !o.office(first.date)) add(t.office ?? yr?.office, '要上班日办的选这天');
   if (good(t.best)) add(t.best, `${mw}最好的一天`);
-  else add(t.best, o.flatSay ?? FLAT_SAY, lead || !yr /* 往后的还没查到，先这么写，查到了不跳字 */ ? `${now ? '这个月' : mw}就要${o.verb ?? '办'}：` : '');
+  else if (!wait) add(t.best, o.flatSay ?? FLAT_SAY, lead || !yr /* 往后的还没查到，先这么写，查到了不跳字 */ ? `${now ? '这个月' : mw}就要${o.verb ?? '办'}：` : '');
   if (good(near) && near!.date !== lead?.date) add(near, o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`);
   if (!o.office && !rows.slice(0, 2).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
   if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');

@@ -36,7 +36,7 @@ describe('B2-03 加拿大联邦法定假日（《加拿大劳工法》第 166 �
   it('选日子、日课单的地区按钮与记住的值都认 ca', () => {
     expect(pickSource).toContain("['ca', '加拿大（联邦）']");
     expect(src('ui/ProView.tsx')).toContain('holidayDefault as holRegion'); // 地区由 services/holidayRegion.ts 一处认
-    expect(src('services/holidayRegion.ts')).toContain("'us', 'ca'].includes(");
+    expect(src('services/holidayRegion.ts')).toContain("'us', 'ca', 'ca-on', 'ca-bc'].includes(");
   });
 });
 
