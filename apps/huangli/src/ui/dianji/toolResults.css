@@ -109,6 +109,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 .app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
+/* 第十轮 p18-10：书名号收尾挤半格（.pq-x 负边距），Safari 算小段宽度时少半格，「《素问》」被挤成两行、出处像拆成几小列——带它的小段不折；320 宽屏照旧可折 */
+@media (min-width: 361px) { .app .dj-result .alm-nw:has(.pq-x) { white-space: nowrap; } }
 /* 结果里一张表、一张图上面的小标题（六宫一览、屋里各个方位……）与「可以这样用」同一个样子 */
 .dj-tool .dj-result h3.dj-h { margin: 0 0 8px; font: 600 var(--fs-lg)/1.5 var(--hd); letter-spacing: 0; color: var(--mo); }
 /* 正中一格是一段居中的话（「房子正中／大门朝南」），不按方位格的左右两栏排；方向字不单独掉到右边 */
@@ -189,7 +191,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 「展开」折叠条第一条比后面高 13px：上下内距一致 */
 .dj-more2 > summary { min-height: 52px; padding-block: 0; }
 .dj-more2 { margin-top: 18px; }
-.dj-tt > li.is-on { margin-inline: -10px; padding-inline: 10px; border-radius: 8px; background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
+.dj-tt > li.is-on { border-radius: 8px; /* 第十轮 p25-9：不往两边多出一截，和别的行同宽 */ background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
 /* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
 /* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
@@ -199,7 +201,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* g5-10：结论表右栏一律 600 粗体，没有重点——主值改常规偏粗，真正的结论另有标签或大字 */
 .dj-ans-rows dd { font-weight: 500; }
 /* g5-17：手机上结论白话、「可以这样用」、要点说明把「指南｜针」「平｜安」拆开——只在标点处换行，一段放不下时才在段内折 */
-.dj-ans-say, .dj-todo li, .dj-ans-rows dd small, .dj-tt small { word-break: keep-all; overflow-wrap: anywhere; }
+/* 第十轮 p04-10 p22-10 p29-9：上面这条让手机上一句断成四行、右边空半行，去掉 keep-all，正文按宽度正常折；词不拆由 tidy 管，只有大字按标点断 */
+.dj-ans-say, .dj-todo li, .dj-ans-rows dd small, .dj-tt small { overflow-wrap: anywhere; }
 /* g5-16：说明卡首句、要点句尾三字不拆（tidy）在电脑上让整行提前折、右边空一截：宽屏放开句尾，交给 text-wrap 防孤字 */
 @media (min-width: 681px) {
   .dj-tintro :is(.dj-tintro-use, li, dd) { text-wrap: pretty; }
@@ -221,6 +224,25 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
   .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
 }
+/* 第十轮 p25-2：小六壬「我的占问」 */
+.app .xl-asks ul { list-style: none; margin: 0; padding: 0; }
+.app .xl-asks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
+.app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
+.app .xl-asks li > span { display: flex; gap: 6px; }
+.app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+.app .xl-asks button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); }
+/* 第十轮 p22-7：先问在哪一边，答一句 */
+.dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
+.dj-ask-a > .dj-t2 { flex: none; }
+/* 第十轮 p17-10：几项都用「我家」那套八个方向按钮 */
+.app .dj-tool .dj-face { display: grid; gap: 8px; min-width: 0; }
+.app .dj-tool .dj-face > b { font: 600 var(--fs-md) var(--sn); color: var(--mo); }
+/* 第十轮 p24-10：合婚表单男方、女方各一块 */
+.app .dj-tool .hh-who { display: grid; gap: 14px; min-width: 0; padding: 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--leaf); }
+.app .dj-tool .hh-who > h3 { margin: 0; font: 600 var(--fs-lg)/1.4 var(--hd); color: var(--mo); }
+.app .dj-tool .hh-who > .dj-lead { margin: 0; }
+.dj-tool .dj-todo > p { margin: 6px 0 0; font: var(--fs-md)/1.75 var(--sn); color: var(--mo); }
 /* g4-43：「分享会带上你写的梦」离按钮约 40px，像另一段：紧跟按钮 */
 .dj-tool .dj-result > .dj-share + .dj-basis { margin-top: -4px; } /* 结果区是 grid、行距 12px：减 4px，提示离按钮约 8px */
 /* g4-38：《梦林玄解》外卡→彩框内卡→引文竖线三层框：条目去框去底，条目间一道细线；吉凶只留标题旁的标签 */

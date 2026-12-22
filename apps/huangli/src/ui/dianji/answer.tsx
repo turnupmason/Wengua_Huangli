@@ -8,7 +8,7 @@
  *   5. Basis：出处小字
  * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
  */
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { tidy } from '../tidy';
 
 export type Tone = 'ji' | 'xiong' | 'ping';
@@ -122,6 +122,31 @@ export function PlanGrid({ spot, center = '房子正中', caption }: { spot: (c:
       </div>
       <figcaption>{tidy(`${caption}。上北下南、左西右东，人站在房子正中看。每格三行：这一方的正中，和往两旁各偏一点的地方。`)}</figcaption>
     </figure>
+  );
+}
+/** 一方三个位置合成一句：全一样就一个结论；不一样的先说多数，再说偏哪边不同（第十轮 p17-9）。 */
+export function fangSay(name: string, spot: (c: string) => { tone: Tone; tag: string } | undefined, none = '没有特别讲究'): { tone: Tone; tag: string; say: string } {
+  const cs = [...GONG8.find(([n]) => n === name)![1]];
+  const vs = cs.map((c) => spot(c) ?? { tone: 'ping' as Tone, tag: none });
+  const hit = vs.find((v) => vs.filter((x) => x.tag === v.tag).length >= 2);
+  if (vs.every((v) => v.tag === vs[0].tag)) return { tone: vs[0].tone, tag: vs[0].tag, say: `${name}边整块都一样。` };
+  const each = vs.map((v, i) => `${i === 1 ? '正中' : sideOf(name, i)}：${v.tag}`).join('；');
+  return hit ? { tone: hit.tone, tag: `多半${hit.tag}`, say: `${name}边分三段，${each}。` } : { tone: 'ping', tag: '三段不同', say: `${name}边分三段，${each}。` };
+}
+const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+/** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
+export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
+  const [at, setAt] = useState('');
+  const r = at ? fangSay(at, spot, none) : undefined;
+  return (
+    <section className="dj-ask no-print">
+      <h3 className="dj-h">{ask}</h3>
+      <p className="dj-scope">{tidy('站在房子正中，用手机指南针看它在哪个方向，点一下：')}</p>
+      <div className="alm-jia-eight" role="group" aria-label={ask}>
+        {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}</button>)}
+      </div>
+      {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}
+    </section>
   );
 }
 /** 三山的左右：按罗盘顺时针，第一个偏逆时针一侧，第三个偏顺时针一侧。 */

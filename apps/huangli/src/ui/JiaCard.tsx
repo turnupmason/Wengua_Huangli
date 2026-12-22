@@ -275,7 +275,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
 /** 八个大方向（大门朝向 → 坐山），先给这八个，24 个细分放在「更细」（AI 用户 u1）。 */
 const EIGHT: [string, string][] = [['北', '午'], ['东北', '坤'], ['东', '酉'], ['东南', '乾'], ['南', '子'], ['西南', '艮'], ['西', '卯'], ['西北', '巽']];
 
-function Direction({ value, onChange, allowNone, none, onNone }: { value?: string; onChange: (s: string) => void; allowNone?: boolean; none?: boolean; onNone?: (v: boolean) => void }) {
+export function Direction({ value, onChange, allowNone, none, onNone }: { value?: string; onChange: (s: string) => void; allowNone?: boolean; none?: boolean; onNone?: (v: boolean) => void }) {
   const [input, setInput] = useState('');
   // 全角数字、全角点也认（AI 用户 u5）
   const degIn = input.trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));

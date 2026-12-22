@@ -86,6 +86,8 @@ describe('起名：读音与用字（《起名指南》书中例子）', () => {
   });
   it('用字：表外字、繁体、异体、单名、叠名、小字头、常见名', () => {
     expect(has(yongziHints('李', '莉莉', '', lib, yitizi, nannv), '叠字')).toBe(true);
+    expect(has(yongziHints('林', '狗蛋', '', lib, yitizi, nannv), '像玩笑或小名')).toBe(true); // 第十轮 p23-5
+    expect(has(yongziHints('林', '子涵', '', lib, yitizi, nannv), '用得很多')).toBe(true);
     expect(has(yongziHints('李', '小娟', '', lib, yitizi, nannv), '「小」字开头')).toBe(true);
     expect(has(yongziHints('王', '建国', '', lib, yitizi, nannv), '重名的人会很多')).toBe(true);
     expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '本字库对应的规范简化字「伟」')).toBe(true);
@@ -130,8 +132,19 @@ describe('起名：自动配字', () => {
       for (const c of p.ming) cnt.set(c, (cnt.get(c) ?? 0) + 1);
     }
     expect(Math.max(...cnt.values())).toBeLessThanOrEqual(2);
-    const fills = r.map((p) => p.fill.length);
+    const fills = r.map((p) => ['金', '水'].filter((q) => p.wx.includes(q)).length * 10 + p.fill.length); // 第十轮 p23-3：靠字补的先排，同样多的再看连笔画格一共补几样
     expect(fills).toEqual([...fills].sort((a, b) => b - a));
+  });
+  it('第十轮 p23-3 p23-10：过多的那样五行排在后面；想要的字每个名里都有', () => {
+    const zhang = lib.get('张')!;
+    const go = (pick: { duo?: string[]; want?: string }) => peizi('张', [strokesOf(zhang, zhang.fan)], [num(zhang.py![0])], pool, 2, t81, [], yy, undefined, 30, false, pick);
+    const n = (r: ReturnType<typeof go>, x: string) => r.filter((p) => p.wx.includes(x)).length;
+    const duo = go({})[0].wx[0];
+    expect(n(go({ duo: [duo] }), duo)).toBeLessThan(n(go({}), duo));
+    const c = go({})[3].ming[0];
+    const w = go({ want: c });
+    expect(w.length).toBeGreaterThan(2);
+    expect(w.every((p) => p.ming.includes(c))).toBe(true);
   });
 });
 

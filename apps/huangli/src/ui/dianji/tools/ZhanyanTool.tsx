@@ -1,17 +1,17 @@
 /**
  * 推算「眼跳耳鸣占」：选征兆和时辰（默认此刻），一句白话结论；《玉匣记》十二时辰原句、《臞仙肘后神枢》的说法收起。逻辑在 domain/zhanyan.ts。
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const zhiNow = () => ZHI[Math.floor((Number(nowParts().time.slice(0, 2)) + 1) / 2) % 12];
-const VERDICT: Record<Tone, string> = { ji: '是好兆头', xiong: '要留点神', ping: '是平常事' };
+const VERDICT: Record<Tone, string> = { ji: '算好兆头', xiong: '算要留点神的', ping: '不算好也不算坏' };
 const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
 
 export default function ZhanyanTool() {
@@ -58,16 +58,17 @@ export default function ZhanyanTool() {
           const name = s.plain || res.key;
           const sides = res.lr?.map(([who, t]) => ({ who, say: calmOf(t), tone: toneOf(t) }));
           const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
-          const rows: [ReactNode, ReactNode][] = sides ? sides.map((x) => [x.who, x.say]) : [['老话说', calmOf(res.yxj)]];
+          // 第十轮 p25-5：大字直接写老话，不写「是平常事」（和下面「会有女子来、婚姻事」对不上，有趣的埋了）
+          const head = sides ? sides.map((x) => `${x.who}：${x.say}`).join('；') : `${name}：${calmOf(res.yxj)}`;
+          const verdict = !sides ? VERDICT[tone] : sides[0].tone === sides[1].tone ? `左右都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`;
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={tidy(`这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同；老话听听就好。`)}
-                head={!sides ? `${name}，${VERDICT[tone]}` : sides[0].tone === sides[1].tone ? `左右${res.key}都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`}
-                rows={rows}
+                say={tidy(`${verdict}。这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同；老话听听就好。`)}
+                head={head}
               />
               <Todo
                 items={[
@@ -77,6 +78,7 @@ export default function ZhanyanTool() {
                   ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
                 ]}
               />
+              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, '老话听听就好']} />
               <More title="十二个时辰的原话">
                 <div className="dj-table is-short1 is-time">
                   <table>

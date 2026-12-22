@@ -396,6 +396,10 @@ export function yongziHints(xing: string, ming: string, gender: string, lib: ZiL
   if (given.length === 2 && given[0] === given[1]) out.push('叠字名（如「莉莉」）实际等于单名，重名的人多，更适合作小名');
   if (given.length > 1 && given[0] === '小') out.push('「小」字开头适合作小名，不宜作大名');
   if (COMMON_SURNAMES.has(xing) && (nannv.male_frequency.top50_double.includes(ming) || nannv.male_frequency.top50_single.includes(ming))) out.push(`常见姓配上很常用的名字「${ming}」，重名的人会很多`);
+  // 第十轮 p23-5：明显像玩笑、小名的字，和近年扎堆的名字，不再说「没问题」。整理者按常见程度挑的，不是书中规则
+  const odd = given.filter((c) => '狗猪蛋屎尿屁粪臭傻蠢笨呆痴疯贱骚奸淫娼妓鬼死尸坟病毒贼盗奴丑癌瘫残棺葬'.includes(c));
+  if (odd.length) out.push(`「${[...new Set(odd)].join('、')}」字读着像玩笑或小名，作大名容易被取笑，建议换字`);
+  if (TOO_COMMON.has(ming) || HOT_NAMES.has(ming)) out.push(`「${ming}」近年用得很多，同名的人会不少`);
   const bus = all.map((c) => lib.get(c)?.bu).filter(Boolean);
   if (all.length > 2 && bus.length === all.length && new Set(bus).size === 1) out.push('全名几个字偏旁相同，显得单调，书中说不宜');
   else if (given.length === 2 && lib.get(given[0])?.bu && lib.get(given[0])?.bu === lib.get(given[1])?.bu) out.push('名的两个字偏旁相同，显得单调');
@@ -493,6 +497,8 @@ const XING_WORD = new Set(['周易', '周全', '张扬', '张狂', '王八', '�
 
 /** 太大众的名字（第三轮试用 n2：「刘雨欣」太常见），配名字时不列。整理者按常见程度挑的，不是书中规则。 */
 const TOO_COMMON = new Set(['雨欣', '欣怡', '诗涵', '雨涵', '思涵', '欣妍', '诗琪', '雨萱', '思雨']);
+/** 近年新生儿里扎堆的名字（自己填时提醒一句，配名仍可列）。shortcut: 手挑的常见名单，不是统计全表；要更全再换公安部年度榜。 */
+const HOT_NAMES = new Set(['子涵', '梓涵', '紫涵', '子轩', '梓轩', '梓萱', '子萱', '浩宇', '浩然', '宇轩', '雨桐', '语桐', '一诺', '依诺', '沐宸', '沐辰', '奕辰', '亦辰', '宇航', '欣怡', '可馨', '佳怡', '若汐', '艺涵', '俊杰', '子墨', '梓豪', '子豪', '皓轩', '诗涵', '奕泽', '沐阳', '语汐', '若曦']);
 /** 「补上了……」一句话；不缺返回空串。 */
 export function buSay(que: string[], bu: string[]): string {
   if (!que.length) return '';
@@ -511,7 +517,8 @@ const sexRank = (zs: PoolZi[]) => (zs.some((z) => z.sex === '女' || z.lei === '
  * all：门槛不降（第三轮 I-16，D-0020）。「同一个字最多两次」的名单排在前面，其余同样合格、只是字重复的接在后面，一批批往下翻；
  * 往后翻的同一个字最多再出两次（D-0022 第 39 点，I-33）。
  */
-export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false): Peizi[] {
+export function peizi(xing: string, xingN: number[], xingPy: string[], pool: PoolZi[], len: 1 | 2, t81: Shu81, que: string[], yy: YinyunData, sancai?: SancaiTables, max = 120, all = false, pick: { duo?: string[]; want?: string } = {}): Peizi[] {
+  const want = new Set(pick.want ?? ''); // 第十轮 p23-10：「想要的字」，名里至少有一个；不受同一个字最多出两次的限制
   const byN = new Map<number, PoolZi[]>();
   for (const p of pool) byN.set(p.n, [...(byN.get(p.n) ?? []), p]);
   const raw: { zs: PoolZi[]; c: number[]; fill: string[]; k: number; score: number }[] = [];
@@ -524,10 +531,11 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     const [la, lb] = c.map((n) => byN.get(n) ?? []);
     const pairs = len === 1 ? la.map((a) => [a]) : la.flatMap((a) => (lb ?? []).filter((b) => b.z !== a.z && a.z !== '小' && !clash(a, b)).map((b) => [a, b]));
     for (const zs of pairs) {
+      if (want.size && !zs.some((z) => want.has(z.z))) continue;
       const fill = buWx(que, zs.map((z) => z.wx), w);
       // 第七轮 R10（k18）：「彬飒」「鸿杉」这类男孩名排后仍在名单里，读着别扭，直接不列（女孩名里照用）
       if (zs.length > 1 && SOFT_TAIL.has(zs[zs.length - 1].z) && !zs.some((z) => z.sex === '女')) continue;
-      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: fill.length * 100 + base });
+      raw.push({ zs, c, fill, k: hash(xing + zs.map((z) => z.z).join('')), score: zs.reduce((n, z) => n - (pick.duo?.includes(z.wx) ? 300 : 0), 0) + que.filter((q) => zs.some((z) => z.wx === q)).length * 1000 + fill.length * 100 + base }); // 第十轮 p23-3：靠字补的在前，靠笔画格补的在后；出生时间里已经过多的那样五行，字再加就往后排
     }
   }
   raw.sort((a, b) => b.score - a.score || a.k - b.k);
@@ -543,7 +551,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
     // 第五轮 I-32（k18）：和知名人物读音相同或相近（不论声调，如「李宜峰」近「李易峰」）的也不列
     if (seen.has([...ming].reverse().join('')) || OLD_NAMES.has(ming) || WORD_MING.has(ming) || XING_WORD.has(xing.slice(-1) + ming[0]) || famousOf(xing + ming, []).same || famousOf(xing + ming, [...xingPy, ...r.zs.map((z) => z.py)]).sound) continue;
     seen.add(ming);
-    if (r.zs.some((z) => (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
+    if (r.zs.some((z) => !want.has(z.z) && (used.get(z.z) ?? 0) >= 2) || kept.length >= max) {
       if (all) rest.push(r);
       continue;
     }
@@ -558,7 +566,7 @@ export function peizi(xing: string, xingN: number[], xingPy: string[], pool: Poo
   });
   // D-0022 第 39 点（I-33）：往后翻的名单里同一个字最多再出两次（「冠」前面两次，后面不再一直出），其余不列
   const more = new Map<string, number>();
-  const rest2 = rest.filter((r) => !r.zs.some((z) => (more.get(z.z) ?? 0) >= 2) && (r.zs.forEach((z) => more.set(z.z, (more.get(z.z) ?? 0) + 1)), true));
+  const rest2 = rest.filter((r) => !r.zs.some((z) => !want.has(z.z) && (more.get(z.z) ?? 0) >= 2) && (r.zs.forEach((z) => more.set(z.z, (more.get(z.z) ?? 0) + 1)), true));
   return mark(all ? [...out, ...spread(interleave(rest2, xingN), out)] : out);
 }
 

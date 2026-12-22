@@ -4,3 +4,21 @@
 .qm-eg2 { display: flex; align-items: baseline; gap: 4px; margin: 8px 0 0; }
 .qm-eg2 > b { flex: none; font-weight: 400; }
 .qm-eg2 > div { flex: 1; min-width: 0; }
+/* 第十轮 p15-6：名单小标 */
+.app .qm-pz .qm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 第十轮 p23-1：回名单 */
+.app .qm-back { margin: 0; }
+.app .qm-back > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); }
+/* 第十轮 p23-2：收藏的名字一个一张卡 */
+.app .qm-cards { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.app .qm-cards > li { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
+.app .qm-cards p, .app .qm-cards dl { margin: 0; }
+.app .qm-cards dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: var(--fs-md)/1.6 var(--sn); }
+.app .qm-cards dt { color: var(--mo-2); }
+.app .qm-cards dd { margin: 0; color: var(--mo); }
+.app .qm-cards .qm-cmp-del { justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); }
+/* 第十轮 p23-8：收藏后浮在底部的一条；手机上让开底栏 */
+.app .qm-float { position: sticky; bottom: 16px; z-index: 5; margin: 0; text-align: center; pointer-events: none; }
+.app .qm-float > button { pointer-events: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
+@media (max-width: 680px) { .app .qm-float { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+.app .qm-fav { scroll-margin-top: 80px; }

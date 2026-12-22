@@ -342,7 +342,7 @@ describe('合并后别组转来的几条', () => {
     expect(pickSource).toContain('const kidOff = (n: string) => famOff || (!!ev && BIZ_EV.has(ev) && kidNames.has(n));'); // 第九轮 DB（k8-R1）：替别人看婚嫁也不点名我家的人
   });
   it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
-    expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');
+    expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('三年里只找到这一天上吉、次吉') /* 第十轮 p05-2：起点改成变量（不到法定婚龄的从能领证那年起） */;
   });
   it('R1-6：页顶不再说「在下面看」那一段（可能为空）', () => {
     expect(pickSource).not.toContain('想对照，在下面「全年可办」里看「不算这一条时」的周末');
