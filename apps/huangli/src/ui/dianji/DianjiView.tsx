@@ -75,10 +75,10 @@ function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined
 }
 const docHref = (b: string, d: string, extra = '') => `#/dianji/book?b=${b}&d=${encodeURIComponent(d)}${extra}`;
 
-// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
-const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
+// 第十轮复测 p26-N1：58 部的第一篇都是白话讲解，都免费；《玉匣记》后来另有一篇要会员，不再说「全书免费」；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
+const FREE_DOCS = '每本书的白话讲解都免费';
 const DAILY = TOOLS.filter((t) => DAILY_TOOLS.has(t.id));
-const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
+const LOCK_TEXT = `书目、摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
