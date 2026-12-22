@@ -56,11 +56,6 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 其余时辰收起（p02-5） */
 .app .today-hours .zl-rest > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-/* 忌栏先一句能照做的，比词条醒目（p31-7、p36-5） */
-.app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
-/* 宜忌的词点得进去看这件事（p03-9） */
-.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; }
-
 /* 「拿手机的是我」勾选框里的字和框对齐（v10-N8） */
 .app .alm-jia-body .alm-jia-self label:has(> input[type='checkbox']) { display: flex; align-items: center; line-height: 1; }
 .app .alm-jia-body .alm-jia-self label > input[type='checkbox'] { margin: 0; }
