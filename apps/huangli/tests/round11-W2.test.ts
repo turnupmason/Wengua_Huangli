@@ -108,7 +108,7 @@ describe('官网列的日子和 App 一致', () => {
     for (const p of ['../../site/huangli/index.html', 'index.html', 'src/domain/pro.ts', 'src/domain/rank.ts', 'src/ui/PickView.tsx', 'server/zeri.ts', 'server/zeriMonth.ts']) for (const [x, n] of src(p).matchAll(/([一二三四五六七八九十]+部)(?:择日)?古书/g)) if (!/^几/.test(x)) expect(n, `${p} ${x}`).toBe(BOOKS_N);
   });
   it('先给上班日的几件和选日子同一张单', () => {
-    const list = /WORK_FIRST = new Set<[^>]*>\(\[([^\]]*)\]/.exec(readFileSync(resolve(__dirname, '../src/ui/PickView.tsx'), 'utf8'))![1];
+    const list = /WORK_FIRST = new Set<[^>]*>\(\[([^\]]*)\]/.exec(readFileSync(resolve(__dirname, '../src/services/pickArgs.ts'), 'utf8'))![1];
     expect([...list.matchAll(/'(\w+)'/g)].map((x) => x[1])).toEqual([...WORK_FIRST]);
   });
   it('都说八部；目录能按现代说法搜到', () => {
