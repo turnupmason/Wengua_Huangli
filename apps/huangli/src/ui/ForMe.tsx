@@ -5,7 +5,9 @@
 import { Fragment, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
 import { KINDS, KIND_NAME, SPLIT_SAY, allSlow, bestDay, bestSay, forMeLine, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
+import { eventState } from '../services/homeLine';
 import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
 import { stays } from '../services/stays';
 import { openAccount } from './AccountFrame';
@@ -124,7 +126,9 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const [open, setOpen] = useState(false);
   if (!me || me.birth > today || !days || tm > MAX_DAY) return null;
   // 明天那句已经说过，往后几天从后天挑起
-  const week = weekLine(weekPicks(days.slice(2)), today);
+  // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
+  const cut = eventState('titou', today);
+  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(2)).filter((x) => x.name !== '理发' || !(cut.rest || cut.next)), today);
   return (
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{tidy(forMeLine(days[1], '明天').slice(2, -1))}<span className="go" aria-hidden="true"> ›</span></span></button>}

@@ -148,9 +148,9 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
     expect(txt(r, '.leaf-chong-top')).toMatch(/妻子冲太岁/);
   });
-  it('H-28：勾了家有孕妇，胎神在首屏冲不冲一行；H-10：不勾也在方位栏写胎神', async () => {
+  it('H-28：勾了家有孕妇，胎神在首屏日期下面头一句（D-0042 第二节第 3 条）；H-10：不勾也在方位栏写胎神', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/胎神在[^。]*(别打孔|家里照常)/ /* 第十一轮首屏版面：收成一句 */) /* 第十轮 p14-5：先说家里能不能动 */);
+    await waitFor(() => expect(r.container.textContent).toMatch(/日\?胎神在[^。]*(别打孔|家里照常)/ /* 第十一轮首屏版面：收成一句 */) /* 第十轮 p14-5：先说家里能不能动 */);
     r.unmount();
     localStorage.clear();
     const r2 = await page('2026-12-09');
@@ -163,11 +163,11 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     fireEvent.click(b);
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
   });
-  it('H-18：没填我家，点「填生日」先只露生日（合入主线后用 B 组的 JiaCard lite）', async () => {
+  it('H-18：没填我家，点「填生日」就地只问生日一样（D-0042：L01-4）', async () => {
     const r = await page('2026-12-09');
     fireEvent.click(screen.getByRole('button', { name: /^填生日，看今天对你怎样/ }));
-    await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
-    expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
+    await waitFor(() => expect(r.container.querySelectorAll('.fm-ask input, .fm-ask select')).toHaveLength(1));
+    expect(r.container.querySelector('.today-jia')).toBeNull();
   });
   it('H-47：不冲但宜栏有几件按你家不合，宜忌说明里点明（第十一轮首屏版面：从冲不冲那一行挪下去）', async () => {
     // 第十轮 v5-N2：只降到「平」的不算「不太合适」；换一天真降到凶的——12/12 是妻子出生年的「空亡」日

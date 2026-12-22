@@ -980,7 +980,7 @@ function useTomorrow(today: string, on: boolean, hol?: string): string {
   const own = !!homeSay(home, tm);
   const t = own ? homeSay(home, tm, '')!.s : me && !home.yue?.(tm) ? `冲${me}，大事另挑日子` : x ? mineDays([x], (_d, l) => f.tiers?.[ID_OF.get(l)!], home)[0].t : titleOf(todayShare(f)); // 每天一句没取到的，按这页的宜说
   // 放假、节日、初一十五、神诞先写（p20-N3）
-  const notes = [hol ?? WEST[tm.slice(5)], f.festival || f.jieqi, /(初一|十五)$/.exec(f.lunarLabel)?.[1], own ? '' : shen[0]].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i);
+  const notes = [hol || WEST[tm.slice(5)], f.festival || f.jieqi, /(初一|十五)$/.exec(f.lunarLabel)?.[1], own ? '' : shen[0]].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i);
   return `${head}${notes.length ? `（${notes.slice(0, 2).join('，')}）` : ''}：${t}`;
 }
 /** 看病、手术、丧事办完，说一句就收，不接着催下一回（D-0042 第二节第 2 条，r10-5）。 */

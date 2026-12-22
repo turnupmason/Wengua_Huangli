@@ -4,7 +4,7 @@
 import { todayZiliao } from '../server/today-extra';
 import { leafOf } from '../server/almanac';
 import { leafSummary, leafTags, starPlain, yiOrder, yiTop } from '../src/domain/plain';
-import { hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
+import { farHour, hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
 import { todayHoursLine, todayShare, todayShareText } from '../src/domain/share';
 import { zhiAt } from '../src/ui/TodayView';
 
@@ -113,7 +113,9 @@ describe('今日分享', () => {
       const hours = todayZiliao(addDays('2026-12-01', i)).hours;
       // 第八轮 D2（x6、k14、w9）：白天先按等级挑（大吉→吉→次吉），白天一个都没有才推夜里
       const ok = hours.filter((h) => !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && (!d || isDayHour(h.zhi))).map((h) => h.zhi);
+      // D-0042（L02-9）：盘上标「跑长途避」的不推荐；白天有好的、但都要避开，就不推荐，也不拿夜里的顶
+      const some = ok.some((h) => /吉/.test(h.verdict) && isDayHour(h.zhi));
+      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && !farHour(h) && (d || some ? isDayHour(h.zhi) : true)).map((h) => h.zhi);
       const want = [lv('大吉', true), lv('吉', true), lv('次吉', true), lv('大吉', false), lv('吉', false), lv('次吉', false)].find((x) => x.length) ?? [];
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
       expect(got).toEqual(want);

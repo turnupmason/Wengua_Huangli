@@ -132,7 +132,7 @@ describe('S3 分享行话与重复', () => {
 
 describe('S4 今日分享与页面一致', () => {
   it('v14-B1 2027-01-15：好时辰里巳时逢旬空，出远门不叫人挑巳时（和选日子出行同一判法）', () => {
-    const l = todayHoursLine(todayZiliao('2027-01-15').hours)!;
+    const l = todayHoursLine(todayZiliao('2027-01-15').hours) ?? ''; // D-0042（L02-9）：好的几个都要避开的，不推荐
     expect(l).not.toMatch(/出远门的挑巳/);
     const ch = basisOf('2027-01-15', 'chuxing').hours ?? [];
     const m = /出远门的挑(\S)时/.exec(l);

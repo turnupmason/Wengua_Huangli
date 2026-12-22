@@ -23,6 +23,9 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   }
   const ok = bigOk(tiers).slice(0, 2);
   if (ok.length) out.push(`${ok.join('、')}几部书合起来看是吉的，所以还能办`);
+  // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
+  const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);
+  if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);
   if (o.off) {
     const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
     out.push(!/凶/.test(tiers?.titou ?? '') ? `理发是${day}白天没有合适的时辰` : n ? `理发逢「${n}」，老书说不宜` : `理发是${book ?? '老书'}说${day}不宜`);

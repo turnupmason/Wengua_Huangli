@@ -39,6 +39,7 @@ const quick = async (c: Element, n = 4) => { await waitFor(() => { expect(cells(
 describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
   it('定了的写定的那天、刚剪完的写「刚剪过」，不再推；定过的排前面（r02-1、r16-7、r02-4）', async () => {
     at('2026-12-29');
+    jia({ birth: '1998-04-22' });
     picked({ banjia: '2027-01-23', titou: ['2026-12-27'] });
     localStorage.setItem('huangli.last.v1', 'titou');
     const c = page('2026-12-29');
@@ -46,7 +47,8 @@ describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
     expect(xs[0]).toMatch(/^搬家1月23日定了$/);
     expect(xs.find((x) => x.startsWith('理发'))).toBe('理发刚剪过');
     await waitFor(() => expect(T(c, '.leaf-ahead')).toMatch(/明天/), { timeout: 20000 });
-    expect(c.textContent).not.toMatch(/接着看理发|接着看搬家/);
+    await waitFor(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/), { timeout: 20000 });
+    expect(c.textContent).not.toMatch(/接着看理发|接着看搬家|理发挑/);
   }, 60_000);
   it('隔了三周多：上次哪天剪的，哪天合适（r02-1）', async () => {
     at('2027-01-21');
@@ -143,5 +145,6 @@ describe('一处一个说法', () => {
     const w = whyDay(f, '今天', f.tiers, {});
     expect(w).toMatch(/月忌是每月初五、十四、廿三/);
     expect(w).not.toMatch(/大事最好另挑日子/);
+    expect(w).toMatch(/签约是「平」：定了的照办/); // L06-6：签约到底行不行
   });
 });
