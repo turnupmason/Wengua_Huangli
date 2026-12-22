@@ -227,7 +227,8 @@ describe('E-23～E-27 典籍、开通卡、登录框、合婚分享', () => {
   });
   it('E-25：登录窗说日课委托可导出导入', () => {
     // 第八轮 S9：说清在哪导出（原断言「换设备前先各自导出备份」）
-    expect(src('src/ui/AccountSheet.tsx')).toContain('「我家」和日课单只存在这台设备上，换设备前请先导出：「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
+    expect(src('src/ui/AccountSheet.tsx')).toContain("stays('home', '「我家」和定好的日子')"); // D-0040 第三节：全部资料一个文件，都在「存一份资料」；开关打开后说法跟着变（D-0041）
+    expect(src('src/ui/AccountSheet.tsx')).toContain('日课单只在这台设备上。换设备前请先存一份：右上角「设置」里的「存一份资料」，日课单在「日课单」页底下');
   });
   it('E-26：书里的几段都没有好日子时，分享给选日子里最近的好日子，不跳到几年后', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));

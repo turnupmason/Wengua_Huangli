@@ -4,7 +4,8 @@
  * STORE_KEYS 是全站本机存储键的总表：**新加一个 huangli.* 键，要在这里归类**，不归类 tests/round11-L.test.ts 会报错。
  * 属于用户资料、要跟人走的，再在 KINDS（拆成一条一条，可以合）或 MORE（整个一项，只进文件）里写一条。
  */
-import { idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
+import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
+import { ymd } from '../domain/almanacShared';
 import { helpKind } from '../domain/qiuzhu';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
 import { readPicked } from './picked';
@@ -104,7 +105,6 @@ const jia: Kind = {
     const { sets } = loadStore();
     setKeys(sets).forEach((key, i) => {
       const x = sets[i] as Row;
-      if (isClient(sets[i].name)) return;
       out.set(idOf('jia', key), 1);
       for (const f of JIA_FIELDS) if (full(x[f])) out.set(idOf('jia', key, f), x[f]);
       for (const l of JIA_LISTS) for (const [id, row] of rowsOf(l, (x[l] as Row[] | undefined) ?? [])) out.set(idOf('jia', key, l, id), Object.fromEntries(Object.entries(row).filter(([, v]) => full(v))));
@@ -160,7 +160,7 @@ const picked: Kind = {
     for (const [e, ds] of Object.entries(readPicked())) for (const d of ds ?? []) {
       const x = own(info) ? info[`${e}|${d}`] : undefined;
       const { n, j } = (own(x) ? x : {}) as { n?: string; j?: string };
-      if (!isClient(j)) out.set(idOf('picked', e, d), { ...(n ? { n } : {}), ...(j ? { j } : {}) });
+      out.set(idOf('picked', e, d), { ...(n ? { n } : {}), ...(j ? { j } : {}) });
     }
     return out;
   },
@@ -219,7 +219,7 @@ export const KINDS: Record<string, Kind> = {
     toV: (x) => (str(x.from) ? { from: x.from } : {}),
     from: ([kind, name, md], v, old) => { const [m, d] = md.split('-').map(Number); return { id: old?.id ?? shortHash(`${kind}|${name}|${md}`), kind, name, m, d, ...v }; },
   }),
-  qiming: list('qiming', 'huangli.qiming.fav.v1', 'storage', { path: (x) => (str(x.name) ? [x.name] : null), cap: 6 }),
+  qiming: list('qiming', 'huangli.qiming.fav.v1', 'storage', { path: (x) => (str(x.name) ? [x.name] : null), cap: 12 }),
   asks: list('asks', 'huangli.asks', 'storage', { path: (x) => (fine(x) ? [x.date as string, String(x.time ?? ''), shortHash(x.q as string)] : null), cap: 50, order: (x) => `${x.at ?? x.date}${x.time ?? ''}` }),
   dreams: list('dreams', 'huangli.dreams', 'storage', { path: (x) => (fine(x) ? [x.date as string, shortHash(x.q as string)] : null), cap: 50, order: (x) => String(x.date) }),
 };
@@ -230,10 +230,12 @@ export function healthOf(key: string): 'ok' | 'none' | 'bad' {
   if (!raws.length) return 'none';
   try { return own(JSON.parse(raws[0])) || Array.isArray(JSON.parse(raws[0])) ? 'ok' : 'bad'; } catch { return 'bad'; }
 }
-/** 本机现在有的，可只取一部分（存到账号用）。 */
+/** 不进账号的：替客户存的那套和它的日子，还有 homeOnly。 */
+const localOnly = (id: string, v: unknown) => { const { key, path } = parseId(id)!; return homeOnly(id) || (key === 'jia' ? isClient(path[0]) : key === 'picked' && isClient((v as { j?: string }).j)); };
+/** 本机现在有的，全部（存成文件用）；给了 part 是能存到账号的那一份。 */
 export function readLocalItems(part?: Part): Vals {
   const out: Vals = new Map();
-  for (const [key, k] of Object.entries(KINDS)) if (healthOf(key) === 'ok') for (const [id, v] of k.read()) if (!part || partOf(id) === part) out.set(id, v);
+  for (const [key, k] of Object.entries(KINDS)) if (healthOf(key) === 'ok') for (const [id, v] of k.read()) if (!part || (partOf(id) === part && !localOnly(id, v))) out.set(id, v);
   return out;
 }
 /** 改几条。哪一样存不进去（满了、坏了），名字放进返回的数组。 */
@@ -279,12 +281,17 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
 };
 const readMore = (k: string): unknown => { try { return json(k); } catch { return null; } };
 /** 有没有东西可存。 */
-export const hasMine = () => loadStore().sets.length > 0 || readLocalItems().size > 0 || Object.keys(MORE).some((k) => k !== 'huangli.often' && k !== 'huangli.place' && !!readMore(k));
+export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some((k) => k !== 'huangli.often' && k !== 'huangli.place' && !!readMore(k));
 
+/** 这台设备上有什么，一行一样。给了 parts：只列这几样，加上从来不进账号的（登出要清掉时，说清会丢什么）。 */
+export function mineLines(parts?: Part[]): string[] {
+  const items = [...readLocalItems()].filter(([id, v]) => !parts || parts.includes(partOf(id)!) || localOnly(id, v));
+  return [...describe(items), ...Object.keys(MORE).filter((k) => readMore(k) !== null).map((k) => MORE[k][0])];
+}
 export function exportAll(): string {
   const items = [...readLocalItems()].filter(([id]) => parseId(id)!.key !== 'jia');
   const more = Object.entries(MORE).flatMap(([k, [, ok]]) => { const v = readMore(k); return v !== null && ok(v) ? [[k, v]] : []; });
-  return JSON.stringify({ app: 'huangli', kind: 'keep', v: 1, at: new Date().toISOString().slice(0, 10), jia: JSON.parse(exportJia(loadStore())), items: Object.fromEntries(items), more: Object.fromEntries(more) }, null, 1);
+  return JSON.stringify({ app: 'huangli', kind: 'keep', v: 1, at: ymd(new Date()), jia: JSON.parse(exportJia(loadStore())), items: Object.fromEntries(items), more: Object.fromEntries(more) }, null, 1);
 }
 
 export interface KeepFile { at: string; jia: string | null; items: Vals; more: [string, unknown][]; lines: string[] }

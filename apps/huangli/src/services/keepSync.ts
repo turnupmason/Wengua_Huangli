@@ -290,7 +290,7 @@ export const leftByOther = (uid: string) => { const s = loadState(); return !!s 
 export const hasClientSets = () => loadStore().sets.some((x) => isClient(x.name));
 
 let started = false;
-/** 打开过的才挂：开机、回到前台、连上网对一遍；改了东西等几秒存上去。 */
+/** 打开过的才挂：开机、回到前台、换页、连上网对一遍（一分钟内不重复）；改了东西等几秒存上去。 */
 export function startKeep() {
   if (started) return;
   started = true;
@@ -313,7 +313,9 @@ export function startKeep() {
   window.setInterval(() => { if (!document.hidden) look(); }, 5000);
   window.addEventListener('online', go);
   window.addEventListener('huangli:auth-changed', go);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) look(); else if (Date.now() - last > 60000) go(); });
+  const back = () => { if (document.hidden) look(); else if (Date.now() - last > 60000) go(); };
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('hashchange', back);
   go();
 }
 

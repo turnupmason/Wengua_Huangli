@@ -4,7 +4,7 @@
  * 总开关 KEEP_ON='1' 才接；没开时只许删。日志里不写内容、不写账号。
  */
 import { verifiedUser } from './auth';
-import { KEEP_ITEMS, KEEP_MAX, KEEP_V, PARTS, mergeItems, okItem, type KeepDoc, type KeepItem, type Part } from '../src/domain/keepList';
+import { KEEP_ITEMS, KEEP_MAX, KEEP_V, PARTS, homeOnly, mergeItems, okItem, type KeepDoc, type KeepItem, type Part } from '../src/domain/keepList';
 
 /** 用到的 Durable Object 接口（只列这几样，测试里用假的顶替）。 */
 export interface KeepState {
@@ -129,7 +129,7 @@ export class Keep {
     const sent = Object.entries(b.items) as [string, KeepItem][];
     if (sent.length > KEEP_ITEMS) return answer(413, { error: 'full' });
     // 不合规的几条不收，别的照存；手机看到答复里没有，就知道没存进去
-    const good = sent.filter(([id, x]) => !!x && typeof x === 'object' && Number.isFinite(x.t) && x.t > 0 && x.v !== undefined && okItem(id, x.v, part));
+    const good = sent.filter(([id, x]) => !!x && typeof x === 'object' && Number.isFinite(x.t) && x.t > 0 && x.v !== undefined && !homeOnly(id) && okItem(id, x.v, part));
     const docs = new Map(await this.docs());
     const old = docs.get(part);
     // 没带 gen：第一次存；账号里已经有一份的，要先看过再合。带了 gen 却对不上：那一份在别的设备上删掉了，不能悄悄又存回来

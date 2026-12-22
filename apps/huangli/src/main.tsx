@@ -9,6 +9,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
+import { keptParts } from './services/stays';
 import './redesign.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
@@ -26,6 +27,8 @@ if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView((
 });
 startAccounts(import.meta.env.MODE === 'site');
 if (hasNativeBridge()) afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
+// 打开过「存到账号」的才下载、才联网（D-0041）
+if (keptParts().length) afterFirstView(() => void import('./services/keepSync').then((m) => m.startKeep(), () => {}));
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
 const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符

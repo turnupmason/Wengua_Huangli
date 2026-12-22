@@ -124,16 +124,18 @@ describe('一个文件带走，另一台拿回来', () => {
 });
 
 describe('哪些能进账号', () => {
-  it('过世的人、孕妇、拿手机的是谁、替客户存的、看病出事的话，不进账号那一份', () => {
+  it('过世的人、孕妇、拜哪几位神、拿手机的是谁、替客户存的、看病出事的话，不进账号那一份', () => {
     fill();
     putStore({ cur: 0, sets: [HOME, { name: '客户王', birth: '1980-01-01' } as Jia] });
     set('huangli.picked.info.v1', { 'titou|2027-01-04': { j: '客户王' } });
     set('huangli.asks', [{ q: '孩子发烧要不要去医院', date: '2026-12-20', time: '09:30', gong: '大安' }, { q: '面试能过吗', date: '2026-12-20', time: '09:30', gong: '大安' }]);
-    const ids = [...readLocalItems().keys()].join('\n');
-    expect(ids).not.toMatch(/客户|pregnant|"self"|titou|wang/);
+    const ids = [...readLocalItems('home').keys(), ...readLocalItems('own').keys()].join('\n');
+    expect(ids).not.toMatch(/客户|pregnant|"self"|titou|wang|gods/);
     expect(JSON.stringify([...readLocalItems('own')])).not.toMatch(/发烧/);
     for (const id of readLocalItems('own').keys()) expect(partOf(id)).toBe('own');
     expect([...readLocalItems('home').keys()].some((id) => /asks|dreams/.test(id))).toBe(false);
+    // 自己存的文件里，替客户存的那套和它的日子都在
+    expect(exportAll()).toMatch(/客户王[^]*titou/);
   });
   it('改一条不碰别的：别处删了一个日子、改了一个孩子，这台只有自己的字段照旧', () => {
     fill();

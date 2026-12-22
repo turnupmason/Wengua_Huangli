@@ -1,0 +1,26 @@
+/* 存一份资料（#/cunfen）。卡片、开关、按钮用 remind.css 的。 */
+.remind-card > p:not(.remind-note), .keep-ask p:not(.remind-note), .remind-warn p, .keep-more p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.app .keep-acts button, .app .keep-file, .app .keep-steps button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .keep-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .keep-acts button:disabled { opacity: 0.6; cursor: default; }
+.keep-file { position: relative; }
+.keep-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.keep-file:focus-within { outline: 2px solid var(--mo); outline-offset: 2px; }
+.keep-ask { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
+.acct-actions + .keep-ask { margin-top: 12px; }
+.remind-warn { display: grid; gap: 8px; }
+.keep-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: s; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.keep-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; counter-increment: s; }
+.keep-steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--rule); font: 600 var(--fs-sm) / 24px var(--sn); text-align: center; }
+.keep-steps li > span { flex: 1 1 12em; }
+.keep-steps svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--ji); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.app .keep-link { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.keep-more summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo-2); cursor: pointer; }
+.keep-more p { font-size: var(--fs-sm); color: var(--mo-2); }
+.keep-more p + p { margin-top: 6px; }
+.keep-line { display: flex; align-items: center; min-height: 44px; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-underline-offset: 4px; }
+/* 只说一次的那句：贴在底栏上面，不盖页面、不挡点按 */
+.keep-tip { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 14px; max-width: 520px; margin: 0 auto; padding: 12px 14px 6px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
+.keep-tip p { flex: 1 1 100%; margin: 0; font: var(--fs-md) / 1.55 var(--sn); color: var(--mo); }
+.app .keep-tip a, .app .keep-tip button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .keep-tip button { color: var(--mo-2); font-weight: 400; }
