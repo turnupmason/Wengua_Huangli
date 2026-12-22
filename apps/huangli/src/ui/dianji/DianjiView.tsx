@@ -136,7 +136,8 @@ function SearchBox({ initial = '' }: { initial?: string }) {
 function bookCount(idx: DianjiIndex): string {
   const all = idx.fields.flatMap((f) => f.books);
   const modern = all.filter((b) => b.era.startsWith('当代')).length;
-  return modern ? `共 ${all.length} 部典籍（古籍 ${all.length - modern} 部，当代著作 ${modern} 部）。` : `共 ${all.length} 部。`;
+  const orig = `其中 ${all.filter((b) => ORIGINAL_BOOKS[b.id]).length} 部有原文，其余是白话讲解。`; // 第十一轮 r26-5
+  return modern ? `共 ${all.length} 部典籍（古籍 ${all.length - modern} 部，当代著作 ${modern} 部），${orig}` : `共 ${all.length} 部，${orig}`;
 }
 
 /** 《历学会通》在选日子的理由里出现，书单里没有单列：它收在《选择》卷五（第二轮试用 u4）。 */
@@ -164,9 +165,10 @@ const keepOpened = (id: string, on: boolean) => {
     sessionStorage.setItem(OPENED, JSON.stringify([...opened().filter((x) => x !== id), ...(on ? [id] : [])]));
   } catch { /* 无痕模式等存不了：回来时收起，不影响阅读 */ }
 };
-function BookList({ id, books }: { id: string; books: DianjiBook[] }) {
+function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?: boolean }) {
   // 返回首页时同步读出，内容高度当场就在，App 才滚得回原处
-  const [all, setAll] = useState(() => opened().includes(id));
+  const [more, setAll] = useState(() => opened().includes(id));
+  const all = more || !!full;
   const rest = books.length - BOOKS_SHOWN;
   return (
     <>
@@ -210,8 +212,10 @@ function Home({ ctx }: { ctx: Ctx }) {
   const guides = guideLinks(idx);
   const [guide, setGuide] = useState<string | null>(null);
   const [deepOpen, setDeepOpen] = useState(() => opened().includes('deep'));
-  const deep = idx?.fields.filter((f) => DEEP_FIELDS.includes(f.id)) ?? [];
-  const common = idx?.fields.filter((f) => !DEEP_FIELDS.includes(f.id)) ?? [];
+  const [only, setOnly] = useState(() => opened().includes('orig')); // 第十一轮 r26-5：只看有原文的
+  const fields = only ? (idx?.fields ?? []).map((f) => ({ ...f, books: f.books.filter((b) => ORIGINAL_BOOKS[b.id]) })).filter((f) => f.books.length) : idx?.fields ?? [];
+  const deep = only ? [] : fields.filter((f) => DEEP_FIELDS.includes(f.id));
+  const common = fields.filter((f) => only || !DEEP_FIELDS.includes(f.id));
   const field = (f: DianjiIndex['fields'][number]) => {
     const def = fieldOf(f.id);
     return (
@@ -220,7 +224,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           {def?.label ?? f.id}
           <small>{tidy(def?.blurb)}</small>
         </h2>
-        <BookList id={f.id} books={f.books} />
+        <BookList id={f.id} books={f.books} full={only} />
       </section>
     );
   };
@@ -233,12 +237,13 @@ function Home({ ctx }: { ctx: Ctx }) {
         {ctx.ent !== 'member' && <p className="dj-note">{tidy(["跨书全文检索需会员。", FREE_DOCS, "。"])}</p>}
         {idx && <ContinueReading index={idx} />}
         {idx && <p className="dj-note">{tidy(bookCount(idx))}</p>}
+        {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>{squeeze('」。')}</span>
       </p>
       {!idx && <IndexWait ctx={ctx} />}
-      {idx && idx.fields.length > 1 && (
+      {fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
             <button
@@ -258,7 +263,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3><span className="nobr">不知从哪读起？</span><wbr /><span className="nobr">按要办的事先读这几篇</span></h3>
+          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><wbr /><span className="nobr">按要办的事先读这几篇</span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}
@@ -306,7 +311,7 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
-function Reader({ path, ctx, terms, line, section, back }: { back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const trial = isTrialDoc(ctx.index, path);
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
   const { data, error, retry } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
@@ -324,10 +329,19 @@ function Reader({ path, ctx, terms, line, section, back }: { back?: string; path
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown cite={cite} back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
+
+/** 复制一段时带的出处（第十一轮 r26-10）：白话讲解说明是整理的，不当成原书字句。 */
+export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: string) => {
+  const white = !ORIGINAL_BOOKS[b.id] || doc === '白话讲解';
+  const at = `${doc === b.title || doc === '白话讲解' ? '' : doc.replace(b.title, '').trim()}${head && head !== doc ? `「${head}」` : ''}`;
+  return `出处：${b.title}${at}，${white ? '问卦•黄历「典籍」的白话整理，不是原书字句' : '见问卦•黄历「典籍」'}`;
+};
+/** 手机、平板上目录默认收起（第十一轮 r26-1：点进一本书要划六屏才见正文）；阅读条里另有「目录」。 */
+const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023px)').matches;
 
 function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
@@ -377,7 +391,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         )}
       </section>
       {(b.docs.length > 1 || b.toc.length > 0) && (
-        <details className="pro-card dj-files" open={!q.get('d')}>
+        <details className="pro-card dj-files" open={!q.get('d') && !NARROW}>
           <summary>目录</summary>
           {b.docs.length > 1 ? (
             <ol>
@@ -400,7 +414,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
           <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
-          <Reader back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
+          <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}
@@ -606,7 +620,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               const b = bookOf(ctx.index, path);
               return (
                 <section key={path} className="pro-card dj-hits">
-                  <h3>{hits[0].book}<small>{tidy(hits[0].title)}</small></h3>
+                  <h3 aria-level={2}>{hits[0].book}<small>{tidy(hits[0].title)}</small></h3>
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.line}>
