@@ -31,7 +31,7 @@ import { TRIAL_NOTE } from '../domain/products';
 import { PickJiaCard, BirthInput } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, chongPartners, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useYiTier, verdictOf, weekday } from './common';
+import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
@@ -43,6 +43,11 @@ import { CalendarBasis } from './CalendarBasis';
 
 const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
 const AlmanacLeaf = lazyRetry(() => import('./AlmanacLeaf').then(m => m.AlmanacLeaf), '日签');
+
+// 模块预载只下载源码，真正执行日签还要等 import。普通月历无需等日期按钮全部挂载才开始。
+export function prepareCalendarLeaf() {
+  void AlmanacLeaf.preload();
+}
 
 export type Judged = AlmanacJudgedData;
 
@@ -192,9 +197,16 @@ const zodiacGz = (zhi: string) => { const y0 = new Date().getFullYear(); for (le
 const routeOf = (h: string) => { const [p0, q = ''] = h.split('?'); const u = new URLSearchParams(q); u.delete('join'); u.delete('plan'); return `${p0}?${u}`; };
 // 依据和复制直接接入共享的日签请求，不等日期格画完再挂载。
 // 日签正文由独立的分包按需补齐，不阻塞月历操作。
-function FirstDetail({ date, children }: { date: string; children: ReactNode }) {
+function FirstDetail({ date, event, onPick, children }: {
+  date: string;
+  event: EventId | 'all';
+  onPick: (e: EventId, day: string) => void;
+  children: (tiers: ReturnType<typeof useLeafTiers>) => ReactNode;
+}) {
   const result = useLeaf(date);
-  return <DaySource.Provider value={{ date, result }}>{children}</DaySource.Provider>;
+  // 日签或「我家」等级迟到时只更新详情区。正在看的事项仍以页面结论为准。
+  const tiers = useLeafTiers(result.data, date, onPick, event);
+  return <DaySource.Provider value={{ date, result }}>{children(tiers)}</DaySource.Provider>;
 }
 
 // 地区栏在窄屏可横滑。恢复上次地区、切换地区或旋转屏幕后，不让勾选项藏在渐隐区。
@@ -418,8 +430,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const jiaWord = kidGz ? kidName : wangGz ? '过世的人' : jia.single ? jiaNames(jia)[0] : jia.engaged && ENGAGED_SELF.has(event) && !FOR_WHO.has(event) /* 第十一轮回归 h1：准备结婚的一对，一个人办的事只按本人算，称呼也按本人（同 pickArgs adultZhu 的 who[0]） */ ? zhuFor(jia)?.who?.[0] ?? jiaNames(jia)[0] : FOR_WHO.has(event) && whoAsk && !unpicked && adultNames.length ? (whoIdx === -2 ? adultNames[1] : adultNames[0]) : zang ? '主祭的人' : famWho(jia);
   // 分享人的口吻（第五轮 E-02、E-03）：「你」「你家」换成「我」「我家」或这一套的名字
   const fam = shareFam(jia);
-  // 第二次回归新发现 6：撕页宜栏旁的等级、总评举例、「按我家另算」里的「也合适」，和今日页同一份（common.tsx useYiTier）；正在看的这件事以页面结论为准
-  const yiTier = useYiTier(selected, (e, d) => { pick(e); goDate(d); }, event);
   // D-0022 第 32 点：分享里孩子只写「孩子」（带生肖，不带名字）
   // 第六轮 E-10：婚嫁、订婚一律写「新人」（不带「我家」套名、新娘称呼）；考试、理发这类只按一个人算的写那个人（一个人就是「我」），不写「我们俩」
   const coupleEv = COUPLE_EVENTS.has(event);
@@ -1984,7 +1994,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'titou' && !manyueFrom && selected && <p className="alm-why-note">宝宝第一次理发？<a className="dj-inline" href={`#/pick?e=titai&m=${month}`}>看剃胎头的日子<span className="go" aria-hidden="true"> ›</span></a></p>}
         {outside && <p className="pick-outside">{tidy(["正在查看手选的", md(selected!), "，不在筛选结果内。"])}</p>}
         {selected ? (
-          <FirstDetail date={selected}>
+          <FirstDetail date={selected} event={event} onPick={(e, d) => { pick(e); goDate(d); }}>{yiTier => <>
             {/* 第四轮 B-22：为孩子办时，「按我家」那一行也按孩子；丧葬类不列喜事的「另外适合」（F-49） */}
             {/* 第五轮 B-39：为孩子办不列「按宝宝另算」一长串和宝宝无关的；冲到家里谁照样提醒。B-27：订婚按别的新人看时不夹「我家」 */}
             {/* 第五轮 F-46：为谁办选了一位大人，只提醒冲不冲这一位；F-94：丧葬把通用宜忌折起来；室内装修不看房子朝向，「按我家另算」不带朝向 */}
@@ -1999,9 +2009,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 「我家」勾了家有孕妇：动土、安床这类动房子的事提醒胎神方位（第四轮 H-29；D-0021 第 23 点）；第五轮 F-17：室内装修也提醒 */}
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jiaDue(jia, todayStr)} ganzhi={(selJudged ?? byDate.get(selected))?.ganzhi} />}
             {!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (
-              <CalendarBasis date={selected} mine={!!(zhu?.gz || zhu?.nv || zhu?.shan)} checking={entitlement === 'checking'} entError={entitlement === 'error'} />
+              <CalendarBasis date={selected} tiers={yiTier} mine={!!(zhu?.gz || zhu?.nv || zhu?.shan)} checking={entitlement === 'checking'} entError={entitlement === 'error'} />
             ) : !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, who: COUPLE_EVENTS.has(event) ? COUPLE_WHO /* 第六轮 E-10：婚嫁分享不带「我家」名字，叫新郎、新娘 */ : pageWho && { 男: pageWho.男 === '你' ? '我' : pageWho.男, 女: pageWho.女 === '你' ? '我' : pageWho.女 } /* 第九轮 K1：分享和页面同一叫法（我家称呼「你」写「我」） */, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
-          </FirstDetail>
+          </>}</FirstDetail>
         ) : filteredEmpty ? (
           <p className="alm-empty-detail">{tidy(["本月没有符合筛选的日期，请换个月份或取消筛选。", bedLink])}</p>
         ) : autoPick ? (

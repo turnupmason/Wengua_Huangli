@@ -53,14 +53,17 @@ for (const [connection, expected] of [
 for (const [connection, elapsed, expected] of [
   [{ saveData: true }, 80, 140], [{ saveData: true }, 3000, 0],
   [{ effectiveType: '2g' }, 220, 0], [{ downlink: 1.5 }, 760, 0],
-  [{ effectiveType: '4g', downlink: 10 }, 100, 550],
+  [{ effectiveType: '4g', downlink: 10 }, 100, 550], [undefined, 5000, 0],
 ]) {
   const timers = [];
+  let shown = 0;
   runInNewContext(waiting, {
     location: { hash: '#/pick', search: '' }, navigator: { connection },
     performance: { now: () => elapsed },
+    document: { querySelector(selector) { assert.equal(selector, '#root .boot-lines'); shown++; return null; } },
     setTimeout(_fn, ms) { timers.push(ms); },
   });
-  assert.deepEqual(timers, [expected]);
+  assert.equal(shown, Number(expected === 0));
+  assert.deepEqual(timers, expected === 0 ? [] : [expected]);
 }
 console.log('普通、限速、省流量、高延迟与入口迟到时快速月历等待时间通过');

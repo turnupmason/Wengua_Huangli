@@ -7,9 +7,12 @@
   var limited = net && (net.saveData || /^(slow-2g|2g|3g)$/.test(net.effectiveType) ||
     net.rtt >= 500 || (net.downlink > 0 && net.downlink <= 2.5));
   // 慢网的等待从导航开始计算。WebKit 有时在首段脚本执行前已经花了数秒。
-  // 保留异步检查，缓存命中、页面已接管或用户已经离开时不再插入临时控件。
-  var elapsed = limited && typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
-  setTimeout(function () {
+  // 占位 DOM 已在调用脚本之前。若等待已到期，直接交给用户操作，避免繁忙的
+  // WebKit 先排入其他任务再处理零毫秒定时器。没有网络提示时仅在严重迟到时启用。
+  var elapsed = typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
+  if (elapsed >= (limited ? 220 : 1500)) show();
+  else setTimeout(show, limited ? 220 - elapsed : 550);
+  function show() {
     var box = document.querySelector('#root .boot-lines');
     if (!box || location.search || !/^#\/pick(?:\?|$)/.test(location.hash)) return;
     var initial = location.hash;
@@ -224,5 +227,5 @@
     box.parentElement.classList.add('boot-picker');
     box.append(title, field, note, book);
     display(start, initialDay);
-  }, limited ? Math.max(0, 220 - elapsed) : 550);
+  }
 })();
