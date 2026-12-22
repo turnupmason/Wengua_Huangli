@@ -95,6 +95,16 @@ describe('时辰盘（p07-6）', () => {
   });
 });
 
+describe('大凶是什么意思（p28-10）', () => {
+  it('常看里有「大凶」的日子，宜忌下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
+    const says = (c: Element) => c.querySelector('.leaf-below')!.textContent!.includes('不是会出事');
+    const c = await page('2026-12-13');
+    await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('大凶'));
+    expect(says(c)).toBe(true);
+    expect(says(await page('2026-12-22'))).toBe(false);
+  });
+});
+
 describe('总评与忌栏（p01-7、p31-7、p25-10）', () => {
   it('坏日子先说能照做的话，破日只叫一个名', () => {
     const t = Object.fromEntries(['banjia', 'kaiye', 'qiyue', 'chuxing', 'dinghun', 'anchuang', 'dongtu', 'maifang', 'xiuzao', 'titou', 'muyu', 'qiuyi', 'kaoshi', 'jiaqu'].map((k) => [k, '大凶'])) as never;
