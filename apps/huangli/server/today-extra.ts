@@ -14,6 +14,7 @@ import { dayFacts, nianZibai, riZibai } from './yuxiaji';
 import { DIMU_BAIHUA, LIUQI, QIN_YAO, WUYUN, ZIBAI_MEANING, dimuText, toJian } from './today-explain';
 import { shichenOf } from './shichen';
 import { duizhaoOf } from './duizhao';
+import { stepFang } from '../src/domain/chuxing';
 import type { AlmanacZiliao, EventId, ZiliaoHour, ZiliaoSection } from '../src/domain/almanacShared';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸';
@@ -207,6 +208,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   const yin = tianyi.rows['阴贵(夜)'][g];
   const DONG_CAI = ['东南', '东南', '正东', '正东', '正北', '正南', '西南', '西南', '西北', '正西'];
   const caiNow = lunar.getDayPositionCaiDesc() as string;
+  const step = stepFang(date);
   sections.push({
     id: 'fangwei',
     title: '喜神、财神、贵神方位',
@@ -221,6 +223,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
     ],
     src: '《协纪辨方书》卷七「喜神」（p280）、「天乙贵人」（p275）；《董公选择日要览》喜神、财神（段 181–183）',
     note: '',
+    ...(step ? { step } : {}),
   });
 
   // 9 臞仙逐月吉凶日

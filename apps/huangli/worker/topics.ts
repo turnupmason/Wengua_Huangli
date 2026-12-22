@@ -46,7 +46,7 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   if (url.pathname === '/zeri') return Response.redirect(url.origin + '/huangli/zeri/' + (hant ? '?lang=zh-Hant' : ''), 301);
   const now = new Date();
   const today = beijingToday(now);
-  const key = new Request(url.origin + url.pathname + '?v=6&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
+  const key = new Request(url.origin + url.pathname + '?v=7&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const hit = await cache?.match(key).catch(error => {
     console.warn('zeri cache read failed', error);

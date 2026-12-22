@@ -522,7 +522,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
 function FangLine({ date }: { date: string }) {
   const z = useRemote(`zl:${date}`, () => fetchZiliao(date)).data;
   const f = z?.date === date && z.sections.find((s) => s.id === 'fangwei');
-  return f ? <p className="alm-why-note alm-fang">{tidy(["这天的方位：", f.now.replace(/。$/, ''), tidy('（出门、迎亲、开张常朝喜神或财神的方向）。')])}</p> : null;
+  return f ? <p className="alm-why-note alm-fang">{tidy(["这天的方位：", f.now.replace(/。$/, ''), f.step ? tidy(`。出门、迎亲先朝${f.step.to}走几步（${f.step.by}）。`) : '。'])}</p> : null;
 }
 
 const hitOf = (b: AlmanacDuizhao['books'][number]) => (b.note || !b.hits.length ? '' : `（这天${b.verdict === '忌' ? '忌' : '宜'}「${b.hits.join('、')}」）`);

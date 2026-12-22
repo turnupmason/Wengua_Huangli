@@ -84,7 +84,7 @@ describe('开通页、设置', () => {
     const more = s.slice(s.indexOf('function PitchMore'), s.indexOf('// ---------------------------------------------------------------- 登录'));
     for (const x of ['TRIAL_NOTE', 'APPROX_NOTE', 'PAY_NOTE', 'FREE_NOTE', '<Refund />']) expect(more).toContain(x);
     // 已登录：商店没确认这个账号能试用时不承诺试用
-    expect(s).toMatch(/every\(\(id\) => trial\(id\) > 0\) && <><TrialHead/);
+    expect(s).toMatch(/tryDays = Math\.min\(trial\('huangli\.member\.yearly'\), trial\('huangli\.member\.monthly'\)\);[\s\S]*\{tryDays > 0 && <><TrialHead/); // 两种都确认能试用才说；算法挪到一处（第十一轮 r34-1）
   });
   it('p32-7：强制深、浅色时改样式条件，跟随系统时原样改回', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');

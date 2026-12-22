@@ -260,12 +260,18 @@ function partnerSets(j: Jia): { name: string; gz: string }[] {
     return gz && (theirs ? i === 0 : PARTNER_SET.test(x.name ?? '')) ? [{ name: theirs ? '你' : x.name!, gz }] : [];
   });
 }
+/** 「我家」里填的合伙人：店铺里填的那位在前，单独填的在后；同一个人（同年生，同名或有一处没写称呼）只算一次。选日子提醒、日课单带入同一份。 */
+export function matesOf(j: Jia): { name: string; gz: string }[] {
+  const put = (xs: { name: string; year: number }[]) => xs.filter((p) => p.year >= 1901).map((p) => ({ name: p.name || '合伙人', gz: gzOfYear(p.year) }));
+  const shop = put((j.places ?? []).filter((p) => p.shop && p.partner).map((p) => p.partner!)), own = put(j.partners ?? []);
+  const same = (a: { name: string; gz: string }, b: { name: string; gz: string }) => a.gz === b.gz && (a.name === b.name || a.name === '合伙人' || b.name === '合伙人');
+  return [...shop.map((s) => (s.name === '合伙人' && own.find((o) => same(s, o))) || s), ...own.filter((o) => !shop.some((s) => same(s, o)))]
+    .filter((x, i, a) => a.findIndex((y) => y.name === x.name && y.gz === x.gz) === i);
+}
 /** 开业、签约这天冲到哪位合伙人（D-0022 第 26 点）：店铺填了合伙人出生年的；place 选了某家店铺就只看那一家。只提醒，不改等级。 */
 /** gz：合伙人自己的生年干支（第七轮 C3，x14：正冲那句要写他自己的，不是当天冲的干支）。 */
 export function chongPartners(j: Jia, chongGz: string, place = '', dayGz?: string): { name: string; zheng: boolean; gz: string }[] {
-  const own = [...(j.places ?? []).filter((p) => p.shop && p.partner && (!place || p.name === place)).map((p) => p.partner!), ...(j.partners ?? [])]
-    .filter((p) => p.year >= 1901)
-    .map((p) => ({ name: p.name || '合伙人', gz: gzOfYear(p.year) }));
+  const own = matesOf(place ? { ...j, places: j.places?.filter((p) => p.name === place) } : j);
   // 单独填的和「我家」里那一套是同一个人的，只说一次
   return [...own, ...partnerSets(j).filter((x) => !own.some((o) => o.name === x.name && o.gz === x.gz))]
     .filter((x) => x.gz[1] === chongGz[1])

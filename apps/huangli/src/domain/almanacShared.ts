@@ -230,6 +230,12 @@ export const EVENT_GROUPS: { label: string; ids: EventId[] }[] = [
 export const HIDDEN_EVENTS: EventId[] = ['jiaoniu', 'chuanniu', 'jiaomaju', 'yangzhan'];
 /** 选事里能选的件数（不算上面四件）：开通卡、官网都写这个数（第五轮 N-04；官网 site/huangli 由 tests/round6-wang.test.ts 核对）。 */
 export const PICK_COUNT = EVENT_LIST.length - HIDDEN_EVENTS.length;
+/**
+ * 综合评级真正参与的择日古书，全站说「八部」只从这里取（tests/round11-W2.test.ts 核对静态页也同数）。出处：server/zonghe.ts——
+ * 前七部看说宜、说忌（《协纪》《诹吉》同源合一票，D-0010）；《剋择讲义》不计票，专查忌日，1.29.0 起也升降等级（D-0025 第 1 条）。
+ */
+export const RATING_BOOKS = ['玉匣记', '协纪辨方书', '诹吉便览', '鳌头通书', '臞仙肘后神枢', '董公选择日要览', '历学会通', '剋择讲义'] as const;
+export const BOOKS_N = `${'零一二三四五六七八九十'[RATING_BOOKS.length]}部`;
 
 /** 能查的日期范围（历法库与逐日核对范围；越界的地址回到今天，翻页按钮在边界停住）。 */
 export const MIN_DAY = '1901-02-19';
@@ -452,6 +458,8 @@ export interface ZiliaoSection {
   rows: [string, string][];
   src: string;
   note?: string;
+  /** 只有「方位」（fangwei）给：出门头几步朝哪边（chuxing.ts stepFang）；喜神、财神两边这天都不宜往的不给。 */
+  step?: { to: string; by: '喜神' | '财神' };
 }
 /** 十二时辰之一：黄黑道与其宜忌、诸书合看的吉凶（1.18.0，D-0014），吉神、凶神（各注书名与白话），其他异说。 */
 export interface ZiliaoHour {

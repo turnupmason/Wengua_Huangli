@@ -183,3 +183,19 @@ describe('首屏那句和分享同一句', () => {
     expect(n).toBeGreaterThan(15);
   });
 });
+describe('出门先朝哪边、出门是「平」怎么说', () => {
+  it('60 天：方位那句只照服务器的 step；两边都不宜的不叫人走（r27-3）', async () => {
+    const { todayZiliao } = await import('../server/today-extra');
+    const by = { 喜神: 0, 财神: 0, 不说: 0 };
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
+      by[todayZiliao(d).sections.find((x) => x.id === 'fangwei')!.step?.by ?? '不说']++;
+    }
+    expect(Object.values(by).every((n) => n > 5)).toBe(true);
+    for (const f of ['TodayView', 'DayDetail']) {
+      const src = (await import('node:fs')).readFileSync(new URL(`../src/ui/${f}.tsx`, import.meta.url), 'utf8');
+      expect(src).not.toMatch(/domain\/chuxing'/); // 带历法库，不进首屏
+      expect(src).toMatch(/先朝\$?\{(f\.)?step\.to\}/);
+    }
+  });
+});

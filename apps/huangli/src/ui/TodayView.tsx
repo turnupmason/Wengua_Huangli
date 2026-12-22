@@ -20,7 +20,7 @@ import { shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { jieAfterLabel, todayShare, utcLabel, todayShareText } from '../domain/todayShare';
-import { hourPlan } from '../domain/decisive';
+import { flatGo, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, laoJi, noTravel, smallOwn, starPlain, jiesuRest, taishenSay } from '../domain/plain';
 import { shenPlain } from '../domain/shenPlain';
@@ -708,7 +708,7 @@ const EXPLAIN: Record<string, string> = {
   tianmen: '古书说「贵人登天门」的时辰凶神都会躲开，是选时辰的头一件事；同时又犯五不遇这类忌的，就只是一般。白天、夜里各看一位贵人，所以可能有两个时辰。',
   wubuyu: '「五不遇」是不顺的时辰，办事、出门尽量避开。',
   jielu: '「截路空亡」只忌走陆路出门，办事易受阻；坐船、修造、安葬不忌。',
-  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗讨个好意头。',
+  fangwei: '喜神、财神、贵神每天在不同方向。喜神管喜事，迎亲、出门时常先朝喜神的方向走第一步、车头朝这边，那天不宜往喜神方的换财神方；财神管钱财，求财、开张时坐下来面朝财神的方向；贵神主贵人相助，求人办事、见上司时可朝这边。都是旧俗讨个好意头。',
   zhuyue: '明代朱权的逐日吉凶表：「天和、地和、人和」最好，「天宁、地宁、人宁」次之，遇「建、破、天罡、河魁、受死」宜避开。',
   taishen: '胎神是旧说护着胎儿的神，每天、每月待在家里不同的地方。家有孕妇，这些地方、这个方位不宜动土、钉钉子、搬重物、修整。',
   jinfu: '《玉匣记》金符经的九颗星（妖星、惑星、禾刀、煞贡、直星、卜木、角己、人专、立早）按日轮值，三颗吉星、六颗凶星，主要管修造、嫁娶、开店、上任。和上面的紫白九星不是一回事。',
@@ -805,7 +805,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big }: { goTop: (day: st
   const bad = hrs(['凶', '大凶'], true);
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const { leaf, far, noFar } = useNoFar(date);
-  const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `出远门几部古书合看是「平」（书上另有忌出行的说法），不急的可以另挑好些的日子。` : '';
+  const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `出远门合看是「平」：${flatGo(true)}。` : '';
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   const okRow = z && ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
   const farSay = () => {
@@ -982,6 +982,7 @@ function NextGood({ date, onPick, ids }: { date: string; onPick: (e: EventId, da
 function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia: () => void }) {
   const by = (id: string) => z.sections.find((s) => s.id === id);
   const fang = by('fangwei');
+  const step = fang?.step;
   const nayin = by('nayin');
   const [jia] = useJia();
   // 第六轮 D-0023 第 10 点（H-10）：不勾「家有孕妇」也在方位栏写胎神一行（和介绍页说法一致）；勾了另放到首屏
@@ -1006,7 +1007,7 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
       <h2 id="today-places-h">{date === nowClock().day ? '今天' : '这天'}的方位{taishen ? '、胎神' : ''}与纳音</h2>
       <dl className="zl-sum">
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
-        {fang && <div><dt>方位</dt><dd>{tidy(fw ? <>求财的事，坐下时面朝{fw.cai}<FangMark to={fw.cai} />（财神）；见人、办喜事，出门先朝{fw.xi}<FangMark to={fw.xi} />走几步（喜神）。小图上北下南。{fw.clash ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */ : fang.now)}</dd></div>}
+        {fang && <div><dt>方位</dt><dd>{tidy(fw ? <>求财的事，坐下时面朝{fw.cai}<FangMark to={fw.cai} />（财神）{step && <>；见人、办喜事，出门先朝{step.to}<FangMark to={step.to} />走几步（{step.by}）</> /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}。小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */ : fang.now)}</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
         {taishen && <div><dt>胎神</dt><dd>{/* 第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}{tidy(preg ? tidy(ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : <>{ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。<button type="button" className="dj-inline" onClick={onJia}>{tidy('在「我家」里勾「家有孕妇」 ›')}</button></>)}</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}

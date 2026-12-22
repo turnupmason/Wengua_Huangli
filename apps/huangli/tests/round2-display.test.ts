@@ -28,7 +28,7 @@ describe('婚嫁顶部合婚提示（第 6 条）', () => {
   it('写婚凶年与每年不利的月份，且与降等的 coupleChecks 一致', () => {
     const note = hunNoteOf('2026-12', c);
     expect(note).toMatch(/^按两人的生肖合婚：/); // 走查 2026-12-20 改名
-    expect(note).toContain('2027、2029 年是新郎（属虎）的婚凶年'); // 1.21.0：男方两个忌年（生年支后第五、第七位）
+    expect(note).toContain('2027、2029 年，老讲究说新郎（属虎）宜缓'); // 1.21.0：男方两个忌年（生年支后第五、第七位）
     // 2027（未年）coupleChecks 确实算到（1.40.0 D-0035 起只提醒，在 tips）
     expect(coupleChecks({ ...dayFacts('2027-06-15'), yearZhi: '未' }, c).tips.some((x) => x.includes('婚凶年'))).toBe(true);
     expect(note).toMatch(/对新娘的父母不利/);
