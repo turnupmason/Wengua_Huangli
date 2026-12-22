@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-0d7c9ad957.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-7e431020ba.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-59602197bd.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-656a66bcd7.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py，第十一轮 r31-6） */
 :root {
   --xuan: #f8f5ec; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
@@ -893,7 +893,7 @@ section.en-sec { padding-block: 12px; }
   <div class="wrap">
     <h2 class="sec">免费版和会员有什么区别？</h2>
     <p class="note">每天的宜忌和选日预告一直免费；会员多看其余日子、几点办和逐日依据，月付年付一样。符合条件的账号可先免费试用 7&nbsp;天，每个账号限一次。要先填付款方式，第 8&nbsp;天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。没取消的，按月或按年自动续费。</p>
-    <p class="note">怕忘了取消：开通后在「我的账号」点一下，把到期日加到手机日历，前一天提醒。</p>
+    <p class="note">怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。</p>
     <p class="note"><label for="currency">月费和年费参考币种<span class="nw">（2026&nbsp;年 12&nbsp;月估算）</span></label>
       <span class="currency-select"><select id="currency"><option value="">美元</option><option value="CN">人民币</option><option value="HK">港币</option><option value="MO">澳门币</option><option value="TW">新台币</option><option value="SG">新币</option><option value="MY">马币</option><option value="CA">加元</option><option value="AU">澳元</option><option value="GB">英镑</option></select></span>
       <output for="currency" id="fx-readout" aria-live="polite"></output>
@@ -923,14 +923,16 @@ section.en-sec { padding-block: 12px; }
           <summary>会员包含什么？</summary>
           <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>典籍其余篇目（各书第二篇起）与全文检索</li><li>推算 20&nbsp;项：八字合婚、起名、解梦、小六壬、出行、文昌位、宿曜本命宿、修房动土方位、哪年哪月动工、大门与水路方位等</li></ul>
         </details>
-        <a class="btn" href="/huangli/app/#/pick?join=1&amp;plan=month">选月付</a>
+        <p class="per try">包月：先填付款方式，当天不扣钱。试完自动续费，每月 5.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的账号」›「管理订阅」里取消，就不收钱。</p>
+        <a class="btn" data-try href="/huangli/app/#/pick?join=1&amp;plan=month">免费试 7&nbsp;天</a>
       </div>
       <div class="plan hl">
         <h3>年度会员</h3>
         <p class="p">29.99&nbsp;美元 <small>/ 年</small></p>
         <p class="per">按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="189" hidden>约合新台币 948</span><span data-fx="SG" data-month="8" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8" hidden>约合加元 41</span><span data-fx="AU" data-month="9" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4" hidden>约合英镑 £22</span></span></p>
         <ul><li>月度会员的全部内容</li><li>一年只付一次，约合每月 2.50&nbsp;美元，比按月约省 58%</li></ul>
-        <a class="btn zhu" href="/huangli/app/#/pick?join=1&amp;plan=year">选年付</a>
+        <p class="per try">包年：先填付款方式，当天不扣钱。试完自动续费，每年 29.99&nbsp;美元；不想续，第 8&nbsp;天以前到「我的账号」›「管理订阅」里取消，就不收钱。</p>
+        <a class="btn zhu" data-try href="/huangli/app/#/pick?join=1&amp;plan=year">免费试 7&nbsp;天</a>
       </div>
     </div>
     <details class="note fx-d"><summary>怎么付、怎么取消、退款和收据</summary>
@@ -1012,13 +1014,15 @@ section.en-sec { padding-block: 12px; }
   </nav>
 </footer>
 <script>
+// 试过一次的账号（App 记在同一份本机记录里）：按钮和 App 一样写「开通会员」（第十一轮 r32-3）
+try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySelectorAll('[data-try]').forEach(function (a) { a.textContent = '开通会员'; a.previousElementSibling.hidden = true; }); } catch (e) { /* 私密窗口：照写试用 */ }
 // 简繁切换（第三轮 K、N-07）：页面照旧用简体写；选繁体时逐字转成繁体，换回简体时放回原字。
 // 和网页版共用本机记录 huangli.zt（同一个域名），没选过就看浏览器语言：zh-HK、zh-TW、zh-MO、zh-Hant 默认繁体。
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历领证开业试个内单课办价帮关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费选对样时实当矶机画国换会错间农里张鳌头虑记资冲协纪诹览枢择学讲义复计综贼级读两准员标绿写摊给梦见图红扫码丢东来丧师户种筛带条还馆号较并连论档与属岁谨语变横竖纸电设备导边类数据动愿殓殡节斋苹删诞气陆湾马亚进处闻讯坏荐认买针项鸣余随笔欢虚构坚贞温树忧经详输亲报儿从适顺该辈现烫喷鹊区预账钱确页续参币镑财细绍双检网银体暂阅误规则邮销着断题软吗传统术释栏妇显钉旧医请询称务识隐维链载脑将筹组钦脉态独调响专终补诗长灵烧坟寿驹栈运风转浅远压钥脚';
-var FF = '問黃曆領證開業試個內單課辦價幫關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費選對樣時實當磯機畫國換會錯間農裡張鰲頭慮記資沖協紀諏覽樞擇學講義復計綜賊級讀兩準員標綠寫攤給夢見圖紅掃碼丟東來喪師戶種篩帶條還館號較並連論檔與屬歲謹語變橫豎紙電設備導邊類數據動願殮殯節齋蘋刪誕氣陸灣馬亞進處聞訊壞薦認買針項鳴餘隨筆歡虛構堅貞溫樹憂經詳輸親報兒從適順該輩現燙噴鵲區預帳錢確頁續參幣鎊財細紹雙檢網銀體暫閱誤規則郵銷著斷題軟嗎傳統術釋欄婦顯釘舊醫請詢稱務識隱維鏈載腦將籌組欽脈態獨調響專終補詩長靈燒墳壽駒棧運風轉淺遠壓鑰腳';
+var FJ = '问黄历领证开业试个内单课办价帮关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费选对样时实当矶机画国换会错间农里张鳌头虑记资冲协纪诹览枢择学讲义复计综贼级读两准员标绿写摊给梦见图红扫码丢东来丧师户种筛带条还馆号较并连论档与属岁谨语变横竖纸电设备导边类数据动愿殓殡节斋苹删诞气陆湾马亚进处闻讯坏荐认买针项鸣余随笔欢虚构坚贞温树忧经详输亲报儿从适顺该辈现烫喷鹊区预账钱确页续参币镑财细绍双检阅网银体暂误规则邮销着断题软吗传统术释栏妇显钉旧医请询称务识隐维链载脑将筹组钦脉态独调响专终补诗长灵烧坟寿驹栈运风转浅远压钥脚';
+var FF = '問黃曆領證開業試個內單課辦價幫關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費選對樣時實當磯機畫國換會錯間農裡張鰲頭慮記資沖協紀諏覽樞擇學講義復計綜賊級讀兩準員標綠寫攤給夢見圖紅掃碼丟東來喪師戶種篩帶條還館號較並連論檔與屬歲謹語變橫豎紙電設備導邊類數據動願殮殯節齋蘋刪誕氣陸灣馬亞進處聞訊壞薦認買針項鳴餘隨筆歡虛構堅貞溫樹憂經詳輸親報兒從適順該輩現燙噴鵲區預帳錢確頁續參幣鎊財細紹雙檢閱網銀體暫誤規則郵銷著斷題軟嗎傳統術釋欄婦顯釘舊醫請詢稱務識隱維鏈載腦將籌組欽脈態獨調響專終補詩長靈燒墳壽駒棧運風轉淺遠壓鑰腳';
 var FW = '理发 理髮 登录 登入 复核 複核 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 默认 預設 周末 週末 重复 重複 邮箱 電郵 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;

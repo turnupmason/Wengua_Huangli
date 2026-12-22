@@ -29,16 +29,11 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
 /** 试用一句，App 开通卡、锁卡、官网、条款同一说法（D-0023）。 */
 // 第十一轮 r34-1、D-0039：照实写要先填付款方式、哪天起扣（RevenueCat 网页付款与 App Store 都要先填；到期前不另发邮件提醒 7 天的试用）
 export const TRIAL_NOTE = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。要先填付款方式，第 ${YEARLY.trialDays + 1} 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。`;
-/** 开通页大字下面的一句：写出是几月几日。today＝这台手机的今天。 */
-export const trialSay = (today: string, days: number = YEARLY.trialDays) => {
-  const d = new Date(Date.parse(`${today}T00:00:00Z`) + days * 864e5);
-  return `要先填付款方式。今天开始试的话，${d.getUTCMonth() + 1}月${d.getUTCDate()}日起扣款，在那之前取消不收钱。怕忘的，开通后在这一页点一下，把到期日加到手机日历，前一天提醒。`;
-};
-/** 退款一句（r34-2），和使用条款第五条同一意思；介绍页同一句。 */
-export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内来信，核实后原路退。';
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';
+/** 退款一句（第十一轮 r34-2）：照使用条款第五条，介绍页、开通页同一说法。 */
+export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内来信，核实后原路退。';
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 

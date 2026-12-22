@@ -9,7 +9,7 @@ import { zeriPage } from '../server/zeri';
 import { MONTH_TOPICS, monthWindow } from '../server/zeriMonth';
 import { ZODIAC, type EventId } from '../src/domain/almanacShared';
 import { isOfficeDay, holidayOf } from '../src/domain/holidays';
-import { fxRegion } from '../src/domain/products';
+import { fxRegion, HUANGLI_PRODUCTS, REFUND_NOTE } from '../src/domain/products';
 import { chongPartners, partnerLabel, type Jia } from '../src/services/jia';
 import { parseRoute } from '../src/ui/App';
 
@@ -127,6 +127,17 @@ describe('介绍页（第十一轮）', () => {
     for (const p of ['/gengxin', '/s/*', '/zeri', '/zeri/*']) expect(first, p).toContain(`"${p}"`);
     expect(page).toContain('/huangli/app/gengxin#media');
     expect(gengxinPage(false)).toContain('id="media"');
+  });
+  it('两个套餐的按钮写「免费试 7 天」，紧上面写清包月还是包年、多少钱、自动续费、在哪取消，价格和 App 同一个数（r32-3、D-0039）', () => {
+    for (const [plan, name, p] of [['month', '包月', HUANGLI_PRODUCTS[0]], ['year', '包年', HUANGLI_PRODUCTS[1]]] as const) {
+      const [, say, label] = new RegExp(`<p class="per try">([^<]*)</p>\\s*<a class="btn[^>]*plan=${plan}">([^<]*)</a>`).exec(page)!.map((x) => x.replace(/&nbsp;/g, ' '));
+      expect(label).toBe(`免费试 ${p.trialDays} 天`);
+      expect(say).toContain(name);
+      expect(say).toContain('先填付款方式，当天不扣钱');
+      expect(say).toContain(`自动续费，每${plan === 'month' ? '月' : '年'} ${p.price.split(' /')[0]}`);
+      expect(say).toContain(`第 ${p.trialDays + 1} 天以前到「我的账号」›「管理订阅」里取消，就不收钱`);
+    }
+    expect(page.replace(/&nbsp;/g, ' ')).toContain(REFUND_NOTE);
   });
   it('面试、签约只看工作日', () => expect(page).toMatch(/WORK = \{ kaoshi: 1, qiyue: 1/));
   it('产品名的「•」和 App 一样大：同一个小字体，网页、按事页都用（r31-6）', () => {
