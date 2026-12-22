@@ -57,7 +57,7 @@ describe('说法', () => {
   });
   it('常看提示：考试一句收成一行；交节没时辰的只补总评没说的几件', () => {
     const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("'考试面试的日子是定的，照常去考，点它挑时辰'");
+    expect(t).toContain("'考试的日子是定的，照常去考，点它挑时辰'");
     expect(t).toContain("xs.filter((id) => !SMALL_IDS.includes(id))");
     expect(t).toContain("'白天也没有能用的时辰。'");
   });

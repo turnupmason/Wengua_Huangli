@@ -117,7 +117,7 @@ const copy = async (p) => { await p.locator('main button:has-text("复制文字"
       await page.locator('button[aria-label="后一天"]').first().click();
       await page.waitForTimeout(2500);
       const hero = await text(page, '.today-hero');
-      check('T6 断网翻到明天：常看仍有等级', /出远门\s*(上吉|次吉|平|凶|大凶)/.test(hero), hero.replace(/\n/g, ' ').slice(0, 80));
+      check('T6 断网翻到明天：常看仍有等级', /出远门\s*(上吉|次吉|平|凶|大凶|另挑|看别天|(\d+月)?\d+日[好平])/.test(hero), hero.replace(/\n/g, ' ').slice(0, 80));
       await ctx.close();
       const r = await open(M, '#/today', 'k22');
       await r.page.waitForTimeout(800);

@@ -1,0 +1,66 @@
+/* 第十轮 F1 组：今日页与「我家」表单。旧的「常看」样式按机型、字号写了很多份（redesign.css、app.css），这里用更长的选择器一次压过，各机型同一个样子。 */
+
+/* 常看：在日期卡里、好时辰下面；标题一行，下面等宽格子，名字在上、等级在下（p31-8、p36-10） */
+.app .today-page .leaf .today-hero { display: block; margin: 2px 0 4px; padding: 0; overflow: visible; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.app .today-page .leaf .today-hero:has(> .today-often-pick) { overflow: clip; }
+.app .today-page .leaf .today-hero > .today-often-head { display: flex; align-items: center; gap: 4px; margin: -3px 0 -5px; }
+.app .today-page .leaf .today-hero > .today-often-head > p { flex: 1 1 auto; display: block; min-width: 0; margin: 0; text-align: left; line-height: 1.35; }
+.app .today-page .leaf .today-hero > .today-often-head > p b { display: inline; text-align: left; color: var(--mo); font: 600 var(--fs-md)/1.35 var(--sn); }
+.app .today-page .leaf .today-hero > .today-often-head > p b > span { display: inline; }
+.app .today-page .leaf .today-hero > .today-often-head > button { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font: 400 var(--fs-sm) var(--sn); }
+.app .today-page .leaf .today-hero > .today-often-head > button.more { color: var(--mo); font-weight: 600; padding-right: 0; }
+.app .today-page .leaf .today-hero .today-quick { display: block; }
+.app .today-page .leaf .today-hero .today-quick > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.app .today-page .leaf .today-hero .today-quick > div[data-n='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.app .today-page .leaf .today-hero .today-quick > div[data-n='6'], .app .today-page .leaf .today-hero .today-quick > div[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app .today-page .leaf .today-hero .today-quick > div[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app .today-page .leaf .today-hero .today-quick > div > .is-often { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 50px; margin: 0; padding: 4px 2px; font-size: var(--fs-md); line-height: 1.2; text-align: center; white-space: normal; }
+.app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { font-size: var(--fs-sm); }
+.app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: nowrap; }
+/* 不宜的用灰，不用一排红（p28-1、p39-4、p24-9）；详情里照旧写大凶 */
+.app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi) { background: var(--rule); color: var(--mo-2); }
+.app .today-page .leaf .today-hero > .today-often-tip { margin: 6px 0 0 !important; text-align: left; font-size: var(--fs-sm); line-height: 1.5; }
+/* 大字号四件放不下一排：两行两列，标题照留（p35-3） */
+html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div > .is-often { flex-direction: row; flex-wrap: wrap; gap: 2px 6px; min-height: 48px; }
+/* 标题折成两行时不压到格子 */
+html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero > .today-often-head { margin: 4px 0; }
+/* 特大、五六件：三列两行，不折成三行 */
+html[data-fs='2'] .app .today-page .leaf .today-hero .today-quick > div:is([data-n='5'], [data-n='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-fs='2'] .app .today-page .leaf .today-hero .today-quick > div:is([data-n='5'], [data-n='6']) > .is-often { flex-direction: column; flex-wrap: nowrap; }
+html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head { flex-wrap: wrap; }
+html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > p { flex-basis: 100%; }
+html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b { font-size: var(--fs-sm); }
+@media (max-width: 680px) { html[data-fs='1'] .app .today-page .leaf-gz { font-size: var(--fs-sm); } }
+
+/* 日期卡里的小字：神诞、宝宝第几天、给你的一句 */
+.app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+@media (max-width: 680px) {
+  .app .leaf .leaf-extra { text-align: left; }
+  .app .today-page .leaf-body > .leaf-gz ~ .leaf-extra:not(.leaf-day-say):has(+ .leaf-extra, + .leaf-tags) { grid-column: 2; margin: 0; line-height: 1.4; }
+}
+.app .leaf .leaf-extra a { display: inline-block; padding: 4px 0; color: inherit; text-decoration: none; }
+.app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.app .leaf .leaf-day-say, .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
+.app .leaf .leaf-below { padding-block: 10px; }
+.app .leaf .leaf-below:empty { display: none; }
+.app .leaf .leaf-day-say { margin-top: 4px; font-size: var(--fs-md); color: var(--mo); min-height: 2.1em; }
+.app .leaf .leaf-day-say b { margin-right: .6em; font-weight: 600; color: var(--jin); }
+.app .leaf .leaf-day-say small { margin-left: .5em; font-size: var(--fs-xs); color: var(--mo-3); }
+.app .leaf .leaf-fang { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
+
+.app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app .leaf .leaf-fang-row > .leaf-extra { margin: 0; }
+.app .leaf .leaf-fang-row > button { min-width: 44px; margin-left: auto; text-align: right; color: var(--mo); font-weight: 600; }
+
+/* 其余时辰收起（p02-5） */
+.app .today-hours .zl-rest > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* 忌栏先一句能照做的，比词条醒目（p31-7、p36-5） */
+.app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+/* 宜忌的词点得进去看这件事（p03-9） */
+.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; }
+
+/* 「拿手机的是我」勾选框里的字和框对齐（v10-N8） */
+.app .alm-jia-body .alm-jia-self label:has(> input[type='checkbox']) { display: flex; align-items: center; line-height: 1; }
+.app .alm-jia-body .alm-jia-self label > input[type='checkbox'] { margin: 0; }
