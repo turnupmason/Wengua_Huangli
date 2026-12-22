@@ -1063,6 +1063,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     goDate(snap.date);
     jumpTo.current = snap.date;
   };
+  const [calSlot, setCalSlot] = useState<HTMLElement | null>(null); // 第十轮 F2-1：「加到日历」在月历旁的位置，内容由 DayDetail 给
   const [inView, setInView] = useState(true);
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -1377,8 +1378,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {eventReady && selJudged && !selEarly && !pickerOpen && (
           <div className="pick-brief">
             <button type="button" onClick={() => showDay(selJudged.date)}>
-              {tapped.current === selected ? '已选' : rank.best[0]?.date === selected && !rank.byDate && tierOf(rank.best[0]) !== '平' && !guiyueDay(rank.best[0].cautions) ? '本月最好' /* 第八轮 X2-9（x4）：「当前」读着像今天 */ : '当前'} {md(selJudged.date)}：{((fx) => (fx && !isGood(selJudged) ? `${fx.replace(/^这天是/, '')}，照常${event === 'kaoshi' ? '去考' : '办'}（另挑日子的：${levelText(selJudged)}）` : levelText(selJudged)))(fixedOf(event, selJudged)) /* 回归 rg2 Q7：日子定死的事页顶也先说照常去 */}　查看依据 ›
+              {tapped.current === selected ? '已选' : rank.best[0]?.date === selected && !rank.byDate && tierOf(rank.best[0]) !== '平' && !guiyueDay(rank.best[0].cautions) ? '本月最好' /* 第八轮 X2-9（x4）：「当前」读着像今天 */ : '当前'} {md(selJudged.date)}：{((fx) => (fx && !isGood(selJudged) ? `${fx.replace(/^这天是/, '')}，照常${event === 'kaoshi' ? '去考' : '办'}（另挑日子的：${levelText(selJudged)}）` : levelText(selJudged)))(fixedOf(event, selJudged)) /* 回归 rg2 Q7：日子定死的事页顶也先说照常去 */}　<span className="alm-nw">查看依据 ›</span>{/* 第十轮 v5-N4：特大字号「查看依／据」拆行 */}
             </button>
+            <span ref={setCalSlot} className="pick-cal-slot" />
             {/* 走查 2026-12-20：还没填我家的，下面「我家」一行已说按通用结论，这里不说第二遍；默认用手机时间也不必说 */}
             {((who: string) => (who || chosenZone()) && <span>{who ? `${who}，${chosenZone() ? cityName(chosenZone()!) + '时间' : '时间按本机时区' /* 复审 g2-33、g3-40 */}` : `时辰按${cityName(chosenZone()!)}时间`}</span>)(zhu || couple ? '按' + (couple ? '新人生肖' : jiaWord + '的资料') : store.sets.length ? `${unpicked ? '还没选为谁办' /* 第八轮 pick#20（y1-T2）；「先按通用结论」上面「我家」卡已说（B-05） */ : '没按「我家」算' /* 第九轮 iOS 终版：功能名加引号 */}${unbornSay}` : '')}
             {rank.best[0] && rank.best[0].date !== selected && (
@@ -1844,6 +1846,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <span className="alm-nw">看{md(selected)}的{!selEarly && previewTier ? '宜忌' : '通用宜忌'}</span>{/* 复审 g1-55：不要「↓」 */}
             </button>
           )}
+          {marking && !member && <span ref={setCalSlot} className="pick-cal-slot" />}
           <div className={`alm-legend${SANG.has(event) ? ' is-sang' : ''}`}>
             {marking && member ? (
               <>
@@ -2000,7 +2003,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {(house || event === 'zhuangxiu') && event !== 'all' && expecting(jia) && <TaishenNote date={selected} event={event} due={jiaDue(jia, todayStr)} ganzhi={(selJudged ?? byDate.get(selected))?.ganzhi} />}
             {!selEarly && plainEntry && event === 'all' && !member && !selJudged ? (
               <CalendarBasis date={selected} mine={!!(zhu?.gz || zhu?.nv || zhu?.shan)} checking={entitlement === 'checking'} entError={entitlement === 'error'} />
-            ) : !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, who: COUPLE_EVENTS.has(event) ? COUPLE_WHO /* 第六轮 E-10：婚嫁分享不带「我家」名字，叫新郎、新娘 */ : pageWho && { 男: pageWho.男 === '你' ? '我' : pageWho.男, 女: pageWho.女 === '你' ? '我' : pageWho.女 } /* 第九轮 K1：分享和页面同一叫法（我家称呼「你」写「我」） */, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
+            ) : !selEarly && <Suspense fallback={<Opening name="当日详情" />}><DayDetail calSlot={calSlot} topSaid={topSet} xph={xph} shangma={ageRules.data?.shangmaSay(event, livingBirth, selected) ?? ''} previewTier={previewTier} landingHs={snap && snapOk && snap.date === selected && snap.event === event ? snap.hs : undefined} leads={leads} whoNote={whoNote} chongSaid={!!(snap && snapOpen && snap.date === selected && snap.event === event && snapLeaf?.date === snap.date && snapLeaf.chong)} shop={placeHit?.shop ? placeName : undefined} date={selected} event={event} couple={couple} zhu={zhu} member={member} judged={selJudged} lockShown={event !== 'all' && entitlement === 'free'} checking={entitlement === 'checking'} entError={entitlement === 'error'} placeName={placeName} owners={owners} whoLine={whoLine} who={whoToken} jiaWord={jiaWord} share={{ jiaWord: shareWord, owners: shareOwners, who: COUPLE_EVENTS.has(event) ? COUPLE_WHO /* 第六轮 E-10：婚嫁分享不带「我家」名字，叫新郎、新娘 */ : pageWho && { 男: pageWho.男 === '你' ? '我' : pageWho.男, 女: pageWho.女 === '你' ? '我' : pageWho.女 } /* 第九轮 K1：分享和页面同一叫法（我家称呼「你」写「我」） */, small: FOR_WHO.has(event) /* 第八轮 S3④：出行冲到家里人（妻子）也点名，同今日分享 */, xph: selJudged ? xph(selJudged) : [], taishen: (house || event === 'zhuangxiu') && event !== 'all' && expecting(jia), grave: zang, kid: !!kidGz, fam: /* 第七轮 N3（y2）：为孩子办的按孩子说，一个人的也不写成「和我」 */ kidGz ? '孩子' : jia.single ? fam : zang ? (wangGz ? '过世的人' : '主祭的人') : '家里人' }} win={hourWindow(event, !!placeHit?.shop)} door={shopHour(event) ? (placeName ? `推荐时辰按「${placeName}」的大门朝向排` : placeAsk ? '推荐时辰没有按大门朝向排（没选店铺）' : undefined /* 第八轮 X2-4 */) : undefined} /></Suspense>}
           </FirstDetail>
         ) : filteredEmpty ? (
           <p className="alm-empty-detail">{tidy(["本月没有符合筛选的日期，请换个月份或取消筛选。", bedLink])}</p>

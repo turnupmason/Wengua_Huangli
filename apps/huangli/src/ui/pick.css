@@ -405,3 +405,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-side .leaf-top { padding-inline: 10px; flex-wrap: wrap; gap: 2px 8px; font-size: min(var(--fs-md), 5.6vw); letter-spacing: 0; }
   .app .alm-side .leaf-top > span { white-space: nowrap; }
 }
+/* 第十轮 F2-1：月历旁的「加到日历」；没内容时不占位 */
+.app .pick-cal-slot { display: block; }
+.app .pick-cal-slot:empty { display: none; }
+.app .pick-cal-slot .add-cal > button { background: none; color: var(--mo); font-size: var(--fs-sm); padding: 0 12px; }
+.app .alm-pick > .pick-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
+.app .pick-day-details + .pick-cal-slot .add-cal { margin-top: 10px; }
