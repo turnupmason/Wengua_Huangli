@@ -177,7 +177,7 @@ describe('起名', () => {
 });
 
 describe('带来带去', () => {
-  it('p01-N1 宿曜「业」日和今日页同一句', () => expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/SuyaoTool.tsx'), 'utf8')).toContain("${daySay('业', () => false)"));
+  it('p01-N1 宿曜「业」日和今日页同一句', () => expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/SuyaoTool.tsx'), 'utf8')).toContain("daySay('业', () => false)")); // 第十一轮 r02-1：今天那一行直接用今日页同一个 daySay，一周表里「业」也是它
   it('p01-N3 今日页带日子过来，直接出那天的结果；论日同理不用再点', async () => {
     location.hash = '#/tuisuan/shendan?d=2027-02-20';
     render(<Tools id="shendan" trial />);
