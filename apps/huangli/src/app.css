@@ -29,6 +29,12 @@
     --amber: #c9a86a; --amber-bg: rgba(201, 168, 106, 0.14);
   }
 }
+/* 弱网避免三个常用字文件与日签争抢带宽。保留原先的宋体回退顺序和繁体字形。 */
+:where(html[data-local-fonts]) .app, :where(html[data-local-fonts]) .app .alm-page {
+  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+}
+html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
 .app:lang(zh-Hant), .app:lang(zh-Hant) .alm-page {
   --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;

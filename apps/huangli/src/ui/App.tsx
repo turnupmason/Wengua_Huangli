@@ -173,7 +173,14 @@ function Display() {
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false);
+  const firstSize = useRef(true);
   useLayoutEffect(() => {
+    // 首屏字号已由入口设置。日签随缓存同时到达时，不要为尚未读过的正文强制排版或滚动。
+    if (firstSize.current) {
+      firstSize.current = false;
+      if (document.documentElement.dataset.fs !== String(i)) document.documentElement.dataset.fs = String(i);
+      return;
+    }
     // 仅在日签已读到眼前时跟随字号变化。停在月历或候选列表时不抢滚动位置。
     const tags = document.querySelector<HTMLElement>('.alm-side .leaf-tags');
     const rect = tags?.getBoundingClientRect();

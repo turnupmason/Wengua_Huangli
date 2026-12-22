@@ -15,6 +15,11 @@
     <script data-boot-settings>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
       if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
+      // 首屏即确定本次访问的字体，翻月时不再替换字形。省流量或带宽很低时只使用本机中文字体。
+      (function (net) {
+        if (net && (net.saveData || /^(slow-2g|2g)$/.test(net.effectiveType) ||
+            (net.downlink > 0 && net.downlink <= 2.5))) document.documentElement.dataset.localFonts = '';
+      })(navigator.connection);
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
       // 第九轮 U4（x15-B1）：简繁和 App 同一规则（src/domain/fanti.ts initialLang）：选过按选的，没选过 zh-HK／TW／MO／Hant 用繁体；启动兜底的几句跟着出繁体
