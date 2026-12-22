@@ -92,7 +92,7 @@
   lines.sort((a, b) => a.y - b.y);
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length && lines[j].y < lines[i].d - 1; j++) {
     const p = lines[i], q = lines[j];
-    if (p.b === q.b || p.b.contains(q.b) || q.b.contains(p.b) || Math.min(p.r, q.r) - Math.max(p.x, q.x) < 3 || Math.min(p.d, q.d) - Math.max(p.y, q.y) < 2) continue;
+    if (p.b === q.b || p.b.contains(q.b) || q.b.contains(p.b) || Math.min(p.r, q.r) - Math.max(p.x, q.x) < 3 || Math.min(p.d, q.d) - Math.max(p.y, q.y) < (q.b.matches('.seal') ? -3 : 2)) continue; // 印章有框，离上面的字至少 3px
     add('文字相叠', `${p.t} × ${q.t}`, q.b);
   }
   // 下拉框、输入框里的字放不下

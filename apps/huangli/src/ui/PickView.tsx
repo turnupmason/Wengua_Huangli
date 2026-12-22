@@ -1396,7 +1396,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         <p className="alm-label">
           <b>{tidy(["选一件要办的事", entitlement !== 'member' && <span className="alm-member-tag">会员</span>])}</b>
-          {member ? '选一件事，在月历上看候选日和理由。' : '免费查每日宜忌和选日预告，会员可看逐日等级和依据。'}
+          {tidy(member ? '选一件事，在月历上看候选日和理由。' : '选一件事，先看这个月哪天最好；每日宜忌也免费查。')}
         </p>
         <EventPicker
           collapsed={event !== 'all' && !pickerOpen}
@@ -1719,7 +1719,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               needCouple ? '选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日' : <><span className="alm-nw">点日期</span><span className="alm-nw">看宜忌。</span></> /* 复审 g1-41：黄道、百事忌由下面图例说 */
             ) : !member ? (
               <>
-                <span className="pick-narrow-hint">点日期看宜忌，再点已选日期看详情</span>
+                <span className="pick-narrow-hint">{tidy('点日期看宜忌，再点已选日期看详情')}</span>
                 <span className="pick-wide-hint">点日期，在右侧看当天的宜忌</span>
               </>
             ) : !eventReady ? (

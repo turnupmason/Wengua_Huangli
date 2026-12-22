@@ -93,8 +93,9 @@
 .app .dj-zx tr.is-xiong em { background: var(--xiong-bg); border-color: transparent; }
 .app .dj-zx tr.is-ji em { background: var(--ji-bg); border-color: transparent; }
 .app .dj-related a { border-radius: 10px; }
-.app .dj-verse { font: 500 var(--fs-lg)/1.9 var(--hd); color: var(--mo); letter-spacing: 0.06em; }
+.app .dj-verse { font: 500 min(var(--fs-lg), 6.5vw)/1.9 var(--hd); color: var(--mo); letter-spacing: 0.06em; }
 .app .dj-verse span { display: block; }
+html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .app .dj-intro dd + dt { margin-top: 6px; }
 /* 做七：已过的灰掉；「第几天」不折行；「哪一次」宋体加粗 */
 .app .dj-table tr.is-past td { color: var(--mo-3); }

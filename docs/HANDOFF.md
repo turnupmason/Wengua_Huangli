@@ -1,5 +1,13 @@
 # 交接（HANDOFF）
 
+## 2026-12-22（续十九）· 版面自动检查、介绍页首屏重做、App Store 文案与配图（分支 claude/visual-audit，上一提交 8048f66f；规则集不变）
+
+- 改了什么见 CHANGELOG「续十九」。
+- **版面检查**：`LINT=1 SHARD=1/12 node e2e/ui-shots.cjs <开发服务器> <输出目录> <设定>`，不出图，只写问题清单；12 份并行约一两分钟一种设定。
+- **介绍页**合进主线即上线。改了首屏文字要依次跑：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`、`python3 scripts/build-intro-fonts.py <Wengua_Meihua 的 apps/mobile/public/fonts>`（删掉旧的两个 woff2）。首屏「你要办什么事」走 `/huangli/app/api/almanac/teaser`，逐月问，最多四个月。
+- 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了用 `docs/ios/store-shots.cjs` 重拍，`tests/site-examples.test.ts` 会提醒。
+- **待创始人**：App Store 文案定稿与上传；发帖稿由本人发。TestFlight 仍先不传；真机与 VoiceOver 未复查。
+
 ## 2026-12-21（续十八）· 全站逐屏截图审图后的修正（同分支 claude/visual-audit，上一提交 c74beb4f；规则集不变）
 
 - 创始人 2026-12-21「合并上线，再逐张查，全部弄完。UI设计必须都满分」。改了什么见 CHANGELOG「续十八」。
