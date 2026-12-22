@@ -1915,6 +1915,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <PickSum title={cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert)} good={teaserData!.top > 0} rows={cards.slice(0, seen).map(sumRow)} more={cards.slice(seen).map(sumRow)} go={showDay} say={cardSay} foot={teaserFoot}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}
                 next={!teaserData!.top && month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
+                {!teaserData!.top && teaserData!.flat > 0 && <p>{tidy(`${mWord}还有 ${teaserData!.flat} 天可以考虑（平）。`)}</p>}
                 {none && <p>{tidy(none)}</p>}
                 {yearGot && !teaserData!.top && !KID_EVENTS.has(event) && <p>{tidy(yearGot.top + yearGot.flat ? `${fromThis(month)}有好日子 ${yearGot.top} 天${yearGot.flat ? `，另有 ${yearGot.flat} 天可以考虑` : ''}。` : `按几部古书合看，${fromThis(month)}没有宜${doL}的日子。`)}</p>}
                 {flatMonth && <p>可以考虑的更早有，在<button type="button" className="dj-inline" onClick={() => goMonth(flatMonth)}>{ym(flatMonth)}<span className="go" aria-hidden="true"> ›</span></button></p>}

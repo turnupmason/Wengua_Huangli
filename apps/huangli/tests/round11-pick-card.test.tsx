@@ -86,7 +86,7 @@ it('搬家 2026-12：标题先说结论，第一行是一月的上吉，第二�
   await waitFor(() => expect(c.querySelectorAll('.pick-sum-row').length).toBeGreaterThan(1), { timeout: 30000 });
   expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子');
   const [a, b] = c.querySelectorAll('.pick-sum-row');
-  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，但只有 11–13 点能用，还有 31 天');
+  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，但只有 11–13 点能用，还有\u00a031 天'); // 不换行空格：WebKit 断在这里会把「有」画两遍
   expect(b.textContent).toContain('这个月就要搬：12月24日（周四） 平古书说法不一');
   fireEvent.click(a);
   await waitFor(() => expect(go.mock.calls.at(-1)![0]).toMatchObject({ date: '2027-01-23' }), { timeout: 30000 });

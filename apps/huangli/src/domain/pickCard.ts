@@ -45,7 +45,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   const more = [...r.tags.slice(1), ...(good(r.day) && o.weekend(r.day.date) && !r.tags.some((x) => x.includes('周末')) ? ['周末'] : [])];
   const n = Math.round((Date.parse(r.day.date) - Date.parse(o.today)) / 864e5);
-  return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, n ? (n === 1 ? '就是明天' : `还有 ${n} 天`) : '就是今天'].join('，');
+  return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，');
 }
 /** 标题一句：先说这个月有没有。 */
 export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, work = false): string {

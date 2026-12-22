@@ -90,7 +90,8 @@ it('免费预告只剩平日时明确为可考虑，重复点同一天也能进�
   const { node, current } = setup('banjia', null, false);
   // 第十一轮结论卡：第一行是往后最近的好日子，当月的「平」在第二行，标题先说这个月没有
   await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });
-  expect(node('.pick-sum-title')?.textContent).toMatch(/^这个月往后没有搬家的好日子，有 \d+ 天可以考虑$/);
+  expect(node('.pick-sum-title')?.textContent).toBe('这个月往后没有搬家的好日子');
+  expect(node('.pick-sum-foot details')?.textContent).toMatch(/\d+ 天可以考虑/); // 天数收进「为什么，几部书怎么说」，标题只说结论
   expect(rowOf(node, '12月24日')?.textContent).toMatch(/^这个月就要搬：.*平古书说法不一/);
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   expect(node('[data-date="2026-12-24"]')?.getAttribute('aria-pressed')).toBe('true');
