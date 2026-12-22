@@ -65,13 +65,25 @@ function almanacApi(mode: string): Plugin {
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
         const path = url.pathname.replace(/^\/huangli/, '');
         if (path === '/zeri/sitemap.xml') { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(zeriSitemap()); return; }
-        const { status, html } = zeriPage(path, url.searchParams.get('lang') === 'zh-Hant');
+        const { status, html, to } = zeriPage(path, url.searchParams.get('lang') === 'zh-Hant');
         res.statusCode = status;
+        if (to) res.setHeader('Location', to);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.end(html);
       };
       server.middlewares.use('/zeri', safe(zeri));
       server.middlewares.use('/huangli/zeri', safe(zeri));
+      // 分享落地 /s/<事>/<日期>、更新记录 /gengxin，同 worker/index.ts
+      const own: Mw = async (req, res) => {
+        const { appPage } = (await server.ssrLoadModule('/server/sharePage.ts')) as typeof import('./server/sharePage');
+        const p = appPage(new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost'))!;
+        res.statusCode = p.status;
+        if (p.to) res.setHeader('Location', '/');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(p.html);
+      };
+      server.middlewares.use('/s', safe(own));
+      server.middlewares.use('/gengxin', safe(own));
       // iOS 模拟器真 Safari 量首屏（e2e/ios-sim-shots.sh；safaridriver 在云端连不上模拟器）：页面带 ?fold= 时把量得的位置发回这里，
       // 只在设了 HUANGLI_FOLD_OUT 的开发服务器上收，写一行到那个文件；构建产物里没有这段
       const foldOut = process.env.HUANGLI_FOLD_OUT;

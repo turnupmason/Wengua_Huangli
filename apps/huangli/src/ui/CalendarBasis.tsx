@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { currentLang } from '../domain/fanti';
+import { shareHref } from '../domain/shareLink';
 import { shareBase, previewShareText } from '../domain/calendarShare';
 import { AlmanacLock, useLeaf, type useYiTier } from './common';
 import { EVENT_LIST } from '../domain/almanacShared';
@@ -40,7 +42,7 @@ export function CalendarBasis({ date, mine, tiers: yiT, ...status }: Status & { 
   // 第九轮 S5、修4：复制的宜忌和页面同一份——并进按我家合看的等级、标「按我家调过」（同 DayDetail 的 leafMine、previewMine），凶的不当宜
   const leaf = leaf0 && { ...leaf0, tiers: { ...leaf0.tiers, ...Object.fromEntries(leaf0.yi.flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiT(l)?.tier; return id && t ? [[id, t]] : []; })) } };
   const needsFamily = !!mine && !yiT.matched;
-  const text = async () => previewShareText({ date, leaf, previewMine: mine, url: `${shareBase()}#/pick?m=${date.slice(0, 7)}&d=${date}` });
+  const text = async () => previewShareText({ date, leaf, previewMine: mine, url: shareHref(shareBase(), 'all', date, undefined, currentLang() === 'fan') });
   return (
     <PublicBasis {...status}>
       {!leaf && <LeafNotice day={day} />}

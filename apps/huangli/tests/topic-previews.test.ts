@@ -30,7 +30,9 @@ describe('公开专题快照', () => {
       expect((await r.text()) === expected[i]).toBe(true);
     }
     expect(assets.fetch).toHaveBeenCalledOnce();
-    expect(compute).not.toHaveBeenCalled();
+    // 第十一轮 W-9（D-0038 第五节）：三个月里靠后的月份没有好日子，要往后找最近的一天；快照里的三个月仍不重算
+    const last = nextMonth(nextMonth(date.slice(0, 7)));
+    expect(compute.mock.calls.filter(([m]) => m <= last)).toHaveLength(0);
   });
 
   it('北京午夜后重新取新日，资源错日、缺失、版本不符或不是数据都回到实时计算', async () => {
@@ -55,7 +57,7 @@ describe('公开专题快照', () => {
       expect((await r.text()) === target).toBe(true);
     }
     expect(assets.fetch).toHaveBeenCalledTimes(2);
-    expect(computed).toHaveBeenCalledTimes(7 * 3);
+    expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * 3); // 之后的月份只在找最近好日子时算
   });
   it('目录、婚嫁、非法路径不读快照，繁体重定向和分享网址保留语言', async () => {
     const assets = { fetch: vi.fn(async () => new Response('404')) };

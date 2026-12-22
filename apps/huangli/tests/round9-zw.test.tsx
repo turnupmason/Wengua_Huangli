@@ -162,7 +162,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(body.slice(body.indexOf('<ul class="more">')).trimStart()).toMatch(/^<ul class="more">\s*<li><a href="[^"]+e=zhuangxiu"><b>室内装修/);
   });
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
-    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
+    for (const [id, label] of [['qiyue', '签约交易'], ['chuxing', '出行远行'], ['kaoshi', '考试、面试'], ['titou', '理发'] /* D-0038 第 7 条：显示名改「理发」 */, ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
       expect(body).toMatch(new RegExp('e=' + id + '">(<b>)?' + label));
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
@@ -186,7 +186,8 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
     expect(mq).toMatch(/\.scenes \{ grid-auto-flow: row; grid-template-columns: repeat\(3/); // 第十轮 p15-12：手机起就是网格（横滑），三张卡分界线对齐
   });
   // 第七轮 x2（fix14 K8）：最好的那天就是周末、或本月没有周末好日子时不另给，介绍页照实写
-  it('第 31 点：免费写「本月最好的一天；本月另有周末好日子的，也给最近的一个」', () => {
-    expect(body).toContain('看本月最好的一天；本月另有周末好日子的，也给最近的一个');
+  // D-0038 第 2 条：最好那天的「每部书怎么说」也免费
+  it('第 31 点：免费写「本月最好的一天，那天每部书怎么说；本月另有周末好日子的，也给最近的一个」', () => {
+    expect(body).toContain('看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个');
   });
 });

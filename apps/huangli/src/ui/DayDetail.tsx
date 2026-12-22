@@ -6,6 +6,8 @@ import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
 import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
+import { shareHref } from '../domain/shareLink';
+import { currentLang } from '../domain/fanti';
 import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
 import { afterLabel, bannedHours, jieTag, bestHours, dayOthers, noRec, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
 import { NOTE_MAX } from '../domain/shareLimit';
@@ -68,7 +70,9 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
     if (event !== 'all') q.set('e', event);
     q.set('m', date.slice(0, 7));
     q.set('d', date);
-    if (!j || !ev) return `${base}#/pick?${q}`;
+    // 卡片标题由服务器按日期、事项出（shareLink.ts，第十轮 p33-8）；签名仍签原来那一串
+    const at = (p: URLSearchParams) => shareHref(base, event, date, p, currentLang() === 'fan');
+    if (!j || !ev) return at(q);
     // 和分享文字、图、「按你家挑时辰」同一挑法（第四轮 C-01、E-17）
     const best = bestHours(banquet ? [] : data?.hours ?? [], ban, win);
     const hs = best.fallback ? '' : byClock(best.hours).map((h) => h.zhi).join('');
@@ -101,7 +105,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
     let p = SIGNED.get(ck);
     if (!p) SIGNED.set(ck, (p = signLink(link, couple, zhu).catch(() => (SIGNED.delete(ck), ''))));
     const s = await p;
-    return `${base}#/pick?${link}${s ? `&s=${s}` : ''}`;
+    return at(new URLSearchParams(`${link}${s ? `&s=${s}` : ''}`));
   };
   useEffect(() => {
     if (member && j && ev && data) void shareUrl();

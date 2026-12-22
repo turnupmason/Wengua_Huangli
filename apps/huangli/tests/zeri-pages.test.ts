@@ -40,11 +40,13 @@ describe('按事看吉日专题页', () => {
     }
   });
 
-  it('婚嫁不先列日子，引到 App 选两人生肖', () => {
+  // 第十一轮 W-6（获客调研第 5 条）：打开先有日期，再让人选生肖；原来一个日期也没有
+  it('婚嫁先给不分生肖的日子，再引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
-    expect(t).toContain('建议填两位新人的生肖');
-    expect(t).toContain('只知道一方的生肖也能先看');
-    expect(t).not.toContain('最好的一天：');
+    for (const m of ['2026年12月', '2027年1月']) expect(t).toContain(`${m}先看这天`);
+    expect(t).toMatch(/1月23日（周六）.*新娘是好日子：属.*新娘要避开：属.*新郎要避开：属/);
+    expect(t).toContain('选上两人的生肖，看得更准');
+    expect(t).toMatch(/只知道一方也 ?能先看/);
   });
 
   it('丧事按最近能用排，写明更早的为什么排后', () => {
@@ -66,7 +68,7 @@ describe('按事看吉日专题页', () => {
   it('目录页列出全部可选的事；隐藏的、不认识的回 404 且不收录', () => {
     const { status, html } = zeriPage('/zeri/', false, NOW);
     expect(status).toBe(200);
-    expect((html.match(/href="\/huangli\/zeri\/[a-z]+"/g) ?? []).length).toBe(PICK_COUNT);
+    expect((html.match(/href="\/huangli\/zeri\/[a-z]+"/g) ?? []).filter((x) => !x.includes('kaigong')).length).toBe(PICK_COUNT); // 开工吉日是应季页，不算一件事
     for (const bad of ['/zeri/jiaoniu', '/zeri/nope']) {
       const r = zeriPage(bad, false, NOW);
       expect(r.status).toBe(404);
@@ -87,7 +89,8 @@ describe('按事看吉日专题页', () => {
 
   it('站点地图一页不少', () => {
     const xml = zeriSitemap();
-    expect((xml.match(/<loc>/g) ?? []).length).toBe(shown.length + 1);
+    // 目录＋每件事＋六件事各 13 个月＋应季两页＋更新记录（第十一轮 W-6、W-2）
+    expect((xml.match(/<loc>/g) ?? []).length).toBe(1 + shown.length + 6 * 13 + 2 + 1);
     expect(xml).not.toContain('jiaoniu');
   });
 });

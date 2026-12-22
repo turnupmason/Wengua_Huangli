@@ -4,7 +4,7 @@
 //   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5243
 //   node ../../docs/site/site-shots.cjs <输出目录>        # 需 Playwright
 //   python -c "import sys,os;from PIL import Image;d=sys.argv[1];[Image.open(os.path.join(d,f)).convert('RGB').save('../../site/huangli/img/'+f[:-4]+'.webp','WEBP',quality=80,method=6) for f in os.listdir(d) if f.endswith('.png')]" <输出目录>
-// 选图的讲究：首屏用黄道吉日（2026-12-24）；页面上的选日例子用 2027-04-17（搬家上吉、出行次吉、开业平）；场景卡不截满是 ✕ 的月历、不截合婚警告、不截「勉强」「平」的日子和交节那一行，
+// 选图的讲究：首屏两张（hero、pick）是同一天：2027-01-23，黄道日、搬家上吉（第十一轮 W-7，原来一张 12 月、一张 4 月）；场景卡「今日」用 2026-12-24；页面上的选日例子用 2027-04-17（搬家上吉、出行次吉、开业平）；场景卡不截满是 ✕ 的月历、不截合婚警告、不截「勉强」「平」的日子和交节那一行，
 // 截「最好的一天」与候选列表；截取边界落在整条之间（第四轮 N-45）。规则改了、App 结论变了，要重拍并核对 index.html 里的 alt。
 const { chromium } = require('playwright');
 const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
@@ -37,8 +37,8 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
     await shot('today', '/#/today', () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top + scrollY - 12, r.top + scrollY + 588]; }, '2026-12-24');
     // 今日吉凶（D-0022 第 39 点，N-06：场景大卡改今日吉凶、结婚、搬家）：同一天撕页从日子到总评那一句
     await shot('jixiong', '/#/today', () => { const a = document.querySelector('.leaf').getBoundingClientRect(); const b = document.querySelector('.leaf-sum').getBoundingClientRect(); return [a.top + scrollY - 8, b.bottom + scrollY + 14]; }, '2026-12-24');
-    // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶（规则 1.28.0 起这个我家 2027-01 只到「平」，改拍 2027-04 的上吉，2026-12-13）
-    await shot('pick', '/#/pick?e=banjia&m=2027-04', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w0 = document.querySelector('.alm-rank-row.is-worst'); const w = (w0.closest('details') ?? w0).getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
+    // 搬家：本月最好的一天与「为什么不是其他日子」，不含最凶（和首屏「今日」同一天：2027-01-23）
+    await shot('pick', '/#/pick?e=banjia&m=2027-01', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w0 = document.querySelector('.alm-rank-row.is-worst'); const w = (w0.closest('details') ?? w0).getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
     // 婚嫁：本月最好的一天（不截候选列表，第四轮 N-38；规则 1.28.0 起这对新人 2027-10 只到「平」，改拍 2027-09 的上吉，2026-12-13）
     await shot('hunjia', '/#/pick?e=jiaqu&m=2027-09&b=%E5%B7%B3&g=%E8%BE%B0', () => { const a = document.querySelector('.alm-rank').getBoundingClientRect(); const w0 = document.querySelector('.alm-rank-row.is-worst'); const w = (w0.closest('details') ?? w0).getBoundingClientRect(); return [a.top + scrollY - 16, w.top + scrollY - 6]; });
     // 开业：候选列表前两天（2027 年 5 月：24 日上吉、2 日次吉；4 月首日带交节一行，第四轮 N-31），截到第二条的下边
@@ -67,10 +67,22 @@ const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ 
   if (!ONLY || ONLY.includes('hero')) for (const zt of ['jian', 'fan']) {
     const p = await b.newPage({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
     await p.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch {} }, zt);
-    await p.clock.setFixedTime(new Date('2026-12-24T06:30:00+08:00'));
+    await p.clock.setFixedTime(new Date('2027-01-23T06:30:00+08:00'));
     await p.goto(B + '/#/today'); await p.waitForTimeout(3500);
 
     await p.screenshot({ path: `${OUT}hero${zt === 'fan' ? '-fan' : ''}.png` });
+    await p.close();
+  }
+  // 人在洛杉矶（第十一轮 W-3）：同一天的时辰盘，从标题截到「时辰按你所在地的钟点排」；机器时区 America/Los_Angeles
+  if (!ONLY || ONLY.includes('la')) for (const zt of ['jian', 'fan']) {
+    const p = await b.newPage({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'America/Los_Angeles' });
+    await p.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch {} }, zt);
+    await p.clock.setFixedTime(new Date('2027-01-23T06:30:00-08:00'));
+    await p.goto(B + '/#/today'); await p.waitForTimeout(3500);
+    await p.evaluate(() => document.querySelectorAll('.app-tabs, .app-top, header').forEach((e) => (e.style.visibility = 'hidden')));
+    const [top, bottom] = await p.evaluate(() => { const s = document.querySelector('.today-hours'); s.scrollIntoView(); return [s.getBoundingClientRect().top, s.querySelector('.zl-clock').getBoundingClientRect().bottom + 16]; });
+    await p.screenshot({ path: `${OUT}la${zt === 'fan' ? '-fan' : ''}.png`, clip: { x: 0, y: Math.max(0, top), width: 390, height: bottom - top } });
+    console.log(zt, 'la', Math.round(bottom - top));
     await p.close();
   }
   // 日课单：开业开店日课竖排红单（第四轮 N-12、N-28、N-39；第六轮回归重拍，D-0023 第 20 点合并后的名字），只放开业开张一件。先在简体里建委托、定稿，再切繁体重开同一张单子

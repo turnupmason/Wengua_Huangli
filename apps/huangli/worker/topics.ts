@@ -46,7 +46,7 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   if (url.pathname === '/zeri') return Response.redirect(url.origin + '/huangli/zeri/' + (hant ? '?lang=zh-Hant' : ''), 301);
   const now = new Date();
   const today = beijingToday(now);
-  const key = new Request(url.origin + url.pathname + '?v=4&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
+  const key = new Request(url.origin + url.pathname + '?v=5&lang=' + (hant ? 'hant' : 'hans') + '&d=' + today + '&rules=' + encodeURIComponent(RULESET_TAG));
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const hit = await cache?.match(key).catch(error => {
     console.warn('zeri cache read failed', error);
@@ -60,7 +60,8 @@ export async function serveTopic(url: URL, source: Assets, ctx?: Context): Promi
   let result = zeriPage(url.pathname, hant, now, preview);
   // 即使预计算文件中某一条损坏，也只让这一页回到实时计算。
   if (preview && result.status !== 200) result = zeriPage(url.pathname, hant, now);
-  const { status, html } = result;
+  const { status, html, to } = result;
+  if (to) return Response.redirect(url.origin + to, status);
   const midnight = Date.parse(today + 'T00:00:00+08:00') + 86400000;
   const ttl = Math.max(0, Math.min(3600, Math.floor((midnight - Date.now()) / 1000)));
   const res = new Response(html, { status, headers: {
