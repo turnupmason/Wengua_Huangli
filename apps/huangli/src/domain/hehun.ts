@@ -32,7 +32,7 @@ export interface HehunOpts { engaged?: boolean; married?: boolean; noWengGu?: bo
  * 婚期建议：近几年里不降等的年份、宜用与降等的农历月；best／ok 是换成公历起止日的具体月份（最好的、也可以的）。
  * down：这几年里合婚书说不宜的年份与原因（婚凶年、太岁冲新人；与选日子同一套，第三轮 I-04、F-30；1.40.0 起选日子不降等，只同级排后），仍可办。
  */
-export interface HehunPlan { years: number[]; down: string[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** 女方生肖的大利月、也可以的月（节气月，立春起为 1） */ bestMonths: number[]; okMonths: number[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含合婚书说不宜的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][]; /** ok 各月（第六轮 I-22：「也可以」也写选日子里有几天、能点过去） */ okAt: string[]; okSpan: [string, string][] }
+export interface HehunPlan { years: number[]; down: string[]; /** down 各年的公历年（立春起）与原因（第十轮 p24-2：列日子前先说） */ downWhy: { y: number; why: string }[]; months: string; avoidMonths: string; best: string[]; ok: string[]; /** 女方生肖的大利月、也可以的月（节气月，立春起为 1） */ bestMonths: number[]; okMonths: number[]; /** best 各月开始的公历年月（YYYY-MM），用来连到选日子 */ bestAt: string[]; /** 最近能办的大利月（含合婚书说不宜的年份）；比 best 第一个还早时才有（第四轮 I-08） */ soon: string[]; /** soon 各月开始的公历年月（第五轮 I-09：也能点去选日子看） */ soonAt: string[]; /** best、soon 各月的公历起止日（第五轮 I-09：合婚里写那段选日子能办几天） */ bestSpan: [string, string][]; soonSpan: [string, string][]; /** ok 各月（第六轮 I-22：「也可以」也写选日子里有几天、能点过去） */ okAt: string[]; okSpan: [string, string][] }
 /** 两人八字五行互补（书中说合婚以「用神互补」为本；这里按一般人能懂的做法：数八个字的五行，看一方缺的另一方有没有）。 */
 export interface Hubu { male: Record<string, number>; female: Record<string, number>; text: string; ok: boolean | null }
 /** level：总的等级（上等、中上、中等、中下、下等），先说它，再说好的和要留意的（第三轮试用 n1）。 */
@@ -70,6 +70,17 @@ function jieStart(y: number, m: number) {
   let d = Solar.fromYmd(m === 12 ? y + 1 : y, m === 12 ? 1 : m === 11 ? 12 : Math.min(m + 1, 12), 1);
   for (let i = 0; i < 40; i++, d = d.next(1)) if (d.getLunar().getJieQi() === JIE[m - 1]) return d;
   throw new Error(`找不到 ${y} 年${JIE[m - 1]}`);
+}
+/** 这一天算哪一年（立春换年）。 */
+export function lichunYear(d: string): number {
+  const [y, m, day] = d.split('-').map(Number);
+  return Solar.fromYmd(y, m, day).getLunar().getYearInGanZhiByLiChun() === JIAZI_YEAR(y) ? y : y - 1;
+}
+/** 第十轮 p05-2：内地登记结婚男满 22、女满 20 周岁；从两人都够的那天起才列婚期。 */
+export function canMarryFrom(md: string, fd: string): string {
+  const a = `${Number(md.slice(0, 4)) + 22}${md.slice(4)}`;
+  const b = `${Number(fd.slice(0, 4)) + 20}${fd.slice(4)}`;
+  return a > b ? a : b;
 }
 const ANIMAL: Record<string, string> = { 子: '鼠', 丑: '牛', 寅: '虎', 卯: '兔', 辰: '龙', 巳: '蛇', 午: '马', 未: '羊', 申: '猴', 酉: '鸡', 戌: '狗', 亥: '猪' };
 const sx = (z: string) => `属${ANIMAL[z]}（${z}）`;
@@ -332,11 +343,12 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const years: number[] = [];
   const downYears: number[] = [];
   const down: string[] = [];
+  const downWhy: HehunPlan['downWhy'] = [];
   for (let y = thisYear; years.length < 5 && y < thisYear + 20; y++) {
     const yz = ZHI[(((y - 4) % 12) + 12) % 12];
     const why = downOf(yz);
     // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人选日子不降等（只提醒、同级排后）；合婚这里照合婚书说「最好」不挑这几年
-    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，合婚书说这一年不宜`), downYears.push(y)];
+    if (why.length) [down.push(`${y}年立春到${y + 1}年立春前（${ANIMAL[yz]}年）：${why.join('、')}，合婚书说这一年不宜`), downYears.push(y), downWhy.push({ y, why: why.join('、') })];
     else years.push(y);
   }
   /**
@@ -369,6 +381,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const plan: HehunPlan = {
     years,
     down,
+    downWhy,
     months: `${months(grp['大利'] ?? [])}最好，${months([...(grp['媒人'] ?? []), ...freed].sort((x, y) => x - y))}也可以`,
     avoidMonths: months([...(opts.noWengGu ? [] : grp['翁姑'] ?? []), ...(opts.noFumu ? [] : grp['父母'] ?? []), ...(grp['夫主'] ?? []), ...(grp['女身'] ?? [])].sort((x, y) => x - y)),
     bestMonths: grp['大利'] ?? [],

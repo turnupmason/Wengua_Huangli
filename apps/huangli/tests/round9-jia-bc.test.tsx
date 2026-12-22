@@ -90,7 +90,7 @@ describe('B 区小项', () => {
     expect(document.body.textContent).toContain('预产期填在上面「孩子」里，填了会自动勾上');
     const kid = screen.getByLabelText('宝宝的生日') as HTMLInputElement;
     expect(kid.placeholder).not.toContain('1968');
-    expect(document.body.textContent).toContain('家里没有女主人的按冠宇算');
+    expect(document.body.textContent).toContain('性别选填，挑安床、安灶的日子才用'); // 第十轮 p01-11
   });
   it('B-21：什么都没存时点「已婚」不说「已保存」', () => {
     render(<JiaCard />);

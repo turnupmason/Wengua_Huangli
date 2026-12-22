@@ -2,6 +2,7 @@ import UIKit
 import WebKit
 import Capacitor
 import AuthenticationServices
+import EventKitUI
 import WechatSDK
 import WebKit
 
@@ -40,6 +41,7 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
         bridge?.registerPluginInstance(WechatSignInPlugin())
+        bridge?.registerPluginInstance(CalendarPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -237,5 +239,46 @@ public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
         guard let call = pending else { return }
         pending = nil
         if let code { call.resolve(["code": code]) } else { call.reject(error ?? "微信登录未完成。", canceled ? "canceled" : nil) }
+    }
+}
+
+/// 加到日历：弹出系统自带的新建日程框，标题、日期、前一晚 8 点提醒都填好，用户自己点「添加」。
+/// iOS 17 起这个框不用读日历的权限；更早的系统回错误，网页那边改走系统分享。
+class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
+    let identifier = "CalendarPlugin"
+    let jsName = "CalendarAdd"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise)]
+    private var pending: CAPPluginCall?
+
+    @objc func add(_ call: CAPPluginCall) {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.calendar = Calendar(identifier: .gregorian)
+        format.dateFormat = "yyyy-MM-dd"
+        guard #available(iOS 17.0, *), let title = call.getString("title"),
+              let day = call.getString("date").flatMap({ format.date(from: $0) }) else { return call.reject("unavailable") }
+        DispatchQueue.main.async {
+            guard self.pending == nil, let page = self.bridge?.viewController else { return call.reject("unavailable") }
+            let store = EKEventStore()
+            let event = EKEvent(eventStore: store)
+            event.title = title
+            event.notes = call.getString("notes")
+            event.isAllDay = true
+            event.startDate = day
+            event.endDate = day
+            event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
+            let editor = EKEventEditViewController()
+            editor.eventStore = store
+            editor.event = event
+            editor.editViewDelegate = self
+            self.pending = call
+            page.present(editor, animated: true)
+        }
+    }
+
+    func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
+        controller.dismiss(animated: true)
+        pending?.resolve(["saved": action == .saved])
+        pending = nil
     }
 }

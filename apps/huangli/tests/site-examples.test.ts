@@ -7,11 +7,11 @@ import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
-  expect(page).toContain('八部古书合看');
+  expect(page).toContain('八部古书摆在一起看');
   // 表里八部书都列出：第八部《剋择讲义》一行只复核、不计票
   expect(page).toContain('最后一行《剋择讲义》不计票，只复核忌日。');
   expect(page).toContain('<tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td aria-describedby="review-note">可化解†</td><td aria-describedby="review-note">可化解†</td><td>—</td></tr>');
-  expect(page).toContain(`可选 ${PICK_COUNT} 件事`);
+  expect(page).toContain(`选日子里共 ${PICK_COUNT} 件事`);
   for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
     const day = eventMonth('2027-04', event).days[16];
     const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;
@@ -28,12 +28,12 @@ it('黄历官网的事项总数、示例链接及票数与选日结果一致', (
 });
 
 it('婚嫁示例取综合等级，避免误用单书结论', () => {
-  const day = eventMonth('2027-10', 'jiaqu', { bride: '巳', groom: '辰' }).days[16];
+  const day = eventMonth('2027-09', 'jiaqu', { bride: '巳', groom: '辰' }).days[10];
   expect(page).toContain(`datetime="${day.date}"`);
-  expect(day.zonghe?.yes).toHaveLength(3);
-  expect(day.zonghe?.no).toHaveLength(1);
-  expect(tierOf(day)).toBe('平'); // 1.40.0（D-0035 F01 ③）：老讲究对婚嫁不叠加降等（1.34.0–1.39.0 是凶）
-  expect(page).toContain('新娘属蛇、新郎属龙。三部书说宜、一部说忌，所以算一般（平）；另有几条老讲究说不宜，同样一般的日子里排在后面。');
+  expect(day.zonghe?.yes).toHaveLength(6);
+  expect(day.zonghe?.no).toHaveLength(0);
+  expect(tierOf(day)).toBe('上吉');
+  expect(page).toContain('新娘属蛇、新郎属龙。六部书都说宜，没有书说忌，是上吉。');
 });
 
 it('「今日吉凶」示例的宜忌与当天撕页一致（1.37.0 起宜只列上吉、次吉）', () => {
@@ -45,9 +45,9 @@ it('「今日吉凶」示例的宜忌与当天撕页一致（1.37.0 起宜只列
 });
 
 /** 2026-12-22 首屏「你要办什么事」：点一件就取免费预告。这里核对每件事都在选日子里、能取到预告；结婚要新人生肖，只引去填。 */
-it('首屏的六件事都能选；除结婚外，不填资料也取得到免费预告', () => {
+it('首屏的八件事都能选；除结婚外，不填资料也取得到免费预告', () => {
   const asks = [...page.matchAll(/<a href="\/huangli\/app\/#\/pick\?e=(\w+)" data-e="(\w+)">/g)];
-  expect(asks.map((m) => m[2])).toHaveLength(6);
+  expect(asks.map((m) => m[2])).toHaveLength(8);
   const now = new Date('2026-12-22T04:00:00Z');
   for (const [, href, e] of asks) {
     expect(href).toBe(e);

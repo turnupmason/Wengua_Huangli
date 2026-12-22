@@ -101,6 +101,13 @@ export function findShen(q: string, y: number): { m: number; d: number; to: numb
   });
 }
 
+/** 第十轮 p20-6：民间接财神在正月初五（习俗，不出《玉匣记》）；date 起最近的一次。 */
+export function jieCaishen(date: string): string {
+  const y = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number])).getLunar().getYear();
+  const d = ymd(Lunar.fromYmd(y, 1, 5).getSolar());
+  return d >= date ? d : ymd(Lunar.fromYmd(y + 1, 1, 5).getSolar());
+}
+
 /** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）。 */
 export function nextDays(date: string, n: number): DayInfo[] {
   const out: DayInfo[] = [];

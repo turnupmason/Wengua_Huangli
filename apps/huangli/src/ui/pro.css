@@ -339,7 +339,7 @@ div.pro-warn p { margin: 0; }
 .pro-steps button:hover, .pro-summary button:hover { background: var(--zhu-soft); }
 .pro-summary { display: grid; gap: 1px; margin: 8px 0 14px; }
 .pro-summary button { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); text-align: left; }
-.pro-summary span { font-weight: 400; overflow-wrap: anywhere; }
+.pro-summary button > span { font-weight: 400; overflow-wrap: anywhere; }
 .pro-summary b { color: var(--mo); text-decoration: underline var(--rule-2); text-underline-offset: 4px; }
 .app .pro-page .pro-problems button { min-height: 44px; }
 .app .pro-page .pro-problems li { align-items: center; }
@@ -506,3 +506,34 @@ div.pro-warn p { margin: 0; }
 .app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 30px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 30px＝勾选框 22 + 间距 8，和标签字对齐 */
 /* 审图 2026-12-21：客户单理由跟着字数长高（不支持 field-sizing 的浏览器两行起） */
 .app .pro-page textarea.pro-reason { field-sizing: content; min-height: 3.4em; resize: vertical; }
+
+/* 第十轮（F5） */
+/* p17-12：步骤条和顶栏之间不留缝透出正文（顶栏高度随屏高、字号变，往上补一条底色） */
+.app .pro-page .pro-steps { box-shadow: 0 -14px 0 var(--xuan), 0 1px 0 var(--rule-2); }
+@media screen and (max-width: 680px) and (min-height: 550px) and (max-height: 770px) { .pro-steps { top: calc(var(--app-safe-top) + 50px); } } /* 矮屏顶栏只有 51px */
+.app .pro-page h3 + .pro-why { margin-bottom: 10px; }
+/* p18-7：「只办开张／从签约排起」没选时两颗一样，选了的才标出 */
+.app .pro-items .pro-acts button:last-child:not([aria-pressed='true']) { background: none; color: var(--mo); border-color: var(--rule-2); font-weight: 400; }
+.app .pro-page .pro-items > .pro-why { flex: 1 0 100%; max-width: none; margin: 0; } /* p18-12：说明自成一行，不和勾选框挤在一排 */
+@media (min-width: 681px) { /* p18-12：生日、时刻两个框底边对齐；人的资料后面的格子另起一行 */
+  .app .pro-page .pro-form > .pro-pair > :nth-child(-n+2) { align-self: end; }
+  .app .pro-page .pro-form > .pro-pair + label:not(.pro-check) { grid-column-start: 1; }
+}
+/* p17-11：丧事单列一块 */
+.app .pro-page .pro-start-sep { margin: 0; padding: 18px 16px 6px; border-top: 1px solid var(--rule-2); font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
+/* v10-N2：一天都没有时数字用灰，按钮各占一行 */
+.pro-count.is-none b { color: var(--mo-3); }
+.app .pro-page .pro-card > button.pro-later { display: block; }
+.app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
+/* p17-1：定日后的时辰、下一项 */
+.app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
+.app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 48px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+/* v12-N5：没选时辰的几件，各给一颗回去选的按钮 */
+.pro-nohour button { min-height: 44px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+/* p19-2：成服照礼办 */
+.pro-li { display: grid; gap: 8px; margin: 8px 0 12px; }
+.pro-li p { margin: 0; }
+.pro-li b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
+/* p17-7：竖排红单日期、时辰放大，冲煞缩小放最后 */
+.ps-red-body .ps-red-day { font-size: 1.35em; font-weight: 700; }
+.ps-red-body .ps-red-chong { font-size: max(0.8em, 11px); }

@@ -5,15 +5,18 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { PREVIEW_EVENT, deliverPng, setPreviewReady, shortOf, showPreview } from '../domain/shareDelivery';
 import { tidy } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
 export function SharePreview() {
-  const [shot, setShot] = useState<{ file: File; url: string } | null>(null);
+  const [shot, setShot] = useState<{ file: File; url: string; long?: File } | null>(null);
   const [msg, setMsg] = useState('');
   const dlg = useRef<HTMLDivElement>(null);
   const back = useRef<Element | null>(null);
+  // 关预览时那几个定时器和监听：页面卸载就清掉（原来卸载后还会跑，第十轮 F4 转来）
+  const stopClose = useRef(() => {});
+  useEffect(() => () => stopClose.current(), []);
   useEffect(() => {
     const on = (e: Event) => {
       const file = (e as CustomEvent<File>).detail;
@@ -58,9 +61,12 @@ export function SharePreview() {
     let wanted = '';
     // 用事件里的 newURL（换地址和退回的先后不一定，事件到的时候 location 可能已被退回）
     const onHash = (e: HashChangeEvent) => { if (e.newURL !== at) wanted = e.newURL; };
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => { timers.push(setTimeout(fn, ms)); };
     const done = () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onPop); clearTimeout(t); };
-    const onPop = () => setTimeout(() => { done(); if (!wanted) return; if (location.href !== wanted) location.replace(wanted); for (const ms of [60, 300]) setTimeout(() => { if (location.href === wanted) window.scrollTo({ top: 0, behavior: 'instant' }); }, ms); /* 新打开的那天从顶上看（退回时恢复的是原来那天的位置） */ }, 80);
+    const onPop = () => later(() => { done(); if (!wanted) return; if (location.href !== wanted) location.replace(wanted); for (const ms of [60, 300]) later(() => { if (location.href === wanted) window.scrollTo({ top: 0, behavior: 'instant' }); }, ms); /* 新打开的那天从顶上看（退回时恢复的是原来那天的位置） */ }, 80);
     const t = setTimeout(done, 3000);
+    stopClose.current = () => { done(); timers.forEach(clearTimeout); };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onPop);
     history.back();
@@ -73,6 +79,13 @@ export function SharePreview() {
     // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
     if (r === 'saved') setMsg('图片已存到「下载」里；没找到的话，长按或右键点上面的图片保存');
     if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
+  };
+  // 第十轮 p38-6：今日图另有 3:4 短版，发小红书、朋友圈不被裁
+  const more = shot && (shot.long ?? (shortOf.has(shot.file) ? shot.file : null));
+  const swap = async () => {
+    if (!shot || !more) return;
+    const file = shot.long ?? (await shortOf.get(shot.file)!());
+    if (file) setShot({ file, url: URL.createObjectURL(file), long: shot.long ? undefined : shot.file });
   };
   if (!shot) return null;
   return (
@@ -91,6 +104,7 @@ export function SharePreview() {
         <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}</p>
         <div className="share-preview-btns">
           <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
+          {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}
           <button type="button" className="is-plain" onClick={close}>关闭</button>
         </div>
       </div>

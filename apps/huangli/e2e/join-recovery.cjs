@@ -16,7 +16,7 @@ async function guest(engine, browser, plan, width) {
   await p.locator('.acct-dev').waitFor();
   const label = plan === 'month' ? '月度会员' : '年度会员';
   assert((await p.locator('.acct-pitch-price').innerText()).includes(label));
-  assert.equal(await p.locator('.acct-pitch .acct-fine a').getAttribute('href'), 'https://wengualabs.com/terms#refund');
+  assert.equal(await p.locator('.acct-more .acct-fine a').getAttribute('href'), 'https://wengualabs.com/terms#refund');
   const submit = p.locator('.acct-form button[type=submit]');
   const note = p.locator('.acct-form [role=alert]');
   const email = p.locator('#acct-email');

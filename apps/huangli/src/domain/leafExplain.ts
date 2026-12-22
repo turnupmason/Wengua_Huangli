@@ -35,11 +35,11 @@ export function explainChongSha(chong: string, chongGanzhi: string, sha: string,
   const zhi = ZHI[ANIMAL.indexOf(animal)];
   const zheng = dayGz ? Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]).filter((g) => g[1] === zhi && ganKe(dayGz[0], g[0])) : [chongGanzhi];
   const yrs = (gz: string) => (year ? gzBirthYears(gz, year) : []).filter((x) => x.age <= 90 /* 2026-12-17：冲煞一段压短，不列九十岁以上的生年 */).map((x) => `${x.year} 年出生、今年虚岁 ${x.age}`).join('，或 ');
-  const born = zheng.map((g) => `${g}${yrs(g) ? `（公历 ${yrs(g)}）` : ''}`).join('、');
   const fold = year ? '；立春前出生的算上一年' : '';
   const sha2 = `不吉的方位（凶煞）在${sha}方，这天不宜朝${sha}方动土、搬迁、出行（指动工、出门的方向，不是大门朝向）。`;
   return dayGz
-    ? `这天和属${animal}的人相冲。其中${born}年生的，天干相克、地支相冲，是正冲；其余属${animal}的只是属相相冲，不是正冲，当天留意即可。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`
+    ? (() => { const ys = year ? zheng.flatMap((g) => gzBirthYears(g, year)).filter((x) => x.age <= 90).map((x) => x.year).sort((a, b) => a - b) : []; /* 第十轮 p03-10：先说是谁（哪几年出生的），再说为什么 */
+        return `${ys.length ? `${ys.join('、')} 年出生` : `${zheng.join('、')}年生`}、属${animal}的，这天多留意；其他属${animal}的影响小，照常就好。为什么：${zheng.join('、')}年生的，天干相克、地支相冲，是正冲；其余属${animal}的只是属相相冲，不是正冲。${year ? '生日在立春前的，按上一年的属相算。' : ''}${sha2}`; })()
     : `这天和属${animal}的人相冲，生于「${chongGanzhi}」年的人尤其如此${yrs(chongGanzhi) ? `（公历 ${yrs(chongGanzhi)}${fold}）` : ''}，属${animal}的人这天办大事宜谨慎；${sha2}`;
 }
 const WX: Record<string, string> = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };

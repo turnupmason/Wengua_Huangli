@@ -152,7 +152,7 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     putSets([{ name: '我', single: true, nanName: '李建国', birth: '1990-01-01' }]);
     const r = render(<JiaCard event="chuxing" />);
     open(r.container);
-    expect(r.container.textContent).toContain('你是女性的，就按你的'); // 第八轮 D15（k18）：自己那套说「你」
+    expect(r.container.textContent).toContain('性别选填，挑安床、安灶的日子才用'); // 第十轮 p01-11：不再说按谁算
     expect(r.container.textContent).not.toContain('李建国是女性的');
     expect(r.container.textContent).not.toContain('李建国是女性的');
     putSets([{ name: '我', single: true, birth: '1990-01-01' }]);

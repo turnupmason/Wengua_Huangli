@@ -107,7 +107,7 @@ describe('pro#10 N5：婚期没定时纳采卡不推荐暂按的婚期当天', (
   it('betterLater 跟着婚期排的只看婚期之前', () => {
     expect(pv).toMatch(/TIERS\.indexOf\(tierOf\(x\)\) <= 1 && \(!toWed \|\| beforeCap\(x\.date, toWed\)\)/);
     // 卡头「排在首位的……只是「平」；1月23日是「次吉」」同样不点婚期当天
-    expect(pv).toMatch(/const nearFlat = [^\n]*TS\.indexOf\(tierOf\(d\)\) <= 1 && \(!toWed \|\| beforeCap\(d\.date, toWed\)\)/);
+    expect(pv).toMatch(/const nearFlat = [^\n]*TS\.indexOf\(tierOf\(d\)\) <= 1 && d\.date > good\[0\]\.date && \(!toWed \|\| beforeCap\(d\.date, toWed\)\)/); // 第十轮 p19-8：只跟更晚的比，才好说「等得起选…」
   });
 });
 

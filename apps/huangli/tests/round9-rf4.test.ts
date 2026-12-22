@@ -37,10 +37,10 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
     expect(pick).toContain("</button>{sujiMid.length > 0 && `更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
     expect(detail).toContain(".replace(/^这个月（节气月\\S+?月）/, '这个月')");
     expect(detail).toContain("s.split(/[ （]/)[0]");
-    expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一）`)");
+    expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一；不讲究的可以直接用更早的）`)"); // 第十轮 p18-6
     expect(pro).toContain("oneParen(`${door}朝${menXiang(v.shan.shan).dir}（${shanText(v.shan)}）`)");
     expect(pick).toContain("ngMd(flatAlso).replace(/）$/, '，平）')"); // iOS 终版：括号里用逗号
-    expect(pick).toContain("。每天的等级和理由开通会员看。"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
+    expect(pick).toContain("每天的等级和理由开通会员看。"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
   });
 });
 
@@ -98,7 +98,7 @@ describe('k14-RT3：太岁冲同一人页顶已说，「先看这几句」不再
     expect(taisuiDup('今年（未年）太岁冲新娘的生肖（属牛），只提醒（等级不变）', notes)).toBe(true);
     expect(taisuiDup('今年（未年）太岁冲新郎的生肖（属猪），只提醒（等级不变）', notes)).toBe(false);
     expect(taisuiDup('今年（未年）太岁冲新娘的生肖（属牛），只提醒（等级不变）', [])).toBe(false);
-    expect(pick).toContain('shuoShow.filter((r) => !taisuiDup(r, taisui))');
+    expect(pick).toContain('shuoShow.filter((r) => !taisuiDup(r, taisui)');
   });
 });
 

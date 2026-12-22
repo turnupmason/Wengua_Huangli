@@ -44,7 +44,7 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
   });
   it('丧事、守灵、老人走了给一整套；三年到做七排期；安胎、待产同孕妇；贴春联、塔罗', () => {
     for (const q of ['丧事', '白事', '守灵', '老人走了']) expect(ids(q), q).toEqual(['rulian', 'chengfu', 'chubin', 'anzang', 'chuling']);
-    expect(searchEvents('去世').hits).toEqual([]); // 去世不当出行（第七轮修复的断言照旧）
+    expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行（第七轮修复的断言照旧）
     expect(searchEvents('三年').link?.href).toBe('#/tuisuan/zuoqi');
     for (const q of ['安胎', '待产']) expect(searchEvents(q).none, q).toMatch(/家有孕妇/);
     expect(searchEvents('贴春联').none).toMatch(/照节俗办/);
@@ -62,7 +62,7 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(r.link?.href).toBe('#/today');
   });
   it('F48：搜排班、休息日，说怎么只看自己点选的日子', () => {
-    expect(searchEvents('排班').none).toMatch(/只看我点选的日子/);
+    expect(searchEvents('排班').none).toMatch(/我只有这几天能办/);
   });
 });
 

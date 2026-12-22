@@ -95,9 +95,9 @@ describe('哪年哪月动工页面', () => {
     const { default: DonggongTool } = await import('../src/ui/dianji/tools/DonggongTool');
     HTMLElement.prototype.scrollIntoView = vi.fn(); // jsdom 没有，结果出来时工具会滚到结果
     render(createElement(DonggongTool));
-    fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '子' } });
+    fireEvent.change(screen.getByLabelText('大门朝向（24 个方向）'), { target: { value: '子' } });
     expect(screen.queryByLabelText(/兼向/)).toBeNull(); // 设计复审 g5：正朝向不问兼向，不摆灰框
-    fireEvent.change(screen.getByLabelText(/房子大门朝向/), { target: { value: '乾' } });
+    fireEvent.change(screen.getByLabelText('大门朝向（24 个方向）'), { target: { value: '乾' } });
     fireEvent.change(screen.getByLabelText(/兼向/), { target: { value: '兼亥巳' } });
     fireEvent.change(screen.getByLabelText(/当家人的生日/), { target: { value: '1981-06-01' } });
     fireEvent.change(screen.getByLabelText(/从哪一年看起/), { target: { value: '2096' } });
@@ -107,7 +107,7 @@ describe('哪年哪月动工页面', () => {
     const text = box.textContent!;
     expect(text).toContain('2098年');
     expect(text).toMatch(/月(到[^（]+月)?（[^）]*）：(好|平|稍差|不宜)。/); // 2026-12-17：同一原因连着的月份合成「正月到三月（…）」一行
-    expect(text).toMatch(/最近能动工：\d{4}年\d+月\d+日|都不宜动工/); // 设计复审 g5-45：大字写整段「最近能动工：某日至某日」 // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
+    expect(text).toMatch(/动工起房最近只有.+（稍差）；最好等|能动工起房（稍差）；最好等|能动工起房(（稍差）)?：\d{4}年\d+月\d+日|都不宜动工/); // 设计复审 g5-45：大字写整段「最近能动工：某日至某日」 // 第八轮 D-0035 F33：大字给最早能动工的那一天（原断言「最近可以动工／现在」按裁决改）
     expect((screen.getByLabelText(/兼向/) as HTMLSelectElement).disabled).toBe(false);
     expect(text).not.toMatch(/undefined|NaN|null|\[object|\$|[{}]/);
     vi.doUnmock('../src/services/api');

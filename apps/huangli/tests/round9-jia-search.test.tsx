@@ -32,7 +32,7 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     for (const q of ['纹眉', '纹绣']) expect(ids(q), q).toEqual(['titou']);
     for (const q of ['健身', '纹身', '分手']) {
       expect(ids(q), q).toEqual([]);
-      expect(searchEvents(q).none, q).toMatch(/^没有找到/);
+      expect(searchEvents(q).none, q).toMatch(/老黄历里没有写/);
     }
   });
   it('Q-31：结婚纪念日不带去挑婚期', () => {
@@ -95,9 +95,9 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     // 1.28.0：出殡（移柩）有入口，追悼会、奔丧一并给
     expect(ids('追悼会')).toEqual(['anzang', 'chubin']);
     expect(ids('奔丧')).toEqual(['anzang', 'chubin']);
-    expect(searchEvents('开家长会').none).toMatch(/^没有找到/);
+    expect(searchEvents('开家长会').none).toMatch(/老黄历里没有写/);
     expect(ids('拜年')).toEqual(['chuxing', 'yanke']);
-    expect(note('买车')).toMatch(/买车、提车看这两件/);
+    expect(note('买车')).toMatch(/买车」看「签约交易」/);
     expect(searchEvents('备孕').none).toMatch(/备孕、怀孕的时间听医生安排，古书不挑/);
     expect(searchEvents('备孕').none).not.toMatch(/产期/);
     expect(ids('送孩子上幼儿园')).toEqual(['ruxue']);

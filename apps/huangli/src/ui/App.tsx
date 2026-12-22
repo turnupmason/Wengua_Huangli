@@ -11,6 +11,7 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
+import { isNative } from '../services/native';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
@@ -170,11 +171,21 @@ const save = (k: string, v: string) => {
 };
 
 /**
+ * 第十轮 p32-9：按钮写「设置」（时区、深色也在里面，叫「字号」找不到）。
  * 改版：顶栏只留一个「字号」，点开是字号四档、简繁（原来「字」「简/繁」两个按钮挤在顶栏）。
  * 第四轮 L-22、L-19：字号列出四档直接选，当前那档打勾；按钮上写当前档名，看得出现在是哪一档。
  * 简／繁（D-0019 第 12 条）：没选过按浏览器语言，选了记在这台设备上。
  */
+/** 深浅色：和官网同一个本机记录，改样式在 index.html data-theme-switch（第十轮 p32-7）。 */
+const THEME = 'wengua.web.theme';
+const readTheme = () => { try { return localStorage.getItem(THEME) ?? ''; } catch { return ''; } };
 function Display() {
+  const [theme, setTheme] = useState(readTheme);
+  const pickTheme = (t: string) => {
+    try { if (t) localStorage.setItem(THEME, t); else localStorage.removeItem(THEME); } catch { /* 存不了就跟随系统 */ }
+    setTheme(readTheme());
+    window.dispatchEvent(new Event('huangli:theme'));
+  };
   const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', '标准') as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
@@ -225,8 +236,8 @@ function Display() {
   return (
     <span ref={wrap} className="app-fs-wrap"
       onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-      <button type="button" ref={trigger} className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`字号与简繁、办事地时区：现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
-        <span aria-hidden="true">字号</span>
+      <button type="button" ref={trigger} className="app-fs app-aa" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`设置：字号、简繁、深浅色、办事地时区，现在是${FS[i]}、${l === 'fan' ? '繁体' : '简体'}，点开换`}>
+        <span aria-hidden="true">设置</span>
         {i > 0 && <span className="app-fs-n" aria-hidden="true">·{FS[i]}</span>}
       </button>
       {open && (
@@ -242,6 +253,14 @@ function Display() {
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
+          {!isNative() && <>
+            <p>深浅色</p>
+            <span role="group" aria-label="深浅色" className="app-seg-row">
+              {([['', '跟随系统'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
+                <button key={t} type="button" aria-pressed={theme === k} onClick={() => pickTheme(k)}>{t}</button>
+              ))}
+            </span>
+          </>}
           <ZoneSelect />
           <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
@@ -473,7 +492,7 @@ const CHANNELS: { page: Route['page']; href: string; label: string; icon: string
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
   { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、合婚、解梦和坐向择日', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM16 7l-2 7-6 3 2-7zM10 10l4 4' },
-  { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师傅承接委托、打印日课表', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
+  { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师也能给客户出单、打印', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
 

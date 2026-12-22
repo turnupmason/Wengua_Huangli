@@ -21,7 +21,7 @@ describe('U2：该整块的不拆（排版结果以 Playwright WebKit 逐字量�
     expect(src('src/ui/PickView.tsx')).toContain('<span key={d.date} className="alm-nw">{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`}</span>');
   });
   it('满月框「第 1 天」「第 30 天」不拆（y1-T1）；「点这里填」句尾不单留「填」（ios17pm-4）；「整年多留意就好。」不单留「好。」（k19-B8）', () => {
-    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 30 天</span>');
+    expect(src('src/ui/PickView.tsx')).toContain('出生当天算<span className="alm-nw">第 1 天</span>，这是<span className="alm-nw">第 30 天）</span>');
     expect(src('src/ui/EmptyJiaHint.tsx')).toContain('<span className="alm-jia-go alm-nw">{t}</span>'); // 复审 g2-8：「点这里填」标链接色且整块不拆 // 合主线 17–19 轮：这句挪到 EmptyJiaHint（选日首屏折叠栏与表单共用）
     expect(src('src/ui/AlmanacLeaf.tsx')).toContain('整年多<span className="alm-nw">留意就好。</span>');
   });
@@ -103,7 +103,7 @@ describe('U5：官网介绍页', () => {
     expect(move).not.toMatch(/不宜|老讲究/);
   });
   it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
-    expect(page).toContain('每项可免费试 1&nbsp;次（做七排期 2&nbsp;次）');
+    expect(page).toContain('每项免费试 1&nbsp;次（做七排期 2&nbsp;次）');
     expect(page).toContain('出生年的「空亡」日');
   });
 });

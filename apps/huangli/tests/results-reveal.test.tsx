@@ -42,6 +42,7 @@ describe('推算结果定位', () => {
   it('触屏上填错的是下拉框：只翻过去标红，不聚焦（iPhone 上聚焦会直接弹出选择轮，盖住错话）', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     render(<Tools id="zuoxiang" trial />);
+    fireEvent.click(screen.getByRole('button', { name: '南' })); // 第十轮 p17-10：朝向改成按钮，头一个下拉框是「要办的事」
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     const field = await waitFor(() => {
       const el = document.querySelector<HTMLElement>('[aria-invalid=true]');

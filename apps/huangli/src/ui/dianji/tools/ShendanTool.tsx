@@ -7,7 +7,7 @@ import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
 import { follow } from '../../../domain/fanti';
-import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, nextDays, shendanDay, shendanMonth, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';
+import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, jieCaishen, nextDays, shendanDay, shendanMonth, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import './Shendan.css';
@@ -58,34 +58,37 @@ function extras(x: DayInfo): string[] {
 
 export default function ShendanTool() {
   const [now] = useState(nowParts);
-  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' });
+  // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），日期先填好
+  const [linked] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('d') ?? '');
+  const [draft, setForm] = useDraft<F | null>('shendan', useSaved<F>() ?? null);
+  const form: F = draft ?? { mode: 'day', date: inRange(linked) ? linked : now.date, name: '' };
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = () => {
-    if (!form.date || !inRange(form.date)) {
+  const run = (f: F = form) => {
+    if (!f.date || !inRange(f.date)) {
       setRes(null);
-      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
+      return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
     }
-    if (form.mode === 'name' && !form.name.trim()) {
+    if (f.mode === 'name' && !f.name.trim()) {
       setRes(null);
       return fail('name', '请填神佛的名字，如「观音」「关圣」「土地」，或点上面常查的名字。');
     }
     ok();
-    setRan(form);
-    if (form.mode === 'day') setRes({ mode: 'day', x: shendanDay(form.date), next: nextDays(form.date, 6) });
-    else if (form.mode === 'month') setRes({ mode: 'month', ...shendanMonth(form.date) });
+    setRan(f);
+    if (f.mode === 'day') setRes({ mode: 'day', x: shendanDay(f.date), next: nextDays(f.date, 6) });
+    else if (f.mode === 'month') setRes({ mode: 'month', ...shendanMonth(f.date) });
     else {
-      const y = shendanDay(form.date).lunar.y;
+      const y = shendanDay(f.date).lunar.y;
       // 第八轮 P7（k23 m2 z2 z4 z6）：这一年已过（早于选的日子）的，给下一年的日子
-      const next = findShen(form.name, y + 1);
-      const hits = findShen(form.name, y).map((h, i) => (h.date && h.date >= form.date) || !next[i]?.date ? h : { ...next[i], next: true as const });
-      setRes({ mode: 'name', y, q: form.name.trim(), hits });
+      const next = findShen(f.name, y + 1);
+      const hits = findShen(f.name, y).map((h, i) => (h.date && h.date >= f.date) || !next[i]?.date ? h : { ...next[i], next: true as const });
+      setRes({ mode: 'name', y, q: f.name.trim(), hits });
     }
   };
-  useReplay(run);
+  useReplay(() => run());
   const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));
   const when = (date: string) => (date === now.date ? '今天' : cn(date).replace(/ .*/, ''));
@@ -94,7 +97,7 @@ export default function ShendanTool() {
       <Form
         title="查神诞、斋日"
         runLabel="查一查"
-        onRun={run}
+        onRun={() => run()}
         stale={stale}
         lead="看某一天是哪位神佛的生日、是不是吃素的斋日；也可以点一个神名，查今年他的生日在哪天。"
       >
@@ -105,7 +108,7 @@ export default function ShendanTool() {
         {/* 设计复审 g5-28：「常查的神」和「查什么」原是两组一模一样的方框——做成小号胶囊；仍常显，点一下就切到按神名查（第八轮 P7 一点即查） */}
         <div className="dj-chips pro-wide" role="group" aria-labelledby="sd-common">
           <span id="sd-common">常查的神</span>
-          {COMMON.map((n) => <button key={n} type="button" aria-pressed={form.name === n} onClick={() => set({ mode: 'name', name: n })}>{n}</button>)}
+          {COMMON.map((n) => <button key={n} type="button" aria-pressed={form.name === n} onClick={() => { const f: F = { ...form, mode: 'name', name: n }; setForm(f); run(f); }} /* 第十轮 p25-4 p20-7：点神名直接出结果，不用再找「查一查」 */>{n}</button>)}
         </div>
         {/* 设计复审 g5：用不上的不摆出来——名字框只在「找神佛」时出现；日期说明只说当前这一种 */}
         <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>{form.mode === 'month' ? '选那个月里的任一天。' : '选那一年里的任一天。'}</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
@@ -229,12 +232,12 @@ export default function ShendanTool() {
               res.hits.length ? (
                 <>
                   <Answer
-                    head={res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
+                    head={/财神/.test(res.q) ? `${res.q}：正月初五接财神` /* 第十轮 p20-6：大家问的多是这一天 */ : res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
                     say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${res.hits.some((h) => h.next) ? `（农历 ${res.y} 年已过的，给的是下一年的日子）` : ''}。`)}
-                    rows={res.hits.slice(0, 5).map((h) => [
+                    rows={(/财神/.test(res.q) ? [['民间接财神', <>{`${jieCaishen(ran.date).slice(0, 4)}年${cn(jieCaishen(ran.date))}`}<small>{tidy('正月初五，迎财神、放鞭炮、店铺开市，各地最常见的习俗')}</small></>]] as [ReactNode, ReactNode][] : []).concat(res.hits.slice(0, 5).map((h) => [
                       `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
-                    ] as [ReactNode, ReactNode])}
+                    ] as [ReactNode, ReactNode]))}
                   />
                   <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   {res.hits.length > 5 && (

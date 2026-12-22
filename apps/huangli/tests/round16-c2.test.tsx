@@ -53,14 +53,14 @@ describe('C2-01、C2-21：定稿前核对', () => {
   });
   it('C2-21：冲家里人、合伙人按日子合成一条', () => {
     const s = src('ui/ProView.tsx');
-    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map((w) => w.replace(/^(?:家里的)?(.+?)（属(.)）$/, '属$2的$1')).join('、')}，留意即可`"); // 第八轮 K13-2；第九轮 J5：不两个括号连着
+    expect(s).toContain("`${g.labels.join('、')}定在${md(d)}（${g.gz}日），这天冲${g.who.map(shuOf).join('、')}，留意即可`"); // 第十轮 v12-T6：同一换法收成 shuOf； 第八轮 K13-2；第九轮 J5：不两个括号连着
     expect(s).not.toContain('chongFamilyOf(c, j.ganzhi).map((w) => `${at}，这天冲${w}（只作提醒）`)');
   });
 });
 
 describe('C2-04、C2-06、C2-07、C2-35：说法与无障碍', () => {
   it('C2-04：家用版不用择日师口气', () => expect(BUYI_HOME).toBe('这天另有不宜，商量后仍定这天'));
-  it('C2-06：家用版「单子写给谁」带原来的叫法', () => expect(src('ui/ProView.tsx')).toContain('单子写给谁（即「客户称呼」，选填）'));
+  it('C2-06：家用版写「写给谁」（第十轮 p11-14、p30-9：不再带「客户称呼」这类行话）', () => expect(src('ui/ProView.tsx')).toContain('写给谁（选填）'));
   it('C2-07：「这天 7–21 点没有好时辰」数字前空一格', () => expect(src('ui/ProView.tsx')).toContain('`这天 ${windowText(win)}没有好时辰`'));
   it('C2-35：用事勾选框、各下拉有 aria-label', () => {
     const s = src('ui/ProView.tsx');
@@ -103,8 +103,8 @@ describe('C2-13：安床上吉都在胎神月', () => {
     const days = [mk('2027-02-26', '上吉', '正月廿一'), mk('2027-01-01', '次吉', '冬月廿三')];
     const r = rankMonth(days, true, { of: (d) => (d.date === '2027-02-26' ? 0 : 1), loss: '这个月胎神在床（家有孕妇，安床排后）', notTop: true });
     expect(r.best[0].date).toBe('2027-01-01');
-    expect(r.skipped).toBe('「上吉」的2月26日碰上胎神在床（家有孕妇），有别的日子时不当最好'); // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
-    expect(src('ui/common.tsx')).toContain("rank.skipped ? `最好的一天；${rank.skipped}，这天在「次吉」里排第一`"); // 回归 rg2 y2-T2：不再冒号连冒号
+    expect(r.skipped).toBe('2月26日虽是「上吉」，但碰上胎神在床（家有孕妇），所以不排第一'); // 第十轮 z7-T3：说成一句人话 // 第九轮 X9（z7-T3）：一句一层；D-0037 Q1、Q2 起只有一天的写日子
+    expect(src('ui/common.tsx')).toContain('rank.skipped ? `最合适的一天。${rank.skipped}`'); // 回归 rg2 y2-T2：不再冒号连冒号；第十轮 z7-T3 改短
   });
 });
 
@@ -114,9 +114,10 @@ describe('C2-15：安门卡降等说一次、说全', () => {
   const d = eventMonth('2027-02', 'anmen', undefined, { gz: '甲戌', nv: '丙子', shan: '乾' }).days.find((x) => x.date === '2027-02-05')!;
   it('卡头不只说「升了一等」，羊刃那一步照说（整年那半句另在页顶）', () => {
     const w = bestWhy(d, { jiaWord: '宅主' });
-    // 第八轮 R13-2（k14）：有升有降的，每一步写明「升一等：」「降一等：」，不挤在一句里
-    expect(w).toMatch(/升一等：/);
-    expect(w).toMatch(/降一等：[^；]*「羊刃」日/);
+    // 第十轮 z7-N1：卡头只写一句结论（好在什么、碰上什么），不列「升一等：」「降一等：」，一步步怎么来的在详情
+    expect(w).toMatch(/好在/);
+    expect(w).toMatch(/抵得过「羊刃」/);
+    expect(w).not.toMatch(/[升降]一等：/);
     expect(w).not.toContain('（小有不利），所以降了一等');
     expect(bestCaution(d, { said: w })).not.toContain('羊刃');
   });

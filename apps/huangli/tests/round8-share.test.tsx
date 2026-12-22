@@ -164,7 +164,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   it('S9① 说清「我家」、日课委托在哪导出', () => {
     expect(src('ui/AccountSheet.tsx')).toContain('「我家」卡片和「日课单」页底下各有一栏「换手机」') /* 复审：两处都叫「换手机」 */;
     expect(src('ui/JiaCard.tsx')).toContain('换手机：导出、导入「我家」');
-    expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入委托');
+    expect(src('ui/ProView.tsx')).toContain('换手机：导出、导入{word}') /* 第十轮 p17-11：家用版叫「单子」，专业版叫「委托」 */;
   });
   it('S9③ 加元月价写币名，不只剩「约 8」', () => {
     expect(priceText('CA')).toMatch(/或 5\.99 美元 \/ 月（约合加元 \d+）/);
@@ -342,7 +342,7 @@ describe('合并后别组转来的几条', () => {
     expect(pickSource).toContain('const kidOff = (n: string) => famOff || (!!ev && BIZ_EV.has(ev) && kidNames.has(n));'); // 第九轮 DB（k8-R1）：替别人看婚嫁也不点名我家的人
   });
   it('R1-4 合婚婚期：只找到一天照实说，起点同选日子', () => {
-    expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('从这个月起三年里只找到这一天上吉、次吉');
+    expect(readFileSync(resolve(__dirname, '../src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('三年里只找到这一天上吉、次吉') /* 第十轮 p05-2：起点改成变量（不到法定婚龄的从能领证那年起） */;
   });
   it('R1-6：页顶不再说「在下面看」那一段（可能为空）', () => {
     expect(pickSource).not.toContain('想对照，在下面「全年可办」里看「不算这一条时」的周末');

@@ -10,7 +10,8 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { EventPicker } from '../src/ui/common';
 import { markToolTried, searchHints, toolTried } from '../src/domain/dianji';
 import { termPattern, variantTable, dreamIndex } from '../server/knowledge';
-import { LOOSE, dreamSummary, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
@@ -56,7 +57,7 @@ describe('E-01～E-04 搜一件事', () => {
     }
     expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发剃头」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
     expect(searchEvents('生BB').none).toMatch(/听医生安排/);
-    expect(searchEvents('去世').hits).toEqual([]); // 去世不当出行
+    expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行
   });
   it('E-03c：只说「看日子」的，先说要选一件事，给常用几件', () => {
     for (const q of ['看日子', '挑个好日子', '选日子']) {
@@ -101,15 +102,14 @@ describe('E-06～E-11 解梦', () => {
   const files = { list: async () => [], read: (p: string) => readFile(resolve(DOCS, p), 'utf8') };
   it('E-06：坐高铁赶不上车不配书里的车马', () => {
     expect(matchZhougong(zg, '梦见坐高铁赶不上车').map((e) => e.ju)).toEqual([]);
-    expect(dreamSummary([], [], '梦见坐高铁赶不上车')).not.toMatch(/好兆头/);
+    expect(oldSay('梦见坐高铁赶不上车').tone).not.toBe('吉');
     expect(matchZhougong(zg, '梦见开车').length).toBeGreaterThan(0); // 只说开车的照旧对车
   });
   it('E-07、E-08：总评同一说法只说一次，说用户自己的词', () => {
     const q = '梦见过世的父亲回家吃饭，还跟我说话';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s.match(/「过世的」/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    expect(oldSay(q).good).toBe('不是坏兆头');
     const q2 = '梦见开车上高速，车子抛锚，掉了一颗牙齿';
-    expect(dreamSummary(matchZhougong(zg, q2), [], q2)).not.toMatch(/「齿」/);
+    expect(oldSay(q2).say).not.toMatch(/「齿」|梦见齿/);
   });
   it('E-08、E-09：高速、抛锚、奶茶店不拆字；蛇绕身、蛇入怀没梦到的算「只沾到」', async () => {
     const all = await dreamIndex(files, {});
@@ -166,7 +166,7 @@ describe('E-12～E-22 推算、起名', () => {
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
-    expect(t).toMatch(/!isGood\(j\) \? <small>\{tidy\("这天不宜办这件事，不得不这天办时参考"\)\}<\/small>/); // 第九轮 T6：好的日子另注最好的时辰
+    expect(t).toMatch(/\.\.\.\(hl && good \? \[\['好时辰'/); // 第十轮 p22-4 v10-N7：不宜的日子不再列好时辰，只说换一天
     expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费试用列前三名/);
   });
   it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {

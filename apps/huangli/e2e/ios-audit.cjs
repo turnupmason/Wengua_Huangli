@@ -77,7 +77,7 @@ async function run() {
       const ask = byText('button', '替客户出单'); if (ask) { ask.click(); await sleep(500); }
       await waitFor('#pro-info', 20000);
       const field = (label) => { const l = byText('.pro-form label', label); return l && l.querySelector('input:not([type=checkbox]), select, textarea'); };
-      for (const [l, v] of [['馆号', '某某堂'], ['师傅署名', '某师傅'], ['客户称呼', '甲先生（虚构）']]) { const f = field(l); if (f) setVal(f, v); }
+      for (const [l, v] of [['馆号', '某某堂'], ['师傅署名', '某师傅'], ['写给谁', '甲先生（虚构）'], ['客户称呼', '甲先生（虚构）']]) { const f = field(l); if (f) setVal(f, v); }
       if (await waitFor('.pro-cands li', 40000)) {
         await sleep(800);
         res.push(await check('候选'));
