@@ -14,7 +14,8 @@ import { bestWhy } from '../src/domain/rank';
 import { withShu, xzOwners } from '../src/domain/plain';
 import { chongOf, chongZhi, dayShareLines, detailCautions, heedFromCodes, shareText, snapChongLine, type DayShareOpts } from '../src/domain/share';
 import { sealOf, shareImageContent } from '../src/domain/shareImage';
-import { LOOSE, dreamSummary, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 
 const TODAY = '2026-12-11';
 const ANI = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
@@ -217,14 +218,13 @@ describe('s4 新发现 6：「梦见蚕在飞」对上「蚤飞不茧」（蚕�
     for (const q of ['梦见蚕在飞', '梦见蚕飞']) {
       const es = matchZhougong(zg, q);
       expect(es.filter((e) => !LOOSE.has(e)).map((e) => e.ju), q).toContain('蚤飞不茧主小吉');
-      expect(dreamSummary(es, [], q), q).not.toContain('没有贴近的句子');
     }
   });
   it('再解「飞起来」：蚕飞又算只沾到（I-07 不回来）；追猫、开车撞墙同前', () => {
     close('梦见蚕在飞');
     const es = matchZhougong(zg, '梦见自己飞起来');
     expect(es.filter((e) => !LOOSE.has(e)).map((e) => e.ju)).not.toContain('蚤飞不茧主小吉');
-    expect(dreamSummary(es, [], '梦见自己飞起来')).toContain('没有贴近的句子');
+    expect(oldSay('梦见自己飞起来').tone).toBe('');
     const car = matchZhougong(zg, '梦见自己开新车撞到了墙，车没事');
     const he = car.find((e) => e.ju === '鹤驾车主征代事');
     if (he) expect(LOOSE.has(he)).toBe(true);
