@@ -9,7 +9,7 @@ import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
 import { follow } from '../../../domain/fanti';
 import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, jieCaishen, nextDays, shendanDay, shendanMonth, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
-import { Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, Form, Hint, Live, Spend, linkDay, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import './Shendan.css';
 import { DateBox } from '../../DateBox';
 
@@ -58,10 +58,9 @@ function extras(x: DayInfo): string[] {
 
 export default function ShendanTool() {
   const [now] = useState(nowParts);
-  // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），日期先填好
-  const [linked] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('d') ?? '');
-  const [draft, setForm] = useDraft<F | null>('shendan', useSaved<F>() ?? null);
-  const form: F = draft ?? { mode: 'day', date: inRange(linked) ? linked : now.date, name: '' };
+  // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），直接出那天的结果
+  const [linked] = useState(linkDay);
+  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' }, '', linked ? { mode: 'day', date: linked } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -88,7 +87,7 @@ export default function ShendanTool() {
       setRes({ mode: 'name', y, q: f.name.trim(), hits });
     }
   };
-  useReplay(() => run());
+  useReplay(() => run(), !!linked);
   const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));
   const when = (date: string) => (date === now.date ? '今天' : cn(date).replace(/ .*/, ''));

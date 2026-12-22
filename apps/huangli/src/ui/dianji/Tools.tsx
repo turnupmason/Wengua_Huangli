@@ -505,16 +505,16 @@ function DayTool() {
           const siLi = /四[离绝]日/.exec(leaf?.ji.join('、') ?? '')?.[0] ?? '';
           const score = allBad ? -1 : siLi ? Math.min(0, dongV) : dongV - (zj && !yi.length ? 1 : 0) - (bigBad ? 1 : 0);
           const tone = score < 0 ? 'xiong' : score > 0 ? 'ji' : 'ping';
-          const kind = allBad ? '' : tone === 'xiong' ? '几部老书多说不好' : tone === 'ji' ? '老书说可以办事' : '老书说得平常';
+          const kind = tone === 'xiong' ? '几部老书多说不好，大事另挑日子，上班、出门照常' : tone === 'ji' ? '老书说可以办事' : '老书说得平常';
           // 第十轮 p09-3 p22-2：先照抄今日页的总评，再说老书怎么讲；不再自己另起一个「总评」
           const todaySay = leaf ? leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers).text.replace(/^总的来说：/, '') : '';
-          const todayHead = !todaySay ? '' : /吉利的一天/.test(todaySay) ? '吉利的一天' : /大事不宜|别办|不太吉利/.test(todaySay) ? '大事不宜，小事照常' : '大事另挑日子，小事照常';
+          // 第十轮复测 p02-3：诸事不宜的日子，大字里就带上「上班、出门照常」，和今日页同一口气
+          const todayHead = allBad ? `${lao ? `逢${lao}，` : ''}大事别挑，上班、出门照常` : !todaySay ? '' : /吉利的一天/.test(todaySay) ? '吉利的一天' : /大事不宜|别办|不太吉利/.test(todaySay) ? '大事不宜，小事照常' : '大事另挑日子，小事照常';
           const todayBad = /^(不算吉日|不太吉利)|大事不宜|大事另挑|最好另挑/.test(todaySay);
-          // 2026-12-16 第二轮：say 只说为什么是这个结论；各书说什么在下面几行，不重复
-          const why = allBad
-            ? [`黄历上这天${lao ? `逢${lao}` : '诸事不宜'}，和「今日」的结论一样`, dongV > 0 && '《董公选择日要览》一部书说好，只作参考'].filter(Boolean).join('；')
-            : [dongV > 0 && '《董公选择日要览》说好', dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && (dongV > 0 ? '《禽星易见》却说是大忌日' : '又逢《禽星易见》说的大忌日'),
-              ].filter(Boolean).join('，');
+          // 第十轮复测 p22-N5：几本书有说好有说不好的，写「说法不一」并点名，不再笼统说「说得平常」（下一行就是《董公》大吉）
+          const good = dongV > 0 ? `《董公》说${dong!.title.slice(dong!.title.indexOf('：') + 1)}` : '';
+          const bads = [dongV < 0 && '《董公》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && '《禽星易见》说是大忌日', siLi && !bigBad && `老说法里${siLi}大事都避开`].filter((x): x is string => !!x);
+          const booksSay = good && bads.length ? `几本老书说法不一：${good}，${bads.join('，')}。` : good ? `老书里${good}。` : bads.length > 1 ? '下面几部老书多说不好。' : bads.length ? `老书里${bads[0].replace(/^老说法里/, '')}。` : '下面几部老书说得平常。';
           const hou = houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = more.filter((e) => e.book === '节令与月相').flatMap((e) => e.title.split('、')).map((t) => MOON_SAY[t] ?? t);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
@@ -527,9 +527,8 @@ function DayTool() {
               {res.length > 0 && <Spend input={ran} />}
               <Answer
                 tone={tone === 'ji' && todayBad ? 'ping' : tone}
-                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${allBad ? `${lao ? `逢${lao}，` : ''}诸事不宜` : todayHead || `${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : zj && !yi.length ? '，诸事不宜' : ''}`}`}
-                // 设计复审 g4-46：「《董公…》说好」下面第一行就写了，白话只说怎么办；第九轮 T2 的「诸事不宜和今日页一样」「和今日页相反」两句照说（下面各行没有）
-                say={tidy(`${allBad ? `${why}。` : todaySay ? `${todaySay}这和「今日」页是同一个结论，办事以它为准。下面几部老书各说各的，${tone === 'xiong' ? '多说不好' : tone === 'ji' ? '多说可以办事' : '说得平常'}。` : ''}${todaySay ? '' : tone === 'xiong' ? '能改期的大事换一天办；上班、出门这些平常事照常。' : tone === 'ji' ? '想办的小事可以放在这天。' : '平常的事照常办。'}`)}
+                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${todayHead || `${kind}${tone !== 'xiong' && yi0 ? `，宜${YI_PLAIN[yi0]}` : ''}`}`}
+                say={tidy(`${todaySay ? `${todaySay}这和「今日」页是同一个结论，办事以它为准。` : ''}${booksSay}${todaySay ? '' : tone === 'xiong' ? '能改期的大事换一天办；上班、出门这些平常事照常。' : tone === 'ji' ? '想办的小事可以放在这天。' : '平常的事照常办。'}`)}
                 rows={[
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
                   ...(dong ? [['《董公》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}<small>{tidy(`《董公选择日要览》一部书对这天的判断${dongV === 0 && /要谨慎/.test(dong.plain) ? '，书里又说要谨慎' : ''}`)}</small></>] as [string, ReactNode]] : []),
@@ -548,7 +547,7 @@ function DayTool() {
                   tone === 'xiong' ? '生日、纪念日碰上这天也不必在意，老黄历说的是办大事。' : '生日、纪念日在这天，图个好彩头。',
                 ]}
               />
-              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${allBad ? `${lao ? `逢${lao}，` : ''}诸事不宜` : todayHead || kind}` /* 合主线：第九轮 T2 诸事不宜时 kind 为空，大字同上面总评 */} lines={[why && `${why}。`, !allBad && todaySay && `黄历合看：${todaySay}`, zj && (tone !== 'xiong' || !yi.length) && `《诹吉便览》说宜：${yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}`, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
+              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${todayHead || kind}`} lines={[todaySay && `黄历合看：${todaySay}`, booksSay, zj && (tone !== 'xiong' || !yi.length) && `《诹吉便览》说宜：${yi.length ? yiShow.join('、') + (yi.length > yiShow.length ? '等' : '') : '诸事不宜'}`, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`${res.length} 本古书各自怎么说`}>
                 <BookEntries entries={res} />
               </More>
@@ -1021,13 +1020,16 @@ function ZuoxiangTool() {
         rows.年 = mergeNoWork(rows.年);
         // 第五轮 I-17：说清本来是几等、降成几等，「差一些」有几行
         const lowRows = (['年', '月', '日'] as const).filter((k) => rowTag(rows[k])[0] === '差一些').length;
+        // 第十轮复测 p24-7：标题已说「凶，换一天办」，正文、逐项不再说「差一些」「有一点不合」
+        const isXiong = xiongH(levelText(j));
+        const lowTag = isXiong ? '不合' : '差一些';
         const lowWhy = () => {
           const tr = tierTrace(j, { single: solo, owners: ow });
-          const where = `（下表标「差一些」的${lowRows > 1 ? '几行' : '一行'}）`;
+          const where = `（下表标「${lowTag}」的${lowRows > 1 ? '几行' : '一行'}）`;
           // 第六轮 I-29：室内装修本来就不因生肖相合升等（和选日子同一说法），不说「已经是上吉，不再往上升」
           // 2026-12-16 小白通读：已经是凶、没再降的，不念「已经是凶，不再往下降」，直接说「本来就是凶，另外……」
           const steps = zxSteps(tr.steps, ran.event as EventId).map((s) => s.replace(/（已经是[^）]*，不再往下降）$/, ''));
-          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和${jw}有稍不合的地方${where}，所以再差一些。`;
+          if (!tr.exact || !tr.base) return `几部古书合看之后，又因为和${jw}有稍不合的地方${where}，${isXiong ? '这天就不宜办了' : '所以再差一些'}。`;
           // 2026-12-17：为什么不合，上面结论和下表那一行都写了，这里只说降了几等
           const short = lowRows ? steps.map((x) => x.replace(/^和(.+?)的配合：.+?，降一等成(「[^」]+」)$/, '和$1有稍不合的地方，所以只算$2').replace(/^和(.+?)的配合：.+?，升一等成(「[^」]+」)$/, '和$1很合，所以算$2')) : steps;
           return `${short.join('；')}${where}。`; // 第八轮 T1.5（x9）：不再「几部古书合看本来是「平」；……」逐级报等级
@@ -1053,8 +1055,8 @@ function ZuoxiangTool() {
         const fam = fams[0];
         // 第九轮 T6（k13-T4）：说清是年、月还是当天这一层（「今年有一点不合」和月表「这天相合」不打架）
         const layer = (x: string) => (/今年|太岁|五黄|年克|阴府/.test(x) ? '今年' : /月建/.test(x) ? '这个月' : '这天');
-        const nTxt = (n: number, unit: string) => `有${n > 1 ? `${['', '一', '两', '三', '四', '五'][n] ?? n}` : '一'}${unit}不合`;
-        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${layer(xz.minor[0])}${nTxt(xz.minor.length, '点')}${layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天') ? '，这天本身相合' : ''}` : xz?.good.length ? '相合' : hasBirth ? '没有冲克' : '没填生日';
+        const nTxt = (n: number, unit: string) => isXiong && n === 1 ? '不合' : `有${n > 1 ? `${['', '一', '两', '三', '四', '五'][n] ?? n}` : '一'}${unit}不合`;
+        const famSay = xz?.veto.length ? `${layer(xz.veto[0])}${nTxt(xz.veto.length, '条')}` : xz?.minor.length ? `${layer(xz.minor[0])}${nTxt(xz.minor.length, isXiong ? '处' : '点')}${layer(xz.minor[0]) !== '这天' && xz.good.some((x) => layer(x) === '这天') ? '，这天本身相合' : ''}` : xz?.good.length ? '相合' : hasBirth ? '没有冲克' : '没填生日';
         // 只有和你家小有不合时才要「本来是几等」（tierTrace 要完整的 zonghe）
         const tr0 = xz?.minor.length ? tierTrace(j, { single: solo, owners: ow }) : undefined;
         const base = tr0?.exact ? tr0.base : undefined;
@@ -1063,7 +1065,8 @@ function ZuoxiangTool() {
         const vetoShort = xz?.veto.length ? xzShort(xz.veto[0]) || `有一条和${with0}不合` : '';
         // 2026-12-21 新用户试用：「另外相冲。」没头没尾——说全谁和谁相冲
         const vetoSay = xz?.veto.length && /^相/.test(vetoShort) ? noJuan(plainXz(xz.veto[0], solo, false, ow)).split(/[，；。]/)[0] : vetoShort;
-        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv ? `和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : ''}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就偏凶${xz?.minor.length ? '，和我家也有一点不合' : ''}` : '';
+        const oldSay = tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : '';
+        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv && isXiong ? `因为和${with0}不合${oldSay}` : xz?.minor.length && base && base !== lv ? `和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${oldSay}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就不好${xz?.minor.length ? `，和${with0}也不合` : ''}` : '';
         const people = zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia));
         const whoSay = !hasBirth ? (ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身。' : '没填生日，只按大门朝向看。') : `按${people.replace(/，/g, '、')}${ran.birth && ran.birth !== (leadBirth(jia) ?? '') ? '（生日是这里填的）' : `（生日取自「我家」${jia.name && jia.name !== '我家' /* 第十轮 y3-N5：默认名不说「我家的我家」 */ ? `的「${jia.name}」` : ''}）`}算。`;
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
@@ -1134,7 +1137,7 @@ function ZuoxiangTool() {
                   {(['年', '月', '日'] as const).map((k) => (
                     <tr key={k} className={rowTag(rows[k])[1]}>
                       <th scope="row">{tidy(span[k])}</th>
-                      <td><em>{rowTag(rows[k])[0]}</em></td>
+                      <td><em>{rowTag(rows[k])[0].replace('差一些', lowTag)}</em></td>
                       <td>{tidy(cell(rows[k]))}</td>
                     </tr>
                   ))}
@@ -1365,6 +1368,7 @@ export function SetPick() {
  */
 /** D-0038 第 1、3 条：每天 1 次的，用过说明天再来；一共 1 次的，头一天（做七排期两天）随便改，之后才锁。saved：下面摆着最后那次的结果。 */
 export function trialNote(id: string, used: boolean, saved = false): string {
+  if (id === 'riqi' || id === 'shendan') return '每天免费，当天随便换日期。'; // 第十轮复测 p02-N3
   if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : '每天免费 1 次，算出结果才算用掉。';
   if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
   const left = toolLeft(id);

@@ -56,11 +56,13 @@ export const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
 if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => drafts.clear());
-export function useDraft<T>(id: string, initial: T, scope = '') {
+/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
+export function useDraft<T>(id: string, initial: T, scope = '', link?: Partial<T>) {
   const trial = useContext(TrialCtx);
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
-    return trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
+    const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
+    return link && !trial?.spent ? { ...base, ...link } : base;
   });
   const update = (v: T) => {
     if (!trial?.spent) drafts.set(id, { value: v, scope });
@@ -68,11 +70,17 @@ export function useDraft<T>(id: string, initial: T, scope = '') {
   };
   return [value, update] as const;
 }
-/** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。 */
-export function useReplay(run: () => void) {
+/** 今日页点过来带着的那一天（#/tuisuan/suyao?d=2026-12-28）；没有就是空。 */
+export const linkDay = () => {
+  const d = new URLSearchParams(location.hash.split('?')[1] ?? '').get('d') ?? '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1901-01-01' && d <= '2099-12-31' ? d : '';
+};
+/** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。linked：今日页带日子过来的，也直接出结果（第十轮复测 p01-N3、p08-N1、p22-N3）。 */
+export function useReplay(run: () => void, linked = false) {
   const saved = useSaved();
+  const spent = useContext(TrialCtx)?.spent;
   useEffect(() => {
-    if (saved !== undefined) run();
+    if (saved !== undefined || (linked && !spent)) run();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 

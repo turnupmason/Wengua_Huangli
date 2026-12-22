@@ -31,6 +31,8 @@ const TRIAL_KEY = 'huangli.toolTrial';
 export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
 /** 每天可免费用 1 次的：解梦、小六壬、神诞与斋日、眼跳耳鸣占、古书论日（D-0038 第 1 条）；其余每项一共 1 次。 */
 export const DAILY_TOOLS = new Set(['jiemeng', 'xiaoliuren', 'shendan', 'zhanyan', 'riqi']);
+/** 每天免费的里头，看日子的两样当天可以随便换日期（第十轮复测 p02-N3）；解梦、小六壬、眼跳一天 1 次。 */
+const REDO_TOOLS = new Set(['riqi', 'shendan']);
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -46,7 +48,7 @@ export const freeDays = (id: string) => (id === 'zuoqi' ? 2 : 1);
 export function toolLeft(id: string): number | null {
   const v = trialMap()[id];
   if (!v) return null;
-  if (DAILY_TOOLS.has(id)) return v === localDay() ? 0 : null;
+  if (DAILY_TOOLS.has(id)) return v === localDay() ? Number(REDO_TOOLS.has(id)) : null;
   if (typeof v !== 'string') return 0;
   return Math.max(0, freeDays(id) - Math.max(0, Math.round((Date.parse(localDay()) - Date.parse(v)) / 86400000)));
 }

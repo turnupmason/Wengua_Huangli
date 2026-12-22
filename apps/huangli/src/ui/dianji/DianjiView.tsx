@@ -753,15 +753,17 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       ) : cards(list)}
     </section>
   );
-  const [recent] = useState(() => recentTools().filter((id) => !TOOL_TOP.includes(id)).flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 3));
+  // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；列在上面的，「常用」里就不再摆一遍
+  const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
+  const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id && !recent.includes(t)) ?? []);
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，每天能算一次；其余每项免费一次，当天随便改。' : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，天天能用；其余每项免费一次，当天随便改。' : ''}`)}</p>
       </header>
       {recent.length > 0 && group('recent', '刚用过', recent)}
-      {group('top', '常用', TOOL_TOP.map((id) => TOOLS.find((t) => t.id === id)!))}
+      {top.length > 0 && group('top', '常用', top)}
       {TOOL_GROUPS.map((g) => group(g.id, g.label, TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id))))}
     </div>
   );
