@@ -148,20 +148,30 @@ export function pickArgs(i: PickInput) {
  * 婚嫁没有新人生肖时 couple 为空（选日子页这时也没有结论）。
  */
 export function pickDefaults(event: EventId, jia: Jia, today: string) {
+  return pickDefaultsFor(jia, today)(event);
+}
+
+/** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
+export function pickDefaultsFor(jia: Jia, today: string) {
   const saved = readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
   const engaged = engagedOf(jia);
-  const place = placeFrom(readPlace(), jia, event);
-  return pickArgs({
-    event,
-    jia,
-    today,
-    bride: engaged ? engaged.bride : saved?.bride || '',
-    groom: engaged ? engaged.groom : saved?.groom || '',
-    noWengGu: !!(saved?.noWengGu || (jia.engaged && jia.noWengGu)),
-    noFumu: !!(saved?.noFumu || (jia.engaged && jia.noFumu)),
-    placeShan: jia.places?.find((p) => p.name === place)?.shan,
-    whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
-    fen: readLocal<string>('huangli.fen') ?? '',
-    wangBirth: readLocal<string>('huangli.wang') ?? '',
-  });
+  const places = readPlace();
+  const fen = readLocal<string>('huangli.fen') ?? '';
+  const wangBirth = readLocal<string>('huangli.wang') ?? '';
+  return (event: EventId) => {
+    const place = placeFrom(places, jia, event);
+    return pickArgs({
+      event,
+      jia,
+      today,
+      bride: engaged ? engaged.bride : saved?.bride || '',
+      groom: engaged ? engaged.groom : saved?.groom || '',
+      noWengGu: !!(saved?.noWengGu || (jia.engaged && jia.noWengGu)),
+      noFumu: !!(saved?.noFumu || (jia.engaged && jia.noFumu)),
+      placeShan: jia.places?.find((p) => p.name === place)?.shan,
+      whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
+      fen,
+      wangBirth,
+    });
+  };
 }

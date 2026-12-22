@@ -77,6 +77,38 @@ const put = (req, res) => {
   return res;
 };
 
+// Cache Storage 由浏览器单独调度，打开库和查找文件都有可能一直不返回。
+// 命中仍然零网络，未命中不等定时器。只有查询卡住时才允许当前请求走网络。
+const waiting = Symbol('waiting');
+function within(read, ms, fallback) {
+  let timer;
+  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve(fallback), ms); });
+  return Promise.race([read, deadline]).finally(() => clearTimeout(timer));
+}
+
+async function cacheFirst(req, read, store) {
+  const cached = await within(read, 250, waiting);
+  if (cached !== waiting) return cached || fetch(req).then(store);
+
+  // 本地查询迟到也能先完成。只有缓存胜出才取消网络，不能中断已经交给页面的响应正文。
+  const ctrl = new AbortController();
+  const network = fetch(req, { signal: ctrl.signal });
+  const hit = read.then(value => value ? { cached: value } : network);
+  try {
+    const response = await Promise.race([network, hit]);
+    if (response.cached) {
+      ctrl.abort();
+      return response.cached;
+    }
+    if (!response.ok) return (await within(read, 2000)) || response;
+    return store(response);
+  } catch (error) {
+    const late = await within(read, 2000);
+    if (late) return late;
+    throw error;
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
@@ -84,7 +116,8 @@ self.addEventListener('fetch', (e) => {
   if (url.href.startsWith(self.registration.scope) && /\/assets\/[^/]+-[\w-]{8,}\.\w+$/.test(url.pathname)) {
     // ignoreVary：预存时的请求没带 Origin，页面里的 module 脚本带了；服务器回 Vary: Origin 时就对不上（第四轮 M-04 实测）
     // 第七轮 k16、w1：第一次打开时外壳还没接管、字体分片没存；断网刷新时上网失败，回空的 504（字体退回系统字），不能让 respondWith 抛异常或回 Response.error()（WebKit 都记成页面错误，正式站 176 条）
-    e.respondWith(caches.match(req, { ignoreVary: true }).catch(() => undefined).then((hit) => hit || fetch(req).then((res) => put(req, res))).catch(() => new Response('', { status: 504, statusText: 'offline' })));
+    const saved = caches.match(req, { ignoreVary: true }).catch(() => undefined);
+    e.respondWith(cacheFirst(req, saved, res => put(req, res)).catch(() => new Response('', { status: 504, statusText: 'offline' })));
     return;
   }
   // 只让应用入口回到同版本的外壳。不要缓存带登录参数的导航，也不要接管官网或其他产品的页面。
@@ -97,19 +130,19 @@ self.addEventListener('fetch', (e) => {
         req.cache === 'default' && req.referrer && req.referrer.startsWith(root.origin + '/') &&
         new URL(req.referrer).pathname === pickIntent.path) {
       pickIntent = undefined;
-      e.respondWith(saved.then(hit => hit || fetch(req)));
+      e.respondWith(cacheFirst(req, saved, res => res));
       return;
     }
     // 收到 200 后正文仍可能卡住或中断。仅在已有缓存时检查小型入口 HTML 是否读完，
     // 保留原响应（含策略和最终 URL），不缓存本次导航、登录参数或 API。
     const ctrl = new AbortController();
     const online = fetch(req, { signal: ctrl.signal }).then(async res => {
-      if (res.status >= 500) return (await saved) || res;
-      if (res.status === 200 && res.headers.get('content-type')?.includes('text/html') && await saved) {
+      if (res.status >= 500) return (await within(saved, 2000)) || res;
+      if (res.status === 200 && res.headers.get('content-type')?.includes('text/html') && await within(saved, 150)) {
         await res.clone().arrayBuffer();
       }
       return res;
-    }).catch(async () => (await saved) || Response.error());
+    }).catch(async () => (await within(saved, 2000)) || Response.error());
     // 没有已存外壳时让首次请求继续。已有外壳才结束卡住的下载。
     // 普通回访有同版本外壳时，慢连接不必阻塞首屏。登录回调和强制刷新仍优先等网络。
     const delay = url.search || req.cache === 'reload' || req.cache === 'no-cache' ? 1500 : 250;

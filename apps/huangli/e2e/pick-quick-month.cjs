@@ -54,6 +54,17 @@ async function test(b, width, fan) {
     await grid.locator('.boot-prev').click();
     assert.doesNotMatch(p.url(), /[?&]d=/);
     assert.equal(await field.inputValue(), '');
+    // 翻到起止月份后，回车应能选日，不能直接把人带回刚才的月份。
+    await field.fill('1901-03-25');
+    await grid.locator('.boot-prev').press('Enter');
+    assert.equal(await focusedDay(), '1901-02-19');
+    await p.keyboard.press('Enter');
+    assert.match(p.url(), /d=1901-02-19/);
+    await field.fill('2099-11-15');
+    await grid.locator('.boot-next').press('Enter');
+    assert.equal(await focusedDay(), '2099-12-01');
+    await p.keyboard.press('Enter');
+    assert.match(p.url(), /d=2099-12-01/);
     await field.fill('1901-02-19');
     assert(await grid.locator('.boot-prev').isDisabled());
     assert(await grid.locator('[data-day="1901-02-18"]').isDisabled());
