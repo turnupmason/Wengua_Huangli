@@ -596,3 +596,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 /* 280 宽的折叠屏配超大字：月历顶那一行和预告里的日子放不下就换行，不横向出界 */
 @media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app .alm-teaser :is(.alm-teaser-best, .alm-teaser-day, .dj-inline) { white-space: normal; } }
+/* p16-N5：「我家」展开后标题行右边空出一格，「开通会员」被排上去，叠在「更换事项」上；展开时它自己占一行 */
+.app .alm-pick.is-folded:has(> .alm-jia[open]) > .pick-benefits:not([open]) + .pick-join { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
