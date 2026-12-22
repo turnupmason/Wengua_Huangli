@@ -569,7 +569,7 @@ export const fixedSay = (ev: string, tier: string) => {
 /** 「另有 N 条小提醒」只在文字里说（点得开链接），图上不印（第十轮 p11-N1）。 */
 export const noMore = (heed: string) => heed.replace(/(?:^|；)另有 \d+ 条(?:小提醒|旧俗讲究)[^；]*$/, '');
 /** D-0037 Q5：天嗣（「这天的天干克新娘出生年的天干，老书说对求子不太顺」）不进分享——发给父母、长辈的不说生孩子的事；页面详情照说。 */
-const TIANSI = /天嗣/;
+const TIANSI = /天嗣|对求子不太顺/; // 白话那句也算（第十轮复测 z7-N3 改的说法）
 /** 拿掉天嗣之后的那份 → 原来那份（tierLine 照原来的步骤算升降）。 */
 const TIANSI_ORIG = new WeakMap<AlmanacJudgedData, AlmanacJudgedData>();
 export function noTianSi(j: AlmanacJudgedData): AlmanacJudgedData {

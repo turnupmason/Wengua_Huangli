@@ -90,8 +90,8 @@ export function approxLocal(price: string, region: string | null): string | null
   if (!m || !fx) return null;
   return `约合${fx.name} ${/[A-Za-z]/.test(fx.sign) ? '' : fx.sign}${Math.round(Number(m[1]) * fx.rate)}${m[2]}`; // 「HK$」「RM」这类带字母的符号不写，前面已说是港币、马币
 }
-// 第八轮二 share#9（x20-T5）：海外的卡按美元扣款，发卡行常另收一笔境外交易手续费，先说一句
-export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准；按美元扣款，发卡行可能另收境外交易手续费。`;
+// 第十轮复测 p04：手续费那句去掉（看到就关），按美元扣款照说
+export const APPROX_NOTE = `「约合」金额仅供参考，实际扣款金额以银行或卡组织为准；按美元扣款。`;
 /** 本机的地区（网页）：时区优先，再看浏览器语言。 */
 export function localRegion(): string | null {
   if (typeof navigator === 'undefined') return null;
@@ -123,5 +123,5 @@ export const priceText = (region: string | null) => {
  * 第九轮 U6（v5-T1）：写了「约合」本地价的，锁卡上也说发卡行可能另收手续费（开通卡另有 APPROX_NOTE 一行，锁卡原来没有）。 */
 export const priceLine = (region: string | null) => {
   const t = priceText(region);
-  return PRICE_LINE.replace(PRICE_SHORT, t === PRICE_SHORT ? t : `${t}，发卡行可能另收境外交易手续费`);
+  return PRICE_LINE.replace(PRICE_SHORT, t);
 };

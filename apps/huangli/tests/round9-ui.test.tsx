@@ -111,8 +111,8 @@ describe('U5：官网介绍页', () => {
 });
 
 describe('U6：价格卡', () => {
-  it('锁卡写了「约合」本地价的，也说发卡行可能另收手续费（v5-T1）；没有约合的不说', () => {
-    expect(priceLine('AU')).toMatch(/约合澳元.*发卡行可能另收境外交易手续费/);
+  it('锁卡写「约合」本地价；手续费那句去掉（第十轮复测 p04）', () => {
+    expect(priceLine('AU')).toMatch(/约合澳元.*按美元扣款/);
     expect(priceLine(null)).not.toContain('手续费');
   });
 });

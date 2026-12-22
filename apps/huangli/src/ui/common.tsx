@@ -275,6 +275,7 @@ const isNarrow = () => !!narrow?.matches;
 export const useNarrow = () => useSyncExternalStore(onWidth, isNarrow, () => false);
 const loadSearch = () => import('../domain/eventSearch');
 const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
+const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 export function EventPicker({ value, onPick, lead, radio, locked, search, marked, collapsed }: { collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
@@ -325,6 +326,7 @@ export function EventPicker({ value, onPick, lead, radio, locked, search, marked
             setQ('');
             requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
           }}>查看全部事项</button></p>}
+          {found.meet && <Suspense fallback={null}><MeetHours /></Suspense> /* 第十轮复测 p05-5 */}
           {[found.link, ...(found.more ?? [])].map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">

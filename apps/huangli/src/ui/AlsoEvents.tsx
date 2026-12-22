@@ -12,6 +12,9 @@ import { eventLabel, useRemote, WEEK } from './common';
 import { tidy } from './tidy';
 
 const MORE_MAX = 2;
+/** 常一起办的，先列出来点（第十轮复测 p03-N3：一百多项的下拉里难找）；按这个次序取前六件。 */
+const OFTEN: Partial<Record<EventId, EventId[]>> = { banjia: ['anchuang', 'anzao', 'yanke'], anchuang: ['banjia', 'anzao'], zhuangxiu: ['qiyue', 'anmen', 'anzao'], qiyue: ['banjia', 'zhuangxiu', 'kaiye'], kaiye: ['qiyue', 'yanke', 'jisi'], dinghun: ['yanke', 'titou'] };
+const COMMON: EventId[] = ['titou', 'chuxing', 'yanke', 'qiyue', 'anchuang', 'banjia', 'qifu'];
 type Day = Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>;
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
 const rank = (d: Day) => TIERS.indexOf(tierOf(d));
@@ -51,8 +54,9 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pic
       {open && !member && <p className="alm-why-note">{tidy(`会员可以在「${eventLabel(event)}」之外再加两件，列出这个月几件都合适的日子和每件的等级。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
       {open && member && <>
         {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}，去掉</button>)}
+        {ids.length < MORE_MAX && <p className="pick-also-often">{[...new Set([...(OFTEN[event] ?? []), ...COMMON])].filter(can).slice(0, 6).map((id) => <button key={id} type="button" onClick={() => setMore([...ids, id])}>{eventLabel(id)}</button>)}</p>}
         {ids.length < MORE_MAX && (
-          <label>{tidy(ids.length ? '还可以再加一件' : `和「${eventLabel(event)}」同一天办`)}
+          <label>{tidy(ids.length ? '还可以再加一件，别的事在这里找' : `和「${eventLabel(event)}」同一天办，别的事在这里找`)}
             <select value="" onChange={(e) => e.target.value && setMore([...ids, e.target.value as EventId])}>
               <option value="">选一件事</option>
               {EVENT_GROUPS.map((g) => ((l) => l.length > 0 && <optgroup key={g.label} label={g.label}>{l.map((id) => <option key={id} value={id}>{eventLabel(id)}</option>)}</optgroup>)(g.ids.filter(can)))}

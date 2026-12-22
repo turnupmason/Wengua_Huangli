@@ -25,7 +25,7 @@ describe('会员试用改成一次（D-0023）：App、官网同一句', () => {
     for (const s of [PRICE_LINE, priceLine('CN'), body]) expect(s).not.toMatch(/新账号|3 天免费|送 3 天|前 3 天/);
   });
   it('D-16：开通弹窗与锁卡用同一个价格半句', () => {
-    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}，发卡行可能另收境外交易手续费。${TRIAL_NOTE}`); // 第九轮 U6（v5-T1）：锁卡上写了「约合」的补手续费半句，价格半句仍同一个
+    expect(priceLine('CN')).toBe(`会员 ${priceText('CN')}。${TRIAL_NOTE}`); // 第十轮复测 p04：手续费那句去掉
     expect(priceText('CN')).toBe('29.99 美元 / 年（约合人民币 ¥201，折合每月约 2.50 美元），或 5.99 美元 / 月（约 ¥40），按美元扣款');
   });
   it('D-21：官网价格段写退款规则见使用条款', () => {

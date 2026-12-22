@@ -44,7 +44,7 @@ export function runLabel(zs: string[], extra = '') {
   const i0 = ZHI.indexOf(zs[0]);
   const i1 = ZHI.indexOf(zs[zs.length - 1]);
   const [a, b] = [NOON[zs[0]], NOON[zs[zs.length - 1]]];
-  return `${zs.join('')}时（${(2 * i0 + 23) % 24}–${2 * i1 + 1} 点，${a === b ? a : `${a}到${b}`}${extra}）`;
+  return `${zs.map((z) => `${z}时`).join('、')}（${(2 * i0 + 23) % 24}–${2 * i1 + 1} 点，${a === b ? a : `${a}到${b}`}${extra}）`;
 }
 const PLAIN: Record<string, string> = { 大吉: '很好', 吉: '好', 次吉: '还行', 平: '一般', 凶: '不宜，避开', 大凶: '别用' }; // 通读 C71：「很不宜」不是口语
 

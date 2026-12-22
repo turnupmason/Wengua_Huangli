@@ -760,7 +760,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
       {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
       <summary onClick={() => setFormMounted(true)}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
-        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && (multi || (jia.name !== '我家' && jia.name !== '我们家' && jia.name !== '我')) ? `·${jia.name}` : ''])}</b>
+        <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && jia.name !== '我家' && (multi || (jia.name !== '我们家' && jia.name !== '我')) /* 第十轮复测 y3-N7：不写「我家·我家」 */ ? `·${jia.name}` : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (
           <span className="alm-jia-must">有改动还没保存：点开保存或放弃</span>
         ) : adding ? (

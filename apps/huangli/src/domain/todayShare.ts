@@ -91,7 +91,7 @@ export function farPickSay(pick: { zhi: string }[], far: string[], short = false
   const rest0 = pick.map((h) => h.zhi).filter((z) => !far.includes(z));
   const rest = rest0.length ? rest0 : alt;
   const am = rest.length === 1 && rest[0] === '卯'; // 第九轮 S4（v14-B1）：白天都不宜出远门、只剩清早卯时
-  if (short) return rest.length ? `，出远门挑${am ? '清早' : ''}${rest.join('')}时` : share ? '，出远门另挑时辰' : '，出远门的时辰见下'; // 第八轮 D2（w10-T5）
+  if (short) return rest.length ? `，出远门挑${am ? '清早' : ''}${rest.map((z) => `${z}时`).join('、')}` : share ? '，出远门另挑时辰' : '，出远门的时辰见下'; // 第八轮 D2（w10-T5）
   return rest.length ? `（坐车、开车出远门的挑${am ? PERIOD.卯 : `${rest.join('、')}时`}）` : `（坐车、开车出远门的${share ? '这几个时辰都不合适，另挑' : '另看下面「出远门」一行'}）`;
 }
 /** 第八轮二 today#4（D2-1，k22）：白天（7–21 点）一个能推荐的都没有、只剩清早或夜里的，先说「白天没有合适的时辰」，不直接推凌晨 3–5 点。 */
@@ -142,7 +142,7 @@ export function todayHoursShort(hours?: ZiliaoHour[], noFar = false): string | u
   }
   const head = nightHead(pick);
   const lv = !head ? `，${level}` : ''; // 第九轮 iOS 终版：大吉也标，首屏「吉／次吉」不再时有时无
-  return `${head ?? '好时辰：'}${pick.map((h) => h.zhi).join('')}时（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
+  return `${head ?? '好时辰：'}${pick.map((h) => `${h.zhi}时`).join('、') /* 第十轮复测 p37-N1：不连写成「未戌时」 */}（${spans.map(([a, b]) => `${a}–${b}`).join('、')} 点${lv}）${noFar ? '' : farPickSay(pick, far, true, false, alt)}`;
 }
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */

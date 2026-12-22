@@ -36,7 +36,7 @@ export function taishenHeed(lunarLabel: string, ganzhi: string, what: string): s
   const d = taishenDayHit(ganzhi, w);
   if (!m && !d) return '';
   const at = w === 'anzao' ? '灶' : '床';
-  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}` : `这天胎神正在${at}`;
+  const head = m && d ? `这个月胎神在${at}，这天胎神也正在${at}` : m ? `这个月胎神在${at}、这天不在` /* 第十轮复测 z7-N1 */ : `这天胎神正在${at}`;
   if (what === 'banjia') return `${head}：搬家时床先不动，安床${m ? '可提前或延后' : '另挑一天'}`;
   // fix16 B3-12（y3）：这天就是本月最好的一天时，「另挑一天」和「最吉」自相矛盾——说清只是老说法提醒、等级不变，介意的再另挑
   // 1.28.0（D-0024 第 13 点）：安灶胎神在灶的月份同安床排后，同一句
