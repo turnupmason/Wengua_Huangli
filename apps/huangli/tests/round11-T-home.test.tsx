@@ -33,6 +33,19 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const page = (date: string, onDate = () => {}) => render(<TodayView date={date} onDate={onDate} onPick={() => {}} member />);
 
+describe('宜搬家那天晚上再看', () => {
+  it('2027-01-23 晚上 8 点：不再叫人搬家挑中午，写好时辰已过；上午看照旧给钟点', async () => {
+    vi.setSystemTime(new Date('2027-01-23T20:00:00'));
+    const r = page('2027-01-23');
+    await waitFor(() => expect(r.container.querySelector('.leaf-hours')?.textContent).toMatch(/搬家的好时辰已过/), { timeout: 15000 });
+    expect(r.container.querySelector('.today-hours')!.textContent).toMatch(/搬家今天的好时辰已过。/);
+    cleanup();
+    vi.setSystemTime(new Date('2027-01-23T08:00:00'));
+    const m = page('2027-01-23');
+    await waitFor(() => expect(m.container.querySelector('.leaf-hours')?.textContent).toMatch(/搬家挑\S+时/), { timeout: 15000 });
+  }, 40000);
+});
+
 describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
   const NAME: Record<string, string> = { 理发: '理发剃头', 洗澡: '洗头沐浴' };
   it('逐天 60 天：理发、洗澡判不宜的，补进忌栏；看病、考试日子改不了，不补、也不说不宜，书上已列的不重复', () => {

@@ -105,8 +105,10 @@ const nightHead = (pick: { zhi: string }[]) => (pick.some((h) => isDayHour(h.zhi
  * 第九轮回归（x17-B1、x6-R1）：今日页首屏好时辰一行与分享同一挑法——h 是今天此刻的钟点（不是今天不给）：已过的推荐不再写，按还没过的重挑；
  * 白天都不行时，跨交节那个时辰交节以后能用的一段说出来（jh），不说「白天没有合适的」。
  */
+/** 看的是今天、现在 h 点：这个时辰过了没有。这一天的子时是前一天 23–1 点，过了 1 点就算已过。 */
+export const hourGone = (zhi: string, h?: number) => h !== undefined && ZHI.indexOf(zhi) * 2 + 1 <= h;
 export function todayHoursAhead(hours: ZiliaoHour[], h?: number) {
-  const gone = (zhi: string) => h !== undefined && ZHI.indexOf(zhi) * 2 + 1 <= h; // 这一天的子时是前一天 23–1 点，过了 1 点就算已过
+  const gone = (zhi: string) => hourGone(zhi, h);
   const past = todayHoursPick(hours).pick.filter((x) => gone(x.zhi));
   const ahead = past.length ? hours.filter((x) => !gone(x.zhi)) : hours;
   const rest = todayHoursPick(ahead).pick;

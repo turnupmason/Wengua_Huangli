@@ -31,7 +31,7 @@ import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
+import { farPickSay, jieAfterSpan, todayHoursAhead, hourGone, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, leadBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
@@ -304,7 +304,7 @@ function FangMark({ to }: { to: string }) {
   return i < 0 ? null : <svg className="fang-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path className="is-n" d="M12 2v4" /><path className="is-to" d="M12 4.5l4 7h-2.6v7h-2.8v-7H8z" transform={`rotate(${i * 45} 12 12)`} /></svg>;
 }
 /** 会员：这天宜搬家（开业、结婚）的，按那件事推荐的钟点（和选日子点开那件事同一处算）。第十轮复测 v5-N6：「我家好时辰：辰时大吉」，搬家页不推荐辰时。 */
-function useBigHours(date: string, member: boolean, yiTier: ReturnType<typeof useYiTier>): { name: string; id: EventId; zhis?: string[] } | null {
+function useBigHours(date: string, member: boolean, yiTier: ReturnType<typeof useYiTier>, h?: number): { name: string; id: EventId; zhis?: string[]; gone?: boolean } | null {
   const [jia] = useJia();
   const id = (['banjia', 'kaiye'] as EventId[]).find((e) => /吉/.test(yiTier(labelOf(e))?.tier ?? ''));
   const a = id ? pickDefaults(id, jia, ymd(new Date())) : null;
@@ -315,10 +315,12 @@ function useBigHours(date: string, member: boolean, yiTier: ReturnType<typeof us
   if (!hs) return { name: short(id), id };
   const { ban, win } = hourPlan(id, r.data!.judged?.cautions, hs);
   const b = bestHours(hs, ban, win);
-  return { name: short(id), id, zhis: [...b.hours].map((h) => h.zhi).sort((x, y) => ZHI.indexOf(x) - ZHI.indexOf(y)) };
+  const all = [...b.hours].map((x) => x.zhi).sort((x, y) => ZHI.indexOf(x) - ZHI.indexOf(y));
+  const zhis = all.filter((z) => !hourGone(z, h)); // 晚上看今天，不再叫人挑中午的
+  return { name: short(id), id, zhis, gone: !zhis.length && !!all.length };
 }
 /** 首屏那一行后面半句。 */
-const bigSay = (big: ReturnType<typeof useBigHours>) => (!big ? '' : big.zhis?.length ? `；${big.name}挑${big.zhis.join('')}时` : big.zhis ? `；${big.name}没有合适的时辰` : `；${big.name}的钟点另看`);
+const bigSay = (big: ReturnType<typeof useBigHours>) => (!big ? '' : big.zhis?.length ? `；${big.name}挑${big.zhis.join('')}时` : big.gone ? `；${big.name}的好时辰已过` : big.zhis ? `；${big.name}没有合适的时辰` : `；${big.name}的钟点另看`);
 function TopHours({ z, date, clock, go, big }: { big: ReturnType<typeof useBigHours>; z: AlmanacZiliao; date: string; clock: ReturnType<typeof nowClock>; go: (d: string) => void }) {
   const [jia] = useJia();
   const { hours, off: off0 } = hoursFor(z.hours, jia);
@@ -592,7 +594,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => { if (asking) try { localStorage.setItem(ASK_DAY, today); } catch { /* 存不了：答完可能再问一句 */ } }, [asking, today]);
   const askBack = date === today && !asking && askDay !== today && <AskBack today={today} />;
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} member={member} />;
-  const big = useBigHours(date, member, yiTier);
+  const big = useBigHours(date, member, yiTier, date === clock.day ? clock.h : undefined);
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
   const [wideMq] = useState(() => typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : null);
   const [wide, setWide] = useState(wideMq?.matches ?? false);
@@ -851,7 +853,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big }: { goTop: (day: st
                 <dd>{tidy([showHours(bestNight), away(bestNight)])}</dd>
               </div>
             )}
-            {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis), '。']) : '这天没有合适的时辰。'}<a className="dj-inline" href={`#/pick?e=${big.id}&d=${date}`}>为什么<span className="go" aria-hidden="true"> ›</span></a></dd></div>}
+            {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis), '。']) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}<a className="dj-inline" href={`#/pick?e=${big.id}&d=${date}`}>为什么<span className="go" aria-hidden="true"> ›</span></a></dd></div>}
             {best.length ? null : okRow}
             {after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(after, 6)}</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
