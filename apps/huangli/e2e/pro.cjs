@@ -216,7 +216,7 @@ async function freePro(page, ctx) {
   await page.pdf({ path: `${out}/rike-master-long.pdf`, format: 'A4', printBackground: true });
   await page.emulateMedia({ media: 'screen' });
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   await page.waitForSelector('.pro-start');
   assert((await hash(page)) === '#/pro', '页面上的返回逐层回到委托列表');
   // 入宅日课
@@ -330,7 +330,7 @@ async function freePro(page, ctx) {
   assert((await page.locator('.pro-list li', { hasText: '某某商行（虚构）' }).count()) === 1, '删除后可撤销');
   // G-32：导出成文件、清空本机后再导入（换机）
   const nList = await page.locator('.pro-list li').count();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=导出全部委托')]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=/^导出全部/')]);
   const file = `${out}/weituo-export.json`;
   await dl.saveAs(file);
   await page.evaluate(() => localStorage.clear());
@@ -342,7 +342,7 @@ async function freePro(page, ctx) {
   assert((await page.locator('.pro-list li').count()) === 0 && (await page.locator('.pro-import li').count()) === nList, '导入前逐份预览，确认前不写入');
   await page.getByRole('button', { name: /确认导入/ }).click();
   await page.waitForSelector('.pro-list li');
-  assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份委托`), `导入后 ${nList} 份委托齐全`);
+  assert((await page.locator('.pro-list li').count()) === nList && (await page.textContent('.pro-io')).includes(`导入 ${nList} 份`), `导入后 ${nList} 份委托齐全`);
   await page.locator('.pro-io input[type=file]').setInputFiles(file);
   await page.waitForSelector('.pro-import');
   assert((await page.textContent('.pro-import')).includes(`重复 ${nList} 份`) && await page.getByRole('button', { name: /确认导入/ }).isDisabled(), '重复文件无需覆盖');
@@ -397,7 +397,7 @@ async function freePro(page, ctx) {
   await page.click('text=师傅核对单');
   assert(!(await page.locator('.print-sheet.ps-red').count()) && (await page.textContent('.print-sheet')).includes('师傅自定'), '核对单仍是横排，标「师傅自定」');
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 建房安葬（原造葬，第五轮裁决 38 改名）：竖造、安葬分开填坐山；坐山资料不出页码与复核记录；起始 1901-01 时说「已经过去」
   assert(!(await page.textContent('.pro-start')).includes('造葬日课'), '委托列表不再叫「造葬日课」');
   await newKe(page, 'text=新建：建房安葬日课');
@@ -413,7 +413,7 @@ async function freePro(page, ctx) {
   await page.locator('.pro-shanpanel').nth(1).waitFor(); // 两份坐山资料各自加载，等第二份到了再数
   assert((await page.locator('.pro-shanpanel').count()) === 2, '房子、坟两座山各一份坐山资料');
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '建房安葬委托页（含坐山资料）不出内部用语');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 第五轮裁决 38（G-47）：建房安葬客户单也能出竖排；有安葬是白事，白底不用红
   await newKe(page, 'text=新建：建房安葬日课');
   await page.check('label.pro-check:has-text("家用版") input');
@@ -434,7 +434,7 @@ async function freePro(page, ctx) {
   assert(!INTERNAL.test(await page.textContent('.print-sheet')) && (await noHScroll(page)) && (await sheetFits(page)), '白底竖排单不出内部用语，手机上不横向滚动、整张在屏内');
   await page.screenshot({ path: `${out}/pro-zang-white-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 开业开店日课（家用版）：签约→装修开工→拜神入伙→开张，后一件只列前一件之后的日子（裁决 37，G-07）
   await newKe(page, 'text=新建：开业开店日课');
   await page.check('label.pro-check:has-text("家用版") input');
@@ -460,7 +460,7 @@ async function freePro(page, ctx) {
   assert(!/等级：/.test(kdSheet), '家用版日课单不印等级');
   assert(!INTERNAL.test(kdSheet) && !kdSheet.includes('择日师'), '开店日课（家用版）不出内部用语、不印择日师');
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 第五轮裁决 38（G-19）：宝宝日课（家用版）：满月酒、剃胎头从满月起，百日在满月之后；家用版自定日期不写备注也能定稿（裁决 37，G-39）
   await newKe(page, 'text=新建：宝宝日课');
   // 第七轮 x7、x9、x1：六种日课新建都不默认勾家用版（照首页「新建后勾『家用版』」点下去不会反而取消），这里照首页说的勾上
@@ -499,7 +499,7 @@ async function freePro(page, ctx) {
   assert(!INTERNAL.test(bbSheet), '宝宝日课表不出内部用语');
   await page.screenshot({ path: `${out}/pro-baobao-print-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 第六轮 G-08、M-10：两日比较开着时改前一项（定前项、自定前项日期），不白屏；比较的日子不在候选里了就收起
   await newKe(page, 'text=新建：婚嫁日课');
   await field(page, '新娘（女方）生肖').selectOption('卯');
@@ -522,7 +522,7 @@ async function freePro(page, ctx) {
     await page.waitForTimeout(2500);
   }
   assert((await page.locator('body').innerText()).length > 500 && errors.length === 0, `比较开着时改前一项不白屏：${errors.join(' | ')}`);
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 第六轮回归（rG 新发现 1、A-05、A-26、G-01、G-42）：入宅家用版、以女主人为主（男主人 1992 属猴、女主人 1994 属狗），入宅自定 1/23（丙申冲猴）、安床自定 1/9
   const LEAK = /\$|undefined|NaN|\[object|[{}]/;
   await newKe(page, 'text=新建：入宅日课');
@@ -547,7 +547,7 @@ async function freePro(page, ctx) {
   assert(!k21.includes('由师傅定') && !LEAK.test(k21), '家用版核对单不说「由师傅定」、不露代码残留（G-01）');
   assert(!/只安床、不动工就不受影响（要装修/.test(k21), '核对单安床不带「要装修请另挑室内装修」（G-42；入宅一格照留）');
   await page.click('text=‹ 返回');
-  await page.click('text=‹ 全部委托');
+  await page.click('button.pro-back');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
   await newKe(page, 'text=新建：入宅日课');
   await field(page, '从哪个月起').fill('2099-12');

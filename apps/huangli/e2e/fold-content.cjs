@@ -141,7 +141,7 @@ const words = new Map(); // 套话 → 出现的页面
     const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click();
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     await page.locator('#pro-info').waitFor({ timeout: 20000 }).catch(() => {});
-    await field('馆号').fill('某某堂').catch(() => {}); await field('师傅署名').fill('某师傅').catch(() => {}); await field('客户称呼').fill('甲先生（虚构）').catch(() => {});
+    await field('馆号').fill('某某堂').catch(() => {}); await field('师傅署名').fill('某师傅').catch(() => {}); await field(/写给谁|客户称呼/).fill('甲先生（虚构）').catch(() => {});
     const cand = page.locator('.pro-cands li').first();
     if (await cand.waitFor({ timeout: 40000 }).then(() => true, () => false)) {
       const h = (await page.evaluate(() => location.hash)).replace('#', '');
