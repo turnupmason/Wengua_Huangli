@@ -72,7 +72,8 @@ async function check(browser, width, event = 'banjia') {
     const browser = await engine.launch();
     try {
       for (const width of [320, 375, 390, 844, 1280]) await check(browser, width);
-      for (const event of ['anzang', 'manyue']) await check(browser, 375, event);
+      for (const width of [280, 320, 375, 390, 844, 1280]) await check(browser, width, 'anzang');
+      await check(browser, 375, 'manyue');
     } finally { await browser.close(); }
   }
 })().catch(e => { console.error(e); process.exitCode = 1; });

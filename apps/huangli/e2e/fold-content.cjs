@@ -125,9 +125,9 @@ const words = new Map(); // 套话 → 出现的页面
     await page.goto(`${BASE}/#${t}`);
     const run = page.locator('form.pro-form button[type=submit]').first();
     if (!(await run.waitFor({ timeout: 20000 }).then(() => true, () => false))) continue;
-    for (const sel of await page.locator('form.pro-form select').all()) if ((await sel.inputValue()) === '' && (await sel.locator('option').count()) > 1) await sel.selectOption({ index: 1 }).catch(() => {});
-    for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]):not([inputmode=numeric])), form.pro-form textarea').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill('梦见大水').catch(() => {});
-    for (const inp of await page.locator('form.pro-form input[type=date]').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01').catch(() => {});
+    for (const sel of await page.locator('form.pro-form select:visible:enabled').all()) if ((await sel.inputValue()) === '' && (await sel.locator('option').count()) > 1) await sel.selectOption({ index: 1 }).catch(() => {});
+    for (const inp of await page.locator('form.pro-form :is(input[type=text], input:not([type]), textarea):visible:not([inputmode=numeric]):not([inputmode=decimal])').all()) if (!(await inp.isDisabled()) && !(await inp.inputValue())) await inp.fill('梦见大水').catch(() => {});
+    for (const inp of await page.locator('form.pro-form input[type=date]:visible:enabled').all()) if (!(await inp.inputValue())) await inp.fill('2015-05-01').catch(() => {});
     await run.click().catch(() => {});
     await page.waitForFunction(() => { const x = document.querySelector('.dj-result')?.innerText.trim(); return (x && !/^正在|^加载中/.test(x)) || !!document.querySelector('.dj-field-err')?.innerText.trim(); }, null, { timeout: 30000 }).catch(() => {});
     let bad; try { bad = await emptyFolds(page); } catch (e) { bad = [`（检查中断：${String(e).slice(0, 60)}）`]; }

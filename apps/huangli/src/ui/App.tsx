@@ -11,7 +11,7 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
-import { isNative } from '../services/native';
+import { hasNativeBridge } from '../services/platform';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
@@ -253,7 +253,7 @@ function Display() {
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
-          {!isNative() && <>
+          {!hasNativeBridge() && <>
             <p>深浅色</p>
             <span role="group" aria-label="深浅色" className="app-seg-row">
               {([['', '跟随系统'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (

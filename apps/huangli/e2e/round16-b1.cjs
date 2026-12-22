@@ -35,7 +35,7 @@ const seg = (t, a) => { const i = t.indexOf(a); return i < 0 ? '' : t.slice(i, t
 
 // [编号, 路径, 我家, 另存的本机键, 环境, 检查(全文, 复制文字) → 不对的说明]
 const S = [
-  ['B1-02a 满月酒冲妻子', '#/pick?e=manyue&m=2027-06&d=2027-06-18', one(J13), {}, {}, (t) => [!t.includes('妻子要到场，介意的可以另挑') && '最吉卡缺「妻子要到场」', /要到场的，?可以另挑|妻子不主事/.test(t) && '仍「要到场的可以另挑」或「妻子不主事」']],
+  ['B1-02a 满月酒冲妻子', '#/pick?e=manyue&m=2027-06&d=2027-06-18', one(J13), {}, {}, (t) => [!t.includes('孩子妈妈要到场，介意的可以另挑') && '最吉卡缺「孩子妈妈要到场」', /要到场的，?可以另挑|妻子不主事/.test(t) && '仍「要到场的可以另挑」或「妻子不主事」']],
   ['B1-02b 安葬冲媽媽', '#/pick?e=anzang&m=2026-12&d=2026-12-18', one(J20), { 'huangli.wang': '"1938-05-07"', 'huangli.fen': '"卯"' }, TW, (t) => [!t.includes('這天沖媽媽（屬猴），但不是最重的正沖，當天留意就行（喪事按過世的人看）') && '未区分普通冲与正冲或未说明按逝者看', /媽媽不主事，只作提醒，要去的可以另挑/.test(t) && '仍「要去的可以另挑」']],
   ['B1-02c 入职冲王丽', '#/pick?e=shangren&m=2026-12&d=2026-12-20', one(K18), {}, {}, (t) => [!t.includes('这天冲王丽（属狗）；她去办的点上面选人；下面是通用结论') && '未交代选人和通用结论', t.includes('王丽也要去的') && '仍「王丽也要去的」']],
   ['B1-02d 签约正冲宝宝', '#/pick?e=qiyue&m=2027-01&d=2027-01-21', one(JIE), {}, {}, (t) => [/宝宝不主事，只作提醒，要去的可以另挑/.test(t) && '仍叫宝宝「要去的可以另挑」']],
@@ -43,7 +43,7 @@ const S = [
   ['B1-04 装修冲又刑妈妈', '#/pick?e=zhuangxiu&m=2027-03&d=2027-03-06', one(S16, 1), {}, {}, (t) => [t.includes('和妈妈（属虎）相刑（只提醒）') && '冲妈妈的那天又说相刑']],
   ['B1-05 婚嫁六合又相破', '#/pick?e=jiaqu&m=2027-06&d=2027-06-16', one(AMY), {}, {}, (t) => [/不因这个六合升等|，按六合算，相/.test(t) && '旧句式仍在', count(t, '既六合又相破') > 1 && `「既六合又相破」说了 ${count(t, '既六合又相破')} 遍`]],
   ['B1-06a 推荐时辰相刑', '#/pick?e=qiyue&m=2026-12&d=2026-12-17', one(X18A), {}, {}, (t) => [!t.includes('有点不顺，古书叫相刑') && '缺「有点不顺」', /只是和你（属虎）相刑（只作提醒/.test(t) && '仍「只是和你相刑」']],
-  ['B1-06c 安床埋儿时', '#/pick?e=anchuang', one(X19), {}, {}, (t) => [t.includes('对以后的子女不利') && '仍「对以后的子女不利」', !t.includes('申时：按《剋择讲义》看晓晴的出生年不利') && '缺时辰、当事人或出处']],
+  ['B1-06c 安床埋儿时', '#/pick?e=anchuang', one(X19), {}, {}, (t) => [t.includes('对以后的子女不利') && '仍「对以后的子女不利」', !t.includes('避开申时（15–17 点，下午）：按《剋择讲义》看晓晴的出生年不利') && '缺时辰、当事人或出处']],
   ['B1-07 最吉卡正冲阿爸', '#/pick?e=banjia&m=2027-01&d=2027-01-23', one([S0, JJ], 1), {}, HK, (t) => [!/要留意：[^\n]*正沖阿爸/.test(t) && '最吉卡没提正冲阿爸']],
   ['B1-08 签约没选店铺', '#/pick?e=qiyue&m=2027-01', one(U5), {}, {}, (t) => [t.includes('合伙人老钱') && '仍按合伙人老钱提醒']],
   ['B1-10 婚嫁煞贡', '#/pick?e=jiaqu&m=2027-05&d=2027-05-24', one(AMY), {}, {}, (t) => [t.includes('升官') && '婚嫁仍说升官']],
@@ -51,7 +51,7 @@ const S = [
   ['B1-11 俗忌先后', '#/pick?e=jiaqu&m=2027-05&b=亥', one(X11A), {}, {}, (t) => [t.includes('5月24日、5月3日') && '日子没按先后']],
   ['B1-11 两个逢', '#/pick?e=jiaqu&m=2027-08', one(SUN), {}, {}, (t) => [/逢丙子年生的女方逢/.test(t) && '仍「逢…逢」']],
   ['B1-12 未来整月', '#/pick?e=jiaqu&m=2027-04&b=亥', one(X11A), {}, {}, (t) => [t.includes('本月剩下的日子') && '仍「本月剩下的」']],
-  ['B1-14 婚凶年只到立春', '#/pick?e=jiaqu&m=2027-02&b=酉', one(U2), {}, {}, (t) => [t.includes('这一年整体降一等') && '仍「这一年整体降一等」', !t.includes('年份按立春换年（约 2 月 4 日）') && '缺立春换年边界', !t.includes('逢婚凶年、太岁冲的日子照样能办，只在同样好的日子里排在后面') && '未说明同级排序']],
+  ['B1-14 婚凶年只到立春', '#/pick?e=jiaqu&m=2027-02&b=酉', one(U2), {}, {}, (t) => [t.includes('这一年整体降一等') && '仍「这一年整体降一等」', !t.replace(/\s/g, '').includes('年份按立春换年（约2月4日）') && '缺立春换年边界', !t.includes('逢婚凶年、太岁冲的日子照样能办，只在同样好的日子里排在后面') && '未说明同级排序']],
   ['B1-15 复制文字时辰一句', '#/pick?e=jiaqu&m=2027-01&d=2027-01-23', one(U3), {}, {}, (t, c) => [!c && '没取到复制文字', c && count(c, '时辰不要选') > 1 && `复制文字「时辰不要选」${count(c, '时辰不要选')} 遍`, c && /已有丑/.test(c) && '复制文字仍「已有丑」']],
   ['B1-16 最近那天写年份', '#/pick?e=jiaqu&m=2027-01', one(K4, 2), {}, {}, (t) => [/最近能办的一天是6月16日/.test(t) && '没写年份']],
   ['B1-17 宜栏逐项挂凶', '#/pick?e=jiaqu&m=2027-10&d=2027-10-17', one(W1), {}, {}, (t) => [count(t, '按这件事合看：') > 1 && `宜栏仍逐项挂 ${count(t, '按这件事合看：')} 个`]],
@@ -63,8 +63,8 @@ const S = [
 ];
 // 两页比对：[编号, 页 A, 页 B, 我家, 取哪一句]
 const PAIRS = [
-  ['B1-20 搬家页、安床页按新屋另算同一张名单', '#/pick?e=banjia&m=2027-01&d=2027-01-23', '#/pick?e=anchuang&m=2027-01&d=2027-01-23', one(K21), (t) => seg(t, '宜的几件已按「新屋」').replace(/挑过，.*$/, '')],
-  ['B1-22 学手艺、认亲结拜页通用句同一句', '#/pick?e=xueyi&m=2027-02&d=2027-02-06', '#/pick?e=jiebai&m=2027-02&d=2027-02-06', one(M5), (t) => seg(t, '通用说法：').replace(/。.*$/, '')],
+  ['B1-20 搬家页、安床页按新屋另算同一张名单', '#/pick?e=banjia&m=2027-01&d=2027-01-23', '#/pick?e=anchuang&m=2027-01&d=2027-01-23', one(K21), (t) => seg(t, '宜的几件已按王先生属马、王太太属猴和「新屋」').replace(/挑过，.*$/, '')],
+  ['B1-22 学手艺、认亲结拜页通用句同一句', '#/pick?e=xueyi&m=2027-02&d=2027-02-06', '#/pick?e=jiebai&m=2027-02&d=2027-02-06', one(M5), (t) => seg(t, '通用说法（不论办什么事，').replace(/^.*?看上面那句）：/, '').replace(/。.*$/, '')],
 ];
 
 let fail = 0;
@@ -87,6 +87,7 @@ const open = async (b, jia, ls, env) => {
 const load = async (p, url) => {
   await p.goto(`${MEM}/${url}`, { waitUntil: 'domcontentloaded' });
   if (url.includes('&d=')) await p.locator('.alm-verdict').first().waitFor({ state: 'attached' });
+  else await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
   await p.waitForTimeout(url.includes('&d=') ? 1000 : 6000);
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => (d.open = true)); [...document.querySelectorAll('button')].filter((x) => /^(展开全部|点开看全部|看全部)/.test(x.textContent || '')).forEach((x) => x.click()); });
   await p.waitForTimeout(500);
@@ -96,7 +97,11 @@ const load = async (p, url) => {
   const b = await webkit.launch();
   for (const [id, url, jia, ls, env, check] of S) {
     const { ctx, p, errs } = await open(b, jia, ls, env);
-    const t = await load(p, url);
+    let t = await load(p, url);
+    if (id.startsWith('B1-18')) {
+      await p.waitForFunction(() => document.body.innerText.includes('妨夫月'));
+      t = await p.evaluate(() => document.body.innerText);
+    }
     let c = '';
     if (/&d=/.test(url)) {
       const btn = p.locator('button:has-text("复制文字"), button:has-text("複製文字")').first();

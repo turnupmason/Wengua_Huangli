@@ -228,7 +228,10 @@ function revealHoliday(button: HTMLButtonElement | null) {
     const entry = entries[entries.length - 1];
     if (entry?.rootBounds) adjust(entry.rootBounds, entry.boundingClientRect);
   }, { root: bar });
+  const disclosure = bar.closest('details');
   const schedule = () => {
+    // 折叠时量不到宽度。部分浏览器展开时没有 ResizeObserver 回调，需主动定位已选地区。
+    if (disclosure && !disclosure.open) return;
     if (position) {
       position.disconnect();
       position.observe(button);
@@ -240,7 +243,8 @@ function revealHoliday(button: HTMLButtonElement | null) {
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
   observer?.observe(bar);
   observer?.observe(button);
-  schedule(); // 首次定位不依赖 ResizeObserver 一定发出通知。
+  disclosure?.addEventListener('toggle', schedule);
+  schedule();
   // 旋转屏幕时 WebKit 可能先按旧的滚动范围报告位置。等连续的 resize
   // 结束后再核对一次，不在首次打开时同步测量整个页面。
   const resized = () => {
@@ -251,6 +255,7 @@ function revealHoliday(button: HTMLButtonElement | null) {
   return () => {
     window.clearTimeout(timer);
     window.removeEventListener('resize', resized);
+    disclosure?.removeEventListener('toggle', schedule);
     observer?.disconnect();
     position?.disconnect();
   };

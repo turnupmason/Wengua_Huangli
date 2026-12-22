@@ -13,7 +13,7 @@ async function check(engine) {
       [390, 'zh-TW', 'tw', 'large'], [320, 'zh-CN', 'ca', 'large'], [320, 'zh-CN', 'ca', 'std-ca'],
     ]) {
       const page = await browser.newPage({ locale, isMobile: mode === 'large' || mode === 'std-ca', hasTouch: true, serviceWorkers: 'block',
-        viewport: { width, height: 800 }, timezoneId: 'Asia/Shanghai' });
+        viewport: { width, height: 800 }, timezoneId: region === 'tw' ? 'Asia/Taipei' : 'Asia/Shanghai' });
       await page.addInitScript(({ r, mode }) => {
         if (mode === 'large' || mode === 'std-ca') {
           localStorage.setItem('huangli.holiday', JSON.stringify(r));
@@ -39,13 +39,16 @@ async function check(engine) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       };
       await page.goto(base.href + (mode === 'large' || mode === 'std-ca' ? '#/pick?m=2027-01' : '#/pick'));
+      const heading = page.locator('.pick-hol > summary');
+      await heading.waitFor();
+      assert.equal(await page.evaluate(() => window.scrollY), 0);
+      await heading.click();
       await page.locator(active).waitFor();
       const selected = page.locator('.alm-grid .alm-cell[aria-pressed=true]');
       const initial = await selected.getAttribute('data-date');
       await page.evaluate(() => document.fonts.ready);
       const initialRegion = region === 'tw' ? 3 : 7;
       await visible(initialRegion);
-      assert.equal(await page.evaluate(() => window.scrollY), 0);
       await page.setViewportSize({ width: 900, height: 420 });
       await page.waitForFunction(() => document.documentElement.clientWidth === 900);
       await page.setViewportSize({ width, height: 800 });

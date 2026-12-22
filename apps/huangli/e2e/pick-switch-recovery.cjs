@@ -20,7 +20,7 @@ async function exercise(engine) {
     await p.locator('.today-hours').first().waitFor();
     await p.evaluate(() => {
       const observer = new MutationObserver(() => {
-        const input = document.querySelector('.alm-search input');
+        const input = document.querySelector('.alm-pick .alm-search input');
         if (input) { observer.disconnect(); input.focus(); }
       });
       observer.observe(document.body, { childList: true, subtree: true });
@@ -29,7 +29,7 @@ async function exercise(engine) {
     await p.locator('.alm-cell[aria-current="date"]').waitFor();
     await p.waitForFunction(() => document.querySelector('.alm-side')?.childElementCount > 0);
     await p.waitForTimeout(250);
-    assert(await p.evaluate(() => document.activeElement.matches('.alm-search input')));
+    assert(await p.evaluate(() => document.activeElement.matches('.alm-pick .alm-search input')));
     await p.close();
     console.log(engine.name(), '切页后保留刚获得焦点的搜索框');
     for (const hangs of [1, 2]) {
