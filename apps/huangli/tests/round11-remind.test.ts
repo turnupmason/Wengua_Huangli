@@ -17,11 +17,11 @@ describe('提醒怎么排（D-0038 第四节）', () => {
   it('每天一条，已过的时刻不排；定好的日子当天只有那一条', () => {
     const xs = notices({ daily: '08:00', picked: true }, '2026-12-22T09:00', src);
     expect(xs[0].at).toBe('2026-12-23T08:00');
-    expect(xs[0].body).toMatch(/离搬家还有 16 天。$/);
+    expect(xs[0].body).toMatch(/搬家还有 16 天。$/);
     const morning = xs.filter((x) => x.at.endsWith('T08:00'));
     expect(new Set(morning.map((x) => x.at)).size).toBe(morning.length);
     expect(xs.find((x) => x.at === '2027-01-08T08:00')!.title).toBe('今天搬家');
-    expect(xs.map((x) => x.title)).toEqual(expect.arrayContaining(['离搬家还有 7 天', '明天搬家']));
+    expect(xs.map((x) => x.title)).toEqual(expect.arrayContaining(['搬家还有 7 天', '明天搬家']));
   });
   it('冲主事的人那天照说，不再写宜什么', () => {
     const x = notices({ daily: '08:00' }, '2026-12-22T09:00', { ...src, clash: (d) => (d.d === '2026-12-24' ? '你' : '') }).find((v) => v.at.startsWith('2026-12-24'))!;

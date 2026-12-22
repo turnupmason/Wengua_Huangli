@@ -17,22 +17,22 @@ const css = (f: string) => readFileSync(`src/${f}`, 'utf8');
 describe('定下的日子：选日子、加到日历、日课单、做七同一份', () => {
   it('p37-N2：加到日历就记下；已另定了别的日子的不替人改', () => {
     expect(keepFromUrl('https://x/#/pick?e=banjia&m=2027-01&d=2027-01-14')).toMatch(/倒数/);
-    expect(readPicked()).toEqual({ banjia: '2027-01-14' });
+    expect(readPicked()).toEqual({ banjia: ['2027-01-14'] });
     expect(keepFromUrl('https://x/#/pick?e=banjia&m=2027-01&d=2027-01-14')).toBe('');
     expect(keepFromUrl('https://x/#/pick?e=banjia&m=2027-01&d=2027-01-23')).toMatch(/1月14日/);
-    expect(readPicked()).toEqual({ banjia: '2027-01-14' });
+    expect(readPicked()).toEqual({ banjia: ['2027-01-14'] });
     expect(keepFromUrl('https://x/#/today?d=2027-01-14')).toBe('');
   });
   it('y3-N9、z9-N9：整组换、近的在前、同名同日只列一次、能删；丧事不说「离…还有」', () => {
     setPicked('banjia', '2027-01-14');
     keepDates('pro:1', [{ name: '搬家入宅', date: '2027-01-14' }, { name: '安床', date: '2027-01-20' }]);
     keepDates('zuoqi', [{ name: '头七', date: '2026-12-28', sang: true }, { name: '二七', date: '2027-01-04', sang: true }]);
-    expect(comingDates('2026-12-22').map((x) => x.name)).toEqual(['头七', '二七', '搬家入宅', '安床']);
+    expect(comingDates('2026-12-22').map((x) => x.name)).toEqual(['头七', '二七', '搬家', '安床']);
     const say = (today: string) => { const r = render(<PickedDays today={today} onPick={() => {}} />); const t = r.container.textContent!; r.unmount(); return t; };
-    expect(say('2026-12-22')).toMatch(/^头七，还有 6 天.*离搬家入宅还有 23 天/);
+    expect(say('2026-12-22')).toMatch(/^头七还有 6 天.*搬家还有 23 天/);
     expect(say('2026-12-22')).not.toMatch(/离(头|二)七/);
     expect(say('2026-12-28')).toMatch(/^今天是头七/);
-    comingDates('2026-12-22').find((x) => x.name === '搬家入宅')!.drop();
+    comingDates('2026-12-22').find((x) => x.name === '搬家')!.drop();
     expect(readPicked()).toEqual({});
     expect(comingDates('2026-12-22').map((x) => x.name)).toEqual(['头七', '二七', '安床']);
     keepDates('zuoqi', []);

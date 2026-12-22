@@ -985,7 +985,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
  * 和选日子同一个判定（judgedOf，含交节封顶、我家、新人），不另写一份规则。免费（今日页本来免费）；只给等级，不给理由。
  * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
  */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; wg?: string; tzDiff?: { bj: ZongTier; hours: string } }[] }[] } {
+/** why：只问一件事一天时，连定这个等级的那一份也给，页面据此说一句原因（D-0039：坏消息的原因免费）。 */
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
@@ -993,7 +994,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}) };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) } } : {}) /* 几点办仍是会员的 */ };
       }),
     })),
   };
@@ -1002,7 +1003,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
 const OFTEN_MAX = 16;
 const OFTEN_DAYS = 8;
 const OFTEN_ONE_DAY_MAX = EVENT_LIST.length;
-/** POST /api/almanac/often { d, n?, items: [{ e, couple?, zhu? }] }：参数与会员接口同样校验（生年干支、坐山，生日不上传）。 */
+/** POST /api/almanac/often { d, n?, why?, items: [{ e, couple?, zhu? }] }：参数与会员接口同样校验（生年干支、坐山，生日不上传）。 */
 export function answerOften(body: unknown): Answer {
   if (!isObject(body) || !validDay(body.d) || !Array.isArray(body.items) || !body.items.length) return { status: 400, body: { error: 'bad-request' } };
   const n = body.n === undefined ? 1 : Number(body.n);
@@ -1017,7 +1018,7 @@ export function answerOften(body: unknown): Answer {
   }
   const tz = tzFnOf(body.tzn);
   if (tz === null) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: oftenOf(body.d, n, items, tz) };
+  return { status: 200, body: oftenOf(body.d, n, items, tz, body.why === true && n === 1 && items.length === 1) };
 }
 
 /** 会员部分：已核过会员资格之后。 */
