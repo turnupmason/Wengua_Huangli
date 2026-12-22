@@ -42,7 +42,7 @@ describe('定下的日子：选日子、加到日历、日课单、做七同一�
     const j = { kids: [{ name: '小宝', birth: '2026-12-10' }] };
     expect(kidDays(j, '2026-12-22')).toEqual([{ name: '小宝满月', date: '2027-01-08' }, { name: '小宝百日', date: '2027-03-19' }, { name: '小宝周岁', date: '2027-12-10' }]);
     expect(kidMarks('2024-02-29')[2][1]).toBe('2025-02-28');
-    const xs = notices({ picked: true, kid: true }, '2026-12-22T09:00', { days: [], picked: [{ name: '头七', date: '2026-12-28', sang: true, hash: '#/today' }], kids: kidDays(j, '2026-12-22'), births: [], gods: [] });
+    const xs = notices({ picked: true, kid: true }, '2026-12-22T09:00', { days: [], picked: [{ name: '头七', date: '2026-12-28', sang: true, hash: '#/today' }], kids: kidDays(j, '2026-12-22') });
     const sang = xs.filter((x) => /头七/.test(x.title));
     expect(sang.map((x) => x.at)).toEqual(['2026-12-27T20:00', '2026-12-28T08:00']);
     expect(sang.map((x) => x.title + x.body).join()).not.toMatch(/离头七|顺顺利利/);
