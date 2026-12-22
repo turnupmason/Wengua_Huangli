@@ -248,10 +248,45 @@ function eachTable(
   }
 }
 
+/**
+ * 第十轮 p26-2～4：读者眼里的工作记号——底本行号「（行 278）」、页码「（1740–1747）」、验算打勾「验：寅+4=午 ✓」、
+ * 「不录」「无图」「未扫」——不显示。只用于知识稿，逐行做；书名写法、算式和「日行 13 度」一类正文不动。
+ */
+const PAGE_REF = /^knowledge\/(?:[^/]+\/B0(?:1[1-4]|18|45|50|78|91)|zeri\/B00[78]-)/;
+const LINE_REF = /^knowledge\/[^/]+\/B0(?:10|31|45|51|52)/;
+export function dropWorkNotes(l: string, path: string): string {
+  if (LINE_REF.test(path)) {
+    if (/^>?\s*全文行\s*\d/.test(l) || /(?:疑|笔误)[：:]\s*行\s*\d/.test(l)) return ''; // 整行是校字记录
+    const own = /B05[12]/.test(path) ? '' : '(?<![日岁顺逆迟疾昼夜平东西南北每自约小月度，] ?)';
+    l = l.replace(new RegExp(String.raw`${own}(?:原文|全文|文件|旧稿|已入旧稿)?行\s*\d+(?:\s*[–\-—、，,]\s*(?:行\s*)?\d+)*(?!\d|\s*(?:[\d./]|度|宿|步|舍|又|日|里|分))`, 'g'), '');
+  }
+  if (PAGE_REF.test(path)) l = l.replace(/[（(]\s*\d{1,4}\s*[–\-—]\s*\d{1,4}(?:\s*[、，,]\s*\d{1,4}(?:\s*[–\-—]\s*\d{1,4})?)*\s*[）)](?!\s*字)/g, '');
+  if (/B051\/12a|B018-|B045-/.test(path)) l = l.replace(/(?<=[一-鿿」])[（(]\d{3,4}[）)]/g, (m) => (/1[67]\d\d/.test(m) ? m : ''));
+  if (/[✓✔]/.test(l))
+    l = l
+      .replace(/[（(][^（）()|]*[✓✔][^（）()|]*[）)]/g, '')
+      .replace(/(?:核算|复算|验)[：:][^。|]*[✓✔][^。|]*(?:。|(?=\||$))/g, '')
+      .replace(/\s*[✓✔]/g, '');
+  if (/不录|未录|未扫|无图/.test(l))
+    l = l
+      .replace(/([（(])([^（）()|]*)([）)])/g, (m, a: string, x: string, b: string) => {
+        if (!/不录|未录|未扫|无图/.test(x)) return m;
+        const y = x.split(/(?<=[；;。])|(?<=[，,])/).filter((c) => !/不录|未录|未扫|无图/.test(c)).join('').replace(/[；;，,]$/, '');
+        return y ? a + y + b : '';
+      })
+      .replace(/(?:〔提示〕|刘注)[^。；|]*不录[。；]?/g, '')
+      .replace(/，(?:(?:此处|均)不录|不录(?:细节|细目|原话|按语原文))(?=[。；])/g, '')
+      .replace(/，不录(?=[。；])/g, path.includes('/B051') ? '' : '$&') // 别的书里「不录」是原作者自己删的话，留着
+      .replace(/[^。；|：:]*未录(?=[。|]|\s*\|)/g, '');
+  if (path.includes('/B051')) l = l.replace(/，[^。，；|]*不录(?=。)/g, '').replace(/(^|。|> )[^。，；|>]*不录。/g, '$1'); // 素问只有整理者说「病候不录」
+  return l;
+}
+
 /** 整篇清理后再逐行清理文字：表格逐格、标题与列表保留记号；代码块整块判断；行号不变。path 在 knowledge/ 下的按知识稿从严。 */
 export function cleanDoc(src: string, titles: Record<string, string> = {}, path = ''): string {
   const strict = path.startsWith('knowledge/');
   const lines = cleanMarkdown(src, strict).split('\n');
+  if (strict) for (let i = 0; i < lines.length; i++) lines[i] = dropWorkNotes(lines[i], path);
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
   // 表头注「（…页）」的列：条目后的页码去掉（如《解梦大全》主题索引「论梦 18–24」）
   const loc = (h: string) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h));
