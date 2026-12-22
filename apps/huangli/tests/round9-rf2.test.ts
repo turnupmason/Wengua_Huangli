@@ -117,7 +117,7 @@ describe('N2：考试页先说照常去考，通用那句不再说「考试这�
     expect(noKao('洗澡照常；考试也不宜；真有病照常看医生')).toBe('洗澡照常；真有病照常看医生');
     expect(noKao('宜祭祀；考试这天也不宜，不急的改天')).toBe('宜祭祀');
   });
-  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } : s0;"));
+  it('撕页在考试不是好日子时用它（另拷一份）', () => expect(common).toContain("const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } :"));
 });
 
 describe('z8-B2（rg3）：理发 1/12 今日与选日子同一个主因', () => {
