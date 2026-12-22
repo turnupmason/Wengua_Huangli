@@ -18,7 +18,7 @@ p { position: absolute; left: 76px; top: 492px; font-size: 27px; color: #cfcabb;
 .ev { position: absolute; right: 76px; top: 75px; width: 400px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ev b { font: 400 36px S; text-align: center; padding: 13px 0; background: #fffdf7; color: #1d2c28; border-radius: 10px; }
 </style><div class="b"><svg viewBox="20 18 60 66"><rect x="20" y="18" width="7" height="66"/><rect x="20" y="18" width="13" height="7"/><rect x="39" y="18" width="41" height="7"/><rect x="73" y="18" width="7" height="66"/><rect x="35" y="38" width="12" height="6"/><rect x="53" y="38" width="12" height="6"/><rect x="35" y="51" width="30" height="6"/><rect x="35" y="64" width="30" height="6"/></svg>问卦•黄历</div>
-<h1>按要办的事，<br>挑个好日子。</h1><p>没有广告 · 不用登录 · 每一天都说清为什么</p>
+<h1>按要办的事，<br>挑个好日子。</h1><p>没有广告 · 不用登录 · 每月最好的一天免费看</p>
 <div class="ev">${['结婚', '搬家', '开业', '签约', '出行', '提车', '装修', '理发', '面试', '领证'].map((x) => `<b>${x}</b>`).join('')}</div>`;
 (async () => {
   const b = await chromium.launch();

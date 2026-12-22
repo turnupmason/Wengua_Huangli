@@ -122,6 +122,14 @@ const TRIAL_NOTE = '符合条件的账号可先免费试用 7 天，每个账号
 
 **15. 通信地址（r34-4，要创始人定）。** 仓库里没有核过的地址、电话，按 D-0038 第 11 条不写。创始人给了原文，就加在 `WebWelcome.tsx` 733 行「注册地」下面：`<div><dt>通信地址</dt><dd>（原文）</dd></div>`。
 
+**16. 登录、取消订阅的路径（App 右上角「登录」换成「我的」）。** 账号现在在「我的」第一行，点进去才是「我的账号」。`site/public/` 里跟着改：
+
+- `support.html` 218 行：「网页上买的，在「我的账号」里点」→「网页上买的，在右上角「我的」›「我的账号」里点」
+- `support.html` 227 行：「网页订阅黄历，打开「我的账号」。」→「网页订阅黄历，点右上角「我的」，再点最上面的账号。」
+- `terms.html` 229 行：「问卦•黄历在「我的账号」里」→「问卦•黄历在右上角「我的」›「我的账号」里」
+- `privacy.html` 264 行：「在黄历的「我的账号」里点「删除账号」」→「在黄历右上角「我的」›「我的账号」里点「删除账号」」；英文 340 行 `in the Almanac’s “我的账号” (My account)` → `in the Almanac under “我的” (Me) › “我的账号” (My account)`。[R11-yinsi-zhengce.md](R11-yinsi-zhengce.md) 里同一段的新稿也照这样改。
+- 英文：`support.html` 248 行 `go to <b>My account</b> in Almanac`、262 行 `in My account`，`terms.html` 315 行 `under My account in the Almanac`，前面都补上 `“我的” (Me) ›`。
+
 ## 改完看哪里
 
 1. 首页 402 宽、1440 宽，浅色、深色各看一遍，点一次月亮，手机图要跟着换。
