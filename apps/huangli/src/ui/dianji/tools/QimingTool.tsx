@@ -430,6 +430,7 @@ export default function QimingTool() {
     ].filter(Boolean) as string[];
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
+    const allJi = !!w && [w.ren, w.di, w.zong].every((n) => grade(n) === '吉');
     const nw = ran.noWant;
     const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const head = hasMing
@@ -443,14 +444,17 @@ export default function QimingTool() {
         <Answer
           tone={!w ? 'ping' : bad || sancaiBad ? 'ping' : 'ji'}
           head={head}
-          say={tidy(bad || sancaiBad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。${bad ? `笔画上有 ${bad} 个数老书说不吉` : `三个笔画数都不凶，只有三才（这三个数的五行搭配）书里算${sc!.grade}`}。家里老人常看这个，所以列出来，信不信由你。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
+          say={tidy(sancaiBad && !bad
+            // 第十一轮 r23-5：两样合起来先说，不只报「都是吉数」；怎么取舍照两本起名书（下面「三才」一节）
+            ? `笔画数${allJi ? '都吉' : '不凶'}，三才（这三个数的五行搭配）配得不好，书里算${sc!.grade}。有两本起名书说三才不如笔画数要紧，不必为它改名。名字主要看意思、读音和字形。`
+            : bad ? `名字好不好，主要看意思、读音和字形，不必为笔画改名。笔画上有 ${bad} 个数老书说不吉${sancaiBad ? '，三才也不好' : ''}。家里老人常看这个，所以列出来，信不信由你。` : '笔画算法只作参考，名字好不好，主要看意思、读音和字形。')}
           rows={[
             // 第十轮 p23-11：最想看的是字义，放第一行
             ...(mingIdx.some((i) => data.ziyi[ents[i]?.z ?? chars[i]]) ? [['字义', <>{mingIdx.filter((i) => data.ziyi[ents[i]?.z ?? chars[i]]).map((i) => <span key={i} style={{ display: 'block' }}>{tidy(`${chars[i]}：${data.ziyi[ents[i]?.z ?? chars[i]]}`)}</span>)}</>] as [ReactNode, ReactNode]] : []),
             ['读音', yinRow],
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
-            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : [w.ren, w.di, w.zong].every((n) => grade(n) === '吉') ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : sancaiBad ? `数${allJi ? '都吉' : '不凶'}，三才配得不好` : allJi ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
