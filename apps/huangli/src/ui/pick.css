@@ -643,16 +643,16 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { flex-basis: auto; margin: 0; }
 }
 /* 免费结论卡：标题一句，下面每行一天、整行能点，第一行字最大 */
-.app .pick-sum { padding: 10px 14px; }
+.app .pick-sum { display: flex; flex-direction: column; padding: 10px 14px; }
 .app .pick-sum > p { margin: 0; }
 .app .pick-sum-title { font: 600 var(--fs-md)/1.5 var(--sn); }
-.app .pick-sum-row { display: block; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .pick-sum-row { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .pick-sum-row > span { display: block; }
 .app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
 .app .alm-teaser .pick-sum-row .seal { margin-left: 4px; }
 .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 700 var(--fs-xl)/1.35 var(--hd); }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.45; }
-.app .pick-sum-wait { min-height: 64px; color: var(--mo-2); }
+.app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.55 var(--sn); }
 .app .pick-sum-foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0 12px; font-size: var(--fs-sm); }
 .app .pick-sum-foot > details[open] { flex-basis: 100%; }
 .app .pick-sum-foot p { margin: 0 0 8px; }

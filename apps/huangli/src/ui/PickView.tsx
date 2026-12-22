@@ -1494,11 +1494,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第十一轮 r07-6：可以考虑的是哪几天（看病全列）
   const daysList = teaserData && !snap && !needKid && ((l) => l.length > (!cardOn ? 1 : teaserData.top ? 0 : 4 /* 不到五天的，第二行小字已点名 */) && <span className="alm-teaser-sang"><span className="pick-sang"><b>{event === 'qiuyi' ? '能去的' : '能考虑的'}</b>{l.map((d) => <button key={d.date} type="button" className={isWkend(d.date) ? 'is-weekend' : ''} aria-label={`${md(d.date)}，${d.tier}`} onClick={() => showDay(d.date)}>{Number(d.date.slice(8))}日<small>周{WEEK[weekday(d.date)]}{event === 'qiuyi' && ` ${d.tier}`}</small></button>)}</span></span>)((event === 'qiuyi' || cardOn || !teaserData.top) && !teaserData.sang?.length ? teaserData.days ?? [] : []);
   // D-0038 第 2 条：免费说几部书怎么看的那一天（第一行那天），几部说宜、几部说忌照实写；逐部在这天的依据里
+  const seen = cardOn && !teaserData!.top && !yearGot && yearAsk ? 1 /* 另一格在等往后的 */ : 2;
+  const none = teaserData?.none ? `为什么：${teaserData.none}。` : '';
+  const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL))}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   const booksLine = ((d) => d && !snap && !needKid && ((rows) => <p className="alm-why-note pick-books-say">{tidy(`${md(d.date).replace(/（.*$/, '')}：${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}<button type="button" className="dj-inline" onClick={() => { showDay(d.date); toBooks(); }}>{tidy('每部书怎么说')}<span className="go" aria-hidden="true"> ›</span></button></p>)(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL)))([teaserData?.lead, teaserData?.best].find((d) => d?.books));
   const dayBooks = [teaserData?.lead, teaserData?.best].find((d) => d?.books && d.date === selected)?.books;
   const dayBtn = (d: string, say = `${nextYr(d)}${md(d)}`) => <button key={d} type="button" className="alm-teaser-day" onClick={() => showDay(d)}>{say}</button>;
   const offDay = offWo && !snap && teaserData?.best && !officeDay(teaserData.best.date) ? teaserData.office ?? teaserData.year?.office : undefined;
-  const none = teaserData?.none ? `为什么：${teaserData.none}。` : '';
   const noneIn = teaserData?.none && !snap && !needKid ? `（${teaserData.none}）` : '';
   // 没有好日子时的按钮去哪个月：最近的好日子那个月；就在这个月的（只剩「平」）给下个月（第十一轮 p13-N7、r15-10：原来会给「看本月」）
   const nextTo = ((d) => (d && d.slice(0, 7) !== month ? d.slice(0, 7) : shiftMonth(month, 1)))(teaserData?.year?.near?.date ?? teaserData?.year?.firstTop ?? teaserData?.year?.first ?? teaserData?.year?.next?.date);
@@ -1902,7 +1904,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!teaserData && teaserKey && !teaser.error && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
             {cardOn && (
-              <PickSum title={cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert)} good={teaserData!.top > 0} rows={cards.slice(0, 3).map(sumRow)} more={cards.slice(3).map(sumRow)} go={showDay} foot={teaserFoot}
+              <PickSum title={cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert)} good={teaserData!.top > 0} rows={cards.slice(0, seen).map(sumRow)} more={cards.slice(seen).map(sumRow)} go={showDay} say={cardSay} foot={teaserFoot}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}
                 next={!teaserData!.top && month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
                 {none && <p>{tidy(none)}</p>}

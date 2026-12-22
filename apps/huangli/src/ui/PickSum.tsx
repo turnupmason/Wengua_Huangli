@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { tidy } from './tidy';
 
 export interface SumRow { date: string; pre?: string; day: string; tier: string; say: string }
-/** 选日子免费结论卡（第十一轮）：标题一句，头三行整行能点，第一行字最大；为什么、几部书怎么说收进一行。 */
-export function PickSum({ title, good, rows, more, wait, go, next, foot, children }: { title: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; go: (d: string) => void; next?: ReactNode; foot: string; children: ReactNode }) {
+/** 选日子免费结论卡（第十一轮）：标题一句，头两行整行能点，第一行字最大；第三天起、为什么、几部书怎么说收进一行。恒两格一行，和等待时一样高，月历不跳（e2e/pick-stable.cjs）。 */
+export function PickSum({ title, good, rows, more, wait, say, go, next, foot, children }: { title: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; go: (d: string) => void; next?: ReactNode; foot: string; children: ReactNode }) {
   const row = (r: SumRow, first = false) => (
     <button key={r.date} type="button" className={`pick-sum-row${first ? ' is-first' : ''}`} onClick={() => go(r.date)}>
       <span>{r.pre}<b className="alm-nw">{r.day}</b> <em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span>
@@ -15,8 +15,9 @@ export function PickSum({ title, good, rows, more, wait, go, next, foot, childre
       <p className="pick-sum-title">{tidy(title)}</p>
       {wait && <p className="pick-sum-wait">{wait}</p>}
       {rows.map((r, i) => row(r, !i && !wait))}
+      {rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{tidy(say)}</p>}
       <div className="pick-sum-foot">
-        <details><summary>{tidy('为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{children}{more.map((r) => row(r))}</details>
+        <details><summary>{tidy(more.length ? `还有 ${more.length} 天可挑，为什么` : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
         {next}
       </div>
       <small>{tidy(foot)}</small>

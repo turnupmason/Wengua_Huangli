@@ -1,4 +1,4 @@
-// 选日子免费结论卡：最多三行能点的日子，第一行永远是等级最高里最早的一天。只排行，不碰判定；页面和测试同用。
+// 选日子免费结论卡：几行能点的日子，第一行永远是等级最高里最早的一天。只排行，不碰判定；页面和测试同用。
 import { ZANG_EV } from './calendarShare';
 import type { Teaser, TeaserDay } from '../services/api';
 
@@ -11,7 +11,7 @@ export interface CardOpts { month: string; today: string; /** 「搬」「走」
 const FLAT_SAY = '古书说法不一';
 const good = (d?: { tier: string } | null) => !!d && d.tier !== '平';
 
-/** 全部能列的，按要紧的先后；页面头三行放在外面，其余收进「为什么」里。 */
+/** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const now = o.month === o.today.slice(0, 7), mw = now ? '本月' : `${Number(o.month.slice(5))}月`, yr = t.year;
   const rows: CardRow[] = [];
@@ -27,13 +27,15 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const far = !!t.lead && !now; // 翻到后面的月份：更早的月份也许就有，不说「最近」
   // 后面月份最早的就是最好的那天，只说「最好的一天」
   if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后最近的好日子' : `${far ? `${mw}最早` : '最近'}的${[near, t.best, wk].some(sooner) ? `${lead?.tier}日子` : '好日子'}`);
+  // 年前年后、要上班日办的，比「这个月就要办」更要紧，跟在第一行后面
+  add(before, '年前最好的一天');
+  add(t.spring?.after, '年后最好的一天');
+  const first = rows[0]?.day ?? t.best;
+  if (o.office && first && !o.office(first.date)) add(t.office ?? yr?.office, '要上班日办的选这天');
   if (good(t.best)) add(t.best, `${mw}最好的一天`);
   else add(t.best, o.flatSay ?? FLAT_SAY, lead || !yr /* 往后的还没查到，先这么写，查到了不跳字 */ ? `${now ? '这个月' : mw}就要${o.verb ?? '办'}：` : '');
-  add(before, '年前最好的一天');
-  if (o.office && rows[0] && !o.office(rows[0].day.date)) add(t.office ?? yr?.office, '要上班日办的选这天');
-  add(t.spring?.after, '年后最好的一天');
   if (good(near) && near!.date !== lead?.date) add(near, o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`);
-  if (!o.office && !rows.slice(0, 3).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
+  if (!o.office && !rows.slice(0, 2).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
   if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');
   if (!rows.length) add(t.least, '这个月相对好一点的');
   return rows;
@@ -45,9 +47,9 @@ export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, n ? (n === 1 ? '就是明天' : `还有 ${n} 天`) : '就是今天'].join('，');
 }
 /** 标题一句：先说这个月有没有。 */
-export function cardTitle(t: Pick<Teaser, 'top' | 'flat'>, o: CardOpts, name: string, work = false): string {
+export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, work = false): string {
   const now = o.month === o.today.slice(0, 7), mid = now && o.today.slice(8) !== '01';
   const when = `${now ? '这个月' : `${o.month.slice(0, 4) === o.today.slice(0, 4) ? '' : `${o.month.slice(0, 4)}年`}${Number(o.month.slice(5))}月`}${work ? '的工作日里' : ''}`;
   // 月中打开只数今天以后的，说「往后」「还有」，免得和过去那几天的等级对不上
-  return t.top ? `${when}${mid ? '还' : ''}有 ${t.top} 天好日子${t.flat ? `，另有 ${t.flat} 天可以考虑` : ''}` : `${when}${mid ? '往后' : ''}没有${name}的好日子${t.flat ? `，有 ${t.flat} 天可以考虑` : ''}`;
+  return t.top ? `${when}${mid ? '还' : ''}有 ${t.top} 天好日子` : `${when}${mid ? '往后' : ''}没有${name}的好日子`;
 }
