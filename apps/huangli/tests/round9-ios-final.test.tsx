@@ -75,10 +75,11 @@ describe('说法', () => {
 
 describe('版面', () => {
   const css = src('src/redesign.css');
-  it('今日首屏：改我家跟在段末、宜忌只有一句时并排、默认四格提示靠左', () => {
+  it('今日首屏：改我家跟在段末、宜忌只有一句时并排、没人用的默认四格样式不留', () => {
     expect(css).toMatch(/\.leaf-chong-top button\.leaf-chong-edit \{ float: none;[^}]*display: inline;[^}]*line-height: 1;/);
     expect(css).toContain('.app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }');
-    expect(css).toContain("html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; }");
+    // 第十轮 F1（9796da82）今日页先结论后常看，is-default-set 已没有页面用；第十一轮删掉那几块死样式
+    expect(css).not.toContain('is-default-set');
   });
   it('推算各项、典籍标题 600（落在首屏字库），不再 700 挑到 900 那份', () => {
     const css = src('src/dianji.css');

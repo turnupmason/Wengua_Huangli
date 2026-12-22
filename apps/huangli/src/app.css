@@ -729,7 +729,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app .leaf-foot-why > summary:focus-visible { outline-offset: -4px; }
 .leaf-chong-top .leaf-taisui { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .leaf-chong-top button.leaf-chong-edit { min-height: 32px; margin: -6px 0 -6px 6px; font-weight: 400; font-size: var(--fs-sm); }
-.app .leaf-chong-top button.leaf-chong-line { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
 @media (max-width: 680px) {
   .today-page .leaf-gz { margin-top: 0; font-size: var(--fs-md); }
   .today-page .leaf-tags { margin-top: 4px; }
@@ -913,8 +912,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 @container (max-width: 327px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump:has(.today-back) { grid-column: 1 / -1; justify-content: center; } }
 /* 冲不冲那一段里夹在句中的链接（「认亲结拜」等）：原来按 44 高的按钮排，把所在那一行撑高、链接后空出一截
    （ios17 couple 2/6「通用宜里的认亲结拜 对我家…」）；改成和字同高的行内链接，点按区用 ::after 往外扩，各档字号都一样 */
-body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line) { position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font: inherit; line-height: inherit; }
-body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)::after { content: ''; position: absolute; inset: -8px -4px; }
+body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more) { position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font: inherit; line-height: inherit; }
+body .app .today-page .leaf-chong-top:not(.is-fill) button:not(.leaf-chong-edit, .leaf-chong-more)::after { content: ''; position: absolute; inset: -8px -4px; }
 /* 「填生日」是独立按钮，保留完整点按区，不让扩展的伪元素盖住下一行的好时辰。 */
 body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margin: 0; padding: 0; font: inherit; }
 /* ---------- 第九轮 修7 U6：界面细节 ---------- */

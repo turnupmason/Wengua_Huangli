@@ -471,7 +471,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 600; /* 五个分页标题同一粗细、同一字号（走查 2026-12-22） */ letter-spacing: 0.04em; }
 /* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来。日期、时刻用的是弹出的选择器、不弹键盘，选完焦点还留在框里——不算，否则底栏一直不回来 */
-.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
+.app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar) { visibility: hidden; transition-delay: 0s; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
 .app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
 @media (hover: hover) { .app .pro-problems button:hover { text-decoration-color: currentColor; } }
@@ -881,10 +881,10 @@ html.preview-open { overflow: hidden; }
 .app .alm-picked { flex-wrap: wrap; }
 .app .pick-brief > details > summary { padding-block: 10px; } /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
-.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
-.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) { padding-block: 0; }
+.app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) + .leaf-hours { margin-top: 0; }
 /* 第九轮收尾（today-fold J-18）：大字号下「还有太岁、胎神的提醒 ›」点按区下沿出 2px，靠和好时辰之间的空隙避开；冲煞里另有链接时上一条把空隙清零，叠 1–2px，这里留回 2px */
-html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)):has(.leaf-chong-more, .leaf-chong-edit) + .leaf-hours { margin-top: 2px; }
+html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)):has(.leaf-chong-more, .leaf-chong-edit) + .leaf-hours { margin-top: 2px; }
 
 /* 2026-12-14：常看「编辑」面板底部的「完成」跟着屏幕走（面板很长，往下翻时顶上那颗看不见）；手机上停在底部标签栏上方 */
 .app .today-hero:has(> .today-often-pick) { overflow: clip; } /* hidden 会让 sticky 失效；clip 一样裁边但不成滚动容器 */
@@ -977,17 +977,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app #pro-ask-mode p { flex-basis: 100%; margin-bottom: 0; }
 .app #pro-ask-mode button { margin-right: 0; }
 
-/* 默认四项在取到等级前后各占同一格。短提示和编辑、全部共用下一行，长提示仍可换行。 */
-@media screen and (min-width: 390px) and (max-width: 520px) {
-  html[data-fs='0'] .app .today-hero.is-default-set .is-often {
-    flex: 1 1 calc(25% - 9px); min-width: 0; padding-inline: 2px; white-space: normal;
-  }
-  html[data-fs='0'] .app .today-hero.is-default-set .is-often:first-child { flex-basis: calc(25% + 6px); }
-  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { flex: 0 0 60px; }
-  html[data-fs='0'] .app .today-hero.is-default-set .more { order: 2; margin-left: auto; }
-  html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { flex: 1 1 12em; text-align: center; line-height: 1.35 !important; text-wrap: balance; }
-  html[data-fs='0'] .app .today-hero.is-default-set .today-often-pick { order: 3; }
-}
 /* 凌晨打开时，日期提示不要紧贴换日按钮或把最后几个字挤到下一行。 */
 @media screen and (max-width: 680px) {
   .app .today-page .today-night { margin: -4px 0 0; line-height: 1.45; text-wrap: balance; }
@@ -1004,11 +993,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
   .app .today-page .leaf-chong-top .leaf-taisui { margin-left: 0; }
   .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) > .is-ji { border-top: 0; border-left: 1px solid var(--rule); }
-}
-@media screen and (min-width: 390px) and (max-width: 520px) {
-  html[data-fs='0'] .app .today-hero.is-default-set.is-stack .is-often > b { display: table; margin: 2px auto 0; }
-  /* 默认四格时提示不再居中排（第二行像缩进一格），靠左 */
-  html[data-fs='0'] .app .today-hero.is-default-set > .today-often-tip { text-align: left; text-wrap: wrap; } /* 仍和「编辑」「全部」同一行（单独占一行首屏多一行），只改靠左、不再居中平衡 */
 }
 /* 第九轮 iOS 终版：交节、历书日期这几行和上一段「日常上香……」之间留段距 */
 .app .leaf-yiji > :is(.leaf-xiang, .leaf-jj) + .leaf-jj { padding-top: 6px; }
@@ -1184,11 +1168,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 @media (min-width: 681px) { .app .alm-pick > .alm-couple { width: fit-content; max-width: 100%; } }
 /* 今日日期行「看周六 ›」「今天」两颗按钮一灰框一墨框：同一种次按钮 */
 .app .today-nav .today-back { border-color: var(--rule-2); }
-/* 设计复审 g1：手机上「编辑」虚线胶囊独占第二行左边、「全部 ›」在右边，中间一片空：「编辑」改成轻文字，和「全部 ›」并排靠右 */
-@media screen and (min-width: 390px) and (max-width: 520px) {
-  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { order: 2; flex: none; margin-left: auto; padding-inline: 8px; border: 0; background: none; color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; }
-  html[data-fs='0'] .app .today-hero.is-default-set .more { margin-left: 0; }
-}
 /* 设计复审 g2-A2：选日子详情里，撕页卡上已有「对「X」来说：等级，……」，下面结论卡再写「这一天对「X」：等级」是第二遍——
    标题只留给读屏（闽台通书另有忌的那一行照旧显示），卡片从说明那句开始 */
 .app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
@@ -1253,12 +1232,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 /* 复审 g1-15：「日期、时辰怎么算」并进资料卡，和上面几行同一种折叠行，不再是另一张描边卡 */
 .app .today-folds > .today-basis { padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; font: inherit; }
 .app .today-folds > .today-basis > ul { margin: 0; padding: 0 0 12px 18px; color: var(--mo-2); }
-/* 复审 g1-26：手机上第二行左边空着、整块没有标题——「今天常看」放到第二行左边，「编辑」「全部 ›」仍靠右 */
-@media screen and (min-width: 390px) and (max-width: 520px) {
-  html[data-fs='0'] .app .today-hero.is-default-set > p:first-child { display: block; order: 2; margin: 0 auto 0 6px; color: var(--mo-2); font-size: var(--fs-sm); }
-  html[data-fs='0'] .app .today-hero.is-default-set > p:first-child span { display: inline; }
-  html[data-fs='0'] .app .today-hero.is-default-set .today-often-edit { margin-left: 0; }
-}
 /* 复审 g2-11：全年卡和别的折叠行一样，箭头在行尾，不在副标题里写「点开看 ›」 */
 .app .alm-year > summary { position: relative; padding-right: 32px; }
 .app .alm-year > summary::after { content: '›'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }

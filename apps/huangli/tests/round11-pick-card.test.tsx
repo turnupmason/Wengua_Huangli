@@ -44,7 +44,7 @@ describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s'
   it('按月页「最好的一天」在卡上就写「最好的一天」，同一天', () => {
     if (!t.top) return;
     const best = teaserOf(m, e, undefined, TODAY, undefined, undefined, false, TODAY, undefined, 'month').best!;
-    expect(rows.slice(0, 2).find((r) => r.tags.some((x) => /^(本月|\d+月)最好的一天$/.test(x)) || r.day.date === best.date)?.day.date).toBe(best.date);
+    expect((t.spring ? rows /* 春节那个月，前两行是年前、年后各一天 */ : rows.slice(0, 2)).find((r) => r.tags.some((x) => /^(本月|\d+月)最好的一天$/.test(x)) || r.day.date === best.date)?.day.date).toBe(best.date);
   });
   it('没有重复的行，字里没有内部名', () => {
     expect(new Set(rows.map((r) => r.day.date)).size).toBe(rows.length);
@@ -84,7 +84,7 @@ const open = (route: { event: EventId; month: string; date: string | null }, mem
 it('搬家 2026-12：标题先说结论，第一行是一月的上吉，第二行这个月就要搬；整行能点', async () => {
   const { container: c, go } = open({ event: 'banjia', month: '2026-12', date: null });
   await waitFor(() => expect(c.querySelectorAll('.pick-sum-row').length).toBeGreaterThan(1), { timeout: 30000 });
-  expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子，有 1 天可以考虑');
+  expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子');
   const [a, b] = c.querySelectorAll('.pick-sum-row');
   expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，但只有 11–13 点能用，还有 31 天');
   expect(b.textContent).toContain('这个月就要搬：12月24日（周四） 平古书说法不一');

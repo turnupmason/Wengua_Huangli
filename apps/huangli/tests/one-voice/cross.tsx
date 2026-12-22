@@ -390,7 +390,9 @@ export const CROSS: Cross[] = [
         const p = zeri(byEvent ? slug : `${slug}/${m}`);
         const card = [...p.el.querySelectorAll('section.card')].find((x) => !byEvent || x.querySelector('h2')?.textContent?.startsWith(`${m.slice(0, 4)}年${Number(m.slice(5))}月`));
         const a = await monthPage(m, ev, '没填', false);
-        const [w, x] = [say(head(card?.textContent ?? '')), say(head(a.el.querySelector('.alm-teaser')?.textContent ?? ''))];
+        // 结论卡（第十一轮）：头一行大字是日子和等级，「只有几点能用」在它下面的小字里
+        const row = a.el.querySelector('.pick-sum-row'), app = row ? `${row.querySelector('span')!.textContent}，${/但?(接亲)?只有[^能]+能用/.exec(row.querySelector('small')!.textContent!)?.[0] ?? ''}` : a.el.querySelector('.alm-teaser')?.textContent ?? '';
+        const [w, x] = [say(head(card?.textContent ?? '')), say(head(app))];
         if (w !== x) out.push({ at: `${m} ${slug === 'tiche' ? '提车' : nameOf(ev)}`, a: ['网页头一句', w], b: ['点进 App 头一句', x] });
       }
     }

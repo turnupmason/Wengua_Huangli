@@ -61,7 +61,8 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const good = [z.xz?.good[0] ? plainXz(z.xz.good[0], o.single, o.grave, o.owners) : '', ...p.good].find((x) => x && !/^排序参考/.test(x)) ?? '';
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
   const short = (x: string) => x.replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
-  return softMonth([good && `好在${short(good)}`, no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
+  // r31-1、r40-7：推荐的日子不先说坏处——没有别的好处可说的，先说几部书说可以
+  return softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
 }
 
 /** 一天只说一条最要紧的（几天比一比用）。 */

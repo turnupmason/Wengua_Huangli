@@ -13,6 +13,7 @@ import { qingSay } from '../src/domain/decisive';
 import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { lateSay } from '../src/domain/rank';
+import { rowCard } from '../src/domain/pickCard';
 import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
@@ -123,32 +124,33 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       const head = `<h2>${ym(m)}${i === 0 ? '<small>（今天起）</small>' : ''}</h2>`;
       const lines: string[] = [];
       if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
-      const off = officeFirst(ev, m, i === 0 ? today : null, r.best?.date);
+      const off = officeFirst(ev, m, i === 0 ? today : null, (r.lead ?? r.best)?.date);
       const offLine = off ? `<p${r.best ? ' class="best"' : ''}>要上班日办的，最${off.date.startsWith(m) ? '好' : '近'}的是：<span class="nw"><b class="d">${off.date.slice(0, 4) === m.slice(0, 4) ? '' : `${off.date.slice(0, 4)}年`}${md(off.date)}（${wk(off.date)}）</b>${seal(off.tier)}</span>${onlySay(off.late ?? '')}</p>` : '';
-      if (r.best) {
-        lines.push(offLine);
-        const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
-        const only = r.best.late ?? '';
-        const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
-        lines.push(`<p class="best">${off ? offHead(r.best.date) : ''}${sang ? '可优先考虑' : r.best.tier === '平' ? '可以考虑的一天' : '最好的一天'}：<span class="nw"><b class="d">${best}</b>${seal(r.best.tier)}</span>${onlySay(only)}${ties}</p>`);
-        lines.push(qing(r.best));
-        // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
-        if (r.best.before?.length) lines.push(`<p class="note">更早还有能用的日子，因为有讲究排在后面：${r.best.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}。</p>`);
-        if (r.best.wg?.length) lines.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
-        lines.push(springLine(r.spring));
-        if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span>${onlySay(oftenOf(r.weekend.date, 1, [{ e: ev }]).days[0]?.tiers[0]?.only)}</p>`);
-        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}${only ? `，${only}` : ''}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。${BOOKS_N}择日古书合看，免费看每月最好的一天。`;
-      } else {
-        lines.push(`<p>这个月没有宜${doing}的日子。</p>`);
-      }
-      // D-0038 第五节：没有好日子的月份，同一眼里给最近哪天好（和选日子「最近的好日子是」同一天）
-      let far: ReturnType<typeof nearestGood>;
+      // 和 App 结论卡同序：等级最高里最早的那天、没有好日子时往后最近的（D-0038 第五节），再上班日，再这个月最好的；考试还是先给上班日
+      const card = rowCard(ev), lead = r.lead && r.lead.date !== r.best?.date ? r.lead : undefined, best: string[] = [];
+      const leadLine = lead ? `<p class="best">${off ? offHead(lead.date) : ''}${Number(m.slice(5))}月最早的${lead.tier}日子：<span class="nw"><b class="d">${md(lead.date)}（${wk(lead.date)}）</b>${seal(lead.tier)}</span>${onlySay(lead.late ?? '')}</p>` : '';
+      let far: ReturnType<typeof nearestGood>, farLine = '';
       if (!sang && !r.top) {
         far = nearestGood(ev, i === 0 ? today : `${m}-01`, (x) => previews[months.indexOf(x)]);
         // 往后一年也没有上吉、次吉的，本月已有「平」就不必再给一个「平」
-        if (far && !(tierOf(far) === '平' && r.best)) lines.push(aheadLines(ev, m, far, `<p>往后最近的${far.word}：<span class="nw"><b class="d">${far.date.slice(0, 4) === m.slice(0, 4) ? '' : `${far.date.slice(0, 4)}年`}${md(far.date)}（${wk(far.date)}）</b>${seal(tierOf(far))}</span>${onlySay(lateSay(far, ev))}</p>${qingNote(ev, far)}`));
+        if (far && !(tierOf(far) === '平' && r.best)) farLine = aheadLines(ev, m, `<p>往后最近的${far.word}：<span class="nw"><b class="d">${far.date.slice(0, 4) === m.slice(0, 4) ? '' : `${far.date.slice(0, 4)}年`}${md(far.date)}（${wk(far.date)}）</b>${seal(tierOf(far))}</span>${onlySay(lateSay(far, ev))}</p>${qingNote(ev, far)}`);
       }
-      if (!r.best) lines.push(offLine); // 先说最近的好日子，再说最近的上班日（同选日子）
+      if (r.best) {
+        const at = `${md(r.best.date)}（${wk(r.best.date)}）`;
+        const only = r.best.late ?? '';
+        const ties = r.best.ties > 1 ? `<small>同样好的还有 ${r.best.ties - 1} 天</small>` : '';
+        best.push(`<p class="best">${off && (!card || (!lead && r.top)) ? offHead(r.best.date) : ''}${sang ? '可优先考虑' : r.best.tier === '平' ? '可以考虑的一天' : '最好的一天'}：<span class="nw"><b class="d">${at}</b>${seal(r.best.tier)}</span>${onlySay(only)}${ties}</p>`);
+        best.push(qing(r.best));
+        // 丧事按离今天近的排（App 同）；更早的几天也能用，但有俗忌或冲过世的人，写明为什么排后
+        if (r.best.before?.length) best.push(`<p class="note">更早还有能用的日子，因为有讲究排在后面：${r.best.before.map((b) => `<span class="nw">${md(b.date)}</span>，${esc(b.why)}`).join('；')}。</p>`);
+        if (r.best.wg?.length) best.push(`<p class="note">这一天逢${r.best.wg.join('、')}，出门回程的事另挑日子更稳妥。</p>`);
+        best.push(springLine(r.spring));
+        if (r.weekend) best.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span>${onlySay(oftenOf(r.weekend.date, 1, [{ e: ev }]).days[0]?.tiers[0]?.only)}</p>`);
+        if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}${only ? `，${only}` : ''}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。${BOOKS_N}择日古书合看，免费看每月最好的一天。`;
+      } else {
+        best.push(`<p>这个月没有宜${doing}的日子。</p>`);
+      }
+      lines.push(...(!card || !r.best ? [r.best ? offLine : '', ...best, farLine, r.best ? '' : offLine] : lead || !r.top ? [leadLine, farLine, offLine, ...best] : [...best, offLine]));
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
       if (sangHere.length && !(sangHere.length === 1 && sangHere[0] === r.best?.date)) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);

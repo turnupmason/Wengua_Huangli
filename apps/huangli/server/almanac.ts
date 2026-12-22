@@ -35,6 +35,7 @@ import { jiaMove, leafTags } from '../src/domain/plain';
 import { hourUse, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
 import { leastDay, noneWhy } from '../src/domain/noGood';
 import { rowCard } from '../src/domain/pickCard';
+import { ZANG_EV } from '../src/domain/calendarShare';
 import { lateSay, onlyHours } from '../src/domain/rank';
 import { XIAO } from '../src/domain/dayTip';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
@@ -1037,7 +1038,9 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const clean = (d: AlmanacJudgedData) => !!work || (!sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c)));
   const early = (ok: (d: AlmanacJudgedData) => boolean) => top.filter((d) => ok(d) && clean(d)).sort((x, y) => (x.date < y.date ? -1 : 1))[0];
   const lead = (scope === 'now' || scope === 'month') && rowCard(event) && tierOf(b) !== '平' ? early((d) => !compareTier(d, b, tj(d), tj(b)) && tb(d) === tb(b)) ?? b : undefined;
-  const soon = lead && scope === 'now' && !near.near ? early((d) => d.date < lead.date && tierOf(d) !== '平') : undefined;
+  // 修墓、立碑这类不赶时间的丧事也说最近的一天（今日页推的就是它）
+  const from1 = lead ?? (ZANG_EV.has(event) && !URGENT_SANG.has(event) && tierOf(b) !== '平' ? b : undefined);
+  const soon = from1 && scope === 'now' && !near.near ? early((d) => d.date < from1.date && tierOf(d) !== '平') : undefined;
   // 每部书怎么说，免费只给一天（D-0038 第 2 条）：有第一行就给第一行那天
   const open = lead ?? b;
   return {

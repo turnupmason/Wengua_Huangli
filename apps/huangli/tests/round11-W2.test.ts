@@ -1,4 +1,5 @@
 /** 第十一轮 W 组：官网按月、按事、应季页上列的每一天，等级和「只有几点能用」都和 App 同一个函数一致；最好的一天就是选日子免费预告那一天。 */
+import { rowCard } from '../src/domain/pickCard';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setImmediate as breathe } from 'node:timers/promises';
@@ -43,14 +44,15 @@ describe('官网列的日子和 App 一致', () => {
     for (const m of win) {
       const h = html(`${t.slug}/${m}`), list = said(h, m), t0 = free(t.ev, m);
       for (const s of list) expect(s, `${t.slug} ${m}`).toEqual(app(t.ev, s.date));
-      // 说法总检查：签约、提车这类先给上班日（同选日子头一句），原来那天排第二
-      const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, t0.best?.date);
-      if (off && t0.best) { expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true); expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date); }
-      if (t0.best) expect(list[off ? 1 : 0].date, `${t.slug} ${m} 最好`).toBe(t0.best.date);
-      // 出行：年前那天更近的，不再说「往后最近」（同选日子先说年前）
-      if (!t0.top && !(t.ev === 'chuxing' && list[0]?.date < '2027-02-06' && !h.includes('往后最近'))) {
+      // 第十一轮结论卡（协调人定）：头一行是等级最高里最早的那天（这个月没有的，是往后最近的），上班日紧跟着；考试没有结论卡，照旧先给上班日
+      const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year'), lead = t0.top ? p1.lead : p1.year?.lead, first = lead ?? t0.best;
+      const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, (t0.top ? first : t0.best)?.date);
+      if (off) expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true);
+      if (rowCard(t.ev)) { if (first) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(first.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);
+      if (t0.best) expect(list.map((x) => x.date), `${t.slug} ${m} 最好`).toContain(t0.best.date);
+      if (!t0.top) {
         const near = /往后最近[^：]*：[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
-        expect(near && `${near[1]}-${pad(near[2])}-${pad(near[3])}`, `${t.slug} ${m} 最近`).toBe(t0.year?.lead?.date ?? yearCount(m, t.ev, undefined, TODAY).near?.date); // 第十一轮结论卡：等级最高里最早的那天，和 App 第一行同一天
+        expect(near && `${near[1]}-${pad(near[2])}-${pad(near[3])}`, `${t.slug} ${m} 最近`).toBe(lead?.date ?? yearCount(m, t.ev, undefined, TODAY).near?.date); // 第十一轮结论卡：等级最高里最早的那天，和 App 第一行同一天
       }
       await breathe();
     }

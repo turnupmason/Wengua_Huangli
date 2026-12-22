@@ -219,7 +219,7 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
       <>
       {calBtn}
       {books && ev ? <FreeBooks books={books} ev={ev} grave={ZANG_EVENTS.has(ev)} /> :
-      <PublicBasis checking={checking} entError={entError} lockShown={lockShown} what={evL || undefined}>{null /* 复审 g1-45、g1-51：分享另成一张卡（shareCard），不放在依据卡里 */}</PublicBasis>}
+      <PublicBasis checking={checking} entError={entError} lockShown={lockShown} what={evL || undefined} grave={!!ev && ZANG_EVENTS.has(ev)}>{null /* 复审 g1-45、g1-51：分享另成一张卡（shareCard），不放在依据卡里 */}</PublicBasis>}
       {shareCard}
       </>
     );
@@ -547,7 +547,7 @@ function FreeBooks({ books: { judged: j, duizhao, listQuote }, ev, grave }: { bo
       <h3 aria-level={2} className="alm-basis-title">这一天的依据</h3>
       <p className="alm-why-note pick-books-say">{tidy(`${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}</p>
       <Duizhao open d={duizhao} rows={rows} list={listQuote} ev={ev} yxjNo={no} sb={sb} why={why ? upOff(plainYxj(why), ev) : ''} />
-      <p className="alm-why-note">{tidy(`这天${grave ? '' : '几点办、'}按家里每个人细算，还有别的日子的依据，会员可看。`)}</p>{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}
+      {!grave && <p className="alm-why-note">{tidy('这天几点办、按家里每个人细算，还有别的日子的依据，会员可看。')}</p>}{/* 第十轮复测 p10-10：页上只留预告下面那一颗；丧事页只在页尾一行小字给（D-0039 第 7 条） */}
     </section>
   );
 }

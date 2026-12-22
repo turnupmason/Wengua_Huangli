@@ -37,6 +37,7 @@
  * 月份：凡按月论的（建除、天德月德、九星、应试逐月、行嫁大利月）一律按节气月（月建：寅为正月），交节当天即属新月；
  * 杨公忌、月忌、长短星、四不祥按农历日。
  */
+import { hunXiongYears } from '../src/domain/calendarShare';
 import { LunarMonth, Solar, ShouXingUtil } from 'lunar-javascript';
 import '../src/domain/lunarCache';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
@@ -2128,14 +2129,6 @@ export function hunFolk(f: DayFacts, c: Couple, monthClass = ''): string[] {
     if (m && m[2] === c.groom) out.push(`合婚旧说：${c.brideGz}年生的新娘配属${ANIMAL[c.groom!]}的新郎犯「${m[1]}」，书说${m[4]}（不看日子，只提醒）`);
   }
   return out;
-}
-
-/** 婚凶年（与推算「八字合婚」同口径）：女方一个、男方两个（《八字合婚》表一、《剋择讲义》）。 */
-export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: string; book: string }[] {
-  return [
-    ...(c.bride ? [{ who: '新娘' as const, zhi: step('卯', -ZHI.indexOf(c.bride)), book: '' }] : []),
-    ...(c.groom ? [{ who: '新郎' as const, zhi: step(c.groom, 5), book: '' }, { who: '新郎' as const, zhi: step(c.groom, 7), book: '《剋择讲义》' }] : []),
-  ];
 }
 
 /** 当年是否犯女命禁行嫁年、男命禁婚年（1.21.0 起与合婚同口径，n3：属龙男方这里原说亥年、合婚说酉年）。 */
