@@ -12,11 +12,17 @@
     "SUPABASE_ANON_KEY": "sb_publishable_9CKsmwIBXhXb3Z7_kZwFGw__cZWV2uC",
     "ALLOWED_ORIGINS": "https://wengualabs.com,capacitor://localhost",
     // 微信开放平台「问卦•黄历」移动应用的 AppID（公开值；审核通过后填）。AppSecret 是密钥，用 wrangler secret put。
-    "WECHAT_APP_ID": ""
+    "WECHAT_APP_ID": "",
+    // 登录的人自愿存一份资料到账号（D-0041，server/keep.ts）的总开关：改成 "1" 才接收、页面才显示。隐私政策上线前不要开（docs/RELEASE.md R12）。
+    "KEEP_ON": ""
   },
-  // 非主线分支的 Cloudflare 构建跑 `wrangler preview`，必须有这一段。预览一律不接账号：空值时服务器把所有人当免费、不放跨站。
+  // 存到账号的资料：每个账号一格 Durable Object。不用先在后台建东西、没有要填的编号，主线部署时自己建好。
+  // 不要删改下面这条 migrations：删掉类等于删掉所有人存的资料。
+  "durable_objects": { "bindings": [{ "name": "KEEP", "class_name": "Keep" }] },
+  "migrations": [{ "tag": "keep-1", "new_sqlite_classes": ["Keep"] }],
+  // 非主线分支的 Cloudflare 构建跑 `wrangler preview`，必须有这一段。预览一律不接账号：空值时服务器把所有人当免费、不放跨站；也不绑 KEEP，存不了资料。
   "previews": {
-    "vars": { "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "", "ALLOWED_ORIGINS": "" }
+    "vars": { "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "", "ALLOWED_ORIGINS": "", "KEEP_ON": "" }
   },
   // server/data/*.jsonl 按文本导入（「今日」古籍资料）。
   "rules": [{ "type": "Text", "globs": ["**/*.jsonl"], "fallthrough": true }],

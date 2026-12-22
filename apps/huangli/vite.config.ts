@@ -18,6 +18,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
  *   HUANGLI_DEV_ENTITLEMENT=free     每个请求都当作免费
  *   HUANGLI_DEV_ENTITLEMENT=error    会员查询失败（验证「查询失败」状态）
  *   HUANGLI_DEV_DELAY_MS=1500        会员查询延迟（验证慢网、冷启动时序）
+ *   HUANGLI_DEV_KEEP=1               打开「存到账号」（D-0041；只放内存，重开就没；不设就和正式站没开总开关时一样回 503）
  *   HUANGLI_SHARE_KEY=…              分享链接签名密钥（不设用固定的开发密钥；正式 Worker 用密钥 SHARE_SIGNING_KEY）
  */
 function almanacApi(mode: string): Plugin {
@@ -59,6 +60,20 @@ function almanacApi(mode: string): Plugin {
       const safe = (h: Mw) => (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: (e?: unknown) => void) => void h(req, res, next).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
       server.middlewares.use('/api/almanac', safe(handler));
       server.middlewares.use('/api/entitlement', safe(handler));
+      // 存到账号（D-0041，server/keep.ts）：同一个处理函数，存储换成内存；只认开发假账号的令牌
+      let keep: ReturnType<typeof import('./server/keepDev').memoryKeep> | undefined;
+      server.middlewares.use('/api/keep', safe(async (req, res) => {
+        const { handleKeep } = (await server.ssrLoadModule('/server/keep.ts')) as typeof import('./server/keep');
+        const { memoryKeep } = (await server.ssrLoadModule('/server/keepDev.ts')) as typeof import('./server/keepDev');
+        keep ??= memoryKeep((a) => (a === 'Bearer dev-token' ? { sub: 'dev-user', anonymous: false } : null));
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const url = new URL((req as { originalUrl?: string }).originalUrl ?? '/', 'http://localhost');
+        const r = await handleKeep(new Request(url, { method: req.method, headers: { Authorization: req.headers.authorization ?? '' }, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) }), { ...keep.env, KEEP_ON: process.env.HUANGLI_DEV_KEEP }, {}, keep.verify);
+        res.statusCode = r.status;
+        r.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await r.text());
+      }));
       // 按事看吉日专题页（官网 /huangli/zeri/…）：开发时 /zeri/… 与 /huangli/zeri/… 都能打开，同 worker/index.ts
       const zeri: Mw = async (req, res) => {
         const { zeriPage, zeriSitemap } = (await server.ssrLoadModule('/server/zeri.ts')) as typeof import('./server/zeri');
