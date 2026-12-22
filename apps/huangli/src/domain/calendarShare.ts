@@ -1,7 +1,7 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
-import { LEAF_EVENT, goodYi, laoJi, yiTop } from './plain';
+import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
 
@@ -122,8 +122,8 @@ export const sayYear = (t: string, date: string) => t
   .replace(/今年（(.)年）/g, (all, z: string) => { const y = shareYear(date); const hit = [y, y - 1, y + 1].find((n) => '子丑寅卯辰巳午未申酉戌亥'[(((n - 4) % 12) + 12) % 12] === z); return hit ? `${hit}年（${z}年）` : all; })
   .replace(/今年/g, `${shareYear(date)}年`);
 /** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
-export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
-export const YEAR_SLOW = /婚凶年|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
+export { yearSlow };
+export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
 /** 这天煞在哪一方（日支三合局的对冲方，第五轮 F-34：出行不宜往这边去）。 */

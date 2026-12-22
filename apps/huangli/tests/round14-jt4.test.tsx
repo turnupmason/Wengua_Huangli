@@ -452,7 +452,7 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         expect(T(r, '.today-often-tip')).not.toContain('点进去看');
         r.unmount();
         const p = await pick('titou', d, { jia });
-        expect(T(p, '.alm-verdict-head')).toContain(chip);
+        expect(T(p, '.alm-verdict-head')).toContain(/凶/.test(chip) ? '不宜' : chip); // 第十一轮 r02-5：理发这类小事不写「凶」
         expect(T(p)).not.toContain('没选时下面是通用结论');
         p.unmount();
       }
