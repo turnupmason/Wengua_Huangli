@@ -161,6 +161,10 @@ describe('提醒最多 60 条：家里的日子、定好的日子先占位', () 
     addPicked('banjia', d);
     setTicked({ name: '搬家', date: d }, ['证件、钥匙、贵重东西单独一包，自己带']);
     const eve = notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: await pickedPlan(TODAY) }).find((x) => x.title === '明天搬家')!;
+    // 领证不挑钟点，当天那条不叫人点开看几点
+    addPicked('jiaqu', '2027-02-01', '领证');
+    const cert = notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: await pickedPlan(TODAY) }).find((x) => x.title === '今天领证')!;
+    expect(cert.body).toBe('顺顺利利。');
     expect(eve.at).toBe(`${plus(d, -1)}T20:00`);
     expect(eve.body).toBe('钟点挑巳时（9–11 点）。这天冲属虎的奶奶，老习俗办事那会儿先避一避。第二天要用的装一箱：洗漱、充电器、换洗衣服。');
   });

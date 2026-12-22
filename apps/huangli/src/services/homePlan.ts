@@ -116,7 +116,7 @@ export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(c
   const left = (xs?: string[]) => xs?.filter((t) => !done.includes(t));
   // 只替最近的十件问钟点；做七那些不是「办」的日子，不说冲谁
   const act = !!x.event || !!prep;
-  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, week: left(prep?.week), eve: left(prep?.eve), hour: i < 10 ? await hourSay(x) : '', chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, week: left(prep?.week), eve: left(prep?.eve), ...(i < 10 ? { hour: await hourSay(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }));
 
 /** 办完第二天的一句、回门和车险、预产期、应景：给 notices() 的 more。 */
@@ -131,7 +131,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (r.picked) for (const f of past(today, 366).flatMap(follows)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
   const due = r.kid ? jiaDue(jiaNow(), today) : undefined;
   if (due) out.push({ rank: 1, at: `${plus(due, -14)}T10:00`, title: leftSay('预产期', 14, true), body: BAG, hash: FAMILY_HASH }, { rank: 0, at: `${due}T10:00`, title: '今天是预产期', body: '宝宝出生以后，把生日改成真实的，满月、百日就能到时告诉你。', hash: '#/today?jia=1' });
-  if (r.fest) for (const s of seasons(today)) {
+  // 南北小年差一天，廿三那条已经说了第二天是南方的，不连着响两次
+  if (r.fest) for (const s of seasons(today).filter((x) => x.key !== 'xiaonian2')) {
     const at = plus(s.date, -3);
     out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }

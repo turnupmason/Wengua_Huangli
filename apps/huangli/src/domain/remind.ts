@@ -24,7 +24,7 @@ export const MAX_NOTICES = 60;
 
 /**
  * now：手机当地的「YYYY-MM-DDTHH:MM」。clash：这天冲不冲主事的人（给出称呼）。
- * picked 的 week、eve：前 7 天、前一晚要备的事；hour：最好的一段钟点，chong：冲到家里谁，都是不带句号的一句。more：办完以后、下一件、应景（services/homePlan.ts）。
+ * picked 的 week、eve：前 7 天、前一晚要备的事；hour：最好的一段钟点（空的＝这件事不挑钟点，没有＝没去问），chong：冲到家里谁，都是不带句号的一句。more：办完以后、下一件、应景（services/homePlan.ts）。
  */
 export interface PickedDay { name: string; date: string; hash: string; sang?: boolean; week?: string[]; eve?: string[]; hour?: string; chong?: string }
 export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; picked: PickedDay[]; kids?: { name: string; date: string }[]; home?: HomeDay[]; gods?: LunarDay[]; more?: (Notice & { rank: Rank })[]; clash?: (d: DigestDay) => string }): Notice[] {
@@ -44,8 +44,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
       continue;
     }
     add(1, { at: `${plus(p.date, -7)}T10:00`, title: leftSay(p.name, 7), body: `${md(p.date)}${p.name}。${todo(p.week) || '时辰和要留意的，点开再看一遍。'}`, hash });
-    add(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1), body: `${best}${todo(p.eve) || (best ? '东西备好，早点休息。' : '东西备好，早点休息。点开看几点动身好。')}`, hash });
-    add(0, { at: `${p.date}T${morning}`, title: leftSay(p.name, 0), body: `顺顺利利。${p.hour ? `${p.hour}。` : '点开看几点办好。'}`, hash });
+    add(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1), body: `${best}${todo(p.eve) || `东西备好，早点休息。${p.hour === undefined ? '点开看几点动身好。' : ''}`}`, hash });
+    add(0, { at: `${p.date}T${morning}`, title: leftSay(p.name, 0), body: `顺顺利利。${p.hour ? `${p.hour}。` : p.hour === undefined ? '点开看几点办好。' : ''}`, hash });
   }
   if (r.birth) for (const h of src.home ?? []) {
     const hash = `#/today?d=${h.date}`;
@@ -54,7 +54,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     bigDay.add(h.date);
     // 忌日、做七只平平说一句，不挪日子
     add(1, { at: `${h.tell}T10:00`, title: leftSay(h.title, daysTo(h.date, h.tell), true), body: `${md(h.date)}（${wk}）${when && `，${when}`}。${h.sang ? '要回去看看、备些东西的，可以先安排。' : h.early ? `${h.early}。` : ''}`, hash });
-    add(0, { at: `${h.date}T${morning}`, title: leftSay(h.title, 0, true), body: h.sang ? `${when && `${when}。`}上炷香，或者和家里人说说话。` : h.birth ? `${when && `${when}。`}打个电话，或者一起吃碗长寿面。` : `${md(h.date)}（${wk}）。一起吃顿饭吧。`, hash });
+    add(0, { at: `${h.date}T${morning}`, title: leftSay(h.title, 0, true), body: h.sang ? `${when && `${when}。`}上炷香，或者和家里人说说话。` : h.birth ? `${when && `${when}。`}${/^你的/.test(h.title) ? '生日快乐，吃碗长寿面。' : '一起吃碗长寿面，不在身边的打个电话。'}` : `${md(h.date)}（${wk}）。一起吃顿饭吧。`, hash });
   }
   if (r.kid) for (const k of src.kids ?? []) {
     add(1, { at: `${plus(k.date, -3)}T10:00`, title: `再过 3 天${k.name}`, body: `${md(k.date)}。要请客、剃头的，先安排好。`, hash: `#/today?d=${k.date}` });
