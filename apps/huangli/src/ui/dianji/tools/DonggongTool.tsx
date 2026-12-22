@@ -14,7 +14,7 @@ import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
 import { DateBox } from '../../DateBox';
@@ -111,8 +111,8 @@ export default function DonggongTool() {
   const [sel] = usePlace(jia, 'xiuzao'); // 第八轮 P2（k7-B2）：和选日子修造起房一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
-  const blank: F = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', jian: '', birth: leadBirth(jia) ?? '', year: now.date.slice(0, 4) };
-  const [form, setForm] = useDraft<F>('donggong', useSaved<F>() ?? blank, JSON.stringify([jia.name, start, blank.birth]));
+  const blank: F = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', jian: '', birth: leadBirth(jia) ?? lastBirth('me')?.birth ?? '', year: now.date.slice(0, 4) };
+  const [form, setForm] = useDraft<F>('donggong', useSaved<F>() ?? blank, JSON.stringify([jia.name, start, leadBirth(jia)]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const trial = useContext(TrialCtx);
   const [ran, setRan] = useState<F | null>(null);
@@ -136,6 +136,7 @@ export default function DonggongTool() {
     setBusy(true);
     setRes(null);
     setRan(form);
+    noteBirth({ birth: form.birth });
     try {
       const g = form.birth ? yearGz(form.birth) : undefined;
       setRes(await fetchDonggong({ shan: form.shan, ...(form.jian ? { jian: form.jian } : {}), ...(g ? { gz: g } : {}), year: y }, !!trial));
@@ -162,7 +163,6 @@ export default function DonggongTool() {
         onRun={run}
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选房子大门朝向，填当家人的生日（选填），看接下来三年里哪些月份适合动工起房、哪些月份不宜。"
         /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
@@ -238,7 +238,7 @@ export default function DonggongTool() {
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
-                say={tidy(`说的是起房：打地基、立柱上梁、翻建整栋。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。${jianTip ? '没选门偏哪边（兼向），只按正向看；门要是往三煞那边偏，那一年就不宜动工，请师傅定兼向（展开里有细目）。' : ''}`) /* 2026-12-17：不报各等几个月 */}
+                say={tidy(`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。${jianTip ? '没选门偏哪边（兼向），只按正向看；门要是往三煞那边偏，那一年就不宜动工，请师傅定兼向（展开里有细目）。' : ''}`) /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}；和「选日子」里「修造起房」逐日的等级一样`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? '起' : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
@@ -253,7 +253,7 @@ export default function DonggongTool() {
                   !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，拿着单子请师傅看。' : count('好') + count('平') ? '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。' : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? ['标「稍差」的月份不算大忌，实在要用也可以；能等的，用「好」「平」的月份更稳。'] : []),
-                  tidy(['只是挖土、砌墙、修院子，讲究没这么严，', <a key="d" className="dj-inline" href={`#/pick?e=dongtu&m=${today.slice(0, 7)}`}>去挑破土动工的日子</a>, '。']),
+                  tidy(['打地基、挖土、砌墙、修院子，看的是「破土动工」，', <a key="d" className="dj-inline" href={`#/pick?e=dongtu&m=${today.slice(0, 7)}`}>去挑破土动工的日子</a>, '。']), // 第十轮复测 p29-4 p29-N1：和选日子同一归法
                   // 第九轮 T3（v12-B1）：只装修屋里不看这一页
                   tidy(["只做室内装修（刷墙、换地板、换门窗，不破土、不立柱上梁）不用看这一页，", <a className="dj-inline" href={`#/pick?e=zhuangxiu&m=${today.slice(0, 7)}`}>去挑室内装修的日子</a>, "。"] /* 复审 g5-19：不写界面路径 */),
                 ]}

@@ -83,13 +83,9 @@ it('p25-2 我的占问：同一问不重记，最多 50 条；存坏了当没有
   localStorage.setItem('huangli.asks', '{');
   expect(readAsks()).toEqual([]);
 });
-it('p09-9 本命没选性别：先提醒一次，不出结果、不算用掉；再点一次照算', async () => {
+it('p09-9 本命没选性别：直接出不看性别的部分（第十轮复测 p06-N5、p22-N4：不再弹红字先拦一次）', async () => {
   render(<Tools id="benming" trial />);
   fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '1995-06-12' } });
-  fireEvent.click(screen.getByRole('button', { name: '看本命' }));
-  await screen.findByText(/还没选性别/);
-  expect(document.querySelector('.dj-ans')).toBeNull();
-  expect(screen.queryByText('开通会员继续测算')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '看本命' }));
   await waitFor(() => expect(document.querySelector('.dj-ans')).toBeTruthy(), { timeout: 10000 });
 }, 15000);

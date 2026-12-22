@@ -30,7 +30,7 @@ describe('第 3 条：推算首页的小标签和工具里的试用说明一致'
     for (const id of ['zuoqi', 'hehun']) {
       expect(tagOf(id)).toBe('可免费试 1 次');
       markToolTried(id, {});
-      expect(tagOf(id)).toBe('今天随便改');
+      expect(tagOf(id)).toBe(id === 'zuoqi' ? '今明两天随便改' : '今天随便改'); // 第十轮复测 p19-N3
       for (const old of ['2024-01-01', 1, 2]) {
         localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: old }));
         expect(tagOf(id), String(old)).toBe('免费已用完');
@@ -43,7 +43,7 @@ describe('第 3 条：推算首页的小标签和工具里的试用说明一致'
       localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: 1 }));
       expect(tagOf(id)).toBe('每天免费');
       markToolTried(id, 'x');
-      expect(tagOf(id)).toBe('明天再来');
+      expect(tagOf(id)).toBe(['riqi', 'shendan'].includes(id) ? '每天免费' : '明天再来'); // D-0038 补定（p02-N3、p20-N1）：论日、神诞当天随便换日期
     }
   });
 });

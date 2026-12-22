@@ -74,12 +74,14 @@ export default function XiaoliurenTool() {
         runLabel="起一课"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="心里想着要问的事，选日子和时刻（默认现在），点「起一课」。"
         /* 设计复审 g5-20：子时的说明挪到时刻框下面 */
       >
         <label className="pro-wide">想问什么（选填）<Hint>写下来会记在这台设备上，过后可以回来标准不准。</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
+        <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <Bad at={at('time')}><label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
+        <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
+        </div>
+        {form.time >= '23' && <p className="dj-lead pro-wide">{tidy('夜里 23 点以后算子时，日子仍按当天。')}</p>}
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -96,7 +98,7 @@ export default function XiaoliurenTool() {
                   ['办事', r.ban],
                   ['找东西', r.zhao],
                   ['等人', r.deng],
-                  ['求财', r.cai],
+                  ['求财', <>{r.cai}{/往/.test(r.cai) && <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> /* 第十轮复测 p04-N1 */}</>],
                   ['起课时辰', <>{`农历${res.leap ? '闰' : ''}${MON_CN[res.month - 1]}月${dayCn(res.day)}，${res.zhi}时`}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}`)}</small></>],
                 ]}
               />
@@ -133,7 +135,7 @@ export default function XiaoliurenTool() {
               const mark = (hit: boolean) => setAsks(writeAsks(readAsks().map((y) => (same(x, y) ? { ...y, hit: y.hit === hit ? undefined : hit } : y))));
               return (
                 <li key={`${x.date}${x.time}${x.q}`}>
-                  <p><b>{x.q}</b><small>{tidy(`${Number(x.date.slice(0, 4))}年${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日，${x.gong}：${READ[x.gong].head}`)}</small></p>
+                  <p><b>{x.q}</b><small>{tidy(`${Number(x.date.slice(0, 4))}年${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${okTime(x.time) ? ` ${lunarOf(x.date, x.time).zhi}时（${x.time}）` : ''}，${x.gong}：${READ[x.gong].head}`)}</small></p>
                   <span role="group" aria-label={`「${x.q}」准不准`}>
                     <button type="button" aria-pressed={x.hit === true} onClick={() => mark(true)}>准</button>
                     <button type="button" aria-pressed={x.hit === false} onClick={() => mark(false)}>不准</button>

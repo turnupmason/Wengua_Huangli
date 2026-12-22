@@ -6,12 +6,13 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
 import { jiaNames, leadBirth, useJia } from '../../../services/jia';
+import { daySay } from '../../TodayExtras';
 import { fetchLeaf } from '../../../services/api';
 import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacShared';
 import { laoJi, leafSummary } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -26,13 +27,13 @@ const ROW = ['荣', '衰', '安', '危', '成', '坏', '友', '亲'];
 const GOOD = (s: string) => (s === JIAO_JING ? '荣、安、成、友、亲' : '荣、成、友、亲');
 
 /**
- * 这一天落在本人哪一位的白话（据经文卷上、卷下归纳）。两卷相反的「业」取卷上，《选择》录本也是卷上这一说；卷下一说收在「经书原话」里。
+ * 这一天落在本人哪一位的白话（据经文卷上、卷下归纳）。两卷相反的「业」照实说两处相反（D-0038 第 9 条），和今日页「给你的一句」同一句；两说都在「经书原话」里。
  * 命、胎、危、坏另加卷下「又一说」的不宜出行、剃头、裁衣、剪指甲。
  */
 const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> = {
   命: { tone: 'xiong', say: '是你的本命日', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣服、剪指甲' },
   胎: { tone: 'xiong', say: '和本命日一样，宜静养', yi: '照常过日子、休息', bu: '办大事、出远门、理发、做新衣服、剪指甲' },
-  业: { tone: 'ji', say: '做什么都吉祥', yi: '各种事', bu: '没有特别要避的' },
+  业: { tone: 'ping', say: `对你怎样，${daySay('业', () => false).replace(/。$/, '')}`, yi: '照常过，不用特别挑', bu: '没有特别要避的' },
   荣: { tone: 'ji', say: '兴旺，办事、见人都顺', yi: '新工作报到、拜见长辈领导、递交材料、谈生意、穿新衣服', bu: '没有特别要避的' },
   衰: { tone: 'xiong', say: '运势偏低', yi: '看病、调养身体', bu: '出远门、搬家、谈生意、做新衣服、理发、剪指甲' },
   危: { tone: 'ping', say: '适合和人来往，不宜奔波', yi: '交朋友、谈婚事、聚会请客', bu: '出远门、搬家、谈生意、做新衣服、理发、剪指甲' },
@@ -44,13 +45,14 @@ const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> =
 };
 // 第十轮 p01-5 p11-11：先说「这一套里」，不说「是你的好日子」——黄历同一天可能说大事不宜
 const HEAD: Record<Tone, string> = { ji: '对你偏好', xiong: '对你宜静养', ping: '对你有宜有忌' };
+const headOf = (pos: string) => (pos === '业' ? '对你平常' : HEAD[POS[pos].tone]);
 /** 第十轮 p03-8：不好认的宿名注上读音。 */
 const PIN: Record<string, string> = { 亢: 'kàng', 氐: 'dī', 箕: 'jī', 奎: 'kuí', 娄: 'lóu', 胃: 'wèi', 昴: 'mǎo', 毕: 'bì', 觜: 'zī', 参: 'shēn', 轸: 'zhěn', 翼: 'yì' };
 const xiuSay = (x: string) => `${x}宿${PIN[x] ? `（${x}读 ${PIN[x]}）` : ''}`;
 /** 第十轮 p03-2：宿曜说宜的这几样，黄历这天凶的点名说（和「今日」「选日子」同一处等级）。 */
 const PLAIN_ID: [RegExp, EventId, string][] = [
-  [/报到/, 'shangren', '入职'], [/谈生意|各种事/, 'qiyue', '签约'], [/各种事/, 'kaiye', '开业'], [/搬家|各种事/, 'banjia', '搬家'], [/修整房子/, 'xiuzao', '修房'], [/安放新床/, 'anchuang', '安床'],
-  [/谈婚事/, 'dinghun', '订婚'], [/学习/, 'ruxue', '入学'], [/看病/, 'qiuyi', '看病'], [/各种事/, 'chuxing', '出远门'],
+  [/报到/, 'shangren', '入职'], [/谈生意/, 'qiyue', '签约'], [/搬家/, 'banjia', '搬家'], [/修整房子/, 'xiuzao', '修房'], [/安放新床/, 'anchuang', '安床'],
+  [/谈婚事/, 'dinghun', '订婚'], [/学习/, 'ruxue', '入学'], [/看病/, 'qiuyi', '看病'],
 ];
 export function huangliSay(l: Leaf, when: string, yi: string): string {
   const off = laoJi(l.ji) || l.ji.includes('诸事不宜') ? [] : PLAIN_ID.filter(([re, id]) => re.test(yi) && /凶/.test(l.tiers?.[id] ?? '')).map(([, , t]) => t);
@@ -75,7 +77,7 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
         <li>{tidy(`卷下：${f.xia}`)}</li>
         {f.also && <li>{tidy('卷下又一说：命、胎、危、坏这几位的日子，不宜出行、剃头、裁衣、剪指甲。')}</li>}
       </ul>
-      {f.pos.name === '业' && <p>{tidy('结论按卷上；另一部书《选择》也是这一说。')}</p>}
+      {f.pos.name === '业' && <p>{tidy('两卷说法相反，结论就不偏哪一边，照常过；另一部书《选择》和卷上一样。')}</p>}
     </>
   );
 }
@@ -83,7 +85,10 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
 export default function SuyaoTool() {
   const [jia] = useJia();
   const [now] = useState(nowParts);
-  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : leadBirth(jia) ?? '', b: '', day: now.date }, jia.name);
+  // 今日页「给你的一句」带来那一天（?d=；两人都有一句时，第二位加 &p=nv），过来直接出那天的结果
+  const [linked] = useState(linkDay);
+  const [who] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('p'));
+  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : leadBirth(jia) ?? lastBirth('me')?.birth ?? '', b: '', day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : leadBirth(jia)) ?? '', b: '', day: linked } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -107,6 +112,7 @@ export default function SuyaoTool() {
     if (!ok(form.day)) return bad('day', form.day ? `日期请选 ${RANGE_SAY}。` : '请选一个要看的日子。');
     clear();
     setRan(form);
+    noteBirth({ birth: form.a });
     const a = personOf(form.a);
     const b = form.b ? personOf(form.b) : undefined;
     const week = Array.from({ length: 7 }, (_, i) => addDay(form.day, i)).filter(ok).map((d) => dayFor(a.xiu, d));
@@ -115,7 +121,7 @@ export default function SuyaoTool() {
     const day = form.day;
     fetchLeaf(day).then((l) => { if (l.date === day) setLeaf(l); }, () => {});
   };
-  useReplay(run);
+  useReplay(run, !!linked && !!form.a);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
@@ -128,12 +134,14 @@ export default function SuyaoTool() {
         runLabel="看本命宿"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="填生日，看你的本命宿和这一天对你宜做、不宜做什么；再填一个人的生日，看两人合不合得来。"
       >
         <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} /* 设计复审 g5-35：别的推算都不标「必填」，没填时点「看本命宿」会提示 */ /></Bad>
         {famRow('a')}
-        <Bad at={at('b')}><BirthInput label="对方生日（选填）" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
+        {/* 第十轮复测 p32-5：看一个人的最多，对方那一格收起来，按钮靠上 */}
+        <details className="dj-about pro-wide" open={!!form.b || !!at('b') || undefined}><summary>再看和另一个人合不合（选填）</summary>
+        <Bad at={at('b')}><BirthInput label="对方生日" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
+        </details>
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
@@ -155,24 +163,24 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={p.tone === 'xiong' ? 'ping' : p.tone} // 第十轮 p31-10：红边只留给真不能办的结论
-                head={`宿曜这一套里，${when}${HEAD[p.tone]}`}
-                say={tidy(`${leaf ? huangliSay(leaf, when, p.yi) : '黄历是另一套，办事以黄历为准。'}宿曜说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
+                head={`宿曜这一套里，${when}${headOf(d.pos.name)}`}
+                say={tidy(`${leaf ? huangliSay(leaf, when, p.yi) : '黄历是另一套，办事以黄历为准。'}${d.pos.name === '业' ? `宿曜里${when}` : `宿曜说${when}`}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
                 rows={rows}
               />
               <SaveBirth me={{ birth: ran.a }} />
               <Todo
                 items={[
-                  ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
-                  ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子；挪不了的照常办。')] : []),
+                  ...(p.tone !== 'xiong' && d.pos.name !== '业' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
+                  ...(p.tone !== 'ji' && d.pos.name !== '业' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子；挪不了的照常办。')] : []),
                   <>{tidy('这是佛经里的说法，和黄历是两套，说法会不一样；搬家、结婚这类大事，以')}<a className="dj-inline" href="#/pick">「选日子」</a>{tidy('为准。')}</>,
                 ]}
               />
-              <ShareBar tool="宿曜本命宿" path="suyao" big={`我的本命宿是${res.a.xiu}宿，${when}${HEAD[p.tone].replace('你', '我')}`} lines={[`宜：${p.yi}`, `不宜：${p.bu}`, ...(res.b && rel ? [`两人做朋友：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
+              <ShareBar tool="宿曜本命宿" path="suyao" big={`我的本命宿是${res.a.xiu}宿，${when}${headOf(d.pos.name).replace('你', '我')}`} lines={[`宜：${p.yi}`, `不宜：${p.bu}`, ...(res.b && rel ? [`两人做朋友：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h">{`${md(res.week[0].date)}起一周对你宜不宜`}</h3>
                 <TagTable caption="接下来七天对你宜不宜" rows={res.week.map((x) => {
                   const q = POS[x.pos.name];
-                  return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? `宜${q.yi}；不宜${q.bu}` : `宜${q.yi}`) };
+                  return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? `宜${q.yi}；不宜${q.bu}` : `宜${q.yi}`) };
                 })} />
               </section>
               <More title={`${when}经书原话（卷上、卷下）`}>

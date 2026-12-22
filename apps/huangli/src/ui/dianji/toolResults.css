@@ -193,6 +193,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 「展开」折叠条第一条比后面高 13px：上下内距一致 */
 .dj-more2 > summary { min-height: 52px; padding-block: 0; }
 .dj-more2 { margin-top: 18px; }
+.dj-tt:has(> li.is-on) > li { padding-inline: 14px; } /* 第十轮复测 p25-9：左边的杠压住「吉」标签 */
 .dj-tt > li.is-on { border-radius: 8px; /* 第十轮 p25-9：不往两边多出一截，和别的行同宽 */ background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
 /* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
