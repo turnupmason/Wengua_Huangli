@@ -2,10 +2,10 @@
  * 「到底是哪一条」（第十轮 F2-4：p07-1、p02-4、p12-5）：数了几部书说可以，等级却是凶、平，用户看不出是谁压低的。
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
-import { compareZonghe, isGood, tierOf, type AlmanacJudgedData } from './almanacShared';
+import { compareZonghe, isGood, noHourDay, nowClock, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
 import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
 import { wgSay } from './rank';
-import { bannedHours, bestHours, chongBan, hourWindow, usableWindow } from './hourSay';
+import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import type { EventId } from './almanacShared';
 
 /** 出行、搬家逢往亡、归忌降了一等的那一句（第六轮 F-53；原在 PickView）。 */
@@ -23,7 +23,7 @@ const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到�
 /** 第十轮 p12-8：「这个月（节气月四月）」写成「立夏到芒种这一段」，免得和公历、农历的四月混在一起。 */
 export const monthSpan = (t: string) => t.replace(/这个月（节气月(正|十[一二]?|[二三四五六七八九])月）/g, (_m, k: string) => `${SPAN[k]}这一段`);
 /** p12-4：第一句不出「妨夫月」这类名目（依据里照写）。 */
-const softMonth = (t: string) => monthSpan(t).replace(/（按[^（）]*行嫁月表[^（）]*）/, '，这是老讲究，不讲究的照常办');
+export const softMonth = (t: string) => monthSpan(t).replace(/（按[^（）]*行嫁月表[^（）]*）/, '，这是老讲究，不讲究的照常办');
 const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
 
 /** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
@@ -85,5 +85,48 @@ export function hourPlan<T extends Parameters<typeof bestHours>[0][number]>(ev: 
   const win = ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0;
   return { ban, pair, xph, win };
 }
-/** 圈出来的几天排先后（凶的也列）：先比等级，再照选日子同一套同级先后。 */
-export const orderMine = <T extends AlmanacJudgedData>(ds: T[]): T[] => [...ds].sort((a, b) => compareZonghe(a, b) || (a.date < b.date ? -1 : 1));
+/** 看的是今天时，已经过了的时辰（子时跨午夜，当天 23 点仍可用）。 */
+export function endedHours(date: string, hours: { zhi: string }[]): Set<string> {
+  const now = nowClock();
+  return new Set(date === now.day ? hours.map((h) => h.zhi).filter((z) => ((i) => i > 0 && 2 * i + 1 <= now.h)('子丑寅卯辰巳午未申酉戌亥'.indexOf(z))) : []);
+}
+type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
+/**
+ * 这天最能用的一个钟点（第十轮复测 p16-N2、p12-N2、p06-N1）：有好时辰给好时辰；没有的给白天不凶的那个，再没有给早晚能用的，都没有就直说。
+ * 几天比一比、哪天去、单日详情同一处算。t 只在有好时辰时给。passed：今天已经过了的时辰（p29-N3）。
+ */
+export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
+  const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
+  const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
+  const best = bestHours(left, ban, win).hours[0];
+  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}` };
+  const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
+  const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
+  const u = usableWhenNone(left, ban, win);
+  const calm = orderHours(u.calm, win)[0];
+  if (calm) return { t: '', say: `${none}，${hourLabel(calm)}不凶，可以用` };
+  const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
+  if (x) return { t: '', say: `白天的吉时都和新人${x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
+  if (u.after[0]) return { t: '', say: `${none}，${afterLabel(u.after[0])}可以用` };
+  const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];
+  return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
+}
+/** 圈出来的几天排先后（凶的也列）：先比等级，白天没有能用时辰的排在能办的后面（同月历「本月最好」的挑法，第十轮复测 p06-N1），再照选日子同一套同级先后。 */
+const cmpMine = (a: AlmanacJudgedData, b: AlmanacJudgedData) => TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || Number(noHourDay(a)) - Number(noHourDay(b)) || compareZonghe(a, b);
+export const orderMine = <T extends AlmanacJudgedData>(ds: T[]): T[] => [...ds].sort((a, b) => cmpMine(a, b) || (a.date < b.date ? -1 : 1));
+/** 相对好的一天：要对方上班的事先挑工作日，再照同一套先后。 */
+export function nearBest<T extends AlmanacJudgedData>(days: T[], office?: (d: string) => boolean): T | undefined {
+  const work = office ? days.filter((d) => office(d.date)) : days;
+  return orderMine(work.length ? work : days)[0];
+}
+/**
+ * 日子定了的，前后三天有没有更好的；没定的，往后 7 天里相对好的（第十轮复测 p10-N1、p07-N1：说「没有更好的」，隔天就是上吉）。
+ * better：等级更好；ahead：等级一样、同级里排在前面（和「我只有这几天能办」同一个先后）；none：真的没有。days 要给全前后三天（跨月的由调用处补上邻月）。
+ */
+export function whichDay<T extends AlmanacJudgedData>(days: T[], picked: T | null | undefined, from: string, office?: (d: string) => boolean): { show: T; kind: 'better' | 'ahead' | 'none' | 'week' } | null {
+  const gap = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 864e5;
+  const best = nearBest(days.filter((d) => d.date >= from && (picked ? Math.abs(gap(d.date, picked.date)) <= 3 : gap(d.date, from) < 7)), office);
+  if (!picked) return best ? { show: best, kind: 'week' } : null;
+  if (!best || best.date === picked.date || cmpMine(best, picked) >= 0) return { show: picked, kind: 'none' };
+  return { show: best, kind: tierOf(best) === tierOf(picked) ? 'ahead' : 'better' };
+}

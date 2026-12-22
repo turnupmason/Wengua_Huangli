@@ -14,7 +14,7 @@ import { NOTE_MAX } from '../domain/shareLimit';
 import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { bookNos, bookRows, bookShare, bookTally, type BestBooks, type BookRow } from '../domain/booksSay';
 import { oneBook } from '../domain/rank';
-import { hourPlan, leadReason, monthSpan } from '../domain/decisive';
+import { endedHours, hourPlan, hourUse, leadReason, monthSpan } from '../domain/decisive';
 import { taishenHeed } from '../domain/taishen';
 import { openAccount } from './AccountFrame';
 import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../services/api';
@@ -205,7 +205,10 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   // 第十轮 p37-1、p07-12：选好日子先给「加到日历」（带好时辰、链接，前一晚提醒）；链接不带生肖，点开按自己这台设备上的资料算
   // 丧事和凶日的标题不写等级：前一晚弹出「搬家（大凶）」只添堵
   const calTier = [j ? tierOf(j) : previewTier].find((t) => t && !/凶/.test(t) && !(ev && ZANG_EVENTS.has(ev)));
-  const calHours = banquet || cert || !data?.hours ? '' : byClock(bestHours(data.hours, ban, win).hours).map((h) => hourLabel(h)).join('、');
+  // 第十轮复测 p29-N3：看的是今天，已经过了的钟点不再推荐
+  const gone = endedHours(date, data?.hours ?? []);
+  const calHs = banquet || cert || !data?.hours ? [] : byClock(bestHours(data.hours.filter((h) => !gone.has(h.zhi)), ban, win).hours);
+  const calHours = calHs.map((h) => hourLabel(h)).join('、');
   const cal = { title: `${evL}${calTier ? `（${calTier}）` : ''}`, date, hours: calHours || undefined, note: (calHours && clockSay(date)) || undefined, url: `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}` };
   // 第十轮 p38-9：分享按钮在长页最底下，上面放一个小入口带过去
   const shareGo = <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
@@ -307,7 +310,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
             {split && <p className="alm-why-note pick-books-say">{tidy(`${bookTally(bRows!)}。${bookNos(bRows!)}。`)}</p>}
             {/* 第十一轮（D-0038 第五节）：坏日子同一眼给出路——改到哪天；改不了的挑哪几个钟点（考试、签约这类上面已说） */}
             {!isGood(j) && !jieLing && wayOut}
-            {!isGood(j) && !jieLing && !FIXED_DAY.has(ev) && !banquet && !cert && data && <p className="alm-why-note">{tidy(calHours && !noHourDay(j) ? `日子改不了的，${ZANG_EVENTS.has(ev) ? '时辰' : '钟点'}挑${calHours}。` : '日子改不了的，这天白天没有好时辰，按方便的钟点办。')}</p>}
+            {!isGood(j) && !jieLing && !FIXED_DAY.has(ev) && !banquet && !cert && data && <p className="alm-why-note">{tidy(`日子改不了的，${calHours ? `${ZANG_EVENTS.has(ev) ? '时辰' : '钟点'}挑${calHours}` : hourUse(ev, j, data.hours ?? [], couple, win0, gone).say /* 第十轮复测 p12-N2：和「几天排先后」同一句，没有吉时的写最能用的那个 */}。`)}</p>}
             {/* 第十轮 p11-2：填了出生年的，说清这天比只按生肖多看了哪一条 */}
             {ev === 'jiaqu' && (couple?.groomGz || couple?.brideGz) && <p className="alm-why-note">{tidy(((xs) => (xs.length ? `按两人出生年算，这天比只按生肖多看到：${xs.join('；')}。等级以这里的为准。` : '已按两人出生年算，比只按生肖细；这天没有另外加减，等级以这里的为准。'))([...(j.zonghe?.xz?.good ?? []), ...(j.zonghe?.xz?.minor ?? [])].filter((x) => !/冲|刑|害/.test(x)).map((x) => plainXz(x, jia.single, false, { [couple.groom ?? '']: '新郎', [couple.bride ?? '']: '新娘', ...owners }).replace(/^这天(是|有)?/, ''))))}</p>}
             {/* D-0035 F04：规则更新后这天的等级变了（服务器 change.say，不出版本号） */}
@@ -735,17 +738,6 @@ function BestLine({ hours, ban, hard, win, ev, landingHs }: { hours: NonNullable
 /**
  * 推荐时辰的两句补充：祈福推荐到酉时时说寺庙多已关门（第五轮 C-24）；看的是今天、推荐的时辰都已过去时直说（C-27）。
  */
-function endedHours(date: string, hours: { zhi: string }[]) {
-  const now = nowClock();
-  const ended = new Set<string>();
-  if (date === now.day) for (const { zhi } of hours) {
-    // 子时跨午夜，当天 23 点仍可用。
-    const i = ZHI12.indexOf(zhi);
-    if (i > 0 && 2 * i + 1 <= now.h) ended.add(zhi);
-  }
-  return ended;
-}
-
 /** 请客吃席不挑时辰：时辰盘收起来，不在眼前摆一格格红「凶」（第十轮 p15-3）。 */
 const MaybeFold = ({ on, children }: { on: boolean; children: ReactNode }) => (on ? <details className="alm-why-all"><summary><Shut t="讲究时辰的，看十二时辰" /></summary>{children}</details> : <>{children}</>);
 /** 第十轮 p15-3：请客吃席直接说中午照常开席；讲究的往后挪到哪一段。 */

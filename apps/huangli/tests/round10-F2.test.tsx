@@ -6,7 +6,7 @@ import { TIERS, tierOf } from '../src/domain/almanacShared';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
 import { notThisYear } from '../src/ui/PickView';
-import { nearBest } from '../src/ui/MyDays';
+import { nearBest } from '../src/domain/decisive';
 import { caiFang, searchEvents } from '../src/domain/eventSearch';
 import { taishenDayHit } from '../src/domain/taishen';
 import { dayGz } from '../src/domain/ganzhi';
