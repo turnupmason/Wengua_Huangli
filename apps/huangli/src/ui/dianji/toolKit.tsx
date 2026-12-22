@@ -9,6 +9,7 @@ import { Direction } from '../JiaCard';
 import { normTime, useJia, type Jia } from '../../services/jia';
 import { shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
+import { joinLabel } from '../../domain/products';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -127,7 +128,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? (
-          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
+          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
             <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
