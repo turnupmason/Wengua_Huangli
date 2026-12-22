@@ -160,7 +160,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
       expect(body).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label));
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
-      expect(body).toContain(`href="/huangli/app/#/pick?join=1&amp;plan=${period}">选${label}</a>`);
+      expect(body, label).toContain(`data-try href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」
     }
   });
   it('N-04、N-07、N-08、N-09、N-10、N-11、N-12、N-13 各处说法', () => {
