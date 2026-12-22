@@ -61,6 +61,8 @@ describe('第 30 点：免费试用', () => {
     localStorage.setItem('huangli.toolTrial', JSON.stringify({ jiemeng: '2000-01-01' }));
     expect(toolTried('jiemeng')).toBe(false);
     markToolTried('zuoxiang');
+    expect(toolTried('zuoxiang')).toBe(false); // D-0038 第 3 条：当天随便改
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoxiang: '2000-01-01' }));
     expect(toolTried('zuoxiang')).toBe(true);
   });
 });

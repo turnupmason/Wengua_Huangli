@@ -102,19 +102,19 @@ export const THEMES: DreamTheme[] = [
   { re: new RegExp(`(${QIN})`), word: (m) => ({ 爸: '爸爸', 妈: '妈妈' })[m[1]] ?? m[1], head: '多半是心里惦记着', say: '白天惦记谁，夜里就容易梦见谁，平常得很。', todo: '好久没联系的，打个电话问候一声。' },
 ];
 
-type Theme = { t: DreamTheme; word: string; at: number };
-/** 这个梦对上的说法，按主次最多两样；字已被前一样说过的（「掉牙」的「掉」）不再算。 */
-export function dreamThemes(q: string): Theme[] {
+export type Theme = { t: DreamTheme; word: string; at: number; /** 梦里写的那几个字 */ hit: string };
+/** 这个梦对上的说法，按主次最多两样（max）；字已被前一样说过的（「掉牙」的「掉」）不再算。 */
+export function dreamThemes(q: string, max = 2): Theme[] {
   let left = q.replace(/\s+/g, '').replace(/梦[见到]/g, '，');
   const out: Theme[] = [];
   for (const t of THEMES) {
-    if (out.length === 2) break;
+    if (out.length === max) break;
     const m = t.re.exec(left);
     if (!m) continue;
     const word = typeof t.word === 'string' ? t.word : t.word(m);
     // 「被蛇追、被蛇咬」里的蛇已经说过，不再单列一样「蛇」；「过世的爷爷」不再列「爷爷」
     if (out.some((o) => o.word.includes(word))) continue;
-    out.push({ t, word, at: m.index });
+    out.push({ t, word, at: m.index, hit: m[0] });
     left = left.replace(m[0], (x) => '，'.repeat(x.length));
   }
   return out;

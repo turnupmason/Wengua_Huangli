@@ -6,8 +6,9 @@ import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
-import { normTime } from '../../services/jia';
+import { normTime, useJia, type Jia } from '../../services/jia';
 import { shareCard, copyWords } from './toolShare';
+import { noteRecent } from '../../domain/dianji';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -35,17 +36,19 @@ export const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3
 export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
 /**
- * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>），用过后「测算」换成开通的一句；
+ * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>）；用完（D-0038：每天 1 次的当场，其余第二天起）「测算」换成开通的一句；
  * saved 是上次试用的输入：回来时按它重算一次，只给看。
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
 export const TrialCtx = createContext<Trial | null>(null);
-/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）。 */
+/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
     if (t && !t.spent) t.spend(input);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const id = /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1];
+    if (id) noteRecent(id);
+  }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 /** 上次试用的输入（用作输入框的初值）。 */
@@ -204,6 +207,40 @@ export function Explain({ title, children, fold }: { title: string; children: Re
   );
 }
 
+
+/** 「不用」记在本机，以后哪一项都不再问。 */
+const NO_SAVE = 'huangli.noSaveBirth';
+type Someone = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
+const putBirth = (jia: Jia, p: Someone): Jia => {
+  const single = jia.single ?? !(jia.kids?.length || jia.engaged);
+  const got = { time: p.time || undefined, tz: p.tz || undefined };
+  return !single && p.sex === '女' ? { ...jia, nvBirth: p.birth, nvTime: got.time, nvTz: got.tz } : { ...jia, single, birth: p.birth, ...got, ...(single && p.sex ? { sex: p.sex } : {}) };
+};
+/**
+ * 第十轮 p36-7：手填了自己的生日、「我家」还没填的，结论下问一句要不要存；点了才存，点「不用」以后不再问。
+ * me：一个人；pair：合婚的男女两人（couple：准备结婚、已婚的一起存；恋爱中的问哪位是自己）。
+ */
+export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone, Someone]; couple?: '准备结婚' | '已婚' }) {
+  const [jia, save] = useJia();
+  const [state, setState] = useState<'ask' | 'saved' | 'no'>(() => {
+    try { return localStorage.getItem(NO_SAVE) ? 'no' : 'ask'; } catch { return 'ask'; }
+  });
+  const put = (j: Jia) => { save(j); setState('saved'); };
+  if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy(['已存进「我家」，只在这台设备上。去', <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
+  if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
+  const opts: [string, () => Jia][] = me ? [['存', () => putBirth(jia, me)]]
+    : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
+    : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
+  return (
+    <section className="dj-save no-print" aria-label="存进「我家」">
+      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？以后今日页会告诉你冲不冲。`)}</p>
+      <div className="dj-share">
+        {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
+        <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
+      </div>
+    </section>
+  );
+}
 
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
 export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {

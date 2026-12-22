@@ -103,9 +103,11 @@ describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）
 
 describe('免费试用与满月日等级（第 26 点）', () => {
   beforeEach(() => localStorage.clear());
-  it('推算每项本机记 1 次', () => {
+  it('推算每项本机记 1 次，当天不锁、过了当天才算用完（D-0038 第 3 条）', () => {
     expect(toolTried('hehun')).toBe(false);
     markToolTried('hehun');
+    expect(toolTried('hehun')).toBe(false);
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ hehun: '2024-01-01' }));
     expect(toolTried('hehun')).toBe(true);
     expect(toolTried('jiemeng')).toBe(false);
   });

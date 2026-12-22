@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { markToolTried } from '../src/domain/dianji';
 import { trialNote, dongScore } from '../src/ui/dianji/Tools';
 import { guiyueOf } from '../src/ui/dianji/tools/HehunTool';
 import { wrapRows } from '../src/ui/dianji/toolShare';
@@ -21,13 +22,14 @@ const DOCS = path.resolve('../../docs');
 const json = (f: string) => JSON.parse(readFileSync(path.join(DOCS, 'sources/data', f), 'utf8'));
 
 describe('T4 免费推算刚算完', () => {
-  it('非解梦的一项刚用掉：说「这是这一项免费的 1 次」，不说「已经用过了，下面是那次」', () => {
-    for (const id of ['xiaoliuren', 'xiufang', 'menshui', 'hehun', 'suyao', 'zuoxiang']) {
-      expect(trialNote(id, true, true, '测算', true)).toMatch(/^这是这一项免费的 1 次/);
-      expect(trialNote(id, true, true, '测算', true)).not.toContain('已经用过了');
-      expect(trialNote(id, true, true, '测算')).toContain('已经用过了'); // 回来再看照旧
+  it('刚算完：说「今天随便改」，不说已经用完；过了那天才说用完、下面是最后那次（D-0038 第 3 条改了说法）', () => {
+    for (const id of ['xiufang', 'menshui', 'hehun', 'suyao', 'zuoxiang']) {
+      markToolTried(id);
+      expect(trialNote(id, false)).toMatch(/^今天随便改/);
+      expect(trialNote(id, true, true)).toMatch(/已用完，下面是最后那次的结果/);
     }
-    expect(trialNote('zuoqi', true, true, '排日期', true)).toContain('2 次都排过了');
+    markToolTried('zuoqi');
+    expect(trialNote('zuoqi', false)).toMatch(/^今天、明天随便改/);
   });
 });
 

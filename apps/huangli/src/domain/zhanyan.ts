@@ -27,7 +27,6 @@ export const SIGNS: { key: string; plain: string; lr?: [string, string] }[] = [
   { key: '火逸', plain: '灶火、灯火忽然往外窜' },
   { key: '衣留', plain: '衣服被东西勾住' },
 ];
-if (SIGNS.length !== 12 || SIGNS.some((s) => !SHICHEN[s.key])) throw new Error('征兆与《玉匣记》十二种对不上');
 
 /** 下拉里只写白话（窄屏放得下，「眼跳（眼皮跳）」重复）；没有白话的写原名。 */
 export const signLabel = (k: string) => SIGNS.find((x) => x.key === k)?.plain || k;

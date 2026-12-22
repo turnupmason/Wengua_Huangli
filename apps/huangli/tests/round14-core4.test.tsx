@@ -132,7 +132,7 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
     expect([...document.querySelectorAll('[role=alert]')].filter((e) => /请输入 1901 到 2099 之间的年份/.test(e.textContent!)).length).toBe(1);
   });
   it('做七排期：过世的日子晚于今天拦下，不记次数', () => {
-    render(<Tools id="zuoqi" trial runLabel="排日期" />);
+    render(<Tools id="zuoqi" trial />);
     fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2099-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(document.body.textContent).toMatch(/过世的日子不能晚于今天/); // 第九轮 iOS 终版：「日子」整词不拆，包了不断行的 span，按整段文字找

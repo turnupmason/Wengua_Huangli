@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import { whole } from './whole';
 import { byText } from './textMatch';
@@ -62,7 +62,7 @@ describe('专项推算 · 家庭用户', () => {
       expect(screen.getByRole('button', { name }).matches(':disabled')).toBe(true);
     }
   });
-  it('做七先填日期，空值不计次，首次排出的结果可以回来查看并更正一次', () => {
+  it('做七先填日期，空值不计次，排出的结果可以回来看，两天内随便改（D-0038 第 3 条，原「更正一次」）', () => {
     const view = render(<Tools id="zuoqi" trial />);
     submit('排日期');
     expect(screen.getByRole('alert').textContent).toContain('请先选过世的日子');
@@ -76,7 +76,12 @@ describe('专项推算 · 家庭用户', () => {
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     submit('排日期');
     expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '排日期' }).matches(':disabled')).toBe(false);
+    cleanup();
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoqi: '2024-01-01' })); // 过了两天
+    render(<Tools id="zuoqi" trial spent />);
     expect(screen.getByRole('button', { name: '开通会员继续排日期' })).toBeTruthy();
+    expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy(); // 看到的是最后改的那次
   });
   it('未提交的姓名只留在当前页内存，切换账号清除', () => {
     const view = render(<Tools id="qiming" trial />);

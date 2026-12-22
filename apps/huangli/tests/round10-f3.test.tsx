@@ -131,7 +131,8 @@ describe('典籍', () => {
     expect(cleanDoc(doc('dianji/B097-表.md'), {}, 'dianji/B097-表.md')).toContain('登天上屋得高官');
     expect(cleanDoc(doc('knowledge/minsu/B101-解梦灵书-梦象.md'), {}, 'knowledge/minsu/B101-解梦灵书-梦象.md')).toContain('天晴雨散百憂去');
     expect(cleanDoc(doc('knowledge/minsu/B102-03-卷三-地理部.md'), {}, 'knowledge/minsu/B102-03-卷三-地理部.md')).toContain('占曰');
-    expect(Object.keys(ORIGINAL_BOOKS).sort()).toEqual(['B068', 'B097', 'B101', 'B102']);
+    // 第十轮余项 p26-1：逐部清点后补地母经、四民月令、素问、宿曜经、武经总要（各部原文核对在 round11-T）
+    expect(Object.keys(ORIGINAL_BOOKS).sort()).toEqual(['B020', 'B051', 'B056', 'B064', 'B068', 'B097', 'B099', 'B101', 'B102']);
     for (const n of ['《玉匣记》', '《协纪》', '《诹吉便览》', '《鳌头》', '《臞仙》', '《董公》', '《历学会通》']) expect(bookHref(n), n).toMatch(/^#\/dianji\/book\?b=B\d{3}$/);
     expect(bookHref('《没收的书》')).toBeNull();
   });

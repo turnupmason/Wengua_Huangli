@@ -182,24 +182,26 @@ describe('E-12～E-22 推算、起名', () => {
   it('E-21：两人生日一样时问一句', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/ran\.md === ran\.fd && `男方、女方填的出生日期一样/);
   });
-  it('E-22：做七排期填错了还能改一次，第二次算出才锁', () => {
-    render(<Tools id="zuoqi" trial runLabel="排日期" />);
+  it('E-22：做七排期填错了能改（D-0038 第 3 条：两天内随便改，原「还能改一次」）', () => {
+    render(<Tools id="zuoqi" trial />);
     const input = () => document.querySelector('input[type="date"]') as HTMLInputElement;
     fireEvent.change(input(), { target: { value: '2026-11-01' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(toolTried('zuoqi')).toBe(false);
     expect(input().closest('fieldset')!.disabled).toBe(false);
-    expect(trialNote('zuoqi', false, false, '排日期')).toMatch(/可以改好再点「排日期」重排一次/);
+    expect(trialNote('zuoqi', false)).toMatch(/今天、明天随便改/);
     fireEvent.change(input(), { target: { value: '2026-11-02' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
-    expect(toolTried('zuoqi')).toBe(true);
-    expect(input().closest('fieldset')!.disabled).toBe(true);
-  });
-  it('E-22：同一个日子记两次（开发时严格模式）不算改了一次', () => {
-    markToolTried('zuoqi', '2026-11-01');
-    markToolTried('zuoqi', '2026-11-01');
     expect(toolTried('zuoqi')).toBe(false);
+    expect(input().closest('fieldset')!.disabled).toBe(false);
+  });
+  it('E-22：改几次都算头一次那天起，隔两天才锁', () => {
+    const ago = (n: number) => { const d = new Date(Date.now() - n * 864e5); return d.toLocaleDateString('sv-SE'); };
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoqi: ago(1) }));
     markToolTried('zuoqi', '2026-11-03');
+    expect(toolTried('zuoqi')).toBe(false);
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoqi: ago(2) }));
+    markToolTried('zuoqi', '2026-11-04');
     expect(toolTried('zuoqi')).toBe(true);
   });
   it('E-12：论年非整数说「整数年份」，整页一次', () => {

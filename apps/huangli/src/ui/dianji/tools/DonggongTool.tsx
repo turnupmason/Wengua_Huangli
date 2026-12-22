@@ -14,7 +14,7 @@ import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, Hint, JIAN_HINT, jianSay, Form, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
 import { DateBox } from '../../DateBox';
@@ -246,10 +246,11 @@ export default function DonggongTool() {
                   ...a.years.map(yearRow),
                 ]}
               />
+              {ran && <SaveBirth me={{ birth: ran.birth }} />}
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」
-                  !w0 ? '这三年都先不开工；能等的，过后再来看。' : count('好') + count('平') ? '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。' : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
+                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，拿着单子请师傅看。' : count('好') + count('平') ? '开工、上梁这类大事，放在下面标「好」「平」的月份；标「不宜」的月份不开工。' : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? ['标「稍差」的月份不算大忌，实在要用也可以；能等的，用「好」「平」的月份更稳。'] : []),
                   tidy(['只是挖土、砌墙、修院子，讲究没这么严，', <a key="d" className="dj-inline" href={`#/pick?e=dongtu&m=${today.slice(0, 7)}`}>去挑破土动工的日子</a>, '。']),

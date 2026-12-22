@@ -177,11 +177,10 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(a).toMatch(/isNative.*wechatReady|wechatReady.*isNative|wechatReady\(\)/);
     expect(a).not.toMatch(/网页.{0,6}微信登录|即将支持微信/);
   });
-  it('S12 做七排期开头就说免费能排 2 次；解梦刚解完不说「已经用过了」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次');
-    expect(trialNote('zuoqi', false, false, '排日期')).not.toContain('1 次');
-    expect(trialNote('jiemeng', true, true, '解梦', true)).toBe('这是今天免费的 1 次，明天还能再解。开通会员可以随时解。');
-    expect(trialNote('jiemeng', true, true, '解梦')).toContain('已经用过了');
+  it('S12 做七排期开头就说两天内能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
+    localStorage.clear();
+    expect(trialNote('zuoqi', false)).toContain('两天内随便改');
+    expect(trialNote('jiemeng', true, true)).toMatch(/^今天的已用，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份

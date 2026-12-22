@@ -1,6 +1,6 @@
 /** 第六轮（D-0023）我家组·推算：I 区、M-02、第 17 点。只改显示、说法与请求，不改等级。 */
 import { readFileSync } from 'node:fs';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resolve } from 'node:path';
 import Tools, { trialNote, zxZhu } from '../src/ui/dianji/Tools';
 import { LOOSE, ZG_HEAVY, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
@@ -9,7 +9,7 @@ import { hehun, type HehunTables } from '../src/domain/hehun';
 import { zuoqi } from '../src/domain/zuoqi';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
-import { toolTried } from '../src/domain/dianji';
+import { toolLeft, toolTried } from '../src/domain/dianji';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -124,13 +124,13 @@ describe('做七、论日、起名、坐向', () => {
     expect(zxZhu({ single: true, nanName: '苏苏', sex: '女', birth: '2000-08-15' }, '子', '2000-08-15', 'anchuang').who).toEqual(['苏苏', '苏苏']);
     expect(zxZhu({ birth: '1990-01-01', nvBirth: '1992-01-01' }, '子', '1990-01-01').who).toEqual(['丈夫', '妻子']);
   });
-  it('I-05：试用说明只一句，用过后换成「已经用过了」，不再写「可以免费用 1 次」', () => {
-    expect(trialNote('zuoqi', false, false, '排日期')).toContain('免费可以排 2 次'); // 第八轮 S12：做七排期本来就能排 2 次，开头照实说（原断言「可以免费用 1 次」）
-    expect(trialNote('qiming', false, false, '测算')).toContain('可以免费用 1 次');
-    const used = trialNote('zuoqi', true, true, '排日期');
-    expect(used).toContain('已经用过了');
-    expect(used).not.toContain('可以免费用');
-    expect(trialNote('jiemeng', true, true, '解梦')).toContain('明天可以再解一次');
+  it('I-05：试用说明只一句，用完后换掉（D-0038 第 1、3 条的说法）', () => {
+    localStorage.clear();
+    expect(trialNote('qiming', false)).toMatch(/^免费 1 次：算出结果的当天随便改/);
+    const used = trialNote('zuoqi', true, true);
+    expect(used).toContain('已用完');
+    expect(used).not.toContain('随便改');
+    expect(trialNote('jiemeng', true, true)).toContain('明天再来');
   });
 });
 
@@ -168,16 +168,19 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true));
   });
-  it('I-02、I-05：用过免费试用后输入框锁住，「已经用过了」整页只说一次', async () => {
-    render(<Tools id="hehun" trial spent={false} runLabel="测算" />);
+  it('I-02、I-05：合婚算出后当天不锁（D-0038 第 3 条）；每天一次的算完就锁，那一句整页只说一次', async () => {
+    render(<Tools id="hehun" trial spent={false} />);
     fillHehun();
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
-    await waitFor(() => expect(toolTried('hehun')).toBe(true));
-    expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(true);
-    // 第九轮 T4（z1-B2）：刚用掉的这一次说「这是这一项免费的 1 次」，整页只说一次，不说「已经用过了」
-    expect(document.body.textContent!.split('这是这一项免费的 1 次').length - 1).toBe(1);
-    expect(document.body.textContent).not.toContain('已经用过了');
-    expect(document.body.textContent).not.toContain('可以免费用 1 次');
+    await waitFor(() => expect(toolLeft('hehun')).toBe(1));
+    expect(screen.getByLabelText('男方出生日期').matches(':disabled')).toBe(false);
+    expect(document.body.textContent!.split('今天随便改').length - 1).toBe(1);
+    cleanup();
+    render(<Tools id="xiaoliuren" trial />);
+    fireEvent.click(screen.getByRole('button', { name: '起一课' }));
+    await waitFor(() => expect(toolTried('xiaoliuren')).toBe(true));
+    expect(screen.getByRole('button', { name: '开通会员继续起一课' })).toBeTruthy();
+    expect(document.body.textContent!.split('今天的已用').length - 1).toBe(1);
   });
   it('I-18（第 17 点）：做七排期有复制文字、分享图片，复制的文字带农历；I-38：每一次能点到选日子祭祀', async () => {
     render(<Tools id="zuoqi" />);
