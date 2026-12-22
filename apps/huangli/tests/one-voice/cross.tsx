@@ -58,9 +58,9 @@ const zeri = (u: string): Page => { const r = zeriPage(`/zeri/${u}`, false, new 
 export const JW: (Who | undefined)[] = ['没填', '只填生日', '一家人'];
 const uniq = (hs: Hit[]) => [...new Map(hs.map((h) => [h.at + h.a.join() + h.b.join(), h])).values()];
 
-/** 今日页上「出远门」要避开的钟点（文字那一段）与盘上贴的「出门避」。 */
+/** 今日页上「出远门」要避开的钟点（文字那一段）与盘上贴的「跑长途避」。 */
 export function farOf(p: Page) {
-  const grid = p.lines.flatMap((l) => (/出门避.*([子丑寅卯辰巳午未申酉戌亥])时\d/.exec(l)?.[1] ?? (/^([子丑寅卯辰巳午未申酉戌亥])时\d.*出远门避开/.exec(l)?.[1] ?? [])));
+  const grid = p.lines.flatMap((l) => (/跑长途避.*([子丑寅卯辰巳午未申酉戌亥])时\d/.exec(l)?.[1] ?? (/^([子丑寅卯辰巳午未申酉戌亥])时\d.*跑长途避开/.exec(l)?.[1] ?? [])));
   const i = p.lines.findIndex((l) => l === '出远门');
   const t = i < 0 ? '' : p.lines[i + 1] ?? '';
   const avoid = zhisIn(t.split(/避开/)[1]?.split(/[。；]/)[0] ?? '');
@@ -250,14 +250,14 @@ export const CROSS: Cross[] = [
     return q ? [{ at: `${y2}-${m2}（属鼠＋属虎）`, a: ['合婚', k], b: ['选日子 › 领证', cut(q)] }] : [];
   } },
   // ───── 钟点 ─────
-  { id: '出门避开几点', daily: true, say: '今日页「出门避」标在盘上的、下面「出远门」文字里的、选日子出行说的，三处不是同一组钟点', group: 'T（文字用 jielu、盘用 farHour）', samples: ['r08-1', 'r27-1', 'r27-2', 'r30-8'], run: async ({ days, full }) => {
+  { id: '出门避开几点', daily: true, say: '今日页「跑长途避」标在盘上的、下面「出远门」文字里的、选日子出行说的，三处不是同一组钟点', group: 'T（文字用 jielu、盘用 farHour）', samples: ['r08-1', 'r27-1', 'r27-2', 'r30-8'], run: async ({ days, full }) => {
     const out: Hit[] = [];
     for (const d of days) {
       const p = await todayPage(d, full ? '没填' : JW[days.indexOf(d) % 3], false);
       const f = farOf(p);
       if (!f.text) { miss('今日页「出远门」那句'); continue; }
       const day = (xs: string[]) => xs.filter((z) => DAY.includes(z)).sort((a, b) => DAY.indexOf(a) - DAY.indexOf(b)).join('');
-      if (day(f.grid) !== day(f.avoid)) out.push({ at: `${d} 出门避开几点`, a: ['时辰盘「出门避」', day(f.grid) || '没有'], b: ['「出远门」文字', day(f.avoid) || '没有'] });
+      if (day(f.grid) !== day(f.avoid)) out.push({ at: `${d} 出门避开几点`, a: ['时辰盘「跑长途避」', day(f.grid) || '没有'], b: ['「出远门」文字', day(f.avoid) || '没有'] });
       const t = truth(d, 'chuxing');
       const bad = f.avoid.filter((z) => t.hours.includes(z));
       if (bad.length) out.push({ at: `${d} 出行`, a: ['今日页叫避开', bad.join('')], b: ['选日子出行推荐', t.hours.join('')] });
@@ -267,13 +267,13 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「非办不可就挑X时」，盘上X时贴着「出门避」，没说清只是不出远门', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
+  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「非办不可就挑X时」，盘上X时贴着「跑长途避」', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
     const out: Hit[] = [];
     for (const d of days) {
       const p = await todayPage(d, full ? '没填' : JW[days.indexOf(d) % 3], false);
       const l = line(p, /(非办不可就挑|平常办事挑)/);
       const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z));
-      if (l && hit.length && !/出远门|坐车|开车|出门/.test(l)) out.push({ at: d, a: ['首屏', cut(l)], b: ['时辰盘', `${hit.join('')}时贴着「出门避」`] });
+      if (l && hit.length && !/出远门|坐车|开车|出门/.test(l)) out.push({ at: d, a: ['首屏', cut(l)], b: ['时辰盘', `${hit.join('')}时贴着「跑长途避」`] });
     }
     return out;
   } },

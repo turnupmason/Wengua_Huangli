@@ -162,8 +162,33 @@ export interface Item {
 export interface ForMe { date: string; birth: string; xiu: string; pos: string; items: Item[]; tiers: Tiers }
 const WEEK = '日一二三四五六';
 
-/** birth 公历生日，date 看哪天，t 这天黄历几件事的等级（和选日子同一个判定）。生日在这天之后给 null。 */
-export function forMe(birth: string, date: string, t: Tiers): ForMe | null {
+/** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
+export interface Now { /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 成了家 */ wed?: boolean }
+/** 没满月：在家带孩子、坐月子能照做的。每件三组：顺、照常、缓一缓。 */
+const YUE_SAY: Record<Kind, [string[], string[], string[]]> = {
+  ren: [['想聊聊的，打个电话', '和家里人说说话'], ['来看宝宝的，坐坐就好', '家里人搭把手就好'], ['客人先不请，清静几天', '想来看的，约满月后']],
+  shi: [['宝宝的证件，问问要啥', '要办的列单子，交家里人'], ['手边的小事，慢慢来', '能交给家里人的就交'], ['事情先放放，歇着要紧', '不赶事，多睡一会儿']],
+  qian: [['尿布奶粉，今天补齐', '宝宝缺的，今天买'], ['宝宝要用的照买', '日常开销照旧'], ['大件先收藏，满月再看', '不急用的先不买']],
+  men: [['要跑的，让家里人去', '有事出门，早去早回'], ['没事在家陪宝宝', '在家待着就好'], ['不急着出门，陪陪宝宝', '在家歇着，不往外跑']],
+};
+/** 要开店的：办事、花钱往店里说。 */
+const OPEN_SAY: Partial<Record<Kind, [string[], string[], string[]]>> = {
+  shi: [['开店要办的，今天去跑', '证照、进货，今天去问'], ['照开店的单子做', '店里的事，一件件来'], ['店里拍板的事，隔天定', '店里的事，今天先想想']],
+  qian: [['店里要添的，今天买', '进货的价，今天去谈'], ['开店的账，记一笔', '店里日用的照买'], ['店里大件，比比再买', '定金先不急着付']],
+};
+/** 怀着孩子不说的：修搬、打鼓跳舞、往远处跑（撕页写着胎神在哪、别搬别钉）。 */
+const HEAVY = /修|装家具|搬|柜|储物|仓|床铺|跳舞|鼓|走远路|跑一趟外地|出差|换个盆/;
+function byHome(k: Kind, w: number, say: string, no: number, h: Now): string {
+  if (say.startsWith('两')) return say;
+  const own = h.yue ? YUE_SAY[k] : h.open ? OPEN_SAY[k] : undefined;
+  if (own) return at(own[w > 0 ? 0 : w < 0 ? 2 : 1], no);
+  if (h.preg && HEAVY.test(say)) return at(k === 'men' ? ['出去走走正好', '附近转转就好'] : SMALL[k], no);
+  if (h.wed && /约会|见家长/.test(say)) return '和家里人好好说说话';
+  return say;
+}
+
+/** birth 公历生日，date 看哪天，t 这天黄历几件事的等级（和选日子同一个判定），h 家里的情况。生日在这天之后给 null。 */
+export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > date) return null;
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
@@ -203,7 +228,7 @@ export function forMe(birth: string, date: string, t: Tiers): ForMe | null {
     const big = BIG.filter(([e]) => bad(t, e)).map(([, n]) => n).join('、');
     const small = k === 'shi' ? !!big : k !== 'men' && w > 0 && off;
     if (small) why += `；黄历这天忌${k === 'ren' ? '摆酒请客' : k === 'qian' ? '签约成交' : big}，这里只说平常的事`;
-    return { kind: k, name: small ? SMALL_NAME[k] : KIND_NAME[k], word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say, why: `${why}。`, open: w > 0 || leafYes };
+    return { kind: k, name: small ? SMALL_NAME[k] : KIND_NAME[k], word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: byHome(k, w, say, no, h), why: `${why}。`, open: w > 0 || leafYes };
   });
   return { date, birth, xiu: me.xiu, pos: d.pos.name, items, tiers: t };
 }
@@ -212,9 +237,11 @@ const YE: Record<Kind, string[]> = {
   ren: ['两卷说法相反，照平常来往'], shi: ['两卷说法相反，照计划做'], qian: ['两卷说法相反，日常开销照旧'], men: ['两卷说法相反，平常出门照旧'],
 };
 
+/** 几部书说法相反的，照平常过。 */
+export const SPLIT_SAY = '照常过就好';
 /** 首屏小格里的短句，最多 11 个字；整句和原文点开看。 */
 export function shortSay(s: string): string {
-  if (s.startsWith('两种说法')) return '两种说法，点开看';
+  if (s.startsWith('两种说法')) return SPLIT_SAY; // D-0042（L02-10、r14-7、L03-9）：先给能照做的一句，两种说法点开看
   const t = s.replace(/^(书里没说到|两卷说法相反)，/, '');
   return t.length <= 11 ? t : t.split('，')[0];
 }
@@ -227,8 +254,8 @@ const namesOf = (f: ForMe, w: Word) => {
   const small = w === '顺' && xs.some((x) => x.name !== KIND_NAME[x.kind]);
   return (small ? '平常' : '') + xs.map((x) => (small ? SHORT : KIND_NAME)[x.kind]).join('、');
 };
-const allSlow = (f: ForMe) => f.items.every((x) => x.word === '缓一缓');
-const slowSay = (f: ForMe) => at(['只做手头的事，上班、买菜照常', '日子照平常过，要紧的隔天再办'], Number(f.date.slice(8)));
+export const allSlow = (f: ForMe) => f.items.every((x) => x.word === '缓一缓');
+export const slowSay = (f: ForMe) => at(['只做手头的事，上班、买菜照常', '日子照平常过，要紧的隔天再办'], Number(f.date.slice(8)));
 /** 只说词：「平常见面、办事顺，出门缓一缓」；照常的不说，都照常写「照平常过」。 */
 export function wordsLine(f: ForMe): string {
   if (allSlow(f)) return slowSay(f);
@@ -246,6 +273,14 @@ export function forMeLine(f: ForMe, day = '今天'): string {
   const say = sayOn(top.say, day);
   return a ? `${day}${a}顺：${say}${b ? `；${b}缓一缓` : ''}。` : b ? `${day}${b}缓一缓：${say}。` : `${day}照平常过：${say}。`;
 }
+
+/** 往后几天里最顺的一天：顺的件数最多，一样多的看缓的少，再看早。一件顺都没有给 undefined（L02-2、L04-4）。 */
+export function bestDay(days: ForMe[]): ForMe | undefined {
+  const n = (f: ForMe, w: Word) => f.items.filter((x) => x.word === w).length;
+  return days.filter((f) => n(f, '顺')).sort((a, b) => n(b, '顺') - n(a, '顺') || n(a, '缓一缓') - n(b, '缓一缓') || (a.date < b.date ? -1 : 1))[0];
+}
+/** 「周五（12月25日）见面、办事顺」。 */
+export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
 
 export interface Pick { name: string; date: string }
 /** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适。理发先列《宿曜经》不反对的；一天都没有才列黄历说吉的。 */

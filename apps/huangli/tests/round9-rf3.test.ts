@@ -32,7 +32,8 @@ describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', ()
     // 第十一轮 r01-11、r38-5：分享固定写全天的，几点分享都一样（原断言「今晚还能用：亥时」；今日页首屏照旧跟着钟点）
     const at = (h: number) => todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h } });
     expect(at(8)).toBe(at(22));
-    expect(at(8)).toContain(todayHoursShare(hs)!.split('（')[0]);
+    expect(todayHoursShare(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「跑长途避」，不推荐
+    expect(at(8)).not.toMatch(/好时辰/);
     expect(at(8)).not.toMatch(/未时|还能用|已过/);
   });
 });
@@ -124,13 +125,12 @@ describe('今日页称呼与说法', () => {
     expect(w.titou).toEqual(['天瘟']);
     expect(w.qiuyi).toContain('灾煞');
     const s = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: w }).text;
-    expect(s).toContain('理发逢「天瘟」凶日，老书说不宜');
+    expect(s).toContain('另逢天瘟、灾煞'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：小事全不宜，一句说完
     expect(s).not.toMatch(/理发、看病逢「灾煞」/);
   });
-  it('名字以「日」结尾的不接「凶日」，分开说时句尾「凶日」只管同类的前几组', () => {
-    const t = { titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' } as never; // 第十一轮 D-0039：看病不再说不宜，换洗澡验
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], muyu: ['平日'] } })).toContain('理发逢「天瘟」凶日、洗澡逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], muyu: ['平日'] } })).toContain('理发逢「收日」、洗澡逢「平日」，老书说不宜');
-    expect(smallSay(t, { yang: true, smallWhy: { muyu: ['平日'] } })).toContain('洗澡逢「平日」，老书说不宜');
+  it('名字以「日」结尾的不接「凶日」', () => {
+    const t = { titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' } as never; // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说，只剩理发一件会说不宜
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['天瘟'], muyu: ['平日'] } })).toContain('理发逢「天瘟」凶日，老书说不宜');
+    expect(smallSay(t, { yang: true, smallWhy: { titou: ['收日'], muyu: ['平日'] } })).toContain('理发逢「收日」，老书说不宜');
   });
 });

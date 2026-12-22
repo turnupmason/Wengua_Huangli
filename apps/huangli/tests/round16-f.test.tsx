@@ -71,22 +71,14 @@ describe('今日首屏：冲不冲一行与好时辰（F-01、F-05、F-06）', (
 });
 
 describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
-  it('保存以后回到「今天冲不冲你」那一句', async () => {
-    const seen: string[] = [];
-    const orig = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.className); } as typeof orig;
-    try {
-      const r = await today('2026-12-11', [], true);
-      fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，看今天对你怎样 ›' /* 第十一轮 r04-1、D-0040 */)!);
-      await waitFor(() => expect(r.container.querySelector('.today-jia input[name=birth]')).not.toBeNull());
-      fireEvent.change(r.container.querySelector('.today-jia input[name=birth]')!, { target: { value: '2001-03-15' } });
-      seen.length = 0;
-      fireEvent.click(r.container.querySelector('.today-jia .alm-jia-ok')!);
-      await waitFor(() => expect(seen).toContain('leaf-chong-top'), { timeout: 3000 });
-      await waitFor(() => expect(r.container.querySelector('.leaf-chong-top')!.textContent).toMatch(/今天不冲你（属蛇）/));
-    } finally {
-      Element.prototype.scrollIntoView = orig;
-    }
+  it('就地问生日，保存以后「今天冲不冲你」那一句当场变（D-0042：L01-4，不再跳到下面的我家）', async () => {
+    const r = await today('2026-12-11', [], true);
+    fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '填生日，看今天对你怎样 ›' /* 第十一轮 r04-1、D-0040 */)!);
+    await waitFor(() => expect(r.container.querySelector('.fm-ask input[type=date]')).not.toBeNull());
+    expect(r.container.querySelector('.today-jia')).toBeNull();
+    fireEvent.change(r.container.querySelector('.fm-ask input[type=date]')!, { target: { value: '2001-03-15' } });
+    fireEvent.submit(r.container.querySelector('.fm-ask')!);
+    await waitFor(() => expect(r.container.querySelector('.leaf-chong-top')!.textContent).toMatch(/今天不冲你（属蛇）/));
   });
   it('打开小表单时把「保存」一起滚到底栏以上（只在整张表单放得下一屏时）', () => {
     const t = src('src/ui/TodayView.tsx');

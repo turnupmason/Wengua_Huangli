@@ -80,12 +80,12 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   it('12/13（月忌）、2/3（四绝）会员、免费：宜栏不说「日常照常」，总评不说「平常干活、买卖照常」', async () => {
     for (const free of [false, true]) for (const d of ['2026-12-13', '2027-02-03']) {
       const r = await today(d, { free });
-      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事');
+      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事；约饭、买东西这些照常'); // D-0042（L02-2）：空着的宜栏写照常能做的
       expect(T(r)).not.toMatch(/日常照常/);
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(fullSum(r)).toMatch(/小事也都不宜（[^）]+）；真有病照常看医生/); // 第十一轮 r01-9：整句点「为什么」看 // 第九轮 D3（k10-T1）：说出是哪条
+        expect(fullSum(r)).toMatch(/四绝[^。]*。理发逢「[^」]+」，老书说不宜/); // D-0042（L01-5）：点「为什么」说原因；第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }
@@ -93,17 +93,17 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   it('今日分享 2/3：黑道日不说「宜平常干活、买卖」', () => {
     const t = todayShareText(leafOf('2027-02-03'));
     expect(t).not.toMatch(/平常干活|买卖照常/);
-    expect(t).toMatch(/小事也都不宜/);
+    expect(t).toMatch(/理发这类小事也不宜/);
   });
 });
 
 describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的；今日与选日子同一句', () => {
   it('以妻子为主 2/5：今日总评、选日子「不论办什么事」举的每一项，按选日子默认按的人合看都是吉', async () => {
     const r = await today('2027-02-05', { jia: WIFE });
-    const s = sumOf(fullSum(r)); // 第十一轮 r01-9：整句点「为什么」看
+    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，首句先说冲妻子，不再举宜的事；等级变了不冲时照下面逐项核
+    if (/冲妻子，大事另挑日子/.test(T(r, '.leaf-sum'))) return;
+    const s = sumOf(fullSum(r));
     expect(s).toMatch(/宜/);
-    // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，总评先说「今天冲妻子，没有特别宜妻子办的事」，不再举宜的事
-    if (/^今天冲妻子，没有特别宜妻子办的事/.test(s)) return;
     const ex = (/宜(.+?)(等)?；/.exec(s)?.[1] ?? '').split('、');
     expect(ex.length).toBeGreaterThan(0);
     for (const l of ex) {

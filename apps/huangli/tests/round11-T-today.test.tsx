@@ -38,7 +38,7 @@ const jia = (j: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ 
 const page = (date: string) => render(<TodayView date={date} onDate={() => {}} onPick={() => {}} member />);
 const T = (r: { container: HTMLElement }, s: string) => r.container.querySelector(s)?.textContent ?? '';
 
-describe('出门避：盘、文字、「非办不可就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8）', () => {
+describe('跑长途避：盘、文字、「非办不可就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8；D-0042 起叫「跑长途避」）', () => {
   it('逐天扫 60 天', () => {
     const off: string[] = [];
     for (let i = 0; i < 60; i++) {
@@ -50,15 +50,12 @@ describe('出门避：盘、文字、「非办不可就挑」只有一份名单�
       cleanup();
       const row = zhis(farRowSay(far).replace(/(\S)、(?=\S+时)/g, '$1时、'));
       if (clock.join() !== row.join()) off.push(`${d} 盘${clock} 文字${row}`);
-      // 首屏：不宜出远门的日子，推荐的时辰里盘上标了的也写「出门避」；宜出远门的，不叫人挑盘上标了的
+      // 首屏推荐的，盘上都不带「避」；白天的吉时全带「避」的那天不推荐（D-0042 第二节第 5 条，L02-9）
       const { pick } = todayHoursPick(hours);
-      const both = pick.map((h) => h.zhi).filter((z) => far.includes(z));
-      if (/出门避/.test(todayHoursShort(hours, true) ?? '') !== both.length > 0) off.push(`${d} 首屏「${todayHoursShort(hours, true)}」盘${far}`);
-      const go = /出远门挑(?:清早)?(.+)$/.exec(todayHoursShort(hours) ?? '')?.[1] ?? '';
-      if (zhis(go).some((z) => far.includes(z))) off.push(`${d} 首屏叫人${go}出远门，盘上标了出门避`);
+      if (pick.some((h) => far.includes(h.zhi))) off.push(`${d} 首屏「${todayHoursShort(hours)}」盘${far}`);
       // 逐时辰的原因：标了的说避开，不又说「利出门」
       for (const h of hours) if (far.includes(h.zhi) && /吉/.test(h.verdict) && (!/出远门/.test(hourWhy(h)) || /利出门/.test(hourWhy(h)))) off.push(`${d} ${h.zhi} ${hourWhy(h)}`);
-      // 选日子「出行」判凶的，盘上不是凶就是出门避
+      // 选日子「出行」判凶的，盘上不是凶就是跑长途避
       for (const e of eventHours(d, 'chuxing').hours) { const h = hours.find((x) => x.zhi === e.zhi)!; if (/凶/.test(e.verdict) && !/凶/.test(h.verdict) && !jieTag(h) && !far.includes(h.zhi)) off.push(`${d} ${h.zhi} 选日子出行${e.verdict}，盘上没标`); }
     }
     expect(off).toEqual([]);
@@ -73,8 +70,8 @@ describe('出门避：盘、文字、「非办不可就挑」只有一份名单�
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
     expect(zhis(/避开(.*?)；标/.exec(row(/出远门/))?.[1] ?? '')).toEqual(clock);
     for (const x of [row(/最好/), row(/也可以/), row(/大吉$/)]) {
-      const [list, away = ''] = x.split('；出远门避开');
-      expect(zhis(away)).toEqual(zhis(list).filter((z) => clock.includes(z) && !/出远门的?挑/.test(x)));
+      const [list, away = ''] = x.split('；跑长途避开');
+      expect(zhis(away)).toEqual(zhis(list).filter((z) => clock.includes(z)));
     }
   }, 30_000);
   it('海外说飞机、火车', () => { expect(farRowSay(['午'], true)).toBe('坐飞机、坐火车、开车出远门的，避开午时；标「凶」的也别挑。'); });

@@ -148,9 +148,9 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
     expect(txt(r, '.leaf-chong-top')).toMatch(/妻子冲太岁/);
   });
-  it('H-28：勾了家有孕妇，胎神在首屏冲不冲一行；H-10：不勾也在方位栏写胎神', async () => {
+  it('H-28：勾了家有孕妇，胎神在首屏日期下面头一句（D-0042 第二节第 3 条）；H-10：不勾也在方位栏写胎神', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/胎神在[^。]*(别打孔|家里照常)/ /* 第十一轮首屏版面：收成一句 */) /* 第十轮 p14-5：先说家里能不能动 */);
+    await waitFor(() => expect(r.container.textContent).toMatch(/日\?胎神在[^。]*(别打孔|家里照常)/ /* 第十一轮首屏版面：收成一句 */) /* 第十轮 p14-5：先说家里能不能动 */);
     r.unmount();
     localStorage.clear();
     const r2 = await page('2026-12-09');
@@ -163,11 +163,11 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     fireEvent.click(b);
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
   });
-  it('H-18：没填我家，点「填生日」先只露生日（合入主线后用 B 组的 JiaCard lite）', async () => {
+  it('H-18：没填我家，点「填生日」就地只问生日一样（D-0042：L01-4）', async () => {
     const r = await page('2026-12-09');
     fireEvent.click(screen.getByRole('button', { name: /^填生日，看今天对你怎样/ }));
-    await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
-    expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
+    await waitFor(() => expect(r.container.querySelectorAll('.fm-ask input, .fm-ask select')).toHaveLength(1));
+    expect(r.container.querySelector('.today-jia')).toBeNull();
   });
   it('H-47：不冲但宜栏有几件按你家不合，宜忌说明里点明（第十一轮首屏版面：从冲不冲那一行挪下去）', async () => {
     // 第十轮 v5-N2：只降到「平」的不算「不太合适」；换一天真降到凶的——12/12 是妻子出生年的「空亡」日
@@ -214,7 +214,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
     // 1.36.0：祈福还愿按几部书合看（凶）不进宜栏，宜栏空、忌一大串，仍点出都忌的几件
-    expect(fullSum(r)).toMatch(/虽是黄道日，但没有特别宜办的大事；[^。]*这些都忌/); // 第十一轮 r01-9：整句点「为什么」看
+    expect(fullSum(r)).toMatch(/没有哪件大事特别合适；书上点名忌[^。]*。理发逢「月刑」/); // D-0042（L01-5）：点「为什么」说原因
     expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但能办的事不多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
@@ -234,12 +234,12 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const r = await page('2026-12-10');
     expect(txt(r, '.leaf-yiji .is-ji .leaf-ji-note')).not.toMatch(/上香/);
     expect(txt(r, '.leaf-xiang')).toMatch(/日常上香、初一十五拜神照常.*专门挑日子去许愿、还愿/);
-    expect(txt(r, '.leaf-ji-lead')).toBe('搬家、签约、开业、结婚等大事都不宜，理发、洗澡也改天。 | 书上另外点名忌：'); // 第十轮 p31-7；第十一轮 r27-7：和首屏那句同一份
+    expect(txt(r, '.leaf-ji-lead')).toBe('搬家、签约、开业、结婚等大事都不宜，理发也改天。 | 书上另外点名忌：'); // 第十轮 p31-7；第十一轮 r27-7：和首屏那句同一份
   });
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
     // 第六轮回归 A-03：按逐事等级说（月忌日洗浴等按卷十已不算忌，不再照书单列）
-    expect(fullSum(r)).toMatch(/理发照常；洗澡逢「河魁」凶日，老书说不宜（不是月忌），不急的改天；看病、考试照常去/ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
+    expect(fullSum(r)).toMatch(/月忌是每月初五[^。]*理发、看病不在内/ /* D-0042（L01-5、L02-6） */ /* 回归 rg3 z8-B2：分开说 */ /* 第八轮 D7；第八轮三 today#6 */); // 第七轮 J1（2026-12-17：宜忌说明不再把总评说一遍）
     expect(txt(r, '.leaf-ji-note')).not.toMatch(/日常小事照常/);
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {

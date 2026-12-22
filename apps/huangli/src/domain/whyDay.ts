@@ -1,0 +1,37 @@
+/**
+ * 今日页首句后面的「为什么」：说今天逢的是什么、管哪些事、那件小事从哪来（30 天验收 L01-5、L05-11：原来把上一句又说一遍）。
+ * 月忌哪三天、只管大事，照撕页宜忌说明和 1.27.0（《协纪》卷十月忌所宜：剃头、求医）；「诸事不宜」照《协纪》月表这一天的原话（server/almanac.ts buyi）。
+ */
+import { showLabel, type AlmanacLeafData } from './almanacShared';
+import type { DayTip } from './dayTip';
+import { commonJi } from './digest';
+import { bigOk, GLOSS, JIANCHU_SAY, laoJi, LEAF_EVENT } from './plain';
+
+export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; light?: string[]; tip?: DayTip; off?: boolean } = {}): string {
+  const out: string[] = [];
+  if (o.me) out.push(`${day}是${f.ganzhi[1]}日，正好冲属${f.chong}的，${o.me}属${f.chong}，所以大事另挑`);
+  if (laoJi(f.ji) === '月忌') out.push(`月忌是每月初五、十四、廿三，${day}${f.lunarLabel.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内`);
+  if (f.ji.includes('杨公忌日')) out.push(`杨公忌一年十三天上下，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`);
+  if (f.jianchu === '破' && !o.me) out.push(`${day}是破日，和这个月相冲，书上说搬家、结婚、开业、签约这些大事避开`);
+  if (f.ji.includes('诸事不宜')) out.push(`《协纪辨方书》${day}写着「诸事不宜」，说的是要挑日子的大事`);
+  const mark = f.ji.find((x) => !LEAF_EVENT.has(x) && !/诸事不宜|月忌|杨公忌|月破/.test(x));
+  const gloss = mark && GLOSS[mark.replace(/日?（.*$|日$/g, '')];
+  if (gloss) out.push(`${day}逢${mark.replace(/（.*$/, '')}：${gloss}`);
+  if (!out.length) {
+    const bad = commonJi(f.ji.map(showLabel)).slice(0, 3).join('、');
+    out.push(`${f.huangHei === '黑道' ? `${day}是黑道日，老说法里凶神当值，办大事差一些` : `${day}几部书合起来看，没有哪件大事特别合适`}${bad ? `；书上点名忌${bad}` : ''}`);
+  }
+  const ok = bigOk(tiers).slice(0, 2);
+  if (ok.length) out.push(`${ok.join('、')}几部书合起来看是吉的，所以还能办`);
+  // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
+  const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);
+  if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);
+  if (o.off) {
+    const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
+    out.push(!/凶/.test(tiers?.titou ?? '') ? `理发是${day}白天没有合适的时辰` : n ? `理发逢「${n}」，老书说不宜` : `理发是${book ?? '老书'}说${day}不宜`);
+  }
+  if (o.light?.length) out.push(`${o.light.join('、')}书上${day}另有说好`);
+  else if (o.tip?.book) out.push(`「${o.tip.t.replace('适合', '')}」照的是《${o.tip.book}》${day}宜「${o.tip.q}」`);
+  else if (o.tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，所以说${o.tip.t}`);
+  return `${out.join('。')}。上班、平常出门照常。`;
+}

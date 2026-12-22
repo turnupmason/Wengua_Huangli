@@ -8,6 +8,7 @@ import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { bigNo } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
 import { shortOf, showPreview } from './shareDelivery';
@@ -509,7 +510,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
   ctx.font = `30px ${SANS}`;
   // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
-  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [calm ? '大事另挑日子' : '大事都不宜', ...wrap(ctx, x.jiNote, colW - 48, 2)] : [];
+  const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [calm ? '大事另挑日子' : bigNo(x), ...(/不宜$/.test(x.jiNote) ? [] : wrap(ctx, x.jiNote, colW - 48, 2))] : [];
   const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 44 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
@@ -631,7 +632,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.fillStyle = INK;
   for (const r of sum) { ctx.fillText(r, W / 2, y); y += 66; }
   y += 30;
-  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : '大事都不宜') : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
+  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : bigNo(x)) : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
   const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
   const mid: [string, string, string][] = calm && !/^这天(?!适合|是)|上班、/.test(lead) ? [['常', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['常', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
   for (const [label, body, color] of mid) {

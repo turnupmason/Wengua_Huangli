@@ -15,7 +15,7 @@ export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i
 /** 坐车、开车出远门要避开的时辰（截路、旬空；和 todayShare.ts farBad、选日子「出行」同一判法）。 */
 export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.startsWith('出门注意') || n.startsWith('嫁娶、上任、修造注意'));
 /**
- * 「出门避」的名单只此一处（第十一轮 r08-1、r27-1、r27-2、r30-8：盘上、「出远门」那行、「也可以」各算一份，对不上）：
+ * 「跑长途避」（出差、旅行、回老家）的名单只此一处（第十一轮 r08-1、r27-1、r27-2、r30-8：盘上、「出远门」那行、「也可以」各算一份，对不上）：
  * 盘上的标、「出远门」一行、「最好」「也可以」的提醒、首屏那句都取它。标「凶」的、交节前的、冲主事人的（skip），盘上另有写法，不进名单。
  */
 export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean }): string[] => hours.filter((h) => farHour(h) && !/凶/.test(h.verdict) && !jieTag(h) && !skip?.has(h.zhi)).map((h) => h.zhi);
@@ -201,7 +201,7 @@ export function hourWhy(h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
   // 好时辰只对某些事要留意的，补半句（大事冲太岁、走陆路截路、嫁娶上任修造逢旬空）
   if (['大吉', '吉', '次吉'].includes(h.verdict)) {
     const also = [
-      farHour(h) && '坐车、开车出远门的避开', // 截路、旬空都算，和盘上「出门避」同一份
+      farHour(h) && '坐车、开车出远门的避开', // 截路、旬空都算，和盘上「跑长途避」同一份
       h.notes.some((n) => n.startsWith('嫁娶、上任、修造注意')) && '嫁娶、上任、修造的避开',
     ].filter(Boolean);
     // 第六轮回归 C 新发现：相犯、相刑相破相害几条合成一句，「介意的可避开」只说一次

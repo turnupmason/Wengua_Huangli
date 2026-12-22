@@ -4,7 +4,7 @@
 import { todayZiliao } from '../server/today-extra';
 import { leafOf } from '../server/almanac';
 import { leafSummary, leafTags, starPlain, yiOrder, yiTop } from '../src/domain/plain';
-import { hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
+import { farHour, hourSay, isDayHour, jieTag } from '../src/domain/hourSay';
 import { todayHoursLine, todayShare, todayShareText } from '../src/domain/share';
 import { zhiAt } from '../src/ui/TodayView';
 
@@ -18,7 +18,7 @@ describe('撕页总评 leafSummary', () => {
   });
   it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
     const s = leafSummary('黄道', ['安床', '安葬', '合寿木开生坟', '裁衣做衣', '宴客开席', '买猪'], []).text;
-    expect(s).toBe('总的来说：吉利的一天，宜宴客开席、安床、裁衣做衣等。');
+    expect(s).toBe('总的来说：吉利的一天，宜宴客开席、安床等。'); // D-0042：举的几件和「每天一句」同一份，裁衣这类不举
     expect(s).not.toMatch(/安葬|寿木/);
     // 只剩丧葬类时照说
     expect(leafSummary('黄道', ['安葬', '修坟改葬'], []).text).toBe('总的来说：吉利的一天，宜安葬、修坟改葬。');
@@ -113,7 +113,9 @@ describe('今日分享', () => {
       const hours = todayZiliao(addDays('2026-12-01', i)).hours;
       // 第八轮 D2（x6、k14、w9）：白天先按等级挑（大吉→吉→次吉），白天一个都没有才推夜里
       const ok = hours.filter((h) => !jieTag(h)); // 交节前的不推荐（D-0021 第 6 点）
-      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && (!d || isDayHour(h.zhi))).map((h) => h.zhi);
+      // D-0042（L02-9）：盘上标「跑长途避」的不推荐；白天有好的、但都要避开，就不推荐，也不拿夜里的顶
+      const some = ok.some((h) => /吉/.test(h.verdict) && isDayHour(h.zhi));
+      const lv = (v: string, d: boolean) => ok.filter((h) => h.verdict === v && !farHour(h) && (d || some ? isDayHour(h.zhi) : true)).map((h) => h.zhi);
       const want = [lv('大吉', true), lv('吉', true), lv('次吉', true), lv('大吉', false), lv('吉', false), lv('次吉', false)].find((x) => x.length) ?? [];
       const got = [...(todayHoursLine(hours) ?? '').matchAll(/(\S)时（/g)].map((m) => m[1]);
       expect(got).toEqual(want);
@@ -128,7 +130,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toBe('这天是平日，适合把手头的事理顺。上班、平常出门照常；大事小事都别专门挑。'); // 第十一轮：开头和今日页首屏同一句 // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
+    expect(t.summary).toBe('这天适合理顺手头事：手头的事排个先后，一件件做。上班、平常出门照常；大事小事都别专门挑。'); // 第十一轮：开头和今日页首屏同一句 // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
   });
 });
 

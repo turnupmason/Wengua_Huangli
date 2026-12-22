@@ -1,6 +1,6 @@
 /**
  * 每天一句（D-0038 第四节）：小组件、每日提醒、日历订阅共用这一份，三处说法一样；结论全部取自今日页同一处（todayShare → leafSummary），这里只缩短，不另判。
- * 没有大事可办的日子先说一件当天做得了的小事（dayTip.ts），再给下一个吉利的日子；相邻两天不同句（第十一轮）。
+ * 没有大事可办的日子说一件当天做得了的小事（dayTip.ts）；相邻两天不同句（第十一轮）。
  */
 import { leafAnswer, type Tz } from './almanac';
 import { todayZiliao } from './today-extra';
@@ -8,7 +8,7 @@ import { todayShare } from '../src/domain/todayShare';
 import { spanOf } from '../src/domain/dayTip';
 import { festLead } from '../src/domain/plain';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
-import { bodyOf, commonYi as common, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
+import { bodyOf, commonJi, commonYi, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
 
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
@@ -17,24 +17,20 @@ export type LeafFor = (d: string) => AlmanacLeafData;
 /** 只问某一天的好时辰（「我们家的一年」），和每天一句同一处算。 */
 export const hoursOn = (d: string, tz?: Tz, leafFor: LeafFor = leafAnswer) => spanOf(todayShare(leafFor(d), todayZiliao(d, tz?.(d) ?? 0).hours, undefined, false, undefined, { clock: { day: '', h: 0 } }).hours);
 export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = leafAnswer): DigestDay[] {
-  const rows = Array.from({ length: n + 14 /* 多看两周，末尾几天也说得出下一个好日子 */ }, (_, i) => {
+  return Array.from({ length: n }, (_, i) => {
     const d = add(from, i);
     const leaf = leafFor(d);
     const hours = todayZiliao(d, tz?.(d) ?? 0).hours;
     const t = todayShare(leaf, hours, undefined, false, undefined, { clock: { day: '', h: 0 } });
-    return { d, leaf, t, good: isJiDay(t) };
-  });
-  return rows.slice(0, n).map(({ d, leaf, t, good }, i) => {
-    const yi = common(t.yi).slice(0, 3);
-    const next = rows.slice(i + 1).find((r) => r.good && common(r.t.yi).length);
+    const yi = commonYi(t.yi).slice(0, 3);
     const lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji);
     // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
-    const off = t.jiNote ? ['搬家、结婚等大事'] : common(t.ji).slice(0, 2);
+    const off = t.jiNote ? ['搬家、结婚等大事'] : commonJi(t.ji).slice(0, 2);
     const h = spanOf(t.hours);
     const x: Omit<DigestDay, 't' | 's'> = {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, ...(good && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,
+      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,
     };
-    return { ...x, t: titleOf(t, leaf.festival), s: bodyOf(x, next && { d: next.d, w: next.t.week, yi: common(next.t.yi) }) };
+    return { ...x, t: titleOf(t, leaf.festival), s: bodyOf(x) };
   });
 }

@@ -5,7 +5,7 @@ import { digestOf } from '../server/digest';
 import { feedAnswer } from '../server/ical';
 import { dayFacts } from '../server/yuxiaji';
 import { EVENT_LIST, type AlmanacLeafData, type EventId } from '../src/domain/almanacShared';
-import { JISI, XIEJI_SMALL, YAO_SMALL } from '../src/domain/dayTip';
+import { plainTip, XIEJI_SMALL, YAO_SMALL } from '../src/domain/dayTip';
 import { mineDays, type DigestDay } from '../src/domain/digest';
 import { notices } from '../src/domain/remind';
 import { widgetJson } from '../src/services/remind';
@@ -19,7 +19,7 @@ const leafFor = (d: string) => leaves.get(d) ?? (leaves.set(d, leafAnswer(d)), l
 let xs: DigestDay[];
 beforeAll(() => { xs = digestOf(FROM, 400, undefined, leafFor); }, 300_000);
 
-const KIND = new Map([...XIEJI_SMALL, JISI, ...YAO_SMALL.flat()].flatMap((x) => x.t.map((t) => [t, x] as const)));
+const KIND = new Map([...XIEJI_SMALL, ...YAO_SMALL.flat()].flatMap((x) => x.t.map((t) => [t, x] as const)));
 /** 402 宽、15 号字，一行约 24 个字；数字、标点窄的按半个多算。 */
 const wide = (s: string) => [...s].reduce((n, c) => n + (c > '\u2e80' ? 1 : 0.55), 0);
 /** 短题、正文里真说出来的小事（宜两件以上的不说小事）。 */
@@ -33,7 +33,7 @@ describe('当天能做的一件小事', () => {
     const books = new Set<string>();
     for (const x of xs) {
       const { book, q } = x.p;
-      if (!q) { expect(book, x.d).toBeUndefined(); expect(x.p.s, x.d).toMatch(/\d+–\d+ 点之间$|^上班、平常出门照常，属.的慢半拍$/); continue; }
+      if (!q) { expect(book, x.d).toBeUndefined(); expect(x.p, x.d).toEqual(plainTip(x.d, leafFor(x.d).jianchu)); expect(`${x.p.t}${x.p.s}`, x.d).not.toMatch(/属|点之间/); continue; } // D-0042 第三条：不说别人的属相，照建除说一件做得到的
       books.add(book!);
       if (book === '协纪辨方书') expect(yue[dayFacts(x.d).monthNo].日[x.g].宜, `${x.d} ${q}`).toContain(q);
       else {
@@ -91,13 +91,10 @@ describe('当天能做的一件小事', () => {
 describe('小组件、提醒、日历订阅都是这一句', () => {
   it('2026-12-25', () => {
     const x = xs.find((v) => v.d === '2026-12-25')!;
-    expect(x.t).toBe('适合打扫归置');
+    expect(x.t).toBe('适合剪指甲'); // D-0042：洗澡不当一件事说，轮到下一件
     const w = JSON.parse(widgetJson([x], x.d)).days[0];
     expect([w.t, w.yi]).toEqual([x.t, [x.p.s]]); // 中号小组件只有宜那一行
     expect(notices({ daily: '08:00' }, '2026-12-24T09:00', { days: [x], picked: [], gods: [] })[0].body.startsWith(x.s)).toBe(true);
-    // 「办事挑 15–17 点」那种日子，提醒后面不再接一遍好时辰
-    const y = xs.find((v) => v.d === '2026-12-28')!;
-    expect(notices({ daily: '08:00' }, '2026-12-27T09:00', { days: [y], picked: [], gods: [] })[0].body).toMatch(/^(?!.*好时辰).*点之间/s);
     const ics = feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date('2026-12-23T02:00:00Z'), leafFor)!.body.replace(/\r?\n[ \t]/g, '');
     expect(ics).toContain(x.t);
     expect(ics).toContain(x.p.s);
@@ -106,7 +103,7 @@ describe('小组件、提醒、日历订阅都是这一句', () => {
 
 describe('填了我家的', () => {
   const day = (d: string) => xs.find((x) => x.d === d)!;
-  it('小事按我家是凶的，换成钟点、属相那句；宜的事都不算吉的，改说小事', () => {
+  it('小事按我家是凶的，换成平常事；宜的事都不算吉的，改说小事', () => {
     const med = xs.find((x) => !x.yi.length && x.p.k)!;
     const [m] = mineDays([med], (_, l) => (l === med.p.k ? '凶' : undefined));
     expect(m.p.q).toBeUndefined();
@@ -117,11 +114,6 @@ describe('填了我家的', () => {
     expect([n.yi, n.j, n.t]).toEqual([[], undefined, n.p.t]);
     expect(n.s).not.toMatch(/吉利的一天|宜/);
   });
-  it('下个吉利的日子跳过按我家不算吉的那天', () => {
-    const some = xs.slice(xs.indexOf(day('2027-01-07')), xs.indexOf(day('2027-01-12')));
-    const out = mineDays(some, (d) => (d === '2027-01-08' ? '平' : undefined));
-    expect(some[0].s).toContain('下个吉利的日子是1月8日');
-    expect(out[0].s).toContain('下个吉利的日子是1月11日');
-  });
+  it('不再报下个吉利的日子（D-0042 第三条，L05-9：两周说了七次）', () => { for (const x of xs) expect(x.s, x.d).not.toMatch(/下个吉利的日子/); });
   it('没取到等级的照原样', () => { const some = xs.slice(0, 30); expect(mineDays(some, () => undefined).map((x) => x.t)).toEqual(some.map((x) => x.t)); });
 });
