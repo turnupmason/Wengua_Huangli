@@ -60,19 +60,26 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const p = plainZonghe(z);
   const good = [z.xz?.good[0] ? plainXz(z.xz.good[0], o.single, o.grave, o.owners) : '', ...p.good].find((x) => x && !/^排序参考/.test(x)) ?? '';
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
-  const short = (x: string) => x.replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
+  const short = (x: string) => x.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好').replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
   return softMonth([good && `好在${short(good)}`, no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
 }
 
 /** 一天只说一条最要紧的（几天比一比用）。 */
 export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const lead = leadReason(j, o);
-  if (lead) return lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
   const z = j.zonghe;
+  const named = j.ji.filter((x) => !x.includes('不在《')).map(plainYxj)[0];
+  if (lead) {
+    const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
+    // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里
+    if (!z || !/^另有 \d+ 条旧书讲究/.test(r)) return r;
+    const first = named || (z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : '');
+    return first ? `${first}；${r}` : r.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好');
+  }
   if (!z) return '';
   if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
   // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条；同一个忌不说第二遍
-  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], j.ji.filter((x) => !x.includes('不在《')).map(plainYxj)[0]].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
+  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], named].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
 }
 /**
  * 这件事这天哪些时辰不推荐、按哪一段挑（原在 DayDetail，第十轮挪出来给「我只有这几天能办」同用，钟点只从一处算）。
