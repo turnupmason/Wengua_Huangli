@@ -401,7 +401,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
                 )}
                 {tipCau.length > 0 && (
                   <details className="alm-why-all alm-tips">
-                    <summary><Shut t={((n) => (n > 1 && !ZANG_EVENTS.has(ev) ? `有 ${n} 条老讲究说这天${/吉/.test(tierOf(j)) ? '也有不宜的地方' : '不宜'}` : `还有 ${tipCau.length} 条旧俗讲究`))(tipCau.filter((t) => /不宜|不利|忌|不吉|避/.test(t)).length)} /></summary>{/* 第十轮 p16-7：折着也看得出是说好还是说不好 */}
+                    <summary><Shut t={((n) => `${tipCau.length} 条老讲究${!n ? '，没有说不宜的' : n < tipCau.length ? `，${n} 条说这天有不宜的地方` : /吉/.test(tierOf(j)) ? '说这天也有不宜的地方' : '说这天不宜'}`)(tipCau.filter((t) => /不宜|不利|忌|不吉|避|凶|不要|相[冲刑害破]/.test(t)).length)} /></summary>{/* 第十轮 p16-7：折着也看得出是说好还是说不好 */}
                     {tipCau.map((r, i) => <p key={i} className="alm-why-note">{tidy(["· ", tidy(tipSay(r))])}</p>)}
                     {tipCau.length > 3 && <FoldEnd />}
                   </details>

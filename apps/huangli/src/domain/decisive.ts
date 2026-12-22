@@ -2,7 +2,7 @@
  * 「到底是哪一条」（第十轮 F2-4：p07-1、p02-4、p12-5）：数了几部书说可以，等级却是凶、平，用户看不出是谁压低的。
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
-import { compareZonghe, isGood, noHourDay, nowClock, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
+import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
 import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
 import { wgSay } from './rank';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
@@ -110,6 +110,16 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (u.after[0]) return { t: '', say: `${none}，${afterLabel(u.after[0])}可以用` };
   const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];
   return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
+}
+/** 喜事最近（最好）的一天正逢清明（第十轮复测 p34-N1、p34-5）：选日子、免费预告、官网同一句；alt 是下一个不逢俗忌的上吉、次吉。 */
+export const qingDay = (d?: { cautions?: string[] } | null) => !!d?.cautions?.some((c) => c.startsWith('民间习俗：清明'));
+export const qingSay = (alt?: string | null, year = '') => `这天是清明，民间少办喜事${alt ? `，介意的用${alt.slice(0, 4) === year ? '' : `${alt.slice(0, 4)}年`}${Number(alt.slice(5, 7))}月${Number(alt.slice(8))}日（周${'日一二三四五六'[new Date(`${alt}T12:00:00Z`).getUTCDay()]}）` : ''}`;
+/** 清明只在卡上提醒、不排后（D-0037 Q1），算「逢不逢俗忌」时不算它。 */
+export const sujiSkip = (cautions: string[] = []) => sujiDay(cautions.filter((c) => !c.startsWith('民间习俗：清明')));
+/** 「最近的好日子」挑哪天：逢俗忌的让给不逢的；初一、赤狗、元宵、除夕（jump）连「平」也让。免费预告和会员页同一处挑。ds 按先后排好、都是平以上。 */
+export function nearGood<T>(ds: T[], of: (d: T) => { tier: string; sj?: boolean; jump?: boolean }): T | undefined {
+  const t = (d: T) => of(d).tier !== '平';
+  return ds.find((d) => t(d) && !of(d).sj) ?? ds.find((d) => t(d) && !of(d).jump) ?? ds.find((d) => of(d).tier === '上吉') ?? ds.find((d) => !of(d).sj) ?? ds[0];
 }
 /** 圈出来的几天排先后（凶的也列）：先比等级，白天没有能用时辰的排在能办的后面（同月历「本月最好」的挑法，第十轮复测 p06-N1），再照选日子同一套同级先后。 */
 const cmpMine = (a: AlmanacJudgedData, b: AlmanacJudgedData) => TIERS.indexOf(tierOf(a)) - TIERS.indexOf(tierOf(b)) || Number(noHourDay(a)) - Number(noHourDay(b)) || compareZonghe(a, b);

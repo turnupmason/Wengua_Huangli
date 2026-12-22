@@ -118,7 +118,7 @@ describe('K14 分享带时辰：满月酒、宴客带开席一行，和详情页
     });
   }
   it('PickView 分享不再把满月酒、宴客的时辰去掉', () => {
-    expect(pickSource).toContain('coupleLine, hours: data?.hours, win,');
+    expect(pickSource).toContain('coupleLine, hours: cert ? undefined : data?.hours, win,') /* 第十轮复测 p13-2：只是去领证的不带时辰 */;
   });
   for (const [name, jia] of [['k13 张哥家', K13], ['不填', NONE], ['一个人', ONE]] as const) {
     it(`搬家 2027-01 好日子的分享都带好时辰（${name}）`, () => {

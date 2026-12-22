@@ -46,7 +46,7 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pic
   const tiers = (days: Day[]) => <span className="t">{days.map((d, i) => <span key={names[i]} className="alm-nw">{eventLabel(names[i])} <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em></span>)}</span>;
   return (
     <section className="pick-mine pick-also" aria-label="再加一件">
-      <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}</button>
+      <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}{!member && !open && <span className="alm-member-tag">会员</span>}</button>
       {!open && <small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small>}
       {open && !member && <p className="alm-why-note">{tidy(`会员可以在「${eventLabel(event)}」之外再加两件，列出这个月几件都合适的日子和每件的等级。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
       {open && member && <>
@@ -62,7 +62,7 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pic
         {ids.length > 0 && !r.error && !rows && <p className="alm-why-note" role="status">{tidy('正在合看这个月…')}</p>}
         {!!r.error && <p className="alm-why-note" role="alert">{errText(r.error, '择日')}<button type="button" className="dj-inline" onClick={r.retry}>重试</button></p>}
         {rows && <>
-          <p className="pick-mine-say" role="status">{tidy(ok.length ? `${Number(month.slice(5))}月${say}都合适的有 ${ok.length} 天，好的在前：` : rows.length ? `${Number(month.slice(5))}月没有${say}都合适的日子，最接近的是这天：` : `${Number(month.slice(5))}月没有日子可以比了。`)}</p>
+          <p className="pick-mine-say" role="status">{tidy(ok.length ? `${Number(month.slice(5))}月${say}都${ok[0].days.some((d) => tierOf(d) === '平') ? '能办' : '合适'}的有 ${ok.length} 天，好的在前：` : rows.length ? `${Number(month.slice(5))}月没有${say}都合适的日子，最接近的是这天：` : `${Number(month.slice(5))}月没有日子可以比了。`)}</p>
           <ol>{(ok.length ? ok : rows.slice(0, 1)).map((x) => <li key={x.date}><button type="button" onClick={() => pick(x.date)}><span className="d"><b>{cn(x.date)}</b></span>{tiers(x.days)}</button></li>)}</ol>
           {!ok.length && <button type="button" className="dj-inline" onClick={next}>看下个月<span className="go" aria-hidden="true"> ›</span></button>}
         </>}
