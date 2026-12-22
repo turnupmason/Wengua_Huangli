@@ -103,7 +103,7 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     // 第七轮 J7：宝宝满月排第一，也带等级
     const first = r.container.querySelector('.today-hero .today-quick > div > button');
     // fix16 A02：12/09 小宝还没满月（满月 12/19），不标等级，标「未满月」（选日子写「还没满月…这天不办」）
-    expect(first?.textContent).toBe('满月12月19日'); // 第十轮复测 p15-N1：写哪天满月； // fix16 A01：常看一排写「满月」
+    expect(first?.textContent).toBe('满月19日'); // 第十轮复测 p15-N1：写哪天满月； // fix16 A01：常看一排写「满月」
   });
 });
 

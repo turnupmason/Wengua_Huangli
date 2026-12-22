@@ -92,5 +92,5 @@ export function DayLine({ date, good }: { date: string; good: (id: EventId) => b
   const name = (isNv: boolean) => { const n = jiaNames(jia)[isNv ? 1 : 0]; return n && n !== '我' ? n : '你'; };
   const who = two ? name(nv) : whose(jia);
   // 没算好前先占一行，免得算好后把下面往下推
-  return <p className="leaf-extra leaf-day-say" aria-hidden={!say || undefined}>{say ? <><a href={`#/tuisuan/suyao?d=${date}${nv ? '&p=nv' : ''}`} aria-label={`给${who}的一句：${say}按${who}的生日，出自《宿曜经》，点开看${who}这一天、这一周`}><b>给{who}的一句</b>{tidy(say)}<small className="alm-nw">按生日 ›</small></a>{two && <button type="button" className="leaf-day-swap" onClick={() => setSwap(!swap)}>看{name(!nv)}的</button>}</> : '\u00a0'}</p>;
+  return <p className="leaf-extra leaf-day-say" aria-hidden={!say || undefined}>{say ? <><a href={`#/tuisuan/suyao?d=${date}${nv ? '&p=nv' : ''}`} aria-label={`给${who}的一句：${say}按${who}的生日，出自《宿曜经》，点开看${who}这一天、这一周`}><b>给{who}的一句</b>{tidy(`${say.replace(/。$/, '').split('；')[0]}。`) /* 首屏只放头半句，一行放得下；整句在读屏和点开的宿曜页 */}<small className="alm-nw"><span className="leaf-day-src">按生日 </span>›</small></a>{two && <button type="button" className="leaf-day-swap" onClick={() => setSwap(!swap)}>看{name(!nv)}的</button>}</> : '\u00a0'}</p>;
 }

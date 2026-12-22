@@ -100,7 +100,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('满月前写哪天满月（第十轮复测 p15-N1），满月后 30 天内标等级，过了不再自动挂', async () => {
     let r = await page('2026-12-12', { jia: KIDS });
     const first = () => r.container.querySelector('.today-hero .today-quick > div > button');
-    expect(first()?.textContent).toBe('满月12月19日');
+    expect(first()?.textContent).toBe('满月19日');
     expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });

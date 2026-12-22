@@ -41,10 +41,12 @@ export async function myDigest(): Promise<DigestDay[]> {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => x.yi))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; }).slice(0, 16);
-      if (!items.length) continue;
-      const r = await fetchOften(part[0].d, part.length, items.map(({ e, couple, zhu }) => ({ e, couple, zhu })));
-      for (const d of r.days) d.tiers.forEach((t, k) => tier.set(`${d.date}|${items[k].l}`, t.tier));
+      const items = [...new Set(part.flatMap((x) => x.yi))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      for (let k0 = 0; k0 < items.length; k0 += 16) {
+        const some = items.slice(k0, k0 + 16);
+        const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));
+        for (const d of r.days) d.tiers.forEach((t, k) => tier.set(`${d.date}|${some[k].l}`, t.tier));
+      }
     }
   } catch { return days; }
   return mineDays(days, (d, l) => { const t = tier.get(`${d}|${l}`); return t === undefined ? undefined : /吉/.test(t); });

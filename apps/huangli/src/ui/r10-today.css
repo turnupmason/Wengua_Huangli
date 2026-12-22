@@ -16,6 +16,11 @@
 .app .today-page .leaf .today-hero .today-quick > div[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .app .today-page .leaf .today-hero .today-quick > div > .is-often { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 2px; font-size: var(--fs-md); line-height: 1.2; text-align: center; white-space: normal; }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { font-size: var(--fs-sm); }
+@media (max-width: 680px) {
+  html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] { gap: 4px; }
+  html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { padding-inline: 0; }
+  html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often > b { padding-inline: 1px; font-size: min(var(--fs-xs), 2.95vw); }
+}
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: normal; max-width: 100%; box-sizing: border-box; padding-inline: min(6px, 1vw); line-height: 1.25; } /* 五格时「1月15日次吉」比格子宽，日期和等级分两行 */
 /* 不宜的用灰，不用一排红（p28-1、p39-4、p24-9）；详情里照旧写大凶 */
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi) { background: var(--rule); color: var(--mo-2); }
@@ -67,7 +72,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-ahead { display: flex; flex-direction: column; align-items: flex-start; }
 .app .leaf .leaf-ahead button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
-.app .leaf .leaf-day-say { margin: 2px 0 0; min-height: 1.5em; line-height: 1.45; }
+.app .leaf .leaf-day-say { margin: 0; min-height: 1.4em; line-height: 1.4; }
+@media (max-width: 680px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-day-src { display: none; } } /* 大字号首屏紧，只留「›」 */
 .app .leaf .leaf-day-say a { padding: 0; position: relative; display: inline; }
 .app .leaf .leaf-day-say a::after { content: ''; position: absolute; inset: -6px 0; }
 .app .leaf .leaf-day-say .leaf-day-swap { position: relative; margin-left: .5em; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
