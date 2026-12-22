@@ -588,6 +588,8 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   // 第九轮 S3（x20-T1）：丧事给长辈看，理由只留几部书怎么说和升降一句
   const zang0 = o.grave || (!!o.ev && ZANG_EV.has(o.ev));
   const why0 = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3).map((x) => (o.books && o.judged.zonghe && x === plainVotes(o.judged.zonghe) ? o.books : x) /* 第十一轮：几部说宜、几部说忌，和页面同一个数（《剋择讲义》也算一部） */)];
+  // 升降一句已说「对男方的事业不太顺」的，「正冲新郎出生年的「天官」」是同一条，不说第二遍
+  if (why0.some((x) => /不太顺/.test(x))) { const i = why0.findIndex((x) => /^按老书推，这天[正偏]冲(新郎|新娘)出生年的「/.test(x)); if (i >= 0) why0.splice(i, 1); }
   const items = heedItems(o.judged, why0, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam })
     // 第十轮 p19-11：「当天有几种生年、岁数的亲属要回避」没说是哪几种，看了只会不安；分享不带（日课单、详情照说）。「并列两说」是底本考据，分享也不带
     .filter((x) => !/当天有几种生年|并列两说/.test(x.text));
