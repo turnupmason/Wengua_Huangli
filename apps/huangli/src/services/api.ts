@@ -238,9 +238,21 @@ export function peekHoliday(date: string, region: HolidayRegion) {
   const h = publishedHoliday(date, region);
   return h ? holidayLine(h, region) : '';
 }
+function validTerms(t: unknown): t is string[] {
+  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string');
+}
+const noTerms = ['', '', ''];
 export function peekTerms(date: string) {
+  // 精简日签和省流量入口无需为了判断今天、明天是否交节而下载整个历法库。
+  // 日期按公历日序索引，不能用当地午夜相减（夏令时会相差一小时）。
+  const table = (globalThis as { __huangliTerms?: { rules: string; start: number; days: unknown[] } }).__huangliTerms;
+  if (table?.rules === RULESET_TAG && Number.isInteger(table.start) && Array.isArray(table.days)) {
+    const row = table.days[Date.parse(date) / 86400000 - table.start];
+    if (row === 0) return noTerms;
+    if (validTerms(row)) return row;
+  }
   const t = peekDay(date)?.terms;
-  return Array.isArray(t) && t.length === 3 && t.every(x => typeof x === 'string') ? t : null;
+  return validTerms(t) ? t : null;
 }
 
 export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {

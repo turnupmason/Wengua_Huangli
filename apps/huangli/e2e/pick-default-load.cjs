@@ -97,7 +97,8 @@ async function check(browser, mode) {
   assert.deepEqual(reads.map(x => x.d), Array(outage || mode === 'interrupt' ? 3 : retry ? 2 : 1).fill(selected));
   assert.equal(reads[0].priority === 'low', early);
   if (early) assert(reads[0].early);
-  assert.equal(reads[0].file, early && mode !== 'outside');
+  assert.equal(reads[0].file, mode === 'save' || (early && mode !== 'outside'));
+  if (mode === 'save') assert.equal(reads[0].early, false);
   assert(reads.slice(1).every(x => !x.file));
   if (mode === 'busy' || mode === 'busyStuck') assert(await p.evaluate(() => window.lateTimer));
   if (mode === 'busy') assert.equal(await p.evaluate(() => window.aborted), 0);

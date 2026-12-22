@@ -64,7 +64,7 @@ const rows = leaves.map((leaf, i) => {
   }));
   const json = JSON.stringify({ holidays, rules: RULESET_TAG, date, leaf, events, ...base[i], local, terms });
   hash.update(json);
-  return { date, json };
+  return { date, json, terms };
 });
 const id = hash.digest('hex').slice(0, 16);
 const dir = 'dist/daily/' + id;
@@ -84,7 +84,8 @@ for (let shift = -2; shift <= 10; shift++) {
   const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
   const data = { rules: RULESET_TAG, month, cells: calCells(month) };
   if (shift === 0 || shift === 1) {
-    initialMonths[month] = data;
+    // 入口只放紧凑的日期格，省去重复字段名。每格保留完整日期，仍能校验错位。
+    initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi]) };
     for (const { sub } of data.cells) {
       const name = toFan(sub);
       if (name !== sub) bootNames[sub] = name;
@@ -124,8 +125,12 @@ const hints = '\n# Entry preload\n';
 const headers = readFileSync('dist/_headers', 'utf8').split(hints)[0];
 writeFileSync('dist/_headers', headers + hints + ['/', '/index.html'].map(path =>
   path + '\n  Link: ' + preload + '\n').join('\n'));
-if (!html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || !html.includes('__INITIAL_MONTHS__')) throw Error('官网入口缺少日期清单');
+// 与日签使用完全相同的三项值，包含次日交节在海外落到前一天的情况。
+// 0 表示三项均已核实为空。范围外仍由客户端按原算法计算。
+const solarTerms = { rules: RULESET_TAG, start, days: rows.map(({ terms }) => terms.some(Boolean) ? terms : 0) };
+if (!html.includes("'__SOLAR_TERMS__'") || !html.includes('__PUBLIC_DAYS__') || !html.includes('__PUBLIC_MONTHS__') || !html.includes('__INITIAL_MONTHS__')) throw Error('官网入口缺少日期清单');
 writeFileSync('dist/index.html', html
+  .replace("'__SOLAR_TERMS__'", () => JSON.stringify(solarTerms).replace(/</g, '\\u003c'))
   .replace("'__PUBLIC_MONTHS__'", JSON.stringify(months))
   .replace("'__INITIAL_MONTHS__'", () => JSON.stringify(initialMonths).replace(/</g, '\\u003c'))
   .replace("'__BOOT_NAMES__'", () => JSON.stringify(bootNames).replace(/</g, '\\u003c'))
