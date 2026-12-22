@@ -6,7 +6,7 @@ import { registerPlugin } from '@capacitor/core';
 import { chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
-import { notices, type LunarDay, type RemindSet } from '../domain/remind';
+import { notices, type RemindSet } from '../domain/remind';
 import { myDigest } from './digest';
 import { chongFamily, jiaNames, kidDays, leadBirth, loadStore, wifeLead, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
@@ -20,7 +20,7 @@ export function readRemind(): RemindSet {
     const x = JSON.parse(localStorage.getItem(KEY) ?? '{}') as RemindSet;
     return {
       ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x.daily ?? '') ? { daily: x.daily } : {}),
-      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true ? { birth: true } : {}), ...(x.kid === true ? { kid: true } : {}),
+      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true ? { birth: true } : {}), ...(x.kid === true ? { kid: true } : {}), ...(x.fest === true ? { fest: true } : {}),
       ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
     };
   } catch { return {}; }
@@ -51,15 +51,11 @@ export function clashOf(j: Jia, today: string) {
 export async function planned(r: RemindSet, days: DigestDay[]) {
   const today = ymd(new Date());
   const j = jiaNow();
-  let births: LunarDay[] = [], gods: LunarDay[] = [];
-  if (r.birth || r.gods?.length) {
-    const m = await import('../domain/lunarNext');
-    births = m.lunarBirthdays(familyBirths(j), today);
-    gods = m.shenDays(r.gods ?? [], today);
-  }
+  // 历法库按需加载：家里的日子、下一件、神诞
+  const [m, { shenDays }] = await Promise.all([import('./homePlan'), import('../domain/lunarNext')]);
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return notices(r, at, { days, picked: comingDates(today), kids: kidDays(j, today), births, gods, clash: clashOf(j, today) });
+  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], kids: kidDays(j, today), home: r.birth ? m.homeDays(m.familyAll(today, j), today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: m.moreNotices(r, today, days), clash: clashOf(j, today) });
 }
 
 const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('WidgetData');
@@ -70,7 +66,7 @@ export function widgetJson(days: DigestDay[], today: string): string {
     tz: chosenZone() ?? '',
     days: days.map((x) => ({ d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(x.t), yi: x.yi.map(f), ji: x.ji.map(f), h: x.h ?? '' })),
     picks: comingDates(today).slice(0, 5).map((p) => ({ d: p.date, name: f(p.name) })),
-    say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: f('离'), more: f('还有'), day: '天', today: '今天', tomorrow: '明天', none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
+    say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天', tomorrow: '明天', none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
 }
 
@@ -107,7 +103,7 @@ export function startRemind() {
   if (!hasNativeBridge()) return;
   let t = 0;
   const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void syncRemind().catch(() => {}), 1200); };
-  for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang']) window.addEventListener(e, soon);
+  for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang', 'huangli:family', 'huangli:after']) window.addEventListener(e, soon);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
   void import('@capacitor/local-notifications').then(({ LocalNotifications: LN }) => LN.addListener('localNotificationActionPerformed', (a) => {
     const hash: unknown = a.notification.extra?.hash;

@@ -859,7 +859,7 @@ function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => 
   const picked = usePicked();
   const [jia] = useJia();
   const last = lastEvent();
-  const on = last && !(picked[last]! >= today) ? last : undefined;
+  const on = last && !picked[last]?.some((d) => d >= today) ? last : undefined;
   const [go, setGo] = useState(false);
   useEffect(() => afterFirstView(() => setGo(true)), []);
   const tm = addDays(today, 1);

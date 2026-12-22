@@ -1,0 +1,108 @@
+/**
+ * 首页「倒数」那一行（T-首页版面.md 第 3 块）：定好的日子、家里的日子、应景的日子、「昨天搬家，顺利吗？」都从这里给，不另加卡片。
+ * 这里不碰历法库：农历那些由 homePlan.ts 按需算好，存在本机，下次打开首帧就有。
+ */
+import { useEffect, useState } from 'react';
+import { ASK_DAYS, asks, askSay, type Answer } from '../domain/after';
+import type { EventId } from '../domain/almanacShared';
+import { leftSay } from '../domain/countdown';
+import { FAMILY_EVT } from './family';
+import { jiaDue, loadStore } from './jia';
+import { comingDates, daysTo, type Coming } from './picked';
+
+export const AFTER_EVT = 'huangli:after';
+/** 办完怎么答的：键「叫法|日期」。 */
+const AFTER = 'huangli.after.v1';
+/** 要准备的事打了勾的：键「叫法|日期」，值是那几条的原文。 */
+const PREP = 'huangli.prep.v1';
+const SOON = 'huangli.soon.v1';
+
+const read = <T,>(key: string): Record<string, T> => {
+  try { const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, T>) : {}; } catch { return {}; }
+};
+/** 键里带日期的：过了一年的清掉，不越存越多。 */
+function put<T>(key: string, k: string, v: T): boolean {
+  const old = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
+  try { localStorage.setItem(key, JSON.stringify({ ...Object.fromEntries(Object.entries(read<T>(key)).filter(([x]) => x.slice(-10) >= old)), [k]: v })); } catch { return false; }
+  window.dispatchEvent(new Event(AFTER_EVT));
+  return true;
+}
+export const dayKey = (x: { name: string; date: string }) => `${x.name}|${x.date}`;
+export const answerOf = (x: { name: string; date: string }): Answer | undefined => read<Answer>(AFTER)[dayKey(x)];
+export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
+export const ticked = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
+export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
+
+const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** 办完了还没答的（往前看 7 天），刚办完的在前。 */
+export const askList = (today: string): Coming[] => comingDates(shift(today, -ASK_DAYS)).filter((x) => x.date < today && asks(x.name) && !answerOf(x)).reverse();
+/** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
+export function bornAsk(today: string): { name: string; date: string } | undefined {
+  const s = loadStore();
+  const j = s.sets[s.cur] ?? {};
+  const k = j.pregnant && !jiaDue(j, today) ? (j.kids ?? []).find((x) => x.birth <= today && daysTo(today, x.birth) <= 42) : undefined;
+  const x = k && { name: '宝宝出生', date: k.birth };
+  return x && !answerOf(x) ? x : undefined;
+}
+
+/**
+ * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
+ * note：点开看到的一句；event：选日子里定的，点了去那天。
+ */
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born'; of?: string; note?: string }
+/** homePlan.ts 算好的：show 从哪天起上这一行。 */
+export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string }
+/** 家里的日子、我家一改就重算。 */
+const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
+const soonSaved = (): { key: string; at: string; items: Soon[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
+
+/** 宝宝满月、百日不放进来：撕页里「小满第 24 天，满月还有 6 天」已经说了，同一屏不说两遍。 */
+export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
+  const born = bornAsk(today);
+  const asked: LineItem[] = [
+    ...askList(today).map((x) => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after' as const, of: x.name })),
+    ...(born ? [{ key: 'born', name: '宝宝出生了吗？', date: born.date, sang: false, hash: '#/today?jia=1', ask: 'born' as const, of: '宝宝出生' }] : []),
+  ];
+  const all: LineItem[] = [
+    ...comingDates(today).map(({ key, name, date, sang, hash, event }) => ({ key, name, date, sang, hash, event })),
+    ...soon.filter((x) => x.show <= today && x.date >= today).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
+  ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
+  // 今天、明天的事最要紧，其次是等着答的，再后面照日子
+  const near = all.filter((x) => daysTo(x.date, today) <= 1);
+  return [...near, ...asked, ...all.filter((x) => !near.includes(x))];
+}
+/** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」。一件都没有给 null。 */
+export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number } | null {
+  const a = xs[0];
+  if (!a) return null;
+  if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1 };
+  const same = xs.filter((x) => !x.ask && x.date === a.date && x.sang === a.sang);
+  let n = same.length;
+  while (n > 1 && same.slice(0, n).map((x) => x.name).join('、').length > 12) n--;
+  const said = same.slice(0, n);
+  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n };
+}
+/** 首页用这个。农历的那些第一次要算一下，算好存本机，以后首帧就有。 */
+export function useLine(today: string): LineItem[] {
+  const [n, tick] = useState(0);
+  useEffect(() => {
+    const on = () => tick((x) => x + 1);
+    const evts = ['huangli:picked', 'huangli:jia', FAMILY_EVT, AFTER_EVT, 'storage'];
+    for (const e of evts) window.addEventListener(e, on);
+    return () => { for (const e of evts) window.removeEventListener(e, on); };
+  }, []);
+  const key = soonKey();
+  const saved = soonSaved();
+  const ok = saved?.key === key;
+  useEffect(() => {
+    if (ok && saved?.at === today) return;
+    let live = true;
+    import('./homePlan').then((m) => m.soonDays(today)).then((items) => {
+      if (!live) return;
+      try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, items })); } catch { /* 存不了：定好的日子照样倒数 */ }
+      tick((x) => x + 1);
+    }, () => {});
+    return () => { live = false; };
+  }, [today, key, ok, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  return lineItems(today, ok ? saved!.items : []);
+}
