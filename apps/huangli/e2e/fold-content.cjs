@@ -138,7 +138,7 @@ const words = new Map(); // 套话 → 出现的页面
   await page.goto(`${BASE}/#/pro`);
   if (await page.locator('text=新建：入宅日课').first().waitFor({ timeout: 20000 }).then(() => true, () => false)) {
     await page.locator('text=新建：入宅日课').first().click();
-    const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click();
+    const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     await page.locator('#pro-info').waitFor({ timeout: 20000 }).catch(() => {});
     await field('馆号').fill('某某堂').catch(() => {}); await field('师傅署名').fill('某师傅').catch(() => {}); await field(/写给谁|客户称呼/).fill('甲先生（虚构）').catch(() => {});

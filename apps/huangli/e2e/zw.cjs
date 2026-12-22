@@ -153,7 +153,7 @@ const tasks = {
       await page.locator('text=新建：婚嫁日课').waitFor({ timeout: 45000 });
       await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
       const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
       const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
       await field('馆号').fill('某某堂');
@@ -346,7 +346,7 @@ const tasks = {
     await page.goto(M + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
     await field('馆号').fill('某某堂');
@@ -611,7 +611,7 @@ const tasks = {
     await page.goto(M + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     let seen = false;
     for (let i = 0; i < 8; i++) { await wait(500); if (/择日暂时连不上/.test(await page.locator('main').innerText())) seen = true; }
     check('M-11', !seen, seen ? '先显示「择日暂时连不上」' : '没有误报');
@@ -623,7 +623,7 @@ const tasks = {
     await page.goto(F + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click();
+    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     await wait(2500);
     const t = await page.locator('main').innerText();
     const n = (t.match(/需要会员|要开通会员/g) ?? []).length;
