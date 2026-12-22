@@ -141,3 +141,7 @@
 ## 五、复刻脚本
 
 2026-12-06 收齐全部研读会话写的 598 个脚本入库：[scripts/](scripts/README.md)（按书分目录）。
+
+## 录入记录的去处（2026-12-22）
+
+App 直接显示 `docs/knowledge/`，所以这天把里面的录入记录（页码与行号、自检命令和结果、脚本名、校字指引、内部编号，约 3059 处）清掉，知识内容不动。要查某条在哪一页、当时怎么自检，看清理前的提交 `8c8e334c`：`git show 8c8e334c:docs/knowledge/<文件>`。以后新录的页码、自检只写进 `docs/sources/books/<编号>.md`；`tests/round10b-D.test.ts` 会挡住写回 `docs/knowledge/` 的。
