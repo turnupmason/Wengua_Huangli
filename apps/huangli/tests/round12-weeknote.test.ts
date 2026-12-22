@@ -1,5 +1,6 @@
 // 周日晚上说一句下周（D-0043）
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { planned, readRemind, saveRemind } from '../src/services/remind';
 import { weekNotes } from '../src/domain/weekNote';
 import type { DigestDay } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
@@ -17,4 +18,16 @@ it('当天就是周日：说今晚这条；末尾不满一周的不说半截', (
 it('多于三件说还有几件', () => {
   const own = ['28', '29', '30', '31'].map((d) => ({ name: `事${d}`, date: `2026-12-${d}` }));
   expect(weekNotes('2026-12-27', own, days('2026-12-27', 8))[0].body).toBe('周一是事28，周二是事29，周三是事30，还有 1 件。');
+});
+
+afterEach(() => { vi.useRealTimers(); localStorage.clear(); });
+it('开关存得住；打开才排，和家里的日子一起', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-22T04:00:00Z'), toFake: ['Date'] });
+  saveRemind({ week: true });
+  expect(readRemind()).toEqual({ week: true });
+  localStorage.setItem('huangli.family.v1', JSON.stringify([{ id: 'a', kind: 'birth', name: '奶奶', m: 11, d: 23 }]));
+  const xs = (await planned({ week: true }, days('2026-12-22', 20, ['2026-12-30']))).filter((x) => x.hash === '#/zhou');
+  expect(xs[0]).toMatchObject({ at: '2026-12-27T19:00', title: '下周怎么安排' });
+  expect(xs[0].body).toContain('周四是奶奶的农历生日');
+  expect((await planned({ fest: true }, days('2026-12-22', 20, ['2026-12-30']))).some((x) => x.hash === '#/zhou')).toBe(false);
 });

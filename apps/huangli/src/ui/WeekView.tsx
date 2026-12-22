@@ -2,6 +2,7 @@
 import { nowClock } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { useJia } from '../services/jia';
+import { hasNativeBridge } from '../services/platform';
 import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
 import { useRemote } from './common';
 import { tidy, tidyUser } from './tidy';
@@ -34,7 +35,7 @@ export function WeekView() {
             </span></li>
           ))}</ul>
         </section>
-        <p><a href="#/tixing">{tidy('每周日晚上提醒我看下周')}<span aria-hidden="true"> ›</span></a></p>
+        {hasNativeBridge() && <p><a href="#/tixing">{tidy('每周日晚上提醒我看下周')}<span aria-hidden="true"> ›</span></a></p>}
       </>}
     </div>
   );

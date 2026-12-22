@@ -15,6 +15,8 @@ import { seasons } from '../domain/season';
 import { displayName, type CloudUser } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
 import { useFamily } from '../services/family';
+import { useShuns } from '../services/shun';
+import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
 import { doneDates, useOpen, type LineItem } from '../services/homeLine';
 import { homeAll } from '../services/homePlan';
@@ -54,6 +56,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
   const dreams = CALENDAR_ONLY ? [] : readDreams();
   const names = favNames();
   const score = askScore(asks);
+  const shuns = Object.keys(useShuns()).length;
   return (
     <div className="remind-page mine-page">
       <h1>我的</h1>
@@ -76,6 +79,12 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       </section>
 
       <FamilyDays />
+      <section className="remind-card">
+        <ul className="mine-list">
+          <Line href="#/zhou" name={weekFrom(today) === today ? '这一周怎么安排' : '下周怎么安排'} say="理发、约人、签约各挑哪天" />
+          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，看黄历说的准不准'} />
+        </ul>
+      </section>
       <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
       <DoneCard today={today} />
       <YearCard today={today} state={state} />

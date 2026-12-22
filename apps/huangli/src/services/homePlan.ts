@@ -5,6 +5,7 @@ import { ASK_DAYS, asks, askSay, chainOf } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import { leftSay } from '../domain/countdown';
+import { NO_HOUR } from '../domain/decisive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, gap, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -116,7 +117,6 @@ export function chongSay(date: string, today: string, sang = false, home = false
 }
 /** 这件事最好的一段钟点，一句（免费只给这一段）；领证、宴席、考试、看病不挑钟点。断网用上次取到的。 */
 const HOUR = 'huangli.hour.v1';
-const NO_HOUR = new Set<EventId>(['yanke', 'manyue', 'bairi', 'kaoshi', 'qiuyi']);
 export async function hourSay(x: { event?: EventId; name: string; date: string }): Promise<string> {
   if (!x.event || NO_HOUR.has(x.event) || x.name === '领证') return '';
   const { couple, zhu } = pickDefaults(x.event, jiaNow(), nowClock().day);

@@ -8,6 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
 import { MAX_NOTICES, notices, type RemindSet } from '../domain/remind';
 import { taishenTop } from '../domain/taishen';
+import { weekNotes } from '../domain/weekNote';
 import { myDigest } from './digest';
 import { openDates } from './homeLine';
 import { elderName, chongFamily, expecting, jiaNames, leadBirth, loadStore, wifeLead, type Jia } from './jia';
@@ -22,7 +23,7 @@ export function readRemind(): RemindSet {
     return {
       ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x.daily ?? '') ? { daily: x.daily } : {}), ...(/^1?2?3?4?5?6?7?$/.test(x.wd ?? '') && x.wd && x.wd.length < 7 ? { wd: x.wd } : {}),
       // 宝宝满月、百日、周岁原来单独一个开关（kid），现在跟着家里的日子（D-0042）
-      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true || x.kid === true ? { birth: true } : {}), ...(x.fest === true ? { fest: true } : {}),
+      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true || x.kid === true ? { birth: true } : {}), ...(x.fest === true ? { fest: true } : {}), ...(x.week === true ? { week: true } : {}),
       ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
     };
   } catch { return {}; }
@@ -60,7 +61,7 @@ export async function planned(r: RemindSet, days: DigestDay[]) {
   const [m, { shenDays, moonDays }] = await Promise.all([import('./homePlan'), import('../domain/lunarNext')]);
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: m.moreNotices(r, today, days), clash: clashOf(j, today), tai: taiOf(j) });
+  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: [...m.moreNotices(r, today, days), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], clash: clashOf(j, today), tai: taiOf(j) });
 }
 
 const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('WidgetData');

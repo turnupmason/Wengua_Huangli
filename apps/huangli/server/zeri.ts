@@ -14,6 +14,7 @@ import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { lateSay } from '../src/domain/rank';
 import { rowCard } from '../src/domain/pickCard';
+import { goAnyway } from '../src/domain/calendarShare';
 import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
@@ -167,6 +168,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const body = `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <a href="${BASE}/">按事看吉日</a> › <span>${esc(name)}</span></nav>
 <h1>${esc(name)}<span class="sub">哪天是好日子</span></h1>
 <p class="lead">${esc(EVENT_PLAIN[ev])}。${monthly && !couple ? `<a class="nw" href="#year">全年一览 ›</a>` : ''}</p>
+${ev === 'kaoshi' || ev === 'qiuyi' ? `<p class="lead"><b>${goAnyway(ev)}。</b>${ev === 'kaoshi' ? '能自己约日子的（驾考、机考）' : '不急、能自己定日子的'}，再看下面。</p>` : ''/* 和 App 同一句（D-0042 L01-6） */}
 ${couple ? '' : LEGEND}
 ${parts.join('\n')}
 <section class="plain">

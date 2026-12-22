@@ -7,7 +7,7 @@ import type { DigestDay } from './digest';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
 /** wd：每天一句只在周几响（'1'＝周一……'7'＝周日，如 '13567'），没有就是天天（L03-8）。宝宝满月、百日、周岁并进 birth（L05-3），原来单独的 kid 读出时并过来。 */
-export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; birth?: boolean; fest?: boolean; gods?: string[] }
+export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; gods?: string[] }
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
 export interface Notice { at: string; title: string; body: string; hash: string; daily?: true }
 export interface LunarDay { name: string; date: string; lunar: string }

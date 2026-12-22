@@ -104,6 +104,9 @@ function AppRemind({ picks, shen }: { picks: Coming[]; shen: string[] }) {
       <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
         <p className="remind-note">{tidy('小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。')}</p>
       </Row>
+      <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排">
+        <p className="remind-note">{tidy('周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。')}<a href="#/zhou">先看这一周<span aria-hidden="true"> ›</span></a></p>
+      </Row>
       <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
       </Row>
