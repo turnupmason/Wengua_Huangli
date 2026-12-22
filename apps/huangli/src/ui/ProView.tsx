@@ -1215,7 +1215,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
   return (
-    <div className="pro-page">
+    <div className={`pro-page${c.type === 'sangshi' || (c.items.length === 1 && c.items[0] === 'anzang') ? ' is-mourn' : ''}`}>{/* 第十轮 z9-N2：丧事不用绿牌、绿字、绿框 */}
       <header className="alm-pagehead">
         <div>
           {/* 小白通读第三轮：家用版不说「委托」 */}

@@ -547,3 +547,5 @@ div.pro-warn p { margin: 0; }
 .app .pro-page .pro-later { padding-block: 10px; line-height: 1.5; text-align: start; }
 /* v12-N3：日期旁边的等级章 */
 .app .pro-page .alm-rank-row b > .seal { margin-inline-start: 8px; vertical-align: 2px; }
+/* z9-N2：丧事日课单素色 */
+.app .pro-page.is-mourn { --ji: var(--mo-2); --ji-bg: var(--rule); }
