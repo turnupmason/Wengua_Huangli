@@ -64,9 +64,9 @@ const dayNo = (d: string) => Date.parse(`${d}T00:00:00Z`) / 864e5;
 export const evenDay = (d: string) => dayNo(d) % 2 === 0;
 const at = <T,>(xs: T[], n: number) => xs[((n % xs.length) + xs.length) % xs.length];
 
-/** 相连的两个时辰并成一段，只留钟点：「好时辰：巳时（9–11 点，上午）、…」→「9–11、15–17 点」。和今日页一样全列（第十一轮 r27-6）。 */
+/** 相连的两个时辰并成一段，只留钟点：「好时辰：巳时（9–11 点，上午）、…」→「9–11、15–17 点」。和今日页一样全列（第十一轮 r27-6）；只给坐车、开车出远门挑的那几个不算平常办事的钟点。 */
 export const spanOf = (hours = ''): string | undefined => {
-  const span = [...hours.matchAll(/时（(\d+–\d+) ?点/g)].map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0])
+  const span = [...hours.split('（坐车、开车出远门')[0].matchAll(/时（(\d+–\d+) ?点/g)].map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0])
     .reduce<number[][]>((out, x) => (out.at(-1)?.[1] === x[0] ? [...out.slice(0, -1), [out.at(-1)![0], x[1]]] : [...out, x]), []);
   return span.length ? `${span.map((x) => x.join('–')).join('、')} 点` : undefined;
 };

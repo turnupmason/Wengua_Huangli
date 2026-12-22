@@ -220,6 +220,8 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   };
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留
   if (!/看病|求医/.test(out.summary)) out.summary = out.summary.replace(/；真有病照常看医生/g, '');
+  // 正月初四到初八照习俗开工开市：和今日页一样，开业不算进「大事另挑」（第十一轮）
+  if (/^正月初[四五六七八]$/.test(leaf.lunarLabel)) out.summary = out.summary.replace('结婚、开业这类', '结婚这类');
   return fl && !out.summary.startsWith(fl) ? { ...out, summary: `${fl}${out.summary}` } : out;
 }
 /**
