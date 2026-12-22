@@ -13,12 +13,12 @@ const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ name: '大宝', birth: '2015-03-18' }] };
 const to = (sel, gap = 70) => (p) => p.evaluate(([s, g]) => { const e = document.querySelector(s); if (!e) throw Error('没有 ' + s); scrollTo(0, e.getBoundingClientRect().top + scrollY - g); }, [sel, gap]);
 const SHOTS = [
-  ['1', '/#/pick?e=banjia&m=2027-04&d=' + (process.env.DAY || '2027-04-29'), false, async (p) => {
+  ['2', '/#/pick?e=banjia&m=2027-04&d=' + (process.env.DAY || '2027-04-29'), false, async (p) => {
     await p.locator('.alm-basis-title', { hasText: /每部[书書]怎/ }).first().click(); await p.waitForTimeout(500);
     await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); });
   }],
   ['4', '/#/pick', false],
-  ['2', '/#/pick?e=banjia&m=2027-04', false, to('.alm-grid', 190)],
+  ['1', '/#/pick?e=banjia&m=2027-04', false, to('.alm-calnav, .alm-cal', 76)],
   ['3', '/#/today', false],
   ['5', '/#/pick?e=banjia&m=2027-04', true, to('.alm-rank')],
   ['6', '/#/tuisuan/wenchang', true, async (p) => {
@@ -29,9 +29,9 @@ const SHOTS = [
 ].filter((s) => !only || only.includes(s[0]));
 // 编号、标题、说明、标签（要会员的写明，App Store 审核指南 2.3.2）
 const COPY = [
-  ['1', '这本说宜，那本说忌，\n听谁的？', '八部古书怎么说，一本一本摊开给你看', '会员可看'],
-  ['2', '哪天能办，\n一眼看完整个月', '好日子标绿，大凶打叉', '会员可看'],
-  ['3', '今天宜什么、\n几点好', '每天免费，不用登录', ''],
+  ['1', '这本说宜，那本说忌，\n听谁的？', '八部古书合看，好日子替你标出来', '会员可看'],
+  ['2', '每部书怎么说，\n都摊开给你看', '说宜的、说忌的都列，不用猜', '会员可看'],
+  ['3', '今天宜什么、\n忌什么', '每天免费，不用登录', ''],
   ['4', '先点要办的事', '搬家、结婚、开业、剃胎头，共 117 件', ''],
   ['5', '填上家人生日，\n避开冲到自家人的日子', '完整生日只存在你的手机上', '会员可看'],
   ['6', '起名、合婚、考试，\n先说结论，再说怎么做', '20 项推算，照古书推', '每项可免费试 1 次'],

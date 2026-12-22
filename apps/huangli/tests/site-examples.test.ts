@@ -8,20 +8,22 @@ const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html')
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
   expect(page).toContain('八部古书合看');
-  // 表里八部书都列出：第八部《剋择讲义》一行只复核、不计票；只在搬家那格标俗忌（入宅周堂），和逐日结论一致
+  // 表里八部书都列出：第八部《剋择讲义》一行只复核、不计票
   expect(page).toContain('最后一行《剋择讲义》不计票，只复核忌日。');
-  expect(page).toContain('<tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td class="avoid" aria-describedby="review-note">俗忌†</td><td>—</td><td>—</td></tr>');
+  expect(page).toContain('<tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td aria-describedby="review-note">可化解†</td><td aria-describedby="review-note">可化解†</td><td>—</td></tr>');
   expect(page).toContain(`可选 ${PICK_COUNT} 件事`);
-  for (const [event, yes, no] of [['banjia', 3, 0], ['chuxing', 2, 1], ['kaiye', 1, 1]] as const) {
-    const day = eventMonth('2027-01', event).days[22];
-    const link = `e=${event}&amp;m=2027-01&amp;d=${day.date}`;
+  for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
+    const day = eventMonth('2027-04', event).days[16];
+    const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;
     const card = page.split('<div class="verdict"').find(block => block.split('</div>')[0].includes(link));
     expect(card?.split('</div>')[0]).toContain(`<b>${tierOf(day)}</b>`);
     expect(day.zonghe?.yes).toHaveLength(yes);
     expect(day.zonghe?.no).toHaveLength(no);
-    // 1.40.0（D-0035 F03 B）：搬家不动土，三条老讲究（含入宅周堂）只排序不降等，不在「为什么」里，只在留意里
-    expect(day.cautions.join('；').includes('入宅周堂')).toBe(event === 'banjia');
-    expect(day.zonghe?.why.join('；').includes('入宅周堂')).toBe(false);
+    // 搬家、开业逢《剋择讲义》的小忌，都是可化解、不改等级的；搬家没有别的提醒
+    const kz = day.cautions.filter((c) => c.startsWith('《剋择讲义》'));
+    expect(kz.length > 0).toBe(event !== 'titou');
+    expect(kz.every((c) => c.includes('等级不变'))).toBe(true);
+    if (event === 'banjia') expect(day.cautions).toEqual(kz);
   }
 });
 

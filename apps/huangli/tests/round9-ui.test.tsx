@@ -70,8 +70,10 @@ describe('U5：官网介绍页', () => {
   it('figcaption 只给直接子元素上金色宋体（「未填个人资料」后三字不再变色）', () => {
     expect(page).toContain('.sample figcaption > span:first-child {');
   });
-  it('示例卡不再「没有书说忌」又「三条老讲究说不宜」读着打架（ios17-4）', () => {
-    expect(page).toContain('另有三条民间老讲究（不是书上的宜忌，不改等级）说这天不宜搬家');
+  it('示例卡不再一边「上吉」一边「不宜搬家」（ios17-4；2026-12-22 旁人试看仍说最劝退，换成没有老讲究说不宜的一天）', () => {
+    const move = page.slice(page.indexOf('id="move"'), page.indexOf('id="open-shop"'));
+    expect(move).toContain('没有一部说忌，所以是上吉');
+    expect(move).not.toMatch(/不宜|老讲究/);
   });
   it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
     expect(page).toContain('每项可免费试 1&nbsp;次（做七排期 2&nbsp;次）');

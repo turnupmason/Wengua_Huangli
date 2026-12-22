@@ -30,8 +30,8 @@
    按钮与选中一律墨色；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-266794b9cd.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-9555fc46c3.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-0089bf93fe.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-a4078e843d.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -187,10 +187,8 @@ p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-b
 .votes tr.review th small { display: block; color: var(--mo-3); font: var(--t1)/1.4 var(--sans); }
 .votes tfoot { font-weight: 600; }
 .sample[data-choice="move"] tr > :nth-child(2),
-.sample[data-choice="travel"] tr > :nth-child(3),
-.sample[data-choice="open-shop"] tr > :nth-child(4) { background: var(--hong-bg); }
-.vote-source { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -8px; color: var(--jin); text-decoration: underline; text-underline-offset: .24em; }
-.vote-source:hover { color: var(--hong); }
+.sample[data-choice="open-shop"] tr > :nth-child(3),
+.sample[data-choice="haircut"] tr > :nth-child(4) { background: var(--hong-bg); }
 .votes p { margin: 12px 0 16px; color: var(--mo-2); font: 14px/1.7 var(--sans); }
 @media (min-width: 720px) and (min-height: 441px) {
 }
@@ -587,64 +585,62 @@ section.sec.alt { background: var(--card); }
           <a href="/huangli/app/#/pick?e=chuxing" data-e="chuxing">出行</a>
         </div>
         <a class="ask-out" href="/huangli/app/#/pick?e=banjia" aria-live="polite" hidden
-          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来四个月没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-n"></span></a>
+          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来四个月没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有："><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-n"></span></a>
       </section>
       <div class="ctas">
         <a class="btn zhu" href="/huangli/app/">查看今日黄历</a>
         <a class="btn" href="/huangli/app/#/pick">全部 117&nbsp;件事</a>
       </div>
-      <p class="hero-note">每天宜忌和选日预告免费，不用登录。逐日理由和办事时辰要会员。</p>
+      <p class="hero-note">免费，不用登录。想看每天的理由和办事时辰，再开通会员。</p>
     </div>
-    <!-- 2027-01-23，按北京时间、未填我家。与 eventMonth 三项的 zonghe 及 leafOf 对照。 -->
+    <!-- 2027-04-17，按北京时间、未填我家。与 eventMonth 三项的 zonghe 及 leafOf 对照。 -->
     <figure class="sample" data-choice="move">
       <figcaption><span>同一天，换件事就不一样</span><span>示例</span></figcaption>
       <div class="sample-day">
-        <time datetime="2027-01-23"><span>2027&nbsp;年 1&nbsp;月</span><b>23</b></time>
-        <div>星期六 <br>农历腊月十六<br><span>丙午年　辛丑月　壬寅日</span></div>
+        <time datetime="2027-04-17"><span>2027&nbsp;年 4&nbsp;月</span><b>17</b></time>
+        <div>星期六 <br>农历三月十一<br><span>丁未年　甲辰月　丙寅日</span></div>
       </div>
       <div class="sample-switch" role="group" aria-label="切换事项，比较同一天的结果" hidden>
         <button type="button" aria-pressed="true" aria-controls="move">搬家</button>
-        <button type="button" aria-pressed="false" aria-controls="travel">出行</button>
         <button type="button" aria-pressed="false" aria-controls="open-shop">开业</button>
+        <button type="button" aria-pressed="false" aria-controls="haircut">理发</button>
       </div>
       <div class="results" aria-live="polite" aria-atomic="true">
         <div class="verdict" id="move">
           <p><b>上吉</b>搬家入宅</p>
-          <p>三部书说宜，没有书说忌，所以是上吉。另有三条民间老讲究（不是书上的宜忌，不改等级）说这天不宜搬家，所以在同样上吉的日子里排在后面。</p>
-          <a href="/huangli/app/#/pick?e=banjia&amp;m=2027-01&amp;d=2027-01-23">查看 1&nbsp;月 23&nbsp;日的搬家日历 ›</a>
-        </div>
-        <div class="verdict" id="travel" hidden>
-          <p><b>平</b>出行远行</p>
-          <p>两票宜、一票忌（《协纪辨方书》）。只要有一部书说忌，就到不了吉，所以是平。</p>
-          <a href="/huangli/app/#/pick?e=chuxing&amp;m=2027-01&amp;d=2027-01-23">查看 1&nbsp;月 23&nbsp;日的出行日历 ›</a>
+          <p>三部书说宜，别的书没提到搬家，没有一部说忌，所以是上吉，可以办。</p>
+          <a href="/huangli/app/#/pick?e=banjia&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天搬家 ›</a>
         </div>
         <div class="verdict" id="open-shop" hidden>
-          <p><b>凶</b>开业开张</p>
-          <p>一票宜、一票忌。宜忌一样多时从忌，所以是凶。说忌的是《玉匣记》：它的开张吉日名单里没有这一天（壬寅日）。</p>
-          <a href="/huangli/app/#/pick?e=kaiye&amp;m=2027-01&amp;d=2027-01-23">查看 1&nbsp;月 23&nbsp;日的开业日历 ›</a>
+          <p><b>平</b>开业开张</p>
+          <p>三部书说宜，《鳌头通书》说忌。书里说法不一，所以只到「平」：能考虑，有更好的日子先用别的。</p>
+          <a href="/huangli/app/#/pick?e=kaiye&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天开业 ›</a>
+        </div>
+        <div class="verdict" id="haircut" hidden>
+          <p><b>凶</b>理发剃头</p>
+          <p>《玉匣记》说宜，《鳌头通书》说丙日不剃头。宜忌一样多时听忌的，所以是凶。</p>
+          <a href="/huangli/app/#/pick?e=titou&amp;m=2027-04&amp;d=2027-04-17">在日历里看这天理发 ›</a>
         </div>
       </div>
-      <p class="sample-zone">按北京时间、没填个人资料算。打开日历后，时辰按办事地时间显示。</p>
+      <p class="sample-zone">这是没填家人资料的结果。填了生日，会避开和你家相冲的日子。</p>
       <details class="votes">
-        <summary>1&nbsp;月 23&nbsp;日，每部书怎么说？</summary>
+        <summary>这一天，每部书怎么说？</summary>
         <div>
-          <table aria-label="2027 年 1 月 23 日，搬家、出行和开业各书怎么说">
-            <thead><tr><th scope="col">古书</th><th scope="col">搬家</th><th scope="col">出行</th><th scope="col">开业</th></tr></thead>
+          <table aria-label="2027 年 4 月 17 日，搬家、开业和理发各书怎么说">
+            <thead><tr><th scope="col">古书</th><th scope="col">搬家</th><th scope="col">开业</th><th scope="col">理发</th></tr></thead>
             <tbody>
-              <tr><th scope="row">玉匣记</th><td class="favor">宜</td><td class="favor">宜</td><td class="avoid" aria-describedby="vote-note">忌*</td></tr>
-              <tr><th scope="row">协纪辨方书<br>诹吉便览</th><td>—</td><td class="avoid">忌</td><td>—</td></tr>
-              <tr><th scope="row">鳌头通书</th><td class="favor">宜</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">玉匣记</th><td class="favor">宜</td><td class="favor">宜</td><td class="favor">宜</td></tr>
+              <tr><th scope="row">协纪辨方书<br>诹吉便览</th><td class="favor">宜</td><td class="favor">宜</td><td>—</td></tr>
+              <tr><th scope="row">鳌头通书</th><td>—</td><td class="avoid">忌</td><td class="avoid" aria-describedby="vote-note">忌*</td></tr>
               <tr><th scope="row">臞仙肘后神枢</th><td>—</td><td>—</td><td>—</td></tr>
-              <tr><th scope="row">董公选择日要览</th><td class="favor">宜</td><td class="favor">宜</td><td class="favor">宜</td></tr>
-              <tr><th scope="row">历学会通</th><td>—</td><td>—</td><td>—</td></tr>
-              <tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td class="avoid" aria-describedby="review-note">俗忌†</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">董公选择日要览</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">历学会通</th><td class="favor">宜</td><td class="favor">宜</td><td>—</td></tr>
+              <tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td aria-describedby="review-note">可化解†</td><td aria-describedby="review-note">可化解†</td><td>—</td></tr>
             </tbody>
             <tfoot><tr><th scope="row">综合</th><td>上吉</td><td>平</td><td>凶</td></tr></tfoot>
           </table>
-          <p id="vote-note">* 《玉匣记》的「开张店肆吉日」名单里没有壬寅日，原文并没有直说这天忌开业；这里按这份名单算它一票忌。<br>
-            <a class="vote-source" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md&amp;l=385&amp;h=开张店肆">核对《玉匣记》开张吉日表 ›</a>
-          </p>
-          <p id="review-note">† 《剋择讲义》说这天入宅周堂值「离」，是上面说的三条老讲究之一。</p>
+          <p id="vote-note">* 《鳌头通书》剃头篇说丙日、丁日不剃头，这天是丙寅日。</p>
+          <p id="review-note">† 《剋择讲义》说这天逢天贼等小忌，书里有化解的办法，所以只提醒，不改等级。</p>
           <p>表里八部书：前七部投六票，《协纪》和《诹吉》同源，合算一票，两书说法不同时以《协纪》为准。「—」表示这部书当天对这件事没说宜也没说忌，不计票。最后一行《剋择讲义》不计票，只复核忌日。</p>
         </div>
       </details>
@@ -657,8 +653,8 @@ section.sec.alt { background: var(--card); }
     <h2 class="sec">打开就是这个样子</h2>
   </div>
   <ul class="looks-row" tabindex="0" aria-label="三张软件画面，可左右滑动">
-    <li><img data-fan src="/huangli/img/app-books.webp" width="440" height="956" loading="lazy" decoding="async" alt="选日子里一天的「每部书怎么说」：《玉匣记》说不宜搬家入宅，《协纪辨方书》《历学会通》说可以，其余几部当天没说到"><h3>每部书怎么说，摊开给你看<span class="chip">会员</span></h3><p>哪部说宜、哪部说忌、哪部没提，一本一本列清楚。</p></li>
     <li><img data-fan src="/huangli/img/app-month.webp" width="440" height="956" loading="lazy" decoding="async" alt="2027 年 4 月搬家入宅的月历：2 日、17 日标绿写上吉，5 日、29 日写平，大凶的日子打叉"><h3>哪天能办，一眼看完整个月<span class="chip">会员</span></h3><p>好日子标绿，大凶打叉，凶的日子变灰。</p></li>
+    <li><img data-fan src="/huangli/img/app-books.webp" width="440" height="956" loading="lazy" decoding="async" alt="选日子里一天的「每部书怎么说」：《玉匣记》说不宜搬家入宅，《协纪辨方书》《历学会通》说可以，其余几部当天没说到"><h3>每部书怎么说，摊开给你看<span class="chip">会员</span></h3><p>哪部说宜、哪部说忌、哪部没提，一本一本列清楚。</p></li>
     <li><img data-fan src="/huangli/img/app-leaf.webp" width="440" height="956" loading="lazy" decoding="async" alt="2026 年 12 月 24 日的今日页：农历冬月十六，黄道日，左边列宜、右边列忌，写明好时辰和冲哪个生肖"><h3>今天宜什么、几点好<span class="chip free">免费</span></h3><p>像撕一页老黄历，多一句大白话。</p></li>
   </ul>
 </section>
@@ -980,9 +976,9 @@ section.sec.alt { background: var(--card); }
 // 字表只收本页用到的字和词，由 apps/huangli/tests/site-fanti.test.ts 从 App 的 src/domain/fanti.ts 生成：
 // 改了本页文字后跑 MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts 重做；没重做的话这个测试会失败。
 // <fanti>
-var FJ = '问黄历办说为么内价开单场给择师帮数这听谁书选别条写结业签约装预费录时会员换样农腊没间讲级里后远两协纪张从记个资显诹览鳌头枢学义复计综并对离准当摊标绿变几点页话来过网络无冲岁节气还订双动带详属龙进门筛荐类见与据墙铺顶营车户满项宝请亲厂长试应发烫殡愿庙宫观扫坟论处参范围软纸词买针诉梦输笔画读边摆报儿关适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财虑余绍课较检仅实际额银组织体暂规则断语职丧馆连档谨横竖红电图设备机导专题吗传统广闻讯术释态栏着补于殓灵斩启攒寿妇钉旧医询称务识隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
-var FF = '問黃曆辦說為麼內價開單場給擇師幫數這聽誰書選別條寫結業簽約裝預費錄時會員換樣農臘沒間講級裡後遠兩協紀張從記個資顯諏覽鰲頭樞學義復計綜並對離準當攤標綠變幾點頁話來過網絡無沖歲節氣還訂雙動帶詳屬龍進門篩薦類見與據牆鋪頂營車戶滿項寶請親廠長試應發燙殯願廟宮觀掃墳論處參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財慮餘紹課較檢僅實際額銀組織體暫規則斷語職喪館連檔謹橫豎紅電圖設備機導專題嗎傳統廣聞訊術釋態欄著補於殮靈斬啟攢壽婦釘舊醫詢稱務識隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
-var FW = '登录 登入 腊月 十二月 复核 複核 周四 週四 周日 週日 周六 週六 理发 理髮 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周一 週一 周二 週二 周三 週三 周五 週五 冬月 十一月 服务器 伺服器';
+var FJ = '问黄历办说为么内价开单场给择师帮数这听谁书选别条写结业签约装费录时会员换样农发没里张鳌头虑记资冲协纪诹览后枢学讲义复计综贼级两准当对个标绿变摊几点页话来过网络无岁节气还订双动带预详属龙进门筛荐类见与据墙铺顶营车户满项宝请亲厂远长试应烫殡愿庙宫观扫坟论处参范围软纸词买针诉梦输笔画读边摆报儿关从适顺该经诞斋辈坏现丢东鸣喷鹊区权账号确认阅续币种马镑财余绍课较检仅实际额银组织体暂规则断语职丧馆并连档谨横竖红电图设备机导专题吗传统广闻讯术释态栏着补于殓灵斩启攒寿妇显钉旧医询称务识间隐维码链载脑将筹简湾钦脉独调响终诗烧驹栈运风转虚构脚';
+var FF = '問黃曆辦說為麼內價開單場給擇師幫數這聽誰書選別條寫結業簽約裝費錄時會員換樣農發沒裡張鰲頭慮記資沖協紀諏覽後樞學講義復計綜賊級兩準當對個標綠變攤幾點頁話來過網絡無歲節氣還訂雙動帶預詳屬龍進門篩薦類見與據牆鋪頂營車戶滿項寶請親廠遠長試應燙殯願廟宮觀掃墳論處參範圍軟紙詞買針訴夢輸筆畫讀邊擺報兒關從適順該經誕齋輩壞現丟東鳴噴鵲區權帳號確認閱續幣種馬鎊財餘紹課較檢僅實際額銀組織體暫規則斷語職喪館並連檔謹橫豎紅電圖設備機導專題嗎傳統廣聞訊術釋態欄著補於殮靈斬啟攢壽婦顯釘舊醫詢稱務識間隱維碼鏈載腦將籌簡灣欽脈獨調響終詩燒駒棧運風轉虛構腳';
+var FW = '登录 登入 理发 理髮 复核 複核 周四 週四 周日 週日 周六 週六 剪发 剪髮 周末 週末 委托 委託 打印 列印 设备 裝置 导出 匯出 导入 匯入 链接 連結 注明 註明 合伙 合夥 周一 週一 周二 週二 周三 週三 周五 週五 冬月 十一月 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {
@@ -1053,7 +1049,7 @@ var FWL = [];
       var m = new Date(now.getFullYear(), now.getMonth() + i, 1), key = m.getFullYear() + '-' + two(m.getMonth() + 1);
       return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today)
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); })
-        .then(function (x) { return x.top && x.best ? x.best : null; });
+        .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '' } : null; });
     };
     // 两个月一起问，省一半等的时间
     var month = function (i) {
@@ -1073,7 +1069,7 @@ var FWL = [];
     var gap = Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     out.href = cur.href + '&m=' + best.date.slice(0, 7) + '&d=' + best.date;
     put(cur.textContent + '，' + L[12].replace('#', a[1]), a[1] + '\u00a0月\u00a0' + a[2] + '\u00a0日 ' + L[new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay()], best.tier,
-      gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap));
+      (gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap)) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : ''));
   }
   function pick(a, go) {
     cur = a;
