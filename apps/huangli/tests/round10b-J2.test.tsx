@@ -22,6 +22,8 @@ import { mineTiers } from '../src/ui/common';
 import { TodayView } from '../src/ui/TodayView';
 import SuyaoTool from '../src/ui/dianji/tools/SuyaoTool';
 
+Element.prototype.scrollIntoView ??= () => {}; // jsdom 没有这个，宿曜页出结果时会滚过去
+
 const DAYS = Array.from({ length: 59 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
 const TODAY = '2026-12-22';
 const JIAS: Record<string, Jia> = {
