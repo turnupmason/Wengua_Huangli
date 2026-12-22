@@ -2,7 +2,7 @@
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
-import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainZonghe, tierTrace, titaiNoteShown, oneVoice } from './plain';
+import { FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice } from './plain';
 import { dropSaid, say } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
@@ -580,7 +580,7 @@ export function dayShareLines(o0: DayShareOpts & { judged: AlmanacJudgedData }):
   const tzLine = tzDiffSay(tierOf(o.judged), o.judged.tzDiff, '分享人');
   // 第九轮 S3（x20-T1）：丧事给长辈看，理由只留几部书怎么说和升降一句
   const zang0 = o.grave || (!!o.ev && ZANG_EV.has(o.ev));
-  const why0 = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3)];
+  const why0 = [...(tzLine ? [tzLine] : []), ...shareReasons(o.judged, o.owners, o.single, o.jiaWord, o.grave).slice(0, zang0 ? 2 : 3).map((x) => (o.books && o.judged.zonghe && x === plainVotes(o.judged.zonghe) ? o.books : x) /* 第十一轮：几部说宜、几部说忌，和页面同一个数（《剋择讲义》也算一部） */)];
   const items = heedItems(o.judged, why0, { ev: o.ev, jiaWord: o.jiaWord, shan: o.shan, owners: o.owners, single: o.single, grave: o.grave, couple: o.couple, xph: o.xph, fam: o.fam })
     // 第十轮 p19-11：「当天有几种生年、岁数的亲属要回避」没说是哪几种，看了只会不安；分享不带（日课单、详情照说）。「并列两说」是底本考据，分享也不带
     .filter((x) => !/当天有几种生年|并列两说/.test(x.text));
@@ -644,6 +644,7 @@ export function shareText(opts: DayShareOpts): string {
   // D-0037 Q7 B：考试、面试不是好日子的，第一行先说照常去考，等级放括号里
   const kao = !fx && !!fixedOf(opts.ev, judged);
   lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `日子是定的，照常去考（能自己挑日子的：${tierOf(judged)}）` : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
+  if (opts.out && !fx) lines.push(`${opts.out}。`); // 第十一轮：坏日子发出去也带最近的好日子
   // 第九轮（z2-B1）：「图上加一行字」只印在分享图上，复制文字不带
   if (coupleLine) lines.push(coupleLine);
   if (opts.placeLine) lines.push(opts.placeLine);

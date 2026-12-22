@@ -463,11 +463,27 @@ const CAI = ['财位', '财神', '手气', '打麻将', '麻将', '打牌', '斗
 /** 没对上时另给的去处。 */
 const LUCK = { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
 /**
+ * 上架首版不放的推算（D-0038 第 12 条：小六壬、眼跳耳鸣、解梦）：搜索里指过去的链接都在这一处滤掉，名单由 hidden 给。
+ * 滤掉后没有去处的，改指今日宜忌，说明也不再叫人「到推算里看」「看下面两处」。
+ */
+export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearch {
+  const off = (l?: { href: string }) => !!l && hidden.some((id) => l.href.startsWith(`#/tuisuan/${id}`));
+  if (!off(r.link) && !r.more?.some(off)) return r;
+  const more = r.more?.filter((l) => !off(l));
+  return {
+    ...r,
+    more: more?.length ? more : undefined,
+    link: off(r.link) ? (r.hits.length ? undefined : { href: '#/today', label: '看今日宜忌' }) : r.link,
+    none: r.none?.replace('可以到推算里看', '想看今天好不好，看今日宜忌').replace('看下面两处', '看今日宜忌'),
+  };
+}
+/**
  * 搜一件事：先按名字，再按现代说法；繁体先转简体再比（第四轮 Q-08、K-08）。
  * 没有对应时 none 给一句说明，hits 放字面最接近的几件（第四轮 Q-14）；link 指到推算或今日。q 为空返回空。
  * 第五轮 Q-01～Q-04：只和事项名、说法共一个字的不猜（「拜拜」的拜→入学拜师、「打疫苗」的打→破土动工），宁可直说古书里没有。
  */
-export function searchEvents(q0: string, now = new Date()): EventSearch {
+export const searchEvents = (q0: string, now = new Date(), hidden: readonly string[] = []): EventSearch => dropTools(search1(q0, now), hidden);
+function search1(q0: string, now: Date): EventSearch {
   const r = search0(q0, now);
   const q = toJian(q0.trim());
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边

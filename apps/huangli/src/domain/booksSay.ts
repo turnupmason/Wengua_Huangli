@@ -67,12 +67,13 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
   ];
 }
 
+const counts = (rows: BookRow[]) => ([['yes', '说宜'], ['no', '说忌'], ['mute', '没提']] as const).map(([s, w]) => [rows.filter((r) => r.says === s).length, w] as const).filter(([n]) => n).map(([n, w]) => `${n} 部${w}`).join('、');
+/** 分享里的一句，只在有书说忌时给：「古书里 2 部说宜、4 部说忌、1 部没提」。 */
+export const bookShare = (rows: BookRow[]): string => (rows.some((r) => r.says === 'no') ? `古书里 ${counts(rows)}` : '');
 /** 「8 部书里，5 部说宜、1 部说忌、2 部没提」。 */
 export function bookTally(rows: BookRow[]): string {
-  const n = (s: BookRow['says']) => rows.filter((r) => r.says === s).length;
   const same = rows.find((r) => r.says === 'same');
-  const parts = [n('yes') && `${n('yes')} 部说宜`, n('no') && `${n('no')} 部说忌`, n('mute') && `${n('mute')} 部没提`].filter(Boolean).join('、');
-  return `${rows.length} 部书里，${parts}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
+  return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
 /** 说忌的是哪几部、说了什么；没有说忌的给空。 */
 export const bookNos = (rows: BookRow[]): string => {

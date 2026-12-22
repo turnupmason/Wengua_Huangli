@@ -486,3 +486,28 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .alm-cell > small:is(.is-month, .is-wang) { font-weight: 700; }
 .app .pick-share-go { min-height: 44px; }
+/* 第十轮 p09-8：再加一件 */
+.app .pick-also label { display: block; margin-top: 10px; }
+.app .pick-also select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.3 var(--sn); }
+.app .pick-also .pick-also-off { min-height: 44px; margin-right: 14px; }
+.app .pick-also li .t { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.app .pick-books-say .dj-inline { margin-left: 6px; }
+/* 第十一轮（第十轮汇总第五节）：手机月历上方四行收成两行——事项｜我家，已选｜先看这几句；点开的照旧整行 */
+.app .pick-ask { font-style: normal; }
+.app .pick-about-s { display: none; }
+@media (max-width: 680px) {
+  .app .alm-pick.is-folded { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: 10px; align-items: center; }
+  .app .alm-pick.is-folded > * { grid-column: 1 / -1; min-width: 0; }
+  .app .alm-pick.is-folded > :is(.alm-picked, .pick-brief) { grid-column: 1; }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) { grid-column: 2; margin: 0; }
+  .app .alm-pick.is-folded > .pick-brief { margin: 0; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) { grid-column: 2; margin: 0; align-self: start; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about-s { display: inline; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary { justify-content: flex-end; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary::after { margin-left: 0; }
+  .app .alm-pick.is-folded .pick-ask, .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app .alm-page .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > b { font-size: var(--fs-sm); }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary::after { content: none; }
+}

@@ -226,7 +226,7 @@ describe('源码：选日子页几处说法（改前的写法不再出现）', (
   });
   it('X2-2 页顶不说「只算平」；X2-8 已用两人的出生年；X2-9 本月最好；X8-1 一个括号', () => {
     expect(s()).not.toMatch(/在办这件事的常用钟点里没有合适的时辰，只算「平」/);
-    expect(s()).toMatch(/的出生年（比只选生肖更细）/);
+    expect(s()).toMatch(/的出生年月日，比只按生肖细，[^`]*以这里的为准/);
     expect(s()).toMatch(/'本月最好' \/\* 第八轮 X2-9/);
     expect(s()).not.toMatch(/return `\$\{md\(x\.date\)\}（\$\{tierOf\(x\)\}）`/);
   });

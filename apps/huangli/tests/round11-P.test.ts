@@ -1,7 +1,10 @@
 /** 第十一轮 P 组（选日子）：免费最好那天的逐书依据、出行年前年后、往后 12 个月另取。 */
-import { answerFree, eventYear, handleAlmanacRequest, teaserOf, yearCount, basisOf, eventMonth } from '../server/almanac';
-import { bookNos, bookRows, bookTally } from '../src/domain/booksSay';
-import { EVENT_LIST, NO_YXJ, isGood, noHourDay, tierOf, type EventId } from '../src/domain/almanacShared';
+import { answerFree, answerMember, eventYear, handleAlmanacRequest, teaserOf, yearCount, basisOf, eventMonth } from '../server/almanac';
+import { bookNos, bookRows, bookShare, bookTally } from '../src/domain/booksSay';
+import { searchEvents } from '../src/domain/eventSearch';
+import { shareText } from '../src/domain/share';
+import { sameDays } from '../src/ui/AlsoEvents';
+import { EVENT_LIST, NO_YXJ, isGood, noHourDay, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 
 const NOW = new Date('2026-12-22T12:00:00Z');
 const ask = (q: string) => answerFree('/api/almanac/teaser', new URLSearchParams(q), NOW);
@@ -87,5 +90,45 @@ describe('p35-11：先回本月，往后 12 个月另取', () => {
       const flat = yd.filter((d) => tierOf(d) === '平');
       expect(yearCount('2026-12', e, c, '2026-12-22', z), e).toEqual({ top: yd.length - flat.length, flat: flat.length, first: yd[0]?.date.slice(0, 7) ?? null, firstTop: yd.find((d) => tierOf(d) !== '平')?.date.slice(0, 7) ?? null });
     }
+  });
+});
+
+describe('p09-8：再加一件', () => {
+  const d = (date: string, tier: string, cautions: string[] = []) => ({ date, level: '次吉', cautions, zonghe: { tier } }) as never;
+  it('都能办的在前，先比最差的那一件；没有都能办的，给最接近的一天', () => {
+    const a = [d('2027-01-01', '上吉'), d('2027-01-02', '次吉'), d('2027-01-03', '上吉')];
+    const b = [d('2027-01-01', '平'), d('2027-01-02', '次吉'), d('2027-01-03', '凶')];
+    expect(sameDays([a, b]).map((x) => [x.date, x.ok])).toEqual([['2027-01-02', true], ['2027-01-01', true], ['2027-01-03', false]]);
+    expect(sameDays([[a[2]], [b[2]]])[0]).toMatchObject({ date: '2027-01-03', ok: false });
+    expect(sameDays([a, []])).toEqual([]);
+  });
+  it('每件的等级和单独看那一件时一样', () => {
+    const days = (event: string) => (answerMember({ kind: 'event', month: '2027-01', event }).body as { days: AlmanacJudgedData[] }).days;
+    const [x, y] = [days('banjia'), days('anchuang')];
+    for (const r of sameDays([x, y])) expect(r.days.map(tierOf)).toEqual([x, y].map((l) => tierOf(l.find((k) => k.date === r.date)!)));
+  });
+});
+
+describe('D-0038 第五节：坏日子给出路', () => {
+  it('分享文字：坏日子带最近的好日子，几部说宜、说忌和页面同一个数', () => {
+    const b = answerMember({ kind: 'basis', date: '2027-01-13', event: 'banjia' }).body as { judged: AlmanacJudgedData; duizhao: never };
+    const books = bookShare(bookRows(b.duizhao, b.judged, 'banjia', '搬家入宅'));
+    const t = shareText({ date: '2027-01-13', eventLabel: '搬家入宅', ev: 'banjia', judged: b.judged, books, out: '本月最好的一天是1月23日（周六），上吉' });
+    expect(t).toContain('本月最好的一天是1月23日（周六），上吉。');
+    expect(t).toContain('古书里 2 部说宜、4 部说忌、1 部没提');
+    expect(t).not.toMatch(/3 部古书说不宜/);
+  });
+});
+
+describe('D-0038 第 12 条：搜索里指向不放的推算，一处滤掉', () => {
+  const H = ['xiaoliuren', 'zhanyan', 'jiemeng'];
+  it('滤掉后没有这几项的链接，也不叫人去看不存在的地方；不传名单时不变', () => {
+    for (const q of ['梦见蛇', '解梦', '财位', '打麻将', '量子力学', '眼跳', '小六壬', '掐指一算']) {
+      const r = searchEvents(q, new Date('2026-12-22T12:00:00'), H);
+      expect(JSON.stringify([r.link, r.more])).not.toMatch(/xiaoliuren|zhanyan|jiemeng/);
+      if (!r.hits.length) expect(r.link ?? r.none).toBeTruthy();
+      expect(r.none ?? '').not.toMatch(/到推算里看|下面两处/);
+    }
+    expect(searchEvents('梦见蛇').link?.href).toContain('jiemeng');
   });
 });
