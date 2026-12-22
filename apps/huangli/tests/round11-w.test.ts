@@ -84,6 +84,7 @@ describe('分享链接', () => {
   it('标题写日期、星期、事、等级，和页面同一等级', () => {
     const h = open('/s/banjia/2027-01-23')!.html;
     expect(h).toContain('og:title" content="2027年1月23日（周六）搬家：上吉');
+    expect(open('/s/chuxing/2027-02-20')!.html).not.toContain('黑道'); // 这天出行上吉、日子是黑道日
     expect(h).toContain('og:image" content="https://wengualabs.com/huangli/img/og.png"');
     expect(open('/s/kaiye/2027-02-09')!.html).toMatch(/og:description" content="[^"]*这天不宜开业，往后最近的好日子是4月5日（周一）/);
     expect(open('/s/today/2026-12-24')!.html).toContain('og:title" content="2026年12月24日（周四）黄历：宜');

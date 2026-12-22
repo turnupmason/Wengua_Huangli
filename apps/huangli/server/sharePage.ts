@@ -52,7 +52,8 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   const tier: ZongTier | undefined = got && (!said || said === got.tier) && TIERS.includes(got.tier) ? got.tier : undefined;
   const leaf = leafAnswer(date);
   const chong = ZODIAC.find((z) => z.zhi === chongZhi(leaf.ganzhi))!.animal;
-  const facts = `农历${leaf.lunarLabel}，${leaf.huangHei}日，冲${chong}（属${chong}的人避开）`;
+  // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
+  const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
   const tail = !tier ? '点开看结论和理由。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : '点开看为什么、几点合适。';
   return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}` };
 }

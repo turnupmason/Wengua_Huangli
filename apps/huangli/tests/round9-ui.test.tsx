@@ -103,7 +103,9 @@ describe('U5：官网介绍页', () => {
     expect(move).not.toMatch(/不宜|老讲究/);
   });
   it('推算免费说明写出做七 2 次（k19-B7）；讲出生年空亡（x12-RS2）', () => {
-    expect(page).toContain('每项免费试 1&nbsp;次（做七排期 2&nbsp;次）');
+    // D-0038 第 1、3 条：五样每天免费 1 次，其余每项 1 次、当天随便改
+    expect(page).toContain('解梦、小六壬、眼跳耳鸣占、古书论日、神诞与斋日，每天免费 1&nbsp;次');
+    expect(page).toContain('其余每项免费 1&nbsp;次（做七排期 2&nbsp;次）');
     expect(page).toContain('出生年的「空亡」日');
   });
 });
