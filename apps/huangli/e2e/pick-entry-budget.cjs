@@ -50,7 +50,7 @@ async function run(browser, engine, mode) {
   }
   await button.click();
   await p.locator('.alm-grid .alm-cell:enabled').first().waitFor();
-  const folds = p.locator('.alm-side .leaf-foot-why, .alm-side .leaf-foot-more').filter({ has: p.locator('summary', { hasText: /什么|什麼|九星/ }) });
+  const folds = p.locator('.alm-side .leaf-foot-why, .alm-side .leaf-foot-more').filter({ has: p.locator('summary', { hasText: /什么意思|什麼意思|原话|原話|九星/ }) });
   await folds.nth(2).waitFor({ state: 'attached' });
   assert.equal(await folds.count(), 3);
   for (const fold of await folds.all()) {

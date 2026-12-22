@@ -51,11 +51,20 @@ async function run(engine) {
       const result = await p.evaluate(d => ({
         moved: Math.abs(document.querySelector('.leaf-week').getBoundingClientRect().x - window.firstWeekX),
         z: Object.values(JSON.parse(localStorage.getItem('huangli.ziliao.v14'))).find(x => x.date === d),
-        tiers: [...document.querySelectorAll('.today-quick .is-often b')].map(b => b.dataset.tier),
+        // 全部不合适时按钮改为推荐别天；无可用时辰时显示「另挑」。原日期的等级仍在无障碍说明里。
+        tiers: [...document.querySelectorAll('.today-quick .is-often')].map(button => {
+          const desc = button.getAttribute('aria-description') ?? '';
+          return [desc.split('：')[0], desc.match(/合看是([^，]+)/)?.[1]];
+        }),
         width: document.documentElement.scrollWidth,
       }), date);
       assert.deepEqual(result.z, expected.z, zone + ' ' + date + ' 当地时辰');
-      assert.deepEqual(result.tiers, expected.days[0].tiers.map(t => t.tier), zone + ' 当日等级');
+      // 页面按吉凶重排。按事项一一对照，防止把相同的四个等级配给了错误的按钮。
+      const ids = { 出行远行: 'chuxing', 出行遠行: 'chuxing', 理发剃头: 'titou', 理髮剃頭: 'titou',
+        签约交易: 'qiyue', 簽約交易: 'qiyue', 搬家入宅: 'banjia' };
+      assert.equal(result.tiers.length, expected.events.length);
+      assert.deepEqual(Object.fromEntries(result.tiers.map(([label, tier]) => [ids[label], tier])),
+        Object.fromEntries(expected.events.map((event, k) => [event, expected.days[0].tiers[k].tier])), zone + ' 当日等级');
       assert.equal(result.width, width, zone + ' 横向溢出');
       assert.ok(result.moved < 1, zone + ' 日期字形切换后星期横移 ' + result.moved);
       assert.deepEqual(errors, []);

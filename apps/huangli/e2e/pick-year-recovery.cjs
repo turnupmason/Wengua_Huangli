@@ -14,9 +14,12 @@ async function run(engine) {
     p.on('pageerror', e => errors.push(e.message));
     await p.clock.setFixedTime(new Date('2026-12-11T01:00:00Z'));
     await p.addInitScript(() => localStorage.setItem('huangli.fen', JSON.stringify('子')));
-    let years = 0;
+    const years = [];
     await p.route('**/api/almanac', async r => {
-      if (r.request().postDataJSON()?.kind !== 'year' || ++years !== 1) return r.continue();
+      const body = r.request().postDataJSON();
+      if (body?.kind !== 'year') return r.continue();
+      years.push(body.month);
+      if (years.length !== 1) return r.continue();
       await wait;
       return r.fulfill({ status: 503, body: '' });
     });
@@ -33,8 +36,13 @@ async function run(engine) {
     await retry.click();
     const advice = p.locator('.alm-teaser-sang').filter({ hasText: '丧事不能久等' });
     await advice.waitFor();
-    assert.match(await advice.innerText(), /选好日子后再下葬/);
-    assert.equal(years, 2);
+    // 12 个月内无候选仍会继续向后查。提示中的「那时」必须有可点的最早日期。
+    await main.getByRole('button', { name: /最早要到20(27|28|29)年/ }).first().waitFor();
+    assert.match(await advice.innerText(), /到那时前后再下葬/);
+    const [start, retryMonth, following] = years;
+    assert.equal(years.length, 3);
+    assert.equal(retryMonth, start);
+    assert.equal(following, String(Number(start.slice(0, 4)) + 1) + start.slice(4));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
     assert.deepEqual(errors, []);
     console.log(engine.name(), '全年数据等待、503、重试成功、暂厝提示及窄屏宽度通过');

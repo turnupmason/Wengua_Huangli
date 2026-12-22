@@ -17,7 +17,7 @@ const LEAK = ['undefined', 'NaN', '[object', '${', '{', '}'];
 const S = [
   ['C-02', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(K12), {}, ['小美（属蛇）'], ['的家人相'], []],
   // C-15：推荐的时辰不叫人避开
-  ['C-15', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(X4), {}, ['未时（13–15 点）大吉', '古书叫相害（不碍事）', '古书叫相破（不碍事）'], [], [/按小吃门面挑时辰\s+[^\n]*介意的可避开/]],
+  ['C-15', 'm', '#/pick?e=kaiye&m=2026-12&d=2026-12-18', one(X4), {}, ['未时（13–15 点，下午）大吉', '古书叫相害（不碍事）', '古书叫相破（不碍事）'], [], [/按小吃门面挑时辰\s+[^\n]*介意的可避开/]],
   ['C-04', 'm', '#/pick?e=jiaqu&m=2027-01&d=2027-01-23', one(K14), {}, [], ['你家：戌时：古书按新娘'], [/时辰不要选[^。\n]*戌时（[^。\n]*戌时（/]],
   ['C-11', 'm', '#/pick?e=qiuyi&m=2026-12&d=2026-12-16', one(X3), {}, ['看病听医院安排'], ['挑个好时辰'], []],
   ['C-16', 'm', '#/pick?e=qiyue&m=2026-12', one(K12), {}, [], ['开业、签约按店铺（分店）的大门朝向排时辰'], []],
@@ -54,6 +54,11 @@ let fail = 0;
       if (!(await p.getByRole('button', { name: '保存', exact: true }).isDisabled())) bad.push('空表单「保存」能点');
     }
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    // 判断和时辰可能分两次返回。后到的折叠内容也要展开再查。
+    if (has.length) await p.waitForFunction(xs => {
+      document.querySelectorAll('details:not([open])').forEach(d => { d.open = true; });
+      return xs.every(x => document.body.innerText.includes(x));
+    }, has, { polling: 250 });
     const txt = await p.evaluate(() => document.body.innerText);
     bad.push(...has.filter((s) => !txt.includes(s)).map((s) => `缺「${s}」`), ...hasNot.filter((s) => txt.includes(s)).map((s) => `不该有「${s}」`), ...reNot.filter((r) => r.test(txt)).map((r) => `不该有 ${r}`));
     const leak = LEAK.filter((w) => txt.includes(w));
