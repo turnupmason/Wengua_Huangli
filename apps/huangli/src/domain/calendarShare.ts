@@ -74,6 +74,35 @@ export const HEED_CODE: Record<string, string> = {
   // 第八轮三 A5（finA share#6）：不说「不降级」这类算法话，同 rank.ts 月表小标「婚嫁照常」
   gm: '这天是忌远行回家的日子（归忌），婚嫁照常',
 };
+/** 原来没有短码、分享文字里常列的几句（第十一轮 r12-6：落地页漏了「周堂落在新郎」）。share.ts 按整句反查，改了那边的说法对不上时只算进「另有 N 条」，不会写错。 */
+const HEED_MORE: Record<string, string> = {
+  ...Object.fromEntries([['zb', '新娘'], ['zg', '新郎']].map(([k, w]) => [k, `周堂落在${w}，老书说忌嫁娶，清代官书已不用`])),
+  ...Object.fromEntries([['me', '春', '东'], ['ms', '夏', '南'], ['mw', '秋', '西'], ['mn', '冬', '北']].map(([k, s, d]) => [k, `${s}天不宜造${d}门（大门朝${d}的才要留意）`])),
+  hx: '按《玉匣记》建除口诀，这天算「黑道」（和上面的黄道黑道是两套说法）：老办法是让新人穿黄鞋化解',
+  qz: '《选择求真》说这天不宜嫁娶鼓乐',
+  xj: '官修《星历考原》剃头忌建日',
+  xw: '官修《星历考原》（引《天宝历》）剃头忌每月十五日（人神在头）',
+  tw: '「土王用事」期间，《选择求真》只忌其中的戊日、己日（并忌修房屋正中），这里按《协纪辨方书》整段都忌',
+};
+const TITOU = ['「建」日', '「破」日', '丙日', '丁日', '农历十五'], CN_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/** 带字的几句：码 → 句子。 */
+const HEED_FORM: [RegExp, (m: RegExpExecArray, zhi: (k: string) => string) => string][] = [
+  [/^l(\d{1,2})$/, (m) => `${CN_MONTH[Number(m[1]) - 1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`],
+  [/^i([bg])$/, (m, zhi) => `这天和${m[1] === 'b' ? '新娘' : '新郎'}（属${zhi(m[1])}）的生肖相害，留意即可`],
+  [/^a([0-4]{1,3})$/, (m) => `这天是${[...m[1]].map((k) => TITOU[Number(k)]).join('、')}，《鳌头通书》剃头篇说不宜剃头`],
+  [/^v([0-2])$/, (m) => `这天是${'平建收'[Number(m[1])]}日，《选择求真》说安床只忌破日，建、平、收日不忌；这里照多部书仍忌`],
+];
+/** 分享文字里的一句 → 短码；认不出给空。 */
+export function heedCodeOf(t: string): string {
+  const k = Object.keys(HEED_MORE).find((x) => HEED_MORE[x] === t);
+  if (k) return k;
+  let m;
+  if ((m = /^(\S+)月是女方的「小利月」/.exec(t))) return CN_MONTH.includes(m[1]) ? `l${CN_MONTH.indexOf(m[1]) + 1}` : '';
+  if ((m = /^这天和(新娘|新郎)（属.）的生肖相害，留意即可$/.exec(t))) return m[1] === '新娘' ? 'ib' : 'ig';
+  if ((m = /^这天是(.+)，《鳌头通书》剃头篇说不宜剃头$/.exec(t))) { const xs = m[1].split('、').map((x) => TITOU.indexOf(x)); return xs.includes(-1) ? '' : `a${xs.join('')}`; }
+  if ((m = /^这天是([平建收])日，《选择求真》说安床只忌破日/.exec(t))) return `v${'平建收'.indexOf(m[1])}`;
+  return '';
+}
 export const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /**
  * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
@@ -89,6 +118,8 @@ export const noDownSay = (t: string) => say(t
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
     if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
+    if (HEED_MORE[c]) return [HEED_MORE[c]];
+    for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     // 第九轮 S2（x5-B3）：凶日交节和分享文字同一轻重（lateSay），不说「几点以后能用」
     if (late) return [/凶/.test(tier) ? `这天北京时间 ${Number(late[1])}:${late[2]} 才交节，交节以前的时辰不推荐，交节以后也只是相对好一点` : `这天交节，只有北京时间 ${Number(late[1])}:${late[2]} 以后能用`];

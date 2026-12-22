@@ -18,17 +18,21 @@ const day = (ev: EventId, date: string, couple?: { bride?: string; groom?: strin
 };
 describe('第十一轮：分享的链接兑现分享的话', () => {
   it('落地页「要留意」和分享文字同几条（r12-6）', () => {
-    let more = 0;
+    let more = 0, same = 0;
     for (const [ev, c] of [['jiaqu', { bride: '辰', groom: '卯' }], ['banjia', undefined], ['titou', undefined]] as const) {
       for (const j of eventMonth('2027-05', ev, c).days as AlmanacJudgedData[]) {
-        const o = day(ev, j.date, c), s = dayShareLines(o), n = /另有 \d+ 条/.exec(s.heed)?.[0], land = heedFromCodes(s.heedCodes, c);
-        expect(land.filter((x) => /^另有/.test(x)).map((x) => /另有 \d+ 条/.exec(x)![0])).toEqual(n ? [n] : []);
+        const o = day(ev, j.date, c), s = dayShareLines(o), n = Number(/另有 (\d+) 条/.exec(s.heed)?.[1] ?? 0), land = heedFromCodes(s.heedCodes, c);
+        const m = Number(/另有 (\d+) 条/.exec(land.at(-1) ?? '')?.[1] ?? 0);
+        expect(m).toBeGreaterThanOrEqual(n); // 少见的几句没有短码，落地页算进条数
+        if (m === n) same++;
+        for (const x of land.filter((x) => /周堂|黄鞋|小利月|鼓乐|剃头/.test(x))) expect(s.heed, `${ev} ${j.date}`).toContain(x);
         if (n) more++;
         if (/老讲究说新人宜缓/.test(s.heed)) expect(land.join()).toMatch(/这一年有老讲究说新人宜缓/);
         expect(land.join()).not.toMatch(/闽台通书/); // 文字里收进「另有 N 条」的，落地页也不单列
       }
     }
     expect(more).toBeGreaterThan(5);
+    expect(same).toBeGreaterThan(75); // 93 天里绝大多数条数一样
   });
   it('时辰只有次吉的也签得进、改不了；旧链接照样核对得上（r27-5）', async () => {
     const q = new URLSearchParams('e=banjia&d=2027-01-23&v=上吉&hs=午&hf=1');
