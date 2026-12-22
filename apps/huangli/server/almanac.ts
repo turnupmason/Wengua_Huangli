@@ -32,7 +32,7 @@ import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } 
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
-import { nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { hourUse, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
 export interface Answer {
@@ -985,7 +985,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
  * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
  */
 /** why：只问一件事一天时，连定这个等级的那一份也给，页面据此说一句原因（D-0039：坏消息的原因免费）。 */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false): { days: { date: string; tiers: { tier: ZongTier; none?: true; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData }[] }[] } {
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false): { days: { date: string; tiers: { tier: ZongTier; none?: true; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData; hour?: string }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
@@ -993,7 +993,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) } } : {}) /* 几点办仍是会员的 */ };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
       }),
     })),
   };
