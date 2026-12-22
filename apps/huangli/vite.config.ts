@@ -191,8 +191,14 @@ function dayHint(mode: string): Plugin {
             var range = '__PUBLIC_DAYS__'.split(',');
             function loadHint(file, ms, priority) {
               var ctrl = new AbortController(), timer;
+              var started = performance.now();
               var deadline = new Promise(function (resolve) {
-                timer = setTimeout(function () { resolve(null); ctrl.abort(); }, ms);
+                function expire() { resolve(null); ctrl.abort(); }
+                timer = setTimeout(function () {
+                  // 主线程堵住时，已收到的日签可能还在等 JSON 回调。只让一次，避免白跑接口。
+                  if (priority === 'low' && performance.now() - started > ms + 60) timer = setTimeout(expire, 80);
+                  else expire();
+                }, ms);
               });
               var request = fetch(file, { priority: priority || 'high', signal: ctrl.signal })
                 .then(function (r) { return r.ok ? r.json() : null; })
@@ -235,7 +241,7 @@ function dayHint(mode: string): Plugin {
                     if (hasLeaf) v = v && v.rules === '${RULESET_TAG}' && v.leaf;
                     return v && v.date === day && v.ganzhi && Array.isArray(v.yi) && Array.isArray(v.ji) ? v : null;
                   });
-                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, data: leaf };
+                  var initialLeaf = { date: day, url: leafUrl, snapshot: false, fromFile: hasLeaf, data: leaf };
                   window.__huangliDay = initialLeaf;
                   // 主程序还在下载时日签可能已到。首帧直接复用校验过的结果。
                   leaf.then(function (x) { initialLeaf.value = x; });

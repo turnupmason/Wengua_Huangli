@@ -40,6 +40,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         const RISKY = /删|清空|退出|付|订阅|恢复购买|导入|重置/;
         const xs = [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && !b.closest('[hidden]') && !b.disabled
           && (b.getAttribute('aria-expanded') === 'false' || b.hasAttribute('aria-haspopup') || OPENER.test((b.textContent || '').trim()))
+          // “我家”可能是当前选中的资料套名。它保持选中状态，不是打开面板的开关。
+          && !b.matches('.alm-jia-sets > button[aria-pressed="true"]')
           && !RISKY.test((b.getAttribute('aria-label') || '') + (b.textContent || '')));
         xs.forEach((b, i) => b.setAttribute('data-ia', String(i)));
         return xs.length;
@@ -56,6 +58,8 @@ const CLOSE = /^(完成|关闭|關閉|收起|取消|×|✕|返回|好|知道了|
         await el.scrollIntoViewIfNeeded().catch(() => {});
         await el.click({ timeout: 5000 }).catch((e) => say(w, pg, `「${label}」点不到：${e.message.split('\n')[0]}`));
         await page.waitForTimeout(500);
+        // 分享图等字体和绘制完成才弹窗。先等当前按钮结束忙碌，再检查弹窗并按 Esc。
+        await page.waitForFunction(s => document.querySelector(s)?.getAttribute('aria-busy') !== 'true', sel, { timeout: 15000 });
         const after = await page.evaluate((s) => {
           const b = document.querySelector(s);
           const dlg = [...document.querySelectorAll('[role="dialog"]:not([hidden]), dialog[open]')].filter((d) => d.getClientRects().length);

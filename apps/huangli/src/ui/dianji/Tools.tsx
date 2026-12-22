@@ -1194,7 +1194,7 @@ function MenshuiTool() {
           const j8 = hq.j8?.filter((x) => x && !/黄泉宜/.test(x)) ?? [];
           return (
             <>
-              <Spend key={JSON.stringify(ran)} input={ran} />
+              <Spend key={`spend:${JSON.stringify(ran)}`} input={ran} />
               <Answer /* 设计复审 g4：方位讲究不是这天的吉凶，用默认的金色条，红色只留给九宫格里的「门水都忌」 */
                 head={`${poss(main.hq)}：不开门、不放水`}
                 say={tidy(`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。`)}
