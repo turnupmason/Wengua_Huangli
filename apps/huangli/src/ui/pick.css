@@ -474,3 +474,4 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-share-card { scroll-margin-top: 80px; }
 .app .pick-both button { margin-right: 10px; }
 .app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .alm-cell > small:is(.is-month, .is-wang) { font-weight: 700; }

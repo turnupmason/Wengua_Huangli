@@ -5,7 +5,7 @@
  */
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 
-import { icsCalendar } from './ics';
+import { icsCalendar, type IcsDay } from './ics';
 import { NAMES, ZUOQI_LABELS } from './zuoqiLabels';
 export { ZUOQI_LABELS, zuoqiCaution } from './zuoqiLabels';
 
@@ -36,11 +36,12 @@ export function zuoqi(death: string): ZuoqiDay[] {
 
 /** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。第十轮 p19-13：每个日子前一天晚上提醒（写法共用 ics.ts）。 */
 /** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */
-export function zuoqiCalendar(days: ZuoqiDay[], now = new Date(), who = ''): string {
+export function zuoqiIcs(days: ZuoqiDay[], who = ''): IcsDay[] {
   const name = who.replace(/[\\,;\r\n]/g, '').slice(0, 8);
-  return icsCalendar(days.map((day) => {
+  return days.map((day) => {
     const key = ZUOQI_LABELS.indexOf(day.label);
     if (key < 0) throw new Error('排期格式错误');
     return { title: name + day.label, date: day.date, uid: `zuoqi-${day.date.replace(/-/g, '')}-${key}` };
-  }), now);
+  });
 }
+export const zuoqiCalendar = (days: ZuoqiDay[], now = new Date(), who = ''): string => icsCalendar(zuoqiIcs(days, who), now);

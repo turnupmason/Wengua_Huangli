@@ -216,7 +216,7 @@ describe('pick#14、#15（R11-8、x20-W5、x20-RT4）：做七导出文件名、
     expect(cal).toMatch(/SUMMARY:奶奶头七\r\n/);
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).not.toMatch(/'huangli\.ics'/);
-    expect(t).toMatch(/做七排期\.ics/);
+    expect(t).toMatch(/deliverIcs\(zuoqiIcs\(res, who\), `.*做七排期`\)/);
     expect(t).toMatch(/<label>称呼（选填）<input type="text"/);
     expect(t).toMatch(/\{ran !== date && <ZhDate value=\{date\} \/>/);
     // 第九轮 T7（x9-RUI1）：称呼后用「：」，两行时在这里断，不从年份中间断

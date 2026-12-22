@@ -58,7 +58,10 @@ function extras(x: DayInfo): string[] {
 
 export default function ShendanTool() {
   const [now] = useState(nowParts);
-  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' });
+  // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），日期先填好
+  const [linked] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('d') ?? '');
+  const [draft, setForm] = useDraft<F | null>('shendan', useSaved<F>() ?? null);
+  const form: F = draft ?? { mode: 'day', date: inRange(linked) ? linked : now.date, name: '' };
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
