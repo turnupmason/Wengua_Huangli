@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';
+import { isNative } from './services/native';
 import { App, prepareFirstPage } from './ui/App';
 // 选日子和今日共享布局，保留既有样式层叠顺序。
 import './ui/pick.css';
@@ -22,6 +23,7 @@ if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView((
   requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
 });
 startAccounts(import.meta.env.MODE === 'site');
+if (isNative()) afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
 const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符

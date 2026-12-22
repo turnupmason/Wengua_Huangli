@@ -1,0 +1,29 @@
+/** 往后一年里的农历生日、神诞落在公历哪天（D-0038 第四节；第十轮 p36-6、p20-3）。带历法库，只在提醒页与排提醒时按需加载。 */
+import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import type { LunarDay } from './remind';
+
+const iso = (s: { toYmd(): string }) => s.toYmd();
+/** 今天起农历 m 月 d 日的下一次；闰月生的按平月，那个月没有三十的取月底（同做七排期）。 */
+export function nextLunar(m: number, d: number, today: string): { date: string; lunar: string } {
+  const [y, mo, day] = today.split('-').map(Number);
+  const y0 = Solar.fromYmd(y, mo, day).getLunar().getYear();
+  for (const ly of [y0, y0 + 1]) {
+    const l = Lunar.fromYmd(ly, m, Math.min(d, LunarMonth.fromYm(ly, m).getDayCount()));
+    const date = iso(l.getSolar());
+    if (date >= today) return { date, lunar: `${l.getMonthInChinese()}月${l.getDayInChinese()}` };
+  }
+  throw new Error('农历日期错误');
+}
+/** births：[称呼, 公历生日]。 */
+export const lunarBirthdays = (births: [string, string][], today: string): LunarDay[] => births.filter(([, b]) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today).map(([name, b]) => {
+  const [y, m, d] = b.split('-').map(Number);
+  const l = Solar.fromYmd(y, m, d).getLunar();
+  return { name, ...nextLunar(Math.abs(l.getMonth()), l.getDay(), today) };
+}).sort((a, b) => a.date.localeCompare(b.date));
+
+/** 大家常拜的（日子照《玉匣记》诸神诞辰，src/domain/shendanData.ts；测试逐个核对）。 */
+export const SHEN: [string, [number, number][]][] = [
+  ['观音菩萨', [[2, 19], [6, 19]]], ['关圣帝君', [[6, 23]]], ['财神', [[7, 22]]], ['天妃娘娘（妈祖）', [[3, 23]]], ['土地公', [[2, 2]]], ['玉皇上帝', [[1, 9]]],
+  ['文昌帝君', [[2, 3]]], ['灶君', [[8, 3]]], ['药王', [[4, 28]]], ['释迦佛', [[4, 8]]], ['弥勒佛', [[1, 1]]], ['阿弥陀佛', [[11, 17]]], ['地藏王菩萨', [[7, 30]]], ['孔子', [[11, 4]]],
+];
+export const shenDays = (names: string[], today: string): LunarDay[] => SHEN.filter(([n]) => names.includes(n)).flatMap(([name, ds]) => ds.map(([m, d]) => ({ name, ...nextLunar(m, d, today) })));

@@ -64,3 +64,5 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 「拿手机的是我」勾选框里的字和框对齐（v10-N8） */
 .app .alm-jia-body .alm-jia-self label:has(> input[type='checkbox']) { display: flex; align-items: center; line-height: 1; }
 .app .alm-jia-body .alm-jia-self label > input[type='checkbox'] { margin: 0; }
+/* 明天、接着看、提醒（第十轮 p39-1、D-0038）：一行一件，和最近的好日子同一样式 */
+.app .today-next a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

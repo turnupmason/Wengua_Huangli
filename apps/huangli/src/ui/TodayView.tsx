@@ -2,6 +2,9 @@
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
 import { PickedDays } from './PickedDays';
+import { lastEvent, usePicked } from '../services/picked';
+import { isNative } from '../services/native';
+import type { DigestDay } from '../domain/digest';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
@@ -20,7 +23,7 @@ import { AlmanacLeaf } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, TzDiffNote, WEEK, useLeaf, useNetOnce, useOften, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
-import { firstViewReady, fastEntryTransfer } from '../services/startup';
+import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
 import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
@@ -425,6 +428,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 没填「我家」时，总评下面「填生日」点了在这里展开（第五轮 H-14：今日页没有填生日的入口）
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
+  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) openJia(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 提醒页「去填」点过来的
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
@@ -588,6 +592,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} />
+        {date === today && <Ahead today={today} onDay={go} onPick={onPick} />}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
@@ -784,6 +789,21 @@ function TodayHours({ date, z, error, go, clock }: { date: string; z: AlmanacZil
 /** 往后七天里头一个到「次吉」以上、白天有时辰的（第几天）。 */
 const FLAT = new Set(['平']);
 const nextGood = (tierOn: ReturnType<typeof useOften>['tierOn'], id: EventId, want = GOOD) => [1, 2, 3, 4, 5, 6, 7].find((n) => { const t = tierOn(id, n); return !!t && want.has(t.tier) && !t.none; });
+/** 明天怎么样、接着上次看（第十轮 p39-1）：明天那句和小组件、提醒同一份（server/digest.ts）。 */
+function Ahead({ today, onDay, onPick }: { today: string; onDay: (d: string) => void; onPick: (e: EventId, date?: string) => void }) {
+  const [next, setNext] = useState<DigestDay>();
+  const picked = usePicked();
+  const last = lastEvent();
+  useEffect(() => afterFirstView(() => { void import('../services/remind').then((m) => m.digest()).then((xs) => setNext(xs.find((x) => x.d === addDays(today, 1))), () => {}); }), [today]);
+  return (
+    <p className="today-next">
+      {next && <button type="button" onClick={() => onDay(next.d)}>{tidy(`明天${next.w}：${next.n ? `${next.n}，` : ''}${next.t}`)} ›</button>}
+      {last && !(picked[last]! >= today) && <button type="button" onClick={() => onPick(last)}>{tidy(`接着看${short(last)}的日子`)} ›</button>}
+      <a href="#/tixing">{isNative() ? '每天早上提醒我' : '订到手机日历'} ›</a>
+    </p>
+  );
+}
+
 function NextGood({ date, onPick, ids }: { date: string; onPick: (e: EventId, date?: string) => void; ids: EventId[] }) {
   const { ok, tierOn } = useOften(date, ids);
   if (!ok) return null;

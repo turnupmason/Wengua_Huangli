@@ -1298,3 +1298,4 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display
 html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; }
 @media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
+.app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }

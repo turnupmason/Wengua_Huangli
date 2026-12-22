@@ -339,6 +339,7 @@ const onMutate = (list: MutationRecord[]) => {
   }
 };
 
+export const currentLang = () => cur;
 /** 设定并立刻作用到整页（save=false：开机按默认，不写进本机记录）。 */
 export function setLang(l: Lang, save = true) {
   cur = l;
@@ -349,6 +350,7 @@ export function setLang(l: Lang, save = true) {
       /* 私密窗口：只在本页生效 */
     }
   }
+  window.dispatchEvent(new Event('huangli:lang')); // 小组件、提醒的字形跟着换（remind.ts）
   const root = document.documentElement;
   root.lang = l === 'fan' ? 'zh-Hant' : 'zh-Hans';
   // 首次以简体打开时，React 写出的就是原字，不必扫描整个页面。

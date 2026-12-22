@@ -22,6 +22,12 @@ export function setPicked(event: EventId, date: string | null): boolean {
   window.dispatchEvent(new Event(EVT));
   return true;
 }
+/** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
+const LAST = 'huangli.last.v1';
+export const setLastEvent = (e: EventId) => { try { localStorage.setItem(LAST, e); } catch { /* 存不了就不记 */ } };
+export function lastEvent(): EventId | undefined {
+  try { const e = localStorage.getItem(LAST); return EVENT_LIST.find((v) => v.id === e)?.id; } catch { return undefined; }
+}
 /** 今天和往后的，近的在前。 */
 export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string][]).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]));
 export const daysTo = (date: string, today: string) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);

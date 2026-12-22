@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A11C0DE2F0B000100000002 /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000001 /* WidgetData.swift */; };
+		7A11C0DE2F0B000100000004 /* Almanac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000003 /* Almanac.swift */; };
+		7A11C0DE2F0B000100000005 /* Almanac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000003 /* Almanac.swift */; };
+		7A11C0DE2F0B000100000007 /* HuangliWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000006 /* HuangliWidget.swift */; };
+		7A11C0DE2F0B00010000000B /* HuangliWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B00010000000A /* HuangliWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		7A11C0DE2F0A000100000003 /* WechatSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 7A11C0DE2F0A000100000002 /* WechatSDK */; };
@@ -19,7 +24,37 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7A11C0DE2F0B000100000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A11C0DE2F0B00010000000D;
+			remoteInfo = HuangliWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7A11C0DE2F0B000100000011 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7A11C0DE2F0B00010000000B /* HuangliWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		7A11C0DE2F0B000100000001 /* WidgetData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000003 /* Almanac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Almanac.swift; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000006 /* HuangliWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuangliWidget.swift; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000008 /* HuangliWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HuangliWidget.entitlements; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7A11C0DE2F0B00010000000A /* HuangliWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HuangliWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -34,6 +69,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		7A11C0DE2F0B00010000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -51,6 +93,7 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				7A11C0DE2F0B00010000000C /* HuangliWidget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -59,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				7A11C0DE2F0B00010000000A /* HuangliWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,6 +113,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A1B2C3D40000000000000002 /* AppleSignIn.swift */,
+				7A11C0DE2F0B000100000001 /* WidgetData.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -77,6 +122,17 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		7A11C0DE2F0B00010000000C /* HuangliWidget */ = {
+			isa = PBXGroup;
+			children = (
+				7A11C0DE2F0B000100000003 /* Almanac.swift */,
+				7A11C0DE2F0B000100000006 /* HuangliWidget.swift */,
+				7A11C0DE2F0B000100000008 /* HuangliWidget.entitlements */,
+				7A11C0DE2F0B000100000009 /* Info.plist */,
+			);
+			path = HuangliWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -89,10 +145,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				7A11C0DE2F0B000100000011 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7A11C0DE2F0B000100000013 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -102,6 +160,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7A11C0DE2F0B00010000000D /* HuangliWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A11C0DE2F0B000100000014 /* Build configuration list for PBXNativeTarget "HuangliWidget" */;
+			buildPhases = (
+				7A11C0DE2F0B00010000000E /* Sources */,
+				7A11C0DE2F0B00010000000F /* Frameworks */,
+				7A11C0DE2F0B000100000010 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HuangliWidget;
+			productName = HuangliWidget;
+			productReference = 7A11C0DE2F0B00010000000A /* HuangliWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -115,6 +190,10 @@
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					7A11C0DE2F0B00010000000D = {
+						CreatedOnToolsVersion = 16.0;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -137,11 +216,19 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				7A11C0DE2F0B00010000000D /* HuangliWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7A11C0DE2F0B000100000010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -158,16 +245,35 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		7A11C0DE2F0B00010000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A11C0DE2F0B000100000005 /* Almanac.swift in Sources */,
+				7A11C0DE2F0B000100000007 /* HuangliWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				A1B2C3D40000000000000001 /* AppleSignIn.swift in Sources */,
+				7A11C0DE2F0B000100000002 /* WidgetData.swift in Sources */,
+				7A11C0DE2F0B000100000004 /* Almanac.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A11C0DE2F0B000100000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A11C0DE2F0B00010000000D /* HuangliWidget */;
+			targetProxy = 7A11C0DE2F0B000100000012 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -354,6 +460,54 @@
 			};
 			name = Release;
 		};
+		7A11C0DE2F0B000100000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = HuangliWidget/HuangliWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = HuangliWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7A11C0DE2F0B000100000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = HuangliWidget/HuangliWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = HuangliWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +525,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A11C0DE2F0B000100000014 /* Build configuration list for PBXNativeTarget "HuangliWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A11C0DE2F0B000100000015 /* Debug */,
+				7A11C0DE2F0B000100000016 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

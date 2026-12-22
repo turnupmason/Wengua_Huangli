@@ -74,6 +74,9 @@ for (const [i, { date, json }] of rows.entries()) {
   // 月历只需要公开撕页。与完整日签共用内容指纹，避免为宜忌下载多个地区的时辰和常看。
   writeFileSync(dir + '/leaf-' + date + '.json', JSON.stringify({ rules: RULESET_TAG, leaf: leaves[i] }));
 }
+// 小组件、提醒、日历订阅的往后 35 天从这里取撕页（worker/index.ts builtLeaves），不在请求里逐日现算
+mkdirSync('dist/kb', { recursive: true });
+writeFileSync('dist/kb/leaves.json', JSON.stringify({ rules: RULESET_TAG, days: Object.fromEntries(leaves.map((leaf) => [leaf.date, leaf])) }));
 // 月历格与免费月历接口完全相同，不包含所选事项、个人资料或会员等级。
 const months: Record<string, string> = {};
 // 将本月和下月的公开日期格随官网入口交付。月末跨时区或翻到下月都不必另等网络。

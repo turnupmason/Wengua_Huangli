@@ -12,6 +12,7 @@ import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, t
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { isNative } from '../services/native';
+import { setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
@@ -81,9 +82,10 @@ export class PageBoundary extends Component<{ children: ReactNode; nav: number }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
+const RemindView = lazyRetry(() => import('./RemindView').then((m) => m.RemindView), '提醒');
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -100,6 +102,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
   if (path === '/pro') return { page: 'pro', query };
+  if (path === '/tixing') return { page: 'tixing' };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
   if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
@@ -262,6 +265,7 @@ function Display() {
             </span>
           </>}
           <ZoneSelect />
+          <a className="app-fs-link" href="#/tixing">{isNative() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
           <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
@@ -406,7 +410,7 @@ export function App() {
   const tab = route.page;
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算' }[tab]} - 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒' }[tab]} - 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -445,7 +449,7 @@ export function App() {
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
@@ -453,6 +457,7 @@ export function App() {
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
+        {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
             <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />

@@ -8,11 +8,14 @@
  * 密钥：REVENUECAT_SECRET_KEY（查黄历权益 huangli_member，D-0009）；SHARE_SIGNING_KEY（分享链接签名，D-0022 第 33 点）；
  * WECHAT_APP_SECRET、SUPABASE_SERVICE_ROLE_KEY（微信登录 /api/auth/wechat，server/wechat.ts；没设就回 503，App 里照常用别的登录）。
  */
-import { handleAlmanacRequest } from '../server/almanac';
+import { handleAlmanacRequest, leafAnswer } from '../server/almanac';
+import type { LeafFor } from '../server/digest';
+import { feedAnswer } from '../server/ical';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
 import { zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
 import { wechatLogin } from '../server/wechat';
+import { RULESET_TAG, type AlmanacLeafData } from '../src/domain/almanacShared';
 
 interface Env {
   ASSETS: { fetch(input: Request | string): Promise<Response> };
@@ -62,6 +65,13 @@ const kbPre = (env: Env): Prebuilt => {
   };
 };
 
+/** 构建时算好的撕页（scripts/build-daily.ts 写进 kb/leaves.json）；没有、过期或规则版本不同就现算。 */
+let leaves: Promise<Record<string, AlmanacLeafData>> | undefined;
+async function builtLeaves(env: Env): Promise<LeafFor> {
+  const days = await (leaves ??= kbGet(env, 'leaves.json').then((r) => r.json() as Promise<{ rules: string; days: Record<string, AlmanacLeafData> }>).then((x) => (x.rules === RULESET_TAG ? x.days : {})).catch(() => ({}) as Record<string, AlmanacLeafData>));
+  return (d) => days[d] ?? leafAnswer(d);
+}
+
 const corsOf = (origin: string | null, env: Env): Record<string, string> => {
   const allowed = new Set((env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
   return origin && allowed.has(origin)
@@ -89,6 +99,16 @@ export default {
       return response;
     }
     const cors = corsOf(request.headers.get('Origin'), env);
+    // 小组件、提醒的往后 35 天与日历订阅：逐日现算较费 CPU，按「网址＋世界时日期＋规则版本」存边缘缓存
+    if (request.method === 'GET' && (url.pathname === '/api/almanac/digest' || url.pathname === '/api/almanac/cal.ics')) {
+      const q = new URLSearchParams(['d', 'k', 'tzn', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
+      const key = new Request(`${url.origin}${url.pathname}?${q}&at=${new Date().toISOString().slice(0, 10)}&rules=${encodeURIComponent(RULESET_TAG)}`);
+      const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+      const hit = await cache?.match(key).catch(() => undefined);
+      const body = hit ?? ((a) => new Response(a.body, { status: a.status, headers: { 'Content-Type': a.type, 'Cache-Control': a.status === 200 ? 'public, max-age=43200' : 'no-store' } }))(feedAnswer(url.pathname, q, new Date(), await builtLeaves(env))!);
+      if (!hit && body.ok && cache) ctx?.waitUntil(cache.put(key, body.clone()).catch(() => {}));
+      return new Response(body.body, { status: body.status, headers: { ...Object.fromEntries(body.headers), ...cors } });
+    }
     if (url.pathname === '/api/almanac' || url.pathname.startsWith('/api/almanac/') || url.pathname === '/api/entitlement') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       const answer = await handleAlmanacRequest(

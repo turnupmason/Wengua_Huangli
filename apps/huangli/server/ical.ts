@@ -1,0 +1,49 @@
+/**
+ * 日历订阅（D-0038 第四节第 4 条）：网页版没法可靠地定时提醒，订一次由手机日历负责。
+ * GET /api/almanac/cal.ics?k=moon,jie,day&tzn=…&lang=zh-Hant。不带任何个人资料；定好的日子、家人生日走「加到日历」存成文件。
+ */
+import { festOf, tzFnOf, validDay } from './almanac';
+import { dayFacts } from './yuxiaji';
+import { digestOf, type LeafFor } from './digest';
+import { icsCalendar, type IcsDay } from '../src/domain/ics';
+import { toFanFor } from '../src/domain/fanti';
+import { festLead } from '../src/domain/plain';
+
+const KINDS = ['moon', 'jie', 'day'] as const;
+const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** 参数不对返回 null（400）。 */
+export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: LeafFor): string | null {
+  const ks = (params.get('k') ?? '').split(',');
+  const tz = tzFnOf(params.get('tzn'));
+  if (tz === null || !ks.length || ks.some((k) => !(KINDS as readonly string[]).includes(k))) return null;
+  const out: IcsDay[] = [];
+  // 从昨天起：各地日子差不到一天
+  const t0 = Date.parse(iso(now.getTime() - 864e5));
+  for (let i = 0; i < 400; i++) {
+    const date = iso(t0 + i * 864e5);
+    const f = dayFacts(date);
+    if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}` });
+    const jie = [festOf(f), f.jieqi].filter(Boolean);
+    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
+  }
+  if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, quiet: true, uid: `day-${x.d}` });
+  const text = icsCalendar(out, now, '问卦•黄历');
+  return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;
+}
+
+/** 小组件、提醒用的往后 35 天（JSON）与日历订阅（text/calendar）。Worker 与开发服务器同走这里；不是这两个网址回 null。 */
+export const DIGEST_DAYS = 35;
+export function feedAnswer(path: string, params: URLSearchParams, now = new Date(), leafFor?: LeafFor): { status: number; type: string; body: string } | null {
+  const bad = { status: 400, type: 'application/json; charset=utf-8', body: '{"error":"bad-request"}' };
+  if (path === '/api/almanac/cal.ics') {
+    const body = calendarOf(params, now, leafFor);
+    return body === null ? bad : { status: 200, type: 'text/calendar; charset=utf-8', body };
+  }
+  if (path !== '/api/almanac/digest') return null;
+  const d = params.get('d');
+  const tz = tzFnOf(params.get('tzn'));
+  // 只答今天前后各两天起的：这是给小组件的，不是批量导出
+  if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;
+  return { status: 200, type: bad.type, body: JSON.stringify({ days: digestOf(d, DIGEST_DAYS, tz, leafFor) }) };
+}

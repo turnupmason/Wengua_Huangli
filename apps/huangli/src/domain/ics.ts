@@ -2,7 +2,8 @@
  * 日历文件（.ics）：选好的日子、做七排期共用（第十轮 F2-1：p37-1、p07-12、p36-6 定了日子没法进日历、没有提醒）。
  * 一律是不带时区的全天日程（日子以黄历那天为准，不跟着手机时区跑），默认前一天晚上 8 点提醒；好时辰写在说明里。
  */
-export interface IcsDay { title: string; date: string; hours?: string; note?: string; url?: string; uid?: string }
+/** quiet：不带提醒（订阅里的每天一句、节气）。 */
+export interface IcsDay { title: string; date: string; hours?: string; note?: string; url?: string; uid?: string; quiet?: boolean }
 
 const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1');
 /** 规范要求一行不超过 75 字节，超过的折到下一行、行首空一格；按字折，不切断汉字。 */
@@ -24,9 +25,10 @@ const uidOf = (d: IcsDay) => `${compact(d.date)}-${[...d.title.replace(/（.*$/,
 /** 日程里的说明：好时辰、一句理由、链接。 */
 export const icsText = (d: IcsDay) => [d.hours && `时辰：${d.hours}`, d.note, d.url].filter(Boolean).join('\n');
 
-export function icsCalendar(days: IcsDay[], now = new Date()): string {
+/** name：订阅日历的名字（server/ical.ts）；给了就写明两天更新一次。 */
+export function icsCalendar(days: IcsDay[], now = new Date(), name = ''): string {
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
-  const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
+  const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN', ...(name ? [`X-WR-CALNAME:${esc(name)}`, 'REFRESH-INTERVAL;VALUE=DURATION:P2D', 'X-PUBLISHED-TTL:P2D'] : [])];
   for (const d of days) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error('日期格式错误');
     const end = new Date(Date.parse(`${d.date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
@@ -36,7 +38,7 @@ export function icsCalendar(days: IcsDay[], now = new Date()): string {
       `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`,
       `SUMMARY:${esc(d.title)}`, ...(text ? [`DESCRIPTION:${esc(text)}`] : []), ...(d.url ? [`URL:${d.url}`] : []),
       'CLASS:PRIVATE', 'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`明天：${d.title}`)}`, 'TRIGGER:-PT4H', 'END:VALARM',
+      ...(d.quiet ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`明天：${d.title}`)}`, 'TRIGGER:-PT4H', 'END:VALARM']),
       'END:VEVENT',
     );
   }

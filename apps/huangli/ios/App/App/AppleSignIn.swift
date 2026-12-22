@@ -41,6 +41,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AppleSignInPlugin())
         bridge?.registerPluginInstance(WechatSignInPlugin())
         bridge?.registerPluginInstance(CalendarPlugin())
+        bridge?.registerPluginInstance(WidgetDataPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark

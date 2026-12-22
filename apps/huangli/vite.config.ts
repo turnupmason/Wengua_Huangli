@@ -32,6 +32,9 @@ function almanacApi(mode: string): Plugin {
         for await (const c of req) chunks.push(c as Buffer);
         const { handleAlmanacRequest } = (await server.ssrLoadModule('/server/almanac.ts')) as typeof import('./server/almanac');
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
+        const { feedAnswer } = (await server.ssrLoadModule('/server/ical.ts')) as typeof import('./server/ical');
+        const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams) : null;
+        if (feed) { res.statusCode = feed.status; res.setHeader('Content-Type', feed.type); res.end(feed.body); return; }
         const dev = process.env.HUANGLI_DEV_ENTITLEMENT;
         const delay = Number(process.env.HUANGLI_DEV_DELAY_MS || 0);
         const member = dev

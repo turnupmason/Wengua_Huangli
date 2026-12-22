@@ -56,6 +56,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for context in URLContexts {
             if WechatSignInPlugin.handle(url: context.url) { continue }
+            // 点小组件：App 已开着时回到今日页（没开着的，打开本来就是今日页）
+            if context.url.scheme == "huangli" {
+                (window?.rootViewController as? CAPBridgeViewController)?.webView?.evaluateJavaScript("location.hash='#/today'")
+                continue
+            }
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
         }
     }

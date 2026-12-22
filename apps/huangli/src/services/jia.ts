@@ -518,6 +518,7 @@ function writeStore(next: JiaStore, persistentOnly = false) {
     memoryOnly = true;
   }
   listeners.forEach((l) => l(next));
+  window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
 }
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */

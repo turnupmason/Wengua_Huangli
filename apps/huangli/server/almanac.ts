@@ -48,7 +48,7 @@ const GZ60 = new Set(Array.from({ length: 60 }, (_, i) => '甲乙丙丁戊己庚
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 只收 1900–2100 年之间真实存在的日子。 */
-function validDay(s: unknown): s is string {
+export function validDay(s: unknown): s is string {
   if (typeof s !== 'string') return false;
   const m = DAY.exec(s);
   if (!m) return false;
@@ -73,7 +73,7 @@ const daysIn = (month: string) => {
 };
 const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
 /** 撕页、月历上标的节日：农历七月十五另标「中元」（第四轮 H-18：盂兰节没标；只是显示，不进判定）。 */
-const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? shortFestival(f.festival) : f.lunarLabel === '七月十五' ? '中元' : '');
+export const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? shortFestival(f.festival) : f.lunarLabel === '七月十五' ? '中元' : '');
 
 // ---------------------------------------------------------------- 免费
 
