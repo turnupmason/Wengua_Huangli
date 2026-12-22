@@ -53,7 +53,6 @@ export default function YingqinTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="选新娘的属相和婚期，看接亲那天新娘上下车面朝哪边、婚床怎么放、拜堂避开哪两处。"
       >
         <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>已按「我家」带入。</Hint> /* 设计复审 g5-33：真的带入了才说 */}
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>

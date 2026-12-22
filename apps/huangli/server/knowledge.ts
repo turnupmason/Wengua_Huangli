@@ -109,6 +109,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
       const raw = await files.read(p);
       const text = cleanDoc(raw, titles, p);
       if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text, raw });
+      cleaned.set(p, Promise.resolve(text)); // 建书目时已清过一遍，全文与检索接着用，不再清第二遍
     }
     const lines = kept[0].text.split('\n');
     // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名，再取一级标题括注里的章节名；都取不到才叫「第 N 部分」
@@ -209,6 +210,7 @@ export async function search(
   for (const f of built0.index.fields)
     for (const b of f.books) {
       let n = 0;
+      const same = terms.length === 1 && (terms[0].length > 2 || b.title.length === terms[0].length + 2) && res[0].test(b.title); // 第十轮 p26-N2：搜的就是这本书的名字，这本排第一
       const shown = (!opt.book || opt.book === b.id) && (!opt.field || opt.field === f.id);
       for (const d of b.docs) {
         const doc = await read(d.path);
@@ -226,7 +228,7 @@ export async function search(
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
-            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0),
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + 160).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, 160)) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });

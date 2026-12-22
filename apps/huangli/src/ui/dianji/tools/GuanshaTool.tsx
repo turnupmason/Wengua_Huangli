@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, BadTime, Form, Live, Spend, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { ANIMALS, Bad, BadTime, Form, Live, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -69,7 +69,7 @@ export default function GuanshaTool() {
   const [now] = useState(nowParts);
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
-  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? { date: k0?.birth ?? '', time: k0?.time ?? '', name: k0?.name ?? '' }, jia.name);
+  const [form, setForm] = useDraft<F>('guansha', useSaved<F>() ?? k0 ? { date: k0.birth, time: k0.time ?? '', name: k0.name ?? '' } : { date: lastBirth('kid')?.birth ?? '', time: lastBirth('kid')?.time ?? '', name: '' }, jia.name);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -86,6 +86,7 @@ export default function GuanshaTool() {
     }
     ok();
     setRan(form);
+    noteBirth({ birth: form.date, time: form.time });
     const bz = bzOf(form.date, okTime(form.time) ? normTime(form.time) : undefined);
     setRes({ bz, rows: guansha(bz) });
   };
@@ -103,7 +104,6 @@ export default function GuanshaTool() {
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        lead="填孩子的出生日期和时刻，看两部旧通书里说的「小儿关煞」。"
         note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
       >
         {kids.length > 0 && (

@@ -75,10 +75,10 @@ function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined
 }
 const docHref = (b: string, d: string, extra = '') => `#/dianji/book?b=${b}&d=${encodeURIComponent(d)}${extra}`;
 
-// 第五轮 J-15、N-29：与官网同一说法（《玉匣记》只有一篇，全书免费）；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
-const FREE_DOCS = '《玉匣记》全书和其他各书第一篇免费试读';
+// 第十轮复测 p26-N1：58 部的第一篇都是白话讲解，都免费；《玉匣记》后来另有一篇要会员，不再说「全书免费」；D-0022 第 30 点：房子朝向配日子也能试 1 次；D-0038 第 1 条：小事几样每天 1 次
+const FREE_DOCS = '每本书的白话讲解都免费';
 const DAILY = TOOLS.filter((t) => DAILY_TOOLS.has(t.id));
-const LOCK_TEXT = `书目、每本书的摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
+const LOCK_TEXT = `书目、摘要与目录免费，${FREE_DOCS}；推算每项可免费试 1 次（其中 ${DAILY.length} 项每天 1 次）；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
 /** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
@@ -509,6 +509,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
+  const core = q.replace(/[《》\s]/g, '');
+  const named = (ctx.index?.fields ?? []).flatMap((f) => f.books).filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
   const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
   const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
@@ -531,8 +533,10 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {(hints.length > 0 || notes.length > 0) && (
+      {(hints.length > 0 || notes.length > 0 || named.length > 0) && (
         <p className="dj-hint">
+          {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
+          {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
@@ -731,7 +735,7 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
 
 /** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
 export const tagOf = (id: string) =>
-  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? '今天随便改' : '可免费试 1 次';
+  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? (toolLeft(id) === 2 ? '今明两天随便改' : '今天随便改') : '可免费试 1 次';
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
@@ -753,15 +757,17 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       ) : cards(list)}
     </section>
   );
-  const [recent] = useState(() => recentTools().filter((id) => !TOOL_TOP.includes(id)).flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 3));
+  // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；列在上面的，「常用」里就不再摆一遍
+  const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
+  const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id && !recent.includes(t)) ?? []);
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，每天能算一次；其余每项免费一次，当天随便改。' : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，天天能用；其余每项免费一次，当天随便改（做七排期两天）。' : ''}`)}</p>
       </header>
       {recent.length > 0 && group('recent', '刚用过', recent)}
-      {group('top', '常用', TOOL_TOP.map((id) => TOOLS.find((t) => t.id === id)!))}
+      {top.length > 0 && group('top', '常用', top)}
       {TOOL_GROUPS.map((g) => group(g.id, g.label, TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id))))}
     </div>
   );
