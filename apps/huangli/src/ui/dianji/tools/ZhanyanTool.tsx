@@ -6,11 +6,11 @@ import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, Basis, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
-const zhiNow = () => ZHI[Math.floor((Number(nowParts().time.slice(0, 2)) + 1) / 2) % 12];
+const zhiNow = () => ZHI[Math.floor((Number(phoneNow().time.slice(0, 2)) /* 跳的时候看的是手机上的钟（第十一轮 r12-3） */ + 1) / 2) % 12];
 const VERDICT: Record<Tone, string> = { ji: '算好兆头', xiong: '算要留点神的', ping: '不算好也不算坏' };
 const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
 
