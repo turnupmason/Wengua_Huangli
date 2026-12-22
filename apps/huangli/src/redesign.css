@@ -898,13 +898,13 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .today-hero .today-often-pick > .today-often-bar { position: sticky; bottom: 12px; z-index: 2; justify-self: stretch; display: grid; gap: 6px; margin-top: 6px; }
 .app .today-hero .today-often-bar > [role=status]:empty { display: none; }
 .app .today-hero .today-often-bar > [role=status] { margin: 0; justify-self: center; padding: 4px 14px; border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm) var(--sn); box-shadow: 0 2px 10px rgb(0 0 0 / .12); }
-.app .today-hero .today-often-bar > .today-often-done { min-height: 48px; border: 0; border-radius: 999px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
+.app .today-hero .today-often-bar > .today-often-done { min-height: 48px; border: 0; border-radius: 10px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
 @media (max-width: 680px) { .app .today-hero .today-often-pick > .today-often-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
 /* 选日子「更换事项」展开后的底部收起（2026-12-14，同常看编辑）：翻到事项列表下面也够得着；手机停在底部标签栏上方 */
-.app .alm-pick > .alm-pick-done { position: sticky; bottom: 12px; z-index: 2; display: block; width: 100%; min-height: 48px; margin: 10px 0 4px; border: 0; border-radius: 999px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
+.app .alm-pick > .alm-pick-done { position: sticky; bottom: 12px; z-index: 2; display: block; width: 100%; min-height: 48px; margin: 10px 0 4px; border: 0; border-radius: 10px; background: var(--zhu); color: var(--on-zhu, #fff); font: 600 var(--fs-md) var(--sn); box-shadow: 0 6px 18px rgb(0 0 0 / .18); cursor: pointer; }
 @media (max-width: 680px) { .app .alm-pick > .alm-pick-done { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
 /* 长折叠段底部的「收起」（FoldEnd，2026-12-14）：靠右的细边按钮，不抢正文 */
-.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; width: auto; text-align: center; } /* 放在候选列表里也不被 .alm-list button 撑成整行（走查 2026-12-20） */
+.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; width: auto; text-align: center; } /* 放在候选列表里也不被 .alm-list button 撑成整行（走查 2026-12-20） */
 .app .today-jia > .fold-end { margin-top: 8px; }
 .app button.leaf-taisui { border: 0; background: none; padding: 0; color: var(--zhu); font-family: inherit; cursor: pointer; }
 /* 我家卡片的保存一行跟着屏幕走（2026-12-14：卡片展开后两三千像素长，保存、收起都够得着）；手机停在底部标签栏上方 */
@@ -938,7 +938,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .leaf-rest dd a:hover, .app .leaf-rest dd a:focus-visible { color: var(--mo); border-bottom-color: currentColor; }
 .app .leaf-rest > p { margin: 10px 0 0; padding: 0 18px 14px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 /* 2026-12-16：「展开其余 N 部」原来像一行粗体字，看不出能点；做成居中的描边按钮 */
-.app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card, transparent); }
+.app .pro-back.dj-more-books { display: flex; align-items: center; width: fit-content; margin: 12px auto 0; padding: 0 22px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card, transparent); }
 
 /* 2026-12-17：tidy() 给整段文字套的 span.tw 只为在弹性排版里不被拆开；它对样式必须是透明的
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
@@ -1275,7 +1275,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
 /* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
-.app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 999px; }
+.app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 10px; }
 .app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
 .app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }

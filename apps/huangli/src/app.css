@@ -68,7 +68,7 @@ html[data-fs='3'] { font-size: 150%; }
 .app-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); text-decoration: none; font: 600 var(--fs-lg) var(--hd); letter-spacing: 0.08em; white-space: nowrap; }
 .app-brand img { border-radius: 7px; }
 .app-tabs { display: flex; gap: 2px; margin-left: auto; }
-.app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); white-space: nowrap; }
+.app-tabs a { display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--mo-2); text-decoration: none; font: var(--fs-md) var(--sn); white-space: nowrap; }
 @media (max-width: 860px) { .app-tabs a { padding: 0 9px; } }
 /* 手机（≤680）：五个频道放到屏幕底部的标签栏；顶栏只留品牌、字号、简繁、登录。 */
 .app-tabbar { display: none; }
@@ -121,7 +121,7 @@ html[data-fs='3'] { font-size: 150%; }
 /* 会员状态提示 */
 .alm-state { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
 .alm-state.is-error { background: var(--xiong-bg); color: var(--xiong); }
-.alm-state button { margin-left: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-state button { margin-left: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid currentColor; background: none; color: inherit; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 /* 选完事项后常驻底部的候选条 */
 .alm-bar {
@@ -132,7 +132,7 @@ html[data-fs='3'] { font-size: 150%; }
 .alm-bar b { font: 600 var(--fs-xl) var(--hd); color: #9fd3ae; }
 .alm-bar > span { min-width: 0; }
 .alm-bar small { font-size: var(--fs-sm); white-space: nowrap; }
-.alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-bar button { margin-left: auto; flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--ji); color: var(--on-ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .alm-bar button.is-flat { background: var(--card); color: var(--mo); border: 1px solid var(--rule-2); white-space: normal; }
 /* 深色模式：浮条跟页面同一色系（原来是米色底，跟深色页面脱节；AI 用户 n4） */
 @media screen and (prefers-color-scheme: dark) { .alm-bar { background: #2a261f; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
@@ -159,11 +159,11 @@ html[data-fs='3'] { font-size: 150%; }
 .today-hero p { margin: 0 0 8px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .today-hero p b { color: var(--zhu); }
 .today-quick, .today-quick > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.today-hero button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-hero button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--zhu); background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-hero button.more { background: transparent; color: var(--zhu); }
 .today-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .today-nav button:disabled { opacity: .35; cursor: default; }
-.today-nav button { flex: none; min-height: 44px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.today-nav button { flex: none; min-height: 44px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .today-nav .today-step { width: 44px; padding: 0; font-size: var(--fs-2xl); line-height: 1; }
 .today-nav .today-back { order: 3; padding: 0 14px; border-color: var(--zhu); color: var(--zhu); }
 /* 日期键：字放大时折成两行，不截字（第三轮 L-01：胶囊是 input，宽度随字号变大反而变窄） */
@@ -283,7 +283,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 /* 出日课 */
 .pro-intro { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .pro-intro a { color: var(--zhu); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
-.pro-back { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
+.pro-back { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 .pro-card { padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); }
 .pro-card h3 { margin: 0 0 8px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
 .pro-card h3 small { margin-left: 6px; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
@@ -315,7 +315,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 
 /* 字号：见上面「根字号四档」。打印时一律原尺寸（日课表 A4 用 pt） */
 @media print { html[data-fs] { font-size: 100%; } }
-.app-fs { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app-fs { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 简／繁：当前那个字深色，另一个浅色；窄屏收紧 */
 .app-zt { flex: none; padding: 0 10px; white-space: nowrap; color: var(--mo-2); font-weight: 400; }
 .app-zt i { margin: 0 2px; font-style: normal; opacity: 0.6; }
@@ -522,7 +522,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-search input::placeholder { color: var(--mo-3); opacity: 1; }
 /* L-36：「日历标假日」胶囊 */
 .alm-hol-btns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-.alm-hol-btns button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
+.alm-hol-btns button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .app .alm-hol-btns button[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--mo); font-weight: 600; }
 /* L-43：「为谁办」等选中项加「✓」，弱视也看得出 */
 .alm-place-pick button[aria-pressed='true']::before, .alm-hol-btns button[aria-pressed='true']::before { content: '✓ '; }
@@ -693,7 +693,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 }
 /* D-0022 第 35 点（H-41）：今日顶部「常看的几件」一行 */
 .today-often > p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.today-often > p button, .today-often-pick > p button { min-height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.today-often > p button, .today-often-pick > p button { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .today-often > p button b { margin-left: 4px; font-weight: 700; color: var(--mo-2); }
 .today-often > p button b.is-yi { color: var(--ji); }
 .today-often > p button b.is-ji { color: var(--xiong); }
@@ -749,7 +749,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app .leaf-chong-top button.leaf-chong-edit { min-height: 32px; margin: -6px 0 -6px 6px; font-weight: 400; font-size: var(--fs-sm); }
 .today-birth { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); }
 .today-birth p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.today-birth button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-birth button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); background: var(--zhu); color: #fff; font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-birth button:disabled { opacity: .45; cursor: default; }
 .today-birth .today-birth-full { background: transparent; color: var(--zhu); border-color: transparent; font-weight: 400; }
 .today-birth small { font: var(--fs-sm) var(--sn); color: var(--mo-2); }

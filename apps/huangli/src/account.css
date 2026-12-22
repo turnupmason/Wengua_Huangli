@@ -1,6 +1,6 @@
 /* 账号入口（顶栏）与账号页（AccountSheet.tsx）。色票沿用 app.css。 */
 .app-acct {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0;
   background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer;
 }
 .app-acct:disabled { opacity: 0.5; cursor: default; }

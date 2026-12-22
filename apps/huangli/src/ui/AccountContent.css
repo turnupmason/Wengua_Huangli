@@ -11,7 +11,7 @@
 /* 已是邮箱登录、中间没有「邮箱登录」按钮时，登录按钮和邮箱框之间照样空 10px（原靠那颗按钮的 margin） */
 .acct-social + .acct-form { margin-top: 10px; }
 .acct-social button, .acct-primary {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border-radius: 10px;
   font: 600 var(--fs-md) var(--sn); cursor: pointer;
 }
 .acct-apple { border: 0; background: #000; color: #fff; }
@@ -86,7 +86,7 @@
 @media (max-width: 340px) { .acct-plans { grid-template-columns: 1fr; } }
 
 .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.acct-ghost, .acct-danger { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.acct-ghost, .acct-danger { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .acct-ghost:hover { border-color: var(--mo-3); }
 .acct-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
 .acct-legal { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); }

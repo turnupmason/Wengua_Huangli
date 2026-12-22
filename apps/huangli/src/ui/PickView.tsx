@@ -491,11 +491,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第七轮 R6（m3）：理发剃头为还没满月的孩子办，同剃胎头从满月起排、满月前的日子灰掉（满月第一次剃头引到「剃胎头」）
   const manyueFrom = (event === 'titai' || event === 'manyue' || event === 'titou') && kid && manyueDay(kid.birth) >= todayStr ? manyueDay(kid.birth) : null;
   // 晚上 8 点以后今天不再当候选（第四轮 F-33：22:30 仍推今天）
-  // 第五轮 O-05：在海外替国内家人挑，北京那边已经过去（或已过晚上 8 点）的日子也不推荐：两边取晚的
-  // 北京 20:00 起按次日算。直接按 UTC 换日，避免再次套用设备夏令时。
-  const bjLate = new Date(Date.now() + 12 * 3600000).toISOString().slice(0, 10);
-  const late0 = hourNow >= 20 ? shiftDay(todayStr, 1) : todayStr;
-  const late = bjLate > late0 ? bjLate : late0;
+  // 第五轮 O-05 原来海外也按北京晚 8 点切日；洛杉矶早上 6:30 就说「白天的时辰已过」（第十一轮）。替国内家人挑的，把办事地选成国内，todayStr、hourNow 就是北京的
+  const late = hourNow >= 20 ? shiftDay(todayStr, 1) : todayStr;
   // 1.26.0（D-0022 第 13 点）：剃胎头满月那天逢丁，按《选择》「逢丁日……前后移一日」，前一天也能剃，不灰
   const dingShift = event === 'titai' && manyueFrom && dayGz(manyueFrom)[0] === '丁' ? shiftDay(manyueFrom, -1) : null;
   // 1.28.0（D-0024 第 5 点）：百日宴单独一个入口（判定同满月酒），从出生第 100 天起挑（同日课单 babyDays）

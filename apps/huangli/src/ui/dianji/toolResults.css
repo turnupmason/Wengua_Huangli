@@ -253,7 +253,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-more2.dj-none small { margin-inline-start: auto; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 /* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
 .app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
-.app .dj-tool .dj-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .dj-tool .dj-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
 .app .dj-tool .dj-chips button:disabled { opacity: .5; cursor: default; }
 .app .dj-tool .dj-chips > span { flex-basis: 100%; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 /* g5-25：手机卡片式做七表里日期链接是 44px 高的块，字只占 24px，和下面的农历空出约 22px：块缩回字高，点按区用透明的 ::after 补足 44px */

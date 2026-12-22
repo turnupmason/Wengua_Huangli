@@ -5,6 +5,7 @@
  */
 import { qixi } from './startupCalendar.json';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type EventId } from './almanacShared';
+import { CALENDAR_ONLY, HIDDEN_TOOLS } from './flags';
 import { toJian } from './fanti';
 import { dayGz } from './ganzhi';
 import { searchNotes } from './dianji';
@@ -288,7 +289,7 @@ const KAIYE_RE = /开业|开张|开店|开铺|^开.{1,6}(店|馆|房|室|院|厂
 const TOOL_WORDS: { words: string[]; href: string; label: string }[] = [
   { words: ['起名', '取名', '改名', '测名', '名字'], href: '#/tuisuan/qiming', label: '推算 › 起名' },
   { words: ['合婚', '八字'], href: '#/tuisuan/hehun', label: '推算 › 八字合婚' },
-  { words: ['解梦', '做梦', '梦见'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' },
+  ...(CALENDAR_ONLY ? [] : [{ words: ['解梦', '做梦', '梦见'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' }]),
   { words: ['做七', '作七', '头七', '二七', '三七', '四七', '五七', '六七', '烧七', '七七', '尾七', '满七', /* fix15 T11（w6）：二七到六七也到做七排期 */ '百日祭', '做百日', '做旬', '周年', '三周年', '周年祭', '对年', '忌日', /* 第八轮 U12-13 */ '三年', '做三年', '三年祭'], href: '#/tuisuan/zuoqi', label: '推算 › 做七排期' },
 ];
 /** fix16 E-01：问钟点的（几点出门、什么时辰）另给今日页的好时辰。 */
@@ -461,7 +462,7 @@ const CAI_FANG: Record<string, string> = { 甲: '东北', 乙: '东北', 丙: '�
 export const caiFang = (date: string) => CAI_FANG[dayGz(date)[0]];
 const CAI = ['财位', '财神', '手气', '打麻将', '麻将', '打牌', '斗地主', '彩票', '刮刮乐', '抽奖', '中奖', '求财', '财运', '招财'];
 /** 没对上时另给的去处。 */
-const LUCK = { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
+const LUCK = CALENDAR_ONLY ? { href: '#/today', label: '看今天的黄历' } : { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
 /**
  * 上架首版不放的推算（D-0038 第 12 条：小六壬、眼跳耳鸣、解梦）：搜索里指过去的链接都在这一处滤掉，名单由 hidden 给。
  * 滤掉后没有去处的，改指今日宜忌，说明也不再叫人「到推算里看」「看下面两处」。
@@ -482,7 +483,7 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  * 没有对应时 none 给一句说明，hits 放字面最接近的几件（第四轮 Q-14）；link 指到推算或今日。q 为空返回空。
  * 第五轮 Q-01～Q-04：只和事项名、说法共一个字的不猜（「拜拜」的拜→入学拜师、「打疫苗」的打→破土动工），宁可直说古书里没有。
  */
-export const searchEvents = (q0: string, now = new Date(), hidden: readonly string[] = []): EventSearch => dropTools(search1(q0, now), hidden);
+export const searchEvents = (q0: string, now = new Date(), hidden = HIDDEN_TOOLS): EventSearch => dropTools(search1(q0, now), hidden);
 function search1(q0: string, now: Date): EventSearch {
   const r = search0(q0, now);
   const q = toJian(q0.trim());
@@ -493,7 +494,7 @@ function search1(q0: string, now: Date): EventSearch {
       hits: r.hits.filter((h) => h.id === 'qifu' || h.id === 'shoucai'),
       none: `今天财神在${fang}：出门、入座朝${fang}，是老辈人图个吉利的做法。`,
       link: { href: '#/today?to=fang', label: '看今天的方位' },
-      more: [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
+      more: CALENDAR_ONLY ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }
   // 第十轮 p19-1：家里有人过世，做七、百日另在推算里

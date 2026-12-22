@@ -238,7 +238,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .alm-picked > span { display: block; color: var(--mo-3); font: var(--fs-sm)/1.4 var(--sn); white-space: normal; }
 .app .alm-pick > .alm-picked b { display: block; margin-top: 2px; color: var(--mo); font: 700 1.5rem/1.3 var(--hd); letter-spacing: .02em; }
 .app .alm-pick > .alm-picked button {
-  flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px;
   border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn);
 }
 .app .alm-pick > .pick-brief { margin: 10px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
@@ -264,7 +264,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-cal > .pick-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
 .app .alm-cal > .pick-tools button {
   display: inline-flex; align-items: center; min-height: 40px; margin: 0; padding: 0 14px;
-  border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo);
+  border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo);
   font: 600 var(--fs-sm)/1.2 var(--sn); text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 .app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); }
@@ -302,7 +302,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-cal .alm-hol-btns button { min-height: 40px; }
 }
 /* 候选列表上方的筛选（只看周末、只看我点选的……）和月历上方同一种胶囊按钮 */
-.app .alm-list .alm-year-wk button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); }
+.app .alm-list .alm-year-wk button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); }
 .app .alm-list .alm-year-wk button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 @media (max-width: 680px) { .app .alm-list .alm-year-wk button { min-height: 44px; padding-inline: 12px; } }
 /* 当天详情的时辰一块：先给答案（几点出门、推荐哪几个），时区说明和「更换办事地时区」放在这一块最后，不夹在时辰盘和答案中间 */
@@ -336,7 +336,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
    改成和工具行同一种圆角按钮、在说明后面接着排，第一颗（最近的好日子）做主按钮 */
 .app .alm-cal > .alm-calnote.is-empty > button {
   display: inline-flex; align-items: center; min-height: 40px; margin: 4px 8px 4px 0; padding: 0 14px;
-  border: 1px solid var(--rule-2); border-radius: 999px; background: transparent; color: var(--mo);
+  border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo);
   font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
 }
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--mo); background: var(--mo); color: var(--xuan); }
@@ -356,7 +356,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > .alm-jia:not([open]) > summary::after { margin-left: 4px; }
 }
 /* 复审 g1-40：「换成列表」在月份标题行「今天」旁边，同一种描边胶囊 */
-.app .alm-calhead .pick-layout { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer; }
+.app .alm-calhead .pick-layout { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); white-space: nowrap; cursor: pointer; }
 .app .alm-calhead .pick-layout[aria-pressed='true'] { border-color: var(--mo); }
 @media (max-width: 680px) { .app .alm-calhead .pick-layout { padding: 0 10px; font-size: var(--fs-sm); } }
 /* 复审 g1-37：还没选事（选事卡展开）时也一样：「结论依据哪几部古书」紧接在月历下，右栏跨两行，左栏下面不空一大块 */
@@ -364,7 +364,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-page:not([data-folded]) { grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot side'; grid-template-rows: auto auto auto 1fr; }
 }
 /* 复审 g1-50：「会员可看……」旁的「开通会员」描边按钮；点开那一行后锁卡里已有，不再并列两颗 */
-.app .pick-join { justify-self: start; align-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu); border-radius: 999px; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .pick-join { justify-self: start; align-self: start; min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu); border-radius: 10px; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .pick-benefits[open] + .pick-join { display: none; }
 @media (min-width: 1000px) { .app .alm-pick.is-folded > .pick-join { flex: none; grid-column: 1 / -1; margin-top: -4px; } }
 .app .alm-why-note > .pick-join { display: flex; align-items: center; margin-top: 10px; } /* 复审 g1-51：依据卡里的开通键另起一行 */
@@ -387,7 +387,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
   .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
-  .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
+  .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
 }
 /* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */
 @media (min-width: 1000px) {
@@ -446,7 +446,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 圈出来能办的日子 */
 .app .alm-cell.is-mine { box-shadow: inset 0 0 0 2px var(--zhu); border-radius: 10px; }
 .app .pick-mine { margin: 12px 0 0; padding: 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
-.app .pick-mine > .pick-mine-go { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
+.app .pick-mine > .pick-mine-go { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
 .app .pick-mine > .pick-mine-go[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
 .app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .pick-mine h3 { margin: 12px 0 0; font: 600 var(--fs-md)/1.5 var(--sn); }
@@ -466,7 +466,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-which input { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
 .app .pick-which p { margin: 6px 0 0; }
 .app .pick-cert { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); }
-.app .pick-cert > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); cursor: pointer; }
+.app .pick-cert > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.3 var(--sn); cursor: pointer; }
 .app .pick-cert > button[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
 .app .alm-page button.alm-manyue:not(.alm-cell) { word-break: normal; } /* 第十轮 p15-9：满月那句照常折行，不硬断成「宝宝满月是／2026年…」 */
 .app .pick-cert small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
@@ -477,7 +477,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 预告：能办的天数用正文卡底，「看几月」单独一颗按钮 */
 .app .alm-pick > .alm-teaser.is-flat { background: var(--card); border-color: var(--rule-2); }
 .app .alm-pick > .alm-teaser.is-flat :is(b, .alm-teaser-day) { color: var(--mo); }
-.app .alm-teaser .pick-next { display: block; min-height: 44px; margin: 8px 0 4px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 999px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
+.app .alm-teaser .pick-next { display: block; min-height: 44px; margin: 8px 0 4px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
 .app .pick-sang { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .app .pick-sang b { min-width: 3em; font-size: inherit; color: var(--mo); }
 .app .pick-sang button { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md)/1.3 var(--sn); cursor: pointer; }
@@ -504,7 +504,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-also select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.3 var(--sn); }
 .app .pick-also .pick-also-off { min-height: 44px; margin-right: 14px; }
 .app .pick-also li .t { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.app .pick-books-say .dj-inline { margin-left: 6px; }
+.app .pick-books-say .dj-inline { display: flex; padding-left: 0; }
 /* 第十一轮（第十轮汇总第五节）：手机月历上方四行收成两行——事项｜我家，已选｜先看这几句；点开的照旧整行 */
 .app .pick-ask { font-style: normal; }
 .app .pick-about-s { display: none; }
@@ -520,7 +520,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary::after { margin-left: 0; }
   .app .alm-pick.is-folded .pick-ask, .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app .alm-page .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 999px; }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > b { font-size: var(--fs-sm); }
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary::after { content: none; }
 }

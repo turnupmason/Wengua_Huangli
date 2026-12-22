@@ -19,6 +19,6 @@
 .app .qm-cards .qm-cmp-del { justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo-2); font: var(--fs-md) var(--sn); }
 /* 第十轮 p23-8：收藏后浮在底部的一条；手机上让开底栏 */
 .app .qm-float { position: sticky; bottom: 16px; z-index: 5; margin: 0; text-align: center; pointer-events: none; }
-.app .qm-float > button { pointer-events: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
+.app .qm-float > button { pointer-events: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--mo); color: var(--xuan); font: 600 var(--fs-md) var(--sn); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
 @media (max-width: 680px) { .app .qm-float { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .app .qm-fav { scroll-margin-top: 80px; }
