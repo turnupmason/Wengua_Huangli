@@ -184,7 +184,7 @@ describe('share#5（S4-1）：赤狗日总评、分享首句不举喜事', () =>
   it('原来「不算吉日，但宜理发剃头、祭祀拜神、订婚定亲等」', () => {
     const s = todayShare(leaf, undefined, undefined, true).summary;
     expect(s).not.toMatch(/订婚/);
-    expect(s).toMatch(/理发剃头/);
+    expect(s).toMatch(/理发/);
   });
   it('页面：赤狗日提示挂在显示出来的第一件喜事后（按我家调过的宜栏）；总评不举喜事', () => {
     const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');

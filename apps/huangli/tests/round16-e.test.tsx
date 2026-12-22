@@ -55,7 +55,7 @@ describe('E-01～E-04 搜一件事', () => {
       expect(ids(q)[0], q).toBe(id);
       expect(searchEvents(q).none, q).toBeUndefined();
     }
-    expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发剃头」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
+    expect(note('美睫')).toMatch(/「美睫」一般不用挑日子；真想挑一天，按「理发」看/); // 第九轮 T9（w3-T1）：美甲一类先说不用挑
     expect(searchEvents('生BB').none).toMatch(/听医生安排/);
     expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行
   });

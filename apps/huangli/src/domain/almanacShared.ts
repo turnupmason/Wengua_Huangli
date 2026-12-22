@@ -188,7 +188,7 @@ export const EVENT_LIST: { id: EventId; label: string }[] = [
 /**
  * 只改显示的事项名（D-0022 第 39 点，Q-22：「合寿木开生坟」看不懂）：内部名、接口与基线照旧用古书名，页面、分享上显示这里的名字。
  */
-export const SHOW_LABEL: Record<string, string> = { 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
+export const SHOW_LABEL: Record<string, string> = { 理发剃头: '理发', 求医就诊: '看病' /* D-0038 第 7 条：和今日页同名 */, 合寿木开生坟: '做寿材、修生基', 合寿木: '做寿材', 开生坟: '修生基' };
 export const showLabel = (x: string) => SHOW_LABEL[x] ?? x;
 /** 1.30.0（D-0026 第 5 条）：灵屋两件的日表照安灵（祭祀拜神），修方照修造起房，附葬祖坟照安葬；《剋择讲义》忌例各按自己的表（server/b050.ts）。 */
 export const SAME_RULE: Partial<Record<EventId, EventId>> = { titai: 'titou', manyue: 'yanke', bairi: 'yanke', zhuangxiu: 'dongtu', hulingcuo: 'anling', rulingcuo: 'anling', xiufang: 'xiuzao', fuzang: 'anzang', caishouyi: 'caiyi' };

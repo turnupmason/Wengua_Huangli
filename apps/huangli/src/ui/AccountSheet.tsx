@@ -8,7 +8,7 @@
  */
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { EVENT_LIST, PICK_COUNT } from '../domain/almanacShared';
+import { EVENT_LIST, PICK_COUNT, showLabel } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
@@ -86,7 +86,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
 /** 从某件事的选日子页点来的：会员有什么里先说这件事能多看到什么。 */
 function askedEvent() {
   const id = location.hash.startsWith('#/pick') ? new URLSearchParams(location.hash.split('?')[1]).get('e') : null;
-  return EVENT_LIST.find((x) => x.id === id)?.label;
+  return showLabel(EVENT_LIST.find((x) => x.id === id)?.label ?? '') || undefined;
 }
 const forEvent = [
   '哪几天能办、哪几天别用，全年逐日标好等级',
