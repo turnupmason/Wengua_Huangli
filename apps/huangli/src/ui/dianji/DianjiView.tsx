@@ -731,7 +731,7 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
 
 /** 推算首页每项的小标签：和工具页里的试用说明一致（2026-12-14：做七排过一次后这里还写「可免费试 1 次」）。 */
 export const tagOf = (id: string) =>
-  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? '今天随便改' : '可免费试 1 次';
+  !TRIAL_TOOLS.has(id) ? '会员' : DAILY_TOOLS.has(id) ? (toolTried(id) ? '明天再来' : '每天免费') : toolTried(id) ? '免费已用完' : toolLeft(id) ? (toolLeft(id) === 2 ? '今明两天随便改' : '今天随便改') : '可免费试 1 次';
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
@@ -760,7 +760,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，天天能用；其余每项免费一次，当天随便改。' : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? '标「每天免费」的，天天能用；其余每项免费一次，当天随便改（做七排期两天）。' : ''}`)}</p>
       </header>
       {recent.length > 0 && group('recent', '刚用过', recent)}
       {top.length > 0 && group('top', '常用', top)}

@@ -25,9 +25,9 @@
 
 /* 第十轮复测 y3-N4：名单一张卡两三行，按钮收在名字那行右边（点按仍有 44px 高） */
 .app .qm-pz li { padding: 6px 8px 10px 12px; gap: 2px; }
-.app .qm-pz .qm-pz-name { align-items: center; flex-wrap: nowrap; }
+.app .qm-pz .qm-pz-name { align-items: center; flex-wrap: wrap; row-gap: 0; }
+.app .qm-pz .qm-pz-name > * { white-space: nowrap; }
 .app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { color: var(--ji); }
 .app .qm-pz .qm-yi .qm-tags { display: inline-flex; vertical-align: middle; }
-html[data-fs='3'] .app .qm-pz .qm-pz-name { flex-wrap: wrap; }

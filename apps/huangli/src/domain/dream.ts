@@ -463,13 +463,13 @@ export function dreamHeadline(o: { lead: DreamLead | null; tai: boolean; close: 
     return `梦见${x}：${main.jx === '凶' ? '旧说要留意，不必当真' : short ? own : main.jx === '吉' ? '老书说是好兆头' : '老书说是平常的梦'}`;
   }
   if (lead?.kind === 'mixed') return `梦见${lead.w}：老书有吉有凶`;
-  if (lead?.kind === 'some') return '这个梦：老书里没有对得上的整句';
-  if (o.close && !tai) return '这个梦：旧说偏凶，不必当真';
+  // 第十轮复测 p21-N3：最大的字不说「没查到」，照梦里最先说到的那样东西说人话；老书没说到，写在下面「老书怎么说」
+  if (o.close && lead?.kind !== 'some' && !tai) return '这个梦：旧说偏凶，不必当真';
   const pos = (n: string) => { const w = westWord(n, o.q); const i = w ? o.q.indexOf(w) : -1; return i < 0 || o.q[i - 1] === '在' ? Infinity : i; };
   const w0 = [...o.west].sort((a, b) => pos(a.name) - pos(b.name)).find((d) => pos(d.name) < Infinity);
   if (w0) return `梦见${westWord(w0.name, o.q)}：多和心事有关`;
   if (o.qingren) return '梦见旧情人：多和感情有关';
-  return o.west.length ? '这个梦：多和心事有关' : '这个梦：换个写法再看';
+  return o.west.length || lead ? '这个梦：多和心事有关' : '这个梦：换个写法再看';
 }
 /** 说得很重的凶句（死亡、戴孝、私情……；第六轮 I-09）：页面上收起来，点开才看。 */
 // 第八轮 P4（x9 z9 z12 k21）：生病、「妻妾有奸佞」（白话「不正当的事」）也算说得很重

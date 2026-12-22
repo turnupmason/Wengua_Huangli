@@ -121,7 +121,7 @@ export default function BenmingTool() {
         runLabel="看本命"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
+        note="生日只存在这台设备上，全部在本机算。" /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
       >
         {people.length > 0 && (
           // 设计复审 g5-6：「看谁：」原是行内带冒号的细字，改成和别的字段一样标签在上、粗体（写法同神诞的「查什么」）
@@ -130,7 +130,7 @@ export default function BenmingTool() {
             {people.map((p) => <button key={p.name} type="button" aria-pressed={form.who === p.name} onClick={() => setForm(formOf(p, form.year))}>{p.name}</button>)}
           </div>
         )}
-        <Bad at={at('birth')}><label>生日（公历，选填）<Hint>生日只存在这台设备上，全部在本机算。</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}` : undefined} /></label></Bad>
         {/* 设计复审 g5：填了生日就不再摆「只知道出生年」 */}
         {!form.birth && <details className="dj-about pro-wide" open={!!form.byear || !!at('byear') || undefined}><summary>不知道生日，只填出生年</summary><Bad at={at('byear')}><label>出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
           <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} placeholder="如 1985" value={form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />

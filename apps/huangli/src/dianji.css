@@ -677,3 +677,4 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .pro-form .dj-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 16px 12px; align-items: start; }
 .app .dj-tool .pro-form .dj-2col .bm-sex { grid-template-columns: 1fr 1fr; }
 .app .dj-tool .pro-form .dj-2col .bm-sex button { flex: 1; min-height: 48px; }
+.app .dj-tool .pro-form > details.dj-about:not([open]) { margin-block: -8px; }

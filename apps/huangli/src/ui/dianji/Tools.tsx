@@ -1385,8 +1385,8 @@ export function trialNote(id: string, used: boolean, saved = false): string {
   if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : '每天免费 1 次，算出结果才算用掉。';
   if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
   const left = toolLeft(id);
-  if (left) return `${left > 1 ? '今天、明天' : '今天'}随便改、随便重算，之后再算要开通会员。`;
-  return `免费 1 次：算出结果的${freeDays(id) > 1 ? '两天内' : '当天'}随便改、随便重算，之后要开通会员。`;
+  if (left) return `${left > 1 ? '今明两天' : '今天'}随便改，之后再算要开通会员。`;
+  return `免费 1 次，${freeDays(id) > 1 ? '两天内' : '当天'}随便改，之后要开通会员。`;
 }
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */

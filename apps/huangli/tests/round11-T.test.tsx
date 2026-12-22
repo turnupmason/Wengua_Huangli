@@ -35,7 +35,7 @@ describe('免费次数（D-0038 第 1、3 条）', () => {
     expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'xiaoliuren', 'zhanyan']);
     now('2026-12-01');
     for (const id of TRIAL_TOOLS) markToolTried(id, 'a');
-    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(DAILY_TOOLS.has(id));
+    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(DAILY_TOOLS.has(id) && !['riqi', 'shendan'].includes(id)); // 第十轮复测 p02-N3
     now('2026-12-02');
     markToolTried('zuoqi', 'b');
     for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(!DAILY_TOOLS.has(id) && id !== 'zuoqi');
@@ -51,14 +51,14 @@ describe('免费次数（D-0038 第 1、3 条）', () => {
 
 describe('推算首页（p22-8）', () => {
   const home = (hash = '#/tuisuan') => render(<DianjiView hash={hash} entitlement="member" onRetryEntitlement={() => {}} />).container;
-  it('刚用过：最近 3 项，和「常用」不重复；没有就不显示', () => {
+  it('刚用过：最近 4 项（第十轮复测 p05-N4、p08-N7），和「常用」不重复；没有就不显示', () => {
     expect(home().textContent).not.toContain('刚用过');
     cleanup();
     for (const id of ['benming', 'hehun', 'anzao', 'suyao', 'wenchang']) noteRecent(id);
     expect(recentTools()[0]).toBe('wenchang');
     const c = home();
     const box = [...c.querySelectorAll('.dj-tools')].find((x) => x.textContent!.includes('刚用过'))!;
-    expect([...box.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/anzao']);
+    expect([...box.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/anzao', '#/tuisuan/hehun']);
   });
   it('房子五项收在一张「房子怎么摆」里，直达链接还在；每一项首页都找得到', () => {
     const c = home();
