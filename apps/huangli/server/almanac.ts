@@ -180,7 +180,8 @@ export function monthCells(month: string): AlmanacCellData[] {
       sub: festOf(f) || f.jieqi || f.lunarDayLabel,
       subKind: festOf(f) ? 'fest' : f.jieqi ? 'jq' : f.lunarDay === 1 ? 'month' : '',
       huangdao: t.dao.label === '黄道',
-      baishi: t.warnings.length > 0,
+      // 第十轮 p29-3：和撕页同一口径，《协纪》那天「诸事不宜」的也标红点（原来黄道日照挂绿点，点开却写诸事不宜）；只改月历上的点，不改判定
+      baishi: t.warnings.length > 0 || !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi,
     };
   });
 }
