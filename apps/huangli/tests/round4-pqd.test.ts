@@ -1,4 +1,5 @@
 /** 第四轮 Q 区（搜索与事项入口）、K-08（繁体搜索）、D 区（价格「约合」、付款说明）可直接改的部分。 */
+import { askSearch } from '../src/domain/searchAsk';
 import { describe, expect, it } from 'vitest';
 import { searchEvents } from '../src/domain/eventSearch';
 import { toJian } from '../src/domain/fanti';
@@ -38,7 +39,8 @@ describe('Q 区别名只对到现有事项', () => {
     expect(ids('产检')).toEqual(['qiuyi']);
     expect(ids('手术')).toEqual(['qiuyi']);
     expect(ids('冬至')).toEqual(['jisi']);
-    expect(ids('转运')).toEqual(['qifu']);
+    // 第十一轮 S 组：「转运」先给本命年那页，再指去祈福
+    expect(askSearch('转运', new Date('2026-12-22T00:00:00Z'))?.go.map((g) => g.href)).toEqual([expect.stringContaining('benming'), '#/pick?e=qifu&m=2027-02']);
     expect(ids('下葬')).toEqual(['anzang', 'chubin']);
     expect(ids('迁坟')).toEqual(['gaizang']);
     expect(ids('守孝')).toEqual(['chengfu']);

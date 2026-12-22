@@ -99,7 +99,8 @@
 .app .pick-now-row > button { flex: 1 1 8em; width: auto; margin: 0; }
 .app .pick-now-row > .is-fix { background: var(--zhu-bg); border-color: var(--zhu-bg); color: var(--on-zhu); }
 .app .pick-now-row > .is-fix[aria-pressed='true'] { background: none; color: var(--mo); }
-@media (min-width: 1000px) { .app .pick-now-row > p { flex: 0 1 auto; } .app .pick-now-row > button { display: none; } .app .pick-now-row > .is-fix { display: block; flex: none; padding: 0 16px; } }
+/* 电脑上结论卡就在旁边，「就定这天」只留卡里那颗 */
+@media (min-width: 1000px) { .app .pick-now-row > button { display: none; } }
 /* 候选列表里「有一部书不太赞成」另起一行（读屏、复制仍有「 · 」分隔） */
 .alm-row { display: block; }
 /* 桌面上「筛选周末候选」和「按日期列表查看」同一行，原来只隔 3px，看着粘在一起 */

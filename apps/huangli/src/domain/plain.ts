@@ -376,6 +376,9 @@ export function festLead(names: string[], ji: string[]): string {
   // 第六轮 A-34：和今日页「出远门」那一行同一个判断（诸事不宜、月忌的春节也说出远门改天）
   return `${n}：${noTravel(ji) && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
 }
+/** 第十一轮 r18-2、r18-6：没有节日名、日子却由习俗定死的几天，今日页也先说照常办（和选日子祭祀拜神、开业那天同一口气）。 */
+export const folkLead = (lunar: string): string => (/^正月初[四五六七八]$/.test(lunar) ? `${lunar}：民间开工开市的日子（各地不一），照习俗开门的照常开。`
+  : lunar === '腊月十六' ? '尾牙：商家做牙拜土地公、请员工吃饭，照常办。' : lunar === '二月初二' ? '二月初二：龙抬头、头牙，拜土地公照常。' : /^腊月廿[三四]$/.test(lunar) ? `${lunar}：${lunar.endsWith('三') ? '北方' : '南方'}小年，送灶君照常。` : '');
 /** 第九轮 iOS 终版（春节）：节俗第一句已说「出远门最好改天」的，总评忌的那串不再列「出行远行」（同一段说两遍）。页面、分享共用。 */
 export const festNoTravelDup = (fest: string, t: string) => (/出远门/.test(fest) ? t.replace(/、出行远行(?=[、这])|出行远行、/g, '') : t);
 /** 这天不宜出远门（第四轮 A-25、第五轮 H-28）：书上忌出行，或诸事不宜、月忌、杨公忌。今日页「出远门」一行、节日总评共用。 */
@@ -429,7 +432,13 @@ export const minnanJi = (cautions: string[]) => cautions.some((c) => /《剋择�
 export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 /** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；官修《协纪辨方书》和胡晖《选择求真》都认为不可靠、不取。对家里人不利的月份照通书避一避；「大利月」只作参考，不算这天的好处。';
+/** 婚凶年只这么说，各页同一句（D-0039）；calendarShare 转出给分享、合婚、日课用。 */
+export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
+/** 同上，那条老讲究的化解（服务器原话写「今年是新人的婚凶年（男厄、女产年）：」）。 */
+export const slowCure = (t: string) => t.replace(/^今年是新人的婚凶年（[^）]*）：/, '说新人宜缓的那条老讲究可以化解：');
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
+/** 同一个属相、同一条忌说了两位的（夫妻同属，或一个人既当主事人又当女主人），并成「属羊的人」一条（r17-3）。 */
+export const sameShu = (xs: string[]) => { const f = (x: string) => x.replace(/^(属.的).+?(本命)/, '$1人$2'); return [...new Set(xs.map((x) => (xs.filter((y) => f(y) === f(x)).length > 1 ? f(x) : x)))]; };
 /**
  * 第二十轮 M1：《剋择讲义》那句（server/b050.ts b050Why：「《剋择讲义》：这天逢天火日（俗忌不用，《永吉通书》也这么说）；…，不宜」）的短白话。
  * 首句、「为什么」、✕ 不利只说名目；出处、几部书也这么说，只在依据里说一次。句尾「，不宜」「，降一等」照留（tierTrace 认）。
@@ -440,7 +449,7 @@ export function kzShort(w: string): string {
   const raw = m[2].split(/；(?![^（]*）)/);
   // 新人命冲妻星天官等（「男方辛未命正冲天官（壬寅日）」）本是白话，照原样说
   const ming = raw.filter((x) => /^(男方|女方)\S+命/.test(x));
-  const names = raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, ''));
+  const names = sameShu(raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, '')));
   // 带引文的括号（「彭祖百忌「亥不嫁娶」」）照留，不然只剩「亥日」看不懂；级别、出处、能不能看见等括号去掉
   const gloss = new Map(raw.map((x) => [x.replace(/（[^（）]*）/g, ''), (x.match(/（[^（）]*「[^（）]*）/g) ?? []).join('')]));
   const shi = names.filter((x) => /^[日月](全|偏|环|半影|环全)?食$/.test(x));
@@ -450,7 +459,7 @@ export function kzShort(w: string): string {
   const jc = rest.filter((x) => /^[建除满平定执破危成收开闭]日$/.test(x));
   const sha = rest.filter((x) => !jc.includes(x));
   const light = m[1] || m[3] === '，降一等' || rest.every((x) => /周堂/.test(x)); /* 周堂类最多降一等（D-0025 追加），不说「诸事难成」 */
-  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('')}` : ''}${light ? '，稍有不利' : sha.length ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
+  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('').replace(/^「属(.)的人本命三杀(日又相刑)?」$/, (_m, a: string, y?: string) => `「三杀」（一种凶煞），犯属${a}的人${y ? '，又相刑' : ''}`)}` : ''}${light ? '，稍有不利' : sha.length ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
 /**
  * 一段话里同一个开头只说一次（2026-12-17 创始人：「怎么一直重复老通书说，这太脚本机械化」）：
@@ -621,7 +630,8 @@ export function plainLine(s0: string): string {
   // 第十二轮回归 j2-2：1.29.0 起《剋择讲义》安门的灭门、争讼已算进等级，债木仍照 R28 只提醒（D-0025 第 15 条没点名债木）
   if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变';
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人、新人六害改只提醒（服务器 coupleChecks tips）
-  if ((m = /^今年（(.)年）是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）是属${m[2]}${m[3]}的婚凶年（合婚${m[4] ? `、${m[4]}` : ''}的说法），留意即可`;
+  if ((m = /^今年（(.)年）是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(?:，只提醒（等级不变）)?$/.exec(s))) return yearSlow('今').replace('年', `年（${m[1]}年）`);
+  if (s.startsWith('今年是新人的婚凶年')) return slowCure(s).replace(/（只说明）$/, '');
   if ((m = /^今年（(.)年）太岁冲(新郎|新娘)的生肖（(属.)(?:，《选择求真》也这么说)?）(?:，只提醒（等级不变）)?$/.exec(s))) return `今年（${m[1]}年）太岁冲${m[2]}（${m[3]}），留意即可`;
   if ((m = /^这天与(新郎|新娘)的生肖相害（\S\S六害，(属.)）(?:，只提醒（等级不变）)?$/.exec(s))) return `这天和${m[1]}（${m[2]}）的生肖相害，留意即可`;
   // 两句判语用「；」连在一起时，各自译
@@ -877,6 +887,9 @@ export function downWhy(z: AlmanacZonghe, opts: { single?: boolean; grave?: bool
     if (h) return `${plainBooks(z, z.tier)}；又${hunPlain(h.replace(/，(不宜|降一等)$/, '')).replace(/^这天的?/, '').replace(/^(?=往亡|归忌|气往亡)/, '逢').replace(/，稍有不利$/, '')}`; // 第十轮 F2：原来会出「又的地支冲今年太岁」
     return `${plainBooks(z, z.tier)}${x ? `；另外${plainXz(x, opts.single, grave, opts.owners).replace(/^这天/, '')}` : ''}`;
   }
+  // 第十一轮 r17-4：定这个等级的是《剋择讲义》那条「不宜」时先说它，不拿「小有不利」的打头
+  const kz = !z.xz?.veto.length && z.why.slice(1).find((w) => /^《剋择讲义》.*，不宜$/.test(w));
+  if (kz) return hunPlain(kz.replace(/，不宜$/, ''));
   // 第五轮 F-54：又逢杨公忌的一起说，不漏
   if (x) {
     const t = plainXz(x, opts.single, grave, opts.owners);

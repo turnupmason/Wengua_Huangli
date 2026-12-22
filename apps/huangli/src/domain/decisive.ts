@@ -143,6 +143,6 @@ export function whichDay<T extends AlmanacJudgedData>(days: T[], picked: T | nul
   const gap = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 864e5;
   const best = nearBest(days.filter((d) => d.date >= from && (picked ? Math.abs(gap(d.date, picked.date)) <= 3 : gap(d.date, from) < 7)), office);
   if (!picked) return best ? { show: best, kind: 'week' } : null;
-  if (!best || best.date === picked.date || cmpMine(best, picked) >= 0) return { show: picked, kind: 'none' };
+  if (!best || best.date === picked.date || cmpMine(best, picked) >= 0 || /凶/.test(tierOf(best)) /* 前后最好的也是凶：不劝人改到另一个凶日（r08-3） */) return { show: picked, kind: 'none' };
   return { show: best, kind: tierOf(best) === tierOf(picked) ? 'ahead' : 'better' };
 }
