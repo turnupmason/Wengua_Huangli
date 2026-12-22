@@ -29,8 +29,8 @@
    主按钮只有一种：浅底上墨绿底米白字，墨绿底与深色里米白底墨字；绿只给宜、吉，红只给忌、凶，赭色只给提醒与焦点框；圆角三档（大卡 16、卡内块 12、按钮 10）。跟随系统深浅色；
    结构：首屏（用处、信任、常挑的事、App 画面）→ 同一天三件事的例子 → 三个场景 → 为什么可信 → 推算 → 价格 → 给择日师 → 常见问题 → 方法与依据（折叠）。先按手机写，再往宽处展开。
    字号只用六档（--t1…--t6，大的两档随宽度放大）；能点的地方都不小于 44px。简繁切换见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-6d40ad2a77.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-b643ec7df5.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-e5e4bf0f31.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-cfefc04e21.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDotHeading'; src: url('/fonts/wengua-dot-heading.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; } /* 宋体里「•」是全角宽；只含这一个字、字宽 460 的小字体垫在前面（site/make-dot-font.py） */
 @font-face { font-family: 'WenguaDotBody'; src: url('/fonts/wengua-dot-body.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+2022; }
 :root {
@@ -226,7 +226,7 @@ section.sec .kicker::before { content: ""; width: 24px; height: 1px; background:
 .looks-row .chip { display: inline-block; margin-left: 8px; padding: 0 8px; vertical-align: 2px; color: var(--mo-2); font-family: var(--sans); border: 1px solid var(--rule-2); border-radius: 99px; font-size: 14px; line-height: 1.5; white-space: nowrap; }
 .looks-row .chip.free { border-color: var(--mo); color: var(--mo); }
 @media (min-width: 720px) {
-  .looks-row { max-width: 1072px; margin: 28px auto 0; gap: 40px; justify-content: center; }
+  .looks-row { max-width: 1072px; margin: 28px auto 0; gap: 40px; justify-content: safe center; }
 }
 
 section.sec { padding: 36px 0; border-top: 1px solid var(--rule); }
@@ -624,7 +624,7 @@ section.en-sec { padding-block: 12px; }
       <details class="cmp-d abroad" data-mfold open>
         <summary><h3>人在海外，看到的是当地几点</h3></summary>
         <picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/la-dark.webp"><img class="shot" data-fan src="/huangli/img/la.webp" width="390" height="332" loading="lazy" decoding="async" alt="洛杉矶的手机上看到的 2027 年 4 月 17 日十二时辰：标着「按洛杉矶时间」，下午 13 到 15 点的未时大吉"></picture>
-        <p>这是洛杉矶手机上的画面。同是 4&nbsp;月 17&nbsp;日，办大事的好时辰是当地下午 <span class="nw">13–15&nbsp;点</span>；那时北京已是第二天清早 <span class="nw">4–6&nbsp;点</span>。照国内的黄历换算时差，反而会看错。替国内家人办事，可以改按北京时间。</p>
+        <p>这是洛杉矶手机上的画面。同是 4&nbsp;月 17&nbsp;日，办大事的好时辰是当地下午 <span class="nw">13–15&nbsp;点；</span>那时北京已是第二天清早 <span class="nw">4–6&nbsp;点</span>。照国内的黄历换算时差，反而会看错。替国内家人办事，可以改按北京时间。</p>
       </details>
     </div>
     <!-- 2027-04-17，按北京时间、未填我家。与 eventMonth 三项的 zonghe 及 leafOf 对照。 -->
@@ -900,7 +900,7 @@ section.en-sec { padding-block: 12px; }
     <div class="faq">
       <details><summary>这是算命软件吗？</summary><p>不是。问卦•黄历是挑日子用的：查每天的宜忌，给结婚、搬家、开业等要办的事选日子。常见黄历多照一两部书印宜忌；这里把八部择日古书放在一起看，定出上吉到大凶五等，每个结论写明出自哪部书。另有起名、八字合婚、看方位、解梦等 20&nbsp;项「推算」，也照古书推，结果先用白话说结论和怎么做，出处可以展开看。择日和推算都是传统民俗文化，结论供参考。</p></details>
       <details><summary>有广告吗？</summary><p>没有。不放广告，也不推送新闻资讯。</p></details>
-      <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会标出「本月首选」。只有「平」时，会标明「可考虑」。没有合适的日子，会告诉你最近哪天好。会员还能看逐日理由，术语附白话解释。</p></details>
+      <details><summary>完全不懂黄历，能用吗？</summary><p>能。点「按事选日子」，选一件要办的事，就能免费看选日预告。以搬家为例，有上吉或次吉的日子时，会告诉你这个月哪天最好。只有「平」时，会标明「可考虑」。没有合适的日子，会告诉你最近哪天好。会员还能看逐日理由，术语附白话解释。</p></details>
       <details><summary>为什么有些日子和纸本黄历不一样？</summary><p>纸本黄历和多数黄历软件照一两部通书印宜忌。这里的宜忌由几部古书合看排出：宜栏只列合看上吉、次吉的事，忌栏列大凶的、和两部以上书说忌的事，其余每件事这天是什么等级，在宜忌下面也能查到。所以有的日子纸本上写着宜，这里没有列，或者反过来。要办哪件事，去「选日子」看那件事。</p></details>
       <details><summary>家里有孕妇，能看胎神吗？</summary><p>能，免费。「今日」每天写明当天胎神在哪一处、哪个方位；在「我家」勾上家有孕妇，这一行会放到上面显眼处。家里有孕妇的，那一处少动土、少钉钉子、少搬动重物。这是旧时的讲究，没有医学依据；孕期身体上的事，请听医生的。</p></details>
       <details><summary>家里人的生日会上传吗？</summary><p>选日查询不会上传完整生日、出生时刻或称呼。「我家」和日课单的完整资料保存在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」时，免费选日预告也会发送这个选项。<a class="ul" href="/privacy#almanac">查看隐私说明</a></p></details>

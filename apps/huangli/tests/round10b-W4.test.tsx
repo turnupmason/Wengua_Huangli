@@ -5,6 +5,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GENGXIN } from '../server/gengxin';
 import { ProView } from '../src/ui/ProView';
+import { avoidFrom } from '../src/ui/dianji/tools/AnzaoTool';
 import { lastBirth, lastShan } from '../src/ui/dianji/toolKit';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -31,6 +32,14 @@ describe('日课单填过的带到推算（p17-10）', () => {
     await waitFor(() => expect(lastShan()).toBe('子'));
     expect(lastBirth('me')?.birth).toBe('1990-05-12');
   });
+});
+
+it('安灶「避开的日子」从单子上安灶那个月列起（p17-N3）', () => {
+  expect(avoidFrom('2027', '2026-12-22', '2027-03-11')).toBe('2027-03-01');
+  expect(avoidFrom('2027', '2027-03-05', '2027-03-11')).toBe('2027-03-05');
+  expect(avoidFrom('2027', '2026-12-22', '')).toBe('2027-01-01');
+  expect(avoidFrom('2026', '2026-12-22', '')).toBe('2026-12-22');
+  expect(avoidFrom('2028', '2026-12-22', '2027-03-11')).toBe('2028-01-01');
 });
 
 it('更新记录写明七部加到八部（p33-N3）', () => expect(GENGXIN.find((g) => g.date === '2026-12-13')!.items[0]).toContain('由七部增加到八部，加入《剋择讲义》'));

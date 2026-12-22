@@ -37,6 +37,8 @@ export function zaoDay(today: string): string {
   const l = readLocal<{ choices?: Record<string, { date?: string }> }[]>('huangli.pro.v1');
   return (Array.isArray(l) ? l : []).map((c) => c.choices?.anzao?.date ?? '').find((d) => d >= today) ?? '';
 }
+/** 「避开的日子」从哪天列起：单子上安灶定在这一年的，从那个月 1 号（第十轮 p17-N3：3 月装灶，列 1、2 月的没用）；别的从今天或那年元旦。 */
+export const avoidFrom = (year: string, today: string, ke: string) => [today, ke.startsWith(year) ? `${ke.slice(0, 8)}01` : `${year}-01-01`].sort()[1];
 const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 export default function AnzaoTool() {
@@ -107,7 +109,7 @@ export default function AnzaoTool() {
           const sayGood = goodG.length > 0;
           const kou = res.yang ? '西' : '南';
           // 第十轮 p14-14：不让人拿干支去黄历上一天天对，直接列两个月里要避开的公历日子（食神冲日、冲她生肖的日子、两书说的五种日子）
-          const from = `${ran.year}-01-01` > nowParts().date ? `${ran.year}-01-01` : nowParts().date;
+          const from = avoidFrom(ran.year, nowParts().date, ke);
           const avoid = Array.from({ length: 60 }, (_, i) => addDay(from, i)).filter((d) => { const g = dayGz(d); return TAIWEI.includes(g) || (!!z && (g === z.chong || g[1] === z.zhiChong)); });
           const zaoSpot = (c: string): { tone: Tone; tag: string } | undefined => {
             const v = at.get(c);

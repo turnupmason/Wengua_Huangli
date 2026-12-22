@@ -8,9 +8,10 @@ const img = resolve(__dirname, '../../site/huangli/img');
 const data = (f, t) => `data:${t};base64,${readFileSync(f).toString('base64')}`;
 const html = `<style>
 @font-face { font-family: S; src: url(${data(resolve(process.argv[2], 'wengua-serif-heading.woff2'), 'font/woff2')}); }
+@font-face { font-family: D; src: url(${data(resolve(process.argv[2], 'wengua-dot-heading.woff2'), 'font/woff2')}); unicode-range: U+2022; }
 * { margin: 0; box-sizing: border-box; }
 body { width: 1200px; height: 630px; position: relative; overflow: hidden; background: linear-gradient(160deg, #24362f, #1d2c28 60%); color: #f1ebdd; font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
-.b { position: absolute; left: 76px; top: 68px; display: flex; gap: 16px; align-items: center; font: 34px S; letter-spacing: .04em; }
+.b { position: absolute; left: 76px; top: 68px; display: flex; gap: 16px; align-items: center; font: 34px D, S; letter-spacing: .04em; }
 .b svg { width: 40px; height: 44px; fill: #d8bd86; }
 h1 { position: absolute; left: 76px; top: 212px; font: 400 76px/1.36 S; }
 p { position: absolute; left: 76px; top: 492px; font-size: 27px; color: #cfcabb; }

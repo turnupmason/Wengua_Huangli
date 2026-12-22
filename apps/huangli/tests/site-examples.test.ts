@@ -43,7 +43,7 @@ it('首屏画面、海外那段、日课单样张写的日期、等级、时辰�
   expect(at()).toBe('好时辰：未时（13–15 点，下午）');
   expect(at(-15 * 60)).toBe(at());
   expect(hero).toContain('通用好时辰是未时，下午 13 到 15 点');
-  expect(page).toMatch(/办大事的好时辰是当地下午 <span class="nw">13–15 点<\/span>；那时北京已是第二天清早 <span class="nw">4–6 点<\/span>/);
+  expect(page).toMatch(/办大事的好时辰是当地下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点<\/span>/);
   const bj = (h: number) => new Date(Date.parse(`${D}T${h}:00:00-07:00`)).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', day: 'numeric', hour: 'numeric', hour12: false });
   expect(bj(13)).toMatch(/18日 0?4/);
   expect(bj(15)).toMatch(/18日 0?6/);
