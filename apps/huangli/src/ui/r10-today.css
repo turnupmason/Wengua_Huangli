@@ -97,3 +97,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-extra:not(.leaf-day-say) a::after { content: ''; position: absolute; inset: -8px 0; }
 /* 第十轮复测 p28-N2：整格在交节前的只用灰字，不套红圈 */
 .app .zl-clock li .zl-now.is-pre.is-old { color: var(--mo-3); box-shadow: none; font-weight: 400; }
+/* 实底格子（大吉、大凶）上的小签垫卡片底，红字才看得清 */
+.app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-now:is(.is-pre, .is-far) { background: var(--leaf); box-shadow: none; }
+.app .leaf-free-more { grid-column: 1 / -1; margin: 0; padding: 0 18px 10px; border-radius: 0; background: none; color: var(--mo-2); font-size: var(--fs-md); }
+.app .zl-clock li[data-lv]:not(.is-off) .zl-now:is(.is-pre, .is-far) span { color: inherit; }
