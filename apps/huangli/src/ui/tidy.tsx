@@ -6,7 +6,7 @@ import { sayLite, whoSay, type WhoWords } from '../domain/say';
 // 只加不断行的 span，复制、读屏的文字不变。只处理纯文字；短于 min 字（默认 6；超大字号、320 宽时一行只放得下十来个字，十字上下的短句也会剩一个字）的原样返回。
 // 第八轮 U2（x16）：「未时（13–15 点）」这类时辰连括号、「13–15点」钟点段也整块不拆（分享落地页好时辰拆成「未／时」）
 // 2026-12-22 版面自动检查：农历日期（「正月｜初一」「八｜月廿六」）、「（周六）」、等级和常用词（「大｜凶」「能｜用」「什｜么」）也不拆
-const TOKEN = /《[^《》]{1,9}》|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|这个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:年(?:\d{1,2}月)?|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?![年月日时山])|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
+const TOKEN = /《[^《》]{1,9}》|(?<ab>[合好能宜利冲犯])不\k<ab>|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|这个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:年(?:\d{1,2}月)?|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日?(?![年月时山])|[子丑寅卯辰巳午未申酉戌亥]日|归忌|出行|一般|气?往亡|调休上班|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多?|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
 const PUNCT = /^[。，、；：！？…—）」』》〉】)›\s]$/u;
 const OPEN = /^[（「『《〈【(]$/u;
 
@@ -98,7 +98,9 @@ export const sayPage = say1;
 
 export function tidy(text: ReactNode, min = 6): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
-    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x));
+    const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x))
+      // 挨着的文字先并成一段再处理：分开包的话，放在 flex 里会成两块（「办「婚嫁　」挑哪个时辰」）
+      .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, []);
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');
@@ -152,6 +154,8 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   const out: ReactNode[] = [];
   let buf = '';
   let pos = 0; // 当前 buf 在整句里的起点
+  // 前一块以标点收尾、下一块另起：补一个断点。keep-all 下 WebKit 在「农历九月初十，」这种不拆的块后面接普通字时不折行，前面的「2027年，」就单独占一行
+  const gap = () => { if (pos > 0 && BRK_AT.test(text[pos - 1]) && !NO_BRK_BEFORE.test(text[pos])) out.push(<wbr key={'g' + pos} />); };
   const head = toks.slice(0, i);
   for (let k = 0; k < head.length; k++) {
     const t = head[k];
@@ -161,15 +165,17 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
     while (buf && OPEN.test(buf.slice(-1))) { lead = buf.slice(-1) + lead; buf = buf.slice(0, -1); }
     let trail = '';
     while (k + 1 < head.length && head[k + 1].length === 1 && PUNCT.test(head[k + 1]) && !/\s/.test(head[k + 1])) trail += head[++k];
-    if (buf) out.push(<Fragment key={`b${k}`}>{sqPiece(buf, pos, sm)}</Fragment>);
+    if (buf) { gap(); out.push(<Fragment key={`b${k}`}>{sqPiece(buf, pos, sm)}</Fragment>); }
     pos += buf.length;
     buf = '';
     const w = lead + t + trail;
+    gap();
     out.push(<span key={k} className="alm-nw">{sqPiece(w, pos, sm, true)}</span>);
     pos += w.length;
   }
-  if (buf) out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>);
+  if (buf) { gap(); out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>); }
   pos += buf.length;
+  gap();
   out.push(<span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm, true)}</span>);
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{out}</span>;

@@ -1146,7 +1146,7 @@ function ZuoxiangTool() {
               {/* fix16 E-19：不足三名时不说「列前三名」 */}
               {trial && best.length >= 3 && <p className="dj-scope">{tidy("免费试用列前三名，会员最多可看五名。")}</p>}
             </section>
-            <More title={`这一天为什么是「${lv}」（年、月、日、时辰逐项）`}>
+            <More title={whyLow ? `这一天为什么是「${lv}」（年、月、日、时辰逐项）` : '这一天和人、房子合不合（年、月、日、时辰逐项）' /* 2026-12-22：没有要解释的原因时，下面逐项常是「一般」「好」，标题不再问「为什么是大凶」 */}>
               {whyLow && <p>{tidy(noJuan(whyLow))}</p>}
               <table className="dj-zx">
                 <tbody>

@@ -193,8 +193,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .today-folds { padding-top: 4px; padding-bottom: 4px; }
 .app .today-ask summary small { color: var(--mo-2); }
 .app .today-basis summary { color: var(--mo-2); font-weight: 500; }
-.app .today-basis summary::after { content: '›'; margin-left: auto; color: var(--mo-3); }
-.app .today-basis[open] summary::after { transform: rotate(90deg); }
 .app .today-ask h2 { font-family: var(--hd); }
 
 /* ---------- 页脚：只在有底部候选条的页面留大空白；会员状态用墨色小字（绿只给吉） ---------- */
@@ -278,7 +276,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::after {
-  content: '›'; margin-left: auto; padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
+  content: '›'; margin-left: auto; padding-left: 8px; transform-origin: calc(50% + 4px) 50%; /* 绕字转，不绕连内边距的框转，不然展开后低一截 */ color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
 .app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
@@ -295,7 +293,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-list li:has(.seal.is-top) .d b { color: var(--ji); }
 .app .alm-list button.on { background: var(--leaf); box-shadow: inset 0 0 0 2px var(--mo); }
 .app .alm-list .t .v { font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
-.app .alm-list .t small { color: var(--mo-3); text-wrap: balance; }
+.app .alm-list .t small { color: var(--mo-3); }
 @media (max-width: 360px) and (max-height: 610px) {
   .app .alm-page > .alm-side { gap: 8px; }
   .app .alm-side .leaf-body { padding: 8px 12px 16px; }
@@ -572,7 +570,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (min-width: 768px) {
   .app .alm-grid:not(.as-list) .alm-cell .alm-mv { left: calc(50% - 29px); font-size: 13px; }
 }
-.app .alm-cell.lv-top .alm-mv { color: var(--on-ji); }
+.app .alm-cell.lv-top :is(.alm-mv, .alm-hol) { color: var(--on-ji); } /* 上吉的绿底格上，「休」「班」原来是深字，看不清 */
 /* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
 .app .leaf-yiji > .leaf-xiang { padding-inline: 18px; }
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
@@ -1028,11 +1026,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 
 /* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
 .app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.app .alm-jia-self label {
+.app .alm-jia-self:is(.alm-jia-small) label:has(input) { /* 要压过上面「我家」勾选项的顶端对齐 */
   display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; min-height: 44px;
   padding: 4px 12px; border-radius: 12px; border: 1px solid var(--rule-2); color: var(--mo); cursor: pointer;
 }
-.app .alm-jia-self input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
+.app .alm-jia-self:is(.alm-jia-small) label > input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
 .app .alm-jia-self label:has(:checked) { border-color: var(--zhu); background: var(--zhu-soft); }
 .app .alm-jia-self label:has(:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
 

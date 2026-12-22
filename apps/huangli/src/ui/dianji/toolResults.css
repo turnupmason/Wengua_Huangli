@@ -128,6 +128,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-li + .dj-li { margin-top: 10px; }
 .dj-mltext + .dj-mltext { margin-top: 12px; }
 /* 《梦林玄解》准不准自查 */
+.dj-zhun-h { line-height: 1.6; }
 .dj-zhun-q { list-style: none; padding: 0; margin: 0.4em 0 0.8em; }
 .dj-zhun-q li { margin: 0.35em 0; }
 .dj-zhun-q label { display: flex; gap: 0.5em; align-items: flex-start; line-height: 1.5; }

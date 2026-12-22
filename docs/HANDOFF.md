@@ -1,5 +1,11 @@
 # 交接（HANDOFF）
 
+## 2026-12-22（续二十）· 上线后逐页检查（分支 claude/visual-audit，上一提交 7b750d7f；规则集不变）
+
+- 续十九已合进主线并上线（合并提交 7b750d7f）。本轮改了什么见 CHANGELOG「续二十」。
+- 中文段落别用 `text-wrap: balance / pretty`（Safari 会把字挤窄）；防孤字交给 `src/ui/tidy.tsx`。折叠箭头带左内边距时要配 `transform-origin`，不然转 90° 会偏。
+- **待创始人**：同续十九（商店文案与上传、发帖、真机与 VoiceOver）。
+
 ## 2026-12-22（续十九）· 版面自动检查、介绍页首屏重做、App Store 文案与配图（分支 claude/visual-audit，上一提交 8048f66f；规则集不变）
 
 - 改了什么见 CHANGELOG「续十九」。

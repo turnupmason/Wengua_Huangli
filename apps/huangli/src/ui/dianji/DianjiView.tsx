@@ -738,7 +738,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
               <a key={t.id} href={`#/tuisuan/${t.id}`}>
                 {/* 2026-12-18：「可免费试 1 次」上面说过一次，每张卡不再重复；只标用过的和会员专用的 */}
                 <b>{tidy([t.label, ent !== 'member' && !['可免费试 1 次', '每天免费 1 次'].includes(tagOf(t.id)) && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
-                <small>{tidy(t.text)}</small>
+                <small>{phrases(t.text)}</small>
               </a>
             ))}
           </section>

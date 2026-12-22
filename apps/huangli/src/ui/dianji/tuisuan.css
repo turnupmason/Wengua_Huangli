@@ -4,7 +4,7 @@
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app .dj-tuisuan .dj-tools-h { margin-bottom: 2px; }
 }
-.app .dj-tuisuan .dj-tools-h small .dj-ph { display: inline-block; } /* 窄屏只在「、」「，」后换行 */
+.app .dj-tuisuan small .dj-ph, .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
 /* 桌面走查 4：卡片说明末行不只剩两三个字 */
 .app .dj-tuisuan .dj-tools { text-wrap: pretty; }
 /* 设计复审 g4-27：推算 H1（24px）和分组标题（24px/700）差不多大，导语到第一组只隔 16px：标题放大一级，组名降到 xl，导语下多留些 */

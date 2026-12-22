@@ -11,8 +11,8 @@
 .pro-items { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; }
 .pro-items legend { padding: 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .pro-pending { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.7 var(--sn); font-style: normal; }
-.pro-count { margin: 8px 0; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-count b { font: 600 var(--fs-xl) var(--hd); color: var(--ji); }
+.pro-count { margin: 8px 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
+.pro-count b { font: 600 var(--fs-xl)/1 var(--hd); color: var(--ji); }
 .pro-cands { list-style: none; margin: 0; padding: 0; }
 .pro-cands li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--rule); }
 .pro-cands li.on { background: var(--ji-bg); border-radius: 10px; }
