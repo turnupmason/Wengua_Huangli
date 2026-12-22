@@ -21,13 +21,16 @@ const compact = (d: string) => d.replace(/-/g, '');
 /** 同一天同一件事再导一次是更新、不是又多一条。 */
 const uidOf = (d: IcsDay) => `${compact(d.date)}-${[...d.title.replace(/（.*$/, '')].map((c) => c.codePointAt(0)!.toString(36)).join('')}`;
 
+/** 日程里的说明：好时辰、一句理由、链接。 */
+export const icsText = (d: IcsDay) => [d.hours && `时辰：${d.hours}`, d.note, d.url].filter(Boolean).join('\n');
+
 export function icsCalendar(days: IcsDay[], now = new Date()): string {
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
   const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
   for (const d of days) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error('日期格式错误');
     const end = new Date(Date.parse(`${d.date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-    const text = [d.hours && `时辰：${d.hours}`, d.note, d.url].filter(Boolean).join('\n');
+    const text = icsText(d);
     rows.push(
       'BEGIN:VEVENT', `UID:${d.uid ?? uidOf(d)}@wengualabs.com`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`,

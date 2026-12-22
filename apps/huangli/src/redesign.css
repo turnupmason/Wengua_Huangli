@@ -1269,7 +1269,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 999px; }
 .app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
-.app .alm-events > .alm-events-more { border-style: dashed; color: var(--mo-2); background: none; }
+.app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }
 
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
