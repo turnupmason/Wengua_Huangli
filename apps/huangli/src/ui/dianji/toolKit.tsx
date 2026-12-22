@@ -182,7 +182,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
     // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
     const box = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
     // 第十轮 p17-10：大门朝向改成八个按钮，输入框收在没展开的「更细」里，标在第一颗按钮上才滚得过去
-    const el = !box || box.closest('details:not([open])') ? ref.current?.querySelector<HTMLElement>('button') : box;
+    const el = box?.closest('details:not([open])') ? ref.current?.querySelector<HTMLElement>('button') : box;
     if (!el) return;
     const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
     if (at) {
