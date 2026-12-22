@@ -109,6 +109,7 @@ export async function buildIndex(files: KnowledgeFiles): Promise<Built> {
       const raw = await files.read(p);
       const text = cleanDoc(raw, titles, p);
       if (p === main || text.replace(/\s+/g, '').length > 400) kept.push({ p, text, raw });
+      cleaned.set(p, Promise.resolve(text)); // 建书目时已清过一遍，全文与检索接着用，不再清第二遍
     }
     const lines = kept[0].text.split('\n');
     // 文件名看不出篇名的分段笔记：取该篇第一个像样的章节名，再取一级标题括注里的章节名；都取不到才叫「第 N 部分」

@@ -6,7 +6,7 @@
  * 这是兜底；书目、书名、介绍另在 dianjiBooks.ts 人工撰写，tests/knowledge.test.ts 逐篇扫描禁用词。
  */
 
-import { dropDraft, dropErrata, sourceCell } from './dianjiDraft';
+import { dropDraft, dropErrata, dropTocPages, sourceCell } from './dianjiDraft';
 import { toJian } from './fanti';
 
 /** 含这些字样的句子整句不显示。 */
@@ -21,7 +21,7 @@ export const DRAFT =
   /更正|重拍|dpi|数据去向|UTF-8|\btsv\b|\braw\b|NCL 本|另觅他本|注译者|知识点|遗漏的|未载的|分段稿|分叉稿|稿次|\d{2}\s*稿|图核|图确认|缺扫|扫描|影像|文本层|未实现|外部数据|外部表|需外部|译注本|推算校验|机读|疑点|KX|建议改|仓库|符合率|写成算法|下半页|半页|卷[〇一二三四五六七八九十]+完|空白|本页|本段|他段|各段|演变图|\d+\s*幅|输[入出][：:]|回验|校记|放大|刘本|孙本|本稿|主稿|据图|可删|读不清|待查|自拟|整理者|任务书|叶序|校验|人工复核|需定阈值|阈值\s*T\d|pdf|首行表头|问卦可用|对问卦|不改软件|无从核定|已看过|编者注|本条未给|此条未给出|可直接形成对照|误字[/／]点断|软件可能用的是|名人表另备|\{"|(?<![人代家宋唐明清])笔记|[在跨见]\s+(?:[顶底；;，。、]|$)/;
 /** 知识稿里这些标题下的整节不显示（编辑过程，不是书的内容）。 */
 const DRAFT_SECTION =
-  /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|(?:^|、)Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|疑误|订正表|校字|书末附页|版权页|^\(?[a-d]\)|^[a-d]\d\s/;
+  /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|(?:^|、)Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|疑误|疑字|订正表|校字|书末附页|版权页|^\(?[a-d]\)|^[a-d]\d\s/;
 /** 知识稿里这些小标题改名：书的内容保留，只换掉编辑口吻的标题。 */
 const DRAFT_HEADING: [RegExp, string][] = [
   [/^.*(?:遗漏|漏记|未收|未记|缺|未载|没有)的知识点.*$/, '补记'],
@@ -290,6 +290,7 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   const lines = cleanMarkdown(src, strict).split('\n');
   if (strict) {
     dropErrata(lines);
+    dropTocPages(lines);
     for (let i = 0; i < lines.length; i++) lines[i] = dropWorkNotes(dropDraft(lines[i], path), path); // 先连「见」一起去掉行号，再清剩下的行号
   }
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
