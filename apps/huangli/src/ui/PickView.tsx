@@ -690,7 +690,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const nextWord = (zangNear ? tierOf(zangNear) === '平' : ngAlt ? tierOf(ngAlt) === '平' : nextGood0 ? eventData.data!.nextFlat : !nearDays.some((d) => tierOf(d) !== '平')) ? '最近能办的一天是' : zang ? '最近可用的一天是' : '最近的好日子是';
   // fix14 K2（x9）：往后找的那天和「最近能用」同一个认法，冲过世的人的也跳过
   // 第九轮 X9（k1-B1、v3-T1）：「最近的好日子」逢鬼月、除夕这类俗忌的，按钮上注明（详情里才说读者看不到）
-  const ngTag = (d: string) => ((n) => (n ? `，${n.includes('鬼月') ? '农历七月鬼月' : n.replace(/（.*?）/g, '')}` : ''))(sujiNames((nearDays.find((x) => x.date === d) ?? byDate.get(d))?.cautions)[0]);
+  const ngTag = (d: string) => ((n) => (n ? `，${n.includes('鬼月') ? '农历七月鬼月' : sayPage(n.replace(/（.*?）/g, '')) /* 第十轮 y3-T3：新娘有名字的写名字 */}` : ''))(sujiNames((nearDays.find((x) => x.date === d) ?? byDate.get(d))?.cautions)[0]);
   const ngMd = (d: string) => md(d).replace(/）$/, `${ngTag(d)}）`);
   // 补做2（v3-T1）：最近的好日子在一个月以后、中间有能办的「平」的，也给出来（等级不变）
   const flatAlso = nextGood && !zang && nextWord === '最近的好日子是' && nextGood > shiftDay(from, 30) ? nearDays.find((d) => d.date < nextGood && tierOf(d) === '平' && !sujiDay(d.cautions) && !chongWang(d))?.date : undefined;
@@ -712,7 +712,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // fix14 K2：写出这个月能办的几天各碰上哪一条俗忌（不再一律说「如春节、鬼月」）
   // 回归 rg2 z6-A1：开业正月初四到初八（过年开市）不在候选里的几天
   const kaishiOut = event === 'kaiye' && eventReady ? eventData.data!.days.filter((d) => d.date >= from && /^正月初[四五六七八]$/.test(d.lunarLabel ?? '') && !good.some((g) => g.date === d.date)) : [];
-  const sujiSay = allSuji ? [...good.reduce((m, d) => (sujiNames(d.cautions).forEach((n) => m.set(n, [...(m.get(n) ?? []), d.date])), m), new Map<string, string[]>())].sort((a, b) => ([...a[1]].sort()[0] < [...b[1]].sort()[0] ? -1 : 1)).map(([n, ds]) => `${[...ds].sort().map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}${/逢|^按/.test(n) ? '：' : '逢'}${n}`).join('；') : ''; /* 第八轮第二轮 share#7（T6.3）：「按闽台通书……」前不加「逢」 */ // fix16 B1-11：日子按先后；名目里已有「逢」的不再「逢…逢」
+  const sujiSay = allSuji ? [...good.reduce((m, d) => (sujiNames(d.cautions).forEach((n) => m.set(n, [...(m.get(n) ?? []), d.date])), m), new Map<string, string[]>())].sort((a, b) => ([...a[1]].sort()[0] < [...b[1]].sort()[0] ? -1 : 1)).map(([n, ds]) => `${[...ds].sort().map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}${/逢|^按/.test(n) ? '：' : '逢'}${sayPage(n)}`).join('；') : ''; /* 第八轮第二轮 share#7（T6.3）：「按闽台通书……」前不加「逢」 */ // fix16 B1-11：日子按先后；名目里已有「逢」的不再「逢…逢」
   // 「平」是诸书有分歧的日子，不算进好日子的天数，另说「可考虑」（AI 用户 u1：宜 3 天里有 1 天是平）
   const goodWord = zang ? '可用的日子' : '好日子'; // 第十轮 p19-6：丧事不说「好日子」
   const flat = good.filter((d) => tierOf(d) === '平').length;
@@ -776,7 +776,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         : snapBad
           ? { warn: true, text: `这天黄历上是「${snapBad}」，一般不会是「${snap.tier}」，请向分享人核对一下。` }
           // 第六轮 E-07：「分享人那边算好的」已在上面一句说过，这里只说想按自己家看怎么办；丧事不在这里推会员（E-35）
-          : SANG.has(snap.event) ? null : { warn: false, text: '想按你自己家再看一遍，要开通会员。' };
+          : SANG.has(snap.event) ? null : needJia && !wantJia ? null /* 下面已有「填我家」一行 */ : { warn: false, text: '想看你自己家哪天合适，在下面「我家」填上生日，就有免费预告。' } /* 第十轮 p38-7：朋友第一次打开，先看结论和怎么接着看，开通会员只在月历前那一处 */;
   // 分享的人按什么算的（第六轮 E-13：婚嫁按双方生肖、丧事按过世的人和坟的坐山、孩子按孩子的生肖，不一律说「家里人的出生年、房子朝向」）
   const snapKid = !!linkWho && ZHI12.includes(linkWho[0]);
   const snapBasis = !snap ? '' : COUPLE_EVENTS.has(snap.event) && (initial.bride || initial.groom) ? `这是分享的人按${[initial.groom && `男方属${animalOf(initial.groom)}`, initial.bride && `女方属${animalOf(initial.bride)}`].filter(Boolean).join('、')}算的（不看房子朝向）`
@@ -1208,8 +1208,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     xph(d).length && d.date !== selected ? xphLine(xph(d)) : '',
     // 第七轮 C12（x5）：家有孕妇，安床、安灶、搬家的最吉卡和日课单同一句胎神提醒
     expecting(jia, d.date) ? taishenHeed(d.lunarLabel, d.ganzhi, event) : '', // 第八轮 R4-2：过了预产期不说
-    // 第十轮 p37-5：详情里说的伏断日，推荐框也说
-    d.zonghe?.why.some((w) => /（伏断）/.test(w)) && !d.reasons.some((r) => r.includes('伏断')) ? '这天是伏断日，有的书说办事难成，《协纪辨方书》不认这一说' : '',
     // 第七轮 C1：海外按当地钟点的等级和北京不同的那天
     tzDiffSay(tierOf(d), d.tzDiff),
   ].filter(Boolean);
@@ -1443,7 +1441,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         <p className="alm-label">
           <b>{tidy(["选一件要办的事", entitlement !== 'member' && <span className="alm-member-tag">会员</span>])}</b>
-          {member ? '选一件事，在月历上看候选日和理由。' : '免费看每日宜忌和选日预告；会员另有每天为什么、几点办、按我家算和全年一次列完。' /* 第十轮 p30-3 */}
+          {member ? '选一件事，在月历上看候选日和理由。' : '免费看每日宜忌和选日预告；会员另有每天的理由、几点办、按我家算和全年一次列完。' /* 第十轮 p30-3 */}
         </p>
         <EventPicker
           collapsed={event !== 'all' && !pickerOpen}
@@ -1532,6 +1530,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 {picker}
               </>);
             })())(couplePicker)}
+            {/* 第十轮 p11-2：六合、贵人这类要出生年才算得出（按生肖只看冲、刑），填了生日等级会变，先说清楚 */}
+            {event === 'jiaqu' && !cert && (bride || groom) && !ownCouple && !((z) => z?.gz && z.nv)(zhuOf(jia)) && <p className="pick-cert"><small>{tidy('只选生肖，看的是冲不冲；填上两人的出生年会更准，有的日子会更好。')}<button type="button" className="dj-inline" onClick={() => { const d = document.querySelector<HTMLDetailsElement>('.alm-pick details.alm-jia'); if (d) (d.open = true), d.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); }}>到「我家」填生日</button></small></p>}
 
             {/* 第五轮 F-16：会员在每天的结论下面已写「只按新郎（属X）一方算」，顶上不再说一遍 */}
             {event === 'jiaqu' && !member && couple && !(couple.bride && couple.groom) && <p className="alm-why-note">{tidy(["只按一方算：不知道", couple.groom ? '女方' : '男方', "的生肖，", couple.groom ? '按女方生肖查的行嫁月（大利月、对长辈不利的月份）、当梁、勾绞、女方婚凶年' : '男方婚凶年', "，以及和", couple.groom ? '女方' : '男方', "生肖相冲、相刑、相害的日子都没有算。知道了再选上，日子会重新挑一遍。"])}</p>}
@@ -1642,7 +1642,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {event !== 'all' && entitlement === 'free' && (
           <>
-            {!teaserData && teaserKey && !teaser.error && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", eventLabel(event), "日期…"])}</p>}
+            {!teaserData && teaserKey && !teaser.error && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", eventLabel(event), "日期…本月没有的，会接着往后找，要多等几秒"])}</p>}
             {teaserData && (
               <p className={teaserData.top === 0 || zang ? 'alm-teaser is-flat' /* 第十轮 p32-3、z9-N2：没有好日子的、丧事的，不用绿框 */ : 'alm-teaser'} role="status">
                 {teaserData.top + teaserData.flat > 0 ? (
@@ -1711,7 +1711,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                 const bar = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
                 if (go && go.getBoundingClientRect().bottom > bar) go.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
               }}>
-                <summary>{tidy("会员多看什么：为什么、几点办、全年日子")}</summary>
+                <summary>{tidy("会员多看什么：每天的理由、几点办、全年日子")}</summary>
                 <AlmanacLock title={kidGz || KID_EVENTS.has(event) ? '逐日比较' : `为${eventLabel(event)}选日子：开通会员还能看`} text={kidGz || KID_EVENTS.has(event)
                   ? `每日等级和古书依据；${kid ? '孩子与候选日的冲合' : linkGz ? '按链接里孩子的生肖看冲合' : '填好生日后看孩子与各日的冲合'}；推荐时辰。${!snap && !needKid && teaserData?.best && teaserData.best.tier !== '平' ? '本月首选和简评免费' : '月历、每日宜忌和选日预告免费'}。`
                   : `每天为什么好、为什么不好；几点办；${jia.single ? '按你的出生年' : '按我家每个人的出生年'}算${jia.noHouse || !needsHouse(event) ? '' : '，也看房子朝向'}；全年能办的日子一次列完；只有几天能办的，圈出来排先后。月历、每日宜忌和选日预告免费。` /* 第十轮 p30-3：说会员真正多出来的 */} />
@@ -1736,6 +1736,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {taisui.length > 0 && <p className="alm-infoline">{tidy([taisui.map((t) => plainXz(t, jia.single, false, owners)).join('；'), "。"])}</p>}
         {/* 第四轮 B-15、F-05：只列「为谁办」选的那个孩子，和日历用同一个孩子 */}
         {(event === 'titai' || event === 'manyue') && <ManyueLines kids={kid ? [kid] : jia.kids} hint={member && !!linkGz} event={event} member={member} free={entitlement === 'free'} today={todayStr} onPick={showDay} />}
+        {/* 第十轮 F5 转：办丧事不止一天，出殡看完接着排后面几件 */}
+        {event === 'chubin' && <p className="pick-both"><a className="dj-inline" href="#/pro">{tidy('把后面几天也排好 ›')}</a><small>{tidy('到「日课单」选「丧事日课」，成服、出殡、安葬一起排。')}</small></p>}
         {bothDays.length > 0 && <p className="pick-both">{tidy('同一天剃胎头也行的：')}{bothDays.slice(0, 4).map((d) => <button key={d.date} type="button" className="dj-inline" onClick={() => showDay(d.date)}>{md(d.date).replace(/）$/, `，${d.also}）`)}</button>)}</p>}
         {toast && <p className="alm-toast-inline" role="status">{tidy(toast)}</p>}
       </div>
@@ -1988,6 +1990,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       {/* fix16 B1-05：选中的那天详情里说、最好那天最吉卡说，列表不再说一遍 */}{xph(f).length > 0 && f.date !== selected && !rank.best.some((b) => b.date === f.date) && <small className="is-jj">{tidy(xphLine(xph(f)).replace(/^这天/, '').replace('（只提醒，不改等级）', '（只提醒）'), 6)}</small>}
                       {/* D-0022 第 5 点：冲到家里另一位（不主事的），列表上直接标，不降等 */}
                       {minorHit(f.ganzhi).filter((h) => h.nv).map((h) => <small key={h.name} className="is-jj">{tidy([h.zheng ? '正冲' : '冲', h.name, "（属", animalOf(chongZhi(f.ganzhi)), "，留意即可）"])}</small>)}
+                      {/* 第十轮 y3-N3：安床冲夫妻里另一位的同级排后，行里写出冲谁（只有首选卡说过） */}
+                      {event === 'anchuang' && f.zonghe?.back?.includes('冲夫妻里另一位的生肖') && !minorHit(f.ganzhi).length && chongFamily(jia, `?${chongZhi(f.ganzhi)}`, todayStr, f.ganzhi).slice(0, 1).map((h) => <small key={h.name} className="is-jj">{tidy(`${h.zheng ? '正冲' : '冲'}${h.name}（属${animalOf(chongZhi(f.ganzhi))}），所以同级里排后`)}</small>)}
                       {partnerOf(f.ganzhi).length > 0 && <small className="is-jj">{tidy([partnerOf(f.ganzhi).some((p) => p.zheng) ? '正冲' : '冲', partnerOf(f.ganzhi).map((p) => partnerLabel(p.name)).join('、'), "（属", animalOf(chongZhi(f.ganzhi)), partnerOf(f.ganzhi).some((p) => p.zheng) ? '，要一起出面的另挑）' : "，留意即可）" /* 补做2（n3-R3）：和卡头「正冲……要一起出面的，可以另挑日子」同一说法 */])}</small>}
                       {minorHit(f.ganzhi).filter((h) => !h.nv).map((h) => <small key={h.name} className="is-jj">{tidy([h.zheng ? '正冲' : '冲', h.name, "（属", animalOf(chongZhi(f.ganzhi)), "，留意即可）"])}</small>)}
                       {/* 第五轮 C-27：候选里有今天、已到傍晚，白天的时辰都过了 */}

@@ -2,6 +2,8 @@
 import { sayPage, tidy } from './tidy';
 import './review-jia.css'; // 复审 g2：「我家」卡与当天详情的复审样式单放一个文件，不动别的会话正在改的样式表
 import { useEffect, useState, type ReactNode } from 'react';
+import { bookHref } from '../domain/dianji';
+import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
 import { EVENT_LIST, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
@@ -176,10 +178,12 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
   const calTier = [j ? tierOf(j) : previewTier].find((t) => t && !/凶/.test(t) && !(ev && ZANG_EVENTS.has(ev)));
   const calHours = banquet || !data?.hours ? '' : byClock(bestHours(data.hours, ban, win).hours).map((h) => hourLabel(h)).join('、');
   const cal = { title: `${ev ? eventLabel(ev) : ''}${calTier ? `（${calTier}）` : ''}`, date, hours: calHours || undefined, note: (calHours && clockSay(date)) || undefined, url: `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}` };
+  // 第十轮 p38-9：分享按钮在长页最底下，上面放一个小入口带过去
+  const shareGo = <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
   const calBtn = ev && date >= today && <>
-    <div className="alm-add-cal"><AddToCalendar {...cal} /></div>
+    <div className="alm-add-cal"><AddToCalendar {...cal} />{!calSlot && shareGo}</div>
     {/* 日签很长，月历那边也放一颗（calSlot：选日子页给的位置） */}
-    {calSlot && createPortal(<AddToCalendar {...cal} label="加到日历" />, calSlot)}
+    {calSlot && createPortal(<><AddToCalendar {...cal} label="加到日历" />{shareGo}</>, calSlot)}
   </>;
   if (!member || error instanceof AlmanacLocked)
     return (
@@ -495,7 +499,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
       <ul className="alm-books">
         {noY ? <li><p className="alm-src">{tidy(`《玉匣记》没有专讲${lbl.replace(/^办/, '') || '这件事'}的篇章，这里不借它破土动工的吉日名单，这部书不算一票。`)}</p></li> : <li>
           <p className="alm-row-head">
-            <b>{sb}</b>
+            <b><BookName t={sb} /></b>
             <span className={`alm-tag ${yxjNo ? 'is-ji' : 'is-yi'}`}>{tidy(yxjNo ? `说不宜${lbl}` : `说可以${lbl}`)}</span>
           </p>
           {/* 第五轮 J-01（k18、m4）：判定一览里是按名单逐条怎么判，不是原句；F-53：理由直接写在这一栏 */}
@@ -510,7 +514,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
         {d.books.map((b, i) => (sb === `《${b.short}》` && votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' ? null /* 第八轮 X5-4（x13）：一书一行，逐日表没说到这件事的不另列 */ : (
           <li key={b.id}>
             <p className="alm-row-head">
-              <b>{tidy(nm(b))}</b>
+              <b><BookName t={nm(b)} /></b>
               {b.grade && <span className="alm-tag">{tidy(`列为「${b.grade.replace(/（.*）$/, '')}」`)}</span>}
               <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tidy(tag(b, votes[i]))}</span>
             </p>
@@ -679,6 +683,8 @@ function noonSay(hours: NonNullable<AlmanacBasisAnswer['hours']>): string {
   const later = (['未', '申', '酉', '戌'] as const).find((z) => !/凶/.test(v(z)));
   return /凶/.test(v('午')) ? `中午 12 点开席照常，古书没有给开席另定忌时${later ? `；讲究的放到 ${{ 未: 13, 申: 15, 酉: 17, 戌: 19 }[later]} 点后入席` : ''}` : '中午、晚上按习惯的时间开席就行，不用挑时辰';
 }
+/** 第十轮 p26-6：依据里的书名点得进典籍；典籍里没有的照旧是字。 */
+const BookName = ({ t }: { t: string }) => { const h = bookHref(t); return h ? <a className="alm-book-go" href={h}>{tidy(t)}</a> : <>{tidy(t)}</>; };
 function HourNotes({ hours, ban, win, ev, date }: { hours: NonNullable<AlmanacBasisAnswer['hours']>; ban: Set<string>; win?: string; ev: EventId; date: string }) {
   const best = bestHours(hours, ban, win).hours;
   const ended = endedHours(date, best);
@@ -799,7 +805,8 @@ function XzHours({ date, hours, owners, ban, hard, win, badDay, ev, grave = fals
       {bad.map((h) => <p key={h.zhi} className="alm-why-note">{tidy(`避开${hourLabel(h)}：${[...new Set(mine(h.bad).map((r) => r.replace(/^\S时：/, '').replace(/（属(.)）的生肖相(冲|害|刑|破)/g, '（属$1）相$2')))].join('；又')}`)}</p>)}
       <details className="alm-src">
         <summary><span>出处（5 部）</span>{/* 复审 g2-41：箭头见 review-jia.css，看得出能点 */}</summary>
-        {tidy(`《协纪辨方书》《造命宗镜集》《地理正义铅弹子砂水要诀》《滴天髓》《剋择讲义》。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克${jia.single ? '你' : '家里人'}的出生年时，挑能从中调和的时辰。`)}
+        {['《协纪辨方书》', '《造命宗镜集》', '《地理正义铅弹子砂水要诀》', '《滴天髓》', '《剋择讲义》'].map((b) => <BookName key={b} t={b} />)}
+        {tidy(`。《滴天髓》是讲八字的书，这里只借它「通关」的道理：这天的五行克${jia.single ? '你' : '家里人'}的出生年时，挑能从中调和的时辰。`)}
       </details>
     </div>
   );

@@ -112,7 +112,8 @@ const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean; /
   { words: ['开工', '复工', '开年'], to: ['kaiye', 'zhuangxiu', 'dongtu'], note: '古书里没有「{q}」：年后开工、复工看「开业开张」；装修开工看「室内装修」；工地破土开工看「破土动工」' },
   // 1.25.0（D-0021 第 13 点）：「动土装修」拆成「室内装修」（只看日子）与「破土动工」（照开山看）
   { words: ['装修', '翻新', '吊顶', '铺地砖', '贴瓷砖', '软装', '换门窗', '局部装修', '装新房', '装房子', '水电', '水电改造', '改水电', '防水', '做防水', '封阳台', /* fix16 E-03m */ '装橱柜', '橱柜', '装柜子', '全屋定制', '铺地板', '装地板', '地板', '砸墙', '敲墙', '打墙', '进场', '装修进场', '安装灯具', '装灯具', '装灯', '灯具', /* D-0035 F43 */ '装潢', '装潢房子'], to: ['zhuangxiu'], note: '楼房、旧房里面装修按「室内装修」看' },
-  { words: ['动土装修', '动土'], to: ['dongtu', 'zhuangxiu'], note: '破土、打地基、新建看「破土动工」；楼房、旧房里面装修看「室内装修」' },
+  { words: ['动土装修'], to: ['zhuangxiu', 'dongtu'], note: '楼房、旧房里面装修看「室内装修」；破土、打地基、新建看「破土动工」' },
+  { words: ['动土'], to: ['dongtu', 'zhuangxiu'], note: '破土、打地基、新建看「破土动工」；楼房、旧房里面装修看「室内装修」' },
   { words: ['墓地破土', '墓穴破土', '斩草破土', '破土安葬'], to: ['pochou'], note: '墓地开挖前除草动土，看「斩草破土（葬）」' },
   { words: ['破土'], to: ['dongtu', 'pochou'], note: '建房打地基看「破土动工」，墓地开挖看「斩草破土（葬）」' },
   { words: ['动工', '奠基', '打地基', '挖地基', /* 第十轮 p29-7：工地上的说法 */ '打桩', '试桩', '基坑', '开挖', '挖基坑', '土方'], to: ['dongtu'], note: '「{q}」按「破土动工」看' },
@@ -539,7 +540,9 @@ function search0(q0: string, now: Date): EventSearch {
   if (en) add({ id: en, label: label(en) });
   // 名字里有的放前面（搜「搬家」先给「搬家入宅」本身）
   hits.sort((a, b) => Number(!a.label.includes(q)) - Number(!b.label.includes(q)));
-  const tool = !social && TOOL_WORDS.find((t) => t.words.some((w) => w.includes(q) || q.includes(w)));
+  const tool0 = !social && TOOL_WORDS.find((t) => t.words.some((w) => w.includes(q) || q.includes(w)));
+  // 第十轮 p21-7：搜「梦见蛇」去解梦，把字带过去，不用再写一遍；只写「解梦」的不带
+  const tool = tool0 && tool0.href.endsWith('/jiemeng') && !tool0.words.includes(q) ? { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` } : tool0;
   if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，可以到推算里看。` }) };
   // fix16 E-01：问几点、什么时辰的，给今日页的好时辰
   // 第八轮 U12-17（k7-RT4）：问几点的，直接指好时辰，不说「古书里没有『出门』」
