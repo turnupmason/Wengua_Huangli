@@ -34,3 +34,8 @@
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more .is-sang :is(a, h3) { color: var(--mo); }
+/* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
+.guonian h1 { margin: 0; padding: 0; font-size: var(--fs-xl, 22px); line-height: 1.4; }
+.guonian-day { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.guonian .home-rows li { grid-template-columns: 1fr; }
+.guonian .home-rows a + small { margin-left: 8px; }

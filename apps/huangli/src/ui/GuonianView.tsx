@@ -1,0 +1,66 @@
+/** 过年安排（#/guonian，D-0042 第六节）：腊八到元宵每天做什么、年前哪几天宜办事；放进手机日历、发给家人。免费，按需加载。 */
+import { useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { shareBase } from '../domain/calendarShare';
+import { gap, mdOf, weekOf } from '../domain/familyDays';
+import { follow } from '../domain/fanti';
+import { guonian, guonianText, rowSay } from '../domain/guonian';
+import { BEFORE, beforeDays, guonianHours, type GoodDay } from '../services/guonian';
+import { useJia } from '../services/jia';
+import { CalendarButton } from './AddToCalendar';
+import { useRemote } from './common';
+import { copyWords } from './dianji/toolShare';
+import { tidy } from './tidy';
+import './next.css';
+
+/** 「7–11」不从中间折行。 */
+const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+const LINK = () => `${shareBase()}#/guonian`;
+
+export function GuonianView() {
+  const today = nowClock().day;
+  const [jia] = useJia();
+  const g = guonian(today);
+  const rows = g.rows.filter((s) => s.date >= today);
+  const got = useRemote<Record<string, string | undefined>>(`guonian:${today}`, () => guonianHours(rows.map((s) => s.date), today));
+  const hours = got.data ?? {};
+  const [msg, setMsg] = useState('');
+  const send = async () => {
+    const text = follow(guonianText(rows, hours));
+    if (navigator.share) try { return await navigator.share({ text, url: LINK() }); } catch (e) { if (e instanceof Error && e.name === 'AbortError') return; }
+    setMsg(await copyWords(`${text}\n${LINK()}`));
+  };
+  const left = gap(g.spring, today);
+  return (
+    <div className="home-days guonian">
+      <h1>过年安排</h1>
+      <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)} 年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : '过年好。元宵以前还有这些日子。')}</p>
+      {today < g.spring && gap(g.eve, today) < 40 && <Before today={today} eve={g.eve} jia={jia} />}
+      <section className="home-days is-card">
+        <h2>哪天做什么</h2>
+        <ul className="home-rows">{rows.map((s) => (
+          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span><small>{tidy(whole(rowSay(s, hours[s.date])))}</small></span></li>
+        ))}</ul>
+        <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
+        <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button></div>
+        <CalendarButton label="一次放进手机日历" name="过年安排" days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date]), url: LINK() }))} />
+        {msg && <p role="status">{tidy(msg)}</p>}
+      </section>
+    </div>
+  );
+}
+
+/** 年前办事：每件最多列 4 天，近的在前，点了去选日子看那一天。 */
+function Before({ today, eve, jia }: { today: string; eve: string; jia: Parameters<typeof beforeDays>[2] }) {
+  const r = useRemote<Record<string, GoodDay[]>>(`guonian-before:${today}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));
+  return (
+    <section className="home-days is-card">
+      <h2>年前哪几天宜办事</h2>
+      {r.data ? <ul className="home-rows">{BEFORE.map(([e, name]) => {
+        const ds = r.data![e];
+        return <li key={e}><span><b>{name}</b>{ds.length ? ds.slice(0, 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
+          : <span>{tidy(e === 'titou' ? '除夕以前没有特别合适的，平常日子照常理。' : '除夕以前没有好日子，已定好的照常去。')}</span>}</span></li>;
+      })}</ul> : <p role="status">{r.error ? <>{tidy('暂时没查到，')}<button type="button" onClick={r.retry}>再试一次</button></> : '正在查…'}</p>}
+    </section>
+  );
+}
