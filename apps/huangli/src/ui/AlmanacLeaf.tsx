@@ -405,7 +405,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
-                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || event === 'kaiye' || (event === 'jisi' && /牙/.test(jl)) ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b>另外择日办的，对「{ev}」来说：{tierLabel}{why ? `，${sayPage(why)}` : ''}。</> /* 2026-12-21：不用「——」接理由 */
+                      <><b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || event === 'kaiye' || (event === 'jisi' && /牙/.test(jl)) ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b><small>{tidy(elseSay(tier))}。{why && `${sayPage(why)}。`}</small></>
                     ) : goAnyway(event) && !good ? (
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
                       <><b className="leaf-jieling">{tidy(`${goAnyway(event)}${goHour ?? ''}。`)}</b><small>{tidy(elseSay(tier))}。</small></>

@@ -591,8 +591,10 @@ export const CROSS: Cross[] = [
     for (const { d, ev } of [{ d: '2027-06-16', ev: 'jiaqu' as EventId }, ...(full ? dayScenes(days, true).filter((x) => x.jia === '没填' && x.member) : [])]) {
       const m = await dayPage(d, ev, '没填', true), f = await dayPage(d, ev, '没填', false);
       const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^(\d+月|农历)|「/.test(l.slice(0, 6)) && !/^\D{0,4}\d+–\d+ 点/.test(l) /* 说某个时辰的不算 */);
-      const key = why && /([^，。；：]{4,40})，?所以差一/.exec(why)?.[1];
-      if (key && !f.txt.includes(key.slice(0, 8)) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
+      // 括号里的月名（节气月五月）两边写法不同，去掉再比整句
+      const bare = (x: string) => x.replace(/（[^（）]*）/g, '');
+      const key = why && /([^，。；：]{4,40})，?所以差一/.exec(bare(why))?.[1];
+      if (key && !bare(f.txt).includes(key) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
     }
     return out;
   } },

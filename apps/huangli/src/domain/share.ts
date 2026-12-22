@@ -563,7 +563,7 @@ const FIXED_EV = new Set(['kaoshi', 'qiyue', 'chuxing']);
 export const fixedSay = (ev: string, tier: string) => {
   const what = ev === 'kaoshi' ? '考试、面试' : ev === 'qiyue' ? '签约' : '出远门'; // 第九轮 X11（v8-T5）：平常出门照常，不宜的是出远门
   const go = ev === 'kaoshi' ? '挑个好时辰出门' : '挑个好时辰';
-  return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : `${what}的日子定了就照常去，`}${go}`;
+  return /凶/.test(tier) ? `这天不宜${what}；${ev === 'chuxing' ? '能改期的挑个好日子，' : ''}日子已定改不了的，${go}` : `这天不算好日子；${ev === 'chuxing' ? '出门能改期的挑个好日子，日子定了的，' : goAnyway(ev) ? `${what}的日子定了就照常去，` : `这天${what}的，`}${go}`;
 };
 /** 分享图、复制文字共用的几行：理由、要留意、冲煞、好时辰、方位、胎神。heedCodes：链接里的「要留意」短码。 */
 /** 「另有 N 条小提醒」只在文字里说（点得开链接），图上不印（第十轮 p11-N1）。 */
