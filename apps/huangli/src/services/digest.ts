@@ -1,11 +1,15 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
+import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, tzName } from './api';
-import { loadStore, zhuFor } from './jia';
+import { readFamily } from './family';
+import { eventState, soonSaid } from './homeLine';
+import { expecting, loadStore, manyueDay, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
+import { comingDates } from './picked';
 
-const DIGEST = 'huangli.digest.v2';
+const DIGEST = 'huangli.digest.v3';
 /** 往后 35 天每天一句；还够 28 天就用手机里存的，约一周取一次。 */
 export async function digest(): Promise<DigestDay[]> {
   const today = nowClock().day;
@@ -28,14 +32,31 @@ export async function digest(): Promise<DigestDay[]> {
   }
 }
 
-/** 提醒、小组件用的每天一句：填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口）；取不到就照通用的。 */
+const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
+/** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
+export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
+  const s = loadStore();
+  const j = s.sets[s.cur] ?? {};
+  const own = comingDates('');
+  const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
+  return {
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
+    preg: (d) => expecting(j, d),
+    yue: (d) => babies.some((b) => d >= b && d < manyueDay(b)),
+    open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
+    done: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
+    wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
+  };
+}
+
+/** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
 export async function myDigest(): Promise<DigestDay[]> {
   const days = await digest();
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
-  if (!zhuFor(jia)) return days;
   const today = nowClock().day;
-  const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
+  const home = homeNow(today, await import('./homePlan').then((m) => m.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })), () => undefined));
+  if (!zhuFor(jia)) return mineDays(days, () => undefined, home);
   const tier = new Map<string, string>();
   try {
     for (let i = 0; i < days.length; i += 8) {
@@ -48,6 +69,6 @@ export async function myDigest(): Promise<DigestDay[]> {
         for (const d of r.days) d.tiers.forEach((t, k) => tier.set(`${d.date}|${some[k].l}`, t.tier));
       }
     }
-  } catch { return days; }
-  return mineDays(days, (d, l) => tier.get(`${d}|${l}`));
+  } catch { /* 断网：照通用的，家里的事照说 */ }
+  return mineDays(days, (d, l) => tier.get(`${d}|${l}`), home);
 }

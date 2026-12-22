@@ -115,13 +115,12 @@ describe('第 10 条：安床同级都排后时，除夕排在冲夫妻一方那
 });
 
 describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说不宜', () => {
-  it('2027-04-20 月忌：洗澡是《玉匣记》说不宜（今日页会员、免费、分享同一句）', () => {
+  it('2027-04-20 月忌：洗澡是《玉匣记》说不宜，记着出处，总评、分享不说（D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说）', () => {
     expect(smallWhyOf('2027-04-20', leafAnswer('2027-04-20').tiers ?? {}, dayFacts('2027-04-20'))).toMatchObject({ muyu: ['《玉匣记》'] });
     const l = leafAnswer('2027-04-20');
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
-    expect(sum).toMatch(/《玉匣记》逐日表说这天不宜洗澡（不是月忌）/);
-    expect(sum).not.toMatch(/另有老书说/);
-    expect(todayShare(l).summary).toMatch(/《玉匣记》逐日表说这天不宜洗澡/);
+    expect(sum).not.toMatch(/洗澡|另有老书说/);
+    expect(todayShare(l).summary).not.toMatch(/洗澡/);
     // 免费接口同一份
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-04-20')).body).toEqual(l);
   });
@@ -144,13 +143,14 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     }
   }, 300_000);
   it('协纪等别的书说忌的也说书名', () => {
-    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《协纪辨方书》'] } })).toMatch(/^洗澡、看病照常；《协纪辨方书》逐日表说这天不宜理发（不是月忌）/);
+    expect(smallSay({ titou: '凶', muyu: '平', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《协纪辨方书》'] } })).toMatch(/^看病照常；《协纪辨方书》逐日表说这天不宜理发（不是月忌）/);
   });
-  it('两部书分开说；没有书、没有凶日名的照旧', () => {
-    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《鳌头通书》'], muyu: ['《玉匣记》'] } })).toBe('看病照常；《鳌头通书》逐日表说这天不宜理发；《玉匣记》逐日表说这天不宜洗澡（不是月忌），不急的改天');
-    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('洗澡、看病照常；理发另有老书说这天不宜（不是月忌），不急的改天；考试照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
-    // 杨公忌：洗澡是《玉匣记》说的；考试日子改不了，不说不宜（第十一轮 D-0039）
-    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '平', kaoshi: '凶' }, { yang: true, smallWhy: { muyu: ['《玉匣记》'] } })).toBe('理发、看病照常；《玉匣记》逐日表说这天不宜洗澡，不急的改天；考试照常去');
+  // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+  it('没有书、没有凶日名的照旧；洗澡不说', () => {
+    expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '平', kaoshi: '平' }, { yueji: true, smallWhy: { titou: ['《鳌头通书》'], muyu: ['《玉匣记》'] } })).toBe('看病照常；《鳌头通书》逐日表说这天不宜理发（不是月忌），不急的改天');
+    expect(smallSay({ titou: '凶', muyu: '次吉', qiuyi: '次吉', kaoshi: '凶' }, { yueji: true })).toBe('看病照常；理发另有老书说这天不宜（不是月忌），不急的改天；考试照常去'); // 第十一轮 D-0039：看病、考试日子改不了，不说「不宜」，写照常去
+    // 杨公忌：考试日子改不了，不说不宜（第十一轮 D-0039）
+    expect(smallSay({ titou: '平', muyu: '凶', qiuyi: '平', kaoshi: '凶' }, { yang: true, smallWhy: { muyu: ['《玉匣记》'] } })).toBe('小事、日常出门照常；考试照常去');
   });
   it('凶日名照旧优先（只是说明，等级不变）', () => {
     expect(leafAnswer('2027-01-21').smallWhy?.qiuyi).toEqual(['天吏']);

@@ -71,6 +71,8 @@ export interface Soon { name: string; date: string; show: string; hash: string; 
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
+/** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
+export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
 
 /** 宝宝满月、百日不放进来：撕页里「小满第 24 天，满月还有 6 天」已经说了，同一屏不说两遍。 */
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {

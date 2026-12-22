@@ -4,9 +4,9 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
-import { chosenZone, eventWhere, setEventWhere, type EventId } from '../src/domain/almanacShared';
+import { chosenZone, EVENT_LIST, eventWhere, setEventWhere, showLabel, type EventId } from '../src/domain/almanacShared';
 import { leafSummary, smallBad, smallMissing } from '../src/domain/plain';
-import { dayTip } from '../src/domain/dayTip';
+import { dayTip, plainTip } from '../src/domain/dayTip';
 import { todayLead } from '../src/domain/todayLead';
 import { fetchOften } from '../src/services/api';
 import { AlmanacLeaf } from '../src/ui/AlmanacLeaf';
@@ -57,13 +57,15 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
       for (const day of ['今天', '这天'] as const) expect(leafSummary(f.huangHei, f.yi, f.ji, day, f.tiers, [], { smallWhy: f.smallWhy }).text, f.date).not.toMatch(/(看病|考试|求医|出行)[^；。]*(不宜|都忌)/);
     }
   });
-  it('2027-01-23 照原步骤：一句话说洗澡不宜，忌栏头一件就是；考试照常去；诸事不宜的 12-22，忌栏也说理发、洗澡', async () => {
+  // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：不进首句，忌栏收进「展开」
+  it('2027-01-23 照原步骤：一句话不说洗澡，忌栏先列的也没有它；考试照常去；诸事不宜的 12-22，忌栏只说理发', async () => {
     const r = render(<AlmanacLeaf date="2027-01-23" brief member />);
-    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/洗澡这天不宜；考试照常去/), { timeout: 8000 });
-    expect([...r.container.querySelectorAll('.is-ji li')].slice(0, 1).map((x) => x.textContent)).toEqual([expect.stringMatching(/^洗头沐浴/)]);
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/吉利的一天；考试照常去/), { timeout: 8000 });
+    expect(r.container.querySelector('.leaf-sum')!.textContent).not.toContain('洗澡');
+    expect([...r.container.querySelectorAll('.is-ji li')].map((x) => x.textContent).join()).not.toMatch(/洗头沐浴/);
     cleanup();
     const b = render(<AlmanacLeaf date={TODAY} brief member />);
-    await waitFor(() => expect(b.container.querySelector('.leaf-ji-lead')?.textContent).toMatch(/大事都不宜，理发、洗澡也改天。/), { timeout: 8000 });
+    await waitFor(() => expect(b.container.querySelector('.leaf-ji-lead')?.textContent).toMatch(/大事都不宜，理发也改天。/), { timeout: 8000 });
   }, 20_000);
   it('没有大事可办的日子，先给书里当天点名的一件小事，和小组件同一件；没有的才按建除说', () => {
     let named = 0;
@@ -71,7 +73,8 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
       const f = leafAnswer(add(TODAY, i));
       const s = todayLead(f, [], '今天', f.tiers) ?? '';
       const tip = dayTip(f);
-      if (tip.q) { named += 1; expect(s, f.date).toContain(`今天${tip.t}：${tip.s}；`); } else expect(s, f.date).toMatch(/^今天是.日，适合/);
+      if (tip.q) named += 1;
+      expect(s, f.date).toContain(`今天${tip.t}：${tip.s}；`); // D-0042：照建除说的也是这一件，和小组件同一句
     }
     expect(named).toBeGreaterThan(15);
   });
@@ -205,8 +208,9 @@ describe('同一天同一件小事', () => {
       const w = digestOf(d, 1)[0].p;
       const mine = { ...f.tiers, titou: '凶', qiuyi: '凶', ruxue: '凶', yanke: '凶' } as typeof f.tiers;
       const say = todayLead(f, [], '今天', mine) ?? '';
-      if (!/^今天适合[^；]+：/.test(say)) continue;
-      expect([d, say]).toEqual([d, expect.stringContaining(`${w.t}：${w.s}`)]);
+      const off = EVENT_LIST.some((e) => showLabel(e.label) === w.k && /凶/.test(mine?.[e.id] ?? ''));
+      const p = off ? plainTip(d, f.jianchu) : w;
+      expect([d, say]).toEqual([d, expect.stringContaining(`${p.t}：${p.s}`)]);
     }
   });
 });
