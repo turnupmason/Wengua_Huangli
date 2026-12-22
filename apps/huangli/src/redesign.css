@@ -69,7 +69,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-bar button { background: var(--xuan); color: var(--mo); border-radius: 10px; } /* 浮条是墨底，按钮反过来用纸色 */
 @media screen and (prefers-color-scheme: dark) { .app .alm-bar button { background: var(--zhu-bg); color: var(--on-zhu); } }
 .app :is(.pro-acts button[aria-pressed='true'], .alm-year-wk button[aria-pressed='true']) { border-color: var(--mo); background: var(--zhu-soft); color: var(--mo); box-shadow: inset 0 0 0 1px var(--mo); }
-.app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
 
 /* ---------- 月历：上吉实心绿底，次吉绿框，平虚线框不上色，凶数字变灰，大凶红叉 ---------- */
 .app .alm-cell.lv-top::before { background: var(--ji); }
@@ -281,7 +280,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   content: '›'; margin-left: auto; padding-left: 8px; transform-origin: calc(50% + 4px) 50%; /* 绕字转，不绕连内边距的框转，不然展开后低一截 */ color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
 .app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
-.app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
 .app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule) { border-top: 1px solid var(--rule); }
 .app .alm-rank-sep { display: none; }
 @media (prefers-reduced-motion: reduce) { .app summary::after { transition: none; } }
@@ -332,10 +330,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-lock-text { margin: 10px 0 0; max-width: none; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 .app .alm-lock-price { margin: 14px 0 0; max-width: none; padding-top: 12px; border-top: 1px solid var(--rule); font: 500 var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .app .alm-lock button { display: block; width: 100%; min-height: 48px; margin-top: 12px; }
-/* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
-.app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
-.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 700 var(--fs-lg)/1.5 var(--hd); }
-.app .acct-perks li::before, .app .acct-perks li::marker { color: var(--ji); }
 
 
 /* ---------- 推算与出日课共用的表单：标签一律墨色 600（原来有的粗有的细）；男方、女方两组之间分隔 ---------- */
@@ -381,52 +375,23 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-year > summary small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 
 /* ---------- 账号：会员不是「吉」——状态卡与头像小点用墨色；提示条中性底；按钮圆角 10 ---------- */
-.app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
-.app .acct-status.is-member .acct-badge { background: var(--mo); color: var(--xuan); }
-.app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
-.app .acct-badge { border-radius: 4px; }
 .app .app-acct.is-member { border-color: var(--mo); }
 .app .app-acct.is-member .app-acct-s { color: var(--mo); }
 .app .app-acct.is-member::after { background: var(--mo); box-shadow: 0 0 0 2px var(--xuan); }
 .app .app-ent.is-member { border-color: transparent; color: var(--mo-2); }
-.app .acct-note { background: var(--rule); color: var(--mo); }
-.app :is(.acct-ghost, .acct-primary) { border-radius: 10px; }
 
 /* ---------- 查询失败：不是「凶」——中性底、赭色左条、墨字；「重试」是墨色按钮另起一行 ---------- */
 .app .alm-state.is-error { display: grid; justify-items: start; gap: 10px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); }
 .app .alm-state.is-error button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 .app .alm-state:not(.is-error) { border-radius: 12px; }
 .app .alm-state.is-error button { margin-left: 0; }
-/* 检索没找到：改搜的词另起一行，圆角 10 与其他按钮一致 */
-.app div.dj-hint > span:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.app div.dj-hint > span:has(a) > a:first-of-type { margin-left: 0; }
-.app .dj-hint a { border-radius: 10px; }
 
 /* iOS Safari：日期框自带最小宽度会撑出卡片，值默认居中——收回到容器宽、靠左，与其他输入框一致 */
 .app input:is([type='date'], [type='time']) { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
 .app input:is([type='date'], [type='time'])::-webkit-date-and-time-value { text-align: left; }
-.app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
 
-/* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
-.app .qm-pz li { border-color: var(--rule-2); }
-.app .qm-pz-name .qm-rank { color: var(--mo-3); font-weight: 400; }
-.app .qm-pz-name b { font-family: var(--hd); letter-spacing: 0.08em; }
-/* 五行数：五格等宽一行排下，不剩一个掉到下一行；合婚前面加「男方」「女方」一列 */
-.app .qm-wx { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
-.app .qm-wx.is-who { grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
-.app .qm-wx.is-who > b { padding-right: 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
-.app .qm-wx span { padding: 4px 0; text-align: center; white-space: nowrap; border-radius: 4px; }
 /* 合婚各法的等级是章：方角 4，与日子等级章一致 */
 .app :is(.v-吉, .v-中, .v-凶, .v-资料, .v-参考) > em, .app .dj-hehun-item :is(h2, h3, header) em { border-radius: 4px; }
-.app details.dj-fold > .dj-hehun-item + .dj-hehun-item { margin-top: 12px; }
-/* 结果下面的分享、复制、打印：手机上排成整齐的两列，打印占一行 */
-@media (max-width: 560px) {
-  .app .dj-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .app .dj-share button { width: 100%; }
-  .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
-}
-/* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
-.app .dj-zq-day { white-space: nowrap; }
 /* 深色模式只管屏幕；打印一律浅色纸面（深色模式下打印合婚、日课不再出深底色块） */
 @media print { .app { color-scheme: light; } }
 /* 「会员」「可免费试 1 次」小标：说明而非提醒——描边小章、墨二，不抢标题 */
@@ -474,24 +439,10 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-pagehead :is(h1, h2) { font-weight: 600; /* 五个分页标题同一粗细、同一字号（走查 2026-12-22） */ letter-spacing: 0.04em; }
 /* iPhone 打字时：Safari 把固定在底部的栏（底栏、候选条、目录钮）留在整页底部，键盘一弹就浮到屏幕中间盖住表单。正在输入时先收起，输完自动回来。日期、时刻用的是弹出的选择器、不弹键盘，选完焦点还留在框里——不算，否则底栏一直不回来 */
 .app:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='date'], [type='time']), textarea):focus) :is(.app-tabbar, .alm-bar, .dj-fab) { visibility: hidden; transition-delay: 0s; }
-/* 定稿缺项：每条可点，跳到要填的栏 */
-.app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
-@media (hover: hover) { .app .pro-problems button:hover { text-decoration-color: currentColor; } }
 /* 日课表打印（iPhone 实打）：.app 的 min-height:100vh 在打印里等于一整页，表格稍长就多出一张空白第二页；窄屏给底栏留的 150px 底距也不该进纸 */
 @media print {
   .app { min-height: 0; }
   .app .app-main { padding: 0 !important; }
-}
-/* A4 表格栏宽：用事至少四字一行、农历「腊月初七（癸巳日）」一行不折（曾挤成「壬寅／日）」）；其余自动，长的依据、理由拿走余下宽度。
-   不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
-.ps-table .ps-c-ev { width: 5em; }
-.ps-table .ps-c-lunar { width: 10.4em; }
-/* 补做2（x5-UI1、k22-B5）：客户单理由短、农历栏里的冲煞一句长（挤成六七行把五件事撑到第二页）：客户单农历栏放宽，核对单不动 */
-.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 14em; }
-/* 补做2（m2-B3、x5-UI1）：核对单「依据与所忌」最长：时辰栏收窄（多是「时辰另定」），表格字小一号（仍不小于 9pt），五件事的核对单少印一页 */
-@media print {
-  .ps-check .ps-table .ps-hour { width: 4.5em; }
-  .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
 }
 /* 顶栏产品名「问卦•黄历」：宋体全角「•」两边各收 .27em（官网同法） */
 /* 「•」各字体宽窄不一（宋体全角、有的半角）：放进固定 .5em 宽的盒子居中，哪种字体都不压字（2026-12-16） */
@@ -1023,9 +974,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 }
 /* 第九轮 iOS 终版：交节、历书日期这几行和上一段「日常上香……」之间留段距 */
 .app .leaf-yiji > :is(.leaf-xiang, .leaf-jj) + .leaf-jj { padding-top: 6px; }
-/* 第九轮 iOS 终版：典籍面包屑「›」和文字同一条中线，「典籍」后不再被 44px 最小宽撑出大空隙（点按区仍 44 高） */
-.app .dj-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
-.app .dj-crumb a { min-width: 0; }
 /* 第九轮 iOS 终版：安葬、出殡「知道过世的人的生日？点开填」这张卡也带「›」，看得出能点（同别的折叠） */
 .app .alm-zang-fen > summary { list-style: none; }
 .app .alm-zang-fen > summary::-webkit-details-marker { display: none; }

@@ -8,6 +8,7 @@
  * 4. 详情先说「这一天对你选的事如何」，展开再看建除、二十八宿、九星等；通用日评与专项判断分开写依据。
  * 5. 日历上吉凶兼用文字（上吉／次吉／平／✕；诸书合看的综合等级），不只靠颜色；可分享给家人。
  */
+import { deviceTimeZone } from '../services/deviceZone';
 import { PickLeaf as AlmanacLeaf } from './PickLeaf';
 import { sayPage, setPageCut, setPageWho, squeeze, tidy } from './tidy';
 import { syncPickHistory } from './pickHistory';
@@ -113,7 +114,7 @@ export function pickClock(date: string) {
   const offset = workOffset(date, zone);
   if (!zone && offset === 480) return '';
   if (zone === 'Asia/Shanghai') return '北京时间';
-  const city = cityName(zone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || '当地'));
+  const city = cityName(zone ?? deviceTimeZone() ?? '当地');
   // 第八轮（今日页 D12 同一说法）：不写「比北京晚 N 小时」；当地和北京不是同一天时说「（北京已是X月X日）」
   // 夏令时切换日凌晨与正午可能相差一小时。当天提示按此刻的办事地日期判断。
   const now = new Date();

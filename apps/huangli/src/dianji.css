@@ -1,3 +1,31 @@
+.app .dj-tool-head > details > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+/* 检索没找到：改搜的词另起一行，圆角 10 与其他按钮一致 */
+.app div.dj-hint > span:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app div.dj-hint > span:has(a) > a:first-of-type { margin-left: 0; }
+.app .dj-hint a { border-radius: 10px; }
+.app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
+/* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
+.app .qm-pz li { border-color: var(--rule-2); }
+.app .qm-pz-name .qm-rank { color: var(--mo-3); font-weight: 400; }
+.app .qm-pz-name b { font-family: var(--hd); letter-spacing: 0.08em; }
+/* 五行数：五格等宽一行排下，不剩一个掉到下一行；合婚前面加「男方」「女方」一列 */
+.app .qm-wx { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.app .qm-wx.is-who { grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
+.app .qm-wx.is-who > b { padding-right: 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
+.app .qm-wx span { padding: 4px 0; text-align: center; white-space: nowrap; border-radius: 4px; }
+.app details.dj-fold > .dj-hehun-item + .dj-hehun-item { margin-top: 12px; }
+/* 结果下面的分享、复制、打印：手机上排成整齐的两列，打印占一行 */
+@media (max-width: 560px) {
+  .app .dj-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .app .dj-share button { width: 100%; }
+  .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
+}
+/* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
+.app .dj-zq-day { white-space: nowrap; }
+/* 第九轮 iOS 终版：典籍面包屑「›」和文字同一条中线，「典籍」后不再被 44px 最小宽撑出大空隙（点按区仍 44 高） */
+.app .dj-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.app .dj-crumb a { min-width: 0; }
+
 /* 典籍、推算专用的版式先于本页补充规则生效，跨栏目链接仍由全局样式负责。 */
 /* ---------- 推算／典籍的工具入口：手机上是一张卡里的清单（标题＋说明＋›），电脑上是浅边卡片网格；不再用墨色粗边 ---------- */
 .app .dj-tools a { position: relative; align-content: start; border-color: var(--rule-2); color: var(--mo); background: var(--leaf); padding-right: 36px; }

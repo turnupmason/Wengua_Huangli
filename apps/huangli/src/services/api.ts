@@ -6,6 +6,7 @@
  * 与原文件的差别：不直接依赖 Supabase 客户端；登录令牌由 setTokenProvider 接入（账号界面接入前，令牌为空，
  * 服务器按免费处理；本地开发用 HUANGLI_DEV_ENTITLEMENT 模拟会员）。另加 fetchEntitlement。
  */
+import { deviceTimeZone } from './deviceZone';
 import { backgroundDelay } from './startup';
 import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '../domain/holidayTables';
 import { setCurWhere } from './jia';
@@ -299,23 +300,12 @@ export const tzOf = (date: string): number | null => {
   const offset = workOffset(date);
   return offset === 480 ? null : offset;
 };
-// 同一次渲染会为日签、时辰、常看事项分别读取设备时区。只复用本次同步调用，
-// 下次操作、切到前台或系统改时区后重新读取。办事地和各日期的夏令时仍逐次计算。
-let deviceZone: string | undefined;
 export const tzName = (date: string): string | null => {
   const zone = chosenZone();
   if (zone) return zone === 'Asia/Shanghai' ? null : zone;
   const y = date.slice(0, 4);
   if ([date.length === 7 ? `${date}-15` : date, `${y}-01-15`, `${y}-07-15`].every((d) => tzOf(d) === null)) return null;
-  try {
-    if (deviceZone === undefined) {
-      deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      queueMicrotask(() => { deviceZone = undefined; });
-    }
-    return deviceZone || null;
-  } catch {
-    return null;
-  }
+  return deviceTimeZone();
 };
 const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn } : {}; };
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;

@@ -1,3 +1,4 @@
+import { deviceTimeZone } from './deviceZone';
 import { fxRegion } from '../domain/products';
 import type { HolidayRegion } from '../domain/holidays';
 
@@ -8,8 +9,7 @@ export function holidayDefault(): HolidayRegion | '' {
   let saved: unknown;
   try { saved = JSON.parse(localStorage.getItem('huangli.holiday') || 'null'); } catch { /* 按浏览器地区 */ }
   if (saved === '' || ['cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca'].includes(typeof saved === 'string' ? saved : '')) return saved as HolidayRegion | '';
-  let tz = '';
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* 只看语言 */ }
+  const tz = deviceTimeZone(true) ?? '';
   if (US_TZ.test(tz)) return 'us';
   const r = typeof navigator === 'undefined' ? null : fxRegion(navigator.languages?.length ? navigator.languages : [navigator.language], tz);
   return r === 'CN' ? 'cn' : r === 'HK' || r === 'MO' ? 'hk' : r === 'TW' ? 'tw' : r === 'SG' ? 'sg' : r === 'MY' ? 'my' : r === 'CA' ? 'ca' : r === 'US' ? 'us' : '';

@@ -118,8 +118,8 @@ function dayHint(mode: string): Plugin {
     async transformIndexHtml(html) {
       if (mode !== 'site' || api !== '/huangli') return html;
       const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
-        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY).replace('__BOOT_RULES__', RULESET_TAG);
-      const fallback = await transformWithEsbuild(wait, 'pick-wait.js', { minify: true, target: 'es2020' });
+        .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+      const labels = readFileSync(join(here, 'scripts/pick-labels.js'), 'utf8').replace('__BOOT_RULES__', RULESET_TAG);
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
         (function () {
@@ -293,9 +293,9 @@ function dayHint(mode: string): Plugin {
             if (snapshot) data.then(function (x) { entry.value = x; });
           } catch (_) { /* 不支持预加载或禁用本地存储时照常启动 */ }
         })();`;
-      // 保留首包错误监听和紧随 viewport 的分包提示。将余下的启动代码放在一起，
-      // 减少 WebKit 跨页时反复暂停 HTML 解析。重试与快速选日仍等占位 DOM 就绪才安装。
       const settings = html.match(/<script data-boot-settings>([\s\S]*?)<\/script>/);
+      const language = html.match(/<script data-boot-language>([\s\S]*?)<\/script>/);
+      if (!language) throw Error('缺少首屏语言脚本');
       const status = html.match(/<script data-boot-status>([\s\S]*?)<\/script>/);
       if (!settings || !status) throw Error('缺少首屏设置或重试脚本');
       const theme = html.match(/<script data-theme-switch>([\s\S]*?)<\/script>/);
@@ -304,19 +304,22 @@ function dayHint(mode: string): Plugin {
       const compact = async (js: string) => (await transformWithEsbuild(js, 'boot.js', {
         minify: true, target: 'es2020', charset: 'utf8',
       })).code;
-      const boot = `<script>${await compact(settings[1])}
-        ${calendarHint}
-        window.__huangliBootUI = function () {
-          ${await compact(status[1])}
-          ${fallback.code}
-        };
-      </script>`;
+      // 先输出可操作的公历，后续分段再补农历。模块仍在文档解析结束后接管。
+      const quick = `<script>window.__huangliBootUI=function(){${await compact(wait)}};window.__huangliBootUI();delete window.__huangliBootUI;</script>`;
+      // 保留静态清单的替换位置，构建工具与离线校验器共用这些标记。
+      const data = (await transformWithEsbuild(calendarHint, 'dates.js', {
+        minifyWhitespace: true, target: 'es2020', charset: 'utf8',
+      })).code.replace(/"(__[A-Z_]+__)"/g, "'$1'").replace(/(window\.__huangli\w+|var range)='__/g, "$1 = '__");
+      const boot = quick + `<script>${await compact(status[1])}${data}${await compact(labels)}</script>`;
+      const locale = await compact(language[1]);
+      const prefs = await compact(settings[1]);
       const themeCode = await compact(theme[1]);
       return html
         .replace(theme[0], () => '<script data-theme-switch>' + themeCode + '</script>')
         .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
-        .replace(settings[0], () => boot)
-        .replace(status[0], '<script>window.__huangliBootUI(); delete window.__huangliBootUI;</script>');
+        .replace(language[0], () => '<script>' + locale + '</script>')
+        .replace(settings[0], () => '<script>' + prefs + '</script>')
+        .replace(status[0], () => boot);
     },
   };
 }
@@ -352,6 +355,11 @@ const bootStyles: Plugin = {
   transformIndexHtml: {
     order: 'post',
     async handler(html) {
+      // 只压缩官网入口标记间的缩进和注释，保留脚本、样式及文字内容。
+      if (html.includes('window.__huangliBootUI')) {
+        html = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->|>\s+(?=<)/g,
+          part => part.startsWith('<!--') ? '' : part[0] === '>' ? '>' : part);
+      }
       // 启动时使用的样式内联在入口，不经过常规的 CSS 压缩。
       const inline = html.match(/<style>([\s\S]*?)<\/style>/);
       if (inline) {

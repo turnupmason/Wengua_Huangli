@@ -528,8 +528,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-place-pick button[aria-pressed='true']::before, .alm-hol-btns button[aria-pressed='true']::before { content: '✓ '; }
 /* L-23：候选列表里的等级小框字大一点 */
 .alm-list .seal { font-size: var(--fs-md); padding: 1px 8px; }
-/* L-26：出日课推荐时辰按钮可以折行，不撑破版面 */
-.pro-hours button { max-width: 100%; white-space: normal; text-align: left; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
 /* H-29：选日子详情里的胎神提醒 */
 .alm-taishen b { margin-right: 8px; color: var(--zhu); }
 
@@ -815,16 +813,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(120%); }
 .alm-bar-short { display: none; font-style: normal; margin-right: 0.2em; }
 html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
-/* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */
-@media (max-width: 600px) {
-  .print-tools > button, .print-tools > .ps-style { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 10px; font-size: var(--fs-sm); }
-  .print-tools > span { flex: 1 1 100%; }
-}
 /* L-27：标题里的「•」单独用无衬线字体，不在衬线字里显得像「 · 」 */
-/* L-23：竖排红单整张缩字时，落款、依据、分金说明这些小字不小于 9pt（约 12px），放不下就把整张再缩一点 */
-.print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
-.print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
-.print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }
 /* 第六轮 L-02：快捷一排横滑按整颗对齐（scroll-snap），右边渐隐收窄，看得出能滑、不像排坏了 */
 @media (max-width: 680px) {
   .today-quick > div { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
@@ -887,8 +876,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-short { display: inline; }
   /* L-12：只有一套「我家」时，选日子页不单占一行放「我们家 ＋再加一套」（展开「我家」卡里有「＋ 再加一套」）；「平」的解释在日历图例里，这句不再重复 */
   .alm-pick .alm-jia-sets.is-one, .alm-calnote-ping { display: none; }
 }
-/* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
-@media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }
 
 /* 选日子图例：五个等级一行五格，样子在上、意思在下，对齐成一排（原来五种记号挤成三行，「大凶」掉到第三行） */
 .alm-legend .alm-legend-tiers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -950,10 +937,6 @@ body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margi
 /* ---------- 第九轮 修7 U6：界面细节 ---------- */
 /* ios17-11：出行「能改期的挑个好日子；日子定了的，挑个好时辰。」折两行时行距太紧 */
 .app .alm-fixed-lead { line-height: 1.5; }
-/* ios17-12：日课单首页两张卡一个样：圆点在左、标题和小字在右，顶端对齐（手机上原来折行排，右卡标题长，圆点单独占一行） */
-.app .pro-edition .pro-check { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
-.app .pro-edition .pro-check > span { display: block; min-width: 0; }
-.app .pro-edition .pro-check > input { margin-top: 0.2em; }
 /* ios17pm-11：面包屑「典籍 › 择日通书 ›」各段间距一样（原来「典籍」后面空得多） */
 .app .dj-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4em; }
 /* ios17-7：顶栏「•」在宋体里是很小的圆点，看着像「·」；放大到和官网差不多（盒子宽度不变，不挤字） */
@@ -972,8 +955,6 @@ body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margi
 /* 第九轮回归（N1、N5）：选日子候选卡（按钮里）继承了 keep-all，「平，但只有申时（…）、酉时（…）能用」一整段不折、伸出卡片整页横滑 40–67px，
    交节一行在「交立夏」后折行、下一行以「：」开头。卡片正文改回正常断行（避头尾照浏览器规则） */
 .app .app-main button > .t { word-break: normal; }
-/* 补做2（v15-T1）：核对单「·」分组的小标题 */
-.ps-grp { margin-top: 1.5mm !important; }
 /* 走查 2026-12-20：没套站内样式的链接（如「书目里没有这本书。回典籍」）不再是浏览器默认的蓝紫色；零特指度，不压任何已有样式 */
 :where(.app a:not([class])) { color: inherit; text-underline-offset: 3px; }
 /* 设计复审 g1-A1：「今天不冲家里人；……」粗体结论后面紧接一句小字太岁、再接一颗按钮，一段里三种字号，行距忽大忽小、「丈夫」被拆两行——

@@ -1,3 +1,14 @@
+/* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
+.app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
+.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 700 var(--fs-lg)/1.5 var(--hd); }
+.app .acct-perks li::before, .app .acct-perks li::marker { color: var(--ji); }
+.app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
+.app .acct-status.is-member .acct-badge { background: var(--mo); color: var(--xuan); }
+.app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
+.app .acct-badge { border-radius: 4px; }
+.app .acct-note { background: var(--rule); color: var(--mo); }
+.app :is(.acct-ghost, .acct-primary) { border-radius: 10px; }
+
 /* 表单与会员卡跟随账号内容加载。弹层外框、关闭按钮和载入提示保留在主样式。 */
 .acct-lede { color: var(--mo-2); margin-bottom: 14px !important; }
 .acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.7; }
