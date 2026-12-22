@@ -3,7 +3,6 @@
  */
 import { PickedDays } from './PickedDays';
 import { lastEvent, usePicked } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
 import { titleOf } from '../domain/digest';
 import { tidy, squeeze } from './tidy';
 import { sayLite } from '../domain/say';
@@ -629,7 +628,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} />
-        {date === today && <p className="today-next"><a href="#/tixing">{hasNativeBridge() ? '每天早上提醒我' : '订到手机日历'} ›</a></p>}
+        {date === today && <p className="today-next"><a href="#/tixing">家里的日子、到日子提醒 ›</a></p>}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}

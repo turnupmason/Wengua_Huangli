@@ -50,3 +50,4 @@
 .app .today-page .today-picked button { flex-wrap: wrap; justify-content: start; gap: 0 8px; margin: 0 0 0 -4px; min-height: 44px; text-align: start; line-height: 1.6; text-decoration: none; }
 .app .today-page .today-picked :is(b, small) { white-space: nowrap; }
 .app .today-page .today-picked small { color: var(--mo-2); font-weight: 400; }
+.app .today-page .today-picked .is-sang b { color: var(--mo); }
