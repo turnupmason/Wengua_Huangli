@@ -7,12 +7,9 @@ import { todayZiliao } from './today-extra';
 import { todayShare } from '../src/domain/todayShare';
 import { festLead } from '../src/domain/plain';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
-import { isJiDay, shortOf, type DigestDay } from '../src/domain/digest';
+import { commonYi as common, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
 
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-/** 一句只举两三件，只举如今真会办的；都是作厕、筑墙这类的日子，说「平常的一天」（完整的宜忌在今日页）。洗头沐浴太小，放最后。 */
-const COMMON = /^(搬家|嫁娶|结婚|订婚|开业|签约|买房|装修|室内装修|破土|动土|祭祀|宴客|祈福|安床|入学|考试|上任|出行|收账|扫墓|理发|看病|求医|借出|打扫|买车|满月|求职|求子)/;
-const common = (xs: string[]) => [...xs.filter((x) => COMMON.test(x)), ...xs.filter((x) => /^洗头/.test(x))];
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** leafFor：先用构建时算好的撕页（worker/index.ts，scripts/build-daily.ts），没有才现算——一天约 50 毫秒，35 天现算太费。 */
@@ -40,7 +37,7 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
     if (span.length === 2 && span[0][1] === span[1][0]) span.splice(0, 2, [span[0][0], span[1][1]]);
     return {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      t: !yi.length && t.yi.length ? leaf.festival || '平常的一天' : shortOf({ ...t, yi }),
+      t: titleOf(t, leaf.festival),
       s: `${lead}${say}`, yi, ji: off, ...(span.length ? { h: `${span.map((x) => x.join('–')).join('、')} 点` } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi,
     };
   });

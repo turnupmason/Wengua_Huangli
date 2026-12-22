@@ -27,7 +27,7 @@ describe('宜忌栏只看合看', () => {
     const l = leafOf('2026-12-16');
     expect(today('2026-12-16').qifu.verdict).toMatch(/吉/);
     expect(l.yi).not.toContain('祈福还愿');
-    expect(leafSummary(l.huangHei, l.yi, l.ji, '今天', l.tiers).text).toMatch(/^总的来说：今天虽是黄道日，但没有特别宜办的大事；[^。]*这些都忌/);
+    expect(leafSummary(l.huangHei, l.yi, l.ji, '今天', l.tiers).text).toMatch(/^总的来说：今天上班、平常出门照常；虽是黄道日，但没有特别宜办的大事；[^。]*这些都忌/ /* 第十轮复测 p28-1：照常的话放最前 */);
   });
   it('页面：按我家合看不是上吉、次吉的不算进宜', () => {
     expect(goodYi(['祈福还愿', '祭祀拜神', '买房置产', '安床'], { qifu: '凶', jisi: '平', maifang: '大凶', anchuang: '次吉' } as never)).toEqual(['安床']);

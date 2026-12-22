@@ -751,9 +751,9 @@ html.preview-open { overflow: hidden; }
 /* 「展开全部 N 项」「看书上列的 99 项」：左边和「宜／忌」印章对齐（印章栏 36px＋间距 8px，各档字号相同），两栏时也一行写完、不出卡片 */
 /* 只在手机（印章在事项左边）往左挪；桌面印章在上面，挪了会被卡片切掉成「开全部 31 项」 */
 @media (max-width: 680px) { .app .today-page .leaf-yiji .leaf-more { white-space: nowrap; } .app .today-page .leaf-yiji * + .leaf-more { margin-left: -44px; } } /* 月忌日忌栏只有这个按钮、上面没列表时不挪，不然压住「忌」印章（2026-12-14 iPhone 上 12 月 13 日） */
-/* J-05：大字号窄屏「登录」：圆钮装不下两个字，改成胶囊，字照常大小（320 宽仍只留图标） */
+/* J-05：大字号窄屏「登录」：圆钮装不下两个字，放宽，字照常大小（320 宽仍只留图标）；圆角和旁边「设置」一样 10（第十轮复测 p08-N3） */
 @media (min-width: 360px) and (max-width: 560px) {
-  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 999px; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) { width: auto; min-width: 44px; padding: 0 12px; border-radius: 10px; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .app-acct:not(.is-in) .app-acct-t { font-size: var(--fs-sm); }
 }
 /* 好时辰、「填生日」折到下一行时和上一行字左对齐：抵掉按钮自带的左边距（同行时前一句以「。」结尾，字面本身留了空） */
@@ -857,7 +857,7 @@ html.preview-open { overflow: hidden; }
 /* U-13 与 H-28：不冲时太岁、胎神提醒标准字号照列；手机上字号调大才收成按钮 */
 .app .leaf-chong-more.is-bigfs { display: none; }
 @media (max-width: 680px) {
-  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-chong-extra { display: none; }
+  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app :is(.leaf-chong-extra, .leaf-chong-more.is-stdfs) { display: none; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-chong-top button.leaf-chong-more.is-bigfs { display: inline; }
 }
 
@@ -960,7 +960,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 @media screen and (max-width: 680px) {
   html[data-fs='3'] body .app .today-hero .today-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 1 1 100%; }
   html[data-fs='3'] body .app .today-hero .today-quick button { min-width: 0; padding-inline: 4px; white-space: normal; }
-  html[data-fs='3'] body .app .today-hero .today-quick > div:has(> .is-often:nth-last-child(2):nth-child(odd)) > .is-often:nth-last-child(2) { grid-column: 1 / -1; }
   /* 原来被 app.css 的横滑一行盖过，超大字只看得见一件半 */
   html[data-fs='3'] body .app .today-hero .today-quick > div { display: contents; }
 }
@@ -1228,6 +1227,8 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .zh-in > input { width: 100%; }
 .app .zh-in > input:not(:focus) { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit { color: transparent; }
+/* z9-N7、v5-N8、p40-N4、p23-N4、p24-N4：把日期框当文本框的浏览器会显示「如 2021-05-12」，和盖的「年 月 日」叠字；没点进去时一律藏起 */
+.app .zh-in > input:not(:focus)::placeholder { color: transparent; opacity: 0; }
 .app .zh-in > input:not(:focus)::-webkit-date-and-time-value { color: transparent; }
 /* 审图 2026-12-21：WebKit 时刻框里的「:」是单独的伪元素，不跟上面那条变透明，盖字「时：分」底下透出来成了「时:: 分」 */
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit-text { color: transparent; }
@@ -1277,6 +1278,9 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 /* 复审 g2-8：选日子页头「我家」那句不用整句金色（像警告），用次级墨色；填资料的提醒靠箭头和位置 */
 .app .alm-pick > .alm-jia summary .alm-jia-must, .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--mo-2); }
 /* 复审 g2-37：宜栏中间的「丧事：」是分组小标题——小一级、浅色、上面留空，下面几项缩进，看得出管哪几项 */
+/* 今日、选日子的日签共用（p04-N3、p13-N6：原来只在今日页懒加载的样式里，直接打开选日子时是默认蓝字） */
+.app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+.app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; }
 .app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
 /* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
@@ -1302,3 +1306,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-wi
 @media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
+/* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
+.app .leaf-tags > button { position: relative; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.app .leaf-tags > button > span { display: block; }
+.app .leaf-tags > button::after { content: ''; position: absolute; inset: -9px 0; }
+/* 第十轮复测 p40-N1：特大、超大字号，宜忌里的词一条 44 高 */
+html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li .leaf-yi-a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -158,7 +158,7 @@ function BillingHelp() {
     <details className="acct-help">
       <summary tabIndex={0}>取消续费与申请退款</summary>
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
-      {!isNative() && <p>{tidy(['网页购买可在「管理订阅」取消续费。申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦黄历退款申请">support@wengualabs.com</a>])}</p>}
+      {!isNative() && <p>{tidy(['网页购买可在「管理订阅」取消续费。申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy(['App Store 购买请在 Apple 账户的「订阅」中取消续费，退款请', <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
       <Refund />
     </details>

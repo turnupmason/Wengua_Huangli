@@ -11,7 +11,7 @@ import { calendarOf, feedAnswer } from '../server/ical';
 const memo = new Map<string, AlmanacLeafData>();
 const leafFor = (d: string) => memo.get(d) ?? (memo.set(d, leafAnswer(d)), memo.get(d)!);
 const days = digestOf('2026-12-22', 35, undefined, leafFor);
-const src = { days, picked: [{ name: '搬家', id: 'banjia', date: '2027-01-08' }], births: [], gods: [] };
+const src = { days, picked: [{ name: '搬家', hash: '#/pick?e=banjia&m=2027-01&d=2027-01-08', date: '2027-01-08' }], births: [], gods: [] };
 describe('提醒怎么排（D-0038 第四节）', () => {
   it('默认全关，一条都没有', () => expect(notices({}, '2026-12-22T09:00', src)).toEqual([]));
   it('每天一条，已过的时刻不排；定好的日子当天只有那一条', () => {

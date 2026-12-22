@@ -32,3 +32,7 @@
 .remind-other summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo-2); cursor: pointer; }
 .remind-other input { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
 .remind-other p { margin: 6px 0 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-2); }
+/* 定好的日子一行一件，后面「去掉」 */
+.remind-lines.is-picks { padding: 0; list-style: none; }
+.remind-lines.is-picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.remind-lines.is-picks button { flex: none; min-width: 52px; min-height: 44px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

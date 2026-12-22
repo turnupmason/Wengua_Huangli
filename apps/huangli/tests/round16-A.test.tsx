@@ -97,10 +97,10 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
 });
 
 describe('A01、A02、A03、A25：常看一排', () => {
-  it('满月前标「未满月」，满月后 30 天内标等级，过了不再自动挂', async () => {
+  it('满月前写哪天满月（第十轮复测 p15-N1），满月后 30 天内标等级，过了不再自动挂', async () => {
     let r = await page('2026-12-12', { jia: KIDS });
     const first = () => r.container.querySelector('.today-hero .today-quick > div > button');
-    expect(first()?.textContent).toBe('满月未满月');
+    expect(first()?.textContent).toBe('满月19日');
     expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });
@@ -127,7 +127,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
   it('A01b：冲到夫妻一位的提醒一行说完', async () => {
     const SIS: Jia = { name: '姐姐家', nanName: '姐夫', nvName: '姐姐', birth: '1994-08-08', nvBirth: '1996-03-03', lead: '妻子', kids: [{ name: '宝宝', birth: '2026-11-20' }], elders: [{ name: '婆婆', year: 1970 }], pregnant: true };
     const r = await page('2026-12-22', { jia: SIS });
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/出远门、理发、签约是通用等级，姐姐去办的点进去选姐姐。/) /* 第九轮 RF5：出行、签约也选为谁办 */ /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/上面按一般人算；姐姐去办的，点进去选姐姐。/) /* 第九轮 RF5：出行、签约也选为谁办 */ /* 第八轮 D1；第九轮 D2（k1-T1、z7-T4）：冲谁总评下已说，这里只说点哪件、选谁 */);
     expect(txt(r, '.today-often-tip')).not.toMatch(/现在(标的)?是通用等级/);
   });
 });

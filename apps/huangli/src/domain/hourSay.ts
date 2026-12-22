@@ -12,6 +12,8 @@ export { hourLabel, hourTag, hourWindow, jieTag } from './hourLabels';
 export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
 /** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
 export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
+/** 坐车、开车出远门要避开的时辰（截路、旬空；和 todayShare.ts farBad、选日子「出行」同一判法）。 */
+export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.startsWith('出门注意') || n.startsWith('嫁娶、上任、修造注意'));
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {

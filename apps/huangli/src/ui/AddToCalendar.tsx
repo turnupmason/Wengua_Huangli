@@ -3,6 +3,8 @@ import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy } from './tidy';
 import { hasNativeBridge } from '../services/platform';
+import { readPicked, setPicked } from '../services/picked';
+import { EVENT_LIST } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
 const opensDirect = () => {
@@ -68,7 +70,10 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     setBusy(true);
     setMsg('');
     try {
-      setMsg(await deliverIcs(await days(), name));
+      const list = await days();
+      const said = await deliverIcs(list, name);
+      const done = said && !/^没/.test(said) && list.length === 1;
+      setMsg(said + (done ? keepFromUrl(list[0].url) : ''));
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
@@ -84,5 +89,16 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
   );
 }
 
+/** p37-N2：加到日历的那一天也记成定下的日子（今日页倒数、提醒页都认，提醒页能去掉）；这件事已另定了别的日子的，不替人改。 */
+export function keepFromUrl(url = ''): string {
+  const q = new URLSearchParams(/#\/pick\?(.*)$/.exec(url)?.[1] ?? '');
+  const e = EVENT_LIST.find((x) => x.id === q.get('e'))?.id;
+  const d = q.get('d') ?? '';
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const at = readPicked()[e];
+  if (at === d) return '';
+  if (at) return `「今日」页倒数的还是${Number(at.slice(5, 7))}月${Number(at.slice(8))}日，要换就点「改定这天」。`;
+  return setPicked(e, d) ? '「今日」页也会倒数。' : '';
+}
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
 export const AddToCalendar = ({ label, ...d }: IcsDay & { label?: string }) => <CalendarButton key={d.date} label={label} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;

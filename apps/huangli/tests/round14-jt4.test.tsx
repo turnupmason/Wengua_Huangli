@@ -59,7 +59,7 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {})
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
 /** 理发、洗澡、看病、考试那半句：「大事别办；」或「古书说大事都不宜；」之后到句号。 */
 // 第十轮 p01-7：先说能照做的「大事别专门挑…上班、平常出门照常（逢月忌）」，小事那半句在分号后
-const smallOf = (t: string) => /(?:大事别专门挑|大事最好另挑日子|大事小事都别专门挑，上班、平常出门照常)(?:（[^）]*）)?；([^。]*)。/.exec(t)?.[1] ?? ''; // 第九轮 D3：月忌那天改「大事逢月忌别办；…」
+const smallOf = (t: string) => /(?:大事别专门挑|大事最好另挑日子|大事小事都别专门挑)(?:（[^）]*）)?；([^。]*)。/.exec(t)?.[1] ?? ''; // 第九轮 D3：月忌那天改「大事逢月忌别办；…」
 /** 分享：点「复制文字」，拿复制出去的文字。 */
 async function shareOf(r: { container: HTMLElement }) {
   let got = '';
@@ -470,8 +470,8 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
         const r = await today(d, { jia });
         const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('理发'))!.getAttribute('aria-description')!.match(/合看是(上吉|次吉|平|大凶|凶)/)![1]; // 第十轮：格子里可能是「15日好」，这天的等级在读屏标签里
         expect(chip).toBe(leafOf(d).tiers!.titou);
-        if (hit) expect(T(r, '.today-often-tip')).toContain(`出远门、理发、签约是通用等级，${who}去办的点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
-        else expect(T(r, '.today-often-tip')).not.toContain('是通用等级');
+        if (hit) expect(T(r, '.today-often-tip')).toContain(`上面按一般人算；${who}去办的，点进去选${who}。`); // 第九轮 RF5：出行、签约也选为谁办 // 第八轮 D1（z11、k18）；第九轮 D2：冲谁总评下已说，这里只说点哪件、选谁
+        else expect(T(r, '.today-often-tip')).not.toContain('上面按一般人算');
         r.unmount();
         const p = await pick('titou', d, { jia });
         expect(T(p)).toContain('没选时下面是通用结论');
