@@ -9,7 +9,8 @@ import { donggongOf } from '../server/donggong';
 import { donggongDays, eventMonth } from '../server/almanac';
 import { isGood, noHourDay } from '../src/domain/almanacShared';
 import { chuxing, dayVerdict } from '../src/domain/chuxing';
-import { LEFT, LOOSE, dreamLead, dreamSummary, dreamText, matchDream, matchZhougong, zgHeavy, type ZhougongEntry } from '../src/domain/dream';
+import { LEFT, LOOSE, dreamLead, dreamText, matchDream, matchZhougong, zgHeavy, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { menMain, menshui } from '../src/domain/menshui';
 import { findShen } from '../src/domain/shendan';
 import { lunarOf } from '../src/domain/suyao';
@@ -127,7 +128,7 @@ describe('P3 房子朝向配日子', () => {
 });
 
 describe('P4 解梦配句', () => {
-  const run = (q0: string) => { const q = dreamText(q0); const zg = matchZhougong(ZG, q); return { q, zg, lead: dreamLead(zg, q), sum: dreamSummary(zg, [], q) }; };
+  const run = (q0: string) => { const q = dreamText(q0); const zg = matchZhougong(ZG, q); return { q, zg, lead: dreamLead(zg, q), sum: oldSay(q) }; };
   it('大字不取只沾一个字的句子（蛇咬人、天晴雨散、屋宅更新、他人送笔）', () => {
     for (const [q, bad] of [['梦见蛇', '蛇蛟人'], ['梦见下大雨', '天晴雨散'], ['梦见房子漏水，水一直往屋里流', '屋宅更新'], ['梦见考试迟到，找不到考场，最后发现没带笔', '他人送笔'], ['梦见天花板漏水，水一直滴到床上', '食水']]) {
       const { lead } = run(q);
@@ -138,12 +139,13 @@ describe('P4 解梦配句', () => {
     expect(snake?.kind === 'one' && snake.e.ju).toBe('蛇赤黑口舌青吉');
     expect(run('梦见下大雨').lead).toMatchObject({ kind: 'some' });
   });
-  it('掉牙：梦里没长出来就不拿「齿落更生」来比（第九轮 T1，v13-B1）；总评仍说好坏都有', () => {
+  it('掉牙：梦里没长出来就不拿「齿落更生」来比（第九轮 T1，v13-B1）；老书那行只说一次留心家人', () => {
     for (const q of ['梦见掉了一颗牙', '梦见自己掉牙，满嘴是血']) {
       const l = run(q).lead;
       expect(l?.kind === 'one' && l.e.ju, q).toBe('齿自落者父母凶');
     }
-    expect(run('梦见掉了一颗牙').sum).toContain('好坏都有');
+    expect(run('梦见掉了一颗牙').sum.good).toContain('不用怕');
+    expect(run('梦见掉了一颗牙').sum.say).not.toMatch(/死|凶|父母/);
   });
   it('否定与「发现」：没带笔不配送笔，「发现」不拆出发（z10-B1）', () => {
     const { zg } = run('梦见考试迟到，找不到考场，最后发现没带笔');
@@ -166,8 +168,7 @@ describe('P4 解梦配句', () => {
   it('总评跟大字同一句（z13-B2 落厕：大字平常，总评不说「大体是好兆头」）', () => {
     const { lead, sum } = run('梦见掉进厕所');
     expect(lead).toMatchObject({ kind: 'one' });
-    expect(sum).toContain('说是平常的梦');
-    expect(sum).not.toContain('大体是好兆头');
+    expect(sum.tone).not.toBe('吉');
   });
   it('「怀孕时」是处境，不当梦的内容（z7-T4）', () => {
     expect(dreamText('怀孕时梦见一条白蛇缠在手上')).toBe('梦见一条白蛇缠在手上');
@@ -184,9 +185,7 @@ describe('P4 解梦配句', () => {
   it('页面：不出「另外 0 句」；周公没对上时直说；三行白话不截半句', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).not.toMatch(/另外 \$\{zgClose\.length - topShown\.size\} 句/);
-    expect(t).toMatch(/《周公解梦》还说了什么/) /* 2026-12-21：标题不说「点开看」 */;
-    expect(t).toMatch(/《周公解梦》里没有直接对上的句子；/);
-    expect(t).toMatch(/!t\.slice\(m\[0\]\.length\)\.includes\('梦见'\)/);
+    expect(t).toMatch(/《周公解梦》对上的/); // 第十轮 F3：原句收在这一折里；没对上时答案卡写「老书里没有说到这个情形」
   });
 });
 

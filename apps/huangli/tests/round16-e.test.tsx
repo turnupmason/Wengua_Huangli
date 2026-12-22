@@ -10,7 +10,8 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { EventPicker } from '../src/ui/common';
 import { markToolTried, searchHints, toolTried } from '../src/domain/dianji';
 import { termPattern, variantTable, dreamIndex } from '../server/knowledge';
-import { LOOSE, dreamSummary, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { nameVerdict } from '../src/domain/qiming';
 import { BOOK_DAY_TABLES, bookDay } from '../src/domain/bookDay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
@@ -101,15 +102,14 @@ describe('E-06～E-11 解梦', () => {
   const files = { list: async () => [], read: (p: string) => readFile(resolve(DOCS, p), 'utf8') };
   it('E-06：坐高铁赶不上车不配书里的车马', () => {
     expect(matchZhougong(zg, '梦见坐高铁赶不上车').map((e) => e.ju)).toEqual([]);
-    expect(dreamSummary([], [], '梦见坐高铁赶不上车')).not.toMatch(/好兆头/);
+    expect(oldSay('梦见坐高铁赶不上车').tone).not.toBe('吉');
     expect(matchZhougong(zg, '梦见开车').length).toBeGreaterThan(0); // 只说开车的照旧对车
   });
   it('E-07、E-08：总评同一说法只说一次，说用户自己的词', () => {
     const q = '梦见过世的父亲回家吃饭，还跟我说话';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s.match(/「过世的」/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    expect(oldSay(q).good).toBe('不是坏兆头');
     const q2 = '梦见开车上高速，车子抛锚，掉了一颗牙齿';
-    expect(dreamSummary(matchZhougong(zg, q2), [], q2)).not.toMatch(/「齿」/);
+    expect(oldSay(q2).say).not.toMatch(/「齿」|梦见齿/);
   });
   it('E-08、E-09：高速、抛锚、奶茶店不拆字；蛇绕身、蛇入怀没梦到的算「只沾到」', async () => {
     const all = await dreamIndex(files, {});
