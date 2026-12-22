@@ -357,6 +357,10 @@ export const CROSS: Cross[] = [
       if (promise && lock) out.push({ at: at(d, nameOf(ev)), a: ['落地页顶上', cut(promise)], b: ['翻下去', cut(lock)] });
       const n = /另有 (\d+) 条旧俗讲究/.exec(txt)?.[1];
       if (n && !/旧俗讲究|老讲究/.test(f2.txt)) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', `要留意：另有 ${n} 条旧俗讲究`], b: ['朋友免费打开', '没有这几条'] });
+      // 裁决：发的人看得到的理由、旧俗讲究，朋友点开那张卡片也看得到
+      const why = txt.split('\n').find((l) => /^(这天是[黄黑]道日|值日的.宿|这天（..日）在《)/.test(l) && !f2.txt.includes(l));
+      if (why) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', why], b: ['朋友免费打开', '没有这条理由'] });
+      if (n && !f2.lines.includes('旧俗讲究说了什么（不影响等级）')) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', `另有 ${n} 条旧俗讲究`], b: ['朋友免费打开', '只有条数，没说是哪几条'] });
     }
     return out;
   } },
