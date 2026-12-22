@@ -27,7 +27,7 @@ import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/s
 import { holidayDefault } from '../services/holidayRegion';
 import { farPickSay, jieAfterSpan, todayHoursAhead, todayHoursPick, todayHoursShort } from '../domain/todayShare';
 import type { ZiliaoHour, Zhu } from '../domain/almanacShared';
-import { shenGloss, taishenOnly } from '../domain/plain';
+import { taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, pickDefaults } from '../services/pickArgs';
@@ -902,7 +902,7 @@ function TodayFolds({ date, z, tail }: { date: string; z: AlmanacZiliao; tail?: 
       {/* 第五轮 H-43：名单里劫煞、月德合这类有白话的，在说明里逐个说一句 */}
       {by('shensha') && (() => {
         const s = by('shensha')!;
-        const gl = s.rows.flatMap(([, v]) => v.split('、')).map((n) => [n, shenPlain(n) || shenGloss(n)]).filter(([, g]) => g).map(([n, g]) => `${n}：${g}`);
+        const gl = s.rows.flatMap(([, v]) => v.split('、')).map((n) => [n, shenPlain(n)]).filter(([, g]) => g).map(([n, g]) => `${n}：${g}`);
         return <ZlItem s={gl.length ? { ...s, note: `${s.note ?? ''}其中${gl.join('；')}。` } : s} flat />;
       })()}
       <details className="zl-item zl-group">

@@ -11,6 +11,7 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { hasNativeBridge } from '../services/platform';
 import { setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
@@ -496,7 +497,7 @@ export function App() {
 const CHANNELS: { page: Route['page']; href: string; label: string; icon: string; hint?: string }[] = [
   { page: 'today', href: '#/today', label: '今日', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z' },
   { page: 'pick', href: '#/pick', label: '选日子', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
-  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: '起名、合婚、解梦和坐向择日', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM16 7l-2 7-6 3 2-7zM10 10l4 4' },
+  { page: 'tuisuan', href: '#/tuisuan', label: '推算', hint: CALENDAR_ONLY ? '起名、合婚和坐向择日' : '起名、合婚、解梦和坐向择日', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM16 7l-2 7-6 3 2-7zM10 10l4 4' },
   { page: 'pro', href: '#/pro', label: '日课单', hint: '家里自己也能出：几件事的日子排在一张单上；择日师也能给客户出单、打印', icon: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
   { page: 'dianji', href: '#/dianji', label: '典籍', hint: '择日古书的原文与白话讲解', icon: 'M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z' },
 ];
