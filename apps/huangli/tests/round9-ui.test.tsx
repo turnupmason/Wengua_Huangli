@@ -103,8 +103,9 @@ describe('U5：官网介绍页', () => {
     expect(move).not.toMatch(/不宜|老讲究/);
   });
   it('推算免费说明写出做七两天内随便改（k19-B7、D-0038 第 3 条）；讲出生年空亡（x12-RS2）', () => {
-    // D-0038 第 1、3 条：五样每天免费 1 次，其余每项 1 次、当天随便改
-    expect(page).toContain('解梦、小六壬、眼跳耳鸣占、古书论日、神诞与斋日，每天免费 1&nbsp;次');
+    // D-0038 第 1、3 条；第十一轮 D-0039：解梦改每天 3 个梦，宿曜也天天免费
+    expect(page).toContain('解梦每天免费 3&nbsp;个梦');
+    expect(page).toContain('小六壬、宿曜本命宿、眼跳耳鸣占、古书论日、神诞与斋日，每天免费 1&nbsp;次');
     expect(page).toContain('其余每项免费 1&nbsp;次，当天随便改；做七排期两天内随便改');
     expect(page).toContain('出生年的「空亡」日');
   });

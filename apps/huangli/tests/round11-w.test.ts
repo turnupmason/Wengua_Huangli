@@ -127,7 +127,7 @@ describe('更新记录', () => {
 describe('介绍页', () => {
   const page = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/\r/g, '');
   it('参考币种：时区优先、再看语言，和 App 同一结果；认不出留美元', () => {
-    const src = /\/\/ 默认币种照访客所在地[\s\S]*?\n(\(function \(\) \{[\s\S]*?\n\}\)\(\);)/.exec(page)![1];
+    const src = /function placeOf\(\) \{[\s\S]*?\n\}/.exec(page)![0] + /\/\/ 默认币种照访客所在地[\s\S]*?\n(\(function \(\) \{[\s\S]*?\n\}\)\(\);)/.exec(page)![1];
     const values = [...page.matchAll(/<option value="([A-Z]{2})">/g)].map((m) => m[1]);
     const run = (tz: string, languages: string[]) => {
       const currency = { value: '', querySelector: (s: string) => (values.includes(/"(.*)"/.exec(s)![1]) ? {} : null) };
@@ -166,6 +166,7 @@ describe('介绍页', () => {
   });
   it('链接都落得到：按月页、更新记录', () => {
     for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);
-    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(2);
+    // 顶栏外多了两处：常见问题「iPhone 版什么时候上架」和价格下面那句（第十一轮 r33-6）
+    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(4);
   });
 });

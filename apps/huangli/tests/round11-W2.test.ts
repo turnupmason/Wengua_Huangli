@@ -1,12 +1,16 @@
 /** 第十一轮 W 组：官网按月、按事、应季页上列的每一天，等级和「只有几点能用」都和 App 同一个函数一致；最好的一天就是选日子免费预告那一天。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { setImmediate as breathe } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { answerTeaser, oftenOf, teaserOf, yearCount } from '../server/almanac';
+import { gengxinPage } from '../server/gengxin';
 import { zeriPage } from '../server/zeri';
 import { MONTH_TOPICS, monthWindow } from '../server/zeriMonth';
 import { ZODIAC, type EventId } from '../src/domain/almanacShared';
 import { isOfficeDay, holidayOf } from '../src/domain/holidays';
 import { fxRegion } from '../src/domain/products';
+import { chongPartners, partnerLabel, type Jia } from '../src/services/jia';
 import { parseRoute } from '../src/ui/App';
 
 const TODAY = '2026-12-22', NOW = new Date(`${TODAY}T04:00:00Z`);
@@ -96,4 +100,39 @@ describe('官网列的日子和 App 一致', () => {
     for (const [w, id] of [['提车', 'qiyue'], ['面试', 'kaoshi'], ['乔迁', 'banjia']]) expect(new RegExp(`data-k="[^"]*${w}[^"]*"><a href="/huangli/zeri/${id}"`).test(h) || h.includes(`/huangli/zeri/${id}"><b class="nm">${w}`), w).toBe(true);
   });
   it('在美国用中文手机，价格不折人民币（r32-7）', () => expect(fxRegion(['zh-CN'], 'America/Los_Angeles')).toBeNull());
+});
+describe('合伙人另存成一套资料（r20-2）', () => {
+  // 虚构：我属蛇（1989），合伙人小林属猴（1992）
+  const me: Jia = { name: '我', single: true, birth: '1989-05-05' }, lin: Jia = { name: '合伙人小林', single: true, birth: '1992-05-05' }, home: Jia = { name: '爸妈家', birth: '1992-05-05' };
+  afterEach(() => localStorage.clear());
+  const names = (j: Jia, sets: Jia[], chong: string) => { localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets })); return chongPartners(j, `?${chong}`).map((p) => partnerLabel(p.name)); };
+  it('看自己这套，照合伙人提醒；切到合伙人那套，提醒的是「你」；别的套不提', () => {
+    expect(names(me, [me, lin], '申')).toEqual(['合伙人小林']);
+    expect(names(me, [me, lin], '巳')).toEqual([]);
+    expect(names(lin, [me, lin], '巳')).toEqual(['你']);
+    expect(names(me, [me, home], '申')).toEqual([]);
+  });
+});
+describe('介绍页（第十一轮）', () => {
+  const page = readFileSync(resolve('../../site/huangli/index.html'), 'utf8');
+  it('深浅色能切回；领证、提车、年后开工各进各的页；对比表不拿没来源的说法说别家', () => {
+    expect(page).toMatch(/<button[^>]*id="theme"/);
+    expect(page).toContain("'wengua.web.theme'");
+    expect(page).toMatch(/data-e="lingzheng"[^>]*href="\/huangli\/app\/#\/pick\?e=jiaqu&amp;lz=1"|href="\/huangli\/app\/#\/pick\?e=jiaqu&amp;lz=1"[^>]*data-e="lingzheng"/);
+    for (const id of ['tiche', 'kaigong', 'jizao', 'lingzheng']) expect(page, id).toContain(`/huangli/zeri/${id}"`);
+    expect(page).not.toMatch(/常见黄历软件|开屏/);
+  });
+  it('页面上链到的更新记录、媒体素材、分享落地、按事页，上线后都交给程序出页，不会落到今日页（r33-8）', () => {
+    const first = readFileSync(resolve('wrangler.jsonc'), 'utf8').match(/"run_worker_first": \[([^\]]*)\]/)![1];
+    for (const p of ['/gengxin', '/s/*', '/zeri', '/zeri/*']) expect(first, p).toContain(`"${p}"`);
+    expect(page).toContain('/huangli/app/gengxin#media');
+    expect(gengxinPage(false)).toContain('id="media"');
+  });
+  it('面试、签约只看工作日', () => expect(page).toMatch(/WORK = \{ kaoshi: 1, qiyue: 1/));
+  it('产品名的「•」和 App 一样大：同一个小字体，网页、按事页都用（r31-6）', () => {
+    const dot = /\/huangli\/app\/intro\/(dot-[a-f0-9]+\.woff2)/;
+    const file = dot.exec(page)![1];
+    expect(dot.exec(html('banjia'))![1]).toBe(file);
+    expect(readFileSync(resolve('../../site/huangli', file)).length).toBeLessThan(2000);
+  });
 });
