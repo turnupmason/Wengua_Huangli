@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { dreamIndex, suggestCandidates } from '../server/knowledge';
-import { dreamSummary, matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { matchDream, matchZhougong, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { searchEvents } from '../src/domain/eventSearch';
 import { searchNotes } from '../src/domain/dianji';
 
@@ -27,7 +28,7 @@ describe('K5 解梦整词匹配', () => {
     const q = '梦见坐飞机去新加坡，飞机上掉了牙，还看到一条蛇在水里游';
     expect(zg(q).filter((j) => /坡/.test(j))).toEqual([]);
     expect(matchDream(await dreamIndex(files, {}), q).map((d) => d.name)).not.toContain('坡');
-    expect(dreamSummary(matchZhougong(zgAll, q), [], q)).not.toContain('坡');
+    expect(oldSay(q).say).not.toContain('坡');
     // 真山照对：梦见爬山仍对「山」
     expect(zg('梦见爬山').some((j) => j.includes('山'))).toBe(true);
   });
@@ -53,7 +54,7 @@ describe('K5 解梦整词匹配', () => {
   });
   it('x10：「天花板漏水」不配喝水、水蛭；「水」也不再配水蛭', () => {
     expect(zg('梦见天花板漏水')).toEqual([]);
-    expect(dreamSummary(matchZhougong(zgAll, '梦见天花板漏水'), ['水'], '梦见天花板漏水')).toMatch(/^《周公解梦》里没有直接对上的句子/);
+    expect(oldSay('梦见天花板漏水').say).toBe('老书里没有说到这个情形。');
     expect(zg('梦见在水里游')).not.toContain('水蛭主女人失财');
     expect(zg('梦见水蛭')).toContain('水蛭主女人失财');
   });
@@ -64,11 +65,6 @@ describe('K5 解梦整词匹配', () => {
     expect(ju.some((j) => /齿/.test(j))).toBe(true);
     expect(ju.some((j) => /火/.test(j))).toBe(true);
     expect(ju.some((j) => /雨/.test(j))).toBe(true);
-    const s = dreamSummary(z, [], q);
-    expect(s).not.toContain('只对上梦里的「牙」，'); // 不再说只对上牙
-    // 只对上一部分时，列出的是全部对上的景象
-    const q2 = '梦见下大雨，我掉了一颗牙，还看见一面墙';
-    expect(dreamSummary(matchZhougong(zgAll, q2), [], q2)).toContain('只对上梦里的「大雨」「牙」');
     // 单说电脑起火：照旧对上火的句子
     expect(zg('梦见电脑起火').some((j) => /火/.test(j))).toBe(true);
   });

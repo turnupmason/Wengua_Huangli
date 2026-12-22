@@ -178,9 +178,6 @@ export const mlClean = (d: MenglinData): MenglinData => ({
 });
 /** 原文里用于页面的那几段（解、占、注），按书上的次序。 */
 export const mlYuan = (e: Pick<MenglinEntry, 'y'>) => e.y.map(([, s]) => s).join('');
-/** 页面标签：书上有等语就用书上的（大吉、半吉……），没有就用归并的吉凶。 */
-export const mlTag = (e: MenglinEntry) => (e.g || (e.jx === '看情形' ? '看情形' : e.jx));
-export const mlTone = (jx: MlJx): 'ji' | 'xiong' | 'ping' => (jx === '吉' ? 'ji' : jx === '凶' ? 'xiong' : 'ping');
 
 /** 做梦那天的时令与日干支（由页面用历法算好传进来）。季按节气：立春起春、立夏起夏…… */
 export interface DreamDay { season: '春' | '夏' | '秋' | '冬'; term: string; gan: string; zhi: string }

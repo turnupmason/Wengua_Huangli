@@ -114,6 +114,25 @@ export interface DianjiSearch {
 }
 export interface DianjiFile { path: string; text: string }
 
+/** 收了原书字句的几部（第十轮 p26-1）：其余只有白话讲解和原书要义。值是说给读者的一句，写明在哪里看。 */
+export const ORIGINAL_BOOKS: Record<string, string> = {
+  B102: '三十四卷逐卷录了原文（繁体），点目录里的各卷就能看。',
+  B097: '梦句原文逐句列在「全部表格」里。',
+  B101: '卷一的梦句原文列在「原书要义」里。',
+  B068: '全篇四十四句原文在「原书要义」里。',
+};
+
+/** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
+const BOOK_NAMES: [RegExp, string][] = [
+  [/玉匣/, 'B018'], [/协纪/, 'B007'], [/诹吉/, 'B066'], [/鳌头/, 'B013'], [/臞仙|肘后/, 'B079'], [/董公/, 'B015'],
+  [/历学会通|^《?选择》?$/, 'B085'], [/宗镜/, 'B089'], [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
+  [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
+];
+export const bookHref = (name: string): string | null => {
+  const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
+  return id ? `#/dianji/book?b=${id}` : null;
+};
+
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
 export const SEARCH_HINTS: Record<string, string[]> = {
   开业: ['开市', '开张'],
