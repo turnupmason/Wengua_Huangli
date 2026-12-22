@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+/** 第十一轮 T 组：一件事定几天、改「我家」后哪天等级变了、倒数事在前（D-0039）。生日、称呼虚构。 */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { answerOften } from '../server/almanac';
+import { leftSay } from '../src/domain/countdown';
+import { loadStore, putJia } from '../src/services/jia';
+import { addPicked, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
+import { keepFromUrl } from '../src/ui/AddToCalendar';
+import { PickChanges, PickThis } from '../src/ui/PickedDays';
+
+const TODAY = '2026-12-22';
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T10:00:00`) });
+  // 真接口的判定，只把网络换成直接调用
+  vi.stubGlobal('fetch', vi.fn(async (_u: string, init: RequestInit) => { const r = answerOften(JSON.parse(String(init.body))); return new Response(JSON.stringify(r.body), { status: r.status }); }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+const info = () => JSON.parse(localStorage.getItem('huangli.picked.info.v1') ?? '{}') as Record<string, { t?: string; n?: string }>;
+
+describe('一件事定几天', () => {
+  it('旧存档（一件一天的字符串）照读；加、去一天', () => {
+    localStorage.setItem('huangli.picked.v1', '{"kaoshi":"2026-12-26","坏":"x","banjia":123}');
+    expect(readPicked()).toEqual({ kaoshi: ['2026-12-26'] });
+    addPicked('kaoshi', '2026-12-25');
+    expect(comingDates(TODAY).map((x) => `${x.name}${x.date}`)).toEqual(['考试2026-12-25', '考试2026-12-26']);
+    comingDates(TODAY)[0].drop();
+    expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ kaoshi: '2026-12-26' });
+    dropPicked('kaoshi', '2026-12-26');
+    expect(readPicked()).toEqual({});
+  });
+  it('已定过的给两个按钮；页面上叫领证，倒数也叫领证', () => {
+    setPicked('jiaqu', '2027-02-14');
+    render(<PickThis event="jiaqu" date="2027-02-20" label="领证" />);
+    fireEvent.click(screen.getByText('再加一天'));
+    expect(readPicked().jiaqu).toEqual(['2027-02-14', '2027-02-20']);
+    expect(comingDates(TODAY).map((x) => x.name)).toEqual(['婚礼', '领证']);
+    expect(screen.getByText('取消定日')).toBeTruthy();
+  });
+  it('加到日历叫领证，今日页也叫领证（r14-6）', () => {
+    keepFromUrl('https://x/#/pick?e=jiaqu&m=2027-02&d=2027-02-14', '领证');
+    expect(comingDates(TODAY)[0].name).toBe('领证');
+  });
+  it('倒数事在前，不出「离婚」', () => {
+    expect([leftSay('婚礼', 153), leftSay('领证', 1), leftSay('头七', 0, true)]).toEqual(['婚礼还有 153 天', '明天领证', '今天是头七']);
+  });
+});
+
+describe('定了日子再改「我家」', () => {
+  it('记下定的时候的等级；填了冲的生肖就说从什么变成什么、为什么；点知道了不再提', async () => {
+    const d = '2027-01-23'; // 不填资料上吉；属鼠的人搬家降成平
+    setPicked('banjia', d);
+    await waitFor(() => expect(info()[`banjia|${d}`]?.t).toMatch(/吉/));
+    expect(await pickChanges()).toEqual([]);
+    localStorage.setItem('huangli.jia.v2', JSON.stringify(putJia(loadStore(), { single: true, birth: '1996-05-05', noHouse: true })));
+    const [c] = await pickChanges();
+    expect(c.say).toBe('搬家 1月23日：按家里人重算，从上吉变成平。');
+    expect(c.worse).toBe(true);
+    expect(c.why).toBe('避开和家里人不合的时辰以后，白天没有能用的了');
+    expect(await whyOf('banjia', d)).toBe('白天没有能用的时辰');
+    render(<PickChanges />);
+    await waitFor(() => expect(screen.getByText('换一天').getAttribute('href')).toBe(`#/pick?e=banjia&m=${d.slice(0, 7)}`));
+    keepChange(c);
+    await waitFor(() => expect(screen.queryByText('换一天')).toBeNull());
+    expect(await pickChanges()).toEqual([]);
+  });
+});

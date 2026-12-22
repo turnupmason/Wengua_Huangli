@@ -417,6 +417,12 @@ function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: s
   }
   return { days };
 }
+/** 某件事某一天为什么是这个等级（免费，D-0039）：只在要说原因时取。 */
+export const fetchWhy = (date: string, { e, couple, zhu }: OftenItem) => {
+  const zone = tzName(date);
+  const body = { d: date, why: true, ...(zone ? { tzn: zone } : {}), items: [{ e, ...(couple ? { couple } : {}), ...(zhuWire(zhu) ? { zhu: zhuWire(zhu) } : {}) }] };
+  return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]?.j));
+};
 export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
   const x = peekDay(date);
   if (!x) return null;
