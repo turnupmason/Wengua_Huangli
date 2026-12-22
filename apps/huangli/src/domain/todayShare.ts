@@ -1,7 +1,7 @@
 /** 今日页特有的时辰、提醒与分享。仅在打开今日或生成分享图时加载。 */
 import { showLabel, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
-import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff } from './plain';
+import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, leafSummary, yiTop, exampleOf, festLead, festNoTravelDup, smallOff, jiLead } from './plain';
 import { sayLite } from './say';
 import { hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD } from './hourSay';
 import { zhengOf } from './leafExplain';
@@ -195,7 +195,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     jiMore: jiEv.length > 4,
     // 第六轮 E-03：「月破（破日）」不再套括号
     // 2026-12-17：诸事不宜而没有别的名目（七夕那种）原来空着，忌栏只剩一两件事，像是大事都能办
-    jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '')).join('、')}` : leaf.ji.includes('诸事不宜') ? '诸事不宜' : '',
+    jiNote: marks.length ? `逢${marks.map((x) => x.replace(/（.*?）$/, '').replace('月破', '破日')).join('、')}` : leaf.ji.includes('诸事不宜') ? jiLead(leaf.tiers) /* 第十轮 p31-7：和页面忌栏同一句 */ : '',
     jiesu: more.jiesu?.replace(/[。；，\s]+$/, '').replace(/^[^：。]{1,4}：/, '') ?? '', // 日期一行已写节日名，不再「节俗：冬至：」
     jieTime: more.jiaojie?.split('：')[0] ?? '',
     hours: todayHoursShare(hours, more.noFar, isToday ? more.clock?.h : undefined), // 第九轮回归（x17-B1、x6-R1）：和首屏同一句（已过的不先写、交节后能用的写出）

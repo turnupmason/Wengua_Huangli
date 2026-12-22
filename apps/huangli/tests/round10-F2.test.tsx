@@ -5,6 +5,7 @@ import { basisOf, leafOf, calCells } from '../server/almanac';
 import { TIERS, tierOf } from '../src/domain/almanacShared';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
+import { notThisYear } from '../src/ui/PickView';
 import { nearBest } from '../src/ui/MyDays';
 import { caiFang, searchEvents } from '../src/domain/eventSearch';
 import { taishenDayHit } from '../src/domain/taishen';
@@ -137,5 +138,14 @@ describe('接 F5 的四处', () => {
     const s = readFileSync('src/ui/PickView.tsx', 'utf8');
     expect(s).not.toContain('再看一遍，要开通会员');
     expect(s).toContain('把后面几天也排好 ›');
+  });
+});
+
+describe('看的是明年的月份（p11-10）', () => {
+  it('太岁、年克写那一年，不写今年；同一年照旧', () => {
+    expect(notThisYear('今年太岁冲新娘（属牛）的生肖，整年多留意就好', 2027)).toBe('2027年太岁冲新娘（属牛）的生肖，整年多留意就好');
+    expect(notThisYear('房子坐的那一方（大门背后）今年「五黄」到了这里', 2027)).toContain('2027年「五黄」');
+    expect(notThisYear('今年剩下的日子', 2027)).toBe('今年剩下的日子');
+    expect(notThisYear('今年太岁冲新娘', 0)).toBe('今年太岁冲新娘');
   });
 });

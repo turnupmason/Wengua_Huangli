@@ -167,6 +167,8 @@ export const holText = (d: string, h: Holiday, tw: boolean) => {
 };
 /** 整年降级的项目（与 server/almanac.ts 的 YEAR_DOWN 同）：婚凶年、太岁冲新人；房子朝向逢年克山家、阴府太岁。 */
 const YEAR_DOWN = (w: string) => /^今年（.年）/.test(w) || /^房子坐向（\S+山）今年逢(年克|阴府)/.test(w);
+const yearOfGz = (d: string) => Number(d.slice(0, 4)) - (d.slice(5, 7) === '01' ? 1 : 0);
+export const notThisYear = (t: string, y: number) => (y ? t.replace(/今年(?=太岁|逢|被|「|是(?:新娘|新郎)[^。；]{0,8}婚凶年)/g, `${y}年`) : t);
 /** 太岁冲生肖的提醒（整年都在）。 */
 export const TAISUI = (w: string) => /^太岁\S冲本命/.test(w);
 /** 第九轮二遍回归 k14-RT3：页顶已单独说「今年太岁冲某某的生肖，整年多留意就好」的，「先看这几句」里同一个人的「今年（×年）太岁冲…留意即可」不再说一遍。 */
@@ -861,7 +863,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const kidPa = KID_EVENTS.has(event) && !jia.single ? jiaNames(jia).map((n, i) => [n, i ? '孩子妈妈' : '孩子爸爸'] as const).filter(([n]) => n.length >= 2 && n !== kidName && !n.startsWith('孩子')) : [];
   const kidCut = (t: string) => kidPa.reduce((x, [n, r]) => x.split(n).join(r), t);
   const pageWho: WhoWords | undefined = COUPLE_EVENTS.has(event) ? coupleWho : event === 'all' ? undefined : kidPa.length ? { 男: '孩子爸爸', 女: '孩子妈妈' } : (([a, b]) => ({ 男: a, 女: b }))(jiaNames(jia));
-  setPageCut(yearDown.length || kidPa.length ? (t) => kidCut(yearDown.length ? yearCut(t) : t) : null); // 当天详情、最吉卡、时辰里也只说短称呼（页顶横幅讲一次）
+  // 第十轮 p11-10：看的是明年的月份，太岁、年克这些说的是那一年，不写「今年」（干支年从立春起，一月还算上一年）
+  const farYear = yearOfGz(month) !== yearOfGz(todayStr) ? yearOfGz(month) : 0;
+  setPageCut(yearDown.length || kidPa.length || farYear ? (t) => notThisYear(kidCut(yearDown.length ? yearCut(t) : t), farYear) : null); // 当天详情、最吉卡、时辰里也只说短称呼（页顶横幅讲一次）
   setPageWho(pageWho);
   useEffect(() => () => (setPageCut(null), setPageWho(undefined)), []);
   // 两条朝向规则在节气前后交替时，整月都降等，原因要按实际生效日期分开写。
