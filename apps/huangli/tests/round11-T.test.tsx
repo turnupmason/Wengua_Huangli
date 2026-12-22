@@ -30,12 +30,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe('免费次数（D-0038 第 1、3 条）', () => {
-  it('五样每天 1 次；其余 1 次：当天随便重算、第二天锁，改了不续命；做七两天', () => {
+  it('六样每天免费（D-0039：解梦 3 个、宿曜改每天）；其余 1 次：当天随便重算、第二天锁，改了不续命；做七两天', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'xiaoliuren', 'zhanyan']);
+    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'suyao', 'xiaoliuren', 'zhanyan']);
     now('2026-12-01');
     for (const id of TRIAL_TOOLS) markToolTried(id, 'a');
-    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(DAILY_TOOLS.has(id) && !['riqi', 'shendan'].includes(id)); // 第十轮复测 p02-N3
+    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(id === 'xiaoliuren'); // 第十轮复测 p02-N3
     now('2026-12-02');
     markToolTried('zuoqi', 'b');
     for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(!DAILY_TOOLS.has(id) && id !== 'zuoqi');
@@ -51,22 +51,22 @@ describe('免费次数（D-0038 第 1、3 条）', () => {
 
 describe('推算首页（p22-8）', () => {
   const home = (hash = '#/tuisuan') => render(<DianjiView hash={hash} entitlement="member" onRetryEntitlement={() => {}} />).container;
-  it('刚用过：最近 4 项（第十轮复测 p05-N4、p08-N7），和「常用」不重复；没有就不显示', () => {
+  it('刚用过：最近 4 项（第十轮复测 p05-N4、p08-N7），收成一行，下面各项位置不变（第十一轮 r22-10）；没有就不显示', () => {
     expect(home().textContent).not.toContain('刚用过');
     cleanup();
     for (const id of ['benming', 'hehun', 'anzao', 'suyao', 'wenchang']) noteRecent(id);
     expect(recentTools()[0]).toBe('wenchang');
     const c = home();
-    const box = [...c.querySelectorAll('.dj-tools')].find((x) => x.textContent!.includes('刚用过'))!;
+    const box = c.querySelector('.dj-recent')!;
     expect([...box.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/tuisuan/wenchang', '#/tuisuan/suyao', '#/tuisuan/anzao', '#/tuisuan/hehun']);
   });
-  it('房子五项收在一张「房子怎么摆」里，直达链接还在；每一项首页都找得到', () => {
+  it('房子五项收在一张「开门、安灶、动工方位」里，直达链接还在；每一项首页都找得到', () => {
     const c = home();
     expect(c.querySelectorAll('.dj-tools-fold a')).toHaveLength(5);
     for (const t of TOOLS) expect(c.querySelector(`a[href="#/tuisuan/${t.id}"]`), t.id).toBeTruthy();
   });
   it('认不得的工具地址落到推算首页（首版藏起的三项也走这条）', () => {
-    expect(home('#/tuisuan/meiyou').textContent).toContain('房子怎么摆');
+    expect(home('#/tuisuan/meiyou').textContent).toContain('开门、安灶、动工方位');
   });
 });
 
@@ -82,7 +82,7 @@ describe('上架首版不含三项（D-0038 第 12 条）', () => {
     expect(v.TOOL_TOP).toHaveLength(4);
     for (const id of f.HIDDEN_TOOLS) {
       const { container: c } = render(<v.default hash={`#/tuisuan/${id}`} entitlement="free" onRetryEntitlement={() => {}} />);
-      expect(c.textContent).toContain('房子怎么摆');
+      expect(c.textContent).toContain('开门、安灶、动工方位');
       expect(c.textContent).not.toMatch(/解梦|小六壬|眼跳/);
       cleanup();
     }

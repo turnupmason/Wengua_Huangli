@@ -31,12 +31,18 @@ describe('一件事定几天', () => {
     expect(readPicked()).toEqual({});
   });
   it('已定过的给两个按钮；页面上叫领证，倒数也叫领证', () => {
+    // 婚礼和领证是两件事：先定了婚礼，领证仍是「就定这天」，换领证的日子不动婚礼（D-0040 第二节第 3 条，接下一件）
     setPicked('jiaqu', '2027-02-14');
-    render(<PickThis event="jiaqu" date="2027-02-20" label="领证" />);
-    fireEvent.click(screen.getByText('再加一天'));
+    const r = render(<PickThis event="jiaqu" date="2027-02-20" label="领证" />);
+    fireEvent.click(screen.getByText('就定这天'));
     expect(readPicked().jiaqu).toEqual(['2027-02-14', '2027-02-20']);
     expect(comingDates(TODAY).map((x) => x.name)).toEqual(['婚礼', '领证']);
     expect(screen.getByText('取消定日')).toBeTruthy();
+    r.unmount();
+    render(<PickThis event="jiaqu" date="2027-02-22" label="领证" />);
+    expect(screen.getByText('再加一天')).toBeTruthy();
+    fireEvent.click(screen.getByText('换成这天'));
+    expect(comingDates(TODAY).map((x) => [x.name, x.date])).toEqual([['婚礼', '2027-02-14'], ['领证', '2027-02-22']]);
   });
   it('加到日历叫领证，今日页也叫领证（r14-6）', () => {
     keepFromUrl('https://x/#/pick?e=jiaqu&m=2027-02&d=2027-02-14', '领证');

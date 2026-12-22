@@ -1,0 +1,69 @@
+/* 今天对你（D-0040）：首屏一块含标题最高 104px（标准、大字号），四件两行两列；往前看的、30 天的放宜忌下面 */
+.app .leaf-foryou { margin: 0; padding: 4px 0; font-family: var(--sn); color: var(--mo); text-align: left; }
+.app .leaf-foryou > .fm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 1.4rem; }
+.app .leaf-foryou > .fm-head > b { font: 600 var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
+.app .leaf-foryou > .fm-head > button { position: relative; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -4px; }
+.app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.app .fm-four > * { display: block; min-width: 0; height: 2.3rem; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.35 var(--sn); text-align: left; cursor: pointer; }
+.app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
+.app .fm-four > * > span:first-child { color: var(--mo); font-weight: 600; }
+.app .is-one .fm-four { grid-template-columns: minmax(0, 1fr); }
+.app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
+.app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
+.app .fm-w[data-w='顺'] { color: var(--ji); }
+.app .fm-w[data-w='缓一缓'] { color: var(--jin); }
+.app .fm-why { margin: 6px 0 2px; padding: 10px 12px; border-radius: 10px; background: var(--zhu-soft); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
+.app .fm-why p { margin: 0; }
+.app .fm-why p + p { margin-top: 4px; color: var(--mo-2); }
+.app .fm-why > :is(a, .fm-go) { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: none; color: var(--ji); font: inherit; }
+.app .fm-why > div + div { margin-top: 8px; }
+/* 没填生日：灰的样子 */
+.app .is-sample .fm-four { opacity: .55; filter: grayscale(1); }
+.app .is-sample .fm-four > * { cursor: default; }
+.app .is-sample > .fm-head { flex-wrap: wrap; height: auto; min-height: 1.4rem; }
+.app .is-sample > .fm-head > b { white-space: nowrap; }
+.app .is-sample > .fm-head small { margin-left: 6px; padding: 0 5px; border: 1px solid var(--rule-2); border-radius: 4px; font: var(--fs-xs)/1.3 var(--sn); color: var(--mo-2); }
+.app .fm-ask { display: grid; gap: 10px; margin-top: 8px; }
+.app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
+.app .fm-side > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
+.app .fm-ask > button { min-height: 44px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
+.app .fm-ask > button:disabled { opacity: .45; }
+.app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
+/* 往前看 */
+.app .fm-ahead { padding: 6px 0; font: var(--fs-md)/1.55 var(--sn); color: var(--mo); text-align: left; }
+.app .fm-ahead > :is(p, button) { display: flex; gap: 10px; width: 100%; margin: 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.app .fm-ahead > p { cursor: auto; }
+.app .fm-ahead > :is(p, button) > b { flex: none; min-width: 4em; font-weight: 600; }
+.app .fm-ahead > :is(p, button) > span { flex: 1 1 auto; min-width: 0; }
+.app .fm-ahead > .fm-more { min-height: 44px; align-items: center; color: var(--ji); font-weight: 600; }
+.app .fm-30 { margin: 4px 0 8px; }
+.app .fm-30 > p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.app .fm-30 > p > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
+.app .fm-30 > p > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
+.app .fm-30 table { width: 100%; max-width: 560px; border-collapse: collapse; font: var(--fs-sm)/1.3 var(--sn); color: var(--mo); }
+.app .fm-30 caption { padding: 0 0 6px; text-align: left; color: var(--mo-2); }
+.app .fm-30 :is(th, td) { padding: 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: center; }
+.app .fm-30 thead th { padding: 6px 0; border-top: 0; color: var(--mo-2); }
+.app .fm-30 tbody th button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
+.app .fm-30 td .fm-w { margin: 0; }
+.app .fm-30 td .fm-why { margin: 0 0 8px; text-align: left; }
+.app .fm-30 td .fm-w[data-w='顺'] { display: inline-block; min-width: 2.2em; border-radius: 6px; background: var(--ji-bg); }
+.app .fm-30 td .fm-w[data-w='照常'] { font-weight: 400; }
+/* 「大」：半句最多 11 个字，用 14px 正好一行；整块仍是 104 */
+@media (max-width: 999px) {
+  html[data-fs='1'] .app .leaf-foryou:not(.is-sample) > .fm-head { height: 22px; }
+  html[data-fs='1'] .app .fm-four > * { height: 37px; line-height: 1.25; }
+  html[data-fs='1'] .app .fm-four > * > span + span { font-size: .77rem; }
+}
+/* 电脑上不赶高度，松开排 */
+@media (min-width: 1000px) {
+  .app .leaf-foryou { padding: 10px 0; }
+  .app .leaf-foryou > .fm-head { height: 1.9rem; align-items: start; }
+  .app .fm-four > * { height: auto; padding: 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
+}
+/* 特大、超大：半句收进点开那层，四件仍两行 */
+html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { height: auto; min-height: 44px; padding-block: 4px; }
+html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { display: none; }
+html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }

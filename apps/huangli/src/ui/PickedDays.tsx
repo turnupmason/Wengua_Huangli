@@ -1,31 +1,42 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
-import { useEffect, useState } from 'react';
-import { EVENT_LIST, showLabel, type EventId } from '../domain/almanacShared';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
-import { leftSay } from '../domain/countdown';
-import { addPicked, daysTo, dropPicked, keepChange, setPicked, useComing, usePickChanges, usePicked } from '../services/picked';
+import { dayName } from '../domain/countdown';
+import { lineOf, useLine } from '../services/homeLine';
+import { addPicked, comingDates, daysTo, dropPicked, keepChange, usePickChanges, usePicked } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
 import { tidy } from './tidy';
+
+// 接下一件带历法库，定了日子、点开那一行才加载
+const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
+const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
 const MORE: Partial<Record<EventId, string>> = { chuxing: '回程那天也能定：翻到那天，点「再加一天」。', kaoshi: '考两天的，翻到另一天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加一天」。' };
 /** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后最显眼的是「到时提醒我」，取消是小字。 */
 export function PickThis({ event, date, label }: { event: EventId; date: string; label: string }) {
-  const at = usePicked()[event] ?? [];
+  usePicked();
+  // 领证和婚礼是同一个事项、两件事：只和同名的比，换领证的日子不动婚礼
+  const full = showLabel(EVENT_LIST.find((e) => e.id === event)!.label);
+  const called = label !== full ? label : dayName(event, full);
+  const at = comingDates('').filter((x) => x.event === event && (event !== 'jiaqu' || x.name === called)).map((x) => x.date);
   const [say, setSay] = useState('');
   useEffect(() => setSay(''), [event, date]);
   const on = at.includes(date);
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
-  const name = label !== showLabel(EVENT_LIST.find((e) => e.id === event)!.label) ? label : undefined;
+  const name = label !== full ? label : undefined;
+  const swap = () => { at.forEach((d) => dropPicked(event, d)); return addPicked(event, date, name); };
   const done = (ok: boolean, msg: string) => setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
   const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
   return (
     <section className="pick-this" aria-label="定下这一天">
       {on ? <a className="pick-main" href="#/tixing">{hasNativeBridge() ? '到时提醒我' : '到时提醒我，或加到手机日历'}<span aria-hidden="true"> ›</span></a>
-        : at.length ? <>{btn('换成这天', () => setPicked(event, date, name), '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
-          : <button type="button" className="pick-main" onClick={() => done(setPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
+        : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn('再加一天', () => addPicked(event, date, name), '加好了，「今日」页两天都会倒数。')}</>
+          : <button type="button" className="pick-main" onClick={() => done(addPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : `${label}已定这天，「今日」页会倒数。`) : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}
         {on && <button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button>}</p>
+      {on && <Suspense fallback={null}><NextThing name={called} date={date} today={nowClock().day} /></Suspense>}
     </section>
   );
 }
@@ -41,16 +52,20 @@ export function PickChanges({ event }: { event?: EventId }) {
   ))}</div> : null;
 }
 
+/** 今日页倒数，只占一行（T-首页版面.md 第 3 块）：定好的、家里的、应景的、办完问一句，都由 services/homeLine.ts 给。 */
 export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
-  const days = useComing(today).slice(0, 3);
+  const xs = useLine(today);
+  const l = lineOf(xs, today);
+  const [open, setOpen] = useState(false);
+  // 只有一件、还早、没有别的话要说的，点了直接去那天
+  const plain = l && !l.more && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7;
+  const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   return (
     <>
-      {days.length > 0 && <p className="today-next today-picked">
-        {days.map(({ key, name, date: d, sang, event, hash }) => {
-          const n = daysTo(d, today);
-          return <button key={key} type="button" className={sang ? 'is-sang' : undefined} onClick={() => (event ? onPick(event, d) : void (location.hash = hash))}><b>{tidy(leftSay(name, n, sang))}</b> <small>{tidy(n < 365 ? dateLabel(d).replace(/^\d{4}年/, '') : dateLabel(d))}<span aria-hidden="true"> ›</span></small></button>;
-        })}
+      {l && <p className="today-next today-picked">
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy([l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date)), l.more > 0 && `另有 ${l.more} 件`].filter(Boolean).join('，'))}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
+      {open && <Suspense fallback={null}><LineMore items={xs} today={today} /></Suspense>}
       <PickChanges />
     </>
   );

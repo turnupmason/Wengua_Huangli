@@ -53,7 +53,7 @@
 
 /* 已登录 */
 .acct-who { display: flex; align-items: center; gap: 12px; padding: 6px 0 14px; }
-.acct-avatar { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--mo); color: var(--xuan); font: 600 var(--fs-2xl) var(--hd); }
+.acct-avatar { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-2xl) var(--hd); }
 .acct-name { font: 600 var(--fs-lg) var(--hd); }
 .acct-status { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--leaf); }
 .acct-status.is-member { border-color: color-mix(in srgb, var(--ji) 45%, transparent); background: var(--ji-bg); }
@@ -112,6 +112,13 @@
 /* 第十轮 F5：能先试的第一行大字；会员有什么、付款细则挪到登录按钮下面 */
 .acct-trial { margin: 0 !important; font: 700 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
 .acct-me .acct-trial { margin-top: 16px !important; }
+/* 第十一轮 r28-4：试用怎么收钱，三句 */
+.acct-steps { margin-top: 12px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.acct-steps ol { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.4em; }
+.acct-steps p { margin: 6px 0 0; }
+.acct-steps .add-cal { margin-top: 8px; }
+.app .acct-steps .add-cal > button { background: none; border-color: var(--rule-2); color: var(--mo); }
+.acct-plan-go { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-sm)/1.5 var(--sn); }
 .acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }

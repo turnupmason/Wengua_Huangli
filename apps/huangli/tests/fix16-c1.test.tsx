@@ -34,11 +34,11 @@ describe('C1-24、C1-23：安床按婚期往前挑', () => {
     expect(p).toContain('const wedGuess =');
     expect(p).toContain("婚期还没定，先按${toWed.label}往前、离它最近的好日子排起");
     // 第八轮 F25 C（D-0035）：纳采在婚期没定时也按嫁娶眼下最近的好日子往前排
-    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : c.type === \'marriage\' && it.id === \'nacai\' ? wedGuess : undefined;');
+    expect(p).toContain('const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === \'marriage\' && it.id === \'anchuang\' ? cap ?? wedGuess : preWed ? wedGuess : undefined;'); // 第十一轮 r11-8：纳采、订婚同一做法（preWed）
   });
   it('C1-05：婚期定了，安床看到婚期那个月为止', () => {
     const p = src('ui/ProView.tsx');
-    expect(p).toContain("安床按婚期往前挑，这一项改看婚期前的");
+    expect(p).toContain("按它往前挑，这一项改看它之前的 ${months.length} 个月" /* 第十一轮 r11-8：安床、纳采、订婚共用一句 */);
     const c: Commission = { ...newCommission('marriage', '2027-03'), months: 2, choices: { nacai: { date: '2027-03-08' }, jiaqu: { date: '2027-08-11' } } };
     expect(candCap(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-08-11');
   });

@@ -175,6 +175,7 @@
           sub.textContent = names && Object.prototype.hasOwnProperty.call(names, cell.sub) ? names[cell.sub] : cell.sub;
           if (cell.subKind) sub.className = 'boot-special';
           b.setAttribute('aria-label', b.getAttribute('aria-label') + ' ' + sub.textContent);
+          if (cell.subKind === 'month') { b.setAttribute('aria-label', b.getAttribute('aria-label') + '初一'); sub.textContent = '初一'; } // 和正式月历一样写初一（r05-3）
           b.appendChild(sub);
         }
         b.disabled = date < field.min || date > field.max;

@@ -4,11 +4,12 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
-import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
 import { normTime, useJia, type Jia } from '../../services/jia';
 import { shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
+import { joinLabel } from '../../domain/products';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -21,6 +22,15 @@ export function nowParts() {
   }
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
+/** 手机上现在几号几点，不跟「办事地」走（第十一轮 r12-3：只给婚礼换成北京时间，小六壬的「现在」也跟着变成北京夜里，占出另一课）。 */
+export function phoneNow() {
+  const d = new Date();
+  return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+}
+/** 「手机时间（芝加哥）」；没有中文名的时区只说手机时间。 */
+export const phoneZone = () => { const c = cityName(Intl.DateTimeFormat().resolvedOptions().timeZone); return c === '当地' ? '手机时间' : `手机时间（${c}）`; };
+/** 朋友从分享链接打开的（#/tuisuan/xiaoliuren?from=1&d=…）：先给看朋友的结果，不扣次数（第十一轮 r38-2）。不是就给 null。 */
+export const friendLink = () => { const p = new URLSearchParams(location.hash.split('?')[1] ?? ''); return p.get('from') === '1' ? p : null; };
 /** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */
 export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家」同一个认法
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
@@ -118,7 +128,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? (
-          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>开通会员继续{runLabel}</button></p>
+          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
             <button type="submit" disabled={busy}>{busy ? '正在准备…' : runLabel}</button>
@@ -297,7 +307,7 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
     <Bad at={at}>
       <div className="dj-face pro-wide">
         <b>房子大门朝向{optional && '（选填）'}</b>
-        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边。`}</Hint>
+        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
         {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
         {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}

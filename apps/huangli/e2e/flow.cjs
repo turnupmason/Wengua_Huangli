@@ -61,7 +61,7 @@ async function freeFlow(page, name) {
   // 开通卡收在「会员多看什么」折叠里，点开才看到按钮
   await page.click('details:has(.alm-lock) > summary');
   const lock = page.locator('.alm-lock');
-  assert((await lock.count()) === 1 && /每天为什么好/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「开通会员」按钮`);
+  assert((await lock.count()) === 1 && /每天为什么好/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '免费试 7 天' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「免费试 7 天」按钮`);
   await page.waitForSelector('.alm-cell', { timeout: 15000 });
   // 第十轮复测 p02-N2：手机上本月过去的整周先收起，点「看月初」展开
   const early = page.getByRole('button', { name: /看月初/ });

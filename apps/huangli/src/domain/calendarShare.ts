@@ -123,6 +123,8 @@ export const sayYear = (t: string, date: string) => t
   .replace(/今年/g, `${shareYear(date)}年`);
 /** 婚凶年、太岁冲新人（只提醒、不改等级）发给两家父母的说法（第十轮 p11-N1、p38-N2）：照实说有这一条，不印「男厄、女产」。分享图、分享文字、落地页、合婚图同一句。 */
 export { yearSlow };
+/** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
+export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };

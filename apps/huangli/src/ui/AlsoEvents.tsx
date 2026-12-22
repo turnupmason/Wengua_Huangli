@@ -1,13 +1,12 @@
 /**
  * 再加一件（第十轮 p09-8，第十一轮做）：搬家和安床这类想同一天办的，最多放三件，列出几件都合适的日子和每件的等级。
- * 等级都从会员的每月结论取，这里只求交集、排先后；免费的只看得到入口和说明。
+ * 等级都从会员的每月结论取，这里只求交集、排先后；只给会员，免费的由选日子页说一行（第十一轮 r30-6）。
  */
 import { useState } from 'react';
 import { EVENT_GROUPS, HIDDEN_EVENTS, isGood, noHourDay, TIERS, tierOf, type AlmanacJudgedData, type EventId } from '../domain/almanacShared';
 import { fetchEvent, errText } from '../services/api';
 import type { Jia } from '../services/jia';
 import { KID_EVENTS, pickDefaults, ZANG_EVENTS } from '../services/pickArgs';
-import { openAccount } from './AccountFrame';
 import { eventLabel, useRemote, WEEK } from './common';
 import { tidy } from './tidy';
 
@@ -30,15 +29,15 @@ export function sameDays(lists: Day[][]): { date: string; days: Day[]; ok: boole
   return rows.sort((a, b) => { const [x, y] = [key(a), key(b)]; const i = x.findIndex((v, n) => v !== y[n]); return i < 0 ? (a.date < b.date ? -1 : 1) : x[i] - y[i]; });
 }
 
-export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pick, next }: {
-  /** 这个月这件事的结论到了没有；没到时这一块照留着，翻月不丢已加的几件 */ ready: boolean; event: EventId; month: string; ahead: Day[]; jia: Jia; today: string; member: boolean; pick: (d: string) => void; next: () => void;
+export function AlsoEvents({ ready, event, month, ahead, jia, today, pick, next }: {
+  /** 这个月这件事的结论到了没有；没到时这一块照留着，翻月不丢已加的几件 */ ready: boolean; event: EventId; month: string; ahead: Day[]; jia: Jia; today: string; pick: (d: string) => void; next: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState<EventId[]>([]);
   const ids = more.filter((id) => id !== event);
   // 每件按谁算，和单独打开那一件时一样
   const args = (id: EventId) => pickDefaults(id, jia, today);
-  const r = useRemote(member && ids.length ? `also:${month}:${ids.join(',')}:${JSON.stringify(ids.map((id) => ((a) => [a.couple, a.zhu])(args(id))))}` : null,
+  const r = useRemote(ids.length ? `also:${month}:${ids.join(',')}:${JSON.stringify(ids.map((id) => ((a) => [a.couple, a.zhu])(args(id))))}` : null,
     () => Promise.all(ids.map((id) => ((a) => fetchEvent(month, id, a.couple, a.zhu))(args(id)))));
   const rows = ready && r.data?.length === ids.length && ids.length ? sameDays([ahead, ...r.data.map((x) => x.days)]) : null;
   const ok = rows?.filter((x) => x.ok) ?? [];
@@ -49,10 +48,9 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, member, pic
   const tiers = (days: Day[]) => <span className="t">{days.map((d, i) => <span key={names[i]} className="alm-nw">{eventLabel(names[i])} <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em></span>)}</span>;
   return (
     <section className="pick-mine pick-also" aria-label="再加一件">
-      <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}{!member && !open && <span className="alm-member-tag">会员</span>}</button>
+      <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}</button>
       {!open && <small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small>}
-      {open && !member && <p className="alm-why-note">{tidy(`会员可以在「${eventLabel(event)}」之外再加两件，列出这个月几件都合适的日子和每件的等级。`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
-      {open && member && <>
+      {open && <>
         {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}，去掉</button>)}
         {ids.length < MORE_MAX && <p className="pick-also-often">{[...new Set([...(OFTEN[event] ?? []), ...COMMON])].filter(can).slice(0, 6).map((id) => <button key={id} type="button" onClick={() => setMore([...ids, id])}>{eventLabel(id)}</button>)}</p>}
         {ids.length < MORE_MAX && (

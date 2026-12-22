@@ -42,7 +42,7 @@ it('两种周期同批查价，未收到当地价格不允许付款，失败可�
   expect(offers).toHaveBeenCalledTimes(2);
   expect(document.body.textContent).not.toContain('按美元扣款');
   expect(button(/年度会员/).textContent).toContain('HK$239.00');
-  expect(button(/年度会员/).textContent).toContain('前 7 天免费');
+  expect(button(/年度会员/).textContent).toContain('免费试 7 天');
   expect(button(/月度会员/).hasAttribute('disabled')).toBe(true);
   await click(/年度会员/);
   expect(store.buy).toHaveBeenCalledWith(yearly);

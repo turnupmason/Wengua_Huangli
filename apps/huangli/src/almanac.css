@@ -10,11 +10,6 @@
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'pick' 'cal' 'side' 'foot'; gap: 16px;
   color: var(--mo); font-family: var(--bd); padding: 4px 2px 24px;
 }
-body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
-  --xuan: #171511; --card: #221f19; --leaf: #1c1a15; --mo: #ede3c8; --mo-2: #cfc4aa; --mo-3: #a39880; --rule: rgba(237, 227, 200, 0.12); --rule-2: rgba(237, 227, 200, 0.22);
-  --ji: #6db585; --ji-bg: rgba(109, 181, 133, 0.16); --xiong: #e8705f; --xiong-bg: rgba(232, 112, 95, 0.14); --jin: #c9a86a; --zhu: #ede3c8; --zhu-2: #fff;
-  --on-ji: #171511; --zhu-bg: #ede3c8; --zhu-soft: rgba(237, 227, 200, 0.1); --on-zhu: #171511;
-}
 .alm-page > .alm-pagehead { grid-area: head; }
 .alm-page > .alm-pick { grid-area: pick; }
 .alm-page > .alm-calwrap { grid-area: cal; display: grid; gap: 14px; align-content: start; }
@@ -179,7 +174,7 @@ details[open] > summary .alm-fold-tip { display: none; }
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; height: 4.625rem; padding: 0.5rem 0 0;
   border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); cursor: pointer; font-family: inherit; isolation: isolate;
 }
-.alm-cell::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; transition: background 0.15s, box-shadow 0.15s; }
+.alm-cell::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; }
 @media (hover: hover) { .alm-cell:hover::before { background: rgba(160, 135, 87, 0.05); } }
 .alm-cell b { display: grid; place-items: center; width: min(1.875rem, 100%); height: 1.875rem; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
 .alm-cell small { max-width: 100%; overflow: hidden; white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
@@ -198,11 +193,8 @@ details[open] > summary .alm-fold-tip { display: none; }
 /* 选了事：吉日上色，盖章 */
 .alm-cell.lv-yi::before { background: var(--ji-bg); }
 .alm-cell.lv-top::before { background: rgba(47, 122, 74, 0.2); }
-body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .alm.is-dark .alm-cell.lv-top::before { background: rgba(99, 196, 135, 0.24); }
 /* 不宜的日子：数字改灰，不再降透明度（原 .35，数字对比只有约 2:1；AI 用户 n4） */
 .alm-cell.lv-ji:not(.is-today) b, .alm-cell.lv-ji small { color: var(--mo-3); }
-.alm-cell.lv-dx .seal-x, .seal-x-key.is-dx { display: inline-grid; place-items: center; width: 1rem; height: 1rem; color: var(--xiong); background: var(--xiong-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xiong) 45%, transparent); border-radius: 50%; font-weight: 600; }
-.alm-cell.lv-dx .seal-x { bottom: 6px; }
 .alm-cell.is-sel.lv-yi::before, .alm-cell.is-sel.lv-top::before { box-shadow: inset 0 0 0 2px var(--zhu); }
 .seal, .seal-key {
   display: inline-block; padding: 0 4px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji);
@@ -237,10 +229,8 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-rank-head { margin: 0; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .alm-rank-head i { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 6px; font: 600 var(--fs-sm)/1.8 var(--sn); color: var(--on-ji); vertical-align: 1px; }
 .is-best .alm-rank-head i { background: var(--ji); }
-.is-worst .alm-rank-head i { background: var(--xiong); }
 .alm-rank-row button { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); text-align: left; cursor: pointer; color: inherit; font: inherit; }
 .is-best button { background: var(--ji-bg); }
-.is-worst button { background: var(--xiong-bg); }
 .alm-rank-row button b { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
@@ -302,15 +292,6 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .leaf-tags span { padding: 2px 10px; border-radius: 999px; background: var(--rule); font: var(--fs-sm) var(--sn); color: var(--mo-2); }
 .leaf-tags span.is-yi { background: var(--ji-bg); color: var(--ji); font-weight: 600; }
 .leaf-tags span.is-ji { background: var(--xiong-bg); color: var(--xiong); font-weight: 600; }
-.leaf-verdict { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 6px 8px 6px 16px; border-radius: 999px; font: var(--fs-md) var(--sn); }
-.leaf-verdict b { padding: 2px 12px; border-radius: 999px; color: var(--on-ji); font: 600 var(--fs-md) var(--hd); letter-spacing: 0.1em; }
-.leaf-verdict.is-yi { background: var(--ji-bg); color: var(--ji); }
-.leaf-verdict.is-yi b { background: var(--ji); }
-.leaf-verdict.is-ji { background: var(--xiong-bg); color: var(--xiong); }
-.leaf-verdict.is-ji b { background: var(--xiong); }
-/* fix16 B3-17：节令当天照常办，事项章灰色（等级照存，点开看另外择日的等级） */
-.leaf-verdict.is-jl { background: var(--zhu-soft); color: var(--mo-2); }
-.leaf-verdict.is-jl b { background: var(--mo-2); }
 .leaf-yiji { display: grid; border-top: 1px dashed var(--rule-2); }
 .leaf-yiji > div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; padding: 14px 18px; }
 .leaf-yiji > div + div { border-top: 1px dashed var(--rule-2); }

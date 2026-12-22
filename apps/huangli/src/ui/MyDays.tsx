@@ -8,62 +8,62 @@ import { useState, type ReactNode } from 'react';
 import { noHourDay, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { leadWhy } from '../domain/rank';
-import { openAccount } from './AccountFrame';
 import { useRemote, WEEK } from './common';
 import { DateBox } from './DateBox';
 import { ShareButtons } from './ShareButtons';
 import { tidy } from './tidy';
 
-export const MINE_MAX = 12;
+export const MINE_MAX = 60;
+/** 前几名才写钟点（每天要另取时辰），其余收起来只列等级。 */
+const TOP = 6;
 type Hour = (b: AlmanacBasisAnswer) => { t: string; say: string };
 type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean };
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
-/** 免费版也看得到有这个（第十轮复测 p16-N2），点开说清是会员的。 */
-export function MyDaysFree() {
-  const [open, setOpen] = useState(false);
-  return (
-    <section className="pick-mine" aria-label="我只有这几天能办">
-      <button type="button" className="pick-mine-go" aria-expanded={open} onClick={() => setOpen(!open)}>我只有这几天能办<span className="alm-member-tag">会员</span></button>
-      {open && <p className="alm-why-note">{tidy('把能办的几天圈出来，替你排出先后，写明每天几点合适、差在哪。')}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p>}
-    </section>
-  );
-}
-
-export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, hour, opts, doWhat, note, banquet, retryText, out, hint, share }: { /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
+export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, judge, addRange, min, max, hour, opts, doWhat, note, banquet, retryText, out, hint, share }: { /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;
   days: string[]; on: boolean; setOn: (v: boolean) => void; clear: () => void; remove: (d: string) => void; pick: (d: string) => void;
-  loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
+  loadKey: string; load: (d: string) => Promise<AlmanacBasisAnswer>; /** 这几天的等级，按月一次取回 */ judge: (ds: string[]) => Promise<AlmanacJudgedData[]>; /** 从哪天到哪天整段圈上 */ addRange: (a: string, b: string) => void; min: string; max: string; hour: Hour; opts: Opts; doWhat: string; note?: (d: string) => string; banquet?: boolean; retryText: (e: unknown) => string;
 }) {
   const key = days.length ? `mine:${loadKey}:${days.join(',')}` : null;
-  const r = useRemote(key, () => Promise.all(days.map(load)));
-  const got = (r.data ?? []).filter((x): x is AlmanacBasisAnswer & { judged: AlmanacJudgedData } => !!x.judged && days.includes(x.judged.date));
-  const at = new Map(got.map((x) => [x.judged.date, x]));
-  const list = orderMine(got.map((x) => x.judged));
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [all, setAll] = useState(false);
+  const r = useRemote(key, () => judge(days));
+  const list = orderMine((r.data ?? []).filter((d) => days.includes(d.date)));
+  const first = list.slice(0, TOP).map((d) => d.date);
+  const hrKey = first.length && r.dataKey === key ? `mineh:${loadKey}:${first.join(',')}` : null;
+  const hr = useRemote(hrKey, () => Promise.all(first.map(load)));
+  const at = new Map((hr.data ?? []).map((x) => [x.judged?.date ?? '', x]));
   const top = list[0];
   const bad = top && /凶/.test(tierOf(top));
   // 第十轮复测 p12-N1：等级一样的，写明排前的好在哪（填了生日次序会变，也看得出为什么）
   const why = (o: Opts) => (list.length > 1 && tierOf(list[1]) === tierOf(top) ? leadWhy(top, list.filter((d) => noHourDay(d) === noHourDay(top)), undefined, undefined, o.owners).replace(/^另有 \d+ 天也是[^（]*（[^）]*），/, '同等级里，') : '');
-  const hourSay = (j: AlmanacJudgedData) => (banquet ? '开席不用挑时辰' : hour(at.get(j.date)!).say);
+  const hourSay = (j: AlmanacJudgedData) => (banquet ? '开席不用挑时辰' : ((x) => (x ? hour(x).say : ''))(at.get(j.date)));
   const lead = !top ? '' : bad
     ? opts.grave ? `${list.length > 1 ? `这几天都不算好，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好`}；丧事不能等的，请和懂行的人、家里长辈商量。` : `${list.length > 1 ? `这几天都不算好日子，${cn(top.date)}相对好一点` : `${cn(top.date)}不算好日子`}。日子改不了的照常${doWhat}，挑下面写的钟点就行。`
     : list.length < 2 ? '' : /凶/.test(tierOf(list[1])) ? `选${cn(top.date)}，其余的都不算好日子。` : `先选${cn(top.date)}，再选${cn(list[1].date)}。`;
-  const text = () => [`${doWhat}，圈出来的 ${list.length} 天：${lead}${why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j)}。${dayReason(j, share.opts)}`), share.url].join('\n');
+  const text = () => [`${doWhat}，圈出来的 ${list.length} 天：${lead}${why(share.opts) ? `${why(share.opts)}。` : ''}`, ...list.slice(0, TOP).map((j) => `${cn(j.date)}（${wk(j.date)}）${tierOf(j)}：${hourSay(j)}。${dayReason(j, share.opts)}`), ...(list.length > TOP ? [`其余：${list.slice(TOP).map((j) => `${cn(j.date)}${tierOf(j)}`).join('、')}`] : []), share.url].join('\n');
   return (
     <section className="pick-mine" aria-label="我只有这几天能办">
       <button type="button" className="pick-mine-go" aria-pressed={on} onClick={() => setOn(!on)}>{on ? '圈好了' : days.length ? '改圈的日子' : '我只有这几天能办'}</button>
       {!days.length && !on && <small>{tidy('把能办的几天圈出来，替你排先后，凶的也排。')}</small>}
       {on && <p className="alm-why-note" role="status">{tidy(days.length >= MINE_MAX ? `已圈 ${MINE_MAX} 天，最多圈这么多。` : '点月历上能办的日子，再点一下就取消；可以翻到别的月份接着圈。')}</p>}
+      {on && days.length < MINE_MAX && <div className="pick-range">{/* 第十一轮 r10-4：寒假三十几天，给头尾两天就行 */}
+        <label>从<DateBox value={a} min={min} max={max} onChange={(e) => setA(e.target.value)} /></label>
+        <label>到<DateBox value={b} min={a || min} max={max} onChange={(e) => setB(e.target.value)} /></label>
+        <button type="button" disabled={!a || !b || b < a} onClick={() => { addRange(a, b); setA(''); setB(''); }}>整段圈上</button>
+      </div>}
       {days.length > 0 && (
         <>
-          <h3>我只有这几天能办{list.length > 1 && <small>{tidy('好的在前')}</small>}</h3>
-          {r.loading && <p className="alm-why-note" role="status">正在比这几天…</p>}
-          {!!r.error && <p className="alm-why-note" role="alert">{retryText(r.error)}<button type="button" className="dj-inline" onClick={r.retry}>重试</button></p>}
+          <h3 aria-level={2}>我只有这几天能办{list.length > 1 && <small>{tidy('好的在前')}</small>}</h3>
+          {(r.loading || hr.loading) && <p className="alm-why-note" role="status">正在比这几天…</p>}
+          {!!(r.error || hr.error) && <p className="alm-why-note" role="alert">{retryText(r.error || hr.error)}<button type="button" className="dj-inline" onClick={r.error ? r.retry : hr.retry}>重试</button></p>}
           {lead && <p className="pick-mine-say">{tidy(`${lead}${why(opts) ? `${why(opts)}。` : ''}`)}</p>}
           {hint && list.length > 1 && <p className="alm-why-note">{tidy(hint)}</p>}
           {bad && out && <p className="pick-mine-say">{out}</p>}
           <ol>
-            {list.map((j) => {
+            {list.slice(0, all ? undefined : TOP).map((j) => {
               const n = note?.(j.date);
               return (
                 <li key={j.date}>
@@ -80,6 +80,7 @@ export function MyDays({ days, on, setOn, clear, remove, pick, loadKey, load, ho
               );
             })}
           </ol>
+          {list.length > TOP && <button type="button" className="dj-inline" aria-expanded={all} onClick={() => setAll(!all)}>{all ? `只看前 ${TOP} 天` : `另外 ${list.length - TOP} 天也看`}</button>}
           {list.length === 1 && !r.loading && <p className="alm-why-note">{tidy('再圈一两天，就能排先后。')}</p>}
           {list.length > 1 && <ShareButtons text={text} />}
           <button type="button" className="dj-inline" onClick={clear}>全部清掉</button>
@@ -98,7 +99,7 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
   const show = found?.show;
   const q = useRemote(show && hour ? `near:${loadKey}:${show.date}` : null, () => load(show!.date));
   const h = show && hour && q.dataKey === `near:${loadKey}:${show.date}` && q.data ? hour(q.data) : null;
-  const at = !h ? '' : h.t ? `，${act}挑${h.t}` : `；${h.say}`; // 没有好时辰的，写最能用的那个
+  const at = !h ? '' : h.t ? `，${found?.kind === 'none' ? '' : '那天'}${act}挑${h.t}${act === '出门' ? '（按离开家门的时间算）' : ''}` /* 第十一轮 r29-1：说清是哪天的时辰；r08-7：几点出门按离家算 */ : `；${h.say}`; // 没有好时辰的，写最能用的那个
   const btn = show && <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`}</button>;
   return (
     <div className="pick-which">

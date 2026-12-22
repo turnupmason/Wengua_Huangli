@@ -162,7 +162,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-tintro-more > summary, .dj-tintro-read summary { font-size: var(--fs-md); }
 .dj-tintro-h { font-size: var(--fs-sm); }
 /* 结论卡左边色条加在 14px 圆角上弯成月牙：改成卡内一道直的色条，上下离开圆角 */
-.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--jin); }
+.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--rule-2); /* 第十一轮 r18-9：不分好坏的结果用中性色，褐条只留给要留意的 */ }
+.dj-ans.is-ping { --ans-bar: var(--jin); }
 .dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }
 .dj-ans::before { content: ''; position: absolute; inset-block: 16px; inset-inline-start: -1px; width: 4px; border-radius: 0 3px 3px 0; background: var(--ans-bar); }
@@ -231,7 +232,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .xl-asks li > span { display: flex; gap: 6px; }
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); }
-.app .xl-asks button[aria-pressed='true'] { background: var(--mo); color: var(--xuan); border-color: var(--mo); }
+.app .xl-asks button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
 .dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
 .dj-ask-a > .dj-t2 { flex: none; }

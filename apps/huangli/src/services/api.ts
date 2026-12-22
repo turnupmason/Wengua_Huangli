@@ -417,12 +417,14 @@ function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: s
   }
   return { days };
 }
-/** 某件事某一天为什么是这个等级（免费，D-0039）：只在要说原因时取。 */
-export const fetchWhy = (date: string, { e, couple, zhu }: OftenItem) => {
+/** 某件事某一天为什么是这个等级（免费，D-0039）：只在要说原因时取。hour：最好的一段钟点，只给定好的日子提醒用（D-0040 第六节）。 */
+const whyTier = (date: string, { e, couple, zhu }: OftenItem) => {
   const zone = tzName(date);
   const body = { d: date, why: true, ...(zone ? { tzn: zone } : {}), items: [{ e, ...(couple ? { couple } : {}), ...(zhuWire(zhu) ? { zhu: zhuWire(zhu) } : {}) }] };
-  return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]?.j));
+  return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData; hour?: string }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]));
 };
+export const fetchWhy = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.j);
+export const fetchHour = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.hour ?? '');
 export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
   const x = peekDay(date);
   if (!x) return null;

@@ -10,6 +10,7 @@ import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth } from '../../../domain/selection';
+import { hunDownSay } from '../../../domain/calendarShare';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
@@ -65,7 +66,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
 export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
-export const hunDownSay = (hit: HehunResult['plan']['downWhy']) => (hit.length ? `${hit.map((x) => `${x.y} 年${/^[男女]方的婚凶年/.test(x.why) ? '是' : ''}${x.why}`).join('；')}，老合婚书说${hit.length > 1 ? '这几年' : '这年'}结婚不理想；日子本身的好坏不受影响` : '');
+export { hunDownSay };
 /** 大字按表里几项相合、几项要留意分（第十轮复测 p24-5：原来四对里三对同一个标题）。 */
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];
@@ -183,7 +184,7 @@ export default function HehunTool() {
     // 2026-12-17：「未见这两项忌讳」是没查到毛病，不是相合，不放进「好的地方」
     const g = r.items.filter((i) => i.verdict === '吉' && !i.personal && !/未见/.test(i.short)).map((i) => i.short);
     const b = r.items.filter((i) => i.verdict === '凶' && !i.personal).map((i) => i.short);
-    return [g.length ? `好的地方：${g.join('；')}` : '', b.length ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
+    return [g.length ? `好的地方：${g.join('；')}` : '', b.length && !love ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
   };
   const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
   const failed = !free && found === false;
@@ -197,7 +198,7 @@ export default function HehunTool() {
     return { couple: { ...a.couple!, groomGz: r.male.year, brideGz: r.female.year }, zhu: a.zhu };
   };
   const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
-  const shareLines = (r: HehunResult) => [...goodBad(r), /相冲|相害|相刑/.test(r.items.find((i) => i.method === '属相合婚')?.short ?? '') ? '生肖只看出生年，是合婚里最粗的一层' : '', hubuShare(r), ...when(r)].filter(Boolean) as string[];
+  const shareLines = (r: HehunResult) => [...goodBad(r), !love && /相冲|相害|相刑/.test(r.items.find((i) => i.method === '属相合婚')?.short ?? '') ? '生肖只看出生年，是合婚里最粗的一层' : '', hubuShare(r), ...when(r)].filter(Boolean) as string[];
   /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
   const shareHehun = async (r: HehunResult) =>
     setShared(
@@ -212,21 +213,21 @@ export default function HehunTool() {
         `${location.origin}${location.pathname}#/tuisuan/hehun`,
       ].join('\n')),
     );
-  const run = async () => {
+  const run = async (f = form) => {
     setShared('');
     setRes(null);
     setAttempt((n) => n + 1);
     setFound(undefined);
-    if (!form.md && !form.fd) return fail('md', '男方、女方的出生日期都要填。');
-    if (!form.md) return fail('md', '请填男方的出生日期。');
-    if (!form.fd) return fail('fd', '请填女方的出生日期。');
+    if (!f.md && !f.fd) return fail('md', '男方、女方的出生日期都要填。');
+    if (!f.md) return fail('md', '请填男方的出生日期。');
+    if (!f.fd) return fail('fd', '请填女方的出生日期。');
     for (const [k, who] of [['md', '男方'], ['fd', '女方']] as const) {
-      if (!inRange(form[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
-      if (form[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来
+      if (!inRange(f[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
+      if (f[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来
     }
     ok();
     setBusy(true);
-    setRan(form);
+    setRan(f);
     try {
       const t = await loadTables();
       // 填了出生地的，先换成北京时间再推（O-04②）
@@ -235,7 +236,7 @@ export default function HehunTool() {
         return { ...split(d, tm || '12:00'), hh: okTime(tm) ? Number(tm.split(':')[0]) : null };
       };
       try {
-        setRes(hehun(P(form.md, form.mt, form.mz), P(form.fd, form.ft, form.fz), t, Number(fromDay(form).slice(0, 4)), fromDay(form), { engaged, married: stage === '已婚', noWengGu: form.noWengGu, noFumu: form.noFumu }));
+        setRes(hehun(P(f.md, f.mt, f.mz), P(f.fd, f.ft, f.fz), t, Number(fromDay(f).slice(0, 4)), fromDay(f), { engaged, married: stageOf(f) === '已婚', noWengGu: f.noWengGu, noFumu: f.noFumu }));
       } catch {
         setRes('bad');
       }
@@ -245,7 +246,7 @@ export default function HehunTool() {
       setBusy(false);
     }
   };
-  useReplay(run);
+  useReplay(() => void run());
   // 免费：最近有次吉以上日子的月份（只给月份），和免费选日子预告同一个结论（D-0036 第 15 条）
   useEffect(() => {
     setFreeNear(undefined);
@@ -292,7 +293,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={run} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算，不发给服务器。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note="生日只在这台设备上计算，不发给服务器。" /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>两人现在（刚认识的选「恋爱中」）</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v} onClick={() => set({ stage: v })}>{t}</button>)}
@@ -346,6 +347,8 @@ export default function HehunTool() {
           const item = (m: string) => res.items.find((i) => i.method === m);
           // 2026-12-16：大字只说结论，语气平和；不合的不说「不合」，说以两人相处为重
           const noWed = married || love;
+          // 第十一轮 p05-N6：恋爱中的分享图只说合的，不把要留意的发出去
+          const loveBig = n('吉') ? `两人有\u00a0${n('吉')}\u00a0项相合，处得来最要紧` : '两人处得来最要紧';
           const head = hehunHead(n('吉'), graded.length, n('凶'), noWed);
           const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
             const it = item(m);
@@ -380,7 +383,7 @@ export default function HehunTool() {
             sub: [
               monthSay(d),
               // 第十轮复测 p11-N3：上面已说过的那一年，不再每行重复
-              !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)} 年老合婚书说不理想`,
+              !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)} 年有老讲究说新人宜缓`,
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
               ((h) => h && `${h}，是老讲究，介意的另挑`)((d.heed ?? '').split('、').filter((x) => x && x !== picked?.same).join('、')),
               d.hour && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : ''}`, // 第十轮复测 p24-N2
@@ -391,7 +394,7 @@ export default function HehunTool() {
           // D-0036 第 15 条：免费的「最近能办」按一天天核对过的月份（只说月份），和会员列的日子、免费选日子预告对得上；取不到时照书上的月份
           const near = free && freeNear !== false ? freeNear : undefined;
           // 第九轮 T5（k11-B2b）：说清按什么核对的
-          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子；具体哪天、什么等级，会员看）`, near, '最近能办'] as const] : [];
+          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子，周末也算在内；只领证、要等工作日的，可能会晚些；具体哪天、什么等级，会员看）`, near, '最近能办'] as const] : [];
           const bookRows = [...(near !== undefined ? nearRow : p.soon.map((x, i) => [x, p.soonAt[i], '最近能办'] as const)), ...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
             return {
@@ -418,13 +421,13 @@ export default function HehunTool() {
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
             : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先列讲究少的上吉、次吉日子' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，时辰请师傅再斟酌` : ''}：`
-            : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、婚凶年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
+            : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (picked?.shown[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
             <section className="dj-plan">
               {!married && <h3 className="dj-h">宜婚的日子</h3> /* 已婚时外面折叠的标题已说「按老法推的婚期」 */}
               {late && <p className="dj-lead">{tidy(`内地登记结婚要男满 22、女满 20 周岁，你们从 ${cnDate(start)}起才够，日子从那天往后列；在别的地方登记，按当地规定。`)}</p>}
-              {!checking && downHit.length > 0 && <p className="dj-lead hh-down">{tidy([`先说一句：${hunDownSay(downHit)}，不介意就照下面挑。`, free1 && <a key="y" className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `介意的看${cnDate(f.calm)}` : `介意的看 ${free1} 年的日子`}</a>])}</p>}
+              {!checking && downHit.length > 0 && <p className="dj-lead hh-down">{tidy(`${hunDownSay(downHit)}，照下面挑就好。`)}</p>}
               {planHead && <p className="dj-lead" role="status">{tidy(planHead)}</p>}
               {shown.length > 0 && <div hidden={checking}><TagTable caption="宜婚的日子" rows={shown} /></div>}
               {failed && <p className="dj-lead" role="alert">婚期未能核对，分享时不列婚期。<button type="button" onClick={() => { setFound(undefined); setAttempt((k) => k + 1); setShared(''); }}>重新核对</button></p>}
@@ -457,16 +460,17 @@ export default function HehunTool() {
               items={[
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）
                 ...(n('凶') ? [tidy(`标「要留意」的不用破解：老书也说单凭一项不能说不合。${married ? '已经结婚的，照常过日子。' : love ? '照常相处就好。' : '想结婚照常结，婚期挑个好日子就行。'}`)] : []),
-                ...(love ? [tidy('先处着，合得来最要紧；到了谈婚事的时候，把上面「两人现在」改成「准备结婚」，会列出宜婚的日子。')] : []),
+                ...(love ? [<>{tidy('先处着，合得来最要紧。到了谈婚事的时候：')}<button type="button" className="dj-inline" onClick={() => { const f = { ...form, stage: '结婚' as Stage }; setForm(f); void run(f); }}>按准备结婚看，列出宜婚的日子</button></>] : []),
                 ...(married || love ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
+                ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),
                 tidy('想看得更细，请懂行的先生看两人完整的八字，看各自最需要哪种五行。'),
               ]}
             />
             {!married && !love && plan}
             {checking && <p className="dj-lead" role="status">{tidy("正在核对婚期，核对后可分享或打印。")}</p>}
             <div className="dj-share no-print">
-              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: head, sub: `男方属${animal(res.male.year)}，女方属${animal(res.female.year)}`, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: love ? loveBig : head, sub: `男方属${animal(res.male.year)}，女方属${animal(res.female.year)}`, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>
               <button type="button" disabled={checking} onClick={() => window.print()}>保存或打印</button>
               {shared && <span role="status">{shared}</span>}
@@ -497,7 +501,7 @@ export default function HehunTool() {
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
-              {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><p className="dj-lead">{tidy('下面这几年，选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul></>}
+              {p.down.length > 0 && <><h4 className="dj-h4">老书说不太适合结婚的年份</h4><p className="dj-lead">{tidy('下面这几年，选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖、婚凶年和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (

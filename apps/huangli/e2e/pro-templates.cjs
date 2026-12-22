@@ -18,12 +18,13 @@ async function check(page, template, home, engine) {
   await page.getByText('新建：' + template + '日课').first().click();
   // 第八轮 F26：专业版没先选的，首页就地问一句
   if (!home) await page.getByRole('button', { name: '替客户出单' }).first().click();
-  await page.waitForSelector('#pro-office');
+  await page.waitForSelector('#pro-office', { state: 'attached' }); // 家用版抬头收在「选填」里
   assert.equal(await page.locator('#pro-office').evaluate((el) => el.required), !home);
   await fits();
   if (!home) {
     await page.locator('#pro-office').fill('某某堂（虚构）');
     await page.locator('#pro-master').fill('某师傅');
+    await page.locator('.pro-more').evaluate((d) => { d.open = true; }); // 第十一轮 r30-5：选填的默认收起
     await page.getByPlaceholder('如：某某路某号').fill('示例館址𠮷巷' + 'A'.repeat(82) + '終');
   }
   if (template === '宝宝') {
