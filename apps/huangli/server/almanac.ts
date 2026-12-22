@@ -20,7 +20,7 @@ import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
 import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
-import { bookOnly, type BestBooks } from '../src/domain/booksSay';
+import { bookOnly, bookRows, bookShare, type BestBooks } from '../src/domain/booksSay';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -32,7 +32,10 @@ import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } 
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
-import { hourUse, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { hourPlan, hourUse, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { dayShareLines } from '../src/domain/share';
+import { fixedOf, heedFromCodes, type ShareMore } from '../src/domain/calendarShare';
+import { say } from '../src/domain/say';
 import { leastDay, noneWhy } from '../src/domain/noGood';
 import { lateHead, onlyHours } from '../src/domain/rank';
 import { XIAO } from '../src/domain/dayTip';
@@ -1167,7 +1170,28 @@ export async function answerVerify(body: unknown, key?: string): Promise<Answer>
   const ruleChanged = q.get('r') !== RULESET.version;
   const e = q.get('e') ?? '', d = q.get('d');
   const change = ok && ruleChanged && EVENTS.has(e) && validDay(d) ? ruleChangeOf(e as EventId, d, e === 'jiaqu' ? { bride: q.get('b') || undefined, groom: q.get('g') || undefined } : undefined) : undefined;
-  return { status: 200, body: { ok, ruleChanged, ...(change ? { change } : {}) } };
+  const more = ok && EVENTS.has(e) && validDay(d) ? shareMore(q, e as EventId, d) : undefined;
+  return { status: 200, body: { ok, ruleChanged, ...(change ? { change } : {}), ...(more ? { more } : {}) } };
+}
+
+/**
+ * 分享卡上的理由、「另有 N 条」是哪几条（第十一轮裁决：发的人看得到的，朋友点开那张卡片一样看得到，不用登录）。
+ * 签名对得上、等级也对得上才给，只给链接上那一天、那件事。分享人家里的资料不在链接里：等级和不看家里时不同的，给的是不看家里时的理由（home）。
+ */
+function shareMore(q: URLSearchParams, ev: EventId, date: string): ShareMore | undefined {
+  const couple = coupleOf({ bride: q.get('b') ?? '', groom: q.get('g') ?? '', noWengGu: q.get('wg') === '1', noFumu: q.get('fm') === '1' }) ?? undefined;
+  const b = basisOf(date, ev, couple, undefined, q.has('off') ? Number(q.get('off')) - 480 : 0);
+  if (!b.judged) return undefined;
+  const home = tierOf(b.judged) !== q.get('v');
+  if (home && (q.get('r') !== RULESET.version || !['v0', 'j', 'w', 'fz'].some((k) => q.has(k)))) return undefined;
+  const p = hourPlan(ev, b.judged.cautions, b.hours, couple);
+  const { why, rest } = dayShareLines({ ev, date, judged: b.judged, hours: b.hours, couple, ban: new Set([...p.pair, ...p.xph]), win: p.win, books: (b.duizhao && bookShare(bookRows(b.duizhao, b.judged, ev, ''))) || undefined });
+  const h = q.get('h') ?? '', n = Number(/(?:^|\.)[opq](\d+)/.exec(h)?.[1] ?? 0);
+  // 日子定死的（考试、冬至、头七）先说照常，和复制文字第一行同一个意思；卡上已有一句几部书怎么说的（短码 Y、B），这里不再说
+  const fixed = fixedOf(ev, b.judged);
+  const heeds = heedFromCodes(h, couple, q.get('v') ?? '').map(say);
+  const lines = why.filter((x) => !(/(?:^|\.)[YB]\d/.test(h) && /^(?:说到的 \d+ 部古书|古书里 )/.test(x)) && !heeds.includes(say(x)));
+  return { why: [...(fixed ? [`${fixed}，照常${ev === 'kaoshi' ? '去考' : '办'}；等级是给能另挑日子的看的`] : []), ...lines], rest: n > rest.length ? [...rest, `还有 ${n - rest.length} 条是按分享人家里的情况说的`] : rest, ...(home ? { home: true as const } : {}) };
 }
 
 // ---------------------------------------------------------------- 会员资格

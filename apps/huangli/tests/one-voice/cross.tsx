@@ -314,7 +314,7 @@ export const CROSS: Cross[] = [
       if (a.size && b.size && [...a, ...b].some((h) => !a.has(h) || !b.has(h))) out.push({ at: x.d, a: ['日历订阅、提醒、小组件', `时辰：${x.h}`], b: ['今日页', cut(l)] });
     }
     const cal = calendarOf(new URLSearchParams('k=day'), new Date()) ?? '';
-    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], births: [], gods: [] });
+    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], gods: [] });
     for (const x of rows.slice(1, 12)) {
       if (!cal.includes(x.t)) out.push({ at: x.d, a: ['日历订阅', '标题不同'], b: ['小组件', x.t] });
       const n = say.find((v) => v.at.startsWith(x.d));
@@ -336,7 +336,8 @@ export const CROSS: Cross[] = [
       if (tier && st && tier !== st) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', tier], b: ['分享页', st] });
       // 朋友落地：分享页转去的 App 地址，免费版、没有我家
       const to = /#\/pick\?[^"'\\<]+/.exec(appPage(u)!.html)?.[0].replace(/&amp;/g, '&') ?? `#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`;
-      const f = await see(to + (u.hash ? `&${u.hash.slice(1)}` : ''), { ls: { 'huangli.couple': null }, tag: '朋友打开' });
+      const more = [u.search, u.hash].filter(Boolean).map((x) => `&${x.slice(1)}`).join(''); // 分享页的脚本把 ? 和 # 后面的都接上
+      const f = await see(to + more, { ls: { 'huangli.couple': null }, tag: '朋友打开' });
       const f2 = f.lines.some((l) => /来说：|来看：/.test(l)) ? f : await see(to, { tag: '朋友打开2' });
       const hrs = txt.split('\n').filter((l) => /时（\d/.test(l));
       const mine = zhisIn(hrs.join('')).filter((z) => DAY.includes(z));
