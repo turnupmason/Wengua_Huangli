@@ -5,6 +5,7 @@
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
 import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
 import { wgSay } from './rank';
+import { isQing } from './altDay';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import type { EventId } from './almanacShared';
 
@@ -45,8 +46,11 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const wg = wgFirst(j);
   const why = [...downs.filter((x) => !(wg && /^逢/.test(x) && /往亡|归忌/.test(x))), ...(wg ? [wg] : [])].map((x) => x.replace(/，所以差一些|，已?降一等(?=；|$)/, '').replace(/^这天逢/, '逢'));
   const uniq = why.filter((x, i) => why.indexOf(x) === i);
+  // 第十轮复测 z7-N2：分享写「不看家里的情况时是「平」」，这里写「本来是「次吉」」——中间差的那一步也写出来，两处对得上
+  const v0 = z.xz ? tierTrace({ ...j, zonghe: { ...z, xz: undefined } }, o).final : '';
+  const mid = v0 && v0 !== t.base && v0 !== t.final ? `不看${o.jiaWord ?? '我家'}的情况是「${v0}」，` : '';
   const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
-  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看本来是「${t.base}」，${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
+  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看本来是「${t.base}」，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
 }
 
 /** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */
@@ -112,7 +116,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
 }
 /** 喜事最近（最好）的一天正逢清明（第十轮复测 p34-N1、p34-5）：选日子、免费预告、官网同一句；alt 是下一个不逢俗忌的上吉、次吉。 */
-export const qingDay = (d?: { cautions?: string[] } | null) => !!d?.cautions?.some((c) => c.startsWith('民间习俗：清明'));
+export const qingDay = (d?: { cautions?: string[] } | null) => isQing(d?.cautions ? { cautions: d.cautions } : undefined); // 和 altDay.ts 同一处认
 export const qingSay = (alt?: string | null, year = '') => `这天是清明，民间少办喜事${alt ? `，介意的用${alt.slice(0, 4) === year ? '' : `${alt.slice(0, 4)}年`}${Number(alt.slice(5, 7))}月${Number(alt.slice(8))}日（周${'日一二三四五六'[new Date(`${alt}T12:00:00Z`).getUTCDay()]}）` : ''}`;
 /** 清明只在卡上提醒、不排后（D-0037 Q1），算「逢不逢俗忌」时不算它。 */
 export const sujiSkip = (cautions: string[] = []) => sujiDay(cautions.filter((c) => !c.startsWith('民间习俗：清明')));

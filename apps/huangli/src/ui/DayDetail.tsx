@@ -175,7 +175,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
         <label className="alm-share-note">
           <span>{tidy('图上加一行字（选填）') /* 复审 g2-28：举例挪进输入框，标签不再拖一串 */}</span>
           {/* 第六轮 E-34：粘贴超长不再悄悄截掉——照收，超出时说清图上只印得下前 24 个字 */}
-          <input value={note} onChange={(e) => keepNote(e.target.value)} placeholder="如：某某家乔迁" /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
+          <input value={note} onChange={(e) => keepNote(e.target.value)} placeholder={ev && URGENT_SANG.has(ev) ? '如：某府治丧' : ev && ZANG_EVENTS.has(ev) ? '' /* 第十轮 p19-N2、v10-N6 */ : '如：某某家乔迁'} /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
           {note && <small role={note.length > NOTE_MAX ? 'alert' : undefined} className={note.length > NOTE_MAX ? 'is-over' : undefined}>{tidy(note.length > NOTE_MAX ? `超出 ${note.length - NOTE_MAX} 个字：图上只印得下 ${NOTE_MAX} 个字，请删短一些` : `还能写 ${NOTE_MAX - note.length} 个字`)}</small>}
         </label>
       )}
@@ -580,6 +580,9 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list, rows, open }: { rows?: Book
             </details>
           )}
         </li>}
+        {!noY && sb !== '《玉匣记》' && <li>{/* 第十轮 v10-N3：上面的部数把《玉匣记》也数进去了，这里照列一行 */}
+          <p className="alm-row-head"><b><BookName t="《玉匣记》" /></b><span className="alm-tag">{tidy(`没有专讲${lbl.replace(/^办/, '') || '这件事'}的篇章`)}</span></p>
+        </li>}
         {d.books.map((b, i) => (sb === `《${b.short}》` && votes[i] !== 'yes' && votes[i] !== 'no' && votes[i] !== 'merged' ? null /* 第八轮 X5-4（x13）：一书一行，逐日表没说到这件事的不另列 */ : (
           <li key={b.id}>
             <p className="alm-row-head">
@@ -628,7 +631,7 @@ function XzBlock({ xz, owners, zhu, j, jiaWord = '我家', ev, shop, xph = [], f
   const nv60Ban = hourBanSay(nv60.map(plainLine), ev && COUPLE_EVENTS.has(ev) ? '新娘' : '女方');
   const nv60Rest = nv60.filter((r) => !(nv60Ban && HOUR_BAN_RE.test(plainLine(r))));
   // 第九轮 X11（z7-T6、z2-A1）：兼向三煞只对动工要紧——安床、安灶不展开；搬家的说白话，不出「坐乾山若兼亥，亥一侧落在今年三煞亥子丑」
-  const stay = xz.notes.filter(STAY).filter((r) => !(/兼向三煞/.test(r) && (ev === 'anchuang' || ev === 'anzao'))).map((r) => r.replace(/坐\S山若兼\S+?，(\S)一侧落在今年三煞\S+?，要动工的请师傅定兼向/, '大门背后若偏向「$1」那一侧，那一侧今年逢三煞，要动工的请师傅定偏哪一侧'));
+  const stay = xz.notes.filter(STAY).filter((r) => !(/兼向三煞/.test(r) && (ev === 'anchuang' || ev === 'anzao'))).map((r) => r.replace(/坐\S山若兼\S+?，(\S)一侧落在今年三煞\S+?，要动工的请师傅定兼向/, '大门背后若偏向「$1」那一侧，那一侧今年逢三煞，要动工的请懂行的人定偏哪一侧'));
   const heedNotes = xz.notes.filter((r) => !STAY(r) && !TAISUI(r) && !NV60(r) && !LIANG(r));
   // 第五轮 F-106：冲配偶为什么也降等；F-107：地支相冲和天克地冲差在哪
   const lead = zhu?.who?.[0] ?? '主事的人';

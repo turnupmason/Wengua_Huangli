@@ -34,7 +34,7 @@ export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>): BookRow {
   const hits = (j.zonghe?.why ?? []).filter((w) => isKz(w) && /，(不宜|降一等)$/.test(w));
   const what = hits.map((w) => w.replace(/^《剋择讲义》(（[^）]*）)?：(这天)?/, '').replace(/，(不宜|降一等)$/, '')
     // 书上的轻重标注、别的书也这么说，都在括号里，逐部那一栏另有；这里只说逢什么
-    .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '')).join('；');
+    .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '').replace(/^属(.)的(\S+?)本命三杀(日又相刑)?$/, (_m, a: string, who: string, x?: string) => `和${who}的生肖（属${a}）不太合${x ? '，又相刑' : ''}`) /* 第十轮 z7-N4 */).join('；');
   return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
 }
 

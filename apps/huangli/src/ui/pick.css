@@ -526,3 +526,11 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary::after { content: none; }
 }
 .app .alm-verdict .leaf-wayout { margin: 4px 0 0; padding: 0; color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+/* ===== 第十轮复测（P 组） ===== */
+/* z9-N2：丧事页不用绿牌、绿字、绿框，整页把「吉」色换成墨色 */
+.app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); }
+/* p19-N1、p19-7：成服照礼办；接着排丧事日课 */
+.app .pick-li { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+.app .pick-li p { margin: 0 0 6px; }
+.app .pick-li .dj-inline { display: block; min-height: 44px; }
+.app .pick-sang-go { width: auto; margin: 0 0 12px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo); }

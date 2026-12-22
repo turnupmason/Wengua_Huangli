@@ -430,8 +430,11 @@ export const oneVoice = (s: string) => {
 };
 /** 《剋择讲义》那句留着句尾给 kzShort 分轻重；别的句子照旧先去掉「，降一等」（hunPlain 会把婚凶年的句尾改写）。 */
 const kzKeep = (w: string) => (w.startsWith('《剋择讲义》') ? w : w.replace(/，降一等$/, ''));
+/** 「命正冲天嗣」一类是推命的行话，备孕、怀孕的看了害怕：只说老书讲的是哪方面不太顺（第十轮复测 z7-N3；意思照《剋择讲义》六十女、D-0037 Q5）。 */
+const MING_OF: Record<string, string> = { 天嗣: '求子', 天官: '男方的事业', 妻星: '夫妻和睦', 夫星: '夫妻和睦' };
+export const mingSay = (t: string) => t.replace(/(?:这天)?逢?(?:男方|女方)[甲-癸\u4e00-\u9fff]{2}命[正偏]冲(天嗣|天官|妻星|夫星)(?:（[^（）]*）)?/g, (_m, s: string) => `老书说这天对${MING_OF[s]}不太顺`);
 export const hunPlain = (w: string, now = new Date()) =>
-  kzShort(yearOfZhi(w, now)).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`)
+  mingSay(kzShort(yearOfZhi(w, now))).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`)
     // fix16 B1-18（x9）：只知新娘时「对新郎不利」读着像按新郎算的，注明是按新娘生肖查的妨夫月
     .replace(/^这个月（节气月(\S+?)月）对新郎不利/, '这个月（节气月$1月）对新郎不利（按新娘的生肖查行嫁月表，叫「妨夫月」）');
 /**
@@ -762,7 +765,9 @@ export const deadKnownSay = (s: string) => s.replace(/^这天冲(属.)的人：�
 export const zangChongSay = (s: string, wang: boolean, zhuji: boolean) => (wang ? deadKnownSay(s) : zhuji ? s.replace(/^(这天冲属.的人：过世的人属.的，(?:安葬|出殡)(?:降一等|差一些)[^；]*)；属.的孝子当天留意即可$/, '$1') : s);
 
 export const shortBook = (s: string) => bookName(s).replace(/（.*）$/, '');
-type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'>;
+type Votes = Pick<AlmanacZonghe, 'yes' | 'no' | 'slot' | 'unvoted'> & Partial<Pick<AlmanacZonghe, 'why'>>;
+/** 《剋择讲义》不算票、只列忌：它把这天降了等的，不能说「古书都说可以」（第十轮复测 z7-N2，和 booksSay.ts kzRow 同一认法）。 */
+export const kzNo = (z: Partial<Votes>) => !!z.why?.some((w) => w.startsWith('《剋择讲义》') && /，(不宜|降一等)$/.test(w));
 /**
  * 第七轮 C4（x19）：《玉匣记》没有专篇、那一票用《鳌头通书》专门名单的事（满月酒、宴客等），《鳌头通书》逐日表另有一票，
  * 「说到的 5 部古书」里《鳌头通书》出现两次。部数按书算（不重数），票数照旧（等级不变），两票分开叫「专门名单」「逐日表」。
@@ -779,6 +784,7 @@ export function plainVotes(z: Votes): string {
   const nb = [...new Set(z.no.map(book))].filter((x) => !yb.includes(x) || z.no.length > z.yes.length);
   const [y, n] = [yb.length, nb.length];
   const who = (xs: string[], k: number, tail = '') => (k <= 2 ? xs.join('') : `${k} 部${tail}`);
+  if (!n && kzNo(z)) return `${y === 1 ? yb[0] : `${y} 部古书`}说可以，《剋择讲义》说有忌`; // 第十轮 z7-N2
   if (!n) return y === 1 ? `只有${yb[0]}说到，说可以` : allYes(y);
   if (!y) return n === 1 ? `只有${nb[0]}说到，说不宜` : `说到的 ${n} 部古书都说不宜`;
   if (n <= y) return `${who(yb, y, '古书')}说可以，${n < y && n === 1 ? '只有' : ''}${who(nb, n)}说不宜`;
@@ -801,6 +807,7 @@ export function plainBooks(z: Votes, tier: string): string {
   const down = ['平', '凶', '大凶'].includes(tier);
   if (!y && !n) return '几部古书都没有明说';
   // 第四轮 A-17：「不宜办，多数书赞成」——赞成什么？说成「古书说可以」；F-86：上吉、次吉都写「都赞成」看不出差别，写上几部
+  if (!n && kzNo(z)) return `${dupBook(z) ? y - 1 : y} 部古书说可以，${down ? '但另有不利' : '《剋择讲义》说有忌'}`;
   if (!n) return down ? '古书都说可以，但另有不利' : y === 1 ? '古书说可以' : allYes(y, z);
   if (!y) return n === 1 ? '古书说不宜' : '说到的古书都说不宜'; // 第四轮 A-01：只有一部却说「古书都不赞成」
   if (n < y) return tier === '凶' || tier === '大凶' ? '多数古书说可以，但另有不利' : '也有书不太赞成'; // 2026-12-17 创始人：不报「有一部书」
@@ -1092,7 +1099,8 @@ export function plainZonghe(z: AlmanacZonghe): { summary: string; lines: string[
       if (m[2] && m[5] === '伏断') lines.push(`这天是伏断日（${m[2]}宿值日）：有的书说伏断日诸事难成，《协纪辨方书》不取，只提醒`);
       // 第六轮 A-15：值日星宿不在合看的几部书里，不吉时说清是老说法、只作参考（免得和「都赞成」打架）
       else if (m[2]) { const su = m[2] === '星' ? '星宿（星日马）' : `${m[2]}宿`; put(m[5] === '吉' ? `值日的${su}古书说吉利` : `值日的${su}，老说法不吉`, m[5] === '吉'); } // 2026-12-18：「值日的星宿」读成泛指，写明是星日马
-    } else if (w.startsWith('《剋择讲义》')) { const t = kzShort(w).replace(/，(不宜|降一等)$/, ''); if (/官修的书不忌，留意即可/.test(w + t)) lines.push(t); else put(t, false); } // 1.29.0（D-0025）：升降在「为什么」里说，这里只列原因（与最不坏那张卡去重）；第九轮 D5（u3-B3）：冲夫星「官修的书不忌，留意即可」不放进「✕ 不利」（核对单已这样）
+    } else if (/回头贡杀只差一字/.test(w)) lines.push(w); // 第十轮 v10-N7：只是一个时辰别选，不算这天不利（时辰那一句说）
+    else if (w.startsWith('《剋择讲义》')) { const t = kzShort(w).replace(/，(不宜|降一等)$/, ''); if (/官修的书不忌，留意即可/.test(w + t)) lines.push(t); else put(t, false); } // 1.29.0（D-0025）：升降在「为什么」里说，这里只列原因（与最不坏那张卡去重）；第九轮 D5（u3-B3）：冲夫星「官修的书不忌，留意即可」不放进「✕ 不利」（核对单已这样）
     else put(hunPlain(w), false); // 其余是婚嫁冲刑、婚凶年等不利项
   }
   return { summary: plainVotes(z), lines, good, bad };
