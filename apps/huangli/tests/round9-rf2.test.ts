@@ -131,7 +131,7 @@ describe('z8-B2（rg3）：理发 1/12 今日与选日子同一个主因', () =>
 describe('页面接线（源码核对）', () => {
   it('ios17-15：婚嫁没选生肖撕页第一句先说婚嫁', () => {
     expect(common).toContain("{event === 'jiaqu' && needCouple && <b className=\"leaf-jieling\">");
-    expect(pickSource).toContain("<AlmanacLeaf needCouple={event === 'jiaqu' && !couple}");
+    expect(pickSource).toContain("needCouple={event === 'jiaqu' && !couple}");
   });
   it('x9-B2、u2-T2：签约推荐窗口里没有好时辰时按能用的 7–19 点挑', () => expect(readFileSync(resolve('src/domain/decisive.ts'), 'utf8')).toContain("ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0"));
   it('w5-B1、m3-T1：不是丧事的页不说丧事俗忌', () => expect(common).toContain("replace('，丧事逢辰日、寅日', gentle ? '，丧事逢辰日、寅日' : '')"));

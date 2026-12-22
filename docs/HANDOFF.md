@@ -3,7 +3,7 @@
 ## 2026-12-22 · 第十轮收尾（claude/round10，含主线 ca697b1b；规则集不变）
 
 - 改了什么见 CHANGELOG「第十轮」。问题清单、打分、待创始人定的事都在 `docs/feedback/2026-12-21-第十轮-汇总.md`；给界面账户的说明在 `docs/ui/R10-jiemian-qingdan.md`。
-- **日历**：`src/ui/deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
+- **日历**：`src/ui/AddToCalendar.tsx` 的 `deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
 - **介绍页重拍**：`docs/site/site-shots.cjs`、`docs/site/og-shot.cjs`、`docs/ios/store-shots.cjs raw`（1、2、7 是介绍页三张，7 只给介绍页）。改字后仍要重做繁体表与字体。
 - **公司首页新版**在原仓库本地分支 `site/r10-home`，没有推送；等创始人点头，且黄历先上线。
 - 仍未做：桌面小组件、每日提醒、访问统计、2027 按月专题页。TestFlight 仍不传。
