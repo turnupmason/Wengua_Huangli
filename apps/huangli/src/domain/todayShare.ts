@@ -6,6 +6,7 @@ import { sayLite } from './say';
 import { farHour, hourLabel, hourTag, isDayHour, jieClock, jieTag, PERIOD } from './hourSay';
 import { zhengOf } from './leafExplain';
 import { pregOff } from './taishen';
+import { dayTip, type DayTip } from './dayTip';
 import { dateLabel, BRAND_URL, ZHI, byClock, XI_SHI, YI_NONE, clockSay } from './calendarShare';
 
 /** 时差说成「比北京晚 13 小时」（不写 UTC−5:00，2026-12-16 创始人「不要用英文」）。off：当地比格林尼治快多少分钟。 */
@@ -49,6 +50,8 @@ export interface TodayShare {
   fang: string;
   /** 出远门的讲究（归忌、往亡），单独一行（第九轮 S4 x19-B1：原来接在冲谁后面）。 */
   far: string;
+  /** 这天能做的一件小事（第十一轮）：没有大事可办的日子，短题、每天一句用它（digest.ts）。 */
+  tip: DayTip;
 }
 export const MINE_NOTE = '这里的宜忌按我家的出生年、房子朝向调过，和别人手机上看到的可能不一样';
 /** 没填房子朝向（不看房子）时（fix16 A23）。 */
@@ -156,7 +159,7 @@ export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那�
 /** own：按我家才不宜的小事、按谁的出生年（第八轮二 today#6，和今日页总评同一份 plain.ts smallOwn）。 */
 /** single：「我家」是一个人（第九轮 S4 k9-T1）；clock：页面的「现在」（nowClock，第九轮 S4：非今天不说「今天」，好时辰都过了带「还能用」）。 */
 export type TodayMore = { okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; noFar?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; clock?: { day: string; h: number } };
-export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers' | 'smallWhy'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
+export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   // 第九轮 S4（x18-B2）：分享人口吻，「按你的出生年」写「按我的」
   const o = { okTail: more.okTail, night: more.night, me: more.me, own: more.own && { ...more.own, who: more.own.who === '你' ? '我' : more.own.who }, smallWhy: leaf.smallWhy };
@@ -213,6 +216,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     mine: [more.chong?.replace(/：我办的大事(?:这天不太合适|另挑日子)/g, '，我的大事另挑'), mine ? mineNote(more.noHouse, more.single) : ''].filter(Boolean).join('；'),
     // 第九轮 S4（x19-B1、z10-B2）：出远门的讲究单独一行，非今天不说「今天」
     far: more.wg && leaf.yi.includes('出行远行') ? (more.wg.includes('归忌') ? `逢归忌，${isToday ? '今天' : '这天'}出门可以，回家、回程的另挑一天` /* 第八轮 D9（x16）：同图宜栏有出行，不读成别出门 */ : '老说法这天不利远行，能改就改') : '',
+    tip: dayTip(leaf, todayHoursShare(hours, more.noFar)),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留

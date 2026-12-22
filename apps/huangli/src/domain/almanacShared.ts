@@ -423,6 +423,8 @@ export interface AlmanacLeafData {
   eclipse?: string;
   /** 第八轮三 today#6：理发、洗澡、看病这天合看是凶时，书上点了名的凶日（《协纪》卷十忌这件事的神煞、臞仙的凶日名），总评说「逢××」；只是说明，不改等级。 */
   smallWhy?: Partial<Record<EventId, string[]>>;
+  /** 第十一轮：《协纪》月表这天宜的日常小事（原词：扫舍宇、沐浴……），没有大事可办的日子拿来说能做什么（dayTip.ts）；不改等级、不进宜忌栏。 */
+  xiao?: string[];
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */

@@ -33,6 +33,7 @@ import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
 import { nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { XIAO } from '../src/domain/dayTip';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
 export interface Answer {
@@ -123,7 +124,9 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
   const t = today(date);
   const f = t.facts;
   // 综合评级（1.13.0 起）：宜＝诸书合看上吉、次吉，按好坏排先后；忌见下（1.37.0）。
-  const buyi = !!duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji')?.buyi;
+  const xieji = duizhaoOf(date, undefined, f).books.find((b) => b.id === 'xieji');
+  const buyi = !!xieji?.buyi;
+  const xiao = xieji?.yi.filter((x) => XIAO.has(x)) ?? [];
   // 1.27.0（D-0023 第 1、2 点）：与选日子同一个等级（zongOf：这件事的时段里没有能用的时辰最多「平」、剃胎头初五三十等），宜栏、常看的几件、选日子取同一结论
   const zs0 = t.all.map((r) => ({ id: r.id, label: r.label, level: r.j.level, date, zonghe: zongOf(r.id, { date, level: r.j.level }, f, undefined, zhu, undefined, 0) }));
   // 1.37.0（创始人 2026-12-16「没动的都必须处理好」，R-YXJ-2A0-001）：《玉匣记》没有专篇的事（室内装修、剃胎头、满月酒、祈福还愿等）也照合看进宜忌栏，宜忌栏、等级表、选日子同一份
@@ -163,6 +166,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     // 第八轮 R14（k23）：做寿材、修生基专用的理由（寿命建破魁罡年……）不拿来说别的事；xzWhyBy 按事给，页面说哪件事就取那件事的
     ...(zhu ? { xzWhy: [...new Set(zs.filter((r) => r.id !== 'shoumu' && r.id !== 'shengji').flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3), xzWhyBy: Object.fromEntries(zs.map((r) => [r.id, [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]] as const).filter(([, w]) => w.length)) } : {}),
     ...((e) => (e ? { eclipse: e } : {}))(eclipseSay(date)),
+    ...(xiao.length ? { xiao } : {}),
   };
 }
 
