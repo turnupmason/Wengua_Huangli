@@ -220,7 +220,7 @@ let cur: Lang = 'jian';
 const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1'];
 let ownRaw = '';
 let own: string[] = [];
-type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; office?: string; master?: string; client?: string };
+type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string };
 /** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
 export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string[] {
   const out = new Set<string>();
@@ -231,7 +231,7 @@ export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string
       if (j.name && !/^(我家|我们家|我|第\d+套)$/.test(j.name)) add(j.name);
       [j.nanName, j.nvName].forEach(add);
       // 第八轮 D14（k1、w5）：孩子称呼没填时存的是 App 补的「宝宝」，不当用户自填的名字，照常转成「寶寶」
-      for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? [])]) if (x?.name !== '宝宝') add(x?.name);
+      for (const x of [...(j.kids ?? []), ...(j.elders ?? []), ...(j.places ?? []), ...(j.partners ?? [])]) if (x?.name !== '宝宝') add(x?.name);
       for (const p of j.places ?? []) add(p?.partner?.name);
     }
   } catch {
