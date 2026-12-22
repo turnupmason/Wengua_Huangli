@@ -42,7 +42,7 @@ export async function scenes({ days }: Plan, full: boolean, first: boolean): Pro
   await push('pro', '没填', true, proPage('marriage', '2027-10'));
   await push('qiming', '没填', true, namePage('林', '知远'));
   await push('jiemeng', '没填', true, dreamPage('掉头发'));
-  await push('buy', '没填', false, see('#/pick?e=banjia&m=2027-01', { act: tap(/^开通会员/), tag: '开通层' }));
+  await push('buy', '没填', false, see('#/pick?e=banjia&m=2027-01', { act: tap(/^(开通会员|免费试)/), tag: '开通层' }));
   await push('other', '没填', false, see('#/tixing'));
   await push('other', '没填', false, see('#/tuisuan'));
   for (const u of ['', 'banjia', 'banjia/2027-01', 'tiche/2027-04', 'kaigong', 'chunjie-chuxing', 'anzang']) await push('site', '没填', false, Promise.resolve(htmlPage(`网页 /huangli/zeri/${u}`, zeriPage(`/zeri/${u}`, false, new Date()).html)));
