@@ -12,7 +12,7 @@ const out = process.argv[3] || '.';
 const memberBase = process.argv[4] || '';
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -', m); };
 // 第八轮 F26（D-0035 A）：首页先问「自己家用／替客户出单」；这里照原来的默认走专业版，要家用的进去再勾
-const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); };
+const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); }; // 第十一轮 r30-5：选填的默认收起
 const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 const hash = (page) => page.evaluate(() => location.hash);
@@ -42,12 +42,12 @@ async function freePro(page, ctx) {
   await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await field(page, '宅主生日').fill('1990-05-01');
   const lock = page.locator('.pro-page .alm-lock');
-  assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), '免费：委托页有开通卡和「开通会员」按钮');
+  assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '免费试 7 天' }).isVisible()), '免费：委托页有开通卡和「免费试 7 天」按钮');
   for (const t of ['入宅', '安床']) {
     const c = card(page, t);
     await c.waitFor();
-    assert(/开通会员后，这里列这一项的候选日子/.test(await c.textContent()) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
-    assert(!/上吉|次吉|大凶/.test(await c.textContent()), `免费：「${t}」不出逐日等级`);
+    assert(/开通会员后，这里列其余候选/ /* D-0038：免费先给一天，其余要会员 */.test(await c.textContent()) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
+    assert(((await c.textContent()).match(/上吉|次吉|大凶/g) ?? []).length <= 1, `免费：「${t}」最多给一天的等级，不出逐日等级`);
   }
   const fin = page.locator('.pro-final');
   if (!(await fin.isDisabled())) await fin.click();

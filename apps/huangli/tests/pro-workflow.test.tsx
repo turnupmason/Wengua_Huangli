@@ -106,7 +106,7 @@ describe('日课单填写与核对', () => {
   });
 
   const check = (first: string, second: string, date = '2027-01-23') =>
-    timeOrderWarnings('ruzhai', (id) => id === 'banjia' ? { hour: first, date: '2027-01-23' } : { hour: second, date });
+    timeOrderWarnings('ruzhai', (id) => id === 'banjia' ? { hour: first, date: '2027-01-23' } : id === 'anchuang' ? { hour: second, date } : undefined); // 第十一轮 r16-10：入宅日课多了签约、交房
   it('入宅与安床同日，明确倒序的时辰、钟点才提示，保留地方习俗', () => {
     expect(check('午時（11–13點）', '辰时')[0].text).toContain('安床（辰时）早于入宅（午时）');
     expect(check('11:30', '8点')[0].text).toContain('可保留');

@@ -116,10 +116,10 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background:
 .app .pro-final:disabled { opacity: 1; background: var(--rule-2); color: var(--mo-3); }
 /* 「请再核对」是提醒，不是凶：左侧赭条、墨字 */
 .app :is(div, p).pro-warn { padding: 10px 12px; border-radius: 10px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); }
-.app .pro-minnan > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--mo); font: 500 var(--fs-md)/1.5 var(--sn); }
-.app .pro-minnan > summary::-webkit-details-marker { display: none; }
-.app .pro-minnan > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
-.app .pro-minnan[open] > summary::after { transform: rotate(90deg); }
+:is(.app .pro-minnan, .app .pro-more) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--mo); font: 500 var(--fs-md)/1.5 var(--sn); }
+:is(.app .pro-minnan, .app .pro-more) > summary::-webkit-details-marker { display: none; }
+:is(.app .pro-minnan, .app .pro-more) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+:is(.app .pro-minnan, .app .pro-more)[open] > summary::after { transform: rotate(90deg); }
 /* 打印页工具条：「返回」是文字返回；「打印」主要（墨底）；「存成图片」次要（描边）；按钮圆角 10 */
 .app .print-tools button { border-radius: 10px; }
 .app .print-tools button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); flex-basis: 100%; justify-content: flex-start; text-align: left; }
@@ -222,7 +222,7 @@ div.pro-warn p { margin: 0; }
 .pro-import ol { padding-left: 2em; margin-block: 8px; }
 .pro-import li { border-top: 1px solid var(--rule); padding-block: 8px; }
 .pro-import button:disabled { opacity: .55; cursor: default; }
-.pro-import button:enabled:first-of-type { background: var(--mo); color: var(--leaf); }
+.pro-import button:enabled:first-of-type { background: var(--zhu-bg); color: var(--on-zhu); }
 
 /* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
 .ps-fenjin { margin-top: 2mm; }
@@ -479,7 +479,7 @@ div.pro-warn p { margin: 0; }
 /* 设计复审 g3：客户单 A4 栏宽——农历一格内容最多（干支、冲煞、交节），原来 10.4em 折成七行，时辰一栏却空着大半；
    「年月日：戊申年 丙辰月 戊子日」放得进一行；时辰 6em（「巳时（9–11点）」在「（」前换行）；公历日期、星期各一行 */
 .print-sheet:not(.ps-check) .ps-table .ps-c-day { width: 6.6em; }
-.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 15em; }
+.print-sheet:not(.ps-check) .ps-table .ps-c-lunar { width: 13.4em; }
 .print-sheet:not(.ps-check) .ps-table th.ps-hour { width: 6em; }
 .print-sheet:not(.ps-check) .ps-table th.ps-hour::after { width: 5em; }
 .ps-table td p.ps-sub { font-size: 0.85em; color: #666; }
@@ -518,7 +518,7 @@ div.pro-warn p { margin: 0; }
   .app .pro-page .pro-form > .pro-pair + label:not(.pro-check) { grid-column-start: 1; }
 }
 /* p17-11：丧事单列一块 */
-.app .pro-page .pro-start-sep { margin: 0; padding: 18px 16px 6px; border-top: 1px solid var(--rule-2); font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
+.app .pro-page .pro-start-sep { grid-column: 1 / -1; margin: 0; padding: 18px 16px 6px; border-top: 1px solid var(--rule-2); font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
 /* v10-N2：一天都没有时数字用灰，按钮各占一行 */
 .pro-count.is-none b { color: var(--mo-3); }
 .app .pro-page .pro-card > button.pro-later { display: block; }
@@ -549,3 +549,17 @@ div.pro-warn p { margin: 0; }
 .app .pro-page .alm-rank-row b > .seal { margin-inline-start: 8px; vertical-align: 2px; }
 /* z9-N2：丧事日课单素色 */
 .app .pro-page.is-mourn { --ji: var(--mo-2); --ji-bg: var(--rule); }
+
+/* 第十一轮（J 组） */
+/* r30-5：选填的收起来；r20-11：朝向单独一行 */
+.app .pro-page .pro-form > :is(.pro-more, .pro-door, .pro-partners) { grid-column: 1 / -1; min-width: 0; }
+.pro-more { border-top: 1px solid var(--rule); }
+.pro-more-have { display: block; margin-bottom: 8px; color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
+.pro-more > .pro-form { margin-top: 8px; }
+.app .pro-page > button.pro-later { justify-self: start; }
+.ps-unsaid { flex-basis: 100%; }
+.ps-unsaid ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
+.pro-partners { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.pro-partners > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 30em; }
+.pro-partners > legend { padding: 0; font: 600 var(--fs-md) var(--sn); }
+.pro-partners > small { color: var(--mo-3); font: var(--fs-sm)/1.6 var(--sn); }

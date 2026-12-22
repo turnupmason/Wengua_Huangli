@@ -68,7 +68,7 @@ describe('s1 O-02：日课单海外按当地钟点，交节时刻与时辰同一
   it('日课页面：留意、核对单、客户单都过 bjLocal；时辰栏有「改按北京时间」开关', () => {
     const s = src('ui/ProView.tsx');
     expect(s).toMatch(/setJieShift\(proShift\)/);
-    expect(s).toMatch(/map\(\(x\) => bjLocal\(tx\(x\), d\.date\)\)/);
+    expect(s).toMatch(/map\(\(x\) => bjLocal\(yearWord\(tx\(x\), d\.date\), d\.date\)\)/);
     expect(s).toMatch(/const jieClientL = /);
     expect(s).toMatch(/bjLocal\(jieText\(it\.date\), it\.date, zone\)/);
     // 第八轮 K3（x7-B1、x17-B4、z4-B6）：日课单的办事地记在委托里（带入哪一套跟哪一套），资料区给「时辰按哪里的钟点」选，不用全站开关
