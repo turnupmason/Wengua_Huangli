@@ -65,7 +65,7 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={tidy(`这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同；老话听听就好。`)}
+                say={tidy(`这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同${res.key === SIGNS.find((x) => /眼/.test(x.plain || x.key))?.key ? '，和俗话「左眼跳财，右眼跳灾」不是一回事' : ''}；老话听听就好。`)}
                 head={!sides ? `${name}，${VERDICT[tone]}` : sides[0].tone === sides[1].tone ? `左右${res.key}都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`}
                 rows={rows}
               />

@@ -598,7 +598,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
 @media screen and (min-width: 681px) {
   .app .today-hero { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0; }
   .app .today-hero > p:first-child { margin: 0; }
-  .app .today-hero .today-quick { flex: 1 1 360px; align-items: center; }
+  .app .today-hero .today-quick { flex: 1 1 360px; align-items: center; flex-wrap: nowrap; }
+  .app .today-hero .today-quick button.more { flex: none; } /* 平板宽：四件都标「无时辰」时「全部」原来单独掉到第二行 */
   .app .today-hero > :is(.today-often-tip, .today-often-pick) { flex-basis: 100%; margin: 0; }
   .app .today-hero button { padding-inline: 12px; }
   .app .today-hero button.more { margin-left: auto; }
@@ -608,6 +609,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   }
 }
 @media screen and (min-width: 681px) and (max-width: 999px) {
+  .app .today-hero .today-quick button { padding-inline: 9px; }
   .app .app-tabs a { padding-inline: 7px; font-size: min(16px, var(--fs-md)); }
   .app .app-head { column-gap: 4px; }
   .app .app-brand { font-size: min(18px, var(--fs-lg)); }
@@ -621,8 +623,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   /* 补做2（z5-A6）：横屏跳到撕页时，撕页顶上的装订圆点不被顶栏压住 */
   .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
-@media (pointer: coarse) {
-  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, 1rem); }
+@media (pointer: coarse), (max-width: 400px) {
+  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: max(16px, min(1rem, 5.4vw)); } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
 }
 @media (prefers-reduced-motion: reduce) {
   html, .app * { scroll-behavior: auto !important; }

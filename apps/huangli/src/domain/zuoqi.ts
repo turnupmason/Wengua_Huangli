@@ -3,6 +3,7 @@
  * 百日＝第 100 天。只排日期，不择日、不判吉凶。各地算法不同（有的从第二天算起，现代也有缩成二十四天的），页面另写明。
  * D-0022 第 39 点（I-20）：加周年、三周年，按农历过世那天（闰月按同号的平月；那个月没有这一天取月底）。
  */
+import { icsText } from './ics';
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 
 import { NAMES, ZUOQI_LABELS } from './zuoqiLabels';
@@ -37,19 +38,9 @@ export function zuoqi(death: string): ZuoqiDay[] {
 /** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */
 export function zuoqiCalendar(days: ZuoqiDay[], now = new Date(), who = ''): string {
   const name = who.replace(/[\\,;\r\n]/g, '').slice(0, 8);
-  const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
-  const compact = (d: string) => d.replace(/-/g, '');
-  const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
-  for (const day of days) {
+  return icsText(days.map((day) => {
     const key = ZUOQI_LABELS.indexOf(day.label);
-    if (key < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(day.date)) throw new Error('排期格式错误');
-    const start = compact(day.date);
-    const end = new Date(Date.parse(day.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
-    rows.push(
-      'BEGIN:VEVENT', 'UID:zuoqi-' + start + '-' + key + '@wengualabs.com', 'DTSTAMP:' + stamp,
-      'DTSTART;VALUE=DATE:' + start, 'DTEND;VALUE=DATE:' + compact(end),
-      'SUMMARY:' + name + day.label, 'CLASS:PRIVATE', 'TRANSP:TRANSPARENT', 'END:VEVENT',
-    );
-  }
-  return [...rows, 'END:VCALENDAR', ''].join('\r\n');
+    if (key < 0) throw new Error('排期格式错误');
+    return { uid: `zuoqi-${day.date.replace(/-/g, '')}-${key}`, date: day.date, title: name + day.label };
+  }), now);
 }

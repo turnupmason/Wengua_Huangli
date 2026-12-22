@@ -7,7 +7,7 @@ import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, BadTime, Form, Hint, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, Form, Hint, Live, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { date: string; time: string };
@@ -16,10 +16,10 @@ type F = { date: string; time: string };
 const READ: Record<string, { tone: Tone; tag: string; head: string; say: string; ban: string; zhao: string; deng: string; cai: string; todo: string }> = {
   大安: { tone: 'ji', tag: '吉', head: '安稳，事事顺', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
   留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「还没梳妆好」：事情没准备停当，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '还在路上，要多等些时候', cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
-  速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，趁这会儿去。' },
-  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '这会儿别争执、别急着拍板；过了这个时辰再说。' },
-  小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事、要见的人，趁这会儿去。' },
-  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '不急的话，换个日子、时辰再起一课。' },
+  速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，就趁这个时辰。' },
+  赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '这个时辰里别争执、别急着拍板；过了再说。' },
+  小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事、要见的人，就趁这个时辰。' },
+  空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '难成，成了也不长久', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '一时难有收获', todo: '不急的话，换个日子、时辰再起一课。' },
 };
 
 export default function XiaoliurenTool() {
@@ -34,8 +34,12 @@ export default function XiaoliurenTool() {
       setRes(null);
       return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
     }
+    if (!okTime(form.time)) {
+      setRes(null);
+      return fail('time', '请先选时刻；小六壬按时辰起课，没有时刻算不了。');
+    }
     ok();
-    const l = lunarOf(form.date, okTime(form.time) ? form.time : now.time);
+    const l = lunarOf(form.date, form.time);
     setRan(form);
     setRes(xiaoliuren(l.month, l.day, l.zhi, l.leap));
   };
@@ -52,8 +56,7 @@ export default function XiaoliurenTool() {
         /* 设计复审 g5-20：子时的说明挪到时刻框下面 */
       >
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        <label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label>
-        <BadTime t={form.time} />
+        <Bad at={at('time')}><label>时刻<Hint>夜里 23 点以后算子时，日子仍按当天。</Hint><DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

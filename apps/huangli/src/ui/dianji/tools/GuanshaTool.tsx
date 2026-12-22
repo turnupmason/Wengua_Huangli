@@ -25,7 +25,7 @@ const short = (label: string) => nm(label).replace(/（.*）$/, '');
 const PLAIN: Record<string, string> = {
   百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。',
   千日关: '「千日」大约是三岁以前，这几年多留心别让孩子受惊、着凉。',
-  铁蛇关: '小时候带孩子要多费心些，出水痘、疹子时多照看。',
+  铁蛇关: '小时候带孩子要多费心些，平时多照看。',
   短命关: '名字是旧时的叫法，不是说寿命短，意思只是小时候多照看些。',
   夜啼关: '这样的孩子小时候夜里容易哭闹，哄睡多些耐心。',
   四柱关: '小时候别太早让孩子坐学步车、站在栏车里。',
@@ -79,6 +79,10 @@ export default function GuanshaTool() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
       return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '请先填孩子的出生日期。');
+    }
+    if (form.date > `${Number(now.date.slice(0, 4)) + 1}${now.date.slice(4)}`) {
+      setRes(null);
+      return fail('date', '这一天还没到，请核对孩子的出生日期；怀着的可以填预产期，一年以内的都能算。');
     }
     ok();
     setRan(form);

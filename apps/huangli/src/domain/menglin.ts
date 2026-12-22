@@ -59,7 +59,9 @@ const stop = (q: string) => ML_STOP.slice().sort((a, b) => b.length - a.length).
 const blank = (q: string) => {
   const n = q.replace(/\s+/g, '').replace(ML_DEAD, '去世的');
   const p = n.replace(/父亲|母亲|爸爸|妈妈|老爸|老妈/g, '父母');
-  return stop(p === n ? n : n + '　' + p);
+  // 2026-12-21 新用户试用：「牙齿掉了」「掉了一颗牙」就是书里的「掉牙」，原来只对上「牙齿」，大字成了「齿牙露，要打官司」
+  const ya = /牙齿?(?:都|全|也|自己|突然|忽然)*[掉脱]|掉(?:了|光|下)?.{0,3}牙/.test(n) && !n.includes('掉牙') ? `　掉牙${/[血拔打]/.test(n) ? '' : '又长'}` : ''; // 没说流血、被拔的，把「齿落更生」（掉了再长，吉）也列出来，不只列吓人的几条
+  return stop((p === n ? n : n + '　' + p) + ya);
 };
 
 /** 一条对上了哪些检索词（长词盖住的短词不再算）。 */
@@ -131,12 +133,15 @@ export function mlMiss(e: { t: string; k: string[] }, q: string): number {
   return (cs.length - Math.max(0, ...run)) / cs.length;
 }
 /**
- * 对得上：标题说的情形缺不到三分之一；两个字的标题（「虺蛇」）对上了主梦象（第一个检索词）也算。
+ * 对得上：标题说的情形缺不到三分之一（「齿牙露」对不上「牙齿掉了」）；两个字的标题（「虺蛇」）对上了主梦象（第一个检索词）也算。
  * 「工地塌方」只沾到「地」的「汗流地下」、「漏水」只沾到「水」的「水入心」、「砸到脚」的「足在手上」都不算。
  */
 export function mlFit(e: { t: string; k: string[] }, q: string): boolean {
   const m = mlMiss(e, q);
-  return m <= 1 / 3 || ([...e.t].length <= 2 && m <= 0.5 && mlHitKeys(e, blank(q)).includes(e.k[0]));
+  const cs = [...e.t], last = cs[cs.length - 1];
+  // 三个字的标题缺的正是末一个字（说情形的「露」），就不算
+  const lost = cs.length === 3 && m > 0.3 && ![last, ...(ML_SYN[last] ?? '')].some((w) => blank(q).includes(w));
+  return (m <= 1 / 3 && !lost) || ([...e.t].length <= 2 && m <= 0.5 && mlHitKeys(e, blank(q)).includes(e.k[0]));
 }
 /** 对得上的放前面（缺得少的先），其余照原来的先后；head：头一条对得上的，没有就不给（大字照周公书的规则）。 */
 export function mlOrder<T extends { k: string[]; t: string }>(hits: T[], q: string, limit = 8): { hits: T[]; head: T | undefined } {

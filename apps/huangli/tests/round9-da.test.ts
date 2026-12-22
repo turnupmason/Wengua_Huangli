@@ -32,7 +32,7 @@ describe('Q1 B：婚嫁、订婚、入宅、开业、宴客逢初一、赤狗、
     expect(tierOf(r.best[0])).toBe('次吉');
     expect(r.skipped).toMatch(/「上吉」的2月8日正逢正月初三赤狗日（民间一般不办喜事），有别的日子时不当最好/);
     expect(r.behind[0]).toMatchObject({ date: '2027-02-08' });
-    expect(r.behind[0].why).toMatch(/正逢正月初三赤狗日，民间一般不办喜事，有别的日子时不当第一张/);
+    expect(r.behind[0].why).toMatch(/正逢正月初三赤狗日，民间一般不办喜事，有别的日子就先选别的/);
     const list = good(feb).sort(compareWith()).map((d) => d.date);
     expect(list.indexOf('2027-02-08')).toBe(1);
     expect(list.indexOf('2027-02-05')).toBeGreaterThan(list.indexOf('2027-02-26')); // 除夕次吉排到不逢俗忌的「平」后面

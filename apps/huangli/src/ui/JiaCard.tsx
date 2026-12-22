@@ -357,8 +357,10 @@ const TimeBad = ({ t }: { t?: string }) => (badTime(t) ? <small className="alm-j
 
 /** 出生时刻与出生地时区（O-04②：在外地出生的，先换成北京时间再算生年）。 */
 function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTime: (v: string) => void; onTz: (v: string) => void; again?: boolean }) {
+  // 2026-12-21 新用户试用：多数人用不上，两个人各摆两格把表撑到四屏；收起来，立春那天出生、填过的直接打开
   return (
-    <>
+    <details className="alm-jia-fine" open={isLichunDay(date) || !!time || !!tz || undefined}>
+      <summary>{tidy(`${who}的出生时刻、出生地（选填；在海外出生或立春那天出生的才用得上）`)}</summary>
       <label>
         <span>{hint(`${who}的出生时刻（选填）`)}</span>
         <DateBox type="time" aria-label={`${who}的出生时刻`} value={time ?? ''} onChange={(e) => onTime(e.target.value)} />
@@ -368,7 +370,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
       </label>
       {/* 第四轮 O-13：出生地总是给出来，海外出生的不一定想到先填时刻 */}
       <BirthPlace who={who} date={date} time={time} tz={tz} onTz={onTz} again={again} />
-    </>
+    </details>
   );
 }
 
@@ -711,7 +713,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
       <span className="alm-jia-label">{hint(`房子大门朝哪个方向${need === true ? '（建议填；不知道就选最下面一项）' /* 复审 g2-65：不填也能保存，原写「必填」和「不知道朝向」那一项矛盾 */ : '（装修、动土、搬家、安床、安灶要看；只看人的事可以不填）'}`)}</span>
       {/* 第四轮 B-37：一句一件事 */}
       {/* 第五轮 B-09：室内装修不看朝向，不说「装修按新房」 */}
-      <p className="alm-jia-small">{tidy("这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。")}</p>
+      <p className="alm-jia-small">{tidy(event === 'banjia' && !jia.shan ? '搬家看新房：就填要搬进的那处大门朝哪边。现在住的房子不用填。' /* 2026-12-21 新用户试用：从搬家点进来的，都会直接填新房 */ : '这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。')}</p>
       <Direction value={draft.shan} none={draft.noHouse} allowNone onNone={(v) => setDraft((d) => ({ ...d, noHouse: v || undefined, shan: v ? undefined : d.shan }))} onChange={(s) => setDraft((d) => ({ ...d, shan: s || undefined }))} />
       {draft.noHouse && <p className="alm-jia-small">{tidy("不看房子：只按生肖挑。结婚、开业、出行等照常挑；装修动土、搬家就不按房子朝向挑了。")}</p>}
       {!shopOut && placesBlock}
@@ -805,7 +807,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="以谁为主">
             {/* D-0021 第 22 点：两人都填了生日由用户选，不默认男方；只填了一个就按填了的那一个 */}
-            <span className="alm-jia-label">以谁为主（{who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : '房子在谁名下、谁主事，就选谁'}）</span>
+            <span className="alm-jia-label">以谁为主（{who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : '必选；房子在谁名下、谁主事，就选谁'}）</span>
             <button type="button" aria-pressed={eff.lead === '丈夫'} onClick={() => setDraft((d) => ({ ...d, lead: '丈夫' }))}>以{me}为主</button>
             <button type="button" aria-pressed={eff.lead === '妻子'} onClick={() => setDraft((d) => ({ ...d, lead: '妻子' }))}>以{she}为主</button>
           </div>
@@ -910,7 +912,7 @@ export function JiaCard({ need, onSaved, event, fold, lite, deferForm, initialOp
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="以谁为主">
             {/* D-0021 第 22 点：两人都填了生日由用户选，不默认男方；只填了一个就按填了的那一个 */}
-            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : '房子在谁名下、谁主事，就选谁'}）`)}</span>
+            <span className="alm-jia-label">{hint(`以谁为主（${who === '准备结婚' ? `结婚、订婚两人一起看，不用选` : '必选；房子在谁名下、谁主事，就选谁'}）`)}</span>
             <button type="button" aria-pressed={eff.lead === '丈夫'} onClick={() => setDraft((d) => ({ ...d, lead: '丈夫' }))}>以{me}为主</button>
             <button type="button" aria-pressed={eff.lead === '妻子'} onClick={() => setDraft((d) => ({ ...d, lead: '妻子' }))}>以{she}为主</button>
           </div>

@@ -147,7 +147,7 @@ export default function SuyaoTool() {
                 items={[
                   ...(p.tone !== 'xiong' ? [tidy(`上面宜做的事里，能自己定时间的，可以放在${when}。`)] : []),
                   ...(p.tone !== 'ji' ? [tidy('上面不宜的事，能挪就挪到下面标「宜」的日子。')] : []),
-                  <>{tidy('这是佛经里的说法，和黄历是两套；要为大事挑日子，')}<a className="dj-inline" href="#/pick">到「选日子」里看</a>。</>,
+                  <>{tidy('这是佛经里的说法，和黄历是两套，说法会不一样；搬家、结婚这类大事，以')}<a className="dj-inline" href="#/pick">「选日子」</a>{tidy('为准。')}</>,
                 ]}
               />
               <section>

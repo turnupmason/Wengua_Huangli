@@ -76,7 +76,7 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={`新娘上下车面朝${res.jiao}`}
-                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。`)}
+                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利。说的是人面朝哪边，和婚车往哪边开不是一回事。`)}
                 rows={[
                   res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>{tidy("婚期这天老书说的吉方，正好同一边")}</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>{tidy(`婚期这天的喜神方（老书说的吉方）`) /* 设计复审 g5-32：「不是一回事」只在「拜堂避开」那一行说一次 */}</small></>],
                   ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{tidy(`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`)}</small></>],

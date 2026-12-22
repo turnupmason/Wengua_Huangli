@@ -215,8 +215,8 @@ describe('D-0029 只提醒类折叠', () => {
     expect(pickSource).toMatch(/const songqin = /);
   });
   it('分享：只提醒的不带，末尾说还有几条旧俗讲究', () => {
-    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，打开链接能看到');
-    expect(shortHeed([], 3, 1)).toBe('另有 1 条旧俗讲究，打开链接能看到');
+    expect(shortHeed(['甲'], 3, 2)).toBe('甲；另有 2 条旧俗讲究，不影响等级');
+    expect(shortHeed([], 3, 1)).toBe('另有 1 条旧俗讲究，不影响等级');
     expect(shortHeed(['甲', '乙', '丙', '丁'], 3, 2)).toMatch(/另有 3 条小提醒和旧俗讲究/);
     expect(shortHeed(['甲'], 3)).toBe('甲');
   });

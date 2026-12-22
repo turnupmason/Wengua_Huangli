@@ -450,7 +450,7 @@ export default function QimingTool() {
         <Answer
           tone={pz.length ? 'ji' : 'ping'}
           head={head}
-          say={tidy(pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；能补上${que.join('、')}的排在前面` : ''}。` : sayNo)}
+          say={tidy(pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；能补上${que.join('、')}的排在前面：有的靠名字里的字，有的靠总笔画数（书上叫总格），每个名字下面都写明` : ''}。` : sayNo)}
           rows={wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : undefined}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}

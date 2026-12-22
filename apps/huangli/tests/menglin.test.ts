@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { gandeOn, matchGande, matchMenglin, mlHitKeys, mlJian, mlPlainCut, zhunStop, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
+import { gandeOn, matchGande, matchMenglin, mlHitKeys, mlJian, mlOrder, mlPlainCut, zhunStop, zhunVerdict, type DreamDay, type MenglinCheck, type MenglinData, type MenglinGande } from '../src/domain/menglin';
 
 // 虚构的小数据，只测匹配规则
 const mini = [
@@ -155,5 +155,22 @@ describe('推算 A1：整句对上的排在只沾一个梦象的前面', () => {
       { t: '阴雨', k: ['阴雨', '阴天下雨', '下雨'] },
     ];
     expect(matchMenglin(es, '梦见下雨，走在河边')[0].t).toBe('阴雨');
+  });
+});
+
+describe('2026-12-21 新用户试用：「牙齿掉了」就是掉牙', () => {
+  const es = [
+    { t: '齿牙露', k: ['露牙', '龇牙', '牙齿', '嘴唇'] },
+    { t: '牙落无血', k: ['掉牙', '牙掉了', '牙齿脱落', '不流血'] },
+    { t: '齿落更生', k: ['掉牙又长', '长新牙', '牙齿'] },
+  ];
+  it('大字不拿「齿牙露」（打官司）；「齿落更生」（吉）排进前两条', () => {
+    const r = mlOrder(matchMenglin(es, '梦见牙齿掉了'), '梦见牙齿掉了');
+    expect(r.head?.t).toBe('牙落无血');
+    expect(r.hits.slice(0, 2).map((e) => e.t)).toContain('齿落更生');
+  });
+  it('流了血、被拔掉的不添「又长」', () => {
+    expect(matchMenglin([es[2]], '梦见牙齿掉了流了好多血')).toHaveLength(1);
+    expect(mlOrder(matchMenglin(es, '梦见牙齿掉了流了好多血'), '梦见牙齿掉了流了好多血').head?.t).not.toBe('齿牙露');
   });
 });

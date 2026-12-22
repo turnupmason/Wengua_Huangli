@@ -272,8 +272,8 @@ export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
-  // 和复制文字同一套几行（第五轮 E-31：两边说法不一）；图上只有二维码，说「扫码能看到」（第八轮 S6）
-  const s = dayShareLines({ ...opts, img: true });
+  // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
+  const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
   // 第六轮根因④：和复制文字同一套几行、同一顺序（胎神也在）
   const lines = [coupleLine, opts.placeLine, ...s.why, s.heed && `要留意：${s.heed}`, s.chong, s.hours, s.fang, s.taishen].filter((x): x is string => !!x).map((l) => whoSay(sayLite(l), opts.who));

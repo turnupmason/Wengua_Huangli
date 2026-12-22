@@ -1,7 +1,7 @@
 /**
  * 推算「文昌位与考试」：学生生日（可从「我家」孩子带入）、考试日子（可空）→ 各书文昌方位、文昌日时、科名山、土曲星、官国星。逻辑在 domain/wenchang.ts。
  */
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
@@ -21,6 +21,17 @@ const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
 
+/** 往后半年的文昌日里，「选日子 › 入学拜师」也到「平」以上的，最多三天；五天一批，够了就不再取。 */
+async function pickDays(zhi: string, from: string): Promise<string[]> {
+  const all = nextZhiDays(zhi, from, 15);
+  const ok: string[] = [];
+  for (let i = 0; i < all.length && ok.length < 3; i += 5) {
+    const ls = await Promise.all(all.slice(i, i + 5).map((d) => fetchLeaf(d)));
+    ls.forEach((l, k) => { if (!/凶/.test(l.tiers?.ruxue ?? '凶')) ok.push(all[i + k]); });
+  }
+  return ok.slice(0, 3);
+}
+
 export default function WenchangTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
@@ -39,6 +50,9 @@ export default function WenchangTool() {
   const [res, setRes] = useState<Wenchang | null>(null);
   // 第九轮 T6（z8-B3）：考试那天在「选日子 › 考试面试」是几等（今日页同一套，免费可取）；取不到就不写
   const [examTier, setExamTier] = useState<ZongTier | undefined>();
+  // 2026-12-21 新用户试用：推荐的三个文昌日，「选日子 › 入学拜师」里全是凶。只列「平」以上的；取不到（断网）照列并说明没核对
+  const [okDays, setOkDays] = useState<string[] | 'net' | null>(null);
+  const runNo = useRef(0);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const run = () => {
@@ -60,7 +74,11 @@ export default function WenchangTool() {
     setRan(form);
     setExamTier(undefined);
     if (form.exam) fetchLeaf(form.exam).then((l) => setExamTier(l.tiers?.kaoshi), () => {});
-    setRes(wenchang(yearGz(form.birth, form.time)!, now.date, form.exam || undefined));
+    const w = wenchang(yearGz(form.birth, form.time)!, now.date, form.exam || undefined);
+    setRes(w);
+    setOkDays(null);
+    const mark = (runNo.current += 1);
+    pickDays(mainZhi(w).zhi, now.date).catch(() => 'net' as const).then((x) => { if (runNo.current === mark) setOkDays(x); });
   };
   useReplay(run);
   const who = ran?.who || '学生';
@@ -87,7 +105,7 @@ export default function WenchangTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
           const m = mainZhi(res);
-          const days = nextZhiDays(m.zhi, now.date);
+          const days = okDays === 'net' ? nextZhiDays(m.zhi, now.date) : okDays ?? [];
           const year = now.date.slice(0, 4);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;
@@ -106,15 +124,15 @@ export default function WenchangTool() {
                 head={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`}
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。`)}
                 rows={[
-                  ['挑日子', <><Keep>{days.map((date, i) => (i && date.slice(0, 4) === days[i - 1].slice(0, 4) ? (date.slice(5, 7) === days[i - 1].slice(5, 7) ? `${Number(date.slice(8))}日` : md(date, date.slice(0, 4))) : md(date, year))).map((x, i) => (i && days[i].slice(0, 4) !== days[i - 1].slice(0, 4) ? `；${x}` : i ? `、${x}` : x)).join('')}</Keep>{/* 设计复审 g5-34：跨年时按年份分组「12月22日；2027年1月3日、15日」，不是第一个不写年、后两个写 */}<small>{tidy(`逢「${m.zhi}」的日子，12 天一次`)}</small></>],
+                  ['挑日子', !okDays ? '正在挑……' : !days.length ? <>最近半年没有合适的<small>{tidy(`逢「${m.zhi}」的日子，这半年里「选日子」都说不宜入学拜师`)}</small></> : <><Keep>{tidy(days.map((date, i) => (i && date.slice(0, 4) === days[i - 1].slice(0, 4) ? (date.slice(5, 7) === days[i - 1].slice(5, 7) ? `${Number(date.slice(8))}日` : md(date, date.slice(0, 4))) : md(date, year))).map((x, i) => (i && days[i].slice(0, 4) !== days[i - 1].slice(0, 4) ? `；${x}` : i ? `、${x}` : x)).join(''))}</Keep>{/* 设计复审 g5-34：跨年时按年份分组「12月22日；2027年1月3日、15日」，不是第一个不写年、后两个写 */}<small>{tidy(okDays === 'net' ? `逢「${m.zhi}」的日子，12 天一次；没连上网，还没和「选日子」核对` : `逢「${m.zhi}」的日子里，「选日子」也说可以入学拜师的`)}</small></>],
                   ['挑时辰', night ? <>{PERIOD[m.zhi]}<small>{tidy('这个时辰在夜里，一般用不上；白天按上面的日子办就行')}</small></> : PERIOD[m.zhi]],
-                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试日子是学校定的，照常去考。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{tidy(examTier ? `（「选日子 › 考试面试」这天是「${examTier}」）` : '') /* D-0037 Q7 B：先说照常去考，等级放后 */}</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试日子是学校定的，照常去考。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}`}>看那天的时辰</a>{tidy(examTier && !/凶/.test(examTier) ? `（「选日子 › 考试面试」这天是「${examTier}」）` : '') /* 2026-12-21：文昌日都是午日，古书对考试多说不宜，这里亮「大凶」只会吓到人；点过去第一句就是照常去考，等级也在 */ /* D-0037 Q7 B：先说照常去考，等级放后 */}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               <Todo
                 items={[
                   tidy(`站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
-                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，挑上面的日子${night ? '，白天照常的时间去办' : `，${PERIOD[m.zhi]}去办`}。`),
+                  tidy(`开学报到、拜师、第一次上课、报名这类能自己定时间的事，${days.length || !okDays ? '挑上面的日子' : '到「选日子」的「入学拜师」挑'}${night ? '，白天照常的时间去办' : `，${PERIOD[m.zhi]}去办`}。`),
                   '考试、上课的时间是学校定的，改不了也没关系。',
                 ]}
               />

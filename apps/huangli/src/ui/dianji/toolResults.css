@@ -25,7 +25,7 @@
 .dj-ans { margin: 0; padding: 18px 20px 16px; border-radius: 14px; border: 1px solid var(--rule-2); border-inline-start: 4px solid var(--jin); background: var(--card); }
 .dj-ans.is-ji { border-inline-start-color: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--xiong); }
-.dj-ans-head { margin: 0; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
+.dj-ans-head { margin: 0; font: 600 min(var(--fs-2xl), 8vw)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
 .dj-ans-head .dj-ph { display: inline-block; max-width: 100%; }
 .dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.75 var(--sn); color: var(--mo); }
 .dj-ans-rows { margin: 14px 0 0; }
@@ -108,6 +108,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (min-width: 681px) { .app .dj-toolpage .dj-tool .pro-form button[type='submit'] { width: 100%; } }
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
+.app .dj-result :is(.alm-nw, .dj-ph) .alm-nw { white-space: nowrap; } /* 里面的「60 天」仍不拆 */
 .app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
 /* 结果里一张表、一张图上面的小标题（六宫一览、屋里各个方位……）与「可以这样用」同一个样子 */
 .dj-tool .dj-result h3.dj-h { margin: 0 0 8px; font: 600 var(--fs-lg)/1.5 var(--hd); letter-spacing: 0; color: var(--mo); }

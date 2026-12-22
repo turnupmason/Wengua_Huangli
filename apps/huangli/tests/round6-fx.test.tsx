@@ -51,7 +51,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       expect(text.split('\n')[0], at).toContain(fixedDay(j.cautions) ? `照常办（另外择日办的：${tierOf(j)}）` : `日，${tierOf(j)}（`);
       expect(img.tier, at).toBe(tierOf(j));
       // 图上的每一行，文字里都有（同一份）
-      for (const l of img.lines) expect(text, at).toContain(l.replace('扫码能看到', '打开链接能看到')); // 第八轮 S6：图上只有二维码，说「扫码能看到」
+      for (const l of img.lines) expect(text, at).toContain(l);
       // 升降原因：详情「为什么」里每一次升、降，分享里都有，最后一等对得上
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
       const line = noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })); // 2026-12-17：分享不说「不再往下降」
@@ -63,7 +63,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       }
       // 提醒：详情「留意」各条都进分享（认得的写成短句）
       const items = heedItems(j, s.why, { ev, shan: o.shan, owners: o.owners, single: true, grave: o.grave, couple: c });
-      // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒，打开链接能看到」（链接短码照带，落地页照写）
+      // fix15 T13（m5）：「要留意」多于三条时分享只留三条，其余写「另有 N 条小提醒」（链接短码照带，落地页照写）
       const kept = items.map((i) => i.text).filter(Boolean);
       const cut = kept.length > 3 && /另有 \d+ 条小提醒/.test(text); // D-0029：带只提醒条数时说「小提醒和旧俗讲究」；第八轮 S6：旧俗讲究只数详情折叠那几条，总数不再等于 kept.length - 3（原断言按它算）
       for (const x of detailCautions(j, ev, o.shan)) {

@@ -230,7 +230,7 @@ describe('C12（x5）：家有孕妇，选日子安床、搬家跟日课单同�
       if (alt) expect(taishenMonthWarn(r.best[0].lunarLabel, 'anchuang')).toBe('');
       else expect(tierOf(r.best[0])).not.toBe('平');
       // 等级更高的胎神日，说明里写「不当最吉」
-      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉|不当第一张/.test(x.why))).toBe(true); // D-0037 Q2：说「有别的日子时不当第一张」
+      if (alt && good.some((d) => !prefer.of(d) && tierOf(d) !== tierOf(r.best[0]))) expect(r.behind.some((x) => /不当最吉|就先选别的/.test(x.why))).toBe(true); // D-0037 Q2：说「有别的日子时不当第一张」
       // 不带 notTop（安葬《永吉》同级排前那种）照旧按等级取第一
       const rank = (t: string) => ['上吉', '次吉', '平'].indexOf(t);
       expect(rank(tierOf(rankMonth(good, false, { ...prefer, notTop: undefined }).best[0]))).toBe(Math.min(...good.map((d) => rank(tierOf(d)))));

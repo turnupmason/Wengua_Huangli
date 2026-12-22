@@ -1,5 +1,12 @@
 # 交接（HANDOFF）
 
+## 2026-12-21（续二十一）· 新用户走查（分支 claude/visual-audit，PR #57 未合；上一提交 446954bb；规则集不变）
+
+- 改了什么见 CHANGELOG「续二十一」。只改文字、展示、分享，没有动判定。
+- 留给创始人定：①起名「能补上水」现在笔画总数补和字补同等排前，要不要字补优先（改排序）；②免费版要不要露出「几部说宜、几部说忌」当理由；③发帖稿 `docs/site/LAUNCH_POSTS.md` 由谁、何时发。
+- 没做：App Store、TestFlight 上传；真机与 VoiceOver 没核。
+- iOS 编译：桌面 App 内置的编译工具会卡在 macOS「访问文稿文件夹」授权上，用终端 `xcodebuild … -derivedDataPath <目录>` 即可。
+
 ## 2026-12-22（续二十）· 上线后逐页检查（分支 claude/visual-audit，上一提交 7b750d7f；规则集不变）
 
 - 续十九已合进主线并上线（合并提交 7b750d7f）。本轮改了什么见 CHANGELOG「续二十」。

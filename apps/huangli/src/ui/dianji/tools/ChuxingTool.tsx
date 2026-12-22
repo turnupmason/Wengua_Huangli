@@ -40,8 +40,6 @@ export function bookSay(good: string[], bad: string[]): string {
 const DAYTIME = '卯辰巳午未申酉戌';
 /** 结论里的时辰：每个「辰时 7–9 点」不在中间断行。 */
 const hourList = (zs: string[], end = '') => zs.map((z, i) => <span key={z} className="cx-nw">{`${PERIOD[z]}${i < zs.length - 1 ? '、' : end}`}</span>);
-/** 八方图格子里的缘由，窄屏一格只放得下四五个字。 */
-const cellSay = (w: string) => w.replace('在这边', '在此').replace('这天忌往这边', '忌往这边').replace(/^(.)时忌这边$/, '$1时忌此').replace('景门，两说', '景门');
 /** 方向宜不宜的缘由，白话一句（fangTag 的 why）。 */
 const whySay = (w: string) =>
   w === '鹤神在这边' ? '鹤神（每天换方位的神）在这边，别迎着走'
@@ -56,19 +54,15 @@ const whySay = (w: string) =>
 const GRID: (Fang | '')[] = ['西北', '正北', '东北', '正西', '', '正东', '西南', '正南', '东南'];
 function Compass({ res }: { res: Chuxing }) {
   return (
-    <figure className="dj-plan9">
+    <figure className="dj-plan9 cx-plan">
       <div className="dj-plan9-grid" role="table" aria-label="这天八个方向宜不宜">
         {GRID.map((f) => {
           if (!f) return <div key="c" className="dj-plan9-c" role="row"><span role="cell">你在这里</span></div>;
           const t = fangTag(res, f);
-          // 推算 A4：每格固定先写门名一行，再一项一行写神煞（鹤神、太白所在的格也写出是哪个门）
-          const men = res.bamen.find((x) => x.fang === f)!.men;
-          const lines = [`${men}门`, ...t.why.filter((w) => !/^.门/.test(w)).map(cellSay)];
           return (
             <div key={f} role="row">
               <b role="rowheader">{tidy(f)}</b>
               <span role="cell"><Tag tone={TONE[t.v]}>{t.v}</Tag></span>
-              <span className="cx-why">{lines.map((x, i) => <span key={x} className={`alm-nw${i ? ' cx-ji' : ''}`} style={{ display: 'block' }}>{x}</span>) /* 设计复审 g5：门名之后的都是忌讳，凶色小字，和门名分开 */ /* 通读 A69：一项一行，不用顿号（顿号挂在行尾像话没说完） */ /* 每一项不拆，格子里不剩「门」一个字 */}</span>
             </div>
           );
         })}
@@ -177,7 +171,7 @@ export default function ChuxingTool() {
                   ['出行专书另一说', <>{bookSay(good, bad)}<small>{tidy(`${good.join('，')}${good.length && bad.length ? '；但' : ''}${bad.join('，')}`)}</small></>],
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
-                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺，能改道的尽量别往那几边'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("其余方向不太顺，能改道的尽量别往那几边")}</small></> : <>{res.hour ? '这个钟点往哪边都不太顺' : '这天往哪边都不太顺'}<small>{tidy("非走不可的，路上多留心就好")}</small></>],
+                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '其余方向不太顺；地方早就定了的不必改，路上多留心就好'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("其余方向不太顺；地方早就定了的不必改，路上多留心就好")}</small></> : <>{res.hour ? '这个钟点往哪边都不太顺' : '这天往哪边都不太顺'}<small>{tidy("非走不可的，路上多留心就好")}</small></>],
                   ...(mine ? [[`往${ran.fang}` /* 设计复审 g5-31：和上一行「往哪边走」不再像同一问 */, <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
                   ['几点出发好', pickLine ? <>{/^[^：；]+$/.test(pickLine) ? pickLine.split('、').map((x) => <span key={x} className="cx-nw" style={{ display: 'block' }}>{x}</span>) /* 推算 B10：一个时辰一行，行尾不挂顿号 */ : tidy(pickLine)}<small>{tidy(`${hl?.today ? '按这天的时辰盘，挑出门常用时段里的好时辰（和「今日」同一份）' : '和「选日子」里「出行」挑的时辰一样'}${hl?.cut ? `；已去掉《玉匣记》说不宜往${ran.fang}去的时辰` : ''}`)}</small></> : hlOk ? <>没有特别好的出发时辰<small>{tidy("照方便的时间出发就好")}</small></> : <>正在取……</>],

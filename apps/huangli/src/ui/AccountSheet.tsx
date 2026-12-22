@@ -8,7 +8,7 @@
  */
 import './AccountContent.css';
 import { useEffect, useState, type FormEvent } from 'react';
-import { PICK_COUNT } from '../domain/almanacShared';
+import { EVENT_LIST, PICK_COUNT } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, TRIAL_NOTE, approxLocal, localRegion, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
@@ -81,6 +81,17 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   );
 }
 
+/** 从某件事的选日子页点来的：先说这件事开通后多看到什么，其余收在下面。 */
+function askedEvent() {
+  const id = location.hash.startsWith('#/pick') ? new URLSearchParams(location.hash.split('?')[1]).get('e') : null;
+  return EVENT_LIST.find((x) => x.id === id)?.label;
+}
+const forEvent = [
+  '哪几天能办、哪几天别用，全年逐日标好等级',
+  '每一天哪部书说宜、哪部说忌，原话摆给你看',
+  '当天几点办好；填了我家，再按家里人的生肖筛一遍',
+];
+
 function requestedProduct() {
   const query = new URLSearchParams(location.hash.split('?')[1]);
   if (query.get('join') !== '1') return;
@@ -91,12 +102,21 @@ function requestedProduct() {
 /** 未登录、为开通而来：先说会员有什么，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
+  const label = askedEvent();
+  const list = (xs: string[]) => <ul className="acct-perks">{xs.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>;
   return (
     <div className="acct-pitch">
-      <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+      {label ? (
+        <>
+          <h3>{tidy(`为「${label}」挑日子，开通后能看`)}</h3>
+          {list(forEvent)}
+          <details className="acct-more"><summary>{tidy('还包括日课单、推算和典籍')}</summary>{list([PERKS[0], ...PERKS.slice(3)])}</details>
+        </>
+      ) : list(PERKS)}
+      <p className="acct-trial">{tidy(`首次订阅有 ${HUANGLI_PRODUCTS[1].trialDays} 天免费试用`)}</p>
       <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
       {!requested && approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-muted">{tidy(APPROX_NOTE)}</p>}
-      <p className="acct-muted">{tidy(TRIAL_NOTE)}</p>
+      <p className="acct-muted">{tidy(`试用期内取消不扣费。${TRIAL_NOTE}`)}</p>
       <p className="acct-muted">{tidy(PAY_NOTE)}</p>
       <Refund />
     </div>

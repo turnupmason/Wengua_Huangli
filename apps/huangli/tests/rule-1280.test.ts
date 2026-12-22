@@ -208,7 +208,7 @@ describe('第 7、13 点：家有孕妇，安床日胎神在床同级排后；�
     expect(taishenRank(b.lunarLabel, b.ganzhi, 'anchuang')).toBe(2);
     const r = rankMonth([a, b], true, taishenPrefer('anchuang'));
     expect(r.best.map((d) => d.date)).toEqual(['2027-03-02']);
-    expect(r.behind[0].why).toBe('「上吉」，但这天胎神正在床（家有孕妇），有别的日子时不当第一张'); // D-0037 Q2 B 起跨档排后（原「安床同级排后」）
+    expect(r.behind[0].why).toBe('「上吉」，但这天胎神正在床（家有孕妇），有别的日子就先选别的'); // D-0037 Q2 B 起跨档排后（原「安床同级排后」）
   });
   it('只剩日胎神在床的上吉时，仍当最吉（只排后、不让位）', () => {
     const lab = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].find((m) => !taishenMonthWarn(`${m}月初一`, 'anchuang'))!;

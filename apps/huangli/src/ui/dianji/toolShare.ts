@@ -3,7 +3,7 @@
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
-import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -107,6 +107,9 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
 export async function shareCard(x: ToolCard) {
   return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
 }
+
+/** 只画不送：选日子免费预告那一天的分享图（按钮自己出预览）。 */
+export const toolCardFile = (x: ToolCard) => renderPng((c) => draw(c, x), follow(`问卦黄历-${x.file}.png`));
 
 /** 用户选择的是复制，失败时保留当前页面和原文。 */
 export async function copyWords(text: string): Promise<string> {

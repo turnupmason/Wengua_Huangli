@@ -244,6 +244,10 @@ export default function XiufangTool() {
           const zg = isZhong && res.zhongGrade ? res.zhongGrade : gradeOf(res.zhong);
           // 整年都不宜（太岁、岁破这类）就说「今年」，不说「这个月」
           const headWhen = all === 'bu' && buYear && res.m ? (thisY ? '今年' : `${res.y}年`) : when;
+          // 2026-12-21 新用户试用：大字「南边不宜动」，下面偏东、偏西却标「宜动」——一方里只有一段不宜的，大字就说是哪一段
+          const okP = res.picks.filter((p) => p.grade === 'ji' || p.grade === 'kong');
+          const badP = res.picks.filter((p) => p.grade === all);
+          const part = mixed && !isZhong && !extraG.length && okP.length > 0 && badP.length > 0 && all !== 'ji' && all !== 'kong';
           const say = {
             bu: `老书说这段时间这一方不宜动土、修造，${res.m && !buYear ? '换个月份再动' : '等明年立春以后再动'}。`,
             zhi: '这一方有凶神（书上叫「煞」），老书说化解了才能动。',
@@ -255,8 +259,8 @@ export default function XiufangTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={w.tone}
-                head={`${name}：${headWhen}${w.head}`}
-                say={tidy(`${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`)}
+                head={part ? `${badP.map((p) => fangName(p.shan)).join('、')}：${headWhen}${w.head}；${okP.map((p) => fangName(p.shan)).join('、')}可以动` : `${name}：${headWhen}${w.head}`}
+                say={tidy(`${say}${mixed ? part ? '同一边分三段看，动工前在屋子正中用指南针量准是哪一段。' : '这一方左、中、右三段不一样。' : ''}`)}
                 rows={[
                   ...((seen: Set<string>) => res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),

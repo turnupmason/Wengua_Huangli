@@ -7,11 +7,12 @@ import { PICK_COUNT, tierOf } from '../src/domain/almanacShared';
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
-  expect(page).toContain('八部古书合看');
+  expect(page).toContain('八部古书一起看');
   // 表里八部书都列出：第八部《剋择讲义》一行只复核、不计票
   expect(page).toContain('最后一行《剋择讲义》不计票，只复核忌日。');
   expect(page).toContain('<tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td aria-describedby="review-note">可化解†</td><td aria-describedby="review-note">可化解†</td><td>—</td></tr>');
-  expect(page).toContain(`可选 ${PICK_COUNT} 件事`);
+  expect([...page.matchAll(/(\d+) 件/g)].map((m) => Number(m[1])).filter((n) => n > 50)).toContain(PICK_COUNT);
+  for (const m of page.matchAll(/(\d+) 件事/g)) expect(Number(m[1])).toBe(PICK_COUNT);
   for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
     const day = eventMonth('2027-04', event).days[16];
     const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;

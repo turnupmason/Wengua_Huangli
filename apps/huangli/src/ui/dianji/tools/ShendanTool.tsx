@@ -236,7 +236,7 @@ export default function ShendanTool() {
                       <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
                     ] as [ReactNode, ReactNode])}
                   />
-                  <Todo items={['把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
+                  <Todo items={[...(/财神/.test(res.q) ? ['民间另有正月初五「迎财神」的习俗，开市、拜财神多选这天；上面是《玉匣记》记的日子。'] : []), '把日子记下来，到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   {res.hits.length > 5 && (
                     <More title={`其余 ${res.hits.length - 5} 个日子`}>
                       <ul className="dj-list">
