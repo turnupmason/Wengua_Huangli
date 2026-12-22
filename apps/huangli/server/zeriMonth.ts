@@ -57,15 +57,16 @@ export function nearestGood(ev: EventId, from: string): AlmanacJudgedData | unde
   return d ? judged(ev, d) : undefined;
 }
 /** 选日子先给上班日的几件（同 PickView 的 WORK_FIRST，tests/round11-W2.test.ts 核对两边一样）。 */
-const WORK_FIRST = new Set<EventId>(['kaoshi', 'qiyue', 'maifang', 'shangren']);
+export const WORK_FIRST = new Set<EventId>(['kaoshi', 'qiyue', 'maifang', 'shangren']);
 /** 最好的一天逢周末、放假时先给的那个上班日，和选日子头一句同一天（teaserOf、yearCount 的 office）；best 空着＝这个月没有合适的，看最近的好日子是不是上班日。网页按大陆的假日。 */
-export function officeFirst(ev: EventId, month: string, from: string | null, best?: string): { date: string; tier: ZongTier } | undefined {
+export function officeFirst(ev: EventId, month: string, from: string | null, best?: string): Off | undefined {
   if (!WORK_FIRST.has(ev) || (best && office(best))) return undefined;
   const now = best && teaserOf(month, ev, undefined, from, undefined, undefined, false, undefined, undefined, 'now', undefined, office).office;
   if (now) return now;
   const y = yearCount(month, ev, undefined, from, undefined, undefined, undefined, office);
   return best || (y.near && !office(y.near.date)) ? y.office : undefined;
 }
+type Off = { date: string; tier: ZongTier; /** 只有几点能用 */ late?: string };
 export const offHead = (d: string) => (/[六日]/.test(wk(d)) ? '周末也能办的，' : '放假也能办的，');
 /** 等级后面接一句「只有 13–15 点能用」（r27-9、r33-1），和选日子同一句。 */
 export const onlySay = (only: string | undefined) => (only ? `<span class="only">${esc(only)}</span>` : '');
@@ -146,7 +147,7 @@ ${ctaCard(topicUrl(t, month), t.as ? `打开黄历，按「${t.as}」看` : `打
   return { body, meta: { title: `${ym(month)}${t.name}吉日：${main.title} · 问卦•黄历`, desc: main.desc, canon: `${BASE}/${t.slug}/${month}` } };
 }
 
-const offLine = (t: MonthTopic, d: { date: string; tier: ZongTier }, month: string) => `<p>要上班日办的，最近的是：<span class="nw"><b class="d"><a href="${topicUrl(t, d.date.slice(0, 7), d.date)}">${d.date.slice(0, 4) === month.slice(0, 4) ? '' : `${d.date.slice(0, 4)}年`}${day(d.date)}</a></b>${seal(d.tier)}</span></p>`;
+const offLine = (t: MonthTopic, d: Off, month: string) => `<p>要上班日办的，最近的是：<span class="nw"><b class="d"><a href="${topicUrl(t, d.date.slice(0, 7), d.date)}">${d.date.slice(0, 4) === month.slice(0, 4) ? '' : `${d.date.slice(0, 4)}年`}${day(d.date)}</a></b>${seal(d.tier)}</span>${onlySay(d.late ?? '')}</p>`;
 type Main = { html: string; few: string; title: string; desc: string };
 function plainMonth(t: MonthTopic, month: string, from: string | null, win: string[]): Main {
   const p = pickMonth(t, month, from);
@@ -166,7 +167,7 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, win: stri
   const tier = tierOf(j);
   const only = lateSay(j, t.ev);
   const head = `${off ? `${offHead(j.date)}${Number(month.slice(5))}月` : p.spring?.before && p.spring.after ? (j.date === p.spring.before.date ? '年前' : '年后') : ''}${good(tier) ? '最好' : '相对好'}的一天`;
-  const html = `${off ? `<section class="card"><h2>要上班日办的，最${off.date.startsWith(month) ? '好' : '近'}的一天</h2><p class="best"><span class="nw"><b class="d big">${off.date.startsWith(month) ? '' : `${off.date.slice(0, 4)}年`}${day(off.date)}</b>${seal(off.tier)}</span>${onlySay(lateSay(judged(t.ev, off.date), t.ev))}</p><p class="more"><a href="${topicUrl(t, off.date.slice(0, 7), off.date)}">看${md(off.date)}这天为什么 ›</a></p></section>
+  const html = `${off ? `<section class="card"><h2>要上班日办的，最${off.date.startsWith(month) ? '好' : '近'}的一天</h2><p class="best"><span class="nw"><b class="d big">${off.date.startsWith(month) ? '' : `${off.date.slice(0, 4)}年`}${day(off.date)}</b>${seal(off.tier)}</span>${onlySay(off.late ?? '')}</p><p class="more"><a href="${topicUrl(t, off.date.slice(0, 7), off.date)}">看${md(off.date)}这天为什么 ›</a></p></section>
 ` : ''}<section class="card"><h2>${head}<small>${rest}</small></h2>
 <p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tier)}</span>${onlySay(only)}</p>
 <p>${chongLine(j)}。</p>

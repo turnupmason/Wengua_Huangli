@@ -124,7 +124,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       const lines: string[] = [];
       if (r.top || r.flat) lines.push(`<p>${r.top ? `好日子 <b>${r.top}</b> 天` : '没有好日子'}${r.flat ? `，<span class="nw">另有 ${r.flat} 天可以考虑。</span>` : '。'}</p>`);
       const off = officeFirst(ev, m, i === 0 ? today : null, r.best?.date);
-      const offLine = off ? `<p${r.best ? ' class="best"' : ''}>要上班日办的，最${off.date.startsWith(m) ? '好' : '近'}的是：<span class="nw"><b class="d">${off.date.slice(0, 4) === m.slice(0, 4) ? '' : `${off.date.slice(0, 4)}年`}${md(off.date)}（${wk(off.date)}）</b>${seal(off.tier)}</span></p>` : '';
+      const offLine = off ? `<p${r.best ? ' class="best"' : ''}>要上班日办的，最${off.date.startsWith(m) ? '好' : '近'}的是：<span class="nw"><b class="d">${off.date.slice(0, 4) === m.slice(0, 4) ? '' : `${off.date.slice(0, 4)}年`}${md(off.date)}（${wk(off.date)}）</b>${seal(off.tier)}</span>${onlySay(off.late ?? '')}</p>` : '';
       if (r.best) {
         lines.push(offLine);
         const best = `${md(r.best.date)}（${wk(r.best.date)}）`;
@@ -139,7 +139,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
         if (r.weekend) lines.push(`<p>最近的周末${/吉/.test(r.weekend.tier) ? '好日子' : '能办的日子'}：<span class="nw"><b class="d">${md(r.weekend.date)}（${wk(r.weekend.date)}）</b>${seal(r.weekend.tier)}</span>${onlySay(oftenOf(r.weekend.date, 1, [{ e: ev }]).days[0]?.tiers[0]?.only)}</p>`);
         if (i === 0) desc = `${ym(m)}宜${doing}的${r.best.tier === '平' ? '可考虑日子' : '最好一天'}是${md(r.best.date)}（${r.best.tier}${only ? `，${only}` : ''}）${r.best.qm === undefined ? '' : '，这天是清明'}${r.top ? `，好日子 ${r.top} 天` : ''}。${BOOKS_N}择日古书合看，免费看每月最好的一天。`;
       } else {
-        lines.push(`<p>这个月没有宜${doing}的日子。</p>`, offLine);
+        lines.push(`<p>这个月没有宜${doing}的日子。</p>`);
       }
       // D-0038 第五节：没有好日子的月份，同一眼里给最近哪天好（和选日子「最近的好日子是」同一天）
       let far: ReturnType<typeof nearestGood>;
@@ -148,6 +148,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
         // 往后一年也没有上吉、次吉的，本月已有「平」就不必再给一个「平」
         if (far && !(tierOf(far) === '平' && r.best)) lines.push(aheadLines(ev, m, far, `<p>往后最近${tierOf(far) === '平' ? '可以考虑的日子' : '的好日子'}：<span class="nw"><b class="d">${far.date.slice(0, 4) === m.slice(0, 4) ? '' : `${far.date.slice(0, 4)}年`}${md(far.date)}（${wk(far.date)}）</b>${seal(tierOf(far))}</span>${onlySay(lateSay(far, ev))}</p>${qingNote(ev, far)}`));
       }
+      if (!r.best) lines.push(offLine); // 先说最近的好日子，再说最近的上班日（同选日子）
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
       if (sangHere.length && !(sangHere.length === 1 && sangHere[0] === r.best?.date)) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
