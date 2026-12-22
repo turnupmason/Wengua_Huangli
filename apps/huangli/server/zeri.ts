@@ -33,9 +33,9 @@ export const nextMonth = (m: string) => {
 export const beijingToday = (now: Date) => new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const tierCls = (t: ZongTier) => (t === '上吉' || t === '次吉' ? 'ji' : t === '平' ? 'ping' : 'xiong');
 export const seal = (t: ZongTier) => `<b class="seal ${tierCls(t)}">${t}</b>`;
-/** 段尾不留单字（同 App 的 tidy）：每段、每项、每个链接最后四个字连在一起不拆行；先跑 320、375 宽全页扫过。 */
+/** 段尾不留单字（同 App 的 tidy）：每段、每项、每个链接最后四个字连在一起不拆行；最后一个短句、末尾引号里的事项名不长的整个不拆（不出「请师｜傅看方位」「请选「签｜约交易」」）；先跑 320、375 宽全页扫过。 */
 // 目录按钮、等级图例本身不换行。不要把最后四个字包成独立的 flex 子项。
-const tails = (html: string) => html.replace(/<nav class="jump"[^>]*>.*?<\/nav>|<p class="legend">.*?<\/p>|([^<>]{4})(<\/(?:p|li|a|span)>)/g,
+const tails = (html: string) => html.replace(/<nav class="jump"[^>]*>.*?<\/nav>|<p class="legend">.*?<\/p>|((?<=[，。；：？！）])[^<>，。；：？！]{5,10}|「[^<>「」]{2,6}」[）。]?|[^<>]{4})(<\/(?:p|li|a|span)>)/g,
   (m, t: string | undefined, end: string) => (t && /[一-鿿]/.test(t) ? `<span class="nw">${t}</span>${end}` : m));
 export const pickUrl = (e: EventId, m?: string) => `${APP}#/pick?e=${e}${m ? `&m=${m}` : ''}`;
 

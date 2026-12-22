@@ -2,7 +2,7 @@
 /* ---------- 推算／典籍的工具入口：手机上是一张卡里的清单（标题＋说明＋›），电脑上是浅边卡片网格；不再用墨色粗边 ---------- */
 .app .dj-tools a { position: relative; align-content: start; border-color: var(--rule-2); color: var(--mo); background: var(--leaf); padding-right: 36px; }
 .app .dj-tools a::after { content: '›'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font-size: var(--fs-xl); }
-.app .dj-tools a:hover { border-color: var(--mo); }
+@media (hover: hover) { .app .dj-tools a:hover { border-color: var(--mo); } }
 .app .dj-tools b { font-weight: 600; color: var(--mo); } /* 第九轮 iOS 终版：600 才落在首屏字库（推算各项名字已收进 600）；700 会挑 900 那份、缺字回落，同一行粗细不一 */
 .app .dj-tools small { color: var(--mo-3); }
 @media (max-width: 680px) {
@@ -139,7 +139,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 /* 书目首页：门类跳转、按事导读 */
 .dj-jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .dj-jump button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.dj-jump button:hover { border-color: var(--zhu); color: var(--zhu); }
+@media (hover: hover) { .dj-jump button:hover { border-color: var(--zhu); color: var(--zhu); } }
 .dj-field { scroll-margin-top: 76px; }
 .dj-guides h3 { margin: 0 0 8px; }
 .dj-guides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -154,17 +154,20 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
   .dj-jump { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
   .dj-jump button { flex: none; }
 }
+.dj-guide li a { text-wrap: balance; }
 .dj-guide ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
 .dj-guide a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; color: var(--zhu); font: var(--fs-md)/1.5 var(--sn); text-decoration: none; overflow-wrap: anywhere; }
-.dj-guide a:hover { text-decoration: underline; }
-.dj-guide li > a:first-child { margin-left: -0.5em; } /* 各篇都以「《」起头：同书名一样悬出半格，与下面的说明行左缘对齐 */
+@media (hover: hover) { .dj-guide a:hover { text-decoration: underline; } }
+.dj-guide li > a:first-child { text-indent: -0.5em; } /* 各篇都以「《」起头：只有第一行悬出半格；用左边距会把折下来的第二行也拉出去 */
 .dj-guide small { display: block; margin-top: -2px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.05em; }
 .dj-field h2 small { font: var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); text-wrap: wrap; } /* 不跟标题一起「两行等长」，免得拆开「天｜将」「七｜政」 */
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
 .dj-books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; } /* 走查 2026-12-20：auto-fill，只露一本时不被拉成整宽 */
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 14px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
-.dj-books a:hover { border-color: var(--mo-3); }
+@media (hover: hover) { .dj-books a:hover { border-color: var(--mo-3); } }
+.dj-book > .dj-head h1 { text-indent: -0.5em; }
+.dj-book > .dj-head h1 small { text-indent: 0; }
 .dj-books b { font: 600 var(--fs-lg) var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
 .dj-books span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
@@ -201,7 +204,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 /* 篇末「上一篇／下一篇」，检索结果翻页 */
 .dj-pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 20px; }
 .dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
-.dj-pager a:hover { border-color: var(--mo-3); }
+@media (hover: hover) { .dj-pager a:hover { border-color: var(--mo-3); } }
 .dj-pager a.is-next { text-align: right; }
 .dj-pager small { font: var(--fs-sm) var(--sn); color: var(--zhu); }
 
@@ -303,7 +306,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-hits h3 { margin: 0 0 4px; }
 .dj-hits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .dj-hits a { display: grid; gap: 2px; min-height: 44px; align-content: center; padding: 8px 10px; border-radius: 10px; color: var(--mo); text-decoration: none; }
-.dj-hits a:hover { background: var(--rule); }
+@media (hover: hover) { .dj-hits a:hover { background: var(--rule); } }
 .dj-hits small { font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .dj-hits span { font: var(--fs-md)/1.7 var(--sn); overflow-wrap: anywhere; }
 .dj-hits .dj-hit-table { color: var(--mo-2); }
@@ -662,7 +665,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 }
 @media (min-width: 681px) { .dj-more-books.is-narrow-only { display: none; } }
 /* 走查 2026-12-20：分类跳转和「按要办的事」两排按钮紧挨着，一方一圆；全站按钮都是胶囊，这里也一样 */
-.app .dj-jump button { border-radius: 999px; }
+.app .dj-jump button { border-radius: 10px; }
 /* 电脑上分类按钮会折行，不是左右滑：去掉手机用的右端渐隐（原来第一行最后一颗「奇门」被淡成灰色，像不能点） */
 @media (min-width: 681px) { .app .dj-jump { -webkit-mask-image: none; mask-image: none; padding-right: 0; } }
 /* 设计复审 g4-A1：上面一条被 redesign.css 的 .app .pro-back.dj-more-books 压过，电脑上露出「展开其余 0 部」「-1 部」 */
