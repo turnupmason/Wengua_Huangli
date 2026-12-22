@@ -1,0 +1,21 @@
+# 桌面小组件与手机提醒的真机流程检查（.github/workflows/ios-widget.yml，xcodegen 现生成工程，不进 App 工程）
+name: WidgetCheck
+options: { bundleIdPrefix: com.wengualabs.check }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Host.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+  WidgetCheck:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [WidgetCheck.swift]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+schemes:
+  WidgetCheck:
+    build: { targets: { Host: all, WidgetCheck: [test] } }
+    test: { targets: [WidgetCheck] }

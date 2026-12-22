@@ -50,6 +50,12 @@ class MainViewController: CAPBridgeViewController {
         }
         view.backgroundColor = paper
         guard let webView else { return }
+        #if DEBUG
+        // 只给模拟器自动检查用（e2e/ios-widget）：开页前先跑一段脚本，正式包没有
+        if let js = ProcessInfo.processInfo.environment["HUANGLI_JS"] {
+            webView.configuration.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         webView.backgroundColor = paper
         webView.scrollView.backgroundColor = paper
 

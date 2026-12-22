@@ -5,7 +5,7 @@
 import { leafAnswer, type Tz } from './almanac';
 import { todayZiliao } from './today-extra';
 import { todayShare } from '../src/domain/todayShare';
-import { festLead } from '../src/domain/plain';
+import { exampleOf, festLead } from '../src/domain/plain';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
 import { isJiDay, shortOf, type DigestDay } from '../src/domain/digest';
 
@@ -23,20 +23,22 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
     return { d, leaf, t, good: isJiDay(t) };
   });
   return rows.map(({ d, leaf, t, good }, i) => {
-    const yi = t.yi.slice(0, 3);
+    const yi = exampleOf(t.yi); // 常见的事先举，和今日页总评同一个次序
     const next = rows.slice(i + 1).find((r) => r.good && r.t.yi.length);
     const lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji);
     // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列
     const off = t.ji.slice(0, 2);
     const say = yi.length
       ? `${good ? '吉利的一天，' : ''}宜${yi.join('、')}${off.length ? `；${off.join('、')}另挑日子` : ''}。`
-      : `上班、平常出门照常，大事先缓一缓。${next ? `下个吉利的日子是${md(next.d)}（${next.t.week}），宜${next.t.yi.slice(0, 2).join('、')}。` : ''}`;
+      : `上班、平常出门照常，大事先缓一缓。${next ? `下个吉利的日子是${md(next.d)}（${next.t.week}），宜${exampleOf(next.t.yi, 2).join('、')}。` : ''}`;
+    // 相连的两个时辰并成一段：「7–9、9–11」→「7–11」
     // 好时辰只留钟点：「好时辰：巳时（9–11 点，上午）、…」→「9–11 点、15–17 点」
-    const span = [...(t.hours ?? '').matchAll(/时（(\d+–\d+) ?点/g)].slice(0, 2).map((m) => m[1]);
+    const span = [...(t.hours ?? '').matchAll(/时（(\d+–\d+) ?点/g)].slice(0, 2).map((m) => m[1].split('–').map(Number)).sort((a, b) => a[0] - b[0]);
+    if (span.length === 2 && span[0][1] === span[1][0]) span.splice(0, 2, [span[0][0], span[1][1]]);
     return {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      t: shortOf(t),
-      s: `${lead}${say}`, yi, ji: off, ...(span.length ? { h: `${span.join('、')} 点` } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi,
+      t: shortOf({ ...t, yi }),
+      s: `${lead}${say}`, yi, ji: off, ...(span.length ? { h: `${span.map((x) => x.join('–')).join('、')} 点` } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi,
     };
   });
 }

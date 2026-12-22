@@ -1,0 +1,55 @@
+# 桌面小组件与手机提醒：在 iPhone 模拟器里照用户的走法走一遍（D-0038 第四节）。App 用本地签名（ad-hoc），App 与小组件才读得到同一份文件。
+# 触发：推到 ios-widget/** 分支，或在 Actions 页手动运行。截图在 Artifacts「ios-widget」。
+name: iOS 小组件与提醒检查
+on:
+  push:
+    branches: ['ios-widget/**']
+  workflow_dispatch:
+jobs:
+  widget:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      OUT: ${{ github.workspace }}/ios-widget
+      NAME: iPhone 17
+    defaults: { run: { working-directory: apps/huangli } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 准备
+        run: |
+          mkdir -p "$OUT"
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
+          (npm ci > "$OUT/npm.log" 2>&1) & (HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen > "$OUT/brew.log" 2>&1) & wait
+      - name: 编译 App（带小组件）
+        run: |
+          set -o pipefail
+          npm run build:app 2>&1 | tail -5
+          npx cap sync ios
+          git diff --exit-code ios/App/CapApp-SPM/Package.swift
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= AD_HOC_CODE_SIGNING_ALLOWED=YES build 2>&1 | tee "$OUT/App编译.log" | grep -E "error:|warning: .*(HuangliWidget|WidgetData|Almanac)|BUILD" || { tail -40 "$OUT/App编译.log"; exit 1; }
+          APP=build/Build/Products/Debug-iphonesimulator/App.app
+          ls "$APP/PlugIns/HuangliWidget.appex"
+      - name: 走一遍
+        run: |
+          set -o pipefail
+          udid=$(xcrun simctl list devices available | grep -E "^ +$NAME \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl boot "$udid" || true; xcrun simctl bootstatus "$udid" -b >/dev/null
+          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/App.app
+          npx vite-node e2e/ios-widget/seed.ts > "$RUNNER_TEMP/seed.js"
+          (cd e2e/ios-widget && xcodegen)
+          code=0
+          TEST_RUNNER_HUANGLI_JS="$(cat "$RUNNER_TEMP/seed.js")" xcodebuild test -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck \
+            -destination "id=$udid" -derivedDataPath buildtest -resultBundlePath "$OUT/r.xcresult" CODE_SIGN_IDENTITY=- 2>&1 | tee "$OUT/test.log" | grep -E "error|Test Case|TEST" || code=1
+          xcrun simctl io "$udid" screenshot "$OUT/最后.png"
+          group=$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli || true)
+          cp "$group/almanac.json" "$OUT/" || echo "App 没写出小组件数据"
+          xcrun xcresulttool export attachments --path "$OUT/r.xcresult" --output-path "$OUT/图" || true
+          rm -rf "$OUT/r.xcresult"
+          grep -q "TEST SUCCEEDED" "$OUT/test.log" && test -s "$OUT/almanac.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-widget, path: ios-widget, retention-days: 14 }
