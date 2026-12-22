@@ -156,9 +156,63 @@ const BOOK_NAMES: [RegExp, string][] = [
   [/历学会通|^《?选择》?$/, 'B085'], [/宗镜/, 'B089'], [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
   [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
 ];
-export const bookHref = (name: string): string | null => {
+/**
+ * 每部书讲这件事的那一节（白话讲解里的标题原文；tests/round10b-D.test.ts 核对都在）。第十轮 p26-6：书名点进去直接到讲它的地方。
+ * 逐日的书（《协纪》《诹吉》《臞仙》《选择》）各事都在同一节；《董公》按月。
+ */
+const SAID_IN: Record<string, string> = {
+  B007: '卷十一：用事——每件事看哪些神', B066: '六十甲子日总览：各月宜事', B079: '下卷 · 神机鬼藏章：逐月吉凶日', B085: '卷五　薛凤祚《历学会通·中法选择》',
+};
+const DONG_MONTH = ['十一月（子月', '十二月（丑月', '正月（寅月', '二月（卯月', '三月（辰月', '四月（巳月', '五月（午月', '六月（未月', '七月（申月', '八月（酉月', '九月（戌月', '十月（亥月'];
+const DONG_JIE = ['大雪、冬至', '小寒、大寒', '立春、雨水', '惊蛰、春分', '清明、谷雨', '立夏、小满', '芒种、夏至', '小暑、大暑', '立秋、处暑', '白露、秋分', '寒露、霜降', '立冬、小雪'];
+/** [《玉匣记》的节, 《鳌头》的节, 这些事]；没列到的事落到《玉匣记》「用事吉日总表」、《鳌头》「十二月逐日宜忌」。 */
+const EVENT_IN: [string, string, string][] = [
+  ['十五、婚嫁', '婚嫁合婚', 'jiaqu'],
+  ['纳婿定亲与周堂', '婚嫁合婚', 'dinghun yangzi'],
+  ['十二、出行', '出行与行船', 'chuxing xingfan'],
+  ['商贸与财物', '出行与行船', 'xingchuan'],
+  ['造船', '出行与行船', 'zaochuan'],
+  ['仕进与学业', '开张交易、学业官事与出兵', 'shangren ruxue kaoshi xueyi shoufeng shangshu susong'],
+  ['商贸与财物', '开张交易、学业官事与出兵', 'kaiye qiyue shoucai jiechu maifang'],
+  ['商贸与财物', '农桑织染、酿造渔猎与六畜', 'rucang'],
+  ['居家与器用', '起屋全程：从动土到入宅', 'banjia chuhuo'],
+  ['居家与器用', '门、灶、仓、井、厕与宅经杂说', 'xiuchu anzao jizao chuanjing kaigou zuoce'],
+  ['房屋营造', '起屋全程：从动土到入宅', 'dongtu zhuangxiu xiuzao shangliang gaiwu pingji jiama dingsang shuzhu xietu zhuqiang chaiwu nibi xiufang'],
+  ['房屋营造', '门、灶、仓、井、厕与宅经杂说', 'cangku'],
+  ['居家与器用', '农桑织染、酿造渔猎与六畜', 'caiyi ranbu anchuang zaochuang'],
+  ['居家与器用', '门、灶、仓、井、厕与宅经杂说', 'andui anji xiezhen caihua'],
+  ['房屋营造', '官署寺庙、桥梁塑像、祭祀斋醮与医药', 'xiuqiao'],
+  ['家庭礼俗', '婚嫁合婚', 'guanji'],
+  ['家庭礼俗', '小儿诸事与关煞', 'titou titai duanru chuaner zuolan'],
+  ['医药', '官署寺庙、桥梁塑像、祭祀斋醮与医药', 'qiuyi'],
+  ['三、祈福还愿日期（许真君日期）', '官署寺庙、桥梁塑像、祭祀斋醮与医药', 'qifu jisi'],
+  ['四、法师选择记（设斋还愿日）', '官署寺庙、桥梁塑像、祭祀斋醮与医药', 'shezhai'],
+  ['雕塑神像与开光', '官署寺庙、桥梁塑像、祭祀斋醮与医药', 'suxiang kaiguang'],
+  ['农事', '农桑织染、酿造渔猎与六畜', 'zaizhong jingu xiayang zaihe gehe yangcan gemi diaoyu famu kaitang zaihua'],
+  ['畜牧', '农桑织染、酿造渔猎与六畜', 'maima maoniu majiu niulan maizhu zhujuan maiqin qinshe baochu namao naquan'],
+  ['酿造', '农桑织染、酿造渔猎与六畜', 'zaojiu hejiang'],
+  ['斩草破土（逐月）', '生坟寿木与丧葬', 'pochou'],
+  ['十四、丧葬', '生坟寿木与丧葬', 'anzang rulian chubin chengfu chuling anling libei shigu fuzang gaizang shoumu shengji'],
+];
+const JIANGYI_IN: [string, string][] = [
+  ['第三期之三：嫁娶忌例九表与真夫星天嗣', 'jiaqu'],
+  ['第一期之七：婚姻六礼与乾坤二造忌例', 'dinghun'],
+  ['第一期之十：裁衣合帐、冠笄、整容剃头', 'caiyi guanji titou titai caishouyi'],
+  ['第一期之十一：安床', 'anchuang zaochuang'],
+  ['第六期：竖造宅舍各事', 'dongtu zhuangxiu xiuzao shangliang gaiwu pingji jiama dingsang shuzhu banjia chuhuo chaiwu xiufang'],
+  ['第七期：安门、作灶、穿井、开市等', 'anmen anzao xiuchu chuanjing kaiye qiyue'],
+  ['第八期：安葬全章', 'anzang pochou gaizang fuzang'],
+  ['第九期：寿木、生坟与六壬演禽', 'shoumu shengji'],
+];
+/** ev、monthZhi 给了就落到讲这件事（《董公》讲这个月）的那一节，没给到封面。 */
+export const bookHref = (name: string, ev?: string, monthZhi?: string): string | null => {
   const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
-  return id ? `#/dianji/book?b=${id}` : null;
+  if (!id) return null;
+  const has = (evs: string) => !!ev && evs.split(' ').includes(ev);
+  const at = EVENT_IN.find(([, , evs]) => has(evs));
+  const m = monthZhi ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(monthZhi) : -1;
+  const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
+  return `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
 };
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
