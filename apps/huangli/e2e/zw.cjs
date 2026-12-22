@@ -246,7 +246,7 @@ const tasks = {
   async teaser() {
     const { ctx, page } = await open('webkit', I17, { 'huangli.jia.v2': JIA_ONE });
     await page.goto(F + '/#/pick?e=titou');
-    await page.locator('.alm-teaser .alm-teaser-day').first().waitFor({ timeout: 20000 });
+    await page.locator('.alm-teaser .pick-sum-row').first().waitFor({ timeout: 20000 });
     const t = await txt(page, '.alm-teaser');
     check('D-12', !/你家大人/.test(t) && /已按你的出生年算/.test(t), t.match(/已按[^，。]*算/)?.[0] ?? '（没有「已按…算」）');
     check('D-09', /周末/.test(t), (t.match(/[^。]*周末[^。]*。/) ?? ['（没提周末）'])[0]);
@@ -254,11 +254,11 @@ const tasks = {
       const p = document.querySelector('.alm-teaser');
       const fsz = (el) => parseFloat(getComputedStyle(el).fontSize);
       const b = p.querySelector('b');
-      const day = p.querySelector('.alm-teaser-day');
+      const day = p.querySelector('.pick-sum-row');
       const lh = parseFloat(getComputedStyle(p).lineHeight);
       return { pf: fsz(p), bf: b ? fsz(b) : 0, dayH: day ? day.getBoundingClientRect().height : 0, line: day ? day.getBoundingClientRect().height + parseFloat(getComputedStyle(day).marginBlockStart) + parseFloat(getComputedStyle(day).marginBlockEnd) : 0, lh, wrap: getComputedStyle(p).textWrap || getComputedStyle(p).textWrapStyle || '' };
     });
-    check('L-08', m.bf <= m.pf + 0.5 && m.dayH >= 43.5 && Math.abs(m.line - m.lh) <= 1, `正文 ${m.pf}px、天数 ${m.bf}px；日期按钮高 ${Math.round(m.dayH)}px、行高 ${m.lh}px`);
+    check('L-08', m.dayH >= 43.5, `结论卡每行高 ${Math.round(m.dayH)}px`); // 第十一轮结论卡：整行一天，第一行字最大
     check('L-13', !/pretty/.test(m.wrap), `绿框 text-wrap：${m.wrap || '（默认）'}`);
     await shot(page, 'teaser-i17');
     await ctx.close();

@@ -32,7 +32,7 @@ const day = (d: string) => `${md(d)}（${wk(d)}）`;
 const nw = (s: string) => `<span class="nw">${s}</span>`;
 const good = (t: ZongTier) => t === '上吉' || t === '次吉';
 
-type Picked = { top: number; flat: number; best?: AlmanacJudgedData; weekend?: { date: string; tier: ZongTier } };
+type Picked = { top: number; flat: number; best?: AlmanacJudgedData; /** 「往后最近的好日子」写这天：和选日子结论卡第一行同一天 */ lead?: AlmanacJudgedData; weekend?: { date: string; tier: ZongTier } };
 /** 一个月里能用的日子，和 App 免费预告同一天（tests/round11-w.test.ts 逐月比过）；要两件都合适的（提车）再筛一遍。 */
 export function pickMonth(t: MonthTopic, month: string, from: string | null): Picked {
   const p = teaserOf(month, t.ev, undefined, from, undefined, undefined, false, undefined, undefined, 'month');
@@ -40,14 +40,14 @@ export function pickMonth(t: MonthTopic, month: string, from: string | null): Pi
   let days = eventMonth(month, t.ev).days.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(compareZonghe);
   if (t.also) days = days.filter((d) => { const o = oftenOf(d.date, 1, [{ e: t.also! }]).days[0].tiers[0]; return !o.none && !/凶/.test(o.tier); });
   const top = days.filter((d) => good(tierOf(d))).length;
-  return { top, flat: days.length - top, best: days[0], ...(p.weekend && !t.also ? { weekend: p.weekend } : {}) };
+  return { top, flat: days.length - top, best: days[0], lead: days.find((d) => d.date === p.lead?.date) ?? days[0], ...(p.weekend && !t.also ? { weekend: p.weekend } : {}) };
 }
 /** 往后最近的好日子（上吉、次吉），最多看一年；都没有时给最近能考虑的一天。 */
 export function nearestGood(t: MonthTopic, after: string): AlmanacJudgedData | undefined {
   let flat: AlmanacJudgedData | undefined;
   for (let i = 0, m = nextMonth(after); i < 12; i++, m = nextMonth(m)) {
     const p = pickMonth(t, m, null);
-    if (p.top) return p.best;
+    if (p.top) return p.lead;
     flat ??= p.best;
   }
   return flat;

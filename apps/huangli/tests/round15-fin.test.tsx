@@ -95,7 +95,7 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
     expect(T(r, '.pick-brief button')).toMatch(/本月最好 12月18日（周五）：上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
-    expect(T(r, '.alm-teaser')).toMatch(/最好的一天是12月18日（周五），上吉/);
+    expect(T(r, '.alm-teaser')).toMatch(/12月18日（周五） 上吉最近的好日子，也是本月最好的一天/); // 第十一轮结论卡：整行一天，等级跟在日子后面
     r.unmount();
   }, 90_000);
   it('换资料：不填我家的出行、y2 剃胎头（按远近排）——出行照写最好那天；剃胎头不说「最好的一天」', async () => {

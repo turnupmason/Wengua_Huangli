@@ -26,7 +26,10 @@ describe('选日子免费预告', () => {
       const { year, ...full } = answerFree('/api/almanac/teaser', new URLSearchParams(q), now).body as { year?: object; best?: { books?: object } };
       if (full.best) delete full.best.books; // D-0038 第 2 条：各书的话只给选日子页，介绍页不带
       if (year) empty++;
-      expect(answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&scope=month`), now).body, `${m} ${e}`).toEqual(full);
+      // 第十一轮：按月页另带结论卡第一行那天（lead），「往后最近的好日子」写它
+      const { lead, ...month } = answerFree('/api/almanac/teaser', new URLSearchParams(`${q}&scope=month`), now).body as { lead?: { date: string; books?: object } };
+      expect(lead?.books).toBeUndefined();
+      expect(month, `${m} ${e}`).toEqual(full);
     }
     expect(empty).toBeGreaterThan(0); // 确实碰到整月没有好日子的
   });

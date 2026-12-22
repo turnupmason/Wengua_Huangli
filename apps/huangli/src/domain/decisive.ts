@@ -3,7 +3,7 @@
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
-import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, tierTrace } from './plain';
+import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
 import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
@@ -71,8 +71,8 @@ export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const z = j.zonghe;
   if (!z) return '';
   if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
-  // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条；同一个忌不说第二遍
-  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], j.ji.filter((x) => !x.includes('不在《')).map(plainYxj)[0]].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
+  // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条（月忌、杨公忌对这件事不算忌的不拿来说）；同一个忌不说第二遍
+  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
 }
 /**
  * 这件事这天哪些时辰不推荐、按哪一段挑（原在 DayDetail，第十轮挪出来给「我只有这几天能办」同用，钟点只从一处算）。

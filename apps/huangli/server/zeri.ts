@@ -135,7 +135,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       }
       // D-0038 第五节：没有好日子的月份，同一眼里给最近哪天好
       if (!sang && !r.top) {
-        const next = previews.slice(i + 1).find((p) => p.top)?.best;
+        const next = ((p) => p?.lead ?? p?.best)(previews.slice(i + 1).find((p) => p.top)); // 和选日子结论卡第一行同一天
         const j = next ? undefined : (far ??= [nearestGood(topicOf(ev, name), months[2])])[0];
         const [d, tier] = next ? [next.date, next.tier] : j ? [j.date, tierOf(j)] : ['', '' as ZongTier];
         // 往后一年也没有上吉、次吉的，本月已有「平」就不必再给一个「平」

@@ -67,7 +67,7 @@ function better(ev: EventId, date: string): string {
 function pick(ev: EventId, date: string) {
   const t = topicOf(ev, '');
   const m = pickMonth(t, date.slice(0, 7), date);
-  const j = m.top ? m.best : nearestGood(t, date.slice(0, 7));
+  const j = m.top ? m.lead : nearestGood(t, date.slice(0, 7));
   return j && /吉/.test(tierOf(j)) ? j : undefined;
 }
 

@@ -32,15 +32,14 @@ const nextMonth = (m) => { const [y, n] = m.split('-').map(Number); return n ===
 const MEMBER_ONLY = { 月历逐日等级: '.alm-cell .seal, .alm-cell .seal-x', 候选列表: '.alm-list li', 最吉卡: '.alm-rank', 详情结论: '.alm-verdict', 依据原话: '.alm-orig, .alm-quote, .alm-listquote, .alm-tierwhy', 时辰: '.alm-side .zl-hours' };
 // 设计复审 cbffe03b 起：顶上预告免费说出的那一天，月历上也盖同一个章——这一格不算泄露
 const teaserSeal = (page) => page.evaluate(() => {
-  const d = document.querySelector('.alm-teaser .alm-teaser-day')?.textContent?.match(/(\d+)月(\d+)日/);
-  if (!d) return 0;
-  return [...document.querySelectorAll('.alm-cell[data-date]')].filter((c) => { const [, m, dd] = c.dataset.date.split('-').map(Number); return m === +d[1] && dd === +d[2] && c.querySelector('.seal'); }).length;
+  const said = [...document.querySelectorAll('.alm-teaser button')].flatMap((x) => [...`${x.textContent} ${x.getAttribute('aria-label') ?? ''}`.matchAll(/(\d+)月(\d+)日/g)]); // 第十一轮：结论卡点到名的几天（含「哪天也可以考虑」）都盖章
+  return [...document.querySelectorAll('.alm-cell[data-date]')].filter((c) => { const [, m, dd] = c.dataset.date.split('-').map(Number); return c.querySelector('.seal') && said.some((d) => m === +d[1] && dd === +d[2]); }).length;
 });
 // D-0038 第 2 条：免费那一天「每部书怎么说」完整打开；别的日子照旧看不到
 const onTeaserDay = (page) => page.evaluate(() => {
-  const d = document.querySelector('.alm-teaser .alm-teaser-day')?.textContent?.match(/(\d+)月(\d+)日/);
+  const days = [...document.querySelectorAll('.alm-teaser :is(.alm-teaser-day, .pick-sum-row)')].map((x) => x.textContent.match(/(\d+)月(\d+)日/)).filter(Boolean);
   const on = document.querySelector('.alm-cell.on[data-date], .alm-cell[aria-pressed="true"][data-date], .alm-cell[aria-selected="true"][data-date]')?.dataset.date.split('-').map(Number);
-  return !!d && !!on && on[1] === +d[1] && on[2] === +d[2];
+  return !!on && days.some((d) => on[1] === +d[1] && on[2] === +d[2]);
 });
 async function noMemberOnly(page, tag) {
   const seen = [];
@@ -57,7 +56,7 @@ async function freeFlow(page, name) {
   await page.waitForSelector('.alm-teaser');
   await teaserDone(page);
   const teaser = await page.textContent('.alm-teaser');
-  assert(/搬家入宅/.test(teaser) && /好日子|可考虑|没有宜/.test(teaser), `${name}: 免费：本月搬家预告（${teaser.trim().slice(0, 50)}…）`);
+  assert(/搬家|好日子/.test(teaser) && /好日子|可以考虑/.test(teaser), `${name}: 免费：本月搬家预告（${teaser.trim().slice(0, 50)}…）`);
   // 开通卡收在「会员多看什么」折叠里，点开才看到按钮
   await page.click('details:has(.alm-lock) > summary');
   const lock = page.locator('.alm-lock');
@@ -71,13 +70,13 @@ async function freeFlow(page, name) {
   await noMemberOnly(page, `${name}: 免费本月`);
   assert(/会员可看/.test(await page.textContent('.alm-basis')), `${name}: 免费：「这一天的依据」说会员可看`);
   // 点预告里的日子：月历、详情、地址同步，只给这天的通用宜忌
-  const dayBtn = page.locator('.alm-teaser .alm-teaser-day', { hasText: /\d+月\d+日/ }).first();
+  const dayBtn = page.locator('.alm-teaser :is(.alm-teaser-day, .pick-sum-row)', { hasText: /\d+月\d+日/ }).first();
   if (await dayBtn.count()) {
     const label = await dayBtn.textContent();
-    const d = /(\d+)月(\d+)日/.exec(label)[2];
+    const [, mo, d] = /(\d+)月(\d+)日/.exec(label); // 第一行可能是往后月份的
     await dayBtn.click();
     await page.waitForFunction((dd) => document.querySelector('.alm-side .leaf-day')?.textContent === dd, d);
-    assert((await page.evaluate(() => location.hash)).includes(`d=${month}-${d.padStart(2, '0')}`), `${name}: 免费：点预告里的 ${label.trim()}，详情与地址跟着到这天`);
+    assert((await page.evaluate(() => location.hash)).includes(`-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`), `${name}: 免费：点预告里的 ${label.trim()}，详情与地址跟着到这天`);
     await noMemberOnly(page, `${name}: 免费点日子后`);
   } else console.log('note -', name, ': 本月预告没有点得到的日子（这个月余下没有能办的）');
   // 复制文字：免费也能把这天的通用宜忌发出去
@@ -90,14 +89,15 @@ async function freeFlow(page, name) {
   await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
   await page.click('.alm-jia-eight >> text="西"');
   await page.click('.alm-jia-ok');
-  await page.waitForFunction(() => /已按/.test(document.querySelector('.alm-teaser small:last-of-type')?.textContent ?? ''));
+  await page.waitForFunction(() => /已按/.test(document.querySelector('.alm-teaser > small')?.textContent ?? ''));
   assert(true, `${name}: 免费：填了「我家」，预告写「已按……算」`);
   await noMemberOnly(page, `${name}: 免费按我家`);
-  // 翻到下个月：预告跟着换月
-  const nm = nextMonth(month);
+  // 翻到下个月：预告跟着换月（点结论卡第一行可能已经到了后面的月份）
+  const nm = nextMonth(/m=(\d{4}-\d\d)/.exec(await page.evaluate(() => location.hash))[1]);
   await page.click('button[aria-label="下个月"]');
   await page.waitForFunction((m) => location.hash.includes(`m=${m}`), nm);
   await page.waitForFunction((n) => (document.querySelector('.alm-teaser')?.textContent ?? '').includes(`${n}月`) && !/正在查/.test(document.querySelector('.alm-teaser').textContent), Number(nm.slice(5)));
+  await page.waitForFunction(() => /[&]d=/.test(location.hash), null, { timeout: 5000 }).catch(() => {}); // 等选中的那天落定
   assert(true, `${name}: 免费：翻到 ${nm}，预告换成下个月`);
   await noMemberOnly(page, `${name}: 免费下个月`);
   if (name === 'mobile') await page.screenshot({ path: `${shots}/${name}-free-pick.png`, fullPage: true });
