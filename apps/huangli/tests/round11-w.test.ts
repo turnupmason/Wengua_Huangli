@@ -1,11 +1,16 @@
 /** 第十一轮 W 组：按月看吉日、应季两页、分享落地页、更新记录。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { eventMonth, teaserOf } from '../server/almanac';
 import { GENGXIN, gengxinPage } from '../server/gengxin';
 import { appPage } from '../server/sharePage';
 import { zeriPage, zeriSitemap } from '../server/zeri';
 import { MONTH_TOPICS, monthWindow, pickMonth, springOf } from '../server/zeriMonth';
+import { dayFacts } from '../server/yuxiaji';
 import { RULESET, isGood, tierOf } from '../src/domain/almanacShared';
+import { fxRegion } from '../src/domain/products';
+import { gradeOf, shu81, strokesOf, wuge, ziLib } from '../src/domain/qiming';
 import { shareHref } from '../src/domain/shareLink';
 
 const NOW = new Date('2026-12-22T04:00:00Z');
@@ -115,5 +120,51 @@ describe('更新记录', () => {
     expect(text(h)).toContain('support@wengualabs.com');
     expect(h.match(/\.webp" download/g)).toHaveLength(3);
     expect(open('/gengxin')!.status).toBe(200);
+  });
+});
+
+describe('介绍页', () => {
+  const page = readFileSync(resolve('../../site/huangli/index.html'), 'utf8').replace(/\r/g, '');
+  it('参考币种：时区优先、再看语言，和 App 同一结果；认不出留美元', () => {
+    const src = /\/\/ 默认币种照访客所在地[\s\S]*?\n(\(function \(\) \{[\s\S]*?\n\}\)\(\);)/.exec(page)![1];
+    const values = [...page.matchAll(/<option value="([A-Z]{2})">/g)].map((m) => m[1]);
+    const run = (tz: string, languages: string[]) => {
+      const currency = { value: '', querySelector: (s: string) => (values.includes(/"(.*)"/.exec(s)![1]) ? {} : null) };
+      const DTF = { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: tz }) }), Locale: Intl.Locale };
+      new Function('currency', 'navigator', 'Intl', src)(currency, { languages, language: languages[0] }, DTF);
+      return currency.value;
+    };
+    for (const [tz, l] of [['Asia/Shanghai', ['en-US']], ['Asia/Hong_Kong', ['zh-CN']], ['Asia/Singapore', ['en']], ['America/Vancouver', ['zh-CN']], ['Australia/Sydney', ['zh-CN']], ['Europe/London', ['zh-TW']], ['America/Los_Angeles', ['en-US']], ['America/Los_Angeles', ['zh-TW']], ['America/New_York', ['zh-CN']], ['Europe/Paris', ['fr-FR', 'en-GB']], ['', ['bad_tag', 'zh-Hant']]] as [string, string[]][]) expect(run(tz, l), `${tz} ${l}`).toBe(fxRegion(l, tz) ?? '');
+    expect(values).toHaveLength(9);
+  });
+  it('起名例子：字都带木、人格、地格、总格都吉', () => {
+    const D = (f: string) => JSON.parse(readFileSync(resolve('../../docs/sources/data', f), 'utf8'));
+    const lib = ziLib(D('qiming-zi.json'));
+    const t81 = shu81(D('qiming-wuge.json'));
+    const wx = new Map((D('qiming-peizi.json').zi as { z: string; wx: string }[]).map((x) => [x.z, x.wx]));
+    const n = (z: string) => strokesOf(lib.get(z)!, lib.get(z)!.fan);
+    const names = [...page.matchAll(/<dt>沈(..)<\/dt>/g)].map((m) => m[1]);
+    expect(names).toHaveLength(3);
+    for (const m of names) {
+      expect([...m].some((z) => wx.get(z) === '木'), m).toBe(true);
+      const w = wuge([n('沈')], [...m].map(n))!;
+      for (const g of [w.ren, w.di, w.zong]) expect(gradeOf(g, t81), m).toBe('吉');
+    }
+    // 2026-12-01（大雪前）：丙午年、己亥月、己酉日，火土水金，没有木
+    expect(dayFacts('2026-12-01').ganzhi).toBe('己酉');
+  });
+  it('首屏两张图同一天；坏日子的示例给出路，写的日子和现行结论一致', () => {
+    const alts = [...page.matchAll(/class="(?:phone|peek)"[^>]*alt="([^"]*)"/g)].map((m) => m[1]);
+    expect(alts.map((a) => /1 月 23 日/.test(a))).toEqual([true, true]);
+    expect(tierOf(eventMonth('2027-01', 'banjia').days[22])).toBe('上吉');
+    expect(tierOf(eventMonth('2027-04', 'kaiye').days[4])).toBe('上吉');
+    expect(tierOf(eventMonth('2027-04', 'titou').days[28])).toBe('次吉');
+    expect(page).toContain('这个月 5&nbsp;日是上吉');
+    expect(page).toContain('这个月 29&nbsp;日是次吉');
+    for (const s of ['没有广告，不用登录', '说清为什么', '几部书说法不一，照实写出来']) expect(page.slice(0, page.indexOf('id="example"'))).toContain(s);
+  });
+  it('链接都落得到：按月页、更新记录', () => {
+    for (const [, id] of page.matchAll(/href="\/huangli\/zeri\/([\w-]+)"/g)) expect([200, 302], id).toContain(zeriPage(`/zeri/${id}`, false, NOW).status);
+    expect(page.match(/href="\/huangli\/app\/gengxin/g)).toHaveLength(2);
   });
 });

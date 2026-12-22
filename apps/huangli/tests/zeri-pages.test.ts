@@ -43,7 +43,7 @@ describe('按事看吉日专题页', () => {
   // 第十一轮 W-6（获客调研第 5 条）：打开先有日期，再让人选生肖；原来一个日期也没有
   it('婚嫁先给不分生肖的日子，再引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
-    for (const m of ['2026年12月', '2027年1月', '2027年2月']) expect(t).toContain(`${m}先看这天`);
+    for (const m of ['2026年12月', '2027年1月']) expect(t).toContain(`${m}先看这天`);
     expect(t).toMatch(/1月23日（周六）.*新娘是好日子：属.*新娘要避开：属.*新郎要避开：属/);
     expect(t).toContain('选上两人的生肖，看得更准');
     expect(t).toMatch(/只知道一方也 ?能先看/);

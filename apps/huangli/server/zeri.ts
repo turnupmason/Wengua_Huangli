@@ -98,10 +98,10 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   let desc = `${name}挑日子：七部择日古书合看，免费看每月最好的一天。`;
   const parts: string[] = [];
   if (couple) {
-    // 第十轮获客调研 5：打开先有日期，再让人选生肖
-    months.forEach((m, i) => parts.push(weddingCard(m, i === 0 ? today : null, undefined, `${ym(m)}先看这天`).replace(/<\/section>$/, `<p class="more"><a href="${BASE}/jiaqu/${m}">${ym(m)}，十二个生肖各看哪天 ›</a></p></section>`)));
+    // 第十轮获客调研 5：打开先有日期，再让人选生肖。一个月要比十二个生肖，约一秒，这页只列两个月，往后的在「按月看」
+    months.slice(0, 2).forEach((m, i) => parts.push(weddingCard(m, i === 0 ? today : null, undefined, `${ym(m)}先看这天`).replace(/<\/section>$/, `<p class="more"><a href="${BASE}/jiaqu/${m}">${ym(m)}，十二个生肖各看哪天 ›</a></p></section>`)));
     parts.push(`<section class="card"><h2>选上两人的生肖，看得更准</h2><p>上面是不分生肖先给的日子。选上两位新人的生肖，就能避开冲到新娘或新郎的日子；只知道一方也能先看。</p><p><a class="btn" href="${pickUrl(ev)}">选生肖，看婚嫁好日子 ›</a></p></section>`);
-    desc = '结婚挑日子：先看接下来三个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。八部择日古书一起看，每天写明理由。';
+    desc = '结婚挑日子：先看这个月和下个月哪天适合的生肖最多，再选两人生肖看每月最好的一天，免费。八部择日古书一起看，每天写明理由。';
   } else {
     const t = preview?.day ?? oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
     if (t) {
@@ -251,7 +251,7 @@ export const LEGEND = `<p class="legend"><span>${seal('上吉')}${seal('次吉')
 
 // 配色、字体照官网介绍页（site/huangli/index.html）：墨绿顶栏、米白底，绿只给吉、红只给凶；跟随系统深浅色。
 const CSS = `
-@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-0d69a335.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-73d3b67c.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
 @font-face{font-family:'WenguaDotHeading';src:url('/fonts/wengua-dot-heading.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
 :root{--xuan:#f8f5ec;--card:#fffdf7;--mo:#211f1a;--mo-2:#4a453c;--mo-3:#665f52;--rule:rgba(31,28,23,.12);--ji:#226243;--xiong:#9e382c;--jin:#805713;--zhu:#1d2c28;--on:#f8f5ec;--lu:#1d2c28;--ya:#f1ebdd;
 --song:'WenguaDotHeading','WenguaSerifHeading','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;--body:'WenguaSerif','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;
@@ -289,6 +289,8 @@ h2 small{font:400 14px var(--sans);color:var(--mo-3);margin-left:6px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .jump a{display:inline-flex;white-space:nowrap;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;font-size:15px}
 .jump a:hover{border-color:var(--mo-3)}
+h1{text-wrap:balance}
+h1+.legend,h1+.card{margin-top:14px}
 h3{font:600 17px/1.5 var(--song);margin:20px 0 6px}
 blockquote{margin:0;padding:14px 16px;background:var(--card);border:1px solid var(--rule);border-radius:12px}
 .card ul{margin:0 0 10px;padding-left:1.2em}
@@ -305,7 +307,7 @@ html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
 .best small{display:block;font-size:14px;color:var(--mo-3)}
 .note{font-size:15px;color:var(--jin)}
 .books{font-size:15px;color:var(--mo-2)}
-.card .d.big{font-size:26px}
+.card .d.big{font-size:min(26px,7.4vw)}
 .pager{display:flex;justify-content:space-between;margin:0 0 8px}
 .pager a{display:inline-flex;align-items:center;min-height:44px}
 .links [aria-current]{display:inline-block;padding:10px 14px;line-height:22px;border:1px solid var(--mo-3);border-radius:10px;font-weight:600}

@@ -139,7 +139,15 @@ const couples = (k: 'bride' | 'groom') => ZODIAC.map((z) => ({ e: 'jiaqu' as con
  * 结婚不分生肖先给一天：十二个生肖的新娘各取免费预告里最好的一天，挑合适的生肖最多的那天，再写明这天哪些新娘、新郎避开。
  * 婚嫁规则要至少一方生肖才能判，所以不另编一个「通用等级」。
  */
-export function weddingPick(month: string, from: string | null) {
+type Wedding = ReturnType<typeof weddingMonthPick>;
+const whole = new Map<string, Wedding>(); // 整月的结果只和月份有关，同一页要用两三次
+export function weddingPick(month: string, from: string | null): Wedding {
+  if (from) return weddingMonthPick(month, from);
+  if (whole.size > 30) whole.clear();
+  if (!whole.has(month)) whole.set(month, weddingMonthPick(month, null));
+  return whole.get(month)!;
+}
+function weddingMonthPick(month: string, from: string | null) {
   const brides = ZODIAC.map((z) => ({ ...z, best: teaserOf(month, 'jiaqu', { bride: z.zhi }, from, undefined, undefined, false, undefined, undefined, 'month').best }));
   const n = new Map<string, number>();
   for (const b of brides) if (b.best) n.set(b.best.date, (n.get(b.best.date) ?? 0) + (good(b.best.tier) ? 100 : 1));
@@ -150,9 +158,14 @@ export function weddingPick(month: string, from: string | null) {
   const pick = (f: (t: ZongTier) => boolean) => bs.filter((x) => f(x.tier)).map((x) => x.zhi);
   return { brides, date, good: pick(good), flat: pick((t) => t === '平'), bad: ZODIAC.map((z) => z.zhi).filter((z) => !bs.some((x) => x.zhi === z && !/凶/.test(x.tier))), groomBad: of('groom').filter((x) => x.none || /凶/.test(x.tier)).map((x) => x.zhi) };
 }
+/** 往后最近一个有上吉、次吉的月份那天；一年里都没有给空。 */
+const laterWedding = (month: string) => {
+  for (let i = 0, m = nextMonth(month); i < 12; i++, m = nextMonth(m)) { const w = weddingPick(m, null); if (w.good?.length) return `<p>往后最近的好日子：<span class="nw"><b class="d">${m.slice(0, 4)}年${day(w.date)}</b></span></p>`; }
+  return '';
+};
 /** 婚嫁页、按月页同一张「不分生肖先看这天」。 */
 export function weddingCard(month: string, from: string | null, w = weddingPick(month, from), head = '不分生肖，先看这天'): string {
-  if (!w.date) return `<section class="card"><h2>${head}</h2><p>${ym(month)}${from ? '剩下的日子' : ''}没有合适的。书上按新娘的生肖排宜嫁的月份，换个月就有。</p></section>`;
+  if (!w.date) return `<section class="card"><h2>${head}</h2><p>${ym(month)}${from ? '剩下的日子' : ''}没有合适的。书上按新娘的生肖排宜嫁的月份。</p>${laterWedding(month)}</section>`;
   const f = dayFacts(w.date);
   // 理由照头一个合适的生肖那天的依据写
   const like = [...w.good, ...w.flat][0];
@@ -162,7 +175,7 @@ export function weddingCard(month: string, from: string | null, w = weddingPick(
 <p class="best"><span class="nw"><b class="d big">${day(w.date)}</b></span></p>
 <p>${chongLine(f)}。${w.good.length ? `这个月里，适合的新娘生肖最多的一天。` : '这个月没有上吉、次吉的日子，这天是相对好的。'}</p>
 ${line('新娘是好日子', w.good)}${line('新娘可以考虑', w.flat)}${line('新娘要避开', w.bad)}${line('新郎要避开', w.groomBad)}
-${why ? `<p>拿新娘属${animals([like])}来说：</p>${whyLines(why).join('\n')}${notes(why)}` : ''}
+${w.good.length ? '' : laterWedding(month)}${why ? `<p>拿新娘属${animals([like])}来说：</p>${whyLines(why).join('\n')}${notes(why)}` : ''}
 <p class="more"><a href="${APP}#/pick?e=jiaqu&m=${month}&d=${w.date}">填两人生肖，看这天为什么 ›</a></p></section>`;
 }
 function weddingMonth(month: string, from: string | null): Main {
