@@ -2,6 +2,7 @@
  * 手机提醒怎么排（D-0038 第四节）：全在本机，不经服务器；默认全关。这里只排时刻与文字，发送在 services/remind.ts。
  * 一个早上最多一条：定好的日子当天，用那一条代替每天一句。
  */
+import { leftSay } from './countdown';
 import type { DigestDay } from './digest';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。 */
@@ -25,14 +26,14 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   if (r.picked) for (const p of src.picked) {
     const { hash } = p;
     bigDay.add(p.date);
-    if (p.sang) { // 丧事（出殡、头七）：不说「离…还有」「顺顺利利」（y3-N9、z9-N9）
-      out.push({ at: `${plus(p.date, -1)}T20:00`, title: `明天是${p.name}`, body: `${md(p.date)}。要备的今晚先备好，早点休息。`, hash });
-      out.push({ at: `${p.date}T${morning}`, title: `今天是${p.name}`, body: '几点办、要留意的，点开再看。', hash });
+    if (p.sang) { // 丧事（出殡、头七）：不说「顺顺利利」（y3-N9、z9-N9）
+      out.push({ at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1, true), body: `${md(p.date)}。要备的今晚先备好，早点休息。`, hash });
+      out.push({ at: `${p.date}T${morning}`, title: leftSay(p.name, 0, true), body: '几点办、要留意的，点开再看。', hash });
       continue;
     }
-    out.push({ at: `${plus(p.date, -7)}T10:00`, title: `离${p.name}还有 7 天`, body: `${md(p.date)}${p.name}。时辰和要留意的，点开再看一遍。`, hash });
-    out.push({ at: `${plus(p.date, -1)}T20:00`, title: `明天${p.name}`, body: '东西备好，早点休息。点开看几点动身好。', hash });
-    out.push({ at: `${p.date}T${morning}`, title: `今天${p.name}`, body: '顺顺利利。点开看几点办好。', hash });
+    out.push({ at: `${plus(p.date, -7)}T10:00`, title: leftSay(p.name, 7), body: `${md(p.date)}${p.name}。时辰和要留意的，点开再看一遍。`, hash });
+    out.push({ at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1), body: '东西备好，早点休息。点开看几点动身好。', hash });
+    out.push({ at: `${p.date}T${morning}`, title: leftSay(p.name, 0), body: '顺顺利利。点开看几点办好。', hash });
   }
   if (r.daily) for (const x of src.days) {
     if (bigDay.has(x.d)) continue;
@@ -41,7 +42,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang) : undefined;
     const left = p ? daysTo(p.date, x.d) : 0;
     const say = who ? `今天冲${who}，${who}的大事另挑日子，上班、平常出门照常。` : x.s;
-    out.push({ at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h ? `平常办事好时辰 ${x.h}。` : ''}${p && left > 1 && left !== 7 ? `离${p.name}还有 ${left} 天。` : ''}`, hash: '#/today' });
+    out.push({ at: `${x.d}T${morning}`, title: `${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say}${x.h ? `平常办事好时辰 ${x.h}。` : ''}${p && left > 1 && left !== 7 ? `${leftSay(p.name, left)}。` : ''}`, hash: '#/today' });
   }
   if (r.moon) for (const x of src.days) {
     const m = /(初一|十五)$/.exec(x.l);
