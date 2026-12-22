@@ -3,7 +3,7 @@
  * 排法就是综合评级（规则集 1.13.0 起，docs/decisions/0008-zonghe.md；1.14.0 起六票合看，0010-zonghe-liujia.md）：
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
-import { LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
+import { BOOKS_N, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
 import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
@@ -127,6 +127,8 @@ export function onlyHours(d: { cautions?: string[]; few?: string }, ev?: string)
   return spans.length ? `${ev === 'jiaqu' ? '接亲' : ''}只有 ${spans.map((x) => `${x.join('–')} 点`).join('、')}能用` : '';
 }
 export const lateHead = (cautions: string[]) => onlyHours({ cautions }) || (LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '');
+/** 最好的一天「只有几点能用」那一句：免费预告（App）、官网按月页同一份。 */
+export const lateSay = (j: { cautions: string[]; few?: string }, ev: string) => lateHead(j.cautions) || onlyHours(j, ev);
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
  */
@@ -397,7 +399,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
 
 export const RANK_RULE = [
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》的大忌、俗忌也升降等级，共八部
-  '综合八部古书来看，定出上吉、次吉、平、凶、大凶，不是哪一本书的原话；《剋择讲义》说这天不能用的，最多算「凶」。',
+  `综合${BOOKS_N}古书来看，定出上吉、次吉、平、凶、大凶，不是哪一本书的原话；《剋择讲义》说这天不能用的，最多算「凶」。`,
   // 原来逐项列出比较次序（开发说明，AI 用户 n4）；次序见 rankMonth 与 compareZonghe
   // 第五轮 F-07：写全同级的先后，免得以为书多的就排前
   // 第六轮回归 F-31（规则组）：按 1.27.0 写——搬家逢归忌、嫁娶逢往亡已直接降一等，不在排后里；L-11（杂项组）：术语先说白话，括号里留原名

@@ -2,7 +2,7 @@
  * 更新记录（官网 /huangli/app/gengxin，第十轮 p34-7；底下是媒体素材，p33-4、p38-11）。写给用户看：
  * 每天几条、每条一句人话，不写规则集、版本号、分支、文件名。以后加一天，就在 GENGXIN 最前面加一项。
  */
-import { PICK_COUNT } from '../src/domain/almanacShared';
+import { BOOKS_N, PICK_COUNT } from '../src/domain/almanacShared';
 import { page } from './zeri';
 
 export const GENGXIN: { date: string; items: string[] }[] = [
@@ -57,7 +57,7 @@ export const GENGXIN: { date: string; items: string[] }[] = [
   ] },
 ];
 
-const INTRO = `问卦•黄历是一款中文黄历，按要办的事挑日子。搬家、结婚、开业、出行等 ${PICK_COUNT} 件事，对照八部择日古书，告诉你哪天好、哪天别用、为什么；几部书说法不一，也照实写出来。没有广告，不用登录就能查每天的宜忌。由 Wengua Labs 出品，网页版在 wengualabs.com/huangli。`;
+const INTRO = `问卦•黄历是一款中文黄历，按要办的事挑日子。搬家、结婚、开业、出行等 ${PICK_COUNT} 件事，对照${BOOKS_N}择日古书，告诉你哪天好、哪天别用、为什么；几部书说法不一，也照实写出来。没有广告，不用登录就能查每天的宜忌。由 Wengua Labs 出品，网页版在 wengualabs.com/huangli。`;
 const SHOTS = [['hero', '「今日」：这天怎么样、几点好、宜什么忌什么'], ['app-month', '「选日子」：一个月里哪天能搬家'], ['app-dream', '「解梦」：先说白话，再看老书怎么说']] as const;
 const day = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 

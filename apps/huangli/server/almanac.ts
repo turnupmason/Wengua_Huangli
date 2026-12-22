@@ -34,7 +34,7 @@ import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/doma
 import { jiaMove, leafTags } from '../src/domain/plain';
 import { hourUse, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
 import { leastDay, noneWhy } from '../src/domain/noGood';
-import { lateHead, onlyHours } from '../src/domain/rank';
+import { lateSay, onlyHours } from '../src/domain/rank';
 import { XIAO } from '../src/domain/dayTip';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
@@ -975,7 +975,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
   // 第五轮 F-01：这天交节以后才能用（或没有能用的时辰）的，免费那一句也写明；F-33：这天冲家里另一位的，写明冲谁
-  const late = top.length ? lateHead(top[0].cautions) || onlyHours(top[0], event) || undefined : undefined; // 第十一轮 r20-6：不是交节日、只剩一两个时辰的，免费也说
+  const late = (top.length && lateSay(top[0], event)) || undefined; // 第十一轮 r20-6：不是交节日、只剩一两个时辰的，免费也说
   const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
   const nv = zhu?.nv?.[1];
   const chong = top.length && nv && ZHI12.indexOf(top[0].ganzhi[1]) === (ZHI12.indexOf(nv) + 6) % 12 ? nv : undefined;
