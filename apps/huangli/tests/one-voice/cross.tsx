@@ -314,7 +314,7 @@ export const CROSS: Cross[] = [
       if (a.size && b.size && [...a, ...b].some((h) => !a.has(h) || !b.has(h))) out.push({ at: x.d, a: ['日历订阅、提醒、小组件', `时辰：${x.h}`], b: ['今日页', cut(l)] });
     }
     const cal = calendarOf(new URLSearchParams('k=day'), new Date()) ?? '';
-    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], births: [], gods: [] });
+    const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], gods: [] });
     for (const x of rows.slice(1, 12)) {
       if (!cal.includes(x.t)) out.push({ at: x.d, a: ['日历订阅', '标题不同'], b: ['小组件', x.t] });
       const n = say.find((v) => v.at.startsWith(x.d));

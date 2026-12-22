@@ -135,7 +135,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   it('H-04、H-14、H-24（页面）：合成一句，不再两句都以「今年犯太岁」开头', async () => {
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] } });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；姥爷破太岁，较轻，整年多留意就好/);
+    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；姥爷和太岁轻微不合，整年多留意就好/); // 第十一轮 r15-5：刑、害、破太岁都说「轻微不合」
     expect(t).not.toMatch(/小宝/);
     expect(t.match(/今年犯太岁/g) ?? []).toHaveLength(0);
   });

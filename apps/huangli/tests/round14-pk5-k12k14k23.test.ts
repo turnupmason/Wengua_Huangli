@@ -185,8 +185,8 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain(`jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x"`);
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
-    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing ? '' : 'is-ji'");
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl ? '' : 'is-ji'");
+    expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底
+    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl || goAnyway(event) ? '' : 'is-ji'");
   });
 });
 
