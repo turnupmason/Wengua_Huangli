@@ -123,13 +123,11 @@ const LORE = /^坐向专忌|《铅弹子》|勾绞|土禁|八座冰消|飞天官
 const goodLore = (x: string) => /《铅弹子》说(?:是)?好|所喜/.test(x);
 export const isLore = (x: string) => LORE.test(x) && !goodLore(x);
 /** 「另有几种讲究（勾绞、土禁、八座冰消）这里没有算」：程序没算这天犯没犯，家用版不列（原来说成「这天另有几条老讲究：勾绞……」，天天都有，没填朝向也有；第十轮 p19-N5）。 */
-const NOT_COUNTED = /^另有几种讲究（.+）这里没有算/;
+const NOT_COUNTED = /这里没有算|^另有.+等讲究，在意的可以再请/;
 const loreNames = (x: string): string[] => {
   const y = /^((?:年克山家|阴府太岁|消灭日)(?:、(?:年克山家|阴府太岁))?)：/.exec(x); // 第十轮 p17-6：说出是哪一条
   if (y) return y[1].split('、');
   if (x.startsWith('坐向专忌')) return [(/：(\S+?)(?:日|（|，)/.exec(x)?.[1] ?? '').replace(/^(山方|星曜|曜)杀$/, '星曜杀')]; // 同一类几种叫法只算一条
-  const m = /另有(.+?)等讲究/.exec(x) ?? /另有几种讲究（(.+?)）/.exec(x);
-  if (m) return m[1].split('、');
   const q = [...x.matchAll(/「([^」]+)」/g)].map((k) => k[1].replace(/（[^）]*）/g, ''));
   return q.length ? q : x.match(/飞天官符|暗建|飞吊还家|剑锋杀|丧坑/g) ?? [];
 };
@@ -168,7 +166,7 @@ export function sameTopic(ls: [string, string][]): [string, string][] {
 /** 家用版没有师傅（第八轮 K8-7，x5-T3）。 */
 // 第八轮二轮 pro#11（N7）：丧事回避、「这里没有算」那几句家用版不叫人找师傅
 /** 第十轮 p17-5、p19-11：两句光说「别办」「要回避」不说为什么、是谁的，说清楚。D-0025 第 18 条：几岁、哪年生的只印在核对单，卡上指过去。 */
-const plainTip = (x: string) => x
+export const plainTip = (x: string) => x
   .replace(/^这天日游神在屋里（.*?）：有的书说这几天屋里不宜动工、搬家/, '老说法里有位「日游神」，这几天轮到在屋里，怕惊动，所以有的书说屋里先别动工、搬家')
   .replace(/^老规矩：当天有几种生年、岁数的亲属在入殓、出殡、下葬那一刻要回避片刻（各家讲究不同，按自家习惯；.*?）$/, '老规矩：那一刻有几位亲属要回避片刻，按生年、岁数算，是哪几种写在定稿后的核对单上（各家讲究不同，按自家习惯）');
 const homeSay = (x0: string, home: boolean) => ((x) => home ? homeSix(x).replace(/请师傅定兼向/g, '请懂行的人确认兼向').replace(/请师傅看/g, '请懂行的人看').replace(/请师傅/g, '请懂行的人') : x)(plainTip(x0));
@@ -1068,22 +1066,25 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     return { ...(p ? { shan: { shan: p.shan, jian: SHAN_JIAN[p.shan] ? ZHENG_XIANG : '' /* 第九轮 J9（z14-A1、x3-B6）：「我家」不填兼向，四维山带入默认不兼（正向），F14 */ } } : {}), ...fromPick, ...who, ...(two ? { nvBirth: n.birth, nvTime: n.time, nvTz: n.tz, nvLead: wifeLead(j) || undefined } : isZhai(c.type) ? { nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvLead: undefined } : {}), family: family.length ? family : undefined, pregnant: j.pregnant || undefined, due: dueOf(j), where: whereOfSet(j), noJia: undefined, ...(c.type === 'zaozang' || c.type === 'sangshi' ? { jiaSet: j.name } : {}) };
   };
   // 2026-12-14 交互自查：带入前手填的记下来，选回「不带入」还原；第一次带入要换掉手填的，先问一声
+  const [jiaPick, setJiaPick] = useState('');
   const [jiaUndo, setJiaUndo] = useState<Partial<Commission> | null>(null);
   const [jiaAsk, setJiaAsk] = useState<{ v: string; what: string[] } | null>(null);
+  const blankOf = (k: string) => (k === 'couple' || k === 'shan' ? null : undefined);
   const applyJia = (v: string, patch: Partial<Commission>) => {
     const keys = Object.keys(patch) as (keyof Commission)[];
-    setJiaUndo((u) => ({ ...Object.fromEntries(keys.map((k) => [k, c0[k]])), ...u }));
+    // 第十轮 v12-N7：重开单子时资料已是带入的那套，选「不带入」要清掉，不能「还原」成同一套
+    setJiaUndo((u) => ({ ...Object.fromEntries(keys.map((k) => [k, JSON.stringify(c0[k]) === JSON.stringify(patch[k]) ? blankOf(k) : c0[k]])), ...u }));
     setJiaPick(v);
     set(patch);
   };
-  // 第十轮 v12-N7：单子重新打开、或资料正好就是「我家」那一套的，这一格显示带的是哪一套，不写「不带入」
-  const jiaShown = jiaOpts.find((o) => o.v === jiaPick)?.v ?? (c0.noJia ? '' : jiaOpts.find((o) => { const p = jiaPatch(o.v); const ks = (['zhuBirth', 'nvBirth', 'wangBirth', 'shan', 'couple'] as const).filter((k) => p && filled(k, p[k])); return ks.length > 0 && ks.every((k) => JSON.stringify(p![k]) === JSON.stringify(c0[k])); })?.v ?? '');
   const jiaFields: [keyof Commission, string][] = [['zhuBirth', `${c.type === 'baobao' ? '宝宝' : isShop(c.type) ? '店主' : c.type === 'zaozang' ? '宅主' : zhaiNames(c)[0]}生日`], ['nvBirth', '女主人生日'], ['wangBirth', '过世的人生日'], ['couple', '新人生肖、生年'], ['shan', isShop(c.type) ? '店门朝向' : c.type === 'zaozang' ? '房子坐山' : '大门朝向'], ['zhuName', '孩子称呼'], ['due', '预产期']];
   const filled = (k: keyof Commission, x: unknown) => (k === 'couple' ? !!((x as Couple | null)?.bride || (x as Couple | null)?.groom) : x != null && x !== '');
+  // 第十轮 v12-N7：单子重新打开、或资料正好就是「我家」那一套的，这一格显示带的是哪一套，不写「不带入」
+  const jiaShown = jiaOpts.find((o) => o.v === jiaPick)?.v ?? (c0.noJia ? '' : jiaOpts.find((o) => { const p = jiaPatch(o.v); const ks = (['zhuBirth', 'nvBirth', 'wangBirth', 'shan', 'couple'] as const).filter((k) => p && filled(k, p[k])); return ks.length > 0 && ks.every((k) => JSON.stringify(p![k]) === JSON.stringify(c0[k])); })?.v ?? '');
   const pickJia = (v: string) => {
     setJiaAsk(null);
     if (!v) {
-      set({ ...(jiaUndo ?? Object.fromEntries(Object.keys((jiaShown && jiaPatch(jiaShown)) || {}).map((k) => [k, k === 'couple' || k === 'shan' ? null : undefined]))), noJia: true }); // 第八轮 F27：选了「不带入」，安葬也不按「我家」主祭算
+      set({ ...(jiaUndo ?? Object.fromEntries(Object.keys((jiaShown && jiaPatch(jiaShown)) || {}).map((k) => [k, blankOf(k)]))), noJia: true }); // 第八轮 F27：选了「不带入」，安葬也不按「我家」主祭算
       setJiaUndo(null);
       setJiaPick('');
       return;
@@ -1095,7 +1096,6 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
     else applyJia(v, patch);
   };
   // fix16 C1-16：新建宝宝日课、婚嫁日课，当前这一套「我家」正有宝宝（准备结婚）的，默认带入；下拉显示带入的是哪一套
-  const [jiaPick, setJiaPick] = useState('');
   // 第八轮 F26（D-0035）：家用版新建的，六种都默认带入「我家」当前那一套（婚嫁只带准备结婚的那一套；建房安葬没勾事项前不带，安葬按「我家」主祭看）；专业版不带
   useEffect(() => {
     // 第九轮（x20、v10）：家用版丧事日课新建时，「选日子」丧事页填过的过世的人生日、坟的坐山默认带上（不带「我家」主祭，F27 照旧）
@@ -1461,7 +1461,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               const reminder = j && it.ruleEvent !== 'anzang' && xphLine(xphOf(c, it.id, it.ruleEvent, j.ganzhi[1], j.zonghe?.xz?.good));
               return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
                 <b>{tidy(it.label)}</b>
-                <span>{ch?.date ? tidyUser(`${dateLabel(ch.date)}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}`) : '去定日'}</span>
+                <span>{ch?.date ? tidyUser(`${dateLabel(ch.date)}${liChengfu(c, it.id) ? '，照礼办' : j?.zonghe ? `，${tierOf(j)}` /* 第十轮 v12-N2：定稿前看得出哪天是「平」 */ : ''}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}`) : '去定日'}</span>
                 {reminder && <span className="pro-warn">{proSay(reminder) /* 第八轮二轮 pro#4：过一遍说法清理（同候选卡），不露「这件事升等只看主事的那一位」 */}</span>}
               </button>;
             })}
@@ -2469,7 +2469,8 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
   const whereSay = validZone(v.zone) ? `时辰按${cityName(v.zone)}时间。` /* 不印「Asia/Shanghai」这类时区代码：竖排里一个字母一行，客户也看不懂 */ : v.where === 'local' ? '时辰按手机所在地（当地）的钟点，不是北京时间；在国内办事的，请在日课单页改按北京时间后重新定稿。' : v.where === 'cn' ? '时辰按北京时间。' : '时辰按办事当地的钟点。';
   // 第六轮 G-69（D-0023 第 26 点）：家用版单子印等级，「平」也印
   // 第八轮 F13（D-0035 B）：家用版两种单子都不印等级（等级只在核对单），自定的不是吉日照印「商量后仍定这天」
-  const tierLine = (_it: FinalVersion['items'][number]) => '';
+  // 第十轮 v12-N2：等级照旧只在核对单；家用单上「平」的那天补半句，家里人看得出和别的几天不一样（贴出来的竖排红单不印）
+  const tierLine = (it: FinalVersion['items'][number]) => (home && !red && !it.buyi && it.judged && tierOf(it.judged) === '平' && !liChengfu(c, it.itemId) ? '古书说法不一，可以办' : '');
   // 第八轮 F28（D-0035 C）：分金在资料区选填，填了才印（客户单、核对单都印），不再印一行空栏
   const fenjinText = (v.fenjin ?? []).map(([p, f]) => `${p}分金：${f}`).join('　');
   const fenjinLine = !!fenjinText && <p className="ps-meta ps-fenjin">{tidyUser(fenjinText)}</p>;
@@ -2866,7 +2867,7 @@ function PrintSheet({ c: draft, v, kind, onClose, onStyle }: { c: Commission; v:
                             ...notes.filter((x) => !(home && LORE.test(x))).map((x) => softYearNote(x, [...(xz?.veto ?? []), ...(xz?.minor ?? [])])).filter(Boolean).map((x): [string, string] => ['·', `${/^(按[《新]|这天对|\S时别用)/.test(x) ? '' : '提醒：'}${x}`]),
                             ...(loreLine ? [['·', `提醒：${loreLine}`] as [string, string]] : []),
                             ['', '\u0000ck'],
-                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].map((x): [string, string] => ['·', x]),
+                            ...[...heed.filter((x) => !(lateOf(it) && x.startsWith(lateOf(it))) && !(home && LORE.test(x))), ...cau.minnan].filter((x) => !(huibi(it) && /^老规矩：/.test(x)) /* 第十轮 p19-11：上面「当天回避」已写出是哪几种人 */).map((x): [string, string] => ['·', x]),
                             ...(j.cautions.some((x) => x.startsWith(DALI)) ? [['·', DALIYUE_NOTE.replace('这里', '本单')] as [string, string]] : []),
                             // 第七轮 C13（x5）：月忌、杨公忌对这件事不算忌（上面已写「不算忌」）的，不再打 ✕ 说「诸事不宜」
                             // 第七轮 N11（y1）：只因行嫁月降等的（《玉匣记》名单里有这天），同候选卡合成一句「已降一等」，不打 ✕ 和上吉打架
