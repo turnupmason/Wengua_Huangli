@@ -3,6 +3,8 @@
 // 需要 Playwright（WebKit）。开发服务器用会员模式（HUANGLI_DEV_ENTITLEMENT=member）。
 const { webkit } = require('playwright');
 const { deviceList } = require('./devices.cjs');
+// 第十一轮：真 Safari 里 17 Pro 屏高 714、底栏顶边 653（Playwright 自带的机型没这么矮），本机按这个尺寸预筛；HL_DEVICES 另设的照设的
+process.env.HL_DEVICES ||= 'iPhone 17 Pro=402x714x874';
 const DEVS = Object.fromEntries(deviceList().map((d) => [d.name, d.desc]));
 const fs = require('fs');
 const [BASE = 'http://127.0.0.1:5180', OUT = 'e2e-out'] = process.argv.slice(2);
@@ -15,8 +17,15 @@ const JIAS = {
   一个人: { name: '我', single: true, sex: '男', birth: '1998-05-16' },
   带孩子长辈: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] },
   夫妻孕妇: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true, shan: '子', kids: [{ name: '大宝', birth: '2021-06-01' }] },
+  // 第十一轮：真机查出的最满一屏——夫妻、三个孩子
+  夫妻三个孩子: { name: '我们家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '丈夫', self: '女', kids: [{ name: '老大', birth: '2014-06-01' }, { name: '老二', birth: '2018-03-09' }, { name: '老三', birth: '2023-10-01' }] },
 };
-const DAYS = ['2026-12-12', '2026-12-22', '2027-01-05'];
+if (!process.env.HL_HEAVY) JIAS.没填 = null;
+// 两条同日的倒数＋另外一条（虚构），每一组都带着量；HL_NOPICK=1 不带
+const PICKED = process.env.HL_NOPICK ? null : JSON.stringify({ banjia: ['2027-02-12'], anchuang: ['2027-02-12'], chuxing: ['2027-03-06'] });
+// 「今天对你」（K 组）没到位的，按版面说明给它留的 104 占位量
+const FORYOU = 104;
+const DAYS = ['2026-12-13', '2026-12-22', '2026-12-31', '2027-01-05', '2027-02-04', '2027-02-06'];
 // HL_HEAVY=1：J-17 的重资料（虚构）＋常看满 5 件，换这几天量
 if (process.env.HL_HEAVY) {
   for (const k of Object.keys(JIAS)) delete JIAS[k];
@@ -31,7 +40,7 @@ const log = [];
 async function ctx(opts) {
   const browser = await webkit.launch();
   const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai' });
-  await c.addInitScript(([j, hol, fs, heavy]) => { localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY]);
+  await c.addInitScript(([j, hol, fs, heavy, picked]) => { if (picked) localStorage.setItem('huangli.picked.v1', picked); localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY, PICKED]);
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(opts.time));
   p.on('pageerror', (e) => fails.push(`pageerror ${p.url()} ${e.message}`));
@@ -51,6 +60,7 @@ const four = (p) => p.evaluate(() => {
   for (const dev of Object.keys(DEVS)) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
     const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
     await go(p, `#/today?d=${d}`);
+    await p.evaluate((h) => { const x = document.querySelector('.leaf-foryou') ? null : document.querySelector('.leaf-day-say'); if (x) x.style.height = `${h}px`; }, FORYOU);
     const f = await four(p);
     // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
     const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });

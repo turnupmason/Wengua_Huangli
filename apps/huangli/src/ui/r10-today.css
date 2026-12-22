@@ -61,9 +61,6 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 其余时辰收起（p02-5） */
 .app .today-hours .zl-rest > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-/* 「拿手机的是我」勾选框里的字和框对齐（v10-N8） */
-.app .alm-jia-body .alm-jia-self label:has(> input[type='checkbox']) { display: flex; align-items: center; line-height: 1; }
-.app .alm-jia-body .alm-jia-self label > input[type='checkbox'] { margin: 0; }
 /* 明天、接着看、提醒（第十轮 p39-1、D-0038）：一行一件，和最近的好日子同一样式 */
 .app .today-next a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
@@ -87,11 +84,6 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; background: transparent; color: var(--xiong); font-size: min(var(--fs-xs), 3.2vw); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
 /* 其余事项里的丧葬、农事、养殖（p03-6） */
 .app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
-/* 宜栏只有一句「没有特别宜办的大事」时，忌栏放宽，少留白（第十轮复测 p08-N5） */
-@media (max-width: 680px) { html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji ul) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); } }
-/* 太岁收进按钮、胎神照列时，胎神那句接着「还有太岁的提醒 ›」「改我家 ›」，不各占一行 */
-.app .leaf-chong-top .leaf-chong-extra:has(+ .is-stdfs) > small.leaf-taisui:last-child { display: inline; margin: 0; }
-.app .leaf-chong-top .leaf-chong-extra:has(+ .is-stdfs) > small.leaf-taisui:last-child::before { content: ''; display: block; margin-top: 2px; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
 .app .leaf .leaf-extra a { position: relative; }
 .app .leaf .leaf-extra:not(.leaf-day-say) a::after { content: ''; position: absolute; inset: -8px 0; }
@@ -101,3 +93,17 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-now:is(.is-pre, .is-far) { background: var(--leaf); box-shadow: none; }
 .app .leaf-free-more { grid-column: 1 / -1; margin: 0; padding: 0 18px 10px; border-radius: 0; background: none; color: var(--mo-2); font-size: var(--fs-md); }
 .app .zl-clock li[data-lv]:not(.is-off) .zl-now:is(.is-pre, .is-far) span { color: inherit; }
+
+/* —— 第十一轮首屏版面（真 Safari 屏高 714、底栏 653） —— */
+/* 冲不冲那一段：两颗小链接接在句末，字小一号、点按区往外扩，不撑高行 */
+.app .today-page .leaf .leaf-chong-top button:is(.leaf-chong-more, .leaf-chong-edit) { position: relative; display: inline; min-height: 0; margin: 0 0 0 .7em; padding: 0; font: 400 var(--fs-sm)/1.4 var(--sn); white-space: nowrap; }
+.app .today-page .leaf .leaf-chong-top button:is(.leaf-chong-more, .leaf-chong-edit)::after { content: ''; position: absolute; inset: -12px -6px -4px; }
+.app .today-page .leaf .leaf-sum .dj-inline { margin-left: .5em; font-family: var(--sn); font-size: var(--fs-sm); }
+/* 没有宜的日子：「宜」占一整行，不挤成窄窄一栏（r01-13） */
+@media (max-width: 680px) {
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji) { grid-template-columns: minmax(0, 1fr); }
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-yi { padding-bottom: 8px; }
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-ji { border-left: 0; border-top: 1px solid var(--rule); }
+}
+/* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
+.app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }

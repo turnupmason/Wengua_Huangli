@@ -496,7 +496,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [jia] = useJia();
   // 第六轮 H-28：勾了「家有孕妇」，胎神放到首屏冲不冲那一行
   const ts = z?.sections.find((s) => s.id === 'taishen');
-  const taishenTop = expecting(jia, date) && ts ? ((t) => (t ? `${t.day}。` : taishenOnly(ts.now)))(taishenSay(ts.now, date === clock.day ? '今天' : '这天')) : undefined; // 第八轮 R4-2：过了预产期不再按孕妇
+  const taishenTop = expecting(jia, date) && ts ? ((t) => (t ? `${t.top}。` : taishenOnly(ts.now)))(taishenSay(ts.now, '')) : undefined; // 第八轮 R4-2：过了预产期不再按孕妇
   // 第六轮 D-0023 第 19 点（A-23）：宜栏里选日子能查的事，这天按这件事合看的等级（和选日子同一个结论）
   const leafNow = useLeaf(date).data;
   // 官网快照可能在第一次绘制前就已就绪。若等普通 effect 才保存，立即刷新或断网
@@ -620,11 +620,11 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
+          {/* 今天对你：K 组换成 <TodayForYou …/>，外框 className="leaf-extra leaf-foryou"，最高 104px（fix11/T-首页版面.md） */}
           <DayLine date={date} good={(id) => { const l = labelOf(id); return !!leafNow && leafNow.date === date && !leafNow.ji.includes(l) && /吉/.test(yiTier(l)?.tier ?? leafNow.tiers?.[id] ?? ''); }} />
           {z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
-          {oftenRow /* 第十轮 p11-13、p32-6、p04-6：日期、结论、时辰在前，常看在后，各机型各字号同一顺序 */}
         </>} />
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />

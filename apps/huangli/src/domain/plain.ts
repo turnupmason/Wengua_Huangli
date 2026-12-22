@@ -43,7 +43,8 @@ const OLD_HOME = /石碓|石磨|鸡窝|仓库|仓房/;
  * 胎神说成「今天家里能不能动」（第十轮 p14-5）：原来写「在石碓石磨一带、屋外正南方」，不知道到底能不能打孔。
  * now 是今日资料那一句「这天在A、B一带、屋外正南方；农历这个月在C。……」。day：这天；month：这个月；old：提到旧物时补一句。
  */
-export function taishenSay(now: string, day: string): { day: string; month: string; old: string } | null {
+/** top：今日页首屏一行放得下的短句（第十一轮）。 */
+export function taishenSay(now: string, day: string): { day: string; month: string; old: string; top: string } | null {
   const m = /^这天在(.+?)一带、(.+?)；农历这个月在(.+?)。/.exec(now.replace(/（舂米的石臼）/g, ''));
   if (!m) return null;
   const at = m[1].split('、');
@@ -53,6 +54,7 @@ export function taishenSay(now: string, day: string): { day: string; month: stri
   const spot = [...home, ...(out ? [] : [m[2]])].join('、');
   return {
     day: spot ? `${day}胎神在${spot}：这里先别打孔、钉钉子、搬重物，别处照常` : `${day}胎神在屋外，家里照常收拾、打扫`,
+    top: spot ? `胎神在${spot}：别打孔、别搬重物` : '胎神在屋外，家里照常收拾',
     month: `这个月${m[3]}也别拆改、挪动`,
     old: olds.length ? `书上还写了${olds.join('、')}，现代家里没有就不用管。` : '',
   };
@@ -74,7 +76,8 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 第十轮 p39-6、p25-10：诸事不宜、月忌、杨公忌的日子，「建日：万事起头」这类吉利话不配在旁边，只留名称；破日也只写两个字，「大事不宜」总评已说
   const noDay = !!wang || !!f.ji?.includes('诸事不宜');
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
-  const but = hh?.[1] ? (wang ? `黄道日，但逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜（虽是黄道日）' : f.jianchu === '破' ? '黄道日，但逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
+  // 第十一轮 r04-8、r36-8：诸事不宜、月忌、破日不再写「虽是黄道日」，又好又坏不知道听哪句（点标签、点「?」仍讲黄道是什么）
+  const but = hh?.[1] ? (wang ? `逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜' : f.jianchu === '破' ? '逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
   if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日：大事另挑，宜的几件照办`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的

@@ -41,16 +41,24 @@ export function PickChanges({ event }: { event?: EventId }) {
   ))}</div> : null;
 }
 
+/** 首屏只占一行（第十一轮，真 Safari 屏高 714）：最近的一天，同一天的几件合成「搬家、安床还有 32 天」；还有别的写「另有 2 件」，点开一件一行。 */
 export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
-  const days = useComing(today).slice(0, 3);
+  const all = useComing(today);
+  const [open, setOpen] = useState(false);
+  // 白事、喜事同一天的不写在一句里
+  const near = all.filter((x) => x.date === all[0].date && x.sang === all[0].sang);
+  const short = (d: string) => dateLabel(d).replace(daysTo(d, today) < 365 ? /^\d{4}年/ : /^/, '');
+  const one = ({ key, name, date: d, sang, event, hash }: (typeof all)[number]) => <button key={key} type="button" className={sang ? 'is-sang' : undefined} onClick={() => (event ? onPick(event, d) : void (location.hash = hash))}><b>{tidy(leftSay(name, daysTo(d, today), sang))}</b> <small>{tidy(short(d))}<span aria-hidden="true"> ›</span></small></button>;
+  const names = near.map((x) => x.name);
+  const rest = all.length - near.length;
   return (
     <>
-      {days.length > 0 && <p className="today-next today-picked">
-        {days.map(({ key, name, date: d, sang, event, hash }) => {
-          const n = daysTo(d, today);
-          return <button key={key} type="button" className={sang ? 'is-sang' : undefined} onClick={() => (event ? onPick(event, d) : void (location.hash = hash))}><b>{tidy(leftSay(name, n, sang))}</b> <small>{tidy(n < 365 ? dateLabel(d).replace(/^\d{4}年/, '') : dateLabel(d))}<span aria-hidden="true"> ›</span></small></button>;
-        })}
-      </p>}
+      {all.length > 0 && <div className="today-next today-picked">
+        {all.length === 1 ? one(all[0]) : <>
+          <button type="button" className={all[0].sang ? 'is-sang' : undefined} aria-expanded={open} onClick={() => setOpen(!open)}><b>{tidy(leftSay(names.length > 2 ? `${names[0]}等 ${names.length} 件` : names.join('、'), daysTo(all[0].date, today), all[0].sang))}</b> <small>{tidy(rest ? `另有 ${rest} 件` : short(all[0].date).replace(/（.*/, ''))}<span aria-hidden="true">{open ? ' ▴' : ' ▾'}</span></small></button>
+          {open && all.map(one)}
+        </>}
+      </div>}
       <PickChanges />
     </>
   );

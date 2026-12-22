@@ -544,11 +544,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
   /* F-02、F-03：冲框与好时辰之间留 4px（合并时首屏量测 1/5、2/4 差 4～5px，由 6px 减到 4px），「改我家 ›」与好时辰的点按区不再上下叠 */
   .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 4px; }
 }
-/* F-03：「改我家 ›」点按区仍 32 高，往上让、不往下伸到好时辰（字的位置不动） */
-.app .leaf-chong-top button.leaf-chong-edit { padding-top: 10px; margin: -12px 0 -2px 6px; } /* 间距减到 4px 后再往上让 2px，点按区仍 32 高、不叠 */
-/* 第十轮回归：冲到人时太岁、胎神收成一行「还有太岁、胎神的提醒 ›」，字号同那两句小字，点按区 32 高（往上下各让 6px，不撑高行） */
-.app .leaf-chong-top button.leaf-chong-more { min-height: 32px; margin: -6px 0 -6px 4px; padding: 0 4px; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
-@media (max-width: 680px) { .app .leaf-chong-top button.leaf-chong-more { font-size: var(--fs-xs); } }
 /* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
 .app .app-brand .nm-dot { font-family: 'Wengua UI Serif', 'Noto Serif SC', var(--hd); }
 /* F-09b：免费预告里等级字（「上吉」）是行内块，后面的「。」会掉到下一行行首；它本来就没有边框、底色，改回行内 */
@@ -720,11 +715,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-page .leaf-day { font-size: clamp(50px, 14vw, 60px); }
   .app .today-page .leaf-tags { margin-top: 3px; }
   .app .today-page .leaf-sum { margin: 5px 0 0; }
-  /* 「改我家 ›」浮在最后一行右边，不再占右侧 76px 一整列（字能用满整宽，少折一两行，J-17、U-13）；
-     两颗小链接点按区 32 高、往上让（-10px），下沿只出 2px，落在和好时辰之间 4px 的空里，不叠（J-18） */
-  .app .today-page .leaf-chong-top:has(.leaf-chong-edit) { display: flow-root; margin-top: 4px; }
-  .app .today-page .leaf-chong-top button:is(.leaf-chong-edit, .leaf-chong-more) { min-height: 32px; margin: -10px 0 -2px; padding: 0; vertical-align: baseline; }
-  .app .today-page .leaf-chong-top button.leaf-chong-edit { float: right; margin-left: 12px; }
   .app .today-page .leaf-yiji > div { padding-top: 6px; }
 }
 html.preview-open { overflow: hidden; }
@@ -844,12 +834,6 @@ html.preview-open { overflow: hidden; }
 }
 /* 桌面：这一排仍跟在句子后面，原来靠一个空格隔开，现在给半个字的间距 */
 
-/* U-13 与 H-28：不冲时太岁、胎神提醒标准字号照列；手机上字号调大才收成按钮 */
-.app .leaf-chong-more.is-bigfs { display: none; }
-@media (max-width: 680px) {
-  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app :is(.leaf-chong-extra, .leaf-chong-more.is-stdfs) { display: none; }
-  html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-chong-top button.leaf-chong-more.is-bigfs { display: inline; }
-}
 
 /* 标准字号的小屏保留双向翻日和完整日期，跨时区的两个「今天」仍单独排一行。 */
 @media (max-width: 389px) and (max-height: 720px) {
@@ -861,8 +845,6 @@ html.preview-open { overflow: hidden; }
   .app .app-main:has(.today-page) { padding-inline: 8px; }
   .app .today-page .leaf-body { padding-inline: 9px; }
   .app .today-page .leaf-sum { line-height: 1.45; }
-  .app .today-page .leaf-chong-top:has(.leaf-chong-edit) { padding-right: 4.2em; line-height: 1.45; }
-  .app .today-page .leaf-chong-top button.leaf-chong-edit { right: 0; padding: 0; }
 }
 
 /* 主按钮不能点时（保存、定稿、登录、推算）：不再各自叠 .4–.55 的透明度（深色下「保存」对比只有 2.7），
@@ -885,8 +867,6 @@ html.preview-open { overflow: hidden; }
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) { padding-block: 0; }
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)) + .leaf-hours { margin-top: 0; }
-/* 第九轮收尾（today-fold J-18）：大字号下「还有太岁、胎神的提醒 ›」点按区下沿出 2px，靠和好时辰之间的空隙避开；冲煞里另有链接时上一条把空隙清零，叠 1–2px，这里留回 2px */
-html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more, .leaf-chong-line)):has(.leaf-chong-more, .leaf-chong-edit) + .leaf-hours { margin-top: 2px; }
 
 /* 2026-12-14：常看「编辑」面板底部的「完成」跟着屏幕走（面板很长，往下翻时顶上那颗看不见）；手机上停在底部标签栏上方 */
 .app .today-hero:has(> .today-often-pick) { overflow: clip; } /* hidden 会让 sticky 失效；clip 一样裁边但不成滚动容器 */
@@ -999,13 +979,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
    ②小字段之间不再左边距 4px（折到行首时像缩进一格、句号后像多一个空格）；
    ③宜栏只有「没有特别宜办的大事」、忌栏只有「看书上列的 N 项」时，两栏左右并排（原来上下排，忌被挤到底栏下面） */
 @media (max-width: 680px) {
-  .app .today-page .leaf-chong-top button.leaf-chong-edit { float: none; position: relative; display: inline; min-height: 0; margin: 0; padding: 0; vertical-align: baseline; font-size: inherit; line-height: 1; white-space: nowrap; } /* 行高 1：不把所在那一行撑高；前面用空格隔开，折到行首时不缩进 */
-  .app .today-page .leaf-chong-top button.leaf-chong-edit::after { content: ''; position: absolute; inset: -8px -6px; }
-  .app .today-page .leaf-chong-top.is-warn:has(.leaf-chong-edit) { padding-right: 10px; }
-  .app .today-page .leaf-chong-top:not(.is-warn):has(.leaf-chong-edit) { padding-right: 0; }
   .app .today-page .leaf-chong-top .leaf-taisui { margin-left: 0; }
-  .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app .leaf-yiji.leaf-yiji:not(:has(ul)):has(> .is-yi .none):has(> .is-ji > div > .leaf-more:only-child) > .is-ji { border-top: 0; border-left: 1px solid var(--rule); }
 }
 @media screen and (min-width: 390px) and (max-width: 520px) {
   html[data-fs='0'] .app .today-hero.is-default-set.is-stack .is-often > b { display: table; margin: 2px auto 0; }
@@ -1024,15 +998,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .alm-zang-fen[open] > summary::after { transform: rotate(90deg); }
 .app .alm-zang-fen > :not(summary) + * { margin-top: 12px; } /* 审图 2026-12-21：坐山下拉和下面「过世的人的生日」原来贴在一起 */
 
-/* 两人资料可选一位，也可取消。整块标签可点，长称呼和放大字号可换行。 */
-.app .alm-jia-self { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.app .alm-jia-self:is(.alm-jia-small) label:has(input) { /* 要压过上面「我家」勾选项的顶端对齐 */
-  display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; min-height: 44px;
-  padding: 4px 12px; border-radius: 12px; border: 1px solid var(--rule-2); color: var(--mo); cursor: pointer;
-}
-.app .alm-jia-self:is(.alm-jia-small) label > input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; padding: 0; accent-color: var(--zhu); }
-.app .alm-jia-self label:has(:checked) { border-color: var(--zhu); background: var(--zhu-soft); }
-.app .alm-jia-self label:has(:focus-visible) { outline: 2px solid var(--zhu); outline-offset: 2px; }
 
 /* 极小屏仍保留日期条与完整判语。用重复显示的日号位置直达宜忌和时辰。 */
 .leaf-jumps { display: none; }
@@ -1056,8 +1021,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
   .app .today-hours .zl-sum .tw .alm-nw { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
   html[data-fs='3'] .app .today-page .leaf > .leaf-body:has(> .leaf-jumps) { column-gap: 7px; }
 }
-/* 第九轮收尾（today-fold 重资料：超大字号 12/22 常看满 5 件「宜」第一行低 20px）：手机超大字号时提醒按钮不写「还有」，和「改我家 ›」并成一行，省出一行 */
-@media (max-width: 680px) { html[data-fs='3'] .app .leaf-chong-top .leaf-chong-pre { display: none; } }
 
 /* 走查 2026-12-20：深色下撕页抬头原是整条米白（--zhu-bg 反色），成了全屏最亮的一块；改用比纸面略亮的墨绿，配浅字 */
 @media screen and (prefers-color-scheme: dark) {
@@ -1239,8 +1202,6 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .zh-in:has(input:disabled) .zh-in-show { opacity: .5; }
 /* 复审 g1-6：链接末尾的 › 是去向记号，不跟着画下划线（行内块不继承父元素的下划线） */
 .app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */
-/* 复审 g1-29、g1-30：「通用宜里的安门、修厨房对…不太合适」句中的链接是 44px 高、两侧有空隙的行内块，把这一行撑高、前后多出空格——字照常排，点按区靠上下内边距补足、负外边距抵掉 */
-.app .leaf-chong-top button.dj-inline { min-height: 0; margin: -11px 0; padding: 11px 0; vertical-align: baseline; }
 /* 复审 g1-32：「冲丈夫」「冲妻子」是提醒，不用「现在」那种实底胶囊——改成红字描边 */
 .app .zl-clock li .zl-now.is-pre { background: transparent; color: var(--xiong); box-shadow: inset 0 0 0 1px currentColor; }
 /* 复审 g1-38：没选事项的月历（不是 is-marking）今天的圆也顶着选中框，一样往下让 3px */
