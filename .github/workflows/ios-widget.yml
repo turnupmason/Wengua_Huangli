@@ -48,7 +48,12 @@ jobs:
           group=$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli || true)
           cp "$group/almanac.json" "$OUT/" || echo "App 没写出小组件数据"
           xcrun xcresulttool export attachments --path "$OUT/r.xcresult" --output-path "$OUT/图" || true
-          rm -rf "$OUT/r.xcresult"
+          # 深色：系统切过去再加一次中号（XCUIDevice.appearance 在模拟器上不起作用）
+          xcrun simctl ui "$udid" appearance dark
+          xcodebuild test-without-building -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck -only-testing:WidgetCheck/WidgetCheck/test3Medium \
+            -destination "id=$udid" -derivedDataPath buildtest -resultBundlePath "$OUT/d.xcresult" 2>&1 | tee "$OUT/test-深色.log" | grep -E "error|Test Case|TEST" || true
+          xcrun xcresulttool export attachments --path "$OUT/d.xcresult" --output-path "$OUT/图-深色" || true
+          rm -rf "$OUT/r.xcresult" "$OUT/d.xcresult"
           grep -q "TEST SUCCEEDED" "$OUT/test.log" && test -s "$OUT/almanac.json"
       - uses: actions/upload-artifact@v4
         if: always()
