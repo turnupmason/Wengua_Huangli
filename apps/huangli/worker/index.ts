@@ -12,6 +12,7 @@ import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest, type KnowledgeFiles, type Prebuilt } from '../server/knowledge';
 import { zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
+import { appPage } from '../server/sharePage';
 import { wechatLogin } from '../server/wechat';
 
 interface Env {
@@ -119,6 +120,10 @@ export default {
     if (url.pathname === '/zeri' || url.pathname.startsWith('/zeri/')) {
       return serveTopic(url, env.ASSETS, ctx);
     }
+    // 分享落地 /s/<事>/<日期>、更新记录 /gengxin（官网 /huangli/app/… 去掉前缀转来）
+    const own = appPage(url);
+    if (own?.to) return Response.redirect(url.origin + own.to, own.status);
+    if (own) return new Response(own.html, { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
     return env.ASSETS.fetch(request);

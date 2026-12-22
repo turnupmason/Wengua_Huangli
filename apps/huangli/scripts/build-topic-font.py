@@ -13,7 +13,7 @@ pages = [p for p in Path(sys.argv[1]).glob('*.html') if not p.stem.endswith('-tw
 assert len(pages) >= 118
 chars = '0123456789年月日（周一二三四五六日）没有这件事'
 for page in pages:
-    for match in re.finditer(r'<(h1|h2|a class="brand"|b class="(?:nm|d)")(?=[ >])[^>]*>(.*?)</(?:h1|h2|a|b)>', page.read_text('utf8'), re.S):
+    for match in re.finditer(r'<(h1|h2|h3|a class="brand"|b class="(?:nm|d)")(?=[ >])[^>]*>(.*?)</(?:h1|h2|h3|a|b)>', page.read_text('utf8'), re.S):
         chars += unescape(re.sub('<[^>]+>', '', match[2]))
 # 旧官网标题字体缺少部分低频字。用和应用相同的完整源，所有标题字都须有字形。
 want = {ord(c) for c in chars if not c.isspace() and c != '•'}
