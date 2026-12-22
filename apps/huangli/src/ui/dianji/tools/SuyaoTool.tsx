@@ -7,7 +7,7 @@ import { tidy } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
 import { jiaNames, leadBirth, useJia } from '../../../services/jia';
 import { daySay } from '../../TodayExtras';
-import { fetchLeaf } from '../../../services/api';
+import { useMyLeaf } from '../../common';
 import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacShared';
 import { laoJi, leafSummary } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
@@ -54,6 +54,7 @@ const PLAIN_ID: [RegExp, EventId, string][] = [
   [/报到/, 'shangren', '入职'], [/谈生意/, 'qiyue', '签约'], [/搬家/, 'banjia', '搬家'], [/修整房子/, 'xiuzao', '修房'], [/安放新床/, 'anchuang', '安床'],
   [/谈婚事/, 'dinghun', '订婚'], [/学习/, 'ruxue', '入学'], [/看病/, 'qiuyi', '看病'],
 ];
+const PLAIN_EV = PLAIN_ID.map(([, id]) => id);
 export function huangliSay(l: Leaf, when: string, yi: string): string {
   const off = laoJi(l.ji) || l.ji.includes('诸事不宜') ? [] : PLAIN_ID.filter(([re, id]) => re.test(yi) && /凶/.test(l.tiers?.[id] ?? '')).map(([, , t]) => t);
   const text = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers).text.replace(/^总的来说：(这天)?/, '').replace(/。$/, '');
@@ -93,7 +94,8 @@ export default function SuyaoTool() {
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
   // 第十轮 p01-5 p03-2：每天都把黄历这天怎么说写在标题下（第九轮 T6 只在诸事不宜时写）
-  const [leaf, setLeaf] = useState<Leaf | null>(null);
+  // 第十轮复测 p16-N3：等级按我家算，和今日页、选日子同一处
+  const leaf = useMyLeaf(res && ran ? ran.day : null, PLAIN_EV);
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
   const [nan, nv] = jiaNames(jia);
@@ -117,9 +119,6 @@ export default function SuyaoTool() {
     const b = form.b ? personOf(form.b) : undefined;
     const week = Array.from({ length: 7 }, (_, i) => addDay(form.day, i)).filter(ok).map((d) => dayFor(a.xiu, d));
     setRes({ a, b, day: dayFor(a.xiu, form.day), dayB: b && dayFor(b.xiu, form.day), week });
-    setLeaf(null);
-    const day = form.day;
-    fetchLeaf(day).then((l) => { if (l.date === day) setLeaf(l); }, () => {});
   };
   useReplay(run, !!linked && !!form.a);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
