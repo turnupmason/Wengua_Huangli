@@ -4,6 +4,7 @@ import { follow } from './fanti';
 import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
+import { NOON_NOTE, hourLabel, hourTag, zhiRange } from './hourSay';
 
 const WEEK = '日一二三四五六';
 export function dateLabel(date: string): string {
@@ -106,6 +107,29 @@ export function heedCodeOf(t: string): string {
   if ((m = /^这天是([平建收])日，《选择求真》说安床只忌破日/.exec(t))) return `v${'平建收'.indexOf(m[1])}`;
   return '';
 }
+/** 开席不择时（D-0021 第 17 点，C-08）：婚嫁、满月酒、宴客都只写这一行。 */
+// 第六轮 F-82（D-0023 第 15 点）：满月酒、宴客写「开席不择时」
+export const BANQUET_LINE = '开席不择时，按习惯的时间开席就行（介意的落在不凶的时辰）';
+/**
+ * 「几点办」一句的短码（第十一轮裁决：朋友点开的卡片和发的人看到的一样）。链接的 hs 只带好日子的时辰；不得不这天办的、只在时段外、都和新人相害这些，
+ * 把原句拆成词和时辰，一个写成一个字母（H 开头），读回来一字不差；拆不开的给空，不带。词表只能往后加：旧链接照这个次序读。
+ */
+const HOUR_WORDS = ['好时辰：', '不得不这天办的，挑', '的时辰都一般，挑次吉的：', '上午不凶的有', '没有好时辰', '；不凶的有', '，最好赶早：', '；能用的只在时段外：', '；这段时间的时辰都不太好，日子定了的挑凶得轻的，能改的另挑一天', '的好时辰都和新人', '，实在要用这天，可退一步用', '；也和新人', '，介意的另挑一天', '相刑', '相破', '相害', '，大吉）', '，吉）', '，次吉）', '，平）', `，${NOON_NOTE}）`, '）', '、', ' 点', '；交节以后能用的只有',
+  BANQUET_LINE, '开席不择时：这天', '午宴（11–15 点）', '晚宴（17–21 点）', '的时辰都标凶，古书对开席没有另外的忌，按习惯的时间开席就行；介意的另挑一天', '；白天剃头、拜神挑', '；剃头、拜神挑', '；晚上的话', '看病的时辰听医院安排，急病照常去'];
+const HOUR_TOKENS: [string, string][] = [...[...ZHI].flatMap((z, i): [string, string][] => ((k) => [[hourLabel({ zhi: z, range: zhiRange(z) }).slice(0, -1), k], [`${z}时后段（`, `_${k}`], [` 以后，${hourTag(z)}）`, `*${k}`]])('abcdefghijkl'[i])), ...HOUR_WORDS.map((w, i): [string, string] => [w, 'ABCDEFGHIJKLMNOPQRSTUVWXYZmnopqrstuvwxyz'[i]]), ['–', '-'], [':', '**'], ...[...'0123456789'].map((d): [string, string] => [d, d])];
+const swap = (t: string, from: 0 | 1): string => {
+  let out = '';
+  for (let r = t; r;) {
+    const k = HOUR_TOKENS.find((x) => r.startsWith(x[from]));
+    if (!k) return '';
+    out += k[1 - from];
+    r = r.slice(k[from].length);
+  }
+  return out;
+};
+export const hourCodeOf = (t: string) => ((c) => c && `H${c}`)(swap(t, 0));
+/** 服务器核对签名后另给的（server/almanac.ts shareMore）：理由、「另有 N 条」是哪几条；home＝不看家里情况时的理由。 */
+export interface ShareMore { why: string[]; rest: string[]; home?: true }
 export const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /**
  * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
@@ -122,6 +146,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
   return h.split('.').flatMap((c) => {
     if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
     if (HEED_MORE[c]) return [HEED_MORE[c]];
+    if (c[0] === 'H') return [swap(c.slice(1), 1)].filter(Boolean);
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
     const late = /^J(\d{1,2})(\d{2})$/.exec(c);
     // 第九轮 S2（x5-B3）：凶日交节和分享文字同一轻重（lateSay），不说「几点以后能用」
@@ -139,7 +164,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     // 末尾带 0 的：这天已是凶、封顶了，这一条实际没再降（noDownFix 同一认法）
     const y = /^([tkh])([bg])(0?)$/.exec(c);
     const yz = y && (y[2] === 'b' ? couple.bride : couple.groom);
-    const down = up || (y?.[3] ?? /^f[1-4](0?)$/.exec(c)?.[1]) ? '' : '，已降一等';
+    const down = up || (y?.[3] ?? /^f[1-4](0?)$/.exec(c)?.[1]) ? '' : /凶/.test(tier) && c[0] === 'f' ? '，所以不宜' /* 和分享文字升降一句同一个字 */ : '，已降一等';
     if (y && yz && ZHI.includes(yz)) { const who = `${y[2] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yz)]}）`; return [y[1] === 't' || y[1] === 'k' ? yearSlow('这一') /* 和分享文字同一句 */ : `这天和${who}生肖相害${down}`]; }
     const fy = /^f([1-4])0?$/.exec(c);
     if (fy) return [`这个月对${['公婆', '新娘的父母', '新郎', '新娘'][Number(fy[1]) - 1]}稍有不利${down}`]; // 和分享升降一句（hunShort）同一说法，落地页另带属相、降没降

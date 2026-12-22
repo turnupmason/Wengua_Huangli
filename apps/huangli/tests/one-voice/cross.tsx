@@ -346,8 +346,9 @@ export const CROSS: Cross[] = [
       if (tier && st && tier !== st) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', tier], b: ['分享页', st] });
       // 朋友落地：分享页转去的 App 地址，免费版、没有我家
       const to = /#\/pick\?[^"'\\<]+/.exec(appPage(u)!.html)?.[0].replace(/&amp;/g, '&') ?? `#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`;
-      const f = await see(to + (u.hash ? `&${u.hash.slice(1)}` : ''), { ls: { 'huangli.couple': null }, tag: '朋友打开' });
-      const f2 = f.lines.some((l) => /来说：|来看：/.test(l)) ? f : await see(to, { tag: '朋友打开2' });
+      const more = [u.search, u.hash].filter(Boolean).map((x) => `&${x.slice(1)}`).join(''); // 分享页的脚本把 ? 和 # 后面的都接上
+      const f = await see(to + more, { ls: { 'huangli.couple': null }, tag: '朋友打开' });
+      const f2 = f.lines.some((l) => /来说：|来看：|^有人分享给你的日子$/.test(l)) ? f : await see(to, { tag: '朋友打开2' });
       const hrs = txt.split('\n').filter((l) => /时（\d/.test(l));
       const mine = zhisIn(hrs.join('')).filter((z) => DAY.includes(z));
       if (mine.length && !mine.some((z) => new RegExp(`${z}[^\\n]{0,6}时（|${z}时\\d`).test(f2.txt))) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', cut(hrs[0])], b: ['朋友免费打开', '一个时辰都没有'] });
