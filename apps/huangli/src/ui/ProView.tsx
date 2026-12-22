@@ -1287,7 +1287,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <select aria-label="时辰按哪里的钟点（办事地）" value={c.where ?? ''} onChange={(e) => set({ where: e.target.value || undefined })}>
                 <option value="">跟「我家」当前那一套</option>
                 <option value="cn">按北京时间（在国内办事）</option>
-                <option value="local">按手机所在地（当地）</option>
+                <option value="local">按你所在地</option>
                 {c.where && c.where !== 'cn' && c.where !== 'local' && <option value={c.where}>按{cityName(c.where)}时间</option>}
               </select>
             </label>
