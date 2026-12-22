@@ -1,9 +1,8 @@
 /** 定好的日子：选日子里「就定这天」「加进手机日历」，今日页倒数（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
 import { useEffect, useState } from 'react';
 import { type EventId } from '../domain/almanacShared';
-import { follow } from '../domain/fanti';
-import { deliverIcs, icsText } from '../domain/ics';
 import { dateLabel, shareBase } from '../domain/calendarShare';
+import { addToCalendar } from '../services/calendar';
 import { daysTo, setPicked, upcoming, usePicked } from '../services/picked';
 import { eventLabel } from './common';
 import { tidy } from './tidy';
@@ -16,7 +15,7 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
   useEffect(() => setSay(''), [event, date]);
   const on = at === date;
   const pick = () => setSay(setPicked(event, on ? null : date) ? (on ? '已取消，今日页不再倒数。' : '定好了，「今日」页会倒数。') : '没能存下来，请检查浏览器是否开了无痕模式。');
-  const toCalendar = async () => setSay(await deliverIcs(follow(icsText([{ uid: `pick-${event}-${date.replace(/-/g, '')}`, date, title: label, note: `问卦•黄历选的日子 ${linkOf(event, date)}`, remind: true }])), follow(`${label}-${date}.ics`)));
+  const toCalendar = async () => setSay(await addToCalendar([{ uid: `pick-${event}-${date.replace(/-/g, '')}`, date, title: label, note: `问卦•黄历选的日子 ${linkOf(event, date)}`, remind: true }], `${label}-${date}.ics`));
   return (
     <section className="alm-share-card pick-this" aria-label="定下这一天">
       <h3>{tidy(on ? `${label}定在这天` : `${label}就定这天？`)}</h3>

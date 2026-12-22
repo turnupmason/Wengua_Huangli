@@ -4,6 +4,8 @@
 
 - 改了什么见 CHANGELOG「续二十一」。只改文字、展示、分享，没有动判定。
 - 留给创始人定：①起名「能补上水」现在笔画总数补和字补同等排前，要不要字补优先（改排序）；②免费版要不要露出「几部说宜、几部说忌」当理由；③发帖稿 `docs/site/LAUNCH_POSTS.md` 由谁、何时发。
+- 看版面要看正式包：开发环境和正式包的样式先后曾经不同，光看 5180 看不出来。`npx vite build --mode app` 后用静态服务打开比。
+- App 新增系统日历的写入权限（Info.plist 两条说明）；下次提交 App Store 时，隐私问卷不用改（只写进用户自己的日历，不收集、不上传）。
 - 没做：App Store、TestFlight 上传；真机与 VoiceOver 没核。
 - iOS 编译：桌面 App 内置的编译工具会卡在 macOS「访问文稿文件夹」授权上，用终端 `xcodebuild … -derivedDataPath <目录>` 即可。
 

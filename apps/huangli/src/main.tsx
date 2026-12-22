@@ -61,6 +61,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
+// 记下最后用的是手指（鼠标）还是键盘：手指点完不画焦点框（redesign.css html[data-ptr]）
+addEventListener('pointerdown', () => { document.documentElement.dataset.ptr = ''; }, true);
+addEventListener('keydown', () => { delete document.documentElement.dataset.ptr; }, true);
+
 // 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
 // 分段 HTML 下模块可比样式结果先到。并行准备页面，只有主样式实际成功才接管重试界面。
 function bootStyleReady() {

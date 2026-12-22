@@ -21,25 +21,3 @@ export function icsText(days: IcsDay[], now = new Date()): string {
   }
   return [...rows, 'END:VCALENDAR', ''].join('\r\n');
 }
-
-/** 交给手机日历：能分享文件就走系统分享，否则下载。返回给用户看的一句。 */
-export async function deliverIcs(text: string, name: string, failSay = '没能导出，请稍后再试。'): Promise<string> {
-  try {
-    const file = new File([text], name, { type: 'text/calendar' });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      return '已分享日历文件，请在日历中确认导入。';
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return `请打开「${file.name}」，在日历中确认导入。`;
-  } catch (e) {
-    return e instanceof Error && e.name === 'AbortError' ? '已取消导出。' : failSay;
-  }
-}

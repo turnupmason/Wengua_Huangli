@@ -3,7 +3,7 @@ import WebKit
 import Capacitor
 import AuthenticationServices
 import WechatSDK
-import WebKit
+import EventKit
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
@@ -40,6 +40,7 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
         bridge?.registerPluginInstance(WechatSignInPlugin())
+        bridge?.registerPluginInstance(DayCalendarPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -237,5 +238,50 @@ public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
         guard let call = pending else { return }
         pending = nil
         if let code { call.resolve(["code": code]) } else { call.reject(error ?? "微信登录未完成。", canceled ? "canceled" : nil) }
+    }
+}
+
+/// 加进手机日历：系统分享面板里没有「日历」，只能存成文件，所以直接写进系统日历。只要写入权限（iOS 17 起），读不到用户的日程。
+@objc(DayCalendarPlugin)
+public class DayCalendarPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DayCalendarPlugin"
+    public let jsName = "DayCalendar"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise)]
+    private let store = EKEventStore()
+
+    @objc func add(_ call: CAPPluginCall) {
+        let days = (call.getArray("days") ?? []).compactMap { $0 as? JSObject }
+        let done: (Bool, Error?) -> Void = { ok, _ in
+            DispatchQueue.main.async { ok ? self.save(days, call) : call.reject("没有日历权限。", "denied") }
+        }
+        if #available(iOS 17.0, *) { store.requestWriteOnlyAccessToEvents(completion: done) } else { store.requestAccess(to: .event, completion: done) }
+    }
+
+    private func save(_ days: [JSObject], _ call: CAPPluginCall) {
+        guard !days.isEmpty, let calendar = store.defaultCalendarForNewEvents else { return call.reject("没有可用的日历。") }
+        do {
+            for day in days {
+                let ymd = (day["date"] as? String ?? "").split(separator: "-").compactMap { Int($0) }
+                guard ymd.count == 3, let title = day["title"] as? String,
+                      let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: ymd[0], month: ymd[1], day: ymd[2])) else {
+                    throw CocoaError(.formatting)
+                }
+                let event = EKEvent(eventStore: store)
+                event.calendar = calendar
+                event.title = title
+                event.notes = day["note"] as? String
+                event.isAllDay = true
+                event.startDate = date
+                event.endDate = date
+                event.availability = .free
+                if day["remind"] as? Bool == true { event.addAlarm(EKAlarm(relativeOffset: -15 * 3600)) } // 前一天早上九点，和 .ics 的 -PT15H 一样
+                try store.save(event, span: .thisEvent, commit: false)
+            }
+            try store.commit()
+            call.resolve()
+        } catch {
+            store.reset() // 有一条没存成就都不存，免得只加了一半
+            call.reject("没能加进日历，请再试一次。")
+        }
     }
 }

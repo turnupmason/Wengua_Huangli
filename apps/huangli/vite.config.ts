@@ -299,9 +299,19 @@ const checkStyles: Plugin = {
   },
 };
 
+let pageStylesAfterMain = false;
 const bootStyles: Plugin = {
   name: 'huangli-boot-styles',
   apply: 'build',
+  // 主样式放在 body 末尾（见下），Vite 却把各分页的样式插进 head，排到主样式前面、被它盖掉（推算卡片圆角相叠）。改插在 body 末尾，先后和开发时一样。
+  transform(code, id) {
+    if (!id.includes('vite/preload-helper')) return;
+    const at = 'document.head.appendChild(link)';
+    if (!code.includes(at)) throw new Error('Vite 插入分页样式的写法变了，请核对样式先后');
+    pageStylesAfterMain = true;
+    return { code: code.replace(at, '(isCss ? document.body : document.head).appendChild(link)'), map: null };
+  },
+  generateBundle() { if (!pageStylesAfterMain) this.error('没找到 Vite 插入分页样式的代码，请核对样式先后'); },
   // 骨架的样式已内联。先让浏览器画出它，再等主样式，入口模块仍在样式后执行。
   transformIndexHtml: {
     order: 'post',
