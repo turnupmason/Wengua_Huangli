@@ -63,7 +63,8 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
 }
 
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', name, days }: { label?: string; name: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+/** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。 */
+export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '' }: { label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   async function add() {
@@ -73,7 +74,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       const list = await days();
       const said = await deliverIcs(list, name);
       const done = said && !/^没/.test(said) && list.length === 1;
-      setMsg(said + (done ? keepFromUrl(list[0].url) : ''));
+      setMsg((said && !/^没/.test(said) ? warn : '') + said + (done ? keepFromUrl(list[0].url) : ''));
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
@@ -101,4 +102,4 @@ export function keepFromUrl(url = ''): string {
   return setPicked(e, d) ? '「今日」页也会倒数。' : '';
 }
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
-export const AddToCalendar = ({ label, ...d }: IcsDay & { label?: string }) => <CalendarButton key={d.date} label={label} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;
+export const AddToCalendar = ({ label, warn, ...d }: IcsDay & { label?: string; warn?: string }) => <CalendarButton key={d.date} label={label} warn={warn} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;

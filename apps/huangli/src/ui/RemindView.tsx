@@ -9,7 +9,7 @@ import { currentLang } from '../domain/fanti';
 import type { IcsDay } from '../domain/ics';
 import type { LunarDay, RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { kidDays, useJia } from '../services/jia';
+import { kidDays, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useComing, type Coming } from '../services/picked';
 import { myDigest } from '../services/digest';
@@ -44,7 +44,7 @@ export function RemindView() {
       <h1>{hasNativeBridge() ? '提醒与小组件' : '提醒'}</h1>
       {hasNativeBridge()
         ? <AppRemind picks={picks} kidLine={kidLine} bdayLine={bdayLine} shen={shen} />
-        : <WebRemind picks={picks} kids={kids.map((k) => ({ title: k.name, date: k.date }))} kidLine={kidLine} shen={shen} bdays={bdays.map((b) => ({ title: `${b.name}农历生日`, date: b.date, note: `农历${b.lunar}` }))} bdayLine={bdayLine} />}
+        : <WebRemind jia={jia} picks={picks} kids={kids.map((k) => ({ title: k.name, date: k.date }))} kidLine={kidLine} shen={shen} bdays={bdays.map((b) => ({ title: `${b.name === '你' ? '我的' : b.name}农历生日`, date: b.date, note: `农历${b.lunar}` }))} bdayLine={bdayLine} />}
     </div>
   );
 }
@@ -133,7 +133,7 @@ function AppRemind({ picks, kidLine, bdayLine, shen }: { picks: Coming[]; kidLin
 }
 
 const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['jie', '节气和节日', ''], ['day', '每天一句', '宜什么、几点好']];
-function WebRemind({ picks, kids, kidLine, shen, bdays, bdayLine }: { picks: Coming[]; kids: IcsDay[]; kidLine: string[]; shen: string[]; bdays: IcsDay[]; bdayLine: string[] }) {
+function WebRemind({ jia, picks, kids, kidLine, shen, bdays, bdayLine }: { jia: Jia; picks: Coming[]; kids: IcsDay[]; kidLine: string[]; shen: string[]; bdays: IcsDay[]; bdayLine: string[] }) {
   const r = useRemind();
   const gods = r.gods ?? [];
   const [ks, setKs] = useState(['moon', 'jie']);
@@ -179,7 +179,7 @@ function WebRemind({ picks, kids, kidLine, shen, bdays, bdayLine }: { picks: Com
       <section className="remind-card">
         <h2>定好的日子</h2>
         <Picks xs={picks} />
-        {picks.length > 0 && <CalendarButton name="定好的日子" days={() => picks.map((p) => ({ title: p.name, date: p.date }))} />}
+        {picks.length > 0 && <CalendarButton name="定好的日子" days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
       </section>
       {kids.length > 0 && <section className="remind-card">
         <h2>宝宝满月、百日、周岁</h2>

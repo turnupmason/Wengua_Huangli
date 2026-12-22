@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
-import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, chosenZone, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
+import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { dateLabel, babyDayHours, shareBase, clockSay, HOURS_LINE, hourBanSay, hunSaid, isOldTip, lateSay, minnanPlain, BIZ_EV, banquetLine, byClock, chongZhi, dayShareLines, detailCautions, hoursLine, jieLingOf, shareText } from '../domain/share';
@@ -15,6 +15,7 @@ import { upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPl
 import { bookNos, bookRows, bookShare, bookTally, type BestBooks, type BookRow } from '../domain/booksSay';
 import { oneBook } from '../domain/rank';
 import { endedHours, hourPlan, hourUse, leadReason, monthSpan } from '../domain/decisive';
+import { calDay } from '../domain/calTimes';
 import { taishenHeed } from '../domain/taishen';
 import { openAccount } from './AccountFrame';
 import { AlmanacLocked, errText, fetchBasis, fetchZiliao, signLink } from '../services/api';
@@ -203,15 +204,10 @@ export function DayDetail({ hourAlt, topSaid, shangma, date, event, previewTier,
     </>
   );
   // 第十轮 p37-1、p07-12：选好日子先给「加到日历」（带好时辰、链接，前一晚提醒）；链接不带生肖，点开按自己这台设备上的资料算
-  // 丧事和凶日的标题不写等级：前一晚弹出「搬家（大凶）」只添堵
-  const calTier = [j ? tierOf(j) : previewTier].find((t) => t && !/凶/.test(t) && !(ev && ZANG_EVENTS.has(ev)));
-  // 第十轮复测 p29-N3：看的是今天，已经过了的钟点不再推荐
+  // 标题、好时辰、凶日提醒都在 calDay（选日子「我只有这几天能办」、提醒页同一处）
+  const cal = calDay({ ev: event, name: evL, date, tier: j ? tierOf(j) : previewTier, zang: !!ev && ZANG_EVENTS.has(ev), hours: banquet || cert ? undefined : data?.hours, ban, win });
+  const calHours = cal.hours;
   const gone = endedHours(date, data?.hours ?? []);
-  const calHs = banquet || cert || !data?.hours ? [] : byClock(bestHours(data.hours.filter((h) => !gone.has(h.zhi)), ban, win).hours);
-  // 第十轮复测 p37-N3：第一个推荐时辰的钟点；跨交节、夜里的，和指定了别处时区的，仍放全天
-  const calAt = ((h) => { const i = h ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(h.zhi) : -1; return h && i >= 3 && !jieTag(h) && !chosenZone() ? [2 * i - 1, 2 * i + 1] as [number, number] : undefined; })(calHs[0]);
-  const calHours = calHs.map((h) => hourLabel(h)).join('、');
-  const cal = { title: `${evL}${calTier ? `（${calTier}）` : ''}`, date, hours: calHours || undefined, at: calAt, note: (calHours && clockSay(date)) || undefined, url: `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}` };
   // 第十轮 p38-9：分享按钮在长页最底下，上面放一个小入口带过去
   const shareGo = <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
   const calBtn = ev && date >= today && <>
