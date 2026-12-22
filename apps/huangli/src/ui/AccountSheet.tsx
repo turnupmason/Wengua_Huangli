@@ -158,7 +158,7 @@ function PitchMore() {
       <p className="acct-fine">{tidy(FREE_NOTE)}</p>
       <p className="acct-fine">{tidy(TRIAL_NOTE)}</p>
       {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
-      <p className="acct-fine">{tidy(PAY_NOTE)}</p>
+      {!isNative() && <p className="acct-fine">{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
       <Refund />
     </div>
   );

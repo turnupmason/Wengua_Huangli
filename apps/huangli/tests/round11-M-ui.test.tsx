@@ -36,6 +36,7 @@ describe('家里的日子', () => {
     fireEvent.click(btn('记下'));
     expect(readFamily()).toMatchObject([{ kind: 'birth', m: 12, d: 20 }, { kind: 'ji', m: 11, d: 24, from: '2024-01-05' }]);
     expect(text()).toMatch(/爸爸的忌日1月1日（周五），还有10天农历冬月廿四，三周年/);
+    fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent!.replace(/\s/g, '').startsWith('奶奶的农历生日'))!); // D-0042 L04-2：点开这一行才有「去掉」
     fireEvent.click(btn('去掉奶奶'));
     expect(readFamily()).toHaveLength(1);
   });
@@ -45,12 +46,12 @@ describe('家里的日子', () => {
     Object.assign(navigator, { clipboard: { writeText: write } });
     render(<FamilyDays />);
     fireEvent.click(btn('发给家人'));
-    expect(text()).toMatch(/链接里有称呼和日期，谁拿到都能看。没有出生年份。/);
+    expect(text()).toMatch(/链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。/);
     expect((btn('复制链接') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('你，家里人怎么叫'), { target: { value: '小周' } });
     fireEvent.click(btn('复制链接'));
     await waitFor(() => expect(write).toHaveBeenCalled());
-    expect(decodeURIComponent(write.mock.calls[0][0])).toMatch(/#\/wode\?f=b,4,4,小周$/);
+    expect(decodeURIComponent(write.mock.calls[0][0])).toMatch(/#\/wode\?f=s,5,3,小周,亥$/); // D-0042 r14-3、L04-1：自己的过公历；带属相（不带年份），两边说的是同一天
     expect(write.mock.calls[0][0]).not.toMatch(/1995/);
   });
   it('收到的：不登录就能看、能存；称呼里的标签只当文字；认不出的说一声', () => {

@@ -4,6 +4,32 @@
  * 按服务器给的农历标签（如「冬月初九」「闰六月初三」）取月，不在首屏加载历法库。
  */
 import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
+import { dayGz } from './ganzhi';
+import { taishenSay } from './plain';
+
+/** 胎神所占之处的白话（第三轮 H-06，n2：「厨灶栖」没写白话）：先认两字词，再认单字。今日资料（server/today-extra.ts）、提醒、小组件同一份。 */
+const TS_WORD: [string, string][] = [
+  ['仓库', '仓库'], ['房床', '卧房的床'], ['碓磨', '石碓石磨'], ['鸡栖', '鸡窝'], ['大门', '大门'], ['身床', '孕妇睡的床'],
+  ['门', '门口'], ['床', '床'], ['厨', '厨房'], ['灶', '灶台'], ['炉', '炉子'], ['厕', '厕所'], ['碓', '石碓（舂米的石臼）'], ['磨', '石磨'],
+  ['户', '门户'], ['窗', '窗'], ['堂', '厅堂'], ['房', '卧房'], ['仓', '仓房'], ['栖', '鸡窝'],
+];
+export function taishenPlace(zhan: string): string {
+  const out: string[] = [];
+  for (let s = zhan.replace(/^占/, ''); s; ) {
+    const w = TS_WORD.find(([k]) => s.startsWith(k));
+    if (!w) { out.push(s[0]); s = s.slice(1); continue; }
+    if (!out.includes(w[1])) out.push(w[1]);
+    s = s.slice(w[0].length);
+  }
+  return out.join('、');
+}
+/** 「外东南」→「屋外东南方」，「房内北」→「屋里北边」。 */
+export const taishenFang = (fang: string) => fang.replace(/^外(.+)$/, '屋外$1方').replace(/^房内(.+)$/, '屋里$1边');
+/** 某天胎神在哪一句，不带句号：「胎神在卧房的床：别打孔、别搬重物」；和今日页首屏同一句（plain.ts taishenSay）。手机里就能算，排提醒、小组件用。 */
+export function taishenTop(date: string): string {
+  const t = (DAY as Record<string, { zhan: string; fang: string }>)[dayGz(date)];
+  return taishenSay(`这天在${taishenPlace(t.zhan)}一带、${taishenFang(t.fang)}；农历这个月在屋里。`, '')?.top ?? '';
+}
 
 /** 农历标签所在月的月胎神，如「房床」「炉灶」；认不出为空。 */
 export function monthTaishen(lunarLabel: string): string {

@@ -6,21 +6,23 @@ import { registerPlugin } from '@capacitor/core';
 import { chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
-import { notices, type RemindSet } from '../domain/remind';
+import { MAX_NOTICES, notices, type RemindSet } from '../domain/remind';
+import { taishenTop } from '../domain/taishen';
 import { myDigest } from './digest';
-import { elderName, chongFamily, jiaNames, kidDays, leadBirth, loadStore, wifeLead, type Jia } from './jia';
+import { openDates } from './homeLine';
+import { elderName, chongFamily, expecting, jiaNames, leadBirth, loadStore, wifeLead, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
-import { comingDates } from './picked';
 
 const KEY = 'huangli.remind.v1';
 const EVT = 'huangli:remind';
 
 export function readRemind(): RemindSet {
   try {
-    const x = JSON.parse(localStorage.getItem(KEY) ?? '{}') as RemindSet;
+    const x = JSON.parse(localStorage.getItem(KEY) ?? '{}') as RemindSet & { kid?: boolean };
     return {
-      ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x.daily ?? '') ? { daily: x.daily } : {}),
-      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true ? { birth: true } : {}), ...(x.kid === true ? { kid: true } : {}), ...(x.fest === true ? { fest: true } : {}),
+      ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x.daily ?? '') ? { daily: x.daily } : {}), ...(/^1?2?3?4?5?6?7?$/.test(x.wd ?? '') && x.wd && x.wd.length < 7 ? { wd: x.wd } : {}),
+      // 宝宝满月、百日、周岁原来单独一个开关（kid），现在跟着家里的日子（D-0042）
+      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.birth === true || x.kid === true ? { birth: true } : {}), ...(x.fest === true ? { fest: true } : {}),
       ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
     };
   } catch { return {}; }
@@ -35,12 +37,15 @@ export function useRemind(): RemindSet {
   return r;
 }
 
-/** 家里填了生日的人：[称呼, 公历生日]；自己那位写「你」；长辈只填农历月日，写成「农历5-20」（第十一轮 r37-1）。 */
-export function familyBirths(j: Jia): [string, string][] {
+/** 家里填了生日的人：[称呼, 公历生日, 是哪一位]；自己那位写「你」；长辈只填农历月日，写成「农历5-20」（第十一轮 r37-1），没有第三项。 */
+export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?][] {
   const [a, b] = jiaNames(j);
-  return [[a, j.birth ?? ''], ...(j.single ? [] : [[b, j.nvBirth ?? '']]), ...(j.kids ?? []).map((k) => [k.name || '宝宝', k.birth]), ...(j.elders ?? []).map((e) => [elderName(e, j.elders!), e.lunar && `农历${e.lunar}`])].filter(([, d]) => !!d) as [string, string][];
+  const all: [string, string | undefined, ('bd' | 'nvBd' | number)?][] = [[a, j.birth, 'bd'], [b, j.single ? '' : j.nvBirth, 'nvBd'], ...(j.kids ?? []).map((k, i): [string, string, number] => [k.name || '宝宝', k.birth, i]), ...(j.elders ?? []).map((e): [string, string | undefined] => [elderName(e, j.elders!), e.lunar && `农历${e.lunar}`])];
+  return all.filter((x): x is [string, string, ('bd' | 'nvBd' | number)?] => !!x[1]);
 }
 const jiaNow = () => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
+/** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
+export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
 /** 这天冲主事的人时，怎么称呼。 */
 export function clashOf(j: Jia, today: string) {
   if (!leadBirth(j)) return () => '';
@@ -52,21 +57,26 @@ export async function planned(r: RemindSet, days: DigestDay[]) {
   const today = ymd(new Date());
   const j = jiaNow();
   // 历法库按需加载：家里的日子、下一件、神诞
-  const [m, { shenDays }] = await Promise.all([import('./homePlan'), import('../domain/lunarNext')]);
+  const [m, { shenDays, moonDays }] = await Promise.all([import('./homePlan'), import('../domain/lunarNext')]);
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], kids: kidDays(j, today), home: r.birth ? m.homeDays(m.familyAll(today, j), today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: m.moreNotices(r, today, days), clash: clashOf(j, today) });
+  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: m.moreNotices(r, today, days), clash: clashOf(j, today), tai: taiOf(j) });
 }
 
 const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('WidgetData');
-/** 小组件显示的全部文字都从这里给（简繁已转好）；倒数的天数由小组件按当天日期算。 */
-export function widgetJson(days: DigestDay[], today: string): string {
+/**
+ * 小组件显示的全部文字都从这里给（简繁已转好）；倒数的天数由小组件按当天日期算。
+ * 家里的日子和定好的排在一起，谁近先说谁（r19-4）；家有孕妇的，大字写胎神在哪、「忌」头一件是别动那里（L05-2）；宜不留空（L02-11、r16-11）。
+ */
+export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => ''): string {
   const f = follow;
+  const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
+  const picks = [...openDates(today).map((p) => ({ d: p.date, name: p.name })), ...home.map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => ({ d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(x.t), yi: (x.yi.length || !x.p.q ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写书里当天宜的小事 */.map(f), ji: x.ji.map(f), h: x.h ?? '' })),
-    picks: comingDates(today).slice(0, 5).map((p) => ({ d: p.date, name: f(p.name) })),
-    say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天', tomorrow: '明天', none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
+    days: days.map((x) => { const p = at(x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : x.t), yi: (x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: x.h ?? '' }; }),
+    picks: picks.map((p) => ({ d: p.d, name: f(p.name) })),
+    say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
 }
 
@@ -78,6 +88,9 @@ export async function permission(ask = false): Promise<'granted' | 'denied' | 'p
   return p === 'granted' ? 'granted' : p === 'denied' ? 'denied' : 'prompt';
 }
 
+/** 每天一句没取到：隔一分钟、五分钟、一刻钟再试（L04-6：不悄悄停）；连上网、回到前台也会试。 */
+const RETRY = [1, 5, 15].map((m) => m * 60_000);
+let tries = 0, again = 0;
 let running: Promise<void> = Promise.resolve();
 /** 重排全部提醒、刷新小组件。一次一趟，后来的排在后面。 */
 export function syncRemind(): Promise<void> {
@@ -86,16 +99,25 @@ export function syncRemind(): Promise<void> {
 }
 async function run() {
   const r = readRemind();
+  const today = nowClock().day;
+  const j = jiaNow();
   let days: DigestDay[] = [];
-  try { days = await myDigest(); } catch { /* 断网：每天一句这次不动，定好的日子照排 */ }
-  if (days.length) await WidgetData.set({ json: widgetJson(days, nowClock().day) }).catch(() => {});
+  window.clearTimeout(again);
+  try { days = await myDigest(); tries = 0; } catch { again = window.setTimeout(() => void syncRemind().catch(() => {}), RETRY[Math.min(tries++, RETRY.length - 1)]); }
+  if (days.length) {
+    const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
+    await WidgetData.set({ json: widgetJson(days, today, home, taiOf(j)) }).catch(() => {});
+  }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
-  if (!days.length && r.daily) return; // 断网时别把已排好的每天一句清掉
-  const old = (await LN.getPending()).notifications;
+  // 没取到时，已排好的每天一句留着不清，别的照排
+  const pending = (await LN.getPending()).notifications;
+  const kept = !days.length && r.daily ? pending.filter((n) => n.extra?.daily) : [];
+  const old = pending.filter((n) => !kept.includes(n));
   if (old.length) await LN.cancel({ notifications: old.map(({ id }) => ({ id })) });
   if (!Object.keys(r).length || (await permission()) !== 'granted') return;
-  const list = await planned(r, days);
-  if (list.length) await LN.schedule({ notifications: list.map((n, i) => ({ id: i + 1, title: follow(n.title), body: follow(n.body), schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { hash: n.hash } })) });
+  const list = (await planned(r, days)).slice(0, MAX_NOTICES - kept.length);
+  const from = Math.max(0, ...kept.map((n) => n.id));
+  if (list.length) await LN.schedule({ notifications: list.map((n, i) => ({ id: from + i + 1, title: follow(n.title), body: follow(n.body), schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { hash: n.hash, ...(n.daily ? { daily: true } : {}) } })) });
 }
 
 /** App 启动时挂一次：回到前台、改了提醒、定了日子、改了我家，都重排。 */
@@ -104,6 +126,7 @@ export function startRemind() {
   let t = 0;
   const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void syncRemind().catch(() => {}), 1200); };
   for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang', 'huangli:family', 'huangli:after']) window.addEventListener(e, soon);
+  window.addEventListener('online', soon);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
   void import('@capacitor/local-notifications').then(({ LocalNotifications: LN }) => LN.addListener('localNotificationActionPerformed', (a) => {
     const hash: unknown = a.notification.extra?.hash;

@@ -72,3 +72,4 @@
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { height: auto; min-height: 44px; padding-block: 4px; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { display: none; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
+.app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }

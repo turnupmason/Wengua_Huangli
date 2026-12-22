@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_NOTICES, notices } from '../src/domain/remind';
-import { SHEN, lunarBirthdays, nextLunar, shenDays } from '../src/domain/lunarNext';
+import { SHEN, lunarBirthdays, moonDays, nextLunar, shenDays } from '../src/domain/lunarNext';
 import { SHENDAN } from '../src/domain/shendanData';
 import { digestOf } from '../server/digest';
 import { leafAnswer } from '../server/almanac';
@@ -29,8 +29,8 @@ describe('提醒怎么排（D-0038 第四节）', () => {
     expect(x.body).not.toMatch(/吉利/);
   });
   it('初一十五前一晚；不超过苹果的上限', () => {
-    const xs = notices({ daily: '07:30', moon: true, picked: true }, '2026-12-22T00:00', src);
-    expect(xs.filter((x) => /^明天是/.test(x.title)).map((x) => x.at)).toEqual(['2026-12-22T20:00', '2027-01-07T20:00', '2027-01-21T20:00']);
+    const xs = notices({ daily: '07:30', moon: true, picked: true }, '2026-12-22T00:00', { ...src, moons: moonDays('2026-12-22') }); // D-0042 L04-6：初一十五自己排一年，不靠每天一句那三十天
+    expect(xs.filter((x) => /^明天是/.test(x.title)).map((x) => x.at)).toEqual(expect.arrayContaining(['2026-12-22T20:00', '2027-01-07T20:00', '2027-01-21T20:00']));
     expect(notices({ daily: '07:30', moon: true, birth: true }, '2026-12-22T00:00', { ...src, home: Array.from({ length: 40 }, (_, i) => ({ title: `甲${i}的农历生日`, date: '2027-03-01', tell: '2027-02-26', lunar: '正月廿四' })) }).length).toBe(MAX_NOTICES);
   });
 });

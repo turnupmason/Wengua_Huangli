@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { tidy, tidyUser } from './tidy';
 import { leftSay } from '../domain/countdown';
-import type { askToReview, markAsk } from '../domain/asks';
+import type { Ask, askToReview } from '../domain/asks';
 import { kidMarks, useJia } from '../services/jia';
 import type { EventId } from '../domain/almanacShared';
 
@@ -59,6 +59,19 @@ export function KidLine({ date, day }: { date: string; day: string }) {
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
 
+/** 胎神那一行旁边：一下就勾「家有孕妇」，不用进「我家」一项项填（30 天验收 L05-8）。勾好就在原处说预产期去哪填。 */
+export function PregCheck({ onJia }: { onJia: () => void }) {
+  const [jia, save] = useJia();
+  const [just, setJust] = useState(false);
+  if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<button type="button" className="dj-inline" onClick={onJia}>填预产期 ›</button></span> : null;
+  return <button type="button" className="dj-inline" onClick={() => { save({ ...jia, pregnant: true }); setJust(true); }}>家里有孕妇，每天看</button>;
+}
+/** 「今天对你」下面一行小字（D-0042 第三节 L02-5）：不主动问；开了每天一句的不出。 */
+export function AskDaily() {
+  try { if (/"daily"/.test(localStorage.getItem('huangli.remind.v1') ?? '')) return null; } catch { /* 读不到就照出 */ }
+  return <a className="fm-daily" href="#/tixing">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
+}
+
 /**
  * 给你的一句：《宿曜经》按本命宿看这天落在哪一位（src/domain/suyao.ts），说成平常话。
  * 前半句只说人的状态，不碰黄历管的事；后半句「适合某事」只在今天黄历也说这件事吉时才接，免得一页两个说法。
@@ -78,9 +91,9 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
 }
 /** 昨天问的那一课准不准（第十一轮 r39-2，domain/asks.ts）：一行，点了就记下；看病、轻生这类不会被记。只读这台设备，不联网。 */
 export function AskBack({ today }: { today: string }) {
-  const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: typeof markAsk } | null>(null);
-  const [done, setDone] = useState<'' | '记下了。' | '好，不再问。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today), mark: m.markAsk }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
+  const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   if (!x?.back) return null;
   const { ask, when } = x.back;
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
@@ -88,7 +101,7 @@ export function AskBack({ today }: { today: string }) {
     <div className="today-ask-back" role="status">
       {done ? <p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p> : <>
         <p>{tidyUser(`${when}问的「${ask.q}」，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
-        <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
+        <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}
     </div>
   );

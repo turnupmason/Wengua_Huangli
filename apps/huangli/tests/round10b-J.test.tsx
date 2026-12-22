@@ -8,6 +8,7 @@ import { keepFromUrl } from '../src/ui/AddToCalendar';
 import { comingDates, keepDates, readPicked, setPicked } from '../src/services/picked';
 import { kidDays, kidMarks } from '../src/services/jia';
 import { notices } from '../src/domain/remind';
+import { homeAll } from '../src/services/homePlan';
 import { calendarOf } from '../server/ical';
 
 beforeEach(() => localStorage.clear());
@@ -43,11 +44,11 @@ describe('定下的日子：选日子、加到日历、日课单、做七同一�
     const j = { kids: [{ name: '小宝', birth: '2026-12-10' }] };
     expect(kidDays(j, '2026-12-22')).toEqual([{ name: '小宝满月', date: '2027-01-08' }, { name: '小宝百日', date: '2027-03-19' }, { name: '小宝周岁', date: '2027-12-10' }]);
     expect(kidMarks('2024-02-29')[2][1]).toBe('2025-02-28');
-    const xs = notices({ picked: true, kid: true }, '2026-12-22T09:00', { days: [], picked: [{ name: '头七', date: '2026-12-28', sang: true, hash: '#/today' }], kids: kidDays(j, '2026-12-22') });
+    const xs = notices({ picked: true, birth: true }, '2026-12-22T09:00', { days: [], picked: [{ name: '头七', date: '2026-12-28', sang: true, still: true, hash: '#/today' }], home: homeAll('2026-12-22', j) }); // D-0042 L05-3：满月、百日、周岁跟着家里的日子一起响，不另开
     const sang = xs.filter((x) => /头七/.test(x.title));
     expect(sang.map((x) => x.at)).toEqual(['2026-12-27T20:00', '2026-12-28T08:00']);
     expect(sang.map((x) => x.title + x.body).join()).not.toMatch(/离头七|顺顺利利/);
-    expect(xs.map((x) => x.title)).toEqual(expect.arrayContaining(['明天小宝满月', '再过 3 天小宝百日', '明天小宝周岁']));
+    expect(xs.map((x) => x.title)).toEqual(expect.arrayContaining(['小宝满月还有 3 天', '今天是小宝满月', '小宝百日还有 3 天', '今天是小宝周岁']));
   });
   it('p20-3：日历订阅带「我拜的神」，前一晚提醒；名字不对回 400', () => {
     const t = calendarOf(new URLSearchParams({ k: 'god', g: '观音菩萨,关圣帝君' }), new Date('2026-12-22T12:00:00Z'))!;

@@ -12,7 +12,8 @@ import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, p
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
 import { helpKind, type HelpKind } from '../../../domain/qiuzhu';
-import { addAsk, askScore, markAsk, readAsks, sameAsk, writeAsks } from '../../../domain/asks';
+import { addAsk, askLater, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
+import { KeepNote } from '../../KeepLine';
 
 type F = { date: string; time: string; q?: string };
 
@@ -36,6 +37,14 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: R
 }
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+
+/** 问的是要等结果的（考试、面试、体检报告）：选填哪天出结果，过了那天再问准不准（30 天验收 L01-1）。 */
+function ResultDay({ q, today, onSet }: { q: string; today: string; onSet: (next: string) => void }) {
+  const [d, setD] = useState('');
+  if (!waitsResult(q)) return null;
+  const next = d >= today ? new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : '';
+  return <label className="xl-when"><span>{tidy('哪天出结果？（选填，过了那天再问你准不准）')}</span><DateBox type="date" min={today} value={d} onChange={(e) => { const v = e.target.value; setD(v); if (v >= today) onSet(new Date(Date.parse(`${v}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)); }} />{next && <small role="status">{tidy(`好，${mdOf(next)}再问你。`)}</small>}</label>;
+}
 
 export default function XiaoliurenTool() {
   const [now] = useState(phoneNow);
@@ -122,6 +131,8 @@ export default function XiaoliurenTool() {
                 ]}
               />
               <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
+              {!friend && q && !helpKind(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
+              {!friend && q && !helpKind(q) && <KeepNote />}
               {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, `${when(res)}起的课`]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>

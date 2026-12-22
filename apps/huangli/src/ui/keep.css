@@ -26,3 +26,9 @@
 .keep-tip p { flex: 1 1 100%; margin: 0; font: var(--fs-md) / 1.55 var(--sn); color: var(--mo); }
 .app .keep-tip a, .app .keep-tip button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .app .keep-tip button { color: var(--mo-2); font-weight: 400; }
+/* 刚存下的那一行旁边：会被清掉、怎么不丢 */
+.keep-note { display: grid; gap: 4px; flex: 1 1 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: var(--rule); }
+.app .keep-note p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.keep-note > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.app .keep-note :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .keep-note > div > button { color: var(--mo-2); font-weight: 400; }

@@ -30,7 +30,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near',
   'huangli.pro.v1': 'pro',
-  'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.dev-account': 'device',
+  'huangli.fs': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.dev-account': 'device',
   'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache',
   // 照家里的日子、定好的日子算出来的，换了设备会重算
   'huangli.soon.v1': 'cache', 'huangli.hour.v1': 'cache',
@@ -235,7 +235,7 @@ export const KINDS: Record<string, Kind> = {
   jia, picked, remind,
   family: list('family', 'huangli.family.v1', 'huangli:family', {
     path: (x) => (str(x.kind) && typeof x.name === 'string' ? [x.kind, x.name, `${x.m}-${x.d}`] : null),
-    toV: (x) => (str(x.from) ? { from: x.from } : {}),
+    toV: (x) => ({ ...(str(x.from) ? { from: x.from } : {}), ...(x.solar === true ? { solar: true } : {}), ...(str(x.zhi) ? { zhi: x.zhi } : {}) }),
     from: ([kind, name, md], v, old) => { const [m, d] = md.split('-').map(Number); return { id: old?.id ?? shortHash(`${kind}|${name}|${md}`), kind, name, m, d, ...v }; },
   }),
   qiming: list('qiming', 'huangli.qiming.fav.v1', 'storage', { path: (x) => (str(x.name) ? [x.name] : null), cap: 12 }),
@@ -269,11 +269,19 @@ export function writeLocalItems(patch: Vals): string[] {
 /** 「我家：我家、爸妈家」「定好的日子 3 个」……一行一样，没有的不列。 */
 export function describe(vals: Iterable<[string, unknown]>): string[] {
   const by = new Map<string, string[][]>();
-  for (const [id, v] of vals) { const p = v === null ? null : parseId(id); if (p) by.set(p.key, [...(by.get(p.key) ?? []), p.path]); }
+  // 和「我的」一样分开数：办过了的不算「定好的日子」（30 天验收 r16-10）
+  const today = ymd(new Date());
+  let open = 0, past = 0;
+  for (const [id, v] of vals) {
+    const p = v === null ? null : parseId(id);
+    if (!p) continue;
+    by.set(p.key, [...(by.get(p.key) ?? []), p.path]);
+    if (p.key === 'picked') { if (p.path[1] < today || (own(v) && v.a)) past++; else open++; }
+  }
   const n = (k: string) => by.get(k)?.length ?? 0;
   const sets = (by.get('jia') ?? []).filter((p) => p.length === 1).map(([x]) => x);
   return [
-    sets.length && `我家：${sets.join('、')}`, n('picked') && `定好的日子 ${n('picked')} 个`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
+    sets.length && `我家：${sets.join('、')}`, open && `定好的日子 ${open} 个`, past && `办过的事 ${past} 件`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
     n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`,
   ].filter((x): x is string => !!x);
 }

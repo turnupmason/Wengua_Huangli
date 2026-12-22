@@ -1,37 +1,51 @@
 /**
  * 办完一件，接下一件（D-0040 第二节第 3 条）：要准备的事、后面跟着的几件、办完第二天问一句。全部免费，按需加载。
- * NextThing 放在「就定这天」下面；LineMore 是首页倒数那一行点开看到的。
+ * NextThing 放在「就定这天」下面；LineMore 是首页倒数那一行点开看到的；DoneEarly 是「已经办完了」，Born 是「已经生了」，QuickFamily 是「顺手记一个」。
  */
-import { useState } from 'react';
-import { kidMarks, useJia } from '../services/jia';
-import { ANNIV, chainOf, type Chain } from '../domain/after';
-import { leftSay } from '../domain/countdown';
-import { mdOf, weekOf } from '../domain/familyDays';
+import { useEffect, useState } from 'react';
+import { bornOn, kidMarks, loadStore, useJia } from '../services/jia';
+import { ANNIV, asks, askSay, chainOf, doneSay, isCare, type Chain } from '../domain/after';
+import type { EventId } from '../domain/almanacShared';
+import { FAR_DAYS, leftSay } from '../domain/countdown';
+import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { prepOf, stepsAhead, stepsOf } from '../domain/nextThing';
-import { addFamily, readFamily } from '../services/family';
-import { setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
-import { chongSay, deathDay, hourSay, nextSangSay } from '../services/homePlan';
+import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
+import { markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { chongSay, deathDay, familyIcs, hourSay, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
-import { permission, readRemind, saveRemind } from '../services/remind';
+import { permission, readRemind, saveRemind, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
+import { DateBox } from './DateBox';
+import { KeepNote } from './KeepLine';
 import { useRemote } from './common';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
 import './next.css';
 
-const when = (d: string, today: string) => `${daysTo(d, today) > 180 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : ''}${mdOf(d)}（${weekOf(d)}）`;
+const when = (d: string, today: string) => `${dayOf(d, today)}（${weekOf(d)}）`;
+const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
+export const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].map((x) => `${x}月`);
+export const DAYS = Array.from({ length: 30 }, (_, i) => (i < 10 ? `初${'一二三四五六七八九十'[i]}` : i === 19 ? '二十' : i === 29 ? '三十' : `${i < 20 ? '十' : '廿'}${'一二三四五六七八九'[(i - 10) % 10]}`));
+/** 农历几月初几，两个下拉。 */
+export const LunarMd = ({ m, d, set }: { m: string; d: string; set: (m: string, d: string) => void }) => (
+  <div className="home-md">
+    <select aria-label="农历几月" value={m} onChange={(e) => set(e.target.value, d)}><option value="">几月</option>{MON.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}</select>
+    <select aria-label="农历初几" value={d} onChange={(e) => set(m, e.target.value)}><option value="">初几</option>{DAYS.map((t, i) => <option key={t} value={i + 1}>{t}</option>)}</select>
+  </div>
+);
 
-/** 要准备的事，能打勾，存在这台设备。没有清单的事不显示。 */
-export function PrepList({ name, date, today }: { name: string; date: string; today: string }) {
-  const p = prepOf(name);
+/** 要准备的事，能打勾，存在这台设备。没有清单的事不显示。brief：首页那一行点开，只列眼下该做的（早的只列要早办的）。 */
+export function PrepList({ name, event, date, today, brief }: { name: string; event?: EventId; date: string; today: string; brief?: boolean }) {
+  const p = prepOf(name, event);
   const [done, setDone] = useState(() => ticked({ name, date }));
-  if (!p) return null;
   const n = daysTo(date, today);
+  if (!p || (brief && n > 7 && (!p.far || n > FAR_DAYS))) return null;
   const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); };
-  const two = [['这几天先备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
+  const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
+  const far = p.far && n > 7 ? [['要早办的', p.far] as const] : [];
   return (
     <div className="next-prep">
-      {(n <= 1 ? [two[1], two[0]] : two).map(([h, xs]) => (
+      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? far : [...far, ...two]).map(([h, xs]) => (
         <div key={h}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
     </div>
@@ -61,34 +75,121 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
   );
 }
 
-/** 头一次定日子、记家里的日子以后问一次。只问这两样；每天一句不提（D-0040 第六节）。网页发不了提醒，放进手机日历的按钮就在旁边，不问。 */
-export function AskRemind() {
-  const KEY = 'huangli.askremind.v1';
-  const [st, setSt] = useState<'ask' | 'on' | 'off' | ''>(() => {
-    try { const r = readRemind(); return hasNativeBridge() && !r.picked && !r.birth && !localStorage.getItem(KEY) ? 'ask' : ''; } catch { return ''; }
-  });
-  if (!st) return null;
-  const keep = () => { try { localStorage.setItem(KEY, '1'); } catch { /* 记不下，下次再问 */ } };
+const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到日子提醒我', '到日子会提醒你', '提前几天和当天早上各说一次'] } as const;
+/** App 里到时说一声：点了就开，开着的写「到时会提醒你」（30 天验收 r16-8、r19-6：原来跳到提醒页，开关还是关的）。网页发不了，旁边是放进手机日历。 */
+export function RemindMe({ kind }: { kind: keyof typeof SWITCH }) {
+  const r = useRemind();
+  const [no, setNo] = useState(false);
+  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [kind, r]);
+  if (!hasNativeBridge()) return null;
+  const [ask, on, how] = SWITCH[kind];
   const yes = async () => {
-    keep();
-    saveRemind({ ...readRemind(), picked: true, birth: true, kid: true });
-    const p = await permission(true).catch(() => 'denied' as const);
+    saveRemind({ ...readRemind(), [kind]: true });
+    setNo(await permission(true).catch(() => 'denied') !== 'granted');
     saveRemind(readRemind()); // 刚允许通知，再排一次
-    setSt(p === 'granted' ? 'on' : 'off');
   };
-  if (st !== 'ask') return <p role="status">{tidy(st === 'on' ? '好了，到日子会说。以后想改，到「提醒」里关。' : '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>;
+  if (!r[kind]) return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
+  return no ? <p role="alert">{tidy('手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>
+    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(how)}</small><a href="#/tixing">改<span aria-hidden="true"> ›</span></a></p>;
+}
+
+const QUICK = 'huangli.askfamily.v1';
+/**
+ * 「顺手记一个」（D-0042 X-1）：定好日子、办完一件以后，请他留一样每年用得上的。只出一次：头一回跟着哪件事出来，就只在当天、那件事下面；点了「不用」就再不出。
+ * 已经记过家里日子的、看病手术、丧事不出。
+ */
+export function quickOk(name: string, date: string, today: string, event?: EventId, sang = false): boolean {
+  if (sang || isCare(name, event)) return false;
+  try {
+    const was = localStorage.getItem(QUICK), s = loadStore();
+    return (was === null || was === `${today}|${name}|${date}`) && !readFamily().length && !(s.sets[s.cur]?.elders ?? []).some((e) => e.lunar);
+  } catch { return false; }
+}
+export function QuickFamily({ name, date, today, event, sang, onSaved }: { name: string; date: string; today: string; event?: EventId; sang?: boolean; onSaved?: () => void }) {
+  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (quickOk(name, date, today, event, sang) ? 'ask' : 'off'));
+  const [who, setWho] = useState('');
+  const [[m, d], setMd] = useState(['', '']);
+  const [err, setErr] = useState('');
+  const [said, setSaid] = useState('');
+  const keep = (v: string) => { try { localStorage.setItem(QUICK, v); } catch { /* 记不下，下次再出一回 */ } };
+  useEffect(() => { if (st === 'ask') keep(`${today}|${name}|${date}`); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  if (said) return (
+    <div className="next-quick">
+      <p role="status">{tidyUser(said)}</p>
+      {hasNativeBridge() ? <RemindMe kind="birth" /> : <KeepNote cal={{ label: '放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(readFamily(), today) }} />}
+      <a href="#/wode">再记一个，或发给家人<span aria-hidden="true"> ›</span></a>
+    </div>
+  );
+  if (st === 'off') return null;
+  const save = () => {
+    const n = cleanName(who);
+    if (!n) return setErr('写一下是谁，比如妈妈。');
+    if (!m || !d) return setErr('选一下农历几月初几。');
+    const x = { kind: 'birth' as const, name: n, m: Number(m), d: Number(d) };
+    if (!addFamily([x])) return setErr(NO_SAVE);
+    keep('ok');
+    const [o] = occurrences({ id: '', ...x }, today);
+    setSaid(`记好了。${o.title}，${o.date.slice(0, 4) === today.slice(0, 4) ? '今年' : '明年'}是公历${mdOf(o.date)}（${weekOf(o.date)}）。${o.note ? `${o.note}。` : ''}以后每年都替你算好。`);
+    onSaved?.();
+  };
   return (
-    <div className="next-ask">
-      <p><b>到日子提醒你？</b><br /><small>{tidy('定好的日子提前 7 天、前一晚说；家里的日子提前几天说。没事的日子不响。')}</small></p>
-      <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>好，提醒我</button><button type="button" onClick={() => { keep(); setSt(''); }}>先不用</button></div>
+    <div className="next-quick">
+      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidy('顺手记一个：爸妈的农历生日，每年是公历几号替你算好')}<span aria-hidden="true"> ›</span></button>
+      {st === 'form' && <div className="home-form">
+        <label><span>谁的生日</span><input value={who} maxLength={NAME_MAX} placeholder="如：妈妈" onChange={(e) => setWho(e.target.value)} /></label>
+        <LunarMd m={m} d={d} set={(a, b) => setMd([a, b])} />
+        {err && <p role="alert">{tidy(err)}</p>}
+        <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
+      </div>}
+      <button type="button" className="is-quiet" onClick={() => { keep('x'); setSt('off'); }}>不用了</button>
     </div>
   );
 }
 
-/** 「就定这天」下面这一块：准备、接下来、要不要提醒。 */
-export function NextThing({ name, date, today }: { name: string; date: string; today: string }) {
-  return <div className="next-thing"><AskRemind /><PrepList key={name + date} name={name} date={date} today={today} /><NextSteps name={name} date={date} today={today} /></div>;
+/** 「就定这天」下面这一块：几点好、冲谁、到时提醒、准备、接下来。 */
+export function NextThing({ name, date, today, event, sang = false, hash = '' }: { name: string; date: string; today: string; event?: EventId; sang?: boolean; hash?: string }) {
+  const [jia] = useJia();
+  const [quick, setQuick] = useState(false);
+  const hour = useRemote<string>(event ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
+  const says = [hour.data, event && chongSay(date, today, sang)].filter(Boolean).join('。');
+  const cal = { label: '放进手机日历，到时提醒', name, days: () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)) };
+  return (
+    <div className={`next-thing${sang ? ' is-sang' : ''}`}>
+      {says && <p className="next-says">{tidyUser(`${says}。`)}</p>}
+      {hasNativeBridge() ? <RemindMe kind="picked" /> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
+      <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />
+      <PrepList key={name + date} name={name} event={event} date={date} today={today} />
+      <NextSteps name={name} date={date} today={today} />
+    </div>
+  );
 }
+
+/** 「已经办完了」（30 天验收 r16-1）：选哪天办的，记进「办过的事」；成串的接着问顺不顺利、给下一件，看病、手术、丧事只说一句收尾。 */
+export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' | 'name' | 'date' | 'event' | 'sang' | 'hash'>; today: string; close: () => void }) {
+  const [on, setOn] = useState(item.date < today ? item.date : today);
+  const [ok, setOk] = useState(false);
+  const [err, setErr] = useState('');
+  const { name, sang, event } = item;
+  if (ok) {
+    if (sang || (!isCare(name, event) && asks(name))) return <AfterAsk item={{ ...item, date: on, of: name, name: askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang) }} today={today} />;
+    return <div className="next-thing"><h3>{tidyUser(`${doneSay(name, sang, event)}。`)}</h3><InMine /><QuickFamily name={name} date={on} today={today} event={event} sang={sang} /></div>;
+  }
+  const save = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today || daysTo(today, on) > 366) return setErr('选一下是哪天办的。');
+    if (!markDone(item, on)) return setErr(NO_SAVE);
+    setOk(true);
+  };
+  return (
+    <div className="next-thing">
+      <div className="home-form">
+        <label><span>{tidyUser(`${name}，哪天办的`)}</span><DateBox type="date" max={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
+        {err && <p role="alert">{tidy(err)}</p>}
+        <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button><button type="button" onClick={close}>取消</button></div>
+      </div>
+    </div>
+  );
+}
+const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看是哪天办的，翻得到。')}</small> <a href="#/wode?done=1">去看<span aria-hidden="true"> ›</span></a></p>;
 
 /** 办完第二天问一句；丧事不问，只轻轻说一句、给下一个要记的日子。 */
 export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
@@ -96,6 +197,7 @@ export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
   const [a, setA] = useState<'' | 'ok' | 'bumpy' | 'moved' | 'seen'>('');
   const [saved, setSaved] = useState(false);
   const chain = chainOf(real);
+  const [quick] = useState(() => quickOk(real, item.date, today, item.event, item.sang));
   const ans = (x: 'ok' | 'bumpy' | 'moved' | 'seen') => { setAnswer({ name: real, date: item.date }, x); setA(x); };
   if (item.sang) return (
     <div className="next-thing is-sang">
@@ -126,10 +228,35 @@ export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
       <h3>{tidy(a === 'ok' ? '恭喜！' : '过去就好，办成了就是好事。')}</h3>
       {kind && (saved || had ? <p role="status">{tidy('记下了，每年快到这天告诉你。')}<a href="#/wode">家里的日子<span aria-hidden="true"> ›</span></a></p>
         : <div className="home-acts"><button type="button" className="is-main" onClick={() => setSaved(addFamily([{ kind, name: '', m: Number(item.date.slice(5, 7)), d: Number(item.date.slice(8)), from: item.date }]))}>{`把${real}这天记成纪念日`}</button></div>)}
+      {quick && <QuickFamily name={real} date={item.date} today={today} event={item.event} />}
       <NextSteps name={real} date={item.date} today={today} />
+      <InMine />
     </div>
   );
 }
+
+/** 「已经生了」（30 天验收 L05-1、L05-7）：选哪天生的，预产期换成真实生日、去掉「家有孕妇」，满月、百日跟着改。 */
+export function Born({ due, today, label = '已经生了', done }: { due: string; today: string; label?: string; done?: (said: string) => void }) {
+  const [jia, setJia] = useJia();
+  const [open, setOpen] = useState(false);
+  const [d, setD] = useState(due <= today ? due : today);
+  const [err, setErr] = useState('');
+  if (!open) return <button type="button" onClick={() => setOpen(true)}>{label}</button>;
+  const save = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today || daysTo(today, d) > 366) return setErr('选一下是哪天生的。');
+    setAnswer({ name: '宝宝出生', date: due }, 'seen');
+    setJia(bornOn(jia, due, d));
+    done?.(bornSay(d));
+  };
+  return (
+    <div className="home-form">
+      <label><span>宝宝哪天生的</span><DateBox type="date" max={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
+      {err && <p role="alert">{tidy(err)}</p>}
+      <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button><button type="button" onClick={() => setOpen(false)}>取消</button></div>
+    </div>
+  );
+}
+const bornSay = (d: string) => { const [man, bai] = kidMarks(d); return `恭喜！${mdOf(d)}出生，记好了。满月是${mdOf(man[1])}（${weekOf(man[1])}），百日是${mdOf(bai[1])}（${weekOf(bai[1])}）。`; };
 /** 宝宝从怀着到周岁：满月、剃胎头、百日、周岁串成一条。还没生的按预产期估，不放进手机日历。 */
 export function BabyDays({ today }: { today: string }) {
   const [jia] = useJia();
@@ -139,9 +266,10 @@ export function BabyDays({ today }: { today: string }) {
     const born = k.birth <= today;
     const marks = kidMarks(k.birth).filter(([, d]) => d >= today);
     return (
-      <section key={who + k.birth} className="home-days is-card">
+      <section key={who + k.birth} className="home-days is-card" data-at={kidMarks(k.birth).map(([, d]) => d).join(' ')}>
         <h2>{tidy(`${who}的日子`)}</h2>
         <p><small>{tidy(born ? `${mdOf(k.birth)}出生。` : `预产期 ${when(k.birth, today)}，还有 ${daysTo(k.birth, today)} 天。`)}</small></p>
+        {!born && <div className="home-acts"><Born due={k.birth} today={today} /></div>}
         <NextSteps name={who} date={k.birth} today={today} chain="baby" />
         {born && marks.length > 0 && <CalendarButton label="满月、百日、周岁放进手机日历" name={`${who}的日子`} days={() => marks.map(([n, date]) => ({ title: `${who}${n}`, date, ahead: 3 }))} />}
       </section>
@@ -150,16 +278,14 @@ export function BabyDays({ today }: { today: string }) {
 }
 
 /** 过了预产期：生日改没改。 */
-function BornAsk({ item }: { item: LineItem }) {
-  const x = { name: item.of!, date: item.date };
-  const [ok, setOk] = useState(false);
-  if (ok) return null;
-  const done = () => { setAnswer(x, 'seen'); setOk(true); };
+function BornAsk({ item, today, done }: { item: LineItem; today: string; done: (said: string) => void }) {
+  const [jia, setJia] = useJia();
+  const seen = () => setAnswer({ name: item.of!, date: item.date }, 'seen');
   return (
     <div className="next-thing">
       <h3>宝宝出生了吗？</h3>
-      <p><small>{tidy(`现在记的是预产期 ${mdOf(item.date)}。改成真实的生日，满月、百日才算得准。`)}</small></p>
-      <div className="home-acts"><button type="button" className="is-main" onClick={() => { location.hash = item.hash; }}>去改生日</button><button type="button" onClick={done}>就是这天</button><button type="button" onClick={done}>先不提</button></div>
+      <p><small>{tidy(`现在记的是预产期 ${mdOf(item.date)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
+      <div className="home-acts"><button type="button" onClick={() => { seen(); setJia(bornOn(jia, item.date, item.date)); done(bornSay(item.date)); }}>就是这天生的</button><Born due={item.date} today={today} label="别的日子生的" done={done} /><button type="button" onClick={() => { seen(); done('好，生了再到「我的」里点「已经生了」。'); }}>还没生</button></div>
     </div>
   );
 }
@@ -169,23 +295,30 @@ function PickMore({ item, today }: { item: LineItem; today: string }) {
   const n = daysTo(item.date, today);
   const hour = useRemote<string>(n <= 1 && item.event ? `eve:${item.key}` : null, () => hourSay(item));
   const say = n <= 1 ? [hour.data, chongSay(item.date, today, item.sang)].filter(Boolean).join('。') : '';
-  return <>{say && <p>{tidy(`${say}。`)}</p>}{n <= 7 && <PrepList key={item.key} name={item.name} date={item.date} today={today} />}</>;
+  return <>{say && <p>{tidy(`${say}。`)}</p>}{n <= FAR_DAYS && <PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief />}</>;
 }
 
 /** 首页倒数那一行点开看到的：每件一行，家里的日子带农历和「周末提前过」，应景的带老习俗。 */
 export function LineMore({ items, today }: { items: LineItem[]; today: string }) {
   // 答过的问话还要接着给下一件，不能一答就收走
   const [asked] = useState(() => items.filter((x) => x.ask));
-  const rest = items.filter((x) => !x.ask);
+  // 点了「已经办完了」「已经生了」，那一件就不在单子里了，要说的话留在这儿
+  const [fin, setFin] = useState<LineItem | null>(null);
+  const [said, setSaid] = useState('');
+  const rest = items.filter((x) => !x.ask && x.key !== fin?.key);
   return (
     <ul className="next-more">
-      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? <BornAsk item={x} /> : <AfterAsk item={x} today={today} />}</li>)}
+      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} /> : <AfterAsk item={x} today={today} />}</li>)}
+      {said && <li role="status">{tidyUser(said)}<a href="#/wode">{tidy('看宝宝的日子')}<span aria-hidden="true"> ›</span></a></li>}
+      {fin && <li key={fin.key}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></li>}
       {rest.map((x) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
-          <a href={x.hash}>{items.length > 1 ? <><b>{tidy(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
-          {x.note && <p>{tidy(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p>}
+          <a href={x.hash}>{items.length > 1 ? <><b>{tidyUser(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
+          {x.note && <p>{tidyUser(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p>}
           {(x.event || prepOf(x.name)) && !x.note && <PickMore item={x} today={today} />}
+          {x.due && !said && <div className="home-acts"><Born due={x.date} today={today} done={setSaid} /></div>}
+          {x.event && <button type="button" className="is-quiet" onClick={() => setFin(x)}>已经办完了</button>}
         </li>
       ))}
     </ul>

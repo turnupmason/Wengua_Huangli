@@ -2,7 +2,7 @@
 /** 第十一轮 D-0040：「我的」页、「我们家的一年」、日历订阅参数。资料全是虚构的。 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { monthRecap } from '../src/domain/recap';
+import { monthRows } from '../src/domain/recap';
 import { homeYear, taisuiSay, yearEnd } from '../src/services/homeYear';
 import { addFamily } from '../src/services/family';
 import { addPicked } from '../src/services/picked';
@@ -58,10 +58,14 @@ describe('我们家的一年', () => {
   });
 });
 
-it('这个月一句：办了什么、问过几件准了几次、解过几个梦；没有就不说', () => {
+// D-0042（L02-4、L03-5、L06-8）：原来一句、只有办成事的那个月有，改成一张卡，每个月都有
+it('这个月：办了什么、哪天、顺不顺利、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
   const ask = (date: string, hit?: boolean) => ({ q: '甲', date, time: '09:00', gong: '大安', hit });
-  expect(monthRecap(TODAY, { done: [], asks: [ask('2026-11-30')], dreams: [] })).toBe('');
-  expect(monthRecap(TODAY, { done: ['搬家'], asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toBe('办了搬家；问过 3 件事，标过的 2 次里准了 1 次；解过 1 个梦。');
+  const none = { done: [], coming: [], moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
+  expect(monthRows(TODAY, none)).toEqual([['初一十五', '12月23日十五、1月8日初一']]);
+  expect(monthRows(TODAY, { ...none, done: [{ name: '搬家', date: '2026-12-10', how: '顺利' }, { name: '理发', date: '2026-11-10' }], coming: [{ name: '请客', date: '2026-12-26' }, { name: '腊八', date: '2027-01-15' }], good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
+    ['办过的', '12月10日搬家（顺利）'], ['还有这些', '12月26日请客'], ['初一十五', '12月23日十五、1月8日初一'], ['吉利的日子', '12月28日'], ['冲你的', '12月25日'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
+  ]);
 });
 
 describe('「我的」页', () => {
@@ -95,10 +99,11 @@ describe('「我的」页', () => {
     localStorage.setItem('huangli.dreams', JSON.stringify([{ q: '梦见鱼', date: '2026-12-19', head: '' }]));
     localStorage.setItem('huangli.qiming.fav.v1', JSON.stringify([{ name: '周小满' }]));
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/问过的事›1件，标过1次，准1次。最近：能不能面上/);
+    expect(text()).toMatch(/能不能面上12月20日周日，掐到大安。准了/); // D-0042 L06-8：写问的什么、掐到什么、准没准
+    expect(text()).toMatch(/问过的事›1件，标过1次，准1次/);
     expect(text()).toMatch(/我的梦›1个。最近：梦见鱼/);
     expect(text()).toMatch(/周小满/);
-    expect(text()).toMatch(/这个月：问过1件事，标过的1次里准了1次；解过1个梦。/);
+    expect(text()).toMatch(/这个月.*问过的1件，标过的1次里准了1次解过的梦1个/);
   });
 });
 

@@ -15,6 +15,14 @@ export function nextLunar(m: number, d: number, today: string): { date: string; 
   }
   throw new Error('农历日期错误');
 }
+/** 往后一年的初一、十五（L04-6：原来跟着每天一句只排到一个月后）。 */
+export function moonDays(today: string): LunarDay[] {
+  const [y, m, d] = today.split('-').map(Number);
+  return Array.from({ length: 366 }, (_, i) => Solar.fromYmd(y, m, d).next(i)).flatMap((s): LunarDay[] => {
+    const l = s.getLunar();
+    return l.getDay() === 1 || l.getDay() === 15 ? [{ name: '', date: iso(s), lunar: `${l.getMonthInChinese()}月${l.getDayInChinese()}` }] : [];
+  });
+}
 /** births：[称呼, 公历生日或「农历5-20」]。years：往后存几年（加进手机日历的一次存好几年，第十一轮 r37-7）。 */
 export const lunarBirthdays = (births: [string, string][], today: string, years = 1): LunarDay[] => births.filter(([, b]) => /^农历\d+-\d+$/.test(b) || (/^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today)).flatMap(([name, b]) => {
   const [y, m, d] = b.split('-').map(Number);

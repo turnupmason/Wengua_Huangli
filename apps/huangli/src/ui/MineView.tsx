@@ -2,24 +2,31 @@
  * 「我的」（D-0040 第六节）：定好的日子、家里的日子、我们家的一年、问过的事、我的梦、起名收藏、提醒、存一份。
  * 不登录也能用：账号只占第一行。东西都读这台设备上记着的，这里不另存。
  */
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { askScore, readAsks } from '../domain/asks';
+import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
 import { joinLabel } from '../domain/products';
+import { plus } from '../domain/familyDays';
+import { CHONG, dayGz } from '../domain/ganzhi';
+import { moonDays } from '../domain/lunarNext';
 import { readDreams } from '../domain/myDreams';
-import { monthRecap } from '../domain/recap';
+import { monthRows } from '../domain/recap';
+import { seasons } from '../domain/season';
 import { displayName, type CloudUser } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
 import { useFamily } from '../services/family';
-import { answerOf } from '../services/homeLine';
+import { myDigest } from '../services/digest';
+import { doneDates, useOpen, type LineItem } from '../services/homeLine';
+import { homeAll } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
-import { jiaReady, useJia } from '../services/jia';
+import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
-import { comingDates, useComing } from '../services/picked';
+import { useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
 import { KeepLine } from './KeepLine';
+import { DoneEarly } from './NextThing';
 import { PickChanges } from './PickedDays';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
@@ -39,14 +46,14 @@ const favNames = (): string[] => {
 
 export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
   const today = nowClock().day;
-  const picks = useComing(today);
+  const picks = useOpen(today);
+  // 点了「办完了」，那一行没有了，要说的话留在原处
+  const [fin, setFin] = useState<LineItem | null>(null);
   const [jia] = useJia();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
   const names = favNames();
   const score = askScore(asks);
-  const done = comingDates(`${today.slice(0, 7)}-01`).filter((x) => x.date < today && !x.sang && answerOf(x) !== 'moved').map((x) => x.name);
-  const recap = monthRecap(today, { done, asks, dreams });
   return (
     <div className="remind-page mine-page">
       <h1>我的</h1>
@@ -57,25 +64,28 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       <PickChanges />
       <section className="remind-card">
         <h2>定好的日子</h2>
+        {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
         {picks.length ? (
           <ul className="home-rows">{picks.map((x) => (
-            <li key={x.key}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small></a>
-              <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>
+            <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small></a>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经办完了`} onClick={() => setFin(x)}>办完了</button>}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
             </li>
           ))}</ul>
-        ) : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
-        {recap && <p className="mine-recap">{tidyUser(`这个月：${recap}`)}</p>}
+        ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
       </section>
 
       <FamilyDays />
+      <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
+      <DoneCard today={today} />
       <YearCard today={today} state={state} />
 
       {(asks.length > 0 || dreams.length > 0 || names.length > 0) && (
         <section className="remind-card">
           <h2>问过的、记下的</h2>
+          <AskRows today={today} asks={asks} />
           <ul className="mine-list">
-            {asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}。最近：${asks[0].q}`} />}
+            {asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}`} />}
             {dreams.length > 0 && <Line href="#/tuisuan/jiemeng" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
             {names.length > 0 && <Line href="#/tuisuan/qiming" name="收藏的名字" say={names.slice(0, 5).join('、')} />}
           </ul>
@@ -93,6 +103,70 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
   );
 }
 
+const year = (d: string, today: string) => (d.slice(0, 4) === today.slice(0, 4) || leftOver(d, today) < 180 ? '' : `${d.slice(0, 4)}年`);
+const leftOver = (d: string, today: string) => Math.abs(Date.parse(d) - Date.parse(today)) / 864e5;
+
+/** 这个月：办过的、还有哪几天、初一十五、吉利的日子、冲自己的日子、问过的；每个月都有内容（D-0042；r16-2、L02-4、L03-5、L06-8）。 */
+function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks: Ask[]; dreams: ReturnType<typeof readDreams> }) {
+  useFamily();
+  const picks = useOpen(today);
+  const [good, setGood] = useState<string[]>([]);
+  useEffect(() => { let live = true; void myDigest().then((xs) => { if (live) setGood(xs.filter((x) => x.j).map((x) => x.d)); }, () => { /* 断网：这一行不列 */ }); return () => { live = false; }; }, [today, jia]);
+  const gz = familyGz(jia, today), me = gz.find(([n]) => n === '你') ?? gz[0];
+  const rows = monthRows(today, {
+    done: doneDates(today).reverse(), asks, dreams, good,
+    coming: [...picks, ...homeAll(today, jia).map((h) => ({ name: h.title, date: h.date })), ...seasons(today)].sort((a, b) => a.date.localeCompare(b.date)),
+    moons: moonDays(today).map((x) => ({ name: x.lunar.endsWith('初一') ? '初一' : '十五', date: x.date })),
+    ...(me ? { chong: { who: me[0], days: Array.from({ length: 31 }, (_, i) => plus(today, i)).filter((d) => CHONG(dayGz(d)[1]) === me[1][1]) } } : {}),
+  });
+  return (
+    <section className="remind-card mine-month">
+      <h2>这个月</h2>
+      <dl className="mine-rest">{rows.map(([k, v]) => <Fragment key={k}><dt>{tidyUser(k)}</dt><dd>{tidyUser(v)}</dd></Fragment>)}</dl>
+    </section>
+  );
+}
+
+/** 办过的事：一直留着，写事名、哪天、顺不顺利（D-0042 第二节第 2 条）。 */
+function DoneCard({ today }: { today: string }) {
+  useOpen(today);
+  const xs = doneDates(today);
+  const [all, setAll] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
+  if (!xs.length) return null;
+  return (
+    <section ref={box} className="remind-card">
+      <h2>办过的事</h2>
+      <ul className="home-rows">{xs.slice(0, all ? undefined : 6).map((x) => (
+        <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
+          <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
+          <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>
+        </li>
+      ))}</ul>
+      {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}
+    </section>
+  );
+}
+
+/** 最近问的三件：问的什么、掐到什么、准没准，在这儿就能答（L06-8）。 */
+function AskRows({ today, asks }: { today: string; asks: Ask[] }) {
+  const [xs, setXs] = useState(() => asks.slice(0, 3));
+  if (!xs.length) return null;
+  const save = (l: Ask[]) => setXs(xs.map((x) => l.find((y) => sameAsk(x, y)) ?? x));
+  return (
+    <ul className="home-rows mine-asks">{xs.map((x) => {
+      const at = x.at ?? x.date, wait = x.hit === undefined && today < askFrom(x);
+      return (
+        <li key={at + x.time + x.q}>
+          <span><b>{tidyUser(x.q)}</b><small>{tidyUser(`${rowDate(at)}，掐到${x.gong}${x.head ? `：${x.head}` : ''}${x.hit === true ? '。准了' : x.hit === false ? '。没准' : wait ? `。${md(askFrom(x))}再问你准不准` : ''}`)}</small></span>
+          {typeof x.hit !== 'boolean' && !wait && <span className="mine-acts"><button type="button" onClick={() => save(markAsk(x, true))}>准</button><button type="button" onClick={() => save(markAsk(x, false))}>不准</button><button type="button" onClick={() => save(askLater(x, plus(today, LATER_DAYS)))}>还不知道</button></span>}
+        </li>
+      );
+    })}</ul>
+  );
+}
+
 /** 我们家的一年：最近一两个月全给看，后面的只列名字；全年的日子、钟点、冲谁和打印是会员的（D-0040 第六节）。 */
 function YearCard({ today, state }: { today: string; state: EntitlementState }) {
   useFamily();
@@ -100,7 +174,7 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
   const [jia] = useJia();
   const [t, setT] = useState<Awaited<ReturnType<typeof yearHours>> | null>(null);
   const [all, setAll] = useState(false);
-  useEffect(() => { let live = true; void yearHours(today).then((x) => { if (live) setT(x); }, () => { if (live) setT({ hours: {}, picks: {} }); }); return () => { live = false; }; }, [today]);
+  useEffect(() => { let live = true; void yearHours(today, jia).then((x) => { if (live) setT(x); }, () => { if (live) setT({ hours: {}, picks: {} }); }); return () => { live = false; }; }, [today, jia]);
   const months = homeYear(today, jia, t?.hours, t?.picks);
   const member = state === 'member';
   const ts = taisuiSay(today, jia);

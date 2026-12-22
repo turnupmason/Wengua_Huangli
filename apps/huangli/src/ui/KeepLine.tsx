@@ -1,18 +1,33 @@
 /** 「存一份资料」的常驻一行，和 iPhone Safari 上只主动说一次的那句（D-0040 第三节）。规则出处：webkit.org/tracking-prevention「7-Day Cap on All Script-Writeable Storage」。 */
 import { useEffect, useState } from 'react';
+import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { hasMine } from '../services/keep';
+import { ios, iosSafari, standalone } from '../services/stays';
+import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
 import './keep.css';
 
-const standalone = () => (navigator as { standalone?: boolean }).standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches;
-/** iPad 的 Safari 自称 Macintosh，靠能不能多指触摸分。 */
-const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-/** iPhone、iPad 上用 Safari 开的网页（不是 App、不是主屏幕图标、不是微信和别的浏览器）。 */
-export const iosSafari = () => !hasNativeBridge() && ios() && !standalone() && /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|MicroMessenger|QQ|Weibo|baidu|UCBrowser/i.test(navigator.userAgent);
+export { iosSafari };
 const homeIcon = () => !hasNativeBridge() && ios() && standalone();
 const TOLD = 'huangli.keep.told';
 const told = () => { try { return localStorage.getItem(TOLD); } catch { return 'x'; } };
+
+/**
+ * 刚存下的那一行旁边说清（D-0042 第二节末、30 天验收 r02-2、L01-2：底下那句没人看见）：只在 iPhone 网页、没放到主屏幕时有，点「知道了」才不再说。
+ * cal：这样东西能放进手机日历的，给日子；不用说清掉的地方，就只剩日历这一颗按钮。App 里不用它，有提醒。
+ */
+export function KeepNote({ cal }: { cal?: { label?: string; name: string; days: () => IcsDay[] | Promise<IcsDay[]> } }) {
+  const [on, setOn] = useState(() => iosSafari() && told() !== 'ok');
+  if (!on) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
+  return (
+    <div className="keep-note no-print" role="note">
+      <p>{tidy('iPhone 上 7 天没打开网页，这些可能会被清掉。')}{tidy(cal ? '放进手机日历，或把网页加到主屏幕，就不会丢。' : '把网页加到主屏幕，就不会丢。')}</p>
+      <div>{cal && <CalendarButton label="放进手机日历" {...cal} />}<a href="#/cunfen">怎么加到主屏幕<span aria-hidden="true"> ›</span></a>
+        <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
+    </div>
+  );
+}
 
 /** 「我的」里常驻的一行。 */
 export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
@@ -23,7 +38,7 @@ export function KeepTip() {
   useEffect(() => {
     if (told() || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told()) { window.clearInterval(t); return; } if (!document.hidden && hasMine()) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !document.querySelector('.keep-note') /* 存下的那一行旁边已经在说 */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);

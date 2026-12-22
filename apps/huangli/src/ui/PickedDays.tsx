@@ -3,13 +3,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
 import { dayName } from '../domain/countdown';
-import { lineOf, useLine } from '../services/homeLine';
-import { addPicked, comingDates, daysTo, dropPicked, keepChange, usePickChanges, usePicked } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
-import { tidy } from './tidy';
+import { answerOf, lineOf, useLine } from '../services/homeLine';
+import { addPicked, comingDates, daysTo, dropPicked, keepChange, usePickChanges, usePicked, type Coming } from '../services/picked';
+import { tidy, tidyUser } from './tidy';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
+const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
@@ -18,19 +18,25 @@ const MORE: Partial<Record<EventId, string>> = { chuxing: '回程那天也能定
 const AGAIN: Partial<Record<EventId, string>> = { chuxing: '返程', qiuyi: '复查' };
 /** 页面上的叫法和事项名不同时（领证、近视手术、回老家）才另记；两处定日按钮都用它。 */
 export const askedName = (event: EventId, label: string) => (label !== showLabel(EVENT_LIST.find((e) => e.id === event)!.label) ? label : undefined);
-/** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后最显眼的是「到时提醒我」，取消是小字。 */
+/** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后先说「已定这天」、几点好、到时提醒、要备什么，「已经办完了」「换一天」「取消定日」是小字（D-0042 第二节）。 */
 export function PickThis({ event, date, label }: { event: EventId; date: string; label: string }) {
   usePicked();
   // 领证和婚礼是同一个事项、两件事：只和同名的比，换领证的日子不动婚礼
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const name = askedName(event, label);
   const called = name ?? dayName(event, label);
-  const mine = comingDates('').filter((x) => x.event === event && (event !== 'jiaqu' || x.name === called));
+  const today = nowClock().day;
+  const all = comingDates('').filter((x) => x.event === event && (event !== 'jiaqu' || x.name === called));
+  // 办过的不算「已经定了」，换日子也不动它（D-0042：办过的事一直留着）
+  const mine = all.filter((x) => x.date >= today && !answerOf(x));
+  const past = all.find((x) => x.date === date && !mine.includes(x));
   const at = mine.map((x) => x.date);
   const again = at.length && date > at[0] ? AGAIN[event] : undefined;
   const [say, setSay] = useState('');
-  useEffect(() => setSay(''), [event, date]);
-  const on = at.includes(date);
+  const [fin, setFin] = useState<Coming | null>(null);
+  useEffect(() => { setSay(''); setFin(null); }, [event, date]);
+  const it = mine.find((x) => x.date === date);
+  const on = !!it;
   const swap = () => { at.forEach((d) => dropPicked(event, d)); return addPicked(event, date, name); };
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
@@ -38,14 +44,16 @@ export function PickThis({ event, date, label }: { event: EventId; date: string;
     setTimeout(() => box.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })); // 按的那颗换掉了，键盘、读屏接着从新的那颗走
   };
   const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
+  if (fin) return <section ref={box} className="pick-this" aria-label="定下这一天"><Suspense fallback={null}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></Suspense></section>;
+  if (past) return <section ref={box} className="pick-this" aria-label="定下这一天"><p role="status">{tidyUser(`${past.name}，${daysTo(today, date) ? '这天' : '今天'}办过了。`)}<a href="#/wode?done=1">办过的事<span aria-hidden="true"> ›</span></a></p></section>;
   return (
-    <section ref={box} className="pick-this" aria-label="定下这一天">
-      {on ? <a className="pick-main" href="#/tixing">{hasNativeBridge() ? '到时提醒我' : '到时提醒我，或加到手机日历'}<span aria-hidden="true"> ›</span></a>
+    <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
+      {it ? <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
         : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn(again ? `再加这天，记成${again}` : '再加一天', () => addPicked(event, date, again ?? name), '加好了，「今日」页两天都会倒数。')}</>
           : <button type="button" className="pick-main" onClick={() => done(addPicked(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : `${mine.find((x) => x.date === date)!.name}已定这天，「今日」页会倒数。`) : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}
-        {on && <button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button>}</p>
-      {on && <Suspense fallback={null}><NextThing name={mine.find((x) => x.date === date)!.name} date={date} today={nowClock().day} /></Suspense>}
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}</p>
+      {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
+      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>已经办完了</button><a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a><button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );
 }
@@ -67,7 +75,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const l = lineOf(xs, today);
   const [open, setOpen] = useState(false);
   // 只有一件、还早、没有别的话要说的，点了直接去那天
-  const plain = l && !l.more && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7;
+  const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7;
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   return (
     <>

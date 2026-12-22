@@ -19,17 +19,18 @@ describe('R9：家有孕妇旁边能填预产期', () => {
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets[0]).toMatchObject({ pregnant: true, kids: [{ name: '宝宝', birth: soon.v }] });
   });
-  it('预产期早于今天：不记，说清去「孩子」里填生日', () => {
+  // D-0042 L05-1：预产期填成今天或以前的，就当孩子已经出生；早过一年的才算填错
+  it('预产期早过一年：不记，说清去「孩子」里填生日', () => {
     localStorage.clear();
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('checkbox', { name: /^家有孕妇/ }));
     fireEvent.change(screen.getByLabelText('预产期'), { target: { value: '2000-01-01' } });
-    expect(document.body.textContent).toMatch(/预产期要在明天到一年后之间/);
+    expect(document.body.textContent).toMatch(/这天看着不对.*更大的孩子，点下面「加一个孩子」填/);
     expect(screen.getByLabelText('预产期')).toBeTruthy();
   });
 });
 
-it('闰日填写预产期：明天开始，下一年二月底截止，原生选择器与表单校验一致', () => {
+it('闰日填写预产期：一年内出生的也收（D-0042 L05-1），下一年二月底截止，原生选择器与表单校验一致', () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
     vi.setSystemTime(new Date(2028, 1, 29, 12));
@@ -37,13 +38,13 @@ it('闰日填写预产期：明天开始，下一年二月底截止，原生选�
     render(<JiaCard />);
     fireEvent.click(screen.getByRole('checkbox', { name: /^家有孕妇/ }));
     const due = screen.getByLabelText('预产期') as HTMLInputElement;
-    expect([due.min, due.max]).toEqual(['2028-03-01', '2029-02-28']);
+    expect([due.min, due.max]).toEqual(['2027-02-28', '2029-02-28']);
     fireEvent.change(due, { target: { value: '2029-03-01' } });
     expect(due.validity.rangeOverflow).toBe(true);
     fireEvent.blur(due);
     expect(screen.getByLabelText('预产期')).toBe(due);
-    expect(document.body.textContent).toMatch(/预产期要在明天到一年后之间/);
+    expect(document.body.textContent).toMatch(/预产期最晚填到一年后/);
     fireEvent.change(due, { target: { value: '2029-02-28' } });
-    expect(document.body.textContent).not.toMatch(/预产期要在明天到一年后之间/);
+    expect(document.body.textContent).not.toMatch(/预产期最晚填到一年后/);
   } finally { vi.useRealTimers(); }
 });
