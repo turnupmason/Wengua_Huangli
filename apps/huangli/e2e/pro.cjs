@@ -129,7 +129,7 @@ async function freePro(page, ctx) {
   const nacai = card(page, '纳采');
   await nacai.locator('.pro-cands li').first().waitFor();
   await nacai.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
-  await nacai.locator('textarea').fill('师傅补充：女方家另择吉时（示例）');
+  await nacai.locator('textarea:not(.pro-reason)').fill('师傅补充：女方家另择吉时（示例）');
   // 安床：比较头两个候选，看同日对嫁娶的结论
   const anchuang = card(page, '安床');
   await anchuang.locator('.pro-cands li').first().waitFor();
@@ -153,10 +153,10 @@ async function freePro(page, ctx) {
   await jiaqu.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   await jiaqu.locator('label:has-text("时辰") input').fill('巳时（9–11 点）');
   // G-09：客户单理由预填建议，师傅可改可删
-  const why1 = jiaqu.locator('label:has-text("客户单理由 1") input');
+  const why1 = jiaqu.locator('label:has-text("客户单理由 1") textarea');
   assert(!/煞|利月|九星/.test(await why1.inputValue()), `客户单理由建议不带煞、大利月、九星：${await why1.inputValue()}`);
   await why1.fill('双方家长都方便（示例）');
-  await jiaqu.locator('label:has-text("客户单理由 2") input').fill('');
+  await jiaqu.locator('label:has-text("客户单理由 2") textarea').fill('');
   await field(page, '馆址').fill('某某路某号（虚构）');
   await page.screenshot({ path: `${out}/pro-mobile.png`, fullPage: false });
   await final(page);
@@ -207,7 +207,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.waitForSelector('.pro-versions li');
   // 换页检查：把纳采补充意见写长，逼出第二页，再看每页是否都有馆号与署名。
-  await nacai.locator('textarea').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
+  await nacai.locator('textarea:not(.pro-reason)').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
   await final(page);
   await page.locator('.pro-versions li').first().getByRole('button', { name: '师傅核对单' }).click();
   await page.waitForSelector('.print-sheet');
@@ -363,7 +363,7 @@ async function freePro(page, ctx) {
   const ownCard = await own.locator('.pro-custom li').textContent();
   assert(ownCard.includes('2027年6月15日') && ownCard.includes('师傅自定') && /上吉|次吉|平|凶/.test(ownCard), `自定日期（6 月，不在所看月份）照样显示判语：${ownCard.slice(0, 60)}…`);
   assert((await page.locator('.pro-problems').textContent()).includes('须写明意见'), '自定日期没写意见不能定稿');
-  await own.locator('textarea').fill('宅主另有安排，取此日（示例）');
+  await own.locator('textarea:not(.pro-reason)').fill('宅主另有安排，取此日（示例）');
   await final(page);
   await page.click('text=客户日课表');
   const ownSheet = await page.textContent('.print-sheet');

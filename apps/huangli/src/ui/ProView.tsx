@@ -2123,7 +2123,7 @@ function ItemPanel({ n, it, c, hourWho, follow: fo, bound, cap, retryPicked, loc
               <label key={k} className="pro-wide">
                 <span>{hint(`${home ? '单子上的理由' : '客户单理由'} ${k + 1}（可改可删）`)}</span>
                 {/* 第五轮 G-25：繁体界面预填的也是繁体 */}
-                <input value={choice.reasons ? rs[k] ?? '' : follow(rs[k] ?? '')} onChange={(e) => (setUndo(null), onChoice({ reasons: [0, 1].map((i) => (i === k ? e.target.value : follow(rs[i] ?? ''))) }))} />
+                <textarea className="pro-reason" rows={2} value={choice.reasons ? rs[k] ?? '' : follow(rs[k] ?? '')} onChange={(e) => (setUndo(null), onChoice({ reasons: [0, 1].map((i) => (i === k ? e.target.value.replace(/\n/g, '') : follow(rs[i] ?? ''))) }))} />{/* 审图 2026-12-21：单行框把长理由截成「…「入宅移」」看不全；改成会长高的多行框（理由是一句话，不收换行） */}
               </label>
             ))}
             {choice.reasons && <button type="button" className="pro-later" onClick={() => (setUndo(null), onChoice({ reasons: undefined }))}>用回建议的理由</button>}

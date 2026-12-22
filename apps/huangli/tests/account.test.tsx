@@ -141,7 +141,7 @@ describe('登录（开发预览的本机假账号）', () => {
     window.addEventListener('huangli:auth-changed', changed);
     sheet(null, ent('free'), 'join');
     expect(screen.getByRole('heading', { name: '开通会员' })).toBeTruthy();
-    expect(screen.getByText(/29\.99 美元 \/ 年/)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/29\.99 美元 \/ 年/); // 数字连单位包在不断行的块里，文字分在几个元素
     // 试用报告 L：权益列上推算工具；D-0023：试用只一句、不再有「新账号送 3 天」；D-11：只说会员随账号走；退款一行。
     expect(document.body.textContent).toContain('八字合婚、起名、解梦');
     expect(document.body.textContent).not.toMatch(/新账号|3 天/);

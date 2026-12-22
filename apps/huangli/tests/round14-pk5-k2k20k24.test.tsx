@@ -72,9 +72,9 @@ describe('页面', () => {
   it('K2 x9：安葬 2027-01（填过世的人 1938-03-15）写出寅日，不写「如春节、鬼月」，句首没有「。」，往后的好日子跳过冲过世的人的 1/17', async () => {
     const r = await open('anzang', '2027-01', X9, { 'huangli.wang': '"1938-03-15"' });
     const t = await note(r, /碰上俗忌/);
-    expect(t).toMatch(/这个月能办的日子都碰上俗忌：1月11日、1月23日逢寅日（老口诀说这天不宜祭拜）。想避开的，往后最近的好日子是/);
+    expect(t).toMatch(/这个月能办的日子都碰上俗忌：1月11日、1月23日逢寅日（老口诀说这天不宜祭拜）。想避开的，往后最近的好日子：/);
     expect(t).not.toContain('如春节');
-    expect(t).not.toMatch(/。这个月/);
+    expect(t).not.toMatch(/^。|。。/); // 审图 2026-12-21：句号改加在换行前（前一句「有 1 天可以考虑」原来没有句号）
     expect(t).not.toMatch(/好日子是\s*1月17日/);
     r.unmount();
   }, 60_000);
@@ -100,7 +100,7 @@ describe('页面', () => {
       const r = await open('jiaqu', m, null, {}, { bride: '卯', groom: '巳' });
       const t = await note(r, /碰上俗忌/);
       expect(t).toMatch(re);
-      expect(t).not.toMatch(/春节|鬼月|。这个月/);
+      expect(t).not.toMatch(/春节|鬼月|^。|。。/); // 审图 2026-12-21：「…1 天。」句号在上一行末，下一行不以「。」起头
       r.unmount();
     }
   }, 120_000);
@@ -111,7 +111,7 @@ describe('页面', () => {
     const t = await note(r, /本月宜/);
     // 只按一方时 2/26 次吉，这天确实是闽台通书的披麻日（sujiDay）；说法照实写，不举本月没有的春节鬼月
     if (t.includes('俗忌')) expect(t).toMatch(/2月26日逢披麻日/);
-    expect(t).not.toMatch(/春节|鬼月|。这个月/);
+    expect(t).not.toMatch(/春节|鬼月|^。|。。/); // 审图 2026-12-21：「…1 天。」句号在上一行末，下一行不以「。」起头
     r.unmount();
   }, 60_000);
 

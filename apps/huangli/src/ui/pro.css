@@ -429,7 +429,10 @@ div.pro-warn p { margin: 0; }
 /* 走查 2026-12-20：资料表单里男方、女方的「生肖、生年」原来跟着前一格接着排，男方落在三四列、女方换到一二列，对不齐；
    电脑上各占一组两格、从第一列起排，「打印双方生肖」另起一行 */
 @media (min-width: 681px) {
-  .app .pro-page .pro-form > .pro-pair { display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: end; }
+  .app .pro-page .pro-form > .pro-pair { display: grid; grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; align-items: start; align-self: stretch; align-content: space-between; } /* 审图 2026-12-21：两人并排时，后一位的出生地不重复说明，下拉框比前一位高一截；两组等高、出生地贴底，下拉框对齐 */
+  /* 审图 2026-12-21：两人的生日、出生地原来共用一张网格，说明长短不一，左右两组上下错开、出生地标签贴着日期框，下拉框只有一格宽、「不用换算」被箭头截掉；
+     改成每人自成一组从上往下排，出生地（和立春提醒）占整组宽 */
+  .app .pro-page .pro-form > .pro-pair > :nth-child(n+3) { grid-column: 1 / -1; }
   .app .pro-page .pro-form > .pro-pair:first-of-type { grid-column: 1 / span 2; }
   .app .pro-page .pro-form > .pro-pair + .pro-pair + .pro-check { grid-column: 1 / -1; }
 }
@@ -501,3 +504,5 @@ div.pro-warn p { margin: 0; }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
 .app .pro-page .pro-form .pro-check:has(> small) { flex-wrap: wrap; row-gap: 0; }
 .app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 30px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 30px＝勾选框 22 + 间距 8，和标签字对齐 */
+/* 审图 2026-12-21：客户单理由跟着字数长高（不支持 field-sizing 的浏览器两行起） */
+.app .pro-page textarea.pro-reason { field-sizing: content; min-height: 3.4em; resize: vertical; }

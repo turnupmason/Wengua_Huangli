@@ -329,7 +329,7 @@ export function DayDetail({ topSaid, shangma, date, event, previewTier, couple, 
                 ))}
                 {why.rest.length > 0 ? (
                   <details className="alm-why-all">
-                    <summary><Shut t={`展开全部（另 ${why.rest.length} 条）`} /></summary>
+                    <summary><Shut t={`另外 ${why.rest.length} 条`} />{/* 审图 2026-12-21：开着、合着都说得通（原「展开全部」点开后整句换成「收起」） */}</summary>
                     {why.restGroups.length > 1 ? why.restGroups.map((g) => <div key={g.head}><p className="alm-why-head">{head(g.head)}</p>{g.items.map(line)}</div>) : why.rest.map(line)}
                     {tail && <p className="alm-why-note">{tidy(tail)}</p>}
                     {why.rest.length > 3 && <FoldEnd />}
@@ -484,10 +484,10 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list }: { d: AlmanacDuizhao; ev: 
             <span className={`alm-tag ${yxjNo ? 'is-ji' : 'is-yi'}`}>{tidy(yxjNo ? `说不宜${lbl}` : `说可以${lbl}`)}</span>
           </p>
           {/* 第五轮 J-01（k18、m4）：判定一览里是按名单逐条怎么判，不是原句；F-53：理由直接写在这一栏 */}
-          <p className="alm-src">{tidy((why ? `${why}。` : '') + (sb === '《玉匣记》' ? '按名单逐条怎么说，在上面「每部书怎么说」里。' : why?.includes('《玉匣记》') ? `《玉匣记》没有专讲这件事的篇章，这句出自它的建除口诀。` /* 2026-12-17：结拜等按《玉匣记》建除口诀判，不再说「看《鳌头》名单」两头打架 */ : `《玉匣记》没有这件事的专篇，这一票用${sb}${sb === '《永吉通书》' ? '专讲这件事的忌日（书里只列忌、不列宜）' : '的专门吉日名单'}。`))}</p>
+          <p className="alm-src">{tidy((why ? `${why}。` : '') + (sb === '《玉匣记》' ? '' /* 审图 2026-12-21：原「按名单逐条怎么说，在上面「每部书怎么说」里」——这里就在「每部书怎么说」里，自己指自己；名单原文就在下面 */ : why?.includes('《玉匣记》') ? `《玉匣记》没有专讲这件事的篇章，这句出自它的建除口诀。` /* 2026-12-17：结拜等按《玉匣记》建除口诀判，不再说「看《鳌头》名单」两头打架 */ : `《玉匣记》没有这件事的专篇，这一票用${sb}${sb === '《永吉通书》' ? '专讲这件事的忌日（书里只列忌、不列宜）' : '的专门吉日名单'}。`))}</p>
           {list && (
             <details className="alm-src alm-listquote">
-              <summary><span>{tidy(((t) => { const i = t.lastIndexOf('（'); return i >= 0 && t.slice(i).includes('点开看') ? <>{t.slice(0, i)}<Shut t={t.slice(i)} /></> /* 第九轮 U2：左括号不挂行尾 */ : t; })(listSummary(sb, list.section, lbl)))}</span></summary>{/* 包一层：summary 是 flex，几段文字会各成一列竖排（走查 2026-12-20） */}
+              <summary><span>{tidy(((t) => { const i = t.lastIndexOf('（'); return i >= 0 && t.slice(i).includes('点开看') ? <>{t.slice(0, i)}<Shut hint t={t.slice(i)} /></> /* 第九轮 U2：左括号不挂行尾 */ : t; })(listSummary(sb, list.section, lbl)))}</span></summary>{/* 包一层：summary 是 flex，几段文字会各成一列竖排（走查 2026-12-20） */}
               <p>{tidy(list.quote)}</p>
             </details>
           )}

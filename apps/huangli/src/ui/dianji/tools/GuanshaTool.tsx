@@ -130,7 +130,7 @@ export default function GuanshaTool() {
             />
             {hits.length > 0 && (
               <section>
-                <h3 className="dj-h">这几个关是什么意思</h3>
+                <h3 className="dj-h">{hits.length > 1 ? '这几个关' : '这个关'}是什么意思</h3>
                 <TagTable caption="犯到的关和意思" rows={hits.map((r) => ({
                   tone: 'ping' as const,
                   tag: short((r.a?.hit ? r.a : r.q)!.label),

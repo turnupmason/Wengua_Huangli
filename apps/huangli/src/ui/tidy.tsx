@@ -26,20 +26,44 @@ export function sqMarks(text: string): Map<number, 'r' | 'l' | 'x'> | null {
   return m;
 }
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
-export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null): ReactNode {
-  if (!m) return s;
+export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字
+  if (!m && (nw || (!BRK.test(s) && !NUM.test(s)))) return s;
   const out: ReactNode[] = [];
   let last = 0;
+  const text = (t: string, k: number) => { if (t) out.push(...(nw ? [t] : numNw(t, k))); };
   for (let k = 0; k < s.length; k++) {
-    const side = m.get(at + k);
-    if (!side) continue;
-    if (k > last) out.push(s.slice(last, k));
-    out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : `pq-${side}`}>{s[k]}</span>);
+    const side = m?.get(at + k);
+    const brk = !nw && BRK_AT.test(s[k]) && k + 1 < s.length && !NO_BRK_BEFORE.test(s[k + 1]);
+    if (!side && !brk) continue;
+    text(s.slice(last, side ? k : k + 1), last);
+    if (side) out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : `pq-${side}`}>{s[k]}</span>);
+    if (brk) out.push(<wbr key={'w' + k} />);
     last = k + 1;
   }
-  if (!out.length) return s;
-  if (last < s.length) out.push(s.slice(last));
-  return <>{out}</>;
+  text(s.slice(last), last);
+  return out.length === 1 && typeof out[0] === 'string' ? out[0] : <>{out}</>;
+}
+// 审图 2026-12-21：WebKit 在 word-break: keep-all 下不在中文标点后折行，整句没有断点，overflow-wrap: anywhere 就在任意处硬拆，
+// 出「河冲着来｜，也不宜」这种行首标点、「月｜表」这种拆词。标点后面插 <wbr> 给它一个断点（Chrome 本来就在这里断，结果和 Chrome 一样）；不断行的块里 <wbr> 不起作用，复制、读屏的文字不变。
+const BRK_AT = /[，、。；：！？）」』》]/u;
+const BRK = /[，、。；：！？）」』》](?![，、。；：！？）」』》…—\s])./u;
+const NO_BRK_BEFORE = /[，、。；：！？）」』》…—\s]/u;
+// 同一次：数字和后面隔一个空格的量词不拆（「4｜项平常」「13–15｜点」「1｜个吉时」）
+const NUM = /\d(?:[\d.:]*)(?:–\d[\d.:]*)? \p{Script=Han}/u;
+const NUM_G = /\d(?:[\d.:]*)(?:–\d[\d.:]*)? \p{Script=Han}/gu;
+function numNw(t: string, at: number): ReactNode[] {
+  if (t.length < 17 || !NUM.test(t)) return [t]; // 短标签（「第 1 版」「共 0 部」）一行放得下，不拆成几段
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const mm of t.matchAll(NUM_G)) {
+    let i = mm.index!;
+    while (i > 0 && /[\d.:–]/.test(t[i - 1])) i--; // 前面还连着的数字也算进来
+    if (i > last) out.push(t.slice(last, i));
+    out.push(<span key={'n' + (at + i)} className="alm-nw">{t.slice(i, mm.index! + mm[0].length)}</span>);
+    last = mm.index! + mm[0].length;
+  }
+  if (last < t.length) out.push(t.slice(last));
+  return out;
 }
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
 export const squeeze = (s: string): ReactNode => sqPiece(s, 0, sqMarks(s));
@@ -105,7 +129,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
-  while (i > 0 && n < 3) { const t = toks[--i]; if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
+  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
   for (;;) {
     while (i > 0 && /^[0-9A-Za-z]$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
@@ -137,12 +161,12 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
     pos += buf.length;
     buf = '';
     const w = lead + t + trail;
-    out.push(<span key={k} className="alm-nw">{sqPiece(w, pos, sm)}</span>);
+    out.push(<span key={k} className="alm-nw">{sqPiece(w, pos, sm, true)}</span>);
     pos += w.length;
   }
   if (buf) out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>);
   pos += buf.length;
-  out.push(<span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm)}</span>);
+  out.push(<span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm, true)}</span>);
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{out}</span>;
 }

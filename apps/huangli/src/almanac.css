@@ -18,7 +18,7 @@ body.paper.night .alm-page, .ww.dark .alm-page, .alm.is-dark .alm-page {
 .alm-page > .alm-pagehead { grid-area: head; }
 .alm-page > .alm-pick { grid-area: pick; }
 .alm-page > .alm-calwrap { grid-area: cal; display: grid; gap: 14px; align-content: start; }
-.alm-page > .alm-side { grid-area: side; display: grid; gap: 14px; align-content: start; }
+.alm-page > .alm-side { grid-area: side; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; } /* 审图 2026-12-21：单列网格按内容最宽处撑开，超大字号 320 宽时日卡比屏幕宽、右边出界 */
 .alm-page > .alm-foot { grid-area: foot; }
 @media (min-width: 1000px) {
   .alm-page { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: 'head head' 'pick pick' 'cal side' 'foot foot'; column-gap: 28px; row-gap: 18px; }
@@ -248,9 +248,10 @@ body.paper.night .alm-cell.lv-top::before, .ww.dark .alm-cell.lv-top::before, .a
 .alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.7; color: var(--mo-2); }
 .alm-rank-behind { font-size: var(--fs-md); color: var(--mo-2); }
 .alm-rank-behind summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-size: var(--fs-sm); font-weight: 600; }
-.alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 2px 8px; }
-.alm-rank-behind ul > li { grid-column: 1 / -1; grid-template-columns: subgrid; } /* 几行共用一条分栏线，右栏起点对齐（走查 2026-12-20） */
-.alm-rank-behind li { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 8px; line-height: 1.6; } /* 几个日子并列时日期栏最多占一半不到，在「、」后折行，右栏理由不被挤成 0 宽 */
+.alm-rank-behind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* 审图 2026-12-21：原来日期｜理由两栏，大字、窄屏下理由栏被挤成一行两三个字、书名被右边截掉，iPad、电脑上几行的理由也对不齐；改成日期一行、理由在下面占满整行 */
+.alm-rank-behind li { display: block; line-height: 1.6; }
+.alm-rank-behind li > b:first-child { display: block; }
 .alm-rank-behind b { font-weight: 600; color: var(--mo); }
 .alm-rank-rule { font-size: var(--fs-sm); color: var(--mo-3); }
 .alm-rank-rule summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
