@@ -118,16 +118,16 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '详情≠真值', screen: true, say: '点进某一天，卡片上的等级、框里的等级和判定不同', group: 'P/Q', samples: [], run: async ({ days, full }) => {
+  { id: '详情≠真值', screen: true, say: '点进某一天，卡片上的等级、框里的等级和判定不同，或根本没说这件事行不行', group: 'P/Q', samples: [], run: async ({ days, full }) => {
     const out: Hit[] = [];
-    for (const { d, ev, jia, member } of dayScenes(days, full)) {
+    for (const { d, ev, jia, member } of [...dayScenes(days, full), ...(full ? [] : [{ d: '2026-12-24', ev: 'manyue' as EventId, jia: '一家人' as Who, member: false }])]) {
       const p = await dayPage(d, ev, jia, member);
       const t = truth(d, ev, jia);
       for (const l of p.lines) {
         const m = new RegExp(`(?:对「.*」来说：|这一天对「.*」：|^(?:已选|当前) ${cn(d)}（周.）：)${T_RE}`).exec(l);
         if (m && m[1] !== t.tier) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', cut(l)], b: ['判定', t.tier] });
       }
-      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l))) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
+      if (!p.lines.some((l) => new RegExp(`${T_RE}|照常`).test(l) && /来说|这一天对|照常|已选/.test(l)) && !/满月前的日子不推荐|满月前/.test(p.txt)) out.push({ at: at(d, nameOf(ev), jia), a: [member ? '会员那天' : '免费那天', '没有给等级或怎么办'], b: ['判定', t.tier] });
     }
     return out;
   } },
@@ -561,7 +561,7 @@ export const CROSS: Cross[] = [
     const out: Hit[] = [];
     for (const { d, ev } of [{ d: '2027-06-16', ev: 'jiaqu' as EventId }, ...(full ? dayScenes(days, true).filter((x) => x.jia === '没填' && x.member) : [])]) {
       const m = await dayPage(d, ev, '没填', true), f = await dayPage(d, ev, '没填', false);
-      const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^\d+月|「/.test(l.slice(0, 6)) && !/^\D{0,4}\d+–\d+ 点/.test(l) /* 说某个时辰的不算 */);
+      const why = m.lines.find((l) => /所以差一(些|点)/.test(l) && !/^(\d+月|农历)|「/.test(l.slice(0, 6)) && !/^\D{0,4}\d+–\d+ 点/.test(l) /* 说某个时辰的不算 */);
       const key = why && /([^，。；：]{4,40})，?所以差一/.exec(why)?.[1];
       if (key && !f.txt.includes(key.slice(0, 8)) && !f.lines.some((l) => l.startsWith(`${cn(d)}：`) && /说忌的是/.test(l))) out.push({ at: at(d, nameOf(ev)), a: ['会员', cut(why!)], b: ['免费', cut(line(f, /来说：/) ?? '没提')] });
     }
