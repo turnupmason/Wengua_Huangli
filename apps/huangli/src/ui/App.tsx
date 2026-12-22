@@ -98,10 +98,12 @@ const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.d
 const RemindView = lazyRetry(() => import('./RemindView').then((m) => m.RemindView), '提醒');
 const MineView = lazyRetry(() => import('./MineView').then((m) => m.MineView), '我的');
 const KeepView = lazyRetry(() => import('./KeepPanel').then((m) => m.KeepView), '存一份资料');
+const ShunView = lazyRetry(() => import('./ShunView').then((m) => m.ShunView), '顺不顺');
+const WeekView = lazyRetry(() => import('./WeekView').then((m) => m.WeekView), '这一周');
 const GuonianView = lazyRetry(() => import('./GuonianView').then((m) => m.GuonianView), '过年安排');
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -123,6 +125,8 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
   if (path === '/tixing') return { page: 'tixing' };
   if (path === '/cunfen') return { page: 'cunfen' };
   if (path === '/guonian') return { page: 'guonian' };
+  if (path === '/shun') return { page: 'shun' };
+  if (path === '/zhou') return { page: 'zhou' };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
   if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
@@ -440,7 +444,7 @@ export function App() {
   }, []);
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排' }[tab]} - 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', shun: '顺不顺', zhou: '这一周' }[tab]} - 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -487,6 +491,8 @@ export function App() {
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
         {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} /></Suspense>}
+        {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}
+        {route.page === 'zhou' && <Suspense fallback={<Opening name="这一周" />}><WeekView /></Suspense>}
         {route.page === 'guonian' && <Suspense fallback={<Opening name="过年安排" />}><GuonianView /></Suspense>}
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (

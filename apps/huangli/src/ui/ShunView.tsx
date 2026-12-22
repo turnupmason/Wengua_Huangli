@@ -1,0 +1,77 @@
+/** 「顺不顺」（#/shun，D-0043）：最近五周一张图、自己的规律、去年今天、一年一张图。只存本机，按需加载。 */
+import { useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { shunSays, SHUN_WORD, yearsAgo, type Shuns } from '../domain/shun';
+import { leadBirth, useJia, yearGz } from '../services/jia';
+import { putShun, useShuns } from '../services/shun';
+import { ShunButtons, ShunNote } from './ShunCard';
+import { tidy, tidyUser } from './tidy';
+import './next.css';
+import './shun.css';
+
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const WEEK = '一二三四五六日';
+const wd = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
+
+export function ShunView() {
+  const today = nowClock().day;
+  const all = useShuns();
+  const [jia] = useJia();
+  const birth = leadBirth(jia);
+  const [at, setAt] = useState(today);
+  const [err, setErr] = useState('');
+  const from = plus(today, -28 - wd(today));
+  const days = Array.from({ length: 35 }, (_, i) => plus(from, i));
+  const says = shunSays(all, birth ? yearGz(birth)?.[1] ?? '' : '');
+  const old = yearsAgo(all, today);
+  const notes = Object.entries(all).filter(([, x]) => x.n).reverse();
+  const can = at <= today && at >= plus(today, -7);
+  const name = at === today ? '今天' : md(at);
+  return (
+    <div className="home-days shun-page">
+      <h1>过得顺不顺</h1>
+      <p>{tidy('每天点一下，看看黄历说的和你过的对不对得上。漏了没关系，前 7 天的可以补。')}</p>
+      {old && <section className="home-days is-card"><h2>{old.n === 1 ? '去年' : `${old.n} 年前`}今天</h2><p>{tidyUser(old.note)}</p></section>}
+      <section className="home-days is-card">
+        <h2>最近五周</h2>
+        <div className="shun-cal" role="group" aria-label="最近五周，点一天看或补记">
+          {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
+          {days.map((d) => {
+            const x = all[d];
+            return <button key={d} type="button" disabled={d > today} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b><small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
+          })}
+        </div>
+        <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>
+        {err && <p role="alert">{tidy(err)}</p>}
+        {all[at] && <ShunNote key={at} day={at} />}
+        {all[at] && <div className="home-acts"><button type="button" onClick={() => putShun(at, null)}>去掉这天</button></div>}
+      </section>
+      <section className="home-days is-card">
+        <h2>你的规律</h2>
+        {says.length ? says.map((s) => <p key={s}>{tidy(s)}</p>) : <p>{tidy('还没记过。先从今天开始。')}</p>}
+      </section>
+      {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
+      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2><ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
+      <p><small>{tidy('只存在这台设备上，不发给服务器。换手机先')}<a href="#/cunfen">存一份</a>。</small></p>
+    </div>
+  );
+}
+
+/** 往前 12 个月，一月一行。 */
+function Year({ all, today }: { all: Shuns; today: string }) {
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 12 + i, 1)); return d.toISOString().slice(0, 7); });
+  const n = (v: number, m = '') => Object.entries(all).filter(([d, x]) => d >= months[0] && d.startsWith(m) && x.v === v).length;
+  return (
+    <section className="home-days is-card">
+      <h2>这一年</h2>
+      <p className="shun-key">{([1, 0, -1] as const).map((v) => <span key={v}><i data-v={v} aria-hidden="true" />{`${SHUN_WORD[v]} ${n(v)} 天`}</span>)}</p>
+      <div className="shun-year">{months.map((m) => (
+        <div key={m} role="img" aria-label={`${Number(m.slice(5))}月：${([1, 0, -1] as const).map((v) => `${SHUN_WORD[v]} ${n(v, m)} 天`).join('，')}`}>
+          <span>{Number(m.slice(5))}月</span>
+          {Array.from({ length: new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0)).getUTCDate() }, (_, i) => <i key={i} data-v={all[`${m}-${String(i + 1).padStart(2, '0')}`]?.v} />)}
+        </div>
+      ))}</div>
+    </section>
+  );
+}

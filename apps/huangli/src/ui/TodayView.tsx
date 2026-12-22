@@ -46,6 +46,8 @@ const cnDay = (date: string, noYear = false) => {
 };
 const ASK_DAY = 'huangli.askday.v1';
 const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今天对你');
+const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
+const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
 const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 
 /** 今天、明天、昨天（第四轮 H-23）。 */
@@ -587,7 +589,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component;
+  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component;
   const line = useLine(today);
   // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
   const asking = line.some((x) => x.ask);
@@ -668,7 +670,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
-        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{date === today && !leadBirth(jia) && Fm && <Fm date={date} member={member} />}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{date === today && Fa && <Fa member={member} onDay={goTop} />}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief taishen={taishenTop} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={() => openJia()} underDate={leafNow?.date === date && <><ShenLine date={date} lunarLabel={leafNow.lunarLabel} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} /></>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{date === today && !leadBirth(jia) && Fm && <Fm date={date} member={member} />}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} onDay={goTop} onPick={onPick} />}{date === today && Fa && <Fa member={member} onDay={goTop} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && <a className="week-go" href="#/zhou">{new Date(`${today}T00:00:00Z`).getUTCDay() === 0 ? '下周怎么安排' : '这一周怎么安排'}<span className="go" aria-hidden="true"> ›</span></a>}{/* 第十轮 p28-10：大凶是什么意思；放宜忌下面，家里人多、常看五件时不把「宜」挤出首屏。几件都不宜的日子格子里不写「大凶」，不说 */}{leafNow?.date === date && often.some((id) => leafNow.tiers?.[id] === '大凶') && often.some((id) => leafNow.tiers?.[id] && !/凶/.test(leafNow.tiers[id]!)) && <p className="leaf-extra">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {!!leadBirth(jia) && (Fm ? <Fm date={date} member={member} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}

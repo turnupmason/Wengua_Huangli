@@ -248,12 +248,17 @@ export function forMeLine(f: ForMe, day = '今天'): string {
 }
 
 export interface Pick { name: string; date: string }
+/** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适。理发先列《宿曜经》不反对的；一天都没有才列黄历说吉的。 */
+export const openDays = (days: ForMe[], k: Kind) => days.filter((x) => x.items.find((i) => i.kind === k)!.open).map((x) => x.date);
+export function hairDays(days: ForMe[]): string[] {
+  const cut = days.filter((x) => good(x.tiers, 'titou'));
+  const own = cut.filter((x) => !'衰危坏命胎'.includes(x.pos));
+  return (own.length ? own : cut).map((x) => x.date);
+}
 /** 往后几天里，约人、买东西、出门、理发各找最近合适的一天，和那天四件的词一致（理发看黄历，《宿曜经》不宜剃头的那几位排后）。没有就不说。 */
 export function weekPicks(days: ForMe[]): Pick[] {
-  const near = (name: string, k: Kind) => { const f = days.find((x) => x.items.find((i) => i.kind === k)!.open); return f ? [{ name, date: f.date }] : []; };
-  const cut = days.filter((x) => good(x.tiers, 'titou'));
-  const hair = cut.find((x) => !'衰危坏命胎'.includes(x.pos)) ?? cut[0];
-  return [...near('约人', 'ren'), ...near('买东西', 'qian'), ...near('出门', 'men'), ...(hair ? [{ name: '理发', date: hair.date }] : [])];
+  const near = (name: string, k: Kind) => openDays(days, k).slice(0, 1).map((date) => ({ name, date }));
+  return [...near('约人', 'ren'), ...near('买东西', 'qian'), ...near('出门', 'men'), ...hairDays(days).slice(0, 1).map((date) => ({ name: '理发', date }))];
 }
 /** 「周五」「下周二」；明天写「明天」。一周从星期一起。 */
 export function weekday(date: string, today: string): string {

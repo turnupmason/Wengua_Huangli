@@ -12,6 +12,8 @@ import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MA
 import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
 import { comingDates, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remind';
+import { cleanShuns } from '../domain/shun';
+import { isTa } from './ta';
 
 /**
  * mine：用户资料，带走。其余四类不带，理由：near 只是记着上次选了什么；device 是这台设备自己的设置、问过没有；
@@ -22,7 +24,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
-  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine',
+  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine',
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
@@ -292,6 +294,8 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.hunGz': ['合婚的两人出生年', (v) => own(v) && small(v) && Object.values(v).every((x) => typeof x === 'string' && x.length <= 2)],
   'huangli.after.v1': ['办完记下的', bag],
   'huangli.prep.v1': ['要准备的事打的勾', bag],
+  'huangli.shun.v1': ['每天顺不顺', (v) => own(v) && Object.keys(v).length > 0 && Object.keys(cleanShuns(v)).length === Object.keys(v).length],
+  'huangli.ta.v1': ['「今天和 TA」记的人', (v) => isTa(v)],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
   'huangli.place': ['按哪一处挑', (v) => (own(v) && Object.values(v).every((x) => typeof x === 'string' || typeof x === 'number') && small(v)) || (typeof v === 'string' && v.length <= 20) || typeof v === 'number'],
@@ -354,7 +358,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
   if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台已经放满'}）`);
   for (const [k, v] of f.more) {
     const mine = readMore(k);
-    const both = k.endsWith('.v1') && own(mine) ? { ...(v as Row), ...mine } : undefined; // 一条一条记的，添没有的
+    const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : undefined; // 一条一条记的，添没有的
     if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
     try { localStorage.setItem(k, JSON.stringify(both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }

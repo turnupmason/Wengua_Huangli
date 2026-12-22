@@ -1,0 +1,57 @@
+/** 「今天顺不顺」（D-0043 第三节）：两下记完，漏了不催。下午五点以前问昨天，以后问今天。 */
+import { useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { askDay, ENOUGH, NOTE_MAX, SHUN_WORD, type Shun } from '../domain/shun';
+import { hasNativeBridge } from '../services/platform';
+import { dayFacts, putShun, readShuns, useShuns } from '../services/shun';
+import { tidy, tidyUser } from './tidy';
+import './shun.css';
+
+const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
+/** 记一天：先存下点的那个，再补那天黄历怎么说，断网也不丢。 */
+export async function markDay(day: string, v: Shun['v']): Promise<boolean> {
+  if (!putShun(day, { ...readShuns()[day], v })) return false;
+  const f = await dayFacts(day);
+  const now = readShuns()[day];
+  return now ? putShun(day, { ...now, ...f }) : true; // 等的时候又去掉了，不写回来
+}
+export function ShunButtons({ day, name, onErr }: { day: string; name: string; onErr: (s: string) => void }) {
+  const x = useShuns()[day];
+  return (
+    <div className="shun-btns" role="group" aria-label={`${name}过得怎么样`}>
+      {([1, 0, -1] as const).map((v) => <button key={v} type="button" data-v={v} aria-pressed={x?.v === v} onClick={() => void markDay(day, v).then((ok) => onErr(ok ? '' : NO_SAVE))}>{SHUN_WORD[v]}</button>)}
+    </div>
+  );
+}
+export function ShunNote({ day }: { day: string }) {
+  const x = useShuns()[day];
+  const [n, setN] = useState(x?.n ?? '');
+  const [said, setSaid] = useState('');
+  if (!x) return null;
+  const same = n.trim() === (x.n ?? '');
+  return (
+    <form className="shun-note" onSubmit={(e) => { e.preventDefault(); const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? '记下了' : NO_SAVE); }}>
+      <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看（选填）" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} />
+      {!same && <button type="submit">记下</button>}
+      {said && <small role="status">{said}</small>}
+    </form>
+  );
+}
+
+export function ShunCard() {
+  const { day: today, h } = nowClock();
+  const [day] = useState(() => askDay(today, h)); // 点的时候跨过五点，不换到另一天
+  const all = useShuns();
+  const [err, setErr] = useState('');
+  const x = all[day], n = Object.keys(all).length;
+  const name = day === today ? '今天' : '昨天';
+  return (
+    <section className="shun-card" aria-label={`${name}过得顺不顺`}>
+      <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>
+      {err && <p role="alert">{tidy(err)}</p>}
+      {x && <ShunNote key={day} day={day} />}
+      {(x || n > 0) && <a href="#/shun">{tidyUser(n >= ENOUGH ? `记了 ${n} 天，看你的规律` : `记了 ${n} 天，满 ${ENOUGH} 天看黄历说的准不准`)}<span aria-hidden="true"> ›</span></a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
+    </section>
+  );
+}
