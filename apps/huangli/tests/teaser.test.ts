@@ -37,7 +37,7 @@ describe('选日子免费预告', () => {
     const ok = answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=banjia&from=2026-12-07'), NOW);
     expect(ok.status).toBe(200);
     expect(JSON.stringify(ok.body).match(/2026-12-\d\d/g)?.length ?? 0).toBeLessThanOrEqual(1);
-    expect(Object.keys((ok.body as { best?: object }).best ?? {}).sort()).toEqual(['books', 'date', 'tier', 'ties']); // D-0038 第 2 条：最好那一天带每部书怎么说（原只给日期与等级）；别的日期照旧拿不到，见上一行
+    expect(Object.keys((ok.body as { best?: object }).best ?? {}).sort()).toEqual(['books', 'date', 'hour', 'tier', 'ties']); // hour：D-0042（L06-3）免费预告也写挑几点；D-0038 第 2 条：最好那一天带每部书怎么说（原只给日期与等级）；别的日期照旧拿不到，见上一行
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu'), NOW).status).toBe(400);
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2026-12&e=jiaqu&b=子&g=寅'), NOW).status).toBe(200);
     expect(answerFree('/api/almanac/teaser', new URLSearchParams('m=2100-01&e=banjia'), NOW).status).toBe(400);

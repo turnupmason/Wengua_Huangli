@@ -102,6 +102,8 @@ export function endedHours(date: string, hours: { zhi: string }[]): Set<string> 
   const now = nowClock();
   return new Set(date === now.day ? hours.map((h) => h.zhi).filter((z) => ((i) => i > 0 && 2 * i + 1 <= now.h)('子丑寅卯辰巳午未申酉戌亥'.indexOf(z))) : []);
 }
+/** 开席、考试、看病不挑钟点：钟点别人定。 */
+export const NO_HOUR = new Set<EventId>(['yanke', 'manyue', 'bairi', 'kaoshi', 'qiuyi']);
 type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
 /**
  * 这天最能用的一个钟点（第十轮复测 p16-N2、p12-N2、p06-N1）：有好时辰给好时辰；没有的给白天不凶的那个，再没有给早晚能用的，都没有就直说。
@@ -120,6 +122,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
   if (x) return { t: '', say: `白天的吉时都和新人${x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
   if (u.after[0]) return { t: '', say: `${none}，${afterLabel(u.after[0])}可以用` };
+  if (ev === 'titou') return { t: '', say: '按店里开门的时间去就行' }; // 只剩店没开门的钟点，不说（L03-6）
   const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];
   return { t: '', say: out ? `${none}，${hourLabel(out)}可以用` : `${none}，按方便的钟点办` };
 }

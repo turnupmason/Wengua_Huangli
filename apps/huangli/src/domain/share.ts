@@ -677,7 +677,7 @@ export function shareText(opts: DayShareOpts): string {
   const fx = fixedDay(judged.cautions);
   // D-0037 Q7 B：考试、面试不是好日子的，第一行先说照常去考，等级放括号里
   const kao = !fx && !!fixedOf(opts.ev, judged);
-  lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `${goAnyway(opts.ev)}（还能挑日子的：这天${tierOf(judged)}）` : tierWord(tierOf(judged), opts.ev) !== tierOf(judged) ? '不宜，改天就行' /* r02-5 */ : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
+  lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `${goAnyway(opts.ev, tierOf(judged))}${opts.ev === 'qiuyi' ? '' /* r10-4 */ : `（还能挑日子的：这天${tierOf(judged)}）`}` : tierWord(tierOf(judged), opts.ev) !== tierOf(judged) ? '不宜，改天就行' /* r02-5 */ : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
   if (opts.out && !fx) lines.push(`${opts.out}。`); // 第十一轮：坏日子发出去也带最近的好日子
   // 第九轮（z2-B1）：「图上加一行字」只印在分享图上，复制文字不带
   if (coupleLine) lines.push(coupleLine);
