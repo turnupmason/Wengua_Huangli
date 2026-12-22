@@ -34,8 +34,18 @@ const LABEL =
 
 /** 括号里光一个数，是原书页码（或段号）的书：从几号起算。别的书里这样写的是年份、神位数、洛书数、岁数，不动。 */
 const PAGE_FROM: Record<string, number> = { B007: 100, B011: 200, B012: 200, B013: 1, B014: 100, B020: 10, B050: 100, B051: 200, B078: 100, B079: 20, B086: 100, B091: 1 };
+/** 括号里带话的书页码（「（六丁玉女骑龙虎，862）」「（910–937，只记用途）」）：这两部书里三位数、段号都不是年份。 */
+const PAGE_IN: Record<string, string> = { B013: String.raw`\d{3}`, B045: String.raw`\d{3,4}` };
 const dropPageNo = (l: string, book: string) => {
   const from = PAGE_FROM[book];
+  const n = PAGE_IN[book];
+  if (n && l.includes('（')) {
+    const p = String.raw`(?:歌诀\s*)?${n}(?:[–\-]${n})?(?:、${n}(?:[–\-]${n})?)*`;
+    l = l
+      .replace(new RegExp(String.raw`[，；]\s*${p}(?=[）；])`, 'g'), '')
+      .replace(new RegExp(String.raw`（${p}[，；]\s*`, 'g'), '（')
+      .replace(new RegExp(String.raw`（${p}）`, 'g'), '');
+  }
   if (!from) return l;
   return l.replace(/[（(](\d{2,3})(?:\s*[–\-、，／/]\s*\d{2,3})*[）)]/g, (m, n: string) => (Number(n) >= from ? '' : m));
 };
@@ -51,6 +61,11 @@ export function dropTocPages(lines: string[]) {
   }
 }
 
+/** 讲这一册实物的：图书馆条码、数字化编号、版权页著录。不是书的内容，整行去（表里的行留空格，后面按空行删）。 */
+const COPY = /SS\s*号|DX\s*号|数字化元数据|数字图书馆信息|(?:馆藏|图书馆)条码|CIP|封底社标|^[\s|*-]*(?:版权页|封底标记|内封)[\s|*]*$|^\s*-\s*(?:p\d+\s*)?版权页：|孙正治　注译/;
+/** 括号里只有页码、行号加「起」「尾」「续」的：「（p.51 起）」「（续，p.106）」。 */
+const REF_ONLY = new RegExp(String.raw`[（(]\s*(?:续[，,]\s*)?${REFS}\s*(?:起|尾|止|续|末)?(?:\s*[、，,]\s*${REFS}\s*(?:起|尾|止|续|末)?)*\s*[）)]`, 'g');
+
 const paren = (l: string, f: (x: string, before: string) => string | null) =>
   l.replace(/([（(〔])([^（）()〔〕|]*)([）)〕])/g, (m, a: string, x: string, b: string, off: number, all: string) => {
     const y = f(x.trim(), all.slice(0, off));
@@ -61,17 +76,20 @@ export function dropDraft(l: string, path: string): string {
   if (!l.trim()) return l;
   const book = /B\d{3}/.exec(path)?.[0] ?? '';
   const b031 = book === 'B031';
-  l = dropPageNo(l, book);
+  if (COPY.test(l)) return l.trimStart().startsWith('|') ? l.replace(/[^|]+/g, ' ') : '';
+  l = dropPageNo(l, book).replace(REF_ONLY, '');
   if (book === 'B081' || book === 'B083')
     l = l
       .replace(/\s*[（(](?:[^（）()]*?[；;，,])?[^（）()；;，,]*\/\s*书\s*\d+[^（）()]*[）)]/g, '')
       .replace(/\s*\|\s*[^|`]*(?:书|\/书)\s*\d{2,3}[^|`]*(?=`)/g, '');
   if (book === 'B080' && /^目录(?:第\s*\d+\s*页)?：.*\d+ (?:起|止)|^目录第 1 页/.test(l)) return ''; // 目录在下面逐条列
   // 版面：「### 左叶 —— 占见怪」留题目，「叶5：」整行去
-  if (book === 'B079') l = l.replace(/^(#{2,6}\s+)[左右]叶[^—]*——\s*/, '$1').replace(/^#{2,6}\s+[左右]叶\s*$/, '');
+  if (book === 'B079') l = l.replace(/^(#{2,6}\s+)(?:p\d+\s*)?[左右]\s+(?=\S)/, '$1').replace(/^(#{2,6}\s+)[左右]叶[^—]*——\s*/, '$1').replace(/^#{2,6}\s+[左右]叶\s*$/, '');
+  if (book === 'B101') l = l.replace(/（p\d+[LR]）|\s*p\d+[LR](?:[–\-]p?\d+[LR])?/g, '');
   if (book === 'B082') l = l.replace(/^叶\s*\d+(?:\s*[末首])?(?:\s*[–\-]\s*叶?\s*\d+)?\s*(?:[（(][^（）()]*[）)])?\s*(?=(?:\*\*[^*]+\*\*)?[：:]?$)/, '').replace(/^[：:]$/, '');
   if (book === 'B087') l = l.replace(/｜校：.*$/, ''); // 大运表的校字，表里已按正字
   if (book === 'B055') l = l.replace(/复核补全?：/g, '');
+  if (book === 'B086') l = l.replace(/^\s*可用：.*$/, '').replace(/\s*可用：.*$/, ''); // 「可用：」后面是做页面的打算，不是书里的话
   // 节号、条号写成人看得懂的
   l = l
     .replace(/^(#{1,6}\s+|\*\*)§\s*(\d+)\s*/, '$1$2. ')
@@ -97,7 +115,14 @@ export function dropDraft(l: string, path: string): string {
       .replace(/^(\s*[-*]\s+)?(?:续完?|续前|续上)[：:]\s*(?:……|…)?/, '$1')
       .replace(/^(\s*[-*]\s+)?续\s*第 \d+ 节(?:\s*末句)?[：:]/, '$1')
       .replace(/(?<=[一-鿿\d」』》】）)〉*。])\s*(?<![连继陆手接断延后存持永相])续[：:](?=\s*(?:$|[^\s]))/g, (_m, off: number, all: string) => (all[off - 1] === '。' ? '' : '：'));
-  else l = l.replace(/(?<=[^\s|（(])\s*[（(](?:续|同条|承上)[）)](?=\s*\|)/g, '').replace(/\|\s*[（(]无出处，续上[）)]\s*\|/g, '| 未注出处 |');
+  else
+    l = l
+      .replace(/(?<=[^\s|（(])\s*[（(](?:续|同条|承上)[）)](?=\s*\|)/g, '')
+      .replace(/(?<=\|\s*)[（(]承上条?[）)](?=\s*\|)/g, '同上')
+      .replace(/(?<=\|\s*)[（(]承上，[^（）()]*脱[）)](?=\s*\|)/g, '未注出处')
+      .replace(/(?<=\|\s*)[（(]承上，([^（）()]*)[）)](?=\s*\|)/g, '$1')
+      .replace(/(?<=\|\s*)[（(]承上([一-鿿][^（）()]*)[）)](?=\s*\|)/g, '$1')
+      .replace(/(?<=\|\s*)[（(]承上[）)]\s*/g, '').replace(/\|\s*[（(]无出处，续上[）)]\s*\|/g, '| 未注出处 |');
   l = paren(l, (x, before) => {
     if (LABEL.test(x) || CHECK.test(x)) return b031 && /^续|^起$/.test(x) ? null : '';
     if (MISPRINT.test(x) && !/两说|并存|两通/.test(x)) {
@@ -114,15 +139,18 @@ export function dropDraft(l: string, path: string): string {
     .replace(/[，,；;]\s*(?:自检已核|自检合|复算都合|都合推算)(?:，证明读法无误)?(?=[。；;，,]|$)/g, '')
     .replace(/^>\s*(?:明八格)?自检[：:].*$/, '')
     .replace(/复算/g, '推算')
+    .replace(/只能提示/g, '仅供参考') // 整理时记的「这条做不成规则」
     .replace(/^(#{1,6}\s.*?)[（(]注评[）)]/, '$1')
     .replace(/(?<!择吉术)注评(?=[〕（）()\s：原此照指])/g, '今人注')
+    .replace(/今人注事实要点/g, '今人注')
     .replace(/^\d+\.\s[^\n]*(?:→|：)\s*已核(?:[：。、（(]|$).*$/, '') // 校字清单里逐条的结论
     .replace(/注本(?=提示|注释|白话)/g, '今人')
     .replace(/(?:注本|作注者)/g, '今人注')
     .replace(/要点与事实[：:]/g, '要点：')
     .replace(/[（(](今人注释|注释|白话)，事实点[）)]/g, '（$1）')
     .replace(/(〕|】|按语|提示|白话|注释)\s*(?:其中的)?事实(?:要)?点[：:]\s*/g, '$1：')
-    .replace(/，?(?:只记)?事实(?:要)?点(?=[；;。]|$)/g, '');
+    .replace(/，?(?:只记)?事实(?:要)?点(?=[；;。]|$)/g, '')
+    .replace(/(^|[。；，]\s*)(?:其中的)?事实(?:要)?点[：:]\s*/g, '$1');
 }
 
 /** 「**本篇疑误**：」连同下面的表、条目一起去（校字记录；正文已按正字）。里面宋人新校正的话是古书自己的，留成一条一条。 */
@@ -144,6 +172,7 @@ export function dropErrata(lines: string[]) {
 /** 《开元占经》各表「出处」栏：整理时记的「（无出处，承上）」「（京氏，承上）」「甘氏（续）」换成读者看得懂的写法。 */
 export function sourceCell(c: string): string {
   return c
+    .replace(/^\s*无出处名?\s*$/, ' 未注出处 ')
     .replace(/^\s*[（(](?:无出处名?(?:，(?:承上|同条))?|(?:承上|同条)，无出处名?)[）)]\s*$/, ' 未注出处 ')
     .replace(/^\s*[（(](?:承上|同条|续|夹注续|同条，续|续，同条)[）)]\s*$/, ' 同上 ')
     .replace(/[（(]([^（）()]+)，(?:承上|同条|续)[）)]/g, '$1')
