@@ -30,7 +30,7 @@ it('黄历官网的事项总数、示例链接及票数与选日结果一致', (
 it('婚嫁示例取综合等级，避免误用单书结论', () => {
   const day = eventMonth('2027-09', 'jiaqu', { bride: '巳', groom: '辰' }).days[10];
   expect(page).toContain(`datetime="${day.date}"`);
-  expect(day.zonghe?.yes).toHaveLength(8);
+  expect(day.zonghe?.yes).toHaveLength(6);
   expect(day.zonghe?.no).toHaveLength(0);
   expect(tierOf(day)).toBe('上吉');
   expect(page).toContain('新娘属蛇、新郎属龙。六部书都说宜，没有书说忌，是上吉。');
