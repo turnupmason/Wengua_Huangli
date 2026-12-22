@@ -185,7 +185,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-17 箭头在格子左上角里面', /\.app \.alm-cell \.alm-mv \{ top: 8px; left: 9px;/],
     ['F-19 上香一句与两栏对齐', /\.app \.leaf-yiji > \.leaf-xiang \{ padding-inline: 18px; \}/],
     ['F-20 日课单页不横向溢出', /\.app \.print-wrap \{ grid-template-columns: minmax\(0, 1fr\); \}/],
-    ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest \{ font-size: 13px; \}/],
+    ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest\[data-three\] \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
     expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/t\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?=（\)\/\)\.map\(\(s, k\) => \{ const x = sqPiece\(s, at, m\);[^\n]*className="alm-nw">\{x\}[^\n]*\(headShow\(b\.text\)\)/); // 续十六：小段里相邻标点收半格 // 2026-12-21：标题「——」显示时换括号，「（」前也可折

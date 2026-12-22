@@ -142,11 +142,10 @@ describe('我家表单（D-04 至 D-12、D-27）', () => {
     open(r.container);
     expect(screen.getByRole('button', { name: '以爸爸为主' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '以妈妈为主' })).toBeTruthy();
-    // D-0042（L04-10、L05-8）改了第八轮 F24：没选也能存，旁边写明先按谁看
+    // 第八轮 F24（创始人选 A）：不让存，提示只说「请选一位」，不再说「暂按爸爸算」
     expect(r.container.querySelector('summary')!.textContent).toContain('还没选以谁为主');
     expect(r.container.textContent).not.toContain('暂按爸爸算');
-    expect(r.container.textContent).not.toContain('还差：以谁为主');
-    expect(r.container.textContent!.replace(/\s/g, '')).toContain('不选先按爸爸看');
+    expect(r.container.textContent).toContain('还差：以谁为主（已婚的搬家、开业等按主事的那位算，请选一位）');
     expect(r.container.textContent).not.toContain('不默认丈夫，要选一位');
   });
   it('D-04：一个人、称呼是名字的，性别说明不写「李建国是女性的就按李建国的」', () => {

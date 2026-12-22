@@ -69,7 +69,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
     expect(pickSource).not.toContain('alm-why-note alm-jieling');
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('<b className="leaf-jieling">{tidy(jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))');
+    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(');
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {

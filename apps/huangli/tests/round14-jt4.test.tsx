@@ -158,7 +158,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       const verdict = T(r, '.alm-verdict-head');
       // D-0037 Q7 B（创始人 2026-12-19）：考试、面试的日子是别人定的，凶日也先说「照常去考」，等级放后一行；签约、出行仍不说
       if (/凶/.test(verdict) && ev === 'kaoshi') expect(T(r, '.leaf-sum')).toMatch(/^考试、面试的日子是定的，照常去考/);
-      else if (/凶/.test(verdict) && ev === 'chuxing') expect(T(r, '.leaf-sum')).toMatch(/^票买好了的，照常走/); // 第十一轮 D-0039：出行同考试
+      else if (/凶/.test(verdict) && ev === 'chuxing') expect(T(r, '.leaf-sum')).toMatch(/^这天不算好，票买好了的，照常走/); // 第十一轮 D-0039：出行同考试；D-0042 r03-8：凶日先说不算好
       else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
