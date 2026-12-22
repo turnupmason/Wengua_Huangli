@@ -1,13 +1,29 @@
-/* 推算首页（#/tuisuan）：组名下一行白话说这组管什么；电脑上三栏，卡片宽些、说明少折几行 */
-.app .dj-tuisuan .dj-tools-h small { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.6 var(--sn); letter-spacing: 0; color: var(--mo-2); }
+/* 推算首页（#/tuisuan）：第十轮 p22-8、p21-6——「常用」四项在最上，手机两列小卡，二十项两屏内看完 */
+.app .dj-tuisuan .dj-head h1 { font-size: calc(var(--fs-2xl) * 4 / 3); }
+.app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
+.app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
+.app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
 @media (min-width: 681px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .app .dj-tuisuan .dj-tools-h { margin-bottom: 2px; }
+  .app .dj-tuisuan .dj-tools[aria-labelledby='tg-top'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.app .dj-tuisuan small .dj-ph, .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
-/* 桌面走查 4：卡片说明末行不只剩两三个字 */
-.app .dj-tuisuan .dj-tools { text-wrap: pretty; }
-/* 设计复审 g4-27：推算 H1（24px）和分组标题（24px/700）差不多大，导语到第一组只隔 16px：标题放大一级，组名降到 xl，导语下多留些 */
-.app .dj-tuisuan .dj-head h1 { font-size: calc(var(--fs-2xl) * 4 / 3); }
-.app .dj-tuisuan .dj-tools-h { font-size: var(--fs-xl); }
-.app .dj-tuisuan > .dj-head { margin-bottom: 12px; }
+.app .dj-table .dj-ph { display: inline-block; max-width: 100%; } /* 窄屏只在「、」「，」后换行 */
+@media (max-width: 680px) {
+  .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .app .dj-tuisuan .dj-tools a { align-content: center; gap: 0; min-height: 64px; padding: 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; }
+  .app .dj-tuisuan .dj-tools a::after { content: none; }
+  .app .dj-tuisuan .dj-tools b { font-size: var(--fs-md); line-height: 1.5; }
+  .app .dj-tuisuan .dj-tools small { line-height: 1.45; }
+  html:is([data-fs='2'], [data-fs='3']) .app .dj-tuisuan .dj-tools { grid-template-columns: minmax(0, 1fr); }
+}
+/* 工具页顶上（第十轮 p32-5）：一行说明，右边「怎么用」，点开在下面铺满 */
+.app .dj-toolpage .dj-tintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 0; padding: 0; border: 0; background: none; }
+.app .dj-toolpage .dj-tintro-use { flex: 1 1 0; color: var(--mo-2); }
+.app .dj-toolpage .dj-tintro-more[open] { flex: 1 0 100%; padding-bottom: 8px; }
+.app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
+.app .dj-tool-back { margin: 12px 0 0; }
+.app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 500 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
+/* 解梦：选填一行贴着输入框 */
+.app .dj-dream-more > label { margin-bottom: 12px; }
+/* 典籍检索翻页下的一行页码 */
+.app .dj-page-no { grid-column: 1 / -1; margin: 0; text-align: center; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }

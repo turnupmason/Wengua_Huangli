@@ -30,7 +30,7 @@ describe('Q1 B：婚嫁、订婚、入宅、开业、宴客逢初一、赤狗、
     const r = rankMonth(feb, true);
     expect(r.best[0].date).toBe('2027-02-17');
     expect(tierOf(r.best[0])).toBe('次吉');
-    expect(r.skipped).toMatch(/「上吉」的2月8日正逢正月初三赤狗日（民间一般不办喜事），有别的日子时不当最好/);
+    expect(r.skipped).toMatch(/2月8日虽是「上吉」，但正逢正月初三赤狗日（民间一般不办喜事），所以不排第一/);
     expect(r.behind[0]).toMatchObject({ date: '2027-02-08' });
     expect(r.behind[0].why).toMatch(/正逢正月初三赤狗日，民间一般不办喜事，有别的日子就先选别的/);
     const list = good(feb).sort(compareWith()).map((d) => d.date);

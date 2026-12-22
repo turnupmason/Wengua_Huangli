@@ -8,8 +8,8 @@ import { sharePng } from './shareImage';
 
 export interface RedBlock {
   text: string;
-  /** title 标题；head 用事名（之前画分栏线）；body 正文；small 落款小字；seal 盖章框（text 是框里的字）。 */
-  kind: 'title' | 'head' | 'body' | 'small' | 'seal';
+  /** title 标题；head 用事名（之前画分栏线）；day 日期时辰（放大，第十轮 p17-7）；body 正文；small 落款小字；seal 盖章框（text 是框里的字）。 */
+  kind: 'title' | 'head' | 'day' | 'body' | 'small' | 'seal';
 }
 
 /** 竖排红单的底色（与 pro.css .ps-red 同；第五轮 G-21：不偏橙，黑字对比 4.5 以上）。 */
@@ -19,7 +19,7 @@ const H = 1754;
 const M = 90;
 const PX = 2;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, body: 1, small: 0.72, seal: 1 };
+const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, day: 1.35, body: 1, small: 0.72, seal: 1 };
 /** 竖排标点：换成竖排字形（画布不会自己换）。 */
 const VERT: Record<string, string> = { '，': '︐', '、': '︑', '。': '︒', '：': '︓', '；': '︔', '！': '︕', '？': '︖', '（': '︵', '）': '︶', '「': '﹁', '」': '﹂', '《': '︽', '》': '︾', '—': '︱', '–': '︱', '…': '︙', '·': '・' };
 /** 一段字切成竖排的「格」：汉字一格一字直立；连着的英文、数字（委托号、电话）横躺成一格（第五轮 G-12）。 */

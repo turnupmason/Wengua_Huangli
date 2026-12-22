@@ -330,11 +330,11 @@ describe('C1（x18、x16，O-06 不变）：海外等级按当地钟点；宜忌
   });
   it('洛杉矶 1/5 开业：详情、常看、分享同一句；改按北京就没有', () => {
     const la = basisOf('2027-01-05', 'kaiye', undefined, undefined, -960).judged!;
-    const say = '按你所在地的钟点，这天 7–11 点有能用的时辰，所以是「上吉」；在国内办（按北京时间）只算「平」';
+    const say = '这是按你所在地的钟点算的（7–11 点有能用的时辰）；在国内办（按北京时间）只算「平」';
     expect(tzDiffSay(tierOf(la), la.tzDiff)).toBe(say);
     const often = oftenOf('2027-01-05', 1, [{ e: 'kaiye' }], tzFnOf(ZONES.洛杉矶)!).days[0].tiers[0];
     expect(tzDiffSay(often.tier, often.tzDiff)).toBe(say);
-    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('按分享人所在地的钟点，这天 7–11 点有能用的时辰');
+    expect(shareText({ date: la.date, judged: la, eventLabel: '开业开张', ev: 'kaiye' })).toContain('这是按分享人所在地的钟点算的（7–11 点有能用的时辰）');
     expect(basisOf('2027-01-05', 'kaiye').judged!.tzDiff).toBeUndefined();
     // 东京反过来：当地 23:10 才交节
     const tk = eventMonth('2027-01', 'kaiye', undefined, undefined, tzFnOf(ZONES.东京)!).days.find((x) => x.date === '2027-01-05')!;

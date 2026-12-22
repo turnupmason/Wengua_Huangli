@@ -4,8 +4,10 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
-import { MAX_DAY, MIN_DAY, chosenZone } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone } from '../../domain/almanacShared';
+import { Direction } from '../JiaCard';
 import { normTime } from '../../services/jia';
+import { shareCard, copyWords } from './toolShare';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -156,7 +158,9 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // BirthInput 等现成的栏不收 aria 属性，直接标在里面的输入框上
-    const el = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
+    const box = ref.current?.querySelector<HTMLElement>('input:not([type=checkbox]), select, textarea');
+    // 第十轮 p17-10：大门朝向改成八个按钮，输入框收在没展开的「更细」里，标在第一颗按钮上才滚得过去
+    const el = box?.closest('details:not([open])') ? ref.current?.querySelector<HTMLElement>('button') : box;
     if (!el) return;
     const ids = (el.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
     if (at) {
@@ -201,9 +205,46 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 }
 
 
+/** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
+export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
+  const [shared, setShared] = useState('');
+  return (
+    <div className="dj-share no-print">
+      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool })}>分享图片</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', `${location.origin}${location.pathname}#/tuisuan/${path}`].join('\n')))}>复制文字</button>
+      {shared && <span role="status">{shared}</span>}
+    </div>
+  );
+}
+
 /** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
 export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
-export const CHAO_HINT = '站在大门口往外看，门对着哪个方向就选哪个（可用手机指南针量）。括号里是古书的叫法：门朝南，房子背靠北，叫「坐子山」。';
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
+const SHAN_KEY = 'huangli.lastShan';
+/** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */
+export function lastShan(): string {
+  try {
+    const s = localStorage.getItem(SHAN_KEY) ?? '';
+    return SHAN_RING.includes(s) ? s : '';
+  } catch {
+    return '';
+  }
+}
+/** 选大门朝向：和「我家」同一套八个方向按钮，24 个细方向和指南针度数收在「更细」里（第十轮 p17-10）。optional：可以不选。 */
+export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: BadAt; value: string; onChange: (s: string) => void; hint?: string; optional?: boolean }) {
+  const pick = (s: string) => {
+    try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ }
+    onChange(s);
+  };
+  return (
+    <Bad at={at}>
+      <div className="dj-face pro-wide">
+        <b>房子大门朝向{optional && '（选填）'}</b>
+        <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边。`}</Hint>
+        <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
+      </div>
+    </Bad>
+  );
+}
 /** 兼向选项（推算 C11）：「门朝南、略偏东」，不写「门往南偏东偏一点」。 */
 export const jianSay = (main: string, p: string) => (main.includes('偏') ? `门朝${main}、略偏向${p.length === 1 ? `正${p}` : p.replace(/偏.*$/, '')}` : `门朝${main}、略偏${p.split('偏')[1] ?? p}`);

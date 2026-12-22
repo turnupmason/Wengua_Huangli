@@ -52,10 +52,11 @@ describe('选日子详情一句只说一次', () => {
     expect(pick).toMatch(/'，要一起出面的另挑）'/);
   });
   it('v9-T3：「不论办什么事」放在通用说法前头', () => {
-    expect(common).toMatch(/`通用说法（不论办什么事，不影响「\$\{ev\}」）：`/);
+    expect(common).toMatch(/`通用说法（不论办什么事，「\$\{ev\}」看上面那句）：`/);
   });
-  it('k18-B4：比较两天也列正冲家里人、伏断', () => {
-    expect(pick).toMatch(/\.\.\.rankHeed\(d\)\.map\(\(x\): \[string, string\] => \['·', x\]\)/);
+  it('k18-B4：正冲家里人、伏断，推荐框也说（第十轮：「比较两天」并进「我只有这几天能办」）', () => {
+    expect(readFileSync('src/domain/rank.ts', 'utf8')).toMatch(/这天是伏断日，有的书说诸事难成/);
+    expect(pick).toMatch(/<MyDays /);
   });
 });
 

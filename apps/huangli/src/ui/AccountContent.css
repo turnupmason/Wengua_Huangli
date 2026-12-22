@@ -108,10 +108,10 @@
 @media (max-width: 480px) {
   html:is([data-fs='2'], [data-fs='3']) .acct-plans { grid-template-columns: minmax(0, 1fr); }
 }
-.acct-pitch h3 { margin: 0 0 10px; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
-.acct-more { margin-top: 8px; }
-.acct-more summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: var(--mo-2); cursor: pointer; list-style: none; }
-.acct-more summary::-webkit-details-marker { display: none; }
-.acct-more summary::after { content: ''; width: 7px; height: 7px; margin-inline-end: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.acct-more[open] summary::after { transform: rotate(225deg); }
-.acct-trial { margin: 14px 0 0 !important; font: 600 var(--fs-lg)/1.5 var(--sn); color: var(--ji); }
+
+/* 第十轮 F5：能先试的第一行大字；会员有什么、付款细则挪到登录按钮下面 */
+.acct-trial { margin: 0 !important; font: 700 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
+.acct-me .acct-trial { margin-top: 16px !important; }
+.acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--leaf); border: 1px solid var(--rule-2); }
+.acct-more .acct-perks { margin: 0; }
+.acct-more-h { margin: 0 0 8px !important; font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }

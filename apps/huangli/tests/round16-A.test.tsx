@@ -104,7 +104,7 @@ describe('A01、A02、A03、A25：常看一排', () => {
     expect(first()?.getAttribute('aria-description')).toMatch(/还没满月（满月是12月19日）/);
     r.unmount();
     r = await page('2026-12-22', { jia: KIDS });
-    expect(first()?.textContent).toMatch(/^满月(上吉|次吉|平|凶|大凶)$/);
+    expect(first()?.getAttribute('aria-description')).toMatch(/^满月酒：今天按这件事合看是(上吉|次吉|平|凶|大凶)/); // 第十轮 p28-1：几件都不宜的日子格子写最近能挑的日子
     r.unmount();
     r = await page('2027-02-06', { jia: KIDS });
     expect(txt(r, '.today-hero button.is-often')).not.toMatch(/满月/);

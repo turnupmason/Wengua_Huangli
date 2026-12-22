@@ -4,7 +4,8 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { LOOSE, dreamSummary, matchZhougong, zgKey, zgPlain, ZG_TONGYI, ZG_UNCLEAR, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, matchZhougong, zgKey, zgPlain, ZG_TONGYI, ZG_UNCLEAR, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
 
 const d = JSON.parse(readFileSync(path.resolve('../../docs/sources/data/B097-zhougong.json'), 'utf8')) as {
@@ -136,13 +137,19 @@ describe('周公解梦：第三轮试用', () => {
     expect(e('天愈铙益寿命吉')).toBe('这句有的字意思不明，暂不解释。');
     expect(e('自跌水中不出凶')).toMatch(/^梦见自己跌进水里出不来，/); // 第五轮 J-23
   });
-  it('总评给一句结论；西方条目名被包含的只说一次（第四轮 I-02 I-41）', () => {
-    const r = matchZhougong(all, '梦见一条蛇');
+  it('总评给一句结论（第四轮 I-02）', () => {
     // 第八轮 P4：只有「蛇」一样东西、老书吉凶两说的，直说有吉有凶（原断言「大体是好兆头」按此改）
     // 第九轮 T1（w3-B2、z13-A1）：吉凶两说只比意思对得上的；「梦见一条蛇」只有「蛇赤黑口舌青吉」对得上
-    expect(dreamSummary(r, ['蛇'], '梦见一条蛇')).toMatch(/^按《周公解梦》，最贴近的一句「蛇赤黑口舌青吉」说是平常的梦/);
-    expect(dreamSummary([], [])).toBe('《周公解梦》里没有直接对上的句子。');
-    expect(dreamSummary([], ['牙齿脱落', '考试', '牙齿'])).toContain('梦里的牙齿脱落、考试多半');
+    // 第十轮 p30-8：只写一样东西的，改成数全书说到它的各句，先给一句倾向；条数照实写
+    const she = all.filter((e) => /蛇/.test(e.ju));
+    const [ji, xiong] = ['吉', '凶'].map((jx) => she.filter((e) => e.jx === jx).length);
+    const s = oldSay('梦见一条蛇');
+    expect(ji).toBeGreaterThan(xiong);
+    expect(s.good).toMatch(/多半算好|说好的多一点/);
+    const [, n, a, b] = /的 (\d+) 条里，(\d+) 条说好，(?:(\d+) 条说不好|没有说不好的)/.exec(s.say)!.map(Number);
+    expect(a).toBeGreaterThan(b || 0);
+    expect(n).toBeLessThanOrEqual(she.length);
+    expect(a).toBeLessThanOrEqual(ji);
   });
 });
 

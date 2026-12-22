@@ -1,0 +1,6 @@
+/* 第十轮 p14-6：往后 14 天胎神小表 */
+.app .ts-days table { width: 100%; max-width: 460px; border-collapse: collapse; font: var(--fs-sm)/1.5 var(--sn); }
+.app .ts-days caption { text-align: left; padding: 8px 0 4px; font-weight: 600; color: var(--mo); }
+.app .ts-days :is(th, td) { padding: 6px 8px 6px 0; border-top: 1px solid var(--rule); text-align: left; font-weight: 400; color: var(--mo); }
+.app .ts-days thead th { color: var(--mo-2); border-top: 0; }
+.app .ts-days td:last-child { white-space: nowrap; }

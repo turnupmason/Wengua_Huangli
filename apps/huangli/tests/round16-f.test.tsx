@@ -121,9 +121,9 @@ describe('选日子（F-09、F-10）', () => {
     expect(r.container.textContent).not.toMatch(/往后 12 个月也没有|丧事不能久等|最早要到/);
     fireEvent.click(retry.querySelector('button')!);
     await waitFor(() => expect(r.container.textContent ?? '').toMatch(/丧事不能久等/), { timeout: 20000 });
-    expect(r.container.textContent).toContain('往后 12 个月也没有合适的日子');
+    expect(r.container.textContent).toMatch(/最早要到20(27|28|29)年/) /* 第十轮 v10-N3：12 个月里没有的接着往后找，写出最早那天、能点 */;
     const s = r.container.querySelector('.alm-teaser-sang')!;
-    expect(s.textContent).toContain('选好日子后');
+    expect(s.textContent).toContain('到那时前后');
     expect(s.textContent).toMatch(/^丧事不能久等：.*请和师傅商量。$/);
     expect(r.container.textContent).not.toMatch(/。丧事不能久等/);
   });
@@ -194,7 +194,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
     expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/<span className="alm-nw">\{first === 0 \? '看书上列的' : '展开全部'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/<span className="alm-nw">\{head\.length \? '展开全部' : allBad \? '看书上列的' : '看丧事、农事'\}<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {
     expect(src('src/app.css')).toMatch(/\.today-page \.leaf-body \{ --lb-g: 36px; display: grid; grid-template-columns: auto minmax\(0, 1fr\); column-gap: var\(--lb-g\); \}/);

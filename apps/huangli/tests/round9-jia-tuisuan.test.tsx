@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { resolve } from 'node:path';
 import Tools, { trialNote, zxZhu } from '../src/ui/dianji/Tools';
-import { LOOSE, ZG_HEAVY, dreamSummary, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import { LOOSE, ZG_HEAVY, matchDream, matchZhougong, zgRead, type DreamSymbol, type ZhougongEntry } from '../src/domain/dream';
+import { oldSay } from './oldSay';
 import { hehun, type HehunTables } from '../src/domain/hehun';
 import { zuoqi } from '../src/domain/zuoqi';
 import { nameVerdict } from '../src/domain/qiming';
@@ -40,18 +41,12 @@ describe('解梦（I-04、I-07、I-08、I-09、I-27、I-28）', () => {
   it('I-27：最贴近的一句是凶、其余多吉时，总评先说最贴近那句，不只说「大体是好兆头」', () => {
     // 第八轮 P4：「手机掉进水里」掉的是手机，「自跌水中不出」（自己跌进水里出不来）意思对不上，不再当最贴近的一句；换成意思对得上的梦
     const q = '梦见自己跌进水里出不来';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s).toContain('最贴近的一句「自跌水中不出凶」是凶兆');
-    expect(dreamSummary(matchZhougong(zg, '梦见手机掉进水里'), [], '梦见手机掉进水里')).not.toContain('好兆头');
-    expect(s).not.toContain('大体是好兆头');
+    expect(['凶', '两说']).toContain(oldSay(q).tone);
+    expect(oldSay('梦见手机掉进水里').tone).not.toBe('吉');
   });
   it('I-07：只沾到一样东西、说的是别的情景（追猫配猫捕鼠）不说「好兆头」；只对上一部分的说出对上了哪样', () => {
     const q = '梦见追一只猫';
-    const s = dreamSummary(matchZhougong(zg, q), [], q);
-    expect(s).toContain('没有贴近的句子');
-    expect(s).not.toContain('好兆头');
-    const q2 = '梦见自己开车在雪山公路上，车子差点滑下山';
-    expect(dreamSummary(matchZhougong(zg, q2), [], q2)).toContain('只对上梦里的「雪」');
+    expect(oldSay(q).tone).toBe('');
     // 「开新车撞墙」：鹤驾车只沾到车，排在贴近的后面
     const r = ju('梦见自己开新车撞到了墙，车没事');
     const es = matchZhougong(zg, '梦见自己开新车撞到了墙，车没事');

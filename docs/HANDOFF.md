@@ -1,11 +1,11 @@
 # 交接（HANDOFF）
 
-## 2026-12-21（续二十一）· 新用户走查（分支 claude/visual-audit，PR #57 未合；上一提交 446954bb；规则集不变）
+## 2026-12-21（续二十一）· 新用户走查（分支 claude/visual-audit，PR #57，已并入第十轮 f1fe1134；规则集不变）
 
 - 改了什么见 CHANGELOG「续二十一」。只改文字、展示、分享，没有动判定。
-- 留给创始人定：①起名「能补上水」现在笔画总数补和字补同等排前，要不要字补优先（改排序）；②免费版要不要露出「几部说宜、几部说忌」当理由；③发帖稿 `docs/site/LAUNCH_POSTS.md` 由谁、何时发。
+- 留给创始人定：①免费版要不要露出「几部说宜、几部说忌」当理由；②发帖稿 `docs/site/LAUNCH_POSTS.md` 由谁、何时发。（起名字补在前，第十轮已改。）
 - 看版面要看正式包：开发环境和正式包的样式先后曾经不同，光看 5180 看不出来。`npx vite build --mode app` 后用静态服务打开比。
-- App 新增系统日历的写入权限（Info.plist 两条说明）；下次提交 App Store 时，隐私问卷不用改（只写进用户自己的日历，不收集、不上传）。
+- App 一次加多天（`CalendarPlugin.addMany`）要系统日历的写入权限（Info.plist 两条说明）；下次提交 App Store 时，隐私问卷不用改（只写进用户自己的日历，不收集、不上传）。
 - 没做：App Store、TestFlight 上传；真机与 VoiceOver 没核。
 - iOS 编译：桌面 App 内置的编译工具会卡在 macOS「访问文稿文件夹」授权上，用终端 `xcodebuild … -derivedDataPath <目录>` 即可。
 
@@ -14,6 +14,15 @@
 - 续十九已合进主线并上线（合并提交 7b750d7f）。本轮改了什么见 CHANGELOG「续二十」。
 - 中文段落别用 `text-wrap: balance / pretty`（Safari 会把字挤窄）；防孤字交给 `src/ui/tidy.tsx`。折叠箭头带左内边距时要配 `transform-origin`，不然转 90° 会偏。
 - **待创始人**：同续十九（商店文案与上传、发帖、真机与 VoiceOver）。
+
+## 2026-12-22 · 第十轮收尾（claude/round10，含主线 f6200f74；规则集不变）
+
+- **已合进主线并上线**：[PR #58](https://github.com/turnupmason/Wengua_Huangli/pull/58)，合并提交 a24c6b7b；iPhone 17、17 Pro、17 Pro Max 模拟器都通过（各 36 项、80 张图，跑在 c9fd6936）。线上看过介绍页、今日、选日子、推算、日课单，无报错。之后介绍页预告改为只问当月（`teaser?scope=month`），点一件事更快出日子。
+- 改了什么见 CHANGELOG「第十轮」。问题清单、打分、待创始人定的事都在 `docs/feedback/2026-12-21-第十轮-汇总.md`；给界面账户的说明在 `docs/ui/R10-jiemian-qingdan.md`。
+- **日历**：`src/ui/AddToCalendar.tsx` 的 `deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
+- **介绍页重拍**：`docs/site/site-shots.cjs`、`docs/site/og-shot.cjs`、`docs/ios/store-shots.cjs raw`（1、2、7 是介绍页三张，7 只给介绍页）。改字后仍要重做繁体表与字体。
+- **公司首页新版**在原仓库本地分支 `site/r10-home`，没有推送；等创始人点头，且黄历先上线。
+- 仍未做：桌面小组件、每日提醒、访问统计、2027 按月专题页。TestFlight 仍不传。
 
 ## 2026-12-22（续十九）· 版面自动检查、介绍页首屏重做、App Store 文案与配图（分支 claude/visual-audit，上一提交 8048f66f；规则集不变）
 

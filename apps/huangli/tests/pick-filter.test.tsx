@@ -54,7 +54,7 @@ it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所�
   const old = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   try {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    fireEvent.click(getByText('复制文字'));
+    fireEvent.click(await waitFor(() => getByText('复制文字'), { timeout: WAIT })); // 全量并跑时详情比日签晚到，等一下再点
     await waitFor(() => expect(writeText.mock.calls[0]?.[0]).toContain('12月26日'));
   } finally {
     if (old) Object.defineProperty(navigator, 'clipboard', old);
@@ -175,10 +175,10 @@ it.each([
 it('开业好日子与通用日评不同，先明确开业以专项结果为准', async () => {
   const { node } = setup('kaiye', '2026-12-18', false, '2026-12', undefined, 'America/Los_Angeles');
   await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent)
-    .toContain('通用说法（不论办什么事，不影响「开业开张」）：不算吉日'), { timeout: WAIT });
+    .toContain('通用说法（不论办什么事，「开业开张」看上面那句）：不算吉日'), { timeout: WAIT });
   expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
   // 2026-12-17 第七批：不再「以上面的「次吉」为准」绕一遍；补做2（v9-T3）：「不论办什么事」放在通用说法前头
-  expect(node('.alm-side .leaf-sum small')?.textContent).toContain('通用说法（不论办什么事，不影响「开业开张」）：');
+  expect(node('.alm-side .leaf-sum small')?.textContent).toContain('通用说法（不论办什么事，「开业开张」看上面那句）：');
   expect(node('.alm-side .leaf-sum')?.textContent).not.toMatch(/为准/);
 }, 15000);
 
@@ -283,4 +283,17 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
     vi.useRealTimers();
     localStorage.clear();
   }
+});
+
+// 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
+it('落在不宜的那天：总评下面接本月能办的一天，点了就过去', async () => {
+  const { node, current } = setup('banjia', '2026-12-23');
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('本月可以考虑：12月24日（周四） ›'), { timeout: WAIT });
+  fireEvent.click(node('.leaf-wayout button')!);
+  await waitFor(() => expect(current()).toBe('2026-12-24'));
+  await waitFor(() => expect(node('.leaf-wayout')).toBeNull()); // 能办的那天不再出这一行
+});
+it('免费用户落在不宜的那天，本月没有好日子的只指到月份', async () => {
+  const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子在：2027年\d+月 ›$/), { timeout: WAIT });
 });

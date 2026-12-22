@@ -65,7 +65,7 @@ export const STOP = [...PLACES, ...MODERN, '高速公路', '高速', '抛锚', '
   // 第九轮 T1（w2-R7、v10-T7、y4-B2）：量词、吃食、成语里的字不当梦里的东西
   '一半', '到一半', '面线', '米线', '面条', '满头大汗', '大汗淋漓', '汗流浃背', '满头'];
 /** 第九轮 T1（x18-T1、x20-T3）：书里有这几条，但在话里多是动作（喝茶、吃汤圆），不当梦里的东西。 */
-const WEST_SKIP = new Set(['喝', '吃']);
+const WEST_SKIP = new Set(['喝', '吃', '发现', '看见', '觉得', '后来']); // 第十轮 p38-1：叙述用的动词不是梦里的象征
 /**
  * 做梦时的处境不是梦的内容（第八轮 P4 z7-T4：「怀孕时梦见白蛇」不是梦见怀孕）：「怀孕时」「孕期」「备孕时」这类开头在「梦见」前的，匹配时去掉。
  */
@@ -332,7 +332,8 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
       if (ZG_OMEN.some((w) => rest.includes(w) && !raw.includes(w))) return null;
       if (!spouse && /[妻妾夫]/.test(rest)) return null;
       if ((loss && /拾|得|受|还|著|穿|送|与/.test(x)) || (gain && /分|失|还|驼/.test(x))) return null;
-      const left = rest.replace(ZG_FILLER, '');
+      // 第十轮 p21-1、p30-8：梦见自己被咬，「蛇咬人」的「人」就是自己；捡到钱就是「拾得钱物」
+      const left = rest.replace(ZG_FILLER, '').replace(hit.includes('咬') && /咬[^，。]{0,3}我|被[^，。]{0,8}咬/.test(raw) ? /人/ : /捡/.test(raw) ? /^拾得?物?$/ : /$^/, '');
       if (e.jx === '凶' && left.length > 1) return null;
       // 第六轮 I-08：凶句剩下的那个字（站着、吃东西……）梦里也得有，不然不列（去世的外婆来看我，不列「死人立」「死人食」）
       if (e.jx === '凶' && ZG_ACT[left] && !ZG_ACT[left].test(raw)) return null;
@@ -437,59 +438,6 @@ export function dreamLead(zg: ZhougongEntry[], q: string): DreamLead | null {
   return { kind: 'some', w: w ? sayWord(raw, w) : '这个梦' };
 }
 
-/**
- * 顶部一句总评（第三轮 n1 y1；第四轮 I-02 y1：要有一句结论，不只数句数）。
- * 结论只按两本书各自的说法归纳：周公按吉凶句的多少说偏吉、偏凶；西方书按作者的看法说「多半和你最近的心事有关」。
- * 西方条目名里被别的条目包含的（「牙齿」与「牙齿脱落」）只说一次（I-41）。
- */
-export function dreamSummary(zg: ZhougongEntry[], west: string[], q = ''): string {
-  // 第十轮 I-07：只沾到的句子不算「对上」，不进吉凶（页面也另折起来）
-  const close = zg.filter((e) => !LOOSE.has(e));
-  const ji = close.filter((e) => e.jx === '吉').length;
-  const xiong = close.filter((e) => e.jx === '凶').length;
-  const tally = `（对上 ${close.length} 句：吉 ${ji}、凶 ${xiong}）`;
-  // 第六轮 I-07：只对上梦里的一部分（雪山开车差点滑下去，只对上「雪」），说出对上的是哪几样
-  const raw = q.replace(/\s+/g, '');
-  const words = raw ? [...zgFind(raw)].filter((w) => !ZG_VERB.has(w)) : [];
-  const fw = new Set(words);
-  // 第七轮 k9：「大雨」对上的是写「雨」的句子，也算对上大雨（中心词在后）；整词对上，馒头不算头
-  const covers = (e: ZhougongEntry, w: string) => [w, ...ZG_WORDS.filter((s) => s.length < w.length && w.endsWith(s))].some((s) => zgHas(zgRead(e).xiang, s, fw));
-  const hit0 = words.filter((w) => zg.some((e) => covers(e, w)));
-  const hitW = hit0.filter((w) => !hit0.some((v) => v !== w && v.includes(w)));
-  // 说用户自己的话（牙，不说书里的「齿」）
-  // fix16 E-07、E-08：先认用户原话里的说法（「牙齿」不说成「齿」）；两个书中字对着同一句话的（过世的→先亡、死人）只说一次
-  const say = (w: string) => sayWord(raw, w);
-  const says = (ws: string[]) => [...new Set(ws.map(say))].map((w) => `「${w}」`).join('');
-  const part = hitW.length && words.some((w) => !zg.some((e) => covers(e, w)) && !hitW.some((h) => h.includes(w))) ? `，只对上梦里的${says(hitW)}` : '';
-  // 第八轮 P4（z13-B2）：总评跟大字同一句走（dreamLead），不各说各的
-  const lead = dreamLead(zg, q);
-  const first = lead?.kind === 'one' ? lead.e : close[0];
-  const rest = (a: number, b: number) => (a > b ? '，其余几句多说吉' : b > a ? '，其余几句多说凶' : '');
-  const head = !zg.length
-    ? '《周公解梦》里没有直接对上的句子'
-    : !close.length
-      ? `《周公解梦》里没有贴近的句子：列出的${zg.length > 1 ? '几句' : '一句'}只沾到梦里的${says(hitW.length ? hitW : [...zgFind(raw)].filter((w) => zg.some((e) => covers(e, w)))) || '一样东西'}，说的是别的情景，只作参考`
-      : lead?.kind === 'mixed'
-        ? `按《周公解梦》${part}，老书说「${lead.w}」有吉有凶，好坏都有，不必当真${tally}`
-      : lead?.kind === 'some'
-        ? `按《周公解梦》${part}，没有意思正好对得上的句子，下面几句只是沾到梦里的字（${ji > xiong ? '多说吉' : xiong > ji ? '多说凶' : ji ? '好坏都有' : '说法平常'}），只作参考${tally}`
-      : first.jx === '平'
-        ? `按《周公解梦》${part}，最贴近的一句「${first.ju}」说是平常的梦${rest(ji, xiong)}，不必当真${tally}`
-      // 第六轮 I-27：最贴近的一句和多数句子吉凶相反时，先说最贴近的那句，不只数句数
-      : first.jx === '凶' && ji > xiong
-        ? `按《周公解梦》${part}，最贴近的一句${ZG_HEAVY.test(zgRead(first).duan) ? '是凶兆（说得很重的旧说，已收起）' : `「${first.ju}」是凶兆`}，其余几句多说吉，好坏都有，不必当真${tally}`
-        : first.jx === '吉' && xiong > ji
-          ? `按《周公解梦》${part}，最贴近的一句「${first.ju}」是吉兆，其余几句多说凶，好坏都有，不必当真${tally}`
-          : `按《周公解梦》${part}，${ji > xiong ? '大体是好兆头' : xiong > ji ? '旧说偏凶，不过梦反的说法不少，不必当真' : ji ? '好坏都有，不必当真' : '吉凶要看梦里的情形'}${tally}`;
-  const names = west.filter((n) => !west.some((m) => m !== n && m.includes(n)));
-  // 第九轮 T1（v9-T4）：周公书只说到梦里一部分时，说清另几样老书里没有、看西方那半边（主次）
-  const told = close.length ? hitW.map(say) : [];
-  const other = told.length ? names.filter((n) => !told.some((t) => n.includes(t) || t.includes(n) || (TONGYI[t] ?? '').split(' ').includes(n))) : [];
-  const tail = !names.length ? '' : other.length && other.length < names.length
-    ? `；梦里的${other.slice(0, 3).join('、')}${other.length > 3 ? '等' : ''}《周公解梦》没说到，西方解梦书认为多半反映你最近的心事和处境，不是吉凶预言`
-    : `；西方解梦书认为，梦里的${names.slice(0, 3).join('、')}${names.length > 3 ? '等' : ''}多半反映你最近的心事和处境，不是吉凶预言`;
-  return `${head}${tail}。`;
-}
 /** 西方解梦书的一条，用用户自己的话说（「驾驶」说回「开车」）；只借来的地方说法（店里→杂货店）不拿来当题目，返回空。 */
 export function westWord(name: string, q: string): string {
   // 用户的说法比书里的词长时用用户的（「漏水」不说成「水」）

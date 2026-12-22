@@ -596,6 +596,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 }
 @container (max-width: 327px) { .today-jump { grid-column: 1 / -1; justify-content: center; } }
 /* H-04：总评下面「这天冲不冲你家」 */
+.leaf-wayout { margin: 6px 0 0; padding: 0 0 0 18px; text-align: left; font: 600 var(--fs-md)/1.6 var(--sn); }
+.leaf-wayout button { min-height: 44px; white-space: nowrap; }
 .leaf-chong-top { margin: 6px 0 0; padding: 4px 10px; border-radius: 10px; font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .leaf-chong-top.is-warn { color: var(--amber); background: var(--amber-bg); }
 .leaf-chong-top small { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }

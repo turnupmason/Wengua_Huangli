@@ -137,7 +137,7 @@ const tasks = {
       await page.goto(base + '/#/today');
       await page.locator('.today-quick > div > button').first().waitFor({ timeout: 15000 });
       await wait(1500);
-      const r = await page.evaluate(() => { const row = document.querySelector('.today-quick > div'); const rr = row.closest('.today-hero').getBoundingClientRect(); const bs = [...row.children].filter((b) => !b.hidden); const cs = getComputedStyle(row); return { cut: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.textContent), edit: bs.some((b) => b.classList.contains('today-often-edit')), mask: cs.maskImage || cs.webkitMaskImage || 'none' }; });
+      const r = await page.evaluate(() => { const row = document.querySelector('.today-quick > div'); const rr = row.closest('.today-hero').getBoundingClientRect(); const bs = [...row.children].filter((b) => !b.hidden); const cs = getComputedStyle(row); return { cut: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.textContent), edit: !!row.closest('.today-hero').querySelector('.today-often-edit'), mask: cs.maskImage || cs.webkitMaskImage || 'none' }; });
       if (r.cut.length || !r.edit || r.mask !== 'none') bad.push(`${name}：切半 ${r.cut.join('、') || '无'}，「换」${r.edit ? '在' : '不在'}，渐隐 ${r.mask}`);
       await shot(page, `quick-${name}`);
       await ctx.close();

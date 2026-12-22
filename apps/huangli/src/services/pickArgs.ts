@@ -39,6 +39,9 @@ export function readLocal<T>(k: string): T | null {
   }
 }
 
+/** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */
+export const HUN_GZ_KEY = 'huangli.hunGz';
+
 /** 「我家」准备结婚的那一对（第四轮 B-03）：只填了一方的也带（F-44）。 */
 export const engagedOf = (jia: Jia) => { const z = jia.engaged ? zhuOf(jia) : undefined; return z?.gz || z?.nv ? { groom: z.gz?.[1] ?? '', bride: z.nv?.[1] ?? '' } : null; };
 /** 这件事「为谁办」能选的孩子。 */
@@ -89,6 +92,9 @@ export function pickArgs(i: PickInput) {
   const engaged = engagedOf(jia);
   // 第五轮 C-03：新人就是「我家」里的两人时，带上出生年，时辰按六十女、孤辰寡宿再筛
   const jiaGz = (() => {
+    // 第十轮 p24-1 p11-1：八字合婚算过的两人（生肖都对得上）带上出生年；原来合婚按出生年算、点过来只按生肖，同一天两个等级
+    const h = event === 'jiaqu' ? readLocal<{ groom: string; bride: string }>(HUN_GZ_KEY) : null;
+    if (h?.groom?.[1] && h.groom[1] === i.groom && h.bride?.[1] === i.bride) return { groomGz: h.groom, brideGz: h.bride };
     if (!jia.engaged && !i.fromJia) return {};
     const z = zhuOf(jia);
     const g = jia.single ? (jia.sex === '男' ? z?.gz : undefined) : z?.gz;

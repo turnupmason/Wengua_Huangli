@@ -1,23 +1,44 @@
-/** 全天日历条目（.ics）：做七排期、选好的日子共用。不带时区；remind：提前一天早上九点提醒。 */
-export interface IcsDay { uid: string; date: string; title: string; note?: string; remind?: boolean }
-/** 去掉 iCalendar 的分隔符，免得内容串成别的字段。 */
-const plain = (s: string) => s.replace(/[\\,;]/g, '，').replace(/[\r\n]+/g, ' ');
-// 一行最多 75 个字节，长的折行（汉字 3 字节，24 个字以内）
-const fold = (s: string) => s.replace(/(.{24})(?=.)/gu, '$1\r\n ');
-export function icsText(days: IcsDay[], now = new Date()): string {
+/**
+ * 日历文件（.ics）：选好的日子、做七排期共用（第十轮 F2-1：p37-1、p07-12、p36-6 定了日子没法进日历、没有提醒）。
+ * 一律是不带时区的全天日程（日子以黄历那天为准，不跟着手机时区跑），默认前一天晚上 8 点提醒；好时辰写在说明里。
+ */
+export interface IcsDay { title: string; date: string; hours?: string; note?: string; url?: string; uid?: string }
+
+const esc = (t: string) => t.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1');
+/** 规范要求一行不超过 75 字节，超过的折到下一行、行首空一格；按字折，不切断汉字。 */
+const enc = new TextEncoder();
+function fold(line: string): string {
+  let out = '', n = 0;
+  for (const ch of line) {
+    const w = enc.encode(ch).length;
+    if (n + w > 75) (out += '\r\n '), (n = 1);
+    out += ch;
+    n += w;
+  }
+  return out;
+}
+const compact = (d: string) => d.replace(/-/g, '');
+/** 同一天同一件事再导一次是更新、不是又多一条。 */
+const uidOf = (d: IcsDay) => `${compact(d.date)}-${[...d.title.replace(/（.*$/, '')].map((c) => c.codePointAt(0)!.toString(36)).join('')}`;
+
+/** 日程里的说明：好时辰、一句理由、链接。 */
+export const icsText = (d: IcsDay) => [d.hours && `时辰：${d.hours}`, d.note, d.url].filter(Boolean).join('\n');
+
+export function icsCalendar(days: IcsDay[], now = new Date()): string {
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
-  const compact = (d: string) => d.replace(/-/g, '');
   const rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wengua Labs//Huangli//ZH', 'CALSCALE:GREGORIAN'];
-  for (const { uid, date, title, note, remind } of days) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('日期格式错误');
-    const end = new Date(Date.parse(date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+  for (const d of days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error('日期格式错误');
+    const end = new Date(Date.parse(`${d.date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    const text = icsText(d);
     rows.push(
-      'BEGIN:VEVENT', `UID:${uid}@wengualabs.com`, 'DTSTAMP:' + stamp,
-      'DTSTART;VALUE=DATE:' + compact(date), 'DTEND;VALUE=DATE:' + compact(end),
-      fold('SUMMARY:' + plain(title)), ...(note ? [fold('DESCRIPTION:' + plain(note))] : []), 'CLASS:PRIVATE', 'TRANSP:TRANSPARENT',
-      ...(remind ? ['BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + plain(title)), 'TRIGGER:-PT15H', 'END:VALARM'] : []),
+      'BEGIN:VEVENT', `UID:${d.uid ?? uidOf(d)}@wengualabs.com`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`,
+      `SUMMARY:${esc(d.title)}`, ...(text ? [`DESCRIPTION:${esc(text)}`] : []), ...(d.url ? [`URL:${d.url}`] : []),
+      'CLASS:PRIVATE', 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`明天：${d.title}`)}`, 'TRIGGER:-PT4H', 'END:VALARM',
       'END:VEVENT',
     );
   }
-  return [...rows, 'END:VCALENDAR', ''].join('\r\n');
+  return [...rows, 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }

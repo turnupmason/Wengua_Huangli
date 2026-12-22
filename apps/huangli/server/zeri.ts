@@ -188,8 +188,8 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:description" content="${esc(meta.desc)}">
 <meta property="og:url" content="${SITE}${self}${hant ? '?lang=zh-Hant' : ''}">
 <meta property="og:image" content="${SITE}/huangli/img/og.png">
-<meta name="theme-color" content="#f4ecd6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1d2c28" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2c28" media="(prefers-color-scheme: dark)">
 <style>${CSS}</style>
 </head>
 <body>
@@ -216,25 +216,25 @@ ${keep(tails(body))}
 /** 等级怎么读：页面上第一次出现印章前先说清。 */
 const LEGEND = `<p class="legend"><span>${seal('上吉')}${seal('次吉')}好日子</span><span>${seal('平')}可以考虑</span><span>${seal('凶')}${seal('大凶')}避开</span></p>`;
 
-// 配色、字体照官网介绍页（site/huangli/index.html）：纸黄底、墨黑字，绿只给吉、红只给凶；跟随系统深浅色。
+// 配色、字体照官网介绍页（site/huangli/index.html）：墨绿顶栏、米白底，绿只给吉、红只给凶；跟随系统深浅色。
 const CSS = `
 @font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-0d69a335.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
 @font-face{font-family:'WenguaDotHeading';src:url('/fonts/wengua-dot-heading.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
-:root{--xuan:#f4ecd6;--card:#fbf6e8;--mo:#1f1c17;--mo-2:#4a453c;--mo-3:#6e675b;--rule:rgba(31,28,23,.12);--ji:#276a3f;--xiong:#b8261a;--jin:#7a5a22;--on:#f4ecd6;
+:root{--xuan:#f8f5ec;--card:#fffdf7;--mo:#211f1a;--mo-2:#4a453c;--mo-3:#665f52;--rule:rgba(31,28,23,.12);--ji:#226243;--xiong:#9e382c;--jin:#805713;--zhu:#1d2c28;--on:#f8f5ec;--lu:#1d2c28;--ya:#f1ebdd;
 --song:'WenguaDotHeading','WenguaSerifHeading','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;--body:'WenguaSerif','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;
 --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Segoe UI','Microsoft YaHei',sans-serif}
 :root:lang(zh-Hant){--song:'WenguaDotHeading','Noto Serif TC','Songti TC','Source Han Serif TC','PMingLiU',serif;--body:'Noto Serif TC','Songti TC','Source Han Serif TC','PMingLiU',serif;--sans:-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC','Segoe UI','Microsoft JhengHei',sans-serif}
-@media (prefers-color-scheme:dark){:root{--xuan:#171511;--card:#221f19;--mo:#ede3c8;--mo-2:#cfc4aa;--mo-3:#a39880;--rule:rgba(237,227,200,.14);--ji:#6db585;--xiong:#e8705f;--jin:#c9a86a;--on:#171511}}
+@media (prefers-color-scheme:dark){:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.14);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--xuan);color:var(--mo);font:16px/1.75 var(--sans);-webkit-text-size-adjust:100%}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--jin);outline-offset:2px;border-radius:4px}
 .in,main{max-width:720px;margin:0 auto;padding:0 16px}
-.sn{border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--xuan);z-index:1}
+.sn{position:sticky;top:0;background:var(--lu);color:var(--ya);z-index:1}
 .sn .in{display:flex;align-items:center;gap:12px;min-height:56px;padding-top:env(safe-area-inset-top,0px)}
 .brand{font:600 18px/1 var(--song);text-decoration:none;margin-right:auto}
-.lang{font-size:15px;color:var(--mo-2);min-height:44px;display:inline-flex;align-items:center;padding:0 6px;justify-content:center;min-width:44px}
-.go{background:var(--mo);color:var(--on);text-decoration:none;border-radius:10px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+.lang{font-size:15px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px;justify-content:center;min-width:44px}
+.go{background:var(--ya);color:var(--lu);text-decoration:none;border-radius:10px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
 .crumb{font-size:14px;color:var(--mo-3);margin:20px 0 8px}
 .crumb a{color:var(--mo-2)}
 h1{font:600 30px/1.3 var(--song);margin:0 0 8px}
@@ -280,7 +280,7 @@ html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
 @media (max-width:519px){.events a{grid-template-columns:minmax(0,1fr) auto}.events .desc{grid-column:1}.events a::after{grid-column:2;grid-row:1/3;align-self:center}}
 .cta{margin-top:24px}
 .price{font-size:15px;color:var(--mo-2)}
-.btn{display:inline-block;padding:12px 18px;line-height:24px;border-radius:10px;background:var(--mo);color:var(--on);text-decoration:none;font-weight:600}
+.btn{display:inline-block;padding:12px 18px;line-height:24px;border-radius:10px;background:var(--zhu);color:var(--on);text-decoration:none;font-weight:600}
 footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px 0 40px;font-size:14px;color:var(--mo-3)}
 footer p{margin:0 0 6px}
 footer a,.crumb a{display:inline-block;line-height:44px}

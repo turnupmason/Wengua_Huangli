@@ -78,15 +78,15 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     expect(r.container.querySelectorAll('.today-often')).toHaveLength(0);
     const row = r.container.querySelector('.today-hero .today-quick > div')!;
     expect(row.querySelectorAll('button.is-often').length).toBe(4);
-    expect(row.querySelector('button.today-often-edit')).not.toBeNull();
+    expect(r.container.querySelector('.today-often-head button.today-often-edit')).not.toBeNull(); // 第十轮 p31-8：「编辑」挪到标题那行
     // 第七轮 J7：这一排只放常看的、宝宝满月、「换」，其它快捷事项不再跟在后面（要办别的点「更多 ›」）
-    expect(row.querySelectorAll('button:not(.is-often):not(.today-often-edit)').length).toBe(0);
+    expect(row.querySelectorAll('button:not(.is-often)').length).toBe(0);
     expect(txt(r, '.today-hero button.is-often b')).not.toMatch(/^忌$|\| 忌/);
   });
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
     // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试面试的日子是定的，照常去考，点它挑时辰[；。]/));
+    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/^考试的日子是定的，照常去考，点它挑时辰[；。]/));
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -112,7 +112,8 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
-    expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲，当天留意即可/);
+    expect(t).toMatch(/^1970、1982 年出生、属狗的，这天多留意；其他属狗的影响小，照常就好/); // 第十轮 p03-10：先说和谁有关、怎么做
+    expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（壬戌年生，属狗）：丈夫主事的大事另挑日子/); // 第八轮三 A3
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
@@ -141,7 +142,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   });
   it('H-28：勾了家有孕妇，胎神在首屏冲不冲一行；H-10：不勾也在方位栏写胎神', async () => {
     const r = await page('2026-12-09', { jia: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', pregnant: true } });
-    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/胎神这天在/));
+    await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天胎神在[^。]*(别处照常|家里照常)/) /* 第十轮 p14-5：先说家里能不能动 */);
     r.unmount();
     localStorage.clear();
     const r2 = await page('2026-12-09');
@@ -161,8 +162,8 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(txt(r, '.today-jia')).toMatch(/只填生日就能看这天冲不冲你/);
   });
   it('H-47：不冲但宜栏有几件按你家不合，冲不冲那一行点明', async () => {
-    // 丈夫乙亥年生：这天是他的羊刃日（不冲）
-    const r = await page('2027-02-06', { jia: { name: '我们家', birth: '1995-05-02', nvBirth: '1992-08-09', lead: '丈夫' } });
+    // 第十轮 v5-N2：只降到「平」的不算「不太合适」；换一天真降到凶的——12/12 是妻子出生年的「空亡」日
+    const r = await page('2026-12-12', { jia: { name: '我们家', birth: '1990-03-02', nvBirth: '1997-08-09', lead: '妻子', shan: '子' } });
     await waitFor(() => expect(txt(r, '.leaf-chong-top')).toMatch(/今天不冲家里人；通用宜里的[^对]+对我家不太合适/ /* 第八轮 D6：套名不当人名、点名几件、不说「宜栏」；第九轮 D5：自己那套叫「我家」，不带引号 */), { timeout: 5000 });
   });
 });
@@ -197,9 +198,10 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const a = leafSummary('黄道', [], ['月忌日']).text;
     const b = leafSummary('黄道', [], ['诸事不宜']).text;
     // 第七轮 J1：大结论同一句；后半句月忌另说「月忌不管理发、洗澡、看病」
+    // 第十轮 p01-7：两种日子同一句「大事别专门挑」，逢什么放括号
     // 第九轮 D3（ios17pm-2、x20-T2）：月忌只管大事，改说「大事逢月忌别办」，不再和诸事不宜同一句「老说法诸事不宜，大事别办」（后半句「理发照常」字面打架）
-    expect(a).toContain('虽是黄道日，但大事逢月忌别办；');
-    expect(b).toContain('虽是黄道日，但老说法诸事不宜，大事别办；');
+    expect(a).toContain('大事别专门挑（逢月忌）；');
+    expect(b).toContain('大事别专门挑；');
   });
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
@@ -224,7 +226,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     const r = await page('2026-12-10');
     expect(txt(r, '.leaf-yiji .is-ji .leaf-ji-note')).not.toMatch(/上香/);
     expect(txt(r, '.leaf-xiang')).toMatch(/日常上香、初一十五拜神照常.*专门挑日子去许愿、还愿/);
-    expect(txt(r, '.leaf-ji-lead')).toBe('书上另外点名忌：');
+    expect(txt(r, '.leaf-ji-lead')).toBe('搬家、签约、开业、结婚等大事都不宜。 | 书上另外点名忌：'); // 第十轮 p31-7
   });
   it('A-06、H-03：书上这天另把理发、求医等列为忌的，不再说「日常小事照常」', async () => {
     const r = await page('2026-12-13');
@@ -292,7 +294,7 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
     expect(r.container.querySelectorAll('.leaf-foot details.leaf-foot-why')).toHaveLength(2);
-    expect(txt(r, '.leaf-foot dd')).toMatch(/未日各有一句老忌讳/); // 通读 B60：「服药请遵医嘱」在展开里，标题不再说「该看病照常」
+    expect(txt(r, '.leaf-foot dd')).toMatch(/未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱/); // 第十轮 p10-9：白话直接写出来，原话再点一层
     expect(txt(r, '.leaf-foot dd')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });
@@ -348,32 +350,13 @@ describe('第三次回归 U-1：手机首屏四样先露出', () => {
   });
 });
 
-it('小屏先读日签，放大窗口后常看回到顶部，始终只显示一组', async () => {
-  const size = Object.assign(new EventTarget(), { matches: true });
+it('常看在日期卡里、宜忌前面，各机型、各字号同一处，只有一组（第十轮 p11-13）', async () => {
   const phone = Object.assign(new EventTarget(), { matches: true });
-  vi.stubGlobal('matchMedia', (query: string) => query.includes('max-height') ? size : query === '(max-width: 680px)' ? phone : { matches: false });
+  vi.stubGlobal('matchMedia', (query: string) => (query === '(max-width: 680px)' ? phone : { matches: false }));
   const { container } = await page('2026-12-10');
-  expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull();
-  size.matches = false;
-  act(() => { size.dispatchEvent(new Event('change')); });
-  await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
-  expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
-  const root = document.documentElement;
-  const previous = root.dataset.fs;
-  try {
-    root.dataset.fs = '3';
-    await waitFor(() => expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull());
-    phone.matches = false;
-    act(() => { phone.dispatchEvent(new Event('change')); });
-    await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
-    phone.matches = true;
-    act(() => { phone.dispatchEvent(new Event('change')); });
-    await waitFor(() => expect(container.querySelector('.today-main .leaf + .today-hero')).not.toBeNull());
-    root.dataset.fs = '0';
-    await waitFor(() => expect(container.querySelector('.today-page > .today-hero')).not.toBeNull());
-    expect(container.querySelectorAll('.today-hero')).toHaveLength(1);
-  } finally {
-    if (previous === undefined) delete root.dataset.fs;
-    else root.dataset.fs = previous;
-  }
+  const ok = () => { const h = container.querySelectorAll('.today-hero'); return h.length === 1 && !!h[0].closest('.leaf') && !!(h[0].compareDocumentPosition(container.querySelector('.leaf-yiji')!) & Node.DOCUMENT_POSITION_FOLLOWING); };
+  expect(ok()).toBe(true);
+  phone.matches = false;
+  act(() => { phone.dispatchEvent(new Event('change')); });
+  expect(ok()).toBe(true);
 });

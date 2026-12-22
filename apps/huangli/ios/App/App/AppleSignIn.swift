@@ -2,8 +2,8 @@ import UIKit
 import WebKit
 import Capacitor
 import AuthenticationServices
+import EventKitUI
 import WechatSDK
-import EventKit
 
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
@@ -40,7 +40,7 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppleSignInPlugin())
         bridge?.registerPluginInstance(WechatSignInPlugin())
-        bridge?.registerPluginInstance(DayCalendarPlugin())
+        bridge?.registerPluginInstance(CalendarPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -241,15 +241,46 @@ public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
     }
 }
 
-/// 加进手机日历：系统分享面板里没有「日历」，只能存成文件，所以直接写进系统日历。只要写入权限（iOS 17 起），读不到用户的日程。
-@objc(DayCalendarPlugin)
-public class DayCalendarPlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "DayCalendarPlugin"
-    public let jsName = "DayCalendar"
-    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise)]
+/// 加到日历：弹出系统自带的新建日程框，标题、日期、前一晚 8 点提醒都填好，用户自己点「添加」。
+/// iOS 17 起这个框不用读日历的权限；更早的系统回错误，网页那边改走系统分享。
+class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
+    let identifier = "CalendarPlugin"
+    let jsName = "CalendarAdd"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "add", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "addMany", returnType: CAPPluginReturnPromise)]
     private let store = EKEventStore()
+    private static let format = {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.calendar = Calendar(identifier: .gregorian)
+        format.dateFormat = "yyyy-MM-dd"
+        return format
+    }()
+    private var pending: CAPPluginCall?
 
     @objc func add(_ call: CAPPluginCall) {
+        guard #available(iOS 17.0, *), let title = call.getString("title"),
+              let day = call.getString("date").flatMap({ Self.format.date(from: $0) }) else { return call.reject("unavailable") }
+        DispatchQueue.main.async {
+            guard self.pending == nil, let page = self.bridge?.viewController else { return call.reject("unavailable") }
+            let store = EKEventStore()
+            let event = EKEvent(eventStore: store)
+            event.title = title
+            event.notes = call.getString("notes")
+            event.isAllDay = true
+            event.startDate = day
+            event.endDate = day
+            event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
+            let editor = EKEventEditViewController()
+            editor.eventStore = store
+            editor.event = event
+            editor.editViewDelegate = self
+            self.pending = call
+            page.present(editor, animated: true)
+        }
+    }
+
+    /// 一次加好几天（做七排期）：系统新建日程框一次只能填一条，分享面板里又没有「日历」，所以直接写进系统日历。只要写入权限（iOS 17 起），读不到用户的日程。
+    @objc func addMany(_ call: CAPPluginCall) {
         let days = (call.getArray("days") ?? []).compactMap { $0 as? JSObject }
         let done: (Bool, Error?) -> Void = { ok, _ in
             DispatchQueue.main.async { ok ? self.save(days, call) : call.reject("没有日历权限。", "denied") }
@@ -261,20 +292,18 @@ public class DayCalendarPlugin: CAPPlugin, CAPBridgedPlugin {
         guard !days.isEmpty, let calendar = store.defaultCalendarForNewEvents else { return call.reject("没有可用的日历。") }
         do {
             for day in days {
-                let ymd = (day["date"] as? String ?? "").split(separator: "-").compactMap { Int($0) }
-                guard ymd.count == 3, let title = day["title"] as? String,
-                      let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: ymd[0], month: ymd[1], day: ymd[2])) else {
+                guard let title = day["title"] as? String, let date = (day["date"] as? String).flatMap({ Self.format.date(from: $0) }) else {
                     throw CocoaError(.formatting)
                 }
                 let event = EKEvent(eventStore: store)
                 event.calendar = calendar
                 event.title = title
-                event.notes = day["note"] as? String
+                event.notes = day["notes"] as? String
                 event.isAllDay = true
                 event.startDate = date
                 event.endDate = date
                 event.availability = .free
-                if day["remind"] as? Bool == true { event.addAlarm(EKAlarm(relativeOffset: -15 * 3600)) } // 前一天早上九点，和 .ics 的 -PT15H 一样
+                event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
                 try store.save(event, span: .thisEvent, commit: false)
             }
             try store.commit()
@@ -283,5 +312,11 @@ public class DayCalendarPlugin: CAPPlugin, CAPBridgedPlugin {
             store.reset() // 有一条没存成就都不存，免得只加了一半
             call.reject("没能加进日历，请再试一次。")
         }
+    }
+
+    func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
+        controller.dismiss(animated: true)
+        pending?.resolve(["saved": action == .saved])
+        pending = nil
     }
 }

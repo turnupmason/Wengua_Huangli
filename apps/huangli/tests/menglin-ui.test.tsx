@@ -32,10 +32,10 @@ describe('解梦 ·《梦林玄解》', () => {
     fireEvent.click(screen.getByRole('button', { name: '解梦' }));
     await new Promise((r) => setTimeout(r, 300));
     expect(screen.queryByText('解梦结果已列出')).toBeNull();
-    expect(screen.queryByText(whole(/做了不好的梦，书里怎么化解/))).toBeNull();
+    expect(screen.queryByText(whole(/做了不好的梦，心里不安怎么办/))).toBeNull();
     fireEvent.click(half);
     fireEvent.click(screen.getByRole('button', { name: '解梦' }));
-    await screen.findByText(whole(/做了不好的梦，书里怎么化解/), undefined, { timeout: 8000 });
+    await screen.findByText(whole(/做了不好的梦，心里不安怎么办/), undefined, { timeout: 8000 });
     expect(screen.getByText(whole('哪些梦准、哪些不必当真：书里的原话'))).toBeTruthy();
   });
 });

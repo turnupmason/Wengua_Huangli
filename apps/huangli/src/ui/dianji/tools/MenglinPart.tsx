@@ -3,61 +3,58 @@
  * 梦象条目（原文、白话、书里附的梦例）、梦徵（历代记下来的真梦）、做了不好的梦书里怎么化解（梦禳）、哪些梦可占（梦原）。
  * 匹配与数据见 domain/menglin.ts；这里只管显示。
  */
-import { Fragment } from 'react';
 import { tidy } from '../../tidy';
 import { More, Tag } from '../answer';
-import { mlJian, mlPlainCut, mlTag, mlTone, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
+import { mlSoft, mlWord } from '../../../domain/dreamPlain';
+import { mlJian, mlPlainCut, zhunVerdict, type MenglinCheck, type MenglinEntry, type MenglinGande, type MenglinText, type MenglinZheng } from '../../../domain/menglin';
 
-/** 一条梦象：标题、书上的吉凶、白话在前、原文在后（原文用书上的标点），书里附的梦例收起。 */
 /** 推算 C1：白话里的校勘话去掉后，原文行注一句（原文字不改）。 */
 const CUT_NOTE = '；原文有缺字、存疑字，白话里从略';
-function MlItem({ e }: { e: MenglinEntry }) {
+/** 书上的判语说成白话（第十轮 p10-1：「贞吉　否凶」看不懂；凶的不标红）。 */
+const JX_SAY = { 吉: '老书说吉', 凶: '老书说凶', 平: '平常', 看情形: '看情形' } as const;
+/**
+ * 一条梦象：白话在前，原文、书上的判语、附的梦例收起（第十轮 p08-7：只留三行）。
+ * q：摆在外面的那几条，题目用用户的话（「锅」，不用「釜甑」），只露头一两句白话。
+ */
+export function MlItem({ e, q }: { e: MenglinEntry; q?: string }) {
   const bh = mlPlainCut(e.bh);
+  const soft = q ? mlSoft(e) : '';
+  const word = q ? mlWord(e, q) : '';
+  const yuan = e.y.length ? e.y.map(([, s]) => s) : e.li.map((l) => l.y);
   return (
-    <li className={e.jx === '吉' ? 'is-ji' : e.jx === '凶' ? 'is-xiong' : undefined}>
-      {/* 设计复审 g4-42：「贞吉　否凶」两句判语原挤在一个标签里，按全角空格拆成两个 */}
-      <b>{tidy(mlJian(e.t))}</b> {mlTag(e).split('　').filter(Boolean).map((t, i) => <Fragment key={i}>{i > 0 && ' '}<Tag tone={/凶/.test(t) ? 'xiong' : /吉/.test(t) ? 'ji' : mlTone(e.jx)}>{t}</Tag></Fragment>)}
-      <p>{tidy(bh.text)}</p>
-      <blockquote className="dj-yuan">
-        {(e.y.length ? e.y.map(([, s]) => s) : e.li.map((l) => l.y)).map((s, i) => <p key={i}>{tidy(s)}</p>)}
-        <small className="dj-by">{tidy(`《梦林玄解》${e.at}${bh.cut ? CUT_NOTE : ''}`)}</small>
-      </blockquote>
-      {e.y.length > 0 && e.li.length > 0 && (
-        <details className="dj-about">
-          <summary>{tidy(`书里附的梦例（${e.li.length} 则）`)}</summary>
-          {e.li.map((l, i) => {
-            const lb = mlPlainCut(l.bh);
-            return (
-              <div key={i} className="dj-li">
-                {lb.text && <p>{tidy(lb.text)}</p>}
-                <p className="dj-yuan">{tidy(l.y)}{lb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</p>
-              </div>
-            );
-          })}
-        </details>
-      )}
+    <li>
+      <b>{tidy(word ? `梦见${word}` : mlJian(e.t))}</b> <Tag tone={e.jx === '吉' ? 'ji' : 'ping'}>{JX_SAY[e.jx]}</Tag>
+      <p>{tidy(soft || bh.text)}</p>
+      <details className="dj-about">
+        <summary>{soft && soft !== bh.text ? '看全文和原文' : '看原文'}</summary>
+        {soft && soft !== bh.text && <p>{tidy(bh.text)}</p>}
+        <blockquote className="dj-yuan">
+          {yuan.map((s, i) => <p key={i}>{tidy(s)}</p>)}
+          <small className="dj-by">{tidy(`《梦林玄解》${e.at}「${e.t}」${e.g ? `，书上判为「${e.g.replace(/　/g, '，')}」` : ''}${bh.cut ? CUT_NOTE : ''}`)}</small>
+        </blockquote>
+        {e.y.length > 0 && e.li.length > 0 && <p>{tidy(`书里附的梦例（${e.li.length} 则）：`)}</p>}
+        {e.y.length > 0 && e.li.map((l, i) => {
+          const lb = mlPlainCut(l.bh);
+          return (
+            <div key={i} className="dj-li">
+              {lb.text && <p>{tidy(lb.text)}</p>}
+              <p className="dj-yuan">{tidy(l.y)}{lb.cut && <small className="dj-by">{tidy(CUT_NOTE.slice(1))}</small>}</p>
+            </div>
+          );
+        })}
+      </details>
     </li>
   );
 }
 
-/** 最贴近的几条，直接摊开。 */
-/** loose：没有一条说的情形和梦对得上（第九轮回归 v13-B1），照直说只沾到字。 */
-export function MlTop({ hits, loose = false }: { hits: MenglinEntry[]; loose?: boolean }) {
+/** 说到这个梦、又说得温和的一两条，直接摆开。 */
+export function MlTop({ hits, q }: { hits: MenglinEntry[]; q: string }) {
   if (!hits.length) return null;
   return (
     <section className="pro-card dj-ml">
-      <h3>{tidy(loose ? '《梦林玄解》没有说到这个情形，只沾到梦里字的几条' : '《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
-      <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} />)}</ul>
+      <h3>{tidy('《梦林玄解》怎么说')}<small>{tidy('明代陈士元、何栋如编，三十四卷')}</small></h3>
+      <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} q={q} />)}</ul>
     </section>
-  );
-}
-
-export function MlRest({ hits }: { hits: MenglinEntry[] }) {
-  if (!hits.length) return null;
-  return (
-    <More title={`《梦林玄解》另外 ${hits.length} 条`}>
-      <ul className="dj-cards">{hits.map((e) => <MlItem key={e.id} e={e} />)}</ul>
-    </More>
   );
 }
 
@@ -65,20 +62,20 @@ export function MlRest({ hits }: { hits: MenglinEntry[] }) {
 export function MlGande({ hits, when }: { hits: MenglinGande[]; when: string }) {
   if (!hits.length) return null;
   return (
-    <section className="pro-card dj-ml">
-      <h3>{tidy('按做梦的时节')}<small>{tidy(`《梦林玄解》甘德图，${when}`)}</small></h3>
+    <More title="按做梦的时节，书里另有几格">
+      <p>{tidy(`《梦林玄解》甘德图，${when}。`)}</p>
       <p>{tidy('书里另有两卷表，同一个梦按四季、春分秋分夏至冬至、当天的天干地支分别断吉凶。下面是这一天对得上的格子。')}</p>
       <ul className="dj-cards">
         {hits.map((g) => (
-          <li key={g.id} className={/吉|利|贵/.test(g.g) && !/不/.test(g.g) ? 'is-ji' : /凶|不/.test(g.g) ? 'is-xiong' : undefined}>
+          <li key={g.id}>
             <b>{tidy(`${g.c}：${g.t.replace(/　/g, '')}`)}</b>
-            {g.g && <> <Tag tone={/凶|不/.test(g.g) ? 'xiong' : /吉|利|贵/.test(g.g) ? 'ji' : 'ping'}>{g.g}</Tag></>}
+            {g.g && <> <Tag tone={/吉|利|贵/.test(g.g) && !/凶|不/.test(g.g) ? 'ji' : 'ping'}>{g.g}</Tag></>}
             {g.y && <p>{tidy(g.y)}</p>}
             <small className="dj-by">{tidy(`《梦林玄解》${g.at}`)}</small>
           </li>
         ))}
       </ul>
-    </section>
+    </More>
   );
 }
 
@@ -104,7 +101,7 @@ export function MlZheng({ hits }: { hits: MenglinZheng[] }) {
   );
 }
 
-function MlText({ list }: { list: MenglinText[] }) {
+function MlText({ list, warn }: { list: MenglinText[]; warn?: boolean }) {
   return (
     <>
       {list.map((x) => {
@@ -112,7 +109,8 @@ function MlText({ list }: { list: MenglinText[] }) {
         return (
           <div key={x.id} className="dj-mltext">
             <h4>{tidy(mlJian(x.t))}</h4>
-            <p>{tidy(xb.text)}</p>
+            {warn && RANG_WARN.filter(([re]) => re.test(x.t + x.bh)).map(([, w]) => <p key={w} className="dj-warn">{tidy(w)}</p>)}
+            <p>{tidy(`${warn ? '书里说：' : ''}${xb.text}`)}</p>
             <details className="dj-about">
               <summary>{tidy('看原文')}</summary>
               <blockquote className="dj-yuan">
@@ -127,12 +125,26 @@ function MlText({ list }: { list: MenglinText[] }) {
   );
 }
 
-/** 做了不好的梦：书里「梦禳」两卷的化解法。凶梦时默认展开。 */
-export function MlRang({ list, open }: { list: MenglinText[]; open?: boolean }) {
+/** 今天知道不能照做的（第十轮 p28-4），写在那一条最前。 */
+const RANG_WARN: [RegExp, string][] = [
+  [/丹砂|朱砂/, '丹砂、朱砂含汞，有毒，别戴在枕边，更别吞服。'],
+  [/麝/, '麝香孕妇别碰。'],
+];
+/** 做了不好的梦：一律收起（第十轮 p28-3）；先给两三样今天做得到的，咒语、画符、药方再收一层（p21-12）。 */
+export function MlRang({ list }: { list: MenglinText[] }) {
   if (!list.length) return null;
   return (
-    <More title="做了不好的梦，书里怎么化解" open={open}>
-      <MlText list={list} />
+    <More title="做了不好的梦，心里不安怎么办">
+      <ul>
+        <li>{tidy('醒了把枕头翻个面，闭眼定定神再睡。')}</li>
+        <li>{tidy('睡前少说话、少看手机，侧着睡，枕头垫高一点，别对着风口。')}</li>
+        <li>{tidy('书里说「恶梦压不过善行」：把手头的事好好做，就不必怕。')}</li>
+      </ul>
+      <details className="dj-about">
+        <summary>{tidy(`书里的老办法（咒语、画符、药方，${list.length} 篇）`)}</summary>
+        <p>{tidy('古人的做法，读着看看就好，别照做；符纸、药物都别吞服。')}</p>
+        <MlText list={list} warn />
+      </details>
     </More>
   );
 }

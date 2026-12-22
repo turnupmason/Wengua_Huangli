@@ -3,9 +3,9 @@
  * 百日＝第 100 天。只排日期，不择日、不判吉凶。各地算法不同（有的从第二天算起，现代也有缩成二十四天的），页面另写明。
  * D-0022 第 39 点（I-20）：加周年、三周年，按农历过世那天（闰月按同号的平月；那个月没有这一天取月底）。
  */
-import { icsText, type IcsDay } from './ics';
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 
+import { icsCalendar, type IcsDay } from './ics';
 import { NAMES, ZUOQI_LABELS } from './zuoqiLabels';
 export { ZUOQI_LABELS, zuoqiCaution } from './zuoqiLabels';
 
@@ -34,14 +34,14 @@ export function zuoqi(death: string): ZuoqiDay[] {
   return [...[...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) })), ...years];
 }
 
-/** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。 */
+/** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。第十轮 p19-13：每个日子前一天晚上提醒（写法共用 ics.ts）。 */
 /** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */
-export function zuoqiIcsDays(days: ZuoqiDay[], who = ''): IcsDay[] {
+export function zuoqiIcs(days: ZuoqiDay[], who = ''): IcsDay[] {
   const name = who.replace(/[\\,;\r\n]/g, '').slice(0, 8);
   return days.map((day) => {
     const key = ZUOQI_LABELS.indexOf(day.label);
     if (key < 0) throw new Error('排期格式错误');
-    return { uid: `zuoqi-${day.date.replace(/-/g, '')}-${key}`, date: day.date, title: name + day.label };
+    return { title: name + day.label, date: day.date, uid: `zuoqi-${day.date.replace(/-/g, '')}-${key}` };
   });
 }
-export const zuoqiCalendar = (days: ZuoqiDay[], now = new Date(), who = ''): string => icsText(zuoqiIcsDays(days, who), now);
+export const zuoqiCalendar = (days: ZuoqiDay[], now = new Date(), who = ''): string => icsCalendar(zuoqiIcs(days, who), now);

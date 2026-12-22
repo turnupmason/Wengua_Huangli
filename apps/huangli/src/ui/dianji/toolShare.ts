@@ -49,10 +49,12 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   // 先量好大字、小字、每条白话各几行，图随内容加高，不在半句处截断（第四轮 E-12：合婚、解梦截成「没有…」「可能…」）
   ctx.font = `700 84px ${SERIF}`;
   // 大字折两行时，句中有逗号且两半都放得下就在逗号后断（「梦见一条蛇在水里，」「我坐船过河」）
-  const half = /^(.+?[，、；：])(.+)$/.exec(x.big);
   const bigW = W - PAD * 2 - 160;
   const fit = wrapRows(m, x.big, bigW, 2);
-  const big = fit.length > 1 && half && m(half[1]) <= bigW && m(half[2]) <= bigW ? [half[1], half[2]] : fit;
+  // 冒号后先断（「梦见被蛇追着咬：」「多半是有件事想躲」），再看逗号、顿号
+  const cuts = [...x.big.matchAll(/[：，、；]/g)].map((c) => c.index! + 1).filter((i) => m(x.big.slice(0, i)) <= bigW && m(x.big.slice(i)) <= bigW && i < x.big.length);
+  const cut = cuts.find((i) => x.big[i - 1] === '：') ?? cuts[0];
+  const big = fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
   ctx.font = `40px ${SANS}`;
   const sub = x.sub ? wrapRows(m, x.sub, W - PAD * 2 - 160, 3) : [];
   ctx.font = `38px ${SANS}`;

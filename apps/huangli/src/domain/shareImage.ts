@@ -9,7 +9,7 @@ import { sayLite, whoSay } from './say';
 import { BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
-import { showPreview } from './shareDelivery';
+import { shortOf, showPreview } from './shareDelivery';
 export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
@@ -599,6 +599,57 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   paintFooter(ctx, h, { qr: x.qr, caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent: ZHU }); // 第四轮 O-10
 }
 
+/** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁）：日期、总评一句、宜忌各三件、二维码。 */
+export const shortSummary = (s: string) => /^.+?[。；]/.exec(s)?.[0].replace(/；$/, '。') ?? s;
+export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) {
+  canvas.width = W;
+  canvas.height = 1440;
+  const h = canvas.height;
+  const ctx = canvas.getContext('2d')!;
+  const IL = PAD + 64, IR = W - PAD - 64;
+  const [lunar, gz, ...jie] = x.lunar.split(' · ');
+  const { ym, day } = splitDate(x.date);
+  paintLeaf(ctx, h, { left: ym, right: '' });
+  const y0 = paintHero(ctx, PAD + BAND + 40, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (gz ?? ''), jie: jie.join('、') });
+  ctx.font = `600 46px ${SERIF}`;
+  const sum = wrap(ctx, shortSummary(x.summary), IR - IL, 2);
+  const yFoot = h - PAD - 316;
+  // 总评与宜忌两行合成一块，在日期和撕页线之间上下居中
+  const row = 96;
+  let y = y0 + (yFoot - y0 - sum.length * 66 - 30 - row * 2) / 2 + 48;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK;
+  for (const r of sum) { ctx.fillText(r, W / 2, y); y += 66; }
+  y += 30;
+  const ji = x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : '大事都不宜') : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
+  for (const [label, body, color] of [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]] as const) {
+    ctx.beginPath();
+    ctx.arc(IL + 40, y, 38, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.font = `700 42px ${SERIF}`;
+    ctx.fillStyle = LEAF;
+    ctx.fillText(label, IL + 40, y + 15);
+    ctx.textAlign = 'left';
+    ctx.font = `600 44px ${SERIF}`;
+    ctx.fillStyle = INK;
+    ctx.fillText(body, IL + 108, y + 15, IR - IL - 108);
+    y += row;
+  }
+  rule(ctx, yFoot, true);
+  const size = x.qr ? drawQr(ctx, x.qr, IL - 20, yFoot + 24, 270) : 0;
+  const tx = IL + (size ? size + 20 : 0);
+  drawBrand(ctx, tx, yFoot + 118, `600 54px ${SERIF}`, ZHU, 'left');
+  ctx.textAlign = 'left';
+  ctx.font = `600 36px ${SANS}`;
+  ctx.fillStyle = INK;
+  ctx.fillText(x.qr ? '扫码打开这一天' : BRAND_URL, tx, yFoot + 180, IR - tx);
+  ctx.font = `28px ${SANS}`;
+  ctx.fillStyle = INK3;
+  ctx.fillText('传统择日为民俗文化参考', tx, yFoot + 226, IR - tx);
+}
+
 /**
  * 画成 PNG 文件（等字体、编码都在这里，可以慢）；没画成给 null。
  * 改版：iPhone Safari 的系统分享必须在点按当下调用，中间等了字体、编码、签链接就静默失败；
@@ -635,7 +686,11 @@ export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: strin
 
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
 export const dayImageFile = (x: ShareImageContent) => renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`));
-export const todayImageFile = (x: TodayImageContent) => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
+export const todayImageFile = async (x: TodayImageContent) => {
+  const file = await renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`));
+  if (file) shortOf.set(file, () => renderPng((c) => drawTodayShort(c, x), follow(`问卦黄历-${x.date}-短版.png`)));
+  return file;
+};
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 

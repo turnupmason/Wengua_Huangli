@@ -107,9 +107,9 @@ describe('X6、X8、X9、X11 说法', () => {
     expect(pick).not.toMatch(/一般的日子就别用了/);
     expect(pick).toMatch(/新人的婚凶年只提醒，同样好的日子里排后/);
   });
-  it('上任、看病不提还没出生的孩子；「只看我点选」按事项记；分享图那行字按事项记、复制文字不带', () => {
+  it('上任、看病不提还没出生的孩子；圈的日子换事项也在；分享图那行字按事项记、复制文字不带', () => {
     expect(pick).toMatch(/const unbornSay = \(\(ks\) => \(\['titou', 'chuaner'\]\.includes\(event\)/);
-    expect(pick).toMatch(/const restKey = `huangli\.restOnly\.\$\{event\}`/);
+    expect(pick).toMatch(/huangli\.restDays/); // 第十轮 p06-8：「只看我点选的日子」改成「我只有这几天能办」，圈的日子一律列出来
     expect(pick).toMatch(/shareText\(\{ \.\.\.opts\(\), note: undefined,/);
   });
   it('折叠标题「（按女方出生年）」过这一页的叫法', () => {

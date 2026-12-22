@@ -9,7 +9,9 @@ import { guiyueOf } from '../src/ui/dianji/tools/HehunTool';
 import { wrapRows } from '../src/ui/dianji/toolShare';
 import { donggongOf } from '../server/donggong';
 import { searchEvents } from '../src/domain/eventSearch';
-import { LEFT, LOOSE, dreamHeadline, dreamLead, dreamSummary, matchDream, matchZhougong, zgPlain, type ZhougongEntry } from '../src/domain/dream';
+import { LEFT, LOOSE, dreamHeadline, dreamLead, matchDream, matchZhougong, zgPlain, type ZhougongEntry } from '../src/domain/dream';
+import { dreamThemes, themeTitle } from '../src/domain/dreamPlain';
+import { oldSay } from './oldSay';
 import { dreamIndex } from '../server/knowledge';
 import { cleanDoc } from '../src/domain/dianjiClean';
 import { hehun, type HehunTables } from '../src/domain/hehun';
@@ -71,7 +73,7 @@ describe('T9 选日子搜索（18 个词）', () => {
     for (const q of ['办卡', '发朋友圈', '修车', '保养车']) expect(searchEvents(q).none, q).toMatch(/日常小事，不用挑日子/);
     expect(searchEvents('新生儿上户口').none).toMatch(/办证件、跑手续，不用挑日子/);
     expect(searchEvents('新生儿上户口').hits).toEqual([]);
-    expect(searchEvents('买股票').none).toMatch(/古书里没有相近的事，不硬对/);
+    expect(searchEvents('买股票').none).toMatch(/老黄历里没有写/);
     expect(searchEvents('买股票').hits).toEqual([]);
     expect(searchEvents('做美甲').hits[0].note).toMatch(/^「美甲」一般不用挑日子/);
     expect(searchEvents('暂厝').hits[0].note).toMatch(/殡仪馆排/);
@@ -103,7 +105,7 @@ describe('T1 解梦配句', () => {
     const west = matchDream(all, q);
     return {
       head: dreamHeadline({ lead, tai: false, close: zg.filter((e) => !LOOSE.has(e)).length, west, qingren: false, q, short: (e) => zgPlain(e, BH).replace(/^梦见[^，]+，/, '').replace(/。$/, '') }),
-      lead, zg, west: west.map((d) => d.name), sum: dreamSummary(zg, west.map((d) => d.name), q),
+      lead, zg, west: west.map((d) => d.name), sum: oldSay(q),
       rows: (lead?.kind === 'mixed' ? lead.pair : zg.filter((e) => !LOOSE.has(e) && (LEFT.get(e) ?? 9) <= 1)).filter((e) => lead?.kind !== 'one' || e !== lead.e).map((e) => e.ju),
     };
   };
@@ -145,8 +147,8 @@ describe('T1 解梦配句', () => {
     expect(rain.zg.length).toBeGreaterThan(0);
     expect(rain.zg.every((e) => LOOSE.has(e))).toBe(true);
   }, 60000);
-  it('v9-T4：周公书只说到掉牙时，说清考试那几样老书里没有', async () => {
-    expect((await head('梦见考试找不到考场，又梦见牙掉了')).sum).toMatch(/梦里的考试.*《周公解梦》没说到/);
+  it('v9-T4：考试和掉牙一起梦见，两样都说到（原总评的「没说到」一句已并进答案卡）', async () => {
+    expect(themeTitle(dreamThemes('梦见考试找不到考场，又梦见牙掉了'))).toMatch(/考试.*掉牙/);
   }, 60000);
 });
 

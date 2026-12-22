@@ -158,7 +158,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
 .share-preview-box img { width: auto; max-width: 100%; height: auto; max-height: 62vh; justify-self: center; object-fit: contain; border-radius: 6px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); -webkit-touch-callout: default; }
 .share-preview-tip { text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.share-preview-btns { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.share-preview-btns { display: grid; grid-template-columns: 1fr; grid-auto-flow: column; grid-auto-columns: auto; gap: 10px; } /* 第十轮 p38-6：今日图多一颗「换短版」，仍排一行 */
 .share-preview-btns button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .share-preview-btns button.is-plain { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 
@@ -640,7 +640,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest { font-size: 
   .app .today-hero .today-quick button.more { flex-grow: 0; }
   .app .today-page .leaf-body { --lb-g: 22px; }
   .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; }
-  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0 .45em; font-size: var(--fs-md); } /* 第九轮 U6（n4-R5）：.94rem 是孤档 15.04px，归到正文档 */
+  .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0; /* 干支之间已有全角空格，再加间距 390 宽就折行 */ font-size: var(--fs-md); } /* 第九轮 U6（n4-R5）：.94rem 是孤档 15.04px，归到正文档 */
   .app .today-page .leaf-gz > * { white-space: nowrap; }
   .app .today-page .leaf-week { text-wrap: balance; }
 }
@@ -775,7 +775,7 @@ html.preview-open { overflow: hidden; }
    和「次吉」（暗底绿框绿字）、「凶」（淡红底无框）仍一眼分得开 */
 @media screen and (prefers-color-scheme: dark) {
   .app .zl-clock li[data-lv='大吉'] { background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); border-color: var(--ji); }
-  .app .zl-clock li[data-lv='大凶'] { background: color-mix(in srgb, var(--xiong) 32%, var(--leaf)); border-color: var(--xiong); }
+  .app .zl-clock li[data-lv='大凶'] { background: var(--leaf); border-color: var(--xiong); } /* 第十轮 p35-7：深色里原来混出灰褐，只留红边 */
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
 }
@@ -1278,7 +1278,7 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .today-page .leaf-chon
 .app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 999px; }
 .app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
-.app .alm-events > .alm-events-more { border-style: dashed; color: var(--mo-2); background: none; }
+.app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }
 
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
@@ -1297,3 +1297,4 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-jia-bar .alm-jia-paren { display
 .app .alm-list .seals .alm-minnan { max-width: 4.6em; text-align: right; line-height: 1.35; }
 html:is([data-fs='2'], [data-fs='3']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; }
 @media screen and (max-width: 370px) { html:is([data-fs='0'], [data-fs='1']) .app .alm-list .seals .alm-minnan { max-width: none; text-align: left; } }
+html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }

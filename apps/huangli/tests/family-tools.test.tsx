@@ -24,6 +24,7 @@ describe('专项推算 · 家庭用户', () => {
   it('只填出生日期的复姓宝宝先列候选，详情依据排后，六字不说成八字', async () => {
     render(<Tools id="qiming" />);
     change(screen.getByLabelText('姓'), '欧阳');
+    change(screen.getByLabelText(/男孩还是女孩/), '都'); // 第十轮 p15-2：配名先选
     change(document.querySelector('input[type=date]')!, '2026-11-14');
     submit();
     await screen.findByText(whole('按出生时间看五行'), undefined, { timeout: 12000 });
@@ -57,7 +58,7 @@ describe('专项推算 · 家庭用户', () => {
     expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
     expect(document.body.textContent).toMatch(/周年和三周年按农历同月同日算/);
     change(document.querySelector('input[type=date]')!, '2024-12-31');
-    for (const name of ['分享图片', '复制文字', '加进日历']) {
+    for (const name of ['分享图片', '复制文字', '加到日历']) {
       expect(screen.getByRole('button', { name }).matches(':disabled')).toBe(true);
     }
   });
@@ -93,7 +94,7 @@ describe('专项推算 · 家庭用户', () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ basis: { judged }, month: { days: [judged] } })));
     render(<Tools id="zuoxiang" trial />);
-    change(screen.getByLabelText(/房子大门朝向/), '午');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'zhuangxiu');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
@@ -105,13 +106,13 @@ describe('专项推算 · 家庭用户', () => {
     vi.stubGlobal('fetch', vi.fn(async (_url, init) =>
       Response.json(JSON.parse(init.body).kind === 'basis' ? { judged } : { days: [judged] })));
     render(<Tools id="zuoxiang" />);
-    change(screen.getByLabelText(/房子大门朝向/), '午');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'kaiye');
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
     await screen.findByText(byText(/这个月都只是「平」/));
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
-    change(screen.getByLabelText(/房子大门朝向/), '子');
+    change(screen.getByLabelText('大门朝向（24 个方向）'), '子');
     submit();
     expect(document.querySelector('.dj-zx-days')).toBeNull();
   });

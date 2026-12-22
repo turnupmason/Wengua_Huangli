@@ -7,10 +7,11 @@ import { tidy } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
 import { jiaNames, leadBirth, useJia } from '../../../services/jia';
 import { fetchLeaf } from '../../../services/api';
-import { laoJi } from '../../../domain/plain';
+import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacShared';
+import { laoJi, leafSummary } from '../../../domain/plain';
 import { JIAO_JING, JIAO_XUANZE, WANG, dayFor, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -41,7 +42,21 @@ const POS: Record<string, { tone: Tone; say: string; yi: string; bu: string }> =
   友: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
   亲: { tone: 'ji', say: '宜和人亲近', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
 };
-const HEAD: Record<Tone, string> = { ji: '是你的好日子', xiong: '不宜办大事', ping: '有宜有忌' };
+// 第十轮 p01-5 p11-11：先说「这一套里」，不说「是你的好日子」——黄历同一天可能说大事不宜
+const HEAD: Record<Tone, string> = { ji: '对你偏好', xiong: '对你宜静养', ping: '对你有宜有忌' };
+/** 第十轮 p03-8：不好认的宿名注上读音。 */
+const PIN: Record<string, string> = { 亢: 'kàng', 氐: 'dī', 箕: 'jī', 奎: 'kuí', 娄: 'lóu', 胃: 'wèi', 昴: 'mǎo', 毕: 'bì', 觜: 'zī', 参: 'shēn', 轸: 'zhěn', 翼: 'yì' };
+const xiuSay = (x: string) => `${x}宿${PIN[x] ? `（${x}读 ${PIN[x]}）` : ''}`;
+/** 第十轮 p03-2：宿曜说宜的这几样，黄历这天凶的点名说（和「今日」「选日子」同一处等级）。 */
+const PLAIN_ID: [RegExp, EventId, string][] = [
+  [/报到/, 'shangren', '入职'], [/谈生意|各种事/, 'qiyue', '签约'], [/各种事/, 'kaiye', '开业'], [/搬家|各种事/, 'banjia', '搬家'], [/修整房子/, 'xiuzao', '修房'], [/安放新床/, 'anchuang', '安床'],
+  [/谈婚事/, 'dinghun', '订婚'], [/学习/, 'ruxue', '入学'], [/看病/, 'qiuyi', '看病'], [/各种事/, 'chuxing', '出远门'],
+];
+export function huangliSay(l: Leaf, when: string, yi: string): string {
+  const off = laoJi(l.ji) || l.ji.includes('诸事不宜') ? [] : PLAIN_ID.filter(([re, id]) => re.test(yi) && /凶/.test(l.tiers?.[id] ?? '')).map(([, , t]) => t);
+  const text = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers).text.replace(/^总的来说：(这天)?/, '').replace(/。$/, '');
+  return `黄历是另一套，办事以黄历为准：${when}${text}${off.length ? `；宿曜说宜的${off.join('、')}，黄历这天不宜` : ''}。`;
+}
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，大吉', 金刚峰日: '又逢「金刚峰日」，宜做需要魄力的事', 罗刹日: '又逢「罗刹日」，不宜办大事' };
 
@@ -68,12 +83,12 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
 export default function SuyaoTool() {
   const [jia] = useJia();
   const [now] = useState(nowParts);
-  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: leadBirth(jia) ?? '', b: '', day: now.date }, jia.name);
+  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : leadBirth(jia) ?? '', b: '', day: now.date }, jia.name);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
-  // 第九轮 T6（v2-B1）：黄历（今日页）这天诸事不宜的，宿曜说「好日子」时一并说清是两套（等级都不改）
-  const [leafBad, setLeafBad] = useState('');
+  // 第十轮 p01-5 p03-2：每天都把黄历这天怎么说写在标题下（第九轮 T6 只在诸事不宜时写）
+  const [leaf, setLeaf] = useState<Leaf | null>(null);
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
   const [nan, nv] = jiaNames(jia);
@@ -96,15 +111,15 @@ export default function SuyaoTool() {
     const b = form.b ? personOf(form.b) : undefined;
     const week = Array.from({ length: 7 }, (_, i) => addDay(form.day, i)).filter(ok).map((d) => dayFor(a.xiu, d));
     setRes({ a, b, day: dayFor(a.xiu, form.day), dayB: b && dayFor(b.xiu, form.day), week });
-    setLeafBad('');
+    setLeaf(null);
     const day = form.day;
-    fetchLeaf(day).then((l) => { if (l.date === day) setLeafBad(laoJi(l.ji) ? `逢${laoJi(l.ji)}，大事不宜` : l.ji.includes('诸事不宜') ? '诸事不宜' : ''); }, () => {});
+    fetchLeaf(day).then((l) => { if (l.date === day) setLeaf(l); }, () => {});
   };
   useReplay(run);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
-    <p className="dj-chips pro-wide">{tidy([...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
+    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
@@ -129,18 +144,19 @@ export default function SuyaoTool() {
           const when = d.date === now.date ? '今天' : md(d.date);
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
           const rows: [ReactNode, ReactNode][] = [
-            ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`《宿曜经》按农历生日（${res.a.text}）给你定的星宿，一辈子不变`)}</small></>],
+            ['你的本命宿', <>{xiuSay(res.a.xiu)}<small>{tidy(`「宿」是天上的一组星；按农历生日（${res.a.text}）定，一辈子不变`)}</small></>],
             ['宜', p.yi],
             ['不宜', p.bu],
           ];
-          if (res.b && rel) rows.push(['你们两人', <>{rel.jing ? '合得来' : '要多用心相处'}<small>{tidy(`对方本命${res.b.xiu}宿；${rel.jing ? '经里说你们这样的可以结交' : '经里说你们不算最投缘，交往多体谅'}`)}</small></>]);
+          // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
+          if (res.b && rel) rows.unshift(['你们两人做朋友', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}。这一条只看交朋友投不投缘，不是看婚姻；谈恋爱、结婚合不合，以`)}<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>{tidy('为准')}</small></>]);
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
-                tone={p.tone}
-                head={leafBad && p.tone === 'ji' ? `本命${res.a.xiu}宿：《宿曜经》说${when}是你的好日子` : `本命${res.a.xiu}宿，${when}${HEAD[p.tone]}`}
-                say={tidy(`经里说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。${leafBad ? `黄历上这天${leafBad}（和「今日」同一说法）；《宿曜经》是另一套，搬家、开业这类大事以黄历和「选日子」为准。` : ''}`)}
+                tone={p.tone === 'xiong' ? 'ping' : p.tone} // 第十轮 p31-10：红边只留给真不能办的结论
+                head={`宿曜这一套里，${when}${HEAD[p.tone]}`}
+                say={tidy(`${leaf ? huangliSay(leaf, when, p.yi) : '黄历是另一套，办事以黄历为准。'}宿曜说${when}${p.say}${d.special ? `；${SPECIAL_SAY[d.special.name]}` : ''}。`)}
                 rows={rows}
               />
               <Todo
@@ -150,11 +166,12 @@ export default function SuyaoTool() {
                   <>{tidy('这是佛经里的说法，和黄历是两套，说法会不一样；搬家、结婚这类大事，以')}<a className="dj-inline" href="#/pick">「选日子」</a>{tidy('为准。')}</>,
                 ]}
               />
+              <ShareBar tool="宿曜本命宿" path="suyao" big={`我的本命宿是${res.a.xiu}宿，${when}${HEAD[p.tone].replace('你', '我')}`} lines={[`宜：${p.yi}`, `不宜：${p.bu}`, ...(res.b && rel ? [`两人做朋友：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h">{`${md(res.week[0].date)}起一周对你宜不宜`}</h3>
                 <TagTable caption="接下来七天对你宜不宜" rows={res.week.map((x) => {
                   const q = POS[x.pos.name];
-                  return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(q.tone === 'xiong' ? `不宜${q.bu}` : `宜${q.yi}`) };
+                  return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? `宜${q.yi}；不宜${q.bu}` : `宜${q.yi}`) };
                 })} />
               </section>
               <More title={`${when}经书原话（卷上、卷下）`}>

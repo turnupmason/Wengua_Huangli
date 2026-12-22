@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { leafAnswer, monthCells, oftenOf, tzFnOf } from '../server/almanac';
+import { calCells, leafAnswer, oftenOf, tzFnOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, RULESET_TAG, type EventId } from '../src/domain/almanacShared';
 import { holidayOf, holidayLine } from '../src/domain/holidays';
@@ -82,7 +82,7 @@ const bootNames: Record<string, string> = {};
 const monthStart = new Date();
 for (let shift = -2; shift <= 10; shift++) {
   const month = new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + shift, 1)).toISOString().slice(0, 7);
-  const data = { rules: RULESET_TAG, month, cells: monthCells(month) };
+  const data = { rules: RULESET_TAG, month, cells: calCells(month) };
   if (shift === 0 || shift === 1) {
     initialMonths[month] = data;
     for (const { sub } of data.cells) {

@@ -51,10 +51,10 @@ async function freeFlow(page, name) {
   await teaserDone(page);
   const teaser = await page.textContent('.alm-teaser');
   assert(/搬家入宅/.test(teaser) && /好日子|可考虑|没有宜/.test(teaser), `${name}: 免费：本月搬家预告（${teaser.trim().slice(0, 50)}…）`);
-  // 开通卡收在「会员可看逐日等级、依据和时辰」折叠里，点开才看到按钮
+  // 开通卡收在「会员多看什么」折叠里，点开才看到按钮
   await page.click('details:has(.alm-lock) > summary');
   const lock = page.locator('.alm-lock');
-  assert((await lock.count()) === 1 && /逐日等级/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「开通会员」按钮`);
+  assert((await lock.count()) === 1 && /每天为什么好/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '开通会员' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「开通会员」按钮`);
   await page.waitForFunction(() => document.querySelectorAll('.alm-cell').length >= 28, null, { timeout: 15000 }).catch(() => {});
   assert((await count(page, '.alm-cell')) >= 28, `${name}: 免费：月历照常有`);
   await noMemberOnly(page, `${name}: 免费本月`);
