@@ -24,6 +24,7 @@ final class WidgetCheck: XCTestCase {
         app.launch()
         let moon = app.switches.containing(NSPredicate(format: "label CONTAINS %@", "初一")).firstMatch
         XCTAssertTrue(moon.waitForExistence(timeout: 60), "提醒页没出来")
+        sleep(8) // 慢机器上开关已经读得到、画面还停在加载页（2026-12-22 截图），这时点下去没有反应
         shot("1-提醒页")
         moon.tap()
         // 系统的允许框
