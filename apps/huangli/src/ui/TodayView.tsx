@@ -1010,7 +1010,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）
   const fest = [hol || WEST[tm.slice(5)], f.festival || f.jieqi, bai].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i).slice(0, 2);
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
-  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : t.includes('：') ? '，' /* 两个冒号叠着念不顺（N07-J） */ : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}${tai && !t.includes('胎神') ? `。${tai}` : '' /* 晚上才有空看的，想知道明天哪儿别动（r40-新3） */}`] as const;
+  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : t.includes('：') ? '，' /* 两个冒号叠着念不顺（N07-J） */ : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神、上香、吃斋的先备好；` : ''}${t}${tai && !t.includes('胎神') ? `。${tai}` : '' /* 晚上才有空看的，想知道明天哪儿别动（r40-新3） */}`] as const;
 }
 /** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
 const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;

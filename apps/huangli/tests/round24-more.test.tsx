@@ -64,3 +64,27 @@ it('双胞胎满两个月、三个月各说一声，并成一条（r23-A）', as
   const n = moreNotices({ birth: true } as never, '2026-12-23', []).filter((x) => /个月了/.test(x.title)).map((x) => `${x.at} ${x.title}`);
   expect(n).toEqual(['2027-02-10T10:00 哥哥、妹妹满两个月了', '2027-03-10T10:00 哥哥、妹妹满三个月了', '2027-06-10T10:00 哥哥、妹妹满六个月了']);
 });
+
+describe('收一批小毛病', () => {
+  it('只说签合同的，办完不推搬家、买车；租房的照推搬家（34d-3）', async () => {
+    const { stepsOf } = await import('../src/domain/nextThing');
+    expect(stepsOf('deal', '2027-01-08', '2027-01-08', { name: '签合同' })).toEqual([]);
+    expect(stepsOf('deal', '2027-01-08', '2027-01-08', { name: '签租房合同' }).map((x) => x.name)).toContain('搬家');
+  });
+  it('初一只在最后三天上桌面倒数（r05-32-2）', async () => {
+    const { widgetJson } = await import('../src/services/remind');
+    const w = JSON.parse(widgetJson([], '2027-01-04', [{ title: '初一', date: '2027-01-08', from: '2027-01-05' }])) as { picks: { d: string; name: string; f?: string }[] };
+    expect(w.picks).toEqual([{ d: '2027-01-08', name: '初一', f: '2027-01-05' }]);
+  });
+  it('定了辞职，当天晚上不再列「出门前看一眼」（r24d-4）', async () => {
+    const { render } = await import('@testing-library/react'), { PrepList } = await import('../src/ui/NextThing');
+    vi.setSystemTime(new Date('2027-01-05T09:00:00+08:00'));
+    expect(render(<PrepList name="辞职" date="2027-01-05" today="2027-01-05" />).container.textContent).toMatch(/出门前看一眼/);
+    vi.setSystemTime(new Date('2027-01-05T21:30:00+08:00'));
+    expect(render(<PrepList name="辞职" date="2027-01-05" today="2027-01-05" />).container.textContent).toBe('');
+  });
+  it('从日历点回来、点了「记回来」，接着能填生日（N29d-2）', async () => {
+    const act = async (c: HTMLElement) => { for (let i = 0; i < 40; i++) { const b = [...c.querySelectorAll('button')].find((x) => /记回来/.test(x.textContent ?? '')); if (b) { b.click(); break; } await new Promise((r) => setTimeout(r, 100)); } await new Promise((r) => setTimeout(r, 600)); };
+    expect((await see('#/today?d=2027-01-14&n=考试出成绩&from=cal', { tag: 'r24-memo', act })).face.join('\n')).toMatch(/以前填过生日的，也填回来/);
+  }, 60000);
+});

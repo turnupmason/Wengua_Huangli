@@ -61,6 +61,8 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   if (chain === 'deal' && o.shop) return [
     { name: '装修开工', when: '店面交到手以后', ...go('zhuangxiu', date, today) },
     { name: '开业', when: '装修好、执照办下来', ...go('kaiye', plus(date, 45), today) }];
+  // 只说签合同的，不猜是买房还是买车（34d-3）
+  if (chain === 'deal' && /合同|协议/.test(o.name ?? '') && !/房|车|租/.test(o.name ?? '')) return [];
   if (chain === 'deal') return [
     { name: '搬家', when: '买房、租房的', ...go('banjia', date, today) },
     { name: '头一次出远门', when: '买车的', ...go('chuxing', date, today) }];

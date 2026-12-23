@@ -11,7 +11,7 @@ import { apiBase, tzName } from '../services/api';
 import { useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useTa } from '../services/ta';
-import { useOpen } from '../services/homeLine';
+import { doneDates, useOpen } from '../services/homeLine';
 import { calSays } from '../services/nextAsk';
 import type { Coming } from '../services/picked';
 import { DriveAsk, PickChanges } from './PickedDays';
@@ -125,7 +125,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       {inOrder([
       ['picked', picks.length > 0 && mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
-      ['cut', r.cut && <Row on set={(v) => void change({ cut: v }, v)} title="该理发了">
+      ['cut', (r.cut || doneDates(nowClock().day).some((x) => x.event === 'titou')) /* 剪过一回的，那一问没点也能在这里开（r25d-2） */ && <Row on={!!r.cut} set={(v) => void change({ cut: v }, v)} title="该理发了">
         <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前三天说，好先约；到四周还没有合适的，就那天说。')}</p>
       </Row>],
       ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">

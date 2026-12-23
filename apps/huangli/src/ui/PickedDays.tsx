@@ -109,6 +109,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const l = lineOf(xs, today);
   const [tap, setOpen] = useState<boolean>();
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
+  const [back, setBack] = useState(false);
   const open = tap ?? xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
@@ -119,7 +120,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const lost = !!memo && !(/生日|忌日|周年|诞/.test(memo) && readFamily().length) /* 家里的日子还存着的不用说 */ && /^\d{4}-\d\d-\d\d$/.test(day) && !comingDates('').some((x) => (x.date === day || x.every) && x.name.replace('出', '') === memo.replace('出', ''));
   return (
     <>
-      {lost && <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} /></Suspense>}
+      {lost ? <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
       {l && <p className="today-next today-picked">
         <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}

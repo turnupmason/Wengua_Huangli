@@ -53,7 +53,7 @@ export function PrepList({ name, event, date, today, brief }: { name: string; ev
   const [done, setDone] = useState(() => ticked({ name, date }));
   const n = daysTo(date, today);
   const here = p && stageAt(p, n);
-  if (!p || (brief && !here)) return null;
+  if (!p || (brief && !here) || (n === 0 && nowClock().h >= 18) /* 当天晚上，该办的早办了（r24d-4） */) return null;
   if (n === 0) p.eve = p.eve.filter((t) => !/早点睡|早点休息/.test(t)); // 当天早上不说早点睡（N29d-3）
   const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); };
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
@@ -82,6 +82,7 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
   // 同一个事项、两件事的（订婚和过大礼、签约和过户）照叫法认，不拿这一件顶那一件（r11-B2、r09-A4）
   const twin = (s: { name: string; e?: EventId }) => s.name === '过大礼' || s.name === '过户、上牌';
   const xs = stepsAhead(stepsOf(chain, date, today, { wedding, death, name, noWed, shop: chain === 'reno' ? ((s) => { const j = s.sets[s.cur] ?? {}; return !!j.places?.find((p) => p.name === placeFrom(readPlace(), j, 'zhuangxiu'))?.shop; })(loadStore()) : chain === 'deal' && !/房|车/.test(name) && ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore()) }), today).filter((s) => !s.e || (twin(s) ? !doneDates(today).some((x) => x.event === s.e && s.name.startsWith(x.name)) : !did.includes(s.e))).map((s) => ({ ...s, date: s.date ?? (s.e && coming.find((x) => x.event === s.e && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)))?.date) }));
+  if (!xs.length && chain === 'deal') return null;
   return (
     <div className={`next-steps${chain === 'sang' ? ' is-sang' : ''}`}>
       <h3>接下来</h3>
@@ -567,12 +568,12 @@ export function CalBirth() {
 }
 
 /** 记一下的那天（出成绩、下一针）从手机日历点回来，这台手机上没有了：先说是哪件事，当场能记回去（N29-3）。 */
-export function CalMemo({ name, date, today }: { name: string; date: string; today: string }) {
+export function CalMemo({ name, date, today, back }: { name: string; date: string; today: string; back?: () => void }) {
   const n = daysTo(date, today);
   return (
     <div className="next-ask" role="group" aria-label="日历里的日子">
       <p>{tidyUser(`${n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n)}${n < 0 ? '，已经过了' : '。日历里的还在，这台手机上没存着'}。`)}</p>
-      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => keepDates('next', [...(readKept().next ?? []).filter((k) => k.every || k.date >= today), { name, date, hash: `#/today?d=${date}` }])}>记回来</button></div>}
+      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => { back?.(); keepDates('next', [...(readKept().next ?? []).filter((k) => k.every || k.date >= today), { name, date, hash: `#/today?d=${date}` }]); }}>记回来</button></div>}
     </div>
   );
 }

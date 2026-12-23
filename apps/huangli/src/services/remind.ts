@@ -155,10 +155,10 @@ const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('
  * 家里的日子和定好的排在一起，谁近先说谁（r19-4）；家有孕妇的，大字写胎神在哪、「忌」头一件是别动那里（L05-2）；宜不留空（L02-11、r16-11）。
  * talks：这天说什么，和提醒、首句同一份（domain/talk.ts）。
  */
-export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
+export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string; /** 从哪天起才倒数 */ from?: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
   const f = follow;
   const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
-  const picks = ([...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, /* 家里的日子还有半个月以上的，排在自己定的那件后面（p13-L3） */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 5).map(({ late: _, ...x }) => x);
+  const picks = ([...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, ...(h.from ? { f: h.from } : {}), /* 家里的日子还有半个月以上的，排在自己定的那件后面（p13-L3） */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 5).map(({ late: _, ...x }) => x);
   return JSON.stringify({
     tz: chosenZone() ?? '',
     days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...(x.ji.length ? x.ji : [x.md ? '多数大事' : '无特别所忌']) /* 有一两件还能办的，也别空着（r27-C7） */].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),
@@ -194,8 +194,10 @@ async function run() {
   if (days.length) {
     const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
     talks = await myTalks(days, r.daily);
+    // 开了初一十五提醒的，桌面上最后三天也倒数（r05-32-2）
+    const moon = r.moon ? (await import('../domain/lunarNext')).moonDays(today).slice(0, 2).map((x) => ({ title: x.lunar.slice(-2), date: x.date, from: ymd(new Date(Date.parse(`${x.date}T12:00:00`) - 3 * 864e5)) })) : [];
     saveTalks([...readTalks().filter((t) => t.d < days[0].d), ...talks], today);
-    await WidgetData.set({ json: widgetJson(days, today, ((q) => home.map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), taiOf(j), jiaDue(j, today), ((q) => talks.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets())) }).catch(() => {});
+    await WidgetData.set({ json: widgetJson(days, today, ((q) => [...home, ...moon].map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), taiOf(j), jiaDue(j, today), ((q) => talks.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets())) }).catch(() => {});
   }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
   // 没取到时，已排好的每天一句留着不清，别的照排

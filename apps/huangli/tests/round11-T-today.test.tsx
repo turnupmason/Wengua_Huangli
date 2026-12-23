@@ -138,7 +138,7 @@ describe('最近的日子', () => {
     for (const t of ['10:00', '21:30']) {
       vi.setSystemTime(new Date(`${TODAY}T${t}:00`));
       const r = page(TODAY);
-      await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神上香的先备好/g), t).toHaveLength(1), { timeout: 20000 });
+      await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神、上香、吃斋的先备好/g), t).toHaveLength(1), { timeout: 20000 });
       r.unmount();
     }
   }, 60_000);
@@ -146,7 +146,7 @@ describe('最近的日子', () => {
     const r = page(TODAY);
     // 明天就是十五：不跳过去说下个，说明天要备什么（N03-7、L04-B）
     await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/明天周三，十五。/), { timeout: 20000 });
-    await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神上香的先备好/g)).toHaveLength(1), { timeout: 20000 }); // 只说一回，不两行都说
+    await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神、上香、吃斋的先备好/g)).toHaveLength(1), { timeout: 20000 }); // 只说一回，不两行都说
     expect(T(r, '.leaf-ahead')).not.toMatch(/下个初一十五/);
     fireEvent.click(screen.getByLabelText('后一天'));
     await waitFor(() => expect(document.title).toMatch(/^12月23日黄历/));

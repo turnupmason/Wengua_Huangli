@@ -18,7 +18,7 @@ export async function fewOf(today: string, jia: Parameters<typeof weekOfDays>[1]
   const often = localStorage.getItem('huangli.often') ?? '', far = event === 'chuxing' && trips().length > 1; // 常出门的：下一趟哪天
   const busy = new Set(openDates(today).filter((x) => !(x.event && LITTLE.has(x.event))).map((x) => x.date));
   const things = (w?.things ?? []).flatMap((t): Few[] => {
-    const d = t.days.find((x) => x.date > today)?.date;
+    const next = t.days.filter((x) => x.date > today), d = (next.find((x) => x.note === '更好') /* 首页也说这天更好（r25d-4） */ ?? next[0])?.date;
     if (!d || (t.event === event && !far) || (t.state && !(far && t.event === event && t.state.startsWith('last'))) || !(far && t.event === event) && !['titou', 'yanke'].includes(t.event) && !often.includes(`"${t.event}"`)) return [];
     return [{ name: t.name, date: d, hash: t.own ? `#/today?d=${d}` : `#/pick?e=${t.event}&m=${d.slice(0, 7)}&d=${d}` }];
   }).filter((x) => !busy.has(x.date) /* 那天定了返程，不推去理发（r07-N6） */).sort((a, b) => Number(b.hash.includes('=chuxing&')) - Number(a.hash.includes('=chuxing&')));
