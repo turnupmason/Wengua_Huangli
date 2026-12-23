@@ -26,8 +26,6 @@ export interface Home {
   done?: (label: string, d: string) => boolean;
   /** 只管刚办完、刚看过病的：定在今天的，宜忌里照样列。 */
   rest?: (label: string, d: string) => boolean;
-  /** 这天按主事那位的宿曜不剃头、不剪指甲、不做新衣服（N11-2）。 */
-  noCut?: (d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
 }
@@ -106,7 +104,7 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);
   }
-  if ((p.k && h?.done?.(p.k, d)) || (h?.noCut?.(d) && (p.k === '理发' || /新衣|新买的衣服/.test(p.t + p.s))) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
+  if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
     const q = plainTip(d, b);
     return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? { d, t: '适合听听音乐', s: '放几首喜欢的歌，松快松快' } : q;
   }
@@ -114,4 +112,4 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
 }
 /** 宜的事按家里情况去掉几样：刚办完的；成了家的不说订婚、结婚；怀着的不说搬家、装修、动土、安床。 */
 export const homeYi = (h: Home | undefined, d: string, yi: string[]): string[] => !h ? yi : h.yue?.(d) ? []
-  : yi.filter((l) => !h.done?.(l, d) && !(l === '理发' && h.noCut?.(d)) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));
+  : yi.filter((l) => !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));

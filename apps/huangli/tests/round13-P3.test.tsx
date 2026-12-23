@@ -4,10 +4,10 @@ import { fireEvent } from '@testing-library/react';
 import { answerTeaser } from '../server/almanac';
 import { goAnyway } from '../src/domain/calendarShare';
 import { goneToday, movedSay } from '../src/domain/decisive';
-import { cutSlow, openDays } from '../src/domain/forMe';
+import { openDays } from '../src/domain/forMe';
 import { mingSay } from '../src/domain/plain';
 import { searchEvents } from '../src/domain/eventSearch';
-import { SLOW_CUT, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
+import { hairSkip, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
 import { prepOf, stageAt } from '../src/domain/nextThing';
 import { cardRows, type CardOpts } from '../src/domain/pickCard';
 import { notices } from '../src/domain/remind';
@@ -16,9 +16,9 @@ import { forMeDays } from '../src/services/forMe';
 import { holdDay } from '../src/services/homeLine';
 import { comingDates } from '../src/services/picked';
 import { fetchOften, type Teaser } from '../src/services/api';
-import { goodDays, hairSkip } from '../src/services/goodDays';
+import { goodDays } from '../src/services/goodDays';
 import { beforeDays } from '../src/services/guonian';
-import { cutNote, noCutFrom } from '../src/services/homePlan';
+import { cutNote } from '../src/services/homePlan';
 import { addPicked } from '../src/services/picked';
 import { pickDefaults } from '../src/services/pickArgs';
 import { weekOfDays } from '../src/services/week';
@@ -37,7 +37,7 @@ const hit = (t: string, re: RegExp) => t.split('\n').filter((x) => re.test(x));
 const teaser = (o: Record<string, string>) => answerTeaser((k) => o[k] ?? null, new Date()).body as Teaser;
 
 describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K）', () => {
-  it('几个生日 × 60 天：首页、这一周、过年安排、选日子推的是同一天，不宜剪的不推', async () => {
+  it('几个生日 × 60 天：首页、这一周、过年安排、选日子推的是同一天，都是按出生年算过的那个等级', async () => {
     const bad: string[] = [];
     for (const birth of ['1996-08-17', '1998-04-12', '1993-11-02', '2001-01-30']) {
       const jia = { single: true as const, birth };
@@ -46,48 +46,31 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
         const day = plus('2026-12-22', i);
         at(day, 9);
         const { zhu } = pickDefaults('titou', jia, day);
-        const all = (await goodDays(day, 16, [{ e: 'titou', zhu }], birth)).titou!;
+        const all = (await goodDays(day, 16, [{ e: 'titou', zhu }])).titou!;
         const os = [...(await fetchOften(day, 8, [{ e: 'titou', zhu }])).days, ...(await fetchOften(plus(day, 8), 8, [{ e: 'titou', zhu }])).days];
-        const home = nearBest(os.map((x) => ({ d: x.date, tier: x.tiers[0].tier, none: x.tiers[0].none || hairSkip(x.date, 1).length > 0 || (x.date === day && goneToday('titou', x.tiers[0], 9)), slow: cutSlow(birth, x.date) })));
-        const no = (where: string, d?: string) => { if (d && cutSlow(birth, d)) bad.push(`${birth} ${day} ${where} 推了不宜剪的 ${d}`); };
-        const near = all.find((x) => /最近的|挑这天/.test(x.note))?.date;
-        no('首页', home?.d); no('首页更好', home?.best?.d); all.filter((x) => x.top).forEach((x) => no('标的', x.date));
+        const home = nearBest(os.map((x) => ({ d: x.date, tier: x.tiers[0].tier, none: x.tiers[0].none || hairSkip(x.date, 1).length > 0 || (x.date === day && goneToday('titou', x.tiers[0], 9)) })));
+        const near = all.find((x) => /最近的/.test(x.note))?.date;
         if (home && near && near !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，列的 ${near}`);
-        for (const x of all) if (!!x.slow !== cutSlow(birth, x.date) || (x.slow && !x.note.includes(SLOW_CUT))) bad.push(`${birth} ${day} ${x.date} 没写明`);
-        const t = teaser({ m: day.slice(0, 7), e: 'titou', from: day, h: '9', scope: 'now', ...(zhu ? { gz: zhu.gz! } : {}), skip: hairSkip(`${day.slice(0, 7)}-01`, 62, birth).join() });
-        const some = all.some((x) => !x.slow && x.date.startsWith(day.slice(0, 7)));
-        if (some) { no('选日子头一行', t.lead?.date); no('选日子最好', t.best?.date); no('选日子最近', t.near?.date); no('选日子周末', t.weekend?.date); }
+        const t = teaser({ m: day.slice(0, 7), e: 'titou', from: day, h: '9', scope: 'now', ...(zhu ? { gz: zhu.gz! } : {}), skip: hairSkip(`${day.slice(0, 7)}-01`, 62).join() });
         if (home && /吉/.test(home.t) && home.d.startsWith(day.slice(0, 7)) && ![t.lead?.date, t.near?.date].includes(home.d)) bad.push(`${birth} ${day} 首页 ${home.d}，选日子 ${t.lead?.date}／${t.near?.date}`);
         if (i % 5 === 0 && new Date(day).getUTCDay() /* 周日看的是下周 */) {
           const w = (await weekOfDays(day, jia)).things.find((x) => x.event === 'titou')!;
-          const wd = w.days.find((x) => /最近的|挑这天/.test(x.note))?.date;
+          const wd = w.days.find((x) => /最近的/.test(x.note))?.date;
           if (home && wd && wd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，这一周 ${wd}`);
-          if (day < '2027-02-04') { const b = (await beforeDays(day, '2027-02-05', jia)).titou!; const bd = b.find((x) => /最近的|挑这天/.test(x.note))?.date; if (home && bd && bd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，过年安排 ${bd}`); if (b.some((x) => x.date > '2027-02-04')) bad.push(`${day} 过年安排列了除夕`); }
+          if (day < '2027-02-04') { const b = (await beforeDays(day, '2027-02-05', jia)).titou!; const bd = b.find((x) => /最近的/.test(x.note))?.date; if (home && bd && bd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，过年安排 ${bd}`); if (b.some((x) => x.date > '2027-02-04')) bad.push(`${day} 过年安排列了除夕`); }
         }
       }
     }
     expect(bad.slice(0, 12)).toEqual([]);
   }, 600_000);
-  it('提醒里不宜剪的日子也是同一处；不写「慢半拍」', async () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1996-08-17' }] }));
-    expect(noCutFrom('2026-12-22')).toEqual(hairSkip('2026-12-22', 41, '1996-08-17').filter((d) => cutSlow('1996-08-17', d)));
-    at('2027-01-21');
-    const t = await face('#/pick?e=titou', { jia: { single: true, birth: '1996-08-17' } });
-    expect(t).not.toMatch(/慢半拍/);
-    expect(t).toContain(SLOW_CUT);
-  });
-  it('「该理发了」提醒也让开按生日不宜剪的日子，和理发页同一天', async () => {
-    let skipped = 0;
+  it('「该理发了」提醒和理发页同一天', async () => {
     for (const birth of ['1996-08-17', '1998-04-12', '1993-11-02']) for (let i = 0; i < 28; i += 3) {
       localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
       const cut = plus('2026-12-23', i); addPicked('titou', cut);
       const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
-      const good = (await goodDays(plus(cut, 21), 8, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }], birth)).titou!;
-      expect(said, `${birth} ${cut}`).toBe(good.find((d) => !d.slow)?.date);
-      if (said) expect(cutSlow(birth, said), `${birth} ${cut}`).toBe(false);
-      if (good[0]?.slow) skipped++;
+      const good = (await goodDays(plus(cut, 21), 8, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!;
+      expect(said, `${birth} ${cut}`).toBe(good[0]?.date);
     }
-    expect(skipped).toBeGreaterThan(0);
   }, 60_000);
   it('刚剪过的，过年安排不推三周内的（L03-O）', async () => {
     at('2027-01-21', 15);
@@ -98,7 +81,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
 });
 
 describe('首页那一侧（页面上真用的那一份）', () => {
-  it('几个生日 × 60 天：首页理发推的和「这一周」列的同一天，都不是按生日不宜剪的', async () => {
+  it('几个生日 × 60 天：首页理发推的和「这一周」列的同一天', async () => {
     const bad: string[] = [];
     for (const birth of ['1996-08-17', '1998-04-12', '2001-01-30']) {
       const jia = { single: true as const, birth };
@@ -107,23 +90,24 @@ describe('首页那一侧（页面上真用的那一份）', () => {
       for (let i = 0; i < 60; i++) {
         const day = plus('2026-12-22', i);
         at(day, 9);
-        const near = (await goodDays(day, 16, [{ e: 'titou', zhu }], birth)).titou!.find((x) => /最近的|挑这天/.test(x.note))?.date;
+        const near = (await goodDays(day, 16, [{ e: 'titou', zhu }])).titou!.find((x) => /最近的/.test(x.note))?.date;
         const { result, unmount } = renderHook(() => useSoon(day, ['titou'], 0));
         await vi.waitFor(() => { if (result.current.at('titou') === undefined) throw Error('还在取'); }, 8000);
         const d = result.current.at('titou')?.d;
         unmount();
-        if (!d || cutSlow(birth, d)) bad.push(`${birth} ${day} 首页推了 ${d}`);
+        if (!d) bad.push(`${birth} ${day} 首页推了 ${d}`);
         if (near && near !== d) bad.push(`${birth} ${day} 首页 ${d}，这一周 ${near}`);
       }
     }
     expect(bad.slice(0, 12)).toEqual([]);
   }, 600_000);
-  it('今天理发是吉、按生日不宜剪：常看底下写明，不写「慢半拍」；接着看写「最近…，更好的…」', async () => {
-    at('2027-01-21');
-    const t = await face('#/today', { jia: { single: true, birth: '1996-08-17' } });
-    if (cutSlow('1996-08-17', '2027-01-21')) expect(t).toContain(SLOW_CUT);
-    expect(t).not.toMatch(/慢半拍/);
-  });
+  it('理发只有一把尺子：出生年算过是吉的那天，哪一页都不再说「按你的生日换一天」（N03-16、N03-17）', async () => {
+    for (const [birth, d] of [['1996-05-10', '2027-01-26'], ['1996-08-17', '2027-01-21'], ['1998-04-12', '2027-01-26']]) for (const member of [false, true]) {
+      at('2027-01-20');
+      const jia = { single: true as const, birth };
+      for (const h of ['#/today', '#/pick?e=titou', `#/pick?e=titou&m=2027-01&d=${d}`, '#/zhou', '#/guonian']) expect(await face(h, { jia, member }), h).not.toMatch(/按你的生日换|慢半拍/);
+    }
+  }, 120_000);
 });
 
 describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-3）', () => {

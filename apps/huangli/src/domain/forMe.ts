@@ -329,15 +329,13 @@ export function bestDay(days: ForMe[]): ForMe | undefined {
 export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
 
 export interface Pick { name: string; date: string; /** 还有更好的一天（nearBest.ts） */ best?: string }
-/** 理发：《宿曜经》这几位不宜剃头，冲他属相那天也不挑。黄历说可以剪也不推这天，几页都问这一处（domain/nearBest.ts 的 slow）。 */
-export const cutSlow = (birth: string, d: string) => /^\d{4}-\d{2}-\d{2}$/.test(birth) && ('衰危坏命胎'.includes(dayFor(personOf(birth).xiu, d).pos.name) || CHONG(dayGz(d)[1]) === birthGz(birth)?.[1]);
 /** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适，近的在前。 */
 export const openDays = (days: ForMe[], k: Kind) => days.filter((x) => !x.chong && x.items.find((i) => i.kind === k)!.open).map((x) => x.date);
 export const hairDays = (days: ForMe[]) => days.filter((x) => !x.chong && !yearEnd('titou', x.date) && good(x.tiers, 'titou')).map((x) => x.date);
 /** 往后几天里，约人、买东西、出门各找最近合适的一天，和那天四件的词一致；理发最近一天、更好的一天和常看同一处算（nearBest.ts，L02-D）。没有就不说。 */
 export function weekPicks(days: ForMe[]): Pick[] {
   const near = (name: string, k: Kind) => openDays(days, k).slice(0, 1).map((date) => ({ name, date }));
-  const hair = nearBest(days.filter((x) => !x.chong && !yearEnd('titou', x.date)).map((x) => ({ d: x.date, tier: x.tiers.titou, slow: cutSlow(x.birth, x.date) })));
+  const hair = nearBest(days.filter((x) => !x.chong && !yearEnd('titou', x.date)).map((x) => ({ d: x.date, tier: x.tiers.titou })));
   return [...near('约人', 'ren'), ...near('买东西', 'qian'), ...near('出门', 'men'), ...(hair ? [{ name: '理发', date: hair.d, ...(hair.best ? { best: hair.best.d } : {}) }] : [])];
 }
 /** 「周五」「下周二」；明天写「明天」。一周从星期一起。 */

@@ -12,7 +12,6 @@ import { showLabel, type AlmanacLeafData as Leaf, type EventId } from '../../../
 import { bigOkLabels, festLead, folkLead, goodYi, laoJi, leafSummary } from '../../../domain/plain';
 import { todayLead } from '../../../domain/todayLead';
 import { homeYi, type Home } from '../../../domain/homeSay';
-import { cutSlow } from '../../../domain/forMe';
 import { homeNow } from '../../../services/digest';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, type Tone } from '../answer';
@@ -177,7 +176,7 @@ export default function SuyaoTool() {
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
           const rows: [ReactNode, ReactNode][] = [
             // D-0040「一处一个说法」：先说黄历合看的结论，宿曜放后面，写明是另一说
-            ['黄历怎么说', <>{leaf ? tidy(huangliSay(leaf, when, { me, home: { ...homeNow(now.date), days: [], noCut: (x) => cutSlow(ran.a, x) }, night: weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [] })) : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
+            ['黄历怎么说', <>{leaf ? tidy(huangliSay(leaf, when, { me, home: { ...homeNow(now.date), days: [] }, night: weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [] })) : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
             ['宿曜另有一说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}仅供参考，和黄历说反的没有列。`)}</small></>],
             ['宿曜说宜', wait ? '正在对照黄历……' : p.yi],
             ['宿曜说不宜', wait ? '正在对照黄历……' : p.bu],

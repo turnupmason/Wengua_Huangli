@@ -6,9 +6,7 @@ import { digestOf } from '../server/digest';
 import { leafAnswer } from '../server/almanac';
 import { dayTip } from '../src/domain/dayTip';
 import { plus } from '../src/domain/familyDays';
-import { cutSlow } from '../src/domain/forMe';
 import type { DigestDay } from '../src/domain/digest';
-import { homeTip } from '../src/domain/homeSay';
 import { prepOf, stepsOf } from '../src/domain/nextThing';
 import { monthRows } from '../src/domain/recap';
 import { notices, type HomeDay, type PickedDay } from '../src/domain/remind';
@@ -16,10 +14,10 @@ import { talksOf, type Cell } from '../src/domain/talk';
 import { festLead, folkLead, goodYi } from '../src/domain/plain';
 import { todayLead } from '../src/domain/todayLead';
 import { seasonHour, seasons } from '../src/domain/season';
-import { dayFor, NO_CUT, personOf, XING, XING_TIP, XIU27 } from '../src/domain/suyao';
+import { XING, XING_TIP, XIU27 } from '../src/domain/suyao';
 import { addFamily } from '../src/services/family';
 import { setAnswer } from '../src/services/homeLine';
-import { moreNotices, noCutFrom, pickedPlan } from '../src/services/homePlan';
+import { moreNotices, pickedPlan } from '../src/services/homePlan';
 import { jiaNames, realNames, sanitizeJia, swapSides } from '../src/services/jia';
 import { addPicked } from '../src/services/picked';
 import { asked, birthOn, readRemind, saveRemind, setAsked, turnOn, widgetJson, workDay } from '../src/services/remind';
@@ -34,7 +32,6 @@ vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()),
 let perm = 'granted';
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: perm }), requestPermissions: async () => ({ display: perm }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {} } }));
 beforeEach(() => { app = true; perm = 'granted'; localStorage.clear(); vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
-const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
 const say = (d: string, x: Partial<DigestDay> = {}): DigestDay => ({ d, w: '周二', l: '冬月十四', t: '适合收拾屋子', s: '收拾屋子。', p: { t: '适合收拾屋子', s: '收拾屋子' }, yi: [], ji: [], c: '甲子', g: '甲子', ...x }) as DigestDay;
 const pick = (x: Partial<PickedDay> = {}): PickedDay => ({ name: '搬家', date: '2027-01-23', hash: '#/x', ...x });
 
@@ -168,22 +165,6 @@ describe('我家、我的', () => {
 });
 
 describe('宿曜', () => {
-  const BIRTH = '1994-07-09';
-  it('N11-2：黄历说适合剪指甲、理发那天，撞上本人宿曜不宜的换一件；首页和宿曜页同一句', () => {
-    jia({ single: true, birth: BIRTH });
-    const no = noCutFrom(TODAY), xiu = personOf(BIRTH).xiu;
-    expect(no.length).toBeGreaterThan(5);
-    const h = { days: [], noCut: (d: string) => no.includes(d) };
-    let hit = 0;
-    for (let i = 0; i < 40; i++) {
-      const d = plus(TODAY, i), f = leafAnswer(d), t = homeTip(h, d, f.jianchu, dayTip(f));
-      const bad = cutSlow(BIRTH, d);
-      if (NO_CUT.includes(dayFor(xiu, d).pos.name)) expect(bad).toBe(true); // 加了冲他属相的那天
-      expect(no.includes(d)).toBe(bad);
-      if (bad) { if (/指甲|理发|剪/.test(dayTip(f).t)) hit++; expect(t.t + t.s, d).not.toMatch(/指甲|理发|剪头发|新衣|新买的衣服/); expect(huangliSay(f, '今天', { home: h })).not.toMatch(/指甲/); }
-    }
-    expect(hit).toBeGreaterThan(0); // 真有撞上的，不是空跑
-  });
   it('理发不宜的日子不说剪指甲：宿曜页那一栏把两样写在一起', () => {
     for (let i = 0; i < 200; i++) { const f = leafAnswer(plus(TODAY, i)); if (/凶/.test(f.tiers?.titou ?? '')) expect(dayTip(f).t, f.date).not.toMatch(/指甲/); }
   });

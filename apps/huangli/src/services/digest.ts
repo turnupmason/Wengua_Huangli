@@ -4,7 +4,7 @@ import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { answerOf, eventState, jiPast, noCutDays, soonSaid, ticked } from './homeLine';
+import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { expecting, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
@@ -40,7 +40,6 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
-  const cutOff = noCutDays();
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   const open = own.find((x) => x.event === 'kaiye' && x.date > today);
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
@@ -56,7 +55,6 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
     rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
-    noCut: (d) => cutOff.includes(d),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }
@@ -69,8 +67,6 @@ export async function myDigest(): Promise<DigestDay[]> {
   const today = nowClock().day;
   const m = await import('./homePlan').catch(() => null);
   const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
-  const noCut = m?.noCutFrom(today); // 现算，不等首页存好（和「这一周」的理发一行对得上）
-  if (noCut) home.noCut = (d) => noCut.includes(d);
   if (!zhuFor(jia)) return mineDays(days, () => undefined, home);
   const tier = new Map<string, string>();
   try {

@@ -6,13 +6,12 @@ import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { errText, fetchLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readLocal } from '../services/pickArgs';
-import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, leadBirth, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { BIZ_EV, ELSE_FOLD, elseSay, goAnyway } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { say } from '../domain/say';
-import { noCutDays } from '../services/homeLine';
 import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 import { noInlaw, softMonth } from '../domain/decisive';
@@ -180,8 +179,6 @@ export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event
   const [sumWhy, setSumWhy] = useState(false); // 今日页首屏那一句的「为什么」
   const [pregWhy, setPregWhy] = useState(false);
   const [jia] = useJia();
-  // 按生日不宜剪的日子（homePlan.ts noCutFrom）：哪一页的总评都不举理发；没存好的现算
-  const noCut = useRemote(event !== 'all' && leadBirth(jia) ? `nocut:${leadBirth(jia)}` : null, () => import('../services/homePlan').then((m) => m.noCutFrom(nowClock().day)), noCutDays).data;
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   // 第九轮回归（k21-B1、z10-B2）：家里到这天还没有孩子，宜栏、总评不列宝宝的事（分享同一份，TodayView leafFor）
   const f = raw?.date === date ? (event === 'all' && noBabyYet(jia, date) ? { ...raw, yi: raw.yi.filter((x) => !KID_LABELS.has(x)) } : raw) : null;
@@ -411,7 +408,7 @@ export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event
               // 刚剪过、刚做完手术的，总评、首句都不提理发洗头（N14-7、r10-A）
               if (tg && event === 'all') for (const [l, id] of [['理发', 'titou'], ['洗头沐浴', 'muyu'], ['考试', 'kaoshi']] as const) if (l === '考试' ? home?.days.some((x) => /考试|面试/.test(x.name) && x.date !== date) /* 考试另有日子，不说今天「考试照常去」（N01-7） */ : home?.done?.(l, date)) delete (tg as Record<string, unknown>)[id];
               const ng = jt && yiTier?.all ? SMALL_IDS.filter((id) => !!yiTier.all!(EVENT_LIST.find((e) => e.id === id)!.label)?.none) : night;
-              const s0 = leafSummary(f.huangHei, f.yi, f.ji, day, tg, [...(mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), jt && yiTier?.all ? (x) => /吉/.test(yiTier.all!(x)?.tier ?? '') : fineYi) : []), ...(chigou ? f.yi.filter((x) => XI_SHI.has(x)) : []) /* 第八轮二 share#5：赤狗日总评不举喜事 */, ...(event === 'all' ? [...preg, ...tsOff, ...f.yi.filter((x) => !homeYi(home, date, [showLabel(x)]).length)] : noCut?.includes(date) ? f.yi.filter((x) => showLabel(x) === '理发') : [] /* 按生日不宜剪的，哪一页的总评都不举理发 */)], { night: ng, smallWhy: f.smallWhy /* 第八轮三 today#6 */, jieTail: ng.length && f.jieqi ? jieDayTail(jiaojieOf(date), date) : '', okTail: f.jieqi && overseas() && !chosenZone() && /^当地/.test(jiaojieOf(date)) ? '（按当地钟点，交节以后的时辰能用）' /* 第九轮回归 k22-R5：北京同一天是「白天没有能用的时辰」，说为什么照常 */ : '', me: meHit /* 第九轮 D8（F22 C）：选日子「不论办什么事」那一句和今日页总评同一句（冲到主事的人那天都先说冲他） */, own: zhuFor(jia) ? smallOwn(f.tiers, tg, jia.single ? jiaNames(jia)[0] : leadOfJia(jia) ?? jiaNames(jia)[0] /* 第九轮 D2：多人点名以谁为主的那一位，不说「家里人」 */) : undefined /* 第八轮二 today#6（x2 阿凯）：按我家才不宜的小事说是按谁的出生年 */ });
+              const s0 = leafSummary(f.huangHei, f.yi, f.ji, day, tg, [...(mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), jt && yiTier?.all ? (x) => /吉/.test(yiTier.all!(x)?.tier ?? '') : fineYi) : []), ...(chigou ? f.yi.filter((x) => XI_SHI.has(x)) : []) /* 第八轮二 share#5：赤狗日总评不举喜事 */, ...(event === 'all' ? [...preg, ...tsOff, ...f.yi.filter((x) => !homeYi(home, date, [showLabel(x)]).length)] : [])], { night: ng, smallWhy: f.smallWhy /* 第八轮三 today#6 */, jieTail: ng.length && f.jieqi ? jieDayTail(jiaojieOf(date), date) : '', okTail: f.jieqi && overseas() && !chosenZone() && /^当地/.test(jiaojieOf(date)) ? '（按当地钟点，交节以后的时辰能用）' /* 第九轮回归 k22-R5：北京同一天是「白天没有能用的时辰」，说为什么照常 */ : '', me: meHit /* 第九轮 D8（F22 C）：选日子「不论办什么事」那一句和今日页总评同一句（冲到主事的人那天都先说冲他） */, own: zhuFor(jia) ? smallOwn(f.tiers, tg, jia.single ? jiaNames(jia)[0] : leadOfJia(jia) ?? jiaNames(jia)[0] /* 第九轮 D2：多人点名以谁为主的那一位，不说「家里人」 */) : undefined /* 第八轮二 today#6（x2 阿凯）：按我家才不宜的小事说是按谁的出生年 */ });
               // 回归 rg2 N2：考试页第一句已说「照常去考」，通用那句不再列「考试这天不宜」（另拷一份，不改共用的结果）
               // 第十一轮 r18-6：初四到初八节俗已说「照习俗开门的照常开」，总评不再叫开业另挑
               const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } : /^正月初[四五六七八]/.test(fest) ? { ...s0, text: s0.text.replace('结婚、开业这类', '结婚这类') } : s0;

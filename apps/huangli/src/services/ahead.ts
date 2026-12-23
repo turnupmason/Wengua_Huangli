@@ -5,9 +5,10 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { cardRows, nearBetter, SOON_EV } from '../domain/pickCard';
 import { fetchTeaser, type Teaser } from './api';
+import { hairSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { openDates } from './homeLine';
-import { expecting, jiaDue, leadBirth, type Jia } from './jia';
+import { expecting, jiaDue, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
 
 /** 日子是别人定的：只请人记下来，不推哪天（D-0042 L01-6）。 */
@@ -34,8 +35,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
   const place = holidayDefault() || 'x', month = from.slice(0, 7);
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
-  const birth = e === 'titou' ? leadBirth(jia) : undefined;
-  const skip = birth ? (await import('./goodDays')).hairSkip(from, 62, birth) : bed && Object.keys(bed.hit);
+  const skip = e === 'titou' ? hairSkip(from, 62) : bed && Object.keys(bed.hit);
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, WORK_FIRST.has(e) ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
   if (!t.top) t = { ...t, year: (await get('year')).year };

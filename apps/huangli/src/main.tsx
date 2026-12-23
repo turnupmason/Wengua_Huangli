@@ -97,9 +97,10 @@ function bootStyleReady() {
  * 图标记的是加的时候那一页，每次都先回今日；登录跳回来的（历史不止一页、带参数）不动。
  */
 async function takeFirst() {
-  if (!ios() || !standalone() || history.length > 1 || location.search) return;
+  if (!ios() || !standalone()) return;
   const z = /^#\/cunfen\?z=([\w-]+)$/.exec(location.hash)?.[1];
   if (z) await import('./services/carry').then((m) => m.takeCarried(z)).catch(() => {});
+  else if (history.length > 1 || location.search) return;
   history.replaceState(null, '', '#/today');
 }
 // iPhone 的 Safari 不给 manifest：给了，图标就只开首页，存的带不过去（services/carry.ts）

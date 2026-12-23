@@ -49,7 +49,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const now = nowClock(), to = plus(from, 7);
   const own = openDates(from).filter((x) => x.event && x.date < to);
   // 今天的好钟点过了没有，和今日页第一屏的好时辰同一处算（L01-I、N09-新3）
-  const [left, digest, often, hours, me] = await Promise.all([from === now.day ? fetchZiliao(from).then((z) => todayHoursAhead(hoursFor(z.hours, jia).hours, now.h)).catch(() => null) : null, myDigest(), goodDays(from, 14, items, birth), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);
+  const [left, digest, often, hours, me] = await Promise.all([from === now.day ? fetchZiliao(from).then((z) => todayHoursAhead(hoursFor(z.hours, jia).hours, now.h)).catch(() => null) : null, myDigest(), goodDays(from, 14, items), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);
   const mineDays = weekOwn(from, jia);
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date);

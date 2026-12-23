@@ -8,7 +8,7 @@ import { hoursFor } from '../services/hours';
 import { eventState, healing, useLine } from '../services/homeLine';
 import { mineDays, titleOf, type DigestDay } from '../domain/digest';
 import { homeSay, noJob } from '../domain/homeSay';
-import { nearBest, nearSay, SLOW_CUT, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
+import { nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, homeNow } from '../services/digest';
 import { swipe } from './swipe';
@@ -153,7 +153,6 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const allOff = live.length > 0 && live.every(off);
   const soon = useSoon(date, allOff ? live.filter((id) => !DATED[id]) : []);
   const goodDay = soon.at;
-  const cut = useCut(date, shown.includes('titou') && !allOff && !settled('titou'));
   // 次序固定（r02-4：天天按好坏重排，找不着「理发」）：宝宝的、定了的、上次点的、隔够了该再办的在前，其余照他排的
   const at = lastEvent();
   const rank = (id: EventId) => (kidChip && id === kidId ? 0 : st.get(id)!.next ? 1 : id === at && !st.get(id)!.rest ? 2 : st.get(id)!.due ? 3 : 4);
@@ -239,7 +238,6 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
-      {!allOff && !settled('titou') && shown.includes('titou') && /吉|平/.test(tierOn('titou')?.tier ?? '') && !tierOn('titou')?.none && cut?.includes(date) && <p className="today-often-tip">{tidy(`理发：${SLOW_CUT}。`)}</p>}
       {/* 第十轮 p28-10：大凶是什么意思；格子里真写着才说（L03-10） */}
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
@@ -946,13 +944,6 @@ const nextGood = (tierOn: ReturnType<typeof useOften>['tierOn'], id: EventId, wa
 /** 刚办完的那格写什么（别的写「办过了」）。 */
 /** 日子多半是别人定的事：坏日子也不劝改天（第十轮复测 p01-N2；D-0037 Q7：考试照常去考，看病听医院安排）。 */
 const DATED: Partial<Record<EventId, string>> = { kaoshi: '照常考', qiuyi: '照常去', yanke: '照常约' };
-/** 主事那位按生日不宜剪头的日子（domain/forMe.ts cutSlow，和这一周、选日子同一处）；要翻历法，按需加载。还在取给 undefined；没填生日、取不到给空的。 */
-function useCut(from: string, on: boolean): string[] | undefined {
-  const birth = leadBirth(useJia()[0]);
-  const key = on && birth ? `cut:${birth}:${from}` : null;
-  const r = useRemote(key, () => import('../domain/forMe').then((m) => Array.from({ length: 192 }, (_, i) => addDays(from, i)).filter((d) => m.cutSlow(birth!, d))));
-  return !key || r.error ? [] : r.dataKey === key ? r.data ?? undefined : undefined;
-}
 /**
  * 往后头一个能办的日子：八天一段，先看有没有吉的，再看「平」；都没有就接着看下一段，找到为止，最多半年
  * （第十一轮 r04-4、r16-3：只找三周，写「近期没有」，点进去却是 1 月 15 日次吉，差一天结论就反）。
@@ -965,10 +956,9 @@ export function useSoon(date: string, ids: EventId[], from = 1): { at: (id: Even
   // 除夕到初三不推；宝宝的事满月以前不推
   const kid = pickDefaults('manyue', jia, today).kid?.birth ?? '';
   const kidFrom = /^\d{4}-\d{2}-\d{2}$/.test(kid) ? manyueDay(kid) : '';
-  const cut = useCut(date, ids.includes('titou'));
-  const can = (id: EventId, xs: NearDay[]) => xs.filter((x) => !yearEnd(id, x.d) && !((id === 'titai' || id === 'manyue') && x.d < kidFrom)).map((x) => (id === 'titou' && cut?.includes(x.d) ? { ...x, slow: true } : x));
+  const can = (id: EventId, xs: NearDay[]) => xs.filter((x) => !yearEnd(id, x.d) && !((id === 'titai' || id === 'manyue') && x.d < kidFrom));
   const days = (id: EventId): NearDay[] => can(id, a.ok!.days.map((d, k) => { const t = a.tierOn(id, k); return { d: d.date, ...t, ...(d.date === now.day && (now.h >= 20 || goneToday(id, t ?? {}, now.h)) ? { none: true } : {}) /* 过了钟点不说今天，和 goodDays 同一条（N03-1） */ }; }).slice(from));
-  const lack = a.ok && cut ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
+  const lack = a.ok ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
   const key = lack.length ? `soon:${date}:${JSON.stringify(oftenItems(jia, today, lack))}` : null;
   const far = useRemote<{ key: string; at: Partial<Record<EventId, Near>> }>(key, async () => {
     const at: Partial<Record<EventId, Near>> = {};
@@ -981,7 +971,7 @@ export function useSoon(date: string, ids: EventId[], from = 1): { at: (id: Even
     }
     return { key: key!, at };
   });
-  return { at: (id) => (!a.ok || !cut ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
+  return { at: (id) => (!a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
 }
 const ID_OF = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 /**
@@ -1078,14 +1068,13 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
   const wed = jq.name === '领证' && (!!jq.next || jq.rest);
   const mine = [...new Set<EventId>([...(wed ? ['jiaqu'] as EventId[] : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(last && !['kaoshi', 'jisi', 'anchuang', 'kaiye'].includes(last) && !isSang(labelOf(last)) ? [last] : []), ...(own ? ids : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest)); });
   const { ok, tierOn } = useOften(date, mine);
-  const cut = useCut(date, mine.includes('titou'));
   if (!ok) return null;
   // 第十轮：几件都不宜的日子，常看那一排已直接写最近的好日子，不再说第二遍
   if (mine.every((id) => ids.includes(id) && (/凶/.test(tierOn(id)?.tier ?? '') || !!tierOn(id)?.none))) return null;
   const next = mine.flatMap((id) => {
     const t0 = tierOn(id);
     if (!t0 || GOOD.has(t0.tier)) return [];
-    const k = nextGood((e, n) => (n && (yearEnd(e, ok.days[n].date) || (e === 'titou' && (!cut || cut.includes(ok.days[n].date)))) ? undefined : tierOn(e, n)), id);
+    const k = nextGood((e, n) => (n && yearEnd(e, ok.days[n].date) ? undefined : tierOn(e, n)), id);
     return k ? [{ id, d: ok.days[k].date }] : [];
   });
   if (!next.length) return null;

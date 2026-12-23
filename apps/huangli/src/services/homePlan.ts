@@ -14,13 +14,12 @@ import { nextLunar } from '../domain/lunarNext';
 import { prepOf, stepsOf } from '../domain/nextThing';
 import type { HomeDay, Notice, PickedDay, Rank, RemindSet } from '../domain/remind';
 import { seasons, seasonSay } from '../domain/season';
-import { cutSlow } from '../domain/forMe';
 import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, fetchOften, tzName } from './api';
 import { digest } from './digest';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
 import { answerOf, eventState, heldDates, isSmall, openDates, ticked, type Soon } from './homeLine';
-import { familyGz, jiaDue, kidDays, leadBirth, loadStore, type Jia } from './jia';
+import { familyGz, jiaDue, kidDays, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates, type Coming } from './picked';
 import { familyBirths } from './remind';
@@ -112,23 +111,18 @@ function afterNotes(x: Coming): { at: string; title: string; body: string; hash:
 }
 /**
  * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。
- * 哪天合适和理发页同一处取（goodDays），按生日不宜剪的那天不挑。断网：照四周那天说。
+ * 哪天合适和理发页同一处取（goodDays）。断网：照四周那天说。
  */
 export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[]> {
   const s = eventState('titou', today);
   const cut = s.next ?? s.last; // 定好还没剪的也先排上：剪完他多半不再打开
   if (!cut) return [];
   const j = jiaNow(), { couple, zhu } = pickDefaults('titou', j, nowClock().day);
-  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }], leadBirth(j))).then((x) => x.titou?.find((d) => !d.slow), () => undefined);
+  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }])).then((x) => x.titou?.[0], () => undefined);
   const at = good ? plus(good.date, -2) : plus(cut, 28);
   return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '满四周了，哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
-/** 主事那位不宜剪头、剪指甲的日子，从今天起 40 天；和选日子、这一周同一处（forMe.ts cutSlow）。 */
-export function noCutFrom(today: string): string[] {
-  const b = leadBirth(jiaNow());
-  return b ? Array.from({ length: 41 }, (_, i) => plus(today, i)).filter((d) => cutSlow(b, d)) : [];
-}
 /** 刚过去七天里的忌日、做七。 */
 export const jiBefore = (today: string): string[] => homeDays(familyAll(today), plus(today, -7)).filter((x) => x.sang && x.date < today).map((x) => x.date);
 /** 上首页那一行的：家里的日子提前 14 天（N05-8；最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */

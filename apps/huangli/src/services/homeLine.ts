@@ -130,11 +130,10 @@ export interface LineItem { key: string; name: string; date: string; sang: boole
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
-const soonSaved = (): { key: string; at: string; items: Soon[]; noCut?: string[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
+const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
 /** 往后 40 天里，按主事那位的宿曜不剃头、不剪指甲的日子（和上面一起算好存着）。 */
-export const noCutDays = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.noCut ?? [] : []; };
 
 /** 刚过去七天里的忌日、做七（19-E）。 */
 export const jiPast = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.ji ?? [] : []; };
@@ -193,7 +192,7 @@ export function useLine(today: string): LineItem[] {
   useEffect(() => {
     if (ok && saved?.at === today && saved.ji) return;
     let live = true;
-    import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), noCut: m.noCutFrom(today), ji: m.jiBefore(today) })).then((x) => {
+    import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), ji: m.jiBefore(today) })).then((x) => {
       if (!live) return;
       try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); } catch { /* 存不了：定好的日子照样倒数 */ }
       tick((x) => x + 1);

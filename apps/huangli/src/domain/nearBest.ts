@@ -1,21 +1,19 @@
 /**
  * 一件事往后哪天好，只算这一处（D-0042 第八节，L02-D）：最近的一天，加它后面七天里更好的一天。
  * 常看、最近的好日子、「往后几天」、「这一周」、过年安排、选日子都从这里取，几页说同一天。
- * 按他生日不宜剪的（slow）一律不推，几页都一样；手上这几天全是 slow 就给 null，由调用的人往后再取（N03-12、L04-H）。
+ * 理发也只看这一个等级（填了生日的按出生年算过）；《宿曜经》按生日另有一套忌日，和它对不上，不拿来推日子（D-0042 第十节，N03-16）。
  */
-export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean; /** 按本人生日这天不宜剪（forMe.ts cutSlow）：不当「最近」「更好」 */ slow?: boolean }
+export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean }
 export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string } }
-/** 理发，黄历说可以、按生日不宜剪的那天写这句，几页同一句；「慢半拍」没人看得懂（N09-新4）。 */
-export const SLOW_CUT = '黄历说可以剪；按你的生日换一天更好';
 const SCORE: Record<string, number> = { 上吉: 2, 次吉: 1 };
-const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none && !x.slow;
+const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
 
 /**
  * 头一个能办的：吉的就是它；「平」的要往后七天都没有吉的才算。只看这天自己，日子没过去就一直是它，不今天说这天、明天又说那天（D-0042 第三节）。
  * 后面不到七天可看的「平」先不定。
  */
 export function nearBest(xs: NearDay[]): Near | null {
-  const k = xs.findIndex((y, i) => good(y) || (y.tier === '平' && !y.none && !y.slow && i + 7 < xs.length && !xs.slice(i + 1, i + 8).some(good)));
+  const k = xs.findIndex((y, i) => good(y) || (y.tier === '平' && !y.none && i + 7 < xs.length && !xs.slice(i + 1, i + 8).some(good)));
   if (k < 0) return null;
   const x = xs[k], score = (y: NearDay) => SCORE[y.tier ?? ''];
   const up = good(x) ? xs.slice(k + 1, k + 8).filter((y) => good(y) && score(y) > score(x)).sort((a, b) => score(b) - score(a))[0] : undefined;
@@ -45,6 +43,8 @@ export function yearEnd(e: string, d: string): boolean {
   const gap = (Date.parse(d) - Date.UTC(Number(d.slice(0, 4)), n > 31 ? 1 : 0, n > 31 ? n - 31 : n)) / 864e5;
   return gap >= -1 && gap <= 2;
 }
+/** 理发不当「最好」「最近」推的：除夕到初三。选日子的预告、会员的排行用它让开。 */
+export const hairSkip = (from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd('titou', d));
 /** 同一个月写「23日」，别的月写「1月23日」。 */
 export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
 /** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
