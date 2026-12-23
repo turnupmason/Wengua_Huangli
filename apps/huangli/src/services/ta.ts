@@ -1,5 +1,7 @@
 /** 「今天和 TA」记着的那个人：称呼、生日，只存本机，不发给服务器。 */
 import { useEffect, useState } from 'react';
+import { readFamily } from './family';
+import { jiaNames, meBirth, type Jia } from './jia';
 
 export const TA_KEY = 'huangli.ta.v1';
 const EVT = 'huangli:ta';
@@ -10,6 +12,12 @@ export function putTa(x: Ta | null): boolean {
   try { if (x) localStorage.setItem(TA_KEY, JSON.stringify(x)); else localStorage.removeItem(TA_KEY); } catch { return false; }
   window.dispatchEvent(new Event(EVT));
   return true;
+}
+/** 已经存过生日的别人：TA、另一半、孩子、「家里的日子」里知道哪年生的。要填对方生日的地方先给这几个选（N17-4）。 */
+export function people(j: Jia, today: string): [string, string][] {
+  const ta = readTa(), me = meBirth(j), [a, b] = jiaNames(j);
+  const all: [string, string | undefined][] = [...(ta ? [[ta.name, ta.birth] as [string, string]] : []), [a, j.birth], ...(j.single ? [] : [[b, j.nvBirth] as [string, string | undefined]]), ...(j.kids ?? []).map((k): [string, string] => [k.name || '宝宝', k.birth]), ...readFamily().flatMap((x): [string, string][] => (x.kind === 'birth' && x.from ? [[x.name, x.from]] : []))];
+  return all.filter((x, i): x is [string, string] => !!x[1] && x[1] !== me && x[1] <= today && all.findIndex((y) => y[1] === x[1]) === i);
 }
 export function useTa(): Ta | null {
   const [x, set] = useState(readTa);

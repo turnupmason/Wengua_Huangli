@@ -13,6 +13,8 @@ import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
 import { comingDates, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remind';
 import { cleanShuns } from '../domain/shun';
+import { cleanDrive } from './drive';
+import { isFollow } from './follow';
 import { isTa } from './ta';
 
 /**
@@ -24,7 +26,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
-  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine',
+  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine',
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
@@ -306,6 +308,8 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.prep.v1': ['要准备的事打的勾', bag],
   'huangli.shun.v1': ['每天顺不顺', (v) => own(v) && Object.keys(v).length > 0 && Object.keys(cleanShuns(v)).length === Object.keys(v).length],
   'huangli.ta.v1': ['「今天和 TA」记的人', (v) => isTa(v)],
+  'huangli.drive.v1': ['常跑车，每周哪几天、几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
+  'huangli.follow.v1': ['车险续保这类改过的日子', isFollow],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
   'huangli.place': ['按哪一处挑', (v) => (own(v) && Object.values(v).every((x) => typeof x === 'string' || typeof x === 'number') && small(v)) || (typeof v === 'string' && v.length <= 20) || typeof v === 'number'],

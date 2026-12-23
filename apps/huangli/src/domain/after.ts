@@ -13,12 +13,17 @@ export const ASK_DAYS = 7;
 export const askSay = (name: string, when: string, sang = false) => (sang ? '这几天辛苦了，好好歇一歇' : `${when}${NOUN.test(name) ? '的' : ''}${name}，顺利吗？`);
 /** 看病、手术这类：办完只说一句体面的，不问顺不顺利，不接同类（D-0042 第二条）。 */
 const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
+/** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
+export const VAX = /疫苗|打针|接种|预防针/;
+/** 真要养着、半个月先别理发洗头的：动过手术、拔牙、住院；体检、复查、产检、洗牙、疫苗不算（N22-3）。 */
+export const HEAL = /术$|手术|拔.*牙|智齿|住院|开刀|飞秒|激光/;
 export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
-export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
+export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
 /** 办过了怎么说，照他自己的叫法：面试不叫「考过了」，提新车不叫「签过了」（N01-3、N02-8）。 */
 export function doneWord(name: string, event?: string): string {
   if (/面试|见工/.test(name)) return '面过了';
+  if (VAX.test(name)) return '打完了';
   if (/提.*车$|^新车$/.test(name)) return '提过了';
   if (/买/.test(name)) return '买好了';
   if (event === 'qiyue' && /签/.test(name)) return '签过了';

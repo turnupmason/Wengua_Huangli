@@ -144,7 +144,7 @@ describe('准不准（N08-15）', () => {
   });
   it('没填生日的按黄历说的吉利比；冲本人的那天不算说了吉利', () => {
     const s = shunSays(make([...rep(6, [1, undefined, '未', true] as [1, undefined, string, boolean]), ...rep(9, [0, undefined, '子', false] as [0, undefined, string, boolean])]), '未').join('');
-    expect(s).toMatch(/黄历没说哪天特别好/);
+    expect(s).toMatch(/对不出准不准/); // L02-L
   });
 });
 

@@ -1,12 +1,13 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
 import { shareCard, copyWords } from '../toolShare';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
+import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchTeaser, fetchYear } from '../../../services/api';
@@ -16,7 +17,7 @@ import { holidayDefault } from '../../../services/holidayRegion';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange } from '../Tools';
 import { DateBox } from '../../DateBox';
@@ -132,6 +133,7 @@ const STAGES: [Stage, string][] = [['恋爱', '恋爱中'], ['结婚', '准备�
 export default function HehunTool() {
   const [jia] = useJia();
   const [store] = useJiaStore();
+  const [ta] = useState(readTa);
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
   // 出生地没选过是 undefined（第四轮 O-14：海外不默认北京时间）
   const blank = { md: '', mt: '', mz: undefined as string | undefined, fd: '', ft: '', fz: undefined as string | undefined, noWengGu: false, noFumu: false, stage: '结婚' as Stage };
@@ -312,6 +314,8 @@ export default function HehunTool() {
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
         {myBirth ? <p className="dj-chips pro-wide"><b>{tidy('你的生日填到')}</b><button type="button" onClick={() => set(man)}>男方</button><button type="button" onClick={() => set(woman)}>女方</button></p> : store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
+        {/* N17-4：存过的 TA 点一下就填，不再打一遍 */}
+        {ta && <p className="dj-chips pro-wide"><b>{tidyUser(`${ta.name}的生日填到`)}</b><button type="button" onClick={() => set({ md: ta.birth, mt: '', mz: undefined })}>男方</button><button type="button" onClick={() => set({ fd: ta.birth, ft: '', fz: undefined })}>女方</button></p>}
         {/* 第十轮 p24-10：男方、女方各一块，标题写在上面，填到一半分得清 */}
         <section className="hh-who pro-wide"><h3>男方</h3>
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
@@ -455,7 +459,7 @@ export default function HehunTool() {
               say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
               rows={rows}
             />
-            <SaveBirth pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} couple={love ? undefined : married ? '已婚' : '准备结婚'} />
+            {love ? <SaveTa call="对象" pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} /> : <SaveBirth pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} couple={married ? '已婚' : '准备结婚'} />}
             {/* 第十轮 p24-4：生肖相冲相害是长辈最常问的，结论下面就回答，不藏在折叠里 */}
             {item('属相合婚') && /相冲|相害|相刑/.test(item('属相合婚')!.short) && (
               <section className="dj-todo">

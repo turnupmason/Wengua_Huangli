@@ -45,7 +45,7 @@ describe.each(['没填生日', '上班的', '骑手', '坐月子', '开店的'])
       if (a || (b && !f?.chong)) { cells++; /* 一年一次「看看过年安排」并进来的那条，四格省了，宜的事还得是同一件 */ if (i && !b && /看过年安排/.test(body)) expect(s, at).toContain(/今天适合([^。；]+)/.exec(body)![1]); else if (i) expect(a, at).toBe(b); expect(w.t, at).toContain(a!.split('：')[0]); }
       if (who !== '坐月子') expect(s, at).not.toMatch(REST);
       const tip = /^今天(适合[^：；。]+)：/.exec(s)?.[1];
-      if (tip && i) { tips++; expect(body, at).toContain(tip); }
+      if (tip && i && !/看过年安排/.test(body)) { tips++; expect(body, at).toContain(tip); }
       if (/店|货|账|客|招牌|排班|进价|帮手|评价|活动/.test(s)) shop++;
     }
     if (who === '没填生日' || who === '坐月子') expect(tips + cells).toBeGreaterThan(20); else expect(cells).toBeGreaterThan(20);
