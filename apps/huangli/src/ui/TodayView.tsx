@@ -228,7 +228,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
           })}
         </div>
       </div>
-      {dated.map((id) => <p key={id} className="today-often-tip"><button type="button" className="dj-inline" aria-description={`${nameOf(id)}：${day}按这件事合看是${tierOn(id)?.tier ?? ''}，点开看${day}`} onClick={() => onPick(id, date)}>{tidy(st.get(id)!.next === date ? `${short(id)}：定了就是${day}` : `${short(id)}：日子定了的${DATED[id]}`)}<span className="go" aria-hidden="true"> ›</span></button></p>)}
+      {dated.map((id) => <p key={id} className="today-often-tip"><button type="button" className="dj-inline" aria-description={`${nameOf(id)}：${day}按这件事合看是${tierOn(id)?.tier ?? ''}，点开看${day}`} onClick={() => onPick(id, date)}>{tidy(st.get(id)!.next === date ? `${st.get(id)!.name ?? short(id)}：定了就是${day}` : `${short(id)}：日子定了的${DATED[id]}`)}<span className="go" aria-hidden="true"> ›</span></button></p>)}
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}

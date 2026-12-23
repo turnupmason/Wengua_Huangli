@@ -374,7 +374,29 @@ describe('几句话的说法', () => {
   });
 });
 
-describe('办完有下文（r02、N01、L01、10-I）', () => {
+describe('面试照面试说（N01-3）', () => {
+  it('前一天叫带简历，不叫带文具；当天那行写「面试」', async () => {
+    const ls = { 'huangli.picked.v1': { kaoshi: '2026-12-25' }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-25': { n: '面试' } } };
+    at('2026-12-24', 7);
+    const eve = await face('#/today', { ls });
+    expect(eve).toMatch(/明天面试，证件、简历先放进包里/);
+    at('2026-12-25', 7);
+    expect(eve + await face('#/today', { ls, tag: '当天' })).not.toMatch(/文具|考试：定了/);
+  });
+  it('「约了复查，记一下」进去定的叫复查，不带术后三条（10-I）', async () => {
+    at('2027-01-21');
+    const ls = { 'huangli.said': { e: 'qiuyi', w: '近视手术' }, 'huangli.picked.v1': { qiuyi: '2027-01-18' }, 'huangli.picked.info.v1': { 'qiuyi|2027-01-18': { n: '近视手术' } }, 'huangli.after.v1': { '近视手术|2027-01-18': 'ok' } };
+    await see('#/today', { ls, act: tap(/约了复查/) });
+    const said = localStorage.getItem('huangli.said');
+    expect(JSON.parse(said!)).toEqual({ e: 'qiuyi', w: '复查' });
+    const t = await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-25', { ls: { ...ls, 'huangli.said': JSON.parse(said!) }, act: async (c) => { await tap(/^就定这天$/)(c); await vi.waitFor(() => { if (!c.querySelector('.next-prep')) throw Error('单子没出来'); }, 8000); } });
+    expect(t).toMatch(/复查已定 1月25日/);
+    expect(t).toMatch(/上次的病历、检查单带上/);
+    expect(t).not.toMatch(/隐形眼镜|约好人接/);
+  });
+});
+
+describe('办完有下文（r02、N01、L01）', () => {
     it('网页：理发定了问四周后那条，不用了就不再问', async () => {
     at('2026-12-23', 20);
     const ls = { 'huangli.picked.v1': { titou: '2026-12-30' } }, h = '#/pick?e=titou&m=2026-12&d=2026-12-30';
