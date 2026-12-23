@@ -9,7 +9,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
-import { keptParts } from './services/stays';
+import { keptParts, standalone } from './services/stays';
 import './redesign.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
@@ -92,7 +92,14 @@ function bootStyleReady() {
   });
 }
 
-if (!document.documentElement.dataset.styleFailed) void Promise.all([prepareFirstPage(), bootStyleReady()]).then(([, styled]) => {
+/** 从主屏幕图标打开：网址 # 后面带着加图标那时存的东西，头一次先放进来再画页面（services/carry.ts）。别处打开这种网址不理会。 */
+async function takeFirst() {
+  const z = /^#\/today\?z=([\w-]+)$/.exec(location.hash)?.[1];
+  if (!z) return;
+  if (standalone()) await import('./services/carry').then((m) => m.takeCarried(z)).catch(() => {});
+  history.replaceState(null, '', '#/today');
+}
+if (!document.documentElement.dataset.styleFailed) void Promise.all([takeFirst().then(prepareFirstPage), bootStyleReady()]).then(([, styled]) => {
   if (!styled || document.documentElement.dataset.styleFailed) return;
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

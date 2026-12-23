@@ -13,6 +13,7 @@ import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { hasNativeBridge } from '../services/platform';
+import { ios } from '../services/stays';
 import { setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
@@ -440,7 +441,7 @@ export function App() {
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
-    if (!hasNativeBridge() && navigator.maxTouchPoints > 1 && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) afterFirstView(() => void import('./KeepLine').then((m) => setTip(() => m.KeepTip), () => {}));
+    if (!hasNativeBridge() && ios()) afterFirstView(() => void import('./KeepLine').then((m) => setTip(() => m.KeepTip), () => {}));
   }, []);
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {

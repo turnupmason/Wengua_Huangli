@@ -9,13 +9,20 @@ import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
 import { eventState } from '../services/homeLine';
 import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
-import { stays } from '../services/stays';
+import { iosSafari, stays } from '../services/stays';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { tidy } from './tidy';
 import './ForMe.css';
+
+/** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。 */
+function SafariSay({ lost }: { lost?: boolean }) {
+  const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
+  useEffect(() => { if (iosSafari()) void import('./KeepLine').then(setM, () => {}); }, []);
+  return m && (lost ? <m.LostLine /> : <m.KeepNote />);
+}
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -95,6 +102,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
         </div>
       )}
       {day === '今天' && <AskDaily />}
+      {day === '今天' && <SafariSay />}
     </section>
   );
 }
@@ -117,6 +125,7 @@ function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => voi
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
+          <SafariSay lost />
         </form>
     </section>
   );
