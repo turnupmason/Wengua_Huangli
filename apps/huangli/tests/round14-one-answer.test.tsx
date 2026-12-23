@@ -232,15 +232,15 @@ it.each([12, 15, 20])('「今天还有没有好钟点」%s 点：首页、时辰
   }
   expect(rest + over).toBeGreaterThan(0);
 }, 120_000);
-it('理发当天的钟点存下就不改口，晚上八点后问「剪了吗」（N16-8）', async () => {
+it('理发当天的钟点存下就不改口，傍晚六点后问「剪了吗」（N16-8、r02-P）', async () => {
   localStorage.clear(); vi.setSystemTime(new Date('2026-12-26T10:00'));
   const x = { event: 'titou' as const, name: '理发', date: '2026-12-27' }, first = await hourSay(x);
   expect(first).toMatch(/\d+–\d+/);
   vi.setSystemTime(new Date('2026-12-27T19:30'));
   expect(await hourSay(x)).toBe(first);
   const f = leafAnswer('2026-12-27') as AlmanacLeafData, t = { say: '今天定好了理发，别忘了去。' };
-  expect([19, 20].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
-  expect([19, 20].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U
+  expect([17, 18].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
+  expect([17, 18].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U
 });
 it('没说是哪一方的，先问一句，不拿新郎当本人；选了新娘就都是她（N25-4、5）', async () => {
   localStorage.clear(); vi.setSystemTime(new Date('2027-01-08T08:30'));

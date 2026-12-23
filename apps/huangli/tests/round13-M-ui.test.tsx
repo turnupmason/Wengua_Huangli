@@ -13,7 +13,7 @@ import { MineView } from '../src/ui/MineView';
 import { cutNote, moreNotices } from '../src/services/homePlan';
 import { holdDay } from '../src/services/homeLine';
 import { homeYear, yearHours } from '../src/services/homeYear';
-import { goodDays } from '../src/services/goodDays';
+import { goodDays, nextCut } from '../src/services/goodDays';
 import { doneWord } from '../src/domain/after';
 import { searchEvents } from '../src/domain/eventSearch';
 import { guonian } from '../src/domain/guonian';
@@ -122,7 +122,7 @@ describe('提醒里别的几条', () => {
       const [n] = await cutNote(TODAY);
       const at = (k: number) => new Date(Date.parse(cut) + k * 864e5).toISOString().slice(0, 10);
       const good = (await goodDays(at(21), 8, [{ e: 'titou' }])).titou!; // 七天里有周末的先给周末
-      if (good.length) { early++; const d = /[?&]d=([\d-]+)/.exec(n.hash)![1]; expect((await goodDays(at(21), 24, [{ e: 'titou' }])).titou!.map((x) => x.date)).toContain(d); expect(n.at.slice(0, 10)).toBe(d > at(28) ? at(28) : new Date(Date.parse(d) - 2 * 864e5).toISOString().slice(0, 10)); expect(n.title).toMatch(/^该理发了：\d+月\d+日（周.）.*合适$/); }
+      if (good.length) { early++; const d = /[?&]d=([\d-]+)/.exec(n.hash)![1], e = (await nextCut(cut))!.early ?? d; /* 先给周末、早几天也有的，照早的那天提前说（r01-30-2） */ expect((await goodDays(at(21), 24, [{ e: 'titou' }])).titou!.map((x) => x.date)).toContain(d); expect(n.at.slice(0, 10)).toBe(e > at(28) ? at(28) : new Date(Date.parse(e) - 2 * 864e5).toISOString().slice(0, 10)); expect(n.title).toMatch(/^该理发了：\d+月\d+日（周.）.*合适$/); }
       else { expect(n.at).toBe(`${at(28)}T10:00`); expect(n.body).toMatch(/满四周了/); }
     }
     expect(early).toBeGreaterThan(5);

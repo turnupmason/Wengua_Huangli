@@ -44,13 +44,13 @@ describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily
       // 3 缓一缓不连着两天
       if (x.lead?.[2] === '缓一缓' && before && gap(x.d, before.d) === 1) expect(before.lead?.[2], at).not.toBe('缓一缓');
       // 4 二十天内没有一模一样的句子
-      for (const s of x.body.split('。').map((v) => v.replace(/^[今明]天/, '')).filter((v) => v && !NUM.test(v) && !/日子早就定好了/.test(v) /* 两趟回老家，各说各的 */)) {
+      for (const s of x.body.split('。').map((v) => v.replace(/^[今明]天/, '')).filter((v) => v && !NUM.test(v) && !/日子定好了/.test(v) /* 两趟回老家，各说各的 */)) {
         const again = xs.slice(0, i).find((y) => gap(x.d, y.d) < 20 && y.body.split('。').some((v) => v.replace(/^[今明]天/, '') === s));
         expect(again?.at, `${at}\n重了：${s}`).toBeUndefined();
       }
       // 5 早上不叫人睡觉、回家；晚上说明天
       if (who !== '坐月子') expect(x.body, at).not.toMatch(REST);
-      if (night) { expect(x.title).toMatch(/^明天/); expect(x.body, at).not.toMatch(/今天/); } else expect(x.body.replace(/^明天[^。]*日子早就定好了/, ''), at).not.toMatch(/明天|今晚/);
+      if (night) { expect(x.title).toMatch(/^明天/); expect(x.body, at).not.toMatch(/今天/); } else expect(x.body.replace(/^明天[^。]*日子定好了/, ''), at).not.toMatch(/明天|今晚/);
       // 6 已经过了的钟点不写
       if (!night) for (const m of x.body.matchAll(/\d+–(\d+)/g)) expect(Number(m[1]), at).toBeGreaterThan(8); // 正走着的那段照写，和首页一字不差（第十四轮）
       // 特别的日子

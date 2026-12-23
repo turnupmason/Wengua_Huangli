@@ -104,5 +104,5 @@ it('填了生日：约人、理发第一个日子就是今日页「往后几天�
 });
 it('今日页「往后几天」从明天挑起，和「这一周」一样', async () => {
   const src = (await import('node:fs')).readFileSync(require.resolve('../src/ui/ForMe.tsx'), 'utf8');
-  expect(src).toContain('weekPicks(days.slice(1))');
+  expect(src).toContain('weekPicks(days.slice(1).filter(');
 });

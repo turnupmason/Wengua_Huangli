@@ -57,7 +57,7 @@ describe('我们家的一年', () => {
     // 1990 庚午：丙午年是本命年；丁未年不犯
     expect(taisuiSay(TODAY, { birth: '1990-05-06', single: true })).toEqual(['2月4日立春以前：你是本命年']);
     // 1997 丁丑：丙午年害太岁（较轻），丁未年冲太岁
-    expect(taisuiSay(TODAY, { birth: '1997-05-06', single: true })).toEqual(['2月4日立春以前：你害太岁（较轻）', '2027年2月4日立春以后：你冲太岁']);
+    expect(taisuiSay(TODAY, { birth: '1997-05-06', single: true })).toEqual(['2月4日立春以前：你和太岁轻微不合（害）', '2027年2月4日立春以后：你冲太岁']);
   });
 });
 

@@ -65,7 +65,7 @@ describe('神诞与斋日', () => {
   });
   it('往后找有神诞或斋日的日子：正月初一之后第一个是初三孙真人，不含当天', () => {
     const r = nextDays('2026-02-17', 4);
-    expect(r.map((x) => x.lunar.d)).toEqual([3, 6, 8, 9, 15, 1]); // 第十一轮 r05-8：满 4 个后，还没列到的下个初一、十五接着补上
+    expect(r.map((x) => x.lunar.d)).toEqual([3, 6, 8, 9, 14, 15, 18, 23, 24, 28, 29, 30, 1]); // 满 4 个后，接着列到下个初一、十五（r05-8），中间的斋日一天不漏（r05-30-2）
     expect(r[0].lunar).toMatchObject({ m: 1, d: 3 });
     expect(r.every((x) => x.shen.length > 0 || x.zhai)).toBe(true);
     expect(nextDays('2099-12-31', 3)).toEqual([]);
