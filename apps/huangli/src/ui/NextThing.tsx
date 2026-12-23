@@ -216,13 +216,13 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
 const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看是哪天办的，翻得到。')}</small> <a href="#/wode?done=1">去看<span aria-hidden="true"> ›</span></a></p>;
 
 /** 办完第二天问一句；丧事不问，只轻轻说一句、给下一个要记的日子。 */
-export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
+export function AfterAsk({ item, today, onAns }: { item: LineItem; today: string; onAns?: () => void }) {
   const real = item.of ?? item.name;
   const [a, setA] = useState<'' | 'ok' | 'bumpy' | 'moved' | 'seen'>('');
   const [saved, setSaved] = useState(false);
   const chain = chainOf(real);
   const [quick] = useState(() => quickOk(real, item.date, today, item.event, item.sang));
-  const ans = (x: 'ok' | 'bumpy' | 'moved' | 'seen') => { setAnswer({ name: real, date: item.date }, x); setA(x); };
+  const ans = (x: 'ok' | 'bumpy' | 'moved' | 'seen') => { setAnswer({ name: real, date: item.date }, x); setA(x); onAns?.(); };
   if (item.sang) return (
     <div className="next-thing is-sang">
       <h3>{tidy(`${item.name}。`)}</h3>
@@ -239,7 +239,7 @@ export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
   );
   if (a === 'moved') {
     const go = item.event ? `#/pick?e=${item.event}&m=${today.slice(0, 7)}` : item.hash;
-    return <div className="next-thing"><p>{tidy('没关系，重新定一天。')}<a href={go} onClick={() => {
+    return <div className="next-thing"><p>{tidyUser(`${real}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
       if (!item.event) return;
       dropPicked(item.event, item.date);
       if (real === '领证') try { localStorage.setItem('huangli.lingzheng', 'true'); } catch { /* 记不下就算了 */ }
@@ -249,7 +249,7 @@ export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
   const had = !!kind && readFamily().some((x) => x.kind === kind && x.from === item.date);
   return (
     <div className="next-thing">
-      <h3>{tidy(a === 'ok' ? '恭喜！' : '过去就好，办成了就是好事。')}</h3>
+      <h3>{tidyUser(a === 'ok' ? `${real}办好了，恭喜！` : `${real}办成了，过去就好。`) /* 写明说的是哪件（N02-5） */}</h3>
       {kind && (saved || had ? <p role="status">{tidy('记下了，每年快到这天告诉你。')}<a href="#/wode">家里的日子<span aria-hidden="true"> ›</span></a></p>
         : <div className="home-acts"><button type="button" className="is-main" onClick={() => setSaved(addFamily([{ kind, name: '', m: Number(item.date.slice(5, 7)), d: Number(item.date.slice(8)), from: item.date }]))}>{`把${real}这天记成纪念日`}</button></div>)}
       {quick && <QuickFamily name={real} date={item.date} today={today} event={item.event} />}
@@ -357,20 +357,22 @@ export function LineMore({ items, today }: { items: LineItem[]; today: string })
   // 点了「已经办完了」「已经生了」，那一件就不在单子里了，要说的话留在这儿
   const [fin, setFin] = useState<LineItem | null>(null);
   const [said, setSaid] = useState('');
+  // 刚答完一件，底下别的事先不放「已经办完了」，免得点错（N02-5）
+  const [ans, setAns] = useState(false);
   const rest = items.filter((x) => !x.ask && x.key !== fin?.key);
   return (
     <ul className="next-more">
-      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} /> : x.ask === 'hold' ? <HoldAsk item={x} /> : <AfterAsk item={x} today={today} />}</li>)}
+      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} /> : x.ask === 'hold' ? <HoldAsk item={x} /> : <AfterAsk item={x} today={today} onAns={() => setAns(true)} />}</li>)}
       {said && <li role="status">{tidyUser(said)}<a href="#/wode">{tidy('看宝宝的日子')}<span aria-hidden="true"> ›</span></a></li>}
       {fin && <li key={fin.key}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></li>}
       {rest.map((x) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
-          <a href={x.hash}>{items.length > 1 ? <><b>{tidyUser(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
+          <a href={x.hash}>{items.length + asked.length > 1 ? <><b>{tidyUser(leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b>&nbsp;<small>{tidy(when(x.date, today))}</small></> : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span aria-hidden="true"> ›</span></a>
           {x.note && <p>{tidyUser(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p>}
           {(x.event || prepOf(x.name)) && !x.note && <PickMore item={x} today={today} />}
           {x.due && !said && <div className="home-acts"><Born due={x.date} today={today} done={setSaid} /></div>}
-          {x.event && <button type="button" className="is-quiet" onClick={() => setFin(x)}>已经办完了</button>}
+          {x.event && !ans && <button type="button" className="is-quiet" onClick={() => setFin(x)}>{tidyUser(`${x.name}：已经办完了`)}</button>}
         </li>
       ))}
     </ul>

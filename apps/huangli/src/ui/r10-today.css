@@ -107,7 +107,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
 /* 时辰盘：「现在」是大凶的，格里写一句平常事照常；要避开出门的「现在」那格两件事一起写（r03-7） */
 .app .zl-clock li .zl-ok { font: var(--fs-xs)/1.2 var(--sn); color: inherit; white-space: nowrap; }
-.app .zl-clock li[data-lv='大凶']:not(.is-off) .zl-ok { color: #f6efe3; }
+.app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-ok { color: #f6efe3; }
 /* 日期旁的小三角、标签那行最右的「月历」（r36-3、r36-5） */
 .app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
 .app .leaf-tags .leaf-cal { position: relative; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }

@@ -117,13 +117,15 @@ export function noCutFrom(today: string): string[] {
   const xiu = b && personOf(b).xiu;
   return xiu ? Array.from({ length: 41 }, (_, i) => plus(today, i)).filter((d) => NO_CUT.includes(dayFor(xiu, d).pos.name)) : [];
 }
-/** 上首页那一行的：家里的日子提前 7 天（最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */
+/** 刚过去七天里的忌日、做七。 */
+export const jiBefore = (today: string): string[] => homeDays(familyAll(today), plus(today, -7)).filter((x) => x.sang && x.date < today).map((x) => x.date);
+/** 上首页那一行的：家里的日子提前 14 天（N05-8；最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */
 export async function soonDays(today: string): Promise<Soon[]> {
   const days = await digest().catch((): DigestDay[] => []);
   // 宝宝满月、百日撕页里已经说了，这里不重说（homeLine.ts lineItems）
   const hours = await dayHours(homeDays(familyAll(today), today).filter((h) => h.sang && gap(h.date, today) <= 40).map((h) => h.date));
   const home = homeAll(today, jiaNow(), hours).filter((h) => !h.kid && gap(h.date, today) <= 40).map((h): Soon => ({
-    name: h.title, date: h.date, show: [h.tell, plus(h.date, -7)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
+    name: h.title, date: h.date, show: [h.tell, plus(h.date, -14)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
   const fest = seasons(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, days.find((x) => x.d === s.date)?.h).what }));

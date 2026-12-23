@@ -9,6 +9,7 @@ import { seasons } from '../domain/season';
 import { myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
 import { homeAll, hourSay } from './homePlan';
+import { tonight } from './hours';
 import { eventState, openDates } from './homeLine';
 import { leadBirth, type Jia } from './jia';
 import { forMeDays } from './forMe';
@@ -45,14 +46,14 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
   const now = nowClock(), to = plus(from, 7);
   const own = openDates(from).filter((x) => x.event && x.date < to);
-  const [digest, often, hours, me] = await Promise.all([myDigest(), goodDays(from, 14, items, birth), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);
+  const [digest, often, hours, me, eve] = await Promise.all([myDigest(), goodDays(from, 14, items, birth), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : [], from === now.day ? tonight(now.day, now.h, jia).catch(() => '') : '']);
   const mineDays = weekOwn(from, jia);
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date);
     // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
     const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
     const gone = date === now.day && Number(/–(\d+)[^–]*$/.exec(d?.h ?? '')?.[1] ?? 24) <= now.h;
-    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash })), say: gone ? '今天的好钟点过了' : /^(办事挑|定好了)/.test(d?.t ?? '') ? '' : d?.t ?? '', /* 钟点右边、定的事上面已写 */ ...(d?.h && !at.length && !gone ? { hour: d.h } : {}) };
+    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash })), say: gone ? eve || '今天的好钟点过了' : /^(办事挑|定好了)/.test(d?.t ?? '') ? '' : d?.t ?? '', /* 钟点右边、定的事上面已写 */ ...(d?.h && !at.length && !gone ? { hour: d.h } : {}) };
   });
   const things = events.map((event): WeekThing => {
     const st = eventState(event, today);

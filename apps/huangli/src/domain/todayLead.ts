@@ -6,7 +6,7 @@
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 import { dayTip, plainTip } from './dayTip';
 import { commonYi } from './digest';
-import { homeSay, homeTip, homeYi, type Home } from './homeSay';
+import { homeSay, homeTip, homeYi, shopDay, type Home } from './homeSay';
 import { bigBad, bigOk, BIG_IDS, HUSH, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
 
 /** 随手能做的事；第三位标「玩」的，周末排前面。洗澡天天洗，不当件事说；上香做衣服不是人人做（D-0042 第三条）。 */
@@ -35,10 +35,16 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   if (!tiers) return null;
   const wang = laoJi(f.ji);
   const bad = !!wang || f.ji.includes('诸事不宜') || (!yi.length && bigBad(f.ji));
+  const mourn = !!home?.mourn?.(f.date); // 忌日前后不举请客、钓鱼、拍照（19-E）
   // 和「每天一句」同一份宜（digest.ts commonYi）：只宜扫墓、祭祀、补墙这类的，也说当天能做的小事
   const mine = yi.filter((x) => !HUSH.has(x) && homeYi(home, f.date, [showLabel(x)]).length);
-  if (!bad && !o.me && commonYi(mine.map(showLabel)).length) return null;
-  const light = lightOf(mine, f.date);
+  const common = commonYi(mine.map(showLabel));
+  // 开店的隔天说一件店里的事，日子好坏都说（L06-C）；和每天一句同一件（digest.ts mineDays）
+  const shop = shopDay(home, f.date) ? homeTip(home, f.date, '', plainTip(f.date, '')) : undefined;
+  if (shop && o.me) return `${day}冲${o.me}，大事另挑日子；${shop.s}。`;
+  if (shop && !bad && common.length) return `${o.fest ? '' : day}${shop.t}：${shop.s}；也宜${common.slice(0, 2).join('、')}。`;
+  if (!bad && !o.me && common.length) return null;
+  const light = lightOf(mine, f.date).filter((x) => !mourn || x === '理发' || x === '种花');
   if (o.me) return `${day}冲${o.me}，大事另挑日子；${light.length ? `${light.join('、')}可以` : '平常过日子没影响'}。`;
   const ok = homeYi(home, f.date, bigOk(tiers)); // 怀着孩子的不举安床、搬家，和提醒一样
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
@@ -52,6 +58,8 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   const tip0 = dayTip({ ...f, tiers: f.tiers ?? tiers });
   const own = EVENT_LIST.find((e) => showLabel(e.label) === tip0.k)?.id;
   const tip = homeTip(home, f.date, f.jianchu ?? '', own && /凶/.test(tiers[own] ?? '') ? plainTip(f.date, f.jianchu ?? '') : tip0);
-  const parts = [o.fest ? '' : `${tip.t}：${tip.s}`, big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
+  // 大事不宜的日子也有平常人会办的宜（理发、请客、出行）：先说它，和提醒、小组件同一件（N09-新2）
+  const small = shop ? [] : common.filter((x) => /^(理发|宴客|出行)/.test(x)).slice(0, 2);
+  const parts = [small.length ? `宜${small.join('、')}` : o.fest ? '' : `${tip.t}：${tip.s}`, big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
   return `${o.fest ? '' : day}${parts.join('；')}。`;
 }

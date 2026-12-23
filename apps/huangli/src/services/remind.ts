@@ -35,8 +35,8 @@ export function saveRemind(r: RemindSet) {
 }
 /** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过。 */
 const ASKED = 'huangli.askremind.v1';
-export function asked(): Partial<Record<'daily' | 'cut' | 'birth', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
-export function setAsked(k: 'daily' | 'cut' | 'birth', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
+export function asked(): Partial<Record<'daily' | 'cut' | 'birth' | 'due', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
+export function setAsked(k: 'daily' | 'cut' | 'birth' | 'due', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 /** 点了就开：先存，再要通知权限，允许了重排一次。给的是能不能发出来。 */
 export async function turnOn(p: Partial<RemindSet>): Promise<boolean> {
   saveRemind({ ...readRemind(), ...p });

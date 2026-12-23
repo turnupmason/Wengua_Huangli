@@ -127,14 +127,15 @@ export const isCommonLabel = (x: string) => COMMON.includes(LABEL_ID.get(x)!);
  * 宜栏、总评、「按我家另算」、宜栏下合成的一句都按 yiOrder 这一个次序（全站一套）。
  */
 const COMMON2: EventId[] = ['zhuangxiu', 'xiuzao', 'anmen', 'anzao', 'xiuchu', 'pingji', 'shangliang', 'gaiwu', 'chaiwu', 'zuoce', 'zhuqiang', 'chuanjing', 'jizao', 'xiezhen', 'namao', 'naquan', 'shangren', 'jiechu', 'saomu'];
-/** 没填过资料、随手看的人：日常小事排前头，买房置产往后（30 天验收 L01-3）。 */
-const DAILY: EventId[] = ['titou', 'yanke', 'chuxing', 'xiezhen', 'xueyi', 'caiyi', 'kaoshi', 'ruxue', 'xiuchu', 'namao', 'naquan', 'jiebai', 'chuaner'];
+/** 今日页宜栏：平常人会办的排前头，买房置产往后（30 天验收 L01-3、19-B）；冷门的排在丧事前面。只改先后。 */
+const DAILY: EventId[] = ['jisi', 'titou', 'yanke', 'chuxing', 'qiyue', 'banjia', 'xiezhen', 'xueyi', 'caiyi', 'kaoshi', 'ruxue', 'namao', 'naquan'];
+const COLD: EventId[] = ['chuaner', 'titai', 'xiuchu', 'jiebai'];
 const yiRank = (x: string) => { const id = LABEL_ID.get(x)!; const i = COMMON.indexOf(id); const j = COMMON2.indexOf(id); return i >= 0 ? i : j >= 0 ? 50 + j : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
 /** 丧事、农事、养殖：宜忌里先收着，点「展开」才列（第十轮 p39-5、p20-8、p03-6、p09-12、p12-11）。 */
 export const isQuiet = (x: string) => isSang(x) || isFarm(x) || OLDIE.has(x);
 /** 如今几乎没人办的老事，也先收着（第十轮复测 p05-7：首屏「祭灶、安碓磨」）。 */
 const OLDIE = new Set(['祭灶', '安碓磨', '染布作染', '酿酒造曲', '做酱', '上书陈情', '受封授职', '造船修船', '起工架马', '定磉立柱础', '设斋建醮']);
-export const yiOrder = (yi: string[], daily = false) => { const r = (x: string) => { const i = daily ? DAILY.indexOf(LABEL_ID.get(x)!) : -1; return i < 0 ? yiRank(x) : i - DAILY.length; }; return [...yi].sort((a, b) => r(a) - r(b)); };
+export const yiOrder = (yi: string[], daily = false) => { const r = (x: string) => { const i = daily ? DAILY.indexOf(LABEL_ID.get(x)!) : -1; return i >= 0 ? i - DAILY.length : daily && COLD.includes(LABEL_ID.get(x)!) ? 150 : yiRank(x); }; return [...yi].sort((a, b) => r(a) - r(b)); };
 /** 头一句不举的：上坟、祭祀、洗头（D-0042 第三条）。 */
 export const HUSH = new Set(['扫墓祭墓', '祭祀拜神', '洗头沐浴']);
 /** 一句话里举例的几项（第二次回归 H-34）：只举常见的（COMMON、COMMON2），一项常见的都没有才按次序举；后面「等 N 项」由调用处接。 */

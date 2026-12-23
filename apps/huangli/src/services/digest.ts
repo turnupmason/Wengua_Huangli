@@ -4,9 +4,9 @@ import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { answerOf, eventState, noCutDays, soonSaid } from './homeLine';
+import { answerOf, eventState, jiPast, noCutDays, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
-import { expecting, loadStore, manyueDay, zhuFor } from './jia';
+import { expecting, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
 
@@ -33,6 +33,7 @@ export async function digest(): Promise<DigestDay[]> {
   }
 }
 
+const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
@@ -41,11 +42,15 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const own = comingDates('');
   const cutOff = noCutDays();
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
+  const open = own.find((x) => x.event === 'kaiye' && x.date > today);
+  const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
     preg: (d) => expecting(j, d),
-    yue: (d) => babies.some((b) => d >= b && d < manyueDay(b)),
-    open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
+    yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
+    open: open?.date,
+    did: open && ticked(open),
+    mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: eventState('kaiye', today).last,
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）

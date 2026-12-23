@@ -20,8 +20,10 @@ export async function forMeTiers(from: string, n: number, jia: Jia = curJia()): 
 }
 /** birth 这位从 from 起 n 天，每天四件；那半句照家里的情况换（怀孕、没满月、要开店，和每天一句同一份）。 */
 export async function forMeDays(birth: string, from: string, n: number, jia?: Jia): Promise<ForMe[]> {
-  const h = homeNow(nowClock().day);
-  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, wed: h.wed });
+  const today = nowClock().day;
+  const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
+  const lead = leadBirth(curJia());
+  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, wed: h.wed, mourn: h.mourn?.(d), alt: birth !== lead, fix: h.days.find((x) => x.date === d) });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, now(x.date))).filter((x): x is ForMe => !!x);
 }
 /** 主事那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */

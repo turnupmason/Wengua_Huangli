@@ -3,10 +3,12 @@
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
+import { useRemote } from './common';
+import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
-import { kidMarks, useJia } from '../services/jia';
+import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
 import { examDays } from '../services/picked';
@@ -29,7 +31,7 @@ type Row = [number, number, number, 0 | 1, string];
 export function shenNames(rows: Row[], m: number, d: number): string[] {
   return rows.filter(([sm, sd, to, ten]) => !ten && !to && sm === m && sd === d)
     .flatMap(([, , , , t]) => t.split(/[。，]/)).map((x) => x.replace(/（.*?）/g, '')).filter((x) => /(圣诞|成道)$/.test(x))
-    .map((x) => x.replace(/圣诞$/, '')).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
+    .map((x) => x.replace(/圣诞$/, '诞') /* 写全「阿弥陀佛诞」，不只写名字（L04-I） */).sort((a, b) => Number(KNOWN.test(b)) - Number(KNOWN.test(a)));
 }
 let shendan: Row[] | null = null;
 /** 这个农历日子是谁的神诞（没取到、没有的给空）。 */
@@ -38,12 +40,17 @@ export function useShen(lunarLabel: string): string[] {
   useEffect(() => { if (!rows) import('../domain/shendanData').then((x) => setRows((shendan = x.SHENDAN)), () => {}); }, [rows]);
   return useMemo(() => { const md = lunarMD(lunarLabel); return md && rows ? shenNames(rows, ...md) : []; }, [lunarLabel, rows]);
 }
-export function ShenLine({ date, lunarLabel }: { date: string; lunarLabel: string }) {
+export function ShenLine({ date, lunarLabel, eve = false }: { date: string; lunarLabel: string; /** 看的是今天：明天初一、十五的，先说一声要备（L04-G） */ eve?: boolean }) {
   const md = lunarMD(lunarLabel);
+  const tm = new Date(Date.parse(`${date}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
+  const near = eve && !!md && [14, 29, 30].includes(md[1]);
+  const next = useRemote(near ? `moon:${date}` : null, digest).data?.find((x) => x.d === tm)?.l;
+  const soon = near ? /(初一|十五)$/.exec(next ?? '')?.[1] : undefined;
   const names = useShen(lunarLabel);
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
+  if (soon) return <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
   if (!names.length && !bai) return null;
-  const text = [names.length && `神诞：${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神上香的日子`].filter(Boolean).join('；');
+  const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神上香的日子`].filter(Boolean).join('；');
   return <p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>;
 }
 
@@ -65,8 +72,15 @@ export function KidLine({ date, day }: { date: string; day: string }) {
 export function PregCheck({ onJia }: { onJia: () => void }) {
   const [jia, save] = useJia();
   const [just, setJust] = useState(false);
-  if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<button type="button" className="dj-inline" onClick={onJia}>填预产期 ›</button></span> : null;
+  if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<DueAsk onJia={onJia} /></span> : null;
   return <button type="button" className="dj-inline" onClick={() => { save({ ...jia, pregnant: true }); setJust(true); }}>家里有孕妇，每天看</button>;
+}
+/** 没填预产期的一直留着「填预产期」，点「先不填」才收（L05-K）。 */
+export function DueAsk({ onJia }: { onJia: () => void }) {
+  const [jia] = useJia();
+  const [no, setNo] = useState(() => !!stored('huangli.askremind.v1').due);
+  if (no || !jia.pregnant || jiaDue(jia, nowClock().day)) return null;
+  return <span className="due-ask"><button type="button" className="dj-inline" onClick={onJia}>{withGo('填预产期')}</button><button type="button" className="dj-inline" onClick={() => { void remind().then((m) => m.setAsked('due', 'x')); setNo(true); }}>先不填</button></span>;
 }
 /** 今日页一次只问一件：before 里那几件正问着，这件先让着；答完了才轮到。on 是这件自己想不想问，给的是能不能问。 */
 const asks = new Set<string>(), askSubs = new Set<() => void>();
@@ -92,6 +106,7 @@ export function AskDaily() {
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
     if (stored('huangli.remind.v1').daily) return '';
     const was = stored('huangli.askremind.v1').daily;
+    if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
     return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
   });
   const may = useAsk('daily', st === 'ask', ['picked', 'back']);
@@ -112,7 +127,7 @@ export function AskDaily() {
   if (st === 'ask') return (
     <div className="fm-remind" role="group" aria-label="每天说一声">
       <p>{tidy('每晚 9 点说一声明天对你怎样，要不要？')}</p>
-      <button type="button" className="is-main" onClick={() => on('21:00')}>好</button><button type="button" onClick={() => on('08:00')}>{tidy('早上 8 点说今天')}</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => m.setAsked('daily', 'x')); setSt('link'); }}>不用</button>
+      <button type="button" className="is-main" onClick={() => on('21:00')}>好</button><button type="button" onClick={() => on('08:00')}>{tidy('早上 8 点说今天')}</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => m.setAsked('daily', 'x')); setSt(''); }}>不用</button>
     </div>
   );
   return (
@@ -129,7 +144,7 @@ export function AskDaily() {
  * D-0038 第 9 条：逐句对过卷上 P12、卷下 P27——业宿两卷相反就照实说；安日宜远行、修园宅，不写「待在家里」；衰日只宜解除、疗病。
  */
 const SAY: Record<string, [string, [string, EventId][]]> = {
-  命: ['放慢一点，照常过就好', []], 胎: ['适合静养，早点休息', []], 业: ['书里两处说法相反，照常过就好', []],
+  命: ['放慢一点，照常过就好', []], 胎: ['适合静养，少安排事', []], 业: ['书里两处说法相反，照常过就好', []],
   荣: ['和人打交道比平时顺', [['递交材料', 'shangshu'], ['谈生意', 'qiyue']]],
   衰: ['适合调养歇息，别太赶', []], 危: ['适合和人聊聊，别太奔波', [['聚会请客', 'yanke']]],
   坏: ['事情容易卡住，急事也慢慢来', []], 安: ['适合收拾屋子、添置用品', [['搬家', 'banjia'], ['安床', 'anchuang']]],
