@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, lunarMd, lunarToSolar, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { chongSay, dayHours, familyAll, familyIcs, homeDays, type HomeEntry } from '../services/homePlan';
+import { chongSay, dayHours, familyAll, familyIcs, homeDays, loadYan, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
@@ -27,6 +27,9 @@ const left = (d: string, today: string) => { const n = gap(d, today); return n <
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */
 function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string }) {
+  const [, seen] = useState(0);
+  // 周末提前过，先问那两天宜不宜请客（N05-2）
+  useEffect(() => { let live = true; void loadYan([{ id: '', ...x }], today).then((n) => { if (live && n) seen((v) => v + 1); }); return () => { live = false; }; }, [x.kind, x.name, x.m, x.d, x.solar, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 换了日子才重问
   const [o] = homeDays([{ id: '', ...x }], today);
   const [tap, setTap] = useState<boolean>();
   const open = tap ?? at === o.date;

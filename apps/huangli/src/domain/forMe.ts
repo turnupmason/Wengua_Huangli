@@ -135,12 +135,14 @@ const shut = (t: Tiers) => FOR_ME_EVENTS.filter((e) => t[e] === '大凶').length
 const good = (t: Tiers, e: EventId) => /吉/.test(t[e] ?? '');
 const at = <T,>(xs: T[], i: number) => xs[((i % xs.length) + xs.length) % xs.length];
 /**
- * 轮到的第 i 句；黄历这天忌它说的那件事，换平常的话。值日宿 27 天才一回，有别的句子就用别的，两位里的另一位没得换时用平常的话（N04-9）。
+ * 轮到的第 i 句；黄历这天忌它说的那件事，换平常的话。值日宿 27 天才一回，有别的句子就用别的。
+ * not：两位里先说的那位今天那几句，另一位不重（N04-9）；again：昨天也是这一宿（月底接初一），只有一句的用平常的话。
  */
-function choose(z: Say, i: number, t: Tiers, plain: string, star: boolean, alt: boolean): string {
+function choose(z: Say, i: number, t: Tiers, plain: string, star: boolean, not: string[] = [], again = false): string {
   const can = (x: S) => typeof x === 'string' || (x[1] === '远' ? good(t, 'chuxing') : x[1] === '大' ? BIG.some(([e]) => good(t, e)) && !BIG.some(([e]) => bad(t, e)) : !bad(t, x[1]));
-  const xs = star ? z.s.filter(can) : z.s;
-  const x = xs.length && !(star && alt && xs.length < 2 && z.w > 0) ? at(xs, i + Number(alt)) : undefined;
+  const fresh = z.s.filter((x) => !not.includes(shortSay(typeof x === 'string' ? x : x[0])));
+  const all = fresh.length || z.w > 0 ? fresh : z.s, xs = star ? all.filter(can) : all;
+  const x = xs.length && !(again && xs.length < 2 && z.w > 0) ? at(xs, i) : undefined;
   return x === undefined || !can(x) ? plain : typeof x === 'string' ? x : x[0];
 }
 
@@ -157,7 +159,7 @@ const WEEK = '日一二三四五六';
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
 export interface Now { /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 成了家 */ wed?: boolean;
   /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean }; /** 忌日前后七天 */ mourn?: boolean;
-  /** 两位里的另一位：同一天换一句（N04-9） */ alt?: boolean }
+  /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
 /** 坐月子（42 天）：在家带孩子、坐月子能照做的，顺不顺都说得通。 */
 const YUE_SAY: Record<Kind, string[]> = {
   ren: ['想聊聊的，打个电话', '和家里人说说话', '来看宝宝的，坐坐就好', '家里人搭把手就好', '客人先不请，清静几天', '想来看的，约出月子后', '宝宝的照片发给家人', '有人问，回句都好', '累了就让人替一会儿', '带过孩子的，问问经验', '和另一半说说心里话', '给爸妈报声平安', '群里的消息慢慢回', '让家里人抱一会儿'],
@@ -220,17 +222,18 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);
+  const again = dayFor(me.xiu, new Date((no - 1) * 864e5).toISOString().slice(0, 10)).xiu === d.xiu;
   const turn = Math.floor(d.pos.k / 9) + lunarOf(date).m /* 月底和初一常是同一宿，跟着月份换一句 */, wk = Math.floor((no + 4) / 7);
   const ye = d.pos.name === '业'; // 两卷对「所有的事」说法相反：别的事也不说顺、不说缓
   const items = KINDS.map((k): Item => {
-    const i = no + (h.alt ? 7 : 0), plain = at(PLAIN[k], i);
+    const i = no + (h.not ? 7 : 0), plain = at(PLAIN[k], i);
     const own = POS_SAY[d.pos.name][k];
     const x = own ? undefined : XIU_SAY[d.xiu]?.[k], y = own ? undefined : YAO_SAY[d.week][k];
     const src: [Say, string][] = own ? [[own, `今天落在你的「${d.pos.name}」位`]] : [...(x ? [[x, `今天是${d.xiu}宿当值`] as [Say, string]] : []), ...(y ? [[y, `星期${WEEK[d.week]}是${yaoOf(d.week)}`] as [Say, string]] : [])];
     const clash = !!x && !!y && x.w * y.w < 0;
     const lead = clash ? undefined : (src.find(([z]) => z.w) ?? src[0])?.[0];
     let w: number = lead && !ye ? lead.w : 0;
-    let say = clash ? `两种说法：看星宿${x!.w > 0 ? '合适' : '缓一天'}，看星期${y!.w > 0 ? '合适' : '缓一天'}` : lead && (!ye || own) ? choose(lead, own || lead === x ? turn : wk, t, plain, lead === x, !!h.alt) : `书里没说到，${plain}`;
+    let say = clash ? `两种说法：看星宿${x!.w > 0 ? '合适' : '缓一天'}，看星期${y!.w > 0 ? '合适' : '缓一天'}` : lead && (!ye || own) ? choose(lead, own || lead === x ? turn : wk, t, plain, !!lead && lead === x, h.not, again) : `书里没说到，${plain}`;
     let why = src.map(([z, where]) => `${where}，《宿曜经》${z.vol}${own ? '说' : z.w > 0 ? '说宜' : z.w < 0 ? '说忌' : '说'}「${z.q}」${z.but ? `，卷下又说「${z.but}」` : ''}`).join('；') || '《宿曜经》卷上、卷下今天都没说到这件事';
     if (ye) {
       if (!own) say = `两卷说法相反，${plain}`;

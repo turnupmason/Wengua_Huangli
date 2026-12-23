@@ -10,14 +10,14 @@ import { addPicked, readPicked } from '../src/services/picked';
 
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
 vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
-vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
+vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）', fetchOften: async (d: string, n: number, xs: object[]) => ({ days: Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(d) + i * 864e5).toISOString().slice(0, 10), tiers: xs.map(() => ({ tier: '平' })) })) }) }));
 beforeEach(() => { localStorage.clear(); location.hash = '#/wode'; });
 afterEach(cleanup);
 const btn = (n: string | RegExp) => screen.getByRole('button', { name: n });
 const text = () => document.body.textContent!.replace(/\s/g, '');
 
 describe('家里的日子', () => {
-  it('只知道农历月日也能记；公历的替你换；记完说下一次是哪天', () => {
+  it('只知道农历月日也能记；公历的替你换；记完说下一次是哪天', async () => {
     render(<FamilyDays />);
     fireEvent.click(btn('＋ 记一个日子'));
     fireEvent.click(btn('记下'));
@@ -27,7 +27,7 @@ describe('家里的日子', () => {
     fireEvent.change(screen.getByLabelText('农历初几'), { target: { value: '20' } });
     fireEvent.click(btn('记下'));
     expect(text()).toMatch(/记好了。奶奶的农历生日：1月27日（周三）/);
-    expect(text()).toMatch(/想周末提前过，可以选1月23日（周六）/);
+    await waitFor(() => expect(text()).toMatch(/想周末提前过，可以选1月23日（周六）/));
     fireEvent.click(btn('＋ 记一个日子'));
     fireEvent.click(btn('忌日'));
     fireEvent.change(screen.getByLabelText('谁的'), { target: { value: '爸爸' } });

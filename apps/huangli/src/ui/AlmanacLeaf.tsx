@@ -16,7 +16,7 @@ import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, 
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 import { noInlaw, softMonth } from '../domain/decisive';
 import { lichunDay } from '../domain/lichun';
-import { slowDay, todayLead } from '../domain/todayLead';
+import { slowDay, todayLead, type LeadTalk } from '../domain/todayLead';
 import { dayTip } from '../domain/dayTip';
 import { homeSay, homeTip, homeYi, noJob, shopDay, type Home } from '../domain/homeSay';
 import { whyDay } from '../domain/whyDay';
@@ -170,7 +170,7 @@ function LeafExplanation({ title, children, more = false }: {
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, slowMe, onAsk }: { /** 「今天对你」这天三件以上缓一缓（今日页传） */ slowMe?: boolean; /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
+export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, slowMe, onAsk }: { /** 四格里打头的那格、当天小事（今日页传，D-0044） */ talk?: LeadTalk; /** 「今天对你」这天三件以上缓一缓（今日页传） */ slowMe?: boolean; /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3);
@@ -461,10 +461,12 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
               }
               // 第十一轮 r01-9、r39-1：今日页先说能做的小事，否定只说一次；整句收进「为什么」
               // home：忌日、定好的日子、月子先说（homeSay.ts，和提醒、小组件同一句）；这时点开看的是「今天日子怎样」，不叫「为什么」
-              const lead0 = event === 'all' && !chongEv && (brief || home) /* 选日子没选事时那张大日历和今日页同一句（03-A） */ ? todayLead(f, tsOff.length ? yiList.filter((x) => !tsOff.includes(x)) : yiList, day, tg, { me: meHit, night: ng, fest: !!fest, home }) : null;
+              // 除夕到初三只说过年的事（D-0044）
+              const say4 = f.festival === '除夕' || /^正月初[一二三]$/.test(f.lunarLabel) ? undefined : talk;
+              const lead0 = event === 'all' && !chongEv && (brief || home) /* 选日子没选事时那张大日历和今日页同一句（03-A） */ ? todayLead(f, tsOff.length ? yiList.filter((x) => !tsOff.includes(x)) : yiList, day, tg, { me: meHit, night: ng, fest: !!fest, home, talk: say4 }) : null;
               // 日子吉利、自己三件以上缓一缓：头一句按本人说，不和下面四格打架（N08-2）
               const lead = noJob(home, lead0 ?? ((brief || home) && slowMe && !fest && s.text.startsWith('总的来说：吉利的一天') ? slowDay(day) : ''));
-              const own = !!lead && (!lead0 || !!homeSay(home, date) || !!home?.yue?.(date));
+              const own = !!lead && (!lead0 || !!homeSay(home, date) || !!home?.yue?.(date) || (!!say4?.lead && s.good));
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）
               return (
                 <p className={`leaf-sum ${lead || PLAIN_DAY.test(s.text) ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>

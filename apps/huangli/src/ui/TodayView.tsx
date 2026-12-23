@@ -40,6 +40,7 @@ import { taishenOnly } from '../domain/plain';
 import { chongFamily, expecting, leadBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
+import type { LeadTalk } from '../domain/todayLead';
 import { aheadDay, certAhead, WHICH_DAY } from '../services/ahead';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
 
@@ -49,6 +50,7 @@ const cnDay = (date: string, noYear = false) => {
 };
 const ASK_DAY = 'huangli.askday.v1';
 const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今天对你');
+const LeadChunk = lazyRetry(() => import('./ForMe').then((m) => m.LeadSay), '今天对你');
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
@@ -615,7 +617,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component;
+  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component;
+  const [talk, setTalk] = useState<LeadTalk & { d: string }>();
   const line = useLine(today);
   // 晚上 9 点以后先给明天（D-0042 第二节第 4 条，L02-1：睡前看的是明天）；今天的在下面照旧，子时、换日的算法不动
   const tm = addDays(today, 1);
@@ -680,6 +683,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   return (
     <div className="today-page" data-direction={direction}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
+      {date === today && Ls && <Ls onSay={setTalk} />}
       <p className="sr" role="status">{direction && [relative, cnDate(date)].filter(Boolean).join('，')}</p>
       {/* 第十一轮 r40-10：日卡左右滑换天，和选日子的日签同一个手势；表单、时辰盘上不换 */}
       <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)))}>
@@ -719,7 +723,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {zt?.date === tm && <TopHours pre="明天" z={zt} date={tm} clock={clock} go={goTop} big={null} />}
           </section>
         )}
-        <AlmanacLeaf date={date} member={member} free={free} brief home={home} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Go && <Go today={today} nian />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief home={home} talk={talk?.d === date ? talk : undefined} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Go && <Go today={today} nian />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} onSlow={setSlowDays} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}

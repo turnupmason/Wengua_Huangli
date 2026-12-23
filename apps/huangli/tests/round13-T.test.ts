@@ -29,10 +29,10 @@ const again = (all: ForMe[][]) => all.flatMap((days) => [0, 1, 2, 3].flatMap((k)
 describe('四格的短句（N04-9）', () => {
   it('同一句 14 天内不重：平常、开店、怀孕、坐月子都一样', () => {
     expect(again(ALL)).toEqual([]);
-    for (const h of [{ shop: true }, { open: true }, { preg: true }, { yue: true }, { mourn: true }, { alt: true }] as Now[]) expect(again(BIRTHS.slice(0, 5).map((b) => run(b, h))), JSON.stringify(h)).toEqual([]);
+    for (const h of [{ shop: true }, { open: true }, { preg: true }, { yue: true }, { mourn: true }, { not: [] }] as Now[]) expect(again(BIRTHS.slice(0, 5).map((b) => run(b, h))), JSON.stringify(h)).toEqual([]);
   });
   it('两位新人同一天同一格不撞句', () => {
-    const hit = BIRTHS.flatMap((a, i) => BIRTHS.slice(i + 1).flatMap((b) => { const x = ALL[i], y = run(b, { alt: true }); return x.flatMap((f, n) => f.items.flatMap((it, k) => (shortSay(it.say) === shortSay(y[n].items[k].say) ? [`${a} ${b} ${f.date} ${shortSay(it.say)}`] : []))); }));
+    const hit = BIRTHS.flatMap((a, i) => BIRTHS.slice(i + 1).flatMap((b) => { const x = ALL[i], y = run(b, (d) => ({ not: x[DAYS.indexOf(d)].items.map((v) => shortSay(v.say)) })); return x.flatMap((f, n) => f.items.flatMap((it, k) => (shortSay(it.say) === shortSay(y[n].items[k].say) ? [`${a} ${b} ${f.date} ${shortSay(it.say)}`] : []))); }));
     expect(hit).toEqual([]);
   });
   it('早上、白天不叫人睡觉、回家；没有敲鼓练鼓', () => {
@@ -86,7 +86,7 @@ describe('首句 60 天', () => {
   });
   it('开过店的：三天里至少一天说店里的事，不说上班；冲本人那天也一样（L06-C）', () => {
     const h: Home = { days: [], shop: '2026-12-01' };
-    const own = leads(h).map((x) => /店|货|账|客|招牌|排班|进价|积货|帮手|评价/.test(x.s));
+    const own = leads(h).map((x) => /店|货|账|客|招牌|排班|进价|积货|帮手|评价|活动/.test(x.s));
     own.forEach((_, i) => { if (i > 1) expect(own.slice(i - 2, i + 1), DAYS[i]).toContain(true); });
     const said = DAYS.filter((d) => shopDay(h, d)).map((d) => homeTip(h, d, '', plainTip(d, '')).s);
     said.forEach((s, i) => expect(said.slice(Math.max(0, i - 9), i), s).not.toContain(s)); // 隔天一句，十句＝二十天

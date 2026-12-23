@@ -88,7 +88,7 @@ describe('神诞与斋日', () => {
     await waitFor(() => expect(c.textContent).toContain('观音菩萨圣诞'));
     fireEvent.click(btn(c, /前一晚提醒我/));
     expect(readRemind().gods).toContain('观音菩萨');
-    expect(location.hash).toBe('#/tixing');
+    expect(location.hash).toBe('#/tixing?to=day'); // 网页：订日历那一格（N05-11）
     expect(findShen('三山国王', 2026)).toEqual([]);
     fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: '三山国王' } });
     fireEvent.click(btn(c, /查一查/));

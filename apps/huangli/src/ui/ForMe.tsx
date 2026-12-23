@@ -7,8 +7,10 @@ import { MAX_DAY, nowClock } from '../domain/almanacShared';
 import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, mostSlow, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
+import { leadOn, readTalks } from '../services/talk';
+import type { LeadTalk } from '../domain/todayLead';
 import { eventState } from '../services/homeLine';
-import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
+import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { stays } from '../services/stays';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
@@ -20,11 +22,11 @@ import './ForMe.css';
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 type Who = { name: string; birth: string; nv?: boolean };
-/** 填了生日的大人，主事那位在前。 */
+/** 填了生日的大人，拿手机的那位在前。 */
 function adults(jia: Jia): Who[] {
   const [a, b] = jiaNames(jia).map((n) => (n === '我' ? '你' : n));
   const xs: Who[] = [{ name: a, birth: jia.birth ?? '' }, ...(jia.single ? [] : [{ name: b, birth: jia.nvBirth ?? '', nv: true }])].filter((x) => ISO.test(x.birth));
-  return xs.length > 1 && leadBirth(jia) === xs[1].birth ? [xs[1], xs[0]] : xs;
+  return xs.length > 1 && meSide(jia) ? [xs[1], xs[0]] : xs;
 }
 // 换人看：首屏那块和下面往前看的几句跟着一起换
 let swapped = false;
@@ -47,6 +49,16 @@ const useDays = (birth: string | undefined, from: string, n: number, jia: Jia) =
   const r = useRemote(key, () => forMeDays(birth!, from, n, jia).then((days) => ({ key, days })));
   return { days: r.data?.key === key ? r.data?.days : undefined, failed: !!key && !!r.error };
 };
+
+/** 今日页首句要的：今天四格里拿哪一格打头、当天那件小事，和提醒、小组件同取 services/talk.ts（D-0044）。不画东西。 */
+export function LeadSay({ onSay }: { onSay: (x: LeadTalk & { d: string }) => void }) {
+  const [jia] = useJia();
+  const today = nowClock().day, birth = adults(jia)[0]?.birth;
+  const { days, failed } = useDays(birth, today, 8, jia);
+  const f = days?.[0], wait = !!birth && birth <= today && !f && !failed;
+  useEffect(() => { if (!wait) onSay({ d: today, lead: f && leadOn(f), tip: readTalks().find((x) => x.d === today)?.tip }); }, [wait, f, today, onSay]);
+  return null;
+}
 
 const Cell = ({ name, word, say }: { name: string; word: string; say: string }) => <><span>{name}<span className="fm-w" data-w={word}>{word}</span></span><span data-w={word}>{say}</span></>;
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
