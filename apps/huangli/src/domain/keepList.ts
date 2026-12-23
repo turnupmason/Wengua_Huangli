@@ -68,7 +68,7 @@ export const idOf = (...path: string[]) => JSON.stringify(path);
 export const partOf = (id: string): Part | null => { const p = parseId(id); return p ? RULES[p.key].part : null; };
 export const keysOf = (part: Part) => Object.keys(RULES).filter((k) => RULES[k].part === part);
 /** 拜哪几位神：看得出信仰，和孕妇、过世的人一样只留在本机（自己存的文件里有）。 */
-export const homeOnly = (id: string) => id === '["remind","gods"]';
+export const homeOnly = (id: string) => id === '["remind","gods"]' || id.startsWith('["family","god",');
 /** 这一条合不合规（v 为 null 是删除记号，只看编号）。 */
 export function okItem(id: string, v: unknown, part: Part): boolean {
   const p = parseId(id);

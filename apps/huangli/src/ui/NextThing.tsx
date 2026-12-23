@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { bornOn, kidMarks, loadStore, useJia } from '../services/jia';
-import { ANNIV, asks, askSay, chainOf, doneOnce, doneSay, finWord, isCare, type Chain } from '../domain/after';
+import { ANNIV, asks, askSay, chainOf, doneOnce, doneSay, finWord, isCare, VAX, type Chain } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { leftSay } from '../domain/countdown';
@@ -22,6 +22,7 @@ import { notices } from '../domain/remind';
 import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind, workDay } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
+import { NextFew } from './NextFew';
 import { KeepNote } from './KeepLine';
 import { useRemote } from './common';
 import { tidy, tidyUser } from './tidy';
@@ -92,7 +93,7 @@ export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; 
   if (!hasNativeBridge()) return null;
   const [ask, on, how] = SWITCH[kind];
   const yes = async () => setP(await turnOn({ [kind]: true }) ? 'granted' : 'denied');
-  const off = () => { if (kind === 'birth') setAsked('birth', 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
+  const off = () => { setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
   if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
   return p === 'denied' ? <p role="alert">{tidy(NO_NOTIFY)}</p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
@@ -196,7 +197,7 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, childre
       <NextAsk name={name} event={event} date={date} at="done" today={today} />
       {event === 'kaoshi' && <NextExam name={name} />}
       <NextSteps name={name} date={date} today={today} />
-      {/* 乙组 NextFew 放这里 */}
+      {!sang && (VAX.test(name) || !isCare(name, event)) && <NextFew today={today} event={event} />}
       {sang && <AskFest today={today} />}
       {away ? !hasNativeBridge() && <KeepNote /> : <><QuickFamily name={name} date={date} today={today} event={event} sang={sang} /><InMine /></>}
     </div>
@@ -284,13 +285,14 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState('');
   const { name, sang, event } = item;
+  const care = isCare(name, event) || VAX.test(name); // 刚点了「打完了」的，不再问「打了吗」
   if (ok) {
-    if (sang || (!isCare(name, event) && asks(name))) return <AfterAsk item={{ ...item, date: on, of: name, name: askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang) }} today={today} />;
+    if (sang || (!care && asks(name))) return <AfterAsk item={{ ...item, date: on, of: name, name: askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang) }} today={today} />;
     return <DoneCard item={{ ...item, date: on }} today={today} say={`${doneSay(name, sang, event)}。`} />;
   }
   const save = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today || daysTo(today, on) > 366) return setErr('选一下是哪天办的。');
-    if (!markDone(item, on, !sang && !isCare(name, event) && asks(name) ? `done:${today}` : 'seen')) return setErr(NO_SAVE);
+    if (!markDone(item, on, !sang && !care && asks(name) ? `done:${today}` : 'seen')) return setErr(NO_SAVE);
     setOk(true);
   };
   return (
@@ -316,7 +318,7 @@ export function AfterAsk({ item, today, onAns }: { item: LineItem; today: string
   const real = item.of ?? item.name;
   const [a, setA] = useState<'' | 'ok' | 'bumpy' | 'moved' | 'seen'>('');
   const [saved, setSaved] = useState(false);
-  const chain = chainOf(real);
+  const chain = chainOf(real), vax = VAX.test(real);
   const ans = (x: 'ok' | 'bumpy' | 'moved' | 'seen') => { setAnswer({ name: real, date: item.date }, x); setA(x); onAns?.(); };
   if (item.sang) return (
     <div className="next-thing is-sang">
@@ -329,12 +331,12 @@ export function AfterAsk({ item, today, onAns }: { item: LineItem; today: string
   if (!a) return (
     <div className="next-thing">
       <h3>{tidy(item.name)}</h3>
-      <div className="home-acts"><button type="button" onClick={() => ans('ok')}>顺利</button><button type="button" onClick={() => ans('bumpy')}>有点小插曲</button><button type="button" onClick={() => ans('moved')}>改期了</button></div>
+      <div className="home-acts">{vax ? <><button type="button" onClick={() => ans('seen')}>打了</button><button type="button" onClick={() => ans('moved')}>改天打</button></> : <><button type="button" onClick={() => ans('ok')}>顺利</button><button type="button" onClick={() => ans('bumpy')}>有点小插曲</button><button type="button" onClick={() => ans('moved')}>改期了</button></>}</div>
     </div>
   );
   if (a === 'moved') {
     const go = item.event ? `#/pick?e=${item.event}&m=${today.slice(0, 7)}` : item.hash;
-    return <div className="next-thing"><p>{tidyUser(`${real}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
+    return <div className="next-thing"><p>{tidyUser(vax ? '改天打也行，重新定一天。' : `${real}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
       if (!item.event) return;
       dropPicked(item.event, item.date);
       if (real === '领证') try { localStorage.setItem('huangli.lingzheng', 'true'); } catch { /* 记不下就算了 */ }
@@ -343,7 +345,7 @@ export function AfterAsk({ item, today, onAns }: { item: LineItem; today: string
   const kind = chain && ANNIV[chain];
   const had = !!kind && readFamily().some((x) => x.kind === kind && x.from === item.date);
   return (
-    <DoneCard item={{ ...item, name: real }} today={today} say={/^装修/.test(real) ? (a === 'ok' ? '装修开工了，顺顺当当。' : '装修开工了，过去就好。') : real === '辞职' ? '辞职说好了，辛苦了。' : a === 'ok' ? `${real}办好了，恭喜！` : `${real}办成了，过去就好。` /* 写明说的是哪件（N02-5） */}>
+    <DoneCard item={{ ...item, name: real }} today={today} say={vax ? '打完了。' : /^装修/.test(real) ? (a === 'ok' ? '装修开工了，顺顺当当。' : '装修开工了，过去就好。') : real === '辞职' ? '辞职说好了，辛苦了。' : a === 'ok' ? `${real}办好了，恭喜！` : `${real}办成了，过去就好。` /* 写明说的是哪件（N02-5） */}>
       {kind && (saved || had ? <p role="status">{tidy('记下了，每年快到这天告诉你。')}<a href="#/wode">家里的日子<span aria-hidden="true"> ›</span></a></p>
         : <div className="home-acts"><button type="button" className="is-main" onClick={() => setSaved(addFamily([{ kind, name: '', m: Number(item.date.slice(5, 7)), d: Number(item.date.slice(8)), from: item.date }]))}>{`把${real}这天记成纪念日`}</button></div>)}
     </DoneCard>

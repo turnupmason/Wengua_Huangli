@@ -34,25 +34,32 @@ const CELL = ['见面', '办事', '花钱', '出门'];
 function sideOf(xs: Shun[], zhi: string): Side | undefined {
   const cells = xs.filter((x) => x.f);
   const cut = (from: Shun[], name: string, good: boolean, is: (x: Shun) => boolean): Side => ({ name, good, on: from.filter(is), off: from.filter((x) => !is(x)) });
-  const all = cells.length >= Math.min(xs.length, HALF)
-    ? CELL.flatMap((n, i) => [cut(cells, `说${n}顺的`, true, (x) => x.f![i] === '2'), cut(cells, `说${n}缓一缓的`, false, (x) => x.f![i] === '0')])
-    : [cut(xs.filter((x) => x.j !== undefined), '黄历说吉利的', true, (x) => !!x.j && !(zhi && x.c === zhi))];
+  const side = (all: Side[]) => all.filter((s) => s.on.length).sort((a, b) => least(b) - least(a))[0];
   const least = (s: Side) => Math.min(s.on.length, s.off.length);
-  return all.filter((s) => s.on.length).sort((a, b) => least(b) - least(a))[0];
+  // 四格都写照常的，退回去比黄历说没说吉利（L02-L：记满 7 天，一句对账都没有）
+  return (cells.length >= Math.min(xs.length, FIRST) ? side(CELL.flatMap((n, i) => [cut(cells, `说${n}顺的`, true, (x) => x.f![i] === '2'), cut(cells, `说${n}缓一缓的`, false, (x) => x.f![i] === '0')])) : undefined)
+    ?? side([cut(xs.filter((x) => x.j !== undefined), '黄历说吉利的', true, (x) => !!x.j && !(zhi && x.c === zhi))]);
+}
+/** 点进去看什么：标题跟着里头那句走（L02-L）。 */
+export function shunTitle(all: Shuns, zhi = ''): string {
+  const xs = Object.values(all), s = sideOf(xs, zhi);
+  if (xs.length < FIRST) return `满 ${FIRST} 天先看一眼`;
+  if (!s) return '看你的规律';
+  return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `看${s.name}日子，你顺不顺`;
 }
 /** 自己的规律，一句一条。zhi：本人属相的地支，不知道就不说冲。 */
 export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = Object.values(all), n = xs.length;
   if (!n) return [];
-  const more = n < FIRST ? `再记 ${FIRST - n} 天，先给你看一眼。` : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? `再记 ${ENOUGH - n} 天，告诉你准不准。` : '';
+  const more = n < FIRST ? `再记 ${FIRST - n} 天，先给你看一眼。` : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? `天数还少，准不准先不下结论，记到 ${ENOUGH} 天再对一次。` : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out = [`记了 ${n} 天：${[1, 0, -1].map((v) => `${SHUN_WORD[v]} ${count(xs, v)} 天`).join('，')}。`];
   const s = sideOf(xs, zhi);
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
-  if (!s) out.push('这几天黄历没说哪天特别好。');
+  if (!s) out.push(n >= HALF ? '这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。' : '这几天黄历没说哪天特别好。');
   else out.push(`${s.name} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
-  if (n >= ENOUGH) {
-    if (!s || lack > 0) out.push(`天数还少，再记几天：${s && s.off.length < s.on.length ? '别的日子' : s ? s.name.replace(/的$/, '的日子') : '说吉利的日子'}还差 ${lack} 天。`);
+  if (n >= ENOUGH && s) {
+    if (lack > 0) out.push(`天数还少，再记几天：${s.off.length < s.on.length ? '别的日子' : s.name.replace(/的$/, '的日子')}还差 ${lack} 天。`);
     else {
       // 相差一成半以内才叫差不多（1/3 对 9/16 差两成多，不叫差不多）
       const d = (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
@@ -64,7 +71,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const week = [0, 1, 2, 3, 4, 5, 6].map((w) => ({ w, xs: Object.entries(all).filter(([d]) => new Date(`${d}T00:00:00Z`).getUTCDay() === w).map(([, x]) => x) })).filter((x) => x.xs.length >= 4);
   const best = [...week].sort((a, b) => count(b.xs, 1) / b.xs.length - count(a.xs, 1) / a.xs.length)[0];
   if (week.length === 7 && best && count(best.xs, 1) / best.xs.length >= 0.7) out.push(`周${'日一二三四五六'[best.w]}最顺，${best.xs.length} 天里顺 ${count(best.xs, 1)} 天。`);
-  if (more) out.push(more);
+  if (more && !(n >= HALF && !s)) out.push(more);
   return out;
 }
 /** 往年同一天写过的那一句。 */

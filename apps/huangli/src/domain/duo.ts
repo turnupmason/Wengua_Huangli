@@ -25,3 +25,23 @@ export function duoPick(me: ForMe[], ta: ForMe[]): string {
   const xs = me.flatMap((m, i) => (ta[i]?.date === m.date && !slow(m) && !slow(ta[i]) ? [{ d: m.date, n: Number(word(m, 'ren') === '顺') + Number(word(ta[i], 'ren') === '顺') }] : [])).filter((x) => x.n);
   return (xs.find((x) => x.n === 2) ?? xs[0])?.d ?? '';
 }
+/**
+ * 前一晚说一声「明天合适约小雅」：一周（周一起）最多两回，两人都顺的优先，两回隔开一天以上；只有一天合适的那周，周日晚上先说一声挑哪天。都不合适的那周不说（N17-5）。
+ * d 是响的那天晚上。title 单独看得懂（和别的并成一条时只剩它）。
+ */
+export function duoNotes(me: ForMe[], ta: ForMe[], name: string): { d: string; title: string; body: string }[] {
+  const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const weeks = new Map<string, { d: string; both: boolean; say: string }[]>();
+  me.forEach((m, i) => {
+    const t = ta[i], mon = shift(m.date, -((new Date(`${m.date}T00:00:00Z`).getUTCDay() + 6) % 7));
+    if (!i || t?.date !== m.date || !duoPick([m], [t])) return; // 头一天的前一晚已经过了
+    weeks.set(mon, [...(weeks.get(mon) ?? []), { d: m.date, both: word(m, 'ren') === word(t, 'ren'), say: duoSay(m, t, name, '明天') }]);
+  });
+  return [...weeks].flatMap(([mon, xs]) => {
+    const [a, ...rest] = [...xs].sort((x, y) => Number(y.both) - Number(x.both) || (x.d < y.d ? -1 : 1));
+    const b = rest.find((x) => Math.abs(dayNo(x.d) - dayNo(a.d)) > 1);
+    const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: x.both ? `明天你和${name}都合适见面` : `明天合适约${name}见个面`, body: `${/，(.+)$/.exec(x.say)?.[1] ?? '想约的，今晚说一声'}。` }));
+    const sun = shift(mon, -1);
+    return b || a.d <= shift(mon, 1) || sun < me[0].date ? eve : [{ d: sun, title: `下周约${name}，挑${'周日,周一,周二,周三,周四,周五,周六'.split(',')[new Date(`${a.d}T00:00:00Z`).getUTCDay()]}`, body: '别的日子发个消息就好。' }, ...eve];
+  }).sort((x, y) => (x.d < y.d ? -1 : 1));
+}

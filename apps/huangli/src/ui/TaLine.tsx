@@ -1,12 +1,15 @@
-/** 今天和 TA（D-0043 第七节）：放在「今天对你」下面。加一个人，每天一句两人今天合不合适见面，往后哪天约合适。 */
+/**
+ * 今天和 TA（D-0043 第七节）：每天一句两人今天合不合适见面，往后哪天约合适。
+ * 存了人的紧挨着「今天对你」四格（on 是那块卡说的哪一天，ForMe 里画，N17-5）；没存的在往下一点问一句「加一个人」（TodayView 里画）。两处同一个组件，只画一处。
+ */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { duoPick, duoSay } from '../domain/duo';
 import { weekday } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
-import { leadBirth, useJia } from '../services/jia';
+import { meBirth, useJia } from '../services/jia';
 import { stays } from '../services/stays';
-import { putTa, useTa } from '../services/ta';
+import { people, putTa, useTa } from '../services/ta';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { tidy, tidyUser } from './tidy';
@@ -14,25 +17,28 @@ import './next.css'; // 表单按钮和别处一样大（N08-10）
 import './shun.css';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-export function TaLine() {
+export function TaLine({ on }: { on?: string }) {
   const today = nowClock().day;
   const [jia] = useJia();
   const ta = useTa();
-  const me = leadBirth(jia);
+  const me = meBirth(jia), day = on ?? today;
   const [ask, setAsk] = useState(false);
   const [name, setName] = useState('');
   const [birth, setBirth] = useState('');
   const [err, setErr] = useState('');
-  const key = me && ISO.test(me) && ta ? `ta:${me}:${ta.birth}:${today}` : null;
+  const key = me && ISO.test(me) && ta && on ? `ta:${me}:${ta.birth}:${today}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, today, 8, jia), forMeDays(ta!.birth, today, 8, {}) /* TA 不套我家的生肖、坐向 */]).then(([a, b]) => ({ a, b, key })));
-  if (!me || !ISO.test(me)) return null; // 自己的生日还没填，先填自己的
+  if (!me || !ISO.test(me) || !!ta !== !!on) return null; // 自己的生日还没填，先填自己的
   const x = r.data?.key === key ? r.data : null;
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
-  const say = x?.a[0] && x.b[0] ? duoSay(x.a[0], x.b[0], ta!.name) : '';
+  const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
+  const say = x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '';
   // 今天就合适的不再挑别的日子
-  const pick = x && !/合适/.test(say) ? duoPick(x.a.slice(1), x.b.slice(1)) : '';
+  const pick = x && !/合适/.test(say) ? duoPick(x.a.slice(i + 1), x.b.slice(i + 1)) : '';
+  const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
     <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth })) { setAsk(false); setErr(''); } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
+      {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) setAsk(false); }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       {err && <p role="alert">{tidy(err)}</p>}
@@ -42,8 +48,8 @@ export function TaLine() {
   );
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span aria-hidden="true"> ›</span></button>;
   return (
-    <section className="shun-card ta-line" aria-label={`今天和${ta.name}`}>
-      <div className="shun-ask"><b>{tidyUser(`今天和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setAsk(true); }}>换人</button></div>
+    <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
+      <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setAsk(true); }}>换人</button></div>
       <p aria-busy={!say}>{say ? tidyUser(`${say}。${pick ? `往后几天约，挑${weekday(pick, today)}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>
     </section>
   );

@@ -2,7 +2,7 @@
 process.env.TZ = 'Asia/Shanghai';
 import { fireEvent } from '@testing-library/react';
 import { answerTeaser } from '../server/almanac';
-import { finWord } from '../src/domain/after';
+import { asks, askSay, finWord } from '../src/domain/after';
 import { goAnyway } from '../src/domain/calendarShare';
 import { calAm, calTimes } from '../src/domain/calTimes';
 import { amLocal, hourUse } from '../src/domain/decisive';
@@ -20,7 +20,8 @@ import { tierWord } from '../src/domain/almanacShared';
 import { skipDays } from '../src/services/ahead';
 import { nextCut } from '../src/services/goodDays';
 import { fixDay, justCut, setAnswer } from '../src/services/homeLine';
-import { cutNote } from '../src/services/homePlan';
+import { cutNote, moreNotices } from '../src/services/homePlan';
+import { readRemind } from '../src/services/remind';
 import { calSays, hushDay, thenOf } from '../src/services/nextAsk';
 import { addPicked, comingDates, pickChanges, sawChange } from '../src/services/picked';
 import type { Teaser } from '../src/services/api';
@@ -72,6 +73,27 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
     expect(t).toMatch(/面试是 12月22日/);
     expect(t).toMatch(/结果哪天出？记一下/);
     expect(hit(t, /就定这天|换到|最近的好日子/)).toEqual([]);
+  });
+});
+
+describe('打疫苗：过了那天首页接着问', () => {
+  const ls = { 'huangli.picked.v1': { qiuyi: '2026-12-22' }, 'huangli.picked.info.v1': { 'qiuyi|2026-12-22': { n: '打疫苗', a: '2026-12-20' } } };
+  it('问「打了吗？」，按钮「打了」「改天打」；点了说打完了，问下一针，再给往后几天', async () => {
+    const t = await face('#/today', { ls, act: async (c) => { await tap(/昨天打疫苗，打了吗？/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/改天打/), 8000); }, tag: '点开问话' });
+    expect(t).toMatch(/昨天打疫苗，打了吗？/);
+    expect(t).toMatch(/打了\n改天打/);
+    expect(hit(t, /顺利|小插曲/)).toEqual([]);
+    const done = await face('#/today', { ls, act: async (c) => { await tap(/昨天打疫苗，打了吗？/)(c); await tap(/^打了$/)(c); }, tag: '点打了' });
+    expect(done).toMatch(/打完了。/);
+    expect(done).toMatch(/下一针哪天？/);
+    expect(hit(done, /养着|听医生/)).toEqual([]);
+  });
+  it('提醒照写打疫苗，不藏名；看病照旧藏名、照旧不问', () => {
+    localStorage.setItem('huangli.picked.v1', JSON.stringify(ls['huangli.picked.v1']));
+    localStorage.setItem('huangli.picked.info.v1', JSON.stringify(ls['huangli.picked.info.v1']));
+    const xs = moreNotices({ ...readRemind(), picked: true }, '2026-12-22', []).filter((x) => x.at.startsWith(D0));
+    expect(xs.map((x) => [x.title, x.body])).toContainEqual(['昨天打疫苗，打了吗？', '点开说一声，下一针哪天也记上。']);
+    expect([asks('打疫苗'), asks('看病'), asks('手术'), askSay('装修', '昨天')]).toEqual([true, false, false, '昨天装修开工，顺利吗？']);
   });
 });
 

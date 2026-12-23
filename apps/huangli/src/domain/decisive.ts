@@ -150,7 +150,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
   const best = bestHours(left, ban, win).hours[0];
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
-  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '白天没有好钟点，照约好的时间去就行' };
+  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
   if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}` };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;

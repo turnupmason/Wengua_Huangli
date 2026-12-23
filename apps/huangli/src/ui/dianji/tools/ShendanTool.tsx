@@ -3,7 +3,7 @@
  * 书上细节（北斗下降两说、闰月、设醮）收起。逻辑在 domain/shendan.ts。
  */
 import { useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
 import { follow } from '../../../domain/fanti';
@@ -290,7 +290,8 @@ export default function ShendanTool() {
                 <Answer
                   tone="ping"
                   head={`这几部书里没有记「${res.q}」`} // 第十一轮 r18-8：说清是书里没收，不是查错了
-                  say={tidy('这一页的日子出自《玉匣记》，只收了一部分神佛，各地自己拜的神多半没有，日子请问当地庙里。要是换个叫法，可以少填几个字再试，如「观音」「关圣」「财神」「土地」；书上的名字有时和现在不同。')}
+                  say={tidy(/^老爷/.test(res.q) ? '「老爷」各村拜的不是同一位，写上是哪位再查一次，比如「三山国王」「玄天上帝」。书里没有的，照当地庙里的日子自己记一个，前一晚提醒你备香烛。' : '这一页的日子出自《玉匣记》，只收了一部分神佛，各地自己拜的神多半没有。知道是农历几月几日的，自己记一个，前一晚提醒你备香烛；不知道的，问问当地庙里。')}
+                  rows={[['自己记', <a className="dj-inline" href={`#/wode?shen=${encodeURIComponent(res.q)}`}>{tidyUser(`记下「${res.q}」是哪天`)}<span aria-hidden="true"> ›</span></a>]]}
                 />
               )
             )}

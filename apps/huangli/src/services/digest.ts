@@ -1,4 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
+import { isSecret } from '../domain/secret';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
@@ -60,13 +61,15 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
 }
 
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
-export async function myDigest(): Promise<DigestDay[]> {
+/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。 */
+export async function myDigest(quiet = false): Promise<DigestDay[]> {
   const days = await digest();
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
   const m = await import('./homePlan').catch(() => null);
   const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
+  if (quiet) home.days = home.days.filter((x) => !isSecret(x.name, x.event));
   if (!zhuFor(jia)) return mineDays(days, () => undefined, home);
   const tier = new Map<string, string>();
   try {
