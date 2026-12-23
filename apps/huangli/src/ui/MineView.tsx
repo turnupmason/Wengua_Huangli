@@ -24,8 +24,10 @@ import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
+import { memoIcs } from '../services/nextAsk';
 import { examDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
+import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
@@ -76,7 +78,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label="放进手机日历" name={x.name} days={() => [memoIcs(x)]} />}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (
@@ -115,7 +117,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
 
       <section className="remind-card">
         <ul className="mine-list">
-          <Line href="#/today?jia=1" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
+          <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
         </ul>
         <KeepLine />

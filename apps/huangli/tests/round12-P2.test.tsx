@@ -32,7 +32,7 @@ describe('定日子', () => {
   it('定好那张卡：同样的话只写一遍（N14-2、r02-D、03-G、16-F、L03-I、L06-D、N03-8）', async () => {
     const t = await face('#/pick?e=titou&m=2026-12&d=2026-12-30', { ls: { 'huangli.picked.v1': { titou: '2026-12-30' } } });
     const card = t.slice(t.indexOf('理发已定 12月30日'), t.indexOf('取消定日') + 4);
-    for (const re of [/钟点挑/g, /还有 8 天/g, /换一天/g, /已经办完了/g]) expect(card.match(re), `${re}\n${card}`).toHaveLength(1);
+    for (const re of [/钟点挑/g, /还有 8 天/g, /换一天/g, /已经剪完了/g]) expect(card.match(re), `${re}\n${card}`).toHaveLength(1);
     expect(card).not.toMatch(/已定这天/);
   });
   it('点「已经办完了」接着问顺不顺利，不退回「这个月还有几天好日子」（16-B）', async () => {

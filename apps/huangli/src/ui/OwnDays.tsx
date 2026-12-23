@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
-import { mdOf, plus, weekOf } from '../domain/familyDays';
+import { bigAvoid, mdOf, plus, weekOf } from '../domain/familyDays';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { nextSpring } from '../domain/nearBest';
 import { fetchOften } from '../services/api';
@@ -28,9 +28,21 @@ export function kaigongRows(days: { date: string; tier: string }[], spring: stri
   return days.filter((x) => !chong(x.date)).sort((a, b) => rank(a.tier) - rank(b.tier) || fav(a.date) - fav(b.date) || a.date.localeCompare(b.date))
     .map((x) => ({ d: x.date, name: `正月初${'四五六七八九十'[n(x.date) - 4]}`, more: [fav(x.date) ? '' : '老习俗多在这天', /吉/.test(x.tier) ? `黄历开市：${x.tier}` : ''].filter(Boolean).join('，') }));
 }
-/** 两周里的上班日，去掉冲家里人的。 */
+/** 两周里的上班日，去掉冲家里人的，和当天首页会说「大事避开」的（N20-C）。 */
 export const quitRows = (today: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 14 }, (_, i) => plus(today, i + 1))
-  .filter((d) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) && !chong(d)).map((d) => ({ d, name: '', more: '' }));
+  .filter((d) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) && !chong(d) && !bigAvoid(d)).map((d) => ({ d, name: '', more: '' }));
+
+/** 做七排期点进来的那天：日子是定的，不推别的天、不推会员；几点好、备什么、放日历还是那一套（N26-8）。 */
+export function QiDay({ label, date, today }: { label: string; date: string; today: string }) {
+  return (
+    <section className="next-thing own-days is-sang" aria-label={label}>
+      <h3>{tidy(`${label}，${mdOf(date)}（${weekOf(date)}）`)}</h3>
+      <p>{tidy('日子按过世那天数，是定的，照常办，不用另挑。')}</p>
+      {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" />}
+      <p><a href="#/tuisuan/zuoqi">回做七排期<span aria-hidden="true"> ›</span></a></p>
+    </section>
+  );
+}
 
 export function OwnDays({ name, today }: { name: string; today: string }) {
   const [jia] = useJia();
@@ -79,7 +91,7 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
       </li>)}</ul>
       <div className="home-form"><label><span>{tidy('别的日子，自己填')}</span><DateBox type="date" min={today} value={rows.some((r) => r.d === sel) ? '' : sel} onChange={(e) => setSel(e.target.value >= today ? e.target.value : '')} /></label>{!rows.some((r) => r.d === sel) && pick}</div>
       {err && <p role="alert">{tidy(err)}</p>}
-      <p>{!born && <a href="#/today?jia=1">{tidy('填上生日，冲你的那天替你去掉')}<span aria-hidden="true"> ›</span></a>} {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span aria-hidden="true"> ›</span></a>} <a href="#/pick">换一件事<span aria-hidden="true"> ›</span></a></p>
+      <p>{!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{tidy('填上生日，冲你的那天替你去掉')}<span aria-hidden="true"> ›</span></a>} {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span aria-hidden="true"> ›</span></a>} <a href="#/pick">换一件事<span aria-hidden="true"> ›</span></a></p>
     </section>
   );
 }

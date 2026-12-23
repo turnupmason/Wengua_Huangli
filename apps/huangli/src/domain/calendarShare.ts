@@ -1,6 +1,7 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
+import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
@@ -268,7 +269,19 @@ export function shareClock(date: string, hours?: string): string {
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
+export interface DayShareOpts { /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
+
+const ANIMAL = (zhi: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)];
+/** 免费分享（图、文字同一份）末几句：凶的先说冲谁、换到哪天，不问「行不行」；按谁算的照实写，选了两位新人生肖的写两位（N25-1、N25-6）。fam：家里人 [称呼, 生年干支]。 */
+export function shareTail(o: { date: string; tier?: string; couple?: { groom?: string; bride?: string }; mine?: boolean; fam?: [string, string][]; out?: string }): { why: string; by: string; end: string } {
+  const bad = /凶/.test(o.tier ?? ''), two = ([['新郎', o.couple?.groom], ['新娘', o.couple?.bride]] as const).filter((x): x is readonly ['新郎' | '新娘', string] => !!x[1]);
+  const z = CHONG(dayGz(o.date)[1]), who = (o.couple ? two : (o.fam ?? []).map(([n, gz]) => [n, gz[1]] as const)).filter(([, x]) => x === z).map(([n]) => n);
+  return {
+    why: bad && who.length ? `这天冲${who.join('、')}（属${ANIMAL(z)}）` : '',
+    by: two.length ? `按${two.map(([n, x]) => `${n}属${ANIMAL(x)}`).join('、')}算的` : o.mine ? '按我家的情况算的' : '',
+    end: !bad ? '你看这天行不行？' : o.out ? `换到${o.out.replace(/^[^，]*?是/, '')}` : '',
+  };
+}
 
 /** 只复制日签或免费预告时，不依赖会员判语和专项时辰的生成逻辑。 */
 export function previewShareText(opts: DayShareOpts): string {
@@ -277,9 +290,11 @@ export function previewShareText(opts: DayShareOpts): string {
   // 第八轮 S7①（n1、k1、x8）：分享人自己就是免费用户，不说「按分享方的条件」；按没按「我家」照实说
   // 第九轮 S5（x10-B1）：没有预告等级时，用页面「常看」同一份等级（调用处并进 leaf.tiers），不说「未作专项判断」
   const pt = opts.previewTier || (opts.ev ? opts.leaf?.tiers?.[opts.ev as EventId] : undefined);
-  if (eventLabel && pt) lines.push(`${eventLabel}，${dateLabel(date)}：${pt}（${opts.previewTier ? '免费预告，' : ''}${opts.previewMine ? '按我家的情况' : '没按个人生肖算'}）`);
+  const tail = shareTail({ date, tier: pt, couple: opts.couple, mine: opts.previewMine, fam: opts.famGz, out: opts.out });
+  if (eventLabel && pt) lines.push(`${eventLabel}，${dateLabel(date)}：${pt}（${opts.previewTier ? '免费预告，' : ''}${tail.by.replace(/算的$/, '') || '没按个人生肖算'}）`);
   else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
-  if (opts.out) lines.push(`${opts.out}。`);
+  if (tail.why) lines.push(`${tail.why}。`);
+  if (opts.out) lines.push(`${/凶/.test(pt ?? '') ? tail.end : opts.out}。`);
   if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
   if (opts.leaf) {
     // 第九轮 S5（x3-B2、x8-B1）：宜和免费页面同一份——调用处把按我家合看的等级（常看同一份）和这件事的预告等级并进 leaf.tiers，凶的不当宜；赤狗日不列喜事并带那一句

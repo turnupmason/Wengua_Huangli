@@ -758,12 +758,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   );
   const house = (
     <>
-      <span className="alm-jia-label">{hint(`房子大门朝哪个方向${need === true ? '（建议填；不知道就选最下面一项）' /* 复审 g2-65：不填也能保存，原写「必填」和「不知道朝向」那一项矛盾 */ : '（装修、动土、搬家、安床、安灶要看；只看人的事可以不填）'}`)}</span>
+      <span className="alm-jia-label">{hint(`房子大门朝哪个方向${need === true ? '（建议填；不知道就选最下面一项）' /* 复审 g2-65：不填也能保存，原写「必填」和「不知道朝向」那一项矛盾 */ : '（动土、搬家、安床、安灶要看；只看人的事可以不填）'}`)}</span>
       {/* 第四轮 B-37：一句一件事 */}
       {/* 第五轮 B-09：室内装修不看朝向，不说「装修按新房」 */}
       <p className="alm-jia-small">{tidy(event === 'banjia' && !jia.shan ? '搬家看新房：就填要搬进的那处大门朝哪边。现在住的房子不用填。' /* 2026-12-21 新用户试用：从搬家点进来的，都会直接填新房 */ : '这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。')}</p>
       <Direction value={draft.shan} none={draft.noHouse} allowNone onNone={(v) => setDraft((d) => ({ ...d, noHouse: v || undefined, shan: v ? undefined : d.shan }))} onChange={(s) => setDraft((d) => ({ ...d, shan: s || undefined }))} />
-      {draft.noHouse && <p className="alm-jia-small">{tidy("不看房子：只按生肖挑。结婚、开业、出行等照常挑；装修动土、搬家就不按房子朝向挑了。")}</p>}
+      {draft.noHouse && <p className="alm-jia-small">{tidy("不看房子：只按生肖挑。结婚、开业、出行等照常挑；动土、搬家就不按房子朝向挑了。")}</p>}
       {!shopOut && placesBlock}
     </>
   );
@@ -837,7 +837,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         ) : (
           <>
         {/* 第四轮 B-30：替亲友、客户看的要知道填谁的 */}
-        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : "挑日子看两样：人的出生年、房子大门朝向。替亲友、客户看的，就填他们的。") /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
+        {liteOn ? <p className="alm-jia-note">{tidy(`只填生日就能看这天冲不冲你。${stays('home', '完整生日')}，联网查黄历时只送出生那年的干支（如甲子年）；你主动分享的图文里可能带称呼和生肖。`)}</p> : <p className="alm-jia-note">{tidy(simple ? '填两位新人的生日就行，填一位也能算。替亲友、客户看的，就填他们的。' /* 第十轮 p11-9 */ : `${folded ? '' : '挑日子看两样：人的出生年、房子大门朝向。'}替亲友、客户看的，就填他们的。`) /* 复审 g2-64：三行缩成一句；哪些事看房子，下面「大门朝向」的说明里有；第四轮 B-30 替人填照说 */}</p>}
         {adding && !forWho && (
           <div className="alm-jia-who" role="group" aria-label="这一套给谁看">
             <span className="alm-jia-label">{hint(`这一套是给谁看的？（选了先替你填好称呼，都能再改）`)}</span>

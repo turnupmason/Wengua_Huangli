@@ -137,11 +137,12 @@ describe('D-0037 Q10 A：破土页指引修造起房', () => {
 describe('D-0037 Q12：常看按我家身份默认；「拿手机的是我」', () => {
   const T = '2026-12-20';
   it('① 没改过常看的：学生放考试，勾了店铺加开业；别的照旧', () => {
-    expect(oftenDefault({}, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia']);
-    expect(oftenDefault({ single: true, birth: '2009-03-01' }, T)).toEqual(['chuxing', 'titou', 'kaoshi', 'banjia']); // 17 岁高三
-    expect(oftenDefault({ single: true, birth: '1990-03-01' }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia']);
+    expect(oftenDefault({}, T)).toEqual(['chuxing', 'titou', 'qiyue']);
+    expect(oftenDefault({ single: true, birth: '2009-03-01' }, T)).toEqual(['chuxing', 'titou', 'kaoshi']); // 17 岁高三
+    expect(oftenDefault({ single: true, birth: '1990-03-01' }, T)).toEqual(['chuxing', 'titou', 'qiyue']);
     expect(oftenDefault({ birth: '1980-01-01', kids: [{ name: '大宝', birth: '2010-05-01' }] }, T)).toContain('kaoshi');
-    expect(oftenDefault({ places: [{ name: '花店', shan: '子', shop: true }] }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'banjia', 'kaiye']);
+    expect(oftenDefault({ places: [{ name: '花店', shan: '子', shop: true }] }, T)).toEqual(['chuxing', 'titou', 'qiyue', 'kaiye']);
+    localStorage.setItem('huangli.last.v1', 'banjia'); expect(oftenDefault({}, T)).toContain('banjia'); localStorage.removeItem('huangli.last.v1'); // 看过搬家的才放（N07-7）
   });
   it('① 改过（存了）的照存的', () => {
     expect(src('ui/TodayView.tsx')).toMatch(/const often = saved \?\? dflt;/);

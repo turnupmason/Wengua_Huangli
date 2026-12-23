@@ -8,6 +8,7 @@ import { nearestGood } from '../server/zeriMonth';
 import { LATE_RE, isGood, noHourDay, sujiDay, tierOf, type EventId } from '../src/domain/almanacShared';
 import { cardRows, cardTitle, rowCard, rowSay, type CardOpts } from '../src/domain/pickCard';
 import { dayReason } from '../src/domain/decisive';
+import { isEve } from '../src/domain/nearBest';
 import type { Teaser } from '../src/services/api';
 import { PickView } from '../src/ui/PickView';
 
@@ -34,7 +35,8 @@ describe.each(EVENTS.flatMap((e) => MONTHS.map((m) => [e, m] as const)))('%s %s'
     const same = days.filter((d) => RANK.indexOf(tierOf(d)) === best);
     const clean = same.filter((d) => !sujiDay(d.cautions) && !d.zonghe?.back?.length && !d.cautions.some((c) => LATE_RE.test(c)));
     expect(first.tier).toBe(RANK[best]);
-    expect(first.date).toBe(clean.length ? clean.map((d) => d.date).sort()[0] : ask(e, at, 'now').best!.date);
+    const eve = e === 'chuxing' ? days.find((d) => isEve(d.date))?.date : undefined; // 出远门除夕照推（N12-H、N18-G）
+    expect(first.date).toBe(eve ?? (clean.length ? clean.map((d) => d.date).sort()[0] : ask(e, at, 'now').best!.date));
     expect(tierOf(days.find((d) => d.date === first.date)!)).toBe(first.tier);
   });
   it('翻到那个月，第一行还是这天；按月页「往后最近的……」也是这天', () => {

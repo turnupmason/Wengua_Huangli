@@ -4,7 +4,7 @@
  * 理发也只看这一个等级（填了生日的按出生年算过）；《宿曜经》按生日另有一套忌日，和它对不上，不拿来推日子（D-0042 第十节，N03-16）。
  */
 export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean }
-export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string } }
+export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string; /** 不是等级更好，是要上班日办的看这天 */ work?: true } }
 const SCORE: Record<string, number> = { 上吉: 2, 次吉: 1 };
 const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
 
@@ -36,16 +36,20 @@ export function kaigongSay(today: string): string {
   const at = (n: number) => { const d = new Date(Date.parse(s) + (n - 1) * 864e5); return `初${'四五六七八'[n - 4]}${d.getUTCMonth() + 1}月${d.getUTCDate()}日（周${'日一二三四五六'[d.getUTCDay()]}）`; };
   return `年后开工、开门多在初四到初八，照习俗的日子办就好，不用另挑${s ? `：${[4, 5, 6, 7, 8].map(at).join('、')}` : ''}。`;
 }
-/** 除夕到初三：搬家、出远门、理发这类不拿来当「最近的一天」（N03-5）；约人吃饭、上香照旧。 */
+/** 本来就是过年办的：约饭宴客、上香、祈福、出远门（回娘家），除夕到初三照推。 */
+const YEAR_OK = new Set(['yanke', 'manyue', 'bairi', 'jisi', 'qifu', 'chuxing']);
+/** 除夕到初三：搬家、签约、理发这类不拿来当「最近的一天」（N03-5）。只管替他推哪天，月历和等级照旧。 */
 export function yearEnd(e: string, d: string): boolean {
   const n = SPRING[Number(d.slice(0, 4)) - 2026];
-  if (!n || e === 'yanke' || e === 'jisi' || e === 'qifu') return false;
+  if (!n || YEAR_OK.has(e)) return false;
   const gap = (Date.parse(d) - Date.UTC(Number(d.slice(0, 4)), n > 31 ? 1 : 0, n > 31 ? n - 31 : n)) / 864e5;
   return gap >= -1 && gap <= 2;
 }
-/** 理发不当「最好」「最近」推的：除夕到初三。选日子的预告、会员的排行用它让开。 */
-export const hairSkip = (from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd('titou', d));
+/** 除夕到初三不当「最好」「最近」推（N18-G），和首页同一条；选日子的预告、会员的排行用它让开。 */
+export const springSkip = (e: string, from: string, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => yearEnd(e, d));
+/** 这天是不是除夕：推到它就写明（N18-G）。 */
+export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */
 export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
 /** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
-export const nearSay = (x: Near, day: (d: string) => string) => (x.best ? `最近 ${day(x.d)}，更好的 ${day(x.best.d)}` : day(x.d));
+export const nearSay = (x: Near, day0: (d: string) => string) => { const day = (d: string) => `${day0(d)}${isEve(d) ? '除夕' : ''}`; return x.best ? `最近 ${day(x.d)}，${x.best.work ? '上班日' : '更好的'} ${day(x.best.d)}` : day(x.d); };

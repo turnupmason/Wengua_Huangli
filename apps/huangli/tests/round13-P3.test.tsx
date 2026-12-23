@@ -7,7 +7,7 @@ import { goneToday, movedSay } from '../src/domain/decisive';
 import { openDays } from '../src/domain/forMe';
 import { mingSay } from '../src/domain/plain';
 import { searchEvents } from '../src/domain/eventSearch';
-import { hairSkip, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
+import { springSkip, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
 import { prepOf, stageAt } from '../src/domain/nextThing';
 import { cardRows, type CardOpts } from '../src/domain/pickCard';
 import { notices } from '../src/domain/remind';
@@ -48,10 +48,10 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
         const { zhu } = pickDefaults('titou', jia, day);
         const all = (await goodDays(day, 16, [{ e: 'titou', zhu }])).titou!;
         const os = [...(await fetchOften(day, 8, [{ e: 'titou', zhu }])).days, ...(await fetchOften(plus(day, 8), 8, [{ e: 'titou', zhu }])).days];
-        const home = nearBest(os.map((x) => ({ d: x.date, tier: x.tiers[0].tier, none: x.tiers[0].none || hairSkip(x.date, 1).length > 0 || (x.date === day && goneToday('titou', x.tiers[0], 9)) })));
+        const home = nearBest(os.map((x) => ({ d: x.date, tier: x.tiers[0].tier, none: x.tiers[0].none || springSkip('titou', x.date, 1).length > 0 || (x.date === day && goneToday('titou', x.tiers[0], 9)) })));
         const near = all.find((x) => /最近的/.test(x.note))?.date;
         if (home && near && near !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，列的 ${near}`);
-        const t = teaser({ m: day.slice(0, 7), e: 'titou', from: day, h: '9', scope: 'now', ...(zhu ? { gz: zhu.gz! } : {}), skip: hairSkip(`${day.slice(0, 7)}-01`, 62).join() });
+        const t = teaser({ m: day.slice(0, 7), e: 'titou', from: day, h: '9', scope: 'now', ...(zhu ? { gz: zhu.gz! } : {}), skip: springSkip('titou', `${day.slice(0, 7)}-01`, 62).join() });
         if (home && /吉/.test(home.t) && home.d.startsWith(day.slice(0, 7)) && ![t.lead?.date, t.near?.date].includes(home.d)) bad.push(`${birth} ${day} 首页 ${home.d}，选日子 ${t.lead?.date}／${t.near?.date}`);
         if (i % 5 === 0 && new Date(day).getUTCDay() /* 周日看的是下周 */) {
           const w = (await weekOfDays(day, jia)).things.find((x) => x.event === 'titou')!;
@@ -69,7 +69,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
       const cut = plus('2026-12-23', i); addPicked('titou', cut);
       const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
       const good = (await goodDays(plus(cut, 21), 24, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!;
-      expect(said, `${birth} ${cut}`).toBe(good[0]?.date);
+      expect(said, `${birth} ${cut}`).toBe((good.find((x) => x.date <= plus(good[0].date, 7) && new Date(x.date).getUTCDay() % 6 === 0 && !['2027-02-14', '2027-02-20'].includes(x.date) /* 调休上班 */) ?? good[0])?.date); // 七天内有周末先给周末（r02-O）
     }
   }, 60_000);
   it('刚剪过的，过年安排不推三周内的（L03-O）', async () => {
@@ -184,9 +184,9 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
       const h = (await aheadDay(day, e, jia))!;
       const t = await face(`#/pick?e=${e}&m=${day.slice(0, 7)}`, { tag: day, jia });
       const title = t.split('\n').find((x) => /的?好日子/.test(x) && /这个月/.test(x)) ?? '';
-      if (h.best && h.t !== '平') { two++; expect(title, `${e} ${day}`).toContain(nearSay(h, card)); }
+      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).toContain(nearSay(h, card)); }
       expect(t, `${e} ${day} ${h.d}`).toContain(card(h.d));
-      if (e === 'shangren' || e === 'qiyue') expect(new Date(h.d).getUTCDay() % 6, `${e} ${day} ${h.d}`).not.toBe(0);
+      if (e === 'shangren' || (e === 'qiyue' && !h.best?.work /* 另写了上班日 */)) expect(new Date(h.d).getUTCDay() % 6, `${e} ${day} ${h.d}`).not.toBe(0);
     }
     expect(two).toBeGreaterThan(0);
   }, 120_000);

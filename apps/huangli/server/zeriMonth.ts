@@ -47,10 +47,12 @@ const nw = (s: string) => `<span class="nw">${s}</span>`;
 const good = (t: ZongTier) => t === '上吉' || t === '次吉';
 
 type Picked = Pick<ReturnType<typeof teaserOf>, 'top' | 'flat' | 'weekend' | 'spring'> & { best?: AlmanacJudgedData; /** 等级最高里最早的一天，和 App 结论卡第一行同一天；就是 best 的不给 */ lead?: AlmanacJudgedData };
-const judged = (ev: EventId, d: string) => eventMonth(d.slice(0, 7), ev).days.find((x) => x.date === d)!;
+export const judged = (ev: EventId, d: string) => eventMonth(d.slice(0, 7), ev).days.find((x) => x.date === d)!;
+/** 出远门年前还有好日子的，那天排头（除夕照走），和选日子卡同一天（N12-H）。 */
+export const leadOf = <D extends { date: string }>(ev: EventId, t?: { lead?: D; spring?: { before: D | null } }) => { const eve = ev === 'chuxing' ? t?.spring?.before : undefined; return eve && t?.lead && eve.date < t.lead.date ? eve : t?.lead; };
 /** 一个月里最好的一天、有几天，就是选日子的免费预告。 */
 export function pickMonth(t: MonthTopic, month: string, from: string | null, p: Omit<Picked, 'best' | 'lead'> & { best?: { date: string }; lead?: { date: string } } = teaserOf(month, t.ev, undefined, from, undefined, undefined, false, undefined, undefined, 'month')): Picked {
-  return { ...p, best: p.best && judged(t.ev, p.best.date), lead: p.lead && p.lead.date !== p.best?.date ? judged(t.ev, p.lead.date) : undefined };
+  return { ...p, best: p.best && judged(t.ev, p.best.date), lead: ((d) => (d && d.date !== p.best?.date ? judged(t.ev, d.date) : undefined))(leadOf<{ date: string }>(t.ev, p)) };
 }
 /**
  * 从这天起换到哪天：和选日子结论卡第一行同一天（等级最高里最早的）；前头还有次一等的，word 写「上吉日子」，不说「最近的好日子」（r07-3）。
@@ -60,7 +62,8 @@ export function nearestGood(ev: EventId, from: string, /** 页面已经算好的
   const near = yearCount(from.slice(0, 7), ev, undefined, from).near;
   if (!near) return undefined;
   const m = near.date.slice(0, 7);
-  const lead = near.tier === '平' ? undefined : (got?.(m) ?? teaserOf(m, ev, undefined, from, undefined, undefined, false, undefined, undefined, 'month')).lead;
+  const t = near.tier === '平' ? undefined : got?.(m) ?? teaserOf(m, ev, undefined, from, undefined, undefined, false, undefined, undefined, 'month');
+  const lead = leadOf<{ date: string; tier: ZongTier }>(ev, t);
   return { ...judged(ev, lead?.date ?? near.date), word: near.tier === '平' ? '可以考虑的日子' : lead && near.date < lead.date && near.tier !== lead.tier ? `${lead.tier}日子` : '好日子' };
 }
 /** 选日子先给上班日的几件（同 PickView 的 WORK_FIRST，tests/round11-W2.test.ts 核对两边一样）。 */

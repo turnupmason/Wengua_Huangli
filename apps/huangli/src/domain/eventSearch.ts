@@ -33,7 +33,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   // 第九轮 T9（v8-B3）：出车对出行；车库对破土、修造、造修仓库
   { words: ['出车', '跑车', '跑长途车'], to: ['chuxing'], note: '古书里没有「{q}」，出车跑远路按「出行远行」看' },
   // 第十四轮 N18-2：开店、跑车、开民宿的人平常怎么说，先答平常用不用挑，再给最近的那件
-  { words: ['接客人', '接客', '接待', '待客', '招待', '客人', '来客', '陪客'], to: ['yanke', 'chuxing'], note: '做生意天天都能接客人，不用挑日子。请客人吃饭、到家里坐按「宴客开席」看；开车跑远路去接按「出行远行」看' },
+  { words: ['接客人', '接客', '接待', '待客', '招待', '客人', '来客', '陪客'], to: ['yanke', 'chuxing'], today: true, note: '做生意天天都能接客人，不用挑日子。请客人吃饭按「宴客开席」看，开车跑远路去接按「出行远行」看。' },
   { words: ['迎客', '开门迎客', '开门', '开店门', '开门做生意', '卖货', '带货', '开播', '摆货', '上货', '备货', '盘点', '收摊', '打广告', '发传单', '拍视频', '招揽生意'], to: ['kaiye', 'yanke'], note: '平常「{q}」天天都行，不用挑日子。头一天开门、头一场开播按「开业开张」看；请客人来坐坐按「宴客开席」看' },
   { words: ['接人', '接机', '接站', '接送', '送机', '送站', '接孩子', '接娃', '接老人', '看望老人', '看老人', '看望长辈', '看爸妈'], to: ['chuxing'], note: '「{q}」照约好的时间去，不用挑日子；跑远路的，出发那天按「出行远行」看' },
   { words: ['接单', '跑单', '拉活', '拉客', '滴滴', '网约车', '跑出租', '送货', '拉货', '跑运输', '包车', '带团', '导游'], to: ['chuxing', 'kaiye'], note: '平常「{q}」天天都行，不用挑日子。跑远路那趟按「出行远行」看；头一天开张按「开业开张」看' },
@@ -376,6 +376,8 @@ const PINYIN: Record<string, string> = { tiche: '提车', kaidian: '开店', jie
 const EN: Record<string, EventId> = { wedding: 'jiaqu', marry: 'jiaqu', marriage: 'jiaqu', move: 'banjia', moving: 'banjia', 'open house': 'banjia', opening: 'kaiye', open: 'kaiye', travel: 'chuxing', trip: 'chuxing', funeral: 'anzang', haircut: 'titou', /* 第八轮 U12-16 */ cafe: 'kaiye', coffee: 'kaiye', 'coffee shop': 'kaiye', shop: 'kaiye', store: 'kaiye', restaurant: 'kaiye' };
 
 /** said：页面上照这个叫法写（「买车（按签约交易）」，第十一轮 r09-8）；婚嫁、丧事不带。 */
+/** 这件本身不用挑日子的，点进去看的是另一件（签租约、头一天开门），不带这个叫法，免得说「没有接客人的好日子」（N18-A）；想挑也行、约好了面谈的照带。 */
+const NO_PICK = /^(?!.*(想挑|挑一天|约了)).*不用挑/;
 export interface EventHit { id: EventId; label: string; note?: string; said?: string }
 // 112 项的日常说法。只补整词命中，不拿短词去猜长句，不改变既有现代类比说明。
 export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
@@ -600,7 +602,7 @@ function search0(q0: string, now: Date): EventSearch {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
     if (a.today) social ||= a.note!.replace('{q}', raw);
-    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.said ?? CALL[w] ?? w } : {}) });
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 && !a.today ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && !NO_PICK.test(a.note) && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.said ?? CALL[w] ?? w } : {}) });
   }
   const direct = plainIndex.get(q);
   if (direct) {

@@ -7,6 +7,7 @@ import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { readFamily } from '../services/family';
 import { useDrive } from '../services/drive';
+import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
@@ -17,6 +18,7 @@ const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.Nex
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
+const CalMemo = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMemo })));
 const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
 /** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
 export function AskFest({ today }: { today: string }) {
@@ -60,6 +62,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
     setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
     setTimeout(() => box.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })); // 按的那颗换掉了，键盘、读屏接着从新的那颗走
   };
+  const finBtn = (cls: string) => it && <button type="button" className={cls} onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>;
   const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
   if (fin) return <section ref={box} className="pick-this" aria-label="定下这一天"><Suspense fallback={null}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></Suspense></section>;
   if (past && answerOf(past) !== 'moved') return <section ref={box} className="pick-this" aria-label="定下这一天"><p role="status">{tidyUser(`${past.name}，${daysTo(today, date) ? '这天' : '今天'}办过了。`)}<a href="#/wode?done=1">办过的事<span aria-hidden="true"> ›</span></a></p></section>;
@@ -73,9 +76,10 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
+      {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {it && event === 'chuxing' && <Suspense fallback={null}><div className="next-thing"><DriveAsk date={date} /></div></Suspense>}
-      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
+      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );
 }
@@ -101,8 +105,12 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
   const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
+  // 从手机日历点回来的（memoIcs 的链接）；旧叫法「考试成绩」也认
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), memo = q.get('from') === 'cal' ? cleanName(q.get('n') ?? '').slice(0, 8) : '', day = q.get('d') ?? '';
+  const lost = !!memo && /^\d{4}-\d\d-\d\d$/.test(day) && !comingDates('').some((x) => x.date === day && x.name.replace('出', '') === memo.replace('出', ''));
   return (
     <>
+      {lost && <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} /></Suspense>}
       {l && <p className="today-next today-picked">
         <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? l.soon : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}

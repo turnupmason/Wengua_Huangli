@@ -16,7 +16,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 放进过手机日历 */ c?: 1; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -44,6 +44,12 @@ function save(event: EventId, dates: string[], name?: string): boolean {
   // 定下时就记住等级，以后改了「我家」好对；断网记不下的，下次打开今日页再记
   if (dates.length) void pickChanges().catch(() => {});
   return true;
+}
+/** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
+export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
+export function markCal(e: EventId, d: string): void {
+  const all = infos(), k = `${e}|${d}`;
+  if (readPicked()[e]?.includes(d) && !all[k]?.c) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], c: 1 } })); } catch { /* 记不下，下次再问 */ }
 }
 /** 换成这一天（这件事原来定的都换掉）；date 为 null：这件事不定了。name：页面上的叫法（「领证」），和事项同名的不用给。存不了（无痕、满了）返回 false。 */
 export const setPicked = (event: EventId, date: string | null, name?: string): boolean => save(event, date ? [date] : [], name);
@@ -198,8 +204,8 @@ export function sawChange({ event, date }: PickChange) {
 export function keepChange({ event, date }: PickChange) {
   const all = infos();
   const k = `${event}|${date}`;
-  const { n, j } = all[k] ?? {};
-  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}) } })); } catch { return; }
+  const { n, j, c } = all[k] ?? {};
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}) } })); } catch { return; }
   window.dispatchEvent(new Event(EVT));
 }
 /** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */

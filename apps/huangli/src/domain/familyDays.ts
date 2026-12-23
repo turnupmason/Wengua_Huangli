@@ -35,6 +35,14 @@ export const yearsOn = (date: string, n: number) => {
   const y = Number(date.slice(0, 4)) + n;
   return `${y}${date.slice(4) === '-02-29' && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1 ? '-02-28' : date.slice(4)}`;
 };
+/** 老说法大事都避开的日子：四离四绝（明日交哪个节气）、杨公忌、月忌；同 server/yuxiaji.ts dayFacts、YANGGONG（tests/round15-P5.test.tsx 逐日核对）。不是给空。 */
+const YANG = [0, 13, 11, 9, 7, 5, 3, 1, 27, 25, 23, 21, 19];
+export function bigAvoid(date: string): string {
+  const { m, d } = lunarMd(date), next = lunarOf(plus(date, 1)).getJieQi();
+  if (/^[春秋]分$|^[夏冬]至$/.test(next)) return `四离（明日${next}）`;
+  if (/^立[春夏秋冬]$/.test(next)) return `四绝（明日${next}）`;
+  return YANG[m] === d || (m === 7 && d === 29) ? '杨公忌' : [5, 14, 23].includes(d) ? '月忌' : '';
+}
 /** 公历那天是农历几月初几（闰月按平月）。 */
 export function lunarMd(date: string): { m: number; d: number } {
   const l = lunarOf(date);

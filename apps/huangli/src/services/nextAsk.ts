@@ -1,13 +1,14 @@
 /** 考完、上了班以后还有哪几天要记：定日卡上问的、日历文件里跟着放的那一条，都从这里出（L01-N、N01-17）。 */
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { VAX } from '../domain/after';
+import { shareBase } from '../domain/calendarShare';
 import { calUrl } from '../domain/calTimes';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isSecret } from '../domain/secret';
 import { hasNativeBridge } from './platform';
 import { openDates } from './homeLine';
-import { readKept } from './picked';
+import { readKept, type KeptDate } from './picked';
 
 export interface NextDay { /** 记下以后叫什么 */ what: string; ask: string }
 /** 已经记过的不再问。 */
@@ -21,6 +22,10 @@ export function thenOf({ name, date, event }: { name: string; date: string; even
   const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
   return { title: `${event === 'kaoshi' ? `${xs[0].what}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: calUrl(event, date, name), note: '点下面的链接就能记，首页会倒数。', morning: true };
+}
+/** 记一下的那天放进手机日历：链接照 calUrl 的写法带上叫法，点回来认得是哪件事（N29-3）。 */
+export function memoIcs(x: Pick<KeptDate, 'name' | 'date'>): IcsDay {
+  return { title: x.name, date: x.date, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}` };
 }
 /** 日历到点也上锁屏：辞职、看病、备孕这类，标题只写「你记下的事」，真名写进备注（N20-4、N23-2）。编号照原来的名字算，换了标题还是同一条。 */
 export const hushDay = (d: IcsDay, event?: string): IcsDay => {

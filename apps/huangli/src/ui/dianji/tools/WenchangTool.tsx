@@ -8,6 +8,7 @@ import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/w
 import { Answer, Basis, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { isLichunDay, jiaNames, useJia, yearGz } from '../../../services/jia';
+import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/plain';
@@ -59,7 +60,9 @@ export default function WenchangTool() {
   ])].filter((x) => x.birth <= now.date);
   const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
   const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
-  const [form, setForm] = useDraft<F>('wenchang', useSaved<F>() ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids));
+  // 选日子里定过考试的，日子带过来（N07-F、N29-8）
+  const saved = useSaved<F>(), fixed = examDays().find((d) => d >= now.date);
+  const [form, setForm] = useDraft<F>('wenchang', saved ?? { who: k0?.name ?? '', birth: k0?.birth ?? (people.length ? '' : lastBirth('kid')?.birth ?? ''), time: k0?.time ?? '', exam: '' }, JSON.stringify(kids), !saved && fixed ? { exam: fixed } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Wenchang | null>(null);

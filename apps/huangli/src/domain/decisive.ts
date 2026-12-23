@@ -3,7 +3,7 @@
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
-import { downWhy, noDownFix, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
+import { downWhy, noDownFix, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
 import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { FLAT } from './calendarShare';
@@ -23,7 +23,6 @@ export const wgFirst = (j: Pick<AlmanacJudgedData, 'cautions' | 'zonghe' | 'leve
 type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean; /** 只是去领证：公婆、父母那几句不进这一句（r14-B） */ cert?: boolean };
 const strip = (x: string) =>
   x.replace(/，?(降|升)一等成「[^」]+」$|，所以最多只算「[^」]+」$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '').replace(/，古书说稍有不利|，稍有不利|（小有不利）/g, '');
-const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
 /** 第十轮 p12-8：「这个月（节气月四月）」写成「立夏到芒种这一段」，免得和公历、农历的四月混在一起。 */
 export const monthSpan = (t: string) => t.replace(/这个月（节气月(正|十[一二]?|[二三四五六七八九])月）/g, (_m, k: string) => `${SPAN[k]}这一段`);
 /** p12-4：第一句不出「妨夫月」这类名目（依据里照写）。 */

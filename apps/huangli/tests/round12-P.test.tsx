@@ -93,9 +93,9 @@ describe('整页', () => {
   }, 60_000);
   it('考试：不推哪天，请人记下来；今日页「接着看」也一样（L01-6）', async () => {
     const t = await face('#/pick?e=kaoshi&m=2027-01');
-    expect(t).toMatch(/哪天考？在下面填上，点「就定这天」，前一晚说一声/);
+    expect(t).toMatch(/哪天考？在下面填上，点「就定这天」，再放进手机日历，前一晚会响/);
     expect(t).not.toMatch(/次吉|最近的好日子/);
-    expect(await face('#/today', { ls: { 'huangli.last.v1': 'kaoshi' } })).toMatch(/哪天考？记下来，前一晚说一声/);
+    expect(await face('#/today', { ls: { 'huangli.last.v1': 'kaoshi' } })).toMatch(/哪天考？记下来/);
   }, 60_000);
   it('正月初八开业：老店和新店分两句（L06-4）', async () => {
     const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-13');

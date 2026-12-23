@@ -139,7 +139,7 @@ export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[
   const good = await import('./goodDays').then((m) => m.nextCut(cut)).catch(() => undefined);
   const late = !good || good.date > plus(cut, 28);
   const at = late ? plus(cut, 28) : plus(good.date, -2);
-  return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${late ? '满四周了，' : ''}${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
+  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}剪的${late ? '，满四周了' : ''}。${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
 /** 刚过去七天里的忌日、做七。 */

@@ -5,6 +5,8 @@ import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
 import { fixDay, openDates } from '../services/homeLine';
+import { loadStore } from '../services/jia';
+import { markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
@@ -67,6 +69,8 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
   }
 }
 
+/** 刚放进日历时说的那句，键「事|日期」：月历下面那颗一放就定下、按钮收起，话接到顶上那张卡里说（H4）。 */
+export const calSaid = new Map<string, string>();
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 /** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
 export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '' }: { says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
@@ -78,8 +82,10 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     try {
       const list = await days();
       const said = await deliverIcs(list, name);
-      const done = said && !/^没/.test(said) && list.length === 1;
-      setMsg((said && !/^没/.test(said) ? warn : '') + said + (done ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
+      const ok = !!said && !/^没/.test(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
+      if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said);
+      setMsg((ok ? warn : '') + said + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
+      if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
@@ -114,7 +120,7 @@ export function keepFromUrl(url = '', name = ''): string {
   return fixDay(e, d, name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
-export function AddToCalendar({ label, warn, ...d }: IcsDay & { label?: string; warn?: string }) {
+export function AddToCalendar({ label, warn, set, ...d }: IcsDay & { label?: string; warn?: string; /** 日子已经定死的，备注里不写还有哪天也行 */ set?: boolean }) {
   const name = d.title.replace(/（.*$/, ''), pick = { name, date: d.date, event: pickOf(d.url).ev?.id };
-  return <CalendarButton key={d.date} label={label} warn={warn} name={name} says={calSays([pick])} days={() => [{ ...d, then: thenOf(pick) }]} />;
+  return <CalendarButton key={d.date} label={label} warn={warn} name={name} says={calSays([pick])} days={async () => { /* 几时响、备注和定日卡那颗一样（L01-T） */ const s = loadStore(), x = pick.event && await import('../services/pickedIcs').then((m) => m.pickedIcs([{ ...pick, hash: '' }], s.sets[s.cur] ?? {})).then((xs) => xs[0]).catch(() => undefined); return [{ ...x, ...d, note: [...new Set([d.note, set ? '' : x?.note])].filter(Boolean).join('。') || undefined, then: thenOf(pick) }]; }} />;
 }

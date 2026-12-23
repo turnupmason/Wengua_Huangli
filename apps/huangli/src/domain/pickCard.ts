@@ -8,23 +8,24 @@ export const rowCard = (ev: string) => !ZANG_EV.has(ev) && ev !== 'kaoshi' && ev
 
 /** pre：日子前面的话；tags：下面小字，头一样是「这是哪一天」，后面的接「也是……」。 */
 export interface CardRow { day: TeaserDay; pre?: string; tags: string[] }
-export interface CardOpts { /** 要请亲友来的（约饭摆酒） */ guest?: boolean; month: string; today: string; /** 等不了几个月的事（SOON_EV）从哪天数起：两周内没有好日子，就先给最近能办的那天，更好的排后面（N02-1） */ soon?: string; /** 搜「回老家」「过年回家」来的：年前那天排第一（r03-7） */ home?: boolean; /** 「搬」「走」「办」 */ verb?: string; /** 只有「平」时那天的小字 */ flatSay?: string; /** 宝宝的事：「满月」「百日」 */ kidMark?: string; weekend: (d: string) => boolean; /** 现在几点：今天已经过了的钟点不写 */ h?: number; /** 从哪天起列（刚剪过头发的，三周以后） */ since?: string; /** 要对方上班的事才给：这天上不上班 */ office?: (d: string) => boolean }
+export interface CardOpts { /** 要请亲友来的（约饭摆酒） */ guest?: boolean; month: string; today: string; /** 等不了几个月的事（SOON_EV）从哪天数起：两周内没有好日子，就先给最近能办的那天，更好的排后面（N02-1） */ soon?: string; /** 几天里有好日子就不用先给「平」；出远门看一个月 */ soonDays?: number; /** 入职：不上班的日子不列 */ onlyWork?: boolean; /** 搜「回老家」「过年回家」来的：年前那天排第一（r03-7） */ home?: boolean; /** 「搬」「走」「办」 */ verb?: string; /** 只有「平」时那天的小字 */ flatSay?: string; /** 宝宝的事：「满月」「百日」 */ kidMark?: string; weekend: (d: string) => boolean; /** 现在几点：今天已经过了的钟点不写 */ h?: number; /** 从哪天起列（刚剪过头发的，三周以后；装修开工的，搬家两个月后） */ since?: string; /** 那以前的月份怎么说 */ sinceSay?: string; /** 要对方上班的事才给：这天上不上班 */ office?: (d: string) => boolean }
 const FLAT_SAY = '古书说法不一';
 const good = (d?: { tier: string } | null) => !!d && d.tier !== '平';
 const daysTo = (d: string, today: string) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
 /** 最近的好日子在这么多天以外，同一张卡另给「等不及的」一天（D-0042）。 */
 export const FAR_DAYS = 45;
 
-/** 车到了、合同约好了、报到、装机器：等不了几个月的。 */
-export const SOON_EV = new Set(['qiyue', 'shangren', 'shoucai', 'jiechu', 'anji', 'shangshu', 'namao', 'naquan']);
+/** 车到了、合同约好了、报到、装机器、要出门：等不了几个月的。 */
+export const SOON_EV = new Set(['chuxing', 'qiyue', 'shangren', 'shoucai', 'jiechu', 'anji', 'shangshu', 'namao', 'naquan']);
 const SOON_DAYS = 14;
 
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const now = o.month === o.today.slice(0, 7), mw = now ? '本月' : `${Number(o.month.slice(5))}月`, yr = t.year;
   const rows: CardRow[] = [];
+  const okDay = (d?: { date: string } | null) => !!d && (!o.onlyWork || !o.office || o.office(d.date));
   const add = (day: TeaserDay | null | undefined, tag: string, pre?: string) => {
-    if (!day) return;
+    if (!day || !okDay(day)) return;
     const at = rows.find((r) => r.day.date === day.date);
     if (!at) rows.push({ day, tags: [tag], ...(pre ? { pre } : {}) });
     else if (!at.tags.includes(tag)) at.tags.push(tag);
@@ -35,22 +36,25 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const far = !!t.lead && !now; // 翻到后面的月份：更早的月份也许就有，不说「最近」
   if (o.home) add(before, '年前最好的一天');
   // 往后两周里没有好日子的：头一个答案是最近能办的那天
-  const soon = o.soon?.startsWith(o.month) && lead && daysTo(lead.date, o.soon) > SOON_DAYS ? [t.days?.find((d) => d.tier === '平' && d.date < lead.date), yr?.wait].filter((d): d is TeaserDay => !!d).sort((a, b) => a.date.localeCompare(b.date) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
-  const first2 = !!soon && daysTo(soon.date, o.soon!) <= SOON_DAYS;
+  const byDay = (a: TeaserDay, b: TeaserDay) => a.date.localeCompare(b.date);
+  const g0 = [near, lead, before, ...(o.onlyWork ? [t.office, yr?.office] : [])].filter((d): d is TeaserDay => good(d) && okDay(d)).sort(byDay)[0]; // 最近的好日子，只能是最早的那个（N12-H）
+  const flats = (t.days ?? []).filter((d) => d.tier === '平' && !!g0 && d.date < g0.date && okDay(d));
+  const soon = o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
+  const first2 = !!soon && daysTo(soon.date, o.soon!) <= (o.soonDays ?? SOON_DAYS);
   const nearTag = o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`;
   if (first2) {
     add(soon, '最近能办的，不好不坏，照常去办');
-    add([near, lead].filter((d) => good(d)).sort((a, b) => a!.date.localeCompare(b!.date))[0], '最近的好日子', '更好的：');
-  }
+    add(g0, '最近的好日子', '更好的：');
+  } else if (sooner(before)) add(before, '年前最好的一天');
   // 后面月份最早的就是最好的那天，只说「最好的一天」
-  if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后最近的好日子' : [near, t.best, wk].some(sooner) ? (far ? `${mw}最早的${lead?.tier}日子` : '更好的一天' /* 「最近」留给更早的那行（N04-10） */) : `${far ? `${mw}最早` : '最近'}的好日子`);
+  if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后头一个好日子' : [near, t.best, wk].some((d) => sooner(d) && okDay(d)) ? (far ? `${mw}最早的${lead?.tier}日子` : '更好的一天' /* 「最近」留给更早的那行（N04-10） */) : `${far ? `${mw}最早` : '最近'}的好日子`);
   else add(t.best, `${mw}最好的一天`);
   // 请客的多半只有周末凑得齐人，周末那天不收进「还有几天」里（N19-2）
   if (o.guest && good(wk) && !(rows[0] && o.weekend(rows[0].day.date))) add(wk, `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子`);
   // 年前年后、要上班日办的，比「这个月就要办」更要紧，跟在第一行后面
   add(before, '年前最好的一天');
   add(t.spring?.after, '年后最好的一天');
-  if (nearBetter(t, o) && rows.length < 2) add(near, nearTag); // 近处有次吉、后面有更好的：两天都摆出来
+  if (nearUp(t, o) && rows.length < 2) add(near, nearTag); // 近处有次吉、后面有更好的：两天都摆出来
   // 好日子还早的，紧跟着给最近能办的（房租、合同等不起，L06-1、r16-3）
   const wait = yr?.wait && !o.kidMark && (now || !t.best) && good(near) && daysTo(near!.date, o.today) > FAR_DAYS && !sooner(before) && !first2 ? yr.wait : undefined;
   add(wait, '最近能办的，不好不坏', '等不及的：');
@@ -64,8 +68,19 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (!rows.length) add(t.least, '这个月相对好一点的');
   return rows;
 }
-/** 近处有次吉、后面有更好的上吉：标题下和首页「接着看」同一句「最近 1月15日，更好的 1月23日」（16-K）。 */
-export function nearBetter(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Near | undefined {
+/**
+ * 卡上头两行那两天，早的在前：首页「接着看」、标题「最近 1月15日，更好的 1月23日」都从这里取（16-K、N11-h、N12-H），不另挑。
+ * 早的那天不上班、另有上班日的，后一天写「上班日」。
+ */
+export function nearBetter(t: Teaser, o: CardOpts): Near | undefined {
+  const [a, b] = cardRows(t, o).slice(0, 2).map((r) => r.day).sort((x, y) => x.date.localeCompare(y.date));
+  if (!a) return undefined;
+  const rank = (d: TeaserDay) => ['上吉', '次吉', '平'].indexOf(d.tier);
+  const work = !!b && !!o.office && !o.office(a.date) && o.office(b.date);
+  return { d: a.date, t: a.tier, ...(b && rank(b) < rank(a) ? { best: { d: b.date, t: b.tier } } : work ? { best: { d: b.date, t: b.tier, work: true as const } } : {}) };
+}
+/** 近处有次吉、后面有更好的上吉。 */
+function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Near | undefined {
   const lead = t.lead ?? t.year?.lead, near = t.near ?? t.year?.near;
   return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
 }
@@ -80,7 +95,7 @@ export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, wor
   const now = o.month === o.today.slice(0, 7), mid = now && o.today.slice(8) !== '01';
   const when = `${now ? '这个月' : `${o.month.slice(0, 4) === o.today.slice(0, 4) ? '' : `${o.month.slice(0, 4)}年`}${Number(o.month.slice(5))}月`}${work ? '的工作日里' : ''}`;
   // 月中打开只数今天以后的，说「往后」「还有」，免得和过去那几天的等级对不上
-  if (o.since && o.month < o.since.slice(0, 7)) return '这个月刚剪过，先看后面的';
+  if (o.since && o.month < o.since.slice(0, 7)) return `${o.sinceSay ?? '这个月刚剪过'}，先看后面的`;
   if (t.top && o.since?.startsWith(o.month)) return `${Number(o.since.slice(5, 7))}月${Number(o.since.slice(8))}日起，这个月有 ${t.top} 天好日子`;
   return t.top ? `${when}${mid ? '还' : ''}有 ${t.top} 天好日子` : `${when}${mid ? '往后' : ''}没有${name}的好日子`;
 }

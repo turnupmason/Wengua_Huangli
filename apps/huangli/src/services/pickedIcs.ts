@@ -1,11 +1,12 @@
 /** 提醒页「定好的日子」导出：每一天带上那件事的好时辰（第十一轮 r02-4：原来只有日期，会员算出来的时辰没带走）。没开通、断网的照旧只有日子。 */
-import { chosenZone, nowClock } from '../domain/almanacShared';
-import { shareBase } from '../domain/calendarShare';
+import { chosenZone, EVENT_LIST, nowClock } from '../domain/almanacShared';
+import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
+import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { hourPlan, NO_HOUR } from '../domain/decisive';
 import type { IcsDay } from '../domain/ics';
-import { FAR_DAYS } from '../domain/countdown';
-import { prepOf } from '../domain/nextThing';
+import { aheadOf, prepOf } from '../domain/nextThing';
+import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { fetchBasis } from './api';
 import type { Jia } from './jia';
 import { thenOf } from './nextAsk';
@@ -15,10 +16,10 @@ import { daysTo, type Coming } from './picked';
 
 export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'>[], jia: Jia): Promise<IcsDay[]> => Promise.all(picks.map(async ({ name, date, event, hash }) => {
   const today = nowClock().day;
-  // 要备的事：提前 7 天响一次，立碑、婚礼、搬家这类要早备的再提前 45 天（L06-A）；已经过了的不排
-  const prep = prepOf(name, event);
-  const ahead = [prep?.d90 ? 90 : 0, prep?.far ? FAR_DAYS : 0, prep ? 7 : 0].filter((n) => n && n < daysTo(date, today));
+  const ahead = aheadOf(name, event, daysTo(date, today));
   const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}`, ...(ahead.length ? { ahead } : {}), then: thenOf({ name, date, event }) };
+  // 备注里除了网址，写一句用得上的：日子改不了的写要带什么，能改的写还有哪天也行
+  if (event && !ZANG_EV.has(event) && !ZUOQI_LABELS.includes(name) && !isSang(EVENT_LIST.find((x) => x.id === event)!.label)) day.note = goAnyway(event) ? prepOf(name, event)?.eve[0] : name === '领证' ? undefined : await import('./goodDays').then((m) => m.calNote(event, name, date)).catch(() => '') || undefined;
   if (!event || name === '领证' || NO_HOUR.has(event)) return day;
   const { couple, zhu } = pickDefaults(event, jia, today);
   const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
@@ -29,5 +30,6 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
     return calAm({ ...day, ...(m ? { hours: m[1], ...(+m[2] >= 5 && !chosenZone() ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
   }
   const { ban, win } = hourPlan(event, b.judged?.cautions, b.hours, couple);
-  return calAm({ ...day, ...calTimes(date, b.hours, ban, win) }, event, name);
+  const t = calTimes(date, b.hours, ban, win);
+  return calAm({ ...day, ...t, note: [t.note, day.note].filter(Boolean).join('。') || undefined }, event, name);
 }));

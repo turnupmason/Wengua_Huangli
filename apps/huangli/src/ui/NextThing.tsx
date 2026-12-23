@@ -2,7 +2,7 @@
  * 办完一件，接下一件（D-0040 第二节第 3 条）：要准备的事、后面跟着的几件、办完第二天问一句。全部免费，按需加载。
  * NextThing 放在「就定这天」下面；LineMore 是首页倒数那一行点开看到的；DoneEarly 是「已经办完了」，Born 是「已经生了」，QuickFamily 是「顺手记一个」。
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { bornOn, kidMarks, loadStore, useJia } from '../services/jia';
 import { ANNIV, asks, askSay, chainOf, doneOnce, doneSay, finWord, isCare, VAX, type Chain } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
@@ -16,11 +16,11 @@ import { answerOf, askItem, askList, fixDay, openDates, dropHold, markDone, setA
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, pickedPlan } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { nextCut } from '../services/goodDays';
-import { calSays, nextDays } from '../services/nextAsk';
-import { comingDates, daysTo, dropPicked, keepDates, readKept, type Coming, type KeptDate } from '../services/picked';
+import { calSays, memoIcs, nextDays } from '../services/nextAsk';
+import { comingDates, daysTo, dropPicked, inCal, keepDates, readKept, type Coming, type KeptDate } from '../services/picked';
 import { notices } from '../domain/remind';
 import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind, workDay } from '../services/remind';
-import { CalendarButton } from './AddToCalendar';
+import { calSaid, CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { NextFew } from './NextFew';
 import { KeepNote } from './KeepLine';
@@ -164,13 +164,13 @@ export function NextAsk({ name, event, date, at, today }: { name: string; event?
   useEffect(() => { if (show) put(`${at}|${today}`); }, [show]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (!show) return null;
   const no = <button type="button" className="is-quiet" onClick={() => { put('x'); setSt('off'); }}>不用</button>;
-  const cal = (title: string, xs: KeptDate[]) => <CalendarButton label="放进手机日历" name={title} days={() => { put('x'); return xs.map((x) => ({ title: x.name, date: x.date, url: `${shareBase()}${x.hash}` })); }} />;
-  if (cut) return <div className="next-ask" role="group" aria-label="下回哪天剪"><p>{tidy(`下回 ${mdOf(cut.date)}（${weekOf(cut.date)}）剪合适，${cut.tier}。也放一条？`)}</p><div className="home-acts">{cal('该理发了', [{ name: '该理发了', date: cut.date, hash: `#/pick?e=titou&m=${cut.date.slice(0, 7)}&d=${cut.date}` }])}{no}</div></div>;
+  const cal = (title: string, xs: KeptDate[]) => <CalendarButton label="放进手机日历" name={title} days={() => { put('x'); return xs.map((x) => (x.hash?.startsWith('#/pick') ? { title: x.name, date: x.date, url: `${shareBase()}${x.hash}` } : memoIcs(x))); }} />;
+  if (cut) return <div className="next-ask" role="group" aria-label="下回哪天剪"><p>{tidy(`下回 ${cut.say}剪合适${cut.zheng ? `。${cut.zheng}` : ''}。也放一条？`)}</p><div className="home-acts">{cal('该理发了', [{ name: `该理发了：${cut.say.replace(/^.*?（(.+?)）/, '$1')}合适`, date: cut.date, hash: `#/pick?e=titou&m=${cut.date.slice(0, 7)}&d=${cut.date}&n=${encodeURIComponent('该理发了')}&from=cal` }])}{no}</div></div>;
   if (said.length) return <div className="next-ask"><p role="status">{tidyUser(`记下了，${said.map((x) => `${x.name} ${when(x.date, today)}`).join('，')}，首页会倒数。`)}</p><div className="home-acts">{cal(said[0].name, said)}</div></div>;
   const save = () => {
     const xs = qs.flatMap(({ what }): KeptDate[] => { const d = on[what] ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today ? [{ name: what, date: d, hash: `#/today?d=${d}` }] : []; });
     // 入职那天有自己的一套准备，记成那件事，不当随手一条
-    if (qs[0].what === '入职') { if (xs.length && fixDay('shangren', xs[0].date)) { put('x'); setSaid(xs.map((x) => ({ ...x, hash: `#/pick?e=shangren&m=${x.date.slice(0, 7)}&d=${x.date}` }))); } return; }
+    if (qs[0].what === '入职') { if (xs.length && fixDay('shangren', xs[0].date)) { put('x'); setSaid(xs.map((x) => ({ ...x, hash: `#/pick?e=shangren&m=${x.date.slice(0, 7)}&d=${x.date}&from=cal` }))); } return; }
     if (xs.length && keepDates('next', [...(readKept().next ?? []).filter((k) => k.date >= today && !xs.some((x) => x.name === k.name)), ...xs])) { put('x'); setSaid(xs); }
   };
   return (
@@ -261,6 +261,9 @@ export function QuickFamily({ name, date, today, event, sang, onSaved }: { name:
 export function NextThing({ name, date, today, event, sang = false, hash = '' }: { name: string; date: string; today: string; event?: EventId; sang?: boolean; hash?: string }) {
   const [jia] = useJia();
   const [quick, setQuick] = useState(false);
+  const [redo, setRedo] = useState(false);
+  // 放过了（或从日历点回来的）、就是今天的，不再给「放进手机日历」（r02-M）；刚在这里点完的，那颗按钮和它说的话留着
+  const had = useMemo(() => !!event && inCal(event, date), [event, date]) && !redo;
   const hour = useRemote<string>(event ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}` : null, () => whenSay({ name, date }, today));
   const says = [hour.data, amLocal(event, name, hour.data ?? ''), event && chongSay(date, today, sang)].filter(Boolean).join('。');
@@ -268,7 +271,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says && <p className="next-says">{tidyUser(`${says}。`)}</p>}
-      {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
+      {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : date === today ? null : had ? <><p role="status">{tidy(calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>再放一次</button></p><KeepNote /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
       <NextAsk key={`ask${name}${date}`} name={name} event={event} date={date} at="pin" today={today} />
       <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} />
@@ -442,6 +445,17 @@ export function FromCal({ name, event, date, today, fix }: { name: string; event
         {!hasNativeBridge() && <KeepNote />}
       </div>
     </>
+  );
+}
+
+/** 记一下的那天（出成绩、下一针）从手机日历点回来，这台手机上没有了：先说是哪件事，当场能记回去（N29-3）。 */
+export function CalMemo({ name, date, today }: { name: string; date: string; today: string }) {
+  const n = daysTo(date, today);
+  return (
+    <div className="next-ask" role="group" aria-label="日历里的日子">
+      <p>{tidyUser(`${n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n)}${n < 0 ? '，已经过了' : '。日历里的还在，这台手机上没存着'}。`)}</p>
+      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => keepDates('next', [...(readKept().next ?? []).filter((k) => k.date >= today), { name, date, hash: `#/today?d=${date}` }])}>记回来</button></div>}
+    </div>
   );
 }
 

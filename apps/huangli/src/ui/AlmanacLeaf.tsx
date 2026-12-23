@@ -358,7 +358,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const lday = f && !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           // 公众假期放在日子上面（第五轮 H-31：原来在冲煞、彭祖之后，第一屏看不到）
           // D-0022 第 36 点（H-22）：情人节、圣诞节只标名，不说节俗、不进判定
-          const name = [f?.festival || f?.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join('、');
+          const name = [f?.festival || f?.jieqi || lday, !ZANG_LEAF.has(event) /* 丧事不提圣诞节（N26-8） */ && WEST[date.slice(5)]].filter(Boolean).join('、');
           // 第六轮 H-01：今日页手机首屏紧，节日、节气写进星期那一行（leaf-week），不另占一行
           if (brief) return null;
           return <p className={`leaf-fest ${f?.festival || (!name && hol) ? '' : name ? 'is-jq' : 'is-blank'}`}>{tidy([name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') /* 第八轮 X8-3（k23）：「清明 · 节，放假」 */ : hol)].filter(Boolean).join('，'))}</p>;

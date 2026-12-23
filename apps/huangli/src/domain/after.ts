@@ -39,7 +39,7 @@ export function doneWord(name: string, event?: string): string {
   return /^搬/.test(name) ? '搬过了' : '办过了';
 }
 /** 「办完了」那颗按钮：装修选的是开工那天，砸第一锤不叫办完（N24-1）。 */
-export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : '办完了');
+export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */

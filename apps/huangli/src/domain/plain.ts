@@ -4,6 +4,8 @@
  */
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
 import { commonYi } from './digest';
+/** 节气月是哪一段：和屏上的农历月不是一回事，只写起止节气（N25-3）。 */
+export const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
 
 // 第六轮 L-11：坐山、归忌、四煞、凶煞这几个术语说白话，括号留原名（选日子理由、时辰表、今日、分享同一说法）
 /** 葬事的坐山：墓碑背后那一方。 */
@@ -486,7 +488,7 @@ export function kzShort(w: string): string {
   const raw = m[2].split(/；(?![^（]*）)/);
   // 新人命冲妻星天官等（「男方辛未命正冲天官（壬寅日）」）本是白话，照原样说
   const ming = raw.filter((x) => /^(男方|女方)\S+命/.test(x));
-  const names = sameShu(raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, '')));
+  const names = sameShu(raw.filter((x) => !ming.includes(x)).map((x) => x.replace(/（[^（）]*）/g, '').replace(/^(安门|开市)周堂值「[^」]*」$/, '$1周堂的凶位') /* 「债木」看不懂（N24-8） */));
   // 带引文的括号（「彭祖百忌「亥不嫁娶」」）照留，不然只剩「亥日」看不懂；级别、出处、能不能看见等括号去掉
   const gloss = new Map(raw.map((x) => [x.replace(/（[^（）]*）/g, ''), (x.match(/（[^（）]*「[^（）]*）/g) ?? []).join('')]));
   const shi = names.filter((x) => /^[日月](全|偏|环|半影|环全)?食$/.test(x));
@@ -665,7 +667,7 @@ export function plainLine(s0: string): string {
   let m: RegExpExecArray | null;
   // fix16 C2-18：债木日 1.8.0 定只提醒（ZHENGLI R28）；cleanup 把「只作提醒」删了，读着像忌了还照排，写明等级不变
   // 第十二轮回归 j2-2：1.29.0 起《剋择讲义》安门的灭门、争讼已算进等级，债木仍照 R28 只提醒（D-0025 第 15 条没点名债木）
-  if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变';
+  if (s.startsWith('安门周堂值「债木」：')) return '安门的「周堂」这天落在凶位「债木」：《剋择讲义》《永吉通书》（债不星日）忌安门；安门周堂里只有「争讼」降等，「债木」照旧只提醒，等级不变';
   // 1.40.0（D-0035 F01 组合 A）：婚凶年、太岁冲新人、新人六害改只提醒（服务器 coupleChecks tips）
   if ((m = /^今年（(.)年）是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(?:，只提醒（等级不变）)?$/.exec(s))) return yearSlow('今').replace('年', `年（${m[1]}年）`);
   if (s.startsWith('今年是新人的婚凶年')) return slowCure(s).replace(/（只说明）$/, '');
@@ -738,7 +740,7 @@ export function plainLine(s0: string): string {
   if ((m = /^(\S+?)日与(女方|男方)本命(\S+?)天剋地冲：(.+)$/.exec(s))) return `这天（${m[1]}日）和${WHO[m[2]]}出生年（${m[3]}）的干支正好相冲（天干相克、地支相冲），${m[4].replace('称最凶', '说这是最凶的')}`;
   if ((m = /^(\S+?)日旬空落(女方|男方)本命(禄|贵人|驿马)（.+?）：(.+)$/.exec(s))) return `这天会让${WHO[m[2]]}出生年的「${m[3]}」落空，${m[4].replace(/忌$/, '说不宜')}`;
   if ((m = /^(?:《剋择讲义》六十女：)?(\S+?)女逢(\S)日(凶|半吉|吉)——(.+?)（闽台通书口径，只作提醒）$/.exec(s))) return m[3] === '吉' ? `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日算「吉」（表上虽注了「${m[4]}」，书里仍判吉，不用避）` /* fix16 C1-26：「吉」和「犯破碎」并列读不通 */ : `按闽台通书的说法（《剋择讲义》引），${m[1]}年生的女方逢${m[2]}日「${m[3]}」（名目：${m[4]}）；${MINNAN_TAIL}`; /* 日课单 ProView sortCautions 按这句合并（组 B）；选日子、分享在 share.ts detailCautions 里再说白话（第八轮 T6.2） */
-  if ((m = /^(\S+?)月妨(父母|翁姑|夫主|本身)(（.+）)?$/.exec(s))) return `按女方生肖，${m[1]}月出嫁对${MARRY_WHO[m[2]]}不利${m[3] ? m[3].replace('（无翁姑或父母者不忌）', '（父母或公婆已不在的不忌）') : ''}`;
+  if ((m = /^(\S+?)月妨(父母|翁姑|夫主|本身)(（.+）)?$/.exec(s))) return `按女方生肖，${SPAN[m[1]] ? `${SPAN[m[1]]}这一段` : `${m[1]}月`}出嫁对${MARRY_WHO[m[2]]}不利${m[3] ? m[3].replace('（无翁姑或父母者不忌）', '（父母或公婆已不在的不忌）') : ''}`;
   if ((m = /^(\S+?)月为小利月（利媒人），可用而次之$/.exec(s))) return `${m[1]}月是女方的「小利月」，可以出嫁，但比「大利月」差一些`;
   if ((m = /^(\S+?)月为(属.)女命行嫁大利月$/.exec(s))) return `${m[1]}月是${m[2]}的女方出嫁的「大利月」（通书的说法，官修的书不取）`;
   if ((m = /^(\S+?)值日，宿歌于婚姻不利$/.exec(s))) return `这天值日的星宿是${m[1]}，古书歌诀说对婚姻不利`;

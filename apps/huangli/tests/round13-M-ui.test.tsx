@@ -121,8 +121,8 @@ describe('提醒里别的几条', () => {
       localStorage.clear(); addPicked('titou', cut);
       const [n] = await cutNote(TODAY);
       const at = (k: number) => new Date(Date.parse(cut) + k * 864e5).toISOString().slice(0, 10);
-      const good = (await goodDays(at(21), 8, [{ e: 'titou' }])).titou!;
-      if (good.length) { early++; expect(n.at.slice(0, 10)).toBe(new Date(Date.parse(good[0].date) - 2 * 864e5).toISOString().slice(0, 10)); expect(n.body).toMatch(/合适，约这天剪。$/); expect(n.hash).toContain(good[0].date); }
+      const good = (await goodDays(at(21), 8, [{ e: 'titou' }])).titou!; // 七天里有周末的先给周末
+      if (good.length) { early++; const d = /[?&]d=([\d-]+)/.exec(n.hash)![1]; expect((await goodDays(at(21), 24, [{ e: 'titou' }])).titou!.map((x) => x.date)).toContain(d); expect(n.at.slice(0, 10)).toBe(d > at(28) ? at(28) : new Date(Date.parse(d) - 2 * 864e5).toISOString().slice(0, 10)); expect(n.title).toMatch(/^该理发了：\d+月\d+日（周.）.*合适$/); }
       else { expect(n.at).toBe(`${at(28)}T10:00`); expect(n.body).toMatch(/满四周了/); }
     }
     expect(early).toBeGreaterThan(5);

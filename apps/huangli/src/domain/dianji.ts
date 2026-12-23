@@ -22,7 +22,7 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
 
 /**
  * 推算每项免费试 1 次（D-0021 第 26 点，D-07、I-13）。第五轮 D-06、D-11、I-04：算出结果才算用过（没填好、零结果不算）；
- * D-0038 第 1、3 条、D-0039：解梦每天 3 个梦，小六壬、神诞、眼跳、古书论日、宿曜每天 1 次；其余各项头一次算出结果的那一天里随便改、随便重算，第二天起才锁（做七排期给两天）。
+ * D-0038 第 1、3 条、D-0039：解梦每天 3 个梦，小六壬、神诞、眼跳、古书论日、宿曜每天 1 次；其余各项头一次算出结果的那一天里随便改、随便重算，第二天起才锁；做七排期不限（N26-9）。
  * 锁上后，最后一次的输入留在本机，回来还能看到结果（只看，不能改了再算）。
  * D-0022 第 30 点：「房子朝向配日子」也给试 1 次（走免费的试用接口 /api/almanac/trial）。
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
@@ -30,12 +30,12 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
 const TRIAL_KEY = 'huangli.toolTrial';
 export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
 /** 每天能免费用几次（D-0038 第 1 条、D-0039）；不在里面的每项一共 1 次。改次数只改这里，说法跟着变（TOOL_FREE、trialNote、freeTag）。 */
-export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1 };
+export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1 };
 export const DAILY_TOOLS = new Set(Object.keys(DAILY_COUNT));
 /** 每天免费的里头，这几样当天可以随便改、随便重看，不再扣（第十轮复测 p02-N3；第十一轮 r01-1：眼跳填错时辰就要付钱；宿曜从今日页点进来不扣）。 */
-const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao']);
+const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */]);
 /** 免费能用几次，一句说全：推算首页、开通页同一句。 */
-export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜天天免费；其余每项免费 1 次，当天随便改（做七排期两天）`;
+export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期天天免费；其余每项免费 1 次，当天随便改`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -45,8 +45,6 @@ function trialMap(): Record<string, number | string> {
     return {};
   }
 }
-/** 一共 1 次的，头一次算出结果后有几天能随便改（D-0038 第 3 条）：做七排期两天，其余当天。 */
-export const freeDays = (id: string) => (id === 'zuoqi' ? 2 : 1);
 /** 记的是头一次算出结果的那天（一天能用几次的，后面记「#用了几次」）；早先记的数目（1、2）按已用过算。还剩几天能随便改（含今天），0 为用完，null 为没用过。 */
 export function toolLeft(id: string): number | null {
   const v = trialMap()[id];
@@ -56,7 +54,7 @@ export function toolLeft(id: string): number | null {
     return day !== localDay() ? null : REDO_TOOLS.has(id) ? 1 : Math.max(0, DAILY_COUNT[id] - Number(n));
   }
   if (typeof v !== 'string') return 0;
-  return Math.max(0, freeDays(id) - Math.max(0, Math.round((Date.parse(localDay()) - Date.parse(v)) / 86400000)));
+  return Math.max(0, 1 - Math.max(0, Math.round((Date.parse(localDay()) - Date.parse(v)) / 86400000)));
 }
 export const toolTried = (id: string) => toolLeft(id) === 0;
 const LAST_KEY = 'huangli.toolTrial.last';
@@ -86,7 +84,7 @@ export function freeTag(id: string): string {
   const left = toolLeft(id);
   if (REDO_TOOLS.has(id)) return '每天免费';
   if (DAILY_TOOLS.has(id)) return left === 0 ? '明天再来' : id === 'jiemeng' ? (left ? `今天还剩 ${left} 个` : `每天免费 ${DAILY_COUNT[id]} 个`) : `每天免费 ${DAILY_COUNT[id]} 次`;
-  return left === 0 ? '免费已用完' : left ? (left === 2 ? '今明两天随便改' : '今天随便改') : '免费 1 次';
+  return left === 0 ? '免费已用完' : left ? '今天随便改' : '免费 1 次';
 }
 /**
  * 工具页里免费试用的一句说明（第六轮 I-05：只在这里说一次，随用没用过换掉）；用过后输入框锁住、留着那次填的（I-02）。
@@ -98,8 +96,8 @@ export function trialNote(id: string, used: boolean, saved = false): string {
   if (id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
   if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;
   if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
-  if (left) return `${left > 1 ? '今明两天' : '今天'}随便改，之后再算要开通会员。`;
-  return `免费 1 次，${freeDays(id) > 1 ? '两天内' : '当天'}随便改，之后要开通会员。`;
+  if (left) return '今天随便改，之后再算要开通会员。';
+  return '免费 1 次，当天随便改，之后要开通会员。';
 }
 const RECENT_KEY = 'huangli.toolRecent';
 /** 推算首页「刚用过」（第十轮 p22-8）：最近看过结果的几项，新的在前，只存本机。 */
