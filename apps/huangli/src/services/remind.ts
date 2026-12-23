@@ -10,9 +10,9 @@ import { anyOn, MAX_NOTICES, notices, type RemindSet } from '../domain/remind';
 import type { Talk } from '../domain/talk';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
-import { bigDay, outOn } from './meet';
+import { bigDay, meetOf, outOn } from './meet';
 import { dayGood } from '../domain/goodHours';
-import { myDigest } from './digest';
+import { busyOn, homeNow, myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
 import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
@@ -119,9 +119,19 @@ const secrets = () => [...new Set(comingDates('').filter((x) => isSecret(x.name,
 async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
   const often = localStorage.getItem('huangli.often') ?? '', out: Record<string, string> = {};
   const xs = ([['titou', '理发'], ['qiyue', '签约']] as const).filter(([e]) => often.includes(`"${e}"`) && ((s) => !s.next && !s.rest)(eventState(e, today)));
+  const add = (d: string | undefined, n: string) => { if (d) out[d] = out[d] ? `${out[d]}、${n}` : n; };
+  // 首页「往后几天」叫他哪天约人，前一晚也说一声（r01f-5）；存了 TA 的另有一条，坐月子、办丧事的不劝约人
+  const me = meBirth(j), h = homeNow(today);
+  if (me && !closeTa() && !h.yue?.(today) && !h.sad?.(today)) {
+    const { forMeDays } = await import('./forMe');
+    // 一周只说头一个合适的日子，从周一算起：隔天再打开还是那天，不天天说
+    const n = Date.parse(`${today}T00:00:00Z`) / 864e5, back = (n + 3) % 7, week = (d: string) => Math.floor((Date.parse(`${d}T00:00:00Z`) / 864e5 + 3) / 7);
+    const open = (await meetOf(await forMeDays(me, new Date((n - back) * 864e5).toISOString().slice(0, 10), back + 8, j))).days.filter((d) => !busyOn(today, d));
+    open.forEach((d, i) => { if (d > today && (!i || week(d) !== week(open[i - 1]))) add(d, ['约人见面', '见朋友', '约人吃饭', '找人聊聊'][week(d) % 4]); });
+  }
   if (!xs.length) return out;
   const { aheadDay } = await import('./ahead');
-  for (const [e, n] of xs) { const x = await aheadDay(today, e, j).catch(() => null); if (x && /吉/.test(x.t)) out[x.d] = out[x.d] ? `${out[x.d]}、${n}` : n; }
+  for (const [e, n] of xs) { const x = await aheadDay(today, e, j).catch(() => null); if (x && /吉/.test(x.t)) add(x.d, n); }
   return out;
 }
 /** 哪一块算错，只少那一块，别的照排（r35f-1：一个日期算错，三十几条全没了）。 */

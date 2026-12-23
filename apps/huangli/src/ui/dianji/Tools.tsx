@@ -251,7 +251,8 @@ function DreamTool() {
   const westHits = hits.filter((d) => !borrowed.has(d.name));
   const westNames = [...westHits.map((d) => d.name), ...(borrowed.has('情人') ? ['旧情人'] : [])];
   // 第八轮 P4：意思也对得上（盖掉对上的字后剩字不超过一个）的才算说到了这个梦
-  const zgFit = zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1);
+  const bald = /发/.test(q) && /掉|脱|秃|落/.test(q); // 「头秃发落」说的就是掉头发，不算沾到几个字（r21-30-6）
+  const zgFit = zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1 || (bald && /头秃|发落/.test(e.ju)));
   const old = oldBooks(q, seen, mlHits, tai ? [] : zgHits, baihua);
   /** 头两句白话还没到，「老书怎么说」要用到它：先说正在翻，到了再写，免得说了又改。 */
   const oldWait = !mlData?.soft && mlHits.some((e) => mlFit(e, q) && (e.jx === '吉' || e.jx === '平'));

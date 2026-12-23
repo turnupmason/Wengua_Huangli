@@ -88,3 +88,26 @@ describe('页面上', () => {
     expect(t).toContain('1月23日');
   }, 60000);
 });
+
+describe('最后六条', () => {
+  it('主事的人属相相冲：冲煞那行不再说「当天留意即可」（r20c-1、F21）', async () => {
+    const l = (await see('#/pick?e=kaiye&m=2027-04&d=2027-04-05', { member: true, ls: jia({ birth: '1992-05-10', head: '小林' }), tag: 'lin' } as never)).lines.find((x) => /^冲猴/.test(x));
+    expect(l).toBeTruthy();
+    expect(l).not.toMatch(/留意即可/);
+  }, 60000);
+  it('首页叫他哪天约人，前一晚的提醒也说一声（r01f-5）', async () => {
+    Object.entries(jia({ birth: '1996-08-12' })).forEach(([k, v]) => localStorage.setItem(k, v));
+    const [{ planned }, { myDigest }, { forMeDays }, { meetOf }] = await Promise.all([import('../src/services/remind'), import('../src/services/digest'), import('../src/services/forMe'), import('../src/services/meet')]);
+    // 那一周头一个合适的日子（周一 12 月 28 日起）
+    const d = (await meetOf(await forMeDays('1996-08-12', '2026-12-28', 3, { birth: '1996-08-12' }))).days[0]!;
+    expect(d).toBeTruthy();
+    const eve = new Date(Date.parse(`${d}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
+    const n = (await planned({ daily: '21:00' } as never, await myDigest())).find((x) => x.at.startsWith(eve) && x.at.slice(11) === '21:00');
+    expect(`${n?.title}${n?.body}`).toMatch(/约人见面|见朋友|约人吃饭|找人聊聊/);
+  }, 60000);
+  it('掉头发的梦：「头秃发落」归在老书的原话，不算「只沾到几个字」（r21-30-6）', async () => {
+    const { mlFit } = await import('../src/domain/menglin');
+    expect(mlFit({ t: '髮白落', k: ['头发'] }, '头发掉光了')).toBe(true);
+    expect(mlFit({ t: '齿牙露', k: ['牙'] }, '牙齿掉了')).toBe(false);
+  });
+});
