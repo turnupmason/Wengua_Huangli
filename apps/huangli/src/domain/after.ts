@@ -1,7 +1,7 @@
 /** 「办完一件，接下一件」里首页也要用的几句：认是哪一串、办完第二天怎么问。不碰历法；每一步是哪天在 nextThing.ts。 */
 export type Chain = 'cert' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'sang';
 /** 按倒数里的叫法认（domain/countdown.ts dayName、日课单的叫法、用户看到的「领证」）。 */
-const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/提车|买车|新车/, 'car'], [/^签约/, 'deal'], [/^买房/, 'house'], [/安葬|出殡|附葬/, 'sang']];
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^签约/, 'deal'], [/^买房/, 'house'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门。看病、考试、理发不问。 */
 export const asks = (name: string) => !!chainOf(name) || /^(满月酒|百日宴|出远门)$/.test(name);
@@ -16,6 +16,19 @@ const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
 export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
 export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
+/** 办过了怎么说，照他自己的叫法：面试不叫「考过了」，提新车不叫「签过了」（N01-3、N02-8）。 */
+export function doneWord(name: string, event?: string): string {
+  if (/面试|见工/.test(name)) return '面过了';
+  if (/提.*车$|^新车$/.test(name)) return '提过了';
+  if (/买/.test(name)) return '买好了';
+  if (event === 'qiyue' && /签/.test(name)) return '签过了';
+  if (event === 'kaoshi') return /考|试|科目/.test(name) ? '考过了' : '办过了';
+  if (event === 'qiuyi') return /术$|拔牙/.test(name) ? '做完了' : '看过了';
+  if (event === 'titou') return /理发|剪|剃/.test(name) ? '刚剪过' : '刚做过';
+  if (event === 'chuxing') return '刚去过';
+  if (event === 'yanke') return '刚约过';
+  return /^搬/.test(name) ? '搬过了' : '办过了';
+}
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

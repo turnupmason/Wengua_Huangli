@@ -45,8 +45,9 @@ export function pickLead(d: string, cells: Cell[], past: Talk[], o: Pick<TalkOpt
   const ok = (c: Lead) => c.k !== y?.k && near.filter((t) => t.k === c.k).length < 2 && !(c.slow && (y?.slow || near.filter((t) => t.slow).length > 1))
     && !(c.k === 'men' && (c.slow || o.preg || o.yue || o.far)) && (o.yue || !REST.test(c.say)) && !said(past, d, c.say);
   const ago = (k: Kind) => Math.min(7, ...near.filter((t) => t.k === k).map((t) => daysTo(d, t.d)));
+  const weekend = new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0;
   const score = (c: Lead) => (c.slow ? 0 : 20) + ago(c.k);
-  return cells.filter((x) => x.word !== '照常' && !x.say.startsWith('两')).map(leadOf).filter(ok).sort((a, b) => score(b) - score(a))[0];
+  return cells.filter((x) => x.word !== '照常' && !x.say.startsWith('两') && !(weekend && /领导谈|汇报|下班/.test(x.say))).map(leadOf).filter(ok).sort((a, b) => score(b) - score(a))[0];
 }
 
 /** 宜的事说成平常话；考试、上任的日子不是自己挑的，不列。平常人常办的在前。 */

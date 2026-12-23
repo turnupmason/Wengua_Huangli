@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** D-0044分给 M 组的界面：开提醒的每个入口点完真排得出来、周末提前过先看宜不宜请客。资料全是虚构的。 */
+/** 18 位重走（D-0042 第九节）分给 M 组的界面：开提醒的每个入口点完真排得出来、周末提前过先看宜不宜请客。资料全是虚构的。 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -8,7 +8,15 @@ import { phone, server } from './round13-M-walk';
 import { addFamily } from '../src/services/family';
 import { addPicked } from '../src/services/picked';
 import { readRemind, saveRemind } from '../src/services/remind';
-import { NextThing, RemindMe } from '../src/ui/NextThing';
+import { AskFest, NextThing, RemindMe } from '../src/ui/NextThing';
+import { MineView } from '../src/ui/MineView';
+import { cutNote, moreNotices } from '../src/services/homePlan';
+import { holdDay } from '../src/services/homeLine';
+import { homeYear, yearHours } from '../src/services/homeYear';
+import { goodDays } from '../src/services/goodDays';
+import { doneWord } from '../src/domain/after';
+import { searchEvents } from '../src/domain/eventSearch';
+import { guonian } from '../src/domain/guonian';
 import { FamilyDays } from '../src/ui/FamilyDays';
 import { RemindView } from '../src/ui/RemindView';
 import { AskDaily } from '../src/ui/TodayExtras';
@@ -41,7 +49,8 @@ const DOORS: [string, () => Promise<void>][] = [
   ['神诞与斋日：哪位神前一晚提醒我', async () => { render(<ShendanTool />); await tap(/找神佛/); await tap(/^观音$/); await tap(/^前一晚提醒我/); }],
   ['定好日子：到时提醒我', async () => { addPicked('banjia', '2027-01-20'); render(<RemindMe kind="picked" />); await tap(/到时提醒我/); }],
   ['家里的日子：到日子提醒我', async () => { addFamily([{ kind: 'birth', name: '奶奶', m: 12, d: 20 }]); render(<RemindMe kind="birth" />); await tap(/到日子提醒我/); }],
-  ['理发：过四周说一声', async () => { saveRemind({ picked: true }); addPicked('titou', '2026-12-26'); render(<NextThing name="理发" date="2026-12-26" event="titou" today={TODAY} />); await tap(/^好$/); }],
+  ['理发：下回说一声', async () => { saveRemind({ picked: true }); addPicked('titou', '2026-12-26'); render(<NextThing name="理发" date="2026-12-26" event="titou" today={TODAY} />); await tap(/^好$/); }],
+  ['立完碑：清明、中元说一声', async () => { addPicked('libei', '2026-12-22'); render(<AskFest today={TODAY} />); await tap(/^好$/); }],
   ['今天对你：每晚 9 点', async () => { render(<AskDaily />); await tap(/^好$/); }],
   ...(['定好的日子', '家里的日子', '过节', '下周怎么安排', '初一、十五', '每天说一句'].map((t): [string, () => Promise<void>] => [`提醒页开关：${t}`, async () => { if (t === '定好的日子') addPicked('banjia', '2027-01-20'); if (/家里|下周/.test(t)) addFamily([{ kind: 'birth', name: '奶奶', m: 11, d: 20 }]); render(<RemindView />); await tap(new RegExp(`^${t}`)); }])),
   ['提醒页：我拜的神', async () => { render(<RemindView />); await tap(/^观音菩萨$/); }],
@@ -103,4 +112,83 @@ describe('N05-2 周末提前过', () => {
     }
     expect([said > 5, sunday > 0]).toEqual([true, true]);
   }, 120000);
+});
+
+describe('提醒里别的几条', () => {
+  it('L03-L：满三周起头一个合适的日子提前两天说，和理发页同一天；四周里没有的照说；断网照四周说', async () => {
+    let early = 0;
+    for (const cut of ['2026-12-23', '2027-01-04', '2027-01-21', '2027-02-10', '2027-03-08', '2027-04-02', '2027-05-01', '2027-06-06']) {
+      localStorage.clear(); addPicked('titou', cut);
+      const [n] = await cutNote(TODAY);
+      const at = (k: number) => new Date(Date.parse(cut) + k * 864e5).toISOString().slice(0, 10);
+      const good = (await goodDays(at(21), 8, [{ e: 'titou' }])).titou!;
+      if (good.length) { early++; expect(n.at.slice(0, 10)).toBe(new Date(Date.parse(good[0].date) - 2 * 864e5).toISOString().slice(0, 10)); expect(n.body).toMatch(/合适，约这天剪。$/); expect(n.hash).toContain(good[0].date); }
+      else { expect(n.at).toBe(`${at(28)}T10:00`); expect(n.body).toMatch(/满四周了/); }
+    }
+    expect(early).toBeGreaterThan(5);
+    vi.stubGlobal('fetch', async () => { throw new Error('断网'); });
+    localStorage.clear(); sessionStorage.clear(); addPicked('titou', '2027-08-03');
+    expect((await cutNote(TODAY))[0].at).toBe('2027-08-31T10:00');
+  }, 60000);
+  it('L04-F、N05-4：初九拜天公前一晚说；过年安排有的，我们家的一年都有；送灶写上广东叫谢灶', () => {
+    const xs = moreNotices({ fest: true }, '2027-01-21', []);
+    const t = xs.find((x) => /拜天公/.test(x.title))!;
+    expect([t.at, t.title]).toEqual(['2027-02-13T20:00', '明天是正月初九，拜天公']);
+    expect(t.body).toMatch(/福建、台湾、南洋的福建人.*今晚就备供。$/);
+    expect(xs.find((x) => /小年/.test(x.title))!.body).toMatch(/谢灶/);
+    const year = homeYear('2027-01-10', {}).flatMap((m) => m.rows.map((r) => r.title));
+    for (const r of guonian('2027-01-10').rows) expect(year).toContain(r.name);
+    expect(xs.map((x) => x.title).join()).not.toMatch(/初二|初三|初七/); // 只列不响
+  });
+  it('N02-7：开了任一样的，腊月十九说一次过年安排，点了直达；一样没开的不说', () => {
+    for (const r of [{ moon: true }, { daily: '08:00' }, { gods: ['观音诞'] }]) expect(moreNotices(r, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-26T10:00']);
+    expect(moreNotices({}, TODAY, [])).toEqual([]);
+  });
+  it('N05-2：我们家的一年也先看宜不宜请客', async () => {
+    addFamily([{ kind: 'birth', name: '婆婆', m: 12, d: 12 }]);
+    const t = await yearHours(TODAY, {});
+    const row = homeYear(TODAY, {}, t.hours, t.picks).flatMap((m) => m.rows).find((r) => /婆婆/.test(r.title))!;
+    expect(row.says.join()).not.toMatch(/提前过/);
+  }, 30000);
+});
+
+describe('叫法', () => {
+  it('N01-3、N02-8：办过了怎么说，照他自己的叫法', () => {
+    expect(([['面试', 'kaoshi'], ['考试', 'kaoshi'], ['提新车', 'qiyue'], ['提车', 'qiyue'], ['签约', 'qiyue'], ['买二手车', 'qiyue'], ['交定金', 'qiyue'], ['近视手术', 'qiuyi'], ['复查', 'qiuyi'], ['理发', 'titou'], ['出远门', 'chuxing'], ['剃胎头', 'titai'], ['搬家', 'banjia'], ['办签证', 'kaoshi']] as const).map(([n, e]) => doneWord(n, e)))
+      .toEqual(['面过了', '考过了', '提过了', '提过了', '签过了', '买好了', '办过了', '做完了', '看过了', '刚剪过', '刚去过', '办过了', '搬过了', '办过了']);
+  });
+  it('N02-8：搜的是东西，定下来补上动词', () => {
+    const said = (q: string) => searchEvents(q).hits.find((h) => h.said)?.said;
+    expect(['新车', '提新车', '提车', '二手车', '合同', '签合同', '面试', '远门', '近视'].map(said)).toEqual(['提新车', '提新车', '提车', '买二手车', '签合同', '签合同', '面试', '出远门', '近视手术']);
+  });
+});
+
+describe('我的', () => {
+  it('r14-I：先放着的那天列在定好的日子里，写哪天问；能去掉', async () => {
+    holdDay('jiaqu', '2027-02-14', '领证', TODAY);
+    render(<MineView user={null} state="free" />);
+    expect(text()).toContain('领证2月14日周日，还没定，2月7日问你'.replace(/ /g, ''));
+    await tap(/^去掉$/);
+    await waitFor(() => expect(text()).not.toContain('还没定'));
+  }, 30000);
+  it('N05-7：发给家人的话写明是谁、什么日子、今年哪天，多的只说还有几个', async () => {
+    addFamily([['妈妈', 12, 12], ['爸爸', 1, 5], ['奶奶', 3, 3], ['爷爷', 5, 6], ['姑姑', 7, 7], ['舅舅', 8, 8]].map(([name, m, d]) => ({ kind: 'birth' as const, name: name as string, m: m as number, d: d as number })));
+    let sent = { text: '', url: '' };
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (x: typeof sent) => { sent = x; } });
+    render(<FamilyDays />);
+    await tap(/^发给家人/);
+    await waitFor(() => expect(document.querySelector('.home-names')).toBeTruthy());
+    fireEvent.click([...document.querySelectorAll<HTMLElement>('.home-names button')].find((b) => /发给家人/.test(b.textContent!))!);
+    await waitFor(() => expect(sent.url).toContain('#/wode?f='));
+    expect(sent.text.split('\n')[0]).toBe('妈妈的农历生日，腊月十二，1月19日 周二');
+    expect(sent.text.split('\n').slice(-2)).toEqual(['另外还有 1 个。', '点开能一次放进手机日历：']);
+  }, 30000);
+  it('19-G：忌日过后问一次清明、中元；答过不再问；没有这类日子的不问', async () => {
+    render(<AskFest today={TODAY} />); expect(text()).toBe(''); cleanup();
+    addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 13 }]); // 冬月十三是 12 月 21 日
+    render(<AskFest today={TODAY} />);
+    expect(text()).toContain('清明、中元这些节，提前几天说一声，要不要');
+    await tap(/^不用$/); expect(text()).toBe(''); cleanup();
+    render(<AskFest today={TODAY} />); expect(text()).toBe('');
+  });
 });

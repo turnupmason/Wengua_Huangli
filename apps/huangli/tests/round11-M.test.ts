@@ -60,18 +60,19 @@ describe('家里的日子：每年是公历哪天', () => {
     expect([1, 2, 10, 12, 20, 23].map(cnNum)).toEqual(['一', '两', '十', '十二', '二十', '二十三']);
   });
   it('生日在周中：只往前挑周末，冲寿星就换一天，过去了不提；提前到周四说', () => {
+    const ok = () => false; // 那天宴客不凶
     for (let i = 0; i < 400; i++) {
       const d = plus(TODAY, i + 10);
       const zhi = '子丑寅卯辰巳午未申酉戌亥'[i % 12];
-      const e = weekendBefore(d, TODAY, zhi);
+      const e = weekendBefore(d, TODAY, zhi, ok);
       if (/[六日]/.test(weekOf(d))) { expect(e).toBeUndefined(); continue; }
       if (!e) continue;
       expect(e.date < d && /[六日]/.test(weekOf(e.date)) && CHONG(dayGz(e.date)[1]) !== zhi).toBe(true);
       expect(tellOn(d, e) <= plus(d, -3) && tellOn(d, e) < e.date).toBe(true);
       if (weekOf(e.date) === '周日') expect(e.say).toMatch(/周六那天冲寿星/);
     }
-    expect(weekendBefore('2026-12-23', TODAY)).toBeUndefined(); // 上周末已经过了
-    expect(weekendBefore('2027-01-27', TODAY)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
+    expect(weekendBefore('2026-12-23', TODAY, '', ok)).toBeUndefined(); // 上周末已经过了
+    expect(weekendBefore('2027-01-27', TODAY, '', ok)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
   });
 });
 const md = lunarMd;

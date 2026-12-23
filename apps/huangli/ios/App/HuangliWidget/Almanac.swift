@@ -4,7 +4,8 @@ import WidgetKit
 /// App 写、小组件读的数据（src/services/remind.ts widgetJson）。文字都由 App 给好，简繁已转好。
 struct Almanac: Decodable {
     struct Day: Decodable { let d, w, l, n, t, h: String; let yi, ji: [String] }
-    struct Pick: Decodable { let d, name: String }
+    /// f：从哪天起才倒数（理发、约饭这类小事只在最后两天说）；没有就一直倒数。
+    struct Pick: Decodable { let d, name: String; let f: String? }
     struct Say: Decodable { let yi, ji, hour, left, more, day, today, tomorrow, none, rest, stale: String }
     let tz: String
     let days: [Day]
@@ -39,7 +40,7 @@ struct Almanac: Decodable {
     /// 今天起最近一个定好的日子，和还有几天。
     func next(_ date: Date) -> (name: String, n: Int, d: String)? {
         let k = key(date)
-        guard let p = picks.filter({ $0.d >= k }).min(by: { $0.d < $1.d }),
+        guard let p = picks.filter({ $0.d >= k && ($0.f ?? k) <= k }).min(by: { $0.d < $1.d }),
               let to = self.date(p.d), let from = self.date(k),
               let n = calendar.dateComponents([.day], from: from, to: to).day else { return nil }
         return (p.name, n, p.d)

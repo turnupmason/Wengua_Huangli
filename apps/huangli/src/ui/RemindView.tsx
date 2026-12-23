@@ -111,15 +111,15 @@ function AppRemind({ picks, shen }: { picks: Coming[]; shen: string[] }) {
       {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<button type="button" onClick={() => void change({}, true)}>现在就问</button></p>}
       {inOrder([
       ['picked', picks.length > 0 && mine],
-      ['cut', r.cut && <Row on set={(v) => void change({ cut: v }, v)} title="过四周该理发了">
-        <p className="remind-note">{tidy('上回理发满四周那天说一声，顺便说近几天哪天合适。')}</p>
+      ['cut', r.cut && <Row on set={(v) => void change({ cut: v }, v)} title="该理发了">
+        <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。')}</p>
       </Row>],
       ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
         <p className="remind-note">{tidy('生日、忌日、纪念日，宝宝满月、百日、周岁，提前几天和当天早上各说一次。')}{TO_MINE}</p>
       </Row>],
       ['picked0', !picks.length && mine],
       ['fest', <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
-        <p className="remind-note">{tidy('小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。')}</p>
+        <p className="remind-note">{tidy('小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。正月初九拜天公，前一晚说。')}</p>
       </Row>],
       ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排">
         <p className="remind-note">{tidy('周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。')}<a href="#/zhou">先看这一周<span aria-hidden="true"> ›</span></a></p>

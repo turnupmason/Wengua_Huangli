@@ -99,14 +99,11 @@ describe('每天那条按本人说', () => {
 });
 
 describe('办完以后', () => {
-  it('16 号：搬完家一周、一个月、一周年；手术后一周、一个月、三个月；理发过四周（N03-4）', () => {
+  it('16 号：搬完家一周、一个月、一周年；手术后一周、一个月、三个月', () => {
     addPicked('banjia', '2026-12-20');
     addPicked('qiuyi', '2026-12-19', '近视手术');
-    addPicked('titou', '2026-12-18');
     const at = (r: object) => Object.fromEntries(moreNotices(r, TODAY, []).map((x) => [x.title, x.at.slice(0, 10)]));
     expect(at({ picked: true })).toMatchObject({ 搬家一周了: '2026-12-27', 搬家一个月了: '2027-01-19', 今天是搬家一周年: '2027-12-20', 近视手术后一周: '2026-12-26', 近视手术后一个月: '2027-01-18', 近视手术后三个月: '2027-03-19' });
-    expect(at({ picked: true })).not.toHaveProperty('该理发了');
-    expect(at({ cut: true })).toEqual({ 该理发了: '2027-01-15' });
     setAnswer({ name: '搬家', date: '2026-12-20' }, 'moved'); // 改期了，没搬成
     expect(at({ picked: true })).not.toHaveProperty('搬家一周了');
   });

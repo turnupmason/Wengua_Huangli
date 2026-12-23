@@ -80,7 +80,7 @@ export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>
  * zhi：寿星属相的地支，不知道就不看冲。忌日不挪，别用在忌日上。
  * bad：那天宴客是不是凶（services/homePlan.ts loadYan，和选日子同一个判定）；凶的不推，还没查到的也不推（N05-2：推的那天自己写着诸事不宜）。
  */
-export function weekendBefore(date: string, today: string, zhi = '', bad: (d: string) => boolean | undefined = () => false): { date: string; say: string } | undefined {
+export function weekendBefore(date: string, today: string, zhi = '', bad: (d: string) => boolean | undefined): { date: string; say: string } | undefined {
   const two = weekendOf(date);
   if (!two) return undefined;
   const chong = (d: string) => !!zhi && CHONG(dayGz(d)[1]) === zhi;

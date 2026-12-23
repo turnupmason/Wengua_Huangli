@@ -4,6 +4,8 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
+import { readFamily } from '../services/family';
+import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
@@ -12,6 +14,12 @@ import { tidy, tidyUser } from './tidy';
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
+const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
+/** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
+export function AskFest({ today }: { today: string }) {
+  const [may] = useState(() => hasNativeBridge() && (readFamily().some((x) => x.kind === 'ji') || comingDates('').some((x) => x.sang && x.date < today && daysTo(today, x.date) <= 7)));
+  return may ? <Suspense fallback={null}><Fest today={today} /></Suspense> : null;
+}
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
