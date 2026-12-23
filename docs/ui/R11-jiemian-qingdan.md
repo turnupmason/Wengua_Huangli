@@ -92,6 +92,17 @@
 | 从手机日历点回来 | 资料还在的不问生日；真没了才留一行「以前填过生日的，也填回来 ›」 | `ui/NextThing.tsx`（`CalBirth`） |
 | 定过的日子 | 「过了吗？」多一颗「过了」；换过日子的写「换好看一眼日历」 | `ui/NextThing.tsx` |
 | 过大礼、订婚 | 时辰和婚嫁同一套：和新人不合的列在「不推荐」 | `ui/DayDetail.tsx`、`ui/ProView.tsx` |
+| 选日子「所有事」月历 | 自己定的、家里的日子格子左上角一个小菱形，月历下面一行「你的日子：15日 …，23日 …」 | `ui/PickView.tsx`、`almanac.css`（`.alm-own`） |
+| 刚定完那块 | 「放进手机日历」改黑底主按钮，除夕打电话、下回剪发那颗改白底 | `ui/keep.css`、`ui/next.css` |
+| 首页第一句 | 「理发改天」后面跟「，周日可以」；晚上「剪了吗？」旁边多「剪完了」 | `ui/AlmanacLeaf.tsx`、`ui/PickedDays.tsx` |
+| 顺不顺写一句 | 格子上面一行小字「1月3日写的：…」 | `ui/ShunCard.tsx`、`ui/shun.css` |
+| 其它日子的撕页 | 没填生日的，按钮写「填生日，看这天对你怎样」 | `ui/AlmanacLeaf.tsx` |
+| 设置 | 多一行「打开先看：今日｜整月」，两颗并排，样式同「字形」 | `ui/App.tsx`、`index.html`（`data-boot-settings`） |
+| 今天和 TA | 满 100 天、周年那天多一颗「发一张图」；「TA 的生日」和上面一格同高同色；「不用了」改成下划线小字 | `ui/TaLine.tsx`、`ui/shun.css` |
+| 提醒页 | 「初一、十五」开了以后多一行「当天早上也说一声」 | `ui/RemindView.tsx` |
+| 我的 · 家里的日子（App） | 放过手机日历的收成一行「都放进手机日历了。再放一次」；又记了人的写「新记的 1 个放进手机日历」 | `ui/FamilyDays.tsx` |
+| 首页常看三格 | 「上吉，钟点过了」（原来「上吉好钟点过了」）；理发只有一段能用的写「上吉 15–19 点」 | `ui/TodayView.tsx` |
+| 全年一览的图 | 「上吉」「次吉」绿字；「能用」不拆两行 | `ui/YearImage.tsx`、`ui/dianji/toolShare.ts` |
 
 ## 四、改界面时要留意的
 

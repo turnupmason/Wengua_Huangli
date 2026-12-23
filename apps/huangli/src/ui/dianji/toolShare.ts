@@ -101,7 +101,9 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     ctx.restore();
     ctx.fillStyle = main;
     for (const r of rows) {
-      ctx.fillText(r, PAD + 120, y);
+      // 上吉、次吉用绿字，一眼挑得出（r33e-6）
+      let at = PAD + 120;
+      for (const s of r.split(/(上吉|次吉)/)) { ctx.fillStyle = /^[上次]吉$/.test(s) && !x.sang ? (night ? '#9cc9a5' : '#2f6b4a') : main; ctx.fillText(s, at, y); at += m(s); }
       y += 56;
     }
     y += 24;

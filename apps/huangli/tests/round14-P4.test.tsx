@@ -316,6 +316,10 @@ describe('丙 15：求子、回娘家不吓人', () => {
 });
 
 describe('丙 16：日课单带上选日子里定过的', () => {
+  it('订婚、过大礼同一个事项，各带各的（r11-B10）', () => {
+    fixDay('dinghun', '2027-01-09', '订婚'); fixDay('dinghun', '2027-03-08', '过大礼'); fixDay('jiaqu', '2027-09-20', '婚礼');
+    expect(pickedChoices('marriage', D0)).toEqual({ dinghun: '2027-01-09', nacai: '2027-03-08', jiaqu: '2027-09-20' });
+  });
   it('定了的、近两个月办过的带进来；改期的、领证不带；没改过的单子仍算空', () => {
     fixDay('zhuangxiu', '2026-12-25'); fixDay('jiaqu', '2026-12-28', '领证');
     expect(pickedChoices('zhuangxiu', D0)).toEqual({ dongtu: '2026-12-25' });

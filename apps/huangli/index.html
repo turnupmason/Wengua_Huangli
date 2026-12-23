@@ -25,6 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="问卦•黄历" />
     <script data-boot-settings>
       if (location.protocol === "capacitor:") document.documentElement.classList.add("native");
+      if (!location.hash && !location.search) try { if (localStorage.getItem('huangli.start') === 'month') history.replaceState(null, '', '#/pick?to=cal'); } catch { /* 存不了就照旧先看今日 */ }
       if (/^#\/pick(?:\?|$)/.test(location.hash)) document.documentElement.dataset.bootPick = '';
       // 首屏即确定本次访问的字体，翻月时不再替换字形。省流量或带宽很低时只使用本机中文字体。
       (function (net) {

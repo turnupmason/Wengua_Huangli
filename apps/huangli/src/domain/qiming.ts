@@ -518,7 +518,7 @@ export function buSay(que: string[], bu: string[]): string {
   if (!que.length) return '';
   const rest = que.filter((q) => !bu.includes(q));
   if (!bu.length) return `没补上出生时间里缺的${que.join('、')}`;
-  return rest.length ? `补上了出生时间里缺的${bu.join('、')}，还缺${rest.join('、')}` : `补上了出生时间里缺的${que.join('、')}`;
+  return `按笔画，补上了出生时间里缺的${rest.length ? `${bu.join('、')}，还缺${rest.join('、')}` : que.join('、')}`; // 字义上不是木，按笔画算是（r23e-5）
 }
 
 /** 字义平淡的字（凡：平凡），配得上也排在最后（第十一轮 r13-7、r40-11）。 */

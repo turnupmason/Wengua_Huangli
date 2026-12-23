@@ -5,6 +5,7 @@ import { aheadOf, eveHome } from '../domain/callHome';
 import { clockOf, inHours } from '../domain/drive';
 import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
+import { isEve } from '../domain/nearBest';
 import { shareBase } from '../domain/calendarShare';
 import { goAt, putDrive, readDrive, trips } from '../services/drive';
 import { addFamily, readFamily } from '../services/family';
@@ -25,25 +26,38 @@ const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
 /** 出过门的：下一趟哪天。头一趟的先收成一行，不是人人都常跑（r08 一年两趟）。 */
 export function TripNext({ date, today }: { date: string; today: string }) {
   const [open, setOpen] = useState(() => trips().length > 1), [said, setSaid] = useState('');
-  const r = useRemote(open ? `trip:${today}` : null, () => nextTrips(today)), last = lastTrip(date);
+  const last = lastTrip(date), r = useRemote(open ? `trip:${today}|${last.stay ?? ''}` : null, () => nextTrips(today, last.stay));
   if (readDrive().on) return null; // 常跑车的有自己的一套
   if (said) return <p role="status">{tidy(said)}</p>;
   if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span aria-hidden="true"> ›</span></button>;
   if (!r.data) return <p role="status">{tidy(r.error ? '网络断了，连上再看下一趟哪天好走。' : '正在看下一趟哪天好走…')}</p>;
   /** 照上回那个钟点走，那天行不行（N18-R） */
   const same = (h: string) => !!last.at && inHours(last.at, h);
-  const fix = (d: string, h: string, back: boolean) => {
+  const fix = (d: string, h: string, back?: string) => {
     if (!fixDay('chuxing', d)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
     if (last.at && same(h)) putDrive({ go: { ...readDrive().go, [d]: last.at } });
-    if (back) fixDay('chuxing', plus(d, last.stay!), '返程');
-    setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(plus(d, last.stay!))}回` : ''}。首页会倒数。`);
+    if (back) fixDay('chuxing', back, '返程');
+    setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(back)}回` : ''}。首页会倒数。`);
   };
   return (
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
-      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}${x.h && !same(x.h) ? `，${x.h}` : ''}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
-      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, !!last.stay)}>{tidy(`就定 ${mdOf(x.date)}${last.stay ? `，${mdOf(plus(x.date, last.stay))}回` : ''}`)}</button>)}</div>}
+      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${x.h && !same(x.h) ? `，${x.h}` : ''}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
+      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定 ${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}
+    </div>
+  );
+}
+
+/** 宝宝的事办完，问一回后面要不要提醒（r23e-1：打针、百日的提醒早就有，不去「我的」翻就不知道）。 */
+export const babyOn = () => hasNativeBridge() && !readRemind().birth && readAsk().baby !== 'x';
+export function BabyAsk() {
+  const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false);
+  if (set) return <p role="status">{tidy('好，到时说一声。')}</p>;
+  return off ? null : (
+    <div className="next-ask" role="group" aria-label="宝宝的日子">
+      <p>{tidy('往后每满一个月翻一下接种本，还有百日、周岁，要不要到时说一声？')}</p>
+      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => { if (ok) setSet(true); })}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
     </div>
   );
 }
@@ -88,7 +102,7 @@ export function Together({ name, today = nowClock().day, once }: { name: string;
   };
   return (
     <div className="next-quick">
-      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(`和${name}哪天在一起的？满 100 天、周年提前告诉你`)}<span aria-hidden="true"> ›</span></button>
+      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(`和${name}在一起了的，记一下哪天？满 100 天、周年提前告诉你`)}<span aria-hidden="true"> ›</span></button>
       {st === 'form' && <div className="home-form"><label><span>哪天在一起的</span><DateBox type="date" max={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
         <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today} onClick={save}>记下</button></div></div>}
       <button type="button" className="is-quiet" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不用了</button>

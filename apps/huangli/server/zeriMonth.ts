@@ -106,7 +106,7 @@ function notes(ev: EventId, j: AlmanacJudgedData): string {
   const suji = qingDay(j) ? undefined : sujiNames(j.cautions)[0]?.replace(/（.*?）/g, '');
   const h = publishedHoliday(j.date, 'cn');
   return [
-    suji && `这天逢${suji}，民间有忌讳，介意的另挑`,
+    suji && (ev === 'chuxing' && suji === '除夕' ? '除夕那天，赶着回家的选这天' /* 和 App 同一句（r33e-5） */ : `这天逢${suji}，民间有忌讳，介意的另挑`),
     h && !h.work && [`大陆这天放假（${h.name.replace(/，.*$/, '')}）`, workSay(WORK_FIRST.has(ev) ? undefined /* 上面已先给上班日 */ : workAlt(eventMonth(j.date.slice(0, 7), ev).days, j, ev, (d) => publishedHoliday(d, 'cn')))].filter(Boolean).join('，'),
   ].filter(Boolean).map((x) => `<p class="note">${esc(x as string)}。</p>`).join('') + qingNote(ev, j);
 }

@@ -33,12 +33,15 @@ export const LATER_DAYS = 5;
 export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next } : y)));
 /** 要等结果的（考试过不过、录取、面不面得上、体检报告……）：第二天多半还不知道，隔几天再问（30 天验收 L01-1）。「明天面试顺不顺」当天就知道，照旧第二天问。 */
 export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告|答辩|转正|晋升|升职|加薪|涨薪/i.test(q);
+/** 当天考、过些天才知道的。 */
+const EXAM_WAIT = /考(?!虑)|成绩|出分|分数|录取|录用|报告|审批|签证/;
 /** 问里说了是哪天的事（「周二转正答辩」「后天面谈」）：那天过了才问准不准（r22b-4：答辩当天早上八点就问）。 */
 const saidDay = (a: Ask): string | undefined => {
   const d = a.at ?? a.date, m = /(下?)(?:周|星期|礼拜)([一二三四五六日天])/.exec(a.q);
   if (/大后天/.test(a.q)) return plus(d, 3);
   if (/后天/.test(a.q)) return plus(d, 2);
   if (/明[天早晚]/.test(a.q)) return plus(d, 1);
+  if (/今[天早晚]|下午/.test(a.q) && !EXAM_WAIT.test(a.q)) return d; // 问的就是今天，第二天就有结果（r22-F）
   if (!m) return undefined;
   const w = '一二三四五六日'.indexOf(m[2] === '天' ? '日' : m[2]), now = (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
   return plus(d, m[1] ? 7 - now + w : (w - now + 7) % 7);

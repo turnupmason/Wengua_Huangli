@@ -47,10 +47,10 @@ const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.Remi
 export function pickedChoices(type: KeTypeId, today: string): Record<string, string> {
   if (type === 'sangshi') return {};
   const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
-  const used = new Set<string>();
+  const used = new Set<string>(), LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼同一个事项、两件事，各带各的（r11-B10）
   return Object.fromEntries(KE_TYPES[type].items.flatMap((it) => {
-    const xs = mine.filter((x) => x.event === it.ruleEvent), at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
-    return at && !used.has(at.event!) ? (used.add(at.event!), [[it.id, at.date]]) : [];
+    const xs = mine.filter((x) => x.event === it.ruleEvent && (it.id === 'nacai' ? LI.test(x.name) : it.id !== 'dinghun' || !LI.test(x.name))), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
+    return at && !used.has(key) ? (used.add(key), [[it.id, at.date]]) : [];
   }));
 }
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */

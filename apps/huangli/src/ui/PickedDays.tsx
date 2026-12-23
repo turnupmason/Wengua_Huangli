@@ -9,7 +9,7 @@ import { readFamily } from '../services/family';
 import { driveDay, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
-import { dropHold, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
+import { doneDates, dropHold, putAsk, readAsk, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
 
@@ -110,6 +110,8 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const [tap, setOpen] = useState<boolean>();
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
   const [back, setBack] = useState(false);
+  const [fin, setFin] = useState('');
+  useEffect(() => { const on = (e: Event) => { setFin((e as CustomEvent<string>).detail); setOpen(true); }; window.addEventListener('huangli:fin', on); return () => window.removeEventListener('huangli:fin', on); }, []);
   const open = tap ?? xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
@@ -124,8 +126,16 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
       {l && <p className="today-next today-picked">
         <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
-      {open && <Suspense fallback={null}><LineMore items={xs} today={today} /></Suspense>}
+      {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
+      <Owed today={today} />
       <PickChanges />
     </>
   );
+}
+/** 车提了、过户还没定：提车那天说过一回，关掉就没了（r09e-1）。两个月里一直留一行，定了、办了、点了「不用」就收。 */
+function Owed({ today }: { today: string }) {
+  const [no, setNo] = useState(false), xs = comingDates('');
+  const car = doneDates(today).find((x) => /提车|买车/.test(x.name) && daysTo(today, x.date) <= 60);
+  if (!car || no || readAsk().guohu === car.date || xs.some((x) => /过户|上牌/.test(x.name) && x.date >= car.date)) return null;
+  return <p className="today-next today-picked"><a href={`#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent('过户')}`}>{tidy('过户、上牌还没定日子，去挑')}<span aria-hidden="true"> ›</span></a> <button type="button" className="is-quiet" onClick={() => { putAsk('guohu', car.date); setNo(true); }}>不用了</button></p>;
 }

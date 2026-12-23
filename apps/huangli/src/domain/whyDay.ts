@@ -11,14 +11,15 @@ const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 /** 这天逢的月忌、杨公忌是什么；点「逢杨公忌」那块牌子也先讲这一句（N32-16、N36-L）。 */
 export const laoSay = (ji: string[], lunar: string, day: string): string[] => [
   ...(laoJi(ji) === '月忌' ? [`月忌是每月初五、十四、廿三，${day}${lunar.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内`] : []),
-  ...(ji.includes('杨公忌日') ? [`杨公忌一年十三天上下，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`] : []),
+  ...(ji.includes('杨公忌日') ? [`杨公忌一年十三天，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`] : []),
 ];
 export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; off?: boolean; /** 首句原话：宜哪几件，先答这几件（N36-J） */ lead?: string } = {}): string {
   const out: string[] = [];
   const named = (/(?:^|[^不忌多])宜([^，。；]+)/.exec(o.lead ?? '')?.[1] ?? '').split('、').filter((l) => /吉/.test(tiers?.[ID.get(l)!] ?? ''));
   if (named.length) out.push(`说宜${named.join('、')}，是几部书合起来看，${named.length > 1 ? '这几件' : '这件'}${day}是吉的`);
   if (o.me) out.push(`${day}是${f.ganzhi[1]}日，正好冲属${f.chong}的，${o.me}属${f.chong}，所以大事另挑`);
-  out.push(...laoSay(f.ji, f.lunarLabel, day));
+  // 后面另说理发逢什么的，这里不先说「理发不在内」（r33e-4）
+  out.push(...laoSay(f.ji, f.lunarLabel, day).map((x) => (o.off ? x.replace('理发、看病不在内', '看病不在内') : x)));
   if (f.jianchu === '破' && !o.me) out.push(`${day}是破日，和这个月相冲，书上说搬家、结婚、开业、签约这些大事避开`);
   if (f.ji.includes('诸事不宜')) out.push(`《协纪辨方书》把${day}排在最末一等，说的是要挑日子的大事`);
   const mark = f.ji.find((x) => !LEAF_EVENT.has(x) && !/诸事不宜|月忌|杨公忌|月破/.test(x));
@@ -35,7 +36,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   if (flat.length) out.push(`${flat.join('、')}是「平」：定了的照办，还没定的挑个更好的日子`);
   if (o.off) {
     const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
-    out.push(!/凶/.test(tiers?.titou ?? '') ? `理发是${day}白天没有合适的时辰` : n ? `理发逢「${n}」，老书说不宜` : `理发是${book ?? '老书'}说${day}不宜`);
+    out.push(!/凶/.test(tiers?.titou ?? '') ? `理发是${day}白天没有合适的时辰` : n ? `理发另有一条：逢「${n}」，老书说不宜，不急的改天` : `理发是${book ?? '老书'}说${day}不宜`);
   }
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
   if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${day}宜「${tip.q}」`);

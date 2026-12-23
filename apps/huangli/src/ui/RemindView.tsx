@@ -103,7 +103,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
   // 给看一眼真会收到的那条，不另写示例
-  useEffect(() => { void planned({ daily: r.daily ?? '08:00', ...(r.wd ? { wd: r.wd } : {}) }, days).then((xs) => setNext(xs[0] ? `${xs[0].title}。${xs[0].body}` : '')); }, [days, r.daily, r.wd]);
+  useEffect(() => { void planned({ daily: r.daily ?? '08:00', ...(r.wd ? { wd: r.wd } : {}) }, days).then((xs) => setNext(xs[0] ? `${xs[0].title}。${xs[0].body}` : '')); }, [days, r.daily, r.wd, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]);
   const change = async (p: Partial<RemindSet>, on: boolean) => {
     if (p.picked === false) setAsked('picked', 'off');
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
@@ -141,6 +141,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       </Row>],
       ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
+        {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
       </Row>],
       ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙">
         <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。')}</p>

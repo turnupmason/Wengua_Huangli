@@ -31,6 +31,6 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
 /** 今日页首句整句：t 是当天那句话，后面接大事那半句。fest：节俗一句页面上已经另起一行了，这里不重说。day：「今天」「明天」「这天」；h：看的是今天，此刻几点。 */
 export function leadLine(t: Pick<Talk, 'say'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number } = {}): string {
   // 晚上八点以后不再叫他「别忘了去」（N16-8）「证件带好」（L01-U）
-  const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day).replace(/，别忘了去/, (x) => ((o.h ?? 0) < (t.say.includes('理发') ? 18 : 20) /* 理发多半下班前就剪了（r02-P、N16-8） */ ? x : t.say.includes('理发') ? '，剪了吗？' : '，办了吗？')).replace(/，(证件带好，沉住气|要带的再看一眼，慢慢来)/, (x) => ((o.h ?? 0) < (/考|面试/.test(t.say) ? 18 : 20) /* 上面已经在问「考过了」（r06-N6） */ ? x : '，辛苦了')).replace('？。', '？');
+  const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day).replace(/，别忘了去/, (x) => ((o.h ?? 0) < (/理发|染发|烫发|做头发/.test(t.say) ? 18 : 20) /* 理发多半下班前就剪了（r02-P、N16-8） */ ? x : t.say.includes('理发') ? '，剪了吗？' : /染发|烫发|做头发/.test(t.say) ? '，做了吗？' : '，办了吗？')).replace(/，(证件带好，沉住气|要带的再看一眼，慢慢来)/, (x) => ((o.h ?? 0) < (/考|面试/.test(t.say) ? 18 : 20) /* 上面已经在问「考过了」（r06-N6） */ ? x : '，辛苦了')).replace('？。', '？');
   return `${say}${bigLine(f, yi, tiers, say, o)}`;
 }

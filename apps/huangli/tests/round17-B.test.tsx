@@ -35,12 +35,12 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
   it('这个月一天好的都没有：头一行先答这个月哪天比别的好些，照实写凶、给钟点；除夕不排第一', async () => {
     const p = await at('2027-01-05T09:07', '#/pick?e=chuxing', { jia: N18, ls: ROAD });
     const t = p.lines.join(' / ');
-    expect(t).toMatch(/1月9日（周六）[^月]*凶[^月]*这个月非走不可的，这天比别的好些/);
-    expect(t.indexOf('1月9日（周六）')).toBeLessThan(t.search(/2月14日（周日） 上吉/));
+    expect(t).toMatch(/1月23日（周六）[^月]*平[^月]*这个月能走的，不好不坏，照方便的钟点走/); // 有「平」、只是白天没有好钟点的，不推凶日（D-0045 第十节）
+    expect(t.indexOf('1月23日（周六）')).toBeLessThan(t.search(/2月14日（周日） 上吉/));
     expect(t).toMatch(/赶着回家的，2月5日除夕也是上吉/); // r09-A1：不当头一个，可也要说
     expect(t).not.toMatch(/逢除夕，不讲究/);
     const home = await at('2027-01-05T09:12', '#/today', { jia: N18, ls: ROAD, tag: '接着看' }); // 首页那格、「接着看」和这张卡同一天，不推除夕
-    expect(home.txt).toMatch(/接着看出远门：2月5日（周五）除夕，年后 2月14日/);
+    expect(home.txt.match(/接着看出远门：[^\n]*/)?.[0]).toMatch(/^接着看出远门：最近 ?1月23日（周六），更好的 ?2月5日（周五）除夕/); // 和卡上头一行同一天
     expect(home.txt).not.toMatch(/出远门 ?\n?2月5日/);
   }, 240_000);
   it('从首页点进出远门，凶的那天停在最上面，填没填生日一样', async () => {
@@ -85,8 +85,8 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
   it('理发的好钟点过了：首页不叫人今天去，那格写明过了；理发页第一句先说今天', async () => {
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };
     const am = await at('2027-01-11T08:10', '#/today', { jia: N36, ls: often }), pm = await at('2027-01-11T10:30', '#/today', { jia: N36, ls: often });
-    expect(am.txt).not.toContain('好钟点过了');
-    expect(pm.txt).toMatch(/理发 ?\n?上吉 ?\n?好钟点过了/);
+    expect(am.txt).not.toContain('钟点过了');
+    expect(pm.txt).toMatch(/理发 ?\n?上吉， ?\n?钟点过了/);
     expect(pm.lines.find((x) => /^今天.*宜/.test(x)) ?? '').not.toContain('理发');
     const p = await at('2027-01-11T10:30', '#/pick?e=titou', { jia: N36 }), t = p.lines.join(' / ');
     expect(t).toContain('今天理发：上吉，但好钟点（7–9 点）过了');

@@ -20,9 +20,9 @@ it('考试这类会定两天的，不替他换掉头一天', async () => {
 it('填了生日，「今天日子怎样」照样写理由（N36-4）', async () => {
   vi.setSystemTime(new Date('2026-12-29T09:15:00+08:00'));
   const t = await face('#/today', { tag: '填生日的理由', ls: { 'huangli.jia.v2': { cur: 0, sets: [{ single: true, birth: '1997-04-12', name: '我' }] } }, act: async (c) => { await tap(/^(今天日子怎样|为什么)/)(c); } });
-  expect(t).toMatch(/杨公忌一年十三天上下，今天是其中一天/);
+  expect(t).toMatch(/杨公忌一年十三天，今天是其中一天/);
 });
 it('翻到后面的月份，不把那以后的日子叫「最近的好日子」（N35-4）', async () => {
   const t = await face('#/pick?e=kaiye&m=2027-02', { ls: { 'huangli.jia.v2': { cur: 0, sets: [{ single: true, birth: '1983-04-12', name: '我' }] } } });
-  expect(t).toMatch(/2月以后最近的好日子/);
+  expect(t).toMatch(/2月起最近的好日子/);
 });

@@ -4,18 +4,20 @@
  */
 import { EVENT_LIST, showLabel, type AlmanacLeafData } from './almanacShared';
 import { bodyOf, commonJi, commonYi, isJiDay, titleIn, type DigestDay } from './digest';
-import { bigOk, festLead, folkLead } from './plain';
+import { bigOk, festLead, folkLead, smallMissing } from './plain';
 import { todayShare } from './todayShare';
 
 const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 export function leafDay(leaf: AlmanacLeafData): DigestDay {
   const t = todayShare(leaf, [], undefined, false, undefined, { clock: { day: '', h: 0 } });
   const yi = commonYi(t.yi), lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel);
+  const no = [...smallMissing(leaf.ji, leaf.tiers).map(showLabel), ...t.ji].slice(0, 2);
   // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
   const x = {
     d: leaf.date, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : leaf.wu?.n ? { u: leaf.wu.n } : {}),
     ...(/吉/.test(leaf.tiers?.titou ?? '') && !yi.some((v) => /^理发/.test(v)) ? { k: true as const } : {}), yi, ji: t.jiNote ? (bigOk(leaf.tiers).length ? [] /* 还有能办的大事，首句后面另说是哪几件 */ : ['大事']) : commonJi(t.ji.map(showLabel)).filter((l) => /凶/.test(leaf.tiers?.[ID.get(l)!] ?? '凶')).slice(0, 2) /* 点名的得真是凶（A1） */, c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu,
     ...(t.jiNote && bigOk(leaf.tiers).length ? { md: true as const } : {}),
+    ...(no.length ? { no } : {}),
     ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,
   };
   return { ...x, t: (!yi.length && t.yi.length && leaf.festival) || titleIn(x), s: bodyOf(x) };

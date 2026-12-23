@@ -44,7 +44,7 @@ export function familyAll(today: string, j: Jia = jiaNow()): HomeEntry[] {
     if (!l && !(/^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today)) return [];
     const bd = typeof who === 'number' ? j.kids?.[who]?.bd : who && j[who];
     const solar = !l && (bd ? bd === '公历' : !elderly(name));
-    return [{ id: `jia${i}`, kind: 'birth', name, ...(l ? { m: Number(l[1]), d: Number(l[2]) } : { ...(solar ? { m: Number(b.slice(5, 7)), d: Number(b.slice(8)), solar } : lunarMd(b)), from: b }), mine: true, ...(who !== undefined && who !== 'bd' ? { near: true as const } : {}), ...(l ? {} : { who }) }];
+    return [{ id: `jia${i}`, kind: 'birth', name, ...(l ? { m: Number(l[1]), d: Number(l[2]) } : { ...(solar ? { m: Number(b.slice(5, 7)), d: Number(b.slice(8)), solar } : lunarMd(b)), from: b }), mine: true, ...(who !== undefined ? { near: true as const } : {}), ...(l ? {} : { who }) }];
   });
   const all = [...own, ...jia.filter((x) => !own.some((y) => y.kind === 'birth' && y.name === x.name))];
   const ta = closeTa();
@@ -76,6 +76,11 @@ export function homeDays(list: FamilyDay[], today: string): HomeDay[] {
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };
 /** 公历生日和周岁是同一天，只说周岁。 */
 export const isZhousui = (kids: HomeDay[], x: { date: string; title: string }) => kids.some((k) => k.date === x.date && k.title.slice(0, -2) === x.title.replace(/的(农历)?生日$/, ''));
+/** 月历上标出来的：定好的、家里的（r36e-1）。 */
+export const ownDates = (today: string): { date: string; name: string; hash: string }[] => [
+  ...openDates(today).map((x) => ({ date: x.date, name: x.name, hash: x.hash })),
+  ...homeAll(today).map((x) => ({ date: x.date, name: x.title, hash: `#/wode?d=${x.date}` })),
+].sort((a, b) => (a.date < b.date ? -1 : 1));
 /** 家里往后的每个日子：上面那些，加宝宝的满月、百日、周岁（30 天验收 L05-3：满月那天早上说「宜出行」）。hours：那天的好钟点。 */
 export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, string | undefined> = {}): HomeDay[] {
   const kids = kidDays(j, today).map((k): HomeDay => ({ title: k.name, date: k.date, tell: plus(k.date, -3), kid: KID[k.name.slice(-2)] }));
@@ -198,7 +203,8 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   if (!x.event && x.name === '年后开工') return dayHours([x.date]).then((h) => seasonHour({ hour: '开门' } as Season, h[x.date]));
   if (!x.event || NO_HOUR.has(x.event) || x.name === '领证') return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
-  return go ? tripHour(x.date, go) : bestHour(x.event, x.name, x.date);
+  // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
+  return go ? tripHour(x.date, go) : (await bestHour(x.event, x.name, x.date)).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑');
 }
 export async function bestHour(event: EventId, name: string, date: string): Promise<string> {
   const x = { event, name, date };
@@ -245,7 +251,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const small = isSmall(x);
   const feast = feastOf(x);
   const b = bad.get(`${x.event}|${x.date}`);
-  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', () => hourLine(x)) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', () => hourLine(x)) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }))];
 };
 

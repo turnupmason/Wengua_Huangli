@@ -151,7 +151,8 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
   if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
-  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? '；天没亮、赶不上的，照车票走就行' : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
+  const eve = ev === 'chuxing' && best && '寅卯'.includes(best.zhi) ? ((u) => [...bs, ...u.calm, ...u.out].find((h) => '酉戌'.includes(h.zhi) && /吉/.test(h.verdict)))(usableWhenNone(left, ban, win)) : undefined;
+  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
   const u = usableWhenNone(left, ban, win);
@@ -200,4 +201,5 @@ export function whichDay<T extends AlmanacJudgedData>(days: T[], picked: T | nul
 }
 /** 接亲只有下午的钟点：上午接亲的照当地来（N04-7、N04-13）。定好的那张卡、前一晚和当天的提醒同一句，不带句号；不该说给空。 */
 export const amLocal = (event: string | undefined, name: string, hour = ''): string =>
-  event === 'jiaqu' && name !== '领证' && Number(/(\d+)(?::\d\d)?–/.exec(hour)?.[1]) >= 11 ? '上午接亲的，照当地习惯定时间' : '';
+  event === 'jiaqu' && name !== '领证' && Number(/(\d+)(?::\d\d)?–/.exec(hour)?.[1]) >= 11 ? '上午接亲的，照当地习惯定时间'
+    : /过大礼|下聘|聘礼|彩礼|纳采/.test(name) && Number(/(\d+)(?::\d\d)?–/.exec(hour)?.[1]) >= 17 ? '白天送礼的，照当地习惯定时间' /* r11e-3 */ : '';

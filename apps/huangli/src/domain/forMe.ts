@@ -127,7 +127,7 @@ const SHUN: Record<Kind, string[]> = {
 const HUAN: Record<Kind, string[]> = {
   ren: ['不急着答应别人', '话到嘴边，先想想', '人多的局，能推就推', '先听着，不争对错', '群里的话，慢点接', '不熟的，客气点就好', '今天多听少说', '想吵的，先放一放', '答应之前，先看日程', '不想去的，直说就好', '别人的事，少出主意', '气头上的话，先不发', '误会的事，先别急着辩', '借钱的话，先不接', '一个人待着也挺好'],
   shi: ['新的先不开头', '不急的往后排', '拿主意的事，再想想', '先把手头的做完', '要签的，多看一遍', '一次只做一件', '赶不完的，先做一半', '先列单子，不急着做', '做好的，再检查一遍', '别一下答应太多', '拿不准的，先问问', '急的先做，别的放放', '照老办法来就好', '小事照做，不加新的', '发出去之前，再看看'],
-  qian: ['大额的先不付', '先放着，不急着付', '只买今天要用的', '先看家里有没有', '优惠券不急着用掉', '贵的，多看两家', '分期的，先算清楚', '下单之前，数到十', '收藏就好，不急着买', '零花照旧，大的先放', '想换新的，再用用', '冲动的，先关掉页面', '付定金的，先问清退法', '囤货的，先看还剩多少', '请客的，量力就好'],
+  qian: ['大额的先不付', '先放着，不急着付', '看中的先记着，不急', '先看家里有没有', '优惠券不急着用掉', '贵的，多看两家', '分期的，先算清楚', '下单之前，数到十', '收藏就好，不急着买', '零花照旧，大的先放', '想换新的，再用用', '冲动的，先关掉页面', '付定金的，先问清退法', '囤货的，先看还剩多少', '请客的，量力就好'],
   men: ['近处走走，不赶路', '早点出发，慢慢走', '能顺路的一起办', '不急的，不用专门跑', '楼下走走也好', '路上慢点，看着车', '出门前，查一下路况', '人多的地方先不去', '快递、外卖送上门', '出门带把伞，稳当点', '约的时间，留点余地', '办完就回，不多绕', '坐地铁，比开车省心', '约近一点的地方', '能线上办的，先线上'],
 };
 /** 书里说不宜，黄历说吉。 */
@@ -150,7 +150,7 @@ const at = <T,>(xs: T[], i: number) => xs[((i % xs.length) + xs.length) % xs.len
 function choose(z: Say, k: Kind, i: number, no: number, t: Tiers, plain: string, not: string[] = []): string {
   const can = (x: S) => typeof x === 'string' || (x[1] === '大' ? BIG.some(([e]) => good(t, e)) && !BIG.some(([e]) => bad(t, e)) : !bad(t, x[1]));
   const more = z.w > 0 ? SHUN[k] : z.w < 0 ? HUAN[k] : undefined;
-  const x = more && i < 0 ? undefined : at<S | undefined>(more ? Array.from({ length: Math.max(3, z.s.length) }, (_, n) => z.s[n]) : z.s, i);
+  const x = more && i < 0 ? undefined : at<S | undefined>(more ? Array.from({ length: Math.max(4, z.s.length) }, (_, n) => z.s[n]) : z.s, i);
   const s = x && can(x) ? (typeof x === 'string' ? x : x[0]) : '';
   return s && !not.includes(shortSay(s)) ? s : more ? at(more, no) : plain;
 }
@@ -166,7 +166,7 @@ export interface ForMe { date: string; birth: string; xiu: string; pos: string; 
 const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
-export interface Now { /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
+export interface Now { /** 每天那句带上好不好走的：黄历不忌出行，出门那格不说缓 */ go?: true; /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
   /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true; /** 第二天才考（r06-32-3、N29d-4） */ eve?: true }; /** 忌日前后七天 */ mourn?: boolean;
   /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
@@ -250,7 +250,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);
-  const moon = lunarOf(date), turn = moon.d > 27 ? -1 : Math.floor(d.pos.k / 9) + moon.m /* 隔 27、28 天又落在同一位，跟着月份换一句；月底和月初是同一宿，用补的 */, wk = Math.floor((no + 4) / 7);
+  const moon = lunarOf(date), turn = moon.d > 27 ? -1 : Math.floor(no / 9) /* 同一位九天来一回，来一回换一句（r04-32-5）；月底和月初是同一宿，用补的 */, wk = Math.floor((no + 4) / 7);
   const ye = d.pos.name === '业'; // 两卷对「所有的事」说法相反：别的事也不说顺、不说缓
   const items = KINDS.map((k): Item => {
     const i = no + (h.not ? 7 : 0), plain = at(PLAIN[k], i);
@@ -282,6 +282,11 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
       w = 0;
       say = plain;
       why += '；黄历这天诸事不宜，只说照常';
+    }
+    if (h.go && k === 'men' && w < 0 && !bad(t, 'chuxing')) {
+      w = 0;
+      say = plain;
+      why += '；黄历这天不忌出远门，照常走';
     }
     // 冲本人的日子只有一个说法（N03-13、L02-H）：首句说「冲你，大事另挑」，四格就不写顺，往后几天、规律页也跟着
     if (w > 0 && chong) {

@@ -88,3 +88,38 @@ describe('收一批小毛病', () => {
     expect((await see('#/today?d=2027-01-14&n=考试出成绩&from=cal', { tag: 'r24-memo', act })).face.join('\n')).toMatch(/以前填过生日的，也填回来/);
   }, 60000);
 });
+
+describe('第六批重走报的（r09 r11）', () => {
+  const jia = { engaged: true, birth: '1996-05-05', nvBirth: '1998-05-05' } as never;
+  it('订婚当天早上只说几点，不说「都和新人相破」（r11e-1）；定以前先说（r11e-2）', async () => {
+    const { hourSay } = await import('../src/services/homePlan'), { hourUse } = await import('../src/domain/decisive'), { teaserOf } = await import('../server/almanac');
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们俩', ...(jia as object) }] }));
+    const couple = { bride: '寅', groom: '子' };
+    // 这一年里找出「白天的吉时都和新人不合」的订婚日
+    const hit: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      const date = new Date(Date.parse('2027-01-01T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+      const b = answerMember({ kind: 'basis', date, event: 'dinghun', couple } as never).body as { hours: never[]; judged?: { cautions: string[] } };
+      if (/都和新人/.test(hourUse('dinghun', b.judged, b.hours, couple).say)) hit.push(date);
+    }
+    expect(hit.length).toBeGreaterThan(0);
+    for (const date of hit.slice(0, 3)) expect(await hourSay({ event: 'dinghun', name: '订婚', date })).toMatch(/^(钟点挑.时)?/);
+    for (const date of hit.slice(0, 3)) expect(await hourSay({ event: 'dinghun', name: '订婚', date })).not.toMatch(/都和新人|退一步/);
+    const best = hit.map((d) => teaserOf(d.slice(0, 7), 'dinghun', couple, d).best).find((x, i) => x?.date === hit[i]);
+    if (best) expect((best as { nh?: true }).nh).toBe(true);
+  }, 60000);
+  it('车提了、过户没定：首页一直留一行，点「不用了」就收（r09e-1）', async () => {
+    vi.setSystemTime(new Date('2027-01-06T09:00:00+08:00'));
+    const ls = { 'huangli.picked.v1': JSON.stringify({ qiyue: ['2027-01-01'] }), 'huangli.picked.info.v1': JSON.stringify({ 'qiyue|2027-01-01': { n: '提车' } }), 'huangli.after.v1': JSON.stringify({ '2027-01-01|提车': 'ok' }) };
+    const t = (await see('#/today', { ls, tag: 'r24-owed' })).face.join('\n');
+    expect(t).toMatch(/过户、上牌还没定日子/);
+    const act = async (c: HTMLElement) => { for (let i = 0; i < 40; i++) { const p = [...c.querySelectorAll('.today-next')].find((x) => /过户/.test(x.textContent ?? '')); if (p) { p.querySelector('button')!.click(); break; } await new Promise((r) => setTimeout(r, 100)); } await new Promise((r) => setTimeout(r, 200)); };
+    expect((await see('#/today', { ls, tag: 'r24-owed2', act })).face.join('\n')).not.toMatch(/过户、上牌还没定日子/);
+  }, 90000);
+  it('晚上才有好钟点的过大礼，说一句照当地的来（r11e-3）；提车、订婚有单子', async () => {
+    const { amLocal } = await import('../src/domain/decisive'), { prepOf } = await import('../src/domain/nextThing');
+    expect(amLocal('dinghun', '过大礼', '钟点挑戌时（19–21 点，晚上）')).toMatch(/照当地习惯/);
+    expect(amLocal('dinghun', '过大礼', '钟点挑巳时（9–11 点，上午）')).toBe('');
+    expect(prepOf('提车', 'qiyue')?.week.join()).toMatch(/过户/); expect(prepOf('订婚', 'dinghun')?.eve.length).toBeGreaterThan(0);
+  });
+});

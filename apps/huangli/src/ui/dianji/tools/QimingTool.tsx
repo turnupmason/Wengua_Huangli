@@ -176,6 +176,7 @@ export default function QimingTool() {
   const trial = useContext(TrialCtx);
   const [fav, setFav] = useState<QmFav[]>(loadFav);
   const [favIn, setFavIn] = useState(() => /[?&]fav=1/.test(location.hash)); // 点「收藏的名字」来的，不滚到上次那个结果（r23-C）
+  const favY = useRef(0);
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
@@ -186,7 +187,7 @@ export default function QimingTool() {
     if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 「我的」点「收藏的名字」进来：停在那张单子上，不从空表单找起（r23-C）
-  useEffect(() => { if (data && data !== 'net' && /[?&]fav=1/.test(location.hash)) requestAnimationFrame(() => { const el = document.getElementById('qm-fav'); el?.scrollIntoView?.({ block: 'start' }); el?.focus?.({ preventScroll: true }); }); }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (data && data !== 'net' && /[?&]fav=1/.test(location.hash)) [0, 300, 900].forEach((ms) => setTimeout(() => requestAnimationFrame(() => { if (!/[?&]fav=1/.test(location.hash) || (ms && Math.abs(scrollY - favY.current) > 2)) return; const el = document.getElementById('qm-fav'); el?.scrollIntoView?.({ block: 'start' }); el?.focus?.({ preventScroll: true }); favY.current = scrollY; }), ms)) /* 上回的结果晚一步出来会把它顶下去，自己没滑动过的再对一次（r23e-3） */; }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
   // 别的设备合进来的、另一个标签页改的：重读，不然下一次收藏会拿旧单子盖掉（D-0041）
   useEffect(() => { const on = () => setFav(loadFav()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []);
   const saveFav = (l: QmFav[]) => {

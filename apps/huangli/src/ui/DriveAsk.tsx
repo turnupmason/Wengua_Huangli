@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { clockOf, ringAt } from '../domain/drive';
 import { eveningAt } from '../domain/remind';
-import { askDrive, goAt, putDrive, trips, useDrive } from '../services/drive';
+import { askDrive, goAt, putDrive, useDrive } from '../services/drive';
 import { putAsk, readAsk } from '../services/homeLine';
 import { tripHour } from '../services/homePlan';
 import { useJia } from '../services/jia';
@@ -44,8 +44,8 @@ export function DriveAsk({ date }: { date?: string }) {
         <label><span>平常几点出家门（选填）</span><input type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
         <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '这几天早上先说今天出远门行不行，再说避开几点。')}</small> <button type="button" className="is-quiet" onClick={() => put({ on: false, wd: '' })}>不跑车了</button></p>
       </div>}
-      {/* 又定了一趟、每天那句开着的，问一回要不要顺带说好不好走（N18-T）；答过不再问 */}
-      {date && date >= nowClock().day && !x.on && x.far === undefined && hasNativeBridge() && !!r.daily && trips().length > 1 && !(ask && x.on === undefined) && readAsk().far !== 'x' && !no && <div className="next-ask" role="group" aria-label="每天带上好不好走">
+      {/* 定了出远门、每天那句开着的，问一回要不要顺带说好不好走（N18-T：头一趟定好就问）；答过不再问 */}
+      {date && date >= nowClock().day && !x.on && x.far === undefined && hasNativeBridge() && !!r.daily && !(ask && x.on === undefined) && readAsk().far !== 'x' && !no && <div className="next-ask" role="group" aria-label="每天带上好不好走">
         <p>{tidy('每天那句话里，顺带说这天出远门好不好走，要不要？')}</p>
         <div className="home-acts"><button type="button" onClick={() => put({ far: true })}>要</button><button type="button" className="is-quiet" onClick={() => { putAsk('far', 'x'); setNo(true); }}>不用</button></div>
       </div>}

@@ -430,7 +430,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
 
 /** 检索页地址：q 词，o 从第几处起，f 门类，b 书。 */
 /** 梦见认识的人：先说「想梦」那一段（N31-10）。 */
-const MISS = /梦[见到](前|去世|过世|已故|故去|死去|爸|妈|父|母|爷|奶|外公|外婆|姥|同事|同学|朋友|闺蜜|老板|领导|暗恋|喜欢的人|旧情人|初恋|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻子)/;
+const MISS = /^前(任|男友|女友|夫|妻)$|梦[见到](前|去世|过世|已故|故去|死去|爸|妈|父|母|爷|奶|外公|外婆|姥|同事|同学|朋友|闺蜜|老板|领导|暗恋|喜欢的人|旧情人|初恋|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻子)/;
 const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
   const s = new URLSearchParams({ q: p.q });
   if (p.f) s.set('f', p.f);
@@ -555,6 +555,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
+          {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {

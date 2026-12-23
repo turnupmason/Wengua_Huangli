@@ -45,6 +45,7 @@ async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boo
   if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 500));
   await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum')!.textContent).not.toMatch(/理发改天(?!，)/), { timeout: 3000 }).catch(() => {}); // 「周日可以」晚一步到
   return r;
 }
 async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {}) {
@@ -63,7 +64,7 @@ const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.containe
 // 第十轮 p01-7：先说能照做的「大事别专门挑…上班、平常出门照常（逢月忌）」，小事那半句在分号后
 /** 第十一轮：没大事的日子分享开头先说「今天适合……。」（和首屏同一句），后面仍是页面总评那一句；比后面这句。 */
 /** 这句话说没说「大事另挑」。 */
-const noBig = (t: string) => /大事[^；。]*(另挑|别专门挑|不宜)|没有特别宜|宜的事少/.test(t);
+const noBig = (t: string) => /大事[^；。]*(另挑|换一天|别专门挑|不宜)|要紧的事往后放|没有特别宜|宜的事少/.test(t);
 /** 分享：点「复制文字」，拿复制出去的文字。 */
 async function shareOf(r: { container: HTMLElement }) {
   let got = '';
@@ -122,7 +123,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const sum = T(r, '.leaf-sum') + fullSum(r); // D-0042（L01-5）：点「为什么」说原因，不再是整句总评
       const ji = T(r, '.leaf-ji-note');
       expect(sum + ji).not.toContain('洗澡'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
-      if (/理发改天/.test(sum)) expect(sum).toMatch(/理发(逢|是)[^。]*(不宜|没有)/); // 说了理发改天的，「为什么」里说得出是哪条
+      if (/理发改天/.test(sum)) expect(sum).toMatch(/理发(另有一条：)?(逢|是)[^。]*(不宜|没有)/); // 说了理发改天的，「为什么」里说得出是哪条
       expect(sum + ji).not.toMatch(/古书说宜/);
       fireEvent.click(r.container.querySelector('.today-often-edit')!);
       expect(T(r, '.today-often-pick')).not.toMatch(/古书说宜/);

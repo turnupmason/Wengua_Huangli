@@ -212,6 +212,7 @@ const THEME = 'wengua.web.theme';
 const readTheme = () => { try { return localStorage.getItem(THEME) ?? ''; } catch { return ''; } };
 function Display() {
   const [theme, setTheme] = useState(readTheme);
+  const [start, setStart] = useState(() => load('huangli.start', '')); // 图标点开先看哪一页（r36e；index.html data-boot-settings 照着走）
   const pickTheme = (t: string) => {
     try { if (t) localStorage.setItem(THEME, t); else localStorage.removeItem(THEME); } catch { /* 存不了就跟随系统 */ }
     setTheme(readTheme());
@@ -292,6 +293,10 @@ function Display() {
               ))}
             </span>
           </>}
+          <p>打开先看</p>
+          <span role="group" aria-label="打开先看" className="app-seg-row">
+            {([['', '今日'], ['month', '整月']] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={start === k} onClick={() => { save('huangli.start', k); setStart(k); }}>{t}</button>)}
+          </span>
           <ZoneSelect />
           <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
           <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>

@@ -184,6 +184,10 @@ details[open] > summary .alm-fold-tip { display: none; }
 .alm-list small .is-ygj { color: var(--xiong); font-weight: 600; }
 .alm-cell small.is-jq { color: var(--jin); font-weight: 600; }
 .alm-cell small.is-month { color: var(--mo-2); font-weight: 600; }
+.alm-own { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--mo); transform: rotate(45deg); }
+.alm-cell .alm-own { position: absolute; top: 6px; left: 6px; width: 7px; height: 7px; }
+.alm-own-list { margin: 8px 0 0; padding: 0 4px; font: var(--fs-md)/2 var(--sn); color: var(--mo); text-align: left; }
+.alm-own-list .alm-own { margin-right: 8px; vertical-align: 0.05em; }
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }
 .alm-cell.is-weekend b { color: var(--zhu); }
 .alm-cell.is-out { opacity: 0.55; }

@@ -61,7 +61,7 @@ export function doneWord(name: string, event?: string): string {
 const OWN_ONE = /^(过大礼|下聘|送聘礼|彩礼|纳采)$|^(过户|上牌)/;
 export const isOwnOne = (word: string) => OWN_ONE.test(word);
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
-export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : '办完了');
+export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */

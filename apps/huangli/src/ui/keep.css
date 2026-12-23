@@ -20,6 +20,7 @@
 .keep-more[open] summary::after { content: '▴'; }
 .keep-more p { font-size: var(--fs-sm); color: var(--mo-2); }
 .keep-more p + p { margin-top: 6px; }
+.keep-line > span { text-decoration: inherit; text-underline-offset: 4px; }
 .keep-line { display: flex; align-items: center; min-height: 44px; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-underline-offset: 4px; }
 /* 只说一次的那句：贴在底栏上面，不盖页面、不挡点按 */
 .keep-tip { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 14px; max-width: 520px; margin: 0 auto; padding: 12px 14px 6px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
@@ -31,4 +32,5 @@
 .app .keep-note p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .keep-note > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .app .keep-note :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .keep-note .add-cal > button { padding: 0 16px; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); text-decoration: none; }
 .app .keep-note > div > button { color: var(--mo-2); font-weight: 400; }

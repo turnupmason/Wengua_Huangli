@@ -912,8 +912,8 @@ type DayMore = DayTier & { late?: string; hour?: string; nh?: true; chong?: stri
 /** 点了名的那天挑几点（「9–11 点」），和选中那天、前一晚提醒同一处算（D-0042：免费预告也写钟点）；开席、看病、考试不挑。 */
 const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, couple?: Couple, tz?: Tz): { hour?: string; nh?: true } => {
   if (NO_HOUR.has(event) || ZANG_EV.has(event)) return {};
-  const t = hourUse(event, { cautions }, shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tz?.(date) ?? 0, event).hours, couple).t;
-  return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : event === 'jiaqu' && couple ? { nh: true } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};
+  const { t, say } = hourUse(event, { cautions }, shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tz?.(date) ?? 0, event).hours, couple);
+  return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : (event === 'jiaqu' || /都和新人/.test(say) /* 订婚、过大礼也先说（r11e-2） */) && couple ? { nh: true } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};
 };
 /** 往后 12 个月有几天、最近的在哪个月。和 eventYear 同一批日子，只算等级与有没有能用的时辰，不拼判语（第十一轮 p35-11：线上要 3–4 秒，时间都在拼用不到的判语）。 */
 const YEAR_MEMO = new Map<string, (DayTier & { sj?: true; jump?: true; qm?: true })[]>();
@@ -984,9 +984,10 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const ok = ahead.filter((d) => isGood(d) && !noHourDay(d));
   const day = (d: AlmanacJudgedData): DayTier => ({ date: d.date, tier: tierOf(d) });
   const late = (d: (typeof ok)[number]) => ((x) => (x ? { late: x } : hourAt(event, d.date, d.cautions, zhu, couple, tz)))(lateSay(d, event));
-  const least = !ok.length && event !== 'jiaqu' ? leastDay(ahead) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
+  const plainDay = event === 'chuxing' && !ok.length ? ahead.filter((d) => isGood(d) && d.date !== today).sort(compareZonghe)[0] : undefined; // 出远门的先给「平」、只是白天没有好钟点的那天，不推凶日（N18-X、37c-6）；就是今天的另有一句「定了今天走的照常走」（r22c-1）
+  const least = plainDay ?? (!ok.length && event !== 'jiaqu' ? leastDay(ahead) : undefined); // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
-  return { ...r, ...(r.top ? {} : { none: noneWhy(ahead.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, ok.length ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
+  return { ...r, ...(r.top ? {} : { none: noneWhy(ahead.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, ok.length ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' && !plainDay ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
 }
 
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */
@@ -1015,7 +1016,9 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const tb = (d: AlmanacJudgedData) => 2 - tr(d);
   // D-0037 Q1、Q2 B：喜事俗忌（zonghe.jump）、这天胎神正在床灶的跨档排后；胎神月不当最好、不拿「平」顶（第七轮 C12，与会员 taishenPrefer.jump 同一份）
   const tj = (d: AlmanacJudgedData) => skip?.has(d.date) ? 1 : ({ 2: 0, 1: 2, 0: 1, [-1]: 2 } as Record<number, number>)[tr(d)];
-  const cmp = (a: AlmanacJudgedData, b: AlmanacJudgedData) => (event === 'qiuyi' ? booksAgainst(a) - booksAgainst(b) : 0) || compareTier(a, b, tj(a), tj(b)) || tb(a) - tb(b) || compareZonghe(a, b);
+  // 订婚、过大礼：同是「平」，白天钟点能用的排在要退一步挑的前面（r11e-2）
+  const nhs = new Map<string, number>(), nhOf = (d: AlmanacJudgedData) => { if (event !== 'dinghun' || !couple || tierOf(d) !== '平') return 0; if (!nhs.has(d.date)) nhs.set(d.date, Number(!!hourAt(event, d.date, d.cautions, zhu, couple, tz).nh)); return nhs.get(d.date)!; };
+  const cmp = (a: AlmanacJudgedData, b: AlmanacJudgedData) => (event === 'qiuyi' ? booksAgainst(a) - booksAgainst(b) : 0) || compareTier(a, b, tj(a), tj(b)) || nhOf(a) - nhOf(b) || tb(a) - tb(b) || compareZonghe(a, b);
   const good = all.filter((d) => isGood(d) && !noHourDay(d) && (!from || d.date >= from)).sort(cmp);
   const flat = good.filter((d) => tierOf(d) === '平').length;
   const pickable = good;
@@ -1023,7 +1026,6 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 第八轮二 share#3（S7-2，m3）：满月酒、百日宴、剃胎头另给「满月（百日）后最近的好日子」，和会员页顶那一句同一天（src/domain/rank.ts kidOrder：好日子在前、按远近）；
   // 「最好的一天」仍是等级最高的（fix14 K20）
   const kidNear = from && TEASER_KID.has(event) ? [...good].sort((a, b) => Number(tierOf(a) === '平') - Number(tierOf(b) === '平') || (a.date < b.date ? -1 : 1))[0] : undefined;
-  const near = kidNear && top[0] && kidNear.date !== top[0].date ? { near: { date: kidNear.date, tier: tierOf(kidNear) } } : {};
   const day = top[0] ? Number(top[0].date.slice(8)) : 0;
   const part = !day ? null : day <= 10 ? ('上旬' as const) : day <= 20 ? ('中旬' as const) : ('下旬' as const);
   const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
@@ -1037,6 +1039,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 回归 rg2 Q1、v10-B5：免费那一句也说这天逢的俗忌（元宵、大年初一、辰日……），和会员卡同一认法；入殓、出殡几天内照用的给 soon
   const sjOf = (d: AlmanacJudgedData) => sjName(d.cautions);
   const only = (d: AlmanacJudgedData) => (work ? {} /* 领证不说接亲的钟点（r14-5） */ : ((x) => (x ? { late: x } : hourAt(event, d.date, d.cautions, zhu, couple, tz)))(lateSay(d, event))); // 点了名的好日子只有几点能用的，都写明
+  const near = kidNear && top[0] && kidNear.date !== top[0].date ? { near: { date: kidNear.date, tier: tierOf(kidNear), ...only(kidNear) /* 只有几点能用的也写（r23e-4） */ } } : {};
   const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk), ...only(wk), ...(sjOf(wk) ? { sj: sjOf(wk) } : {}) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
   // 立碑、修墓这类不赶时间的，也说同级里更早、因俗忌排后的那几天（今日页「最近可挑」点进来的常是它）

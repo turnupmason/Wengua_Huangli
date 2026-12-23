@@ -299,10 +299,10 @@ describe('页面（组件）：同一屏同一说法', () => {
   // 1.34.0（D-0031）：原用 T2 室内装修 2027-01（1/23 平），那天叠了说忌的旧书讲究掉到凶；换不填我家的破土动工 2027-04（4/17 周六是平）
   it('新发现 4：免费破土动工 2027-04 预告，周末那天是平不叫「周末好日子」', async () => {
     const r = render(<PickView entitlement="free" onRetryEntitlement={() => {}} initial={{ event: 'dongtu', month: '2027-04', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.textContent).toContain('4月以后最近的好日子，也是周末'), { timeout: 15000 });
+    await waitFor(() => expect(r.container.textContent).toContain('4月起最近的好日子，也是周末'), { timeout: 15000 });
     const t = r.container.textContent ?? '';
     // 第十一轮结论卡：周末好日子给 5月15日（上吉）；4月17日（周六）是平，不叫好日子
-    expect(t).toMatch(/5月15日（周六） 上吉4月以后最近的好日子，也是周末/);
+    expect(t).toMatch(/5月15日（周六） 上吉4月起最近的好日子，也是周末/);
     expect(t).not.toMatch(/4月17日（周六）[^。]{0,8}好日子/);
     r.unmount();
   }, 60_000);

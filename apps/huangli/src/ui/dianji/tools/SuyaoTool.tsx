@@ -188,7 +188,7 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说
-                head={`你的本命宿是${xiuSay(res.a.xiu)}`}
+                head={<>你的本命宿是<span className="alm-nw">{res.a.xiu}宿</span>{xiuSay(res.a.xiu).slice(2)}</>}
                 say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换；性情只是书里的说法。`)}
                 rows={rows}
               />

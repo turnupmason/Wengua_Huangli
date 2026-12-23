@@ -516,6 +516,8 @@ export default defineConfig(({ mode }) => ({
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
     // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
     ...(mode === 'site' ? { experimentalMinChunkSize: 3000 } : {}),
+    // 并进小模块以后，Rollup 可能拿小模块的名字叫它（选日页变成 shangma-…），入口清单和重试都照文件名认页面，名字钉住
+    chunkFileNames: (c) => `assets/${['PickView', 'AlmanacLeaf', 'TodayView'].find((n) => c.moduleIds.some((id) => id.endsWith(`/ui/${n}.tsx`))) ?? '[name]'}-[hash].js`,
   } } },
   test: {
     globals: true,

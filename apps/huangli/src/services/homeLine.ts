@@ -11,7 +11,7 @@ import { hushLeft, isSecret } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT } from './family';
 import { jiaDue, kidMarks, loadStore } from './jia';
-import { addPicked, comingDates, daysTo, dropPicked, readKept, readPicked, type Coming } from './picked';
+import { addPicked, comingDates, daysTo, dropPicked, markCal, readKept, readPicked, type Coming } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 
 export const AFTER_EVT = 'huangli:after';
@@ -40,8 +40,11 @@ export const setTicked = (x: { name: string; date: string }, xs: string[]) => pu
 /** 还没办的：今天和往后的，去掉已经点了「办完了」的。倒数、提醒、小组件、「我的」都从这里取。 */
 export const openDates = (today: string): Coming[] => comingDates(today).filter((x) => !answerOf(x));
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
+/** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
+export const calFrom = new Set<string>();
 export function fixDay(event: EventId, date: string, name?: string, out?: string[]): boolean {
   if (!addPicked(event, date, name, out)) return false;
+  if (calFrom.has(`${event}|${date}`)) markCal(event, date);
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
@@ -53,7 +56,7 @@ export interface Held { event: EventId; date: string; name: string; at: string; 
 /** 太近的不放，直接定。 */
 export const holdOn = (date: string, today: string) => daysTo(date, today) > 2;
 /** back：问的那天碰到长假的，挪到放假前最后一个上班日（remind.ts workDay，r14-H）；挪到今天以前的不挪。 */
-export const holdDay = (event: EventId, date: string, n: string, today: string, back = (d: string) => d) => { const at = shift(date, daysTo(date, today) > 7 ? -7 : -2), b = back(at); return put(HOLD, `${event}|${date}`, { n, at: b > today ? b : at }); };
+export const holdDay = (event: EventId, date: string, n: string, today: string, back = (d: string) => d) => { const far = daysTo(date, today), at = shift(date, far > 28 && /^(yanke|manyue|bairi)$/.test(event) ? -28 /* 摆酒要订桌子（r23e-2） */ : far > 7 ? -7 : -2), b = back(at); return put(HOLD, `${event}|${date}`, { n, at: b > today ? b : at }); };
 export const dropHold = (x: Pick<Held, 'event' | 'date'>) => put(HOLD, `${x.event}|${x.date}`, undefined);
 export function heldDates(today: string): Held[] {
   const own = comingDates('').filter((x) => answerOf(x) !== 'moved');
@@ -69,7 +72,7 @@ export function heldDates(today: string): Held[] {
 export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: '顺利' | '有点小插曲'; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x);
-  if ((x.date >= today && !a) || a === 'moved' || memoOf(x) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
+  if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(付款|还款|尾款|首付)$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
   return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: a === 'ok' ? '顺利' as const : '有点小插曲' as const } : {}) }];
 }).reverse();
 /** 已经办完了（r16-1）：换成真办的那天，叫法照旧，记下不再倒数。日课单、做七定的没有 event，只记答案。存不了给 false。 */

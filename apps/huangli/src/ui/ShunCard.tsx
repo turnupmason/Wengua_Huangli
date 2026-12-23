@@ -27,13 +27,16 @@ export function ShunButtons({ day, name, onErr }: { day: string; name: string; o
   );
 }
 export function ShunNote({ day }: { day: string }) {
-  const x = useShuns()[day];
+  const all = useShuns(), x = all[day];
+  // 上回写的那句放在格子上面：写了有人给他看（N31e-2）
+  const was = Object.keys(all).filter((d) => d < day && all[d].n).sort().pop();
   const [n, setN] = useState(x?.n ?? '');
   const [said, setSaid] = useState('');
   if (!x) return null;
   const same = n.trim() === (x.n ?? '');
   return (
     <form className="shun-note" onSubmit={(e) => { e.preventDefault(); const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? '记下了' : NO_SAVE); }}>
+      {was && <small>{tidyUser(`${Number(was.slice(5, 7))}月${Number(was.slice(8))}日写的：${all[was].n}`)}</small>}
       <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看（选填）" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} />
       {!same && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}

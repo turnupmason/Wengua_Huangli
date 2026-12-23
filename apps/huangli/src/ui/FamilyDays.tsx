@@ -14,6 +14,7 @@ import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
+import { putAsk, readAsk } from '../services/homeLine';
 import { hasNativeBridge } from '../services/platform';
 import { DateBox } from './DateBox';
 import { KeepNote } from './KeepLine';
@@ -178,7 +179,10 @@ export function FamilyDays() {
   const [picked, setPicked] = useState(false);
   const [gone, setGone] = useState<HomeEntry | null>(null);
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
-  const cal = { label: '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(familyAll(today, jia), today) };
+  // App 直接写进系统日历，放过的不再放第二份（37c-4）；网页给的是文件，手机自己认得同一条
+  const [had, setHad] = useState(() => (hasNativeBridge() ? readAsk()['历家'] ?? '' : '').split('|'));
+  const keyOf = (x: HomeEntry) => `${x.name}${x.m}-${x.d}`, all = familyAll(today, jia), fresh = all.filter((x) => !had.includes(keyOf(x)));
+  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh, today), ...(hasNativeBridge() ? { done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } } : {}) };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
     setSaid(`好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。`);
@@ -204,7 +208,7 @@ export function FamilyDays() {
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" /> : said && !gone && <KeepNote cal={cal} />)}
         {open === 'share' && <Share list={list} today={today} />}
-        {list.length > 0 && (!said || !!gone || hasNativeBridge()) && <CalendarButton {...cal} />}
+        {list.length > 0 && (!said || !!gone || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再放一次</button></p>)}
       </section>
       <BabyDays today={today} />
     </>

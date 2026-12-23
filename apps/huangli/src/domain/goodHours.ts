@@ -75,4 +75,6 @@ export const packHours = (hours: Hour[]): PackedHours => {
 };
 export const openHours = ({ z = [], jn }: PackedHours): Hour[] => z.map((v, i) => ({ zhi: ZHI[i], range: zhiRange(ZHI[i]), verdict: v.replace('*', '') as Hour['verdict'], notes: [...(v.endsWith('*') ? ['出门注意'] : []), ...(jn?.[ZHI[i]] ? [jn[ZHI[i]]] : [])] }));
 /** 每天一句那一天的钟点：off 已按我家写好（services/digest.ts）。 */
+/** 两段钟点（「7–9 点」「9–11、15–17 点」）有没有撞上的。 */
+export const crossHours = (a: string, b: string): boolean => { const of = (s: string) => [...s.matchAll(/(\d+)(?::\d\d)?–(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]); return of(a).some(([f, t]) => of(b).some(([g, u]) => f < u && g < t)); };
 export const dayGood = (x: PackedHours & { off?: string[] }, h?: number) => goodHours(openHours(x), new Set(x.off ?? []), h);

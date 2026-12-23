@@ -13,6 +13,7 @@
 .app .home-rows button, .app .next-thing .is-quiet, .app .next-on .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .home-acts > small { flex: 1 0 100%; }
+.next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-acts button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--mo); }
@@ -62,4 +63,5 @@
 .app .next-thing.is-sang :is(a, .next-link), .app .home-rows .is-sang a { color: var(--mo); }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 12px; border-radius: 10px; background: var(--rule); }
 .next-ask > p { flex: 1 1 12em; }
+.app .next-thing:has(> .keep-note .add-cal, > .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }
