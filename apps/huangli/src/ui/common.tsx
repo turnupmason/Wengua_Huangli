@@ -13,6 +13,7 @@ import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften,
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
+import { onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
@@ -237,8 +238,8 @@ export const NO_HOUR_SAY = '但这件事的时段里没有能用的时辰，要�
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string }, ev?: EventId | 'all') =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? NO_HOUR_SAY : ev && !/凶/.test(tierOf(j)) && onlyHours(j, ev) ? goodSay(tierOf(j), onlyHours(j, ev), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number }, ev?: EventId | 'all') =>
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? NO_HOUR_SAY : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyNow(ev, j, onlyHours(j, ev)), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**

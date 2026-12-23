@@ -17,7 +17,7 @@ import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, tzName } from './api';
 import { digest } from './digest';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
-import { answerOf, openDates, ticked, type Soon } from './homeLine';
+import { answerOf, heldDates, openDates, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates, type Coming } from './picked';
@@ -151,6 +151,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     }
   }
   if (r.picked) for (const f of past(today, 366).flatMap(follows)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
+  // 「先放着，到时问我」的（r14-C）
+  if (r.picked) for (const x of heldDates(today)) out.push({ rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
   const due = r.birth ? jiaDue(jiaNow(), today) : undefined;
   if (due) out.push({ rank: 1, at: `${plus(due, -14)}T10:00`, title: leftSay('预产期', 14, true), body: BAG, hash: FAMILY_HASH }, { rank: 0, at: `${due}T10:00`, title: '今天是预产期', body: '生了的话，点开填一下是哪天生的，满月、百日到时告诉你。', hash: FAMILY_HASH });
   // 南北小年差一天，廿三那条已经说了第二天是南方的，不连着响两次

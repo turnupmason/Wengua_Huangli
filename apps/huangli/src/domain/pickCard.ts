@@ -7,7 +7,7 @@ export const rowCard = (ev: string) => !ZANG_EV.has(ev) && ev !== 'kaoshi' && ev
 
 /** pre：日子前面的话；tags：下面小字，头一样是「这是哪一天」，后面的接「也是……」。 */
 export interface CardRow { day: TeaserDay; pre?: string; tags: string[] }
-export interface CardOpts { month: string; today: string; /** 搜「回老家」「过年回家」来的：年前那天排第一（r03-7） */ home?: boolean; /** 「搬」「走」「办」 */ verb?: string; /** 只有「平」时那天的小字 */ flatSay?: string; /** 宝宝的事：「满月」「百日」 */ kidMark?: string; weekend: (d: string) => boolean; /** 要对方上班的事才给：这天上不上班 */ office?: (d: string) => boolean }
+export interface CardOpts { month: string; today: string; /** 搜「回老家」「过年回家」来的：年前那天排第一（r03-7） */ home?: boolean; /** 「搬」「走」「办」 */ verb?: string; /** 只有「平」时那天的小字 */ flatSay?: string; /** 宝宝的事：「满月」「百日」 */ kidMark?: string; weekend: (d: string) => boolean; /** 现在几点：今天已经过了的钟点不写 */ h?: number; /** 从哪天起列（刚剪过头发的，三周以后） */ since?: string; /** 要对方上班的事才给：这天上不上班 */ office?: (d: string) => boolean }
 const FLAT_SAY = '古书说法不一';
 const good = (d?: { tier: string } | null) => !!d && d.tier !== '平';
 const daysTo = (d: string, today: string) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
@@ -52,12 +52,14 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   const more = [...r.tags.slice(1), ...(good(r.day) && o.weekend(r.day.date) && !r.tags.some((x) => x.includes('周末')) ? ['周末'] : [])];
   const n = daysTo(r.day.date, o.today);
-  return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, ...(r.day.hour ? [`挑 ${r.day.hour}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，');
+  return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, ...(r.day.hour && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，');
 }
 /** 标题一句：先说这个月有没有。 */
 export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, work = false): string {
   const now = o.month === o.today.slice(0, 7), mid = now && o.today.slice(8) !== '01';
   const when = `${now ? '这个月' : `${o.month.slice(0, 4) === o.today.slice(0, 4) ? '' : `${o.month.slice(0, 4)}年`}${Number(o.month.slice(5))}月`}${work ? '的工作日里' : ''}`;
   // 月中打开只数今天以后的，说「往后」「还有」，免得和过去那几天的等级对不上
+  if (o.since && o.month < o.since.slice(0, 7)) return '这个月刚剪过，先看后面的';
+  if (t.top && o.since?.startsWith(o.month)) return `${Number(o.since.slice(5, 7))}月${Number(o.since.slice(8))}日起，这个月有 ${t.top} 天好日子`;
   return t.top ? `${when}${mid ? '还' : ''}有 ${t.top} 天好日子` : `${when}${mid ? '往后' : ''}没有${name}的好日子`;
 }

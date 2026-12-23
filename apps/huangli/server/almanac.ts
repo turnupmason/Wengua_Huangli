@@ -32,7 +32,7 @@ import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } 
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
-import { hourPlan, hourUse, NO_HOUR, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
+import { endedBy, goneToday, hourPlan, hourUse, NO_HOUR, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
 import { dayShareLines } from '../src/domain/share';
 import { KID_EV, chongZhi, fixedDay, heedFromCodes, type ShareMore } from '../src/domain/calendarShare';
 import { say } from '../src/domain/say';
@@ -403,7 +403,7 @@ function hourCaution(event: EventId, date: string, zhu?: Zhu, couple?: Couple, t
 }
 /** 时段里能用的时辰写成钟点（第七轮 C1：海外与北京等级不同时说「按你所在地的钟点，这天 7–11 点有能用的时辰」）；跨交节的从交节那一刻算。 */
 const clockOf = (m: number) => { const x = ((m % 1440) + 1440) % 1440; return x % 60 ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}` : String(x / 60); };
-function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): { out: string[]; use: string; few?: string } {
+function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier: ZongTier = '次吉', tz?: Tz): { out: string[]; use: string; few?: string; till?: number } {
   // 第六轮 O-06：带时区的按当地钟点（与时辰盘 shichenOf 同一换算）：交节时刻换成当地这一天的第几分钟，当地这天开始前已交节的就没有交节前的时辰
   const sh = tz ? tz(date) : 0;
   const b0 = beforeJieOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, undefined, { ui: event, zone: tz?.zone });
@@ -469,8 +469,12 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   const xpKinds = [...new Set(inWin.flatMap((h) => (h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1] ?? '').filter(Boolean)))].join('、') || '不合';
   const xphOnly = !b && event === 'jiaqu' && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi].replace(/）$/, `；也和新人${xpKinds}）`) /* 第九轮回归 N4 */}，介意的另挑一天` : undefined;
   const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' /* 第九轮回归 N4：不接在时辰括号后面再起括号 */ : ''}` : undefined);
-  HC_MEMO.set(key, { out, use, ...(few ? { few } : {}) });
-  return { out, use, ...(few ? { few } : {}) };
+  // 好时辰到几点为止；一直到这件事的时段末尾的不写（decisive.ts goneToday）
+  const last = (okRec.length ? okRec : inWin).slice(-1)[0];
+  const till = last && last.zhi !== win[win.length - 1] ? 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(last.zhi) + 1 : undefined;
+  const info = { out, use, ...(few ? { few } : {}), ...(till ? { till } : {}) };
+  HC_MEMO.set(key, info);
+  return info;
 }
 function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: Tz): AlmanacJudgedData {
   // 1.30.0（D-0026）：办事地不是北京、填了过世的人或坟的，《剋择讲义》那几句按这些重说（日月食、真灭没按办事地；做功德表；古墓杀）
@@ -485,7 +489,7 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
     level: j.level,
     reasons: j.reasons,
     cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)],
-    ...((few) => (few && (zonghe.tier === '上吉' || zonghe.tier === '次吉') ? { few } : {}))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz).few),
+    ...(({ few, till }) => ({ ...(few && (zonghe.tier === '上吉' || zonghe.tier === '次吉') ? { few } : {}), ...(till ? { till } : {}) }))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)),
     ji: j.ji,
     lunarLabel: j.facts.lunarLabel,
     ganzhi: j.facts.ganzhi,
@@ -847,7 +851,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const e = get('e');
   const lo = isoDay(now.getTime() - 2 * 864e5);
   const from = get('from') ?? lo;
-  const hi = isoDay(now.getTime() + (e && TEASER_KID.has(e) ? 330 : 2) * 864e5);
+  const hi = isoDay(now.getTime() + (e && (TEASER_KID.has(e) || e === 'titou' /* 孩子满月后第一次剪、刚剪过三周以后再剪（r02-B） */) ? 330 : 2) * 864e5);
   const b = get('b') ?? '';
   const g = get('g') ?? '';
   if (!validMonth(m) || !e || !EVENTS.has(e) || !validDay(from)) return { status: 400, body: { error: 'bad-request' } };
@@ -871,7 +875,11 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const wo = get('wo');
   if (wo !== null && !WD_REGION.has(wo)) return { status: 400, body: { error: 'bad-request' } };
   const office = wo === null ? undefined : (d: string) => isOfficeDay(d, wo === 'x' ? null : holidayOf(d, wo as HolidayRegion));
-  return { status: 200, body: teaserOf(m, e as EventId, couple, from, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office) }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
+  // h：from 就是今天、已经几点。今天的好钟点都过了，从明天算起（D-0042 第八节 2）
+  const h = Number(get('h') ?? 0);
+  if (!Number.isInteger(h) || h < 0 || h > 23) return { status: 400, body: { error: 'bad-request' } };
+  const gone = h > 0 && goneToday(e, judgedOf(judgeAs(e as EventId, from, couple), e as EventId, zhu, couple, tz), h);
+  return { status: 200, body: teaserOf(m, e as EventId, couple, gone ? addDays(from, 1) : from, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office) }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
 }
 const WD_REGION = new Set(['cn', 'hk', 'tw', 'sg', 'my', 'us', 'ca', 'ca-on', 'ca-bc', 'x']);
 
@@ -1079,7 +1087,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
  * none：这天没有能用的时辰（交节当天封顶成「平」的），今日页写明，不当好日子。
  */
 /** why：只问一件事一天时，连定这个等级的那一份也给，页面据此说一句原因（D-0039：坏消息的原因免费）。 */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData; hour?: string }[] }[] } {
+/** h：今天已经几点（只在 why 时用），过了的钟点不推荐。 */
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false, h = 0): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; /** 好时辰到几点为止（goneToday）；到这件事时段末尾的不写 */ till?: number; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData; hour?: string }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
@@ -1087,7 +1096,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(isGood(j) && j.till && !NO_HOUR.has(e) ? { till: j.till } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple, undefined, endedBy(h)).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
       }),
     })),
   };
@@ -1110,8 +1119,9 @@ export function answerOften(body: unknown): Answer {
     items.push({ e: it.e as EventId, ...(couple ? { couple } : {}), ...(zhu ? { zhu } : {}) });
   }
   const tz = tzFnOf(body.tzn);
-  if (tz === null) return { status: 400, body: { error: 'bad-request' } };
-  return { status: 200, body: oftenOf(body.d, n, items, tz, body.why === true && n === 1 && items.length === 1) };
+  const h = body.h === undefined ? 0 : Number(body.h);
+  if (tz === null || !Number.isInteger(h) || h < 0 || h > 23) return { status: 400, body: { error: 'bad-request' } };
+  return { status: 200, body: oftenOf(body.d, n, items, tz, body.why === true && n === 1 && items.length === 1, h) };
 }
 
 /** 会员部分：已核过会员资格之后。 */

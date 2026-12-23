@@ -5,7 +5,9 @@ import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { guonian, guonianText, rowSay } from '../domain/guonian';
-import { BEFORE, beforeDays, guonianHours, type GoodDay } from '../services/guonian';
+import type { EventId } from '../domain/almanacShared';
+import { topDays, type GoodDay } from '../services/goodDays';
+import { BEFORE, beforeDays, guonianHours } from '../services/guonian';
 import { useJia } from '../services/jia';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
@@ -52,13 +54,13 @@ export function GuonianView() {
 
 /** 年前办事：每件最多列 4 天，近的在前，点了去选日子看那一天。 */
 function Before({ today, eve, jia }: { today: string; eve: string; jia: Parameters<typeof beforeDays>[2] }) {
-  const r = useRemote<Record<string, GoodDay[]>>(`guonian-before:${today}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));
+  const r = useRemote<Partial<Record<EventId, GoodDay[]>>>(`guonian-before:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));
   return (
     <section className="home-days is-card">
       <h2>年前哪几天宜办事</h2>
       {r.data ? <ul className="home-rows">{BEFORE.map(([e, name]) => {
-        const ds = r.data![e];
-        return <li key={e}><span><b>{name}</b>{ds.length ? ds.slice(0, 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
+        const ds = r.data![e] ?? [];
+        return <li key={e}><span><b>{name}</b>{ds.length ? topDays(ds, 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
           : <span>{tidy(e === 'titou' ? '除夕以前没有特别合适的，平常日子照常理。' : '除夕以前没有好日子，已定好的照常去。')}</span>}</span></li>;
       })}</ul> : <p role="status">{r.error ? <>{tidy('暂时没查到，')}<button type="button" onClick={r.retry}>再试一次</button></> : '正在查…'}</p>}
     </section>

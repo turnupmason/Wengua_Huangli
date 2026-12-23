@@ -14,7 +14,7 @@ const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
 export function WeekView() {
   const today = nowClock().day;
   const [jia] = useJia();
-  const r = useRemote<Week>(`week:${today}:${JSON.stringify(jia)}`, () => weekOfDays(today, jia));
+  const r = useRemote<Week>(`week:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => weekOfDays(today, jia));
   const next = weekFrom(today) !== today;
   const w = r.data;
   return (
@@ -46,6 +46,7 @@ function Thing({ t }: { t: WeekThing }) {
     <li><span className="shun-thing"><b>{t.name}</b>
       {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}刚办过`)}</span>
         : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}>{tidy(`${weekOf(x.date)} ${mdOf(x.date)}`)}</a>{x.note && <small>{tidy(whole(x.note))}</small>}</span>)}</span>
+          : t.event === 'yanke' ? <span>{tidy('哪天都行，大家有空就好。')}</span> /* 吃顿饭不用等日子（r02-F） */
           : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span aria-hidden="true"> ›</span></a></span>}
     </span></li>
   );

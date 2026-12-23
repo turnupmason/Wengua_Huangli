@@ -36,6 +36,29 @@ export const setTicked = (x: { name: string; date: string }, xs: string[]) => pu
 
 /** 还没办的：今天和往后的，去掉已经点了「办完了」的。倒数、提醒、小组件、「我的」都从这里取。 */
 export const openDates = (today: string): Coming[] => comingDates(today).filter((x) => !answerOf(x));
+/** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
+export function fixDay(event: EventId, date: string, name?: string): boolean {
+  if (!addPicked(event, date, name)) return false;
+  for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
+  return true;
+}
+/** 看过没定的（30 天验收 r14-C：「先放着，到时问我」）：键「事|日期」，n 叫法，at 哪天问：还有 7 天以上的提前 7 天，近的提前 2 天。定了同一件、那天到了就不再问。 */
+const HOLD = 'huangli.hold.v1';
+export interface Held { event: EventId; date: string; name: string; at: string; hash: string }
+/** 太近的不放，直接定。 */
+export const holdOn = (date: string, today: string) => daysTo(date, today) > 2;
+export const holdDay = (event: EventId, date: string, n: string, today: string) => put(HOLD, `${event}|${date}`, { n, at: shift(date, daysTo(date, today) > 7 ? -7 : -2) });
+export const dropHold = (x: Pick<Held, 'event' | 'date'>) => put(HOLD, `${x.event}|${x.date}`, undefined);
+export function heldDates(today: string): Held[] {
+  const own = comingDates('').filter((x) => answerOf(x) !== 'moved');
+  return Object.entries(read<{ n?: string; at?: string }>(HOLD)).flatMap(([k, v]): Held[] => {
+    const [event, date] = k.split('|') as [EventId, string];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || date < today || typeof v?.n !== 'string' || typeof v.at !== 'string') return [];
+    const cert = v.n === '领证';
+    if (own.some((x) => x.event === event && (x.name === '领证') === cert && (x.date === date || (x.date >= today && !answerOf(x))))) return [];
+    return [{ event, date, name: v.n, at: v.at, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}${cert ? '&lz=1' : ''}` }];
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
 /** 办过的事，最近的在前；改期的、做七这些不是「办」的不算。how：点过顺不顺利的才有。 */
 export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: '顺利' | '有点小插曲'; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
@@ -86,7 +109,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born'; of?: string; note?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean }
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold'; of?: string; note?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean }
 /** 家里的日子、我家一改就重算。 */
@@ -109,7 +132,8 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
   // 今天、明天的事最要紧，其次是等着答的，再后面照日子
   const near = all.filter((x) => daysTo(x.date, today) <= 1);
-  return [...near, ...asked, ...all.filter((x) => !near.includes(x))];
+  const hold = heldDates(today).filter((x) => x.at <= today).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
+  return [...near, ...asked, ...hold, ...all.filter((x) => !near.includes(x))];
 }
 /** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」。一件都没有给 null。 */
 export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number } | null {

@@ -12,7 +12,7 @@ import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
 import type { BestBooks } from '../domain/booksSay';
-import { RULESET_TAG, WHERE_KEY, chosenZone, pageEvent, setEventWhere, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
+import { RULESET_TAG, WHERE_KEY, chosenZone, nowClock, pageEvent, setEventWhere, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 import type { ShareMore } from '../domain/calendarShare';
 
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
@@ -373,6 +373,8 @@ export interface Teaser { /** 出行含春节的月份：年前、年后各最�
 /** scope：now 只到这个月；year 只要往后 12 个月有几天、最近在哪个月（这个月没有时再取，第十一轮 p35-11：原来一起算，手机上要等 5 到 11 秒）。 */
 export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year', /** 只看工作日（领证）：按哪里的假日，x＝只看周末 */ wd?: string, /** 另给一个上班日（面试、签约）：同 wd 的写法 */ wo?: string) => {
   const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}), ...(wd ? { wd } : {}), ...(wo ? { wo } : {}) });
+  const now = nowClock();
+  if (from === now.day && now.h) q.set('h', String(now.h)); // 过了的钟点不推荐
   if (preg) q.set('p', '1');
   if (preg && due) q.set('pd', due);
   // 只知道一方的只带这一方（1.25.0 F-44）
@@ -395,7 +397,7 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
-export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; /** 好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ only?: string; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; /** 好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ only?: string; /** 好时辰到几点为止（decisive.ts goneToday） */ till?: number; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
 function oftenKeys(items: OftenItem[], zone: string | null) {
@@ -428,7 +430,8 @@ function fromSnapshot(x: PublicDay | null, wire: OftenItem[], n: number, zone: s
 /** 某件事某一天为什么是这个等级（免费，D-0039）：只在要说原因时取。hour：最好的一段钟点，只给定好的日子提醒用（D-0040 第六节）。 */
 const whyTier = (date: string, { e, couple, zhu }: OftenItem) => {
   const zone = zoneOfEvent(e, date);
-  const body = { d: date, why: true, ...(zone ? { tzn: zone } : {}), items: [{ e, ...(couple ? { couple } : {}), ...(zhuWire(zhu) ? { zhu: zhuWire(zhu) } : {}) }] };
+  const now = nowClock();
+  const body = { d: date, why: true, ...(date === now.day && now.h ? { h: now.h } : {}), ...(zone ? { tzn: zone } : {}), items: [{ e, ...(couple ? { couple } : {}), ...(zhuWire(zhu) ? { zhu: zhuWire(zhu) } : {}) }] };
   return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData; hour?: string }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]));
 };
 export const fetchWhy = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.j);
