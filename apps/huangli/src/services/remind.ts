@@ -17,7 +17,7 @@ import { comingDates } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
 import { hush, HUSH, isSecret } from '../domain/secret';
-import { readTa, type Ta } from './ta';
+import { closeTa, type Ta } from './ta';
 import { farDriver, myTalks, readTalks, saveTalks, taiOf } from './talk';
 
 const KEY = 'huangli.remind.v1';
@@ -79,7 +79,7 @@ export async function firstEve(p: Pick<RemindSet, 'moon' | 'gods'>): Promise<str
 }
 /** 已经允许通知、又自己记下家人生日的，默认到日子说一声（N14-1）；只替他开一次，关掉以后不再开。没允许的不动。 */
 export async function birthOn(): Promise<void> {
-  if (!hasNativeBridge() || readRemind().birth || asked().birth || !(readFamily().length || readTa()) || (await permission().catch(() => 'denied')) !== 'granted') return;
+  if (!hasNativeBridge() || readRemind().birth || asked().birth || !(readFamily().length || closeTa()) || (await permission().catch(() => 'denied')) !== 'granted') return;
   setAsked('birth', 'on');
   saveRemind({ ...readRemind(), birth: true });
 }
@@ -101,7 +101,7 @@ export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?
   return all.filter((x): x is [string, string, ('bd' | 'nvBd' | number)?] => !!x[1]);
 }
 /** 和 TA 合适见的那几晚（domain/duo.ts）；没存 TA、没填自己的、关掉了的没有。和每天一句同取一段日子的四格。 */
-async function taNotes(r: RemindSet, days: DigestDay[], j: Jia, ta: Ta | null = readTa()) {
+async function taNotes(r: RemindSet, days: DigestDay[], j: Jia, ta: Ta | null = closeTa()) {
   const me = meBirth(j);
   if (!ta || !me || !days.length || r.ta === 'off' || !(r.ta || r.daily)) return [];
   const { forMeDays } = await import('./forMe');

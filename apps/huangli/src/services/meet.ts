@@ -5,11 +5,11 @@
 import { duoDays } from '../domain/duo';
 import { openDays, type ForMe } from '../domain/forMe';
 import { forMeDays } from './forMe';
-import { readTa } from './ta';
+import { closeTa } from './ta';
 
 /** me：本人从今天起 8 天的四格。days 里有今天的，今天就合适；best 两人都顺的那几天，没存 TA 的没有。 */
 export async function meetOf(me: ForMe[]): Promise<{ name: string; days: string[]; best: string[] }> {
-  const ta = readTa();
+  const ta = closeTa();
   if (!ta || !me.length) return { name: '约人', days: openDays(me, 'ren'), best: [] };
   const b = await forMeDays(ta.birth, me[0].date, me.length, {}); // TA 不套我家的生肖、坐向
   const xs = duoDays(me, b);

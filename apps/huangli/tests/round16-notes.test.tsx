@@ -1,7 +1,11 @@
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { occurrences, type FamilyDay } from '../src/domain/familyDays';
-import { homeDays } from '../src/services/homePlan';
+import { familyAll, homeDays } from '../src/services/homePlan';
+import { closeTa, exName, putTa, readTa } from '../src/services/ta';
+import { duoDays, duoSay } from '../src/domain/duo';
+import type { ForMe } from '../src/domain/forMe';
+import { SaveTa } from '../src/ui/dianji/toolKit';
 import { addFamily, readFamily } from '../src/services/family';
 import { exportAll, markSaved, readKeepFile, sinceSaved, takeBack } from '../src/services/keep';
 import { notices } from '../src/domain/remind';
@@ -57,5 +61,27 @@ describe('存过一份以后又添的（N37-2）', () => {
     const file = exportAll(); localStorage.clear();
     const f = readKeepFile(file)!; expect(takeBack(f).ok).toBe(true);
     expect(readFamily().map((x) => [x.name, x.lead])).toEqual([['妈妈', undefined], ['外婆', undefined], ['车险到期', 30]]);
+  });
+});
+
+describe('存下的是前任，或自己冲日（N31-3、4、5）', () => {
+  const me = (d: string, chong: boolean) => ({ date: d, chong, items: [{ kind: 'ren', word: '顺' }, { kind: 'men', word: '顺' }] }) as unknown as ForMe;
+  it('自己冲的那天不劝约，往后几天也不挑', () => {
+    expect(duoSay(me('2027-01-06', true), me('2027-01-06', false), '他')).toBe('今天照平常来往，走远点也行');
+    expect(duoDays([me('2027-01-06', true), me('2027-01-07', false)], [me('2027-01-06', false), me('2027-01-07', false)]).map((x) => x.d)).toEqual(['2027-01-07']);
+  });
+  it('只记着的：生日不进家里的日子，不约，卡上不劝；存一份带得走', () => {
+    putTa({ name: '前任', birth: '1998-03-02', quiet: true });
+    expect([readTa()?.quiet, closeTa(), familyAll('2026-12-23')]).toEqual([true, null, []]);
+    putTa({ name: '小林', birth: '1998-03-02' });
+    expect([closeTa()?.name, familyAll('2026-12-23').length]).toEqual(['小林', 1]);
+    expect([exName('前男友'), exName('前任'), exName('小林')]).toEqual([true, true, false]);
+  });
+  it('存的时候写明会记生日、会提醒，能选只记着', async () => {
+    const r = render(<SaveTa me={{ birth: '1999-05-05' } as never} ta={{ birth: '1998-03-02' } as never} call="他" />);
+    expect(text()).toMatch(/生日也记进「家里的日子」，到日子、合适见面的前一晚会提醒/);
+    fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '只记着，不提醒')!);
+    expect(readTa()).toMatchObject({ birth: '1998-03-02', quiet: true });
+    await waitFor(() => expect(text()).toContain('只记着，不提醒'));
   });
 });

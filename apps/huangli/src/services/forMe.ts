@@ -8,7 +8,7 @@ import { digest, homeNow } from './digest';
 import { readDrive } from './drive';
 import { loadStore, meBirth, type Jia } from './jia';
 import { pickDefaultsFor } from './pickArgs';
-import { readTa } from './ta';
+import { closeTa } from './ta';
 import { readTalks } from './talk';
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -32,7 +32,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const car = readDrive().on && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? ''])) : undefined;
   const road = (f: ForMe): ForMe => (!car ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: x.word === '缓一缓' ? '照常' as const : x.word /* 首句已说今天出远门行不行，这格不再另给一个答案 */, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}` } : x)) });
   // 存了 TA 的：TA 想静一静那天，「和人」那格不叫人约饭，说的多半就是 TA（N17-B）
-  const ta = birth === meBirth(jia ?? curJia()) ? readTa() : null;
+  const ta = birth === meBirth(jia ?? curJia()) ? closeTa() : null;
   const quiet = ta && ta.birth !== birth ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;
   const shy = (f: ForMe): ForMe => (!quiet?.has(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'ren' && x.word === '顺' ? { ...x, say: `见别的朋友正好，${ta!.name}改天再约` } : x)) });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy);
