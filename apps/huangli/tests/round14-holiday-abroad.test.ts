@@ -1,0 +1,28 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { holidayLine, holidayShort, isGuessYear, publishedHoliday, REGIONS } from '../src/domain/holidayTables';
+import { holidayDefault } from '../src/services/holidayRegion';
+import * as zone from '../src/services/deviceZone';
+
+const at = (tz: string) => { const s = vi.spyOn(zone, 'deviceTimeZone').mockReturnValue(tz); const r = holidayDefault(); s.mockRestore(); return r; };
+afterEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+
+describe('人在国外用中文手机（N36-1、N34-4）', () => {
+  it('东京标日本、伦敦标英国；没收录的地方不标，不当成中国大陆', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-CN']);
+    expect(['Asia/Tokyo', 'Europe/London', 'Europe/Paris', 'Australia/Sydney', 'Asia/Seoul', 'America/Sao_Paulo'].map(at)).toEqual(['jp', 'uk', '', '', '', '']);
+    expect(['Asia/Shanghai', 'Asia/Urumqi', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'Asia/Singapore', 'Asia/Kuala_Lumpur', 'America/New_York', 'America/Toronto', 'America/Vancouver', 'America/Edmonton', ''].map(at)).toEqual(['cn', 'cn', 'hk', 'hk', 'tw', 'sg', 'my', 'us', 'ca-on', 'ca-bc', 'ca', 'cn']);
+    localStorage.setItem('huangli.holiday', '"cn"'); // 自己选过的照旧
+    expect(at('Asia/Tokyo')).toBe('cn');
+  });
+  it('日本、英国照官方表；没公布的年份说没公布；格子里最多三个字', () => {
+    const on = (d: string, r: 'jp' | 'uk') => publishedHoliday(d, r)?.name;
+    expect([on('2027-01-11', 'jp'), on('2027-02-23', 'jp'), on('2027-03-22', 'jp'), on('2027-02-08', 'jp')]).toEqual(['成人之日', '天皇诞辰', '春分补假', undefined]);
+    expect([on('2026-12-28', 'uk'), on('2027-03-26', 'uk'), on('2028-01-03', 'uk'), on('2028-01-01', 'uk')]).toEqual(['节礼日补假', '耶稣受难日', '元旦补假', undefined]);
+    expect(holidayLine(publishedHoliday('2027-01-11', 'jp')!, 'jp')).toBe('成人之日，放假');
+    expect([isGuessYear(2027, 'jp'), isGuessYear(2028, 'jp'), isGuessYear(2029, 'uk'), isGuessYear(2030, 'uk')]).toEqual([false, true, false, true]);
+    for (const r of REGIONS) for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2029, 11, 31); t += 864e5) {
+      const h = publishedHoliday(new Date(t).toISOString().slice(0, 10), r);
+      if (h) expect(holidayShort(h).length, h.name).toBeLessThanOrEqual(3);
+    }
+  });
+});

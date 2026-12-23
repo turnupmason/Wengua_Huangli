@@ -2430,11 +2430,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <details className="pick-hol"><summary>{tidy(`日历标假日：${holRegion ? REGION_NAME[holRegion] : '不标'}`)}</summary><p className="alm-hol-pick">
             {/* 胶囊按钮，和全站一样（第四轮 L-36：原生下拉） */}
             <span className="alm-hol-btns" role="group" aria-label="日历标假日">
-              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾'], ['sg', '新加坡'], ['my', '马来西亚'], ['us', '美国（联邦）'], ['ca', '加拿大（联邦）'], ['ca-on', '加拿大安省'], ['ca-bc', '加拿大卑诗省']] as [HolidayRegion | '', string][]).map(([v, t]) => (
+              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾'], ['sg', '新加坡'], ['my', '马来西亚'], ['jp', '日本'], ['uk', '英国（英格兰、威尔士）'], ['us', '美国（联邦）'], ['ca', '加拿大（联邦）'], ['ca-on', '加拿大安省'], ['ca-bc', '加拿大卑诗省']] as [HolidayRegion | '', string][]).map(([v, t]) => (
                 <button key={v} type="button" ref={holRegion === v ? revealHoliday : undefined} aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
               ))}
             </span>
-            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{tidy([y, "年的假日没有收录（从 ", holMod.FIRST_YEAR, " 年起）。"])}</small> : holMod.isGuessYear(y, holRegion) ? <small>{tidy(holRegion === 'cn' || holRegion === 'hk' ? `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。` : y < holMod.listedFrom(holRegion as 'tw' | 'sg' | 'my') ? `${y}年${REGION_NAME[holRegion]}的假日没有收录。` : holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年${REGION_NAME[holRegion]}的公众假期官方还没公布，假日没有标。`)}</small> : null)}
+            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{tidy([y, "年的假日没有收录（从 ", holMod.FIRST_YEAR, " 年起）。"])}</small> : holMod.isGuessYear(y, holRegion) ? <small>{tidy(holRegion === 'cn' || holRegion === 'hk' ? `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。` : y < holMod.listedFrom(holRegion as 'tw' | 'sg' | 'my' | 'jp' | 'uk') ? `${y}年${REGION_NAME[holRegion]}的假日没有收录。` : holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年${REGION_NAME[holRegion]}的公众假期官方还没公布，假日没有标。`)}</small> : null)}
           </p></details>
         </div>
 
@@ -2974,7 +2974,7 @@ function ManyueLine({ name, date, birth, event, member, free: isFree, today, onP
 }
 
 /** 坐向年神的白话。 */
-const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾', sg: '新加坡', my: '马来西亚', us: '美国联邦', ca: '加拿大联邦', 'ca-on': '加拿大安省', 'ca-bc': '加拿大卑诗省' };
+const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾', sg: '新加坡', my: '马来西亚', jp: '日本', uk: '英国', us: '美国联邦', ca: '加拿大联邦', 'ca-on': '加拿大安省', 'ca-bc': '加拿大卑诗省' };
 // 第四轮 F-14：说的是房子坐的那一方（大门背后），不是大门朝的那一方
 const SHA_PLAIN: Record<string, string> = {
   岁破: '当年太岁冲着房子坐的那一面，也就是大门对面的方向，不是大门这一面', // 第四轮 A-18
