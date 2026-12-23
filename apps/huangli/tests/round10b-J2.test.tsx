@@ -167,7 +167,7 @@ describe('今日页（组件）', () => {
   it('p39-N1、p39-1、p20-N3：明天一行在宜忌正下面，带「十五」，点了换日、回顶、焦点到日期', async () => {
     const onDate = vi.fn();
     const r = await page('2026-12-22', { onDate });
-    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/^明天周三，十五，.{2,}/), { timeout: 8000 });
+    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/^明天周三，十五。.{2,}/), { timeout: 8000 });
     fireEvent.click(r.container.querySelector('.leaf-ahead button')!);
     expect(onDate).toHaveBeenCalledWith('2026-12-23');
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' }));

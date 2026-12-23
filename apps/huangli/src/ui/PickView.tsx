@@ -36,7 +36,7 @@ import { NEEDS_WORK, workAlt, workSay } from '../domain/altDay';
 import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
-import { askedName, DoneAsk, DoneEarly, FromCal, openOf, PickChanges, PickThis } from './PickedDays';
+import { askedName, DoneAsk, DoneEarly, DriveAsk, FromCal, openOf, PickChanges, PickThis } from './PickedDays';
 import { cleanName } from '../services/family';
 import { homeNow } from '../services/digest';
 import type { GoodDay } from '../services/goodDays';
@@ -1856,6 +1856,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             </>}
           </section>
         )}
+        {event === 'chuxing' && !pickerOpen && !calm && !pickRow && <DriveAsk /> /* 没选中哪天，也改得了每周哪几天出车（N12-B） */}
         {linkPending && <p className="alm-state" role="status">{tidy("地址栏还没更新，请稍后再复制链接。")}</p>}
         {needKid && !snap && member && !pickerOpen && <p className="pick-kidask"><b>宝宝哪天出生？</b>{tidy(`填了才知道从哪天起能办；还没出生的填预产期。`)}<button type="button" onClick={() => document.querySelector<HTMLElement>('.alm-pick .alm-jia > summary')?.click()}>填宝宝的生日</button></p> /* 第十轮复测 p23-6：先问生日，不先给最好的一天 */}
         {eventReady && selJudged && !selEarly && !pickerOpen && !quiet && !(needKid && !snap) && (
@@ -2430,11 +2431,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <details className="pick-hol"><summary>{tidy(`日历标假日：${holRegion ? REGION_NAME[holRegion] : '不标'}`)}</summary><p className="alm-hol-pick">
             {/* 胶囊按钮，和全站一样（第四轮 L-36：原生下拉） */}
             <span className="alm-hol-btns" role="group" aria-label="日历标假日">
-              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾'], ['sg', '新加坡'], ['my', '马来西亚'], ['us', '美国（联邦）'], ['ca', '加拿大（联邦）'], ['ca-on', '加拿大安省'], ['ca-bc', '加拿大卑诗省']] as [HolidayRegion | '', string][]).map(([v, t]) => (
+              {([['', '不标'], ['cn', '中国大陆'], ['hk', '中国香港'], ['tw', '中国台湾'], ['sg', '新加坡'], ['my', '马来西亚'], ['jp', '日本'], ['uk', '英国（英格兰、威尔士）'], ['us', '美国（联邦）'], ['ca', '加拿大（联邦）'], ['ca-on', '加拿大安省'], ['ca-bc', '加拿大卑诗省']] as [HolidayRegion | '', string][]).map(([v, t]) => (
                 <button key={v} type="button" ref={holRegion === v ? revealHoliday : undefined} aria-pressed={holRegion === v} onClick={() => { setHolRegion(v); writeLocal('huangli.holiday', v); }}>{t}</button>
               ))}
             </span>
-            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{tidy([y, "年的假日没有收录（从 ", holMod.FIRST_YEAR, " 年起）。"])}</small> : holMod.isGuessYear(y, holRegion) ? <small>{tidy(holRegion === 'cn' || holRegion === 'hk' ? `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。` : y < holMod.listedFrom(holRegion as 'tw' | 'sg' | 'my') ? `${y}年${REGION_NAME[holRegion]}的假日没有收录。` : holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年${REGION_NAME[holRegion]}的公众假期官方还没公布，假日没有标。`)}</small> : null)}
+            {holRegion && holMod && (y < holMod.FIRST_YEAR ? <small>{tidy([y, "年的假日没有收录（从 ", holMod.FIRST_YEAR, " 年起）。"])}</small> : holMod.isGuessYear(y, holRegion) ? <small>{tidy(holRegion === 'cn' || holRegion === 'hk' ? `${y}年的放假安排官方还没公布，只标法定的节日${holRegion === 'cn' ? '，调休上班没标' : '，逢星期日的补假没标'}。` : y < holMod.listedFrom(holRegion as 'tw' | 'sg' | 'my' | 'jp' | 'uk') ? `${y}年${REGION_NAME[holRegion]}的假日没有收录。` : holRegion === 'tw' ? `${y}年台湾的办公日历表官方还没公告，假日没有标。` : `${y}年${REGION_NAME[holRegion]}的公众假期官方还没公布，假日没有标。`)}</small> : null)}
           </p></details>
         </div>
 
@@ -2974,7 +2975,7 @@ function ManyueLine({ name, date, birth, event, member, free: isFree, today, onP
 }
 
 /** 坐向年神的白话。 */
-const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾', sg: '新加坡', my: '马来西亚', us: '美国联邦', ca: '加拿大联邦', 'ca-on': '加拿大安省', 'ca-bc': '加拿大卑诗省' };
+const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾', sg: '新加坡', my: '马来西亚', jp: '日本', uk: '英国', us: '美国联邦', ca: '加拿大联邦', 'ca-on': '加拿大安省', 'ca-bc': '加拿大卑诗省' };
 // 第四轮 F-14：说的是房子坐的那一方（大门背后），不是大门朝的那一方
 const SHA_PLAIN: Record<string, string> = {
   岁破: '当年太岁冲着房子坐的那一面，也就是大门对面的方向，不是大门这一面', // 第四轮 A-18

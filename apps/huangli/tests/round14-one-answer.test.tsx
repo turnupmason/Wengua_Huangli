@@ -17,7 +17,7 @@ import { duoSay } from '../src/domain/duo';
 import { goodHours, leftSay } from '../src/domain/goodHours';
 import { holidayOf } from '../src/domain/holidays';
 import { CHONG } from '../src/domain/ganzhi';
-import { homeSay, homeTip, type Home } from '../src/domain/homeSay';
+import { dueOn, homeSay, homeTip, type Home } from '../src/domain/homeSay';
 import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
@@ -279,7 +279,7 @@ describe('甲组各条，一条一句', () => {
       for (const x of her[0].items) expect(T(c, '.leaf-foryou'), d).toContain(flat(shortSay(x.say)));
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
-      const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from);
+      const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from && x < plus(d, 7));
       expect(meet.days.map((x) => x.date), d).toEqual(want);
       r.unmount();
     }
@@ -331,4 +331,9 @@ describe('甲组各条，一条一句', () => {
     expect([say('2027-01-30', '23'), say('2027-01-31', '23')]).toEqual([expect.stringContaining('小年'), '']);
     expect([say('2027-01-30', '24'), say('2027-01-31', '24')]).toEqual(['', expect.stringContaining('小年')]);
   });
+});
+it('出成绩、发工资只是记一下，不算当天要办的那件（H2）', () => {
+  const h = (name: string, event?: EventId) => ({ days: [{ name, date: '2027-01-20', event }] }) as Home;
+  expect([dueOn(h('考试成绩'), '2027-01-20'), dueOn(h('发工资'), '2027-01-20'), dueOn(h('理发', 'titou'), '2027-01-20')]).toEqual([undefined, undefined, undefined]);
+  expect(dueOn(h('考试', 'kaoshi'), '2027-01-20')?.name).toBe('考试');
 });

@@ -8,7 +8,7 @@ import { hoursFor } from '../services/hours';
 import { eventState, healing, openDates, useLine } from '../services/homeLine';
 import { onDay, type DigestDay } from '../domain/digest';
 import { HUSH, isSecret } from '../domain/secret';
-import { driveDay, trips, useDrive } from '../services/drive';
+import { driveDay, goAt, trips, useDrive } from '../services/drive';
 import { dueOn, isMemo, noJob, notMyZao } from '../domain/homeSay';
 import { nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
@@ -412,7 +412,7 @@ export { hoursFor } from '../services/hours';
 const useTrip = (date: string): string | undefined => {
   usePicked();
   const x = useDrive();
-  return (x.on && (!x.wd || driveDay(date, x))) || trips().some((t) => t.date === date) ? x.go?.[date] ?? '' : undefined;
+  return (x.on && (!x.wd || driveDay(date, x))) || trips().some((t) => t.date === date) ? goAt(date, x) ?? '' : undefined;
 };
 function useNoFar(date: string) {
   const leaf = useLeaf(date).data;
@@ -856,11 +856,11 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   /** 好的几个过了，后面还有哪几个能用（L03-E）；上面说了，下面就不再列。 */
   const left = g.rest.map((h) => h.zhi), gone = leftSay(g);
   const okRow = ok.length > left.length && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
-  const goAt = useTrip(date), tripSay = useRemote(goAt ? `go:${date}|${goAt}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.tripHour(date, goAt!))).data;
+  const at = useTrip(date), tripSay = useRemote(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.tripHour(date, at!))).data;
   const farSay = () => {
     if (!z) return '';
     // 常跑车的、今天定了出远门的：和首句、「今天对你」同一个说法，不再劝别走（F1）
-    if (goAt !== undefined) return tripSay ? `${tripSay}。` : `定了的照常走，${g.v ? `避开 ${g.v}` : '几点上路都行'}。`;
+    if (at !== undefined) return tripSay ? `${tripSay}。` : `定了的照常走，${g.v ? `避开 ${g.v}` : '几点上路都行'}。`;
     // 交节以后能用的那个时辰本身要避开出门的，不拿来当「非走不可」的出路
     const later = g.after && !farHour(g.after) ? `${jieAfterLabel(g.after)}能用` : '';
     const avoid = (must = false) => withClock(farRowSay(g.far, overseas() && !zone, must));

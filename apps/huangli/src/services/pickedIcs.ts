@@ -8,6 +8,8 @@ import { FAR_DAYS } from '../domain/countdown';
 import { prepOf } from '../domain/nextThing';
 import { fetchBasis } from './api';
 import type { Jia } from './jia';
+import { clockOf } from '../domain/drive';
+import { goAt } from './drive';
 import { thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { hourSay } from './homePlan';
@@ -20,6 +22,8 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const ahead = [prep?.d90 ? 90 : 0, prep?.far ? FAR_DAYS : 0, prep ? 7 : 0].filter((n) => n && n < daysTo(date, today));
   const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}`, ...(ahead.length ? { ahead } : {}), then: thenOf({ name, date, event }) };
   if (!event || name === '领证' || NO_HOUR.has(event)) return day;
+  const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
+  if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
   const { couple, zhu } = pickDefaults(event, jia, today);
   const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {

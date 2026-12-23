@@ -58,7 +58,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const open = kai.find((x) => x.date > today && !isAgain(x));
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
     preg: (d) => expecting(j, d),
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
     open: open?.date,
