@@ -143,13 +143,13 @@ function seasonsOf(y: number) {
   return SEASONS.get(y)!;
 }
 
-/** 今日页、每天那条提醒的时令一句（N36-B：不办事的人两周以后每天只是换句话）：n 是短的（数九、三伏第几天，或这一候的头一天），say 是整句。 */
+/** 今日页、每天那条提醒的时令一句（N36-B：不办事的人两周以后每天只是换句话）：n 是短的（数九、三伏第几天，或这一候的头一天），写在日期后面；say 说这几天的物候。 */
 export function wuhou(date: string): { n?: string; say: string } {
   const [y, m, d] = date.split('-').map(Number), { dz, f } = seasonsOf(y), h = houOf(y, m, d);
   const jiu = dz.map((x) => diff(x, date)).find((x) => x >= 0 && x < 81), fu = diff(f.mo, date) < 10 ? ([['末伏', f.mo], ['中伏', f.zhong], ['初伏', f.chu]] as const).find((x) => date >= x[1]) : undefined;
   const n = jiu !== undefined ? `${NUM[Math.floor(jiu / 9)]}九第 ${(jiu % 9) + 1} 天` : fu && `${fu[0]}第 ${diff(fu[1], date) + 1} 天`;
   const first = h.n === h.k * 5;
-  return { ...(n || first ? { n: n ?? h.plain } : {}), say: `${n ? `${n}。` : ''}${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。` };
+  return { ...(n || first ? { n: n ?? h.plain } : {}), say: `${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。` };
 }
 
 /** 当天是哪些节令（白话一句一条）与出处。 */

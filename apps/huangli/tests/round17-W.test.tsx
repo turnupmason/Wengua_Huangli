@@ -9,7 +9,7 @@ import { see, setup } from './one-voice/kit';
 beforeAll(setup);
 
 it('数九、三伏、七十二候照书里的算法', () => {
-  expect(wuhou('2026-12-22')).toEqual({ n: '一九第 1 天', say: '一九第 1 天。冬至第一候「蚯蚓结」：蚯蚓在土里蜷成一团。' });
+  expect(wuhou('2026-12-22')).toEqual({ n: '一九第 1 天', say: '冬至第一候「蚯蚓结」：蚯蚓在土里蜷成一团。' });
   expect(wuhou('2027-01-03').n).toBe('二九第 4 天');
   expect(wuhou('2027-03-12').n).toBe('九九第 9 天');
   expect(wuhou('2027-03-13').n).toBeUndefined();
@@ -28,9 +28,9 @@ it('提醒标题带时令，节日、节气那天写节日', () => {
 });
 
 it('首页看得到，只说一回', async () => {
-  vi.setSystemTime(new Date('2027-01-03T09:00:00+08:00'));
+  vi.setSystemTime(new Date('2027-01-07T09:00:00+08:00'));
   const t = (await see('#/today', { tag: 'w-wu' })).face.join('\n');
-  expect(t.replace(/\s/g, '').split('二九第4天').length).toBe(2);
+  for (const s of ['二九第8天', '雁北乡']) expect(t.replace(/\s/g, '').split(s).length, s).toBe(2);
 });
 
 it('家有孕妇：胎神、节俗在今日页都只说一回（模拟器截图 2026-12-23）', async () => {
