@@ -234,7 +234,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         <h1>典籍</h1>
         <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解；标「有原文」的还能读到原书的字句，标「白话讲解」的只讲意思和要点。')}</p>
         <SearchBox />
-        {ctx.ent !== 'member' && <p className="dj-note">{tidy(["跨书全文检索需会员。", FREE_DOCS, "。"])}</p>}
+        {ctx.ent !== 'member' && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
         {idx && <ContinueReading index={idx} />}
         {idx && <p className="dj-note">{tidy(bookCount(idx))}</p>}
         {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
@@ -457,7 +457,9 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const o = Math.max(0, Number(p.get('o')) || 0);
   const fb = p.get('b') ?? '';
   const ff = p.get('f') ?? '';
-  const open = dianjiAccess('search', ctx.ent) === 'open';
+  // 不是会员也搜（N31-1）：只给免费篇目里的，会员的篇目说有几处；会员状态没取到的照旧等
+  const access = dianjiAccess('search', ctx.ent);
+  const open = access === 'open' || access === 'locked';
   const key = `${q}|${o}|${fb}|${ff}`;
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
@@ -547,12 +549,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {(hints.length > 0 || notes.length > 0 || named.length > 0) && (
+      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || named.length > 0) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
-          {hints.map((h) => {
+          {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
               <span key={h.word}>
@@ -563,7 +565,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           })}
         </p>
       )}
-      <Gate feature="search" ctx={ctx} title="全文检索">
+      <Gate feature="search" ctx={ctx} title="全文检索" trial={access === 'locked'}>
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
@@ -571,7 +573,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
-              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}{ready.total ? <>共 {ready.total} 处</> : '没找到'}{/* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}
+              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? fieldOf(ff)?.label ?? ''}里` : ''}{access === 'locked' ? '在免费的篇目里' : ''}{ready.total ? <>共 {ready.total} 处</> : '没找到'}{/* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}
               {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按{terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
               {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
@@ -641,6 +643,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               );
             })}
             {pager}
+            {!!ready.locked && <AlmanacLock title="全文检索" text={`另外 ${ready.locked} 处在会员的篇目里。${LOCK_TEXT}`} />}
           </>
         )}
       </Gate>

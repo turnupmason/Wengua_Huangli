@@ -129,8 +129,8 @@ describe('/api/knowledge', () => {
     for (const who of [null, false, true]) expect((await call('/api/knowledge/data?p=sources/data/B080-hehun.json', who)).status).toBe(200);
   });
 
-  // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起、检索仍锁。第一篇由服务器按书目判定
-  it('免费试读：每本第一篇免费，第二篇与检索仍锁', async () => {
+  // 第二轮试用（u4、n3、n4）：每本书第一篇（白话讲解）免费试读；第二篇起仍锁；检索只给免费篇目里的。第一篇由服务器按书目判定
+  it('免费试读：每本第一篇免费，第二篇仍锁，检索只给免费篇目', async () => {
     const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
     const books = idx.fields.flatMap((f) => f.books);
     for (const b of books) expect(b.docs[0].path).toBe(`dianji/${b.id}.md`);
@@ -139,9 +139,24 @@ describe('/api/knowledge', () => {
       expect(first.status).toBe(200);
       expect((first.body as { text: string }).text.length).toBeGreaterThan(1000);
       expect((await call(`/api/knowledge/doc?p=${encodeURIComponent('dianji/B007-表.md')}`, who)).status).toBe(who === null ? 401 : 403);
-      expect((await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).status).toBe(who === null ? 401 : 403);
+      // 第十一轮 N31-1：检索人人能用，只给免费篇目里的，其余只报几处
+      const s = (await call(`/api/knowledge/search?q=${encodeURIComponent('嫁娶')}`, who)).body as DianjiSearch;
+      expect(s.total).toBeGreaterThan(0);
+      expect(s.hits.every((h) => /^dianji\/B\d{3}\.md$/.test(h.path))).toBe(true);
+      expect(s.locked).toBeGreaterThan(0);
       expect((await call('/api/knowledge/dream', who)).status).toBe(200); // 解梦免费试 1 次（D-0021 第 26 点）
     }
+  });
+
+  it('查梦的（N31-1、N31-2）：梦书排前面，搜不到的给古书的说法；会员照旧不带「另外几处」', async () => {
+    const find = async (q: string, who: boolean | null) => (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`, who)).body as DianjiSearch;
+    expect((await find('梦', null)).hits[0].path).toBe('dianji/B097.md');
+    expect((await find('梦见夫妻', false)).hits[0].path).toBe('dianji/B097.md');
+    const none = await find('梦见前男友', null);
+    expect([none.total, none.suggest]).toEqual([0, ['梦见夫妻']]);
+    expect((await find('梦', true)).locked).toBeUndefined();
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    expect(idx.fields.find((f) => f.id === 'minsu')!.books[0].id).toBe('B097');
   });
 
   it('导读与门类：选篇都在书目里，且白话讲解里有那一节；《四民月令》《地母经》归岁时·年景', async () => {
