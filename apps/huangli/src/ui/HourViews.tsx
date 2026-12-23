@@ -48,7 +48,7 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
             <em>{chong?.has(h.zhi) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : <>{preOff(h) && <small>上月</small> /* 等级是按上个月排的（D-0035 F20），标明白，不看成这会儿就是「大吉」（N18-7） */}{h.verdict}</>}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
-            {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处照常' : '近处可出门'}</small>}
+            {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处行' : '可出门'}</small>}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>
@@ -58,7 +58,7 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
       {(overseas() || chosenZone()) && <WhereLine />}
-      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '人在海外？换办事地时区' /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect />{!overseas() && !chosenZone() && <p className="zone-cn">{tidy('钟点都按北京时间，西藏、新疆也一样，手表上是几点就看几点。') /* N18-6 */}</p>}</details>
+      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '钟点按手机上的时间，在海外的点这里换' /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect />{!overseas() && !chosenZone() && <p className="zone-cn">{tidy('钟点都按北京时间，西藏、新疆也一样，手表上是几点就看几点。') /* N18-6 */}</p>}</details>
     </>
   );
 }

@@ -152,8 +152,6 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   };
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留
   if (!/看病|求医/.test(out.summary)) out.summary = out.summary.replace(/；真有病照常看医生/g, '');
-  // 正月初四到初八照习俗开工开市：和今日页一样，开业不算进「大事另挑」（第十一轮）
-  if (/^正月初[四五六七八]$/.test(leaf.lunarLabel)) out.summary = out.summary.replace('结婚、开业这类', '结婚这类');
   return fl && !out.summary.startsWith(fl) ? { ...out, summary: `${fl}${out.summary}` } : out;
 }
 /**
@@ -164,8 +162,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
 export function blackDay(date: string, yi: string[], far = false, more?: boolean): string {
   const d = new Date();
   const day = date === `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` ? '今天' : '这天';
-  const big = `${far ? '出远门、' : ''}搬家、结婚、开业这类大事最好另挑日子。`;
-  // 宜栏里可能就有搬家：有宜的只说「别的大事另挑日子」，免得宜搬家又叫搬家另挑
+  const big = `${far ? '出远门和' : ''}大事最好另挑日子。`;
   return yi.length ? `${day}宜${yi.slice(0, 3).join('、')}${more ?? yi.length > 3 ? '等' : ''}；别的大事最好另挑日子。` : `${day}宜平常干活、${far ? '' : '出门、'}买卖；${big}`;
 }
 /** 忌栏头一句：还有能办的大事就说「多半」，文字、图、页面一样（L03-7）。 */

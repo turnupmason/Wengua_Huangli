@@ -23,6 +23,8 @@ export interface Home {
   did?: string[];
   /** 忌日、做七前后七天（19-E）。 */
   mourn?: (d: string) => boolean;
+  /** 做七没完、出殡前后七天、忌日当天（甲补1、C3）：不拿理发、喜事打头，不叫人扔东西，不问过得顺不顺。 */
+  sad?: (d: string) => boolean;
   /** 当地放假：街上冷清，店里的事也歇一天。 */
   off?: (d: string) => boolean;
   /** 这件事（显示名）刚办完、刚看过病先别做，或已经定了哪天，别的天不推荐。 */
@@ -40,10 +42,14 @@ export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^�
 const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 记日子的（忌日、头七、百日、三周年），不是「办」的事。 */
-const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
+export const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
 /** 定的是一件小事：当天提一声就够，提醒也不提前 7 天说。 */
 export const LITTLE = new Set<EventId>(['titou', 'muyu', 'yanke', 'caiyi', 'xiezhen']);
 
+/**
+ * 这天定好要办的那件、忌日做七（理发、约饭这类小事，出成绩、发工资这类只是记一下的都不算）：首页整页跟着它说，不劝改日子（C1）。只此一处判定。
+ */
+export const dueOn = (h: Home | undefined, d: string) => h?.days.filter((x) => x.date === d && !(x.event && LITTLE.has(x.event)) && !memoOf(x)).sort((a, b) => Number(isMemo(b)) - Number(isMemo(a)))[0];
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
@@ -113,6 +119,9 @@ const DIAN_OFF: [string, string][] = [
 ];
 /** 这天的小事说店里的：开业前、开了业都隔天说，三天里至少有一天（L06-C）。 */
 export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop) || (!!h.again && d < h.again)) && dayNo(d) % 2 === 0;
+/** 家里有白事时不说的：扔东西、理发、收拾打扮、热闹事。 */
+const SAD = /扔|清出|旧|删|过期|退掉|剪|理发|新衣|打扮|逛|会会朋友|见个面/;
+const SAD_TIP: [string, string][] = [['适合说说话', '和家里人坐坐，说说话'], ['适合吃口热的', '饭趁热吃，别顾不上自己'], ['适合回回问候', '亲友发来的问候，有空慢慢回'], ['适合记两笔', '要办的写在纸上，不怕漏'], ['适合看看照片', '想看照片的，翻出来看看'], ['适合慢慢来', '事情一件件来，不着急'], ['适合走一走', '出门走一段，透透气'], ['适合打个电话', '给家里长辈打个电话，问声好'], ['适合理证件', '要用的证件、单子放一起']];
 /** 怀着孩子不说的小事：修补、钉墙、挪柜子、泡脚（L05-I）。 */
 const HEAVY = /修|补|钉|螺丝|柜|墙|搬|囤|泡脚/;
 const pick = (xs: [string, string, RegExp?][], d: string, n = dayNo(d)): DayTip => { const [t, s] = xs[n % xs.length]; return { d, t, s }; };
@@ -123,12 +132,15 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);
   }
+  if (h?.sad?.(d) && (SAD.test(p.t + p.s) || GAY.test(p.t + p.s))) return pick(SAD_TIP, d);
   if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
     const q = plainTip(d, b);
     return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? { d, t: '适合听听音乐', s: '放几首喜欢的歌，松快松快' } : q;
   }
   return p;
 }
+/** 白事没完不打头的：理发、喜事、搬家开业。 */
+export const GLAD = /^(理发|剃胎头|满月|百日宴|宴客|结婚|嫁娶|婚嫁|订婚|搬家|开业|装修)/;
 /** 宜的事按家里情况去掉几样：刚办完的；成了家的不说订婚、结婚；怀着的不说搬家、装修、动土、安床。 */
 export const homeYi = (h: Home | undefined, d: string, yi: string[]): string[] => !h ? yi : h.yue?.(d) ? []
-  : yi.filter((l) => !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));
+  : yi.filter((l) => !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.sad?.(d) && GLAD.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));

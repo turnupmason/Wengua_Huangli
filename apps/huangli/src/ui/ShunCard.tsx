@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
+import { homeNow } from '../services/digest';
 import { meBirth, useJia, yearGz } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
@@ -51,7 +52,8 @@ export function ShunCard() {
   const x = all[day], n = Object.keys(all).length;
   const name = day === today ? '今天' : '昨天';
   // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
-  const may = useAsk('shun', ask && !x, ['back', 'daily']);
+  const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
+  const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
   if (!ask || (!x && !may)) return null;
   return (
     <section className="shun-card" aria-label={`${name}过得顺不顺`}>

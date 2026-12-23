@@ -9,21 +9,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { leafAnswer } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
-import type { AlmanacLeafData, EventId } from '../src/domain/almanacShared';
+import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from '../src/domain/almanacShared';
 import { onDay } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
 import { shortSay, weekday } from '../src/domain/forMe';
 import { duoSay } from '../src/domain/duo';
-import { goodHours } from '../src/domain/goodHours';
+import { goodHours, leftSay } from '../src/domain/goodHours';
 import { holidayOf } from '../src/domain/holidays';
 import { CHONG } from '../src/domain/ganzhi';
-import { homeSay, homeTip, type Home } from '../src/domain/homeSay';
+import { dueOn, homeSay, homeTip, type Home } from '../src/domain/homeSay';
 import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
 import { homeNow, mineDay } from '../src/services/digest';
 import { forMeDays } from '../src/services/forMe';
-import { lineItems } from '../src/services/homeLine';
+import { hourSay } from '../src/services/homePlan';
+import { lineItems, lineOf } from '../src/services/homeLine';
 import { hoursFor } from '../src/services/hours';
 import { meBirth, yearGz, type Jia } from '../src/services/jia';
 import { syncRemind } from '../src/services/remind';
@@ -83,6 +84,12 @@ const goodOf = (who: string, d: string, h?: number) => { const hs = todayZiliao(
 /** 不走 App 那份：本人生年地支对过去的那个时辰。 */
 const clashHour = (who: string) => { const b = meBirth(jiaOf(who)); return b ? CHONG(yearGz(b)![1]) : ''; /* 立春前生的算上一年 */ };
 
+/** 第十五轮 A1：句子里点了名的事，按本人算的等级对得上：叫他办的不是凶，叫他另挑的是凶。理发另有「白天没有能用的时辰」一条，只查不和「宜理发」撞。 */
+const NAME = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
+const named = (say: string, tiers: AlmanacLeafData['tiers'], at: string) => {
+  for (const [, xs] of flat(say).matchAll(/宜([^。；，：]+)/g)) for (const x of xs.split('、')) { const e = NAME.get(x); if (e) expect(tiers?.[e] ?? '', `${at}\n点名宜 ${x}`).not.toMatch(/凶/); }
+  for (const [, xs] of flat(say).matchAll(/([^。；，：]+)另挑日子/g)) for (const x of xs.split('、')) { const e = NAME.get(x); if (e && x !== '理发') expect(tiers?.[e] ?? '凶', `${at}\n点名另挑 ${x}`).toMatch(/凶/); }
+};
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] }); server();
   location.hash = '#/today';
@@ -106,6 +113,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       expect(line, at).toContain(t.say);
       expect(line, at).not.toMatch(/诸事不宜|undefined/);
       expect(huangliSay(t, l, '今天', [], homeNow(d)), at).toContain(t.say);
+      named(line, l.tiers, at); if (rang) named(rang, l.tiers, at);
       const g = goodOf(who, d), h = t.mute ? '' : g.h;
       if (bad) expect(g.good.map((x) => x.zhi), at).not.toContain(bad);
       if (rang && i) {
@@ -149,6 +157,8 @@ describe.each(Object.keys(WHO).map((w, i) => [w, i] as const))('今日页画出�
       expect(T(c, '.leaf-yiji .is-ji li'), at).not.toMatch(/考试|看病|求医/);
       const tiers = leafAnswer(d).tiers ?? {};
       if ((['titou', 'yanke', 'chuxing', 'qiyue', 'banjia'] as EventId[]).some((e) => /吉/.test(tiers[e] ?? ''))) expect(T(c, '.leaf-tags') + T(c, '.leaf-sum') + T(c, '.leaf-yiji'), at).not.toContain('诸事不宜');
+      // 今天不宜理发，首句或忌栏看得到（A3）
+      if (!t.mute && (/理发(不宜|大?凶)/.test(T(c, 'button.is-often')) || (!jiaOf(who).birth && /凶/.test(tiers.titou ?? '')))) { seen++; expect(T(c, '.leaf-sum') + T(c, '.leaf-yiji > .is-ji'), at).toContain('理发'); }
       // 常看那几格推的哪天，「这一周」也列着；约人两页同一天
       const w = await weekOfDays(d, jiaOf(who)), cells = T(c, 'button.is-often'), end = plus(w.from, 7);
       for (const [name, e] of [['理发', 'titou'], ['出远门', 'chuxing'], ['签约', 'qiyue']] as const) {
@@ -165,6 +175,88 @@ describe.each(Object.keys(WHO).map((w, i) => [w, i] as const))('今日页画出�
     }
     expect(seen).toBeGreaterThan(0);
   }, 400_000);
+});
+
+// 第十五轮 C1、C3：定好的日子到了当天，整个首页跟着那件事走，不劝改日子
+const DUE: [string, string, Record<string, unknown>, string][] = [
+  ['考试', '2027-01-21', { 'huangli.picked.v1': { kaoshi: ['2027-01-21'] } }, '考试的日子'],
+  ['考试正冲本人', '2027-01-11', { 'huangli.picked.v1': { kaoshi: ['2027-01-11'] }, 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', single: true, birth: '2004-08-16' }] } }, '考试的日子'],
+  ['面试逢杨公忌', '2026-12-29', { 'huangli.picked.v1': { kaoshi: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-29': { n: '面试', a: '2026-12-23' } } }, '面试的日子'],
+  ['签合同', '2026-12-29', { 'huangli.picked.v1': { qiyue: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'qiyue|2026-12-29': { n: '签合同', a: '2026-12-23' } } }, '签合同的日子'],
+  ['入职', '2027-01-21', { 'huangli.picked.v1': { shangren: ['2027-01-21'] }, 'huangli.picked.info.v1': { 'shangren|2027-01-21': { n: '入职', a: '2026-12-23' } } }, '入职的日子'],
+  ['婚礼', '2027-01-16', { 'huangli.picked.v1': { jiaqu: ['2027-01-16'] }, 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', engaged: true, self: '女', birth: '1998-06-12', nvBirth: '1997-09-18' }] } }, '的日子'],
+  ['忌日', '2027-01-05', { 'huangli.family.v1': [{ kind: 'ji', name: '爸爸', m: 11, d: 28, from: '2024-01-09', id: 'a' }] }, '爸爸的忌日'],
+  ['七七碰上除夕', '2027-02-05', { 'huangli.family.v1': [{ kind: 'ji', name: '外婆', m: 11, d: 11, from: '2026-12-19', id: 'a' }] }, '外婆七七'],
+];
+it.each(DUE)('当天不泼冷水：%s', async (_n, d, ls, say) => {
+  localStorage.clear(); phone.notices = [];
+  for (const [k, v] of Object.entries({ ...ls, 'huangli.remind.v1': { daily: '08:00', picked: true, birth: true } })) localStorage.setItem(k, JSON.stringify(v));
+  vi.setSystemTime(new Date(`${d}T07:10`));
+  const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container;
+  await until(() => { expect(T(c, '.leaf-sum')).toContain(say); expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum')).not.toBe(''); });
+  await syncRemind();
+  const rang = phone.notices.filter((x) => new Date(x.schedule.at).toDateString() === new Date().toDateString()).map((x) => x.title + x.body).join('');
+  const seen = ['.leaf-tags', '.leaf-sum', '.leaf-chong-top', '.leaf-hours', '.leaf-ji-lead', '.leaf-yiji .is-ji', '.today-often-head', '.zl-cap'].map((s) => T(c, s)).join('\n') + rang;
+  expect(seen).not.toMatch(/另挑|换一天|改天|正冲|非办不可|都不合适|不赶巧/);
+  expect(flat(T(c, '.leaf-sum')).startsWith('今天是')).toBe(true);
+  expect(T(c, '.shun-card')).toBe('');
+}, 60_000);
+it('外婆做七那段日子：不拿理发打头、不叫人扔东西、不问顺不顺（N26）', async () => {
+  localStorage.clear();
+  localStorage.setItem('huangli.family.v1', JSON.stringify([{ kind: 'ji', name: '外婆', m: 11, d: 11, from: '2026-12-19', id: 'a' }]));
+  localStorage.setItem('huangli.shun.from', JSON.stringify('2026-12-19'));
+  for (let i = 0; i < 50; i += 3) {
+    const d = plus('2026-12-23', i);
+    vi.setSystemTime(new Date(`${d}T18:10`));
+    const { t, l } = await sayOf(d);
+    if (d <= '2027-02-05') expect(`${d} ${leadLine(t, l, goodYi(l.yi, l.tiers), l.tiers, '今天', { home: homeNow(d) })}`).not.toMatch(/理发|扔|旧|请客|结婚|搬家|拜年/);
+  }
+  expect([homeNow('2027-02-05').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-06')]).toEqual([true, true, false]);
+}, 60_000);
+it.each([12, 15, 20])('「今天还有没有好钟点」%s 点：首页、时辰盘、这一周同一句（N17-2）', async (h) => {
+  let rest = 0, over = 0;
+  set('没填', '21:00');
+  for (let i = 0; i < 21; i++) {
+    const d = plus(FROM, i), g = goodOf('没填', d, h), say = leftSay(g);
+    if (!say || g.jie || homeNow(d).days.length) continue;
+    if (g.rest.length) rest++; else over++;
+    if (i % 4 && !(g.rest.length && rest < 3)) continue;
+    vi.setSystemTime(new Date(`${d}T${h}:20`));
+    const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container;
+    await until(() => { expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum')).not.toBe(''); });
+    expect(T(c, '.leaf-hours'), d).toContain(flat(say));
+    expect(T(c, '.zl-sum'), d).toContain(flat(say));
+    const w = (await weekOfDays(d, {} as Jia)).rows.find((x) => x.date === d);
+    if (w) expect(flat(w.say), d).toBe(flat(say));
+    cleanup();
+  }
+  expect(rest + over).toBeGreaterThan(0);
+}, 120_000);
+it('理发当天的钟点存下就不改口，晚上八点后问「剪了吗」（N16-8）', async () => {
+  localStorage.clear(); vi.setSystemTime(new Date('2026-12-26T10:00'));
+  const x = { event: 'titou' as const, name: '理发', date: '2026-12-27' }, first = await hourSay(x);
+  expect(first).toMatch(/\d+–\d+/);
+  vi.setSystemTime(new Date('2026-12-27T19:30'));
+  expect(await hourSay(x)).toBe(first);
+  const f = leafAnswer('2026-12-27') as AlmanacLeafData, t = { say: '今天定好了理发，别忘了去。' };
+  expect([19, 20].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
+  expect([19, 20].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U
+});
+it('没说是哪一方的，先问一句，不拿新郎当本人；选了新娘就都是她（N25-4、5）', async () => {
+  localStorage.clear(); vi.setSystemTime(new Date('2027-01-08T08:30'));
+  localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', engaged: true, birth: '1998-06-12', nvBirth: '2000-09-18' }] }));
+  const c = render(<TodayView date="2027-01-08" onDate={() => {}} onPick={() => {}} />).container;
+  await until(() => expect(T(c, '.leaf-foryou')).toContain('你是新郎还是新娘？'));
+  expect(T(c, '.fm-ahead')).toBe('');
+  [...c.querySelectorAll<HTMLButtonElement>('.leaf-foryou button')].find((x) => /新娘/.test(x.textContent!))!.click();
+  const [her] = await forMeDays('2000-09-18', '2027-01-08', 1);
+  await until(() => expect(T(c, '.leaf-foryou')).toContain(flat(shortSay(her.items[0].say))));
+  expect(T(c, '.leaf-foryou')).toContain('今天对你');
+}, 60_000);
+it('求子这类，首页倒数不写是什么（N23-2）', () => {
+  localStorage.clear();
+  localStorage.setItem('huangli.picked.v1', JSON.stringify({ qiusi: ['2026-12-26'], titou: ['2026-12-26'] }));
+  expect(lineOf(lineItems('2026-12-23', []), '2026-12-23')!.say).toBe('你记下的事还有 3 天');
 });
 
 describe('甲组各条，一条一句', () => {
@@ -239,4 +331,9 @@ describe('甲组各条，一条一句', () => {
     expect([say('2027-01-30', '23'), say('2027-01-31', '23')]).toEqual([expect.stringContaining('小年'), '']);
     expect([say('2027-01-30', '24'), say('2027-01-31', '24')]).toEqual(['', expect.stringContaining('小年')]);
   });
+});
+it('出成绩、发工资只是记一下，不算当天要办的那件（H2）', () => {
+  const h = (name: string, event?: EventId) => ({ days: [{ name, date: '2027-01-20', event }] }) as Home;
+  expect([dueOn(h('考试成绩'), '2027-01-20'), dueOn(h('发工资'), '2027-01-20'), dueOn(h('理发', 'titou'), '2027-01-20')]).toEqual([undefined, undefined, undefined]);
+  expect(dueOn(h('考试', 'kaoshi'), '2027-01-20')?.name).toBe('考试');
 });

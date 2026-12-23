@@ -8,7 +8,7 @@ import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
-import { meBirth, normTime, useJia, type Jia } from '../../services/jia';
+import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
 import { exName, putTa, useTa } from '../../services/ta';
 import { shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
@@ -305,7 +305,8 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
   const [self, other] = i >= 0 ? [pair![i], pair![1 - i]] : [me, ta];
   const put = (a: Someone, b: Someone, quiet = exName(name)) => {
     if (!putTa({ name: name.trim() || call, birth: b.birth, ...(quiet ? { quiet: true as const } : {}) })) return setState('no');
-    if (!mine) save(putBirth(jia, a));
+    // 两人生日都存过、只是没说自己是哪一位的：对得上就记下是哪一位，已存的生日不覆盖
+    if (askSide(jia)) { const self = a.birth === jia.birth ? '男' : a.birth === jia.nvBirth ? '女' : undefined; if (self) save({ ...jia, self }); } else if (!mine) save(putBirth(jia, a));
     setState('saved');
   };
   if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(had.quiet ? `好，${had.name}只记着，不提醒。想看哪天，今日页「今天和${had.name}」里点一下。` : `存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`)}<a className="dj-inline" href="#/today">去看看</a></p>;

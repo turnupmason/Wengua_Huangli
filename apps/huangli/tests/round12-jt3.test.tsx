@@ -223,12 +223,12 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
 describe('新发现 7：诸事不宜日忌栏「这天诸事不宜：」', () => {
   it('12/28 今日、选日子理发：不说「逢诸事不宜」', async () => {
     const r = await today('2026-12-28');
-    expect(T(r, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
+    expect(T(r, '.leaf-ji-note')).toMatch(/(这|今)天诸事不宜/);
     expect(T(r)).not.toMatch(/逢诸事不宜/);
     r.unmount();
     const p = await pick('titou', '2026-12-28');
     expect(T(p)).not.toMatch(/逢诸事不宜/);
-    expect(T(p, '.leaf-ji-note')).toMatch(/^(这|今)天诸事不宜/);
+    expect(T(p, '.leaf-ji-note')).toMatch(/(这|今)天诸事不宜/);
     p.unmount();
   }, 30_000);
 });

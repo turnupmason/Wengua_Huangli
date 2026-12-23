@@ -40,6 +40,8 @@ export interface GoodHours<T extends Hour = Hour> {
   good: T[]; level: string;
   /** 好的已经过了几个。 */
   past: T[];
+  /** 好的都过了，白天还剩几个标「吉」、只是跑长途要避开的。 */
+  rest: T[];
   /** 白天都不行时，跨交节那个时辰交节以后能用的一段。 */
   jh?: T;
   /** 跨交节那个时辰，交节以后能用的（夜里的也算）：只在时辰盘下面说，不拿来推荐。 */
@@ -58,11 +60,14 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   const { pick: good, level } = todayHoursPick(left);
   const after = left.find((x) => jieTag(x).startsWith('跨交节') && /吉/.test(x.verdict) && !!jieClock(x));
   const jh = !good.length && after && isDayHour(after.zhi) ? after : undefined;
+  const rest = good.length || jh || !past.length ? [] : left.filter((x) => /吉/.test(x.verdict) && isDayHour(x.zhi) && !jieTag(x) && farHour(x));
   const far = farAvoid(left as unknown as ZiliaoHour[]);
   const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
-  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
+  return { good, level, past, rest, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
 }
 
+/** 看的是今天，好的几个都过了：首页那行、时辰盘、「这一周」同一句（N17-2：三处三个说法）。还有好的给空。 */
+export const leftSay = (g: GoodHours): string => (g.good.length || g.jh || !g.past.length ? '' : g.rest.length ? `今天还能用 ${spanSay(g.rest.map((x) => x.zhi))}，跑长途的避开` : '今天的好钟点过了，平常事照常');
 /** 每天一句带着的一天十二个时辰（server/digest.ts 出）：等级，出远门要避开的带「*」；jn 交节那天各时辰的注意。 */
 export interface PackedHours { z?: string[]; jn?: Record<string, string> }
 export const packHours = (hours: Hour[]): PackedHours => {

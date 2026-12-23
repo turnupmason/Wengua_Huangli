@@ -167,7 +167,7 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
   useEffect(() => { let live = true; void myDigest().then((xs) => { if (live) setGood(xs.filter((x) => x.j).map((x) => x.d)); }, () => { /* 断网：这一行不列 */ }); return () => { live = false; }; }, [today, jia]);
   const gz = familyGz(jia, today), me = gz.find(([n]) => n === '你') ?? gz[0];
   const rows = monthRows(today, {
-    done: doneDates(today).reverse(), asks, dreams, good,
+    done: doneDates(today).reverse(), asks, dreams, good: good.filter((d) => !me || CHONG(dayGz(d)[1]) !== me[1][1]) /* 冲自己的那天不算吉利（N24-B） */,
     gone: homeAll(`${today.slice(0, 7)}-01`, jia).map((h) => ({ name: h.title, date: h.date })),
     coming: [...picks, ...homeAll(today, jia).map((h) => ({ name: h.title, date: h.date })), ...myFests(today)].sort((a, b) => a.date.localeCompare(b.date)),
     moons: moonDays(today).map((x) => ({ name: x.lunar.endsWith('初一') ? '初一' : '十五', date: x.date })),
