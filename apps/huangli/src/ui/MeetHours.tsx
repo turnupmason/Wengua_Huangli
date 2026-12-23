@@ -1,11 +1,11 @@
 /** 搜「表白」「约会」这类（第十轮复测 p05-5）：直接给今天和最近的周末几点合适；时辰就是今日页那一套，按「我家」去掉冲自己的。
  * 第十一轮 p05-N5、r04-5：每一天点得开、加得进日历；加了的今日页也倒数（记在 keepDates，和做七同一处）。 */
 import { nowClock } from '../domain/almanacShared';
+import { goodHours } from '../domain/goodHours';
 import { zhiRange } from '../domain/hourSay';
-import { jieTag } from '../domain/hourLabels';
-import { openDays } from '../domain/forMe';
 import { fetchZiliao } from '../services/api';
 import { forMeDays } from '../services/forMe';
+import { meetOf } from '../services/meet';
 import { leadBirth, useJia } from '../services/jia';
 import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
@@ -16,7 +16,6 @@ import { keepDates, readKept } from '../services/picked';
 
 /** 见面多在上午 9 点到晚上 9 点 */
 const MEET = '巳午未申酉戌';
-const LV = ['大吉', '吉', '次吉'];
 export function meetDays(today: string): string[] {
   const at = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   return [0, 1, 2, 3, 4, 5, 6, 7].map(at).filter((d, i) => !i || weekday(d) % 6 === 0).slice(0, 3);
@@ -26,7 +25,7 @@ export default function MeetHours({ name }: { name: string }) {
   const { day, h } = nowClock();
   // 填了生日的，和首页「往后几天」约人挑哪天同一处取；没填的列今天和周末（N14-新2）
   const birth = leadBirth(jia);
-  const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => openDays((await forMeDays(birth!, day, 8, jia)).slice(1), 'ren').slice(0, 2)).data;
+  const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => (await meetOf(await forMeDays(birth!, day, 8, jia))).days.filter((d) => d > day).slice(0, 2)).data;
   const days = mine?.length ? [day, ...mine] : meetDays(day);
   const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
@@ -34,13 +33,13 @@ export default function MeetHours({ name }: { name: string }) {
     <div className="pick-meet">
       <p><small>{tidy(mine?.length ? '只列今天，和往后七天里适合约人的日子，和首页「往后几天」一样。' : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</small></p>
       {days.map((d, i) => {
-        const left = hoursFor(r.data!.zl[i].hours, jia).hours.filter((x) => MEET.includes(x.zhi) && !jieTag(x) && (d !== day || 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(x.zhi) + 1 > h));
-        const lv = LV.find((v) => left.some((x) => x.verdict === v));
-        const pick = left.filter((x) => x.verdict === lv).slice(0, 2);
+        // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
+        const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);
+        const pick = g.good.filter((v) => MEET.includes(v.zhi)).slice(0, 2), lv = pick.length ? g.level : '', left = d !== day || h < 21;
         const hash = `#/today?d=${d}`;
         const i0 = pick[0] ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(pick[0].zhi) : 0;
-        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left.length ? '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行' : '合适的钟点已经过了'}`)}</p>
-          {left.length > 0 && <CalendarButton label="就这天，加到日历" name={name} days={() => {
+        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行' : '合适的钟点已经过了'}`)}</p>
+          {left && <CalendarButton label="就这天，加到日历" name={name} days={() => {
             keepDates('meet', [...(readKept().meet ?? []).filter((k) => k.name !== name && k.date >= day), { name, date: d, hash }]);
             return [{ title: name, date: d, ...(lv ? { hours: pick.map((x) => zhiRange(x.zhi)).join('、'), at: [2 * i0 - 1, 2 * i0 + 1] as [number, number] } : {}), url: `${shareBase()}${hash}` }];
           }} />}

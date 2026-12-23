@@ -1,6 +1,6 @@
 /**
  * 今日页首句后面的「为什么」：说今天逢的是什么、管哪些事、那件小事从哪来（30 天验收 L01-5、L05-11：原来把上一句又说一遍）。
- * 月忌哪三天、只管大事，照撕页宜忌说明和 1.27.0（《协纪》卷十月忌所宜：剃头、求医）；「诸事不宜」照《协纪》月表这一天的原话（server/almanac.ts buyi）。
+ * 月忌哪三天、只管大事，照撕页宜忌说明和 1.27.0（《协纪》卷十月忌所宜：剃头、求医）；「诸事不宜」照《协纪》月表这一天（server/almanac.ts buyi）。
  */
 import { showLabel, type AlmanacLeafData } from './almanacShared';
 import type { DayTip } from './dayTip';
@@ -13,7 +13,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   if (laoJi(f.ji) === '月忌') out.push(`月忌是每月初五、十四、廿三，${day}${f.lunarLabel.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内`);
   if (f.ji.includes('杨公忌日')) out.push(`杨公忌一年十三天上下，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`);
   if (f.jianchu === '破' && !o.me) out.push(`${day}是破日，和这个月相冲，书上说搬家、结婚、开业、签约这些大事避开`);
-  if (f.ji.includes('诸事不宜')) out.push(`《协纪辨方书》${day}写着「诸事不宜」，说的是要挑日子的大事`);
+  if (f.ji.includes('诸事不宜')) out.push(`《协纪辨方书》把${day}排在最末一等，说的是要挑日子的大事`);
   const mark = f.ji.find((x) => !LEAF_EVENT.has(x) && !/诸事不宜|月忌|杨公忌|月破/.test(x));
   const gloss = mark && GLOSS[mark.replace(/日?（.*$|日$/g, '')];
   if (gloss) out.push(`${day}逢${mark.replace(/（.*$/, '')}：${gloss}`);

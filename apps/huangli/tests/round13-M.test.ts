@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { REST } from '../src/domain/talk';
 import { forMeDays } from '../src/services/forMe';
 import { loadStore, meBirth } from '../src/services/jia';
-import { leadOn } from '../src/services/talk';
+import { readTalks } from '../src/services/talk';
 import { PEOPLE, phone, server, walk } from './round13-M-walk';
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
 vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()), holidayDefault: () => 'cn' }));
@@ -27,7 +27,7 @@ describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily
       expect(w.d).toBe(day);
       const birth = meBirth(loadStore().sets[loadStore().cur] ?? {});
       const f = birth ? (await forMeDays(birth, day, 1))[0] : undefined;
-      wid.push({ ...w, lead: f && leadOn(f)?.head });
+      wid.push({ ...w, lead: f && LEAD.exec(readTalks().find((t) => t.d === day)?.say ?? '')?.[0].slice(0, -1) });
     });
     if (process.env.OUT) appendFileSync(process.env.OUT, `\n\n==== ${who} ${daily}（${all.length} 条）\n${all.map((x) => `${x.at.slice(5)} ${x.title}｜${x.body}`).join('\n')}`);
     const xs = all.filter((x) => /^(明天)?周./.test(x.title)).map((x) => ({ ...x, d: night ? next(x.at.slice(0, 10)) : x.at.slice(0, 10), lead: LEAD.exec(x.body) }));

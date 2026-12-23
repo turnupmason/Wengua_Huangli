@@ -10,7 +10,8 @@ import { answerMember, answerOften, handleAlmanacRequest, leafAnswer } from '../
 import { digestOf } from '../server/digest';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, tierOf, type AlmanacEventAnswer, type EventId } from '../src/domain/almanacShared';
-import { mineDays, titleOf } from '../src/domain/digest';
+import { mineDays } from '../src/domain/digest';
+import { leafDay } from '../src/domain/leafDay';
 import { hourPlan } from '../src/domain/decisive';
 import { bestHours, farAvoid } from '../src/domain/hourSay';
 import { bigBad, BIG_LABELS, isQuiet, leafSummary, tagSay } from '../src/domain/plain';
@@ -77,7 +78,7 @@ describe('今日页说宜不宜 = 选日子按我家的等级（2027 年 1、2 �
         say('总评', s, yiIn(s));
         const sh = todayShare(f, todayZiliao(d).hours);
         say('分享', sh.summary, [...yiIn(sh.summary), ...sh.yi]);
-        const t = titleOf(sh, f.festival);
+        const t = mineDays([leafDay(leaf)], (_d, l) => ts.get(idOf.get(l)!))[0].t;
         say('明天一行', t, yiIn(t));
       }
       // 提醒、小组件：每天一句按我家筛过

@@ -4,11 +4,10 @@
  */
 import { leafAnswer, type Tz } from './almanac';
 import { todayZiliao } from './today-extra';
-import { todayShare } from '../src/domain/todayShare';
 import { goodHours, packHours, type PackedHours } from '../src/domain/goodHours';
-import { festLead } from '../src/domain/plain';
+import { leafDay } from '../src/domain/leafDay';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
-import { bodyOf, commonJi, commonYi, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
+import type { DigestDay } from '../src/domain/digest';
 
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
@@ -19,18 +18,7 @@ export const hoursOn = (d: string, tz?: Tz): PackedHours & { h: string } => { co
 export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = leafAnswer): DigestDay[] {
   return Array.from({ length: n }, (_, i) => {
     const d = add(from, i);
-    const leaf = leafFor(d);
-    const hours = todayZiliao(d, tz?.(d) ?? 0).hours;
-    const t = todayShare(leaf, hours, undefined, false, undefined, { clock: { day: '', h: 0 } });
-    const yi = commonYi(t.yi).slice(0, 3);
-    const lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji);
-    // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
-    const off = t.jiNote ? ['搬家、结婚等大事'] : commonJi(t.ji).slice(0, 2);
-    const { h, v } = goodHours(hours);
-    const x: Omit<DigestDay, 't' | 's'> = {
-      d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), ...(v ? { v } : {}), ...packHours(hours), p: t.tip,
-    };
-    return { ...x, t: titleOf(t, leaf.festival), s: bodyOf(x) };
+    const hours = todayZiliao(d, tz?.(d) ?? 0).hours, { h, v } = goodHours(hours);
+    return { ...leafDay(leafFor(d)), ...(h ? { h } : {}), ...(v ? { v } : {}), ...packHours(hours) };
   });
 }

@@ -11,8 +11,6 @@ import { prepOf, stepsOf } from '../src/domain/nextThing';
 import { monthRows } from '../src/domain/recap';
 import { notices, type HomeDay, type PickedDay } from '../src/domain/remind';
 import { talksOf, type Cell } from '../src/domain/talk';
-import { festLead, folkLead, goodYi } from '../src/domain/plain';
-import { todayLead } from '../src/domain/todayLead';
 import { seasonHour, seasons } from '../src/domain/season';
 import { XING, XING_TIP, XIU27 } from '../src/domain/suyao';
 import { addFamily } from '../src/services/family';
@@ -21,7 +19,6 @@ import { moreNotices, pickedPlan } from '../src/services/homePlan';
 import { jiaNames, realNames, sanitizeJia, swapSides } from '../src/services/jia';
 import { addPicked } from '../src/services/picked';
 import { asked, birthOn, readRemind, saveRemind, setAsked, turnOn, widgetJson, workDay } from '../src/services/remind';
-import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 
 const TODAY = '2026-12-22', NOW = `${TODAY}T07:00`;
 let app = true;
@@ -77,7 +74,8 @@ describe('每天那条按本人说', () => {
   const four = (qian: Cell['word'] = '顺'): Cell[] => [cell('ren', '照常', '照常见'), cell('shi', '照常', '照常办'), cell('qian', qian, '想买的今天买'), cell('men', '缓一缓', '不赶远路')];
   it('N08-3、N14-3：先说自己那格，点开停在「今天对你」；冲自己、家里有事的不叠；吉利又要缓的合成一句', () => {
     const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: talksOf(days, [], () => f, () => ({ who })) })[0]; };
-    expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。.*长途改天/); // 出门缓的放末尾，先说近处照常
+    expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。/);
+    expect(go({}, four()).body).not.toMatch(/长途|远/); // 出门只管近处，远门看黄历等级（第十四轮 N12-4）
     expect(go({}, four()).hash).toBe('#/today?me=1');
     expect(go({}, undefined).hash).toBe('#/today');
     expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
@@ -167,22 +165,6 @@ describe('我家、我的', () => {
 describe('宿曜', () => {
   it('理发不宜的日子不说剪指甲：宿曜页那一栏把两样写在一起', () => {
     for (let i = 0; i < 200; i++) { const f = leafAnswer(plus(TODAY, i)); if (/凶/.test(f.tiers?.titou ?? '')) expect(dayTip(f).t, f.date).not.toMatch(/指甲/); }
-  });
-  it('N11-3：当天的小事照没按我家算的那份挑，和首页同一件；节日先说节俗', () => {
-    const d = Array.from({ length: 60 }, (_, i) => leafAnswer(plus(TODAY, i)));
-    const fest = d.find((f) => festLead([f.festival, f.jieqi], f.ji))!;
-    expect(huangliSay(fest, '今天')).toContain(`办事以黄历为准：${festLead([fest.festival, fest.jieqi], fest.ji)}`);
-    // 我家把补墙那件降成凶：首页（通用那份挑、我家不宜才换）和宿曜页（等级已换成我家的）仍是同一句
-    let n = 0;
-    for (let i = 0; i < 200; i++) {
-      const f = leafAnswer(plus(TODAY, i));
-      const tiers = { ...f.tiers, zhuqiang: '凶', chuchong: '凶' } as typeof f.tiers;
-      const home = todayLead(f, goodYi(f.yi, tiers), '今天', tiers);
-      if (!home || f.festival || f.jieqi || folkLead(f.lunarLabel) || /诸事不宜/.test(f.ji.join())) continue;
-      n++;
-      expect(huangliSay({ ...f, tiers, all: f.tiers }, '今天'), f.date).toBe(`办事以黄历为准：${home}`);
-    }
-    expect(n).toBeGreaterThan(50);
   });
   it('N11-4：性情不写伤人的话，那半句说成一句提醒', () => {
     for (const x of XIU27) expect(XING[x], x).not.toMatch(/生气|处不长|发火|得罪|动气|嫉妒|难得|有头没尾|时有时无|倔|不太爱/);

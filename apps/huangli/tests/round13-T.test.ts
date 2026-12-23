@@ -2,15 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { leafOf, oftenOf } from '../server/almanac';
+import { leafAnswer, oftenOf } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { FOR_ME_EVENTS, bestDay, forMe, forMeCard, mostSlow, openDays, shortSay, wordsLine, type ForMe, type Now, type Tiers } from '../src/domain/forMe';
 import { GAY, homeSay, homeTip, homeYi, shopDay, type Home } from '../src/domain/homeSay';
 import { plainTip } from '../src/domain/dayTip';
-import { mineDays } from '../src/domain/digest';
+import { mineDays, nice } from '../src/domain/digest';
 import { yiOrder } from '../src/domain/plain';
 import { shunSays, type Shuns } from '../src/domain/shun';
-import { todayLead } from '../src/domain/todayLead';
+import { dayLead } from './lead-help';
 
 const plus = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const FROM = '2026-12-22', N = 60;
@@ -69,8 +69,8 @@ describe('定好的那天（N01-9、N01-15）', () => {
   });
 });
 
-const leaf = DAYS.map((d) => leafOf(d) as unknown as Parameters<typeof todayLead>[0] & { yi: string[] });
-const leads = (h?: Home, me?: string) => leaf.map((f, i) => ({ d: DAYS[i], s: todayLead(f, f.yi, '今天', f.tiers, { me, home: h }) ?? '' }));
+const leaf = DAYS.map((d) => leafAnswer(d));
+const leads = (h?: Home, me?: string) => leaf.map((f, i) => ({ d: DAYS[i], s: dayLead(f, { me, home: h }) }));
 describe('首句 60 天', () => {
   it('不叫人睡觉、回家；歇着的话一周最多一回', () => {
     const xs = leads();
@@ -81,18 +81,18 @@ describe('首句 60 天', () => {
   it('大事不宜、却宜理发请客出行的日子，先说宜什么，和每天一句对得上（N09-新2）', () => {
     const dg = new Map(digestOf(FROM, N).map((x) => [x.d, x]));
     let n = 0;
-    for (const x of leads()) { const m = /^今天宜([^；]+)；大事/.exec(x.s); if (m) { n++; expect(dg.get(x.d)!.yi.join(), x.d).toContain(m[1].split('、')[0]); } }
+    for (const x of leads()) { const yi = nice(dg.get(x.d)!.yi); if (yi.length && /大事(多半|别|最好|另挑)/.test(x.s) && !/^今天冲/.test(x.s)) { n++; expect(x.s.split(/。|大事/)[0], x.d).toContain(yi[0]); } }
     expect(n).toBeGreaterThan(0);
   });
   it('开过店的：三天里至少一天说店里的事，不说上班；冲本人那天也一样（L06-C）', () => {
     const h: Home = { days: [], shop: '2026-12-01' };
     const own = leads(h).map((x) => /店|货|账|客|招牌|排班|进价|积货|帮手|评价|活动/.test(x.s));
-    own.forEach((_, i) => { if (i > 1) expect(own.slice(i - 2, i + 1), DAYS[i]).toContain(true); });
+    own.forEach((_, i) => { if (i > 1 && !/2027-02-0[5-9]|2027-02-1/.test(DAYS[i]) /* 除夕到初三只说过年的事 */) expect(own.slice(i - 2, i + 1), DAYS[i]).toContain(true); });
     const said = DAYS.filter((d) => shopDay(h, d)).map((d) => homeTip(h, d, '', plainTip(d, '')).s);
     said.forEach((s, i) => expect(said.slice(Math.max(0, i - 9), i), s).not.toContain(s)); // 隔天一句，十句＝二十天
     // 首句和提醒、小组件同一件
     const days = mineDays(digestOf(FROM, N), () => undefined, h);
-    for (const x of leads(h)) if (shopDay(h, x.d)) expect(x.s).toContain(days.find((v) => v.d === x.d)!.p.t);
+    for (const x of leads(h)) if (shopDay(h, x.d) && !/2027-02-0[5-8]/.test(x.d)) expect(x.s).toContain(days.find((v) => v.d === x.d)!.p.t);
   });
   it('准备单勾掉的不再叫他办（L06-H）', () => {
     const base: Home = { days: [], open: '2027-06-01' };

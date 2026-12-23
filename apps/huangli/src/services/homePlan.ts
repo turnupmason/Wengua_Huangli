@@ -136,7 +136,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
     name: h.title, date: h.date, show: [h.tell, plus(h.date, -14)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
-  const fest = seasons(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, days.find((x) => x.d === s.date)?.h).what }));
+  const fest = seasons(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, days.find((x) => x.d === s.date)?.h).what }));
   const next = past(today, 366).flatMap(follows).filter((x) => x.date >= today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];

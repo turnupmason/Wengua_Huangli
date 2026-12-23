@@ -7,28 +7,27 @@ export interface DigestDay extends PackedHours { off?: string[]; d: string; w: s
 
 export const isJiDay = (t: Pick<TodayShare, 'summary'>) => /吉利的一天/.test(t.summary);
 /**
- * 一句只举两三件，只举如今真会办的；都是作厕、筑墙这类的日子，说当天能做的小事（完整的宜忌在今日页）。
- * 扫墓、祭祀、洗头不举（D-0042 第三条：清早头一句是上坟，晦气；清明有节俗那句，自家忌日有 homeSay.ts）。
- * 看病也不举：清早的通知、小组件头一句是看病，触霉头（N08-6）。
- * 买房（随手看的人第一眼不是自己的事，L01-3）、满月酒（判定和宴客同一条，举一件就够）也不举，宜栏照列。
+ * 每天那句、标题、小组件里举的宜，只有这几样，叫法也只有这一种：平常人自己会挑日子办的（D-0044，第十四轮 N13-4：首页说「宴客开席、借出钱款」，提醒说「请客吃饭、装修」）。
+ * 不举的宜栏照列：借钱给人的不劝；考试、上任、看病的日子不是自己挑的；上坟、祭祀清早不提（D-0042 第三条）；安床跟着婚礼、生孩子走。常办的在前。
  */
-const COMMON = /^(搬家|嫁娶|结婚|订婚|开业|签约|装修|室内装修|破土|动土|宴客|安床|入学|考试|上任|出行|收账|理发|借出|打扫|买车|求职)/;
-export const commonYi = (xs: string[]) => xs.filter((x) => COMMON.test(x));
+const NICE: [RegExp, string][] = [[/^理发/, '理发'], [/^宴客/, '请客吃饭'], [/^出行/, '出远门'], [/^收账/, '收账'], [/^买车/, '买车'], [/^签约/, '签约'], [/^搬家/, '搬家'], [/^订婚/, '订婚'], [/^(结婚|嫁娶|婚嫁)/, '结婚'], [/^入学/, '报名上课'], [/^(室内)?装修/, '装修'], [/^开业/, '开业'], [/^(破土|动土)/, '动土'], [/^买房/, '买房']];
+export const nice = (xs: string[]) => NICE.filter(([re]) => xs.some((x) => re.test(x))).map(([, n]) => n);
+/** 宜栏里的这几样，按 NICE 的次序。 */
+export const commonYi = (xs: string[]) => NICE.flatMap(([re]) => xs.filter((x) => re.test(x)));
 /** 忌里只举挪得动的大事：不叫人看病、考试、洗澡改天（L03-1、L02-6）。 */
 const BIG_JI = /^(搬家|嫁娶|结婚|订婚|开业|签约|买房|装修|室内装修|破土|动土|安床|上任|出行|买车)/;
 export const commonJi = (xs: string[]) => xs.filter((x) => BIG_JI.test(x));
 /** 宜的头两件逢单日对调，连着两天宜一样的事，字也不一样（第十一轮 r01、r38）。 */
 const turn = (yi: string[], d: string) => (evenDay(d) || yi.length < 2 ? yi : [yi[1], yi[0], ...yi.slice(2)]);
 /** 短题：小组件大字、今日页「明天」一行、日历订阅同一句。吉日说宜什么；没有大事可办的写一件小事，不写「不吉」（D-0038 第五节）。 */
-const titleIn = ({ yi, j, p }: Pick<DigestDay, 'yi' | 'j' | 'p'>) => (!yi.length ? p.t
+export const titleIn = ({ yi, j, p }: Pick<DigestDay, 'yi' | 'j' | 'p'>) => (!yi.length ? p.t
   // 只宜一件的，逢单日后面带上小事（两天都「宜理发」也不同句）
-  : yi.length === 1 && !evenDay(p.d) && p.k !== yi[0] ? `宜${yi[0]}，${p.t}`
-    : `${j ? '吉日，' : ''}宜${turn(yi, p.d).slice(0, 2).join('、')}`);
-export const titleOf = (t: Pick<TodayShare, 'summary' | 'yi' | 'tip'>, festival?: string) => { const yi = commonYi(t.yi).slice(0, 3); return (!yi.length && t.yi.length && festival) || titleIn({ yi, j: isJiDay(t) || undefined, p: t.tip }); };
+  : yi.length === 1 && !evenDay(p.d) && p.k !== yi[0] ? `宜${nice(yi)[0]}，${p.t}`
+    : `${j ? '吉日，' : ''}宜${turn(nice(yi), p.d).slice(0, 2).join('、')}`);
 /** 正文：先说能做什么，后说大事另挑。不报下个吉利的日子（L05-9：两周说了七次）。 */
 export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
   const say = x.yi.length
-    ? `${x.j ? '吉利的一天，' : ''}宜${turn(x.yi, x.d).join('、')}${x.ji.length ? `；${x.ji.join('、')}另挑日子` : ''}。${x.yi.length === 1 ? `${x.p.s}。` : ''}`
+    ? `${x.j ? '吉利的一天，' : ''}宜${turn(nice(x.yi).slice(0, 3), x.d).join('、')}${x.ji.length ? `；${x.ji.join('、')}另挑日子` : ''}。${x.yi.length === 1 ? `${x.p.s}。` : ''}`
     : `${x.p.s}。${x.ji.length ? '大事另挑日子。' : ''}`;
   return `${x.e ?? ''}${say}`;
 }
@@ -45,7 +44,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     const say = homeSay(home, x.d);
     if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: true };
     // 开店的隔天说一件店里的事，和今日页首句同一件（todayLead.ts，L06-C）
-    if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: p.t, s: `${p.s}。${yi.length ? `也宜${yi.slice(0, 2).join('、')}。` : ''}` };
+    if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: p.t, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };
     if (yi.length === x.yi.length && p === x.p) return x;
     // 坐月子的不接「大事另挑」：本来就不办
     const y = { ...x, yi, p, j: yi.length ? x.j : undefined, ...(home?.yue?.(x.d) ? { ji: [] } : {}) };

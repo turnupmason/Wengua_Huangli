@@ -2,7 +2,7 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, overseas, showLabel, type AlmanacZonghe, type EventId } from './almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
 import { commonYi } from './digest';
 
 // 第六轮 L-11：坐山、归忌、四煞、凶煞这几个术语说白话，括号留原名（选日子理由、时辰表、今日、分享同一说法）
@@ -66,7 +66,8 @@ export const OLD_NAME: Record<string, string> = {
   收账纳财: '纳财', 破土动工: '动土', 上任入职: '上官赴任', 祈福还愿: '祈福', 宴客开席: '会亲友',
 };
 // 标签服从总评（第三轮 A-02、A-03）：诸事不宜、破日旁不挂绿色「吉利」；黑道日而仍有宜办的事，不说「不太吉利」
-export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }): { text: string; good: boolean | null }[] {
+/** soft：首句说大事另挑、放一放的那天，黄道日只留名称，不写「吉利」「容易办成」（N19-5：绿牌说吉利，下一句叫他别办）。 */
+export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }, soft = false): { text: string; good: boolean | null }[] {
   // 第六轮回归 A-07、新发现 6：宜栏里按这件事合看都不吉的，不当「宜」算（不挂「吉利」）
   const f = { ...f0, yi: f0.yi && goodYi(f0.yi, f0.tiers) };
   const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日：吉利', true], 黑道: ['黑道日：不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
@@ -78,16 +79,17 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   const noDay = !!wang || !!f.ji?.includes('诸事不宜');
   // 第五轮 A-07：月忌先说「逢月忌」（同是月忌的两天写法一样）；诸事不宜先说结论
   // 第十一轮 r04-8、r36-8：诸事不宜、月忌、破日不再写「虽是黄道日」，又好又坏不知道听哪句（点标签、点「?」仍讲黄道是什么）
-  const but = hh?.[1] ? (wang ? `逢${wang}` : f.ji?.includes('诸事不宜') ? '诸事不宜' : f.jianchu === '破' ? '逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
+  const but = hh?.[1] ? (wang ? `逢${wang}` : f.ji?.includes('诸事不宜') ? bigMost(f.tiers) : f.jianchu === '破' ? '逢破日' : f.yi && !f.yi.length ? (f0.ji && fewYi(f0.yi ?? [], f0.ji) ? '黄道日，但能办的事不多' : '黄道日') : f.yi && f.ji && fewYi(f.yi, f.ji) ? '黄道日，但能办的事不多' /* 第八轮 D9（x13、x14、x15）：和宜栏空那一支同一句 */ : '') : f.huangHei === '黑道' && !f.ji?.includes('诸事不宜') && f.jianchu !== '破' && f.yi?.length ? '黑道日，宜的几件照办' : '';
   // 30 天验收 L02-9：黑道又没有宜办的，合成一枚，只留一个结论（原来「黑道日：不太吉利」旁边挂「建日：万事起头」）
   if (f.huangHei === '黑道' && f.yi && !f.yi.length) return [{ text: `黑道日、${f.jianchu}日：大事另挑`, good: null }];
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清
   if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日：大事另挑，宜的几件照办`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
   if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日：宜的几件照办`, good: null }];
+  if (soft && hh?.[1] && !but && f.jianchu !== '破') return [{ text: `${f.huangHei === '黄道' ? '黄道日' : '可用的日子'}、${f.jianchu}日`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
-    { text: noDay ? `${f.jianchu}日` : `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
+    { text: noDay || (soft && f.jianchu !== '破') ? `${f.jianchu}日` : `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
   ];
 }
 
@@ -206,8 +208,19 @@ const bigList = (ok: string[]) => `${ok.slice(0, 3).join('、')}${ok.length > 3 
 const JI_BIG: [EventId, string][] = [['banjia', '搬家'], ['qiyue', '签约'], ['kaiye', '开业'], ['jiaqu', '结婚'], ['dongtu', '动土'], ['anchuang', '安床']];
 export const jiLead = (tiers?: Tiers) => {
   const xs = JI_BIG.filter(([id]) => !tiers?.[id] || /凶/.test(tiers[id]!)).slice(0, 4).map(([, l]) => l);
-  return `${xs.length ? `${xs.join('、')}等` : ''}大事${bigOk(tiers).length ? '多半' : '都'}不宜`;
+  return `${xs.length ? `${xs.join('、')}等` : ''}${bigMost(tiers)}`;
 };
+/** 大事里有一件不到「凶」的就说「多半」（第十四轮 N16-3：「诸事不宜」下面写着「理发 上吉」「签约 平」）。 */
+export const bigMost = (tiers?: Tiers) => `大事${BIG.some(([id]) => tiers?.[id] && !/凶/.test(tiers[id]!)) ? '多半' : '都'}不宜`;
+/** 照习俗拜神的日子：初一、十五，尾牙、送灶、除夕、清明、中元、冬至，大家常拜的神诞（lunarNext.ts SHEN）。 */
+const BAI = /月(初一|十五)$|^(正月初九|二月(初二|初三|十九)|三月廿三|四月(初八|廿八)|六月(十九|廿三)|七月(廿二|三十)|八月初三|冬月(初四|十七)|腊月(十六|廿三|廿四))$/;
+type JiLeaf = Pick<AlmanacLeafData, 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'festival' | 'jieqi'>>;
+const baiDay = (f: Omit<JiLeaf, 'ji'>) => /除夕|中元/.test(f.festival ?? '') || /清明|冬至/.test(f.jieqi ?? '') || BAI.test(f.lunarLabel ?? '');
+/** 忌里不列的：考试、看病的日子不是自己挑的，照常去（N07-3、N13-1）；求子不挂在首页（N23-3）；拜神的日子照常拜（N21-5）。页面、分享、「其余」同一份。 */
+export const jiHush = (x: string, f: Omit<JiLeaf, 'ji'>) => /^(考试|求医|看病|求子)/.test(x) || (x === '祭祀拜神' && baiDay(f));
+export const jiShown = (f: JiLeaf) => f.ji.filter((x) => !jiHush(x, f));
+/** 上面不列的，说一句照常：「考试、看病照常去；拜神照常拜。」 */
+export const jiGoSay = (f: JiLeaf) => { const go = [f.ji.includes('考试面试') && '考试', f.ji.includes('求医就诊') && '看病'].filter(Boolean).join('、'); return [go && `${go}照常去`, f.ji.includes('祭祀拜神') && baiDay(f) && '拜神照常拜'].filter(Boolean).join('；'); };
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
 /** 不是吉日、只宜几件的日子（leafSummary 那一句）：不用绿色，也不当「吉利的一天」。 */

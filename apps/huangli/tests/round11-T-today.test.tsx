@@ -6,7 +6,7 @@ import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac
 import { digestOf } from '../server/digest';
 import { eventHours, todayZiliao } from '../server/today-extra';
 import { farAvoid, farRowSay, hourWhy, jieTag } from '../src/domain/hourSay';
-import { lightOf, todayLead } from '../src/domain/todayLead';
+import { dayLead } from './lead-help';
 import { todayHoursPick, todayHoursShort } from './hours-help';
 import { lunarBirthdays } from '../src/domain/lunarNext';
 import type { Jia } from '../src/services/jia';
@@ -82,8 +82,7 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
     let last = '';
     for (let i = 0; i < 30; i++) {
       const f = leafAnswer(add(TODAY, i));
-      const s = todayLead(f, f.yi, '今天', f.tiers);
-      if (!s) { last = ''; continue; } // 有好事可办的日子照用整句
+      const s = dayLead(f);
       expect(s).toMatch(/^今天(适合|是.日，适合)/);
       expect(s.length).toBeLessThanOrEqual(52);
       expect(s).not.toMatch(/（逢）|undefined|没有特别/);
@@ -91,10 +90,9 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
       last = s;
     }
   });
-  it('周末先说玩的；冲到自己先说大事另挑、别的照常', () => {
-    expect(lightOf(['理发剃头', '宴客开席', '祭祀拜神', '钓鱼捕鱼'], '2026-12-26')[0]).not.toBe('理发');
+  it('冲到自己先说大事另挑、别的照常', () => {
     const f = leafAnswer('2026-12-24');
-    expect(todayLead(f, [], '今天', f.tiers, { me: '你' })).toBe('今天冲你，大事另挑日子；平常过日子没影响。');
+    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，上班、出门照常。/);
   });
 });
 

@@ -23,7 +23,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
   const lead = meBirth(curJia());
   const says = (f: ForMe | null) => f?.items.map((x) => shortSay(x.say)) ?? [];
-  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
+  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x);
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */

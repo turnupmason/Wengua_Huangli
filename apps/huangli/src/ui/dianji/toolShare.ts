@@ -4,7 +4,7 @@
  */
 import { follow } from '../../domain/fanti';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -66,7 +66,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const yRule = yBig + (big.length - 1) * 100 + sub.length * 56 + 70;
   const top = yRule + 84;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
-  canvas.height = top + need + footH(!!x.qr) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
+  canvas.height = top + need + footH(!!qrOf(x.qr?.url)) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
   const h = canvas.height;
   const { ink } = cardInk(x);
   paintLeaf(ctx, h, { left: x.tool, sang: x.sang });
@@ -105,7 +105,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     }
     y += 24;
   }
-  paintFooter(ctx, h, { qr: x.qr?.url, caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
+  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */

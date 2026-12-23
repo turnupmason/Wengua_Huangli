@@ -12,7 +12,7 @@ import { nearBest } from '../src/domain/nearBest';
 import { whyDay } from '../src/domain/whyDay';
 import type { Jia } from '../src/services/jia';
 import { afterCare, TodayView } from '../src/ui/TodayView';
-import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
+import { dayLead } from './lead-help';
 
 const at = (d: string, hm = '12:10') => vi.setSystemTime(new Date(`${d}T${hm}:00`));
 beforeEach(() => {
@@ -135,8 +135,8 @@ describe('就地问生日（L01-4）', () => {
 describe('一处一个说法', () => {
   it('冲我那天宿曜页用今日页同一句，不再「吉利的一天，宜扫墓」（L02-3）；不冲的也先说能做的小事', () => {
     const f = leafAnswer('2026-12-24');
-    expect(huangliSay(f, '今天', { me: '你' })).toMatch(/^办事以黄历为准：今天冲你，大事另挑日子；/);
-    for (const d of ['2026-12-23', '2026-12-25', '2027-01-04', '2027-01-05']) expect(huangliSay(leafAnswer(d), '今天'), d).not.toMatch(/扫墓|祭墓|宜买房/);
+    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，/);
+    for (const d of ['2026-12-23', '2026-12-25', '2027-01-04', '2027-01-05']) expect(dayLead(leafAnswer(d)), d).not.toMatch(/扫墓|祭墓/);
   });
   it('有一件大事还能办的，分享图写「多半不宜」（L03-7）', () => {
     const t = { ji: [], jiMore: 0, jiNote: '逢月忌' };

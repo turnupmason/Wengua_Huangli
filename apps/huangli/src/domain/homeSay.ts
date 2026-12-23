@@ -16,6 +16,8 @@ export interface Home {
   open?: string;
   /** 已经开了业的那天。 */
   shop?: string;
+  /** 厂子、店早就开着，定的是年后开工、复工那天：不当开新店（N21-3）。 */
+  again?: string;
   /** 开业那张准备单里已经勾掉的，原文（L06-H）。 */
   did?: string[];
   /** 忌日、做七前后七天（19-E）。 */
@@ -59,7 +61,7 @@ export const GAY = /新衣|花衣服|外套|帽子|打扮|逛|热闹|乐一乐|�
 /** 叫人歇着、睡觉、回家的：早上六点看见触霉头（N08-12、D-0044）；提醒、小组件（talk.ts）和首句都照它。 */
 export const REST = /早点睡|早睡|早点回家|早点收工|歇|躺|泡.{0,2}脚|休息|熬夜/;
 /** 开店的人没有「上班」「下班」（L06-C）。 */
-export const noJob = (h: Home | undefined, s: string) => (h?.open || h?.shop ? s.replace(/上班、/g, '') : s);
+export const noJob = (h: Home | undefined, s: string) => (h?.open || h?.shop || h?.again ? s.replace(/上班、/g, '') : s);
 
 /** 坐月子：只说歇着、搭把手、带宝宝，不说上班出门，不说看病吃药的话。二十多件，二十天里不重（D-0044）。 */
 const YUE: [string, string][] = [
@@ -87,13 +89,20 @@ const KAI: [string, string][] = [
   ['适合拍拍店里', '拍两张店里的照片，发出去'], ['适合清清积货', '放久了的，打个折清掉'], ['适合比比进价', '常进的几样，再问一家价钱'],
   ['适合排排班', '下周谁哪天来，先排好'], ['适合谢谢帮手', '帮过忙的人，发个消息谢一声'], ['适合看看评价', '客人写的评价，看一遍，回一句'],
 ];
+/** 定了年后开工、复工的，开工前隔天说一件（N21-3：开了好几年的厂，叫他想店名、看人流）。 */
+const GONG: [string, string][] = [
+  ['适合问问工人', '过年谁哪天走、初几回来，先问清'], ['适合备红包', '开工红包包多少，先算个数'], ['适合点点料', '年后头一批要用的料，点一点缺什么'],
+  ['适合订开工饭', '开工那天一起吃顿饭，位子先订'], ['适合看看机器', '机器、电路看一遍，有毛病的趁停工修'], ['适合对对账', '年前该收该付的，对一对'],
+  ['适合问问老客', '老客户年后要什么，先问一声'], ['适合排排班', '开工头一周谁做哪样，先排好'], ['适合发个通知', '哪天开工，写一条发到群里'],
+  ['适合理理仓库', '仓库、车间收拾一下，回来就能干'], ['适合约试机器', '开工前一天机器先空转一遍，定好谁来试'], ['适合查查安全', '灭火器、电闸看一眼，到期的换掉'],
+];
 /** 当地放假那天，店里的事也歇一歇（L06-E：圣诞节街上的店都关着，叫人去看人流）。 */
 const DIAN_OFF: [string, string][] = [
   ['适合陪陪家里人', '店里的事先放放，和家里人吃顿饭'], ['适合想想店里', '店里哪样做得最好，记下来'], ['适合给老客问好', '给常来的客人发句问候'],
   ['适合看看街景', '路过别家店，看看人家怎么布置'], ['适合翻翻旧账', '翻翻店里的老照片、旧单子'],
 ];
 /** 这天的小事说店里的：开业前、开了业都隔天说，三天里至少有一天（L06-C）。 */
-export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop)) && dayNo(d) % 2 === 0;
+export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop) || (!!h.again && d < h.again)) && dayNo(d) % 2 === 0;
 /** 怀着孩子不说的小事：修补、钉墙、挪柜子、泡脚（L05-I）。 */
 const HEAVY = /修|补|钉|螺丝|柜|墙|搬|囤|泡脚/;
 const pick = (xs: [string, string, RegExp?][], d: string, n = dayNo(d)): DayTip => { const [t, s] = xs[n % xs.length]; return { d, t, s }; };
@@ -102,7 +111,7 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   if (h?.yue?.(d)) return pick(YUE, d);
   if (h && shopDay(h, d)) {
     const n = Math.floor(dayNo(d) / 2);
-    return pick(h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);
+    return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);
   }
   if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
     const q = plainTip(d, b);

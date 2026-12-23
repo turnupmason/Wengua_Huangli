@@ -28,6 +28,12 @@ export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail
 export const PREVIEW_EVENT = 'huangli:share-image';
 /** 第十轮 p38-6：这张图另有 3:4 短版的（长图 → 短版）。第十一轮 r38-3：预览先出短版，要长的点「换长图」。 */
 export const shortOf = new WeakMap<File, File>();
+/** 图上不带二维码（N13-5：直播间、短视频放码怕被当引流，得自己裁）；选过就记在这台设备上。 */
+const NO_QR = 'huangli.noqr';
+export const noQr = () => { try { return localStorage.getItem(NO_QR) === '1'; } catch { return false; } };
+export const setNoQr = (off: boolean) => { try { if (off) localStorage.setItem(NO_QR, '1'); else localStorage.removeItem(NO_QR); } catch { /* 记不下：下次还带码 */ } };
+/** 印了码的图怎么重画（预览里换带码、不带码用）。 */
+export const redrawOf = new WeakMap<File, () => Promise<File | null>>();
 let previewReady = false;
 export const setPreviewReady = (on: boolean) => { previewReady = on; };
 /** 预览：把画好的图交给预览层。 */

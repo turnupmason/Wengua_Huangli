@@ -1,6 +1,7 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
-import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
+import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
@@ -50,7 +51,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
-  const open = own.find((x) => x.event === 'kaiye' && x.date > today);
+  const kai = own.filter((x) => x.event === 'kaiye'), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
+  const open = kai.find((x) => x.date > today && !isAgain(x));
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
@@ -59,7 +61,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     open: open?.date,
     did: open && ticked(open),
     mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
-    shop: eventState('kaiye', today).last,
+    shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),
+    again: kai.find((x) => x.date > today && isAgain(x))?.date,
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
@@ -68,6 +71,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   };
 }
 
+/** 手上已有这天撕页的（今日页、宿曜页、分享图）：当场给出和提醒、小组件同一份的料。tiers 按我家合看过的等级。 */
+export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
 export async function myDigest(): Promise<DigestDay[]> {
   const days = await digest();
