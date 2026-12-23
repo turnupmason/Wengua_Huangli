@@ -7,10 +7,9 @@ import { openDays } from '../domain/forMe';
 import { yearEnd } from '../domain/nearBest';
 import { todayHoursAhead, todayHoursShort } from '../domain/todayShare';
 import { fetchZiliao } from './api';
-import { seasons } from '../domain/season';
 import { myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
-import { homeAll, hourSay } from './homePlan';
+import { homeAll, hourSay, myFests } from './homePlan';
 import { hoursFor } from './hours';
 import { eventState, openDates } from './homeLine';
 import { leadBirth, type Jia } from './jia';
@@ -37,7 +36,7 @@ const NAME: Partial<Record<EventId, string>> = { titou: '理发', yanke: '约人
 export const weekOwn = (from: string, jia: Jia): { date: string; name: string; what?: string; hash: string }[] => [
   ...openDates(from).map((x) => ({ date: x.date, name: x.name, hash: x.hash })),
   ...homeAll(from, jia).map((x) => ({ date: x.date, name: x.title, hash: `#/wode?d=${x.date}` })),
-  ...seasons(from).map((x) => ({ date: x.date, name: x.name, what: x.what.split('。')[0], hash: `#/today?d=${x.date}` })),
+  ...myFests(from).map((x) => ({ date: x.date, name: x.name, what: x.what.split('。')[0], hash: `#/today?d=${x.date}` })),
 ];
 
 export async function weekOfDays(today: string, jia: Jia): Promise<Week> {

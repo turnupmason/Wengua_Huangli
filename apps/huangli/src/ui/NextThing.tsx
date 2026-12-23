@@ -89,7 +89,7 @@ export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; 
   if (!hasNativeBridge()) return null;
   const [ask, on, how] = SWITCH[kind];
   const yes = async () => setP(await turnOn({ [kind]: true }) ? 'granted' : 'denied');
-  const off = () => { if (kind === 'birth') setAsked('birth', 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
+  const off = () => { setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
   if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
   return p === 'denied' ? <p role="alert">{tidy(NO_NOTIFY)}</p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;

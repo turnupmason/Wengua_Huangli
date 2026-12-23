@@ -11,7 +11,6 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { moonDays } from '../domain/lunarNext';
 import { readDreams } from '../domain/myDreams';
 import { monthRows } from '../domain/recap';
-import { seasons } from '../domain/season';
 import { displayName, type CloudUser } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
 import { useFamily } from '../services/family';
@@ -19,13 +18,15 @@ import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
 import { doneDates, dropHold, heldDates, useOpen, type LineItem } from '../services/homeLine';
-import { homeAll } from '../services/homePlan';
+import { FOLLOW_EVT, putFollow } from '../services/follow';
+import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { examDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CALENDAR_ONLY } from '../domain/flags';
+import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
 import { iosSafari, KeepLine, LostLine } from './KeepLine';
 import { DoneEarly } from './NextThing';
@@ -84,6 +85,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
             </li>
           ))}</ul>
         ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
+        <Follows today={today} />
         {!picks.length && !held.length && !fin && iosSafari() && <LostLine />}
       </section>
 
@@ -121,6 +123,26 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
   );
 }
 
+/** 办完一件替他排好的（车险续保、回门）：看得到、改得了日子、去得掉（N02-13）。 */
+function Follows({ today }: { today: string }) {
+  const [, tick] = useState(0);
+  const [at, setAt] = useState('');
+  const [on, setOn] = useState('');
+  useEffect(() => { const f = () => tick((n) => n + 1); window.addEventListener(FOLLOW_EVT, f); return () => window.removeEventListener(FOLLOW_EVT, f); }, []);
+  const xs = followRows(today);
+  if (!xs.length) return null;
+  return (
+    <ul className="home-rows">{xs.map((x) => (
+      <li key={x.key}>
+        <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}。${x.note}`)}</small></a>
+        <span className="mine-acts"><button type="button" aria-expanded={at === x.key} aria-label={`改${x.name}的日子`} onClick={() => { setAt(at === x.key ? '' : x.key); setOn(x.date); }}>改日子</button><button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={() => putFollow(x.key, 'x')}>去掉</button></span>
+        {at === x.key && <div className="home-form"><label><span>{tidyUser(`${x.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
+          <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => { if (putFollow(x.key, on)) setAt(''); }}>改好了</button></div></div>}
+      </li>
+    ))}</ul>
+  );
+}
+
 const year = (d: string, today: string) => (d.slice(0, 4) === today.slice(0, 4) || leftOver(d, today) < 180 ? '' : `${d.slice(0, 4)}年`);
 const leftOver = (d: string, today: string) => Math.abs(Date.parse(d) - Date.parse(today)) / 864e5;
 
@@ -134,7 +156,7 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
   const rows = monthRows(today, {
     done: doneDates(today).reverse(), asks, dreams, good,
     gone: homeAll(`${today.slice(0, 7)}-01`, jia).map((h) => ({ name: h.title, date: h.date })),
-    coming: [...picks, ...homeAll(today, jia).map((h) => ({ name: h.title, date: h.date })), ...seasons(today)].sort((a, b) => a.date.localeCompare(b.date)),
+    coming: [...picks, ...homeAll(today, jia).map((h) => ({ name: h.title, date: h.date })), ...myFests(today)].sort((a, b) => a.date.localeCompare(b.date)),
     moons: moonDays(today).map((x) => ({ name: x.lunar.endsWith('初一') ? '初一' : '十五', date: x.date })),
     ...(me ? { chong: { who: me[0], days: Array.from({ length: 31 }, (_, i) => plus(today, i)).filter((d) => CHONG(dayGz(d)[1]) === me[1][1]) } } : {}),
   });

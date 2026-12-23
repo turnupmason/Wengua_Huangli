@@ -8,6 +8,7 @@ import { useRemote } from './common';
 import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
+import { feastOf, openDates } from '../services/homeLine';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
@@ -48,23 +49,29 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   const soon = near ? /(初一|十五)$/.exec(next ?? '')?.[1] : undefined;
   const names = useShen(lunarLabel);
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
-  if (soon) return <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
-  if (!names.length && !bai) return null;
+  // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
+  const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
+  const bai1 = useRemote(/"moon":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
+  const ahead = bai1 && <p className="leaf-extra"><a href={bai1.say.startsWith('明天') || /^(初一|十五)/.test(bai1.say) ? `#/today?d=${bai1.date}` : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
+  if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
+  if (!names.length && !bai) return ahead || null;
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神上香的日子`].filter(Boolean).join('；');
-  return <p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>;
+  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{ahead}</>;
 }
 
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */
-export function kidSay(name: string, birth: string, date: string, day: string): string {
+export function kidSay(name: string, birth: string, date: string, day: string, party = false): string {
   if (!ISO.test(birth) || birth > date) return '';
   const next = kidMarks(birth).find(([, d]) => d >= date);
   if (!next) return '';
   if (next[1] === date) return next[0] === '百日' ? `${day}是${name}的百日（出生第 100 天）。` : next[0] === '满月' ? `${day}${name}满月。` : `${day}是${name}的周岁生日。`;
-  return `${name}第 ${Math.round((Date.parse(date) - Date.parse(birth)) / DAY) + 1} 天，${leftSay(next[0], Math.round((Date.parse(next[1]) - Date.parse(date)) / DAY))}。`;
+  return `${name}第 ${Math.round((Date.parse(date) - Date.parse(birth)) / DAY) + 1} 天${party ? '' : `，${leftSay(next[0], Math.round((Date.parse(next[1]) - Date.parse(date)) / DAY))}`}。`;
 }
 export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();
-  const says = (jia.kids ?? []).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day)).filter(Boolean);
+  // 定了哪天请客的，上面倒数那行已经说了周岁还有几天（N19-4）
+  const fed = openDates(date).flatMap((x) => feastOf(x)?.date ?? []);
+  const says = (jia.kids ?? []).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day, ISO.test(k.birth ?? '') && kidMarks(k.birth!).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
 

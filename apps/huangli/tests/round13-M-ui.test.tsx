@@ -140,8 +140,8 @@ describe('提醒里别的几条', () => {
     for (const r of guonian('2027-01-10').rows) expect(year).toContain(r.name);
     expect(xs.map((x) => x.title).join()).not.toMatch(/初二|初三|初七/); // 只列不响
   });
-  it('N02-7：开了任一样的，腊月十九说一次过年安排，点了直达；一样没开的不说', () => {
-    for (const r of [{ moon: true }, { daily: '08:00' }, { gods: ['观音诞'] }]) expect(moreNotices(r, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-26T10:00']);
+  it('N02-7：开了任一样的，过了腊八、腊月十九各说一次过年安排，点了直达；一样没开的不说', () => {
+    for (const r of [{ moon: true }, { daily: '08:00' }, { gods: ['观音诞'] }]) expect(moreNotices(r, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-16T10:00', '2027-01-26T10:00']);
     expect(moreNotices({}, TODAY, [])).toEqual([]);
   });
   it('N05-2：我们家的一年也先看宜不宜请客', async () => {

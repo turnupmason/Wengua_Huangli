@@ -4,11 +4,12 @@
 import { shareBase } from '../../domain/calendarShare';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../AccountFrame';
-import { tidy } from '../tidy';
+import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction } from '../JiaCard';
-import { normTime, useJia, type Jia } from '../../services/jia';
+import { meBirth, normTime, useJia, type Jia } from '../../services/jia';
+import { putTa, useTa } from '../../services/ta';
 import { shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
 import { joinLabel } from '../../domain/products';
@@ -285,6 +286,39 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
         {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
       </div>
+    </section>
+  );
+}
+
+/**
+ * 把对方也存下（N17-4）：恋爱中合婚、宿曜看两人的，结论下问一次；一点就存进「今天和 TA」，自己的生日没存过的一起存。
+ * me、ta：自己和对方；合婚说不出哪位是自己的给 pair，点「我是男方」「我是女方」就知道另一位是 TA。已经存过 TA、替别人算的不问。
+ */
+export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pair?: [Someone, Someone]; call: string }) {
+  const [jia, save] = useJia();
+  const had = useTa();
+  const [name, setName] = useState('');
+  const [state, setState] = useState<'ask' | 'saved' | 'no'>('ask');
+  const mine = meBirth(jia);
+  const no = () => { try { return localStorage.getItem(NO_SAVE); } catch { return null; } };
+  const i = pair && mine ? pair.findIndex((p) => p.birth === mine) : -1;
+  const [self, other] = i >= 0 ? [pair![i], pair![1 - i]] : [me, ta];
+  const put = (a: Someone, b: Someone) => {
+    if (!putTa({ name: name.trim() || call, birth: b.birth })) return setState('no');
+    if (!mine) save(putBirth(jia, a));
+    setState('saved');
+  };
+  if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(`存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`)}<a className="dj-inline" href="#/today">去看看</a></p>;
+  if (had || state === 'no' || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
+  return (
+    <section className="dj-save no-print" aria-label="把对方存下">
+      <p>{tidyUser(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`)}</p>
+      <label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label>
+      <div className="dj-share">
+        {other ? <button type="button" onClick={() => put(self!, other)}>存下</button> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>我是{s}方，存下</button>)}
+        <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
+      </div>
+      <p><small>{tidy(`${stays('home', '生日和称呼')}。`)}</small></p>
     </section>
   );
 }

@@ -12,13 +12,15 @@ import type { LeadTalk } from '../domain/todayLead';
 import { eventState } from '../services/homeLine';
 import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
+import { useTa } from '../services/ta';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
-import { FoldEnd, useRemote } from './common';
+import { FoldEnd, lazyRetry, useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { tidy, withGo } from './tidy';
 import './ForMe.css';
 
+const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
 /** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。 */
 function SafariSay({ lost }: { lost?: boolean }) {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
@@ -87,6 +89,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
   const slowDays = days?.filter(mostSlow).map((x) => x.date).join();
   useEffect(() => { if (slowDays !== undefined) onSlow?.(slowDays); }, [slowDays, onSlow]);
+  const ta = !!useTa(), Ta = TaChunk.useChunk(ta && near).Component;
   if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : null;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
@@ -118,6 +121,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
           <a href={`#/tuisuan/suyao?d=${date}${me.nv ? '&p=nv' : ''}`}>{me.name}是{f.xiu}宿，看怎么推的 ›</a>
         </div>
       )}
+      {ta && near && (Ta ? <Ta on={date} /> : <div style={{ minHeight: 96 }} />) /* 存了 TA 的，不用往下翻（N17-5） */}
       {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <><AskDaily /><SafariSay /></>}
     </section>
   );

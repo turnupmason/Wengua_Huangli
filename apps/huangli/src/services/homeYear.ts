@@ -6,9 +6,11 @@ import { Solar } from 'lunar-javascript';
 import '../domain/lunarCache';
 import { nowClock } from '../domain/almanacShared';
 import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
-import { seasonHour, seasons } from '../domain/season';
+import { shenDays } from '../domain/lunarNext';
+import { seasonHour } from '../domain/season';
 import { zhiOf } from './family';
-import { chongSay, dayHours, familyAll, homeAll, hourSay, isZhousui, loadYan, yanBad } from './homePlan';
+import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, yanBad } from './homePlan';
+import { readRemind } from './remind';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
 import { openDates } from './homeLine';
 
@@ -24,12 +26,17 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const kids = homeAll(today, j).filter((h) => h.kid);
   const home = kids.map((h): YearRow => ({ date: h.date, title: h.title, kind: 'home', says: [h.kid!] })).concat(familyAll(today, j).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, 2)].map((o): YearRow => {
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
+    return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say, x.kind === 'god' && '香烛果品前一晚备好'].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
   }).filter((r) => !isZhousui(kids, r))));
-  const fest = seasons(today, true).map((s): YearRow => { const at = seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
+  const taken = hourTaken(today);
+  const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
   const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
+  // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
+  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: `${g.name}神诞`, kind: 'home', lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
+  // 车险续保这类替他排好的（N02-13）
+  const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
   const by = new Map<string, YearRow[]>();
-  for (const r of [...pick, ...home, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
+  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
   return [...by].map(([ym, rows]) => ({ ym, rows }));
 }
 
@@ -49,7 +56,7 @@ export function taisuiSay(today: string, j: Jia): string[] {
 export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
   const ji = familyAll(today, j).filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date));
   await loadYan(familyAll(today, j), today);
-  const hours = await dayHours([...ji, ...seasons(today, true).filter((s) => s.hour).map((s) => s.date)].filter((d) => d <= yearEnd(today)));
+  const hours = await dayHours([...ji, ...myFests(today, true).filter((s) => s.hour).map((s) => s.date)].filter((d) => d <= yearEnd(today)));
   const own = await Promise.all(openDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
   return { hours, picks: Object.fromEntries(own) };
 }

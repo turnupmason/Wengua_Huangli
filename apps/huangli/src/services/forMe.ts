@@ -3,7 +3,8 @@ import type { EventId } from '../domain/almanacShared';
 import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, shortSay, type ForMe, type Now, type Tiers } from '../domain/forMe';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
-import { homeNow } from './digest';
+import { digest, homeNow } from './digest';
+import { readDrive } from './drive';
 import { loadStore, meBirth, type Jia } from './jia';
 import { pickDefaultsFor } from './pickArgs';
 
@@ -24,7 +25,10 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const lead = meBirth(curJia());
   const says = (f: ForMe | null) => f?.items.map((x) => shortSay(x.say)) ?? [];
   const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
-  return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x);
+  // 常跑车的，出门那格不劝他去不去，只说几点上路、路上留意什么（N12-4）；钟点和提醒「跑长途避开」同一份
+  const car = readDrive().on && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? ''])) : undefined;
+  const road = (f: ForMe): ForMe => (!car ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}` } : x)) });
+  return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x).map(road);
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */
 export async function forMeCardOn(date: string, day: string) {
