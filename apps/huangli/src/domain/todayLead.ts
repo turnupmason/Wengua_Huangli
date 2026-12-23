@@ -6,7 +6,7 @@
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 import { dayTip, plainTip } from './dayTip';
 import { commonYi } from './digest';
-import { homeSay, homeTip, homeYi, REST, shopDay, type Home } from './homeSay';
+import { homeSay, homeTip, homeYi, shopDay, type Home } from './homeSay';
 import type { Lead } from './talk';
 import { bigBad, bigOk, BIG_IDS, HUSH, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
 
@@ -62,7 +62,7 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   const tip0 = dayTip({ ...f, tiers: f.tiers ?? tiers });
   const own = EVENT_LIST.find((e) => showLabel(e.label) === tip0.k)?.id;
   const tip1 = homeTip(home, f.date, f.jianchu ?? '', own && /凶/.test(tiers[own] ?? '') ? plainTip(f.date, f.jianchu ?? '') : tip0);
-  const tip = shop ?? talk?.tip ?? (REST.test(tip1.t + tip1.s) ? plainTip(f.date, '') : tip1);
+  const tip = shop ?? talk?.tip ?? tip1;
   // 大事不宜的日子也有平常人会办的宜（理发、请客、出行）：先说它，和提醒、小组件同一件（N09-新2）
   const small = common.filter((x) => /^(理发|宴客|出行)/.test(x)).slice(0, 2);
   const parts = [small.length ? `宜${small.join('、')}` : o.fest || (cell && !shop) ? '' : `${tip.t}：${tip.s}`, cell ?? '', small.length && shop ? `也${shop.t}` : '', big, off.length ? `${off.join('、')}改天` : bad && !cell ? '上班、出门照常' : ''].filter(Boolean);

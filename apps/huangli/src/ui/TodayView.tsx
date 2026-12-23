@@ -1048,6 +1048,9 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : today;
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
   const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
+  // 常看那格写的是最近能办的「平」，这里只写更好的那天，同一屏就两个答案（r14-K）：两天一起说
+  const near = useSoon(today, go && on && !KID_EVENTS.has(on) ? [on] : [], 0).at(on!);
+  const far = s && near?.t === '平' && near.d < s.d ? { ...near, best: { d: s.d, t: s.t } } : s;
   const name = on && (certAhead(on) ? '领证' : short(on));
   const d = useSoon(today, go && due ? [due] : [], 0).at(due!);
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
@@ -1059,7 +1062,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
       {!up && To({ onClick: () => onDay(tm), children: say })}
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}
-      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (s ? `接着看${name}：${s.best ? nearSay(s, dayOf) : `${dayOf(s.d)}${s.t}`}` : `接着看${name}的日子`) })}
+      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (far && s ? `接着看${name}：${far.best ? nearSay(far, dayOf) : `${dayOf(far.d)}${far.t}`}` : `接着看${name}的日子`) })}
     </div>
   );
 }

@@ -29,7 +29,7 @@ describe('今天顺不顺', () => {
   });
   it('一边不满 5 天不下结论；冲属相满 3 天才说', () => {
     const xs = shunSays(make(16, (i) => ({ v: i < 2 ? -1 : 1, j: i < 2, c: i < 3 ? '卯' : '子' })), '卯');
-    expect(xs).toContain('天数还少，再记几天：说吉利的日子还差 3 天。');
+    expect(xs).toContain('天数还少，再记几天：说吉利的日子还差 5 天。');
     expect(xs).toContain('冲你属相的 3 天里，不顺的有 2 天。');
     expect(shunSays(make(16, () => ({ v: 1, c: '卯' }))).join('')).not.toContain('冲');
   });

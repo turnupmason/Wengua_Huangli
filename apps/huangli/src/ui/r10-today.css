@@ -125,3 +125,5 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .today-ask-back > button:last-child { color: var(--mo-2); font-weight: 400; }
 /* 第十一轮 r03-12：字放大后「查看明天」自己占一行，和上下行左边对齐 */
 html:not([data-fs='0']) .app .leaf-hours .today-past button { margin-inline-start: -8px; }
+/* 393 宽「2027年12月22日」差半个像素，年份单掉一行；全年排法一致（r14-N） */
+html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-nav .today-date { letter-spacing: -.02em; }

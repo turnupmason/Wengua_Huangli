@@ -132,8 +132,8 @@ describe('最近的日子', () => {
     jia({ name: '我们家', birth: '1990-03-02', nvBirth: '1994-08-09', kids: [{ name: '宝宝', birth }] } as Jia);
     localStorage.setItem('huangli.last.v1', 'manyue');
     const r = page(TODAY);
-    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/接着看满月：(\d+)月/), { timeout: 20000 });
-    const [, m, d] = /接着看满月：(\d+)月(\d+)日/.exec(T(r, '.leaf-ahead'))!;
+    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/接着看满月：(?:最近 ?)?(\d+)月/), { timeout: 20000 });
+    const [, m, d] = /接着看满月：(?:最近 ?)?(\d+)月(\d+)日/.exec(T(r, '.leaf-ahead'))!;
     expect(`2027-${m.padStart(2, '0')}-${d.padStart(2, '0')}` >= add(birth, 29)).toBe(true);
   }, 60_000);
   it('下个初一十五写在「明天」下面（r05-2）；翻日子念出来、标题跟着变（r29-5）', async () => {

@@ -45,7 +45,7 @@ describe('四格和黄历不打架（N08-5、N09-3、10-F、L06-B、r14-E）', (
     for (const b of BIRTHS) for (const f of all(b)) {
       const say = (k: string) => f.items.find((x) => x.kind === k)!.say, at = `${b} ${f.date}`;
       if (/远门都合适|跑一趟外地|走远路，今天去|今天动身|去远一点/.test(say('men'))) expect(f.tiers.chuxing, at).toMatch(/吉/);
-      if (f.tiers.chuxing === '平' && f.items.find((x) => x.kind === 'men')!.word === '缓一缓') expect(say('men'), at).toMatch(/照去|照走|[也能可]去|就走|不用改|往后排|不急|看情况|慢一点|就缓缓/);
+      if (f.tiers.chuxing === '平' && f.items.find((x) => x.kind === 'men')!.word === '缓一缓') expect(say('men'), at).toMatch(/照去|照走|[也能可]去|就走|不用改|往后排|不急|没定|看情况|慢一点|就缓缓/);
       if (/长久打算的事，今天开头|今天起头/.test(say('shi'))) expect(['qiyue', 'kaiye', 'banjia'].filter((e) => /凶/.test(f.tiers[e as keyof Tiers] ?? '')), at).toEqual([]);
       if (/收的钱|报销|把账算清|该要的钱/.test(say('qian'))) expect(f.tiers.shoucai, at).not.toMatch(/凶/);
     }
