@@ -245,7 +245,14 @@ export const hourSay = (h: ZiliaoHour, name?: XzName, ppl?: HourPeople, shop?: s
 const RANK = ['大吉', '吉', '次吉', '平', '凶', '大凶'];
 type H = Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>;
 /** 降等的原因（白话，时刑只提醒不算）；没有给空。 */
-export const hourBads = (h: Pick<ZiliaoHour, 'bad'>, name?: XzName) => join2(phrases(h.bad, BAD, name).filter((p) => p !== '和这天稍有相犯'));
+export const hourBads = (h: Pick<ZiliaoHour, 'bad'> & { zhi?: string }, name?: XzName) => guSuWhy(h, join2(phrases(h.bad, BAD, name).filter((p) => p !== '和这天稍有相犯')));
+/** N40-8：时家孤辰、寡宿写明怎么算的、出自哪部书（按日排：开日那个时辰是孤辰，定日那个是寡宿）；选日子、日课单同一句。 */
+const guSuWhy = (h: { zhi?: string; bad: string[] }, s: string) => {
+  const m = h.bad.map((x) => /^(孤辰|寡宿)：婚嫁忌（((?:《[^》]+》)+)/.exec(x)).find(Boolean);
+  if (!m || !h.zhi) return s;
+  const day = ZHI[(ZHI.indexOf(h.zhi) + (m[1] === '孤辰' ? 2 : 8)) % 12];
+  return s.replace('逢时家孤辰寡宿（按日排，婚嫁忌）', `逢${m[1]}（婚嫁忌：${day}日「${m[1] === '孤辰' ? '开' : '定'}」在${h.zhi}，${m[2].replace('《鳌头》', '《鳌头通书》').replace('《臞仙》', '《臞仙肘后神枢》')}）`);
+};
 /** 有降等原因（句子里会说「但……」的；时刑只提醒不算）。 */
 export const hourFlawed = (h: H) => phrases(h.bad ?? [], BAD).some((p) => p !== '和这天稍有相犯');
 const band = (z: string, win?: string) => (win ? (!win.includes(z) ? 2 : win.split('|')[0].includes(z) ? 0 : 1) : isDayHour(z) ? 0 : z === '卯' ? 1 : 2);

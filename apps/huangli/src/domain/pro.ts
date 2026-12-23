@@ -356,7 +356,9 @@ export function neededInputs(c: Commission): Set<'couple' | 'shan'> {
 }
 
 /** 定稿前检查：返回缺什么（空数组表示可以定稿）。 */
-export function finalizeProblems(c: Commission): string[] {
+/** 已经过去的日子（N40-12）：候选只列今天起的，过去的那件不在候选里不是资料改了；照原定保留，不算自定、不要意见。师傅自己填的自定日照旧。 */
+export const pastKept = (ch: Pick<ItemChoice, 'date' | 'custom' | 'fell'> | undefined, today: string) => !!ch?.date && ch.date < today && (!ch.custom || !!ch.fell);
+export function finalizeProblems(c: Commission, today = ymd(new Date())): string[] {
   const out: string[] = [];
   if (!c.home && !c.office.trim()) out.push('请填写馆号');
   if (!c.home && !c.master.trim()) out.push('请填写师傅署名');
@@ -368,7 +370,7 @@ export function finalizeProblems(c: Commission): string[] {
     if (!it.ruleEvent && !ch.note?.trim()) out.push(`${it.label}为待考证项，师傅自定日期须写明意见`);
     // 第五轮 G-30、G-01：写明意见要填在哪一栏；家用版不说「师傅」
     // 第五轮裁决 37（G-39）：家用版自定日期，备注选填
-    else if (ch.date && ch.custom && !c.home && !ch.note?.trim()) out.push(`${it.label}${ch.fell ? `原定的${md(ch.date)}按现在的资料（生日、朝向、以谁为主）已不在候选里，算` : '是'}自定的日子，须写明意见：填在这一项的「师傅意见」栏`);
+    else if (ch.date && ch.custom && !pastKept(ch, today) && !c.home && !ch.note?.trim()) out.push(`${it.label}${ch.fell ? `原定的${md(ch.date)}按现在的资料（生日、朝向、以谁为主）已不在候选里，算` : '是'}自定的日子，须写明意见：填在这一项的「师傅意见」栏`);
   }
   // 第五轮 G-14：嫁娶只知一方生肖也能挑（同选日子，D-0021 第 23 点）
   if (neededInputs(c).has('couple') && !c.couple?.bride && !c.couple?.groom) out.push('嫁娶至少要选一方的生肖');
@@ -393,12 +395,19 @@ export { birthGz };
 
 /** 生成新的定稿版本（快照）。judgedOf 给出每项所选日期在现行规则下的判语。 */
 export function finalize(c: Commission, judgedOf: (itemId: string, date: string) => AlmanacJudgedData | null, now = new Date(), ruleset = RULESET_TAG): Commission {
-  const problems = finalizeProblems(c);
+  const today = ymd(now);
+  const problems = finalizeProblems(c, today);
   if (problems.length) throw new Error(problems.join('；'));
+  const last = c.finals[c.finals.length - 1];
   const items: FinalItem[] = KE_TYPES[c.type].items
     .filter((it) => c.items.includes(it.id))
     .map((it) => {
-      const ch = c.choices[it.id]!;
+      const ch0 = c.choices[it.id]!;
+      const past = pastKept(ch0, today);
+      const ch = past && ch0.fell ? { ...ch0, custom: undefined, fell: undefined } : ch0;
+      // N40-12：过去的一件，上一版定过、日子时辰没动的，照上一版那份快照，不重新推算
+      const was = past ? last?.items.find((x) => x.itemId === it.id && x.date === ch.date && tidyHour(x.hour, it.id) === tidyHour(ch.hour?.trim() ?? '', it.id)) : undefined;
+      if (was) return { ...was, note: ch0.fell ? was.note : ch.note?.trim() ?? '', ...(ch.reasons ? { clientReasons: ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) } : {}) };
       const j0 = it.ruleEvent ? judgedOf(it.id, ch.date!) : null;
       // 1.26.0（D-0022 第 1 点，G-42）：定在交节以前的时辰，等级与理由按上个月这天写
       const j = j0 && byHour(j0, ch.date!, ch.hour);
@@ -1192,7 +1201,8 @@ export function sinkSame<T>(days: T[], key: (d: T) => string, late: (d: T) => bo
  * move 的那天只让给它后面第一个同 key、又不 stay 的日子；后面没有这样的日子就不动。
  * pull（默认）：把那天提到 move 的位置（上吉次吉算一段的日课单，不让上吉排到次吉后面）；pull=false：move 的那天挪到它后面（丧事严格按日子先后，其余不动）。
  */
-export function sinkTier<T>(days: T[], key: (d: T) => string, move: (d: T) => boolean, stay: (d: T) => boolean = move, pull = true): T[] {
+/** same：谁算「同级」（默认 key 一样）；日课单传「一样好或更好」，次吉让位时不越过前面的上吉（N40-10）。 */
+export function sinkTier<T>(days: T[], key: (d: T) => string, move: (d: T) => boolean, stay: (d: T) => boolean = move, pull = true, same = (e: T, d: T) => key(e) === key(d)): T[] {
   const to = days.map((d, i) => (move(d) ? days.findIndex((e, k) => k > i && !stay(e) && key(e) === key(d)) : -1));
   if (!pull) {
     const out: T[] = [];
@@ -1203,7 +1213,7 @@ export function sinkTier<T>(days: T[], key: (d: T) => string, move: (d: T) => bo
   const out: T[] = [];
   days.forEach((d, i) => {
     if (used.has(i)) return;
-    const j = move(d) ? days.findIndex((e, k) => k > i && !used.has(k) && !stay(e) && key(e) === key(d)) : -1;
+    const j = move(d) ? days.findIndex((e, k) => k > i && !used.has(k) && !stay(e) && same(e, d)) : -1;
     if (j > 0) { used.add(j); out.push(days[j]); }
     out.push(d);
   });
@@ -1717,7 +1727,7 @@ export function pushedWhy(days: Pick<AlmanacJudgedData, 'date' | 'cautions' | 'z
 export function withDayHours(c: Commission, of: (itemId: string) => string, where?: 'cn' | 'local', zone?: string): Commission {
   const v = c.finals[c.finals.length - 1];
   if (!v) return c;
-  return { ...c, finals: [...c.finals.slice(0, -1), { ...v, ...(where ? { where } : {}), ...(zone ? { zone } : {}), items: v.items.map((x) => (x.hour || !of(x.itemId) ? x : { ...x, dayHours: of(x.itemId) })) }] };
+  return { ...c, finals: [...c.finals.slice(0, -1), { ...v, ...(where ? { where } : {}), ...(zone ? { zone } : {}), items: v.items.map((x) => (x.hour || x.dayHours /* 过去的一件照上一版的快照（N40-12） */ || !of(x.itemId) ? x : { ...x, dayHours: of(x.itemId) })) }] };
 }
 /**
  * 朝向整年的讲究（岁破、三煞、年克、阴府）合成一句（第六轮 F-43；第七轮 k12：核对单也合成，不逐条列）。raw：服务器 xz.veto、xz.minor 原文。

@@ -488,7 +488,7 @@ export const CROSS: Cross[] = [
       const p = await proPage(type, from);
       let sec = '';
       let cur = '';
-      const wed = /「嫁娶（迎亲）」眼下最近的好日子（(\d+月\d+日)）/.exec(p.txt)?.[1];
+      const wed = /「嫁娶（迎亲）」眼下排第一的好日子（(\d+月\d+日)）/.exec(p.txt)?.[1];
       const na = p.txt.split(/三、纳采/)[1]?.split(/四、/)[0] ?? '';
       const first = /距婚期最近的好日子：\n(\d+月\d+日)/.exec(na)?.[1] ?? /距婚期最近的好日子[^\n]*?(\d+月\d+日)/.exec(na)?.[1];
       if (wed && first === wed) out.push({ at: `${from} 起 婚嫁日课`, a: ['纳采', `最近的好日子 ${first}`], b: ['嫁娶', `也是 ${wed}（过大礼要在婚期前）`] });
