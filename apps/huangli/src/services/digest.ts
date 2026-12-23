@@ -1,18 +1,27 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
+import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
+import { hoursFor } from './hours';
 import { expecting, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
 
-const DIGEST = 'huangli.digest.v3';
-/** 往后 35 天每天一句；还够 28 天就用手机里存的，约一周取一次。 */
-export async function digest(): Promise<DigestDay[]> {
+const DIGEST = 'huangli.digest.v4';
+/** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
+export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; off?: string[] } {
+  if (!x.z) return x;
+  const s = loadStore(), hours = openHours(x), off = hoursFor(hours, s.sets[s.cur] ?? {}).off.map((o) => o.zhi), g = goodHours(hours, new Set(off));
+  return { ...x, h: g.h || undefined, v: g.v || undefined, off };
+}
+/** 往后 35 天每天一句，钟点已按我家；还够 28 天就用手机里存的，约一周取一次。 */
+export const digest = async (): Promise<DigestDay[]> => (await stored()).map(mineHours);
+async function stored(): Promise<DigestDay[]> {
   const today = nowClock().day;
   const tzn = tzName(today) ?? '';
   let left: DigestDay[] = [];

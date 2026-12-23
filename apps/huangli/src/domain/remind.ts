@@ -4,7 +4,8 @@
  */
 import { FAR_DAYS, leftSay } from './countdown';
 import type { DigestDay } from './digest';
-import { hoursFrom, nianOf, talksOf, type Talk } from './talk';
+import { dayGood } from './goodHours';
+import { nianOf, talksOf, type Talk } from './talk';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
 /** wd：每天一句只在周几响（'1'＝周一……'7'＝周日，如 '13567'），没有就是天天（L03-8）。宝宝满月、百日、周岁并进 birth（L05-3），原来单独的 kid 读出时并过来。 */
@@ -115,7 +116,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang && (!v.small || daysTo(v.date, x.d) < 3)) : undefined;
     const left = p ? daysTo(p.date, x.d) : 0;
     // 响的时候已经过了的钟点不写（L03-P）
-    const from = night ? '' : r.daily, good = hoursFrom(t.h, from), bad = src.far && !nianOf(x) ? hoursFrom(x.v, from) : '';
+    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.h ? g.h : '', bad = src.far && !nianOf(x) ? g.v : '';
     const hours = `${good && !t.say.includes('点之间') ? `平常办事好时辰 ${good}。` : ''}${bad ? `跑长途避开 ${bad}。` : ''}`;
     const say = (s: string) => `${s.replace(/今天/g, day)}${hours}`;
     add(3, { at, say: say(t.brief), title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say(t.say)}${p && left > 1 && !told.has(`${p.name}|${on}`) ? `${leftSay(p.name, left)}。` : ''}`, hash: src.talks?.some((v) => v.k) ? '#/today?me=1' : '#/today', daily: true });

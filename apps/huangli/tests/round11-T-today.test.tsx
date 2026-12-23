@@ -7,7 +7,7 @@ import { digestOf } from '../server/digest';
 import { eventHours, todayZiliao } from '../server/today-extra';
 import { farAvoid, farRowSay, hourWhy, jieTag } from '../src/domain/hourSay';
 import { lightOf, todayLead } from '../src/domain/todayLead';
-import { todayHoursPick, todayHoursShort } from '../src/domain/todayShare';
+import { todayHoursPick, todayHoursShort } from './hours-help';
 import { lunarBirthdays } from '../src/domain/lunarNext';
 import type { Jia } from '../src/services/jia';
 import { PickedDays } from '../src/ui/PickedDays';

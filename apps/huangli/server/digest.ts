@@ -5,8 +5,7 @@
 import { leafAnswer, type Tz } from './almanac';
 import { todayZiliao } from './today-extra';
 import { todayShare } from '../src/domain/todayShare';
-import { spanOf } from '../src/domain/dayTip';
-import { farAvoid, isDayHour, zhiRange } from '../src/domain/hourSay';
+import { goodHours, packHours, type PackedHours } from '../src/domain/goodHours';
 import { festLead } from '../src/domain/plain';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
 import { bodyOf, commonJi, commonYi, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
@@ -15,8 +14,8 @@ const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n 
 
 /** leafFor：先用构建时算好的撕页（worker/index.ts，scripts/build-daily.ts），没有才现算——一天约 50 毫秒，35 天现算太费。 */
 export type LeafFor = (d: string) => AlmanacLeafData;
-/** 只问某一天的好时辰（「我们家的一年」），和每天一句同一处算。 */
-export const hoursOn = (d: string, tz?: Tz, leafFor: LeafFor = leafAnswer) => spanOf(todayShare(leafFor(d), todayZiliao(d, tz?.(d) ?? 0).hours, undefined, false, undefined, { clock: { day: '', h: 0 } }).hours);
+/** 只问某一天的钟点（「我们家的一年」），和每天一句同一处算；z 给手机按我家再去掉冲自己的。 */
+export const hoursOn = (d: string, tz?: Tz): PackedHours & { h: string } => { const hours = todayZiliao(d, tz?.(d) ?? 0).hours; return { h: goodHours(hours).h, ...packHours(hours) }; };
 export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = leafAnswer): DigestDay[] {
   return Array.from({ length: n }, (_, i) => {
     const d = add(from, i);
@@ -27,11 +26,10 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
     const lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji);
     // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
     const off = t.jiNote ? ['搬家、结婚等大事'] : commonJi(t.ji).slice(0, 2);
-    const h = spanOf(t.hours);
-    const v = spanOf(farAvoid(hours).filter((z) => z === '卯' || isDayHour(z)).map((z) => `时（${zhiRange(z)}）`).join(''));
+    const { h, v } = goodHours(hours);
     const x: Omit<DigestDay, 't' | 's'> = {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), ...(v ? { v } : {}), p: t.tip,
+      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), ...(v ? { v } : {}), ...packHours(hours), p: t.tip,
     };
     return { ...x, t: titleOf(t, leaf.festival), s: bodyOf(x) };
   });

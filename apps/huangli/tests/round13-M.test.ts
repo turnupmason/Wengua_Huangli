@@ -52,7 +52,7 @@ describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily
       if (who !== '坐月子') expect(x.body, at).not.toMatch(REST);
       if (night) { expect(x.title).toMatch(/^明天/); expect(x.body, at).not.toMatch(/今天/); } else expect(x.body, at).not.toMatch(/明天|今晚/);
       // 6 已经过了的钟点不写
-      if (!night) for (const m of x.body.matchAll(/(\d+)–\d+/g)) expect(Number(m[1]), at).toBeGreaterThanOrEqual(8);
+      if (!night) for (const m of x.body.matchAll(/\d+–(\d+)/g)) expect(Number(m[1]), at).toBeGreaterThan(8); // 正走着的那段照写，和首页一字不差（第十四轮）
       // 特别的日子
       if (/除夕|正月初[一二三]$/.test(x.title.replace(/，[^，]*$/, (v) => (/除夕/.test(v) ? v : '')))) expect(x.body, at).not.toMatch(/动身|出远门|见客户|跑一趟|另挑日子/);
       if (who === '怀着的') expect(x.body, at).not.toMatch(/出门|远路|出远门|长途/);

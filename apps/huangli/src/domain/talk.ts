@@ -5,7 +5,7 @@
  * 3. 「缓一缓」不连着两天打头，七天最多两回（三十天里不过三分之一）。
  * 4. 一模一样的句子隔二十天以上；说过的记在手机里（services/talk.ts），重开 App 重排也认得。钟点、倒数、胎神在哪是当天的数，不算。
  * 5. 不叫人睡觉、回家歇着（坐月子的除外）。
- * 6. 响的时候已经过了的钟点不写（hoursFrom）。
+ * 6. 钟点不在这里挑：goodHours.ts 一处算，响的时候已经过了的由它去掉。
  * 7. 除夕到初三只说过年的事，不叫人动身、不列宜忌。
  */
 import type { DigestDay } from './digest';
@@ -77,7 +77,7 @@ const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: TalkOpt = {}): Talk {
   const d = x.d, once = (xs: string[]) => xs.find((v) => !said(past, d, v));
-  const h = hoursFrom(x.h);
+  const h = x.h;
   // 周末不提上班
   const off = (xs: string[]) => (/[六日]$/.test(x.w) ? xs.filter((v) => !/上班|上下班/.test(v)) : xs);
   const slow = (k: Kind) => !!f?.some((c) => c.k === k && c.word === '缓一缓');
@@ -139,10 +139,4 @@ export function talksOf(days: DigestDay[], past: Talk[], cells: (d: string) => C
     all.push(was ?? t);
     return was ?? t;
   });
-}
-/** 「7–9、13–15 点」里还用得上的：响的那会儿已经过了的去掉，过了一半的从整点起；清早 5 点以前、夜里 9 点以后的不算平常办事的钟点。from「08:00」，前一晚说第二天的给空。 */
-export function hoursFrom(h = '', from = ''): string {
-  const now = Math.max(5, from ? Number(from.slice(0, 2)) + (from.slice(3) > '00' ? 1 : 0) : 0);
-  const xs = h.replace(/ ?点$/, '').split('、').map((v) => v.split('–').map(Number)).filter(([a, b]) => a < b && a < 21 && b > now).map(([a, b]) => `${Math.max(a, now)}–${b}`);
-  return xs.length ? `${xs.join('、')} 点` : '';
 }

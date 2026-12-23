@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { answerMember } from '../server/almanac';
 import { tierTrace } from '../src/domain/plain';
-import { chongLine, heedFromCodes, hourHeed, shareReasons, shareText, shortHeed, tierLine, todayHoursLine, todayHoursShort } from '../src/domain/share';
+import { todayHoursShort } from './hours-help';
+import { chongLine, heedFromCodes, hourHeed, shareReasons, shareText, shortHeed, tierLine, todayHoursLine } from '../src/domain/share';
 import { wgSay } from '../src/domain/rank';
 import { bestHours } from '../src/domain/hourSay';
 import { searchEvents } from '../src/domain/eventSearch';

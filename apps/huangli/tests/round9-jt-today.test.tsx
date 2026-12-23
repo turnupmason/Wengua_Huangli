@@ -7,10 +7,11 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { handleAlmanacRequest, oftenOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { bjLocal, workOffset } from '../src/domain/almanacShared';
+import { todayHoursPick, todayHoursShort } from './hours-help';
 import { toFanFor } from '../src/domain/fanti';
 import { explainChongSha } from '../src/domain/leafExplain';
 import { festLead, leafSummary, leafTags, noTravel } from '../src/domain/plain';
-import { todayHoursLine, todayHoursPick, todayHoursShort, todayShare } from '../src/domain/share';
+import { todayHoursLine, todayShare } from '../src/domain/share';
 import { chongFamily, fanTaisui, taisuiLight, tkdc, type Jia } from '../src/services/jia';
 import { jjShort } from '../src/ui/common';
 import { TodayView, weekendOf } from '../src/ui/TodayView';
@@ -260,7 +261,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐'); // 第九轮 D3（k10-T2、x12-T2）：不写「十二月」（同屏农历「冬月」） // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
-    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰|白天没有合适的时辰；(夜里|清早)可用：/));
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/平常办事挑|今天还能用|钟点不用挑/));
   });
   it('H-43：破五节俗说开市，这天诸事不宜时补一句', async () => {
     const r = await page('2027-02-10');

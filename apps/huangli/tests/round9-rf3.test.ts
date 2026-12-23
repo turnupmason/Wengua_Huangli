@@ -6,7 +6,7 @@ import { todayZiliao } from '../server/today-extra';
 import { dayFacts } from '../server/yuxiaji';
 import { leafOf } from '../server/almanac';
 import { type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu } from '../src/domain/almanacShared';
-import { heedFromCodes, shareText, todayHoursShare, todayShareText, type DayShareOpts } from '../src/domain/share';
+import { heedFromCodes, shareText, todayHoursLine, todayShareText, type DayShareOpts } from '../src/domain/share';
 import { leafSummary, smallSay } from '../src/domain/plain';
 import { matchMenglin, mlClean, mlOrder, mlPlain, type MenglinData } from '../src/domain/menglin';
 import { dreamText } from '../src/domain/dream';
@@ -23,7 +23,7 @@ const opts = (ev: EventId, d: string, couple?: Couple, zhu?: Zhu, x: Partial<Day
 describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', () => {
   it('x17-B1：海外交节在白天、只有跨交节那个时辰后段能用——分享写「巳时（9:10–11 点，交节以后）」，不写「白天没有合适的」', () => {
     const hs = [h('巳', '大吉', ['交节注意：这个时辰有一部分在当地 9:10 交小寒之前'], '9–11 点'), h('亥', '大吉', [], '21–23 点'), h('午', '凶', [], '11–13 点')];
-    const t = todayHoursShare(hs);
+    const t = todayHoursLine(hs);
     expect(t).toBe('好时辰：巳时（9:10–11 点，上午，交节以后）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
   });
   it('x6-R1：12/19 早上 8 点，冲本人的未时去掉后，分享不写未时，早晚分享同一句', () => {
@@ -32,7 +32,7 @@ describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', ()
     // 第十一轮 r01-11、r38-5：分享固定写全天的，几点分享都一样（原断言「今晚还能用：亥时」；今日页首屏照旧跟着钟点）
     const at = (h: number) => todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h } });
     expect(at(8)).toBe(at(22));
-    expect(todayHoursShare(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「长途避」，不推荐
+    expect(todayHoursLine(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「长途避」，不推荐
     expect(at(8)).not.toMatch(/好时辰/);
     expect(at(8)).not.toMatch(/未时|还能用|已过/);
   });

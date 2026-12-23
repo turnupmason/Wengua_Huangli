@@ -6,7 +6,8 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { tierWord } from '../src/domain/almanacShared';
-import { jiBody, todayHoursPick, todayHoursShort } from '../src/domain/todayShare';
+import { todayHoursPick, todayHoursShort } from './hours-help';
+import { jiBody } from '../src/domain/todayShare';
 import { nearBest } from '../src/domain/nearBest';
 import { whyDay } from '../src/domain/whyDay';
 import type { Jia } from '../src/services/jia';
@@ -98,20 +99,21 @@ describe('晚上 21 点以后先给明天（D-0042 第二节第 4 条，L02-1）
 });
 
 describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
-  it('白天那句留着创始人定的（D-0035 F20），后面补「平常事照常」；过了 22:10 写「现在到 23 点能用」', async () => {
+  it('白天那句留着创始人定的（D-0035 F20），后面补怎么办；不拿半夜剩下的一段推荐（N12-5）', async () => {
     at('2027-01-05', '06:40');
     const c = page('2027-01-05');
-    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），平常事照常/), { timeout: 20000 });
+    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），钟点不用挑，照原来的时间/), { timeout: 20000 });
     cleanup(); at('2027-01-05', '22:20');
     const n = page('2027-01-05');
-    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/亥时，现在到23点能用/), { timeout: 20000 });
+    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/标「上月」的是那以前的/), { timeout: 20000 });
+    expect(T(n, '.zl-sum') + T(n, '.leaf-hours')).not.toMatch(/22:10至23:00可用|到23点能用/);
   }, 60_000);
 });
 
 describe('推荐的时辰（L02-9）', () => {
   const h = (zhi: string, jielu = false) => ({ zhi, range: '9–11 点', verdict: '大吉', ji: [], xiong: [], notes: jielu ? ['出门注意：截路空亡'] : [] }) as never;
   it('要避开出远门的不推；白天只剩这种就不推荐，不拿夜里的顶', () => {
-    expect(todayHoursPick([h('巳', true), h('申')]).pick.map((x) => x.zhi)).toEqual(['申']);
+    expect(todayHoursPick([h('巳', true), h('申')]).pick.map((x: { zhi: string }) => x.zhi)).toEqual(["申"]);
     expect(todayHoursShort([h('巳', true), h('子')])).toBeUndefined();
   });
 });

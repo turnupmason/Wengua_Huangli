@@ -77,7 +77,8 @@ export function feedAnswer(path: string, params: URLSearchParams, now = new Date
   const on = params.get('on')?.split(',');
   if (on) {
     if (tz === null || on.length > 16 || on.some((x) => !validDay(x) || Date.parse(x) < now.getTime() - 9 * 864e5 || Date.parse(x) > now.getTime() + 400 * 864e5)) return bad;
-    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(on.map((x) => [x, hoursOn(x, tz, leafFor)])), ji: on.filter((x) => jiOn(x, leafFor)) }) };
+    const at = on.map((x) => [x, hoursOn(x, tz)] as const);
+    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(at.map(([x, y]) => [x, y.h || undefined])), days: Object.fromEntries(at), ji: on.filter((x) => jiOn(x, leafFor)) }) };
   }
   // 只答今天前后各两天起的：这是给小组件的，不是批量导出
   if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;
