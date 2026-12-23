@@ -588,7 +588,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const il = (t: string) => inline(t, path, links, terms);
   const one = (b: Block, i: number): ReactNode => {
     const e = ends.get(i);
-    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} hit={terms.length ? () => hitText(blocks, e.from, i, line) : undefined} /></Fragment> : plain(b, i);
+    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} hit={terms.length ? () => hitText(blocks, e.from, i, line ?? undefined) : undefined} /></Fragment> : plain(b, i);
   };
   const plain = (b: Block, i: number): ReactNode => {
           const at = { 'data-line': b.line };
