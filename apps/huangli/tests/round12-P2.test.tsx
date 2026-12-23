@@ -173,9 +173,10 @@ describe('说法', () => {
     expect(t).toMatch(/对「领证」来说/);
     expect(t).not.toMatch(/公婆/);
     // 会员页也一样：候选、每部书怎么说露出来的都没有，收在「按办婚礼算的讲究」里
-    const m = await see('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { member: true, ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
+    let fold = '';
+    const m = await see('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { member: true, act: (c) => { fold = [...c.querySelectorAll('details')].map((d) => d.textContent ?? '').find((x) => x.startsWith('按办婚礼算的讲究')) ?? ''; }, ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
     expect(m.face.join('\n')).not.toMatch(/公婆/);
-    expect([...m.el.querySelectorAll('details')].find((d) => /^按办婚礼算的讲究/.test(d.textContent ?? ''))?.textContent).toMatch(/对公婆不利/);
+    expect(fold).toMatch(/对公婆不利/);
   });
   it('看病：写几部书怎么说，不说「每天都有」（10-B）；只有「平」的理由收起来（10-G）', async () => {
     at('2026-12-23', 20);
