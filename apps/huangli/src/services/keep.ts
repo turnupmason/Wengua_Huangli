@@ -34,7 +34,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near',
   'huangli.pro.v1': 'pro',
-  'huangli.keep.n': 'device', 'huangli.fs': 'device', 'huangli.noqr': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.carried': 'device','huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.shun.from': 'device', 'huangli.dev-account': 'device',
+  'huangli.keep.n': 'device', 'huangli.keep.saved': 'device', 'huangli.fs': 'device', 'huangli.noqr': 'device', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.carried': 'device','huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.shun.from': 'device', 'huangli.dev-account': 'device',
   'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache', 'huangli.digest.v3': 'cache', 'huangli.digest.v4': 'cache',
   // 照家里的日子、定好的日子算出来的，换了设备会重算
   'huangli.soon.v1': 'cache', 'huangli.talk.v1': 'cache', 'huangli.hour.v1': 'cache',
@@ -239,7 +239,7 @@ export const KINDS: Record<string, Kind> = {
   jia, picked, remind,
   family: list('family', 'huangli.family.v1', 'huangli:family', {
     path: (x) => (str(x.kind) && typeof x.name === 'string' ? [x.kind, x.name, `${x.m}-${x.d}`] : null),
-    toV: (x) => ({ ...(str(x.from) ? { from: x.from } : {}), ...(x.solar === true ? { solar: true } : {}), ...(str(x.zhi) ? { zhi: x.zhi } : {}) }),
+    toV: (x) => ({ ...(str(x.from) ? { from: x.from } : {}), ...(x.solar === true ? { solar: true } : {}), ...(str(x.zhi) ? { zhi: x.zhi } : {}), ...(typeof x.lead === 'number' ? { lead: x.lead } : {}) }),
     from: ([kind, name, md], v, old) => { const [m, d] = md.split('-').map(Number); return { id: old?.id ?? shortHash(`${kind}|${name}|${md}`), kind, name, m, d, ...v }; },
   }),
   qiming: list('qiming', 'huangli.qiming.fav.v1', 'storage', { path: (x) => (str(x.name) ? [x.name] : null), cap: 12 }),
@@ -334,6 +334,22 @@ export function exportAll(): string {
   const items = [...readLocalItems()].filter(([id]) => parseId(id)!.key !== 'jia');
   const more = Object.entries(MORE).flatMap(([k, [, ok]]) => { const v = readMore(k); return v !== null && ok(v) ? [[k, v]] : []; });
   return JSON.stringify({ app: 'huangli', kind: 'keep', v: 1, at: ymd(new Date()), jia: JSON.parse(exportJia(loadStore())), items: Object.fromEntries(items), more: Object.fromEntries(more) }, null, 1);
+}
+
+// ---------------------------------------------------------------- 上次哪天存的，之后又添了几样（N37-2：存过以后新记的忌日，换手机丢了没人说）
+const SAVED = 'huangli.keep.saved';
+/** 每一条的短码：编号加内容，改过的也算新的。常看的几件、按哪一处挑，丢了不心疼，不算。 */
+const marks = () => [...[...readLocalItems()].map(([id, v]) => shortHash(id + JSON.stringify(v))), ...Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place').flatMap((k) => { const v = readMore(k); return v ? [shortHash(k + JSON.stringify(v))] : []; })];
+/** 刚存成文件（或刚从文件拿回来）记一笔。 */
+export function markSaved(at = ymd(new Date())) { try { localStorage.setItem(SAVED, JSON.stringify({ at, m: marks() })); } catch { /* 下次照旧不说 */ } }
+/** 上次存的那天，之后添改了几样；没存过给 null。 */
+export function sinceSaved(): { at: string; n: number } | null {
+  try {
+    const x = json(SAVED);
+    if (!own(x) || !day(x.at) || !Array.isArray(x.m)) return null;
+    const had = new Set(x.m);
+    return { at: x.at as string, n: marks().filter((k) => !had.has(k)).length };
+  } catch { return null; }
 }
 
 export interface KeepFile { at: string; jia: string | null; items: Vals; more: [string, unknown][]; lines: string[] }

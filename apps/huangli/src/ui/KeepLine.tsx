@@ -4,7 +4,7 @@ import { nowClock } from '../domain/almanacShared';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { openDates } from '../services/homeLine';
-import { hasMine } from '../services/keep';
+import { hasMine, sinceSaved } from '../services/keep';
 import { ios, iosSafari, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
@@ -41,13 +41,13 @@ export function KeepNote({ cal }: { cal?: { label?: string; name: string; says?:
 const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });
 
 /** 「我的」里常驻的一行。 */
-export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
+export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后又添了 ${sinceSaved()!.n} 样，再存一份` : iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
 export const LostLine = ({ say = '以前存过，现在没了？' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
 
-/** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari 里什么都没存着才有。 */
-export const LostHome = () => (iosSafari() && !hasMine() ? <LostLine say="以前填过，现在没了？" /> : null);
+/** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari、App（N37-3）里什么都没存着才有。 */
+export const LostHome = () => (hasMine() ? null : iosSafari() ? <LostLine say="以前填过，现在没了？" /> : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {

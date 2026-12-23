@@ -8,7 +8,7 @@ import { dateLabel } from '../domain/calendarShare';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
-import { clearMine, describe, exportAll, hasMine, mineLines, readKeepFile, readLocalItems, takeBack, type KeepFile } from '../services/keep';
+import { clearMine, describe, exportAll, hasMine, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
 import { hasNativeBridge } from '../services/platform';
 import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
@@ -40,15 +40,15 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 
 // ---------------------------------------------------------------- 文件
 
-const saveAll = () => saveFile(exportAll(), `huangli-ziliao-${ymd(new Date())}.json`);
+const saveAll = () => { saveFile(exportAll(), `huangli-ziliao-${ymd(new Date())}.json`); markSaved(); };
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
-  const mine = mineLines();
+  const mine = mineLines(), saved = sinceSaved();
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} /></> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(`上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { saveAll(); setMsg('文件存好以后，换手机、换浏览器，到这里点「拿回来」就行。'); }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -67,7 +67,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <Lines xs={found.lines} />
           <p className="remind-note">{tidy('这台设备上已经有的不动，只添没有的。')}</p>
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" onClick={async () => { const r = takeBack(found); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
+            <button type="button" className="is-main" onClick={async () => { const fresh = !hasMine(); const r = takeBack(found); if (fresh && r.ok) markSaved(found.at || undefined); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>
         </div>

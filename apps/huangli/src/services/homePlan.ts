@@ -62,12 +62,14 @@ export async function loadYan(list: FamilyDay[], today: string): Promise<boolean
   await Promise.all(sats.map((d) => fetchOften(d, 2, [{ e: 'yanke' }, me]).then((r) => r.days.forEach((x) => yan.set(k + x.date, x.tiers.some((t) => /凶/.test(t.tier))))).catch(() => {})));
   return yan.size > known;
 }
+/** 提前两周、一个月的，记的时候已经过了那天，就退回提前 3 天说。 */
+const tellOf = (x: FamilyDay, date: string, today: string, early?: { date: string }) => { const t = tellOn(date, early, x.lead); return t < today && (x.lead ?? 3) > 3 ? tellOn(date) : t; };
 /** 每个日子往后最近的一次（过世还不到百日的，另加做七、百日），近的在前。 */
 export function homeDays(list: FamilyDay[], today: string): HomeDay[] {
   const bad = yanBad();
   return list.flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o): HomeDay => {
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { title: o.title, date: o.date, tell: x.kind === 'god' ? plus(o.date, -1) : tellOn(o.date, early), ...(x.kind === 'god' ? { god: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), ...(o.note ? { note: o.note } : {}), ...(early ? { early: early.say } : {}), ...(x.kind === 'ji' ? { sang: true } : {}), ...(x.kind === 'birth' ? { birth: true } : {}) };
+    return { title: o.title, date: o.date, tell: x.kind === 'god' ? plus(o.date, -1) : tellOf(x, o.date, today, early), ...(x.kind === 'god' ? { god: true } : {}), ...(x.kind === 'other' ? { plain: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), ...(o.note ? { note: o.note } : {}), ...(early ? { early: early.say } : {}), ...(x.kind === 'ji' ? { sang: true } : {}), ...(x.kind === 'birth' ? { birth: true } : {}) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };

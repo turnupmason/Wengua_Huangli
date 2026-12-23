@@ -11,7 +11,10 @@ import { zuoqi } from './zuoqi';
 
 export type DayKind = 'birth' | 'ji' | 'wed' | 'cert' | 'move' | 'open' | 'other' | 'god';
 /** m、d：忌日是农历；生日看 solar：过公历的（solar）是公历，没有这一项是农历；别的是公历。from：公历的那一天，知道年份才有（算第几周年、冲不冲寿星）；只存这台设备，发给家人时不带。zhi：家人发来的带着属相（地支），两边算周末提前过才说同一天。 */
-export interface FamilyDay { id: string; kind: DayKind; name: string; m: number; d: number; from?: string; solar?: true; zhi?: string }
+export interface FamilyDay { id: string; kind: DayKind; name: string; m: number; d: number; from?: string; solar?: true; zhi?: string; /** 「别的」提前几天说，没有就是 3 天（N38-3） */ lead?: number }
+/** 「别的」能选提前几天说；到期、续保、年检这类默认两周。 */
+export const LEADS = [1, 3, 7, 14, 30];
+export const leadOf = (name: string) => (/到期|续|保险|年检|年审|签证|护照|合同|体检/.test(name) ? 14 : 3);
 /** 填的时候能按农历记的两种。 */
 /** god：自己记的「拜的神」（N15-1），只按农历。 */
 export const isLunar = (k: DayKind) => k === 'birth' || k === 'ji' || k === 'god';
@@ -53,7 +56,7 @@ const godTitle = (n: string) => (/[诞生]$|生日$/.test(n) ? n : `${n}圣诞`)
 /** 往后 count 次。从 today 起（当天也算）；那件事本身那天不算。 */
 export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   const out: Occ[] = [];
-  let from = x.from && x.from >= today ? plus(x.from, 1) : today;
+  let from = x.from && x.from >= today ? (x.kind === 'other' ? x.from : plus(x.from, 1)) : today; // 「别的」能记还没到的日子，那天就是头一回（N38-1）
   while (out.length < count) {
     if (byLunar(x)) {
       const { date, lunar } = nextLunar(x.m, x.d, from);
@@ -68,7 +71,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       let date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 2000);
       if (date < from) date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 1999);
       const n = x.from ? Number(date.slice(0, 4)) - Number(x.from.slice(0, 4)) : 0;
-      out.push({ date, title: x.kind === 'birth' ? `${x.name}的生日` : `${x.name}${WORD[x.kind]}${n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有 2 月 29 日，按 28 日算' } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'birth' ? `${x.name}的生日` : `${x.name}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有 2 月 29 日，按 28 日算' } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     }
   }
@@ -108,4 +111,4 @@ export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; titl
   return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
 }
 /** 提前几天说：平常 3 天；有周末可以提前过的，周四就说，来得及约人。 */
-export const tellOn = (date: string, early?: { date: string }) => [plus(date, -3), ...(early ? [plus(early.date, -2)] : [])].sort()[0];
+export const tellOn = (date: string, early?: { date: string }, lead = 3) => [plus(date, -lead), ...(early ? [plus(early.date, -2)] : [])].sort()[0];
