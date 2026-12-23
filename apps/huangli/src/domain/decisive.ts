@@ -18,7 +18,7 @@ export const wgFirst = (j: Pick<AlmanacJudgedData, 'cautions' | 'zonghe' | 'leve
   return c ? noDownFix(j)(c.replace(/^这天是/, '逢')) : undefined;
 };
 
-type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean };
+type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean; /** 只是去领证：公婆、父母那几句不进这一句（r14-B） */ cert?: boolean };
 const strip = (x: string) =>
   x.replace(/，?(降|升)一等成「[^」]+」$|，所以最多只算「[^」]+」$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '').replace(/，古书说稍有不利|，稍有不利|（小有不利）/g, '');
 const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
@@ -66,7 +66,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
   const short = (x: string) => x.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好').replace(/^这天(逢|是|有)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
   // r31-1、r40-7：推荐的日子不先说坏处——没有别的好处可说的，先说几部书说可以
-  return softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；'));
+  return (o.cert ? noInlaw : String)(softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；')));
 }
 
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
@@ -77,7 +77,8 @@ export function movedSay(from: string, to: string, why: string, ev?: string): st
   return `这天从「${from}」变成「${to}」${w ? `：${w}` : ''}${down ? `，比「${from}」低一级就是「${to}」` : ''}`;
 }
 /** 一天只说一条最要紧的（几天比一比用）。 */
-export function dayReason(j: AlmanacJudgedData, o: Opts = {}): string {
+export const dayReason = (j: AlmanacJudgedData, o: Opts = {}): string => (o.cert ? noInlaw : String)(reasonOf(j, o));
+function reasonOf(j: AlmanacJudgedData, o: Opts): string {
   const lead = leadReason(j, o);
   const z = j.zonghe;
   const named = j.ji.filter((x) => !x.includes('不在《') && !softJi(j, x)).map(plainYxj)[0]?.replace(/^忌丁火日（.*$/, '老讲究丁日不剃头' /* L03-F：「头上会生疮」这类原话在「每部书怎么说」里 */);
