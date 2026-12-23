@@ -42,7 +42,7 @@ describe.each(['没填生日', '上班的', '骑手', '坐月子', '开店的'])
       if (/^今天冲/.test(s)) { if (i) expect(body, `${d} ${s} ${body}`).toContain(/^今天冲[^，]+/.exec(s)![0]); continue; }
       const at = `${d}\n首句 ${s}\n提醒 ${body}\n小组件 ${w.t}`;
       const a = HEAD.exec(s)?.[0], b = HEAD.exec(body)?.[0];
-      if (a || (b && !f?.chong)) { cells++; if (i) expect(a, at).toBe(b); expect(w.t, at).toContain(a!.split('：')[0]); }
+      if (a || (b && !f?.chong)) { cells++; /* 一年一次「看看过年安排」并进来的那条，四格省了，宜的事还得是同一件 */ if (i && !b && /看过年安排/.test(body)) expect(s, at).toContain(/今天适合([^。；]+)/.exec(body)![1]); else if (i) expect(a, at).toBe(b); expect(w.t, at).toContain(a!.split('：')[0]); }
       if (who !== '坐月子') expect(s, at).not.toMatch(REST);
       const tip = /^今天(适合[^：；。]+)：/.exec(s)?.[1];
       if (tip && i) { tips++; expect(body, at).toContain(tip); }
