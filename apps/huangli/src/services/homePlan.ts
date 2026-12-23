@@ -28,7 +28,7 @@ import { pickDefaults } from './pickArgs';
 import { comingDates, monthly, type Coming } from './picked';
 import { readFollow } from './follow';
 import { familyBirths, readRemind } from './remind';
-import { readTa } from './ta';
+import { closeTa } from './ta';
 
 /** 他家的应景日子：带上他选的哪天送灶；自己定了尾牙哪天请的，节里那天不再重说（N21-4）。提醒、首页、这一周、我们家的一年都从这里取。 */
 export const myFests = (today: string, all = false): Season[] => seasons(today, all, readRemind().zao).filter((s) => !openDates(today).some((x) => x.name === s.name));
@@ -46,7 +46,7 @@ export function familyAll(today: string, j: Jia = jiaNow()): HomeEntry[] {
     return [{ id: `jia${i}`, kind: 'birth', name, ...(l ? { m: Number(l[1]), d: Number(l[2]) } : { ...(solar ? { m: Number(b.slice(5, 7)), d: Number(b.slice(8)), solar } : lunarMd(b)), from: b }), mine: true, ...(l ? {} : { who }) }];
   });
   const all = [...own, ...jia.filter((x) => !own.some((y) => y.kind === 'birth' && y.name === x.name))];
-  const ta = readTa();
+  const ta = closeTa();
   if (!ta || ta.birth > today || all.some((y) => y.kind === 'birth' && (y.name === ta.name || y.from === ta.birth))) return all;
   const solar = !elderly(ta.name);
   return [...all, { id: 'ta', kind: 'birth', name: ta.name, ...(solar ? { m: Number(ta.birth.slice(5, 7)), d: Number(ta.birth.slice(8)), solar: true as const } : lunarMd(ta.birth)), from: ta.birth, mine: true, ta: true }];
