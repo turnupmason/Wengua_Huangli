@@ -403,7 +403,8 @@ describe('主会话补充（第七轮 x10）', () => {
     const r = await today('2027-01-05', { jia: X10 });
     const rows = [...r.container.querySelectorAll('.today-hours .zl-sum > div')].map((d) => d.textContent ?? '');
     expect(rows.find((x) => x.startsWith('交节以后'))).toContain('亥时');
-    expect(rows.find((x) => x.startsWith('交节前'))).not.toContain('亥');
+    expect(rows.find((x) => x.startsWith('交节前'))).toBeUndefined(); // 盘上说明里一句话说清（03-E）
+    expect(T(r, '.today-hours .zl-cap')).toContain('标「交节前」的，是 22:10 以前，还按上个月算，不拿来推荐。');
     r.unmount();
   }, 30000);
   it('12/30 出行（x10）：归忌降的那一等只说一次', async () => {

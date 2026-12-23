@@ -41,7 +41,7 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
             {h.zhi !== now && preOff(h) && <i className="zl-now is-pre is-old" aria-hidden="true">交节前</i>}
             {h.zhi !== now && jieTag(h) && !preOff(h) && <i className="zl-now is-pre" aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
             {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i>}
-            {h.zhi !== now && farTag(h) && <i className="zl-now is-far" aria-hidden="true">跑长途避</i>}
+            {h.zhi !== now && farTag(h) && <i className="zl-now is-far" aria-hidden="true">长途避</i>}
             <b>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
             <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>

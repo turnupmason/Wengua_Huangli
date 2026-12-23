@@ -61,13 +61,20 @@ const DUE: Partial<Record<EventId, number>> = { titou: 24 };
  * 这件事现在到哪一步，今日页四格、「接着看」、提醒、「我的」都问它，不各算各的。
  * next：已经定了哪天（name 用户的叫法）；last：上回哪天办的；rest：刚办完，先不推荐；due：隔够了，可以说「上次 12月27日」。
  */
-export function eventState(e: EventId, today: string): { next?: string; last?: string; name?: string; rest: boolean; due: boolean } {
+export function eventState(e: EventId, today: string): { next?: string; last?: string; name?: string; rest: boolean; due: boolean; /** 看病、手术不到半个月，理发洗头先放着 */ nurse: boolean } {
   const mine = comingDates('').filter((x) => x.event === e);
   const next = mine.find((x) => x.date >= today && !answerOf(x));
   // 当天就点了「办完了」的也算办过
   const last = mine.filter((x) => (x.date < today ? answerOf(x) !== 'moved' : x.date === today && !!answerOf(x))).pop();
   const ago = last ? daysTo(today, last.date) : Infinity;
-  return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: !next && ago < (REST[e] ?? 90), due: !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90 };
+  const nurse = !next && (e === 'titou' || e === 'muyu') && !!healing(today);
+  return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: nurse || (!next && ago < (REST[e] ?? 90)), due: !nurse && !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90, nurse };
+}
+
+/** 看病、手术不到半个月：洗头、理发先不推荐（r10-A）。给最近那回的叫法，做过手术的给手术那回。 */
+export function healing(d: string): string | undefined {
+  const xs = comingDates('').filter((x) => x.event === 'qiuyi' && (x.date < d ? answerOf(x) !== 'moved' : x.date === d && !!answerOf(x)) && daysTo(d, x.date) < 15);
+  return (xs.filter((x) => /术$/.test(x.name)).pop() ?? xs.pop())?.name;
 }
 
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);

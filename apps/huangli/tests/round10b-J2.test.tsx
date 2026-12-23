@@ -220,7 +220,7 @@ describe('今日页（组件）', () => {
     expect(href()).toBe('#/tuisuan/suyao?d=2026-12-22&p=nv');
   }, 30000);
 
-  it('p07-6：盘上标吉、出远门要避开的，格子里有「跑长途避」（D-0042 换的字）；p28-N2：交节当天只圈跨交节的那一格', async () => {
+  it('p07-6：盘上标吉、出远门要避开的，格子里有「长途避」（D-0042 换的字）；p28-N2：交节当天只圈跨交节的那一格', async () => {
     const zhis = farAvoid(todayZiliao('2027-01-23').hours); // 第十一轮 r27-2、r30-8：盘上和文字同一份名单，夜里的、「平」的也标
     const r = await page('2027-01-23', { now: '2026-12-22' });
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });

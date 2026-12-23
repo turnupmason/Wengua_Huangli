@@ -2,9 +2,10 @@
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
-import { apiBase, fetchOften, tzName } from './api';
+import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { eventState, soonSaid } from './homeLine';
+import { answerOf, eventState, soonSaid } from './homeLine';
+import { holidayDefault } from './holidayRegion';
 import { expecting, loadStore, manyueDay, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
@@ -32,7 +33,7 @@ export async function digest(): Promise<DigestDay[]> {
   }
 }
 
-const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
+const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();
@@ -40,10 +41,12 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const own = comingDates('');
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   return {
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
     preg: (d) => expecting(j, d),
     yue: (d) => babies.some((b) => d >= b && d < manyueDay(b)),
     open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
+    shop: eventState('kaiye', today).last,
+    off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     done: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };

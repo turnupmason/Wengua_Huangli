@@ -18,6 +18,15 @@ export function nearBest(xs: NearDay[]): Near | null {
   const up = good(x) ? xs.slice(k + 1, k + 8).filter((y) => good(y) && !y.slow && score(y) > score(x)).sort((a, b) => score(b) - score(a))[0] : undefined;
   return { d: x.d, t: x.tier!, ...(up ? { best: { d: up.d, t: up.tier! } } : {}) };
 }
+/** 2026–2060 年正月初一，一月一日算 1、每月按 31 天数；首屏不带历法库，tests/round12-T2.test.ts 和历法库逐年对。shortcut: 只到 2060 年，往后的年份补进这一行。 */
+const SPRING = [48, 37, 26, 44, 34, 23, 42, 31, 50, 39, 28, 46, 35, 24, 43, 32, 22, 41, 30, 48, 37, 26, 45, 33, 23, 42, 32, 50, 39, 28, 46, 35, 24, 43, 33];
+/** 除夕到初三：搬家、出远门、理发这类不拿来当「最近的一天」（N03-5）；约人吃饭、上香照旧。 */
+export function yearEnd(e: string, d: string): boolean {
+  const n = SPRING[Number(d.slice(0, 4)) - 2026];
+  if (!n || e === 'yanke' || e === 'jisi' || e === 'qifu') return false;
+  const gap = (Date.parse(d) - Date.UTC(Number(d.slice(0, 4)), n > 31 ? 1 : 0, n > 31 ? n - 31 : n)) / 864e5;
+  return gap >= -1 && gap <= 2;
+}
 /** 同一个月写「23日」，别的月写「1月23日」。 */
 export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
 /** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */

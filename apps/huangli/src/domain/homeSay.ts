@@ -14,7 +14,11 @@ export interface Home {
   yue?: (d: string) => boolean;
   /** 定了开业的那天。 */
   open?: string;
-  /** 这件事（显示名）刚办完，先不推荐。 */
+  /** 已经开了业的那天。 */
+  shop?: string;
+  /** 当地放假：街上冷清，店里的事也歇一天。 */
+  off?: (d: string) => boolean;
+  /** 这件事（显示名）刚办完，或刚看过病先别做，不推荐。 */
   done?: (label: string, d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
@@ -56,13 +60,29 @@ const DIAN: [string, string][] = [
   ['适合定价目表', '价目表写出来，念给朋友听听'], ['适合看看街坊', '去店附近走一圈，看看人流'], ['适合记开店账', '这几天花的钱，记到开店账上'],
   ['适合想想活动', '开业头几天做什么活动，先想好'], ['适合试试手艺', '招牌那一样，做给熟人尝尝'],
 ];
+/** 开了业的，隔一天说一件店里的事；十二件轮完二十四天（D-0042 第八节，L06-C）。 */
+const KAI: [string, string][] = [
+  ['适合盘盘货', '货架、冰箱点一遍，缺的补上'], ['适合对对账', '这几天进出的账，对一对'], ['适合备备货', '卖得快的，多备一点'],
+  ['适合想想活动', '下回做什么活动，先写两条'], ['适合问问老客', '跟常来的客人聊几句，听听意见'], ['适合擦擦招牌', '招牌、门口擦干净，灯看看亮不亮'],
+  ['适合拍拍店里', '拍两张店里的照片，发出去'], ['适合清清积货', '放久了的，打个折清掉'], ['适合比比进价', '常进的几样，再问一家价钱'],
+  ['适合排排班', '下周谁来谁歇，先排好'], ['适合谢谢帮手', '帮过忙的人，发个消息谢一声'], ['适合看看评价', '客人写的评价，看一遍，回一句'],
+];
+/** 当地放假那天，店里的事也歇一歇（L06-E：圣诞节街上的店都关着，叫人去看人流）。 */
+const DIAN_OFF = { t: '适合歇一天', s: '店里的事先放放，陪陪家里人' };
+/** 这天的小事说店里的：开业前天天说，开了业隔天说。 */
+export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop && dayNo(d) % 2 === 0));
 /** 怀着孩子不说的小事：修补、钉墙、挪柜子。 */
 const HEAVY = /修|补|钉|螺丝|柜|墙|搬|囤/;
 const pick = (xs: [string, string][], d: string): DayTip => { const [t, s] = xs[dayNo(d) % xs.length]; return { d, t, s }; };
 /** 这天那件小事，按家里情况换。b：建除那个字。 */
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
-  if (h?.open && d < h.open) return pick(DIAN, d);
+  if (h && shopDay(h, d)) {
+    if (h.off?.(d)) return { d, ...DIAN_OFF };
+    if (h.open && d < h.open) return pick(DIAN, d);
+    const [t, s] = KAI[Math.floor(dayNo(d) / 2) % KAI.length];
+    return { d, t, s };
+  }
   if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s))) {
     const q = plainTip(d, b);
     return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? { d, t: '适合早点休息', s: '忙完手头的，早点躺下歇着' } : q;

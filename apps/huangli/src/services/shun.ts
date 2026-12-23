@@ -22,6 +22,15 @@ export async function dayFacts(day: string): Promise<Pick<Shun, 'j' | 'c'>> {
     return r.ok ? { c, j: ((await r.json()) as { ji: string[] }).ji.includes(day) } : { c };
   } catch { return { c }; }
 }
+/** 第一天上午不问昨天（昨天还没装，N08-7）：头一回打开的那天记在本机，记过的不看。 */
+export function askYesterday(today: string): boolean {
+  if (Object.keys(readShuns()).length) return true;
+  try {
+    const from = localStorage.getItem('huangli.shun.from');
+    if (!from) localStorage.setItem('huangli.shun.from', today);
+    return !!from && from < today;
+  } catch { return true; }
+}
 export function useShuns(): Shuns {
   const [x, set] = useState(readShuns);
   useEffect(() => {

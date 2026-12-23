@@ -1,6 +1,6 @@
 /** 「今天对你」（src/domain/forMe.ts）要的黄历等级：和今日页常看、选日子同一个接口、同一个判定（免费，生日不上传）。首页、分享图、小组件都从这里取。 */
 import type { EventId } from '../domain/almanacShared';
-import { FOR_ME_EVENTS, forMe, forMeLine, type ForMe, type Now, type Tiers } from '../domain/forMe';
+import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, type ForMe, type Now, type Tiers } from '../domain/forMe';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
 import { homeNow } from './digest';
@@ -22,6 +22,12 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const h = homeNow(nowClock().day);
   const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, wed: h.wed });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, now(x.date))).filter((x): x is ForMe => !!x);
+}
+/** 主事那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */
+export async function forMeCardOn(date: string, day: string) {
+  const jia = curJia(), birth = leadBirth(jia), t = birth ? (await forMeTiers(date, 1, jia))[0] : undefined;
+  const f = t && forMe(birth!, date, t.tiers);
+  return f && forMeCard(f, day);
 }
 /** 主事那位某天的一句话（「今天平常见面、办事顺：约老朋友，今天正好。」）；没填生日给空串。 */
 export async function forMeLineOn(date: string, day = '今天'): Promise<string> {
