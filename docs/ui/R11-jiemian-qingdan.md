@@ -64,6 +64,15 @@
 | 每天说一句 | 今日页的入口到提醒页只列订日历那一块 | `ui/RemindView.tsx`（`#/tixing?to=day`） |
 | 从日历点回来 | 存的没了时，这一页能把日子、生日一起填回来 | `ui/NextThing.tsx`（`FromCal`） |
 | 日课单候选 | 上吉不折；过去的一件标「已过」；时辰栏多一类「上午没有、午后能用」 | `ui/ProView.tsx` |
+| 小六壬两可的话 | 写「撑不住了」这类，先出一句问话、热线、一颗「说的是事情，起一课」（已单独上线，PR #63） | `ui/dianji/tools/XiaoliurenTool.tsx` |
+| 人情账 | 新的一页：一人一行，收了多少、回了多少；「过年安排」、办完喜事的卡上有入口 | `ui/GiftsView.tsx`（`#/renqing`） |
+| 接着办的几件 | 出成绩、回家、开学、下一场，几颗按钮记哪天 | `ui/Nexts.tsx` |
+| 对方定日子的事 | 考试、入职「还能挑日子的点这里」点开，多一句最近的好日子 | `ui/AlmanacLeaf.tsx`（`ElseFold`、`ElseNear`） |
+| 太岁那句 | 写清立春以后换成什么 | `ui/AlmanacLeaf.tsx`（`ChongTop`） |
+| 好时辰 | 最好那行后面可能跟「；跑长途避开申时」 | `ui/TodayView.tsx` |
+| 过年安排 | 腊八、小年、除夕下面各一条「古书里怎么写…… ›」 | `ui/GuonianView.tsx` |
+| 典籍复制 | 从搜索点进长的一节，下面是两颗：只复制搜到的那一条、复制整节（写字数） | `ui/dianji/Markdown.tsx`（`CopySection`） |
+| 提醒 | 多一行「初二、十六做牙」；网页订日历多两样 | `ui/RemindView.tsx` |
 
 ## 四、改界面时要留意的
 
