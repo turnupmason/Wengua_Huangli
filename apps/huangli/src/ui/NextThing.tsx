@@ -11,7 +11,7 @@ import { leftSay } from '../domain/countdown';
 import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { askItem, askList, dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourSay, nextSangSay, pickedPlan } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
@@ -206,7 +206,7 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
   }
   const save = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today || daysTo(today, on) > 366) return setErr('选一下是哪天办的。');
-    if (!markDone(item, on)) return setErr(NO_SAVE);
+    if (!markDone(item, on, !sang && !isCare(name, event) && asks(name) ? `done:${today}` : 'seen')) return setErr(NO_SAVE);
     setOk(true);
   };
   return (
@@ -221,6 +221,11 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
 }
 const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看是哪天办的，翻得到。')}</small> <a href="#/wode?done=1">去看<span aria-hidden="true"> ›</span></a></p>;
 
+/** 选日子里：这件事办完了还没答的，接着问（16-G）；答了留在原处，接下一件。 */
+export function DoneAsk({ event, cert, today }: { event: EventId; cert: boolean; today: string }) {
+  const [x] = useState(() => askList(today).find((v) => v.event === event && (event !== 'jiaqu' || (v.name === '领证') === cert)));
+  return x ? <AfterAsk item={askItem(x, today)} today={today} /> : null;
+}
 /** 办完第二天问一句；丧事不问，只轻轻说一句、给下一个要记的日子。 */
 export function AfterAsk({ item, today }: { item: LineItem; today: string }) {
   const real = item.of ?? item.name;

@@ -101,8 +101,13 @@ export function healing(d: string): string | undefined {
 }
 
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-/** 办完了还没答的（往前看 7 天），刚办完的在前。 */
-export const askList = (today: string): Coming[] => comingDates(shift(today, -ASK_DAYS)).filter((x) => x.date < today && asks(x.name) && !answerOf(x)).reverse();
+/** 办完了还没答的（往前看 7 天），刚办完的在前；点过「已经办完了」、没说顺不顺利就走开的，从点的那天起接着问三天（16-G）。 */
+export const askList = (today: string): Coming[] => comingDates('').filter((x) => {
+  const a = answerOf(x);
+  return x.date <= today && asks(x.name) && (a ? a.startsWith('done:') && daysTo(today, a.slice(5)) < 3 : x.date < today && daysTo(today, x.date) <= ASK_DAYS);
+}).reverse();
+/** 问话那一行，首页倒数和选日子同一句。 */
+export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();
@@ -131,7 +136,7 @@ export const noCutDays = (): string[] => { const s = soonSaved(); return s?.key 
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   const born = bornAsk(today);
   const asked: LineItem[] = [
-    ...askList(today).map((x) => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after' as const, of: x.name })),
+    ...askList(today).map((x) => askItem(x, today)),
     ...(born ? [{ key: 'born', name: '宝宝出生了吗？', date: born.date, sang: false, hash: '#/today?jia=1', ask: 'born' as const, of: '宝宝出生' }] : []),
   ];
   const own = openDates(today);

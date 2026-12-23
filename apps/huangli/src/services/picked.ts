@@ -165,7 +165,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const owners = xzOwners(zhu, jia.single);
       return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? '避开和家里人不合的时辰以后，白天没有能用的了' : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();

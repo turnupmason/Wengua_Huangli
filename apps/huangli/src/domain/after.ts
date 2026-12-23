@@ -16,6 +16,10 @@ const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
 export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
 export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
-export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
+/** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
+export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
+/** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */
+const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚/, '订完婚了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
+export const doneOnce = (name: string, sang = false) => ONCE.find(([re]) => re.test(name)) ?? (sang ? [/./, '办完了', '还要再挑的'] as const : undefined);
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

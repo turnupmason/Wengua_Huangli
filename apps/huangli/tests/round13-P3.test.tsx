@@ -22,6 +22,8 @@ beforeEach(() => { localStorage.clear(); at('2026-12-22'); });
 const plus = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const gap = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 864e5;
 const face = async (hash: string, o: Look = {}) => (await see(hash, o)).face.join('\n');
+/** 屏上碰到 re 的几行，断言失败时看得见是哪一句。 */
+const hit = (t: string, re: RegExp) => t.split('\n').filter((x) => re.test(x));
 const teaser = (o: Record<string, string>) => answerTeaser((k) => o[k] ?? null, new Date()).body as Teaser;
 
 describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K）', () => {
@@ -152,4 +154,45 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
     }
     expect(two).toBeGreaterThan(0);
   }, 120_000);
+});
+
+describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H）', () => {
+  const REC = /就定这天|这个月(还有|往后)|等不及的|最近的好日子|最好的一天/;
+  it('从日历点回来、从头进来：只说这件事；点「换一天」才推', async () => {
+    at('2027-01-05', 7);
+    const cal = await face('#/pick?e=shangren&d=2027-01-05&from=cal&n=入职');
+    expect(cal).toMatch(/入职.*照常去/s);
+    expect(hit(cal, REC)).toEqual([]);
+    const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
+    const own = await face('#/pick?e=chuxing', { ls });
+    expect(own).toMatch(/回老家已定 2月5日/);
+    expect(hit(own, REC)).toEqual([]);
+    const this1 = await face('#/pick?e=chuxing&m=2027-01', { ls });
+    expect(this1).toMatch(/回老家已定 2月5日（周五）。/);
+    expect(hit(this1, REC)).toEqual([]);
+    expect(await face('#/pick?e=chuxing&m=2027-01', { ls, act: tap(/^换一天$/) })).toMatch(/这个月(还有|往后)|最近的好日子/);
+  });
+  it('点了「已经办完了」没答就走：选日子、首页接着问三天；不再推下一天，别的日子不写「办完了」', async () => {
+    at('2027-01-05', 21);
+    const ls = { 'huangli.picked.v1': { banjia: '2027-01-02' }, 'huangli.after.v1': { '搬家|2027-01-02': 'done:2027-01-05' } };
+    const t = await face('#/pick?e=banjia', { ls });
+    expect(t).toMatch(/1月2日搬完了。还要再搬的，点\s*再挑一天/);
+    expect(t).toMatch(/1月2日搬家，顺利吗？/);
+    expect(hit(t, REC)).toEqual([]);
+    expect(t.match(/办完了/g) ?? []).toHaveLength(1);
+    expect(await face('#/pick?e=banjia', { ls, act: tap(/^顺利$/) })).toMatch(/恭喜！[^]*接下来/);
+    expect(await face('#/pick?e=banjia', { ls, act: async (c) => { await tap(/^再挑一天$/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/这个月(还有|往后)/), 8000); } })).toMatch(/1月23日/);
+    expect(await face('#/today', { ls })).toMatch(/1月2日搬家，顺利吗？/);
+    at('2027-01-08', 21);
+    const late = await face('#/pick?e=banjia', { ls, tag: '过三天' });
+    expect(late).toMatch(/搬完了/);
+    expect(late).not.toMatch(/顺利吗/);
+    expect(await face('#/today', { ls, tag: '过三天' })).not.toMatch(/顺利吗/);
+  });
+  it('会员也一样', async () => {
+    at('2027-01-05', 21);
+    const t = await face('#/pick?e=banjia', { member: true, ls: { 'huangli.picked.v1': { banjia: '2027-01-02' }, 'huangli.after.v1': { '搬家|2027-01-02': 'ok' } } });
+    expect(t).toMatch(/搬完了/);
+    expect(hit(t, /就定这天|本月最好|^看候选$/)).toEqual([]);
+  });
 });

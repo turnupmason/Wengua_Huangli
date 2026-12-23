@@ -11,6 +11,7 @@ import { tidy, tidyUser } from './tidy';
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
+export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
