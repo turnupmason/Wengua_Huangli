@@ -113,6 +113,9 @@ function DreamTool() {
   /** 只看不算次数的：朋友分享来的梦（r38-2）、「我的梦」里的（r21-7）。 */
   const [look, setLook] = useState<'friend' | 'mine' | null>(null);
   const [mine, setMine] = useState(readDreams);
+  // 从「我的」点「我的梦」来的，停在清单上（p21c-3）
+  const myRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (/[?&]my=1/.test(location.hash)) requestAnimationFrame(() => myRef.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const [allMine, setAllMine] = useState(false);
   const text = linked ?? draft;
   const [ran, setRan] = useState<string | null>(null);
@@ -371,7 +374,7 @@ function DreamTool() {
   const staleDream = !!ran && !look && ran !== text.trim();
   const inTheme = theme ? list.filter((d) => d.theme === theme) : [];
   /** 按类别浏览里找一样东西（r21-11：一类七八十条，没处搜）。 */
-  const found1 = find.trim() ? list.filter((d) => d.name.includes(find.trim()) || find.trim().includes(d.name)).slice(0, 20) : [];
+  const found1 = find.trim() ? ((q, as) => [...list.filter((d) => as.includes(d.name)), ...list.filter((d) => !as.includes(d.name) && (d.name.includes(q) || q.includes(d.name)))])(find.trim(), (TONGYI[find.trim()] ?? '').split(' ') /* 「掉牙」书里叫「牙齿脱落」（r22-G） */).slice(0, 20) : [];
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
@@ -442,7 +445,7 @@ function DreamTool() {
         )}
       </div>
       {mine.length > 0 && (
-        <section className="xl-asks no-print">
+        <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>
           <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{tidy('存一份，清掉了也拿得回来')}<span aria-hidden="true"> ›</span></a> /* r08-31-3 */}</p>
           <ul>

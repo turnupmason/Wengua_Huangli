@@ -259,7 +259,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
   const cutDone = !!home?.rest?.('理发', date);
   // 今天能不能剪头发，忌栏一眼看得到（A3）：排在后面收起来的，照书上原序不挪，下面说一声；等级不凶、只是白天没钟点的不进「忌」（理发页写的是「平」，L01-CC）
-  const noHair = !!f && brief && !cutDone && smallOff(tiers, { night }).includes('理发');
+  const noHair = !!f && brief && !cutDone && !home?.noHair && smallOff(tiers, { night }).includes('理发');
   const jiSmall = jiSmall0, hairNight = noHair && !jiSmall0.includes('理发剃头') && !f.ji.includes('理发剃头');
   const expect = !!f && expecting(jia, f.date);
   // 今天胎神正在那儿的、刚剪过头发或刚做完手术的理发洗头，宜里不举（L05-A、r10-A）
@@ -801,7 +801,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const acts = <>
     {onAsk && <button type="button" className="leaf-chong-more" onClick={onAsk}>填生日，看今天对你怎样<span className="go" aria-hidden="true"> ›</span></button>}
-    {(sui || kid || bm.length > 0 || mine) && <button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{mine && !kid && !bm.length && !sui ? (dup ? '为什么冲你' : '为什么') : kid || bm.length || mine ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length || mine ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button>}
+    {(sui || kid || bm.length > 0 || (mine && !dup /* 上面那句旁边已有「为什么」（r39-5） */)) && <button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{mine && !kid && !bm.length && !sui ? (dup ? '为什么冲你' : '为什么') : kid || bm.length || mine ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length || mine ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button>}
     {onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家<span className="go" aria-hidden="true"> ›</span></button>}
   </>;
   // 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲，才说大事另挑；只是同属相写「当天留意即可」。干支放进原因那半句，不说两遍

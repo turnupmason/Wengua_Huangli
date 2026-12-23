@@ -129,11 +129,12 @@ export function nextDays(name: string, event: EventId | undefined, today: string
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
     : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
+    : /过户/.test(name) && comingDates('').some((x) => /提车|买车/.test(x.name) && x.date <= today && daysTo(today, x.date) < 120) ? [] /* 车的过户，不问交房付款（r09c-2） */
     : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, ...(give === '交接' && /合同|合约/.test(name) ? [] /* 公司的合同没有房和车（r27b-C5） */ : [{ what: give, ask: give === '交接' ? '哪天交房、交车' : `哪天${give}` }]), ...(c === 'house' || /买|定金/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])]
     : [];
   const kept = readKept().next ?? [];
   // 说好还钱的那天过了，首页在问「还了没」，这里不再当没记过（N32-14）
-  return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today || (k.name === DEBT && daysTo(today, k.date) <= DEBT_DAYS))));
+  return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today || (k.name !== DEBT && daysTo(today, k.date) <= 30) /* 刚过的那笔不当没记过（r27c-1） */ || (k.name === DEBT && daysTo(today, k.date) <= DEBT_DAYS))));
 }
 /** 说好哪天还的那一条；过了一星期内问还了没。 */
 export const DEBT = '对方还钱', DEBT_DAYS = 7;

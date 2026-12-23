@@ -54,7 +54,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     { name: '初五迎财神、开市', when: '过完年', date: nextLunar(1, 5, plus(date, 1)).date, src: LAO },
     { name: '初八开工', when: '过完年', date: nextLunar(1, 8, plus(date, 1)).date, src: LAO, note: '年后开市多在初四到初八，各地不一，照习俗的日子办就好。' }, year('开业')];
   if (chain === 'car') return [
-    ...(/过户/.test(o.name ?? '') ? [] : [{ name: '过户、上牌', when: '提车以后，要上班日办', e: 'qiyue' as const, hash: `#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent('过户')}`, note: '二手车要两边一起去，先问车管所要带什么。' }]),
+    ...(/过户/.test(o.name ?? '') ? [] : [{ name: '过户、上牌', when: '提车以后，要上班日办', e: 'qiyue' as const, hash: `#/pick?e=qiyue&m=${[plus(date, 1), today].sort()[1].slice(0, 7)}&n=${encodeURIComponent('过户')}`, note: '二手车要两边一起去，先问车管所要带什么。' }]),
     { name: '头一次出远门', when: '提车以后', ...go('chuxing', date, today) },
     { name: '车险续保', when: '约一年', date: yearsOn(date, 1), note: '多是一年一续，以保单上的日子为准。' }];
   // 有店的，签完是装修、开业，不是搬家、买车（r20-30-5）
@@ -67,6 +67,10 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   if (chain === 'house') return [
     { name: '装修开工', when: '收房以后', ...go('zhuangxiu', date, today) },
     { name: '搬家', when: '装修好以后', ...go('banjia', date, today) }];
+  // 装修店面的：不安床、不搬家，接的是开业（r20c-6）
+  if (chain === 'reno' && (o.shop || /店|铺|办公|公司/.test(o.name ?? ''))) return [
+    { name: '安门', when: '门送到了', ...go('anmen', date, today) },
+    { name: '开业', when: '装修好、执照办下来', ...go('kaiye', plus(date, 45), today) }];
   if (chain === 'reno') return [
     { name: '安门', when: '门送到了', ...go('anmen', date, today) },
     { name: '安灶', when: '橱柜、灶台装好', ...go('anzao', date, today) },

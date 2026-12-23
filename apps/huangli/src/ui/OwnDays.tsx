@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
 import { bigAvoid, mdOf, plus, weekOf } from '../domain/familyDays';
+import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { nextSpring } from '../domain/nearBest';
 import { fetchOften } from '../services/api';
@@ -47,7 +48,7 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
   );
 }
 
-export function OwnDays({ name, today }: { name: string; today: string }) {
+export function OwnDays({ name, today, calDay = '' }: { name: string; today: string; /** 从手机日历点回来的那天：地址在这块载入前就换掉了，由选日子页给（r18c-5） */ calDay?: string }) {
   const [jia] = useJia();
   const quit = name === '辞职', born = !!zhuOf(jia)?.gz;
   const spring = quit ? '' : nextSpring(today);
@@ -55,12 +56,13 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   const past = comingDates('').filter((x) => x.name === name && !x.event && x.date >= plus(today, -60) && (x.date < today || answerOf(x)) && answerOf(x) !== 'moved').pop();
   const [sel, setSel] = useState('');
   // 从手机日历里那条点回来，这台设备上没有了的：照定好的样子说，能再定一次（r34-A）
-  const [cal] = useState(() => { const d = /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.hash)?.[1] ?? ''; return /[?&]from=cal/.test(location.hash) && d >= today ? d : ''; });
+  const cal = calDay >= today ? calDay : '';
   const [swap, setSwap] = useState(false);
   const [more, setMore] = useState(false);
   const [fin, setFin] = useState<Coming | null>(null);
   const [err, setErr] = useState('');
-  const chong = (d: string) => !!chongSay(d, today);
+  // 只有冲自己的才去掉；冲家里别人的照列，写明谁避一避（r18c-1：填了妈的生日，初八就悄悄不见了）
+  const myZhi = zhuOf(jia)?.gz?.[1], chong = (d: string) => !!myZhi && CHONG(dayGz(d)[1]) === myZhi;
   const four = spring && plus(spring, 3);
   const tiers = useRemote(four ? `kaigong:${four}|${JSON.stringify(jia)}` : null, async () => {
     const { couple, zhu } = pickDefaults('kaiye', jia, today);
@@ -83,7 +85,7 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   );
   if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
   const pick = sel && <div className="next-thing">
-    <p role="status">{tidyUser(`${mdOf(sel)}（${weekOf(sel)}）${chong(sel) ? `，${chongSay(sel, today)}` : ''}。${quit ? '哪天提都行，挑领导不忙的时候当面说。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
+    <p role="status">{tidyUser(`${mdOf(sel)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。${quit ? '哪天提都行，挑领导不忙的时候当面说。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
     <div className="home-acts"><button type="button" className="is-main" onClick={() => save(sel)}>就定这天</button></div>
   </div>;
   return (
@@ -92,7 +94,7 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
       <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。下面是这两周里不冲你的上班日：' : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? '冲你的那天去掉了。' : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
-        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more].filter(Boolean).join('，'))}</small>}</span>
+        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more, chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
         <button type="button" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}>看这天</button>
         {sel === r.d && pick}
       </li>)}</ul>

@@ -37,9 +37,10 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   };
   return (
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
-      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}${last.at ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后二十来天，没有特别适合出远门的，定了的照常走。')}</p>
+      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}${last.at ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
       {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, !!last.stay)}>{tidy(`就定 ${mdOf(x.date)}${last.stay ? `，${mdOf(plus(x.date, last.stay))}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
+      {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}
     </div>
   );
 }
@@ -51,10 +52,10 @@ export const nianOn = (today: string) => { const g = guonian(today); return toda
 /** 人在国外、和国内差着钟点的，过年头一件是打电话回家（r02）。 */
 export const awayNian = (today: string) => !!eveHome(guonian(today).eve);
 export function NianNext({ today }: { today: string }) {
-  const g = guonian(today), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false);
+  const g = guonian(today, readRemind().zao), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false);
   const eve = eveHome(g.eve), done = () => putAsk(nianId(today), 'x');
   if (off) return null;
-  const small = g.rows.find((x) => x.key === 'xiaonian' && x.date > today);
+  const small = g.rows.find((x) => x.key.startsWith('xiaonian') && x.date > today);
   return (
     <div className="next-ask" role="group" aria-label="过年">
       <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>

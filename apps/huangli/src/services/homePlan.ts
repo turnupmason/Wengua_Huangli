@@ -179,6 +179,8 @@ export async function dayHours(dates: string[]): Promise<Record<string, string |
   return { ...near, ...more };
 }
 /** 这天冲到家里谁，一句；没有给空。填了生日、出生年的都看。home：家里的日子（生日、忌日），不是办事。 */
+/** 一家人一起走，那天冲到谁（37c-3）；没有给空。 */
+export const chongHome = (date: string, today: string): string => { const z = CHONG(dayGz(date)[1]); return familyGz(jiaNow(), today).filter(([, gz]) => gz[1] === z).map(([n]) => n).join('、'); };
 export function chongSay(date: string, today: string, sang = false, home = false): string {
   const zhi = CHONG(dayGz(date)[1]);
   const ppl = [...familyGz(jiaNow(), today).map(([n, gz]): [string, string] => [n, gz[1]]), ...readFamily().map((x): [string, string] => [x.name, zhiOf(x)])];

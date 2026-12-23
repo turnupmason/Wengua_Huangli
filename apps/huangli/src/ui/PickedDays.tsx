@@ -10,7 +10,7 @@ import { driveDay, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
-import { comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
+import { calHour, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
@@ -96,7 +96,7 @@ export function PickChanges({ event }: { event?: EventId }) {
   useEffect(() => { xs.filter((x) => !x.worse).forEach(sawChange); }, [xs.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return xs.length ? <div className="pick-change" role="status">{xs.map((x) => (
     <p key={`${x.event}|${x.date}`} className={x.worse ? 'is-worse' : undefined}>
-      <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}
+      <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}{x.worse && calHour(x.event, x.date) && tidy('手机日历里那条还是原来的钟点，点「看看原因」去换掉。') /* r36c-1 */}
       <span className="pick-acts"><a href={x.hash}>{x.swap ? '看看原因' : '看这天'}<span aria-hidden="true"> ›</span></a>{x.worse && <a href={x.swap}>换一天<span aria-hidden="true"> ›</span></a>}<button type="button" onClick={() => keepChange(x)}>知道了</button></span>
     </p>
   ))}</div> : null;
@@ -120,7 +120,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
     <>
       {lost && <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} /></Suspense>}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? l.soon : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} /></Suspense>}
       <PickChanges />

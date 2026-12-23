@@ -136,6 +136,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
   return `<section class="card year" id="year"><h2>${year}年${t.name}吉日，全年一览</h2>
 <p>每个月写最好的一天。${none ? `有 ${none} 个月没有上吉、次吉，写的是可以考虑的「平」。` : ''}</p>
 <ul class="ylist">${rows.map((r) => r.html).join('')}</ul>
+<p><a href="${topicUrl(t)}&year=1">存成一张长图 ›</a></p>
 <p class="src">问卦•黄历，${BOOKS_N}择日古书合看，按北京时间。wengualabs.com/huangli</p></section>`;
 }
 
@@ -343,12 +344,14 @@ ${tail('kaiye', 'kaiye', '开业')}`,
   const pick = (d: { date: string } | null | undefined) => (d ? judged('chuxing', d.date) : undefined);
   const before = today <= eve ? pick(sp?.before) ?? bestIn('chuxing', today > plus(s.from, -30) ? today : plus(s.from, -30), eve) : undefined;
   const after = pick(sp?.after) ?? bestIn('chuxing', start, s.to);
+  const soon = after && nearestGood('chuxing', today > plus(s.from, 3) ? today : plus(s.from, 3)); // 大家初七初八就返程：更早也合适的一起列（r33c-2）
   return {
     body: `${crumb('正月哪天出行')}
 <h1>${s.year}年正月哪天出行<span class="sub">年前回家、年后返程，各看一天</span></h1>
 ${LEGEND}
 ${today <= eve ? seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。行程定了照常走，挑个好时辰出门。') : ''}
 ${seasonDay('年后出门、返程', 'chuxing', after, '正月里没有合适的日子。行程定了照常走，挑个好时辰出门。')}
+${soon && soon.date < after!.date ? `<section class="card"><p>想早点走的，年后最早是<span class="nw"><b class="d">${day(soon.date)}</b>${seal(tierOf(soon))}</span>${onlySay(lateSay(soon, 'chuxing'))}</p></section>` : ''}
 <section class="plain"><h2>票已经买好了，那天不好怎么办</h2><p>照常走，不用改签。古书说的「出行」是古时出远门，如今坐车、坐飞机，看好天气和时间就行；想图个吉利，挑当天的好时辰出门。${md(s.from)}是正月初一，走亲戚拜年不用挑日子。</p>
 <p><a href="${APP}#/today?d=${start}">查出发那天几点好 ›</a></p></section>
 ${tail('chuxing', 'chuxing', '出行')}`,

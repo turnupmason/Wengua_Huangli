@@ -61,7 +61,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
   const office = work ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;
-  const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(office ? { office } : {}) }, d0 = (t.lead ?? t.best)?.date;
+  const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
   // 这个月没有的、有好日子却不是上班日（周末）的，再问往后一年，和选日子页同一个条件
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
   return nearBetter(t, o) ?? null;

@@ -13,9 +13,11 @@ export interface TripDay { date: string; tier: string }
 export async function nextTrips(today: string): Promise<TripDay[]> {
   const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day), from = plus(today, 1);
   const busy = new Set([...comingDates(from).map((x) => x.date), ...readFamily().filter((x) => x.kind === 'other').map((x) => occurrences(x, from)[0].date)]);
-  const parts = await Promise.all([0, 8, 16].map((n) => fetchOften(plus(from, n), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }])));
+  const parts = await Promise.all([0, 8, 16, 24, 32, 40, 48, 56].map((n) => fetchOften(plus(from, n), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }])));
   const ok = parts.flatMap((p) => p.days).flatMap(({ date, tiers: [t] }) => (t && !t.none && !/凶/.test(t.tier) && !busy.has(date) ? [{ date, tier: t.tier }] : []));
-  return [...ok.filter((x) => /吉/.test(x.tier)), ...ok.filter((x) => !/吉/.test(x.tier))].slice(0, 2);
+  // 头一个好日子；它前面有不好不坏、能早点走的，一起给（N18-O：只看二十来天，回一句「没有」）
+  const good = ok.filter((x) => /吉/.test(x.tier)), soon = ok.find((x) => !/吉/.test(x.tier) && (!good[0] || daysTo(good[0].date, x.date) > 7));
+  return (soon ? [soon, ...good] : good).slice(0, 2);
 }
 /** 上回几点走、去了几天（定过返程的才知道）。 */
 export function lastTrip(date: string): { at?: string; stay?: number } {

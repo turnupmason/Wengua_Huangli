@@ -7,7 +7,7 @@ export const TA_KEY = 'huangli.ta.v1';
 const EVT = 'huangli:ta';
 /** quiet：只记着（前任、还说不准的，N31-3）：不劝约、不提醒，生日也不进「家里的日子」。 */
 export interface Ta { name: string; birth: string; quiet?: true }
-export const exName = (n: string) => /^前(任|男友|女友|夫|妻|对象)|^ex$/i.test(n.trim());
+export const exName = (n: string) => /^前(任|男友|女友|夫|妻|对象)|^ex$|室友|舍友|同事|同学|老板|领导|上司|客户|邻居|房东/i.test(n.trim());
 export const isTa = (x: unknown): x is Ta => { const v = x as Ta | null; return !!v && typeof v === 'object' && typeof v.name === 'string' && v.name.length > 0 && v.name.length <= 8 && /^\d{4}-\d{2}-\d{2}$/.test(v.birth) && !Number.isNaN(Date.parse(v.birth)); };
 export const readTa = (): Ta | null => { try { const x: unknown = JSON.parse(localStorage.getItem(TA_KEY) ?? 'null'); return isTa(x) ? { name: x.name, birth: x.birth, ...(x.quiet === true ? { quiet: true as const } : {}) } : null; } catch { return null; } };
 /** 会劝约、会提醒的那位；只记着的不算。 */

@@ -171,6 +171,12 @@ export function pickDefaults(event: EventId, jia: Jia, today: string) {
   return pickDefaultsFor(jia, today)(event);
 }
 
+/** 上回这件事选了替谁看的：首页那一格写上名字（37c-2）；自己的、没选过的给空。 */
+export function forName(event: EventId, jia: Jia, today: string): string {
+  if (!readWhoOf(jia, event)) return '';
+  const { kid, whoIdx, adultNames } = pickDefaults(event, jia, today);
+  return kid ? kid.name || '孩子' : whoIdx === -2 ? adultNames[1] : '';
+}
 /** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
 export function pickDefaultsFor(jia: Jia, today: string) {
   const saved = readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');

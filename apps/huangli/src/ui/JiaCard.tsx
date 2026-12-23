@@ -326,7 +326,7 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
 
 type Who = '已婚' | '准备结婚' | '一个人' | undefined;
 // 第五轮 B-48：选了「已婚」只填孩子也存成已婚（存下来的不是一个人、又填了东西，就是选过已婚）
-const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结婚' : Object.entries(j).some(([k, v]) => k !== 'name' && k !== 'partners' /* 只加过合伙人，不当成已婚（r20-30-4） */ && v !== undefined) ? '已婚' : undefined);
+const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结婚' : Object.entries(j).some(([k, v]) => k !== 'name' && k !== 'places' && k !== 'partners' /* 只填了铺子的也一样（r20c-2）； 只加过合伙人，不当成已婚（r20-30-4） */ && v !== undefined) ? '已婚' : undefined);
 /** 输入框到字数上限时说一声（第五轮 B-08：悄悄截掉，括号丢了）。 */
 const MaxNote = ({ v, n }: { v?: string; n: number }) => ((v ?? '').length >= n ? <small className="alm-jia-small" role="note">{tidy(["最多 ", n, " 个字"])}</small> : null);
 /** 新加的一套（还没保存）用的空资料。 */

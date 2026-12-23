@@ -36,6 +36,8 @@ export interface Home {
   wed?: boolean;
   /** 他家送灶是廿三还是廿四，提醒页选过的；没选过两天都说。 */
   zao?: '23' | '24';
+  /** 从来不看理发的：不说「理发改天」。 */
+  noHair?: boolean;
 }
 /** 腊月廿三、廿四里不是他家送灶的那天，不提小年（乙 2、N15-5）。 */
 export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^腊月廿[三四]$/.test(lunar) && lunar.endsWith('三') !== (h.zao === '23');
@@ -133,6 +135,9 @@ const pick = (xs: [string, string, RegExp?][], d: string, n = dayNo(d)): DayTip 
 /** 这天那件小事，按家里情况换。b：建除那个字。 */
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
+  // 家里人过生日的那天先说生日，不说店里的事（r18c-3）
+  const born = !h?.sad?.(d) && h?.days.find((x) => x.date === d && /生日$/.test(x.name) && !/^[你我]/.test(x.name));
+  if (born) return { d, t: '适合陪着吃顿饭', s: '回去一起吃顿饭，回不去的打个电话' };
   if (h && shopDay(h, d)) {
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);

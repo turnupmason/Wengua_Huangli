@@ -24,9 +24,9 @@ export function roadSay(v: string, road?: Trip['road'], told = false): string {
   return v && `跑长途避开 ${v}`;
 }
 /** 一串日子各说哪一句：前面说过不宜的，七天里不再说。bad：上一回说不宜是哪天。 */
-export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true): Record<string, string> {
+export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true, /** 自己开了「每天说一声」的，不宜的天天照说 */ each = false): Record<string, string> {
   return Object.fromEntries([...days].sort().map((d) => {
-    const t = tier(d), s = tripSay(t, d, bad ? dayNo(d) - dayNo(bad) : 99, car);
+    const t = tier(d), s = tripSay(t, d, bad && !each ? dayNo(d) - dayNo(bad) : 99, car);
     if (s.includes('不宜出远门')) bad = d;
     return [d, s];
   }));

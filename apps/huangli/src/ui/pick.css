@@ -670,3 +670,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-foot summary::-webkit-details-marker { display: none; }
 .app .alm-teaser.pick-sum > small { margin: 0; }
 .app .alm-calhead { scroll-margin-top: calc(var(--app-safe-top, 0px) + 60px); } /* 首页「月历」直接停在这里，不压在顶栏底下（N06-5） */
+/* 今天落在上个月、下个月那几格里：照样看得清（r23-G） */
+.app .alm-grid .alm-cell.is-out.is-today { opacity: 1; }
+.app .alm-grid .alm-cell.is-out.is-today b { color: var(--on-zhu); }
+/* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
+.app .pro-after .add-cal { margin-top: 10px; }

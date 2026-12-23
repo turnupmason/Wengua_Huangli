@@ -175,11 +175,12 @@ export default function QimingTool() {
   const { fail, ok, at } = useBad();
   const trial = useContext(TrialCtx);
   const [fav, setFav] = useState<QmFav[]>(loadFav);
+  const [favIn, setFavIn] = useState(() => /[?&]fav=1/.test(location.hash)); // 点「收藏的名字」来的，不滚到上次那个结果（r23-C）
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
-  const resRef = useReveal(busy ? null : data === 'net' ? 'net' : ran);
-  const set = (p: Partial<QmForm>) => setForm({ ...form, ...p });
+  const resRef = useReveal(busy || favIn ? null : data === 'net' ? 'net' : ran);
+  const set = (p: Partial<QmForm>) => { setFavIn(false); setForm({ ...form, ...p }); };
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
   useEffect(() => {
     if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});

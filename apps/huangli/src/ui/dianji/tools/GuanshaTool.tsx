@@ -120,7 +120,7 @@ export default function GuanshaTool() {
       >
         {kids.length > 0 && (
           <p className="alm-place-pick pro-wide">
-            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? '', name: k.name })}>{`用${k.name || '孩子'}的生日`}</button>)}
+            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? (lastBirth('kid')?.birth === k.birth ? lastBirth('kid')?.time : '') ?? '' /* 起名刚填过时刻的带过来（r23c-1） */, name: k.name })}>{`用${k.name || '孩子'}的生日`}</button>)}
           </p>
         )}
         {unborn && <p className="dj-lead pro-wide">{tidy(`${unborn.name || '宝宝'}还没出生，生了再看。`)}</p>}

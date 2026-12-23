@@ -15,7 +15,7 @@ import { useOpen } from '../services/homeLine';
 import { calSays } from '../services/nextAsk';
 import type { Coming } from '../services/picked';
 import { DriveAsk, PickChanges } from './PickedDays';
-import { useDrive } from '../services/drive';
+import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
 import { NO_NOTIFY, permission, planned, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
@@ -89,7 +89,7 @@ const WEEK = '一二三四五六日';
 function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; when: When }) {
   const r = useRemind();
   const ta = useTa();
-  const car = useDrive().on;
+  const drive = useDrive(), car = drive.on;
   const [perm, setPerm] = useState<'granted' | 'denied' | 'prompt'>();
   const [days, setDays] = useState<DigestDay[]>([]);
   const [next, setNext] = useState('');
@@ -161,6 +161,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
           <label className="remind-time">{tidy('几点提醒')}<DateBox type="time" value={r.daily} onChange={(e) => e.target.value && void change({ daily: e.target.value }, false)} /></label>
           <div className="remind-chips is-week" role="group" aria-label="周几响">{[...WEEK].map((w, i) => { const all = r.wd ?? '1234567', k = String(i + 1), on = all.includes(k); return <button key={k} type="button" aria-label={`周${w}`} aria-pressed={on} disabled={on && all.length === 1} onClick={() => { const v = [...'1234567'].filter((x) => (x === k ? !on : all.includes(x))).join(''); void change({ wd: v.length < 7 ? v : undefined }, false); }}>{w}</button>; })}</div>
           <p className="remind-note">{tidy('点掉的那几天不响。晚上 6 点以后响的，说的是明天。')}</p>
+          {!drive.on && (drive.far || trips().length > 0) && <label className="remind-switch"><span>{tidy('带上出远门好不好走')}</span><input type="checkbox" role="switch" checked={!!drive.far} onChange={(e) => { putDrive({ far: e.target.checked ? true : undefined }); }} /></label>}
         </>}
         <p className="remind-note">{tidy('说这天宜什么、你哪样顺、几点好；不好的日子说能照常做什么。同一句话二十天内不重。')}</p>
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
@@ -192,6 +193,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const base = new URL(`${apiBase()}/api/almanac/cal.ics`, location.href);
   base.searchParams.set('k', [...FEEDS.map(([k]) => k).filter((k) => ks.includes(k)), ...(gods.length ? ['god'] : [])].join(','));
   if (gods.length) base.searchParams.set('g', gods.join(','));
+  if (r.zao) base.searchParams.set('zao', r.zao); // 选过廿三还是廿四的，只响那一天（r18c-4）
   const tzn = ks.includes('day') ? tzName(ymd(new Date())) : null;
   if (tzn) base.searchParams.set('tzn', tzn);
   if (currentLang() === 'fan') base.searchParams.set('lang', 'zh-Hant');

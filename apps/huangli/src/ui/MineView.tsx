@@ -123,7 +123,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <AskRows today={today} asks={asks} />
           <ul className="mine-list">
             {asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}`} />}
-            {dreams.length > 0 && <Line href="#/tuisuan/jiemeng" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
+            {dreams.length > 0 && <Line href="#/tuisuan/jiemeng?my=1" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
             {names.length > 0 && <Line href="#/tuisuan/qiming?fav=1" name="收藏的名字" say={names.slice(0, 5).join('、')} />}
           </ul>
         </section>

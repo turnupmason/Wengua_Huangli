@@ -237,7 +237,7 @@ export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
 export const tierSay = (t: string, ev?: EventId | 'all') => (tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
-export const NO_HOUR_SAY = '但这件事的时段里没有能用的时辰，要白天办的另挑一天';
+export const NO_HOUR_SAY = '但白天没有合适的时辰：约好了的照常办，没约的另挑一天' /* 和红框「约好了的，照常办也行」一个主意（r36c-3） */;
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
@@ -327,7 +327,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hitName = (h: { label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.label); // 辞职不叫「上任入职」（N20-1）
+  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return null;
   return (
@@ -615,6 +615,8 @@ export function noChongWho(jia: Jia): string {
   const who = setWho(jia);
   // fix16 A08（k23、w9）、D-02、D-01：一个人的套（带了孩子、长辈）写「蔡小姐和家里人」，不写成「蔡小姐的人」；几个人的套照 B-09 写「『套名』的人」
   // 第八轮 D6（x13、x1）：几个人的套不说「『我们家』的人」（套名当人名），说「家里人」
+  // 大人的生日一个都没填：只说看得到的那几个，不说「你和家里人」（r23-B）
+  if (!jia.birth && !jia.nvBirth && ppl.length) return [...new Set(ppl.map(([n]) => n))].slice(0, 3).join('、');
   return ppl.length === 1 ? `${ppl[0][0]}（属${animalOf(ppl[0][1])}）` : who === '你' || jia.single ? `${who}和家里人` : '家里人';
 }
 /** 免费用户看到的锁：说明会员能看什么。 */

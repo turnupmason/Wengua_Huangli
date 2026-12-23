@@ -78,7 +78,7 @@ describe('C-08、A-33、新发现 3：时段里没有能用时辰的「平」不
     expect(tierOf(d11)).toBe('平');
     expect(noHourDay(d11)).toBe(true);
     expect(rankMonth(ds).best.map((d) => d.date)).not.toContain('2027-03-09');
-    expect(verdictOf(d11)).toBe('但这件事的时段里没有能用的时辰，要白天办的另挑一天');
+    expect(verdictOf(d11)).toBe('但白天没有合适的时辰：约好了的照常办，没约的另挑一天');
     // 1.34.0（D-0031）：不填资料的 1/5 另有两条说忌的旧书讲究降成凶，改看同样白天没时辰的 2027-11-08
     expect(verdictOf(days('2027-11', 'zhuangxiu').find((d) => d.date === '2027-11-08')!)).toMatch(/^但这件事的时段里没有能用的时辰/);
   });

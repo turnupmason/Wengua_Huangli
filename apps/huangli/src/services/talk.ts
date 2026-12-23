@@ -31,7 +31,7 @@ export function saveTalks(xs: Talk[], today: string) {
 
 /** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
 export const farOn = (today: string): ((d: string) => boolean) => {
-  const on = readDrive().on, ts = on === undefined ? comingDates(today).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
+  const { on: car, far } = readDrive(), on = car || far ? true : car, ts = on === undefined ? comingDates(today).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
   return on !== undefined ? () => on : (d) => ts.includes(d);
 };
 /** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */

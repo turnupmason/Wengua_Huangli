@@ -14,7 +14,7 @@ import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
-import { comingDates } from './picked';
+import { caresHair, comingDates } from './picked';
 import { readRemind } from './remind';
 
 const DIGEST = 'huangli.digest.v5';
@@ -79,6 +79,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
     rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
     zao: readRemind().zao,
+    noHair: !caresHair(),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }
@@ -97,7 +98,7 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
   if (quiet) home.days = home.days.filter((x) => !isSecret(x.name, x.event));
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);
-  const tier = new Map<string, string>(), cut = new Map<string, string>();
+  const tier = new Map<string, string>(), cut = new Map<string, string>(), mv = new Map<string, string>();
   try {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
@@ -109,10 +110,11 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
         for (const d of r.days) d.tiers.forEach((t, k) => {
           const e = some[k].e;
           tier.set(`${d.date}|${some[k].l}`, /吉/.test(t.tier) && goneToday(e, t, d.date === now.day ? Math.max(ring, now.h) : ring) ? '平' : t.tier);
+          if (e === 'banjia' && t.only) mv.set(d.date, t.only); // 平常办事的钟点不是搬家的（r33c-3）
           if (e === 'titou' && t.only && t.till && t.till <= 9) cut.set(d.date, t.only);
         });
       }
     }
   } catch { /* 断网：照通用的，家里的事照说 */ }
-  return mineDays(days, (d, l) => tier.get(`${d}|${l}`), home).map((x) => ({ ...x, ...(cut.has(x.d) ? { cut: cut.get(x.d) } : {}) }));
+  return mineDays(days, (d, l) => tier.get(`${d}|${l}`), home).map((x) => ({ ...x, ...(cut.has(x.d) ? { cut: cut.get(x.d) } : {}), ...(mv.has(x.d) ? { mv: mv.get(x.d) } : {}) }));
 }

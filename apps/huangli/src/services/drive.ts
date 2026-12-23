@@ -12,12 +12,12 @@ import { comingDates, type Coming } from './picked';
 export const DRIVE_KEY = 'huangli.drive.v1';
 export const DRIVE_EVT = 'huangli:drive';
 /** on：是不是常跑车，没答过没有；wd：每周几跑（'1'＝周一……'7'＝周日）；go：哪天几点走；t：平常几点走（N12-C）。 */
-export interface Drive { on?: boolean; wd?: string; t?: string; go?: Record<string, string>; /** 排好了要说「不宜出远门」的几天：七天里只说一回，隔天重排也记得 */ bad?: string[] }
+export interface Drive { on?: boolean; /** 不是常跑车的，也要每天那句带上出远门好不好走（N18-N） */ far?: true; wd?: string; t?: string; go?: Record<string, string>; /** 排好了要说「不宜出远门」的几天：七天里只说一回，隔天重排也记得 */ bad?: string[] }
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function cleanDrive(x: unknown): Drive | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const v = x as Drive, go = v.go && typeof v.go === 'object' ? Object.entries(v.go).filter(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && typeof t === 'string' && TIME.test(t)).slice(-60) : [];
-  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(typeof v.t === 'string' && TIME.test(v.t) ? { t: v.t } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(Array.isArray(v.bad) && v.bad.some((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? { bad: v.bad.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-8) } : {}) };
+  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(v.far === true ? { far: true as const } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(typeof v.t === 'string' && TIME.test(v.t) ? { t: v.t } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(Array.isArray(v.bad) && v.bad.some((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? { bad: v.bad.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-8) } : {}) };
 }
 export function readDrive(): Drive { try { return cleanDrive(JSON.parse(localStorage.getItem(DRIVE_KEY) ?? 'null')) ?? {}; } catch { return {}; } }
 export function putDrive(p: Partial<Drive>): boolean {
@@ -57,7 +57,7 @@ export async function driveSays(today: string, days: string[], n = 16): Promise<
   const rows = parts.flatMap((p) => p.days), tier = new Map(rows.map((d) => [d.date, d.tiers[0]?.tier] as const));
   const ahead = (d: string) => { const xs = rows.filter((x) => x.date > d && !x.tiers[0]?.none), x = xs.find((v) => /吉/.test(v.tiers[0]?.tier ?? '')) ?? xs.find((v) => v.tiers[0]?.tier === '平'); return x?.date; };
   const car = !!readDrive().on, went = new Set(car ? [] : trips().map((t) => shift(t.date, 1)));
-  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days.filter((d) => !went.has(d)), (d) => tier.get(d), past.at(-1), car);
+  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days.filter((d) => !went.has(d)), (d) => tier.get(d), past.at(-1), car, !!readDrive().far);
   const bad = [...past, ...Object.keys(out).filter((d) => out[d].includes('不宜出远门')).sort()].slice(-8);
   try { if (tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
   return Object.fromEntries([...new Set([...days, ...tier.keys()])].map((d) => [d, { s: out[d] ?? '', ...(went.has(d) ? { road: 'back' as const } : /凶/.test(tier.get(d) ?? '') ? { road: car ? 'bad' as const : 'no' as const } : {}), ...(out[d]?.includes('不宜出远门') ? { next: ahead(d) } : {}) }]));

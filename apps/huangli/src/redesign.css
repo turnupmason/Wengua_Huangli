@@ -139,6 +139,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   .app .leaf-yiji li { min-width: 0; overflow-wrap: anywhere; }
   .app .leaf-yiji .leaf-yi-mark { white-space: normal; }
 }
+.app .today-page .leaf-yiji .none { min-height: 40px; } /* 一行字比「宜」方块矮，下面的按钮就贴上去了（r35-G） */
 .app .leaf-yiji i { width: 36px; height: 36px; font-size: min(var(--fs-xl), 22px); line-height: 1; } /* 印章固定 36px，字封顶 22px：大字号下「宜」「忌」不再被切（U-10） */
 .app .leaf-yiji p.none { padding-top: 0; font-size: var(--fs-md); }
 .app .leaf-ji-note { color: var(--mo-2); }

@@ -47,6 +47,7 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   const ks = (params.get('k') ?? '').split(',');
   const tz = tzFnOf(params.get('tzn'));
   if (tz === null || !ks.length || ks.some((k) => !(KINDS as readonly string[]).includes(k))) return null;
+  const z = params.get('zao'), zao = z === '23' || z === '24' ? z : undefined;
   const gods = (params.get('g') ?? '').split(',').filter(Boolean);
   if (ks.includes('god') && (!gods.length || gods.some((g) => !SHEN.some(([n]) => n === g)))) return null;
   const out: IcsDay[] = [];
@@ -61,8 +62,8 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
     if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
   }
   // 过年安排里有、日历库没有的：尾牙、小年、初二到初九（N34-5）
-  if (ks.includes('jie')) for (const s of seasons(iso(t0), true)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
-  if (ks.includes('nian')) for (const s of seasons(iso(t0), true)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
+  if (ks.includes('jie')) for (const s of seasons(iso(t0), true, zao)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
+  if (ks.includes('nian')) for (const s of seasons(iso(t0), true, zao)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` });
   const text = icsCalendar(oneADay(out), now, '问卦•黄历');

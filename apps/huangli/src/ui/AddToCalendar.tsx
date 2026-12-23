@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
@@ -75,7 +75,7 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
 export const calSaid = new Map<string, string>();
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 /** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '' }: { says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '', auto = false }: { /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   async function add() {
@@ -95,6 +95,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       setBusy(false);
     }
   }
+  useEffect(() => { if (auto) void add(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
