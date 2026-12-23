@@ -27,6 +27,8 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine',
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
+  // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
+  'huangli.nextask.v1': 'device',
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near',
   'huangli.pro.v1': 'pro',

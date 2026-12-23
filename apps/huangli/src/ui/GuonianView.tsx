@@ -4,7 +4,7 @@ import { nowClock } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
-import { guonian, guonianText, rowSay } from '../domain/guonian';
+import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
 import { BEFORE, beforeDays, guonianHours, justCut } from '../services/guonian';
@@ -41,7 +41,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         <ul className="home-rows">{rows.map((s) => (
-          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span><small>{tidy(whole(rowSay(s, hours[s.date])))}</small></span></li>
+          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span><small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}</span></li>
         ))}</ul>
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button></div>

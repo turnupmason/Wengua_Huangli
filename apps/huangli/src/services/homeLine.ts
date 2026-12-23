@@ -47,7 +47,8 @@ const HOLD = 'huangli.hold.v1';
 export interface Held { event: EventId; date: string; name: string; at: string; hash: string }
 /** 太近的不放，直接定。 */
 export const holdOn = (date: string, today: string) => daysTo(date, today) > 2;
-export const holdDay = (event: EventId, date: string, n: string, today: string) => put(HOLD, `${event}|${date}`, { n, at: shift(date, daysTo(date, today) > 7 ? -7 : -2) });
+/** back：问的那天碰到长假的，挪到放假前最后一个上班日（remind.ts workDay，r14-H）；挪到今天以前的不挪。 */
+export const holdDay = (event: EventId, date: string, n: string, today: string, back = (d: string) => d) => { const at = shift(date, daysTo(date, today) > 7 ? -7 : -2), b = back(at); return put(HOLD, `${event}|${date}`, { n, at: b > today ? b : at }); };
 export const dropHold = (x: Pick<Held, 'event' | 'date'>) => put(HOLD, `${x.event}|${x.date}`, undefined);
 export function heldDates(today: string): Held[] {
   const own = comingDates('').filter((x) => answerOf(x) !== 'moved');

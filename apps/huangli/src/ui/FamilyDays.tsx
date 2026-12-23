@@ -2,7 +2,7 @@
  * 家里的日子（D-0040 第六节，排第一）：农历生日、忌日、纪念日记一次，每年替你换成公历；一次放进手机日历五年；发给家人。
  * 只存在这台设备，记多少个都免费。带历法库，按需加载。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, lunarMd, lunarToSolar, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, sharedDays, useFamily, zhiOf } from '../services/family';
@@ -45,7 +45,7 @@ function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: str
 }
 
 function AddForm({ today, done }: { today: string; done: (said: string) => void }) {
-  const [kind, setKind] = useState<DayKind>('birth');
+  const [kind, setKind] = useState<DayKind>(wantJi() ? 'ji' : 'birth');
   const [name, setName] = useState('');
   // 生日过哪种：没点过的照称呼定，长辈农历，别人公历（D-0042 r14-3）；忌日是「记得哪种日期」，都按农历过
   const [way, setWay] = useState<'农历' | '公历'>();
@@ -136,6 +136,8 @@ function Received({ xs, today, close }: { xs: Omit<FamilyDay, 'id'>[]; today: st
   );
 }
 
+/** 立碑卡「老人的忌日也能记」点过来的，直接打开忌日那张表（19-F）。 */
+const wantJi = () => /[?&]ji=1/.test(location.hash);
 const askedDay = () => /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.hash)?.[1] ?? '';
 export function FamilyDays() {
   const today = nowClock().day;
@@ -147,7 +149,9 @@ export function FamilyDays() {
   useEffect(() => { if (at) setTimeout(() => document.querySelector(`[data-at~="${at}"]`)?.scrollIntoView?.({ block: 'center' }), 80); }, [at]);
   // 页面开着时又点了一条家人发来的
   useEffect(() => { const on = () => { setGot(sharedDays()); setAt(askedDay()); }; window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
-  const [open, setOpen] = useState<'' | 'add' | 'share'>('');
+  const [open, setOpen] = useState<'' | 'add' | 'share'>(wantJi() ? 'add' : '');
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (wantJi()) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
   const [said, setSaid] = useState('');
   const remind = useRemind();
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
@@ -167,7 +171,7 @@ export function FamilyDays() {
   return (
     <>
       {got && <Received xs={got} today={today} close={() => { history.replaceState(history.state, '', FAMILY_HASH); setGot(null); setSaid('存好了，每年替你换成公历。'); }} />}
-      <section className="home-days is-card">
+      <section ref={box} className="home-days is-card">
         <h2>家里的日子</h2>
         <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日，记一次，每年告诉你是公历哪天，记多少个都行。${stays('home')}。`)}</small></p>
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} />)}</ul>}

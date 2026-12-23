@@ -494,7 +494,7 @@ export const oneVoice = (s: string) => {
 const kzKeep = (w: string) => (w.startsWith('《剋择讲义》') ? w : w.replace(/，降一等$/, ''));
 /** 「命正冲天嗣」一类是推命的行话，备孕、怀孕的看了害怕：只说老书讲的是哪方面不太顺（第十轮复测 z7-N3；意思照《剋择讲义》六十女、D-0037 Q5）。 */
 const MING_OF: Record<string, string> = { 天嗣: '求子', 天官: '男方的事业', 妻星: '夫妻和睦', 夫星: '夫妻和睦' };
-export const mingSay = (t: string) => t.replace(/(?:这天)?逢?(?:男方|女方)[甲-癸\u4e00-\u9fff]{2}命[正偏]冲(天嗣|天官|妻星|夫星)(?:（[^（）]*）)?/g, (_m, s: string) => `老书说这天对${MING_OF[s]}不太顺`);
+export const mingSay = (t: string) => t.replace(/(?:这天)?逢?(?:男方|女方|新郎|新娘)[甲-癸\u4e00-\u9fff]{2}命[正偏]冲(天嗣|天官|妻星|夫星)(?:（[^（）]*）)?/g, (_m, s: string) => `老书说这天对${MING_OF[s]}不太顺`);
 export const hunPlain = (w: string, now = new Date()) =>
   mingSay(kzShort(yearOfZhi(w, now))).replace(/是属(.)的(新郎|新娘)不宜(?:娶亲|出嫁)的年份（合婚说的婚凶年(?:，(.+?))?）(，降一等)?$/, (_x, a: string, who: string, book: string | undefined, down: string | undefined) => `是属${a}${who}的婚凶年（${book ? `${book}的说法` : '合婚的说法'}）${down ? '：降一等' : ''}`)
     // fix16 B1-18（x9）：只知新娘时「对新郎不利」读着像按新郎算的，注明是按新娘生肖查的妨夫月

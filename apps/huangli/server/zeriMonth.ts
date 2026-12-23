@@ -334,11 +334,11 @@ ${tail('kaiye', 'kaiye', '开业')}`,
     body: `${crumb('正月哪天出行')}
 <h1>${s.year}年正月哪天出行<span class="sub">年前回家、年后返程，各看一天</span></h1>
 ${LEGEND}
-${today <= eve ? seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。票买好了照常走，挑个好时辰出门。') : ''}
-${seasonDay('年后出门、返程', 'chuxing', after, '正月里没有合适的日子。票买好了照常走，挑个好时辰出门。')}
+${today <= eve ? seasonDay('年前回家', 'chuxing', before, '年前一个月没有合适的日子。行程定了照常走，挑个好时辰出门。') : ''}
+${seasonDay('年后出门、返程', 'chuxing', after, '正月里没有合适的日子。行程定了照常走，挑个好时辰出门。')}
 <section class="plain"><h2>票已经买好了，那天不好怎么办</h2><p>照常走，不用改签。古书说的「出行」是古时出远门，如今坐车、坐飞机，看好天气和时间就行；想图个吉利，挑当天的好时辰出门。${md(s.from)}是正月初一，走亲戚拜年不用挑日子。</p>
 <p><a href="${APP}#/today?d=${start}">查出发那天几点好 ›</a></p></section>
 ${tail('chuxing', 'chuxing', '出行')}`,
-    meta: { title: `${s.year}年正月哪天出行好：年前回家、年后返程各一天 · 问卦•黄历`, desc: `${s.year}年春节出行：${before ? `年前${md(before.date)}${wk(before.date)}，${tierOf(before)}` : ''}${before && after ? '；' : ''}${after ? `年后${md(after.date)}${wk(after.date)}，${tierOf(after)}` : ''}。${BOOKS_N}古书一起看，写明理由；票买好了的，看几点出门好。`, canon: `${BASE}/chunjie-chuxing` },
+    meta: { title: `${s.year}年正月哪天出行好：年前回家、年后返程各一天 · 问卦•黄历`, desc: `${s.year}年春节出行：${before ? `年前${md(before.date)}${wk(before.date)}，${tierOf(before)}` : ''}${before && after ? '；' : ''}${after ? `年后${md(after.date)}${wk(after.date)}，${tierOf(after)}` : ''}。${BOOKS_N}古书一起看，写明理由；行程定了的，看几点出门好。`, canon: `${BASE}/chunjie-chuxing` },
   };
 }

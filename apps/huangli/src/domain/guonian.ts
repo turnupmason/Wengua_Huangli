@@ -10,7 +10,7 @@ import { seasonHour, seasons, type Season } from './season';
 
 const MORE: [key: string, name: string, d: number, what: string, hour: string][] = [
   ['chuer', '正月初二', 2, '多在这天回娘家拜年，也有地方在初三、初四。', '出门'],
-  ['chusan', '正月初三', 3, '俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事。', ''],
+  ['chusan', '正月初三', 3, '俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事；广东叫「赤口」，也不去拜年。', ''],
   ['chuqi', '正月初七，人日', 7, '旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。', ''],
   ['chujiu', '正月初九，拜天公', 9, '玉皇诞，福建、台湾、南洋的福建人多在初八夜到初九子时摆供祭拜。', ''],
 ];
@@ -34,6 +34,12 @@ export function guonianNext(today: string): string {
   const n = gap(s.date, today);
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }
+/** 摆什么、先拜谁。只写书上有的（初一据《四民月令》正日，docs/knowledge/suishi/B020）；没有的照实说，不编（N05-6）。 */
+const OWN = '摆什么、先拜谁，收进来的古书没写，各家照自己的老规矩。';
+export const HOW: Record<string, string> = {
+  chuxi: OWN, chujiu: OWN,
+  chuyi: '《四民月令》写的老做法：先祭祖宗、敬上酒，再按长幼坐好，小辈给长辈敬酒贺寿，喝酒从年纪最小的开始。供什么没写，各家照自己的老规矩。',
+};
 /** 一天的做法带钟点：「拜年、派红包。出门拜年挑 9–11 点。」 */
 export const rowSay = (s: Season, h?: string) => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}`; };
 /** 发给家人的文字：还没过的每天一行。 */

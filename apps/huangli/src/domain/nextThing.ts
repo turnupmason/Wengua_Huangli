@@ -21,7 +21,7 @@ const go = (e: EventId, date: string, today: string) => ({ e, hash: `#/pick?e=${
 export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string } = {}): Step[] {
   const year = (what: string): Step => ({ name: `${what}一周年`, when: '满一年', date: yearsOn(date, 1) });
   const huimen = (w?: string): Step => ({ name: '回门', when: '婚礼第三天', ...(w ? { date: plus(w, 2) } : {}), src: LAO, note: '婚礼当天算第一天；也有当天就回的，问问家里长辈。' });
-  const bed = (w: string): Step => ({ name: '安床', when: '婚礼前几天', ...go('anchuang', w, today), src: LAO, note: '新床在婚礼前铺好。' });
+  const bed = (w: string): Step => ({ name: '安床', when: '婚礼前几天', ...go('anchuang', new Date(Date.parse(w) - 7 * 864e5).toISOString().slice(0, 10), today), src: LAO, note: '新床在婚礼前铺好。' });
   if (chain === 'cert') return [
     { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', date, today), note: '办酒席的日子和领证分开挑。' },
     bed(o.wedding ?? date), huimen(o.wedding), year('领证')];

@@ -165,8 +165,8 @@ describe('说法', () => {
   });
   it('出行「填了哪天」和月历下同一句；平的不写「照常走」了事（03-F、N09-6）', async () => {
     const t = await face('#/pick?e=chuxing&m=2027-02&d=2027-02-03');
-    expect(t.match(/这天不算好，票买好了的，照常走/g)!.length).toBeGreaterThan(1);
-    expect(goAnyway('chuxing', '平')).toBe('没有大好，也没有大忌，票买好了的，照常走');
+    expect(t.match(/这天不算好，行程定了的，照常走/g)!.length).toBeGreaterThan(1);
+    expect(goAnyway('chuxing', '平')).toBe('没有大好，也没有大忌，行程定了的，照常走');
   });
   it('领证不说公婆（r14-B）；凶星的名字不进首句（16-E）', async () => {
     expect(noInlaw('多数书说不宜；差在这个月对公婆不利。')).toBe('多数书说不宜');

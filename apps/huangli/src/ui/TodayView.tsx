@@ -1009,7 +1009,7 @@ export function afterCare(today: string): string {
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   usePicked();
   const care = afterCare(today);
-  return care ? <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => onPick('qiuyi', '')}>约了复查，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p> : null;
+  return care ? <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => { keepSaid('qiuyi', '复查', '复查'); /* 定的是复查，名字、准备单、提醒都按它（10-I） */ onPick('qiuyi', ''); }}>约了复查，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p> : null;
 }
 /** 隔够了该再办的（理发三周多）：「上次 12月27日剪的，这周六（1月23日）合适」。 */
 const DUE_SAY: Partial<Record<EventId, string>> = { titou: '剪的' };

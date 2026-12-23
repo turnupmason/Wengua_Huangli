@@ -43,7 +43,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     add([near, lead].filter((d) => good(d)).sort((a, b) => a!.date.localeCompare(b!.date))[0], '最近的好日子', '更好的：');
   }
   // 后面月份最早的就是最好的那天，只说「最好的一天」
-  if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后最近的好日子' : `${far ? `${mw}最早` : '最近'}的${[near, t.best, wk].some(sooner) ? `${lead?.tier}日子` : '好日子'}`);
+  if (!far || lead!.date !== t.best?.date || sooner(before)) add(lead, sooner(before) ? '年后最近的好日子' : [near, t.best, wk].some(sooner) ? (far ? `${mw}最早的${lead?.tier}日子` : '更好的一天' /* 「最近」留给更早的那行（N04-10） */) : `${far ? `${mw}最早` : '最近'}的好日子`);
   else add(t.best, `${mw}最好的一天`);
   // 年前年后、要上班日办的，比「这个月就要办」更要紧，跟在第一行后面
   add(before, '年前最好的一天');
@@ -56,7 +56,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.office && first && !o.office(first.date)) add(t.office ?? yr?.office, '要上班日办的选这天');
   if (good(t.best)) add(t.best, `${mw}最好的一天`);
   else if (!wait && !first2) add(t.best, o.flatSay ?? FLAT_SAY, lead || !yr /* 往后的还没查到，先这么写，查到了不跳字 */ ? `${now ? '这个月' : mw}就要${o.verb ?? '办'}：` : '');
-  if (good(near) && near!.date !== lead?.date) add(near, nearTag);
+  if (good(near) && near!.date !== lead?.date) add(near, good(rows[0]?.day) && near!.date > rows[0].day.date ? '再往后的好日子' : nearTag); // 「最近」只留真最近的那个（N04-10）
   if (!o.office && !rows.slice(0, 2).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
   if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');
   if (!rows.length) add(t.least, '这个月相对好一点的');

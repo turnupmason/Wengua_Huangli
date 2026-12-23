@@ -1,14 +1,20 @@
 /** 30 天验收第三轮「选日子」（D-0042 第八节，编号见 liu30/gai3.md P 组和「补二」）。 */
 process.env.TZ = 'Asia/Shanghai';
+import { fireEvent } from '@testing-library/react';
 import { answerTeaser } from '../server/almanac';
-import { goneToday } from '../src/domain/decisive';
-import { cutSlow } from '../src/domain/forMe';
+import { goAnyway } from '../src/domain/calendarShare';
+import { goneToday, movedSay } from '../src/domain/decisive';
+import { cutSlow, openDays } from '../src/domain/forMe';
+import { mingSay } from '../src/domain/plain';
 import { searchEvents } from '../src/domain/eventSearch';
 import { SLOW_CUT, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
 import { prepOf, stageAt } from '../src/domain/nextThing';
 import { cardRows, type CardOpts } from '../src/domain/pickCard';
 import { notices } from '../src/domain/remind';
-import { aheadDay } from '../src/services/ahead';
+import { aheadDay, bedSpan } from '../src/services/ahead';
+import { forMeDays } from '../src/services/forMe';
+import { holdDay } from '../src/services/homeLine';
+import { comingDates } from '../src/services/picked';
 import { fetchOften, type Teaser } from '../src/services/api';
 import { goodDays, hairSkip } from '../src/services/goodDays';
 import { beforeDays } from '../src/services/guonian';
@@ -194,5 +200,199 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     const t = await face('#/pick?e=banjia', { member: true, ls: { 'huangli.picked.v1': { banjia: '2027-01-02' }, 'huangli.after.v1': { '搬家|2027-01-02': 'ok' } } });
     expect(t).toMatch(/搬完了/);
     expect(hit(t, /就定这天|本月最好|^看候选$/)).toEqual([]);
+  });
+});
+
+const store2 = (ls: Record<string, unknown>) => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, JSON.stringify(v)); };
+/** 会员、免费的月历上，那天的格子写没写等级。 */
+const stamped = (el: Element) => [...el.querySelectorAll<HTMLElement>('.alm-cell')].filter((c) => /[平吉凶]/.test(c.textContent ?? '')).map((c) => c.dataset.date!);
+const cardDates = (el: Element, year = 2027) => [...el.querySelectorAll('.pick-sum-row')].map((r) => /(\d+)月(\d+)日/.exec(r.textContent ?? '')).filter(Boolean).map((m) => `${+m![1] >= 12 ? year - 1 : year}-${m![1].padStart(2, '0')}-${m![2].padStart(2, '0')}`);
+
+describe('卡上写的日子，月历上都标着（L03-K、r02-G、N04-2）', () => {
+  it('理发、搬家、安床、出行：卡上每一行在当月的格子里都有等级', async () => {
+    at('2027-01-05', 15);
+    for (const e of ['titou', 'banjia', 'anchuang', 'chuxing', 'qiyue']) {
+      const { el } = await see(`#/pick?e=${e}&m=2027-01`, { tag: '盖章' });
+      const on = stamped(el), want = cardDates(el).filter((d) => d.startsWith('2027-01'));
+      expect(want.length, e).toBeGreaterThan(0);
+      for (const d of want) expect(on, `${e} ${d}`).toContain(d);
+    }
+  }, 60_000);
+});
+
+describe('婚床（N04-2～5）', () => {
+  const jia = { birth: '1999-03-10', nvBirth: '2000-04-20' }, ls = { 'huangli.picked.v1': { jiaqu: '2027-05-22' }, 'huangli.couple': { bride: '辰', groom: '卯' } };
+  it('只给婚礼前一个月里的，冲新人属相的让开；首页那天和点进去的一样，月历上标出来', async () => {
+    at('2026-12-29');
+    const span = (store2(ls), bedSpan(jia, '2026-12-29'))!;
+    expect(span).toMatchObject({ wed: '2027-05-22', from: '2027-04-22', to: '2027-05-21' });
+    expect(new Set(Object.values(span.hit))).toEqual(new Set(['新娘', '新郎']));
+    const h = (await aheadDay('2026-12-29', 'anchuang', jia))!;
+    for (const d of [h.d, h.best?.d].filter((x): x is string => !!x)) { expect(d >= span.from && d <= span.to, d).toBe(true); expect(span.hit[d]).toBeUndefined(); }
+    const p = await see('#/pick?e=anchuang&m=2027-05', { jia, ls }), t = p.face.join('\n');
+    expect(t).toMatch(/婚礼定在\s*5月22日/);
+    expect(t).toMatch(/只给婚礼前一个月里的/);
+    const rows = cardDates(p.el);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const d of rows) { expect(d <= span.to, d).toBe(true); expect(span.hit[d], d).toBeUndefined(); if (d.startsWith('2027-05')) expect(stamped(p.el)).toContain(d); }
+  }, 60_000);
+  it('没定婚礼的、翻到别的月的，照常挑', async () => {
+    at('2026-12-29');
+    expect((store2({}), bedSpan(jia, '2026-12-29'))).toBeUndefined();
+    expect(await face('#/pick?e=anchuang&m=2027-01', { jia, ls })).toMatch(/看婚礼前的/);
+    expect(await face('#/pick?e=anchuang&m=2027-01', { jia, tag: '没婚礼' })).not.toMatch(/婚礼/);
+  });
+  it('服务端：to 以后的一天也不给', () => {
+    at('2026-12-29');
+    const o = { m: '2027-05', e: 'anchuang', from: '2027-04-22', scope: 'now' };
+    const t = teaser({ ...o, to: '2027-05-21' });
+    for (const d of [t.best, t.lead, t.near, t.weekend]) if (d) expect(d.date <= '2027-05-21', d.date).toBe(true);
+    expect(answerTeaser((k) => ({ ...o, to: '乱写' } as Record<string, string>)[k] ?? null, new Date()).status).toBe(400);
+  });
+});
+
+describe('只有一地通书才避的（r14-G、N04-6）', () => {
+  const jia = { birth: '1999-03-10', nvBirth: '2000-04-20' };
+  it('推荐的那几行不写披麻日、厌对，另起一行点开说', async () => {
+    at('2026-12-29');
+    let seenLocal = 0;
+    for (const m of ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-08', '2027-10']) {
+      const { el } = await see(`#/pick?e=jiaqu&m=${m}`, { jia });
+      for (const r of el.querySelectorAll('.pick-sum-row')) expect(r.textContent, m).not.toMatch(/披麻|厌对/);
+      seenLocal += /有的地方有讲究/.test(el.textContent ?? '') ? 1 : 0;
+    }
+    expect(seenLocal).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('接亲钟点（N04-7、N04-8）', () => {
+  it('只有下午能用的，说上午接亲的怎么办；不拿没有上午钟点的日子叫人换', async () => {
+    at('2026-12-29');
+    const jia = { birth: '1999-03-10', nvBirth: '2000-04-20', engaged: true }, ls = { 'huangli.couple': { bride: '辰', groom: '卯', brideGz: '庚辰', groomGz: '己卯' } };
+    const t = await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-22', { jia, ls });
+    expect(t).toMatch(/接亲只有 15–17 点能用/);
+    expect(t).toMatch(/上午接亲的，照当地习惯定时间就行。/);
+    expect(await face('#/pick?e=jiaqu&m=2027-05&d=2027-05-24', { jia, ls })).not.toMatch(/上午接亲的/);
+  });
+});
+
+describe('先放着的那天（r14-H、r14-I）', () => {
+  it('问的那天碰到长假，挪到放假前最后一个上班日；月历上圈着', async () => {
+    at('2026-12-29');
+    localStorage.clear();
+    const { workDay } = await import('../src/services/remind');
+    const back = await workDay();
+    holdDay('jiaqu', '2027-02-14', '领证', '2026-12-29', back);
+    expect(JSON.parse(localStorage.getItem('huangli.hold.v1')!)['jiaqu|2027-02-14'].at).toBe('2027-02-04');
+    const { el } = await see('#/pick?e=banjia&m=2027-01', { ls: { 'huangli.hold.v1': { 'banjia|2027-01-23': { n: '搬家', at: '2027-01-16' } } } });
+    const c = el.querySelector('.alm-cell[data-date="2027-01-23"]')!;
+    expect(c.className).toMatch(/is-mine/);
+    expect(c.getAttribute('aria-description')).toMatch(/先放着/);
+  });
+});
+
+describe('剃胎头（L05-F、L05-H）', () => {
+  const jia = { birth: '1997-03-12', self: '女', nvBirth: '1997-03-12', kids: [{ birth: '2027-01-19', name: '' }], name: '我家' } as never;
+  it('逢丁前一天本身不宜的不提，按钮指到能办的那天', async () => {
+    at('2027-01-21');
+    const t = await face('#/pick?e=titai&m=2027-01&d=2027-01-21', { jia });
+    expect(hit(t, /逢丁前一天|逢丁移|2月16日/)).toEqual([]);
+    const go = /最近的好日子是(\d+)月(\d+)日/.exec(t)!;
+    expect(go).toBeTruthy();
+    const d = `2027-${go[1].padStart(2, '0')}-${go[2].padStart(2, '0')}`;
+    expect((await fetchOften(d, 1, [{ e: 'titai' }])).days[0].tiers[0].tier, d).not.toMatch(/凶/);
+  });
+  it('没满月的宝宝不说「正冲」，和首页一样「照常带」', async () => {
+    at('2027-01-21');
+    let n = 0;
+    for (const d of ['2027-01-21', '2027-02-02', '2027-02-14']) {
+      const t = await face(`#/pick?e=titai&m=${d.slice(0, 7)}&d=${d}`, { jia });
+      expect(hit(t, /冲(?!合).*孩子|孩子.*冲(?!合)/).filter((x) => !/照常带/.test(x)), d).toEqual([]);
+      n += /照常带/.test(t) ? 1 : 0;
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('约人：和首页「往后几天」同一处取（N14-新2）', () => {
+  it('填了生日的，搜「约会」列的就是首页那几天，写明只列哪几天', async () => {
+    at('2027-01-21', 12);
+    const birth = '2000-05-18', jia = { single: true as const, birth };
+    const want = openDays((await forMeDays(birth, '2027-01-21', 8, jia)).slice(1), 'ren').slice(0, 2);
+    expect(want.length).toBeGreaterThan(0);
+    const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.alm-search input')!, { target: { value: '约会' } }); await vi.waitFor(() => { if (!c.querySelector('.pick-meet')?.textContent?.includes('只列')) throw Error('没出来'); }, 8000); };
+    const { el } = await see('#/pick', { jia, act });
+    const t = el.querySelector('.pick-meet')!.textContent!;
+    expect(t).toMatch(/和首页「往后几天」一样/);
+    for (const d of want) expect(t, d).toContain(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`);
+  });
+});
+
+describe('几句话的说法', () => {
+  it('N02-3 凶日原因、N01-12 往上变的因果、N02-10、N02-11、N04-12', () => {
+    expect(movedSay('凶', '平', '逢杨公忌', 'shangren')).toMatch(/变成「平」：和出生年合得来，所以好一些；还差在逢杨公忌/);
+    expect(movedSay('吉', '平', '冲你', 'shangren')).not.toMatch(/好一些/);
+    expect(goAnyway('chuxing', '上吉')).toBe('上吉，放心出门');
+    expect(goAnyway('chuxing', '凶')).toMatch(/行程定了的，照常走/);
+    expect(mingSay('新娘庚辰命偏冲天嗣')).not.toMatch(/天嗣/);
+  });
+  it('N02-3 提车点到凶日，免费也有一句人话；说到的书都说不宜的，讲出是哪一条', async () => {
+    at('2026-12-23');
+    expect(await face('#/pick?e=qiyue&m=2026-12&d=2026-12-25', { tag: '凶因' })).toMatch(/这天逢「大时」，老说法大事多半忌/);
+    const row = (await fetchOften('2026-12-23', 8, [{ e: 'qiyue' }])).days.filter((d) => /凶/.test(d.tiers[0].tier)).slice(0, 4);
+    expect(row.length).toBeGreaterThan(0);
+    for (const r of row) {
+      const t = await face(`#/pick?e=qiyue&m=${r.date.slice(0, 7)}&d=${r.date}`, { tag: '凶因' });
+      expect(t, r.date).toMatch(/签约交易：大?凶\n[^\n]*(不宜|逢|冲)[^\n]*。\n换到/);
+    }
+  }, 60_000);
+  it('N04-10 一张卡里只有一个「最近」；L06-F 别天的钟点不接在今天头上', async () => {
+    for (const day of ['2026-12-29', '2027-01-05', '2027-01-12']) {
+      at(day);
+      for (const e of ['chuxing', 'banjia', 'qiyue', 'jiaqu']) {
+        const { el } = await see(`#/pick?e=${e}&m=${day.slice(0, 7)}`, { tag: day });
+        const sum = [...el.querySelectorAll('.pick-sum-row')].map((x) => x.textContent ?? '');
+        expect(sum.filter((x) => /最近的(好|上吉|次吉)日子/.test(x)).length, `${e} ${day}`).toBeLessThan(2);
+      }
+    }
+  }, 60_000);
+  it('L06-F 「某天也可以考虑」排在整句最后，后面不再跟别天的钟点', async () => {
+    at('2027-01-05', 8);
+    let n = 0;
+    for (const e of ['chuxing', 'qiyue', 'kaiye', 'zhuangxiu', 'dongtu']) for (const m of ['2027-01', '2027-02']) {
+      const { el } = await see(`#/pick?e=${e}&m=${m}`, { tag: '也可以' });
+      for (const x of el.querySelectorAll('.pick-sum-row')) if (/也可以考虑/.test(x.textContent ?? '')) { n++; expect(x.textContent, `${e} ${m}`).toMatch(/(天|今天|明天)；[^；]*也可以考虑$/); }
+    }
+    expect(n).toBeGreaterThan(0);
+  }, 60_000);
+  it('N05-6、N05-10 过年安排：初三带「赤口」，初一有书上的做法，书上没有的照实说', async () => {
+    at('2027-01-21');
+    const t = await face('#/guonian');
+    expect(t).toMatch(/广东叫「赤口」/);
+    expect(t).toMatch(/四民月令/);
+    expect(t).toMatch(/各家照自己的老规矩/);
+  });
+});
+
+describe('办完有下文（r02、N01、L01、10-I）', () => {
+    it('网页：理发定了问四周后那条，不用了就不再问', async () => {
+    at('2026-12-23', 20);
+    const ls = { 'huangli.picked.v1': { titou: '2026-12-30' } }, h = '#/pick?e=titou&m=2026-12&d=2026-12-30';
+    expect(await face(h, { ls })).toMatch(/过四周，1月27日（周三）该剪了，也放一条？/);
+    const no = await face(h, { ls, tag: '不用', act: async (c) => { const b = [...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '不用')!; fireEvent.click(b); await vi.waitFor(() => expect(c.querySelector('.next-ask')).toBeNull()); } });
+    expect(no).not.toMatch(/过四周/);
+    expect(JSON.parse(localStorage.getItem('huangli.nextask.v1')!)).toEqual({ '理发|2026-12-30': 'x' });
+  });
+  it('面试：问结果哪天出，记下首页会倒数；从日历点回来过了的日子，给下一步', async () => {
+    at('2026-12-23', 20);
+    const ls = { 'huangli.picked.v1': { kaoshi: '2026-12-25' }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-25': { n: '面试' } } };
+    const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.next-ask input')!, { target: { value: '2027-01-08' } }); fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '记下')!); await vi.waitFor(() => expect(c.textContent).toMatch(/记下了/)); };
+    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { ls, act })).toMatch(/记下了，面试结果 .*1月8日/);
+    expect(comingDates('2026-12-23')).toContainEqual(expect.objectContaining({ name: '面试结果', date: '2027-01-08' }));
+    at('2026-12-28', 20);
+    const back = await face(`#/pick?e=kaoshi&m=2026-12&d=2026-12-26&from=cal&n=${encodeURIComponent('考试')}`);
+    expect(back).toMatch(/成绩哪天出？记一下/);
+    expect(back).toMatch(/还有下一场考试？记一下哪天/);
+    expect(back).not.toMatch(/就定这天|最近的好日子|照常去/);
   });
 });
