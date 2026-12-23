@@ -11,17 +11,20 @@ import { comingDates, type Coming } from './picked';
 
 export const DRIVE_KEY = 'huangli.drive.v1';
 export const DRIVE_EVT = 'huangli:drive';
-/** on：是不是常跑车，没答过没有；wd：每周几跑（'1'＝周一……'7'＝周日）；go：哪天几点走。 */
-export interface Drive { on?: boolean; wd?: string; go?: Record<string, string>; /** 排好了要说「不宜出远门」的几天：七天里只说一回，隔天重排也记得 */ bad?: string[] }
+/** on：是不是常跑车，没答过没有；wd：每周几跑（'1'＝周一……'7'＝周日）；go：哪天几点走；t：平常几点走（N12-C）。 */
+export interface Drive { on?: boolean; wd?: string; t?: string; go?: Record<string, string>; /** 排好了要说「不宜出远门」的几天：七天里只说一回，隔天重排也记得 */ bad?: string[] }
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function cleanDrive(x: unknown): Drive | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const v = x as Drive, go = v.go && typeof v.go === 'object' ? Object.entries(v.go).filter(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && typeof t === 'string' && TIME.test(t)).slice(-60) : [];
-  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(Array.isArray(v.bad) && v.bad.some((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? { bad: v.bad.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-8) } : {}) };
+  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(typeof v.t === 'string' && TIME.test(v.t) ? { t: v.t } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(Array.isArray(v.bad) && v.bad.some((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? { bad: v.bad.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-8) } : {}) };
 }
 export function readDrive(): Drive { try { return cleanDrive(JSON.parse(localStorage.getItem(DRIVE_KEY) ?? 'null')) ?? {}; } catch { return {}; } }
 export function putDrive(p: Partial<Drive>): boolean {
-  try { localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), ...p }) ?? {})); } catch { return false; }
+  const x = { ...readDrive(), ...p };
+  // 填过哪天几点走的，又说常跑车：平常也照那个钟点，不用再填一遍
+  if (x.on && !x.t && (p.on || p.go)) x.t = Object.entries(x.go ?? {}).sort().at(-1)?.[1];
+  try { localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive(x) ?? {})); } catch { return false; }
   window.dispatchEvent(new Event(DRIVE_EVT));
   return true;
 }
@@ -34,6 +37,8 @@ export function useDrive(): Drive {
 export const trips = (): Coming[] => comingDates('').filter((x) => x.event === 'chuxing' && x.name !== '返程');
 /** 问不问「常跑车？」：两趟以上、还没答过。 */
 export const askDrive = () => readDrive().on === undefined && trips().length > 1;
+/** 那天几点走：单独填过的先算，常跑车的没填就照平常几点走。提醒、定日卡、首页都问它。 */
+export const goAt = (d: string, x: Drive = readDrive()): string | undefined => x.go?.[d] ?? (x.on ? x.t : undefined);
 /** 每周都跑的那几天。 */
 export const driveDay = (d: string, x: Drive = readDrive()) => !!x.on && !!x.wd?.includes(String(new Date(`${d}T00:00:00Z`).getUTCDay() || 7));
 

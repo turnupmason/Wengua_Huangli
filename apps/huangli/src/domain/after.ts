@@ -1,7 +1,23 @@
 /** 「办完一件，接下一件」里首页也要用的几句：认是哪一串、办完第二天怎么问。不碰历法；每一步是哪天在 nextThing.ts。 */
 export type Chain = 'cert' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'reno' | 'quit' | 'sang';
 /** 按倒数里的叫法认（domain/countdown.ts dayName、日课单的叫法、用户看到的「领证」）。 */
-const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^签约/, 'deal'], [/^买房/, 'house'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
+/**
+ * 「记一下」的日子：出成绩、发工资、付款、交房、合同到期，只是记着哪天，不是要去办的那件事（L01-S、N01-23）。只在这里认；提醒、首句、四格、清单都问它。
+ * at：提前几天说（0 当天早上，1 前一晚）；say：到时说的一句，不带句号。选日子定下的（带 event）、丧事不算。
+ */
+export interface Memo { at: number[]; say: string }
+const MEMO: [RegExp, number[], string][] = [
+  [/成绩$/, [1, 0], '准考证号先找出来，放在手边'], [/结果$/, [1, 0], '手机别静音，邮箱也看一眼'],
+  [/^试用期到期$/, [7, 0], '转正的事，问一声主管'], [/到期$/, [30, 7, 0], '续还是退，和对方说定'],
+  [/工资/, [0], '到账看一眼，给自己加个菜'], [/付款|还款|房租|房贷|车贷|月供|信用卡|花呗/, [3, 0], '看一眼账号、金额和转账限额'],
+  [/^交车$/, [7, 1, 0], '约好几点，看里程和划痕，随车的证件点清'], [/^(交房|交厂|交铺)$/, [7, 1, 0], '约好几点、谁在场，水电表拍下来，钥匙点清'], [/^交接$/, [7, 1, 0], '约好几点、谁在场，东西当面点清'],
+];
+export function memoOf(x: { name: string; event?: string; sang?: boolean; every?: boolean }): Memo | undefined {
+  if (x.event || x.sang) return undefined;
+  const m = MEMO.find(([re]) => re.test(x.name));
+  return m ? { at: m[1], say: m[2] } : x.every ? { at: [1, 0], say: '' } : undefined;
+}
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
 export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye' };
@@ -21,7 +37,7 @@ const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
 export const HEAL = /术$|手术|拔.*牙|智齿|住院|开刀|飞秒|激光/;
 export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
-export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
+export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : /^(入职|报到|上任)/.test(name) ? '入职了，头几天慢慢来' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
 /** 办过了怎么说，照他自己的叫法：面试不叫「考过了」，提新车不叫「签过了」（N01-3、N02-8）。 */
 export function doneWord(name: string, event?: string): string {
   if (/面试|见工/.test(name)) return '面过了';

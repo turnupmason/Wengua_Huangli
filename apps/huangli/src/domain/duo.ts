@@ -4,6 +4,7 @@
 import { dayNo } from './dayTip';
 import type { ForMe, Kind } from './forMe';
 
+const wday = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 const word = (f: ForMe, k: Kind) => f.items.find((x) => x.kind === k)!.word;
 const slow = (f: ForMe) => word(f, 'ren') === '缓一缓';
 /** ta：怎么叫 TA。me：自己写「你」。day：今天、明天。 */
@@ -20,10 +21,18 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   if (a === '顺' || b === '顺') return `${day}合适约${name}见个面${where}`;
   return `${day}照平常来往${where}`;
 }
-/** 往后几天里约 TA 挑哪天：两人都不缓、至少一人顺；两人都顺的优先。没有给空。 */
-export function duoPick(me: ForMe[], ta: ForMe[]): string {
-  const xs = me.flatMap((m, i) => (ta[i]?.date === m.date && !slow(m) && !slow(ta[i]) ? [{ d: m.date, n: Number(word(m, 'ren') === '顺') + Number(word(ta[i], 'ren') === '顺') }] : [])).filter((x) => x.n);
-  return (xs.find((x) => x.n === 2) ?? xs[0])?.d ?? '';
+/** 约 TA 合适的日子，全列：两人都不缓、至少一人顺；best 两人都顺。只看那一天，哪天打开都一样；首页、这一周、提醒都从这里取（N17-A）。 */
+export const duoDays = (me: ForMe[], ta: ForMe[]): { d: string; best: boolean }[] => me.flatMap((m, i) => {
+  const t = ta[i];
+  if (t?.date !== m.date || slow(m) || slow(t)) return [];
+  const n = Number(word(m, 'ren') === '顺') + Number(word(t, 'ren') === '顺');
+  return n ? [{ d: m.date, best: n === 2 }] : [];
+});
+/** 「往后几天约，明天也行，周五更好」：合适的都列上，晚上再说「明天合适约」就不是另一个答案。xs 从明天起；没有给空。 */
+export function duoAhead(xs: { d: string; best: boolean }[], day: (d: string) => string): string {
+  const best = xs.filter((x) => x.best).slice(0, 2).map((x) => day(x.d)), ok = xs.filter((x) => !x.best).map((x) => day(x.d));
+  if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 4 ? '多半' : all.join('、')}都行`; }
+  return `往后几天约，${ok.length > 3 ? '多半都行' : `${ok.join('、')}${ok.length > 1 ? '都' : '也'}行`}，${best.join('、')}更好`;
 }
 /**
  * 前一晚说一声「明天合适约小雅」：一周（周一起）最多两回，两人都顺的优先，两回隔开一天以上；只有一天合适的那周，周日晚上先说一声挑哪天。都不合适的那周不说（N17-5）。
@@ -34,14 +43,16 @@ export function duoNotes(me: ForMe[], ta: ForMe[], name: string): { d: string; t
   const weeks = new Map<string, { d: string; both: boolean; say: string }[]>();
   me.forEach((m, i) => {
     const t = ta[i], mon = shift(m.date, -((new Date(`${m.date}T00:00:00Z`).getUTCDay() + 6) % 7));
-    if (!i || t?.date !== m.date || !duoPick([m], [t])) return; // 头一天的前一晚已经过了
+    if (!i || t?.date !== m.date || !duoDays([m], [t]).length) return; // 头一天的前一晚已经过了
     weeks.set(mon, [...(weeks.get(mon) ?? []), { d: m.date, both: word(m, 'ren') === word(t, 'ren'), say: duoSay(m, t, name, '明天') }]);
   });
   return [...weeks].flatMap(([mon, xs]) => {
     const [a, ...rest] = [...xs].sort((x, y) => Number(y.both) - Number(x.both) || (x.d < y.d ? -1 : 1));
     const b = rest.find((x) => Math.abs(dayNo(x.d) - dayNo(a.d)) > 1);
-    const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: x.both ? `明天你和${name}都合适见面` : `明天合适约${name}见个面`, body: `${/，(.+)$/.exec(x.say)?.[1] ?? '想约的，今晚说一声'}。` }));
+    // 明天也行、后面几天有更好的，照首页那句说全（N17-A）
+    const better = (x: { d: string; both: boolean }) => { const n = x.both ? undefined : [...weeks.values()].flat().find((y) => y.both && y.d > x.d && dayNo(y.d) - dayNo(x.d) < 7); return n ? `不急的，${wday(n.d)}更好。` : ''; };
+    const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: x.both ? `明天你和${name}都合适见面` : `明天合适约${name}见个面`, body: `${/，(.+)$/.exec(x.say)?.[1] ?? '想约的，今晚说一声'}。${better(x)}` }));
     const sun = shift(mon, -1);
-    return b || a.d <= shift(mon, 1) || sun < me[0].date ? eve : [{ d: sun, title: `下周约${name}，挑${'周日,周一,周二,周三,周四,周五,周六'.split(',')[new Date(`${a.d}T00:00:00Z`).getUTCDay()]}`, body: '别的日子发个消息就好。' }, ...eve];
+    return b || a.d <= shift(mon, 1) || sun < me[0].date ? eve : [{ d: sun, title: `下周约${name}，挑${wday(a.d)}`, body: '别的日子发个消息就好。' }, ...eve];
   }).sort((x, y) => (x.d < y.d ? -1 : 1));
 }

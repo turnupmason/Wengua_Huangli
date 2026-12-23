@@ -187,7 +187,7 @@ describe('甲组各条，一条一句', () => {
       for (const x of her[0].items) expect(T(c, '.leaf-foryou'), d).toContain(flat(shortSay(x.say)));
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
-      const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from);
+      const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from && x < plus(d, 7));
       expect(meet.days.map((x) => x.date), d).toEqual(want);
       r.unmount();
     }

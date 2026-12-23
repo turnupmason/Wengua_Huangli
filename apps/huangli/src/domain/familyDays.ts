@@ -97,14 +97,15 @@ export function weekendOf(date: string): [string, string] | undefined {
   return w === 0 || w === 6 ? undefined : [plus(date, -w - 1), plus(date, -w)];
 }
 /**
- * 忌日、做七、生日这天做什么：只写各地通行的老习俗，标明「老习俗」；各家不同的说先问长辈（30 天验收 r19-3、L04-2）。hour：那天平常办事的好钟点「9–11 点」，没有就不说。
+ * 忌日、做七、生日这天做什么：只写各地通行的老习俗，标明「老习俗」；各家不同的说先问长辈（30 天验收 r19-3、L04-2）。hour：那天平常办事的好钟点「9–11 点」，空的是没有，没给是还没算到，不说。
+ * on：就是这天。几点上香要说死，请不请亲戚早几天就该问了，不再说（N28-1）。
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
-export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string }, hour = ''): string[] {
+export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string }, hour?: string, on = false): string[] {
   if (x.birth) return [/^你/.test(x.title) ? '老习俗：吃碗长寿面' : '老习俗：煮碗长寿面，不在身边的打个电话'];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
-  return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : []), ...(/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
+  return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
 }
 /** 提前几天说：平常 3 天；有周末可以提前过的，周四就说，来得及约人。 */
 export const tellOn = (date: string, early?: { date: string }) => [plus(date, -3), ...(early ? [plus(early.date, -2)] : [])].sort()[0];

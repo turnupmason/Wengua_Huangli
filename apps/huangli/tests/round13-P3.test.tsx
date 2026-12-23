@@ -447,8 +447,8 @@ describe('办完有下文（r02、N01、L01）', () => {
     at('2026-12-23', 20);
     const ls = { 'huangli.picked.v1': { kaoshi: '2026-12-25' }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-25': { n: '面试' } } };
     const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.next-ask input')!, { target: { value: '2027-01-08' } }); fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '记下')!); await vi.waitFor(() => expect(c.textContent).toMatch(/记下了/)); };
-    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { ls, act })).toMatch(/记下了，面试结果 .*1月8日/);
-    expect(comingDates('2026-12-23')).toContainEqual(expect.objectContaining({ name: '面试结果', date: '2027-01-08' }));
+    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { ls, act })).toMatch(/记下了，面试出结果 .*1月8日/);
+    expect(comingDates('2026-12-23')).toContainEqual(expect.objectContaining({ name: '面试出结果', date: '2027-01-08' }));
     at('2026-12-28', 20);
     const back = await face(`#/pick?e=kaoshi&m=2026-12&d=2026-12-26&from=cal&n=${encodeURIComponent('考试')}`);
     expect(back).toMatch(/成绩哪天出？记一下/);
