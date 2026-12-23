@@ -75,3 +75,50 @@ it('点「想每天看一眼」过去，第一眼是每天一句，拜的神收�
   expect(t).toMatch(/每天一句：今天宜什么、几点好/);
   expect(open).toBe(false);
 });
+
+describe('第二批（L01、N07、r07、r05）', () => {
+  it('只宜买房、动土的日子，每天那句不拿它打头（L01-3）', async () => {
+    const { nice } = await import('../src/domain/digest');
+    expect(nice(['买房置产', '动土'])).toEqual([]);
+    expect(nice(['买房置产', '理发'])).toEqual(['理发']);
+  });
+  it('出远门：提前两周有话说，日历也响一次（r07-N3）；考试提前 7 天那次晚上 8 点响（N07-I）', async () => {
+    const { aheadOf, prepOf } = await import('../src/domain/nextThing'); const { icsCalendar } = await import('../src/domain/ics');
+    expect(aheadOf('出行', 'chuxing', 30)).toEqual([14, 7]); expect(aheadOf('出行', 'chuxing', 10)).toEqual([7]);
+    expect(prepOf('出行', 'chuxing')!.d14!.length).toBeGreaterThan(1);
+    expect(icsCalendar([{ title: '考试', date: '2027-01-20', ahead: 7, eve: true }])).toContain(`TRIGGER:-PT${7 * 24 - 20}H`);
+    expect(icsCalendar([{ title: '搬家', date: '2027-01-20', ahead: 7 }])).toContain(`TRIGGER:-PT${7 * 24 - 10}H`);
+  });
+  it('逢杨公忌的不叫「最好的一天」（r05-30-1）', async () => {
+    const { rowSay } = await import('../src/domain/pickCard');
+    const r = { day: { date: '2027-01-26', tier: '次吉' }, tags: ['本月最好的一天'], lead: '' } as never, o = { today: '2026-12-24', month: '2027-01', weekend: () => false } as never;
+    expect(rowSay(r, o, ['逢杨公忌，老说法大事避开'])).toMatch(/^本月等级最高的一天，逢杨公忌/);
+    expect(rowSay(r, o)).toMatch(/^本月最好的一天/);
+  });
+  it('考试当天时辰盘先收着，点一下才出来（N07-A）；平常的日子照出', async () => {
+    at('2026-12-26', '06:45');
+    let before = 0, after = 0;
+    const until = async (f: () => boolean) => { for (let i = 0; i < 40 && !f(); i++) await new Promise((r) => setTimeout(r, 150)); };
+    const t = await face('#/today', { tag: 'r17c-clock', ls: { 'huangli.picked.v1': JSON.stringify({ kaoshi: '2026-12-26' }) }, act: async (c) => {
+      const btn = () => [...c.querySelectorAll('button')].find((b) => /看时辰盘/.test(b.textContent ?? ''));
+      await until(() => !!btn()); before = c.querySelectorAll('.zl-cap').length;
+      if (btn()) fireEvent.click(btn()!); await until(() => c.querySelectorAll('.zl-cap').length > 0); after = c.querySelectorAll('.zl-cap').length;
+    } });
+    expect(before).toBe(0); expect(after).toBeGreaterThan(0);
+    expect(t).not.toMatch(/看时辰盘/);
+  });
+  it('出成绩以后接着问下一件：下一场、回家、开学哪天（L01-Y）', async () => {
+    for (const [d, h] of [['2027-01-14', '20:30'], ['2027-01-16', '09:00']]) {
+    at(d, h);
+    const t = await face('#/today', { tag: `r17c-next${d}`, ls: { 'huangli.kept.v1': JSON.stringify({ next: [{ name: '考试出成绩', date: '2027-01-14', hash: '#/today?d=2027-01-14' }] }) }, act: async (c) => { for (let i = 0; i < 30; i++) { const b = [...c.querySelectorAll('button')].find((x) => /考试出成绩|另有 1 件/.test(x.textContent ?? '')); if (b) { fireEvent.click(b); break; } await new Promise((r) => setTimeout(r, 150)); } for (let i = 0; i < 30 && !/接下来有哪件/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 150)); } });
+    expect(t).toMatch(/接下来有哪件/); expect(t).toMatch(/开学哪天/);
+    }
+  });
+  it('从日历点回来、生日也没了的，一起填回来（N07-L）', async () => {
+    at('2026-12-24');
+    const hash = `#/pick?e=kaoshi&m=2026-12&d=2026-12-30&n=${encodeURIComponent('考试')}&from=cal`;
+    const wait = async (c: HTMLElement) => { for (let i = 0; i < 30 && !/看今天对你/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 150)); };
+    expect(await face(hash, { tag: 'r17c-born', act: wait })).toMatch(/生日也没了的，一起填回来/);
+    expect(await face(hash, { tag: 'r17c-born2', jia: { single: true, birth: '1998-03-25' } as never })).not.toMatch(/生日也没了的/);
+  });
+});

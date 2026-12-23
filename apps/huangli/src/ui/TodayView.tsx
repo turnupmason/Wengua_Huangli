@@ -21,7 +21,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { bestHours, farAvoid, farHour, farRowSay, jieClock, jieTag, runLabel } from '../domain/hourSay';
-import { shareBase } from '../domain/calendarShare';
+import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
@@ -840,6 +840,8 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   const offZhi = new Set(off.map((o) => o.zhi));
   // 整个在交节前的（跨交节的那一个后段能用，goodHours 的 jh）：按上个月、不推荐，也不在「避开」里按好坏分（D-0021 第 6 点）
   const due = dueOn(homeNow(date), date);
+  // 考试、看病当天，盘上红底「大凶」先跳进眼里，照去的话后读到（N07-A）：先收着，想看再点
+  const [clockOn, setClockOn] = useState(false), calm = !clockOn && isToday && !!due?.event && goAnyway(due.event);
   const preJie = z?.hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi) ?? [];
   const offNow = off.filter((o) => !preJie.includes(o.zhi));
   // 挑哪几个、避开哪几个：和首屏、提醒、小组件、分享同一处（goodHours.ts）
@@ -897,7 +899,8 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
       {z && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时年年月月冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze('标「长途避」的，只管出差、旅行、回老家，平常出门照常。') : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，标「上月」的是那以前的，按上个月算，不拿来推荐。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
+          {calm && <p className="zl-lead">{tidy(`${due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="zl-where" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
+          {!calm && <HourClock hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时年年月月冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze('标「长途避」的，只管出差、旅行、回老家，平常出门照常。') : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，标「上月」的是那以前的，按上个月算，不拿来推荐。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />}
           <dl className="zl-sum">
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : '平常办事挑', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`])}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? '钟点不用挑，照原来的时间。' : '不用挑时辰，照常过。'}{g.past.length > 0 && date < MAX_DAY && <button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button>}</dd></div>}
@@ -985,7 +988,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）
   const fest = [hol || WEST[tm.slice(5)], f.festival || f.jieqi, bai].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i).slice(0, 2);
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
-  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
+  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : t.includes('：') ? '，' /* 两个冒号叠着念不顺（N07-J） */ : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
 }
 /** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
 const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;

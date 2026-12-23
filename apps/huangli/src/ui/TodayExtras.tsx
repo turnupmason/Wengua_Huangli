@@ -2,9 +2,9 @@
  * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、昨天问的准不准（r39-2）；宿曜页的一句 daySay 也在这里。
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { tidy, tidyUser, withGo } from './tidy';
-import { useRemote } from './common';
+import { lazyRetry, useRemote } from './common';
 import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
@@ -162,6 +162,7 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
   const ok = say ? more.filter(([, id]) => good(id)).map(([t]) => t) : [];
   return say && `${say}${ok.length ? `；${ok.join('、')}也合适` : ''}。`;
 }
+const NextOn = lazyRetry(() => import('./NextThing').then((m) => m.NextOn), '下一件');
 /** 昨天问的那一课准不准（第十一轮 r39-2，domain/asks.ts）：一行，点了就记下；看病、轻生这类不会被记。只读这台设备，不联网。 */
 export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
@@ -173,7 +174,7 @@ export function AskBack({ today }: { today: string }) {
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
   return (
     <div className="today-ask-back" role="status">
-      {done ? <p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p> : <>
+      {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p>{done === '记下了。' && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
         <p>{tidyUser(`${when}问的「${ask.q}」，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
         <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}

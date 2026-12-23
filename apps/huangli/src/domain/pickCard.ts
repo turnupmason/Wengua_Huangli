@@ -92,8 +92,8 @@ function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Nea
 /** 小字：这是哪一天、是不是周末、还有几天；warn 是要留意的（冲谁、逢什么俗忌……）。 */
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   const more = [...r.tags.slice(1), ...(good(r.day) && !o.office /* 入职、签约这类要上班日办的，周末不是好处 */ && o.weekend(r.day.date) && !r.tags.some((x) => x.includes('周末')) ? ['周末'] : [])];
-  const n = daysTo(r.day.date, o.today);
-  return [`${r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, ...(r.day.hour && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，');
+  const n = daysTo(r.day.date, o.today), yang = warn.some((x) => x.includes('杨公忌')); // 逢老说法要避开的，不叫「最好」（r05-30-1）
+  return [`${yang ? r.tags[0].replace('最好的一天', '等级最高的一天') : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, ...(r.day.hour && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，');
 }
 /** 标题一句：先说这个月有没有。 */
 export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, work = false): string {

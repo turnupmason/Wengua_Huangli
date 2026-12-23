@@ -76,7 +76,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
 export const stepsAhead = (xs: Step[], today: string) => xs.filter((x) => !x.date || x.date >= today || x.when === '已定');
 
 /** 定好的日子前 7 天（week）、前一晚（eve）要准备的事，far 是要早办的，提前一个多月说（countdown.ts FAR_DAYS）；now 是三个月以前就要办的（订酒店），定下没几天就说，d90 提前三个月说（N04-1）：都是实用的，老习俗写明，不写忌讳。改字会让已打的勾失效，只在必要时改。 */
-export interface Prep { now?: string[]; d90?: string[]; far?: string[]; week: string[]; eve: string[] }
+export interface Prep { now?: string[]; d90?: string[]; far?: string[]; /** 提前两周：出远门定下到出发，中间不能一句话都没有（r07-N3） */ d14?: string[]; week: string[]; eve: string[] }
 /** 先认叫法（搜「近视手术」「回老家」定的，后加的「复查」「返程」），认不出的按事项给（D-0042）。 */
 const PREP: [RegExp, Prep, EventId[]?][] = [
   [/近视|激光手术/, { week: ['隐形眼镜要提前停戴，停几天问医院', '问清术前滴什么药、要带什么、那天能不能开车'], eve: ['约好人接，刚做完看不清', '身份证、医保卡、检查单放一起'] }],
@@ -93,7 +93,7 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/^开业|开张/, { now: ['执照、许可证先去问清要办哪些、多久能下来', '铺面的合同、装修哪天能完，先定下来', '设备、招牌先问价，要定做的先下单'], far: ['执照、许可证办到哪一步，问清还差什么', '招牌、桌椅、设备哪天能到，和师傅对一遍', '头一批货和人手先定下来'], week: ['执照、许可证挂好，收款码试一遍', '给亲友、老客人发消息，说好几点开门'], eve: ['招牌灯、音响试一次，零钱备好', '花篮、红绸先摆到位'] }],
   [/满月酒|百日宴/, { far: ['酒店或场地先订，客人名单写一份', '要做蛋糕、拍照的先约好', '外地来的亲友先说一声，好订票'], week: ['定好桌数，告诉亲友几点到', '老习俗：备好红鸡蛋和回礼'], eve: ['宝宝的奶、尿布、换洗衣服装一包', '和家里说好：人多时少让人轮着抱'] }],
   [/签约|签合同|买房|租房/, { week: ['合同先要一份，从头看一遍，不懂的圈出来问', '钱款一天能转多少，先看一眼限额，大额的问银行'], eve: ['身份证、银行卡放一起；买房的带户口本，公司签的带公章、营业执照', '合同再看一遍：金额、付款的日子、违约怎么算', '手机充满电，转账的 App 先登进去'] }],
-  [/出远门|出行|出差|旅游/, { week: ['证件看一眼有效期，票和住处对一遍', '常用的药先备好'], eve: ['查天气和路况', '关水、关燃气，证件和充电器装好'] }, ['chuxing']],
+  [/出远门|出行|出差|旅游/, { d14: ['票、住处订好，问清能不能退改', '开车去的先做个保养，去高原、雪地的备好药和防滑链', '要请假、托人看家的先说好'], week: ['证件看一眼有效期，票和住处对一遍', '常用的药先备好'], eve: ['查天气和路况', '关水、关燃气，证件和充电器装好'] }, ['chuxing']],
   [/安葬|出殡|附葬/, { week: ['和墓园、殡仪馆对好时间和要带的证件', '把时间、地点、怎么去告诉亲友'], eve: ['照片、花、祭品放在一起', '安排好车，和照顾老人孩子的人', '带上水和厚一点的衣服'] }],
   [/立碑/, { far: ['碑文写好，名字、生卒年月请家里人再核一遍', '石料、刻字先和石匠定，年前年后石匠多半歇工', '问清墓园或村里要办什么手续', '几周年立、要备什么，先问家里长辈'], week: ['和石匠、吊车对好几点到', '碑上的字最后再核一遍', '把时间、地点告诉要来的亲戚'], eve: ['香、花、供品放在一起', '看一眼天气，带上水、伞和厚衣服'] }, ['libei']],
   [/扫墓|上坟/, { week: ['和家里人说好哪天去、坐谁的车', '墓园要不要预约、能不能烧纸，先问一下'], eve: ['鲜花、水果、抹布、手套放在一起', '查天气，穿防滑的鞋'] }, ['saomu']],
@@ -105,11 +105,11 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
 ];
 /** 离那天还有 n 天，清单分几段：[标题, 几件, 提前多少天起]；头一段不限多早。 */
 export const stagesOf = (p: Prep): [string, string[], number][] => ([
-  ['现在就能办的', p.now, Infinity], ['提前三个月', p.d90, 90], [p.now ? '提前一个半月' : '要早办的', p.far, FAR_DAYS], ['提前几天备好', p.week, 7], ['前一晚', p.eve, 1],
+  ['现在就能办的', p.now, Infinity], ['提前三个月', p.d90, 90], [p.now ? '提前一个半月' : '要早办的', p.far, FAR_DAYS], ['提前两周', p.d14, 14], ['提前几天备好', p.week, 7], ['前一晚', p.eve, 1],
 ] as [string, string[] | undefined, number][]).filter((x): x is [string, string[], number] => !!x[1]?.length);
 /** 眼下该办的那一段；还没到头一段的给空。 */
 export const stageAt = (p: Prep, n: number) => stagesOf(p).filter(([, , at]) => n <= at).pop();
 /** event：选日子里定的那件事。叫法和事项都认不出的给空。 */
 /** 日历里提前几天各响一次：要备的事 7 天，立碑、婚礼、搬家这类再加 45 天（L06-A）；已经过了的不排。 */
-export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p ? 7 : 0].filter((n) => n && n < left); };
+export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p?.d14 ? 14 : 0, p ? 7 : 0].filter((n) => n && n < left); };
 export const prepOf = (name: string, event?: EventId): Prep | undefined => (memoOf({ name, event }) ? undefined : PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1];

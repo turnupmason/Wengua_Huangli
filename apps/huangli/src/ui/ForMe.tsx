@@ -124,7 +124,7 @@ function AskSide() {
     </section>
   );
 }
-function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => void }) {
+export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => void }) {
   const [jia, save] = useJia();
   const [birth, setBirth] = useState('');
   const single = jia.single ?? !(jia.kids?.length || jia.engaged);

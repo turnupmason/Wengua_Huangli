@@ -2151,7 +2151,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         )}
         {evOn && entitlement === 'error' && (
           <p className="alm-state is-error" role="alert">
-            会员资格暂时查不到，免费内容照常可看。<button type="button" onClick={onRetryEntitlement}>重试</button>
+            {/* 没开会员的看不懂「会员资格」（r08-N7） */}刚才没连上，先看免费的；开过会员的，点重试。<button type="button" onClick={onRetryEntitlement}>重试</button>
           </p>
         )}
         {!quiet && <>{/* 已定的不再推别的日子、不说差在哪（D-0042 ①） */}
