@@ -19,6 +19,8 @@ describe('第十一轮：日历', () => {
     expect(r.find((x) => x.d === '20270206')).toMatchObject({ t: '春节（正月初一）', alarm: true });
     expect(r.find((x) => x.d === '20261223')?.t).toBe('冬月十五');
     expect(r.find((x) => x.d === '20270309')?.t).toBe('龙抬头');
+    // 过年安排里有的，订阅也有（N34-5）；只标不响
+    for (const [d, t] of [['20270123', /尾牙/], ['20270130', /小年/], ['20270207', /初二/], ['20270213', /初八/]] as const) { const x = rows('k=jie').find((v) => v.d === d); expect(x?.t).toMatch(t); expect(x?.alarm).toBeFalsy(); }
     const dz = rows('k=jie,day').find((x) => x.d === '20261222')!;
     expect(dz.t).toMatch(/^冬至，适合/); // D-0042（L02-9）：15–17 点要避开跑长途，不推荐了，写能做的小事； 十一轮 K 组：有好时辰的日子说几点，不再天天写「大事缓一缓」
     expect(dz.note.match(/做冬/g)).toHaveLength(1); // 节日那句不写两遍

@@ -6,15 +6,15 @@ import { JIESU } from '../server/today-extra';
 describe('过年安排', () => {
   it('2027 年：初一 2月6日，除夕 2月5日，腊八到元宵按先后', () => {
     const g = guonian('2026-12-22');
-    expect([g.spring, g.eve, g.open]).toEqual(['2027-02-06', '2027-02-05', false]);
+    expect([g.spring, g.eve, g.open]).toEqual(['2027-02-06', '2027-02-05', true]);
     const at = Object.fromEntries(g.rows.map((x) => [x.key, x.date]));
     expect(at).toMatchObject({ laba: '2027-01-15', xiaonian: '2027-01-30', xiaonian2: '2027-01-31', chuxi: '2027-02-05', chuyi: '2027-02-06', chuer: '2027-02-07', chusan: '2027-02-08', chuwu: '2027-02-10', yuanxiao: '2027-02-20' });
     expect(g.rows.map((x) => x.date)).toEqual([...g.rows.map((x) => x.date)].sort());
     expect(g.rows).toHaveLength(13);
   });
-  it('腊月初一到元宵给入口，元宵一过换下一年', () => {
-    expect(guonian('2027-01-07').open).toBe(false);
-    expect(guonian('2027-01-08').open).toBe(true);
+  it('冬至到元宵给入口，元宵一过换下一年', () => {
+    expect(guonian('2026-12-20').open).toBe(false);
+    expect(guonian('2026-12-23').open).toBe(true); // N34-3：腊月才给就晚了
     expect(guonian('2027-02-20')).toMatchObject({ open: true, spring: '2027-02-06' });
     expect(guonian('2027-02-21')).toMatchObject({ open: false, spring: '2028-01-26' });
   });
@@ -24,7 +24,8 @@ describe('过年安排', () => {
     expect(guonian('2025-01-10').eve).toBe('2025-01-28');
   });
   it('入口说下一个日子', () => {
-    expect(guonianNext('2027-01-20')).toBe('尾牙还有 3 天');
+    expect(guonianNext('2026-12-23')).toBe('除夕还有 44 天');
+    expect(guonianNext('2027-01-20')).toBe('北方小年还有 10 天'); // 尾牙是做生意的人过的，不替别人倒数
     expect(guonianNext('2027-01-24')).toBe('北方小年还有 6 天');
     expect(guonianNext('2027-02-04')).toBe('明天是除夕');
     expect(guonianNext('2027-02-06')).toBe('今天是大年初一');

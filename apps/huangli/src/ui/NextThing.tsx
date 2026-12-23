@@ -277,7 +277,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   // 放过了（或从日历点回来的）、就是今天的，不再给「放进手机日历」（r02-M）；刚在这里点完的，那颗按钮和它说的话留着
   const had = useMemo(() => !!event && inCal(event, date), [event, date]) && !redo;
   const car = useDrive(), daily = useRemind().daily;
-  const hour = useRemote<string>(event ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
+  const hour = useRemote<string>(event || name === '年后开工' ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date }, today));
   const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && chongSay(date, today, sang)].filter(Boolean).join('。');
   const cal = { label: '放进手机日历，到时提醒', name, says: calSays([{ name, date, event }]), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)) };
@@ -426,7 +426,7 @@ function BornAsk({ item, today, done }: { item: LineItem; today: string; done: (
 /** 定好的那件：明天、今天的说钟点和冲谁；7 天以内的给准备清单。 */
 function PickMore({ item, today }: { item: LineItem; today: string }) {
   const n = daysTo(item.date, today);
-  const hour = useRemote<string>(n <= 1 && item.event ? `eve:${item.key}` : null, () => hourLine(item));
+  const hour = useRemote<string>(n <= 1 && (item.event || item.name === '年后开工') ? `eve:${item.key}` : null, () => hourLine(item));
   const say = n <= 1 ? [hour.data, chongSay(item.date, today, item.sang)].filter(Boolean).join('。') : '';
   return <>{say && <p>{tidy(`${say}。`)}</p>}<PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief /></>;
 }

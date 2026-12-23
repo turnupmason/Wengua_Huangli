@@ -17,7 +17,8 @@ describe('提醒怎么排（D-0038 第四节）', () => {
   it('每天一条，已过的时刻不排；定好的日子当天只有那一条', () => {
     const xs = notices({ daily: '08:00', picked: true }, '2026-12-22T09:00', src);
     expect(xs[0].at).toBe('2026-12-23T08:00');
-    expect(xs[0].body).toMatch(/搬家还有 16 天。$/);
+    expect(xs[0].body).not.toContain('搬家还有'); // 还有 16 天：两周以外的一周说一次（N32-5）
+    expect(xs.find((x) => x.at === '2026-12-25T08:00')!.body).toMatch(/搬家还有 14 天。$/);
     const morning = xs.filter((x) => x.at.endsWith('T08:00'));
     expect(new Set(morning.map((x) => x.at)).size).toBe(morning.length);
     expect(xs.find((x) => x.at === '2027-01-08T08:00')!.title).toBe('今天搬家');

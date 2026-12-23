@@ -26,7 +26,7 @@ import { calSays, hushDay, thenOf } from '../src/services/nextAsk';
 import { addPicked, comingDates, pickChanges, sawChange } from '../src/services/picked';
 import type { Teaser } from '../src/services/api';
 import { zhuFor } from '../src/services/jia';
-import { kaigongRows, quitRows } from '../src/ui/OwnDays';
+import { anyOpen, kaigongRows, quitRows } from '../src/ui/OwnDays';
 import { pickedChoices } from '../src/ui/ProView';
 import { fill, see, settle, setup, tap, type Look } from './one-voice/kit';
 
@@ -189,10 +189,14 @@ describe('丙 8：辞职不是上任', () => {
 
 describe('丙 9：老店老厂年后开工，给先后', () => {
   it('冲主事人的去掉；等级好的在前，同级初六、初八在前', () => {
-    const spring = '2027-02-06', days = Array.from({ length: 7 }, (_, i) => ({ date: `2027-02-${String(9 + i).padStart(2, '0')}`, tier: '平' }));
+    const spring = '2027-02-06', days = Array.from({ length: 5 }, (_, i) => ({ date: `2027-02-${String(9 + i).padStart(2, '0')}`, tier: '平' }));
     expect(kaigongRows(days, spring, () => false).slice(0, 2).map((r) => r.d)).toEqual(['2027-02-11', '2027-02-13']);
     expect(kaigongRows(days, spring, (d) => d === '2027-02-11').map((r) => r.d)).not.toContain('2027-02-11');
-    expect(kaigongRows(days.map((d) => (d.date === '2027-02-14' ? { ...d, tier: '上吉' } : d)), spring, () => false)[0].d).toBe('2027-02-14');
+    expect(kaigongRows(days.map((d) => (d.date === '2027-02-12' ? { ...d, tier: '上吉' } : d)), spring, () => false)[0].d).toBe('2027-02-12');
+    // 几天开市都是凶、大凶（2027 年就是）：照老习俗，初六、初八在前，不拿凶和大凶比高低（N35-2）
+    const bad = days.map((d) => ({ ...d, tier: d.date === '2027-02-12' ? '凶' : '大凶' }));
+    expect(anyOpen(bad)).toBe(false);
+    expect(kaigongRows(bad, spring, () => false).slice(0, 2).map((r) => r.d)).toEqual(['2027-02-11', '2027-02-13']);
   });
   it('页面上没有「大凶」「新店头一次开张：这天」', async () => {
     const t = await face('#/pick?e=kaiye&n=%E5%B9%B4%E5%90%8E%E5%BC%80%E5%B7%A5', { act: async (c) => { await tap(/^看这天/, 3)(c); }, tag: '开工' });

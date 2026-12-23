@@ -244,7 +244,7 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
       {ts.length > 0 && <p className="mine-ts">{tidyUser(ts.join('；'))}<small>{tidy('。老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
-        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => r.title.split('，').pop()).join('、'))}</dd></Fragment>)}</dl>
+        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => `${r.title.split('，').pop()}${r.kind === 'fest' ? ` ${Number(r.date.slice(8))}日` : ''}`).join('、'))}</dd></Fragment>)}</dl>
       )}
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       <div className="home-acts no-print">

@@ -112,7 +112,7 @@ function nian(q: string, now: Date): Asked | null {
 }
 
 export function askSearch(q: string, now: Date): Asked | null {
-  if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', note: '想在这几天里挑一天的，看初四到初十先挑哪天', said: '年后开工' }] };
+  if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', note: '想在这几天里挑一天的，看初四到初八先挑哪天', said: '年后开工' }] };
   const y = nian(q, now);
   if (y) return y;
   const hit = ASK.find(([re]) => re.test(q));

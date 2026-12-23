@@ -8,7 +8,7 @@ import './lunarCache';
 import { gap, lunarToSolar, mdOf, plus, weekOf } from './familyDays';
 import { seasonHour, seasons, type Season } from './season';
 
-/** spring：正月初一；eve：除夕；open：腊月初一到元宵，首页给入口；rows：腊八到元宵，含已经过了的。 */
+/** spring：正月初一；eve：除夕；open：冬至到元宵，首页给入口（N34-3：腊月才给，买票、请假、寄东西都晚了）；rows：腊八到元宵，含已经过了的。 */
 export interface Guonian { spring: string; eve: string; open: boolean; rows: Season[] }
 /** 正在过的、或下一个年。元宵一过就换下一年。zao：家里哪天送灶，同 seasons()。 */
 export function guonian(today: string, zao?: '23' | '24'): Guonian {
@@ -18,12 +18,15 @@ export function guonian(today: string, zao?: '23' | '24'): Guonian {
   const spring = lunarToSolar(ly, 1, 1);
   const from = lunarToSolar(ly - 1, 12, 1);
   const end = lunarToSolar(ly, 1, 15);
+  const winter = `${Number(spring.slice(0, 4)) - 1}-12-21`; // 冬至在 12 月 21 到 23 日
   const rows = seasons(from, true, zao).filter((x) => x.date <= end);
-  return { spring, eve: plus(spring, -1), open: today >= from && today <= end, rows };
+  return { spring, eve: plus(spring, -1), open: today >= winter && today <= end, rows };
 }
 /** 首页入口那一句：下一个日子。 */
 export function guonianNext(today: string, zao?: '23' | '24'): string {
-  const s = guonian(today, zao).rows.find((x) => x.date >= today)!;
+  const g = guonian(today, zao);
+  if (gap(g.eve, today) > 29) return `除夕还有 ${gap(g.eve, today)} 天`;
+  const s = g.rows.find((x) => x.date >= today && x.key !== 'weiya' /* 做生意的人过的，定过开业的首页另说 */)!;
   const n = gap(s.date, today);
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }

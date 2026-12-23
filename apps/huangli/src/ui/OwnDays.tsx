@@ -21,12 +21,15 @@ import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 interface Row { d: string; name: string; more: string }
-const RANK = ['上吉', '次吉', '平'];
-/** 老店老厂年后开工，初四到初十排先后：冲主事人的去掉，再按黄历开市的等级，同一等级初六、初八在前（老习俗），再看早晚。凶的只排后，不写出来。 */
+const RANK = ['上吉', '次吉', '平', '凶', '大凶'];
+/** 这几天开市有没有平以上的；没有就照老习俗排，页面照实说（N35-2）。 */
+export const anyOpen = (days: { tier: string }[]) => days.some((x) => !x.tier /* 还没取到 */ || /吉|平/.test(x.tier));
+/** 老店老厂年后开工，初四到初八（和月历、过年安排同一段，D-0037 Q7）排先后：冲主事人的去掉，再按黄历开市的等级，同一等级初六、初八在前（老习俗），再看早晚。几天开市都不好的，照老习俗：初六、初八在前。 */
 export function kaigongRows(days: { date: string; tier: string }[], spring: string, chong: (d: string) => boolean): Row[] {
-  const n = (d: string) => daysTo(d, spring) + 1, rank = (t: string) => (RANK.indexOf(t) + 1 || 4), fav = (d: string) => (n(d) === 6 || n(d) === 8 ? 0 : 1);
-  return days.filter((x) => !chong(x.date)).sort((a, b) => rank(a.tier) - rank(b.tier) || fav(a.date) - fav(b.date) || a.date.localeCompare(b.date))
-    .map((x) => ({ d: x.date, name: `正月初${'四五六七八九十'[n(x.date) - 4]}`, more: [fav(x.date) ? '' : '老习俗多在这天', /吉/.test(x.tier) ? `黄历开市：${x.tier}` : ''].filter(Boolean).join('，') }));
+  const n = (d: string) => daysTo(d, spring) + 1, rank = (t: string) => (RANK.indexOf(t) + 1 || 6), fav = (d: string) => (n(d) === 6 || n(d) === 8 ? 0 : 1);
+  const ok = anyOpen(days);
+  return days.filter((x) => !chong(x.date)).sort((a, b) => (ok ? rank(a.tier) - rank(b.tier) : 0) || fav(a.date) - fav(b.date) || a.date.localeCompare(b.date))
+    .map((x) => ({ d: x.date, name: `正月初${'四五六七八'[n(x.date) - 4]}`, more: [fav(x.date) ? '' : '老习俗多在这天', /吉/.test(x.tier) ? `黄历开市：${x.tier}` : ''].filter(Boolean).join('，') }));
 }
 /** 两周里的上班日，去掉冲家里人的，和当天首页会说「大事避开」的（N20-C）。 */
 export const quitRows = (today: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 14 }, (_, i) => plus(today, i + 1))
@@ -47,7 +50,7 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
 export function OwnDays({ name, today }: { name: string; today: string }) {
   const [jia] = useJia();
   const quit = name === '辞职', born = !!zhuOf(jia)?.gz;
-  const spring = quit ? '' : nextSpring(today, 10);
+  const spring = quit ? '' : nextSpring(today);
   const mine = useOpen(today).filter((x) => x.name === name && !x.event);
   const past = comingDates('').filter((x) => x.name === name && !x.event && x.date >= plus(today, -60) && (x.date < today || answerOf(x)) && answerOf(x) !== 'moved').pop();
   const [sel, setSel] = useState('');
@@ -59,9 +62,10 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   const four = spring && plus(spring, 3);
   const tiers = useRemote(four ? `kaigong:${four}|${JSON.stringify(jia)}` : null, async () => {
     const { couple, zhu } = pickDefaults('kaiye', jia, today);
-    return (await fetchOften(four, 7, [{ e: 'kaiye', couple, zhu }])).days.map((x) => ({ date: x.date, tier: x.tiers[0]?.tier ?? '' }));
+    return (await fetchOften(four, 5, [{ e: 'kaiye', couple, zhu }])).days.map((x) => ({ date: x.date, tier: x.tiers[0]?.tier ?? '' }));
   }).data;
-  const rows = quit ? quitRows(today, chong).slice(0, 6) : four ? kaigongRows((tiers ?? Array.from({ length: 7 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
+  const rows = quit ? quitRows(today, chong).slice(0, 6) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
+  const good = anyOpen(tiers ?? []) || !tiers;
   const save = (d: string) => {
     if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}` }])) return setErr('没能存下来，请检查浏览器是否开了无痕模式。');
     setErr(''); setSel(''); setSwap(false);
@@ -83,9 +87,9 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   return (
     <section className="next-thing own-days" aria-label={`${name}挑哪天`}>
       <h3>{name}</h3>
-      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。下面是这两周里不冲你的上班日：' : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : `年后开工多在初四到初十，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。`)}</p>
+      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。下面是这两周里不冲你的上班日：' : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? '冲你的那天去掉了。' : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
-        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i)) && <small>{tidy([!quit && !i && '头一个看这天', r.more].filter(Boolean).join('，'))}</small>}</span>
+        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more].filter(Boolean).join('，'))}</small>}</span>
         <button type="button" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}>看这天</button>
         {sel === r.d && pick}
       </li>)}</ul>

@@ -176,7 +176,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   );
 }
 
-const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['jie', '节气和节日', ''], ['day', '每天一句', '宜什么、几点好']];
+const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['jie', '节气和节日', '只标在日历上，不响'], ['day', '每天一句', '宜什么、几点好']];
 function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen: string[]; when: When }) {
   const r = useRemind();
   const gods = r.gods ?? [];

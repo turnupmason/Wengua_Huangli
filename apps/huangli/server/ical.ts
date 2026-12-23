@@ -11,6 +11,7 @@ import { todayShare } from '../src/domain/todayShare';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
 import { festLead } from '../src/domain/plain';
+import { seasons } from '../src/domain/season';
 import { SHEN, shenDays } from '../src/domain/lunarNext';
 
 const KINDS = ['moon', 'jie', 'day', 'god'] as const;
@@ -37,6 +38,7 @@ export function oneADay(days: IcsDay[]): IcsDay[] {
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
+const CN_ONLY = /^(weiya|xiaonian2?|chuer|chusan|chuwu|chuqi|kaigong|chujiu)$/;
 /** 参数不对返回 null（400）。 */
 export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: LeafFor): string | null {
   const ks = (params.get('k') ?? '').split(',');
@@ -54,6 +56,8 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
     const jie = [festOf(f), f.jieqi].filter(Boolean);
     if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: festLead(jie, []), quiet: true, uid: `jie-${date}` });
   }
+  // 过年安排里有、日历库没有的：尾牙、小年、初二到初九（N34-5）
+  if (ks.includes('jie')) for (const s of seasons(iso(t0), true)) if (CN_ONLY.test(s.key)) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, quiet: true, uid: `day-${x.d}` });
   const text = icsCalendar(oneADay(out), now, '问卦•黄历');

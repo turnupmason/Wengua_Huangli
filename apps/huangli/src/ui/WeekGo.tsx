@@ -4,7 +4,7 @@ import { useRemind } from '../services/remind';
 import { withGo } from './tidy';
 import './shun.css';
 
-/** 腊月初一到元宵，今日页、选日子、「我的」都有这一行（N05-3）。 */
+/** 冬至到元宵，今日页、选日子、「我的」都有这一行（N05-3）。 */
 export function GuonianGo({ today }: { today: string }) {
   const { zao } = useRemind();
   return guonian(today).open ? <a className="week-go" href="#/guonian">{withGo(`过年安排：${guonianNext(today, zao)}`)}</a> : null;

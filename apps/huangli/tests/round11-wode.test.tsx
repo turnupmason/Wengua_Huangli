@@ -84,7 +84,7 @@ describe('「我的」页', () => {
     const r = render(<MineView user={null} state="free" />);
     const card = screen.getByRole('heading', { name: '我们家的一年' }).closest('section')!;
     expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.replace(/\s/g, ''))).toEqual(['12月', '2027年1月']); // 12 月只剩冬至，连下个月一起给
-    expect(card.textContent!.replace(/\s/g, '')).toMatch(/2027年2月除夕、大年初一/);
+    expect(card.textContent!.replace(/\s/g, '')).toMatch(/2027年2月除夕5日、大年初一6日/);
     const opened = vi.fn();
     window.addEventListener('huangli:open-account', opened, { once: true });
     fireEvent.click(within(card).getByRole('button', { name: /看全年/ }));
