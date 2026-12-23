@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, type Answer } from '../domain/after';
 import type { EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
+import { LITTLE } from '../domain/homeSay';
 import { FAMILY_EVT } from './family';
 import { jiaDue, loadStore } from './jia';
 import { addPicked, comingDates, daysTo, dropPicked, readPicked, type Coming } from './picked';
@@ -42,6 +43,8 @@ export function fixDay(event: EventId, date: string, name?: string): boolean {
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
+/** 理发、洗头、约饭这类：不用提前 7 天备，桌面和每天那条只在最后两天倒数（L03-N）。 */
+export const isSmall = (x: { name: string; event?: EventId }) => !!x.event && LITTLE.has(x.event) && (x.event !== 'yanke' || /^约|饭|聚/.test(x.name));
 /** 看过没定的（30 天验收 r14-C：「先放着，到时问我」）：键「事|日期」，n 叫法，at 哪天问：还有 7 天以上的提前 7 天，近的提前 2 天。定了同一件、那天到了就不再问。 */
 const HOLD = 'huangli.hold.v1';
 export interface Held { event: EventId; date: string; name: string; at: string; hash: string }

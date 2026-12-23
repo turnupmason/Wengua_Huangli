@@ -11,7 +11,7 @@ import type { Talk } from '../domain/talk';
 import { weekNotes } from '../domain/weekNote';
 import { myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
-import { openDates } from './homeLine';
+import { isSmall, openDates } from './homeLine';
 import { elderName, jiaDue, jiaNames, loadStore, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
 import { farDriver, myTalks, readTalks, saveTalks, taiOf } from './talk';
@@ -34,10 +34,10 @@ export function saveRemind(r: RemindSet) {
   try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* 存不了：这次打开里有效 */ }
   window.dispatchEvent(new Event(EVT));
 }
-/** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过。 */
+/** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元。 */
 const ASKED = 'huangli.askremind.v1';
-export function asked(): Partial<Record<'daily' | 'cut' | 'birth', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
-export function setAsked(k: 'daily' | 'cut' | 'birth', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
+export function asked(): Partial<Record<'daily' | 'cut' | 'birth' | 'fest', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
+export function setAsked(k: 'daily' | 'cut' | 'birth' | 'fest', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 /** 手机没让发通知时照实说的一句。 */
 export const NO_NOTIFY = '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。';
 /**
@@ -86,7 +86,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[]) {
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   if (r.birth) await m.loadYan(m.familyAll(today, j), today);
-  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: [...m.moreNotices(r, today, days), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farDriver(today) });
+  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: [...m.moreNotices(r, today, days), ...(r.cut ? await m.cutNote(today) : []), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farDriver(today) });
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */
@@ -112,11 +112,11 @@ const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('
 export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
   const f = follow;
   const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
-  const picks = [...openDates(today).map((p) => ({ d: p.date, name: p.name })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
+  const picks = [...openDates(today).map((p) => ({ d: p.date, name: p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
   return JSON.stringify({
     tz: chosenZone() ?? '',
     days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: k ? k.h ?? '' : x.h ?? '' }; }),
-    picks: picks.map((p) => ({ d: p.d, name: f(p.name) })),
+    picks: picks.map((p) => ({ ...p, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
 }

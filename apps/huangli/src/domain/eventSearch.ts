@@ -20,6 +20,12 @@ import { askSearch, WENCHANG } from './searchAsk';
 /** 回家另避「归忌」：这两个字先说明白（第十一轮 r03-11、r08-8）。 */
 const GUI_SAY = '有几天老说法不宜回家（叫「归忌」），点到那天会告诉你';
 /** today：另给「今天宜不宜出门见人」出口（D-0023 第 23 点：约会、表白一类不硬对古书条目）。 */
+/** 搜的是东西不是做的事，定下来补上动词：「明天提新车」，不写「明天新车」（N02-8）。 */
+const CALL: Record<string, string> = {
+  新车: '提新车', 二手车: '买二手车', 三轮车: '买三轮车', 电动车: '买电动车', 电瓶车: '买电瓶车', 摩托车: '买摩托车', 车牌: '上车牌', 合同: '签合同', 合约: '签合约', offer: '签offer', 房租: '交房租', 贷款: '办贷款', 定金: '交定金', 订金: '付订金', 保险: '买保险',
+  二手房: '买二手房', 房产证: '办房产证', 购房合同: '签购房合同', 买房合同: '签买房合同', 商铺: '买商铺', 铺面: '买铺面', 车位: '买车位', 车库: '盖车库', 水电: '改水电', 防水: '做防水', 橱柜: '装橱柜', 地板: '装地板', 灯具: '装灯具', 门锁: '换门锁', 燃气灶: '换燃气灶', 煤气灶: '换煤气灶', 电磁炉: '换电磁炉',
+  营业执照: '办营业执照', 驾照: '考驾照', 签证: '办签证', 绿卡: '办绿卡', 疫苗: '打疫苗', 医院: '去医院', 智齿: '拔智齿', 睫毛: '种睫毛', 远门: '出远门', 长途: '跑长途', 光明灯: '点光明灯', 新工作: '入职', 婴儿床: '装婴儿床', 儿童床: '装儿童床', 宝宝床: '装宝宝床', 幼儿园: '上幼儿园', 彩礼: '过彩礼', 聘礼: '送聘礼',
+};
 export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下来叫什么，和搜的词不同时才写 */ said?: string; today?: boolean }[] = [
   // 第九轮 T9（v11-B4）：只搜「注册」时两种说清，不出两张打架的说明
   { words: ['注册', '註冊'], to: ['jiaqu', 'kaiye'], note: '「注册」有两种：注册结婚（领证）是登记手续，想挑个好日子参考「婚嫁」；注册公司是跑手续，不用挑日子，开门营业那天看「开业开张」' },
@@ -570,7 +576,7 @@ function search0(q0: string, now: Date): EventSearch {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
     if (a.today) social ||= a.note!.replace('{q}', raw);
-    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.said ?? w } : {}) });
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.said ?? CALL[w] ?? w } : {}) });
   }
   const direct = plainIndex.get(q);
   if (direct) {

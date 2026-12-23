@@ -93,7 +93,7 @@ function AddForm({ today, done }: { today: string; done: (said: string) => void 
 }
 
 /** 发给家人：选哪几个、家里人怎么叫（「我家」里的「你」「妻子」别人看不懂），做成一条链接。 */
-function Share({ list }: { list: HomeEntry[] }) {
+function Share({ list, today }: { list: HomeEntry[]; today: string }) {
   const [off, setOff] = useState<string[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
@@ -103,7 +103,9 @@ function Share({ list }: { list: HomeEntry[] }) {
   // 属相先按原来的称呼认，改了称呼就认不出了：两边都按它避开冲寿星的周末，说的是同一天（L04-1）
   const link = () => familyLink(on.map((x) => ({ ...x, zhi: zhiOf(x), name: nameOf(x) })));
   const send = async () => {
-    const text = follow('家里的日子，点开看今年是哪天，能一次放进手机日历：');
+    // 不点开也看得懂：谁的什么日子、今年哪天（N05-7）
+    const days = on.map((x) => homeDays([{ ...x, name: nameOf(x) }], today)[0]);
+    const text = follow([...days.slice(0, 5).map((o) => `${o.title}，${o.lunar ? `${o.lunar}，` : ''}${dayOf(o.date, today)} ${weekOf(o.date)}`), ...(days.length > 5 ? [`另外还有 ${days.length - 5} 个。`] : []), '点开能一次放进手机日历：'].join('\n'));
     if (!navigator.share) return setMsg(await copyWords(`${text}\n${link()}`));
     try { await navigator.share({ text, url: link() }); } catch (e) { if (!(e instanceof Error && e.name === 'AbortError')) setMsg(await copyWords(`${text}\n${link()}`)); }
   };
@@ -178,7 +180,7 @@ export function FamilyDays() {
         {said && <p role="status">{tidyUser(said)}</p>}
         {/* 开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? (said || remind.birth) && <RemindMe kind="birth" /> : said && <KeepNote cal={cal} />)}
-        {open === 'share' && <Share list={list} />}
+        {open === 'share' && <Share list={list} today={today} />}
         {list.length > 0 && (!said || hasNativeBridge()) && <CalendarButton {...cal} />}
       </section>
       <BabyDays today={today} />
