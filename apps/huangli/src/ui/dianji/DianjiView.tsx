@@ -431,6 +431,9 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
 /** 检索页地址：q 词，o 从第几处起，f 门类，b 书。 */
 /** 梦见认识的人：先说「想梦」那一段（N31-10）。 */
 const MISS = /^前(任|男友|女友|夫|妻)$|梦[见到](前|去世|过世|已故|故去|死去|爸|妈|父|母|爷|奶|外公|外婆|姥|同事|同学|朋友|闺蜜|老板|领导|暗恋|喜欢的人|旧情人|初恋|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻子)/;
+/** 老书里换了个叫法的，指过去（r26-B3：搜「年俗」没有，「祀灶」有七十九处）。 */
+const ALSO: [RegExp, string[]][] = [[/^(小年|年俗|祭灶|送灶|灶王爷?)$/, ['祀灶', '祭灶']], [/^(过年|春节|年初一)$/, ['元旦', '正月初一']], [/^(理发|剪头发|剪发)$/, ['剃头', '整容']], [/^(搬家|乔迁)$/, ['入宅', '移徙']], [/^(结婚|领证|婚礼)$/, ['嫁娶', '婚姻']], [/^(开业|开张)$/, ['开市', '开店']]];
+const alsoOf = (q: string) => (ALSO.find(([re]) => re.test(q.trim()))?.[1] ?? []).filter((w) => w !== q.trim());
 const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
   const s = new URLSearchParams({ q: p.q });
   if (p.f) s.set('f', p.f);
@@ -507,6 +510,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     return () => cancelAnimationFrame(frame);
   }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
+  const dreamBits = /梦/.test(q) ? (q.replace(/^.*梦[见到]?了?/, '').match(/[\u4e00-\u9fff]{1,2}/g) ?? []).slice(0, 4) : [];
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
   const mark = (s: string) => {
     const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
@@ -556,6 +560,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
+          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
@@ -582,6 +587,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
+            {alsoOf(q).length > 0 && <div className="dj-dream-links">{alsoOf(q).map((w) => <a key={w} href={searchHref({ q: w })}>也可搜「{w}」</a>)}</div>}
             {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
@@ -590,7 +596,9 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             )}
             {ready.total === 0 && (
               <div className="dj-hint">
-                {ready.suggest?.length ? (
+                {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
+                  <span>{tidy('梦书一条写一样东西，拆开搜：')}{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                ) : ready.suggest?.length ? (
                   <span>
                     {suggestLead(terms, ready.suggest)}
                     {/* 读屏、复制时几个建议之间有顿号，不连成一个词 */}

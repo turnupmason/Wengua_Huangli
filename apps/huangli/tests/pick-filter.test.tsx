@@ -266,7 +266,7 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   try {
-    await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent).toMatch(/上吉|次吉|平|凶/ /* D-0039：出行的凶日第一句是「照常走」，等级在第二行 */), { timeout: WAIT });
+    await waitFor(() => expect(node('.alm-side .leaf-sum')?.textContent).toMatch(/上吉|次吉|平|凶|不算好/ /* D-0039：出行的凶日第一句是「照常走」，等级在第二行 */), { timeout: WAIT });
     expect(hold).toHaveBeenCalledWith(expect.stringMatching(new RegExp('/' + panel + '$')));
     await new Promise((resolve) => setTimeout(resolve, 350));
     expect(scroll).not.toHaveBeenCalled();

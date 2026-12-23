@@ -189,7 +189,7 @@ function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactN
     const d = nextGzDay(x, undefined, mz);
     const md = `${d.slice(0, 4) === today().slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     const what = mz ? `${month}的下一个${x}日` : `下一个${x}日`;
-    return <a key={i} className="dj-gzday" href={`#/today?d=${d}`} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{il(x)}</a>;
+    return <a key={i} className="dj-gzday" href={`#/today?d=${d}&gz=${encodeURIComponent(what)}` /* 手机上看不到提示，到那页写一句（r26d-3） */} title={`${what}是${md}，点开看那天的黄历`} aria-label={`${x}（${what}：${md}）`}>{il(x)}</a>;
   });
 }
 

@@ -15,7 +15,7 @@ export { nextDays } from './homeLine';
 export function thenOf({ name, date, event }: { name: string; date: string; event?: EventId }): IcsDay | undefined {
   const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !comingDates('').some((y) => y.event === event && y.name === name && daysTo(y.date, date) === 1) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
-  return { title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: calUrl(event, date, name), note: '点下面的链接就能记，首页会倒数。', morning: true };
+  return { title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
 }
 /** 记一下的那天放进手机日历：提前几天响、写哪句和 App 的提醒同一处；链接照 calUrl 的写法带上叫法，点回来认得是哪件事。 */
 export function memoIcs(x: Pick<KeptDate, 'name' | 'date' | 'every'>): IcsDay {

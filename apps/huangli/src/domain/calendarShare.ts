@@ -42,7 +42,7 @@ export const FLAT = '没有大好，也没有大忌';
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */
 export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren']);
 /** 看病、手术的人哪里都不给「凶」字（r10-4），这一句整个不说，给空。 */
-export const elseSay = (tier: string, ev?: string, name = '') => (ev === 'qiuyi' || NIANG.test(name) || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : `还能挑日子的看这里：这天${tier}`);
+export const elseSay = (tier: string, ev?: string, name = '') => (ev === 'qiuyi' || NIANG.test(name) || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : ev === 'chuxing' && /凶/.test(tier) ? '还能挑日子的，另挑一天更好' /* 前一句刚叫他照常走，不再甩一个「大凶」（r08-32-5）；等级在「这天书上怎么说」里 */ : `还能挑日子的看这里：这天${tier}`);
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。

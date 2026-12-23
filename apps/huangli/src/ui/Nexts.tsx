@@ -12,7 +12,7 @@ import { addFamily, readFamily } from '../services/family';
 import { fixDay, putAsk, readAsk } from '../services/homeLine';
 import { lastTrip, nextTrips } from '../services/nextTrip';
 import { memoIcs } from '../services/nextAsk';
-import { keepDates, readKept } from '../services/picked';
+import { comingDates, keepDates, readKept } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
 import { readRemind, turnOn } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
@@ -34,14 +34,14 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   /** 照上回那个钟点走，那天行不行（N18-R） */
   const same = (h: string) => !!last.at && inHours(last.at, h);
   const fix = (d: string, h: string, back?: string) => {
-    if (!fixDay('chuxing', d)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!fixDay('chuxing', d, comingDates('').find((x) => x.event === 'chuxing' && x.date === date && x.name !== '返程')?.name /* 沿用上回的叫法（r25f-6） */)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
     if (last.at && same(h)) putDrive({ go: { ...readDrive().go, [d]: last.at } });
     if (back) fixDay('chuxing', back, '返程');
     setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(back)}回` : ''}。首页会倒数。`);
   };
   return (
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
-      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${x.h && !same(x.h) ? `，${x.h}` : ''}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
+      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${!x.h || r.data!.every((v) => same(v.h)) ? '' : same(x.h) ? `，照上回 ${clockOf(last.at!)}走` : `，${x.h}`}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
       {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定 ${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}

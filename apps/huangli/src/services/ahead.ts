@@ -5,7 +5,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
 import { cardBase, nearBetter, type CardOpts } from '../domain/pickCard';
-import { fetchTeaser, type Teaser } from './api';
+import { fetchOften, fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
@@ -54,6 +54,12 @@ export const withPals = (skip: string[] | undefined, e: EventId, from: string, j
   return hit.length ? [...new Set([...(skip ?? []), ...hit])].slice(0, 62) : skip;
 };
 /** 往后最早的好日子，后面有更好的一起给（nearSay 写成「最近 …，更好的 …」）；一年里都没有的、等不了几个月的事，给最近能办的「平」。要对方上班的事不推放假那天。from：从哪天起找（宝宝满月）。 */
+/** 好日子在半个月以后的面试、科目考试：让他挑的多半就这一两周，给这两周里头一个「平」的上班日（r22f-3：HR 问下周哪天，它答 3月18日）；没有给空。 */
+export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<string> {
+  const { couple, zhu } = pickDefaults(e, jia, today), { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
+  const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
+  return days.find((d) => d.tiers[0]?.tier === '平' && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
+}
 export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser, any = false): Promise<Near | null> {
   if (WHICH_DAY[e] && !any) return null;
   const { couple, zhu } = pickDefaults(e, jia, today);

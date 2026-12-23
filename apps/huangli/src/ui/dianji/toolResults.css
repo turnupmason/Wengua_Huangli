@@ -223,8 +223,9 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
   .app .dj-tool .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; padding-inline: 8px; }
   .app .dj-tool .dj-save .dj-share { grid-template-columns: 1fr 1fr; }
+  .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: 1fr 1fr; } /* 上面三等分那条更具体，两颗只占了左边三分之二（r22f-4） */
   .app .dj-tool .dj-save .dj-share > button { padding-inline: 4px; white-space: nowrap; font-size: var(--fs-sm); }
-  .app .dj-tool .dj-save .dj-share > button:nth-child(3) { grid-column: 1 / -1; } /* 三颗挤一行会断字（r22-H） */
+  .app .dj-tool .dj-save .dj-share > button:nth-child(3) { grid-column: 1 / -1; justify-self: center; border: 0; background: none; color: var(--mo-2); } /* 三颗挤一行会断字（r22-H）；「不用」不当最大的一颗（r22f-4） */
   .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
 }

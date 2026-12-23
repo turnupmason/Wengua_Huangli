@@ -51,7 +51,7 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
     if (native !== null) return native;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const n = list.length === 1 ? [list[0].ahead || []].flat() : [];
-    const at = list.length > 1 && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : list.length === 1 && list[0].morning ? '当天上午 10 点' /* r06-32-5 */ : list.length === 1 && list[0].late ? (list[0].at ? '当天提前 2 小时' : '当天早上 8 点') : `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点${list.length === 1 && list[0].dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}${list.length === 1 && list[0].then ? '、第二天上午 10 点' : ''}`;
+    const at = list.length > 1 && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : list.length > 1 && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : list.length === 1 && list[0].morning ? '当天上午 10 点' /* r06-32-5 */ : list.length === 1 && list[0].late ? (list[0].at ? '当天提前 2 小时' : '当天早上 8 点') : `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点${list.length === 1 && list[0].dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}${list.length === 1 && list[0].then ? '、第二天上午 10 点' : ''}`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });

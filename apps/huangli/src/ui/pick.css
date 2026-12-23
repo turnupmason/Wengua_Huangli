@@ -617,6 +617,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html[data-fs='3'] .app .pick-layout-m { display: none; }
   html[data-fs='3'] .app .alm-calhead { row-gap: 8px; }
   html[data-fs='2'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 14px; }
+  html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 13px; letter-spacing: 0; padding-inline: 0; } /* 超大字三个字顶出格（r29-新8） */
   /* r03-6、r29-8：「休」「班」跟着放大；章去掉框，不顶到格子边 */
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { font-size: 15px; }
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell:not(.lv-top) > .seal { border: 0; background: none; font: 600 16px/20px var(--sn); transform: translateX(-50%); }

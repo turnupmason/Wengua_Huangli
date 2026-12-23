@@ -106,7 +106,7 @@ export default function ChuxingTool() {
   })();
   // 赶着走的，前面最近的一天也给（r22-A）
   const back0 = ran ? addDay(ran.date, -8) : '', back = useOften(more && back0 >= now.date ? back0 : '', more && back0 >= now.date ? ['chuxing'] : []);
-  const before = (() => { for (let k = 7; more && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && !t.none && /吉/.test(t.tier) && !yearEnd('', addDay(back0, k))) return md(addDay(back0, k)); } return ''; })();
+  const before = (() => { for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])] /* 凶日前一天是「平」的也给（32d-6） */) for (let k = 7; more && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && !t.none && re.test(t.tier) && !yearEnd('', addDay(back0, k))) return `${md(addDay(back0, k))}（${t.tier}）`; } return ''; })();
   // 除夕本身能走的，单说一句：赶着回家的走那天，和选日子同一句（r22b-1）
   const eve = (() => { for (let k = 0; more && k < 16; k++) { const d = addDay(ran.date, k + 1), t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && !t.none && /吉/.test(t.tier) && yearEnd('', d) && !yearEnd('', addDay(d, -1))) return md(d); } return ''; })();
   // 几点出门：和定好日子那张卡、前一晚的提醒同一句（homePlan bestHour），避开几点和今日页时辰盘「长途避」同一份（goodHours v），这里不另挑（r07-N1、r08-N1）

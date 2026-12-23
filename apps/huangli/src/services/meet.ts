@@ -3,14 +3,19 @@
  * 存了 TA 的说约 TA，和「今天和 TA」同一天（N17-6）；没存的照自己那格「和人」。
  */
 import { duoDays } from '../domain/duo';
+import { occurrences } from '../domain/familyDays';
 import { openDays, type ForMe } from '../domain/forMe';
 import { awayDays } from '../domain/homeSay';
+import { readFamily } from './family';
 import { comingDates } from './picked';
 import { forMeDays } from './forMe';
 import { closeTa } from './ta';
 
 /** 出门在外的那几天（连去、回两天）不劝约人（r25d-1）。 */
 export const outOn = (d: string): boolean => { const own = comingDates(''); return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
+/** 这天是在一起满 100 天、在一起或结婚的周年，给叫法；不是给空。写着谁的（「爸妈结婚周年」）不算两人的。 */
+export const bigDay = (d: string): string => comingDates('').find((x) => x.date === d && /在一起|周年|纪念/.test(x.name))?.name
+  ?? readFamily().filter((x) => (x.kind === 'other' ? /^(我们)?(在一起|恋爱)/.test(x.name) : (x.kind === 'wed' || x.kind === 'cert') && !x.name)).flatMap((x) => occurrences(x, d)).find((o) => o.date === d && o.n)?.title ?? '';
 /** me：本人从今天起 8 天的四格。days 里有今天的，今天就合适；best 两人都顺的那几天，没存 TA 的没有。 */
 export async function meetOf(all: ForMe[]): Promise<{ name: string; days: string[]; best: string[] }> {
   const ta = closeTa(), me = all.filter((x) => !outOn(x.date));

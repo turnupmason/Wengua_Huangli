@@ -330,7 +330,7 @@ export interface Commission {
   finals: FinalVersion[];
 }
 
-const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
+export const animal = (zhi: string) => ZODIAC.find((z) => z.zhi === zhi)?.animal ?? '';
 export const shanText = (s: Shan) => `坐${s.shan}山${s.jian ? `（${s.jian}）` : ''}`;
 // 只知一方的写明只按这一方算（第五轮 G-14）
 /** 单子上的新人生肖。第七轮 R3（k21）：新郎在前，和选日子、委托资料栏位同一顺序。第九轮 K1：按身份叫新郎、新娘，和单子正文同一叫法（原「男方属…女方属…」）。 */

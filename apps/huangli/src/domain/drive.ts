@@ -15,7 +15,7 @@ export function tripSay(tier: string | undefined, d: string, badAgo = 99, car = 
   return badAgo < 7 ? say(['今天不算好走，照常走，路上慢一点', '今天不算好走，照常出车，不赶时间', '今天不算好走，照常走，困了就进服务区']) : '老黄历说今天不宜出远门，定了的照常走，路上慢一点';
 }
 /** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶，'back' 昨天刚出的远门，人多半在回来的路上。 */
-export interface Trip { s: string; road?: 'bad' | 'no' | 'back'; /** 不宜那天，往后头一个能走的日子（D-0045，N18） */ next?: string }
+export interface Trip { s: string; road?: 'bad' | 'no' | 'back'; /** 不宜那天，往后头一个能走的日子（D-0045，N18） */ next?: string; /** 好日子还远，这两天里有个「平」也能走（N18-Z） */ soon?: string }
 /** 避开几点那半句，提醒、四格都用它（N18-A）：凶的那天不能只给钟点，像是别的钟点都能跑。v「19–21 点」；told：前面已经说过这天不宜。 */
 export function roadSay(v: string, road?: Trip['road'], told = false): string {
   if (road === 'back') return v && `回来的路上避开 ${v}`;
@@ -24,9 +24,9 @@ export function roadSay(v: string, road?: Trip['road'], told = false): string {
   return v && `跑长途避开 ${v}`;
 }
 /** 一串日子各说哪一句：前面说过不宜的，七天里不再说。bad：上一回说不宜是哪天。 */
-export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true, /** 自己开了「每天说一声」的，不宜的天天照说 */ each = false): Record<string, string> {
+export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true, /** 自己开了「每天说一声」的：不宜的隔三天再打头说一回，中间几天只在末尾带一句（r35f-3：连着六晚同一个开头） */ each = false): Record<string, string> {
   return Object.fromEntries([...days].sort().map((d) => {
-    const t = tier(d), s = each && t === '平' ? ['今天出远门照常走', '今天出远门不好不坏，照常走'][dayNo(d) % 2] /* 自己开了的，能走的平日子也说（N18-S） */ : tripSay(t, d, bad && !each ? dayNo(d) - dayNo(bad) : 99, car);
+    const t = tier(d), s = each && t === '平' ? ['今天出远门照常走', '今天出远门不好不坏，照常走'][dayNo(d) % 2] /* 自己开了的，能走的平日子也说（N18-S） */ : ((ago) => tripSay(t, d, each ? (ago < 4 ? 0 : 99) : ago, car))(bad ? dayNo(d) - dayNo(bad) : 99);
     if (s.includes('不宜出远门')) bad = d;
     return [d, s];
   }));

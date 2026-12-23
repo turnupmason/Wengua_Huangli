@@ -92,7 +92,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
     <section className="next-thing own-days" aria-label={`${name}挑哪天`}>
       <h3>{name}</h3>
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
-      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。下面是这两周里不冲你的上班日：' : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? '冲你的那天去掉了。' : ''}`)}</p>
+      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。冲你的、黄历说大事避开的都去掉了，这两周还有这几天：' /* r24-E */ : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? '冲你的那天去掉了。' : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
         <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more, chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
         <button type="button" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}>看这天</button>

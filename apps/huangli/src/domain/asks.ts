@@ -46,7 +46,7 @@ const saidDay = (a: Ask): string | undefined => {
   const w = '一二三四五六日'.indexOf(m[2] === '天' ? '日' : m[2]), now = (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
   return plus(d, m[1] ? 7 - now + w : (w - now + 7) % 7);
 };
-const EXAM = /考(?!虑)|面试|面上|面得上|成绩|出分|分数|过不过|能过|及格|挂科|录取|录用|上岸/;
+const EXAM = /考(?!虑)|面试|晋升|升职|转正|答辩|谈话|面上|面得上|成绩|出分|分数|过不过|能过|及格|挂科|录取|录用|上岸/;
 /** 哪天起可以问准不准。exams：定好的考试、面试日子；问的是这类事的，过了那天才问（30 天验收第二次 L01-F）。 */
 export const askFrom = (a: Ask, exams: string[] = [], results: string[] = []) => {
   const on = EXAM.test(a.q) ? exams.filter((d) => d >= (a.at ?? a.date)).sort()[0] : undefined;

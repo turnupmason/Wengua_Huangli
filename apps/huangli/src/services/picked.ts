@@ -86,6 +86,7 @@ export const caresHair = (): boolean => { const { e, n } = readLast(); return !e
 /** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
 export function following(today: string): EventId | undefined {
   const { e, d, n } = readLast(), seen = n?.[e] ?? [];
+  if (d && (e === 'titai' || e === 'manyue' || e === 'bairi') && daysTo(today, d) <= 14) return lastEvent(); // 宝宝的事过了那几天就没了，没定的多留些天（r23f-4）
   return (!d || daysTo(today, d) <= 3) && (seen.length < 3 || seen.includes(today)) ? lastEvent() : undefined;
 }
 export function markFollow(e: EventId, today: string): void {
@@ -142,7 +143,8 @@ export function comingDates(today: string): Coming[] {
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));
-  const same = (x: Coming) => all.filter((y) => y.name === x.name && y.date === x.date);
+  const one = (n: string) => (/^(过大礼|下聘|聘礼|彩礼|纳采)/.test(n) ? '过大礼' : n); // 日课单叫「纳采」，是同一件（r11f-1）
+  const same = (x: Coming) => all.filter((y) => one(y.name) === one(x.name) && y.date === x.date);
   // 同一天同一件事两处都定了：只列一次，删的时候两处一起删
   return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, drop: () => same(x).forEach((y) => y.drop()) }));
 }
@@ -220,7 +222,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? meBirth(jia) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? meBirth(jia) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
     out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));

@@ -26,7 +26,7 @@ export function monthRows(today: string, x: Month): [string, string][] {
     ['办过的', some(x.done.filter((d) => here(d.date)).map((d) => `${at(d)}${d.how ? `（${d.how}）` : ''}`), 5)],
     ['过了的', some((x.gone ?? []).filter((d) => here(d.date) && d.date < today).map(at), 5)],
     ['还有这些', some(x.coming.filter((d) => here(d.date) && d.date >= today).map(at), 6)],
-    ['初一十五', x.moons.filter((m) => m.date >= today).slice(0, 2).map((m) => `${mdOf(m.date)}${m.name}`).join('、')],
+    ['初一十五', ((ms) => `${ms[0] && !here(ms[0].date) ? '下个月 ' : ''}${ms.map((m) => `${mdOf(m.date)}${m.name}`).join('、')}`)(x.moons.filter((m) => m.date >= today).slice(0, 2))],
     ['吉利的日子', some(x.good.filter((d) => here(d) && d >= today).map(mdOf), 5)],
     [`冲${x.chong?.who}的`, some((x.chong?.days ?? []).filter((d) => here(d) && d >= today).map(mdOf), 5)],
     ['问过的', asks.length ? `${asks.length} 件${marked.length ? `，标过的 ${marked.length} 次里准了 ${marked.filter((a) => a.hit).length} 次` : ''}` : ''],

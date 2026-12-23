@@ -1,5 +1,5 @@
 /** 「存一份资料」的常驻一行，和 iPhone Safari 上只主动说一次的那句（D-0040 第三节）。规则出处：webkit.org/tracking-prevention「7-Day Cap on All Script-Writeable Storage」。 */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
@@ -27,14 +27,17 @@ const times = () => read()[0] ?? 0;
 /** 后来又存了新东西：最舍不得的多半是后来存的，再说一次（p05-新2）。 */
 const grown = () => markCount() > (read()[1] ?? markCount());
 let counted = false; // 一次打开只算一回
-export function KeepNote({ cal }: { cal?: { auto?: boolean; label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]> } }) {
+export function KeepNote({ cal }: { cal?: { auto?: boolean; label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]>; done?: () => void } }) {
   const [on, setOn] = useState(() => { const { day } = nowClock(); return safariWeb() /* 电脑上的 Safari 也会清（p34-L4） */ && told() !== 'ok' && !openDates(day).some((x) => x.date === day); });
   const [brief] = useState(() => times() >= 2), [more] = useState(grown);
   useEffect(() => { if (!on || counted) return; counted = true; try { localStorage.setItem(TIMES, `${times() + 1}/${markCount()}`); } catch { /* 下次照旧说全 */ } }, [on, brief]);
-  if (on && brief) return !cal && !more && times() > 5 ? null /* 天天一字不差（r06-N7、r08-N8）；「我的」里一直有 */ : <>{cal && <CalendarButton label="放进手机日历" {...cal} />}<KeepLine /></>;
-  if (!on) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
+  // 同一屏上面已经说过的，这里不再说一遍（r22f-6、r04f-9）
+  const box = useRef<HTMLDivElement>(null), [dup, setDup] = useState(false);
+  useLayoutEffect(() => { setDup([...document.querySelectorAll('.keep-note, .keep-line')].findIndex((x) => !!box.current?.contains(x)) > 0); }, [on, brief]);
+  if (on && brief && !dup) return !cal && !more && times() > 5 ? null /* 天天一字不差（r06-N7、r08-N8）；「我的」里一直有 */ : <div ref={box} style={{ display: 'contents' }}>{cal && <CalendarButton label="放进手机日历" {...cal} />}<KeepLine /></div>;
+  if (!on || dup) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
   return (
-    <div className="keep-note no-print" role="note">
+    <div ref={box} className="keep-note no-print" role="note">
       <p>{tidy(ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。')}{tidy(!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。')}</p>
       <div>{cal && <CalendarButton label="放进手机日历" {...cal} />}<a href="#/cunfen">{ios() ? '怎么加到主屏幕' : '存一份'}<span aria-hidden="true"> ›</span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>

@@ -114,7 +114,7 @@ export function weekendOf(date: string): [string, string] | undefined {
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
 export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false): string[] {
-  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : ['老习俗：煮碗长寿面，不在身边的打个电话', ...(!x.near && x.date && callHome(x.date) ? [callHome(x.date)] : [])];
+  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : [`老习俗：煮碗长寿面${x.near ? '' : '，不在身边的打个电话'}`, ...(!x.near && x.date && callHome(x.date) ? [callHome(x.date)] : [])];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];

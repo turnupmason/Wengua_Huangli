@@ -10,7 +10,7 @@ import { homeNow, mineDay } from '../services/digest';
 import { forMeDays } from '../services/forMe';
 import { meBirth, useJia, type Jia } from '../services/jia';
 import { useDrive } from '../services/drive';
-import { farOn, keepTalk, talkOn, tripsOf } from '../services/talk';
+import { farOn, keepTalk, sharedTip, talkOn, tripsOf } from '../services/talk';
 import { useRemote } from './common';
 
 /** birth 这位从 from 起 n 天的四格；「今天对你」（ForMe.tsx）用同一份，只取一次。 */
@@ -29,7 +29,10 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   const { days, failed } = useDays(birth, near ? today : d, near ? 8 : 1, jia);
   const car = useDrive(), tk = near && farOn(today)(d) ? `trip:${today}:${car.wd ?? ''}` : null, trip = useRemote(tk, () => tripsOf(today));
   const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error);
-  const t = talkOn(mineDay(leaf, tiers, home ?? homeNow(today)), f, days, wait, trip.data ?? undefined), key = JSON.stringify(t);
-  useEffect(() => { if (t) { keepTalk(t); onSay(t); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const x0 = mineDay(leaf, tiers, home ?? homeNow(today)), st = sharedTip(d), x = st && !birth && !x0.own && !x0.p.k ? { ...x0, p: { ...x0.p, t: st.t, s: st.s } } : x0 /* 朋友发来的那天，先看到他说的那一句（38d-3） */, t = talkOn(x, f, days, wait, trip.data ?? undefined);
+  // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
+  const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;
+  const hr = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d))).data, key = JSON.stringify([t, hr]);
+  useEffect(() => { if (t) { keepTalk(t); onSay(hk && hr ? { ...t, say: t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) } : t); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

@@ -25,7 +25,9 @@ describe('剩下的小毛病', () => {
     const ls = { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '2003-06-18', single: true }] }) };
     vi.setSystemTime(new Date('2027-01-12T08:10:00+08:00'));
     const a = (await see('#/today', { ls, tag: 'a' })).face.join('\n');
-    expect(a.split('明天只看不买').length - 1).toBe(1);
+    const slow = /明天[^\n]*花钱缓一缓：([^›\n]+?) *›/.exec(a)?.[1] ?? '';
+    expect(slow, a).toBeTruthy();
+    expect(a.split(slow).length - 1, slow).toBe(1); // 四格的话换过一批，照屏上那句数
     expect(a).toMatch(/明天对你花钱、出门缓一缓/);
     vi.setSystemTime(new Date('2026-12-26T20:10:00+08:00'));
     expect((await see('#/today', { tag: 'b' })).face.join('\n').split('平常出门照常').length - 1).toBe(1);

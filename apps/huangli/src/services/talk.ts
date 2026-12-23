@@ -7,7 +7,7 @@ import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
 import type { Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
-import { AGAIN_DAYS, cellsOf, daysTo, pubSay, talkOf, talksOf, type Talk } from '../domain/talk';
+import { AGAIN_DAYS, DAY_TIP, cellsOf, daysTo, pubSay, talkOf, talksOf, type Talk } from '../domain/talk';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
@@ -50,7 +50,7 @@ export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> =>
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), set = comingDates(today).some((v) => v.event === 'chuxing'), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next }); // 已经定了哪天走的，不劝他改天
+  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
@@ -84,6 +84,10 @@ export function keepTalk(t: Talk) {
   const all = readTalks();
   if (t.d === nowClock().day && !all.some((v) => v.d === t.d && v.say && v.key === t.key)) saveTalks([...all.filter((v) => v.d !== t.d), t], t.d);
 }
+/** 发出去的链接带上那件小事是第几样，朋友点开先看到同一句（38d-3）；不是这一池里的，两边本来就一样，不带。 */
+export const tipNo = (d: string): string => { const t = readTalks().find((x) => x.d === d)?.tip?.t, i = DAY_TIP.findIndex((x) => x.t === t); return i < 0 ? '' : String(i); };
+/** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。 */
+export const sharedTip = (d: string) => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? DAY_TIP[Number(m[1])] : undefined; };
 /** 分享图、分享文字开头那句：和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。 */
 export function shareSay(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): string {
   const x = mineDay(leaf, tiers, { days: [] }), tip = readTalks().find((t) => t.d === x.d)?.tip;

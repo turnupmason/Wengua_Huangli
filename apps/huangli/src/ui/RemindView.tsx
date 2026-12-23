@@ -202,6 +202,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制，请长按上面的地址自己复制。'); box.current?.select(); };
+  const subbed = () => { if (ks.includes('day')) setAsked('daily', 'x'); }; // 订了每天一句的，首页不再天天问（r04f-10）
   const only = ask === 'day';
   const feeds = <>
         <div className="remind-feeds" role="group" aria-label="要订哪几样">
@@ -223,8 +224,8 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
         {ks.length || gods.length ? (
           <>
             <div className="remind-acts">
-              <a className="is-main" href={webcal}>{tidy('苹果手机、电脑：订阅')}</a>
-              <a href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer">{tidy('用 Google 日历：订阅')}</a>
+              <a className="is-main" href={webcal} onClick={subbed}>{tidy('苹果手机、电脑：订阅')}</a>
+              <a href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer" onClick={subbed}>{tidy('用 Google 日历：订阅')}</a>
             </div>
             <details className="remind-other">
               <summary>别的日历：复制地址</summary>

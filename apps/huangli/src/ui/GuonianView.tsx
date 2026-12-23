@@ -12,6 +12,7 @@ import { BEFORE, beforeDays, guonianHours, justCut } from '../services/guonian';
 import { hourTaken, homeAll } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
+import { putAsk, readAsk } from '../services/homeLine';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords, shareCard } from './dianji/toolShare';
@@ -31,7 +32,7 @@ export function GuonianView() {
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}`, () => guonianHours(rows.map((s) => s.date), today));
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
   const taken = hourTaken(today), hours = Object.fromEntries(Object.entries(got.data ?? {}).filter(([d]) => !taken.has(d)));
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(''), [had, setHad] = useState(() => readAsk()['历年'] === g.spring.slice(0, 4)); // 放过的不再放第二份（37f-3）
   const send = async () => {
     const text = follow(guonianText(rows, hours));
     if (navigator.share) try { return await navigator.share({ text, url: LINK() }); } catch (e) { if (e instanceof Error && e.name === 'AbortError') return; }
@@ -56,7 +57,7 @@ export function GuonianView() {
         {rows.some((s) => s.key.startsWith('xiaonian')) && <ZaoPick />}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
-        <CalendarButton label="一次放进手机日历" name="过年安排" days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date]), url: LINK() }))} />
+        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date]), url: LINK() }))} />}
         {msg && <p role="status">{tidy(msg)}</p>}
       </section>
     </div>

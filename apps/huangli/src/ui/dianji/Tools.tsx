@@ -399,7 +399,7 @@ function DreamTool() {
         {ready && (
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
-            <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ['老书怎么说', old.say]]} />
+            <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
             {quiet && <CrisisHelp />}
             {/* 又做了同一类的梦，翻得出上回（r08） */}
             {found && !quiet && ((xs) => xs.length > 0 && <p className="dj-basis">{tidy(`${[...new Set(xs.map((x) => `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`))].slice(0, 2).join('、')}也做过差不多的梦：${xs[0].q}`)}</p>)(mine.filter((x) => x.date < dreamDate && x.head === headAll && x.q !== ran /* 再看的就是它自己（r21-30-10） */))}
@@ -1506,17 +1506,19 @@ export function SetPick() {
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
 export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
   const [used, setUsed] = useState(!!spent);
+  const [tail, setTail] = useState<HTMLElement | null>(null);
   const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
   const [store] = useJiaStore();
   if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
   const below = used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
-  const ctx: Trial = { spent: used, saved, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  const ctx: Trial = { spent: used, saved, tail: below ? tail : null, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
   return (
     <TrialCtx.Provider value={ctx}>
       {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
       <ToolOf id={id} />
+      <div ref={setTail} />
     </TrialCtx.Provider>
   );
 }

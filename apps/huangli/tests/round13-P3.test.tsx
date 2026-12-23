@@ -57,7 +57,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
           const w = (await weekOfDays(day, jia)).things.find((x) => x.event === 'titou')!;
           const wd = w.days.find((x) => /最近的/.test(x.note))?.date;
           if (home && wd && wd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，这一周 ${wd}`);
-          if (day < '2027-02-04') { const b = (await beforeDays(day, '2027-02-05', jia)).titou!; const bd = b.find((x) => /最近的/.test(x.note))?.date; if (home && bd && bd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，过年安排 ${bd}`); if (b.some((x) => x.date > '2027-02-04')) bad.push(`${day} 过年安排列了除夕`); }
+          if (day < '2027-02-04') { const b = (await beforeDays(day, '2027-02-05', jia)).titou!; const bd = b.find((x) => /最近的/.test(x.note))?.date; if (home && bd && bd !== home.d) bad.push(`${birth} ${day} 首页 ${home.d}，过年安排 ${bd}`); if (b.some((x) => x.date > '2027-02-05' || (x.date === '2027-02-05' && !/店多半早关/.test(x.note)))) bad.push(`${day} 过年安排列了年后的，或者除夕没写店关得早`); }
         }
       }
     }
@@ -68,7 +68,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
       localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
       const cut = plus('2026-12-23', i); addPicked('titou', cut);
       const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
-      const good = (await goodDays(plus(cut, 21), 24, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!;
+      const good = (await goodDays(plus(cut, 21), 24, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!.filter((x, _i, xs) => x.date !== '2027-02-05' || xs.length === 1); // 除夕店关得早，有别的就不推它
       expect(said, `${birth} ${cut}`).toBe((good.find((x) => x.date <= plus(good[0].date, 7) && new Date(x.date).getUTCDay() % 6 === 0 && !['2027-02-14', '2027-02-20'].includes(x.date) /* 调休上班 */) ?? good[0])?.date); // 七天内有周末先给周末（r02-O）
     }
   }, 60_000);

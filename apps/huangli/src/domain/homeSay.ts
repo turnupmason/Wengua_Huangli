@@ -16,6 +16,8 @@ export interface Home {
   preg?: (d: string) => boolean;
   /** 这天还在坐月子（孩子出生 42 天内，L05-G）。 */
   yue?: (d: string) => boolean;
+  /** 宝宝满月、百日、周岁正好是这天：叫什么 */
+  kid?: (d: string) => { who: string; what: string } | undefined;
   /** 在外面：去的那天和返程那天当中 */
   away?: (d: string) => boolean;
   /** 定了开业的那天。 */
@@ -73,6 +75,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，好好说，慢慢来` };
     return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : VAX.test(now.name) ? '带上接种本，发烧就改天' : now.event === 'qiuyi' ? '照医生说的来，放宽心' : now.event === 'kaoshi' ? '证件带好，沉住气' : now.name === '辞职' ? '交接写清楚，好好说' : LOVE.test(now.name) ? '穿得自在点，早点出门' : /满 ?\d+ ?天|周年|纪念/.test(now.name) ? '跟对方说一声，拍张合影' /* r04-32-1 */ : now.event === 'anchuang' ? '床底先扫干净，慢慢来' : '要带的再看一眼，慢慢来' /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
   }
+  const k = h.kid?.(d);
+  if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
   const e = next(d), eve = h.days.filter((x) => x.date === e && !(x.event && LITTLE.has(x.event)) && memoOf(x)?.at.includes(1) !== false).sort((a, b) => rank(a) - rank(b))[0];
   if (!eve) return null;
   const on = day === '今天' ? '明天' : md(e);
@@ -154,7 +158,7 @@ const AWAY: [string, string][] = [
 /** 这天那件小事，按家里情况换。b：建除那个字。 */
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
-  if (h?.away?.(d) && !h.sad?.(d)) return pick(AWAY, d);
+  if ((h?.away?.(d) || h?.days.some((x) => x.event === 'chuxing' && x.date === d) /* 去和回的那天也是（r25f-5） */) && !h?.sad?.(d)) return pick(AWAY, d);
   // 家里人过生日的那天先说生日，不说店里的事（r18c-3）
   if (h && bornOn(h, d)) return { d, t: '适合陪着吃顿饭', s: '回去一起吃顿饭，回不去的打个电话' };
   if (h && shopDay(h, d)) {

@@ -631,6 +631,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 @media (max-width: 430px) {
   .app .app-fs-menu { position: fixed; inset: calc(100% + 4px) 12px auto auto; max-width: calc(100vw - 24px); }
 }
+/* 底栏压住「完成」（r02f-2、r22f-2、r36f-3、r04f-8）：有底栏的屏上，面板到底栏上沿为止 */
+@media screen and (max-width: 680px) {
+  .app .app-fs-menu { max-height: calc(100dvh - 76px - 66px - var(--app-safe-top) - env(safe-area-inset-bottom, 0px)); }
+}
 .app .today-page .leaf-hours > button, .app .today-hero .today-quick button,
 .app .today-page .leaf-chong-top button:not(.leaf-chong-edit, .leaf-chong-more) { min-height: 44px; margin-block: 0; }
 /* 「还有太岁的提醒 ›」「改我家 ›」夹在句子里：44 高又不往回收，会把所在那一行撑高、句中空出一大行；按上面 32 高、上下回收那套 */

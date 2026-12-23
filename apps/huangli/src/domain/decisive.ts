@@ -128,10 +128,12 @@ export function endedHours(date: string, hours: { zhi: string }[]): Set<string> 
 /** 到了 h 点，哪几个时辰已经过完；子时头尾都算，不算过。 */
 export const endedBy = (h: number) => new Set([...'丑寅卯辰巳午未申酉戌亥'].filter((_, i) => 2 * i + 3 <= h));
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
-export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : only))(nowClock());
+/** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
+export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : only))(nowClock());
 export const GONE = '今天的好钟点过了';
 /** 今天的好钟点是不是都过了（D-0042 第八节 2）：过了就不再推今天。till 是服务器给的最后一个好时辰到几点；没给的到这件事时段末尾。开席、看病、考试不挑钟点。 */
-export function goneToday(ev: string, d: { till?: number }, h: number): boolean {
+export function goneToday(ev: string, d: { till?: number; tier?: string; zonghe?: { tier: string } }, h: number): boolean {
+  if (ev === 'chuxing' && (d.tier ?? d.zonghe?.tier) === '平') return h >= 20; // 平的照方便的钟点走，过了 8 点也还能走（N18-Y）
   const win = usableWindow(ev);
   return !NO_HOUR.has(ev as EventId) && h >= (d.till ?? 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(win[win.length - 1]) + 1);
 }
@@ -147,12 +149,13 @@ export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯'.includes(h.zhi)) : ev === 'chuaner' || ev === 'shoucai' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
+  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) /* 只剩清早、晚上的，两段都说（r25f-2） */ : ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
-  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
+  if (best && ev !== 'chuxing' && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
   const eve = ev === 'chuxing' && best && '寅卯'.includes(best.zhi) ? ((u) => [...bs, ...u.calm, ...u.out].find((h) => '酉戌'.includes(h.zhi) && /吉/.test(h.verdict)))(usableWhenNone(left, ban, win)) : undefined;
-  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
+  const am = ev === 'kaiye' && best && !'辰巳'.includes(best.zhi) ? left.find((h) => '辰巳'.includes(h.zhi) && /吉/.test(h.verdict) && !ban.has(h.zhi)) : undefined; // 开门的店，上午能用的一起说（r20-30-7）
+  if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}${am ? `；上午开门的，${hourLabel(am)}也行` : ''}${ev === 'chuxing' && '寅卯'.includes(best.zhi) ? `；天没亮、赶不上的，${eve ? `晚上 ${eve.range.replace(/ ?点$/, '')} 点也行` : '照车票走就行'}` : ''}` /* 西边、冬天天亮得晚（N18-C、r08-31-4） */ };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
   const u = usableWhenNone(left, ban, win);

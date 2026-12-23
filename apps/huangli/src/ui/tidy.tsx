@@ -67,7 +67,7 @@ function numNw(t: string, at: number): ReactNode[] {
   return out;
 }
 /** 句尾带「›」的按钮：箭头和最后三个字不拆开，不单独掉到下一行（N14-新6）。 */
-export const withGo = (s: string): ReactNode => <>{tidy(s.slice(0, -3))}<span className="alm-nw">{squeeze(s.slice(-3))}<span className="go" aria-hidden="true"> ›</span></span></>;
+export const withGo = (s: string): ReactNode => <>{tidy(s.slice(0, -3).replace(/ $/, '\u00a0')) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}<span className="alm-nw">{squeeze(s.slice(-3))}<span className="go" aria-hidden="true"> ›</span></span></>;
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
 export const squeeze = (s: string): ReactNode => sqPiece(s, 0, sqMarks(s));
 

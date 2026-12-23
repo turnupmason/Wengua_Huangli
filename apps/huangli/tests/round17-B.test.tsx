@@ -132,7 +132,7 @@ describe('A、B 出发的钟点只有一处（r07-N1、r08-N1、r08-N2）', () =
       for (const x of g.far) expect(from(day, /哪个时辰好$/, 70), `${d}${x}`).toMatch(new RegExp(`长途避[ /]*${x}时`));
     }
     const p = await tui('2027-01-02', R07);
-    expect(p.txt).toMatch(/能改就改到1月15日/); // 1月5日白天没有能用的时辰，不推荐
+    expect(p.txt).toMatch(/能改就改到12月29日（平）或1月15日（次吉）/); // 前几天是「平」的也给（32d-6）；1月5日白天没有能用的时辰，不推荐
   }, 120_000);
 });
 

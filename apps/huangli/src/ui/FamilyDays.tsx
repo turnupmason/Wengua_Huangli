@@ -179,10 +179,10 @@ export function FamilyDays() {
   const [picked, setPicked] = useState(false);
   const [gone, setGone] = useState<HomeEntry | null>(null);
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
-  // App 直接写进系统日历，放过的不再放第二份（37c-4）；网页给的是文件，手机自己认得同一条
-  const [had, setHad] = useState(() => (hasNativeBridge() ? readAsk()['历家'] ?? '' : '').split('|'));
+  // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
+  const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));
   const keyOf = (x: HomeEntry) => `${x.name}${x.m}-${x.d}`, all = familyAll(today, jia), fresh = all.filter((x) => !had.includes(keyOf(x)));
-  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh, today), ...(hasNativeBridge() ? { done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } } : {}) };
+  const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
     setSaid(`好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。`);

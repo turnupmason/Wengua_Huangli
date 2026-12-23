@@ -97,6 +97,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   // 同一等里有不逢杨公忌的，先给那天（r05-32-1）
   const dodge = rows[0] && good(rows[0].day) && o.avoid?.(rows[0].day.date) ? rows.findIndex((r) => r.day.tier === rows[0].day.tier && !o.avoid!(r.day.date)) : -1;
   if (dodge > 0) rows.unshift(...rows.splice(dodge, 1));
+  // 已经有不逢杨公忌的好日子，后面逢忌的不再摆（r05e-4：一边叫人避开一边又推）；它自己更好的照摆
+  if (rows[0] && good(rows[0].day) && o.avoid && !o.avoid(rows[0].day.date)) rows.splice(1, rows.length, ...rows.slice(1).filter((r) => !o.avoid!(r.day.date) || (r.day.tier === '上吉' && rows[0].day.tier !== '上吉')));
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;

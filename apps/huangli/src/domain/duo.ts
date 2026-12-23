@@ -42,40 +42,48 @@ export function duoAhead(xs: { d: string; best: boolean }[], day: (d: string) =>
   if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 5 ? '多半' : all.join('、')}都行`; }
   return `往后几天约，${ok.length > 3 ? '多半都行' : `${ok.join('、')}${ok.length > 1 ? '都' : '也'}行`}，${best.length > 4 ? '多半天天都合适' : `${best.join('、')}更好`}`;
 }
+/** 前一晚那条的下半句：标题已经说了合适，这里说做什么，不再说一遍合适（r01f-4）。 */
+const EVE_SAY = ['想约的，今晚说一声', '吃顿饭、喝点东西都行', '一起走走，说说话', '发个消息，约个时间', '好久没去的那家店，去坐坐'];
 const isWeekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0;
 /** 「9–11、13–15 点」里见面用得上的头两段：上午 9 点到晚上 9 点。 */
 export const meetHour = (h: string) => [...h.matchAll(/(\d+)–(\d+)/g)].filter((m) => Number(m[1]) >= 9 && Number(m[2]) <= 21).slice(0, 2).map((m) => m[0]).join('、');
-/** 每周四晚上说周末哪天见（D-0045，r04）：两天都不算合适也照说。d 是那个周四；date 周末里要去的那天，都不合适的给周六。hours：那天的好时辰。 */
-export function duoWeekends(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => ''): { d: string; date: string; title: string; body: string }[] {
+/** 每周四晚上说周末哪天见（D-0045，r04）：两天都不算合适也照说。d 是那个周四；date 周末里要去的那天，都不合适的给周六。hours：那天的好时辰。big：那天是在一起满 100 天、周年的叫法（r04f-2：三天前先说「不算特别顺」）。 */
+export function duoWeekends(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => '', big: (d: string) => string = () => ''): { d: string; date: string; title: string; body: string }[] {
   const at = new Map(me.map((m, i) => [m.date, i])), shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   return me.filter((m) => new Date(`${m.date}T00:00:00Z`).getUTCDay() === 4).flatMap(({ date: d }) => {
     const two = [shift(d, 2), shift(d, 3)], is = two.map((x) => at.get(x));
     if (is.some((i) => i === undefined || ta[i!]?.date !== me[i!].date)) return [];
+    const fest = two.find((x) => big(x));
+    if (fest) return [{ d, date: fest, title: `${wday(fest)}${big(fest)}`, body: `和${name}好好过，想怎么过，今晚就商量。` }];
     const ok = duoDays(is.map((i) => me[i!]), is.map((i) => ta[i!])), a = ok.find((x) => x.best) ?? ok[0];
     if (!a) return [{ d, date: two[0], title: `周末和${name}照常见`, body: '这周末对你们俩不算特别顺，想见照样见，不赶时间就好。' }];
-    const h = meetHour(hours(a.d)), b = ok.find((x) => x.d !== a.d);
-    return [{ d, date: a.d, title: `周末约${name}：${wday(a.d)}合适`, body: `${h ? `${h} 点都好。` : ''}${duoDays([me[at.get(shift(d, 1))!]], [ta[at.get(shift(d, 1))!]]).length ? '明天也行。' /* 周四晚上说的，周五也合适就别漏了（r01e-4） */ : ''}${b ? `${wday(b.d)}也行。` : ''}定好了，今晚就跟${name}说一声。` }];
+    const h = meetHour(hours(a.d)), b = ok.find((x) => x.d !== a.d), fri = at.get(shift(d, 1)); // 周五在外面的没有这一天
+    return [{ d, date: a.d, title: `周末约${name}：${wday(a.d)}合适`, body: `${h ? `${h} 点都好。` : ''}${fri !== undefined && duoDays([me[fri]], [ta[fri]]).length ? '周五也行。' /* 周五也合适就别漏了（r01e-4）；日历里这条写在周末那格，不说「明天」（r04f-1） */ : ''}${b ? `${wday(b.d)}也行。` : ''}定好了，今晚就跟${name}说一声。` }];
   });
 }
 /**
  * 前一晚说一声「明天合适约小雅」：一周（周一起）最多两回，两人都顺的优先，两回隔开一天以上；只有一天合适的那周，周日晚上先说一声挑哪天。都不合适的那周不说（N17-5）。
  * d 是响的那天晚上。title 单独看得懂（和别的并成一条时只剩它）。
  */
-export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => ''): { d: string; title: string; body: string }[] {
+export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => '', big: (d: string) => string = () => ''): { d: string; title: string; body: string }[] {
   const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   const weeks = new Map<string, { d: string; both: boolean; say: string }[]>();
   me.forEach((m, i) => {
-    const t = ta[i], mon = shift(m.date, -((new Date(`${m.date}T00:00:00Z`).getUTCDay() + 6) % 7));
-    if (!i || t?.date !== m.date || !duoDays([m], [t]).length) return; // 头一天的前一晚已经过了
+    const t = ta[i];
+    if (!i || t?.date !== m.date || big(m.date) /* 那件事自己会说 */ || !duoDays([m], [t]).length) return; // 头一天的前一晚已经过了；在外面那几天日期是空的，要先跳过再算星期（r35f-1）
+    const mon = shift(m.date, -((new Date(`${m.date}T00:00:00Z`).getUTCDay() + 6) % 7));
     if (isWeekend(m.date) && shift(mon, 3) >= me[0].date) return; // 周末的，周四晚上一起说
     weeks.set(mon, [...(weeks.get(mon) ?? []), { d: m.date, both: word(m, 'ren') === word(t, 'ren'), say: duoSay(m, t, name, '明天') }]);
   });
-  return [...duoWeekends(me, ta, name, hours).map((x) => ({ d: x.d, title: x.title, body: x.body })), ...[...weeks].flatMap(([mon, xs]) => {
+  const ends = duoWeekends(me, ta, name, hours, big);
+  // 平常日子里一天都没有、周日合适的，周六晚上再说一声：周四说过一回，隔了两天，不是连着响
+  const sat = ends.filter((x) => /合适$/.test(x.title) && x.date === shift(x.d, 3) && !weeks.has(shift(x.d, -3))).map((x) => ({ d: shift(x.date, -1), title: `明天约${name}，可以`, body: ((h) => (h ? `${h} 点都好。` : '就近见。'))(meetHour(hours(x.date))) }));
+  return [...ends.map((x) => ({ d: x.d, title: x.title, body: x.body })), ...sat, ...[...weeks].flatMap(([mon, xs]) => {
     const [a, ...rest] = [...xs].sort((x, y) => Number(y.both) - Number(x.both) || (x.d < y.d ? -1 : 1));
     const b = rest.find((x) => Math.abs(dayNo(x.d) - dayNo(a.d)) > 1);
     // 明天也行、后面几天有更好的，照首页那句说全（N17-A）
     const better = (x: { d: string; both: boolean }) => { const n = x.both ? undefined : [...weeks.values()].flat().find((y) => y.both && y.d > x.d && dayNo(y.d) - dayNo(x.d) < 7); return n ? `不急的，${wday(n.d)}更好。` : ''; };
-    const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: x.both ? `明天你和${name}都合适见面` : `明天合适约${name}见个面`, body: `${/，(.+)$/.exec(x.say)?.[1] ?? '想约的，今晚说一声'}。${better(x)}` }));
+    const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: (x.both ? [`明天你和${name}都合适见面`, `明天约${name}正合适`] : [`明天合适约${name}见个面`, `明天约${name}，可以`])[dayNo(x.d) % 2], body: `${/，(走远点也行|就近见)$/.exec(x.say)?.[1] ?? EVE_SAY[dayNo(x.d) % EVE_SAY.length]}。${better(x)}` }));
     const sun = shift(mon, -1);
     return b || a.d <= shift(mon, 1) || sun < me[0].date ? eve : [{ d: sun, title: `下周约${name}，挑${wday(a.d)}`, body: '别的日子发个消息就好。' }, ...eve];
   })].sort((x, y) => (x.d < y.d ? -1 : 1));

@@ -116,13 +116,13 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(tkdc('丙辰', '甲戌')).toBe(false);
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
-    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，天干相克、地支相冲，是正冲/);
+    expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，出生年正好跟这天顶着，叫正冲/);
     expect(t).toMatch(/^1970、1982 年出生、属狗的，这天多留意；其他属狗的影响小，照常就好/); // 第十轮 p03-10：先说和谁有关、怎么做
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/^(今天|这天)冲丈夫（属狗），平常过日子没影响。/); // 十七轮 r08-N3：先写看得懂的，为什么冲点一下就有（免费）
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
-    expect(txt(r, '.leaf-chong-top')).toMatch(/属狗，壬戌年碰上丙辰日，干支都相冲，叫正冲。/); // 第十一轮 r09-4、r39-3：上面那句已说「冲丈夫，大事另挑」，这里说为什么
+    expect(txt(r, '.leaf-chong-top')).toMatch(/属狗，壬戌年生的，跟丙辰日正好顶着，叫正冲。/); // 第十一轮 r09-4、r39-3：上面那句已说「冲丈夫，大事另挑」，这里说为什么
     await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫，大事年后再办/), { timeout: 5000 });
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
@@ -147,7 +147,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   });
   it('H-44：冲到的人也冲太岁：点「今年太岁」看（第十一轮首屏版面：整年一样的话不天天占首屏）', async () => {
     const r = await page('2026-12-22', { jia: { name: '我们家', birth: '1990-03-02', nvBirth: '1996-08-09', lead: '丈夫' } });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/妻子（属鼠，丙子年碰上庚午日，干支都相冲）/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/妻子（属鼠，丙子年生的，跟庚午日正好顶着）/);
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
     expect(txt(r, '.leaf-chong-top')).toMatch(/妻子冲太岁/);
   });

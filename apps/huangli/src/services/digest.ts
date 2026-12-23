@@ -12,7 +12,7 @@ import { readFamily } from './family';
 import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { expecting, loadStore, zhuFor } from './jia';
+import { expecting, kidMarks, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { caresHair, comingDates } from './picked';
 import { readRemind } from './remind';
@@ -66,6 +66,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
+    kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),

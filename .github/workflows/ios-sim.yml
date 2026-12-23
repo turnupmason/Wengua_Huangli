@@ -92,7 +92,12 @@ jobs:
             sleep 15
             xcrun simctl io "$udid" screenshot "$base-启动15秒.png"
             sleep 30
-            xcrun simctl io "$udid" screenshot "$base-复看.png"
+            # 苹果机器偶尔吐一张空图（0×0），认不出今日页就隔十秒重拍，最多四次
+            for try in 1 2 3 4; do
+              xcrun simctl io "$udid" screenshot "$base-复看.png"
+              if "$RUNNER_TEMP/check-today" "$base-复看.png" >/dev/null 2>&1; then break; fi
+              sleep 10
+            done
             for shot in "$base-启动15秒.png" "$base-复看.png"; do
               if "$RUNNER_TEMP/check-today" "$shot" | tee -a "$OUT/App截图.log"; then
                 cp "$shot" "$base-今日.png"

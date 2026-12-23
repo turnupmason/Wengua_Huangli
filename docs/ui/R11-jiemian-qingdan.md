@@ -103,6 +103,15 @@
 | 我的 · 家里的日子（App） | 放过手机日历的收成一行「都放进手机日历了。再放一次」；又记了人的写「新记的 1 个放进手机日历」 | `ui/FamilyDays.tsx` |
 | 首页常看三格 | 「上吉，钟点过了」（原来「上吉好钟点过了」）；理发只有一段能用的写「上吉 15–19 点」 | `ui/TodayView.tsx` |
 | 全年一览的图 | 「上吉」「次吉」绿字；「能用」不拆两行 | `ui/YearImage.tsx`、`ui/dianji/toolShare.ts` |
+| 定好的那块 | 提醒那行说明另起一整行；下面「手机日历里不写是什么事」的小勾紧跟着提醒，勾 22 像素 | `ui/next.css`、`ui/NextThing.tsx` |
+| 设置菜单 | 矮屏（680 以下）留出底栏的高度，末一行不被盖住 | `ui/redesign.css` |
+| 合婚结果 | 存资料两颗按钮等宽；「不用」是一行小字 | `ui/dianji/toolResults.css` |
+| 考试月历 | 只盖「上吉」「次吉」，图例里不列「凶」 | `ui/PickView.tsx` |
+| 时辰盘 | 「你走时」那格多一行小字「照常走」 | `ui/HourViews.tsx` |
+| 小工具（免费次数用完） | 「开通会员」放在结果后面，不在结果上面 | `ui/dianji/toolKit.tsx`、`ui/dianji/Tools.tsx` |
+| 典籍搜索 | 换了叫法的多一行「也可搜「祀灶」」 | `ui/dianji/DianjiView.tsx` |
+| 我的 | 没回的「办了没有」列在最上面；放过日历的写「已放进，再放一次」 | `ui/MineView.tsx` |
+| 今天和 TA | 发一张图的按钮晚上也在 | `ui/TaLine.tsx` |
 
 ## 四、改界面时要留意的
 

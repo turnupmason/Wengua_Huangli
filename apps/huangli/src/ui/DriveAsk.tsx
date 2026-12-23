@@ -20,7 +20,7 @@ export function DriveAsk({ date }: { date?: string }) {
   const x = useDrive();
   const [jia] = useJia();
   const [ask] = useState(askDrive); // 答完那句话留在原处
-  const [err, setErr] = useState(''), [no, setNo] = useState(false);
+  const [err, setErr] = useState(''), [no, setNo] = useState(false), [yes, setYes] = useState(false);
   const put = (p: Parameters<typeof putDrive>[0]) => setErr(putDrive(p) ? '' : NO_SAVE);
   const r = useRemind();
   const at = date && date >= nowClock().day ? goAt(date, x) ?? '' : '';
@@ -47,8 +47,9 @@ export function DriveAsk({ date }: { date?: string }) {
       {/* 定了出远门、每天那句开着的，问一回要不要顺带说好不好走（N18-T：头一趟定好就问）；答过不再问 */}
       {date && date >= nowClock().day && !x.on && x.far === undefined && hasNativeBridge() && !!r.daily && !(ask && x.on === undefined) && readAsk().far !== 'x' && !no && <div className="next-ask" role="group" aria-label="每天带上好不好走">
         <p>{tidy('每天那句话里，顺带说这天出远门好不好走，要不要？')}</p>
-        <div className="home-acts"><button type="button" onClick={() => put({ far: true })}>要</button><button type="button" className="is-quiet" onClick={() => { putAsk('far', 'x'); setNo(true); }}>不用</button></div>
+        <div className="home-acts"><button type="button" onClick={() => { put({ far: true }); setYes(true); }}>要</button><button type="button" className="is-quiet" onClick={() => { putAsk('far', 'x'); setNo(true); }}>不用</button></div>
       </div>}
+      {yes && x.far && !err && <p role="status">{tidy(`好，${eveningAt(r.daily || '08:00') ? '每晚' : '每早'}那句会顺带说。`)}</p>}
       {date && date >= nowClock().day && <div className="home-form">
         <label><span>{x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><input type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; put({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }); }} /></label>
         {at && say && <p role="status">{tidy(`${say}。`)}</p>}

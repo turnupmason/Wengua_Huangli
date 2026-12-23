@@ -18,7 +18,7 @@ import { useFamily } from '../services/family';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, dropHold, heldDates, nextDays, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { doneDates, dropHold, heldDates, lineItems, nextDays, putAsk, readAsk, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
@@ -65,7 +65,7 @@ function Sheets() {
 
 export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
   const today = nowClock().day;
-  const picks = useOpen(today), held = heldDates(today);
+  const picks = useOpen(today), held = heldDates(today), debts = lineItems(today).filter((x) => x.ask === 'debt'); // 首页正问着的那件，这里也列（N32-17）
   // 点了「办完了」，那一行没有了，要说的话留在原处
   const [fin, setFin] = useState<LineItem | null>(null);
   const [jia] = useJia();
@@ -86,11 +86,12 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
+        {debts.length > 0 && <ul className="home-rows">{debts.map((x) => <li key={x.key}><a href="#/today"><b>{tidyUser(x.of!)}</b><small>{tidy(`${rowDate(x.date)}，还没回，首页那句点一下`)}</small></a></li>)}</ul>}
         {picks.length + held.length ? (
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label="放进手机日历" name={x.name} days={() => [memoIcs(x)]} />}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={readAsk()[`历|${x.name}|${x.date}`] ? '已放进，再放一次' /* r04f-10 */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} done={() => putAsk(`历|${x.name}|${x.date}`, today)} />}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (
@@ -99,7 +100,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
               <span className="mine-acts"><button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={() => dropHold(x)}>去掉</button></span>
             </li>
           ))}</ul>
-        ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
+        ) : fin || debts.length ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
         <Follows today={today} />
         {!picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>

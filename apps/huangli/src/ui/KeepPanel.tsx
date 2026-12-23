@@ -40,7 +40,7 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 
 // ---------------------------------------------------------------- 文件
 
-const saveAll = () => { saveFile(exportAll(), `huangli-ziliao-${ymd(new Date())}.json`); markSaved(); };
+const saveAll = () => { saveFile(exportAll(), `黄历资料-${ymd(new Date())}.json`); markSaved(); };
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
@@ -50,7 +50,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
       <h2>存成一个文件</h2>
       {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(`上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
-        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { saveAll(); setMsg('文件存好以后，换手机、换浏览器，到这里点「拿回来」就行。'); }}>存一份</button>}
+        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { saveAll(); setMsg('选「存到文件」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。') /* r08-32-2 */; }}>存一份</button>}
         <label className="keep-file">拿回来
           <input type="file" aria-label="拿回来：选存过的文件" accept=".json,application/json" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';

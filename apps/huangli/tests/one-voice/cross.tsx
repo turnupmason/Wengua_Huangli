@@ -538,7 +538,7 @@ export const CROSS: Cross[] = [
   // ───── 习俗、节令 ─────
   { id: '照习俗办的日子', say: '尾牙、初八开市这类习俗定死的日子，今日页和选日子一处说照常、一处说不宜', group: 'T/P', samples: ['r18-2', 'r18-6'], run: async () => {
     const out: Hit[] = [];
-    for (const [d, ev, name, re] of [['2027-01-23', 'jisi', '尾牙', /尾牙/], ['2027-02-13', 'kaiye', '初八开市', /开市|初八.{0,12}(开工|开门)|照常开门/]] as [string, EventId, string, RegExp][]) {
+    for (const [d, ev, name, re] of [['2027-01-23', 'jisi', '尾牙', /尾牙/], ['2027-02-13', 'kaiye', '初八开市', /开市|初八.{0,12}(开工|开门)|照常开门|照习俗开门的照常开/]] as [string, EventId, string, RegExp][]) {
       const t = await see(`#/today?d=${d}`, {}), p = await dayPage(d, ev, '没填', false);
       const has = (x: Page) => x.lines.some((l) => re.test(l) && !/^（?开市）?$/.test(l));
       const say = (x: Page) => (has(x) ? cut(x.lines.find((l) => re.test(l) && !/^（?开市）?$/.test(l))!) : `没提${name}${line(x, /对「.*」来说/) ? `；${cut(line(x, /对「.*」来说/)!, 50)}` : ''}`);

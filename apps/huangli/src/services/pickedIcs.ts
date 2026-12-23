@@ -34,8 +34,8 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   if (!b?.hours) {
     // 十二个时辰是会员的；免费也有的那一段钟点照写
     const say = await hourSay({ event, name, date });
-    const m = /^钟点挑(.时（(\d+)–(\d+) 点[^）]*）)$/.exec(say);
-    return calAm({ ...day, ...(m ? { hours: m[1], ...(+m[2] >= 5 && !chosenZone() ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
+    const m = /^钟点挑(.时（(\d+)–(\d+) 点[^）]*）)/.exec(say);
+    return calAm({ ...day, ...(say && !m ? { note: [say, day.note].filter(Boolean).join('。') } : {}) /* 没有好钟点的也写一句（r36d-1） */, ...(m ? { hours: m[1], ...(+m[2] >= 5 && !chosenZone() ? { at: [+m[2], +m[3]] as [number, number] } : {}) } : {}) }, event, name);
   }
   const { ban, win } = hourPlan(event, b.judged?.cautions, b.hours, couple);
   const t = calTimes(date, b.hours, ban, win);

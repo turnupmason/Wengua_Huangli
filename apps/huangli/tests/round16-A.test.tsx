@@ -84,17 +84,17 @@ describe('A01a、A04、B1-01：冲家里人一人一种说法、不重复', () =
   it('A04 k18：李建国一家 12/20 正冲王丽（以丈夫为主）——今日页和选日子同一轻重', async () => {
     const r = await page('2026-12-20', { jia: LI });
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/正冲王丽（属狗，甲戌年碰上戊辰日，干支都相冲）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
+    expect(t).toMatch(/正冲王丽（属狗，甲戌年生的，跟戊辰日正好顶着）：王丽自己去办的大事另挑，家里以李建国为主的事照常/); // 第八轮 D6（k1）：夫妻另一位不说「不主事」；第九轮 D2（x5-T2）：先说冲的这位自己的大事另挑
     expect(t).not.toMatch(/王丽[^；]*古书说最要避开/);
   });
   it('A04 w5：以妻子为主，12/20 正冲丈夫只提醒；12/22 正冲妻子说清避开什么', async () => {
     let r = await page('2026-12-20', { jia: W5 });
-    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（属狗，甲戌年碰上戊辰日，干支都相冲）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
+    expect(txt(r, '.leaf-chong-top')).toMatch(/正冲丈夫（属狗，甲戌年生的，跟戊辰日正好顶着）：丈夫自己去办的大事另挑，家里以妻子为主的事照常/); // 第八轮 D6；第九轮 D2（x5-T2）
     r.unmount();
     r = await page('2026-12-22', { jia: W5 });
     expect(txt(r, '.leaf-chong-top')).toMatch(/冲妻子（属鼠），平常过日子没影响。/); // 十七轮 r08-N3：先写看得懂的，为什么冲点一下就有
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
-    expect(txt(r, '.leaf-chong-top')).toMatch(/属鼠，丙子年碰上庚午日，干支都相冲，叫正冲/);
+    expect(txt(r, '.leaf-chong-top')).toMatch(/属鼠，丙子年生的，跟庚午日正好顶着，叫正冲/);
     await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/宝宝/), { timeout: 8000 }); // D-0042 第二节第 3 条：孩子没满月，头一句按月子说；冲谁在下面那行说
   });
 });

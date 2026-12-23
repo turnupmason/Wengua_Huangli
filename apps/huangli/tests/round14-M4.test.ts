@@ -61,8 +61,8 @@ describe('乙 1：存下 TA', () => {
     const two = async (d: string) => [(await forMeDays('1999-05-20', d, 1, loadStore().sets[0]))[0], (await forMeDays('2000-03-14', d, 1, {}))[0]].map((f) => f.items.find((x) => x.kind === 'ren')!.word);
     for (const x of mine) if (/明天[^。]*小雅[^。]*见/.test(`${x.title}。${x.body}`)) { const w = await two(plus(x.d, 1)); expect(w.join(), `${x.d} ${x.title}`).toMatch(/顺/); expect(w.join()).not.toMatch(/缓/); }
     const weeks = new Map<number, number>();
-    for (const x of mine) { const w = Math.floor((Date.parse(x.d) - Date.parse('2026-12-27')) / 6048e5); weeks.set(w, (weeks.get(w) ?? 0) + 1); }
-    for (let w = 0; w < 7; w++) { expect(weeks.get(w) ?? 0, `第 ${w} 周\n${all(mine)}`).toBeGreaterThanOrEqual(2); expect(weeks.get(w)!).toBeLessThanOrEqual(4); }
+    for (const x of mine) { const w = Math.floor((Date.parse(x.d) - Date.parse('2026-12-28')) / 6048e5); weeks.set(w, (weeks.get(w) ?? 0) + 1); }
+    for (let w = 0; w < 7; w++) { expect(weeks.get(w) ?? 0, `第 ${w} 周\n${all(mine)}`).toBeGreaterThanOrEqual(mine.some((x) => Math.floor((Date.parse(x.d) - Date.parse('2026-12-28')) / 6048e5) === w && /照常见/.test(x.title)) ? 1 : 2) /* 一周里一天合适的都没有，周四说一声照常见就够 */; expect(weeks.get(w)!).toBeLessThanOrEqual(4); }
   }, 120_000);
   it('关掉了的不说；TA 的生日进家里的日子', async () => {
     jia({ single: true, birth: '1999-05-20' }); set('huangli.ta.v1', { name: '小雅', birth: '2000-01-14' }); set('huangli.remind.v1', { daily: '08:00', ta: 'off' });

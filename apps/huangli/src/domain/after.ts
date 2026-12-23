@@ -47,9 +47,9 @@ export function doneWord(name: string, event?: string): string {
   if (/提.*车$|^新车$/.test(name)) return '提过了';
   if (/买/.test(name)) return '买好了';
   if (event === 'qiyue' && /签/.test(name)) return '签过了';
-  if (event === 'kaoshi') return /考|试|科目/.test(name) ? '考过了' : '办过了';
+  if (event === 'kaoshi') return /考|试|科目/.test(name) ? '考完了' /* 「考过了」也听成通过了（r29-新7） */ : '办过了';
   if (event === 'qiuyi') return /术$|拔牙/.test(name) ? '做完了' : '看过了';
-  if (event === 'titou') return /理发|剪|剃/.test(name) ? '刚剪过' : '刚做过';
+  if (event === 'titou') return /理发|剪|剃/.test(name) ? '刚剪过' : /染/.test(name) ? '刚染过' : /烫/.test(name) ? '刚烫过' : '刚做过';
   if (event === 'chuxing') return '刚去过';
   if (event === 'yanke') return '刚约过';
   if (event === 'shangren') return '入职了';
@@ -69,3 +69,5 @@ const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再�
 export const doneOnce = (name: string, sang = false) => ONCE.find(([re]) => re.test(name)) ?? (sang ? [/./, '办完了', '还要再挑的'] as const : undefined);
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };
+/** 上回是剪的、染的还是烫的（r01f-3：染了头发，提醒说「上次是 12月27日剪的」）。 */
+export const cutDid = (name = '') => (/染/.test(name) ? '染的' : /烫/.test(name) ? '烫的' : '剪的');

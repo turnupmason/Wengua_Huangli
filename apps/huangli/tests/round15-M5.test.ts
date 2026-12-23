@@ -108,10 +108,10 @@ describe('办完总有下一步', () => {
     jia({ single: true, birth: '2008-05-09' }); set('huangli.remind.v1', { picked: true }); fixDay('kaoshi', '2026-12-24');
     const ask = () => lineItems(ymd(new Date())).find((x) => x.ask === 'next')?.name;
     vi.setSystemTime(new Date('2026-12-24T12:00')); expect(ask()).toBeUndefined();
-    vi.setSystemTime(new Date('2026-12-24T20:30')); expect(ask()).toBe('考过了，成绩哪天出？');
+    vi.setSystemTime(new Date('2026-12-24T20:30')); expect(ask()).toBe('考完了，成绩哪天出？');
     expect(lineItems('2026-12-24').some((x) => /今天考试/.test(x.name) || (x.event === 'kaoshi' && !x.ask))).toBe(false);
-    await syncRemind(); expect(plan().join('\n')).toMatch(/2026-12-25 10:00 考过了，成绩哪天出？/);
-    vi.setSystemTime(new Date('2026-12-25T09:00')); expect(ask()).toBe('考过了，成绩哪天出？');
+    await syncRemind(); expect(plan().join('\n')).toMatch(/2026-12-25 10:00 考完了，成绩哪天出？/);
+    vi.setSystemTime(new Date('2026-12-25T09:00')); expect(ask()).toBe('考完了，成绩哪天出？');
     keepDates('next', [{ name: '考试出成绩', date: '2027-01-08' }]); expect(ask()).toBeUndefined();
     keepDates('next', []); expect(ask()).toBeTruthy(); // 去掉了又能重记
     putAsk('考试|2026-12-24', 'x'); expect(ask()).toBeUndefined();

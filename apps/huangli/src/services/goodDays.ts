@@ -21,20 +21,20 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
     const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
-    const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none && !(hair && isEve(d.d)) /* 理发列到除夕前一天（N09-新5） */);
+    const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none); // 除夕当天也列，写明店关得早：理发页写「今天上吉」，这里又说年前没有，是两个答案（r02f-1）
     const x = hair ? nearBest(all.filter((d) => !isEve(d.d))) : null;
     return [e, good.map((d): GoodDay => {
       const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : x.best ? '最近的' : '';
-      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), note: [mark, isEve(d.d) && '除夕', d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
+      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), note: [mark, isEve(d.d) && (hair ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
   }));
 }
 const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu } = pickDefaults(e, s.sets[s.cur] ?? {}, nowClock().day); return { e, couple, zhu }; };
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
-const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
+export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
 async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string }) | undefined> {
-  const xs = (await goodDays(from, n, [itemOf('titou')])).titou ?? [];
+  const all = (await goodDays(from, n, [itemOf('titou')])).titou ?? [], day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
   const { publishedHoliday } = await import('../domain/holidayTables');
   const off = (d: string) => /[六日]/.test(weekOf(d)) && !publishedHoliday(d, holidayDefault() || 'cn')?.work;
   const x = xs.find((v) => v.date <= plus(xs[0].date, 7) && off(v.date)) ?? xs[0];

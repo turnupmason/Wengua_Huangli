@@ -224,7 +224,7 @@ const baiDay = (f: Omit<JiLeaf, 'ji'>) => /除夕|中元/.test(f.festival ?? '')
 export const jiHush = (x: string, f: Omit<JiLeaf, 'ji'>) => /^(考试|求医|看病|求子)/.test(x) || (x === '祭祀拜神' && baiDay(f));
 export const jiShown = (f: JiLeaf) => f.ji.filter((x) => !jiHush(x, f));
 /** 上面不列的，说一句照常：「考试、面试、看病照常去；拜神照常拜。」日子改不了的一起说，不漏一样（N07-B）。 */
-export const jiGoSay = (f: JiLeaf, tiers?: Tiers) => { const go = f.ji.some((x) => /^(考试面试|求医就诊|诸事不宜)$/.test(x)) || /凶/.test(`${tiers?.kaoshi}${tiers?.qiuyi}`); return [go && '考试、面试、看病照常去', f.ji.includes('祭祀拜神') && baiDay(f) && '拜神照常拜'].filter(Boolean).join('；'); };
+export const jiGoSay = (f: JiLeaf, tiers?: Tiers, preg = false) => { const go = f.ji.some((x) => /^(考试面试|求医就诊|诸事不宜)$/.test(x)) || /凶/.test(`${tiers?.kaoshi}${tiers?.qiuyi}`); return [go && '考试、面试、看病照常去', f.ji.includes('祭祀拜神') && baiDay(f) && '拜神照常拜', go && preg && '生孩子不看这个' /* r13-B4 */].filter(Boolean).join('；'); };
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
 /** 不是吉日、只宜几件的日子（leafSummary 那一句）：不用绿色，也不当「吉利的一天」。 */

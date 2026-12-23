@@ -62,7 +62,7 @@ it('双胞胎满两个月、三个月各说一声，并成一条（r23-A）', as
   const { moreNotices } = await import('../src/services/homePlan');
   localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', kids: [{ name: '哥哥', birth: '2026-12-10' }, { name: '妹妹', birth: '2026-12-10' }] }] }));
   const n = moreNotices({ birth: true } as never, '2026-12-23', []).filter((x) => /个月了/.test(x.title)).map((x) => `${x.at} ${x.title}`);
-  expect(n).toEqual(['2027-02-10T10:00 哥哥、妹妹满两个月了', '2027-03-10T10:00 哥哥、妹妹满三个月了', '2027-06-10T10:00 哥哥、妹妹满六个月了']);
+  expect(n).toEqual('两三四五六七八九'.split('').map((m, i) => `2027-${String(i + 2).padStart(2, '0')}-10T10:00 哥哥、妹妹满${m}个月了`).concat('2027-10-10T10:00 哥哥、妹妹满十个月了', '2027-11-10T10:00 哥哥、妹妹满十一个月了'));
 });
 
 describe('收一批小毛病', () => {

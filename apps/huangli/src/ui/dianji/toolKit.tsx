@@ -3,6 +3,7 @@
  */
 import { shareBase } from '../../domain/calendarShare';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
@@ -52,7 +53,7 @@ export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  * 免费试用（D-0021 第 26 点）。第五轮 D-06、D-11、I-04：出了结果才记下用过（<Spend>）；用完（D-0038：每天 1 次的当场，其余第二天起）「测算」换成开通的一句；
  * saved 是上次试用的输入：回来时按它重算一次，只给看。
  */
-export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string };
+export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string; /** 结果后面的空位：结果在屏上时，开通按钮放到那里（r06-31-6） */ tail?: HTMLElement | null };
 export const TrialCtx = createContext<Trial | null>(null);
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
@@ -130,7 +131,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
-        {used ? (
+        {used ? ((btn) => (trial?.tail ? createPortal(btn, trial.tail) : btn))(
           <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
