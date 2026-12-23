@@ -1,6 +1,7 @@
 /** 「今天对你」（src/domain/forMe.ts）要的黄历等级：和今日页常看、选日子同一个接口、同一个判定（免费，生日不上传）。首页、分享图、小组件都从这里取。 */
 import type { EventId } from '../domain/almanacShared';
-import { FOR_ME_EVENTS, forMe, forMeLine, type ForMe, type Now, type Tiers } from '../domain/forMe';
+import { FOR_ME_EVENTS, allSlow, forMe, forMeLine, shortSay, slowSay, type ForMe, type Now, type Tiers } from '../domain/forMe';
+import type { MineNote } from '../domain/remind';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
 import { homeNow } from './digest';
@@ -22,6 +23,17 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const h = homeNow(nowClock().day);
   const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, wed: h.wed });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, now(x.date))).filter((x): x is ForMe => !!x);
+}
+/** 每天那条提醒里说的（N08-3）：出门那格在前，两种说法、照常过这类没话说的不放。 */
+export const mineNote = (f: ForMe): MineNote => ({
+  items: allSlow(f) ? [{ head: '不用赶', say: slowSay(f), slow: true }]
+    : [...f.items].sort((a, b) => Number(b.kind === 'men') - Number(a.kind === 'men')).filter((x) => !/^两/.test(x.say)).map((x) => ({ head: `${x.name}${x.word}`, say: shortSay(x.say), slow: x.word === '缓一缓' })),
+  slow: f.items.filter((x) => x.word === '缓一缓').length > 1,
+});
+/** 往后 n 天的；没填生日、断网给 undefined。 */
+export async function mineNotes(from: string, n: number, jia: Jia = curJia()): Promise<Record<string, MineNote> | undefined> {
+  const birth = leadBirth(jia);
+  return birth && n ? forMeDays(birth, from, n, jia).then((xs) => Object.fromEntries(xs.map((f) => [f.date, mineNote(f)])), () => undefined) : undefined;
 }
 /** 主事那位某天的一句话（「今天平常见面、办事顺：约老朋友，今天正好。」）；没填生日给空串。 */
 export async function forMeLineOn(date: string, day = '今天'): Promise<string> {

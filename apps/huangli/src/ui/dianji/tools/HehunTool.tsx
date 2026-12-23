@@ -138,8 +138,11 @@ export default function HehunTool() {
   // 「我家」里的生日一键带入（第三轮试用 u3 m3 y3）：夫妻的丈夫、妻子；单身的按性别填一方。
   // 第五轮 I-25：带原来的生日、时刻和出生地（和出日课一样），排八字时才换成北京时间，不再把换算后的日期填进框里
   const man = { md: jia.birth ?? '', mt: jia.time ?? '', mz: jia.tz ?? '' };
-  const fromJia: Partial<typeof blank> = jia.single ? (jia.sex === '女' ? { fd: jia.birth ?? '', ft: jia.time ?? '', fz: jia.tz ?? '' } : jia.sex === '男' ? man : {}) : { ...man, fd: jia.nvBirth ?? '', ft: jia.nvTime ?? '', fz: jia.nvTz ?? '' };
+  const woman = { fd: jia.birth ?? '', ft: jia.time ?? '', fz: jia.tz ?? '' };
+  const fromJia: Partial<typeof blank> = jia.single ? (jia.sex === '女' ? woman : jia.sex === '男' ? man : {}) : { ...man, fd: jia.nvBirth ?? '', ft: jia.nvTime ?? '', fz: jia.nvTz ?? '' };
   const hasJia = !!(fromJia.md || fromJia.fd);
+  // N14-5：填过自己的生日、没说性别或哪一方的，点一下填到男方或女方，不用再打一遍
+  const myBirth = !!jia.birth && ((!!jia.single && !jia.sex) || !!jia.yet);
   // 第五轮 I-37：「我家」两人的生日都填了，进来就带上（替别人看，改掉就行）
   const saved = useSaved<typeof blank>();
   const [form, setForm] = useDraft('hehun', saved ?? (!jia.single && jia.birth && jia.nvBirth ? { ...blank, ...fromJia } : blank), JSON.stringify([jia.name, fromJia]));
@@ -308,7 +311,7 @@ export default function HehunTool() {
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
-        {store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
+        {myBirth ? <p className="dj-chips pro-wide"><b>{tidy('你的生日填到')}</b><button type="button" onClick={() => set(man)}>男方</button><button type="button" onClick={() => set(woman)}>女方</button></p> : store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
         {/* 第十轮 p24-10：男方、女方各一块，标题写在上面，填到一半分得清 */}
         <section className="hh-who pro-wide"><h3>男方</h3>
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>

@@ -1,8 +1,8 @@
 import type { TodayShare } from './todayShare';
 import { evenDay, plainTip, type DayTip } from './dayTip';
 import { homeSay, homeTip, homeYi, type Home } from './homeSay';
-/** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来。yi 是大些的事，空的就用 p。 */
-export interface DigestDay { d: string; w: string; l: string; n?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; p: DayTip }
+/** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。 */
+export interface DigestDay { d: string; w: string; l: string; n?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true; p: DayTip }
 
 export const isJiDay = (t: Pick<TodayShare, 'summary'>) => /吉利的一天/.test(t.summary);
 /**
@@ -41,7 +41,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉')));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);
     const say = homeSay(home, x.d);
-    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。` };
+    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: true };
     if (yi.length === x.yi.length && p === x.p) return x;
     // 坐月子的不接「大事另挑」：本来就不办
     const y = { ...x, yi, p, j: yi.length ? x.j : undefined, ...(home?.yue?.(x.d) ? { ji: [] } : {}) };

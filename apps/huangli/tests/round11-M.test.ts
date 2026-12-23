@@ -140,13 +140,13 @@ describe('提醒最多 60 条：家里的日子、定好的日子先占位', () 
     const xs = notices(all, `${TODAY}T09:00`, { days: long, picked: [{ name: '搬家', date: '2027-06-08', hash: '#/x' }], home, more: moreNotices(all, TODAY, days) });
     expect(xs).toHaveLength(MAX_NOTICES);
     for (const h of home) expect(xs.filter((x) => x.at === `${h.date}T08:00`).map((x) => x.title), h.title).toContain(`今天是${h.title}`);
-    for (const h of home) expect(xs.some((x) => x.at === `${h.tell}T10:00`), h.title).toBe(true);
+    for (const h of home) expect(xs.some((x) => x.at.startsWith(h.tell) && `${x.title}${x.body}`.includes(`${h.title}还有`)), h.title).toBe(true); // D-0042 第八节 8：和每天一句、别的事同一个早上的并成一条
     expect(xs.map((x) => x.title)).toEqual(expect.arrayContaining(['搬家还有 7 天', '明天搬家', '今天搬家']));
     expect([...xs].sort((a, b) => a.at.localeCompare(b.at))).toEqual(xs);
     expect(xs.every((x) => !('rank' in x))).toBe(true);
   });
   it('位子不够时先保当天，再给提前几天的', () => {
-    const home = Array.from({ length: 45 }, (_, i) => ({ title: `家人${i}的农历生日`, date: plus('2027-01-10', i), tell: plus('2027-01-07', i), birth: true }));
+    const home = Array.from({ length: 45 }, (_, i) => ({ title: `家人${i}的农历生日`, date: plus('2027-01-10', i * 7), tell: plus('2027-01-07', i * 7), birth: true }));
     const xs = notices({ birth: true, daily: '08:00' }, `${TODAY}T09:00`, { days: [], picked: [], home });
     expect(xs.filter((x) => /^今天是/.test(x.title))).toHaveLength(45);
     expect(xs.filter((x) => /还有/.test(x.title))).toHaveLength(15);
@@ -196,7 +196,8 @@ describe('办完一件，接下一件', () => {
     const by = new Map(xs.map((x) => [x.name, x]));
     for (const [n, d] of kidMarks('2027-03-10')) expect(by.get(n)!.date).toBe(d);
     expect(by.get('满月')!.note).toMatch(/按预产期估/);
-    expect(stepsOf('baby', '2026-12-01', TODAY).map((x) => x.name)).not.toContain('起名');
+    expect(stepsOf('baby', '2026-12-01', TODAY).map((x) => x.name)).toContain('起名'); // L05-C：生了以后留到满月
+    expect(stepsOf('baby', '2026-11-01', TODAY).map((x) => x.name)).not.toContain('起名');
   });
   it('丧事：做七到三周年和排期一致，之后是每年的忌日；没填哪天只给立碑', () => {
     const xs = stepsOf('sang', '2024-01-08', TODAY, { death: '2024-01-05' });

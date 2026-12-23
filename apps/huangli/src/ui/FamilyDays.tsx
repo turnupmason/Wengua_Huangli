@@ -9,6 +9,7 @@ import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, famil
 import { chongSay, dayHours, familyAll, familyIcs, homeDays, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
+import { useRemind } from '../services/remind';
 import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
@@ -148,6 +149,7 @@ export function FamilyDays() {
   useEffect(() => { const on = () => { setGot(sharedDays()); setAt(askedDay()); }; window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
   const [open, setOpen] = useState<'' | 'add' | 'share'>('');
   const [said, setSaid] = useState('');
+  const remind = useRemind();
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
   const cal = { label: '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(familyAll(today, jia), today) };
   const swap = (x: HomeEntry) => {
@@ -171,7 +173,8 @@ export function FamilyDays() {
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} />)}</ul>}
         {open === 'add' ? <AddForm today={today} done={(s) => { setOpen(''); setSaid(s); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); setSaid(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
         {said && <p role="status">{tidyUser(said)}</p>}
-        {said && list.length > 0 && (hasNativeBridge() ? <RemindMe kind="birth" /> : <KeepNote cal={cal} />)}
+        {/* 开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
+        {list.length > 0 && (hasNativeBridge() ? (said || remind.birth) && <RemindMe kind="birth" /> : said && <KeepNote cal={cal} />)}
         {open === 'share' && <Share list={list} />}
         {list.length > 0 && (!said || hasNativeBridge()) && <CalendarButton {...cal} />}
       </section>

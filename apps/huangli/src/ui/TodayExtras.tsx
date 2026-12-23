@@ -7,7 +7,9 @@ import { tidy, tidyUser } from './tidy';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
 import { kidMarks, useJia } from '../services/jia';
-import type { EventId } from '../domain/almanacShared';
+import { nowClock, type EventId } from '../domain/almanacShared';
+import { hasNativeBridge } from '../services/platform';
+import { examDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,10 +68,45 @@ export function PregCheck({ onJia }: { onJia: () => void }) {
   if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<button type="button" className="dj-inline" onClick={onJia}>填预产期 ›</button></span> : null;
   return <button type="button" className="dj-inline" onClick={() => { save({ ...jia, pregnant: true }); setJust(true); }}>家里有孕妇，每天看</button>;
 }
-/** 「今天对你」下面一行小字（D-0042 第三节 L02-5）：不主动问；开了每天一句的不出。 */
+const stored = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? '{}') ?? {}; } catch { return {}; } };
+const remind = () => import('../services/remind');
+/**
+ * 「今天对你」下面（L02-A）：App 里头一回看到自己那几格，就地问一次要不要每晚说一声明天，点一下就开；只在头一天问，答没答都不再问，留一行小字。网页发不了，给去订日历的小字。开了每天一句的不出。
+ * 从每天那条提醒点进来的（#/today?me=1），先停在「今天对你」（N14-3）。
+ */
 export function AskDaily() {
-  try { if (/"daily"/.test(localStorage.getItem('huangli.remind.v1') ?? '')) return null; } catch { /* 读不到就照出 */ }
-  return <a className="fm-daily" href="#/tixing">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
+  const today = nowClock().day;
+  const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
+    if (stored('huangli.remind.v1').daily) return '';
+    const was = stored('huangli.askremind.v1').daily;
+    return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
+  });
+  useEffect(() => { if (st === 'ask') void remind().then((m) => m.setAsked('daily', today), () => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  useEffect(() => {
+    const at = () => {
+      if (!/^#\/today\?(.*&)?me=1/.test(location.hash)) return;
+      document.querySelector('.leaf-foryou')?.scrollIntoView?.({ block: 'center' });
+      history.replaceState(history.state, '', '#/today');
+    };
+    at();
+    window.addEventListener('hashchange', at);
+    return () => window.removeEventListener('hashchange', at);
+  }, []);
+  if (!st) return null;
+  if (st === 'link') return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
+  const on = (daily: '21:00' | '08:00') => void remind().then(async (m) => { m.setAsked('daily', 'on'); setSt((await m.turnOn({ daily })) ? daily : 'no'); }, () => {});
+  if (st === 'ask') return (
+    <div className="fm-remind" role="group" aria-label="每天说一声">
+      <p>{tidy('每晚 9 点说一声明天对你怎样，要不要？')}</p>
+      <button type="button" className="is-main" onClick={() => on('21:00')}>好</button><button type="button" onClick={() => on('08:00')}>{tidy('早上 8 点说今天')}</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => m.setAsked('daily', 'x')); setSt('link'); }}>不用</button>
+    </div>
+  );
+  return (
+    <div className="fm-remind" role="status">
+      <p>{tidy(st === 'no' ? '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。' : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}</p>
+      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span aria-hidden="true"> ›</span></a>
+    </div>
+  );
 }
 
 /**
@@ -93,7 +130,7 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
 export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today, undefined, examDays()), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   if (!x?.back) return null;
   const { ask, when } = x.back;
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
