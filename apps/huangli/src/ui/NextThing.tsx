@@ -197,7 +197,7 @@ export function NextAsk({ name, event, date, at, today, again }: { again?: boole
     const xs = qs.flatMap(({ what, every }): KeptDate[] => { const d = on[what] ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today ? [{ name: what, date: d, hash: `#/today?d=${d}`, ...(mon[what] ?? every ? { every: true as const } : {}) }] : []; });
     // 入职那天有自己的一套准备，记成那件事，不当随手一条
     if (qs[0].what === '入职') { if (xs.length && fixDay('shangren', xs[0].date)) { over(); setSaid(xs.map((x) => ({ ...x, hash: `#/pick?e=shangren&m=${x.date.slice(0, 7)}&d=${x.date}&from=cal` }))); } return; }
-    if (xs.length && keepDates('next', [...(readKept().next ?? []).filter((k) => (k.every || k.date >= today) && !xs.some((x) => x.name === k.name)), ...xs])) { over(); setOn({}); setSaid([...said, ...xs]); }
+    if (xs.length && keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today) && !xs.some((x) => x.name === k.name)), ...xs])) { over(); setOn({}); setSaid([...said, ...xs]); }
   };
   return (
     <div className="next-ask home-form" role="group" aria-label={qs.map((q) => q.ask).join('、')}>
@@ -563,6 +563,8 @@ export function FromCal({ name, event, date, today, fix }: { name: string; event
     </>
   );
 }
+/** 存新的一笔时顺手清掉旧的；刚过一个月内的留着，还要问「付了吗」。 */
+const fresh = (k: KeptDate, today: string) => !!k.every || daysTo(today, k.date) <= 30;
 /** 生日也清掉的，一起填回来（N07-L：考试请回来了，每天看的四格没有）。 */
 export function CalBirth() {
   const [jia] = useJia(), [had] = useState(() => !!meBirth(jia)), [open, setOpen] = useState(false);
@@ -576,7 +578,7 @@ export function CalMemo({ name, date, today, back }: { name: string; date: strin
   return (
     <div className="next-ask" role="group" aria-label="日历里的日子">
       <p>{tidyUser(`${n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n)}${n < 0 ? '，已经过了' : '。日历里的还在，这台手机上没存着'}。`)}</p>
-      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => { back?.(); keepDates('next', [...(readKept().next ?? []).filter((k) => k.every || k.date >= today), { name, date, hash: `#/today?d=${date}` }]); }}>记回来</button></div>}
+      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => { back?.(); keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]); }}>记回来</button></div>}
     </div>
   );
 }

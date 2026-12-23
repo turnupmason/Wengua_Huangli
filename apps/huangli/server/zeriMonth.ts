@@ -125,7 +125,7 @@ export const aheadLines = (ev: EventId, month: string, line: string) => line + (
 /** 月份按钮：一行三个、一样宽（r33-10）。 */
 export const monthGrid = (slug: string, win: string[], now?: string) => `<ul class="links months">${win.map((m) => `<li>${m === now ? `<span aria-current="page">${ym(m)}</span>` : `<a href="${BASE}/${slug}/${m}">${ym(m)}</a>`}</li>`).join('')}</ul>`;
 /** 全年一览（r33-4；known：按事页已经算好的那几个月，不重算）：每个月最好的一天，一屏截得下，好转发；年底看的是明年。 */
-export function yearCard(t: MonthTopic, today: string, known: Record<string, Parameters<typeof pickMonth>[3]> = {}, year = Number(today.slice(0, 4)) + (today.slice(5, 7) >= '10' ? 1 : 0)): string {
+export function yearCard(t: MonthTopic, today: string, known: Record<string, Parameters<typeof pickMonth>[3]> = {}, year = Number(today.slice(0, 4)) + (today.slice(5, 7) >= '10' ? 1 : 0), n = ''): string {
   const rows = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`).filter((m) => m >= today.slice(0, 7)).map((m) => {
     const p = pickMonth(t, m, m === today.slice(0, 7) ? today : null, known[m]);
     const j = p.best;
@@ -136,7 +136,7 @@ export function yearCard(t: MonthTopic, today: string, known: Record<string, Par
   return `<section class="card year" id="year"><h2>${year}年${t.name}吉日，全年一览</h2>
 <p>每个月写最好的一天。${none ? `有 ${none} 个月没有上吉、次吉，写的是可以考虑的「平」。` : ''}</p>
 <ul class="ylist">${rows.map((r) => r.html).join('')}</ul>
-<p><a href="${topicUrl(t)}&year=1">存成一张长图 ›</a></p>
+<p><a href="${topicUrl(t)}&year=1${n && `&n=${encodeURIComponent(n)}`}">存成一张长图 ›</a></p>
 <p class="src">问卦•黄历，${BOOKS_N}择日古书合看，按北京时间。wengualabs.com/huangli</p></section>`;
 }
 
@@ -332,7 +332,7 @@ ${rows.length ? `<section class="card"><h2>初四到初八开工，照习俗来<
 ${LEGEND}
 ${seasonDay(j && !good(tierOf(j)) ? '不照习俗、想另挑日子的，正月里相对好的一天' : '不照习俗、想另挑日子的，正月里最好的一天', 'kaiye', j, '正月里没有合适的日子。照习俗那几天开门就行。')}
 ${later ? `<section class="card"><p>想等更好的，出了正月最近的是<span class="nw"><b class="d">${day(later.date)}</b>${seal(tierOf(later))}</span>${onlySay(lateSay(later, 'kaiye'))}</p>${qingNote('kaiye', later)}</section>` : ''}
-${yearCard(KAIYE, today, {}, s.year)}
+${yearCard(KAIYE, today, {}, s.year, '开工')}
 <section class="plain"><h2>这里的「开工」指什么</h2><p>年后上班、店铺开门，古书叫「开市」，按「开业」这件事看。装修开工看<a href="${BASE}/zhuangxiu">室内装修</a>，工地破土看<a href="${BASE}/dongtu">破土动工</a>。</p></section>
 ${tail('kaiye', 'kaiye', '开业')}`,
       meta: { title: `${s.year}年开工吉日：${rows.length ? '初四到初八几点开门，' : ''}全年哪天开业好 · 问卦•黄历`, desc: `${s.year}年春节后哪天开工好？${rows.length ? '初四到初八照习俗开门，逐天写明几点好。' : ''}${j ? `另挑日子的，正月里${good(tierOf(j)) ? '最好' : '相对好'}的是${day(j.date)}，${tierOf(j)}。` : ''}全年十二个月哪天开业好，也列在一张表里。`, canon: `${BASE}/kaigong` },

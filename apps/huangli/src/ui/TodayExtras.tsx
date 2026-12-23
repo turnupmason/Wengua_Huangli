@@ -12,7 +12,7 @@ import { openDates } from '../services/homeLine';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
-import { examDays, lastEvent, resultDays } from '../services/picked';
+import { daysTo, examDays, lastEvent, resultDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -116,7 +116,8 @@ export function AskDaily() {
   const today = nowClock().day;
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
     if (stored('huangli.remind.v1').daily) return '';
-    const was = stored('huangli.askremind.v1').daily;
+    const { daily: was, see } = stored('huangli.askremind.v1');
+    if (see && daysTo(today, see) < 30) return ''; // 去那页看过、没开的，一个月不再提（N29e-4）
     if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
     return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
   });

@@ -100,6 +100,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     see();
     document.addEventListener('visibilitychange', see); // 去系统设置里打开回来，提示自己消失
     void myDigest().then(setDays, () => setMiss(true));
+    setAsked('see', nowClock().day);
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
   // 给看一眼真会收到的那条，不另写示例

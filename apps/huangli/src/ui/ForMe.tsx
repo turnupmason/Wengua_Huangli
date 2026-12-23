@@ -147,7 +147,7 @@ export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: ()
 }
 
 /** 宜忌下面：明天一句、往后几天约人这些事挑哪天；往后 7 天免费，会员看往后 30 天、家里每个人。只在看今天的时候出。up：明天那几件已经提到最上面（晚上 9 点以后）。 */
-export function ForMeAhead({ member = false, onDay, up = false }: { member?: boolean; onDay: (d: string) => void; up?: boolean }) {
+export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { member?: boolean; onDay: (d: string) => void; up?: boolean; /** 上面那行「明天周三：…」，说过的半句这里不再说（31d-4） */ top?: string }) {
   const { me, jia } = useWho();
   const today = nowClock().day, tm = plus(today, 1);
   const { days } = useDays(me?.birth, today, 8, jia);
@@ -165,7 +165,7 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !bigOn(today, x.date))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead">
-      {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
+      {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 || top.includes(x.slice(1)) ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
       {week && <p><b>往后几天</b><span>{tidy(week)}</span></p>}
       <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}

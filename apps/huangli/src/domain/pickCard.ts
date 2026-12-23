@@ -131,7 +131,9 @@ export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   return [`${yang ? r.tags[0].replace('最好的一天', '等级排在前面的一天') : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}`, ...warn, ...(r.day.hour && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，天亮再走' : ''}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，') + (r.note ? `。${r.note}` : '');
 }
 /** 标题一句：先说这个月有没有。 */
-export function cardTitle(t: Pick<Teaser, 'top'>, o: CardOpts, name: string, work = false): string {
+export function cardTitle(t0: Pick<Teaser, 'top'> & Partial<Pick<Teaser, 'lead' | 'best' | 'office'>>, o: CardOpts, name: string, cert = false): string {
+  // 上班日才办得成的事，好日子却都在放假的（r09e-2）：不说「有」
+  const d0 = (t0.lead ?? t0.best)?.date, shut = !!t0.top && !!o.office && !!d0 && !o.office(d0) && !t0.office, t = shut ? { top: 0 } : t0, work = cert || shut;
   const now = o.month === o.today.slice(0, 7), mid = now && o.today.slice(8) !== '01';
   const when = `${now ? '这个月' : `${o.month.slice(0, 4) === o.today.slice(0, 4) ? '' : `${o.month.slice(0, 4)}年`}${Number(o.month.slice(5))}月`}${work ? '的工作日里' : ''}`;
   // 月中打开只数今天以后的，说「往后」「还有」，免得和过去那几天的等级对不上
