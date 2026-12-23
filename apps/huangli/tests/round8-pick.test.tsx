@@ -64,7 +64,7 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(r.link?.href).toBe('#/today');
   });
   it('F48：搜排班、休息日，说怎么只看自己点选的日子', () => {
-    expect(searchEvents('排班').none).toMatch(/我只有这几天能办/);
+    expect(searchEvents('排班').none).toMatch(/在月历上圈出那几天，替你排先后/); // N35-5：先说黄历不管排人手、圈日子是会员的
   });
 });
 
