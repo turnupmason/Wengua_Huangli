@@ -1980,11 +1980,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {placeAsk && !(shopHour(event) && !member) && (
           <p className="alm-place-pick">
             {/* 第七轮 k10、x18：选了店铺，时段里没有能用时辰的日子最多算「平」，不能说「只看人」 */}{shopHour(event) ? '推荐时辰按哪家店铺的大门朝向排（日子好坏按人看）' /* 第九轮 X11（k9-T3）：括号太长，「最多算平」那半句挪到按钮下面一行 */ : NO_SHAN.has(event as EventId) ? '装修哪一处（不看大门朝向，挑出的日子一样，只用于标题和分享）' : /* 第六轮 F-16 */ '按哪一处的大门朝向挑'}：
-            {[{ name: shopHour(event) ? '不按朝向' : jia.noHouse ? '不看房子' : '家', shan: '' }, ...jia.places!.filter((p) => !shopHour(event) || p.shop)].map((p, i) => (
+            {[{ name: shopHour(event) ? '不按朝向' : jia.noHouse || !jia.shan /* 家没填朝向，不冒出个「家」（p16c-4） */ ? '不看房子' : '家', shan: '' }, ...jia.places!.filter((p) => !shopHour(event) || p.shop)].map((p, i) => (
               <button key={i} type="button" aria-pressed={i ? p.name === placeName : !placeHit} onClick={() => { linkHash.current = ''; setPlace(i ? p.name : ''); const keep = !!selected?.startsWith(month); if (event !== 'all' && !keep) setAutoPick('month'); /* fix16 B3-24（k10、k11）：同为谁办，已选了这个月某天的，换店铺、朝向后还停在那天 */ notify(`${i || !(shopHour(event) || jia.noHouse) ? `已按「${p.name}」重新${keep ? '算' : '挑'}好` : shopHour(event) ? '已改为不按朝向排时辰' : '已改为不看房子'}${keep && event !== 'all' ? '，还停在原来那天；本月最好的日子看下面列表' : '，往下看'}`); }}>{p.name}</button>
             ))}
             {/* 第五轮 B-11：名字不带「新」的（出租屋、二厂）不会默认，问一句 */}
-            {event === 'banjia' && !placeHit && <small>{tidy("现在按家挑；要搬进的是另一处，就点它。")}</small>}
+            {event === 'banjia' && !placeHit && <small>{tidy(jia.shan ? "现在按家挑；要搬进的是另一处，就点它。" : "要搬进的是哪一处，点它。")}</small>}
             {shopHour(event) && <small>{tidy('选了店铺，这件事的时段里没有能用时辰的日子最多算「平」。')}</small>}
           </p>
         )}
@@ -2264,7 +2264,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             )}
             {/* 看病只有「平」的：结论只留天数和日子，为什么、往后哪天好点开看（10-G） */}
             {careFlat && <details className="alm-state"><summary>{tidy('为什么没有好日子')}</summary><p>{tidy([`这个月没有上吉或次吉的日子，能去的都是「平」：${flatSay}。`, none, yearGot?.near && !/平/.test(yearGot.near.tier) && ['最近的好日子是', dayBtn(yearGot.near.date), `，${yearGot.near.tier}。`]].flat().filter(Boolean))}</p></details>}
-            {freeSay && <p className={`alm-toast-inline${freeWorse ? ' is-worse' : ''}`} role="status">{tidy(freeSay)}{((p) => p && tidyUser(`那天冲合伙人${p}，上面先给不冲的。`))(freeWas && !snap && cards[0] && cards[0].day.date !== freeWas.date && freeNowRow?.tier === freeWas.tier ? pals(freeWas.date) : '')}</p> /* 第十一轮 p16-6：最要紧的变化紧跟结论框 */}
+            {freeSay && <p className={`alm-toast-inline${freeWorse ? ' is-worse' : ''}`} role="status">{tidy(freeSay)}{((p) => p && tidyUser(`那天冲${p}，上面先给不冲的。`))(freeWas && !snap && cards[0] && cards[0].day.date !== freeWas.date && freeNowRow?.tier === freeWas.tier ? pals(freeWas.date) : '')}</p> /* 第十一轮 p16-6：最要紧的变化紧跟结论框 */}
             {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
             {!teaserData && teaser.error && teaserKey && teaserNet && <p className="alm-wait">{tidy(/400 range/.test(String((teaser.error as Error)?.message)) ? '暂时查不到这个月的预告。请核对设备日期和办事地时区。' /* fix15 T26（w8）：不说「超出 1901–2099」 */ : <>{errText(teaser.error, '本月选日预告')}<button type="button" onClick={teaser.retry}>重试</button></>)}</p>}
             {/* D-0021 第 26 点（D-11）：丧葬类不放价格大卡，只放一行；其余锁卡写清会员多看到什么（D-12、D-17） */}

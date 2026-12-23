@@ -73,6 +73,12 @@
 | 过年安排 | 腊八、小年、除夕下面各一条「古书里怎么写…… ›」 | `ui/GuonianView.tsx` |
 | 典籍复制 | 从搜索点进长的一节，下面是两颗：只复制搜到的那一条、复制整节（写字数） | `ui/dianji/Markdown.tsx`（`CopySection`） |
 | 提醒 | 多一行「初二、十六做牙」；网页订日历多两样 | `ui/RemindView.tsx` |
+| 全年一览 | 出行、搬家、开工等「全年一览」和「过年安排」可存成一张长图 | `ui/YearImage.tsx`、`ui/GuonianView.tsx` |
+| 今日分享图 | 过节那天红顶；手机用深色的，图也是深色（二维码留浅底） | `domain/shareImage.ts` |
+| 定好的日子 | 换过日子的，多一行「手机日历里还有原来那条」和「删好了」；降等先说降了 | `ui/NextThing.tsx`（`OldCal`）、`ui/PickedDays.tsx` |
+| 提醒页 | 多一个开关「带上出远门好不好走」，默认关 | `ui/RemindView.tsx` |
+| 选日子卡片 | 一家人出门写「X日冲…」；婚嫁写「白天的钟点都和新人不太合」 | `ui/PickView.tsx`、`domain/pickCard.ts` |
+| 月历 | 今天落在上月、下月那几格时照样看得清 | `ui/pick.css` |
 
 ## 四、改界面时要留意的
 

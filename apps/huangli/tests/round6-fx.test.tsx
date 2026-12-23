@@ -265,7 +265,7 @@ describe('落地页（E 区）', () => {
     expect(document.body.textContent).not.toMatch(/按链接里孩子的出生年算，和会员看到的一样/);
   });
   it('E-20：同生肖两个孩子，链接带同生肖序号（甲午、丙午都属马）', () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1990-06-15', kids: [{ name: '大宝', birth: '2026-11-20' }, { name: '小宝', birth: '2026-11-20' }] }] })); // 第八轮 D15（k11）：剃胎头只列一岁以内的孩子，同生肖两个换成双胞胎
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth: '1990-06-15', kids: [{ name: '大宝', birth: '2026-11-20' }, { name: '小宝', birth: '2026-11-21' }] }] })); // 第八轮 D15（k11）：剃胎头只列一岁以内的孩子；同一天生的双胞胎合成一个来办（D-0045），这里差一天
     const onRoute = open('#/pick?e=titai&m=2027-02&w=%E5%8D%882', { event: 'titai', month: '2027-02', date: null, who: '午2' }, 'checking');
     expect(screen.getByRole('button', { name: '小宝' }).getAttribute('aria-pressed')).toBe('true');
     expect(onRoute.mock.calls.at(-1)?.[0].who).toBe('午2');

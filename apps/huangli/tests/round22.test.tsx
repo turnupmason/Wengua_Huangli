@@ -9,6 +9,7 @@ import { exName } from '../src/services/ta';
 import { memoIcs } from '../src/services/nextAsk';
 import { icsCalendar } from '../src/domain/ics';
 import { teaserOf } from '../server/almanac';
+import { inNight, paintLeaf } from '../src/domain/shareImage';
 import { cardRows } from '../src/domain/pickCard';
 import { nextDays } from '../src/services/homeLine';
 import { clearOldCal, oldCal, keepDates, calHour, caresHair, keepChange, markCal, setLastEvent, setPicked } from '../src/services/picked';
@@ -107,5 +108,14 @@ describe('第二十二批', () => {
     keepDates('next', [{ name: '付款', date: '2027-01-08', hash: '#/today?d=2027-01-08' }]);
     expect(nextDays('签合同', 'qiyue', '2027-01-21').some((x) => x.what === '付款')).toBe(false);
     localStorage.clear();
+  });
+  it('手机深色时今日图用深色，画完换回来，别的图照旧（r35）', () => {
+    const paper = (draw: (f: () => void) => void) => { const fills: string[] = []; const ctx = new Proxy({ measureText: () => ({ width: 10 }) } as Record<string, unknown>, { get: (t, k) => t[k as string] ?? (() => undefined), set: (t, k, v) => { t[k as string] = v; if (k === 'fillStyle') fills.push(String(v)); return true; } }); draw(() => paintLeaf(ctx as never, 400, { left: '一月' })); return fills; };
+    const mm = window.matchMedia;
+    window.matchMedia = (() => ({ matches: true })) as never;
+    const day = paper((f) => f()), night = paper((f) => inNight(f as never)(null as never)), after = paper((f) => f());
+    window.matchMedia = mm;
+    expect(night).not.toEqual(day);
+    expect(after).toEqual(day);
   });
 });

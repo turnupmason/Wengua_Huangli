@@ -29,9 +29,9 @@ export function drawQr(ctx: CanvasRenderingContext2D, text: string, x: number, y
   const n = q.getModuleCount();
   const cell = Math.max(5, Math.floor(box / (n + 8)));
   const size = cell * (n + 8);
-  ctx.fillStyle = LEAF; // 直接印在纸上，不贴一块白方（纸色够浅，扫码不受影响）
+  ctx.fillStyle = '#fffcf4'; // 直接印在纸上，不贴一块白方；深色图也留浅底，不然扫不出
   ctx.fillRect(x, y, size, size);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = '#1f1c17';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x + (c + 4) * cell, y + (r + 4) * cell, cell, cell);
   return size;
 }
@@ -39,11 +39,13 @@ export function drawQr(ctx: CanvasRenderingContext2D, text: string, x: number, y
 // ---------------------------------------------------------------- 日历页版式（今日、选日子、推算三种分享图共用）
 
 /** 纸外的底色、纸、顶上一条墨色、细线。和 App 里「一页黄历」同一套颜色。 */
-const GROUND = '#e7dcc1';
-const LEAF = '#fffcf4';
-const ZHU = '#1d2c28';
-const ON_ZHU = '#f4ecd6';
-const RULE = '#e2d6ba';
+let GROUND = '#e7dcc1';
+let LEAF = '#fffcf4';
+let ZHU = '#1d2c28';
+/** 顶条的底；深色图里和写字的墨色分开。 */
+let BAR = ZHU;
+let ON_ZHU = '#f4ecd6';
+let RULE = '#e2d6ba';
 /** 纸四周留的底色宽、圆角、顶条高。 */
 export const PAD = 36;
 const RADIUS = 40;
@@ -82,7 +84,7 @@ export function paintLeaf(ctx: CanvasRenderingContext2D, h: number, o: { left: s
   ctx.save();
   roundRect(ctx, PAD, PAD, W - PAD * 2, h - PAD * 2, RADIUS);
   ctx.clip();
-  ctx.fillStyle = o.sang ? SANG : o.fest ? RED : ZHU;
+  ctx.fillStyle = o.sang ? SANG : o.fest ? '#b8261a' : BAR;
   ctx.fillRect(PAD, PAD, W - PAD * 2, BAND);
   ctx.restore();
   // 装订孔
@@ -304,15 +306,24 @@ const W = 1080;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 // 改版配色：墨黑做品牌与边框，绿只给吉、红只给凶（和页面一致）
-const RED = '#b8261a';
-const GREEN = '#276a3f';
-const INK = '#1f1c17';
+let RED = '#b8261a';
+let GREEN = '#276a3f';
+let INK = '#1f1c17';
 // 页面同一套：墨二、墨三（灰）、赭（提醒）
-const INK2 = '#4a453c';
-const INK3 = '#6e675b';
-const JIN = '#7a5a22';
+let INK2 = '#4a453c';
+let INK3 = '#6e675b';
+let JIN = '#7a5a22';
 // 第六轮 E-25：丧事整张图素色（不暖不红）
-const SANG = '#4a4a46';
+let SANG = '#4a4a46';
+
+/** 手机用深色的，今日图也出深色（30 天验收 r35）；颜色和页面深色那套一致。画完换回来，别的图不受影响。 */
+const colors = () => [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG];
+const setColors = (c: string[]) => { [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG] = c; };
+const NIGHT = ['#111816', '#202a26', '#35504a', '#f4ecd6', '#f4ecd6', '#4a4437', '#ff9181', '#8fce9f', '#f1eadb', '#d3cbb9', '#bbb3a2', '#e0bd7a', '#5a5a55'];
+export const inNight = (draw: (c: HTMLCanvasElement) => void) => {
+  if (!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches) return draw;
+  return (c: HTMLCanvasElement) => { const day = colors(); setColors(NIGHT); try { draw(c); } finally { setColors(day); } };
+};
 
 /** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
 const NO_HEAD = '，。、；：？！）」』》〉…·';
@@ -768,8 +779,8 @@ export const dayImageFile = (x: ShareImageContent) => withShort(
   renderPng((c) => drawDayShort(c, x), follow(`问卦黄历-${x.event}-${x.date}-短版.png`)),
 );
 export const todayImageFile = (x: TodayImageContent) => withShort(
-  renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)),
-  renderPng((c) => drawTodayShort(c, x), follow(`问卦黄历-${x.date}-短版.png`)),
+  renderPng(inNight((c) => drawTodayImage(c, x)), follow(`问卦黄历-${x.date}.png`)),
+  renderPng(inNight((c) => drawTodayShort(c, x)), follow(`问卦黄历-${x.date}-短版.png`)),
 );
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
