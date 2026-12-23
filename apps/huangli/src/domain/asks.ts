@@ -32,16 +32,21 @@ export const LATER_DAYS = 5;
 export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next } : y)));
 /** 要等结果的（考试过不过、录取、面不面得上、体检报告……）：第二天多半还不知道，隔几天再问（30 天验收 L01-1）。「明天面试顺不顺」当天就知道，照旧第二天问。 */
 export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告/i.test(q);
-/** 哪天起可以问准不准。 */
-export const askFrom = (a: Ask) => a.next ?? plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1);
+const EXAM = /考(?!虑)|面试|面上|面得上|成绩|出分|分数|过不过|能过|及格|挂科|录取|录用|上岸/;
+/** 哪天起可以问准不准。exams：定好的考试、面试日子；问的是这类事的，过了那天才问（30 天验收第二次 L01-F）。 */
+export const askFrom = (a: Ask, exams: string[] = []) => {
+  const on = EXAM.test(a.q) ? exams.filter((d) => d >= (a.at ?? a.date)).sort()[0] : undefined;
+  const from = a.next ?? plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1);
+  return on && plus(on, 1) > from ? plus(on, 1) : from;
+};
 
 /** 标过几次、准了几次。 */
 export const askScore = (l: Ask[]) => ({ marked: l.filter((x) => typeof x.hit === 'boolean').length, hit: l.filter((x) => x.hit === true).length });
 /** 问过两个星期还没答的，不再追着问（「我的」里照样能标）。 */
 const ASK_FOR = 14;
 /** 今日页用：到了该问的时候、还没标准不准的最近一课；when 是「昨天」「前天」「5 天前」。没有给 null。 */
-export function askToReview(today: string, l: Ask[] = readAsks()): { ask: Ask; when: string } | null {
+export function askToReview(today: string, l: Ask[] = readAsks(), exams: string[] = []): { ask: Ask; when: string } | null {
   const ago = (a: Ask) => Math.round((Date.parse(today) - Date.parse(a.at ?? a.date)) / 86400000);
-  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && today >= askFrom(a) && today < plus(askFrom(a), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
+  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && today >= askFrom(a, exams) && today < plus(askFrom(a, exams), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
   return ask ? { ask, when: ['昨天', '前天'][ago(ask) - 1] ?? `${ago(ask)} 天前` } : null;
 }

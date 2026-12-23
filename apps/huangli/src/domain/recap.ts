@@ -6,6 +6,7 @@ import type { MyDream } from './myDreams';
 interface Named { name: string; date: string }
 export interface Month {
   /** 办过的，how：顺利、有点小插曲 */ done: (Named & { how?: string })[];
+  /** 家里的日子，这个月已经过了的（L04-D） */ gone?: Named[];
   /** 定好的、家里的、过节的 */ coming: Named[];
   /** 往后的初一、十五 */ moons: Named[];
   /** 吉利的日子 */ good: string[];
@@ -23,6 +24,7 @@ export function monthRows(today: string, x: Month): [string, string][] {
   const at = (v: Named) => `${mdOf(v.date)}${v.name}`;
   const rows: [string, string][] = [
     ['办过的', some(x.done.filter((d) => here(d.date)).map((d) => `${at(d)}${d.how ? `（${d.how}）` : ''}`), 5)],
+    ['过了的', some((x.gone ?? []).filter((d) => here(d.date) && d.date < today).map(at), 5)],
     ['还有这些', some(x.coming.filter((d) => here(d.date) && d.date >= today).map(at), 6)],
     ['初一十五', x.moons.filter((m) => m.date >= today).slice(0, 2).map((m) => `${mdOf(m.date)}${m.name}`).join('、')],
     ['吉利的日子', some(x.good.filter((d) => here(d) && d >= today).map(mdOf), 5)],

@@ -727,7 +727,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   const [jia] = useJia();
   // G-55（创始人 2026-12-09）：安葬没填过世的人生日，按「我家」的主祭算（同选日子）；推算、定稿用 c，存回去的仍是 c0
   // 第七轮 k11：从「我家」带入过哪一套，主祭就按那一套（不按当前选中的另一套）
-  const zangJia = { ...((c0.jiaSet ? loadStore().sets.find((s) => s.name === c0.jiaSet) : undefined) ?? jia), self: undefined }; // D-0037 Q12②：日课单不叫「你」
+  const zangJia = { ...((c0.jiaSet ? loadStore().sets.find((s) => s.name === c0.jiaSet) : undefined) ?? jia), self: undefined, yet: undefined }; // D-0037 Q12②：日课单不叫「你」
   // 第八轮 F27（D-0035 B）：只有家用版、没选「不带入」时，安葬没填过世的人生日才按「我家」主祭看
   const c = c0.home && !c0.noJia ? withJiaZang(c0, zhuFor(zangJia, 'anzang')) : c0;
   // 第八轮 K3（x7-B1、x17-B4、z4-B6）：时辰、交节按这份委托的办事地（带入哪一套就按那一套记的国内／海外），不跟「我家」当前那一套
@@ -1019,7 +1019,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。
   // D-0037 Q12②：日课单是给别人看的，带入时不按「拿手机的是我」叫「你」，用称呼
-  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return (s.length ? s : Object.keys(jia).length ? [jia] : []).map((x) => ({ ...x, self: undefined })); }, [jia]);
+  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return (s.length ? s : Object.keys(jia).length ? [jia] : []).map((x) => ({ ...x, self: undefined, yet: undefined })); }, [jia]);
   // 第五轮 G-59：入宅、装修入伙先列新房（同选日子默认按新房）
   // 第六轮 G-77：住的那一处叫「家」，同「我家」表单
   const placesOf = (j: Jia) => {

@@ -62,6 +62,8 @@ export interface Jia {
   alias?: string;
   /** 拿手机的是谁（D-0037 Q12②，x9-T2）：'男'＝丈夫（新郎）那一位、'女'＝妻子（新娘）那一位；勾了之后 App 对这位说「你」（分享里换成「我」）。一个人那套本来就是「你」。 */
   self?: '男' | '女';
+  /** 先按一个人填了生日、后来选「已婚」又没说自己是哪一方的（L04-A）：birth 那一位是自己，叫「你」不叫「丈夫」；以后说了是妻子，生日跟着搬过去。说过哪一方就没有这一项。 */
+  yet?: true;
   /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；也可指定 IANA 时区。不记照全站开关（huangli.where）。 */
   where?: string;
 }
@@ -210,7 +212,7 @@ export function moveForWho(d: Jia, wed: boolean): Jia {
   return d;
 }
 /** 两个人的资料对调（第十一轮 r37-2：先按「你」填了生日，再说自己是妻子）。 */
-export const swapSides = (d: Jia): Jia => ({ ...d, birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nanName });
+export const swapSides = (d: Jia): Jia => ({ ...d, ...(d.lead ? { lead: d.lead === '妻子' ? '丈夫' as const : '妻子' as const } : {}), birth: d.nvBirth, time: d.nvTime, tz: d.nvTz, bd: d.nvBd, nanName: d.nvName, nvBirth: d.birth, nvTime: d.time, nvTz: d.tz, nvBd: d.bd, nvName: d.nanName });
 /** 生了：把记着预产期 due 的那个孩子（双胞胎同一天的一起）换成真实生日，去掉「家有孕妇」；没填过预产期的添一个（30 天验收 L05-1、L05-7）。 */
 export function bornOn(j: Jia, due: string | undefined, birth: string): Jia {
   const kids = j.kids ?? [];
@@ -225,10 +227,11 @@ export function jiaNames(j: Jia): [string, string] {
   const n: [string, string] = [j.nanName?.trim() || (al && j.birth ? al : a), j.nvName?.trim() || (al && j.nvBirth ? al : b)];
   // D-0037 Q12②：勾了「拿手机的是我」的那一位叫「你」（今日页、选日子；分享各处已把「你」换成「我」）
   if (j.self) n[j.self === '男' ? 0 : 1] = '你';
+  else if (j.yet) return ['你', j.nvName?.trim() || '另一半'];
   return n;
 }
 /** 不按「拿手机的是我」换成「你」的称呼（日课单给别人看，D-0037 Q12②）。 */
-export const realNames = (j: Jia): [string, string] => jiaNames({ ...j, self: undefined });
+export const realNames = (j: Jia): [string, string] => jiaNames({ ...j, self: undefined, yet: undefined });
 /**
  * 这天冲到家里谁（第四轮 H-02：「按我们家」一行冲到家里人却不点名）：生年地支与日冲的地支相同即冲，生年干支相同是「正冲」。
  * 孩子只算已经出生的（还没出生的看胎神，H-29）。today：今天（YYYY-MM-DD）。
@@ -485,7 +488,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     ...(partners.length ? { partners } : {}),
     name: str(o.name, 12), birth: day(o.birth), time: str(o.time, 8), tz: tz(o.tz), nvBirth: day(o.nvBirth), nvTime: str(o.nvTime, 8), nvTz: tz(o.nvTz), bd: bd(o.bd), nvBd: bd(o.nvBd),
     single: yes(o.single), engaged: yes(o.engaged), nanName: str(o.nanName, 10), nvName: str(o.nvName, 10),
-    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined,
+    self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined, yet: o.single !== true && !o.self ? yes(o.yet) : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
     pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
