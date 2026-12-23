@@ -8,7 +8,7 @@ import { fetchTeaser, type Teaser } from './api';
 import { hairSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { openDates } from './homeLine';
-import { expecting, jiaDue, type Jia } from './jia';
+import { expecting, familyGz, jiaDue, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
 
 /** 日子是别人定的：只请人记下来，不推哪天（D-0042 L01-6）。 */
@@ -27,6 +27,13 @@ export function bedSpan(jia: Jia, today: string): BedSpan | undefined {
   return { wed, from: days[0], to: plus(wed, -1), hit: Object.fromEntries(days.flatMap((d) => { const z = CHONG(dayGz(d)[1]); const who = [z === bride && '新娘', z === groom && '新郎'].filter(Boolean).join('、'); return who ? [[d, who]] : []; })) };
 }
 
+/** 不当「最好」「最近」推的几天（天数照数，等级不动），首页、选日子同一份：理发躲开过年，婚床躲开冲新人的，装修躲开放假天（邻居在家）和冲家里人的（N24-5）。off：那天放不放假。 */
+export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off: (d: string) => boolean, bed?: BedSpan): string[] | undefined => {
+  if (e === 'titou') return hairSkip(from, 62);
+  if (e !== 'zhuangxiu') return bed && Object.keys(bed.hit);
+  const zhis = new Set(familyGz(jia, today).map(([, gz]) => gz[1]));
+  return Array.from({ length: 62 }, (_, i) => plus(from, i)).filter((d) => off(d) || zhis.has(CHONG(dayGz(d)[1])));
+};
 /** 往后最早的好日子，后面有更好的一起给（nearSay 写成「最近 …，更好的 …」）；一年里都没有的、等不了几个月的事，给最近能办的「平」。要对方上班的事不推放假那天。from：从哪天起找（宝宝满月）。 */
 export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser): Promise<Near | null> {
   if (WHICH_DAY[e]) return null;
@@ -35,12 +42,13 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
   const place = holidayDefault() || 'x', month = from.slice(0, 7);
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
-  const skip = e === 'titou' ? hairSkip(from, 62) : bed && Object.keys(bed.hit);
+  const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
+  const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn');
+  const skip = skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed);
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, WORK_FIRST.has(e) ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
   if (!t.top) t = { ...t, year: (await get('year')).year };
-  const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
-  const work = WORK_FIRST.has(e) ? (d: string) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) : undefined;
+  const work = WORK_FIRST.has(e) ? (d: string) => isOfficeDay(d, hol(d)) : undefined;
   const o = { month, today, weekend: () => false, ...(work ? { office: work } : {}), ...(SOON_EV.has(e) ? { soon: from } : {}) };
   const all = cardRows(t, o).map((r) => r.day), rows = all.filter((d) => !work || work(d.date)), ok = rows.filter((d) => d.tier !== '平');
   // 等不了的事头一行就是「平」：最近能办的在前，更好的在后

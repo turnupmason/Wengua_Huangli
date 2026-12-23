@@ -68,7 +68,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
       localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
       const cut = plus('2026-12-23', i); addPicked('titou', cut);
       const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
-      const good = (await goodDays(plus(cut, 21), 8, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!;
+      const good = (await goodDays(plus(cut, 21), 24, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!;
       expect(said, `${birth} ${cut}`).toBe(good[0]?.date);
     }
   }, 60_000);
@@ -131,7 +131,7 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
     expect(kaigongSay('2027-02-20')).toContain('初八2028年'.slice(0, 2));
     at('2027-01-05', 12);
     const t = await face('#/pick?e=kaiye&m=2027-02', { ls: { 'huangli.said': { e: 'kaiye', w: '年后开工' } } });
-    expect(t.indexOf('初四2月9日')).toBeGreaterThan(-1);
+    expect(t).toMatch(/正月初六[\s\S]*2月11日/); // 第四轮 N21-1：按先后列，不再只说初四到初八
     expect(t).not.toMatch(/清明|4月5日/);
     expect(t).not.toMatch(/2月[1-5]日（周.）\s*(上吉|次吉|平)/);
   });
@@ -221,8 +221,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     at('2027-01-05', 21);
     const ls = { 'huangli.picked.v1': { banjia: '2027-01-02' }, 'huangli.after.v1': { '搬家|2027-01-02': 'done:2027-01-05' } };
     const t = await face('#/pick?e=banjia', { ls });
-    expect(t).toMatch(/1月2日搬完了。还要再搬的，点\s*再挑一天/);
-    expect(t).toMatch(/1月2日搬家，顺利吗？/);
+    expect(t).toMatch(/1月2日搬家，顺利吗？[^]*还要再搬的，点\s*再挑一天/);
     expect(hit(t, REC)).toEqual([]);
     expect(t.match(/办完了/g) ?? []).toHaveLength(1);
     expect(await face('#/pick?e=banjia', { ls, act: tap(/^顺利$/) })).toMatch(/恭喜！[^]*接下来/);
@@ -436,12 +435,12 @@ describe('面试照面试说（N01-3）', () => {
 });
 
 describe('办完有下文（r02、N01、L01）', () => {
-    it('网页：理发定了问四周后那条，不用了就不再问', async () => {
+    it('网页：理发定了问下回那条，给的是合适的日子；不用了就不再问', async () => {
     at('2026-12-23', 20);
     const ls = { 'huangli.picked.v1': { titou: '2026-12-30' } }, h = '#/pick?e=titou&m=2026-12&d=2026-12-30';
-    expect(await face(h, { ls })).toMatch(/过四周，1月27日（周三）该剪了，也放一条？/);
+    expect(await face(h, { ls })).toMatch(/下回 1月21日（周四）剪合适，上吉。也放一条？/);
     const no = await face(h, { ls, tag: '不用', act: async (c) => { const b = [...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '不用')!; fireEvent.click(b); await vi.waitFor(() => expect(c.querySelector('.next-ask')).toBeNull()); } });
-    expect(no).not.toMatch(/过四周/);
+    expect(no).not.toMatch(/下回/);
     expect(JSON.parse(localStorage.getItem('huangli.nextask.v1')!)).toEqual({ '理发|2026-12-30': 'x' });
   });
   it('面试：问结果哪天出，记下首页会倒数；从日历点回来过了的日子，给下一步', async () => {

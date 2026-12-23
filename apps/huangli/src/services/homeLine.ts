@@ -82,6 +82,8 @@ export function markDone(x: { name: string; date: string; event?: EventId }, on:
 
 /** 办完多少天以内不再推荐（30 天验收 r02-1、L03-4、r10-5：刚剪完两天又催，手术做完还「接着看看病」）。没列的多是一回的事，当 90 天。 */
 const REST: Partial<Record<EventId, number>> = { titou: 21, muyu: 0, jisi: 0, qifu: 0, chuxing: 7, yanke: 7, qiyue: 30 /* 和搬家一起办的，别一个「办过了」一个又推（16-I） */, kaoshi: 30 };
+/** 这件事办完多少天以内不推下一天。 */
+export const quietDays = (e: EventId) => REST[e] ?? 90;
 /** 隔一阵该再做的：过了几天算「又到时候了」。 */
 const DUE: Partial<Record<EventId, number>> = { titou: 24 };
 /**
@@ -95,9 +97,11 @@ export function eventState(e: EventId, today: string): { next?: string; last?: s
   const last = mine.filter((x) => (x.date < today ? answerOf(x) !== 'moved' : x.date === today && !!answerOf(x))).pop();
   const ago = last ? daysTo(today, last.date) : Infinity;
   const nurse = !next && (e === 'titou' || e === 'muyu') && healing(today) ? true as const : undefined;
-  return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: nurse || (!next && ago < (REST[e] ?? 90)), due: !nurse && !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90, ...(nurse ? { nurse } : {}) };
+  return { next: next?.date, last: last?.date, name: (next ?? last)?.name, rest: nurse || (!next && ago < quietDays(e)), due: !nurse && !next && !!DUE[e] && ago >= DUE[e]! && ago <= 90, ...(nurse ? { nurse } : {}) };
 }
 
+/** 刚剪过的，哪天剪的（三周内不再推，L03-O）；没剪过、只是手术后先养着的，没有这一天（N22-1：拿空的当日子，理发页打不开）。 */
+export const justCut = (today: string): string => { const s = eventState('titou', today); return (s.rest && !s.nurse && s.last) || ''; };
 /** 看病、手术不到半个月：洗头、理发先不推荐（r10-A）。给最近那回的叫法，做过手术的给手术那回。 */
 export function healing(d: string): string | undefined {
   const xs = comingDates('').filter((x) => x.event === 'qiuyi' && (x.date < d ? answerOf(x) !== 'moved' : x.date === d && !!answerOf(x)) && daysTo(d, x.date) < 15);

@@ -2,7 +2,7 @@
 import { chosenZone, EVENT_LIST, overseas, showLabel, type EventId, type ZiliaoHour } from './almanacShared';
 import { byClock, clockSay, shareBase } from './calendarShare';
 import { dayName } from './countdown';
-import { endedHours } from './decisive';
+import { amLocal, endedHours, EVE_ONLY } from './decisive';
 import type { IcsDay } from './ics';
 import { bestHours, hourLabel, jieTag } from './hourSay';
 
@@ -10,7 +10,7 @@ export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set
   if (!hours) return {};
   const gone = endedHours(date, hours); // 看的是今天，已经过了的钟点不再推荐
   const hs = byClock(bestHours(hours.filter((h) => !gone.has(h.zhi)), ban, win).hours);
-  if (!hs.length) return {};
+  if (!hs.length || hs.every((h) => EVE_ONLY(win, h))) return {};
   // 第一个推荐时辰的钟点；跨交节、夜里的，和指定了别处时区的，仍放全天
   const i = '子丑寅卯辰巳午未申酉戌亥'.indexOf(hs[0].zhi);
   return {
@@ -21,14 +21,20 @@ export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set
   };
 }
 
+/** 接亲只有下午钟点的：日历里记成全天，备注写明上午接亲的照当地来，不把婚礼记成下午三点（N04-13）。 */
+export const calAm = <T extends Pick<IcsDay, 'hours' | 'at' | 'note'>>(d: T, event: EventId | 'all' | undefined, name: string): T => {
+  const am = amLocal(event, name, d.hours);
+  return am ? { ...d, at: undefined, note: [d.note, am].filter(Boolean).join('。') } : d;
+};
+
 /** 日历里那条带的链接：from=cal 让选日子知道是从日历点回来的，本机没有这一天时照定好的样子说；叫法不同的（面试、领证）带上名字（L01-B、N01-1）。 */
 export const calUrl = (ev: EventId, date: string, name: string) => `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}${name === '领证' ? '&lz=1' : ''}&from=cal${name === dayName(ev, showLabel(EVENT_LIST.find((e) => e.id === ev)!.label)) ? '' : `&n=${encodeURIComponent(name)}`}`;
 /** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事和凶日的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）。链接不带生肖，点开按自己这台设备上的资料算。 */
 export function calDay(o: { ev: EventId | 'all'; name: string; date: string; tier?: string; zang?: boolean; hours?: ZiliaoHour[]; ban: Set<string>; win?: string }): IcsDay & { warn?: string } {
   const bad = !!o.tier && /凶/.test(o.tier);
-  return {
+  return calAm({
     title: `${o.name}${o.tier && !bad && !o.zang ? `（${o.tier}）` : ''}`, date: o.date, ...calTimes(o.date, o.hours, o.ban, o.win),
     url: o.ev === 'all' ? `${shareBase()}#/pick?e=all&m=${o.date.slice(0, 7)}&d=${o.date}` : calUrl(o.ev, o.date, o.name),
     ...(bad && !o.zang ? { warn: `留意：黄历上这天对「${o.name}」是${o.tier}，能改日子的另挑一天。` } : {}),
-  };
+  }, o.ev, o.name);
 }

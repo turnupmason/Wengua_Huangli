@@ -143,12 +143,15 @@ type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
  * 这天最能用的一个钟点（第十轮复测 p16-N2、p12-N2、p06-N1）：有好时辰给好时辰；没有的给白天不凶的那个，再没有给早晚能用的，都没有就直说。
  * 几天比一比、哪天去、单日详情同一处算。t 只在有好时辰时给。passed：今天已经过了的时辰（p29-N3）。
  */
+/** 白天先说的事（hourLabels.ts「|」），只剩傍晚夜里的好时辰：不叫人那时候去。 */
+export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.split('|')[1]?.includes(h.zhi);
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
   const best = bestHours(left, ban, win).hours[0];
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
   if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '白天没有好钟点，照约好的时间去就行' };
+  if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
   if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}` };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
@@ -194,3 +197,6 @@ export function whichDay<T extends AlmanacJudgedData>(days: T[], picked: T | nul
   if (!best || best.date === picked.date || cmpMine(best, picked) >= 0 || /凶/.test(tierOf(best)) /* 前后最好的也是凶：不劝人改到另一个凶日（r08-3） */) return { show: picked, kind: 'none' };
   return { show: best, kind: tierOf(best) === tierOf(picked) ? 'ahead' : 'better' };
 }
+/** 接亲只有下午的钟点：上午接亲的照当地来（N04-7、N04-13）。定好的那张卡、前一晚和当天的提醒同一句，不带句号；不该说给空。 */
+export const amLocal = (event: string | undefined, name: string, hour = ''): string =>
+  event === 'jiaqu' && name !== '领证' && Number(/(\d+)(?::\d\d)?–/.exec(hour)?.[1]) >= 11 ? '上午接亲的，照当地习惯定时间' : '';

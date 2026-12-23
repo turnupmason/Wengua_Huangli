@@ -5,6 +5,7 @@
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Fragment, Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { OWN } from '../domain/after';
 import { helpKind } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
@@ -324,6 +325,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hitName = (h: { label: string; said?: string }) => (h.said && OWN[h.said] ? h.said : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return null;
   return (
@@ -356,7 +358,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.hits.length === 1 && !marked ? <>{tidy(`看${found.hits[0].label}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : h.label}
+                {found.hits.length === 1 && !marked ? <>{tidy(`看${hitName(h)}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
               </button>
             ))}
           </p>

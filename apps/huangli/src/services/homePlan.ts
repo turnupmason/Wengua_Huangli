@@ -5,7 +5,7 @@ import { ANNIV, ASK_DAYS, asks, askSay, chainOf, isCare } from '../domain/after'
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import { leftSay } from '../domain/countdown';
-import { NO_HOUR } from '../domain/decisive';
+import { amLocal, NO_HOUR } from '../domain/decisive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, gap, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -110,17 +110,17 @@ function afterNotes(x: Coming): { at: string; title: string; body: string; hash:
     ...year];
 }
 /**
- * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。
- * 哪天合适和理发页同一处取（goodDays）。断网：照四周那天说。
+ * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说，带上往后头一个合适的。
+ * 哪天合适和理发页、定日卡同一处取（goodDays.ts nextCut）。断网：照四周那天说。
  */
 export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[]> {
   const s = eventState('titou', today);
   const cut = s.next ?? s.last; // 定好还没剪的也先排上：剪完他多半不再打开
   if (!cut) return [];
-  const j = jiaNow(), { couple, zhu } = pickDefaults('titou', j, nowClock().day);
-  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }])).then((x) => x.titou?.[0], () => undefined);
-  const at = good ? plus(good.date, -2) : plus(cut, 28);
-  return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '满四周了，哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
+  const good = await import('./goodDays').then((m) => m.nextCut(cut)).catch(() => undefined);
+  const late = !good || good.date > plus(cut, 28);
+  const at = late ? plus(cut, 28) : plus(good.date, -2);
+  return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${late ? '满四周了，' : ''}${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
 /** 刚过去七天里的忌日、做七。 */
@@ -178,6 +178,8 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
     return say;
   } catch { return kept[key] ?? ''; }
 }
+/** 同上，接亲只有下午钟点的带上「上午接亲的……」：提醒、前一晚那张卡用（N04-13）。 */
+export const hourLine = (x: { event?: EventId; name: string; date: string }): Promise<string> => hourSay(x).then((h) => [h, amLocal(x.event, x.name, h)].filter(Boolean).join('。'));
 /** 定好的日子，提醒里要带上的：还没打勾的准备、钟点、冲到谁。 */
 export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(openDates(today).map(async (x, i): Promise<PickedDay> => {
   const prep = prepOf(x.name, x.event);
@@ -187,7 +189,7 @@ export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(o
   const act = !!x.event || !!prep;
   // 理发、约饭这类小事只说前一晚和当天（L03-C、N14-4）；请客、暖房要备桌，照旧提前说
   const small = isSmall(x);
-  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? { hour: await hourSay(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? { hour: await hourLine(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }));
 
 /** 办完第二天的一句、回门和车险、预产期、应景：给 notices() 的 more。 */

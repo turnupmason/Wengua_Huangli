@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
+import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
 import { fixDay, openDates } from '../services/homeLine';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
@@ -40,12 +41,13 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
  */
 export async function deliverIcs(days: IcsDay[], name: string): Promise<string> {
   try {
-    const list = days.map((d) => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) }));
+    const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
+    const list = days.map((d) => say(hushDay(d, pickOf(d.url).ev?.id)));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) return native;
-    const file = new File([icsCalendar(list)], `${follow(name)}.ics`, { type: 'text/calendar' });
+    const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const n = list.length === 1 ? [list[0].ahead || []].flat() : [];
-    const at = `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点`;
+    const at = `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点${list.length === 1 && list[0].then ? '、第二天上午 10 点' : ''}`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
@@ -66,8 +68,8 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
 }
 
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
-/** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '' }: { label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+/** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
+export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '' }: { says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   async function add() {
@@ -87,18 +89,22 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
   }
   return (
     <span className="add-cal">
+      {says && <small>{tidyUser(says)}</small>}
       <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(label)}</button>
       {msg && <small role="status">{tidy(msg)}</small>}
     </span>
   );
 }
 
+/** 日历那条带的链接里是哪件事、哪天。 */
+function pickOf(url = '') {
+  const q = new URLSearchParams(/#\/pick\?(.*)$/.exec(url)?.[1] ?? '');
+  return { ev: EVENT_LIST.find((x) => x.id === q.get('e')), d: q.get('d') ?? '' };
+}
 /** p37-N2：加到日历的那一天也记成定下的日子（今日页倒数、提醒页都认，提醒页能去掉）；这件事已另定了别的日子的，不替人改。 */
 export function keepFromUrl(url = '', name = ''): string {
-  const q = new URLSearchParams(/#\/pick\?(.*)$/.exec(url)?.[1] ?? '');
-  const ev = EVENT_LIST.find((x) => x.id === q.get('e'));
+  const { ev, d } = pickOf(url);
   const e = ev?.id;
-  const d = q.get('d') ?? '';
   if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
   // 办过的不算；领证和婚礼是两件事
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
@@ -108,4 +114,7 @@ export function keepFromUrl(url = '', name = ''): string {
   return fixDay(e, d, name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
-export const AddToCalendar = ({ label, warn, ...d }: IcsDay & { label?: string; warn?: string }) => <CalendarButton key={d.date} label={label} warn={warn} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;
+export function AddToCalendar({ label, warn, ...d }: IcsDay & { label?: string; warn?: string }) {
+  const name = d.title.replace(/（.*$/, ''), pick = { name, date: d.date, event: pickOf(d.url).ev?.id };
+  return <CalendarButton key={d.date} label={label} warn={warn} name={name} says={calSays([pick])} days={() => [{ ...d, then: thenOf(pick) }]} />;
+}
