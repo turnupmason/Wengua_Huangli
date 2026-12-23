@@ -136,6 +136,9 @@ describe('理发', () => {
     const jia = ME('1995-03-03');
     const x = (await goodDays('2027-01-21', 14, [{ e: 'titou' }])).titou!;
     expect(x.map((d) => d.date)).toEqual([...oftenOf('2027-01-21', 8, [{ e: 'titou' }]).days, ...oftenOf('2027-01-29', 6, [{ e: 'titou' }]).days].filter((d) => /吉/.test(d.tiers[0].tier) && !d.tiers[0].none).map((d) => d.date));
+    // 除夕写明，初一到初三不列（和今日页的「最近一天」同一条，N03-5）
+    const eve = (await goodDays('2027-02-04', 5, [{ e: 'titou' }, { e: 'chuxing' }]));
+    expect([eve.titou, eve.chuxing].map((v) => v!.map((d) => [d.date, /^除夕/.test(d.note)]))).toEqual([[['2027-02-05', true]], [['2027-02-05', true]]]);
     const wk = (await weekOfDays('2027-01-21', jia)).things.find((t) => t.event === 'titou')!.days.map((d) => d.date);
     const page = async (h: string) => (await face(h, { jia }));
     const pick = await page('#/pick?e=titou&m=2027-01'), gn = await page('#/guonian');
