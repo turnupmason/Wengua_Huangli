@@ -643,7 +643,7 @@ function search0(q0: string, now: Date): EventSearch {
   // 第十轮 p21-7：搜「梦见蛇」去解梦，把字带过去，不用再写一遍；只写「解梦」的不带
   const dream = !!tool0 && tool0.words.includes('解梦'), said = dream && !(tool0 as { words: string[] }).words.includes(q);
   // 梦见谁的，书里就一句「想梦」；别的把「梦见」「掉」这些字去掉再查，整句照搬查不到（r21-30-1、r21-30-3）
-  const who = /梦[见到了]*(?:他|她|TA|前任|前男友|前女友|前夫|前妻|喜欢的人)(?:了|们)?$/i.test(q), thing = q.replace(/^.*?(?:梦见|梦到|做梦)/, '').replace(/^(?:了|自己|我|掉了?|脱|剪|被)+/, '').replace(/(?:掉了?|了|是什么意思|好不好|怎么回事)+$/, '') || q;
+  const who = /梦[见到了]*(?:他|她|TA|前任|前男友|前女友|前夫|前妻|喜欢的人)(?:了|们)?$/i.test(q), thing = q.replace(/^.*?(?:梦[见到]|做梦)/, '').replace(/^(?:了|自己|我|掉了?|脱|剪|被)+/, '').replace(/(?:掉了?|了|是什么意思|好不好|怎么回事)+$/, '') || q;
   if (dream && said && who) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '看书里怎么说「想梦」' }, none: `「${raw}」：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
   const tool = !tool0 || !said ? tool0 : CALENDAR_ONLY ? { href: `#/dianji/search?q=${encodeURIComponent(thing)}&f=minsu`, label: `到典籍的梦书里查「${thing}」` } : { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` };
   if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? 'App 里没有解梦。典籍里收着古人的梦书，有原文也有白话讲解，老话说得重，不用怕' : '可以到推算里看'}。` }) };
@@ -669,7 +669,7 @@ function search0(q0: string, now: Date): EventSearch {
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (SEASON.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」照节俗办：春联、福字一般在除夕（或腊月二十八、二十九）贴，不用另挑；想看那天的宜忌，看今日。` };
   if (OTHER_ARTS.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };
-  if (EX.test(q)) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '梦见了的，看书里怎么说' }, none: `「${raw}」不用挑日子。要是梦见了：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
+  if (EX.test(q)) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '梦到了的，看书里怎么说' }, none: `「${raw}」不用挑日子。要是梦到了：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
   if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits, link: today, ...(/票|股|基金|理财|币|投资/.test(q) ? {} : { more: [LUCK] }) /* 第十一轮 r28-6：花钱碰运气的事不推占问 */, none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
   if (/^[\x20-\x7e]+$/.test(raw)) return { hits, none: `没有找到「${raw}」。目前只能用中文搜，比如结婚搜「结婚」「婚礼」，搬家搜「搬家」。` };
   // 字面最接近的：和某个事项名或说法有连着两个字相同的，取最多的前三件（第十一轮 r09-2：原来不管连不连着，「换车牌」对到「考试面试」）
