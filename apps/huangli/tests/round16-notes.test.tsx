@@ -98,3 +98,16 @@ it('「我的」列最近动过的日课单，点了进那一张；没存过的�
   await waitFor(() => expect(text()).toContain('甲先生（虚构），还没定日子'));
   expect(r.container.querySelector(`a[href="#/pro?c=${encodeURIComponent(c.id)}"]`)).toBeTruthy();
 });
+
+it('两人生日都填了、没说自己是哪一位的，存 TA 不盖掉已填的生日，对得上就记下是哪一位', () => {
+  const read = () => { const s = JSON.parse(localStorage.getItem('huangli.jia.v2')!); return s.sets[s.cur]; };
+  for (const [birth, self] of [['1990-05-05', '男'], ['1992-06-06', '女'], ['1980-01-01', undefined]] as const) {
+    cleanup(); localStorage.clear();
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ birth: '1990-05-05', nvBirth: '1992-06-06' }] }));
+    const r = render(<SaveTa me={{ birth } as never} ta={{ birth: '1998-03-02' } as never} call="小林" />);
+    const b = [...r.container.querySelectorAll('button')].find((x) => x.textContent === '存下');
+    if (b) fireEvent.click(b);
+    expect(read()).toMatchObject({ birth: '1990-05-05', nvBirth: '1992-06-06' });
+    if (b) expect(read().self).toBe(self);
+  }
+});
