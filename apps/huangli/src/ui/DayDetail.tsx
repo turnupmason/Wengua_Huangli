@@ -806,7 +806,7 @@ function HourNotes({ hours, ban, win, ev, date }: { hours: NonNullable<AlmanacBa
     <>
       {ev === 'qifu' && best.some((h) => h.zhi === '酉') && <p className="alm-why-note">{tidy('去寺庙的留意：多数寺庙傍晚就关门，酉时（17–19 点）适合在家上香、还愿。')}</p>}
       {!over && ended.size > 0 && <p className="alm-why-note">{tidy(["今天的", [...ended].join('、'), "时已过。还可看", best.filter(h => !ended.has(h.zhi)).map(h => h.zhi).join('、'), "时。"])}</p>}
-      {over && <p className="alm-why-note">{tidy(`推荐的时辰今天都已经过了；${left.length ? `今天还要办的，${left.map((h) => hourLabel(h)).join('、')}不凶，可以用` : '剩下的都不好，不急的明天再办'}。`)}</p>}
+      {over && <p className="alm-why-note">{tidy(`推荐的时辰今天都已经过了；${left.length ? `今天还要办的，${left.map((h) => hourLabel(h)).join('、')}不凶，可以用` : '剩下的都不好，不急的另挑一天' /* 明天可能是凶（r27d-1） */}。`)}</p>}
     </>
   );
 }

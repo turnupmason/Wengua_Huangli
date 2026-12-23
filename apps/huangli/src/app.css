@@ -701,6 +701,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-hero p b { display: block; text-align: center; }
 }
 /* 第六轮 H-01、H-41：首屏好时辰一行，整行可点到十二时辰 */
+.app .leaf-cai { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ji); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
 .app .leaf-hours > button { min-height: 32px; margin: 0; padding: 0 4px; color: var(--ji); font: var(--fs-md)/1.5 var(--sn); text-align: center; }
 /* 第六轮 H-01：手机今日页首屏固定四样（总评、冲不冲你、好时辰、宜第一行）；撕页头、大日子再收一点 */
 @media (max-width: 680px) {

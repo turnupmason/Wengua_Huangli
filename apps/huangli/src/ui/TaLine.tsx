@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
+import { aloneSay, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
 import { plus } from '../domain/familyDays';
 import { shareBase } from '../domain/calendarShare';
 import { hasNativeBridge } from '../services/platform';
@@ -42,25 +42,26 @@ export function TaLine({ on }: { on?: string }) {
   // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
   if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{tidy('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}<span aria-hidden="true"> ›</span></button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
-  if (on && outOn(day)) return null; // 人在路上，不叫今天见面（r35c-3）
+  const away = outOn(day);
+  if (on && away && !just) return null; // 人在路上，不叫今天见面（r35c-3）；刚加好的说回来再约（r35d-5）
   const x = r.data?.key === key ? r.data : null;
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
   // 只记着的只说这天，不出主意（N31-13）
-  const flat = x?.b[i] && ta?.quiet ? `${when}${ta.name}那边${x.b[i].items.some((v) => v.word === '缓一缓') ? '不算特别顺' : '平平常常'}` : '';
-  const say = flat || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
+  const flat = x?.b[i] && ta?.quiet ? aloneSay(x.b[i], ta.name, when) : '';
+  const say = flat || (away && x ? `你${when}在外面，回来再约` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
   // 这天就合适的不再列别的日子，只有更好的才提一句
   const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day && !outOn(v.d)) : [], better = xs.find((v) => v.best);
   const pick = !/合适/.test(say) ? duoAhead(xs, (d) => weekday(d, today)) : !/^两人/.test(say) && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
-    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
+    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); } }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>
       {err && <p role="alert">{tidy(err)}</p>}
-      <div className="home-acts"><button type="submit" className="is-main">看今天</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button>{ta && <button type="button" onClick={() => { putTa(null); setAsk(false); }}>去掉{ta.name}</button>}</div>
+      <div className="home-acts"><button type="submit" className="is-main">看{when}</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button>{ta && <button type="button" onClick={() => { putTa(null); setAsk(false); }}>去掉{ta.name}</button>}</div>
       <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
     </form>
   );
@@ -72,7 +73,7 @@ export function TaLine({ on }: { on?: string }) {
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>换人</button></div>
-      {<p aria-busy={!say}>{say ? tidyUser(`${say}。${pick && !ta.quiet ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>}
+      {<p aria-busy={!say}>{say ? tidyUser(`${say}。${ta.quiet ? '只记着，不提醒。' : pick ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && (!again ? <p><small>{tidy('往后几个周末已放进手机日历。')}</small><button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p> /* 放过了不天天占一颗大按钮，快用完再提（r04-32-4） */ : <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} done={() => putAsk(`周末|${ta.name}`, today)} />)}
         <Together name={ta.name} today={today} once />

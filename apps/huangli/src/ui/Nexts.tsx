@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { aheadOf, eveHome } from '../domain/callHome';
-import { clockOf } from '../domain/drive';
+import { clockOf, inHours } from '../domain/drive';
 import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { shareBase } from '../domain/calendarShare';
@@ -30,16 +30,18 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   if (said) return <p role="status">{tidy(said)}</p>;
   if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span aria-hidden="true"> ›</span></button>;
   if (!r.data) return <p role="status">{tidy(r.error ? '网络断了，连上再看下一趟哪天好走。' : '正在看下一趟哪天好走…')}</p>;
-  const fix = (d: string, back: boolean) => {
+  /** 照上回那个钟点走，那天行不行（N18-R） */
+  const same = (h: string) => !!last.at && inHours(last.at, h);
+  const fix = (d: string, h: string, back: boolean) => {
     if (!fixDay('chuxing', d)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
-    if (last.at) putDrive({ go: { ...readDrive().go, [d]: last.at } });
+    if (last.at && same(h)) putDrive({ go: { ...readDrive().go, [d]: last.at } });
     if (back) fixDay('chuxing', plus(d, last.stay!), '返程');
-    setSaid(`定好了，下一趟 ${when(d)}${last.at && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(plus(d, last.stay!))}回` : ''}。首页会倒数。`);
+    setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(plus(d, last.stay!))}回` : ''}。首页会倒数。`);
   };
   return (
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
-      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}${last.at ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
-      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, !!last.stay)}>{tidy(`就定 ${mdOf(x.date)}${last.stay ? `，${mdOf(plus(x.date, last.stay))}回` : ''}`)}</button>)}</div>}
+      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}${x.h && !same(x.h) ? `，${x.h}` : ''}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
+      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, !!last.stay)}>{tidy(`就定 ${mdOf(x.date)}${last.stay ? `，${mdOf(plus(x.date, last.stay))}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}
     </div>

@@ -47,7 +47,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     const x00 = x000.k && (!/吉/.test(tier(x000.d, '理发剃头') ?? tier(x000.d, '理发') ?? '吉') || home?.done?.('理发', x000.d) || home?.sad?.(x000.d)) ? { ...x000, k: undefined } : x000;
     // 点了名叫人另挑的，按我家得真是凶（A1）
     const ji = x00.ji.filter((l) => (l === '大事' ? !BIG4.some((b) => /吉/.test(tier(x00.d, b) ?? '')) : /凶/.test(tier(x00.d, l) ?? '凶')));
-    const x0 = ji.length === x00.ji.length ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji });
+    const x0 = ji.length === x00.ji.length ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji, ...(x00.ji[0] === '大事' ? { md: true as const } : {}) }); // 有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）
     const x = x0.e && notMyZao(home, x0.l) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
@@ -55,7 +55,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     const say = homeSay(home, x.d, '今天');
     if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: home!.days.some((v) => v.sang && (v.date === x.d || v.date === plusOne(x.d))) ? 'sang' : true };
     // 开店的隔天说一件店里的事，和今日页首句同一件（todayLead.ts，L06-C）
-    if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: p.t, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };
+    if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: yi.length ? titleIn({ yi, j: x.j, p }) : p.t /* 「这一周」那行也写宜什么（r18d-1） */, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };
     if (yi.length === x.yi.length && p === x.p) return x;
     // 坐月子的不接「大事另挑」：本来就不办
     const y = { ...x, yi, p, j: yi.length ? x.j : undefined, ...(home?.yue?.(x.d) ? { ji: [] } : {}) };

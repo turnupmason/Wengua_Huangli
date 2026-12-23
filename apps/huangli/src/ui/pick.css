@@ -40,7 +40,7 @@
 .app .alm-grid:not(.as-list) .pick-now {
   top: 0; left: 0; padding: 1px; color: var(--on-zhu); background: var(--zhu-bg); border-radius: 4px;
 }
-.app .alm-cell.is-today .alm-mv { top: auto; bottom: 6px; }
+.app .alm-cell.is-today .alm-mv { top: auto; bottom: 50%; left: 4px; } /* 左上角是「今」，下面是等级字（r27d-5） */
 /* WebKit 在切换事项后偶尔把带印章的日期按钮拉到整行宽。每一天的点击区限在自己的列内。 */
 @supports (width: 1cqi) {
   .app .alm-grid:not(.as-list) { container-type: inline-size; }

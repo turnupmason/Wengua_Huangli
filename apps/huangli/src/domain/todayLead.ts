@@ -10,7 +10,7 @@ import type { Talk } from './talk';
 import { bigBad, bigOk, BIG_IDS, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
 
 /** yi：页面上的宜栏（按我家合看过的）；say：前面那句。 */
-export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], say: string, o: Pick<SmallOpt, 'night'> & { home?: Home } = {}): string {
+export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], say: string, o: Pick<SmallOpt, 'night'> & { home?: Home; h?: number } = {}): string {
   const { home } = o;
   // 家里有事的那天（忌日、定好的那件、前一天）只说那件事（C1）
   if (!tiers || home?.yue?.(f.date) || homeSay(home, f.date)) return '';
@@ -19,7 +19,7 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   // 理发每天都有人问，宜的事打头的那天也带一句；手上另有定好的事的不念叨（N16-17、r02-Q、L01-EE）
   const off = !home?.noHair && smallOff(tiers, { night: o.night }).includes('理发') && !say.includes('理发') && !home?.done?.('理发', f.date) && !home?.sad?.(f.date) && !home?.days.some((x) => x.date >= f.date && x.event !== 'titou');
   if (/大事|另挑|换一天|往后放/.test(say) || (!bad && common.length)) return off ? '理发改天。' : '';
-  const ok = homeYi(home, f.date, bigOk(tiers)); // 怀着孩子的不举安床、搬家，和提醒一样
+  const ok = (o.h ?? 0) >= 20 ? [] : homeYi(home, f.date, bigOk(tiers)); // 晚上 8 点起不算今天，和选日子一样（r27d-2） // 怀着孩子的不举安床、搬家，和提醒一样
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';

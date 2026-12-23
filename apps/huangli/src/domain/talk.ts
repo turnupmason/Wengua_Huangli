@@ -138,7 +138,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
   const tip = !o.shop && no(x.p) ? DAY_TIP.find((t) => ago(t) >= AGAIN_DAYS) ?? [x.p, ...DAY_TIP].sort((a, b) => ago(b) - ago(a))[0] : x.p;
   if ((parts.length < 2 && !o.trip) || o.yue || o.shop) put(whole ? (parts.length ? tip.s : `今天${tip.t}：${tip.s}`) : `${lead?.slow ? '' : '也'}${tip.t}`, form(tip));
   // 末尾一句：大事不宜的四天一回
-  put(!o.yue && !yi.length && x.ji.length && !lately(past, d, BIG, 4) ? once(BIG) : undefined);
+  put(!o.yue && !yi.length && x.ji.length && !lately(past, d, BIG, 4) && !parts.some((p) => p.v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? once(BIG) : undefined);
   const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${lead.head}` : `${whose}${lead.head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
   return end(t, x.yi.length ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
 }

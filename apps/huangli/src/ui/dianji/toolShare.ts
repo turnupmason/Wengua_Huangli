@@ -4,7 +4,7 @@
  */
 import { follow } from '../../domain/fanti';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, PAD, footH, inNight, isNight, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -68,7 +68,8 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
   canvas.height = top + need + footH(!!qrOf(x.qr?.url)) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
   const h = canvas.height;
-  const { ink } = cardInk(x);
+  const night = !x.sang && isNight(); // 手机用深色的，这张也出深色（r35-F）；丧事照旧素色
+  const [ink, main, sub2, dot] = night ? ['#f4ecd6', '#f1eadb', '#d3cbb9', '#e0bd7a'] : [cardInk(x).ink, '#1f1c17', '#4a453c', '#7a5a22'];
   paintLeaf(ctx, h, { left: x.tool, sang: x.sang });
   ctx.textBaseline = 'alphabetic';
   const center = (s: string, y: number, font: string, color: string) => {
@@ -79,12 +80,12 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   };
   let y = yBig;
   for (const r of big) {
-    center(r, y, `700 84px ${SERIF}`, '#1f1c17');
+    center(r, y, `700 84px ${SERIF}`, main);
     y += 100;
   }
   y -= 100 - 66;
   for (const r of sub) {
-    center(r, y, `40px ${SANS}`, '#4a453c');
+    center(r, y, `40px ${SANS}`, sub2);
     y += 56;
   }
   rule(ctx, yRule);
@@ -92,13 +93,13 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   ctx.font = `38px ${SANS}`;
   y = top;
   for (const rows of items) {
-    ctx.fillStyle = '#7a5a22';
+    ctx.fillStyle = dot;
     ctx.save();
     ctx.translate(PAD + 84, y - 13);
     ctx.rotate(Math.PI / 4);
     ctx.fillRect(-6, -6, 12, 12);
     ctx.restore();
-    ctx.fillStyle = '#1f1c17';
+    ctx.fillStyle = main;
     for (const r of rows) {
       ctx.fillText(r, PAD + 120, y);
       y += 56;
@@ -108,6 +109,8 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
 }
 
+const paint = (x: ToolCard) => (x.sang ? (c: HTMLCanvasElement) => draw(c, x) : inNight((c) => draw(c, x)));
+
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
 export async function shareCard(x: ToolCard) {
   // 第十轮 p38-N3：没给二维码的（小六壬、眼跳、宿曜、起名、做七……）补上当前这个工具的，只带工具名，不带地址里的资料；p38-N4：说「今天」的印上是哪天
@@ -115,11 +118,11 @@ export async function shareCard(x: ToolCard) {
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码打开这一页' : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
-  return sharePng((c) => draw(c, x), `问卦黄历-${x.file}.png`);
+  return sharePng(paint(x), `问卦黄历-${x.file}.png`);
 }
 
 /** 只画不送：选日子免费预告那一天的分享图（按钮自己出预览）。 */
-export const toolCardFile = (x: ToolCard) => renderPng((c) => draw(c, x), follow(`问卦黄历-${x.file}.png`));
+export const toolCardFile = (x: ToolCard) => renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
 
 /** 用户选择的是复制，失败时保留当前页面和原文。 */
 export async function copyWords(text: string): Promise<string> {

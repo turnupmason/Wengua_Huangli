@@ -118,7 +118,7 @@ describe('第二批（L01、N07、r07、r05）', () => {
     at('2026-12-24');
     const hash = `#/pick?e=kaoshi&m=2026-12&d=2026-12-30&n=${encodeURIComponent('考试')}&from=cal`;
     const wait = async (c: HTMLElement) => { for (let i = 0; i < 30 && !/看今天对你/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 150)); };
-    expect(await face(hash, { tag: 'r17c-born', act: wait })).toMatch(/生日也没了的，一起填回来/);
-    expect(await face(hash, { tag: 'r17c-born2', jia: { single: true, birth: '1998-03-25' } as never })).not.toMatch(/生日也没了的/);
+    expect(await face(hash, { tag: 'r17c-born', act: wait })).toMatch(/以前填过生日的，也填回来/);
+    expect(await face(hash, { tag: 'r17c-born2', jia: { single: true, birth: '1998-03-25' } as never })).not.toMatch(/以前填过生日的/);
   });
 });

@@ -86,6 +86,12 @@
 | 腊八、除夕 | 首页点开倒数，也有「古书里怎么写…… ›」 | `ui/NextThing.tsx`（`LineMore`） |
 | 典籍复制（改） | 「复制这一条，带出处」紧跟在搜到的那条下面；「复制整节」在节末 | `ui/dianji/Markdown.tsx` |
 | 日课单列表 | 「先导出存一份」点了直接存文件 | `ui/ProView.tsx` |
+| 首页 | 「3月4日也是次吉，看这天」点了直接带到那天；财神方位和旁边同色、不断行 | `ui/TodayView.tsx`、`app.css`（`.leaf-cai`） |
+| 首页倒数 | 只剩一件的直接写是哪件，不写「另有 1 件」 | `services/homeLine.ts` |
+| 小工具结果 | 手机用深色的，分享图也是深色；「存下，我是男方」「我是女方」并排两颗 | `ui/dianji/toolShare.ts`、`ui/dianji/toolResults.css` |
+| 从手机日历点回来 | 资料还在的不问生日；真没了才留一行「以前填过生日的，也填回来 ›」 | `ui/NextThing.tsx`（`CalBirth`） |
+| 定过的日子 | 「过了吗？」多一颗「过了」；换过日子的写「换好看一眼日历」 | `ui/NextThing.tsx` |
+| 过大礼、订婚 | 时辰和婚嫁同一套：和新人不合的列在「不推荐」 | `ui/DayDetail.tsx`、`ui/ProView.tsx` |
 
 ## 四、改界面时要留意的
 

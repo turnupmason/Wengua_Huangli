@@ -12,7 +12,7 @@ export const yearOfTable = (today: string) => Number(today.slice(0, 4)) + (today
 export async function yearRows(event: EventId, today: string): Promise<{ line: string; good: boolean }[]> {
   const y = yearOfTable(today), now = today.slice(0, 7);
   const ms = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`).filter((m) => m >= now);
-  const got = await Promise.all(ms.map((m) => fetchTeaser(m, event, m === now ? today : `${m}-01`, undefined, undefined, false, undefined, 'month')));
+  const got = await Promise.all(ms.map((m) => fetchTeaser(m, event, today /* 和按事页翻月一样从今天问起；从那个月一号问，太远的不答（r33d-1） */, undefined, undefined, false, undefined, 'month')));
   return got.map((t, i) => {
     const b = t.best, tag = b && [b.late, b.sj?.replace(/（.*?）/g, '')].filter(Boolean).join('，');
     return { good: t.top > 0, line: b ? `${mdOf(b.date)}（${weekOf(b.date)}）${b.tier}${tag ? `，${tag}` : ''}` : `${Number(ms[i].slice(5))}月没有` };
@@ -26,9 +26,9 @@ export function YearImage({ event, name, today, auto = false }: { event: EventId
     setSay('正在排全年的日子…');
     try {
       const rows = await yearRows(event, today);
-      await shareCard({ tool: '全年一览', big: `${y}年${name}`, sub: `每个月最好的一天${rows.some((r) => !r.good) ? '，没有上吉、次吉的月份写「平」' : ''}`, lines: rows.map((r) => r.line), file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
+      await shareCard({ tool: '全年一览', big: `${y}年${name}`, sub: `每个月最好的一天${rows.some((r) => !r.good) ? '，没有上吉、次吉的月份写「平」' : ''}`, lines: [...(event === 'kaiye' ? ['老店年后开门：初四到初八照习俗开，不用另挑'] : []) /* r33d-2 */, ...rows.map((r) => r.line)], file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
       setSay('');
-    } catch { setSay('网络断了，连上再点一次。'); }
+    } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };
   return <p className="alm-state" ref={box}><button type="button" className="dj-inline" onClick={() => void go()}>{tidy(`${y}年全年一览，存成一张图`)}<span aria-hidden="true"> ›</span></button>{say && <span role="status"> {tidy(say)}</span>}</p>;
 }

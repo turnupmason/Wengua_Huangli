@@ -12,7 +12,7 @@ import { zuoqi } from './zuoqi';
 
 export type DayKind = 'birth' | 'ji' | 'wed' | 'cert' | 'move' | 'open' | 'other' | 'god';
 /** m、d：忌日是农历；生日看 solar：过公历的（solar）是公历，没有这一项是农历；别的是公历。from：公历的那一天，知道年份才有（算第几周年、冲不冲寿星）；只存这台设备，发给家人时不带。zhi：家人发来的带着属相（地支），两边算周末提前过才说同一天。 */
-export interface FamilyDay { id: string; kind: DayKind; name: string; m: number; d: number; from?: string; solar?: true; zhi?: string; /** 「别的」提前几天说，没有就是 3 天（N38-3） */ lead?: number }
+export interface FamilyDay { id: string; kind: DayKind; name: string; m: number; d: number; from?: string; solar?: true; zhi?: string; /** 「我家」里的夫妻、孩子：多半同住，不叫人打越洋电话（37d-1） */ near?: true; /** 「别的」提前几天说，没有就是 3 天（N38-3） */ lead?: number }
 /** 「别的」能选提前几天说；到期、续保、年检这类默认两周。 */
 export const LEADS = [1, 3, 7, 14, 30];
 export const leadOf = (name: string) => (/到期|续|保险|年检|年审|签证|护照|合同|体检/.test(name) ? 14 : 3);
@@ -113,8 +113,8 @@ export function weekendOf(date: string): [string, string] | undefined {
  * on：就是这天。几点上香要说死，请不请亲戚早几天就该问了，不再说（N28-1）。
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
-export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false): string[] {
-  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : ['老习俗：煮碗长寿面，不在身边的打个电话', ...(x.date && callHome(x.date) ? [callHome(x.date)] : [])];
+export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false): string[] {
+  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : ['老习俗：煮碗长寿面，不在身边的打个电话', ...(!x.near && x.date && callHome(x.date) ? [callHome(x.date)] : [])];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];

@@ -108,8 +108,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
  * 早的那天不上班、另有上班日的，后一天写「上班日」。
  */
 export function nearBetter(t: Teaser, o: CardOpts): Near | undefined {
-  // 非走不可才挑的凶日、有别的可推时的除夕到初三，不当「最近的好日子」推（N18-B）
-  const ok = cardRows(t, o).filter((r) => !o.must || !/凶/.test(r.day.tier)), pick = ok.filter((r) => !o.must || o.home || !yearEnd('', r.day.date));
+  // 哪件事都不推凶日：「这个月相对好一点的」也可能是凶（r22d-1：这天凶，又叫人换到这天）；有别的可推时的除夕到初三，不当「最近的好日子」推（N18-B）
+  const ok = cardRows(t, o).filter((r) => !/凶/.test(r.day.tier)), pick = ok.filter((r) => !o.must || o.home || !yearEnd('', r.day.date));
   const eve = o.must && !o.home ? ok.find((r) => isEve(r.day.date) && good(r.day)) : undefined, p0 = pick[0]?.day;
   if (eve && p0 && p0.date > eve.day.date) return { d: eve.day.date, t: eve.day.tier, best: { d: p0.date, t: p0.tier, after: true } };
   const [a, b] = (eve && p0 ? [pick[0], eve] : pick.length ? pick : ok).slice(0, 2).map((r) => r.day).sort((x, y) => x.date.localeCompare(y.date));

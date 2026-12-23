@@ -20,7 +20,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -54,6 +54,8 @@ function save(event: EventId, dates: string[], name?: string): boolean {
 /** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
 export const calHour = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.h;
+/** 日历里那条已经换过一回（r36d-2：刚换好，红框还叫人去换）。 */
+export const calSwapped = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.w;
 /** 手机日历里还留着的旧那天；ok：说删好了。 */
 export const oldCal = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.o;
 export function clearOldCal(e: EventId, d: string): void {
@@ -62,12 +64,13 @@ export function clearOldCal(e: EventId, d: string): void {
 }
 export function markCal(e: EventId, d: string, h?: string): void {
   const all = infos(), k = `${e}|${d}`;
-  if (readPicked()[e]?.includes(d) && (!all[k]?.c || h !== undefined)) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], c: 1, ...(h !== undefined ? { h } : {}) } })); } catch { /* 记不下，下次再问 */ }
+  if (readPicked()[e]?.includes(d) && (!all[k]?.c || h !== undefined)) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], c: 1, ...(h !== undefined ? { h } : {}), ...(all[k]?.c ? { w: 1 } : {}) } })); if (all[k]?.c) window.dispatchEvent(new Event(EVT)); } catch { /* 记不下，下次再问 */ }
 }
 /** 换成这一天（这件事原来定的都换掉）；date 为 null：这件事不定了。name：页面上的叫法（「领证」），和事项同名的不用给。存不了（无痕、满了）返回 false。 */
 export const setPicked = (event: EventId, date: string | null, name?: string): boolean => save(event, date ? [date] : [], name);
 /** 再加一天，原来的留着。 */
-export const addPicked = (event: EventId, date: string, name?: string): boolean => save(event, [...new Set([...(readPicked()[event] ?? []), date])].sort(), name);
+/** out：换掉的那几天，和新的一次存：分两次存，旧那天放进过手机日历的记号就没了（r12-N1）。 */
+export const addPicked = (event: EventId, date: string, name?: string, out: string[] = []): boolean => save(event, [...new Set([...(readPicked()[event] ?? []).filter((d) => !out.includes(d)), date])].sort(), name);
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
@@ -207,7 +210,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
     if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
       const near = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year?.near;
-      if (near && daysTo(date, near.date) > 14 && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}`, swap: '' });
+      if (near && daysTo(date, near.date) > 14 && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
     if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);

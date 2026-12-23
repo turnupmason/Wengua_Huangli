@@ -868,7 +868,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   const showHours = (list: string[]) => hourText(clockSay(list).join('、'));
   const hrs = (re: RegExp) => z?.hours.filter((h) => re.test(h.verdict) && !jieTag(h) && !offZhi.has(h.zhi)).map((h) => h.zhi) ?? [];
   const ok = hrs(/吉/).filter((x) => !best.includes(x) && !(isToday && hourGone(x, clock.h)));
-  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const same = b.length > 0 && b.every((x) => z?.hours.find((h) => h.zhi === x)?.verdict === g.level); /* 一样是大吉却没列在最好里，说清为什么（r27b-D2） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same ? `，办别的事也是${g.level}，只是先列不用避的` : '' /* 列与不列都说清为什么（r27c-2） */}` : ''; };
+  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const same = xs === ok ? b.filter((x) => z?.hours.find((h) => h.zhi === x)?.verdict === g.level) : []; /* 一样是大吉却没列在最好里，说清为什么（r27b-D2、r27d-3） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same.length ? `，${same.length < b.length ? `${same.map((x) => `${x}时`).join('、')}` : ''}办别的事也是${g.level}，只是先列不用避的` : ''}` : ''; };
   const bad = hrs(/凶/);
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const { leaf, far, noFar } = useNoFar(date);
@@ -915,7 +915,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
       {z && !calm && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze('标「长途避」的，只管出差、旅行、回老家，平常出门照常。') : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的不算，不用看好坏；小字是按上个月排的，留着参考。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
+          <HourClock go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze('标「长途避」的，只管出差、旅行、回老家，平常出门照常。') : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的不算，不用看好坏；小字是按上个月排的，留着参考。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业、理发的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
           <dl className="zl-sum">
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : '平常办事挑', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`, away(best)])}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? '钟点不用挑，照原来的时间。' : '不用挑时辰，照常过。'}{g.past.length > 0 && date < MAX_DAY && <button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button>}</dd></div>}
@@ -1084,7 +1084,7 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
   const last = following(today);
   const jq = eventState('jiaqu', today);
   const wed = jq.name === '领证' && (!!jq.next || jq.rest) && readAsk().nowed !== 'x' /* 说了不办婚礼（r15-N7） */;
-  const mine = [...new Set<EventId>([...(wed ? ['jiaqu'] as EventId[] : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(last && !['kaoshi', 'jisi', 'jizao' /* 送灶的日子是定的（r18c-2） */, 'anchuang', 'kaiye'].includes(last) && !isSang(labelOf(last)) ? [last] : []), ...(own ? ids : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest)); });
+  const mine = [...new Set<EventId>([...(wed ? [] /* 这里只看七天，办婚礼来不及（p13d-4） */ : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(last && !['kaoshi', 'jisi', 'jizao' /* 送灶的日子是定的（r18c-2） */, 'anchuang', 'kaiye'].includes(last) && !isSang(labelOf(last)) ? [last] : []), ...(own ? ids : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest)); });
   const { ok, tierOn } = useOften(date, mine);
   if (!ok) return null;
   // 第十轮：几件都不宜的日子，常看那一排已直接写最近的好日子，不再说第二遍
@@ -1100,7 +1100,7 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
     <p className="today-next">
       最近的好日子：{next.map(({ id, d }) => {
         const [, m, dd] = d.split('-').map(Number);
-        return <button key={id} type="button" onClick={() => onPick(id, d)}>{wed && id === 'jiaqu' ? '婚礼' : short(id)} {m}月{dd}日（周{WEEK[new Date(`${d}T12:00:00`).getDay()]}）›</button>;
+        return <button key={id} type="button" onClick={() => onPick(id, d)}>{short(id)} {m}月{dd}日（周{WEEK[new Date(`${d}T12:00:00`).getDay()]}）›</button>;
       })}
     </p>
   );

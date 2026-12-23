@@ -10,7 +10,7 @@ import { driveDay, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
-import { calHour, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
+import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
@@ -63,7 +63,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
   const on = !!it;
   // 网页放进手机日历的那条自己不会变（r12-N1）
   const old = (ds: string[]) => (!hasNativeBridge() && ds.some((d) => inCal(event, d)) ? '手机日历里旧的那条还会响，要自己删掉。' : '');
-  const swap = () => { at.forEach((d) => dropPicked(event, d)); return fixDay(event, date, name); };
+  const swap = () => fixDay(event, date, name, at);
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
     setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
@@ -97,7 +97,7 @@ export function PickChanges({ event }: { event?: EventId }) {
   useEffect(() => { xs.filter((x) => !x.worse).forEach(sawChange); }, [xs.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return xs.length ? <div className="pick-change" role="status">{xs.map((x) => (
     <p key={`${x.event}|${x.date}`} className={x.worse ? 'is-worse' : undefined}>
-      <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}{x.worse && calHour(x.event, x.date) && tidy('手机日历里那条还是原来的钟点，点「看看原因」去换掉。') /* r36c-1 */}
+      <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}{x.worse && calHour(x.event, x.date) && !calSwapped(x.event, x.date) && tidy('手机日历里那条还是原来的钟点，点「看看原因」去换掉。') /* r36c-1 */}
       <span className="pick-acts"><a href={x.hash}>{x.swap ? '看看原因' : '看这天'}<span aria-hidden="true"> ›</span></a>{x.worse && <a href={x.swap}>换一天<span aria-hidden="true"> ›</span></a>}<button type="button" onClick={() => keepChange(x)}>知道了</button></span>
     </p>
   ))}</div> : null;

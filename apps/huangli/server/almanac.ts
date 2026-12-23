@@ -469,8 +469,8 @@ function hourInfo(event: EventId, date: string, zhu?: Zhu, couple?: Couple, tier
   // 补做2（x6-B3）：卡上这句和推荐时辰、核对单（hourSay xphSay）同一句；开头「＃」告诉 fewTag 不再冠「白天能用的时辰只有」
   const xpR = ['大吉', '吉', '次吉', '平'];
   const xpPick = [...inWin].sort((x, y) => xpR.indexOf(x.verdict) - xpR.indexOf(y.verdict) || win.indexOf(x.zhi) - win.indexOf(y.zhi))[0];
-  const xpKinds = [...new Set(inWin.flatMap((h) => (h.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1] ?? '').filter(Boolean)))].join('、') || '不合';
-  const xphOnly = !b && event === 'jiaqu' && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi].replace(/）$/, `；也和新人${xpKinds}）`) /* 第九轮回归 N4 */}，介意的另挑一天` : undefined;
+  const xpKinds = [...new Set((xpPick?.bad ?? []).map((x) => /的生肖(相刑|相破|相害)/.exec(x)?.[1] ?? '').filter(Boolean))].join('、') || '不合';
+  const xphOnly = !b && (event === 'jiaqu' || ruleOf(event) === 'dinghun') && !okRec.length && xpPick ? `＃${span}的好时辰都和新人${xpKinds}，实在要用这天，可退一步用${PERIOD[xpPick.zhi].replace(/）$/, `；也和新人${xpKinds}）`) /* 第九轮回归 N4 */}，介意的另挑一天` : undefined;
   const few = xphOnly ?? (!b && okRec.length && okRec.length <= 2 ? `${okRec.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' /* 第九轮回归 N4：不接在时辰括号后面再起括号 */ : ''}` : undefined);
   // 好时辰到几点为止；一直到这件事的时段末尾的不写（decisive.ts goneToday）
   const last = (okRec.length ? okRec : inWin).slice(-1)[0];

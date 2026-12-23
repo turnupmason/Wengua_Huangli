@@ -316,7 +316,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
       <p>{tidyUser(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`)}</p>
       <label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label>
       <div className="dj-share">
-        {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>我是{s}方，存下</button>)}
+        {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
       </div>
       <p><small>{tidy(`存下以后，${name.trim() || 'TA '}的生日也记进「家里的日子」，到日子、合适见面的前一晚会提醒。${stays('home', '生日和称呼')}。`)}</small></p>

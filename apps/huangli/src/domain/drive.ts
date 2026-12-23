@@ -26,7 +26,7 @@ export function roadSay(v: string, road?: Trip['road'], told = false): string {
 /** 一串日子各说哪一句：前面说过不宜的，七天里不再说。bad：上一回说不宜是哪天。 */
 export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true, /** 自己开了「每天说一声」的，不宜的天天照说 */ each = false): Record<string, string> {
   return Object.fromEntries([...days].sort().map((d) => {
-    const t = tier(d), s = tripSay(t, d, bad && !each ? dayNo(d) - dayNo(bad) : 99, car);
+    const t = tier(d), s = each && t === '平' ? ['今天出远门照常走', '今天出远门不好不坏，照常走'][dayNo(d) % 2] /* 自己开了的，能走的平日子也说（N18-S） */ : tripSay(t, d, bad && !each ? dayNo(d) - dayNo(bad) : 99, car);
     if (s.includes('不宜出远门')) bad = d;
     return [d, s];
   }));
@@ -37,6 +37,8 @@ export const clockOf = (at: string) => `${Number(at.slice(0, 2))} 点${at.endsWi
 export const ringAt = (go: string, set?: string) => (set && set <= go ? set : [set ?? '08:00', `${String(Math.max(0, Number(go.slice(0, 2)) - 1)).padStart(2, '0')}:${go.slice(3)}`].sort()[0]);
 const spans = (h = '') => [...h.matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */
+/** 这个钟点在不在「5–7 点、19–21 点」里头；没给钟点的不算。 */
+export const inHours = (at: string, h: string): boolean => { const v = Number(at.slice(0, 2)) + Number(at.slice(3)) / 60; return spans(h).some(([a, b]) => v >= a && v < b); };
 export function goSay(at: string, bad: string | undefined, best = ''): string {
   const h = Number(at.slice(0, 2)) + Number(at.slice(3)) / 60, clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);

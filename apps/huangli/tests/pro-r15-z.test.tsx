@@ -23,23 +23,25 @@ afterEach(() => { vi.useRealTimers(); cleanup(); localStorage.clear(); vi.restor
 
 describe('一个时辰一种说法（N39-1、2）', () => {
   it('十二个时辰每个都有着落；卡上写几点能用，定日后就推荐那几个', () => {
-    let few = 0, none = 0;
+    let few = 0, back = 0;
     for (const e of ['dinghun', 'jiaqu', 'anchuang']) for (const m of ['2027-02', '2027-04', '2027-06', '2027-09', '2027-10']) for (const d of event(e, m, true).filter(isGood)) {
       const b = basis(e, d.date);
       const kinds = hourKinds(b.hours!, b.judged?.cautions, e);
       expect(kinds.size, d.date).toBe(12);
       const usable = [...kinds].filter(([, k]) => ['rec', 'calm', 'back'].includes(k)).map(([z]) => z);
-      if (noHourDay(d)) { none += 1; expect(usable, `${e} ${d.date}`).toEqual([]); }
+      if (noHourDay(d)) expect(usable, `${e} ${d.date}`).toEqual([]);
+      if (d.few?.startsWith('＃')) { back += 1; expect([...kinds.values()], `${e} ${d.date}`).toContain('back'); }
       if (d.few && !d.few.startsWith('＃')) { few += 1; for (const z of usable) expect(d.few, `${e} ${d.date} ${z}`).toContain(PERIOD[z]); }
     }
     expect(few).toBeGreaterThan(0);
-    expect(none).toBeGreaterThan(0);
+    expect(back).toBeGreaterThan(0);
   });
-  it('一个能用的时辰都没有的不当能用；等级、排序键一个不动，选日子那边不受影响', () => {
+  it('好时辰都和新人刑破害的，退一步列一个，选日子和日课单同一句；等级、排序键一个不动（r11d-2）', () => {
     const [pro, plain] = [event('dinghun', '2027-09', true), event('dinghun', '2027-09', false)];
     const day = (xs: typeof pro) => xs.find((d) => d.date === '2027-09-06')!;
-    expect(noHourDay(day(pro))).toBe(true);
-    expect(noHourDay(day(plain))).toBe(false);
+    expect(noHourDay(day(pro))).toBe(false);
+    expect(day(pro).few).toMatch(/^＃.*可退一步用酉时/);
+    expect(day(pro).few).toBe(day(plain).few);
     const key = (xs: typeof pro) => JSON.stringify(xs.map((d) => [d.date, d.level, d.zonghe]));
     expect(key(pro)).toEqual(key(plain));
   });

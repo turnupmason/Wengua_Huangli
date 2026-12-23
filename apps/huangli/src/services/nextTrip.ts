@@ -3,12 +3,13 @@ import { nowClock } from '../domain/almanacShared';
 import { occurrences, plus } from '../domain/familyDays';
 import { fetchOften } from './api';
 import { goAt } from './drive';
+import { bestHour } from './homePlan';
 import { readFamily } from './family';
 import { loadStore } from './jia';
 import { daysTo, comingDates } from './picked';
 import { pickDefaults } from './pickArgs';
 
-export interface TripDay { date: string; tier: string }
+export interface TripDay { date: string; tier: string; h: string }
 /** 往后 24 天里能走的，吉的在前、近的在前；自己另外定了事、记了「别的」日子（店里满房）的那天不推。取不到就抛。 */
 export async function nextTrips(today: string): Promise<TripDay[]> {
   const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day), from = plus(today, 1);
@@ -17,7 +18,8 @@ export async function nextTrips(today: string): Promise<TripDay[]> {
   const ok = parts.flatMap((p) => p.days).flatMap(({ date, tiers: [t] }) => (t && !t.none && !/凶/.test(t.tier) && !busy.has(date) ? [{ date, tier: t.tier }] : []));
   // 头一个好日子；它前面有不好不坏、能早点走的，一起给（N18-O：只看二十来天，回一句「没有」）
   const good = ok.filter((x) => /吉/.test(x.tier)), soon = ok.find((x) => !/吉/.test(x.tier) && (!good[0] || daysTo(good[0].date, x.date) > 7));
-  return (soon ? [soon, ...good] : good).slice(0, 2);
+  // 每天带上那天能走的钟点，和选日子同一处（N18-R：照上回 9 点半走，那天只有 5–7 点能用）
+  return Promise.all((soon ? [soon, ...good] : good).slice(0, 2).map(async (x) => ({ ...x, h: await bestHour('chuxing', '出远门', x.date) })));
 }
 /** 上回几点走、去了几天（定过返程的才知道）。 */
 export function lastTrip(date: string): { at?: string; stay?: number } {

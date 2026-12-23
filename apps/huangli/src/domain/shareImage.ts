@@ -320,8 +320,9 @@ let SANG = '#4a4a46';
 const colors = () => [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG];
 const setColors = (c: string[]) => { [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG] = c; };
 const NIGHT = ['#111816', '#202a26', '#35504a', '#f4ecd6', '#f4ecd6', '#4a4437', '#ff9181', '#8fce9f', '#f1eadb', '#d3cbb9', '#bbb3a2', '#e0bd7a', '#5a5a55'];
+export const isNight = () => !!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches;
 export const inNight = (draw: (c: HTMLCanvasElement) => void) => {
-  if (!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches) return draw;
+  if (!isNight()) return draw;
   return (c: HTMLCanvasElement) => { const day = colors(); setColors(NIGHT); try { draw(c); } finally { setColors(day); } };
 };
 

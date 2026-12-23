@@ -10,6 +10,8 @@ import { dayNo, plainTip, type DayTip } from './dayTip';
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
   days: { name: string; date: string; sang?: boolean; event?: EventId; every?: true }[];
+  /** 家里人的生日：倒数那行已经说了，不另起一句。 */
+  born?: { name: string; date: string }[];
   /** 这天还怀着。 */
   preg?: (d: string) => boolean;
   /** 这天还在坐月子（孩子出生 42 天内，L05-G）。 */
@@ -127,8 +129,10 @@ const DIAN_OFF: [string, string][] = [
   ['适合陪陪家里人', '店里的事先放放，和家里人吃顿饭'], ['适合想想店里', '店里哪样做得最好，记下来'], ['适合给老客问好', '给常来的客人发句问候'],
   ['适合看看街景', '路过别家店，看看人家怎么布置'], ['适合翻翻旧账', '翻翻店里的老照片、旧单子'],
 ];
+/** 家里人（不是自己）过生日的那天。 */
+const bornOn = (h: Home, d: string) => !h.sad?.(d) && [...h.days, ...(h.born ?? [])].some((x) => x.date === d && /生日$/.test(x.name) && !/^[你我]/.test(x.name));
 /** 这天的小事说店里的：开业前、开了业都隔天说，三天里至少有一天（L06-C）。 */
-export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop) || (!!h.again && d < h.again)) && dayNo(d) % 2 === 0;
+export const shopDay = (h: Home | undefined, d: string) => !!h && ((!!h.open && d < h.open) || (!!h.shop && d >= h.shop) || (!!h.again && d < h.again)) && dayNo(d) % 2 === 0 && !bornOn(h, d);
 /** 家里有白事时不说的：扔东西、理发、收拾打扮、热闹事。 */
 const SAD = /扔|清出|旧|删|过期|退掉|剪|理发|新衣|打扮|逛|会会朋友|见个面/;
 const SAD_TIP: [string, string][] = [['适合说说话', '和家里人坐坐，说说话'], ['适合吃口热的', '饭趁热吃，别顾不上自己'], ['适合回回问候', '亲友发来的问候，有空慢慢回'], ['适合记两笔', '要办的写在纸上，不怕漏'], ['适合看看照片', '想看照片的，翻出来看看'], ['适合慢慢来', '事情一件件来，不着急'], ['适合走一走', '出门走一段，透透气'], ['适合打个电话', '给家里长辈打个电话，问声好'], ['适合理证件', '要用的证件、单子放一起']];
@@ -152,8 +156,7 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   if (h?.yue?.(d)) return pick(YUE, d);
   if (h?.away?.(d) && !h.sad?.(d)) return pick(AWAY, d);
   // 家里人过生日的那天先说生日，不说店里的事（r18c-3）
-  const born = !h?.sad?.(d) && h?.days.find((x) => x.date === d && /生日$/.test(x.name) && !/^[你我]/.test(x.name));
-  if (born) return { d, t: '适合陪着吃顿饭', s: '回去一起吃顿饭，回不去的打个电话' };
+  if (h && bornOn(h, d)) return { d, t: '适合陪着吃顿饭', s: '回去一起吃顿饭，回不去的打个电话' };
   if (h && shopDay(h, d)) {
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);

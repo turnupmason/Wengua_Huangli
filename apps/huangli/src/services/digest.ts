@@ -64,6 +64,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const open = kai.find((x) => x.date > today && !isAgain(x));
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
+    born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),

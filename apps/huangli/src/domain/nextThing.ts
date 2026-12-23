@@ -129,4 +129,6 @@ export const stageAt = (p: Prep, n: number) => stagesOf(p).filter(([, , at]) => 
 /** event：选日子里定的那件事。叫法和事项都认不出的给空。 */
 /** 日历里提前几天各响一次：要备的事 7 天，立碑、婚礼、搬家这类再加 45 天（L06-A）；已经过了的不排。 */
 export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p?.d14 ? 14 : 0, p ? 7 : 0].filter((n) => n && n < left); };
-export const prepOf = (name: string, event?: EventId): Prep | undefined => (memoOf({ name, event }) ? undefined : PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1];
+const OWNER = /定做的柜子|新房还差|新房交钥匙|过户/; // 租房的用不上（p16d-2）
+export const prepOf = (name: string, event?: EventId): Prep | undefined => { const p = prep0(name, event); return p && /租/.test(name) && /搬/.test(name) ? Object.fromEntries(Object.entries(p).map(([k, xs]) => [k, (xs as string[]).filter((x) => !OWNER.test(x))])) as unknown as Prep : p; };
+const prep0 = (name: string, event?: EventId): Prep | undefined => (memoOf({ name, event }) ? undefined : PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1];

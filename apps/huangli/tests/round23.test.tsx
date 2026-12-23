@@ -128,3 +128,23 @@ describe('第二十三批：又几处', () => {
     expect(homeSay({ days: [{ name: '挪床', date: '2027-01-12', sang: false, event: 'anchuang' }] }, '2027-01-11', '今天')?.s).toContain('床底先扫干净');
   });
 });
+
+describe('第二十三批：小鹿、小庄报的', () => {
+  it('租房搬家的单子没有定做柜子、过户；买房搬家照旧（p16d-2）', async () => {
+    const { prepOf } = await import('../src/domain/nextThing');
+    const all = (n: string) => Object.values(prepOf(n, 'banjia')!).flat().join('|');
+    expect(all('租房搬家')).not.toMatch(/定做|新房还差|过户/);
+    expect(all('租房搬家')).toContain('约搬家公司');
+    expect(all('搬家')).toMatch(/定做/);
+  });
+  it('一句话里「大事」不说两遍（p16d-1）', async () => {
+    const { talksOf } = await import('../src/domain/talk');
+    const { digestOf } = await import('../server/digest');
+    const cells = () => [{ k: 'shi', name: '平常办事', word: '缓一缓', say: '大事不赶今天' }, { k: 'ren', name: '平常见面', word: '照常', say: '该见谁见谁' }] as never;
+    for (const t of talksOf(digestOf('2027-01-05', 40), [], cells, () => ({}))) expect((t.say.match(/大事不赶/g) ?? []).length, `${t.d} ${t.say}`).toBeLessThan(2);
+  });
+  it('领完证，七天内不推办婚礼（p13d-4）', async () => {
+    at('2027-01-21T09:00:00');
+    expect(await page('#/today', picked({ 'jiaqu|2027-05-24': { n: '领证' } }))).not.toMatch(/最近的好日子：[^\n]*婚礼/);
+  }, 60_000);
+});

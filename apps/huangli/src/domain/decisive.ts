@@ -114,7 +114,7 @@ export function hourPlan<T extends Parameters<typeof bestHours>[0][number]>(ev: 
   const pair = couple && ev && (ev === 'jiaqu' || ev === 'dinghun') ? chongBan([couple.bride, couple.groom]) : new Set<string>();
   // D-0035 F19：婚嫁时辰和新郎、新娘相刑、相破、相害的不进推荐
   const hit = (h: { notes?: string[]; bad?: string[] }) => !!h.notes?.some((n) => /^刑破害注意：\S时与新(娘|郎)(相刑|相破|相害)/.test(n)) || !!h.bad?.some((b) => /^你家：\S时与新(娘|郎)的生肖相害/.test(b));
-  const xph = new Set(ev === 'jiaqu' && hours ? hours.filter(hit).map((h) => h.zhi) : []);
+  const xph = new Set((ev === 'jiaqu' || ev === 'dinghun') && hours ? hours.filter(hit).map((h) => h.zhi) : []);
   const ban = new Set([...bannedHours(cautions), ...pair, ...xph]);
   // 签约推荐的 9–19 点里没有好时辰的，改按能用的 7–19 点挑（和服务器同一窗口）
   const win = ev === 'qiyue' && hours && !bestHours(hours, ban, win0).hours.length ? usableWindow('qiyue') : win0;

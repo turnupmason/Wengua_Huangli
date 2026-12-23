@@ -6,6 +6,8 @@ import type { ForMe, Kind } from './forMe';
 
 const wday = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 const word = (f: ForMe, k: Kind) => f.items.find((x) => x.kind === k)!.word;
+/** 只记着的那位，只说这天见面那一格，和「今天对你」、约人那句同一个词（r35d-1：旁的格缓一缓也说成不顺，和取消勾以后的话相反）。 */
+export const aloneSay = (f: ForMe, name: string, day: string): string => `${day}${name}那边${({ 顺: '挺顺', 缓一缓: '不算特别顺' } as Record<string, string>)[word(f, 'ren')] ?? '平平常常'}`;
 const slow = (f: ForMe) => word(f, 'ren') === '缓一缓';
 const FEST = new Set(['02-14', '05-20', '12-24', '12-25', '12-31', '01-01']);
 /** ta：怎么叫 TA。me：自己写「你」。day：今天、明天。 */
@@ -15,10 +17,10 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   const say = (xs: string[]) => xs[dayNo(me.date) % xs.length];
   // 过节不叫人别约（r22-C：圣诞那天写「先不约小雨」）
   if ((slow(me) || slow(ta)) && FEST.has(me.date.slice(5))) return `${day}过节，见面照常。话说软一点，别翻旧账`;
-  if (slow(me) && slow(ta)) return say([`${day}都慢半拍，各忙各的，要紧话隔天说`, `${day}都不爱应酬，报个平安就好`, `${day}各过各的也自在，想聊的先记着`, `见面不急在${day}，往后挪一挪`, `${day}话少一点，早点各自休息`]);
+  if (slow(me) && slow(ta)) return say([`${day}都慢半拍，各忙各的，要紧话隔天说`, `${day}都宜歇着，报个平安就好`, `${day}各过各的也自在，想聊的先记着`, `见面不急在${day}，往后挪一挪`, `${day}话少一点，早点各自休息`]);
   // 只说日子，不替 TA 说心里怎么想（N31-5）
   if (slow(ta)) return say([`${day}对${name}不算顺，发个消息就好，要紧话隔天说`, `${day}不急着约${name}，问候一句就够了`, `${day}先不约${name}，回得慢别催`, `${day}和${name}少说两句，电话改成留言`, `${day}不拉${name}出门，送份点心就好`]);
-  if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧话隔天说`, `你${day}不爱应酬，跟${name}说一声改天`, `${day}先顾好自己，${name}那边回个消息就好`, `你${day}话少，提前告诉${name}别多想`, `${day}不见面也行，和${name}通个电话就好`]);
+  if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧话隔天说`, `${day}见面缓一缓，跟${name}说一声改天也行`, `${day}先顾好自己，${name}那边回个消息就好`, `${day}先歇一歇，提前跟${name}说一声`, `${day}不见面也行，和${name}通个电话就好`]);
   const go = word(me, 'men'), to = word(ta, 'men');
   const where = go === '缓一缓' ? '，就近见' /* 下面出门那格也是缓一缓才说（r04-32-3） */ : go === '顺' && to === '顺' ? '，走远点也行' : '';
   if (me.chong || ta.chong) return `${day}照平常来往${where}`; // 冲着哪一位的，不劝约（N31-5）

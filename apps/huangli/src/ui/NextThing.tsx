@@ -335,7 +335,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says && <p className="next-says">{tidyUser(`${says}。`)}</p>}
-      {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : date === today ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button></p><KeepNote /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
+      {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : date === today ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p><KeepNote /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
       {event && !hasNativeBridge() && <OldCal event={event} date={date} />}
       <NextAsk key={`ask${name}${date}`} name={name} event={event} date={date} at="pin" today={today} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} />
@@ -503,12 +503,12 @@ export function NextOn({ of = '' }: { of?: string }) {
   );
 }
 function PassAsk({ item }: { item: LineItem }) {
-  const [off, setOff] = useState(false);
-  if (off) return <><p role="status">{tidy('好，不问了。')}</p><NextOn of={item.of} /></>;
+  const [off, setOff] = useState<'过' | '不'>();
+  if (off) return <><p role="status">{tidy(off === '过' ? '恭喜！' : '好，不问了。')}</p>{off === '过' && <NextMian name={item.of!} />}<NextOn of={item.of} /></>;
   return (
     <div className="next-thing">
       <NextMian name={item.of!} />
-      <div className="home-acts"><button type="button" onClick={() => { void import('../domain/asks').then((m) => m.quietExam(item.date)); putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setOff(true); }}>没过，或不用记</button></div>
+      <div className="home-acts">{(['过', '不'] as const).map((k) => <button key={k} type="button" onClick={() => { void import('../domain/asks').then((m) => m.quietExam(item.date)); putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setOff(k); }}>{k === '过' ? '过了' : '没过，或不用记'}</button>)}</div>
       <NextOn of={item.of} />
     </div>
   );
@@ -561,9 +561,9 @@ export function FromCal({ name, event, date, today, fix }: { name: string; event
 }
 /** 生日也清掉的，一起填回来（N07-L：考试请回来了，每天看的四格没有）。 */
 export function CalBirth() {
-  const [jia] = useJia(), [had] = useState(() => !!meBirth(jia));
+  const [jia] = useJia(), [had] = useState(() => !!meBirth(jia)), [open, setOpen] = useState(false);
   if (had) return null;
-  return meBirth(jia) ? <p role="status">{tidy('生日记下了，今日页又能看今天对你怎样。')}</p> : <><p>{tidy('生日也没了的，一起填回来：')}</p><Suspense fallback={null}><BirthAgain onDone={() => {}} /></Suspense></>;
+  return meBirth(jia) ? <p role="status">{tidy('生日记下了，今日页又能看今天对你怎样。')}</p> : !open ? <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('以前填过生日的，也填回来')}<span aria-hidden="true"> ›</span></button> : <><Suspense fallback={null}><BirthAgain onDone={() => {}} /></Suspense></>;
 }
 
 /** 记一下的那天（出成绩、下一针）从手机日历点回来，这台手机上没有了：先说是哪件事，当场能记回去（N29-3）。 */

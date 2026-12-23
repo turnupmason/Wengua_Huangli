@@ -40,8 +40,8 @@ export const setTicked = (x: { name: string; date: string }, xs: string[]) => pu
 /** 还没办的：今天和往后的，去掉已经点了「办完了」的。倒数、提醒、小组件、「我的」都从这里取。 */
 export const openDates = (today: string): Coming[] => comingDates(today).filter((x) => !answerOf(x));
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
-export function fixDay(event: EventId, date: string, name?: string): boolean {
-  if (!addPicked(event, date, name)) return false;
+export function fixDay(event: EventId, date: string, name?: string, out?: string[]): boolean {
+  if (!addPicked(event, date, name, out)) return false;
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
@@ -241,8 +241,10 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   if (isSecret(a.name, a.event)) return { say: hushLeft(daysTo(a.date, today)), date: a.date, first: a, more: xs.length - 1 };
   if (n > 1 && same.some((x) => isSecret(x.name, x.event))) n = 1;
   const said = same.slice(0, n);
+  // 只剩一件的直接写是哪件，不写「另有 1 件」（r36c-4：搬家藏在奶奶生日后面）
+  const other = xs.length - n === 1 ? xs[n] : undefined, only = other && !other.ask && !isSecret(other.name, other.event) && !same.includes(other) ? leftSay(other.name, daysTo(other.date, today), other.sang || other.is) : undefined;
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1 };
-  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay : bigSay };
+  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay ?? only : bigSay ?? only };
 }
 /** 页面用：定了、去掉了、点了「办完了」都跟着变。 */
 export function useOpen(today: string): Coming[] {

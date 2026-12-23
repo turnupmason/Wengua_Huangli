@@ -525,16 +525,16 @@ export function shichenOf(date: string, event?: EventId, zhu?: Zhu, couple?: Cou
           capXz = true;
           bad.push(`你家：${h}时冲${who}的生肖（${SHU(z)}）`);
         }
-        if (event === 'jiaqu' && LIUHAI[z] === h) {
-          downXz = true;
+        if (LIUHAI[z] === h) {
+          if (event === 'jiaqu') downXz = true;
           bad.push(`你家：${h}时与${who}的生肖相害（${SHU(z)}）：婚嫁不推荐`);
         }
         // 1.40.0（D-0035 F19 B，R-YXJ-2D0-007）：婚嫁时辰刑、破、害新人任一方的不进推荐（等级、能不能用都不变；刑、破原只提醒）——src/domain/hourSay.ts noRec
-        const xp = event === 'jiaqu' && z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : event === 'jiaqu' && PO[z] === h ? '相破' : '';
+        const xp = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : ''; // 订婚、过大礼同一套（r11d-1：选日子叫人挑，日课单说别用）
         if (xp) bad.push(`你家：${h}时与${who}的生肖${xp}（${SHU(z)}）：婚嫁不推荐`);
       }
     for (const [who, z] of marks) {
-      if (event === 'jiaqu' && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
+      if ((event === 'jiaqu' || (event === 'dinghun' && couple?.[who === '新娘' ? 'bride' : 'groom'])) && who.startsWith('新')) continue; // 婚嫁新人的刑破害已在上面算进「不进推荐」
       const k = z !== h && (XING[z] === h || XING[h] === z) ? '相刑' : PO[z] === h ? '相破' : LIUHAI[z] === h ? '相害' : '';
       if (k) notes.push(`刑破害注意：${h}时与${who}${k}（只提醒，不改等级）`);
     }

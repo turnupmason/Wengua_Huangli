@@ -77,7 +77,7 @@ export function todayHoursLine(hours: ZiliaoHour[] = [], h?: number): string | u
 /** 首屏一行的短写法：「辰时、巳时、未时（7–11、13–15 点，大吉）」；时辰在前（D-0037 追加），放不下时段词。 */
 export const hoursShort = (good: ZiliaoHour[], level: string) => `${good.map((h) => `${h.zhi}时`).join('、')}（${spanSay(good.map((h) => h.zhi))}，${level}）`;
 /** 今日页、分享的好时辰不分事情；搬家、结婚这些另有不合用的钟点（第十轮复测 p30-N3、v5-N6：照今日页约了早上 7 点搬家，搬家页说那个钟点不推荐）。 */
-export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那件事看';
+export const HOURS_OTHER = '搬家、结婚、开业、理发的钟点不一样，点那件事看';
 /** taishen：今日页「胎神」那一行（ziliao 的 taishen.now）；冲煞取自撕页（第三轮 E-05：分享缺胎神、冲煞）。 */
 /** more：节俗一句、交节那句（jiaojie.ts）、这一天的链接（第五轮 E-22：亲戚点开看到的是分享的那天）。 */
 /** night：理发、洗澡、看病、考试里这天时段没有能用时辰的（交节当天，和今日页总评同一份，第七轮 J3）。 */
