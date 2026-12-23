@@ -73,7 +73,7 @@ describe('要不要提醒，就地问一次', () => {
     addPicked('titou', '2026-12-30');
     const at = (<NextThing name="理发" date="2026-12-30" today={TODAY} event="titou" />);
     render(at);
-    expect(text()).toMatch(/前一晚8点、当天早上各说一次/);
+    await waitFor(() => expect(text()).toMatch(/前一晚8点，当天早上各说一次/));
     expect(text()).not.toMatch(/提前7天/);
     expect(text()).toMatch(/剪完三四周，挑个合适的日子说一声/);
     tap('不用');

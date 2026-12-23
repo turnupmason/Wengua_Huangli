@@ -10,6 +10,7 @@
  */
 import type { DigestDay } from './digest';
 import { shortSay, type ForMe, type Kind, type Word } from './forMe';
+import { REST } from './homeSay';
 
 /** 「今天对你」的一格，say 是首屏小格里那半句。 */
 export interface Cell { k: Kind; word: Word; name: string; say: string }
@@ -30,8 +31,7 @@ export const daysTo = (a: string, b: string) => Math.round((Date.parse(a) - Date
 const said = (past: Talk[], d: string, v: string) => past.some((t) => { const n = daysTo(d, t.d); return n > 0 && n < AGAIN_DAYS && t.s.includes(v); });
 /** 这几种写法，前 n 天里一共说过几回。 */
 const lately = (past: Talk[], d: string, xs: string[], n: number) => past.filter((t) => { const g = daysTo(d, t.d); return g > 0 && g < n && t.s.some((v) => xs.includes(v)); }).length;
-/** 叫人歇着、睡觉、回家的：早上六点看见触霉头（N08-12）。 */
-export const REST = /早点睡|早睡|早点回家|早点收工|歇|躺|泡.{0,2}脚|休息|熬夜/;
+export { REST };
 
 const HEAD: Record<Kind, string> = { ren: '见面', shi: '办事', qian: '花钱', men: '出门' };
 const leadOf = (x: Cell): Lead => { const slow = x.word === '缓一缓'; return { k: x.k, slow, head: `${/^(平|日)常/.test(x.name) && x.k !== 'ren' ? '平常' : ''}${HEAD[x.k]}${slow ? '缓一缓' : '顺'}`, say: x.say }; };

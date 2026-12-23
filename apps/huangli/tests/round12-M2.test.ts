@@ -6,6 +6,7 @@ import { digestOf } from '../server/digest';
 import { leafAnswer } from '../server/almanac';
 import { dayTip } from '../src/domain/dayTip';
 import { plus } from '../src/domain/familyDays';
+import { cutSlow } from '../src/domain/forMe';
 import type { DigestDay } from '../src/domain/digest';
 import { homeTip } from '../src/domain/homeSay';
 import { prepOf, stepsOf } from '../src/domain/nextThing';
@@ -176,7 +177,8 @@ describe('宿曜', () => {
     let hit = 0;
     for (let i = 0; i < 40; i++) {
       const d = plus(TODAY, i), f = leafAnswer(d), t = homeTip(h, d, f.jianchu, dayTip(f));
-      const bad = NO_CUT.includes(dayFor(xiu, d).pos.name);
+      const bad = cutSlow(BIRTH, d);
+      if (NO_CUT.includes(dayFor(xiu, d).pos.name)) expect(bad).toBe(true); // 加了冲他属相的那天
       expect(no.includes(d)).toBe(bad);
       if (bad) { if (/指甲|理发|剪/.test(dayTip(f).t)) hit++; expect(t.t + t.s, d).not.toMatch(/指甲|理发|剪头发|新衣|新买的衣服/); expect(huangliSay(f, '今天', { home: h })).not.toMatch(/指甲/); }
     }

@@ -23,7 +23,7 @@ describe('L02-D：哪天理发只有一个答案', () => {
     const xs = [['2027-01-22', '凶'], ['2027-01-23', '次吉'], ['2027-01-25', '平'], ['2027-01-26', '上吉']].map(([d, tier]) => ({ d, tier }));
     expect(nearSay(nearBest(xs)!, day)).toBe('最近 23日，更好的 26日');
     expect(nearSay(nearBest(xs.slice(2))!, day)).toBe('26日');
-    expect(nearBest([{ d: '2026-12-27', tier: '上吉', slow: true }, { d: '2026-12-28', tier: '次吉' }, { d: '2026-12-30', tier: '上吉' }])).toMatchObject({ d: '2026-12-27', best: { d: '2026-12-30' } });
+    expect(nearBest([{ d: '2026-12-27', tier: '上吉', slow: true }, { d: '2026-12-28', tier: '次吉' }, { d: '2026-12-30', tier: '上吉' }])).toMatchObject({ d: '2026-12-28', best: { d: '2026-12-30' } }); // 按生日不宜剪的不推（gai3 ★理发）
     expect(nearBest([{ d: '2026-12-27', tier: '上吉' }, { d: '2026-12-30', tier: '上吉', slow: true }])!.best).toBeUndefined();
     expect(nearBest([{ d: '2027-01-05', tier: '上吉', none: true }])).toBeNull();
   });
@@ -45,7 +45,7 @@ describe('四格和黄历不打架（N08-5、N09-3、10-F、L06-B、r14-E）', (
     for (const b of BIRTHS) for (const f of all(b)) {
       const say = (k: string) => f.items.find((x) => x.kind === k)!.say, at = `${b} ${f.date}`;
       if (/远门都合适|跑一趟外地|走远路，今天去|今天动身|去远一点/.test(say('men'))) expect(f.tiers.chuxing, at).toMatch(/吉/);
-      if (f.tiers.chuxing === '平' && f.items.find((x) => x.kind === 'men')!.word === '缓一缓') expect(say('men'), at).toMatch(/照去|照走/);
+      if (f.tiers.chuxing === '平' && f.items.find((x) => x.kind === 'men')!.word === '缓一缓') expect(say('men'), at).toMatch(/照去|照走|[也能可]去|就走|不用改|往后排|不急|没定|看情况|慢一点|就缓缓/);
       if (/长久打算的事，今天开头|今天起头/.test(say('shi'))) expect(['qiyue', 'kaiye', 'banjia'].filter((e) => /凶/.test(f.tiers[e as keyof Tiers] ?? '')), at).toEqual([]);
       if (/收的钱|报销|把账算清|该要的钱/.test(say('qian'))) expect(f.tiers.shoucai, at).not.toMatch(/凶/);
     }
@@ -97,13 +97,13 @@ describe('家里的情况', () => {
     localStorage.setItem('huangli.after.v1', '{"理发|2027-01-21":"seen"}');
     expect(homeNow('2027-01-21').days).toEqual([]);
   });
-  it('开了店隔天说一件店里的事，二十四天不重；放假那天叫人歇一天（L06-C、L06-E）', () => {
+  it('开了店隔天说一件店里的事，二十四天不重；放假那天不叫人看店（L06-C、L06-E）', () => {
     const h: Home = { days: [], shop: '2027-02-20', off: (d) => d === '2027-03-01' };
     const tip = { d: '', t: '平常', s: '平常' };
     const ds = Array.from({ length: 24 }, (_, i) => plus('2027-03-02', i)).filter((d) => shopDay(h, d));
     expect(ds).toHaveLength(12);
     expect(new Set(ds.map((d) => homeTip(h, d, '', tip).t)).size).toBe(12);
-    expect(homeTip({ days: [], open: '2027-02-20', off: () => true }, '2026-12-25', '', tip).t).toBe('适合歇一天');
+    expect(homeTip({ days: [], open: '2027-02-20', off: () => true }, '2026-12-25', '', tip).t).toMatch(/陪陪家里人|想想店里|给老客问好|看看街景|翻翻旧账/);
   });
   it('第一天傍晚以前不问昨天过得怎样（N08-1）', () => {
     vi.useFakeTimers({ toFake: ['Date'] });

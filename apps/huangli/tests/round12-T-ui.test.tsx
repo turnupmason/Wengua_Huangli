@@ -126,7 +126,7 @@ describe('就地问生日（L01-4）', () => {
     expect(T(c, '.fm-ask')).not.toMatch(/已婚|怀孕|孕妇/);
     fireEvent.change(box, { target: { value: '1998-04-22' } });
     fireEvent.submit(c.querySelector('.fm-ask')!);
-    await waitFor(() => expect(T(c, '.leaf-foryou')).toMatch(/往后看，.*顺/), { timeout: 20000 });
+    await waitFor(() => expect(T(c, '.fm-four')).toMatch(/见面(顺|照常|缓一缓).*出门/), { timeout: 20000 });
   }, 60_000);
 });
 

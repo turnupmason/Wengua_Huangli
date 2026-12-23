@@ -1,6 +1,6 @@
 /** 「今天对你」（src/domain/forMe.ts）要的黄历等级：和今日页常看、选日子同一个接口、同一个判定（免费，生日不上传）。首页、分享图、小组件都从这里取。 */
 import type { EventId } from '../domain/almanacShared';
-import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, type ForMe, type Now, type Tiers } from '../domain/forMe';
+import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, shortSay, type ForMe, type Now, type Tiers } from '../domain/forMe';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
 import { homeNow } from './digest';
@@ -19,9 +19,12 @@ export async function forMeTiers(from: string, n: number, jia: Jia = curJia()): 
 }
 /** birth 这位从 from 起 n 天，每天四件；那半句照家里的情况换（怀孕、没满月、要开店，和每天一句同一份）。 */
 export async function forMeDays(birth: string, from: string, n: number, jia?: Jia): Promise<ForMe[]> {
-  const h = homeNow(nowClock().day);
-  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, wed: h.wed });
-  return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, now(x.date))).filter((x): x is ForMe => !!x);
+  const today = nowClock().day;
+  const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
+  const lead = meBirth(curJia());
+  const says = (f: ForMe | null) => f?.items.map((x) => shortSay(x.say)) ?? [];
+  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
+  return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x);
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */
 export async function forMeCardOn(date: string, day: string) {

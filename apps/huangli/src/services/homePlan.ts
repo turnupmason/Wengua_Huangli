@@ -14,7 +14,7 @@ import { nextLunar } from '../domain/lunarNext';
 import { prepOf, stepsOf } from '../domain/nextThing';
 import type { HomeDay, Notice, PickedDay, Rank, RemindSet } from '../domain/remind';
 import { seasons, seasonSay } from '../domain/season';
-import { dayFor, NO_CUT, personOf } from '../domain/suyao';
+import { cutSlow } from '../domain/forMe';
 import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, fetchOften, tzName } from './api';
 import { digest } from './digest';
@@ -112,32 +112,33 @@ function afterNotes(x: Coming): { at: string; title: string; body: string; hash:
 }
 /**
  * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。
- * 哪天合适和理发页同一处取（goodDays），按生日慢半拍的那天不挑。断网：照四周那天说。
+ * 哪天合适和理发页同一处取（goodDays），按生日不宜剪的那天不挑。断网：照四周那天说。
  */
 export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[]> {
   const s = eventState('titou', today);
   const cut = s.next ?? s.last; // 定好还没剪的也先排上：剪完他多半不再打开
   if (!cut) return [];
   const j = jiaNow(), { couple, zhu } = pickDefaults('titou', j, nowClock().day);
-  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }], leadBirth(j))).then((x) => x.titou?.find((d) => !d.note.includes('慢半拍')), () => undefined);
+  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }], leadBirth(j))).then((x) => x.titou?.find((d) => !d.slow), () => undefined);
   const at = good ? plus(good.date, -2) : plus(cut, 28);
   return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '满四周了，哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
-/** 主事那位按宿曜不剃头、不剪指甲的日子，从今天起 40 天。 */
+/** 主事那位不宜剪头、剪指甲的日子，从今天起 40 天；和选日子、这一周同一处（forMe.ts cutSlow）。 */
 export function noCutFrom(today: string): string[] {
   const b = leadBirth(jiaNow());
-  const xiu = b && personOf(b).xiu;
-  return xiu ? Array.from({ length: 41 }, (_, i) => plus(today, i)).filter((d) => NO_CUT.includes(dayFor(xiu, d).pos.name)) : [];
+  return b ? Array.from({ length: 41 }, (_, i) => plus(today, i)).filter((d) => cutSlow(b, d)) : [];
 }
-/** 上首页那一行的：家里的日子提前 7 天（最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */
+/** 刚过去七天里的忌日、做七。 */
+export const jiBefore = (today: string): string[] => homeDays(familyAll(today), plus(today, -7)).filter((x) => x.sang && x.date < today).map((x) => x.date);
+/** 上首页那一行的：家里的日子提前 14 天（N05-8；最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */
 export async function soonDays(today: string): Promise<Soon[]> {
   const days = await digest().catch((): DigestDay[] => []);
   await loadYan(familyAll(today), today);
   // 宝宝满月、百日撕页里已经说了，这里不重说（homeLine.ts lineItems）
   const hours = await dayHours(homeDays(familyAll(today), today).filter((h) => h.sang && gap(h.date, today) <= 40).map((h) => h.date));
   const home = homeAll(today, jiaNow(), hours).filter((h) => !h.kid && gap(h.date, today) <= 40).map((h): Soon => ({
-    name: h.title, date: h.date, show: [h.tell, plus(h.date, -7)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
+    name: h.title, date: h.date, show: [h.tell, plus(h.date, -14)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
   const fest = seasons(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, days.find((x) => x.d === s.date)?.h).what }));
@@ -192,7 +193,7 @@ export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(o
   const act = !!x.event || !!prep;
   // 理发、约饭这类小事只说前一晚和当天（L03-C、N14-4）；请客、暖房要备桌，照旧提前说
   const small = isSmall(x);
-  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? { hour: await hourSay(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? { hour: await hourSay(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }));
 
 /** 办完第二天的一句、回门和车险、预产期、应景：给 notices() 的 more。 */

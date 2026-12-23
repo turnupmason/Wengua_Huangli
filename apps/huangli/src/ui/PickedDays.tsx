@@ -91,7 +91,8 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const l = lineOf(xs, today);
   const [open, setOpen] = useState(false);
   // 只有一件、还早、没有别的话要说的，点了直接去那天
-  const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7;
+  // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
+  const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   return (
     <>

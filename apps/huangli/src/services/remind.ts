@@ -36,8 +36,8 @@ export function saveRemind(r: RemindSet) {
 }
 /** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元。 */
 const ASKED = 'huangli.askremind.v1';
-export function asked(): Partial<Record<'daily' | 'cut' | 'birth' | 'fest', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
-export function setAsked(k: 'daily' | 'cut' | 'birth' | 'fest', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
+export function asked(): Partial<Record<'daily' | 'cut' | 'birth' | 'due' | 'fest', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
+export function setAsked(k: 'daily' | 'cut' | 'birth' | 'due' | 'fest', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 /** 手机没让发通知时照实说的一句。 */
 export const NO_NOTIFY = '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。';
 /**

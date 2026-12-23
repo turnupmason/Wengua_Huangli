@@ -50,7 +50,7 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
             <em>{chong?.has(h.zhi) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : h.verdict}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
-            {h.zhi === now && (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">可出门</small>}
+            {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处照常' : '可出门'}</small>}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>
