@@ -177,7 +177,7 @@ describe('G-63 存图文件名、G-27 亡者主祭、G-68 四柱、G-75 六十�
     expect(mainName({ ...c, wangRole: undefined }, 'anzang')).toBe('亡者或主祭'); // 没选过的旧委托
   });
   it('时辰没定的交节日写明交节前后的月柱', () => {
-    expect(siZhu('2027-01-05')).toContain('庚子月（22:10 交小寒以后为辛丑月）');
+    expect(siZhu('2027-01-05')).toContain('辛丑月（22:10 交小寒，以前为庚子月）');
   });
   it('埋儿杀说「以后的子女」', () => {
     expect(plainXz('女命丁丑年生，卯时犯埋儿杀', false, false, { 女主人: 'Amy' })).toBe('卯时：旧说按Amy的出生年不利子嗣（《剋择讲义》），只作提醒，信的避开即可');
