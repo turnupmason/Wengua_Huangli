@@ -9,7 +9,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
-import { keptParts, standalone } from './services/stays';
+import { ios, iosSafari, keptParts, standalone } from './services/stays';
 import './redesign.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
@@ -92,13 +92,19 @@ function bootStyleReady() {
   });
 }
 
-/** 从主屏幕图标打开：网址 # 后面带着加图标那时存的东西，头一次先放进来再画页面（services/carry.ts）。别处打开这种网址不理会。 */
+/**
+ * iPhone 从主屏幕图标打开：网址 # 后面带着加图标那时存的东西，头一次先放进来再画页面（services/carry.ts）。
+ * 图标记的是加的时候那一页，每次都先回今日；登录跳回来的（历史不止一页、带参数）不动。
+ */
 async function takeFirst() {
-  const z = /^#\/today\?z=([\w-]+)$/.exec(location.hash)?.[1];
-  if (!z) return;
-  if (standalone()) await import('./services/carry').then((m) => m.takeCarried(z)).catch(() => {});
+  if (!ios() || !standalone() || history.length > 1 || location.search) return;
+  const z = /^#\/cunfen\?z=([\w-]+)$/.exec(location.hash)?.[1];
+  if (z) await import('./services/carry').then((m) => m.takeCarried(z)).catch(() => {});
   history.replaceState(null, '', '#/today');
 }
+// iPhone 的 Safari 不给 manifest：给了，图标就只开首页，存的带不过去（services/carry.ts）
+if (!hasNativeBridge() && !iosSafari()) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: './manifest.webmanifest' }));
+
 if (!document.documentElement.dataset.styleFailed) void Promise.all([takeFirst().then(prepareFirstPage), bootStyleReady()]).then(([, styled]) => {
   if (!styled || document.documentElement.dataset.styleFailed) return;
   createRoot(document.getElementById('root')!).render(

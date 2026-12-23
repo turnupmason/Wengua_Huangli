@@ -14,7 +14,7 @@ import { hasNativeBridge } from '../services/platform';
 import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
-import { iosSafari } from './KeepLine';
+import { homeIcon, iosSafari } from './KeepLine';
 import { tidy } from './tidy';
 import './remind.css';
 import './keep.css';
@@ -48,7 +48,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} /></> : <p className="remind-note">{tidy('这台设备上还没存过资料。以前存过文件的，在这里拿回来。')}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} /></> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { saveAll(); setMsg('文件存好以后，换手机、换浏览器，到这里点「拿回来」就行。'); }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -86,9 +86,16 @@ const AddIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y=
 function SafariCard({ user }: { user: boolean }) {
   const mine = hasMine();
   const [left, setLeft] = useState<'' | 'some' | 'all'>('');
-  useEffect(() => { void carry().then((x) => setLeft(x.left), () => setLeft('all')); }, []);
+  // 从这一页加，图标记住的就是这一页的网址，资料跟着走。存的变了跟着改；走开以后网址自然换掉
+  useEffect(() => {
+    void carry().then(({ z, left }) => {
+      setLeft(left);
+      const to = z ? `#/cunfen?z=${z}` : '#/cunfen';
+      if (location.hash.startsWith('#/cunfen') && location.hash !== to) history.replaceState(history.state, '', to);
+    }, () => setLeft('all'));
+  });
   const file = mine && left === 'all';
-  const also = [left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次'].filter((x) => !!x);
+  const also = [left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前填过，现在没了？')}</h2>
@@ -97,7 +104,7 @@ function SafariCard({ user }: { user: boolean }) {
         : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；没存过的再填一次，加到主屏幕就不会丢：')}</p>
       <ol className="keep-steps">
         {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再拿回来。')}</span><button type="button" onClick={saveAll}>存一份</button></li>}
-        <li><ShareIcon /><span>{tidy('点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>
+        <li><ShareIcon /><span>{tidy('就在这一页，点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>
         <li><AddIcon /><span>{tidy('往下翻，点「添加到主屏幕」，再点右上角「添加」。')}</span></li>
       </ol>
       <p className="remind-note">{tidy(`以后点主屏幕上的「问卦•黄历」打开。${also.length ? `${also.join('；')}。` : ''}`)}</p>

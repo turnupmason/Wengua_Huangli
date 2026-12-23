@@ -1,12 +1,12 @@
 /**
  * iPhone、iPad 的 Safari 把网页加到主屏幕时，把存着的资料一起带过去（D-0042 第九节，30 天验收 N11-新1）。
  * 主屏幕上的和 Safari 里的各存各的（webkit.org/tracking-prevention），原来要先存成文件再拿回来，试用的人没有一位肯做。
- * 办法：manifest 换成当场写的一份，起始网址的 # 后面带着资料。# 后面不发给服务器，地址栏里也看不到，转发网址不会带出去。
+ * 办法：「怎么加」那一页的网址 # 后面带着资料，从那一页加，图标记住的就是这个网址。# 后面不发给服务器。
+ * 前提是 Safari 上没有 manifest：有的话图标只认 manifest 里的起始网址，而且只认开页那一刻的，后来改的不算（iOS 26 模拟器 2026-12-22）。所以 manifest 由 main.tsx 给别的浏览器补上。
  * 云端模拟器照用户的走法核过：e2e/ios-keep、.github/workflows/ios-keep.yml。
  */
 import { parseId } from '../domain/keepList';
 import { exportAll, hasMine, readKeepFile, takeBack } from './keep';
-import { iosSafari } from './stays';
 
 /** 起始网址里最多带这么长；一般的人几百字。再长先不带「问过的事」和「我的梦」，还装不下就要存文件。 */
 export const CARRY_MAX = 6000;
@@ -53,28 +53,4 @@ export async function takeCarried(z: string): Promise<void> {
   const set = (JSON.parse(text) as { set?: Record<string, unknown> }).set ?? {};
   for (const k of SETTINGS) { const v = set[k]; if (typeof v === 'string' && v.length < 40 && localStorage.getItem(k) === null) localStorage.setItem(k, v); }
   localStorage.setItem(DONE, mark);
-}
-
-type Manifest = { start_url: string; scope: string; icons: { src: string }[] };
-/** 网址都写成完整的：data: 里没有「相对哪一页」。 */
-export function manifestWith(m: Manifest, at: string, z: string): string {
-  const to = (u: string) => new URL(u, at).href;
-  return `data:application/manifest+json,${encodeURIComponent(JSON.stringify({ ...m, scope: to(m.scope), start_url: `${to('./')}#/today?z=${z}`, icons: m.icons.map((x) => ({ ...x, src: to(x.src) })) }))}`;
-}
-
-let on = false;
-/** 存的东西一变，manifest 跟着重写。改动都从点按来，点完等一会儿看一眼；没变就不动。 */
-export async function startCarry(): Promise<void> {
-  const link = document.querySelector<HTMLLinkElement>('link[rel=manifest]');
-  if (on || !link || !iosSafari()) return;
-  on = true;
-  const at = link.href;
-  let last = '', t = 0;
-  try {
-    const m = await (await fetch(at)).json() as Manifest;
-    const write = async () => { const { z } = await carry(); if (z !== last) { last = z; link.href = z ? manifestWith(m, at, z) : at; } };
-    const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void write().catch(() => {}), 600); };
-    for (const e of ['click', 'change', 'storage']) window.addEventListener(e, soon, true);
-    await write();
-  } catch { on = false; /* 断网或读不到：照旧，加到主屏幕后从文件拿回来 */ }
 }
