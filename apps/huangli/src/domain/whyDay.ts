@@ -7,7 +7,7 @@ import type { DayTip } from './dayTip';
 import { commonJi } from './digest';
 import { bigOk, GLOSS, JIANCHU_SAY, laoJi, LEAF_EVENT } from './plain';
 
-export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; light?: string[]; tip?: DayTip; off?: boolean } = {}): string {
+export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; off?: boolean } = {}): string {
   const out: string[] = [];
   if (o.me) out.push(`${day}是${f.ganzhi[1]}日，正好冲属${f.chong}的，${o.me}属${f.chong}，所以大事另挑`);
   if (laoJi(f.ji) === '月忌') out.push(`月忌是每月初五、十四、廿三，${day}${f.lunarLabel.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内`);
@@ -30,8 +30,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
     const w = f.smallWhy?.titou ?? [], book = w.find((n) => n.startsWith('《')), n = w.find((x) => !x.startsWith('《'));
     out.push(!/凶/.test(tiers?.titou ?? '') ? `理发是${day}白天没有合适的时辰` : n ? `理发逢「${n}」，老书说不宜` : `理发是${book ?? '老书'}说${day}不宜`);
   }
-  if (o.light?.length) out.push(`${o.light.join('、')}书上${day}另有说好`);
-  else if (o.tip?.book) out.push(`「${o.tip.t.replace('适合', '')}」照的是《${o.tip.book}》${day}宜「${o.tip.q}」`);
+  if (o.tip?.book) out.push(`「${o.tip.t.replace('适合', '')}」照的是《${o.tip.book}》${day}宜「${o.tip.q}」`);
   else if (o.tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，所以说${o.tip.t}`);
   return `${out.join('。')}。上班、平常出门照常。`;
 }

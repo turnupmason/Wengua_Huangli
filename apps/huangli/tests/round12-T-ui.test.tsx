@@ -7,9 +7,10 @@ import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac
 import { digestOf } from '../server/digest';
 import { tierWord } from '../src/domain/almanacShared';
 import { jiBody, todayHoursPick, todayHoursShort } from '../src/domain/todayShare';
+import { nearBest } from '../src/domain/nearBest';
 import { whyDay } from '../src/domain/whyDay';
 import type { Jia } from '../src/services/jia';
-import { afterCare, bestOf, TodayView } from '../src/ui/TodayView';
+import { afterCare, TodayView } from '../src/ui/TodayView';
 import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 
 const at = (d: string, hm = '12:10') => vi.setSystemTime(new Date(`${d}T${hm}:00`));
@@ -67,8 +68,8 @@ describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
   it('推的那天没过之前不变来变去：平的只在往后七天没有吉的才算（L03-1 取舍）', () => {
     const d = (n: number, tier: string) => ({ d: `2027-01-${String(n).padStart(2, '0')}`, tier });
     const xs = [d(1, '凶'), d(2, '平'), d(3, '凶'), d(4, '次吉'), ...Array.from({ length: 10 }, (_, i) => d(5 + i, '凶'))];
-    expect(bestOf(xs as never)?.d).toBe('2027-01-04');
-    expect(bestOf(xs.slice(2) as never)?.d).toBe('2027-01-04'); // 过了两天还是那天
+    expect(nearBest(xs as never)?.d).toBe('2027-01-04');
+    expect(nearBest(xs.slice(2) as never)?.d).toBe('2027-01-04'); // 过了两天还是那天
   });
   it('看病办完说一句就收，不接着催（r10-5）；没办过的不说', () => {
     expect(afterCare('2027-01-21')).toBe('');

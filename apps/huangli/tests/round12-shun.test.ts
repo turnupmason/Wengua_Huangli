@@ -11,21 +11,27 @@ describe('今天顺不顺', () => {
     expect(askDay('2027-01-01', 17)).toBe('2027-01-01');
     expect(askDay('2027-03-01', 0)).toBe('2027-02-28');
   });
-  it('不满 14 天只说还差几天', () => {
+  it('满 3 天先给一句，满 7 天给对照，满 14 天说准不准；不说「天数还少」（L02-B、N08-1）', () => {
     expect(shunSays({})).toEqual([]);
-    expect(shunSays(make(5, () => ({ v: 1, j: true })))).toEqual(['记了 5 天。再记 9 天，就能看黄历说的和你过的对不对得上。']);
+    expect(shunSays(make(2, () => ({ v: 1, j: true })))).toEqual(['记了 2 天。再记 1 天，先给你看一眼。']);
+    expect(shunSays(make(3, (i) => ({ v: i ? 1 : 0, j: i === 1 })))).toEqual(['记了 3 天：顺 2 天，平常 1 天，不顺 0 天。', '顺的 2 天里，黄历说吉利的有 1 天。', '再记 4 天，和黄历说的对一对。']);
+    expect(shunSays(make(7, (i) => ({ v: i % 2 ? 1 : 0, j: i < 3 }))).slice(1)).toEqual(['黄历说吉利的 3 天，顺的有 1 天；别的日子 4 天，顺的有 2 天。', '再记 7 天，告诉你准不准。']);
+    for (const ji of [0, 1, 3, 7, 14]) for (const n of [14, 20, 70]) {
+      const t = shunSays(make(n, (i) => ({ v: i % 3 ? 1 : 0, j: i < ji }))).join('');
+      expect(t, `${ji}/${n}`).toMatch(/准|都一样过/);
+      expect(t).not.toContain('天数还少');
+    }
   });
   it('对得上、对不上、差不多都照数说', () => {
     const pick = (jv: (i: number) => 1 | 0 | -1, ov: (i: number) => 1 | 0 | -1) => shunSays(make(20, (i) => (i < 10 ? { v: jv(i), j: true } : { v: ov(i), j: false }))).join('');
-    expect(pick(() => 1, () => 0)).toContain('黄历说吉利的 10 天，顺的有 10 天；别的日子 10 天，顺的有 0 天。目前看，吉利的日子顺得多些。');
+    expect(pick(() => 1, () => 0)).toContain('黄历说吉利的 10 天，顺的有 10 天；别的日子 10 天，顺的有 0 天。吉利的日子顺得多，对你说得挺准。');
     expect(pick(() => -1, () => 1)).toContain('反倒是别的日子更顺');
-    expect(pick((i) => (i % 2 ? 1 : 0), (i) => (i % 2 ? 1 : 0))).toContain('目前看差不多');
+    expect(pick((i) => (i % 2 ? 1 : 0), (i) => (i % 2 ? 1 : 0))).toContain('两边差不多');
   });
-  it('一边不满 5 天不比；冲属相满 3 天才说；不满 60 天写天数还少', () => {
-    const xs = shunSays(make(16, (i) => ({ v: i < 2 ? -1 : 1, j: i < 4, c: i < 3 ? '卯' : '子' })), '卯');
-    expect(xs.join('')).not.toContain('黄历说吉利');
+  it('一边不满 3 天不下结论；冲属相满 3 天才说', () => {
+    const xs = shunSays(make(16, (i) => ({ v: i < 2 ? -1 : 1, j: i < 2, c: i < 3 ? '卯' : '子' })), '卯');
+    expect(xs).toContain('不顺的 2 天里，黄历说吉利的有 2 天，这几天没说准。');
     expect(xs).toContain('冲你属相的 3 天里，不顺的有 2 天。');
-    expect(xs.at(-1)).toBe('天数还少，看着玩。');
     expect(shunSays(make(16, () => ({ v: 1, c: '卯' }))).join('')).not.toContain('冲');
   });
   it('存、改、去掉；坏的一条不认，别的留着', () => {

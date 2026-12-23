@@ -5,9 +5,9 @@ import { sayPage, tidy, tidyUser } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { errText, fetchLeafZhu, peekTerms, whereCn } from '../services/api';
-import { COUPLE_EVENTS, FOR_WHO } from '../services/pickArgs';
+import { COUPLE_EVENTS, FOR_WHO, readLocal } from '../services/pickArgs';
 import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
-import { pregOff, taishenWarn, youshenPreg } from '../domain/taishen';
+import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { BIZ_EV, elseSay, goAnyway } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
@@ -15,9 +15,10 @@ import { say } from '../domain/say';
 import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE } from '../domain/plain';
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 import { softMonth } from '../domain/decisive';
-import { lightOf, todayLead } from '../domain/todayLead';
+import { lichunDay } from '../domain/lichun';
+import { slowDay, todayLead } from '../domain/todayLead';
 import { dayTip } from '../domain/dayTip';
-import { homeSay, homeTip, homeYi, type Home } from '../domain/homeSay';
+import { homeSay, homeTip, homeYi, shopDay, type Home } from '../domain/homeSay';
 import { whyDay } from '../domain/whyDay';
 import { NO_HOUR_SAY, useNarrow, ldayOf, jieDayTail, useJiaojie, useRemote, useLeaf, SMALL_IDS, TIER_LABELS, jumpToLeaf, WEEK, weekday, eventLabel, levelText, jieDay, ZANG_LEAF, goodSay, verdictOf, jielingOf, animalOf, folkYear, isOffline, useNetOnce, LIVING_LABELS, KID_LABELS, XI_SHI, mineDiff, SHOP_LABELS, mineWhys, mineWhysFor, yearSay, FARM, CHONG_LIGHT, chongSay, chongSayEv, minorOf, coupleWay, oneSay, leadOfJia, jjShort, localJie, partnerSay, noChongWho, noKao } from './common';
 
@@ -78,13 +79,17 @@ function RestTiers({ date, tiers, skip, kid }: { date: string; tiers?: Partial<R
 }
 
 /** lead：列表前一句（第八轮 D7：诸事不宜的日子宜栏列的是照常的几件；第十轮 p31-7：忌栏先说大事都不宜）。href：点一项去看那件事（第十轮 p03-9：下面「其余 N 件」能点，这里点了没反应）。 */
-function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, href, quiet = isQuiet, foot }: { /** 先收着、点展开才列的（默认丧事、农事、老事）。 */ quiet?: (x: string) => boolean; /** 列表后面一句。 */ foot?: string; href?: (x: string) => string | undefined; kind: 'yi' | 'ji'; items: string[]; none: string; allBad?: boolean; mark?: string[]; markWord?: (x: string) => string; markAll?: (xs: string[]) => string; tip?: (x: string) => ReactNode; lead?: string }) {
+function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, href, quiet = isQuiet, foot, sangOpen }: { /** 在看丧事的，丧事那几件不收 */ sangOpen?: boolean; /** 先收着、点展开才列的（默认丧事、农事、老事）。 */ quiet?: (x: string) => boolean; /** 列表后面一句。 */ foot?: string; href?: (x: string) => string | undefined; kind: 'yi' | 'ji'; items: string[]; none: string; allBad?: boolean; mark?: string[]; markWord?: (x: string) => string; markAll?: (xs: string[]) => string; tip?: (x: string) => ReactNode; lead?: string }) {
   const [all, setAll] = useState(false);
+  const [sang, setSang] = useState(!!sangOpen);
   // 第十轮 p39-5、p09-12：先列城市日常，丧事、农事、养殖收进「展开」；忌栏展开后仍是书上原序（D-0021 第 30 条）
   const head = allBad && items.length > 3 ? [] : items.filter((x) => !quiet(x)).slice(0, YIJI_FIRST);
   const rest = items.filter((x) => !head.includes(x));
   const fold = rest.length > 1 || rest.some(quiet); // 只多一项时直接列出，不为一项设「展开」
-  const shown = all || !fold ? items : head;
+  // 展开后丧事只留一行，点了才一件件列（L01-G）；全是丧事的照列
+  const grief = kind === 'yi' && !sang ? items.filter(isSang) : [];
+  const full = all || !fold ? items : head;
+  const shown = grief.length && grief.length < items.length ? full.filter((x) => !grief.includes(x)) : full;
   const word = kind === 'yi' ? '宜' : '忌';
   const marked = items.filter((x) => mark?.includes(x));
   const many = marked.length >= 4 && !!markAll;
@@ -114,7 +119,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
               </li>
               </Fragment>
             );
-          })}</ul>
+          })}{full.length > shown.length && <li><button type="button" className="leaf-more" onClick={() => setSang(true)}>{tidy(`丧事 ${full.length - shown.length} 件`)}<span className="go" aria-hidden="true"> ›</span></button></li>}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
           none && <p className="none">{tidy(none)}</p>
@@ -158,7 +163,7 @@ function LeafExplanation({ title, children, more = false }: {
 /** brief：今日页（冲不冲家里人放到总评下面，第五轮 H-04）；hol：公众假期一句，放在日子上面（H-31）；onJia：没填「我家」时点「填生日」（H-14）。 */
 /** yiTier：今日宜栏里能在选日子查的事，这天按这件事合看的等级（第六轮 D-0023 第 19 点）。 */
 /** jiaWord：按谁看（选日子传；安葬只填过世的人时是「过世的人」，第二次回归 F-54）。 */
-export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, onAsk }: { /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
+export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, slowMe, onAsk }: { /** 「今天对你」这天三件以上缓一缓（今日页传） */ slowMe?: boolean; /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3);
@@ -219,7 +224,12 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
   const jiSmall = f ? smallMissing(f.ji, tiers) : [];
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
   // 第十轮复测 p14-1、p14-N1：家有孕妇、胎神在床的日子，安床不写进大字的「宜」；宜栏里只提一句，长的点开在两栏下面说
-  const preg = f && expecting(jia, f.date) ? pregOff(f) : [];
+  const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
+  const cutDone = !!home?.rest?.('理发', date);
+  const expect = !!f && expecting(jia, f.date);
+  // 今天胎神正在那儿的、刚剪过头发或刚做完手术的理发洗头，宜里不举（L05-A、r10-A）
+  const tsOff = [...(expect ? taishenOff(f!.ganzhi, yiList) : []), ...(brief && event === 'all' ? yiList.filter((x) => /^(理发剃头|洗头沐浴)$/.test(x) && home?.rest?.(x, date)) : [])];
+  const preg = expect ? pregOff(f!).filter((x) => !tsOff.includes(x)) : [];
   const pregSay = (x: string) => [taishenWarn(f!.lunarLabel, f!.ganzhi, x) /* 第七轮 C12：日胎神正在床也说；第八轮 R4-2：过了预产期不说 */, youshenPreg(f!.ganzhi, x) /* 第八轮 R4-1：安床日游神只给家有孕妇的（服务器 1.40.0 不再人人都给） */].filter(Boolean).join('；');
   // 第五轮 H-15：祭祀、祈福在忌里时说一句日常上香照常
   // 第六轮 H-06、H-08：这一句不再放在「忌」字下面第一行（读着像忌上香），挪到宜忌下面单独一行小字，并说清书上忌的是专门择日祈福
@@ -352,7 +362,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
             {/* 第二次回归 U-1（2026-12-11）：今日页这句「立春到春节之间的年份」挪到宜忌下面，首屏四样先露出来 */}
             {!awaitingEvent && <p className="leaf-tags">
               {/* 第七轮 J4：标签和总评按同一份等级（填了我家按我家），宜栏按这件事合看都不吉的不挂「吉利」 */}
-              {leafTags({ ...f, tiers }).map((t) => {
+              {leafTags({ ...f, yi: f.yi.filter((x) => !tsOff.includes(x)), tiers }).map((t) => {
                 // 事项判凶时只留黄道、建除的历法名称，避免在凶的结论前挂绿色「吉利」。
                 if (jt && !jGood && t.good !== false) {
                   return tagBtn(t.text, t.good ? f.huangHei + '日' : t.text.split('：')[0], '');
@@ -367,7 +377,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 if (ok) return null; // 第十一轮 r09-7：不碍事的黑道、危日不挂在最显眼处（买车看见「危」就怕），下面「其他依据」照列
                 return tagBtn(t.text, t.text, t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : '');
               })}
-              {brief && event === 'all' && <a className={`leaf-cal${leafTags({ ...f, tiers }).map((t) => (t.good && meHit ? '黄道日' : t.text)).join('').length > 16 ? ' is-mini' : '' /* 标签长的日子只留图标，不自己占一行（首屏） */}`} href={`#/pick?m=${date.slice(0, 7)}&d=${date}`} aria-label="看整月的月历">{/* 第十一轮 r36-3：用惯日历的人第一眼找整月 */}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg><span>月历</span></a>}
+              {brief && event === 'all' && <a className={`leaf-cal${leafTags({ ...f, yi: f.yi.filter((x) => !tsOff.includes(x)), tiers }).map((t) => (t.good && meHit ? '黄道日' : t.text)).join('').length > 16 ? ' is-mini' : '' /* 标签长的日子只留图标，不自己占一行（首屏） */}`} href={`#/pick?m=${date.slice(0, 7)}&d=${date}`} aria-label="看整月的月历">{/* 第十一轮 r36-3：用惯日历的人第一眼找整月 */}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg><span>月历</span></a>}
             </p>}
             {tagWhy && !awaitingEvent && <p className="leaf-xiang leaf-gz-say" role="note">{tidy(tagSay(f.huangHei, f.jianchu))}<button type="button" className="dj-inline" onClick={() => setTagWhy(false)}>收起</button></p>}
             {gzWhy && <p className="leaf-xiang leaf-gz-say" role="note">
@@ -385,9 +395,11 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
               // fix15 T9（k18）：填了「我家」的，按我家的结果（会员的另算、常看同一份等级）没到之前，不先摆通用的总评，几秒后再变
               if (brief && event === 'all' && zhuFor(jia) && ((zk && !mine && !z.error) || yiTier?.ready === false)) return <p className="leaf-sum is-mid">{tidy(isOffline() ? ['网络断了，连上网再按', setWho(jia), '排这一天。'] : ["正在按", setWho(jia), "排这一天…"]) /* 第九轮 D6（x2-B5） */}</p>;
               // fix16 B1-22：选了某件事时，「不论办什么事」那一句用今日页同一份等级（不拿这页按为谁办算的结论替换），同一天各页同一句
-              const tg = jt && yiTier?.all ? { ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiTier.all!(l)?.tier; return id && t ? [[id, t]] : []; })) } : tiers;
+              const tg = jt && yiTier?.all ? { ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = yiTier.all!(l)?.tier; return id && t ? [[id, t]] : []; })) } : tiers && { ...tiers };
+              // 刚剪过、刚做完手术的，总评、首句都不提理发洗头（N14-7、r10-A）
+              if (tg && event === 'all') for (const [l, id] of [['理发', 'titou'], ['洗头沐浴', 'muyu'], ['考试', 'kaoshi']] as const) if (l === '考试' ? home?.days.some((x) => /考试|面试/.test(x.name) && x.date !== date) /* 考试另有日子，不说今天「考试照常去」（N01-7） */ : home?.done?.(l, date)) delete (tg as Record<string, unknown>)[id];
               const ng = jt && yiTier?.all ? SMALL_IDS.filter((id) => !!yiTier.all!(EVENT_LIST.find((e) => e.id === id)!.label)?.none) : night;
-              const s0 = leafSummary(f.huangHei, f.yi, f.ji, day, tg, [...(mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), jt && yiTier?.all ? (x) => /吉/.test(yiTier.all!(x)?.tier ?? '') : fineYi) : []), ...(chigou ? f.yi.filter((x) => XI_SHI.has(x)) : []) /* 第八轮二 share#5：赤狗日总评不举喜事 */, ...(event === 'all' ? [...preg, ...f.yi.filter((x) => !homeYi(home, date, [showLabel(x)]).length)] : [])], { night: ng, smallWhy: f.smallWhy /* 第八轮三 today#6 */, jieTail: ng.length && f.jieqi ? jieDayTail(jiaojieOf(date), date) : '', okTail: f.jieqi && overseas() && !chosenZone() && /^当地/.test(jiaojieOf(date)) ? '（按当地钟点，交节以后的时辰能用）' /* 第九轮回归 k22-R5：北京同一天是「白天没有能用的时辰」，说为什么照常 */ : '', me: meHit /* 第九轮 D8（F22 C）：选日子「不论办什么事」那一句和今日页总评同一句（冲到主事的人那天都先说冲他） */, own: zhuFor(jia) ? smallOwn(f.tiers, tg, jia.single ? jiaNames(jia)[0] : leadOfJia(jia) ?? jiaNames(jia)[0] /* 第九轮 D2：多人点名以谁为主的那一位，不说「家里人」 */) : undefined /* 第八轮二 today#6（x2 阿凯）：按我家才不宜的小事说是按谁的出生年 */ });
+              const s0 = leafSummary(f.huangHei, f.yi, f.ji, day, tg, [...(mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), jt && yiTier?.all ? (x) => /吉/.test(yiTier.all!(x)?.tier ?? '') : fineYi) : []), ...(chigou ? f.yi.filter((x) => XI_SHI.has(x)) : []) /* 第八轮二 share#5：赤狗日总评不举喜事 */, ...(event === 'all' ? [...preg, ...tsOff, ...f.yi.filter((x) => !homeYi(home, date, [showLabel(x)]).length)] : [])], { night: ng, smallWhy: f.smallWhy /* 第八轮三 today#6 */, jieTail: ng.length && f.jieqi ? jieDayTail(jiaojieOf(date), date) : '', okTail: f.jieqi && overseas() && !chosenZone() && /^当地/.test(jiaojieOf(date)) ? '（按当地钟点，交节以后的时辰能用）' /* 第九轮回归 k22-R5：北京同一天是「白天没有能用的时辰」，说为什么照常 */ : '', me: meHit /* 第九轮 D8（F22 C）：选日子「不论办什么事」那一句和今日页总评同一句（冲到主事的人那天都先说冲他） */, own: zhuFor(jia) ? smallOwn(f.tiers, tg, jia.single ? jiaNames(jia)[0] : leadOfJia(jia) ?? jiaNames(jia)[0] /* 第九轮 D2：多人点名以谁为主的那一位，不说「家里人」 */) : undefined /* 第八轮二 today#6（x2 阿凯）：按我家才不宜的小事说是按谁的出生年 */ });
               // 回归 rg2 N2：考试页第一句已说「照常去考」，通用那句不再列「考试这天不宜」（另拷一份，不改共用的结果）
               // 第十一轮 r18-6：初四到初八节俗已说「照习俗开门的照常开」，总评不再叫开业另挑
               const s = event === 'kaoshi' && !jGood ? { ...s0, text: noKao(s0.text) } : /^正月初[四五六七八]/.test(fest) ? { ...s0, text: s0.text.replace('结婚、开业这类', '结婚这类') } : s0;
@@ -442,8 +454,10 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
               }
               // 第十一轮 r01-9、r39-1：今日页先说能做的小事，否定只说一次；整句收进「为什么」
               // home：忌日、定好的日子、月子先说（homeSay.ts，和提醒、小组件同一句）；这时点开看的是「今天日子怎样」，不叫「为什么」
-              const lead = brief && event === 'all' ? todayLead(f, yiList, day, tg, { me: meHit, night: ng, fest: !!fest, home }) : null;
-              const own = !!lead && (!!homeSay(home, date) || !!home?.yue?.(date));
+              const lead0 = brief && event === 'all' ? todayLead(f, tsOff.length ? yiList.filter((x) => !tsOff.includes(x)) : yiList, day, tg, { me: meHit, night: ng, fest: !!fest, home }) : null;
+              // 日子吉利、自己三件以上缓一缓：头一句按本人说，不和下面四格打架（N08-2）
+              const lead = lead0 ?? (brief && slowMe && !fest && s.text.startsWith('总的来说：吉利的一天') ? slowDay(day) : null);
+              const own = !!lead && (!lead0 || !!homeSay(home, date) || !!home?.yue?.(date));
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）
               return (
                 <p className={`leaf-sum ${lead || PLAIN_DAY.test(s.text) ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>
@@ -457,7 +471,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                   {/* 第七轮 J4：后半句「理发、考试这天不宜」留着 */}
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
                   {lead && <>{tidy(lead)}<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button></>}
-                  {lead && !own && sumWhy && <small>{tidy(whyDay(f, day, tg, { me: meHit, light: lightOf(yiList, date), tip: homeTip(home, date, f.jianchu, dayTip(f)), off: /理发改天/.test(lead) }))}</small>}
+                  {lead && !own && sumWhy && <small>{tidy(whyDay(f, day, tg, { me: meHit, tip: shopDay(home, date) ? undefined : homeTip(home, date, f.jianchu, dayTip(f)), off: /理发改天/.test(lead) }))}</small>}
                   {(!lead || (own && sumWhy)) && ((t) => (lead ? <small>{t}</small> : t))(tidy(keepCareReminder(festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */)))}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}
@@ -499,15 +513,15 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 {/* 2026-12-16：填了我家、按你家的等级还没取到时宜栏先不列，免得通用宜事先出来又被拿掉 */}
                 {/* 第九轮 D6（z13-B2、k23-B4、x2-B5）：按你家的等级没到之前不空着，先列通用的宜，说一句正在排（断网说连上网再排） */}
-                <YiJi kind="yi" lead={zhu && yiTier?.ready === false ? (isOffline() ? `网络断了，先列通用的；连上网再按${setWho(jia)}排：` : `正在按${setWho(jia)}排，先列通用的：`) : allBad && event === 'all' ? (f.ji.includes('诸事不宜') || laoJi(f.ji) ? '书上说诸事不宜，下面这几件照常办：' : '逢破日，大事不宜，下面这几件照常办：') : undefined} items={zhu && yiTier?.ready === false ? yiOrder(f.yi.filter(shownItem)) : yiOrder(yiList.filter((x) => shownItem(x) && !(HAPPY.has(event) && isSang(x))), brief && !zhuFor(jia))} quiet={quiet} foot={((n) => (n ? `另有丧事 ${n} 件，这里不列。` : ''))(HAPPY.has(event) ? yiList.filter((x) => shownItem(x) && isSang(x)).length : 0) /* 第十轮复测 p09-N3：今日页「全部 9 项」、这里 6 项，说清差在哪 */} none={zhu && yiTier?.ready === false ? `正在按${setWho(jia)}排…` : yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} href={yjHref} tip={(x) => (preg.includes(x) ? <>家有孕妇，先别动{x.slice(1)}<button type="button" className="dj-inline" aria-expanded={pregWhy} onClick={() => setPregWhy(!pregWhy)}>为什么</button></> : [/* 第十轮 p03-1、p32-4、p37-7：宜坐船又忌出远门，同一处说清 */ x === '乘船出行' && (f.ji.includes('出行远行') || /凶/.test(tiers?.chuxing ?? '')) ? '过江、游船这类短途可以，出远门另挑日子' : '', /* p20-8 */ x === '安灵（安牌位）' ? '亡者的灵位，不是家里供的神位' : '', chigou && x === yiOrder(yiList.filter(shownItem)).find((y) => XI_SHI.has(y)) /* 第八轮二 share#5（S4-1）：按我家调过的宜栏也挂在显示出来的第一件喜事后 */ ? '赤狗日闽台俗忌办喜事，这几件喜事都算' /* fix16 A17（w7）：只在第一件喜事后说一次，不每件都挂 */ : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : '', /* 第八轮二 today#7（F23 A）：和选日子修厨房同一句提醒（server/yuxiaji.ts 1.40.0） */ x === '修厨房' && f.ganzhi[0] === '丙' ? '丙日：老说法「丙不修灶」，要动到灶台的，介意的另挑一天' : ''].filter(Boolean).join('；'))} />
+                <YiJi kind="yi" sangOpen={ZANG_LEAF.has(event)} lead={zhu && yiTier?.ready === false ? (isOffline() ? `网络断了，先列通用的；连上网再按${setWho(jia)}排：` : `正在按${setWho(jia)}排，先列通用的：`) : allBad && event === 'all' ? (f.ji.includes('诸事不宜') || laoJi(f.ji) ? '书上说诸事不宜，下面这几件照常办：' : '逢破日，大事不宜，下面这几件照常办：') : undefined} items={zhu && yiTier?.ready === false ? yiOrder(f.yi.filter(shownItem)) : yiOrder(yiList.filter((x) => shownItem(x) && !tsOff.includes(x) && !(HAPPY.has(event) && isSang(x))), brief && !zhuFor(jia))} quiet={quiet} foot={((n) => (n ? `另有丧事 ${n} 件，这里不列。` : ''))(HAPPY.has(event) ? yiList.filter((x) => shownItem(x) && isSang(x)).length : 0) /* 第十轮复测 p09-N3：今日页「全部 9 项」、这里 6 项，说清差在哪 */} none={zhu && yiTier?.ready === false ? `正在按${setWho(jia)}排…` : yiNone(f.ji, tiers, { night })} mark={mine ? mineLess(f, mine, jia, !!(f.festival || festLead([f.festival, f.jieqi], [])), fineYi).filter((x) => !jt || x !== eventLabel(event)) : undefined} markWord={markWord} markAll={markAll} href={yjHref} tip={(x) => (preg.includes(x) ? <>家有孕妇，先别动{x.slice(1)}<button type="button" className="dj-inline" aria-expanded={pregWhy} onClick={() => setPregWhy(!pregWhy)}>为什么</button></> : [/* 第十轮 p03-1、p32-4、p37-7：宜坐船又忌出远门，同一处说清 */ x === '乘船出行' && (f.ji.includes('出行远行') || /凶/.test(tiers?.chuxing ?? '')) ? '过江、游船这类短途可以，出远门另挑日子' : '', /* p20-8 */ x === '安灵（安牌位）' ? '亡者的灵位，不是家里供的神位' : '', chigou && x === yiOrder(yiList.filter(shownItem)).find((y) => XI_SHI.has(y)) /* 第八轮二 share#5（S4-1）：按我家调过的宜栏也挂在显示出来的第一件喜事后 */ ? '赤狗日闽台俗忌办喜事，这几件喜事都算' /* fix16 A17（w7）：只在第一件喜事后说一次，不每件都挂 */ : '', /* fix16 E-23：同日忌签约时，宜买房说清是两回事 */ x === '买房置产' && f.ji.includes('签约交易') ? '指置办房产田地；签合同看忌栏「签约交易」' : '', /* 第八轮二 today#7（F23 A）：和选日子修厨房同一句提醒（server/yuxiaji.ts 1.40.0） */ x === '修厨房' && f.ganzhi[0] === '丙' ? '丙日：老说法「丙不修灶」，要动到灶台的，介意的另挑一天' : ''].filter(Boolean).join('；'))} />
                 {/* 忌照书上原序（D-0021 第 30 条、第四轮 H-21：第四轮按常用排后，黑道日头三项就是出行、开业、签约，吓人，改回去） */}
-                <YiJi kind="ji" items={[...(allBad ? [] : jiSmall), ...f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))]} none={allBad ? '' : jiNote ? '见下方说明' : '无特别所忌'} foot={brief && !allBad ? ((n) => (n ? `这里只列最忌的几件，另有 ${n} 件也不宜，在下面「其余」里。` : ''))(EVENT_LIST.filter((e) => /凶/.test(tiers?.[e.id] ?? '') && shownItem(e.label) && !yiList.includes(e.label) && !f.ji.includes(e.label) && !jiSmall.includes(e.label) && !(jia.kids?.length && KID_LABELS.has(e.label))).length) /* 第十一轮 r27-8：忌栏只列书上点名的，别的不宜的也说有几件 */ : undefined} quiet={(x) => quiet(x) || x === '洗头沐浴' /* 洗澡是每天的事，不当忌（L02-6） */} allBad={allBad} lead={allBad ? `${jiLead(tiers)}${jiSmall.includes('理发剃头') ? '，理发也改天' : ''}。` : undefined} href={yjHref} tip={(x) => (x === '安灵（安牌位）' ? '亡者的灵位，不是家里供的神位' : x === '乘船出行' && yiList.includes('出行远行') ? '不坐船的出门照上面的宜' : '')} />
+                <YiJi kind="ji" items={((xs) => (cutDone ? [...xs.filter((x) => x !== '理发剃头'), ...xs.filter((x) => x === '理发剃头')] : xs))([...(allBad ? [] : jiSmall), ...f.ji.filter((x) => shownItem(x) && LEAF_EVENT.has(x))])} none={allBad ? '' : jiNote ? '见下方说明' : '无特别所忌'} foot={brief && !allBad ? ((n) => (n ? `这里只列最忌的几件，另有 ${n} 件也不宜，在下面「其余」里。` : ''))(EVENT_LIST.filter((e) => /凶/.test(tiers?.[e.id] ?? '') && shownItem(e.label) && !yiList.includes(e.label) && !f.ji.includes(e.label) && !jiSmall.includes(e.label) && !(jia.kids?.length && KID_LABELS.has(e.label))).length) /* 第十一轮 r27-8：忌栏只列书上点名的，别的不宜的也说有几件 */ : undefined} quiet={(x) => quiet(x) || x === '洗头沐浴' /* 洗澡是每天的事，不当忌（L02-6） */} allBad={allBad} lead={allBad ? `${jiLead(tiers)}${jiSmall.includes('理发剃头') && !cutDone ? '，理发也改天' : ''}。` : undefined} href={yjHref} tip={(x) => (x === '安灵（安牌位）' ? '亡者的灵位，不是家里供的神位' : x === '乘船出行' && yiList.includes('出行远行') ? '不坐船的出门照上面的宜' : '')} />
                 {pregWhy && preg.length > 0 && <p className="leaf-xiang leaf-preg-why">{tidy(`${preg.map((x) => pregSay(x)).filter(Boolean).join('；')}。`)}</p>}
                 {brief && below && <section className="leaf-guidance leaf-below">{below}</section>}
                 {/* 2026-12-16：通用宜里按选日子默认按的人合看不到吉、拿掉了的；填了我家的由下面「按你家另算」那一行说（MineLine），这里只管没有那一行的 */}
                 {!mine && yiOrder(yiDropped.filter(shownItem)).length > 0 && (
                   <section className="leaf-guidance leaf-tier-note">
-                    <p className="leaf-ji-note">{tidy(["通用的宜里还有", yiOrder(yiDropped.filter(shownItem)).slice(0, 4).map((x, i) => { const t = yiTier?.(x); const last = i === Math.min(4, yiDropped.filter(shownItem).length) - 1; return <span key={x} className="nobr">{t ? <button type="button" className="leaf-yi-tier" onClick={t.go}>{showLabel(x)}</button> : `「${showLabel(x)}」`}{last ? '' : '、' /* 顿号跟前一项走，不落到下一行开头 */}</span>; }), yiDropped.filter(shownItem).length > 4 ? `等 ${yiDropped.filter(shownItem).length} 项` : '', "，按", owners?.事主 ?? setWho(jia), "的情况不算吉日；点一项看为什么。"])}</p>
+                    <p className="leaf-ji-note">{tidy(["通用的宜里还有", yiOrder(yiDropped.filter(shownItem)).slice(0, 4).map((x, i) => { const t = yiTier?.(x); const last = i === Math.min(4, yiDropped.filter(shownItem).length) - 1; return <span key={x} className="nobr">{t ? <button type="button" className="leaf-yi-tier" onClick={t.go}>{showLabel(x)}</button> : `「${showLabel(x)}」`}{last ? '' : '、' /* 顿号跟前一项走，不落到下一行开头 */}</span>; }), yiDropped.filter(shownItem).length > 4 ? `等 ${yiDropped.filter(shownItem).length} 项` : '', "，按", owners?.事主 ?? (fenOnly ? '坟的朝向' : `${setWho(jia)}的情况`), "不算吉日；点一项看为什么。"])}</p>
                   </section>
                 )}
                 {/* 第八轮 F38（创始人选 a）：免费版（或按我家的另算还没到）填了「我家」，常看、其余件数已按你家算出吉的，宜栏没有的，说一句只列名 */}
@@ -717,6 +731,8 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me }: { onAsk?: () => void;
   const yr = day === '今天' ? '今年' : '这一年';
   // D-0022 第 36 点：犯太岁（值太岁＝本命年、冲太岁）；今年出生的孩子不提；民间另说的刑、害、破太岁轻提醒一句
   const ts = fanTaisui(jia, f.yearGanzhi[1], today);
+  const sy = Number(f.date.slice(0, 4)) - (f.date < lichunDay(Number(f.date.slice(0, 4))) ? 1 : 0); // 这个太岁年从立春算起（N08-8）
+  const mdYear = (y: number) => ((d) => `${y}年2月${Number(d.slice(8))}日`)(lichunDay(y));
   const names = (xs: { name: string }[]) => xs.map((x) => x.name).join('、');
   const val = ts.filter((x) => x.kind === '值');
   const cho = ts.filter((x) => x.kind === '冲');
@@ -724,7 +740,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me }: { onAsk?: () => void;
   const lightBy = light.length ? `${names(light)}和太岁轻微不合` : ''; // 第十一轮 r15-5、r36-7：不写「你害太岁」（读着像你害了别人），和「本命与流年」同一叫法
   // fix16 A24（x1）：「这一年你本命年」不通顺，写成「这一年是你的本命年」
   const heavy = [val.length && `是${names(val)}的本命年`, cho.length && `${names(cho)}冲太岁`].filter(Boolean);
-  const sui = heavy.length || lightBy ? `${yr}${heavy.join('，')}${heavy.length && lightBy ? '；' : ''}${lightBy}，整年多留意就好。` : '';
+  const sui = heavy.length || lightBy ? `${yr}${heavy.join('，')}${heavy.length && lightBy ? '；' : ''}${lightBy}，到${mdYear(sy + 1)}立春就过去了，平常多留意就好。` : '';
   // 第八轮第二轮 pick#6（R5-4，x19）：主事的人正冲时，孩子的满月酒、百日这些按孩子算，照办，到场留意即可（同选日子）
   const zm = fam.find((h) => h.zheng && !minorOf(jia, [h], leadOfJia(jia)).length)?.name;
   const kid = zm && (jia.kids ?? []).some((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= f.date && k.birth > `${Number(f.date.slice(0, 4)) - 1}${f.date.slice(4)}`) ? `为孩子办的满月酒、百日这些按孩子算，照办，${zm}到场留意即可。` : '';

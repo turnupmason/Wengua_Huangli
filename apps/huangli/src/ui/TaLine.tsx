@@ -9,6 +9,7 @@ import { putTa, useTa } from '../services/ta';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { tidy, tidyUser } from './tidy';
+import './next.css'; // 表单按钮和别处一样大（N08-10）
 import './shun.css';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

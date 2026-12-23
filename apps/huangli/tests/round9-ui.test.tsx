@@ -36,7 +36,7 @@ describe('U4：离线外壳与加载失败', () => {
     const config = src('vite.config.ts');
     // 离线清单必须连同页面实际依赖的 CSS 一起存，脚本预载不混入样式。
     expect(config).toContain('withStyles(today)');
-    expect(config).toContain('const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));');
+    expect(config).toContain('const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));');
     expect(config).toContain('item.viteMetadata?.importedCss');
     expect(config).toContain('paths(today)');
     expect(src('vite.config.ts')).toContain(".replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)");

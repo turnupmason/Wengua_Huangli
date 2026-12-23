@@ -2,7 +2,7 @@
  * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、昨天问的准不准（r39-2）；宿曜页的一句 daySay 也在这里。
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { tidy, tidyUser } from './tidy';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
@@ -68,6 +68,19 @@ export function PregCheck({ onJia }: { onJia: () => void }) {
   if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<button type="button" className="dj-inline" onClick={onJia}>填预产期 ›</button></span> : null;
   return <button type="button" className="dj-inline" onClick={() => { save({ ...jia, pregnant: true }); setJust(true); }}>家里有孕妇，每天看</button>;
 }
+/** 今日页一次只问一件：before 里那几件正问着，这件先让着；答完了才轮到。on 是这件自己想不想问，给的是能不能问。 */
+const asks = new Set<string>(), askSubs = new Set<() => void>();
+export function useAsk(id: string, on: boolean, before: string[] = []): boolean {
+  const wait = useSyncExternalStore((f) => { askSubs.add(f); return () => void askSubs.delete(f); }, () => before.some((x) => asks.has(x)));
+  const may = on && !wait;
+  useEffect(() => {
+    if (!may) return;
+    const tell = () => askSubs.forEach((f) => f());
+    asks.add(id); tell();
+    return () => { asks.delete(id); tell(); };
+  }, [id, may]);
+  return may;
+}
 const stored = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? '{}') ?? {}; } catch { return {}; } };
 const remind = () => import('../services/remind');
 /**
@@ -81,7 +94,8 @@ export function AskDaily() {
     const was = stored('huangli.askremind.v1').daily;
     return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
   });
-  useEffect(() => { if (st === 'ask') void remind().then((m) => m.setAsked('daily', today), () => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  const may = useAsk('daily', st === 'ask', ['picked', 'back']);
+  useEffect(() => { if (may) void remind().then((m) => m.setAsked('daily', today), () => {}); }, [may]); // eslint-disable-line react-hooks/exhaustive-deps -- 真问出来那天才记
   useEffect(() => {
     const at = () => {
       if (!/^#\/today\?(.*&)?me=1/.test(location.hash)) return;
@@ -93,7 +107,7 @@ export function AskDaily() {
     return () => window.removeEventListener('hashchange', at);
   }, []);
   if (!st) return null;
-  if (st === 'link') return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
+  if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
   const on = (daily: '21:00' | '08:00') => void remind().then(async (m) => { m.setAsked('daily', 'on'); setSt((await m.turnOn({ daily })) ? daily : 'no'); }, () => {});
   if (st === 'ask') return (
     <div className="fm-remind" role="group" aria-label="每天说一声">
@@ -131,6 +145,7 @@ export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
   useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today, undefined, examDays()), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useAsk('back', !!x?.back && !done);
   if (!x?.back) return null;
   const { ask, when } = x.back;
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };

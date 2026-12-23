@@ -86,13 +86,13 @@ describe('分享（p38-8、p38-9）', () => {
 });
 
 describe('时辰盘（p07-6）', () => {
-  it('盘上标「吉」、出远门却要避开的那天，说明里写「跑长途避」（第十轮复测 p07-6；D-0042 换的字）；没有这种时辰就不写', async () => {
+  it('盘上标「吉」、出远门却要避开的那天，说明里写「长途避」（第十轮复测 p07-6；D-0042 换的字）；没有这种时辰就不写', async () => {
     const odd = (d: string) => todayZiliao(d).hours.some((h) => /吉/.test(h.verdict) && h.notes.some((n) => /^(出门注意|嫁娶、上任、修造注意)/.test(n)));
     const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
     for (const d of [days.find(odd)!, days.find((x) => !odd(x))].filter((x): x is string => !!x)) {
       const c = await page(d);
       await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('这个盘是平常办事用的'));
-      expect(c.querySelector('.today-hours')!.textContent!.includes('标「跑长途避」的')).toBe(odd(d));
+      expect(c.querySelector('.today-hours')!.textContent!.includes('标「长途避」的')).toBe(odd(d));
     }
   });
 });

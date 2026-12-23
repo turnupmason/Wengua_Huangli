@@ -128,7 +128,7 @@ export const isCommonLabel = (x: string) => COMMON.includes(LABEL_ID.get(x)!);
  */
 const COMMON2: EventId[] = ['zhuangxiu', 'xiuzao', 'anmen', 'anzao', 'xiuchu', 'pingji', 'shangliang', 'gaiwu', 'chaiwu', 'zuoce', 'zhuqiang', 'chuanjing', 'jizao', 'xiezhen', 'namao', 'naquan', 'shangren', 'jiechu', 'saomu'];
 /** 没填过资料、随手看的人：日常小事排前头，买房置产往后（30 天验收 L01-3）。 */
-const DAILY: EventId[] = ['titou', 'xiezhen', 'chuaner', 'yanke', 'chuxing', 'xueyi', 'namao', 'naquan', 'jiebai', 'caiyi', 'kaoshi', 'ruxue', 'xiuchu'];
+const DAILY: EventId[] = ['titou', 'yanke', 'chuxing', 'xiezhen', 'xueyi', 'caiyi', 'kaoshi', 'ruxue', 'xiuchu', 'namao', 'naquan', 'jiebai', 'chuaner'];
 const yiRank = (x: string) => { const id = LABEL_ID.get(x)!; const i = COMMON.indexOf(id); const j = COMMON2.indexOf(id); return i >= 0 ? i : j >= 0 ? 50 + j : isFarm(x) ? 300 : isSang(x) ? 200 : 100; };
 /** 丧事、农事、养殖：宜忌里先收着，点「展开」才列（第十轮 p39-5、p20-8、p03-6、p09-12、p12-11）。 */
 export const isQuiet = (x: string) => isSang(x) || isFarm(x) || OLDIE.has(x);

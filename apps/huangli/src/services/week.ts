@@ -38,7 +38,7 @@ export const weekOwn = (from: string, jia: Jia): { date: string; name: string; w
 
 export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const from = weekFrom(today);
-  const events = weekEvents();
+  const events = weekEvents().filter((e) => !eventState(e, today).nurse); // 刚做完手术的，这一周不推理发（r10-A）
   const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
   const birth = leadBirth(jia);
   const [digest, often, me] = await Promise.all([myDigest(), fetchOften(from, 7, items), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);

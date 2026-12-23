@@ -138,7 +138,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     const r = await page('2026-12-09', { jia: { name: '我', single: true, sex: '男', birth: '2002-05-16', kids: [{ name: '小宝', birth: '2026-11-20' }], elders: [{ name: '奶奶', year: 1948 }, { name: '姥爷', year: 1963 }] } });
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!); // 第十一轮首屏版面：整年一样的收进按钮
     const t = txt(r, '.leaf-chong-top');
-    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；姥爷和太岁轻微不合，整年多留意就好/); // 第十一轮 r15-5：刑、害、破太岁都说「轻微不合」
+    expect(t).toMatch(/今年是你的本命年，奶奶冲太岁；姥爷和太岁轻微不合，到2027年2月4日立春就过去了，平常多留意就好/); // 第十一轮 r15-5：刑、害、破太岁都说「轻微不合」
     expect(t).not.toMatch(/小宝/);
     expect(t.match(/今年犯太岁/g) ?? []).toHaveLength(0);
   });

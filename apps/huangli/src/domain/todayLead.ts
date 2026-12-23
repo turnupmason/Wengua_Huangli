@@ -24,6 +24,8 @@ export function lightOf(yi: string[], date: string): string[] {
   return xs.slice(0, 2).map(([, t]) => t);
 }
 
+/** 日子吉利、「今天对你」却三件以上缓一缓：首句按本人说（D-0042 第八节，N08-2）。 */
+export const slowDay = (day: string) => `${day}日子吉利，你自己慢半拍；要紧的隔天办，上班、平常出门照常。`;
 /** yi：页面上的宜栏（按我家合看过的）；fest：前面已先说了节俗，不再另说适合什么；home：家里的情况，和提醒、小组件同一份（homeSay.ts）。 */
 export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 'xiao'> & Partial<Pick<AlmanacLeafData, 'jianchu' | 'tiers'>>, yi: string[], day: string, tiers: AlmanacLeafData['tiers'], o: Pick<SmallOpt, 'me' | 'night'> & { fest?: boolean; home?: Home } = {}): string | null {
   const { home } = o;
@@ -38,18 +40,18 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   if (!bad && !o.me && commonYi(mine.map(showLabel)).length) return null;
   const light = lightOf(mine, f.date);
   if (o.me) return `${day}冲${o.me}，大事另挑日子；${light.length ? `${light.join('、')}可以` : '平常过日子没影响'}。`;
-  const ok = bigOk(tiers);
+  const ok = homeYi(home, f.date, bigOk(tiers)); // 怀着孩子的不举安床、搬家，和提醒一样
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';
   const big = ok.length ? `大事多半不宜${why}，不过${ok.slice(0, 2).join('、')}还能办` : bad && !flat ? `大事别专门挑${why}` : `大事最好另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）
-  const off = smallOff(tiers, { night: o.night }).filter((x) => x === '理发');
-  // 书里当天点名的一件小事，和「明天」那行、小组件、提醒同一件（dayTip.ts）
+  const off = smallOff(tiers, { night: o.night }).filter((x) => x === '理发' && !home?.done?.(x, f.date) /* 刚剪过的不用说（N14-7） */);
+  // 书里当天点名的一件小事，和「明天」那行、「这一周」、小组件、提醒同一件（dayTip.ts）；宜栏里的钓鱼、拍照不另举，免得同一天两句不一样（L01-E）
   // 按通用等级挑（f.tiers），我家不宜的才不说：不然按我家少了一件，挑出来的和小组件不是同一件
   const tip0 = dayTip({ ...f, tiers: f.tiers ?? tiers });
   const own = EVENT_LIST.find((e) => showLabel(e.label) === tip0.k)?.id;
   const tip = homeTip(home, f.date, f.jianchu ?? '', own && /凶/.test(tiers[own] ?? '') ? plainTip(f.date, f.jianchu ?? '') : tip0);
-  const parts = [o.fest ? '' : light.length ? `适合${light.join('、')}` : `${tip.t}：${tip.s}`, big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
+  const parts = [o.fest ? '' : `${tip.t}：${tip.s}`, big, off.length ? `${off.join('、')}改天` : bad ? '上班、出门照常' : ''].filter(Boolean);
   return `${o.fest ? '' : day}${parts.join('；')}。`;
 }

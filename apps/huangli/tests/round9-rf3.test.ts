@@ -32,7 +32,7 @@ describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', ()
     // 第十一轮 r01-11、r38-5：分享固定写全天的，几点分享都一样（原断言「今晚还能用：亥时」；今日页首屏照旧跟着钟点）
     const at = (h: number) => todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h } });
     expect(at(8)).toBe(at(22));
-    expect(todayHoursShare(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「跑长途避」，不推荐
+    expect(todayHoursShare(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「长途避」，不推荐
     expect(at(8)).not.toMatch(/好时辰/);
     expect(at(8)).not.toMatch(/未时|还能用|已过/);
   });
