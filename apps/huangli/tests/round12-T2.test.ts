@@ -14,6 +14,7 @@ import { todayLead } from '../src/domain/todayLead';
 import { whyDay } from '../src/domain/whyDay';
 import { eventState, healing } from '../src/services/homeLine';
 import { homeNow } from '../src/services/digest';
+import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 import { askYesterday } from '../src/services/shun';
 
 const day = (d: string) => `${Number(d.slice(8))}日`;
@@ -134,5 +135,13 @@ describe('一处一句', () => {
       expect(new Set(xs).size).toBe(5);
       for (const x of xs) { expect(x.length, x).toBeLessThan(32); expect(x).not.toMatch(/克|凶|不合|合适|见个面|走远/); }
     }
+  });
+});
+
+describe('宿曜页和今日页同一句', () => {
+  it('刚剪过、已定了哪天的，吉利的日子也不说宜理发', () => {
+    const f = leafAnswer('2027-01-11');
+    expect(huangliSay(f, '今天')).toMatch(/宜[^；。]*理发/);
+    expect(huangliSay(f, '今天', { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });

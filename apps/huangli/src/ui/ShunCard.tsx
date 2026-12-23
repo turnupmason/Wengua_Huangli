@@ -1,5 +1,6 @@
 /** 「今天顺不顺」（D-0043 第三节）：两下记完，漏了不催。下午五点以前问昨天，以后问今天。 */
 import { useState } from 'react';
+import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { askDay, ENOUGH, FIRST, HALF, NOTE_MAX, SHUN_WORD, type Shun } from '../domain/shun';
 import { hasNativeBridge } from '../services/platform';
@@ -46,14 +47,16 @@ export function ShunCard() {
   const [ask] = useState(() => day === today || askYesterday(today));
   const x = all[day], n = Object.keys(all).length;
   const name = day === today ? '今天' : '昨天';
-  if (!ask) return null;
+  // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
+  const may = useAsk('shun', ask && !x, ['back', 'daily']);
+  if (!ask || (!x && !may)) return null;
   return (
     <section className="shun-card" aria-label={`${name}过得顺不顺`}>
       <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>
       {err && <p role="alert">{tidy(err)}</p>}
       {x && <ShunNote key={day} day={day} />}
       {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${n >= ENOUGH ? '看黄历说的准不准' : n >= HALF ? '看吉利的日子顺不顺' : n >= FIRST ? '看你的规律' : `满 ${FIRST} 天先看一眼`}`)}<span aria-hidden="true"> ›</span></a>}
-      {x && n === 3 && hasNativeBridge() && <a href="#/tixing">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
     </section>
   );
 }

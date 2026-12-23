@@ -7,6 +7,7 @@ import { answerOften, handleAlmanacRequest } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import type { Jia } from '../src/services/jia';
 import { afterCare, TodayView } from '../src/ui/TodayView';
+import { useAsk } from '../src/ui/TodayExtras';
 
 const at = (d: string, hm = '12:10') => vi.setSystemTime(new Date(`${d}T${hm}:00`));
 beforeEach(() => {
@@ -56,7 +57,7 @@ describe('首句', () => {
 });
 
 describe('办完以后', () => {
-  it('手术后首屏说一次，接「下次复查哪天」；理发、洗头先养着（r10-A、r10-C）', async () => {
+  it('手术后首屏说一次，接「约了复查，记一下」；理发、洗头先养着（r10-A、r10-C）', async () => {
     jia({ birth: '1993-07-19' });
     picked({ qiuyi: ['2027-01-18', '2027-01-19'] }, { 'qiuyi|2027-01-18': { n: '近视手术', t: '平' }, 'qiuyi|2027-01-19': { n: '复查', t: '平' } });
     const c = page('2027-01-21', '10:30');
@@ -68,7 +69,7 @@ describe('办完以后', () => {
     await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五（十五）：拜神上香的先备好；/)); // L04-B
     await until(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/));
     expect(T(c, '.fm-ahead')).not.toMatch(/理发/);
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => /下次复查哪天/.test(b.textContent!))!);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => /约了复查/.test(b.textContent!))!);
     expect(c.onPick).toHaveBeenCalledWith('qiuyi', '');
   }, 60_000);
 });
@@ -110,5 +111,24 @@ describe('时辰盘', () => {
     cleanup();
     c = page('2026-12-23', '20:15');
     await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/白天的好时辰已过|今天还有/));
+  }, 60_000);
+});
+
+describe('一次只问一件', () => {
+  const Q = ({ id, on = true, before }: { id: string; on?: boolean; before?: string[] }) => (useAsk(id, on, before) ? <i>{id}</i> : null);
+  const All = ({ picked = false, daily = true }) => <><Q id="picked" on={picked} /><Q id="daily" on={daily} before={['picked', 'back']} /><Q id="shun" before={['back', 'daily']} /></>;
+  it('每晚说一声问着，顺不顺让着；答完了轮到它；昨天那件事问着，每晚说一声也让着', () => {
+    const { container: c, rerender } = render(<All />);
+    expect(c.textContent).toBe('daily');
+    rerender(<All daily={false} />);
+    expect(c.textContent).toBe('shun');
+    rerender(<All picked />);
+    expect(c.textContent).toBe('pickedshun'); // 一个在最上面，一个在第二屏
+  });
+  it('定在今天理发的：宜忌里照样列理发，首句先说这件事', async () => {
+    picked({ titou: ['2027-01-21'] });
+    const c = page('2027-01-21', '10:30');
+    await until(() => expect(T(c, '.leaf-sum')).toMatch(/理发/));
+    await until(() => expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/理发/));
   }, 60_000);
 });

@@ -25,7 +25,7 @@ import { flatGo, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, isSang, laoJi, noTravel, smallOwn, starPlain, jiesuRest, taishenSay } from '../domain/plain';
 import { shenPlain } from '../domain/shenPlain';
-import { AskBack, KidLine, PregCheck, ShenLine, useShen } from './TodayExtras';
+import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, WEST } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, TIER_LABELS, chongSay, coupleWay, jieDayTail, useJiaojie, leadOfJia, minorOf, oneSay, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, useRemote, useYiTier } from './common';
@@ -640,6 +640,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const home = ((h) => (eve ? { ...h, days: h.days.filter((x) => x.date !== tm) } : h))(homeNow(today));
   // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
   const asking = line.some((x) => x.ask);
+  useAsk('picked', asking);
   const [askDay] = useState(() => { try { return localStorage.getItem(ASK_DAY); } catch { return null; } });
   useEffect(() => { if (asking) try { localStorage.setItem(ASK_DAY, today); } catch { /* 存不了：答完可能再问一句 */ } }, [asking, today]);
   const askBack = date === today && !asking && askDay !== today && <AskBack today={today} />;
@@ -733,7 +734,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
-        {date === today && <p className="today-next"><a href="#/wode">家里的日子、到日子提醒 ›</a></p>}
+        {date === today && <p className="today-next"><a href="#/wode">家里的日子、到日子提醒 ›</a>{!born && <a href="#/tixing?to=day">每天说一句 ›</a> /* 没填生日的第 1 天也找得到（N09-4） */}</p>}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
@@ -1004,11 +1005,11 @@ export function afterCare(today: string): string {
   const n = healing(today) ?? '';
   return /术$/.test(n) ? `${n}做完了，${/眼|近视|视力|白内障/.test(n) ? '眼睛别进水' : '伤口别沾水'}，几天能洗头问医院。` : '看过医生了，好好养着。';
 }
-/** 办完这几天，首屏说一句；看病的接一个「下次复查哪天」（r10-C）。 */
+/** 办完这几天，首屏说一句；看病的接一个「约了复查，记一下」（r10-C；写成一句话，不和别的问话挤）。 */
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   usePicked();
   const care = afterCare(today);
-  return care ? <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => onPick('qiuyi', '')}>下次复查哪天？记一下<span className="go" aria-hidden="true"> ›</span></button>}</p> : null;
+  return care ? <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => onPick('qiuyi', '')}>约了复查，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p> : null;
 }
 /** 隔够了该再办的（理发三周多）：「上次 12月27日剪的，这周六（1月23日）合适」。 */
 const DUE_SAY: Partial<Record<EventId, string>> = { titou: '剪的' };

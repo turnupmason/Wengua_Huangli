@@ -21,7 +21,7 @@ vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: asy
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
 vi.mock('../src/services/platform', () => ({ hasNativeBridge: () => app }));
 const perm = vi.fn(async (_ask?: boolean) => 'granted' as const);
-vi.mock('../src/services/remind', async (o) => ({ ...(await o<object>()), permission: (a?: boolean) => perm(a) }));
+vi.mock('../src/services/remind', async (o) => { const m = await o<typeof import('../src/services/remind')>(); return { ...m, permission: (a?: boolean) => perm(a), turnOn: async (p: object) => { m.saveRemind({ ...m.readRemind(), ...p }); return (await perm(true)) === 'granted'; } }; });
 beforeEach(() => { app = false; localStorage.clear(); sessionStorage.clear(); location.hash = '#/wode'; perm.mockClear(); vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 // tidy() 会夹进看不见的连字符，按去掉以后的字找

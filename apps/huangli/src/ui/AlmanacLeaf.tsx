@@ -225,10 +225,10 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
   // 第十轮复测 p14-1、p14-N1：家有孕妇、胎神在床的日子，安床不写进大字的「宜」；宜栏里只提一句，长的点开在两栏下面说
   const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
-  const cutDone = !!home?.done?.('理发', date);
+  const cutDone = !!home?.rest?.('理发', date);
   const expect = !!f && expecting(jia, f.date);
   // 今天胎神正在那儿的、刚剪过头发或刚做完手术的理发洗头，宜里不举（L05-A、r10-A）
-  const tsOff = [...(expect ? taishenOff(f!.ganzhi, yiList) : []), ...(brief && event === 'all' ? yiList.filter((x) => /^(理发剃头|洗头沐浴)$/.test(x) && home?.done?.(x, date)) : [])];
+  const tsOff = [...(expect ? taishenOff(f!.ganzhi, yiList) : []), ...(brief && event === 'all' ? yiList.filter((x) => /^(理发剃头|洗头沐浴)$/.test(x) && home?.rest?.(x, date)) : [])];
   const preg = expect ? pregOff(f!).filter((x) => !tsOff.includes(x)) : [];
   const pregSay = (x: string) => [taishenWarn(f!.lunarLabel, f!.ganzhi, x) /* 第七轮 C12：日胎神正在床也说；第八轮 R4-2：过了预产期不说 */, youshenPreg(f!.ganzhi, x) /* 第八轮 R4-1：安床日游神只给家有孕妇的（服务器 1.40.0 不再人人都给） */].filter(Boolean).join('；');
   // 第五轮 H-15：祭祀、祈福在忌里时说一句日常上香照常

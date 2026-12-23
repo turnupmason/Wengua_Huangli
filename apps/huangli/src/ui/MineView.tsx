@@ -23,7 +23,7 @@ import { homeAll } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
-import { useComing } from '../services/picked';
+import { examDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
@@ -124,6 +124,7 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
   const gz = familyGz(jia, today), me = gz.find(([n]) => n === '你') ?? gz[0];
   const rows = monthRows(today, {
     done: doneDates(today).reverse(), asks, dreams, good,
+    gone: homeAll(`${today.slice(0, 7)}-01`, jia).map((h) => ({ name: h.title, date: h.date })),
     coming: [...picks, ...homeAll(today, jia).map((h) => ({ name: h.title, date: h.date })), ...seasons(today)].sort((a, b) => a.date.localeCompare(b.date)),
     moons: moonDays(today).map((x) => ({ name: x.lunar.endsWith('初一') ? '初一' : '十五', date: x.date })),
     ...(me ? { chong: { who: me[0], days: Array.from({ length: 31 }, (_, i) => plus(today, i)).filter((d) => CHONG(dayGz(d)[1]) === me[1][1]) } } : {}),
@@ -165,10 +166,10 @@ function AskRows({ today, asks }: { today: string; asks: Ask[] }) {
   const save = (l: Ask[]) => setXs(xs.map((x) => l.find((y) => sameAsk(x, y)) ?? x));
   return (
     <ul className="home-rows mine-asks">{xs.map((x) => {
-      const at = x.at ?? x.date, wait = x.hit === undefined && today < askFrom(x);
+      const at = x.at ?? x.date, from = askFrom(x, examDays()), wait = x.hit === undefined && today < from;
       return (
         <li key={at + x.time + x.q}>
-          <span><b>{tidyUser(x.q)}</b><small>{tidyUser(`${rowDate(at)}，掐到${x.gong}${x.head ? `：${x.head}` : ''}${x.hit === true ? '。准了' : x.hit === false ? '。没准' : wait ? `。${md(askFrom(x))}再问你准不准` : ''}`)}</small></span>
+          <span><b>{tidyUser(x.q)}</b><small>{tidyUser(`${rowDate(at)}，掐到${x.gong}${x.head ? `：${x.head}` : ''}${x.hit === true ? '。准了' : x.hit === false ? '。没准' : wait ? `。${md(from)}再问你准不准` : ''}`)}</small></span>
           {typeof x.hit !== 'boolean' && !wait && <span className="mine-acts"><button type="button" onClick={() => save(markAsk(x, true))}>准</button><button type="button" onClick={() => save(markAsk(x, false))}>不准</button><button type="button" onClick={() => save(askLater(x, plus(today, LATER_DAYS)))}>还不知道</button></span>}
         </li>
       );

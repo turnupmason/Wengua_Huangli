@@ -10,12 +10,12 @@ import { loadStore, type Jia, type JiaStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
 const KEY = 'huangli.picked.v1';
-/** 每一天另记的（键「事|日期」）：n 用户看到的叫法（领证）；t 定的时候的等级、s 那时按谁算的、j 那时用的哪一套「我家」，改了资料拿来对。 */
+/** 每一天另记的（键「事|日期」）：n 用户看到的叫法（领证）；t 定的时候的等级、s 那时按谁算的、j 那时用的哪一套「我家」，改了资料拿来对；a 哪天定下的（当天不发「还有 7 天」）。 */
 const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { n?: string; t?: string; s?: string; j?: string }
+interface Info { n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -33,7 +33,7 @@ function save(event: EventId, dates: string[], name?: string): boolean {
   const { [event]: old = [], ...rest } = readPicked();
   const all: Picked = { ...rest, ...(dates.length ? { [event]: dates } : {}) };
   const info = Object.fromEntries(Object.entries(infos()).filter(([k]) => { const [e, d] = k.split('|'); return all[e as EventId]?.includes(d); }));
-  if (name) for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { n: name };
+  for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(name ? { n: name } : {}), a: nowClock().day };
   try {
     // 只有一天的仍存成一个日期，旧版也读得懂
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries((Object.entries(all) as [EventId, string[]][]).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]))));
@@ -85,12 +85,12 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
 /** 今天和往后定下的每一天（「就定这天」、加到日历、日课单、做七），近的在前；同名同一天只列一次。今日页倒数、提醒页、小组件同一份。 */
 /** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字。 */
 const keptName = (n: string) => { const e = EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n)); return e ? dayName(e.id, showLabel(e.label)) : n; };
-export interface Coming { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; drop: () => void }
+export interface Coming { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; /** 哪天定下的 */ set?: string; drop: () => void }
 export function comingDates(today: string): Coming[] {
   const info = infos();
   const own: Coming[] = upcoming(readPicked(), today).map(([e, date]) => {
     const label = EVENT_LIST.find((v) => v.id === e)!.label;
-    return { key: `${e}|${date}`, name: info[`${e}|${date}`]?.n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: e, drop: () => void dropPicked(e, date) };
+    return { key: `${e}|${date}`, name: info[`${e}|${date}`]?.n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
   const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.filter((k) => k.date >= today).map((k) => ({
     key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date: k.date, sang: !!k.sang, hash: /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${k.date}`,
@@ -101,6 +101,8 @@ export function comingDates(today: string): Coming[] {
   // 同一天同一件事两处都定了：只列一次，删的时候两处一起删
   return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, drop: () => same(x).forEach((y) => y.drop()) }));
 }
+/** 定好的考试、面试是哪几天：小六壬问过这类事的，过了那天才问准不准（domain/asks.ts askFrom）。 */
+export const examDays = (): string[] => comingDates('').filter((x) => x.event === 'kaoshi').map((x) => x.date);
 function useTick(...evts: string[]): number {
   const [n, tick] = useState(0);
   useEffect(() => {

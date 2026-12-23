@@ -4,7 +4,7 @@ import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { answerOf, eventState, soonSaid } from './homeLine';
+import { answerOf, eventState, noCutDays, soonSaid } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { expecting, loadStore, manyueDay, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
@@ -39,6 +39,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
+  const cutOff = noCutDays();
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   return {
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
@@ -47,7 +48,10 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
     shop: eventState('kaiye', today).last,
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
-    done: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
+    // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
+    done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
+    rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
+    noCut: (d) => cutOff.includes(d),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }
