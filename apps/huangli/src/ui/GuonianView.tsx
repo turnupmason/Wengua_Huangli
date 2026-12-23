@@ -8,13 +8,13 @@ import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
 import { BEFORE, beforeDays, guonianHours, justCut } from '../services/guonian';
-import { hourTaken } from '../services/homePlan';
+import { hourTaken, homeAll } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords } from './dianji/toolShare';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 
@@ -36,6 +36,8 @@ export function GuonianView() {
     if (navigator.share) try { return await navigator.share({ text, url: LINK() }); } catch (e) { if (e instanceof Error && e.name === 'AbortError') return; }
     setMsg(await copyWords(`${text}\n${LINK()}`));
   };
+  // 碰上忌日、做七的，那天先说这件（N26-1）
+  const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
   return (
     <div className="home-days guonian">
@@ -45,7 +47,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         <ul className="home-rows">{rows.map((s) => (
-          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span><small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}</span></li>
+          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}</span></li>
         ))}</ul>
         {rows.some((s) => s.key.startsWith('xiaonian')) && <ZaoPick />}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>

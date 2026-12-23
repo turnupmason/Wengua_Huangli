@@ -50,8 +50,8 @@ export async function driveSays(today: string, days: string[]): Promise<Record<s
   const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day);
   const parts = await Promise.all([0, 8].map((i) => fetchOften(shift(today, i), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]))).catch(() => []);
   const tier = new Map(parts.flatMap((p) => p.days.map((d) => [d.date, d.tiers[0]?.tier] as const)));
-  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days, (d) => tier.get(d), past.at(-1));
-  const bad = [...past, ...Object.keys(out).filter((d) => out[d].startsWith('老黄历')).sort()].slice(-8);
-  try { if (readDrive().on && tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
+  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days, (d) => tier.get(d), past.at(-1), !!readDrive().on);
+  const bad = [...past, ...Object.keys(out).filter((d) => out[d].includes('不宜出远门')).sort()].slice(-8);
+  try { if (tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
   return out;
 }

@@ -87,7 +87,8 @@ describe('常看', () => {
     picked({ kaoshi: ['2026-12-25'] });
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'kaoshi', 'banjia']));
     const c = page('2026-12-25', '08:15');
-    await until(() => expect(T(c, '.today-often-head')).toMatch(/都不合适/));
+    await until(() => expect(T(c, '.today-often-head')).toMatch(/最近的一天/));
+    expect(T(c, '.today-often-head')).not.toMatch(/都不合适/); // 考试就在今天，不泼冷水（第十五轮 C1）
     expect(T(c, '.today-quick button')).not.toMatch(/考试/);
     expect(T(c, '.today-hero')).not.toMatch(/考试/);
     await until(() => expect(T(c, '.leaf-sum')).toMatch(/考试/));
@@ -107,12 +108,12 @@ describe('时辰盘', () => {
   }, 60_000);
   it('好时辰都要避开跑长途的，照实说还有哪几个（L03-E）；晚上还有亥时的写「白天的好时辰已过」（N01-6）', async () => {
     let c = page('2026-12-29', '14:00');
-    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天还有.*申.*跑长途的避开/));
+    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天还能用15.19点，跑长途的避开/));
     expect(T(c, '.today-hours')).not.toMatch(/好时辰都已过/);
     expect(T(c, '.zl-clock')).toMatch(/长途避/);
     cleanup();
     c = page('2026-12-23', '20:15');
-    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/白天的好时辰已过|今天还有/));
+    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天的好钟点过了|今天还能用/));
   }, 60_000);
 });
 

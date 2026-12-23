@@ -9,14 +9,14 @@ import { homeNow } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { eventState } from '../services/homeLine';
-import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
+import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, lazyRetry, useRemote } from './common';
 import { useDays } from './LeadSay';
 import { BirthInput } from './PickJiaCard';
-import { tidy, withGo } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
@@ -71,6 +71,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && near).Component;
+  if (askSide(jia)) return <AskSide />;
   if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <SafariSay home />;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
@@ -86,7 +87,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
       <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && '，大事看上面'}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
       {best && !slow && <BestDay pre="往后看，" f={best} today={today} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
-        <p className="fm-slow">{tidy(`${day}不用赶，照平常过。`)}{best && <BestDay pre="要紧的放" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
+        <p className="fm-slow">{tidy(`${day}不用赶，照平常过。`)}{best && <BestDay pre="小事放" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
       ) : (
         <div className="fm-four" aria-busy={!f}>
           {items ? items.map((x) => (
@@ -111,6 +112,17 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
 /** 「往后看，周五（12月25日），见面、办事顺 ›」：点了看那天。 */
 const BestDay = ({ pre, f, today, onDay }: { pre: string; f: Day; today: string; onDay?: (d: string) => void }) => <button type="button" className="fm-best" onClick={() => onDay?.(f.date)}>{withGo(pre + bestSay(f, today))}</button>;
 
+/** 两个人的生日都填了、没说自己是哪一位的，先问一句，不拿其中一位当本人（N25-4）。 */
+function AskSide() {
+  const [jia, save] = useJia(), names = realNames(jia);
+  const put = (self: '男' | '女') => { setSwap(false); save({ ...jia, self }); };
+  return (
+    <section className="leaf-extra leaf-foryou" aria-label="你是哪一位">
+      <div className="fm-head"><b>{tidyUser(`你是${names[0]}还是${names[1]}？`)}</b></div>
+      <div className="fm-ask"><div className="fm-side" role="group" aria-label="你是哪一位">{names.map((n, i) => <button key={i} type="button" onClick={() => put(i ? '女' : '男')}>我是{n}</button>)}</div></div>
+    </section>
+  );
+}
 function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => void }) {
   const [jia, save] = useJia();
   const [birth, setBirth] = useState('');
@@ -140,14 +152,14 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const [open, setOpen] = useState(false);
   const ta = useTa(), key = days ? `meet8:${me?.birth}:${today}:${JSON.stringify([jia, ta])}` : null;
   const met = useRemote(key, () => meetOf(days!));
-  if (!me || me.birth > today || !days || tm > MAX_DAY) return null;
+  if (!me || askSide(jia) || me.birth > today || !days || tm > MAX_DAY) return null;
   // 从明天挑起：跳过明天的话，明天就能剪头发却写「理发挑下周三」，和「这一周」打架
   // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
   const cut = eventState('titou', today);
   const best = up ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined;
-  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet }] : []), ...weekPicks(days.slice(1))].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
+  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet }] : []), ...weekPicks(days.slice(1))].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1))}</span></button>}

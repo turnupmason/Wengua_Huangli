@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); window.removeEventListener('huangli:open-account', asked); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-const COUPLE = { name: '我们家', birth: '1996-05-18', nvBirth: '1998-04-09', kids: [{ name: '大宝', birth: '2021-06-01' }] } as Jia;
+const COUPLE = { name: '我们家', birth: '1996-05-18', nvBirth: '1998-04-09', self: '男', kids: [{ name: '大宝', birth: '2021-06-01' }] } as Jia;
 const ready = (c: Element) => waitFor(() => expect(c.querySelectorAll('.fm-four button').length).toBeGreaterThan(0), { timeout: 8000 });
 const dateBox = (c: Element) => waitFor(() => { const x = c.querySelector<HTMLInputElement>('.fm-ask input[type="date"]'); expect(x).not.toBeNull(); return x!; }, { timeout: 8000 });
 
@@ -79,14 +79,14 @@ describe('今天对你', () => {
     put(COUPLE);
     const { container: c } = render(<><ForMe date={TODAY} /><ForMeAhead onDay={go} /></>);
     await ready(c);
-    await waitFor(() => expect(text(c, '.fm-ahead')).toContain('明天对丈夫'));
+    await waitFor(() => expect(text(c, '.fm-ahead')).toContain('明天对你'));
     fireEvent.click(within(c as HTMLElement).getByText('看妻子的'));
-    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看丈夫的/); expect(text(c, '.fm-ahead')).toContain('明天对妻子'); });
+    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看你的/); expect(text(c, '.fm-ahead')).toContain('明天对妻子'); });
     await ready(c);
     fireEvent.click(c.querySelector('.fm-four button')!);
     expect(c.querySelector('.fm-why a')!.getAttribute('href')).toBe(`#/tuisuan/suyao?d=${TODAY}&p=nv`);
     expect(text(c, '.fm-why')).not.toContain('你的');
-    fireEvent.click(within(c as HTMLElement).getByText('看丈夫的'));
+    fireEvent.click(within(c as HTMLElement).getByText('看你的'));
   });
   it('别的日子：免费给一句，会员给四件；明天免费也是四件', async () => {
     put({ name: '我', single: true, birth: '2003-07-09' } as Jia);
@@ -117,7 +117,7 @@ describe('往前看', () => {
     fireEvent.click(c.querySelector('.fm-more')!);
     await waitFor(() => expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30), { timeout: 15000 });
     expect(asked).not.toHaveBeenCalled();
-    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['丈夫', '妻子', '大宝']);
+    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['你', '妻子', '大宝']);
     fireEvent.click(c.querySelectorAll('.fm-30 > p button')[2]);
     await waitFor(() => { expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30); expect(text(c, '.fm-30 thead')).toBe('日期和人出门'); }, { timeout: 15000 });
     fireEvent.click(c.querySelector('.fm-30 tbody button')!);

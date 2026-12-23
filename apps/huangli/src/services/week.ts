@@ -4,7 +4,7 @@
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { gap, plus } from '../domain/familyDays';
 import { yearEnd } from '../domain/nearBest';
-import { dayGood } from '../domain/goodHours';
+import { dayGood, leftSay } from '../domain/goodHours';
 import { myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
 import { homeAll, hourSay, myFests } from './homePlan';
@@ -54,8 +54,8 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
     const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
     // 今天的好钟点过了没有，和今日页第一屏、提醒同一处算（L01-I、N09-新3）
-    const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = !!g?.past.length && !g.h;
-    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash })), say: gone ? '今天的好钟点过了，平常事照常' : /^(办事挑|定好了)/.test(t) ? '' : t, /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h } : {}) };
+    const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = at.length ? '' : g ? leftSay(g) : '';
+    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash })), say: gone || (/^(办事挑|定好了)/.test(t) ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h } : {}) };
   });
   const things = events.map((event): WeekThing => {
     const st = eventState(event, today);

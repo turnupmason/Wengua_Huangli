@@ -92,7 +92,7 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
   });
   it('冲到自己先说大事另挑、别的照常', () => {
     const f = leafAnswer('2026-12-24');
-    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，上班、出门照常。/);
+    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，平常事照常。/);
   });
 });
 

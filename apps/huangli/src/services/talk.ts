@@ -38,10 +38,10 @@ export function clashOf(j: Jia, today: string) {
   const names = jiaNames(j), who = [names[wifeLead(j) || (!j.birth && !j.single) ? 1 : 0], names[meSide(j)]];
   return (d: Pick<DigestDay, 'c' | 'g'>) => { const hit = chongFamily(j, d.c, today, d.g); return who.find((n) => hit.some((x) => x.name === n)) ?? ''; };
 }
-/** 常跑车的，要出车的那些天各说哪一句：说了每周几跑的就那几天，没说的天天说。和提醒「今天出车」同一句。 */
+/** 常出门的，这些天各说哪一句：说了每周几跑的就那几天，没说的天天说。和提醒「今天出车」同一句。怀着的、坐月子的不拿出门说事。 */
 export const tripsOf = (today: string): Promise<Record<string, string>> => {
   const car = readDrive();
-  return car.on ? driveSays(today, car.wd ? driveDays(today) : Array.from({ length: 16 }, (_, i) => shift(today, i))) : Promise.resolve({});
+  return farDriver(today) && !((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow()) ? driveSays(today, car.wd ? driveDays(today) : Array.from({ length: 16 }, (_, i) => shift(today, i))) : Promise.resolve({});
 };
 const optOf = (j: Jia, today: string, trip: Record<string, string> = {}) => {
   const h = homeNow(today), far = farDriver(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
@@ -65,7 +65,7 @@ export async function myTalks(days: DigestDay[], daily?: string): Promise<Talk[]
 }
 /**
  * 某一天的那句话，今日页首句、「明天」那行、宿曜页、分享图都问它（提醒、小组件是 myTalks 一次排 35 天，同一个 talkOf）。
- * 排过、响过的照原话；没有的当场挑，看的是今天就记下，明天不挑同一格。f：这天的四格，没填生日、断网没有；days：往后几天的，四件全缓的说要紧的放哪天；wait：还在取，只给记着的那句，没有就先不说。
+ * 排过、响过的照原话；没有的当场挑，看的是今天就记下，明天不挑同一格。f：这天的四格，没填生日、断网没有；days：往后几天的，四件全缓的说小事放哪天更顺；wait：还在取，只给记着的那句，没有就先不说。
  */
 export function talkOn(x: DigestDay, f?: ForMe, days: ForMe[] = [], wait = false, trip?: Record<string, string>): Talk | undefined {
   const j = jiaNow(), today = nowClock().day, all = readTalks().filter((t) => t.say);

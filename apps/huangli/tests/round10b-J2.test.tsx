@@ -206,7 +206,7 @@ describe('今日页（组件）', () => {
   }, 30000);
 
   it('p01-3、p11-N5：今天对你在冲不冲后面、宜忌前面；两人的点一下换另一位，链接带日期', async () => { // 第十一轮 D-0040：「给你的一句」换成「今天对你」
-    const r = await page('2026-12-22', { jia: JIAS['夫妻＋新房朝东（v5-N6）'] });
+    const r = await page('2026-12-22', { jia: { ...JIAS['夫妻＋新房朝东（v5-N6）'], self: '男' } }); // 没说是哪一位的先问一句（第十五轮甲补2）
     const open = async () => { await waitFor(() => expect(r.container.querySelector('.leaf-foryou .fm-four button')).not.toBeNull(), { timeout: 8000 }); fireEvent.click(r.container.querySelector('.leaf-foryou .fm-four button')!); };
     await open();
     const at = (sel: string) => [...r.container.querySelectorAll('*')].indexOf(r.container.querySelector(sel)!);
@@ -214,7 +214,7 @@ describe('今日页（组件）', () => {
     expect(at('.leaf-foryou')).toBeLessThan(at('.leaf-yiji'));
     const href = () => r.container.querySelector('.leaf-foryou .fm-why a')!.getAttribute('href');
     expect(href()).toBe('#/tuisuan/suyao?d=2026-12-22');
-    expect(T(r, '.leaf-foryou')).toMatch(/^今天对丈夫/);
+    expect(T(r, '.leaf-foryou')).toMatch(/^今天对你/);
     fireEvent.click(r.container.querySelector('.leaf-foryou .fm-head button')!);
     await waitFor(() => expect(T(r, '.leaf-foryou')).toMatch(/^今天对妻子/), { timeout: 8000 });
     await open();
@@ -250,7 +250,7 @@ describe('今日页（组件）', () => {
   it('p02-5、y3-T1、p16-9：下午 4 点看，已过的辰时不再排第一，写今天还能用哪个、非办不可的才挑', async () => {
     const r = await page('2027-01-23', { hour: 16 });
     await waitFor(() => expect(r.container.querySelector('.today-hours .zl-sum')).not.toBeNull(), { timeout: 8000 });
-    expect(T(r, '.today-hours .zl-sum')).toMatch(/还能用：|好时辰都已过|今天还有/);
+    expect(T(r, '.today-hours .zl-sum')).toMatch(/还能用|好钟点过了/);
     expect(T(r, '.today-hours .zl-sum')).not.toMatch(/最好平常办事挑辰时|，已过）/);
     cleanup();
     const b = await page('2026-12-22', { hour: 16 });

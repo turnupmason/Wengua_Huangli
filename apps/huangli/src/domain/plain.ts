@@ -221,8 +221,8 @@ const baiDay = (f: Omit<JiLeaf, 'ji'>) => /除夕|中元/.test(f.festival ?? '')
 /** 忌里不列的：考试、看病的日子不是自己挑的，照常去（N07-3、N13-1）；求子不挂在首页（N23-3）；拜神的日子照常拜（N21-5）。页面、分享、「其余」同一份。 */
 export const jiHush = (x: string, f: Omit<JiLeaf, 'ji'>) => /^(考试|求医|看病|求子)/.test(x) || (x === '祭祀拜神' && baiDay(f));
 export const jiShown = (f: JiLeaf) => f.ji.filter((x) => !jiHush(x, f));
-/** 上面不列的，说一句照常：「考试、看病照常去；拜神照常拜。」 */
-export const jiGoSay = (f: JiLeaf) => { const go = [f.ji.includes('考试面试') && '考试', f.ji.includes('求医就诊') && '看病'].filter(Boolean).join('、'); return [go && `${go}照常去`, f.ji.includes('祭祀拜神') && baiDay(f) && '拜神照常拜'].filter(Boolean).join('；'); };
+/** 上面不列的，说一句照常：「考试、面试、看病照常去；拜神照常拜。」日子改不了的一起说，不漏一样（N07-B）。 */
+export const jiGoSay = (f: JiLeaf, tiers?: Tiers) => { const go = f.ji.some((x) => /^(考试面试|求医就诊|诸事不宜)$/.test(x)) || /凶/.test(`${tiers?.kaoshi}${tiers?.qiuyi}`); return [go && '考试、面试、看病照常去', f.ji.includes('祭祀拜神') && baiDay(f) && '拜神照常拜'].filter(Boolean).join('；'); };
 /** 不能说「照常」的几件：凶的，加上时段里没有能用时辰的。 */
 export const smallOff = (tiers?: Tiers, o: SmallOpt = {}) => SMALL.filter(([id]) => /凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)).map(([, l]) => l);
 /** 不是吉日、只宜几件的日子（leafSummary 那一句）：不用绿色，也不当「吉利的一天」。 */
@@ -379,7 +379,7 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
   // 第二次回归新发现 3、4：理发、洗澡、看病、考试这天有凶的，不说「小事可以办」「平常干活、买卖照常」（和忌栏「小事也都不宜」、常看「考试 凶」打架）
   if (huang) return smallOff(tiers, o).length ? { text: `总的来说：${day}上班、平常出门照常；没有特别宜办的大事${smallTail(tiers, o)}。`, good: false } : { text: '总的来说：平常的一天，没有特别宜办的大事，小事可以办。', good: true };
   // 第十轮复测 p28-1：先说能照常做什么
-  return { text: `总的来说：${day}${dailySay(tiers, far, o)}；日子不太吉利，搬家、结婚、开业这类大事最好另挑日子。`, good: false };
+  return { text: `总的来说：${day}${dailySay(tiers, far, o)}；日子不太吉利，大事最好另挑日子。`, good: false };
 }
 
 /**

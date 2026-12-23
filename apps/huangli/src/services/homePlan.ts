@@ -191,9 +191,11 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   const key = JSON.stringify([x.event, couple, zhu]) + x.date;
   let kept: Record<string, string> = {};
   try { kept = JSON.parse(localStorage.getItem(HOUR) ?? '{}') ?? {}; } catch { /* 坏了就重取 */ }
+  const today = nowClock().day;
+  // 到了当天照说过的那个钟点，不再另挑（N16-8：早上说 15 点，傍晚改口说 21 点）
+  if (x.date === today && kept[key]) return kept[key];
   try {
     const say = await fetchHour(x.date, { e: x.event, couple, zhu });
-    const today = nowClock().day;
     try { localStorage.setItem(HOUR, JSON.stringify({ ...Object.fromEntries(Object.entries(kept).filter(([k]) => k.slice(-10) >= today)), [key]: say })); } catch { /* 存不了下次再取 */ }
     return say;
   } catch { return kept[key] ?? ''; }

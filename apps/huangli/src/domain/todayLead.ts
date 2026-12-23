@@ -5,14 +5,16 @@
  */
 import { showLabel, type AlmanacLeafData } from './almanacShared';
 import { commonYi, onDay } from './digest';
-import { homeYi, type Home } from './homeSay';
+import { homeSay, homeYi, type Home } from './homeSay';
 import type { Talk } from './talk';
 import { bigBad, bigOk, BIG_IDS, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
 
 /** yi：页面上的宜栏（按我家合看过的）；say：前面那句。 */
 export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], say: string, o: Pick<SmallOpt, 'night'> & { home?: Home } = {}): string {
   const { home } = o;
-  if (!tiers || home?.yue?.(f.date) || /大事|另挑|换一天|不赶/.test(say)) return '';
+  // 家里有事的那天（忌日、定好的那件、前一天）只说那件事（C1）
+  if (!tiers || home?.yue?.(f.date) || homeSay(home, f.date)) return '';
+  if (/大事|另挑|换一天|往后放/.test(say)) return '';
   const wang = laoJi(f.ji), common = commonYi(homeYi(home, f.date, yi.map(showLabel)));
   const bad = !!wang || f.ji.includes('诸事不宜') || (!yi.length && bigBad(f.ji));
   if (!bad && common.length) return '';
@@ -21,13 +23,14 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';
   const big = ok.length ? `大事多半不宜${why}，不过${ok.slice(0, 2).join('、')}还能办` : bad && !flat ? `大事别专门挑${why}` : `大事最好另挑日子${why}`;
-  // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7）
-  const off = smallOff(tiers, { night: o.night }).some((x) => x === '理发' && !home?.done?.(x, f.date));
-  return `${big}${off && !say.includes('理发') ? '；理发改天' : ''}。`;
+  // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
+  const off = smallOff(tiers, { night: o.night }).includes('理发') && !say.includes('理发') && !home?.done?.('理发', f.date) && !home?.sad?.(f.date);
+  return `${big}${off ? '；理发改天' : ''}。`;
 }
 
-/** 今日页首句整句：t 是当天那句话，后面接大事那半句。fest：节俗一句页面上已经另起一行了，这里不重说。day：「今天」「明天」「这天」。 */
-export function leadLine(t: Pick<Talk, 'say'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string } = {}): string {
-  const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day);
+/** 今日页首句整句：t 是当天那句话，后面接大事那半句。fest：节俗一句页面上已经另起一行了，这里不重说。day：「今天」「明天」「这天」；h：看的是今天，此刻几点。 */
+export function leadLine(t: Pick<Talk, 'say'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number } = {}): string {
+  // 晚上八点以后不再叫他「别忘了去」（N16-8）「证件带好」（L01-U）
+  const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day).replace(/，别忘了去/, (x) => ((o.h ?? 0) < 20 ? x : t.say.includes('理发') ? '，剪了吗？' : '，办了吗？')).replace(/，(证件带好，沉住气|要带的再看一眼，慢慢来)/, (x) => ((o.h ?? 0) < 20 ? x : '，辛苦了')).replace('？。', '？');
   return `${say}${bigLine(f, yi, tiers, say, o)}`;
 }
