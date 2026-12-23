@@ -16,6 +16,8 @@ jobs:
     defaults: { run: { working-directory: apps/huangli } }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - name: 走一遍
         run: |
           set -o pipefail
@@ -29,6 +31,9 @@ jobs:
             if perl -e 'alarm 360; exec @ARGV' xcrun simctl bootstatus "$udid" -b >/dev/null; then break; fi
             echo "第 $try 次开机没成"; xcrun simctl shutdown "$udid" || true; [ "$try" != 3 ] || exit 1; sleep 5
           done
+          npm ci > "$OUT/npm.log" 2>&1
+          HUANGLI_DEV_ENTITLEMENT=free npx vite --host 127.0.0.1 --port 5180 > "$OUT/vite.log" 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:5180/ >/dev/null && break; sleep 1; done
           python3 e2e/ios-keep/serve.py e2e/ios-keep 5199 > "$OUT/seen.log" 2>&1 &
           (cd e2e/ios-keep && xcodegen)
           code=0

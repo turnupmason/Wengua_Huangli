@@ -18,10 +18,10 @@ final class KeepCheck: XCTestCase {
         x.tap()
         return true
     }
-    private func addToHome(_ url: String, _ icon: String) {
+    private func addToHome(_ url: String, _ icon: String, _ wait: UInt32 = 12) {
         XCUIDevice.shared.system.open(URL(string: url)!)
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 60))
-        sleep(12)
+        sleep(wait)
         _ = tapFirst(safari, ["Continue", "继续"], 2)
         shot("\(icon)-1-Safari")
         // 新版 Safari 分享按钮收在「⋯」里
@@ -48,7 +48,7 @@ final class KeepCheck: XCTestCase {
         shot("\(icon)-6-桌面")
         XCTAssertTrue(app.exists, "桌面上没有图标 \(icon)")
         app.tap()
-        sleep(12)
+        sleep(wait)
         shot("\(icon)-7-从图标打开")
         XCUIDevice.shared.press(.home); sleep(2)
     }
@@ -57,5 +57,14 @@ final class KeepCheck: XCTestCase {
     func testB_data() { addToHome("\(probe)?m=data", "Pdata") }
     func testC_blob() { addToHome("\(probe)?m=blob", "Pblob") }
     func testD_nostart() { addToHome("\(probe)?m=nostart", "Pnostart") }
+    /// 真的页面：Safari 里填好生日，加到主屏幕，从图标打开还在
+    func testF_app() {
+        addToHome("http://127.0.0.1:5180/e2e/ios-keep/seed.html", "问卦•黄历", 40)
+        home.icons["问卦•黄历"].tap(); sleep(6)
+        let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+        let me = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "属虎")).firstMatch
+        XCTAssertTrue(me.waitForExistence(timeout: 30), "从图标打开没有带上生日")
+        shot("真页面-带过来了")
+    }
     func testE_long() { addToHome("\(probe)?m=data&n=6000", "Pdata") }
 }
