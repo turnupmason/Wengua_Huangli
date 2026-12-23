@@ -27,7 +27,7 @@ export const MAX_NOTICES = 60;
  * picked 的 week、eve：前 7 天、前一晚要备的事；hour：最好的一段钟点（空的＝这件事不挑钟点，没有＝没去问），chong：冲到家里谁，都是不带句号的一句。more：办完以后、下一件、应景（services/homePlan.ts）。
  */
 /** far：要早办的几件，提前 FAR_DAYS 天说一次；still：做七这类只记日子的、理发这类小事，不用提前 7 天说；set：哪天定下的，定下当天不催（N14-4）。 */
-export interface PickedDay { name: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; far?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string }
+export interface PickedDay { name: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; /** 三个月以前就要办的：定下三天后说，还远的每两个月再说一次（N04-1）；d90：提前三个月 */ now?: string[]; d90?: string[]; far?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string }
 /** 几点以后响的算晚上，说的是明天（D-0042 第六条）。 */
 export const eveningAt = (t = '') => t >= '18:00';
 /** 同一句话几天内不再说。 */
@@ -75,6 +75,11 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
       told.add(`${p.name}|${d}`);
       add(1, { at: `${d}T10:00`, title: leftSay(p.name, daysTo(p.date, d), p.sang), body: `${md(p.date)}${body}`, hash });
     };
+    if (p.now && p.set) {
+      const next = plus(p.date, -(p.d90 ? 90 : FAR_DAYS));
+      for (let d = plus(p.set, 3); daysTo(next, d) > 14; d = plus(d, 60)) lead(daysTo(p.date, d), p.now.length ? `。现在就能办的：${todo(p.now)}` : '。先办的几件都办好了，到下一段再告诉你。');
+    }
+    if (p.d90?.length) lead(90, `。提前三个月，该办的：${todo(p.d90)}`);
     if (p.far?.length) lead(FAR_DAYS, `。这几件先办起来：${todo(p.far)}`);
     if (!p.still) lead(7, `${p.sang ? '' : p.name}。${todo(p.week) || '要备的东西、要约的人，早点说好。'}`);
     if (p.sang) { // 丧事（出殡、头七）：不说「顺顺利利」（y3-N9、z9-N9）

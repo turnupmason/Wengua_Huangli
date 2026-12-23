@@ -16,7 +16,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const today = nowClock().day;
   // 要备的事：提前 7 天响一次，立碑、婚礼、搬家这类要早备的再提前 45 天（L06-A）；已经过了的不排
   const prep = prepOf(name, event);
-  const ahead = [prep?.far ? FAR_DAYS : 0, prep ? 7 : 0].filter((n) => n && n < daysTo(date, today));
+  const ahead = [prep?.d90 ? 90 : 0, prep?.far ? FAR_DAYS : 0, prep ? 7 : 0].filter((n) => n && n < daysTo(date, today));
   const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}`, ...(ahead.length ? { ahead } : {}) };
   if (!event || name === '领证' || NO_HOUR.has(event)) return day;
   const { couple, zhu } = pickDefaults(event, jia, today);

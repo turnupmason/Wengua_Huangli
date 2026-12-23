@@ -6,7 +6,7 @@ import { daysTo, lastEvent, usePicked } from '../services/picked';
 import { eventState, healing, useLine } from '../services/homeLine';
 import { mineDays, titleOf, type DigestDay } from '../domain/digest';
 import { homeSay } from '../domain/homeSay';
-import { nearBest, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
+import { nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, homeNow } from '../services/digest';
 import { swipe } from './swipe';
@@ -1043,7 +1043,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
       {!up && To({ onClick: () => onDay(tm), children: say })}
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}
-      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (s ? `接着看${name}：${dayOf(s.d)}${s.t}` : `接着看${name}的日子`) })}
+      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (s ? `接着看${name}：${s.best ? nearSay(s, dayOf) : `${dayOf(s.d)}${s.t}`}` : `接着看${name}的日子`) })}
     </div>
   );
 }

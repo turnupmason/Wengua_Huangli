@@ -95,4 +95,4 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
 }
 /** 宜的事按家里情况去掉几样：刚办完的；成了家的不说订婚、结婚；怀着的不说搬家、装修、动土、安床。 */
 export const homeYi = (h: Home | undefined, d: string, yi: string[]): string[] => !h ? yi : h.yue?.(d) ? []
-  : yi.filter((l) => !h.done?.(l, d) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));
+  : yi.filter((l) => !h.done?.(l, d) && !(l === '理发' && h.noCut?.(d)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));

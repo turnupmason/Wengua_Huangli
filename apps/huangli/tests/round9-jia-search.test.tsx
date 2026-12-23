@@ -96,7 +96,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(ids('追悼会')).toEqual(['anzang', 'chubin']);
     expect(ids('奔丧')).toEqual(['anzang', 'chubin']);
     expect(searchEvents('开家长会').none).toMatch(/老黄历里没有写/);
-    expect(ids('拜年')).toEqual(['chuxing', 'yanke']);
+    expect(searchEvents('拜年').link?.href).toBe('#/guonian'); // 先到「过年安排」（N05-3）
     expect(note('买车')).toMatch(/买车」看「签约交易」/);
     expect(searchEvents('备孕').none).toMatch(/备孕、怀孕的时间听医生安排，古书不挑/);
     expect(searchEvents('备孕').none).not.toMatch(/产期/);

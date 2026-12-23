@@ -23,7 +23,7 @@ describe('L02-D：哪天理发只有一个答案', () => {
     const xs = [['2027-01-22', '凶'], ['2027-01-23', '次吉'], ['2027-01-25', '平'], ['2027-01-26', '上吉']].map(([d, tier]) => ({ d, tier }));
     expect(nearSay(nearBest(xs)!, day)).toBe('最近 23日，更好的 26日');
     expect(nearSay(nearBest(xs.slice(2))!, day)).toBe('26日');
-    expect(nearBest([{ d: '2026-12-27', tier: '上吉', slow: true }, { d: '2026-12-28', tier: '次吉' }, { d: '2026-12-30', tier: '上吉' }])).toMatchObject({ d: '2026-12-27', best: { d: '2026-12-30' } });
+    expect(nearBest([{ d: '2026-12-27', tier: '上吉', slow: true }, { d: '2026-12-28', tier: '次吉' }, { d: '2026-12-30', tier: '上吉' }])).toMatchObject({ d: '2026-12-28', best: { d: '2026-12-30' } }); // 按生日不宜剪的不推（gai3 ★理发）
     expect(nearBest([{ d: '2026-12-27', tier: '上吉' }, { d: '2026-12-30', tier: '上吉', slow: true }])!.best).toBeUndefined();
     expect(nearBest([{ d: '2027-01-05', tier: '上吉', none: true }])).toBeNull();
   });
