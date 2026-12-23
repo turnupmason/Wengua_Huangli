@@ -137,7 +137,7 @@ function TitouLead({ x, go }: { x: NonNullable<ReturnType<typeof useTitou>>; go:
   return (
     <div className="alm-state">
       <p>{tidy(x.days.length ? `春节（${dayLabel(x.cny)}）前宜理发的还有：` : `春节（${dayLabel(x.cny)}）前没有特别宜理发的，哪天方便哪天剪。`)}</p>
-      {x.days.length > 0 && <div className="pick-sang">{x.days.map((d) => <button key={d.date} type="button" className={weekday(d.date) % 6 === 0 ? 'is-weekend' : ''} onClick={() => go(d.date)}>{dayLabel(d.date)}<small>周{WEEK[weekday(d.date)]}{d.top && `，${d.note.split('，')[0]}`}</small></button>)}</div>}
+      {x.days.length > 0 && <div className="pick-sang">{x.days.map((d) => <button key={d.date} type="button" className={weekday(d.date) % 6 === 0 ? 'is-weekend' : ''} onClick={() => go(d.date)}>{dayLabel(d.date)}<small>周{WEEK[weekday(d.date)]}{d.note.split('，').filter((t) => /最近的|更好的|慢半拍/.test(t)).map((t) => `，${t}`)}</small></button>)}</div>}
       <p>{tidy('正月剪不剪，各家习俗不同；家里讲究的，赶在年前剪。')}</p>
     </div>
   );

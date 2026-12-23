@@ -1,6 +1,7 @@
 /** 30 天验收第二轮「选日子」（D-0042 第八节，编号见 liu30/gai2.md P 组）。整页照用户原样打开，只看屏上露出来的字。 */
 process.env.TZ = 'Asia/Shanghai';
 import { answerTeaser, oftenOf } from '../server/almanac';
+import { doneSay } from '../src/domain/after';
 import { goAnyway } from '../src/domain/calendarShare';
 import { calUrl } from '../src/domain/calTimes';
 import { goneToday, hourUse, noInlaw, onlyNow, softMonth } from '../src/domain/decisive';
@@ -100,7 +101,8 @@ describe('考试、面试、入职', () => {
     expect(t).toMatch(/还能挑日子的点这里/);
     expect(t).not.toMatch(/这天凶|：凶|大凶/);
     expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: tap(/^面试$/) })).toMatch(/面试的日子是定的，照常去。/);
-    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: async (c) => { await tap(/^面试$/)(c); await tap(/^就定这天$/)(c); } })).toMatch(/面试已定 12月25日[\s\S]*衣服、简历备好/);
+    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: async (c) => { await tap(/^面试$/)(c); await tap(/^就定这天$/)(c); } })).toMatch(/面试已定 12月25日[\s\S]*还有一轮的，翻到另一天[\s\S]*衣服、简历备好/);
+    expect(doneSay('面试', false, 'kaoshi')).toMatch(/^面完就好/);
   });
   it('入职照常去报到，不给夜里的钟点（N01-4）', () => {
     expect(goAnyway('shangren')).toMatch(/照常去报到/);

@@ -59,7 +59,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
         ? <>{tidy(`先放着，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={() => holdDay(event, date, name ?? dayName(event, label), today)}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(MORE[event])}</p>
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>已经办完了</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
