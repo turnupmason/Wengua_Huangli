@@ -13,7 +13,7 @@
 import { jieClock, jieHm } from './jiaojie';
 import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
-import { BOOKS_N, ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
+import { BOOKS_N, nowClock, ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
 import { plainVotes, plainXz, plainYxj, plainZonghe, suDup, tierTrace, YEAR_TAIL_RE } from './plain';
 export { suDup };
@@ -864,9 +864,8 @@ export function clientReasons(j: Pick<AlmanacJudgedData, 'level' | 'reasons' | '
     // 第四轮 G-42：黄道日不等于吉日，写明值的是哪位黄道神
     ...(z ? plainZonghe(z).good.filter((l) => !l.startsWith('这天逢')).map((l) => (l === '这天是黄道日' ? (j.date ? `这天值${solarOf(j.date).getLunar().getDayTianShen()}黄道` : '这天是黄道日') : l)) : []),
   ].filter((l) => l && !UGLY.test(l) && !suClash(l, j));
-  if (!z?.yes.length && !z?.no.length) return out.slice(0, 2);
-  // 第十一轮 r20-3：有书说不宜的，纸上也照实印，和排期页那句同一句（plainVotes）；没有的照旧先列好处
-  return z.no.length ? [...out.slice(0, 1), plainVotes(z)] : out.length ? out.slice(0, 2) : [plainVotes(z)];
+  // N39-3、N40-6：客人拿到的单子默认只印好的，没有第二条就空着；哪几部书说不宜留在核对单
+  return out.length || z?.no.length || !z?.yes.length ? out.slice(0, 2) : [plainVotes(z)];
 }
 
 /**
@@ -1329,7 +1328,7 @@ export function zhouTang(date: string): { pos: string; big: boolean } {
 export function zhouTangText(date: string, noWengGu?: boolean): string {
   const { pos, big } = zhouTang(date);
   const head = `周堂值${pos}（${big ? '大月从夫顺数' : '小月从妇逆数'}）`;
-  if (pos !== '翁' && pos !== '姑') return pos === '夫' || pos === '妇' ? head : `${head}：值第、堂、厨、灶，古书说可用`;
+  if (pos !== '翁' && pos !== '姑') return pos === '夫' || pos === '妇' ? `${head}：古书忌嫁娶` : `${head}：值第、堂、厨、灶，古书说可用`;
   return `${head}：旧俗新人进门时，${pos === '翁' ? '公公' : '婆婆'}暂时出门回避，等新人坐床后再回来${noWengGu ? '（男方父母已不在，不必理会）' : '（旧俗，照不照办由家里定）'}`;
 }
 
@@ -1373,10 +1372,24 @@ export function fixTimes(c: Commission): Commission {
   const bad = (['zhuTime', 'nvTime', 'wangTime'] as const).filter((k) => c[k] !== undefined && normTime(c[k]) !== c[k]);
   return bad.length ? { ...c, ...Object.fromEntries(bad.map((k) => [k, normTime(c[k])])) } : c;
 }
+const ymOk = (x: unknown) => isStr(x) && /^\d{4}-(0[1-9]|1[0-2])$/.test(x);
+const dayOk = (x: unknown) => realDay(x) && (x as string) >= '1901-01-01' && (x as string) <= MAX_DAY;
+/** N40-1、2：手打到一半存坏的单子（从「2」月起、定在「2」日）照样打得开：月份看不懂的当本月，日期看不懂的当没填；别的一概不动。 */
+export function fixDays(c: Commission): Commission {
+  const out = { ...c };
+  if (!ymOk(c.from)) out.from = nowClock().day.slice(0, 7);
+  for (const k of ['zhuBirth', 'nvBirth', 'wangBirth', 'due', 'death'] as const) if (c[k] !== undefined && !realDay(c[k])) delete out[k];
+  if (obj(c.choices)) out.choices = Object.fromEntries(Object.entries(c.choices).map(([id, ch]) => {
+    if (!obj(ch) || ((ch.date === undefined || dayOk(ch.date)) && (ch.from === undefined || ymOk(ch.from)))) return [id, ch];
+    const { date, from, custom, ...rest } = ch;
+    return [id, { ...rest, ...(dayOk(date) ? { date, ...(custom === undefined ? {} : { custom }) } : {}), ...(ymOk(from) ? { from } : {}) }];
+  }));
+  return out;
+}
 // 导入时读取失败不能当作空列表，否则会覆盖原来的委托。
 function readCommissions(): Commission[] {
   const all: Commission[] = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  return all.map(fixTimes);
+  return all.map((c) => fixDays(fixTimes(c)));
 }
 export function loadCommissions(): Commission[] {
   try {
@@ -1384,6 +1397,25 @@ export function loadCommissions(): Commission[] {
   } catch {
     return [];
   }
+}
+/** 这一类日课里大家说「哪天办」指的那一件。 */
+const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
+/** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
+export function orderTitle(c: Commission): string {
+  const ids = c.items.filter((id) => c.choices[id]?.date);
+  const id = ids.includes(MAIN_ITEM[c.type]) ? MAIN_ITEM[c.type] : ids.sort((a, b) => c.choices[b].date!.localeCompare(c.choices[a].date!))[0];
+  const it = KE_TYPES[c.type].items.find((i) => i.id === id);
+  const d = it && c.choices[it.id].date!;
+  return `${c.client.trim() || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
+}
+/** 最近动过的几张单子（N39-6）：「我的」列一行用；点 hash 进那一张。空单子不列。 */
+export const recentSheets = (n = 3): { id: string; title: string; small: string; hash: string }[] =>
+  loadCommissions().filter((c) => !isBlank(c)).slice(0, n).map((c) => ({ id: c.id, title: orderTitle(c), small: `${KE_TYPES[c.type].label}，${c.finals.length ? `已定稿第 ${c.finals.length} 版` : '未定稿'}`, hash: `#/pro?c=${encodeURIComponent(c.id)}` }));
+type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
+/** 上一张替客户出的单子上的馆号、署名、馆址、电话（N39-7）：新单子照着带，在新单子上改了、清了，再下一张就跟着新的。 */
+export function lastOffice(but?: string, list = loadCommissions()): Office {
+  const c = list.filter((x) => !x.home && x.id !== but && (x.office.trim() || x.master.trim())).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  return c ? { office: c.office, master: c.master, ...(c.addr ? { addr: c.addr } : {}), ...(c.phone ? { phone: c.phone } : {}) } : {};
 }
 /** 委托多于这个数时提醒清理（不再静默丢掉旧委托，第三轮 u5）。 */
 export const MANY_COMMISSIONS = 200;
@@ -1407,7 +1439,7 @@ function validShape(x: unknown): x is Commission {
   const c = x as Commission;
   return (
     !!c && typeof c === 'object' && isStr(c.id) && !!c.id && Object.keys(KE_TYPES).includes(c.type) && isStr(c.createdAt) && Number.isFinite(Date.parse(c.createdAt)) && isStr(c.office) && isStr(c.master) && isStr(c.client) &&
-    isStr(c.from) && /^\d{4}-(0[1-9]|1[0-2])$/.test(c.from) && Number.isInteger(c.months) && c.months >= 1 && c.months <= 6 && Array.isArray(c.items) && c.items.every(isStr) && !!c.choices && typeof c.choices === 'object' &&
+    ymOk(c.from) && Number.isInteger(c.months) && c.months >= 1 && c.months <= 6 && Array.isArray(c.items) && c.items.every(isStr) && !!c.choices && typeof c.choices === 'object' &&
     Object.values(c.choices).every((ch) => !!ch && typeof ch === 'object' && [ch.date, ch.from, ch.note, ch.hour].every((val) => val === undefined || isStr(val))) &&
     Array.isArray(c.finals) && c.finals.every((v) => v && isStr(v.at) && isStr(v.ruleset) && isStr(v.timeBasis) && Number.isInteger(v.version) &&
       Array.isArray(v.items) && v.items.every((i) => i && isStr(i.itemId) && isStr(i.label) && isStr(i.date) && isStr(i.hour) && (!i.judged || (Array.isArray(i.judged.reasons) && Array.isArray(i.judged.cautions)))) && !!v.print) && !!c.print && typeof c.print === 'object'
@@ -1489,8 +1521,8 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
   for (const [id, ch0] of Object.entries(c.choices)) {
     const ch: Loose = { ...ch0 };
     const label = KE_TYPES[c.type].items.find((i) => i.id === id)?.label ?? id;
-    if (ch.date !== undefined && !(realDay(ch.date) && (ch.date as string) >= '1901-01-01' && (ch.date as string) <= MAX_DAY)) (delete ch.date, bad(`${label}定的日子`));
-    const rest: [string, (x: unknown) => boolean][] = [['from', (x) => isStr(x) && /^\d{4}-(0[1-9]|1[0-2])$/.test(x)], ['hourFrom', (x) => x === 'pick' || x === 'hand'], ['custom', (x) => typeof x === 'boolean'], ['buyi', (x) => typeof x === 'boolean'], ['fell', (x) => x === true], ['reasons', strs], ['hourNote', isStr]];
+    if (ch.date !== undefined && !dayOk(ch.date)) (delete ch.date, bad(`${label}定的日子`));
+    const rest: [string, (x: unknown) => boolean][] = [['from', ymOk], ['hourFrom', (x) => x === 'pick' || x === 'hand'], ['custom', (x) => typeof x === 'boolean'], ['buyi', (x) => typeof x === 'boolean'], ['fell', (x) => x === true], ['reasons', strs], ['hourNote', isStr]];
     for (const [k, ok] of rest) if (ch[k] !== undefined && !ok(ch[k])) (delete ch[k], bad(`${label}的其他资料`));
     choices[id] = ch as ItemChoice;
   }
@@ -1519,13 +1551,17 @@ export function previewImport(text: string, list: Commission[]) {
   const byId = new Map(list.map((c) => [c.id, c]));
   const seen = new Set<string>();
   let long = 0;
-  const rows = arr.map((x): ImportRow => {
+  const rows = arr.map((x0): ImportRow => {
+    // N40-2：只是「从哪个月起」坏了的，当本月，整份照收
+    const noFrom = !!obj(x0) && !ymOk((x0 as Commission).from);
+    const x = noFrom ? { ...x0, from: nowClock().day.slice(0, 7) } : x0;
     if (!validShape(x)) return { status: '跳过', reason: '委托资料缺失或格式有误' };
     if (!shortOk(x)) {
       long++;
       return { status: '跳过', reason: '称呼、馆号等超过 100 字' };
     }
     const { c: clean, dropped } = sanitizeImport(x);
+    if (noFrom) dropped.unshift('从哪个月起（改成本月）');
     const file = fixTimes(clean);
     if (seen.has(file.id)) return { status: '重复', file, reason: '文件内同号，只取第一份' };
     seen.add(file.id);
@@ -1590,7 +1626,8 @@ export function isBlank(c0: Commission): boolean {
   if (c.jiaAuto) return !c.finals.length && !Object.keys(c.choices).length;
   // 第九轮回归 k21-B6：婚嫁新建时起始月已往后挪一个月（Q11 C），这里按挪之前的月份重建，不然新建的婚嫁永远不算空（不默认带入「我家」）
   const n = newCommission(c.type, c.type === 'marriage' ? shiftMonth(c.from, -1) : c.from, new Date(c.createdAt));
-  return !c.finals.length && JSON.stringify({ ...c, id: '', createdAt: '' }) === JSON.stringify({ ...n, id: '', createdAt: '' });
+  // N39-7：馆号这几栏是照上一单带进来的，不算填过
+  return !c.finals.length && [n, { ...n, ...lastOffice(c.id) }].some((x) => JSON.stringify({ ...c, id: '', createdAt: '' }) === JSON.stringify({ ...x, id: '', createdAt: '' }));
 }
 
 export function deleteCommission(id: string) {

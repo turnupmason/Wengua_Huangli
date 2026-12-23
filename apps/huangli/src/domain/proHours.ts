@@ -1,0 +1,48 @@
+/**
+ * 日课单的时辰分类（N39-1、2）：候选卡「能用的钟点」、定日后的推荐与避开、两日比较、定稿前核对、核对单都只问这一处；
+ * 服务器排候选（server/almanac.ts，pro）和页面用同一个函数。十二个时辰每个必落一类。
+ */
+import { noHourDay, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { PERIOD, bannedHours, hourWindow, jieTag, noRec, usableWindow, windowText, xphFallback, xphSay } from './hourSay';
+
+type Hour = Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>;
+/** rec 推荐（时段里的大吉、吉、次吉）；calm 时段里的「平」，不凶也能用；back 只剩和新人不合的，退一步用；outer 时段外不凶的；bad 不推荐（专门忌、和新人刑破害）；avoid 凶、点名勿取、交节以前。 */
+export type HourKind = 'rec' | 'calm' | 'back' | 'outer' | 'bad' | 'avoid';
+/** 这件事专门忌的，和刑、破、害新郎或新娘的（纳采、安床也算，第九轮 J8）。 */
+export const hitsWed = (h: Hour) => noRec(h) || (h.notes ?? []).some((x) => /^刑破害注意：\S时与新[郎娘]/.test(x));
+export function hourKinds(hours: Hour[], cautions: string[] | undefined, event: string): Map<string, HourKind> {
+  const ban = bannedHours(cautions), win = hourWindow(event);
+  const back = xphFallback(hours, ban, win)?.h.zhi;
+  return new Map(hours.map((h): [string, HourKind] => [h.zhi,
+    /凶/.test(h.verdict) || ban.has(h.zhi) || jieTag(h) ? 'avoid'
+    : h.zhi === back ? 'back'
+    : hitsWed(h) ? 'bad'
+    : !win.includes(h.zhi) ? 'outer'
+    : h.verdict === '平' ? 'calm' : 'rec']));
+}
+
+/** 开席不择时；成服照礼排，不拿时辰当门槛。 */
+const NO_PICK = new Set(['manyue', 'bairi', 'yanke', 'chengfu']);
+/** 候选的一天按上面的分类写「只有几点能用」；一个能用的都没有的，写成 noHourDay 认的那句，就不进候选。等级、排序键不动。 */
+export function withHours(d: AlmanacJudgedData, hours: Hour[], event: string): AlmanacJudgedData {
+  if (NO_PICK.has(event) || noHourDay(d)) return d;
+  const kinds = hourKinds(hours, d.cautions, event);
+  const span = usableWindow(event);
+  // 跨着交节、后段能用的（服务器那句已写钟点）
+  const half = hours.filter((h) => jieTag(h).startsWith('跨交节') && !/凶/.test(h.verdict) && !hitsWed(h) && !bannedHours(d.cautions).has(h.zhi));
+  const use = hours.filter((h) => span.includes(h.zhi) && ['rec', 'calm', 'back', 'outer'].includes(kinds.get(h.zhi)!));
+  const { few: _few, ...rest } = d;
+  if (!use.length && !half.length) {
+    const wed = hours.some((h) => span.includes(h.zhi) && kinds.get(h.zhi) === 'bad');
+    return { ...rest, cautions: [...d.cautions.filter((c) => !/^只有[^：]+能用：/.test(c)), `这天没有能用的时辰：这件事一般在 ${windowText(span)}办，这段时间里的时辰${wed ? '不是凶，就是犯这件事的忌，或和新人相刑、相破、相害' : '都不合适'}`] };
+  }
+  // 交节那天服务器写了「只有……能用」：去掉这里不算能用的
+  if (hours.some((h) => jieTag(h))) {
+    const no = hours.filter((h) => !use.includes(h) && !half.includes(h)).map((h) => h.zhi).join('');
+    return { ...d, cautions: d.cautions.map((c) => (/^只有[^：]+能用：/.test(c) && no ? c.replace(new RegExp(`(^只有|能用的只有|、)(?:[${no}]时（[^）]*）、?)+`, 'g'), '$1').replace(/、(?=能用|$)/g, '') : c)) };
+  }
+  const back = use.find((h) => kinds.get(h.zhi) === 'back');
+  const x = back && xphFallback(hours, bannedHours(d.cautions), hourWindow(event));
+  const few = x ? `＃${xphSay(x, hourWindow(event))}` : use.length <= 2 ? `${use.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' : ''}` : '';
+  return { ...rest, ...(few ? { few } : {}) };
+}

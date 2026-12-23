@@ -141,7 +141,8 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background:
 }
 /* 候选日的两个动作：「定为此日」是主要动作（墨底），「比较」是次要（描边）；都用按钮圆角 10 */
 .app .pro-acts button { border-radius: 10px; }
-.app .pro-acts button:last-child:not([aria-pressed='true']) { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
+.app .pro-acts button:last-child:not([aria-pressed='true'], .pro-delete),
+.app .pro-acts button.is-primary { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
 /* 定稿前还缺的：待办清单（赭色提醒、空心圈），不是红色「凶」 */
 .app .pro-problems { list-style: none; padding: 10px 12px; border-radius: 10px; background: var(--rule); color: var(--mo); line-height: 1.7; }
 .app .pro-problems li { display: grid; grid-template-columns: 1.2em 1fr; }
@@ -598,3 +599,10 @@ div.pro-warn p { margin: 0; }
 .pro-partners > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 30em; }
 .pro-partners > legend { padding: 0; font: 600 var(--fs-md) var(--sn); }
 .pro-partners > small { color: var(--mo-3); font: var(--fs-sm)/1.6 var(--sn); }
+
+/* N39-9、N40-3：列表上的搜索、存一份那行，定稿后的提醒 */
+.app .pro-find { display: block; margin: 0 0 10px; }
+.app .pro-find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
+.app .pro-page button.keep-line { padding: 0; border: 0; background: none; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; cursor: pointer; }
+.app .pro-after { margin-top: 14px; }
+.app .pro-after p { margin: 0 0 4px; }

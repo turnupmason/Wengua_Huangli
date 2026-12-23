@@ -42,7 +42,7 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   const i = i0 < 0 ? i0 : keyAt(ka, i0);
   // 第六轮回归 A-03（第五轮）：不看朝向的事（室内装修等）只说出生年
   const xzAll = [best, peers[0]].flatMap((d) => [...(d.zonghe?.xz?.good ?? []), ...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])]).join('；');
-  const back0 = i === 0 ? [backWhy(peers[0], owners), first?.pen?.(peers[0]) ? lossOf(first, peers[0]).replace(/（.*$/, '') : ''].filter(Boolean).join('；') : '';
+  const back0 = i === 0 ? [backWhy(peers[0], owners, best), first?.pen?.(peers[0]) ? lossOf(first, peers[0]).replace(/（.*$/, '') : ''].filter(Boolean).join('；') : '';
   const win = i === -1 ? TIP_WIN : i === 2 && !/坐向|房子|坟|山/.test(xzAll) ? `和${who && who !== '你' ? `${who}的` : ''}出生年配合更好` : KEY_WIN[i];
   // 2026-12-18：说成一句话，不报「先比这一项，再比……」的排序过程
   // D-0035 F40（a）：写出另外几天是哪几天、排前的是哪一天，不说指不清的「这天」
@@ -260,7 +260,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
   const b = best[0];
   const bd = `${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8))}日`;
   const loss = (i: number, d: AlmanacJudgedData) =>
-    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d, opts.owners) || '这天逢月忌'}，${(b.zonghe?.key?.[0] ?? 0) < 0 ? `比 ${bd}要避开的更多，` /* D-0036 第 10 条：两天都排后时说清为什么那天在前 */ : ''}同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
+    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d, opts.owners, b) || '这天逢月忌'}，${(b.zonghe?.key?.[0] ?? 0) < 0 ? `比 ${bd}要避开的更多，` /* D-0036 第 10 条：两天都排后时说清为什么那天在前 */ : ''}同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
   return sorted
     .filter((d) => !best.includes(d))
     .slice(0, 3)
@@ -280,9 +280,11 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
  * 同级排后的原因（排序键第一项；server/zonghe.ts、almanac.ts zongOf）：月忌、搬家逢归忌（1.25.0）；
  * 交节以后才能用、俗忌（节令办喜事、鬼月中元、正月初一初三元宵、闽台通书嫁娶忌、寅日丧事，1.26.0）。
  */
-function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>): string {
+/** top：排在最前的那天。两天能用的钟点一样时，排后只因为它交节，不拿钟点当理由（N40-4）。 */
+export const sameHours = (d: AlmanacJudgedData, top?: AlmanacJudgedData) => !!top && !!onlyHours(d) && onlyHours(d) === onlyHours(top);
+function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>, top?: AlmanacJudgedData): string {
   const c = d.cautions;
-  const late = lateHead(c);
+  const late = sameHours(d, top) ? '交节' : lateHead(c);
   const xs = [
     d.ji.some((x) => x.startsWith('月忌')) && '月忌',
     c.some((x) => x.startsWith('归忌日')) && !d.zonghe?.why.some((w) => /归忌日（/.test(w)) && guijiSay(c.find((x) => x.startsWith('归忌日'))),
@@ -294,7 +296,7 @@ function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>): string 
     ...(d.zonghe?.back ?? []).filter((x) => !x.startsWith('冲')),
   ].filter(Boolean);
   const chong = (d.zonghe?.back ?? []).filter((x) => x.startsWith('冲')).map((x) => (x === '冲夫妻里另一位的生肖' ? otherChong(d, owners) || x : x));
-  return [late && `这天${c.some((x) => LATE_RE.test(x) && /交[^，；]{2}[，；]|交节/.test(x)) ? '交节，' : ''}${late.replace(/^这天/, '')}` /* 第十轮：两天都只有上午能用，得说清差在这天交节 */, xs.length && `这天逢${xs.join('、')}`, ...chong.map((x) => `这天${x}`)].filter(Boolean).join('；');
+  return [late && `这天${late !== '交节' && c.some((x) => LATE_RE.test(x) && /交[^，；]{2}[，；]|交节/.test(x)) ? '交节，' : ''}${late.replace(/^这天/, '')}` /* 第十轮：两天都只有上午能用，得说清差在这天交节 */, xs.length && `这天逢${xs.join('、')}`, ...chong.map((x) => `这天${x}`)].filter(Boolean).join('；');
 }
 /**
  * reg9 N2：安床「冲夫妻里另一位」是按女命（安床看女主人）说的另一位，「我家」里常常正是主事的丈夫——直接说冲谁（「冲丈夫（属马）」）。
