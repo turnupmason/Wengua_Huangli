@@ -38,7 +38,7 @@ import { Partners } from './Partners';
 import { askedName, DoneEarly, FromCal, openOf, PickChanges, PickThis } from './PickedDays';
 import { cleanName } from '../services/family';
 import { homeNow } from '../services/digest';
-import { goodDays, type GoodDay } from '../services/goodDays';
+import type { GoodDay } from '../services/goodDays';
 import { answerOf, eventState, fixDay, useOpen } from '../services/homeLine';
 import { comingDates, daysTo, whyOf, type Coming } from '../services/picked';
 import { cardRows, cardTitle, rowCard, rowSay, type CardOpts, type CardRow } from '../domain/pickCard';
@@ -130,7 +130,7 @@ function useTitou(today: string, from: string, zhu: Zhu | undefined, birth: stri
   const n = cny && daysTo(cny, today) <= 30 ? daysTo(cny, from) : 0;
   const { h } = nowClock();
   const key = on && n > 0 ? `titou:${today}:${from}:${h}:${zhuKey(zhu)}` : null;
-  const r = useRemote(key, async () => (await goodDays(from, n, [{ e: 'titou', zhu }], birth)).titou ?? []);
+  const r = useRemote(key, async () => (await (await import('../services/goodDays') /* 带「今天对你」的字表，按需加载 */).goodDays(from, n, [{ e: 'titou', zhu }], birth)).titou ?? []);
   return key && r.dataKey === key && r.data ? { cny: cny!, days: r.data } : null;
 }
 function TitouLead({ x, go }: { x: NonNullable<ReturnType<typeof useTitou>>; go: (d: string) => void }) {
@@ -1029,7 +1029,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // D-0039：日子改不了的事（考试、已买票的出行），不宜的日子第一句照常去，接上最好的钟点；看病听医院安排，不挑
   const goKey = goAnyway(event) && event !== 'qiuyi' && member && selJudged && !isGood(selJudged) && !fixedDay(selJudged.cautions) ? `go:${selJudged.date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const goR = useRemote<AlmanacBasisAnswer>(goKey, () => basisAt(selJudged!.date));
-  const goHour = goKey && goR.dataKey === goKey && goR.data ? ((h) => (h.t ? `，${FIXED_ASK[event]?.[1] ?? '报到'}挑${h.t}` : h.say && `；${h.say}`))(bestHourOf(goR.data)) : '';
+  const goHour = goKey && goR.dataKey === goKey && goR.data ? ((h) => (ELSE_FOLD.has(event) && /傍晚|夜|晚|凌晨/.test(h.t || h.say) /* 考试、报到不在夜里（N01-4） */ ? '' : h.t ? `，${FIXED_ASK[event]?.[1] ?? '报到'}挑${h.t}` : h.say && `；${h.say}`))(bestHourOf(goR.data)) : '';
   // 第十轮 p36-3：有春节的月份，出行分年前、年后各说一天
   const cny = event === 'chuxing' && member && eventReady ? eventData.data!.days.find((d) => d.lunarLabel === '正月初一')?.date : undefined;
   const springDays = cny ? ([['年前', good.filter((d) => d.date < cny)], ['年后', good.filter((d) => d.date > cny)]] as [string, Judged[]][]).filter(([, l]) => l.length) : [];
@@ -1232,7 +1232,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
   const panelsLoading = monthData.loading || teaser.loading;
   useEffect(() => {
-    if (calm && jumpTo.current === selected) return void (jumpTo.current = '', toFixed()); // 已定的那天，答案在最上面那张卡
+    if ((calm || fromCal) && jumpTo.current === selected) return void (jumpTo.current = '', toFixed()); // 已定的那天，答案在最上面那张卡
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
     const t = window.setInterval(() => {
@@ -1970,7 +1970,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {sangBtn}
           <button type="button" className="dj-inline" onClick={() => { setLiBook(!liBook); setAutoPick('event'); }}>{tidy(liBook ? '不另挑了，照礼办' : '想另挑一天，看吉日表怎么排')}<span className="go" aria-hidden="true"> ›</span></button>
         </div>}
-        {fromCal && <Suspense fallback={null}><FromCal name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => void fixThis(cal0!.name || evL)} /></Suspense>}
+        {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => void fixThis(cal0!.name || evL)} /></Suspense></section>}
         {event === 'kaoshi' && !snap && !calm && !fromCal && !pickerOpen && <div className="alm-state">
           <p>{tidy(`${goSay()}。哪天${mian ? '去' : '考'}？在下面填上，点「就定这天」，前一晚说一声。`)}</p>
           {/* 考试和面试分开叫：倒数、清单、日历上的名字都跟着变（N01-3） */}
@@ -2072,7 +2072,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </p>
             )}
             {/* 看病只有「平」的：结论只留天数和日子，为什么、往后哪天好点开看（10-G） */}
-            {careFlat && <details className="pick-benefits"><summary>{tidy('为什么没有好日子')}</summary><p className="alm-state">{tidy([`这个月没有上吉或次吉的日子，能去的都是「平」：${flatSay}。`, none, yearGot?.near && !/平/.test(yearGot.near.tier) && ['最近的好日子是', dayBtn(yearGot.near.date), `，${yearGot.near.tier}。`]].flat().filter(Boolean))}</p></details>}
+            {careFlat && <details className="alm-state"><summary>{tidy('为什么没有好日子')}</summary><p>{tidy([`这个月没有上吉或次吉的日子，能去的都是「平」：${flatSay}。`, none, yearGot?.near && !/平/.test(yearGot.near.tier) && ['最近的好日子是', dayBtn(yearGot.near.date), `，${yearGot.near.tier}。`]].flat().filter(Boolean))}</p></details>}
             {freeSay && <p className={`alm-toast-inline${freeWorse ? ' is-worse' : ''}`} role="status">{tidy(freeSay)}</p> /* 第十一轮 p16-6：最要紧的变化紧跟结论框 */}
             {/* 第五轮 M-09（k22）：断网时预告取不到，说一声，不悄悄不见 */}
             {!teaserData && teaser.error && teaserKey && teaserNet && <p className="alm-wait">{tidy(/400 range/.test(String((teaser.error as Error)?.message)) ? '暂时查不到这个月的预告。请核对设备日期和办事地时区。' /* fix15 T26（w8）：不说「超出 1901–2099」 */ : <>{errText(teaser.error, '本月选日预告')}<button type="button" onClick={teaser.retry}>重试</button></>)}</p>}

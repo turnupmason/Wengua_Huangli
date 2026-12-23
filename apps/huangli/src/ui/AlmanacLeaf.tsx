@@ -408,7 +408,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                 const why = !good && jd?.zonghe ? ((t: string) => softMonth(t))((evName ? noInlaw : String)(say(downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single), ji: jd.ji })))) /* 第十轮复测 p12-4、p12-8：不说「节气月三月」「妨夫月」，带一句老讲究 */ : ''; // 第八轮 T3.1：撕页这句也过 say（「几部书合看本是「平」，因此降了一等」「几条叠在一起」）
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
-                const go = !good && !!goAnyway(event); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
+                const go = (!good || (jt === '平' && ELSE_FOLD.has(event))) && !!goAnyway(event); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
                 const showGeneral = !go && event !== 'qiuyi' /* 看病的人不看「受死」这类字眼（r10-1） */ && !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
                 return (
@@ -417,7 +417,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
                       <><b className="leaf-jieling">{tidy(event === 'kaiye' ? '老店年后开门：正月初四到初八照习俗开，各地不一，不用挑。' /* D-0042 L06-4：两句分开 */ : jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || (event === 'jisi' && /牙/.test(jl)) ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b><small>{tidy(event === 'kaiye' ? `新店头一次开张看这里：这天${tier}` : elseSay(tier))}。{why && `${sayPage(why)}。`}</small></>
-                    ) : goAnyway(event) && !good ? (
+                    ) : go ? (
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
                       <><b className="leaf-jieling">{tidy(`${goAnyway(event, tier)}${goHour ?? ''}。`)}</b>{((t) => t && (ELSE_FOLD.has(event) ? <ElseFold say={t} /> : <small>{tidy(t)}</small>))([elseSay(tier, event), !jd && freeWhy].flatMap((x) => (x ? [`${x}。`] : [])).join(''))}</>
                     ) : (

@@ -78,7 +78,7 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
 
 const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到日子提醒我', '到日子会提醒你', '提前几天和当天早上各说一次'] } as const;
 /** App 里到时说一声：点了就开，开着的写「到时会提醒你」（30 天验收 r16-8、r19-6：原来跳到提醒页，开关还是关的）。网页发不了，旁边是放进手机日历。 */
-export function RemindMe({ kind }: { kind: keyof typeof SWITCH }) {
+export function RemindMe({ kind, how: own }: { kind: keyof typeof SWITCH; how?: string }) {
   const r = useRemind();
   const [no, setNo] = useState(false);
   useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [kind, r]);
@@ -91,7 +91,7 @@ export function RemindMe({ kind }: { kind: keyof typeof SWITCH }) {
   };
   if (!r[kind]) return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
   return no ? <p role="alert">{tidy('手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>
-    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(how)}</small><a href="#/tixing">改<span aria-hidden="true"> ›</span></a></p>;
+    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small><a href="#/tixing">改<span aria-hidden="true"> ›</span></a></p>;
 }
 
 const QUICK = 'huangli.askfamily.v1';
@@ -317,7 +317,7 @@ function HoldAsk({ item }: { item: LineItem }) {
 export function FromCal({ name, event, date, today, fix }: { name: string; event: EventId; date: string; today: string; fix: () => void }) {
   const n = daysTo(date, today);
   return (
-    <section className="pick-fixed" aria-label="日历里的日子">
+    <>
       <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${when(date, today)}`)}</h3>
       <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event) ? '照常去。' : ''}这台手机上没存着这一天，可能清掉了；日历里的还在。`)}</p>
       <div className="next-thing">
@@ -325,7 +325,7 @@ export function FromCal({ name, event, date, today, fix }: { name: string; event
         <PrepList name={name} event={event} date={date} today={today} />
         {!hasNativeBridge() && <KeepNote />}
       </div>
-    </section>
+    </>
   );
 }
 

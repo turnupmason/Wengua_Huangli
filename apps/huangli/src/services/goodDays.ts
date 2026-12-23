@@ -17,7 +17,7 @@ export async function goodDays(from: string, n: number, items: OftenItem[], birt
   const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items)));
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
-    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (date === now.day && goneToday(e, tiers[i], now.h)), slow: e === 'titou' && !!birth && cutSlow(birth, date) }));
+    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))), slow: e === 'titou' && !!birth && cutSlow(birth, date) }));
     const x = e === 'titou' ? nearBest(all) : null;
     return [e, all.filter((d) => /吉/.test(d.tier) && !d.none).map((d): GoodDay => {
       const mark = x?.best && (d.d === x.d ? '最近的' : d.d === x.best.d ? '更好的' : '');

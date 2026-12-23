@@ -77,10 +77,8 @@ describe('今天的好钟点过了（D-0042 第八节 2）', () => {
   });
   it('预告从明天算起，好钟点还在的照旧（N03-1、L03-J）', () => {
     const now = new Date('2027-01-21T13:40:00Z');
-    const ask = (h: string) => (answerTeaser((k) => ({ m: '2027-01', e: 'titou', from: '2027-01-21', h } as Record<string, string>)[k] ?? null, now).body as { lead?: { date: string }; best?: { date: string } });
-    const days = (h: string) => JSON.stringify(ask(h));
-    expect(days('21')).not.toContain('"date":"2027-01-21"');
-    expect(days('10')).toContain('"date":"2027-01-21"');
+    const top = (h: string) => (answerTeaser((k) => ({ m: '2027-01', e: 'titou', from: '2027-01-21', h } as Record<string, string>)[k] ?? null, now).body as { top: number }).top;
+    expect([top('10'), top('21')]).toEqual([4, 3]); // 21、23、26、29
     expect(answerTeaser((k) => ({ m: '2027-01', e: 'titou', h: 'x' } as Record<string, string>)[k] ?? null, now).status).toBe(400);
   });
   it('选日子那天写明过了、换到最近一天；晚上不再说「就定这天，钟点…」（N03-1、N03-2）', async () => {
