@@ -11,11 +11,11 @@ import { FAR_DAYS, leftSay } from '../domain/countdown';
 import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { prepOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
-import { chongSay, deathDay, familyIcs, hourSay, isSmall, nextSangSay } from '../services/homePlan';
+import { answerOf, dropHold, isSmall, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { chongSay, deathDay, familyIcs, hourSay, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
-import { asked, permission, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
+import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { KeepNote } from './KeepLine';
@@ -81,14 +81,15 @@ const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天
 /** bare：只说会提醒，不带「改」「关掉」（「先放着」那里旁边已有「不用问了」）。 */
 export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; how?: string; bare?: boolean }) {
   const r = useRemind();
-  const [no, setNo] = useState(false);
-  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [kind, r]);
+  // 换了手机把资料拿回来的：开关是开的，这台手机还没问过，当没开（N05-1）
+  const [p, setP] = useState<'granted' | 'denied' | 'prompt'>();
+  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then(setP, () => {}); }, [kind, r]);
   if (!hasNativeBridge()) return null;
   const [ask, on, how] = SWITCH[kind];
-  const yes = async () => setNo(!(await turnOn({ [kind]: true })));
+  const yes = async () => setP(await turnOn({ [kind]: true }) ? 'granted' : 'denied');
   const off = () => { if (kind === 'birth') setAsked('birth', 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
-  if (!r[kind]) return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
-  return no ? <p role="alert">{tidy('手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>
+  if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
+  return p === 'denied' ? <p role="alert">{tidy(NO_NOTIFY)}</p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
@@ -97,7 +98,7 @@ function whenSay(x: { name: string; date: string; event?: EventId }, today: stri
   const xs = [n > FAR_DAYS && prepOf(x.name, x.event)?.far && `提前 ${FAR_DAYS} 天`, n > 7 && !isSmall(x) && '提前 7 天', n > 0 && '前一晚 8 点', '当天早上'].filter(Boolean);
   return `${xs.join('、')}${xs.length > 1 ? '各' : ''}说一次`;
 }
-/** 理发：问一句过四周要不要说一声（N03-4）。定的时候、办完的时候各问一回，答了就不再问。 */
+/** 理发：问一句下回要不要说一声（N03-4）。定的时候、办完的时候各问一回，答了就不再问。 */
 function AskCut({ event, at, today }: { event?: EventId; at: 'pin' | 'done'; today: string }) {
   const r = useRemind();
   const [st, setSt] = useState<'ask' | 'on' | 'no' | ''>(() => {
@@ -107,12 +108,30 @@ function AskCut({ event, at, today }: { event?: EventId; at: 'pin' | 'done'; tod
   useEffect(() => { if (st === 'ask') setAsked('cut', `${at}|${today}`); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (!st || (at === 'pin' && !r.picked)) return null;
   if (st === 'ask') return (
-    <div className="next-ask" role="group" aria-label="过四周提醒">
-      <p>{tidy('剪完过四周，要不要说一声该理发了？')}</p>
+    <div className="next-ask" role="group" aria-label="下回理发提醒">
+      <p>{tidy('剪完三四周，挑个合适的日子说一声该理发了，要不要？')}</p>
       <div className="home-acts"><button type="button" onClick={() => { setAsked('cut', 'on'); void turnOn({ cut: true }).then((ok) => setSt(ok ? 'on' : 'no')); }}>好</button><button type="button" className="is-quiet" onClick={() => { setAsked('cut', 'x'); setSt(''); }}>不用</button></div>
     </div>
   );
-  return <p role="status">{tidy(st === 'on' ? '好，剪完满四周说一声，顺便说近几天哪天合适。' : '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}<a href="#/tixing?to=cut">改<span aria-hidden="true"> ›</span></a></p>;
+  return <p role="status">{tidy(st === 'on' ? '好，满三周起，头一个合适的日子提前两天说。' : NO_NOTIFY)}<a href="#/tixing?to=cut">改<span aria-hidden="true"> ›</span></a></p>;
+}
+
+/** 立完碑、忌日过后七天里问一次：清明、中元这些到日子要不要说（19-G）。答过、开过就不再问。 */
+export function AskFest({ today }: { today: string }) {
+  const [st, setSt] = useState<'ask' | 'on' | 'no' | ''>(() => {
+    const was = asked().fest ?? '', from = plus(today, -7);
+    const past = () => comingDates(from).some((x) => x.sang && x.date < today && answerOf(x) !== 'moved') || readFamily().some((x) => x.kind === 'ji' && occurrences(x, from)[0].date < today);
+    return hasNativeBridge() && !readRemind().fest && (!was || was === today) && past() ? 'ask' : '';
+  });
+  useEffect(() => { if (st === 'ask') setAsked('fest', today); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  if (!st) return null;
+  if (st === 'ask') return (
+    <div className="next-ask" role="group" aria-label="清明、中元提醒">
+      <p>{tidy('清明、中元这些节，提前几天说一声，要不要？')}</p>
+      <div className="home-acts"><button type="button" onClick={() => { setAsked('fest', 'on'); void turnOn({ fest: true }).then((ok) => setSt(ok ? 'on' : 'no')); }}>好</button><button type="button" className="is-quiet" onClick={() => { setAsked('fest', 'x'); setSt(''); }}>不用</button></div>
+    </div>
+  );
+  return <p role="status">{tidy(st === 'on' ? '好，过节提前 3 天说一声。' : NO_NOTIFY)}<a href="#/tixing?to=fest">改<span aria-hidden="true"> ›</span></a></p>;
 }
 
 const QUICK = 'huangli.askfamily.v1';
@@ -196,7 +215,7 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
   const { name, sang, event } = item;
   if (ok) {
     if (sang || (!isCare(name, event) && asks(name))) return <AfterAsk item={{ ...item, date: on, of: name, name: askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang) }} today={today} />;
-    return <div className="next-thing"><h3>{tidyUser(`${doneSay(name, sang, event)}。`)}</h3><AskCut event={event} at="done" today={today} /><InMine /><QuickFamily name={name} date={on} today={today} event={event} sang={sang} /></div>;
+    return <div className="next-thing"><h3>{tidyUser(`${doneSay(name, sang, event)}。`)}</h3><AskCut event={event} at="done" today={today} />{sang && <AskFest today={today} />}<InMine /><QuickFamily name={name} date={on} today={today} event={event} sang={sang} /></div>;
   }
   const save = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today || daysTo(today, on) > 366) return setErr('选一下是哪天办的。');

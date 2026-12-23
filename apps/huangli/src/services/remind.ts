@@ -7,13 +7,14 @@ import { chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { follow } from '../domain/fanti';
 import { MAX_NOTICES, notices, type RemindSet } from '../domain/remind';
-import { taishenTop } from '../domain/taishen';
+import type { Talk } from '../domain/talk';
 import { weekNotes } from '../domain/weekNote';
 import { myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
-import { openDates } from './homeLine';
-import { elderName, chongFamily, expecting, jiaDue, jiaNames, leadBirth, loadStore, wifeLead, type Jia } from './jia';
+import { isSmall, openDates } from './homeLine';
+import { elderName, jiaDue, jiaNames, loadStore, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
+import { farDriver, myTalks, readTalks, saveTalks, taiOf } from './talk';
 
 const KEY = 'huangli.remind.v1';
 const EVT = 'huangli:remind';
@@ -33,17 +34,29 @@ export function saveRemind(r: RemindSet) {
   try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* 存不了：这次打开里有效 */ }
   window.dispatchEvent(new Event(EVT));
 }
-/** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过。 */
+/** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元。 */
 const ASKED = 'huangli.askremind.v1';
-export function asked(): Partial<Record<'daily' | 'cut' | 'birth', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
-export function setAsked(k: 'daily' | 'cut' | 'birth', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
-/** 点了就开：先存，再要通知权限，允许了重排一次。给的是能不能发出来。 */
+export function asked(): Partial<Record<'daily' | 'cut' | 'birth' | 'fest', string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
+export function setAsked(k: 'daily' | 'cut' | 'birth' | 'fest', v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
+/** 手机没让发通知时照实说的一句。 */
+export const NO_NOTIFY = '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。';
+/**
+ * 点了就开：先存，再要通知权限，允许了当场排好。给的是能不能发出来。
+ * 所有开提醒的地方（提醒页的开关、定日子、家里的日子、理发、每天一句、初一十五、神诞）都走这一个，别处不许自己 saveRemind 了事（N05-1：开关亮着，一条没排）。
+ */
 export async function turnOn(p: Partial<RemindSet>): Promise<boolean> {
   saveRemind({ ...readRemind(), ...p });
   const ok = (await permission(true).catch(() => 'denied')) === 'granted';
-  if (ok) await birthOn(); // 先记了家人、这会儿才允许通知的
-  saveRemind(readRemind());
-  return ok;
+  if (!ok) return false;
+  await birthOn(); // 先记了家人、这会儿才允许通知的
+  void syncRemind().catch(() => {});
+  return true;
+}
+/** 初一十五、神诞头一回是哪天晚上响：「1月7日晚上 8 点」。 */
+export async function firstEve(p: Pick<RemindSet, 'moon' | 'gods'>): Promise<string> {
+  const now = new Date(), today = ymd(now), m = await import('../domain/lunarNext');
+  const eve = (p.gods ? m.shenDays(p.gods, today) : m.moonDays(today)).map((x) => ymd(new Date(Date.parse(`${x.date}T12:00:00`) - 864e5))).filter((d) => d > today || (d === today && now.getHours() < 20)).sort()[0] ?? today;
+  return eve === today ? '今晚 8 点' : `${Number(eve.slice(5, 7))}月${Number(eve.slice(8))}日晚上 8 点`;
 }
 /** 已经允许通知、又自己记下家人生日的，默认到日子说一声（N14-1）；只替他开一次，关掉以后不再开。没允许的不动。 */
 export async function birthOn(): Promise<void> {
@@ -64,24 +77,16 @@ export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?
   return all.filter((x): x is [string, string, ('bd' | 'nvBd' | number)?] => !!x[1]);
 }
 const jiaNow = () => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
-/** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
-export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
-/** 这天冲主事的人时，怎么称呼。 */
-export function clashOf(j: Jia, today: string) {
-  if (!leadBirth(j)) return () => '';
-  const lead = jiaNames(j)[wifeLead(j) || (!j.birth && !j.single) ? 1 : 0];
-  return (d: DigestDay) => (chongFamily(j, d.c, today, d.g).some((x) => x.name === lead) ? lead : '');
-}
 
-export async function planned(r: RemindSet, days: DigestDay[]) {
+export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[]) {
   const today = ymd(new Date());
   const j = jiaNow();
   // 历法库按需加载：家里的日子、下一件、神诞
   const [m, { shenDays, moonDays }] = await Promise.all([import('./homePlan'), import('../domain/lunarNext')]);
-  const mine = r.daily && days.length ? await import('./forMe').then((x) => x.mineNotes(days[0].d, days.length, j), () => undefined) : undefined;
   const now = new Date();
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: [...m.moreNotices(r, today, days), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], clash: clashOf(j, today), tai: taiOf(j), work: await workDay(), mine, far: m.farDriver(today) });
+  if (r.birth) await m.loadYan(m.familyAll(today, j), today);
+  return notices(r, at, { days, picked: r.picked ? await m.pickedPlan(today) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h]))) : [], moons: r.moon ? moonDays(today) : [], gods: r.gods?.length ? shenDays(r.gods, today) : [], more: [...m.moreNotices(r, today, days), ...(r.cut ? await m.cutNote(today) : []), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farDriver(today) });
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */
@@ -102,15 +107,16 @@ const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('
 /**
  * 小组件显示的全部文字都从这里给（简繁已转好）；倒数的天数由小组件按当天日期算。
  * 家里的日子和定好的排在一起，谁近先说谁（r19-4）；家有孕妇的，大字写胎神在哪、「忌」头一件是别动那里（L05-2）；宜不留空（L02-11、r16-11）。
+ * talks：这天说什么，和提醒、首句同一份（domain/talk.ts）。
  */
-export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => '', due?: string): string {
+export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
   const f = follow;
   const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
-  const picks = [...openDates(today).map((p) => ({ d: p.date, name: p.name })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
+  const picks = [...openDates(today).map((p) => ({ d: p.date, name: p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => { const p = at(x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : x.t), yi: (x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: x.h ?? '' }; }),
-    picks: picks.map((p) => ({ d: p.d, name: f(p.name) })),
+    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: k ? k.h ?? '' : x.h ?? '' }; }),
+    picks: picks.map((p) => ({ ...p, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
 }
@@ -136,12 +142,14 @@ async function run() {
   const r = readRemind();
   const today = nowClock().day;
   const j = jiaNow();
-  let days: DigestDay[] = [];
+  let days: DigestDay[] = [], talks: Talk[] = [];
   window.clearTimeout(again);
   try { days = await myDigest(); tries = 0; } catch { again = window.setTimeout(() => void syncRemind().catch(() => {}), RETRY[Math.min(tries++, RETRY.length - 1)]); }
   if (days.length) {
     const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
-    await WidgetData.set({ json: widgetJson(days, today, home, taiOf(j), jiaDue(j, today)) }).catch(() => {});
+    talks = await myTalks(days, r.daily);
+    saveTalks([...readTalks().filter((t) => t.d < days[0].d), ...talks], today);
+    await WidgetData.set({ json: widgetJson(days, today, home, taiOf(j), jiaDue(j, today), talks) }).catch(() => {});
   }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
   // 没取到时，已排好的每天一句留着不清，别的照排
@@ -150,7 +158,7 @@ async function run() {
   const old = pending.filter((n) => !kept.includes(n));
   if (old.length) await LN.cancel({ notifications: old.map(({ id }) => ({ id })) });
   if (!Object.keys(r).length || (await permission()) !== 'granted') return;
-  const list = (await planned(r, days)).slice(0, MAX_NOTICES - kept.length);
+  const list = (await planned(r, days, talks)).slice(0, MAX_NOTICES - kept.length);
   const from = Math.max(0, ...kept.map((n) => n.id));
   if (list.length) await LN.schedule({ notifications: list.map((n, i) => ({ id: from + i + 1, title: follow(n.title), body: follow(n.body), schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { hash: n.hash, ...(n.daily ? { daily: true } : {}) } })) });
 }

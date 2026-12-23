@@ -10,6 +10,8 @@ import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
 import { clearMine, describe, exportAll, hasMine, mineLines, readKeepFile, readLocalItems, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
+import { hasNativeBridge } from '../services/platform';
+import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
 import { iosSafari } from './KeepLine';
@@ -65,7 +67,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <Lines xs={found.lines} />
           <p className="remind-note">{tidy('这台设备上已经有的不动，只添没有的。')}</p>
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" onClick={() => { const r = takeBack(found); setFound(null); setMsg(`${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`); onDone(); }}>放进来</button>
+            <button type="button" className="is-main" onClick={async () => { const r = takeBack(found); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>
         </div>

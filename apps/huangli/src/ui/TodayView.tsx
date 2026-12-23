@@ -1,7 +1,8 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
-import { PickedDays } from './PickedDays';
+import { AskFest, PickedDays } from './PickedDays';
+import { doneWord } from '../domain/after';
 import { daysTo, lastEvent, usePicked } from '../services/picked';
 import { eventState, healing, useLine } from '../services/homeLine';
 import { mineDays, titleOf, type DigestDay } from '../domain/digest';
@@ -207,7 +208,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
             const t = early(id) ? undefined : tierOn(id);
             if (settled(id)) {
               const { next, name, rest, nurse } = st.get(id)!;
-              const did = nurse ? '先养着' : DONE[id] ?? '办过了';
+              const did = nurse ? '先养着' : doneWord(name ?? '', id);
               const n = name && name.length < 5 ? name : short(id);
               return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest ? '' : 'is-yi'}>{next === date ? `就是${day}` : next ? <><span className="alm-nw">{shortDay(next, date)}</span><wbr /><span className="alm-nw">定了</span></> : did}</b></button>;
             }
@@ -942,7 +943,6 @@ function TodayHours({ date, z, error, go, goTop, clock, big }: { goTop: (day: st
 /** 往后七天里头一个到「次吉」以上、白天有时辰的（第几天）。 */
 const nextGood = (tierOn: ReturnType<typeof useOften>['tierOn'], id: EventId, want = GOOD) => [1, 2, 3, 4, 5, 6, 7].find((n) => { const t = tierOn(id, n); return !!t && want.has(t.tier) && !t.none; });
 /** 刚办完的那格写什么（别的写「办过了」）。 */
-const DONE: Partial<Record<EventId, string>> = { titou: '刚剪过', chuxing: '刚去过', yanke: '刚约过', qiuyi: '看过了', kaoshi: '考过了', qiyue: '签过了', banjia: '搬过了' };
 /** 日子多半是别人定的事：坏日子也不劝改天（第十轮复测 p01-N2；D-0037 Q7：考试照常去考，看病听医院安排）。 */
 const DATED: Partial<Record<EventId, string>> = { kaoshi: '照常考', qiuyi: '照常去', yanke: '照常约' };
 /**
@@ -1009,7 +1009,7 @@ export function afterCare(today: string): string {
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   usePicked();
   const care = afterCare(today);
-  return care ? <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => onPick('qiuyi', '')}>约了复查，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p> : null;
+  return <>{care && <p className="leaf-extra">{tidy(care)}{/养着|医院/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => { keepSaid('qiuyi', '', '复查'); onPick('qiuyi', ''); }}>约了复查，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p>}<AskFest today={today} /></>;
 }
 /** 隔够了该再办的（理发三周多）：「上次 12月27日剪的，这周六（1月23日）合适」。 */
 const DUE_SAY: Partial<Record<EventId, string>> = { titou: '剪的' };

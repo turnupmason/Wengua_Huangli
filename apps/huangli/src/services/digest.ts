@@ -6,7 +6,7 @@ import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, noCutDays, soonSaid } from './homeLine';
 import { holidayDefault } from './holidayRegion';
-import { expecting, loadStore, manyueDay, zhuFor } from './jia';
+import { expecting, loadStore, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
 
@@ -44,7 +44,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   return {
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
     preg: (d) => expecting(j, d),
-    yue: (d) => babies.some((b) => d >= b && d < manyueDay(b)),
+    yue: (d) => babies.some((b) => d >= b && Date.parse(d) - Date.parse(b) < 42 * 864e5),
     open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
     shop: eventState('kaiye', today).last,
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
