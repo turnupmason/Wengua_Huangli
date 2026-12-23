@@ -30,6 +30,8 @@
 .remind-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .remind-other summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo-2); cursor: pointer; }
+.remind-other summary::after { content: '▾'; margin-left: 6px; }
+.remind-other[open] summary::after { content: '▴'; }
 .remind-other input { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
 .remind-other p { margin: 6px 0 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-2); }
 /* 定好的日子一行一件，后面「去掉」 */
