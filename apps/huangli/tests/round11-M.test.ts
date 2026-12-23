@@ -108,7 +108,7 @@ describe('存在本机、发给家人', () => {
     addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 24, from: '2024-01-05' }]);
     const xs = familyIcs(familyAll(TODAY), TODAY);
     expect(xs).toHaveLength(10);
-    expect(xs.every((x) => x.url?.endsWith(`#/today?d=${x.date}`) && (x.ahead ?? 0) >= 3)).toBe(true);
+    expect(xs.every((x) => x.url?.endsWith(`#/today?d=${x.date}`) && Number(x.ahead ?? 0) >= 3)).toBe(true);
     expect(new Set(xs.map((x) => x.title))).toEqual(new Set(['我的生日', '爷爷的忌日']) /* D-0042 r14-3：自己的默认过公历 */);
     expect(xs.filter((x) => /忌日/.test(x.title)).every((x) => !/周末|周六/.test(x.note!) && x.ahead === 3)).toBe(true);
     const t = icsCalendar(xs);

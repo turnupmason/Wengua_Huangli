@@ -1,13 +1,14 @@
 /**
  * 「这一周」（D-0043 第四节）：往后 7 天每天一行、常办的几件挑哪天。等级、钟点、节俗、家里的日子全取现成那一处，这里只排。
  */
-import { EVENT_LIST, showLabel, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { gap, plus } from '../domain/familyDays';
-import { hairDays, openDays } from '../domain/forMe';
+import { openDays } from '../domain/forMe';
+import { yearEnd } from '../domain/nearBest';
 import { seasons } from '../domain/season';
-import { fetchOften } from './api';
 import { myDigest } from './digest';
-import { homeAll } from './homePlan';
+import { goodDays, topDays } from './goodDays';
+import { homeAll, hourSay } from './homePlan';
 import { eventState, openDates } from './homeLine';
 import { leadBirth, type Jia } from './jia';
 import { forMeDays } from './forMe';
@@ -41,20 +42,26 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const events = weekEvents().filter((e) => !eventState(e, today).nurse); // 刚做完手术的，这一周不推理发（r10-A）
   const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
   const birth = leadBirth(jia);
-  const [digest, often, me] = await Promise.all([myDigest(), fetchOften(from, 7, items), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);
+  // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
+  const now = nowClock(), to = plus(from, 7);
+  const own = openDates(from).filter((x) => x.event && x.date < to);
+  const [digest, often, hours, me] = await Promise.all([myDigest(), goodDays(from, 14, items, birth), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, from, 7, jia) : []]);
   const mineDays = weekOwn(from, jia);
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date);
-    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: what ? `${name}，${what}` : name, hash })), say: /^办事挑/.test(d?.t ?? '') ? '' : d?.t ?? '', /* 钟点右边已写 */ ...(d?.h ? { hour: d.h } : {}) };
+    // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
+    const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
+    const gone = date === now.day && Number(/–(\d+)[^–]*$/.exec(d?.h ?? '')?.[1] ?? 24) <= now.h;
+    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash })), say: gone ? '今天的好钟点过了' : /^(办事挑|定好了)/.test(d?.t ?? '') ? '' : d?.t ?? '', /* 钟点右边、定的事上面已写 */ ...(d?.h && !at.length && !gone ? { hour: d.h } : {}) };
   });
-  const things = events.map((event, i): WeekThing => {
+  const things = events.map((event): WeekThing => {
     const st = eventState(event, today);
-    // 填了生日：约人、理发和今日页「往后几天」同一处挑，两页不打架
-    const mine = !me.length ? undefined : event === 'yanke' ? openDays(me, 'ren') : event === 'titou' ? hairDays(me) : undefined;
-    const name = mine && event === 'yanke' ? '约人' : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
+    // 填了生日：约人和今日页「往后几天」同一处挑，两页不打架
+    const mine = me.length && event === 'yanke' ? openDays(me, 'ren') : undefined;
+    const name = mine ? '约人' : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
     return {
       event, name, ...(mine ? { own: true as const } : {}),
-      days: mine ? mine.map((date) => ({ date, note: '' })) : often.days.filter((d) => /吉/.test(d.tiers[i]?.tier ?? '')).map((d) => ({ date: d.date, note: d.tiers[i].only ?? '' })),
+      days: mine ? mine.map((date) => ({ date, note: '' })) : topDays((often[event] ?? []).filter((d) => (d.date < to && !yearEnd(event, d.date)) || d.top), 3),
       ...(st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last ? { state: `last:${st.last}` } : {}),
     };
   });

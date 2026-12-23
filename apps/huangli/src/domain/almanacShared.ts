@@ -514,6 +514,8 @@ export interface AlmanacJudgedData {
   jieOld?: { level: Level; reasons: string[]; zonghe: AlmanacZonghe };
   /** 海外（第六轮 O-06 按当地钟点判时段里能用的时辰）等级和按北京时间不同的那天：北京的等级、当地这件事时段里能用的钟点（第七轮 C1，只给页面说明）。 */
   tzDiff?: { bj: ZongTier; hours: string };
+  /** 好时辰到几点为止；一直到这件事时段末尾的不写（decisive.ts goneToday）。 */
+  till?: number;
   /** 第八轮第二轮 pick#17（X3-2）：不是交节日、这件事的时段里能用的时辰只剩一两个（如「卯时（5–7 点）」），列表、最吉卡注一句；不改等级和先后。 */
   few?: string;
   /** 当天回避（1.29.0，D-0025 第 18 点）：入殓、出殡、下葬那一刻哪些生年、岁数的人避开，出殡周堂值谁；只在师傅的日课单（专业版）上印。 */

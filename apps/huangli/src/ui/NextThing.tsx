@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react';
 import { bornOn, kidMarks, loadStore, useJia } from '../services/jia';
 import { ANNIV, asks, askSay, chainOf, doneSay, isCare, type Chain } from '../domain/after';
 import type { EventId } from '../domain/almanacShared';
+import { goAnyway } from '../domain/calendarShare';
 import { FAR_DAYS, leftSay } from '../domain/countdown';
 import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { prepOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourSay, isSmall, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
@@ -77,7 +78,8 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
 
 const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到日子提醒我', '到日子会提醒你', '提前几天和当天早上各说一次'] } as const;
 /** App 里到时说一声：点了就开，开着的写「到时会提醒你」（30 天验收 r16-8、r19-6：原来跳到提醒页，开关还是关的）。网页发不了，旁边是放进手机日历。 */
-export function RemindMe({ kind, how: own }: { kind: keyof typeof SWITCH; how?: string }) {
+/** bare：只说会提醒，不带「改」「关掉」（「先放着」那里旁边已有「不用问了」）。 */
+export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; how?: string; bare?: boolean }) {
   const r = useRemind();
   const [no, setNo] = useState(false);
   useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [kind, r]);
@@ -87,7 +89,7 @@ export function RemindMe({ kind, how: own }: { kind: keyof typeof SWITCH; how?: 
   const off = () => { if (kind === 'birth') setAsked('birth', 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
   if (!r[kind]) return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
   return no ? <p role="alert">{tidy('手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>
-    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></p>;
+    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
 function whenSay(x: { name: string; date: string; event?: EventId }, today: string): string {
@@ -180,6 +182,8 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
       <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} />
       <NextSteps name={name} date={date} today={today} />
+      {/* 立碑这类：过世那天多半就在手边，告诉他忌日也能记（19-A）；丧事本身的上面已有 */}
+      {sang && chainOf(name) !== 'sang' && !readFamily().some((x) => x.kind === 'ji') && <p><a href="#/wode">{tidy('老人的忌日也能记，每年阴历那天替你算好')}<span aria-hidden="true"> ›</span></a></p>}
     </div>
   );
 }
@@ -318,6 +322,34 @@ function PickMore({ item, today }: { item: LineItem; today: string }) {
   return <>{say && <p>{tidy(`${say}。`)}</p>}{n <= FAR_DAYS && <PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief />}</>;
 }
 
+/** 看过没定、放下的那天：定，还是不去了（r14-C）。 */
+function HoldAsk({ item }: { item: LineItem }) {
+  const [off, setOff] = useState(false);
+  if (off) return <p role="status">{tidy('好，不再问了。')}</p>;
+  return (
+    <div className="next-thing">
+      <h3>{tidyUser(item.name)}</h3>
+      <div className="home-acts"><button type="button" className="is-main" onClick={() => { location.hash = item.hash; }}>去定</button><button type="button" onClick={() => { dropHold({ event: item.event!, date: item.date }); setOff(true); }}>不去了</button></div>
+    </div>
+  );
+}
+
+/** 从手机日历里那条点回来，这台设备上没有这一天了（L01-B、N01-1）：照定好的样子说，能再定一次。 */
+export function FromCal({ name, event, date, today, fix }: { name: string; event: EventId; date: string; today: string; fix: () => void }) {
+  const n = daysTo(date, today);
+  return (
+    <>
+      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${when(date, today)}`)}</h3>
+      <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event) ? '照常去。' : ''}这台手机上没存着这一天，可能清掉了；日历里的还在。`)}</p>
+      <div className="next-thing">
+        <div className="home-acts"><button type="button" className="is-main" onClick={fix}>再定一次</button></div>
+        <PrepList name={name} event={event} date={date} today={today} />
+        {!hasNativeBridge() && <KeepNote />}
+      </div>
+    </>
+  );
+}
+
 /** 首页倒数那一行点开看到的：每件一行，家里的日子带农历和「周末提前过」，应景的带老习俗。 */
 export function LineMore({ items, today }: { items: LineItem[]; today: string }) {
   // 答过的问话还要接着给下一件，不能一答就收走
@@ -328,7 +360,7 @@ export function LineMore({ items, today }: { items: LineItem[]; today: string })
   const rest = items.filter((x) => !x.ask && x.key !== fin?.key);
   return (
     <ul className="next-more">
-      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} /> : <AfterAsk item={x} today={today} />}</li>)}
+      {asked.map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} /> : x.ask === 'hold' ? <HoldAsk item={x} /> : <AfterAsk item={x} today={today} />}</li>)}
       {said && <li role="status">{tidyUser(said)}<a href="#/wode">{tidy('看宝宝的日子')}<span aria-hidden="true"> ›</span></a></li>}
       {fin && <li key={fin.key}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></li>}
       {rest.map((x) => (

@@ -15,7 +15,7 @@ export const askSay = (name: string, when: string, sang = false) => (sang ? '这
 const CARE = /看病|手术|复查|体检|拔牙|住院|产检|近视/;
 export const isCare = (name: string, event?: string) => event === 'qiuyi' || CARE.test(name);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
-export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /考试|面试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
+export const doneSay = (name: string, sang = false, event?: string) => (sang ? '这几天辛苦了，好好歇一歇' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : `${name}办完了，记下了`);
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

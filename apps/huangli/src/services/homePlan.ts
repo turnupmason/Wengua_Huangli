@@ -19,7 +19,7 @@ import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, tzName } from './api';
 import { digest } from './digest';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
-import { answerOf, eventState, openDates, ticked, type Soon } from './homeLine';
+import { answerOf, eventState, heldDates, openDates, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, leadBirth, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates, lastEvent, type Coming } from './picked';
@@ -193,6 +193,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     }
   }
   if (r.picked) for (const f of past(today, 366).flatMap(follows)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
+  // 「先放着，到时问我」的（r14-C）
+  if (r.picked) for (const x of heldDates(today)) out.push({ rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
   if (r.picked) for (const f of past(today, 366).flatMap(afterNotes)) out.push({ rank: 1, at: `${f.at}T10:00`, title: f.title, body: f.body, hash: f.hash });
   if (r.cut) out.push(...cutNote(today, days));
   const due = r.birth ? jiaDue(jiaNow(), today) : undefined;

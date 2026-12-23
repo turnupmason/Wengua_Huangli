@@ -18,7 +18,7 @@ export const MINE_MAX = 60;
 /** 前几名才写钟点（每天要另取时辰），其余收起来只列等级。 */
 const TOP = 6;
 type Hour = (b: AlmanacBasisAnswer) => { t: string; say: string };
-type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean };
+type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean; cert?: boolean };
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
