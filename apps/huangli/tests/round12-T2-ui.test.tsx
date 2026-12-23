@@ -51,6 +51,7 @@ describe('首句', () => {
     await until(() => expect(T(c, '.leaf-tai')).toMatch(/厨/));
     await until(() => expect(T(c, '.leaf-yiji')).toMatch(/买房置产/));
     expect(T(c, '.leaf-yiji')).not.toMatch(/修厨房/);
+    expect(T(c, '.leaf-sum')).not.toMatch(/安床/);
   }, 60_000);
 });
 
@@ -62,6 +63,8 @@ describe('办完以后', () => {
     await until(() => expect(T(c, '.today-quick')).toMatch(/理发先养着/));
     expect(afterCare('2027-01-21')).toBe('近视手术做完了，眼睛别进水，几天能洗头问医院。');
     expect(c.textContent!.match(/近视手术做完了/g)).toHaveLength(1);
+    expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
+    expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);
     await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五（十五）：拜神上香的先备好；/)); // L04-B
     await until(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/));
     expect(T(c, '.fm-ahead')).not.toMatch(/理发/);

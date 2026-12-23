@@ -88,7 +88,7 @@ describe('家里的情况', () => {
     expect(healing('2027-01-21')).toBe('近视手术');
     expect(eventState('titou', '2027-01-21')).toMatchObject({ rest: true, due: false, nurse: true });
     expect(homeNow('2027-01-21').done!('洗头沐浴', '2027-01-21')).toBe(true);
-    expect(eventState('titou', '2027-02-20').nurse).toBe(false);
+    expect(eventState('titou', '2027-02-20').nurse).toBeUndefined();
   });
   it('点了「办完了」的不再叫人别忘了去（L03-D）', () => {
     picked({ titou: ['2027-01-21'] });

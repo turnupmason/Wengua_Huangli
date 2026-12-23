@@ -40,7 +40,7 @@ export function todayLead(f: Pick<AlmanacLeafData, 'date' | 'huangHei' | 'ji' | 
   if (!bad && !o.me && commonYi(mine.map(showLabel)).length) return null;
   const light = lightOf(mine, f.date);
   if (o.me) return `${day}冲${o.me}，大事另挑日子；${light.length ? `${light.join('、')}可以` : '平常过日子没影响'}。`;
-  const ok = bigOk(tiers);
+  const ok = homeYi(home, f.date, bigOk(tiers)); // 怀着孩子的不举安床、搬家，和提醒一样
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';
