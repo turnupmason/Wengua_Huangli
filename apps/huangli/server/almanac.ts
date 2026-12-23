@@ -15,6 +15,7 @@
  *     { kind: 'donggong', shan, jian?, gz?, year }   哪年哪月适合动工：坐山三年逐年逐月书上怎么说（server/donggong.ts；免费试 1 次走 /api/almanac/trial）
  *   会员资格在服务器上查（Supabase 的 memberships、内部会员与 RevenueCat 的 huangli_member），不信客户端说的。
  */
+import { wuhou } from '../src/domain/dayMore';
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
@@ -177,6 +178,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     ...(zhu ? { xzWhy: [...new Set(zs.filter((r) => r.id !== 'shoumu' && r.id !== 'shengji').flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3), xzWhyBy: Object.fromEntries(zs.map((r) => [r.id, [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]] as const).filter(([, w]) => w.length)) } : {}),
     ...((e) => (e ? { eclipse: e } : {}))(eclipseSay(date)),
     ...(xiao.length ? { xiao } : {}),
+    wu: wuhou(date),
   };
 }
 

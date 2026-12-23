@@ -95,7 +95,7 @@ export function houOf(y: number, m: number, d: number) {
   const n = diff(ymd(q.getSolar()), `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
   const k = Math.min(2, Math.floor(n / 5));
   const row = XIEJI_HOU.findIndex((r) => r[0] === name);
-  return { qi: name, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], plain: HOU_PLAIN[row * 3 + k], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
+  return { qi: name, n, k, idx: row * 3 + k, xieji: XIEJI_HOU[row][k + 1], plain: HOU_PLAIN[row * 3 + k], kaiyuan: KAIYUAN_HOU[row * 3 + k] as string | undefined };
 }
 
 /** 社日两说：《臞仙》《鳌头》立春、立秋后第五戊；《协纪》春分、秋分前后最近的戊日（前后一样近时两个都列）。 */
@@ -134,6 +134,22 @@ export function laRi(y: number) {
 export function meiDays(y: number) {
   const t = table(y);
   return { shenshu: [ymd(nth(t['芒种'], '丙', 1)), ymd(nth(t['小暑'], '未', 1))], suijin: [ymd(nth(t['芒种'], '壬', 1)), ymd(nth(t['夏至'], '庚', 1))] };
+}
+
+/** 这一年的两个冬至和三伏；一年只算一回（逐日算要翻几次节气表，一天十几毫秒）。 */
+const SEASONS = new Map<number, { dz: string[]; f: ReturnType<typeof sanfu> }>();
+function seasonsOf(y: number) {
+  if (!SEASONS.has(y)) SEASONS.set(y, { dz: ['冬至', 'DONG_ZHI'].map((k) => ymd(table(y)[k])), f: sanfu(y) });
+  return SEASONS.get(y)!;
+}
+
+/** 今日页、每天那条提醒的时令一句（N36-B：不办事的人两周以后每天只是换句话）：n 是短的（数九、三伏第几天，或这一候的头一天），say 是整句。 */
+export function wuhou(date: string): { n?: string; say: string } {
+  const [y, m, d] = date.split('-').map(Number), { dz, f } = seasonsOf(y), h = houOf(y, m, d);
+  const jiu = dz.map((x) => diff(x, date)).find((x) => x >= 0 && x < 81), fu = diff(f.mo, date) < 10 ? ([['末伏', f.mo], ['中伏', f.zhong], ['初伏', f.chu]] as const).find((x) => date >= x[1]) : undefined;
+  const n = jiu !== undefined ? `${NUM[Math.floor(jiu / 9)]}九第 ${(jiu % 9) + 1} 天` : fu && `${fu[0]}第 ${diff(fu[1], date) + 1} 天`;
+  const first = h.n === h.k * 5;
+  return { ...(n || first ? { n: n ?? h.plain } : {}), say: `${n ? `${n}。` : ''}${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。` };
 }
 
 /** 当天是哪些节令（白话一句一条）与出处。 */

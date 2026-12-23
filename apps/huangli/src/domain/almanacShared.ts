@@ -447,6 +447,8 @@ export interface AlmanacLeafData {
   smallWhy?: Partial<Record<EventId, string[]>>;
   /** 第十一轮：《协纪》月表这天宜的日常小事（原词：扫舍宇、沐浴……），没有大事可办的日子拿来说能做什么（dayTip.ts）；不改等级、不进宜忌栏。 */
   xiao?: string[];
+  /** 时令：数九、三伏第几天，七十二候到哪一候（dayMore.ts wuhou）。 */
+  wu?: { n?: string; say: string };
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */
