@@ -36,6 +36,9 @@ export function helpKind(text: string | undefined): HelpKind | null {
   const t = toJian(text).replace(/\s+/g, '').replace(NOT, '　');
   return WHO.find(([, re]) => re.test(t))?.[0] ?? null;
 }
+/** 可能说的是工作、感情，也可能是人撑不住了：先问一声，同时给热线，不直接起课（30 天验收 r28-新1：「不想过了」答成「有人来报喜」）。 */
+const UNSURE = /不想过了|过不下去|撑不[住下]|熬不[住下]|扛不住|坚持不下去|受不了了|(?:好|太|很|真)?绝望|崩溃|想消失|没意思透了|活得(?:好|太|很)累|太累了|心好累/;
+export const isUnsure = (text: string | undefined): boolean => !!text && !helpKind(text) && UNSURE.test(toJian(text));
 /** 解梦框里写的不是梦、是眼下的真事（「孩子发烧要不要去医院」「活着没意思」）；写的是梦（「梦见流血」）给 null，照样解。 */
 export function helpInDream(text: string): HelpKind | null {
   const k = helpKind(text);
