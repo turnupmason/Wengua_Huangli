@@ -6,7 +6,7 @@ import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { readFamily } from '../services/family';
-import { useDrive } from '../services/drive';
+import { driveDay, useDrive } from '../services/drive';
 import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
@@ -24,7 +24,9 @@ export function AskFest({ today }: { today: string }) {
   return may ? <Suspense fallback={null}><Fest today={today} /></Suspense> : null;
 }
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
-const DriveAsk = lazy(() => import('./DriveAsk').then((m) => ({ default: m.DriveAsk })));
+const Drive = lazy(() => import('./DriveAsk').then((m) => ({ default: m.DriveAsk })));
+/** 常跑车的每周哪几天、平常几点走：出行远行页、提醒页、首页点开都有，换班了随时改得掉（N12-B）。date：那天定了出门，能单填几点走。 */
+export const DriveAsk = ({ date }: { date?: string }) => (useDrive().on || date ? <Suspense fallback={null}><div className="next-thing"><Drive date={date} /></div></Suspense> : null);
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
@@ -74,7 +76,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
-      {it && event === 'chuxing' && <Suspense fallback={null}><div className="next-thing"><DriveAsk date={date} /></div></Suspense>}
+      {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} />}
       {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );

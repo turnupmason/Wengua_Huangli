@@ -6,7 +6,7 @@
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
-import { tidy } from '../tidy';
+import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -35,6 +35,11 @@ import { Solar } from 'lunar-javascript';
 import { ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { deliverIcs } from '../AddToCalendar';
 import { zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
+import { lunarMd } from '../../domain/familyDays';
+import { addFamily, cleanName, useFamily } from '../../services/family';
+import { hasNativeBridge } from '../../services/platform';
+import { turnOn } from '../../services/remind';
+import { RemindMe } from '../NextThing';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
 import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
@@ -667,6 +672,14 @@ function DayTool() {
 }
 
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
+/** 排完一下就记进「家里的日子」（N26-6：排好了首页还是「今天宜买房」，要去「我的」再填一遍）；记过的一直写在这儿，提醒没开的随时能开。 */
+function KeepJi({ death, who }: { death: string; who: string }) {
+  const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
+  const [err, setErr] = useState('');
+  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span aria-hidden="true"> ›</span></a></p><RemindMe kind="birth" /></div>;
+  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
+  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
+}
 function ZuoqiTool() {
   // 第十轮复测 z9-N4 z9-N6：日课单丧事定稿、上次排过的，过世日存在本机（不放进网址），进来直接排好
   const [kept] = useState(() => { try { const d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""'); return typeof d === 'string' && inRange(d) && d <= nowParts().date ? d : ''; } catch { return ''; } });
@@ -740,6 +753,7 @@ function ZuoqiTool() {
                       ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
                     ]}
                   />
+                  {!allPast && <KeepJi death={ran} who={who} />}
                   {/* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */}
                   <p className="dj-scope">{tidy(`${allPast ? '这些日子都已过。' : ''}点日期，看那天祭祀拜神的宜忌和时辰。`)}</p>
                   <div className="dj-table is-short1 dj-zuoqi">

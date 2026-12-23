@@ -14,7 +14,8 @@ import { useTa } from '../services/ta';
 import { useOpen } from '../services/homeLine';
 import { calSays } from '../services/nextAsk';
 import type { Coming } from '../services/picked';
-import { PickChanges } from './PickedDays';
+import { DriveAsk, PickChanges } from './PickedDays';
+import { useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
 import { NO_NOTIFY, permission, planned, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
@@ -88,6 +89,7 @@ const WEEK = '一二三四五六日';
 function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; when: When }) {
   const r = useRemind();
   const ta = useTa();
+  const car = useDrive().on;
   const [perm, setPerm] = useState<'granted' | 'denied' | 'prompt'>();
   const [days, setDays] = useState<DigestDay[]>([]);
   const [next, setNext] = useState('');
@@ -122,6 +124,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<button type="button" onClick={() => void change({}, true)}>现在就问</button></p>}
       {inOrder([
       ['picked', picks.length > 0 && mine],
+      ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
       ['cut', r.cut && <Row on set={(v) => void change({ cut: v }, v)} title="该理发了">
         <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。')}</p>
       </Row>],
@@ -130,7 +133,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       </Row>],
       ['picked0', !picks.length && mine],
       ['fest', <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
-        <p className="remind-note">{tidy('尾牙、小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么；小年、除夕前一晚再说一次。正月初九拜天公，前一晚说。')}</p>
+        <p className="remind-note">{tidy('尾牙、小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么；小年、除夕前一晚再说一次。正月初九拜天公，前一晚说。腊八过后、腊月十九各说一次过年安排。')}</p>
         {r.fest && <ZaoPick />}
       </Row>],
       ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排">

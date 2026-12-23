@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { duoPick, duoSay } from '../domain/duo';
+import { duoAhead, duoDays, duoSay } from '../domain/duo';
 import { weekday } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { meBirth, useJia } from '../services/jia';
@@ -33,8 +33,9 @@ export function TaLine({ on }: { on?: string }) {
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
   const say = x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '';
-  // 今天就合适的不再挑别的日子
-  const pick = x && !/合适/.test(say) ? duoPick(x.a.slice(i + 1), x.b.slice(i + 1)) : '';
+  // 这天就合适的不再列别的日子，只有更好的才提一句
+  const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day) : [], better = xs.find((v) => v.best);
+  const pick = !/合适/.test(say) ? duoAhead(xs, (d) => weekday(d, today)) : !/^两人/.test(say) && better ? `不急的，${weekday(better.d, today)}更好` : '';
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
     <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth })) { setAsk(false); setErr(''); } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
@@ -50,7 +51,7 @@ export function TaLine({ on }: { on?: string }) {
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setAsk(true); }}>换人</button></div>
-      <p aria-busy={!say}>{say ? tidyUser(`${say}。${pick ? `往后几天约，挑${weekday(pick, today)}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>
+      <p aria-busy={!say}>{say ? tidyUser(`${say}。${pick ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>
     </section>
   );
 }

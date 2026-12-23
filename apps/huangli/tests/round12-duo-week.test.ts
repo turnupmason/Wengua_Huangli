@@ -1,6 +1,6 @@
 // 今天和 TA、这一周（D-0043）：只合成两人各自那几个词；等级、钟点取现成的
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { duoPick, duoSay } from '../src/domain/duo';
+import { duoAhead, duoDays, duoSay } from '../src/domain/duo';
 import type { ForMe } from '../src/domain/forMe';
 import { feedAnswer } from '../server/ical';
 import { oftenOf } from '../server/almanac';
@@ -30,8 +30,10 @@ describe('今天和 TA', () => {
   });
   it('往后约哪天：两人都顺的优先，有一个缓就不挑', () => {
     const d = ['2026-12-24', '2026-12-25', '2026-12-26'];
-    expect(duoPick([f('顺', '照常', d[0]), f('顺', '照常', d[1]), f('顺', '照常', d[2])], [f('缓一缓', '照常', d[0]), f('照常', '照常', d[1]), f('顺', '照常', d[2])])).toBe(d[2]);
-    expect(duoPick([f('照常', '照常', d[0])], [f('照常', '照常', d[0])])).toBe('');
+    const x = duoDays([f('顺', '照常', d[0]), f('顺', '照常', d[1]), f('顺', '照常', d[2])], [f('缓一缓', '照常', d[0]), f('照常', '照常', d[1]), f('顺', '照常', d[2])]);
+    expect(x).toEqual([{ d: d[1], best: false }, { d: d[2], best: true }]);
+    expect(duoAhead(x, (v) => (v === d[1] ? '明天' : '周六'))).toBe('往后几天约，明天也行，周六更好');
+    expect(duoDays([f('照常', '照常', d[0])], [f('照常', '照常', d[0])])).toEqual([]);
   });
   it('坏的不认；去掉就没了', () => {
     putTa({ name: '妈妈', birth: '1965-03-08' });

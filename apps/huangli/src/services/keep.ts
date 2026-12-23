@@ -310,11 +310,15 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.ta.v1': ['「今天和 TA」记的人', (v) => isTa(v)],
   'huangli.drive.v1': ['常跑车，每周哪几天、几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
   'huangli.follow.v1': ['车险续保这类改过的日子', isFollow],
+  'huangli.kept.v1': ['发工资、付款、出成绩这些记着的日子', (v) => isKept(v)],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
   'huangli.place': ['按哪一处挑', (v) => (own(v) && Object.values(v).every((x) => typeof x === 'string' || typeof x === 'number') && small(v)) || (typeof v === 'string' && v.length <= 20) || typeof v === 'number'],
 };
-const readMore = (k: string): unknown => { try { return json(k); } catch { return null; } };
+/** 「记一下」的日子：日课单定稿顺手记的跟着日课单走，客户的不进这份文件。 */
+const KEPT = 'huangli.kept.v1';
+const isKept = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.entries(v).length > 0 && Object.entries(v).every(([g, xs]) => !/^(pro:|zuoqi$)/.test(g) && Array.isArray(xs) && xs.every((x) => own(x) && typeof x.name === 'string' && x.name.length <= 40 && day(x.date)));
+const readMore = (k: string): unknown => { try { const v = json(k); if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
 /** 有没有东西可存。 */
 export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some((k) => k !== 'huangli.often' && k !== 'huangli.place' && !!readMore(k));
 
@@ -374,7 +378,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
     const mine = readMore(k);
     const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : undefined; // 一条一条记的，添没有的
     if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
-    try { localStorage.setItem(k, JSON.stringify(both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
+    try { localStorage.setItem(k, JSON.stringify(k === KEPT ? { ...(json(k) as Row | null), ...(both ?? (v as Row)) } : both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }
   window.dispatchEvent(new Event('storage'));
   return { ok, notes: notes.length ? notes : ['这些这台设备上都有了，没有重复加'] };
