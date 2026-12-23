@@ -56,7 +56,7 @@ it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标�
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
   // 第十轮复测 p02-5、y3-T1：已过的不再列进「最好」「也可以」（盘上仍标「已过」），直接给明天
-  expect(summary).toContain('白天的好时辰已过');
+  expect(summary).toContain('今天的好钟点过了，平常事照常');
   expect(summary).toContain('看明天');
   expect(summary).not.toMatch(/最好|已过）/);
   expect(summary).not.toContain('夜里还有');

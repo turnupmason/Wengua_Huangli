@@ -9,6 +9,7 @@ import { readDrive } from './drive';
 import { loadStore, meBirth, type Jia } from './jia';
 import { pickDefaultsFor } from './pickArgs';
 import { closeTa } from './ta';
+import { readTalks } from './talk';
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const curJia = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
@@ -40,7 +41,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
 export async function forMeCardOn(date: string, day: string) {
   const jia = curJia(), birth = meBirth(jia), t = birth ? (await forMeTiers(date, 1, jia))[0] : undefined;
   const f = t && forMe(birth!, date, t.tiers);
-  return f && forMeCard(f, day);
+  return f && forMeCard(f, day, readTalks().find((x) => x.d === date)?.k);
 }
 /** 拿手机的那位某天的一句话（「今天平常见面、办事顺：约老朋友，今天正好。」）；没填生日给空串。 */
 export async function forMeLineOn(date: string, day = '今天'): Promise<string> {

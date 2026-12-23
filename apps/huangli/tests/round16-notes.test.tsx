@@ -12,6 +12,8 @@ import { notices } from '../src/domain/remind';
 import { FamilyDays } from '../src/ui/FamilyDays';
 import { KeepLine } from '../src/ui/KeepLine';
 import { nowClock } from '../src/domain/almanacShared';
+import { newCommission } from '../src/domain/pro';
+import { MineView } from '../src/ui/MineView';
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const day = (o: Partial<FamilyDay>): FamilyDay => ({ id: 'a', kind: 'other', name: '车险到期', m: 1, d: 4, ...o });
@@ -84,4 +86,28 @@ describe('存下的是前任，或自己冲日（N31-3、4、5）', () => {
     expect(readTa()).toMatchObject({ birth: '1998-03-02', quiet: true });
     await waitFor(() => expect(text()).toContain('只记着，不提醒'));
   });
+});
+
+it('「我的」列最近动过的日课单，点了进那一张；没存过的不列（N39-6）', async () => {
+  const c = { ...newCommission('marriage', '2027-01'), client: '甲先生（虚构）' };
+  const { unmount } = render(<MineView user={null} state="free" />);
+  expect(text()).not.toContain('日课单');
+  unmount();
+  localStorage.setItem('huangli.pro.v1', JSON.stringify([c]));
+  const r = render(<MineView user={null} state="free" />);
+  await waitFor(() => expect(text()).toContain('甲先生（虚构），还没定日子'));
+  expect(r.container.querySelector(`a[href="#/pro?c=${encodeURIComponent(c.id)}"]`)).toBeTruthy();
+});
+
+it('两人生日都填了、没说自己是哪一位的，存 TA 不盖掉已填的生日，对得上就记下是哪一位', () => {
+  const read = () => { const s = JSON.parse(localStorage.getItem('huangli.jia.v2')!); return s.sets[s.cur]; };
+  for (const [birth, self] of [['1990-05-05', '男'], ['1992-06-06', '女'], ['1980-01-01', undefined]] as const) {
+    cleanup(); localStorage.clear();
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ birth: '1990-05-05', nvBirth: '1992-06-06' }] }));
+    const r = render(<SaveTa me={{ birth } as never} ta={{ birth: '1998-03-02' } as never} call="小林" />);
+    const b = [...r.container.querySelectorAll('button')].find((x) => x.textContent === '存下');
+    if (b) fireEvent.click(b);
+    expect(read()).toMatchObject({ birth: '1990-05-05', nvBirth: '1992-06-06' });
+    if (b) expect(read().self).toBe(self);
+  }
 });

@@ -55,9 +55,9 @@ describe('日课单', () => {
     expect(yearWord('今年（午年）犯太岁', '2026-12-30')).toBe('2026 农历年（午年）犯太岁');
     expect(hunYearOf('今年（未年）是属鼠的新郎不宜娶亲的年份（合婚，《剋择讲义》）', '2028-01-18')).toBe(2027);
   });
-  it('客户单有书说不宜的照实印（r20-3）；只说「不影响等级」的不含年克、阴府（r20-10）', () => {
+  it('客户单不印哪部书说不宜（N39-3 改掉 r20-3），没有好的就空着；只说「不影响等级」的不含年克、阴府（r20-10）', () => {
     const z = { yes: ['协纪辨方书'], no: ['玉匣记'], why: [], tier: '平' };
-    expect(clientReasons({ date: '2027-04-09', reasons: [], cautions: [], ganzhi: '甲子', jianchu: '开', lunarLabel: '三月初三', level: '平', ji: [], zonghe: z } as never).join('')).toMatch(/说可以.*《玉匣记》说不宜/);
+    expect(clientReasons({ date: '2027-04-09', reasons: [], cautions: [], ganzhi: '甲子', jianchu: '开', lunarLabel: '三月初三', level: '平', ji: [], zonghe: z } as never)).toEqual([]);
     expect(zxPlain(['坐向专忌：日流太岁日（《剋择讲义》）'], '店', true)).toContain('不影响这天的等级');
     expect(src('ui/ProView.tsx')).toMatch(/!yearLine\(it\) \|\| !\/\^\(年克山家\|阴府太岁\)\//);
   });

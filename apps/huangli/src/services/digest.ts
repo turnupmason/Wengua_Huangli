@@ -1,7 +1,7 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
 import { isSecret } from '../domain/secret';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
-import { mineDays, type DigestDay } from '../domain/digest';
+import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import type { Home } from '../domain/homeSay';
@@ -15,7 +15,7 @@ import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
 import { readRemind } from './remind';
 
-const DIGEST = 'huangli.digest.v4';
+const DIGEST = 'huangli.digest.v5';
 /** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
 export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; off?: string[] } {
   if (!x.z) return x;
@@ -33,6 +33,7 @@ async function stored(): Promise<DigestDay[]> {
     left = x && x.tzn === tzn && x.rules === RULESET_TAG ? x.days.filter((d) => d.d >= today) : [];
     if (left[0]?.d === today && left.length >= 28) return left;
   } catch { /* 坏了就重取 */ }
+  try { for (const k of ['huangli.digest.v1', 'huangli.digest.v2', 'huangli.digest.v3', 'huangli.digest.v4']) localStorage.removeItem(k); } catch { /* 存不了的也清不了 */ }
   try {
     const r = await fetch(`${apiBase()}/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
     if (!r.ok) throw new Error(`digest ${r.status}`);
@@ -62,6 +63,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
     open: open?.date,
     did: open && ticked(open),
+    // 过世当天算第一天，七七是第四十九天
+    sad: (d) => sang.includes(d) || readFamily().some((x) => x.kind === 'ji' && !!x.from && d >= x.from && gapDays(d, x.from) < 49) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7),
     mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),
     again: kai.find((x) => x.date > today && isAgain(x))?.date,
@@ -92,7 +95,7 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.p.k ? [x.p.k] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.ji[0] === '大事' ? BIG4 : x.ji), ...(x.p.k ? [x.p.k] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
         const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));

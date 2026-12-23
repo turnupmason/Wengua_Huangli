@@ -5,7 +5,7 @@ import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { openDates } from '../services/homeLine';
 import { hasMine, sinceSaved } from '../services/keep';
-import { ios, iosSafari, standalone } from '../services/stays';
+import { ios, iosSafari, safariWeb, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
 import './keep.css';
@@ -40,8 +40,10 @@ export function KeepNote({ cal }: { cal?: { label?: string; name: string; says?:
 
 const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });
 
+/** 「我的」和日课单列表同一句（N40-3）。 */
+export const CLEARED = '一周没来，Safari 会清掉这些';
 /** 「我的」里常驻的一行。 */
-export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后又添了 ${sinceSaved()!.n} 样，再存一份` : iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
+export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后又添了 ${sinceSaved()!.n} 样，再存一份` : safariWeb() ? `${CLEARED}。怎么留住` : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
 export const LostLine = ({ say = '以前存过，现在没了？' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;

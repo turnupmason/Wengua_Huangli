@@ -3,7 +3,7 @@ import { evenDay, plainTip, type DayTip } from './dayTip';
 import type { PackedHours } from './goodHours';
 import { homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
 /** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）。 */
-export interface DigestDay extends PackedHours { off?: string[]; d: string; w: string; l: string; n?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true; p: DayTip }
+export interface DigestDay extends PackedHours { off?: string[]; d: string; w: string; l: string; n?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
 
 export const isJiDay = (t: Pick<TodayShare, 'summary'>) => /吉利的一天/.test(t.summary);
 /**
@@ -31,6 +31,9 @@ export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
     : `${x.p.s}。${x.ji.length ? '大事另挑日子。' : ''}`;
   return `${x.e ?? ''}${say}`;
 }
+/** 「大事另挑」的日子，按我家这几件里有吉的就不这么说。 */
+export const BIG4 = ['搬家入宅', '签约交易', '开业开张', '买房置产'];
+const plusOne = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 /** 每天那句都按当天写（「今天是入职的日子」「明天签约」），前一晚说、翻到别的日子看的，换成那天的叫法。 */
 export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/今天|明天/g, (x) => (x === '今天' ? day : day === '明天' ? '后天' : '第二天')));
 /**
@@ -39,13 +42,16 @@ export const onDay = (s: string, day: string) => (day === '今天' ? s : s.repla
  * home：家里的情况（homeSay.ts）——忌日、定好的日子先说，怀孕、没满月、要开店、刚办完的换一件。
  */
 export function mineDays(days: DigestDay[], tier: (d: string, l: string) => string | undefined, home?: Home): DigestDay[] {
-  return days.map((x0) => {
+  return days.map((x00) => {
+    // 点了名叫人另挑的，按我家得真是凶（A1）
+    const ji = x00.ji.filter((l) => (l === '大事' ? !BIG4.some((b) => /吉/.test(tier(x00.d, b) ?? '')) : /凶/.test(tier(x00.d, l) ?? '凶')));
+    const x0 = ji.length === x00.ji.length ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji });
     const x = x0.e && notMyZao(home, x0.l) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);
     const say = homeSay(home, x.d, '今天');
-    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: true };
+    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: home!.days.some((v) => v.sang && (v.date === x.d || v.date === plusOne(x.d))) ? 'sang' : true };
     // 开店的隔天说一件店里的事，和今日页首句同一件（todayLead.ts，L06-C）
     if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: p.t, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };
     if (yi.length === x.yi.length && p === x.p) return x;

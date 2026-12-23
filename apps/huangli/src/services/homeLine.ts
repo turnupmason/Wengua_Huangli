@@ -7,6 +7,7 @@ import { ASK_DAYS, asks, askSay, chainOf, doneWord, HEAL, memoOf, VAX, type Answ
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
 import { LITTLE } from '../domain/homeSay';
+import { hushLeft, isSecret } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT } from './family';
 import { jiaDue, kidMarks, loadStore } from './jia';
@@ -218,6 +219,9 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   const same = xs.filter((x) => !x.ask && x.date === a.date && x.sang === a.sang);
   let n = same.length;
   while (n > 1 && same.slice(0, n).map((x) => x.name).join('、').length > 12) n--;
+  // 求子、看病、辞职这类，最上面这行也不写是什么，点开才看得到（N23-2）
+  if (isSecret(a.name, a.event)) return { say: hushLeft(daysTo(a.date, today)), date: a.date, first: a, more: xs.length - 1 };
+  if (n > 1 && same.some((x) => isSecret(x.name, x.event))) n = 1;
   const said = same.slice(0, n);
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1 };
   return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) : undefined };

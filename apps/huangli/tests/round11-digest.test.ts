@@ -21,8 +21,8 @@ describe('每天一句（D-0038 第四节）', () => {
     expect([y.t, y.p.book, y.p.q]).toEqual(['适合穿新衣服', '宿曜经', '著新衣']); // D-0042：洗澡不当一件事说，轮到下一件
   });
   it('今日页写「大事都不宜」的日子，忌也写大事，不只举一件小的；宜里不会同时有搬家、结婚', () => {
-    const leaf = xs.filter((x) => x.ji[0] === '搬家、结婚等大事');
-    expect(xs[0].ji).toEqual(['搬家、结婚等大事']); // 2026-12-22 破日
+    const leaf = xs.filter((x) => x.ji[0] === '大事');
+    expect(xs[0].ji).toEqual(['大事']); // 2026-12-22 破日
     for (const x of leaf) expect(x.yi.join(), x.d).not.toMatch(/搬家|结婚|嫁娶|开业/);
   });
   it('节日先说节俗', () => { expect(xs[0].n).toBe('冬至'); expect(xs[0].s).toMatch(/^冬至：/); });
@@ -31,10 +31,9 @@ describe('每天一句（D-0038 第四节）', () => {
     const [x] = digestOf('2027-01-12', 1);
     expect(x.h).toBeUndefined();
   });
-  it('正月初四到初八：分享文字不把开业算进「大事另挑」，和今日页同一句', () => {
+  it('正月初四到初八：分享文字只说「大事」，不点开业的名，和今日页同一句（第十五轮 A1：大事都不点名）', () => {
     let n = 0;
-    for (const d of ['2027-02-13', '2028-01-29', '2030-02-09', '2032-02-14']) { const t = todayShare(leafAnswer(d)).summary; expect(t, d).not.toMatch(/开业这类/); if (/搬家、结婚这类大事/.test(t)) n++; }
+    for (const d of ['2027-02-13', '2028-01-29', '2030-02-09', '2032-02-14']) { const t = todayShare(leafAnswer(d)).summary; expect(t, d).not.toMatch(/开业/); if (/大事最好另挑日子/.test(t)) n++; }
     expect(n).toBe(4);
-    expect(todayShare({ ...leafAnswer('2027-02-13'), lunarLabel: '正月初九' }).summary).toMatch(/结婚、开业这类/); // 别的日子照旧
   });
 });
