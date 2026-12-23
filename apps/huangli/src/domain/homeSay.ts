@@ -16,6 +16,8 @@ export interface Home {
   open?: string;
   /** 这件事（显示名）刚办完，先不推荐。 */
   done?: (label: string, d: string) => boolean;
+  /** 这天按主事那位的宿曜不剃头、不剪指甲（N11-2）。 */
+  noCut?: (d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
 }
@@ -24,8 +26,8 @@ const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISO
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 记日子的（忌日、头七、百日、三周年），不是「办」的事。 */
 const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
-/** 定的是一件小事：当天提一声就够。 */
-const LITTLE = new Set<EventId>(['titou', 'muyu', 'yanke', 'caiyi', 'xiezhen']);
+/** 定的是一件小事：当天提一声就够，提醒也不提前 7 天说。 */
+export const LITTLE = new Set<EventId>(['titou', 'muyu', 'yanke', 'caiyi', 'xiezhen']);
 
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：页面上「今天」「明天」「这天」，提醒、小组件不带。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
@@ -63,7 +65,7 @@ const pick = (xs: [string, string][], d: string): DayTip => { const [t, s] = xs[
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
   if (h?.open && d < h.open) return pick(DIAN, d);
-  if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s))) {
+  if ((p.k && (h?.done?.(p.k, d) || (p.k === '理发' && h?.noCut?.(d)))) || (h?.preg?.(d) && HEAVY.test(p.t + p.s))) {
     const q = plainTip(d, b);
     return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? { d, t: '适合早点休息', s: '忙完手头的，早点躺下歇着' } : q;
   }

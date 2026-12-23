@@ -718,7 +718,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
-        {date === today && <p className="today-next"><a href="#/wode">家里的日子、到日子提醒 ›</a></p>}
+        {date === today && <p className="today-next"><a href="#/wode">家里的日子、到日子提醒 ›</a>{!born && <a href="#/tixing?to=day">每天说一句 ›</a> /* 没填生日的第 1 天也找得到（N09-4） */}</p>}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}

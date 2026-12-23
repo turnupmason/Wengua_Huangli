@@ -6,6 +6,7 @@ import { leafAnswer, type Tz } from './almanac';
 import { todayZiliao } from './today-extra';
 import { todayShare } from '../src/domain/todayShare';
 import { spanOf } from '../src/domain/dayTip';
+import { farAvoid, isDayHour, zhiRange } from '../src/domain/hourSay';
 import { festLead } from '../src/domain/plain';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
 import { bodyOf, commonJi, commonYi, isJiDay, titleOf, type DigestDay } from '../src/domain/digest';
@@ -27,9 +28,10 @@ export function digestOf(from: string, n: number, tz?: Tz, leafFor: LeafFor = le
     // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
     const off = t.jiNote ? ['搬家、结婚等大事'] : commonJi(t.ji).slice(0, 2);
     const h = spanOf(t.hours);
+    const v = spanOf(farAvoid(hours).filter((z) => z === '卯' || isDayHour(z)).map((z) => `时（${zhiRange(z)}）`).join(''));
     const x: Omit<DigestDay, 't' | 's'> = {
       d, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : {}),
-      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,
+      yi, ji: off, ...(h ? { h } : {}), c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu, ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), ...(v ? { v } : {}), p: t.tip,
     };
     return { ...x, t: titleOf(t, leaf.festival), s: bodyOf(x) };
   });

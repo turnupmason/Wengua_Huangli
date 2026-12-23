@@ -78,3 +78,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: 
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { flex: 1 0 100%; order: 1; white-space: normal; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
+/* 每晚说一声要不要（只问一次）；点了就开 */
+.app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
+.app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
+.app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
+.app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
+.app .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }

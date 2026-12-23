@@ -51,7 +51,7 @@ export function ShunCard() {
       {err && <p role="alert">{tidy(err)}</p>}
       {x && <ShunNote key={day} day={day} />}
       {(x || n > 0) && <a href="#/shun">{tidyUser(n >= ENOUGH ? `记了 ${n} 天，看你的规律` : `记了 ${n} 天，满 ${ENOUGH} 天看黄历说的准不准`)}<span aria-hidden="true"> ›</span></a>}
-      {x && n === 3 && hasNativeBridge() && <a href="#/tixing">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
     </section>
   );
 }

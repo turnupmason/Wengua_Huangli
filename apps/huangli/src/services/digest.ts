@@ -4,7 +4,7 @@ import { mineDays, type DigestDay } from '../domain/digest';
 import type { Home } from '../domain/homeSay';
 import { apiBase, fetchOften, tzName } from './api';
 import { readFamily } from './family';
-import { eventState, soonSaid } from './homeLine';
+import { eventState, noCutDays, soonSaid } from './homeLine';
 import { expecting, loadStore, manyueDay, zhuFor } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
@@ -38,13 +38,16 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
+  const cutOff = noCutDays();
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
   return {
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today).map(({ name, date, sang, event }) => ({ name, date, sang, event }))],
     preg: (d) => expecting(j, d),
     yue: (d) => babies.some((b) => d >= b && d < manyueDay(b)),
     open: own.find((x) => x.event === 'kaiye' && x.date > today)?.date,
-    done: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
+    // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
+    done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
+    noCut: (d) => cutOff.includes(d),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }

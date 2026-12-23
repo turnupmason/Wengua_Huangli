@@ -59,3 +59,5 @@
 .next-quick > .keep-note { padding: 0; background: none; }
 .app .next-quick .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .app .next-thing.is-sang :is(a, .next-link), .app .home-rows .is-sang a { color: var(--mo); }
+.next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 12px; border-radius: 10px; background: var(--rule); }
+.next-ask > p { flex: 1 1 12em; }

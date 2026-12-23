@@ -6,7 +6,7 @@ import { Solar } from 'lunar-javascript';
 import '../domain/lunarCache';
 import { nowClock } from '../domain/almanacShared';
 import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../domain/familyDays';
-import { seasons } from '../domain/season';
+import { seasonHour, seasons } from '../domain/season';
 import { zhiOf } from './family';
 import { chongSay, dayHours, familyAll, homeAll, hourSay, isZhousui } from './homePlan';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
@@ -26,7 +26,7 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x)) : undefined;
     return { date: o.date, title: o.title, kind: 'home', ...(x.kind === 'ji' ? { sang: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), says: [o.note, early?.say].filter((s): s is string => !!s), ...(x.kind === 'ji' && hours[o.date] ? { hour: `上香、上坟挑 ${hours[o.date]}` } : {}) };
   }).filter((r) => !isZhousui(kids, r))));
-  const fest = seasons(today).map((s): YearRow => ({ date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(s.hour && hours[s.date] ? { hour: `${s.hour}挑 ${hours[s.date]}` } : {}) }));
+  const fest = seasons(today).map((s): YearRow => { const at = seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
   const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   const by = new Map<string, YearRow[]>();
   for (const r of [...pick, ...home, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
