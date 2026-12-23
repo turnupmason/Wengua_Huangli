@@ -45,19 +45,20 @@ export const CLEARED = '一周没来，Safari 会清掉这些';
 /** 「我的」里常驻的一行。 */
 export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后又添了 ${sinceSaved()!.n} 样，再存一份` : safariWeb() ? `${CLEARED}。怎么留住` : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
-/** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
-export const LostLine = ({ say = '以前存过，现在没了？' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
+/** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
+export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
 
 /** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari、App（N37-3）里什么都没存着才有。 */
-export const LostHome = () => (hasMine() ? null : iosSafari() ? <LostLine say="以前填过，现在没了？" /> : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
+export const LostHome = () => (hasMine() ? null : iosSafari() ? <LostLine /> : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
   useEffect(() => {
+    let hit = 0;
     if (told() || times() /* 存下的那一行旁边已经说过，不再弹一遍（N07-2） */ || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > 1 /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14） */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);

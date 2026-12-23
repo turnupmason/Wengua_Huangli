@@ -23,6 +23,7 @@ import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
+import { hasMine } from '../services/keep';
 import { hasNativeBridge } from '../services/platform';
 import { memoIcs } from '../services/nextAsk';
 import { examDays, useComing } from '../services/picked';
@@ -100,7 +101,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           ))}</ul>
         ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
         <Follows today={today} />
-        {!picks.length && !held.length && !fin && iosSafari() && <LostLine />}
+        {!picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>
 
       <FamilyDays />

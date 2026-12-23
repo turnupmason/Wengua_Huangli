@@ -39,22 +39,28 @@ async function firstCut(from: string, n: number): Promise<GoodDay | undefined> {
   return xs.find((x) => x.date <= plus(xs[0].date, 7) && off(x.date)) ?? xs[0];
 }
 /** 理发推到正月里的，都带这一句（r02-N、N03-22、N16-9）：「正月初九，家里讲究的等出正月，3月9日（周二）」；不在正月给空。理发页、下回那句、「该理发了」同一处。 */
-export async function zhengSay(date: string): Promise<string> {
+export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const { m, d } = lunarMd(date);
   if (m !== 1) return '';
-  let out = date;
-  while (lunarMd(out).m === 1) out = plus(out, 1);
-  const x = await firstCut(out, 24).catch(() => undefined);
+  const x = x0 ?? await afterZheng(date);
   return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
-/** say：「1月23日（周六）11–13 点」；zheng：落在正月的那一句。 */
-export interface Cut extends GoodDay { say: string; zheng: string }
+/** 落在正月的，出了正月头一个合适的；不在正月、取不到给 undefined。 */
+async function afterZheng(date: string): Promise<GoodDay | undefined> {
+  if (lunarMd(date).m !== 1) return undefined;
+  let out = date;
+  while (lunarMd(out).m === 1) out = plus(out, 1);
+  return firstCut(out, 24).catch(() => undefined);
+}
+/** say：「1月23日（周六）11–13 点」；zheng：落在正月的那一句；later：等出正月的那天，也能放一条（r02-T）。 */
+export interface Cut extends GoodDay { say: string; zheng: string; later?: { date: string; say: string } }
 /** 剪完满三周起该剪的那天：「该理发了」提醒、定日卡和办完那张卡上问的那句都用它（r02-J、N16-1）。四十多天里都没有给 undefined；取不到就抛。 */
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);
   if (!x) return undefined;
-  const [h, zheng] = await Promise.all([clockAt('titou', x.date), zhengSay(x.date)]);
-  return { ...x, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}`, zheng };
+  const out = await afterZheng(x.date), sayOf = async (d: string) => { const h = await clockAt('titou', d); return `${mdOf(d)}（${weekOf(d)}）${h && ` ${h}`}`; };
+  const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
+  return { ...x, say, zheng, ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天不行，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {

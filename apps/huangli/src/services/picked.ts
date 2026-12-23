@@ -177,7 +177,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     if (!event || date < today) return;
     const was = infos()[`${event}|${date}`];
     // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
-    const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {};
+    const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {}, alone = jia.single && !jia.kids?.length;
     const { couple, zhu } = pickDefaults(event, jia, today);
     if (event === 'jiaqu' && !couple) return; // 没选新人生肖的没有等级
     const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
@@ -191,9 +191,9 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? '避开和家里人不合的时辰以后，白天没有能用的了' : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();

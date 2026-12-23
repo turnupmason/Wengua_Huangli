@@ -141,14 +141,14 @@ describe('iPhone 的 Safari 只说一次', () => {
       act(() => { vi.advanceTimersByTime(4000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
       set('huangli.picked.v1', { banjia: '2027-01-03' });
-      act(() => { vi.advanceTimersByTime(4000); });
+      act(() => { vi.advanceTimersByTime(7000); }); // 看两眼才说，旁边那句可能还没出来（N16-14）
       expect(document.querySelector('.keep-tip')!.textContent).toMatch(/一周没来，Safari 会清掉/);
       v.unmount(); render(<KeepTip />);
       act(() => { vi.advanceTimersByTime(9000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
       for (const x of ['Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36', IPHONE + ' MicroMessenger/8.0', IPHONE.replace('Version/26.0', 'CriOS/140')]) {
         cleanup(); vi.restoreAllMocks(); ua(x); localStorage.removeItem('huangli.keep.told'); render(<KeepTip />);
-        act(() => { vi.advanceTimersByTime(4000); });
+        act(() => { vi.advanceTimersByTime(7000); });
         expect([x, document.querySelector('.keep-tip')]).toEqual([x, null]);
       }
     } finally { vi.useRealTimers(); }
@@ -176,7 +176,7 @@ it('iPhone 的 Safari：「怎么加」那一页的网址带着资料，改了�
   expect(main()).toMatch(/就在这一页，点.*分享按钮/);
 });
 it('「我的」空着：iPhone 的 Safari 里问一句是不是以前存过；别处不问（L01-K）', () => {
-  localStorage.clear(); location.hash = '#/wode'; const say = /以前存过，现在没了/;
+  localStorage.clear(); location.hash = '#/wode'; const say = /以前存过的，在这里拿回来/;
   const v = render(<MineView user={null} state="free" />); expect(v.container.textContent).not.toMatch(say); v.unmount();
   ua(IPHONE); expect(render(<MineView user={null} state="free" />).container.textContent).toMatch(say);
 });

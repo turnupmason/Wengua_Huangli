@@ -118,7 +118,7 @@ export function keepFromUrl(url = '', name = ''): string {
   if (at.includes(d) || (next && at.length)) return '';
   if (at.length) return `「今日」页倒数的还是${at.map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}，要换就点「换成这天」。`;
   // 日历里叫「领证」，今日页也叫「领证」（第十一轮 r14-6）
-  return fixDay(e, d, next ? '该理发了' : name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
+  return fixDay(e, d, next ? undefined /* 定的是「理发」，不叫「该理发了」（r02-S、N16-13） */ : name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
 export function AddToCalendar({ label, warn, set, ...d }: IcsDay & { label?: string; warn?: string; /** 日子已经定死的，备注里不写还有哪天也行 */ set?: boolean }) {

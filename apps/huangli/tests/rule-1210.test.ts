@@ -67,7 +67,7 @@ describe('第 3 条 命重类夫妻都看', () => {
     const r = xiangzhuOf('2027-04-17', 'banjia', dayFacts('2027-04-17'), zhu);
     expect(r.veto.join()).not.toContain('女主人');
     expect(r.notes).toContain('只提醒：日支寅冲女主人本命申（庚申命与日柱丙寅天克地冲）');
-    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲（天干相克、地支相冲），当天留意即可') /* 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」） */;
+    expect(plainXz(r.notes.find((x) => x.startsWith('只提醒：日支'))!)).toBe('这天和妻子的出生年正面相冲，当天留意即可') /* 第八轮 R5：不说「X不主事」（原断言「：妻子不主事，留意即可」） */;
   });
   it('只冲妻子生肖（戊寅日，戊不克庚）：只提醒，写明冲妻子', () => {
     const d = dayOf('戊寅');

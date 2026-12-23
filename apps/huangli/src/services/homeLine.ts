@@ -127,21 +127,24 @@ export function nextDays(name: string, event: EventId | undefined, today: string
   const xs: NextDay[] = VAX.test(name) ? [{ what: '打疫苗', ask: '下一针哪天' }]
     : event === 'kaoshi' ? [{ what: `${name}出${r}`, ask: `${r}哪天出` }]
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
+    : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
     : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, { what: give, ask: give === '交接' ? '哪天交房、交车' : `哪天${give}` }, ...(c === 'house' || /买|定金/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])]
     : [];
   const kept = readKept().next ?? [];
   return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today)));
 }
+/** 「考试出成绩」「面试出结果」那一条。 */
+export const RESULT = /出?(成绩|结果)$/;
 const NEXT_ASK = 'huangli.nextask.v1';
 /** 顺手问的那一句问到哪了：'x' 是点了「不用」，别的是头一回出来的那天。 */
 export const readAsk = (): Record<string, string> => read<string>(NEXT_ASK);
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
 /** 考完、入职这类不问顺不顺利的，也要有下文（N07-C：考完那晚首页只剩「尾牙还有 2 天」）：当天晚上 6 点起问七天，记了、点了「不用」就收。连考两天的，考完最后一天才问。 */
-export const nextUp = (x: Coming): boolean => (x.event === 'kaoshi' || x.event === 'shangren') && !asks(x.name) && answerOf(x) !== 'moved' && readAsk()[dayKey(x)] !== 'x'
+export const nextUp = (x: Coming): boolean => (x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name) && answerOf(x) !== 'moved' && readAsk()[dayKey(x)] !== 'x'
   && nextDays(x.name, x.event, x.date).length > 0 && !comingDates('').some((y) => y.event === x.event && y.name === x.name && daysTo(y.date, x.date) === 1);
 /** 「考过了，成绩哪天出？」 */
-export const nextSay = (x: { name: string; date: string; event?: EventId }) => `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
+export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
 
 /** 问话那一行，首页倒数和选日子同一句。 */
 export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
@@ -158,7 +161,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true }
 /** 家里的日子、我家一改就重算。 */
@@ -185,6 +188,9 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     ...askList(today).map((x) => askItem(x, today)),
     ...(born ? [{ key: 'born', name: '宝宝出生了吗？', date: born.date, sang: false, hash: '#/today?jia=1', ask: 'born' as const, of: '宝宝出生' }] : []),
   ];
+  // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
+  const passed = openDates(today).some((x) => x.event === 'kaoshi') ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && x.date < today && daysTo(today, x.date) <= 3 && readAsk()[`${x.name}|${x.date}`] !== 'x');
+  asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了，过了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && daysTo(today, x.date) <= ASK_DAYS && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
   const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key));

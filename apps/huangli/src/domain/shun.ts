@@ -40,12 +40,14 @@ function sideOf(xs: Shun[], zhi: string): Side | undefined {
   return (cells.length >= Math.min(xs.length, FIRST) ? side(CELL.flatMap((n, i) => [cut(cells, `说${n}顺的`, true, (x) => x.f![i] === '2'), cut(cells, `说${n}缓一缓的`, false, (x) => x.f![i] === '0')])) : undefined)
     ?? side([cut(xs.filter((x) => x.j !== undefined), '黄历说吉利的', true, (x) => !!x.j && !(zhi && x.c === zhi))]);
 }
+/** 「说见面顺的」前面补上是谁说的（N31-6）。 */
+const full = (name: string) => (name.startsWith('黄历') ? name : `黄历${name}`);
 /** 点进去看什么：标题跟着里头那句走（L02-L）。 */
 export function shunTitle(all: Shuns, zhi = ''): string {
   const xs = Object.values(all), s = sideOf(xs, zhi);
   if (xs.length < FIRST) return `满 ${FIRST} 天先看一眼`;
   if (!s) return '看你的规律';
-  return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `看${s.name}日子，你顺不顺`;
+  return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `${full(s.name)}那几天，你过得怎样`;
 }
 /** 自己的规律，一句一条。zhi：本人属相的地支，不知道就不说冲。 */
 export function shunSays(all: Shuns, zhi = ''): string[] {
@@ -57,7 +59,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const s = sideOf(xs, zhi);
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
   if (!s) out.push(n >= HALF ? '这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。' : '这几天黄历没说哪天特别好。');
-  else out.push(`${s.name} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
+  else if (n >= HALF || count(s.on, 1)) /* 才记几天、一天没顺的，不念「顺了 0 天」（N31-6） */ out.push(`${full(s.name)} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
   if (n >= ENOUGH && s) {
     if (lack > 0) out.push(`天数还少，再记几天：${s.off.length < s.on.length ? '别的日子' : s.name.replace(/的$/, '的日子')}还差 ${lack} 天。`);
     else {

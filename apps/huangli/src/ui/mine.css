@@ -35,6 +35,7 @@
   .mine-page .mine-year :is(li, small, p) { color: #000; }
 }
 .mine-page .mine-acts { display: flex; gap: 4px; }
+.mine-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 .mine-month .mine-rest { color: var(--mo); }
 .mine-asks li { grid-template-columns: minmax(0, 1fr); }
 .app .mine-page .home-rows .is-sang > a { color: var(--mo); }

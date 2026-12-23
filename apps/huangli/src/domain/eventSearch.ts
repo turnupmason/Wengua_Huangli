@@ -184,7 +184,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   { words: ['营业执照', '办营业执照', '办执照', '注册公司', '办公司', '工商注册'], to: ['kaiye'], note: '「{q}」是跑手续，不用挑日子；开门营业那天按「开业开张」看' },
   { words: ['店铺转让', '转让店铺', '转店', '盘店', '顶店', '接店', '盘铺', '顶让', '转让'], to: ['qiyue', 'kaiye'], note: '古书里没有「{q}」：签转让合同按「签约交易」看；接手后重新开门按「开业开张」看' },
   // 第八轮 U12-9（x18-W3、z3-T5）
-  { words: ['催款', '催账', '追款', '收尾款', '回款'], to: ['shoucai'], note: '「{q}」按「收账纳财」看；平常催一催不用挑日子' },
+  { words: ['催款', '催账', '催债', '讨债', '追债', '追款', '收尾款', '回款'], to: ['shoucai'], note: '「{q}」按「收账纳财」看；平常催一催不用挑日子' },
   { words: ['发货', '出货', '下单', '买保险', '保险', '签保单'], to: ['qiyue'], note: '「{q}」一般不用挑日子；真想挑一天，按「签约交易」看' },
   // 第六轮 Q-03：小摊主
   { words: ['摆摊', '出摊', '摆地摊', '开档口'], to: ['kaiye'], note: '古书里没有「{q}」：第一次出摊、开档按「开业开张」看' },
@@ -288,7 +288,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   { words: ['放贷', '借给'], to: ['jiechu'] },
   // 第六轮 Q-10：「借钱」多半是向人借，古书只有借出
   { words: ['借钱', '借款', '还钱', '还款', '还债'], to: ['jiechu'], note: '古书只有「借出钱款」（把钱借给别人）；向别人借钱、还钱古书没有专条，不用挑日子' },
-  { words: ['收钱', '讨债', '收款', '要账'], to: ['shoucai'] },
+  { words: ['收钱', '收款', '要账'], to: ['shoucai'] },
   { words: ['打官司', '起诉', '诉讼'], to: ['susong'] },
   { words: ['种树', '种花', '种菜'], to: ['zaizhong', 'zaihua'] },
   { words: ['种地', '种田', '种麦子', '种麦', '种庄稼', '种玉米', '播种'], to: ['zaizhong', 'xiayang', 'zaihe'] },
@@ -328,7 +328,7 @@ const KAIYE_RE = /开业|开张|开店|开铺|^开.{1,6}(店|馆|房|室|院|厂
 const TOOL_WORDS: { words: string[]; href: string; label: string }[] = [
   { words: ['起名', '取名', '改名', '测名', '名字'], href: '#/tuisuan/qiming', label: '推算 › 起名' },
   { words: ['合婚', '八字'], href: '#/tuisuan/hehun', label: '推算 › 八字合婚' },
-  ...(CALENDAR_ONLY ? [] : [{ words: ['解梦', '做梦', '梦见'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' }]),
+  CALENDAR_ONLY ? { words: ['解梦', '做梦', '梦见', '梦到'], href: '#/dianji/book?b=B097', label: '典籍 › 《周公解梦》' } /* App 首版没有解梦工具，梦书在典籍里（N31-9） */ : { words: ['解梦', '做梦', '梦见', '梦到'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' },
   { words: ['做七', '作七', '头七', '二七', '三七', '四七', '五七', '六七', '烧七', '七七', '尾七', '满七', /* fix15 T11（w6）：二七到六七也到做七排期 */ '百日祭', '做百日', '做旬', '周年', '三周年', '周年祭', '对年', '忌日', /* 第八轮 U12-13 */ '三年', '做三年', '三年祭'], href: '#/tuisuan/zuoqi', label: '推算 › 做七排期' },
 ];
 /** fix16 E-01：问钟点的（几点出门、什么时辰）另给今日页的好时辰。 */
@@ -630,8 +630,9 @@ function search0(q0: string, now: Date): EventSearch {
   hits.sort((a, b) => Number(!a.label.includes(q)) - Number(!b.label.includes(q)));
   const tool0 = !social && TOOL_WORDS.find((t) => t.words.some((w) => w.includes(q) || q.includes(w)));
   // 第十轮 p21-7：搜「梦见蛇」去解梦，把字带过去，不用再写一遍；只写「解梦」的不带
-  const tool = tool0 && tool0.href.endsWith('/jiemeng') && !tool0.words.includes(q) ? { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` } : tool0;
-  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，可以到推算里看。` }) };
+  const dream = !!tool0 && tool0.words.includes('解梦'), said = dream && !(tool0 as { words: string[] }).words.includes(q);
+  const tool = !tool0 || !said ? tool0 : CALENDAR_ONLY ? { href: `#/dianji/search?q=${encodeURIComponent(raw)}&f=minsu`, label: '到典籍的梦书里查' } : { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` };
+  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? '梦书收在典籍里，点下面就能查' : '可以到推算里看'}。` }) };
   // fix16 E-01：问几点、什么时辰的，给今日页的好时辰
   // 第八轮 U12-17（k7-RT4）：问几点的，直接指好时辰，不说「古书里没有『出门』」
   if (hits.length && HOUR_RE.test(q)) return { hits: hits.map((h, i) => ({ ...h, note: i ? undefined : `问几点的，点下面「看今天的好时辰」；要挑日子，看「${h.label}」` })), link: { href: '#/today', label: '看今天的好时辰' } };

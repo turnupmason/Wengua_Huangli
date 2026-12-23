@@ -73,7 +73,7 @@ describe('E1：只有几天能办、都是凶的', () => {
     const day = (d: string) => (c: HTMLElement) => { const i = c.querySelector<HTMLInputElement>('.pick-which input[type=date]')!; fireEvent.change(i, { target: { value: d } }); fireEvent.blur(i); };
     const wait = () => new Promise((r) => setTimeout(r, 400));
     const t = await face('#/pick?e=qiyue', { act: async (c) => { for (const d of ['2026-12-27', '2026-12-28', '2026-12-29']) { day(d)(c); await wait(); } for (let i = 0; i < 40 && !/看过的这 3 天/.test(c.textContent ?? ''); i++) await wait(); } });
-    expect(t).toMatch(/看过的这 3 天里相对好的是 12月29日（周二），凶：/);
+    expect(t).toMatch(/看过的这 3 天都不算好，非办不可的，12月29日（周二）相对轻一点（凶）：/);
     expect(t).toMatch(/最近能办的是12月30日（周三），平/);
     expect(t).not.toMatch(/最近的好日子是12月30日/);
   }, 60000);
