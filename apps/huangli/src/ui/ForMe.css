@@ -39,12 +39,13 @@
 .app .fm-ask > button:disabled { opacity: .45; }
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
 /* 往前看 */
-.app .fm-ahead { padding: 6px 0; font: var(--fs-md)/1.55 var(--sn); color: var(--mo); text-align: left; }
+.app .fm-ahead { padding: 0; font: var(--fs-md)/1.55 var(--sn); color: var(--mo); text-align: left; }
 .app .fm-ahead > :is(p, button) { display: flex; gap: 10px; width: 100%; margin: 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .app .fm-ahead > p { cursor: auto; }
 .app .fm-ahead > :is(p, button) > b { flex: none; min-width: 4em; font-weight: 600; }
 .app .fm-ahead > :is(p, button) > span { flex: 1 1 auto; min-width: 0; }
-.app .fm-ahead > .fm-more { min-height: 44px; align-items: center; color: var(--ji); font-weight: 600; }
+.app .fm-ahead > button { min-height: 44px; align-items: center; }
+.app .fm-ahead > .fm-more { gap: 0; align-items: center; font-weight: 600; }
 .app .fm-30 { margin: 4px 0 8px; }
 .app .fm-30 > p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .app .fm-30 > p > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }

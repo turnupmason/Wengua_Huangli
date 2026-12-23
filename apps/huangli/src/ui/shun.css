@@ -40,4 +40,7 @@
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
 .app .shun-retry { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: inherit; text-decoration: underline; }
+.app .leaf-go2 { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.app .leaf-go2:empty { display: none; }
+.app .leaf .week-go, .app .leaf .ta-add { width: 100%; color: var(--mo); font-size: var(--fs-md); text-decoration: none; }
 .app .week-go { display: flex; align-items: center; min-height: 44px; color: var(--ji); font: 600 var(--fs-md) var(--sn); text-align: left; }
