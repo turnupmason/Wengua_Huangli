@@ -999,10 +999,10 @@ function useTomorrow(today: string, on: boolean, hol?: string): string {
 }
 /** 看病、手术、丧事办完，说一句就收，不接着催下一回（D-0042 第二节第 2 条，r10-5）。 */
 export function afterCare(today: string): string {
-  const n = healing(today); // 看病、手术半个月里都说；约了复查的也留着（10-J）
+  const n = healing(today); // 做手术的半个月里都说，约了复查的也留着（10-J）；平常看病只说七天
   const sang = EVENT_LIST.filter((e) => isSang(e.label)).map((e) => eventState(e.id, today)).some((s) => s.last && s.rest && daysTo(today, s.last) <= 7);
   if (sang) return '这几天辛苦了，好好歇一歇。';
-  if (n === undefined) return '';
+  if (n === undefined || (!/术$/.test(n) && daysTo(today, eventState('qiuyi', today).last ?? '') > 7)) return '';
   return /术$/.test(n) ? `${n}做完了，${/眼|近视|视力|白内障/.test(n) ? '眼睛别进水' : '伤口别沾水'}，几天能洗头问医院。` : '看过医生了，好好养着。';
 }
 /** 办完这几天，首屏说一句；看病的接一个「约了复查，记一下」（r10-C；写成一句话，不和别的问话挤）。 */

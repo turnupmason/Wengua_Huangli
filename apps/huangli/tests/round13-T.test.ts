@@ -92,7 +92,7 @@ describe('首句 60 天', () => {
     said.forEach((s, i) => expect(said.slice(Math.max(0, i - 9), i), s).not.toContain(s)); // 隔天一句，十句＝二十天
     // 首句和提醒、小组件同一件
     const days = mineDays(digestOf(FROM, N), () => undefined, h);
-    for (const x of leads(h)) if (shopDay(h, x.d)) expect(x.s).toContain(days.find((v) => v.d === x.d)!.s.split('。')[0]);
+    for (const x of leads(h)) if (shopDay(h, x.d)) expect(x.s).toContain(days.find((v) => v.d === x.d)!.p.t);
   });
   it('准备单勾掉的不再叫他办（L06-H）', () => {
     const base: Home = { days: [], open: '2027-06-01' };

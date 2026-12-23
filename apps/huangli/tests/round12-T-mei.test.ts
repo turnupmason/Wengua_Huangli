@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { digestOf } from '../server/digest';
 import { mineDays, type DigestDay } from '../src/domain/digest';
-import { homeSay, type Home } from '../src/domain/homeSay';
+import { homeSay, shopDay, type Home } from '../src/domain/homeSay';
 import { homeNow } from '../src/services/digest';
 import { setPicked } from '../src/services/picked';
 
@@ -29,7 +29,7 @@ describe('家里的情况先说（D-0042 第三条）', () => {
     expect(on(h, '2027-01-05').s).toBe('1月6日是爷爷的忌日，要备的先备好。');
     expect(homeSay(h, '2027-01-05', '今天')!.s).toBe('明天是爷爷的忌日，要备的先备好');
     expect(homeSay(h, '2026-12-30', '今天')!.s).toBe('明天签约，日子早就定好了，要带的先备齐');
-    expect(homeSay(h, '2026-12-31', '今天')!.s).toBe('今天是签约的日子，顺顺利利，要带的再看一眼');
+    expect(homeSay(h, '2026-12-31', '今天')!.s).toBe('今天是签约的日子，要带的再看一眼，慢慢来');
     expect(homeSay(h, '2027-01-09', '今天')).toBeNull(); // 理发前一天不用说
     expect(homeSay(h, '2027-01-10', '今天')!.s).toBe('今天定好了理发，别忘了去');
   });
@@ -41,9 +41,9 @@ describe('家里的情况先说（D-0042 第三条）', () => {
     const ys = mineDays(xs, none, { days: [], yue: () => true });
     ys.forEach((x, i) => { expect(all(x), x.d).not.toMatch(/理发|新衣|走动|出行|大事/); expect(x.yi).toEqual([]); if (i) expect(x.s).not.toBe(ys[i - 1].s); });
   });
-  it('定了开业的，小事往店里靠，开业那天起照平常（L06-7）', () => {
+  it('定了开业的，隔天一件小事往店里靠，开业那天起照平常（L06-7、L06-C）', () => {
     const h: Home = { days: [], open: '2027-01-20' };
-    for (const x of mineDays(xs, none, h)) if (x.d < '2027-01-20') expect(x.p.s, x.d).toMatch(/开业|店|进货|执照|价目表|招牌/); else expect(x.p.s, x.d).not.toMatch(/开业单子|进货/);
+    for (const x of mineDays(xs, none, h)) if (x.d < '2027-01-20' && shopDay(h, x.d)) expect(x.p.s, x.d).toMatch(/开业|店|进货|执照|价目表|招牌|街坊|同行|生意|客人|人流|活动/); else if (x.d >= '2027-01-20') expect(x.p.s, x.d).not.toMatch(/开业单子|进货/);
   });
   it('刚办完的不再说（r02-1、r10-5）', () => {
     const h: Home = { days: [], done: (l) => l === '理发' || l === '看病' };

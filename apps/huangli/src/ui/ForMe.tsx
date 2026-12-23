@@ -156,7 +156,7 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1))}</span></button>}
       {week && <p><b>往后几天</b><span>{tidy(week)}</span></p>}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : `往后 ${member ? 30 : 7} 天哪天顺 ›`}</button>
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );
@@ -198,7 +198,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
         </table>
       )}
       {/* 点之前就写明要会员（r10-7、r14-4、L04-8） */}
-      {!member && days && <button type="button" className="fm-more" onClick={() => openAccount('join')}>第 8–30 天、家里每个人（会员） ›</button>}
+      {!member && days && <button type="button" className="fm-more" onClick={() => openAccount('join')}>{withGo('第 8–30 天、家里每个人（会员）')}</button>}
       <FoldEnd onClose={onClose} />
     </div>
   );

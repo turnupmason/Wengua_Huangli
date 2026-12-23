@@ -60,8 +60,9 @@ export function leadOn(f: ForMe): Lead | undefined {
   if (f.chong) return undefined;
   const cells = cellsOf(f), key = `${cells.map((c) => c.word[0]).join('')}|`, today = nowClock().day;
   const all = readTalks(), was = all.find((t) => t.d === f.date && t.key.startsWith(key));
-  if (was) return pickLead(f.date, cells.filter((c) => c.k === was.k), []);
-  const h = homeNow(today), lead = pickLead(f.date, cells, all.filter((t) => t.d < f.date), { preg: h.preg?.(f.date), yue: h.yue?.(f.date), far: farDriver(today) });
+  const h = homeNow(today);
+  if (was) return pickLead(f.date, cells.filter((c) => c.k === was.k), [], { yue: h.yue?.(f.date) });
+  const lead = pickLead(f.date, cells, all.filter((t) => t.d < f.date), { preg: h.preg?.(f.date), yue: h.yue?.(f.date), far: farDriver(today) });
   if (f.date === today) saveTalks([...all.filter((t) => t.d !== today), { d: today, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}), s: lead ? [lead.say] : [], say: '', brief: '', t: '', key }], today);
   return lead;
 }

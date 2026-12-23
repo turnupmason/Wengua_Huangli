@@ -72,7 +72,7 @@ export function KidLine({ date, day }: { date: string; day: string }) {
 export function PregCheck({ onJia }: { onJia: () => void }) {
   const [jia, save] = useJia();
   const [just, setJust] = useState(false);
-  if (jia.pregnant) return just ? <span role="status">{tidy('记下了，每天先说胎神在哪。')}<DueAsk onJia={onJia} /></span> : null;
+  if (jia.pregnant) return <>{just && <span role="status">{tidy('记下了，每天先说胎神在哪。')}</span>}<DueAsk onJia={onJia} /></>;
   return <button type="button" className="dj-inline" onClick={() => { save({ ...jia, pregnant: true }); setJust(true); }}>家里有孕妇，每天看</button>;
 }
 /** 没填预产期的一直留着「填预产期」，点「先不填」才收（L05-K）。 */
