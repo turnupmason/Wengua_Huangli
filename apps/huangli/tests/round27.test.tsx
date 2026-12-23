@@ -111,3 +111,25 @@ describe('最后六条', () => {
     expect(mlFit({ t: '齿牙露', k: ['牙'] }, '牙齿掉了')).toBe(false);
   });
 });
+
+describe('第九批之前补的两条', () => {
+  it('「房子朝向配日子」和选日子给同一条理由、同样往后找（r17-N2）', async () => {
+    at('2026-12-23T21:12');
+    const t = (await see('#/tuisuan/zuoxiang', { member: true, ls: { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我', birth: '1991-06-15', shan: '子', single: true }] }) }, tag: 'zx', act: async (c: HTMLElement) => {
+      const sel = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'anchuang'))!;
+      fireEvent.change(sel, { target: { value: 'anchuang' } });
+      fireEvent.change([...c.querySelectorAll<HTMLInputElement>('.dj-tool input[type=date]')].at(-1)!, { target: { value: '2026-12-26' } });
+      fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '测算')!);
+      for (let i = 0; i < 200 && !/月可选的日子/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 20));
+    } } as never)).txt;
+    expect(t).toMatch(/三杀[^。]*。?几部书合看本来是「次吉」/);
+    expect(t).toMatch(/最近(的好日子|能办的一天)是/);
+  }, 90000);
+  it('勾了拜财神的，桌面小组件天天写着财神在哪边（p04d-1）', async () => {
+    const { widgetJson } = await import('../src/services/remind');
+    const d = [{ d: '2026-12-24', w: '周四', l: '冬月十六', t: '', yi: [], ji: [], p: { s: '照片备份' } }] as never;
+    expect(JSON.parse(widgetJson(d, '2026-12-24')).days[0].n).toBe('');
+    localStorage.setItem('huangli.remind.v1', JSON.stringify({ gods: ['财神'] }));
+    expect(JSON.parse(widgetJson(d, '2026-12-24')).days[0].n).toBe('财神正南');
+  });
+});

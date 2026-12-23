@@ -11,6 +11,7 @@ import type { Talk } from '../domain/talk';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
 import { bigDay, meetOf, outOn } from './meet';
+import { caiFang } from '../domain/ganzhi';
 import { dayGood } from '../domain/goodHours';
 import { busyOn, homeNow, myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
@@ -171,12 +172,12 @@ const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('
  * talks：这天说什么，和提醒、首句同一份（domain/talk.ts）。
  */
 export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string; /** 从哪天起才倒数 */ from?: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
-  const f = follow;
+  const f = follow; const cai = readRemind().gods?.includes('财神');
   const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
   const picks = ([...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, ...(h.from ? { f: h.from } : {}), /* 家里的日子还有半个月以上的，排在自己定的那件后面（p13-L3） */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 5).map(({ late: _, ...x }) => x);
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...(x.ji.length ? x.ji : x.md ? ['多数大事'] : x.no?.length ? x.no : ['无特别所忌']) /* 有一两件还能办的，也别空着（r27-C7） */].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),
+    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f([x.n, cai && `财神${caiFang(x.d)}`].filter(Boolean).join('，')) /* 勾了拜财神的，桌面上天天写着在哪边（p04d-1） */, t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...(x.ji.length ? x.ji : x.md ? ['多数大事'] : x.no?.length ? x.no : ['无特别所忌']) /* 有一两件还能办的，也别空着（r27-C7） */].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),
     picks: picks.map((p) => ({ ...p, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });

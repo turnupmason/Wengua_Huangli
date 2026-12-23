@@ -21,6 +21,7 @@ import { MlGande, MlItem, MlRang, MlTop, MlZheng, MlZhun, MlZhunAsk } from './to
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { leadReason } from '../../domain/decisive';
 import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
@@ -1005,6 +1006,8 @@ export function mergeNoWork(l: { mark: string; text: string }[]): { mark: string
   return out;
 }
 
+/** 还能挑的日子：往后的，或今天下午五点以前；晚上不叫人换成今天（r17-N2）。 */
+const later = (d: string) => ((c) => d > c.day || (d === c.day && c.h < 17))(nowClock());
 function ZuoxiangTool() {
   const [now] = useState(nowParts);
   const [jia] = useJia();
@@ -1059,7 +1062,7 @@ function ZuoxiangTool() {
       const [basis, month] = trial ? await fetchZuoxiangTrial(form.date, form.event as EventId, zhu).then((r) => [r.basis, r.month] as const) : await Promise.all([fetchBasis(form.date, form.event as EventId, undefined, zhu), fetchEvent(form.date.slice(0, 7), form.event as EventId, undefined, zhu)]);
       // 第十轮复测 v10-N4：这个月没有能挑的，直接给往后最近那天，和选日子页同一个取法（会员从全年里找；免费版用接口带回的那天）
       const from = nowParts().date;
-      const ok1 = (d: (typeof month.days)[number]) => isGood(d) && d.date >= from && !noHourDay(d);
+      const ok1 = (d: (typeof month.days)[number]) => isGood(d) && later(d.date) && !noHourDay(d);
       let near = month.nextGood ? { date: month.nextGood, flat: !!month.nextFlat } : null;
       if (!near && !trial && form.date.slice(0, 7) >= from.slice(0, 7) && !month.days.some(ok1)) {
         const after = (await fetchYear(form.date.slice(0, 7), form.event as EventId, undefined, zhu)).days.filter(ok1);
@@ -1081,7 +1084,7 @@ function ZuoxiangTool() {
   const today = nowParts().date;
   // 第六轮 I-37：免费试用给前三名（D-0023 第 31 点「维持给前三名」），会员给前五名
   // fix16 E-17a：和选日子同一口径，时段里没有能用时辰的日子不列（noHourDay），下面另说一句
-  const ahead = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && (d.date > today || (d.date === today && nowClock().h < 17)) /* 晚上不叫人换成今天（r17-N2） */) : [];
+  const ahead = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && later(d.date)) : [];
   const best = ahead.filter((d) => !noHourDay(d)).sort(compareZonghe).slice(0, trial ? 3 : 5);
   const onlyFlat = best.length > 0 && best.every((d) => tierOf(d) === '平');
   const noHourOut = ahead.filter((d) => noHourDay(d));
@@ -1206,7 +1209,8 @@ function ZuoxiangTool() {
         // 2026-12-21 新用户试用：「另外相冲。」没头没尾——说全谁和谁相冲
         const vetoSay = xz?.veto.length && /^相/.test(vetoShort) ? noJuan(plainXz(xz.veto[0], solo, false, ow)).split(/[，；。]/)[0] : vetoShort;
         const oldSay = tr0?.steps.some((x) => /^另有 \d+ 条旧书讲究/.test(x)) ? '，又有几条旧讲究说这天不太好' : '';
-        const why = xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv && isXiong ? `因为和${with0}不合${oldSay}` : xz?.minor.length && base && base !== lv ? `和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${oldSay}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就不好${xz?.minor.length ? `，和${with0}也不合` : ''}` : '';
+        // 定成凶的那一条可能不在「和我家合不合」里（讲义的本命三杀）：照选日子同一句（r17-N2）
+        const why = (isXiong && leadReason(j, { single: solo, owners: ow }).replace(/。$/, '')) || (xz?.veto.length ? (lv === '大凶' ? `几部古书合看，这一天本身就是大凶；另外${vetoSay.replace(/^有一条/, '还有一条')}` : `${vetoSay}，所以只算凶`) : xz?.minor.length && base && base !== lv && isXiong ? `因为和${with0}不合${oldSay}` : xz?.minor.length && base && base !== lv ? `和${with0}有${xz.minor.length > 1 ? '几' : '一'}点不合${oldSay}，所以${TIERS.indexOf(lv as ZongTier) > TIERS.indexOf(base as ZongTier) ? '差一些' : '更好'}` /* 第八轮二 pro#2（P3-2，k13）：不写「所以算「平」」（say.ts 把它当升等改成「所以更好」，说反了）；第八轮 T1.5：不说「本来是平……降成凶」；P3（k13）：旧书讲究那一步分开说，不全算到「和你家」 */ : xiongH(base || lv) ? `几部古书合看，这一天本身就不好${xz?.minor.length ? `，和${with0}也不合` : ''}` : '');
         const people = zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia));
         const whoSay = !hasBirth ? (ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身。' : '没填生日，只按大门朝向看。') : `按${people.replace(/，/g, '、')}${ran.birth && ran.birth !== (leadBirth(jia) ?? '') ? '（生日是这里填的）' : `（生日取自「我家」${jia.name && jia.name !== '我家' /* 第十轮 y3-N5：默认名不说「我家的我家」 */ ? `的「${jia.name}」` : ''}）`}算。`;
         const evNote = ran.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ran.event === 'zhuangxiu' ? '要破土、打地基的选「破土动工」。' : '';
