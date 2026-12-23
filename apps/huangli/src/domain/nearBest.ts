@@ -4,7 +4,7 @@
  * 理发也只看这一个等级（填了生日的按出生年算过）；《宿曜经》按生日另有一套忌日，和它对不上，不拿来推日子（D-0042 第十节，N03-16）。
  */
 export interface NearDay { d: string; tier?: string; /** 白天没有能用的时辰 */ none?: boolean }
-export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string; /** 不是等级更好，是要上班日办的看这天 */ work?: true } }
+export interface Near { d: string; t: string; /** 更好的那天；没有就不给 */ best?: { d: string; t: string; /** 不是等级更好，是要上班日办的看这天 */ work?: true; /** 不是等级更好，是过完年的头一个 */ after?: true } }
 const SCORE: Record<string, number> = { 上吉: 2, 次吉: 1 };
 const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
 
@@ -52,4 +52,4 @@ export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 8
 /** 同一个月写「23日」，别的月写「1月23日」。 */
 export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
 /** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
-export const nearSay = (x: Near, day0: (d: string) => string) => { const day = (d: string) => `${day0(d)}${isEve(d) ? '除夕' : ''}`; return x.best ? `最近 ${day(x.d)}，${x.best.work ? '上班日' : '更好的'} ${day(x.best.d)}` : day(x.d); };
+export const nearSay = (x: Near, day0: (d: string) => string) => { const day = (d: string) => `${day0(d)}${isEve(d) ? '除夕' : ''}`; return x.best?.after ? `${day(x.d)}，年后 ${day(x.best.d)}` : x.best ? `最近 ${day(x.d)}，${x.best.work ? '上班日' : '更好的'} ${day(x.best.d)}` : day(x.d); };

@@ -187,10 +187,11 @@ describe('办完一件，接下一件', () => {
   });
   it('领证：婚礼、安床另挑，回门是婚礼第三天，一周年算出来', () => {
     const xs = stepsOf('cert', '2027-01-08', TODAY);
-    expect(xs.map((x) => x.name)).toEqual(['婚礼', '安床', '回门', '领证一周年']);
-    expect(xs[0].hash).toMatch(/e=jiaqu&m=2027-01/);
-    expect(xs[3].date).toBe('2028-01-08');
-    expect(stepsOf('cert', '2027-01-08', TODAY, { wedding: '2027-05-01' })[2].date).toBe('2027-05-03');
+    expect(xs.map((x) => x.name)).toEqual(['领证一周年', '婚礼']); // 只领证的不催新床、回门（r15-N1）
+    expect(xs[1].hash).toMatch(/e=jiaqu&m=2027-01/);
+    expect(xs[0].date).toBe('2028-01-08');
+    expect(stepsOf('cert', '2027-01-08', TODAY, { noWed: true }).map((x) => x.name)).toEqual(['领证一周年']);
+    expect(stepsOf('cert', '2027-01-08', TODAY, { wedding: '2027-05-01' })[3].date).toBe('2027-05-03');
   });
   it('宝宝：满月、百日、周岁和「我家」同一天；没出生的写明按预产期估', () => {
     const xs = stepsOf('baby', '2027-03-10', TODAY);

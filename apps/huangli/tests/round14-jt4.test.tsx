@@ -196,7 +196,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
     expect(T(p, '.alm-state')).toContain('22:10 以后能用');
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
-    expect(T(p, '.leaf-sum')).toContain('理发、考试白天没有能用的时辰'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+    expect(T(p, '.leaf-sum')).toContain('理发白天没有能用的时辰，不急的改天；看病、考试照常去'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
     p.unmount();
   }, 90000);
   it('jieHoursSay：交节以后没有吉的，直说', () => {
@@ -369,7 +369,7 @@ describe('分享文字直接调：月忌、交节日的小事那半句和今日�
   });
   it('2027-01-05：带 night 时不说理发照常', () => {
     const t = todayShareText(leafOf('2027-01-05'), undefined, undefined, false, undefined, { night: ['titou', 'muyu', 'kaoshi'] });
-    expect(t).toContain('理发、考试白天没有能用的时辰'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+    expect(t).toContain('理发白天没有能用的时辰，不急的改天；看病、考试照常去'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
   });
 });
 

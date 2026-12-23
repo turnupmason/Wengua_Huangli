@@ -76,8 +76,8 @@ describe('每天那条按本人说', () => {
     const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: talksOf(days, [], () => f, () => ({ who })) })[0]; };
     expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。/);
     expect(go({}, four()).body).not.toMatch(/长途|远/); // 出门只管近处，远门看黄历等级（第十四轮 N12-4）
-    expect(go({}, four()).hash).toBe('#/today?me=1');
-    expect(go({}, undefined).hash).toBe('#/today');
+    expect(go({}, four()).hash).toBe('#/today?d=2026-12-22&why=1'); // 今天冬至，锁屏上问了一句，点开就是答案（D-0045）
+    expect(go({}, undefined).hash).toBe('#/today?d=2026-12-22&why=1');
     expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
     expect(go({}, four(), '你').body).toMatch(/^今天冲你/);
     expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天日子吉利，宜搬家。只是花钱缓一缓：想买的今天买。/);
@@ -87,7 +87,7 @@ describe('每天那条按本人说', () => {
     const x = days.find((d) => d.v)!;
     expect(days.filter((d) => d.v).length).toBeGreaterThan(20);
     for (const d of days) if (d.v) { const b = d.v.replace(' 点', '').split('、').map((s) => s.split('–')); b.slice(1).forEach((s, i) => expect(s[0], d.v).not.toBe(b[i][1])); }
-    const on = (far: boolean) => notices({ daily: '08:00' }, NOW, { days: [x], picked: [], far })[0].body;
+    const on = (far: boolean) => notices({ daily: '08:00' }, NOW, { days: [x], picked: [], far: () => far })[0].body;
     expect(on(true)).toContain(`跑长途避开 ${x.v}。`);
     expect(on(false)).not.toMatch(/跑长途/);
   });

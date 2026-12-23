@@ -14,13 +14,13 @@ describe('D1 交节日总评：同一串事不说两遍；按谁的出生年点�
   it('理发按出生年不宜的，不再进「白天没有能用的时辰」（x2-T2、ios17-18、y1-B1）', () => {
     const t = smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '平' }, { night: ['titou', 'muyu', 'kaoshi'], own: { ids: ['titou', 'muyu'], who: '阿凯' } });
     expect(t).toContain('理发按阿凯的出生年不宜');
-    expect(t).toContain('考试白天没有能用的时辰');
+    expect(t).toContain('看病、考试照常去');
     expect(t).not.toMatch(/理发、考试白天|洗澡/);
   });
   it('交节落在白天那半句：一件事说「它」，几件说「这几件」', () => {
     const tail = jieDayTail('北京时间 9:10 交小寒', '2027-01-05');
     expect(tail).toBe('（9 点多交节，交节以后的时辰对这几件也不合适）');
-    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['kaoshi'], jieTail: tail })).toContain('考试白天没有能用的时辰（9 点多交节，交节以后的时辰对它也不合适）');
+    expect(smallSay({ titou: '平', muyu: '平', qiuyi: '平', kaoshi: '平' }, { night: ['titou'], jieTail: tail })).toContain('理发白天没有能用的时辰（9 点多交节，交节以后的时辰对它也不合适）');
   });
 });
 

@@ -2,11 +2,12 @@
  * 小六壬「我的占问」：写了想问什么的记下来，过后回来标准不准（第十轮 p25-2）；第二天今日页问一句（第十一轮 r39-2）。
  * 只存这台设备，最多 50 条。看病、轻生这类不记（domain/qiuzhu.ts）；早先记下的也不再列。
  */
-import { helpKind } from './qiuzhu';
+import { helpKind, isUnsure } from './qiuzhu';
+import { isSecretWord } from './secret';
 import { GONGS } from './xiaoliuren';
 
 /** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
-export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string };
+export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页问过哪几天，满三天不再问 */ s?: string[] };
 const KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
@@ -48,9 +49,12 @@ export const askFrom = (a: Ask, exams: string[] = [], results: string[] = []) =>
 export const askScore = (l: Ask[]) => ({ marked: l.filter((x) => typeof x.hit === 'boolean').length, hit: l.filter((x) => x.hit === true).length });
 /** 问过两个星期还没答的，不再追着问（「我的」里照样能标）。 */
 const ASK_FOR = 14;
+/** 首页怎么称呼这一问：私话不照抄（旁人低头就看见）。 */
+export const askName = (q: string) => (isUnsure(q) || isSecretWord(q) || /分手|离婚|复合|前任|出轨|喜欢我|爱我|怀孕|备孕/.test(q) ? '一件事' : `「${q}」`);
+export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today].slice(-3) } : y))));
 /** 今日页用：到了该问的时候、还没标准不准的最近一课；when 是「昨天」「前天」「5 天前」。没有给 null。 */
 export function askToReview(today: string, l: Ask[] = readAsks(), exams: string[] = [], results: string[] = []): { ask: Ask; when: string } | null {
   const ago = (a: Ask) => Math.round((Date.parse(today) - Date.parse(a.at ?? a.date)) / 86400000);
-  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && today >= askFrom(a, exams, results) && today < plus(askFrom(a, exams, results), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
+  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && ((a.s?.length ?? 0) < 3 || a.s!.includes(today)) && today >= askFrom(a, exams, results) && today < plus(askFrom(a, exams, results), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
   return ask ? { ask, when: ['昨天', '前天'][ago(ask) - 1] ?? `${ago(ask)} 天前` } : null;
 }

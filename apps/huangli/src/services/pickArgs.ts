@@ -4,6 +4,7 @@
  * 只算「发给服务器的新人与我家」（couple、zhu）以及选日子页要显示的几样中间结果；不另判吉凶。
  */
 import { type Couple, type EventId, type Zhu } from '../domain/almanacShared';
+import { comingDates } from './picked';
 import { defaultKid, jiaNames, placeFrom, readPlace, shopHour, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from './jia';
 
 /** 为谁办（1.23.0 B-05）：宝宝的五件事默认按孩子；入学、应试、理发、求医可选自己或某个孩子。 */
@@ -45,7 +46,8 @@ export function readLocal<T>(k: string): T | null {
  * 从搜索进来的那个叫法（第十一轮 r09-8、r14-8）：搜「买车」选了签约交易，页面、倒数、日历、分享图都写「买车」；搜「领证」的直接按领证看。
  * 只存这台设备；从菜单里另选的清掉。word 由 EventHit.said 给，q 是打的原话。
  */
-export function keepSaid(e: EventId | 'all', q = '', word = ''): { said: string; cert: boolean } {
+export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string; cert: boolean } {
+  const word = word0 || (e !== 'kaoshi' ? '' : /面试|見工|见工|面試/.test(q) ? '面试' : q ? '' : lastExam());
   const cert = e === 'jiaqu' && /领证|领結|領證|登记|登記|注册|註冊/.test(q);
   try {
     if (word) localStorage.setItem('huangli.said', JSON.stringify({ e, w: word })); else localStorage.removeItem('huangli.said');
@@ -53,6 +55,8 @@ export function keepSaid(e: EventId | 'all', q = '', word = ''): { said: string;
   } catch { /* 存不了：只是少一个叫法 */ }
   return { said: word, cert };
 }
+/** 上一场定的是面试，下一场没说的也按面试（r30-新2）。 */
+export const lastExam = () => (/面试/.test(comingDates('').filter((x) => x.event === 'kaoshi').at(-1)?.name ?? '') ? '面试' : '');
 export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? x.w.slice(0, 8) : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
 
 /** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */

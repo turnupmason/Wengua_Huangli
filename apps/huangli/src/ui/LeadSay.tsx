@@ -10,7 +10,7 @@ import { homeNow, mineDay } from '../services/digest';
 import { forMeDays } from '../services/forMe';
 import { meBirth, useJia, type Jia } from '../services/jia';
 import { useDrive } from '../services/drive';
-import { farDriver, keepTalk, talkOn, tripsOf } from '../services/talk';
+import { farOn, keepTalk, talkOn, tripsOf } from '../services/talk';
 import { useRemote } from './common';
 
 /** birth 这位从 from 起 n 天的四格；「今天对你」（ForMe.tsx）用同一份，只取一次。 */
@@ -27,7 +27,7 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   // 今天、明天和「今天对你」同一次取 8 天
   const near = Date.parse(d) - Date.parse(today) <= 864e5 && d >= today;
   const { days, failed } = useDays(birth, near ? today : d, near ? 8 : 1, jia);
-  const car = useDrive(), tk = farDriver(today) && near ? `trip:${today}:${car.wd ?? ''}` : null, trip = useRemote(tk, () => tripsOf(today));
+  const car = useDrive(), tk = near && farOn(today)(d) ? `trip:${today}:${car.wd ?? ''}` : null, trip = useRemote(tk, () => tripsOf(today));
   const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error);
   const t = talkOn(mineDay(leaf, tiers, home ?? homeNow(today)), f, days, wait, trip.data ?? undefined), key = JSON.stringify(t);
   useEffect(() => { if (t) { keepTalk(t); onSay(t); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps

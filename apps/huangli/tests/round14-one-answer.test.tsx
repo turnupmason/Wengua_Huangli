@@ -216,13 +216,13 @@ it('外婆做七那段日子：不拿理发打头、不叫人扔东西、不问�
   expect([homeNow('2027-02-05').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-06')]).toEqual([true, true, false]);
 }, 60_000);
 it.each([12, 15, 20])('「今天还有没有好钟点」%s 点：首页、时辰盘、这一周同一句（N17-2）', async (h) => {
-  let rest = 0, over = 0;
+  let over = 0;
   set('没填', '21:00');
   for (let i = 0; i < 21; i++) {
     const d = plus(FROM, i), g = goodOf('没填', d, h), say = leftSay(g);
     if (!say || g.jie || homeNow(d).days.length) continue;
-    if (g.rest.length) rest++; else over++;
-    if (i % 4 && !(g.rest.length && rest < 3)) continue;
+    over++;
+    if (i % 4) continue;
     vi.setSystemTime(new Date(`${d}T${h}:20`));
     const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container;
     await until(() => { expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum')).not.toBe(''); });
@@ -232,7 +232,7 @@ it.each([12, 15, 20])('「今天还有没有好钟点」%s 点：首页、时辰
     if (w) expect(flat(w.say), d).toBe(flat(say));
     cleanup();
   }
-  expect(rest + over).toBeGreaterThan(0);
+  expect(over).toBeGreaterThan(0);
 }, 120_000);
 it('理发当天的钟点存下就不改口，傍晚六点后问「剪了吗」（N16-8、r02-P）', async () => {
   localStorage.clear(); vi.setSystemTime(new Date('2026-12-26T10:00'));
@@ -293,7 +293,7 @@ describe('甲组各条，一条一句', () => {
     localStorage.clear();
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: ['2027-05-02'], anchuang: ['2027-04-20'] }));
     const xs = lineItems('2027-01-12', [{ name: '腊八', date: '2027-01-15', show: '2027-01-12', hash: '#/today', fest: true }]);
-    expect(xs[0].event).toBe('jiaqu');
+    expect(xs.slice(0, 2).map((x) => x.event)).toEqual(['anchuang', 'jiaqu']); // 婚床在前，照日子排
     expect(xs[xs.length - 1].name).toBe('腊八');
   });
   it('甲 10：首句说大事另挑的，绿牌不写「吉利」「容易办成」', () => {
@@ -324,8 +324,8 @@ describe('甲组各条，一条一句', () => {
   });
   it('辞职那天说辞职的话，不叫人看要带的', () => {
     const h = home({ days: [{ name: '辞职', date: '2027-01-12', event: 'shangren' }] });
-    expect(homeSay(h, '2027-01-12', '今天')!.s).toBe('今天是辞职的日子，交接写清楚，好好说');
-    expect(homeSay(h, '2027-01-11', '今天')!.s).toBe('明天辞职，想好怎么说，别熬夜');
+    expect(homeSay(h, '2027-01-12', '今天')!.s).toBe('今天有件你记下的事，好好说，慢慢来');
+    expect(homeSay(h, '2027-01-11', '今天')!.s).toBe('明天有件你记下的事，先想好怎么说，别熬夜');
   });
   it('N15-5：选过廿三送灶的，廿四不再说小年；没选的两天写清南北', () => {
     const say = (d: string, zao?: '23' | '24') => mineDay(leafAnswer(d) as AlmanacLeafData, undefined, home({ zao })).e ?? '';

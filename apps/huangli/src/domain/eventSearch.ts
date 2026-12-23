@@ -101,6 +101,8 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   { words: ['搬宿舍', '搬寝室'], to: ['banjia'], note: '古书里没有「{q}」，按「搬家入宅」看' },
   // 第五轮 Q-02：搬几件东西不是搬家
   { words: ['搬东西', '搬几件', '几件东西', '搬一些', '搬些', '搬个', '搬点', '搬小', '搬柜子', '搬家具', '挪家具', '搬沙发', '搬货', '搬行李', '挪柜子'], to: ['banjia'], note: '搬几件东西、挪家具一般不用挑日子；整屋搬进新家才看「搬家入宅」' },
+  // 写了「签」「合同」的，先给签约（r29-新4）
+  { words: ['签租房合同', '签租约', '租房合同', '租赁合同', '签房租合同', '续签合同', '续租'], to: ['qiyue', 'banjia'], note: '签合同按「签约交易」看；搬进去那天另按「搬家入宅」看' },
   { words: ['租房', '合租', '搬出合租', '租屋'], to: ['banjia', 'qiyue'], note: '古书里没有「{q}」：搬进去按「搬家入宅」看，签租约按「签约交易」看' },
   // 第八轮 U12-1（z2-B1）：交房租不是交房，长说法盖住短的
   { words: ['交房租', '付房租', '缴房租', '交租', '交租金', '付租金', '房租'], to: ['qiyue'], note: '「{q}」不用挑日子；签租约按「签约交易」看' },
@@ -169,7 +171,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   { words: ['婚宴', '喜宴', '喜酒', '办喜酒'], to: ['jiaqu', 'yanke'], note: '「{q}」跟着婚期走，日子按「婚嫁」看；另外请亲友吃饭按「宴客开席」看' },
   { words: ['领证', '登记结婚', '结婚登记', '注册结婚'], to: ['jiaqu'], note: '领证只列工作日，参考婚嫁的日子；办婚礼的搜「婚礼」' },
   // 第十一轮 r15-1
-  { words: ['二婚', '再婚', '复婚', '再嫁', '再娶', '续弦', '重新结婚'], to: ['jiaqu'], note: '「{q}」挑日子的办法一样，看两位的生肖；只去登记的，点进去再点「只是去领证」' },
+  { words: ['二婚', '离过婚', '离异', '再婚', '复婚', '再嫁', '再娶', '续弦', '重新结婚'], to: ['jiaqu'], note: '「{q}」挑日子的办法一样，看两位的生肖；只去登记的，点进去再点「只是去领证」' },
   { words: ['结婚', '婚礼', '摆喜酒', '办婚礼', '迎娶', '过门', '上头', '斟茶', '敬茶', /* 第八轮 U12-4、7 */ '拜公婆', '拜见公婆', '改口', '送嫁妆', '抬嫁妆'], to: ['jiaqu'], note: '「{q}」的日子按「婚嫁」看' },
   // 第五轮 Q-07：婚房
   { words: ['婚房'], to: ['zhuangxiu', 'banjia', 'anchuang'], note: '古书里没有「婚房」：装修按「室内装修」看，搬进去按「搬家入宅」看，放新床按「安床」看' },
@@ -632,7 +634,7 @@ function search0(q0: string, now: Date): EventSearch {
   // 第十轮 p21-7：搜「梦见蛇」去解梦，把字带过去，不用再写一遍；只写「解梦」的不带
   const dream = !!tool0 && tool0.words.includes('解梦'), said = dream && !(tool0 as { words: string[] }).words.includes(q);
   const tool = !tool0 || !said ? tool0 : CALENDAR_ONLY ? { href: `#/dianji/search?q=${encodeURIComponent(raw)}&f=minsu`, label: '到典籍的梦书里查' } : { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` };
-  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? '梦书收在典籍里，点下面就能查' : '可以到推算里看'}。` }) };
+  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? 'App 里没有解梦。典籍里收着古人的梦书，只有原文，老话说得重，不用怕' : '可以到推算里看'}。` }) };
   // fix16 E-01：问几点、什么时辰的，给今日页的好时辰
   // 第八轮 U12-17（k7-RT4）：问几点的，直接指好时辰，不说「古书里没有『出门』」
   if (hits.length && HOUR_RE.test(q)) return { hits: hits.map((h, i) => ({ ...h, note: i ? undefined : `问几点的，点下面「看今天的好时辰」；要挑日子，看「${h.label}」` })), link: { href: '#/today', label: '看今天的好时辰' } };

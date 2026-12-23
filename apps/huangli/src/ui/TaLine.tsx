@@ -4,7 +4,12 @@
  */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { duoAhead, duoDays, duoSay } from '../domain/duo';
+import { duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
+import { plus } from '../domain/familyDays';
+import { shareBase } from '../domain/calendarShare';
+import { hasNativeBridge } from '../services/platform';
+import { CalendarButton } from './AddToCalendar';
+import { Together } from './Nexts';
 import { weekday } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { meBirth, useJia } from '../services/jia';
@@ -50,11 +55,19 @@ export function TaLine({ on }: { on?: string }) {
       <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
     </form>
   );
+  // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
+  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a, b, ta!.name).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}`, quiet: true, eve: true as const, ahead: x.date === plus(x.d, 2) ? 2 : 3 })); };
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span aria-hidden="true"> ›</span></button>;
+  // 只记着的收成一行，不占一整块（r21-30-4）
+  if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}>{tidyUser(`${ta.name}：只记着`)}<span aria-hidden="true"> ›</span></button>;
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>换人</button></div>
-      {ta.quiet && !look ? <p>{tidy('只记着，不提醒。')}<button type="button" className="ta-add" onClick={() => setLook(true)}>{tidy(`看${when}`)}<span aria-hidden="true"> ›</span></button></p> : <p aria-busy={!say}>{say ? tidyUser(`${say}。${pick && !ta.quiet ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>}
+      {<p aria-busy={!say}>{say ? tidyUser(`${say}。${pick && !ta.quiet ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>}
+      {!ta.quiet && day === today && <>
+        {!hasNativeBridge() && <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} />}
+        <Together name={ta.name} today={today} />
+      </>}
     </section>
   );
 }

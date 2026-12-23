@@ -29,6 +29,7 @@ import { AddToCalendar } from './AddToCalendar';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates } from '../services/picked';
 import { dayName } from '../domain/countdown';
+import { isOwnOne } from '../domain/after';
 import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS } from '../services/pickArgs';
 import { say, type WhoWords } from '../domain/say';
 import { type Judged, CN_NUM, animalOf, yxjNoWhy, HOUR_BAN_RE, doLabel, wgFirst, ZHI12, Shut, md, isChong, TAISUI, SIGNED, type WhyLine, splitWhy, suOnce, seenNorm, origLine, listBook, listSummary, noteNoJuan, nightUse } from './PickView';
@@ -78,7 +79,14 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
     q.set('d', date);
     // 卡片标题由服务器按日期、事项出（shareLink.ts，第十轮 p33-8）；签名仍签原来那一串
     const at = (p: URLSearchParams) => shareHref(base, event, date, p, currentLang() === 'fan');
-    if (!j || !ev) return at(q);
+    if (!j || !ev) {
+      // 免费发的（r12-N2：她点开只看到「大事另挑日子」）：说清给哪两位、是不是已经定了；等级、好时辰照旧各看各的
+      if (ev && couple?.bride) q.set('b', couple.bride);
+      if (ev && couple?.groom) q.set('g', couple.groom);
+      if (cert) q.set('lz', '1'); else if (word && isOwnOne(word)) q.set('n', word);
+      if (ev && set) q.set('fx', '1');
+      return at(q);
+    }
     // 和分享文字、图、「按你家挑时辰」同一挑法（第四轮 C-01、E-17）
     const best = bestHours(banquet || cert ? [] : data?.hours ?? [], ban, win);
     const hs = byClock(best.hours).map((h) => h.zhi).join('');

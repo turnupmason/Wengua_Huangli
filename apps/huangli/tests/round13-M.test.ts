@@ -16,7 +16,7 @@ beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); server(); });
 const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 /** 当天的数：钟点、出远门避开几点（十七轮 N18-A）、胎神在哪、倒数、排到头那句，不算重句。 */
-const NUM = /^(平常办事好时辰|跑长途避开|出远门不算好走|非走不可的，避开|回来的路上避开|胎神在[^，]+$|往后的，打开|\S+还有 \d+ 天)/;
+const NUM = /^(平常办事好时辰|跑长途避开|出远门不算好走|非走不可的，避开|回来的路上避开|胎神在[^，]+$|往后的，打开|要走的，|\S+还有 \d+ 天)/;
 const LEAD = /(见面|办事|花钱|出门)(顺|缓一缓)：/;
 
 describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily) => [who, daily] as const)))('%s %s', (who, daily) => {

@@ -390,9 +390,9 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   // 大事不宜的日子写「非办不可」，不然不知道到底能不能办（p16-9）；收短，一行放得下
   // 当天有定好的那件：说它的钟点，没有钟点的照约好的来，不推别的时辰（C1、N20-8）；忌日、做七不挑钟点
   const said = own || (due ? (isMemo(due) ? `${day}照常过，不用挑时辰` : `${day}照定好的时间来`) : hours ? `${still ? `${badDay ? '非办不可的，' : ''}今天还能用：` : badDay ? '非办不可就挑' : '平常办事挑'}${hours}`
-    : quiet ? `${day}照常过，不用挑时辰` : jieNext ? `明天凌晨 ${jie!.at.slice(3)} 交${jie!.name}，平常事照常` : jieEve ? `今晚 ${jie.at} 交${jie.name}，平常事照常` : still ? `${badDay && g.rest.length ? '非办不可的，' : ''}${leftSay(g)}` : `${jieHoursSay(z.hours, day)}${jie ? '，钟点不用挑，照原来的时间' : ''}`) + (own || quiet || due ? '' : bigSay(big));
+    : quiet ? `${day}照常过，不用挑时辰` : jieNext ? `明天凌晨 ${jie!.at.slice(3)} 交${jie!.name}，平常事照常` : jieEve ? `今晚 ${jie.at} 交${jie.name}，平常事照常` : still ? leftSay(g) : `${jieHoursSay(z.hours, day)}${jie ? '，钟点不用挑，照原来的时间' : ''}`) + (own || quiet || due ? '' : bigSay(big));
   return <p className="leaf-hours"><button type="button" onClick={() => (pre ? go(date) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{said.startsWith(pre) ? '' : pre}{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(said) ? said : /（(?=\d)/.test(said) ? said.replace(/（(?=\d)/, `（${zone} `) : `${said}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
-    {!hours && !own && !due && !g.rest.length && date === clock.day && date < MAX_DAY && <small className="today-past"><button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button></small>}
+    {!hours && !own && !due && date === clock.day && date < MAX_DAY && <small className="today-past"><button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button></small>}
   </p>;
 }
 /**
@@ -860,9 +860,8 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   const { leaf, far, noFar } = useNoFar(date);
   const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `出远门合看是「平」：${flatGo(true)}。` : '';
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
-  /** 好的几个过了，后面还有哪几个能用（L03-E）；上面说了，下面就不再列。 */
-  const left = g.rest.map((h) => h.zhi), gone = leftSay(g);
-  const okRow = ok.length > left.length && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
+  const gone = leftSay(g);
+  const okRow = ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
   const tripSay = useRemote(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.tripHour(date, at!))).data;
   const farSay = () => {
     if (!z) return '';
@@ -904,7 +903,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
           <HourClock go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze('标「长途避」的，只管出差、旅行、回老家，平常出门照常。') : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的不算，不用看好坏；小字是按上个月排的，留着参考。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
           <dl className="zl-sum">
-            {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : '平常办事挑', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`])}</dd></div>
+            {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : '平常办事挑', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`, away(best)])}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? '钟点不用挑，照原来的时间。' : '不用挑时辰，照常过。'}{g.past.length > 0 && date < MAX_DAY && <button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button>}</dd></div>}
             {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after), 6)}</dd></div>}
             {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis), '。']) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}<a className="dj-inline" href={`#/pick?e=${big.id}&d=${date}`}>为什么<span className="go" aria-hidden="true"> ›</span></a></dd></div>}
@@ -1028,7 +1027,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   const lunar = moons?.find((x: DigestDay) => x.d === today)?.l;
   const nian = !!lunar && (/^正月(初|十[一二三四五]$)/.test(lunar) || /^腊月(十[五六七八九]|二十|廿|三十)/.test(lunar));
   // 定了的、刚办完的不接着推（r02-1、L03-4、r16-7）
-  const on = last && lunar && !nian && !(last === 'kaiye' && /^[正腊]月/.test(lunar)) && last !== 'jisi' /* 初一、十五拜神不用挑日子（N05-9） */ && !(last === 'anchuang' && eventState('jiaqu', today).next) /* 婚礼的安床从婚礼那张卡挑（N04-5） */ && !st!.next && !st!.rest && !st!.due && !isSang(labelOf(last)) ? last : undefined;
+  const on = last && lunar && !nian && !(last === 'kaiye' && /^[正腊]月/.test(lunar)) && last !== 'jisi' /* 初一、十五拜神不用挑日子（N05-9） */ && last !== 'jizao' /* 送灶的日子是定的，不推别的天（r18-30-1） */ && !(last === 'anchuang' && eventState('jiaqu', today).next) /* 婚礼的安床从婚礼那张卡挑（N04-5） */ && !st!.next && !st!.rest && !st!.due && !isSang(labelOf(last)) ? last : undefined;
   useEffect(() => { if (on) markFollow(on, today); }, [on, today]);
   const due = (Object.keys(DUE_SAY) as EventId[]).find((e) => eventState(e, today).due);
   const tm = addDays(today, 1);

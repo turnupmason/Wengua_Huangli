@@ -326,7 +326,7 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
 
 type Who = '已婚' | '准备结婚' | '一个人' | undefined;
 // 第五轮 B-48：选了「已婚」只填孩子也存成已婚（存下来的不是一个人、又填了东西，就是选过已婚）
-const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结婚' : Object.entries(j).some(([k, v]) => k !== 'name' && v !== undefined) ? '已婚' : undefined);
+const whoOf = (j: Jia): Who => (j.single ? '一个人' : j.engaged ? '准备结婚' : Object.entries(j).some(([k, v]) => k !== 'name' && k !== 'partners' /* 只加过合伙人，不当成已婚（r20-30-4） */ && v !== undefined) ? '已婚' : undefined);
 /** 输入框到字数上限时说一声（第五轮 B-08：悄悄截掉，括号丢了）。 */
 const MaxNote = ({ v, n }: { v?: string; n: number }) => ((v ?? '').length >= n ? <small className="alm-jia-small" role="note">{tidy(["最多 ", n, " 个字"])}</small> : null);
 /** 新加的一套（还没保存）用的空资料。 */
@@ -762,6 +762,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     <>
       <span className="alm-jia-label">{hint(`房子大门朝哪个方向${need === true ? '（建议填；不知道就选最下面一项）' /* 复审 g2-65：不填也能保存，原写「必填」和「不知道朝向」那一项矛盾 */ : '（动土、搬家、安床、安灶要看；只看人的事可以不填）'}`)}</span>
       {/* 第四轮 B-37：一句一件事 */}
+      <p className="alm-jia-small">{tidy('住公寓、楼房的，看自己家的入户门朝哪边，不是楼的大门，也不是窗。')}</p>
       {/* 第五轮 B-09：室内装修不看朝向，不说「装修按新房」 */}
       <p className="alm-jia-small">{tidy(event === 'banjia' && !jia.shan ? '搬家看新房：就填要搬进的那处大门朝哪边。现在住的房子不用填。' /* 2026-12-21 新用户试用：从搬家点进来的，都会直接填新房 */ : '这里填现在住的房子。要搬家的，把新房加在下面「另外的地方」，勾上「是要搬进的新家」（或名字带个「新」字，如「新房」），挑搬家、动土的日子就默认按新房。')}</p>
       <Direction value={draft.shan} none={draft.noHouse} allowNone onNone={(v) => setDraft((d) => ({ ...d, noHouse: v || undefined, shan: v ? undefined : d.shan }))} onChange={(s) => setDraft((d) => ({ ...d, shan: s || undefined }))} />

@@ -108,6 +108,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       <section className="remind-card">
         <ul className="mine-list">
           <Line href="#/zhou" name={weekFrom(today) === today ? '这一周怎么安排' : '下周怎么安排'} say="理发、约人、签约各挑哪天" />
+          <Line href="#/renqing" name="人情账" say="红包、随礼，谁送了多少" />
           <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，看黄历说的准不准'} />
         </ul>
       </section>
@@ -123,7 +124,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="mine-list">
             {asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}`} />}
             {dreams.length > 0 && <Line href="#/tuisuan/jiemeng" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
-            {names.length > 0 && <Line href="#/tuisuan/qiming" name="收藏的名字" say={names.slice(0, 5).join('、')} />}
+            {names.length > 0 && <Line href="#/tuisuan/qiming?fav=1" name="收藏的名字" say={names.slice(0, 5).join('、')} />}
           </ul>
         </section>
       )}

@@ -27,7 +27,8 @@ export function guonianNext(today: string, zao?: '23' | '24'): string {
   const g = guonian(today, zao);
   if (gap(g.eve, today) > 29) return `除夕还有 ${gap(g.eve, today)} 天`;
   const s = g.rows.find((x) => x.date >= today && x.key !== 'weiya' /* 做生意的人过的，定过开业的首页另说 */)!;
-  const n = gap(s.date, today);
+  const n = gap(s.date, today), w = g.rows.find((x) => x.key === 'weiya'), k = w ? gap(w.date, today) : -1;
+  if (k >= 0 && k <= 3) return `${k > 1 ? `尾牙还有 ${k} 天` : `${k ? '明天' : '今天'}尾牙`}，${s.name}还有 ${n} 天`; // 做生意的就等这天（r18-30-3）
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }
 /** 摆什么、先拜谁。只写书上有的（初一据《四民月令》正日，docs/knowledge/suishi/B020）；没有的照实说，不编（N05-6）。 */

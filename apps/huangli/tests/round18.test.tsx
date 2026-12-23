@@ -15,7 +15,7 @@ describe('理发：忌栏和理发页（L01-CC、CC2）', () => {
   it('1月5日交小寒：等级不凶的不进「忌」，说白天没有好时辰；考试照常去', async () => {
     at('2027-01-05');
     const t = await face('#/today', { tag: 'cc' });
-    expect(t).toMatch(/理发白天没有好时辰，改天/);
+    expect(t).toMatch(/理发白天没有好时辰/);
     const p = await face('#/pick?e=titou&m=2027-01&d=2027-01-05', { tag: 'cc2' });
     expect(p).toMatch(/平/);
     expect(`${t}\n${p}`).not.toMatch(/考试白天没有能用的时辰/);

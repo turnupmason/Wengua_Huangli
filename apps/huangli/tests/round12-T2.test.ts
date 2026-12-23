@@ -129,7 +129,7 @@ describe('一处一句', () => {
   it('今天和 TA：五天轮五句（N09-5）', () => {
     const f = (date: string, ren: string) => ({ date, items: [{ kind: 'ren', word: ren }, { kind: 'men', word: '照常' }] }) as unknown as ForMe;
     for (const [a, b] of [['缓一缓', '缓一缓'], ['照常', '缓一缓'], ['缓一缓', '照常']]) {
-      const xs = Array.from({ length: 5 }, (_, i) => duoSay(f(plus('2026-12-23', i), a), f(plus('2026-12-23', i), b), '小林'));
+      const xs = Array.from({ length: 5 }, (_, i) => duoSay(f(plus('2027-01-04', i), a), f(plus('2027-01-04', i), b), '小林'));
       expect(new Set(xs).size).toBe(5);
       for (const x of xs) { expect(x.length, x).toBeLessThan(32); expect(x).not.toMatch(/克|凶|不合|合适|见个面|走远/); }
     }

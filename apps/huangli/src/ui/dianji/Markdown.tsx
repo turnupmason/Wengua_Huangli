@@ -299,6 +299,12 @@ const plainMd = (s: string) => headText(s.replace(/\u0001/g, ''));
 export function sectionText(blocks: Block[], from: number, to: number): string {
   return blocks.slice(from, to + 1).flatMap((b) => (b.t === 'hr' || b.t === 'h' ? [] : b.t === 'list' ? b.items.map(plainMd) : b.t === 'table' ? [b.head, ...b.rows].map((r) => r.map(plainMd).join('　')) : [b.t === 'code' ? b.text : plainMd(b.text)])).join('\n');
 }
+/** 搜索点进来的那一行，是这一段里的哪一条；不在这一段给空。 */
+export function hitText(blocks: Block[], from: number, to: number, line?: number): string {
+  const b = line === undefined || line < blocks[from].line || (blocks[to + 1] && line >= blocks[to + 1].line) ? undefined : blocks.slice(from, to + 1).filter((x) => x.line <= line).pop();
+  if (!b || b.t === 'hr' || b.t === 'h') return '';
+  return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? (b.rows[line! - b.line - 2] ?? []).map(plainMd).join('　') : b.t === 'code' ? b.text : plainMd(b.text);
+}
 /** 每段最后一块 → 这一段从哪一块起、小标题是什么。 */
 export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: string }> {
   const out = new Map<number, { from: number; head: string }>();
@@ -310,8 +316,10 @@ export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: 
   if (last >= from) out.set(last, { from, head });
   return out;
 }
-function CopySection({ text, cite }: { text: () => string; cite: string }) {
+function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 从搜索点进来的那一条 */ hit?: () => string }) {
   const [said, setSaid] = useState('');
+  const put = (t: string) => void import('./toolShare').then((m) => m.copyWords(`${t}\n${cite}`)).then(setSaid);
+  if (hit?.() && text().length > 600) return <p className="dj-copy no-print"><button type="button" onClick={() => put(hit())}>只复制搜到的那一条，带出处</button> <button type="button" onClick={() => put(text())}>{`复制整节（${text().length} 字），带出处`}</button><span role="status">{said}</span></p>;
   return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => void import('./toolShare').then((m) => m.copyWords(`${text()}\n${cite}`)).then(setSaid)}>复制这一段，带出处</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
@@ -580,7 +588,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const il = (t: string) => inline(t, path, links, terms);
   const one = (b: Block, i: number): ReactNode => {
     const e = ends.get(i);
-    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} /></Fragment> : plain(b, i);
+    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} hit={terms.length ? () => hitText(blocks, e.from, i, line) : undefined} /></Fragment> : plain(b, i);
   };
   const plain = (b: Block, i: number): ReactNode => {
           const at = { 'data-line': b.line };

@@ -1,0 +1,53 @@
+/** 人情账（#/renqing，D-0045）：红包、随礼、谁还没回。按需加载。 */
+import { useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { mdOf } from '../domain/familyDays';
+import { addGift, byWho, dropGift, useGifts } from '../services/gifts';
+import { KeepNote } from './KeepLine';
+import { DateBox } from './DateBox';
+import { tidy, tidyUser } from './tidy';
+import './next.css';
+
+const WHAT = ['过年红包', '结婚', '满月、百日', '生日', '搬家', '开业', '白事'];
+export function GiftsView() {
+  const today = nowClock().day, rows = byWho(useGifts());
+  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(WHAT[0]), [date, setDate] = useState(today);
+  const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
+  const name = who.trim(), num = n.trim() ? Number(n) : undefined;
+  const save = () => {
+    if (!name) return setMsg('写一下是谁。');
+    if (num !== undefined && !(num > 0 && num < 1e8)) return setMsg('多少钱只写数字；送的是东西，可以空着。');
+    if (!date) return setMsg('选一下是哪天。');
+    if (!addGift({ who: name, ...(got ? { in: true as const } : {}), ...(num ? { n: num } : {}), what, date })) return setMsg('没能存下来，请检查浏览器是否开了无痕模式。');
+    setMsg(`记下了：${name}，${got ? '收' : '送'}${num ? ` ${num} 元` : '了礼'}。`); setWho(''); setN('');
+  };
+  const say = (x: (typeof rows)[number]) => [x.got && `收 ${x.got} 元`, x.gave && `送 ${x.gave} 元`, x.owe && '还没回'].filter(Boolean).join('，') || '送的是东西';
+  const yr = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
+  return (
+    <div className="home-days guonian">
+      <h1>人情账</h1>
+      <p>{tidy('谁送了多少、我回了多少，下次随礼、包红包前翻一翻。')}</p>
+      <section className="home-days is-card">
+        <div className="home-form">
+          <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
+          <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
+          <label><span>多少元（送东西的不用填）</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
+          <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
+          <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+          <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
+          {msg && <p role="status">{tidyUser(msg)}</p>}
+        </div>
+      </section>
+      {rows.length > 0 && <section className="home-days is-card">
+        <h2>{tidy(`一共 ${rows.length} 位`)}</h2>
+        <ul className="home-rows">{rows.map((x) => (
+          <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small>
+            {open === x.who && x.list.map(([id, g]) => <small key={id}>{tidy(`${yr(g.date)}${mdOf(g.date)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`)}<button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
+            <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '看'}${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button></li>
+        ))}</ul>
+        <KeepNote />
+      </section>}
+      <p><small>{tidy('只存在这台设备上，不发给服务器。')}</small></p>
+    </div>
+  );
+}

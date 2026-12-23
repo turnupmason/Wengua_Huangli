@@ -15,6 +15,10 @@ const RE = new RegExp([
 /** 话里有没有轻生、自伤的意思（繁体先转简体）。宁可多认，不漏。 */
 export const isCrisis = (text: string): boolean => RE.test(toJian(text).toLowerCase());
 
+/** 可能说的是工作、感情，也可能是人撑不住了：先问一声，同时给热线，不直接起课（30 天验收 r28-新1：「不想过了」答成「有人来报喜」）。 */
+const UNSURE = /不想过了|过不下去|撑不[住下]|熬不[住下]|扛不住|坚持不下去|受不了了|(?:好|太|很|真)?绝望|崩溃|想消失|没意思透了|活得(?:好|太|很)累|太累了|心好累/;
+export const isUnsure = (text: string | undefined): boolean => !!text && !helpKind(text) && UNSURE.test(toJian(text));
+
 /** 除了轻生，还有四类不该拿来占的事（第十一轮 r28-1：问「孩子发烧要不要去医院」，小六壬答「不必急在这一时」）。小六壬、解梦用。 */
 export type HelpKind = 'life' | 'harm' | 'ill' | 'doctor' | 'money';
 /** 不是真的在说伤、病的说法，先去掉再认。 */

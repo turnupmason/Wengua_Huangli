@@ -54,10 +54,11 @@ export async function driveSays(today: string, days: string[], n = 16): Promise<
   if (!days.length) return {};
   const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day);
   const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(shift(today, i * 8), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]))).catch(() => []);
-  const tier = new Map(parts.flatMap((p) => p.days.map((d) => [d.date, d.tiers[0]?.tier] as const)));
+  const rows = parts.flatMap((p) => p.days), tier = new Map(rows.map((d) => [d.date, d.tiers[0]?.tier] as const));
+  const ahead = (d: string) => { const xs = rows.filter((x) => x.date > d && !x.tiers[0]?.none), x = xs.find((v) => /吉/.test(v.tiers[0]?.tier ?? '')) ?? xs.find((v) => v.tiers[0]?.tier === '平'); return x?.date; };
   const car = !!readDrive().on, went = new Set(car ? [] : trips().map((t) => shift(t.date, 1)));
   const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days.filter((d) => !went.has(d)), (d) => tier.get(d), past.at(-1), car);
   const bad = [...past, ...Object.keys(out).filter((d) => out[d].includes('不宜出远门')).sort()].slice(-8);
   try { if (tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
-  return Object.fromEntries([...new Set([...days, ...tier.keys()])].map((d) => [d, { s: out[d] ?? '', ...(went.has(d) ? { road: 'back' as const } : /凶/.test(tier.get(d) ?? '') ? { road: 'bad' as const } : {}) }]));
+  return Object.fromEntries([...new Set([...days, ...tier.keys()])].map((d) => [d, { s: out[d] ?? '', ...(went.has(d) ? { road: 'back' as const } : /凶/.test(tier.get(d) ?? '') ? { road: car ? 'bad' as const : 'no' as const } : {}), ...(out[d]?.includes('不宜出远门') ? { next: ahead(d) } : {}) }]));
 }

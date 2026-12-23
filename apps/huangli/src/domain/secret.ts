@@ -4,7 +4,13 @@
 import { VAX } from './after';
 
 const RE = /借钱|借出|还钱|欠款|辞职|离职|辞呈|跳槽|看病|就医|看医生|复查|复诊|手术|体检|产检|孕检|住院|试管|备孕|求子|求嗣|流产|人流|分手|离婚/;
-export const isSecret = (name: string, event?: string) => (event === 'qiuyi' && !VAX.test(name)) || event === 'jiechu' || event === 'qiusi' || RE.test(name);
+export const isSecretWord = (name: string, event?: string) => (event === 'qiuyi' && !VAX.test(name)) || event === 'jiechu' || event === 'qiusi' || RE.test(name);
+/** 自己勾了「不写是什么事」的几件，存叫法（r15-N2）。 */
+export const HUSH_KEY = 'huangli.hush.v1';
+const hushList = (): string[] => { try { const x: unknown = JSON.parse(localStorage.getItem(HUSH_KEY) ?? '[]'); return Array.isArray(x) ? x.filter((v) => typeof v === 'string') : []; } catch { return []; } };
+export const hushed = (name: string) => hushList().includes(name);
+export function setHushed(name: string, on: boolean): boolean { const l = hushList().filter((x) => x !== name); try { localStorage.setItem(HUSH_KEY, JSON.stringify([...(on ? [name] : []), ...l].slice(0, 40))); return true; } catch { return false; } }
+export const isSecret = (name: string, event?: string) => isSecretWord(name, event) || hushed(name);
 export const HUSH = '你记下的事';
 /** 今天有件你记下的事、明天有件你记下的事、你记下的事还有 7 天。 */
 export const hushLeft = (n: number) => (n <= 1 ? `${n ? '明天' : '今天'}有件${HUSH}` : `${HUSH}还有 ${n} 天`);

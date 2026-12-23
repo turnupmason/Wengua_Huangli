@@ -10,10 +10,13 @@ import { FAR_DAYS, leftSay } from './countdown';
 import { onDay, type DigestDay } from './digest';
 import { dayGood } from './goodHours';
 import { nianOf, talksOf, type Talk } from './talk';
+import { whyAsk } from './whyAsk';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
 /** wd：每天一句只在周几响（'1'＝周一……'7'＝周日，如 '13567'），没有就是天天（L03-8）。宝宝满月、百日、周岁并进 birth（L05-3），原来单独的 kid 读出时并过来。 */
-export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
+/** 二月初二头牙、腊月十六尾牙，别的都叫做牙。 */
+export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
+export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
 export interface Notice { at: string; title: string; body: string; hash: string; daily?: true }
 export interface LunarDay { name: string; date: string; lunar: string }
@@ -56,7 +59,7 @@ function oneEach(xs: Out[], rung: Map<string, string>): Out[] {
   });
 }
 /** work：放长假的那天换成放假前最后一个上班日（r14-A）；talks：每天那句说什么（domain/talk.ts，services/talk.ts 照手机里说过的排好），没给就照通用的排；far：常跑长途的，只给避开的钟点。 */
-export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; picked: PickedDay[]; home?: HomeDay[]; moons?: LunarDay[]; gods?: LunarDay[]; more?: (Notice & { rank: Rank })[]; clash?: (d: DigestDay) => string; tai?: (d: string) => string; work?: (d: string) => string; talks?: Talk[]; far?: boolean; ta?: { d: string; title: string; body: string }[] }): Notice[] {
+export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; picked: PickedDay[]; home?: HomeDay[]; moons?: LunarDay[]; /** 初二、十六 */ yas?: LunarDay[]; gods?: LunarDay[]; more?: (Notice & { rank: Rank })[]; clash?: (d: DigestDay) => string; tai?: (d: string) => string; work?: (d: string) => string; talks?: Talk[]; far?: (d: string) => boolean; ta?: { d: string; title: string; body: string }[] }): Notice[] {
   const out: Out[] = [];
   const add = (rank: Rank, x: Omit<Out, 'rank'>) => out.push({ ...x, rank });
   const work = src.work ?? ((d: string) => d);
@@ -93,7 +96,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     if (p.drive === undefined) bigDay.add(p.date);
     // 挑好的钟点几点开始；当天那条赶在它前一小时，最早 6 点，比这还早的前一晚就说（03-H：06:30 才说 5–7 点）
     const from = p.go ? Number(p.go.slice(0, 2)) : Number(/(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
-    const dayAt = p.go ? ringAt(p.go, night ? undefined : r.daily) : [morning, `${String(Math.max(6, from - 1)).padStart(2, '0')}:00`].sort()[0];
+    const dayAt = /天没亮/.test(p.hour ?? '') && !p.go ? morning /* 几点走没说的，不拿 5–7 点把人叫醒（r25-A2） */ : p.go ? ringAt(p.go, night ? undefined : r.daily) : [morning, `${String(Math.max(6, from - 1)).padStart(2, '0')}:00`].sort()[0];
     if (p.drive !== undefined) continue; // 出车的在下面说
     const best = `${p.hour ? `${p.hour}${from < 7 ? '，要赶早的今晚先定好闹钟' : ''}。` : ''}${p.chong ? `${p.chong}。` : ''}`;
     const swap = p.bad?.ask && !p.sang ? '按你家的生日重算，这天不好了，要换的点开挑一天。' : '';
@@ -118,7 +121,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     }
     const small = !!p.small;
     add(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1), body: `${swap}${best}${todo(p.eve) || (small ? '' : '东西备好，早点休息。')}` || '约了几点，再看一眼。', hash, small });
-    add(0, { at: `${p.date}T${dayAt}`, title: leftSay(p.name, 0), body: `${taiSay(p.date)}${p.bad ? '照准备好的来，慢慢办。' : '顺顺利利。'}${p.hour && (p.go || from >= 7) ? `${p.hour}。` : from === 5 ? '挑好的 5–7 点，这会儿正当时。' : ''}`, hash, small });
+    add(0, { at: `${p.date}T${dayAt}`, title: leftSay(p.name, 0), body: `${taiSay(p.date)}${p.bad ? '照准备好的来，慢慢办。' : '顺顺利利。'}${p.hour && (p.go || from >= 7) ? `${p.hour}。` : from === 5 && !/天没亮/.test(p.hour ?? '') ? '挑好的 5–7 点，这会儿正当时。' : ''}`, hash, small });
   }
   // 常跑车的，出车那天早上先说今天出远门行不行，再说避开几点（N12-2）；代替每天一句
   const vOf = new Map(src.days.map((x) => [x.d, x.v]));
@@ -148,7 +151,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   out.push(...(src.more ?? []));
   const day = night ? '明天' : '今天';
   const rung = new Map<string, string>();
-  const talks = new Map((src.talks ?? talksOf(src.days, [], () => undefined, (x) => ({ who: src.clash?.(x), tai: src.tai?.(x.d), far: src.far }))).map((t) => [t.d, t]));
+  const talks = new Map((src.talks ?? talksOf(src.days, [], () => undefined, (x) => ({ who: src.clash?.(x), tai: src.tai?.(x.d), far: src.far?.(x.d) }))).map((t) => [t.d, t]));
   if (r.daily) for (const x of src.days) {
     const on = night ? plus(x.d, -1) : x.d, at = `${on}T${r.daily}`, t = talks.get(x.d);
     // 没勾这一天的不响
@@ -158,12 +161,15 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang && !v.memo /* 该说的那几天已经另说了 */ && (!v.small || daysTo(v.date, x.d) < 3)) : undefined;
     const left = p ? daysTo(p.date, x.d) : 0;
     // 响的时候已经过了的钟点不写（L03-P）
-    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) ? roadSay(g.v, t.road, /出远门/.test(s)) : '');
+    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) ? roadSay(g.v, t.road, /出远门/.test(s)) : '');
     const hours = good && !t.say.includes('点之间') ? `平常办事好时辰 ${good}。` : '';
     const say = (s: string) => `${onDay(s, day)}${x.cut && /理发/.test(s) ? `理发${x.cut}。` : ''}${hours}${road(s) && `${road(s)}。`}`;
-    add(3, { at, say: say(t.brief), title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n || x.u ? `，${x.n || x.u}` : ''}`, body: `${say(t.say)}${p && left > 1 && (left <= 14 || left % 7 === 0) /* 还远的一周说一回（N32-5） */ && !told.has(`${p.show ?? p.name}|${on}`) ? `${p.hide ? hushLeft(left) : leftSay(p.show ?? p.name, left)}。` : ''}`, hash: src.talks?.some((v) => v.k) ? '#/today?me=1' : '#/today', daily: true });
+    // 后面跟一件要他定的、或他不知道答案的（D-0045）：哪天能走，或者这天的老规矩为什么；晚上响的说明天，不问
+    const go = t.next && !t.own ? `要走的，${md(t.next)}（周${'日一二三四五六'[new Date(`${t.next}T00:00:00Z`).getUTCDay()]}）好些，点开定下。` : '', why = !go && !t.own && !night && !nianOf(x) ? whyAsk(x.l, x.n, src.days.find((v) => v.d === plus(x.d, 1))?.n) : undefined;
+    add(3, { at, say: say(t.brief), title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n || x.u ? `，${x.n || x.u}` : ''}`, body: `${say(t.say)}${go || (why ? `${why.q}点开看。` : '')}${p && left > 1 && (left <= 14 || left % 7 === 0) /* 还远的一周说一回（N32-5） */ && !told.has(`${p.show ?? p.name}|${on}`) ? `${p.hide ? hushLeft(left) : leftSay(p.show ?? p.name, left)}。` : ''}`, hash: go ? `#/pick?e=chuxing&m=${t.next!.slice(0, 7)}&d=${t.next}` : why ? `#/today?d=${x.d}&why=1` : src.talks?.some((v) => v.k) ? '#/today?me=1' : '#/today', daily: true });
   }
   if (r.moon) for (const x of src.moons ?? []) add(2, { at: `${plus(x.date, -1)}T20:00`, title: `明天是${x.lunar}`, body: '要拜神、上香、吃斋的，今晚先备好。', hash: `#/today?d=${x.date}` });
+  if (r.ya) for (const x of src.yas ?? []) add(2, { at: `${plus(x.date, -1)}T20:00`, title: `明天${x.lunar}，${yaName(x.lunar)}`, body: '拜土地公的，香烛供品今晚先备好。', hash: `#/today?d=${x.date}` });
   for (const b of src.gods ?? []) if (r.gods?.includes(b.name)) add(2, { at: `${plus(b.date, -1)}T20:00`, title: `明天是${b.name}神诞`, body: `农历${b.lunar}。${BAI}`, hash: `#/today?d=${b.date}` });
   for (const t of src.ta ?? []) add(2, { at: `${t.d}T${night ? r.daily : '20:00'}`, title: t.title, body: t.body, hash: '#/today?me=1' });
   const byTime = (a: Notice, b: Notice) => a.at.localeCompare(b.at);

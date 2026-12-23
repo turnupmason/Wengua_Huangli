@@ -396,6 +396,8 @@ function DreamTool() {
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ['老书怎么说', old.say]]} />
             {quiet && <CrisisHelp />}
+            {/* 又做了同一类的梦，翻得出上回（r08） */}
+            {found && !quiet && ((xs) => xs.length > 0 && <p className="dj-basis">{tidy(`${xs.slice(0, 2).map((x) => `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`).join('、')}也做过差不多的梦：${xs[0].q}`)}</p>)(mine.filter((x) => x.date < dreamDate && x.head === headAll))}
             {missed.length > 0 && !one && !quiet && <p className="dj-basis">{tidy(`梦里的${missed.map((w) => `「${w}」`).join('')}，书里没有单独的说法。`)}</p>}
             {parts.length > 1 && !quiet && (
               <div className="dj-chips dj-dream-parts no-print" role="group" aria-label="梦里的几样，点一样只看它">

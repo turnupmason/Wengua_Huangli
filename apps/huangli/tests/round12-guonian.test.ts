@@ -25,7 +25,7 @@ describe('过年安排', () => {
   });
   it('入口说下一个日子', () => {
     expect(guonianNext('2026-12-23')).toBe('除夕还有 44 天');
-    expect(guonianNext('2027-01-20')).toBe('北方小年还有 10 天'); // 尾牙是做生意的人过的，不替别人倒数
+    expect(guonianNext('2027-01-20')).toBe('尾牙还有 3 天，北方小年还有 10 天'); // 尾牙是做生意的人过的，不替别人倒数
     expect(guonianNext('2027-01-24')).toBe('北方小年还有 6 天');
     expect(guonianNext('2027-02-04')).toBe('明天是除夕');
     expect(guonianNext('2027-02-06')).toBe('今天是大年初一');

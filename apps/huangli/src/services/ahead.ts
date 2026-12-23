@@ -9,7 +9,7 @@ import { fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { eventState, openDates } from './homeLine';
-import { expecting, familyGz, jiaDue, type Jia } from './jia';
+import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
 
 /** 日子是别人定的：只请人记下来，不推哪天（D-0042 L01-6）。 */
@@ -37,9 +37,15 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
   const zhis = new Set(familyGz(jia, today).map(([, gz]) => gz[1]));
   return Array.from({ length: 62 }, (_, i) => plus(from, i)).filter((d) => off(d) || zhis.has(CHONG(dayGz(d)[1])));
 };
+/** 开业、签约、动工冲到合伙人的那几天（只是少推，等级不动，r20-30-3）：问预告时和上面那几天一起交上去。 */
+export const withPals = (skip: string[] | undefined, e: EventId, from: string, jia: Jia, place?: string): string[] | undefined => {
+  if (!PARTNER_EV.has(e)) return skip;
+  const hit = Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => { const gz = dayGz(d); return partnersHit(jia, e, place, `?${CHONG(gz[1])}`, gz).length > 0; });
+  return hit.length ? [...new Set([...(skip ?? []), ...hit])].slice(0, 62) : skip;
+};
 /** 往后最早的好日子，后面有更好的一起给（nearSay 写成「最近 …，更好的 …」）；一年里都没有的、等不了几个月的事，给最近能办的「平」。要对方上班的事不推放假那天。from：从哪天起找（宝宝满月）。 */
-export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser): Promise<Near | null> {
-  if (WHICH_DAY[e]) return null;
+export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser, any = false): Promise<Near | null> {
+  if (WHICH_DAY[e] && !any) return null;
   const { couple, zhu } = pickDefaults(e, jia, today);
   if (e === 'jiaqu' && !couple) return null;
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
@@ -47,7 +53,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
   const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn');
-  const skip = skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed);
+  const skip = withPals(skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, WORK_FIRST.has(e) ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
   const office = WORK_FIRST.has(e) ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;

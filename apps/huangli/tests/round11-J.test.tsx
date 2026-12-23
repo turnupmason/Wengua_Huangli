@@ -11,7 +11,7 @@ import { matesOf } from '../src/services/jia';
 import { ProView, zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
 import { citeOf } from '../src/ui/dianji/DianjiView';
-import { isFanText, parseMarkdown, sectionEnds, sectionText, signNote } from '../src/ui/dianji/Markdown';
+import { hitText, isFanText, parseMarkdown, sectionEnds, sectionText, signNote } from '../src/ui/dianji/Markdown';
 
 const src = (p: string) => readFileSync(resolve('src', p), 'utf8');
 const items = (c: Commission) => KE_TYPES[c.type].items.filter((x) => c.items.includes(x.id));
@@ -97,6 +97,9 @@ describe('典籍', () => {
     const e = [...sectionEnds(b)];
     expect(e.map(([, x]) => x.head)).toEqual(['书', '甲节', '丙节']);
     expect(e.map(([to, x]) => sectionText(b, x.from, to))).toEqual(['开头一段', '一条\n二条', '日　说\n甲子　吉']);
+    // 搜到第二条点进来：只复制那一条；别的段落不给
+    const two = b.find((x) => x.t === 'list')!.line + 1;
+    expect(e.map(([to, x]) => hitText(b, x.from, to, two))).toEqual(['', '二条', '']);
   });
   it('出处说明白是整理的还是原文', () => {
     expect(citeOf({ id: 'B007', title: '《钦定协纪辨方书》' }, '白话讲解', '婚嫁')).toBe('出处：《钦定协纪辨方书》「婚嫁」，问卦•黄历「典籍」的白话整理，不是原书字句');

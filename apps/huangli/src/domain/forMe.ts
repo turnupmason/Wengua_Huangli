@@ -168,6 +168,7 @@ const WEEK = '日一二三四五六';
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
 export interface Now { /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
   /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true }; /** 忌日前后七天 */ mourn?: boolean;
+  /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
 /** 坐月子（42 天）：在家带孩子、坐月子能照做的，顺不顺都说得通。 */
 const YUE_SAY: Record<Kind, string[]> = {
@@ -277,6 +278,11 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
       w = 0;
       say = plain;
       why += '；这天冲你的属相，只说照常';
+    }
+    if (h.pay && k === 'qian' && w <= 0) {
+      say = '定好的付款照付，别的大件先放一放';
+      if (w < 0) why += '；这天有定好要付的钱，照付';
+      w = 0;
     }
     if (say.startsWith('两种说法')) say += `；${plain}`;
     // 这天有定好的事：跟着它说，不说缓

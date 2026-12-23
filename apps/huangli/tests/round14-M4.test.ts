@@ -143,7 +143,7 @@ describe('乙 3：常跑车', () => {
     for (const [i, f] of (await forMeDays(meBirth(loadStore().sets[0])!, FROM, 8, loadStore().sets[0])).entries()) expect(f.items.find((x) => x.kind === 'men')!.word === '缓一缓', f.date).toBe(/凶/.test(tiers[i].tiers[0]!.tier));
   }, 120_000);
   it('我几点走：赶上避开的、好钟点、都不是，三种都说得出', () => {
-    expect(goSay('06:00', '5–7、15–19 点')).toBe('你 6 点走，正赶上要避开的 5–7 点：能挪就等过了 7 点，挪不了的照走，头一段慢一点');
+    expect(goSay('06:00', '5–7、15–19 点')).toBe('你 6 点走，正赶上要避开的 5–7 点：有票的照原来的点走，头一段慢一点；自己开车不赶的，过了 7 点再走');
     expect(goSay('09:30', '5–7 点', '钟点挑巳时（9–11 点，上午）')).toBe('你 9 点半走，正在好钟点里');
     expect(goSay('12:00', '15–19 点')).toContain('15–19 点找地方歇一歇');
     expect(tripSays(['2026-12-24', '2026-12-26', '2027-01-02'], () => '凶')['2026-12-26']).not.toMatch(/不宜/);

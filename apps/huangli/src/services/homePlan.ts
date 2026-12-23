@@ -132,7 +132,7 @@ function afterNotes(x: Coming): { at: string; title: string; body: string; hash:
     ...year];
 }
 /**
- * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说，带上往后头一个合适的。
+ * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前三天说，好先约（r02）；年前合适的周末只剩一个的，提前七天（N16）；到四周还没有合适的，就那天说，带上往后头一个合适的。
  * 哪天合适和理发页、定日卡同一处取（goodDays.ts nextCut）。断网：照四周那天说。
  */
 export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[]> {
@@ -141,8 +141,8 @@ export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[
   if (!cut) return [];
   const good = await import('./goodDays').then((m) => m.nextCut(cut)).catch(() => undefined);
   const first = good?.early ?? good?.date, late = !first || first > plus(cut, 28);
-  const at = late ? plus(cut, 28) : plus(first!, -2);
-  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}剪的${late ? '，满四周了' : ''}。${good?.early && good.early > at ? `等不到周末的，${mdOf(good.early)}（${weekOf(good.early)}）也行。` : ''}${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
+  const at = late ? plus(cut, 28) : [plus(first!, -(good?.rush ? 7 : 3)), plus(cut, 14)].sort()[1];
+  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}剪的${late ? '，满四周了' : ''}。${good?.early && good.early > at ? `等不到周末的，${mdOf(good.early)}（${weekOf(good.early)}）也行。` : ''}${good?.rush ? `${good.rush}。` : ''}${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
 /** 刚过去七天里的忌日、做七。 */
@@ -263,6 +263,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && !isSecret(x.name, x.event)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: '#/today' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说
   if (r.picked && !r.birth) for (const x of openDates(today)) { const f = feastOf(x); if (f && f.date > today) out.push({ rank: 0, at: `${f.date}T08:00`, title: `今天宝宝${f.name}`, body: `恭喜。${KID[f.name]}。`, hash: `${FAMILY_HASH}?d=${f.date}` }); }
+  // 剃完胎头到百日，中间两个多月没一句（r23-A）：百日前四周说订桌的事；定了百日宴的不说
+  if (r.picked || r.birth) for (const k of kidDays(jiaNow(), today)) if (k.name.endsWith('百日') && !openDates(today).some((x) => /百日/.test(x.name))) out.push({ rank: 1, at: `${plus(k.date, -28)}T10:00`, title: leftSay(k.name, 28, true), body: '想摆百日宴的，这几天先定哪天、订桌子；不请客的，约个百日照就好。', hash: `#/pick?e=bairi&m=${k.date.slice(0, 7)}` });
   if (r.picked) for (const f of followRows(today)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
   // 「先放着，到时问我」的（r14-C）
   if (r.picked) for (const x of heldDates(today)) out.push(isSecret(x.name, x.event) ? { rank: 1, at: `${x.at}T10:00`, title: '你先放着的那天，定不定？', body: '点开再看一眼。', hash: x.hash } : { rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });

@@ -130,7 +130,7 @@ describe('已定这天（PickThis）', () => {
     fireEvent.click(btn('记下'));
     expect(readPicked().jiaqu).toEqual(['2026-12-20']);
     fireEvent.click(btn('顺利'));
-    expect(text()).toMatch(/恭喜！.*婚礼.*回门/);
+    expect(text()).toMatch(/恭喜！.*领证一周年.*婚礼/);
     expect(answerOf({ name: '领证', date: '2026-12-20' })).toBe('ok');
     cleanup();
     addPicked('qiuyi', '2027-01-08', '近视手术');

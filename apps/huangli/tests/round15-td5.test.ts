@@ -85,8 +85,8 @@ describe('T8（D-0023 补记 C-15）推荐的好时辰不再叫人避开', () =>
     const hs = [hour('巳', true), hour('申')];
     for (const t of [todayHoursLine(hs)!, todayHoursShort(hs)!]) { expect(t).toContain('申时'); expect(t).not.toMatch(/巳|避开|出远门/); }
   });
-  it('白天的都犯截路，就不推荐，也不拿夜里的顶上', () => {
-    expect(todayHoursShort([hour('巳', true), hour('子')])).toBeUndefined();
+  it('白天的都犯截路，照样推白天的，不拿夜里的顶上（D-0045）', () => {
+    expect(todayHoursShort([hour('巳', true), hour('子')])).toMatch(/巳时/);
   });
 });
 

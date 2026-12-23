@@ -45,7 +45,7 @@ it('成绩「还不知道」：两周里不问，到了再问（r06-N2）', () =
 });
 it('问考研的，记了出成绩那天就从那天算；没记的等一个多月（r06-N4、L01-W）', () => {
   const a = { q: '考研能不能过', date: '2026-12-20', time: '12:00', gong: '大安' } as Ask;
-  expect(askFrom(a, ['2026-12-26'], ['2027-02-20'])).toBe('2027-02-21');
+  expect(askFrom(a, ['2026-12-26'], ['2027-02-20'])).toBe('2027-02-20'); // 当天就问（L01-DD）
   expect(askFrom(a, ['2026-12-26'])).toBe('2027-01-31');
   expect(askFrom({ ...a, q: '面试顺不顺' }, ['2026-12-26'])).toBe('2026-12-27');
 });
@@ -110,7 +110,7 @@ describe('第二批（L01、N07、r07、r05）', () => {
   it('出成绩以后接着问下一件：下一场、回家、开学哪天（L01-Y）', async () => {
     for (const [d, h] of [['2027-01-14', '20:30'], ['2027-01-16', '09:00']]) {
     at(d, h);
-    const t = await face('#/today', { tag: `r17c-next${d}`, ls: { 'huangli.kept.v1': JSON.stringify({ next: [{ name: '考试出成绩', date: '2027-01-14', hash: '#/today?d=2027-01-14' }] }) }, act: async (c) => { for (let i = 0; i < 30; i++) { const b = [...c.querySelectorAll('button')].find((x) => /考试出成绩|另有 1 件/.test(x.textContent ?? '')); if (b) { fireEvent.click(b); break; } await new Promise((r) => setTimeout(r, 150)); } for (let i = 0; i < 30 && !/接下来有哪件/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 150)); } });
+    const t = await face('#/today', { tag: `r17c-next${d}`, ls: { 'huangli.kept.v1': JSON.stringify({ next: [{ name: '考试出成绩', date: '2027-01-14', hash: '#/today?d=2027-01-14' }] }) }, act: async (c) => { for (let i = 0; i < 30; i++) { const b = [...c.querySelectorAll('button')].find((x) => /考试出成绩|另有 1 件/.test(x.textContent ?? '')); if (/接下来有哪件/.test(c.textContent ?? '')) break; /* 当天自己就打开着 */ if (b) { fireEvent.click(b); break; } await new Promise((r) => setTimeout(r, 150)); } for (let i = 0; i < 30 && !/接下来有哪件/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 150)); } });
     expect(t).toMatch(/接下来有哪件/); expect(t).toMatch(/开学哪天/);
     }
   });

@@ -50,9 +50,9 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
       cleanup();
       const row = zhis(farRowSay(far).replace(/(\S)、(?=\S+时)/g, '$1时、'));
       if (clock.join() !== row.join()) off.push(`${d} 盘${clock} 文字${row}`);
-      // 首屏推荐的，盘上都不带「避」；白天的吉时全带「避」的那天不推荐（D-0042 第二节第 5 条，L02-9）
+      // 首屏先推盘上不带「避」的；最好那一等全带「避」的照样推（D-0045）
       const { pick } = todayHoursPick(hours);
-      if (pick.some((h) => far.includes(h.zhi))) off.push(`${d} 首屏「${todayHoursShort(hours)}」盘${far}`);
+      if (pick.some((h) => far.includes(h.zhi)) && !pick.every((h) => far.includes(h.zhi))) off.push(`${d} 首屏「${todayHoursShort(hours)}」盘${far}`);
       // 逐时辰的原因：标了的说避开，不又说「利出门」
       for (const h of hours) if (far.includes(h.zhi) && /吉/.test(h.verdict) && (!/出远门/.test(hourWhy(h)) || /利出门/.test(hourWhy(h)))) off.push(`${d} ${h.zhi} ${hourWhy(h)}`);
       // 选日子「出行」判凶的，盘上不是凶就是跑长途避

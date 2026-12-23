@@ -606,7 +606,7 @@ export const partnerSay = (ps: { name: string; zheng: boolean; gz: string }[], c
   // 第八轮 R5（n3、w2）：和冲家里人同一种轻重——正冲的要一起出面就另挑，属相相冲的当天留意；都不影响等级（「古书说最要避开」和「只作提醒」不再并列）
   return `${[
     z.length ? `${day}正冲${z.map((h) => `${partnerLabel(h.name)}（${h.gz}年生，属${chong}）`).join('、')}：要一起出面的，可以另挑日子` : '',
-    n.length ? `${z.length ? '也' : day}冲${n.map((h) => partnerLabel(h.name)).join('、')}（属${chong}）：当天留意即可` : '',
+    n.length ? `${z.length ? '也' : day}冲${n.map((h) => partnerLabel(h.name)).join('、')}（属${chong}）：只是合伙，能办，当天留意；两位都要到场、由对方主事的，换一天` /* 换到对方那套资料看是「不宜」，两处说成一句（r20-30-1） */ : '',
   ].filter(Boolean).join('；')}。`; // 第八轮 T3.3：不说「不影响日子的等级」
 };
 /** 「今天不冲 X」的 X（第六轮 B-09：今日页、选日子页当天黄历同一说法）：只一个人写称呼（属X），一个人没起称呼是「你（属X）」；几个人写「你和家里人」或「『套名』的人」。 */

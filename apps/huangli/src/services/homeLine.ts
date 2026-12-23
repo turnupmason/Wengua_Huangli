@@ -164,7 +164,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 手术、婚礼、考试 */ big?: true; /** 过节、应景的，不是他自己的事 */ fest?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true }
 /** 家里的日子、我家一改就重算。 */
@@ -188,17 +188,17 @@ export const jiPast = (): string[] => { const s = soonSaved(); return s?.key ===
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   const born = bornAsk(today);
   const asked: LineItem[] = [
-    ...askList(today).map((x) => askItem(x, today)),
+    ...askList(today).filter((x) => x.event !== 'anchuang' || !comingDates('').some((y) => y.date === x.date && (y.event === 'banjia' || y.event === 'jiaqu')) /* 搬家、结婚当天的床，不另问一遍 */).map((x) => askItem(x, today)),
     ...(born ? [{ key: 'born', name: '宝宝出生了吗？', date: born.date, sang: false, hash: '#/today?jia=1', ask: 'born' as const, of: '宝宝出生' }] : []),
   ];
   // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
   const passed = openDates(today).some((x) => x.event === 'kaoshi') ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && x.date < today && daysTo(today, x.date) <= 3 && readAsk()[`${x.name}|${x.date}`] !== 'x');
   asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了，过了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
-  asked.push(...(readKept().next ?? []).filter((x) => x.name === DEBT && x.date < today && daysTo(today, x.date) <= DEBT_DAYS && readAsk()[`${x.name}|${x.date}`] !== 'x')
+  asked.push(...(readKept().next ?? []).filter((x) => x.name === DEBT && x.date <= today && daysTo(today, x.date) <= DEBT_DAYS && readAsk()[`${x.name}|${x.date}`] !== 'x')
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
-  const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key));
+  const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key) && !(x.name === DEBT && x.date === today) /* 上面已经在问 */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [today, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）
   // 同一件事不说两遍（N19-4）：生日记在家里、又定了哪天请客的，并成一句
@@ -215,18 +215,20 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     ...own.map((x) => { const { key, name, date, sang, hash, event } = x, note = memoOf(x)?.say; return { key, name, date, sang, hash, event, ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
-  // 手术、婚礼、考试一直在头一条（10-O、N04-14）；再是今天、明天的事，等着答的，自己定的和家里的照日子；过节的排最后
+  // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后
   const big = all.filter((x) => (/术$|考试|面试/.test(x.name) && !memoOf(x)) || x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证'));
-  const near = all.filter((x) => !big.includes(x) && !x.fest && daysTo(x.date, today) <= 1);
+  const near = all.filter((x) => !x.fest && daysTo(x.date, today) <= 1);
   const hold = heldDates(today).filter((x) => x.at <= today).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
-  const rest = all.filter((x) => !big.includes(x) && !near.includes(x));
-  return [...big, ...near, ...asked, ...hold, ...rest.filter((x) => !x.fest), ...rest.filter((x) => x.fest)];
+  const rest = all.filter((x) => !near.includes(x)).map((x) => (big.includes(x) ? { ...x, big: true as const } : x));
+  const soonBig = rest.filter((x) => x.big && daysTo(x.date, today) <= 14); // 半个月里要手术、考试、办婚礼的，还是在问话前面
+  return [...near, ...soonBig, ...asked, ...hold, ...rest.filter((x) => !x.fest && !soonBig.includes(x)), ...rest.filter((x) => x.fest)];
 }
 /** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」；soon：今天、明天还有别的事，不收进「另有」里。一件都没有给 null。 */
 export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number; soon?: string } | null {
   const a = xs[0];
   if (!a) return null;
-  if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1 };
+  const bigSay = ((x) => (x && !isSecret(x.name, x.event) ? leftSay(x.name, daysTo(x.date, today), x.sang || x.is) : undefined))(xs.find((x) => x.big && x.date !== a.date));
+  if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1, soon: bigSay };
   const same = xs.filter((x) => !x.ask && x.date === a.date && x.sang === a.sang);
   let n = same.length;
   while (n > 1 && same.slice(0, n).map((x) => x.name).join('、').length > 12) n--;
@@ -235,7 +237,7 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   if (n > 1 && same.some((x) => isSecret(x.name, x.event))) n = 1;
   const said = same.slice(0, n);
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1 };
-  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) : undefined };
+  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay : bigSay };
 }
 /** 页面用：定了、去掉了、点了「办完了」都跟着变。 */
 export function useOpen(today: string): Coming[] {

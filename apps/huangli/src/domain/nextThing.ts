@@ -18,13 +18,18 @@ const LAO = '老习俗';
 /** today 之前的月份挑不了，从今天那个月起。 */
 const go = (e: EventId, date: string, today: string) => ({ e, hash: `#/pick?e=${e}&m=${(date > today ? date : today).slice(0, 7)}` });
 /** date：定的那天；宝宝是生日或预产期。wedding：领证的人已定的婚礼；death：过世那天。 */
-export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string } = {}): Step[] {
+export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string; name?: string; /** 说了不办婚礼 */ noWed?: boolean; /** 「我家」里填了店铺 */ shop?: boolean } = {}): Step[] {
   const year = (what: string): Step => ({ name: `${what}一周年`, when: '满一年', date: yearsOn(date, 1) });
   const huimen = (w?: string): Step => ({ name: '回门', when: '婚礼第三天', ...(w ? { date: plus(w, 2) } : {}), src: LAO, note: '婚礼当天算第一天；也有当天就回的，问问家里长辈。' });
   const bed = (w: string): Step => ({ name: '安床', when: '婚礼前几天', ...go('anchuang', new Date(Date.parse(w) - 7 * 864e5).toISOString().slice(0, 10), today), src: LAO, note: '新床在婚礼前铺好。' });
-  if (chain === 'cert') return [
+  // 只领证的先给一周年，婚礼那几条排后面，说了不办就不列（r15-N1）
+  if (chain === 'cert') return [year('领证'), ...(o.noWed ? [] : [
     { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', date, today), note: '办酒席的日子和领证分开挑。' },
-    bed(o.wedding ?? date), huimen(o.wedding), year('领证')];
+    ...(o.wedding ? [bed(o.wedding), huimen(o.wedding)] : [])])];
+  if (chain === 'engage') return [
+    ...(/^(订婚|定亲|文定|提亲)/.test(o.name ?? '') ? [{ name: '过大礼', when: '订婚以后、婚礼以前', e: 'dinghun' as const, hash: `#/pick?e=dinghun&m=${(date > today ? date : today).slice(0, 7)}&n=${encodeURIComponent('过大礼')}`, note: '男方把聘礼送到女方家；也有和订婚同一天的，两家商量。' }] : []),
+    { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', date, today) }, bed(o.wedding ?? date)];
+  if (chain === 'bed') return [{ name: '书桌摆哪边', when: '有空就能挪', hash: '#/tuisuan/wenchang', note: '不用动工，填出生年就看得到。' }];
   if (chain === 'wed') return [bed(date), huimen(date), year('结婚')];
   if (chain === 'baby') {
     const due = date > today;
@@ -49,8 +54,13 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     { name: '初五迎财神、开市', when: '过完年', date: nextLunar(1, 5, plus(date, 1)).date, src: LAO },
     { name: '初八开工', when: '过完年', date: nextLunar(1, 8, plus(date, 1)).date, src: LAO, note: '年后开市多在初四到初八，各地不一，照习俗的日子办就好。' }, year('开业')];
   if (chain === 'car') return [
+    ...(/过户/.test(o.name ?? '') ? [] : [{ name: '过户、上牌', when: '提车以后，要上班日办', e: 'qiyue' as const, hash: `#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent('过户')}`, note: '二手车要两边一起去，先问车管所要带什么。' }]),
     { name: '头一次出远门', when: '提车以后', ...go('chuxing', date, today) },
     { name: '车险续保', when: '约一年', date: yearsOn(date, 1), note: '多是一年一续，以保单上的日子为准。' }];
+  // 有店的，签完是装修、开业，不是搬家、买车（r20-30-5）
+  if (chain === 'deal' && o.shop) return [
+    { name: '装修开工', when: '店面交到手以后', ...go('zhuangxiu', date, today) },
+    { name: '开业', when: '装修好、执照办下来', ...go('kaiye', plus(date, 45), today) }];
   if (chain === 'deal') return [
     { name: '搬家', when: '买房、租房的', ...go('banjia', date, today) },
     { name: '头一次出远门', when: '买车的', ...go('chuxing', date, today) }];
@@ -88,6 +98,9 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/年后开工|复工/, { far: ['问清工人哪天到、回来几个', '停了一阵的机器列一遍，要修的先约师傅'], week: ['机器先空转试一遍，水电也查一查', '头几天的料备好，和供货的对好哪天送'], eve: ['开工红包装好，开工饭定个地方', '群里说一声几点到、先做哪样'] }],
   [/面试/, { week: ['地点、联系人、要带的材料对一遍'], eve: ['衣服、简历备好', '路上多留半小时'] }],
   [/搬家|入宅|入伙/, { now: ['要定做的柜子、家具先量尺寸，问清多久能送到', '旧房的租约哪天到期、押金怎么退，先看一眼', '新房还差哪几样没弄完，列个单子'], far: ['约搬家公司，周末和月底要早约', '旧房退租、新房交钥匙的日子对好', '要换的家具、电器先下单，说好哪天送'], week: ['约好搬家公司，问清几点到、要不要预约电梯', '水、电、燃气过户，网络移机', '老习俗：米和水先送到新家'], eve: ['证件、钥匙、贵重东西单独一包，自己带', '第二天要用的装一箱：洗漱、充电器、换洗衣服'] }],
+  [/安床/, { week: ['量一下床和门、窗、衣柜的距离，摆过去别挡路'], eve: ['把地方先腾出来，床底扫干净', '床单被套洗好晒好'] }, ['anchuang']],
+  [/过户|上牌/, { week: ['问清要带什么、要不要预约、那天上不上班'], eve: ['证件、车的登记证和行驶证放一起'] }],
+  [/过大礼|下聘|聘礼|彩礼|纳采/, { week: ['聘礼照两家商量的单子备齐', '谁送去、几点到，先和女方家说好'], eve: ['单子对一遍，红包、红纸装好'] }],
   [/领证/, { week: ['问清要带什么、要不要预约、那天上不上班', '看一眼证件有没有过期，拍好合照'], eve: ['证件、照片装进一个袋子', '说好几点在哪儿碰头'] }],
   [/婚礼|结婚|嫁娶/, { now: ['酒店或场地先订下来，好日子订得早', '婚庆、司仪、摄影、化妆先约好', '客人名单两家先写一份，估一下几桌'], d90: ['婚纱照拍好，礼服、西装去试', '请帖、喜糖的样子定下来', '婚假、蜜月的证件和票先办'], far: ['请帖发出去，问清来几个人', '礼服试好，要改的来得及', '接亲的车、化妆、摄影再确认一遍', '外地来的客人先订好住处'], week: ['和酒店、司仪、摄影再对一遍时间和人数', '红包、喜糖分好装好'], eve: ['戒指、红包、敬茶的东西交给一个人管', '把化妆、接亲的钟点发给所有人', '手机充满电，早点睡'] }],
   [/^开业|开张/, { now: ['执照、许可证先去问清要办哪些、多久能下来', '铺面的合同、装修哪天能完，先定下来', '设备、招牌先问价，要定做的先下单'], far: ['执照、许可证办到哪一步，问清还差什么', '招牌、桌椅、设备哪天能到，和师傅对一遍', '头一批货和人手先定下来'], week: ['执照、许可证挂好，收款码试一遍', '给亲友、老客人发消息，说好几点开门'], eve: ['招牌灯、音响试一次，零钱备好', '花篮、红绸先摆到位'] }],

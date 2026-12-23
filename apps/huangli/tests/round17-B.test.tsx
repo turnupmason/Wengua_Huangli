@@ -36,10 +36,11 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
     const p = await at('2027-01-05T09:07', '#/pick?e=chuxing', { jia: N18, ls: ROAD });
     const t = p.lines.join(' / ');
     expect(t).toMatch(/1月9日（周六）[^月]*凶[^月]*这个月非走不可的，这天比别的好些/);
-    expect(t.indexOf('1月9日（周六）')).toBeLessThan(t.search(/2月\d+日（/));
-    expect(t).toMatch(/2月14日（周日）/);
+    expect(t.indexOf('1月9日（周六）')).toBeLessThan(t.search(/2月14日（周日） 上吉/));
+    expect(t).toMatch(/赶着回家的，2月5日除夕也是上吉/); // r09-A1：不当头一个，可也要说
+    expect(t).not.toMatch(/逢除夕，不讲究/);
     const home = await at('2027-01-05T09:12', '#/today', { jia: N18, ls: ROAD, tag: '接着看' }); // 首页那格、「接着看」和这张卡同一天，不推除夕
-    expect(home.txt).toMatch(/接着看出远门：2月14日/);
+    expect(home.txt).toMatch(/接着看出远门：2月5日（周五）除夕，年后 2月14日/);
     expect(home.txt).not.toMatch(/出远门 ?\n?2月5日/);
   }, 240_000);
   it('从首页点进出远门，凶的那天停在最上面，填没填生日一样', async () => {
@@ -54,7 +55,7 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
     } finally { Element.prototype.scrollIntoView = old; }
   }, 240_000);
   it('清早 5–7 点出发的补一句「天亮再走」，只给出远门；设置里写西藏、新疆也按北京时间', async () => {
-    expect(await bestHour('chuxing', '出远门', '2027-01-15')).toBe('钟点挑卯时（5–7 点，清早），天亮再走');
+    expect(await bestHour('chuxing', '出远门', '2027-01-15')).toBe('钟点挑卯时（5–7 点，清早）；天没亮、赶不上的，照车票走就行');
     for (let i = 1; i < 40; i++) expect(await bestHour('qiyue', '签约', shift('2026-12-22', i))).not.toContain('天亮再走');
     const p = await see('#/today', { tag: '设置', act: tap(/^设置$/) });
     expect(p.txt).toContain('西藏、新疆也按北京时间，手表几点就看几点');
@@ -153,7 +154,8 @@ describe('C～E、G、H', () => {
   }, 240_000);
   it('E：平常写「今天冲你，平常过日子没影响」；明天有定好的事，前一晚不放', async () => {
     const day = await at('2026-12-27T20:05', '#/today', { jia: R07 });
-    expect(day.txt).toContain('今天冲你（属蛇），平常过日子没影响');
+    expect(day.txt).toContain('今天冲你，大事另挑日子，平常事照常');
+    expect(day.txt.match(/今天冲你/g)).toHaveLength(1); // 不说两遍（r04-31-6、r20-30-6）
     expect(day.txt).not.toMatch(/干支都相冲/);
     const eve = await at('2026-12-27T20:05', '#/today', { jia: R07, ls: go, tag: '前一晚' });
     expect(eve.el.querySelector('.leaf-chong-top')).toBeNull();
@@ -163,7 +165,7 @@ describe('C～E、G、H', () => {
     const t = jieLocalDay('当地 1月6日 1:10（北京时间 1月5日 22:10）交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月', '2027-01-05');
     expect(t).toBe('当地 1月6日 1:10（北京时间 1月5日 22:10）交小寒：这天照历书算十二月；当地的时辰都还在交节以前，按十一月排');
   });
-  it('H：好钟点过了、剩下的跑长途要避开，一遍读懂', () => {
-    expect(leftSay({ good: [], past: [{ zhi: '辰' }], rest: [{ zhi: '未' }, { zhi: '申' }, { zhi: '酉' }] } as never)).toBe('今天 13–19 点平常办事还能用，跑长途别挑');
+  it('H：好钟点都过了，一遍读懂', () => {
+    expect(leftSay({ good: [], past: [{ zhi: '辰' }], jh: undefined } as never)).toBe('今天的好钟点过了，平常事照常');
   });
 });

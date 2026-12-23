@@ -1,5 +1,5 @@
 /** 「办完一件，接下一件」里首页也要用的几句：认是哪一串、办完第二天怎么问。不碰历法；每一步是哪天在 nextThing.ts。 */
-export type Chain = 'cert' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'reno' | 'quit' | 'sang';
+export type Chain = 'cert' | 'engage' | 'bed' | 'wed' | 'baby' | 'move' | 'open' | 'car' | 'deal' | 'house' | 'reno' | 'quit' | 'sang';
 /** 按倒数里的叫法认（domain/countdown.ts dayName、日课单的叫法、用户看到的「领证」）。 */
 /**
  * 「记一下」的日子：出成绩、发工资、付款、交房、合同到期，只是记着哪天，不是要去办的那件事（L01-S、N01-23）。只在这里认；提醒、首句、四格、清单都问它。
@@ -19,14 +19,14 @@ export function memoOf(x: { name: string; event?: string; sang?: boolean; every?
   const m = MEMO.find(([re]) => re.test(x.name));
   return m ? { at: m[1], say: m[2] } : x.every ? { at: [1, 0], say: '' } : undefined;
 }
-const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^安床$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
 export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye' };
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
 export const VAX = /疫苗|打针|接种|预防针/;
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门、打疫苗。看病、考试、理发不问。 */
-export const asks = (name: string) => !!chainOf(name) || VAX.test(name) || /^(满月酒|百日宴|出远门|年后开工|约会|相亲|见家长)$/.test(name);
+export const asks = (name: string) => !!chainOf(name) || /^过户|^上牌|^安灶$|^安门$/.test(name) || VAX.test(name) || /^(满月酒|百日宴|出远门|年后开工|约会|相亲|见家长)$/.test(name);
 
 const NOUN = /礼$|酒$|宴$/;
 /** 问几天以内的；过了就不再问。 */
@@ -57,11 +57,15 @@ export function doneWord(name: string, event?: string): string {
   return /^搬/.test(name) ? '搬过了' : '办过了';
 }
 /** 「办完了」那颗按钮：装修选的是开工那天，砸第一锤不叫办完（N24-1）。 */
+/** 同一个事项里另算一件的：过大礼不是订婚，过户不是买车（r11-B2、r09-A4）。word 是这会儿在挑的叫法，没说叫法的不分。 */
+const OWN_ONE = /^(过大礼|下聘|送聘礼|彩礼|纳采)$|^(过户|上牌)/;
+export const isOwnOne = (word: string) => OWN_ONE.test(word);
+export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
 export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */
-const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚/, '订完婚了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
+const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚|^定亲/, '订完婚了', '还要再挑的'], [/^(过大礼|下聘|送聘礼|彩礼|纳采)/, '过完大礼了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
 export const doneOnce = (name: string, sang = false) => ONCE.find(([re]) => re.test(name)) ?? (sang ? [/./, '办完了', '还要再挑的'] as const : undefined);
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

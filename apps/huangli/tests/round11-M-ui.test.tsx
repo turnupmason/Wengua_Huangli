@@ -78,7 +78,7 @@ describe('接下一件', () => {
     render(<NextThing name="领证" date="2027-01-08" today="2026-12-22" />);
     fireEvent.click(screen.getByLabelText('说好几点在哪儿碰头'));
     expect(ticked({ name: '领证', date: '2027-01-08' })).toEqual(['说好几点在哪儿碰头']);
-    expect(text()).toMatch(/婚礼.*5月1日.*安床.*去挑.*回门.*5月3日.*领证一周年.*2028年1月8日/);
+    expect(text()).toMatch(/领证一周年.*2028年1月8日.*婚礼.*5月1日.*安床.*去挑.*回门.*5月3日/);
   });
   it('昨天搬家：顺利的记成纪念日、给下一件；改期的带回选日子', () => {
     addPicked('banjia', '2027-01-23');

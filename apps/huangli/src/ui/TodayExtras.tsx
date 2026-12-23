@@ -8,11 +8,11 @@ import { lazyRetry, useRemote } from './common';
 import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
-import { feastOf, openDates } from '../services/homeLine';
+import { openDates } from '../services/homeLine';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
-import { examDays, resultDays } from '../services/picked';
+import { examDays, lastEvent, resultDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -47,14 +47,18 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   const near = eve && !!md && [14, 29, 30].includes(md[1]);
   const next = useRemote(near ? `moon:${date}` : null, digest).data?.find((x) => x.d === tm)?.l;
   const soon = near ? /(初一|十五)$/.exec(next ?? '')?.[1] : undefined;
+  const [jia] = useJia();
   const names = useShen(lunarLabel);
   const bai = md?.[1] === 1 ? '初一' : md?.[1] === 15 ? '十五' : '';
   // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
   const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
-  const bai1 = useRemote(/"moon":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
+  const bai1 = useRemote(/"(?:moon|ya)":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
   const ahead = bai1 && <p className="leaf-extra"><a href={bai1.say.startsWith('明天') || /^(初一|十五)/.test(bai1.say) ? `#/today?d=${bai1.date}` : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
   if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
+  const ya = eve && (md?.[1] === 2 || md?.[1] === 16) && (/"ya":true|土地公/.test(mine) || lastEvent() === 'jisi' || !!jia.places?.some((p) => p.shop));
+  if (ya) return <p className="leaf-extra"><a href={/"ya":true/.test(mine) ? '#/today?to=hours' : '#/tixing?to=ya'}>{withGo(`今天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公${/"ya":true/.test(mine) ? '，看几点好' : '；每月前一晚提醒你？'}`)}</a></p>;
   if (!names.length && !bai) return ahead || null;
+  // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
   return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{ahead}</>;
 }
@@ -69,8 +73,8 @@ export function kidSay(name: string, birth: string, date: string, day: string, p
 }
 export function KidLine({ date, day }: { date: string; day: string }) {
   const [jia] = useJia();
-  // 定了哪天请客的，上面倒数那行已经说了周岁还有几天（N19-4）
-  const fed = openDates(date).flatMap((x) => feastOf(x)?.date ?? []);
+  // 当天请的，上面倒数那行已经说了还有几天（N19-4）；另挑一天请的，满月那天照说（r13-B2）
+  const fed = openDates(date).filter((x) => /满月|百日|周岁/.test(x.name)).map((x) => x.date);
   const says = (jia.kids ?? []).map((k) => kidSay(k.name?.trim() || '宝宝', k.birth ?? '', date, day, ISO.test(k.birth ?? '') && kidMarks(k.birth!).some(([, d]) => d >= date && fed.includes(d)))).filter(Boolean);
   return says.length ? <>{says.map((t) => <p key={t} className="leaf-extra">{tidy(t)}</p>)}</> : null;
 }
@@ -165,9 +169,9 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
 const NextOn = lazyRetry(() => import('./NextThing').then((m) => m.NextOn), '下一件');
 /** 昨天问的那一课准不准（第十一轮 r39-2，domain/asks.ts）：一行，点了就记下；看病、轻生这类不会被记。只读这台设备，不联网。 */
 export function AskBack({ today }: { today: string }) {
-  const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
+  const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; name: string; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today, undefined, examDays(), resultDays()), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); if (on) setX({ back, name: back ? m.askName(back.ask.q) : '', mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   useAsk('back', !!x?.back && !done);
   if (!x?.back) return null;
   const { ask, when } = x.back;
@@ -175,7 +179,7 @@ export function AskBack({ today }: { today: string }) {
   return (
     <div className="today-ask-back" role="status">
       {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
-        <p>{tidyUser(`${when}问的「${ask.q}」，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
+        <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
         <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}
     </div>

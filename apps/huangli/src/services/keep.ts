@@ -6,6 +6,7 @@
  */
 import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
 import { ymd } from '../domain/almanacShared';
+import { isGift } from './gifts';
 import { helpKind } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
@@ -26,7 +27,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
-  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine',
+  'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine', 'huangli.gifts.v1': 'mine', 'huangli.hush.v1': 'mine',
   // 日课单定稿时顺手记的倒数，跟着日课单那份文件走
   'huangli.kept.v1': 'near',
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
@@ -310,6 +311,8 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.ta.v1': ['「今天和 TA」记的人', (v) => isTa(v)],
   'huangli.drive.v1': ['常跑车，每周哪几天、几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
   'huangli.follow.v1': ['车险续保这类改过的日子', isFollow],
+  'huangli.hush.v1': ['不写是什么事的几件', (v) => Array.isArray(v) && v.length > 0 && v.length <= 40 && v.every((x) => typeof x === 'string' && x.length <= 20)],
+  'huangli.gifts.v1': ['人情账', (v) => own(v) && Object.keys(v).length > 0 && JSON.stringify(v).length <= 100000 && Object.values(v).every(isGift)],
   'huangli.kept.v1': ['发工资、付款、出成绩这些记着的日子', (v) => isKept(v)],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
@@ -392,7 +395,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
   if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台已经放满'}）`);
   for (const [k, v] of f.more) {
     const mine = readMore(k);
-    const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : undefined; // 一条一条记的，添没有的
+    const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : Array.isArray(mine) && Array.isArray(v) ? [...new Set([...mine, ...v])] : undefined; // 一条一条记的，添没有的（不写是什么事的那几件是一串叫法）
     if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
     try { localStorage.setItem(k, JSON.stringify(k === KEPT ? { ...(json(k) as Row | null), ...(both ?? (v as Row)) } : both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }

@@ -1,0 +1,91 @@
+/** 手头那件办完、定好以后，把下一件摆出来（D-0045）：下一趟、除夕打电话、在一起的日子。NextThing、TaLine 里用。 */
+import { useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { aheadOf, eveHome } from '../domain/callHome';
+import { clockOf } from '../domain/drive';
+import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
+import { guonian } from '../domain/guonian';
+import { shareBase } from '../domain/calendarShare';
+import { goAt, putDrive, readDrive, trips } from '../services/drive';
+import { addFamily, readFamily } from '../services/family';
+import { fixDay, putAsk, readAsk } from '../services/homeLine';
+import { lastTrip, nextTrips } from '../services/nextTrip';
+import { memoIcs } from '../services/nextAsk';
+import { keepDates, readKept } from '../services/picked';
+import { hasNativeBridge } from '../services/platform';
+import { readRemind, turnOn } from '../services/remind';
+import { CalendarButton } from './AddToCalendar';
+import { DateBox } from './DateBox';
+import { useRemote } from './common';
+import { tidy, tidyUser } from './tidy';
+import './next.css';
+
+const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
+/** 出过门的：下一趟哪天。头一趟的先收成一行，不是人人都常跑（r08 一年两趟）。 */
+export function TripNext({ date, today }: { date: string; today: string }) {
+  const [open, setOpen] = useState(() => trips().length > 1), [said, setSaid] = useState('');
+  const r = useRemote(open ? `trip:${today}` : null, () => nextTrips(today)), last = lastTrip(date);
+  if (readDrive().on) return null; // 常跑车的有自己的一套
+  if (said) return <p role="status">{tidy(said)}</p>;
+  if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span aria-hidden="true"> ›</span></button>;
+  if (!r.data) return <p role="status">{tidy(r.error ? '网络断了，连上再看下一趟哪天好走。' : '正在看下一趟哪天好走…')}</p>;
+  const fix = (d: string, back: boolean) => {
+    if (!fixDay('chuxing', d)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (last.at) putDrive({ go: { ...readDrive().go, [d]: last.at } });
+    if (back) fixDay('chuxing', plus(d, last.stay!), '返程');
+    setSaid(`定好了，下一趟 ${when(d)}${last.at && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(plus(d, last.stay!))}回` : ''}。首页会倒数。`);
+  };
+  return (
+    <div className="next-ask" role="group" aria-label="下一趟哪天走">
+      <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}${last.at ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后二十来天，没有特别适合出远门的，定了的照常走。')}</p>
+      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, !!last.stay)}>{tidy(`就定 ${mdOf(x.date)}${last.stay ? `，${mdOf(plus(x.date, last.stay))}回` : ''}`)}</button>)}</div>}
+      <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
+    </div>
+  );
+}
+
+const NIAN = 60;
+const nianId = (today: string) => `nian|${guonian(today).spring.slice(0, 4)}`;
+/** 离过年两个月以内、还没说过不用的。 */
+export const nianOn = (today: string) => { const g = guonian(today); return today < g.eve && gap(g.eve, today) <= NIAN && readAsk()[nianId(today)] !== 'x'; };
+/** 人在国外、和国内差着钟点的，过年头一件是打电话回家（r02）。 */
+export const awayNian = (today: string) => !!eveHome(guonian(today).eve);
+export function NianNext({ today }: { today: string }) {
+  const g = guonian(today), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false);
+  const eve = eveHome(g.eve), done = () => putAsk(nianId(today), 'x');
+  if (off) return null;
+  const small = g.rows.find((x) => x.key === 'xiaonian' && x.date > today);
+  return (
+    <div className="next-ask" role="group" aria-label="过年">
+      <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `过年还有 ${gap(g.spring, today)} 天：${small ? `小年 ${when(small.date)}，` : ''}除夕 ${when(g.eve)}。`)}</p>
+      {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
+      {!eve && hasNativeBridge() && !readRemind().fest && !set && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => { if (ok) setSet(true); })}>小年、除夕前说一声</button></div>}
+      {set && <p role="status">{tidy('好，到时说一声。')}</p>}
+      <p><a href="#/guonian" onClick={done}>{tidy('哪天做什么、年前哪天宜理发')}<span aria-hidden="true"> ›</span></a></p>
+      <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
+    </div>
+  );
+}
+
+const HUND = '在一起满 100 天';
+const TOGETHER = 'together';
+/** 和 TA 在一起的日子（r04）：满百天、每年那天提前说。记过、说不用的不再问。 */
+export function Together({ name, today = nowClock().day }: { name: string; today?: string }) {
+  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
+  const [d, setD] = useState(''), [said, setSaid] = useState(''), hund = d && plus(d, 99);
+  if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}</div>;
+  if (st === 'off') return null;
+  const save = () => {
+    if (!addFamily([{ kind: 'other', name: '在一起', m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (hund > today) keepDates('next', [...(readKept().next ?? []).filter((x) => x.name !== HUND), { name: HUND, date: hund, hash: `#/today?d=${hund}` }]);
+    setSaid(`记下了。${hund > today ? `满 100 天是 ${when(hund)}，` : ''}每年这天快到了也说一声。`);
+  };
+  return (
+    <div className="next-quick">
+      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(`和${name}哪天在一起的？满 100 天、周年提前告诉你`)}<span aria-hidden="true"> ›</span></button>
+      {st === 'form' && <div className="home-form"><label><span>哪天在一起的</span><DateBox type="date" max={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
+        <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today} onClick={save}>记下</button></div></div>}
+      <button type="button" className="is-quiet" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不用了</button>
+    </div>
+  );
+}

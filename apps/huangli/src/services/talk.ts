@@ -12,7 +12,7 @@ import { homeTip, shopDay } from '../domain/homeSay';
 import { homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
 import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
-import { comingDates, lastEvent } from './picked';
+import { comingDates } from './picked';
 
 const TALK = 'huangli.talk.v1';
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -29,8 +29,11 @@ export function saveTalks(xs: Talk[], today: string) {
   try { localStorage.setItem(TALK, JSON.stringify(xs.filter((x) => daysTo(today, x.d) <= AGAIN_DAYS))); } catch { /* 记不下：这次照排，下次可能重一句 */ }
 }
 
-/** 常开车出远门的：点过出行、近三个月或往后定过出远门（回老家）。只给跑长途避开的钟点，不说远门改天（03-B、03-I）。 */
-export const farDriver = (today: string) => readDrive().on ?? (lastEvent() === 'chuxing' || comingDates(shift(today, -90)).some((x) => x.event === 'chuxing'));
+/** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好的那趟前三天到第二天说，光看过、没定的不说（30 天验收 r25-A1、r27-C2、r09-A3：天天听「不好走」）。 */
+export const farOn = (today: string): ((d: string) => boolean) => {
+  const on = readDrive().on, ts = on === undefined ? comingDates(shift(today, -1)).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
+  return on !== undefined ? () => on : (d) => ts.some((t) => d >= shift(t, -3) && d <= shift(t, 1));
+};
 /** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
 export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
 /** 这天冲主事的人（大事听他的）或拿手机的本人时，怎么称呼。 */
@@ -42,11 +45,12 @@ export function clashOf(j: Jia, today: string) {
 /** 常出门的，这些天各说哪一句：说了每周几跑的就那几天，没说的天天说。和提醒「今天出车」同一句。怀着的、坐月子的不拿出门说事。 */
 export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> => {
   const car = readDrive();
-  return farDriver(today) && !((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow()) ? driveSays(today, car.wd ? driveDays(today) : Array.from({ length: n }, (_, i) => shift(today, i)), n) : Promise.resolve({});
+  const far = farOn(today), all = car.wd ? driveDays(today) : Array.from({ length: n }, (_, i) => shift(today, i)).filter(far);
+  return all.length && !((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow()) ? driveSays(today, all, n) : Promise.resolve({});
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
-  const h = homeNow(today), far = farDriver(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far, who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
+  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: trip[x.d]?.next });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };

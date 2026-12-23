@@ -2,7 +2,7 @@
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShare';
-import { useJia, useJiaStore, isLichunDay } from '../../../services/jia';
+import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
@@ -166,6 +166,7 @@ export default function QimingTool() {
   const [form, setForm] = useDraft<QmForm>('qiming', savedQm ?? { xing: '', ming: '', gender: (k0 ? k0.sex : kid?.sex) ?? '', len: '2', date: (k0 ?? kid)?.birth ?? '', time: (k0 ?? kid)?.time ?? '' }, jia.name);
   // 第九轮 T7（w10-R1）：生日是那个孩子的、性别还空着（早先的草稿），进来就把性别也带上
   useEffect(() => { if (k0?.sex && !form.gender && form.date === k0.birth && savedQm === undefined) setForm({ ...form, gender: k0.sex }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const due = jiaDue(jia, nowParts().date); // 按预产期先试的不算用掉那一次，生了还要按真生日核对（r13-B1）
   const [ran, setRan] = useState<QmRun | null>(null);
   const [fan, setFan] = useState<Record<number, string>>({});
   const [data, setData] = useState<QmData | 'net' | null>(null);
@@ -183,6 +184,8 @@ export default function QimingTool() {
   useEffect(() => {
     if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 「我的」点「收藏的名字」进来：停在那张单子上，不从空表单找起（r23-C）
+  useEffect(() => { if (data && data !== 'net' && /[?&]fav=1/.test(location.hash)) requestAnimationFrame(() => { const el = document.getElementById('qm-fav'); el?.scrollIntoView?.({ block: 'start' }); el?.focus?.({ preventScroll: true }); }); }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
   // 别的设备合进来的、另一个标签页改的：重读，不然下一次收藏会拿旧单子盖掉（D-0041）
   useEffect(() => { const on = () => setFav(loadFav()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []);
   const saveFav = (l: QmFav[]) => {
@@ -546,7 +549,7 @@ export default function QimingTool() {
     );
     res = (
       <>
-        <Spend input={{ ...rf, gender: ran.form.gender, ...(ran.fromList ? { ming: '' } : {}) }} /* 从名单点进一个名字的，留的是那份名单 */ />
+        {ran.form.date !== due && <Spend input={{ ...rf, gender: ran.form.gender, ...(ran.fromList ? { ming: '' } : {}) }} /* 从名单点进一个名字的，留的是那份名单 */ />}
         {hasMing && ran.fromList && from.current && <p className="qm-back no-print"><button type="button" onClick={() => history.back()}>‹ 回到{TWIN[ran.form.gender] ? '名单' : ` ${pz.length} 个名字`}</button></p>}
         {ming}
         {suggest}
@@ -655,7 +658,7 @@ export default function QimingTool() {
   // 收藏的名字不必先点「测算」才看得到（第四轮 I-50）：字表取到了就列
   const favGrade = (n: number) => (data && data !== 'net' ? gradeOf(n, data.t81) : '');
   const favSec = fav.length > 0 && data && data !== 'net' && (
-          <section className="pro-card qm-fav" id="qm-fav">
+          <section className="pro-card qm-fav" id="qm-fav" tabIndex={-1}>
             <h3>收藏的名字<small>{tidy(`${stays('home')}，最多 12 个`)}</small></h3>
             {/* 第十轮 p23-2：原来是六列的表，手机上错位、对不上谁是谁——一个名字一张卡 */}
             {/* 第十一轮 r23-8：按男孩、女孩分开放，两个孩子好比 */}
@@ -723,7 +726,7 @@ export default function QimingTool() {
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
-        {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex ?? '', time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
+        {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex || form.gender /* 没填性别的，不动他自己选的（r13-B5） */, time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
         <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}

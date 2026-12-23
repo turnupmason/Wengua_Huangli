@@ -113,9 +113,9 @@ describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
 
 describe('推荐的时辰（L02-9）', () => {
   const h = (zhi: string, jielu = false) => ({ zhi, range: '9–11 点', verdict: '大吉', ji: [], xiong: [], notes: jielu ? ['出门注意：截路空亡'] : [] }) as never;
-  it('要避开出远门的不推；白天只剩这种就不推荐，不拿夜里的顶', () => {
+  it('先给不用避开出远门的；白天那一等全要避开的照样推，不拿夜里的顶（D-0045）', () => {
     expect(todayHoursPick([h('巳', true), h('申')]).pick.map((x: { zhi: string }) => x.zhi)).toEqual(["申"]);
-    expect(todayHoursShort([h('巳', true), h('子')])).toBeUndefined();
+    expect(todayHoursShort([h('巳', true), h('子')])).toMatch(/巳时/);
   });
 });
 

@@ -2,7 +2,7 @@
  * 推算「小六壬」：填公历日期、时刻（默认此刻），换成农历月日与时辰，掐指数六宫；先答问的那件事，再说这一宫，别的几样和两部书原话收起。逻辑在 domain/xiaoliuren.ts。
  */
 import { useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { ASK_SAY, GONGS, MON_CN, askKindOf, askTodo, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
@@ -11,7 +11,7 @@ import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
-import { helpKind, type HelpKind } from '../../../domain/qiuzhu';
+import { helpKind, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 import { addAsk, askLater, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
 import { KeepNote } from '../../KeepLine';
 
@@ -56,14 +56,22 @@ export default function XiaoliurenTool() {
   const cast = (f: F) => { const l = lunarOf(f.date, f.time); return xiaoliuren(l.month, l.day, l.zhi, l.leap); };
   const [res, setRes] = useState<Xlr | null>(() => (friend ? cast(friend) : null));
   const [help, setHelp] = useState<HelpKind | null>(null);
+  /** 「撑不住了」：先问是事情上的，还是人很难受（r28-新1） */
+  const [unsure, setUnsure] = useState('');
   const { fail, ok, at } = useBad();
-  const box = useReveal(help ?? (friend ? null : res));
-  const run = () => {
+  const box = useReveal(help ?? (unsure || (friend ? null : res)));
+  const run = (sure = false) => {
     setFriend(null);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
     const sos = helpKind(form.q);
     setHelp(sos);
     if (sos) {
+      ok();
+      setRan(form);
+      return setRes(null);
+    }
+    setUnsure(!sure && isUnsure(form.q) ? form.q!.trim() : '');
+    if (!sure && isUnsure(form.q)) {
       ok();
       setRan(form);
       return setRes(null);
@@ -99,7 +107,7 @@ export default function XiaoliurenTool() {
       <Form
         title="掐指一算"
         runLabel="起一课"
-        onRun={run}
+        onRun={() => run()}
         stale={!!ran && !friend && JSON.stringify(ran) !== JSON.stringify(form)}
       >
         <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后可以回来标准不准。`}</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
@@ -112,6 +120,11 @@ export default function XiaoliurenTool() {
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课：'} />}
+        {unsure && <>
+          <p><b>{tidyUser(`你说的「${unsure}」，是事情太多，还是人很难受？`)}</b></p>
+          <CrisisHelp kind="life" lead="人很难受的：" />
+          <p><button type="button" onClick={() => run(true)}>说的是事情，起一课</button></p>
+        </>}
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', a = answerOf(g.name, q);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];

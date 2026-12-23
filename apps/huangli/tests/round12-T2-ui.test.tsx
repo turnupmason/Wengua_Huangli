@@ -108,12 +108,12 @@ describe('时辰盘', () => {
   }, 60_000);
   it('好时辰都要避开跑长途的，照实说还有哪几个（L03-E）；晚上还有亥时的写「白天的好时辰已过」（N01-6）', async () => {
     let c = page('2026-12-29', '14:00');
-    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天15.19点平常办事还能用，跑长途别挑/ /* 十七轮 r07-N5 */));
+    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天还能用：申时.*跑长途避开申时/));
     expect(T(c, '.today-hours')).not.toMatch(/好时辰都已过/);
     expect(T(c, '.zl-clock')).toMatch(/长途避/);
     cleanup();
-    c = page('2026-12-23', '20:15');
-    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天的好钟点过了|平常办事还能用/));
+    c = page('2026-12-23', '21:15');
+    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天的好钟点过了/));
   }, 60_000);
 });
 

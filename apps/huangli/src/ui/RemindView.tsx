@@ -126,7 +126,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       ['picked', picks.length > 0 && mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
       ['cut', r.cut && <Row on set={(v) => void change({ cut: v }, v)} title="该理发了">
-        <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。')}</p>
+        <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前三天说，好先约；到四周还没有合适的，就那天说。')}</p>
       </Row>],
       ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
         <p className="remind-note">{tidy('生日、忌日、纪念日，宝宝满月、百日、周岁，提前几天和当天早上各说一次。')}{TO_MINE}</p>
@@ -142,6 +142,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
       </Row>],
+      ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙">
+        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。')}</p>
+      </Row>],
       ['gods', shen.length > 0 && (
         <section className="remind-card">
           <h2>我拜的神</h2>
@@ -150,7 +153,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         </section>
       )],
       ['ta', ta && <Row on={r.ta ? r.ta === true : !!r.daily} set={(v) => void change({ ta: v ? true : 'off' }, v)} title={`和${ta.name}合适见的日子`}>
-        <p className="remind-note">{tidyUser(`前一晚说一声，一周最多两回，不天天说。`)}</p>
+        <p className="remind-note">{tidyUser(`每周四晚上说周末哪天见；平常日子合适的，前一晚说一声。一周最多三回。`)}</p>
       </Row>],
       ['day', <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天说一句">
         {(r.daily || to === 'day') && <div className="remind-chips" role="group" aria-label="什么时候说">{([['08:00', '早上说今天'], ['21:00', '晚上说明天']] as const).map(([t, s]) => <button key={t} type="button" aria-pressed={!!r.daily && eveningAt(r.daily) === eveningAt(t)} onClick={() => void change({ daily: t }, !r.daily)}>{s}</button>)}</div>}
@@ -176,12 +179,12 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   );
 }
 
-const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['jie', '节气和节日', '只标在日历上，不响'], ['day', '每天一句', '宜什么、几点好']];
+const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['nian', '过年要备的几天', '尾牙、小年送灶、除夕、初五、初八开工、拜天公，前一晚提醒'], ['ya', '初二、十六做牙', '做生意拜土地公的，前一晚提醒'], ['jie', '节气和节日', '只标在日历上，不响'], ['day', '每天一句', '宜什么、几点好']];
 function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen: string[]; when: When }) {
   const r = useRemind();
   const gods = r.gods ?? [];
-  const ask = useTo(), to = /^(moon|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
-  const [ks, setKs] = useState(to === 'day' ? ['day'] : ['moon', 'jie']);
+  const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
+  const [ks, setKs] = useState(ask === 'ya' ? ['ya', 'nian'] : to === 'day' ? ['day'] : ['moon', 'nian', 'jie']);
   const [msg, setMsg] = useState('');
   const box = useRef<HTMLInputElement>(null);
   const base = new URL(`${apiBase()}/api/almanac/cal.ics`, location.href);
