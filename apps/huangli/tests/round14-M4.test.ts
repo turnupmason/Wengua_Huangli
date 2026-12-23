@@ -133,12 +133,14 @@ describe('乙 3：常跑车', () => {
       if (/难得|日子好|出远门合适/.test(x.body)) expect(tier, t).toMatch(/吉/);
       if (/老黄历说今天不宜/.test(x.body)) { expect(tier, t).toMatch(/凶/); if (bad) expect(Date.parse(x.d) - Date.parse(bad), t).toBeGreaterThanOrEqual(7 * 864e5); bad = x.d; }
       const v = (await digest()).find((y) => y.d === x.d)?.v;
-      if (v) expect(x.body, t).toContain(`跑长途避开 ${v}`);
+      if (v) expect(x.body, t).toContain(`${/凶/.test(tier) ? '非走不可的，' : '跑长途'}避开 ${v}`); // 十七轮 N18-A：凶的那天不能只给钟点
     }
     expect(all(rang)).not.toMatch(/出车，顺利吗|备好，早点休息/);
     vi.setSystemTime(new Date(`${FROM}T08:30`));
-    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.say).toMatch(/^(避开 .+ 点上路|几点上路都行)/);
-    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.word).not.toBe('缓一缓'); // 首句已说出远门行不行，这格不另给一个答案
+    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.say).toMatch(/^(避开 .+ 点上路|几点上路都行|非走不可的避开 .+ 点$|定了的照走，慢一点$)/);
+    // 首句已说出远门行不行，这格不另给一个答案；十七轮 N18-A：只有出远门是凶的那天写缓一缓
+    const men = pickDefaults('chuxing', loadStore().sets[0], FROM), tiers = (await fetchOften(FROM, 8, [{ e: 'chuxing', couple: men.couple, zhu: men.zhu }])).days;
+    for (const [i, f] of (await forMeDays(meBirth(loadStore().sets[0])!, FROM, 8, loadStore().sets[0])).entries()) expect(f.items.find((x) => x.kind === 'men')!.word === '缓一缓', f.date).toBe(/凶/.test(tiers[i].tiers[0]!.tier));
   }, 120_000);
   it('我几点走：赶上避开的、好钟点、都不是，三种都说得出', () => {
     expect(goSay('06:00', '5–7、15–19 点')).toBe('你 6 点走，正赶上要避开的 5–7 点：能挪就等过了 7 点，挪不了的照走，头一段慢一点');

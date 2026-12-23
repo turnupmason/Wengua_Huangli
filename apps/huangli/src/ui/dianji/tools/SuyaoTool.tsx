@@ -163,7 +163,7 @@ export default function SuyaoTool() {
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       {/* 第十一轮 r38-2：朋友分享来的，先看朋友是哪一宿；地址里只带宿名，不带生日，看这一眼不扣次数 */}
-      {leaf && <LeadSay leaf={{ ...leaf, tiers: leaf.all }} tiers={leaf.tiers} onSay={setTalk} />}
+      {leaf && <LeadSay leaf={{ ...leaf, tiers: leaf.all }} tiers={leaf.tiers} gone={leaf.gone} onSay={setTalk} />}
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {

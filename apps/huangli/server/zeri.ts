@@ -15,7 +15,7 @@ import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { lateSay } from '../src/domain/rank';
 import { rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
-import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, judged, leadOf, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, soonDay, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
+import { MONTH_TOPICS, SEASON, afterYear, aheadLines, jizaoCard, judged, leadOf, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, soonDay, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -129,7 +129,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       const offLine = off ? `<p${r.best ? ' class="best"' : ''}>要上班日办的，最${off.date.startsWith(m) ? '好' : '近'}的是：<span class="nw"><b class="d">${off.date.slice(0, 4) === m.slice(0, 4) ? '' : `${off.date.slice(0, 4)}年`}${md(off.date)}（${wk(off.date)}）</b>${seal(off.tier)}</span>${onlySay(off.late ?? '')}</p>` : '';
       // 和 App 结论卡同序：等级最高里最早的那天、没有好日子时往后最近的（D-0038 第五节），再上班日，再这个月最好的；考试还是先给上班日
       const card = rowCard(ev), lead = lead0 && lead0.date !== r.best?.date ? lead0 : undefined, best: string[] = [];
-      const leadLine = lead ? `<p class="best">${off ? offHead(lead.date) : ''}${Number(m.slice(5))}月最早的${lead.tier}日子：<span class="nw"><b class="d">${md(lead.date)}（${wk(lead.date)}）</b>${seal(lead.tier)}</span>${onlySay(lead.late ?? lateSay(judged(ev, lead.date), ev))}</p>` : '';
+      const leadLine = lead ? `<p class="best">${off ? offHead(lead.date) : ''}${Number(m.slice(5))}月${afterYear(r.spring, lead.date)}最早的${lead.tier}日子：<span class="nw"><b class="d">${md(lead.date)}（${wk(lead.date)}）</b>${seal(lead.tier)}</span>${onlySay(lead.late ?? lateSay(judged(ev, lead.date), ev))}</p>` : '';
       let far: ReturnType<typeof nearestGood>, farLine = '';
       if (!sang && !r.top) {
         far = nearestGood(ev, i === 0 ? today : `${m}-01`, (x) => previews[months.indexOf(x)]);

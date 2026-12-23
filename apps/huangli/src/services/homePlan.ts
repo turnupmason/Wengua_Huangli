@@ -196,7 +196,7 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
   return go ? tripHour(x.date, go) : bestHour(x.event, x.name, x.date);
 }
-async function bestHour(event: EventId, name: string, date: string): Promise<string> {
+export async function bestHour(event: EventId, name: string, date: string): Promise<string> {
   const x = { event, name, date };
   const { couple, zhu } = pickDefaults(x.event, jiaNow(), nowClock().day);
   if (x.event === 'jiaqu' && !couple) return '';
@@ -228,7 +228,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const go = async (date: string, best: () => Promise<string>) => { const at = date && goAt(date, drive); return at ? { go: at, hour: await tripHour(date, at) } : { hour: await best() }; };
   const bad = await badPicks(openDates(today).slice(0, 10)).catch(() => new Map<string, { ask?: string }>());
   // 常跑车的：出车那几天只在当天早上说一句，不用前一晚叫他备东西
-  const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date] ?? '', ...(goAt(date, drive) ? await go(date, async () => '') : {}) })));
+  const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date]?.s ?? '', ...(said[date]?.road ? { road: said[date].road } : {}), ...(goAt(date, drive) ? await go(date, async () => '') : {}) })));
   return [...rows, ...await Promise.all(openDates(today).flatMap((x) => (x.every ? months(x) : [x])).filter((x) => !(x.event === 'chuxing' && cars.includes(x.date))).map(async (x, i): Promise<PickedDay> => {
   const memo = memoOf(x);
   if (memo) return { name: x.name, date: x.date, hash: x.hash, memo };

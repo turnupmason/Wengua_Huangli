@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { tripSays } from '../domain/drive';
+import { tripSays, type Trip } from '../domain/drive';
 import { fetchOften } from './api';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
@@ -49,14 +49,15 @@ export const driveDays = (today: string, n = 16): string[] => {
   if (!x.on) return [];
   return [...new Set([...Array.from({ length: n }, (_, i) => shift(today, i)).filter((d) => driveDay(d, x)), ...trips().filter((t) => t.date >= today && t.date < end).map((t) => t.date)])].sort();
 };
-/** 出远门那一句，等级和选日子同一处；断网给空的，照样说避开几点。 */
-export async function driveSays(today: string, days: string[]): Promise<Record<string, string>> {
+/** 往后 n 天出远门怎样，等级和选日子同一处；days 那几天才说一句。断网给空的，照样说避开几点。昨天刚出远门的，今天不说「不宜出远门」（N18-E）。 */
+export async function driveSays(today: string, days: string[], n = 16): Promise<Record<string, Trip>> {
   if (!days.length) return {};
   const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day);
-  const parts = await Promise.all([0, 8].map((i) => fetchOften(shift(today, i), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]))).catch(() => []);
+  const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(shift(today, i * 8), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]))).catch(() => []);
   const tier = new Map(parts.flatMap((p) => p.days.map((d) => [d.date, d.tiers[0]?.tier] as const)));
-  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days, (d) => tier.get(d), past.at(-1), !!readDrive().on);
+  const car = !!readDrive().on, went = new Set(car ? [] : trips().map((t) => shift(t.date, 1)));
+  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days.filter((d) => !went.has(d)), (d) => tier.get(d), past.at(-1), car);
   const bad = [...past, ...Object.keys(out).filter((d) => out[d].includes('不宜出远门')).sort()].slice(-8);
   try { if (tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
-  return out;
+  return Object.fromEntries([...new Set([...days, ...tier.keys()])].map((d) => [d, { s: out[d] ?? '', ...(went.has(d) ? { road: 'back' as const } : /凶/.test(tier.get(d) ?? '') ? { road: 'bad' as const } : {}) }]));
 }

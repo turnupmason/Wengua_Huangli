@@ -174,14 +174,18 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   const bRows = j && ev && data?.duizhao ? bookRows(data.duizhao, j, ev, doLabel(ev)) : null;
   const famGz = famOff ? [] : familyGz(jia, today);
   const opts = () => ({ previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined });
+  // 已经定下的：图和文字写事名、已定、几点，不再问「行不行」（r07-N2）
+  const set = ev ? comingDates('').find((x) => x.event === ev && x.date === date) : undefined;
+  const setHour = async () => (await import('../services/homePlan')).hourSay(set!).then((h) => h.replace(/^钟点挑/, '挑').replace(/^你 (\S+?)走，.*/, '$1 走'), () => '');
   const shareImage = j && ev ? async () => {
     const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
     const c = shareImageContent({ ...opts(), eventLabel: evL, judged: j });
     const am = amLocal(cert ? undefined : ev, evL, c.lines.find((x) => x.includes('好时辰')) || onlyHours(j, ev)); // 只有下午的钟点（N04-13）
-    return dayImageFile({ ...c, lines: [...c.lines, ...[am, shareAlt].filter((x): x is string => !!x)], qr });
+    return dayImageFile({ ...c, ...(set && { event: `${set.name}（已定）` }), lines: [...c.lines, ...[am, shareAlt].filter((x): x is string => !!x)], qr });
   } : ev && previewTier && !URGENT_SANG.has(ev) ? async () => {
     // 免费预告那一天也能做成图（只有等级和这天的农历，不带会员才有的理由、时辰）
     const [{ toolCardFile }, url] = await Promise.all([import('./dianji/toolShare'), shareUrl()]);
+    if (set) { const h = await setHour(); return toolCardFile({ tool: set.name, big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines: ['已定', ...(h ? [h] : [])], file: `${set.name}-${date}`, qr: { url, caption: '扫码看这一天' } }); }
     // 婚期发给对象拍板：接亲几点、备选哪天一起写上（N04-8）；取不到钟点就不写
     const tail = shareTail({ date, tier: previewTier, couple, mine: previewMine, fam: famGz, out: outSay });
     const at = ev === 'jiaqu' && !cert ? await fetchHour(date, { e: ev, couple, zhu }).catch(() => '') : '';
@@ -204,7 +208,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
       {needsLeaf && <LeafNotice day={day} />}
       {!needsLeaf && needsFamily && <FamilyNotice tiers={yiT} />}
-      <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={shareImage} text={async () => shareText({ ...opts(), note: undefined, url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
+      <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={shareImage} text={async () => shareText({ ...opts(), note: undefined, ...(set && !j && { fixed: { name: set.name, hour: await setHour() } }), url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
     </>
   );
   // 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不再挂在讲「细节」「依据」的卡底下（免费时那张卡原来只有一个「复制文字」）
@@ -215,7 +219,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   );
   // 第十轮 p37-1、p07-12：选好日子先给「加到日历」（带好时辰、链接，前一晚提醒）；链接不带生肖，点开按自己这台设备上的资料算
   // 标题、好时辰、凶日提醒都在 calDay（选日子「我只有这几天能办」、提醒页同一处）
-  const cal = calDay({ ev: event, name: comingDates('').find((x) => x.event === ev && x.date === date)?.name ?? (ev === 'kaoshi' && !word ? dayName(ev, evL) : evL), /* 定好的那天和上面那张卡同一个叫法，不一处「考试」一处「考试面试」 */ date, tier: j ? tierOf(j) : previewTier, zang: !!ev && ZANG_EVENTS.has(ev), set: !!j && !!fixedDay(j.cautions), hours: banquet || cert ? undefined : data?.hours, ban, win });
+  const cal = calDay({ ev: event, name: set?.name ?? (ev === 'kaoshi' && !word ? dayName(ev, evL) : evL), /* 定好的那天和上面那张卡同一个叫法，不一处「考试」一处「考试面试」 */ date, tier: j ? tierOf(j) : previewTier, zang: !!ev && ZANG_EVENTS.has(ev), set: !!j && !!fixedDay(j.cautions), hours: banquet || cert ? undefined : data?.hours, ban, win });
   // 分享按钮在长页最底下，上面这颗直接出图（D-0042 r02-8）；还出不了图的（丧事免费）带到下面去复制
   const shareGo = shareImage ? <ShareButtons key={'q' + date + event} quick="分享这天" disabled={needsLeaf || needsFamily} image={shareImage} text={() => ''} /> : <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
   // 放日历的只留一颗：月历下面有位置就放那里，日签里不再放；已定的那天顶上那张卡里有（L01-T），App 的卡里没有，照留

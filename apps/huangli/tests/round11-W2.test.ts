@@ -45,7 +45,7 @@ describe('官网列的日子和 App 一致', () => {
       const h = html(`${t.slug}/${m}`), list = said(h, m), t0 = free(t.ev, m);
       for (const s of list) expect(s, `${t.slug} ${m}`).toEqual(app(t.ev, s.date));
       // 第十一轮结论卡（协调人定）：头一行是等级最高里最早的那天（这个月没有的，是往后最近的），上班日紧跟着；考试没有结论卡，照旧先给上班日
-      const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year'), lead0 = t0.top ? p1.lead : p1.year?.lead, eve = t.ev === 'chuxing' && lead0 ? free(t.ev, lead0.date.slice(0, 7)).spring?.before : undefined /* 出远门除夕照推（N12-H） */, lead = eve && lead0 && eve.date < lead0.date ? eve : lead0, first = lead ?? t0.best;
+      const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year'), lead = t0.top ? p1.lead : p1.year?.lead /* 出远门的除夕不排头（十七轮 N18-B，原 N12-H） */, first = lead ?? t0.best;
       const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, (t0.top ? first : t0.best)?.date);
       if (off) expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true);
       if (rowCard(t.ev)) { /* 好日子还远的，先给最近能办的那天（G2） */ const wait = m === TODAY.slice(0, 7) ? p1.year?.wait : undefined, top = wait && soonFirst(t.ev, TODAY, lead, wait) ? wait : first; if (top) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(top.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);

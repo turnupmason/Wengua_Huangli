@@ -52,6 +52,9 @@
   font-size: clamp(12px, 4cqi, var(--fs-xs));
   letter-spacing: -.04em;
 }
+/* 日本假日写全名，四五个字的字小一号，不出格子（N36-F） */
+html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='4'] { font-size: clamp(9px, 3.2cqi, var(--fs-xs)); }
+html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-size: clamp(8px, 2.6cqi, var(--fs-xs)); }
 .app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
 .app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
 .app .alm-grid.as-list button.alm-cell:not(.is-out) {

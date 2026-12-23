@@ -12,6 +12,7 @@ import { holidayOf, isOfficeDay } from '../src/domain/holidays';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { bannedHours, usableWindow } from '../src/domain/hourSay';
 import { plainVotes, slotBook } from '../src/domain/plain';
+import { yearEnd } from '../src/domain/nearBest';
 import { rowCard, soonFirst } from '../src/domain/pickCard';
 import { lateSay } from '../src/domain/rank';
 import { hoursLine } from '../src/domain/share';
@@ -48,8 +49,10 @@ const good = (t: ZongTier) => t === '上吉' || t === '次吉';
 
 type Picked = Pick<ReturnType<typeof teaserOf>, 'top' | 'flat' | 'weekend' | 'spring'> & { best?: AlmanacJudgedData; /** 等级最高里最早的一天，和 App 结论卡第一行同一天；就是 best 的不给 */ lead?: AlmanacJudgedData };
 export const judged = (ev: EventId, d: string) => eventMonth(d.slice(0, 7), ev).days.find((x) => x.date === d)!;
-/** 出远门年前还有好日子的，那天排头（除夕照走），和选日子卡同一天（N12-H）。 */
-export const leadOf = <D extends { date: string }>(ev: EventId, t?: { lead?: D; spring?: { before: D | null } }) => { const eve = ev === 'chuxing' ? t?.spring?.before : undefined; return eve && t?.lead && eve.date < t.lead.date ? eve : t?.lead; };
+/** 出远门年前还有好日子的，那天排头，和选日子卡同一天（N12-H）；除夕到初三只有清早能走，不排头（N18-B），「年前回家」那行照给。 */
+export const leadOf = <D extends { date: string }>(ev: EventId, t?: { lead?: D; spring?: { before: D | null } }) => { const eve = ev === 'chuxing' ? t?.spring?.before : undefined; return eve && !yearEnd('', eve.date) && t?.lead && eve.date < t.lead.date ? eve : t?.lead; };
+/** 年前那天逢除夕没排头的，后面说的「最早」写明是年后（N18-B）。 */
+export const afterYear = (sp: Picked['spring'], d: string) => (sp?.before && sp.before.date < d && yearEnd('', sp.before.date) ? '年后' : '');
 /** 一个月里最好的一天、有几天，就是选日子的免费预告。 */
 export function pickMonth(t: MonthTopic, month: string, from: string | null, p: Omit<Picked, 'best' | 'lead'> & { best?: { date: string }; lead?: { date: string } } = teaserOf(month, t.ev, undefined, from, undefined, undefined, false, undefined, undefined, 'month')): Picked {
   return { ...p, best: p.best && judged(t.ev, p.best.date), lead: ((d) => (d && d.date !== p.best?.date ? judged(t.ev, d.date) : undefined))(leadOf<{ date: string }>(t.ev, p)) };
@@ -180,7 +183,8 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, win: stri
   const only = lateSay(j, t.ev);
   const mon = `${Number(month.slice(5))}月`;
   const spring = p.spring?.before && p.spring.after ? (j.date === p.spring.before.date ? '年前' : j.date === p.spring.after.date ? '年后' : '') : '';
-  const head = soon ? '最近能办的一天' : p.lead ? `${off ? offHead(j.date) : ''}${mon}最早的${tier}日子` : `${off ? `${offHead(j.date)}${mon}` : spring}${good(tier) ? '最好' : '相对好'}的一天`;
+  const early = `${p.lead ? afterYear(p.spring, j.date) : ''}最早`;
+  const head = soon ? '最近能办的一天' : p.lead ? `${off ? offHead(j.date) : ''}${mon}${early}的${tier}日子` : `${off ? `${offHead(j.date)}${mon}` : spring}${good(tier) ? '最好' : '相对好'}的一天`;
   const main = `<section class="card"><h2>${head}<small>${rest}</small></h2>
 <p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tier)}</span>${onlySay(only)}</p>
 <p>${chongLine(j)}。</p>
@@ -199,8 +203,8 @@ ${p.flat ? `<p>${p.top ? '另有' : '有'} ${p.flat} 天是「平」：算不上
   const html = !rowCard(t.ev) ? `${offCard}${main}${all}` : p.top || soon ? `${main}${offCard}${all}` : `${all}\n${offCard}${main}`;
   const short = plainVotes(j.zonghe!);
   return {
-    html, few: p.top ? `为什么只有 ${p.top} 天` : '为什么没有更好的日子', title: off ? `要上班日办的看${off.date.startsWith(month) ? '' : `${off.date.slice(0, 4)}年`}${day(off.date)}` : p.lead ? `${day(j.date)}最早、${md(p.best!.date)}最好` : `${day(j.date)}${good(tier) ? '最好' : '可以考虑'}`,
-    desc: `${ym(month)}适合${t.doing}的${p.lead ? `最早的${tier}日子` : good(tier) ? '最好一天' : '日子不多，相对好的'}是${day(j.date)}，${tier}${only ? `，${only}` : ''}：${short}，冲${animals([chongZhi(j.ganzhi)])}。${BOOKS_N}古书一起看，说法不一也照实写。`,
+    html, few: p.top ? `为什么只有 ${p.top} 天` : '为什么没有更好的日子', title: off ? `要上班日办的看${off.date.startsWith(month) ? '' : `${off.date.slice(0, 4)}年`}${day(off.date)}` : p.lead ? `${day(j.date)}${early}、${md(p.best!.date)}最好` : `${day(j.date)}${good(tier) ? '最好' : '可以考虑'}`,
+    desc: `${ym(month)}适合${t.doing}的${p.lead ? `${early}的${tier}日子` : good(tier) ? '最好一天' : '日子不多，相对好的'}是${day(j.date)}，${tier}${only ? `，${only}` : ''}：${short}，冲${animals([chongZhi(j.ganzhi)])}。${BOOKS_N}古书一起看，说法不一也照实写。`,
   };
 }
 
