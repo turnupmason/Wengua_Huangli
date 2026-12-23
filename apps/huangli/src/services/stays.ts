@@ -15,5 +15,7 @@ export const standalone = () => (navigator as { standalone?: boolean }).standalo
 export const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
 /** iPhone、iPad 上用 Safari 开的网页（不是 App、不是主屏幕图标、不是微信和别的浏览器）：7 天没打开，存的东西会被系统清掉。 */
 export const iosSafari = () => typeof navigator !== 'undefined' && !hasNativeBridge() && ios() && !standalone() && /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|MicroMessenger|QQ|Weibo|baidu|UCBrowser/i.test(navigator.userAgent);
+/** N40-3：电脑上的 Safari 也是 7 天没来就清（加到程序坞的不清）。怎么加到主屏幕只跟手机说，仍问 iosSafari。 */
+export const safariWeb = () => iosSafari() || (typeof navigator !== 'undefined' && !hasNativeBridge() && !ios() && !standalone() && /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent) && !/Chrom|Edg|OPR|Firefox|Ddg/.test(navigator.userAgent));
 /** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
 export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() ? '，iPhone 上 7 天没打开网页可能会被清掉' : ''}`}`;

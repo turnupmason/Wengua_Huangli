@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { basisOf, eventMonth, teaserOf } from '../server/almanac';
 import { tierOf, type AlmanacJudgedData, type Couple, type EventId, type Zhu } from '../src/domain/almanacShared';
 import { caFederal, holidayLine, holidayOf, holidayShort, isGuessYear, usFederal } from '../src/domain/holidays';
+import { REGIONS } from '../src/domain/holidayTables';
 import { tierTrace } from '../src/domain/plain';
 import { QIUYI_HOURS, clockSay, dayShareLines, heedFromCodes, heedItems, shareText, snapChongLine, tierLine, type DayShareOpts } from '../src/domain/share';
 import { PickView, type PickRoute } from '../src/ui/PickView';
@@ -36,7 +37,7 @@ describe('B2-03 加拿大联邦法定假日（《加拿大劳工法》第 166 �
   it('选日子、日课单的地区按钮与记住的值都认 ca', () => {
     expect(pickSource).toContain("['ca', '加拿大（联邦）']");
     expect(src('ui/ProView.tsx')).toContain('holidayDefault as holRegion'); // 地区由 services/holidayRegion.ts 一处认
-    expect(src('services/holidayRegion.ts')).toContain("'us', 'ca', 'ca-on', 'ca-bc'].includes(");
+    expect(REGIONS).toEqual(expect.arrayContaining(['us', 'ca', 'ca-on', 'ca-bc']));
   });
 });
 

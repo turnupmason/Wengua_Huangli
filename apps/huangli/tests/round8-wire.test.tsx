@@ -61,9 +61,10 @@ describe('2. F19（z15-B1）：日课单推荐时辰和选日子同一个判法 
     expect(oldHurt).toBe(false);
     expect(noRec(you)).toBe(true);
   });
-  it('日课单 HourPick 用 noRec（源码）：不再自带只认刑、害的正则', () => {
+  it('日课单的时辰只在 proHours 分，那里用 noRec（源码）：不再自带只认刑、害的正则', () => {
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
-    expect(pro).toContain('const bad0 = (h: ZiliaoHour) => noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
+    expect(pro).toContain('hourKinds(data?.hours ?? [], data?.judged?.cautions, event)');
+    expect(readFileSync(resolve('src/domain/proHours.ts'), 'utf8')).toContain('=> noRec(h) ||'); // 第九轮 J8（z15-B2）：婚嫁日课纳采、安床另把刑破害新人的不推荐
     expect(pro).not.toMatch(/时与新\[郎娘\]\(\?:的生肖\)\?相\[刑害\]/);
   });
 });

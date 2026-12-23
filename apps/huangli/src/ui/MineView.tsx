@@ -49,6 +49,17 @@ const favNames = (): string[] => {
   } catch { return []; }
 };
 
+/** 最近动过的日课单（N39-6）：存过单子的才去取，那一份模块大。 */
+function Sheets() {
+  const [xs, setXs] = useState<{ id: string; title: string; small: string; hash: string }[]>([]);
+  useEffect(() => {
+    let on = true;
+    try { if (localStorage.getItem('huangli.pro.v1')) void import('../domain/pro').then((m) => { if (on) setXs(m.recentSheets()); }, () => {}); } catch { /* 存不了东西的窗口：没有单子 */ }
+    return () => { on = false; };
+  }, []);
+  return xs.length ? <section className="remind-card"><h2>日课单</h2><ul className="mine-list">{xs.map((x) => <Line key={x.id} href={x.hash} name={x.title} say={x.small} />)}</ul></section> : null;
+}
+
 export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
   const today = nowClock().day;
   const picks = useOpen(today), held = heldDates(today);
@@ -98,6 +109,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         </ul>
       </section>
       <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
+      <Sheets />
       <DoneCard today={today} />
       <YearCard today={today} state={state} />
 

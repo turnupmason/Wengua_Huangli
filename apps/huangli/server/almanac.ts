@@ -28,6 +28,7 @@ import { DG_YEAR_MAX, DG_YEAR_MIN, donggongOf } from './donggong';
 import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { holidayOf, isOfficeDay, REGIONS, type HolidayRegion } from '../src/domain/holidays';
+import { withHours } from '../src/domain/proHours';
 import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
@@ -1146,7 +1147,10 @@ export function answerMember(body: unknown): Answer {
   if (body.kind === 'event') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
-    return { status: 200, body: hb(eventMonth(body.month, event as EventId, couple, zhu, tzf)) };
+    const m = eventMonth(body.month, event as EventId, couple, zhu, tzf);
+    // 日课单（pro）：候选卡「能用的钟点」和定日后的推荐时辰同一个函数（src/domain/proHours.ts，N39-1）；等级、排序键不动
+    if (body.pro === true) return { status: 200, body: { ...m, days: m.days.map((d) => (isGood(d) ? withHours(d, shichenOf(d.date, ruleOf(event as EventId), zhuFor(event as EventId, zhu, couple), couple, tzf ? tzf(d.date) : 0, event as EventId).hours, event as EventId) : d)) } };
+    return { status: 200, body: hb(m) };
   }
   if (body.kind === 'year') {
     if (!validMonth(body.month) || !event) return { status: 400, body: { error: 'bad-request' } };
