@@ -147,7 +147,7 @@ export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯'.includes(h.zhi)) : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
+  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯'.includes(h.zhi)) : ev === 'chuaner' || ev === 'shoucai' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
   if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5
@@ -156,6 +156,8 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
   const u = usableWhenNone(left, ban, win);
   if (ev === 'shangren' && !orderHours(u.calm, win).length) return { t: '', say: '' }; // 报到几点公司定，白天没有合适的就不提，不说夜里（N01-4）
+  // 出远门白天没有吉时的，不叫人半夜走（r37-4：带两个孩子，写「子时 23–1 点可以用」）
+  if (ev === 'chuxing' && !had) return { t: '', say: `${none}，按方便的钟点走` };
   const calm = orderHours(u.calm, win)[0];
   if (calm) return { t: '', say: `${none}，${hourLabel(calm)}不凶，可以用` };
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));

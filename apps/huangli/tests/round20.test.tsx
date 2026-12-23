@@ -38,11 +38,11 @@ it('大吉都标着「长途避」，照样推荐大吉，不说不用挑', () =
   expect(pick(h('辰', '大吉', true), h('午', '吉'))).toEqual(['大吉', '辰']);
   expect(pick(h('辰', '大吉', true), h('巳', '大吉'), h('午', '吉'))).toEqual(['大吉', '巳']); // 同一等里先给不用避的
 });
-it('出远门的话只在那趟前三天到第二天说', () => {
+it('出远门的话只在那趟当天说', () => {
   at('2026-12-23');
   fixDay('chuxing', '2027-01-10');
   const on = farOn('2026-12-23');
-  expect(['2026-12-23', '2027-01-06', '2027-01-07', '2027-01-10', '2027-01-11', '2027-01-12'].map(on)).toEqual([false, false, true, true, true, false]);
+  expect(['2026-12-23', '2027-01-06', '2027-01-07', '2027-01-10', '2027-01-11', '2027-01-12'].map(on)).toEqual([false, false, false, true, false, false]);
   localStorage.clear();
   localStorage.setItem('huangli.last.v1', JSON.stringify({ e: 'chuxing' }));
   expect(farOn('2026-12-23')('2026-12-24')).toBe(false);

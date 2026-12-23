@@ -40,8 +40,8 @@ const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 /** 能挑的话，往后最近哪天（上班日）：点开才去查（r30-新3、r22-B）。 */
 function ElseNear({ event }: { event: EventId }) {
   const [jia] = useJia(), today = ymd(new Date());
-  const r = useRemote(`else:${event}:${today}:${JSON.stringify(jia)}`, async () => { const x = await (await import('../services/ahead')).aheadDay(today, event, jia, undefined, undefined, true); return x ? (x.best && !x.best.after ? x.best : x).d : ''; });
-  return r.data ? tidy(`能挑的话，最近的好日子是${Number(r.data.slice(5, 7))}月${Number(r.data.slice(8))}日（${weekday(r.data)}）；太远不用等，哪天都照常去。`) : null;
+  const r = useRemote(`else:${event}:${today}:${JSON.stringify(jia)}`, async () => { const x = await (await import('../services/ahead')).aheadDay(today, event, jia, undefined, undefined, true); return x ? (x.best && !x.best.after ? x.best : x) : null; });
+  return r.data ? tidy(`能挑的话，最近${r.data.t === '平' ? '能去的' : '的好日子'}是${Number(r.data.d.slice(5, 7))}月${Number(r.data.d.slice(8))}日（周${WEEK[weekday(r.data.d)]}）；太远不用等，哪天都照常去。`) : null;
 }
 function ElseFold({ say, event }: { say: string; event?: EventId }) {
   const [on, setOn] = useState(false);

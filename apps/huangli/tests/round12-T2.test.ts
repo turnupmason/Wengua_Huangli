@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { leafAnswer, oftenOf } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { duoSay } from '../src/domain/duo';
-import { FOR_ME_EVENTS, bestDay, forMe, forMeCard, hairDays, mostSlow, openDays, type ForMe, type Tiers } from '../src/domain/forMe';
+import { FOR_ME_EVENTS, bestDay, forMe, forMeCard, mostSlow, openDays, type ForMe, type Tiers } from '../src/domain/forMe';
 import { dayGz } from '../src/domain/ganzhi';
 import { homeTip, shopDay, type Home } from '../src/domain/homeSay';
 import { lunarToSolar } from '../src/domain/familyDays';
@@ -48,13 +48,13 @@ describe('四格和黄历不打架（N08-5、N09-3、10-F、L06-B、r14-E）', (
       if (/收的钱|报销|把账算清|该要的钱/.test(say('qian'))) expect(f.tiers.shoucai, at).not.toMatch(/凶/);
     }
   });
-  it('冲本人属相那天，约人、理发、最顺的一天都不挑它（r14-E、10-F）', () => {
+  it('冲本人属相那天，约人、最顺的一天都不挑它（r14-E、10-F）；理发照理发的等级走，不另剔（冲不冲等级里已经算过）', () => {
     let n = 0;
     for (const b of BIRTHS) {
       const fs = all(b), hit = fs.filter((f) => f.chong);
       n += hit.length;
       for (const f of hit) {
-        for (const d of [openDays(fs, 'ren'), openDays(fs, 'qian'), hairDays(fs)]) expect(d).not.toContain(f.date);
+        for (const d of [openDays(fs, 'ren'), openDays(fs, 'qian')]) expect(d).not.toContain(f.date);
         expect(bestDay([f])).toBeUndefined();
       }
     }

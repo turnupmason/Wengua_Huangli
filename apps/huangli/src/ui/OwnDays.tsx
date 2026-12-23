@@ -54,6 +54,8 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   const mine = useOpen(today).filter((x) => x.name === name && !x.event);
   const past = comingDates('').filter((x) => x.name === name && !x.event && x.date >= plus(today, -60) && (x.date < today || answerOf(x)) && answerOf(x) !== 'moved').pop();
   const [sel, setSel] = useState('');
+  // 从手机日历里那条点回来，这台设备上没有了的：照定好的样子说，能再定一次（r34-A）
+  const [cal] = useState(() => { const d = /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.hash)?.[1] ?? ''; return /[?&]from=cal/.test(location.hash) && d >= today ? d : ''; });
   const [swap, setSwap] = useState(false);
   const [more, setMore] = useState(false);
   const [fin, setFin] = useState<Coming | null>(null);
@@ -67,7 +69,7 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   const rows = quit ? quitRows(today, chong).slice(0, 6) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
   const good = anyOpen(tiers ?? []) || !tiers;
   const save = (d: string) => {
-    if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}` }])) return setErr('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr('没能存下来，请检查浏览器是否开了无痕模式。');
     setErr(''); setSel(''); setSwap(false);
   };
   if (fin) return <DoneEarly item={fin} today={today} close={() => setFin(null)} />;
@@ -87,6 +89,7 @@ export function OwnDays({ name, today }: { name: string; today: string }) {
   return (
     <section className="next-thing own-days" aria-label={`${name}挑哪天`}>
       <h3>{name}</h3>
+      {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
       <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。下面是这两周里不冲你的上班日：' : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? '冲你的那天去掉了，' : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? '冲你的那天去掉了。' : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
         <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || (!quit && !i)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more].filter(Boolean).join('，'))}</small>}</span>

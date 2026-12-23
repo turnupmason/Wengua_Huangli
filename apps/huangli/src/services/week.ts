@@ -5,7 +5,7 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { gap, plus } from '../domain/familyDays';
 import { yearEnd } from '../domain/nearBest';
 import { dayGood, leftSay } from '../domain/goodHours';
-import { busyOn, myDigest } from './digest';
+import { bigOn, busyOn, myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
 import { homeAll, hourSay, myFests } from './homePlan';
 import { myTalks } from './talk';
@@ -30,6 +30,7 @@ export function weekEvents(): EventId[] {
   // 考试、看病的日子不是自己挑的（D-0042），不列
   return [...new Set([...own, ...FIRST])].filter((e) => e !== 'kaoshi' && e !== 'qiuyi').slice(0, 6);
 }
+const BUSY = '那天另有定好的事';
 const NAME: Partial<Record<EventId, string>> = { titou: '理发', yanke: '约人吃饭', chuxing: '出远门', qiyue: '签约' };
 
 /** 自己定的、家里的、节日，要紧的在前；这一周的页面和周日晚上的提醒都从这里取。 */
@@ -64,7 +65,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const name = mine ? me!.name : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
     return {
       event, name, ...(mine ? { own: true as const } : {}),
-      days: mine ? mine.filter((d) => !busyOn(today, d)).map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !busyOn(today, d.date) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3),
+      days: mine ? mine.filter((d) => !bigOn(today, d)).map((date) => ({ date, note: busyOn(today, date) ? BUSY : mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !bigOn(today, d.date) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3).map((x) => (busyOn(today, x.date) ? { ...x, note: BUSY } : x)) /* 定了别的事的那天照列，写一声（p04-新1、p05-新1：整天跳过，和选日子说两样） */,
       // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）
       ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}` } : {}),
     };

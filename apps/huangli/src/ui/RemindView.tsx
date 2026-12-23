@@ -71,7 +71,7 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
   return <><div className="remind-chips" role="group" aria-label="我拜的神">
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
-  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
+  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
   <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，自己记一个')}<span aria-hidden="true"> ›</span></a></p></>;
 }
 const NO_PICK = <>{tidy('还没有定下的日子。')}<a href="#/pick">去选日子 ›</a></>;
@@ -175,12 +175,14 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         </ol>
       </section>],
       ], to === 'picked' && !picks.length ? 'picked0' : to)}
+      <details className="remind-other"><summary>家里人一起看：订到 Google 日历、苹果日历</summary><CalFeed shen={shen} when={when} /></details>
     </>
   );
 }
 
 const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['nian', '过年要备的几天', '尾牙、小年送灶、除夕、初五、初八开工、拜天公，前一晚提醒'], ['ya', '初二、十六做牙', '做生意拜土地公的，前一晚提醒'], ['jie', '节气和节日', '只标在日历上，不响'], ['day', '每天一句', '宜什么、几点好']];
-function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen: string[]; when: When }) {
+/** 订一份日历：网页和 App 同一份（r37-3：家里日程在 Google 上共用的，App 里也要能订）。 */
+function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const r = useRemind();
   const gods = r.gods ?? [];
   const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
@@ -206,21 +208,8 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
           <Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} />
         </>}
   </>;
-  const mine = <section className="remind-card">
-    <h2>定好的日子</h2>
-    <Picks xs={picks} />
-    {picks.length > 0 && <CalendarButton name="定好的日子" says={calSays(picks, true)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
-  </section>;
   return (
-    <>
-      {inOrder([
-      ['picked', picks.length > 0 && mine],
-      ['birth', <section className="remind-card">
-        <h2>家里的日子</h2>
-        <p className="remind-note">{tidy('生日、忌日、纪念日，能一次放进手机日历，往后 5 年。')}{TO_MINE}</p>
-      </section>],
-      ['picked0', !picks.length && mine],
-      ['day', <section className="remind-card">
+      <section className="remind-card">
         <h2>订到手机日历里</h2>
         <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>
         {/* 点「想每天看一眼」来的，只给每天一句，别的收起来（r04-30-3：一整屏神名，以为点错了） */}
@@ -242,7 +231,26 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
             <p className="remind-note">{tidy('Google 日历的提醒要自己开：在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}
+      </section>
+  );
+}
+function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen: string[]; when: When }) {
+  const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
+  const mine = <section className="remind-card">
+    <h2>定好的日子</h2>
+    <Picks xs={picks} />
+    {picks.length > 0 && <CalendarButton name="定好的日子" says={calSays(picks, true)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
+  </section>;
+  return (
+    <>
+      {inOrder([
+      ['picked', picks.length > 0 && mine],
+      ['birth', <section className="remind-card">
+        <h2>家里的日子</h2>
+        <p className="remind-note">{tidy('生日、忌日、纪念日，能一次放进手机日历，往后 5 年。')}{TO_MINE}</p>
       </section>],
+      ['picked0', !picks.length && mine],
+      ['day', <CalFeed shen={shen} when={when} />],
       ], to)}
     </>
   );

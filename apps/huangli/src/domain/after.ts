@@ -26,7 +26,7 @@ export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', �
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
 export const VAX = /疫苗|打针|接种|预防针/;
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门、打疫苗。看病、考试、理发不问。 */
-export const asks = (name: string) => !!chainOf(name) || /^过户|^上牌|^安灶$|^安门$/.test(name) || VAX.test(name) || /^(满月酒|百日宴|出远门|年后开工|约会|相亲|见家长)$/.test(name);
+export const asks = (name: string) => !!chainOf(name) || /^过户|^上牌|^安灶$|^安门$/.test(name) || VAX.test(name) || /^(满月酒|百日宴|出远门|年后开工|约会|相亲|见家长|表白|钓鱼|露营|爬山|旅游|自驾)$/.test(name);
 
 const NOUN = /礼$|酒$|宴$/;
 /** 问几天以内的；过了就不再问。 */

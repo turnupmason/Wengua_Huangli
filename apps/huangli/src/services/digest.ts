@@ -52,13 +52,15 @@ const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
 export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
+/** 考试、婚礼、手术那天（和考前一天）：别的事一件都不排。 */
+export const bigOn = (today: string, d: string): boolean => { const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
   const babies = j.pregnant ? [] : (j.kids ?? []).map((k) => k.birth).filter((b) => /^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today);
-  const kai = own.filter((x) => x.event === 'kaiye'), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
+  const kai = own.filter((x) => x.event === 'kaiye' || x.name === '年后开工' /* 存着不带事项 */), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
   const open = kai.find((x) => x.date > today && !isAgain(x));
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {

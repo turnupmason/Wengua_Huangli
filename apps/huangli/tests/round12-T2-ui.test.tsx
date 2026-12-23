@@ -113,7 +113,7 @@ describe('时辰盘', () => {
     expect(T(c, '.zl-clock')).toMatch(/长途避/);
     cleanup();
     c = page('2026-12-23', '21:15');
-    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天的好钟点过了/));
+    await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/白天的好钟点过了/));
   }, 60_000);
 });
 

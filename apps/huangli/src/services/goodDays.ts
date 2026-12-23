@@ -65,12 +65,12 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
   return { ...x, say, zheng, ...(/ (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
-/** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天不行，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
+/** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天去不了的话，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {
   if (e === 'jiaqu' && !itemOf(e).couple) return '';
   const xs = (await goodDays(date, 16, [itemOf(e)]).catch(() => ({} as Awaited<ReturnType<typeof goodDays>>)))[e] ?? [];
   const alt = xs.find((x) => x.date > date), h = alt ? await clockAt(e, alt.date) : '';
-  return [xs[0]?.date === date && `宜${name}`, alt && `这天不行，${mdOf(alt.date)}（${weekOf(alt.date)}）${h && ` ${h}`}也可以`].filter(Boolean).join('。');
+  return [xs[0]?.date === date && `宜${name}`, alt && `这天去不了的话，${mdOf(alt.date)}（${weekOf(alt.date)}）${h && ` ${h}`}也可以`].filter(Boolean).join('。');
 }
 /** 只列得下 n 天的：最近、更好的一定在，其余近的在前。 */
 export const topDays = (xs: GoodDay[], n: number) => [...xs.filter((x) => x.top), ...xs.filter((x) => !x.top)].slice(0, n).sort((a, b) => a.date.localeCompare(b.date));

@@ -109,7 +109,7 @@ describe('乙 2：拜的神、初一十五、送灶', () => {
     const b = await say();
     for (const xs of [b.fests, b.year, b.nian]) expect(JSON.stringify(xs)).toMatch(/北方小年.*廿四.*南方小年.*廿三/);
     expect(all(b.rang)).toMatch(/除夕还有 3 天[\s\S]*明天是除夕/);
-    expect(all(b.rang)).toContain('尾牙');
+    expect(all(b.rang)).not.toContain('尾牙'); // 不做生意的不提（r37-6）
   }, 240_000);
 });
 

@@ -327,7 +327,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hitName = (h: { label: string; said?: string }) => (h.said && OWN[h.said] ? h.said : h.label); // 辞职不叫「上任入职」（N20-1）
+  const hitName = (h: { label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return null;
   return (

@@ -81,6 +81,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   const best = near && f && days ? bestOf(f, days) : undefined;
   const only = day === '这天' && !member; // 别的日子免费仍是一句，和原来「给你的一句」一样
   const items = f && only ? [f.items.find((x) => x.word === '顺') ?? f.items.find((x) => x.word === '照常') ?? f.items[0]] : f?.items;
+  const calm = !!homeNow(today).yue?.(date); // 坐月子的只说那句话，不标顺不顺（r40-新4：标「顺」，又叫客人先不来）
   const slow = !!f && !only && allSlow(f);
   const on = items?.filter((x) => x.kind === open || (slow && open === 'all'));
   return (
@@ -88,12 +89,12 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
       <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && '，大事看上面'}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
       {best && !slow && <BestDay pre="往后看，" f={best} today={today} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
-        <p className="fm-slow">{tidy(`${day}不用赶，照平常过。`)}{best && <BestDay pre="小事放" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
+        <p className="fm-slow">{tidy(best ? '四件都缓一缓。' : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
       ) : (
         <div className="fm-four" aria-busy={!f}>
           {items ? items.map((x) => (
-            <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${x.word}。${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
-              <Cell name={x.name} word={x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />
+            <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${calm ? '' : `${x.word}。`}${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
+              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />
             </button>
           )) : (only ? KINDS.slice(0, 1) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span><span>正在算</span></div>)}
         </div>

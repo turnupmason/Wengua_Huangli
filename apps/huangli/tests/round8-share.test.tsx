@@ -147,8 +147,8 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
   });
   it('S7① 免费预告：不说「按分享方的条件」', () => {
     const t = shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', judged: null });
-    expect(t).toContain('（免费预告，没按个人生肖算）');
-    expect(shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', previewMine: true, judged: null })).toContain('（免费预告，按我家的情况）');
+    expect(t).toContain('（没按个人生肖算）');
+    expect(shareText({ date: '2027-01-01', eventLabel: '出行远行', previewTier: '凶', previewMine: true, judged: null })).toContain('（按我家的情况）');
     expect(t).not.toContain('按分享方的条件');
   });
   it('S7③ 免费预告「平」后面不接「所以更好」', () => {

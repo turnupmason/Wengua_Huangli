@@ -32,7 +32,7 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
   const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
-  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: `${g.name}神诞`, kind: 'home', lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
+  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
   // 车险续保这类替他排好的（N02-13）
   const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
   const by = new Map<string, YearRow[]>();

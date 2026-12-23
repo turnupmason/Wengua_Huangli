@@ -162,7 +162,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
-      if (d === '2027-01-05') await waitFor(() => expect(T(r, '.leaf-sum')).toMatch(/白天没有吉时，.+(可以用|钟点办)/));
+      if (d === '2027-01-05') await waitFor(() => expect(T(r, '.leaf-sum')).toMatch(/白天没有吉时，.+(可以用|钟点[办走])/));
       r.unmount();
     }
   }, 90000);

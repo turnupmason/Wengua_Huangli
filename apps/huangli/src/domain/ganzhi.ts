@@ -41,3 +41,6 @@ export function liuqin(me: string, other: string): '父母' | '子孙' | '官鬼
 export const CHONG = (z: string) => zhiAt(zi(z) + 6);
 /** 公历某天（YYYY-MM-DD）的日干支：2026-12-08 是丙辰日（六十甲子第 53 个），往前往后按天数推。 */
 export const dayGz = (date: string) => JIAZI[((52 + Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse('2026-12-08T00:00:00Z')) / 86400000)) % 60 + 60) % 60];
+/** 财神方位按日干，同今日页「财神」（今通行历书；测试逐日对过 lunar-javascript）。 */
+const CAI_FANG: Record<string, string> = { 甲: '东北', 乙: '东北', 丙: '西南', 丁: '西南', 戊: '正北', 己: '正北', 庚: '正东', 辛: '正东', 壬: '正南', 癸: '正南' };
+export const caiFang = (date: string) => CAI_FANG[dayGz(date)[0]];

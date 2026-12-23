@@ -87,7 +87,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       const ok = !!said && !/^没/.test(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said);
       setMsg((ok ? warn : '') + said + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
-      if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d); }
+      if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');

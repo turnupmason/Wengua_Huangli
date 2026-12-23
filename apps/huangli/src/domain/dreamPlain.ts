@@ -66,6 +66,7 @@ export const THEMES: DreamTheme[] = [
   { re: /(?:公司|厂|部门|单位)?[^，。,]{0,3}裁员|被裁[了掉]?|被炒(?!股)|炒鱿鱼/, word: '被裁', head: '多半是担心饭碗', say: '多半是最近听到什么风声，或觉得手上的事不稳，不是预告真会被裁。', todo: '把简历更新一下、存点备用的钱，心里就踏实些。', noOld: true },
   { re: /(?:找工作|求职|应聘|面试|笔试|投[^，。,]{0,2}简历|offer|录取|申请|选拔|竞选|海选)[^。]{0,10}(?:被刷|刷下|刷掉|没过|没通过|没选上|没要我|不要我|没录|被拒|拒绝|落选|失败|淘汰|没中)|被(?:刷下|刷掉|刷了|淘汰|拒了|拒绝|拒之门外)|落选|没被(?:录取|选上|选中)|没选上/i, word: (m) => (/拒/.test(m[0]) ? '被拒' : '落选'), head: '多半是怕不被选中', say: '正在找工作、等结果的人常做这种梦。多半是心里没底，不是预告真会落选，也不是说你不够好。', todo: '等结果的时候，别的机会照常去试；这一次没成，也只是这一次。', noOld: true },
   { re: /第一天[^，。,]{0,3}(?:上班|报到|入职)|入职|新工作|新公司|报到/, word: '第一天上班', head: '多半是对新开始又盼又紧张', say: '换到新地方以前常做这种梦，迟到、走错门、找不到工位都算，不是预告真会出岔子。', todo: '要去新单位的，前一晚把路线和要带的理好，心里就稳了。', noOld: true },
+  { re: /破水|宫缩|临产|阵痛|快要?生了|要生了/, word: (m) => (m[0] === '破水' ? '羊水破了' : m[0]), head: '多半是期待和担心都有', say: '快生的人常梦见要生了、来不及去医院，多半是心里在演练，不是预告。', todo: '醒着的时候真破水了、肚子一阵一阵发紧，别等，马上去医院。' },
   { re: /(?:赶不上|没赶上|错过)(?:飞机|火车|高铁|地铁|车|船)?|来不及|误点|晚点|迟到/, word: (m) => (m[0] === '迟到' ? '迟到' : /误点|晚点/.test(m[0]) ? '误点' : m[0]), head: '多半是怕误事', say: '赶时间、赶不上的梦，多半是最近有事在催你，怕来不及、怕错过机会。它说的是着急，不是真的要误事。', todo: '把最近最赶的那件事写下来，定个时间先做。' },
   { re: /考试|高考|中考|考场|考研|考砸|挂科|答题|答卷|考卷|白卷/, word: (m) => (/高考|中考|考研|考砸|挂科/.test(m[0]) ? m[0] : '考试'), head: '多半是怕没准备好', say: '快考试的人常做这种梦，不是考不好的意思。毕业多年的也常梦见，多半是最近有事等着别人来评，怕自己没准备好。', todo: '想想最近是什么事让你觉得在「被打分」。' },
   { re: /不及格|没考上|落榜/, word: (m) => m[0], head: '多半是怕被人比下去', say: '多半是怕辜负了期望，不是真会考不好。', todo: '真要考试，今天先把最没把握的一处补上。' },
@@ -235,10 +236,16 @@ export function oldBooks(q: string, themes: Theme[], ml: MenglinEntry[], zg: Zho
 /** 说梦时的连接词、动作、平常话：没单独说法也不用报。 */
 const PLAIN_WORD = new Set('自己 我们 他们 她们 你们 大家 有人 别人 一个 一只 一条 一直 一起 一次 一下 一样 一些 一点 那个 这个 那里 这里 哪里 里面 外面 上面 下面 旁边 前面 后面 旁邊 然后 后来 最后 结果 突然 忽然 接着 于是 因为 所以 但是 可是 不过 如果 还是 还有 就是 只是 已经 正在 刚刚 总是 经常 常常 又是 没有 不是 不要 不能 不会 不了 好像 觉得 感觉 发现 看见 看到 听见 听到 知道 起来 过来 过去 出来 出去 进来 进去 下来 下去 上来 上去 回来 回去 到处 好多 很多 许多 所有 全部 全都 特别 非常 十分 真的 怎么 什么 为什么 的时候 时候 昨晚 昨天 今天 明天 晚上 早上 白天 夜里 半夜 醒来 醒了 做梦 梦里 开始 继续 告诉 说话 当众 当场 起床 东西 事情 地方 一地 满地 快要 差点 几乎 全是 都是 变成 成了 站在 坐在 躺在 走在 拿着 想要 可以 应该 必须 只有 只能 怎么办 老是 又来 给我 对我 叫我 让我 跟我 要我'.split(' '));
 /** 梦里写了、三部书和常见的梦都没单独说法的几样（r08-10、r31-12、r21-8：不说一声，人家以为没看完）。known：已经答到的字。 */
+/** 以前的梦里写过已经过世的亲人，这回只写「外婆」：照过世的看，不叫人打电话问候（p21-L1）。只读这台设备上存的梦。 */
+export function knownGone(q: string, before: string[]): string {
+  if (new RegExp(GONE).test(q)) return q;
+  for (const b of before) { const w = dreamThemes(b, 1)[0]?.word; const who = w?.startsWith('过世的') ? w.slice(3) : ''; if (who && q.includes(who)) return q.replace(who, `过世的${who}`); }
+  return q;
+}
 export function dreamMissed(q: string, known: string[]): string[] {
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
   if (!Seg) return []; // 老手机没有分词：不报
   const one = known.filter((k) => k.length === 1), text = known.filter((k) => k.length > 1).sort((a, b) => b.length - a.length).reduce((t, k) => t.split(k).join('，'), q.replace(/\s+/g, '').replace(/梦[见到]/g, '，'));
   const words = [...new Seg('zh', { granularity: 'word' }).segment(text)].map((x) => x.segment);
-  return [...new Set(words.filter((w) => /^\p{Script=Han}{2,5}$/u.test(w) && !/^[一有没都我他她你被很好全又在把给跟和对来去要想不再也就才最太更]|[了着过的得在来去]$/.test(w) && !PLAIN_WORD.has(w) && !(w.length === 2 && one.some((k) => w.includes(k)))))].slice(0, 3);
+  return [...new Set(words.filter((w) => /^\p{Script=Han}{2,5}$/u.test(w) && !/^[一二两三四五六七八九十几有没都我他她你被很好全又在把给跟和对来去要想不再也就才最太更]|[了着过的得在来去]$/.test(w) && !PLAIN_WORD.has(w) && !(w.length === 2 && one.some((k) => w.includes(k)))))].slice(0, 3);
 }

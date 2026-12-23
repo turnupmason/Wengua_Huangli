@@ -526,6 +526,7 @@ export function App() {
       <footer className="app-foot">
         <span>传统民俗文化，仅供参考。</span>{/* 走查 2026-12-20：推算、典籍页不全是择日；「不替代专业意见」没说哪种专业 */}{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
+        <a className="app-site-foot" href="mailto:support@wengualabs.com?subject=问卦•黄历">联系我们</a>
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
         {/* 第四轮 L-16：页尾会员状态是一句话，不画成像按钮的圆章 */}
         <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '现在是免费版', member: '现在是会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>

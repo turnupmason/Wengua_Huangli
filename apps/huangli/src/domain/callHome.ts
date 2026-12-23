@@ -17,7 +17,7 @@ export function callHome(date: string, tz?: string): string {
   const h = aheadOf(date, tz);
   if (!h) return '';
   const from = 8 + h, to = 21 + h;
-  return `${gapSay(h)}，家里人在国内的，${h > 0 ? `这边${clock(from)}以后打` : to >= 9 ? `这边${clock(to)}前打` : `这边前一天${clock(from + 24)}以后打，那边正是当天`}`;
+  return `${gapSay(h)}，家里人在国内的，${h > 0 ? `这边${clock(from)}以后打` : to >= 9 ? `这边${clock(to)}前打` : `这边前一天${clock(from + 24)}以后打，那边正是当天；当天${clock(to)}前打也来得及`}`;
 }
 /** 除夕：国内开饭、跨年是这边几点。 */
 export function eveHome(date: string, tz?: string): string {

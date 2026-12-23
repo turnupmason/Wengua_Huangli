@@ -40,6 +40,7 @@ import { holidayDefault } from '../services/holidayRegion';
 import { goodHours, hourGone, jieAfterSpan, leftSay, runs, todayHoursPick, type GoodHours } from '../domain/goodHours';
 import type { ZiliaoHour } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
+import { taishenTop as taishenTopOf } from '../domain/taishen';
 import { askSide, chongFamily, expecting, meBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
@@ -978,6 +979,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const tm = addDays(today, 1);
   const f = useMyLeaf(on && tm <= MAX_DAY ? tm : null);
   const shen = useShen(f?.lunarLabel ?? '');
+  const [jia] = useJia(), tai = expecting(jia, tm) ? taishenTopOf(tm) : '';
   const [talk, setTalk] = useState<Talk>();
   const head = `明天${cnDay(tm)[1]}`;
   const x = talk?.d === tm ? talk : undefined;
@@ -989,7 +991,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）
   const fest = [hol || WEST[tm.slice(5)], f.festival || f.jieqi, bai].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i).slice(0, 2);
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
-  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : t.includes('：') ? '，' /* 两个冒号叠着念不顺（N07-J） */ : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
+  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : t.includes('：') ? '，' /* 两个冒号叠着念不顺（N07-J） */ : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}${tai && !t.includes('胎神') ? `。${tai}` : '' /* 晚上才有空看的，想知道明天哪儿别动（r40-新3） */}`] as const;
 }
 /** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
 const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;
@@ -1221,7 +1223,7 @@ function TodayShare({ date, z, yiTier, waiting, quick }: { quick?: boolean; wait
   };
   // fix15 T5（k22）：出行逢归忌、往亡，分享和页面「出远门」一行同一句
   const { far, noFar: farNo } = useNoFar(date);
-  const args = async () => { const { f, tiers0, night, mine, chong, me, own } = await leafFor(); const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? ''; const say = await import('../services/talk').then((m) => m.shareSay({ ...f, tiers: tiers0 }, f.tiers), () => undefined); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { night, chong, me, own, say, okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, single: !!jia.single, clock: nowClock() /* 第九轮 S4：非今天不说「今天」、好时辰都过了带「还能用」 */, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : shareHref(shareBase(), 'today', date, new URLSearchParams({ off: String(workOffset(date)) }), currentLang() === 'fan') }] as const; };
+  const args = async () => { const { f, tiers0, night, mine, chong, me, own } = await leafFor(); const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? ''; const say = await import('../services/talk').then((m) => m.shareSay({ ...f, tiers: tiers0 }, f.tiers), () => undefined); return [f, z ? hoursFor(z.hours, jia).hours : undefined, sec('taishen'), mine, sec('fangwei'), { west: WEST[date.slice(5)], night, chong, me, own, say, okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, single: !!jia.single, clock: nowClock() /* 第九轮 S4：非今天不说「今天」、好时辰都过了带「还能用」 */, noHouse: !zhuFor(jia)?.shan, noFar: farNo, wg: far?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : shareHref(shareBase(), 'today', date, new URLSearchParams({ off: String(workOffset(date)) }), currentLang() === 'fan') }] as const; };
   const leaf = useLeaf(date).data;
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   const image = async () => {

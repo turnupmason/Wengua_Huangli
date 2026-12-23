@@ -268,12 +268,13 @@ export const CROSS: Cross[] = [
     }
     return out;
   } },
-  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「非办不可就挑X时」，盘上X时贴着「长途避」', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
+  { id: '叫人挑的钟点贴着出门避', daily: true, say: '顶上「非办不可就挑X时」，盘上X时贴着「长途避」，又没说跑长途避开它（D-0045：同一等里全标了的照样推，但要说一声）', group: 'T', samples: ['r30-8', 'r08-1'], run: async ({ days, full }) => {
     const out: Hit[] = [];
     for (const d of days) {
       const p = await todayPage(d, full ? '没填' : JW[days.indexOf(d) % 3], false);
       const l = line(p, /(非办不可就挑|平常办事挑)/);
-      const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z));
+      const told = zhisIn(p.lines.flatMap((x) => [...x.matchAll(/跑长途避开([子丑寅卯辰巳午未申酉戌亥时、]+)/g)].map((m) => m[1])).join(''));
+      const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z) && !told.includes(z));
       if (l && hit.length && !/出远门|坐车|开车|出门/.test(l)) out.push({ at: d, a: ['首屏', cut(l)], b: ['时辰盘', `${hit.join('')}时贴着「长途避」`] });
     }
     return out;

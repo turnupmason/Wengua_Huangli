@@ -19,7 +19,7 @@ export function PickSum({ title, note, good, rows, more, wait, say, go, next, fo
       {rows.map((r, i) => row(r, !i && !wait))}
       {rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{tidy(say)}</p>}
       <div className="pick-sum-foot">
-        <details><summary>{tidy(more.length ? `还有 ${more.length} 天可挑，为什么` : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
+        <details><summary>{tidy(more.length ? `还有 ${more.length} 天可挑${more.some((r) => /周末/.test(r.say)) ? '，有周末' : ''}，为什么` /* p16-L2 */ : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
         {next}
       </div>
       <small>{tidy(foot)}</small>

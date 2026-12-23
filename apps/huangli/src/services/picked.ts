@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
+import { birthGz } from '../domain/lichun';
+import { zhiRange } from '../domain/hourSay';
 import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
 import { isSang, plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
-import { fetchOften, fetchWhy } from './api';
-import { loadStore, type Jia, type JiaStore } from './jia';
+import { fetchOften, fetchTeaser, fetchWhy } from './api';
+import { loadStore, meBirth, type Jia, type JiaStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
 const KEY = 'huangli.picked.v1';
@@ -16,7 +18,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { /** 放进过手机日历 */ c?: 1; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 放进过手机日历 */ c?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -47,9 +49,10 @@ function save(event: EventId, dates: string[], name?: string): boolean {
 }
 /** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
-export function markCal(e: EventId, d: string): void {
+export const calHour = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.h;
+export function markCal(e: EventId, d: string, h?: string): void {
   const all = infos(), k = `${e}|${d}`;
-  if (readPicked()[e]?.includes(d) && !all[k]?.c) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], c: 1 } })); } catch { /* 记不下，下次再问 */ }
+  if (readPicked()[e]?.includes(d) && (!all[k]?.c || h !== undefined)) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], c: 1, ...(h !== undefined ? { h } : {}) } })); } catch { /* 记不下，下次再问 */ }
 }
 /** 换成这一天（这件事原来定的都换掉）；date 为 null：这件事不定了。name：页面上的叫法（「领证」），和事项同名的不用给。存不了（无痕、满了）返回 false。 */
 export const setPicked = (event: EventId, date: string | null, name?: string): boolean => save(event, date ? [date] : [], name);
@@ -151,6 +154,8 @@ export function usePicked(): Picked {
 }
 
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
+/** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
+const chongHour = (birth?: string) => { const z = birth ? birthGz(birth)?.[1] : undefined, i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的，`; };
 const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
@@ -166,6 +171,8 @@ export async function whyOf(event: EventId, date: string, jia: Jia = jiaNow()): 
 /** 定好的日子里等级变了的一天。say：「搬家 1月23日：按家里人重算，从上吉变成平。」；why：原因一句（可能为空）；hash 看这天，swap 去换一天。 */
 export interface PickChange { event: EventId; date: string; name: string; from: string; to: string; worse: boolean; say: string; why: string; hash: string; swap: string }
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
+/** 自己挑得动日子的几件，才说「有更早的」。 */
+const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
 const md = (d: string) => `${daysTo(d, nowClock().day) < 365 ? '' : `${Number(d.slice(0, 4))}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /**
  * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
@@ -185,6 +192,11 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
     if (!to) return;
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
+    // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
+    if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
+      const near = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? 'x' : undefined).catch(() => null))?.year?.near;
+      if (near && daysTo(date, near.date) > 14 && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}`, swap: '' });
+    }
     if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
     if (!worse && was.v && was.v < today) return void (seen[`${event}|${date}`] = { t: to, s, v: undefined });
@@ -193,7 +205,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? meBirth(jia) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
     out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));

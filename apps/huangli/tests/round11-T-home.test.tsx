@@ -126,11 +126,11 @@ describe('按北京时间只管选的那件事（r12-3）', () => {
 });
 
 describe('一天只问一句（r39-2）', () => {
-  const asks = JSON.stringify([{ q: '明天面试顺不顺', date: '2026-12-21', time: '10:00', gong: '小吉', at: '2026-12-21', head: '和和气气，好商量' }]);
+  const asks = JSON.stringify([{ q: '今天面试顺不顺', date: '2026-12-21', time: '10:00', gong: '小吉', at: '2026-12-21', head: '和和气气，好商量' }]);
   it('没有事情要问：问昨天那一课；标了就记下、不再问', async () => {
     localStorage.setItem('huangli.asks', asks);
     const r = page(TODAY);
-    await waitFor(() => expect(r.container.querySelector('.today-ask-back')?.textContent).toMatch(/昨天问的「明天面试顺不顺」/), { timeout: 8000 });
+    await waitFor(() => expect(r.container.querySelector('.today-ask-back')?.textContent).toMatch(/昨天问的「今天面试顺不顺」/), { timeout: 8000 });
     fireEvent.click([...r.container.querySelectorAll('.today-ask-back button')].find((b) => b.textContent === '准')!);
     expect(JSON.parse(localStorage.getItem('huangli.asks')!)[0].hit).toBe(true);
   }, 15_000);

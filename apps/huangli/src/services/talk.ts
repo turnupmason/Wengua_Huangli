@@ -29,10 +29,10 @@ export function saveTalks(xs: Talk[], today: string) {
   try { localStorage.setItem(TALK, JSON.stringify(xs.filter((x) => daysTo(today, x.d) <= AGAIN_DAYS))); } catch { /* 记不下：这次照排，下次可能重一句 */ }
 }
 
-/** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好的那趟前三天到第二天说，光看过、没定的不说（30 天验收 r25-A1、r27-C2、r09-A3：天天听「不好走」）。 */
+/** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
 export const farOn = (today: string): ((d: string) => boolean) => {
-  const on = readDrive().on, ts = on === undefined ? comingDates(shift(today, -1)).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
-  return on !== undefined ? () => on : (d) => ts.some((t) => d >= shift(t, -3) && d <= shift(t, 1));
+  const on = readDrive().on, ts = on === undefined ? comingDates(today).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
+  return on !== undefined ? () => on : (d) => ts.includes(d);
 };
 /** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
 export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
@@ -49,8 +49,8 @@ export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> =>
   return all.length && !((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow()) ? driveSays(today, all, n) : Promise.resolve({});
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
-  const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: trip[x.d]?.next });
+  const h = homeNow(today), far = farOn(today), set = comingDates(today).some((v) => v.event === 'chuxing'), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
+  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next }); // 已经定了哪天走的，不劝他改天
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };

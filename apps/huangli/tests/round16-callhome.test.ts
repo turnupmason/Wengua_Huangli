@@ -13,7 +13,7 @@ describe('给国内打电话、除夕几点跨年', () => {
     const d = '2027-01-15', say = (tz: string) => callHome(d, tz);
     expect(say('Australia/Sydney')).toBe('国内比这边晚 3 小时，家里人在国内的，这边上午 11 点以后打');
     expect(say('Europe/London')).toBe('国内比这边早 8 小时，家里人在国内的，这边下午 1 点前打');
-    expect(say('America/Los_Angeles')).toBe('国内比这边早 16 小时，家里人在国内的，这边前一天下午 4 点以后打，那边正是当天');
+    expect(say('America/Los_Angeles')).toBe('国内比这边早 16 小时，家里人在国内的，这边前一天下午 4 点以后打，那边正是当天；当天凌晨 5 点前打也来得及');
     expect(say('America/New_York')).toContain('这边前一天晚上 7 点以后打');
     expect(say('Asia/Kolkata')).toBe('国内比这边早 2 个半小时，家里人在国内的，这边晚上 6 点半前打');
     for (const tz of ['Asia/Shanghai', 'Asia/Tokyo', 'Asia/Bangkok', 'Asia/Singapore', 'UTC', '', '乱写']) expect(say(tz), tz).toBe('');

@@ -166,6 +166,6 @@ describe('C～E、G、H', () => {
     expect(t).toBe('当地 1月6日 1:10（北京时间 1月5日 22:10）交小寒：这天照历书算十二月；当地的时辰都还在交节以前，按十一月排');
   });
   it('H：好钟点都过了，一遍读懂', () => {
-    expect(leftSay({ good: [], past: [{ zhi: '辰' }], jh: undefined } as never)).toBe('今天的好钟点过了，平常事照常');
+    expect(leftSay({ good: [], past: [{ zhi: '辰' }], jh: undefined } as never)).toBe('白天的好钟点过了，平常事照常');
   });
 });

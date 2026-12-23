@@ -7,7 +7,8 @@ import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive
 import { holidayDefault } from '../src/services/holidayRegion';
 import { notThisYear } from '../src/ui/PickView';
 import { nearBest } from '../src/domain/decisive';
-import { caiFang, searchEvents } from '../src/domain/eventSearch';
+import { searchEvents } from '../src/domain/eventSearch';
+import { caiFang } from '../src/domain/ganzhi';
 import { taishenDayHit } from '../src/domain/taishen';
 import { dayGz } from '../src/domain/ganzhi';
 import { taishenRoom } from '../src/ui/TaishenDays';

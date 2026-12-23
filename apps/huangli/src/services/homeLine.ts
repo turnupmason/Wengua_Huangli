@@ -129,7 +129,7 @@ export function nextDays(name: string, event: EventId | undefined, today: string
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
     : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
-    : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, { what: give, ask: give === '交接' ? '哪天交房、交车' : `哪天${give}` }, ...(c === 'house' || /买|定金/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])]
+    : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, ...(give === '交接' && /合同|合约/.test(name) ? [] /* 公司的合同没有房和车（r27b-C5） */ : [{ what: give, ask: give === '交接' ? '哪天交房、交车' : `哪天${give}` }]), ...(c === 'house' || /买|定金/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])]
     : [];
   const kept = readKept().next ?? [];
   // 说好还钱的那天过了，首页在问「还了没」，这里不再当没记过（N32-14）
@@ -221,7 +221,9 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   const hold = heldDates(today).filter((x) => x.at <= today).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
   const rest = all.filter((x) => !near.includes(x)).map((x) => (big.includes(x) ? { ...x, big: true as const } : x));
   const soonBig = rest.filter((x) => x.big && daysTo(x.date, today) <= 14); // 半个月里要手术、考试、办婚礼的，还是在问话前面
-  return [...near, ...soonBig, ...asked, ...hold, ...rest.filter((x) => !x.fest && !soonBig.includes(x)), ...rest.filter((x) => x.fest)];
+  // 问了三天没人理的，让到往后的日子后面去（r37-5：十天前的出门压着妈妈的生日）
+  const old = asked.filter((x) => x.ask === 'after' && daysTo(today, x.date) > 3), fresh = asked.filter((x) => !old.includes(x));
+  return [...near, ...soonBig, ...fresh, ...hold, ...rest.filter((x) => !x.fest && !soonBig.includes(x)), ...old, ...rest.filter((x) => x.fest)];
 }
 /** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」；soon：今天、明天还有别的事，不收进「另有」里。一件都没有给 null。 */
 export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number; soon?: string } | null {

@@ -14,7 +14,7 @@ import { dayGood } from '../domain/goodHours';
 import { myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
 import { feastOf, isSmall, openDates } from './homeLine';
-import { comingDates } from './picked';
+import { comingDates, daysTo } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
 import { hush, HUSH, isSecret } from '../domain/secret';
@@ -121,7 +121,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[]) {
   const at = `${today}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   if (r.birth) await m.loadYan(m.familyAll(today, j), today);
   const moons = r.moon ? moonDays(today) : [], yas = r.ya ? moonDays(today, [2, 16]) : [], gods = r.gods?.length ? shenDays(r.gods, today) : [];
-  const set = setNote(r, at, [...moons.map((x) => ({ date: x.date, what: x.lunar })), ...yas.map((x) => ({ date: x.date, what: `${x.lunar}，做牙` })), ...gods.map((x) => ({ date: x.date, what: `${x.name}神诞` }))]);
+  const set = setNote(r, at, [...moons.map((x) => ({ date: x.date, what: x.lunar })), ...yas.map((x) => ({ date: x.date, what: `${x.lunar}，做牙` })), ...gods.map((x) => ({ date: x.date, what: x.what ?? `${x.name}神诞` }))]);
   const quiet = secrets();
   return notices(r, at, { days, picked: r.picked || r.daily ? await m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h ?? '']))) : [], moons, yas, gods, ta: await taNotes(r, days, j), more: [...set, ...m.moreNotices(r, today, days), ...(r.cut ? await m.cutNote(today) : []), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farOn(today) }).map((x) => (x.daily ? x : { ...x, title: hush(x.title, quiet), body: hush(x.body, quiet) }));
 }
@@ -149,7 +149,7 @@ const WidgetData = registerPlugin<{ set(o: { json: string }): Promise<void> }>('
 export function widgetJson(days: DigestDay[], today: string, home: { title: string; date: string }[] = [], tai: (d: string) => string = () => '', due?: string, talks: Talk[] = []): string {
   const f = follow;
   const at = (d: string) => /^胎神在(.+?)(：|，|$)/.exec(tai(d))?.[1] ?? '';
-  const picks = [...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title }))].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 5);
+  const picks = ([...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, /* 家里的日子还有半个月以上的，排在自己定的那件后面（p13-L3） */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 5).map(({ late: _, ...x }) => x);
   return JSON.stringify({
     tz: chosenZone() ?? '',
     days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),

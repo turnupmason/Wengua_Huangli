@@ -7,7 +7,7 @@ import { qixi } from './startupCalendar.json';
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type EventId } from './almanacShared';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from './flags';
 import { toJian } from './fanti';
-import { dayGz } from './ganzhi';
+import { caiFang } from './ganzhi';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { askSearch, WENCHANG } from './searchAsk';
@@ -321,7 +321,7 @@ const NO_MATCH = ['分手', '复合', '纹身', '健身', '家长会',
 /** 民间俗忌，古书里没有、选日子不按它算的（第七轮 x18：搜不到时说清楚，不说「古书里没有对得上的事」）；文字与典籍检索的说明同一份。 */
 const FOLK: { words: string[]; to?: EventId[] }[] = [{ words: ['三娘煞'], to: ['jiaqu', 'dinghun'] }, { words: ['赤狗'] }];
 /** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
-const DOCTOR = ['备孕', '怀孕', '试管', '坐月子']; // 剖腹产、生孩子在 searchAsk.ts
+const DOCTOR = ['备孕', '怀孕', '试管', '月子']; // 剖腹产、生孩子在 searchAsk.ts
 /** 胎神、孕妇一类（第六轮 Q-06）：不挑日子，指到「我家」勾家有孕妇、今日页看胎神。 */
 const TAI = ['胎神', '孕妇', '孕期', '打孔', '钉钉子', '钉钉', '打钉子', /* 第十轮 p14-7：打孔的几种说法 */ '钻孔', '钻墙', '钻洞', '打洞', '电钻', '挂钩', '挂画', '装窗帘杆', /* 第八轮 U12-12 */ '安胎', '养胎', '待产'];
 /** 「开＋店名」「X 开业」（第六轮 Q-03：开健身房、健身房开业、开工作室）。 */
@@ -507,9 +507,6 @@ for (const [id, terms] of Object.entries(EVENT_TERMS)) {
 }
 
 export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5） */ meet?: true }
-/** 财神方位按日干，同今日页「财神」（今通行历书；测试逐日对过 lunar-javascript）。 */
-const CAI_FANG: Record<string, string> = { 甲: '东北', 乙: '东北', 丙: '西南', 丁: '西南', 戊: '正北', 己: '正北', 庚: '正东', 辛: '正东', 壬: '正南', 癸: '正南' };
-export const caiFang = (date: string) => CAI_FANG[dayGz(date)[0]];
 const CAI = ['财位', '财神', '手气', '打麻将', '麻将', '打牌', '斗地主', '彩票', '刮刮乐', '抽奖', '中奖', '求财', '财运', '招财'];
 /** 没对上时另给的去处。 */
 const LUCK = CALENDAR_ONLY ? { href: '#/today', label: '看今天的黄历' } : { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };

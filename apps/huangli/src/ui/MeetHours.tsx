@@ -39,7 +39,7 @@ export default function MeetHours({ name }: { name: string }) {
         const pick = g.good.filter((v) => MEET.includes(v.zhi)).slice(0, 2), lv = pick.length ? g.level : '', left = d !== day || h < 21;
         const hash = `#/today?d=${d}`;
         const i0 = pick[0] ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(pick[0].zhi) : 0;
-        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行' : '合适的钟点已经过了'}`)}</p>
+        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? (g.good.length ? `好时辰在${zhiRange(g.good[0].zhi)}，见面不合适，挑两人方便的就行` /* 首页写着 7–9 点大吉（p05-新3） */ : '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行') : '合适的钟点已经过了'}`)}</p>
           {left && <CalendarButton label="就这天，加到日历" name={name} days={() => {
             keepDates('meet', [...(readKept().meet ?? []).filter((k) => k.name !== name && k.date >= day), { name, date: d, hash }]);
             return [{ title: name, date: d, ...(lv ? { hours: pick.map((x) => zhiRange(x.zhi)).join('、'), at: [2 * i0 - 1, 2 * i0 + 1] as [number, number] } : {}), url: `${shareBase()}${hash}` }];

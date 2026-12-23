@@ -85,7 +85,9 @@ export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那�
 /** me：冲到主事的人时他的称呼（第八轮 F22：和今日页总评同一句）。 */
 /** own：按我家才不宜的小事、按谁的出生年（第八轮二 today#6，和今日页总评同一份 plain.ts smallOwn）。 */
 /** single：「我家」是一个人（第九轮 S4 k9-T1）；clock：页面的「现在」（nowClock，第九轮 S4：非今天不说「今天」，好时辰都过了带「还能用」）。 */
-export type TodayMore = { okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; clock?: { day: string; h: number }; /** 今天那句话（services/talk.ts shareSay） */ say?: string };
+/** 分享图不放丧葬、扫墓这类（r38-3 元旦图上印「忌 安葬」，r31-30-9 孤零零一个「宜 扫墓祭墓」）；清明那天照放。 */
+const SANG_ITEM = /安葬|扫墓|祭墓|立碑|迁葬|入殓|破土|成服|合葬/;
+export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; clock?: { day: string; h: number }; /** 今天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   // 第九轮 S4（x18-B2）：分享人口吻，「按你的出生年」写「按我的」
@@ -101,13 +103,14 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers, notYi, o);
   // 第九轮 S4（z8-B1）：诸事不宜、月忌那天按各件事合看仍吉的大事（签约……），页面宜栏列了，分享同一份（common.tsx yiList）
   const bigAdd = leaf.ji.includes('诸事不宜') || laoJi(leaf.ji) ? bigOkLabels(leaf.tiers).filter((l) => !leaf.yi.includes(l)) : [];
-  const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !tsOff.includes(x) && !(chigou && XI_SHI.has(x)))).map(showLabel);
+  const noSang = (x: string) => leaf.jieqi === '清明' || !SANG_ITEM.test(x);
+  const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !tsOff.includes(x) && !(chigou && XI_SHI.has(x)))).map(showLabel).filter(noSang);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
-  const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
+  const jie = [leaf.festival, more.west, leaf.jieqi].filter(Boolean).join(' · ');
   const leafLabel = showLabel;
   const marks = leaf.ji.filter((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜');
   // 第十轮复测 p27-3：前面已说「大事都不宜」的，「另忌」不再列搬家、签约这些大事
-  const jiEv = jiShown(leaf).filter((x) => LEAF_EVENT.has(x) && !((marks.length || leaf.ji.includes('诸事不宜')) && BIG_LABELS.has(x))).map(leafLabel);
+  const jiEv = jiShown(leaf).filter((x) => LEAF_EVENT.has(x) && !((marks.length || leaf.ji.includes('诸事不宜')) && BIG_LABELS.has(x))).map(leafLabel).filter(noSang);
   // 第二次回归 A-07、新发现 3、4（分享同一口径）：黑道日「今天宜……」只举按这件事合看也吉的；宜栏空又有小事不宜的，不说「宜平常干活、出门、买卖」，照总评说
   const goodRaw = yiTop(goodYi(leaf.yi, leaf.tiers).filter((x) => !notYi.includes(x)));
   const good = goodRaw.map(showLabel);

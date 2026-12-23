@@ -57,11 +57,11 @@ export function NianNext({ today }: { today: string }) {
   const small = g.rows.find((x) => x.key === 'xiaonian' && x.date > today);
   return (
     <div className="next-ask" role="group" aria-label="过年">
-      <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `过年还有 ${gap(g.spring, today)} 天：${small ? `小年 ${when(small.date)}，` : ''}除夕 ${when(g.eve)}。`)}</p>
+      <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
       {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
       {!eve && hasNativeBridge() && !readRemind().fest && !set && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => { if (ok) setSet(true); })}>小年、除夕前说一声</button></div>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}
-      <p><a href="#/guonian" onClick={done}>{tidy('哪天做什么、年前哪天宜理发')}<span aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span aria-hidden="true"> ›</span></a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
     </div>
   );

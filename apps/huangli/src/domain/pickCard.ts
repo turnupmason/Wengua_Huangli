@@ -43,7 +43,9 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const byDay = (a: TeaserDay, b: TeaserDay) => a.date.localeCompare(b.date);
   const g0 = [near, lead, before, ...(o.onlyWork ? [t.office, yr?.office] : [])].filter((d): d is TeaserDay => good(d) && okDay(d)).sort(byDay)[0]; // 最近的好日子，只能是最早的那个（N12-H）
   const flats = (t.days ?? []).filter((d) => d.tier === '平' && !!g0 && d.date < g0.date && okDay(d));
-  const soon = o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
+  const work = o.office && flats.find((d) => o.office!(d.date)); // 平的也先给上班日：元旦、周六没人签合同（r34-C）
+  const soon0 = o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
+  const soon = soon0 && work && !o.office!(soon0.date) && daysTo(work.date, o.soon!) <= (o.soonDays ?? SOON_DAYS) ? work : soon0;
   const first2 = !!soon && daysTo(soon.date, o.soon!) <= (o.soonDays ?? SOON_DAYS);
   const nearTag = o.kidMark ? `${o.kidMark}后最近的好日子` : `${far && t.near ? `${mw}最早` : '最近'}的好日子`;
   if (first2) {
@@ -62,7 +64,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (nearUp(t, o) && rows.length < 2) add(near, nearTag); // 近处有次吉、后面有更好的：两天都摆出来
   // 好日子还早的，紧跟着给最近能办的（房租、合同等不起，L06-1、r16-3）
   const wait = yr?.wait && !o.kidMark && (now || !t.best) && good(near) && daysTo(near!.date, o.today) > FAR_DAYS && !sooner(before) && !first2 ? yr.wait : undefined;
-  add(wait, '最近能办的，不好不坏', '等不及的：');
+  add(wait && work && !o.office!(wait.date) ? work : wait, '最近能办的，不好不坏，照常办也行', '等不及的：');
   const first = rows[0]?.day ?? t.best;
   const od = t.office ?? yr?.office, soonWork = od && o.office && daysTo(od.date, o.today) > 14 ? (t.days ?? []).find((d) => d.tier === '平' && d.date < od.date && o.office!(d.date)) : undefined; // 过户、签约等不了两个月（r09-A2）
   if (o.office && first && !o.office(first.date)) { add(soonWork, '要上班日办的，最近这天，不好不坏'); add(od, soonWork ? '要上班日办的，更好的这天' : '要上班日办的选这天'); }
@@ -80,6 +82,9 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     const least = t.best ?? t.least;
     if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: ['这个月非走不可的，这天比别的好些'] }, ...rows.filter((r) => r.day.date !== least.date));
   }
+  // 翻到后面的月份，那个月没有好日子的：先列当月能走的，别的月份排后面（r35-C：问 1 月，头一行给 2 月）
+  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byDay) : [];
+  if (flat.length) rows.splice(0, rows.length, { day: flat[0], tags: [`${mw}能走的，不好不坏`], ...(flat[1] ? { note: `${flat.slice(1, 3).map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` } : {}) }, ...rows.filter((r) => !flat.includes(r.day) && r.day.date !== flat[0].date).map((r) => (r.pre ? { ...r, pre: undefined } : r)));
   // 除夕那行收进「为什么」里的，在露着的那行下面说一句
   const eveIn = o.must && !o.home ? rows.findIndex((r) => isEve(r.day.date) && good(r.day)) : -1;
   if (eveIn > 1) rows[1].note = `赶着回家的，${Number(rows[eveIn].day.date.slice(5, 7))}月${Number(rows[eveIn].day.date.slice(8))}日除夕也是${rows[eveIn].day.tier}`;

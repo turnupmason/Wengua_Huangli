@@ -117,10 +117,10 @@ describe('办完总有下一步', () => {
   });
   it('签完约问付款、交厂、到期；买房不问到期；买车不问（E3）', () => {
     const q = (n: string) => nextDays(n, 'qiyue', FROM).map((x) => x.what);
-    expect(q('签合同')).toEqual(['付款', '交接', '合同到期']); expect(q('签厂房合同')).toEqual(['付款', '交厂', '合同到期']);
+    expect(q('签合同')).toEqual(['付款', '合同到期']) /* 公司的合同没有房和车（r27b-C5） */; expect(q('签厂房合同')).toEqual(['付款', '交厂', '合同到期']);
     for (const n of ['签合同', '签厂房合同', '租铺签约']) expect(asks(n), n).toBe(true); // 第二天会问「顺利吗」
     expect(q('签约')).toEqual(['付款', '交接', '合同到期']); expect(q('买房')).toEqual(['付款', '交房']); expect(q('提新车')).toEqual([]);
-    keepDates('next', [{ name: '付款', date: '2027-01-15' }]); expect(q('签合同')).toEqual(['交接', '合同到期']);
+    keepDates('next', [{ name: '付款', date: '2027-01-15' }]); expect(q('签合同')).toEqual(['合同到期']);
   });
   it('入职有自己的清单（乙补4）', () => { const p = prepOf('入职', 'shangren')!; expect(p.week.join()).toMatch(/身份证/); expect(p.eve.join()).toMatch(/早点睡/); });
   it('宝宝：清单里有百日宴；定了百日宴，百日当天自己也响（乙补2）', async () => {

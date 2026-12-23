@@ -18,7 +18,7 @@ import { useFamily } from '../services/family';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, dropHold, heldDates, useOpen, type LineItem } from '../services/homeLine';
+import { doneDates, dropHold, heldDates, nextDays, useOpen, type LineItem } from '../services/homeLine';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
@@ -26,14 +26,14 @@ import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge } from '../services/platform';
 import { memoIcs } from '../services/nextAsk';
-import { examDays, resultDays, useComing } from '../services/picked';
+import { daysTo, examDays, resultDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
 import { iosSafari, KeepLine, LostLine } from './KeepLine';
-import { DoneEarly } from './NextThing';
+import { DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { tidy, tidyUser } from './tidy';
@@ -190,6 +190,7 @@ function DoneCard({ today }: { today: string }) {
   useOpen(today);
   const xs = doneDates(today);
   const [all, setAll] = useState(false);
+  const [ask, setAsk] = useState('');
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
   if (!xs.length) return null;
@@ -200,6 +201,8 @@ function DoneCard({ today }: { today: string }) {
         <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
           <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
           <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>
+          {/* 签完当天没填付款、到期的，回头还能补记（r31-30-1） */}
+          {(ask === x.key || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key ? <NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /> : <button type="button" className="dj-inline" onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
         </li>
       ))}</ul>
       {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}

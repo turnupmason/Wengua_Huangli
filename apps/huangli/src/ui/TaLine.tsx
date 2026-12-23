@@ -17,6 +17,7 @@ import { stays } from '../services/stays';
 import { exName, people, putTa, useTa } from '../services/ta';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
+import { openDates } from '../services/homeLine';
 import { tidy, tidyUser } from './tidy';
 import './next.css'; // 表单按钮和别处一样大（N08-10）
 import './shun.css';
@@ -33,20 +34,21 @@ export function TaLine({ on }: { on?: string }) {
   const [err, setErr] = useState('');
   const [quiet, setQuiet] = useState<boolean>(); // 没点过的，写「前任」的默认只记着
   const [look, setLook] = useState(false);
-  const key = me && ISO.test(me) && ta && on ? `ta:${me}:${ta.birth}:${today}` : null;
+  const [just, setJust] = useState(false); // 刚在这里加好的，就在原处先答今天（r35-B：点了「看今天」没有动静）
+  const key = me && ISO.test(me) && ta && (on || just) ? `ta:${me}:${ta.birth}:${today}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, today, 8, jia), forMeDays(ta!.birth, today, 8, {}) /* TA 不套我家的生肖、坐向 */]).then(([a, b]) => ({ a, b, key })));
-  if (!me || !ISO.test(me) || !!ta !== !!on) return null; // 自己的生日还没填，先填自己的
+  if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
   const x = r.data?.key === key ? r.data : null;
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
   const say = x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '';
   // 这天就合适的不再列别的日子，只有更好的才提一句
   const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day) : [], better = xs.find((v) => v.best);
-  const pick = !/合适/.test(say) ? duoAhead(xs, (d) => weekday(d, today)) : !/^两人/.test(say) && better ? `不急的，${weekday(better.d, today)}更好` : '';
+  const pick = !/合适/.test(say) ? duoAhead(xs, (d) => weekday(d, today)) : !/^两人/.test(say) && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
-    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
-      {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) setAsk(false); }}>{n}</button>)}</div>}
+    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
+      {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); } }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>

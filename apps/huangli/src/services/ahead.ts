@@ -33,6 +33,9 @@ export const moveFrom = (today: string): string => ((x) => (x.next ?? x.last ? p
 /** 不当「最好」「最近」推的几天（天数照数，等级不动），首页、选日子同一份：除夕到初三让开（过年办的、丧事除外），婚床躲开冲新人的，装修躲开放假天（邻居在家）和冲家里人的（N24-5）。off：那天放不放假。 */
 export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off: (d: string) => boolean, bed?: BedSpan): string[] | undefined => {
   if (bed) return Object.keys(bed.hit);
+  // 快生的那三周到出月子，不推人装床、搬家（r40-新1：预产期 1 月 25 日，推 1 月 23 日装婴儿床）；自己要看那天，等级照旧
+  const due = (e === 'anchuang' || e === 'banjia') && jia.pregnant ? jiaDue(jia, today) : undefined;
+  if (due) return Array.from({ length: 62 }, (_, i) => plus(due, i - 21)).filter((d) => d >= from);
   if (e !== 'zhuangxiu') return ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 62);
   const zhis = new Set(familyGz(jia, today).map(([, gz]) => gz[1]));
   return Array.from({ length: 62 }, (_, i) => plus(from, i)).filter((d) => off(d) || zhis.has(CHONG(dayGz(d)[1])));
@@ -49,14 +52,15 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const { couple, zhu } = pickDefaults(e, jia, today);
   if (e === 'jiaqu' && !couple) return null;
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
+  const work = WORK_FIRST.has(e) || e === 'kaoshi'; // 能自己约的面试、科目考试都在上班日（r30b-1：推了个周日）
   const place = holidayDefault() || 'x', month = from.slice(0, 7);
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
   const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn');
   const skip = withPals(skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
-  const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, WORK_FIRST.has(e) ? place : undefined, skip, bed?.to);
+  const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
-  const office = WORK_FIRST.has(e) ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;
+  const office = work ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;
   const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(office ? { office } : {}) }, d0 = (t.lead ?? t.best)?.date;
   // 这个月没有的、有好日子却不是上班日（周末）的，再问往后一年，和选日子页同一个条件
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };

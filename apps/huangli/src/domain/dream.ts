@@ -8,7 +8,7 @@ export interface DreamSymbol { name: string; theme: string; text: string }
  * 整理者按口语自拟（2026-12-07 试用反馈 u5），不是书中原文；描述里含左边的说法，就当右边的条目出现了。
  */
 export const TONGYI: Record<string, string> = {
-  掉牙: '牙齿脱落 牙齿', 牙掉: '牙齿脱落 牙齿', 牙齿掉: '牙齿脱落 牙齿', 掉了牙: '牙齿脱落 牙齿', 牙: '牙齿', 拔牙: '牙医 牙齿',
+  牙掉了: '牙齿脱落 牙齿', 掉牙: '牙齿脱落 牙齿', 牙掉: '牙齿脱落 牙齿', 牙齿掉: '牙齿脱落 牙齿', 掉了牙: '牙齿脱落 牙齿', 牙: '牙齿', 拔牙: '牙医 牙齿',
   飞: '飞行 翱翔', 腾空: '飞行', 坐飞机: '飞机',
   开店: '市场 杂货店 钱 工作', 商店: '杂货店 市场', 小店: '杂货店 市场', 生意: '市场 钱 工作', 做买卖: '市场 钱', 超市: '杂货店 购物', 逛街: '购物', 买东西: '购物',
   高考: '考试', 中考: '考试', 考场: '考试', 测验: '考试', 不及格: '考试 失败', 考砸: '考试 失败', 挂科: '考试 失败', 落榜: '考试 失败',
@@ -74,7 +74,9 @@ export const dreamText = (q: string) => q.replace(/(?:怀孕|懷孕|孕期|备�
   .replace(/头发[^，。,！!剪剃理]{0,6}?(?:掉光|脱落|掉|没了)[了光]*|(?:掉光|脱光)[^，。,]{0,2}头发|脱发|掉发/g, '掉头发')
   // r35-1：「死机、累死、死党」不是梦见死
   .replace(/(电脑|手机|平板)?死机了?/g, (_, a = '电脑') => `${a}坏了`).replace(/死党/g, '闺蜜').replace(/死胡同/g, '胡同').replace(/(?:快|差点|险些|要)(?:被)?淹死了?/g, '被水淹')
-  .replace(/([饿渴吓累笑气困热冷冻烦忙急痛疼])死(?:我了|人了|我|了)?/g, '$1得不行').replace(/死活|该死的?|死心/g, '');
+  .replace(/([饿渴吓累笑气困热冷冻烦忙急痛疼])死(?:我了|人了|我|了)?/g, '$1得不行').replace(/死活|该死的?|死心/g, '')
+  // r30b-2：「掉了一颗牙，没流血」不是梦见流血；r40-新2：羊水不是羊
+  .replace(/(?:并?没有?|并?未)(?:流血|出血|见血|受伤|死|摔倒|着火|哭|疼|痛)/g, '').replace(/羊水[^，。,]{0,2}破了?|破了?羊水|羊水/g, '破水');
 /** 话里没有汉字、只有英文时提示「目前只支持中文」（第三轮试用 m5）。 */
 export const notChinese = (q: string) => /[A-Za-z]{2,}/.test(q) && !/\p{Script=Han}/u.test(q);
 
@@ -337,6 +339,7 @@ export function matchZhougong(all: ZhougongEntry[], q: string, limit = 8): Zhoug
       const weakExtra = !strong.size && extra === 1 && hit.some((w) => '雨雪风云'.includes(w));
       if (!strong.size && extra === 1 && !weakExtra) return null;
       if (ZG_OMEN.some((w) => rest.includes(w) && !raw.includes(w))) return null;
+      if (/掉|落|拔/.test(raw) && /牙|齿/.test(raw) && /[齿牙].*(?:多|生|长)/.test(x) && !/落|折|脱/.test(x)) return null; // 掉牙不配长牙的（p21-L4）
       if (!spouse && /[妻妾夫]/.test(rest)) return null;
       if ((loss && /拾|得|受|还|著|穿|送|与/.test(x)) || (gain && /分|失|还|驼/.test(x))) return null;
       // 第十轮 p21-1、p30-8：梦见自己被咬，「蛇咬人」的「人」就是自己；捡到钱就是「拾得钱物」

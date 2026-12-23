@@ -32,12 +32,22 @@ export const LATER_DAYS = 5;
 /** 记下哪天再问，存好，返回新的一份。 */
 export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next } : y)));
 /** 要等结果的（考试过不过、录取、面不面得上、体检报告……）：第二天多半还不知道，隔几天再问（30 天验收 L01-1）。「明天面试顺不顺」当天就知道，照旧第二天问。 */
-export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告/i.test(q);
+export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告|答辩|转正|晋升|升职|加薪|涨薪/i.test(q);
+/** 问里说了是哪天的事（「周二转正答辩」「后天面谈」）：那天过了才问准不准（r22b-4：答辩当天早上八点就问）。 */
+const saidDay = (a: Ask): string | undefined => {
+  const d = a.at ?? a.date, m = /(下?)(?:周|星期|礼拜)([一二三四五六日天])/.exec(a.q);
+  if (/大后天/.test(a.q)) return plus(d, 3);
+  if (/后天/.test(a.q)) return plus(d, 2);
+  if (/明[天早晚]/.test(a.q)) return plus(d, 1);
+  if (!m) return undefined;
+  const w = '一二三四五六日'.indexOf(m[2] === '天' ? '日' : m[2]), now = (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return plus(d, m[1] ? 7 - now + w : (w - now + 7) % 7);
+};
 const EXAM = /考(?!虑)|面试|面上|面得上|成绩|出分|分数|过不过|能过|及格|挂科|录取|录用|上岸/;
 /** 哪天起可以问准不准。exams：定好的考试、面试日子；问的是这类事的，过了那天才问（30 天验收第二次 L01-F）。 */
 export const askFrom = (a: Ask, exams: string[] = [], results: string[] = []) => {
   const on = EXAM.test(a.q) ? exams.filter((d) => d >= (a.at ?? a.date)).sort()[0] : undefined;
-  const from = a.next ?? plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1);
+  const day = saidDay(a), from = a.next ?? (day ? plus(day, 1) : plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1));
   // 考研、考公这类要等个把月才出分，记了哪天出成绩的从那天算（r06-N4）
   // 记了哪天出成绩的，当天就问（L01-DD）
   const known = on && results.filter((d) => d >= on).sort()[0];
@@ -47,8 +57,10 @@ export const askFrom = (a: Ask, exams: string[] = [], results: string[] = []) =>
 
 /** 标过几次、准了几次。 */
 export const askScore = (l: Ask[]) => ({ marked: l.filter((x) => typeof x.hit === 'boolean').length, hit: l.filter((x) => x.hit === true).length });
-/** 问过两个星期还没答的，不再追着问（「我的」里照样能标）。 */
-const ASK_FOR = 14;
+/** 问过一个星期还没答的，不再追着问（「我的」里照样能标）。 */
+const ASK_FOR = 7;
+/** 说了「没过」：同一场的那几问不再追着问准不准（r30b-3）。 */
+export const quietExam = (on: string) => writeAsks(readAsks().map((a) => (a.hit === undefined && EXAM.test(a.q) && (a.at ?? a.date) <= on ? { ...a, hit: null } : a)));
 /** 首页怎么称呼这一问：私话不照抄（旁人低头就看见）。 */
 export const askName = (q: string) => (isUnsure(q) || isSecretWord(q) || /分手|离婚|复合|前任|出轨|喜欢我|爱我|怀孕|备孕/.test(q) ? '一件事' : `「${q}」`);
 export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today].slice(-3) } : y))));

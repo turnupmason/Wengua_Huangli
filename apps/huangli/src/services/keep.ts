@@ -345,6 +345,8 @@ const SAVED = 'huangli.keep.saved';
 const marks = () => [...[...readLocalItems()].map(([id, v]) => shortHash(id + JSON.stringify(v))), ...Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place').flatMap((k) => { const v = readMore(k); return v ? [shortHash(k + JSON.stringify(v))] : []; })];
 /** 刚存成文件（或刚从文件拿回来）记一笔。 */
 export function markSaved(at = ymd(new Date())) { try { localStorage.setItem(SAVED, JSON.stringify({ at, m: marks() })); } catch { /* 下次照旧不说 */ } }
+/** 存了几样东西：多了就再说一次会被清掉（p05-新2）。 */
+export const markCount = () => { try { return marks().length; } catch { return 0; } };
 /** 上次存的那天，之后添改了几样；没存过给 null。 */
 export function sinceSaved(): { at: string; n: number } | null {
   try {

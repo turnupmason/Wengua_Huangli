@@ -83,6 +83,8 @@ export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, 
     .map((h) => ({ ...h, care: careOf(h, hours[h.date], h.date === today), ...(h.sang ? { on: careOf(h, hours[h.date], true).slice(1) } : {}), chong: h.god ? '' : chongSay(h.date, today, false, true) })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** 做生意的：定过开业、年后开工。 */
+const biz = () => comingDates('').some((x) => x.event === 'kaiye' || x.name === '年后开工');
 /** 过世那天：做七排期里填过的，或家里的日子里最近的一位。 */
 export function deathDay(): string | undefined {
   let d: unknown;
@@ -159,7 +161,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
   }));
   const taken = hourTaken(today);
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
-  const shop = comingDates('').some((x) => x.event === 'kaiye');
+  const shop = biz();
   const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
   const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
   const due = jiaDue(jiaNow(), today);
@@ -272,7 +274,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   const due = r.birth ? jiaDue(jiaNow(), today) : undefined;
   if (due) out.push({ rank: 1, at: `${plus(due, -14)}T10:00`, title: leftSay('预产期', 14, true), body: BAG, hash: FAMILY_HASH }, { rank: 0, at: `${due}T10:00`, title: '今天是预产期', body: '生了的话，点开填一下是哪天生的，满月、百日到时告诉你。', hash: FAMILY_HASH });
   // 南北小年差一天，廿三那条已经说了第二天是南方的，不连着响两次
-  if (r.fest) for (const s of myFests(today).filter((x) => r.zao || x.key !== 'xiaonian2')) {
+  if (r.fest) for (const s of myFests(today).filter((x) => (r.zao || x.key !== 'xiaonian2') && (biz() || r.ya || x.key !== 'weiya') /* 不做生意的不提尾牙（r37-6、r31） */)) {
     // 拜天公是初八夜里的事，前一晚说（L04-F）
     if (s.key === 'chujiu') { out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `${s.what}今晚就备供。`, hash: `#/today?d=${s.date}` }); continue; }
     // 提前三天说完又忘了：小年、除夕前一晚再说一次（N15-5）

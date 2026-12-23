@@ -166,7 +166,7 @@ export interface ForMe { date: string; birth: string; xiu: string; pos: string; 
 const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
-export interface Now { /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
+export interface Now { /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
   /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true }; /** 忌日前后七天 */ mourn?: boolean;
   /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
@@ -176,6 +176,13 @@ const YUE_SAY: Record<Kind, string[]> = {
   shi: ['宝宝的证件，问问要啥', '要办的列单子，交家里人', '手边的小事，慢慢来', '能交给家里人的就交', '事情先放放，歇着要紧', '不赶事，多睡一会儿', '记一记宝宝几点吃', '宝宝用的放手边', '打疫苗的日子记下来', '宝宝的小衣服叠一叠', '只做一件，做完就歇', '复查的日子记一下', '给宝宝起名慢慢想', '家务让别人先做', '宝宝的照片存一存'],
   qian: ['尿布奶粉，缺了就补', '宝宝缺的记下来买', '宝宝要用的照买', '日常开销照旧', '大件先收藏，出月子再看', '不急用的先不买', '小衣服够穿就好', '奶粉看清段数再买', '亲友给的礼记一笔', '要买的让家里人带', '宝宝长得快，别囤多', '买东西的事交给家里人', '住院的单子收一收', '先用着现成的', '湿巾、棉柔巾照买'],
   men: ['要跑的，让家里人去', '要取的，让人捎回来', '没事在家陪宝宝', '在家待着就好', '不急着出门，陪陪宝宝', '在家歇着，不往外跑', '窗边坐坐，晒晒太阳', '开窗透透气', '屋里慢慢走两步', '快递让人拿上来', '要复查的，叫人陪着', '出门的事，出月子再说', '楼下的事交给家里人', '宝宝睡了就跟着歇', '想透气的，阳台站站'],
+};
+/** 快生的四周（r40-新5：叫她换条路走走、约老朋友）。 */
+const LATE_SAY: Record<Kind, string[]> = {
+  ren: ['有人陪着就好', '和家里人对好谁送医院', '生过的朋友，问两句', '想静静的，不用见客', '给爸妈报声平安', '群里的消息慢慢回', '和另一半说说话'],
+  shi: ['证件、病历放一个袋子', '待产包再看一遍', '医院的电话存一存', '夜里去医院，路线走一遍', '手上的活先交出去', '宝宝的小衣服洗一洗', '产检的日子对一遍'],
+  qian: ['待产要用的，缺了就补', '宝宝缺的记下来买', '大件先放一放', '日常开销照旧', '尿布先买小包', '住院要带的钱、卡备好', '不急用的先不买'],
+  men: ['附近走走，叫人陪着', '不往远处去', '累了就坐下歇歇', '出门带上手机、证件', '产检照约好的去', '在家歇着就好', '慢慢走，别赶'],
 };
 /** 要开店的、开了业的：逢单日办事、花钱轮着往店里说（逢双日首句说店里的，homeSay.ts shopDay）；五句轮一圈二十天（L06-H）。 */
 type ShopSay = Record<'shi' | 'qian', string[]>;
@@ -202,11 +209,12 @@ const JOB = /领导|上级|汇报|报销/;
  * 定好的那件事当天：四格跟着它说，不说「不凑热闹」「出门缓一缓」这类反话（N01-9、N01-15）。
  * 次序照 KINDS：和人、办事、花钱、出门；没列的事用「别的」。
  */
-const FIX_SAY: Partial<Record<EventId | '面试' | '考完' | '丧' | '别的', [string, string, string, string]>> = {
+const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '丧' | '别的', [string, string, string, string]>> = {
   shangren: ['新同事，先打个招呼', '头一天，先听先记', '日常开销照旧', '早点出门，不用赶'],
   kaoshi: ['有话考完再聊', '照复习的来，沉住气', '日常开销照旧', '早点出门，证件带好'],
   // 考试、面试那天傍晚以后（r06-31-3）
   考完: ['找人说说话，松口气', '考完先放下，不对答案', '吃顿好的', '回去路上慢一点'],
+  面试完: ['找人说说话，松口气', '面完先放下，等消息就好', '吃顿好的', '回去路上慢一点'],
   面试: ['进门先打声招呼', '照准备好的说', '日常开销照旧', '早点出门，证件带好'],
   qiuyi: ['叫家里人陪着去', '别的事先放放', '该花的照花', '照约的点去，不用赶'],
   banjia: ['叫上人搭把手', '一件件搬，不着急', '搬家要用的照买', '照定好的钟点走'],
@@ -222,10 +230,11 @@ const FIX_LITTLE: Partial<Record<EventId, Kind>> = { titou: 'men', muyu: 'men', 
 const HEAVY = /修|装家具|搬|柜|储物|仓|床铺|跳舞|鼓|换个盆/;
 function byHome(k: Kind, w: number, say: string, no: number, h: Now, plain: string): string {
   if (h.yue) return at(YUE_SAY[k], no);
+  if (h.late) return at(LATE_SAY[k], no);
   if (say.startsWith('两')) return say;
   const shop = h.open || h.shop || h.again;
   if (shop && ((k === 'shi' && no % 4 === 1) || (k === 'qian' && no % 4 === 3))) return at((h.again ? GONG_SAY : w < 0 ? SHOP_SLOW : h.open ? OPEN_SAY : SHOP_SAY)[k], Math.floor(no / 4));
-  if (shop && JOB.test(say)) return plain;
+  if ((shop || h.rest) && JOB.test(say)) return plain;
   if ((h.mourn && GAY.test(say)) || (h.preg && HEAVY.test(say))) return plain;
   if (h.wed && /约会|见家长/.test(say)) return '和另一半吃顿饭';
   return say;
@@ -236,7 +245,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > date) return null;
   const chong = CHONG(dayGz(date)[1]) === birthGz(birth)?.[1];
   const little = h.fix?.event && FIX_LITTLE[h.fix.event];
-  const fix = h.fix && !little && ((h.fix.sang ? FIX_SAY.丧 : h.fix.over ? FIX_SAY.考完 : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
+  const fix = h.fix && !little && ((h.fix.sang ? FIX_SAY.丧 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);
@@ -353,11 +362,11 @@ export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}�
 export interface Pick { name: string; date: string; /** 还有更好的一天（nearBest.ts） */ best?: string }
 /** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适，近的在前。 */
 export const openDays = (days: ForMe[], k: Kind) => days.filter((x) => !x.chong && x.items.find((i) => i.kind === k)!.open).map((x) => x.date);
-export const hairDays = (days: ForMe[]) => days.filter((x) => !x.chong && !yearEnd('titou', x.date) && good(x.tiers, 'titou')).map((x) => x.date);
+export const hairDays = (days: ForMe[]) => days.filter((x) => !yearEnd('titou', x.date) && good(x.tiers, 'titou')).map((x) => x.date);
 /** 往后几天里，买东西找最近合适的一天（约人另取 services/meet.ts），和那天四件的词一致；出门不挑（四格只管近处，出远门看常看那格）；理发最近一天、更好的一天和常看同一处算（nearBest.ts，L02-D）。没有就不说。 */
 export function weekPicks(days: ForMe[]): Pick[] {
   const near = (name: string, k: Kind) => openDays(days, k).slice(0, 1).map((date) => ({ name, date }));
-  const hair = nearBest(days.filter((x) => !x.chong && !yearEnd('titou', x.date)).map((x) => ({ d: x.date, tier: x.tiers.titou })));
+  const hair = nearBest(days.filter((x) => !yearEnd('titou', x.date) /* 等级已按我家算过，冲你的那天不另去掉，和常看同一天（r31-30-2） */).map((x) => ({ d: x.date, tier: x.tiers.titou })));
   return [...near('买东西', 'qian'), ...(hair ? [{ name: '理发', date: hair.d, ...(hair.best ? { best: hair.best.d } : {}) }] : [])];
 }
 /** 「周五」「下周二」；明天写「明天」。一周从星期一起。 */
