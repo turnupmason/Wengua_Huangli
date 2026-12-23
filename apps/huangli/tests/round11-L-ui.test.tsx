@@ -1,4 +1,5 @@
 /** 第十一轮 L 组：「存一份资料」页、存到账号的开关、登出问一句、说法跟着变。服务器用同一个处理函数，资料放内存；全是假资料。 */
+import { MineView } from '../src/ui/MineView';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleKeep } from '../server/keep';
@@ -173,5 +174,10 @@ it('iPhone 的 Safari：「怎么加」那一页的网址带着资料，改了�
   act(() => { set('huangli.picked.v1', { banjia: '2027-01-03' }); window.dispatchEvent(new Event('huangli:picked')); });
   await waitFor(() => expect(location.hash).not.toBe(a));
   expect(main()).toMatch(/就在这一页，点.*分享按钮/);
+});
+it('「我的」空着：iPhone 的 Safari 里问一句是不是以前存过；别处不问（L01-K）', () => {
+  localStorage.clear(); location.hash = '#/wode'; const say = /以前存过，现在没了/;
+  const v = render(<MineView user={null} state="free" />); expect(v.container.textContent).not.toMatch(say); v.unmount();
+  ua(IPHONE); expect(render(<MineView user={null} state="free" />).container.textContent).toMatch(say);
 });
 it('#/cunfen 有这一页', () => { expect(parseRoute('#/cunfen').page).toBe('cunfen'); });

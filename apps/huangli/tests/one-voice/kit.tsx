@@ -68,6 +68,8 @@ export function setup() {
       return say({ status: 404, body: {} });
     } finally { waiting--; }
   });
+  // 定好那张卡是分开加载的，加载时屏上没字，settle 看不出来：先取好
+  return import('../../src/ui/NextThing');
 }
 export const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 /** 等页面不再变：没有在路上的请求、连着几次字都一样。 */

@@ -98,7 +98,7 @@ function SafariCard({ user }: { user: boolean }) {
   const also = [left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
-      <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前填过，现在没了？')}</h2>
+      <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
       <p className="remind-note">{tidy(mine
         ? `一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
         : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；没存过的再填一次，加到主屏幕就不会丢：')}</p>

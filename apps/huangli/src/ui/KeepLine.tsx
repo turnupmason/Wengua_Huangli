@@ -35,7 +35,7 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
-export const LostLine = () => <a className="keep-line" href="#/cunfen">以前填过，现在没了？<span aria-hidden="true"> ›</span></a>;
+export const LostLine = () => <a className="keep-line" href="#/cunfen">{tidy('以前存过，现在没了？')}<span aria-hidden="true"> ›</span></a>;
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {

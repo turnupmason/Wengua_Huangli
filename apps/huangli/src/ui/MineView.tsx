@@ -27,7 +27,7 @@ import { examDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
-import { KeepLine } from './KeepLine';
+import { iosSafari, KeepLine, LostLine } from './KeepLine';
 import { DoneEarly } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
@@ -84,6 +84,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
             </li>
           ))}</ul>
         ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
+        {!picks.length && !held.length && !fin && iosSafari() && <LostLine />}
       </section>
 
       <FamilyDays />
