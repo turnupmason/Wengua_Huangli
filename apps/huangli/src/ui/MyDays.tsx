@@ -48,7 +48,7 @@ export function MyDays({ still, days, on, setOn, clear, remove, pick, loadKey, l
   return (
     <section className="pick-mine" aria-label="我只有这几天能办">
       <button type="button" className="pick-mine-go" aria-pressed={on} onClick={() => setOn(!on)}>{on ? '圈好了' : days.length ? '改圈的日子' : '我只有这几天能办'}</button>
-      {!days.length && !on && <small>{tidy('把能办的几天圈出来，替你排先后，凶的也排。')}</small>}
+      {!days.length && !on && <small>{tidy('把能办的几天圈出来，替你排先后，不好的也排。')}</small>}
       {on && <p className="alm-why-note" role="status">{tidy(days.length >= MINE_MAX ? `已圈 ${MINE_MAX} 天，最多圈这么多。` : '点月历上能办的日子，再点一下就取消；可以翻到别的月份接着圈。')}</p>}
       {on && days.length < MINE_MAX && <div className="pick-range">{/* 第十一轮 r10-4：寒假三十几天，给头尾两天就行 */}
         <label>从<DateBox value={a} min={min} max={max} onChange={(e) => setA(e.target.value)} /></label>

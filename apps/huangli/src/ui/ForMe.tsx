@@ -20,11 +20,11 @@ import { tidy, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。 */
-function SafariSay({ lost }: { lost?: boolean }) {
+/** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。home：首页「填生日」下面那句，什么都没存着才有（N07-2）。 */
+function SafariSay({ lost, home }: { lost?: boolean; home?: boolean }) {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
   useEffect(() => { if (iosSafari()) void import('./KeepLine').then(setM, () => {}); }, []);
-  return m && (lost ? <m.LostLine /> : <m.KeepNote />);
+  return m && (home ? <m.LostHome /> : lost ? <m.LostLine /> : <m.KeepNote />);
 }
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -71,7 +71,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && near).Component;
-  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : null;
+  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <SafariSay home />;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);

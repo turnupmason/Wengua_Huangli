@@ -671,7 +671,7 @@ function shortFooter(ctx: CanvasRenderingContext2D, yFoot: number, qr: string | 
   ctx.fillText('传统择日为民俗文化参考', tx, yFoot + 226, IR - tx);
 }
 /** 短版先写哪几条：几点办、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
-export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^不得不这天|开席|^看病的时辰/.test(x), (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
+export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^不得不这天|开席|^看病的时辰/.test(x), (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */, (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
   .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 /** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */
 export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {

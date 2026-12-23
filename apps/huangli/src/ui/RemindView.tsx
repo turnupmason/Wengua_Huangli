@@ -12,6 +12,7 @@ import { useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { useTa } from '../services/ta';
 import { useOpen } from '../services/homeLine';
+import { calSays } from '../services/nextAsk';
 import type { Coming } from '../services/picked';
 import { PickChanges } from './PickedDays';
 import { myDigest } from '../services/digest';
@@ -192,7 +193,7 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
   const mine = <section className="remind-card">
     <h2>定好的日子</h2>
     <Picks xs={picks} />
-    {picks.length > 0 && <CalendarButton name="定好的日子" days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
+    {picks.length > 0 && <CalendarButton name="定好的日子" says={calSays(picks)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
   </section>;
   return (
     <>

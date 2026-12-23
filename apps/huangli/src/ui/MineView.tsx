@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
+import { finWord } from '../domain/after';
 import { joinLabel } from '../domain/products';
 import { plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -75,7 +76,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经办完了`} onClick={() => setFin(x)}>办完了</button>}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (

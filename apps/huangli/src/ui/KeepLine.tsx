@@ -1,7 +1,9 @@
 /** 「存一份资料」的常驻一行，和 iPhone Safari 上只主动说一次的那句（D-0040 第三节）。规则出处：webkit.org/tracking-prevention「7-Day Cap on All Script-Writeable Storage」。 */
 import { useEffect, useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
+import { openDates } from '../services/homeLine';
 import { hasMine } from '../services/keep';
 import { ios, iosSafari, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
@@ -16,9 +18,16 @@ const told = () => { try { return localStorage.getItem(TOLD); } catch { return '
 /**
  * 刚存下的那一行旁边说清（D-0042 第二节末、30 天验收 r02-2、L01-2：底下那句没人看见）：只在 iPhone 网页、没放到主屏幕时有，点「知道了」才不再说。
  * cal：这样东西能放进手机日历的，给日子；不用说清掉的地方，就只剩日历这一颗按钮。App 里不用它，有提醒。
+ * 打开过两次、都见着了的，收成「我的」里那一行；当天有定好的事不出，让他先看那件事（N01-18）。
  */
-export function KeepNote({ cal }: { cal?: { label?: string; name: string; days: () => IcsDay[] | Promise<IcsDay[]> } }) {
-  const [on, setOn] = useState(() => iosSafari() && told() !== 'ok');
+const TIMES = 'huangli.keep.n';
+const times = () => { try { return Number(localStorage.getItem(TIMES)) || 0; } catch { return 0; } };
+let counted = false; // 一次打开只算一回
+export function KeepNote({ cal }: { cal?: { label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]> } }) {
+  const [on, setOn] = useState(() => { const { day } = nowClock(); return iosSafari() && told() !== 'ok' && !openDates(day).some((x) => x.date === day); });
+  const [brief] = useState(() => times() >= 2);
+  useEffect(() => { if (!on || brief || counted) return; counted = true; try { localStorage.setItem(TIMES, String(times() + 1)); } catch { /* 下次照旧说全 */ } }, [on, brief]);
+  if (on && brief) return <>{cal && <CalendarButton label="放进手机日历" {...cal} />}<KeepLine /></>;
   if (!on) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
   return (
     <div className="keep-note no-print" role="note">
@@ -35,15 +44,18 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
-export const LostLine = () => <a className="keep-line" href="#/cunfen">{tidy('以前存过，现在没了？')}<span aria-hidden="true"> ›</span></a>;
+export const LostLine = ({ say = '以前存过，现在没了？' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
+
+/** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari 里什么都没存着才有。 */
+export const LostHome = () => (iosSafari() && !hasMine() ? <LostLine say="以前填过，现在没了？" /> : null);
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
   useEffect(() => {
-    if (told() || !iosSafari()) return;
+    if (told() || times() /* 存下的那一行旁边已经说过，不再弹一遍（N07-2） */ || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);

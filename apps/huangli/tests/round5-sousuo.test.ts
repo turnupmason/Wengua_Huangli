@@ -62,7 +62,7 @@ describe('第五轮 Q 区：搜不到就直说，常见口语补上', () => {
     // 第九轮 T9（x15-T3）：粤语「饮茶」是上茶楼吃饭，指到宴客开席（先说平常不用挑）
     expect(searchEvents('飲茶').hits.map((h) => h.id)).toEqual(['yanke']);
     expect(searchEvents('飲茶').hits[0].note).toMatch(/平常不用挑日子/);
-    for (const q of ['买彩票', '直播', '上夜班', '开会', '西藏'] /* 1.29.0：安灵有了入口（D-0025 第 17 点） */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
+    for (const q of ['买彩票', '直播', '上夜班', '开会'] /* 1.29.0：安灵有了入口（D-0025 第 17 点）；第十四轮 N18-2：西藏给出行 */ /* 纹眉：D-0023 第 23 点对到理发剃头 */) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/还没有单独的一条|老黄历里没有写|^今天财神在/) /* 第十轮 p04-4、p39-7 */;

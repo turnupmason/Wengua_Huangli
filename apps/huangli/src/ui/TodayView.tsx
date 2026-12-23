@@ -23,7 +23,7 @@ import { shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
-import { flatGo, goneToday, hourPlan } from '../domain/decisive';
+import { EVE_ONLY, flatGo, goneToday, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, isSang, laoJi, noTravel, smallOwn, starPlain, jiesuRest, taishenSay } from '../domain/plain';
 import { shenPlain } from '../domain/shenPlain';
@@ -344,6 +344,7 @@ function useBigHours(date: string, member: boolean, yiTier: ReturnType<typeof us
   const { ban, win } = hourPlan(id, r.data!.judged?.cautions, hs);
   const b = bestHours(hs, ban, win);
   const all = [...b.hours].map((x) => x.zhi).sort((x, y) => ZHI.indexOf(x) - ZHI.indexOf(y));
+  if (all.length && all.every((zhi) => EVE_ONLY(win, { zhi }))) return { name: short(id), id }; // 白天没有、只剩傍晚夜里的不叫人挑（N24-2），同 hourUse
   const zhis = all.filter((z) => !hourGone(z, h)); // 晚上看今天，不再叫人挑中午的
   return { name: short(id), id, zhis, gone: !zhis.length && !!all.length };
 }
@@ -707,6 +708,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         <AlmanacLeaf date={date} member={member} free={free} brief home={home} onTalk={setTalk} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead often={often} today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Nian && <Nian today={today} />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
+          {!born && !askMe && date === today && Fm && <Fm date={date} /> /* iPhone 的 Safari 里空着回来的：「以前填过，现在没了？」（N07-2） */}
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
         </>} />
@@ -958,7 +960,9 @@ function useTomorrow(today: string, on: boolean, hol?: string) {
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
   return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own ? '，' : '。'}` : '：'}${bai && !own ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
 }
-/** 拔牙、住院那几天一天一句，最多三天；疫苗、体检、平常看病不叫人养着（N22-3，homeLine.ts healing）。 */
+/** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
+const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;
+/** 真去看病的一天一句，最多三天；理发洗头要不要先放着另看 homeLine.ts healing。 */
 const CARE3 = ['看过医生了，好好养着。', '药按医生说的吃，别急着忙。', '好些了没？没见好就再去问问医生。'];
 /** 看病、手术、丧事办完，说一句就收，不接着催下一回（D-0042 第二节第 2 条，r10-5）。手术的说半个月，约了复查的也留着（10-J）。 */
 export function afterCare(today: string): string {
@@ -966,8 +970,8 @@ export function afterCare(today: string): string {
   if (sang) return '这几天辛苦了，好好歇一歇。';
   const n = healing(today);
   if (n && /术$/.test(n)) return `${n}做完了，${/眼|近视|视力|白内障/.test(n) ? '眼睛别进水' : '伤口别沾水'}，几天能洗头问医院。`;
-  const last = n && eventState('qiuyi', today).last;
-  return last ? CARE3[Math.max(0, daysTo(today, last) - 1)] ?? '' : '';
+  const last = eventState('qiuyi', today).last;
+  return last && !comingDates('').some((x) => x.event === 'qiuyi' && x.date === last && WELL.test(x.name)) ? CARE3[Math.max(0, daysTo(today, last) - 1)] ?? '' : '';
 }
 /** 办完这几天，首屏说一句；看病的接一个「约了复查，记一下」（r10-C；写成一句话，不和别的问话挤）。 */
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {

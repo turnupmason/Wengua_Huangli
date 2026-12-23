@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 第十四轮甲组总测试：同一个问题只有一个答案（D-0044）。十种人各走 60 天，资料全是虚构的。
+ * 第十四轮甲组总测试：同一个问题只有一个答案（D-0044）。十一种人各走 60 天，资料全是虚构的。
  * 逐天：首页今天那句（LeadSay）＝早上的提醒＝宿曜页＝小组件；首页「明天」那行＝昨晚的提醒；钟点＝时辰盘那一份去掉冲他的。
  * 抽几天把今日页真的画出来，对屏上的字：钟点、忌里没有考试看病、有吉的事就不写「诸事不宜」、推的哪天和「这一周」同一天。
  */
@@ -16,7 +16,7 @@ import { shortSay, weekday } from '../src/domain/forMe';
 import { duoSay } from '../src/domain/duo';
 import { goodHours } from '../src/domain/goodHours';
 import { holidayOf } from '../src/domain/holidays';
-import { homeTip, type Home } from '../src/domain/homeSay';
+import { homeSay, homeTip, type Home } from '../src/domain/homeSay';
 import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
@@ -48,6 +48,7 @@ const WHO: Record<string, Who> = {
   属虎: { jia: { single: true, birth: '1998-04-12' } },
   属牛: { jia: { single: true, birth: '1997-06-18' } },
   孕妇: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
+  坐月子: { jia: { birth: '1994-06-07', nvBirth: '1996-06-20', self: '女', kids: [{ name: '', birth: '2026-12-15' }] } },
   司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true } } },
   有对象: { jia: { single: true, birth: '1999-10-02' }, ls: { 'huangli.ta.v1': { name: '小雅', birth: '2000-03-15' } } },
   有店: { jia: { single: true, birth: '1993-08-20' }, ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
@@ -226,6 +227,11 @@ describe('甲组各条，一条一句', () => {
     const said = Array.from({ length: 30 }, (_, i) => homeTip(home({ again: '2027-02-15' }), plus('2027-01-05', i), '成', { d: '', t: '', s: '' })).map((x) => x.t + x.s).join();
     expect(said).toMatch(/工人|红包/);
     expect(said).not.toMatch(/店名|人流|招牌/);
+  });
+  it('辞职那天说辞职的话，不叫人看要带的', () => {
+    const h = home({ days: [{ name: '辞职', date: '2027-01-12', event: 'shangren' }] });
+    expect(homeSay(h, '2027-01-12', '今天')!.s).toBe('今天是辞职的日子，交接写清楚，好好说');
+    expect(homeSay(h, '2027-01-11', '今天')!.s).toBe('明天辞职，想好怎么说，别熬夜');
   });
   it('N15-5：选过廿三送灶的，廿四不再说小年；没选的两天写清南北', () => {
     const say = (d: string, zao?: '23' | '24') => mineDay(leafAnswer(d) as AlmanacLeafData, undefined, home({ zao })).e ?? '';

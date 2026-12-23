@@ -7,6 +7,8 @@ import { goneToday } from '../domain/decisive';
 import { plus } from '../domain/familyDays';
 import { nearBest, yearEnd } from '../domain/nearBest';
 import { fetchOften, type OftenItem } from './api';
+import { loadStore } from './jia';
+import { pickDefaults } from './pickArgs';
 
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
 export interface GoodDay { date: string; tier: string; note: string; top?: true }
@@ -25,6 +27,11 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
       return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), note: [mark, eve(d.d) && '除夕', d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
   }));
+}
+/** 剪完满三周起，头一个合适的日子：「该理发了」提醒、定日卡和办完那张卡上问的那句都用它（r02-J、N16-1）。四十多天里都没有给 undefined；取不到就抛。 */
+export async function nextCut(cut: string, from = plus(cut, 21)): Promise<GoodDay | undefined> {
+  const s = loadStore(), { couple, zhu } = pickDefaults('titou', s.sets[s.cur] ?? {}, nowClock().day);
+  return (await goodDays([from, plus(cut, 21)].sort()[1], 24, [{ e: 'titou', couple, zhu }])).titou?.[0];
 }
 /** 只列得下 n 天的：最近、更好的一定在，其余近的在前。 */
 export const topDays = (xs: GoodDay[], n: number) => [...xs.filter((x) => x.top), ...xs.filter((x) => !x.top)].slice(0, n).sort((a, b) => a.date.localeCompare(b.date));

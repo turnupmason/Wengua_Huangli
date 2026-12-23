@@ -248,7 +248,7 @@ type H = Pick<ZiliaoHour, 'zhi' | 'verdict'> & Partial<Pick<ZiliaoHour, 'bad' | 
 export const hourBads = (h: Pick<ZiliaoHour, 'bad'>, name?: XzName) => join2(phrases(h.bad, BAD, name).filter((p) => p !== '和这天稍有相犯'));
 /** 有降等原因（句子里会说「但……」的；时刑只提醒不算）。 */
 export const hourFlawed = (h: H) => phrases(h.bad ?? [], BAD).some((p) => p !== '和这天稍有相犯');
-const band = (z: string, win?: string) => (win ? (win.includes(z) ? 0 : 1) : isDayHour(z) ? 0 : z === '卯' ? 1 : 2);
+const band = (z: string, win?: string) => (win ? (!win.includes(z) ? 2 : win.split('|')[0].includes(z) ? 0 : 1) : isDayHour(z) ? 0 : z === '卯' ? 1 : 2);
 /** 全站一个排法：先 7–21 点，再清早卯时，最后夜间（亥子丑寅）；同一段里先等级，同级没毛病的在前，再按钟点。 */
 /** win：这件事的时段（第六轮 C-21：出行 5–21 点，卯时的大吉不排在戌时的吉后面）。 */
 export function orderHours<T extends H>(hours: T[], win?: string): T[] {
@@ -280,6 +280,10 @@ export const noRec = (h: H) => evFlawed(h) || (h.bad ?? []).some((x) => x.endsWi
  * 没有就给时段里的次吉，最多两个（fallback）。时段外的不进推荐，另列「夜里还有」；交节前的不进推荐。
  */
 export function bestHours<T extends H>(hours: T[], ban: Set<string> = new Set(), win = DEFAULT_WINDOW): { hours: T[]; fallback: boolean } {
+  if (win.includes('|')) { // 先白天；白天一个吉都没有才列傍晚夜里的
+    const all = bestHours(hours, ban, win.replace('|', '')), day = bestHours(hours, ban, win.split('|')[0]);
+    return day.hours.length ? { hours: day.hours, fallback: all.fallback } : all;
+  }
   const day = orderHours(hours.filter((h) => win.includes(h.zhi) && !ban.has(h.zhi) && !preJie(h) && !noRec(h)), win);
   // 第六轮 C-15（D-0023 补记：推荐第一名又叫人避开属错误）：大吉、吉里没有「介意的可避开」的排在前面
   const good = day.filter((h) => h.verdict === '大吉' || h.verdict === '吉');

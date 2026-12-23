@@ -1,11 +1,11 @@
 # 交接（HANDOFF）
 
-## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 bbc72f0b，已合入 claude/r11-fix 69cd4db5；规则集不变 1.41.1）
+## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 6f1c0e7d，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
 
 - 做了什么：见 CHANGELOG 同名一节；口径见 `docs/decisions/0044-meitian-yiju.md` 末尾「追加」。
 - **改「今天怎么样」只动这几处**：钟点 `src/domain/goodHours.ts`；那句话 `src/domain/talk.ts`（页面经 `src/ui/LeadSay.tsx`，提醒、小组件经 `src/services/remind.ts`）；说别的日子用 `src/domain/digest.ts` 的 `onDay`。别在页面里另拼一句。
 - **「对你」一律用 `meBirth`**（拿手机的本人）；`leadBirth` 是大事的主事人，只给择日用。
-- 验证：`tests/round14-one-answer.test.tsx`（约 5 分钟，十种人各走 60 天）、`tests/round14-M4.test.ts`、one-voice 四个文件。
+- 验证：`tests/round14-one-answer.test.tsx`（约 5 分钟，十一种人各走 60 天）、`tests/round14-M4.test.ts`、`tests/round14-P4.test.tsx`、one-voice 四个文件。`round13-T-same` 的内容并进 `round14-one-answer`，旧文件已删。
 - 没核：真机小组件与提醒（只在本机 WebKit 里看过假的通知和小组件数据）。
 
 ## 2026-12-22 · 第十轮 46 人重测的修正，加小组件、手机提醒、倒数（分支 claude/round11，上一提交 a0a905a0，含主线 572dbd78；规则集不变 1.41.1）
