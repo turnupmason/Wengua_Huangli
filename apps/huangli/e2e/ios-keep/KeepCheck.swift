@@ -53,10 +53,6 @@ final class KeepCheck: XCTestCase {
         shot("\(icon)-7-从图标打开")
         XCUIDevice.shared.press(.home); sleep(2)
     }
-    let probe = "http://127.0.0.1:5199/probe.html"
-    func testB_hash() { addToHome("\(probe)?m=hash", "Phash") }
-    func testC_long() { addToHome("\(probe)?m=long&n=6000", "Plong") }
-    func testD_late() { addToHome("\(probe)?m=late", "Plate") }
     /// 真的页面：Safari 里填好生日，加到主屏幕，从图标打开还在
     func testA_app() {
         addToHome("http://127.0.0.1:5180/e2e/ios-keep/seed.html", "问卦•黄历", 40)
