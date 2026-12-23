@@ -16,7 +16,7 @@ export interface Home {
   open?: string;
   /** 这件事（显示名）刚办完，先不推荐。 */
   done?: (label: string, d: string) => boolean;
-  /** 这天按主事那位的宿曜不剃头、不剪指甲（N11-2）。 */
+  /** 这天按主事那位的宿曜不剃头、不剪指甲、不做新衣服（N11-2）。 */
   noCut?: (d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
@@ -65,7 +65,7 @@ const pick = (xs: [string, string][], d: string): DayTip => { const [t, s] = xs[
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
   if (h?.open && d < h.open) return pick(DIAN, d);
-  if ((p.k && (h?.done?.(p.k, d) || (p.k === '理发' && h?.noCut?.(d)))) || (h?.preg?.(d) && HEAVY.test(p.t + p.s))) {
+  if ((p.k && h?.done?.(p.k, d)) || (h?.noCut?.(d) && (p.k === '理发' || /新衣|新买的衣服/.test(p.t + p.s))) || (h?.preg?.(d) && HEAVY.test(p.t + p.s))) {
     const q = plainTip(d, b);
     return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? { d, t: '适合早点休息', s: '忙完手头的，早点躺下歇着' } : q;
   }

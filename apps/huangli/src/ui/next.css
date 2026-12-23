@@ -10,7 +10,7 @@
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .home-rows li b { font-weight: 600; }
-.app .home-rows button, .app .next-thing .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .home-rows button, .app .next-thing .is-quiet, .app .next-on .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

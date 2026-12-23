@@ -41,6 +41,7 @@ export function setAsked(k: 'daily' | 'cut' | 'birth', v: string) { try { localS
 export async function turnOn(p: Partial<RemindSet>): Promise<boolean> {
   saveRemind({ ...readRemind(), ...p });
   const ok = (await permission(true).catch(() => 'denied')) === 'granted';
+  if (ok) await birthOn(); // 先记了家人、这会儿才允许通知的
   saveRemind(readRemind());
   return ok;
 }
@@ -161,6 +162,7 @@ export function startRemind() {
   const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void syncRemind().catch(() => {}), 1200); };
   for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang', 'huangli:family', 'huangli:after']) window.addEventListener(e, soon);
   window.addEventListener(FAMILY_EVT, () => void birthOn());
+  void birthOn();
   window.addEventListener('online', soon);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
   void import('@capacitor/local-notifications').then(({ LocalNotifications: LN }) => LN.addListener('localNotificationActionPerformed', (a) => {

@@ -84,4 +84,4 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
-.app .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }
+.app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }

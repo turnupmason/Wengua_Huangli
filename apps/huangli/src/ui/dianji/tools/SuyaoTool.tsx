@@ -72,7 +72,7 @@ export function huangliSay(l: Leaf & { all?: Leaf['tiers'] }, when: string, o: {
   const fest = festLead([l.festival, l.jieqi], l.ji) || folkLead(l.lunarLabel); // 节日首页先说节俗，这里同一个次序
   const yi = [...goodYi(l.yi, l.tiers), ...(l.ji.includes('诸事不宜') || laoJi(l.ji) ? bigOkLabels(l.tiers).filter((x) => !l.yi.includes(x)) : [])];
   const lead = todayLead({ ...l, tiers: l.all ?? l.tiers }, yi, when, l.tiers, { ...o, fest: !!fest });
-  const rest = () => `${when}${leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers).text.replace(/^总的来说：(这天)?/, '')}`;
+  const rest = () => `${when}${leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers).text.replace(/^总的来说：(这天)?/, '').replace(/^吉利/, '是吉利')}`;
   return `办事以黄历为准：${fest}${lead ?? (fest ? rest().replace(/，只?宜[^；。]*/, '') : rest())}`;
 }
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」

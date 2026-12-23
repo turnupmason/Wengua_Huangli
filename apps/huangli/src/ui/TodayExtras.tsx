@@ -104,7 +104,7 @@ export function AskDaily() {
   return (
     <div className="fm-remind" role="status">
       <p>{tidy(st === 'no' ? '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。' : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}</p>
-      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>
+      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span aria-hidden="true"> ›</span></a>
     </div>
   );
 }

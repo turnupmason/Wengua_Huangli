@@ -20,7 +20,7 @@ import { setAnswer } from '../src/services/homeLine';
 import { moreNotices, noCutFrom, pickedPlan } from '../src/services/homePlan';
 import { jiaNames, realNames, sanitizeJia, swapSides } from '../src/services/jia';
 import { addPicked } from '../src/services/picked';
-import { asked, birthOn, readRemind, saveRemind, setAsked, widgetJson, workDay } from '../src/services/remind';
+import { asked, birthOn, readRemind, saveRemind, setAsked, turnOn, widgetJson, workDay } from '../src/services/remind';
 import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 
 const TODAY = '2026-12-22', NOW = `${TODAY}T07:00`;
@@ -127,6 +127,9 @@ describe('只问一次，不替人打开', () => {
     perm = 'granted'; await birthOn(); expect([readRemind().birth, asked().birth]).toEqual([true, 'on']);
     setAsked('birth', 'off'); saveRemind({ ...readRemind(), birth: undefined });
     await birthOn(); expect(readRemind().birth).toBeUndefined();
+    await turnOn({ daily: '21:00' }); expect(readRemind()).toEqual({ daily: '21:00' });
+    localStorage.removeItem('huangli.askremind.v1'); // 先记的家人，后来才允许通知
+    await turnOn({ daily: '21:00' }); expect(readRemind()).toEqual({ daily: '21:00', birth: true });
   });
   it('L05-E：怀着的，小组件先倒数预产期，家里别的日子排它后面', () => {
     const w = JSON.parse(widgetJson([], TODAY, [{ title: '奶奶的生日', date: '2027-01-27' }, { title: '爷爷的忌日', date: '2027-04-01' }], () => '', '2027-03-10'));
@@ -178,7 +181,7 @@ describe('宿曜', () => {
       const d = plus(TODAY, i), f = leafAnswer(d), t = homeTip(h, d, f.jianchu, dayTip(f));
       const bad = NO_CUT.includes(dayFor(xiu, d).pos.name);
       expect(no.includes(d)).toBe(bad);
-      if (bad) { if (/指甲|理发|剪/.test(dayTip(f).t)) hit++; expect(t.t + t.s, d).not.toMatch(/指甲|理发|剪头发/); expect(huangliSay(f, '今天', { home: h })).not.toMatch(/指甲/); }
+      if (bad) { if (/指甲|理发|剪/.test(dayTip(f).t)) hit++; expect(t.t + t.s, d).not.toMatch(/指甲|理发|剪头发|新衣|新买的衣服/); expect(huangliSay(f, '今天', { home: h })).not.toMatch(/指甲/); }
     }
     expect(hit).toBeGreaterThan(0); // 真有撞上的，不是空跑
   });
