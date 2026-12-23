@@ -8,7 +8,7 @@ import { errText, fetchLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readLocal } from '../services/pickArgs';
 import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
-import { noShousi } from '../domain/booksSay';
+import { noShousi, noZang } from '../domain/booksSay';
 import { BIZ_EV, ELSE_FOLD, elseSay, goAnyway, NIANG } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
@@ -479,7 +479,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                         : good && meLead.test(s.text)
                         /* 补做2（k19-B5）：这件事可以办、冲主事的人那句是按家里人说的——不再冠「通用说法」「没有特别宜××办的事」，和上面的「上吉」打架 */
                         ? <>{tidyUser(`别的事：${s.text.replace(meLead, '$1冲$2，别的大事另挑日子；')}`)}</>
-                        : <>{tidyUser(`${clash && !jl ? `通用说法（不论办什么事，「${ev}」看上面那句）：` /* 补做2（v9-T3）：先说是不论办什么事的，免费用户不当成第二个结论 */ : '通用说法：'}${noShousi(s.text).replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '')}`) /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」；走查 2026-12-20：句尾不剩两字 */}</>)}
+                        : <>{tidyUser(`${clash && !jl ? `通用说法（不论办什么事，「${ev}」看上面那句）：` /* 补做2（v9-T3）：先说是不论办什么事的，免费用户不当成第二个结论 */ : '通用说法：'}${(ZANG_LEAF.has(event) ? noShousi : (t: string) => noZang(noShousi(t)))(s.text).replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '')}`) /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」；走查 2026-12-20：句尾不剩两字 */}</>)}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
                       {!good && !go && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，照这一句。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}

@@ -30,11 +30,11 @@ export const duoDays = (me: ForMe[], ta: ForMe[]): { d: string; best: boolean }[
   const n = Number(word(m, 'ren') === '顺') + Number(word(t, 'ren') === '顺');
   return n ? [{ d: m.date, best: n === 2 }] : [];
 });
-/** 「往后几天约，明天也行，周五更好」：合适的都列上，晚上再说「明天合适约」就不是另一个答案。xs 从明天起；没有给空。 */
+/** 「往后几天约，明天也行，周五更好」：合适的都列上，晚上再说「明天合适约」就不是另一个答案（漏一天，和「这一周」、提醒就对不上：r01-30-1、r04-30-2）。xs 从明天起；没有给空。 */
 export function duoAhead(xs: { d: string; best: boolean }[], day: (d: string) => string): string {
-  const best = xs.filter((x) => x.best).slice(0, 2).map((x) => day(x.d)), ok = xs.filter((x) => !x.best).map((x) => day(x.d));
-  if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 4 ? '多半' : all.join('、')}都行`; }
-  return `往后几天约，${ok.length > 3 ? '多半都行' : `${ok.join('、')}${ok.length > 1 ? '都' : '也'}行`}，${best.join('、')}更好`;
+  const best = xs.filter((x) => x.best).map((x) => day(x.d)), ok = xs.filter((x) => !x.best).map((x) => day(x.d));
+  if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 5 ? '多半' : all.join('、')}都行`; }
+  return `往后几天约，${ok.length > 3 ? '多半都行' : `${ok.join('、')}${ok.length > 1 ? '都' : '也'}行`}，${best.length > 4 ? '多半天天都合适' : `${best.join('、')}更好`}`;
 }
 /**
  * 前一晚说一声「明天合适约小雅」：一周（周一起）最多两回，两人都顺的优先，两回隔开一天以上；只有一天合适的那周，周日晚上先说一声挑哪天。都不合适的那周不说（N17-5）。

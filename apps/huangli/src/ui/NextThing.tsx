@@ -154,9 +154,9 @@ export function AskFest({ today }: { today: string }) {
  */
 export function NextAsk({ name, event, date, at, today }: { name: string; event?: EventId; date: string; at: 'pin' | 'done'; today: string }) {
   const id = `${name}|${date}`;
-  const [st, setSt] = useState<'ask' | 'off'>(() => {
+  const [st, setSt] = useState<'ask' | 'off' | 'wait'>(() => {
     const was = readAsk()[id];
-    return (event === 'titou' ? !hasNativeBridge() && !openDates(today).some((x) => x.event === event && x.date > date) : (event === 'kaoshi' || at === 'done') && nextDays(name, event, today).length > 0) && (!was || was === `${at}|${today}` || (at === 'done' && (event === 'titou' ? was.startsWith('pin|') : was !== 'x'))) ? 'ask' : 'off';
+    return (event === 'titou' ? !hasNativeBridge() && !openDates(today).some((x) => x.event === event && x.date > date) : (event === 'kaoshi' || at === 'done') && nextDays(name, event, today).length > 0) && !(was?.startsWith('wait|') && was.slice(5) > today) && (!was || was === `${at}|${today}` || (at === 'done' && (event === 'titou' ? was.startsWith('pin|') : was !== 'x'))) ? 'ask' : 'off';
   });
   const put = (v: string) => putAsk(id, v);
   const [jia] = useJia();
@@ -166,7 +166,8 @@ export function NextAsk({ name, event, date, at, today }: { name: string; event?
   const [mon, setMon] = useState<Record<string, boolean>>({});
   const [said, setSaid] = useState<KeptDate[]>([]);
   const show = st === 'ask' && (event !== 'titou' || !!cut); // 理发：没取到哪天合适就不问，不拿随便一天充数
-  useEffect(() => { if (show) put(`${at}|${today}`); }, [show]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  useEffect(() => { if (show && !readAsk()[id]?.startsWith('wait|') /* 说过还不知道的，看一眼不算答了 */) put(`${at}|${today}`); }, [show]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  if (st === 'wait') return <p role="status">{tidy('好，两周后再问一声。')}</p>;
   if (!show) return null;
   // 当天晚上先记了成绩、点了不用的，这件就算办完了
   const over = () => { if (at === 'done' && !answerOf({ name, date }) && comingDates('').some((x) => x.event === event && x.name === name && x.date === date)) setAnswer({ name, date }, 'seen'); };
@@ -186,7 +187,7 @@ export function NextAsk({ name, event, date, at, today }: { name: string; event?
       {got}
       {qs.map((q) => <Fragment key={q.what}><label><span>{`${q.ask}？${qs.length > 1 ? '' : '记一下'}`}</span><DateBox type="date" min={date > today ? date : today} value={on[q.what] ?? ''} onChange={(e) => setOn({ ...on, [q.what]: e.target.value })} /></label>
         {q.every !== undefined && !!on[q.what] && <label className="next-tick"><input type="checkbox" checked={mon[q.what] ?? q.every} onChange={(e) => setMon({ ...mon, [q.what]: e.target.checked })} /><span>每月都记</span></label>}</Fragment>)}
-      <div className="home-acts"><button type="button" disabled={!Object.values(on).some(Boolean)} onClick={save}>记下</button>{no}</div>
+      <div className="home-acts"><button type="button" disabled={!Object.values(on).some(Boolean)} onClick={save}>记下</button>{event === 'kaoshi' && at === 'done' && <button type="button" onClick={() => { put(`wait|${plus(today, 14)}`); over(); setSt('wait'); }}>还不知道</button> /* 考研要到二月才出分（r06-N2） */}{no}</div>
     </div>
   );
 }
@@ -281,7 +282,9 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   const hour = useRemote<string>(event || name === '年后开工' ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date }, today));
   const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && !redBox && chongSay(date, today, sang)].filter(Boolean).join('。');
-  const cal = { label: '放进手机日历，到时提醒', name, says: calSays([{ name, date, event }]), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)) };
+  // 同一件定了几天的（考两天、去程返程），一次全放进去（r06-N1）
+  const same = event ? openDates(today).filter((x) => x.event === event) : [], put = same.some((x) => x.date === date) && same.length > 1 ? same : [{ name, date, event, hash }];
+  const cal = { label: '放进手机日历，到时提醒', name, says: calSays(put), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)) };
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says && <p className="next-says">{tidyUser(`${says}。`)}</p>}

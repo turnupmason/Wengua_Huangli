@@ -193,10 +193,20 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制，请长按上面的地址自己复制。'); box.current?.select(); };
+  const only = ask === 'day';
+  const feeds = <>
+        <div className="remind-feeds" role="group" aria-label="要订哪几样">
+          {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{s}</small>}</span></label>)}
+        </div>
+        {shen.length > 0 && <>
+          <p className="remind-note"><b>{tidy('我拜的神')}</b>{tidy('：点选常拜的，神诞前一晚提醒。以后改了要重新订一次。')}</p>
+          <Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} />
+        </>}
+  </>;
   const mine = <section className="remind-card">
     <h2>定好的日子</h2>
     <Picks xs={picks} />
-    {picks.length > 0 && <CalendarButton name="定好的日子" says={calSays(picks)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
+    {picks.length > 0 && <CalendarButton name="定好的日子" says={calSays(picks, true)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(picks, jia))} />}
   </section>;
   return (
     <>
@@ -210,13 +220,9 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
       ['day', <section className="remind-card">
         <h2>订到手机日历里</h2>
         <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>
-        <div className="remind-feeds" role="group" aria-label="要订哪几样">
-          {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{s}</small>}</span></label>)}
-        </div>
-        {shen.length > 0 && <>
-          <p className="remind-note"><b>{tidy('我拜的神')}</b>{tidy('：点选常拜的，神诞前一晚提醒。以后改了要重新订一次。')}</p>
-          <Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} />
-        </>}
+        {/* 点「想每天看一眼」来的，只给每天一句，别的收起来（r04-30-3：一整屏神名，以为点错了） */}
+        {only && <p>{tidy('每天一句：今天宜什么、几点好。订到手机日历里，早上翻开就看到。')}</p>}
+        {only ? <details className="remind-other"><summary>初一十五、节气、拜的神也要</summary>{feeds}</details> : feeds}
         {ks.length || gods.length ? (
           <>
             <div className="remind-acts">

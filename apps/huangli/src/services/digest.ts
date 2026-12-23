@@ -4,7 +4,7 @@ import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, typ
 import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
-import type { Home } from '../domain/homeSay';
+import { dueOn, type Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
@@ -48,6 +48,8 @@ async function stored(): Promise<DigestDay[]> {
 
 const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
+/** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
+export const busyOn = (today: string, d: string): boolean => !!dueOn(homeNow(today), d);
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();

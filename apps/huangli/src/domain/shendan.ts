@@ -109,7 +109,7 @@ export function jieCaishen(date: string): string {
   return d >= date ? d : ymd(Lunar.fromYmd(y + 1, 1, 5).getSolar());
 }
 
-/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）；下一个初一、十五还没列到的接着补上（第十一轮 r05-8）。 */
+/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）；下一个初一、十五还没列到的接着补上（第十一轮 r05-8），中间的斋日一天不漏（r05-30-2）。 */
 export function nextDays(date: string, n: number): DayInfo[] {
   const out: DayInfo[] = [];
   let s = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number]));
@@ -118,7 +118,7 @@ export function nextDays(date: string, n: number): DayInfo[] {
     s = s.next(1);
     if (s.getYear() > 2099) break;
     const x = info(s.getLunar());
-    if (out.length < n ? x.shen.length || x.zhai : (x.lunar.d === 1 || x.lunar.d === 15) && !has(x.lunar.d)) out.push(x);
+    if (out.length < n ? x.shen.length || x.zhai : x.zhai || ((x.lunar.d === 1 || x.lunar.d === 15) && !has(x.lunar.d))) out.push(x);
   }
   return out;
 }

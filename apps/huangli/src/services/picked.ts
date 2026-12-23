@@ -129,6 +129,8 @@ export function comingDates(today: string): Coming[] {
   return all.filter((x) => same(x)[0] === x).map((x) => ({ ...x, drop: () => same(x).forEach((y) => y.drop()) }));
 }
 /** 定好的考试、面试是哪几天：小六壬问过这类事的，过了那天才问准不准（domain/asks.ts askFrom）。 */
+/** 记下的「哪天出成绩」。 */
+export const resultDays = (): string[] => (readKept().next ?? []).filter((x) => /(成绩|结果)$/.test(x.name)).map((x) => x.date);
 export const examDays = (): string[] => comingDates('').filter((x) => x.event === 'kaoshi').map((x) => x.date);
 function useTick(...evts: string[]): number {
   const [n, tick] = useState(0);

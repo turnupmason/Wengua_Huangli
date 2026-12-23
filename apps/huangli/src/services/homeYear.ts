@@ -47,7 +47,7 @@ export function taisuiSay(today: string, j: Jia): string[] {
   return [y0, y0 + 1].flatMap((y) => {
     const zhi = yearGz(`${y}-06-01`)![1];
     const at = y === y0 ? today : from(y);
-    const all = [...fanTaisui(j, zhi, at).map((x) => `${x.name}${x.kind === '值' ? '是本命年' : '冲太岁'}`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}${x.kind}太岁（较轻）`)];
+    const all = [...fanTaisui(j, zhi, at).map((x) => `${x.name}${x.kind === '值' ? '是本命年' : '冲太岁'}`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}和太岁轻微不合（${x.kind}）` /* 「刑、破太岁」两个字吓人（r01-30-7） */)];
     return all.length ? [`${y === y0 ? `${mdOf(from(y + 1))}立春以前` : `${y}年${mdOf(from(y))}立春以后`}：${all.join('，')}`] : [];
   });
 }

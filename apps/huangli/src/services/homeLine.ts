@@ -141,7 +141,7 @@ const NEXT_ASK = 'huangli.nextask.v1';
 export const readAsk = (): Record<string, string> => read<string>(NEXT_ASK);
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
 /** 考完、入职这类不问顺不顺利的，也要有下文（N07-C：考完那晚首页只剩「尾牙还有 2 天」）：当天晚上 6 点起问七天，记了、点了「不用」就收。连考两天的，考完最后一天才问。 */
-export const nextUp = (x: Coming): boolean => (x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name) && answerOf(x) !== 'moved' && readAsk()[dayKey(x)] !== 'x'
+export const nextUp = (x: Coming): boolean => (x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
   && nextDays(x.name, x.event, x.date).length > 0 && !comingDates('').some((y) => y.event === x.event && y.name === x.name && daysTo(y.date, x.date) === 1);
 /** 「考过了，成绩哪天出？」 */
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
@@ -191,7 +191,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
   const passed = openDates(today).some((x) => x.event === 'kaoshi') ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && x.date < today && daysTo(today, x.date) <= 3 && readAsk()[`${x.name}|${x.date}`] !== 'x');
   asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了，过了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
-  const after = comingDates('').filter((x) => x.date <= today && daysTo(today, x.date) <= ASK_DAYS && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
+  const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
   const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key));
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）

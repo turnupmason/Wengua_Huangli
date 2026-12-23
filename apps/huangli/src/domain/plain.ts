@@ -305,7 +305,7 @@ const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
 };
 /** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
 // fix16 A10（x12）：月忌、诸事不宜的日子宜栏同一句开头（原来 12/13「没有特别宜办的大事」、12/22「没有宜办的事」，分享三天都是前者）
-export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事；约饭、买东西这些照常' /* 30 天验收 L02-2：不只剩一句没有 */ : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
+export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事；上班、做家务这些照常' /* 30 天验收 L02-2：不只剩一句没有；花钱、见面归「今天对你」说，这里不提（r01-30-4、r04-30-4） */ : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
 /** 总评「冲主事的人」那一句的开头（leafSummary o.me）；选日子这件事可以办时改说「别的事：这天冲×，别的大事另挑日子」（补做2 k19-B5）。 */
 export const meLead = /^总的来说：(这天|今天)冲(.+?)，没有特别宜.+?办的事，大事另挑日子；/;
 /** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
@@ -498,7 +498,7 @@ export function kzShort(w: string): string {
   const jc = rest.filter((x) => /^[建除满平定执破危成收开闭]日$/.test(x));
   const sha = rest.filter((x) => !jc.includes(x));
   const light = m[1] || m[3] === '，降一等' || rest.every((x) => /周堂/.test(x)); /* 周堂类最多降一等（D-0025 追加），不说「诸事难成」 */
-  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('').replace(/^「属(.)的人本命三杀(日又相刑)?」$/, (_m, a: string, y?: string) => `「三杀」（一种凶煞），犯属${a}的人${y ? '，又相刑' : ''}`)}` : ''}${light ? '，稍有不利' : sha.length ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
+  return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? ''}`).join('').replace(/^「属(.)的人本命三杀(日又相刑)?」$/, (_m, a: string, y?: string) => `「三杀」（一种凶煞），犯属${a}的人${y ? '，又相刑' : ''}`)}` : ''}${light ? '，稍有不利' : sha.length && !sha.every((x) => /^[甲乙丙丁戊己庚辛壬癸]日$/.test(x)) /* 「丁日」只忌这一件，不叫诸事难成（r05-30-6） */ ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
 /**
  * 一段话里同一个开头只说一次（2026-12-17 创始人：「怎么一直重复老通书说，这太脚本机械化」）：

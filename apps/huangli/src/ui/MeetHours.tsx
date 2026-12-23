@@ -25,7 +25,7 @@ export default function MeetHours({ name }: { name: string }) {
   const { day, h } = nowClock();
   // 填了生日的，和首页「往后几天」约人挑哪天同一处取；没填的列今天和周末（N14-新2）
   const birth = meBirth(jia);
-  const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => { const m = await meetOf(await forMeDays(birth!, day, 8, jia)), on = (xs: string[]) => xs.filter((d) => d > day).slice(0, 1); return [...new Set([...on(m.best), ...on(m.days), ...m.days.filter((d) => d > day)])].slice(0, 2).sort(); }).data;
+  const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => (await meetOf(await forMeDays(birth!, day, 8, jia))).days.filter((d) => d > day) /* 全列：周日也合适却没写，以为不合适（r04-30-1） */).data;
   const days = mine?.length ? [day, ...mine] : meetDays(day);
   const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;

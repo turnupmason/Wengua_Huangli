@@ -32,11 +32,12 @@ const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
 const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
-async function firstCut(from: string, n: number): Promise<GoodDay | undefined> {
+async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string }) | undefined> {
   const xs = (await goodDays(from, n, [itemOf('titou')])).titou ?? [];
   const { publishedHoliday } = await import('../domain/holidayTables');
   const off = (d: string) => /[六日]/.test(weekOf(d)) && !publishedHoliday(d, holidayDefault() || 'cn')?.work;
-  return xs.find((x) => x.date <= plus(xs[0].date, 7) && off(x.date)) ?? xs[0];
+  const x = xs.find((v) => v.date <= plus(xs[0].date, 7) && off(v.date)) ?? xs[0];
+  return x && x.date > xs[0].date ? { ...x, early: xs[0].date } : x; // 早几天也有合适的，一起说（r01-30-2）
 }
 /** 理发推到正月里的，都带这一句（r02-N、N03-22、N16-9）：「正月初九，家里讲究的等出正月，3月9日（周二）」；不在正月给空。理发页、下回那句、「该理发了」同一处。 */
 export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
@@ -53,7 +54,7 @@ async function afterZheng(date: string): Promise<GoodDay | undefined> {
   return firstCut(out, 24).catch(() => undefined);
 }
 /** say：「1月23日（周六）11–13 点」；zheng：落在正月的那一句；later：等出正月的那天，也能放一条（r02-T）。 */
-export interface Cut extends GoodDay { say: string; zheng: string; later?: { date: string; say: string } }
+export interface Cut extends GoodDay { say: string; zheng: string; early?: string; later?: { date: string; say: string } }
 /** 剪完满三周起该剪的那天：「该理发了」提醒、定日卡和办完那张卡上问的那句都用它（r02-J、N16-1）。四十多天里都没有给 undefined；取不到就抛。 */
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);

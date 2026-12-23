@@ -8,12 +8,12 @@ import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isSecret } from '../domain/secret';
 import { hasNativeBridge } from './platform';
 import { nextDays } from './homeLine';
-import { daysTo, type KeptDate } from './picked';
+import { comingDates, daysTo, type KeptDate } from './picked';
 
 export { nextDays } from './homeLine';
 /** 网页发不了提醒，办完第二天要记的那条跟着放进手机日历；App 里自己会问，不放。 */
 export function thenOf({ name, date, event }: { name: string; date: string; event?: EventId }): IcsDay | undefined {
-  const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() ? nextDays(name, event, today) : [];
+  const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !comingDates('').some((y) => y.event === event && y.name === name && daysTo(y.date, date) === 1) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
   return { title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: calUrl(event, date, name), note: '点下面的链接就能记，首页会倒数。', morning: true };
 }
@@ -28,8 +28,8 @@ export const hushDay = (d: IcsDay, event?: string): IcsDay => {
   return isSecret(name, event) ? { ...d, uid: d.uid ?? uidOf(d), title: HUSH, note: [d.title, d.note].filter(Boolean).join('。') } : d;
 };
 /** 放进去之前先写明一共几条、各是哪天；只有一条的不用说。不想让旁人看见的，说一声标题不写。 */
-export function calSays(picks: { name: string; date: string; event?: EventId }[]): string {
-  const xs = picks.flatMap((p) => { const t = thenOf(p); return t ? [{ title: p.name, date: p.date }, t] : []; });
+export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false): string {
+  const then = picks.flatMap((p) => thenOf(p) ?? []), xs = listed && picks.length > 1 ? then : then.length || picks.length > 1 ? [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date)) : [];
   const hid = picks.some((p) => isSecret(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
-  return (xs.length ? `会放进去 ${picks.length + xs.length / 2} 条${picks.length > 1 ? '，除了上面列的，还有' : ''}：${(picks.length > 1 ? xs.filter((_, i) => i % 2) : xs).map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
+  return (xs.length ? `会放进去 ${picks.length + then.length} 条${listed && picks.length > 1 ? '，除了上面列的，还有' : ''}：${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
 }

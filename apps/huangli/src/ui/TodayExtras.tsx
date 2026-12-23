@@ -12,7 +12,7 @@ import { feastOf, openDates } from '../services/homeLine';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
-import { examDays } from '../services/picked';
+import { examDays, resultDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -55,7 +55,7 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   const ahead = bai1 && <p className="leaf-extra"><a href={bai1.say.startsWith('明天') || /^(初一|十五)/.test(bai1.say) ? `#/today?d=${bai1.date}` : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
   if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
   if (!names.length && !bai) return ahead || null;
-  const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神上香的日子`].filter(Boolean).join('；');
+  const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
   return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{ahead}</>;
 }
 
@@ -166,7 +166,7 @@ export function daySay(pos: string, good: (id: EventId) => boolean): string {
 export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today, undefined, examDays()), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { if (on) setX({ back: m.askToReview(today, undefined, examDays(), resultDays()), mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   useAsk('back', !!x?.back && !done);
   if (!x?.back) return null;
   const { ask, when } = x.back;

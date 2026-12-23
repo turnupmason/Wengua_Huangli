@@ -140,9 +140,9 @@ export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[
   const cut = s.next ?? s.last; // 定好还没剪的也先排上：剪完他多半不再打开
   if (!cut) return [];
   const good = await import('./goodDays').then((m) => m.nextCut(cut)).catch(() => undefined);
-  const late = !good || good.date > plus(cut, 28);
-  const at = late ? plus(cut, 28) : plus(good.date, -2);
-  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}剪的${late ? '，满四周了' : ''}。${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
+  const late = !good || good.date > plus(cut, 28), first = good?.early ?? good?.date;
+  const at = late ? plus(cut, 28) : plus(first!, -2);
+  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}剪的${late ? '，满四周了' : ''}。${good?.early && good.early > at ? `等不到周末的，${mdOf(good.early)}（${weekOf(good.early)}）也行。` : ''}${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
 /** 刚过去七天里的忌日、做七。 */

@@ -26,7 +26,7 @@ import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge } from '../services/platform';
 import { memoIcs } from '../services/nextAsk';
-import { examDays, useComing } from '../services/picked';
+import { examDays, resultDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
@@ -213,7 +213,7 @@ function AskRows({ today, asks }: { today: string; asks: Ask[] }) {
   const save = (l: Ask[]) => setXs(xs.map((x) => l.find((y) => sameAsk(x, y)) ?? x));
   return (
     <ul className="home-rows mine-asks">{xs.map((x) => {
-      const at = x.at ?? x.date, from = askFrom(x, examDays()), wait = x.hit === undefined && today < from;
+      const at = x.at ?? x.date, from = askFrom(x, examDays(), resultDays()), wait = x.hit === undefined && today < from;
       return (
         <li key={at + x.time + x.q}>
           <span><b>{tidyUser(x.q)}</b><small>{tidyUser(`${rowDate(at)}，掐到${x.gong}${x.head ? `：${x.head}` : ''}${x.hit === true ? '。准了' : x.hit === false ? '。没准' : wait ? `。${md(from)}再问你准不准` : ''}`)}</small></span>

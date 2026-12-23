@@ -26,8 +26,8 @@ let counted = false; // 一次打开只算一回
 export function KeepNote({ cal }: { cal?: { label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]> } }) {
   const [on, setOn] = useState(() => { const { day } = nowClock(); return iosSafari() && told() !== 'ok' && !openDates(day).some((x) => x.date === day); });
   const [brief] = useState(() => times() >= 2);
-  useEffect(() => { if (!on || brief || counted) return; counted = true; try { localStorage.setItem(TIMES, String(times() + 1)); } catch { /* 下次照旧说全 */ } }, [on, brief]);
-  if (on && brief) return <>{cal && <CalendarButton label="放进手机日历" {...cal} />}<KeepLine /></>;
+  useEffect(() => { if (!on || counted) return; counted = true; try { localStorage.setItem(TIMES, String(times() + 1)); } catch { /* 下次照旧说全 */ } }, [on, brief]);
+  if (on && brief) return !cal && times() > 5 ? null /* 天天一字不差（r06-N7、r08-N8）；「我的」里一直有 */ : <>{cal && <CalendarButton label="放进手机日历" {...cal} />}<KeepLine /></>;
   if (!on) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
   return (
     <div className="keep-note no-print" role="note">

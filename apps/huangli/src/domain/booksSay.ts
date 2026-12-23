@@ -11,6 +11,9 @@ export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQu
 export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string }
 
 /** 「受死」字面吓人（N20-7）：选日子页上只说是凶日，连着别的神煞一起列的就不列它；原名在典籍里。 */
+/** 选了理发这类平常事，通用说法的「宜……」里不提入殓出殡（r01-30-3）；只剩这些的改说平常事照常。「不宜……」不动。 */
+const ZANG = /^(入殓|出殡|安灵|安葬|成服|除灵|启攒|破土)/;
+export const noZang = (t: string) => t.replace(/(?<!不)宜([^；，。]+)/g, (all, x: string) => { const xs = x.split('、'), ok = xs.filter((v) => !ZANG.test(v)); return ok.length === xs.length ? all : ok.length ? `宜${ok.join('、')}` : '平常事照常'; });
 export const noShousi = (t: string) => (t.includes('受死') ? t.replace(/受死、|、受死(?!日)/g, '').replace(/「受死日?」|受死日?/g, '凶日').replace(/逢凶日/g, '是凶日') : t);
 
 const KZ = '《剋择讲义》';
