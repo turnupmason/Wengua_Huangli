@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
+import { startCarry } from '../services/carry';
 import { hasMine } from '../services/keep';
 import { ios, iosSafari, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
@@ -22,23 +23,29 @@ export function KeepNote({ cal }: { cal?: { label?: string; name: string; days: 
   if (!on) return cal ? <CalendarButton label="放进手机日历" {...cal} /> : null;
   return (
     <div className="keep-note no-print" role="note">
-      <p>{tidy('iPhone 上 7 天没打开网页，这些可能会被清掉。')}{tidy(cal ? '放进手机日历，或把网页加到主屏幕，就不会丢。' : '把网页加到主屏幕，就不会丢。')}</p>
+      <p>{tidy('iPhone 上 7 天没打开网页，这些可能会被清掉。')}{tidy(cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。')}</p>
       <div>{cal && <CalendarButton label="放进手机日历" {...cal} />}<a href="#/cunfen">怎么加到主屏幕<span aria-hidden="true"> ›</span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>
   );
 }
 
+const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });
+
 /** 「我的」里常驻的一行。 */
 export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(iosSafari() ? '一周没来，Safari 会清掉这些。怎么留住' : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
+
+/** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。 */
+export const LostLine = () => <a className="keep-line" href="#/cunfen">以前填过，现在没了？<span aria-hidden="true"> ›</span></a>;
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
+  useEffect(() => { void startCarry(); }, []);
   useEffect(() => {
     if (told() || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !document.querySelector('.keep-note') /* 存下的那一行旁边已经在说 */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);
@@ -53,8 +60,8 @@ export function KeepTip() {
   if (!show) return null;
   return (
     <div className="keep-tip no-print" role="status">
-      <p>{tidy(show === 'safari' ? '存好了。只是一周没来，Safari 会清掉网页存的东西，放到主屏幕就不会。' : '刚放到主屏幕？Safari 里存的要自己带过来。')}</p>
-      <a href="#/cunfen">{show === 'safari' ? '怎么放' : '拿回来'}</a>
+      <p>{tidy(show === 'safari' ? '存好了。只是一周没来，Safari 会清掉网页存的东西；加到主屏幕就不会，存的一起带过去。' : '在 Safari 里存过东西？可以拿回来。')}</p>
+      <a href="#/cunfen">{show === 'safari' ? '怎么加' : '拿回来'}</a>
       <button type="button" onClick={() => setShow('')}>知道了</button>
     </div>
   );
