@@ -23,7 +23,7 @@ import type { PackedHours } from '../domain/goodHours';
 import { digest, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
-import { answerOf, eventState, feastOf, heldDates, isSmall, nextSay, nextUp, openDates, ticked, type Soon } from './homeLine';
+import { answerOf, DEBT, eventState, feastOf, heldDates, isSmall, nextSay, nextUp, openDates, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { badPicks, comingDates, monthly, type Coming } from './picked';
@@ -231,7 +231,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date]?.s ?? '', ...(said[date]?.road ? { road: said[date].road } : {}), ...(goAt(date, drive) ? await go(date, async () => '') : {}) })));
   return [...rows, ...await Promise.all(openDates(today).flatMap((x) => (x.every ? months(x) : [x])).filter((x) => !(x.event === 'chuxing' && cars.includes(x.date))).map(async (x, i): Promise<PickedDay> => {
   const memo = memoOf(x);
-  if (memo) return { name: x.name, date: x.date, hash: x.hash, memo };
+  if (memo) return { name: x.name, date: x.date, hash: x.hash, memo, ...(isSecret(x.name, x.event) ? { hide: true as const, still: true as const } : {}) }; // 标题不说的，正文也不说（N32-15）
   const prep = prepOf(x.name, x.event);
   const done = ticked(x);
   const left = (xs?: string[]) => xs?.filter((t) => !done.includes(t));
@@ -257,6 +257,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
       out.push({ rank: 1, at, title: askSay(x.name, '昨天', x.sang), body: x.sang ? `${nextSangSay(plus(x.date, 1)) || '往后要记的日子，都在这儿替你记着'}。` : VAX.test(x.name) ? '点开说一声，下一针哪天也记上。' : '点开说一声，接下来的几件排给你看。', hash: '#/today' });
     }
   }
+  // 说好还钱的那天过了，第二天问一声（N32-14）；锁屏不写是什么
+  if (r.picked) for (const x of openDates(today)) if (x.name === DEBT) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: '昨天那件事，办了没有？', body: '点开说一声。', hash: '#/today' });
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
   if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && !isSecret(x.name, x.event)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: '#/today' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说

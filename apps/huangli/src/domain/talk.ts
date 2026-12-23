@@ -126,8 +126,9 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
   const good = [yi.join('、'), ...yi].filter(Boolean).flatMap((n) => once(forms.map((s) => s(n))) ?? [])[0];
   const big = o.yue || lead || all ? [] : x.ji.some((v) => v.endsWith('大事')) ? ['大事'] : nice(x.ji.filter((v) => !((o.preg || (o.far && (o.trip || o.road !== 'bad'))) && /出行/.test(v)))).slice(0, 2);
   put(good && `${good}${big.length ? `；${big.join('、')}另挑日子` : ''}`, good);
+  put(x.k && !yi.length && !o.yue && !parts.length ? once(['要理发的，今天可以', '理发可以挑今天', '想剪头发的，今天正好', '今天理发也合适']) : undefined);
   const easy = all ? once(EASY) ?? EASY[0] : '';
-  if (all) put(`${good ? '别的' : '今天'}${easy}${o.best ? `，小事放 ${o.best}更顺` : ''}`, easy);
+  if (all) put(`${good ? '别的' : parts.length ? '别的事' : '今天'}${easy}${o.best ? `，小事放 ${o.best}更顺` : ''}`, easy);
   else if (lead) put(`${good ? (lead.slow ? '只是' : '') : '今天'}${whose}${lead.head}：${lead.say}`, lead.say);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的、二十天内说过的，换一件
   const whole = !parts.length || (!!o.yue && !x.yi.length), form = (t: { t: string; s: string }) => (whole ? t.s : `也${t.t}`);

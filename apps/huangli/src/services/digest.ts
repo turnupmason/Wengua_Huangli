@@ -51,7 +51,7 @@ async function stored(): Promise<DigestDay[]> {
 const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
-export const busyOn = (today: string, d: string): boolean => !!dueOn(homeNow(today), d);
+export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();
@@ -100,7 +100,7 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(all ? [...(x.ji[0] === '大事' ? BIG4 : x.ji), ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.k ? ['理发剃头'] : []), ...(all ? [...(x.ji[0] === '大事' ? BIG4 : x.ji), ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
         const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));

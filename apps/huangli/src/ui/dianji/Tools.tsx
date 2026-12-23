@@ -7,7 +7,7 @@ import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } fro
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { tidy, tidyUser } from '../tidy';
-import { stays } from '../../services/stays';
+import { iosSafari, stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
 import { LEFT, LOOSE, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, matchZhougong, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
@@ -440,7 +440,7 @@ function DreamTool() {
       {mine.length > 0 && (
         <section className="xl-asks no-print">
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{tidy('存一份，清掉了也拿得回来')}<span aria-hidden="true"> ›</span></a> /* r08-31-3 */}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>

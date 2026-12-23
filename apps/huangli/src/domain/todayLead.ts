@@ -17,14 +17,15 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   if (/大事|另挑|换一天|往后放/.test(say)) return '';
   const wang = laoJi(f.ji), common = commonYi(homeYi(home, f.date, yi.map(showLabel)));
   const bad = !!wang || f.ji.includes('诸事不宜') || (!yi.length && bigBad(f.ji));
-  if (!bad && common.length) return '';
+  // 理发每天都有人问，宜的事打头的那天也带一句；手上另有定好的事的不念叨（N16-17、r02-Q、L01-EE）
+  const off = smallOff(tiers, { night: o.night }).includes('理发') && !say.includes('理发') && !home?.done?.('理发', f.date) && !home?.sad?.(f.date) && !home?.days.some((x) => x.date >= f.date && x.event !== 'titou');
+  if (!bad && common.length) return off ? '理发改天。' : '';
   const ok = homeYi(home, f.date, bigOk(tiers)); // 怀着孩子的不举安床、搬家，和提醒一样
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';
   const big = ok.length ? `大事多半不宜${why}，不过${ok.slice(0, 2).join('、')}还能办` : bad && !flat ? `大事别专门挑${why}` : `大事最好另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
-  const off = smallOff(tiers, { night: o.night }).includes('理发') && !say.includes('理发') && !home?.done?.('理发', f.date) && !home?.sad?.(f.date);
   return `${big}${off ? '；理发改天' : ''}。`;
 }
 

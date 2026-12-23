@@ -49,7 +49,8 @@ export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sin
 export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
 
 /** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari、App（N37-3）里什么都没存着才有。 */
-export const LostHome = () => (hasMine() ? null : iosSafari() ? <LostLine /> : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
+/** 网页的收进「我的」：头一回来的人没有「以前」，占一整行（r02、N16、L01、r04 都提了）。 */
+export const LostHome = () => (hasMine() ? null : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {

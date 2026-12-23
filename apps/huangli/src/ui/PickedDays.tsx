@@ -9,7 +9,7 @@ import { readFamily } from '../services/family';
 import { driveDay, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
-import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
+import { dropHold, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
 
@@ -102,7 +102,9 @@ export function PickChanges({ event }: { event?: EventId }) {
 export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
-  const [open, setOpen] = useState(false);
+  const [tap, setOpen] = useState<boolean>();
+  // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
+  const open = tap ?? xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
   const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');

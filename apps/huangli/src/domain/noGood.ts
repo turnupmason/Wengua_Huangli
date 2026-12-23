@@ -1,7 +1,7 @@
 /**
  * 这个月没有好日子时说一句为什么、哪天相对好一点（D-0039 第 6、7 条：坏消息的原因免费）。只数服务器已定好的等级和理由，不另判。
  */
-import { chongWang, compareZonghe, isGood, tuiYiBu, type AlmanacJudgedData } from './almanacShared';
+import { chongWang, compareZonghe, isGood, tierOf, tuiYiBu, type AlmanacJudgedData } from './almanacShared';
 import { jiaMove, plainZonghe } from './plain';
 
 const bads = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe ? plainZonghe(d.zonghe).bad.filter((x) => !x.startsWith('排序参考') && !/黑道日/.test(x)) : []);
@@ -28,6 +28,8 @@ export function noneWhy(ds: AlmanacJudgedData[]): string {
   const parts = [none.length ? `${none.length} 天古书写明「诸事不宜」` : '', jia.length ? `${jia.length} 天和填的生日、朝向不合` : ''].filter(Boolean);
   return `${month ? `按新人的生肖，${month}；` : ''}${parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? '，其余的也各有不利' : ''}` : '每天都各有不利'}`;
 }
+/** 冲本人生肖的那天：同样不好的里头，别拿它当「比别的好些」（N18-J）。 */
+const chongMe = (d: Pick<AlmanacJudgedData, 'zonghe'>) => [...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])].some((x) => /^日支\S冲(事主|女主人)本命|日冲本命/.test(x));
 /** 都不宜的几天里相对好一点的一天；丧事先看退一步能用的（同会员页）。 */
 export const leastDay = <T extends AlmanacJudgedData>(ds: T[]): T | undefined =>
-  (ds.some((d) => d.zonghe?.xz?.cls === '葬事') ? tuiYiBu(ds, true)[0] : undefined) ?? ds.filter((d) => !isGood(d)).sort((a, b) => Number(chongWang(a)) - Number(chongWang(b)) || compareZonghe(a, b))[0];
+  (ds.some((d) => d.zonghe?.xz?.cls === '葬事') ? tuiYiBu(ds, true)[0] : undefined) ?? ds.filter((d) => !isGood(d)).sort((a, b) => Number(chongWang(a)) - Number(chongWang(b)) || Number(tierOf(a) === '大凶') - Number(tierOf(b) === '大凶') || Number(chongMe(a)) - Number(chongMe(b)) || compareZonghe(a, b))[0];

@@ -15,6 +15,7 @@ import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { bestHour } from '../../../services/homePlan';
 import { nowClock } from '../../../domain/almanacShared';
+import { openDates } from '../../../services/homeLine';
 import { clockOf, goSay } from '../../../domain/drive';
 import { yearEnd } from '../../../domain/nearBest';
 import { goodHours as dayHours } from '../../../domain/goodHours';
@@ -81,7 +82,9 @@ function Compass({ res }: { res: Chuxing }) {
 
 export default function ChuxingTool() {
   const [now] = useState(nowParts);
-  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: useContext(TrialCtx) ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: '', fang: '' });
+  // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
+  const [trips] = useState(() => openDates(now.date).filter((x) => x.event === 'chuxing').map((x) => x.date)), fixedTrip = trips[0];
+  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : useContext(TrialCtx) ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: '', fang: '' });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);
@@ -179,11 +182,11 @@ export default function ChuxingTool() {
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
-                tone={!tier && !often.failed ? 'ping' : TONE[v]}
-                head={!tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${v === '不宜' ? better ? `，能改就改到${better}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : v === '宜' ? '，适合出门' : `，${tier?.none ? NO_HOUR_SAY : goodSay('平', tier?.only ?? '', 'chuxing')}` /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
+                tone={(!tier && !often.failed) || (v === '不宜' && trips.includes(res.date)) ? 'ping' : TONE[v]}
+                head={v === '不宜' && tier && trips.includes(res.date) ? `${md(res.date)}：定了的，照常去` : !tier && !often.failed ? `${md(res.date)}：正在看这天出行的等级……` : `${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}${v === '不宜' ? better ? `，能改就改到${better}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : v === '宜' ? '，适合出门' : `，${tier?.none ? NO_HOUR_SAY : goodSay('平', tier?.only ?? '', 'chuxing')}` /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
                 say={!tier && !often.failed ? undefined : tidy([
                   tier ? '' : often.failed ? '连上网后，这里换成「选日子」里「出行」这一天的结论；现在先按出行专书说。' : '',
-                  v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (tier?.none ? '' : `${flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}`) : `日子定了、改不了的照常去${zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走` : ''}${no && `，${no}`}，路上多留心就好。在附近走动照常。`,
+                  v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (tier?.none ? '' : `${flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}`) : `${tier && trips.includes(res.date) ? `这天出行合看是「${tier.tier}」。` : ''}日子定了、改不了的照常去${zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走` : ''}${no && `，${no}`}，路上多留心就好。在附近走动照常。`,
                   tier ? '和「选日子」里同一个结论。' : '',
                 ].join(''))}
                 rows={[

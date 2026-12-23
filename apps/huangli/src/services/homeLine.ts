@@ -69,7 +69,7 @@ export function heldDates(today: string): Held[] {
 export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: '顺利' | '有点小插曲'; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x);
-  if ((x.date >= today && !a) || a === 'moved' || ZUOQI_LABELS.includes(x.name)) return [];
+  if ((x.date >= today && !a) || a === 'moved' || memoOf(x) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
   return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: a === 'ok' ? '顺利' as const : '有点小插曲' as const } : {}) }];
 }).reverse();
 /** 已经办完了（r16-1）：换成真办的那天，叫法照旧，记下不再倒数。日课单、做七定的没有 event，只记答案。存不了给 false。 */
@@ -132,8 +132,11 @@ export function nextDays(name: string, event: EventId | undefined, today: string
     : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, { what: give, ask: give === '交接' ? '哪天交房、交车' : `哪天${give}` }, ...(c === 'house' || /买|定金/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])]
     : [];
   const kept = readKept().next ?? [];
-  return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today)));
+  // 说好还钱的那天过了，首页在问「还了没」，这里不再当没记过（N32-14）
+  return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today || (k.name === DEBT && daysTo(today, k.date) <= DEBT_DAYS))));
 }
+/** 说好哪天还的那一条；过了一星期内问还了没。 */
+export const DEBT = '对方还钱', DEBT_DAYS = 7;
 /** 「考试出成绩」「面试出结果」那一条。 */
 export const RESULT = /出?(成绩|结果)$/;
 const NEXT_ASK = 'huangli.nextask.v1';
@@ -161,7 +164,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true }
 /** 家里的日子、我家一改就重算。 */
@@ -191,6 +194,8 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
   const passed = openDates(today).some((x) => x.event === 'kaoshi') ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && x.date < today && daysTo(today, x.date) <= 3 && readAsk()[`${x.name}|${x.date}`] !== 'x');
   asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了，过了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
+  asked.push(...(readKept().next ?? []).filter((x) => x.name === DEBT && x.date < today && daysTo(today, x.date) <= DEBT_DAYS && readAsk()[`${x.name}|${x.date}`] !== 'x')
+    .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
   const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key));

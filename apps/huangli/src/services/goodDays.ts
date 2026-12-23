@@ -54,14 +54,14 @@ async function afterZheng(date: string): Promise<GoodDay | undefined> {
   return firstCut(out, 24).catch(() => undefined);
 }
 /** say：「1月23日（周六）11–13 点」；zheng：落在正月的那一句；later：等出正月的那天，也能放一条（r02-T）。 */
-export interface Cut extends GoodDay { say: string; zheng: string; early?: string; later?: { date: string; say: string } }
+export interface Cut extends GoodDay { say: string; zheng: string; /** 只有晚上那一段的，说一声先问店里（r02-T、N16-16） */ dark?: string; early?: string; later?: { date: string; say: string } }
 /** 剪完满三周起该剪的那天：「该理发了」提醒、定日卡和办完那张卡上问的那句都用它（r02-J、N16-1）。四十多天里都没有给 undefined；取不到就抛。 */
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);
   if (!x) return undefined;
   const out = await afterZheng(x.date), sayOf = async (d: string) => { const h = await clockAt('titou', d); return `${mdOf(d)}（${weekOf(d)}）${h && ` ${h}`}`; };
   const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
-  return { ...x, say, zheng, ...(out && late ? { later: { date: out.date, say: late } } : {}) };
+  return { ...x, say, zheng, ...(/ (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天不行，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {

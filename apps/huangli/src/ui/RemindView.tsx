@@ -235,7 +235,7 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
               <button type="button" onClick={() => void copy()}>复制</button>
               <p role="status">{tidy(msg)}</p>
             </details>
-            <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要到时响一下的，把它关掉。')}</p>
+            <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要响一下的，把它关掉：「每天一句」早上 8 点响，别的前一天晚上 8 点响。')}</p>
             <p className="remind-note">{tidy('Google 日历的提醒要自己开：在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}

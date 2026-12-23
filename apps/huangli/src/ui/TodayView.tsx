@@ -151,7 +151,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   // D-0042 第二节第 1、2 条（r16-7、r02-1）：定了的写定的那天，刚办完的不推；一件事到哪一步只问 eventState
   usePicked();
   const st = new Map(shown.map((id) => [id, eventState(id, today)] as const));
-  const settled = (id: EventId) => { const x = st.get(id)!; return x.next === date || x.nurse || (date === today && (!!x.next || x.rest)); };
+  const settled = (id: EventId) => { const x = st.get(id)!; return x.next === date || x.nurse || (date === today && (!!x.next || (x.rest && id !== 'chuxing' /* 去过一趟，今天好不好走照说（N18-L） */))); };
   // 四件都不好：不摆一排红牌，每件给一个最近的好日子（七天内没有吉的，给最近的「平」，照实写平）
   // 第十轮复测 p15-N1、p23-N2：还没满月的那格不算；p28-N1、p21-N5：等级取到一天就按这一套排，不先画一排「大凶」再换掉
   const live = shown.filter((id) => !early(id) && !settled(id));
@@ -842,7 +842,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   // 整个在交节前的（跨交节的那一个后段能用，goodHours 的 jh）：按上个月、不推荐，也不在「避开」里按好坏分（D-0021 第 6 点）
   const due = dueOn(homeNow(date), date);
   // 考试、看病当天，盘上红底「大凶」先跳进眼里，照去的话后读到（N07-A）：先收着，想看再点
-  const [clockOn, setClockOn] = useState(false), calm = !clockOn && isToday && !!due?.event && goAnyway(due.event);
+  const [clockOn, setClockOn] = useState(false), calm = !clockOn && (isToday || due?.event === 'kaoshi' /* 考前去看那天的时辰，一片红（r06-31-2） */) && !!due?.event && goAnyway(due.event);
   const preJie = z?.hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi) ?? [];
   const at = useTrip(date), goZhi = at ? ZHI[Math.floor((Number(at.slice(0, 2)) + 1) / 2) % 12] : undefined;
   const offNow = off.filter((o) => !preJie.includes(o.zhi) && o.zhi !== goZhi);

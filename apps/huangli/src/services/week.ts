@@ -66,7 +66,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
       event, name, ...(mine ? { own: true as const } : {}),
       days: mine ? mine.filter((d) => !busyOn(today, d)).map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !busyOn(today, d.date) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3),
       // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）
-      ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last ? { state: `last:${st.last}` } : {}),
+      ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}` } : {}),
     };
   });
   return { from, rows, things };

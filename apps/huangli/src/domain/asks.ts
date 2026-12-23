@@ -38,7 +38,9 @@ export const askFrom = (a: Ask, exams: string[] = [], results: string[] = []) =>
   const on = EXAM.test(a.q) ? exams.filter((d) => d >= (a.at ?? a.date)).sort()[0] : undefined;
   const from = a.next ?? plus(a.at ?? a.date, waitsResult(a.q) ? LATER_DAYS : 1);
   // 考研、考公这类要等个把月才出分，记了哪天出成绩的从那天算（r06-N4）
-  const out = on && (results.filter((d) => d >= on).sort()[0] ?? (/考研|初试|考编|考公|国考|省考|联考|教资|事业编|[四六]级|雅思|托福|法考|注会|职称/.test(a.q) ? plus(on, 35) : on));
+  // 记了哪天出成绩的，当天就问（L01-DD）
+  const known = on && results.filter((d) => d >= on).sort()[0];
+  const out = on && (known ? plus(known, -1) : (/考研|初试|考编|考公|国考|省考|联考|教资|事业编|[四六]级|雅思|托福|法考|注会|职称/.test(a.q) ? plus(on, 35) : on));
   return out && plus(out, 1) > from ? plus(out, 1) : from;
 };
 

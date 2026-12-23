@@ -34,7 +34,7 @@ export function oneADay(days: IcsDay[]): IcsDay[] {
     const day = of('day')[0];
     return {
       ...xs[0], title: [head, day && !head.includes(day) ? day : ''].filter(Boolean).join('，'), note: xs.map((x) => x.note).filter((n, i, all): n is string => !!n && !all.some((m, j) => j !== i && (m ?? '').includes(n) && (m !== n || j < i))).join('\n'),
-      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet),
+      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet), ...(xs.some((x) => x.late) && xs.every((x) => x.late || x.quiet) ? { late: true as const } : {}),
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -59,7 +59,7 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   // 过年安排里有、日历库没有的：尾牙、小年、初二到初九（N34-5）
   if (ks.includes('jie')) for (const s of seasons(iso(t0), true)) if (CN_ONLY.test(s.key)) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
-  if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, quiet: true, uid: `day-${x.d}` });
+  if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` });
   const text = icsCalendar(oneADay(out), now, '问卦•黄历');
   return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;
 }

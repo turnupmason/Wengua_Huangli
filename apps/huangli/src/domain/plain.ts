@@ -241,7 +241,8 @@ export const smallSay = (tiers?: Tiers, o: SmallOpt = {}): string => {
 };
 const smallSay0 = (tiers?: Tiers, o: SmallOpt = {}) => {
   const all = smallBad(tiers).length === SMALL.length;
-  const gone = SMALL.filter(([id]) => GO.has(id) && /凶/.test(tiers?.[id] ?? ''));
+  // 改不了日子的，白天没有能用的时辰也是照常去，不说「改天」（L01-CC2）
+  const gone = SMALL.filter(([id]) => GO.has(id) && (/凶/.test(tiers?.[id] ?? '') || !!o.night?.includes(id)));
   const bad = SMALL.filter(([id]) => (all || !GO.has(id)) && /凶/.test(tiers?.[id] ?? ''));
   const night = SMALL.filter(([id]) => ![...bad, ...gone].some(([b]) => b === id) && !!o.night?.includes(id));
   const ok = SMALL.filter(([id]) => tiers?.[id] && ![...bad, ...gone, ...night].some(([b]) => b === id));

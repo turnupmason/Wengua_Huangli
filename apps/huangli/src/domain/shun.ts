@@ -76,6 +76,13 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   if (more && !(n >= HALF && !s)) out.push(more);
   return out;
 }
+/** 最近几天，一天一行：黄历那天怎么说、你过得怎样（N36-H：等了三天只把自己点的数了一遍）。 */
+export function shunRows(all: Shuns, zhi = '', n = 7): { d: string; huang: string; me: string }[] {
+  return Object.entries(all).slice(-n).reverse().map(([d, x]) => {
+    const f = x.f ? CELL.flatMap((c, i) => (x.f![i] === '1' ? [] : [`${c}${x.f![i] === '2' ? '顺' : '缓一缓'}`])) : [];
+    return { d, huang: [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '那天没取到' : '没特别说'), me: SHUN_WORD[x.v] };
+  });
+}
 /** 往年同一天写过的那一句。 */
 export function yearsAgo(all: Shuns, today: string): { n: number; note: string } | undefined {
   const x = Object.keys(all).filter((d) => d.slice(5) === today.slice(5) && d < today && all[d].n).pop();
