@@ -16,6 +16,7 @@ import { shortSay, weekday } from '../src/domain/forMe';
 import { duoSay } from '../src/domain/duo';
 import { goodHours } from '../src/domain/goodHours';
 import { holidayOf } from '../src/domain/holidays';
+import { CHONG } from '../src/domain/ganzhi';
 import { homeSay, homeTip, type Home } from '../src/domain/homeSay';
 import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
@@ -24,7 +25,7 @@ import { homeNow, mineDay } from '../src/services/digest';
 import { forMeDays } from '../src/services/forMe';
 import { lineItems } from '../src/services/homeLine';
 import { hoursFor } from '../src/services/hours';
-import { meBirth, type Jia } from '../src/services/jia';
+import { meBirth, yearGz, type Jia } from '../src/services/jia';
 import { syncRemind } from '../src/services/remind';
 import { dayFacts } from '../src/services/shun';
 import { meetOf } from '../src/services/meet';
@@ -48,7 +49,7 @@ const WHO: Record<string, Who> = {
   属虎: { jia: { single: true, birth: '1998-04-12' } },
   属牛: { jia: { single: true, birth: '1997-06-18' } },
   孕妇: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
-  坐月子: { jia: { birth: '1994-06-07', nvBirth: '1996-06-20', self: '女', kids: [{ name: '', birth: '2026-12-15' }] } },
+  坐月子: { jia: { birth: '1994-06-07', nvBirth: '1996-01-20', self: '女', kids: [{ name: '', birth: '2026-12-15' }] } },
   司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true } } },
   有对象: { jia: { single: true, birth: '1999-10-02' }, ls: { 'huangli.ta.v1': { name: '小雅', birth: '2000-03-15' } } },
   有店: { jia: { single: true, birth: '1993-08-20' }, ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
@@ -79,9 +80,8 @@ const sayOf = async (d: string) => {
   return got!;
 };
 const goodOf = (who: string, d: string, h?: number) => { const hs = todayZiliao(d).hours; return goodHours(hs, new Set(hoursFor(hs, jiaOf(who)).off.map((o) => o.zhi)), h); };
-const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 /** 不走 App 那份：本人生年地支对过去的那个时辰。 */
-const clashHour = (who: string) => { const b = meBirth(jiaOf(who)); return b ? ZHI[(Number(b.slice(0, 4)) - 4 + 6) % 12] : ''; };
+const clashHour = (who: string) => { const b = meBirth(jiaOf(who)); return b ? CHONG(yearGz(b)![1]) : ''; /* 立春前生的算上一年 */ };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] }); server();

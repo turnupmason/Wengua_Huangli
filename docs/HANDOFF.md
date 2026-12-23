@@ -1,6 +1,6 @@
 # 交接（HANDOFF）
 
-## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 6f1c0e7d，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
+## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 f5a42c05，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
 
 - 做了什么：见 CHANGELOG 同名一节；口径见 `docs/decisions/0044-meitian-yiju.md` 末尾「追加」。
 - **改「今天怎么样」只动这几处**：钟点 `src/domain/goodHours.ts`；那句话 `src/domain/talk.ts`（页面经 `src/ui/LeadSay.tsx`，提醒、小组件经 `src/services/remind.ts`）；说别的日子用 `src/domain/digest.ts` 的 `onDay`。别在页面里另拼一句。
