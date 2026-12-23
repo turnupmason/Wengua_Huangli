@@ -4,6 +4,7 @@
 import { ANNIV, ASK_DAYS, asks, askSay, chainOf, isCare, memoOf, VAX } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
+import { aheadOf, eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay } from '../domain/drive';
@@ -25,7 +26,7 @@ import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
 import { answerOf, eventState, feastOf, heldDates, isSmall, nextSay, nextUp, openDates, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
-import { comingDates, monthly, type Coming } from './picked';
+import { badPicks, comingDates, monthly, type Coming } from './picked';
 import { readFollow } from './follow';
 import { familyBirths, readRemind } from './remind';
 import { closeTa } from './ta';
@@ -157,7 +158,9 @@ export async function soonDays(today: string): Promise<Soon[]> {
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
   const taken = hourTaken(today);
-  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
+  // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
+  const shop = comingDates('').some((x) => x.event === 'kaiye');
+  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
   const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];
@@ -221,6 +224,7 @@ const months = (x: Coming): Coming[] => { const b = monthly(x.date, plus(x.date,
 export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const drive = readDrive(), cars = driveDays(today), said = await driveSays(today, cars), own = trips();
   const go = async (date: string, best: () => Promise<string>) => { const at = date && goAt(date, drive); return at ? { go: at, hour: await tripHour(date, at) } : { hour: await best() }; };
+  const bad = await badPicks(openDates(today).slice(0, 10)).catch(() => new Map<string, { ask?: string }>());
   // 常跑车的：出车那几天只在当天早上说一句，不用前一晚叫他备东西
   const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date] ?? '', ...(goAt(date, drive) ? await go(date, async () => '') : {}) })));
   return [...rows, ...await Promise.all(openDates(today).flatMap((x) => (x.every ? months(x) : [x])).filter((x) => !(x.event === 'chuxing' && cars.includes(x.date))).map(async (x, i): Promise<PickedDay> => {
@@ -234,7 +238,8 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   // 理发、约饭这类小事只说前一晚和当天（L03-C、N14-4）；请客、暖房要备桌，照旧提前说
   const small = isSmall(x);
   const feast = feastOf(x);
-  return { name: x.name, ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', () => hourLine(x)) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  const b = bad.get(`${x.event}|${x.date}`);
+  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', () => hourLine(x)) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }))];
 };
 
@@ -266,6 +271,9 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     if (s.key === 'chujiu') { out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `${s.what}今晚就备供。`, hash: `#/today?d=${s.date}` }); continue; }
     // 提前三天说完又忘了：小年、除夕前一晚再说一次（N15-5）
     if (/^(xiaonian|chuxi)/.test(s.key)) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `老习俗：${s.what.replace('不用另挑时辰。', '')}`.replace(/，$/, '。'), hash: `#/today?d=${s.date}` });
+    // 人在国外的，除夕当天再说一声国内几点跨年（N33-3）；北美那边早上就跨年了，早些响
+    const eve = s.key === 'chuxi' && eveHome(s.date);
+    if (eve) out.push({ rank: 2, at: `${s.date}T${aheadOf(s.date) <= -14 ? '07:00' : '10:00'}`, title: '今天除夕', body: `${eve}。给家里打个电话，拜个年。`, hash: `#/today?d=${s.date}` });
     const at = plus(s.date, -3);
     out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }
@@ -281,6 +289,6 @@ export async function familyIcs(list: FamilyDay[], today: string, years = 5): Pr
   const bad = yanBad();
   return list.map((x) => (x.name === '你' ? { ...x, name: '我' } : x)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, years)].map((o): IcsDay => {
     const early = x.kind === 'birth' ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth' })].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}`, ahead: gap(o.date, tellOn(o.date, early)) };
+    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth', date: o.date })].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}`, ahead: gap(o.date, tellOn(o.date, early)) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
