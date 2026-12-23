@@ -12,14 +12,14 @@ import { BIZ_EV, ELSE_FOLD, elseSay, goAnyway } from '../domain/calendarShare';
 import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { say } from '../domain/say';
-import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE, bigMost, jiGoSay, jiHush, jiShown } from '../domain/plain';
+import { GLOSS, isSang, isQuiet, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE, bigMost, jiGoSay, jiHush, jiShown, smallOff } from '../domain/plain';
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
 import { noInlaw, softMonth } from '../domain/decisive';
 import { lichunDay } from '../domain/lichun';
 import { bigLine, leadLine } from '../domain/todayLead';
 import type { Talk } from '../domain/talk';
 import { dayTip } from '../domain/dayTip';
-import { homeSay, homeTip, homeYi, noJob, shopDay, type Home } from '../domain/homeSay';
+import { homeSay, homeTip, homeYi, noJob, notMyZao, shopDay, type Home } from '../domain/homeSay';
 import { whyDay } from '../domain/whyDay';
 import { NO_HOUR_SAY, lazyRetry, useNarrow, ldayOf, jieDayTail, useJiaojie, useRemote, useLeaf, SMALL_IDS, TIER_LABELS, jumpToLeaf, WEEK, weekday, eventLabel, levelText, jieDay, ZANG_LEAF, goodSay, verdictOf, jielingOf, animalOf, folkYear, isOffline, useNetOnce, LIVING_LABELS, KID_LABELS, XI_SHI, mineDiff, SHOP_LABELS, mineWhys, mineWhysFor, yearSay, FARM, CHONG_LIGHT, chongSay, chongSayEv, minorOf, coupleWay, oneSay, leadOfJia, jjShort, localJie, partnerSay, noChongWho, noKao } from './common';
 
@@ -288,7 +288,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 第八轮 X5-2：这天冲主事的人，等级上是封顶（veto）、降一等（minor），还是只提醒
   const hostCap = [...(jd?.zonghe?.xz?.veto ?? [])].some((v) => /冲|天克地冲/.test(v)) ? 'veto' : [...(jd?.zonghe?.xz?.minor ?? [])].some((v) => /冲/.test(v)) ? 'minor' : jd ? 'note' : 'veto';
   const sideRest = sideOn && !FOR_WHO.has(event) ? fam.filter((h) => !sideHost.includes(h) && !saidOther.includes(h.name) && !leadOf(h.name) && h.name !== jiDup) : [];
-  const fest = f ? festLead([f.festival, f.jieqi], f.ji) || folkLead(f.lunarLabel) : '';
+  const fest = f ? festLead([f.festival, f.jieqi], f.ji) || (notMyZao(home, f.lunarLabel) ? '' : folkLead(f.lunarLabel)) : '';
   // D-0022 第 26 点（B-30）：开业、签约冲到店铺的合伙人，只提醒，不改等级
   const partners = f ? partnersHit(jia, event, placeName, f.chongGanzhi, f.ganzhi) : []; // fix16 B1-08
   // 第六轮 B-17：按某一套另算不合适的宜事，看房子的事说那一处（「新房」），只看人的事说主事的人（「爸爸（属虎）」）
@@ -405,7 +405,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 if (ok) return null; // 第十一轮 r09-7：不碍事的黑道、危日不挂在最显眼处（买车看见「危」就怕），下面「其他依据」照列
                 return tagBtn(t.text, t.text, t.good === true ? 'is-yi' : t.good === false ? 'is-ji' : '');
               })}
-              {brief && event === 'all' && <a className={`leaf-cal${tags.map((t) => t.text).join('').length > 16 ? ' is-mini' : '' /* 标签长的日子只留图标，不自己占一行（首屏） */}`} href={`#/pick?m=${date.slice(0, 7)}&d=${date}`} aria-label="看整月的月历">{/* 第十一轮 r36-3：用惯日历的人第一眼找整月 */}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg><span>月历</span></a>}
+              {brief && event === 'all' && <a className={`leaf-cal${tags.map((t) => t.text).join('').length > 16 ? ' is-mini' : '' /* 标签长的日子只留图标，不自己占一行（首屏） */}`} href={`#/pick?m=${date.slice(0, 7)}&d=${date}&to=cal`} aria-label="看整月的月历">{/* 第十一轮 r36-3：用惯日历的人第一眼找整月 */}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg><span>月历</span></a>}
             </p>}
             {tagWhy && !awaitingEvent && <p className="leaf-xiang leaf-gz-say" role="note">{tidy(tagSay(f.huangHei, f.jianchu))}<button type="button" className="dj-inline" onClick={() => setTagWhy(false)}>收起</button></p>}
             {gzWhy && <p className="leaf-xiang leaf-gz-say" role="note">
@@ -499,7 +499,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                   {/* 第七轮 J4：后半句「理发、考试这天不宜」留着 */}
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
                   {lead && <>{tidy(lead.slice(0, -3))}<span className="alm-nw">{squeeze(lead.slice(-3)) /* 「为什么 ›」跟着句尾三个字，不单独掉到下一行（N14-新6） */}<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button></span></>}
-                  {lead && !own && sumWhy && <small>{tidy(noJob(home, whyDay(f, day, tg, { me: meHit, tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: /理发改天/.test(lead) })))}</small>}
+                  {lead && !own && sumWhy && <small>{tidy(noJob(home, whyDay(f, day, tg, { me: meHit, tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: smallOff(tg, { night }).includes('理发') && !home?.done?.('理发', date) })))}</small>}
                   {(!lead || (own && sumWhy)) && ((t) => (lead ? <small>{t}</small> : t))(tidy(keepCareReminder(noJob(home, festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */))))}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}

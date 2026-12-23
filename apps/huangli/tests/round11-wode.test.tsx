@@ -15,9 +15,9 @@ import worker from '../worker/index';
 
 const TODAY = '2026-12-22';
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
-vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
+vi.mock('../src/services/digest', async (o) => ({ ...(await o<object>()), digest: async () => [], myDigest: async () => [] }));
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
-beforeEach(() => { localStorage.clear(); location.hash = '#/wode'; vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ hours: { '2027-02-05': '9–11 点' } })))); });
+beforeEach(() => { localStorage.clear(); location.hash = '#/wode'; vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ days: { '2027-02-05': { h: '9–11 点' } } })))); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const text = () => document.body.textContent!.replace(/\s/g, '');
 const seed = () => {

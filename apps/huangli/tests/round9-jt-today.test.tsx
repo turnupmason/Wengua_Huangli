@@ -56,7 +56,7 @@ it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标�
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
   // 第十轮复测 p02-5、y3-T1：已过的不再列进「最好」「也可以」（盘上仍标「已过」），直接给明天
-  expect(summary).toContain('好时辰都已过');
+  expect(summary).toContain('白天的好时辰已过');
   expect(summary).toContain('看明天');
   expect(summary).not.toMatch(/最好|已过）/);
   expect(summary).not.toContain('夜里还有');
@@ -121,7 +121,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/属狗，壬戌年碰上丙辰日，干支都相冲，叫正冲。/); // 第十一轮 r09-4、r39-3：上面那句已说「冲丈夫，大事另挑」，这里说为什么
-    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫[^。]*大事另挑日子/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫，大事年后再办/), { timeout: 5000 });
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
   });

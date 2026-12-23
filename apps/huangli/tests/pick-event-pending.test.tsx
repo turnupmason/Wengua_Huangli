@@ -39,7 +39,7 @@ it('开业示例等待及失败时不拿通用吉日替代，重试后显示当�
   fail = false;
   fireEvent.click([...side().querySelectorAll('button')].find(b => b.textContent === '重试')!);
   await waitFor(() => expect(side().querySelector('.leaf-sum')?.textContent).toMatch(/^对「开业开张」来说：凶/), { timeout: 8000 });
-  expect(side().querySelector('.leaf-sum')?.textContent).toContain('别的事：宜搬家入宅');
+  expect(side().querySelector('.leaf-sum')?.textContent).toContain('别的事：宜理发、搬家入宅');
   expect(side().querySelector('.leaf-sum')?.textContent).not.toContain('吉利的一天');
   expect(side().querySelector('.leaf-tags')?.textContent).not.toContain('吉利');
 }, 60000); // 和别的测试一起跑时首屏分包加载慢

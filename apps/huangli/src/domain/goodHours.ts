@@ -42,6 +42,8 @@ export interface GoodHours<T extends Hour = Hour> {
   past: T[];
   /** 白天都不行时，跨交节那个时辰交节以后能用的一段。 */
   jh?: T;
+  /** 跨交节那个时辰，交节以后能用的（夜里的也算）：只在时辰盘下面说，不拿来推荐。 */
+  after?: T;
   /** 跑长途避开这几个；标「凶」的不在里面，盘上看得见。 */
   far: string[];
   /** 「9–11、15–17 点」，写进提醒、小组件的；空的就是不说钟点。 */
@@ -54,10 +56,11 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   const mine = all.filter((x) => !off?.has(x.zhi)), left = mine.filter((x) => !hourGone(x.zhi, h));
   const past = todayHoursPick(mine).pick.filter((x) => hourGone(x.zhi, h));
   const { pick: good, level } = todayHoursPick(left);
-  const jh = good.length ? undefined : left.find((x) => jieTag(x).startsWith('跨交节') && /吉/.test(x.verdict) && isDayHour(x.zhi) && !!jieClock(x));
+  const after = left.find((x) => jieTag(x).startsWith('跨交节') && /吉/.test(x.verdict) && !!jieClock(x));
+  const jh = !good.length && after && isDayHour(after.zhi) ? after : undefined;
   const far = farAvoid(left as unknown as ZiliaoHour[]);
   const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
-  return { good, level, past, jh, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
+  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
 }
 
 /** 每天一句带着的一天十二个时辰（server/digest.ts 出）：等级，出远门要避开的带「*」；jn 交节那天各时辰的注意。 */

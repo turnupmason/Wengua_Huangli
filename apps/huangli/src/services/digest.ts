@@ -10,7 +10,7 @@ import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting, loadStore, zhuFor } from './jia';
-import { pickDefaults } from './pickArgs';
+import { pickDefaults, readLocal } from './pickArgs';
 import { comingDates } from './picked';
 
 const DIGEST = 'huangli.digest.v4';
@@ -67,6 +67,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
     rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
+    ...((z) => (z === '23' || z === '24' ? { zao: z } : {}))(readLocal<{ zao?: string }>('huangli.remind.v1')?.zao),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }

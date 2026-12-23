@@ -1,7 +1,7 @@
 import type { TodayShare } from './todayShare';
 import { evenDay, plainTip, type DayTip } from './dayTip';
 import type { PackedHours } from './goodHours';
-import { homeSay, homeTip, homeYi, shopDay, type Home } from './homeSay';
+import { homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
 /** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）。 */
 export interface DigestDay extends PackedHours { off?: string[]; d: string; w: string; l: string; n?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true; p: DayTip }
 
@@ -31,17 +31,20 @@ export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
     : `${x.p.s}。${x.ji.length ? '大事另挑日子。' : ''}`;
   return `${x.e ?? ''}${say}`;
 }
+/** 每天那句都按当天写（「今天是入职的日子」「明天签约」），前一晚说、翻到别的日子看的，换成那天的叫法。 */
+export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/今天|明天/g, (x) => (x === '今天' ? day : day === '明天' ? '后天' : '第二天')));
 /**
  * 填了「我家」的，把每天一句里按我家不算吉的事去掉（第十轮复测 p16-N1：今日页、选日子按我家是「平」，提醒、小组件不能还写宜搬家）；小事按我家是凶的，换成平常事。
  * tier：这天这件事（显示名）按我家合看的等级；没取到的给 undefined，照原样。
  * home：家里的情况（homeSay.ts）——忌日、定好的日子先说，怀孕、没满月、要开店、刚办完的换一件。
  */
 export function mineDays(days: DigestDay[], tier: (d: string, l: string) => string | undefined, home?: Home): DigestDay[] {
-  return days.map((x) => {
+  return days.map((x0) => {
+    const x = x0.e && notMyZao(home, x0.l) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);
-    const say = homeSay(home, x.d);
+    const say = homeSay(home, x.d, '今天');
     if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: true };
     // 开店的隔天说一件店里的事，和今日页首句同一件（todayLead.ts，L06-C）
     if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: p.t, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };

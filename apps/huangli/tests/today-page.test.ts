@@ -18,7 +18,7 @@ describe('撕页总评 leafSummary', () => {
   });
   it('丧葬不进总评，常用事在前（n2：填「我家」后总评成了「宜安床、安葬、合寿木开生坟」）', () => {
     const s = leafSummary('黄道', ['安床', '安葬', '合寿木开生坟', '裁衣做衣', '宴客开席', '买猪'], []).text;
-    expect(s).toBe('总的来说：吉利的一天，宜宴客开席、安床等。'); // D-0042：举的几件和「每天一句」同一份，裁衣这类不举
+    expect(s).toBe('总的来说：吉利的一天，宜宴客开席等。'); // D-0042：举的几件和「每天一句」同一份，裁衣这类不举
     expect(s).not.toMatch(/安葬|寿木/);
     // 只剩丧葬类时照说
     expect(leafSummary('黄道', ['安葬', '修坟改葬'], []).text).toBe('总的来说：吉利的一天，宜安葬、修坟改葬。');
@@ -39,7 +39,7 @@ describe('撕页标签与九星', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '平' }).map((t) => t.text)).toEqual(['黑道日：不太吉利', '平日：平治道路'] /* 复审：标签不用「 · 」 */); // 第九轮 D3（v3-B4）：「平平常常」配一排凶像结论
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
-    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '诸事不宜', good: null } /* 第十一轮 r04-8、r36-8 */);
+    expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '大事都不宜', good: null } /* 第十一轮 r04-8、r36-8 */);
     expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '逢破日', good: null });
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日：吉利', good: true });
   });
@@ -130,7 +130,7 @@ describe('今日分享', () => {
     const d = '2026-12-07';
     const t = todayShare(leafOf(d), todayZiliao(d).hours);
     expect(t.yi).toEqual([]);
-    expect(t.summary).toBe('这天适合理顺手头事：手头的事排个先后，一件件做。上班、平常出门照常；大事小事都别专门挑。'); // 第十一轮：开头和今日页首屏同一句 // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
+    expect(t.summary).toBe('这天上班、平常出门照常；大事小事都别专门挑。'); // 第十一轮：开头和今日页首屏同一句 // 第十轮 p01-7：小事也忌的只说「上班、平常出门」照常；p33-11：分享没点名看病的不接「真有病照常看医生」；第六轮回归 A-03：小事也忌的日子不说「照常」
   });
 });
 

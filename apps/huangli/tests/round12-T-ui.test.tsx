@@ -75,8 +75,7 @@ describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
   it('看病办完说一句就收，不接着催（r10-5）；没办过的不说', () => {
     expect(afterCare('2027-01-21')).toBe('');
     picked({ qiuyi: ['2027-01-19'] });
-    expect(afterCare('2027-01-21')).toMatch(/好好养着。$/);
-    expect(afterCare('2027-01-30')).toBe('');
+    expect(['2027-01-20', '2027-01-21', '2027-01-22'].map(afterCare).map((x) => !!x)).toEqual([true, true, false]); // 一天一句，最多三天（N22-3）
   });
 });
 

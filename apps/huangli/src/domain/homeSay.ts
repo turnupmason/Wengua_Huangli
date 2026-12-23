@@ -30,7 +30,11 @@ export interface Home {
   rest?: (label: string, d: string) => boolean;
   /** 已经成家的，不再说订婚、结婚。 */
   wed?: boolean;
+  /** 他家送灶是廿三还是廿四，提醒页选过的；没选过两天都说。 */
+  zao?: '23' | '24';
 }
+/** 腊月廿三、廿四里不是他家送灶的那天，不提小年（乙 2、N15-5）。 */
+export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^腊月廿[三四]$/.test(lunar) && lunar.endsWith('三') !== (h.zao === '23');
 
 const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
@@ -39,7 +43,7 @@ const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.san
 /** 定的是一件小事：当天提一声就够，提醒也不提前 7 天说。 */
 export const LITTLE = new Set<EventId>(['titou', 'muyu', 'yanke', 'caiyi', 'xiezhen']);
 
-/** 当天或前一天有家里的事，头一句说它；没有给 null。day：页面上「今天」「明天」「这天」，提醒、小组件不带。都不带句号。 */
+/** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
   const is = day && `${day}是`;

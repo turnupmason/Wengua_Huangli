@@ -1273,13 +1273,20 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       if ((panelsLoading && n < 40) || !el || /正在/.test(el.textContent ?? '')) return;
       window.clearInterval(t);
       jumpTo.current = '';
-      if (landing.current && onTop.current.includes(selected)) return; // 刚进页，上面那张卡说的就是这天，停在页顶（r02-I）；自己点的照样带到那天
+      if (landing.current && (onTop.current.includes(selected) || (event === 'titou' && selected === todayStr))) return; // 刚进页，上面那张卡说的就是这天，停在页顶（r02-I）；自己点的照样带到那天
       sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
       // 短屏或大字时，日签头部可能占满一屏。只补滚到专项等级，避免把通用日评看成所选事项的结论。
       el.querySelector(':scope > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     }, 150);
     return () => window.clearInterval(t);
   }, [selected, eventReady, member, marking, panelsLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 从首页「月历」点进来的，直接停在月历上（N06-5：落到「要办什么事？」一大片格子）；上面的格子晚到一拍会把月历推下去，再对一次
+  const [toCal] = useState(() => hashParam('to') === 'cal'); // 地址随后会被改写，进来时就记下
+  useEffect(() => {
+    if (!toCal) return;
+    const ts = [60, 500, 1200].map((ms) => window.setTimeout(() => { if (!document.activeElement?.closest('input, .alm-side')) document.querySelector('.alm-calhead')?.scrollIntoView?.({ block: 'start', behavior: 'instant' }); }, ms));
+    return () => ts.forEach((t) => window.clearTimeout(t));
+  }, [toCal]);
   // 刚点了「就定这天」：下面那一大块收起来了，把定好的那张卡带到眼前
   const calmWas = useRef(calm ? selected : '');
   useEffect(() => { if (calm && calmWas.current !== selected && !jumpTo.current) toFixed(); calmWas.current = calm ? selected : ''; }, [calm]); // eslint-disable-line react-hooks/exhaustive-deps

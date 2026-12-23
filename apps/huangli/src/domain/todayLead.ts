@@ -4,7 +4,7 @@
  * 给空：这天有平常人会办的宜，或那句里已经说到大事怎样。
  */
 import { showLabel, type AlmanacLeafData } from './almanacShared';
-import { commonYi } from './digest';
+import { commonYi, onDay } from './digest';
 import { homeYi, type Home } from './homeSay';
 import type { Talk } from './talk';
 import { bigBad, bigOk, BIG_IDS, laoJi, LEAF_EVENT, smallOff, type SmallOpt } from './plain';
@@ -28,6 +28,6 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
 
 /** 今日页首句整句：t 是当天那句话，后面接大事那半句。fest：节俗一句页面上已经另起一行了，这里不重说。day：「今天」「明天」「这天」。 */
 export function leadLine(t: Pick<Talk, 'say'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string } = {}): string {
-  const say = (o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say).replace(/今天/g, day);
+  const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day);
   return `${say}${bigLine(f, yi, tiers, say, o)}`;
 }

@@ -83,7 +83,7 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
     for (let i = 0; i < 30; i++) {
       const f = leafAnswer(add(TODAY, i));
       const s = dayLead(f);
-      expect(s).toMatch(/^今天(适合|是.日，适合)/);
+      expect(s).toMatch(/^(今天(日子吉利，)?(适合|宜|理发)|[^。]{2,5}：)/);
       expect(s.length).toBeLessThanOrEqual(52);
       expect(s).not.toMatch(/（逢）|undefined|没有特别/);
       expect(s).not.toBe(last);

@@ -6,7 +6,7 @@ import { zhiRange } from '../domain/hourSay';
 import { fetchZiliao } from '../services/api';
 import { forMeDays } from '../services/forMe';
 import { meetOf } from '../services/meet';
-import { leadBirth, useJia } from '../services/jia';
+import { meBirth, useJia } from '../services/jia';
 import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
 import { tidy } from './tidy';
@@ -24,7 +24,7 @@ export default function MeetHours({ name }: { name: string }) {
   const [jia] = useJia();
   const { day, h } = nowClock();
   // 填了生日的，和首页「往后几天」约人挑哪天同一处取；没填的列今天和周末（N14-新2）
-  const birth = leadBirth(jia);
+  const birth = meBirth(jia);
   const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => (await meetOf(await forMeDays(birth!, day, 8, jia))).days.filter((d) => d > day).slice(0, 2)).data;
   const days = mine?.length ? [day, ...mine] : meetDays(day);
   const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));

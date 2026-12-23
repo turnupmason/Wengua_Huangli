@@ -8,6 +8,7 @@ import { putTa, readTa, TA_KEY } from '../src/services/ta';
 import { exportAll, readKeepFile, takeBack } from '../src/services/keep';
 import { dayFacts, putShun, readShuns } from '../src/services/shun';
 import { weekPicks } from '../src/domain/forMe';
+import { meetOf } from '../src/services/meet';
 import { forMeDays } from '../src/services/forMe';
 import { weekFrom, weekOfDays } from '../src/services/week';
 
@@ -94,7 +95,7 @@ it('填了生日：约人、理发第一个日子就是今日页「往后几天�
   }));
   for (const birth of ['1990-06-12', '1965-03-08', '2001-11-30']) {
     const jia = { birth, single: true as const, sex: '女' as const };
-    const picks = weekPicks(await forMeDays(birth, '2026-12-28', 7, jia));
+    const me = await forMeDays(birth, '2026-12-27', 8, jia), picks = [...weekPicks(me.slice(1)), { name: '约人', date: (await meetOf(me)).days.find((d) => d > '2026-12-27')! }];
     const w = await weekOfDays('2026-12-27', jia);
     for (const [e, n] of [['yanke', '约人'], ['titou', '理发']]) expect(w.things.find((t) => t.event === e)!.days[0]?.date, `${birth} ${n}`).toBe(picks.find((p) => p.name === n)?.date);
   }

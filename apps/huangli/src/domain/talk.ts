@@ -19,9 +19,9 @@ export const cellsOf = (f: Pick<ForMe, 'items'>): Cell[] => f.items.map((x) => (
 export interface Lead { k: Kind; slow: boolean; head: string; say: string }
 /**
  * 说过、排好的一天。d 是说的哪一天（前一晚说的也记在那天名下）；say 整段，按「今天」写；brief 和别的提醒并成一条时用的短的；s 里面的每一句，查重用；
- * t、yi 给小组件：大字、没有大事可办时「宜」那行；h 平常办事的钟点（过年、坐月子不给）；tip 当天那件小事（换过的），首句也用它；key 变了（刚填生日、刚定了日子）就重挑。
+ * t、yi 给小组件：大字、没有大事可办时「宜」那行；mute 这天不说钟点（过年、坐月子、说家里的事）；tip 当天那件小事（换过的），首句也用它；key 变了（刚填生日、刚定了日子）就重挑。
  */
-export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; h?: string; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; key: string }
+export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; key: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，要紧的放哪天「1月2日（周六）」（forMe.ts slowTo）。 */
 export interface TalkOpt { preg?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string }
 
@@ -80,7 +80,7 @@ export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): strin
 export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: TalkOpt = {}): Talk {
   const year = nianOf(x);
   const d = x.d, once = (xs: string[]) => xs.find((v) => !said(past, d, v));
-  const h = x.h;
+  const mute = o.yue ? { mute: true as const } : {};
   // 周末不提上班
   const off = (xs: string[]) => (/[六日]$/.test(x.w) ? xs.filter((v) => !/上班|上下班/.test(v)) : xs);
   const slow = (k: Kind) => !!f?.some((c) => c.k === k && c.word === '缓一缓');
@@ -99,9 +99,9 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
   if (year) { // 过年四天：只说过年的事
     put(year[o.yue ? 3 : 1]);
     if (o.who && !o.yue) put(`今天冲${o.who}，大事年后再办，过年照常`);
-    return end(year[o.yue ? 2 : 0], year[o.yue ? 2 : 0]);
+    return end(year[o.yue ? 2 : 0], year[o.yue ? 2 : 0], { mute: true });
   }
-  if (x.own) { put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, '')); return end(x.t, undefined, { own: true }); }
+  if (x.own) { put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, '')); return end(x.t, undefined, { own: true, mute: true }); }
   put(x.e?.replace(/。$/, ''));
   // 平常人自己挑日子办的，最多两件；他自己三件以上要缓的，不说日子吉利（首句也这么说，N08-2）
   const yi = o.yue ? [] : nice(x.yi).slice(0, 2);
@@ -110,7 +110,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
     const small = yi.filter((v) => /理发|吃饭/.test(v));
     if (small.length) put(`${small.join('、')}可以`);
     if (o.shop) put(`也${x.p.t}`);
-    return end(`冲${o.who}，大事另挑`, x.yi.length ? undefined : o.yue ? '陪宝宝，照常过' : o.preg ? '平常过日子照常' : '上班、平常出门照常', o.yue ? {} : { h });
+    return end(`冲${o.who}，大事另挑`, x.yi.length ? undefined : o.yue ? '陪宝宝，照常过' : o.preg ? '平常过日子照常' : '上班、平常出门照常', mute);
   }
   // 有平常人会办的宜，三处都先说它（N09-新2），四格那句接在后面
   const all = !o.yue && !!f?.length && f.every((c) => c.word === '缓一缓'), lead = f && !all ? pickLead(d, f, past, o) : undefined;
@@ -132,7 +132,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
   // 末尾一句：大事不宜的四天一回
   put(!o.yue && !yi.length && x.ji.length && !lately(past, d, BIG, 4) ? once(BIG) : undefined);
   const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${lead.head}` : `${whose}${lead.head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
-  return end(t, x.yi.length ? undefined : tip.s, { ...(o.yue ? {} : { h }), tip: { t: tip.t, s: tip.s }, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
+  return end(t, x.yi.length ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
 }
 /** 往后每一天的话，一天接一天挑。past：手机里记着说过的；已经响过的那天照原话，不重挑。 */
 export function talksOf(days: DigestDay[], past: Talk[], cells: (d: string) => Cell[] | undefined, opt: (x: DigestDay) => TalkOpt): Talk[] {

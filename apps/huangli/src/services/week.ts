@@ -11,7 +11,7 @@ import { goodDays, topDays } from './goodDays';
 import { homeAll, hourSay } from './homePlan';
 import { myTalks } from './talk';
 import { eventState, openDates } from './homeLine';
-import { leadBirth, type Jia } from './jia';
+import { meBirth, type Jia } from './jia';
 import { forMeDays } from './forMe';
 import { meetOf } from './meet';
 import { pickDefaults } from './pickArgs';
@@ -43,7 +43,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const from = weekFrom(today);
   const events = weekEvents().filter((e) => !eventState(e, today).nurse); // 刚做完手术的，这一周不推理发（r10-A）
   const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
-  const birth = leadBirth(jia);
+  const birth = meBirth(jia);
   // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
   const now = nowClock(), to = plus(from, 7);
   const own = openDates(from).filter((x) => x.event && x.date < to);

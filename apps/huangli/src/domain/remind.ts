@@ -3,7 +3,7 @@
  * 一个早上最多一条（D-0042 第八节）：同一个早上的并成一条，晚上也一样；定好的日子当天，用那一条代替每天一句。
  */
 import { FAR_DAYS, leftSay } from './countdown';
-import type { DigestDay } from './digest';
+import { onDay, type DigestDay } from './digest';
 import { dayGood } from './goodHours';
 import { nianOf, talksOf, type Talk } from './talk';
 
@@ -116,9 +116,9 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang && (!v.small || daysTo(v.date, x.d) < 3)) : undefined;
     const left = p ? daysTo(p.date, x.d) : 0;
     // 响的时候已经过了的钟点不写（L03-P）
-    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.h ? g.h : '', bad = src.far && !nianOf(x) ? g.v : '';
+    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, bad = src.far && !nianOf(x) ? g.v : '';
     const hours = `${good && !t.say.includes('点之间') ? `平常办事好时辰 ${good}。` : ''}${bad ? `跑长途避开 ${bad}。` : ''}`;
-    const say = (s: string) => `${s.replace(/今天/g, day)}${hours}`;
+    const say = (s: string) => `${onDay(s, day)}${hours}`;
     add(3, { at, say: say(t.brief), title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n ? `，${x.n}` : ''}`, body: `${say(t.say)}${p && left > 1 && !told.has(`${p.name}|${on}`) ? `${leftSay(p.name, left)}。` : ''}`, hash: src.talks?.some((v) => v.k) ? '#/today?me=1' : '#/today', daily: true });
   }
   if (r.moon) for (const x of src.moons ?? []) add(2, { at: `${plus(x.date, -1)}T20:00`, title: `明天是${x.lunar}`, body: '要拜神、上香、吃斋的，今晚先备好。', hash: `#/today?d=${x.date}` });
