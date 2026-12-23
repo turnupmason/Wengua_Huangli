@@ -38,7 +38,8 @@ export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
  */
 export function mineDays(days: DigestDay[], tier: (d: string, l: string) => string | undefined, home?: Home): DigestDay[] {
   return days.map((x) => {
-    const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉')));
+    // 每天那条、小组件：怀着的不拿出门说事（L05-G）
+    const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);
     const say = homeSay(home, x.d);
     if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: true };

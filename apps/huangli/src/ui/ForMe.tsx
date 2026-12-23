@@ -8,7 +8,7 @@ import { KINDS, KIND_NAME, SPLIT_SAY, allSlow, bestDay, bestSay, forMeLine, most
 import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
 import { eventState } from '../services/homeLine';
-import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
+import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { stays } from '../services/stays';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
@@ -20,11 +20,11 @@ import './ForMe.css';
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 type Who = { name: string; birth: string; nv?: boolean };
-/** 填了生日的大人，主事那位在前。 */
+/** 填了生日的大人，拿手机的那位在前。 */
 function adults(jia: Jia): Who[] {
   const [a, b] = jiaNames(jia).map((n) => (n === '我' ? '你' : n));
   const xs: Who[] = [{ name: a, birth: jia.birth ?? '' }, ...(jia.single ? [] : [{ name: b, birth: jia.nvBirth ?? '', nv: true }])].filter((x) => ISO.test(x.birth));
-  return xs.length > 1 && leadBirth(jia) === xs[1].birth ? [xs[1], xs[0]] : xs;
+  return xs.length > 1 && meSide(jia) ? [xs[1], xs[0]] : xs;
 }
 // 换人看：首屏那块和下面往前看的几句跟着一起换
 let swapped = false;

@@ -78,14 +78,20 @@ export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>
 /**
  * 生日落在周一到周五的，给一个周末提前过的日子：只往前、不往后（老习俗：过寿赶早不赶晚）。先挑周六；那天冲寿星就换周日；都过去了不提。
  * zhi：寿星属相的地支，不知道就不看冲。忌日不挪，别用在忌日上。
+ * bad：那天宴客是不是凶（services/homePlan.ts loadYan，和选日子同一个判定）；凶的不推，还没查到的也不推（N05-2：推的那天自己写着诸事不宜）。
  */
-export function weekendBefore(date: string, today: string, zhi = ''): { date: string; say: string } | undefined {
-  const w = new Date(`${date}T00:00:00Z`).getUTCDay();
-  if (w === 0 || w === 6) return undefined;
+export function weekendBefore(date: string, today: string, zhi = '', bad: (d: string) => boolean | undefined = () => false): { date: string; say: string } | undefined {
+  const two = weekendOf(date);
+  if (!two) return undefined;
   const chong = (d: string) => !!zhi && CHONG(dayGz(d)[1]) === zhi;
-  const [sat, sun] = [plus(date, -w - 1), plus(date, -w)];
-  const pick = [sat, sun].find((d) => d >= today && !chong(d));
-  return pick ? { date: pick, say: `想周末提前过，${pick === today ? '今天就行' : `可以选${mdOf(pick)}（${weekOf(pick)}）`}${pick === sun && chong(sat) ? '，周六那天冲寿星' : ''}` } : undefined;
+  const [sat, sun] = two;
+  const pick = two.find((d) => d >= today && !chong(d) && bad(d) === false);
+  return pick ? { date: pick, say: `想周末提前过，${pick === today ? '今天就行' : `可以选${mdOf(pick)}（${weekOf(pick)}）`}${pick === sun ? (chong(sat) ? '，周六那天冲寿星' : bad(sat) ? '，周六那天不宜请客' : '') : ''}` } : undefined;
+}
+/** 周一到周五的日子，它前头那个周六、周日；本来就在周末的没有。 */
+export function weekendOf(date: string): [string, string] | undefined {
+  const w = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return w === 0 || w === 6 ? undefined : [plus(date, -w - 1), plus(date, -w)];
 }
 /**
  * 忌日、做七、生日这天做什么：只写各地通行的老习俗，标明「老习俗」；各家不同的说先问长辈（30 天验收 r19-3、L04-2）。hour：那天平常办事的好钟点「9–11 点」，没有就不说。

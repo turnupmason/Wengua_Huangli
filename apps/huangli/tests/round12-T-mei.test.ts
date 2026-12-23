@@ -54,13 +54,13 @@ describe('家里的情况先说（D-0042 第三条）', () => {
 describe('homeNow：从这台手机存的东西里凑', () => {
   beforeEach(() => localStorage.clear());
   it('定的开业、刚剪的头、没满月的孩子、忌日都认得', () => {
-    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ birth: '1995-03-03', nvBirth: '1996-04-04', kids: [{ name: '小满', birth: '2027-01-18' }] }] }));
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ birth: '1995-03-03', nvBirth: '1996-04-04', kids: [{ name: '小满', birth: '2027-01-05' }] }] }));
     setPicked('kaiye', '2027-02-20');
     setPicked('titou', '2027-01-20');
     const h = homeNow('2027-01-21', [{ name: '爷爷的忌日', date: '2027-01-25', sang: true }, { name: '奶奶的农历生日', date: '2027-01-26' }]);
     expect([h.open, h.wed]).toEqual(['2027-02-20', true]);
     expect(h.days.map((x) => x.name)).toEqual(['爷爷的忌日', '开业']);
     expect([h.done!('理发', '2027-01-21'), h.done!('理发', '2027-02-12'), h.done!('签约交易', '2027-01-21')]).toEqual([true, false, false]);
-    expect([h.yue!('2027-01-21'), h.yue!('2027-02-16'), h.yue!('2027-02-20')]).toEqual([true, false, false]);
+    expect([h.yue!('2027-01-21'), h.yue!('2027-02-15'), h.yue!('2027-02-20')]).toEqual([true, true, false]); // 坐月子算 42 天（D-0044，L05-G）
   });
 });

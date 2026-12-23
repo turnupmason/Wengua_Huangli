@@ -11,11 +11,12 @@ import { MAX_NOTICES, notices } from '../src/domain/remind';
 import { taishenTop } from '../src/domain/taishen';
 import { addFamily, elderly, familyLink, sharedDays, zhiOf } from '../src/services/family';
 import { doneDates, eventState, lineItems, markDone, openDates, setAnswer } from '../src/services/homeLine';
-import { familyAll, homeAll, homeDays, pickedPlan, soonDays } from '../src/services/homePlan';
+import { familyAll, homeAll, homeDays, loadYan, pickedPlan, soonDays } from '../src/services/homePlan';
 import { bornOn, expecting, sanitizeJia } from '../src/services/jia';
 import { mineLines } from '../src/services/keep';
 import { addPicked, keepDates, readPicked } from '../src/services/picked';
-import { readRemind, taiOf, widgetJson } from '../src/services/remind';
+import { readRemind, widgetJson } from '../src/services/remind';
+import { taiOf } from '../src/services/talk';
 import { stays } from '../src/services/stays';
 
 const TODAY = '2026-12-22';
@@ -30,16 +31,16 @@ const says = (n: number, s = '收拾屋子。下个吉利的日子是1月8日（
 const src = { picked: [], home: [] };
 
 describe('每天一句', () => {
-  it('r03-2、L03-2：同一句七天内不重', () => {
-    const xs = notices({ daily: '08:00' }, NOW, { ...src, days: says(14) });
-    const at = xs.flatMap((x, i) => (x.body.includes('下个吉利的日子') ? [i] : []));
-    expect(at).toEqual([0, 7]);
+  it('r03-2、L03-2：同一句二十天内不重（D-0044；全走法在 round13-M.test.ts）', () => {
+    const xs = notices({ daily: '08:00' }, NOW, { ...src, days: says(35) });
+    // 天天同一件小事的假资料：换着说，一周里不重，也不留空
+    xs.forEach((x, i) => { expect(x.body.length).toBeGreaterThan(10); expect(xs.slice(Math.max(0, i - 7), i).map((y) => y.body)).not.toContain(x.body); });
   });
   it('L03-8：只在点了的周几响；晚上 6 点以后响的说明天', () => {
     const xs = notices({ daily: '08:00', wd: '24' }, NOW, { ...src, days: says(14) });
     expect(new Set(xs.map((x) => new Date(`${x.at.slice(0, 10)}T00:00:00Z`).getUTCDay()))).toEqual(new Set([2, 4]));
-    const [n] = notices({ daily: '21:00' }, NOW, { ...src, days: says(3, '今天适合理发。') });
-    expect([n.at, n.title.slice(0, 2), n.body.startsWith('明天适合理发。')]).toEqual([`${TODAY}T21:00`, '明天', true]);
+    const [n] = notices({ daily: '21:00' }, NOW, { ...src, days: says(3) });
+    expect([n.at, n.title.slice(0, 2), n.body.startsWith('明天适合')]).toEqual([`${TODAY}T21:00`, '明天', true]);
     localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', wd: '135', kid: true }));
     expect(readRemind()).toEqual({ daily: '08:00', wd: '135', birth: true }); // L05-3：原来宝宝那个开关并进家里的日子
     for (const wd of ['8', '53', '1234567', '']) { localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', wd })); expect(readRemind()).toEqual({ daily: '08:00' }); }
@@ -124,11 +125,13 @@ describe('家里的日子', () => {
     addPicked('libei', '2027-02-23');
     expect(lineItems(TODAY, await soonDays(TODAY)).map((x) => x.name).filter((n) => n !== '冬至')).toEqual(['爷爷的忌日', '立碑']);
   });
-  it('L04-1：发给家人的带属相不带年份，两边避开的周末是同一天', () => {
+  it('L04-1：发给家人的带属相不带年份，两边避开的周末是同一天', async () => {
     jia({ single: true, elders: [{ name: '奶奶', year: 1950 }] });
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, i: RequestInit) => { const b = JSON.parse(String(i.body)) as { d: string; n: number; items: object[] }; return new Response(JSON.stringify({ days: Array.from({ length: b.n }, (_, k) => ({ date: plus(b.d, k), tiers: b.items.map(() => ({ tier: '平' })) })) })); }));
     let hit = 0;
     for (let i = 0; i < 12 * 29; i += 3) {
       const x = { id: 'a', kind: 'birth' as const, name: '奶奶', m: 1 + Math.floor(i / 29), d: 1 + (i % 29) };
+      await loadYan([x], TODAY);
       const [got] = sharedDays(new URL(familyLink([{ ...x, zhi: zhiOf(x), name: '我妈' }])).hash)!;
       expect(homeDays([{ id: '', ...got }], TODAY)[0].early).toBe(homeDays([x], TODAY)[0].early);
       if (/冲寿星/.test(homeDays([x], TODAY)[0].early ?? '')) hit++;

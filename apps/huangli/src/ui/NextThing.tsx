@@ -15,7 +15,7 @@ import { dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from 
 import { chongSay, deathDay, familyIcs, hourSay, isSmall, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
-import { asked, permission, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
+import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { KeepNote } from './KeepLine';
@@ -81,14 +81,15 @@ const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天
 /** bare：只说会提醒，不带「改」「关掉」（「先放着」那里旁边已有「不用问了」）。 */
 export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; how?: string; bare?: boolean }) {
   const r = useRemind();
-  const [no, setNo] = useState(false);
-  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [kind, r]);
+  // 换了手机把资料拿回来的：开关是开的，这台手机还没问过，当没开（N05-1）
+  const [p, setP] = useState<'granted' | 'denied' | 'prompt'>();
+  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then(setP, () => {}); }, [kind, r]);
   if (!hasNativeBridge()) return null;
   const [ask, on, how] = SWITCH[kind];
-  const yes = async () => setNo(!(await turnOn({ [kind]: true })));
+  const yes = async () => setP(await turnOn({ [kind]: true }) ? 'granted' : 'denied');
   const off = () => { if (kind === 'birth') setAsked('birth', 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
-  if (!r[kind]) return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
-  return no ? <p role="alert">{tidy('手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}</p>
+  if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
+  return p === 'denied' ? <p role="alert">{tidy(NO_NOTIFY)}</p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
@@ -112,7 +113,7 @@ function AskCut({ event, at, today }: { event?: EventId; at: 'pin' | 'done'; tod
       <div className="home-acts"><button type="button" onClick={() => { setAsked('cut', 'on'); void turnOn({ cut: true }).then((ok) => setSt(ok ? 'on' : 'no')); }}>好</button><button type="button" className="is-quiet" onClick={() => { setAsked('cut', 'x'); setSt(''); }}>不用</button></div>
     </div>
   );
-  return <p role="status">{tidy(st === 'on' ? '好，剪完满四周说一声，顺便说近几天哪天合适。' : '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。')}<a href="#/tixing?to=cut">改<span aria-hidden="true"> ›</span></a></p>;
+  return <p role="status">{tidy(st === 'on' ? '好，剪完满四周说一声，顺便说近几天哪天合适。' : NO_NOTIFY)}<a href="#/tixing?to=cut">改<span aria-hidden="true"> ›</span></a></p>;
 }
 
 const QUICK = 'huangli.askfamily.v1';
