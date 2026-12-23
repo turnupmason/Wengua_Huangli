@@ -855,7 +855,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
   const showHours = (list: string[]) => hourText(clockSay(list).join('、'));
   const hrs = (re: RegExp) => z?.hours.filter((h) => re.test(h.verdict) && !jieTag(h) && !offZhi.has(h.zhi)).map((h) => h.zhi) ?? [];
   const ok = hrs(/吉/).filter((x) => !best.includes(x) && !(isToday && hourGone(x, clock.h)));
-  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}` : ''; };
+  const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const same = b.length > 0 && b.every((x) => z?.hours.find((h) => h.zhi === x)?.verdict === g.level); /* 一样是大吉却没列在最好里，说清为什么（r27b-D2） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same ? `，办别的事也是${g.level}` : ''}` : ''; };
   const bad = hrs(/凶/);
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const { leaf, far, noFar } = useNoFar(date);
@@ -1228,7 +1228,10 @@ function TodayShare({ date, z, yiTier, waiting, quick }: { quick?: boolean; wait
   const family = leaf?.date === date ? shareFamily(leaf) : [];
   const image = async () => {
     const [{ todayImageContent, todayImageFile }, data] = await Promise.all([import('../domain/shareImage'), args()]);
-    return todayImageFile(todayImageContent(...data));
+    const c = todayImageContent(...data);
+    // 家里这天有忌日、做七的，过节也不换红
+    const sang = c.fest && (await import('../services/homePlan')).homeAll(date, jia).some((h) => h.sang && h.date === date);
+    return todayImageFile({ ...c, fest: c.fest && !sang });
   };
   const meDay = date === nowClock().day ? '今天' : '这天';
   const meImage = async () => {

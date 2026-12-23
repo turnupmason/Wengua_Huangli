@@ -14,7 +14,7 @@ import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
-import { copyWords } from './dianji/toolShare';
+import { copyWords, shareCard } from './dianji/toolShare';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
@@ -37,6 +37,8 @@ export function GuonianView() {
     if (navigator.share) try { return await navigator.share({ text, url: LINK() }); } catch (e) { if (e instanceof Error && e.name === 'AbortError') return; }
     setMsg(await copyWords(`${text}\n${LINK()}`));
   };
+  // 一屏截不下的，给一张长图（r33-30-5）
+  const image = () => shareCard({ tool: '过年安排', big: `${g.spring.slice(0, 4)}年春节`, sub: `大年初一${mdOf(g.spring)}（${weekOf(g.spring)}）`, lines: rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`), file: '过年安排', qr: { url: LINK(), caption: '扫码看过年安排' } });
   // 碰上忌日、做七的，那天先说这件（N26-1）
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
@@ -53,7 +55,7 @@ export function GuonianView() {
         ))}</ul>
         {rows.some((s) => s.key.startsWith('xiaonian')) && <ZaoPick />}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
-        <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button></div>
+        <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
         <CalendarButton label="一次放进手机日历" name="过年安排" days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date]), url: LINK() }))} />
         {msg && <p role="status">{tidy(msg)}</p>}
       </section>

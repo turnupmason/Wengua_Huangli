@@ -390,7 +390,7 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 }
 /* 宜忌列表：空的那一行 */
 .leaf-yiji p.none { margin: 0; padding-top: 10px; font: var(--fs-lg)/1.5 var(--bd); }
-.leaf-yiji .leaf-more { margin-top: 8px; }
+.leaf-yiji .leaf-more { margin-top: 12px; }
 /* 段落里的链接（「在这里读」「推算」）点按区上下撑到 44px，不改排版（n4 L-09） */
 .pro-intro a { display: inline-block; padding: 11px 0; margin: -11px 0; border-bottom: 0; text-decoration: underline; text-underline-offset: 3px; }
 /* 说明小字桌面、平板放大加深（u4、n4：12.5–13px 灰字） */

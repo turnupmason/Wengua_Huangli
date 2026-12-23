@@ -3,7 +3,7 @@
  */
 import { NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
-import { tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
@@ -68,7 +68,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
  * 一页黄历：底色上一张圆角纸，顶上一条墨色带装订孔，左写年月、右写农历（right 空时 left 居中）。
  * sang：白事整张素色，顶条用灰墨。
  */
-export function paintLeaf(ctx: CanvasRenderingContext2D, h: number, o: { left: string; right?: string; sang?: boolean }) {
+export function paintLeaf(ctx: CanvasRenderingContext2D, h: number, o: { left: string; right?: string; sang?: boolean; fest?: boolean }) {
   ctx.fillStyle = GROUND;
   ctx.fillRect(0, 0, W, h);
   ctx.save();
@@ -82,7 +82,7 @@ export function paintLeaf(ctx: CanvasRenderingContext2D, h: number, o: { left: s
   ctx.save();
   roundRect(ctx, PAD, PAD, W - PAD * 2, h - PAD * 2, RADIUS);
   ctx.clip();
-  ctx.fillStyle = o.sang ? SANG : ZHU;
+  ctx.fillStyle = o.sang ? SANG : o.fest ? RED : ZHU;
   ctx.fillRect(PAD, PAD, W - PAD * 2, BAND);
   ctx.restore();
   // 装订孔
@@ -482,14 +482,14 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
 
-export type TodayImageContent = TodayShare & { clock: string; url: string; qr?: string; gz?: string };
+export type TodayImageContent = TodayShare & { clock: string; url: string; qr?: string; gz?: string; /** 喜庆的节，顶上换红（r38、r35：天天一个样） */ fest?: boolean };
 // 图上印品牌网址 wengualabs.com/huangli（D-0022 第 34 点，E-22）；二维码是这一天的链接（E-10）
 export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => {
   const data = todayShare(...a);
   const lf = a[0] as Partial<Pick<AlmanacLeafData, 'yearGanzhi' | 'monthGanzhi'>>;
   // 撕页正中一行干支：年、月、日（今日页有年月干支就带上）
   const gz = [lf.yearGanzhi && `${lf.yearGanzhi}年`, lf.monthGanzhi && `${lf.monthGanzhi}月`, `${a[0].ganzhi}日`].filter(Boolean).join(' ');
-  return { ...data, gz, clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
+  return { ...data, gz, fest: YANKE_FEST.has(a[0].festival ?? ''), clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
 };
 
 /**
@@ -543,7 +543,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const infoH = info.reduce((n, r) => n + r.lines.length * 56 + 40, 0);
   canvas.height = yInfo + infoH + 30 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
-  paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '' }); // 和 App 里那一页一样：年月 · 丙午马年
+  paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '', fest: x.fest }); // 和 App 里那一页一样：年月 · 丙午马年
   paintHero(ctx, yHero, hero);
   caption(ctx, '总评', ySum, tone);
   ctx.textAlign = 'left';
@@ -621,7 +621,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const IL = PAD + 64, IR = W - PAD - 64;
   const [lunar, gz, ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
-  paintLeaf(ctx, h, { left: ym, right: '' });
+  paintLeaf(ctx, h, { left: ym, right: '', fest: x.fest });
   const y0 = paintHero(ctx, PAD + BAND + 40, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (gz ?? ''), jie: jie.join('、') });
   ctx.font = `600 46px ${SERIF}`;
   const calm = calmDay(x);

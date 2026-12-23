@@ -57,13 +57,15 @@ export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say
 export const LostHome = () => (hasMine() ? null : hasNativeBridge() ? <LostLine say="换了手机？把以前存的拿回来" /> : null);
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
+/** 屏幕下半截正有要填的格子：等填完再弹，不挡着（r40-7）。 */
+const filling = () => [...document.querySelectorAll('main :is(input, select, textarea)')].some((x) => { const r = x.getBoundingClientRect(); return r.height > 0 && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight; });
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
   useEffect(() => {
     let hit = 0;
     if (told() || times() /* 存下的那一行旁边已经说过，不再弹一遍（N07-2） */ || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > 1 /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14） */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !filling() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > 1 /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14） */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);
