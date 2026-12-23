@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>probe</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon.png">
+<script>
+// 探一探：没有 manifest 时，图标记不记得网址 # 后面的字；晚一点才加的 manifest 算不算（只在 CI 里用）
+const q = new URLSearchParams(location.search), m = q.get('m') || 'icon', n = Number(q.get('n') || 300);
+document.title = 'P' + m;
+document.head.append(Object.assign(document.createElement('meta'), { name: 'apple-mobile-web-app-title', content: 'P' + m }));
+</script></head>
+<body style="font:20px sans-serif;word-break:break-all"><p id="o"></p>
+<script>
+const say = () => ['m=' + m, 'alone=' + !!navigator.standalone, 'hash=' + location.hash.length, 'end=' + location.hash.endsWith('END'), 'ls=' + localStorage.getItem('p'), 'hist=' + history.length].join('&');
+document.getElementById('o').textContent = say();
+fetch('/seen?' + say()).catch(() => {});
+if (!navigator.standalone) {
+  localStorage.setItem('p', 'safari');
+  if (m === 'late') setTimeout(() => { // 开页三秒后才有 manifest
+    const x = { name: 'Plate', short_name: 'Plate', display: 'standalone', start_url: location.origin + location.pathname + '?m=late#/z=' + 'b'.repeat(n) + 'END', scope: location.origin + '/' };
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(x)) }));
+  }, 3000);
+  else setTimeout(() => history.replaceState(null, '', location.pathname + location.search + '#/z=' + 'a'.repeat(n) + 'END'), 3000); // 开页三秒后才改网址
+}
+</script></body></html>

@@ -1,0 +1,48 @@
+# iPhone 模拟器里照用户的走法「添加到主屏幕」，看 Safari 里存的资料有没有跟过去（D-0042 第九节）。
+# 触发：推到 ios-keep/** 分支，或在 Actions 页手动运行。截图在 Artifacts「ios-keep-*」。
+name: iOS 加到主屏幕检查
+on:
+  push:
+    branches: ['ios-keep/**']
+  workflow_dispatch:
+jobs:
+  keep:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      OUT: ${{ github.workspace }}/ios-keep
+      NAME: iPhone 17
+    defaults: { run: { working-directory: apps/huangli } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 走一遍
+        run: |
+          set -o pipefail
+          mkdir -p "$OUT"
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen > "$OUT/brew.log" 2>&1
+          udid=$(xcrun simctl list devices available | grep -E "^ +$NAME \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl list devices available > "$OUT/机型.txt"
+          for try in 1 2 3; do
+            xcrun simctl boot "$udid" || true
+            if perl -e 'alarm 360; exec @ARGV' xcrun simctl bootstatus "$udid" -b >/dev/null; then break; fi
+            echo "第 $try 次开机没成"; xcrun simctl shutdown "$udid" || true; [ "$try" != 3 ] || exit 1; sleep 5
+          done
+          npm ci > "$OUT/npm.log" 2>&1
+          HUANGLI_DEV_ENTITLEMENT=free npx vite --host 127.0.0.1 --port 5180 > "$OUT/vite.log" 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:5180/ >/dev/null && break; sleep 1; done
+          python3 e2e/ios-keep/serve.py e2e/ios-keep 5199 > "$OUT/seen.log" 2>&1 &
+          (cd e2e/ios-keep && xcodegen)
+          code=0
+          xcodebuild test -project e2e/ios-keep/KeepCheck.xcodeproj -scheme KeepCheck -destination "id=$udid" \
+            -derivedDataPath buildtest -resultBundlePath "$OUT/r.xcresult" CODE_SIGN_IDENTITY=- 2>&1 | tee "$OUT/test.log" | grep -E "error|Test Case|TEST" || code=1
+          xcrun xcresulttool export attachments --path "$OUT/r.xcresult" --output-path "$OUT/图" || true
+          rm -rf "$OUT/r.xcresult"
+          grep seen "$OUT/seen.log" || true
+          grep -q "TEST SUCCEEDED" "$OUT/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ios-keep-${{ matrix.os }}', path: ios-keep, retention-days: 14 }
