@@ -12,7 +12,8 @@ import { aheadDay } from '../src/services/ahead';
 import { fetchOften, type Teaser } from '../src/services/api';
 import { goodDays, hairSkip } from '../src/services/goodDays';
 import { beforeDays } from '../src/services/guonian';
-import { noCutFrom } from '../src/services/homePlan';
+import { cutNote, noCutFrom } from '../src/services/homePlan';
+import { addPicked } from '../src/services/picked';
 import { pickDefaults } from '../src/services/pickArgs';
 import { weekOfDays } from '../src/services/week';
 import { useSoon } from '../src/ui/TodayView';
@@ -67,6 +68,19 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
     expect(t).not.toMatch(/慢半拍/);
     expect(t).toContain(SLOW_CUT);
   });
+  it('「该理发了」提醒也让开按生日不宜剪的日子，和理发页同一天', async () => {
+    let skipped = 0;
+    for (const birth of ['1996-08-17', '1998-04-12', '1993-11-02']) for (let i = 0; i < 28; i += 3) {
+      localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
+      const cut = plus('2026-12-23', i); addPicked('titou', cut);
+      const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
+      const good = (await goodDays(plus(cut, 21), 8, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }], birth)).titou!;
+      expect(said, `${birth} ${cut}`).toBe(good.find((d) => !d.slow)?.date);
+      if (said) expect(cutSlow(birth, said), `${birth} ${cut}`).toBe(false);
+      if (good[0]?.slow) skipped++;
+    }
+    expect(skipped).toBeGreaterThan(0);
+  }, 60_000);
   it('刚剪过的，过年安排不推三周内的（L03-O）', async () => {
     at('2027-01-21', 15);
     const t = await face('#/guonian', { ls: { 'huangli.picked.v1': { titou: '2027-01-20' }, 'huangli.after.v1': { '理发|2027-01-20': 'seen' } } });

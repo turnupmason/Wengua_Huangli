@@ -112,14 +112,14 @@ function afterNotes(x: Coming): { at: string; title: string; body: string; hash:
 }
 /**
  * 该理发了（N03-4、L03-L）：剪完满三周起，头一个合适的日子提前两天说；到四周还没有合适的，就那天说。
- * 哪天合适和理发页同一处取（goodDays），按生日慢半拍的那天不挑。断网：照四周那天说。
+ * 哪天合适和理发页同一处取（goodDays），按生日不宜剪的那天不挑。断网：照四周那天说。
  */
 export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[]> {
   const s = eventState('titou', today);
   const cut = s.next ?? s.last; // 定好还没剪的也先排上：剪完他多半不再打开
   if (!cut) return [];
   const j = jiaNow(), { couple, zhu } = pickDefaults('titou', j, nowClock().day);
-  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }], leadBirth(j))).then((x) => x.titou?.find((d) => !d.note.includes('慢半拍')), () => undefined);
+  const good = await import('./goodDays').then((m) => m.goodDays(plus(cut, 21), 8, [{ e: 'titou', couple, zhu }], leadBirth(j))).then((x) => x.titou?.find((d) => !d.slow), () => undefined);
   const at = good ? plus(good.date, -2) : plus(cut, 28);
   return [{ rank: 1, at: `${at}T10:00`, title: '该理发了', body: `上次是${mdOf(cut)}剪的。${good ? `${mdOf(good.date)}（${weekOf(good.date)}）合适，约这天剪。` : '满四周了，哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}` : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
