@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { shunSays, SHUN_WORD, yearsAgo, type Shuns } from '../domain/shun';
-import { leadBirth, useJia, yearGz } from '../services/jia';
+import { meBirth, useJia, yearGz } from '../services/jia';
 import { putShun, useShuns } from '../services/shun';
 import { ShunButtons, ShunNote } from './ShunCard';
 import { tidy, tidyUser } from './tidy';
@@ -18,7 +18,7 @@ export function ShunView() {
   const today = nowClock().day;
   const all = useShuns();
   const [jia] = useJia();
-  const birth = leadBirth(jia);
+  const birth = meBirth(jia);
   const [at, setAt] = useState(today);
   const [err, setErr] = useState('');
   const from = plus(today, -28 - wd(today));

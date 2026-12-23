@@ -148,7 +148,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
   const best = bestHours(left, ban, win).hours[0];
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
-  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '白天没有好钟点，照约好的时间去就行' };
+  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '照约好的时间去就行' /* 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}` };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';
@@ -194,3 +194,6 @@ export function whichDay<T extends AlmanacJudgedData>(days: T[], picked: T | nul
   if (!best || best.date === picked.date || cmpMine(best, picked) >= 0 || /凶/.test(tierOf(best)) /* 前后最好的也是凶：不劝人改到另一个凶日（r08-3） */) return { show: picked, kind: 'none' };
   return { show: best, kind: tierOf(best) === tierOf(picked) ? 'ahead' : 'better' };
 }
+/** 接亲只有下午的钟点：上午接亲的照当地来（N04-7、N04-13）。定好的那张卡、前一晚和当天的提醒同一句，不带句号；不该说给空。 */
+export const amLocal = (event: string | undefined, name: string, hour = ''): string =>
+  event === 'jiaqu' && name !== '领证' && Number(/(\d+)(?::\d\d)?–/.exec(hour)?.[1]) >= 11 ? '上午接亲的，照当地习惯定时间' : '';

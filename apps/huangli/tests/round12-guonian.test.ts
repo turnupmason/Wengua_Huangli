@@ -10,7 +10,7 @@ describe('过年安排', () => {
     const at = Object.fromEntries(g.rows.map((x) => [x.key, x.date]));
     expect(at).toMatchObject({ laba: '2027-01-15', xiaonian: '2027-01-30', xiaonian2: '2027-01-31', chuxi: '2027-02-05', chuyi: '2027-02-06', chuer: '2027-02-07', chusan: '2027-02-08', chuwu: '2027-02-10', yuanxiao: '2027-02-20' });
     expect(g.rows.map((x) => x.date)).toEqual([...g.rows.map((x) => x.date)].sort());
-    expect(g.rows).toHaveLength(12);
+    expect(g.rows).toHaveLength(13);
   });
   it('腊月初一到元宵给入口，元宵一过换下一年', () => {
     expect(guonian('2027-01-07').open).toBe(false);
@@ -24,7 +24,8 @@ describe('过年安排', () => {
     expect(guonian('2025-01-10').eve).toBe('2025-01-28');
   });
   it('入口说下一个日子', () => {
-    expect(guonianNext('2027-01-20')).toBe('北方小年还有 10 天');
+    expect(guonianNext('2027-01-20')).toBe('尾牙还有 3 天');
+    expect(guonianNext('2027-01-24')).toBe('北方小年还有 6 天');
     expect(guonianNext('2027-02-04')).toBe('明天是除夕');
     expect(guonianNext('2027-02-06')).toBe('今天是大年初一');
   });
@@ -39,7 +40,7 @@ describe('过年安排', () => {
     const g = guonian('2026-12-22');
     expect(rowSay(g.rows.find((x) => x.key === 'xiaonian')!, '9–11 点')).not.toContain('9–11');
     expect(rowSay(g.rows.find((x) => x.key === 'chuyi')!, '9–11 点')).toBe('拜年、派红包。出门拜年挑 9–11 点。');
-    expect(guonianText(g.rows, {}).split('\n')).toHaveLength(13);
+    expect(guonianText(g.rows, {}).split('\n')).toHaveLength(14);
     expect(guonianText(g.rows, {})).toContain('2月5日 周五，除夕：');
   });
 });

@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
-import { askDay, ENOUGH, FIRST, HALF, NOTE_MAX, SHUN_WORD, type Shun } from '../domain/shun';
+import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
+import { meBirth, useJia, yearGz } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
 import { tidy, tidyUser } from './tidy';
@@ -43,6 +44,8 @@ export function ShunCard() {
   const { day: today, h } = nowClock();
   const [day] = useState(() => askDay(today, h)); // 点的时候跨过五点，不换到另一天
   const all = useShuns();
+  const [jia] = useJia();
+  const birth = meBirth(jia);
   const [err, setErr] = useState('');
   const [ask] = useState(() => day === today || askYesterday(today));
   const x = all[day], n = Object.keys(all).length;
@@ -55,7 +58,7 @@ export function ShunCard() {
       <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>
       {err && <p role="alert">{tidy(err)}</p>}
       {x && <ShunNote key={day} day={day} />}
-      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${n >= ENOUGH ? '看黄历说的准不准' : n >= HALF ? '看吉利的日子顺不顺' : n >= FIRST ? '看你的规律' : `满 ${FIRST} 天先看一眼`}`)}<span aria-hidden="true"> ›</span></a>}
+      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '')}`)}<span aria-hidden="true"> ›</span></a>}
       {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
     </section>
   );

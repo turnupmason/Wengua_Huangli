@@ -98,7 +98,9 @@ describe('办完以后', () => {
     addPicked('banjia', '2026-12-20');
     addPicked('qiuyi', '2026-12-19', '近视手术');
     const at = (r: object) => Object.fromEntries(moreNotices(r, TODAY, []).map((x) => [x.title, x.at.slice(0, 10)]));
-    expect(at({ picked: true })).toMatchObject({ 搬家一周了: '2026-12-27', 搬家一个月了: '2027-01-19', 今天是搬家一周年: '2027-12-20', 近视手术后一周: '2026-12-26', 近视手术后一个月: '2027-01-18', 近视手术后三个月: '2027-03-19' });
+    expect(at({ picked: true })).toMatchObject({ 搬家一周了: '2026-12-27', 搬家一个月了: '2027-01-19', 今天是搬家一周年: '2027-12-20', });
+    // 手术后的几条照样排，锁屏上不带名字（N20-4）
+    expect(moreNotices({ picked: true }, TODAY, []).filter((x) => x.title === '今天有件你记下的事').map((x) => x.at.slice(0, 10))).toEqual(['2026-12-26', '2027-01-18', '2027-03-19']);
     setAnswer({ name: '搬家', date: '2026-12-20' }, 'moved'); // 改期了，没搬成
     expect(at({ picked: true })).not.toHaveProperty('搬家一周了');
   });

@@ -1,0 +1,57 @@
+/**
+ * 常跑车（N12-3）：办过、定过两趟出远门的问一次；答「是」的，再加一天记成「出车」，过了自己算办完；能选每周几都跑。几点走（N12-6）也记在这里。只存本机。
+ */
+import { useEffect, useState } from 'react';
+import { nowClock } from '../domain/almanacShared';
+import { tripSays } from '../domain/drive';
+import { fetchOften } from './api';
+import { loadStore } from './jia';
+import { pickDefaults } from './pickArgs';
+import { comingDates, type Coming } from './picked';
+
+export const DRIVE_KEY = 'huangli.drive.v1';
+export const DRIVE_EVT = 'huangli:drive';
+/** on：是不是常跑车，没答过没有；wd：每周几跑（'1'＝周一……'7'＝周日）；go：哪天几点走。 */
+export interface Drive { on?: boolean; wd?: string; go?: Record<string, string>; /** 排好了要说「不宜出远门」的几天：七天里只说一回，隔天重排也记得 */ bad?: string[] }
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export function cleanDrive(x: unknown): Drive | null {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const v = x as Drive, go = v.go && typeof v.go === 'object' ? Object.entries(v.go).filter(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && typeof t === 'string' && TIME.test(t)).slice(-60) : [];
+  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(Array.isArray(v.bad) && v.bad.some((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? { bad: v.bad.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-8) } : {}) };
+}
+export function readDrive(): Drive { try { return cleanDrive(JSON.parse(localStorage.getItem(DRIVE_KEY) ?? 'null')) ?? {}; } catch { return {}; } }
+export function putDrive(p: Partial<Drive>): boolean {
+  try { localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), ...p }) ?? {})); } catch { return false; }
+  window.dispatchEvent(new Event(DRIVE_EVT));
+  return true;
+}
+export function useDrive(): Drive {
+  const [x, set] = useState(readDrive);
+  useEffect(() => { const on = () => set(readDrive()); window.addEventListener(DRIVE_EVT, on); return () => window.removeEventListener(DRIVE_EVT, on); }, []);
+  return x;
+}
+/** 出过、定了几趟（回程不算）。 */
+export const trips = (): Coming[] => comingDates('').filter((x) => x.event === 'chuxing' && x.name !== '返程');
+/** 问不问「常跑车？」：两趟以上、还没答过。 */
+export const askDrive = () => readDrive().on === undefined && trips().length > 1;
+/** 每周都跑的那几天。 */
+export const driveDay = (d: string, x: Drive = readDrive()) => !!x.on && !!x.wd?.includes(String(new Date(`${d}T00:00:00Z`).getUTCDay() || 7));
+
+const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** 往后 n 天里要出车的：每周那几天，加自己定的。 */
+export const driveDays = (today: string, n = 16): string[] => {
+  const x = readDrive(), end = shift(today, n);
+  if (!x.on) return [];
+  return [...new Set([...Array.from({ length: n }, (_, i) => shift(today, i)).filter((d) => driveDay(d, x)), ...trips().filter((t) => t.date >= today && t.date < end).map((t) => t.date)])].sort();
+};
+/** 出远门那一句，等级和选日子同一处；断网给空的，照样说避开几点。 */
+export async function driveSays(today: string, days: string[]): Promise<Record<string, string>> {
+  if (!days.length) return {};
+  const s = loadStore(), a = pickDefaults('chuxing', s.sets[s.cur] ?? {}, nowClock().day);
+  const parts = await Promise.all([0, 8].map((i) => fetchOften(shift(today, i), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }]))).catch(() => []);
+  const tier = new Map(parts.flatMap((p) => p.days.map((d) => [d.date, d.tiers[0]?.tier] as const)));
+  const past = (readDrive().bad ?? []).filter((d) => d < today), out = tripSays(days, (d) => tier.get(d), past.at(-1));
+  const bad = [...past, ...Object.keys(out).filter((d) => out[d].startsWith('老黄历')).sort()].slice(-8);
+  try { if (readDrive().on && tier.size) localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive({ ...readDrive(), bad }))); } catch { /* 记不下就可能多说一回 */ }
+  return out;
+}

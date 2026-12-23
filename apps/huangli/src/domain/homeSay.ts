@@ -2,6 +2,7 @@
  * 家里的情况怎么改写「每天一句」（D-0042 第二节第 3 条）：忌日、定好的日子、怀孕、没满月、要开店、刚办完的。
  * 只此一处：今日页首句、「明天」那行、提醒、小组件都从这里取，不各说各的。
  */
+import { VAX } from './after';
 import type { EventId } from './almanacShared';
 import { dayNo, plainTip, type DayTip } from './dayTip';
 
@@ -51,13 +52,13 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   if (now) {
     if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，上炷香，或者和家里人说说话` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
-    return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : now.event === 'qiuyi' ? '照医生说的来，放宽心' : now.event === 'kaoshi' ? '证件带好，沉住气' : '要带的再看一眼，慢慢来' /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
+    return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : VAX.test(now.name) ? '带上接种本，发烧就改天' : now.event === 'qiuyi' ? '照医生说的来，放宽心' : now.event === 'kaoshi' ? '证件带好，沉住气' : '要带的再看一眼，慢慢来' /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
   }
   const e = next(d), eve = h.days.filter((x) => x.date === e && !(x.event && LITTLE.has(x.event))).sort((a, b) => Number(isMemo(b)) - Number(isMemo(a)))[0];
   if (!eve) return null;
   const on = day === '今天' ? '明天' : md(e);
   if (isMemo(eve)) return { t: `${md(e)}${eve.name}`, s: `${on}是${eve.name}，要备的先备好` };
-  return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : eve.event === 'qiuyi' ? '证件、病历先找出来，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : '日子早就定好了，要带的先备齐'}` };
+  return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : VAX.test(eve.name) ? '接种本先找出来，别着凉' : eve.event === 'qiuyi' ? '证件、病历先找出来，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : '日子早就定好了，要带的先备齐'}` };
 }
 
 /** 忌日前后不说的：穿新衣、逛街、玩乐；四格也照它。 */

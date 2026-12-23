@@ -5,30 +5,37 @@ import { ANNIV, ASK_DAYS, asks, askSay, chainOf, isCare } from '../domain/after'
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import { leftSay } from '../domain/countdown';
-import { NO_HOUR } from '../domain/decisive';
+import { amLocal, NO_HOUR } from '../domain/decisive';
+import { goSay } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, gap, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
 import { prepOf, stepsOf } from '../domain/nextThing';
-import type { HomeDay, Notice, PickedDay, Rank, RemindSet } from '../domain/remind';
-import { seasons, seasonSay } from '../domain/season';
+import { anyOn, type HomeDay, type Notice, type PickedDay, type Rank, type RemindSet } from '../domain/remind';
+import { seasons, seasonSay, type Season } from '../domain/season';
+import { hushLeft, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, fetchOften, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, mineHours } from './digest';
+import { driveDays, driveSays, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
-import { answerOf, eventState, heldDates, isSmall, openDates, ticked, type Soon } from './homeLine';
+import { answerOf, eventState, feastOf, heldDates, isSmall, openDates, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { comingDates, type Coming } from './picked';
-import { familyBirths } from './remind';
+import { readFollow } from './follow';
+import { familyBirths, readRemind } from './remind';
+import { readTa } from './ta';
 
+/** 他家的应景日子：带上他选的哪天送灶；自己定了尾牙哪天请的，节里那天不再重说（N21-4）。提醒、首页、这一周、我们家的一年都从这里取。 */
+export const myFests = (today: string, all = false): Season[] => seasons(today, all, readRemind().zao).filter((s) => !openDates(today).some((x) => x.name === s.name));
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 
 /** 「我家」里填了生日的人也算一个生日，不用再记一遍；mine：来自「我家」，在那边改；who：是哪一位（改过公历、农历用），长辈只填农历月日，没有。 */
-export interface HomeEntry extends FamilyDay { mine?: boolean; who?: 'bd' | 'nvBd' | number }
+export interface HomeEntry extends FamilyDay { /** 「今天和 TA」记的那位，在首页换人（N17-4） */ ta?: true; mine?: boolean; who?: 'bd' | 'nvBd' | number }
 export function familyAll(today: string, j: Jia = jiaNow()): HomeEntry[] {
   const own = readFamily();
   const jia = familyBirths(j).flatMap(([name, b, who], i): HomeEntry[] => {
@@ -38,7 +45,11 @@ export function familyAll(today: string, j: Jia = jiaNow()): HomeEntry[] {
     const solar = !l && (bd ? bd === '公历' : !elderly(name));
     return [{ id: `jia${i}`, kind: 'birth', name, ...(l ? { m: Number(l[1]), d: Number(l[2]) } : { ...(solar ? { m: Number(b.slice(5, 7)), d: Number(b.slice(8)), solar } : lunarMd(b)), from: b }), mine: true, ...(l ? {} : { who }) }];
   });
-  return [...own, ...jia.filter((x) => !own.some((y) => y.kind === 'birth' && y.name === x.name))];
+  const all = [...own, ...jia.filter((x) => !own.some((y) => y.kind === 'birth' && y.name === x.name))];
+  const ta = readTa();
+  if (!ta || ta.birth > today || all.some((y) => y.kind === 'birth' && (y.name === ta.name || y.from === ta.birth))) return all;
+  const solar = !elderly(ta.name);
+  return [...all, { id: 'ta', kind: 'birth', name: ta.name, ...(solar ? { m: Number(ta.birth.slice(5, 7)), d: Number(ta.birth.slice(8)), solar: true as const } : lunarMd(ta.birth)), from: ta.birth, mine: true, ta: true }];
 }
 /** 那天宴客是不是凶：键是我家的资料加日期。只记在这次打开里，等级接口自己会存。 */
 const yan = new Map<string, boolean>();
@@ -56,7 +67,7 @@ export function homeDays(list: FamilyDay[], today: string): HomeDay[] {
   const bad = yanBad();
   return list.flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o): HomeDay => {
     const early = x.kind === 'birth' && o.date > today ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { title: o.title, date: o.date, tell: tellOn(o.date, early), ...(o.lunar ? { lunar: o.lunar } : {}), ...(o.note ? { note: o.note } : {}), ...(early ? { early: early.say } : {}), ...(x.kind === 'ji' ? { sang: true } : {}), ...(x.kind === 'birth' ? { birth: true } : {}) };
+    return { title: o.title, date: o.date, tell: x.kind === 'god' ? plus(o.date, -1) : tellOn(o.date, early), ...(x.kind === 'god' ? { god: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), ...(o.note ? { note: o.note } : {}), ...(early ? { early: early.say } : {}), ...(x.kind === 'ji' ? { sang: true } : {}), ...(x.kind === 'birth' ? { birth: true } : {}) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };
@@ -66,7 +77,7 @@ export const isZhousui = (kids: HomeDay[], x: { date: string; title: string }) =
 export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, string | undefined> = {}): HomeDay[] {
   const kids = kidDays(j, today).map((k): HomeDay => ({ title: k.name, date: k.date, tell: plus(k.date, -3), kid: KID[k.name.slice(-2)] }));
   return [...kids, ...homeDays(familyAll(today, j), today).filter((h) => !isZhousui(kids, h))]
-    .map((h) => ({ ...h, care: careOf(h, hours[h.date]), chong: chongSay(h.date, today, false, true) })).sort((a, b) => a.date.localeCompare(b.date));
+    .map((h) => ({ ...h, care: careOf(h, hours[h.date]), chong: h.god ? '' : chongSay(h.date, today, false, true) })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** 过世那天：做七排期里填过的，或家里的日子里最近的一位。 */
@@ -84,8 +95,15 @@ export function nextSang(today: string): { name: string; date: string } | undefi
 }
 export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${mdOf(x.date)}（${weekOf(x.date)}）` : ''; };
 
-/** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。 */
-function follows(x: Coming): { name: string; date: string; lead: number; note: string }[] {
+/** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
+interface Follows { name: string; date: string; lead: number; note: string; key: string; of: string }
+function follows(x: Coming): Follows[] {
+  const own = readFollow();
+  return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v } : {}) }]; });
+}
+/** 往后还没到的那几件：「我的」列出来，能改能删；我们家的一年也有。 */
+export const followRows = (today: string): Follows[] => past(today, 400).flatMap(follows).filter((x) => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
   const c = chainOf(x.name);
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。' }));
@@ -132,12 +150,13 @@ export async function soonDays(today: string): Promise<Soon[]> {
   await loadYan(familyAll(today), today);
   // 宝宝满月、百日撕页里已经说了，这里不重说（homeLine.ts lineItems）
   const hours = await dayHours(homeDays(familyAll(today), today).filter((h) => h.sang && gap(h.date, today) <= 40).map((h) => h.date));
-  const home = homeAll(today, jiaNow(), hours).filter((h) => !h.kid && gap(h.date, today) <= 40).map((h): Soon => ({
+  const home = homeAll(today, jiaNow(), hours).filter((h) => !h.kid && !h.god /* 拜的神在日期下面那行说（bai.ts） */ && gap(h.date, today) <= 40).map((h): Soon => ({
     name: h.title, date: h.date, show: [h.tell, plus(h.date, -14)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}),
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
-  const fest = seasons(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, days.find((x) => x.d === s.date)?.h).what }));
-  const next = past(today, 366).flatMap(follows).filter((x) => x.date >= today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
+  const taken = hourTaken(today);
+  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
+  const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];
   return [...home, ...fest, ...next, ...baby];
@@ -179,8 +198,19 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
     return say;
   } catch { return kept[key] ?? ''; }
 }
+/** 出远门填了几点走的：那个钟点怎样（N12-6）。避开的钟点和提醒同一份。 */
+export async function tripHour(date: string, at: string): Promise<string> {
+  const [ds, best] = await Promise.all([digest().catch((): DigestDay[] => []), hourSay({ event: 'chuxing', name: '出远门', date })]);
+  const d = ds.find((x) => x.d === date);
+  return goSay(at, d && (d.v ?? ''), best);
+}
 /** 定好的日子，提醒里要带上的：还没打勾的准备、钟点、冲到谁。 */
-export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(openDates(today).map(async (x, i): Promise<PickedDay> => {
+export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
+  const drive = readDrive(), cars = driveDays(today), said = await driveSays(today, cars), own = trips();
+  const go = async (date: string, best: () => Promise<string>) => { const at = drive.go?.[date]; return at ? { go: at, hour: await tripHour(date, at) } : { hour: await best() }; };
+  // 常跑车的：出车那几天只在当天早上说一句，不用前一晚叫他备东西
+  const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date] ?? '', ...(drive.go?.[date] ? await go(date, () => hourSay({ event: 'chuxing', name: '出车', date })) : {}) })));
+  return [...rows, ...await Promise.all(openDates(today).filter((x) => !(x.event === 'chuxing' && cars.includes(x.date))).map(async (x, i): Promise<PickedDay> => {
   const prep = prepOf(x.name, x.event);
   const done = ticked(x);
   const left = (xs?: string[]) => xs?.filter((t) => !done.includes(t));
@@ -188,33 +218,41 @@ export const pickedPlan = (today: string): Promise<PickedDay[]> => Promise.all(o
   const act = !!x.event || !!prep;
   // 理发、约饭这类小事只说前一晚和当天（L03-C、N14-4）；请客、暖房要备桌，照旧提前说
   const small = isSmall(x);
-  return { name: x.name, date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? { hour: await hourSay(x) } : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
-}));
+  const feast = feastOf(x);
+  return { name: x.name, ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), week: left(prep?.week), eve: left(prep?.eve) ?? (x.event === 'titou' ? ['想好剪多短，约了几点再看一眼'] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => { const h = await hourSay(x); return [h, amLocal(x.event, x.name, h)].filter(Boolean).join('。'); }) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+}))];
+};
 
+/** 自己定的那件已经说了钟点的日子：同一天的节日那行不再说另一个（N22-4）。 */
+export const hourTaken = (today: string) => new Set(openDates(today).filter((x) => x.event && !NO_HOUR.has(x.event) && x.name !== '领证').map((x) => x.date));
 /** 办完第二天的一句、回门和车险、预产期、应景：给 notices() 的 more。 */
 export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (Notice & { rank: Rank })[] {
   const out: (Notice & { rank: Rank })[] = [];
   if (r.picked) for (const x of past(today, ASK_DAYS)) {
-    if (asks(x.name) && !answerOf(x)) {
+    if (asks(x.name) && !answerOf(x) && !(readDrive().on && x.event === 'chuxing') /* 常跑车的不一趟趟问（N12-3） */) {
       const at = `${plus(x.date, 1)}T10:00`;
+      if (isSecret(x.name, x.event)) { out.push({ rank: 1, at, title: '昨天那件事，办得怎么样？', body: '点开说一声。', hash: '#/today' }); continue; }
       out.push({ rank: 1, at, title: askSay(x.name, '昨天', x.sang), body: x.sang ? `${nextSangSay(plus(x.date, 1)) || '往后要记的日子，都在这儿替你记着'}。` : '点开说一声，接下来的几件排给你看。', hash: '#/today' });
     }
   }
-  if (r.picked) for (const f of past(today, 366).flatMap(follows)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
+  if (r.picked) for (const f of followRows(today)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
   // 「先放着，到时问我」的（r14-C）
-  if (r.picked) for (const x of heldDates(today)) out.push({ rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
-  if (r.picked) for (const f of past(today, 366).flatMap(afterNotes)) out.push({ rank: 1, at: `${f.at}T10:00`, title: f.title, body: f.body, hash: f.hash });
+  if (r.picked) for (const x of heldDates(today)) out.push(isSecret(x.name, x.event) ? { rank: 1, at: `${x.at}T10:00`, title: '你先放着的那天，定不定？', body: '点开再看一眼。', hash: x.hash } : { rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
+  if (r.picked) for (const x of past(today, 366)) for (const f of afterNotes(x)) out.push(isSecret(x.name, x.event) ? { rank: 1, at: `${f.at}T10:00`, title: hushLeft(0), body: '点开看。', hash: f.hash } : { rank: 1, at: `${f.at}T10:00`, title: f.title, body: f.body, hash: f.hash });
   const due = r.birth ? jiaDue(jiaNow(), today) : undefined;
   if (due) out.push({ rank: 1, at: `${plus(due, -14)}T10:00`, title: leftSay('预产期', 14, true), body: BAG, hash: FAMILY_HASH }, { rank: 0, at: `${due}T10:00`, title: '今天是预产期', body: '生了的话，点开填一下是哪天生的，满月、百日到时告诉你。', hash: FAMILY_HASH });
   // 南北小年差一天，廿三那条已经说了第二天是南方的，不连着响两次
-  if (r.fest) for (const s of seasons(today).filter((x) => x.key !== 'xiaonian2')) {
+  if (r.fest) for (const s of myFests(today).filter((x) => r.zao || x.key !== 'xiaonian2')) {
     // 拜天公是初八夜里的事，前一晚说（L04-F）
     if (s.key === 'chujiu') { out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `${s.what}今晚就备供。`, hash: `#/today?d=${s.date}` }); continue; }
+    // 提前三天说完又忘了：小年、除夕前一晚再说一次（N15-5）
+    if (/^(xiaonian|chuxi)/.test(s.key)) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `老习俗：${s.what.replace('不用另挑时辰。', '')}`.replace(/，$/, '。'), hash: `#/today?d=${s.date}` });
     const at = plus(s.date, -3);
-    out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
+    out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }
-  // 开了任一样提醒的，腊月十九说一次过年安排（N02-7：年前正用得上，手机没响过）；一年只这一天
-  if (Object.keys(r).length) out.push({ rank: 2, at: `${nextLunar(12, 19, today).date}T10:00`, title: '快过年了', body: '小年、除夕、初一哪天做什么，年前哪几天宜理发、搬家，点开看过年安排。', hash: '#/guonian' });
+  // 开了任一样提醒的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
+  if (anyOn(r)) out.push({ rank: 2, at: `${nextLunar(12, 9, today).date}T10:00`, title: '过了腊八就是年', body: '年前理发、搬家、开门做生意，还剩哪几天合适，点开看过年安排。', hash: '#/guonian' });
+  if (anyOn(r)) out.push({ rank: 2, at: `${nextLunar(12, 19, today).date}T10:00`, title: '快过年了', body: '小年、除夕、初一哪天做什么，年前哪几天宜理发、搬家，点开看过年安排。', hash: '#/guonian' });
   return out;
 }
 

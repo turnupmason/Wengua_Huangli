@@ -1,0 +1,12 @@
+/**
+ * 不想让旁人看见的事（N20-4：早上 8 点在工位旁亮屏「今天辞职」）：辞职、看病、备孕、分手这类。锁屏通知、桌面小组件只说「有件你记下的事」，点开才写全。App 里面照常写。
+ */
+import { VAX } from './after';
+
+const RE = /辞职|离职|辞呈|跳槽|看病|就医|看医生|复查|复诊|手术|体检|产检|孕检|住院|试管|备孕|求子|求嗣|流产|人流|分手|离婚/;
+export const isSecret = (name: string, event?: string) => (event === 'qiuyi' && !VAX.test(name)) || event === 'qiusi' || RE.test(name);
+export const HUSH = '你记下的事';
+/** 今天有件你记下的事、明天有件你记下的事、你记下的事还有 7 天。 */
+export const hushLeft = (n: number) => (n <= 1 ? `${n ? '明天' : '今天'}有件${HUSH}` : `${HUSH}还有 ${n} 天`);
+/** 兜底：别处带出来的叫法也换掉。 */
+export const hush = (s: string, names: string[]) => names.reduce((a, n) => (n ? a.split(n).join(HUSH) : a), s);

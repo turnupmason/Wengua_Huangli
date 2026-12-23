@@ -8,11 +8,14 @@ import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
 import { BEFORE, beforeDays, guonianHours, justCut } from '../services/guonian';
+import { hourTaken } from '../services/homePlan';
 import { useJia } from '../services/jia';
+import { useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords } from './dianji/toolShare';
 import { tidy } from './tidy';
+import { ZaoPick } from './ZaoPick';
 import './next.css';
 
 /** 「7–11」不从中间折行。 */
@@ -22,10 +25,11 @@ const LINK = () => `${shareBase()}#/guonian`;
 export function GuonianView() {
   const today = nowClock().day;
   const [jia] = useJia();
-  const g = guonian(today);
+  const g = guonian(today, useRemind().zao);
   const rows = g.rows.filter((s) => s.date >= today);
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}`, () => guonianHours(rows.map((s) => s.date), today));
-  const hours = got.data ?? {};
+  // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
+  const taken = hourTaken(today), hours = Object.fromEntries(Object.entries(got.data ?? {}).filter(([d]) => !taken.has(d)));
   const [msg, setMsg] = useState('');
   const send = async () => {
     const text = follow(guonianText(rows, hours));
@@ -43,6 +47,7 @@ export function GuonianView() {
         <ul className="home-rows">{rows.map((s) => (
           <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span><small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}</span></li>
         ))}</ul>
+        {rows.some((s) => s.key.startsWith('xiaonian')) && <ZaoPick />}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button></div>
         <CalendarButton label="一次放进手机日历" name="过年安排" days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date]), url: LINK() }))} />

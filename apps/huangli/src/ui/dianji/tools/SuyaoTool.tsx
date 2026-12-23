@@ -5,7 +5,8 @@
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
-import { jiaNames, leadBirth, useJia } from '../../../services/jia';
+import { people } from '../../../services/ta';
+import { jiaNames, meBirth, useJia } from '../../../services/jia';
 import { daySay } from '../../TodayExtras';
 import { useMyLeaf, useOften } from '../../common';
 import { type AlmanacLeafData as Leaf, type EventId } from '../../../domain/almanacShared';
@@ -17,7 +18,7 @@ import type { Home } from '../../../domain/homeSay';
 import { homeNow } from '../../../services/digest';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { a: string; b: string; day: string };
@@ -103,7 +104,7 @@ export default function SuyaoTool() {
   // 今日页「给你的一句」带来那一天（?d=；两人都有一句时，第二位加 &p=nv），过来直接出那天的结果
   const [linked] = useState(linkDay);
   const [who] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('p'));
-  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : leadBirth(jia) ?? lastBirth('me')?.birth ?? '', b: '', day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : leadBirth(jia)) ?? '', b: '', day: linked } : undefined);
+  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : meBirth(jia) ?? lastBirth('me')?.birth ?? '', b: '', day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : meBirth(jia)) ?? '', b: '', day: linked } : undefined);
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -141,7 +142,7 @@ export default function SuyaoTool() {
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
-    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...fam.map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
+    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))]).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
@@ -191,7 +192,7 @@ export default function SuyaoTool() {
                 say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换；性情只是书里的说法。`)}
                 rows={rows}
               />
-              <SaveBirth me={{ birth: ran.a }} />
+              {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
               <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${when}：${todaySay.replace(/。$/, '')}`, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h">{`${md(res.week[0].date)}起一周，宿曜说宜不宜`}</h3>

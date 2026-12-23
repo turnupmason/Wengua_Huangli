@@ -5,10 +5,9 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { gap, plus } from '../domain/familyDays';
 import { yearEnd } from '../domain/nearBest';
 import { dayGood } from '../domain/goodHours';
-import { seasons } from '../domain/season';
 import { myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
-import { homeAll, hourSay } from './homePlan';
+import { homeAll, hourSay, myFests } from './homePlan';
 import { myTalks } from './talk';
 import { eventState, openDates } from './homeLine';
 import { meBirth, type Jia } from './jia';
@@ -37,7 +36,7 @@ const NAME: Partial<Record<EventId, string>> = { titou: '理发', yanke: '约人
 export const weekOwn = (from: string, jia: Jia): { date: string; name: string; what?: string; hash: string }[] => [
   ...openDates(from).map((x) => ({ date: x.date, name: x.name, hash: x.hash })),
   ...homeAll(from, jia).map((x) => ({ date: x.date, name: x.title, hash: `#/wode?d=${x.date}` })),
-  ...seasons(from).map((x) => ({ date: x.date, name: x.name, what: x.what.split('。')[0], hash: `#/today?d=${x.date}` })),
+  ...myFests(from).map((x) => ({ date: x.date, name: x.name, what: x.what.split('。')[0], hash: `#/today?d=${x.date}` })),
 ];
 
 export async function weekOfDays(today: string, jia: Jia): Promise<Week> {

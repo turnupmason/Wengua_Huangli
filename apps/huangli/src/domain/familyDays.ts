@@ -9,11 +9,12 @@ import { CHONG, dayGz } from './ganzhi';
 import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
 
-export type DayKind = 'birth' | 'ji' | 'wed' | 'cert' | 'move' | 'open' | 'other';
+export type DayKind = 'birth' | 'ji' | 'wed' | 'cert' | 'move' | 'open' | 'other' | 'god';
 /** m、d：忌日是农历；生日看 solar：过公历的（solar）是公历，没有这一项是农历；别的是公历。from：公历的那一天，知道年份才有（算第几周年、冲不冲寿星）；只存这台设备，发给家人时不带。zhi：家人发来的带着属相（地支），两边算周末提前过才说同一天。 */
 export interface FamilyDay { id: string; kind: DayKind; name: string; m: number; d: number; from?: string; solar?: true; zhi?: string }
 /** 填的时候能按农历记的两种。 */
-export const isLunar = (k: DayKind) => k === 'birth' || k === 'ji';
+/** god：自己记的「拜的神」（N15-1），只按农历。 */
+export const isLunar = (k: DayKind) => k === 'birth' || k === 'ji' || k === 'god';
 /** 这一个是按农历过的。 */
 export const byLunar = (x: Pick<FamilyDay, 'kind' | 'solar'>) => isLunar(x.kind) && !x.solar;
 
@@ -46,7 +47,9 @@ export function lunarToSolar(y: number, m: number, d: number): string {
 
 /** 某一年的那一次。title 整句叫法；lunar 那年农历几月初几；note 为什么是这天、第几周年；n 第几年。 */
 export interface Occ { date: string; title: string; lunar?: string; note?: string; n?: number }
-const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed: '结婚', cert: '领证', move: '搬家', open: '开业', other: '' };
+const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed: '结婚', cert: '领证', move: '搬家', open: '开业', other: '', god: '圣诞' };
+/** 「三山国王圣诞」；自己写了「天公生」「妈祖诞」的不再加。 */
+const godTitle = (n: string) => (/[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
 /** 往后 count 次。从 today 起（当天也算）；那件事本身那天不算。 */
 export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   const out: Occ[] = [];
@@ -58,7 +61,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       const short = x.d === 30 && !lunar.endsWith('三十');
       const leap = x.from && lunarOf(x.from).getMonth() < 0;
       const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `那年${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
-      out.push({ date, title: `${x.name}的${WORD[x.kind]}`, lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'god' ? godTitle(x.name) : `${x.name}的${WORD[x.kind]}`, lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     } else {
       const md = `-${pad(x.m)}-${pad(x.d)}`;
@@ -97,8 +100,9 @@ export function weekendOf(date: string): [string, string] | undefined {
  * 忌日、做七、生日这天做什么：只写各地通行的老习俗，标明「老习俗」；各家不同的说先问长辈（30 天验收 r19-3、L04-2）。hour：那天平常办事的好钟点「9–11 点」，没有就不说。
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
-export function careOf(x: { sang?: boolean; birth?: boolean; title: string; note?: string }, hour = ''): string[] {
+export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string }, hour = ''): string[] {
   if (x.birth) return [/^你/.test(x.title) ? '老习俗：吃碗长寿面' : '老习俗：煮碗长寿面，不在身边的打个电话'];
+  if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : []), ...(/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];
 }

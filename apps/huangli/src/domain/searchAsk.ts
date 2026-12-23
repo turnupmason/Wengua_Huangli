@@ -125,6 +125,6 @@ export function askSearch(q: string, now: Date): Asked | null {
   return {
     say: `${f[1]}是农历${lunar}${at ? `，下一次是${at.slice(0, 4)}年${md(at)}` : ''}：${f[4]}照这天办，不用另挑。`,
     go: at ? [{ href: `#/today?d=${at}`, label: `看${md(at)}的宜忌和时辰` }] : [],
-    ...(f[1] === '小年' ? { hits: [{ id: 'jizao' as EventId }] } : /牙/.test(f[1]) ? { hits: [{ id: 'yanke' as EventId, note: '改在别的日子请客，看「宴客开席」；拜土地公看「祭祀拜神」' }, { id: 'jisi' as EventId }] } : f[1] === '中元节' ? { hits: [{ id: 'jisi' as EventId }] } : {}),
+    ...(f[1] === '小年' ? { hits: [{ id: 'jizao' as EventId }] } : /牙/.test(f[1]) ? { hits: [{ id: 'yanke' as EventId, note: '改在别的日子请客，看「宴客开席」；拜土地公看「祭祀拜神」', said: f[1] }, { id: 'jisi' as EventId }] } : f[1] === '中元节' ? { hits: [{ id: 'jisi' as EventId }] } : {}),
   };
 }

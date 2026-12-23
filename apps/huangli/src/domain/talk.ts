@@ -23,7 +23,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  */
 export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; key: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，要紧的放哪天「1月2日（周六）」（forMe.ts slowTo）。 */
-export interface TalkOpt { preg?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string }
+export interface TalkOpt { preg?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常跑车的，今天出远门行不行那一句（domain/drive.ts） */ trip?: string }
 
 /** 同一句话隔几天才能再说。 */
 export const AGAIN_DAYS = 20;
@@ -93,7 +93,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
     const warn = how && !said(past, d, how);
     // 只有头一句带「今天」
     const lines = [...(at ? [`今天${at}${warn ? `，${how}` : ''}`] : []), ...parts.map((p) => p.v)].map((v, i, xs) => (xs.slice(0, i).some((u) => u.startsWith('今天')) ? v.replace(/^今天/, '') : v)).map(stop);
-    const key = [f?.map((c) => c.word[0]).join('') ?? '', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t].map((v) => v || '').join('|');
+    const key = [f?.map((c) => c.word[0]).join('') ?? '', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t, o.trip && 'c'].map((v) => v || '').join('|');
     return { d, s: [...parts.map((p) => p.k), ...(warn ? [how] : [])], say: lines.join(''), brief: lines.slice(0, at ? 2 : 1).join(''), t, ...(yi ? { yi } : {}), key, ...more };
   };
   if (year) { // 过年四天：只说过年的事
@@ -103,6 +103,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
   }
   if (x.own) { put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, '')); return end(x.t, undefined, { own: true, mute: true }); }
   put(x.e?.replace(/。$/, ''));
+  put(o.trip || undefined);
   // 平常人自己挑日子办的，最多两件；他自己三件以上要缓的，不说日子吉利（首句也这么说，N08-2）
   const yi = o.yue ? [] : nice(x.yi).slice(0, 2);
   if (o.who) {

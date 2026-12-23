@@ -12,7 +12,8 @@ import { todayZiliao } from '../server/today-extra';
 import type { AlmanacLeafData, EventId } from '../src/domain/almanacShared';
 import { onDay } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
-import { weekday } from '../src/domain/forMe';
+import { shortSay, weekday } from '../src/domain/forMe';
+import { duoSay } from '../src/domain/duo';
 import { goodHours } from '../src/domain/goodHours';
 import { holidayOf } from '../src/domain/holidays';
 import { homeTip, type Home } from '../src/domain/homeSay';
@@ -20,10 +21,14 @@ import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
 import { homeNow, mineDay } from '../src/services/digest';
+import { forMeDays } from '../src/services/forMe';
 import { lineItems } from '../src/services/homeLine';
 import { hoursFor } from '../src/services/hours';
 import { meBirth, type Jia } from '../src/services/jia';
 import { syncRemind } from '../src/services/remind';
+import { dayFacts } from '../src/services/shun';
+import { meetOf } from '../src/services/meet';
+import { cellCode } from '../src/domain/shun';
 import { weekOfDays } from '../src/services/week';
 import { useMyLeaf } from '../src/ui/common';
 import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
@@ -43,7 +48,7 @@ const WHO: Record<string, Who> = {
   属虎: { jia: { single: true, birth: '1998-04-12' } },
   属牛: { jia: { single: true, birth: '1997-06-18' } },
   孕妇: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
-  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.last.v1': 'chuxing' } },
+  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true } } },
   有对象: { jia: { single: true, birth: '1999-10-02' }, ls: { 'huangli.ta.v1': { name: '小雅', birth: '2000-03-15' } } },
   有店: { jia: { single: true, birth: '1993-08-20' }, ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
   定了请客: { jia: { single: true, birth: '1996-08-14' }, ls: { 'huangli.picked.v1': { yanke: ['2027-01-02'] } } },
@@ -93,7 +98,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
     for (let i = 0; i < DAYS; i++) {
       const d = plus(FROM, i);
       vi.setSystemTime(new Date(`${d}T09:30`));
-      const rang = phone.notices.filter((x) => x.schedule.at.getTime() <= Date.now() && x.schedule.at.getTime() > Date.now() - 864e5 && x.extra?.daily !== undefined || flat(x.title).includes('农历') && x.schedule.at.getTime() <= Date.now() && x.schedule.at.getTime() > Date.now() - 864e5).map((x) => x.body).join('');
+      const rang = phone.notices.filter((x) => x.schedule.at.getTime() <= Date.now() && x.schedule.at.getTime() > Date.now() - 864e5 && x.extra?.daily !== undefined || /农历|小雅/.test(flat(x.title)) && x.schedule.at.getTime() <= Date.now() && x.schedule.at.getTime() > Date.now() - 864e5).map((x) => x.body).join('');
       const { t, l } = await sayOf(d);
       const line = leadLine(t, l, goodYi(l.yi, l.tiers), l.tiers, '今天', { home: homeNow(d) });
       const at = `${d} ${who}\n首页 ${line}\n提醒 ${rang}`;
@@ -163,6 +168,29 @@ describe.each(Object.keys(WHO).map((w, i) => [w, i] as const))('今日页画出�
 
 describe('甲组各条，一条一句', () => {
   const home = (o: object) => ({ days: [], ...o }) as Home;
+  it('夫妻一套、拿手机的是妻子：四格、今天和 TA、顺不顺、约人、这一周都是她', async () => {
+    localStorage.clear();
+    const jia = { birth: '1991-05-06', nvBirth: '1993-08-20', self: '女' } as Jia, ta = { name: '小雅', birth: '2000-03-15' };
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...jia }] }));
+    localStorage.setItem('huangli.ta.v1', JSON.stringify(ta));
+    // 挑两人四格不一样的四天
+    const [w0, h0] = await Promise.all([jia.nvBirth!, jia.birth!].map((b) => forMeDays(b, FROM, 32, jia)));
+    const days = w0.filter((x, i) => cellCode(x.items) !== '0000' /* 四件全缓的另有一句 */ && cellCode(x.items) !== cellCode(h0[i].items)).filter((_, i) => i % 5 === 0).map((x) => x.date).slice(0, 4);
+    expect(days.length).toBeGreaterThan(2);
+    for (const d of days) {
+      vi.setSystemTime(new Date(`${d}T09:30`));
+      const [her, hers] = [await forMeDays(jia.nvBirth!, d, 8, jia), (await forMeDays(ta.birth, d, 1, {}))[0]];
+      const duo = duoSay(her[0], hers, ta.name, '今天');
+      const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />), c = r.container;
+      await until(() => { expect(T(c, '.leaf-foryou')).toContain(flat(her[0].items[0].word)); expect(T(c, '.ta-line')).toContain(flat(duo)); });
+      for (const x of her[0].items) expect(T(c, '.leaf-foryou'), d).toContain(flat(shortSay(x.say)));
+      expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
+      const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
+      const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from);
+      expect(meet.days.map((x) => x.date), d).toEqual(want);
+      r.unmount();
+    }
+  }, 120_000);
   it('甲 4：元旦、春节当天才叫节名，后几天写「假期」', () => {
     expect(['2027-01-01', '2027-01-02', '2027-02-06', '2027-02-08'].map((d) => holidayOf(d, 'cn')?.name)).toEqual(['元旦', '元旦假期', '春节', '春节假期']);
   });
@@ -185,6 +213,15 @@ describe('甲组各条，一条一句', () => {
     }
     expect(bai).toBeGreaterThan(5);
   });
+  it('甲 16：开工装修的，两个月后才推搬家，和常看那格同一天（N24-7）', async () => {
+    localStorage.clear(); vi.setSystemTime(new Date('2026-12-29T10:00'));
+    for (const [k, v] of Object.entries({ 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, birth: '1990-02-10' }] }, 'huangli.last.v1': { e: 'banjia', d: '2026-12-28' }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-28'] }, 'huangli.often': ['banjia', 'titou'] })) localStorage.setItem(k, JSON.stringify(v));
+    const c = render(<TodayView date="2026-12-29" onDate={() => {}} onPick={() => {}} />).container;
+    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/接着看搬家，按装修两个月算：\D*3月\d+日/));
+    const day = /搬家(3月\d+日)/.exec(T(c, 'button.is-often'))?.[1];
+    expect(day).toBeTruthy();
+    expect(T(c, '.leaf-ahead')).toContain(day);
+  }, 60_000);
   it('甲 12：老厂定了年后开工，不叫他想店名、看人流', () => {
     const said = Array.from({ length: 30 }, (_, i) => homeTip(home({ again: '2027-02-15' }), plus('2027-01-05', i), '成', { d: '', t: '', s: '' })).map((x) => x.t + x.s).join();
     expect(said).toMatch(/工人|红包/);

@@ -16,11 +16,11 @@ export const NAME_MAX = 12;
 const LINK_ITEMS = 30;
 const LINK_CHARS = 3000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const LETTER: Record<DayKind, string> = { birth: 'b', ji: 'j', wed: 'w', cert: 'c', move: 'm', open: 'o', other: 'x' };
+const LETTER: Record<DayKind, string> = { birth: 'b', ji: 'j', wed: 'w', cert: 'c', move: 'm', open: 'o', other: 'x', god: 'g' };
 /** 过公历的生日单用一个字母：旧版不认得，宁可不要也不当成农历。 */
 const SOLAR = 's';
 const KINDS: Record<string, DayKind> = { ...Object.fromEntries(Object.entries(LETTER).map(([k, v]) => [v, k as DayKind])), [SOLAR]: 'birth' };
-const lunarKind = (k: DayKind) => k === 'birth' || k === 'ji';
+const lunarKind = (k: DayKind) => k === 'birth' || k === 'ji' || k === 'god';
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const goodZhi = (z: unknown): z is string => typeof z === 'string' && z.length === 1 && ZHI.includes(z);
 

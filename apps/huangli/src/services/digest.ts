@@ -1,4 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
+import { isSecret } from '../domain/secret';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { mineDays, type DigestDay } from '../domain/digest';
 import { leafDay } from '../domain/leafDay';
@@ -10,8 +11,9 @@ import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting, loadStore, zhuFor } from './jia';
-import { pickDefaults, readLocal } from './pickArgs';
+import { pickDefaults } from './pickArgs';
 import { comingDates } from './picked';
+import { readRemind } from './remind';
 
 const DIGEST = 'huangli.digest.v4';
 /** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
@@ -67,7 +69,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
     rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
-    ...((z) => (z === '23' || z === '24' ? { zao: z } : {}))(readLocal<{ zao?: string }>('huangli.remind.v1')?.zao),
+    zao: readRemind().zao,
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }
@@ -75,13 +77,15 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
 /** 手上已有这天撕页的（今日页、宿曜页、分享图）：当场给出和提醒、小组件同一份的料。tiers 按我家合看过的等级。 */
 export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
-export async function myDigest(): Promise<DigestDay[]> {
+/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。 */
+export async function myDigest(quiet = false): Promise<DigestDay[]> {
   const days = await digest();
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
   const m = await import('./homePlan').catch(() => null);
   const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
+  if (quiet) home.days = home.days.filter((x) => !isSecret(x.name, x.event));
   if (!zhuFor(jia)) return mineDays(days, () => undefined, home);
   const tier = new Map<string, string>();
   try {

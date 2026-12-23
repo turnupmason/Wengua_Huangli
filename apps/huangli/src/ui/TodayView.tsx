@@ -38,7 +38,7 @@ import { holidayDefault } from '../services/holidayRegion';
 import { goodHours, hourGone, jieAfterSpan, runs, todayHoursPick, type GoodHours } from '../domain/goodHours';
 import type { ZiliaoHour } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
-import { chongFamily, expecting, leadBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, expecting, meBirth, jiaDue, manyueDay, noBabyYet, setWho, shareFam, useJia, zhuFor, type Jia } from '../services/jia';
 import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, KID_EVENTS, keepSaid, pickDefaults } from '../services/pickArgs';
 import type { Talk } from '../domain/talk';
@@ -609,7 +609,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [back, setBack] = useState(false);
   // 点了「填生日」就地只问生日（L01-4）；填完留在原处，不挪到上面去。没点过是 undefined
   const [askMe, setAskMe] = useState<boolean>();
-  const born = !!leadBirth(jia);
+  const born = !!meBirth(jia);
   const meHere = askMe || (born && !eve);
   // 明天的事最上面那张已说，撕页里不再说第二遍
   const home = ((h) => (eve ? { ...h, days: h.days.filter((x) => x.date !== tm) } : h))(homeNow(today));
@@ -958,9 +958,7 @@ function useTomorrow(today: string, on: boolean, hol?: string) {
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
   return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own ? '，' : '。'}` : '：'}${bai && !own ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
 }
-/** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
-const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;
-/** 看病那几天一天一句，最多三天。 */
+/** 拔牙、住院那几天一天一句，最多三天；疫苗、体检、平常看病不叫人养着（N22-3，homeLine.ts healing）。 */
 const CARE3 = ['看过医生了，好好养着。', '药按医生说的吃，别急着忙。', '好些了没？没见好就再去问问医生。'];
 /** 看病、手术、丧事办完，说一句就收，不接着催下一回（D-0042 第二节第 2 条，r10-5）。手术的说半个月，约了复查的也留着（10-J）。 */
 export function afterCare(today: string): string {
@@ -968,8 +966,8 @@ export function afterCare(today: string): string {
   if (sang) return '这几天辛苦了，好好歇一歇。';
   const n = healing(today);
   if (n && /术$/.test(n)) return `${n}做完了，${/眼|近视|视力|白内障/.test(n) ? '眼睛别进水' : '伤口别沾水'}，几天能洗头问医院。`;
-  const last = eventState('qiuyi', today).last;
-  return last && !comingDates('').some((x) => x.event === 'qiuyi' && x.date === last && WELL.test(x.name)) ? CARE3[daysTo(today, last)] ?? '' : '';
+  const last = n && eventState('qiuyi', today).last;
+  return last ? CARE3[Math.max(0, daysTo(today, last) - 1)] ?? '' : '';
 }
 /** 办完这几天，首屏说一句；看病的接一个「约了复查，记一下」（r10-C；写成一句话，不和别的问话挤）。 */
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
@@ -1004,9 +1002,10 @@ function Ahead({ often, today, say, up, onDay, onPick }: { often: EventId[]; tod
   const zx = on === 'banjia' ? moveFrom(today) : '';
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : zx > today ? zx : today;
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
-  const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
+  const s0 = useRemote(go && on && !(zx > today) ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
   // 常看那格写的是最近能办的「平」，这里只写更好的那天，同一屏就两个答案（r14-K）：两天一起说；常看里没有这件的，只说点进去推的那天（N01-11）
-  const near = useSoon(today, go && on && often.includes(on) && !KID_EVENTS.has(on) && start === today ? [on] : [], 0).at(on!);
+  const near = useSoon(today, go && on && (often.includes(on) || zx > today) && !KID_EVENTS.has(on) && (start === today || zx > today) ? [on] : [], 0).at(on!);
+  const s = zx > today ? near : s0; // 装修的往后两个月找，预告问不到那么远，和常看那格同一处算
   const far = s && near?.t === '平' && near.d < s.d ? { ...near, best: { d: s.d, t: s.t } } : s;
   const name = on && (certAhead(on) ? '领证' : short(on));
   const d = useSoon(today, go && due ? [due] : [], 0).at(due!);
@@ -1209,5 +1208,5 @@ function TodayShare({ date, z, yiTier, waiting, quick }: { quick?: boolean; wait
   return <><p className="alm-src" id="today-share">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
     <ShareButtons key={date} disabled={notReady} image={image} text={async () => todayShareText(...(await args()))} />
     {/* 填了生日的，另有一张只说自己的（N11-6） */}
-    {!!leadBirth(jia) && leadBirth(jia)! <= date && <div className="today-share"><ShareButtons key={`me${date}`} quick={`发「${meDay}对我」的图`} image={meImage} text={() => ''} /></div>}</>;
+    {!!meBirth(jia) && meBirth(jia)! <= date && <div className="today-share"><ShareButtons key={`me${date}`} quick={`发「${meDay}对我」的图`} image={meImage} text={() => ''} /></div>}</>;
 }

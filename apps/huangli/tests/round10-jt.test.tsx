@@ -33,7 +33,7 @@ async function page(d: string, o: { jia?: Jia; free?: boolean } = {}) {
   vi.setSystemTime(new Date(y, m - 1, dd, 10, 0));
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 5000 });
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 5000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 10000 });
   return r;
 }
 const T = (r: { container: HTMLElement }, sel = 'body') => (sel === 'body' ? r.container.textContent ?? '' : [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | '));
