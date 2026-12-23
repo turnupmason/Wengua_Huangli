@@ -2,7 +2,7 @@
  * 推算「小六壬」：填公历日期、时刻（默认此刻），换成农历月日与时辰，掐指数六宫；结论在上，两部书原话与推算过程收起。逻辑在 domain/xiaoliuren.ts。
  */
 import { useState } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { GONGS, MON_CN, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
@@ -10,7 +10,7 @@ import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
-import { helpKind, type HelpKind } from '../../../domain/qiuzhu';
+import { helpKind, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 
 type F = { date: string; time: string; q?: string };
 
@@ -49,13 +49,21 @@ export default function XiaoliurenTool() {
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Xlr | null>(null);
   const [help, setHelp] = useState<HelpKind | null>(null);
+  /** 「撑不住了」：先问是事情上的，还是人很难受（r28-新1） */
+  const [unsure, setUnsure] = useState('');
   const { fail, ok, at } = useBad();
-  const box = useReveal(help ?? res);
-  const run = () => {
+  const box = useReveal(help ?? (unsure || res));
+  const run = (sure = false) => {
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
     const sos = helpKind(form.q);
     setHelp(sos);
     if (sos) {
+      ok();
+      setRan(form);
+      return setRes(null);
+    }
+    setUnsure(!sure && isUnsure(form.q) ? form.q!.trim() : '');
+    if (!sure && isUnsure(form.q)) {
       ok();
       setRan(form);
       return setRes(null);
@@ -76,14 +84,14 @@ export default function XiaoliurenTool() {
     const q = form.q?.trim();
     if (q) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name })));
   };
-  useReplay(run);
+  useReplay(() => run());
   const g = res?.gong;
   return (
     <div className="dj-tool">
       <Form
         title="掐指一算"
         runLabel="起一课"
-        onRun={run}
+        onRun={() => run()}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         lead="心里想着要问的事，选日子和时刻（默认现在），点「起一课」。"
         /* 设计复审 g5-20：子时的说明挪到时刻框下面 */
@@ -95,6 +103,11 @@ export default function XiaoliurenTool() {
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课：'} />}
+        {unsure && <>
+          <p><b>{tidyUser(`你说的「${unsure}」，是事情太多，还是人很难受？`)}</b></p>
+          <CrisisHelp kind="life" lead="人很难受的：" />
+          <p><button type="button" onClick={() => run(true)}>说的是事情，起一课</button></p>
+        </>}
         {res && g && ran && (() => {
           const r = READ[g.name];
           return (
