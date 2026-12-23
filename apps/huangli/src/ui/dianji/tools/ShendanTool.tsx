@@ -14,7 +14,8 @@ import './Shendan.css';
 import { DateBox } from '../../DateBox';
 import { CalendarButton } from '../../AddToCalendar';
 import { SHEN } from '../../../domain/lunarNext';
-import { readRemind, saveRemind } from '../../../services/remind';
+import { hasNativeBridge } from '../../../services/platform';
+import { firstEve, NO_NOTIFY, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remind';
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };
@@ -65,11 +66,17 @@ function extras(x: DayInfo): string[] {
 /** 第十一轮 r05-5：只吃初一、十五的和吃十斋的分开说。 */
 const isBig = (d: number) => d === 1 || d === 15;
 const ZHAI_SAY = '只吃初一、十五的，吃这两天就好；吃十斋的，每月有十天。都对，看自己的习惯。';
-/** 第十一轮 r05-6、r37-10：按一下就在「提醒」里勾上，再过去看一眼。 */
+/** 第十一轮 r05-6、r37-10：App 里按一下就问允许、排好，当场说哪天晚上响（N05-1）；网页去订日历那一格，已替他勾上。 */
 function RemindMe({ gods = [], label }: { gods?: string[]; label: string }) {
-  const on = readRemind();
+  const on = useRemind();
+  const [say, setSay] = useState('');
   const has = gods.length ? gods.every((g) => on.gods?.includes(g)) : !!on.moon;
-  return <button type="button" onClick={() => { if (!has) saveRemind(gods.length ? { ...on, gods: [...new Set([...(on.gods ?? []), ...gods])] } : { ...on, moon: true }); location.hash = '#/tixing'; }}>{has ? `${label}（已勾上）` : label}</button>;
+  const go = async () => {
+    const p = gods.length ? { gods: [...new Set([...(on.gods ?? []), ...gods])] } : { moon: true };
+    if (!hasNativeBridge()) { saveRemind({ ...readRemind(), ...p }); location.hash = '#/tixing?to=day'; return; }
+    setSay(await turnOn(p) ? `好，${await firstEve(gods.length ? { gods } : p)}提醒你。` : NO_NOTIFY);
+  };
+  return <><button type="button" onClick={() => void go()}>{has ? `${label}（已勾上）` : label}</button>{say && <p role="status">{tidy(say)}<a href={`#/tixing?to=${gods.length ? 'gods' : 'moon'}`}>改<span aria-hidden="true"> ›</span></a></p>}</>;
 }
 
 export default function ShendanTool() {

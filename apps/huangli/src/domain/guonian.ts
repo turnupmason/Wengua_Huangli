@@ -1,6 +1,6 @@
 /**
  * 过年安排（D-0042 第六节第 2 条）：腊八到元宵，每天是公历几号、照老习俗做什么。不判吉凶，日子由习俗定。
- * 小年、除夕、初一这些的说法直接取 season.ts；另添的初三、初七、初九与今日页节俗栏（server/today-extra.ts JIESU）同一说法，测试核对。
+ * 说法都取 season.ts，和提醒、我们家的一年同一份；初三、初七、初九与今日页节俗栏（server/today-extra.ts JIESU）同一说法，测试核对。
  * 带历法库，按需加载。
  */
 import { Solar } from 'lunar-javascript';
@@ -8,12 +8,6 @@ import './lunarCache';
 import { gap, lunarToSolar, mdOf, plus, weekOf } from './familyDays';
 import { seasonHour, seasons, type Season } from './season';
 
-const MORE: [key: string, name: string, d: number, what: string, hour: string][] = [
-  ['chuer', '正月初二', 2, '多在这天回娘家拜年，也有地方在初三、初四。', '出门'],
-  ['chusan', '正月初三', 3, '俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事；广东叫「赤口」，也不去拜年。', ''],
-  ['chuqi', '正月初七，人日', 7, '旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。', ''],
-  ['chujiu', '正月初九，拜天公', 9, '玉皇诞，福建、台湾、南洋的福建人多在初八夜到初九子时摆供祭拜。', ''],
-];
 /** spring：正月初一；eve：除夕；open：腊月初一到元宵，首页给入口；rows：腊八到元宵，含已经过了的。 */
 export interface Guonian { spring: string; eve: string; open: boolean; rows: Season[] }
 /** 正在过的、或下一个年。元宵一过就换下一年。 */
@@ -24,8 +18,7 @@ export function guonian(today: string): Guonian {
   const spring = lunarToSolar(ly, 1, 1);
   const from = lunarToSolar(ly - 1, 12, 1);
   const end = lunarToSolar(ly, 1, 15);
-  const rows = [...seasons(from), ...MORE.map(([key, name, n, what, hour]): Season => ({ key, name, what, hour, date: lunarToSolar(ly, 1, n) }))]
-    .filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+  const rows = seasons(from, true).filter((x) => x.date <= end);
   return { spring, eve: plus(spring, -1), open: today >= from && today <= end, rows };
 }
 /** 首页入口那一句：下一个日子。 */

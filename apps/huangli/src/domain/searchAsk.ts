@@ -18,7 +18,7 @@ export const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
 const FANG: Go = { href: '#/today?to=fang', label: '今天财神、喜神在哪边' };
 const JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
 const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
-const REMIND: Go = { href: '#/tixing', label: '前一晚提醒我' };
+const REMIND: Go = { href: '#/tixing?to=moon', label: '前一晚提醒我' };
 
 const WEEK = '日一二三四五六';
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -69,7 +69,7 @@ const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
     return { say: `${two.length ? `接下来是${two.map(([x, n]) => `${md(x)}${n}`).join('、')}。` : ''}上香、吃斋照初一、十五，不用另挑。`, go: [REMIND, T('shendan', '神诞与斋日：别的斋日、哪位神哪天生日')], hits: [{ id: 'qifu', note: '专门去庙里许愿、还愿的，日子看「祈福还愿」' }] };
   }],
   [/做牙|作牙|牙祭/, () => ({ say: '做牙是每月初二、十六拜土地公，照这两天办，不用另挑。', go: [], hits: [{ id: 'jisi' }] })],
-  [/神诞|神仙生日|(佛|观音|菩萨|关公|妈祖|财神|土地公)(诞|生日|圣诞)/, () => ({ say: '哪位神哪天生日，在推算里点神名就有。', go: [T('shendan', '神诞与斋日'), REMIND] })],
+  [/神诞|神仙生日|(佛|观音|菩萨|关公|妈祖|财神|土地公)(诞|生日|圣诞)/, () => ({ say: '哪位神哪天生日，在推算里点神名就有。', go: [T('shendan', '神诞与斋日'), { ...REMIND, href: '#/tixing?to=gods' }] })],
   // App 首版不带小六壬、眼跳耳鸣占（flags.ts），打包时整段去掉
   ...(CALENDAR_ONLY ? [] : [
     [/小六壬|占卜|算卦|卜卦|起卦|占问|占一卦|算一卦|掐指|掷筊|卜杯/, () => ({ say: '拿不定的事，挑一样来问。要紧的事照实际情况拿主意。', go: [T('xiaoliuren', '小六壬：拿不定主意，掐指一算'), T('zhanyan', '眼跳耳鸣：老话怎么说'), SUYAO] })],

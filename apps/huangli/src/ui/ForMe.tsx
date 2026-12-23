@@ -4,32 +4,47 @@
  */
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, SPLIT_SAY, allSlow, bestDay, bestSay, forMeLine, mostSlow, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, mostSlow, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
+import { leadOn, readTalks } from '../services/talk';
+import type { LeadTalk } from '../domain/todayLead';
 import { eventState } from '../services/homeLine';
-import { jiaNames, leadBirth, realNames, useJia, type Jia } from '../services/jia';
-import { stays } from '../services/stays';
+import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
+import { iosSafari, stays } from '../services/stays';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
-import { tidy } from './tidy';
+import { tidy, withGo } from './tidy';
 import './ForMe.css';
+
+/** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。 */
+function SafariSay({ lost }: { lost?: boolean }) {
+  const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
+  useEffect(() => { if (iosSafari()) void import('./KeepLine').then(setM, () => {}); }, []);
+  return m && (lost ? <m.LostLine /> : <m.KeepNote />);
+}
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 type Who = { name: string; birth: string; nv?: boolean };
-/** 填了生日的大人，主事那位在前。 */
+/** 填了生日的大人，拿手机的那位在前。 */
 function adults(jia: Jia): Who[] {
   const [a, b] = jiaNames(jia).map((n) => (n === '我' ? '你' : n));
   const xs: Who[] = [{ name: a, birth: jia.birth ?? '' }, ...(jia.single ? [] : [{ name: b, birth: jia.nvBirth ?? '', nv: true }])].filter((x) => ISO.test(x.birth));
-  return xs.length > 1 && leadBirth(jia) === xs[1].birth ? [xs[1], xs[0]] : xs;
+  return xs.length > 1 && meSide(jia) ? [xs[1], xs[0]] : xs;
 }
 // 换人看：首屏那块和下面往前看的几句跟着一起换
 let swapped = false;
+// 刚填完生日：夜里那块从今天的卡挪到明天的卡，换了位置也记得（L02-I）
+let fresh = false;
 const subs = new Set<() => void>();
-const setSwap = (v: boolean) => { swapped = v; subs.forEach((f) => f()); };
+const tell = () => subs.forEach((f) => f());
+const setSwap = (v: boolean) => { swapped = v; tell(); };
+const smooth = (f: Day) => f.items.filter((x) => x.word === '顺').length;
+/** 今天全缓、刚填完生日的，说往后最顺的一天；自己这天就一样顺的不说。「往后几天」照着它，不另说一天（r14-K）。 */
+const bestOf = (f: Day, days: Day[]) => { const b = fresh || allSlow(f) ? bestDay(days.filter((x) => x.date > f.date)) : undefined; return b && smooth(b) > smooth(f) ? b : undefined; };
 function useWho(): { me?: Who; other?: Who; jia: Jia } {
   const [jia] = useJia();
   const s = useSyncExternalStore((f) => { subs.add(f); return () => void subs.delete(f); }, () => swapped);
@@ -42,9 +57,19 @@ const useDays = (birth: string | undefined, from: string, n: number, jia: Jia) =
   return { days: r.data?.key === key ? r.data?.days : undefined, failed: !!key && !!r.error };
 };
 
+/** 今日页首句要的：今天四格里拿哪一格打头、当天那件小事，和提醒、小组件同取 services/talk.ts（D-0044）。不画东西。 */
+export function LeadSay({ onSay }: { onSay: (x: LeadTalk & { d: string }) => void }) {
+  const [jia] = useJia();
+  const today = nowClock().day, birth = adults(jia)[0]?.birth;
+  const { days, failed } = useDays(birth, today, 8, jia);
+  const f = days?.[0], wait = !!birth && birth <= today && !f && !failed;
+  useEffect(() => { if (!wait) onSay({ d: today, lead: f && leadOn(f), tip: readTalks().find((x) => x.d === today)?.tip }); }, [wait, f, today, onSay]);
+  return null;
+}
+
 const Cell = ({ name, word, say }: { name: string; word: string; say: string }) => <><span>{name}<span className="fm-w" data-w={word}>{word}</span></span><span data-w={word}>{say}</span></>;
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
-const full = (x: Item, day: string) => `${x.say.startsWith('两种说法') ? `${SPLIT_SAY}。` : ''}${sayOn(x.say, day)}`;
+const full = (x: Item, day: string) => sayOn(x.say.startsWith('两种说法') ? `${shortSay(x.say)}。${x.say.split('；')[0]}` : x.say, day);
 
 const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p>{tidy(`出处：${sayOn(item.why, day).replace('你的', `${who}的`)}`)}</p>;
 
@@ -57,18 +82,17 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
   const today = nowClock().day;
   const tm = plus(today, 1);
   const [open, setOpen] = useState<Kind | 'all' | null>(null);
-  const [fresh, setFresh] = useState(false);
   // 今天、明天一起取 8 天，下面往前看的几句用同一份
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
   const slowDays = days?.filter(mostSlow).map((x) => x.date).join();
   useEffect(() => { if (slowDays !== undefined) onSlow?.(slowDays); }, [slowDays, onSlow]);
-  if (!me) return ask ? <AskBirth onDone={() => { setFresh(true); onClose?.(); }} onClose={onClose} /> : null;
+  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : null;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);
   // 四件全缓的、刚填完生日的，说最近哪天顺（L04-4、L05-12、L06-5、L02-2）
-  const best = near && f && days && (fresh || allSlow(f)) ? bestDay(days.filter((x) => x.date > date)) : undefined;
+  const best = near && f && days ? bestOf(f, days) : undefined;
   const only = day === '这天' && !member; // 别的日子免费仍是一句，和原来「给你的一句」一样
   const items = f && only ? [f.items.find((x) => x.word === '顺') ?? f.items.find((x) => x.word === '照常') ?? f.items[0]] : f?.items;
   const slow = !!f && !only && allSlow(f);
@@ -78,7 +102,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
       <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && '，大事看上面'}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
       {best && !slow && <BestDay pre="往后看，" f={best} today={today} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
-        <p className="fm-slow">{tidy(`${day}不用赶，照平常过。`)}{best && <BestDay pre="要紧的放" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : <>一件件看<span className="go" aria-hidden="true"> ›</span></>}</button></p>
+        <p className="fm-slow">{tidy(`${day}不用赶，照平常过。`)}{best && <BestDay pre="要紧的放" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
       ) : (
         <div className="fm-four" aria-busy={!f}>
           {items ? items.map((x) => (
@@ -94,13 +118,13 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
           <a href={`#/tuisuan/suyao?d=${date}${me.nv ? '&p=nv' : ''}`}>{me.name}是{f.xiu}宿，看怎么推的 ›</a>
         </div>
       )}
-      {day === '今天' && <AskDaily />}
+      {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <><AskDaily /><SafariSay /></>}
     </section>
   );
 }
 
 /** 「往后看，周五（12月25日），见面、办事顺 ›」：点了看那天。 */
-const BestDay = ({ pre, f, today, onDay }: { pre: string; f: Day; today: string; onDay?: (d: string) => void }) => <button type="button" className="fm-best" onClick={() => onDay?.(f.date)}>{tidy(pre + bestSay(f, today))}<span className="go" aria-hidden="true"> ›</span></button>;
+const BestDay = ({ pre, f, today, onDay }: { pre: string; f: Day; today: string; onDay?: (d: string) => void }) => <button type="button" className="fm-best" onClick={() => onDay?.(f.date)}>{withGo(pre + bestSay(f, today))}</button>;
 
 function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => void }) {
   const [jia, save] = useJia();
@@ -117,6 +141,7 @@ function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => voi
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
+          <SafariSay lost />
         </form>
     </section>
   );
@@ -132,12 +157,14 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   // 从明天挑起：跳过明天的话，明天就能剪头发却写「理发挑下周三」，和「这一周」打架
   // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
   const cut = eventState('titou', today);
-  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(1)).filter((x) => x.name !== '理发' || !(cut.rest || cut.next)), today);
+  const best = up ? undefined : bestOf(days[0], days);
+  const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '出门' })[x.kind]));
+  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(1)).filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
   return (
     <div className="fm-ahead">
-      {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{tidy(forMeLine(days[1], '明天').slice(2, -1))}<span className="go" aria-hidden="true"> ›</span></span></button>}
+      {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1))}</span></button>}
       {week && <p><b>往后几天</b><span>{tidy(week)}</span></p>}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : `往后 ${member ? 30 : 7} 天哪天顺 ›`}</button>
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );
@@ -165,7 +192,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
           <tbody>{days?.map((d) => (
             <Fragment key={d.date}>
               <tr>
-                <th scope="row"><button type="button" aria-expanded={at === d.date} onClick={() => setAt(at === d.date ? '' : d.date)}>{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日 周${WEEK[new Date(`${d.date}T00:00:00Z`).getUTCDay()]}`}</button></th>
+                <th scope="row"><button type="button" aria-expanded={at === d.date} onClick={() => setAt(at === d.date ? '' : d.date)}>{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日 周${WEEK[new Date(`${d.date}T00:00:00Z`).getUTCDay()]}`}</button>{d.chong && <small className="fm-chong">冲{who.name}</small>}</th>
                 {kinds.map((k) => <td key={k}><span className="fm-w" data-w={word(d, k)}>{word(d, k) === '缓一缓' ? '缓' : word(d, k)}</span></td>)}
               </tr>
               {at === d.date && (
@@ -179,7 +206,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
         </table>
       )}
       {/* 点之前就写明要会员（r10-7、r14-4、L04-8） */}
-      {!member && days && <button type="button" className="fm-more" onClick={() => openAccount('join')}>第 8–30 天、家里每个人（会员） ›</button>}
+      {!member && days && <button type="button" className="fm-more" onClick={() => openAccount('join')}>{withGo('第 8–30 天、家里每个人（会员）')}</button>}
       <FoldEnd onClose={onClose} />
     </div>
   );

@@ -5,6 +5,7 @@ import { duoPick, duoSay } from '../domain/duo';
 import { weekday } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { leadBirth, useJia } from '../services/jia';
+import { stays } from '../services/stays';
 import { putTa, useTa } from '../services/ta';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
@@ -36,7 +37,7 @@ export function TaLine() {
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="home-acts"><button type="submit" className="is-main">看今天</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button>{ta && <button type="button" onClick={() => { putTa(null); setAsk(false); }}>去掉{ta.name}</button>}</div>
-      <p><small>{tidy('生日只存在这台设备上，不发给服务器。')}</small></p>
+      <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>
     </form>
   );
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span aria-hidden="true"> ›</span></button>;

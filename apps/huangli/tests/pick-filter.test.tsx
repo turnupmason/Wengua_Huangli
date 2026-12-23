@@ -262,7 +262,7 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
   // 月历按月复用，两个场景分别冷开。
   const month = panel === 'month' ? '2027-04' : '2027-01';
   const hold = vi.fn(async (path: string) => { if (path.endsWith('/' + panel)) await pending; });
-  const { node } = setup('chuxing', month + '-23', false, month, undefined, undefined, undefined, hold);
+  const { node } = setup('chuxing', month + '-20', false, month, /* 不挑上面卡里那天：那天停在页顶（r02-I） */ undefined, undefined, undefined, hold);
   const scroll = vi.fn();
   node('.alm-side')!.scrollIntoView = scroll;
   try {

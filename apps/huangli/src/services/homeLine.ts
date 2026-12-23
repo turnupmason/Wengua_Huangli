@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, type Answer } from '../domain/after';
 import type { EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
+import { LITTLE } from '../domain/homeSay';
 import { FAMILY_EVT } from './family';
 import { jiaDue, loadStore } from './jia';
 import { addPicked, comingDates, daysTo, dropPicked, readPicked, type Coming } from './picked';
@@ -42,6 +43,8 @@ export function fixDay(event: EventId, date: string, name?: string): boolean {
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
+/** 理发、洗头、约饭这类：不用提前 7 天备，桌面和每天那条只在最后两天倒数（L03-N）。 */
+export const isSmall = (x: { name: string; event?: EventId }) => !!x.event && LITTLE.has(x.event) && (x.event !== 'yanke' || /^约|饭|聚/.test(x.name));
 /** 看过没定的（30 天验收 r14-C：「先放着，到时问我」）：键「事|日期」，n 叫法，at 哪天问：还有 7 天以上的提前 7 天，近的提前 2 天。定了同一件、那天到了就不再问。 */
 const HOLD = 'huangli.hold.v1';
 export interface Held { event: EventId; date: string; name: string; at: string; hash: string }
@@ -78,7 +81,7 @@ export function markDone(x: { name: string; date: string; event?: EventId }, on:
 }
 
 /** 办完多少天以内不再推荐（30 天验收 r02-1、L03-4、r10-5：刚剪完两天又催，手术做完还「接着看看病」）。没列的多是一回的事，当 90 天。 */
-const REST: Partial<Record<EventId, number>> = { titou: 21, muyu: 0, jisi: 0, qifu: 0, chuxing: 7, yanke: 7, qiyue: 14, kaoshi: 30 };
+const REST: Partial<Record<EventId, number>> = { titou: 21, muyu: 0, jisi: 0, qifu: 0, chuxing: 7, yanke: 7, qiyue: 30 /* 和搬家一起办的，别一个「办过了」一个又推（16-I） */, kaoshi: 30 };
 /** 隔一阵该再做的：过了几天算「又到时候了」。 */
 const DUE: Partial<Record<EventId, number>> = { titou: 24 };
 /**
@@ -127,11 +130,14 @@ export interface LineItem { key: string; name: string; date: string; sang: boole
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
-const soonSaved = (): { key: string; at: string; items: Soon[]; noCut?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
+const soonSaved = (): { key: string; at: string; items: Soon[]; noCut?: string[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
 /** 往后 40 天里，按主事那位的宿曜不剃头、不剪指甲的日子（和上面一起算好存着）。 */
 export const noCutDays = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.noCut ?? [] : []; };
+
+/** 刚过去七天里的忌日、做七（19-E）。 */
+export const jiPast = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.ji ?? [] : []; };
 
 /** 家里的日子平常提前几天上来；比定好的头一件还近的，谁近先说谁（r19-4：忌日还有 8 天没提，只说「立碑还有 61 天」）。宝宝满月、百日不放进来：撕页里「小满第 24 天，满月还有 6 天」已经说了，同一屏不说两遍。 */
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
@@ -185,9 +191,9 @@ export function useLine(today: string): LineItem[] {
   const saved = soonSaved();
   const ok = saved?.key === key;
   useEffect(() => {
-    if (ok && saved?.at === today && saved.noCut) return;
+    if (ok && saved?.at === today && saved.ji) return;
     let live = true;
-    import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), noCut: m.noCutFrom(today) })).then((x) => {
+    import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), noCut: m.noCutFrom(today), ji: m.jiBefore(today) })).then((x) => {
       if (!live) return;
       try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); } catch { /* 存不了：定好的日子照样倒数 */ }
       tick((x) => x + 1);

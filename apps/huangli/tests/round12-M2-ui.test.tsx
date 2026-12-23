@@ -75,10 +75,10 @@ describe('要不要提醒，就地问一次', () => {
     render(at);
     await waitFor(() => expect(text()).toMatch(/前一晚8点，当天早上各说一次/));
     expect(text()).not.toMatch(/提前7天/);
-    expect(text()).toMatch(/剪完过四周，要不要说一声该理发了/);
+    expect(text()).toMatch(/剪完三四周，挑个合适的日子说一声/);
     tap('不用');
     cleanup(); render(at);
-    expect(text()).not.toMatch(/剪完过四周/);
+    expect(text()).not.toMatch(/剪完三四周/);
     expect(readRemind().cut).toBeUndefined();
   });
 });

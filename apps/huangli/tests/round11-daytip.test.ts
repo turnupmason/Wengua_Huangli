@@ -95,7 +95,7 @@ describe('小组件、提醒、日历订阅都是这一句', () => {
     expect(x.t).toBe('适合穿新衣服'); // 星期五，《宿曜经》著新衣
     const w = JSON.parse(widgetJson([x], x.d)).days[0];
     expect([w.t, w.yi]).toEqual([x.t, [x.p.s]]); // 中号小组件只有宜那一行
-    expect(notices({ daily: '08:00' }, '2026-12-24T09:00', { days: [x], picked: [], gods: [] })[0].body.startsWith(x.s)).toBe(true);
+    expect(notices({ daily: '08:00' }, '2026-12-24T09:00', { days: [x], picked: [], gods: [] })[0].body).toContain(x.p.s);
     const ics = feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date('2026-12-23T02:00:00Z'), leafFor)!.body.replace(/\r?\n[ \t]/g, '');
     expect(ics).toContain(x.t);
     expect(ics).toContain(x.p.s);

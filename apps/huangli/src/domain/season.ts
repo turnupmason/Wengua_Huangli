@@ -14,12 +14,16 @@ type Row = [key: string, name: string, at: [number, number] | string, what: stri
 /** at：农历月日，或节气名。除夕记十二月三十，没有三十的取月底。 */
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
-  ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。南方多在第二天（廿四）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
-  ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘。北方多在前一天（廿三）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
+  ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。广东叫「谢灶」。南方多在第二天（廿四）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
+  ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘。广东叫「谢灶」。北方多在前一天（廿三）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先多在白天，赶在团年饭以前就好，不用另挑时辰'],
   ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年', '出门拜年多在上午，不用另挑时辰'],
+  ['chuer', '正月初二', [1, 2], '多在这天回娘家拜年，也有地方在初三、初四。', '出门'],
+  ['chusan', '正月初三', [1, 3], '俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事；广东叫「赤口」，也不去拜年。', ''],
   ['chuwu', '正月初五', [1, 5], '北方叫「破五」，吃饺子；南方多在这天迎财神、开市。', '迎财神、开门'],
+  ['chuqi', '正月初七，人日', [1, 7], '旧说是人的生日，有吃七样菜做的「七宝羹」的习俗。', ''],
   ['kaigong', '正月初八', [1, 8], '年后开工、开市多在初四到初八，照习俗的日子办就好，不用另挑。', '开门'],
+  ['chujiu', '正月初九，拜天公', [1, 9], '玉皇诞，福建、台湾、南洋的福建人多在初八夜到初九子时摆供祭拜。', ''],
   ['yuanxiao', '元宵', [1, 15], '赏花灯、猜灯谜、吃元宵（汤圆）。'],
   ['longtaitou', '二月二，龙抬头', [2, 2], '北方有理发、吃春饼的习俗。', '理发、出门'],
   ['qingming', '清明', '清明', '扫墓祭祖、踏青。', '上坟'],
@@ -30,15 +34,16 @@ const ROWS: Row[] = [
   ['chongyang', '重阳', [9, 9], '登高、敬老；岭南有这天前后拜山扫墓的习俗。', '登高、上山'],
   ['dongzhi', '冬至', '冬至', '拜祖先，一家人吃团圆饭：北方多吃饺子，江南吃汤圆。《四民月令》里先祭水神，再祭祖宗，再给长辈敬酒。', '拜祖先'],
 ];
-/** 从 today 起一年里的应景日子，近的在前。 */
-export function seasons(today: string): Season[] {
+const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
+/** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。 */
+export function seasons(today: string, all = false): Season[] {
   const [y, m, d] = today.split('-').map(Number);
   const ly = Solar.fromYmd(y, m, d).getLunar().getYear();
   const on = (at: Row[2], k: number) => {
     if (typeof at !== 'string') return lunarToSolar(ly + k, at[0], at[1]);
     return Solar.fromYmd(y + k, 6, 1).getLunar().getJieQiTable()[at === '冬至' ? 'DONG_ZHI' : at].toYmd() as string;
   };
-  return ROWS.map(([key, name, at, what, hour = '出门、办事', usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
+  return ROWS.filter(([key]) => all || !QUIET.has(key)).map(([key, name, at, what, hour = '出门、办事', usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 三天以内最近的一个。 */
 export const soonSeason = (today: string): Season | undefined => seasons(today).find((s) => gap(s.date, today) <= 3);

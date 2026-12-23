@@ -7,8 +7,11 @@ import { ymd } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
+import { carry } from '../services/carry';
 import { clearMine, describe, exportAll, hasMine, mineLines, readKeepFile, readLocalItems, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
+import { hasNativeBridge } from '../services/platform';
+import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
 import { iosSafari } from './KeepLine';
@@ -26,8 +29,8 @@ export function KeepPanel() {
   useEffect(() => { const on = () => tick(); const es = ['huangli:jia', 'huangli:picked', 'huangli:family', 'huangli:remind', 'storage']; es.forEach((e) => window.addEventListener(e, on)); return () => es.forEach((e) => window.removeEventListener(e, on)); }, []);
   return (
     <>
+      {iosSafari() && <SafariCard user={!!user} />}
       <FileCard onDone={tick} />
-      {iosSafari() && <SafariCard />}
       {user && <AccountCard key={user.id} user={user} />}
     </>
   );
@@ -64,7 +67,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <Lines xs={found.lines} />
           <p className="remind-note">{tidy('这台设备上已经有的不动，只添没有的。')}</p>
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" onClick={() => { const r = takeBack(found); setFound(null); setMsg(`${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`); onDone(); }}>放进来</button>
+            <button type="button" className="is-main" onClick={async () => { const r = takeBack(found); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>
         </div>
@@ -80,17 +83,24 @@ function FileCard({ onDone }: { onDone: () => void }) {
 /** 分享、添加到主屏幕：照 iPhone 上的样子画，字也照着写。 */
 const ShareIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M8.5 10.5H6v10h12v-10h-2.5" /></svg>;
 const AddIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.5v7M8.5 12h7" /></svg>;
-function SafariCard() {
+function SafariCard({ user }: { user: boolean }) {
+  const mine = hasMine();
+  const [left, setLeft] = useState<'' | 'some' | 'all'>('');
+  useEffect(() => { void carry().then((x) => setLeft(x.left), () => setLeft('all')); }, []);
+  const file = mine && left === 'all';
+  const also = [left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
-      <h2>{tidy('一周没来，Safari 会清掉这些')}</h2>
-      <p className="remind-note">{tidy('这是苹果给 Safari 网页定的规矩，每个网站都一样。放到主屏幕就不会清：')}</p>
+      <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前填过，现在没了？')}</h2>
+      <p className="remind-note">{tidy(mine
+        ? `一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
+        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；没存过的再填一次，加到主屏幕就不会丢：')}</p>
       <ol className="keep-steps">
-        <li><span>{tidy('先存一份。主屏幕上的和 Safari 里的各存各的，要自己带过去。')}</span>{hasMine() && <button type="button" onClick={saveAll}>存一份</button>}</li>
+        {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再拿回来。')}</span><button type="button" onClick={saveAll}>存一份</button></li>}
         <li><ShareIcon /><span>{tidy('点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>
-        <li><AddIcon /><span>{tidy('往下翻，点「添加到主屏幕」。')}</span></li>
-        <li><span>{tidy('从主屏幕的图标打开，底下会问你要不要拿回来；也可以从「设置」再进这一页。')}</span></li>
+        <li><AddIcon /><span>{tidy('往下翻，点「添加到主屏幕」，再点右上角「添加」。')}</span></li>
       </ol>
+      <p className="remind-note">{tidy(`以后点主屏幕上的「问卦•黄历」打开。${also.length ? `${also.join('；')}。` : ''}`)}</p>
     </section>
   );
 }

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, lunarMd, lunarToSolar, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { chongSay, dayHours, familyAll, familyIcs, homeDays, type HomeEntry } from '../services/homePlan';
+import { chongSay, dayHours, familyAll, familyIcs, homeDays, loadYan, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
@@ -27,6 +27,9 @@ const left = (d: string, today: string) => { const n = gap(d, today); return n <
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */
 function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string }) {
+  const [, seen] = useState(0);
+  // 周末提前过，先问那两天宜不宜请客（N05-2）
+  useEffect(() => { let live = true; void loadYan([{ id: '', ...x }], today).then((n) => { if (live && n) seen((v) => v + 1); }); return () => { live = false; }; }, [x.kind, x.name, x.m, x.d, x.solar, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 换了日子才重问
   const [o] = homeDays([{ id: '', ...x }], today);
   const [tap, setTap] = useState<boolean>();
   const open = tap ?? at === o.date;
@@ -90,7 +93,7 @@ function AddForm({ today, done }: { today: string; done: (said: string) => void 
 }
 
 /** 发给家人：选哪几个、家里人怎么叫（「我家」里的「你」「妻子」别人看不懂），做成一条链接。 */
-function Share({ list }: { list: HomeEntry[] }) {
+function Share({ list, today }: { list: HomeEntry[]; today: string }) {
   const [off, setOff] = useState<string[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
@@ -100,7 +103,9 @@ function Share({ list }: { list: HomeEntry[] }) {
   // 属相先按原来的称呼认，改了称呼就认不出了：两边都按它避开冲寿星的周末，说的是同一天（L04-1）
   const link = () => familyLink(on.map((x) => ({ ...x, zhi: zhiOf(x), name: nameOf(x) })));
   const send = async () => {
-    const text = follow('家里的日子，点开看今年是哪天，能一次放进手机日历：');
+    // 不点开也看得懂：谁的什么日子、今年哪天（N05-7）
+    const days = on.map((x) => homeDays([{ ...x, name: nameOf(x) }], today)[0]);
+    const text = follow([...days.slice(0, 5).map((o) => `${o.title}，${o.lunar ? `${o.lunar}，` : ''}${dayOf(o.date, today)} ${weekOf(o.date)}`), ...(days.length > 5 ? [`另外还有 ${days.length - 5} 个。`] : []), '点开能一次放进手机日历：'].join('\n'));
     if (!navigator.share) return setMsg(await copyWords(`${text}\n${link()}`));
     try { await navigator.share({ text, url: link() }); } catch (e) { if (!(e instanceof Error && e.name === 'AbortError')) setMsg(await copyWords(`${text}\n${link()}`)); }
   };
@@ -179,7 +184,7 @@ export function FamilyDays() {
         {said && <p role="status">{tidyUser(said)}</p>}
         {/* 开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? (said || remind.birth) && <RemindMe kind="birth" /> : said && <KeepNote cal={cal} />)}
-        {open === 'share' && <Share list={list} />}
+        {open === 'share' && <Share list={list} today={today} />}
         {list.length > 0 && (!said || hasNativeBridge()) && <CalendarButton {...cal} />}
       </section>
       <BabyDays today={today} />

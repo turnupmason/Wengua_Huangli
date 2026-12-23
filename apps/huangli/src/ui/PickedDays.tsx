@@ -4,6 +4,8 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
+import { readFamily } from '../services/family';
+import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
@@ -13,6 +15,12 @@ const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.Nex
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
+const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
+/** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
+export function AskFest({ today }: { today: string }) {
+  const [may] = useState(() => hasNativeBridge() && (readFamily().some((x) => x.kind === 'ji') || comingDates('').some((x) => x.sang && x.date < today && daysTo(today, x.date) <= 7)));
+  return may ? <Suspense fallback={null}><Fest today={today} /></Suspense> : null;
+}
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
@@ -62,7 +70,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
-      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>已经办完了</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
+      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经办完了`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );
 }

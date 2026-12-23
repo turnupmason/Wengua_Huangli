@@ -18,8 +18,12 @@ import { comingDates } from '../src/services/picked';
 import { fetchOften, type Teaser } from '../src/services/api';
 import { goodDays, hairSkip } from '../src/services/goodDays';
 import { beforeDays } from '../src/services/guonian';
-import { noCutFrom } from '../src/services/homePlan';
+import { cutNote, noCutFrom } from '../src/services/homePlan';
+import { addPicked } from '../src/services/picked';
+import { pickDefaults } from '../src/services/pickArgs';
 import { weekOfDays } from '../src/services/week';
+import { useSoon } from '../src/ui/TodayView';
+import { renderHook } from '@testing-library/react';
 import { see, setup, tap, type Look } from './one-voice/kit';
 
 beforeAll(setup);
@@ -72,11 +76,53 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
     expect(t).not.toMatch(/慢半拍/);
     expect(t).toContain(SLOW_CUT);
   });
+  it('「该理发了」提醒也让开按生日不宜剪的日子，和理发页同一天', async () => {
+    let skipped = 0;
+    for (const birth of ['1996-08-17', '1998-04-12', '1993-11-02']) for (let i = 0; i < 28; i += 3) {
+      localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
+      const cut = plus('2026-12-23', i); addPicked('titou', cut);
+      const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
+      const good = (await goodDays(plus(cut, 21), 8, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }], birth)).titou!;
+      expect(said, `${birth} ${cut}`).toBe(good.find((d) => !d.slow)?.date);
+      if (said) expect(cutSlow(birth, said), `${birth} ${cut}`).toBe(false);
+      if (good[0]?.slow) skipped++;
+    }
+    expect(skipped).toBeGreaterThan(0);
+  }, 60_000);
   it('刚剪过的，过年安排不推三周内的（L03-O）', async () => {
     at('2027-01-21', 15);
     const t = await face('#/guonian', { ls: { 'huangli.picked.v1': { titou: '2027-01-20' }, 'huangli.after.v1': { '理发|2027-01-20': 'seen' } } });
     expect(t).toMatch(/1月20日刚剪过，年前不用再剪/);
     expect(t).not.toMatch(/理发[^搬]*1月2\d日（周/);
+  });
+});
+
+describe('首页那一侧（页面上真用的那一份）', () => {
+  it('几个生日 × 60 天：首页理发推的和「这一周」列的同一天，都不是按生日不宜剪的', async () => {
+    const bad: string[] = [];
+    for (const birth of ['1996-08-17', '1998-04-12', '2001-01-30']) {
+      const jia = { single: true as const, birth };
+      localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我', ...jia }] }));
+      const { zhu } = pickDefaults('titou', jia, '2026-12-22');
+      for (let i = 0; i < 60; i++) {
+        const day = plus('2026-12-22', i);
+        at(day, 9);
+        const near = (await goodDays(day, 16, [{ e: 'titou', zhu }], birth)).titou!.find((x) => /最近的|挑这天/.test(x.note))?.date;
+        const { result, unmount } = renderHook(() => useSoon(day, ['titou'], 0));
+        await vi.waitFor(() => { if (result.current.at('titou') === undefined) throw Error('还在取'); }, 8000);
+        const d = result.current.at('titou')?.d;
+        unmount();
+        if (!d || cutSlow(birth, d)) bad.push(`${birth} ${day} 首页推了 ${d}`);
+        if (near && near !== d) bad.push(`${birth} ${day} 首页 ${d}，这一周 ${near}`);
+      }
+    }
+    expect(bad.slice(0, 12)).toEqual([]);
+  }, 600_000);
+  it('今天理发是吉、按生日不宜剪：常看底下写明，不写「慢半拍」；接着看写「最近…，更好的…」', async () => {
+    at('2027-01-21');
+    const t = await face('#/today', { jia: { single: true, birth: '1996-08-17' } });
+    if (cutSlow('1996-08-17', '2027-01-21')) expect(t).toContain(SLOW_CUT);
+    expect(t).not.toMatch(/慢半拍/);
   });
 });
 
@@ -160,6 +206,15 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
     }
     expect(two).toBeGreaterThan(0);
   }, 120_000);
+  it('屏上那句也一样：首页说 1月14日，点进去就是 1月14日', async () => {
+    at('2027-01-05', 7);
+    const jia = { single: true as const, birth: '2004-08-12' };
+    const ls = { 'huangli.last.v1': 'shangren' };
+    const act = async (c: HTMLElement) => { await vi.waitFor(() => { if (!/接着看入职：/.test(c.textContent ?? '')) throw Error('没出来'); }, 10_000); };
+    const home = hit(await face('#/today', { jia, ls, act }), /接着看入职/).join('');
+    expect(home).toMatch(/接着看入职：1月14日（周四）/);
+    expect(await face('#/pick?e=shangren&m=2027-01', { jia, tag: '点进去' })).toMatch(/1月14日（周四） 次吉/);
+  });
 });
 
 describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H）', () => {

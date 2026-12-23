@@ -55,6 +55,7 @@
 .app .fm-30 thead th { padding: 6px 0; border-top: 0; color: var(--mo-2); }
 .app .fm-30 tbody th button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
 .app .fm-30 td .fm-w { margin: 0; }
+.app .fm-30 .fm-chong { display: block; margin: -10px 0 6px; text-align: left; color: var(--mo-2); }
 .app .fm-30 td .fm-why { margin: 0 0 8px; text-align: left; }
 .app .fm-30 td .fm-w[data-w='顺'] { display: inline-block; min-width: 2.2em; border-radius: 6px; background: var(--ji-bg); }
 .app .fm-30 td .fm-w[data-w='照常'] { font-weight: 400; }

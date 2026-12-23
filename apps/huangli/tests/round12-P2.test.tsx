@@ -37,7 +37,7 @@ describe('定日子', () => {
   });
   it('点「已经办完了」接着问顺不顺利，不退回「这个月还有几天好日子」（16-B）', async () => {
     at('2027-01-05', 21);
-    const t = await face('#/pick?e=banjia&m=2027-01&d=2027-01-23', { ls: { 'huangli.picked.v1': { banjia: '2027-01-23' } }, act: async (c) => { await tap(/^已经办完了$/)(c); await tap(/^记下$/)(c); } });
+    const t = await face('#/pick?e=banjia&m=2027-01&d=2027-01-23', { ls: { 'huangli.picked.v1': { banjia: '2027-01-23' } }, act: async (c) => { await tap(/：已经办完了$/)(c); await tap(/^记下$/)(c); } });
     expect(t).toMatch(/搬家，顺利吗？/);
     expect(t).not.toMatch(/天好日子|已经定了的那天圈着/);
   });

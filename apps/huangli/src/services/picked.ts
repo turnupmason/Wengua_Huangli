@@ -52,9 +52,20 @@ export const addPicked = (event: EventId, date: string, name?: string): boolean 
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
 const LAST = 'huangli.last.v1';
-export const setLastEvent = (e: EventId) => { try { localStorage.setItem(LAST, e); } catch { /* 存不了就不记 */ } };
-export function lastEvent(): EventId | undefined {
-  try { const e = localStorage.getItem(LAST); return EVENT_LIST.find((v) => v.id === e)?.id; } catch { return undefined; }
+/** 上次点的那件：d 哪天点的，n 每件「接着看」在首页出过哪几天。以前只存名字的，照样认。 */
+interface Last { e: string; d?: string; n?: Record<string, string[]> }
+const readLast = (): Last => { try { const s = localStorage.getItem(LAST) ?? ''; const x: unknown = s.startsWith('{') ? JSON.parse(s) : { e: s }; return x && typeof (x as Last).e === 'string' ? (x as Last) : { e: '' }; } catch { return { e: '' }; } };
+const writeLast = (x: Last) => { try { localStorage.setItem(LAST, JSON.stringify(x)); } catch { /* 存不了就不记 */ } };
+export const setLastEvent = (e: EventId) => writeLast({ ...readLast(), e, d: nowClock().day });
+export const lastEvent = (): EventId | undefined => { const { e } = readLast(); return EVENT_LIST.find((v) => v.id === e)?.id; };
+/** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
+export function following(today: string): EventId | undefined {
+  const { e, d, n } = readLast(), seen = n?.[e] ?? [];
+  return (!d || daysTo(today, d) <= 3) && (seen.length < 3 || seen.includes(today)) ? lastEvent() : undefined;
+}
+export function markFollow(e: EventId, today: string): void {
+  const x = readLast(), seen = x.n?.[e] ?? [];
+  if (!seen.includes(today)) writeLast({ ...x, n: { ...x.n, [e]: [...seen, today] } });
 }
 /** 今天和往后的，近的在前。 */
 export const upcoming = (p: Picked, today: string) => (Object.entries(p) as [EventId, string[]][]).flatMap(([e, ds]) => ds.map((d) => [e, d] as [EventId, string])).filter(([, d]) => d >= today).sort((a, b) => a[1].localeCompare(b[1]));
