@@ -6,12 +6,13 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { tierWord } from '../src/domain/almanacShared';
-import { jiBody, todayHoursPick, todayHoursShort } from '../src/domain/todayShare';
+import { todayHoursPick, todayHoursShort } from './hours-help';
+import { jiBody } from '../src/domain/todayShare';
 import { nearBest } from '../src/domain/nearBest';
 import { whyDay } from '../src/domain/whyDay';
 import type { Jia } from '../src/services/jia';
 import { afterCare, TodayView } from '../src/ui/TodayView';
-import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
+import { dayLead } from './lead-help';
 
 const at = (d: string, hm = '12:10') => vi.setSystemTime(new Date(`${d}T${hm}:00`));
 beforeEach(() => {
@@ -74,10 +75,9 @@ describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
   it('看病办完说一句就收，不接着催（r10-5）；没办过的不说', () => {
     expect(afterCare('2027-01-21')).toBe('');
     picked({ qiuyi: ['2027-01-19'] });
-    expect(afterCare('2027-01-21')).toBe(''); // 平常看病不叫人养着（N22-3）
-    localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ 'qiuyi|2027-01-19': { n: '拔智齿' } }));
-    expect(afterCare('2027-01-21')).toMatch(/好好养着。$/);
-    expect(afterCare('2027-01-30')).toBe('');
+    for (const n of ['打疫苗', '体检', '洗牙']) { localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ 'qiuyi|2027-01-19': { n } })); expect(afterCare('2027-01-20'), n).toBe(''); }
+    localStorage.removeItem('huangli.picked.info.v1');
+    expect(['2027-01-20', '2027-01-22', '2027-01-23'].map(afterCare).map((x) => !!x)).toEqual([true, true, false]); // 一天一句，最多三天（N22-3）
   });
 });
 
@@ -100,20 +100,21 @@ describe('晚上 21 点以后先给明天（D-0042 第二节第 4 条，L02-1）
 });
 
 describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
-  it('白天那句留着创始人定的（D-0035 F20），后面补「平常事照常」；过了 22:10 写「现在到 23 点能用」', async () => {
+  it('白天那句留着创始人定的（D-0035 F20），后面补怎么办；不拿半夜剩下的一段推荐（N12-5）', async () => {
     at('2027-01-05', '06:40');
     const c = page('2027-01-05');
-    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），平常事照常/), { timeout: 20000 });
+    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），钟点不用挑，照原来的时间/), { timeout: 20000 });
     cleanup(); at('2027-01-05', '22:20');
     const n = page('2027-01-05');
-    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/亥时，现在到23点能用/), { timeout: 20000 });
+    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/标「上月」的是那以前的/), { timeout: 20000 });
+    expect(T(n, '.zl-sum') + T(n, '.leaf-hours')).not.toMatch(/22:10至23:00可用|到23点能用/);
   }, 60_000);
 });
 
 describe('推荐的时辰（L02-9）', () => {
   const h = (zhi: string, jielu = false) => ({ zhi, range: '9–11 点', verdict: '大吉', ji: [], xiong: [], notes: jielu ? ['出门注意：截路空亡'] : [] }) as never;
   it('要避开出远门的不推；白天只剩这种就不推荐，不拿夜里的顶', () => {
-    expect(todayHoursPick([h('巳', true), h('申')]).pick.map((x) => x.zhi)).toEqual(['申']);
+    expect(todayHoursPick([h('巳', true), h('申')]).pick.map((x: { zhi: string }) => x.zhi)).toEqual(["申"]);
     expect(todayHoursShort([h('巳', true), h('子')])).toBeUndefined();
   });
 });
@@ -135,8 +136,8 @@ describe('就地问生日（L01-4）', () => {
 describe('一处一个说法', () => {
   it('冲我那天宿曜页用今日页同一句，不再「吉利的一天，宜扫墓」（L02-3）；不冲的也先说能做的小事', () => {
     const f = leafAnswer('2026-12-24');
-    expect(huangliSay(f, '今天', { me: '你' })).toMatch(/^办事以黄历为准：今天冲你，大事另挑日子；/);
-    for (const d of ['2026-12-23', '2026-12-25', '2027-01-04', '2027-01-05']) expect(huangliSay(leafAnswer(d), '今天'), d).not.toMatch(/扫墓|祭墓|宜买房/);
+    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，/);
+    for (const d of ['2026-12-23', '2026-12-25', '2027-01-04', '2027-01-05']) expect(dayLead(leafAnswer(d)), d).not.toMatch(/扫墓|祭墓/);
   });
   it('有一件大事还能办的，分享图写「多半不宜」（L03-7）', () => {
     const t = { ji: [], jiMore: 0, jiNote: '逢月忌' };

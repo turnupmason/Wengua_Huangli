@@ -68,9 +68,10 @@ describe('第十一轮：分享图', () => {
     for (const d of ['2026-12-22', '2026-12-25', '2026-12-28', '2027-09-15']) expect(calmDay(img(d))).toEqual(['上班、上学', '平常出门']);
     expect(calmDay(img('2027-01-23'))).toBeNull();
   });
-  it('今日分享几点发都写全天的好时辰（r01-11、r38-5）', () => {
+  it('今日分享的好时辰：白天发写还没过的，都过了就不印（N13-3：晚上六点半的图还写上午 9 点）', () => {
     const at = (h: number) => todayShare(leafAnswer('2026-12-24'), todayZiliao('2026-12-24').hours, undefined, false, undefined, { clock: { day: '2026-12-24', h } }).hours;
-    expect(at(23)).toBe(at(6));
-    expect(at(23)).toMatch(/^好时辰：辰时/);
+    expect(at(6)).toMatch(/^好时辰：辰时/);
+    expect(at(12)).not.toContain('辰时');
+    expect(at(23)).toBeUndefined();
   });
 });

@@ -24,7 +24,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
   const lead = meBirth(curJia());
   const says = (f: ForMe | null) => f?.items.map((x) => shortSay(x.say)) ?? [];
-  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
+  const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
   // 常跑车的，出门那格不劝他去不去，只说几点上路、路上留意什么（N12-4）；钟点和提醒「跑长途避开」同一份
   const car = readDrive().on && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? ''])) : undefined;
   const road = (f: ForMe): ForMe => (!car ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}` } : x)) });

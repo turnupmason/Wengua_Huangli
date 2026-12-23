@@ -3,6 +3,7 @@
  * 等级、规则集不变（yuxiaji-compat@1.40.0）；只改显示与本机资料。
  */
 import { cardRows } from '../src/domain/pickCard';
+import { todayHoursShort } from './hours-help';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -11,7 +12,7 @@ import { isGood, sameTimeNote, tierOf, type AlmanacJudgedData, type AlmanacLeafD
 import { cleanText } from '../src/domain/dianjiClean';
 import { plainXz, smallOwn, smallSay } from '../src/domain/plain';
 import { APPROX_NOTE } from '../src/domain/products';
-import { dayShareLines, todayHoursLine, todayHoursShort, todayShare } from '../src/domain/share';
+import { dayShareLines, todayHoursLine, todayShare } from '../src/domain/share';
 import { zuoqi, zuoqiCalendar } from '../src/domain/zuoqi';
 import { cleanJia, exportJia, importJia, putJia, type JiaStore } from '../src/services/jia';
 import { jieDayTail, mineWhysFor } from '../src/ui/common';
@@ -70,8 +71,9 @@ const H = (zhi: string, range: string, verdict: ZiliaoHour['verdict']) => ({ zhi
 describe('today#4（D2-1，k22 爸妈家 12-19）：白天没有能推荐的，先说白天没有合适的', () => {
   const hours = [H('寅', '3–5 点', '大吉'), H('辰', '7–9 点', '大凶'), H('未', '13–15 点', '凶'), H('亥', '21–23 点', '次吉')];
   it('首屏不直接「好时辰：3–5 点（寅时）」', () => {
-    expect(todayHoursShort(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、时辰在前 // 2026-12-19 钟点统一「7–9 点」：原断言「3–5点（寅时）」
-    expect(todayHoursLine(hours)).toBe('白天没有合适的时辰；夜里可用：寅时（3–5 点，凌晨）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
+    // 第十四轮（N12-5）：半夜、凌晨的不推荐了，白天没有就是不用挑
+    expect(todayHoursShort(hours)).toBeUndefined();
+    expect(todayHoursLine(hours)).toBeUndefined();
   });
   it('白天有的照旧', () => {
     expect(todayHoursShort([...hours, H('巳', '9–11 点', '吉')])).toBe('好时辰：巳时（9–11 点，吉）'); // 第九轮 RF5：首屏短写时辰在前、字数同原来，不带时段词 // 第九轮 RF5（D-0037 追加）：时辰一律带时段词、等级进时辰括号 // 2026-12-19 钟点统一：原断言「9–11点（巳时）」
@@ -106,8 +108,8 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
-    expect(src('src/domain/todayShare.ts')).toMatch(/还能用：/); // 第九轮 D4：已过的不再列，「今天还能用」「今晚还能用」写在首屏这一行；第九轮回归（x6-R1）：挑法挪进 todayShare.ts todayHoursAhead，首屏和分享同用
-    expect(src('src/ui/TodayView.tsx')).toMatch(/todayHoursAhead\(hours/);
+    expect(src('src/ui/TodayView.tsx')).toMatch(/今天还能用：/); // 第十四轮：挑法全在 goodHours.ts
+    expect(src('src/ui/TodayView.tsx')).toMatch(/goodHours\(z\.hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);

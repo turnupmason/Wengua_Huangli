@@ -10,11 +10,10 @@ import { homeTip, shopDay, type Home } from '../src/domain/homeSay';
 import { lunarToSolar } from '../src/domain/familyDays';
 import { nearBest, nearSay, yearEnd } from '../src/domain/nearBest';
 import { taishenOff } from '../src/domain/taishen';
-import { todayLead } from '../src/domain/todayLead';
+import { dayLead } from './lead-help';
 import { whyDay } from '../src/domain/whyDay';
 import { eventState, healing } from '../src/services/homeLine';
 import { homeNow } from '../src/services/digest';
-import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 import { askYesterday } from '../src/services/shun';
 
 const day = (d: string) => `${Number(d.slice(8))}日`;
@@ -39,12 +38,12 @@ const all = (b: string) => DAYS.map((x) => forMe(b, x.date, x.tiers)!);
 afterEach(() => { vi.useRealTimers(); localStorage?.clear?.(); });
 
 describe('四格和黄历不打架（N08-5、N09-3、10-F、L06-B、r14-E）', () => {
-  it('叫人走远的只在出远门为吉那天；长久、开头的只在没有大事说凶那天；收账的忌日不说收账', () => {
+  it('出门只说近处，不提远路、外地（第十四轮 N06-1、N12-4）；长久、开头的只在没有大事说凶那天；收账的忌日不说收账', () => {
     expect(DAYS.length).toBe(64);
     for (const b of BIRTHS) for (const f of all(b)) {
       const say = (k: string) => f.items.find((x) => x.kind === k)!.say, at = `${b} ${f.date}`;
-      if (/远门都合适|跑一趟外地|走远路，今天去|今天动身|去远一点/.test(say('men'))) expect(f.tiers.chuxing, at).toMatch(/吉/);
-      if (f.tiers.chuxing === '平' && f.items.find((x) => x.kind === 'men')!.word === '缓一缓') expect(say('men'), at).toMatch(/照去|照走|[也能可]去|就走|不用改|往后排|不急|没定|看情况|慢一点|就缓缓/);
+      expect(f.items.find((x) => x.kind === 'men')!.say, at).not.toMatch(/远|长途|外地/);
+      for (const x of f.items) expect(x.say, at).not.toMatch(/隔天|改天/);
       if (/长久打算的事，今天开头|今天起头/.test(say('shi'))) expect(['qiyue', 'kaiye', 'banjia'].filter((e) => /凶/.test(f.tiers[e as keyof Tiers] ?? '')), at).toEqual([]);
       if (/收的钱|报销|把账算清|该要的钱/.test(say('qian'))) expect(f.tiers.shoucai, at).not.toMatch(/凶/);
     }
@@ -116,7 +115,7 @@ describe('家里的情况', () => {
 describe('一处一句', () => {
   it('首句和「明天」、「这一周」、提醒说同一件小事，「为什么」说的也是它（L01-E）', () => {
     for (let i = 0; i < 40; i++) {
-      const f = leafAnswer(plus('2026-12-22', i)), s = todayLead(f, f.yi, '今天', f.tiers);
+      const f = leafAnswer(plus('2026-12-22', i)), s = dayLead(f);
       if (s) expect(s, f.date).not.toMatch(/适合[^：；。]*(钓鱼|拍照|种花)/);
       const x = digestOf(f.date, 1)[0];
       if (s && !x.yi.length) expect(s, f.date).toContain(x.t);
@@ -140,7 +139,7 @@ describe('一处一句', () => {
 describe('宿曜页和今日页同一句', () => {
   it('刚剪过、已定了哪天的，吉利的日子也不说宜理发', () => {
     const f = leafAnswer('2027-01-11');
-    expect(huangliSay(f, '今天')).toMatch(/宜[^；。]*理发/);
-    expect(huangliSay(f, '今天', { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
+    expect(dayLead(f)).toMatch(/宜[^；。]*理发/);
+    expect(dayLead(f, { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });

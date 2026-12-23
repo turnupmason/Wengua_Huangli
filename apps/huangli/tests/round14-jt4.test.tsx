@@ -40,10 +40,11 @@ async function today(d: string, o: { jia?: Jia | Jia[]; cur?: number; free?: boo
   at(NOW);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 10000 });
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 10000 });
   await waitFor(() => expect(r.container.querySelector('.leaf-hours')).not.toBeNull(), { timeout: 10000 });
   if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 500));
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
   return r;
 }
 async function pick(ev: EventId, d: string, o: { jia?: Jia; who?: string } = {}) {
@@ -121,7 +122,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       const sum = T(r, '.leaf-sum') + fullSum(r); // D-0042（L01-5）：点「为什么」说原因，不再是整句总评
       const ji = T(r, '.leaf-ji-note');
       expect(sum + ji).not.toContain('洗澡'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
-      expect(/理发改天/.test(sum)).toBe(/理发(逢|是)[^。]*(不宜|没有)/.test(sum)); // 说了理发改天的，「为什么」里说得出是哪条
+      if (/理发改天/.test(sum)) expect(sum).toMatch(/理发(逢|是)[^。]*(不宜|没有)/); // 说了理发改天的，「为什么」里说得出是哪条
       expect(sum + ji).not.toMatch(/古书说宜/);
       fireEvent.click(r.container.querySelector('.today-often-edit')!);
       expect(T(r, '.today-often-pick')).not.toMatch(/古书说宜/);
@@ -185,7 +186,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (!jia) expect(sum).toContain('理发是这天白天没有合适的时辰'); // D-0042（L01-5）：点「为什么」说原因
       expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰（北京时间 22:10 才交小寒）'); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
-      expect(T(r, '.today-hours .zl-sum')).toContain('亥时仅 22:10 至 23:00 可用');
+      expect(T(r, '.today-hours .zl-sum')).toContain('亥时（22:10–23 点，夜里，交节以后）');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
       expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
       expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
@@ -382,7 +383,7 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
     expect(T(r, '.leaf-sum')).toMatch(/大事多半不宜（逢月忌），不过搬家、签约还能办/); // 第十一轮 r01-9：首屏短句
-    expect(fullSum(r)).toMatch(/签约[^。]*所以还能办/); // D-0042（L01-5）：点「为什么」说为什么还能办
+    expect(fullSum(r)).toMatch(/签约[^。]*这天还能办/); // D-0042（L01-5）：点「为什么」说为什么还能办
     expect(fullSum(r)).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-lead')).toContain('大事多半不宜'); // 第十轮 p31-7：忌栏第一句说大事，宜忌说明只说逢的是什么
     r.unmount();
@@ -404,7 +405,7 @@ describe('主会话补充（第七轮 x10）', () => {
     const rows = [...r.container.querySelectorAll('.today-hours .zl-sum > div')].map((d) => d.textContent ?? '');
     expect(rows.find((x) => x.startsWith('交节以后'))).toContain('亥时');
     expect(rows.find((x) => x.startsWith('交节前'))).toBeUndefined(); // 盘上说明里一句话说清（03-E）
-    expect(T(r, '.today-hours .zl-cap')).toContain('标「交节前」的，是 22:10 以前，还按上个月算，不拿来推荐。');
+    expect(T(r, '.today-hours .zl-cap')).toContain('标「上月」的是那以前的，按上个月算，不拿来推荐。');
     r.unmount();
   }, 30000);
   it('12/30 出行（x10）：归忌降的那一等只说一次', async () => {

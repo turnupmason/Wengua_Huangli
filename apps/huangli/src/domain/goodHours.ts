@@ -1,0 +1,74 @@
+/**
+ * 一天的钟点只在这里挑（D-0044，第十四轮甲组）：平常办事挑哪几个、跑长途避开哪几个、要不要挑。
+ * 今日页首屏那行、时辰盘下面几行、每天那条提醒、小组件、「这一周」、分享图都从这里取，不各算一份。
+ */
+import type { ZiliaoHour } from './almanacShared';
+import { farAvoid, farHour, isDayHour, jieClock, jieTag, zhiRange } from './hourSay';
+
+type Hour = Pick<ZiliaoHour, 'zhi' | 'range' | 'verdict'> & { notes?: string[] };
+const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+
+/** h：此刻的钟点。这个时辰过了没有；这一天的子时是前一天 23–1 点，过了 1 点就算已过。 */
+export const hourGone = (zhi: string, h?: number) => h !== undefined && ZHI.indexOf(zhi) * 2 + 1 <= h;
+/** 连着的时辰并成一段；从半夜一直连到早上 7 点以后的，在 7 点断开，不出「1–13 点」。 */
+export function runs(zhis: Iterable<string>, same: (a: string, b: string) => boolean = () => true): string[][] {
+  const out: string[][] = [];
+  for (const z of [...new Set(zhis)].sort((a, b) => ZHI.indexOf(a) - ZHI.indexOf(b))) {
+    const last = out[out.length - 1], p = last?.[last.length - 1];
+    if (p && !(z === '辰' && last.length > 1) && ZHI.indexOf(z) === ZHI.indexOf(p) + 1 && same(p, z)) last.push(z);
+    else out.push([z]);
+  }
+  return out;
+}
+/** 「9–11、19–23 点」；一个都没有给空。 */
+export const spanSay = (zhis: Iterable<string>) => { const xs = runs(zhis).map((r) => `${(ZHI.indexOf(r[0]) * 2 + 23) % 24}–${ZHI.indexOf(r[r.length - 1]) * 2 + 1}`); return xs.length ? `${xs.join('、')} 点` : ''; };
+
+/**
+ * 平常办事挑哪几个：白天（7–21 点）里最好的那一等，大吉、没有就吉、再没有就次吉。交节前的（D-0021 第 6 点）、出远门要避开的（D-0042 第二节第 5 条）不推荐。
+ * 白天一个都没有就是不用挑，不拿半夜、凌晨的顶上（N12-5：叫人半夜 22:10 办事）。
+ */
+export function todayHoursPick<T extends Hour>(hours: T[] = []): { pick: T[]; level: '大吉' | '吉' | '次吉' | '' } {
+  const some = hours.filter((h) => /吉/.test(h.verdict) && isDayHour(h.zhi) && !jieTag(h) && !farHour(h));
+  const level = (['大吉', '吉', '次吉'] as const).find((lv) => some.some((h) => h.verdict === lv)) ?? '';
+  return { pick: some.filter((h) => h.verdict === level), level };
+}
+/** 跨交节那个时辰交节以后的一段：「9:10–11 点」。 */
+export const jieAfterSpan = (jh: Hour) => `${jieClock(jh)!.at}–${/–(\d+) ?点$/.exec(jh.range)?.[1] ?? ''} 点`;
+
+export interface GoodHours<T extends Hour = Hour> {
+  /** 平常办事挑这几个；空的、又没有 jh，就是不用挑。 */
+  good: T[]; level: string;
+  /** 好的已经过了几个。 */
+  past: T[];
+  /** 白天都不行时，跨交节那个时辰交节以后能用的一段。 */
+  jh?: T;
+  /** 跨交节那个时辰，交节以后能用的（夜里的也算）：只在时辰盘下面说，不拿来推荐。 */
+  after?: T;
+  /** 跑长途避开这几个；标「凶」的不在里面，盘上看得见。 */
+  far: string[];
+  /** 「9–11、15–17 点」，写进提醒、小组件的；空的就是不说钟点。 */
+  h: string; v: string;
+  /** 今天几点交什么节。 */
+  jie?: { at: string; name: string };
+}
+/** off：冲主事的人的时辰（services/hours.ts hoursFor）；h：看的是今天就给此刻的钟点，过了的不再列。 */
+export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): boolean }, h?: number): GoodHours<T> {
+  const mine = all.filter((x) => !off?.has(x.zhi)), left = mine.filter((x) => !hourGone(x.zhi, h));
+  const past = todayHoursPick(mine).pick.filter((x) => hourGone(x.zhi, h));
+  const { pick: good, level } = todayHoursPick(left);
+  const after = left.find((x) => jieTag(x).startsWith('跨交节') && /吉/.test(x.verdict) && !!jieClock(x));
+  const jh = !good.length && after && isDayHour(after.zhi) ? after : undefined;
+  const far = farAvoid(left as unknown as ZiliaoHour[]);
+  const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
+  return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
+}
+
+/** 每天一句带着的一天十二个时辰（server/digest.ts 出）：等级，出远门要避开的带「*」；jn 交节那天各时辰的注意。 */
+export interface PackedHours { z?: string[]; jn?: Record<string, string> }
+export const packHours = (hours: Hour[]): PackedHours => {
+  const jn = Object.fromEntries(hours.flatMap((h) => { const n = h.notes?.find((x) => x.startsWith('交节注意')); return n ? [[h.zhi, n]] : []; }));
+  return { z: hours.map((h) => `${h.verdict}${farHour(h) ? '*' : ''}`), ...(Object.keys(jn).length ? { jn } : {}) };
+};
+export const openHours = ({ z = [], jn }: PackedHours): Hour[] => z.map((v, i) => ({ zhi: ZHI[i], range: zhiRange(ZHI[i]), verdict: v.replace('*', '') as Hour['verdict'], notes: [...(v.endsWith('*') ? ['出门注意'] : []), ...(jn?.[ZHI[i]] ? [jn[ZHI[i]]] : [])] }));
+/** 每天一句那一天的钟点：off 已按我家写好（services/digest.ts）。 */
+export const dayGood = (x: PackedHours & { off?: string[] }, h?: number) => goodHours(openHours(x), new Set(x.off ?? []), h);

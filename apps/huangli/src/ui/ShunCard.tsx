@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
-import { leadBirth, useJia, yearGz } from '../services/jia';
+import { meBirth, useJia, yearGz } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
 import { tidy, tidyUser } from './tidy';
@@ -45,7 +45,7 @@ export function ShunCard() {
   const [day] = useState(() => askDay(today, h)); // 点的时候跨过五点，不换到另一天
   const all = useShuns();
   const [jia] = useJia();
-  const birth = leadBirth(jia);
+  const birth = meBirth(jia);
   const [err, setErr] = useState('');
   const [ask] = useState(() => day === today || askYesterday(today));
   const x = all[day], n = Object.keys(all).length;

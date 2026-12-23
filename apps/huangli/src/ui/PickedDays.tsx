@@ -104,7 +104,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   return (
     <>
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? l.soon : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} /></Suspense>}
       <PickChanges />

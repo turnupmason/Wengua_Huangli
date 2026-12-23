@@ -8,7 +8,7 @@ import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSa
 import { bestCaution, dayTags } from './rank';
 import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
 export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, type DayShareOpts } from './calendarShare';
-export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, todayHoursPick, todayHoursAhead, jieAfterSpan, jieAfterLabel, todayHoursShare, todayHoursLine, todayHoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
+export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, jieAfterLabel, todayHoursLine, hoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
 
 export { isDayHour };
 /**

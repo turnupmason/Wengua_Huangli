@@ -16,12 +16,12 @@ describe('O-02 台湾假日（人事行政总处办公日历表）', () => {
     expect(days(2027).filter((d) => weekend(d) || holidayOf(d, 'tw')).length).toBe(121);
   });
   it('新闻稿写明的补假', () => {
-    expect(holidayOf('2027-02-09', 'tw')?.name).toBe('春节');
-    expect(holidayOf('2027-02-10', 'tw')?.name).toBe('春节');
+    expect(holidayOf('2027-02-09', 'tw')?.name).toBe('春节假期');
+    expect(holidayOf('2027-02-10', 'tw')?.name).toBe('春节假期');
     expect(holidayOf('2027-04-06', 'tw')?.name).toBe('儿童节补假'); // 第八轮 D13：补假日写「补假」，节日当天才写名字
     expect(holidayOf('2027-04-05', 'tw')?.name).toBe('儿童节、清明节');
     expect(holidayOf('2027-12-31', 'tw')?.name).toBe('开国纪念日补假');
-    expect(holidayOf('2026-02-20', 'tw')?.name).toBe('春节'); // 除夕前一日逢星期日补假，春节连假 9 日
+    expect(holidayOf('2026-02-20', 'tw')?.name).toBe('春节假期'); // 除夕前一日逢星期日补假，春节连假 9 日
     expect(holidayOf('2026-02-23', 'tw')).toBeNull();
   });
   it('2028 年还没公告：不推、不编', () => {

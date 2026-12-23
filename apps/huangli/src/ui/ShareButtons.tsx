@@ -5,7 +5,7 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, setPreviewReady, shortOf, showPreview } from '../domain/shareDelivery';
+import { PREVIEW_EVENT, deliverPng, noQr, redrawOf, setNoQr, setPreviewReady, shortOf, showPreview } from '../domain/shareDelivery';
 import { tidy } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
@@ -86,6 +86,15 @@ export function SharePreview() {
   const swap = () => {
     if (shot && more) setShot({ file: more, url: URL.createObjectURL(more), long: shot.long ? undefined : shot.file });
   };
+  const redraw = shot && redrawOf.get(shot.file);
+  const flipQr = async () => {
+    if (!shot || !redraw) return;
+    setNoQr(!noQr());
+    const [a, b] = await Promise.all([redraw(), more ? redrawOf.get(more)?.() ?? more : undefined]);
+    if (!a) return setMsg('没能重画，请再点一次');
+    if (b && !shot.long) shortOf.set(a, b);
+    setShot({ file: a, url: URL.createObjectURL(a), long: shot.long && (b ?? undefined) });
+  };
   if (!shot) return null;
   return (
     <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={e => {
@@ -100,7 +109,7 @@ export function SharePreview() {
     }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
         <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}</p>
+        <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
         <div className="share-preview-btns">
           <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
           {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}

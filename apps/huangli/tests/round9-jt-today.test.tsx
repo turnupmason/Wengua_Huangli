@@ -7,10 +7,11 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { handleAlmanacRequest, oftenOf } from '../server/almanac';
 import { shichenOf } from '../server/shichen';
 import { bjLocal, workOffset } from '../src/domain/almanacShared';
+import { todayHoursPick, todayHoursShort } from './hours-help';
 import { toFanFor } from '../src/domain/fanti';
 import { explainChongSha } from '../src/domain/leafExplain';
 import { festLead, leafSummary, leafTags, noTravel } from '../src/domain/plain';
-import { todayHoursLine, todayHoursPick, todayHoursShort, todayShare } from '../src/domain/share';
+import { todayHoursLine, todayShare } from '../src/domain/share';
 import { chongFamily, fanTaisui, taisuiLight, tkdc, type Jia } from '../src/services/jia';
 import { jjShort } from '../src/ui/common';
 import { TodayView, weekendOf } from '../src/ui/TodayView';
@@ -55,7 +56,7 @@ it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标�
   const r = await page('2026-12-13', { hour: 20, free: true });
   const summary = txt(r, '.today-hours .zl-sum');
   // 第十轮复测 p02-5、y3-T1：已过的不再列进「最好」「也可以」（盘上仍标「已过」），直接给明天
-  expect(summary).toContain('好时辰都已过');
+  expect(summary).toContain('白天的好时辰已过');
   expect(summary).toContain('看明天');
   expect(summary).not.toMatch(/最好|已过）/);
   expect(summary).not.toContain('夜里还有');
@@ -120,7 +121,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/属狗，壬戌年碰上丙辰日，干支都相冲，叫正冲。/); // 第十一轮 r09-4、r39-3：上面那句已说「冲丈夫，大事另挑」，这里说为什么
-    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫[^。]*大事另挑日子/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫，大事年后再办/), { timeout: 5000 });
     expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
     expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
   });
@@ -260,7 +261,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐'); // 第九轮 D3（k10-T2、x12-T2）：不写「十二月」（同屏农历「冬月」） // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
-    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/好时辰|白天没有合适的时辰；(夜里|清早)可用：/));
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/平常办事挑|今天还能用|钟点不用挑/));
   });
   it('H-43：破五节俗说开市，这天诸事不宜时补一句', async () => {
     const r = await page('2027-02-10');

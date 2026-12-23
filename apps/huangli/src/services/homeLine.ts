@@ -130,16 +130,14 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean }
+export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 过节、应景的，不是他自己的事 */ fest?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
-export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean }
+export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
-/** 往后 40 天里，按主事那位的宿曜不剃头、不剪指甲的日子（和上面一起算好存着）。 */
-
 /**
  * 给宝宝办满月、百日、周岁请客，日子和正日子不是同一天的（N19-4：一屏两个「周岁」，天数还不一样）：给正日子和这顿饭怎么叫。同一天的不用分。
  */
@@ -176,13 +174,15 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     ...own.map(({ key, name, date, sang, hash, event }) => ({ key, name, date, sang, hash, event, ...feast({ name, date, event }) })),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
-  // 今天、明天的事最要紧，其次是等着答的，再后面照日子
-  const near = all.filter((x) => daysTo(x.date, today) <= 1);
+  // 手术、婚礼、考试一直在头一条（10-O、N04-14）；再是今天、明天的事，等着答的，自己定的和家里的照日子；过节的排最后
+  const big = all.filter((x) => /术$|考试|面试/.test(x.name) || x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证'));
+  const near = all.filter((x) => !big.includes(x) && !x.fest && daysTo(x.date, today) <= 1);
   const hold = heldDates(today).filter((x) => x.at <= today).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
-  return [...near, ...asked, ...hold, ...all.filter((x) => !near.includes(x))];
+  const rest = all.filter((x) => !big.includes(x) && !near.includes(x));
+  return [...big, ...near, ...asked, ...hold, ...rest.filter((x) => !x.fest), ...rest.filter((x) => x.fest)];
 }
-/** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」。一件都没有给 null。 */
-export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number } | null {
+/** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」；soon：今天、明天还有别的事，不收进「另有」里。一件都没有给 null。 */
+export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number; soon?: string } | null {
   const a = xs[0];
   if (!a) return null;
   if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1 };
@@ -191,7 +191,7 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   while (n > 1 && same.slice(0, n).map((x) => x.name).join('、').length > 12) n--;
   const said = same.slice(0, n);
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1 };
-  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n };
+  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) : undefined };
 }
 /** 页面用：定了、去掉了、点了「办完了」都跟着变。 */
 export function useOpen(today: string): Coming[] {

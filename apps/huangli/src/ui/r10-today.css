@@ -129,3 +129,5 @@ html:not([data-fs='0']) .app .leaf-hours .today-past button { margin-inline-star
 html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-nav .today-date { letter-spacing: -.02em; }
 /* 带年份的在手机上星期一律另起一行：440 宽原来只有 10–12 月两位数的日子掉下去（r14-N） */
 @media (max-width: 480px) { .app .today-date .today-y { flex: 0 0 100%; text-align: center; } }
+/* 超大字：第一屏只留几号、初几、拜不拜神、今天好不好、对你怎样；干支、黄道黑道的牌、钟点排到下面（N15-6） */
+html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }

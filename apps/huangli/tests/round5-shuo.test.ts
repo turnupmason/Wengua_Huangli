@@ -23,7 +23,7 @@ describe('A 区：说法不打架', () => {
   it('A-04、A-07：黑道日不接两个括号；月忌先说逢月忌，诸事不宜先说结论', () => {
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日：宜的几件照办'); // 第八轮 D9
     expect(leafTags({ huangHei: '黄道', jianchu: '收', yi: [], ji: ['月忌日', '诸事不宜'] })[0].text).toBe('逢月忌' /* 第十一轮 r04-8、r36-8 */);
-    expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('诸事不宜');
+    expect(leafTags({ huangHei: '黄道', jianchu: '定', yi: [], ji: ['诸事不宜'] })[0].text).toBe('大事都不宜');
   });
   it('A-09：忌出行远行的黑道日不说「出门照常」；A-34：黄道逢破日不说「吉利的一天」', () => {
     expect(leafSummary('黑道', [], ['出行远行']).text).toContain('出远门最好改天');

@@ -156,12 +156,12 @@ describe('S4 今日分享与页面一致', () => {
     expect(todayHoursLine([h('午', '吉')])).toContain('这天没有大吉的，这个是吉');
     expect(todayHoursLine([h('寅', '大吉'), h('午', '吉'), h('未', '吉')])).toContain('白天没有大吉的，这几个是吉');
   });
-  it('w9-R4、r38-5：晚上分享也写全天的好时辰', () => {
+  it('N13-3：晚上分享，过了的钟点不印；别的天写全天的', () => {
     const z = todayZiliao('2026-12-19');
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShare>[0];
     const t = todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-19', h: 22 } });
-    expect(t.hours).toBe(todayHoursLine(z.hours)); // 第十一轮 r01-11、r38-5：分享多半晚些才看，固定写全天的好时辰
-    expect(t.hours).not.toMatch(/还能用|已过/);
+    expect(t.hours).toBeUndefined();
+    expect(todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-18', h: 22 } }).hours).toBe(todayHoursLine(z.hours));
   });
   it('v6-T2：只逢诸事不宜，忌一栏不说两遍', () => {
     expect(jiBody({ ji: ['祈福还愿'], jiMore: false, jiNote: '诸事不宜' })).toBe('诸事不宜');

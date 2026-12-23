@@ -666,3 +666,4 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-foot :is(summary, .pick-sum-next) { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); list-style: none; cursor: pointer; }
 .app .pick-sum-foot summary::-webkit-details-marker { display: none; }
 .app .alm-teaser.pick-sum > small { margin: 0; }
+.app .alm-calhead { scroll-margin-top: calc(var(--app-safe-top, 0px) + 60px); } /* 首页「月历」直接停在这里，不压在顶栏底下（N06-5） */

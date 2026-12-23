@@ -1,14 +1,14 @@
 /**
  * 每天那条提醒、小组件、今日页头一句拿什么话打头，只在这里挑（D-0044）。同一天三处说同一件事。
  * 1. 四格里挑最有话的打头：先「顺」后「缓一缓」，「照常」「两种说法」不拿来说；不和前一天同一格，同一格七天最多两回；挑不出就从宜的事、小事说起，不硬凑。
- * 2. 出门是「缓」的不打头，放末尾，先说「近处照常」，七天最多两回；天天跑长途的只给避开的钟点，不说这一格；怀着的、坐月子的不拿出门说事。
+ * 2. 出门是「缓」的不说；天天跑长途的只给避开的钟点，不说这一格；怀着的、坐月子的不拿出门说事。四件全缓的说「不用赶」，写明要紧的放哪天，和「今天对你」同一天。
  * 3. 「缓一缓」不连着两天打头，七天最多两回（三十天里不过三分之一）。
  * 4. 一模一样的句子隔二十天以上；说过的记在手机里（services/talk.ts），重开 App 重排也认得。钟点、倒数、胎神在哪是当天的数，不算。
  * 5. 不叫人睡觉、回家歇着（坐月子的除外）。
- * 6. 响的时候已经过了的钟点不写（hoursFrom）。
+ * 6. 钟点不在这里挑：goodHours.ts 一处算，响的时候已经过了的由它去掉。
  * 7. 除夕到初三只说过年的事，不叫人动身、不列宜忌。
  */
-import type { DigestDay } from './digest';
+import { nice, type DigestDay } from './digest';
 import { shortSay, type ForMe, type Kind, type Word } from './forMe';
 import { REST } from './homeSay';
 
@@ -19,11 +19,11 @@ export const cellsOf = (f: Pick<ForMe, 'items'>): Cell[] => f.items.map((x) => (
 export interface Lead { k: Kind; slow: boolean; head: string; say: string }
 /**
  * 说过、排好的一天。d 是说的哪一天（前一晚说的也记在那天名下）；say 整段，按「今天」写；brief 和别的提醒并成一条时用的短的；s 里面的每一句，查重用；
- * t、yi 给小组件：大字、没有大事可办时「宜」那行；h 平常办事的钟点（过年、坐月子不给）；tip 当天那件小事（换过的），首句也用它；key 变了（刚填生日、刚定了日子）就重挑。
+ * t、yi 给小组件：大字、没有大事可办时「宜」那行；mute 这天不说钟点（过年、坐月子、说家里的事）；tip 当天那件小事（换过的），首句也用它；key 变了（刚填生日、刚定了日子）就重挑。
  */
-export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; h?: string; tip?: { t: string; s: string }; key: string }
-/** who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪。 */
-export interface TalkOpt { preg?: boolean; yue?: boolean; far?: boolean; who?: string; name?: string; tai?: string; /** 常跑车的，今天出远门行不行那一句（domain/drive.ts） */ trip?: string }
+export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; key: string }
+/** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，要紧的放哪天「1月2日（周六）」（forMe.ts slowTo）。 */
+export interface TalkOpt { preg?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常跑车的，今天出远门行不行那一句（domain/drive.ts） */ trip?: string }
 
 /** 同一句话隔几天才能再说。 */
 export const AGAIN_DAYS = 20;
@@ -50,15 +50,12 @@ export function pickLead(d: string, cells: Cell[], past: Talk[], o: Pick<TalkOpt
   return cells.filter((x) => x.word !== '照常' && !x.say.startsWith('两') && !(weekend && /领导谈|汇报|下班/.test(x.say))).map(leadOf).filter(ok).sort((a, b) => score(b) - score(a))[0];
 }
 
-/** 宜的事说成平常话；考试、上任的日子不是自己挑的，不列。平常人常办的在前。 */
-const NICE: [RegExp, string][] = [[/^理发/, '理发'], [/^宴客/, '请客吃饭'], [/^出行/, '出远门'], [/^收账/, '收账'], [/^买车/, '买车'], [/^签约/, '签约'], [/^搬家/, '搬家'], [/^订婚/, '订婚'], [/^(结婚|嫁娶|婚嫁)/, '结婚'], [/^入学/, '报名上课'], [/^室内装修/, '装修'], [/^开业/, '开业'], [/^破土/, '动土'], [/^买房/, '买房'], [/^(安床|借出)/, '']];
-const nice = (xs: string[]) => NICE.filter(([re, n]) => n && xs.some((x) => re.test(x))).map(([, n]) => n);
 const YI: ((x: string) => string)[] = [(x) => `今天宜${x}`, (x) => `今天${x}正合适`, (x) => `今天适合${x}`, (x) => `要${x}的，今天可以`, (x) => `想${x}的，今天正好`, (x) => `${x}可以挑今天`, (x) => `今天${x}不错`];
 const JI_DAY: ((x: string) => string)[] = [(x) => `今天日子吉利，宜${x}`, (x) => `今天是个好日子，${x}正合适`, (x) => `今天是吉日，要${x}的可以办`, (x) => `今天日子好，${x}可以安排上`];
 /** 大事不宜的日子，换着说，四天里最多一回。 */
 const BIG = ['大事另挑日子', '搬家、签约这类换一天', '要紧的大事别排今天', '大事往后放一放', '搬家、开业这些不赶今天'];
-/** 出门要缓的：先说近处照常。 */
-const MEN = ['上班、近处照常，长途改天', '近处随便走，远路改天', '上下班照常，出远门另挑一天', '买菜、跑腿照常，长途往后放', '市里走动照常，远门换一天', '家附近照常走，不赶远路', '平常出门没事，长途缓一缓', '附近办事照常，跑长途的改天'];
+/** 四格全缓的那天。 */
+const EASY = ['不用赶，照平常过', '慢慢来，手头的照做', '不赶进度，一件件来', '照平常过，大主意先放放'];
 /** 当天的小事是叫人歇着的，或和「缓一缓」的那一格打架，换这几件白天做得了的。 */
 const DAY_TIP = ([['适合刷刷鞋', '常穿的两双鞋，刷一刷晾上'], ['适合学道新菜', '照着视频学一道菜，做给家里人尝尝'], ['适合擦擦屏幕', '手机、眼镜擦干净，看着舒服'], ['适合写张单子', '这几天要办的，写在一张纸上'], ['适合听听老歌', '路上放几首老歌，心情松快点'], ['适合换个壁纸', '手机换张喜欢的壁纸，天天看着'], ['适合理理背包', '包里的杂物倒出来，用不着的拿走']] as const).map(([t, s]) => ({ t, s }));
 const WHO: ((w: string) => string)[] = [(w) => `今天冲${w}，${w === '你' ? '' : `${w}的`}大事另挑日子，上班、出门照常`, (w) => `今天冲${w}，签约、搬家这类换一天，平常过日子没影响`, (w) => `今天冲${w}，要紧的事往后放，平常事照做`];
@@ -74,10 +71,16 @@ const NIAN: Record<string, [string, string, string, string]> = {
 /** 除夕到初三，过年那几句；别的日子没有。 */
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
+/** 发给别人看的那句：同样的宜、同一件小事，不带他自己的四格和家里的事。 */
+export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): string {
+  const yi = nice(x.yi).slice(0, 2).join('、');
+  return stop(nianOf(x)?.[1] ?? (yi ? `今天宜${yi}` : `今天${tip.t}：${tip.s}`));
+}
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: TalkOpt = {}): Talk {
+  const year = nianOf(x);
   const d = x.d, once = (xs: string[]) => xs.find((v) => !said(past, d, v));
-  const h = hoursFrom(x.h);
+  const mute = o.yue ? { mute: true as const } : {};
   // 周末不提上班
   const off = (xs: string[]) => (/[六日]$/.test(x.w) ? xs.filter((v) => !/上班|上下班/.test(v)) : xs);
   const slow = (k: Kind) => !!f?.some((c) => c.k === k && c.word === '缓一缓');
@@ -93,13 +96,12 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
     const key = [f?.map((c) => c.word[0]).join('') ?? '', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t, o.trip && 'c'].map((v) => v || '').join('|');
     return { d, s: [...parts.map((p) => p.k), ...(warn ? [how] : [])], say: lines.join(''), brief: lines.slice(0, at ? 2 : 1).join(''), t, ...(yi ? { yi } : {}), key, ...more };
   };
-  const year = nianOf(x);
   if (year) { // 过年四天：只说过年的事
     put(year[o.yue ? 3 : 1]);
     if (o.who && !o.yue) put(`今天冲${o.who}，大事年后再办，过年照常`);
-    return end(year[o.yue ? 2 : 0], year[o.yue ? 2 : 0]);
+    return end(year[o.yue ? 2 : 0], year[o.yue ? 2 : 0], { mute: true });
   }
-  if (x.own) { put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, '')); return end(x.t); }
+  if (x.own) { put(x.s.replace(/，早点(睡|歇着)(?=。|$)/, '').replace(/。$/, '')); return end(x.t, undefined, { own: true, mute: true }); }
   put(x.e?.replace(/。$/, ''));
   put(o.trip || undefined);
   // 平常人自己挑日子办的，最多两件；他自己三件以上要缓的，不说日子吉利（首句也这么说，N08-2）
@@ -108,29 +110,30 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
     put(once(off((o.yue ? WHO_YUE : o.preg ? WHO.slice(1) : WHO).map((s) => s(o.who!)))));
     const small = yi.filter((v) => /理发|吃饭/.test(v));
     if (small.length) put(`${small.join('、')}可以`);
-    return end(`冲${o.who}，大事另挑`, x.yi.length ? undefined : o.yue ? '陪宝宝，照常过' : o.preg ? '平常过日子照常' : '上班、平常出门照常', o.yue ? {} : { h });
+    if (o.shop) put(`也${x.p.t}`);
+    return end(`冲${o.who}，大事另挑`, x.yi.length ? undefined : o.yue ? '陪宝宝，照常过' : o.preg ? '平常过日子照常' : '上班、平常出门照常', mute);
   }
   // 有平常人会办的宜，三处都先说它（N09-新2），四格那句接在后面
-  const lead = f && pickLead(d, f, past, o);
+  const all = !o.yue && !!f?.length && f.every((c) => c.word === '缓一缓'), lead = f && !all ? pickLead(d, f, past, o) : undefined;
   const whose = o.name && o.name !== '你' ? o.name : '';
   const forms = x.j && (f?.filter((c) => c.word === '缓一缓').length ?? 0) < 3 ? JI_DAY : YI;
   const good = [yi.join('、'), ...yi].filter(Boolean).flatMap((n) => once(forms.map((s) => s(n))) ?? [])[0];
-  const big = o.yue || lead ? [] : nice(x.ji.filter((v) => !((o.far || o.preg) && /出行/.test(v)))).slice(0, 2);
+  const big = o.yue || lead || all ? [] : x.ji.some((v) => v.endsWith('大事')) ? ['大事'] : nice(x.ji.filter((v) => !((o.far || o.preg) && /出行/.test(v)))).slice(0, 2);
   put(good && `${good}${big.length ? `；${big.join('、')}另挑日子` : ''}`, good);
-  if (lead) put(`${good ? (lead.slow ? '只是' : '') : '今天'}${whose}${lead.head}：${lead.say}`, lead.say);
+  const easy = all ? once(EASY) ?? EASY[0] : '';
+  if (all) put(`${good ? '别的' : '今天'}${easy}${o.best ? `，要紧的放 ${o.best}` : ''}`, easy);
+  else if (lead) put(`${good ? (lead.slow ? '只是' : '') : '今天'}${whose}${lead.head}：${lead.say}`, lead.say);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的、二十天内说过的，换一件
   const whole = !parts.length || (!!o.yue && !x.yi.length), form = (t: { t: string; s: string }) => (whole ? t.s : `也${t.t}`);
   const no = (t: { t: string; s: string }) => said(past, d, form(t)) || (!o.yue && (REST.test(t.t + t.s) || TIP_OF.some(([re, k]) => re.test(t.t + t.s) && (slow(k) || lead?.k === k))));
   // 都说过了，挑隔得最久的
   const ago = (t: { t: string; s: string }) => Math.min(99, ...past.filter((v) => v.d < d && (v.s.includes(t.s) || v.s.includes(`也${t.t}`))).map((v) => daysTo(d, v.d)));
-  const tip = no(x.p) ? DAY_TIP.find((t) => ago(t) >= AGAIN_DAYS) ?? [x.p, ...DAY_TIP].sort((a, b) => ago(b) - ago(a))[0] : x.p;
-  if (parts.length < 2 || o.yue) put(whole ? (parts.length ? tip.s : `今天${tip.t}：${tip.s}`) : `${lead?.slow ? '' : '也'}${tip.t}`, form(tip));
-  // 末尾一句：出门要缓的先说近处照常，七天两回；大事不宜的四天一回
-  const plain = !o.yue && !x.yi.some((v) => /出行/.test(v));
-  const men = plain && slow('men') && !o.far && !o.preg && lately(past, d, MEN, 7) < 2 ? once(off(MEN)) : undefined;
-  put(men ?? (plain && !yi.length && x.ji.length && !lately(past, d, BIG, 4) ? once(BIG) : undefined));
-  const t = lead ? (yi.length ? `宜${yi[0]}，${whose}${lead.head}` : `${whose}${lead.head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
-  return end(t, x.yi.length ? undefined : tip.s, { ...(o.yue ? {} : { h }), tip: { t: tip.t, s: tip.s }, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
+  const tip = !o.shop && no(x.p) ? DAY_TIP.find((t) => ago(t) >= AGAIN_DAYS) ?? [x.p, ...DAY_TIP].sort((a, b) => ago(b) - ago(a))[0] : x.p;
+  if (parts.length < 2 || o.yue || o.shop) put(whole ? (parts.length ? tip.s : `今天${tip.t}：${tip.s}`) : `${lead?.slow ? '' : '也'}${tip.t}`, form(tip));
+  // 末尾一句：大事不宜的四天一回
+  put(!o.yue && !yi.length && x.ji.length && !lately(past, d, BIG, 4) ? once(BIG) : undefined);
+  const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${lead.head}` : `${whose}${lead.head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
+  return end(t, x.yi.length ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
 }
 /** 往后每一天的话，一天接一天挑。past：手机里记着说过的；已经响过的那天照原话，不重挑。 */
 export function talksOf(days: DigestDay[], past: Talk[], cells: (d: string) => Cell[] | undefined, opt: (x: DigestDay) => TalkOpt): Talk[] {
@@ -140,10 +143,4 @@ export function talksOf(days: DigestDay[], past: Talk[], cells: (d: string) => C
     all.push(was ?? t);
     return was ?? t;
   });
-}
-/** 「7–9、13–15 点」里还用得上的：响的那会儿已经过了的去掉，过了一半的从整点起；清早 5 点以前、夜里 9 点以后的不算平常办事的钟点。from「08:00」，前一晚说第二天的给空。 */
-export function hoursFrom(h = '', from = ''): string {
-  const now = Math.max(5, from ? Number(from.slice(0, 2)) + (from.slice(3) > '00' ? 1 : 0) : 0);
-  const xs = h.replace(/ ?点$/, '').split('、').map((v) => v.split('–').map(Number)).filter(([a, b]) => a < b && a < 21 && b > now).map(([a, b]) => `${Math.max(a, now)}–${b}`);
-  return xs.length ? `${xs.join('、')} 点` : '';
 }

@@ -6,7 +6,7 @@ import { zhuFor, type Jia } from './jia';
  * 按「我家」去掉和主事的人（选日子推荐时辰看的那一两位，zhuFor 的 gz、nv）生肖相冲的时辰（第七轮 J6：今日「好时辰」推荐了冲本人的申时，
  * 选日子同一人写「避开申时」）。去掉的另说一句；时辰盘仍是通用的。
  */
-export function hoursFor(hours: ZiliaoHour[], jia: Jia): { hours: ZiliaoHour[]; off: { zhi: string; who: string }[] } {
+export function hoursFor<T extends Pick<ZiliaoHour, 'zhi'>>(hours: T[], jia: Jia): { hours: T[]; off: { zhi: string; who: string }[] } {
   const z: Zhu = zhuFor(jia) ?? {};
   const ZHI = '子丑寅卯辰巳午未申酉戌亥';
   const ppl = ([[z.gz, z.who?.[0]], [z.nv, z.who?.[1]]] as const).filter((p): p is readonly [string, string] => !!p[0] && !!p[1]);

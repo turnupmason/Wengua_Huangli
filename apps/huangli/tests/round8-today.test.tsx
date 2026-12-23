@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { leafOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { cityName, cityZones, type ZiliaoHour } from '../src/domain/almanacShared';
-import { todayHoursPick, todayShareText } from '../src/domain/share';
+import { todayHoursPick } from './hours-help';
+import { todayShareText } from '../src/domain/share';
 import { leafSummary, leafTags, smallSay } from '../src/domain/plain';
 import { holidayLine, holidayOf, holidayShort } from '../src/domain/holidays';
 import { ownNamesIn, toFan } from '../src/domain/fanti';
@@ -38,7 +39,7 @@ describe('D2 首屏好时辰挑法', () => {
   it('白天先按等级挑（白天没有大吉，推白天的次吉，不推夜里的大吉）', () => {
     const hs = [h('子', '大吉'), h('丑', '大吉'), h('辰', '次吉'), h('酉', '次吉'), h('午', '凶')];
     expect(todayHoursPick(hs).pick.map((x) => x.zhi)).toEqual(['辰', '酉']);
-    expect(todayHoursPick([h('子', '大吉'), h('午', '凶')]).pick.map((x) => x.zhi)).toEqual(['子']);
+    expect(todayHoursPick([h('子', '大吉'), h('午', '凶')]).pick).toEqual([]); // 第十四轮：半夜的不顶上，就是不用挑（N12-5）
   });
   it('子时是前一天 23–1 点：过了 1 点就算已过', () => {
     expect(pastRecommendations([{ zhi: '子' }, { zhi: '辰' }], 0)).toEqual([]);

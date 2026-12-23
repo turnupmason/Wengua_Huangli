@@ -4,7 +4,7 @@
  */
 import { follow } from '../../domain/fanti';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, PAD, footH, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -54,7 +54,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const fit = wrapRows(m, x.big, bigW, 2);
   // 冒号后先断（「梦见被蛇追着咬：」「多半是有件事想躲」），再看逗号、顿号
   const cuts = [...x.big.matchAll(/[：，、；]/g)].map((c) => c.index! + 1).filter((i) => m(x.big.slice(0, i - 1)) <= bigW /* 行尾的标点悬在外面 */ && m(x.big.slice(i)) <= bigW && i < x.big.length);
-  const cut = cuts.find((i) => x.big[i - 1] === '：') ?? cuts.find((i) => x.big[i - 1] !== '、') /* 顿号后面不断，实在没有别的才断（N11-新2） */ ?? cuts[0];
+  const cut = cuts.find((i) => x.big[i - 1] === '：') ?? cuts.find((i) => x.big[i - 1] !== '、') /* 顿号后面不断，实在没有别的才断，断在最中间，不剩两个字单独一行（N11-新2） */ ?? cuts.sort((a, b) => Math.abs(2 * a - x.big.length) - Math.abs(2 * b - x.big.length))[0];
   // 第十一轮 p21-N7：两行还放不下的，结论（冒号后）留作大字，前半截放小字，不截成「多半是…」
   const colon = !cut && fit.at(-1)!.endsWith('…') && !x.big.endsWith('…') ? x.big.indexOf('：') : -1;
   const big = colon > 0 ? wrapRows(m, x.big.slice(colon + 1), bigW, 2) : fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
@@ -66,7 +66,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const yRule = yBig + (big.length - 1) * 100 + sub.length * 56 + 70;
   const top = yRule + 84;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
-  canvas.height = top + need + footH(!!x.qr) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
+  canvas.height = top + need + footH(!!qrOf(x.qr?.url)) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
   const h = canvas.height;
   const { ink } = cardInk(x);
   paintLeaf(ctx, h, { left: x.tool, sang: x.sang });
@@ -105,7 +105,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     }
     y += 24;
   }
-  paintFooter(ctx, h, { qr: x.qr?.url, caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
+  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: '传统说法，只作民俗文化参考', accent: ink });
 }
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */

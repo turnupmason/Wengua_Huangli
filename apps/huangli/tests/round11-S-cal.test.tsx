@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { calendarOf } from '../server/ical';
 import { digestOf } from '../server/digest';
 import { todayZiliao } from '../server/today-extra';
-import { todayHoursPick } from '../src/domain/todayShare';
+import { todayHoursPick } from './hours-help';
 import { calDay } from '../src/domain/calTimes';
 import { AddToCalendar } from '../src/ui/AddToCalendar';
 

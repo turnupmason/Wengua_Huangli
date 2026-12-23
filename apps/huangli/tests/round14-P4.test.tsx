@@ -1,7 +1,7 @@
 /** 30 天验收第四轮丙组（编号见 liu30/gai4.md 丙 1～17）。 */
 process.env.TZ = 'Asia/Shanghai';
 import { fireEvent } from '@testing-library/react';
-import { answerTeaser } from '../server/almanac';
+import { answerTeaser, basisOf } from '../server/almanac';
 import { asks, askSay, finWord } from '../src/domain/after';
 import { goAnyway } from '../src/domain/calendarShare';
 import { calAm, calTimes } from '../src/domain/calTimes';
@@ -25,6 +25,7 @@ import { readRemind } from '../src/services/remind';
 import { calSays, hushDay, thenOf } from '../src/services/nextAsk';
 import { addPicked, comingDates, pickChanges, sawChange } from '../src/services/picked';
 import type { Teaser } from '../src/services/api';
+import { zhuFor } from '../src/services/jia';
 import { kaigongRows, quitRows } from '../src/ui/OwnDays';
 import { pickedChoices } from '../src/ui/ProView';
 import { fill, see, settle, setup, tap, type Look } from './one-voice/kit';
@@ -267,6 +268,12 @@ describe('丙 13：装修是开工，不是办完', () => {
 });
 
 describe('丙 14：钟点先说白天的', () => {
+  it('N24 那家（妻子属狗，辰时冲她）：搬家 4/2 说 13–15 点，装修 12/25 说 9–11 点', () => {
+    for (const [ev, d, at] of [['banjia', '2027-04-02', '13–15 点'], ['zhuangxiu', '2026-12-25', '9–11 点']] as const) {
+      const x = basisOf(d, ev, undefined, zhuFor({ birth: '1992-05-20', nvBirth: '1994-09-03', single: false, shan: '子', kids: [] } as never, ev));
+      expect(hourUse(ev, x.judged, x.hours!).t, ev).toContain(at);
+    }
+  });
   const H = (zhi: string, verdict: string) => ({ zhi, verdict, range: { 巳: '9–11 点', 未: '13–15 点', 酉: '17–19 点', 戌: '19–21 点' }[zhi]! }) as never;
   it('白天有次吉，就不推傍晚、夜里的大吉；白天没有的，照常白天去', () => {
     for (const ev of ['banjia', 'zhuangxiu', 'qiusi', 'qifu', 'jisi'] as const) {

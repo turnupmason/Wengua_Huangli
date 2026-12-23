@@ -35,11 +35,9 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
       <ol className="zl-clock" aria-label="十二时辰吉凶">
         {hours.map((h) => (
           <li key={h.zhi} data-lv={h.verdict} className={`${verdictClass(h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
-            {h.zhi === now && <i className="zl-now">现在</i>}
+            {h.zhi === now && <i className="zl-now">现在{chong?.has(h.zhi) && `·冲${chong.get(h.zhi)}` /* 「冲你」不被「现在」盖掉（N10-2） */}</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
-            {/* 第十轮复测 p28-N2：十一个格子都套红圈看不出哪个能用；红圈只给跨交节的那一个，其余「交节前」用灰字 */}
-            {h.zhi !== now && preOff(h) && <i className="zl-now is-pre is-old" aria-hidden="true">交节前</i>}
-            {h.zhi !== now && jieTag(h) && !preOff(h) && <i className="zl-now is-pre" aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
+                        {h.zhi !== now && jieTag(h) && !preOff(h) && <i className="zl-now is-pre" aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
             {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i>}
             {h.zhi !== now && farTag(h) && <i className="zl-now is-far" aria-hidden="true">长途避</i>}
             <b>{tidy([h.zhi, "时"])}</b>
@@ -47,10 +45,10 @@ export function HourClock({ hours, caption, now, off, chong, far }: { hours: Zil
             <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
-            <em>{chong?.has(h.zhi) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : h.verdict}</em>
+            <em>{chong?.has(h.zhi) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : <>{preOff(h) && <small>上月</small> /* 等级是按上个月排的（D-0035 F20），标明白，不看成这会儿就是「大吉」（N18-7） */}{h.verdict}</>}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
-            {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处照常' : '可出门'}</small>}
+            {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ (/凶/.test(h.verdict) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处照常' : '近处可出门'}</small>}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>
@@ -87,7 +85,7 @@ export function HourList({ hours, name, ppl, shop, rec, off }: { hours: ZiliaoHo
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{tidy(preOff(h) ? '交节前' : jieTag(h)) /* 走查 2026-12-20 C1：「按上月」由下面正文说，标题不重复 */}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
-              <em className={verdictClass(preOff(h) || off?.has(h.zhi) ? '平' : h.verdict)}>{preOff(h) ? '不用' : off?.has(h.zhi) ? '不推荐' : h.verdict}</em>
+              <em className={verdictClass(preOff(h) || off?.has(h.zhi) ? '平' : h.verdict)}>{preOff(h) ? '不用' : off?.has(h.zhi) ? '不推荐' : <>{preOff(h) && <small>上月</small> /* 等级是按上个月排的（D-0035 F20），标明白，不看成这会儿就是「大吉」（N18-7） */}{h.verdict}</>}</em>
             </p>}>
             <p className="zl-say">{tidy([<b>{tidy(hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, '') + '：')}</b>, tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
             <details className="zl-hmore">

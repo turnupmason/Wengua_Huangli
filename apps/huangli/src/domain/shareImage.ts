@@ -11,7 +11,7 @@ import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, daySh
 import { bigNo } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
-import { shortOf, showPreview } from './shareDelivery';
+import { noQr, redrawOf, shortOf, showPreview } from './shareDelivery';
 export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
@@ -49,6 +49,9 @@ export const PAD = 36;
 const RADIUS = 40;
 export const BAND = 176;
 /** 页脚（撕页栏）高：有二维码时码在左、字在右。 */
+let sawQr = false;
+/** 这张图印哪个码：选了不带码的不印。画法里只问这里。 */
+export const qrOf = (qr?: string) => { if (qr) sawQr = true; return noQr() ? undefined : qr; };
 export const footH = (qr: boolean) => (qr ? 420 : 250);
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -437,7 +440,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const yRule = ySub + 56;
   const top = yRule + 84;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
-  canvas.height = top + need + footH(!!x.qr) + PAD;
+  canvas.height = top + need + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
   paintLeaf(ctx, h, { left: ym, sang: x.sang }); // 品牌在底部撕页栏，顶条不重复
   const text = (s: string, yy: number, font: string, color = INK) => {
@@ -474,7 +477,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
     }
     y += 24;
   }
-  paintFooter(ctx, h, { qr: x.qr, caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent }); // 第四轮 O-10
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent }); // 第四轮 O-10
 }
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
@@ -538,7 +541,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const yCols = ySum + 30 + sum.length * 60 + 40;
   const yInfo = yCols + colH + 40;
   const infoH = info.reduce((n, r) => n + r.lines.length * 56 + 40, 0);
-  canvas.height = yInfo + infoH + 30 + footH(!!x.qr) + PAD;
+  canvas.height = yInfo + infoH + 30 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
   paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '' }); // 和 App 里那一页一样：年月 · 丙午马年
   paintHero(ctx, yHero, hero);
@@ -581,7 +584,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
       yy += 60;
     }
   };
-  col(IL, calm ? '常' : '宜', GREEN, 'rgba(39, 106, 63, 0.07)', yiRows, []); // 第四轮 E-15：宜栏空也写一句
+  col(IL, '宜', GREEN, 'rgba(39, 106, 63, 0.07)', yiRows, []); // 第四轮 E-15：宜栏空也写一句
   col(IL + colW + 28, '忌', RED, 'rgba(184, 38, 26, 0.06)', jiRows, jiNote); // 第五轮 E-15：神煞名另说
   // 细线表格
   y = yInfo;
@@ -603,11 +606,11 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     y += r.lines.length * 56 + 40;
   }
   ctx.textAlign = 'center';
-  paintFooter(ctx, h, { qr: x.qr, caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent: ZHU }); // 第四轮 O-10
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent: ZHU }); // 第四轮 O-10
 }
 
 /** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁）：日期、总评一句、宜忌各三件、二维码。 */
-/** 没有宜办的大事那天，图上不印「宜 没有特别宜办的大事」（第十一轮 r38-4：没人会发一张「今天啥也不行」）：左边改「常」，写平常能照做的；总评没说照常的不改。 */
+/** 没有宜办的大事那天，图上不印「宜 没有特别宜办的大事」（第十一轮 r38-4：没人会发一张「今天啥也不行」）：左边写平常能照做的（原来印个「常」字，没人看得懂，N13-3）；总评没说照常的不改。 */
 export const calmDay = (x: Pick<TodayImageContent, 'yi' | 'summary'>) => (!x.yi.length && /上班、(平常)?出门照常/.test(x.summary) ? ['上班、上学', '平常出门'] : null);
 export const shortSummary = (s: string) => /^.+?[。；]/.exec(s)?.[0].replace(/；$/, '。') ?? s;
 export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) {
@@ -634,7 +637,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   y += 30;
   const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : bigNo(x)) : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
   const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
-  const mid: [string, string, string][] = calm && !/^这天(?!适合|是)|上班、/.test(lead) ? [['常', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['常', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
+  const mid: [string, string, string][] = calm && !/^这天(?!适合|是)|上班、/.test(lead) ? [['宜', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['宜', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
   for (const [label, body, color] of mid) {
     ctx.beginPath();
     ctx.arc(IL + 40, y, 38, 0, Math.PI * 2);
@@ -650,7 +653,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
     ctx.fillText(body, IL + 108, y + 15, IR - IL - 108);
     y += row;
   }
-  shortFooter(ctx, yFoot, x.qr, ZHU);
+  shortFooter(ctx, yFoot, qrOf(x.qr), ZHU);
 }
 /** 两种短版共用的撕页栏。 */
 function shortFooter(ctx: CanvasRenderingContext2D, yFoot: number, qr: string | undefined, ink: string) {
@@ -712,7 +715,7 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
     ctx.font = `38px ${SANS}`;
     for (const t of r) { ctx.fillText(t, IL + 36, y); y += 54; }
   }
-  shortFooter(ctx, yFoot, x.qr, accent);
+  shortFooter(ctx, yFoot, qrOf(x.qr), accent);
 }
 
 /**
@@ -735,13 +738,18 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   };
   // 宋体按字分片下载：先空画一遍记下用到的字，把这些字的字形取来再真画（不然图上的字退成别的字体）
   const seen = new Map<string, string>();
+  sawQr = false;
   paint(document.createElement('canvas'), seen);
+  const hasQr = sawQr;
   await Promise.all([...seen].map(([font, text]) => document.fonts?.load(font, text).catch(() => [])));
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   paint(canvas);
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
-  return blob ? new File([blob], name, { type: 'image/png' }) : null;
+  if (!blob) return null;
+  const file = new File([blob], name, { type: 'image/png' });
+  if (hasQr) redrawOf.set(file, () => renderPng(draw, name));
+  return file;
 }
 export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
   const file = await renderPng(draw, name);

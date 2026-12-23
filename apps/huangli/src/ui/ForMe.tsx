@@ -4,18 +4,17 @@
  */
 import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, mostSlow, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { homeNow } from '../services/digest';
-import { forMeDays } from '../services/forMe';
-import { leadOn, readTalks } from '../services/talk';
-import type { LeadTalk } from '../domain/todayLead';
+import { meetOf } from '../services/meet';
+import { useTa } from '../services/ta';
 import { eventState } from '../services/homeLine';
 import { jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
-import { useTa } from '../services/ta';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, lazyRetry, useRemote } from './common';
+import { useDays } from './LeadSay';
 import { BirthInput } from './PickJiaCard';
 import { tidy, withGo } from './tidy';
 import './ForMe.css';
@@ -46,29 +45,13 @@ const tell = () => subs.forEach((f) => f());
 const setSwap = (v: boolean) => { swapped = v; tell(); };
 const smooth = (f: Day) => f.items.filter((x) => x.word === '顺').length;
 /** 今天全缓、刚填完生日的，说往后最顺的一天；自己这天就一样顺的不说。「往后几天」照着它，不另说一天（r14-K）。 */
-const bestOf = (f: Day, days: Day[]) => { const b = fresh || allSlow(f) ? bestDay(days.filter((x) => x.date > f.date)) : undefined; return b && smooth(b) > smooth(f) ? b : undefined; };
+const bestOf = (f: Day, days: Day[]) => { const b = allSlow(f) ? slowTo(f, days) : fresh ? bestDay(days.filter((x) => x.date > f.date)) : undefined; return b && smooth(b) > smooth(f) ? b : undefined; };
 function useWho(): { me?: Who; other?: Who; jia: Jia } {
   const [jia] = useJia();
   const s = useSyncExternalStore((f) => { subs.add(f); return () => void subs.delete(f); }, () => swapped);
   const [a, b] = adults(jia);
   return s && b ? { me: b, other: a, jia } : { me: a, other: b, jia };
 }
-const useDays = (birth: string | undefined, from: string, n: number, jia: Jia) => {
-  const key = birth && birth <= from ? `forme:${birth}:${from}:${n}:${JSON.stringify(jia)}` : null;
-  const r = useRemote(key, () => forMeDays(birth!, from, n, jia).then((days) => ({ key, days })));
-  return { days: r.data?.key === key ? r.data?.days : undefined, failed: !!key && !!r.error };
-};
-
-/** 今日页首句要的：今天四格里拿哪一格打头、当天那件小事，和提醒、小组件同取 services/talk.ts（D-0044）。不画东西。 */
-export function LeadSay({ onSay }: { onSay: (x: LeadTalk & { d: string }) => void }) {
-  const [jia] = useJia();
-  const today = nowClock().day, birth = adults(jia)[0]?.birth;
-  const { days, failed } = useDays(birth, today, 8, jia);
-  const f = days?.[0], wait = !!birth && birth <= today && !f && !failed;
-  useEffect(() => { if (!wait) onSay({ d: today, lead: f && leadOn(f), tip: readTalks().find((x) => x.d === today)?.tip }); }, [wait, f, today, onSay]);
-  return null;
-}
-
 const Cell = ({ name, word, say }: { name: string; word: string; say: string }) => <><span>{name}<span className="fm-w" data-w={word}>{word}</span></span><span data-w={word}>{say}</span></>;
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
 const full = (x: Item, day: string) => sayOn(x.say.startsWith('两种说法') ? `${shortSay(x.say)}。${x.say.split('；')[0]}` : x.say, day);
@@ -79,7 +62,7 @@ const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。
  * flip：晚上 9 点以后先给明天的，头上一个按钮换回今天的。
  */
-export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlow, flip }: { /** 三件以上缓一缓的是哪几天：今日页首句照着说 */ onSlow?: (days: string) => void; date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void } }) {
+export function ForMe({ date, member = false, ask = false, onClose, onDay, flip }: { date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void } }) {
   const { me, other, jia } = useWho();
   const today = nowClock().day;
   const tm = plus(today, 1);
@@ -87,8 +70,6 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlo
   // 今天、明天一起取 8 天，下面往前看的几句用同一份
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
-  const slowDays = days?.filter(mostSlow).map((x) => x.date).join();
-  useEffect(() => { if (slowDays !== undefined) onSlow?.(slowDays); }, [slowDays, onSlow]);
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && near).Component;
   if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <SafariSay home />;
   if (me.birth > date) return null;
@@ -157,13 +138,16 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const today = nowClock().day, tm = plus(today, 1);
   const { days } = useDays(me?.birth, today, 8, jia);
   const [open, setOpen] = useState(false);
+  const ta = useTa(), key = days ? `meet8:${me?.birth}:${today}:${JSON.stringify([jia, ta])}` : null;
+  const met = useRemote(key, () => meetOf(days!));
   if (!me || me.birth > today || !days || tm > MAX_DAY) return null;
   // 从明天挑起：跳过明天的话，明天就能剪头发却写「理发挑下周三」，和「这一周」打架
   // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
   const cut = eventState('titou', today);
   const best = up ? undefined : bestOf(days[0], days);
-  const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '出门' })[x.kind]));
-  const week = homeNow(today).yue?.(today) ? '' : weekLine(weekPicks(days.slice(1)).filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
+  const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
+  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined;
+  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet }] : []), ...weekPicks(days.slice(1))].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
   return (
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1))}</span></button>}

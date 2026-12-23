@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { tidy } from '../src/ui/tidy';
 import { festNoTravelDup } from '../src/domain/plain';
 import { bjLocal } from '../src/domain/almanacShared';
-import { todayHoursShort } from '../src/domain/share';
+import { todayHoursShort } from './hours-help';
 import { chongLine } from '../src/domain/pro';
 import { TimeZh } from '../src/ui/dianji/toolKit';
 import { pickSource } from './pickSource';
@@ -46,11 +46,6 @@ describe('说法', () => {
     const h = (zhi: string, verdict: string) => ({ zhi, verdict, notes: [], range: '', yiBy: [], jiBy: [] }) as never;
     expect(todayHoursShort([h('申', '大吉')])).toBe('好时辰：申时（15–17 点，大吉）');
     expect(todayHoursShort([h('辰', '次吉')])).toBe('好时辰：辰时（7–9 点，次吉）');
-  });
-  it('首屏好时辰：写「平常办事好时辰」，白天没有的也用同一个开头', () => {
-    const t = src('src/ui/TodayView.tsx');
-    expect(t).toContain("const famHours = '平常办事好时辰';"); // 第十轮复测 p30-N3、v5-N6：写明这一行是平常办事用的
-    expect(t).toContain('`${famHours}：白天没有$1，$2`');
   });
   it('日课单冲煞一句括号后补逗号', () => {
     expect(chongLine('2027-02-04')).toMatch(/^冲猴（\S\S、\S\S正冲），煞北，属猴 /);

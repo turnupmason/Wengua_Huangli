@@ -53,14 +53,14 @@ export interface Holiday { name: string; work?: true; guess?: true }
 /** 第一个收录的年份。 */
 export const FIRST_YEAR = 2026;
 
-/** 大陆已公布：放假区间 [起, 止, 名]（止含当天），调休上班日。 */
-const CN_PUBLISHED: Record<number, { off: [string, string, string][]; work: string[] }> = {
+/** 大陆已公布：放假区间 [起, 止, 名, 节日当天]（止含当天；没写当天的就是头一天），调休上班日。 */
+const CN_PUBLISHED: Record<number, { off: [string, string, string, string?][]; work: string[] }> = {
   2026: {
-    off: [['01-01', '01-03', '元旦'], ['02-15', '02-23', '春节'], ['04-04', '04-06', '清明节'], ['05-01', '05-05', '劳动节'], ['06-19', '06-21', '端午节'], ['09-25', '09-27', '中秋节'], ['10-01', '10-07', '国庆节']],
+    off: [['01-01', '01-03', '元旦'], ['02-15', '02-23', '春节', '02-17'], ['04-04', '04-06', '清明节', '04-05'], ['05-01', '05-05', '劳动节'], ['06-19', '06-21', '端午节'], ['09-25', '09-27', '中秋节'], ['10-01', '10-07', '国庆节']],
     work: ['01-04', '02-14', '02-28', '05-09', '09-20', '10-10'],
   },
   2027: {
-    off: [['01-01', '01-03', '元旦'], ['02-05', '02-13', '春节'], ['04-03', '04-05', '清明节'], ['05-01', '05-05', '劳动节'], ['06-09', '06-09', '端午节'], ['09-15', '09-15', '中秋节'], ['10-01', '10-07', '国庆节']],
+    off: [['01-01', '01-03', '元旦'], ['02-05', '02-13', '春节', '02-06'], ['04-03', '04-05', '清明节', '04-05'], ['05-01', '05-05', '劳动节'], ['06-09', '06-09', '端午节'], ['09-15', '09-15', '中秋节'], ['10-01', '10-07', '国庆节']],
     work: ['01-31', '02-14', '05-08', '09-26', '10-09'],
   },
 };
@@ -83,11 +83,11 @@ const HK_PUBLISHED: Record<number, [string, string][]> = {
 // 第八轮 D13（k11、n1、w7、w10）：第 4 项是节日当天（逗号分隔）；区间里其余的日子，平日写「××补假」，周末写「××连假」，不再整段都挂纪念日名
 const TW_PUBLISHED: Record<number, [string, string, string, string?][]> = {
   2026: [
-    ['01-01', '01-01', '开国纪念日'], ['02-14', '02-22', '春节'], ['02-27', '03-01', '和平纪念日', '02-28'], ['04-03', '04-06', '儿童节、清明节', '04-04,04-05'], ['05-01', '05-03', '劳动节', '05-01'],
+    ['01-01', '01-01', '开国纪念日'], ['02-14', '02-22', '春节', '02-17'], ['02-27', '03-01', '和平纪念日', '02-28'], ['04-03', '04-06', '儿童节、清明节', '04-04,04-05'], ['05-01', '05-03', '劳动节', '05-01'],
     ['06-19', '06-21', '端午节', '06-19'], ['09-25', '09-28', '中秋节、孔子诞辰纪念日', '09-25,09-28'], ['10-09', '10-11', '国庆日', '10-10'], ['10-24', '10-26', '台湾光复暨金门古宁头大捷纪念日', '10-25'], ['12-25', '12-27', '行宪纪念日', '12-25'],
   ],
   2027: [
-    ['01-01', '01-03', '开国纪念日', '01-01'], ['02-04', '02-10', '春节'], ['02-27', '03-01', '和平纪念日', '02-28'], ['04-03', '04-06', '儿童节、清明节', '04-04,04-05'], ['04-30', '05-02', '劳动节', '05-01'],
+    ['01-01', '01-03', '开国纪念日', '01-01'], ['02-04', '02-10', '春节', '02-06'], ['02-27', '03-01', '和平纪念日', '02-28'], ['04-03', '04-06', '儿童节、清明节', '04-04,04-05'], ['04-30', '05-02', '劳动节', '05-01'],
     ['06-09', '06-09', '端午节'], ['09-15', '09-15', '中秋节'], ['09-28', '09-28', '孔子诞辰纪念日'], ['10-09', '10-11', '国庆日', '10-10'], ['10-23', '10-25', '台湾光复暨金门古宁头大捷纪念日', '10-25'],
     ['12-24', '12-26', '行宪纪念日', '12-25'], ['12-31', '12-31', '开国纪念日补假'],
   ],
@@ -208,6 +208,8 @@ interface Conversions {
   lunar: (year: number, month: number, day: number) => string;
   qingming: (year: number) => string;
 }
+/** 节日当天才叫「元旦」，假期里别的日子叫「元旦假期」（第十四轮 10-N、N07-5：1 月 1 日的首页写「明天周六，元旦」）。 */
+const holName = (name: string, today: boolean) => (today ? name : `${name === '春节' ? name : name.replace(/节$/, '')}假期`);
 function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Map<string, Holiday> {
   const out = new Map<string, Holiday>();
   if (y < FIRST_YEAR || y > 2099) return out;
@@ -215,7 +217,7 @@ function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Ma
   if (region === 'cn') {
     const pub = CN_PUBLISHED[y];
     if (pub) {
-      for (const [a, b, name] of pub.off) for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, name);
+      for (const [a, b, name, real = a] of pub.off) for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, holName(name, d === `${y}-${real}`));
       for (const w of pub.work) put(`${y}-${w}`, '调休上班', { work: true });
       return out;
     }
@@ -224,13 +226,13 @@ function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Ma
     const g = { guess: true as const };
     put(`${y}-01-01`, '元旦', g);
     const chunjie = lunar(y, 1, 1);
-    for (let i = -1; i <= 2; i++) put(addDays(chunjie, i), '春节', g);
+    for (let i = -1; i <= 2; i++) put(addDays(chunjie, i), holName('春节', !i), g);
     put(qingming(y), '清明节', g);
     put(`${y}-05-01`, '劳动节', g);
-    put(`${y}-05-02`, '劳动节', g);
+    put(`${y}-05-02`, holName('劳动节', false), g);
     put(lunar(y, 5, 5), '端午节', g);
     put(lunar(y, 8, 15), '中秋节', g);
-    for (let i = 1; i <= 3; i++) put(`${y}-10-0${i}`, '国庆节', g);
+    for (let i = 1; i <= 3; i++) put(`${y}-10-0${i}`, holName('国庆节', i === 1), g);
     return out;
   }
   if (region === 'us') {
@@ -246,7 +248,7 @@ function yearTable(y: number, region: HolidayRegion, calendar?: Conversions): Ma
   if (region === 'tw') {
     for (const [a, b, name, real] of TW_PUBLISHED[y] ?? []) {
       const base = name.split('、')[0];
-      for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, !real || real.split(',').includes(d.slice(5)) ? name : `${base}${[0, 6].includes(weekdayOf(d)) ? '连假' : '补假'}`);
+      for (let d = `${y}-${a}`; d <= `${y}-${b}`; d = addDays(d, 1)) put(d, !real || real.split(',').includes(d.slice(5)) ? name : base === '春节' ? holName(base, false) : `${base}${[0, 6].includes(weekdayOf(d)) ? '连假' : '补假'}`);
     }
     return out;
   }
@@ -309,7 +311,7 @@ export const partialHoliday = (h: Holiday) => /，部分州$/.test(h.name);
 export function holidayLine(h: Holiday, region: HolidayRegion): string {
   if (h.work) return '调休上班';
   const n = h.name.replace(/，部分州$/, '');
-  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${region === 'hk' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
+  return partialHoliday(h) ? `${n}，部分州放假` : `${n}${/假期$/.test(n) ? '' : region === 'hk' ? '，公众假期' : region === 'us' || region === 'ca' ? '，联邦假日' : '，放假'}`;
 }
 const SHORT: Record<string, string> = {
   联邦直辖区日: '直辖区', 可兰经降世日: '可兰经', 最高元首诞辰: '元首诞', 屠妖节: '屠妖节', 大宝森节: '大宝森',
@@ -325,6 +327,7 @@ export function holidayShort(h: Holiday): string {
   // 第八轮 D13：格子短名只给节日当天；连假里的周末、补假日写「连假」「补假」
   if (/连假$/.test(h.name)) return '连假';
   if (/补假$/.test(h.name)) return '补假';
+  if (/假期$/.test(h.name)) return '假期';
   const n = h.name.replace(/，部分州$/, '').replace(/（.*$/, '').split('、')[0].replace(/(补假|翌日)$/, '').replace(/^农历年(初.)$/, '年$1');
   // 「春节」只剩两个字的不去「节」（k11：格子只一个「春」字）；「××纪念日」留前两个字
   return (SHORT[n] ?? n.replace(/纪念日$/, '').replace(/^(..+)[节日]$/, '$1')).slice(0, 3);

@@ -35,9 +35,10 @@ async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string } =
   at(o.now ?? d);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 8000 });
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 8000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 8000 });
   if (o.jia && !o.free) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 8000 });
   await new Promise((res) => setTimeout(res, 400));
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
   return r;
 }
 async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {}) {
@@ -46,9 +47,10 @@ async function pick(ev: EventId, d: string, o: { jia?: Jia; now?: string } = {})
   at(o.now ?? d);
   const route: PickRoute = { event: ev, month: d.slice(0, 7), date: d, bride: '', groom: '' };
   const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 10000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 10000 });
   if (o.jia) await waitFor(() => expect(r.container.querySelector('.leaf-mine, .leaf-mine-same')).not.toBeNull(), { timeout: 10000 });
   await new Promise((res) => setTimeout(res, 600));
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum.is-wait')).toBeNull(), { timeout: 10000 });
   return r;
 }
 const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.container.querySelectorAll(sel)].map((e) => e.textContent ?? '').join(' | ') : r.container.textContent ?? '');
@@ -56,7 +58,7 @@ const T = (r: { container: HTMLElement }, sel?: string) => (sel ? [...r.containe
 const sumOf = (t: string) => /(?:通用说法(?:（[^）]*）)?：|别的事：)([^。]*。)/ /* 补做2（v9-T3）：「通用说法（不论办什么事，不影响「X」）：」 */.exec(t)?.[1] ?? /^(?:[^。：|]{1,4}：[^。]*。)?([^。|]*。)/.exec(t)?.[1] ?? ''; // 2026-12-17：总评不再挂「总的来说：」
 /** 「按我家另算：……。」那一句（今日页前面另有「这天冲谁；」）。 */
 const mineOf = (t: string) => /对\S+?来说，([^。]*。)/.exec(t)?.[1] ?? '';
-const ID = (label: string) => EVENT_LIST.find((e) => e.label === label)?.id as EventId;
+const ID = (label: string) => (label === '请客吃饭' ? 'yanke' : EVENT_LIST.find((e) => e.label === label || e.label.startsWith(label))?.id) as EventId;
 
 const WIFE: Jia = { name: '我们家', birth: '1990-03-02', nvBirth: '1993-08-09', lead: '妻子' };
 const CLEAN: Jia = { name: '我们家', birth: '1986-04-10', nvBirth: '1988-07-20', pregnant: true, shan: '子', kids: [{ name: '小宝', birth: '2017-08-01' }] };
@@ -101,7 +103,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
   it('以妻子为主 2/5：今日总评、选日子「不论办什么事」举的每一项，按选日子默认按的人合看都是吉', async () => {
     const r = await today('2027-02-05', { jia: WIFE });
     // 第九轮 D8（k21-B1，F22 C）：2/5 冲到以谁为主的妻子，首句先说冲妻子，不再举宜的事；等级变了不冲时照下面逐项核
-    if (/冲妻子，大事另挑日子/.test(T(r, '.leaf-sum'))) return;
+    if (/冲妻子，大事(另挑日子|年后再办)/.test(T(r, '.leaf-sum'))) return;
     const s = sumOf(fullSum(r));
     expect(s).toMatch(/宜/);
     const ex = (/宜(.+?)(等)?；/.exec(s)?.[1] ?? '').split('、');

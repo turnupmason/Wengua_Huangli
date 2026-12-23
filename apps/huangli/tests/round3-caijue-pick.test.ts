@@ -86,8 +86,9 @@ describe('F-01 搜索与别名', () => {
 
 describe('F-05 节假日', () => {
   it('大陆 2026、2027 照国办通知（含调休上班）', () => {
-    expect(holidayOf('2026-02-15', 'cn')?.name).toBe('春节');
-    expect(holidayOf('2026-02-23', 'cn')?.name).toBe('春节');
+    expect(holidayOf('2026-02-15', 'cn')?.name).toBe('春节假期'); // 初一当天才叫春节（10-N、N07-5）
+    expect(holidayOf('2026-02-17', 'cn')?.name).toBe('春节');
+    expect(holidayOf('2026-02-23', 'cn')?.name).toBe('春节假期');
     expect(holidayOf('2026-02-14', 'cn')).toEqual({ name: '调休上班', work: true });
     expect(holidayOf('2026-02-24', 'cn')).toBeNull();
     expect(holidayOf('2027-01-31', 'cn')?.work).toBe(true);
@@ -103,8 +104,8 @@ describe('F-05 节假日', () => {
   });
   it('未公布的年份只按法定规则推，不编调休', () => {
     expect(isGuessYear(2028, 'cn')).toBe(true);
-    expect(holidayOf('2028-01-25', 'cn')).toEqual({ name: '春节', guess: true }); // 除夕
-    expect(holidayOf('2028-01-28', 'cn')?.name).toBe('春节'); // 初三
+    expect(holidayOf('2028-01-25', 'cn')).toEqual({ name: '春节假期', guess: true }); // 除夕
+    expect(holidayOf('2028-01-28', 'cn')?.name).toBe('春节假期'); // 初三
     expect(holidayOf('2028-04-04', 'cn')?.name).toBe('清明节');
     expect([...Array(400)].some((_, i) => holidayOf(new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(0, 10), 'cn')?.work)).toBe(false);
     expect(holidayOf('2025-01-01', 'cn')).toBeNull();

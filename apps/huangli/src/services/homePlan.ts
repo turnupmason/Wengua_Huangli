@@ -18,7 +18,8 @@ import { seasons, seasonSay, type Season } from '../domain/season';
 import { hushLeft, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, fetchOften, tzName } from './api';
-import { digest } from './digest';
+import type { PackedHours } from '../domain/goodHours';
+import { digest, mineHours } from './digest';
 import { driveDays, driveSays, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, readFamily, zhiOf } from './family';
 import { answerOf, eventState, feastOf, heldDates, isSmall, openDates, ticked, type Soon } from './homeLine';
@@ -154,7 +155,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
   const taken = hourTaken(today);
-  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
+  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what }));
   const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];
@@ -167,7 +168,7 @@ export async function dayHours(dates: string[]): Promise<Record<string, string |
   const near = Object.fromEntries((await digest().catch((): DigestDay[] => [])).map((d) => [d.d, d.h]));
   const far = [...new Set(dates)].filter((d) => !(d in near)).sort().slice(0, 16);
   const tzn = tzName(nowClock().day);
-  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? ((await r.json()) as { hours: Record<string, string> }).hours : {})).catch(() => ({})) : {};
+  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? Object.fromEntries(Object.entries(((await r.json()) as { days?: Record<string, PackedHours> }).days ?? {}).map(([d, x]) => [d, mineHours(x).h])) : {})).catch(() => ({})) : {};
   return { ...near, ...more };
 }
 /** 这天冲到家里谁，一句；没有给空。填了生日、出生年的都看。home：家里的日子（生日、忌日），不是办事。 */

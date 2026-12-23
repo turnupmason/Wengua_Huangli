@@ -43,7 +43,7 @@ describe('首句', () => {
   it('日子吉利、自己三件缓一缓：首句跟着说缓的那格，不说诸事顺（N08-2、D-0044）', async () => {
     jia({ birth: '2002-05-20' });
     const c = page('2026-12-24', '06:15');
-    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天宜宴客开席；平常办事缓一缓：/));
+    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天宜请客吃饭。只是平常办事缓一缓：/));
     expect(T(c, '.fm-four').match(/缓一缓/g)!.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
   it('胎神在厨房那天，宜里不举修厨房（L05-A）', async () => {
