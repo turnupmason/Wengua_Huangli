@@ -264,7 +264,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 说好还钱的那天过了，第二天问一声（N32-14）；锁屏不写是什么
   if (r.picked) for (const x of openDates(today)) if (x.name === DEBT) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: '昨天那件事，办了没有？', body: '点开说一声。', hash: '#/today' });
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
-  if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && !isSecret(x.name, x.event)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: '#/today' });
+  if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !isSecret(x.name, x.event)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: '#/today' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说
   if (r.picked && !r.birth) for (const x of openDates(today)) { const f = feastOf(x); if (f && f.date > today) out.push({ rank: 0, at: `${f.date}T08:00`, title: `今天宝宝${f.name}`, body: `恭喜。${KID[f.name]}。`, hash: `${FAMILY_HASH}?d=${f.date}` }); }
   // 剃完胎头到百日，中间两个多月没一句（r23-A）：百日前四周说订桌的事；定了百日宴的不说

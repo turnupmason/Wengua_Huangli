@@ -11,7 +11,8 @@ import { icsCalendar } from '../src/domain/ics';
 import { teaserOf } from '../server/almanac';
 import { inNight, paintLeaf } from '../src/domain/shareImage';
 import { cardRows } from '../src/domain/pickCard';
-import { nextDays } from '../src/services/homeLine';
+import { lineItems, nextDays, putAsk, setAnswer } from '../src/services/homeLine';
+import { slowSay } from '../src/domain/calendarShare';
 import { clearOldCal, oldCal, keepDates, calHour, caresHair, keepChange, markCal, setLastEvent, setPicked } from '../src/services/picked';
 
 beforeAll(setup);
@@ -117,5 +118,20 @@ describe('第二十二批', () => {
     window.matchMedia = mm;
     expect(night).not.toEqual(day);
     expect(after).toEqual(day);
+  });
+  it('太岁冲新人的那年，选日子和合婚同一句「宜缓」（r12-N8）', () => {
+    expect(slowSay('2027-05-24', { groom: '亥', bride: '丑' } as never)).toContain('2027年有老讲究说新人宜缓');
+    expect(slowSay('2027-05-24', { groom: '亥', bride: '辰' } as never)).toBe('');
+  });
+  it('签完合同答了「顺利」、付款没记的，首页接着问；点了不用就收（r27-D4）', () => {
+    localStorage.clear();
+    vi.setSystemTime(new Date('2027-01-02T12:15:00+08:00'));
+    setPicked('qiyue', '2027-01-01', '签合同');
+    expect(lineItems('2027-01-02').some((x) => x.ask === 'next')).toBe(false);
+    setAnswer({ name: '签合同', date: '2027-01-01' }, 'ok');
+    expect(lineItems('2027-01-02').find((x) => x.ask === 'next')?.name).toContain('哪天付款');
+    putAsk('签合同|2027-01-01', 'x');
+    expect(lineItems('2027-01-02').some((x) => x.ask === 'next')).toBe(false);
+    localStorage.clear();
   });
 });

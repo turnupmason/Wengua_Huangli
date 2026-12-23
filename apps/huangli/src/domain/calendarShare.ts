@@ -201,7 +201,7 @@ export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: strin
   ];
 }
 /** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
-export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); return c && hunXiongYears(c).some((x) => x.zhi === ZHI[(y - 4) % 12]) ? yearSlow(y) : ''; };
+export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12]; return c && (hunXiongYears(c).some((x) => x.zhi === yz) || [c.bride, c.groom].some((z) => z && step(z, 6) === yz) /* 太岁冲新人，合婚那边也算宜缓（r12-N8） */) ? yearSlow(y) : ''; };
 /** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
 export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
@@ -264,7 +264,7 @@ export function clockSay(date: string): string {
 }
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
-  return hours && (HOURS_LINE.test(hours) || /^开席不择时：.*\d+–\d+ 点/.test(hours)) ? clockSay(date) : '';
+  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:钟点)?挑).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5） */) ? clockSay(date) : '';
 }
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
@@ -286,7 +286,7 @@ export function shareTail(o: { date: string; tier?: string; couple?: { groom?: s
 /** 只复制日签或免费预告时，不依赖会员判语和专项时辰的生成逻辑。 */
 export function previewShareText(opts: DayShareOpts): string {
   const { date, eventLabel } = opts;
-  if (opts.fixed) return formatShare([`${opts.fixed.name}：${dateLabel(date)}，已定`, ...(opts.fixed.hour ? [`${opts.fixed.hour}。`] : [])], opts);
+  if (opts.fixed) return formatShare([`${opts.fixed.name}：${dateLabel(date)}，已定`, ...(opts.fixed.hour ? [`${opts.fixed.hour}。`] : [])], opts, opts.fixed.hour);
   if (opts.asIs) return formatShare([`${eventLabel}，${dateLabel(date)}`, ...(opts.notes ?? []).map((x) => `${x}。`)], opts);
   const lines: string[] = [];
   // 第八轮 S7①（n1、k1、x8）：分享人自己就是免费用户，不说「按分享方的条件」；按没按「我家」照实说

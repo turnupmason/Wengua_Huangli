@@ -145,7 +145,7 @@ const NEXT_ASK = 'huangli.nextask.v1';
 export const readAsk = (): Record<string, string> => read<string>(NEXT_ASK);
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
 /** 考完、入职这类不问顺不顺利的，也要有下文（N07-C：考完那晚首页只剩「尾牙还有 2 天」）：当天晚上 6 点起问七天，记了、点了「不用」就收。连考两天的，考完最后一天才问。 */
-export const nextUp = (x: Coming): boolean => (x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
+export const nextUp = (x: Coming): boolean => (((x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name)) || (x.event === 'qiyue' && answerOf(x) === 'ok') /* 签完答了「顺利」、付款还没记（r27-D4） */) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
   && nextDays(x.name, x.event, x.date).length > 0 && !comingDates('').some((y) => y.event === x.event && y.name === x.name && daysTo(y.date, x.date) === 1);
 /** 「考过了，成绩哪天出？」 */
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
@@ -213,7 +213,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   };
   const all: LineItem[] = [
     ...cars,
-    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, note = memoOf(x)?.say; return { key, name, date, sang, hash, event, ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
+    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), note = m && daysTo(date, today) <= Math.max(1, m.at[0]) ? m.say : undefined /* 到了要说的那几天才说（L01-X） */; return { key, name, date, sang, hash, event, ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
   // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后

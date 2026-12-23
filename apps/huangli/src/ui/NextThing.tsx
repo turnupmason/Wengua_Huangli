@@ -28,7 +28,7 @@ import { DateBox } from './DateBox';
 import { NextFew } from './NextFew';
 import { KeepNote } from './KeepLine';
 import { DriveAsk } from './DriveAsk';
-import { awayNian, NianNext, Together, TripNext } from './Nexts';
+import { awayNian, nianOn, NianNext, Together, TripNext } from './Nexts';
 import { closeTa } from '../services/ta';
 import { lazyRetry, useRemote } from './common';
 import { tidy, tidyUser } from './tidy';
@@ -56,10 +56,11 @@ export function PrepList({ name, event, date, today, brief }: { name: string; ev
   const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); };
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
   // 已经过了那个时候的写「尽快办」（p16-L4：还剩 31 天，写着「提前一个半月」）
-  const far = n > 7 ? stagesOf(p).slice(0, -2).map(([h, xs, at]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const) : [];
+  const late = ([h, xs, at]: ReturnType<typeof stagesOf>[number]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const;
+  const far = n > 7 ? stagesOf(p).slice(0, -2).map(late) : [];
   return (
     <div className="next-prep">
-      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [here!] : [...far, ...two]).map(([h, xs], i) => (
+      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
         <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
     </div>
@@ -317,6 +318,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date }, today));
   const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && !redBox && chongSay(date, today, sang)].filter(Boolean).join('。');
   // 同一件定了几天的（考两天、去程返程），一次全放进去（r06-N1）
+  const nian = useMemo(() => !sang && !isCare(name, event) && event !== 'kaoshi' /* 考前不拿过年分心 */ && nianOn(today) && (awayNian(today) || !quickOk(name, date, today, event, sang)), [name, date, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 打开时定下问哪一件，记完了不换
   const same = event ? openDates(today).filter((x) => x.event === event) : [], put = same.some((x) => x.date === date) && same.length > 1 ? same : [{ name, date, event, hash }];
   const cal = { label: '放进手机日历，到时提醒', name, says: calSays(put), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)), auto: redo };
   return (
@@ -325,11 +327,11 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
       {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : date === today ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button></p><KeepNote /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
       {event && !hasNativeBridge() && <OldCal event={event} date={date} />}
       <NextAsk key={`ask${name}${date}`} name={name} event={event} date={date} at="pin" today={today} />
-      {!sang && !isCare(name, event) && event !== 'kaoshi' /* 考前不拿过年分心 */ && (awayNian(today) || !quickOk(name, date, today, event, sang)) && <NianNext today={today} />}
-      <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} />
-      {!sang && !isSecretWord(name, event) && <HushIt name={name} />}
       <NextSteps name={name} date={date} today={today} />
+      {!sang && !isSecretWord(name, event) && <HushIt name={name} />}
+      {/* 别的事放后面，一回只问一件（r12c-4、r02-W：剪个头问了四回） */}
+      {nian ? <NianNext today={today} /> : <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />}
       {/* 立碑这类：过世那天多半就在手边，告诉他忌日也能记（19-A）；丧事本身的上面已有 */}
       {sang && chainOf(name) !== 'sang' && !readFamily().some((x) => x.kind === 'ji') && <p><a href="#/wode?ji=1">{tidy('老人的忌日也能记，每年阴历那天替你算好')}<span aria-hidden="true"> ›</span></a></p>}
     </div>

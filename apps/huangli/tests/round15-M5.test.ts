@@ -87,7 +87,8 @@ describe('记一下的日子', () => {
     expect(monthly('2027-01-15', '2027-01-15')).toBe('2027-01-15'); expect(monthly('2026-12-15', '2027-01-16')).toBe('2027-02-15');
     keepDates('next', [{ name: '交房租', date: '2026-12-05', every: true }]);
     expect(comingDates(FROM).map((x) => [x.name, x.date])).toEqual([['交房租', '2027-01-05']]);
-    expect(lineItems(FROM).find((x) => x.name === '交房租')).toMatchObject({ date: '2027-01-05', note: '看一眼账号、金额和转账限额' });
+    expect(lineItems(FROM).find((x) => x.name === '交房租')).toMatchObject({ date: '2027-01-05' }); expect(lineItems(FROM).find((x) => x.name === '交房租')).not.toHaveProperty('note'); // 还早，不天天念
+    expect(lineItems('2027-01-03').find((x) => x.name === '交房租')).toMatchObject({ note: '看一眼账号、金额和转账限额' });
     const ics = memoIcs({ name: '发工资', date: '2027-01-31', every: true });
     expect(ics.url).toMatch(/#\/today\?d=2027-01-31&from=cal&n=%E5%8F%91/);
     expect(icsCalendar([ics])).toMatch(/RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1/);

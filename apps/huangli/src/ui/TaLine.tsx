@@ -38,6 +38,7 @@ export function TaLine({ on }: { on?: string }) {
   const key = me && ISO.test(me) && ta && (on || just) ? `ta:${me}:${ta.birth}:${today}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, today, 8, jia), forMeDays(ta!.birth, today, 8, {}) /* TA 不套我家的生肖、坐向 */]).then(([a, b]) => ({ a, b, key })));
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
+  if (on && openDates(today).some((v) => v.event === 'chuxing' && v.date === day)) return null; // 人在路上，不叫今天见面（r35c-3）
   const x = r.data?.key === key ? r.data : null;
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
