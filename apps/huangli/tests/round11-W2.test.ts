@@ -1,5 +1,5 @@
 /** 第十一轮 W 组：官网按月、按事、应季页上列的每一天，等级和「只有几点能用」都和 App 同一个函数一致；最好的一天就是选日子免费预告那一天。 */
-import { rowCard } from '../src/domain/pickCard';
+import { rowCard, soonFirst } from '../src/domain/pickCard';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setImmediate as breathe } from 'node:timers/promises';
@@ -48,7 +48,7 @@ describe('官网列的日子和 App 一致', () => {
       const p1 = teaserOf(m, t.ev, undefined, m === TODAY.slice(0, 7) ? TODAY : null, undefined, undefined, false, TODAY, undefined, t0.top ? 'now' : 'year'), lead0 = t0.top ? p1.lead : p1.year?.lead, eve = t.ev === 'chuxing' && lead0 ? free(t.ev, lead0.date.slice(0, 7)).spring?.before : undefined /* 出远门除夕照推（N12-H） */, lead = eve && lead0 && eve.date < lead0.date ? eve : lead0, first = lead ?? t0.best;
       const off = officeFirst(t.ev, m, m === TODAY.slice(0, 7) ? TODAY : null, (t0.top ? first : t0.best)?.date);
       if (off) expect(isOfficeDay(off.date, holidayOf(off.date, 'cn')), off.date).toBe(true);
-      if (rowCard(t.ev)) { if (first) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(first.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);
+      if (rowCard(t.ev)) { /* 好日子还远的，先给最近能办的那天（G2） */ const wait = m === TODAY.slice(0, 7) ? p1.year?.wait : undefined, top = wait && soonFirst(t.ev, TODAY, lead, wait) ? wait : first; if (top) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(top.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);
       if (t0.best) expect(list.map((x) => x.date), `${t.slug} ${m} 最好`).toContain(t0.best.date);
       if (!t0.top) {
         const near = /往后最近[^：]*：[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
