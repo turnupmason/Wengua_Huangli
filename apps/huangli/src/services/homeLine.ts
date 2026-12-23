@@ -148,6 +148,8 @@ export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NE
 export const nextUp = (x: Coming): boolean => (((x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name)) || (x.event === 'qiyue' && answerOf(x) === 'ok') /* 签完答了「顺利」、付款还没记（r27-D4） */) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
   && nextDays(x.name, x.event, x.date).length > 0 && !comingDates('').some((y) => y.event === x.event && y.name === x.name && daysTo(y.date, x.date) === 1);
 /** 「考过了，成绩哪天出？」 */
+/** 答过「还不知道」、还没到再问那天的（r06-32-1）。 */
+export const waiting = (x: { name: string; date: string }, today: string) => ((w) => !!w?.startsWith('wait|') && w.slice(5) > today)(readAsk()[dayKey(x)]);
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
 
 /** 问话那一行，首页倒数和选日子同一句。 */
@@ -199,7 +201,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
-  const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key) && !(x.name === DEBT && x.date === today) /* 上面已经在问 */);
+  const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key) && !(x.name === DEBT && x.date === today) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [today, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）
   // 同一件事不说两遍（N19-4）：生日记在家里、又定了哪天请客的，并成一句

@@ -22,7 +22,7 @@ import type { Talk } from '../domain/talk';
 import { dayTip } from '../domain/dayTip';
 import { homeNow } from '../services/digest';
 import { dueOn, isMemo, homeSay, homeTip, homeYi, noJob, notMyZao, shopDay, type Home } from '../domain/homeSay';
-import { whyDay } from '../domain/whyDay';
+import { laoSay, whyDay } from '../domain/whyDay';
 import { whyAsk } from '../domain/whyAsk';
 import { NO_HOUR_SAY, lazyRetry, useNarrow, ldayOf, jieDayTail, useJiaojie, useRemote, useLeaf, SMALL_IDS, TIER_LABELS, jumpToLeaf, WEEK, weekday, eventLabel, levelText, jieDay, ZANG_LEAF, goodSay, verdictOf, jielingOf, animalOf, folkYear, isOffline, useNetOnce, LIVING_LABELS, KID_LABELS, XI_SHI, mineDiff, SHOP_LABELS, mineWhys, mineWhysFor, yearSay, FARM, CHONG_LIGHT, chongSay, chongSayEv, minorOf, coupleWay, oneSay, leadOfJia, jjShort, localJie, partnerSay, noChongWho, noKao } from './common';
 
@@ -43,9 +43,9 @@ function ElseNear({ event }: { event: EventId }) {
   const r = useRemote(`else:${event}:${today}:${JSON.stringify(jia)}`, async () => { const x = await (await import('../services/ahead')).aheadDay(today, event, jia, undefined, undefined, true); return x ? (x.best && !x.best.after ? x.best : x) : null; });
   return r.data ? tidy(`能挑的话，最近${r.data.t === '平' ? '能去的' : '的好日子'}是${Number(r.data.d.slice(5, 7))}月${Number(r.data.d.slice(8))}日（周${WEEK[weekday(r.data.d)]}）；太远不用等，哪天都照常去。`) : null;
 }
-function ElseFold({ say, event }: { say: string; event?: EventId }) {
+export function ElseFold({ say, event, label = '还能挑日子的点这里' }: { say: string; event?: EventId; label?: string }) {
   const [on, setOn] = useState(false);
-  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{tidy('还能挑日子的点这里')}<span className="go" aria-hidden="true"> ›</span></button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
+  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{tidy(label)}<span className="go" aria-hidden="true"> ›</span></button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
 }
 function keepCareReminder(text: string) {
   // 第八轮 U2（k13、k18、k19、k23、z6）：「真有病」一起不拆，「真」不挂在上一行行尾
@@ -426,7 +426,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
               })}
               {brief && event === 'all' && <a className={`leaf-cal${tags.map((t) => t.text).join('').length > 16 ? ' is-mini' : '' /* 标签长的日子只留图标，不自己占一行（首屏） */}`} href={`#/pick?m=${date.slice(0, 7)}&d=${date}&to=cal`} aria-label="看整月的月历">{/* 第十一轮 r36-3：用惯日历的人第一眼找整月 */}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg><span>月历</span></a>}
             </p>}
-            {tagWhy && !awaitingEvent && <p className="leaf-xiang leaf-gz-say" role="note">{tidy(tagSay(f.huangHei, f.jianchu))}<button type="button" className="dj-inline" onClick={() => setTagWhy(false)}>收起</button></p>}
+            {tagWhy && !awaitingEvent && <p className="leaf-xiang leaf-gz-say" role="note">{tidy(`${laoSay(f.ji, f.lunarLabel, day).map((x) => `${x}。`).join('')}${tagSay(f.huangHei, f.jianchu)}`)}<button type="button" className="dj-inline" onClick={() => setTagWhy(false)}>收起</button></p>}
             {gzWhy && <p className="leaf-xiang leaf-gz-say" role="note">
               {tidy(`「${f.yearGanzhi}年 ${f.monthGanzhi}月 ${f.ganzhi}日」是老历法给年、月、日起的名字，叫干支，六十个一轮；年从立春起换，月从立春、惊蛰这类节气起换，不按农历初一。黄历的宜忌、冲煞都由它推出来，不认识也不影响看结论。${f.huangHei === '黄道' || f.huangHei === '黑道' ? '黄道日、黑道日：老说法里每天有一位神当值，吉神当值叫黄道日，凶神当值叫黑道日。' : ''}「${f.jianchu}日」：建、除、满、平等十二个字每天轮一个，后面写的是这个字的大意。`)}
               <button type="button" className="dj-inline" onClick={() => setGzWhy(false)}>收起</button>
@@ -519,7 +519,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
                   {lead && <>{tidy(lead.slice(0, -3))}<span className="alm-nw">{squeeze(lead.slice(-3)) /* 「为什么 ›」跟着句尾三个字，不单独掉到下一行（N14-新6） */}<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button></span></>}
                   {lead && due && fest && !nian && tidy(fest) /* 定好的事在前，节俗在后（N25-8） */}
-                  {lead && (!own || !(due || nian || home?.yue?.(date))) /* 填了生日的一样有理由（N36-4） */ && sumWhy && <small>{((w) => w && <><b>{tidy(w.q)}</b>{tidy(`${w.a}。`)}<br /></>)(whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1]))}{tidy(noJob(home, whyDay(f, day, tg, { me: meHit, tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: smallOff(tg, { night }).includes('理发') && !home?.done?.('理发', date) })))}</small>}
+                  {lead && (!own || !(due || nian || home?.yue?.(date))) /* 填了生日的一样有理由（N36-4） */ && sumWhy && <small>{((w) => w && <><b>{tidy(w.q)}</b>{tidy(`${w.a}。`)}<br /></>)(whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1], f.jianchu))}{tidy(noJob(home, whyDay(f, day, tg, { lead, me: meHit, tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: smallOff(tg, { night }).includes('理发') && !home?.done?.('理发', date) })))}</small>}
                   {(!lead || (own && sumWhy)) && ((t) => (lead ? <small>{due && tidy(`${isMemo(due) ? '' : '定好的照办，不用改。'}${dueHit.length ? `${dueHit.map((h) => h.name).join('、')}属${f.chong}，${day}冲到，当天稳着来就好。` : ''}`)}{t}</small> : t))(tidy(keepCareReminder(((x: string) => (due ? x.replace('大事最好另挑日子', '别的大事最好另挑日子') : x))(noJob(home, festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */)))))}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}

@@ -14,6 +14,7 @@ import { weekday } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { meBirth, useJia } from '../services/jia';
 import { stays } from '../services/stays';
+import { outOn } from '../services/meet';
 import { exName, people, putTa, useTa } from '../services/ta';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
@@ -37,14 +38,18 @@ export function TaLine({ on }: { on?: string }) {
   const [just, setJust] = useState(false); // 刚在这里加好的，就在原处先答今天（r35-B：点了「看今天」没有动静）
   const key = me && ISO.test(me) && ta && (on || just) ? `ta:${me}:${ta.birth}:${today}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, today, 8, jia), forMeDays(ta!.birth, today, 8, {}) /* TA 不套我家的生肖、坐向 */]).then(([a, b]) => ({ a, b, key })));
+  // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
+  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{tidy('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}<span aria-hidden="true"> ›</span></button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
-  if (on && openDates(today).some((v) => v.event === 'chuxing' && v.date === day)) return null; // 人在路上，不叫今天见面（r35c-3）
+  if (on && outOn(day)) return null; // 人在路上，不叫今天见面（r35c-3）
   const x = r.data?.key === key ? r.data : null;
   const ok = !!name.trim() && ISO.test(birth) && birth >= '1901-01-01' && birth <= today;
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : '明天';
-  const say = x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '';
+  // 只记着的只说这天，不出主意（N31-13）
+  const flat = x?.b[i] && ta?.quiet ? `${when}${ta.name}那边${x.b[i].items.some((v) => v.word === '缓一缓') ? '不算特别顺' : '平平常常'}` : '';
+  const say = flat || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
   // 这天就合适的不再列别的日子，只有更好的才提一句
-  const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day) : [], better = xs.find((v) => v.best);
+  const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day && !outOn(v.d)) : [], better = xs.find((v) => v.best);
   const pick = !/合适/.test(say) ? duoAhead(xs, (d) => weekday(d, today)) : !/^两人/.test(say) && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
@@ -59,7 +64,7 @@ export function TaLine({ on }: { on?: string }) {
     </form>
   );
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
-  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a, b, ta!.name).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}`, quiet: true, eve: true as const, ahead: x.date === plus(x.d, 2) ? 2 : 3 })); };
+  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a, b, ta!.name).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&ta=1`, quiet: true, eve: true as const, ahead: x.date === plus(x.d, 2) ? 2 : 3 })); };
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span aria-hidden="true"> ›</span></button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
   if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}>{tidyUser(`${ta.name}：只记着`)}<span aria-hidden="true"> ›</span></button>;
@@ -69,7 +74,7 @@ export function TaLine({ on }: { on?: string }) {
       {<p aria-busy={!say}>{say ? tidyUser(`${say}。${pick && !ta.quiet ? `${pick}。` : ''}`) : tidy(r.error ? '网络断了，连上再看。' : '正在算')}</p>}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} />}
-        <Together name={ta.name} today={today} />
+        <Together name={ta.name} today={today} once />
       </>}
     </section>
   );

@@ -6,19 +6,22 @@ import { weekOfDays, weekOwn } from '../services/week';
 import { useRemote } from './common';
 import { DriveAsk } from './DriveAsk';
 import { dayOf, weekOf } from '../domain/familyDays';
+import { LITTLE } from '../domain/homeSay';
+import { openDates } from '../services/homeLine';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 export interface Few { name: string; date: string; hash: string }
 export async function fewOf(today: string, jia: Parameters<typeof weekOfDays>[1], event?: string): Promise<Few[]> {
-  const own = weekOwn(plus(today, 1), jia).filter((x) => x.date > today && x.date <= plus(today, 7)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+  const own = weekOwn(plus(today, 1), jia).filter((x) => (x.name !== '尾牙' || event === 'kaiye' || event === 'shoucai') /* 尾牙是老板请员工，考完试的不推（N07-O） */ && x.date > today && x.date <= plus(today, 7)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
   const w = await weekOfDays(today, jia).catch(() => null);
   const often = localStorage.getItem('huangli.often') ?? '', far = event === 'chuxing' && trips().length > 1; // 常出门的：下一趟哪天
+  const busy = new Set(openDates(today).filter((x) => !(x.event && LITTLE.has(x.event))).map((x) => x.date));
   const things = (w?.things ?? []).flatMap((t): Few[] => {
     const d = t.days.find((x) => x.date > today)?.date;
     if (!d || (t.event === event && !far) || (t.state && !(far && t.event === event && t.state.startsWith('last'))) || !(far && t.event === event) && !['titou', 'yanke'].includes(t.event) && !often.includes(`"${t.event}"`)) return [];
     return [{ name: t.name, date: d, hash: t.own ? `#/today?d=${d}` : `#/pick?e=${t.event}&m=${d.slice(0, 7)}&d=${d}` }];
-  }).sort((a, b) => Number(b.hash.includes('=chuxing&')) - Number(a.hash.includes('=chuxing&')));
+  }).filter((x) => !busy.has(x.date) /* 那天定了返程，不推去理发（r07-N6） */).sort((a, b) => Number(b.hash.includes('=chuxing&')) - Number(a.hash.includes('=chuxing&')));
   return [...own.map(({ name, date, hash }) => ({ name, date, hash })), ...things].slice(0, 3).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** event 是刚办完的那件，不再推同一件（常出门的给下一趟）。丧事、看病的卡里不放。 */

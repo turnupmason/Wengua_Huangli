@@ -8,6 +8,7 @@ import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type EventId } from
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from './flags';
 import { toJian } from './fanti';
 import { caiFang } from './ganzhi';
+import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { askSearch, WENCHANG } from './searchAsk';
@@ -186,7 +187,7 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   { words: ['营业执照', '办营业执照', '办执照', '注册公司', '办公司', '工商注册'], to: ['kaiye'], note: '「{q}」是跑手续，不用挑日子；开门营业那天按「开业开张」看' },
   { words: ['店铺转让', '转让店铺', '转店', '盘店', '顶店', '接店', '盘铺', '顶让', '转让'], to: ['qiyue', 'kaiye'], note: '古书里没有「{q}」：签转让合同按「签约交易」看；接手后重新开门按「开业开张」看' },
   // 第八轮 U12-9（x18-W3、z3-T5）
-  { words: ['催款', '催账', '催债', '讨债', '追债', '追款', '收尾款', '回款'], to: ['shoucai'], note: '「{q}」按「收账纳财」看；平常催一催不用挑日子' },
+  { words: ['催款', '催账', '催债', '讨债', '要债', '要账', '不还钱', '不还我钱', '欠钱不还', '追债', '追款', '收尾款', '回款'], to: ['shoucai'], note: '「{q}」按「收账纳财」看；平常催一催不用挑日子' },
   { words: ['发货', '出货', '下单', '买保险', '保险', '签保单'], to: ['qiyue'], note: '「{q}」一般不用挑日子；真想挑一天，按「签约交易」看' },
   // 第六轮 Q-03：小摊主
   { words: ['摆摊', '出摊', '摆地摊', '开档口'], to: ['kaiye'], note: '古书里没有「{q}」：第一次出摊、开档按「开业开张」看' },
@@ -316,11 +317,13 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
 ];
 /** 古书没有相近的事、不硬对的说法（第四轮 Q-04，D-0021 第 29 条维持不硬对）。 */
 // D-0023 第 23 点：约会、表白一类改给今日与出行两个出口（见上），分手、健身、纹身仍直说没有
+/** 前任：不给他挑日子，心里想的多半是梦（N31-9）。 */
+const EX = /^(前任|前男友|前女友|前夫|前妻)$/;
 const NO_MATCH = ['分手', '复合', '纹身', '健身', '家长会',
   // 第五轮 Q-04、Q-12：日常小事、古书不讲的事，直说没有，不按字面猜
   '医美', '买彩票', '彩票', '直播', '上夜班', '夜班', '开会', '喝茶', '杀猪', '宰猪', '杀鸡',
   // 第九轮 T9（x10-B3）
-  '买股票', '炒股', '股票', '基金', '买基金', '理财', '买币', '炒币'];
+  '买股票', '炒股', '投资', '股票', '基金', '买基金', '理财', '买币', '炒币'];
 /** 民间俗忌，古书里没有、选日子不按它算的（第七轮 x18：搜不到时说清楚，不说「古书里没有对得上的事」）；文字与典籍检索的说明同一份。 */
 const FOLK: { words: string[]; to?: EventId[] }[] = [{ words: ['三娘煞'], to: ['jiaqu', 'dinghun'] }, { words: ['赤狗'] }];
 /** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
@@ -343,7 +346,7 @@ const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好
 /** fix16 E-04a：打扫不挑日子。 */
 const CLEAN = ['大扫除', '扫尘', '除尘', '打扫', '搞卫生'];
 /** 第八轮 U12-4（w3-T2）：买喝的、点外卖这类日常小事，不按字面猜到开业。 */
-const DAILY = [/* 第九轮 T9（k11-T4、k12-T2、v8-B3） */ '办卡', '办银行卡', '办信用卡', '办会员卡', '发朋友圈', '发动态', '发微博', '修车', '保养车', '车保养', '洗车', '年检', '换轮胎', '换机油', '加油', '快递', '看电影', '跑步', '遛狗', '做饭', '送礼', '送花', '买花', '收拾屋子', '收拾房间', '接手机', '接电话', '打电话', '交电费', '交水费', '奶茶', '咖啡', '外卖', '买菜', '逛街', '购物', '网购', '零食', '吃饭', '吃火锅', '下馆子', /* 第八轮第二轮 pick#22（U12-4、y2-B1）：公司里换座位 */ '工位', '换座位', '搬座位', '调座位'];
+const DAILY = [/* 第九轮 T9（k11-T4、k12-T2、v8-B3） */ '办卡', '办银行卡', '办信用卡', '办会员卡', '发朋友圈', '发动态', '发微博', '修车', '保养车', '车保养', '洗车', '年检', '换轮胎', '换机油', '加油', '快递', '看电影', '跑步', '打球', '踢球', '打篮球', '打羽毛球', '羽毛球', '遛狗', '做饭', '送礼', '送花', '买花', '收拾屋子', '收拾房间', '接手机', '接电话', '打电话', '交电费', '交水费', '奶茶', '咖啡', '外卖', '买菜', '逛街', '购物', '网购', '零食', '吃饭', '吃火锅', '下馆子', /* 第八轮第二轮 pick#22（U12-4、y2-B1）：公司里换座位 */ '工位', '换座位', '搬座位', '调座位'];
 /** 一个说法都没对上的，按话里说的是哪一类给最近的一件；前面的先认。 */
 const CLOSEST: [RegExp, EventId][] = [
   [/佛|庙|寺|香|祖|菩萨|拜/, 'jisi'], [/病|疼|痛|药|牙|眼科|医/, 'qiuyi'], [/学|课|论文|考|题|培训/, 'kaoshi'], [/客|宾|朋友|同学|聚|饭|酒|餐|宴/, 'yanke'],
@@ -537,6 +540,12 @@ export const searchEvents = (q0: string, now = new Date(), hidden = HIDDEN_TOOLS
 function search1(q0: string, now: Date): EventSearch {
   const q = toJian(q0.trim()).toLowerCase();
   const gone = KIN_GONE.test(q);
+  // 接财神是正月初五，不是今天的方位（p04d-3）
+  if (/[接迎]财神/.test(q)) {
+    const one = nextSpring(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()), 5);
+    const d = one && new Date(Date.parse(`${one}T00:00:00Z`) + 4 * 864e5).toISOString().slice(0, 10);
+    if (d) return { hits: [], none: `「${toJian(q0.trim())}」在正月初五，今年是${+d.slice(5, 7)}月${+d.slice(8)}日（${WEEK[new Date(`${d}T12:00:00`).getDay()]}）。`.replace('今年是', d.slice(0, 4) === String(now.getFullYear()) ? '今年是' : '下一回是'), link: { href: '#/guonian', label: '过年安排里看那天几点好' } };
+  }
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边
   if ((CAI.some((w) => q.includes(w)) && !/生日|诞/.test(q)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
     const fang = caiFang(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()));
@@ -633,8 +642,11 @@ function search0(q0: string, now: Date): EventSearch {
   const tool0 = !social && TOOL_WORDS.find((t) => t.words.some((w) => w.includes(q) || q.includes(w)));
   // 第十轮 p21-7：搜「梦见蛇」去解梦，把字带过去，不用再写一遍；只写「解梦」的不带
   const dream = !!tool0 && tool0.words.includes('解梦'), said = dream && !(tool0 as { words: string[] }).words.includes(q);
-  const tool = !tool0 || !said ? tool0 : CALENDAR_ONLY ? { href: `#/dianji/search?q=${encodeURIComponent(raw)}&f=minsu`, label: '到典籍的梦书里查' } : { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` };
-  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? 'App 里没有解梦。典籍里收着古人的梦书，只有原文，老话说得重，不用怕' : '可以到推算里看'}。` }) };
+  // 梦见谁的，书里就一句「想梦」；别的把「梦见」「掉」这些字去掉再查，整句照搬查不到（r21-30-1、r21-30-3）
+  const who = /梦[见到了]*(?:他|她|TA|前任|前男友|前女友|前夫|前妻|喜欢的人)(?:了|们)?$/i.test(q), thing = q.replace(/^.*?(?:梦见|梦到|做梦)/, '').replace(/^(?:了|自己|我|掉了?|脱|剪|被)+/, '').replace(/(?:掉了?|了|是什么意思|好不好|怎么回事)+$/, '') || q;
+  if (dream && said && who) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '看书里怎么说「想梦」' }, none: `「${raw}」：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
+  const tool = !tool0 || !said ? tool0 : CALENDAR_ONLY ? { href: `#/dianji/search?q=${encodeURIComponent(thing)}&f=minsu`, label: `到典籍的梦书里查「${thing}」` } : { ...tool0, href: `${tool0.href}?q=${encodeURIComponent(q)}` };
+  if (tool) return { hits, link: { href: tool.href, label: tool.label }, ...(hits.length ? {} : { none: `「${raw}」不用挑日子，${dream && CALENDAR_ONLY ? 'App 里没有解梦。典籍里收着古人的梦书，有原文也有白话讲解，老话说得重，不用怕' : '可以到推算里看'}。` }) };
   // fix16 E-01：问几点、什么时辰的，给今日页的好时辰
   // 第八轮 U12-17（k7-RT4）：问几点的，直接指好时辰，不说「古书里没有『出门』」
   if (hits.length && HOUR_RE.test(q)) return { hits: hits.map((h, i) => ({ ...h, note: i ? undefined : `问几点的，点下面「看今天的好时辰」；要挑日子，看「${h.label}」` })), link: { href: '#/today', label: '看今天的好时辰' } };
@@ -657,7 +669,8 @@ function search0(q0: string, now: Date): EventSearch {
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (SEASON.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」照节俗办：春联、福字一般在除夕（或腊月二十八、二十九）贴，不用另挑；想看那天的宜忌，看今日。` };
   if (OTHER_ARTS.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };
-  if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits, link: today, ...(/票|股|基金|理财|币/.test(q) ? {} : { more: [LUCK] }) /* 第十一轮 r28-6：花钱碰运气的事不推占问 */, none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
+  if (EX.test(q)) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '梦见了的，看书里怎么说' }, none: `「${raw}」不用挑日子。要是梦见了：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
+  if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits, link: today, ...(/票|股|基金|理财|币|投资/.test(q) ? {} : { more: [LUCK] }) /* 第十一轮 r28-6：花钱碰运气的事不推占问 */, none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
   if (/^[\x20-\x7e]+$/.test(raw)) return { hits, none: `没有找到「${raw}」。目前只能用中文搜，比如结婚搜「结婚」「婚礼」，搬家搜「搬家」。` };
   // 字面最接近的：和某个事项名或说法有连着两个字相同的，取最多的前三件（第十一轮 r09-2：原来不管连不连着，「换车牌」对到「考试面试」）
   const score = new Map<EventId, number>();

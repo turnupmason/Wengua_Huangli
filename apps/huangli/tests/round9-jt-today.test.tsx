@@ -38,7 +38,7 @@ async function page(d: string, opts: { jia?: Jia; hour?: number; free?: boolean;
   const [y, m, dd] = d.split('-').map(Number);
   vi.setSystemTime(new Date(y, m - 1, dd, opts.hour ?? 10, 0));
   const r = render(<TodayView date={d} onDate={() => {}} onPick={opts.onPick ?? (() => {})} member={!opts.free} free={!!opts.free} />);
-  await waitFor(() => expect(r.container.querySelector('.leaf-sum')).not.toBeNull(), { timeout: 5000 });
+  await waitFor(() => expect(r.container.querySelector('.leaf-sum:not(.is-wait)')).not.toBeNull(), { timeout: 5000 });
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 5000 });
   return r;
 }

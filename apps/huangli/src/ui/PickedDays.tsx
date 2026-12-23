@@ -17,6 +17,7 @@ import { tidy, tidyUser } from './tidy';
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
+export const CalBirth = lazy(() => import('./NextThing').then((m) => ({ default: m.CalBirth })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
 const CalMemo = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMemo })));
 const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
@@ -81,7 +82,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
         ? <>{tidy(`先放着，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} />}
@@ -114,8 +115,8 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   // 从手机日历点回来的（memoIcs 的链接）；旧叫法「考试成绩」也认
-  const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), memo = q.get('from') === 'cal' ? cleanName(q.get('n') ?? '').slice(0, 8) : '', day = q.get('d') ?? '';
-  const lost = !!memo && /^\d{4}-\d\d-\d\d$/.test(day) && !comingDates('').some((x) => (x.date === day || x.every) && x.name.replace('出', '') === memo.replace('出', ''));
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), memo = q.get('from') === 'cal' ? cleanName(q.get('n') ?? '').slice(0, 14) : '', day = q.get('d') ?? '';
+  const lost = !!memo && !(/生日|忌日|周年|诞/.test(memo) && readFamily().length) /* 家里的日子还存着的不用说 */ && /^\d{4}-\d\d-\d\d$/.test(day) && !comingDates('').some((x) => (x.date === day || x.every) && x.name.replace('出', '') === memo.replace('出', ''));
   return (
     <>
       {lost && <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} /></Suspense>}

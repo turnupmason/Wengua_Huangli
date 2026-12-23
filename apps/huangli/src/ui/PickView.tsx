@@ -38,7 +38,7 @@ import { NEEDS_WORK, workAlt, workSay } from '../domain/altDay';
 import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
-import { askedName, DoneAsk, DoneEarly, DriveAsk, FromCal, openOf, PickChanges, PickThis } from './PickedDays';
+import { askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, FromCal, openOf, PickChanges, PickThis } from './PickedDays';
 import { cleanName } from '../services/family';
 import { homeNow } from '../services/digest';
 import type { GoodDay } from '../services/goodDays';
@@ -75,6 +75,7 @@ import { CalendarBasis } from './CalendarBasis';
 import { SnapMore } from './SnapMore';
 
 const YearResults = lazyRetry(() => import('./YearResults').then(m => m.YearResults), '全年列表');
+const ElseFold = lazyRetry(() => import('./AlmanacLeaf').then((m) => m.ElseFold), '能挑哪天');
 const OwnDays = lazyRetry(() => import('./OwnDays').then((m) => m.OwnDays), '挑哪天');
 const YearImage = lazyRetry(() => import('./YearImage').then((m) => m.YearImage), '全年一览');
 const QiDay = lazyRetry(() => import('./OwnDays').then((m) => m.QiDay), '这一天');
@@ -593,7 +594,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [saidW, setSaidW] = useState(() => {
     if (event === 'all') return '';
     // 这两件跟着网址走（n=），存着的叫法只用一次：不然下回点「上任入职」又进了辞职
-    const n = hashParam('n') ?? '', w = OWN[n] === event || isOwnOne(n) ? n : saidOf(event) || (event === 'kaoshi' && !snap ? lastExam() : '');
+    const n = hashParam('n') ?? '', w = OWN[n] === event || isOwnOne(n) || (event === 'kaoshi' && /^(考试|面试)$/.test(n)) /* 「后面还有面试的」点进来就是面试（N29d-1） */ ? n : saidOf(event) || (event === 'kaoshi' && !snap ? lastExam() : '');
     if (OWN[w]) keepSaid(event);
     return w;
   });
@@ -1133,7 +1134,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     // 手点日期会取消 autoPick，较晚返回的预告不能覆盖用户选择。
     const followPreview = autoPick === 'month' && teaserKey && !snap && !needKid && !explicitDate.current;
     if (followPreview && teaser.loading) return;
-    const previewDate = followPreview ? (teaserData?.lead ?? teaserData?.best)?.date : null;
+    // 要对方上班的，默认选中的就是上面大字推的那天（34d-1：大字写周一，月历、「就定这天」却是周六）
+    const previewDate = followPreview ? (cardOpts.office && nearTwo?.d.startsWith(month) ? nearTwo.d : (teaserData?.lead ?? teaserData?.best)?.date) : null;
     const candidates = event === 'kaoshi' ? [] : [...rank.best, ...good].map((d) => d.date);
     const why = jumpWhy.current;
     jumpWhy.current = '';
@@ -2150,10 +2152,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <button type="button" className="dj-inline" onClick={() => { setLiBook(!liBook); setAutoPick('event'); }}>{tidy(liBook ? '不另挑了，照礼办' : '想另挑一天，看吉日表怎么排')}<span className="go" aria-hidden="true"> ›</span></button>
         </div>}
         {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { fixThis(cal0!.name || evL); markCal(event as EventId, selected!); }} /></Suspense></section>}
+        {!!cal0 && !fromCal && cal0.event === event && cal0.date === selected && <Suspense fallback={null}><CalBirth /></Suspense> /* 点了「再定一次」，生日那格留着（N07d-1） */}
         {event === 'kaoshi' && !snap && !calm && !fromCal && !doneOne && !pickerOpen && <div className="alm-state">
           <p>{tidy(`${goSay()}。哪天${mian ? '去' : '考'}？在下面填上，点「就定这天」，${hasNativeBridge() ? '前一晚说一声' : '再放进手机日历，前一晚会响'}。`)}</p>
           {/* 考试和面试分开叫：倒数、清单、日历上的名字都跟着变（N01-3） */}
           <div className="pick-sang" role="group" aria-label="考试还是面试">{(['考试', '面试'] as const).map((w) => <button key={w} type="button" aria-pressed={mian === (w === '面试')} onClick={() => setSaidW(keepSaid('kaoshi', '', w).said)}>{w}</button>)}</div>
+          {/* 能自己挑的，头一屏就给一天（32d-1） */}
+          <Suspense fallback={null}><ElseFold label={`${mian ? '面试' : '考试'}能自己挑哪天的，点这里`} say="" event="kaoshi" /></Suspense>
         </div>}
         {/* 定过了又从头进来的：先说定的是哪天（03-D） */}
         {!!openDays.length && !snap && !calm && !pickerOpen && !fixedOne && <p className="alm-state" role="status">{tidyUser(`${openDays[0].name}已定 ${openDays.map((x) => md(x.date)).join('、')}。`)}<button type="button" className="dj-inline" onClick={() => showDay(openDays[0].date)}>去看<span className="go" aria-hidden="true"> ›</span></button>{quiet && <button type="button" className="dj-inline" onClick={pickAgain}>换一天</button>}</p>}

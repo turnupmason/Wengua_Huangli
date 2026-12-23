@@ -8,6 +8,7 @@ import { hourLabel, hourTag, isDayHour, jieTag } from './hourSay';
 import { zhengOf } from './leafExplain';
 import { taishenOff, pregOff } from './taishen';
 import { dayTip, type DayTip } from './dayTip';
+import { commonYi } from './digest';
 import { dateLabel, BRAND_URL, XI_SHI, YI_NONE, clockSay } from './calendarShare';
 
 /** 时差说成「比北京晚 13 小时」（不写 UTC−5:00，2026-12-16 创始人「不要用英文」）。off：当地比格林尼治快多少分钟。 */
@@ -87,6 +88,7 @@ export const HOURS_OTHER = '搬家、结婚、开业的钟点不一样，点那�
 /** single：「我家」是一个人（第九轮 S4 k9-T1）；clock：页面的「现在」（nowClock，第九轮 S4：非今天不说「今天」，好时辰都过了带「还能用」）。 */
 /** 分享图不放丧葬、扫墓这类（r38-3 元旦图上印「忌 安葬」，r31-30-9 孤零零一个「宜 扫墓祭墓」）；清明那天照放。 */
 const SANG_ITEM = /安葬|扫墓|祭墓|立碑|迁葬|入殓|破土|成服|合葬/;
+const WEST_SAY: Record<string, string> = { 情人节: '情人节，约喜欢的人吃顿饭。', 圣诞节: '圣诞节，和家里人、朋友聚一聚。' };
 export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; clock?: { day: string; h: number }; /** 今天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
@@ -153,6 +155,9 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     tip: dayTip(leaf),
     fang: fang ? `${fang.replace(/，贵神.*$/, '').replace(/[。；，\s]+$/, '')}。` : '',
   };
+  // 圣诞、情人节发出去的，头一句说节日，不说冲我、不列冷门的宜（38d-2）
+  const west = !fl && WEST_SAY[more.west ?? ''];
+  if (west) return { ...out, summary: west, yi: commonYi(out.yi), more: false, mine: '' };
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留
   if (!/看病|求医/.test(out.summary)) out.summary = out.summary.replace(/；真有病照常看医生/g, '');
   return fl && !out.summary.startsWith(fl) ? { ...out, summary: `${fl}${out.summary}` } : out;

@@ -20,7 +20,7 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   if (slow(ta)) return say([`${day}对${name}不算顺，发个消息就好，要紧话隔天说`, `${day}不急着约${name}，问候一句就够了`, `${day}先不约${name}，回得慢别催`, `${day}和${name}少说两句，电话改成留言`, `${day}不拉${name}出门，送份点心就好`]);
   if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧话隔天说`, `你${day}不爱应酬，跟${name}说一声改天`, `${day}先顾好自己，${name}那边回个消息就好`, `你${day}话少，提前告诉${name}别多想`, `${day}不见面也行，和${name}通个电话就好`]);
   const go = word(me, 'men'), to = word(ta, 'men');
-  const where = go === '缓一缓' || to === '缓一缓' ? '，就近见' : go === '顺' && to === '顺' ? '，走远点也行' : '';
+  const where = go === '缓一缓' ? '，就近见' /* 下面出门那格也是缓一缓才说（r04-32-3） */ : go === '顺' && to === '顺' ? '，走远点也行' : '';
   if (me.chong || ta.chong) return `${day}照平常来往${where}`; // 冲着哪一位的，不劝约（N31-5）
   // 合适的日子也五句轮着（r04-31-1）
   if (a === '顺' && b === '顺') return `${say([`两人${day}都合适见面`, `${day}和${name}吃顿饭正好`, `想见${name}，${day}就合适`, `${day}约${name}出来坐坐正好`, `${day}和${name}见一面，挺好`])}${where}`;

@@ -44,7 +44,7 @@ export function joinLabel(about = ''): string {
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';
 /** 退款一句（第十一轮 r34-2）：照使用条款第五条，介绍页、开通页同一说法。 */
-export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内来信，核实后原路退。';
+export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内写信到 support@wengualabs.com，核实后原路退。';
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 

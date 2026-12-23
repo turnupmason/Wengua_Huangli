@@ -1,5 +1,5 @@
 /** 手头那件办完、定好以后，把下一件摆出来（D-0045）：下一趟、除夕打电话、在一起的日子。NextThing、TaLine 里用。 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { aheadOf, eveHome } from '../domain/callHome';
 import { clockOf } from '../domain/drive';
@@ -15,6 +15,7 @@ import { keepDates, readKept } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
 import { readRemind, turnOn } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
+import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { useRemote } from './common';
 import { tidy, tidyUser } from './tidy';
@@ -71,10 +72,12 @@ export function NianNext({ today }: { today: string }) {
 const HUND = '在一起满 100 天';
 const TOGETHER = 'together';
 /** 和 TA 在一起的日子（r04）：满百天、每年那天提前说。记过、说不用的不再问。 */
-export function Together({ name, today = nowClock().day }: { name: string; today?: string }) {
-  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
+/** once：首页上只问头一天，没理就收（r01d-3：还没在一起，回回问）；约会办完那张卡照问。 */
+export function Together({ name, today = nowClock().day, once }: { name: string; today?: string; once?: boolean }) {
+  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && (readAsk()[TOGETHER] ?? today) !== today) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
   const [d, setD] = useState(''), [said, setSaid] = useState(''), hund = d && plus(d, 99);
-  if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}</div>;
+  useEffect(() => { if (st === 'ask' && !readAsk()[TOGETHER]) putAsk(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
   if (st === 'off') return null;
   const save = () => {
     if (!addFamily([{ kind: 'other', name: '在一起', m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');

@@ -92,7 +92,7 @@ describe('第二批（L01、N07、r07、r05）', () => {
   it('逢杨公忌的不叫「最好的一天」（r05-30-1）', async () => {
     const { rowSay } = await import('../src/domain/pickCard');
     const r = { day: { date: '2027-01-26', tier: '次吉' }, tags: ['本月最好的一天'], lead: '' } as never, o = { today: '2026-12-24', month: '2027-01', weekend: () => false } as never;
-    expect(rowSay(r, o, ['逢杨公忌，老说法大事避开'])).toMatch(/^本月等级最高的一天，逢杨公忌/);
+    expect(rowSay(r, o, ['逢杨公忌，老说法大事避开'])).toMatch(/^本月等级排在前面的一天，逢杨公忌/);
     expect(rowSay(r, o)).toMatch(/^本月最好的一天/);
   });
   it('考试当天时辰盘先收着，点一下才出来（N07-A）；平常的日子照出', async () => {

@@ -13,11 +13,11 @@ import { duoNotes } from '../domain/duo';
 import { dayGood } from '../domain/goodHours';
 import { myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
-import { feastOf, isSmall, openDates } from './homeLine';
+import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
 import { hasNativeBridge } from './platform';
-import { hush, HUSH, isSecret } from '../domain/secret';
+import { coy, hush, HUSH, isSecret } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
 import { farOn, myTalks, readTalks, saveTalks, taiOf } from './talk';
 
@@ -112,6 +112,15 @@ const jiaNow = () => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 
 /** 不想让旁人看见的那几件的叫法：通知、小组件里一律换掉。 */
 const secrets = () => [...new Set(comingDates('').filter((x) => isSecret(x.name, x.event)).map((x) => x.name))].sort((a, b) => b.length - a.length);
+/** 常看里勾了理发、签约的，首页推的那天早上，提醒也说一声（N36-G：前几天叫他等 9 日，到了那天早上只叫他看书）。取不到就不说。 */
+async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
+  const often = localStorage.getItem('huangli.often') ?? '', out: Record<string, string> = {};
+  const xs = ([['titou', '理发'], ['qiyue', '签约']] as const).filter(([e]) => often.includes(`"${e}"`) && ((s) => !s.next && !s.rest)(eventState(e, today)));
+  if (!xs.length) return out;
+  const { aheadDay } = await import('./ahead');
+  for (const [e, n] of xs) { const x = await aheadDay(today, e, j).catch(() => null); if (x && /吉/.test(x.t)) out[x.d] = out[x.d] ? `${out[x.d]}、${n}` : n; }
+  return out;
+}
 export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[]) {
   const today = ymd(new Date());
   const j = jiaNow();
@@ -123,7 +132,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[]) {
   const moons = r.moon ? moonDays(today) : [], yas = r.ya ? moonDays(today, [2, 16]) : [], gods = r.gods?.length ? shenDays(r.gods, today) : [];
   const set = setNote(r, at, [...moons.map((x) => ({ date: x.date, what: x.lunar })), ...yas.map((x) => ({ date: x.date, what: `${x.lunar}，做牙` })), ...gods.map((x) => ({ date: x.date, what: x.what ?? `${x.name}神诞` }))]);
   const quiet = secrets();
-  return notices(r, at, { days, picked: r.picked || r.daily ? await m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h ?? '']))) : [], moons, yas, gods, ta: await taNotes(r, days, j), more: [...set, ...m.moreNotices(r, today, days), ...(r.cut ? await m.cutNote(today) : []), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farOn(today) }).map((x) => (x.daily ? x : { ...x, title: hush(x.title, quiet), body: hush(x.body, quiet) }));
+  return notices(r, at, { days, picked: r.picked || r.daily ? await m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))) : [], home: r.birth ? m.homeAll(today, j, Object.fromEntries(days.map((d) => [d.d, d.h ?? '']))) : [], moons, yas, gods, ta: await taNotes(r, days, j), more: [...set, ...m.moreNotices(r, today, days), ...(r.cut ? await m.cutNote(today) : []), ...(r.week ? weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await myTalks(days, r.daily) : [], far: farOn(today), fit: r.daily ? await fitDays(today, j) : {} }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
 }
 
 /** 放假的那天换成放假前最后一个上班日（r14-A：大年初二叫人去问民政局）；没标假日的、平常周末不动。 */
@@ -152,7 +161,7 @@ export function widgetJson(days: DigestDay[], today: string, home: { title: stri
   const picks = ([...openDates(today).map((p) => ({ d: p.date, name: isSecret(p.name, p.event) ? HUSH : feastOf(p)?.party ?? p.name, ...(isSmall(p) ? { f: ymd(new Date(Date.parse(`${p.date}T12:00:00`) - 2 * 864e5)) } : {}) /* 理发、约饭这类小事只在最后两天倒数（L03-N），f 从哪天起 */ })), /* 怀着的先倒数预产期，家里别的日子排它后面（L05-E） */ ...(due ? [{ d: due, name: '预产期' }] : []), ...home.filter((h) => !due || h.date > due).map((h) => ({ d: h.date, name: h.title, /* 家里的日子还有半个月以上的，排在自己定的那件后面（p13-L3） */ late: daysTo(h.date, today) > 14 }))] as { d: string; name: string; f?: string; late?: boolean }[]).sort((a, b) => Number(!!a.late) - Number(!!b.late) || a.d.localeCompare(b.d)).slice(0, 5).map(({ late: _, ...x }) => x);
   return JSON.stringify({
     tz: chosenZone() ?? '',
-    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...x.ji].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),
+    days: days.map((x) => { const p = at(x.d), k = talks.find((v) => v.d === x.d); return { d: x.d, w: x.w, l: f(x.l), n: f(x.n ?? ''), t: f(p ? `胎神在${p}` : k?.t ?? x.t), yi: (k?.yi ? [k.yi] : x.yi.length ? x.yi : [x.p.s]) /* 第十一轮：没有大事可办的，宜那行写当天能做的小事 */.map(f), ji: [...(p && p !== '屋外' ? [`动${p}（胎神）`] : []), ...(x.ji.length || !x.md ? x.ji : ['多数大事']) /* 有一两件还能办的，也别空着（r27-C7） */].map(f), h: k?.mute ? '' : x.h ?? '' /* 钟点只看当天那份（goodHours.ts）；过年、坐月子的 talk 不给 */ }; }),
     picks: picks.map((p) => ({ ...p, name: f(p.name) })),
     say: { yi: '宜', ji: '忌', hour: f('平常办事') /* 第十轮复测 p30-N3：搬家、开业另有钟点，不能让人照它约搬家 */, left: '' /* 事在前：「搬家还有 12 天」，同 domain/countdown.ts（D-0039） */, more: f('还有'), day: '天', today: '今天：', tomorrow: '明天：' /* 「今天：搬家」「明天：爷爷的忌日」都说得通 */, none: f('没有特别宜办的'), rest: f('上班出门照常'), stale: f('打开问卦•黄历，更新往后的日子') },
   });
@@ -186,7 +195,7 @@ async function run() {
     const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
     talks = await myTalks(days, r.daily);
     saveTalks([...readTalks().filter((t) => t.d < days[0].d), ...talks], today);
-    await WidgetData.set({ json: widgetJson(days, today, home, taiOf(j), jiaDue(j, today), ((q) => talks.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets())) }).catch(() => {});
+    await WidgetData.set({ json: widgetJson(days, today, ((q) => home.map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), taiOf(j), jiaDue(j, today), ((q) => talks.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets())) }).catch(() => {});
   }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
   // 没取到时，已排好的每天一句留着不清，别的照排

@@ -20,7 +20,7 @@ import { toJian as quickJian } from '../../domain/fanti';
 import { MlGande, MlItem, MlRang, MlTop, MlZheng, MlZhun, MlZhunAsk } from './tools/MenglinPart';
 import { jiaojieOf } from '../../domain/jiaojie';
 import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
-import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
+import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
@@ -402,7 +402,7 @@ function DreamTool() {
             <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ['老书怎么说', old.say]]} />
             {quiet && <CrisisHelp />}
             {/* 又做了同一类的梦，翻得出上回（r08） */}
-            {found && !quiet && ((xs) => xs.length > 0 && <p className="dj-basis">{tidy(`${xs.slice(0, 2).map((x) => `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`).join('、')}也做过差不多的梦：${xs[0].q}`)}</p>)(mine.filter((x) => x.date < dreamDate && x.head === headAll))}
+            {found && !quiet && ((xs) => xs.length > 0 && <p className="dj-basis">{tidy(`${[...new Set(xs.map((x) => `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`))].slice(0, 2).join('、')}也做过差不多的梦：${xs[0].q}`)}</p>)(mine.filter((x) => x.date < dreamDate && x.head === headAll && x.q !== ran /* 再看的就是它自己（r21-30-10） */))}
             {missed.length > 0 && !one && !quiet && <p className="dj-basis">{tidy(`梦里的${missed.map((w) => `「${w}」`).join('')}，书里没有单独的说法。`)}</p>}
             {parts.length > 1 && !quiet && (
               <div className="dj-chips dj-dream-parts no-print" role="group" aria-label="梦里的几样，点一样只看它">
@@ -1080,7 +1080,7 @@ function ZuoxiangTool() {
   const today = nowParts().date;
   // 第六轮 I-37：免费试用给前三名（D-0023 第 31 点「维持给前三名」），会员给前五名
   // fix16 E-17a：和选日子同一口径，时段里没有能用时辰的日子不列（noHourDay），下面另说一句
-  const ahead = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && d.date >= today) : [];
+  const ahead = res && typeof res === 'object' ? res.month.days.filter((d) => isGood(d) && (d.date > today || (d.date === today && nowClock().h < 17)) /* 晚上不叫人换成今天（r17-N2） */) : [];
   const best = ahead.filter((d) => !noHourDay(d)).sort(compareZonghe).slice(0, trial ? 3 : 5);
   const onlyFlat = best.length > 0 && best.every((d) => tierOf(d) === '平');
   const noHourOut = ahead.filter((d) => noHourDay(d));

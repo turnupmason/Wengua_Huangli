@@ -167,7 +167,7 @@ const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
 export interface Now { /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
-  /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true }; /** 忌日前后七天 */ mourn?: boolean;
+  /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true; /** 第二天才考（r06-32-3、N29d-4） */ eve?: true }; /** 忌日前后七天 */ mourn?: boolean;
   /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
 /** 坐月子（42 天）：在家带孩子、坐月子能照做的，顺不顺都说得通。 */
@@ -209,9 +209,10 @@ const JOB = /领导|上级|汇报|报销/;
  * 定好的那件事当天：四格跟着它说，不说「不凑热闹」「出门缓一缓」这类反话（N01-9、N01-15）。
  * 次序照 KINDS：和人、办事、花钱、出门；没列的事用「别的」。
  */
-const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '丧' | '别的', [string, string, string, string]>> = {
+const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考前' | '丧' | '别的', [string, string, string, string]>> = {
   shangren: ['新同事，先打个招呼', '头一天，先听先记', '日常开销照旧', '早点出门，不用赶'],
   kaoshi: ['有话考完再聊', '照复习的来，沉住气', '日常开销照旧', '早点出门，证件带好'],
+  考前: ['约人的事，考完再说', '再过一遍，早点睡', '只买明天要用的', '怎么去再查一眼'],
   // 考试、面试那天傍晚以后（r06-31-3）
   考完: ['找人说说话，松口气', '考完先放下，不对答案', '吃顿好的', '回去路上慢一点'],
   面试完: ['找人说说话，松口气', '面完先放下，等消息就好', '吃顿好的', '回去路上慢一点'],
@@ -245,7 +246,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > date) return null;
   const chong = CHONG(dayGz(date)[1]) === birthGz(birth)?.[1];
   const little = h.fix?.event && FIX_LITTLE[h.fix.event];
-  const fix = h.fix && !little && ((h.fix.sang ? FIX_SAY.丧 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
+  const fix = h.fix && !little && ((h.fix.sang ? FIX_SAY.丧 : h.fix.eve ? FIX_SAY.考前 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);
@@ -297,7 +298,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     // 这天有定好的事：跟着它说，不说缓
     const go = fix ? fix[KINDS.indexOf(k)] : little === k && w <= 0 ? '约好的照去' : '';
     if (go) {
-      if (w < 0) why += `；这天${h.fix!.name}是定好的，照常`;
+      if (w < 0) why += h.fix!.eve ? `；第二天${h.fix!.name}，先顾那件` : `；这天${h.fix!.name}是定好的，照常`;
       w = h.fix!.sang ? 0 : Math.max(w, 0);
       say = go;
     }

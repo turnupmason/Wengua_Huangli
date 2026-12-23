@@ -44,11 +44,11 @@ describe('开店单：前面几件定没定，先后一个样', () => {
       expect(p.txt, tag).not.toContain('另有讲究');
     }
   });
-  it('开业开张（N40-5）：清明 4月5日是唯一的上吉，定没定都排第一、都提醒是扫墓的日子', async () => {
+  it('开业开张（N40-5）：清明 4月5日是唯一的上吉，定没定都排第一、都只写可考虑、提醒是扫墓的日子', async () => {
     for (const [tag, choices] of [['没定', {}], ['定签约', Q], ['定装修', D]] as const) {
       const p = await open({ ...KD, choices }, `入伙${tag}`);
       expect(day(topOf(p, 'kaiye')), tag).toBe('4月5日');
-      expect(topOf(p, 'kaiye'), tag).toMatch(/最吉.*清明.*扫墓/s);
+      expect(topOf(p, 'kaiye'), tag).toMatch(/可考虑.*清明.*扫墓/s);
       expect(day(cards(p, 'kaiye')[0]), tag).toBe('4月5日');
     }
   });

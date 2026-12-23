@@ -303,7 +303,9 @@ export function sectionText(blocks: Block[], from: number, to: number): string {
 export function hitText(blocks: Block[], from: number, to: number, line?: number): string {
   const b = line === undefined || line < blocks[from].line || (blocks[to + 1] && line >= blocks[to + 1].line) ? undefined : blocks.slice(from, to + 1).filter((x) => x.line <= line).pop();
   if (!b || b.t === 'hr' || b.t === 'h') return '';
-  return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? (b.rows[line! - b.line - 2] ?? []).map(plainMd).join('　') : b.t === 'code' ? b.text : plainMd(b.text);
+  // 条目名自成一行的（「牽羊　大吉」），连名字一起抄（r26d-1）
+  const up = blocks[blocks.indexOf(b) - 1], name = b.t === 'p' && up?.t === 'p' && /^\*\*/.test(up.text) && up.text.length <= 40 && !/^\*\*/.test(b.text) ? `${plainMd(up.text)}\n` : '';
+  return b.t === 'list' ? plainMd(b.items[line! - b.line] ?? '') : b.t === 'table' ? (b.rows[line! - b.line - 2] ?? []).map(plainMd).join('　') : b.t === 'code' ? b.text : name + plainMd(b.text);
 }
 /** 每段最后一块 → 这一段从哪一块起、小标题是什么。 */
 export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: string }> {
@@ -316,11 +318,11 @@ export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: 
   if (last >= from) out.set(last, { from, head });
   return out;
 }
-function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 从搜索点进来的那一条 */ hit?: () => string }) {
+function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 搜索点进来的那一条，按钮跟在它后面 */ hit?: boolean }) {
   const [said, setSaid] = useState('');
   const put = (t: string) => void import('./toolShare').then((m) => m.copyWords(`${t}\n${cite}`)).then(setSaid);
-  if (hit?.() && text().length > 600) return <p className="dj-copy no-print"><button type="button" onClick={() => put(hit())}>只复制搜到的那一条，带出处</button> <button type="button" onClick={() => put(text())}>{`复制整节（${text().length} 字），带出处`}</button><span role="status">{said}</span></p>;
-  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => void import('./toolShare').then((m) => m.copyWords(`${text()}\n${cite}`)).then(setSaid)}>复制这一段，带出处</button><span role="status">{said}</span></p>;
+  if (hit) return <p className="dj-copy no-print"><button type="button" onClick={() => put(text())}>复制这一条，带出处</button><span role="status">{said}</span></p>;
+  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处'}</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
 export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
@@ -586,9 +588,12 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     }
   }, [src, line]);
   const il = (t: string) => inline(t, path, links, terms);
+  const hitAt = terms.length && line ? blocks.reduce((k, b, i) => (b.line <= line ? i : k), -1) : -1;
   const one = (b: Block, i: number): ReactNode => {
     const e = ends.get(i);
-    return e && cite ? <Fragment key={i}>{plain(b, i)}<CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} hit={terms.length ? () => hitText(blocks, e.from, i, line ?? undefined) : undefined} /></Fragment> : plain(b, i);
+    const at = i === hitAt && cite ? [...ends].find(([to, x]) => x.from <= i && i <= to) : undefined;
+    const found = at && hitText(blocks, at[1].from, at[0], line ?? undefined);
+    return cite && (e || found) ? <Fragment key={i}>{plain(b, i)}{found && <CopySection hit text={() => found} cite={cite(at[1].head)} />}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} />}</Fragment> : plain(b, i);
   };
   const plain = (b: Block, i: number): ReactNode => {
           const at = { 'data-line': b.line };

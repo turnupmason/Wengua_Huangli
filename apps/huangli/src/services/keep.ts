@@ -309,7 +309,7 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.prep.v1': ['要准备的事打的勾', bag],
   'huangli.shun.v1': ['每天顺不顺', (v) => own(v) && Object.keys(v).length > 0 && Object.keys(cleanShuns(v)).length === Object.keys(v).length],
   'huangli.ta.v1': ['「今天和 TA」记的人', (v) => isTa(v)],
-  'huangli.drive.v1': ['常跑车，每周哪几天、几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
+  'huangli.drive.v1': ['出门几点走', (v) => own(v) && small(v) && JSON.stringify(cleanDrive(v)) !== '{}'],
   'huangli.follow.v1': ['车险续保这类改过的日子', isFollow],
   'huangli.hush.v1': ['不写是什么事的几件', (v) => Array.isArray(v) && v.length > 0 && v.length <= 40 && v.every((x) => typeof x === 'string' && x.length <= 20)],
   'huangli.gifts.v1': ['人情账', (v) => own(v) && Object.keys(v).length > 0 && JSON.stringify(v).length <= 100000 && Object.values(v).every(isGift)],

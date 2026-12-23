@@ -689,7 +689,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const ownList = !list.length ? <button type="button" className="keep-line" onClick={toFile}>{tidy('以前排过单子，现在没了？拿回来（导入）')}<span aria-hidden="true"> ›</span></button> : (
         <section className="pro-list">
           <h3 aria-level={2}>{word === '单子' ? '我的单子' : '本机保存的委托'}（{list.length}）</h3>
-          {safariWeb() && <button type="button" className="keep-line" onClick={toFile}>{tidy(`${CLEARED}。先导出存一份`)}<span aria-hidden="true"> ›</span></button>}
+          {safariWeb() && <button type="button" className="keep-line" onClick={() => saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`)}>{tidy(`${CLEARED}。先导出存一份`)}<span aria-hidden="true"> ›</span></button>}
           {list.length > 6 && <label className="pro-find"><span className="sr">找单子</span><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="找客人、电话、编号、日子" /></label>}
           {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
           {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
@@ -1778,7 +1778,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
   // 1.27.0（D-0023 第 10 点）：家有孕妇，这个月胎神在床的，安床同一等级里排后、不当最吉（不改等级）
   // 1.28.0（D-0024 第 7、13 点）：日胎神正在床的那天安床同级排后；胎神在灶的月份安灶同安床（与选日子同一份 taishenPrefer）
   // 1.28.0（D-0024 第 16 点）：婚嫁鬼月、中元同级排后在服务器排序键里（server/almanac.ts zongOf），日课单与选日子同一排序
-  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : c.pregnant && (it.ruleEvent === 'anchuang' || it.ruleEvent === 'anzao') ? taishenPrefer(it.ruleEvent, c.due) /* 第八轮 R4-2：过了预产期的日子不按孕妇排 */ : undefined;
+  const prefer = grave && shanDays ? { of: yj, loss: '《永吉通书》本山本月没有列入' } : c.pregnant && (it.ruleEvent === 'anchuang' || it.ruleEvent === 'anzao') ? taishenPrefer(it.ruleEvent, c.due) /* 第八轮 R4-2：过了预产期的日子不按孕妇排 */ : it.ruleEvent === 'kaiye' ? { of: (d: Judged) => (chongWho(c, it.id, d.ganzhi).length ? 0 : 1), loss: (d: Judged) => `这天冲${chongWho(c, it.id, d.ganzhi).join('、')}，同级排在后面` } /* 和选日子同一个先后：先给不冲合伙人的（r20c-4） */ : undefined;
   // 1.26.0（D-0022 第 12 点）：安葬按离今天最近的可用日子排（等级照标）
   const urgent = !!it.ruleEvent && URGENT_SANG.has(it.ruleEvent);
   // 第六轮根因（出日课按名次取日子）：有前一件（满月、百日）的，从它之后最近的好日子排起（G-07、G-04、G-11）；丧事按日期，交节当天只有夜里能用的排最后（G-10）
@@ -2245,7 +2245,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
           )}
         </span>
         <span className="seals">
-          {acts && (/* 第十轮 z9-N8、p19-N4：按远近排的，原来另给等级第一的那天盖「最好」，同一列两个章；只标最上面那张同一天 */ bestDates.has(d.date) && !(guiyueDay(d.cautions) && /^最[吉好]$/.test(bestSeal)) /* 第八轮 R8（n2、w10、x8）：鬼月的不标「最好」，卡头只用一个叫法 */ && <em className="seal is-best">{bestSeal}</em>)}
+          {acts && (/* 第十轮 z9-N8、p19-N4：按远近排的，原来另给等级第一的那天盖「最好」，同一列两个章；只标最上面那张同一天 */ bestDates.has(d.date) && !((guiyueDay(d.cautions) || !!d.zonghe?.jump?.length || /正月初三|清明/.test(sujiNames(d.cautions).join())) /* 赤狗、清明也不盖「最吉」（N40-5、N40-19） */ && /^最[吉好]$/.test(bestSeal)) /* 第八轮 R8（n2、w10、x8）：鬼月的不标「最好」，卡头只用一个叫法 */ && <em className="seal is-best">{bestSeal}</em>)}
           <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</em>
         </span>
         {acts ? (

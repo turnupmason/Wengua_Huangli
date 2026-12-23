@@ -79,6 +79,13 @@
 | 提醒页 | 多一个开关「带上出远门好不好走」，默认关 | `ui/RemindView.tsx` |
 | 选日子卡片 | 一家人出门写「X日冲…」；婚嫁写「白天的钟点都和新人不太合」 | `ui/PickView.tsx`、`domain/pickCard.ts` |
 | 月历 | 今天落在上月、下月那几格时照样看得清 | `ui/pick.css` |
+| 面试、考试 | 头一屏多一颗「面试能自己挑哪天的，点这里」 | `ui/AlmanacLeaf.tsx`（`ElseFold`） |
+| 办过的考试 | 答过「还不知道」的，留一行「好，X月X日再问一声」、「现在就记」、放进手机日历 | `ui/NextThing.tsx`（`NextAsk`）、`ui/MineView.tsx` |
+| 领证那天 | 「把这天记成纪念日」在「我的」里也有一颗 | `ui/NextThing.tsx`（`Anniv`） |
+| 拜财神的 | 首页好时辰下面多一行「财神在X ›」；「迎财神还有 N 天」点进过年安排 | `ui/TodayView.tsx`（`TopHours`）、`ui/TodayExtras.tsx` |
+| 腊八、除夕 | 首页点开倒数，也有「古书里怎么写…… ›」 | `ui/NextThing.tsx`（`LineMore`） |
+| 典籍复制（改） | 「复制这一条，带出处」紧跟在搜到的那条下面；「复制整节」在节末 | `ui/dianji/Markdown.tsx` |
+| 日课单列表 | 「先导出存一份」点了直接存文件 | `ui/ProView.tsx` |
 
 ## 四、改界面时要留意的
 

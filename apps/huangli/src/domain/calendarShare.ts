@@ -304,7 +304,7 @@ export function previewShareText(opts: DayShareOpts): string {
     const tiers = { ...opts.leaf.tiers, ...(opts.ev && opts.previewTier ? { [opts.ev]: opts.previewTier } : {}) } as typeof opts.leaf.tiers;
     const chigou = opts.leaf.lunarLabel === '正月初三';
     const yi = yiTop(goodYi(opts.leaf.yi, tiers).filter((x) => LEAF_EVENT.has(x) && !(chigou && XI_SHI.has(x)))).map(showLabel);
-    const ji = opts.leaf.ji.filter((x) => LEAF_EVENT.has(x)).map(showLabel);
+    const ji = opts.leaf.ji.filter((x) => LEAF_EVENT.has(x) && !/求医|考试/.test(x) /* 首页写「看病、考试照常去」，发出去的不列（38d-1） */).map(showLabel);
     const all = opts.leaf.ji.includes('诸事不宜') || !!laoJi(opts.leaf.ji);
     lines.push(`${opts.previewMine ? '这天的宜忌（按我家调过）' : '这天通用的宜忌'}：${all ? '诸事不宜' : yi.length ? `宜${yi.slice(0, 4).join('、')}${yi.length > 4 ? '等' : ''}` : YI_NONE}${ji.length && !all ? `；忌${ji.slice(0, 4).join('、')}${ji.length > 4 ? '等' : ''}` : ''}`);
     if (chigou) lines.push(HEED_CODE.cg);

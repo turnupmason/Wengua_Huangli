@@ -8,6 +8,8 @@ import { cardBase, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
+import { LITTLE } from '../domain/homeSay';
+import { bigOn } from './digest';
 import { eventState, openDates } from './homeLine';
 import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
@@ -36,7 +38,12 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
   // 快生的那三周到出月子，不推人装床、搬家（r40-新1：预产期 1 月 25 日，推 1 月 23 日装婴儿床）；自己要看那天，等级照旧
   const due = (e === 'anchuang' || e === 'banjia') && jia.pregnant ? jiaDue(jia, today) : undefined;
   if (due) return Array.from({ length: 62 }, (_, i) => plus(due, i - 21)).filter((d) => d >= from);
-  if (e !== 'zhuangxiu') return ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 62);
+  if (e !== 'zhuangxiu') {
+    const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 62);
+    // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
+    const big = LITTLE.has(e) ? openDates(today).flatMap((x) => [plus(x.date, -1), x.date]).filter((d) => d >= from && bigOn(today, d)) : [];
+    return big.length ? [...new Set([...(spring ?? []), ...big])] : spring;
+  }
   const zhis = new Set(familyGz(jia, today).map(([, gz]) => gz[1]));
   return Array.from({ length: 62 }, (_, i) => plus(from, i)).filter((d) => off(d) || zhis.has(CHONG(dayGz(d)[1])));
 };

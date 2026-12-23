@@ -15,6 +15,7 @@ export function leafDay(leaf: AlmanacLeafData): DigestDay {
   const x = {
     d: leaf.date, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : leaf.wu?.n ? { u: leaf.wu.n } : {}),
     ...(/吉/.test(leaf.tiers?.titou ?? '') && !yi.some((v) => /^理发/.test(v)) ? { k: true as const } : {}), yi, ji: t.jiNote ? (bigOk(leaf.tiers).length ? [] /* 还有能办的大事，首句后面另说是哪几件 */ : ['大事']) : commonJi(t.ji.map(showLabel)).filter((l) => /凶/.test(leaf.tiers?.[ID.get(l)!] ?? '凶')).slice(0, 2) /* 点名的得真是凶（A1） */, c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu,
+    ...(t.jiNote && bigOk(leaf.tiers).length ? { md: true as const } : {}),
     ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,
   };
   return { ...x, t: (!yi.length && t.yi.length && leaf.festival) || titleIn(x), s: bodyOf(x) };

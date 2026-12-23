@@ -6,7 +6,7 @@ import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { eveningAt } from '../domain/remind';
 import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
-import { dueOn, type Home } from '../domain/homeSay';
+import { awayDays, dueOn, type Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
@@ -64,8 +64,9 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const open = kai.find((x) => x.date > today && !isAgain(x));
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !answerOf(x) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
     preg: (d) => expecting(j, d),
+    away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
     open: open?.date,
     did: open && ticked(open),

@@ -53,7 +53,7 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
   const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
   const bai1 = useRemote(/"(?:moon|ya)":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
-  const ahead = bai1 && <p className="leaf-extra"><a href={bai1.say.startsWith('明天') || /^(初一|十五)/.test(bai1.say) ? `#/today?d=${bai1.date}` : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
+  const ahead = bai1 && <p className="leaf-extra"><a href={bai1.say.startsWith('明天') || /^(初一|十五)/.test(bai1.say) ? `#/today?d=${bai1.date}` : bai1.say.includes('迎财神') ? '#/guonian' /* 几点迎写在过年安排里（p04d-1） */ : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
   if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
   const ya = eve && (md?.[1] === 2 || md?.[1] === 16) && (/"ya":true|土地公/.test(mine) || lastEvent() === 'jisi' || !!jia.places?.some((p) => p.shop));
   if (ya) return <p className="leaf-extra"><a href={/"ya":true/.test(mine) ? '#/today?to=hours' : '#/tixing?to=ya'}>{withGo(`今天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公${/"ya":true/.test(mine) ? '，看几点好' : '；每月前一晚提醒你？'}`)}</a></p>;
