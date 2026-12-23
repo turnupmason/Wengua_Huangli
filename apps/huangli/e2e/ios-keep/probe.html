@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>probe</title>
+<link rel="manifest" href="./probe.webmanifest"><link rel="apple-touch-icon" href="./icon.png"></head>
+<body style="font:20px sans-serif"><p id="o"></p>
+<script>
+// 探一探：iPhone 把网页加到主屏幕时，认不认页面后改的 manifest（只在 CI 里用）
+const m = new URLSearchParams(location.search).get('m') || 'icon', n = Number(new URLSearchParams(location.search).get('n') || 300);
+const link = document.querySelector('link[rel=manifest]'), base = location.origin + location.pathname;
+const make = () => JSON.stringify({ name: 'P' + m, short_name: 'P' + m, display: 'standalone', start_url: base + '?m=icon-' + m + '#/z=' + 'a'.repeat(n) + 'END', scope: location.origin + '/' });
+if (m === 'data') link.href = 'data:application/manifest+json,' + encodeURIComponent(make());
+if (m === 'blob') link.href = URL.createObjectURL(new Blob([make()], { type: 'application/manifest+json' }));
+if (m === 'nostart') { link.href = './nostart.webmanifest'; history.replaceState(null, '', '?m=icon-nostart#/z=' + 'a'.repeat(n) + 'END'); }
+const say = ['m=' + m, 'alone=' + !!navigator.standalone, 'hash=' + location.hash.length, 'end=' + location.hash.endsWith('END'), 'ls=' + localStorage.getItem('p')].join('&');
+if (!/^icon/.test(m)) localStorage.setItem('p', 'safari');
+document.getElementById('o').textContent = say; document.title = 'P' + m;
+fetch('/seen?' + say).catch(() => {});
+</script></body></html>
