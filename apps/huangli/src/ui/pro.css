@@ -603,6 +603,6 @@ div.pro-warn p { margin: 0; }
 /* N39-9、N40-3：列表上的搜索、存一份那行，定稿后的提醒 */
 .app .pro-find { display: block; margin: 0 0 10px; }
 .app .pro-find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
-.app .pro-page button.keep-line { padding: 0; border: 0; background: none; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; cursor: pointer; }
+.app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; cursor: pointer; }
 .app .pro-after { margin-top: 14px; }
 .app .pro-after p { margin: 0 0 4px; }

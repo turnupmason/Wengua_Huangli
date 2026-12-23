@@ -2722,6 +2722,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     const pl = { type: c.type, grave: it.itemId === 'anzang', shan: (it.itemId === 'anzang' ? v.fen ?? v.shan : v.shan)?.shan, date: it.date, owners: ownersOf(cpl, it.itemId, swapItem(c.type, v.nvLead, it.itemId) && !!v.zhuGz && !!v.nvGz) };
     return [...new Set([
       tierOf(j) !== '上吉' && `等级是「${tierOf(j)}」`,
+      !!j.zonghe?.no.length && plainVotes(j.zonghe), // N39-3：说不宜的书不印在单子上了，这里照说
       ...(yearLine(it) ? [] : [yearXzLine(xzAll(j), c.type === 'marriage' ? '' : placeOf(it))]),
       ...xzAll(j).filter((x) => !/今年逢/.test(x)).map((x) => proXz(x, pl).replace(/（小有不利）/, '')),
       ...(j.zonghe?.why ?? []).filter((x) => /，降一等$/.test(x)).map((x) => hunPlain(x.replace(/，降一等$/, '')).replace(/（[^（）]*）/g, '')),
