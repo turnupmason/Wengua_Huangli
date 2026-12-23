@@ -84,7 +84,7 @@ describe('今天的好钟点过了（D-0042 第八节 2）', () => {
   });
   it('选日子那天写明过了、换到最近一天；晚上不再说「就定这天，钟点…」（N03-1、N03-2）', async () => {
     at('2027-01-21', 22);
-    expect(await face('#/pick?e=titou&m=2027-01&d=2027-01-21', { jia: ME('1996-08-17') })).toMatch(/理发：上吉，但今天的好钟点过了\n?.*换到 1月23日/s);
+    expect(await face('#/pick?e=titou&m=2027-01&d=2027-01-21', { jia: ME('1996-08-17') })).toMatch(/理发：上吉，但今天的好钟点过了\n?.*换到 1月29日/s);
     at('2026-12-23', 21);
     expect(await face('#/pick?e=titou&m=2026-12&d=2026-12-23')).not.toMatch(/日子改不了的，就定这天/);
   });
@@ -129,16 +129,16 @@ describe('理发', () => {
     const lead = [...p.el.querySelectorAll('.pick-sang button')].map((b) => /^1月(\d+)日/.exec(b.textContent ?? '')?.[1]).filter(Boolean);
     expect(lead.length).toBeGreaterThan(2);
     for (const d of lead) expect(p.el.querySelector(`.alm-cell[data-date="2027-01-${d}"]`)?.textContent, d).toMatch(/吉/);
-    expect(p.face.join('\n')).toMatch(/这里先给 \d+ 天，别的点月历看/);
+    expect(p.face.join('\n')).toMatch(/月历上都标着|先给 \d+ 天，月历上标着/);
   });
   it('哪天理发：这一周、过年安排、选日子同一份，标出最近的和更好的（N09-2、L02-D）', async () => {
     at('2027-01-21', 9);
     const jia = ME('1995-03-03');
     const x = (await goodDays('2027-01-21', 14, [{ e: 'titou' }])).titou!;
     expect(x.map((d) => d.date)).toEqual([...oftenOf('2027-01-21', 8, [{ e: 'titou' }]).days, ...oftenOf('2027-01-29', 6, [{ e: 'titou' }]).days].filter((d) => /吉/.test(d.tiers[0].tier) && !d.tiers[0].none).map((d) => d.date));
-    // 除夕写明，初一到初三不列（和今日页的「最近一天」同一条，N03-5）
+    // 除夕写明，初一到初三不列（和今日页的「最近一天」同一条，N03-5）；理发列到除夕前一天，和理发页同一份（N09-新5）
     const eve = (await goodDays('2027-02-04', 5, [{ e: 'titou' }, { e: 'chuxing' }]));
-    expect([eve.titou, eve.chuxing].map((v) => v!.map((d) => [d.date, /^除夕/.test(d.note)]))).toEqual([[['2027-02-05', true]], [['2027-02-05', true]]]);
+    expect([eve.titou, eve.chuxing].map((v) => v!.map((d) => [d.date, /^除夕/.test(d.note)]))).toEqual([[], [['2027-02-05', true]]]);
     const wk = (await weekOfDays('2027-01-21', jia)).things.find((t) => t.event === 'titou')!.days.map((d) => d.date);
     const page = async (h: string) => (await face(h, { jia }));
     const pick = await page('#/pick?e=titou&m=2027-01'), gn = await page('#/guonian');

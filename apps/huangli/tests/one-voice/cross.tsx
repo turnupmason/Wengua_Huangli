@@ -9,6 +9,7 @@ import { leafAnswer, oftenOf } from '../../server/almanac';
 import { BOOKS_N, EVENT_LIST, showLabel, type EventId } from '../../src/domain/almanacShared';
 import { newCommission, saveCommission } from '../../src/domain/pro';
 import { notices } from '../../src/domain/remind';
+import { hoursFrom } from '../../src/domain/talk';
 import { TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
 import { cut, line, type Hit, type Root } from './rules';
 
@@ -328,7 +329,8 @@ export const CROSS: Cross[] = [
     for (const x of rows.slice(1, 12)) {
       if (!cal.includes(x.t)) out.push({ at: x.d, a: ['日历订阅', '标题不同'], b: ['小组件', x.t] });
       const n = say.find((v) => v.at.startsWith(x.d));
-      if (n && x.h && !n.body.includes(x.h)) out.push({ at: x.d, a: ['提醒', cut(n.body)], b: ['小组件', x.h] });
+      // 响的时候已经过了的钟点不写（D-0044 第 6 条）
+      if (n && x.h && !n.body.includes(hoursFrom(x.h, '08:00'))) out.push({ at: x.d, a: ['提醒', cut(n.body)], b: ['小组件', x.h] });
     }
     return out;
   } },

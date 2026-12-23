@@ -40,10 +40,10 @@ describe('只填了坟向（19-D）', () => {
 });
 
 describe('首句', () => {
-  it('日子吉利、自己三件缓一缓：先说自己慢半拍（N08-2）', async () => {
+  it('日子吉利、自己三件缓一缓：首句跟着说缓的那格，不说诸事顺（N08-2、D-0044）', async () => {
     jia({ birth: '2002-05-20' });
     const c = page('2026-12-24', '06:15');
-    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天日子吉利，你自己慢半拍；/));
+    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天宜宴客开席；平常办事缓一缓：/));
     expect(T(c, '.fm-four').match(/缓一缓/g)!.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
   it('胎神在厨房那天，宜里不举修厨房（L05-A）', async () => {
@@ -66,7 +66,7 @@ describe('办完以后', () => {
     expect(c.textContent!.match(/近视手术做完了/g)).toHaveLength(1);
     expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
     expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);
-    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五（十五）：拜神上香的先备好；/)); // L04-B
+    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五，十五，拜神上香的先备好；/)); // L04-B
     await until(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/));
     expect(T(c, '.fm-ahead')).not.toMatch(/理发/);
     fireEvent.click([...c.querySelectorAll('button')].find((b) => /约了复查/.test(b.textContent!))!);
@@ -82,13 +82,14 @@ describe('常看', () => {
     await until(() => { const x = T(c, '.today-quick button'); expect(x).not.toMatch(/…/); expect(x).toMatch(/日(上吉|次吉|平)/); });
     expect(T(c, '.today-quick button')).not.toMatch(/2月[5-8]日/);
   }, 60_000);
-  it('考试就是今天：不放在「都不合适」的格子里（N01-7）', async () => {
+  it('考试就是今天：不挂在「都不合适」底下，首句说（N01-7）', async () => {
     picked({ kaoshi: ['2026-12-25'] });
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'kaoshi', 'banjia']));
     const c = page('2026-12-25', '08:15');
     await until(() => expect(T(c, '.today-often-head')).toMatch(/都不合适/));
     expect(T(c, '.today-quick button')).not.toMatch(/考试/);
-    expect(T(c, '.today-often-tip')).toMatch(/考试：定了就是今天/);
+    expect(T(c, '.today-hero')).not.toMatch(/考试/);
+    await until(() => expect(T(c, '.leaf-sum')).toMatch(/考试/));
   }, 60_000);
 });
 

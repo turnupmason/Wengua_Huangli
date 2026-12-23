@@ -72,7 +72,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 
 /* ---------- 月历：上吉实心绿底，次吉绿框，平虚线框不上色，凶数字变灰，大凶红叉 ---------- */
 .app .alm-cell.lv-top::before { background: var(--ji); }
-.app .alm-cell.lv-top:not(.is-today) :is(b, small) { color: var(--on-ji); }
+.app .alm-cell.lv-top :is(b, small) { color: var(--on-ji); }
 .app .alm-cell.lv-top .seal { background: var(--leaf); color: var(--ji); border-color: var(--leaf); }
 .app .alm-cell:has(> .seal[data-lv='次吉'])::before { background: none; border: 1.5px solid var(--ji); }
 .app .alm-cell:has(> .seal[data-lv='平'])::before { background: none; border: 1.5px dashed var(--mo-3); }

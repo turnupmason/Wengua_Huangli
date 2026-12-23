@@ -96,10 +96,10 @@ describe('今天对你', () => {
 });
 
 describe('往前看', () => {
-  it('免费：明天一句、往后几天；往后 7 天点开就看得到，第 8–30 天写明会员，点了才去开通（D-0042：r10-7、r14-4、L04-8）', async () => {
+  it('免费：明天一句、往后几天（有得挑才写）；往后 7 天点开就看得到，第 8–30 天写明会员，点了才去开通（D-0042：r10-7、r14-4、L04-8）', async () => {
     put({ name: '我', single: true, birth: '2003-07-09' } as Jia);
     const { container: c } = render(<ForMeAhead onDay={go} />);
-    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/明天对你.*往后几天.*挑.*往后7天/), { timeout: 8000 });
+    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/明天对你.*(往后几天.*挑.*)?往后7天/), { timeout: 8000 });
     fireEvent.click(c.querySelector('.fm-ahead button')!);
     expect(go).toHaveBeenCalledWith('2026-12-23');
     fireEvent.click(c.querySelector('.fm-more')!);

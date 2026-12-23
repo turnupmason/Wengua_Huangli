@@ -18,7 +18,7 @@ import { useFamily } from '../services/family';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, useOpen, type LineItem } from '../services/homeLine';
+import { doneDates, dropHold, heldDates, useOpen, type LineItem } from '../services/homeLine';
 import { homeAll } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
@@ -29,6 +29,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
 import { KeepLine } from './KeepLine';
 import { DoneEarly } from './NextThing';
+import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
@@ -48,7 +49,7 @@ const favNames = (): string[] => {
 
 export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
   const today = nowClock().day;
-  const picks = useOpen(today);
+  const picks = useOpen(today), held = heldDates(today);
   // 点了「办完了」，那一行没有了，要说的话留在原处
   const [fin, setFin] = useState<LineItem | null>(null);
   const [jia] = useJia();
@@ -65,14 +66,21 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       </button>
 
       <PickChanges />
+      <GuonianGo today={today} />
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
-        {picks.length ? (
+        {picks.length + held.length ? (
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small></a>
               <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经办完了`} onClick={() => setFin(x)}>办完了</button>}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
+            </li>
+          ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
+          {held.map((x) => (
+            <li key={`hold|${x.event}|${x.date}`}>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，还没定，${x.at > today ? `${md(x.at)}问你` : '点开再看一眼'}`)}</small></a>
+              <span className="mine-acts"><button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={() => dropHold(x)}>去掉</button></span>
             </li>
           ))}</ul>
         ) : fin ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
@@ -198,7 +206,7 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
       {ts.length > 0 && <p className="mine-ts">{tidyUser(ts.join('；'))}<small>{tidy('。老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
-        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => r.title).join('、'))}</dd></Fragment>)}</dl>
+        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => r.title.split('，').pop()).join('、'))}</dd></Fragment>)}</dl>
       )}
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       <div className="home-acts no-print">

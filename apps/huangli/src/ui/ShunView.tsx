@@ -53,7 +53,7 @@ export function ShunView() {
       </section>
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
       {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2><ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
-      <p><small>{tidy('只存在这台设备上，不发给服务器。换手机先')}<a href="#/cunfen">存一份</a>。</small></p>
+      <p><small>{tidy('只存在这台设备上，不发给服务器。换手机')}<span className="alm-nw">先<a href="#/cunfen">存一份</a>。</span></small></p>
     </div>
   );
 }

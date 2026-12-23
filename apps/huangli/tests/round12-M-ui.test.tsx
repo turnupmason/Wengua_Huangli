@@ -105,7 +105,7 @@ describe('已定这天（PickThis）', () => {
     await show('banjia', '2027-01-23', '搬家');
     await waitFor(() => expect(text()).toMatch(/9–11点/));
     expect(text()).toMatch(/^搬家已定这天还有32天/);
-    expect(text()).toMatch(/要早办的.*约搬家公司/);
+    expect(text()).toMatch(/提前一个半月.*约搬家公司/);
     expect(screen.getByRole('link', { name: '换一天' }).getAttribute('href')).toBe('#/pick?e=banjia&m=2027-01');
     expect([has('已经办完了'), has('取消定日')]).toEqual([true, true]);
     expect(text()).not.toMatch(/凶|不宜/);

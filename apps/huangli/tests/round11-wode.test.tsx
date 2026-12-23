@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { monthRows } from '../src/domain/recap';
 import { homeYear, taisuiSay, yearEnd } from '../src/services/homeYear';
+import { familyAll, loadYan } from '../src/services/homePlan';
 import { addFamily } from '../src/services/family';
 import { addPicked } from '../src/services/picked';
 import { parseRoute } from '../src/ui/App';
@@ -33,11 +34,13 @@ describe('地址', () => {
 });
 
 describe('我们家的一年', () => {
-  it('从今天到明年这个月底，按月、近的在前；生日配周末哪天过，定好的事说冲到谁', () => {
+  it('从今天到明年这个月底，按月、近的在前；生日配周末哪天过，定好的事说冲到谁', async () => {
     seed();
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-05-06' }] }));
     expect(yearEnd(TODAY)).toBe('2027-12-31');
     expect(yearEnd('2027-02-10')).toBe('2028-02-29');
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, i: RequestInit) => { const b = JSON.parse(String(i.body)) as { d: string; n: number; items: object[] }; return new Response(JSON.stringify({ days: Array.from({ length: b.n }, (_, k) => ({ date: new Date(Date.parse(b.d) + k * 864e5).toISOString().slice(0, 10), tiers: b.items.map(() => ({ tier: '平' })) })) })); }));
+    await loadYan(familyAll(TODAY, {}), TODAY); // 先看宜不宜请客（N05-2）
     const ms = homeYear(TODAY, {}, { '2027-02-05': '9–11 点' }, {});
     const rows = ms.flatMap((m) => m.rows);
     expect(rows.map((r) => r.date)).toEqual([...rows.map((r) => r.date)].sort());

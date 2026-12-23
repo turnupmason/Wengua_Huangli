@@ -60,18 +60,19 @@ describe('家里的日子：每年是公历哪天', () => {
     expect([1, 2, 10, 12, 20, 23].map(cnNum)).toEqual(['一', '两', '十', '十二', '二十', '二十三']);
   });
   it('生日在周中：只往前挑周末，冲寿星就换一天，过去了不提；提前到周四说', () => {
+    const ok = () => false; // 那天宴客不凶
     for (let i = 0; i < 400; i++) {
       const d = plus(TODAY, i + 10);
       const zhi = '子丑寅卯辰巳午未申酉戌亥'[i % 12];
-      const e = weekendBefore(d, TODAY, zhi);
+      const e = weekendBefore(d, TODAY, zhi, ok);
       if (/[六日]/.test(weekOf(d))) { expect(e).toBeUndefined(); continue; }
       if (!e) continue;
       expect(e.date < d && /[六日]/.test(weekOf(e.date)) && CHONG(dayGz(e.date)[1]) !== zhi).toBe(true);
       expect(tellOn(d, e) <= plus(d, -3) && tellOn(d, e) < e.date).toBe(true);
       if (weekOf(e.date) === '周日') expect(e.say).toMatch(/周六那天冲寿星/);
     }
-    expect(weekendBefore('2026-12-23', TODAY)).toBeUndefined(); // 上周末已经过了
-    expect(weekendBefore('2027-01-27', TODAY)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
+    expect(weekendBefore('2026-12-23', TODAY, '', ok)).toBeUndefined(); // 上周末已经过了
+    expect(weekendBefore('2027-01-27', TODAY, '', ok)).toEqual({ date: '2027-01-23', say: '想周末提前过，可以选1月23日（周六）' });
   });
 });
 const md = lunarMd;
@@ -103,10 +104,10 @@ describe('存在本机、发给家人', () => {
     expect(encodeDays([{ kind: 'birth', name: 'a;b,1', m: 1, d: 1 }])).toBe('b,1,1,ab1');
     expect(sharedDays('#/tixing?f=乱写')).toEqual([]);
   });
-  it('日历五年，每条带回 App 的链接，提前几天、前一晚各响一次；自己那条写「我」；忌日不提周末', () => {
+  it('日历五年，每条带回 App 的链接，提前几天、前一晚各响一次；自己那条写「我」；忌日不提周末', async () => {
     jia({ single: true, birth: '1995-05-03' });
     addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 24, from: '2024-01-05' }]);
-    const xs = familyIcs(familyAll(TODAY), TODAY);
+    const xs = await familyIcs(familyAll(TODAY), TODAY);
     expect(xs).toHaveLength(10);
     expect(xs.every((x) => x.url?.endsWith(`#/today?d=${x.date}`) && Number(x.ahead ?? 0) >= 3)).toBe(true);
     expect(new Set(xs.map((x) => x.title))).toEqual(new Set(['我的生日', '爷爷的忌日']) /* D-0042 r14-3：自己的默认过公历 */);
@@ -252,7 +253,7 @@ describe('首页倒数那一行', () => {
     addFamily([{ kind: 'birth', name: '奶奶', m: 12, d: 20 }]);
     const items = lineItems(next, await soonDays(next));
     expect(lineOf(items, next)!.say).toBe('奶奶的农历生日还有 3 天');
-    expect(items[0].note).toMatch(/^农历腊月二十。想周末提前过，今天就行。老习俗：煮碗长寿面/); // 今天是那个周日；D-0042 L04-2：点开写做什么
+    expect(items[0].note).toMatch(/^农历腊月二十。(想周末提前过，今天就行。)?老习俗：煮碗长寿面/); // 今天是那个周日，断网没查到宜不宜请客就不写（N05-2）；D-0042 L04-2：点开写做什么
     expect(lineOf([], TODAY)).toBeNull();
   });
   it('过了预产期还没改生日的问一声；丧事第二天轻轻一句，给下一个要记的日子', () => {

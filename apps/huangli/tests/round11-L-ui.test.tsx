@@ -162,4 +162,16 @@ describe('iPhone 的 Safari 只说一次', () => {
   });
 });
 
+it('iPhone 的 Safari：「怎么加」那一页的网址带着资料，改了跟着变；别的浏览器不带（D-0042 第九节）', async () => {
+  localStorage.clear(); set('huangli.jia.v2', { cur: 0, sets: [{ name: '我', birth: '1998-03-15', single: true }] });
+  location.hash = '#/cunfen'; const v = render(<KeepView />);
+  await new Promise((r) => setTimeout(r, 50)); expect(location.hash).toBe('#/cunfen'); v.unmount();
+  ua(IPHONE); render(<KeepView />);
+  await waitFor(() => expect(location.hash).toMatch(/^#\/cunfen\?z=[\w-]+$/));
+  expect(parseRoute(location.hash).page).toBe('cunfen');
+  const a = location.hash;
+  act(() => { set('huangli.picked.v1', { banjia: '2027-01-03' }); window.dispatchEvent(new Event('huangli:picked')); });
+  await waitFor(() => expect(location.hash).not.toBe(a));
+  expect(main()).toMatch(/就在这一页，点.*分享按钮/);
+});
 it('#/cunfen 有这一页', () => { expect(parseRoute('#/cunfen').page).toBe('cunfen'); });

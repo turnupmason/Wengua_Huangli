@@ -604,8 +604,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-page .leaf-hours { margin-top: 2px; }
   .today-page .leaf-hours button { margin: -10px 0; }
 }
-/* 窄屏日期条只写日期，星期就在下面撕页上（日期条不折成两行） */
-@media (max-width: 480px) { .today-date > span > span:last-child:not(:first-child) { display: none; } }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 2.5rem; } }
 /* H-27：不吉的日子说最近的吉利日子 */
 .today-next { margin: 0; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }

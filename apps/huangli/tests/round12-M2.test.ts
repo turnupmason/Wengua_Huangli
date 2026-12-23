@@ -6,11 +6,13 @@ import { digestOf } from '../server/digest';
 import { leafAnswer } from '../server/almanac';
 import { dayTip } from '../src/domain/dayTip';
 import { plus } from '../src/domain/familyDays';
+import { cutSlow } from '../src/domain/forMe';
 import type { DigestDay } from '../src/domain/digest';
 import { homeTip } from '../src/domain/homeSay';
 import { prepOf, stepsOf } from '../src/domain/nextThing';
 import { monthRows } from '../src/domain/recap';
-import { notices, type HomeDay, type MineNote, type PickedDay } from '../src/domain/remind';
+import { notices, type HomeDay, type PickedDay } from '../src/domain/remind';
+import { talksOf, type Cell } from '../src/domain/talk';
 import { festLead, folkLead, goodYi } from '../src/domain/plain';
 import { todayLead } from '../src/domain/todayLead';
 import { seasonHour, seasons } from '../src/domain/season';
@@ -74,17 +76,16 @@ describe('一个早上一条', () => {
 });
 
 describe('每天那条按本人说', () => {
-  const m = (o: Partial<MineNote> = {}): MineNote => ({ items: [{ head: '出门缓一缓', say: '不赶远路', slow: true }, { head: '花钱顺', say: '想买的今天买', slow: false }], slow: false, ...o });
+  const cell = (k: Cell['k'], word: Cell['word'], text: string): Cell => ({ k, word, name: { ren: '见面', shi: '办事', qian: '花钱', men: '出门' }[k], say: text });
+  const four = (qian: Cell['word'] = '顺'): Cell[] => [cell('ren', '照常', '照常见'), cell('shi', '照常', '照常办'), cell('qian', qian, '想买的今天买'), cell('men', '缓一缓', '不赶远路')];
   it('N08-3、N14-3：先说自己那格，点开停在「今天对你」；冲自己、家里有事的不叠；吉利又要缓的合成一句', () => {
-    const go = (x: Partial<DigestDay>, mine: MineNote | undefined, clash?: () => string) => notices({ daily: '08:00' }, NOW, { days: [say(TODAY, x)], picked: [], ...(mine ? { mine: { [TODAY]: mine } } : {}), clash })[0];
-    expect(go({}, m()).body).toMatch(/^今天出门缓一缓：不赶远路。收拾屋子。/);
-    expect(go({}, m()).hash).toBe('#/today?me=1');
+    const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: talksOf(days, [], () => f, () => ({ who })) })[0]; };
+    expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。.*长途改天/); // 出门缓的放末尾，先说近处照常
+    expect(go({}, four()).hash).toBe('#/today?me=1');
     expect(go({}, undefined).hash).toBe('#/today');
-    expect(go({ own: true, s: '冬至，和家里人吃饭。' }, m()).body).not.toMatch(/缓一缓/);
-    expect(go({}, m(), () => '你').body).toMatch(/^今天冲你/);
-    const both = go({ j: true, s: '吉利的一天，宜搬家。' }, m({ slow: true })).body;
-    expect(both).toMatch(/^日子吉利，你自己慢半拍：不赶远路。宜搬家。/);
-    expect(both).not.toMatch(/吉利的一天/);
+    expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
+    expect(go({}, four(), '你').body).toMatch(/^今天冲你/);
+    expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天日子吉利，宜搬家。只是花钱缓一缓：想买的今天买。/);
   });
   it('03-B：常出远门的带上跑长途避开的钟点，相连的并成一段；不跑的不带', () => {
     const days = digestOf(TODAY, 35);
@@ -98,14 +99,11 @@ describe('每天那条按本人说', () => {
 });
 
 describe('办完以后', () => {
-  it('16 号：搬完家一周、一个月、一周年；手术后一周、一个月、三个月；理发过四周（N03-4）', () => {
+  it('16 号：搬完家一周、一个月、一周年；手术后一周、一个月、三个月', () => {
     addPicked('banjia', '2026-12-20');
     addPicked('qiuyi', '2026-12-19', '近视手术');
-    addPicked('titou', '2026-12-18');
     const at = (r: object) => Object.fromEntries(moreNotices(r, TODAY, []).map((x) => [x.title, x.at.slice(0, 10)]));
     expect(at({ picked: true })).toMatchObject({ 搬家一周了: '2026-12-27', 搬家一个月了: '2027-01-19', 今天是搬家一周年: '2027-12-20', 近视手术后一周: '2026-12-26', 近视手术后一个月: '2027-01-18', 近视手术后三个月: '2027-03-19' });
-    expect(at({ picked: true })).not.toHaveProperty('该理发了');
-    expect(at({ cut: true })).toEqual({ 该理发了: '2027-01-15' });
     setAnswer({ name: '搬家', date: '2026-12-20' }, 'moved'); // 改期了，没搬成
     expect(at({ picked: true })).not.toHaveProperty('搬家一周了');
   });
@@ -179,7 +177,8 @@ describe('宿曜', () => {
     let hit = 0;
     for (let i = 0; i < 40; i++) {
       const d = plus(TODAY, i), f = leafAnswer(d), t = homeTip(h, d, f.jianchu, dayTip(f));
-      const bad = NO_CUT.includes(dayFor(xiu, d).pos.name);
+      const bad = cutSlow(BIRTH, d);
+      if (NO_CUT.includes(dayFor(xiu, d).pos.name)) expect(bad).toBe(true); // 加了冲他属相的那天
       expect(no.includes(d)).toBe(bad);
       if (bad) { if (/指甲|理发|剪/.test(dayTip(f).t)) hit++; expect(t.t + t.s, d).not.toMatch(/指甲|理发|剪头发|新衣|新买的衣服/); expect(huangliSay(f, '今天', { home: h })).not.toMatch(/指甲/); }
     }

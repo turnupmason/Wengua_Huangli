@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** 加到主屏幕时资料一起带过去（D-0042 第九节，N11-新1）。真的加一次在 e2e/ios-keep（云端 iPhone 模拟器）。 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { carry, manifestWith, takeCarried } from '../src/services/carry';
+import { carry, takeCarried } from '../src/services/carry';
 
 const set = (k: string, v: unknown) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
 const JIA = { cur: 0, sets: [{ name: '我', birth: '1998-03-15', single: true, where: 'local' }] };
@@ -41,10 +41,5 @@ describe('加到主屏幕，存的一起带过去', () => {
   it('坏的网址不放东西，也不记成放过了', async () => {
     await expect(takeCarried('1abcd')).rejects.toThrow();
     expect(localStorage.length).toBe(0);
-  });
-  it('manifest 里的网址都写完整，开的是今日页', () => {
-    const at = 'https://wengualabs.com/huangli/app/manifest.webmanifest';
-    const m = JSON.parse(decodeURIComponent(manifestWith({ start_url: './#/today', scope: './', icons: [{ src: 'icon-192.png' }] }, at, '1ab').split(',').slice(1).join(',')));
-    expect([m.start_url, m.scope, m.icons[0].src]).toEqual(['https://wengualabs.com/huangli/app/#/today?z=1ab', 'https://wengualabs.com/huangli/app/', 'https://wengualabs.com/huangli/app/icon-192.png']);
   });
 });

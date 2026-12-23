@@ -4,6 +4,8 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
+import { readFamily } from '../services/family';
+import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { comingDates, daysTo, dropPicked, keepChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
@@ -12,6 +14,12 @@ import { tidy, tidyUser } from './tidy';
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
+const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
+/** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
+export function AskFest({ today }: { today: string }) {
+  const [may] = useState(() => hasNativeBridge() && (readFamily().some((x) => x.kind === 'ji') || comingDates('').some((x) => x.sang && x.date < today && daysTo(today, x.date) <= 7)));
+  return may ? <Suspense fallback={null}><Fest today={today} /></Suspense> : null;
+}
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
@@ -83,7 +91,8 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const l = lineOf(xs, today);
   const [open, setOpen] = useState(false);
   // 只有一件、还早、没有别的话要说的，点了直接去那天
-  const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7;
+  // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
+  const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   return (
     <>

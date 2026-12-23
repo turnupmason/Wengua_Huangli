@@ -25,7 +25,7 @@ describe('提醒怎么排（D-0038 第四节）', () => {
   });
   it('冲主事的人那天照说，不再写宜什么', () => {
     const x = notices({ daily: '08:00' }, '2026-12-22T09:00', { ...src, clash: (d) => (d.d === '2026-12-24' ? '你' : '') }).find((v) => v.at.startsWith('2026-12-24'))!;
-    expect(x.body).toMatch(/^今天冲你，你的大事另挑日子/);
+    expect(x.body).toMatch(/^今天冲你，大事另挑日子/);
     expect(x.body).not.toMatch(/吉利/);
   });
   it('初一十五前一晚；不超过苹果的上限', () => {

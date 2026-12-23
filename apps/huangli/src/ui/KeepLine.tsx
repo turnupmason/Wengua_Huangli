@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
-import { startCarry } from '../services/carry';
 import { hasMine } from '../services/keep';
 import { ios, iosSafari, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
@@ -10,7 +9,7 @@ import { tidy } from './tidy';
 import './keep.css';
 
 export { iosSafari };
-const homeIcon = () => !hasNativeBridge() && ios() && standalone();
+export const homeIcon = () => !hasNativeBridge() && ios() && standalone();
 const TOLD = 'huangli.keep.told';
 const told = () => { try { return localStorage.getItem(TOLD); } catch { return 'x'; } };
 
@@ -41,7 +40,6 @@ export const LostLine = () => <a className="keep-line" href="#/cunfen">以前填
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
-  useEffect(() => { void startCarry(); }, []);
   useEffect(() => {
     if (told() || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
