@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 /** 第六次改丁组（N39、N40）：日课单的时辰只一处分、客户单只印好的、周堂、列表和馆号、同级排后。 */
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { answerMember } from '../server/almanac';
 import { isGood, noHourDay, type AlmanacBasisAnswer, type AlmanacEventAnswer } from '../src/domain/almanacShared';
 import { bareHours, hourKinds, withHours } from '../src/domain/proHours';
 import { PERIOD } from '../src/domain/hourSay';
-import { clientReasons, finalize, isBlank, lastOffice, newCommission, orderTitle, recentSheets, sameAsFinal, sameFinal, siZhu, siZhuClash, tidyHour, zhouTangText, type Commission } from '../src/domain/pro';
+import { KE_TYPES, setJieShift, clientReasons, finalize, isBlank, lastOffice, newCommission, orderTitle, recentSheets, sameAsFinal, sameFinal, siZhu, siZhuClash, tidyHour, zhouTangText, type Commission } from '../src/domain/pro';
 import { ProView, keepSheet } from '../src/ui/ProView';
 import { readKept } from '../src/services/picked';
 import { holidayDefault } from '../src/services/holidayRegion';
@@ -184,4 +185,19 @@ describe('日课单页面：孤辰写算法、客户单印送亲（N39-12、N40-
     }
     expect(n).toBeGreaterThan(10);
   });
+});
+
+it('重印照定稿：新定稿存下四柱；以前没存的旧单子，交节日照老写法，先写交节以前的月', () => {
+  const d = '2027-03-06';
+  setJieShift(() => 0); // 前面的用例切过海外
+  expect(siZhu(d)).toMatch(/^丁未年 癸卯月（3:40 交惊蛰，以前为壬寅月）/);
+  expect(siZhu(d, '', true)).toMatch(/^丁未年 壬寅月（3:40 交惊蛰以后为癸卯月）/);
+  const c = { ...newCommission('sangshi', '2027-03'), office: '某某堂', master: '某师傅', items: ['jiqi'] } as Commission;
+  const id = KE_TYPES.sangshi.items[0].id;
+  const f = finalize({ ...c, items: [id], choices: { [id]: { date: d, custom: true, note: '试' } } }, () => null).finals.at(-1)!;
+  expect(f.items[0].zhu).toBe(siZhu(d));
+  const { zhu: _z, ...was } = f.items[0];
+  expect(sameFinal(f, { ...f, items: [was] })).toBe(true);
+  const src = readFileSync('src/ui/ProView.tsx', 'utf8');
+  expect(src).toContain('it.zhu ?? siZhu(it.date, normHour(it.hour), true)');
 });
