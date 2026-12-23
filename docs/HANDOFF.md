@@ -308,6 +308,14 @@
 - 动工「稍差」：《协纪》卷三十三修造逢年克不能制，所以页面不再说「能化解」；要不要另做化解说明，需创始人定。
 - 还没做：「各书怎么说」折叠里的「合算一票」是讲各书怎么合看的，保留；时辰钟点在选日子／房子朝向写「07–09点」、推算其他页写「7–9 点」，两种写法没统一（牵涉服务器时辰数据和多处测试，单独做；2026-12-19 claude/clock-e2e 已统一成「7–9 点」，服务器那边第三批其实已改好）。
 
+## 2026-12-18 · 解梦释义逐条改成白话整句（claude/jiemeng-shuo，基于主线 90a6f408）
+- 由 claude/say-sweep（PR #41）的会话分出，只做《解梦大全》象征释义这一块，与 PR #41 不碰同一批文件（PR #41 改过 Tools.tsx，本分支没动）。未合并、未开 PR。
+- 解梦卡片的释义改由 `docs/sources/data/B086-shuo.json` 提供（926 条白话整句）；`server/knowledge.ts` dreamIndex 先查它，查不到才用整理稿速记。**以后改某个象征的说法，改这个 JSON，再跑 `python -X utf8 -P -E docs/sources/scripts/B086-解梦大全/shuo.py` 自检**；整理稿 `docs/knowledge/minsu/B086-解梦大全.md` 第九节保持原样（典籍频道照旧显示它）。
+- 客户端 `readable()` 仍保留（tests/dream.test.ts 断言它对新释义不改一个字）。
+- 同名重收的「X（第二条）」在 dreamIndex 里并进第一条；象征数 929→926（「梳子」补回、三条并掉）。
+- 本机是 Node 26：它自带的 `localStorage` 盖住 jsdom 的，用到 `localStorage.clear()` 的 57 个测试文件在主线上同样失败（545 条）。跑测试加 `NODE_OPTIONS=--no-experimental-webstorage` 就全绿（本分支 3266 passed、1 skipped）；Node 22 不受影响。
+- 逐批看过原书的页与拿不准的处理见 `docs/sources/scripts/B086-解梦大全/shuo-notes.md`；基座「逼人就范」、无信仰、网三条原书译文就怪，照原书留。
+
 ## 2026-12-17 · 分享图、分享落地页改版（claude/share-look，基于主线 753b51d）
 - PR #39 已合（753b51d）、官网 PR #24 已合，均已上线。
 - 本分支：`src/domain/shareImage.ts` 新增日历页公用画法（paintLeaf 顶条、paintHero 竖写农历星期的大号日子、paintFooter 撕页栏、noWidow、splitDate），今日、选日子分享图重画；`src/ui/dianji/toolShare.ts` 推算分享图同版式；`PickView.tsx` 分享落地页卡片改版（almanac.css `.alm-snap-*`）。
