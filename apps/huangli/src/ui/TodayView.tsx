@@ -950,7 +950,7 @@ function useTomorrow(today: string, on: boolean, hol?: string) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, head] as const;
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = own ? onDay(x.say.replace(/^今天是?|。$/g, ''), '明天') : x.t;
+  const own = !!x.own, t = onDay(own ? x.say.replace(/^今天是?|。$/g, '') : x.t, '明天');
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天说要备拜神（L04-B）
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）

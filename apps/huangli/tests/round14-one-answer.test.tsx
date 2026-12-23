@@ -150,6 +150,8 @@ describe.each(Object.keys(WHO).map((w, i) => [w, i] as const))('今日页画出�
         const day = m && Array.from({ length: 40 }, (_, k) => plus(d, k)).find((x) => Number(x.slice(8)) === Number(m[2]) && (!m[1] || Number(x.slice(5, 7)) === Number(m[1])));
         if (day && day < end && days) { seen++; expect(days, `${at}\n常看 ${cells}`).toContain(day); }
       }
+      expect(w.rows.filter((x) => x.date !== d).map((x) => x.say).join(), at).not.toContain('今天'); // 说别的日子，不写「今天」
+      expect(T(c, '.leaf-ahead button:first-child'), at).not.toMatch(/明天.*今天/);
       if (meBirth(jiaOf(who))) await waitFor(() => expect(T(c, '.fm-ahead')).toContain('往后几天'), { timeout: 1500 }).catch(() => {}); // 有的天没有这一行
       const meet = /约(?:人|小雅)[^，]*?挑(明天|下?周.)/.exec(T(c, '.fm-ahead'))?.[1];
       if (meet) { const first = w.things.find((x) => x.event === 'yanke')!.days.map((x) => x.date).find((x) => x > d); if (first && first < end) { seen++; expect(weekday(first, d), at).toBe(meet); } }

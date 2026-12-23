@@ -13,6 +13,7 @@ import { myTalks } from './talk';
 import { eventState, openDates } from './homeLine';
 import { meBirth, type Jia } from './jia';
 import { forMeDays } from './forMe';
+import { onDay } from '../domain/digest';
 import { meetOf } from './meet';
 import { pickDefaults } from './pickArgs';
 
@@ -50,7 +51,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const [digest, often, hours, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all(own.map(hourSay)), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
   const mineDays = weekOwn(from, jia), talks = await myTalks(digest.slice(0, 8)); // 每天那句和首页、提醒同一份
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
-    const date = plus(from, i), d = digest.find((x) => x.d === date), t = talks.find((x) => x.d === date)?.t ?? '';
+    const date = plus(from, i), d = digest.find((x) => x.d === date), t = onDay(talks.find((x) => x.d === date)?.t ?? '', date === now.day ? '今天' : '这天');
     // 当天有定好的事：写那件事的钟点，不再写平常办事的那一份，一天不出两套（N03-3）
     const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
     // 今天的好钟点过了没有，和今日页第一屏、提醒同一处算（L01-I、N09-新3）
