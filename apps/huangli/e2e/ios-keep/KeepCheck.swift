@@ -26,7 +26,10 @@ final class KeepCheck: XCTestCase {
         shot("\(icon)-1-Safari")
         // 新版 Safari 分享按钮收在「⋯」里
         if !tapFirst(safari, ["ShareButton", "Share"], 5) {
-            XCTAssertTrue(tapFirst(safari, ["MoreMenuButton", "More", "PageFormatMenuButton"], 5), "找不到分享\n\(safari.debugDescription)")
+            // iOS 26 收在右下角「⋯」；左边的页面菜单（PageFormatMenuButton）里没有
+            let more = safari.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "More", "MoreMenuItem")).firstMatch
+            XCTAssertTrue(more.waitForExistence(timeout: 5), "找不到分享\n\(safari.debugDescription)")
+            more.tap()
             sleep(2); shot("\(icon)-2-更多")
             XCTAssertTrue(tapFirst(safari, ["ShareButton", "Share"], 5), "更多里没有分享\n\(safari.debugDescription)")
         }
