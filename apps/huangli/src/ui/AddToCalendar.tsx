@@ -3,8 +3,8 @@ import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy } from './tidy';
 import { hasNativeBridge } from '../services/platform';
-import { addPicked, readPicked } from '../services/picked';
-import { EVENT_LIST, showLabel } from '../domain/almanacShared';
+import { fixDay, openDates } from '../services/homeLine';
+import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
 const opensDirect = () => {
@@ -43,10 +43,12 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) return native;
     const file = new File([icsCalendar(list)], `${follow(name)}.ics`, { type: 'text/calendar' });
+    const n = list.length === 1 ? [list[0].ahead || []].flat() : [];
+    const at = `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
-      return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在前一天晚上 8 点提醒你。';
+      return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
@@ -55,8 +57,8 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-    if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) return '在弹出的页面点「添加到日历」就好，前一天晚上 8 点会提醒。';
-    return `已下载「${name}.ics」：点开它就能加进日历，前一天晚上 8 点会提醒。`;
+    if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) return `在弹出的页面点「添加到日历」就好，${at}会提醒。`;
+    return `已下载「${name}.ics」：点开它就能加进日历，${at}会提醒。`;
   } catch (e) {
     return e instanceof Error && e.name === 'AbortError' ? '' : '没能生成日历文件，请先复制文字记下来。';
   }
@@ -97,11 +99,12 @@ export function keepFromUrl(url = '', name = ''): string {
   const e = ev?.id;
   const d = q.get('d') ?? '';
   if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
-  const at = readPicked()[e] ?? [];
+  // 办过的不算；领证和婚礼是两件事
+  const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   if (at.includes(d)) return '';
   if (at.length) return `「今日」页倒数的还是${at.map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}，要换就点「换成这天」。`;
   // 日历里叫「领证」，今日页也叫「领证」（第十一轮 r14-6）
-  return addPicked(e, d, name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
+  return fixDay(e, d, name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }
 /** 加到日历：标题如「搬家入宅（上吉）」，好时辰、说明、链接写进日程。 */
 export const AddToCalendar = ({ label, warn, ...d }: IcsDay & { label?: string; warn?: string }) => <CalendarButton key={d.date} label={label} warn={warn} name={d.title.replace(/（.*$/, '')} days={() => [d]} />;

@@ -138,7 +138,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       // 回归 rg2 N2：考试页凶日第一句已说「照常去考」，通用那句去掉考试（noKao），其余逐字一致
       const s2 = ev === 'kaoshi' && picked.includes('照常去考') ? noKao(s) : s;
       // 第十一轮 D-0039（r32-10）：考试不宜的日子只说照常去和钟点，不接通用说法
-      if (ev === 'kaoshi' && picked.includes('照常去考')) { expect(picked).toContain('还能挑日子的看这里'); p.unmount(); continue; }
+      if (ev === 'kaoshi' && picked.includes('照常去考')) { expect(picked).toContain('还能挑日子的点这里'); p.unmount(); continue; }
       expect([jia?.name, d, sumOf(picked)]).toEqual([jia?.name, d, conflict ? s2.slice('吉利的一天，'.length) : s2]);
       p.unmount();
     }
