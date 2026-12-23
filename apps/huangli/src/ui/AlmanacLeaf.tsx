@@ -491,7 +491,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
               // 第十一轮 r01-9、r39-1：今日页先说能做的小事，否定只说一次；整句收进「为什么」
               // home：忌日、定好的日子、月子先说（homeSay.ts，和提醒、小组件同一句）；这时点开看的是「今天日子怎样」，不叫「为什么」
               // 那句由 LeadSay 挑好（D-0044）；过年四天那句就是节俗，不再另说
-              const lead = said ? noJob(home, leadLine(said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined })) : '';
+              const lead = said ? noJob(home, leadLine(brief && underDate && said.rest ? { say: said.rest } : said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined })) : '';
               if (talks && !said && !Ls.error) return <p className="leaf-sum is-mid is-wait" role="status">{tidy(`正在看${day}怎么样…`)}</p>;
               const own = !!said && (!!said.own || !!home?.yue?.(date) || !!said.k || nian);
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）

@@ -32,3 +32,13 @@ it('首页看得到，只说一回', async () => {
   const t = (await see('#/today', { tag: 'w-wu' })).face.join('\n');
   expect(t.replace(/\s/g, '').split('二九第4天').length).toBe(2);
 });
+
+it('家有孕妇：胎神、节俗在今日页都只说一回（模拟器截图 2026-12-23）', async () => {
+  vi.setSystemTime(new Date('2026-12-23T09:00:00+08:00'));
+  const jia = { pregnant: true, birth: '1990-05-01', nvBirth: '1995-04-09', kids: [{ name: '', birth: '2027-05-05' }] };
+  for (const [d, once] of [['2026-12-22', '冬至：做冬'], ['2026-12-31', '胎神在大门']] as const) {
+    const t = (await see(`#/today?d=${d}`, { tag: `w-preg-${d}`, jia: jia as never })).face.join('\n').replace(/\s/g, '');
+    expect(t.split('分享')[0].split(once).length, `${d} ${t.slice(0, 400)}`).toBe(2);
+    expect(t).not.toMatch(/undefined|。。|今天今天/);
+  }
+});
