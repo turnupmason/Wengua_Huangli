@@ -67,7 +67,7 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
 }
 
 /** 看的是今天，好的几个都过了：首页那行、时辰盘、「这一周」同一句（N17-2：三处三个说法）。还有好的给空。 */
-export const leftSay = (g: GoodHours): string => (g.good.length || g.jh || !g.past.length ? '' : g.rest.length ? `今天还能用 ${spanSay(g.rest.map((x) => x.zhi))}，跑长途的避开` : '今天的好钟点过了，平常事照常');
+export const leftSay = (g: GoodHours): string => (g.good.length || g.jh || !g.past.length ? '' : g.rest.length ? `今天 ${spanSay(g.rest.map((x) => x.zhi))}平常办事还能用，跑长途别挑` : '今天的好钟点过了，平常事照常');
 /** 每天一句带着的一天十二个时辰（server/digest.ts 出）：等级，出远门要避开的带「*」；jn 交节那天各时辰的注意。 */
 export interface PackedHours { z?: string[]; jn?: Record<string, string> }
 export const packHours = (hours: Hour[]): PackedHours => {

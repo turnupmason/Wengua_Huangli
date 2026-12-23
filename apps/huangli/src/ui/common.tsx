@@ -14,14 +14,14 @@ import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften,
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
-import { onlyNow } from '../domain/decisive';
+import { goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
-import { bjLocal, guiyueDay, jieLocalDay, noHourDay, ymd } from '../domain/almanacShared';
+import { bjLocal, guiyueDay, jieLocalDay, noHourDay, nowClock, ymd } from '../domain/almanacShared';
 
 // 交节时刻要用 lunar-javascript（约 285KB）：按需加载，不进首屏主包（第三轮 M-08）；加载好之前这一行先不显示
 let jjMod: typeof import('../domain/jiaojie') | null = null;
@@ -180,8 +180,10 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   };
   const f = (label: string) => at(label, skip);
   // fix15 T9（k18）：等级取到了（或取不到、断网）才算好；慢网时今日总评先不按通用等级说
+  // 今天好钟点已经过了的几件：首句不再叫人今天去（N36-A）
+  const now = nowClock(), gone = date === now.day ? yiIds.filter((id) => { const t = o.tierOn(id); return !!t && goneToday(id, t, now.h); }) : [];
   // fix16 B1-22：all＝不跳过这页的事，「不论办什么事」那一句按它说（和今日页同一份，不随这页选的事、为谁办变）
-  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label) });
+  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label), gone });
 }
 
 // 极小屏日签的跳转保留当前日期和 URL，也把读屏与键盘焦点移到正文。
@@ -195,14 +197,14 @@ export function jumpToLeaf(target?: Element | null) {
 export const mineTiers = (f: Pick<AlmanacLeafData, 'tiers' | 'yi'>, at: (label: string) => { tier: string } | undefined) =>
   ({ ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = at(l)?.tier; return id && t ? [[id, t]] : []; })) }) as NonNullable<AlmanacLeafData['tiers']>;
 /** 别的页要说「黄历这天怎么样」时用（all 是没按我家算的那份，当天的小事照它挑，和首页同一件）：撕页，等级已换成按我家算的（和今日页、选日子同一个判定）；没取到给 null。more：宜栏、常说的大事小事以外还要按我家算的几件。 */
-export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLeafData & { all: AlmanacLeafData['tiers'] }) | null {
+export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLeafData & { all: AlmanacLeafData['tiers']; gone: EventId[] }) | null {
   const leaf = useLeaf(date).data;
   const at = useLeafTiers(leaf, date, () => {});
   const o = useOften(date ?? '', date ? more : [], 1);
   if (!leaf || leaf.date !== date || !at.ready || o.loading) return null;
   const tiers = mineTiers(leaf, at);
   for (const e of more) { const t = o.tierOn(e)?.tier; if (t) tiers[e] = t as NonNullable<typeof tiers[EventId]>; }
-  return { ...leaf, tiers, all: leaf.tiers };
+  return { ...leaf, tiers, all: leaf.tiers, gone: at.gone };
 }
 
 export const WEEK = '日一二三四五六';
@@ -673,6 +675,7 @@ export function ZoneSelect() {
       <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
       {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}
     </select>
+    {!current && !overseas() && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
     {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
   </label>;
 }

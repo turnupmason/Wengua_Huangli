@@ -68,14 +68,15 @@ const jiaOf = (who: string) => (WHO[who].jia ?? {}) as Jia;
 const flat = (s: string) => s.replace(/[\s\u2060\u200b\u00a0]/g, '');
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(x.textContent ?? '')).join('|');
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });
+type Mine = NonNullable<ReturnType<typeof useMyLeaf>>;
 /** 页面上那句：等级按我家合看好了，交给 LeadSay 挑（撕页、「明天」那行、宿曜页都是这么用的）。 */
-function Say({ d, on }: { d: string; on: (t: Talk, l: AlmanacLeafData) => void }) {
+function Say({ d, on, early }: { d: string; /** 好钟点还没过时那一句（响的时候） */ early?: boolean; on: (t: Talk, l: Mine) => void }) {
   const l = useMyLeaf(d);
-  return l && <LeadSay leaf={{ ...l, tiers: l.all }} tiers={l.tiers} onSay={(t) => on(t, l)} />;
+  return l && <LeadSay leaf={{ ...l, tiers: l.all }} tiers={l.tiers} gone={early ? [] : l.gone} onSay={(t) => on(t, l)} />;
 }
-const sayOf = async (d: string) => {
-  let got: { t: Talk; l: AlmanacLeafData } | undefined;
-  const r = render(<Say d={d} on={(t, l) => { got = { t, l }; }} />);
+const sayOf = async (d: string, early = false) => {
+  let got: { t: Talk; l: Mine } | undefined;
+  const r = render(<Say d={d} early={early} on={(t, l) => { got = { t, l }; }} />);
   await until(() => expect(got).toBeTruthy());
   r.unmount();
   return got!;
@@ -118,7 +119,8 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       if (bad) expect(g.good.map((x) => x.zhi), at).not.toContain(bad);
       if (rang && i) {
         bodies++;
-        expect(rang, at).toContain(onDay(t.brief, night ? '明天' : '今天'));
+        // 十七轮 N36-A：理发的好钟点过了，首页不再叫人今天去；提醒响的时候还没过，和那时的首页比
+        expect(rang, at).toContain(onDay((l.gone.length ? (await sayOf(d, true)).t : t).brief, night ? '明天' : '今天'));
         const said = /平常办事好时辰 ([^。]+)。/.exec(rang)?.[1] ?? '';
         if (said) { hours++; expect(said, at).toBe(night ? h : goodOf(who, d, 8).h); }
       }

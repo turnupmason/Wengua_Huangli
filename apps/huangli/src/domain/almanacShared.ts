@@ -404,7 +404,7 @@ export function jieLocalDay(text: string, date: string): string {
   const local = Number(m[2]) * 100 + Number(m[3]);
   const here = Number(date.slice(5, 7)) * 100 + Number(date.slice(8));
   if (local === here) return text;
-  return local < here ? `${m[1]}：当地这一整天都在交节以后，按节气算${m[4]}` : `${m[1]}：当地这一整天都还在交节以前，仍属${m[5]}`;
+  return local < here ? `${m[1]}：当地这一整天都在交节以后，按节气算${m[4]}` : `${m[1]}：这天照历书算${m[4]}；当地的时辰都还在交节以前，按${m[5]}排` /* 和顶上的月柱对得上（r05-30-3） */;
 }
 
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

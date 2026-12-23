@@ -41,7 +41,8 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     vi.doMock('../src/services/api', async (orig) => ({
       ...(await orig<object>()),
       fetchOften: async (d: string) => ({ days: [{ date: d, tiers: [{ tier: '上吉' }] }] }),
-      fetchBasis: async () => ({ hours: [...'子丑寅卯辰巳午未申酉戌亥'].map((z) => hour(z, z === '卯' ? '大吉' : '凶')), judged: { cautions: [] } }),
+      fetchZiliao: async () => ({ hours: [...'子丑寅卯辰巳午未申酉戌亥'].map((z) => hour(z, z === '卯' ? '大吉' : '凶')) }),
+      fetchHour: async () => '钟点挑卯时（5–7 点，清早），天亮再走',
     }));
     const { default: ChuxingTool } = await import('../src/ui/dianji/tools/ChuxingTool');
     HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -55,14 +56,14 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     expect(t).not.toMatch(/不宜出门/);
     expect(t).toMatch(/出行专书另有一说，仅供参考/); // D-0040：别的书说法不同，统一写「另有一说，仅供参考」
     expect(t).toMatch(/黄沙日/);
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和「选日子」里「出行」挑的时辰一样/) /* 设计复审 g5-19 */);
+    await vi.waitFor(() => expect(box.textContent).toMatch(/和「今日」、定好日子那张卡同一份/) /* 设计复审 g5-19；十七轮 r07-N1：三处同一份 */);
     expect(box.textContent).toMatch(/几点出发好[^和]*卯/);
     vi.doUnmock('../src/services/api');
   });
 });
 
 describe('P1 免费版', () => {
-  it('免费：等级照常看（今日页同一份），时辰按时辰盘挑，不说「和选日子挑的一样」', async () => {
+  it('免费：等级照常看（今日页同一份），时辰和今日页、定日卡同一份（十七轮 r07-N1）', async () => {
     vi.resetModules();
     const hour = (zhi: string, verdict: string) => ({ zhi, verdict, range: '', dao: '', huang: false, yiBy: [], jiBy: [], yi: '', good: [], bad: [], notes: [] });
     vi.doMock('../src/services/api', async (orig) => {
@@ -76,7 +77,7 @@ describe('P1 免费版', () => {
     fireEvent.click(screen.getByRole('button', { name: '看出行' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和「今日」同一份/));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照方便的时间出发就好/)); // 定日卡那句取不到，不另挑一个
     expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/) // 第十轮复测 p07-N3：和选日子同口气;
     vi.doUnmock('../src/services/api');
   });

@@ -14,6 +14,14 @@ export function tripSay(tier: string | undefined, d: string, badAgo = 99, car = 
   if (!car) return badAgo < 7 ? '' : ['今天不宜出远门，近处照常', '老黄历说今天不宜出远门', '今天不宜出远门，在近处转转', '今天不宜出远门，出差、旅行另挑'][Math.floor(dayNo(d) / 7) % 4]; // 七天一回、四句轮着，二十天里不重
   return badAgo < 7 ? say(['今天不算好走，照常走，路上慢一点', '今天不算好走，照常出车，不赶时间', '今天不算好走，照常走，困了就进服务区']) : '老黄历说今天不宜出远门，定了的照常走，路上慢一点';
 }
+/** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶，'back' 昨天刚出的远门，人多半在回来的路上。 */
+export interface Trip { s: string; road?: 'bad' | 'back' }
+/** 避开几点那半句，提醒、四格都用它（N18-A）：凶的那天不能只给钟点，像是别的钟点都能跑。v「19–21 点」；told：前面已经说过这天不宜。 */
+export function roadSay(v: string, road?: Trip['road'], told = false): string {
+  if (road === 'back') return v && `回来的路上避开 ${v}`;
+  if (road === 'bad') return v ? `${told ? '' : '出远门不算好走，'}非走不可的，避开 ${v}` : told ? '' : '出远门不算好走';
+  return v && `跑长途避开 ${v}`;
+}
 /** 一串日子各说哪一句：前面说过不宜的，七天里不再说。bad：上一回说不宜是哪天。 */
 export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true): Record<string, string> {
   return Object.fromEntries([...days].sort().map((d) => {

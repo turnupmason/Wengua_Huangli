@@ -106,7 +106,7 @@ describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
     await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），钟点不用挑，照原来的时间/), { timeout: 20000 });
     cleanup(); at('2027-01-05', '22:20');
     const n = page('2027-01-05');
-    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/标「上月」的是那以前的/), { timeout: 20000 });
+    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/那以前的不算，不用看好坏/) /* 十七轮 N18-G */, { timeout: 20000 });
     expect(T(n, '.zl-sum') + T(n, '.leaf-hours')).not.toMatch(/22:10至23:00可用|到23点能用/);
   }, 60_000);
 });

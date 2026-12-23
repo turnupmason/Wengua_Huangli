@@ -40,11 +40,11 @@ export function DriveAsk({ date }: { date?: string }) {
         })}</div>
       </div>}
       {x.on && <div className="home-form">
-        <label><span>平常几点走（选填）</span><input type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
+        <label><span>平常几点出家门（选填）</span><input type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
         <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '这几天早上先说今天出远门行不行，再说避开几点。')}</small> <button type="button" className="is-quiet" onClick={() => put({ on: false, wd: '' })}>不跑车了</button></p>
       </div>}
       {date && date >= nowClock().day && <div className="home-form">
-        <label><span>{x.on ? '这天几点走（选填）' : '我几点走（选填）'}</span><input type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; put({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }); }} /></label>
+        <label><span>{x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><input type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; put({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }); }} /></label>
         {at && say && <p role="status">{tidy(`${say}。`)}</p>}
       </div>}
       {err && <p role="alert">{tidy(err)}</p>}
