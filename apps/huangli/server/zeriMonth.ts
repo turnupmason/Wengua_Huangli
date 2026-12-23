@@ -12,7 +12,7 @@ import { holidayOf, isOfficeDay } from '../src/domain/holidays';
 import { publishedHoliday } from '../src/domain/holidayTables';
 import { bannedHours, usableWindow } from '../src/domain/hourSay';
 import { plainVotes, slotBook } from '../src/domain/plain';
-import { rowCard } from '../src/domain/pickCard';
+import { rowCard, soonFirst } from '../src/domain/pickCard';
 import { lateSay } from '../src/domain/rank';
 import { hoursLine } from '../src/domain/share';
 import { eventMonth, oftenOf, qingOther, teaserOf, yearCount } from './almanac';
@@ -77,6 +77,11 @@ export function officeFirst(ev: EventId, month: string, from: string | null, bes
   return best || (y.near && !office(y.near.date)) ? y.office : undefined;
 }
 type Off = { date: string; tier: ZongTier; /** 只有几点能用 */ late?: string };
+/** 出门、签约这类等不了的，好日子还远：先给最近能办的那天，和选日子卡头一行同一天（G2）。 */
+export function soonDay(ev: EventId, from: string | null, far?: { date: string }): string | undefined {
+  const w = from ? yearCount(from.slice(0, 7), ev, undefined, from).wait : undefined;
+  return soonFirst(ev, from ?? '', far, w) ? w!.date : undefined;
+}
 export const offHead = (d: string) => (/[六日]/.test(wk(d)) ? '周末也能办的，' : '放假也能办的，');
 /** 等级后面接一句「只有 13–15 点能用」（r27-9、r33-1），和选日子同一句。 */
 export const onlySay = (only: string | undefined) => (only ? `<span class="only">${esc(only)}</span>` : '');
@@ -157,9 +162,10 @@ const offLine = (t: MonthTopic, d: Off, month: string) => `<p>要上班日办的
 type Main = { html: string; few: string; title: string; desc: string };
 function plainMonth(t: MonthTopic, month: string, from: string | null, win: string[]): Main {
   const p = pickMonth(t, month, from);
-  const j = p.lead ?? p.best;
-  const rest = from ? '（今天起）' : '';
   const later = p.top ? undefined : nearestGood(t.ev, `${nextMonth(month)}-01`);
+  const soon = soonDay(t.ev, p.top ? null : from, later);
+  const j = soon ? judged(t.ev, soon) : p.lead ?? p.best;
+  const rest = from ? '（今天起）' : '';
   const go = t.as && j ? oftenOf(j.date, 1, [{ e: 'chuxing' }]).days[0].tiers[0] : undefined;
   const two = t.as ? `<p class="note">古书里没有提车，照签单付款看，就是选日子里的「${t.as}」。${go ? `当天要开远路的：这天出远门是「${go.none ? '平' : go.tier}」${/凶/.test(go.tier) ? '，远路改天再开' : ''}。` : ''}</p>` : '';
   const off = officeFirst(t.ev, month, from, j?.date);
@@ -174,7 +180,7 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, win: stri
   const only = lateSay(j, t.ev);
   const mon = `${Number(month.slice(5))}月`;
   const spring = p.spring?.before && p.spring.after ? (j.date === p.spring.before.date ? '年前' : j.date === p.spring.after.date ? '年后' : '') : '';
-  const head = p.lead ? `${off ? offHead(j.date) : ''}${mon}最早的${tier}日子` : `${off ? `${offHead(j.date)}${mon}` : spring}${good(tier) ? '最好' : '相对好'}的一天`;
+  const head = soon ? '最近能办的一天' : p.lead ? `${off ? offHead(j.date) : ''}${mon}最早的${tier}日子` : `${off ? `${offHead(j.date)}${mon}` : spring}${good(tier) ? '最好' : '相对好'}的一天`;
   const main = `<section class="card"><h2>${head}<small>${rest}</small></h2>
 <p class="best"><span class="nw"><b class="d big">${day(j.date)}</b>${seal(tier)}</span>${onlySay(only)}</p>
 <p>${chongLine(j)}。</p>
@@ -190,7 +196,7 @@ ${p.weekend ? `<p>最近的周末${good(p.weekend.tier) ? '好日子' : '可以�
 ${p.flat ? `<p>${p.top ? '另有' : '有'} ${p.flat} 天是「平」：算不上好日子，赶时间可以考虑。</p>` : ''}
 <p class="more"><a href="${pickUrl(t.ev, month)}">看${ym(month)}全部日子 ›</a></p></section>`;
   // 和 App 结论卡同序：先等级最高里最早的那天，再上班日；这个月只有「平」的，先说往后最近的；考试还是先给上班日
-  const html = !rowCard(t.ev) ? `${offCard}${main}${all}` : p.top ? `${main}${offCard}${all}` : `${all}\n${offCard}${main}`;
+  const html = !rowCard(t.ev) ? `${offCard}${main}${all}` : p.top || soon ? `${main}${offCard}${all}` : `${all}\n${offCard}${main}`;
   const short = plainVotes(j.zonghe!);
   return {
     html, few: p.top ? `为什么只有 ${p.top} 天` : '为什么没有更好的日子', title: off ? `要上班日办的看${off.date.startsWith(month) ? '' : `${off.date.slice(0, 4)}年`}${day(off.date)}` : p.lead ? `${day(j.date)}最早、${md(p.best!.date)}最好` : `${day(j.date)}${good(tier) ? '最好' : '可以考虑'}`,

@@ -18,6 +18,10 @@ export const FAR_DAYS = 45;
 /** 车到了、合同约好了、报到、装机器、要出门：等不了几个月的。 */
 export const SOON_EV = new Set(['chuxing', 'qiyue', 'shangren', 'shoucai', 'jiechu', 'anji', 'shangshu', 'namao', 'naquan']);
 const SOON_DAYS = 14;
+/** 那张卡怎么排，随事走的几样：首页、选日子、官网同一份。 */
+export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { soonDays: 30 } : {}), ...(e === 'shangren' ? { onlyWork: true } : {}) });
+/** 等不了的事，好日子还远（far）时，头一个答案给不给最近能办的那天（wait）：官网按月页用，和卡上头一行同一个条件。 */
+export const soonFirst = (e: string, from: string, far?: { date: string }, wait?: { date: string }): boolean => { const o = cardBase(e, from), n = o.soonDays ?? SOON_DAYS; return !!o.soon && !!far && !!wait && daysTo(far.date, from) > n && daysTo(wait.date, from) <= n; };
 
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {

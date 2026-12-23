@@ -4,7 +4,7 @@ import { plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
-import { nearBetter, SOON_EV, type CardOpts } from '../domain/pickCard';
+import { cardBase, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
@@ -56,5 +56,4 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
   return nearBetter(t, o) ?? null;
 }
-/** 那张卡怎么排，随事走的几样：首页、选日子同一份。 */
-export const cardBase = (e: EventId, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { soonDays: 30 } : {}), ...(e === 'shangren' ? { onlyWork: true } : {}) });
+

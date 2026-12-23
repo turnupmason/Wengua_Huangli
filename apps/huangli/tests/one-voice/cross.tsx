@@ -373,7 +373,7 @@ export const CROSS: Cross[] = [
       const old = URL.createObjectURL;
       URL.createObjectURL = (b) => { blob = b as Blob; return 'blob:x'; };
       URL.revokeObjectURL ??= () => {};
-      await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`, { member: true, jia, tag: '加到日历', act: async (c) => { await tap(/^加到日历，前一晚提醒/)(c); for (let i = 0; i < 100 && !blob; i++) await tick(10); } });
+      await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`, { member: true, jia, tag: '加到日历', act: async (c) => { await tap(/^加到日历/)(c); for (let i = 0; i < 100 && !blob; i++) await tick(10); } });
       URL.createObjectURL = old;
       const ics = blob ? await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(blob!); }) : '';
       const t = truth(d, ev, jia);

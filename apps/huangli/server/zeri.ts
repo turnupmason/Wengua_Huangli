@@ -15,7 +15,7 @@ import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { lateSay } from '../src/domain/rank';
 import { rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
-import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, judged, leadOf, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
+import { MONTH_TOPICS, SEASON, aheadLines, jizaoCard, judged, leadOf, monthGrid, monthOnly, monthPage, monthWindow, nearestGood, offHead, officeFirst, onlySay, qingNote, seasonPage, soonDay, springLine, weddingCard, yearCard, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -151,7 +151,9 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
       } else {
         best.push(`<p>这个月没有宜${doing}的日子。</p>`);
       }
-      lines.push(...(!card || !r.best ? [r.best ? offLine : '', ...best, farLine, r.best ? '' : offLine] : lead || !r.top ? [leadLine, farLine, offLine, ...best] : [...best, offLine]));
+      const soon = i === 0 ? soonDay(ev, today, far) : undefined;
+      if (soon) lines.push(`<p class="best">最近能办的一天：<span class="nw"><b class="d">${md(soon)}（${wk(soon)}）</b>${seal('平')}</span>${onlySay(lateSay(judged(ev, soon), ev))}</p>`, farLine, offLine, ...(r.best?.date === soon ? best.slice(1) : best));
+      else lines.push(...(!card || !r.best ? [r.best ? offLine : '', ...best, farLine, r.best ? '' : offLine] : lead || !r.top ? [leadLine, farLine, offLine, ...best] : [...best, offLine]));
       const sangHere = sang ? (r.sang ?? []).filter((d) => d.startsWith(m)) : [];
       // 只有上面那一天时不再重复列
       if (sangHere.length && !(sangHere.length === 1 && sangHere[0] === r.best?.date)) lines.push(`<p>这个月能用的日子：${sangHere.map((d) => `<span class="nw">${md(d)}（${wk(d)}）</span>`).join('、')}。</p>`);
