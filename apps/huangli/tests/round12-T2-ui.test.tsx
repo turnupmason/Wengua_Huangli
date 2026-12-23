@@ -67,7 +67,7 @@ describe('办完以后', () => {
     expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
     expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);
     await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五，十五。/));
-    await until(() => expect(c.textContent!.match(/拜神的先备好|拜神上香的先备好/g)).toHaveLength(1)); // L04-B，只说一回
+    await until(() => expect(c.textContent!.match(/拜神的先备好|拜神、上香、吃斋的先备好/g)).toHaveLength(1)); // L04-B，只说一回
     await until(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/));
     expect(T(c, '.fm-ahead')).not.toMatch(/理发/);
     fireEvent.click([...c.querySelectorAll('button')].find((b) => /约了复查/.test(b.textContent!))!);
