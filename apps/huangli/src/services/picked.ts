@@ -1,6 +1,7 @@
 /** 定好的日子（「就定这天」）：一件事可以定几天（考两天、去程回程，D-0039），只存在这台设备；今日页照着倒数。 */
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { OWN } from '../domain/after';
 import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
 import { isSang, plainXz, xzOwners } from '../domain/plain';
@@ -15,7 +16,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -101,7 +102,8 @@ export function comingDates(today: string): Coming[] {
   const info = infos();
   const own: Coming[] = upcoming(readPicked(), today).map(([e, date]) => {
     const label = EVENT_LIST.find((v) => v.id === e)!.label;
-    return { key: `${e}|${date}`, name: info[`${e}|${date}`]?.n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
+    const n = info[`${e}|${date}`]?.n, own = !!n && OWN[n] === e; // 以前记在「上任入职」「开业」下面的辞职、年后开工，照自己的叫法认
+    return { key: `${e}|${date}`, name: n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
   const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.filter((k) => k.date >= today).map((k) => ({
     key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date: k.date, sang: !!k.sang, hash: /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${k.date}`,
@@ -169,6 +171,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
     if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
+    if (!worse && was.v && was.v < today) return void (seen[`${event}|${date}`] = { t: to, s, v: undefined });
     // 先说是不是和家里人不合；取不到原因（断网）照样说变了
     const why = await fetchWhy(date, { e: event, couple, zhu }).then((j) => {
       const xz = j?.zonghe?.xz;
@@ -176,7 +179,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const owners = xzOwners(zhu, jia.single);
       return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? '避开和家里人不合的时辰以后，白天没有能用的了' : x ? softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners)) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();
@@ -185,6 +188,11 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
     try { localStorage.setItem(INFO, JSON.stringify(all)); } catch { /* 存不了：下次再记 */ }
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+/** 变好的那句摆出来过，记一下哪天；不叫页面重算，当天照留着。 */
+export function sawChange({ event, date }: PickChange) {
+  const all = infos(), k = `${event}|${date}`;
+  if (all[k] && !all[k].v) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], v: nowClock().day } })); } catch { /* 记不下，下次再说一回 */ }
 }
 /** 「知道了」：以后拿现在的等级对，这一条不再提。 */
 export function keepChange({ event, date }: PickChange) {

@@ -316,6 +316,8 @@ export interface Commission {
   noJia?: true;
   /** 新建时自动从「我家」带入的那一套（第八轮 F26）；之后动过任何资料就去掉。只用来认「新建了什么都没动」。 */
   jiaAuto?: string;
+  /** 新建家用单子时从「选日子」带来的日子（N24-4）：哪一项、哪天。改过的不再写「带来的」。 */
+  fromPick?: Record<string, string>;
   /** 起始月份与月数（1–6，第五轮裁决 37 G-53）。 */
   from: string;
   months: number;
@@ -1466,6 +1468,7 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
   check(['fenjin'], (x) => !!obj(x) && Object.values(obj(x)!).every((y) => isStr(y) && y.length <= SHORT_MAX), '分金');
   check(['noJia', 'noSanniang'], (x) => x === true, '勾选项');
   check(['jiaAuto'], isStr, '称呼');
+  check(['fromPick'], (x) => !!obj(x) && Object.values(obj(x)!).every(realDay), '日子');
   if (c.family !== undefined) {
     const f = Array.isArray(c.family) ? c.family.filter(personOk) : [];
     if (!Array.isArray(c.family) || f.length < c.family.length) {
@@ -1579,7 +1582,10 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
 }
 
 /** 新建后什么都没动过的委托（第五轮 G-65：点进去看看又退出，不留一份空委托）。 */
-export function isBlank(c: Commission): boolean {
+export function isBlank(c0: Commission): boolean {
+  // 从「选日子」带来、没改过的日子不算动过
+  const { fromPick, ...rest } = c0;
+  const c: Commission = fromPick && Object.entries(rest.choices).every(([id, x]) => x.date === fromPick[id]) ? { ...rest, choices: {} } : rest;
   // 第八轮 F26：新建时自动从「我家」带入、之后什么都没动的，也算空（set 动过资料会去掉 jiaAuto）
   if (c.jiaAuto) return !c.finals.length && !Object.keys(c.choices).length;
   // 第九轮回归 k21-B6：婚嫁新建时起始月已往后挪一个月（Q11 C），这里按挪之前的月份重建，不然新建的婚嫁永远不算空（不默认带入「我家」）

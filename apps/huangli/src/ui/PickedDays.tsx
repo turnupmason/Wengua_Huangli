@@ -1,6 +1,7 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { finWord } from '../domain/after';
 import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
@@ -8,7 +9,7 @@ import { readFamily } from '../services/family';
 import { useDrive } from '../services/drive';
 import { hasNativeBridge } from '../services/platform';
 import { dropHold, heldDates, holdDay, holdOn, useOpen, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
-import { comingDates, daysTo, dropPicked, keepChange, usePickChanges, type Coming } from '../services/picked';
+import { comingDates, daysTo, dropPicked, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
@@ -74,7 +75,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {it && event === 'chuxing' && <Suspense fallback={null}><div className="next-thing"><DriveAsk date={date} /></div></Suspense>}
-      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经办完了`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
+      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );
 }
@@ -82,6 +83,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
 /** 定了日子以后改了「我家」、等级变了：今日页、提醒页、选日子顶上同一段（D-0039）。event 给了就只说这件事。 */
 export function PickChanges({ event }: { event?: EventId }) {
   const xs = usePickChanges().filter((x) => !event || x.event === event);
+  useEffect(() => { xs.filter((x) => !x.worse).forEach(sawChange); }, [xs.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return xs.length ? <div className="pick-change" role="status">{xs.map((x) => (
     <p key={`${x.event}|${x.date}`} className={x.worse ? 'is-worse' : undefined}>
       <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}

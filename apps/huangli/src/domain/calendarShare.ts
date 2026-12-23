@@ -31,13 +31,17 @@ export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLi
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
 export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
 /** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。tier：给了这天的等级，出行逢凶先说不算好（D-0042，r03-8）；入职也是公司定的（D-0042 第八节 5）。 */
-export const goAnyway = (ev?: string, tier = '') => (({ kaoshi: '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', shangren: '公司定的日子，照常去报到', chuxing: /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
+/** 正月初二、初三回娘家：老习俗就是这天，不写大凶（N22-5）。选日子页按农历认了才给这个名字。 */
+export const NIANG = /^初[二三]回娘家$/;
+export const niangName = (word: string, md: { m: number; d: number }): string => (/回娘家|回外家/.test(word) && md.m === 1 && (md.d === 2 || md.d === 3) ? `初${'二三'[md.d - 2]}回娘家` : '');
+/** name：他选的叫法，考试和面试各说各的（N01-21）。 */
+export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
 /** 出行是「平」的那天，几处同一句（decisive.ts flatGo）。 */
 export const FLAT = '没有大好，也没有大忌';
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */
 export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren']);
 /** 看病、手术的人哪里都不给「凶」字（r10-4），这一句整个不说，给空。 */
-export const elseSay = (tier: string, ev?: string) => (ev === 'qiuyi' || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : `还能挑日子的看这里：这天${tier}`);
+export const elseSay = (tier: string, ev?: string, name = '') => (ev === 'qiuyi' || NIANG.test(name) || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : `还能挑日子的看这里：这天${tier}`);
 
 /**
  * 分享链接里的「要留意」短码（第六轮 E-05、E-27、P-09：整句签进链接，链接长、二维码密，还把分享人的生肖带出去）。

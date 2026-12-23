@@ -67,7 +67,7 @@ describe('Q 区别名只对到现有事项', () => {
     // 第五轮 Q-01～Q-04：只共一个字的不猜，直说没有
     const r = searchEvents('种植园');
     expect(r.none).toMatch(/^「种植园」还没有单独的一条/) /* 第十轮 p04-4：不说「不硬猜」；第十一轮 r28-9：不说冷话 */;
-    expect(r.hits).toEqual([]);
+    expect(r.hits.map((h) => h.id)).toEqual(['kaiye']); // 第十四轮 N18-2：没有单独的一条也给最近的一件
     // D-0023 第 23 点：表白改给今日与出行两个出口（见 round9-jia-search）
     expect(searchEvents('表白').link?.href).toBe('#/today');
     expect(searchEvents('wedding').hits.map((h) => h.id)).toEqual(['jiaqu']);

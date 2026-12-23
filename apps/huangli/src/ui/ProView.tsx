@@ -31,10 +31,21 @@ import { workAlt, workSay } from '../domain/altDay';
 import { keepShan, noteBirth } from './dianji/toolKit';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
-import { keepDates } from '../services/picked';
+import { comingDates, keepDates } from '../services/picked';
+import { answerOf } from '../services/homeLine';
 import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi } from '../domain/plain';
 import './pro.css';
 import { DateBox } from './DateBox';
+/** 选日子里定过、办过的，自家单子直接带上，不叫人再挑一遍（N24-4）：往后定了的先用，没有就用近两个月办过的；同一件事只带给头一项。丧事日课另有自己的带法。 */
+export function pickedChoices(type: KeTypeId, today: string): Record<string, string> {
+  if (type === 'sangshi') return {};
+  const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
+  const used = new Set<string>();
+  return Object.fromEntries(KE_TYPES[type].items.flatMap((it) => {
+    const xs = mine.filter((x) => x.event === it.ruleEvent), at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
+    return at && !used.has(at.event!) ? (used.add(at.event!), [[it.id, at.date]]) : [];
+  }));
+}
 /** 留意：不出内部话（「尚未计入，请师傅复核」）；「春不作东门」一类只在门朝那一方时留下。 */
 const shownFor = (shan?: string) => (c: string) => !isInternal(c) && menSeasonShown(c, shan);
 const isYgj = (d: Pick<Judged, 'zonghe'>) => !!d.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等'));
@@ -600,7 +611,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     const now = new Date();
     const c = newCommission(type, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, now);
     startedHomeId.current = home ? c.id : null;
-    if (update(home ? { ...c, home: true } : c)) down(proHash(c.id));
+    const got = home ? pickedChoices(type, ymd(now)) : {};
+    if (update(home ? { ...c, home: true, ...(Object.keys(got).length ? { fromPick: got, choices: Object.fromEntries(Object.entries(got).map(([id, date]) => [id, { date }])) } : {}) } : c)) down(proHash(c.id));
   };
   // 第十轮 p19-7：别处「把后面几天也排好」直接进单子：#/pro?new=sangshi&chubin=2026-12-26（自家用；事项 id＝已定的日子）。过世的日子在做七那边填过的带来，过世的人生日、坟向由新单子自己带
   const fresh = new URLSearchParams(query).get('new');
@@ -1502,6 +1514,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {member && hasFen(c) && (!c.items.includes('shuzao') || fenState.key !== houseState.key) && <ShanPanel state={fenState} zheng={fen?.jian === ZHENG_XIANG} title={c.items.includes('shuzao') ? '坟的坐山资料（安葬）' : '坐山资料'} />}
 
       {/* 第七轮 x7、x17：人在海外，日课单就近给「按北京时间」开关（与今日、选日子同一开关）；单子照定稿时的口径写 */}
+      {((xs) => xs.length > 0 && <p className="pro-why">{tidy(`从「选日子」带来的：${xs.map((it) => `${it.label} ${dateLabel(dateOf(it.id)!)}`).join('、')}。要换的，点那一项改。`)}</p>)(activeItems.filter((it) => c.fromPick?.[it.id] && c.fromPick[it.id] === dateOf(it.id)))}
       <div className={stages ? 'pro-stages' : undefined}>
       {stages && <nav aria-label="装修工序" className="pro-summary">
         {activeItems.map((it) => <button type="button" key={it.id} aria-current={current === it ? 'step' : undefined} onClick={() => goTo(`pro-item-${it.id}`)}>

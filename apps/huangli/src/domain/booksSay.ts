@@ -3,12 +3,15 @@
  * 免费预告那一天、会员每一天同一处算。只数书、不改票数（票数在 server/zonghe.ts）；《诹吉便览》照《协纪》编，照旧不另算。
  */
 import { NO_YXJ, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from './almanacShared';
-import { bookVote, plainYxj, sameShu, softJi } from './plain';
+import { bookVote, mingSay, plainYxj, sameShu, softJi } from './plain';
 
 /** 判语里和「哪部书怎么说」有关的那几样；免费预告只给最好那一天（server/almanac.ts teaserFromDays），不带「我家」和新人的话。 */
 export type BookJudged = Pick<AlmanacJudgedData, 'level' | 'ji' | 'reasons' | 'cautions'> & { zonghe?: { yes: string[]; no: string[]; why: string[]; slot?: string } };
 export interface BestBooks { judged: BookJudged; duizhao: AlmanacDuizhao; listQuote?: { section: string; quote: string } }
 export interface BookRow { name: string; says: 'yes' | 'no' | 'mute' | 'same'; what: string }
+
+/** 「受死」字面吓人（N20-7）：选日子页上只说是凶日，连着别的神煞一起列的就不列它；原名在典籍里。 */
+export const noShousi = (t: string) => (t.includes('受死') ? t.replace(/受死、|、受死(?!日)/g, '').replace(/「受死日?」|受死日?/g, '凶日').replace(/逢凶日/g, '是凶日') : t);
 
 const KZ = '《剋择讲义》';
 const isKz = (w: string) => w.startsWith(KZ);
@@ -35,7 +38,7 @@ export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>): BookRow {
   const what = sameShu(hits.flatMap((w) => w.replace(/^《剋择讲义》(（[^）]*）)?：(这天)?逢?/, '').replace(/，(不宜|降一等)$/, '')
     // 书上的轻重标注、别的书也这么说，都在括号里，逐部那一栏另有；这里只说逢什么
     .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '').split('；'))).map((x) => x.replace(/^属(.)的人本命三杀(日又相刑)?$/, (_m, a: string, y?: string) => `和属${a}的人不太合${y ? '，又相刑' : ''}`).replace(/^属(.)的(\S+?)本命三杀(日又相刑)?$/, (_m, a: string, who: string, x?: string) => `和${who}的生肖（属${a}）不太合${x ? '，又相刑' : ''}`) /* 第十轮 z7-N4 */)
-    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).join('；');
+    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).map((x) => mingSay(x).replace(/^老书说(.+)$/, '$1（按出生年推的老说法）') /* 「命偏冲天嗣」看不懂（N04-12） */).join('；');
   return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
 }
 
@@ -60,7 +63,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
         return xj?.verdict === b.verdict ? { name, says: 'same', what: '' } : { name, says: 'same', what: `说${b.verdict === '忌' ? '忌' : '宜'}` };
       }
       if (v !== 'no') return { name, says: v === 'yes' ? 'yes' : 'mute', what: '' };
-      if (b.id === 'quxian') return { name, says: 'no', what: `说这天是「${(b.grade ?? '').replace(/（.*/, '')}」，不好` };
+      if (b.id === 'quxian') return { name, says: 'no', what: /死/.test(b.grade ?? '') ? '说这天不好' /* 「受死」吓人（N20-7），原名在典籍里 */ : `说这天是「${(b.grade ?? '').replace(/（.*/, '')}」，不好` };
       const hits = b.note ? [] : b.hits.map((h) => h.replace(/^干支细判：/, ''));
       return { name, says: 'no', what: hits.length ? (hits.every((h) => /^(诸事|百事)/.test(h)) ? '说这天诸事不宜' : `说这天忌「${hits.join('、')}」`) : b.note ? noteNoJuan(b.note).replace(/^.*[：；]/, '').replace(/，(算说|从)不宜$/, '') : '' };
     }),

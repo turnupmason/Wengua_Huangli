@@ -4,7 +4,7 @@ import { gap } from '../domain/familyDays';
 import { apiBase, tzName } from './api';
 import { digest } from './digest';
 import { goodDays, type GoodDay } from './goodDays';
-import { eventState } from './homeLine';
+import { justCut } from './homeLine';
 import type { Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 
@@ -21,8 +21,7 @@ export async function guonianHours(dates: string[], today: string): Promise<Reco
   return { ...near, ...more };
 }
 
-/** 刚剪过的，哪天剪的（三周内不再推，L03-O）。 */
-export const justCut = (today: string) => { const s = eventState('titou', today); return s.rest && !s.nurse ? s.last : undefined; };
+export { justCut };
 /** 今天到除夕，三件事各有哪几天是上吉、次吉（services/goodDays.ts）；取不到就抛，页面写暂时查不到。 */
 export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>>> => {
   const cut = justCut(today), all = await goodDays(today, gap(eve, today) + 1, BEFORE.map(([e]) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; }));

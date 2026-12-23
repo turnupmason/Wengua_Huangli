@@ -37,7 +37,7 @@ const loadTables = () => {
 const ROW_SAY: Record<HehunResult['items'][number]['verdict'], string> = { 吉: '相合', 中: '平常', 凶: '要留意', 参考: '参考' };
 
 /** 「每种合婚法怎么说」里每一项的结论：只看本人生日的几项说带没带。 */
-const itemSay = (it: HehunResult['items'][number]) => (it.method === '生日里的婚姻忌讳' ? (it.verdict === '吉' ? '没有' : '要留意') : it.personal ? `个人提示，${it.verdict === '凶' ? '要留意' : '没有带'}` : ROW_SAY[it.verdict]);
+const itemSay = (it: HehunResult['items'][number]) => (it.method === '生日里的婚姻忌讳' ? (it.verdict === '吉' ? '没有' : '要留意') : it.personal ? `个人提示，${it.verdict === '凶' ? '老说法，看看就好' : '没有带'}` : ROW_SAY[it.verdict]);
 
 /** 窄屏下 .dj-share 两列：单个长按钮占满一行，不断成「生日」两行。 */
 const WIDE = { gridColumn: '1 / -1' } as const;
@@ -74,7 +74,7 @@ export { hunDownSay };
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];
   const heed = `${b}\u00a0项要留意`;
-  if (!b) return !g ? `两人八字平常，没有冲克${ok}` : g * 2 >= n ? `两人八字相合${yi}` : `两人八字平常偏好，没有要留意的${ok}`;
+  if (!b) return !g ? `两人八字平常，没有冲克${ok}` : g * 2 >= n ? `两人八字相合${yi}` : `两人八字还不错，没有不合的${ok}`;
   if (g > b) return g * 2 >= n ? `两人大体相合，${heed}${yi}` : `两人八字还不错，${heed}${ok}`;
   return g === b ? '有合的也有要留意的，两人处得来最要紧' : g ? '几种合婚法说法不一，两人处得来最要紧' : n > b * 2 ? `大多平常，${heed}，两人处得来最要紧` : '要留意的多一些，两人处得来最要紧';
 }
@@ -456,7 +456,7 @@ export default function HehunTool() {
               tone={good ? 'ji' : 'ping'}
               head={head}
               /* 数字和「项」用不断行空格连着（第十轮 p05-8 p33-10） */
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}${((k) => (k ? `另有 ${k}\u00a0条老说法只看各人自己的生日，和对方是谁没有关系，不算两人不合，在下面「各种合婚法怎么说」里。` : ''))(res.items.filter((i) => i.personal && i.verdict === '凶').length)}`)}
               rows={rows}
             />
             {love ? <SaveTa call="对象" pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} /> : <SaveBirth pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} couple={married ? '已婚' : '准备结婚'} />}

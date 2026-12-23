@@ -19,7 +19,7 @@ export async function fewOf(today: string, jia: Parameters<typeof weekOfDays>[1]
     if (!d || (t.event === event && !far) || (t.state && !(far && t.event === event && t.state.startsWith('last'))) || !(far && t.event === event) && !['titou', 'yanke'].includes(t.event) && !often.includes(`"${t.event}"`)) return [];
     return [{ name: t.name, date: d, hash: t.own ? `#/today?d=${d}` : `#/pick?e=${t.event}&m=${d.slice(0, 7)}&d=${d}` }];
   }).sort((a, b) => Number(b.hash.includes('=chuxing&')) - Number(a.hash.includes('=chuxing&')));
-  return [...own.map(({ name, date, hash }) => ({ name, date, hash })), ...things].slice(0, 3);
+  return [...own.map(({ name, date, hash }) => ({ name, date, hash })), ...things].slice(0, 3).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** event 是刚办完的那件，不再推同一件（常出门的给下一趟）。丧事、看病的卡里不放。 */
 export function NextFew({ today, event }: { today: string; event?: string }) {
