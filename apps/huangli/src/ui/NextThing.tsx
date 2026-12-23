@@ -5,17 +5,18 @@
 import { useEffect, useState } from 'react';
 import { bornOn, kidMarks, loadStore, useJia } from '../services/jia';
 import { ANNIV, asks, askSay, chainOf, doneSay, isCare, type Chain } from '../domain/after';
-import type { EventId } from '../domain/almanacShared';
+import { nowClock, type EventId } from '../domain/almanacShared';
 import { goAnyway } from '../domain/calendarShare';
-import { FAR_DAYS, leftSay } from '../domain/countdown';
+import { leftSay } from '../domain/countdown';
 import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
-import { prepOf, stepsAhead, stepsOf } from '../domain/nextThing';
+import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
 import { dropHold, markDone, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
-import { chongSay, deathDay, familyIcs, hourSay, isSmall, nextSangSay } from '../services/homePlan';
+import { chongSay, deathDay, familyIcs, hourSay, nextSangSay, pickedPlan } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates, daysTo, dropPicked } from '../services/picked';
-import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
+import { notices } from '../domain/remind';
+import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind, workDay } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { KeepNote } from './KeepLine';
@@ -40,13 +41,14 @@ export function PrepList({ name, event, date, today, brief }: { name: string; ev
   const p = prepOf(name, event);
   const [done, setDone] = useState(() => ticked({ name, date }));
   const n = daysTo(date, today);
-  if (!p || (brief && n > 7 && (!p.far || n > FAR_DAYS))) return null;
+  const here = p && stageAt(p, n);
+  if (!p || (brief && !here)) return null;
   const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); };
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
-  const far = p.far && n > 7 ? [['要早办的', p.far] as const] : [];
+  const far = n > 7 ? stagesOf(p).slice(0, -2) : [];
   return (
     <div className="next-prep">
-      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? far : [...far, ...two]).map(([h, xs]) => (
+      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [here!] : [...far, ...two]).map(([h, xs]) => (
         <div key={h}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
     </div>
@@ -93,10 +95,13 @@ export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; 
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
-function whenSay(x: { name: string; date: string; event?: EventId }, today: string): string {
-  const n = daysTo(x.date, today);
-  const xs = [n > FAR_DAYS && prepOf(x.name, x.event)?.far && `提前 ${FAR_DAYS} 天`, n > 7 && !isSmall(x) && '提前 7 天', n > 0 && '前一晚 8 点', '当天早上'].filter(Boolean);
-  return `${xs.join('、')}${xs.length > 1 ? '各' : ''}说一次`;
+async function whenSay(x: { name: string; date: string }, today: string): Promise<string> {
+  // 直接问提醒那边排了哪几条：碰到长假会挪早几天（r14-L）
+  const [picked, work] = await Promise.all([pickedPlan(today), workDay()]);
+  const at = notices({ picked: true }, `${today}T${String(nowClock().h).padStart(2, '0')}:59`, { days: [], picked: picked.filter((v) => v.name === x.name && v.date === x.date), work }).map((v) => ({ n: daysTo(x.date, v.at.slice(0, 10)), h: Number(v.at.slice(11, 13)) }));
+  const far = [...new Set(at.filter((v) => v.n > 1).map((v) => v.n))], eve = at.find((v) => v.n === 1);
+  const xs = [far.length && `提前 ${far.join('、')} 天`, eve && `前一晚 ${eve.h > 12 ? eve.h - 12 : eve.h} 点`, at.some((v) => !v.n) && '当天早上'].filter(Boolean);
+  return xs.length ? `${xs.join('，')}${at.length > 1 ? '各' : ''}说一次` : '';
 }
 /** 理发：问一句过四周要不要说一声（N03-4）。定的时候、办完的时候各问一回，答了就不再问。 */
 function AskCut({ event, at, today }: { event?: EventId; at: 'pin' | 'done'; today: string }) {
@@ -174,12 +179,13 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   const [jia] = useJia();
   const [quick, setQuick] = useState(false);
   const hour = useRemote<string>(event ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
+  const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}` : null, () => whenSay({ name, date }, today));
   const says = [hour.data, event && chongSay(date, today, sang)].filter(Boolean).join('。');
   const cal = { label: '放进手机日历，到时提醒', name, days: () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)) };
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says && <p className="next-says">{tidyUser(`${says}。`)}</p>}
-      {hasNativeBridge() ? <><RemindMe kind="picked" how={whenSay({ name, date, event }, today)} /><AskCut event={event} at="pin" today={today} /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
+      {hasNativeBridge() ? <><RemindMe kind="picked" how={rings.data ?? ''} /><AskCut event={event} at="pin" today={today} /></> : quick ? <CalendarButton {...cal} /> : <KeepNote cal={cal} />}
       <QuickFamily name={name} date={date} today={today} event={event} sang={sang} onSaved={() => setQuick(true)} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} />
       <NextSteps name={name} date={date} today={today} />
@@ -320,7 +326,7 @@ function PickMore({ item, today }: { item: LineItem; today: string }) {
   const n = daysTo(item.date, today);
   const hour = useRemote<string>(n <= 1 && item.event ? `eve:${item.key}` : null, () => hourSay(item));
   const say = n <= 1 ? [hour.data, chongSay(item.date, today, item.sang)].filter(Boolean).join('。') : '';
-  return <>{say && <p>{tidy(`${say}。`)}</p>}{n <= FAR_DAYS && <PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief />}</>;
+  return <>{say && <p>{tidy(`${say}。`)}</p>}<PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief /></>;
 }
 
 /** 看过没定、放下的那天：定，还是不去了（r14-C）。 */

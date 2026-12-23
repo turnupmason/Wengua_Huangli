@@ -29,6 +29,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import { FamilyDays } from './FamilyDays';
 import { KeepLine } from './KeepLine';
 import { DoneEarly } from './NextThing';
+import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
@@ -65,6 +66,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       </button>
 
       <PickChanges />
+      <GuonianGo today={today} />
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}

@@ -3,9 +3,11 @@ import { guonian, guonianNext } from '../domain/guonian';
 import { withGo } from './tidy';
 import './shun.css';
 
-/** nian：只出过年安排那一行，放在「接着看」的位置（N02-6）。 */
-export function WeekGo({ today, nian = false }: { today: string; nian?: boolean }) {
-  if (nian) return guonian(today).open ? <a className="week-go" href="#/guonian">{withGo(`过年安排：${guonianNext(today)}`)}</a> : null;
+/** 腊月初一到元宵，今日页、选日子、「我的」都有这一行（N05-3）。 */
+export function GuonianGo({ today }: { today: string }) {
+  return guonian(today).open ? <a className="week-go" href="#/guonian">{withGo(`过年安排：${guonianNext(today)}`)}</a> : null;
+}
+export function WeekGo({ today }: { today: string }) {
   const sun = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
   return <a className="week-go" href="#/zhou">{sun ? '下周怎么安排' : '这一周怎么安排'}<span className="go" aria-hidden="true"> ›</span></a>;
 }

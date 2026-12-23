@@ -329,8 +329,8 @@ export function bestDay(days: ForMe[]): ForMe | undefined {
 export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
 
 export interface Pick { name: string; date: string; /** 还有更好的一天（nearBest.ts） */ best?: string }
-/** 理发：《宿曜经》这几位不宜剃头。黄历等级一样时，不在这几位的那天更好。 */
-export const cutSlow = (birth: string, d: string) => '衰危坏命胎'.includes(dayFor(personOf(birth).xiu, d).pos.name);
+/** 理发：《宿曜经》这几位不宜剃头，冲他属相那天也不挑。黄历说可以剪也不推这天，几页都问这一处（domain/nearBest.ts 的 slow）。 */
+export const cutSlow = (birth: string, d: string) => /^\d{4}-\d{2}-\d{2}$/.test(birth) && ('衰危坏命胎'.includes(dayFor(personOf(birth).xiu, d).pos.name) || CHONG(dayGz(d)[1]) === birthGz(birth)?.[1]);
 /** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适，近的在前。 */
 export const openDays = (days: ForMe[], k: Kind) => days.filter((x) => !x.chong && x.items.find((i) => i.kind === k)!.open).map((x) => x.date);
 export const hairDays = (days: ForMe[]) => days.filter((x) => !x.chong && !yearEnd('titou', x.date) && good(x.tiers, 'titou')).map((x) => x.date);

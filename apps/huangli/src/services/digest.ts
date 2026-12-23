@@ -67,7 +67,10 @@ export async function myDigest(): Promise<DigestDay[]> {
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
-  const home = homeNow(today, await import('./homePlan').then((m) => m.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })), () => undefined));
+  const m = await import('./homePlan').catch(() => null);
+  const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
+  const noCut = m?.noCutFrom(today); // 现算，不等首页存好（和「这一周」的理发一行对得上）
+  if (noCut) home.noCut = (d) => noCut.includes(d);
   if (!zhuFor(jia)) return mineDays(days, () => undefined, home);
   const tier = new Map<string, string>();
   try {

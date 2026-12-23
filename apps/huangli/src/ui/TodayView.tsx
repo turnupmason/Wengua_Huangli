@@ -7,7 +7,7 @@ import { hoursFor } from '../services/hours';
 import { eventState, healing, useLine } from '../services/homeLine';
 import { mineDays, titleOf, type DigestDay } from '../domain/digest';
 import { homeSay, noJob } from '../domain/homeSay';
-import { nearBest, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
+import { nearBest, nearSay, SLOW_CUT, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, homeNow } from '../services/digest';
 import { swipe } from './swipe';
@@ -53,6 +53,7 @@ const ForMeChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMe), '今�
 const LeadChunk = lazyRetry(() => import('./ForMe').then((m) => m.LeadSay), '今天对你');
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
+const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
 const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 
@@ -151,6 +152,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const allOff = live.length > 0 && live.every(off);
   const soon = useSoon(date, allOff ? live.filter((id) => !DATED[id]) : []);
   const goodDay = soon.at;
+  const cut = useCut(date, shown.includes('titou') && !allOff && !settled('titou'));
   // 次序固定（r02-4：天天按好坏重排，找不着「理发」）：宝宝的、定了的、上次点的、隔够了该再办的在前，其余照他排的
   const at = lastEvent();
   const rank = (id: EventId) => (kidChip && id === kidId ? 0 : st.get(id)!.next ? 1 : id === at && !st.get(id)!.rest ? 2 : st.get(id)!.due ? 3 : 4);
@@ -236,6 +238,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
+      {!allOff && !settled('titou') && shown.includes('titou') && /吉|平/.test(tierOn('titou')?.tier ?? '') && !tierOn('titou')?.none && cut?.includes(date) && <p className="today-often-tip">{tidy(`理发：${SLOW_CUT}。`)}</p>}
       {/* 第十轮 p28-10：大凶是什么意思；格子里真写着才说（L03-10） */}
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
@@ -617,7 +620,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component;
+  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component;
   const [talk, setTalk] = useState<LeadTalk & { d: string }>();
   const line = useLine(today);
   // 晚上 9 点以后先给明天（D-0042 第二节第 4 条，L02-1：睡前看的是明天）；今天的在下面照旧，子时、换日的算法不动
@@ -723,7 +726,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {zt?.date === tm && <TopHours pre="明天" z={zt} date={tm} clock={clock} go={goTop} big={null} />}
           </section>
         )}
-        <AlmanacLeaf date={date} member={member} free={free} brief home={home} talk={talk?.d === date ? talk : undefined} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Go && <Go today={today} nian />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief home={home} talk={talk?.d === date ? talk : undefined} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Nian && <Nian today={today} />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} onSlow={setSlowDays} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
@@ -943,21 +946,29 @@ const nextGood = (tierOn: ReturnType<typeof useOften>['tierOn'], id: EventId, wa
 const DONE: Partial<Record<EventId, string>> = { titou: '刚剪过', chuxing: '刚去过', yanke: '刚约过', qiuyi: '看过了', kaoshi: '考过了', qiyue: '签过了', banjia: '搬过了' };
 /** 日子多半是别人定的事：坏日子也不劝改天（第十轮复测 p01-N2；D-0037 Q7：考试照常去考，看病听医院安排）。 */
 const DATED: Partial<Record<EventId, string>> = { kaoshi: '照常考', qiuyi: '照常去', yanke: '照常约' };
+/** 主事那位按生日不宜剪头的日子（domain/forMe.ts cutSlow，和这一周、选日子同一处）；要翻历法，按需加载。还在取给 undefined；没填生日、取不到给空的。 */
+function useCut(from: string, on: boolean): string[] | undefined {
+  const birth = leadBirth(useJia()[0]);
+  const key = on && birth ? `cut:${birth}:${from}` : null;
+  const r = useRemote(key, () => import('../domain/forMe').then((m) => Array.from({ length: 192 }, (_, i) => addDays(from, i)).filter((d) => m.cutSlow(birth!, d))));
+  return !key || r.error ? [] : r.dataKey === key ? r.data ?? undefined : undefined;
+}
 /**
  * 往后头一个能办的日子：八天一段，先看有没有吉的，再看「平」；都没有就接着看下一段，找到为止，最多半年
  * （第十一轮 r04-4、r16-3：只找三周，写「近期没有」，点进去却是 1 月 15 日次吉，差一天结论就反）。
  * at：undefined 还在取，null 半年内没有。from：从第几天看起。
  */
-function useSoon(date: string, ids: EventId[], from = 1): { at: (id: EventId) => Near | null | undefined; failed: boolean } {
+export function useSoon(date: string, ids: EventId[], from = 1): { at: (id: EventId) => Near | null | undefined; failed: boolean } {
   const [jia] = useJia();
-  const today = ymd(new Date());
+  const today = ymd(new Date()), now = nowClock();
   const a = useOften(date, ids);
   // 除夕到初三不推；宝宝的事满月以前不推
   const kid = pickDefaults('manyue', jia, today).kid?.birth ?? '';
   const kidFrom = /^\d{4}-\d{2}-\d{2}$/.test(kid) ? manyueDay(kid) : '';
-  const can = (id: EventId, xs: NearDay[]) => xs.filter((x) => !yearEnd(id, x.d) && !((id === 'titai' || id === 'manyue') && x.d < kidFrom));
-  const days = (id: EventId): NearDay[] => can(id, a.ok!.days.map((d, k) => ({ d: d.date, ...a.tierOn(id, k) })).slice(from));
-  const lack = a.ok ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
+  const cut = useCut(date, ids.includes('titou'));
+  const can = (id: EventId, xs: NearDay[]) => xs.filter((x) => !yearEnd(id, x.d) && !((id === 'titai' || id === 'manyue') && x.d < kidFrom)).map((x) => (id === 'titou' && cut?.includes(x.d) ? { ...x, slow: true } : x));
+  const days = (id: EventId): NearDay[] => can(id, a.ok!.days.map((d, k) => { const t = a.tierOn(id, k); return { d: d.date, ...t, ...(d.date === now.day && (now.h >= 20 || goneToday(id, t ?? {}, now.h)) ? { none: true } : {}) /* 过了钟点不说今天，和 goodDays 同一条（N03-1） */ }; }).slice(from));
+  const lack = a.ok && cut ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
   const key = lack.length ? `soon:${date}:${JSON.stringify(oftenItems(jia, today, lack))}` : null;
   const far = useRemote<{ key: string; at: Partial<Record<EventId, Near>> }>(key, async () => {
     const at: Partial<Record<EventId, Near>> = {};
@@ -970,7 +981,7 @@ function useSoon(date: string, ids: EventId[], from = 1): { at: (id: EventId) =>
     }
     return { key: key!, at };
   });
-  return { at: (id) => (!a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
+  return { at: (id) => (!a.ok || !cut ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined)), failed: !!far.error };
 }
 const ID_OF = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 /**
@@ -1038,7 +1049,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
   const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
   const name = on && (certAhead(on) ? '领证' : short(on));
-  const d = useSoon(today, go && due ? [due] : [], due && goneToday(due, {}, nowClock().h) ? 1 : 0 /* 过了钟点不说今天（N03-1） */).at(due!);
+  const d = useSoon(today, go && due ? [due] : [], 0).at(due!);
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
@@ -1048,7 +1059,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
       {!up && To({ onClick: () => onDay(tm), children: say })}
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}
-      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (s ? `接着看${name}：${dayOf(s.d)}${s.t}` : `接着看${name}的日子`) })}
+      {on && To({ onClick: () => onPick(on, s?.d), children: WHICH_DAY[on] ?? (s ? `接着看${name}：${s.best ? nearSay(s, dayOf) : `${dayOf(s.d)}${s.t}`}` : `接着看${name}的日子`) })}
     </div>
   );
 }
@@ -1064,13 +1075,14 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
   const wed = jq.name === '领证' && (!!jq.next || jq.rest);
   const mine = [...new Set<EventId>([...(wed ? ['jiaqu'] as EventId[] : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(last && !['kaoshi', 'jisi', 'anchuang', 'kaiye'].includes(last) && !isSang(labelOf(last)) ? [last] : []), ...(own ? ids : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest)); });
   const { ok, tierOn } = useOften(date, mine);
+  const cut = useCut(date, mine.includes('titou'));
   if (!ok) return null;
   // 第十轮：几件都不宜的日子，常看那一排已直接写最近的好日子，不再说第二遍
   if (mine.every((id) => ids.includes(id) && (/凶/.test(tierOn(id)?.tier ?? '') || !!tierOn(id)?.none))) return null;
   const next = mine.flatMap((id) => {
     const t0 = tierOn(id);
     if (!t0 || GOOD.has(t0.tier)) return [];
-    const k = nextGood((e, n) => (n && yearEnd(e, ok.days[n].date) ? undefined : tierOn(e, n)), id);
+    const k = nextGood((e, n) => (n && (yearEnd(e, ok.days[n].date) || (e === 'titou' && (!cut || cut.includes(ok.days[n].date)))) ? undefined : tierOn(e, n)), id);
     return k ? [{ id, d: ok.days[k].date }] : [];
   });
   if (!next.length) return null;

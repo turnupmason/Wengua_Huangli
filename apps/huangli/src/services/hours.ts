@@ -1,7 +1,5 @@
-/** 这天的好时辰按「我家」去掉相冲的；今晚还能用哪个。今日页、「这一周」、出行推算、约人钟点同一处算。 */
+/** 这天的好时辰按「我家」去掉相冲的。今日页、「这一周」、出行推算、约人钟点同一处算。 */
 import type { Zhu, ZiliaoHour } from '../domain/almanacShared';
-import { todayHoursAhead } from '../domain/todayShare';
-import { fetchZiliao } from './api';
 import { zhuFor, type Jia } from './jia';
 
 /**
@@ -16,9 +14,4 @@ export function hoursFor(hours: ZiliaoHour[], jia: Jia): { hours: ZiliaoHour[]; 
   const clash = (zhi: string) => [...new Set(ppl.filter(([gz]) => ZHI[(ZHI.indexOf(gz[1]) + 6) % 12] === zhi).map(([, who]) => who))];
   const off = hours.filter((h) => clash(h.zhi).length).map((h) => ({ zhi: h.zhi, who: clash(h.zhi).join('、') }));
   return { hours: hours.filter((h) => !clash(h.zhi).length), off };
-}
-/** 白天的好钟点过了，今晚还能用的那几个（L01-I、L06-G）；没有给空。 */
-export async function tonight(date: string, h: number, jia: Jia): Promise<string> {
-  const { rest, past } = todayHoursAhead(hoursFor((await fetchZiliao(date)).hours, jia).hours, h);
-  return h >= 17 && past.length && rest.length ? `今晚还能用${rest.map((x) => x.zhi).join('')}时` : '';
 }
