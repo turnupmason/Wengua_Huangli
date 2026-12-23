@@ -138,6 +138,7 @@ describe('乙 3：常跑车', () => {
     expect(all(rang)).not.toMatch(/出车，顺利吗|备好，早点休息/);
     vi.setSystemTime(new Date(`${FROM}T08:30`));
     for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.say).toMatch(/^(避开 .+ 点上路|几点上路都行)/);
+    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.word).not.toBe('缓一缓'); // 首句已说出远门行不行，这格不另给一个答案
   }, 120_000);
   it('我几点走：赶上避开的、好钟点、都不是，三种都说得出', () => {
     expect(goSay('06:00', '5–7、15–19 点')).toBe('你 6 点走，正赶上要避开的 5–7 点：能挪就等过了 7 点，挪不了的照走，头一段慢一点');

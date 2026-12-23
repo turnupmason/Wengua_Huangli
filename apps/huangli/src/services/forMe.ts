@@ -27,7 +27,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const now = (d: string): Now => ({ preg: h.preg?.(d), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d), fix: h.days.find((x) => x.date === d) });
   // 常跑车的，出门那格不劝他去不去，只说几点上路、路上留意什么（N12-4）；钟点和提醒「跑长途避开」同一份
   const car = readDrive().on && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? ''])) : undefined;
-  const road = (f: ForMe): ForMe => (!car ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}` } : x)) });
+  const road = (f: ForMe): ForMe => (!car ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: x.word === '缓一缓' ? '照常' as const : x.word /* 首句已说今天出远门行不行，这格不再另给一个答案 */, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}` } : x)) });
   return (await forMeTiers(from, n, jia)).map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x).map(road);
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见。 */

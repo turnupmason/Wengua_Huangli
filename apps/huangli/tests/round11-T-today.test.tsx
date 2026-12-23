@@ -134,10 +134,19 @@ describe('最近的日子', () => {
     const [, m, d] = /接着看满月：(?:最近 ?)?(\d+)月(\d+)日/.exec(T(r, '.leaf-ahead'))!;
     expect(`2027-${m.padStart(2, '0')}-${d.padStart(2, '0')}` >= add(birth, 29)).toBe(true);
   }, 60_000);
+  it('明天十五：早上、晚上九点后都只说一回「先备好」', async () => {
+    for (const t of ['10:00', '21:30']) {
+      vi.setSystemTime(new Date(`${TODAY}T${t}:00`));
+      const r = page(TODAY);
+      await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神上香的先备好/g), t).toHaveLength(1), { timeout: 20000 });
+      r.unmount();
+    }
+  }, 60_000);
   it('下个初一十五写在「明天」下面（r05-2）；翻日子念出来、标题跟着变（r29-5）', async () => {
     const r = page(TODAY);
     // 明天就是十五：不跳过去说下个，说明天要备什么（N03-7、L04-B）
-    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/明天周三，十五，拜神上香的先备好；/), { timeout: 20000 });
+    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/明天周三，十五。/), { timeout: 20000 });
+    await waitFor(() => expect(r.container.textContent!.match(/拜神的先备好|拜神上香的先备好/g)).toHaveLength(1), { timeout: 20000 }); // 只说一回，不两行都说
     expect(T(r, '.leaf-ahead')).not.toMatch(/下个初一十五/);
     fireEvent.click(screen.getByLabelText('后一天'));
     await waitFor(() => expect(document.title).toMatch(/^12月23日黄历/));

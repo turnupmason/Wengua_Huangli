@@ -606,7 +606,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const zt = useRemote<AlmanacZiliao>(eve ? `ziliao:${tm}` : null, () => fetchZiliao(tm), () => peekZiliao(tm)).data;
   const [later, setLater] = useState(false);
   useEffect(() => afterFirstView(() => setLater(true)), []);
-  const [tmLeaf, setTmTalk, tmSay] = useTomorrow(today, date === today && (eve || later), region ? peekHoliday(tm, region)?.split('，')[0] : undefined);
+  const [tmLeaf, setTmTalk, tmSay] = useTomorrow(today, date === today && (eve || later), region ? peekHoliday(tm, region)?.split('，')[0] : undefined, eve);
   const [back, setBack] = useState(false);
   // 点了「填生日」就地只问生日（L01-4）；填完留在原处，不挪到上面去。没点过是 undefined
   const [askMe, setAskMe] = useState<boolean>();
@@ -943,7 +943,7 @@ export function useSoon(date: string, ids: EventId[], from = 1): { at: (id: Even
  * 「明天周五（圣诞节）：适合剪指甲」：和提醒、小组件同一句（services/digest.ts 那一份，照家里的情况改写）。填了我家的，等级按我家。
  * hol：明天这里放什么假，先说它（r02-7）。没取到的只给「明天周五」。
  */
-function useTomorrow(today: string, on: boolean, hol?: string) {
+function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const tm = addDays(today, 1);
   const f = useMyLeaf(on && tm <= MAX_DAY ? tm : null);
   const shen = useShen(f?.lunarLabel ?? '');
@@ -953,12 +953,12 @@ function useTomorrow(today: string, on: boolean, hol?: string) {
   if (!f || !x) return [f, setTalk, head] as const;
   // 家里的事说整句，别的用小组件明天那行大字
   const own = !!x.own, t = onDay(own ? x.say.replace(/^今天是?|。$/g, '') : x.t, '明天');
-  // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天说要备拜神（L04-B）
+  // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）
   const fest = [hol || WEST[tm.slice(5)], f.festival || f.jieqi, bai].filter((n, i, a): n is string => !!n && !t.startsWith(n) && a.indexOf(n) === i).slice(0, 2);
   const notes = fest.length || own || !shen[0] || t.startsWith(shen[0]) ? fest : [shen[0]];
-  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own ? '，' : '。'}` : '：'}${bai && !own ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
+  return [f, setTalk, `${head}${notes.length ? `，${notes.join('，')}${bai && !own && eve ? '，' : '。'}` : '：'}${bai && !own && eve ? `${notes.includes(bai) ? '' : bai}拜神上香的先备好；` : ''}${t}`] as const;
 }
 /** 不是生病去的：打疫苗、体检、产检、洗牙，办完不叫人养着（N22-3）。 */
 const WELL = /疫苗|接种|针|体检|产检|检查|复查|洗牙|配镜|验光/;
