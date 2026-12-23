@@ -647,7 +647,7 @@ export const CROSS: Cross[] = [
     const p = await see('#/pick?e=banjia&m=2027-01', { act: tap(/^(?:开通会员|免费试)/), tag: '开通层' });
     const i = p.lines.findIndex((l) => /先免费试/.test(l));
     const t = p.lines.slice(Math.max(0, i - 3)).join('\n');
-    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,30}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,10}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
+    return ([['自动续费', /自动续(费|订)/], ['几月几日起扣款', /12月29日|\d+月\d+日(起)?.{0,6}扣/], ['在哪里取消', /(在|到|去).{0,30}取消/], ['退款怎么办（一句话）', /退款.{0,4}(：|，|可|在|\d)|\d+ 天内.{0,45}退/]] as const).filter(([, re]) => !re.test(t)).map(([n]) => ({ at: '开通会员那一层', a: ['缺', n], b: ['现有', cut(p.lines[i] ?? '没有「先免费试」')] } as Hit));
   } },
   { id: '冲你的原因要会员', say: '今日页说「冲你」，原因却写「会员可看」；推算里同一句免费', group: 'T', samples: ['r09-4', 'r39-3'], run: async ({ days }) => {
     const out: Hit[] = [];

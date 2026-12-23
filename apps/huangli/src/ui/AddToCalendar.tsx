@@ -75,7 +75,7 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
 export const calSaid = new Map<string, string>();
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 /** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '', auto = false }: { /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '', auto = false, done }: { /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   async function add() {
@@ -87,6 +87,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       const ok = !!said && !/^没/.test(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said);
       setMsg((ok ? warn : '') + said + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
+      if (ok) done?.();
       if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。

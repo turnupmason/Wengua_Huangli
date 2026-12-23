@@ -514,7 +514,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
         <p role="status">{tidy(["新增 ", count('新增'), " 份，重复 ", count('重复'), " 份，冲突 ", count('冲突'), " 份，格式有误 ", count('跳过'), " 份。将导入 ", total, " 份，跳过 ", preview.rows.length - total, " 份。"])}</p>
         <ol>
           {preview.rows.map(({ status, file, local, reason, fixed }, i) => <li key={i}>
-            <b>{tidy(status)}</b> {file && `${KE_TYPES[file.type].label}（编号 ${file.id}）`} {reason}
+            <b>{tidy(status)}</b> {file && `${orderTitle(file)}（编号 ${file.id}）`} {reason}
             {fixed && <small className="pro-warn">{tidy(["看不懂、导入时略去：", fixed.join('、')])}</small>}
             {status === '冲突' && local && file && <>
               <div>本机：{local.client || '未填称呼'}，定稿 {local.finals.length} 版</div>

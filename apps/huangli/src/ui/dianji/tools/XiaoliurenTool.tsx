@@ -123,7 +123,7 @@ export default function XiaoliurenTool() {
         {unsure && <>
           <p><b>{tidyUser(`你说的「${unsure}」，是事情太多，还是人很难受？`)}</b></p>
           <CrisisHelp kind="life" lead="人很难受的：" />
-          <p><button type="button" onClick={() => run(true)}>说的是事情，起一课</button></p>
+          <p><button type="button" className="dj-inline" onClick={() => run(true)}>说的是事情，起一课</button></p>
         </>}
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', a = answerOf(g.name, q);

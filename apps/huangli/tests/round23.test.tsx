@@ -113,3 +113,18 @@ describe('第二十三批：提醒和首页对得上', () => {
     expect(await page('#/today', { 'huangli.often': '["qiyue"]' })).not.toMatch(/签约\s*5日/);
   }, 60_000);
 });
+
+describe('第二十三批：又几处', () => {
+  it('周末那几条放过日历的，不天天占一颗大按钮；五周以后再提（r04-32-4）', async () => {
+    at('2027-01-05T09:00:00');
+    const ls = { 'huangli.jia.v2': '{"cur":0,"sets":[{"me":"1995-06-15","birth":"1995-06-15"}]}', 'huangli.ta.v1': '{"name":"小林","birth":"1996-03-02"}' };
+    expect(await page('#/today', ls)).toContain('周末哪天见，放进手机日历');
+    const put1 = await page('#/today', { ...ls, 'huangli.nextask.v1': '{"周末|小林":"2027-01-01"}' });
+    expect(put1).toContain('往后几个周末已放进手机日历');
+    expect(put1).not.toContain('周末哪天见，放进手机日历');
+    expect(await page('#/today', { ...ls, 'huangli.nextask.v1': '{"周末|小林":"2026-11-20"}' })).toContain('周末哪天见，放进手机日历');
+  }, 90_000);
+  it('明天挪床，说扫床底，不说「要带的先备齐」（r17-N6）', () => {
+    expect(homeSay({ days: [{ name: '挪床', date: '2027-01-12', sang: false, event: 'anchuang' }] }, '2027-01-11', '今天')?.s).toContain('床底先扫干净');
+  });
+});
