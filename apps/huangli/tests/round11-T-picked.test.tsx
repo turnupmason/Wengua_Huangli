@@ -3,9 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { answerOften } from '../server/almanac';
+import { notices } from '../src/domain/remind';
 import { leftSay } from '../src/domain/countdown';
 import { loadStore, putJia } from '../src/services/jia';
-import { addPicked, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
+import { addPicked, badPicks, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
 import { keepFromUrl } from '../src/ui/AddToCalendar';
 import { askedName, PickChanges, PickThis } from '../src/ui/PickedDays';
 
@@ -78,4 +79,28 @@ describe('定了日子再改「我家」', () => {
     await waitFor(() => expect(screen.queryByText('换一天')).toBeNull());
     expect(await pickChanges()).toEqual([]);
   });
+});
+
+it('变成凶的：提醒问一句换不换，当天不说「顺顺利利」；点了「知道了」也不再说顺（N32-2）', async () => {
+  // 找一天：不填资料是吉，属狗的人冲了变凶
+  const d = '2027-02-13';
+  setPicked('banjia', d);
+  await waitFor(() => expect(info()[`banjia|${d}`]?.t).toBeTruthy());
+  const { t } = info()[`banjia|${d}`];
+  localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ [`banjia|${d}`]: { t: '上吉' } }));
+  let ask: string | undefined;
+  for (const birth of ['1990-05-05', '1991-05-05', '1992-05-05', '1993-05-05', '1994-05-05', '1995-05-05', '1996-05-05', '1997-05-05', '1998-05-05', '1999-05-05', '2000-05-05', '2001-05-05']) {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify(putJia(loadStore(), { single: true, birth, noHouse: true })));
+    if ((ask = (await badPicks(comingDates(TODAY))).get(`banjia|${d}`)?.ask)) break;
+  }
+  expect(ask, String(t)).toBe('#/pick?e=banjia&m=2027-02&huan=1');
+  const say = (bad?: { ask?: string }) => notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: [{ name: '搬家', date: d, hash: '#/today', ...(bad ? { bad } : {}) }] });
+  const all = say({ ask });
+  expect(all.find((x) => x.body.includes('要换的点开挑一天'))?.hash).toBe(ask);
+  expect(all.map((x) => x.body).join()).not.toContain('顺顺利利');
+  expect(say({}).map((x) => x.body).join()).not.toMatch(/顺顺利利|挑一天/);
+  expect(say().map((x) => x.body).join()).toContain('顺顺利利');
+  keepChange((await pickChanges())[0]);
+  await pickChanges();
+  expect((await badPicks(comingDates(TODAY))).get(`banjia|${d}`)).toEqual({});
 });

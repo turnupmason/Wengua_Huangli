@@ -3,6 +3,7 @@
  * 农历的闰月、没有三十的，和 lunarNext.ts、做七排期（zuoqi.ts）同一规则：闰月按平月，没有三十取月底；页面写明那年按哪天。
  * 带历法库，只在用到时按需加载。存取、发给家人在 services/family.ts。
  */
+import { callHome } from './callHome';
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import './lunarCache';
 import { CHONG, dayGz } from './ganzhi';
@@ -112,8 +113,8 @@ export function weekendOf(date: string): [string, string] | undefined {
  * on：就是这天。几点上香要说死，请不请亲戚早几天就该问了，不再说（N28-1）。
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
-export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string }, hour?: string, on = false): string[] {
-  if (x.birth) return [/^你/.test(x.title) ? '老习俗：吃碗长寿面' : '老习俗：煮碗长寿面，不在身边的打个电话'];
+export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false): string[] {
+  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : ['老习俗：煮碗长寿面，不在身边的打个电话', ...(x.date && callHome(x.date) ? [callHome(x.date)] : [])];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   return ['老习俗：备好香、水果、清茶，做几样生前爱吃的菜，在家上香供饭，也有去坟上看看的', ...(hour ? [`上香、上坟挑 ${hour}`] : on && hour === '' ? ['上香照家里平常的时间，不用挑钟点'] : []), ...(!on && (/(^|，)(一|三)周年/.test(x.note ?? '') || /百日$/.test(x.title)) ? ['有的地方要请亲戚来，办不办、备什么，先问家里长辈'] : [])];

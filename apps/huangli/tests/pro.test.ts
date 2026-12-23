@@ -66,7 +66,7 @@ describe('婚嫁日课（虚构委托：某某堂 / 某师傅）', () => {
     expect(new Set(v.items.map((i) => i.date)).size).toBe(3);
     expect(v.items[0]).toMatchObject({ dateSource: '规则候选', note: '师傅补充：女方家另择吉时（示例）' });
     expect(v.items[0].judged!.reasons[0]).toContain('纳婿定亲吉日');
-    expect(v.items[2]).toMatchObject({ hour: '巳时', hourSource: '师傅自填', dateSource: '规则候选' });
+    expect(v.items[2]).toMatchObject({ hour: '巳时（9–11 点，上午）', hourSource: '师傅自填', dateSource: '规则候选' });
     expect(v.items[1].hourSource).toBe('未选');
     expect(v.items[2].judged!.level).not.toBe('忌');
     // 规则升级后：快照不变，重印注明

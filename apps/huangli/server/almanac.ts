@@ -1149,7 +1149,7 @@ export function answerMember(body: unknown): Answer {
     if (event === 'jiaqu' && !couple) return { status: 400, body: { error: 'couple' } };
     const m = eventMonth(body.month, event as EventId, couple, zhu, tzf);
     // 日课单（pro）：候选卡「能用的钟点」和定日后的推荐时辰同一个函数（src/domain/proHours.ts，N39-1）；等级、排序键不动
-    if (body.pro === true) return { status: 200, body: { ...m, days: m.days.map((d) => (isGood(d) ? withHours(d, shichenOf(d.date, ruleOf(event as EventId), zhuFor(event as EventId, zhu, couple), couple, tzf ? tzf(d.date) : 0, event as EventId).hours, event as EventId) : d)) } };
+    if (body.pro === true) return { status: 200, body: { ...m, days: m.days.map((d) => (isGood(d) ? { proHrs: true as const, ...withHours(d, shichenOf(d.date, ruleOf(event as EventId), zhuFor(event as EventId, zhu, couple), couple, tzf ? tzf(d.date) : 0, event as EventId).hours, event as EventId) } : d)) } };
     return { status: 200, body: hb(m) };
   }
   if (body.kind === 'year') {

@@ -36,7 +36,7 @@ describe('pro.ts 说法与先后（K、T4、F）', () => {
     expect(all.length).toBeGreaterThan(0);
     for (const x of all) {
       expect(/相冲/.test(x)).toBe(/不可互冲/.test(x));
-      expect(/相刑/.test(x)).toBe(/贵人、六合来解/.test(x));
+      expect(/[月日时]\S相刑/.test(x)).toBe(/贵人、六合来解/.test(x)); // 巳申写「合中带刑」的不算（N39-11）
       expect(x).not.toMatch(/只提醒/);
     }
   });

@@ -11,7 +11,7 @@
  * 数据只存在本机（localStorage），不上传；示例与测试只用虚构资料。
  */
 import { jieClock, jieHm } from './jiaojie';
-import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours } from './hourSay';
+import { NOON_NOTE, noonNote, bestHours, hourTag, isNightHour, orderHours, zhiRange } from './hourSay';
 import { LunarMonth, Solar } from 'lunar-javascript';
 import { BOOKS_N, nowClock, ymd, MAX_DAY, LATE_RE, RULESET_TAG, SHAN_RING, chongWang, sujiDay, sujiNames, nearFirst, jumpBand, noHourDay, TIERS, TIME_BASIS, ZODIAC, isGood, tierOf, menXiang, type AlmanacJudgedData, type Couple, type EventId, type ZiliaoHour, type Zhu, type ZongTier } from './almanacShared';
 import { shiftMonth } from './selection';
@@ -188,6 +188,8 @@ export interface ItemChoice {
 }
 
 export interface FinalItem {
+  /** 定稿时的四柱（2026-12-23 起存）：重印照这个，不重新推算。 */
+  zhu?: string;
   itemId: string;
   label: string;
   ancient: string;
@@ -239,7 +241,8 @@ export interface FinalVersion {
   /** 安葬那位是亡者还是主祭（第六轮 G-27）。 */
   wangRole?: '亡者' | '主祭';
   /** 打印时带哪些客户资料。 */
-  print: { client: boolean; couple: boolean };
+  /** songqin：客户单印送亲要避的属相（N39-12，默认不印）。 */
+  print: { client: boolean; couple: boolean; songqin?: boolean };
   /** 家用版：客户单不印择日师、盖章处（第四轮 G-05）。 */
   home?: true;
   /** 以女主人为主（第五轮裁决 27）：单子上女主人称「宅主（女主人）」、另一位称「男主人」。 */
@@ -305,7 +308,8 @@ export interface Commission {
   /** 出生地时区（IANA，选填）：生日照当地写，算生年时才换成北京时间（第四轮 O-11：从「我家」带入后生日显示成换算后的日子）。 */
   zhuTz?: string;
   nvTz?: string;
-  print: { client: boolean; couple: boolean };
+  /** songqin：客户单印送亲要避的属相（N39-12，默认不印）。 */
+  print: { client: boolean; couple: boolean; songqin?: boolean };
   /** 办事地（第八轮 K3）：时辰、交节按哪里的钟点——cn 北京时间，local 手机所在地，或时区名；从「我家」带入时取那一套记的，没记的照全站开关。 */
   where?: string;
   /** 我家忌三娘煞（第十一轮 r11-4）：勾了，订婚、过大礼、嫁娶的候选不列这几天；不改等级。 */
@@ -404,11 +408,12 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
         label: it.label,
         ancient: it.ancient,
         date: ch.date!,
-        hour: ch.hour?.trim() ?? '',
+        hour: tidyHour(ch.hour?.trim() ?? '', it.id),
         dateSource: it.ruleEvent && !ch.custom ? '规则候选' : '师傅自定',
         hourSource: ch.hour?.trim() ? (ch.hourFrom === 'pick' ? '推荐' : '师傅自填') : '未选',
         judged: j ? { level: j.level, reasons: j.reasons, cautions: j.cautions, ji: j.ji, lunarLabel: j.lunarLabel, ganzhi: j.ganzhi, jianchu: j.jianchu, zonghe: j.zonghe, ...(j.huibi ? { huibi: j.huibi } : {}), ...(j.ziliao ? { ziliao: j.ziliao } : {}) } : null,
         note: ch.note?.trim() ?? '',
+        zhu: siZhu(ch.date!, tidyHour(ch.hour?.trim() ?? '', it.id).replace(/時/g, '时').replace(/點/g, '点')),
         clientReasons: ch.reasons ? ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2) : defaultReasons(c, it.id, ch, j),
         ...(ch.hour?.trim() && ch.hourNote ? { hourNote: ch.hourNote } : {}),
         ...(buyi ? { buyi: true as const } : {}),
@@ -468,7 +473,8 @@ export const buyiAsk = (ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'z
 export const buyiOn = (c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) | null) => buyiAsk(ch, j) && (ch.buyi ?? (!!c.home && !!j && (!isGood(j) || (!!ch.custom && oddDay(j)))));
 
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
-export const sameFinal = (a: FinalVersion, b: FinalVersion) => JSON.stringify({ ...a, version: 0, at: '' }) === JSON.stringify({ ...b, version: 0, at: '' });
+const cmpOf = (v: FinalVersion) => JSON.stringify({ ...v, version: 0, at: '', items: v.items.map((i) => ({ ...i, hour: tidyHour(i.hour, i.itemId), zhu: undefined })) }); // N39-13：只是时辰写法换了，不算改动；四柱由日子、时辰定，旧定稿没存
+export const sameFinal = (a: FinalVersion, b: FinalVersion) => cmpOf(a) === cmpOf(b);
 /**
  * 不取判语也能看出的「和这一版一样」（会员资格还没确认、免费版时用，2026-12-14 交互自查）：用事、日子、时辰、意见、改过的理由与抬头署名都没动。
  * shortcut: 不比生肖、坐山、生日这些（要判语才知道改了以后单子变不变），会员取到判语后照 sameFinal 严格比。
@@ -478,7 +484,7 @@ export function sameAsFinal(c: Commission, v: FinalVersion): boolean {
   return its.length === v.items.length && its.every((it, i) => {
     const ch = c.choices[it.id] ?? {};
     const f = v.items[i];
-    return f.itemId === it.id && f.date === ch.date && f.hour === (ch.hour?.trim() ?? '') && f.note === (ch.note?.trim() ?? '') && (!ch.reasons || JSON.stringify(ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2)) === JSON.stringify(f.clientReasons));
+    return f.itemId === it.id && f.date === ch.date && tidyHour(f.hour, it.id) === tidyHour(ch.hour?.trim() ?? '', it.id) && f.note === (ch.note?.trim() ?? '') && (!ch.reasons || JSON.stringify(ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2)) === JSON.stringify(f.clientReasons));
   }) && v.office === c.office.trim() && v.master === c.master.trim() && v.client === c.client.trim() && !!v.home === !!c.home && JSON.stringify(v.print) === JSON.stringify(c.print);
 }
 
@@ -487,7 +493,7 @@ export function retainedNotes<T extends ScheduleNote>(before: ScheduleNote[], af
   const old = new Map(before.map(it => [it.itemId, it]));
   const changed = before.length !== after.length || after.some(it => {
     const prev = old.get(it.itemId);
-    return !prev || prev.date !== it.date || prev.hour !== it.hour;
+    return !prev || prev.date !== it.date || tidyHour(prev.hour, it.itemId) !== tidyHour(it.hour, it.itemId);
   });
   return changed ? after.filter(it => it.note && it.note === old.get(it.itemId)?.note) : [];
 }
@@ -673,7 +679,8 @@ export function proTime(value: string) {
  * 第四轮 O-08：定了时辰的，年柱、月柱按这个时辰的时刻（取时辰正中）对交节、立春——交节前的时辰仍是上个月、立春前仍是上一年。
  * 手打繁体「時」也认（第四轮 C-24）。
  */
-export function siZhu(date: string, hour = ''): string {
+/** old：2026-12-23 以前定稿的单子没存四柱，重印照那时的写法（先写交节以前的月）。 */
+export function siZhu(date: string, hour = '', old = false): string {
   const { zhi, hm } = proTime(hour) ?? {};
   // 第五轮 G-51：手填了钟点（「亥时（22:30 以后）」）按这个钟点对交节；钟点不在这个时辰里的不认
   const ymd3 = date.split('-').map(Number) as [number, number, number];
@@ -688,7 +695,9 @@ export function siZhu(date: string, hour = ''): string {
     const a = (sh ? bjSolar(date, 30) : Solar.fromYmdHms(...ymd3, 0, 30, 0)).getLunar();
     const b = (sh ? bjSolar(date, 1410) : Solar.fromYmdHms(...ymd3, 23, 30, 0)).getLunar();
     const [ya, yb] = [a.getYearInGanZhiExact(), b.getYearInGanZhiExact()];
-    return `${ya}年 ${a.getMonthInGanZhiExact()}月（${sh ? '当地 ' : ''}${hm2(jm)} 交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
+    if (old) return `${ya}年 ${a.getMonthInGanZhiExact()}月（${sh ? '当地 ' : ''}${hm2(jm)} 交${jq.getName()}以后为${ya === yb ? '' : `${yb}年`}${b.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
+    // N40-7：这天的吉神、宜忌都按交节以后的新月算，月柱也先写新月，交节以前的放括号里
+    return `${yb}年 ${b.getMonthInGanZhiExact()}月（${sh ? '当地 ' : ''}${hm2(jm)} 交${jq.getName()}，以前为${ya === yb ? '' : `${ya}年`}${a.getMonthInGanZhiExact()}月） ${l.getDayInGanZhi()}日`;
   }
   // 海外当地整天都在交节以后（以前）：月柱按当地这一天的那一刻
   const ow = !zhi && jq && JIE_MONTH[jq.getName()] && sh ? bjSolar(date, 720).getLunar() : null;
@@ -701,7 +710,7 @@ const XING2: Record<string, string> = { 子: '卯', 卯: '子', 寅: '巳申', �
  * 日课四柱之间互冲、互刑（1.31.0，D-0027 第 5 条，候选 S1-15；《剋择讲义》书页 47、51）：定了时辰才看，师傅核对单提醒一句，等级不改。
  * 例：甲戌年辛未月——戌刑未；庚子日己卯时——子刑卯。
  */
-export function siZhuClash(date: string, hour = ''): string {
+export function siZhuClash(date: string, hour = '', old = false): string {
   const zs = siZhu(date, hour).split(' ');
   if (zs.length !== 4 || !/时$/.test(zs[3])) return '';
   const names = ['年', '月', '日', '时'];
@@ -710,12 +719,13 @@ export function siZhuClash(date: string, hour = ''): string {
     for (let k = i + 1; k < 4; k++) {
       const [a, b] = [zs[i][1], zs[k][1]];
       if ((ZHI.indexOf(a) + 6) % 12 === ZHI.indexOf(b)) out.push(`${names[i]}${a}${names[k]}${b}相冲`);
+      else if (!old && (a + b) === '巳申' || !old && (a + b) === '申巳') out.push(`${names[i]}${a}${names[k]}${b}合中带刑`); // N39-11：巳申是六合，也相刑
       else if (XING2[a]?.includes(b)) out.push(`${names[i]}${a}${names[k]}${b}相刑`);
     }
   // 第八轮 K14-5（m2-T4、k23-T5）：只有相冲说相冲、只有相刑说相刑，不前后各讲一样
   const chong = out.some((x) => x.endsWith('相冲'));
   const xing = out.some((x) => x.endsWith('相刑'));
-  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说择日四柱不可互冲', xing && '相刑旧书说要有贵人、六合来解'].filter(Boolean).join('；')}` : '';
+  return out.length ? `四柱之间${out.join('、')}：${[chong && '旧书说择日四柱不可互冲', xing && '相刑旧书说要有贵人、六合来解', out.some((x) => x.endsWith('合中带刑')) && '巳申是六合，也相刑'].filter(Boolean).join('；')}` : '';
 }
 /** 时辰里手填的钟点（22:30、22点30分）：在这个时辰的两个钟头里才认（子时 23 点起算这一天的，取不了前一天，不认 23 点）。 */
 function clockIn(hour: string, zhi: string): [number, number] | null {
@@ -821,7 +831,7 @@ export function jieClient(date: string, hour = ''): string {
   const head = `这天${jieClock(jq.getSolar())} 交${jq.getName()}`;
   const jm = jieMinOf(date, jq.getSolar()); // 海外按当地钟点（第二次回归 O-02）
   if (jm < 0 || jm >= 1440) return head; // 海外当地整天都在交节以后（以前），不说「交节前后按不同的月份」
-  if (!hour.trim()) return ''; // 2026-12-18：时辰没定的，四柱那行已写「X时交Y以后为Z月」，不再说第二遍
+  if (!hour.trim()) return ''; // 2026-12-18：时辰没定的，四柱那行已写「X时交Y，以前为Z月」，不再说第二遍
   const { zhi, hm } = proTime(hour) ?? {};
   const i = zhi ? ZHI.indexOf(zhi) : -1;
   // 子时这一天的从前一天 23 点起，交节在 0–1 点之间才算跨
@@ -1823,6 +1833,13 @@ export const sheetFile = (c: Pick<Commission, 'id' | 'type'>, v: Pick<FinalVersi
 /** 时辰理由里「和属狗的家人相害」点名是谁（第六轮 G-41）：owners 是生年干支的字 → 称呼（婚嫁里是新郎、新娘）。认不出的照旧。 */
 export const namedKin = (t: string, owners: Record<string, string>) =>
   t.replace(/属(\S)的家人/g, (m, a: string) => { const z = ZHI['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(a)]; return owners[z] ? `${owners[z]}（属${a}）` : m; });
+/** 时辰栏手打的「巳时」「巳时（9–11 点）」「9:30」写成和推荐时辰一样（N39-13）；子时要带前一晚的日期，由 hourText 印时补；带别的话的一字不动。 */
+export function tidyHour(hour: string, ev?: string): string {
+  const h = hour.trim().replace(/時/g, '时').replace(/點/g, '点');
+  const t = proTime(h);
+  if (!t || t.zhi === '子' || !/^\S时(?:[（(][^（()），,]*点[）)])?$|^[^时]+$/.test(h)) return hour;
+  return t.hm ? `${t.zhi}时（${t.hm[0]}:${String(t.hm[1]).padStart(2, '0')}，${hourTag(t.zhi)}）` : proHourLabel(t.zhi, zhiRange(t.zhi), undefined, t.zhi === '午' && noonNote(ev) ? `，${NOON_NOTE}` : '');
+}
 /**
  * 单子上的时辰（认繁体「時」）：手填的子时写清是前一晚（第四轮 G-28）；午时注明取前半段（第六轮 G-39，同推荐时辰），写了钟点的不加。
  */

@@ -203,6 +203,15 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
+/** 定好的日子按现在的「我家」是凶、大凶的（N32-2）：提醒不说「顺顺利利」；ask：刚变成的、还没点「知道了」，提醒里问一句换不换，swap 去换。 */
+export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]): Promise<Map<string, { ask?: string }>> {
+  const out = new Map<string, { ask?: string }>();
+  const own = list.filter((x) => x.event && !/^(qiuyi|qiusi|kaoshi)$/.test(x.event) /* 日子由不得自己挑的 */ && !x.name.includes('领证'));
+  for (const x of await pickChanges(own).catch((): PickChange[] => [])) if (x.worse && /凶/.test(x.to)) out.set(`${x.event}|${x.date}`, { ask: x.swap });
+  const all = infos();
+  for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
+  return out;
+}
 /** 变好的那句摆出来过，记一下哪天；不叫页面重算，当天照留着。 */
 export function sawChange({ event, date }: PickChange) {
   const all = infos(), k = `${event}|${date}`;

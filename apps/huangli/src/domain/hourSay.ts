@@ -24,8 +24,8 @@ export const farRowSay = (far: string[], abroad = false, must = false) => `${abr
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {
-  const m = /在(前一天)?(?:北京时间|当地)? ?(\d+):(\d{2})(?:（[^）]*）)? ?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
-  return m && { at: `${m[1] ?? ''}${Number(m[2])}:${m[3]}`, name: m[4] };
+  const m = /在(前一天)?(?:北京时间|当地)?(次日)? ?(\d+):(\d{2})(?:（[^）]*）)? ?交(\S+?)之前/.exec(h.notes?.find((x) => x.startsWith('交节注意')) ?? '');
+  return m && { at: `${m[1] ?? ''}${m[2] ? '次日 ' : ''}${Number(m[3])}:${m[4]}`, name: m[5] };
 }
 /** 钟点后面接汉字时留一个空格（「北京时间 22:10 交小寒」）；以「）」收尾的（「当地 6:10（北京时间 22:10）」）不加（第九轮 RF5：全站钟点数字前后一个空格）。 */
 export const clockGap = (c: string) => (/\d$/.test(c) ? `${c} ` : c);
