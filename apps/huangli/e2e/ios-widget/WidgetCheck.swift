@@ -40,6 +40,13 @@ final class WidgetCheck: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: 240), "提醒没有到")
         shot("4-提醒来了")
         banner.tap()
+        if !app.wait(for: .runningForeground, timeout: 10) { // 横幅几秒就收走，慢机器上点晚了：照用户的走法，从顶上拉下来再点
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.9)))
+            sleep(3)
+            shot("4-通知中心")
+            XCTAssertTrue(banner.waitForExistence(timeout: 15), "通知中心里没有这条提醒")
+            banner.tap()
+        }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点提醒没有打开 App")
         sleep(5)
         shot("5-点开")
@@ -77,7 +84,7 @@ final class WidgetCheck: XCTestCase {
     func test2Small() { add(size: 0, "6-小号") }
     func test3Medium() {
         add(size: 1, "7-中号")
-        guard let w = hit(home, ["今日黄历", "好时辰", "离搬家"], 5) else { return XCTFail("桌面上读不到小组件") }
+        guard let w = hit(home, ["搬家还有", "平常办事"], 15) else { return XCTFail("桌面上读不到小组件") }
         w.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点小组件没有打开 App")
         sleep(4)

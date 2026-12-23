@@ -17,8 +17,9 @@ async function addNative(d: IcsDay): Promise<string | null> {
   if (!hasNativeBridge()) return null;
   try {
     const { registerPlugin } = await import('@capacitor/core');
-    const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string; from?: number; to?: number }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d), ...(d.at && { from: d.at[0], to: d.at[1] }) });
-    return saved ? '已加到日历，前一天晚上 8 点会提醒。' : '';
+    const ahead = [d.ahead || []].flat();
+    const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string; from?: number; to?: number; ahead?: number[] }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d), ...(d.at && { from: d.at[0], to: d.at[1] }), ...(ahead.length ? { ahead } : {}) });
+    return saved ? `已加到日历，${ahead.length ? `提前 ${ahead.join(' 天、')} 天和` : ''}前一天晚上 8 点会提醒。` : '';
   } catch { return null; }
 }
 

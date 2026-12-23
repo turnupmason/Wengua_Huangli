@@ -287,6 +287,10 @@ class CalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelegate {
                 event.endDate = day
                 event.addAlarm(EKAlarm(relativeOffset: -4 * 3600))
             }
+            // 要早备的（立碑、婚礼、搬家）再提前几天响一次，上午 10 点；和日历文件同一个算法（src/domain/ics.ts）
+            for days in (call.getArray("ahead") ?? []).compactMap({ ($0 as? NSNumber)?.intValue }) {
+                event.addAlarm(EKAlarm(relativeOffset: -Double(days * 24 - 10 + (event.isAllDay ? 0 : call.getInt("from") ?? 0)) * 3600))
+            }
             let editor = EKEventEditViewController()
             editor.eventStore = store
             editor.event = event
