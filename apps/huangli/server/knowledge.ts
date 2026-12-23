@@ -2,7 +2,7 @@
  * /api/knowledge：「典籍」频道的内容接口。知识库（docs/knowledge/）按需读取，不打进首屏包。
  *   GET /api/knowledge/index           书目：领域 → 书 → 篇（含摘要与目录）——免费
  *   GET /api/knowledge/doc?p=…          一篇全文（Markdown）——会员；每本书的第一篇免费试读（isTrialDoc）
- *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员
+ *   GET /api/knowledge/search?q=…       全文检索（行级，多个词须同在一行）——会员；不是会员的只给免费篇目里的，另报其余篇目里有几处
  *   GET /api/knowledge/data?p=…         工具用的机读数据（docs/sources/data/）——会员；界面不直接列出
  *   GET /api/knowledge/menglin?n=…      解梦用的《梦林玄解》，拆成小份（menglinPack.ts）
  * 发出去的文字一律先经 src/domain/dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
@@ -196,9 +196,11 @@ export async function search(
   read: DocReader,
   built0: Built,
   q: string,
-  opt: { offset?: number; book?: string; field?: string; variants?: Map<string, string> } = {},
+  opt: { offset?: number; book?: string; field?: string; variants?: Map<string, string>; /** 不是会员：只给每部头一篇（免费）里的，其余只数个数 */ free?: boolean } = {},
 ): Promise<Omit<DianjiSearch, 'q'>> {
-  const terms = q.split(/\s+/).filter(Boolean).slice(0, 5);
+  // 查梦的（N31-1）：「梦见前男友」按「前男友」找，梦书排在前面
+  const dream = /^梦/.test(q);
+  const terms = q.split(/\s+/).map((t) => t.replace(/^梦[见到](?=.)/, '')).filter(Boolean).slice(0, 5);
   const offset = Math.max(0, Math.floor(opt.offset ?? 0)) || 0;
   const out: Omit<DianjiSearch, 'q'> = { total: 0, offset, hits: [], books: [], forms: [] };
   if (!terms.length) return out;
@@ -220,11 +222,13 @@ export async function search(
       for (const d of b.docs) {
         const doc = await read(d.path);
         if (!res[0].test(doc)) continue;
+        const paid = !!opt.free && d !== b.docs[0];
         let heading = '';
         doc.split('\n').forEach((line, i) => {
           if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
           if (!res.every((r) => r.test(line))) return;
           if (!wantDark && DARK.test(line)) return;
+          if (paid) return void (out.locked = (out.locked ?? 0) + 1);
           n++;
           if (!shown) return;
           out.total++;
@@ -233,7 +237,7 @@ export async function search(
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
-            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0),
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + 160).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, 160)) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });
@@ -242,7 +246,7 @@ export async function search(
     }
   out.hits = all.sort((a, b) => a.rank - b.rank).slice(offset, offset + SEARCH_PAGE).map((x) => x.hit);
   out.forms = [...forms];
-  if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map());
+  if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map(), opt.free).then((x) => (/^梦[见到]./.test(q) ? x.map((c) => `梦见${c}`) : x));
   return out;
 }
 
@@ -269,12 +273,12 @@ export function suggestCandidates(terms: string[]): string[] {
   return [...new Set(out)].filter((x) => x && (same(x) !== same(terms.join('')) || x.split(' ').length > terms.length));
 }
 /** 只留真有结果的候选（每篇读一次，最多 4 个）。 */
-async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>): Promise<string[]> {
+async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>, free?: boolean): Promise<string[]> {
   const cands = suggestCandidates(terms).slice(0, 12).map((c) => ({ c, res: c.split(' ').map((t) => termPattern(t, v)) }));
   const ok = new Set<string>();
   for (const f of built0.index.fields)
     for (const b of f.books)
-      for (const d of b.docs) {
+      for (const d of free ? b.docs.slice(0, 1) : b.docs) {
         const left = cands.filter((x) => !ok.has(x.c));
         if (!left.length) break;
         const doc = await read(d.path);
@@ -350,9 +354,10 @@ export async function handleKnowledgeRequest(
     // 推算每项免费试 1 次（D-0021 第 26 点）：工具用的数据与解梦索引对所有人开放，次数只在用户本机记。
     // shortcut: 免费试用只在本机计次（domain/dianji.ts toolTried），直接调接口或清浏览器数据就能再用；要严格限次得按账号在服务器计次
     const trial = (what === 'doc' && isTrialDoc(b.index, req.params.get('p') ?? '')) || what === 'data' || what === 'dream' || what === 'menglin';
+    let member = false;
     if (!trial && !dianjiAllowed(need[what], false)) {
-      const member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
-      if (!member) return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
+      member = env.member ? await env.member(req.authorization) : await memberOfToken(req.authorization, env);
+      if (!member && what !== 'search') return { status: req.authorization || env.member ? 403 : 401, body: { error: req.authorization || env.member ? 'member' : 'sign-in' } };
     }
     if (what === 'index') return { status: 200, body: b.index };
     if (what === 'search') {
@@ -362,7 +367,7 @@ export async function handleKnowledgeRequest(
         variants = null;
         return new Map<string, string>();
       });
-      const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants };
+      const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants, free: !member };
       return { status: 200, body: { q, ...(await search(read, b, q, opt)) } };
     }
     if (what === 'dream') {

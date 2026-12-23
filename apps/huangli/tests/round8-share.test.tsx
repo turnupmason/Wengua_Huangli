@@ -177,9 +177,9 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
     expect(a).toMatch(/isNative.*wechatReady|wechatReady.*isNative|wechatReady\(\)/);
     expect(a).not.toMatch(/网页.{0,6}微信登录|即将支持微信/);
   });
-  it('S12 做七排期开头就说两天内能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
+  it('S12 做七排期开头就说能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
     localStorage.clear();
-    expect(trialNote('zuoqi', false)).toContain('两天内随便改');
+    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
     expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天的已用，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {

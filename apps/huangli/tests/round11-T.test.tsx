@@ -31,22 +31,22 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe('免费次数（D-0038 第 1、3 条）', () => {
-  it('六样每天免费（D-0039：解梦 3 个、宿曜改每天）；其余 1 次：当天随便重算、第二天锁，改了不续命；做七两天', () => {
+  it('七样每天免费（D-0039：解梦 3 个、宿曜改每天；做七 2026-12-23 改每天）；其余 1 次：当天随便重算、第二天锁，改了不续命', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'suyao', 'xiaoliuren', 'zhanyan']);
+    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'suyao', 'xiaoliuren', 'zhanyan', 'zuoqi']);
     now('2026-12-01');
     for (const id of TRIAL_TOOLS) markToolTried(id, 'a');
     for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(id === 'xiaoliuren'); // 第十轮复测 p02-N3
     now('2026-12-02');
-    markToolTried('zuoqi', 'b');
-    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(!DAILY_TOOLS.has(id) && id !== 'zuoqi');
+    markToolTried('hehun', 'b');
+    for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(!DAILY_TOOLS.has(id));
     now('2026-12-03');
-    expect(toolLeft('zuoqi')).toBe(0);
+    expect(toolLeft('zuoqi')).toBeNull();
     expect(toolLeft('jiemeng')).toBeNull();
   });
   it('早先记的数目（1、2）按用过算', () => {
-    localStorage.setItem('huangli.toolTrial', JSON.stringify({ hehun: 1, zuoqi: 2, riqi: 1 }));
-    expect([toolTried('hehun'), toolTried('zuoqi'), toolTried('riqi')]).toEqual([true, true, false]);
+    localStorage.setItem('huangli.toolTrial', JSON.stringify({ hehun: 1, qiming: 2, zuoqi: 2 }));
+    expect([toolTried('hehun'), toolTried('qiming'), toolTried('zuoqi')]).toEqual([true, true, false]);
   });
 });
 

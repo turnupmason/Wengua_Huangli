@@ -9,6 +9,8 @@ import { aheadOf, prepOf } from '../domain/nextThing';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { fetchBasis } from './api';
 import type { Jia } from './jia';
+import { clockOf } from '../domain/drive';
+import { goAt } from './drive';
 import { thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { hourSay } from './homePlan';
@@ -21,6 +23,8 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   // 备注里除了网址，写一句用得上的：日子改不了的写要带什么，能改的写还有哪天也行
   if (event && !ZANG_EV.has(event) && !ZUOQI_LABELS.includes(name) && !isSang(EVENT_LIST.find((x) => x.id === event)!.label)) day.note = goAnyway(event) ? prepOf(name, event)?.eve[0] : name === '领证' ? undefined : await import('./goodDays').then((m) => m.calNote(event, name, date)).catch(() => '') || undefined;
   if (!event || name === '领证' || NO_HOUR.has(event)) return day;
+  const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
+  if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
   const { couple, zhu } = pickDefaults(event, jia, today);
   const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {

@@ -26,7 +26,7 @@ describe('D-0038 第 2 条：免费最好的一天，每部书怎么说', () => 
     const a = ask('m=2027-01&e=banjia&from=2026-12-22');
     const b = ask('m=2027-01&e=banjia&from=2026-12-22&d=2027-01-05&date=2027-01-05');
     expect(b.body).toEqual(a.body);
-    expect(ask('m=2027-01&e=banjia&from=2027-01-05').status).toBe(400);
+    expect(ask('m=2027-01&e=qiyue&from=2027-01-05').status).toBe(400); // 搬家放开了：装修开工两个月后再搬（N24-A）
     for (const kind of ['basis', 'event', 'year']) {
       const r = await handleAlmanacRequest({ method: 'POST', path: '/api/almanac', params: new URLSearchParams(), authorization: null, json: async () => ({ kind, date: '2027-01-05', month: '2027-01', event: 'banjia' }) }, { supabaseUrl: 'https://none.test', supabaseAnonKey: 'x' });
       expect([401, 403]).toContain(r.status);

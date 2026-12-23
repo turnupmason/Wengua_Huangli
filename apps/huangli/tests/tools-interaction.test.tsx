@@ -25,12 +25,12 @@ const invalid = () => document.querySelector<HTMLElement>('[aria-invalid=true]')
 const tipOf = (el: HTMLElement) => document.getElementById(el.getAttribute('aria-describedby')!.split(' ').pop()!)!;
 
 describe('第 3 条：推算首页的小标签和工具里的试用说明一致', () => {
-  // D-0038 第 1、3 条：当天（做七两天）随便改，过后才算用完；五样每天免费
+  // D-0038 第 1、3 条：当天随便改，过后才算用完；七样每天免费
   it('一共 1 次的：当天写「今天随便改」，过后写「免费已用完」；早先记的数目按用过算', () => {
-    for (const id of ['zuoqi', 'hehun']) {
+    for (const id of ['nianjing', 'hehun']) {
       expect(tagOf(id)).toBe('免费 1 次') /* 第十一轮 r22-11 */;
       markToolTried(id, {});
-      expect(tagOf(id)).toBe(id === 'zuoqi' ? '今明两天随便改' : '今天随便改'); // 第十轮复测 p19-N3
+      expect(tagOf(id)).toBe('今天随便改');
       for (const old of ['2024-01-01', 1, 2]) {
         localStorage.setItem('huangli.toolTrial', JSON.stringify({ [id]: old }));
         expect(tagOf(id), String(old)).toBe('免费已用完');

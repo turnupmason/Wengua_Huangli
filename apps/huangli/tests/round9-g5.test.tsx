@@ -29,7 +29,7 @@ describe('T4 免费推算刚算完', () => {
       expect(trialNote(id, true, true)).toMatch(/已用完，下面是最后那次的结果/);
     }
     markToolTried('zuoqi');
-    expect(trialNote('zuoqi', false)).toMatch(/^今明两天随便改/) /* 第十轮复测 p19-N3：和首页标签同一说法 */;
+    expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
   });
 });
 

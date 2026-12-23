@@ -82,7 +82,7 @@ export function nearBetter(t: Teaser, o: CardOpts): Near | undefined {
 /** 近处有次吉、后面有更好的上吉。 */
 function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Near | undefined {
   const lead = t.lead ?? t.year?.lead, near = t.near ?? t.year?.near;
-  return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
+  return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || !t.near /* 那个月没有的，往后最近的那天 */ || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
 }
 /** 小字：这是哪一天、是不是周末、还有几天；warn 是要留意的（冲谁、逢什么俗忌……）。 */
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {

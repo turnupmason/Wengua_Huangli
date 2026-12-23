@@ -44,9 +44,15 @@
  *    - 卑诗：《Employment Standards Act》第 1 条的 11 天——元旦、家庭日（2 月第三个周一）、耶稣受难日、维多利亚日、加拿大国庆日、卑诗日（8 月第一个周一）、劳动节、
  *      真相与和解日、感恩节、国殇纪念日、圣诞节。节礼日不是。（省政府「Statutory holidays」页 2026、2027 年逐日表，2026-12-22 网上读，逐日一致。）
  *
+ * 6. 日本、英国（第十一轮 N36-1、N34-4），照官方表逐日录：
+ *    - 日本 2026、2027：内阁府「国民の祝日」表（www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv，2026-12-23 网上读），含振替休日、夹在中间的休日。2028 年起官方还没公告，不推。
+ *    - 英国 2026–2029：gov.uk「UK bank holidays」（www.gov.uk/bank-holidays.json，2026-12-23 网上读），只收英格兰和威尔士；苏格兰、北爱尔兰另有几天，不收。
+ *      2027-12-27、28 与 2028-01-03 这类是逢周末顺延的，写「补假」。
+ *
  * 本文件只查日期表。未公布年份的农历换算由 holidays.ts 按需注入。
  */
-export type HolidayRegion = 'cn' | 'hk' | 'tw' | 'sg' | 'my' | 'us' | 'ca' | 'ca-on' | 'ca-bc';
+export const REGIONS = ['cn', 'hk', 'tw', 'sg', 'my', 'jp', 'uk', 'us', 'ca', 'ca-on', 'ca-bc'] as const;
+export type HolidayRegion = typeof REGIONS[number];
 /** name：假日名；work：调休上班（只大陆有）；guess：按法定规则推的（调休、补假未公布）。 */
 export interface Holiday { name: string; work?: true; guess?: true }
 
@@ -145,10 +151,26 @@ const MY_PUBLISHED: Record<number, [string, string][]> = {
     ['12-25', '圣诞节'],
   ],
 };
+const JP_PUBLISHED: Record<number, [string, string][]> = {
+  2026: [
+    ['01-01', '元旦'], ['01-12', '成人之日'], ['02-11', '建国纪念日'], ['02-23', '天皇诞辰'], ['03-20', '春分'], ['04-29', '昭和之日'], ['05-03', '宪法纪念日'], ['05-04', '绿之日'], ['05-05', '儿童节'], ['05-06', '宪法纪念日补假'],
+    ['07-20', '海之日'], ['08-11', '山之日'], ['09-21', '敬老日'], ['09-22', '敬老日假期'], ['09-23', '秋分'], ['10-12', '体育日'], ['11-03', '文化日'], ['11-23', '勤劳感谢日'],
+  ],
+  2027: [
+    ['01-01', '元旦'], ['01-11', '成人之日'], ['02-11', '建国纪念日'], ['02-23', '天皇诞辰'], ['03-21', '春分'], ['03-22', '春分补假'], ['04-29', '昭和之日'], ['05-03', '宪法纪念日'], ['05-04', '绿之日'], ['05-05', '儿童节'],
+    ['07-19', '海之日'], ['08-11', '山之日'], ['09-20', '敬老日'], ['09-23', '秋分'], ['10-11', '体育日'], ['11-03', '文化日'], ['11-23', '勤劳感谢日'],
+  ],
+};
+const UK_PUBLISHED: Record<number, [string, string][]> = {
+  2026: [['01-01', '元旦'], ['04-03', '耶稣受难日'], ['04-06', '复活节星期一'], ['05-04', '五月初银行假日'], ['05-25', '春季银行假日'], ['08-31', '夏季银行假日'], ['12-25', '圣诞节'], ['12-28', '节礼日补假']],
+  2027: [['01-01', '元旦'], ['03-26', '耶稣受难日'], ['03-29', '复活节星期一'], ['05-03', '五月初银行假日'], ['05-31', '春季银行假日'], ['08-30', '夏季银行假日'], ['12-27', '圣诞节补假'], ['12-28', '节礼日补假']],
+  2028: [['01-03', '元旦补假'], ['04-14', '耶稣受难日'], ['04-17', '复活节星期一'], ['05-01', '五月初银行假日'], ['05-29', '春季银行假日'], ['08-28', '夏季银行假日'], ['12-25', '圣诞节'], ['12-26', '节礼日']],
+  2029: [['01-01', '元旦'], ['03-30', '耶稣受难日'], ['04-02', '复活节星期一'], ['05-07', '五月初银行假日'], ['05-28', '春季银行假日'], ['08-27', '夏季银行假日'], ['12-25', '圣诞节'], ['12-26', '节礼日']],
+};
 /** 只照官方公告录、不推算的地区。 */
-const LISTED: Partial<Record<HolidayRegion, Record<number, [string, string][]>>> = { sg: SG_PUBLISHED, my: MY_PUBLISHED };
+const LISTED: Partial<Record<HolidayRegion, Record<number, [string, string][]>>> = { sg: SG_PUBLISHED, my: MY_PUBLISHED, jp: JP_PUBLISHED, uk: UK_PUBLISHED };
 /** 台湾、新加坡、马来西亚从哪一年起有收录（更早的年份是没收，不是官方没公告）。 */
-export const listedFrom = (region: 'tw' | 'sg' | 'my'): number => Math.min(...Object.keys(region === 'tw' ? TW_PUBLISHED : LISTED[region]!).map(Number));
+export const listedFrom = (region: 'tw' | 'sg' | 'my' | 'jp' | 'uk'): number => Math.min(...Object.keys(region === 'tw' ? TW_PUBLISHED : LISTED[region]!).map(Number));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const addDays = (ymd: string, n: number) => { const [y, m, d] = ymd.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
@@ -321,6 +343,7 @@ const SHORT: Record<string, string> = {
   阵亡将士纪念日: '国殇', 退伍军人节: '退伍', 六月节: '六月节', 复活节星期一: '复活节', 圣诞节后第一个平日: '圣诞',
   // fix16 B2（加拿大）；维多利亚日按 F-12 不截半截（原「维多利」），用别名「女王日」
   维多利亚日: '女王日', 加拿大国庆日: '国庆', 真相与和解日: '和解日', 国殇纪念日: '国殇日', 家庭日: '家庭日', 卑诗日: '卑诗日',
+  五月初银行假日: '银行假', 春季银行假日: '银行假', 夏季银行假日: '银行假', 勤劳感谢日: '勤劳日', 天皇诞辰: '天皇诞', 成人之日: '成人日', 昭和之日: '昭和日', 绿之日: '绿之日', 海之日: '海之日', 山之日: '山之日', 建国纪念日: '建国日', 宪法纪念日: '宪法日',
 };
 /** 格子里的假日短名：最多三个字，不出格子（第六轮新发现：「可兰经降」压过格子边框）；不截成读不通的半截（fix16 F-12）。 */
 export function holidayShort(h: Holiday): string {

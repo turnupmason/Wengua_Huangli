@@ -15,6 +15,7 @@ import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, lazyRetry, useRemote } from './common';
 import { useDays } from './LeadSay';
+import { hasNativeBridge } from '../services/platform';
 import { BirthInput } from './PickJiaCard';
 import { tidy, withGo } from './tidy';
 import './ForMe.css';
@@ -23,7 +24,7 @@ const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今�
 /** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。home：首页「填生日」下面那句，什么都没存着才有（N07-2）。 */
 function SafariSay({ lost, home }: { lost?: boolean; home?: boolean }) {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
-  useEffect(() => { if (iosSafari()) void import('./KeepLine').then(setM, () => {}); }, []);
+  useEffect(() => { if (iosSafari() || (home && hasNativeBridge())) void import('./KeepLine').then(setM, () => {}); }, []);
   return m && (home ? <m.LostHome /> : lost ? <m.LostLine /> : <m.KeepNote />);
 }
 
@@ -146,8 +147,9 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const cut = eventState('titou', today);
   const best = up ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
-  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined;
-  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet }] : []), ...weekPicks(days.slice(1))].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
+  // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
+  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today);
+  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1))].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next))), today);
   return (
     <div className="fm-ahead">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1))}</span></button>}

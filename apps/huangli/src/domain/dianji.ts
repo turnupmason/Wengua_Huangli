@@ -158,6 +158,8 @@ export interface DianjiSearch {
   forms: string[];
   /** 0 处时：查得到的近义说法或更短的词（服务器已试过，确有结果）。 */
   suggest?: string[];
+  /** 不是会员：会员才能看的篇目里还有几处。 */
+  locked?: number;
 }
 export interface DianjiFile { path: string; text: string }
 
@@ -244,6 +246,11 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
 export const SEARCH_HINTS: Record<string, string[]> = {
+  // 第十一轮 N31-1：查梦见前任的，古书只写「夫妻」「妻」
+  前男友: ['夫妻'],
+  前女友: ['夫妻'],
+  前任: ['夫妻'],
+  旧情人: ['夫妻'],
   开业: ['开市', '开张'],
   搬家: ['移徙', '入宅'],
   结婚: ['嫁娶'],
@@ -393,6 +400,16 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B085', doc: '-表', section: '择日断例·胎养类', why: '剃胎头「满月即剃」：满月那天剃，碰上丁日或破败恶星就前后挪一天' },
     ],
   },
+  // 第十一轮 N31-2：查梦的找不到从哪本看起（App 首版不放，和解梦工具同一条取舍）
+  ...(CALENDAR_ONLY ? [] : [{
+    id: 'meng',
+    label: '做了个梦',
+    picks: [
+      { book: 'B097', section: '怎么读', why: '人人听过的那本：先找梦里的东西，再看后半句说什么' },
+      { book: 'B097', section: '十四、夫妻产孕交懽（24 句）', why: '梦见另一半、分开、怀孕' },
+      { book: 'B102', section: '三、这个梦准不准：书里怎么分', why: '哪些梦书上说不用当真' },
+    ],
+  }]),
   {
     id: 'nianqing',
     label: '阴阳师、面相、桃花',

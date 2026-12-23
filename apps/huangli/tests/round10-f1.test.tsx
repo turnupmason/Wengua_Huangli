@@ -47,12 +47,12 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     expect(before(hero.querySelector('.today-often-head')!, hero.querySelector('.today-quick')!)).toBe(true);
     expect(hero.querySelector('.more')!.textContent).toContain('查别的事');
   });
-  it('四件都不宜：不摆「大凶」，每件给最近能挑的日子，点了去那一天', async () => {
+  it('常看的都不宜：不摆「大凶」，每件给最近能挑的日子，点了去那一天', async () => {
     const pick = vi.fn();
     const c = await page('2026-12-22', pick);
     await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('今天都不合适，最近的一天' /* 第十一轮 r21-13 */));
     const cells = [...c.querySelectorAll<HTMLElement>('.today-hero .is-often')];
-    expect(cells).toHaveLength(4);
+    expect(cells).toHaveLength(3); // 搬家看过、定过才摆（N07-7）
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
     await waitFor(() => expect(hair.textContent).toBe('理发27日次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）

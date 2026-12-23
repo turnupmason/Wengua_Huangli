@@ -76,12 +76,12 @@ describe('办完以后', () => {
 });
 
 describe('常看', () => {
-  it('没有好时辰的不说「不合适」，和选日子「平，可以签」一致（L01-C）；除夕到初三不推搬家、出远门（N03-5）', async () => {
+  it('没有好时辰的不说「不合适」，和选日子「平，可以签」一致（L01-C）；除夕到初三不推理发、签约（N03-5），出远门照推', async () => {
     jia({ birth: '1996-08-17' });
     const c = page('2027-01-05');
     await until(() => expect(T(c, '.today-often-head')).toMatch(/^白天没好时辰，最近的一天/));
     await until(() => { const x = T(c, '.today-quick button'); expect(x).not.toMatch(/…/); expect(x).toMatch(/日(上吉|次吉|平)/); });
-    expect(T(c, '.today-quick button')).not.toMatch(/2月[5-8]日/);
+    expect(T(c, '.today-quick button').replace(/出远门[^|]*/, '')).not.toMatch(/2月[5-8]日/);
   }, 60_000);
   it('考试就是今天：不挂在「都不合适」底下，首句说（N01-7）', async () => {
     picked({ kaoshi: ['2026-12-25'] });

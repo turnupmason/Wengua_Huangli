@@ -68,7 +68,7 @@ const cnDate = (date: string) => cnDay(date).join(' ');
 // fix16 A01：宝宝满月在常看一排写「满月」（第一颗就是它，后面跟等级），常看 4 件＋满月在 iPhone 17 宽排两行
 // fix16 A25（x3）：常看的出行叫「出远门」（出行管的是出远门，随手看的人以为每天出门都凶）；A01：签约交易叫「签约」（D-0022 第 35 点原话），常看一排少折一行
 const QUICK: [EventId, string][] = [['chuxing', '出远门'], ['titou', '理发'], ['kaoshi', '考试' /* 第十轮 p01-9：「考试面试」加等级放不下一格，等级掉到下一行 */], ['jiaqu', '结婚'], ['banjia', '搬家'], ['kaiye', '开业'], ['zhuangxiu', '装修'], ['shangren', '入职'], ['manyue', '满月'], ['anzang', '出殡安葬'], ['saomu', '上坟'], ['zaizhong', '种地'], ['qiyue', '签约'], ['qiuyi', '看病'], ['muyu', '洗头'], ['yanke', '约饭'], ['dinghun', '订婚']];
-/** 常看的几件（D-0022 第 35 点，H-41）：默认出行、理发、签约、搬家，可换（最多 5 件），存本机。 */
+/** 常看的几件（D-0022 第 35 点，H-41）：默认出行、理发、签约，看过搬家的再加搬家，可换（最多 5 件），存本机。 */
 const OFTEN_KEY = 'huangli.often';
 const OFTEN_DEFAULT: EventId[] = ['chuxing', 'titou', 'qiyue'];
 const OFTEN_MAX = 5;

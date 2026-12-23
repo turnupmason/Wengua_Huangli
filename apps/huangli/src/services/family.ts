@@ -40,7 +40,7 @@ export function readFamily(): FamilyDay[] {
       if (!v || typeof v !== 'object' || !Object.keys(LETTER).includes(v.kind) || typeof v.name !== 'string' || typeof v.id !== 'string') return [];
       const name = cleanName(v.name);
       const solar = v.kind === 'birth' && v.solar === true;
-      return goodMd(v.kind, v.m, v.d, solar) && goodName(v.kind, name) ? [{ id: v.id, kind: v.kind, name, m: v.m, d: v.d, ...(solar ? { solar } : {}), ...(ISO.test(v.from ?? '') ? { from: v.from } : {}), ...(goodZhi(v.zhi) ? { zhi: v.zhi } : {}) }] : [];
+      return goodMd(v.kind, v.m, v.d, solar) && goodName(v.kind, name) ? [{ id: v.id, kind: v.kind, name, m: v.m, d: v.d, ...(solar ? { solar } : {}), ...(ISO.test(v.from ?? '') ? { from: v.from } : {}), ...(goodZhi(v.zhi) ? { zhi: v.zhi } : {}), ...(v.kind === 'other' && Number.isInteger(v.lead) && v.lead >= 1 && v.lead <= 30 ? { lead: v.lead } : {}) }] : [];
     });
   } catch { return []; }
 }
@@ -56,7 +56,10 @@ export function addFamily(xs: Omit<FamilyDay, 'id'>[]): boolean {
   xs.forEach((x, i) => {
     const old = list.find((v) => same(v, x));
     if (!old) list.push({ ...x, id: `${Date.now().toString(36)}${list.length + i}` });
-    else if (!old.from && x.from) old.from = x.from;
+    else {
+      if (!old.from && x.from) old.from = x.from;
+      if (x.lead) old.lead = x.lead;
+    }
   });
   return save(list);
 }

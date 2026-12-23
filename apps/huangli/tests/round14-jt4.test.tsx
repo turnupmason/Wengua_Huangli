@@ -375,7 +375,7 @@ describe('分享文字直接调：月忌、交节日的小事那半句和今日�
 
 describe('主会话补充（第七轮 x10）', () => {
   it('J1：月忌又逢天赦 2027-04-29（x10）：常看签约次吉，总评、忌栏不一刀「大事别办」，选日子签约同一句', async () => {
-    const r = await today('2027-04-29', { jia: X10 });
+    const r = await today('2027-04-29', { jia: X10, local: { 'huangli.often': JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia']) } });
     // 1.38.0（R-YXJ-2B0-001 第 16 条）：坐向整年的「不动工只提醒」不再每天叠成降等，这天搬家只剩一条天贼说忌，回到次吉
     expect(T(r, '.today-hero')).toMatch(/签约次吉/);
     expect(T(r, '.today-hero')).toMatch(/搬家次吉/);
@@ -501,7 +501,7 @@ describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复�
       if (/(今天|这天)(正)?冲你/.test(T(r, '.leaf-sum') + T(r, '.leaf-chong-top'))) /* 第十一轮：一个人的在总评那句说 */ expect(share).toMatch(/这天(正)?冲我/);
       else expect(share).not.toMatch(/这天(正)?冲我/);
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.getAttribute('aria-description') ?? '');
-      expect(btns.length).toBeGreaterThan(3);
+      expect(btns.length).toBeGreaterThan(2); // 搬家看过、定过才摆（N07-7）
       expect(btns.filter((t) => !/合看是(上吉|次吉|平|凶|大凶|不宜)/.test(t))).toEqual([]);
       r.unmount();
     }, 30000);

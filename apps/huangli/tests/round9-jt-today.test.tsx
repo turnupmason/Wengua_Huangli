@@ -82,7 +82,7 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
     const r = await page('2026-12-10');
     expect(r.container.querySelectorAll('.today-often')).toHaveLength(0);
     const row = r.container.querySelector('.today-hero .today-quick > div')!;
-    expect(row.querySelectorAll('button.is-often').length).toBe(4);
+    expect(row.querySelectorAll('button.is-often').length).toBe(3); // 搬家看过、定过才摆（N07-7）
     expect(r.container.querySelector('.today-often-head button.today-often-edit')).not.toBeNull(); // 第十轮 p31-8：「编辑」挪到标题那行
     // 第七轮 J7：这一排只放常看的、宝宝满月、「换」，其它快捷事项不再跟在后面（要办别的点「更多 ›」）
     expect(row.querySelectorAll('button:not(.is-often)').length).toBe(0);

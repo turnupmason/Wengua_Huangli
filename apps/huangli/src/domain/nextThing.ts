@@ -5,7 +5,7 @@
  * 做七、百日、周年同做七排期（zuoqi.ts）；初五、初八同今日页节俗。其余是民间通行的，写「老习俗」；没有出处又拿不准的（圆坟哪天、几年立碑）不写日子。
  */
 import { kidMarks } from '../services/jia';
-import type { Chain } from './after';
+import { memoOf, type Chain } from './after';
 import type { EventId } from './almanacShared';
 import { FAR_DAYS } from './countdown';
 import { lunarMd, occurrences, plus, yearsOn } from './familyDays';
@@ -38,6 +38,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       { name: '剃胎头', when: '满月前后', ...go('titai', man, today), src: '《选择》', note: '书上说满月即剃。' },
       { name: '满月酒', when: '满月以后', ...go('manyue', man, today), src: LAO },
       { name: '百日', when: '第 100 天', date: bai, src: LAO },
+      { name: '百日宴', when: '百日前后', ...go('bairi', bai, today), src: LAO },
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
   if (chain === 'move') return [
@@ -83,6 +84,7 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/返程/, { week: ['回程的票、几点走再对一遍'], eve: ['屋里看一圈：充电器、药、证件别落下', '查路况，路上吃的喝的备一点'] }],
   [/回老家|回家|回乡|回国|回娘家|返乡/, { week: ['票买好，或说好谁开车、几点走', '给家里人带什么，先买好'], eve: ['查天气和路况', '关水、关燃气，证件和充电器装好'] }],
   [/^辞职$/, { week: ['辞职信写好：谢一句、写明哪天走，不写抱怨', '手上的活列一张：做到哪、交给谁', '年假、奖金、最后一个月工资怎么算，先看一眼合同'], eve: ['先和领导约十分钟，当面说', '自己的照片、文件先存走，公司的别带'] }],
+  [/^(入职|报到|上任|到岗)/, { week: ['问清要带什么：身份证、学历证、离职证明、银行卡、照片', '第一天几点到、找谁、怎么走，先记下来'], eve: ['要带的装进包里，衣服挑好', '路上多留半小时，早点睡'] }],
   [/年后开工|复工/, { far: ['问清工人哪天到、回来几个', '停了一阵的机器列一遍，要修的先约师傅'], week: ['机器先空转试一遍，水电也查一查', '头几天的料备好，和供货的对好哪天送'], eve: ['开工红包装好，开工饭定个地方', '群里说一声几点到、先做哪样'] }],
   [/面试/, { week: ['地点、联系人、要带的材料对一遍'], eve: ['衣服、简历备好', '路上多留半小时，早点睡'] }],
   [/搬家|入宅|入伙/, { now: ['要定做的柜子、家具先量尺寸，问清多久能送到', '旧房的租约哪天到期、押金怎么退，先看一眼', '新房还差哪几样没弄完，列个单子'], far: ['约搬家公司，周末和月底要早约', '旧房退租、新房交钥匙的日子对好', '要换的家具、电器先下单，说好哪天送'], week: ['约好搬家公司，问清几点到、要不要预约电梯', '水、电、燃气过户，网络移机', '老习俗：米和水先送到新家'], eve: ['证件、钥匙、贵重东西单独一包，自己带', '第二天要用的装一箱：洗漱、充电器、换洗衣服'] }],
@@ -110,4 +112,4 @@ export const stageAt = (p: Prep, n: number) => stagesOf(p).filter(([, , at]) => 
 /** event：选日子里定的那件事。叫法和事项都认不出的给空。 */
 /** 日历里提前几天各响一次：要备的事 7 天，立碑、婚礼、搬家这类再加 45 天（L06-A）；已经过了的不排。 */
 export const aheadOf = (name: string, event: EventId | undefined, left: number): number[] => { const p = prepOf(name, event); return [p?.d90 ? 90 : 0, p?.far ? FAR_DAYS : 0, p ? 7 : 0].filter((n) => n && n < left); };
-export const prepOf = (name: string, event?: EventId): Prep | undefined => (PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1];
+export const prepOf = (name: string, event?: EventId): Prep | undefined => (memoOf({ name, event }) ? undefined : PREP.find(([re]) => re.test(name)) ?? PREP.find(([, , es]) => event && es?.includes(event)))?.[1];

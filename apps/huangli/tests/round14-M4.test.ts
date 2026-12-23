@@ -176,7 +176,7 @@ describe('乙 4：办完有下文', () => {
     putFollow(x.key, 'x'); expect(followRows(FROM)).toEqual([]);
   });
   it('过了腊八说头一次过年安排；接亲只有下午钟点的带那半句', async () => {
-    set('huangli.remind.v1', { moon: true });
+    set('huangli.remind.v1', { fest: true });
     const { rang } = await walk(30);
     expect(rang.some((x) => x.d === nextLunar(12, 9, FROM).date && /腊八就是年/.test(x.title + x.body)), all(rang)).toBe(true);
     expect(amLocal('jiaqu', '婚礼', '钟点挑申时（15–17 点，下午）')).toBe('上午接亲的，照当地习惯定时间');

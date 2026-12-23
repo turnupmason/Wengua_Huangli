@@ -1,9 +1,13 @@
 /** 常出门的人（N12-3、N12-6）：两趟以上问一次「常跑车？」；答是的选每周几出车；定好的那趟填几点走，说那个钟点怎样。 */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { askDrive, putDrive, useDrive } from '../services/drive';
+import { clockOf, ringAt } from '../domain/drive';
+import { eveningAt } from '../domain/remind';
+import { askDrive, goAt, putDrive, useDrive } from '../services/drive';
 import { tripHour } from '../services/homePlan';
 import { useJia } from '../services/jia';
+import { hasNativeBridge } from '../services/platform';
+import { useRemind } from '../services/remind';
 import { useRemote } from './common';
 import { tidy } from './tidy';
 import './next.css';
@@ -17,7 +21,10 @@ export function DriveAsk({ date }: { date?: string }) {
   const [ask] = useState(askDrive); // 答完那句话留在原处
   const [err, setErr] = useState('');
   const put = (p: Parameters<typeof putDrive>[0]) => setErr(putDrive(p) ? '' : NO_SAVE);
-  const at = date && date >= nowClock().day ? x.go?.[date] ?? '' : '';
+  const r = useRemind();
+  const at = date && date >= nowClock().day ? goAt(date, x) ?? '' : '';
+  // 晚上听「明天怎么样」的，没填几点走的出车日前一晚就说了
+  const day = r.daily && !eveningAt(r.daily) ? r.daily : undefined, rings = hasNativeBridge() && (r.picked || !!r.daily);
   const say = useRemote<string>(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => tripHour(date!, at)).data;
   return (
     <>
@@ -31,10 +38,13 @@ export function DriveAsk({ date }: { date?: string }) {
           const k = String(i + 1), has = !!x.wd?.includes(k);
           return <button key={w} type="button" aria-label={`周${w}`} aria-pressed={has} onClick={() => put({ wd: [...'1234567'].filter((v) => (v === k ? !has : x.wd?.includes(v))).join('') })}>{w}</button>;
         })}</div>
-        <p><small>{tidy(x.wd ? '这几天早上先说今天出远门行不行，再说避开几点。' : '不固定的不用选，哪天出车哪天加。')}</small> <button type="button" className="is-quiet" onClick={() => put({ on: false, wd: '' })}>不跑车了</button></p>
+      </div>}
+      {x.on && <div className="home-form">
+        <label><span>平常几点走（选填）</span><input type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
+        <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '这几天早上先说今天出远门行不行，再说避开几点。')}</small> <button type="button" className="is-quiet" onClick={() => put({ on: false, wd: '' })}>不跑车了</button></p>
       </div>}
       {date && date >= nowClock().day && <div className="home-form">
-        <label><span>我几点走（选填）</span><input type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; put({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }); }} /></label>
+        <label><span>{x.on ? '这天几点走（选填）' : '我几点走（选填）'}</span><input type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; put({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }); }} /></label>
         {at && say && <p role="status">{tidy(`${say}。`)}</p>}
       </div>}
       {err && <p role="alert">{tidy(err)}</p>}

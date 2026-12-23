@@ -127,7 +127,7 @@ describe('做七、论日、起名、坐向', () => {
   it('I-05：试用说明只一句，用完后换掉（D-0038 第 1、3 条的说法）', () => {
     localStorage.clear();
     expect(trialNote('qiming', false)).toMatch(/^免费 1 次，当天随便改/);
-    const used = trialNote('zuoqi', true, true);
+    const used = trialNote('nianjing', true, true);
     expect(used).toContain('已用完');
     expect(used).not.toContain('随便改');
     expect(trialNote('jiemeng', true, true)).toContain('明天再来');
