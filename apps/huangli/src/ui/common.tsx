@@ -193,15 +193,15 @@ export function jumpToLeaf(target?: Element | null) {
 /** 把按我家算的等级（useYiTier、useLeafTiers）并进撕页的通用等级：总评、宜栏、分享、宿曜那句都用这一份（第十轮复测 p16-N1、p16-N3：同一天两个答案）。 */
 export const mineTiers = (f: Pick<AlmanacLeafData, 'tiers' | 'yi'>, at: (label: string) => { tier: string } | undefined) =>
   ({ ...f.tiers, ...Object.fromEntries([...f.yi, ...TIER_LABELS].flatMap((l) => { const id = EVENT_LIST.find((e) => e.label === l)?.id; const t = at(l)?.tier; return id && t ? [[id, t]] : []; })) }) as NonNullable<AlmanacLeafData['tiers']>;
-/** 别的页要说「黄历这天怎么样」时用：撕页，等级已换成按我家算的（和今日页、选日子同一个判定）；没取到给 null。more：宜栏、常说的大事小事以外还要按我家算的几件。 */
-export function useMyLeaf(date: string | null, more: EventId[] = []): AlmanacLeafData | null {
+/** 别的页要说「黄历这天怎么样」时用（all 是没按我家算的那份，当天的小事照它挑，和首页同一件）：撕页，等级已换成按我家算的（和今日页、选日子同一个判定）；没取到给 null。more：宜栏、常说的大事小事以外还要按我家算的几件。 */
+export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLeafData & { all: AlmanacLeafData['tiers'] }) | null {
   const leaf = useLeaf(date).data;
   const at = useLeafTiers(leaf, date, () => {});
   const o = useOften(date ?? '', date ? more : [], 1);
   if (!leaf || leaf.date !== date || !at.ready || o.loading) return null;
   const tiers = mineTiers(leaf, at);
   for (const e of more) { const t = o.tierOn(e)?.tier; if (t) tiers[e] = t as NonNullable<typeof tiers[EventId]>; }
-  return { ...leaf, tiers };
+  return { ...leaf, tiers, all: leaf.tiers };
 }
 
 export const WEEK = '日一二三四五六';

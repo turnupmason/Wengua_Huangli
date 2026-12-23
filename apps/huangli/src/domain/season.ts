@@ -9,15 +9,15 @@ import { leftSay } from './countdown';
 import { gap, lunarToSolar } from './familyDays';
 
 /** hour：几点好这一句的开头；空的＝这天的事本来就有定时候，what 里写了。 */
-export interface Season { key: string; name: string; date: string; what: string; hour: string }
-type Row = [key: string, name: string, at: [number, number] | string, what: string, hour?: string];
+export interface Season { key: string; name: string; date: string; what: string; hour: string; /** 白天没有好钟点时照习俗说的 */ usual?: string }
+type Row = [key: string, name: string, at: [number, number] | string, what: string, hour?: string, usual?: string];
 /** at：农历月日，或节气名。除夕记十二月三十，没有三十的取月底。 */
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
   ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。南方多在第二天（廿四）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘。北方多在前一天（廿三）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
-  ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先'],
-  ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年'],
+  ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先多在白天，赶在团年饭以前就好，不用另挑时辰'],
+  ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年', '出门拜年多在上午，不用另挑时辰'],
   ['chuwu', '正月初五', [1, 5], '北方叫「破五」，吃饺子；南方多在这天迎财神、开市。', '迎财神、开门'],
   ['kaigong', '正月初八', [1, 8], '年后开工、开市多在初四到初八，照习俗的日子办就好，不用另挑。', '开门'],
   ['yuanxiao', '元宵', [1, 15], '赏花灯、猜灯谜、吃元宵（汤圆）。'],
@@ -38,9 +38,17 @@ export function seasons(today: string): Season[] {
     if (typeof at !== 'string') return lunarToSolar(ly + k, at[0], at[1]);
     return Solar.fromYmd(y + k, 6, 1).getLunar().getJieQiTable()[at === '冬至' ? 'DONG_ZHI' : at].toYmd() as string;
   };
-  return ROWS.map(([key, name, at, what, hour = '出门、办事']) => ({ key, name, what, hour, date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
+  return ROWS.map(([key, name, at, what, hour = '出门、办事', usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 三天以内最近的一个。 */
 export const soonSeason = (today: string): Season | undefined => seasons(today).find((s) => gap(s.date, today) <= 3);
-/** h：那天的好时辰「9–11 点」，取不到就不说钟点。 */
-export const seasonSay = (s: Season, today: string, h?: string) => ({ lead: leftSay(s.name, gap(s.date, today), true), what: `老习俗：${s.what}${s.hour && h ? `${s.hour}挑 ${h}。` : ''}` });
+/**
+ * 这天的事几点好，一句，不带句号；过年安排、我们家的一年、提醒、首页倒数都用这一句。h：那天的好时辰「9–11、19–21 点」，取不到就不说。
+ * 贴春联、拜年、上坟都是白天的事：傍晚 5 点以后的钟点不写（L04-C：叫人初一晚上 5 点出门拜年）。
+ */
+export function seasonHour(s: Season, h?: string): string {
+  if (!s.hour || !h) return '';
+  const day = h.replace(/ ?点$/, '').split('、').filter((x) => parseInt(x, 10) < 17);
+  return day.length ? `${s.hour}挑 ${day.join('、')} 点` : s.usual ?? '';
+}
+export const seasonSay = (s: Season, today: string, h?: string) => { const at = seasonHour(s, h); return { lead: leftSay(s.name, gap(s.date, today), true), what: `老习俗：${s.what}${at && `${at}。`}` }; };

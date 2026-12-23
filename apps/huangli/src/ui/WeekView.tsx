@@ -35,7 +35,7 @@ export function WeekView() {
             </span></li>
           ))}</ul>
         </section>
-        {hasNativeBridge() && <p><a href="#/tixing">{tidy('每周日晚上提醒我看下周')}<span aria-hidden="true"> ›</span></a></p>}
+        {hasNativeBridge() && <p><a href="#/tixing?to=week">{tidy('每周日晚上提醒我看下周')}<span aria-hidden="true"> ›</span></a></p>}
       </>}
     </div>
   );

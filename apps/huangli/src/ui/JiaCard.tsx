@@ -536,7 +536,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     // 刚接回的草稿，不拿存着的资料盖掉（存着的资料没真变之前都不盖：载入时同一份资料会重发几次）
     if (skipJia.current) { if (JSON.stringify(jia) === bootJia.current) return; skipJia.current = false; }
     setMore(false);
-    setMine(null);
+    setMine(jia.yet ? '男' : null);
+    setAsked(false);
     setKidRow(false);
     setDraft(jia);
     setWho(whoOf(jia));
@@ -556,6 +557,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     setForWho('');
     setSaved(false); // fix16 D-27：上一套的「已保存」不留在新的一套上
     setAdding(true);
+    setMine(null);
     setDraft(NEW_SET);
     setWho(undefined);
     setAskDel(false);
@@ -564,6 +566,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   };
   const stopAdd = () => {
     setAdding(false);
+    setMine(jia.yet ? '男' : null);
     setDraft(jia);
     setWho(whoOf(jia));
   };
@@ -575,7 +578,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const set = (k: keyof Jia, v: string) => setDraft((d) => ({ ...d, [k]: v || undefined }));
   const wed = who === '已婚' || who === '准备结婚';
   // 先按一个人填了生日、再选「已婚」的，这份生日现在记在哪一方（第十一轮 r37-2：原来一律归丈夫，说了自己是妻子也不搬回来）
-  const [mine, setMine] = useState<'男' | '女' | null>(boot?.mine ?? null);
+  const [mine, setMine] = useState<'男' | '女' | null>(boot?.mine ?? (jia.yet ? '男' : null)); // 上回没说哪一方就存了的（L04-A），回来接着问
   // 第七轮 C2：一个人↔已婚／准备结婚时，本人那一行（选了「女」的）跟着挪到妻子／新娘
   const pickWho = (w: Who) => {
     const toWed = w === '已婚' || w === '准备结婚';
@@ -597,10 +600,12 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     setAsked(true);
     setDraft((d) => ({ ...(move ? swapSides(d) : d), self: adding && forWho && forWho !== FOR_WHO[0][0] ? undefined : x }));
   };
+  const helping = !!mine && adding && !!forWho && forWho !== FOR_WHO[0][0];
+  const askSide = !!mine && !asked && !helping; // 还没说是哪一方：先照旧叫「你的生日」
   // 照身份整理过的草稿：一个人不留另一方、称呼与「以谁为主」
   const eff: Jia = wed
-    ? { ...draft, single: undefined, sex: undefined, engaged: who === '准备结婚' || undefined, nanName: draft.nanName?.trim() || undefined, nvName: draft.nvName?.trim() || undefined }
-    : { ...draft, single: true, engaged: undefined, lead: undefined, self: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
+    ? { ...draft, yet: askSide && mine === '男' && !draft.self ? true : undefined, single: undefined, sex: undefined, engaged: who === '准备结婚' || undefined, nanName: draft.nanName?.trim() || undefined, nvName: draft.nvName?.trim() || undefined }
+    : { ...draft, single: true, engaged: undefined, lead: undefined, self: undefined, yet: undefined, nanName: draft.nanName?.trim() || undefined, nvName: undefined, nvBirth: undefined, nvTime: undefined, nvTz: undefined };
   // fix16 D-02：新加的一套选了「子女」「客户」「朋友」、一个人没填称呼的，表单里按套名叫（「子女的生日」），和存下以后各页同一个叫法（withAlias）
   const forOther = adding && !!forWho && forWho !== FOR_WHO[0][0] && !wed && !eff.nanName && !!draft.name?.trim();
   const [me, she] = jiaNames(forOther ? { ...eff, alias: aliasOf(draft.name!.trim()) } : eff);
@@ -628,7 +633,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const keptElders = elders.filter((e) => e.name.trim() || e.year || e.lunar);
   // 第五轮 B-14：改了称呼，标签保留原来的身份（「丈夫（爸爸）的生日」），不像页面跳了
   const role = (r: string, n: string) => (n === r ? r : `${r}（${n}）`);
-  const [meR0, sheR0] = wed ? [role(who === '准备结婚' ? '新郎' : '丈夫', me), role(who === '准备结婚' ? '新娘' : '妻子', she)] : [me, she];
+  const [meR0, sheR0] = wed && !eff.yet ? [role(who === '准备结婚' ? '新郎' : '丈夫', me), role(who === '准备结婚' ? '新娘' : '妻子', she)] : [me, she];
   // 第六轮 B-01、B-02（D-0023）：生日格子标题一律按身份与称呼取名（新建、没保存时也是），不再叫「第 1 位」「第 2 位」
   const [meR, sheR] = [meR0, sheR0];
   const thisYear = Number(today.slice(0, 4));
@@ -782,8 +787,6 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const time2 = <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />;
   // 自己是妻子（新娘）的，自己那栏在上：刚填的日期不跳走
   const girlFirst = wed && (mine ? mine === '女' : draft.self === '女');
-  const helping = !!mine && adding && !!forWho && forWho !== FOR_WHO[0][0];
-  const askSide = !!mine && !asked && !helping; // 还没说是哪一方：先照旧叫「你的生日」
   const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} onChange={(v) => set('birth', v)} />{isLichunDay(draft.birth) && time1}</Fragment>;
   const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
   // 第十轮 p16-8：从搬家进来先问新家大门朝哪（存成「另外的地方」里勾了「要搬进的新家」那一处），现在住的收起来
@@ -858,7 +861,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         </div>
         {wed && (
           <div className="alm-jia-who" role="group" aria-label="拿手机的是我">
-            <span className="alm-jia-label">{hint(helping ? '刚才填的是哪一方的生日？（选填）' : mine && !asked ? `你是哪一方？（选填；不选，刚才填的生日先记在${mine === '男' ? me : she}那边）` : '你是哪一方（选了，今日页就叫你「你」）')}</span>
+            <span className="alm-jia-label">{hint(helping ? '刚才填的是哪一方的生日？（选填）' : mine && !asked ? '你是哪一方？（选填；不选就先叫「你」，以后再选，生日跟着走）' : '你是哪一方（选了，今日页就叫你「你」）')}</span>
             {(['男', '女'] as const).map((x, i) => (
               <button key={x} type="button" aria-pressed={helping ? asked && mine === x : draft.self === x} onClick={() => pickSide(draft.self === x && !helping ? undefined : x)}>{(i ? draft.nvName : draft.nanName)?.trim() || (who === '准备结婚' ? ['新郎', '新娘'] : ['丈夫', '妻子'])[i]}</button>
             ))}
@@ -964,7 +967,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           <span>{missing.length ? <>还差：{missing.map((m, i) => { const k = String(m).search(/（[^（]*）$/); return <Fragment key={i}>{i ? '、' : ''}{k > 0 ? <>{String(m).slice(0, k)}<span className="alm-jia-paren">{String(m).slice(k)}</span></> : m}</Fragment>; })}</> /* 审图 2026-12-21：括号里的说明在大字、窄屏吸底条里藏起来（只藏样子，读屏照读），条子不再占三分之一屏 */ : wrong.length ? `请核对：${wrong.join('、')}` : dirty ? '改好了，点「保存」后重新挑日子' : adding ? '还没填：填好点「保存」，才会加上这一套' : !store.sets[store.cur] ? <>还没填：<span className="alm-nw">填好点「保存」</span></> : memoryOnly ? '未存入本机，可重新保存或导出备份' : '已保存'}</span>
           {adding && <button type="button" className="alm-jia-clear" onClick={stopAdd}>不加了</button>}
           {/* 2026-12-14（交互自查）：卡片展开后很长，顶上的标题是唯一收起处；这里给「放弃修改」「收起」，整行跟着屏幕走 */}
-          {!adding && dirty && !!store.sets[store.cur] && <button type="button" className="alm-jia-clear" onClick={() => { setMine(null); setDraft(jia); setWho(whoOf(jia)); setFormKey((n) => n + 1); }}>放弃修改</button>}
+          {!adding && dirty && !!store.sets[store.cur] && <button type="button" className="alm-jia-clear" onClick={() => { setMine(jia.yet ? '男' : null); setAsked(false); setDraft(jia); setWho(whoOf(jia)); setFormKey((n) => n + 1); }}>放弃修改</button>}
           <button type="button" className="alm-jia-clear alm-jia-fold" onClick={() => { if (ref.current) ref.current.open = false; backIntoView(ref.current); }}>收起</button>
         </div>
         {/* J-09：存在哪、会提交什么放到保存旁边（原在卡片顶上，和「要填什么」连成一大段，超大字号时生日框掉出首屏） */}

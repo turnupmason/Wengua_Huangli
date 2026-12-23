@@ -18,7 +18,7 @@ it('先填自己的生日、再选已婚：问你是哪一方，没答也能存�
   render(<JiaCard lite />);
   birth('1992-03-15');
   fireEvent.click(btn('已婚'));
-  expect(document.body.textContent!.replace(/\s/g, '')).toMatch(/你是哪一方？.*选填；不选，刚才填的生日先记在丈夫那边/);
+  expect(document.body.textContent!.replace(/\s/g, '')).toMatch(/你是哪一方？.*选填；不选就先叫「你」/);
   expect((btn('保存') as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(btn('妻子'));
   expect([first().name, first().value]).toEqual(['nvBirth', '1992-03-15']);

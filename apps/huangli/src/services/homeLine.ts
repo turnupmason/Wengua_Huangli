@@ -114,9 +114,11 @@ export interface LineItem { key: string; name: string; date: string; sang: boole
 export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
-const soonSaved = (): { key: string; at: string; items: Soon[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
+const soonSaved = (): { key: string; at: string; items: Soon[]; noCut?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
+/** 往后 40 天里，按主事那位的宿曜不剃头、不剪指甲的日子（和上面一起算好存着）。 */
+export const noCutDays = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.noCut ?? [] : []; };
 
 /** 家里的日子平常提前几天上来；比定好的头一件还近的，谁近先说谁（r19-4：忌日还有 8 天没提，只说「立碑还有 61 天」）。宝宝满月、百日不放进来：撕页里「小满第 24 天，满月还有 6 天」已经说了，同一屏不说两遍。 */
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
@@ -170,11 +172,11 @@ export function useLine(today: string): LineItem[] {
   const saved = soonSaved();
   const ok = saved?.key === key;
   useEffect(() => {
-    if (ok && saved?.at === today) return;
+    if (ok && saved?.at === today && saved.noCut) return;
     let live = true;
-    import('./homePlan').then((m) => m.soonDays(today)).then((items) => {
+    import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), noCut: m.noCutFrom(today) })).then((x) => {
       if (!live) return;
-      try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, items })); } catch { /* 存不了：定好的日子照样倒数 */ }
+      try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); } catch { /* 存不了：定好的日子照样倒数 */ }
       tick((x) => x + 1);
     }, () => {});
     return () => { live = false; };

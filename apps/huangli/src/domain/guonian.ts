@@ -6,7 +6,7 @@
 import { Solar } from 'lunar-javascript';
 import './lunarCache';
 import { gap, lunarToSolar, mdOf, plus, weekOf } from './familyDays';
-import { seasons, type Season } from './season';
+import { seasonHour, seasons, type Season } from './season';
 
 const MORE: [key: string, name: string, d: number, what: string, hour: string][] = [
   ['chuer', '正月初二', 2, '多在这天回娘家拜年，也有地方在初三、初四。', '出门'],
@@ -35,7 +35,7 @@ export function guonianNext(today: string): string {
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }
 /** 一天的做法带钟点：「拜年、派红包。出门拜年挑 9–11 点。」 */
-export const rowSay = (s: Season, h?: string) => `${s.what}${s.hour && h ? `${s.hour}挑 ${h}。` : ''}`;
+export const rowSay = (s: Season, h?: string) => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}`; };
 /** 发给家人的文字：还没过的每天一行。 */
 export const guonianText = (rows: Season[], hours: Record<string, string | undefined>) =>
   ['过年安排（照老习俗）', ...rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`)].join('\n');

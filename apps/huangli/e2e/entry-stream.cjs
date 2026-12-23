@@ -18,8 +18,9 @@ const split = html.indexOf('<meta name="viewport"');
 assert(split > 0 && split < 512 && html.indexOf(main) < split);
 const root = base.pathname;
 const pick = './assets/' + /"(PickView-[\w-]+\.js)"/.exec(html)[1];
+// 第十一轮多了三个分包（倒数、和 TA、日历文件），清单长 140 字节，仍在头一个数据包里
 const pageSplit = html.indexOf('</script>', html.indexOf(pick.slice(9))) + '</script>'.length;
-assert(pageSplit > split && pageSplit < 2600 && pageSplit < html.indexOf('__huangliInitialMonths'));
+assert(pageSplit > split && pageSplit < 2800 && pageSplit < html.indexOf('__huangliInitialMonths'));
 async function run(engine, hints, withPage = false) {
   const cut = withPage ? pageSplit : split;
   let release, firstRequest;

@@ -478,7 +478,9 @@ const swAssets: Plugin = {
     for (const file of withStyles(today)) if (!core.includes(file)) core.push(file);
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
-    const pickOnly = withStyles([...pick, ...detail]).filter(file => !core.includes(file));
+    // 今日页首屏后面才加载的几块（今天对你、顺不顺、和 TA、这一周）也随安装存，刚装好就断网也不缺
+    const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
+    const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
     const entry = html.replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
