@@ -549,6 +549,14 @@ function search1(q0: string, now: Date): EventSearch {
   // 第十一轮：不是要办的事，是想知道什么（犯太岁、风水、吃斋、占卜……）
   const asked = gone ? null : askSearch(q, now);
   if (asked) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: true as const } : {}) };
+  // 问「该不该」的：先说黄历只管哪天办，再给那件事（N32-3）
+  if (!gone && WHETHER.test(q)) {
+    const rest = q.replace(WHETHER, '').replace(/[我你您他她它们吗呢呀啊？?！!，。\s]/g, ''), r = rest ? search1(rest, now) : { hits: [] }, hit = /还没有单独的一条|没有找到/.test(r.none ?? '') ? [] : r.hits;
+    return {
+      hits: hit, none: `黄历只管哪天办，不管该不该。${/借/.test(rest) ? '钱借不借，先想好借出去不还也过得去，写张借条。' : '该不该照实际情况拿主意。'}${hit.length ? '定了要办，再看哪天：' : ''}`,
+      ...(CALENDAR_ONLY ? { link: { href: '#/today', label: '看今日宜忌' } } : { link: { href: '#/tuisuan/xiaoliuren', label: '小六壬：拿不定主意，掐指一算' } }),
+    };
+  }
   const r = search0(gone ? '过世' : q0, now);
   // 第十轮 p19-1：家里有人过世，做七、百日另在推算里
   if (/过世|去世|离世|逝世|病逝|辞世|往生|仙逝|走了|不在了|没了$|老了$/.test(q) && r.hits.some((h) => h.id === 'chubin')) return { ...r, link: { href: '#/tuisuan/zuoqi', label: '推算 › 做七排期（头七、百日是哪天）' } };
@@ -561,6 +569,7 @@ function search1(q0: string, now: Date): EventSearch {
 }
 /** D-0023 第 23 点给今日、出行两个出口；第十一轮 r04-10 嫌按钮抢眼，改成底下一条链接 */
 const TRIP = { href: '#/pick?e=chuxing', label: '要出远门见面：看「出行远行」' };
+const WHETHER = /该不该|应不应该|要不要|值不值得?/;
 const BET = /手气|麻将|打牌|斗地主|彩票|刮刮乐|抽奖|中奖/;
 const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
 /** 「外婆没了」「爷爷走了」「外公老了」是说人过世（第十轮复测 p19-1）；「钱没了」「手机没了」不是。 */
@@ -641,7 +650,7 @@ function search0(q0: string, now: Date): EventSearch {
   if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查个哪天的要怎么什么一]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
   // fix16 E-04a：打扫一类不挑日子
   if (CLEAN.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不用挑日子，打扫随时可以做；旧俗腊月二十四前后扫尘，照节俗办就行。` };
-  if (SHIFT.some((w) => q.includes(w))) return { hits, none: `「${raw}」：先选要办的事，再点月历下面的「我只有这几天能办」，在月历上把能办的几天圈出来，就会替你排好先后（只存在这台设备上）。` };
+  if (SHIFT.some((w) => q.includes(w))) return { hits, link: { href: '#/zhou', label: '看这一周怎么安排' }, none: `「${raw}」排的是人手，黄历不管；哪天适合办什么，看这一周。只有几天能办一件事的，先选那件事；会员能在月历上圈出那几天，替你排先后。` };
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (SEASON.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」照节俗办：春联、福字一般在除夕（或腊月二十八、二十九）贴，不用另挑；想看那天的宜忌，看今日。` };
   if (OTHER_ARTS.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };

@@ -19,7 +19,7 @@ import { clockOf } from '../domain/drive';
 import { goAt, useDrive } from '../services/drive';
 import { calNote, nextCut } from '../services/goodDays';
 import { calSays, memoIcs, nextDays } from '../services/nextAsk';
-import { comingDates, daysTo, dropPicked, inCal, keepDates, readKept, type Coming, type KeptDate } from '../services/picked';
+import { comingDates, daysTo, dropPicked, inCal, keepDates, readKept, type Coming, type KeptDate, usePickChanges } from '../services/picked';
 import { notices } from '../domain/remind';
 import { asked, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, turnOn, useRemind, workDay } from '../services/remind';
 import { calSaid, CalendarButton } from './AddToCalendar';
@@ -277,9 +277,10 @@ export function NextThing({ name, date, today, event, sang = false, hash = '' }:
   // 放过了（或从日历点回来的）、就是今天的，不再给「放进手机日历」（r02-M）；刚在这里点完的，那颗按钮和它说的话留着
   const had = useMemo(() => !!event && inCal(event, date), [event, date]) && !redo;
   const car = useDrive(), daily = useRemind().daily;
+  const redBox = usePickChanges().some((x) => x.worse && x.event === event && x.date === date); // 红框已说冲谁、最好换，这里不再说「不用赶」（N32-6）
   const hour = useRemote<string>(event || name === '年后开工' ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date }, today));
-  const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && chongSay(date, today, sang)].filter(Boolean).join('。');
+  const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && !redBox && chongSay(date, today, sang)].filter(Boolean).join('。');
   const cal = { label: '放进手机日历，到时提醒', name, says: calSays([{ name, date, event }]), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)) };
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>

@@ -70,7 +70,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (!o.office && !rows.slice(0, 2).some((r) => good(r.day) && o.weekend(r.day.date))) add(wk, good(wk) ? `${far && wk === t.weekend ? `${mw}最早` : '最近'}的周末好日子` : '最近能办的周末');
   if (!rows.length) add(yr?.next, '一年里没有，往后最早能办的一天');
   if (!rows.length) add(t.least, '这个月相对好一点的');
-  return rows;
+  // 翻到后面的月份：更早的月份也许就有，只说「2月以后最近的」（N35-4）
+  return now ? rows : rows.map((r) => ({ ...r, tags: r.tags.map((x) => x.replace(/^最近/, `${mw}以后最近`)) }));
 }
 /**
  * 卡上头两行那两天，早的在前：首页「接着看」、标题「最近 1月15日，更好的 1月23日」都从这里取（16-K、N11-h、N12-H），不另挑。

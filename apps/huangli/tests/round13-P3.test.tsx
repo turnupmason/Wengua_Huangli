@@ -143,9 +143,9 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
     expect(searchEvents('过年回家', now).hits[0].id).toBe('chuxing');
     expect(searchEvents('摆寿酒', now).hits[0].id).toBe('yanke');
   });
-  it('腊月初一到元宵，选日子和「我的」有一行过年安排；平常没有', async () => {
+  it('冬至到元宵，选日子和「我的」有一行过年安排；平常没有', async () => {
     at('2027-01-21');
-    for (const h of ['#/pick', '#/pick?e=banjia', '#/wode']) expect(await face(h), h).toMatch(/过年安排：尾牙还有 2 天/);
+    for (const h of ['#/pick', '#/pick?e=banjia', '#/wode']) expect(await face(h), h).toMatch(/过年安排：北方小年还有 9 天/);
   });
   it('过了元宵就没有那一行', async () => {
     at('2027-03-21');

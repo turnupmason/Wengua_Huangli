@@ -253,7 +253,7 @@ function Home({ ctx }: { ctx: Ctx }) {
                 const el = document.getElementById(`dj-f-${f.id}`);
                 const box = el?.closest('details');
                 if (box) box.open = true; // 专门的书收在折叠框里，先打开
-                el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+                el?.firstElementChild /* 那一段是 display: contents，自己没有位置（N36-6） */?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
               }}
             >
               {fieldOf(f.id)?.label ?? f.id}
