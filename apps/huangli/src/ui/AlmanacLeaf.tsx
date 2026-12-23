@@ -224,7 +224,7 @@ export function AlmanacLeaf({ needCouple, date, eventLookup, judged, event = 'al
   const jiSmall = f ? smallMissing(f.ji, tiers) : [];
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
   // 第十轮复测 p14-1、p14-N1：家有孕妇、胎神在床的日子，安床不写进大字的「宜」；宜栏里只提一句，长的点开在两栏下面说
-  const fenOnly = yiDropped.filter(shownItem).every(isSang) && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
+  const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
   const cutDone = !!home?.done?.('理发', date);
   const expect = !!f && expecting(jia, f.date);
   const tsOff = expect ? taishenOff(f!.ganzhi, yiList) : []; // 今天胎神正在那儿的，宜里不举

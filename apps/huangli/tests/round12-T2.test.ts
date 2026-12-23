@@ -2,6 +2,7 @@
 // D-0042 30 天验收第二次，T 组：不用页面就能核的几条。
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { leafAnswer, oftenOf } from '../server/almanac';
+import { digestOf } from '../server/digest';
 import { duoSay } from '../src/domain/duo';
 import { FOR_ME_EVENTS, bestDay, forMe, forMeCard, hairDays, mostSlow, openDays, type ForMe, type Tiers } from '../src/domain/forMe';
 import { dayGz } from '../src/domain/ganzhi';
@@ -117,6 +118,8 @@ describe('一处一句', () => {
     for (let i = 0; i < 40; i++) {
       const f = leafAnswer(plus('2026-12-22', i)), s = todayLead(f, f.yi, '今天', f.tiers);
       if (s) expect(s, f.date).not.toMatch(/适合[^：；。]*(钓鱼|拍照|种花)/);
+      const x = digestOf(f.date, 1)[0];
+      if (s && !x.yi.length) expect(s, f.date).toContain(x.t);
       expect(whyDay(f, '今天', f.tiers)).not.toMatch(/另有说好/);
     }
   });

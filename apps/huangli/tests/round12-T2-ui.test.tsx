@@ -30,6 +30,14 @@ const page = (d: string, hm?: string, onPick = vi.fn()) => { at(d, hm); return O
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => x.textContent ?? '').join('|').replace(/[\s\u2060\u200b]/g, '');
 const until = (f: () => void) => waitFor(f, { timeout: 25000 });
 
+describe('只填了坟向（19-D）', () => {
+  it('写「按坟的朝向」，不写「我家」', async () => {
+    localStorage.setItem('huangli.fen', '"子"');
+    const c = page('2026-12-24', '09:00');
+    await until(() => expect(T(c, '.leaf-ji-note')).toMatch(/扫墓祭墓，按坟的朝向不算吉日/));
+  }, 60_000);
+});
+
 describe('首句', () => {
   it('日子吉利、自己三件缓一缓：先说自己慢半拍（N08-2）', async () => {
     jia({ birth: '2002-05-20' });
@@ -81,6 +89,16 @@ describe('常看', () => {
 });
 
 describe('时辰盘', () => {
+  it('头一次没取到，自己再试一次，不先说连不上（L02-E）', async () => {
+    const real = globalThis.fetch;
+    let n = 0;
+    vi.stubGlobal('fetch', vi.fn(async (u: string | URL, init?: RequestInit) => (String(u).includes('/ziliao') && !n++ ? new Response('{}', { status: 503 }) : real(u, init))));
+    const c = page('2027-03-09');
+    let seen = false;
+    await until(() => { seen ||= /暂时连不上/.test(T(c, '.today-hours')); expect(T(c, '.zl-clock')).toMatch(/子时/); });
+    expect(n).toBeGreaterThan(1);
+    expect(seen).toBe(false);
+  }, 60_000);
   it('好时辰都要避开跑长途的，照实说还有哪几个（L03-E）；晚上还有亥时的写「白天的好时辰已过」（N01-6）', async () => {
     let c = page('2026-12-29', '14:00');
     await until(() => expect(T(c, '.today-hours .zl-sum')).toMatch(/今天还有.*申.*跑长途的避开/));

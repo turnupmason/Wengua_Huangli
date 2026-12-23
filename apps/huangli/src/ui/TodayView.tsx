@@ -548,6 +548,16 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const savedJia = () => setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date), () => peekZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
+  // 第一次打开偶尔没取到：两秒半后自己再试一次，还不行才说连不上（L02-E）
+  const [firstErr, setFirstErr] = useState<{ date: string; e: unknown } | null>(null);
+  const offlineNow = navigator.onLine === false;
+  useEffect(() => {
+    if (!zr.error || offlineNow || firstErr?.date === date) return;
+    setFirstErr({ date, e: zr.error });
+    const t = setTimeout(zr.retry, 2500);
+    return () => clearTimeout(t);
+  }, [zr.error, date]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zErr = offlineNow || (firstErr?.date === date && firstErr.e !== zr.error) ? zr.error : null;
   const [jia] = useJia();
   // 第六轮 H-28：勾了「家有孕妇」，胎神放到首屏冲不冲那一行
   const ts = z?.sections.find((s) => s.id === 'taishen');
@@ -739,7 +749,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         })}
       </div>
       <div className="today-side">
-        <TodayHours date={date} z={z} error={zr.error} go={go} goTop={goTop} clock={clock} big={big} />
+        <TodayHours date={date} z={z} error={zErr} go={go} goTop={goTop} clock={clock} big={big} />
         {z && <TodayPlaces date={date} z={z} onJia={() => openJia('pregnant')} />}
         {folds /* 复审 g1-15：电脑上「要办什么事？」先收起后右栏变短，资料卡挪到右栏，左右两栏差不多长 */}
         {wide && ask}
@@ -1222,5 +1232,5 @@ function TodayShare({ date, z, yiTier, waiting, quick }: { quick?: boolean; wait
   return <><p className="alm-src" id="today-share">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{(overseas() || chosenZone() || family.length > 0) && <br />}{family.length > 0 && `会带上${family.map(h => h.name).join('、')}的属相。`}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
     <ShareButtons key={date} disabled={notReady} image={image} text={async () => todayShareText(...(await args()))} />
     {/* 填了生日的，另有一张只说自己的（N11-6） */}
-    {!!leadBirth(jia) && leadBirth(jia)! <= date && <ShareButtons key={`me${date}`} quick={`${meDay}对我，发一张图`} image={meImage} text={() => ''} />}</>;
+    {!!leadBirth(jia) && leadBirth(jia)! <= date && <div className="today-share"><ShareButtons key={`me${date}`} quick={`发「${meDay}对我」的图`} image={meImage} text={() => ''} /></div>}</>;
 }
