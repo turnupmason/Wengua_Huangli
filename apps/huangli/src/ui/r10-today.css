@@ -127,3 +127,5 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 html:not([data-fs='0']) .app .leaf-hours .today-past button { margin-inline-start: -8px; }
 /* 393 宽「2027年12月22日」差半个像素，年份单掉一行；全年排法一致（r14-N） */
 html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-nav .today-date { letter-spacing: -.02em; }
+/* 带年份的在手机上星期一律另起一行：440 宽原来只有 10–12 月两位数的日子掉下去（r14-N） */
+@media (max-width: 480px) { .app .today-date .today-y { flex: 0 0 100%; text-align: center; } }

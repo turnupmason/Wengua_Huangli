@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /** 第十三轮 T 组，今日页看得见的那些。生日、称呼全是虚构的。 */
 process.env.TZ = 'Asia/Shanghai';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { server } from './round13-M-walk';
@@ -148,6 +149,12 @@ describe('定好的日子当天（N01-9、N01-15）', () => {
 });
 
 describe('看得见的字', () => {
+  it('日期那行：带年份的才标 today-y，手机上星期一律另起一行（r14-N）', () => {
+    at('2027-01-12', '10:00');
+    const y = (d: string) => render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container.querySelector('.today-y')?.textContent;
+    expect([y('2027-01-20'), y('2028-01-05')]).toEqual([undefined, '2028年1月5日']);
+    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toMatch(/max-width: 480px\) \{ \.app \.today-date \.today-y \{ flex: 0 0 100%/);
+  });
   it('日期那行：▾ 和周几在同一个不折行的字里；箭头跟着最后一个字', async () => {
     jia({ birth: '1998-04-22' });
     const c = page('2027-01-12', '10:00');
