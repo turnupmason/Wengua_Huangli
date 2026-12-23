@@ -38,7 +38,7 @@ const jia = (j: Jia) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ 
 const page = (date: string) => render(<TodayView date={date} onDate={() => {}} onPick={() => {}} member />);
 const T = (r: { container: HTMLElement }, s: string) => r.container.querySelector(s)?.textContent ?? '';
 
-describe('跑长途避：盘、文字、「非办不可就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8；D-0042 起叫「跑长途避」）', () => {
+describe('跑长途避：盘、文字、「非办不可就挑」只有一份名单（r08-1、r27-1、r27-2、r30-8；D-0042 起叫「长途避」）', () => {
   it('逐天扫 60 天', () => {
     const off: string[] = [];
     for (let i = 0; i < 60; i++) {
@@ -138,7 +138,9 @@ describe('最近的日子', () => {
   }, 60_000);
   it('下个初一十五写在「明天」下面（r05-2）；翻日子念出来、标题跟着变（r29-5）', async () => {
     const r = page(TODAY);
-    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/下个初一十五：腊月初一，1月8日（周五）/), { timeout: 20000 });
+    // 明天就是十五：不跳过去说下个，说明天要备什么（N03-7、L04-B）
+    await waitFor(() => expect(T(r, '.leaf-ahead')).toMatch(/明天周三（十五）：拜神上香的先备好；/), { timeout: 20000 });
+    expect(T(r, '.leaf-ahead')).not.toMatch(/下个初一十五/);
     fireEvent.click(screen.getByLabelText('后一天'));
     await waitFor(() => expect(document.title).toMatch(/^12月23日黄历/));
     expect([...r.container.querySelectorAll('.sr[role=status]')].map((x) => x.textContent).join()).toMatch(/明天，2026年12月23日/);

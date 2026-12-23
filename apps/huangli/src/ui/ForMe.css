@@ -71,7 +71,7 @@
   .app .fm-four > * { height: auto; padding: 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
 }
 /* 特大、超大：半句收进点开那层，四件仍两行；「缓一缓」的留着那半句（r03-5：只剩三个字，看了发毛） */
-html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { height: auto; min-height: 44px; padding-block: 4px; }
+html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { display: flex; flex-direction: column; justify-content: flex-start; height: auto; min-height: 44px; padding-block: 8px; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span:not([data-w='缓一缓']) { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { white-space: normal; }
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; }

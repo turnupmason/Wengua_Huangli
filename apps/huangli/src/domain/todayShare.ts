@@ -5,7 +5,7 @@ import { type SmallOpt, bigOkLabels, LEAF_EVENT, goodYi, smallSay, laoJi, BIG_LA
 import { sayLite } from './say';
 import { farHour, hourLabel, hourTag, isDayHour, jieClock, jieTag } from './hourSay';
 import { zhengOf } from './leafExplain';
-import { pregOff } from './taishen';
+import { taishenOff, pregOff } from './taishen';
 import { dayTip, type DayTip } from './dayTip';
 import { todayLead } from './todayLead';
 import { dateLabel, BRAND_URL, ZHI, byClock, XI_SHI, YI_NONE, clockSay } from './calendarShare';
@@ -150,12 +150,13 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // 第七轮 J10：「宜」只列按这件事合看也吉的（页面宜栏旁标了「按这件事合看：凶」的不当宜发出去）
   // 第八轮 S4①（w7、x8）：赤狗日（正月初三）页面在喜事旁注「闽台俗忌办喜事」，同图节俗栏又写「不办喜事」——分享的宜里不列喜事，免得自相矛盾
   const chigou = leaf.lunarLabel === '正月初三';
-  const notYi = [...(chigou ? leaf.yi.filter((x) => XI_SHI.has(x)) : []), ...(taishen ? pregOff(leaf) : [])];
+  const tsOff = taishen ? taishenOff(leaf.ganzhi, leaf.yi) : []; // 同页面宜栏：胎神正在那儿的不举（L05-A）
+  const notYi = [...tsOff, ...(chigou ? leaf.yi.filter((x) => XI_SHI.has(x)) : []), ...(taishen ? pregOff(leaf) : [])];
   // 第八轮二 share#5（S4-1）：总评第一句也不举喜事（原「宜理发剃头、祭祀拜神、订婚定亲等」）
   const s = leafSummary(leaf.huangHei, leaf.yi, leaf.ji, '这天', leaf.tiers, notYi, o);
   // 第九轮 S4（z8-B1）：诸事不宜、月忌那天按各件事合看仍吉的大事（签约……），页面宜栏列了，分享同一份（common.tsx yiList）
   const bigAdd = leaf.ji.includes('诸事不宜') || laoJi(leaf.ji) ? bigOkLabels(leaf.tiers).filter((l) => !leaf.yi.includes(l)) : [];
-  const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !(chigou && XI_SHI.has(x)))).map(showLabel);
+  const top = yiTop([...goodYi(leaf.yi, leaf.tiers), ...bigAdd].filter((x) => !tsOff.includes(x) && !(chigou && XI_SHI.has(x)))).map(showLabel);
   // 节日、节气当天写上名字（第四轮 E-34：冬至当天分享图没写冬至）
   const jie = [leaf.festival, leaf.jieqi].filter(Boolean).join(' · ');
   const leafLabel = showLabel;

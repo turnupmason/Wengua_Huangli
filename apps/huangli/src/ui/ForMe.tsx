@@ -2,9 +2,9 @@
  * 今天对你（D-0040 第二节第 1 条、第六节；D-0042 第二节第 4、5 条）：首屏一块四件（ForMe），宜忌下面往前看的几句与往后一览（ForMeAhead）。
  * 每件点开看出自《宿曜经》哪一卷哪一句。免费：今天、明天四件，往后 7 天每天四个词；别的日子一句。会员：往后 30 天、家里每个人。
  */
-import { Fragment, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, SPLIT_SAY, allSlow, bestDay, bestSay, forMeLine, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, SPLIT_SAY, allSlow, bestDay, bestSay, forMeLine, mostSlow, sayOn, shortSay, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { homeNow } from '../services/digest';
 import { forMeDays } from '../services/forMe';
 import { eventState } from '../services/homeLine';
@@ -52,7 +52,7 @@ const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。
  * flip：晚上 9 点以后先给明天的，头上一个按钮换回今天的。
  */
-export function ForMe({ date, member = false, ask = false, onClose, onDay, flip }: { date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void } }) {
+export function ForMe({ date, member = false, ask = false, onClose, onDay, onSlow, flip }: { /** 三件以上缓一缓的是哪几天：今日页首句照着说 */ onSlow?: (days: string) => void; date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void } }) {
   const { me, other, jia } = useWho();
   const today = nowClock().day;
   const tm = plus(today, 1);
@@ -61,6 +61,8 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   // 今天、明天一起取 8 天，下面往前看的几句用同一份
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
+  const slowDays = days?.filter(mostSlow).map((x) => x.date).join();
+  useEffect(() => { if (slowDays !== undefined) onSlow?.(slowDays); }, [slowDays, onSlow]);
   if (!me) return ask ? <AskBirth onDone={() => { setFresh(true); onClose?.(); }} onClose={onClose} /> : null;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';

@@ -4,6 +4,7 @@
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { gap, plus } from '../domain/familyDays';
 import { openDays } from '../domain/forMe';
+import { yearEnd } from '../domain/nearBest';
 import { seasons } from '../domain/season';
 import { myDigest } from './digest';
 import { goodDays, topDays } from './goodDays';
@@ -38,7 +39,7 @@ export const weekOwn = (from: string, jia: Jia): { date: string; name: string; w
 
 export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   const from = weekFrom(today);
-  const events = weekEvents();
+  const events = weekEvents().filter((e) => !eventState(e, today).nurse); // 刚做完手术的，这一周不推理发（r10-A）
   const items = events.map((e) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; });
   const birth = leadBirth(jia);
   // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
@@ -60,7 +61,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const name = mine ? '约人' : NAME[event] ?? showLabel(EVENT_LIST.find((x) => x.id === event)!.label);
     return {
       event, name, ...(mine ? { own: true as const } : {}),
-      days: mine ? mine.map((date) => ({ date, note: '' })) : topDays((often[event] ?? []).filter((d) => d.date < to || d.top), 3),
+      days: mine ? mine.map((date) => ({ date, note: '' })) : topDays((often[event] ?? []).filter((d) => (d.date < to && !yearEnd(event, d.date)) || d.top), 3),
       ...(st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last ? { state: `last:${st.last}` } : {}),
     };
   });

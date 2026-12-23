@@ -8,10 +8,10 @@ import { BirthInput, ZhDate } from '../../JiaCard';
 import { chongFamily, jiaNames, leadBirth, useJia } from '../../../services/jia';
 import { daySay } from '../../TodayExtras';
 import { leadOfJia, minorOf, useMyLeaf, useOften } from '../../common';
-import type { AlmanacLeafData as Leaf, EventId } from '../../../domain/almanacShared';
+import { showLabel, type AlmanacLeafData as Leaf, type EventId } from '../../../domain/almanacShared';
 import { bigOkLabels, festLead, folkLead, goodYi, laoJi, leafSummary } from '../../../domain/plain';
 import { todayLead } from '../../../domain/todayLead';
-import type { Home } from '../../../domain/homeSay';
+import { homeYi, type Home } from '../../../domain/homeSay';
 import { homeNow } from '../../../services/digest';
 import { XIU27, JIAO_JING, JIAO_XUANZE, NO_CUT, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, Basis, More, TagTable, type Tone } from '../answer';
@@ -72,7 +72,8 @@ export function huangliSay(l: Leaf & { all?: Leaf['tiers'] }, when: string, o: {
   const fest = festLead([l.festival, l.jieqi], l.ji) || folkLead(l.lunarLabel); // 节日首页先说节俗，这里同一个次序
   const yi = [...goodYi(l.yi, l.tiers), ...(l.ji.includes('诸事不宜') || laoJi(l.ji) ? bigOkLabels(l.tiers).filter((x) => !l.yi.includes(x)) : [])];
   const lead = todayLead({ ...l, tiers: l.all ?? l.tiers }, yi, when, l.tiers, { ...o, fest: !!fest });
-  const rest = () => `${when}${leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers).text.replace(/^总的来说：(这天)?/, '').replace(/^吉利/, '是吉利')}`;
+  // 刚剪过、已定了哪天的，吉利的日子也不说「宜理发」（和今日页同一个去法）
+  const rest = () => `${when}${leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, l.yi.filter((x) => !homeYi(o.home, l.date, [showLabel(x)]).length)).text.replace(/^总的来说：(这天)?/, '').replace(/^吉利/, '是吉利')}`;
   return `办事以黄历为准：${fest}${lead ?? (fest ? rest().replace(/，只?宜[^；。]*/, '') : rest())}`;
 }
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
