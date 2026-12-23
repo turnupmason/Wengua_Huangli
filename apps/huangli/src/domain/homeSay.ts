@@ -53,7 +53,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   if (!eve) return null;
   const on = day === '今天' ? '明天' : md(e);
   if (isMemo(eve)) return { t: `${md(e)}${eve.name}`, s: `${on}是${eve.name}，要备的先备好` };
-  return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : eve.event === 'qiuyi' ? '证件、病历先找出来，别熬夜' : eve.event === 'kaoshi' ? '证件、文具先放进包里，别熬夜' : '日子早就定好了，要带的先备齐'}` };
+  return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : eve.event === 'qiuyi' ? '证件、病历先找出来，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : '日子早就定好了，要带的先备齐'}` };
 }
 
 /** 忌日前后不说的：穿新衣、逛街、玩乐；四格也照它。 */

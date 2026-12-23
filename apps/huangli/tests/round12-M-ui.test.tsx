@@ -107,7 +107,7 @@ describe('已定这天（PickThis）', () => {
     expect(text()).toMatch(/^搬家已定这天还有32天/);
     expect(text()).toMatch(/提前一个半月.*约搬家公司/);
     expect(screen.getByRole('link', { name: '换一天' }).getAttribute('href')).toBe('#/pick?e=banjia&m=2027-01');
-    expect([has('已经办完了'), has('取消定日')]).toEqual([true, true]);
+    expect([has(/：已经办完了$/), has('取消定日')]).toEqual([true, true]);
     expect(text()).not.toMatch(/凶|不宜/);
   }, 15_000);
   it('r16-8、r19-6：App 里点了就开，不跳走；开着的写「到时会提醒你」', async () => {
@@ -124,7 +124,7 @@ describe('已定这天（PickThis）', () => {
   it('r16-1：已经办完了，选哪天，照样恭喜、给接下来几件；看病只说一句收尾', async () => {
     addPicked('jiaqu', '2027-01-08', '领证');
     await show('jiaqu', '2027-01-08', '领证');
-    fireEvent.click(btn('已经办完了'));
+    fireEvent.click(btn(/：已经办完了$/));
     await waitFor(() => expect(screen.getByLabelText(/领证，哪天办的/)).toBeTruthy());
     fireEvent.change(screen.getByLabelText(/领证，哪天办的/), { target: { value: '2026-12-20' } });
     fireEvent.click(btn('记下'));
@@ -135,7 +135,7 @@ describe('已定这天（PickThis）', () => {
     cleanup();
     addPicked('qiuyi', '2027-01-08', '近视手术');
     await show('qiuyi', '2027-01-08', '近视手术');
-    fireEvent.click(btn('已经办完了'));
+    fireEvent.click(btn(/：已经办完了$/));
     await waitFor(() => expect(has('记下')).toBe(true));
     fireEvent.click(btn('记下'));
     expect(text()).toMatch(/辛苦了，好好歇着/);

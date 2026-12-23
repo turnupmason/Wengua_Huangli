@@ -29,6 +29,10 @@ export function doneWord(name: string, event?: string): string {
   if (event === 'yanke') return '刚约过';
   return /^搬/.test(name) ? '搬过了' : '办过了';
 }
-export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen';
+/** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
+export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
+/** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */
+const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚/, '订完婚了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
+export const doneOnce = (name: string, sang = false) => ONCE.find(([re]) => re.test(name)) ?? (sang ? [/./, '办完了', '还要再挑的'] as const : undefined);
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

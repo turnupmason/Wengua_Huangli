@@ -8,6 +8,8 @@ import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { FLAT } from './calendarShare';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
+import { SOON_EV } from './pickCard';
+import { shenPlain } from './shenPlain';
 import type { EventId } from './almanacShared';
 
 /** 出行、搬家逢往亡、归忌降了一等的那一句（第六轮 F-53；原在 PickView）。 */
@@ -73,8 +75,17 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
 export function movedSay(from: string, to: string, why: string, ev?: string): string {
   const w = why.replace(/。$/, '');
   if (ev === 'qiuyi' && /凶/.test(to)) return `这天没列进「能去的」${w ? `：${w}` : ''}；约好了的照常去`;
+  // 往上变的先说为什么好了，再说还差在哪（N01-12：「从凶变成平：逢杨公忌」因果是反的）
+  if ((TIERS as string[]).indexOf(to) < (TIERS as string[]).indexOf(from) && !/好在/.test(w)) return `这天从「${from}」变成「${to}」：和出生年合得来，所以好一些${w ? `；还差在${w.replace(/^差在/, '')}` : ''}`;
   const down = (TIERS as string[]).indexOf(to) > (TIERS as string[]).indexOf(from) && /小不利|小有不利|差一些/.test(w) && !/降了?一等/.test(w);
   return `这天从「${from}」变成「${to}」${w ? `：${w}` : ''}${down ? `，比「${from}」低一级就是「${to}」` : ''}`;
+}
+/** 几部书都说不宜、没点名是哪一条的：书上按哪一条把这天排低的，用白话说出来（N02-3：吓完人不说原因）。 */
+function lowWhy(z: NonNullable<AlmanacJudgedData['zonghe']>): string {
+  const by = z.no.includes('协纪辨方书') ? /^协纪宜忌等第：\S+?（(.+)）$/.exec(z.why.find((w) => w.startsWith('协纪宜忌等第')) ?? '')?.[1] : '';
+  if (by === '诸事不宜') return '老黄历把这天排在最末一等，说诸事不宜';
+  const hit = by?.split('、').map((n) => [n, shenPlain(n)]).find(([, s]) => s.includes('忌'));
+  return hit ? `这天逢「${hit[0]}」，老说法${hit[1]}` : '';
 }
 /** 一天只说一条最要紧的（几天比一比用）。 */
 export const dayReason = (j: AlmanacJudgedData, o: Opts = {}): string => (o.cert ? noInlaw : String)(reasonOf(j, o));
@@ -92,7 +103,8 @@ function reasonOf(j: AlmanacJudgedData, o: Opts): string {
   if (!z) return '';
   if (isGood(j)) return rowWhy(j, o) || plainBooks(z, z.tier);
   // 凶的只说两样：几部书怎么说、《玉匣记》点名的那一条（月忌、杨公忌对这件事不算忌的不拿来说）；同一个忌不说第二遍
-  return [downWhy(z, { ...o, ji: j.ji })?.split('；又')[0], named].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
+  const down = downWhy(z, { ...o, ji: j.ji })?.split('；又')[0];
+  return [down, named || (down === plainBooks(z, z.tier) ? lowWhy(z) : '')].filter((x): x is string => !!x).map(softMonth).join('；').replace(/（已算进等级[^）]*）/g, '');
 }
 /**
  * 这件事这天哪些时辰不推荐、按哪一段挑（原在 DayDetail，第十轮挪出来给「我只有这几天能办」同用，钟点只从一处算）。
@@ -135,6 +147,8 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
   const best = bestHours(left, ban, win).hours[0];
+  // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
+  if (best && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '白天没有好钟点，照约好的时间去就行' };
   if (best) return { t: hourLabel(best), say: `钟点挑${hourLabel(best)}` };
   const had = left.length < hours.length && bestHours(hours, ban, win).hours.length > 0;
   const none = had ? '今天的好时辰已经过了' : '白天没有吉时';

@@ -235,7 +235,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
           })}
         </div>
       </div>
-      {dated.map((id) => <p key={id} className="today-often-tip"><button type="button" className="dj-inline" aria-description={`${nameOf(id)}：${day}按这件事合看是${tierOn(id)?.tier ?? ''}，点开看${day}`} onClick={() => onPick(id, date)}>{tidy(st.get(id)!.next === date ? `${short(id)}：定了就是${day}` : `${short(id)}：日子定了的${DATED[id]}`)}<span className="go" aria-hidden="true"> ›</span></button></p>)}
+      {dated.map((id) => <p key={id} className="today-often-tip"><button type="button" className="dj-inline" aria-description={`${nameOf(id)}：${day}按这件事合看是${tierOn(id)?.tier ?? ''}，点开看${day}`} onClick={() => onPick(id, date)}>{tidy(st.get(id)!.next === date ? `${st.get(id)!.name ?? short(id)}：定了就是${day}` : `${short(id)}：日子定了的${DATED[id]}`)}<span className="go" aria-hidden="true"> ›</span></button></p>)}
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
@@ -727,7 +727,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {zt?.date === tm && <TopHours pre="明天" z={zt} date={tm} clock={clock} go={goTop} big={null} />}
           </section>
         )}
-        <AlmanacLeaf date={date} member={member} free={free} brief home={home} talk={talk?.d === date ? talk : undefined} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Nian && <Nian today={today} />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief home={home} talk={talk?.d === date ? talk : undefined} slowMe={slowDays.split(',').includes(date)} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && <CareLine today={today} onPick={onPick} />}</>} below={<>{oftenRow /* 第十一轮首屏版面：日期、一句结论、冲不冲、今天对你、好时辰、宜忌第一行先看到，常看排在宜忌下面 */}{line.length > 0 && askBack}{/* 第十轮复测 p39-1、p33-N4：明天怎么样、接着看，放宜忌正下面第一行 */}{date === today && <Ahead often={often} today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick} />}{date === today && Nian && <Nian today={today} />}{date === today && Fa && <Fa member={member} onDay={goTop} up={eve} />}{date === today && Ta && <Ta />}{date === today && Shun && <Shun />}{date === today && Go && <Go today={today} />}{!wide && <div className="leaf-fang-row">{z && <FangLine z={z} />}{/* 第十轮 p38-9：分享原来在两屏以下，找不到就截屏了；这里先露一个小字，点了到日期卡下面的两个按钮 */}<TodayShare quick waiting={zr.loading} date={date} z={z} yiTier={yiTier} /></div>}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} onSlow={setSlowDays} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
@@ -1027,7 +1027,7 @@ const DUE_SAY: Partial<Record<EventId, string>> = { titou: '剪的' };
 /**
  * 明天怎么样、接着上次看（第十轮 p39-1）。say 是 useTomorrow 那一句；up：晚上 9 点以后明天那块已在最上面，这里不再说。
  */
-function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; up: boolean; onDay: (d: string) => void; onPick: (e: EventId, date?: string) => void }) {
+function Ahead({ often, today, say, up, onDay, onPick }: { often: EventId[]; today: string; say: string; up: boolean; onDay: (d: string) => void; onPick: (e: EventId, date?: string) => void }) {
   usePicked();
   const [jia] = useJia();
   const [go, setGo] = useState(false);
@@ -1048,8 +1048,8 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : today;
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
   const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
-  // 常看那格写的是最近能办的「平」，这里只写更好的那天，同一屏就两个答案（r14-K）：两天一起说
-  const near = useSoon(today, go && on && !KID_EVENTS.has(on) ? [on] : [], 0).at(on!);
+  // 常看那格写的是最近能办的「平」，这里只写更好的那天，同一屏就两个答案（r14-K）：两天一起说；常看里没有这件的，只说点进去推的那天（N01-11）
+  const near = useSoon(today, go && on && often.includes(on) && !KID_EVENTS.has(on) ? [on] : [], 0).at(on!);
   const far = s && near?.t === '平' && near.d < s.d ? { ...near, best: { d: s.d, t: s.t } } : s;
   const name = on && (certAhead(on) ? '领证' : short(on));
   const d = useSoon(today, go && due ? [due] : [], 0).at(due!);

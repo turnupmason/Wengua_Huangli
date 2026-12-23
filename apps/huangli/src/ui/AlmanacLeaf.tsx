@@ -255,7 +255,9 @@ export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event
   const meHit = fam.find((h) => !minorOf(jia, [h], leadOfJia(jia)).length)?.name;
   // 第六轮 F-67：好日子冲到不主事的家人，结论那一句就带上（只提醒，不改等级）
   const famOther = fam.filter((h) => h.name !== owners?.事主 && h.name !== '你' && !leads.includes(h.name));
-  const freeFam = FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam;
+  const small = f ? newborns(jia, f.date) : new Set<string>();
+  const freeFam = (FOR_WHO.has(event) ? fam.filter((h) => !famOther.includes(h)) : fam).filter((h) => !small.has(h.name));
+  const babyHit = fam.filter((h) => small.has(h.name)).map((h) => h.name).join('、');
   // fix15 T2：婚嫁、订婚看的是「我家」这一对时，冲新郎、新娘已算进上面的等级（不是不主事的家人），称呼写「新郎」「新娘」
   const leadOf = (n: string) => (leads[0] === n && leads[1] !== n ? '新郎' : leads[1] === n && leads[0] !== n ? '新娘' : leads.includes(n) ? '新人' : '');
   // 今日页把冲不冲放到总评下面（第五轮 H-04），下面按你家那一行不再重复点名（noChong）
@@ -572,7 +574,7 @@ export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event
           {/* fix16 B2-08d（r6·y4）：考试、理发这类只看去办的人，和会员同一口径（fix15 T19）：冲到家里别人只在冲煞一栏列，这里不单独一行 */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${freeFam.length ? ' is-warn' : ''}`}>
-              {freeFam.length ? `${day}${freeFam.map((h) => (h.zheng ? `正冲${h.name}（${h.gz}年生，属${f.chong}）` : `冲${h.name}（属${f.chong}）`)).join('、')}。` /* 第八轮 R5-4 */ : fam.length ? '' : `${day}不冲${noChongWho(jia)}。`}
+              {freeFam.length ? `${day}${freeFam.map((h) => (h.zheng ? `正冲${h.name}（${h.gz}年生，属${f.chong}）` : `冲${h.name}（属${f.chong}）`)).join('、')}。` /* 第八轮 R5-4 */ : babyHit ? `${day}冲属${f.chong}的，${babyHit}照常带，不用管。` : fam.length ? '' : `${day}不冲${noChongWho(jia)}。`}
               {event === 'all' && <small>{tidy(["为什么、按", setWho(jia), "另算的宜忌和时辰，会员可看。"])}</small> /* 2026-12-18：选日子页上面已说「各书怎么说、哪个时辰好，会员可看」 */}
             </p>
           )}
@@ -582,7 +584,7 @@ export function AlmanacLeaf({ talk, needCouple, date, eventLookup, judged, event
           <dl className="leaf-foot">
             {/* 第六轮 H-17：长解释默认折起，先只露一句；A-21（D-0023 第 13 点）：正冲只指天克地冲，同属相写「当天留意即可」，和上面冲不冲一行同一口径 */}
             {/* 第七轮 J5：「同属相」看不懂，说成「属相相冲，不是正冲」；和上面冲不冲一行同一句 */}
-            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '' /* 2026-12-17：上面已说，不挂「（见上）」 */ : `（${h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`}`).join('、')}` : ''}`, 4)}<LeafExplanation title="什么意思">{() => <small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small>}</LeafExplanation></dd></div>
+            <div><dt>冲煞</dt><dd>{tidy(`冲${f.chong}，煞${f.sha}${fam.length && !brief /* 2026-12-17：今日页顶上已说冲谁（ChongTop），这里不再说 */ ? `；${familyGz(jia, ymd(new Date())).length > 1 ? '家里' : '' /* fix16 D-15：只有一个人不说「家里」 */}属${f.chong}的：${fam.map((h) => small.has(h.name) ? `${h.name}（照常带，不用管）` : leadOf(h.name) && jt ? `${leadOf(h.name)}（${h.zheng ? '正冲，' : ''}已算进上面「${eventLabel(event)}」的等级）` : `${h.name}${saidOther.includes(h.name) || sideHost.includes(h) || sideRest.includes(h) ? '' /* 2026-12-17：上面已说，不挂「（见上）」 */ : `（${h.zheng ? `${h.gz}年生，天干相克、地支相冲，正冲` : CHONG_LIGHT}）`}`).join('、')}` : ''}`, 4)}<LeafExplanation title="什么意思">{() => <small>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</small>}</LeafExplanation></dd></div>
             {/* 第六轮 H-35：先说白话，吓人的原句收进「什么意思」 */}
             <div><dt>彭祖百忌</dt><dd>{tidy(pengzuShort(f.ganzhi))}<LeafExplanation title={<span className="alm-nw">原话</span>}>{() => <small>{tidy(`${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${explainPengzu(f.ganzhi).split('。').slice(1).join('。')}`)}</small>}</LeafExplanation></dd></div>
           </dl>
@@ -728,6 +730,8 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
  * 填了「我家」：冲到谁点名，不冲也说一句（H-11、H-29：会员、免费、冲到孩子都说；H-20：一个人用他的称呼）；
  * 没填：说冲哪个属相，给「填生日」入口（H-14、H-34）。免费版只这一句，不给理由（D-0021 第 24 点）。
  */
+/** 还没满月的孩子叫什么：冲不冲都照常带，今日页、选日子同一句（L05-10、L05-H）。 */
+const newborns = (jia: Jia, d: string) => new Set((jia.kids ?? []).filter((k) => k.birth <= d && d < manyueDay(k.birth)).map((k) => k.name || '孩子'));
 function ChongTop({ f, day, fam: fam0, onJia, onAsk, me }: { onAsk?: () => void; f: AlmanacLeafData; day: string; fam: { name: string; zheng: boolean; gz: string }[]; onJia?: () => void; /** 上面那句已说「今天冲你，大事另挑日子」 */ me?: string }) {
   const [jia] = useJia();
   // 第十一轮首屏版面（真 Safari 屏高 714）：这一段最多两行。整年一样的（太岁、本命年）和要解释的收进一个小按钮，点开再看；当天的（冲谁、本命日、胎神）照列
@@ -736,7 +740,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me }: { onAsk?: () => void;
   const ppl = familyGz(jia, today);
   const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || WEST[f.date.slice(5)] || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
   // 没满月的宝宝冲不冲都照常带（L05-10：首屏一句「正冲宝宝」吓人）
-  const small = new Set((jia.kids ?? []).filter((k) => k.birth <= f.date && f.date < manyueDay(k.birth)).map((k) => k.name || '孩子'));
+  const small = newborns(jia, f.date);
   const fam = fam0.filter((h) => !small.has(h.name));
   const baby = fam0.filter((h) => small.has(h.name)).map((h) => h.name).join('、');
   if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{day}冲属{f.chong}的人，平常过日子没影响。</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，看今天对你怎样<span className="go" aria-hidden="true"> ›</span></button>])}</p>;

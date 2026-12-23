@@ -33,7 +33,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
       const l = p.lines.find((x) => /照常(去|走|签|考|开|办|搬)/.test(same(x)) && /凶|不宜[，；。]|，不宜/.test(same(x)) && !/还能挑日子的看这里|上香|拜神/.test(x) && x.length < 90);
       if (l) return [{ at: p.where, a: ['同一句', cut(l)], b: ['D-0039', '日子改不了的，第一句只说怎么办；等级另起一行写「还能挑日子的看这里」'] }];
       // 框里说照常去，下面卡片又说「不宜」
-      const x = p.lines.find((l2) => /日子定了的，照常|日子是定的，照常|票买好了的，照常|听医院安排，照常/.test(l2));
+      const x = p.lines.find((l2) => /日子定了的，照常|日子是定的，照常|行程定了的，照常|听医院安排，照常/.test(l2));
       const y = p.lines.find((l2) => /^对「.*」来说：大?凶，不宜/.test(l2));
       return x && y ? [{ at: p.where, a: ['结论框', cut(x)], b: ['当天的卡片', cut(y)] }] : [];
     } },

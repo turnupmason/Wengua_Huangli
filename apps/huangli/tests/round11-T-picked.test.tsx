@@ -73,7 +73,7 @@ describe('定了日子再改「我家」', () => {
     expect(c.why).toBe('避开和家里人不合的时辰以后，白天没有能用的了');
     expect(await whyOf('banjia', d)).toBe('白天没有能用的时辰');
     render(<PickChanges />);
-    await waitFor(() => expect(screen.getByText('换一天').getAttribute('href')).toBe(`#/pick?e=banjia&m=${d.slice(0, 7)}`));
+    await waitFor(() => expect(screen.getByText('换一天').getAttribute('href')).toBe(`#/pick?e=banjia&m=${d.slice(0, 7)}&huan=1`));
     keepChange(c);
     await waitFor(() => expect(screen.queryByText('换一天')).toBeNull());
     expect(await pickChanges()).toEqual([]);

@@ -13,6 +13,7 @@ import { tidy, tidyUser } from './tidy';
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
+export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
 const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
 /** 立完碑、忌日过后问一次清明、中元（19-G）。记过这类日子的才去取那一块，问没问过在那边认。 */
@@ -64,12 +65,12 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
         : at.length ? <>{btn('换成这天', swap, '换好了，「今日」页会倒数。')}{btn(again ? `再加这天，记成${again}` : '再加一天', () => fixDay(event, date, again ?? name), '加好了，「今日」页两天都会倒数。')}</>
           : <button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
       {!at.length && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
-        ? <>{tidy(`先放着，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
-        : <button type="button" className="dj-inline" onClick={() => holdDay(event, date, name ?? dayName(event, label), today)}>先放着，到时问我</button>}</p>}
+        ? <>{tidy(`先放着，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
+        : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
-      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>已经办完了</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
+      {it && <p className="pick-small"><button type="button" className="dj-inline" onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经办完了`) /* 和首页同一颗（N02-5） */}</button>{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? '这天取消了，别的照旧倒数。' : '已取消，今日页不再倒数。')}>取消定日</button></p>}
     </section>
   );
 }

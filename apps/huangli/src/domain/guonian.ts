@@ -27,6 +27,12 @@ export function guonianNext(today: string): string {
   const n = gap(s.date, today);
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }
+/** 摆什么、先拜谁。只写书上有的（初一据《四民月令》正日，docs/knowledge/suishi/B020）；没有的照实说，不编（N05-6）。 */
+const OWN = '摆什么、先拜谁，收进来的古书没写，各家照自己的老规矩。';
+export const HOW: Record<string, string> = {
+  chuxi: OWN, chujiu: OWN,
+  chuyi: '《四民月令》写的老做法：先祭祖宗、敬上酒，再按长幼坐好，小辈给长辈敬酒贺寿，喝酒从年纪最小的开始。供什么没写，各家照自己的老规矩。',
+};
 /** 一天的做法带钟点：「拜年、派红包。出门拜年挑 9–11 点。」 */
 export const rowSay = (s: Season, h?: string) => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}`; };
 /** 发给家人的文字：还没过的每天一行。 */

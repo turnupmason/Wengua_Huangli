@@ -3,8 +3,10 @@
 import { nowClock } from '../domain/almanacShared';
 import { zhiRange } from '../domain/hourSay';
 import { jieTag } from '../domain/hourLabels';
+import { openDays } from '../domain/forMe';
 import { fetchZiliao } from '../services/api';
-import { useJia } from '../services/jia';
+import { forMeDays } from '../services/forMe';
+import { leadBirth, useJia } from '../services/jia';
 import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
 import { tidy } from './tidy';
@@ -22,13 +24,17 @@ export function meetDays(today: string): string[] {
 export default function MeetHours({ name }: { name: string }) {
   const [jia] = useJia();
   const { day, h } = nowClock();
-  const days = meetDays(day);
-  const r = useRemote(`meet:${days.join()}`, () => Promise.all(days.map((d) => fetchZiliao(d))));
-  if (!r.data) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
+  // 填了生日的，和首页「往后几天」约人挑哪天同一处取；没填的列今天和周末（N14-新2）
+  const birth = leadBirth(jia);
+  const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => openDays((await forMeDays(birth!, day, 8, jia)).slice(1), 'ren').slice(0, 2)).data;
+  const days = mine?.length ? [day, ...mine] : meetDays(day);
+  const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));
+  if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
   return (
     <div className="pick-meet">
+      <p><small>{tidy(mine?.length ? '只列今天，和往后七天里适合约人的日子，和首页「往后几天」一样。' : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</small></p>
       {days.map((d, i) => {
-        const left = hoursFor(r.data![i].hours, jia).hours.filter((x) => MEET.includes(x.zhi) && !jieTag(x) && (d !== day || 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(x.zhi) + 1 > h));
+        const left = hoursFor(r.data!.zl[i].hours, jia).hours.filter((x) => MEET.includes(x.zhi) && !jieTag(x) && (d !== day || 2 * '子丑寅卯辰巳午未申酉戌亥'.indexOf(x.zhi) + 1 > h));
         const lv = LV.find((v) => left.some((x) => x.verdict === v));
         const pick = left.filter((x) => x.verdict === lv).slice(0, 2);
         const hash = `#/today?d=${d}`;
