@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { answerMember } from '../server/almanac';
 import { isGood, noHourDay, type AlmanacBasisAnswer, type AlmanacEventAnswer } from '../src/domain/almanacShared';
-import { hourKinds, withHours } from '../src/domain/proHours';
+import { bareHours, hourKinds, withHours } from '../src/domain/proHours';
 import { PERIOD } from '../src/domain/hourSay';
-import { clientReasons, finalize, isBlank, lastOffice, newCommission, orderTitle, recentSheets, zhouTangText, type Commission } from '../src/domain/pro';
+import { clientReasons, finalize, isBlank, lastOffice, newCommission, orderTitle, recentSheets, sameAsFinal, sameFinal, siZhu, siZhuClash, tidyHour, zhouTangText, type Commission } from '../src/domain/pro';
 import { ProView, keepSheet } from '../src/ui/ProView';
 import { readKept } from '../src/services/picked';
+import { holidayDefault } from '../src/services/holidayRegion';
+import { holidayOf } from '../src/domain/holidays';
 import { CLEARED } from '../src/ui/KeepLine';
 
 const couple = { bride: '寅', groom: '子', brideGz: '戊寅', groomGz: '丙子' };
@@ -114,5 +116,72 @@ describe('列表、馆号、提醒（N39-6、7、9，N40-3）', () => {
     expect(readKept()[`pro:${c.id}`][0]).toMatchObject({ name: '客人3（虚构）：开业开张', date: '2027-04-17' });
     keepSheet(finalize({ ...c, choices: { kaiye: { date: '2027-04-05' } } }, () => null));
     expect(readKept()[`pro:${c.id}`][0].date).toBe('2027-04-05');
+  });
+});
+
+describe('低级的几条（N39-10～13、N40-7～9）', () => {
+  it('服务器没分过时辰的，候选卡不带钟点；分过的照写（兜底）', () => {
+    const plain = event('anchuang', '2027-04', false).filter((d) => isGood(d) && (d.few || d.cautions.some((c) => /^只有[^：]+能用：/.test(c))));
+    expect(plain.length).toBeGreaterThan(0);
+    for (const d of plain.map(bareHours)) {
+      expect(d.few).toBeUndefined();
+      expect(d.cautions.join('；')).not.toMatch(/^只有[^：]+能用：/);
+    }
+    const pro = event('anchuang', '2027-04', true).filter(isGood);
+    expect(pro.every((d) => d.proHrs && bareHours(d) === d)).toBe(true);
+  });
+  it('巳申写合中带刑，别的相刑照旧（N39-11）', () => {
+    const say = (h: string) => siZhuClash('2027-08-25', h); // 申月子日
+    expect(say('巳时')).toContain('月申时巳合中带刑');
+    expect(say('巳时')).toContain('巳申是六合，也相刑');
+    expect(say('巳时')).not.toMatch(/巳相刑|申相刑/);
+    expect(say('卯时')).toContain('日子时卯相刑');
+  });
+  it('手打的时辰写成和推荐的一样；子时、带别的话的不动；重复写不变（N39-13）', () => {
+    expect(['巳时', '巳時', '巳时（9–11 点）', '9:30', '早上八点', '午时'].map((x) => tidyHour(x))).toEqual(['巳时（9–11 点，上午）', '巳时（9–11 点，上午）', '巳时（9–11 点，上午）', '巳时（9:30，上午）', '辰时（8:00，早上）', '午时（11–13 点，中午）']);
+    expect(tidyHour('午时', 'jiaqu')).toContain('宜取 11 点到 12 点前半段');
+    for (const x of ['', '子时', '巳时，新娘出门', '亥时（22:30 以后）', '看着办', '巳时（9–11 点，上午）', '巳时（9:30，上午）']) expect(tidyHour(x)).toBe(x);
+  });
+  it('旧定稿的「巳时」和现在的写法不算改动', () => {
+    const c = order(3, { choices: { kaiye: { date: '2027-04-17', hour: '巳时' } } });
+    const v = finalize(c, () => null).finals[0];
+    expect(v.items[0].hour).toBe('巳时（9–11 点，上午）');
+    const old = { ...v, items: [{ ...v.items[0], hour: '巳时' }] };
+    expect(sameFinal(v, old)).toBe(true);
+    expect(sameAsFinal(c, old)).toBe(true);
+    expect(sameFinal(v, { ...v, items: [{ ...v.items[0], hour: '未时' }] })).toBe(false);
+  });
+  it('交节日没填时辰，月柱照新月写，和宜忌、吉神同一个月（N40-7）', () => {
+    expect(siZhu('2027-01-05')).toMatch(/^丙午年 辛丑月（.*交小寒，以前为庚子月） 甲申日$/);
+  });
+  it('人在台中，不管界面是哪种中文，都标台湾的假日（N40-9）', () => {
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Asia/Taipei' } as Intl.ResolvedDateTimeFormatOptions);
+    for (const l of ['zh-CN', 'zh-TW']) {
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue([l]);
+      expect(holidayDefault()).toBe('tw');
+    }
+    expect(holidayOf('2027-05-03', 'cn')?.name).toBe('劳动假期');
+    expect(holidayOf('2027-05-03', 'tw')).toBeNull();
+  });
+});
+
+describe('日课单页面：孤辰写算法、客户单印送亲（N39-12、N40-8）', () => {
+  const wed = (songqin?: boolean) => finalize({ ...newCommission('marriage', '2027-08'), id: '20261223-0009', office: '某某堂', master: '某师傅', client: '甲先生、乙女士（虚构）', couple, items: ['jiaqu'], print: { client: true, couple: true, ...(songqin ? { songqin } : {}) }, choices: { jiaqu: { date: '2027-09-20', hour: '未时' } } }, (_i, d) => event('jiaqu', '2027-09', true).find((x) => x.date === d)!);
+  const sheet = (c: Commission) => { vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); saveCommissions([c]); const x = render(<ProView query={`c=${c.id}&print=client&v=1`} entitlement="member" onRetryEntitlement={() => {}} />).container; return x.querySelector('.print-sheet')?.textContent ?? `没有单子：${x.textContent}`; };
+  it('勾了才印送亲要避的属相', () => {
+    expect(sheet(wed(true))).toContain('送亲：属猪、兔、羊的亲友不去');
+    cleanup();
+    expect(sheet(wed())).not.toContain('送亲');
+  });
+  it('孤辰、寡宿的那几个时辰就是开日、定日那两个，书名认得出', () => {
+    const Z = '子丑寅卯辰巳午未申酉戌亥';
+    let n = 0;
+    for (const d of event('jiaqu', '2027-09', true).slice(0, 12)) for (const h of basis('jiaqu', d.date).hours!) for (const b of h.bad ?? []) {
+      const m = /^(孤辰|寡宿)：婚嫁忌（((?:《[^》]+》)+)/.exec(b);
+      if (!m) continue;
+      n += 1;
+      expect((Z.indexOf(h.zhi) - Z.indexOf(d.ganzhi[1]) + 12) % 12, `${d.date} ${h.zhi}`).toBe(m[1] === '孤辰' ? 10 : 4);
+    }
+    expect(n).toBeGreaterThan(10);
   });
 });

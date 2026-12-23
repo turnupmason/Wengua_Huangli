@@ -2,7 +2,7 @@
  * 日课单的时辰分类（N39-1、2）：候选卡「能用的钟点」、定日后的推荐与避开、两日比较、定稿前核对、核对单都只问这一处；
  * 服务器排候选（server/almanac.ts，pro）和页面用同一个函数。十二个时辰每个必落一类。
  */
-import { noHourDay, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { isGood, noHourDay, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
 import { PERIOD, bannedHours, hourWindow, jieTag, noRec, usableWindow, windowText, xphFallback, xphSay } from './hourSay';
 
 type Hour = Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoHour, 'bad' | 'notes'>>;
@@ -45,4 +45,11 @@ export function withHours(d: AlmanacJudgedData, hours: Hour[], event: string): A
   const x = back && xphFallback(hours, bannedHours(d.cautions), hourWindow(event));
   const few = x ? `＃${xphSay(x, hourWindow(event))}` : use.length <= 2 ? `${use.map((h) => PERIOD[h.zhi]).join('、')}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' : ''}` : '';
   return { ...rest, ...(few ? { few } : {}) };
+}
+
+/** 服务器没分过时辰的好日子（网页先更新了）：去掉「只有几点能用」，候选卡不写旧的钟点。 */
+export function bareHours(d: AlmanacJudgedData): AlmanacJudgedData {
+  if (d.proHrs || !isGood(d)) return d;
+  const { few: _few, ...rest } = d;
+  return { ...rest, cautions: d.cautions.filter((c) => !/^只有[^：]+能用：/.test(c)) };
 }
