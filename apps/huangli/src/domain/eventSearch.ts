@@ -20,7 +20,7 @@ import { askSearch, WENCHANG } from './searchAsk';
 /** 回家另避「归忌」：这两个字先说明白（第十一轮 r03-11、r08-8）。 */
 const GUI_SAY = '有几天老说法不宜回家（叫「归忌」），点到那天会告诉你';
 /** today：另给「今天宜不宜出门见人」出口（D-0023 第 23 点：约会、表白一类不硬对古书条目）。 */
-export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boolean }[] = [
+export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下来叫什么，和搜的词不同时才写 */ said?: string; today?: boolean }[] = [
   // 第九轮 T9（v11-B4）：只搜「注册」时两种说清，不出两张打架的说明
   { words: ['注册', '註冊'], to: ['jiaqu', 'kaiye'], note: '「注册」有两种：注册结婚（领证）是登记手续，想挑个好日子参考「婚嫁」；注册公司是跑手续，不用挑日子，开门营业那天看「开业开张」' },
   // 第九轮 T9（v8-B3）：出车对出行；车库对破土、修造、造修仓库
@@ -107,9 +107,10 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['换车牌', '车牌', '选车牌', '选号', '摇号', '车牌选号', '上车牌'], to: ['qiyue'], note: '选号、换牌照车管所排的日子办，不用挑；付款、提车那天看「签约交易」' },
   { words: ['提车', '买车', '新车', '攞车', '上牌', '交车', '三轮车', '电动车', '电瓶车', '摩托车'], to: ['qiyue', 'chuxing'], note: '「{q}」看「签约交易」（签单付款、过户、提车那天）；提车后要开远路的，另看「出行远行」' },
   { words: ['签约', '交易'], to: ['qiyue'] },
-  { words: ['签合同', '签合约', '合约', '合同', '租店面', '租店', '买卖', '成交', '立契', '签租约', '租铺', '租铺面', '租工作室', '落订', '合伙', '谈判', '贷款', '付定金', '交定金', '定金', '订金', '付订金', '租门面', '租门店', '买设备', '买电脑', '买手机', '买家电'], to: ['qiyue'], note: '「{q}」按「签约交易」看' },
+  { words: ['签合同', '签合约', '合约', '合同', '租店面', '租店', '买卖', '成交', '立契', '签租约', '租铺', '租铺面', '租工作室', '落订', '合伙', '谈判', '贷款', '付定金', '交定金', '定金', '订金', '付订金', '租门面', '租门店', '买设备'], to: ['qiyue'], note: '「{q}」按「签约交易」看' },
   // fix16 E-03k：买小东西一般不挑日子
   { words: ['买相机', '买东西', '买首饰', '买黄金', '买金子', '买衣服', '买家具'], to: ['qiyue'], note: '「{q}」一般不用挑日子；真想挑一天，按「签约交易」看' },
+  { words: ['买手机', '换手机', '买电脑', '买家电'], to: ['qiyue'], note: '「{q}」不用挑日子；填了生日的，今日页「今天对你」里的「花钱」可以看一眼。真想挑一天，按「签约交易」看' },
   // 第六轮 Q-14、Q-07：签购房合同、网签两件都给；退租、验房
   { words: ['网签', '签购房合同', '购房合同', '买房合同'], to: ['maifang', 'qiyue'], note: '「{q}」是签买房的合同，按「买房置产」看；别的合同看「签约交易」' },
   { words: ['退租'], to: ['banjia', 'qiyue'], note: '古书里没有「{q}」：搬去新住处按「搬家入宅」看；签退租协议按「签约交易」看' },
@@ -174,6 +175,8 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; today?: boo
   { words: ['看房', '看楼', '睇楼'], to: ['maifang'], note: '看房不用挑日子；签约、过户按「买房置产」看' },
   // 第五轮 Q-27：买铺、买车位也看买房置产，写一句
   { words: ['买铺', '买铺位', '商铺', '铺面', '买车位', '车位', '买店面'], to: ['maifang'], note: '买铺、买车位也按「买房置产」看' },
+  // 医院单子上就这么写（10-H）
+  { words: ['全飞秒', '半飞秒', '飞秒', 'icl', '近视', '近视激光', '激光近视'], to: ['qiuyi'], note: '「{q}」当近视手术看。手术的时间以医院安排为准；按「看病」只作参考', said: '近视手术' },
   { words: ['看病', '看医生', '就医', '体检', '求医', '复查', '产检', /* 第九轮 T9（y3-B5） */ '孕检', '住院', '手术', '做手术', '开刀', '拔牙', '治病', '去医院', '医院', '看牙', '牙医', '补牙', '种牙', '植牙', '矫正牙齿', '箍牙', /* fix15 T11（w8） */ '洗牙', '打疫苗', '疫苗', '打针', '挂号', '输液', '打点滴', '睇医生', '看中医', '针灸', 'b超', '胃镜', '肠镜', '智齿', '抽血', '化验', '核磁', /* 第十一轮 r10-9 */ '激光', '激光手术', '近视手术', '点痣', '祛斑', '微创'], to: ['qiuyi'], note: '看病、打针、手术的时间以医生、医院安排为准；按「看病」只作参考' },
   { words: ['请客', '聚餐', '宴请', '摆酒', '生日宴', '寿宴', '开席', '做生日', '做寿', /* fix16 E-03i */ '办酒席', '酒席', '摆酒席', '办酒', '摆桌'], to: ['yanke'] },
   // 第六轮 Q-16
@@ -567,7 +570,7 @@ function search0(q0: string, now: Date): EventSearch {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
     if (a.today) social ||= a.note!.replace('{q}', raw);
-    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: w } : {}) });
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.said ?? w } : {}) });
   }
   const direct = plainIndex.get(q);
   if (direct) {
