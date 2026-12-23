@@ -30,7 +30,7 @@ describe('k18-B1、k18-B3：按日子先后排时同级排后不跨档', () => {
   it('ProView：冲人、本命日、俗忌走 sinkTier；跨档的只有胎神当天、除夕初一；最上面那张就是列表第一张', () => {
     expect(pro).toContain('const cross = (d: Judged) => Number(tsLate(d)) + Number(!urgent && !!newYearDay(d.date));');
     expect(pro).toContain('urgent ? sinkTier(xs, tierOf, urgentLate, urgentLate, false)');
-    expect(pro).toContain("(urgent || (byNear && c.type !== 'baobao') ||");
+    expect(pro).toContain("(urgent || (dated && c.type !== 'baobao') ||");
   });
 });
 
