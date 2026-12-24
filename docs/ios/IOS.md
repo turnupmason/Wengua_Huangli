@@ -112,11 +112,18 @@ Xcode 里：
 - 接口：App 页面来源是 `capacitor://localhost`，`wrangler.jsonc` 的 `ALLOWED_ORIGINS` 已含它，**合进主线、Worker 重新部署后才生效**；在那之前 App 里显示「黄历暂时连不上」。
 - 构建：`cd apps/huangli && npm run ios:sync`，再用 Xcode 打开 `ios/App/App.xcodeproj`，选团队 MQCLK7GGD2 签名。
 
+## 2026-12-24 · 手感和老机型（D-0046）
+
+- 最低支持 iOS 15。**页面代码里不能写「(?<=」「(?<!」的正则**：iOS 16.4 以前的 Safari 一读到就报错，整个文件打不开（2026-12-24 查出首页、选日子、推算等 30 处，改掉了；`tests/old-iphone.test.ts` 守着）。这里没有 iOS 15、16 的模拟器，只核了代码和打好的包，**没在老手机上打开过**。
+- 从左边缘划回上一页：`MainViewController` 里开 `allowsBackForwardNavigationGestures`，页面自己的左右滑让开边上 24 点。
+- 轻震：`src/services/haptic.ts`，用系统自带的，网页上不震。模拟器感觉不到，要真机。
+- 长按链接不弹网页预览（`allowsLinkPreview = false`）。
+
 ## 2026-12-22 · 桌面小组件与手机提醒（D-0038 第四节）
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 桌面小号、中号，锁屏长条、单行；不联网，只读 App 写好的文件 |
+| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 桌面小号、中号，锁屏长条、单行；样子同 App 的日签（宋体大字日子、宜绿忌红，深色一套；倒数用墨色）；不联网，只读 App 写好的文件。照片由 `e2e/ios-widget/WidgetCheck.swift` 在模拟器上拍（GitHub 的 `ios-widget`） |
 | 数据 | `ios/App/App/WidgetData.swift` → App Group `group.com.wengualabs.huangli` 里的 `almanac.json` | App 每次打开、回到前台、定了日子都会重写；往后 35 天，约一周取一次 |
 | 提醒 | `src/domain/remind.ts` 排、`src/services/remind.ts` 发（`@capacitor/local-notifications`） | 全在本机；默认全关，打开第一个开关才问通知权限；最多排 60 条 |
 | 点开 | 小组件走 `huangli://today`；提醒带着要去的页 | |

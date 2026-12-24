@@ -388,7 +388,7 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 /* 「和你家的配合」各行不再跟着卡片底色变绿或变红（n4 B3：坏消息是绿字；m3：大凶卡里「有利」也是红字）。
    PickView 给各行加上 is-warn／is-good／is-bad 后按下面上色：△ 琥珀，✕ 红，✓ 绿；没加之前一律中性字色。 */
 /* 全年视图「只看周末」：原生 13×13 复选框放大（n4） */
-.alm-year-wk input { width: 22px; height: 22px; accent-color: var(--ji); }
+.alm-year-wk input { width: 22px; height: 22px; accent-color: var(--zhu-bg); }
 /* 放大字号时候选列表改上下排，文字栏不只剩五六个字宽（L-03） */
 html:is([data-fs='2'], [data-fs='3']) .alm-list button { grid-template-columns: 3em minmax(0, 1fr); }
 html:is([data-fs='2'], [data-fs='3']) .alm-list .seals { grid-column: 2; grid-auto-flow: column; justify-content: start; justify-items: start; }
@@ -588,7 +588,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 2.5rem; } }
 /* H-27：不吉的日子说最近的吉利日子 */
 .today-next { margin: 0; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.today-next button { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.today-next button { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* L-07：顶栏、底栏用实色底（WebKit 不认不带前缀的 backdrop-filter，下面的字透上来和标签叠在一起） */
 .app-head { background: var(--xuan); -webkit-backdrop-filter: blur(8px); }
 @media (max-width: 680px) { .app-tabbar { background: var(--xuan); -webkit-backdrop-filter: blur(10px); } }
@@ -682,7 +682,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-hero p b { display: block; text-align: center; }
 }
 /* 第六轮 H-01、H-41：首屏好时辰一行，整行可点到十二时辰 */
-.app .leaf-cai { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ji); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
+.app .leaf-cai { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--mo); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
 .app .leaf-hours > button { min-height: 32px; margin: 0; padding: 0 4px; color: var(--ji); font: var(--fs-md)/1.5 var(--sn); text-align: center; }
 /* 第六轮 H-01：手机今日页首屏固定四样（总评、冲不冲你、好时辰、宜第一行）；撕页头、大日子再收一点 */
 @media (max-width: 680px) {

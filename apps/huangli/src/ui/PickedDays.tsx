@@ -140,7 +140,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
       {mine && <Suspense fallback={null}><CalMine ta={mine === 'ta'} /></Suspense>}
       {lost ? <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{bigN(l.say)}</b> <small>{tidy(trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
       <Owed today={today} />
@@ -149,6 +149,8 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
     </>
   );
 }
+/** 「搬家还有 12 天」：那个数字用宋体放大，一眼看见（29批-界面 H）；行高不变。 */
+const bigN = (s: string) => { const m = /^(.*)还有 (\d+) 天$/.exec(s); return m ? <>{tidy(m[1])}<span className="alm-nw">还有 <i>{m[2]}</i> 天</span></> : tidy(s); };
 /** 还欠一步的那一行：点了去办，「不用了」就收。箭头和字包在一起，窄屏断行不落单。 */
 const OwedRow = ({ href, say, no }: { href: string; say: string; no: () => void }) => <p className="today-next today-picked"><a href={href}><span>{tidyUser(say)}<span className="go" aria-hidden="true"> ›</span></span></a> <button type="button" className="is-quiet" style={{ flex: 'none', color: 'var(--mo-3)', fontWeight: 400 }} onClick={no}>不用了</button></p>;
 /** 自家办完酒席，三天内留一行：谁随了多少，记一笔（N19g-1：请客那天没空开手机，过后一个字不提）。刚在上面答「顺利」的那张卡里有同一句，这回先不出。 */

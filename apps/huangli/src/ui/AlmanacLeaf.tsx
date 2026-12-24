@@ -1,7 +1,7 @@
 // 今日和已选日期共用日签。未选日期的专题月历无需先下载或执行日签。
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../domain/almanacShared';
-import { sayPage, squeeze, tidy, tidyUser } from './tidy';
+import { sayPage, squeeze, tidy, tailUser, tidyUser } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { southern } from '../services/deviceZone';
@@ -495,7 +495,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
                       <><b className="leaf-jieling">{tidy(`${goAnyway(event, tier, goName)}${goHour ?? (freeNone && event === 'chuxing' && tier === '平' ? '，只是白天没有特别好的钟点' /* N18-K */ : '')}。`)}</b>{((t) => t && (ELSE_FOLD.has(event) ? <ElseFold say={t} event={event as EventId} /> : <small>{tidy(t)}</small>))([elseSay(tier, event, goName), !jd && !NIANG.test(goName ?? '') && freeWhy].flatMap((x) => (x ? [`${x}。`] : [])).join(''))}</>
                     ) : (
-                      <>对「{ev}」来说：{tierLabel}{tidyUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, evName ? undefined : event) /* 领证去登记处，不说接亲的钟点 */ : freeNone && tier === '平' ? noHourSay(evName ? '' : event) : goodSay(tier, evName ? '' : freeOnly ?? '', event), !jd && freeWhy ? `。${freeWhy}` : '', why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
+                      <>对「{ev}」来说：{tierLabel}{tailUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, evName ? undefined : event) /* 领证去登记处，不说接亲的钟点 */ : freeNone && tier === '平' ? noHourSay(evName ? '' : event) : goodSay(tier, evName ? '' : freeOnly ?? '', event), !jd && freeWhy ? `。${freeWhy}` : '', why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
                     )}
                     {slow && <small>{tidy(`${slow}。`)}</small>}
                     <small>
@@ -745,7 +745,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
     <div className={`leaf-mine${clash.length || hit.length ? ' is-warn' : ''}`}>
       {hit.length > 0 && !noChong && (
         <p className="leaf-mine-chong">
-          {chongSay(hit, f.chong, day, minorOf(jia, hit, lead))}。
+          {tidyUser(`${chongSay(hit, f.chong, day, minorOf(jia, hit, lead))}。`)}
         </p>
       )}
       <p>

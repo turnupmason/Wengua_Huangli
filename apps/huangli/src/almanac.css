@@ -406,7 +406,7 @@
 /* 分享来的结论卡（E-01） */
 .alm-snap { margin-bottom: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--ji); background: var(--ji-bg); font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .alm-snap p { margin: 0 0 4px; }
-.alm-snap-head { font: 600 var(--fs-sm) var(--sn); color: var(--ji); letter-spacing: 0.06em; }
+.alm-snap-head { font: 600 var(--fs-sm) var(--sn); color: var(--mo-2); letter-spacing: 0.06em; }
 .alm-snap b { font: 600 var(--fs-lg) var(--hd); }
 .alm-snap .seal { transform: none; vertical-align: 2px; font-size: var(--fs-md); padding: 1px 8px; } /* 第五轮 L-36：「次吉」框字大一点 */
 /* 2026-12-17 改版（创始人：分享的东西不好看、很空）：卡片用纸色，不整块绿；事项、大号日子、等级章一行，下面一句结论，按钮并排 */
@@ -430,12 +430,12 @@
 .alm-yeardown { border-left: 4px solid var(--jin); }
 .alm-yeardown b { color: var(--mo); }
 /* 「已挑好」一句写在选事区下面，不再浮在日历上（F-13） */
-.alm-toast-inline { margin: 10px 0 0; padding: 6px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md)/1.6 var(--sn); }
+.alm-toast-inline { margin: 10px 0 0; padding: 6px 12px; border-radius: 10px; background: var(--zhu-soft); color: var(--mo); font: 600 var(--fs-md)/1.6 var(--sn); }
 /* 等级怎么来的；降一等用琥珀色，不用绿色（B-04、L-06） */
 /* 满月日：前后最近的好日子（B-24） */
 .alm-manyue-box .alm-src { margin: 4px 2px 0; }
 .alm-manyue-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 2px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.alm-manyue-alt button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.alm-manyue-alt button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 「平」的相对最好：中性灰，不包装成好日子；最凶另起一段（F-11） */
 .alm-rank-row.is-flat .alm-rank-head i { background: var(--mo-3); }
 .alm-rank-row.is-flat button { background: none; }

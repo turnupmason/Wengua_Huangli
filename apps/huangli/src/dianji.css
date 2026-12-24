@@ -389,7 +389,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 .dj-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .dj-share button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.dj-share > span { font: var(--fs-sm) var(--sn); color: var(--ji); } /* 只管按钮旁的回话；按钮里防断行的 span 跟按钮的字色走 */
+.dj-share > span { font: var(--fs-sm) var(--sn); color: var(--mo-2); } /* 只管按钮旁的回话；按钮里防断行的 span 跟按钮的字色走 */
 .dj-exports { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 .dj-exports button:disabled { opacity: 0.6; cursor: not-allowed; }
 .dj-howto summary { cursor: pointer; min-height: 44px; }

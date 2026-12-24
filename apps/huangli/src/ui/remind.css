@@ -8,8 +8,8 @@
 /* 开关只是样式，仍是原生勾选框 */
 .app .remind-switch input { appearance: none; position: relative; flex: none; width: 52px; height: 32px; margin: 0; border: 0; border-radius: 16px; background: var(--rule-2); cursor: pointer; transition: background 0.15s; }
 .remind-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
-.app .remind-switch input:checked { background: var(--ji); }
-.remind-switch input:checked::after { transform: translateX(20px); }
+.app .remind-switch input:checked { background: var(--zhu-bg); }
+.remind-switch input:checked::after { transform: translateX(20px); background: var(--on-zhu); }
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
 .remind-time { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
