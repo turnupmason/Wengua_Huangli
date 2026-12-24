@@ -53,6 +53,10 @@
 .app .dj-todo li > button.dj-inline { white-space: normal; text-align: start; }
 /* 同一类：折叠里独占一段的链接（合婚「长辈实在介意的，看2028年5月9日」）320 宽超大字号把整页撑宽 50px */
 .app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }
+/* 合婚「家里长辈的情况（选填）」320 宽超大字折成两行，行距落回 normal：和别的折叠标题同一档 */
+.app .dj-tool .alm-elders > summary { line-height: 1.5; }
+/* 同上：合婚底下「挑结婚的日子（选日子 › 婚嫁）」这颗折两行时，行距和别的折行按钮同一档 */
+.app .dj-tool .dj-related > a { line-height: 1.3; }
 
 /* 第十一轮 r21-11：解梦的类别全露出来，不用横着滑 */
 .app .dj-tool .alm-groups { flex-wrap: wrap; overflow: visible; padding-right: 0; margin-right: 0; -webkit-mask-image: none; mask-image: none; }
