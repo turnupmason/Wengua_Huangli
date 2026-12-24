@@ -4,7 +4,7 @@ export function scrollBehavior(): ScrollBehavior {
 
 /** 收起一段很长的内容后，标题若已翻到屏幕上方（或被吸顶的顶栏盖住），翻回来（2026-12-14 交互自查）。标题须有 scroll-margin-top。 */
 export function backIntoView(el: Element | null | undefined) {
-  if (el && el.getBoundingClientRect().top < 90) el.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
+  if (el && el.getBoundingClientRect().top < (parseFloat(getComputedStyle(el).scrollMarginTop) || 90)) el.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
 }
 
 /** 「去填」：停在头一格空的生日上，光标也放进去；都填了的停在「你现在是」。表单是点开才取的，头一下点到的折叠栏会整个换掉，等真表单出来再滚（N04f-1、N25g-2：以为按钮坏了）。 */

@@ -11,6 +11,7 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { plus } from '../src/domain/familyDays';
 import { EVENT_LIST, showLabel } from '../src/domain/almanacShared';
 import { nice, onDay } from '../src/domain/digest';
+import { avoidLeft } from '../src/domain/drive';
 import type { Talk } from '../src/domain/talk';
 import type { Jia } from '../src/services/jia';
 import { dailyIcs } from '../src/services/pickedIcs';
@@ -34,6 +35,7 @@ const WHO: Record<string, Who> = {
   备孕的: { jia: ME('1997-08-12'), ls: { 'huangli.ta.v1': { name: '老公', birth: '1995-03-21' }, 'huangli.last.v1': { e: 'qiusi', d: '2026-12-23' } } },
   怀着的: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
   跑车的: { jia: ME('1988-11-05'), ls: { 'huangli.drive.v1': { on: true, far: true, wd: '25' } } },
+  只带上跑长途的: { jia: ME('1992-08-12'), ls: { 'huangli.drive.v1': { far: true } } }, // r03g-1
   有店的: { jia: ME('1993-08-20'), ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
   家里刚办过白事: { jia: ME('1996-08-17'), ls: { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外婆', m: 11, d: 11, from: '2026-12-19' }] } },
   在外面半个月: { jia: ME('1992-08-12'), ls: { 'huangli.picked.v1': { chuxing: ['2026-12-26', '2027-01-12'] }, 'huangli.picked.info.v1': { 'chuxing|2026-12-26': { n: '回老家' }, 'chuxing|2027-01-12': { n: '返程' } } } },
@@ -83,10 +85,10 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
       fill(who); const t = await sayOf(d, at), want = t.say;
       const not = (where: string, got: string) => { if (got !== want) bad.push(`${d} ${where}\n  新开 ${want}\n  ${where} ${got}`); };
       swap(daily); not('天天开', (await sayOf(d, at)).say);
-      if (i) { not('前一晚', (await sayOf(d, `${plus(d, -1)}T21:30`)).say); }
+      if (i) { not('前一晚', avoidLeft((await sayOf(d, `${plus(d, -1)}T21:30`)).say, 8) /* 早上 8 点看，过了的钟点不写 */); }
       daily = keep();
       if (i % 9 === 8) { swap(rare); not('隔 9 天开', (await sayOf(d, at)).say); rare = keep(); }
-      const has = (where: string, body: string | undefined, head: string) => { if (body !== undefined) { n++; if (!body.includes(head)) bad.push(`${d} ${where}\n  新开 ${head}\n  ${where} ${body}`); } };
+      const has = (where: string, body: string | undefined, head: string) => { if (body !== undefined) { n++; if (!avoidLeft(body, 8).includes(avoidLeft(head, 8))) bad.push(`${d} ${where}\n  新开 ${head}\n  ${where} ${body}`); } };
       has('提醒', rang.get(d), onDay(t.brief, '今天')); has('日历', cal.get(d)?.replace(/^/, '今天'), onDay(t.brief, '今天').replace(/^今天/, ''));
       if (feed.size) { expect(feed.has(d), d).toBe(true); has('订阅', feed.get(d), want); }
       if (wid.has(d) && !/^胎神在/.test(wid.get(d)!)) { n++; if (wid.get(d) !== t.t) bad.push(`${d} 小组件\n  新开 ${t.t}\n  小组件 ${wid.get(d)}`); }
@@ -95,7 +97,7 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
       if (!/怀着|有店|白事|忌日|在外面/.test(who) && !t.own && !hit && !t.mute && (yi.length ? yi.every((v) => t.good(v)) /* 发给别人的照通用的，按他自己算不宜的首句不说 */ && !bare(want).includes(bare(t.share).split(/，也|。/)[0]) : !t.share.includes(t.tip!.t))) bad.push(`${d} 分享\n  新开 ${want}\n  分享 ${t.share}`);
       // 二十天里没有一模一样的一句（胎神在哪、家里的事是当天的数，不算）
       const xs = want.split('。').filter(Boolean).map((v) => v.replace(/^今天/, ''));
-      for (const v of xs) { const again = said.find((y) => y.d > plus(d, -20) && y.xs.includes(v)); if (again && !t.own && !/^胎神在/.test(v)) bad.push(`${d} 重了 ${again.d}：${v}`); }
+      for (const v of xs) { const again = said.find((y) => y.d > plus(d, -20) && y.xs.includes(v)); if (again && !t.own && !/^胎神在|跑长途/.test(v) /* 当天的数 */) bad.push(`${d} 重了 ${again.d}：${v}`); }
       said.push({ d, xs });
       // 没定过、没常看理发的，「理发改天」五天里最多一次（N13g-4）；叠字（N25g-4）；敏感的事一个字不写（N23g-1）
       if (/理发改天/.test(want) && said.slice(-5, -1).some((y) => /理发改天/.test(y.xs.join()))) bad.push(`${d} 五天里又说理发改天`);

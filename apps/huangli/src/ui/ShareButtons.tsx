@@ -78,8 +78,9 @@ export function SharePreview() {
     const r = await deliverPng(shot.file);
     if (r === 'shared') return close();
     // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
-    if (r === 'saved') setMsg('图片已存到「下载」里；没找到的话，长按或右键点上面的图片保存');
-    if (r === 'fail') setMsg('没能保存：请长按或右键点上面的图片存下来');
+    const press = window.matchMedia?.('(pointer: coarse)').matches ? '长按' : '右键点'; // 手机说手机的，电脑说电脑的（N13-7）
+    if (r === 'saved') setMsg(`图片已存到「下载」里；没找到的话，${press}上面的图片保存`);
+    if (r === 'fail') setMsg(`没能保存：请${press}上面的图片存下来`);
   };
   // 第十轮 p38-6：今日图另有 3:4 短版，发小红书、朋友圈不被裁
   const more = shot && (shot.long ?? shortOf.get(shot.file));

@@ -25,6 +25,7 @@
 .home-form { display: grid; gap: 12px; padding: 12px; border-radius: 10px; background: var(--rule); }
 .is-card > .home-form:first-child { padding: 0; background: none; } /* 整张卡就是一张表的，不再套一层灰底 */
 .home-form > label { display: grid; gap: 4px; }
+.home-form > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -40,8 +41,15 @@
 .next-steps li > :is(time, a, button) { white-space: nowrap; }
 .next-steps li > :is(.home-acts, .home-form, p) { grid-column: 1 / -1; margin-block: 6px; }
 .next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
+.alm-pick > .next-thing { margin: 12px 0; } /* 搜「出车」的，每周哪几天放在答案卡下面 */
+.next-prep > .remind-chips, .next-prep > .remind-chips + * { margin-top: 10px; }
+.next-steps.is-trips li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; column-gap: 12px; } /* 短的和日子同一行，长的整句落到下一行 */
+.next-steps.is-trips li > span { display: block; }
+.next-steps.is-trips a::after { content: ''; position: absolute; inset: 0; } /* 整行能点 */
+.next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
+.next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
 @media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 680px; margin-inline: auto; } } /* 电脑上和「提醒」「我的」一样宽，不拉满 */
 .guonian-day { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }

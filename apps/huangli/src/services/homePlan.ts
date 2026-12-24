@@ -7,7 +7,7 @@ import { shareBase } from '../domain/calendarShare';
 import { aheadOf, eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
-import { goSay } from '../domain/drive';
+import { goSay, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -271,6 +271,12 @@ export async function tripHour(date: string, at: string): Promise<string> {
   const d = ds.find((x) => x.d === date);
   return goSay(at, d && (d.v ?? ''), best, !!readDrive().on);
 }
+/** 出车那几天，一趟一行：首页点开「今天出车」、这一周，同一份。days 从近到远，钟点只到往后 35 天。 */
+export async function tripLines(today: string, days: string[]): Promise<{ date: string; say: string }[]> {
+  if (!days.length) return [];
+  const [said, hours] = await Promise.all([driveSays(today, days, gap(days[days.length - 1], today) + 1), digest().catch((): DigestDay[] => [])]), x = readDrive();
+  return days.map((date) => ({ date, say: tripLine(goAt(date, x), hours.find((h) => h.d === date)?.v, said[date]) }));
+}
 /** 每月都记的，一次排三个月：不常打开的也接着响。 */
 const months = (x: Coming): Coming[] => { const b = monthly(x.date, plus(x.date, 1)), c = monthly(x.date, plus(b, 1)); return [x.date, b, c].map((date) => ({ ...x, date, hash: `#/today?d=${date}` })); };
 /** 定好的日子，提醒里要带上的：还没打勾的准备、钟点、冲到谁。 */
@@ -286,14 +292,14 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const back = x.event || x.sang ? '' : giftBack(x.name); // 去别人家吃席的，前一晚说一声上回他给了多少（N19 要什么）
   const prep = back ? undefined : prepOf(x.name, x.event);
   const done = ticked(x);
-  const left = (xs?: string[]) => xs?.filter((t) => !done.includes(t));
+  const left = (xs?: string[]) => (x.guest ? undefined : xs?.filter((t) => !done.includes(t)));
   // 只替最近的十件问钟点；做七那些不是「办」的日子，不说冲谁，也不提前 7 天说
   const act = !!x.event || !!prep;
   // 理发、约饭这类小事只说前一晚和当天（L03-C、N14-4）；请客、暖房要备桌，照旧提前说
   const small = isSmall(x);
   const feast = feastOf(x);
   const b = bad.get(`${x.event}|${x.date}`);
-  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: left(prep?.week), eve: back ? [back] : left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', () => hourLine(x)) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
 }))];
 };
 

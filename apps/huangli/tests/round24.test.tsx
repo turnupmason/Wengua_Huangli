@@ -16,10 +16,10 @@ describe('只记着的那位，和约人那句说的是同一格（r35d-1）', (
 });
 describe('下一趟的钟点（N18-R）', () => {
   it('9 点半不在 5–7、19–21 里；在 9–11 里', () => { expect(inHours('09:30', '挑 5–7 点、19–21 点')).toBe(false); expect(inHours('09:30', '9–11 点')).toBe(true); expect(inHours('09:30', '')).toBe(false); });
-  it('自己开了「带上出远门」的，能走的平日子也说（N18-S）', () => {
-    const t = (d: string) => (d === '2027-01-05' ? '平' : '凶');
-    expect(tripSays(['2027-01-05'], t, false, true)['2027-01-05']).toMatch(/照常走/);
-    expect(tripSays(['2027-01-05'], t, false)['2027-01-05']).toBe('');
+  it('自己开了「带上跑长途」的，平日子、不宜的日子都不评好坏，好走的才说（N18-S，第二十九批 r03g-1 改）', () => {
+    const t = (d: string) => (d === '2027-01-05' ? '平' : d === '2027-01-06' ? '次吉' : '凶');
+    expect(Object.values(tripSays(['2027-01-05', '2027-01-06', '2027-01-07'], t, false)).map((s) => /合适|不错/.test(s))).toEqual([false, true, false]);
+    expect(tripSays(['2027-01-05', '2027-01-07'], t, false)).toEqual({ '2027-01-05': '', '2027-01-07': '' });
   });
 });
 it('只剩一件，直接写是哪件（r36c-4）', () => {

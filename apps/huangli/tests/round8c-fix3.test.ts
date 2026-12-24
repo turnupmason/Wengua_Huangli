@@ -185,6 +185,6 @@ describe('A7（finA N2）：退一步可用的时辰，时辰盘下不再写「�
   it('不推荐一行按 xphFallback 说「实在要用这天可退一步用」', () => {
     const s = pickSource;
     expect(s).not.toMatch(/婚嫁不用/);
-    expect(s).toMatch(/这天好时辰都和新人\$\{xf\.kinds \|\| '不合'\}，实在要用这天，可退一步用\$\{xf\.h\.zhi\}时/); // 第九轮 X5
+    expect(s).toMatch(/这天好时辰都和新人\$\{xf\.all \|\| xf\.kinds \|\| '不合'\}，实在要用这天，可退一步用\$\{xf\.h\.zhi\}时/); // 第九轮 X5
   });
 });

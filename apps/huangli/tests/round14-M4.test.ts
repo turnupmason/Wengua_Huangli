@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HEAL, VAX, doneSay, isCare } from '../src/domain/after';
 import { amLocal } from '../src/domain/decisive';
-import { goSay, tripSay, tripSays } from '../src/domain/drive';
+import { goSay, leftOf, tripSay, tripSays } from '../src/domain/drive';
 import { plus } from '../src/domain/familyDays';
 import { guonian, guonianNext } from '../src/domain/guonian';
 import { idOf, homeOnly } from '../src/domain/keepList';
@@ -132,7 +132,7 @@ describe('乙 3：常跑车', () => {
       const a = pickDefaults('chuxing', loadStore().sets[0], x.d), tier = (await fetchOften(x.d, 1, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }])).days[0].tiers[0]!.tier, t = `${x.d} ${tier} ${x.body}`;
       if (/难得|日子好|出远门合适/.test(x.body)) expect(tier, t).toMatch(/吉/);
       if (/老黄历说今天不宜/.test(x.body)) { expect(tier, t).toMatch(/凶/); if (bad) expect(Date.parse(x.d) - Date.parse(bad), t).toBeGreaterThanOrEqual(7 * 864e5); bad = x.d; }
-      const v = (await digest()).find((y) => y.d === x.d)?.v;
+      const v = leftOf((await digest()).find((y) => y.d === x.d)?.v ?? '', 6); // 六点响，半夜那段已经过了，不写
       if (v) expect(x.body, t).toContain(`${/凶/.test(tier) ? '非走不可的，' : '跑长途'}避开 ${v}`); // 十七轮 N18-A：凶的那天不能只给钟点
     }
     expect(all(rang)).not.toMatch(/出车，顺利吗|备好，早点休息/);

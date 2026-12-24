@@ -19,8 +19,8 @@
 .app .alm-hours > .zl-cap:has(> .alm-hwhy) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; } /* 12px 时「办「搬家入宅」挑哪个时辰」在 375 宽差 2px，开关掉到第二行 */
 .app .alm-hours > .zl-cap > small { flex-basis: 100%; }
 .app .alm-hours > .zl-cap > .alm-hwhy { margin-left: auto; min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; font: 400 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--mo-2); cursor: pointer; white-space: nowrap; }
-.app .alm-hours > .zl-cap > .alm-hwhy .go { transition: transform .15s; }
-.app .alm-hours > .zl-cap > .alm-hwhy[aria-expanded='true'] .go { transform: rotate(90deg); }
+.app :is(.alm-hours > .zl-cap > .alm-hwhy, .pick-sum-next) .go { transition: transform .15s; }
+.app :is(.alm-hours > .zl-cap > .alm-hwhy, .pick-sum-next)[aria-expanded='true'] .go { transform: rotate(90deg); }
 .app .alm-hours > .alm-hwhy-body { margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
 
 /* 复审 g2-41：「按你家挑时辰」已在时辰区里，是小标题，不再是衬线大标题；「出处」带箭头，看得出能点 */

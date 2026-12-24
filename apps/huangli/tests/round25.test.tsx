@@ -176,13 +176,13 @@ describe('到 8 分还差的那一样', () => {
     expect(go('', 'month')).toBe('#/pick?to=cal');
     expect(go('#/today?d=2027-01-30', 'month')).toBeUndefined();
   });
-  it('App：头一趟出远门定好，就问每天那句要不要带上好不好走；放过日历的家人只放新记的（N18-T、37c-4）', async () => {
+  it('App：头一趟出远门定好，就问每天那句要不要带上跑长途避开几点；放过日历的家人只放新记的（N18-T、37c-4）', async () => {
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     try {
       const { render, cleanup } = await import('@testing-library/react'), { createElement: h } = await import('react');
       const { DriveAsk } = await import('../src/ui/DriveAsk'), { FamilyDays } = await import('../src/ui/FamilyDays');
       put({ ...picked({ chuxing: ['2027-01-29'] }), 'huangli.remind.v1': JSON.stringify({ daily: '08:00', picked: true }) });
-      expect(render(h(DriveAsk, { date: '2027-01-29' } as never)).container.textContent).toContain('顺带说这天出远门好不好走，要不要？');
+      expect(render(h(DriveAsk, { date: '2027-01-29' } as never)).container.textContent).toContain('顺带说跑长途避开几点，要不要？');
       cleanup();
       put({ 'huangli.family.v1': JSON.stringify([{ id: 'a', kind: 'birth', name: '婆婆', m: 2, d: 18 }, { id: 'b', kind: 'birth', name: '我妈', m: 12, d: 6 }]) });
       const text = () => { const t = render(h(FamilyDays)).container.textContent!; cleanup(); return t; };

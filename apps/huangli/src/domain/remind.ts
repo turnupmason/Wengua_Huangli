@@ -4,7 +4,7 @@
  */
 import type { Memo } from './after';
 import { aheadOf, callHome } from './callHome';
-import { ringAt, roadSay, type Trip } from './drive';
+import { avoidLeft, leftOf, ringAt, roadSay, saidAvoid, type Trip } from './drive';
 import { hushLeft } from './secret';
 import { FAR_DAYS, leftSay } from './countdown';
 import { caiFang } from './ganzhi';
@@ -167,7 +167,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   if (r.picked || r.daily) for (const p of src.picked) if (p.drive !== undefined) {
     const eve = night && !p.go; // 每天那句定在晚上的，前一晚说明天
     const at = eve ? `${plus(p.date, -1)}T${r.daily}` : `${p.date}T${p.go ? ringAt(p.go, night ? undefined : r.daily) : morning}`;
-    const v = vOf.get(p.date), say = eve ? p.drive.replace(/今天/g, '明天') : p.drive, road = roadSay(v ?? '', p.road, !!say);
+    const v = leftOf(vOf.get(p.date) ?? '', eve ? 1 /* 昨晚的子时，前一晚说会当成明天夜里 */ : Number(at.slice(11, 13)) /* 响的时候已经过了的不写 */), say = eve ? p.drive.replace(/今天/g, '明天') : p.drive, road = roadSay(v, p.road, !!say);
     bigDay.add(p.date);
     add(0, { at, title: `${eve ? '明天' : '今天'}${p.name}`, body: `${taiSay(p.date)}${say ? `${say}。` : ''}${p.go && p.hour ? `${p.hour}。` : road ? `${road}。` : p.road ? '' : vOf.has(p.date) ? '几点上路都行。' : '路上顺利。'}`, hash: p.hash });
   }
@@ -199,7 +199,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   // 哪天说都行的几条：过了原来那天、手机里又没排着的，就是响过了；没响的从今天起找一个空着的早上
   const am = !!r.daily && !night, rings = (d: string) => am && (!r.wd || r.wd.includes(String(new Date(`${d}T00:00:00Z`).getUTCDay() || 7)));
   if (r.daily) for (const x of src.days) {
-    const on = night ? plus(x.d, -1) : x.d, at = `${on}T${r.daily}`, t = talks.get(x.d);
+    const on = night ? plus(x.d, -1) : x.d, at = `${on}T${r.daily}`, t0 = talks.get(x.d), t = t0 && !night ? { ...t0, say: avoidLeft(t0.say, Number(r.daily.slice(0, 2))), brief: avoidLeft(t0.brief, Number(r.daily.slice(0, 2))) } : t0;
     // 没勾这一天的不响
     if (!t || (bigDay.has(x.d) && !(memo.has(x.d) && nianOf(x)) /* 除夕发工资的，过年那句照说 */) || (r.wd && !r.wd.includes(String(new Date(`${on}T00:00:00Z`).getUTCDay() || 7)))) continue;
     if (at <= now) { rung.set(slot(at), at); continue; }
@@ -207,7 +207,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const p = r.picked ? src.picked.find((v) => v.date > x.d && !v.sang && !v.memo /* 该说的那几天已经另说了 */ && (!v.small || daysTo(v.date, x.d) < 3)) : undefined;
     const left = p ? daysTo(p.date, on) : 0; // 从响的那天数，和打开 App 看到的一个数（p16-L1：晚上锁屏写 28 天，App 写 29 天）
     // 响的时候已经过了的钟点不写（L03-P）
-    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) ? roadSay(g.v, t.road, /出远门/.test(s)) : '');
+    const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) && !saidAvoid(s) /* 打头已经说了避开几点 */ ? roadSay(night ? leftOf(g.v, 5) : g.v, t.road, /出远门/.test(s)) : '');
     const hours = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') && !/办事[^。：]*缓/.test(t.say) /* 刚说办事缓一缓，不接着给钟点（r35-D） */ ? `平常办事好时辰 ${good}。` : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
     const up = t.mute || t.own || road('') ? '' : nightHours(openHours(x), new Set(x.off ?? []), Number(r.daily.slice(0, 2))); // 23 点以后响的，这会儿的钟点也说（N10-3）
     const say = (s: string) => `${((v) => (night && t.own ? early(v) : v))(onDay(s, day))}${x.cut && /理发/.test(s) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(s) ? `搬家${x.mv}。` : ''}${hours}${up && `${up}。`}${cai}${road(s) && `${road(s)}。`}`;

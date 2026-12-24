@@ -7,6 +7,7 @@ import { NO_NOTIFY, turnOn, useRemind } from '../services/remind';
 import { hasNativeBridge } from '../services/platform';
 import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
 import { useRemote } from './common';
+import { Phrases } from './DriveAsk';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 import './shun.css';
@@ -33,7 +34,7 @@ export function WeekView() {
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
               <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(d.slow || /平常办事缓一缓/.test(d.say) ? `非办不可的，挑 ${d.hour}` /* 又说好又说缓（N34f-5） */ : `平常办事 ${d.hour}好`) /* 不是「宜理发」那件的钟点（N16-18） */)}</small>}</span>
-              {d.own.map((x) => <b key={x.name}><a href={x.hash}>{tidyUser(x.name)}</a></b>)}
+              {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={x.say} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
             </span></li>
           ))}</ul>

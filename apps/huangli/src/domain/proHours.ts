@@ -11,6 +11,12 @@ type Hour = Pick<ZiliaoHour, 'zhi' | 'verdict' | 'range'> & Partial<Pick<ZiliaoH
 export type HourKind = 'rec' | 'calm' | 'back' | 'late' | 'outer' | 'bad' | 'avoid';
 /** 这件事专门忌的，和刑、破、害新郎或新娘的（纳采、安床也算，第九轮 J8）。 */
 export const hitsWed = (h: Hour) => noRec(h) || (h.notes ?? []).some((x) => /^刑破害注意：\S时与新[郎娘]/.test(x));
+/** 这个时辰和哪位新人怎么不合：「和新郎相破、和新娘相刑、相害」；没有给空（N39g-4：原来三样一起写，同行一眼看得出不准）。 */
+export function wedHit(h: Pick<Hour, 'bad' | 'notes'>): string {
+  const by = new Map<string, Set<string>>();
+  for (const x of [...(h.bad ?? []), ...(h.notes ?? [])]) for (const m of x.matchAll(/与(新[郎娘])[^，；：]*?(相刑|相破|相害)/g)) by.set(m[1], (by.get(m[1]) ?? new Set()).add(m[2]));
+  return [...by].map(([w, ks]) => `和${w}${[...ks].join('、')}`).join('，');
+}
 export function hourKinds(hours: Hour[], cautions: string[] | undefined, event: string): Map<string, HourKind> {
   const ban = bannedHours(cautions), win = hourWindow(event);
   const back = xphFallback(hours, ban, win)?.h.zhi;

@@ -302,7 +302,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   .app .alm-side .leaf-body { padding: 8px 12px 16px; }
   .app .alm-side :is(.leaf-gz, .leaf-week, .leaf-tags) { margin-top: 4px; }
 }
-.app .alm-side .leaf-tags { scroll-margin-block: 88px calc(122px + env(safe-area-inset-bottom)); }
+.app .alm-side .leaf-tags { scroll-margin-block: calc(var(--app-safe-top) + 64px) calc(122px + env(safe-area-inset-bottom)); }
 /* 忌栏顶上的说明：小字、垫底色，和条目分开；顶端与宜栏第一条对齐 */
 .app .leaf-ji-note { margin: 6px 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--rule); font: var(--fs-sm)/1.55 var(--sn); color: var(--mo-3); }
 /* 一段里同时列有可办和不宜的事，独立于红色忌栏，跨两栏阅读。 */
@@ -534,7 +534,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app :is(button, a, summary, input, select, textarea):focus-visible {
     outline: 2px solid var(--mo);
     outline-offset: 2px;
-    scroll-margin-block: 88px 100px;
+    scroll-margin-block: calc(var(--app-safe-top) + 64px) 100px;
   }
   .app .app-tabbar a[aria-current='page'] { background: var(--zhu-soft); font-weight: 600; }
   .app .leaf-chong-top button:not([class]) { margin-block: -4px 4px; min-height: 44px; }

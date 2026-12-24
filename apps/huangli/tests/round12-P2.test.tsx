@@ -188,7 +188,7 @@ describe('说法', () => {
     expect(a).toMatch(/好日子是\s*1月2日（周六）[\s\S]*\d 部说宜、\d 部说忌/);
     expect(a).not.toMatch(/每天都有书说忌/);
     const b = await face('#/pick?e=qiuyi&m=2027-01');
-    expect(b).toMatch(/看病有 \d+ 天可考虑。[\s\S]*为什么没有好日子/);
+    expect(b).toMatch(/看病有 \d+ 天可考虑。[\s\S]*为什么都是「平」/ /* 10g-F */);
     expect(b).not.toMatch(/诸事不宜|没有上吉或次吉/);
   });
   it('搜「全飞秒」当近视手术（10-H）；买手机不用挑（N14-6）', () => {

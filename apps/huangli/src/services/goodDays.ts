@@ -6,13 +6,14 @@ import { nowClock, type EventId } from '../domain/almanacShared';
 import { aheadOf } from '../domain/callHome';
 import { goneToday } from '../domain/decisive';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
+import { dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { LITTLE } from '../domain/homeSay';
 import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
-import { noLittle, sangOn } from './digest';
+import { hitsZhi, noLittle, sangOn } from './digest';
 import { healing, sangReady } from './homeLine';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
@@ -25,7 +26,8 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
   const [, ...parts] = await Promise.all([sangReady(now.day), ...Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items))]);
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
-    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
+    const hit = e === 'titou' ? '' /* 理发另有 noLittle */ : hitsZhi(e, now.day);
+    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (!!hit && dayGz(date)[1] === hit) || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
     const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none); // 除夕当天也列，写明店关得早：理发页写「今天上吉」，这里又说年前没有，是两个答案（r02f-1）
     const x = hair ? nearBest(all.filter((d) => !isEve(d.d) && !noLittle(now.day, d.d, e))) : null;
     return [e, good.map((d): GoodDay => {
@@ -38,6 +40,8 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
 const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu } = pickDefaults(e, s.sets[s.cur] ?? {}, nowClock().day); return { e, couple, zhu }; };
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
 export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
+/** 同上，那天只有几点能用的照那几点说：理发页写「只有 15–19 点能用」，提醒里不另说 15–17 点（N37g-3）。 */
+const clockOf = async (e: EventId, { date, note }: GoodDay) => /只有 (.+?点)能用/.exec(note)?.[1] ?? clockAt(e, date);
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
 async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string; skip?: string }) | undefined> {
   const today = nowClock().day, raw = (await goodDays(from, n, [itemOf('titou')])).titou ?? [], all = raw.filter((v) => !noLittle(today, v.date, 'titou')), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
@@ -80,9 +84,9 @@ export interface Cut extends GoodDay { say: string; zheng: string; /** 只有晚
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);
   if (!x) return undefined;
-  const out = await afterZheng(x.date), sayOf = async (d: string) => { const h = await clockAt('titou', d); return `${mdOf(d)}（${weekOf(d)}）${h && ` ${h}`}`; };
-  const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
-  return { ...x, say, zheng, ...(/ (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
+  const out = await afterZheng(x.date), sayOf = async (g: GoodDay) => { const h = await clockOf('titou', g); return `${mdOf(g.date)}（${weekOf(g.date)}）${h && ` ${h}`}`; };
+  const [say, zheng, late] = await Promise.all([sayOf(x), zhengSay(x.date, out), out && sayOf(out)]);
+  return { ...x, say, zheng, ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 去庙里拜过，下回哪天合适：两周以后头一个吉日，那以后七天里有周末也合适的给周末（N23 要什么）。两个月里没有给 undefined，取不到就抛。 */
 export async function nextTemple(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
@@ -95,7 +99,7 @@ export async function nextTemple(e: EventId, date: string): Promise<{ date: stri
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {
   if (e === 'jiaqu' && !itemOf(e).couple) return '';
   const xs = (await goodDays(date, 16, [itemOf(e)]).catch(() => ({} as Awaited<ReturnType<typeof goodDays>>)))[e] ?? [];
-  const alt = xs.find((x) => x.date > date && !(LITTLE.has(e) && noLittle(nowClock().day, x.date, e))), h = alt ? await clockAt(e, alt.date) : '';
+  const alt = xs.find((x) => x.date > date && !(LITTLE.has(e) && noLittle(nowClock().day, x.date, e))), h = alt ? await clockOf(e, alt) : '';
   return [xs[0]?.date === date && `宜${name}`, alt && `这天去不了的话，${mdOf(alt.date)}（${weekOf(alt.date)}）${h && ` ${h}`}也可以`].filter(Boolean).join('。');
 }
 /** 只列得下 n 天的：最近、更好的一定在，其余近的在前。 */
