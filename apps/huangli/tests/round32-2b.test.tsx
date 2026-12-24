@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Jia } from '../src/services/jia';
 import { duoDays, duoWeekends } from '../src/domain/duo';
 import { forMe } from '../src/domain/forMe';
+import { renderHook } from '@testing-library/react';
+import { useLine } from '../src/services/homeLine';
 import { add, see, setup, tap, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
 beforeAll(setup);
@@ -155,6 +157,20 @@ describe('看别的日子、别人用不上的话', () => {
     const cells = (p: Page) => [...p.el.querySelectorAll('.often li, .often-row li, .often button')].map((x) => x.textContent).join(' ');
     const p = await open({ at: '2027-01-10T10:00', jia: { name: '我家', birth: '1994-07-01', nvBirth: '1996-03-03' } as never, ls: P({ jiaqu: ['2027-02-14'] }, { 'jiaqu|2027-02-14': { n: '领证' } }) });
     expect(`${cells(p)} ${p.txt}`).toMatch(/领证/);
+  }, 30_000);
+});
+
+describe('手机存满了', () => {
+  it('家里的日子存不下，只算一回，不一遍遍重算', async () => {
+    vi.setSystemTime(new Date('2027-01-08T10:00'));
+    localStorage.setItem('huangli.family.v1', JSON.stringify([{ kind: 'ji', name: '外婆', m: 12, d: 6, from: '2027-01-01', id: 'c' }]));
+    const put = Storage.prototype.setItem; let n = 0;
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) { if (k === 'huangli.soon.v1') { n++; throw new DOMException('full', 'QuotaExceededError'); } put.call(this, k, v); });
+    const h = renderHook(() => useLine('2027-01-08'));
+    await vi.waitFor(() => expect(n).toBeGreaterThan(0), { timeout: 20_000 });
+    await new Promise((r) => setTimeout(r, 800));
+    h.unmount(); spy.mockRestore(); localStorage.clear();
+    expect(n).toBe(1);
   }, 30_000);
 });
 
