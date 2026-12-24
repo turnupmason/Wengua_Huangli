@@ -156,7 +156,7 @@ export const waiting = (x: { name: string; date: string }, today: string) => ((w
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
 
 /** 问话那一行，首页倒数和选日子同一句。 */
-export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
+export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();

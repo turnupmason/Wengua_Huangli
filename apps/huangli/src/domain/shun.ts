@@ -2,8 +2,8 @@
  * 「今天顺不顺」（D-0043 第三节）：一天点一下，攒起来看黄历说的和自己过的对不对得上。
  * 只数数、照实说，不说「因为」，不改吉凶。记的时候把那天黄历怎么说一起存下，以后不重算。
  */
-/** v 顺 1、平常 0、不顺 -1；j 黄历那天是不是吉利的一天；c 那天冲的地支；f 那天四格的词（和人、办事、花钱、出门，2 顺 1 照常 0 缓）；n 自己写的一句。 */
-export interface Shun { v: 1 | 0 | -1; j?: boolean; c?: string; f?: string; n?: string }
+/** v 顺 1、平常 0、不顺 -1；j 黄历那天是不是吉利的一天；c 那天冲的地支；f 那天四格的词（和人、办事、花钱、出门，2 顺 1 照常 0 缓）；b 那天黄历说不宜的，照首页写（大事都不宜、逢杨公忌），看过没有是空串；n 自己写的一句。 */
+export interface Shun { v: 1 | 0 | -1; j?: boolean; c?: string; f?: string; b?: string; n?: string }
 export const cellCode = (items: { word: string }[]) => items.map((x) => (x.word === '顺' ? 2 : x.word === '缓一缓' ? 0 : 1)).join('');
 export type Shuns = Record<string, Shun>;
 export const SHUN_WORD = { 1: '顺', 0: '平常', [-1]: '不顺' } as Record<number, string>;
@@ -14,9 +14,9 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function cleanShuns(x: unknown): Shuns {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
   const ok = Object.entries(x as Record<string, unknown>).flatMap(([d, s]): [string, Shun][] => {
-    const { v, j, c, f, n } = (s ?? {}) as Record<string, unknown>;
+    const { v, j, c, f, b, n } = (s ?? {}) as Record<string, unknown>;
     if (!DAY.test(d) || (v !== 1 && v !== 0 && v !== -1)) return [];
-    return [[d, { v, ...(typeof j === 'boolean' ? { j } : {}), ...(typeof c === 'string' && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(c) ? { c } : {}), ...(typeof f === 'string' && /^[012]{4}$/.test(f) ? { f } : {}), ...(typeof n === 'string' && n.trim() ? { n: n.trim().slice(0, NOTE_MAX) } : {}) }]];
+    return [[d, { v, ...(typeof j === 'boolean' ? { j } : {}), ...(typeof c === 'string' && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(c) ? { c } : {}), ...(typeof f === 'string' && /^[012]{4}$/.test(f) ? { f } : {}), ...(typeof b === 'string' && /^[\u4e00-\u9fa5]{0,8}$/.test(b) ? { b } : {}), ...(typeof n === 'string' && n.trim() ? { n: n.trim().slice(0, NOTE_MAX) } : {}) }]];
   });
   return Object.fromEntries(ok.sort(([a], [b]) => a.localeCompare(b)).slice(-KEEP_DAYS));
 }
@@ -37,8 +37,10 @@ function sideOf(xs: Shun[], zhi: string): Side | undefined {
   const side = (all: Side[]) => all.filter((s) => s.on.length).sort((a, b) => least(b) - least(a))[0];
   const least = (s: Side) => Math.min(s.on.length, s.off.length);
   // 四格都写照常的，退回去比黄历说没说吉利（L02-L：记满 7 天，一句对账都没有）
-  return (cells.length >= Math.min(xs.length, FIRST) ? side(CELL.flatMap((n, i) => [cut(cells, `说${n}顺的`, true, (x) => x.f![i] === '2'), cut(cells, `说${n}缓一缓的`, false, (x) => x.f![i] === '0')])) : undefined)
-    ?? side([cut(xs.filter((x) => x.j !== undefined), '黄历说吉利的', true, (x) => !!x.j && !(zhi && x.c === zhi))]);
+  const four = () => side(CELL.flatMap((n, i) => [cut(cells, `说${n}顺的`, true, (x) => x.f![i] === '2'), cut(cells, `说${n}缓一缓的`, false, (x) => x.f![i] === '0')]));
+  const day = () => side([cut(xs.filter((x) => x.j !== undefined), '黄历说吉利的', true, (x) => !!x.j && !(zhi && x.c === zhi))]);
+  // 头三天里有一天还没填生日，也拿有四格的那两天说（L02g-1：说「没说哪天特别好」，紧接着列两天见面顺）
+  return cells.length >= Math.min(xs.length, FIRST) ? four() ?? day() : day() ?? four();
 }
 /** 「说见面顺的」前面补上是谁说的（N31-6）。 */
 const full = (name: string) => (name.startsWith('黄历') ? name : `黄历${name}`);
@@ -59,8 +61,10 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const out = [`记了 ${n} 天：${[1, 0, -1].map((v) => `${SHUN_WORD[v]} ${count(xs, v)} 天`).join('，')}。`];
   const s = sideOf(xs, zhi);
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
-  if (!s) out.push(n >= HALF ? '这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。' : '这几天黄历没说哪天特别好。');
+  const bad = xs.filter((x) => x.b);
+  if (!s) { if (!bad.length) out.push(n >= HALF ? '这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。' : '这几天黄历没说哪天特别好。'); }
   else if (n >= HALF || count(s.on, 1)) /* 才记几天、一天没顺的，不念「顺了 0 天」（N31-6） */ out.push(`${n >= HALF && n < ENOUGH && s.on.length > 1 && s.off.length > 1 ? ((d) => (d >= 0.3 ? '目前看，对得上一些：' : d > -0.3 ? '目前还看不出差别：' : '目前看，和说的不太一样：'))(gap(s)) : '' /* 先给一句话（L02f-2） */}${full(s.name)} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
+  if (bad.length) out.push(`黄历说不宜的 ${bad.length} 天，你不顺 ${count(bad, -1)} 天。`); // 大事都不宜、逢杨公忌也是黄历说过的（N34g-4）
   if (n >= ENOUGH && s) {
     if (lack > 0) out.push(`天数还少，再记几天：${s.off.length < s.on.length ? '别的日子' : s.name.replace(/的$/, '的日子')}还差 ${lack} 天。`);
     else {
@@ -83,7 +87,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
 export function shunRows(all: Shuns, zhi = '', n = 7): { d: string; huang: string; me: string }[] {
   return Object.entries(all).slice(-n).reverse().map(([d, x]) => {
     const f = x.f ? CELL.flatMap((c, i) => (x.f![i] === '1' ? [] : [`${c}${x.f![i] === '2' ? '顺' : '缓一缓'}`])) : [];
-    return { d, huang: [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '那天没取到' : '没特别说'), me: SHUN_WORD[x.v] };
+    return { d, huang: [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', x.b, ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '那天没取到' : '没特别说'), me: SHUN_WORD[x.v] };
   });
 }
 /** 往年同一天写过的那一句。 */

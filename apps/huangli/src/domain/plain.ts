@@ -196,6 +196,8 @@ const YUEJI_SMALL = new Set<EventId>(['titou', 'muyu', 'qiuyi']);
  */
 const BIG: [EventId, string][] = [['banjia', '搬家'], ['kaiye', '开业'], ['qiyue', '签约'], ['chuxing', '出远门'], ['dinghun', '订婚'], ['anchuang', '安床'], ['dongtu', '动土'], ['maifang', '买房'], ['xiuzao', '修造']];
 export const BIG_IDS = BIG.map(([id]) => id);
+/** 这几件的短叫法认回哪件事：签过、搬过的不再说「不过签约还能办」（16-I）。 */
+export const BIG_NAME = new Map(BIG.map(([id, l]) => [l, id]));
 /** 这天按各件事合看仍可办的大事（举前三件）。 */
 export const bigOk = (tiers?: Tiers) => BIG.filter(([id]) => /吉/.test(tiers?.[id] ?? '')).map(([, l]) => l);
 /** 这天按各件事合看是凶的大事（论日第一句用）。 */
@@ -419,8 +421,8 @@ export function festLead(names: string[], ji: string[]): string {
   return `${n}：${noTravel(ji) && t.includes('出门照常') ? t.replace('出门照常', '走亲戚照常；出远门（出差、旅行）最好改天') : t}。`;
 }
 /** 第十一轮 r18-2、r18-6：没有节日名、日子却由习俗定死的几天，今日页也先说照常办（和选日子祭祀拜神、开业那天同一口气）。 */
-const FOLK_OPEN: Record<string, string> = { 四: '民间开工开市的日子（各地不一），', 五: '北方叫「破五」，南方多在这天迎财神，', 六: '老话「六六大顺」，也有挑这天开门的，', 七: '人日，旧说是人的生日，', 八: '图「八」和「发」音近，常有人挑这天开门，' }; // 连着五天不说同一句（r33e-1）；初五、初七的说法同 season.ts
-export const folkLead = (lunar: string): string => (/^正月初[四五六七八]$/.test(lunar) ? `${lunar}：${FOLK_OPEN[lunar.slice(-1)]}照习俗开门的照常开，新店头一次开张另挑。`
+const FOLK_OPEN: Record<string, string> = { 四: '民间开工开市的日子（各地不一），照习俗开门的照常开，新店头一次开张另挑', 五: '北方叫「破五」，南方多在这天迎财神', 六: '老话「六六大顺」，也有挑这天开门的', 七: '人日，旧说是人的生日', 八: '图「八」和「发」音近，常有人挑这天开市，照常开' }; // 连着五天不说同一句（r33e-1），开店怎么办只在头一天说（N01g-5）；初五、初七的说法同 season.ts
+export const folkLead = (lunar: string): string => (/^正月初[四五六七八]$/.test(lunar) ? `${lunar}：${FOLK_OPEN[lunar.slice(-1)]}。`
   : lunar === '腊月十六' ? '尾牙：商家做牙，拜土地公、请员工吃饭照常。' : lunar === '二月初二' ? '二月初二：龙抬头、头牙，拜土地公照常。' : /^腊月廿[三四]$/.test(lunar) ? `${lunar}：${lunar.endsWith('三') ? '北方' : '南方'}小年，送灶君照常。` : '');
 /** 第九轮 iOS 终版（春节）：节俗第一句已说「出远门最好改天」的，总评忌的那串不再列「出行远行」（同一段说两遍）。页面、分享共用。 */
 export const festNoTravelDup = (fest: string, t: string) => (/出远门/.test(fest) ? t.replace(/、出行远行(?=[、这])|出行远行、/g, '') : t);

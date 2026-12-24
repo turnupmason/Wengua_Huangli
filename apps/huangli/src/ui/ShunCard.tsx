@@ -52,18 +52,20 @@ export function ShunCard() {
   const birth = meBirth(jia);
   const [err, setErr] = useState('');
   const [ask] = useState(() => day === today || askYesterday(today));
+  const [had] = useState(() => day !== today && !!all[day]); // 昨晚答过的，早上不再问（N34-9），只留看规律那行
   const x = all[day], n = Object.keys(all).length;
   const name = day === today ? '今天' : '昨天';
   // 正问着「每晚 9 点说一声」「昨天那一课准不准」的，这句先让着；今天点过的照样能改
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
   if (!ask || (!x && !may)) return null;
+  const title = shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '');
   return (
-    <section className="shun-card" aria-label={`${name}过得顺不顺`}>
-      <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>
+    <section className="shun-card" aria-label={had ? '过得顺不顺' : `${name}过得顺不顺`}>
+      {!had && <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>}
       {err && <p role="alert">{tidy(err)}</p>}
-      {x && <ShunNote key={day} day={day} />}
-      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '')}`)}<span className="go" aria-hidden="true"> ›</span></a>}
+      {x && !had && <ShunNote key={day} day={day} />}
+      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? '填上生日才对得出准不准' /* 头一天就说（N03g-1） */ : title}`)}<span className="go" aria-hidden="true"> ›</span></a>}
       {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span className="go" aria-hidden="true"> ›</span></a>}
     </section>
   );

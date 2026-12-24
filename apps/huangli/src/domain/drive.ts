@@ -4,15 +4,18 @@
  */
 import { dayNo } from './dayTip';
 
-/** 出远门的等级写成一句；说不宜的七天里只说一回（badAgo：几天前说过），别的那几趟说得轻一点，照样听得出不算好走（N12-F）。没取到等级给空。car：常跑车的；只是常出门的，不宜的那几天不天天提（F5）。 */
-export function tripSay(tier: string | undefined, d: string, badAgo = 99, car = true): string {
-  const say = (xs: string[]) => xs[dayNo(d) % xs.length];
+const week = (d: string) => Math.floor((dayNo(d) + 3) / 7); // 周一起
+/** 三种说法配七样叮嘱，各轮各的：天天跑车的，二十天里也不听同一句。 */
+const ROAD = ['路上慢一点', '出门前看眼路况', '证件再看一眼', '充电线带上', '早点动身，不用赶', '出门前看眼天气', '到了报个平安'];
+/** 出远门的等级写成一句；不宜的整句一周只说一回（full），别的那几趟说得轻一点，照样听得出不算好走（N12-F）。没取到等级给空。car：常跑车的；只是常出门的，不宜的那几天不天天提（F5）。 */
+export function tripSay(tier: string | undefined, d: string, full = true, car = true): string {
+  const say = (xs: string[]) => `${xs[dayNo(d) % 3]}，${ROAD[dayNo(d) % 7]}`, turn = (xs: string[]) => xs[week(d) % 4];
   if (!tier) return '';
-  if (tier === '上吉') return '今天出远门是难得的好日子';
-  if (tier === '次吉') return say(['今天出远门合适', '今天日子好，出远门合适']);
+  if (tier === '上吉') return `今天出远门是难得的好日子，${ROAD[dayNo(d) % 7]}`;
+  if (tier === '次吉') return say(['今天出远门合适', '今天日子好，出远门合适', '今天出远门不错']);
   if (tier === '平') return !car ? '' /* 不天天说出门（D-0044） */ : say(['今天出远门照常走', '今天出远门不好不坏，照常走', '今天跑长途照常']);
-  if (!car) return badAgo < (tier === '大凶' ? 2 : 7) /* 大凶的那天不轻描淡写（N18-M） */ ? '' : ['今天不宜出远门，近处照常', '老黄历说今天不宜出远门', '今天不宜出远门，在近处转转', '今天不宜出远门，出差、旅行另挑'][Math.floor(dayNo(d) / 7) % 4]; // 七天一回、四句轮着，二十天里不重
-  return badAgo < 7 ? say(['今天不算好走，照常走，路上慢一点', '今天不算好走，照常出车，不赶时间', '今天不算好走，照常走，困了就进服务区']) : ['老黄历说今天不宜出远门，定了的照常走，路上慢一点', '今天老黄历上不宜出远门，该出车照出，车距留大一点', '老黄历说今天不宜出远门，照常出车，头一段慢点开', '今天不宜出远门，出车的照常走，困了就进服务区'][Math.floor(dayNo(d) / 7) % 4]; // 每周同一天出车的，四周里不重（N12f-5）
+  if (!car) return full || tier === '大凶' /* 大凶的那天不轻描淡写（N18-M） */ ? turn(['今天不宜出远门，近处照常', '老黄历说今天不宜出远门', '今天不宜出远门，在近处转转', '今天不宜出远门，出差、旅行另挑']) : '';
+  return full ? turn(['老黄历说今天不宜出远门，定了的照常走，路上慢一点', '今天老黄历上不宜出远门，该出车照出，车距留大一点', '老黄历说今天不宜出远门，照常出车，头一段慢点开', '今天不宜出远门，出车的照常走，困了就进服务区']) : say(['今天不算好走，照常走', '今天不算好走，照常出车', '今天不算好走，该走照走']); // 每周同一天出车的，四周里不重（N12f-5）
 }
 /** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶，'back' 昨天刚出的远门，人多半在回来的路上。 */
 export interface Trip { s: string; road?: 'bad' | 'no' | 'back'; /** 不宜那天，往后头一个能走的日子（D-0045，N18） */ next?: string; /** 好日子还远，这两天里有个「平」也能走（N18-Z） */ soon?: string }
@@ -23,12 +26,13 @@ export function roadSay(v: string, road?: Trip['road'], told = false): string {
   if (road === 'bad') return v ? `${told ? '' : '出远门不算好走，'}非走不可的，避开 ${v}` : told ? '' : '出远门不算好走';
   return v && `跑长途避开 ${v}`;
 }
-/** 一串日子各说哪一句：前面说过不宜的，七天里不再说。bad：上一回说不宜是哪天。 */
-export function tripSays(days: string[], tier: (d: string) => string | undefined, bad = '', car = true, /** 自己开了「每天说一声」的：不宜的隔三天再打头说一回，中间几天只在末尾带一句（r35f-3：连着六晚同一个开头） */ each = false): Record<string, string> {
+/**
+ * 一串日子各说哪一句。不宜的整句只在这一周头一趟说，不看前几天说没说过：哪天打开，同一天都是同一句（第二十九批）。all：这一周已经过了的那几趟也算上，才知道哪趟是头一趟。
+ */
+export function tripSays(days: string[], tier: (d: string) => string | undefined, car = true, /** 自己开了「每天说一声」的：不宜的四天里打头说一回，中间几天只在末尾带一句（r35f-3：连着六晚同一个开头） */ each = false, all: string[] = days): Record<string, string> {
   return Object.fromEntries([...days].sort().map((d) => {
-    const t = tier(d), s = each && t === '平' ? ['今天出远门照常走', '今天出远门不好不坏，照常走'][dayNo(d) % 2] /* 自己开了的，能走的平日子也说（N18-S） */ : ((ago) => tripSay(t, d, each ? (ago < 4 ? 0 : 99) : ago, car))(bad ? dayNo(d) - dayNo(bad) : 99);
-    if (s.includes('不宜出远门')) bad = d;
-    return [d, s];
+    const t = tier(d);
+    return [d, each ? (/凶/.test(t ?? '') && dayNo(d) % 4 ? '' : tripSay(t, d, true, t === '平' /* 自己开了的，能走的平日子也说（N18-S） */)) : tripSay(t, d, !all.some((v) => v < d && week(v) === week(d)), car)];
   }));
 }
 /** 「6 点」「5 点半」「6 点 20 分」。 */

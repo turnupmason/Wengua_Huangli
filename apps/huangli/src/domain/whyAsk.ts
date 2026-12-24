@@ -28,6 +28,11 @@ function lunar(l: string): { m: number; d: number } {
   const n = '一二三四五六七八九十'.indexOf(b.at(-1) ?? '') + 1;
   return { m, d: b === '二十' ? 20 : b === '三十' ? 30 : b.startsWith('廿') ? 20 + n : b.startsWith('十') ? 10 + n : n };
 }
+/** 睡前那条：不拿「忌」开头，先说照常过（N23g-3）。 */
+export const nightAsk = (q: string): string => q
+  .replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `明天照常过。老黄历里叫${n}，${no ? '样样不挑' : ''}`)
+  .replace(/^今天是(.+?前一天)，为什么也要避？$/, '明天照常过。$1，老黄历为什么叫人少出远门？')
+  .replace(/今天/g, '明天');
 /** l「腊月初五」；jie 当天交的节气；next 第二天交的节气。同一个月的三天各问一样。q 只说今天，a 不带句号。 */
 export function whyAsk(l: string, jie = '', next = '', b = ''): WhyAsk | undefined {
   const { m, d } = lunar(l);
