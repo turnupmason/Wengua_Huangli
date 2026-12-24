@@ -237,3 +237,16 @@ describe('出门先朝哪边、出门是「平」怎么说', () => {
     }
   });
 });
+
+describe('婚嫁没选新人生肖', () => {
+  it('撕页头一句说要选生肖，「去选生肖」叫得动；通用说法降成小字；没定论不用好坏的颜色', async () => {
+    const go = vi.fn();
+    const { container } = render(<AlmanacLeaf date="2027-10-01" event="jiaqu" member needCouple={go} />);
+    const p = await waitFor(() => { const x = container.querySelector('p.leaf-sum button'); if (!x) throw new Error('还没出'); return x.closest('p')!; });
+    expect(p.textContent).toMatch(/^选上两位新人的生肖，才知道这天好不好；只知道一方也行。去选生肖/);
+    expect(p.className).toContain('is-mid');
+    expect(p.querySelector('small')?.textContent).toMatch(/^不论办什么事：/);
+    fireEvent.click(p.querySelector('button')!);
+    expect(go).toHaveBeenCalledTimes(1);
+  });
+});

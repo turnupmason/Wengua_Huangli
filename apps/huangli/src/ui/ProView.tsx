@@ -4,7 +4,7 @@
  */
 import { cutAfter } from '../domain/cutAfter';
 import { sameDays } from './AlsoEvents';
-import { NwFit, Tidy, setPageWho, tidy, tidyUser, Zw } from './tidy';
+import { NwFit, Tidy, setPageWho, tidy, tidyUser, tidyWords, Zw } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -516,7 +516,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
   };
   return (
     <section className="pro-io" id="pro-io">
-      <h3 aria-level={2}>换手机：导出、导入{word}</h3>
+      <h3 aria-level={2}>{tidyWords(`换手机：导出、导入${word}`)}</h3>
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {

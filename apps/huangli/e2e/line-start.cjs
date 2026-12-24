@@ -1,18 +1,21 @@
 // 开括号的位置（D-0046 第七节）：折到行首的顶到左边线；行中间、前面是字的，不许收得贴住前一个字；引号里六个字以内的词不拆在两行。
-// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs；RESULTS=1 连推算结果页一起查（原来只走没填的屏）。有不合的退出码 1。
-const { webkit } = require('playwright'); const { STATES, open } = require('./screens.cjs');
+// 另查「排版说好不拆的词」有没有拆成两行（词表就用 src/ui/tidy.tsx 的 TOKEN）：拆了的，多半是那段字没过 tidy。
+// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs；JOBS=同时开几页（默认 5）；ENGINE=chromium 按安卓、电脑的 Chrome 查（它自己收半格，再收一次就伸到左边线外面去了）；RESULTS=1 连推算结果页一起查（原来只走没填的屏）。有不合的退出码 1。
+const pw = require('playwright'), engine = pw[process.env.ENGINE || 'webkit']; const { STATES, open } = require('./screens.cjs');
 const [,, BASE, names = 'all', W = '402'] = process.argv;
 const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
-(async () => { const b = await webkit.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [] };
-  for (const st of [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)))) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
+const TOKEN = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/tidy.tsx'), 'utf8').match(/const TOKEN = \/(.+)\/([a-z]+);/).slice(1, 3);
+(async () => { const b = await engine.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [] };
+  const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)));
+  await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
     if (st.run) await st.run(page, R).then(() => R.settle(page)).catch(() => {});
     if (process.env.HTML) await page.evaluate(() => { window.__lsHtml = 1; }); /* HTML=1：没顶格的把那一块的标签打出来，好找是谁排的 */
-    const r = await page.evaluate(() => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
+    const r = await page.evaluate(([TOK, FLAGS]) => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
       const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
       for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;
         for (const q of t.matchAll(/「[^「」]{1,6}」|[子丑寅卯辰巳午未申酉戌亥]时(?!辰|候|间|刻)/g)) { /* 时辰名「未时」同样不许拆成「未｜时」 */ rg.setStart(n, q.index); rg.setEnd(n, q.index + 1); const a = rg.getBoundingClientRect(); rg.setStart(n, q.index + q[0].length - 1); rg.setEnd(n, q.index + q[0].length); const z = rg.getBoundingClientRect(); if (a.width && z.width && Math.abs(a.top - z.top) > parseFloat(getComputedStyle(el).fontSize) * 0.6) out.split.push(`${q[0]} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`); }
         for (let i = 0; i < t.length; i++) { if (!OPEN.includes(t[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); const c = rg.getBoundingClientRect(); if (!c.width) continue;
-          let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement; const br = blk.getBoundingClientRect(), cs = getComputedStyle(blk); if (br.width <= 2 || br.height <= 2) continue; /* 裁成 1×1 的读屏说明，眼睛看不到 */ const left = br.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth); const fsz = parseFloat(getComputedStyle(el).fontSize);
+          let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement; const br = blk.getBoundingClientRect(), cs = getComputedStyle(blk); if (br.width <= 2 || br.height <= 2 || /vertical/.test(cs.writingMode) /* 竖排的单子：上下才是行 */) continue; /* 裁成 1×1 的读屏说明，眼睛看不到 */ const left = br.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth); const fsz = parseFloat(getComputedStyle(el).fontSize);
           // 同一块里排在它前面、和它同一行的最后一个字
           let prev = null; const w2 = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT);
           scan: for (let m; (m = w2.nextNode());) { if (!m.parentElement.checkVisibility()) continue; for (let j = 0; j < m.nodeValue.length; j++) { if (m === n && j === i) break scan; if (/\s/.test(m.nodeValue[j])) continue; r2.setStart(m, j); r2.setEnd(m, j + 1); const q = r2.getBoundingClientRect(); if (q.width && Math.abs(q.top - c.top) < fsz * 0.6 && q.left < c.left - 1) prev = { ch: m.nodeValue[j], right: q.right }; } }
@@ -22,7 +25,7 @@ const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
             for (;;) { if (j >= m.nodeValue.length) { m = w4.nextNode(); j = 0; if (!m) break; if (!m.parentElement.checkVisibility()) j = m.nodeValue.length; continue; } if (!/\s/.test(m.nodeValue[j])) { r2.setStart(m, j); r2.setEnd(m, j + 1); const q = r2.getBoundingClientRect(); if (q.width) { nx = q; break; } } j++; }
             if (nx && nx.top - c.top > fsz * 0.6) out.end.push(`${t.slice(Math.max(0, i - 4), i + 1)}／${where}`); }
           if (prev) { out.mid++; if (!PUNCT.test(prev.ch) && c.left < prev.right - fsz * 0.25) out.tight.push(`${prev.ch}${t.slice(i, i + 6)} 叠${Math.round(prev.right - c.left)} ${where}`); continue; }
-          if (/vertical/.test(cs.writingMode) || /center|right|end/.test(cs.textAlign) || /center|end/.test(cs.justifyContent)) continue; /* 竖排的单子、居中或靠右的标题：没有「左边线」可顶 */ out.start++; const dx = c.left - left; if (dx < -fsz * 0.3) out.flush++; else out.bad.push(`${t.slice(i, i + 8)} dx${Math.round(dx)} ${where}` + (window.__lsHtml ? ' ⟦' + blk.outerHTML.replace(/<span class="zw[^>]*><\/span>/g, '').slice(0, 240) + '⟧' : '')); } }
+          if (/center|right|end/.test(cs.textAlign) || /center|end/.test(cs.justifyContent)) continue; /* 竖排的单子、居中或靠右的标题：没有「左边线」可顶 */ out.start++; const dx = c.left - left, ink = dx + (c.width > fsz * 0.75 ? fsz / 2 : 0); /* 括号的墨迹从哪儿起 */ if (Math.abs(ink) < fsz * 0.2) out.flush++; else out.bad.push(`${t.slice(i, i + 8)} dx${Math.round(dx)} ${where}` + (window.__lsHtml ? ' ⟦' + blk.outerHTML.replace(/<span class="zw[^>]*><\/span>/g, '').slice(0, 240) + '⟧' : '')); } }
       // 箭头「›」、方位小图跟在字后面：不能单独落到下一行行首（和它说的那个词分开）。右边单放一格的（弹性盒里的一项、绝对定位、浮动）不算
       for (const g of document.querySelectorAll('.app .go, .app svg.fang-mark')) { if (!g.checkVisibility() || g.closest('.sr') || /flex|grid/.test(getComputedStyle(g.parentElement).display) || getComputedStyle(g).position === 'absolute' || getComputedStyle(g).float !== 'none') continue;
         let c = g.getBoundingClientRect(); const tn = g.firstChild; if (tn && tn.nodeType === 3) { const k = tn.nodeValue.search(/\S/); if (k < 0) continue; rg.setStart(tn, k); rg.setEnd(tn, k + 1); c = rg.getBoundingClientRect(); } if (!c.width) continue;
@@ -31,12 +34,23 @@ const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
         if (any && !has) out.lone.push(`${(blk.innerText || '').replace(/\s+/g, ' ').slice(-12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); }
       // 一句话直接放在弹性盒、网格里：每段字、每个排版小块各成一格，中间被 gap 撑开（日课单「相同点 （ 2）」）。整句外面要包一层
       for (const g of document.querySelectorAll('.app :is(.pq-l, .pq-r, .zw, .tw, span[class="alm-nw"])')) { const p = g.parentElement; if (!g.checkVisibility() || !/flex|grid/.test(getComputedStyle(p).display)) continue;
-        if ([...p.childNodes].filter((x) => (x.nodeType === 3 ? x.nodeValue.trim() : x.nodeType === 1 && x.textContent.trim() && getComputedStyle(x).position !== 'absolute')).length > 1 && !out.cell.includes(p)) out.cell.push(p); }
+        /* 只数「字」：裸的字、排版的小块；箭头、按钮、印章各占一格是本来就要的 */ if ([...p.childNodes].filter((x) => (x.nodeType === 3 ? x.nodeValue.trim() : x.nodeType === 1 && x.matches('.pq-l, .pq-r, .tw, span[class="alm-nw"]'))).length > 1 && !out.cell.includes(p)) out.cell.push(p); }
       out.cell = out.cell.map((p) => `${p.tagName.toLowerCase()}.${String(p.className).split(' ')[0]}「${p.textContent.trim().slice(0, 14)}」`);
-      return out; });
+      // 排版说好不拆的词（tidy.tsx 的 TOKEN）拆成了两行：按块把字接起来找词，再看头尾两个字是不是同一行
+      const seen = new Set(), re = new RegExp(TOK, FLAGS); const w5 = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
+      for (let n; (n = w5.nextNode());) { let blk = n.parentElement; if (!blk || !blk.checkVisibility()) continue; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement; if (!blk || seen.has(blk) || blk.closest('.sr, .alm-grid, [aria-hidden=true]') || /vertical/.test(getComputedStyle(blk).writingMode) || blk.getBoundingClientRect().width <= 2 /* 只给读屏的 */) continue; seen.add(blk);
+        const at = []; let txt = ''; const w6 = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT); for (let m; (m = w6.nextNode());) { let q = m.parentElement; if (!q.checkVisibility()) continue; while (q !== blk && getComputedStyle(q).display.startsWith('inline')) q = q.parentElement; if (q !== blk) { txt += '\n'; at.push(null); continue; } for (let j = 0; j < m.nodeValue.length; j++) { txt += m.nodeValue[j]; at.push([m, j]); } }
+        // 挤成竖条：六个字以上、折了三行以上、平均一行不到三个字（左右两栏的列表，右边的日子把左边挤没了）
+        { const ys = new Set(); let k = 0, lastTop = null, tail = '', wide = 0; for (let j = 0; j < txt.length; j++) { if (!at[j] || !/\S/.test(txt[j])) continue; rg.setStart(at[j][0], at[j][1]); rg.setEnd(at[j][0], at[j][1] + 1); const c = rg.getBoundingClientRect(); if (!c.width) continue; k++; ys.add(Math.round(c.top / 6)); if (lastTop === null || c.top - lastTop > c.height * 0.6) { tail = ''; lastTop = c.top; } if (/[\p{L}\p{N}]/u.test(txt[j])) tail += txt[j]; wide = Math.max(wide, c.width); }
+          // 末行只剩一个字：过了 tidy 的末几个字会连在一起，剩一个字的多半没过
+          if (ys.size >= 2 && tail.length === 1 && k >= 6 && blk.getBoundingClientRect().width > wide * 5 && !txt.includes('\n')) out.orphan.push(`${txt.replace(/\s+/g, ' ').trim().slice(-12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`);
+          if (k >= 5 && ys.size >= 3 && k / ys.size < 3) out.thin.push(`${txt.replace(/\s+/g, ' ').slice(0, 12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); }
+        for (const m of txt.matchAll(re)) { const y = [m.index, m.index + m[0].length - 1].map((k) => { if (!at[k]) return null; rg.setStart(at[k][0], at[k][1]); rg.setEnd(at[k][0], at[k][1] + 1); const c = rg.getBoundingClientRect(); return c.width ? c : null; });
+          if (y[0] && y[1] && y[1].top - y[0].top > y[0].height * 0.6 && !/^朝[东西南北]$/.test(m[0]) /* 「面朝｜东北」是对的 */ && !/^.{1,3}（/.test(m[0]) /* 「未时（13–15 点，下午）」太长时本来就许在括号前折 */) out.word.push(`${txt.slice(Math.max(0, m.index - 6), m.index)}【${m[0]}】${txt.slice(m.index + m[0].length, m.index + m[0].length + 4)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); } }
+      return out; }, TOKEN);
     for (const k of ['start', 'flush', 'mid']) tot[k] += r[k];
-    for (const k of ['bad', 'tight', 'split', 'lone', 'end', 'cell']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
-    await ctx.close(); }
+    for (const k of ['bad', 'tight', 'split', 'lone', 'end', 'cell', 'word', 'thin', 'orphan']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
+    await ctx.close(); } }));
   console.log(`行首开括号 ${tot.start} 个，顶到左边线 ${tot.flush} 个；行中间 ${tot.mid} 个`);
   if (tot.bad.length) console.log(`没顶到左边线：\n${tot.bad.join('\n')}`);
   if (tot.tight.length) console.log(`行中间贴住前一个字：\n${tot.tight.join('\n')}`);
@@ -44,4 +58,7 @@ const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
   if (tot.lone.length) console.log(`箭头、小图单独落在行首：\n${tot.lone.join('\n')}`);
   if (tot.end.length) console.log(`开括号留在行尾：\n${tot.end.join('\n')}`);
   if (tot.cell.length) console.log(`一句话的各段在弹性盒里各成一格：\n${tot.cell.join('\n')}`);
-  await b.close(); process.exit(tot.bad.length || tot.tight.length || tot.split.length || tot.lone.length || tot.end.length || tot.cell.length ? 1 : 0); })();
+  if (tot.word.length) console.log(`说好不拆的词拆成两行（多半没过 tidy）：\n${tot.word.join('\n')}`);
+  if (tot.thin.length) console.log(`挤成竖条（一行不到三个字）：\n${tot.thin.join('\n')}`);
+  if (tot.orphan.length) console.log(`末行只剩一个字：\n${tot.orphan.join('\n')}`);
+  await b.close(); process.exit(tot.orphan.length || tot.thin.length || tot.word.length || tot.bad.length || tot.tight.length || tot.split.length || tot.lone.length || tot.end.length || tot.cell.length ? 1 : 0); })();

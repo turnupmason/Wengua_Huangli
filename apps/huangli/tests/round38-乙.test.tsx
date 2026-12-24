@@ -105,7 +105,7 @@ describe('第二轮', () => {
   it('做七那天进祭祀页（刷新、地址里没有 zq）：只说照常办，不摆「就定这天」、不推别的日子（N26f-4）', async () => {
     at('2026-12-23T20:30');
     const t = (await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia: { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'qi' })).txt;
-    expect(t).toMatch(/头七，12月25日（周五）[\s\S]*日子按过世那天数，是定的，照常办，不用另挑。/);
+    expect(t).toMatch(/头七\n更换事项\n12月25日（周五）\n过世当天算第一天，这是第 7 天，还有 2 天\n日子按过世那天数，是定的，照常办，不用另挑。\n老习俗：备好香、水果、清茶/);
     expect(t).not.toMatch(/就定这天|最近的好日子|最好的一天/);
   }, 90000);
   it('家里记的忌日那天点进祭祀、扫墓页：同样只说照常办；没点、默认停到那天的，定日子那块说一句、不摆「就定这天」', async () => {
@@ -114,7 +114,7 @@ describe('第二轮', () => {
     const wait = async (c: HTMLElement) => { for (let i = 0; i < 1500 && !/忌日的日子是定的/.test(c.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); };
     for (const e of ['jisi', 'saomu']) {
       const t = (await see(`#/pick?e=${e}&m=2027-01&d=2027-01-17`, { jia, ls, tag: 'ji', act: wait })).txt;
-      expect(t).toMatch(/外婆的忌日，1月17日（周日）\n忌日的日子是定的，照常办，不用另挑。/);
+      expect(t).toMatch(/外婆的忌日\n更换事项\n1月17日（周日）\n农历腊月初十，还有 7 天\n忌日的日子是定的，照常办，不用另挑。\n老习俗：备好香、水果、清茶/);
       expect(t).not.toMatch(/就定这天|先放着|最近的好日子|不宜|另挑日子/);
     }
     const { homeOn } = await import('../src/services/homePlan');
@@ -195,15 +195,15 @@ describe('第二轮', () => {
 describe('第三轮', () => {
   const jia = { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia;
   const until = (re: RegExp) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !re.test(c.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); };
-  it('做七、忌日的专页最底下留一条出口：去今日页的那一天，箭头和末尾几个字包在一块；忌日的专页不另给「放进手机日历」（家里的日子里已经能放）', async () => {
+  it('做七、忌日的专页最底下留一条出口：去今日页的那一天，一行一条、箭头靠右；忌日的专页不另给「放进手机日历」（家里的日子里已经能放）', async () => {
     at('2027-01-10T10:00');
     let href = '', tied = false;
-    const t = (await see('#/pick?e=jisi&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, tag: 'out', act: async (c) => { await until(/忌日的日子是定的/)(c); const a = [...c.querySelectorAll('a')].find((x) => /这天另外拜神/.test(x.textContent ?? '')); href = a?.getAttribute('href') ?? ''; tied = !!a?.querySelector('.alm-nw > .go'); } })).txt;
-    expect(t).toMatch(/家里的日子 ?›\n这天另外拜神、祈福的，看这天的宜忌 ?›/);
+    const t = (await see('#/pick?e=jisi&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, tag: 'out', act: async (c) => { await until(/忌日的日子是定的/)(c); const a = [...c.querySelectorAll('a')].find((x) => /这天另外拜神/.test(x.textContent ?? '')); href = a?.getAttribute('href') ?? ''; tied = !!a?.closest('.go-rows') && !!a.querySelector(':scope > .go'); } })).txt;
+    expect(t).toMatch(/家里的日子 ?›\n?这天另外拜神、祈福的，看这天的宜忌 ?›/);
     expect([href, tied]).toEqual(['#/today?d=2027-01-17', true]);
     expect(t).not.toContain('放进手机日历');
     at('2026-12-23T20:30');
-    expect((await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'out', act: until(/日子按过世那天数/) })).txt).toMatch(/回做七排期 ?›\n这天另外拜神、祈福的，看这天的宜忌 ?›/);
+    expect((await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'out', act: until(/日子按过世那天数/) })).txt).toMatch(/回做七排期 ?›\n?这天另外拜神、祈福的，看这天的宜忌 ?›/);
   }, 120000);
   it('从月历点到忌日那天：当场就是专页，屏上不先出一遍普通页（那天的结论卡、「就定这天」不闪）', async () => {
     at('2027-01-10T10:00');
@@ -223,7 +223,7 @@ describe('第三轮', () => {
       return { t, normal };
     };
     const ji = await tap({ 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, 'tap');
-    expect(ji.t).toContain('外婆的忌日，1月17日（周日）');
+    expect(ji.t).toMatch(/外婆的忌日\n更换事项\n1月17日（周日）\n/);
     expect(ji.t).not.toMatch(/就定这天/);
     expect(ji.normal).toEqual([]);
     // 对照：没记忌日的，同样点一下，出的就是普通页那张结论卡——上面那个「没出过」不是盯错了字
@@ -232,7 +232,7 @@ describe('第三轮', () => {
   it('名字里带空格的忌日也认得出，照样是专页', async () => {
     at('2027-01-10T10:00');
     const t = (await see('#/pick?e=saomu&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '阿 公', m: 12, d: 10 }] }, tag: 'sp', act: until(/忌日的日子是定的/) })).txt;
-    expect(t).toMatch(/阿 ?公的忌日，1月17日（周日）\n忌日的日子是定的，照常办，不用另挑。/);
+    expect(t).toMatch(/阿 ?公的忌日\n更换事项\n1月17日（周日）\n农历腊月初十，还有 7 天\n忌日的日子是定的，照常办，不用另挑。/);
     expect(t).not.toMatch(/就定这天|最近的好日子/);
   }, 120000);
 });

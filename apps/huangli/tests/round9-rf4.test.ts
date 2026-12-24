@@ -34,7 +34,7 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
   });
   it('出句处不再括号套括号：日课单退一步、选日子俗忌那句、婚嫁「这个月（节气月×月）」', () => {
     expect(pro).toContain("`；退一步：${lowName}之前能用的有");
-    expect(pick).toContain("</button>{sujiMid.length > 0 && `更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
+    expect(pick).toContain("</button>{sujiMid.length > 0 && tidy(`更早的${"); // 审图 2026-12-21：按钮单占一行，前面冒号引出，下一行不以「；」「。」开头
     expect(detail).toContain(".replace(/^这个月（节气月\\S+?月）/, '这个月')");
     expect(detail).toContain("s.split(/[ （]/)[0]");
     expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一；不讲究的可以直接用更早的）`)"); // 第十轮 p18-6

@@ -467,7 +467,7 @@ describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
     const bare = css.flatMap(([f, s]) => [...s.matchAll(/([^{}]*)\{[^{}]*scroll-margin-(?:top|block|block-start): ?(\d+)px/g)].filter((m) => Number(m[2]) > 40).map((m) => `${f} ${m[1].trim().split('\n').pop()!.trim()}`));
     expect(bare).toEqual(['almanac.css .alm-jia', 'app.css .alm-list']);
     expect(css.find(([f]) => f.endsWith('toolResults.css'))![1]).toMatch(/details > \.dj-chips \{ margin-top: 8px; \}/);
-    expect(css.find(([f]) => f.endsWith('ui/next.css'))![1]).toMatch(/is-trips li > span \{ display: block; \}/); // 往后几趟：一句话横着写，不一个半句占一行
+    expect(css.find(([f]) => f.endsWith('ui/next.css'))![1]).toMatch(/is-trips li > span \{ display: block;[^}]*\}/); // 往后几趟：一句话横着写，不一个半句占一行
   });
   it('存图、复制的话：手机不说右键，电脑不说长按', async () => {
     const { readFileSync, readdirSync } = await import('node:fs');
