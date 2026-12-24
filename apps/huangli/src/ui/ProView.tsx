@@ -343,7 +343,7 @@ function useRange(event: EventId | null, months: string[], couple: Couple | null
       live = false;
     };
   }, [key, tries]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { ...(state.key === key ? state : { key, days: null, cards: null, error: null }), retry };
+  return { ...(state.key === key ? state : { key, days: null, cards: null, error: null }), wait: !!key && !(state.key === key && (state.days || state.error)), retry };
 }
 
 /** 坐山资料（会员）。 */
@@ -1600,7 +1600,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         // G-63：没填生日、只有坐山的，「和你家相合」说的是坐山
         const z = x.zhu;
         const hourWho = it.ruleEvent === 'jiaqu' ? '新人' : !z?.gz && !z?.nv && !z?.wang /* 第十轮 p19-3：只填了过世的人，相合说的是这个人，不是坐山 */ ? (grave ? '坟的坐山' : '坐山') : swapOf(it) || (isZhai(c.type) && ['anchuang', 'anzao'].includes(it.id) && nvGz) ? '女主人' : c.type === 'marriage' ? (couple?.groomGz ? '新郎' : '新娘') : mainName(c, it.id);
-        return <ItemPanel key={it.id} freeDays={freeDays} n={i + 2} it={it} c={c} hourWho={hourWho} follow={followOf(it)} bound={candBound(c, it.id, dateOf)} cap={candCap(c, it.id, dateOf)} retryPicked={x.extra.retry} lockWhen={lockWhen} free={entitlement === 'free'} dateOf={dateOf} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.cards} next={x.r.next} nextDown={x.r.nextDown} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => { if (p.date) setLastPick(it.id); setChoice(it.id, p); }} onPicked={() => setTimeout(() => focusField(`pro-hour-${it.id}`), 60)} nextUp={((nx) => ({ label: nx?.label.replace(/（.*?）/g, ''), go: () => goTo(nx ? `pro-item-${nx.id}` : 'pro-review') }))(nextItem(it.id))} onAllFrom={(m) => set((x) => ({ from: clampMonth(m), choices: Object.fromEntries(Object.entries(x.choices).map(([k, v]) => [k, { ...v, from: undefined }])) }))} onMore={c.months < 6 ? () => set({ months: 6 }) : undefined} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days, next: y.r.next, zhu: y.zhu, from: c.type === 'baobao' ? candBound(c, y.it.id, () => undefined) : undefined }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
+        return <ItemPanel key={it.id} freeDays={freeDays} n={i + 2} it={it} c={c} hourWho={hourWho} follow={followOf(it)} bound={candBound(c, it.id, dateOf)} cap={candCap(c, it.id, dateOf)} retryPicked={x.extra.retry} lockWhen={lockWhen} free={entitlement === 'free'} dateOf={dateOf} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.cards} next={x.r.next} nextDown={x.r.nextDown} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => { if (p.date) setLastPick(it.id); setChoice(it.id, p); }} onPicked={() => setTimeout(() => focusField(`pro-hour-${it.id}`), 60)} nextUp={((nx) => ({ label: nx?.label.replace(/（.*?）/g, ''), go: () => goTo(nx ? `pro-item-${nx.id}` : 'pro-review') }))(nextItem(it.id))} onAllFrom={(m) => set((x) => ({ from: clampMonth(m), choices: Object.fromEntries(Object.entries(x.choices).map(([k, v]) => [k, { ...v, from: undefined }])) }))} onMore={c.months < 6 ? () => set({ months: 6 }) : undefined} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days, wait: y.r.wait, next: y.r.next, zhu: y.zhu, from: c.type === 'baobao' ? candBound(c, y.it.id, () => undefined) : undefined }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
       })}
 
       </div>
@@ -1756,7 +1756,7 @@ function FreeDay({ it, c, couple, months, today, r }: { it: KeItemDef; c: Commis
 }
 /** 装修入伙后一件比前一件（工期）最多晚几天还算「贴着工期」（第十轮 v12-N3）。 */
 const TIGHT_DAYS = 30;
-function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryPicked, lockWhen, next, nextDown, dateOf, owners, picked, months, placeShan, warns, onLater, days, error, onRetry, member, free, zhu, couple, choice, onChoice, onPicked, nextUp, onAllFrom, onMore, others, shanDays }: { freeDays?: FreeDays; onPicked?: () => void; nextUp?: { label?: string; go: () => void }; onAllFrom?: (m: string) => void; onMore?: () => void; onRetry?: () => void; lockWhen: string; free: boolean; n: number; it: KeItemDef; c: Commission; hourWho: string; follow?: { month: string; after: string; wed?: boolean }; bound?: { date: string; strict: boolean; label: string }; cap?: { date: string; strict: boolean; label: string }; retryPicked?: () => void; next?: string | null; nextDown?: { year: number; why: string[] } | null; dateOf: (id: string) => string | undefined; owners: Record<string, string>; picked: { day: Judged | null; error: unknown } | null; months: string[]; placeShan?: string; warns: { text: string; pair?: true }[]; onLater: (from: string | undefined) => void; days: Judged[] | null; error: unknown; member: boolean; zhu?: Zhu; couple: Couple | null; choice: ItemChoice; onChoice: (p: Partial<ItemChoice>) => void; others: { it: KeItemDef; days: Judged[] | null; next?: string | null; zhu?: Zhu; from?: { date: string; label: string } }[]; shanDays?: AlmanacShanAnswer | null }) {
+function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryPicked, lockWhen, next, nextDown, dateOf, owners, picked, months, placeShan, warns, onLater, days, error, onRetry, member, free, zhu, couple, choice, onChoice, onPicked, nextUp, onAllFrom, onMore, others, shanDays }: { freeDays?: FreeDays; onPicked?: () => void; nextUp?: { label?: string; go: () => void }; onAllFrom?: (m: string) => void; onMore?: () => void; onRetry?: () => void; lockWhen: string; free: boolean; n: number; it: KeItemDef; c: Commission; hourWho: string; follow?: { month: string; after: string; wed?: boolean }; bound?: { date: string; strict: boolean; label: string }; cap?: { date: string; strict: boolean; label: string }; retryPicked?: () => void; next?: string | null; nextDown?: { year: number; why: string[] } | null; dateOf: (id: string) => string | undefined; owners: Record<string, string>; picked: { day: Judged | null; error: unknown } | null; months: string[]; placeShan?: string; warns: { text: string; pair?: true }[]; onLater: (from: string | undefined) => void; days: Judged[] | null; error: unknown; member: boolean; zhu?: Zhu; couple: Couple | null; choice: ItemChoice; onChoice: (p: Partial<ItemChoice>) => void; others: { it: KeItemDef; days: Judged[] | null; wait?: boolean; next?: string | null; zhu?: Zhu; from?: { date: string; label: string } }[]; shanDays?: AlmanacShanAnswer | null }) {
   const cn = '〇一二三四五六七八九十'[n] ?? String(n); // 第五轮 G-03：第六项也写汉字
   const home = !!c.home;
   const [cmp, setCmp] = useState<string[]>([]);
@@ -1812,6 +1812,8 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
   })();
   const wedGuess = guess0 === 'none' ? undefined : guess0;
   const noRoom = preWed && guess0 === 'none';
+  // 婚期的资料还没回来：先不列，免得按好坏排了一遍、资料到了又按婚期重排，正要点的那天换了位置
+  const waitWed = c.type === 'marriage' && (it.id === 'anchuang' || preWed) && !dateOf('jiaqu') && !!others.find((o) => o.it.id === 'jiaqu')?.wait;
   const wedAt = preWed ? dateOf('jiaqu') ?? wedGuess?.date : undefined;
   const tooNear = (d: Pick<Judged, 'date'>) => !!wedAt && d.date < wedAt && d.date > plusDays(wedAt, -WED_GAP);
   const toWed: { date: string; strict: boolean; label: string; guess?: boolean } | undefined = c.type === 'marriage' && it.id === 'anchuang' ? cap ?? wedGuess : preWed ? wedGuess : undefined;
@@ -2321,7 +2323,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
           {free && <FreeDay it={it} c={c} couple={couple} months={months} today={today} r={freeDays!} />}
           <p className="pro-why">{tidy([lockWhen, free && it.id === 'chengfu' ? '，这里能定日、打印；想换一天的，也列候选。' : free ? '，这里列其余候选，几件前后接着排，还能定日、打印。' : '，这里列这一项的候选日子、可以定日。'])}</p>
         </>
-      ) : !days ? (
+      ) : !days || waitWed ? (
         <p className="alm-wait">{tidy(error ? <>{errText(error, '择日')}{onRetry && <RetryBtn onClick={onRetry} />}</> : '正在筛日…')}</p>
       ) : (
         <>

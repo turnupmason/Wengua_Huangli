@@ -17,7 +17,8 @@ const mine = (): Store => Object.fromEntries(Object.keys(localStorage).filter((k
 const EVTS = ['picked', 'after', 'follow', 'family', 'gifts', 'shun', 'ta', 'drive', 'remind', 'jia'].map((x) => `huangli:${x}`).concat('storage');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
-const page = () => location.hash.split('?')[0];
+/** 同一路径里也有换页的：选日子换一件事、打开一份单子、打印预览。 */
+const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchParams(q); return [p, s.get('e'), s.get('c'), s.get('print')].join(); };
 
 export function Feel() {
   const [gone, setGone] = useState<{ say: string; undo: () => void } | null>(null);
