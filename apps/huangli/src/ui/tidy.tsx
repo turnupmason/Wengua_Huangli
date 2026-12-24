@@ -90,6 +90,8 @@ function numNw(t: string, at: number): ReactNode[] {
 const goTail = (s: string) => { let n = 3; while (/\d/.test(s.at(-n) ?? '') && /[\d–]/.test(s.at(-n - 1) ?? '')) n++; return -n; };
 export const withGo = (s: string): ReactNode => <>{tidy(s.slice(0, goTail(s)).replace(/ $/, '\u00a0')) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}<span className="alm-nw">{squeeze(s.slice(goTail(s)))}<span className="go" aria-hidden="true"> ›</span></span></>;
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
+/** 不拆的块不以空格打头：块开头的空格留在块外面。推算结果里 `.alm-nw` 是行内块，块首的空格会被吃掉（「还有 12 天」成了「还有12 天」；第三十批第 3 组报）。 */
+const lead0 = (s: string) => s.length - s.trimStart().length;
 export const squeeze = (s: string, mid = false): ReactNode => sqPiece(s, 0, sqMarks(s, mid));
 /** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
 export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(children, 0, sm, true)}</span></>; };
@@ -142,10 +144,10 @@ export function tidy(text: ReactNode, min = 6, mid = false): ReactNode {
         while (k > 0 && n < 3) n += real(before[--k]);
         lead = before.slice(k); head[head.length - 1] = before.slice(0, k);
       }
-      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead, true)}{xs[i - 1]}{squeeze(tail, true)}</span></>;
+      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}{lead.slice(0, lead0(lead))}<span className="alm-nw">{squeeze(lead.slice(lead0(lead)), true)}{xs[i - 1]}{squeeze(tail, true)}</span></>;
     }
     const end = tidy(tail, 1, true); // 整段只有三个字时 tidy 原样返回：照样包起来（「…</a>按事看。」）
-    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end, true)}</span> : end}</>;
+    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}{typeof end === 'string' && end ? <>{end.slice(0, lead0(end))}<span className="alm-nw">{squeeze(end.slice(lead0(end)), true)}</span></> : end}</>;
   }
   if (typeof text === 'string' && text.length < min) return squeeze(text, mid);
   if (isValidElement<{ children?: ReactNode }>(text) && text.type === Fragment) return tidy(Children.toArray(text.props.children), min, mid); // <>文字{变量}链接</> 同数组
@@ -202,13 +204,13 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
     buf = '';
     const w = lead + t + trail;
     gap();
-    out.push(sqPad(sm, pos), <span key={k} className="alm-nw">{sqPiece(w, pos, sm, true)}</span>);
+    { const n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key={k} className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
     pos += w.length;
   }
   if (buf) { gap(); out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>); }
   pos += buf.length;
   gap();
-  out.push(sqPad(sm, pos), <span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm, true)}</span>);
+  { const w = toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{out}</span>;
 }

@@ -46,6 +46,15 @@ it('句子中间的开括号不当成段首（样式认不出前面还有字，�
   expect(render(<p>{tidy(['（按你算）', <b key="b">宜</b>, '出门'])}</p>).container.querySelector('p > .pq-0:first-child, p > .tw:first-child > .pq-0:first-child, p > .alm-nw:first-child > .pq-0, p > .tw:first-child > .alm-nw:first-child > .pq-0')?.textContent).toBe('（');
   expect(render(<p>{tidy('（按你算）')}</p>).container.querySelector('.pq-0')?.textContent).toBe('（');
 });
+it('不拆的块不以空格打头（行内块开头的空格会被吃掉：「还有 12 天」成了「还有12 天」）', () => {
+  const blocks = (n: React.ReactNode) => [...render(<p>{n}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!);
+  for (const n of [tidy(['下一位：', <b key="b">财神</b>, ' 17日周四']), tidy(['还有', <b key="b">12</b>, ' 天。']), tidy('腊月十六 · 壬寅日，离今天还有 12 天。'), tidy('总格 16（吉），人格 9。')]) {
+    expect(blocks(n).filter((t) => /^\s/.test(t))).toEqual([]);
+  }
+  // 空格没丢：整段的字和原来一样
+  expect(render(<p>{tidy(['下一位：', <b key="b">财神</b>, ' 17日周四'])}</p>).container.textContent).toBe('下一位：财神 17日周四');
+  expect(render(<p>{tidy(['还有', <b key="b">12</b>, ' 天。'])}</p>).container.textContent).toBe('还有12 天。');
+});
 it('没有相邻标点不加 span；短字也收', () => {
   expect(squeeze('普通的一句话。')).toBe('普通的一句话。');
   const { container } = render(<p>{tidy('（甲）、乙')}</p>);

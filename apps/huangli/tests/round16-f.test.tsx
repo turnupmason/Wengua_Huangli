@@ -185,7 +185,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/cutAfter\(t, '：、，；。）」'\)\.flatMap\(\(s\) => s\.split\(\/\(\?=（\)\/\)\)\.map\(\(s, k\) => \{ const x = sqPiece\(s, at, m\);[^\n]*className="alm-nw">\{x\}[^\n]*\(headShow\(b\.text\)\)/); // 续十六：小段里相邻标点收半格 // 2026-12-21：标题「——」显示时换括号，「（」前也可折
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
-    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);
+    expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<p className="pro-intro dj-intro-2">\{tidy\(\['《历学会通》收在《选择》卷五，'/); // 第三十批：自己一段（行首书名号才顶得到左边线），仍是分开的第二行
     expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'展开全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
