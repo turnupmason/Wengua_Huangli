@@ -193,7 +193,7 @@ export default function SuyaoTool() {
                 rows={rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
-              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${when}：${todaySay.replace(/。$/, '')}`, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
+              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1） */, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h">{`${md(res.week[0].date)}起一周，宿曜说宜不宜`}</h3>
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={res.week.map((x, k) => {

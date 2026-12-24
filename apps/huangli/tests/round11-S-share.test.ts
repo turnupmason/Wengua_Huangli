@@ -9,8 +9,8 @@ import { todayZiliao } from '../server/today-extra';
 import type { AlmanacJudgedData, EventId } from '../src/domain/almanacShared';
 import { heedFromCodes } from '../src/domain/calendarShare';
 import { dayShareLines, shareText, type DayShareOpts } from '../src/domain/share';
-import { calmDay, sealOf, shareImageContent, shortLines, todayImageContent } from '../src/domain/shareImage';
-import { todayShare } from '../src/domain/todayShare';
+import { sealOf, shareImageContent, shortLines, todayImageContent } from '../src/domain/shareImage';
+import { calmDay, todayShare } from '../src/domain/todayShare';
 
 const day = (ev: EventId, date: string, couple?: { bride?: string; groom?: string }) => {
   const judged = (eventMonth(date.slice(0, 7), ev, couple).days as AlmanacJudgedData[]).find((d) => d.date === date)!;
@@ -68,10 +68,7 @@ describe('第十一轮：分享图', () => {
     for (const d of ['2026-12-22', '2026-12-25', '2026-12-28', '2027-09-15']) expect(calmDay(img(d))).toEqual(['上班、上学', '平常出门']);
     expect(calmDay(img('2027-01-23'))).toBeNull();
   });
-  it('今日分享的好时辰：白天发写还没过的，都过了就不印（N13-3：晚上六点半的图还写上午 9 点）', () => {
-    const at = (h: number) => todayShare(leafAnswer('2026-12-24'), todayZiliao('2026-12-24').hours, undefined, false, undefined, { clock: { day: '2026-12-24', h } }).hours;
-    expect(at(6)).toMatch(/^好时辰：辰时/);
-    expect(at(12)).not.toContain('辰时');
-    expect(at(23)).toBeUndefined();
+  it('今日分享的好时辰写那一天全天的，不看现在几点（N25g-1 改 N13-3：晚上 9 点以后发的是明天那张）', () => {
+    expect(todayShare(leafAnswer('2026-12-24'), todayZiliao('2026-12-24').hours).hours).toMatch(/^好时辰：辰时/);
   });
 });

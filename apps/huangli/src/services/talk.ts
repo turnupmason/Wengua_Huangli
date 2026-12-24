@@ -7,7 +7,8 @@ import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
 import type { Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
-import { AGAIN_DAYS, DAY_TIP, cellsOf, daysTo, pubSay, talkOf, talksOf, type Talk } from '../domain/talk';
+import { AGAIN_DAYS, DAY_TIP, cellsOf, daysTo, nianOf, pubSay, talkOf, talksOf, tipSay, type Talk } from '../domain/talk';
+import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
@@ -85,12 +86,18 @@ export function keepTalk(t: Talk) {
   const all = readTalks();
   if (t.d === nowClock().day && !all.some((v) => v.d === t.d && v.say && v.key === t.key)) saveTalks([...all.filter((v) => v.d !== t.d), t], t.d);
 }
-/** 发出去的链接带上那件小事是第几样，朋友点开先看到同一句（38d-3）；不是这一池里的，两边本来就一样，不带。 */
-export const tipNo = (d: string): string => { const t = readTalks().find((x) => x.d === d)?.tip?.t, i = DAY_TIP.findIndex((x) => x.t === t); return i < 0 ? '' : String(i); };
-/** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。 */
-export const sharedTip = (d: string) => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? DAY_TIP[Number(m[1])] : undefined; };
-/** 分享图、分享文字开头那句：和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。 */
-export function shareSay(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): string {
-  const x = mineDay(leaf, tiers, { days: [] }), tip = sharedTip(x.d) ?? readTalks().find((t) => t.d === x.d)?.tip;
-  return pubSay(x, tip && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? tip : x.p);
+/** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。b：那天建除的字（「换一句」挑的是那四件里的，号接着往下排）。 */
+export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b)][Number(m[1])] : undefined; };
+/**
+ * 分享图、分享文字开头那句，头一样和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。后面是「换一句」能换的（N13g-3）。
+ * tp：发出去的链接带上那件小事是第几样，朋友点开先看到同一件（38d-3）；不是这一池里的，两边本来就一样，不带。
+ */
+export function shareSays(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): { say: string; tp: string }[] {
+  const x = mineDay(leaf, tiers, { days: [] }), had = sharedTip(x.d, x.b) ?? readTalks().find((t) => t.d === x.d)?.tip;
+  const tip = had && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? had : x.p, jian = jianTips(x.b ?? '');
+  const all = [...DAY_TIP, ...jian], tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
+  const main = { say: pubSay(x, tip), tp: tp(tip.t) };
+  return nianOf(x) ? [main] : [main, ...[tip, ...jian].map((t) => ({ say: tipSay(t), tp: tp(t.t) }))].filter((v, i, xs) => xs.findIndex((w) => w.say === v.say) === i);
 }
+/** 朋友分享来的那天，把发的人那句跟在后面（TodayView）。 */
+export const shareSay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): string => shareSays(leaf, tiers)[0].say;

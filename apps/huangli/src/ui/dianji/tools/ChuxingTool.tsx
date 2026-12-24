@@ -213,7 +213,7 @@ export default function ChuxingTool() {
                   <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
                 ]}
               />
-              <ShareBar tool="出行看日子" path="chuxing" big={`${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}`} lines={[...(best ? [`往${best}最顺`] : []), ...(pickLine ? [`几点出发好：${pickLine}`] : []), ...(no ? [`出远门${no}`] : [])]} />
+              <ShareBar tool="出行看日子" path="chuxing" big={`${md(res.date)}：${tier ? `出行${tier.tier}` : `出行专书说${DAY_SAY[v]}`}`} lines={[...(best ? [`往${best}最顺`] : []), ...(pickLine && !/^今天/.test(pickLine) /* 「今天的好时辰已经过了」只对自己说，不发出去 */ ? [`几点出发好：${pickLine}`] : []), ...(no ? [`出远门${no}`] : [])]} />
               {/* 第十轮 p37-3：八个方向全「不宜」时不摆八个红牌 */}
               {fine.length > 0 && <section>
                 <h3 className="dj-h">这天八个方向</h3>

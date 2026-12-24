@@ -17,7 +17,7 @@
 /* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */
 @media (max-width: 600px) {
   .print-tools > button, .print-tools > .ps-style { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 10px; font-size: var(--fs-sm); }
-  .print-tools > span { flex: 1 1 100%; }
+  .print-tools > span, .print-tools > button.is-send { flex: 1 1 100%; }
 }
 /* L-23：竖排红单整张缩字时，落款、依据、分金说明这些小字不小于 9pt（约 12px），放不下就把整张再缩一点 */
 .print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }

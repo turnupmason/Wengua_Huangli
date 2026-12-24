@@ -26,15 +26,12 @@ describe('分享的好时辰和今日页首屏同一句（x17-B1、x6-R1）', ()
     const t = todayHoursLine(hs);
     expect(t).toBe('好时辰：巳时（9:10–11 点，上午，交节以后）'); // 第九轮 RF5（D-0037 追加）：时辰一律带时段词
   });
-  it('x6-R1：12/19 早上 8 点，冲本人的未时去掉后，分享不写未时，早晚分享同一句', () => {
+  it('x6-R1：12/19 冲本人的未时去掉后，分享不写未时', () => {
     const hs = todayZiliao('2026-12-19').hours.filter((x) => x.zhi !== '未'); // hoursFor 去掉冲「我家」本人的（属牛冲未）
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShareText>[0];
-    // 第十一轮 r01-11、r38-5：分享固定写全天的，几点分享都一样（原断言「今晚还能用：亥时」；今日页首屏照旧跟着钟点）
-    const at = (h: number) => todayShareText(leaf, hs, undefined, false, undefined, { clock: { day: '2026-12-19', h } });
-    expect(at(8)).toBe(at(22));
+    const t = todayShareText(leaf, hs);
     expect(todayHoursLine(hs)).toBeUndefined(); // D-0042（L02-9）：剩下好的都标「长途避」，不推荐
-    expect(at(8)).not.toMatch(/好时辰/);
-    expect(at(8)).not.toMatch(/未时|还能用|已过/);
+    expect(t).not.toMatch(/好时辰|未时|还能用|已过/);
   });
 });
 

@@ -50,7 +50,7 @@ export function Feel() {
     };
     document.addEventListener('click', on, true);
     for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
-    return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
   // 填完一格接着点按钮：格子一失焦，页面多出一行字、按钮挪了位置，这一下就落在空白处。手指没动的，算按下时的那个

@@ -129,7 +129,8 @@ describe('第 11 条：点不出凶日名的，说出是哪部书的逐日表说
     expect(l.smallWhy?.titou).toEqual(['天瘟']); // 回归 rg3 z8-B2：《剋择讲义》俗忌压到凶的点出凶日名，和选日子结论同一主因
     const sum = leafSummary(l.huangHei, l.yi, l.ji, '这天', l.tiers, [], { smallWhy: l.smallWhy }).text;
     expect(sum).toMatch(/理发逢「天瘟」凶日，老书说不宜（不是月忌）/);
-    expect(todayShare(l).summary).toMatch(/理发逢「天瘟」凶日/);
+    expect(todayShare(l).summary).toMatch(/理发[^；。]*这天不宜/); // 发出去的不写凶神名字（N13g-1）
+    expect(todayShare(l).summary).not.toContain('天瘟');
     expect(answerFree('/api/almanac/day', new URLSearchParams('d=2027-07-08')).body).toEqual(l);
   });
   // 2025–2028 逐日核过一遍（四年 1461 天，交付记录）；这里只核 2027 一年，免得全量跑时超时

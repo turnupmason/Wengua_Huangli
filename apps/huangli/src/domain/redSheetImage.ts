@@ -28,18 +28,22 @@ export const cellsOf = (s: string) => s.match(/[\x21-\x7e]+(?: [\x21-\x7e]+)*|./
 const NO_HEAD = new Set([...'。，、：；！？）」》…']);
 const NO_TAIL = new Set([...'（「《']);
 const NUM = /^[〇一二三四五六七八九十百]$/;
+/** 竖排不拆到两栏的词，网页竖排（ProView nobr）、存成的图同一份：干支连「日」（「乙丑｜日」）、「月德吉｜神」「名单｜里」。 */
+export const KEEP = /[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][年月日时]?|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?/g;
 /**
- * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格。
+ * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格；KEEP 里的词。
  * 返回一组组的格。
  */
 export function unitsOf(cells: string[]): string[][] {
-  // 短括号（八格以内，如「（丁亥）」）整个连在一起
+  // 短括号、书名（八格以内，如「（丁亥）」《玉匣记》）整个连在一起
   const glued = new Set<number>();
   cells.forEach((x, i) => {
-    if (x !== '（') return;
-    const j = cells.indexOf('）', i);
+    const j = x === '（' ? cells.indexOf('）', i) : x === '《' ? cells.indexOf('》', i) : -1;
     if (j > i && j - i <= 8) for (let k = i + 1; k <= j; k++) glued.add(k);
   });
+  let n = 0;
+  const at = cells.map((x) => (n += x.length) - x.length);
+  for (const m of cells.join('').matchAll(KEEP)) at.forEach((p, i) => p > m.index && p < m.index + m[0].length && glued.add(i));
   const out: string[][] = [];
   let cur: string[] = [];
   for (let i = 0; i < cells.length; i++) {
@@ -78,11 +82,17 @@ function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): 
         used += len(cell);
       }
     }
+    // 末一栏只剩一个字的（「金匮黄｜道」），从前一栏带一组下来
+    if (cur.length === 1 && !first) { const prev = cols[cols.length - 1].cells, us = unitsOf(prev); if (us.length > 1) cur.unshift(...prev.splice(-us.at(-1)!.length)); }
     if (cur.length) cols.push({ cells: cur, kind: b.kind, first });
   }
   return cols;
 }
 const colW = (kind: RedBlock['kind'], f: number) => (kind === 'seal' ? f * 3.6 : f * SCALE[kind] * 1.55);
+
+/** 每一项前面留的空，分栏线画在正中：小字（「冲猴……」）收的那栏窄，线贴着栏边会压在字上（N39g-7）。第一项前面不画，同预览。 */
+const GAP = 0.8;
+const gaps = (cols: Col[]): number[] => { let n = 0; return cols.map((c) => (c.kind === 'head' && c.first && n++ ? GAP : 0)); };
 
 /** bg：底色，默认红；白事（建房安葬日课有安葬）、勾了「不印红底」的用白底（第五轮裁决 38，G-47；第六轮 G-25）。 */
 export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg = RED_BG) {
@@ -95,7 +105,7 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   // 字号：从大往小试，所有栏的宽度合起来放得进纸宽为止（同 ProView 竖排红单的缩字）
   let f = 40;
   let cols = columns(ctx, blocks, f);
-  while (f > 16 && cols.reduce((n, c) => n + colW(c.kind, f), 0) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
+  while (f > 16 && cols.reduce((n, c) => n + colW(c.kind, f), 0) + gaps(cols).reduce((n, g) => n + g * f, 0) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   // 白底时画一道纸边（同屏幕预览）
@@ -104,18 +114,21 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   let x = W - M;
-  for (const col of cols) {
+  const gap = gaps(cols);
+  for (const [i, col] of cols.entries()) {
+    x -= gap[i] * f;
     const size = f * SCALE[col.kind];
     const w = colW(col.kind, f);
     const cx = x - w / 2;
     // 每一项（用事名）之前画一道分栏线，同打印版 .ps-red-item 的左线
-    if (col.kind === 'head' && col.first) {
+    if (gap[i]) {
+      const lx = x + (gap[i] * f) / 2;
       ctx.save();
       ctx.strokeStyle = 'rgba(40, 10, 5, 0.45)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(x + f * 0.2, M - f * 0.3);
-      ctx.lineTo(x + f * 0.2, H - M + f * 0.3);
+      ctx.moveTo(lx, M - f * 0.3);
+      ctx.lineTo(lx, H - M + f * 0.3);
       ctx.stroke();
       ctx.restore();
     }
@@ -154,6 +167,6 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   }
 }
 
-export async function shareRedSheet(blocks: RedBlock[], name: string, bg?: string): Promise<void> {
-  await sharePng((c) => drawRedSheet(c, blocks, bg), name);
+export async function shareRedSheet(blocks: RedBlock[], name: string, bg?: string, say = ''): Promise<void> {
+  await sharePng((c) => drawRedSheet(c, blocks, bg), name, say);
 }

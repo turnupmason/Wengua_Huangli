@@ -110,7 +110,7 @@ describe('X6、X8、X9、X11 说法', () => {
   it('上任、看病不提还没出生的孩子；圈的日子换事项也在；分享图那行字按事项记、复制文字不带', () => {
     expect(pick).toMatch(/const unbornSay = \(\(ks\) => \(\['titou', 'chuaner'\]\.includes\(event\)/);
     expect(pick).toMatch(/huangli\.restDays/); // 第十轮 p06-8：「只看我点选的日子」改成「我只有这几天能办」，圈的日子一律列出来
-    expect(pick).toMatch(/shareText\(\{ \.\.\.opts\(\), note: undefined,/);
+    expect(pick).toMatch(/shareText\(\{ \.\.\.opts\(\), judged: shown, note: undefined,/);
   });
   it('折叠标题「（按女方出生年）」过这一页的叫法', () => {
     expect(pick).toMatch(/<Shut t=\{sayPage\(`还有 \$\{nv60Rest\.length/);

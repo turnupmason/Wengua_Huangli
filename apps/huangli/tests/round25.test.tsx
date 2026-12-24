@@ -26,7 +26,7 @@ describe('第六批重走', () => {
       const d = new Date(Date.parse('2027-01-24T00:00:00Z') + i * 864e5).toISOString().slice(0, 10), s = loadStore();
       const before = (await forMeDays('2003-06-18', d, 1, s.sets[0]))[0].items.map((x) => x.word);
       localStorage.setItem('huangli.kept.v1', JSON.stringify({ next: [{ name: '在一起满 100 天', date: d, hash: '#/today' }] }));
-      const page = (await forMeDays('2003-06-18', d, 1, s.sets[0]))[0], card = (await forMeCardOn(d, '今天'))!;
+      const page = (await forMeDays('2003-06-18', d, 1, s.sets[0]))[0], card = (await forMeCardOn(d))!;
       if (page.items.some((x, j) => x.word !== before[j])) changed++;
       page.items.forEach((x, j) => { if (!/慢慢来/.test(card.big)) expect(card.lines[j], `${d} ${card.lines[j]}`).toContain(x.word); else expect(page.items.filter((v) => v.word === '缓一缓').length).toBeGreaterThanOrEqual(3); });
       localStorage.removeItem('huangli.kept.v1');
