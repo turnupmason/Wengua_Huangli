@@ -124,7 +124,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     <>
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy(NO_NOTIFY)}</p>}
-      {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<button type="button" onClick={() => void change({}, true)}>现在就问</button></p>}
+      {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<span className="remind-chips"><button type="button" onClick={() => void change({}, true)}>现在就问</button></span></p>}
       {inOrder([
       ['picked', picks.length > 0 && mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],

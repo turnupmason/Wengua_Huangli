@@ -26,12 +26,21 @@ export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest
 /** 等不了的事，好日子还远（far）时，头一个答案给不给最近能办的那天（wait）：官网按月页用，和卡上头一行同一个条件。 */
 export const soonFirst = (e: string, from: string, far?: { date: string }, wait?: { date: string }): boolean => { const o = cardBase(e, from), n = o.soonDays ?? SOON_DAYS; return !!o.soon && !!far && !!wait && daysTo(far.date, from) > n && daysTo(wait.date, from) <= n; };
 
-/** 点到不好的那天「换到」哪天：平常就是卡上头一行；等不了的事，头一行还远、或者在这天前面的，给这天后面两周里能办的（N02-4）。免费、会员同一份。 */
+/** 点到不好的那天「换到」哪天：平常就是卡上头一行；等不了的事，这个月没有好日子、下一个还远的，给这天后面两周里能办的（N02-4）。免费、会员同一份。 */
 export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d: string): TeaserDay | undefined => {
-  if (!o.soon || !first || (good(first) ? daysTo(first.date, d) <= SOON_DAYS : first.date > d)) return first;
+  if (!o.soon || !first || (good(first) ? first.date.startsWith(o.month) || daysTo(first.date, d) <= SOON_DAYS : first.date > d)) return first;
   const xs = (t.days ?? []).filter((x) => x.date > d && daysTo(x.date, d) <= SOON_DAYS && !o.skip?.includes(x.date) && (!o.onlyWork || !o.office || o.office(x.date)));
   return xs.find((x) => o.office?.(x.date)) ?? xs[0] ?? first;
 };
+
+/** 点的这天后面、和 top 一样好的：先给「最好的一天」，再先周末（要对方上班的先上班日）；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
+export const laterDay = (rows: CardRow[], top: { date: string; tier: string }, d: string, o: CardOpts): CardRow | undefined => {
+  const same = rows.filter((c) => c.day.tier === top.tier), late = same.filter((c) => c.day.date > d), of = (xs: CardRow[]) => xs.find((c) => c.tags.some((t) => /^(本|\d+)月最好的一天$/.test(t)));
+  return of(late) ?? late.find((c) => (o.office ?? o.weekend)(c.day.date)) ?? late[0] ?? (top.date === o.today ? rows.find((c) => c.day.date !== o.today && good(c.day)) : undefined) ?? of(same);
+};
+
+/** 头一行逢鬼月、中元的，「换到」给后面不逢的好日子；没有的照旧（会员那边同样让开）。 */
+export const offGhost = (rows: CardRow[]): CardRow[] => { const g = (c?: CardRow) => /鬼月|中元/.test(c?.day.sj ?? ''), ok = rows.filter((c) => good(c.day) && !g(c)); return g(rows[0]) && ok.length ? ok : rows; };
 
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {

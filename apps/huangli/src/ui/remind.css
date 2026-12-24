@@ -19,6 +19,7 @@
 .remind-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--xiong-bg); color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
 .remind-lines, .remind-steps { margin: 0; padding-left: 1.2em; font: var(--fs-md) / 1.7 var(--sn); color: var(--mo); }
 .remind-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.remind-warn > .remind-chips { margin-top: 8px; }
 .remind-chips button, .remind-other button, .remind-page .add-cal button, .remind-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: none; cursor: pointer; }
 .remind-chips button { font-weight: 400; }
 .remind-chips button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--mo); font-weight: 600; }

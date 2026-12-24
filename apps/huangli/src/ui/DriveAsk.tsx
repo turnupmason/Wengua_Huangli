@@ -38,7 +38,7 @@ export function Trips({ today, date }: { today: string; date: string }) {
   const at = goAt(xs[0]?.date ?? today, x), same = !!at && xs.every((v) => goAt(v.date, x) === at); // 都是一个钟点走的，只在上头写一回
   return !xs.length ? null : <div className="next-steps is-trips">
     <h3>{tidy(`往后 ${xs.length} 趟${same ? `，都是 ${clockOf(at)}走` : ''}`)}</h3>
-    <ul>{xs.map((v) => <li key={v.date}><a href={`#/pick?e=chuxing&m=${v.date.slice(0, 7)}&d=${v.date}`}><b>{`${mdOf(v.date)}（${weekOf(v.date)}）`}</b></a><span><Phrases s={(same ? v.say.replace(/^[^，]*走，?/, '') : v.say) || '照常走'} /></span></li>)}</ul>
+    <ul>{xs.map((v) => <li key={v.date}><a href={`#/pick?e=chuxing&m=${v.date.slice(0, 7)}&d=${v.date}`}><b>{`${mdOf(v.date)}（${weekOf(v.date)}）`}</b><span className="go" aria-hidden="true"> ›</span></a><span><Phrases s={(same ? v.say.replace(/^[^，]*走，?/, '') : v.say) || '照常走'} /></span></li>)}</ul>
   </div>;
 }
 /** date 给了：这一天定了出远门，能填几点走；clocked：那一格上面已经有了；up：每周哪几天那一块顶上已经有了。onQuit：说了不跑车，外面那一行要收走的，这句话由外面说。 */

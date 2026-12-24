@@ -12,7 +12,7 @@ import { recentSheets } from '../src/domain/pro';
 import { wedHit } from '../src/domain/proHours';
 import { notices } from '../src/domain/remind';
 import { pickedPlan } from '../src/services/homePlan';
-import { rowSay, swapDay, warnSay } from '../src/domain/pickCard';
+import { laterDay, offGhost, rowSay, swapDay, warnSay } from '../src/domain/pickCard';
 import type { Jia } from '../src/services/jia';
 import { see, setup, tap } from './one-voice/kit';
 
@@ -399,10 +399,14 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
     expect(swapDay(t, o, first, '2027-02-20')).toBe(first); // 后面两周没有
     expect(swapDay(t, {} as never, first, '2026-12-31')).toBe(first);
     expect(swapDay(t, o, undefined, '2026-12-31')).toBeUndefined();
+    // 点的那个月里就有好日子的，给那天，不拿周六的「平」来换（签约 4/10：4月27日上吉，不是4月17日平）
+    const apr = { ...(o as object), month: '2027-04' } as never, best = { date: '2027-04-27', tier: '上吉' } as never;
+    expect(swapDay({ days: [{ date: '2027-04-17', tier: '平' }] } as never, apr, best, '2027-04-10')).toBe(best);
+    expect(swapDay({ days: [{ date: '2027-04-17', tier: '平' }] } as never, apr, { date: '2027-05-27', tier: '上吉' } as never, '2027-04-10')?.date).toBe('2027-04-17');
   });
   it('点同一天，免费和会员「换到」同一天，也不叫人换到今天', async () => {
     const got: string[] = [];
-    for (const [e, d, jia] of [['qiyue', '2026-12-29', N24], ['qiyue', '2027-01-03', N19], ['yanke', '2026-12-29', N24], ['yanke', '2027-01-07', N24], ['titou', '2027-01-07', N19]] as const) {
+    for (const [e, d, jia] of [['qiyue', '2026-12-29', N24], ['qiyue', '2027-01-03', N19], ['yanke', '2026-12-29', N24], ['yanke', '2027-01-07', N24], ['titou', '2027-01-07', N19], ['qiyue', '2027-02-10', N19], ['titou', '2027-02-24', N19], ['qiyue', '2027-04-10', N19], ['yanke', '2027-04-10', N19], ['banjia', '2027-08-12', N19], ['yanke', '2027-08-12', N19]] as const) {
       const xs: string[] = [];
       for (const member of [false, true]) { at('2026-12-24T09:20'); xs.push(strip(await see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { member, jia, tag: `swap${e}${d}${member}`, act: waitFor('.pick-now-row') }))); }
       got.push(`${e} ${d}：${xs.join('｜')}`);
@@ -410,7 +414,28 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
       expect(xs[0]).not.toBe('12月24日');
     }
     expect(got.join('\n')).toMatch(/qiyue 2027-01-03：1月4日｜1月4日/);
-  }, 180000);
+    // 二月只有除夕（2/5）是上吉：点它后面的日子，两种人都给后面一样好的上班日，不叫人往回签
+    expect(got.join('\n')).toMatch(/qiyue 2027-02-10：3月29日｜3月29日/);
+    // 一样好的先给周末；鬼月里搬家不叫人换到鬼月的另一天
+    expect(got.join('\n')).toMatch(/yanke 2027-04-10：4月17日｜4月17日/);
+    expect(got.join('\n')).toMatch(/banjia 2027-08-12：9月11日｜9月11日/);
+    expect(got.join('\n')).toMatch(/yanke 2027-08-12：9月11日｜9月11日/);
+  }, 300000);
+  it('点的这天后面还有一样好的给哪天：「最好的一天」先，再先周末（要对方上班的先上班日）；都在前面给最好的；最好的就是今天，差一点的也行', () => {
+    const row = (date: string, tier: string, ...tags: string[]) => ({ day: { date, tier }, tags });
+    const wk = (d: string) => [0, 6].includes(new Date(d).getUTCDay()), o = { today: '2026-12-24', weekend: wk } as never, off = { today: '2026-12-24', weekend: wk, office: (d: string) => !wk(d) } as never;
+    const rows = [row('2027-02-05', '上吉', '2月最好的一天'), row('2027-02-02', '平'), row('2027-03-29', '上吉'), row('2027-03-06', '上吉', '最近的周末好日子')], top = rows[0].day;
+    expect(laterDay(rows, top, '2027-02-10', o)?.day.date).toBe('2027-03-06');
+    expect(laterDay(rows, top, '2027-02-10', off)?.day.date).toBe('2027-03-29');
+    expect(laterDay(rows, top, '2027-02-03', o)?.day.date).toBe('2027-02-05');
+    expect(laterDay(rows.slice(1, 2), top, '2027-02-10', o)).toBeUndefined();
+    expect(laterDay([rows[0], row('2027-02-14', '次吉')], top, '2027-02-20', { today: '2027-02-05', weekend: wk } as never)?.day.date).toBe('2027-02-14'); // 最好的就是今天
+    expect(laterDay([row('2027-02-02', '上吉', '2月最早的好日子'), row('2027-02-14', '上吉', '2月最好的一天')], { date: '2027-02-02', tier: '上吉' }, '2027-02-24', o)?.day.date).toBe('2027-02-14'); // 都在前面：给这个月最好的
+    const ghost = { day: { date: '2027-08-06', tier: '上吉', sj: '农历七月（鬼月）' }, tags: ['8月最好的一天'] };
+    expect(offGhost([ghost, row('2027-08-14', '平'), row('2027-09-11', '上吉')] as never).map((c) => c.day.date)).toEqual(['2027-09-11']);
+    expect(offGhost([ghost, row('2027-08-14', '平')] as never)).toHaveLength(2); // 没有别的好日子的照旧
+    expect(offGhost([row('2027-07-14', '平'), ghost] as never)).toHaveLength(2); // 头一行不逢的不动
+  });
   it('下面那颗「换到」就在这几天里、一样好：不再另指一天（元旦三天）', async () => {
     for (const member of [false, true]) {
       at('2026-12-24T09:20');
@@ -423,6 +448,14 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
 });
 
 describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
+  it('整行能点的：按下去不缩，点右边的「›」也算数', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    // 按下去缩一点（scale）会把铺满整行的那层收回到字那么大，手指底下就空了
+    const css = (readdirSync('src', { recursive: true }) as string[]).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`src/${f}`, 'utf8')).join('\n');
+    const wide = [...css.matchAll(/([^{}\n]*)::(?:before|after) \{ content: ''; position: absolute; inset: 0; \}/g)].map((m) => m[1].trim().split(/[ >]+/).pop()!);
+    expect(wide.length).toBeGreaterThan(2);
+    for (const w of wide) expect(css, w).toMatch(new RegExp(`${w.replace('.', '\\.')}:active \\{ scale: none !important; \\}`));
+  });
   it('停下来的地方都给页头让出刘海那一截；折叠里那排按钮不往上缩', async () => {
     const { readFileSync, readdirSync } = await import('node:fs');
     const css = (readdirSync('src', { recursive: true }) as string[]).filter((f) => f.endsWith('.css')).map((f) => [f.replace(/\\/g, '/'), readFileSync(`src/${f}`, 'utf8')] as const);
@@ -430,6 +463,7 @@ describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
     const bare = css.flatMap(([f, s]) => [...s.matchAll(/([^{}]*)\{[^{}]*scroll-margin-(?:top|block|block-start): ?(\d+)px/g)].filter((m) => Number(m[2]) > 40).map((m) => `${f} ${m[1].trim().split('\n').pop()!.trim()}`));
     expect(bare).toEqual(['almanac.css .alm-jia', 'app.css .alm-list']);
     expect(css.find(([f]) => f.endsWith('toolResults.css'))![1]).toMatch(/details > \.dj-chips \{ margin-top: 8px; \}/);
+    expect(css.find(([f]) => f.endsWith('ui/next.css'))![1]).toMatch(/is-trips li > span \{ display: block; \}/); // 往后几趟：一句话横着写，不一个半句占一行
   });
   it('存图、复制的话：手机不说右键，电脑不说长按', async () => {
     const { readFileSync, readdirSync } = await import('node:fs');

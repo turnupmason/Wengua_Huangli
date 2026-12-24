@@ -19,6 +19,7 @@
 .mine-year li { position: relative; }
 .mine-year li > a { display: flex; align-items: flex-start; min-height: 44px; box-sizing: border-box; padding-top: 6px; white-space: nowrap; font-weight: 400; text-decoration: none; }
 .mine-year li > a::after { content: ''; position: absolute; inset: 0; } /* 整行都能点 */
+.mine-year li > a:active { scale: none !important; }
 .mine-year li > span { display: grid; padding: 6px 0; overflow-wrap: anywhere; }
 .mine-year li.is-fest b { font-weight: 400; }
 .mine-year .home-acts { margin-top: 6px; }

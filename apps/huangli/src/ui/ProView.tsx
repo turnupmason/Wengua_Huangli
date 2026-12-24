@@ -709,7 +709,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
                 <button type="button" onClick={() => down(proHash(c.id))}>
                   {/* N39-9：大字写客人和哪天办，编号放小字 */}
                   <b>{tidyUser(orderTitle(c))}</b>
-                  <small>{tidyUser([soonSay(c), KE_TYPES[c.type].label, c.home ? '家用版' : '专业版', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿', `编号 ${c.id}`].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}</small>
+                  <small>{tidyUser(`${[soonSay(c), KE_TYPES[c.type].label, c.home ? '家用版' : '专业版', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */}，`)}<span className="alm-nw">编号 {c.id}</span></small>
                 </button>
               </li>
             ))}

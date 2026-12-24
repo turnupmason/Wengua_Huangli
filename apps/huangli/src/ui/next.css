@@ -38,7 +38,10 @@
 .next-steps li > :is(time, a) { white-space: nowrap; }
 .alm-pick > .next-thing { margin: 12px 0; } /* 搜「出车」的，每周哪几天放在答案卡下面 */
 .next-prep > .remind-chips, .next-prep > .remind-chips + * { margin-top: 10px; }
-.next-steps.is-trips li { display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; column-gap: 12px; } /* 短的和日子同一行，长的整句落到下一行 */
+.next-steps.is-trips li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; column-gap: 12px; } /* 短的和日子同一行，长的整句落到下一行 */
+.next-steps.is-trips li > span { display: block; }
+.next-steps.is-trips a::after { content: ''; position: absolute; inset: 0; } /* 整行能点 */
+.next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
