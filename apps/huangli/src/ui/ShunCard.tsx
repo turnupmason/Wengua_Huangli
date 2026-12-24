@@ -4,7 +4,7 @@ import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
 import { homeNow } from '../services/digest';
-import { askSide, meBirth, useJia, yearGz } from '../services/jia';
+import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
 import { tidy, tidyUser } from './tidy';
@@ -59,7 +59,7 @@ export function ShunCard() {
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
   if (!ask || (!x && !may)) return null;
-  const title = shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '');
+  const title = shunTitle(all, birth ? gzFor(jia, birth)?.[1] ?? '' : '');
   return (
     <section className="shun-card" aria-label={had ? '过得顺不顺' : `${name}过得顺不顺`}>
       {!had && <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>}

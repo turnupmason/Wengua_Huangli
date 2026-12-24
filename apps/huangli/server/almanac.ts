@@ -41,7 +41,7 @@ import { say } from '../src/domain/say';
 import { leastDay, noneWhy } from '../src/domain/noGood';
 import { rowCard } from '../src/domain/pickCard';
 import { ZANG_EV } from '../src/domain/calendarShare';
-import { booksAgainst, lateSay, onlyHours } from '../src/domain/rank';
+import { bestIn, booksAgainst, lateSay, onlyHours } from '../src/domain/rank';
 import { XIAO } from '../src/domain/dayTip';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, b050Note, b050Of, binlangDay, eclipseSay, huibiOf, ziliaoOf, type B5Ctx } from './b050';
 
@@ -985,7 +985,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const ahead = shown.filter((d) => !from || d.date >= from);
   const ok = ahead.filter((d) => isGood(d) && !noHourDay(d));
   const day = (d: AlmanacJudgedData): DayTier => ({ date: d.date, tier: tierOf(d) });
-  const late = (d: (typeof ok)[number]) => ((x) => (x ? { late: x } : hourAt(event, d.date, d.cautions, zhu, couple, tz)))(lateSay(d, event));
+  const late = (d: (typeof ok)[number]) => ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz));
   const plainDay = event === 'chuxing' && !ok.length ? ahead.filter((d) => isGood(d) && d.date !== today).sort(compareZonghe)[0] : undefined; // 出远门的先给「平」、只是白天没有好钟点的那天，不推凶日（N18-X、37c-6）；就是今天的另有一句「定了今天走的照常走」（r22c-1）
   const least = plainDay ?? (!ok.length && event !== 'jiaqu' ? leastDay(ahead) : undefined); // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
@@ -1041,7 +1041,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   const wk = [...(good.length > flat ? pickable.filter((d) => tierOf(d) !== '平') : pickable)].sort((a, b) => (a.date < b.date ? -1 : 1)).find((d) => isWeekend(d.date) && !skip?.has(d.date));
   // 回归 rg2 Q1、v10-B5：免费那一句也说这天逢的俗忌（元宵、大年初一、辰日……），和会员卡同一认法；入殓、出殡几天内照用的给 soon
   const sjOf = (d: AlmanacJudgedData) => sjName(d.cautions);
-  const only = (d: AlmanacJudgedData) => (work ? {} /* 领证不说接亲的钟点（r14-5） */ : ((x) => (x ? { late: x } : hourAt(event, d.date, d.cautions, zhu, couple, tz)))(lateSay(d, event))); // 点了名的好日子只有几点能用的，都写明
+  const only = (d: AlmanacJudgedData) => (work ? {} /* 领证不说接亲的钟点（r14-5） */ : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz))); // 点了名的好日子只有几点能用的，都写明
   const near = kidNear && top[0] && kidNear.date !== top[0].date ? { near: { date: kidNear.date, tier: tierOf(kidNear), ...only(kidNear) /* 只有几点能用的也写（r23e-4） */ } } : {};
   const weekend = wk && wk.date !== top[0]?.date && wk.date !== kidNear?.date /* 第八轮二 share#3：「满月后最近的好日子」已是这天，不说第二遍 */ ? { weekend: { date: wk.date, tier: tierOf(wk), ...only(wk), ...(sjOf(wk) ? { sj: sjOf(wk) } : {}) } } : {};
   // 第十二轮回归 j1-4：丧事「最近能用」跳过的更早几天（俗忌、冲过世的人），免费也说为什么排后（同会员列表）
@@ -1116,7 +1116,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
  */
 /** why：只问一件事一天时，连定这个等级的那一份也给，页面据此说一句原因（D-0039：坏消息的原因免费）。 */
 /** h：今天已经几点（只在 why 时用），过了的钟点不推荐。 */
-export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false, h = 0): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; /** 好时辰到几点为止（goneToday）；到这件事时段末尾的不写 */ till?: number; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData; hour?: string }[] }[] } {
+export function oftenOf(date: string, n: number, items: { e: EventId; couple?: Couple; zhu?: Zhu }[], tz?: Tz, why = false, h = 0): { days: { date: string; tiers: { tier: ZongTier; none?: true; only?: string; /** only 里最好的一段（rank.ts bestIn） */ best?: string; /** 好时辰到几点为止（goneToday）；到这件事时段末尾的不写 */ till?: number; wg?: string; tzDiff?: { bj: ZongTier; hours: string }; j?: AlmanacJudgedData; hour?: string }[] }[] } {
   return {
     days: Array.from({ length: n }, (_, k) => addDays(date, k)).filter((d) => d <= MAX_DAY).map((d) => ({
       date: d,
@@ -1124,7 +1124,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e) } : {}), ...(isGood(j) && j.till && !NO_HOUR.has(e) ? { till: j.till } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple, undefined, endedBy(h)).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e), ...((b) => (b ? { best: b } : {}))(bestIn(onlyHours(j, e), hourAt(e, d, j.cautions, zhu, couple, tz).hour)) } : {}), ...(isGood(j) && j.till && !NO_HOUR.has(e) ? { till: j.till } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple, undefined, endedBy(h)).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
       }),
     })),
   };

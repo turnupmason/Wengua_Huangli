@@ -471,7 +471,20 @@ export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j:
   if (!j || (ch.custom && (chongWho(c, itemId, j.ganzhi).length || oddDay(j)))) return [];
   // 第六轮 G-16：这天没有能用的时辰（或定的时辰在交节以前、交节以后才能用）的，不列好处
   if (j.cautions?.some((x) => x.startsWith('这天没有能用的时辰') || (/^只有[^：]+以后能用：/.test(x) && (!proTime(ch.hour ?? '') || preJieHour(j.date, ch.hour))))) return [];
-  return clientReasons(j);
+  // 第三十批 7-7：好处不到两条的（几部书的名单里没有这天），拿和事主相合的那几条（六合、贵人、禄……候选卡、核对单上本来就有）补上，客户单不再整格空着；寅亥、巳申既六合又相破，不拿来印
+  const base = clientReasons(j);
+  const fit = base.length < 2 && isGood(j) ? (j.zonghe?.xz?.good ?? []).filter((x) => !/日支[寅亥巳申]与本命[寅亥巳申]六合/.test(x)).map((x) => proXz(x, { type: c.type, grave: itemId === 'anzang', shan: (itemId === 'anzang' ? c.fen ?? c.shan : c.shan)?.shan, date: j.date, owners: ownersOf(c, itemId, swapOfItem(c, itemId)) })) : [];
+  return [...base, ...fit.filter((x) => !base.includes(x))].slice(0, 2);
+}
+/** 相主的话里「事主」「女主人」换成这张单子上的称呼（原在 ProView）。 */
+export function ownersOf(c: Commission, itemId: string, swap = false): Record<string, string> {
+  const ps = peopleOf(c, itemId).map(([w, g]) => [w, g.replace('?', '')] as [string, string]);
+  const o: Record<string, string> = {};
+  for (const [w, g] of ps) for (const ch of g) o[ch] = o[ch] && o[ch] !== w ? `${o[ch]}和${w}` : w;
+  // 第六轮 G-40：婚嫁的纳采、安床按新人生年看（新郎为主），「事主」就是新郎（只填新娘的是新娘），不叫「主事人」
+  if (c.type === 'marriage') Object.assign(o, { 事主: c.couple?.groomGz ? '新郎' : '新娘', 女主人: '新娘' });
+  else Object.assign(o, swap ? { 事主: '女主人', 女主人: zhaiNames(c)[0] } : { 事主: mainName(c, itemId), 女主人: '女主人' }, itemId === 'anzang' ? { 祭主: mainName(c, itemId) } : {});
+  return o;
 }
 /**
  * 要不要问「此日另有不宜」：自定的日子；或在候选里、但手填的时辰在交节以前，按上个月算成了凶（第六轮 G-66）。j 已按时辰换过（byHour）。
@@ -909,6 +922,7 @@ export const xzGoodTail = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe' | 'ji'>
 export const joinParen = (a: string, b: string) => (a.endsWith('）') && b.startsWith('（') ? `${a.slice(0, -1)}，${b.slice(1)}` : a + b);
 
 type DayLike = Pick<AlmanacJudgedData, 'date' | 'zonghe'> & { cautions?: string[] };
+const lcOf = (y: number): string => Solar.fromYmd(y, 3, 1).getLunar().getJieQiTable()['立春'].toYmd();
 /** 候选为 0 天时的真正原因（第三轮 u2、m2、u5）：日子都已过去；或整段都犯的年份忌（岁破、三煞、年克、太岁冲）；否则说几天各是什么等级。 */
 /** later：服务器往后找到的最近一天（丧事）；在下一个立春以后的，不说「换年后再看」（回归 F-83）。 */
 export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; grave?: boolean; shan?: string; later?: string | null; nextDown?: { year: number; why: string[] } | null }): string {
@@ -937,7 +951,6 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
   if (all.length) {
     // 第四轮 G-53：整年都犯的，说到哪一天以后才不犯（下一个立春）
     const last = future[future.length - 1].date;
-    const lcOf = (y: number): string => Solar.fromYmd(y, 3, 1).getLunar().getJieQiTable()['立春'].toYmd();
     const lc = lcOf(Number(last.slice(0, 4))) > last ? lcOf(Number(last.slice(0, 4))) : lcOf(Number(last.slice(0, 4)) + 1);
     const yearly = [...byYear.keys()].length === 1;
     // 第五轮 F-42：下一年可能又犯别的（如岁破），不说「以后就不犯」
@@ -954,7 +967,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
       const tail = o.later ? '最早能办的日子见下面' : '可以再往后看看，不用等到换年';
       // 补做2（z12-A2）：连「平」都没有的（年克再加这些天本身的不利），不说「没有一天到次吉」（读着像有「平」可退）
       const anyFlat = future.some((d) => d.zonghe?.tier === '平');
-      return `${inSpan}${sd}：这一年办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
+      return `${inSpan}里，${sd}：这一年办都要差一些（不是不能办），${anyFlat ? '所以没有一天到「次吉」以上' : '加上这些天本身的不利，没有一天到「平」以上'}；${tail}。${hourNote}`;
     }
     // 第九轮 J3（m3-B6）：只降一等的（年克山家等）不列进「挑不出」的原因，只说真正挡住的那几条
     const hard = items.filter((x) => vetoed.has(x));
@@ -964,7 +977,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     const nGz = o.nextDown ? yearGzOf(`${o.nextDown.year}-06-01`) : '';
     const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter((x) => x && !items.some((y) => y.includes(`${nGz}年`) && y.includes(x)));
     const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year} 年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
-    return `${inSpan}${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
+    return `${inSpan}里，${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
   const parts = (['平', '凶', '大凶'] as const).map((t) => (n(t) ? `${t} ${n(t)} 天` : '')).filter(Boolean);
@@ -975,13 +988,20 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
  * D-0037 Q9 A（创始人 2026-12-19，v15、x4）：安门维持看房子（店）坐山；所看的日子每一天都因坐山逢今年三煞挑不出时，卡上直说「房子坐酉山，今年犯三煞，
  * 装大门要等明年」（入宅、拜神入伙排在装门之后，也跟着等）。不改判定。不是这种情况的给空。
  */
+/** 第三十批 7-1：候选的那一年不是眼下这一年（年底排明年立春以后的日子）的，不说「今年」「明年」，写明哪一年、等到哪年立春。[这一年, 等到, 跟着等到] */
+export const shaYears = (date: string, today: string): [string, string, string] => {
+  if (yearGzOf(date) === yearGzOf(today)) return ['今年', '明年', '明年'];
+  const y = Number(date.slice(0, 4));
+  return [`${yearGzOf(date)}年`, ` ${date >= lcOf(y) ? y + 1 : y} 年立春以后`, '到那时'];
+};
 export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruzhai?: boolean } = {}): string {
   const fut = days.filter((d) => d.date >= today);
   const shanOf = (d: DayLike) => (d.zonghe?.xz?.veto ?? []).map((x) => /^房子坐向（(\S+?)山）今年逢(?:坐|兼向)?三煞/.exec(x)?.[1]).find(Boolean);
   if (!fut.length || !fut.every(shanOf)) return '';
   const home = o.shop ? '店' : '房子';
   const sh = shanOf(fut[0])!;
-  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，今年不宜装${o.shop ? '店' : '大'}门，要等明年（立春以后）${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也跟着等明年（下面的${o.shop ? '拜神入伙' : '入宅'}先没算装门，照常排）` : ''}。这是整年的讲究，不是这些天本身不好`;
+  const [yr, till, too] = shaYears(fut[0].date, today);
+  return `${home}坐${sh}山（${o.shop ? '店' : '大'}门朝${menXiang(sh).dir}），${yearGzOf(fut[0].date)}年犯三煞：按坐山算，${yr === '今年' ? '今年' : '这一年'}不宜装${o.shop ? '店' : '大'}门，要等${till}${yr === '今年' ? '（立春以后）' : ''}${o.ruzhai ? `；要先装好门再${o.shop ? '拜神入伙' : '入宅'}的，也跟着等${too}（下面的${o.shop ? '拜神入伙' : '入宅'}先没算装门，照常排）` : ''}。这是整年的讲究，不是这些天本身不好`;
 }
 
 /** 重印：总是按定稿快照，注明与现行规则是否一致。 */
@@ -1868,7 +1888,8 @@ export function hourText(hour: string, date: string, ev?: string): string {
   const h = hour.replace(/時/g, '时').replace(/點/g, '点');
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
   if (zhi === '午' && noonNote(ev) && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
-  return zhi === '子' && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}，${hourTag('子')}）` : h;
+  // 第三十批 7-16：写「早子时」「晚子时」「夜子时」的是师傅自己的分法，照原样印，不替他补成整个子时的钟点（原来「早子时（前一晚 23 点到当天 1 点）」）
+  return zhi === '子' && !/[早晚夜]子时/.test(h) && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}，${hourTag('子')}）` : h;
 }
 
 /**

@@ -16,8 +16,8 @@ import { REST, sadTip } from './homeSay';
 import { saidAvoid, type Trip } from './drive';
 
 /** 「今天对你」的一格，say 是首屏小格里那半句；not：这句不拿来打头（和存下的那位正好要缓一缓，见别人顺也不大声说）。 */
-export interface Cell { k: Kind; word: Word; name: string; say: string; not?: boolean }
-export const cellsOf = (f: Pick<ForMe, 'items'>): Cell[] => f.items.map((x) => ({ k: x.kind, word: x.word, name: x.name, say: shortSay(x.say), ...(x.not ? { not: true } : {}) }));
+export interface Cell { k: Kind; word: Word; name: string; say: string; not?: boolean; small?: boolean }
+export const cellsOf = (f: Pick<ForMe, 'items'>): Cell[] => f.items.map((x) => ({ k: x.kind, word: x.word, name: x.name, say: shortSay(x.say), ...(x.not ? { not: true } : {}), ...(x.small ? { small: true } : {}) }));
 /** 打头的那一格：head「花钱顺」。 */
 export interface Lead { k: Kind; slow: boolean; head: string; say: string }
 /**
@@ -33,7 +33,7 @@ const at = <T,>(xs: readonly T[], n: number): T => xs[((n % xs.length) + xs.leng
 export { REST };
 
 const HEAD: Record<Kind, string> = { ren: '见面', shi: '办事', qian: '花钱', men: '出门' };
-const leadOf = (x: Cell): Lead => { const slow = x.word === '缓一缓'; return { k: x.k, slow, head: `${/^(平|日)常/.test(x.name) && x.k !== 'ren' ? '平常' : ''}${HEAD[x.k]}${slow ? '缓一缓' : '顺'}`, say: x.say }; };
+const leadOf = (x: Cell): Lead => { const slow = x.word === '缓一缓'; return { k: x.k, slow, head: `${x.small && x.k !== 'ren' ? '平常' : ''}${HEAD[x.k]}${slow ? '缓一缓' : '顺'}`, say: x.say }; };
 const TIDY = /扔|旧|换季|清理|清清|清过期|收拾(?!打扮)|归置|包装|闲置|退掉/;
 /** 头一个周日（书里「扫舍宇」正排在这天，dayTip.ts SLOT）、第二个周六。 */
 const tidyDay = (d: string) => [7, 13].includes((dayNo(d) + 4) % 14);

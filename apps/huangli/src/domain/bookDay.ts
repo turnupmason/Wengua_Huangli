@@ -76,7 +76,7 @@ const CAIYI_BAD = /病|盗|坏|毒|厄|灾|火|丧|夺|丢|减少|老鼠/;
 const PART_SAY: Record<string, string> = {
   尻: '尾骨、屁股一带', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
   发际: '额头的发际', 胃脘: '胃部', 遍身: '全身', 气冲: '小腹下方、大腿根一带', 腹内: '肚子里', 足趺: '脚背', 伏兔: '大腿前侧',
-  肝俞: '背上肝俞穴一带', 手阳明两胁: '两肋', 足阳明: '腿上足阳明经一线', 阴: '阴部', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
+  肝俞: '背上肝俞穴一带', 手阳明两胁: '手臂上手阳明经一线和两肋', 足阳明: '腿上足阳明经一线', 阴: '阴部', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
 };
 const join = (a: string[] | null | undefined) => (a ?? []).map(s).join('、');
 const line = (label: string, text: string | undefined | null): BookLine[] => (text ? [{ label, text }] : []);
@@ -252,7 +252,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   const dm = tables['B064-dimujing.json']?.years.find((x: { gz: string }) => x.gz === gz);
   if (dm) {
     out.push({
-      book: '《太岁地母经》',
+      book: '《地母经》',
       title: `${gz}年地母经`,
       plain: DIMU_BAIHUA[gz] ?? '',
       // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
@@ -269,7 +269,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   if (yq) {
     const dy = yq.dayun;
     out.push({
-      book: '《素问》',
+      book: '《黄帝内经·素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
       // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
       // 推算 C10：「这一年寒气偏重；上半年偏热」看着打架——写明各按哪一样推的

@@ -25,7 +25,18 @@
 .alm-rows .is-warn dt { color: var(--xiong); }
 .alm-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }
 .alm-row-head:empty { display: none; }
-.alm-row-head b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
+.alm-row-head b { font: 600 var(--fs-lg)/1.4 var(--hd); color: var(--mo); } /* 免费版几部书名连着写会折行，行距照标题的 1.4 */
+/* 每行打头的书名号、折叠那句打头的书名号顶到左边线（和下面的正文一条线；D-0046 第七节「行首的开括号」）。这两处开头一定没有别的字，才敢按「头一个」认 */
+@supports not (text-spacing-trim: normal) {
+  .alm-row-head > b:first-child > :is(.alm-book-go, .tw):first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .alm-row-head > b:first-child > .alm-book-go:first-child > .tw:first-child > .alm-nw:has(> .pq-0:first-child):first-child,
+  .alm-row-head > b:first-child > .pq-0:first-child,
+  .alm-listquote > summary > span:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .alm-listquote > summary > span:first-child > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  /* 几部书名挨着排（「》《」）：后一个书名号也收半格，和相邻标点一个规矩；折到第二行时正好顶到左边线 */
+  .alm-book-go + .alm-book-go > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .alm-book-go + .alm-book-go > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+}
 .alm-tag { padding: 0 9px; border-radius: 999px; font: 600 var(--fs-sm)/1.6 var(--sn); }
 .alm-tag.is-yi { background: var(--ji-bg); color: var(--ji); }
 .alm-tag.is-ji { background: var(--xiong-bg); color: var(--xiong); }

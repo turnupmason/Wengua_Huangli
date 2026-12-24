@@ -4,7 +4,7 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
@@ -61,9 +61,9 @@ const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p
 
 /**
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。
- * flip：晚上 9 点以后先给明天的，头上一个按钮换回今天的。
+ * flip：晚上 9 点以后先给明天的，头上一个按钮换回今天的。said：同一屏上那句首句（晚上是顶上「明天…」那行），它引了哪一格，那一格换一句（N03f-3）。
  */
-export function ForMe({ date, member = false, ask = false, onClose, onDay, flip }: { date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void } }) {
+export function ForMe({ date, member = false, ask = false, onClose, onDay, flip, said }: { date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void }; said?: string }) {
   const { me, other, jia } = useWho();
   const today = nowClock().day;
   const tm = plus(today, 1);
@@ -83,7 +83,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   // 四件全缓的、刚填完生日的，说最近哪天顺（L04-4、L05-12、L06-5、L02-2）
   const best = near && f && days ? bestOf(f, days) : undefined;
   const only = day === '这天' && !member; // 别的日子免费仍是一句，和原来「给你的一句」一样
-  const items = f && only ? [f.items.find((x) => x.word === '顺') ?? f.items.find((x) => x.word === '照常') ?? f.items[0]] : f?.items;
+  const items = f && only ? [f.items.find((x) => x.word === '顺') ?? f.items.find((x) => x.word === '照常') ?? f.items[0]] : f?.items.map((x) => ({ ...x, say: cellSay(x, said) }));
   const calm = !!homeNow(today).yue?.(date); // 坐月子的只说那句话，不标顺不顺（r40-新4：标「顺」，又叫客人先不来）
   const slow = !!f && !only && allSlow(f);
   const on = items?.filter((x) => x.kind === open || (slow && open === 'all'));
@@ -170,7 +170,7 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
     <div className="fm-ahead go-rows">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 || top.includes(x.slice(1)) ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
       {week && <a href="#/zhou"><b>往后几天</b><span>{withGo(week)}</span></a> /* 上下几行都能点，这行也进「这一周」（N37-5） */}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : <><b>往后 {member ? 30 : 7} 天</b>{withGo('哪天顺')}</>}</button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );

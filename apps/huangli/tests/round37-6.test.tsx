@@ -1,0 +1,259 @@
+/** 第三十批第 6 组（典籍）：呈现、检索、阅读、跳转的改动，一条一测。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanDoc, cleanText, pageHead } from '../src/domain/dianjiClean';
+import { DIANJI_GUIDES } from '../src/domain/dianji';
+import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
+import { Markdown, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+
+afterEach(() => { cleanup(); localStorage.clear(); });
+const K = 'knowledge/zeri/x.md';
+const css = readFileSync(resolve('src/ui/dianji/dianjiPages.css'), 'utf8');
+const view = readFileSync(resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
+
+describe('简体篇不再露出「换成简体看」', () => {
+  it('扩展区的字、换完长短不一的词不让后面错位', () => {
+    const jian = '𥕦𣴑' + '民间流传最广的择日与杂占合集，嫁娶入宅动土出行安葬开市栽种等数十种事的吉日与禁忌。'.repeat(8);
+    expect(isFanText(jian)).toBe(false);
+    expect(isFanText('黃帝問曰：人之居處動靜勇怯，脈亦為之變乎？岐伯對曰：凡人之驚恐恚勞動靜，皆為變也。'.repeat(5))).toBe(true);
+  });
+});
+
+describe('清理内部话时不误伤正文', () => {
+  it('「仓库」是书里的用事（开仓库、修仓库），照留；说我们自己的照去', () => {
+    expect(cleanText('九空是月内杀神；其日忌修造仓库、出入货财。', {}, true)).toContain('修造仓库');
+    expect(cleanText('开仓库出货财忌有月虚天贼。', {}, false)).toContain('开仓库');
+    expect(cleanText('推法见下；本仓库已收书三种。吉日照旧。', {}, true)).toBe('推法见下；吉日照旧。');
+  });
+  it('反引号里的分号不拦腰切：不剩半个反引号', () => {
+    const out = cleanDoc('- `五虚 | 季 | 春木旺→金局绝；夏火旺→水局绝；笔记者注） | 开仓库`', {}, K);
+    expect((out.match(/`/g) ?? []).length % 2).toBe(0);
+    expect(out).toContain('夏火旺→水局绝');
+    expect(out).not.toContain('笔记者');
+  });
+  it('标题里的「；供核」「程序化」去掉，标题留着；裁决编号不给读者看', () => {
+    expect(cleanDoc('#### 番禽／到将的程序化解读（原书只给口诀，无数值例题；供核）\n\n前提：宿与宫照掌位对。', {}, K).split('\n')[0]).toBe('#### 番禽／到将的解读（原书只给口诀，无数值例题）');
+    expect(cleanDoc('- 下册作盈＝十五、虚＝月尾，D-0026 第 3 条已据此定。等级照旧。', {}, K)).toBe('- 下册作盈＝十五、虚＝月尾。等级照旧。');
+    expect(cleanDoc('半黑圈左右按像素灰度比对判定。', {}, K)).toBe('半黑圈左右按图判定。');
+    expect(cleanDoc('以上读法按 《剋择讲义》 q89 翻禽例推算相合。', {}, K)).not.toMatch(/q89/);
+  });
+  it('表里的原稿行号、起始段不显示；「逆、顺」和第几行照留', () => {
+    const t = (head: string, rows: string[]) => [`| ${head} |`, `|${head.split('|').map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r} |`)].join('\n');
+    expect(cleanDoc(t('# | 行 | 天象', ['1 | 226 | 日晕', '2 | 227–228 | 月晕']), {}, K)).not.toMatch(/行|226|227/);
+    expect(cleanDoc(t('行 | 内容', ['1 | 甲', '2 | 乙', '3 | 丙']), {}, K)).toContain('| 行 |');
+    expect(cleanDoc(t('行 | 宫', ['逆 | 坎', '顺 | 离']), {}, K)).toContain('逆');
+    expect(cleanDoc(t('篇名 | 起始段', ['毕法赋 | 4027']), {}, K)).not.toMatch(/起始段|4027/);
+  });
+});
+
+describe('正文怎么排', () => {
+  const md = (src: string) => render(<Markdown src={src} path="dianji/x.md" links={{ resolve: () => null }} />).container;
+  it('篇首、篇尾、连着的分隔线不留', () => {
+    expect(parseMarkdown('---\n\n甲\n\n---\n\n---\n\n乙\n\n---\n').map((b) => b.t)).toEqual(['p', 'hr', 'p']);
+  });
+  it('『…』里的原句单独一个样子；格子里的 <br> 是换行', () => {
+    const c = md('问：脉也随之变吗？『黃帝問曰：脈亦為之變乎？』\n\n| 甲 | 乙 |\n|---|---|\n| 上<br>下 | 丙 |\n');
+    expect(c.querySelector('.dj-yuan')?.textContent).toBe('『黃帝問曰：脈亦為之變乎？』');
+    expect(c.querySelector('td br')).toBeTruthy();
+    expect(c.textContent).not.toContain('<br>');
+    expect(css).toMatch(/\.dj-md \.dj-yuan \{ color: var\(--mo-3\); white-space: normal/); // 包进不折行小块时里面照常折行
+  });
+  it('短字栏的表头整行排；有八个字以上的格的中等栏至少排得下三个字', () => {
+    const c = md('| 方位（地支） | 子年在此的神煞 |\n|---|---|\n| 子 | 太岁、金神、岁刑一类都在这一方 |\n| 丑 | 太阳、天乙贵人 |\n');
+    expect(c.querySelector('th')?.className).toBe('is-short is-fit');
+    expect(css).toMatch(/\.dj-md \.dj-table:not\(\.is-compact\):not\(\.is-day-list\) td\.is-mid8 \{ min-width: 4\.2em; \}/);
+    const t = md('| 纪 | 年份 | 天象 |\n|---|---|---|\n| 赫曦 | 戊子、戊午、戊寅、戊申 | 火星明亮些 |\n| 敦阜 | 六个甲年 | 土星明亮些 |\n');
+    expect([...t.querySelectorAll('tbody tr:first-child td')].map((x) => x.className)).toEqual(['is-short', 'is-mid is-mid8', 'is-mid']);
+    expect(css).toMatch(/th\.is-fit:first-child \{ white-space: nowrap; \}/);
+  });
+  it('从「出处」跳进来的那一节标题带记号', () => {
+    Element.prototype.scrollIntoView = () => {}; // jsdom 没有
+    const c = render(<Markdown src={'## 甲\n\n一\n\n## 居家与器用\n\n二\n'} path="dianji/x.md" links={{ resolve: () => null }} section="居家与器用" />).container;
+    expect(c.querySelector('.dj-hit')?.textContent).toBe('居家与器用');
+  });
+});
+
+describe('读到哪、怎么回去', () => {
+  it('每篇各记各的；坏数据不认', () => {
+    localStorage.setItem('dj-read-docs-v1', JSON.stringify({ 'a.md': [120, 42], 'b.md': [0, 5], 'c.md': 'x' }));
+    expect(readAt('a.md')).toEqual({ line: 120, percent: 42 });
+    expect(readAt('b.md')).toBeNull();
+    expect(readAt('c.md')).toBeNull();
+    expect(readAt('d.md')).toBeNull();
+    localStorage.setItem('dj-read-docs-v1', '{坏');
+    expect(readAt('a.md')).toBeNull();
+  });
+  it('从今日、选日子、推算进来才给「回去」，典籍里自己翻的不给', () => {
+    expect(backLabel('#/today?d=2026-12-24')).toBe('今日');
+    expect(backLabel('#/pick?e=banjia')).toBe('选日子');
+    expect(backLabel('#/tuisuan/hehun')).toBe('推算');
+    expect(backLabel('#/dianji/search?q=x')).toBeNull();
+    expect(backLabel('')).toBeNull();
+    expect(view).toMatch(/history\.back\(\)/); // 回去走后退：落回原来的位置
+  });
+});
+
+describe('首页和检索', () => {
+  it('「按事先读」手机上一行左右滑；随手看的小事排在前面', () => {
+    expect(css).toMatch(/max-width: 680px\) \{\s*\.app \.dj-guide-tabs \{ flex-wrap: nowrap; overflow-x: auto/);
+    expect(DIANJI_GUIDES.map((g) => g.id).slice(0, 6)).toEqual(['jiehun', 'banjia', 'kaiye', 'chuxing', 'kaoshi', 'meng']);
+  });
+  it('「有原文」的标记和「白话讲解」不一个样', () => {
+    expect(css).toMatch(/\.dj-tag\.is-free \{ border-color: var\(--amber\); color: var\(--amber\)/);
+  });
+  it('搜一件事指到选日子：古名先换回平常说法；一个字的、说梦的不猜', () => {
+    expect(pickOf('嫁娶')?.id).toBe('jiaqu');
+    expect(pickOf('移徙')?.id).toBe('banjia');
+    expect(pickOf('搬家')?.id).toBe('banjia');
+    expect(pickOf('水')).toBeNull();
+    expect(pickOf('梦见搬家')).toBeNull();
+    expect(pickOf('阿凡达')).toBeNull();
+  });
+  it('搜干支给下一个这样的日子；六十甲子里没有的不给', () => {
+    expect(gzOf('甲子')).toBe('甲子');
+    expect(gzOf(' 癸亥日 ')).toBe('癸亥');
+    expect(gzOf('甲丑')).toBeNull();
+    expect(gzOf('甲子年')).toBeNull();
+  });
+});
+
+/* ── 第二轮（D-0047）：录入痕迹、算式、表格、标题级数、展开、面包屑 ── */
+const docs = (p: string) => readFileSync(resolve('../../docs', p), 'utf8').replace(/\r/g, '');
+
+describe('按页分节的标题显示成小节名', () => {
+  it('页码去掉，留书里的题目；接上页的那几项不重复报', () => {
+    expect(pageHead('PDF p.130（书 107）——奇门遁甲占事：出行、走失、生育')).toBe('奇门遁甲占事：出行、走失、生育');
+    expect(pageHead('PDF 218–219 四、奇特的择吉心理；(一)婚姻的择吉需要')).toBe('四、奇特的择吉心理；(一)婚姻的择吉需要');
+    expect(pageHead('梦见蛇｜PDF 页 197')).toBe('梦见蛇');
+    expect(pageHead('PDF p.141（书 118）——岁刑（下）；月神吉凶（上）')).toBe('月神吉凶');
+    expect(pageHead('PDF p.150——□民间禁忌 + 图 3')).toBe('民间禁忌');
+  });
+  it('只有页码的、不是这种格式的不动', () => {
+    for (const h of ['PDF 74＝卷二 1a', 'PDF 12', 'PDF p.9——见上表', '三、推法', 'p057（书页 42）已录']) expect(pageHead(h)).toBe(h);
+  });
+  it('「（见下页）」不留，「见上页」说成「见上文」；《择吉术》的章节记号不带', () => {
+    expect(cleanText('十二建除见下表（见下页）。', {}, true)).toBe('十二建除见下表。');
+    expect(cleanText('推法见上页。', {}, true)).toBe('推法见上文。');
+    const out = cleanDoc('## 甲\n\n- **□民间禁忌**：正文一句。\n- 以下是「○ 说命」一节。\n', {}, 'knowledge/zeri/B083-择吉术-2-吉日与协纪.md');
+    expect(out).not.toMatch(/[□○●]/);
+    expect(out).toContain('**民间禁忌**：正文一句。');
+  });
+  it('《择吉术》三册显示出来没有「PDF」、没有 g_T 这类记号', () => {
+    for (const f of ['1-诸术', '2-吉日与协纪', '3-禽星易见']) {
+      const p = `knowledge/zeri/B083-择吉术-${f}.md`;
+      const out = cleanDoc(docs(p), {}, p);
+      expect(out).not.toMatch(/PDF|g_[A-Za-z]|g\*|```/);
+    }
+  });
+});
+
+describe('机读表拿来当键的标题：原稿不动，显示时收拾', () => {
+  it('《择吉术》禽星三条', () => {
+    const out = cleanDoc('## 3. 二十八宿名\n\n### 3.1 二十八宿名（宿＋七曜＋禽），按原书四列排印顺序\n\n甲。\n\n### 6.3 算法（可编程）\n\n乙。\n\n### 6.6 年禽、月禽（年上起月）（p.341 首段，书 p.318）\n\n丙。\n', {}, K);
+    expect(out).toContain('### 3.1 二十八宿名（宿＋七曜＋禽）\n');
+    expect(out).toContain('### 6.3 推法\n');
+    expect(out).toContain('### 6.6 年禽、月禽（年上起月）\n');
+    const keep = cleanDoc('## 甲\n\n### 3.1 择吉之法（p3，作者自述的选日步骤）\n\n乙。\n\n### 候气经式章（p1 左 – p6 左）\n\n丙。\n', {}, K);
+    expect(keep).toContain('### 3.1 择吉之法（作者自述的选日步骤）'); // 括注里带着别的话的照旧，只去页码
+    expect(keep).toContain('### 候气经式章\n');
+  });
+  it('原稿里这三条标题还是机读表的键', () => {
+    const md = readFileSync(resolve('../../docs/knowledge/zeri/B083-择吉术-3-禽星易见.md'), 'utf8');
+    const keys = Object.keys(JSON.parse(readFileSync(resolve('../../docs/sources/data/B083-qinxing.json'), 'utf8')).sections);
+    for (const k of keys.filter((x) => /^(?:3\.1|6\.3|6\.6) /.test(x))) expect(md).toContain(`### ${k}\n`.replace(/\n$/, ''));
+    expect(keys.filter((x) => /^(?:3\.1|6\.3|6\.6) /.test(x))).toHaveLength(3);
+  });
+});
+
+describe('括注：记号去掉，算式、读音留着', () => {
+  it('算式不少半截', () => {
+    expect(cleanText('天盘支 X 临地盘 ＝ 时支 ＋（X − 月将）', {}, true)).toBe('天盘支 X 临地盘 ＝ 时支 ＋（X − 月将）');
+    expect(cleanText('男 n 岁 = 丙寅 + (n−1)；女 n 岁 = 壬申 − (n−1)。', {}, true)).toBe('男 n 岁 = 丙寅 + (n−1)；女 n 岁 = 壬申 − (n−1)。');
+    expect(cleanText('s ＝ 矢(b)；位 = (s + k mod 3) mod 5。', {}, true)).toBe('s ＝ 矢(b)；位 = (s + k 除以 3 取余数) 除以 5 取余数。');
+    expect(cleanText('闰余 ＝ 闰积 mod 朔实。', {}, true)).toBe('闰余 ＝ 闰积 除以朔实取余数。');
+  });
+  it('读音、外文原词留着', () => {
+    expect(cleanText('卫国姞（jí）姓孔氏。', {}, true)).toBe('卫国姞（jí）姓孔氏。');
+    expect(cleanText('似曾相识（déjà vu）的梦。', {}, true)).toBe('似曾相识（déjà vu）的梦。');
+  });
+  it('页码、文件、代号、分条号照去', () => {
+    expect(cleanText('三奇十三格（p340–341）；不将（PDF 12）；天辅时表（JSON「天辅时」）。', {}, true)).toBe('三奇十三格；不将；天辅时表。');
+    expect(cleanText('吴中甫例（J4K06、J4K07）：正文。', {}, true)).toBe('吴中甫例：正文。');
+    expect(cleanText('飞大煞（feigong「飞大煞」）：通书。', {}, true)).toBe('飞大煞：通书。');
+    expect(cleanText('牛头天王神话要点（L–）', {}, true)).toBe('牛头天王神话要点');
+    expect(cleanDoc('## （c）书中印误\n\n正文。', {}, K).split('\n')[0]).toBe('## 书中印误');
+  });
+  it('括注里有分号的不从中间切：整句去就整句去，不留后半截', () => {
+    expect(cleanText('整理者核对，大体合声母五行（b p m → 水；d t n → 火），夹杂字义。卦用字约六成合。', {}, true)).toBe('卦用字约六成合。');
+    expect(cleanText('时禽 = 元首 + 12·d + h（mod 28；d = 第 d 日）。', {}, true)).toBe('时禽 = 元首 + 12·d + h（除以 28 取余数；d = 第 d 日）。');
+  });
+  it('前一句去掉、括号没关上：后半个括号跟着去', () => {
+    expect(cleanText('宜忌列表字小不能逐字辨（宜含祭祀；忌含解除、破土）。值日吉神照留。', {}, true)).toBe('值日吉神照留。');
+    // 后半截里另有括号的是正文，不跟着去
+    expect(cleanText('核对通行歌诀（冬至一七四；夏至九三六）：大寒印「三九五」（通行三九六）。', {}, true)).toContain('通行三九六');
+  });
+});
+
+describe('表格', () => {
+  it('格里以「在」「见」收尾的不当残句去掉（《开元占经》「彗星见」、表头「人神所在」）', () => {
+    const out = cleanDoc('## 甲\n\n| 日 | 人神所在 |\n|---|---|\n| 甲 | 彗星见 |\n| 乙 | 详见 |\n', {}, K);
+    expect(out).toContain('| 日 | 人神所在 |');
+    expect(out).toContain('| 甲 | 彗星见 |');
+  });
+  it('格里写的「\\|」是字，不多切出一格', () => {
+    const out = cleanDoc('## 甲\n\n| 时日 | 祀事 |\n|---|---|\n| 清明 | 祭帝王庙（原作「前祭一 \\| 帝王庙」） |\n', {}, K);
+    expect(out.split('\n')[4].split(/(?<!\\)\|/).length).toBe(4);
+    expect(out).toContain('祭帝王庙');
+  });
+  it('「#」栏的「4a」显示成 4，接着的「4b」空着', () => {
+    const out = cleanDoc('## 甲\n\n| # | 出处 | 天象 |\n|---|---|---|\n| 3 | 甘氏曰 | 天棓 |\n| 4a | 班固曰 | 岁星赢 |\n| 4b | 班固曰 | 东北 |\n', {}, K);
+    expect(out).toContain('| 4 | 班固曰 | 岁星赢 |');
+    expect(out).toMatch(/\|\s*\| 班固曰 \| 东北 \|/);
+  });
+  it('《六壬大全》逐段稿的表有表头', () => {
+    expect(cleanDoc('## 甲\n\n| 段 | 知识点 |\n|---|---|\n| 12 | 天乙贵人居中。 |\n', {}, 'knowledge/liuren/B045/逐段/01-段0000-0879.md')).toContain('| 内容 |');
+  });
+  it('资料里那几张表每行格数和表头一样；没有只剩表头的空表', () => {
+    const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').length;
+    for (const [p, at] of [['dianji/B007-表.md', 6207], ['dianji/B007-表.md', 6241], ['dianji/B013-表.md', 11171], ['dianji/B085-表.md', 4771]] as const) {
+      const L = docs(p).split('\n');
+      for (let i = at + 1; L[i]?.startsWith('|'); i++) expect(`${p}:${i + 1}:${cells(L[i])}`).toBe(`${p}:${i + 1}:${cells(L[at - 1])}`);
+      expect(L[at + 1].trim().endsWith('|')).toBe(true);
+    }
+    const p = 'knowledge/qiming/B093-姓名判断术批判.md';
+    const out = cleanDoc(docs(p), {}, p).split('\n');
+    expect(out.filter((l, i) => /^\|[\s|:-]*-[\s|:-]*\|$/.test(l) && !(out[i + 1] ?? '').startsWith('|'))).toEqual([]);
+  });
+});
+
+describe('标题不跳级', () => {
+  it('二级下面直接四级的显示成三级，兄弟一起降；本来不跳的不动', () => {
+    const src = '## 甲\n\n一。\n\n#### 乙\n\n二。\n\n#### 丙\n\n三。\n\n### 丁\n\n四。\n\n#### 戊\n\n五。\n';
+    expect(cleanDoc(src, {}, K).split('\n').filter((l) => l.startsWith('#'))).toEqual(['## 甲', '### 乙', '### 丙', '### 丁', '#### 戊']);
+    expect(cleanDoc('### 甲\n\n一。\n\n## 乙\n\n二。\n', {}, K).split('\n').filter((l) => l.startsWith('#'))).toEqual(['### 甲', '## 乙']);
+  });
+});
+
+describe('全部展开、面包屑、回去', () => {
+  it('点「全部展开」马上说「正在展开…」，分两拨摊开', async () => {
+    const src = Array.from({ length: 6 }, (_, i) => `## 第${i + 1}节\n\n${Array.from({ length: 30 }, (_, k) => `第 ${k} 段正文。`).join('\n\n')}\n`).join('\n'); // 段数过了折叠的线才有这个按钮
+    const c = render(<Markdown src={src} path="dianji/x.md" links={{ resolve: () => null }} />).container;
+    const btn = c.querySelector('.dj-fold-all button') as HTMLButtonElement;
+    expect(btn).toBeTruthy();
+    fireEvent.click(btn);
+    expect(btn.textContent).toBe('正在展开…');
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    await waitFor(() => expect(btn.textContent).toBe('全部收起'));
+    expect(btn.getAttribute('aria-busy')).toBe('false');
+  });
+  it('面包屑书名打头的书名号单独一格，旧机型上收半格；上一页由 App 传进来，不在公共文件里自己听', () => {
+    expect(view).toMatch(/<span className="dj-q0">\{book\.title\[0\]\}<\/span>/);
+    expect(css).toMatch(/@supports not \(text-spacing-trim: normal\) \{ \.app \.dj-crumb \.dj-q0 \{ display: inline-block; line-height: normal; margin-inline-start: -0\.5em; \} \}/);
+    expect(readFileSync(resolve('src/domain/dianji.ts'), 'utf8')).not.toMatch(/hashchange|cameFrom/);
+    expect(readFileSync(resolve('src/ui/App.tsx'), 'utf8').match(/<DianjiView key=\{nav\} hash=\{route\.hash\} from=\{from\.current\}/g)?.length).toBe(2);
+    expect(view).toMatch(/history\.state\?\.djFrom as string \| undefined\) \?\? `#\$\{prev\}`/); // App 传的是去掉 # 的那段，这里补上
+  });
+});
+

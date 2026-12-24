@@ -178,7 +178,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
       const lead = date === a && b.includes(date) ? `这天是${k}，两种算法都落在这天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，这天是${k}；按《协纪辨方书》的算法不是这天。` : `按《协纪辨方书》的算法，这天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是这天。`;
       out.push({
         name: k,
-        text: `${lead}《臞仙》《鳌头》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
+        text: `${lead}《臞仙肘后神枢》《鳌头通书》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪辨方书》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
       });
     }
   }
@@ -189,7 +189,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
 
   const m = meiDays(y);
   const say: string[] = [];
-  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙》同）这天入梅');
+  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙肘后神枢》同）这天入梅');
   if (date === m.shenshu[1]) say.push('按《神枢经》（小暑后逢未日出霉）这天出梅');
   if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
   if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
@@ -216,7 +216,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
-      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
+      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪辨方书》同' : ''}` }] : []),
       { label: '怎么算', text: '从这个节气那天起，每五天换一候，第三候一直到下一个节气前一天。物候以古代黄河流域为准，各地早晚不同' },
     ],
   });
@@ -233,12 +233,22 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
   const yl = tables['B020-yueling.json'];
   if (yl) {
     const lm = Math.abs(Solar.fromYmd(y, m, d).getLunar().getMonth() as number);
-    const by = new Map<string, string[]>();
-    for (const x of yl.items as { yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[] }[]) {
-      if (x.yue_no !== lm || x.zhu || SKIP.has(x.lei)) continue;
-      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c)).join('、');
-      by.set(x.lei, [...(by.get(x.lei) ?? []), `${toJian(x.yuanwen)}${when ? `（${when}）` : ''}`]);
+    // 原书一句话录成了几条：同段里已包在别条里的不再列；和上一条连成一句的（jie）照原书的标点接回去；接在不列的医药条后面的半句也不列
+    type It = { duan: number; yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[]; jie?: string; tuo?: boolean };
+    const its = (yl.items as It[]).filter((x) => x.yue_no === lm && !x.zhu);
+    const rows: { lei: string; text: string; when: string[]; last: It }[] = [];
+    let cut = false;
+    for (const [i, x] of its.entries()) {
+      const prev = its[i - 1];
+      cut = prev?.jie !== undefined && (prev.lei === '医药' || cut);
+      if (SKIP.has(x.lei) || cut || its.some((o) => o !== x && o.duan === x.duan && !SKIP.has(o.lei) && o.yuanwen.length > x.yuanwen.length && o.yuanwen.includes(x.yuanwen))) continue;
+      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c));
+      const row = rows[rows.length - 1];
+      if (row && row.last === prev && prev.jie !== undefined && row.lei === x.lei) Object.assign(row, { text: `${row.text}${prev.jie}${toJian(x.yuanwen)}`, when: [...new Set([...row.when, ...when])], last: x });
+      else rows.push({ lei: x.lei, text: `${x.tuo ? '□' : ''}${toJian(x.yuanwen)}` /* 辑本注「此有脱字」的，句首补□ */, when, last: x });
     }
+    const by = new Map<string, string[]>();
+    for (const r of rows) by.set(r.lei, [...(by.get(r.lei) ?? []), `${r.text.replace(/。$/, '')}${r.when.length ? `（${r.when.join('、')}）` : ''}`]);
     const top = [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([k]) => k);
     if (by.size)
       out.push({

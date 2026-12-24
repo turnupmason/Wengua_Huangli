@@ -11,13 +11,14 @@ import { INTROS } from './toolIntro';
 import { tidy, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
-import { Markdown, readingPosition, type MdLinks, headShow } from './Markdown';
+import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow } from './Markdown';
+import { searchEvents } from '../../domain/eventSearch';
 import { dayGz } from '../../domain/ganzhi';
 import { FoldEnd } from './FoldEnd';
 import { phrases } from './answer';
@@ -43,32 +44,32 @@ export const TOOL_GROUPS = [
 // 第十轮 p22-8、p32-5：说明一行说完，首页两列排得下，工具页顶上也只用这一行；细节在「怎么用」里
 export const TOOLS = [
   { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起个好名字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
-  { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》'] },
+  { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》', '《臞仙肘后神枢》', '《鳌头通书》'] },
   ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
-  { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《钦定协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》'] },
-  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《钦定协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《钦定协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
-  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《地理正义铅弹子砂水要诀》', '《崇正辟谬永吉通书》', '《罗经解定》'] },
+  { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》', '《宝宝起名实用宝典》'] }, // 末一本：数九那句点了名（f30-5：正文点名的书都进页脚）
+  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
+  { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
+  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《铅弹子》', '《永吉通书》', '《罗经解定》', '《地理正宗》'] },
   { id: 'zuoqi', group: 'ri', label: '做七排期', text: '做七、百日、周年日期', books: ['《中华择吉》'] },
   ...(CALENDAR_ONLY ? [] : [
     { id: 'xiaoliuren', group: 'ri', label: '小六壬', text: '拿不定主意，掐指一算', books: ['《玉匣记》', '《鳌头通书》'] },
     { id: 'zhanyan', group: 'ri', label: '眼跳耳鸣占', text: '眼跳、耳热的老说法', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
   ] as const),
   { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '神佛生日、斋日在哪天', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
-  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '哪天走、朝哪边走', books: ['《玉匣记》', '《钦定协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《御定星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《崇正辟谬永吉通书》'] },
-  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '接亲方向、婚床摆法', books: ['《诹吉便览》', '《钦定协纪辨方书》', '《御定星历考原》'] },
-  { id: 'wenchang', group: 'xue', label: '文昌位与考试', text: '书桌方位、考试日子', books: ['《永宁通书》', '《钦定协纪辨方书》', '《鳌头通书》', '《崇正辟谬永吉通书》', '《精订选择求真》'] },
-  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '本命星宿、两人合不合', books: ['《宿曜经》', '《选择》（清代《古今图书集成》所收）'] }, // 和结果页的出处同一个写法
+  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '哪天走、朝哪边走', books: ['《玉匣记》', '《协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《永吉通书》', '《碧玉经》（《玉匣记》出行篇所引）'] },
+  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '接亲方向、婚床摆法', books: ['《诹吉便览》', '《协纪辨方书》', '《星历考原》'] },
+  { id: 'wenchang', group: 'xue', label: '文昌位与考试', text: '书桌方位、考试日子', books: ['《永宁通书》', '《协纪辨方书》', '《鳌头通书》', '《永吉通书》', '《选择求真》'] },
+  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看星宿、合不合', books: ['《宿曜经》', '《选择》（清代《古今图书集成》所收）'] }, // 和结果页的出处同一个写法
   { id: 'guansha', group: 'jia', label: '小儿关煞', text: '老人说孩子「犯关」', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
   { id: 'anzao', group: 'fang', label: '安灶方位', text: '灶口朝哪、灶放哪边', books: ['《剋择讲义》', '《造命宗镜集》'] },
-  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '今年房子哪一方能动工', books: ['《钦定协纪辨方书》', '《精订选择求真》', '《永宁通书》', '《鳌头通书》', '《崇正辟谬永吉通书》'] },
-  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '三年里哪个月适合动工', books: ['《钦定协纪辨方书》', '《崇正辟谬永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
-  { id: 'benming', group: 'ming', label: '本命与流年', text: '这一年犯不犯太岁', books: ['《玉匣记》', '《造命宗镜集》', '《崇正辟谬永吉通书》', '《钦定协纪辨方书》', '《永宁通书》'] },
+  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '今年房子哪一方能动工', books: ['《协纪辨方书》', '《选择求真》', '《永宁通书》', '《鳌头通书》', '《永吉通书》', '《选择宗镜》（《协纪辨方书》所录）'] },
+  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '三年里哪个月适合动工', books: ['《协纪辨方书》', '《永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
+  { id: 'benming', group: 'ming', label: '本命与流年', text: '这一年犯不犯太岁', books: ['《玉匣记》', '《造命宗镜集》', '《永吉通书》', '《协纪辨方书》', '《永宁通书》'] },
 ] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', ...(CALENDAR_ONLY ? {} : { B086: 'jiemeng', B102: 'jiemeng' }), B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
-interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
+interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void; /** 上一页的地址（不带 #） */ from: string }
 
 const fieldOf = (id: string) => FIELDS.find((f) => f.id === id);
 function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined {
@@ -233,21 +234,40 @@ function Home({ ctx }: { ctx: Ctx }) {
     <div className="dj-page">
       <header className="dj-head">
         <h1>典籍</h1>
-        <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解；标「有原文」的还能读到原书的字句，标「白话讲解」的只讲意思和要点。')}</p>
+        <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解，标「有原文」的还能读原书的字句。')}</p>
         <SearchBox />
         {!looksMember(ctx.ent) && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
       </header>
-      <p className="pro-intro">
-        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>{squeeze('」。')}</span>
-      </p>
-      {/* 书目到了才有的都排在这句后面：放在上面会把它往下顶 */}
-      {idx ? (
+      {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
+      {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
+      {guides.length > 0 && (
+        <section className="pro-card dj-guides" aria-label="先读这几篇">
+          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
+          {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
+          <div className="dj-guide-tabs" role="group" aria-label="要办的事">
+            {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={(e) => { setGuide(g.id); e.currentTarget.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' }); }}>{g.label}</button>)}
+          </div>
+          {guides.map((g) => (
+            <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
+              <b>{tidy([g.label, "的人先读"])}</b>
+              <ul>
+                {g.picks.map((p) => (
+                  <li key={p.href}>
+                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`}</a>
+                    <small>{tidy(p.why)}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+      {idx && (
         <div className="dj-head">
-          <ContinueReading index={idx} />
           <p className="dj-note">{tidy(bookCount(idx))}</p>
           <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>
         </div>
-      ) : <IndexWait ctx={ctx} />}
+      )}
       {fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
@@ -266,28 +286,6 @@ function Home({ ctx }: { ctx: Ctx }) {
           ))}
         </nav>
       )}
-      {guides.length > 0 && (
-        <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
-          {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
-          <div className="dj-guide-tabs" role="group" aria-label="要办的事">
-            {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}
-          </div>
-          {guides.map((g) => (
-            <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
-              <b>{tidy([g.label, "的人先读"])}</b>
-              <ul>
-                {g.picks.map((p) => (
-                  <li key={p.href}>
-                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`}</a>
-                    <small>{tidy(p.why)}</small>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
       {common.map(field)}
       {deep.length > 0 && (
         <details className="pro-card dj-deep" open={deepOpen} onToggle={(e) => (setDeepOpen(e.currentTarget.open), keepOpened('deep', e.currentTarget.open))}>
@@ -300,7 +298,10 @@ function Home({ ctx }: { ctx: Ctx }) {
         </details>
       )}
       {/* 小白通读第三轮：只有在选日子理由里见过这部书的人才找，挪到书单后面 */}
-      {lixue && <p className="pro-intro"><span className="dj-intro-2">《历学会通》收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
+      {lixue && <p className="pro-intro dj-intro-2">{tidy(['《历学会通》收在《选择》卷五，', <span key="a" className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span>]) /* 走 tidy：打头的书名号顶到左边线 */}</p>}
+      {idx && <p className="pro-intro">
+        要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>{squeeze('」。')}</span>
+      </p>}
     </div>
   );
 }
@@ -311,13 +312,16 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
       <a href="#/dianji">典籍</a>
       {/* 第十轮 p26-10：「›」单独成一格才跟着整行垂直居中 */}
       {field && <><span aria-hidden>›</span><a href="#/dianji">{fieldOf(field)?.label ?? field}</a></>}
-      {book && <><span aria-hidden>›</span><a href={`#/dianji/book?b=${book.id}`}>{book.title}</a></>}
+      {/* 第三十批：书名号左半格是空的，「›」到书名的缝比前面几格宽半个字；打头的开括号单独一格，样式里收掉（dianjiPages.css） */}
+      {book && <><span aria-hidden>›</span><a href={`#/dianji/book?b=${book.id}`}>{/^[《「（『【〈]/.test(book.title) ? <><span className="dj-q0">{book.title[0]}</span>{book.title.slice(1)}</> : book.title}</a></>}
     </nav>
   );
 }
 
 function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+  const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
+  const title = bookOf(ctx.index, path)?.docs.find((d) => d.path === path)?.title; // 正文第一个标题和篇名一样的不再印一遍（《素问》卷七、卷八、卷十四）
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
   const { data, error, retry } = useRemote(open ? `doc:${path}` : null, () => fetchDianjiDoc(path));
   useEffect(() => {
@@ -334,7 +338,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -347,6 +351,31 @@ export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: s
 };
 /** 手机、平板上目录默认收起（第十一轮 r26-1：点进一本书要划六屏才见正文）；阅读条里另有「目录」。 */
 const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023px)').matches;
+
+/** 从今日、选日子、推算点「出处」进来的：给一条回去的路，回去还在原来的位置。记在这条历史记录上，前进后退回到这页时照旧。 */
+/** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
+export function backLabel(from: string): string | null {
+  const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
+  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || from.startsWith('#/dianji') ? null : '刚才那页';
+}
+function useCameFrom(prev: string): { href: string; label: string } | null {
+  const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? `#${prev}`);
+  useEffect(() => {
+    if (history.state?.djFrom === undefined) try { history.replaceState({ ...(history.state ?? {}), djFrom: from }, '', location.href); } catch { /* 记不了：只是回来时没有这一条 */ }
+  }, [from]);
+  const label = backLabel(from);
+  return label ? { href: from, label } : null;
+}
+function BackFrom({ prev }: { prev: string }) {
+  const from = useCameFrom(prev);
+  return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
+}
+
+/** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
+function Resume({ book, path }: { book: string; path: string }) {
+  const [pos] = useState(() => readAt(path));
+  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}>{tidy(['上次读到 ', pos.percent, '%，接着读'])}<span className="go" aria-hidden="true"> ›</span></a> : null;
+}
 
 function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
@@ -367,6 +396,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
       {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
+      {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
         <h1>
           {b.title}
@@ -380,11 +410,12 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
         <dl className="dj-intro">
+          {/* 第三十批：先说讲什么、怎么用，再是作者、年代、版本 */}
+          <dt>讲什么</dt><dd>{tidy(b.about)}</dd>
+          <dt>核心方法</dt><dd>{tidy(b.method)}</dd>
           <dt>作者</dt><dd>{tidy(b.author)}</dd>
           <dt>年代</dt><dd>{tidy(b.era)}</dd>
           {b.edition && <><dt>版本</dt><dd>{tidy(b.edition)}</dd></>}
-          <dt>讲什么</dt><dd>{tidy(b.about)}</dd>
-          <dt>核心方法</dt><dd>{tidy(b.method)}</dd>
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
         {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}书里的吉日多用干支写，今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历。</p>}
@@ -419,6 +450,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
           <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
+          {!q.get('l') && !q.get('s') && !terms.length && <Resume book={b.id} path={d} />}
           <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
@@ -439,6 +471,21 @@ const MISS = /^前(任|男友|女友|夫|妻)$|梦[见到](前|去世|过世|已
 /** 老书里换了个叫法的，指过去（r26-B3：搜「年俗」没有，「祀灶」有七十九处）。 */
 const ALSO: [RegExp, string[]][] = [[/^(小年|年俗|祭灶|送灶|灶王爷?)$/, ['祀灶', '祭灶']], [/^(过年|春节|年初一)$/, ['元旦', '正月初一']], [/^(理发|剪头发|剪发)$/, ['剃头', '整容']], [/^(搬家|乔迁)$/, ['入宅', '移徙']], [/^(结婚|领证|婚礼)$/, ['嫁娶', '婚姻']], [/^(开业|开张)$/, ['开市', '开店']]];
 const alsoOf = (q: string) => (ALSO.find(([re]) => re.test(q.trim()))?.[1] ?? []).filter((w) => w !== q.trim());
+/** 第三十批：搜的是一件要挑日子的事，指到选日子；古书里的叫法（嫁娶、移徙）先换回平常的说法再认。一个字的不猜（「水」「牙」多半是查梦）。 */
+export function pickOf(q: string): { id: string; label: string } | null {
+  const t = q.trim();
+  if (t.length < 2 || /梦/.test(t)) return null;
+  for (const w of [t, ...Object.keys(SEARCH_HINTS).filter((k) => SEARCH_HINTS[k].includes(t))]) {
+    const r = searchEvents(w);
+    if (!r.none && r.hits[0]) return r.hits[0];
+  }
+  return null;
+}
+/** 搜的是一个干支（甲子、甲子日）：给下一个这样的日子。阳干配阳支、阴干配阴支才是六十甲子里的。 */
+export function gzOf(q: string): string | null {
+  const m = /^([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])日?$/.exec(q.trim());
+  return m && '甲乙丙丁戊己庚辛壬癸'.indexOf(m[1]) % 2 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(m[2]) % 2 ? m[1] + m[2] : null;
+}
 const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
   const s = new URLSearchParams({ q: p.q });
   if (p.f) s.set('f', p.f);
@@ -536,6 +583,10 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
+  const pick = pickOf(q);
+  const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
+  const gzq = gzOf(q);
+  const gzDay = gzq ? nextGzDay(gzq) : '';
   const core = q.replace(/[《》\s]/g, '');
   const named = (ctx.index?.fields ?? []).flatMap((f) => f.books).filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
@@ -560,13 +611,15 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0) && (
+      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
           {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
+          {pick && <span>{tidy(['要给', pick.label, '挑日子：'])}<a href={`#/pick?e=${pick.id}`}>到选日子看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
+          {gzq && <span>{tidy(['下一个', gzq, '日是 ', gzDay.slice(0, 4) === localDate().slice(0, 4) ? '' : `${gzDay.slice(0, 4)} 年 `, Number(gzDay.slice(5, 7)), ' 月 ', Number(gzDay.slice(8)), ' 日：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
@@ -592,8 +645,9 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
-            {alsoOf(q).length > 0 && <div className="dj-dream-links">{alsoOf(q).map((w) => <a key={w} href={searchHref({ q: w })}>也可搜「{w}」</a>)}</div>}
-            {!fb && !ff && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
+            {/* 第三十批：上面「相关词」已经给过的不再说一遍；搜的是用事、干支的，不拿「只看梦书」「用解梦查」打头 */}
+            {also.length > 0 && <div className="dj-dream-links">{also.map((w) => <a key={w} href={searchHref({ q: w })}>也可搜「{w}」</a>)}</div>}
+            {!fb && !ff && !pick && !gzq && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
                 {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>}
@@ -603,17 +657,23 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               <div className="dj-hint">
                 {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
                   <span>{tidy('梦书一条写一样东西，拆开搜：')}{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
-                ) : ready.suggest?.length ? (
+                ) : (
+                  <>
+                    {!!ready.suggest?.length && (
                   <span>
                     {suggestLead(terms, ready.suggest)}
                     {/* 读屏、复制时几个建议之间有顿号，不连成一个词 */}
                     {ready.suggest.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a })} aria-label={`改搜「${a}」`}>{a}</a></Fragment>)}
                   </span>
-                ) : (
+                    )}
+                    {/* 第三十批：只搜一个词又一处没有的（「阿凡达」只回一句「短一点的查得到：阿凡」），多半是不知道古书怎么叫，常见的叫法照给 */}
+                    {(!ready.suggest?.length || terms.length === 1) && (
                   <span>
                     古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
                     {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
                   </span>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -688,7 +748,7 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
       <p>{tidy(it.use)}</p>
       <div className="dj-tintro-cols">
         <div>
-          <h2 className="dj-tintro-h">怎么用</h2>
+          <h2 className="dj-tintro-h">步骤</h2>{/* f30-5：折叠本身就叫「怎么用」，里面不再重一遍 */}
           <ol>{it.how.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ol>
         </div>
         <div>
@@ -712,6 +772,8 @@ function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
   return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>;
 }
 
+/** f30-5：从推算首页点进一项前记下翻到哪；点「推算」「回推算，看别的」回来滚回原处（浏览器返回本来就回原处），不用从头再翻到「房子与方位」。 */
+let homeY = 0, homeBack = false;
 function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const t = TOOLS.find((x) => x.id === id);
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
@@ -724,7 +786,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
     <div className="dj-page dj-toolpage">
-      <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan">推算</a></nav>
+      <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan" onClick={() => { homeBack = true; }}>推算</a></nav>
       <header className="dj-head dj-tool-head">
         <h1>{t.label}</h1>
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
@@ -744,19 +806,19 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       </Gate>
       <ToolFoot id={t.id} books={t.books} />
       {/* 第十轮 p40-9：返回只在左上角，单手够不着 */}
-      <p className="dj-tool-back no-print"><a href="#/tuisuan">‹ 回推算，看别的</a></p>
+      <p className="dj-tool-back no-print"><a href="#/tuisuan" onClick={() => { homeBack = true; }}>‹ 回推算，看别的</a></p>
     </div>
   );
 }
 
-export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { hash: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+export default function DianjiView({ hash, from = '', entitlement, onRetryEntitlement }: { hash: string; /** 上一页的地址（不带 #），App 记的 */ from?: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const { data: index, error: indexError, retry: retryIndex } = useRemote('index', fetchDianjiIndex);
   useEffect(() => {
     if (entitlement !== 'member') forgetDianji();
   }, [entitlement]);
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
-  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex };
+  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex, from };
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
@@ -774,7 +836,7 @@ export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会�
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const full = looksMember(ent); // 上次是会员的，核对时就不写「免费几次」（写了又撤，整页往上跳）
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
-    <a key={t.id} href={`#/tuisuan/${t.id}`}>
+    <a key={t.id} href={`#/tuisuan/${t.id}`} onClick={() => { homeY = window.scrollY; }}>
       {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费 */}
       <b>{tidy([t.label, !full && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
       <small>{tidy(phrases(t.text))}</small>
@@ -795,11 +857,12 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片
   const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
   const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id) ?? []);
+  useEffect(() => { if (homeBack && homeY > 0) window.scrollTo({ top: homeY, behavior: 'instant' }); homeBack = false; }, []);
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : `${TOOL_FREE}。`}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项名字旁边。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}
       {group('top', '常用', top)}

@@ -343,7 +343,7 @@ export function xiufang(y: number, fang: string, opt: { m?: number; shan?: strin
       if (ke) kai.unshift('年克山家');
       if (kai.length) extra.push({ grade: 'zhi', text: `坐山${shan}今年逢${kai.join('、')}：屋后修造算修山，书说要避开山凶神` });
       if (!ke && kd) extra.push({ grade: 'zhi', text: `坐山${shan}冬至起换用新山运，冬至到立春前逢年克山家` });
-      if (n.破败五鬼 && shansOf(n.破败五鬼).includes(shan)) extra.push({ grade: 'zhi', text: `坐山逢破败五鬼：《宗镜》说修山兼方论，忌大将军、大月建、小儿煞、破败五鬼、金神` });
+      if (n.破败五鬼 && shansOf(n.破败五鬼).includes(shan)) extra.push({ grade: 'zhi', text: `坐山逢破败五鬼：《选择宗镜》说修山兼方论，忌大将军、大月建、小儿煞、破败五鬼、金神` });
     }
     if (where === '前') {
       // 修向：忌立向凶神兼修方凶神；坐山只论岁破、三煞（33-34:299）

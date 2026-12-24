@@ -62,7 +62,7 @@ export function TaLine({ on }: { on?: string }) {
   const flat = x?.b[i] && ta?.quiet ? aloneSay(x.b[i], ta.name, when) : '';
   // 在一起满 100 天、周年当天，不说「照平常来往」、不劝改天约（r04e-2、r04f-3）；晚上改说明天了，图也还留着（r04f-5）
   const big = bigDay(day), fest = bigDay(today);
-  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${atHome(ta!.name) ? `忙完和${ta!.name}吃顿好的` : '忙完再约'}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x ? `你${when}在外面，${atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
+  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${!atHome(ta!.name) ? '忙完再约' : mine.startsWith('你记下的') ? '别的不急' /* 手术、看病那天不叫人「吃顿好的」（g29） */ : `忙完和${ta!.name}吃顿好的`}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x ? `你${when}在外面，${atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
   // 这天就合适的不再列别的日子，只有更好的才提一句
   const now = x?.a[i] && x.b[i] ? duoDays([x.a[i]], [x.b[i]], atHome(ta!.name))[0] : undefined; // 这天本身合不合适，不从字面上猜
   const xs = x ? duoDays(x.a, x.b, atHome(ta!.name)).filter((v) => v.d > day && !outOn(v.d) && !bigDay(v.d) /* 订婚、纪念日本来就在一起（N25f-4） */) : [], better = xs.find((v) => v.best);
@@ -93,9 +93,9 @@ export function TaLine({ on }: { on?: string }) {
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
   const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
-  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{tidy('看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
-  if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}>{tidyUser(`${ta.name}：只记着`)}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>换人</button></div>

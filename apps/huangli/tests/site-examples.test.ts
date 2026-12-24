@@ -36,14 +36,19 @@ it('首屏画面、海外那段、日课单样张写的日期、等级、时辰�
   const hero = /问卦•黄历「今日」页：[^"]*/.exec(page)![0];
   expect(hero).toContain(`2027 年 4 月 17 日，周六`);
   const tier = (e: 'banjia' | 'chuxing' | 'qiyue' | 'titou') => tierOf(eventMonth('2027-04', e).days[16]);
-  expect(hero).toContain(`搬家${tier('banjia')}、出远门${tier('chuxing')}、签约${tier('qiyue')}、理发${tier('titou')}`);
+  // 2026-12-24 重拍：「今日」首屏先是一句总评，再是宜、忌两栏（原来那排「这天常看」不在首屏了）。图说里点到的事，等级要对得上
+  expect([tier('banjia'), tier('chuxing'), tier('titou')]).toEqual(['上吉', '次吉', '凶']);
+  expect(hero).toContain('要请客吃饭、出远门的可以办，理发改天');
+  const said = /，宜([^，；]+)，忌(.+)$/.exec(hero)!;
+  for (const x of said[1].split('、')) expect(leaf.yi, x).toContain(x);
+  for (const x of said[2].split('、')) expect([...leaf.ji, '理发'], x).toContain(x); // 理发不在黄历的忌栏里，是综合评级判凶后页面排进去的（上一行已核）
   expect(leaf.yi).toContain('搬家入宅');
   // 好时辰国内、洛杉矶都只有未时；洛杉矶（夏令时，比北京晚 15 小时）下午 13–15 点，北京是次日 4–6 点
   const at = (shift = 0) => hoursLine(todayZiliao(D, shift).hours);
   expect(at()).toBe('好时辰：未时（13–15 点，下午）');
   expect(at(-15 * 60)).toBe(at());
-  expect(hero).toContain('通用好时辰是未时，下午 13 到 15 点');
-  expect(page).toMatch(/办大事的好时辰是当地下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点<\/span>/);
+  expect(hero).toContain('平常办事挑未时，下午 13 到 15 点');
+  expect(page).toMatch(/办大事的好时辰是当地下午 <span class="nw">13–15 点；<\/span>那时北京已是第二天清早 <span class="nw">4–6 点。<\/span>/); // 句号收进不拆的那一块，免得折到行首
   const bj = (h: number) => new Date(Date.parse(`${D}T${h}:00:00-07:00`)).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', day: 'numeric', hour: 'numeric', hour12: false });
   expect(bj(13)).toMatch(/18日 0?4/);
   expect(bj(15)).toMatch(/18日 0?6/);

@@ -72,6 +72,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: 
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { flex: 1 0 100%; order: 1; white-space: normal; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
+.app .leaf .leaf-foryou > .fm-daily { display: flex; } /* 上面那条 display 被 .leaf-extra a 的 inline-block 盖着，一直没生效 */
+.app .leaf-foryou > .fm-daily .go { margin: 0 3px 0 auto; padding-left: 8px; color: var(--mo-3); } /* 整行能点的，箭头靠最右，和下面「今天还能用」那行对齐 */
 /* 每晚说一声要不要（只问一次）；点了就开 */
 .app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }

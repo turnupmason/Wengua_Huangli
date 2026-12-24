@@ -12,16 +12,19 @@ import { comingDates, type Coming } from './picked';
 export const DRIVE_KEY = 'huangli.drive.v1';
 export const DRIVE_EVT = 'huangli:drive';
 /** on：是不是常跑车，没答过没有；wd：每周几跑（'1'＝周一……'7'＝周日）；go：哪天几点走；t：平常几点走（N12-C）。 */
-export interface Drive { on?: boolean; /** 不是常跑车的，也要每天那句带上跑长途避开几点（N18-N、r03g-1） */ far?: true; wd?: string; t?: string; go?: Record<string, string> }
+export interface Drive { on?: boolean; /** 不是常跑车的，也要每天那句带上跑长途避开几点（N18-N、r03g-1） */ far?: true; wd?: string; t?: string; go?: Record<string, string>; /** 每周那几天从哪天数起：换了周几、停了又开，都从那天重数（N12-J） */ from?: string; /** 那以前已经跑了几趟 */ ran?: number; /** 那以前最后一趟是哪天 */ last?: string }
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function cleanDrive(x: unknown): Drive | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const day = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   const v = x as Drive, go = v.go && typeof v.go === 'object' ? Object.entries(v.go).filter(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && typeof t === 'string' && TIME.test(t)).slice(-60) : [];
-  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(v.far === true ? { far: true as const } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(typeof v.t === 'string' && TIME.test(v.t) ? { t: v.t } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}) };
+  return { ...(typeof v.on === 'boolean' ? { on: v.on } : {}), ...(v.far === true ? { far: true as const } : {}), ...(typeof v.wd === 'string' && /^1?2?3?4?5?6?7?$/.test(v.wd) && v.wd ? { wd: v.wd } : {}), ...(typeof v.t === 'string' && TIME.test(v.t) ? { t: v.t } : {}), ...(go.length ? { go: Object.fromEntries(go) } : {}), ...(day(v.from) ? { from: v.from } : {}), ...(Number.isInteger(v.ran) && v.ran! > 0 ? { ran: v.ran } : {}), ...(day(v.last) ? { last: v.last } : {}) };
 }
 export function readDrive(): Drive { try { return cleanDrive(JSON.parse(localStorage.getItem(DRIVE_KEY) ?? 'null')) ?? {}; } catch { return {}; } }
 export function putDrive(p: Partial<Drive>): boolean {
-  const x = { ...readDrive(), ...p };
+  const old = readDrive(), x = { ...old, ...p };
+  // 换了每周哪几天、停了、又开了：以前跑的先数进去，从今天重数（N12-J）
+  if (('wd' in p && (p.wd || undefined) !== old.wd) || ('on' in p && p.on !== old.on)) { const r = driveRuns(nowClock().day, old); Object.assign(x, { ran: r.n, last: r.last, from: nowClock().day }); }
   // 填过哪天几点走的，又说常跑车：平常也照那个钟点，不用再填一遍
   if (x.on && !x.t && (p.on || p.go)) x.t = Object.entries(x.go ?? {}).sort().at(-1)?.[1];
   try { localStorage.setItem(DRIVE_KEY, JSON.stringify(cleanDrive(x) ?? {})); } catch { return false; }
@@ -45,6 +48,15 @@ export const everyDrive = (x: Drive = readDrive()): boolean => (x.on ? !x.wd : !
 export const driveDay = (d: string, x: Drive = readDrive()) => !!x.on && !!x.wd?.includes(String(new Date(`${d}T00:00:00Z`).getUTCDay() || 7));
 
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/**
+ * 每周那几天已经跑过的（今天以前，过了自己算办完）：一共几趟、最近哪天、从哪天数起；「办过的事」用（N12-J：跑了一个月只记着单独登记的两趟）。
+ * shortcut: 没有 from 的旧存档从登记过的头一趟数起，一趟都没登记过的数不出；App 上架前的存档才会这样，上架后不用管。
+ */
+export const driveRuns = (today: string, x: Drive = readDrive()): { n: number; last?: string; from?: string } => {
+  const from = x.from ?? trips().map((t) => t.date).sort()[0], now = nowClock(), end = now.day === today && now.h >= 17 ? shift(today, 1) : today; // 傍晚车早开回来了，今天这趟也算（同 homeSay.ts late）
+  const days = x.on && x.wd && from && from < end ? Array.from({ length: Math.min(3660, Math.round((Date.parse(end) - Date.parse(from)) / 864e5)) }, (_, i) => shift(from, i)).filter((d) => driveDay(d, x)) : [];
+  return { n: (x.ran ?? 0) + days.length, last: days.at(-1) ?? x.last, ...(days.length ? { from } : {}) };
+};
 /** 往后 n 天里要出车的：每周那几天，加自己定的。 */
 export const driveDays = (today: string, n = 16): string[] => {
   const x = readDrive(), end = shift(today, n);

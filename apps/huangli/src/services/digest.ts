@@ -14,7 +14,7 @@ import { readFamily } from './family';
 import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { expecting, kidMarks, loadStore, meBirth, yearGz, zhuFor } from './jia';
+import { expecting, gzFor, kidMarks, loadStore, meBirth, zhuFor } from './jia';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
 import { askedNone, biz, caresHair, comingDates, lastEvent } from './picked';
@@ -61,7 +61,7 @@ const ID = new Map([...BIG_NAME, ...EVENT_LIST.flatMap((e): [string, EventId][] 
 /** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
 export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
 /** 两口子没说这件事按谁算的（理发、签约、出远门、入职），等级是通用的，冲「你」的那个日支另外躲开（N24f-2：上面写「明天冲你，大事另挑」，下面写「签约 30日平」）；说过按谁算的，等级里已经算过，不另剔（D-0045 第 8 条），给空。 */
-export const hitsZhi = (e: EventId, today: string): string => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return b && b <= today && pickDefaults(e, j, today).unpicked ? CHONG(yearGz(b)?.[1] ?? '') : ''; };
+export const hitsZhi = (e: EventId, today: string): string => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return b && b <= today && pickDefaults(e, j, today).unpicked ? CHONG(gzFor(j, b)?.[1] ?? '') : ''; };
 /** 理发、约饭这类小事不往那天排的：考试、婚礼、手术那天（和考前一天），冲「你」那天；理发、洗头另避开手术后养着的半个月，看的是要去的那天，不是今天（10g-C：手术当晚约他三天后剪头）。 */
 export const bigOn = (today: string, d: string, e?: EventId): boolean => { if (dayGz(d)[1] === hitsZhi('titou', today) || ((e === 'titou' || e === 'muyu') && healing(d))) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || x.event === 'dinghun' /* N25f-7 */ || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
 /** 那天是忌日、做七：给叫法（「外婆的忌日」「六七」）；四十天以内的。挑日子的几排都写一声，不加粗、不当最近的推（N37g-1、N26g-3）。 */

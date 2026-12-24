@@ -65,7 +65,7 @@ describe('眼跳耳鸣占：页面上的白话与好坏', () => {
   it('重话说得平和：偏凶的说「留心……」，不留官司、大凶这类字眼', () => {
     expect(calmOf('主官事。')).toBe('留心口舌是非');
     expect(calmOf('主有凶祸之事，不利。')).toBe('留心不顺的事');
-    expect(calmOf('主有贵人即至，大吉。')).toBe('会有贵人即来，大吉');
+    expect(calmOf('主有贵人即至，大吉。')).toBe('贵人马上就到，大吉');
     for (const s of SIGNS) for (const z of ZHI) {
       const r = zhanyan(s.key, z);
       for (const t of r.lr ? r.lr.map((x) => x[1]) : [r.yxj]) expect(calmOf(t)).not.toMatch(/官司|大凶|凶事|祸|外心|的事的事|留心有/);

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { shunRows, shunSays, SHUN_WORD, yearsAgo, type Shuns } from '../domain/shun';
-import { askSide, meBirth, useJia, yearGz } from '../services/jia';
+import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { fillBad, putShun, useShuns } from '../services/shun';
 import { ShunButtons, ShunNote } from './ShunCard';
 import { tidy, tidyUser } from './tidy';
@@ -24,7 +24,7 @@ export function ShunView() {
   useEffect(() => void fillBad(), []);
   const from = plus(today, -28 - wd(today));
   const days = Array.from({ length: 35 }, (_, i) => plus(from, i));
-  const zhi = birth ? yearGz(birth)?.[1] ?? '' : '', says = shunSays(all, zhi), rows = shunRows(all, zhi);
+  const zhi = birth ? gzFor(jia, birth)?.[1] ?? '' : '', says = shunSays(all, zhi), rows = shunRows(all, zhi);
   const old = yearsAgo(all, today);
   const notes = Object.entries(all).filter(([, x]) => x.n).reverse();
   const can = at <= today && at >= plus(today, -7);

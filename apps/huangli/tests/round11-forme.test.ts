@@ -56,9 +56,11 @@ describe('八个生日连看 60 天', () => {
     for (const days of ALL) for (const [i, f] of days.entries()) {
       const [ren, shi, qian, men] = f.items, t = TIERS[i];
       if (bad(t.chuxing)) expect(men.word, f.date).not.toBe('顺');
-      if (ren.word === '顺' && bad(t.yanke)) expect(ren.name).toBe('平常见面');
-      if (qian.word === '顺' && bad(t.qiyue)) expect(qian.name).toBe('日常花钱');
-      if ([t.qiyue, t.kaiye, t.banjia].some(bad)) expect(shi.name).toBe('日常办事');
+      // N17f-7：格子的名字天天一样（和人、办事、花钱、出门），只指平常事的另记一笔，出处里写明
+      expect(f.items.map((x) => x.name)).toEqual(['和人', '办事', '花钱', '出门']);
+      if (ren.word === '顺' && bad(t.yanke)) expect(ren.small).toBe(true);
+      if (qian.word === '顺' && bad(t.qiyue)) expect(qian.small).toBe(true);
+      if ([t.qiyue, t.kaiye, t.banjia].some(bad)) { expect(shi.small).toBe(true); expect(shi.why).toMatch(/这里只说平常的事/); }
       if (FOR_ME_EVENTS.every((e) => t[e] === '大凶')) expect(f.items.map((x) => x.word), f.date).not.toContain('顺');
       expect(forMeLine(f)).toBe(forMeLine(forMe(f.birth, f.date, t)!));
     }

@@ -42,7 +42,7 @@ const HUAINAN_PLAIN: Record<string, string> = {
   戌: '小有饥荒，有战事，蚕茧收成差，麦子不结实，豆子丰收',
   亥: '有大的战事，大饥荒，蚕事尚可，豆、麦不结实，谷子生虫',
   子: '多起大雾、发大水，蚕、稻、豆、麦都丰收',
-  丑: '有小的战事，开春多雨，蚕不出，稻子多病，豆子不结实，麦子丰收',
+  丑: '有小的战事，上半年多雨，蚕不出，稻子多病，豆子不结实，麦子丰收',
 };
 export function yearSpans(y: number) {
   const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
@@ -170,7 +170,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
       { label: '几龙治水', text: `从正月初一（算第一天）往后数，第一个辰日在${chu(ss.long)}，就是${NUM[ss.long - 1]}龙治水` },
       { label: '几日得辛', text: `第一个辛日在${chu(ss.xin)}，就是${NUM[ss.xin - 1]}日得辛；《臞仙肘后神枢》说得辛是祈谷、祭上帝的日子` },
       { label: '几牛耕地', text: `第一个丑日在${chu(ss.niu)}，就是${NUM[ss.niu - 1]}牛耕地` },
-      { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙》《鳌头》' },
+      { label: '出处', text: '《协纪辨方书》《臞仙肘后神枢》《鳌头通书》《择吉通书》推法相同；几牛耕地见于《臞仙肘后神枢》《鳌头通书》' },
     ],
   });
 
@@ -188,7 +188,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
         { label: '五运', text: `${fix(zy.wuyun_book, zy.wuyun_hedin)}运` },
         { label: '六气', text: fix(zy.liuqi_book, zy.liuqi_hedin) },
         { label: '这一年的气候', text: zy.yun },
-        { label: '说明', text: '五运六气与《素问》同一推法' },
+        { label: '说明', text: '五运六气与《黄帝内经·素问》同一推法' },
       ],
     });
   }

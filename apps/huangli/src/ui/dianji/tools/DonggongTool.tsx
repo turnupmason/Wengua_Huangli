@@ -11,7 +11,7 @@ import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { ZHI } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
-import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
+import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
@@ -121,12 +121,12 @@ export default function DonggongTool() {
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const gz = form.birth ? yearGz(form.birth) : undefined;
+  const gz = form.birth ? gzFor(jia, form.birth) : undefined;
   const jians = SHAN_JIAN[form.shan];
   const run = async () => {
     const y = Number(form.year);
     const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向，再点「看年月」。']
-      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !yearGz(form.birth)) ? ['birth', '当家人的生日请填 1901 年到今天之间的日子，或者空着。']
+      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzFor(jia, form.birth)) ? ['birth', '当家人的生日请填 1901 年到今天之间的日子，或者空着。']
       : !Number.isInteger(y) || y < 1902 || y > 2096 ? ['year', '从哪一年看起：请填 1902 到 2096 之间的年份。']
       : null;
     if (why) {
@@ -139,7 +139,7 @@ export default function DonggongTool() {
     setRan(form);
     noteBirth({ birth: form.birth });
     try {
-      const g = form.birth ? yearGz(form.birth) : undefined;
+      const g = form.birth ? gzFor(jia, form.birth) : undefined;
       setRes(await fetchDonggong({ shan: form.shan, ...(form.jian ? { jian: form.jian } : {}), ...(g ? { gz: g } : {}), year: y }, !!trial));
     } catch (e) {
       setRes(e instanceof AlmanacLocked ? 'locked' : 'net');

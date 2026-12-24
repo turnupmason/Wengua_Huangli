@@ -214,7 +214,7 @@ export function facing(r: Chuxing, f: Fang): string[] {
  */
 export function dayVerdict(r: Chuxing): { v: '宜' | '平' | '不宜'; good: string[]; bad: string[] } {
   const good = [r.kongming.good && `诸葛出行图是「${r.kongming.name}」吉日`, r.jue.hit && '出行诀说这天宜出门', r.huanghei === '黄道' && '出行歌算黄道日', ...r.shun.map((s) => `四顺日「${s}」`)].filter((x): x is string => !!x);
-  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
+  const bad = [!r.kongming.good && `诸葛出行图是「${r.kongming.name}」日，不宜出门`, r.jue.si && '巳日各月都不宜出门', (r.huanghei === '黑道' || r.huanghei === '不当') && '出行歌算不宜出行', ...r.ni.map((s) => `四逆日「${s}」`), r.huangsha && '《董公选择日要览》说是黄沙日，最忌出行'].filter((x): x is string => !!x);
   const d = good.length - bad.length;
   return { v: d <= -2 ? '不宜' : d >= 2 ? '宜' : '平', good, bad };
 }

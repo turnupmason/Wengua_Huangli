@@ -81,7 +81,7 @@
   .alm-jia-lunar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alm-jia-lunar > input { grid-column: 1 / -1; }
 }
-.alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--zhu); }
+.alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md)/1.5 var(--sn); color: var(--zhu); }
 .alm-jia-fine[open] { display: grid; gap: 10px; }
 .alm-jia-places { display: grid; gap: 8px; }
 .alm-jia-place { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px dashed var(--rule-2); }
@@ -216,7 +216,7 @@
 .alm-cell.lv-top .seal, .seal.is-top, .seal-key.is-top { background: var(--ji); color: var(--on-ji); }
 
 .alm-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.alm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.alm-legend > span, .alm-legend-tiers > span { display: inline-flex; align-items: center; gap: 6px; } /* 只管这两层：写成「后代 span」会把句子里排版用的小 span 也变成盒子，「（」后面就能断行 */
 .alm-legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .alm-legend .seal-key { transform: none; }
 .sq-today { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--zhu); }
@@ -227,7 +227,7 @@
 .alm-rank-head { margin: 0; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .alm-rank-head i { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 4px; font: 600 var(--fs-sm)/1.8 var(--sn); color: var(--on-ji); vertical-align: 1px; }
 .is-best .alm-rank-head i { background: var(--ji); }
-.alm-rank-row button { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.alm-rank-row button { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
 .is-best button { background: var(--ji-bg); }
 .alm-rank-row button b { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .alm-rank-row button span:not(.alm-nw) { font-size: var(--fs-md); line-height: 1.6; color: var(--mo-2); }
@@ -282,7 +282,7 @@
 .leaf-day { margin: 2px 0 0; font: 600 7rem/1 var(--hd); letter-spacing: -0.02em; color: var(--mo); font-variant-numeric: lining-nums; }
 .leaf-day.is-weekend { color: var(--zhu); }
 .leaf-week { margin: 8px 0 0; font: var(--fs-md) var(--sn); color: var(--mo-2); letter-spacing: 0.04em; }
-.leaf-gz { margin: 8px 0 0; font: var(--fs-lg) var(--bd); color: var(--mo-2); letter-spacing: 0.04em; }
+.leaf-gz { margin: 8px 0 0; font: var(--fs-lg)/1.4 var(--bd); color: var(--mo-2); letter-spacing: 0.04em; }
 .leaf-gz b { color: var(--zhu); font-weight: 600; }
 .leaf-jj { margin: 4px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .leaf-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 0; }
@@ -377,14 +377,14 @@
 .alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { cursor: progress; }
 .alm-grid-wait { grid-column: 1 / -1; padding: 40px 0; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 .leaf-wait.is-load::after { content: ''; display: block; height: 8em; margin-top: 20px; --l: linear-gradient(var(--rule) 0 0); background: var(--l) 0 0/62% .6em, var(--l) 0 2.4em/90% .6em, var(--l) 0 4em/90% .6em, var(--l) 0 5.6em/48% .6em; background-repeat: no-repeat; }
-.alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
+.alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-3); } /* 连不上那句会折成两行：行距照正文（原来没定，两行挤着） */
 
 /* 诸书对照与查漏补缺（ZHENGLI 11.4） */
 .alm-duizhao { margin: 14px 0; }
 /* 「每部书怎么说」整块折起（第三轮 L-14） */
 .alm-duizhao > details > summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; }
 .alm-duizhao > details > summary::-webkit-details-marker { display: none; }
-.alm-duizhao > details > summary small { font: 600 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--jin); }
+.alm-duizhao > details > summary small { font: 600 var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--jin); }
 /* 撕页下的九星、紫白、旺相折起（第三轮 L-14） */
 .leaf-foot-more { border-top: 1px solid var(--rule); background: var(--card); }
 .leaf-foot-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 16px; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }

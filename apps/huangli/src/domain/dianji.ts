@@ -324,6 +324,7 @@ export const searchNotes = (q: string) => [...new Set(Object.entries(SEARCH_NOTE
 /** doc：不在这本书的第一篇时，篇名后缀（如「-表」＝dianji/B085-表.md）。 */
 export interface DianjiGuidePick { book: string; section: string; why: string; doc?: string }
 export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[] }[] = [
+  // 第三十批：手机上排成一行左右滑，随手看的小事（出门、考试、做梦）排到起名、丧葬前面
   {
     id: 'jiehun',
     label: '结婚',
@@ -351,25 +352,6 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B013', section: '开张交易、学业官事与出兵', why: '老通书讲开张交易怎样挑日子' },
     ],
   },
-  {
-    id: 'qiming',
-    label: '起名',
-    picks: [
-      { book: 'B096', section: '读音', why: '名字顺不顺口、声调怎么配，最实在的讲究' },
-      { book: 'B096', section: '重名问题', why: '为什么要避开重名、怎样避' },
-      { book: 'B093', section: '姓名判断术从哪里来（第三章）', why: '五格算名从日本传来，读了心里有数' },
-    ],
-  },
-  // 第三轮试用：考试求职（y4）、宝宝孕产（n2、m3、y3）、年轻人爱看的题材（y1）
-  {
-    id: 'kaoshi',
-    label: '考试求职',
-    picks: [
-      { book: 'B011', section: '应试赴举', why: '老通书里赴考挑什么日子，今天考试、面试可作参考' },
-      { book: 'B011', section: '上官赴任', why: '上任、入职挑日子的老讲究' },
-      { book: 'B018', section: '仕进与学业', why: '老黄历里读书、求官的宜忌' },
-    ],
-  },
   // 第四轮 J-06（k22）：出门远行、买车
   {
     id: 'chuxing',
@@ -380,14 +362,33 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B011', section: '出行与经商', why: '出行、行船、经商的逐月吉日，喜神方位一类讲究' },
     ],
   },
-  // 第五轮 J-09（w6）：有结婚、搬家、开业，也要有丧葬
+  // 第三轮试用：考试求职（y4）、宝宝孕产（n2、m3、y3）、年轻人爱看的题材（y1）,
   {
-    id: 'sangzang',
-    label: '丧葬',
+    id: 'kaoshi',
+    label: '考试求职',
     picks: [
-      { book: 'B081', section: '第七章 丧葬择吉', why: '当代人写的白话：传统丧礼的次序、安葬怎么挑日子' },
-      { book: 'B018', section: '十四、丧葬', why: '民间最熟的老黄历，斩草破土、安葬的逐月吉日' },
-      { book: 'B011', section: '寿木与丧葬', why: '老通书从合寿木、开生坟讲到安葬、改墓' },
+      { book: 'B011', section: '应试赴举', why: '老通书里赴考挑什么日子，今天考试、面试可作参考' },
+      { book: 'B011', section: '上官赴任', why: '上任、入职挑日子的老讲究' },
+      { book: 'B018', section: '仕进与学业', why: '老黄历里读书、求官的宜忌' },
+    ],
+  },
+  // 第十一轮 N31-2：查梦的找不到从哪本看起（App 首版不放，和解梦工具同一条取舍）
+  ...(CALENDAR_ONLY ? [] : [{
+    id: 'meng',
+    label: '做了个梦',
+    picks: [
+      { book: 'B097', section: '怎么读', why: '人人听过的那本：先找梦里的东西，再看后半句说什么' },
+      { book: 'B097', section: '十四、夫妻产孕交懽（24 句）', why: '梦见另一半、分开、怀孕' },
+      { book: 'B102', section: '三、这个梦准不准：书里怎么分', why: '哪些梦书上说不用当真' },
+    ],
+  }]),
+  {
+    id: 'qiming',
+    label: '起名',
+    picks: [
+      { book: 'B096', section: '读音', why: '名字顺不顺口、声调怎么配，最实在的讲究' },
+      { book: 'B096', section: '重名问题', why: '为什么要避开重名、怎样避' },
+      { book: 'B093', section: '姓名判断术从哪里来（第三章）', why: '五格算名从日本传来，读了心里有数' },
     ],
   },
   {
@@ -401,16 +402,16 @@ export const DIANJI_GUIDES: { id: string; label: string; picks: DianjiGuidePick[
       { book: 'B085', doc: '-表', section: '择日断例·胎养类', why: '剃胎头「满月即剃」：满月那天剃，碰上丁日或破败恶星就前后挪一天' },
     ],
   },
-  // 第十一轮 N31-2：查梦的找不到从哪本看起（App 首版不放，和解梦工具同一条取舍）
-  ...(CALENDAR_ONLY ? [] : [{
-    id: 'meng',
-    label: '做了个梦',
+  // 第五轮 J-09（w6）：有结婚、搬家、开业，也要有丧葬
+  {
+    id: 'sangzang',
+    label: '丧葬',
     picks: [
-      { book: 'B097', section: '怎么读', why: '人人听过的那本：先找梦里的东西，再看后半句说什么' },
-      { book: 'B097', section: '十四、夫妻产孕交懽（24 句）', why: '梦见另一半、分开、怀孕' },
-      { book: 'B102', section: '三、这个梦准不准：书里怎么分', why: '哪些梦书上说不用当真' },
+      { book: 'B081', section: '第七章 丧葬择吉', why: '当代人写的白话：传统丧礼的次序、安葬怎么挑日子' },
+      { book: 'B018', section: '十四、丧葬', why: '民间最熟的老黄历，斩草破土、安葬的逐月吉日' },
+      { book: 'B011', section: '寿木与丧葬', why: '老通书从合寿木、开生坟讲到安葬、改墓' },
     ],
-  }]),
+  },
   {
     id: 'nianqing',
     label: '阴阳师、面相、桃花',

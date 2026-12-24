@@ -36,9 +36,9 @@ export const lunarBirthdays = (births: [string, string][], today: string, years 
   return out;
 }).sort((a, b) => a.date.localeCompare(b.date));
 
-/** 大家常拜的（日子照《玉匣记》诸神诞辰，src/domain/shendanData.ts；测试逐个核对）。 */
-export const SHEN: [string, [number, number][]][] = [
-  ['观音菩萨', [[2, 19], [6, 19]]], ['关圣帝君', [[6, 23]]], ['财神', [[7, 22]]], ['天妃娘娘（妈祖）', [[3, 23]]], ['土地公', [[2, 2]]], ['玉皇上帝', [[1, 9]]],
+/** 大家常拜的（日子照《玉匣记》诸神诞辰，src/domain/shendanData.ts；测试逐个核对）。书上不是「圣诞」的那天写明是什么日子（六月十九是观音成道、五月十三是关帝降神），不都叫「神诞」。 */
+export const SHEN: [string, [number, number, string?][]][] = [
+  ['观音菩萨', [[2, 19], [6, 19, '观音菩萨成道日']]], ['关圣帝君', [[5, 13, '关圣帝君降神日'], [6, 23]]], ['财神', [[7, 22]]], ['天妃娘娘（妈祖）', [[3, 23]]], ['土地公', [[2, 2]]], ['玉皇上帝', [[1, 9]]],
   ['文昌帝君', [[2, 3]]], ['灶君', [[8, 3]]], ['药王', [[4, 28]]], ['释迦佛', [[4, 8]]], ['弥勒佛', [[1, 1]]], ['阿弥陀佛', [[11, 17]]], ['地藏王菩萨', [[7, 30]]], ['孔子', [[11, 4]]],
 ];
-export const shenDays = (names: string[], today: string): LunarDay[] => SHEN.filter(([n]) => names.includes(n)).flatMap(([name, ds]): LunarDay[] => [...ds.map(([m, d]) => ({ name, ...nextLunar(m, d, today) })), ...(name === '财神' ? [{ name, ...nextLunar(1, 5, today), what: '迎财神' }] /* 各地最常见的习俗，不出《玉匣记》（shendan.ts jieCaishen；r33-4） */ : [])]);
+export const shenDays = (names: string[], today: string): LunarDay[] => SHEN.filter(([n]) => names.includes(n)).flatMap(([name, ds]): LunarDay[] => [...ds.map(([m, d, what]) => ({ name, ...nextLunar(m, d, today), ...(what ? { what } : {}) })), ...(name === '财神' ? [{ name, ...nextLunar(1, 5, today), what: '迎财神' }] /* 各地最常见的习俗，不出《玉匣记》（shendan.ts jieCaishen；r33-4） */ : [])]);

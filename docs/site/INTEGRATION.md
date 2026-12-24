@@ -134,15 +134,18 @@
 
 ## 6. 介绍页文案的事实依据（改数字时一起改）
 
-2026-12-22 第十轮复测现状，下表旧说法与此不同处以这里为准：
+2026-12-24 介绍页重排后的现状，下表旧说法与此不同处以这里为准：
 
-- 结构：首屏（「你要办什么事？」十二格，点了就地给最好的一天，不替人跳走；一张手机画面）→ 同一天换件事、人在海外 `#example` → 软件画面 `#looks` → 日课单 `#pro` → 办哪些事 `#scenes`（含白事 `#baishi`）→ 为什么可信 `#why` → 推算 `#tools` → 价格 `#price` → 问答 `#faq` → 英文 `#en`。手机上大段说明收在折叠里，393×852 约 9 屏以内；电脑全部展开。
+- 结构（2026-12-24 重排）：首屏（「你要办什么事？」十六格，点了就地给最好的一天，不替人跳走；一张手机画面）→ 同一天换件事（八部书计票表默认展开）、人在海外 `#example` → 每个结论都有出处 `#why`（《玉匣记》那份日子名单、是哪八部书、六票怎么合成等级、和纸本通书比）→ 软件画面 `#looks` → 办哪些事 `#scenes`（含白事 `#baishi`）→ 推算 `#tools` → 分享图 `#cards` → 典籍 `#books` → 日课单 `#pro` → 日子定了替你记着 `#keep`（原「日历提醒」`#cal` 并在这里）→ 价格 `#price`（免费版一张卡；会员一张卡，里头月付、年付两种）→ 问答 `#faq`（「方法与依据」`#method` 在最后一条）→ 英文 `#en`。手机上大段说明收在折叠里，电脑全部展开。别的页面链进来的 `#method`、`#price`、`#cal` 都还在。
+- 排版只有一套（照 D-0046 第七节，写在页面样式开头的注释里）：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；字重 400、600；圆角 4／10／12／16；能点的不小于 44。`tests/site-facts.test.ts` 对着样式表核，`docs/site/intro-audit.cjs` 对着画出来的页面核（另量孤字、行首标点、出屏、键盘、页面跳动）。
+- 数字和说法：件数、典籍部数在 `tests/site-count.test.ts`；示例那天在 `tests/site-examples.test.ts`；价钱（含给搜索引擎的那段数据、英文段）、推算项数与免费次数、13 类的名字、能查多少天、八部书的年代、《玉匣记》那份名单、「替你记着」六条各对 App 哪一句、每张图的宽高、本页链接有没有落点，都在 `tests/site-facts.test.ts`。
+- 本机照线上地址看这一页：`node docs/site/intro-serve.cjs 6431 http://127.0.0.1:6432`（后一个是开发服务器）；分段截图 `docs/site/intro-shots.cjs`，体检 `docs/site/intro-audit.cjs`，首屏预告的端到端 `apps/huangli/e2e/intro-preview.cjs`。
 - 页面上的日子只用 2027-04-17（搬家上吉、出远门次吉、签约平、理发凶；好时辰未时；洛杉矶下午 13–15 点是北京次日 4–6 点）和日课单样张五个日子，由 `tests/site-examples.test.ts`、`tests/web-qa.test.tsx` 按现行规则核对。
 - 首屏开业逢清明另给一天、出行分年前年后，用的都是选日子免费预告同一份（`best.qm`、`spring`）。
 - 对外只说「八部择日古书」；典籍 58 部（古籍 48、当代著作 10），由 `tests/site-count.test.ts` 按 App 书目核对。
 - 对照表「提醒」一行依赖 App 的「加到日历」；该功能没上线就先删这一行。
 - 配色与主按钮照 `apps/huangli/src/app.css`：顶栏、首屏、页脚墨绿 `#1d2c28`；主按钮浅底上墨绿底米白字，墨绿底与深色里米白底墨字，圆角 10。官网（原仓库）同一套，改色要两边一起改。
-- 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/og-shot.cjs`（分享卡）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体）→ 繁体字表。
+- 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/shots-to-webp.py`（转 webp，分享图缩到 720 宽）→ `docs/site/og-shot.cjs`（分享卡）→ 繁体字表（`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体；要在字表之后，繁体字也收进去；旧哈希的 woff2 手动删）。
 - 分享图三张 `card-*.webp`（就是 App 里点「分享图片」出来的那张）也由 `site-shots.cjs` 拍：分享图样式改了要重拍，`ONLY=card-xiaoliuren,card-jiemeng,card-today`。产品名中间的「•」是单独的小字体 `dot-*.woff2`（`docs/site/make-dot-font.py`），介绍页和按事看吉日页共用。
 
 

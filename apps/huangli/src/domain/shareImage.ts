@@ -335,7 +335,11 @@ const NO_TAIL = '（「『《〈';
  * 「71 岁者」「当天」「名单里」同页面（tidy.tsx），日课单的图上曾断成「71 岁｜者当天」。
  */
 // 第九轮 S6（v2-U1）：「未时（13–15 点）」时辰连同后面的短钟点整块不拆
-const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|\d+(?:[–\-:.：]\d+)*(?:[年月日号点时分秒岁天项条部次个]|\s?点)?|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\s\S]/gu;
+// 第三十批（f30-5，第 2 组看到「1月｜19日」分在两行）：整个日期（「1月19日」「2027年1月19日」）、「上午 9 点」、「周四」不拆；
+// 数字连同后面的单位不拆，中间隔一个空格的也算（「12 天」「3 次」「15–17 点」「12 个月」）——数字后面跟着汉字的一律带上一个字，行尾不剩光秃秃的数字
+const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\s\S]/gu;
+/** 整个日期、「上午 9 点」比一行还宽时（很窄的栏）退回这样的小块：数字连同紧跟的一个单位。 */
+const UNIT_SMALL = /\d+(?:[–\-:.：]\d+)*(?:\s?[\u4e00-\u9fff])?|[\s\S]/gu;
 const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|${UNIT_BASE.source}`, 'gu');
 /**
  * 折行（中文没有空格可断）：按上面的小块往下排，守行首行尾的禁则——行首标点挤回上一行，行尾开引号、开括号挪到下一行。
@@ -347,6 +351,8 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   const toks = text.match(UNIT) ?? [];
   for (let i = 0; i < toks.length; i++) {
     const tok = toks[i];
+    // 整个日期、「上午 9 点」比一行还宽：先拆回「2029年」「2月」「10日」这样的小块再排，不逐字拆，也不整块顶出边
+    if (tok.length > 2 && /^(?:\d|[上下中早晚凌夜傍半清].\s?\d)/.test(tok) && measure(tok) > width) { const parts = tok.match(UNIT_SMALL) ?? []; if (parts.length > 1 && parts.length < [...tok].length) { toks.splice(i, 1, ...parts); i--; continue; } }
     if (!cur || measure(cur + tok) <= width || NO_HEAD.includes(tok)) { cur += tok; continue; }
     // 「未时（13–15 点）」一块放不下时，先换行整块挪下去；新起一行也放不下的，拆回「未时」和括号里的小块（第九轮 S6），不逐字拆
     if (/^.时（/.test(tok) && measure(tok) > width) { toks.splice(i, 1, tok.slice(0, 2), ...(tok.slice(2).match(UNIT_BASE) ?? [])); i--; continue; }
@@ -355,8 +361,8 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
     // 行尾是开引号、书名号、开括号：带着它换行
     let carry = '';
     while (cur.length > 1 && NO_TAIL.includes(cur[cur.length - 1])) (carry = cur[cur.length - 1] + carry), (cur = cur.slice(0, -1));
-    rows.push(cur);
-    cur = carry + tok;
+    if (cur.trim()) rows.push(cur.trimEnd()); // 断在空格上的，空格不留在行尾、也不带到下一行行首（f30-5）
+    cur = (carry + tok).trimStart();
   }
   if (cur) rows.push(cur);
   return rows;
@@ -383,18 +389,27 @@ export function drawBrand(ctx: CanvasRenderingContext2D, cx: number, y: number, 
   ctx.restore();
 }
 
-/** 最后一行只剩一个字（「等」「。」）时，从上一行挪一个字下来（2026-12-17：忌栏末行只剩「等」）。 */
-export function noWidow(rows: string[]): string[] {
+/**
+ * 最后一行只剩一个字（「等」「。」）时，从上一行挪一个字下来（2026-12-17：忌栏末行只剩「等」）。
+ * 挪的是折行用的那种整块（f30-5：「19日」「12 天」不拆成「19｜日起」）；一块占了半行以上的不挪。
+ */
+export function noWidow(rows: string[], text?: string): string[] {
   const n = rows.length;
   if (n < 2 || [...rows[n - 1]].length > 1 || [...rows[n - 2]].length < 4) return rows;
-  const prev = [...rows[n - 2]];
-  // 挪下来的字是标点就多挪一个（标点不落行首；折行本身已不让标点单独成行）
-  const move = NO_HEAD.includes(prev[prev.length - 1]) ? 2 : 1;
-  return [...rows.slice(0, -2), prev.slice(0, -move).join(''), prev.slice(-move).join('') + rows[n - 1]];
+  const toks = rows[n - 2].match(UNIT) ?? [];
+  // 挪下来的是标点就多挪一块（标点不落行首；折行本身已不让标点单独成行）；开引号、开括号不留在行尾
+  let k = toks.length - 1;
+  if (NO_HEAD.includes(toks[k]) || !toks[k].trim()) k--;
+  while (k > 0 && NO_TAIL.includes(toks[k - 1])) k--;
+  const tail = toks.slice(k).join('').trimStart(), last = rows[n - 1];
+  if (k < 1 || [...tail].length * 2 > [...rows[n - 2]].length) return rows;
+  // 原来断在空格上的（「共 3｜次」行尾的空格折行时去掉了）：给了原话就把空格补回去，不拼成「在家」（f30-5）
+  const gap = text && !text.includes(tail + last) && text.includes(`${tail} ${last}`) ? ' ' : '';
+  return [...rows.slice(0, -2), toks.slice(0, k).join('').trimEnd(), tail + gap + last];
 }
 /** 折行；超过 maxRows 行的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width));
+  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = rows[maxRows - 1].slice(0, -1) + '…';
@@ -804,7 +819,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     let y = 72;
     const say = (text: string, f: string, lh: number, color: string, x = X, w = R - X, mid = false) => {
       ctx.font = f;
-      const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w)) : [];
+      const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w), text) : [];
       if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x, y + k * lh)); }
       y += rows.length * lh;
     };
