@@ -64,6 +64,9 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
     return whereCn() ? text : jieLocalDay(bjLocal(text, date), date);
   };
 }
+/** 点了哪一处的「重试」，同一页别的没取到的也一起再取，不用一处处点。 */
+const AGAIN = 'huangli:again';
+export const retryAll = () => { window.dispatchEvent(new Event(AGAIN)); };
 /**
  * 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。
  * 出错后网络恢复（online）自动再取一次；retry 给「重试」按钮用（第三轮 M-04：选日子断网恢复后仍「暂时连不上」）。
@@ -83,8 +86,8 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   useEffect(() => {
     if (!failed) return;
     const on = () => setTries((n) => n + 1);
-    window.addEventListener('online', on);
-    return () => window.removeEventListener('online', on);
+    for (const e of ['online', AGAIN]) window.addEventListener(e, on);
+    return () => { for (const e of ['online', AGAIN]) window.removeEventListener(e, on); };
   }, [failed]);
   useEffect(() => {
     if (key === null) {
@@ -112,7 +115,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
   // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
   const waiting = key !== null && state.key !== key;
   const preview = waiting ? hit : null;
-  return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => setTries((n) => n + 1) };
+  return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => { setTries((n) => n + 1); retryAll(); } };
 }
 function useDaySource(date: string | null) {
   return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
@@ -421,15 +424,16 @@ export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearG
 // ---------------------------------------------------------------- 断网只说一次（第六轮 M-07）
 
 /**
- * 断网时同一页只说一次「网络断了」：日历（0）优先，其次择日（1）、预告（2）、黄历（3）、时辰（4）；其余各块不再各说一遍。
- * 联网时的出错（服务器答错）各块照旧各说各的。
+ * 没连上（断网、弱网、服务器忙）时同一页只说一次：日历（0）优先，其次择日（1）、预告（2）、黄历（3）、时辰（4）；其余各块不再各说一遍。
+ * 连上了、服务器说这一问不对的（4xx）各块照旧各说各的。
  */
 // useReducer 的 dispatch 在组件生命周期内稳定，可同时作为登记标识和通知函数。
 const netSay = new Map<() => void, number>();
 export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+const isNetErr = (e: unknown) => isOffline() || (e instanceof Error && !/almanac 4/.test(e.message));
 export function useNetOnce(error: unknown, rank: number): boolean {
   const [, force] = useReducer((x: number) => x + 1, 0);
-  const active = !!error && isOffline();
+  const active = !!error && isNetErr(error);
   useLayoutEffect(() => {
     // 在线挂载日签时无需通知整个月历重新渲染。只让实际需要断网提示的块参与排序。
     if (!active) return;

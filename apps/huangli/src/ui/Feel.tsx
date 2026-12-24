@@ -17,10 +17,11 @@ const mine = (): Store => Object.fromEntries(Object.keys(localStorage).filter((k
 const EVTS = ['picked', 'after', 'follow', 'family', 'gifts', 'shun', 'ta', 'drive', 'remind', 'jia'].map((x) => `huangli:${x}`).concat('storage');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
-const page = () => location.hash.split('?')[0];
+/** 同一路径里也有换页的：选日子换一件事、打开一份单子、打印预览。 */
+const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchParams(q); return [p, s.get('e'), s.get('c'), s.get('print')].join(); };
 
 export function Feel() {
-  const [gone, setGone] = useState<{ say: string; undo: () => void } | null>(null);
+  const [gone, setGone] = useState<{ say: string; undo?: () => void } | null>(null);
   const [back, setBack] = useState<number | null>(null);
 
   useEffect(() => {
@@ -49,9 +50,34 @@ export function Feel() {
     };
     document.addEventListener('click', on, true);
     for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
-    return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
+  // 填完一格接着点按钮：格子一失焦，页面多出一行字、按钮挪了位置，这一下就落在空白处。手指没动的，算按下时的那个
+  useEffect(() => {
+    let p: { el: HTMLElement; x: number; y: number } | null = null;
+    const down = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary, label');
+      p = el && document.activeElement?.matches('input, textarea, select') ? { el, x: e.clientX, y: e.clientY } : null;
+    };
+    const hit = (e: MouseEvent) => {
+      const q = p;
+      p = null;
+      if (!q?.el.isConnected || q.el.contains(e.target as Node) || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 12) return;
+      e.preventDefault(); e.stopPropagation();
+      q.el.click();
+    };
+    // 单行格子的回车键写「完成」（搜索的写「搜索」），按下去键盘收起，底下的结果露出来；拼音还没选好字的回车不算
+    const line = (t: EventTarget | null) => (t instanceof HTMLInputElement && !/^(checkbox|radio|button|submit|file|range)$/.test(t.type) ? t : null);
+    const focus = (e: FocusEvent) => { const i = line(e.target); if (i && !i.enterKeyHint) i.enterKeyHint = i.type === 'search' ? 'search' : 'done'; };
+    const enter = (e: KeyboardEvent) => { const i = line(e.target); if (i && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) setTimeout(() => i.blur()); }; // 等表单照常提交完
+    const all = [['mousedown', down], ['click', hit], ['focusin', focus], ['keydown', enter]] as [string, (e: Event) => void][];
+    for (const [t, f] of all) document.addEventListener(t, f, true);
+    return () => { for (const [t, f] of all) document.removeEventListener(t, f, true); };
+  }, []);
+
+  // 5. 存完换到别的页的（「我的」来填生日，存完回去）：在那一页说一声（N19g-4）
+  useEffect(() => { const on = (e: Event) => setGone({ say: String((e as CustomEvent).detail) }); window.addEventListener('huangli:said', on); return () => window.removeEventListener('huangli:said', on); }, []);
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);
   useEffect(() => {
     if (back === null) return;
@@ -63,7 +89,7 @@ export function Feel() {
 
   return (
     <div className="feel-box no-print">
-      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}<button type="button" onClick={() => { gone.undo(); setGone(null); }}>撤回</button></span>}</p>
+      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}{gone.undo && <button type="button" onClick={() => { gone.undo!(); setGone(null); }}>撤回</button>}</span>}</p>
       {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back < scrollY ? '↑' : '↓'} 回到刚才</button>}
     </div>
   );

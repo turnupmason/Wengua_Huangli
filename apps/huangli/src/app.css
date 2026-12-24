@@ -1,8 +1,7 @@
 /* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
-@font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 900; font-display: swap; src: url('./fonts/ui-900.woff2') format('woff2'); }
-@font-face { font-family: 'Wengua Date'; font-weight: 900; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+0030-0039; }
+@font-face { font-family: 'Wengua Date'; font-weight: 900; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
@@ -280,8 +279,6 @@ ul.zl-explain li + li { margin-top: 4px; }
 .pro-form input:not([type='checkbox']), .pro-form select, .pro-form textarea { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
 .pro-form .pro-wide { grid-column: 1 / -1; }
 .pro-why { margin: 4px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-3); grid-column: 1 / -1; }
-.seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
-.seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }
@@ -314,7 +311,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 今日页第二批（第二轮试用 F）：桌面两栏、时辰一句话、看依据、分享 */
-.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; } /* 续十六：单列网格默认 auto 列宽会被横滑的分组行撑到 950px（手机上点开「要办什么事？」整页变宽） */
+.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; } /* 续十六：单列网格默认 auto 列宽会被横滑的分组行撑到 950px（手机上点开「要办什么事？」整页变宽） */
 @media (min-width: 1000px) {
   .today-page { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .today-hero { grid-column: 1 / -1; }

@@ -1,7 +1,6 @@
 /* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
 .app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
-.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 700 var(--fs-lg)/1.5 var(--hd); }
-.app .acct-perks li::before, .app .acct-perks li::marker { color: var(--ji); }
+.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
 .app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
@@ -51,7 +50,7 @@
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
 @media (hover: hover) { .acct-primary:not(:disabled):hover { background: var(--zhu-2); } }
 /* 设计复审 g3-31：没填邮箱时是描边次按钮 */
-@media (hover: hover) { .app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); } }
+.app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); transition: background .2s, color .2s; }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -78,8 +77,8 @@
 
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .acct-pitch .acct-perks { margin: 0; }
-.acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); }
-.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--ji); font-weight: 700; }
+.acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); word-break: keep-all; overflow-wrap: break-word; } /* 只在标点处折行，不拆「文昌位」 */
+.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--mo); font-weight: 700; }
 
 .acct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .acct-plan {
@@ -111,7 +110,14 @@
 .acct-plan-price { max-width: 100%; }
 .acct-badge { flex-shrink: 0; }
 .acct-help { margin-top: 12px; border-block: 1px solid var(--rule); font-size: var(--fs-sm); }
-.acct-help summary { padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); }
+.acct-help summary { display: flex; align-items: center; padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); list-style: none; }
+.acct-help summary::-webkit-details-marker { display: none; }
+.acct-help summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.acct-help[open] summary::after { transform: rotate(90deg); }
+.acct-fine a { white-space: nowrap; }
+/* 只是「免费版」三个字的，不画成像能点的框 */
+.app .acct-status.is-free:not(:has(.acct-badge, button)) { padding: 0; border: 0; background: none; }
+.app .acct-status.is-free .acct-status-line { font-weight: 400; color: var(--mo-3); }
 .acct-help p { margin: 0 0 10px !important; }
 .acct-help a { display: inline-block; max-width: 100%; color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .acct-help .acct-email { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: var(--fs-sm); }
@@ -121,7 +127,7 @@
 }
 
 /* 第十轮 F5：能先试的第一行大字；会员有什么、付款细则挪到登录按钮下面 */
-.acct-trial { margin: 0 !important; font: 700 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
+.acct-trial { margin: 0 !important; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
 .acct-me .acct-trial { margin-top: 16px !important; }
 /* 第十一轮 r28-4：试用怎么收钱，三句 */
 .acct-steps { margin-top: 12px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
@@ -132,4 +138,4 @@
 .acct-plan-go { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-sm)/1.5 var(--sn); }
 .acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
-.acct-more-h { margin: 0 0 8px !important; font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }

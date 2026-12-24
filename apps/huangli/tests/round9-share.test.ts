@@ -138,11 +138,11 @@ describe('S4 今日分享与页面一致', () => {
     const m = /出远门的挑(\S)时/.exec(l);
     if (m) expect(ch.find((h) => h.zhi === m[1])!.verdict).toMatch(/吉/);
   });
-  it('z10-B2、x19-B1：出远门的讲究单独一行，非今天不说「今天」', () => {
+  it('z10-B2、x19-B1：出远门的讲究单独一行，不说「今天」，也不写归忌这个名字', () => {
     const leaf = { date: '2026-12-18', lunarLabel: '冬月初十', ganzhi: '乙丑', huangHei: '黄道', yi: ['出行远行'], ji: [] } as Parameters<typeof todayShare>[0];
-    const t = todayShareText(leaf, undefined, undefined, false, undefined, { wg: '归忌', chong: '这天正冲晓晴（属羊）', clock: { day: '2026-12-19', h: 9 } });
-    expect(t).toContain('出远门：逢归忌，这天出门可以，回家、回程的另挑一天。');
-    expect(t).not.toContain('今天出门');
+    const t = todayShareText(leaf, undefined, undefined, false, undefined, { wg: '归忌', chong: '这天正冲晓晴（属羊）' });
+    expect(t).toContain('出远门：这天出门可以，回家、回程的另挑一天。');
+    expect(t).not.toMatch(/今天|归忌/);
     expect(t).not.toMatch(/晓晴（属羊）；/);
   });
   it('k6-T1、k9-T1：「这天冲我，我的大事另挑」；一个人说「按我的出生年」', () => {
@@ -156,12 +156,10 @@ describe('S4 今日分享与页面一致', () => {
     expect(todayHoursLine([h('午', '吉')])).toContain('这天没有大吉的，这个是吉');
     expect(todayHoursLine([h('寅', '大吉'), h('午', '吉'), h('未', '吉')])).toContain('白天没有大吉的，这几个是吉');
   });
-  it('N13-3：晚上分享，过了的钟点不印；别的天写全天的', () => {
+  it('N25g-1（改 N13-3）：写那一天全天的，几点发都一样', () => {
     const z = todayZiliao('2026-12-19');
     const leaf = { date: '2026-12-19', lunarLabel: '冬月十一', ganzhi: '丁卯', huangHei: '黄道', yi: [], ji: [] } as Parameters<typeof todayShare>[0];
-    const t = todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-19', h: 22 } });
-    expect(t.hours).toBeUndefined();
-    expect(todayShare(leaf, z.hours, undefined, false, undefined, { clock: { day: '2026-12-18', h: 22 } }).hours).toBe(todayHoursLine(z.hours));
+    expect(todayShare(leaf, z.hours).hours).toBe(todayHoursLine(z.hours));
   });
   it('v6-T2：只逢诸事不宜，忌一栏不说两遍', () => {
     expect(jiBody({ ji: ['祈福还愿'], jiMore: false, jiNote: '诸事不宜' })).toBe('诸事不宜');

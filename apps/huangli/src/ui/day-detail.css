@@ -60,3 +60,6 @@
 .app .alm-verdict p.is-bad > .alm-why-mk { color: var(--xiong); font-style: normal; font-weight: 600; }
 .app .alm-verdict p.is-good > .alm-why-mk { color: var(--ji); font-style: normal; font-weight: 600; }
 .app .alm-page .alm-side .alm-verdict > .alm-verdict-head:not(:has(.alm-minnan)) ~ .alm-verdict-sum { margin-top: 0; color: var(--mo); font-weight: 600; }
+.app .alm-side .alm-hours > * { margin-block: 0 8px; }
+.alm-xz-hours p { margin: 6px 0; font: var(--fs-md)/1.7 var(--sn); }
+.alm-orig p { margin: 2px 0; }

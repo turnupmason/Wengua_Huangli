@@ -165,7 +165,7 @@ describe('分享图（F-22、F-23）', () => {
 });
 
 describe('其余显示（CSS 与文字，守住不被改回）', () => {
-  const css = src('src/redesign.css');
+  const css = src('src/redesign.css') + src('src/ui/pro.css');
   it.each([
     ['F-01 好时辰两行一样长', /\.app \.leaf-hours > button \{ text-wrap: balance; \}/],
     ['F-02 好时辰折行按字高撑开', /\.app \.today-page \.leaf-hours > button \{ padding-block: 6px; \}/],

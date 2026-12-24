@@ -166,7 +166,7 @@ async function freePro(page, ctx) {
   await page.waitForSelector('.print-sheet');
   assert(/&print=client&v=1$/.test(await hash(page)), `打印预览地址：${await hash(page)}`);
   const sheet = await page.textContent('.print-sheet');
-  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点）']) assert(sheet.includes(s), `日课表含「${s}」`);
+  for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点，上午）']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('新娘属') && !sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
   assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /年月日：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「年月日」，到日为止）');
   // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
@@ -306,8 +306,8 @@ async function freePro(page, ctx) {
   await page.waitForFunction(() => document.querySelector('.print-sheet').getBoundingClientRect().width > 700, null, { timeout: 5000 }).catch(() => {});
   const wide = await page.locator('.print-sheet').boundingBox();
   assert(Math.abs(wide.width - 794) < 2 && (await noHScroll(page)), `桌面打印预览为原尺寸 A4（${Math.round(wide.width)}px）`);
-  const hourW = await page.locator('.ps-table th.ps-hour').evaluate((el) => el.getBoundingClientRect().width / parseFloat(getComputedStyle(el).fontSize));
-  assert(hourW >= 4.9, `A4 上时辰栏不少于 5em（${hourW.toFixed(1)}em）`);
+  const hourLines = await page.locator('.ps-table td[data-k="时辰"]').evaluateAll((els) => els.map((el) => el.textContent + ' ' + new Set([...el.querySelectorAll('.ps-nw')].map((x) => Math.round(x.getBoundingClientRect().top))).size));
+  assert(hourLines.length > 0 && hourLines.every((x) => +x.split(' ').pop() <= 2), `A4 上时辰最多两行，不一字一行（${hourLines.join('；')}）`);
   await page.screenshot({ path: `${out}/pro-kaiye-print-desktop.png`, fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('text=‹ 返回');
@@ -446,8 +446,8 @@ async function freePro(page, ctx) {
     const k = card(page, t);
     await k.locator('.pro-cands li').first().waitFor();
     const ds = (await k.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
-    // 第六轮 G-34：拜神入伙、开张不和装修开工同一天
-    assert(ds.length > 0 && ds.every((d) => (t === '拜神入伙' || t === '开张' ? d > prev : d >= prev)), `开店「${t}」候选 ${ds.length} 天，都不早于前一件（${prev || '无'}）`);
+    // 第六轮 G-34：拜神入伙、开张不和装修开工同一天；拜神入伙和开张可以同一天
+    assert(ds.length > 0 && ds.every((d) => (t === '拜神入伙' ? d > prev : d >= prev)), `开店「${t}」候选 ${ds.length} 天，都不早于前一件（${prev || '无'}）`);
     const pick = ds[Math.min(2, ds.length - 1)];
     await k.locator('.pro-cands li').nth(ds.indexOf(pick)).getByRole('button', { name: '定为此日' }).click();
     prev = pick;

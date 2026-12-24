@@ -24,7 +24,7 @@
 .mine-year .home-acts { margin-top: 6px; }
 .mine-rest { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo-2); }
 .mine-rest dt { white-space: nowrap; color: var(--mo-3); }
-.mine-rest dd { margin: 0; overflow-wrap: anywhere; }
+.mine-rest dd { display: flex; flex-wrap: wrap; margin: 0; overflow-wrap: anywhere; } /* 一件一块，「7日 正月初二」不拆两行 */
 .mine-rest dd .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 320 宽、超大字：「正月初八、元宵」不撑出屏幕（e2e/billing-flow.cjs） */
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 @media print {

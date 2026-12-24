@@ -10,7 +10,7 @@ import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
+import { answerOf, eventState, healing, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting, kidMarks, loadStore, meBirth, yearGz, zhuFor } from './jia';
@@ -56,8 +56,10 @@ const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.lab
 export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
 /** 两口子没说理发按谁算的，冲「你」那天不推（N24f-2：上面写「明天冲你」，下面写「理发挑明天」）；说过按谁算的，等级里已经算过，不另剔（D-0045 第 8 条）。 */
 const hitsMe = (today: string, d: string): boolean => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return !!b && b <= today && pickDefaults('titou', j, today).unpicked && CHONG(dayGz(d)[1]) === yearGz(b)?.[1]; };
-/** 理发、约饭这类小事不往那天排的：考试、婚礼、手术那天（和考前一天），冲「你」那天。 */
-export const bigOn = (today: string, d: string): boolean => { if (hitsMe(today, d)) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
+/** 理发、约饭这类小事不往那天排的：考试、婚礼、手术那天（和考前一天），冲「你」那天；理发、洗头另避开手术后养着的半个月，看的是要去的那天，不是今天（10g-C：手术当晚约他三天后剪头）。 */
+export const bigOn = (today: string, d: string, e?: EventId): boolean => { if (hitsMe(today, d) || ((e === 'titou' || e === 'muyu') && healing(d))) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
+/** 那天是忌日、做七：给叫法（「外婆的忌日」「六七」）；四十天以内的。挑日子的几排都写一声，不加粗、不当最近的推（N37g-1、N26g-3）。 */
+export const sangOn = (today: string, d: string): string => homeNow(today).days.find((x) => x.date === d && x.sang)?.name ?? '';
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean; step?: Step }[] = soonSaid()): Home {
   const s = loadStore();

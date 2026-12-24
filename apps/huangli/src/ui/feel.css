@@ -39,7 +39,8 @@
 .app .today-page .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
-@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+@media (max-width: 680px) and (max-height: 770px) { .app .today-main > .leaf ~ * { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
 
 /* 日期一行：左右箭头、几号周几、「看周六」 */
 @media (max-width: 680px) {
@@ -77,7 +78,7 @@
   .app .today-page .leaf-week { min-height: 1.4em; }
   .app .today-page .leaf-week .leaf-wk { display: none; } /* 正上面那排已写周几 */
   .app .today-nav + .today-night { margin: -13px 0 1px; line-height: 1.3; font-size: var(--fs-xs); } /* 贴着日期，不另占一行 */
-  .app .today-nav:has(+ .today-night) .today-date > span { translate: 0 -7px; }
+  .app .today-nav:has(+ .today-night) { translate: 0 -7px; }
   .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
   .app .today-page .leaf-body { padding-bottom: 1px; }
   .app .today-page .leaf-foryou > .fm-daily { min-height: 36px; margin-block: 0 -6px; }
@@ -144,7 +145,7 @@
 .app .alm-pick:has(.next-ask a[href='#/guonian']) > .week-go { display: none; } /* 定好那张卡里已经在说过年 */
 /* 已定的那天：名目、还有几天，右边盖一个「定」；刚点「就定这天」时看着它盖下去 */
 .app .pick-fixed { position: relative; }
-.app .pick-fixed > h3:has(+ .pick-stamp) { padding-right: 60px; }
+.app .pick-fixed > :is(h3:has(+ .pick-stamp), .pick-stamp + p) { padding-right: 60px; }
 .app .pick-fixed > .pick-stamp { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--mo); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px var(--mo); color: var(--mo); font: 600 24px/1 var(--hd); rotate: -8deg; opacity: .82; }
 .app .pick-fixed > .pick-stamp.is-new { animation: stamp .34s cubic-bezier(.2, .9, .3, 1.15) .1s backwards; }
 @keyframes stamp { from { opacity: 0; scale: 1.6; /* 再大就撑宽页面，底栏跟着沉一下 */ rotate: -22deg; } 55% { opacity: 1; scale: .92; rotate: -8deg; } }

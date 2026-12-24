@@ -5,8 +5,8 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, noQr, redrawOf, setNoQr, setPreviewReady, shortOf, showPreview } from '../domain/shareDelivery';
-import { tidy } from './tidy';
+import { PREVIEW_EVENT, deliverPng, nextOf, noQr, redrawOf, setNoQr, setPreviewReady, shortOf, showPreview, tipOf } from '../domain/shareDelivery';
+import { tidy, tidyUser } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
 export function SharePreview() {
@@ -87,13 +87,22 @@ export function SharePreview() {
     if (shot && more) setShot({ file: more, url: URL.createObjectURL(more), long: shot.long ? undefined : shot.file });
   };
   const redraw = shot && redrawOf.get(shot.file);
+  const next = shot && nextOf.get(shot.long ?? shot.file);
   const flipQr = async () => {
     if (!shot || !redraw) return;
     setNoQr(!noQr());
     const [a, b] = await Promise.all([redraw(), more ? redrawOf.get(more)?.() ?? more : undefined]);
     if (!a) return setMsg('没能重画，请再点一次');
     if (b && !shot.long) shortOf.set(a, b);
+    if (next) nextOf.set((shot.long && b) || a, next);
     setShot({ file: a, url: URL.createObjectURL(a), long: shot.long && (b ?? undefined) });
+  };
+  // 天天发的，不想每天开头都一样：换成当天别的一句（N13g-3）；看着短版就还给短版
+  const another = async () => {
+    const f = await next!().catch(() => null), short = f && shortOf.get(f);
+    if (!f) return setMsg('没能重画，请再点一次');
+    const file = (shot!.long && short) || f;
+    setShot({ file, url: URL.createObjectURL(file), long: file === f ? undefined : f });
   };
   if (!shot) return null;
   return (
@@ -109,7 +118,7 @@ export function SharePreview() {
     }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
         <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{tidy(msg || '手机上也可以长按图片，存到相册再发。')}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+        <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(shot.file) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" onClick={another}>换一句</button>}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
         <div className="share-preview-btns">
           <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
           {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}

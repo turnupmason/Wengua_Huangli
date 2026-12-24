@@ -10,7 +10,7 @@ import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
 import { bigOn } from './digest';
-import { eventState, openDates, putAsk, readAsk } from './homeLine';
+import { openDates, sangReady } from './homeLine';
 import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
 
@@ -30,13 +30,7 @@ export function bedSpan(jia: Jia, today: string): BedSpan | undefined {
   return { wed, from: days[0], to: plus(wed, -1), hit: Object.fromEntries(days.flatMap((d) => { const z = CHONG(dayGz(d)[1]); const who = [z === bride && '新娘', z === groom && '新郎'].filter(Boolean).join('、'); return who ? [[d, who]] : []; })) };
 }
 
-/** 装修大约多久（天）：没说过的按两个月；搬家页、自家的日课单同一个数，改一处两处都跟着（N24f-1）。 */
-export const WORK = [30, 60, 90, 120, 180];
-export const workDays = (): number => { const n = Number(readAsk()['工期']); return WORK.includes(n) ? n : 60; };
-export const setWorkDays = (n: number) => putAsk('工期', String(n));
-export const workText = (n: number) => (n === 180 ? '半年' : `${'一两三四'[n / 30 - 1]}个月`);
-/** 装修开工（或定了哪天开工）的，搬家按工期后算起：首页常看、「接着看」、选日子同一处（N24-A）。 */
-export const moveFrom = (today: string): string => ((x) => (x.next ?? x.last ? plus((x.next ?? x.last)!, workDays()) : ''))(eventState('zhuangxiu', today));
+export { moveFrom, setWorkDays, WORK, workDays, workText } from './reno';
 /** 不当「最好」「最近」推的几天（天数照数，等级不动），首页、选日子同一份：除夕到初三让开（过年办的、丧事除外），婚床躲开冲新人的，装修躲开放假天（邻居在家）和冲家里人的（N24-5）。off：那天放不放假。 */
 export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off: (d: string) => boolean, bed?: BedSpan): string[] | undefined => {
   if (bed) return Object.keys(bed.hit);
@@ -47,7 +41,7 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
     const ding = e === 'jiaqu' ? openDates(today).find((x) => x.event === 'dinghun')?.date : undefined; // 定了订婚的，婚礼从订婚以后推（N25f-5）
     const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 400) /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
     // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
-    const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && bigOn(today, d)) : [];
+    const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && bigOn(today, d, e)) : [];
     if (ding && ding >= from) big.push(...Array.from({ length: 58 }, (_, i) => plus(from, i)).filter((d) => d <= ding));
     return big.length ? [...new Set([...(spring ?? []), ...big])] : spring;
   }
@@ -71,6 +65,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   if (WHICH_DAY[e] && !any) return null;
   const { couple, zhu } = pickDefaults(e, jia, today);
   if (e === 'jiaqu' && !couple) return null;
+  if (LITTLE.has(e)) await sangReady(today);
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
   const work = WORK_FIRST.has(e) || e === 'kaoshi'; // 能自己约的面试、科目考试都在上班日（r30b-1：推了个周日）
   const place = holidayDefault() || 'x', month = from.slice(0, 7);

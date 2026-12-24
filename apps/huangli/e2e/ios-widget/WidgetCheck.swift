@@ -45,7 +45,8 @@ final class WidgetCheck: XCTestCase {
             sleep(3)
             shot("4-通知中心")
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "通知中心里没有这条提醒")
-            banner.tap()
+            // 慢机器上通知中心还在滑就点，第一下常落空（2026-12-24）：没打开就再点那一条的正中
+            for _ in 0..<4 where app.state != .runningForeground { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5) }
         }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点提醒没有打开 App")
         sleep(5)
@@ -89,5 +90,19 @@ final class WidgetCheck: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点小组件没有打开 App")
         sleep(4)
         shot("9-点小组件打开")
+    }
+
+    /// 从左边缘滑回上一页：iPhone 用户的习惯动作，WKWebView 默认不给。
+    func test4EdgeBack() {
+        app.launch()
+        guard let tab = hit(app, ["推算"], 60) else { return XCTFail("底栏没出来") }
+        sleep(6)
+        tab.tap()
+        XCTAssertNotNil(hit(app, ["梦见什么"], 15), "没到推算页")
+        shot("10-推算页")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        sleep(4)
+        shot("11-从左边缘滑回来")
+        XCTAssertNil(hit(app, ["梦见什么"], 3), "滑了没有回去")
     }
 }

@@ -76,12 +76,15 @@ export const dropPicked = (event: EventId, date: string): boolean => save(event,
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
 const LAST = 'huangli.last.v1';
 /** 上次点的那件：d 哪天点的，n 每件「接着看」在首页出过哪几天。以前只存名字的，照样认。 */
-interface Last { e: string; d?: string; /** 最后翻到哪个月 */ m?: string; n?: Record<string, string[]> }
+interface Last { e: string; d?: string; /** 最后翻到哪个月 */ m?: string; n?: Record<string, string[]>; /** 婚礼、搬家这类翻到过往后哪个月，各记各的（领证和婚礼分开）：m 哪个月，d 哪天看的 */ b?: Record<string, { m: string; d: string }> }
 const readLast = (): Last => { try { const s = localStorage.getItem(LAST) ?? ''; const x: unknown = s.startsWith('{') ? JSON.parse(s) : { e: s }; return x && typeof (x as Last).e === 'string' ? (x as Last) : { e: '' }; } catch { return { e: '' }; } };
 const writeLast = (x: Last) => { try { localStorage.setItem(LAST, JSON.stringify(x)); } catch { /* 存不了就不记 */ } };
-export const setLastEvent = (e: EventId) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(x.e === e ? {} : { m: undefined }) }); };
+export const setLastEvent = (e: EventId) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(x.e === e ? {} : { m: undefined }), ...(x.b?.[e] ? { b: { ...x.b, [e]: { ...x.b[e], d: nowClock().day } } } : {}) }); };
 /** 在选日子翻到了哪个月：看的是十月的婚期，回来接着看的也是十月（N25f-5）。 */
-export const setLastMonth = (m: string) => writeLast({ ...readLast(), m });
+/** big：大事记住是哪一件，看别的事、定了领证也不丢（14g-C：挑过十月的婚礼，回首页找不着了）。 */
+export const setLastMonth = (m: string, big?: string) => { const x = readLast(); writeLast({ ...x, m, ...(big ? { b: { ...x.b, [big]: { m, d: nowClock().day } } } : {}) }); };
+/** 翻过往后月份、一个月里看过的大事，最近看的在前：[哪件, 哪个月]。 */
+export const bigLooks = (today: string): [string, string][] => Object.entries(readLast().b ?? {}).filter(([, v]) => v?.m >= today.slice(0, 7) && daysTo(today, v.d) <= 30).sort((a, z) => z[1].d.localeCompare(a[1].d)).map(([k, v]) => [k, v.m]);
 export const lastMonth = (): string => readLast().m ?? '';
 export const lastEvent = (): EventId | undefined => { const { e } = readLast(); return EVENT_LIST.find((v) => v.id === e)?.id; };
 /** 理发改天这一句跟谁说（N18-P、L01-EE、r02-Q）：还没看过哪件事的，看过、定过理发的；只看别的事的不念叨。 */

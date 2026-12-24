@@ -79,6 +79,8 @@ const JIAN_SMALL: Record<string, [t: string[], s: string[]]> = {
   开: [['适合出去走走', '适合晒晒太阳', '适合走走新路', '适合开窗透气'], ['饭后出去走一圈，透透气', '中午出去晒晒太阳，动一动', '换条没走过的路，散散步', '开窗通通风，屋里换换气']],
   闭: [['适合做顿热饭', '适合泡壶茶', '适合关掉打扰', '适合看本书'], ['买点新鲜菜，做顿热乎的吃', '忙完手头的，泡壶茶坐一会儿', '手机里没用的提醒，关掉几个', '泡杯热茶，安静看几页书']],
 };
+/** 建除这个字的四件平常事：分享图「换一句」用（N13g-3）。 */
+export const jianTips = (jianchu: string) => { const [t, s] = JIAN_SMALL[jianchu] ?? JIAN_SMALL.平; return t.map((x, i) => ({ t: x, s: s[i] })); };
 /** 书里没有小事可说的，照建除那个字说一件平常事。 */
 export function plainTip(d: string, jianchu: string): DayTip {
   const [t, s] = JIAN_SMALL[jianchu] ?? JIAN_SMALL.平, n = dayNo(d), i = n % 2 + 2 * (Math.floor(n / 12) % 2); // 同一个字隔 1、11、12、13 天再来，都换一句

@@ -3,31 +3,35 @@
  * 白天没有能用时辰的、今天好钟点已经过了的、大年初一到初三不算，除夕写明是除夕（N03-5）；理发标出最近的一天和更好的一天（domain/nearBest.ts，和今日页同一处）。
  */
 import { nowClock, type EventId } from '../domain/almanacShared';
+import { aheadOf } from '../domain/callHome';
 import { goneToday } from '../domain/decisive';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
+import { LITTLE } from '../domain/homeSay';
 import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
-import { bigOn } from './digest';
+import { bigOn, sangOn } from './digest';
+import { healing, sangReady } from './homeLine';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
-export interface GoodDay { date: string; tier: string; note: string; top?: true }
+export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string }
 /** 接口一次最多 8 天，几段同时取；取不到就抛。 */
 export async function goodDays(from: string, n: number, items: OftenItem[]): Promise<Partial<Record<EventId, GoodDay[]>>> {
   const now = nowClock();
-  const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items)));
+  const [, ...parts] = await Promise.all([sangReady(now.day), ...Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items))]);
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
     const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
     const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none); // 除夕当天也列，写明店关得早：理发页写「今天上吉」，这里又说年前没有，是两个答案（r02f-1）
-    const x = hair ? nearBest(all.filter((d) => !isEve(d.d))) : null;
+    const x = hair ? nearBest(all.filter((d) => !isEve(d.d) && !bigOn(now.day, d.d, e))) : null;
     return [e, good.map((d): GoodDay => {
       const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : x.best ? '最近的' : '';
-      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), note: [mark, isEve(d.d) && (hair ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
+      const sang = sangOn(now.day, d.d);
+      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && !aheadOf(d.d) /* 人在国外，那天是平常日子（N34g-5） */ ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
   }));
 }
@@ -35,13 +39,14 @@ const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
 export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
-async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string }) | undefined> {
-  const today = nowClock().day, all = ((await goodDays(from, n, [itemOf('titou')])).titou ?? []).filter((v) => !bigOn(today, v.date)), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
+async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string; skip?: string }) | undefined> {
+  const today = nowClock().day, raw = (await goodDays(from, n, [itemOf('titou')])).titou ?? [], all = raw.filter((v) => !bigOn(today, v.date, 'titou')), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
   const { publishedHoliday } = await import('../domain/holidayTables');
   const off = (d: string) => /[六日]/.test(weekOf(d)) && !publishedHoliday(d, holidayDefault() || 'cn')?.work;
   const x = xs.find((v) => v.date <= plus(xs[0].date, 7) && off(v.date)) ?? xs[0];
   const { eve } = guonian(from), rush = x && off(x.date) && x.date < eve && eve <= plus(from, n) && !xs.some((v) => v.date > x.date && v.date < eve && off(v.date)) ? { rush: '过年前，合适的周末只剩这一天，早点约' } : {};
-  return x && x.date > xs[0].date ? { ...x, ...rush, early: xs[0].date } : x && { ...x, ...rush }; // 早几天也有合适的，一起说（r01-30-2）
+  const ji = x && raw.find((v) => v.sang && v.date < x.date), skip = ji ? { skip: `${mdOf(ji.date)}是${ji.sang}，避开了` } : {}; // 前头本来有一天合适，是忌日、做七，说一声为什么没推它（N37g-1）
+  return x && x.date > xs[0].date ? { ...x, ...rush, ...skip, early: xs[0].date } : x && { ...x, ...rush, ...skip }; // 早几天也有合适的，一起说（r01-30-2）
 }
 /** 理发推到正月里的，都带这一句（r02-N、N03-22、N16-9）：「正月初九，家里讲究的等出正月，3月9日（周二）」；不在正月给空。理发页、下回那句、「该理发了」同一处。 */
 export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
@@ -67,7 +72,7 @@ async function afterZheng(date: string): Promise<GoodDay | undefined> {
   return firstCut(out, 24).catch(() => undefined);
 }
 /** say：「1月23日（周六）11–13 点」；zheng：落在正月的那一句；later：等出正月的那天，也能放一条（r02-T）。 */
-export interface Cut extends GoodDay { say: string; zheng: string; /** 只有晚上那一段的，说一声先问店里（r02-T、N16-16） */ dark?: string; early?: string; /** 年前合适的周末只剩这一个（N16） */ rush?: string; later?: { date: string; say: string } }
+export interface Cut extends GoodDay { say: string; zheng: string; /** 只有晚上那一段的，说一声先问店里（r02-T、N16-16） */ dark?: string; early?: string; /** 年前合适的周末只剩这一个（N16） */ rush?: string; /** 「1月23日是外婆的忌日，避开了」 */ skip?: string; later?: { date: string; say: string } }
 /** 剪完满三周起该剪的那天：「该理发了」提醒、定日卡和办完那张卡上问的那句都用它（r02-J、N16-1）。四十多天里都没有给 undefined；取不到就抛。 */
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);
@@ -76,11 +81,18 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
   return { ...x, say, zheng, ...(/ (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
+/** 去庙里拜过，下回哪天合适：两周以后头一个吉日，那以后七天里有周末也合适的给周末（N23 要什么）。两个月里没有给 undefined，取不到就抛。 */
+export async function nextTemple(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
+  const xs = (await goodDays(plus(date, 14), 64, [itemOf(e)]))[e] ?? [], x = xs.find((v) => v.date <= plus(xs[0].date, 7) && /[六日]/.test(weekOf(v.date))) ?? xs[0];
+  if (!x) return undefined;
+  const h = await clockAt(e, x.date);
+  return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}` };
+}
 /** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天去不了的话，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {
   if (e === 'jiaqu' && !itemOf(e).couple) return '';
   const xs = (await goodDays(date, 16, [itemOf(e)]).catch(() => ({} as Awaited<ReturnType<typeof goodDays>>)))[e] ?? [];
-  const alt = xs.find((x) => x.date > date), h = alt ? await clockAt(e, alt.date) : '';
+  const alt = xs.find((x) => x.date > date && !(LITTLE.has(e) && bigOn(nowClock().day, x.date, e))), h = alt ? await clockAt(e, alt.date) : '';
   return [xs[0]?.date === date && `宜${name}`, alt && `这天去不了的话，${mdOf(alt.date)}（${weekOf(alt.date)}）${h && ` ${h}`}也可以`].filter(Boolean).join('。');
 }
 /** 只列得下 n 天的：最近、更好的一定在，其余近的在前。 */

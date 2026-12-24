@@ -1,0 +1,52 @@
+/** 装修到哪了（N24 要什么）：整条线一眼看完，工地上的几步能说「验过了」「拖了一周」、能改日子，后面跟着挪。首页倒数点开、开工以后那张卡、「我的」同一份。 */
+import { useEffect, useState } from 'react';
+import { dayOf, mdOf, plus, weekOf } from '../domain/familyDays';
+import { FOLLOW_EVT, putFollow } from '../services/follow';
+import { AFTER_EVT } from '../services/homeLine';
+import { daysTo } from '../services/picked';
+import { renoDone, renoGuess, renoLater, renoLine, renoMove, type RenoStep } from '../services/reno';
+import { DateBox } from './DateBox';
+import { tidy } from './tidy';
+
+const about = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8)) <= 10 ? '初' : Number(d.slice(8)) <= 20 ? '中' : '底'}`;
+
+export function RenoLine({ x, today }: { x: { name: string; date: string }; today: string }) {
+  const [, tick] = useState(0);
+  const [at, setAt] = useState('');
+  const [on, setOn] = useState('');
+  const [said, setSaid] = useState<[string, string]>(['', '']);
+  useEffect(() => {
+    const f = () => tick((n) => n + 1), evts = [FOLLOW_EVT, AFTER_EVT, 'huangli:picked'];
+    for (const e of evts) window.addEventListener(e, f);
+    return () => { for (const e of evts) window.removeEventListener(e, f); };
+  }, []);
+  const xs = renoLine(x), now = xs.find((s) => s.key && !s.done && s.date >= plus(today, -7));
+  const tell = (s: RenoStep, ok: boolean, say: string) => { setSaid([s.name, ok ? say : '没能存下来，请检查浏览器是否开了无痕模式。']); if (ok) setAt(''); };
+  const say = (s: RenoStep): string => {
+    const day = `${dayOf(s.date, today)}（${weekOf(s.date)}）`;
+    if (s.done) return `${mdOf(s.date)}${s.it}${s.act}`;
+    if (s.key) return s.date < today ? `${day}${s === now ? `，${s.act}吗？` : ''}` : `${day}${s === now ? `。${s.note}` : ''}`;
+    return s.set ? (s.late ? `${day}，照现在的进度怕赶不上` : day) : `大约${about(s.date)}，还没定`;
+  };
+  return (
+    <div className="next-steps">
+      <h3>装修到哪了</h3>
+      {xs.some((s) => s.est && !s.done && s.date >= today) && <p><small>{tidy(`${xs.some((s) => s.key && !s.est) ? '还没到的' : '这几步'}是${renoGuess(x)}`)}</small></p>}
+      <ul>{xs.map((s) => (
+        <li key={s.name} data-at={s.date} className={s.done ? 'is-done' : undefined}>
+          <span><b>{tidy(s.name)}</b><small role={s.done ? 'status' : undefined}>{tidy(say(s))}</small></span>
+          {s.hash ? <a href={s.hash} aria-label={`${s.late ? '换一天' : s.set ? '看' : '去挑'}${s.name}`}>{s.late ? '换一天' : s.set ? '去看' : '去挑'}<span className="go" aria-hidden="true"> ›</span></a>
+            : s.date >= plus(today, -7) && <button type="button" className="is-quiet" aria-expanded={at === s.key} aria-label={`改${s.name}的日子`} onClick={() => { setAt(at === s.key ? '' : s.key!); setOn(s.date < today ? today : s.date); }}>改日子</button>}
+          {said[0] === s.name && !s.done && <p role="status">{tidy(said[1])}</p>}
+          {at === s.key && s.key ? <div className="home-form">
+            <label><span>{tidy(`${s.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
+            <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => tell(s, renoMove(s, on), '改好了，后面几步跟着挪。')}>改好了</button><button type="button" onClick={() => putFollow(s.key!, 'x')}>不用提醒这步</button></div>
+          </div> : s === now && daysTo(s.date, today) <= 3 && <div className="home-acts">
+            <button type="button" onClick={() => tell(s, renoDone(s, today), '')}>{s.act}</button>
+            <button type="button" onClick={() => tell(s, renoLater(s, today), '好，往后挪了一周，后面几步跟着挪。')}>拖了一周</button>
+          </div>}
+        </li>
+      ))}</ul>
+    </div>
+  );
+}

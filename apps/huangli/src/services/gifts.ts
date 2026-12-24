@@ -23,6 +23,13 @@ export function byWho(gs: Record<string, Gift>): { who: string; got: number; gav
   const sum = (xs: [string, Gift][], got: boolean) => xs.reduce((n, [, g]) => n + (!!g.in === got ? g.n ?? 0 : 0), 0);
   return [...m].map(([who, list]) => ({ who, got: sum(list, true), gave: sum(list, false), owe: !!list.find(([, g]) => g.in) && !list.some(([, g]) => !g.in && g.date >= list.find(([, v]) => v.in)![1].date), list }));
 }
+/** 那天收的礼记过几位了。 */
+export const giftsOn = (date: string): number => new Set(Object.values(readGifts()).filter((g) => g.in && g.date === date).map((g) => g.who)).size;
+/** 去别人家的席、给他过生日：名字里带着送过礼、还没回的那位的，提一句「二姨上回给了 500 元（满月、周岁）」（N19 要什么）。 */
+export function giftBack(name: string): string {
+  const x = byWho(readGifts()).find((v) => v.owe && v.who.length > 1 && name.includes(v.who)), g = x?.list.find(([, v]) => v.in)?.[1];
+  return x && g ? `${x.who}上回${g.n ? `给了 ${g.n} 元` : '送了礼'}（${g.what}）` : '';
+}
 export function useGifts() {
   const [x, set] = useState(readGifts);
   useEffect(() => { const on = () => set(readGifts()); window.addEventListener(EVT, on); window.addEventListener('storage', on); return () => { window.removeEventListener(EVT, on); window.removeEventListener('storage', on); }; }, []);

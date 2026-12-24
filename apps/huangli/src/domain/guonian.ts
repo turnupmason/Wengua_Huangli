@@ -11,7 +11,10 @@ import { seasonHour, seasons, type Season } from './season';
 /** spring：正月初一；eve：除夕；open：冬至到元宵，首页给入口（N34-3：腊月才给，买票、请假、寄东西都晚了）；rows：腊八到元宵，含已经过了的。 */
 export interface Guonian { spring: string; eve: string; open: boolean; rows: Season[] }
 /** 正在过的、或下一个年。元宵一过就换下一年。zao：家里哪天送灶，同 seasons()。 */
+const memo = new Map<string, Guonian>(); // 今日页每翻一天要问好几遍，问的都是同一个今天
 export function guonian(today: string, zao?: '23' | '24'): Guonian {
+  const key = `${today}${zao ?? ''}`, hit = memo.get(key);
+  if (hit) return hit;
   const [y, m, d] = today.split('-').map(Number);
   const l = Solar.fromYmd(y, m, d).getLunar();
   const ly = l.getYear() + (l.getMonth() === 1 && l.getDay() <= 15 ? 0 : 1);
@@ -20,7 +23,10 @@ export function guonian(today: string, zao?: '23' | '24'): Guonian {
   const end = lunarToSolar(ly, 1, 15);
   const winter = `${Number(spring.slice(0, 4)) - 1}-12-21`; // 冬至在 12 月 21 到 23 日
   const rows = seasons(from, true, zao).filter((x) => x.date <= end);
-  return { spring, eve: plus(spring, -1), open: today >= winter && today <= end, rows };
+  const out = { spring, eve: plus(spring, -1), open: today >= winter && today <= end, rows };
+  if (memo.size > 40) memo.clear();
+  memo.set(key, out);
+  return out;
 }
 /** 首页入口那一句：下一个日子。 */
 /** shop：做生意、做牙的才拿尾牙打头（N19f-6、N22f-8、N33f-3）。 */

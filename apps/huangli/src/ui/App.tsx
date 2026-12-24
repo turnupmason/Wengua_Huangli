@@ -156,7 +156,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         month,
         date: isDay(d) && d!.startsWith(month) ? d : null,
         ...(q.get('wk') === '1' ? { weekend: true } : {}),
-        ...(q.get('lz') === '1' && e === 'jiaqu' ? { cert: true } : {}), // 官网「领证」进来的（r15-11），只列工作日
+        ...(q.get('lz') && e === 'jiaqu' ? { cert: q.get('lz') === '1' } : {}), // 官网「领证」进来的（r15-11），只列工作日；0 是婚礼（两件都放着的，点哪件开哪件）
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
         ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
@@ -165,6 +165,8 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(/^([甲乙丙丁戊己庚辛壬癸]?[子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
+        ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
+        ...(q.get('n') ? { name: q.get('n')!.slice(0, 8) } : {}),
       },
     };
   }
@@ -185,6 +187,8 @@ export function pickHash(r: PickRoute): string {
   if (r.who) q.set('w', r.who);
   if (r.noWengGu) q.set('wg', '1');
   if (r.noFumu) q.set('fm', '1');
+  if (r.after) q.set('af', r.after);
+  if (r.name) q.set('n', r.name);
   return `#/pick?${q.toString()}`;
 }
 

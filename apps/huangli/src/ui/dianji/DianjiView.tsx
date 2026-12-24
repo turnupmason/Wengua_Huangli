@@ -11,10 +11,10 @@ import { INTROS } from './toolIntro';
 import { tidy, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
-import type { EntitlementState } from '../../services/entitlement';
+import { wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, type MdLinks, headShow } from './Markdown';
@@ -87,7 +87,7 @@ const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以�
 function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
   const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
   if (a === 'open') return <>{children}</>;
-  if (a === 'checking') return <p className="alm-state">正在确认会员…</p>;
+  if (a === 'checking') return <p className="alm-state dj-wait">正在确认会员…</p>;
   if (a === 'error')
     return (
       <p className="alm-state is-error">
@@ -101,7 +101,7 @@ function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiF
 
 /** 书目还没取到：断网时直说（第五轮 M-16：断网一直「正在取书目…」）。 */
 function IndexWait({ ctx }: { ctx: Ctx }) {
-  if (!ctx.indexError) return <p className="alm-state">正在取书目…</p>;
+  if (!ctx.indexError) return <p className="alm-state dj-wait">正在取书目…</p>;
   return (
     <p className="alm-state is-error">
       {errText(ctx.indexError, '书目')}
@@ -330,7 +330,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state">正在取全文…</p> : <Markdown cite={cite} back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} src={data.text} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -579,7 +579,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
-          <p className="alm-state">{tidy("正在检索……第一次检索要几秒，之后就快了。")}</p>
+          <p className="alm-state">{tidy("正在检索，第一次要几秒，之后就快了。")}</p>
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
@@ -715,7 +715,8 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const [tried] = useState(() => toolTried(id));
   // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
   // 已开通会员的点「重试」取到状态后就不限次数
-  const trial = (ctx.ent === 'free' || ctx.ent === 'error') && TRIAL_TOOLS.has(id);
+  // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的照旧等
+  const trial = (ctx.ent === 'free' || ctx.ent === 'error' || (ctx.ent === 'checking' && !tried && !wasMember())) && TRIAL_TOOLS.has(id);
   if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
     <div className="dj-page dj-toolpage">
@@ -725,15 +726,15 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
         <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
-      {ctx.ent === 'error' && (
-        <p className="alm-state" role="status">
-          {typeof navigator !== 'undefined' && navigator.onLine === false ? '网络断了，会员状态没取到' : '会员状态没取到'}，先按免费试用算。已开通会员的，请点「重试」。
+      {ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && (
+        <p className="alm-state is-error" role="status">
+          刚才没连上，先按免费的算；开过会员的，点重试。
           <button type="button" onClick={ctx.retry}>重试</button>
         </p>
       )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（domain/dianji.ts trialNote），只说一次 */}
-        <Suspense fallback={<p className="alm-state" role="status">{tidy("正在载入工具……第一次打开要几秒，请稍候。")}</p>}>
+        <Suspense fallback={<p className="alm-state dj-wait" role="status">{tidy("正在打开工具，第一次要几秒。")}</p>}>
           <Tools id={t.id} trial={trial} spent={tried} />
         </Suspense>
       </Gate>

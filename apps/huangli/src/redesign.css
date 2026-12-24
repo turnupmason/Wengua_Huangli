@@ -40,10 +40,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .app .leaf-top { background: var(--zhu-bg); }
-.app .leaf-day { font-family: 'Wengua Date', var(--hd); font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
+.app .leaf-day { position: relative; top: -.06em; /* 数字在字框里偏下，提到和右边两行齐 */ font-family: 'Wengua Date', var(--hd); font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
 .app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
 .app .leaf-gz b { color: var(--jin); }
-.app .leaf-yiji i { border-radius: 4px; font-weight: 900; }
+.app .leaf-yiji i { border-radius: 4px; font-family: 'Wengua Date', var(--hd); font-weight: 900; }
 .app .leaf-yiji :is(.is-yi, .is-ji) ul { color: var(--mo); } /* 宜、忌的事项都用墨，颜色只在「宜」「忌」两个印章上（老黄历的印法），两栏一致 */
 .app .alm-cell.is-today b { box-shadow: none; }
 
@@ -54,6 +54,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 
 /* ---------- 宋体：标题、日期、印章用思源宋体（main.tsx 载入 400/600/900 三档，iPhone 上也是宋体） ---------- */
 .app :is(h1, h2) { font-family: var(--hd); }
+/* 加粗一律 600：特粗那份只收数字和宜忌，写 700 以上的字在 iPhone 上会从半粗里借，一句里忽粗忽细（2026-12-24） */
+:where(.app) :where(h1, h2, h3, b, strong) { font-weight: 600; }
 
 /* ---------- 今日页「挑日子」一排：描边小标签，不用实底（一排黑块太重） ---------- */
 .app .today-hero { border-color: var(--rule-2); }
@@ -104,7 +106,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 今日页（样稿「今日」） ---------- */
 /* 日期一行：左右箭头不加框，日期是字不是按钮样子，安静一点，把视线留给日历牌 */
 .app .today-nav .today-step { border-color: transparent; background: none; }
-.app .today-date { border-color: transparent; background: none; font-family: var(--hd); font-weight: 700; }
+.app .today-date { border-color: transparent; background: none; font-family: var(--hd); font-weight: 600; }
 .app .today-step:enabled:active { background: var(--zhu-soft); color: var(--zhu); }
 @media (prefers-reduced-motion: no-preference) {
   .today-page[data-direction] .leaf-day { animation: day-enter 150ms ease-out; }
@@ -170,6 +172,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .leaf-chong-top button { color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 /* 「这是通用宜忌」一句：和牌面同样留边 */
 .app .leaf-general { margin: 0; padding: 10px 18px 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
+.app .leaf-general a:not(:last-child) { margin-right: 12px; }
 /* 牌底资料（冲煞、彭祖百忌……）：标题一行墨色，下面的白话说明小一号、灰一点，层次分开 */
 .app .leaf-foot { gap: 0; padding: 4px 18px 8px; }
 .app .leaf-foot > div { padding: 12px 0; border-top: 1px solid var(--rule); }
@@ -179,8 +182,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .leaf-foot dd small { display: block; margin-top: 4px; font: 400 var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
 
 /* ---------- 圆角三档：页面大卡 16、卡内小块 12、按钮 10（原来 12/14/16/18/20/22 混用） ---------- */
-.app :is(.alm-cal, .alm-rank, .alm-list, .leaf, .alm-basis, .today-ask, .today-ziliao, .pro-card, .alm-empty-detail, .today-hero, .alm) { border-radius: 16px; }
-.app :is(.acct-pitch, .acct-status, .today-basis, .today-jiesu, .today-next, .alm-couple, .alm-jia, .alm-lock, .alm-zang, .alm-picked, .alm-snap, .dj-books a, .dj-tools a, .pro-start button, .alm-teaser) { border-radius: 12px; }
+.app :is(.alm-cal, .alm-rank, .alm-list, .leaf, .alm-basis, .today-ask, .today-ziliao, .pro-card, .alm-empty-detail, .today-hero, .alm, .alm-couple, .alm-zang) { border-radius: 16px; } /* 整块的卡 16、卡与卡隔 14；一行高的窄条 12 */
+.app :is(.acct-pitch, .acct-status, .today-basis, .today-jiesu, .today-next, .alm-jia, .alm-lock, .alm-picked, .alm-snap, .dj-books a, .dj-tools a, .pro-start button, .alm-teaser) { border-radius: 12px; }
 .app :is(.pro-list button, .alm-rank-row button, .today-ask .alm-events button, .dj-pager a) { border-radius: 10px; }
 
 /* ---------- 点开看的一行：标题一行墨色，说明另起一行小字（原来灰色小签后面跟着折行的说明） ---------- */
@@ -261,7 +264,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 选日子：选事 ---------- */
 /* 顶上分段已经写了「按事挑日子」，小标题和「选一件要办的事」重复，收掉；说明留着 */
 .app .alm-label b { display: none; }
-.app .alm-pagehead h2 { font-weight: 700; letter-spacing: 0.04em; }
+.app .alm-pagehead h2 { letter-spacing: 0.04em; }
 /* 分组是筛选（胶囊、小一号），事项是要点的选项（方块，大一号），一眼分得开 */
 .app .alm-groups { gap: 6px; }
 .app .alm-groups button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
@@ -289,7 +292,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .seal.is-best { background: none; border: 0; padding: 0; color: var(--ji); font: 700 var(--fs-sm)/1.4 var(--sn); }
 .app .seal.is-best::before { content: '★ '; }
 .app .alm-list .seals { display: grid; justify-items: end; gap: 4px; }
-.app .alm-list .d b { color: var(--mo); font-weight: 700; }
+.app .alm-list .d b { color: var(--mo); }
 .app .alm-list li:has(.seal.is-top) .d b { color: var(--ji); }
 .app .alm-list button.on { background: var(--leaf); box-shadow: inset 0 0 0 2px var(--mo); }
 .app .alm-list .t .v { font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
@@ -322,7 +325,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 
 /* ---------- 会员锁（样稿「会员」）：实线卡、左对齐；能看什么列成勾选清单；价格墨色；按钮通栏 ---------- */
 .app .alm-lock { padding: 18px; border: 1px solid var(--rule-2); background: var(--leaf); text-align: left; }
-.app .alm-lock-title { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; font: 700 var(--fs-lg)/1.45 var(--hd); text-wrap: balance; }
+.app .alm-lock-title { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; font: 600 var(--fs-lg)/1.45 var(--hd); text-wrap: balance; }
 .app .alm-lock-title .alm-lock-badge { order: -1; border-radius: 4px; background: var(--zhu-bg); color: var(--on-zhu); }
 .app .alm-lock-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .alm-lock-list li { display: grid; grid-template-columns: 1.2em 1fr; gap: 6px; }
@@ -337,8 +340,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .pro-form label { gap: 6px; font-weight: 600; color: var(--mo); }
 .app .pro-form label :is(input, select, textarea) { font-weight: 400; }
 .app .pro-form label small, .app .pro-form label .alm-jia-hint { font-weight: 400; }
-.app .pro-form .pro-door { display: grid; gap: 6px; }
-.app .pro-form .pro-door > span:first-child { font-weight: 600; }
 .app .pro-form .alm-jia-birth + label, .app .pro-form label + label { margin-top: 0; }
 .app .pro-form > .alm-jia-birth ~ .alm-jia-birth { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .app .pro-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { min-height: 48px; border-radius: 10px; border-color: var(--rule-2); background-color: var(--leaf); }
@@ -357,7 +358,6 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 500; }
-.app .alm-kicker { letter-spacing: 0.04em; overflow-wrap: normal; word-break: keep-all; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
 .app .pro-form label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; }
@@ -373,7 +373,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 吉凶小标一律方章（4px），和日历、时辰、清单的等级章同形；分享按钮同按钮圆角 */
 /* 手机上推算的「测算」、我家的「保存」通栏，拇指好点 */
 @media (max-width: 680px) { .app :is(.dj-run button, .alm-jia-ok) { width: 100%; } }
-.app .alm-year > summary { font: 700 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.app .alm-year > summary { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .alm-year > summary small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 
 /* ---------- 账号：会员不是「吉」——状态卡与头像小点用墨色；提示条中性底；按钮圆角 10 ---------- */
@@ -420,7 +420,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 标题折行时两行均匀，不剩一个字（只用在标题；正文不用，见上） */
 .app :is(h1, h2, h3) { text-wrap: balance; }
 /* 页眉小标是说明，不是提醒：墨三（赭色只给提醒） */
-.app .alm-kicker { color: var(--mo-3); }
 /* 「特大」「超大」字号的手机上，宜、忌两栏太窄（按钮折行、说明五六个字一行）：改上下排，各占整行，事项排两列 */
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr; }
@@ -525,7 +524,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
 .app .alm-jia:not([open]) { padding-bottom: 4px; }
 /* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
-.app .print-wrap { grid-template-columns: minmax(0, 1fr); }
 /* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
 .app .zl-clock li > span { text-align: center; }
 /* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
@@ -573,7 +571,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
 @media (pointer: coarse), (max-width: 400px) {
-  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.alm-ym *), textarea) { font-size: max(16px, min(1rem, 5.4vw)); } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
+  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.alm-ym *), textarea) { font-size: max(16px, min(1rem, 5.4vw)) !important; } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
 }
 @media (prefers-reduced-motion: reduce) {
   html, .app * { scroll-behavior: auto !important; }

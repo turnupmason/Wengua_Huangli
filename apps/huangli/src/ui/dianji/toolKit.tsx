@@ -309,7 +309,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
   const i = pair && mine ? pair.findIndex((p) => p.birth === mine) : -1;
   const [self, other] = i >= 0 ? [pair![i], pair![1 - i]] : [me, ta];
   const put = (a: Someone, b: Someone, quiet = exName(name)) => {
-    if (!putTa({ name: name.trim() || call, birth: b.birth, ...(quiet ? { quiet: true as const } : {}) })) return setState('no');
+    if (!putTa({ name: name.trim() || call, birth: b.birth, ...(quiet ? { quiet: true as const } : call === '对象' && !exName(name) ? { mate: true as const } : {}) })) return setState('no');
     // 两人生日都存过、只是没说自己是哪一位的：对得上就记下是哪一位，已存的生日不覆盖
     if (askSide(jia)) { const self = a.birth === jia.birth ? '男' : a.birth === jia.nvBirth ? '女' : undefined; if (self) save({ ...jia, self }); } else if (!mine) save(putBirth(jia, a));
     setState('saved');

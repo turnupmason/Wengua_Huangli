@@ -953,7 +953,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 领证（work）去登记处，不说接亲的钟点（r14-5）；没有 late 的给挑几点
   const late = (d: DayTier) => { if (work) return {}; const cautions = [...judgeAs(event, d.date, couple).cautions, ...hourCaution(event, d.date, zhu, couple, d.tier, tz)]; const x = lateSay({ cautions, few: hourInfo(event, d.date, zhu, couple, d.tier, tz).few }, event); return x ? { late: x } : hourAt(event, d.date, cautions, zhu, couple, tz); };
   // D-0042（L06-1、r16-3）：好日子还早的，等不及的先给最近能办的「平」（不逢俗忌）
-  const wait = near && near.tier !== '平' ? yd.find((d) => d.date < near.date && d.tier === '平' && !d.sj && !d.jump && !d.qm) : undefined;
+  const wait = near && near.tier !== '平' ? ns.find((d) => d.date < near.date && d.tier === '平' && !d.sj && !d.jump && !d.qm) : undefined;
   // 翻到哪个月都说同一天（r11-B1）：因俗忌让开的那天更早，也说出来，不当它没有
   const taboo = (d: DayTier) => { if (work) return {}; const j = judgeAs(event, d.date, couple), sn = snOf(event, j.facts.lunarLabel), sj = sjName(j.cautions); return { ...(sn ? { sn } : {}), ...(sj ? { sj } : {}) }; };
   const over = near && near.tier !== '平' && !work && !inOrder ? yd.find((d) => d.date < near.date && t(d) && (d.sj || d.jump) && !skip?.has(d.date)) : undefined, overSj = over && sjName(judgeAs(event, over.date, couple).cautions);

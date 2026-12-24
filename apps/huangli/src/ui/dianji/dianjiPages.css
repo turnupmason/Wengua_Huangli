@@ -40,3 +40,5 @@
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
+/* 等着的时候占住一屏：页脚不先露出来、再被推下去（2026-12-24 实测，跳动 0.3–0.5） */
+.dj-wait, .dj-toolpage > .alm-state[role='status']:not(.is-error) { min-height: 80vh; min-height: 80svh; }

@@ -21,7 +21,7 @@ import { hourUse } from '../src/domain/decisive';
 import { folkFixedOf, type AlmanacLeafData } from '../src/domain/almanacShared';
 import { jiesuOf } from '../server/today-extra';
 
-vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
+vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [], homeNow: () => ({}) }));
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
 const TODAY = '2026-12-22';
 const day = (x: Partial<FamilyDay> & Pick<FamilyDay, 'kind' | 'm' | 'd'>): FamilyDay => ({ id: 'x', name: '奶奶', ...x });

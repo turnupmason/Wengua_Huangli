@@ -77,7 +77,7 @@ s a:active { background: var(--rule); }
 .app .dj-prov { gap: 2px 10px; margin-top: 0; }
 /* 起名逐字卡：内容从上往下排，间距一致（原来内容少的卡被拉开） */
 .app .qm-zis li { align-content: start; gap: 2px; }
-.app .qm-zis li b { font: 700 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
+.app .qm-zis li b { font: 600 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
 .app .qm-zis li .qm-py { margin-bottom: 4px; color: var(--mo); }
 .app .qm-zis li span:not(.qm-py) { font-size: var(--fs-sm); color: var(--mo-2); }
 /* 起名五格、三才的等级章同合婚：吉＝浅绿底，半吉＝绿框，凶＝红框（半吉原来赭色） */
@@ -129,14 +129,14 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .app .dj-table tr.is-past td { color: var(--mo-3); }
 /* 第七轮 N7（w9）：只给做七表（第几天）不折行；典籍里的表第二列照常折行，WebKit 下不再挤进右边一列 */
 .app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
-.app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
+.app .dj-table.is-short1 td:first-child { font: 600 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
 .app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
 /* 2026-12-17：第一列是钟点（23–1 点）的表不用标题宋体，数字和别处的钟点同一字体 */
 .app .dj-table.is-short1.is-time td:first-child { font: var(--fs-md)/1.6 var(--sn); font-variant-numeric: tabular-nums; }
 .app .dj-table.is-short1.is-time td:first-child b { font-weight: 700; }
 
 /* 「典籍」频道。沿用 app.css 的色票（--mo、--ji、--zhu、--jin……）与 pro-card、pro-form。 */
-.dj-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 980px; margin: 0 auto; min-width: 0; }
+.dj-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 980px; margin: 0 auto; min-width: 0; }
 .dj-tool { grid-template-columns: minmax(0, 1fr); }
 .dj-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.06em; }
 .dj-head h1 small, .pro-card h3 small { font: var(--fs-sm)/1.6 var(--sn); letter-spacing: 0; color: var(--mo-3); }
@@ -224,7 +224,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
 .dj-files a[aria-current='page'] { font-weight: 700; }
 .dj-tag { display: inline-block; margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
-.dj-tag.is-free { border-color: var(--ji); color: var(--ji); }
+.dj-tag.is-free { border-color: var(--rule-2); color: var(--mo-2); }
 .dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
 .dj-sections a { color: var(--mo-2); font-size: var(--fs-md); }
 .dj-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font: var(--fs-md) var(--sn); }
@@ -341,7 +341,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 
 /* 工具 */
-.dj-tool { display: grid; gap: 16px; }
+.dj-tool { display: grid; gap: 14px; }
 .dj-lr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 700px) { .dj-lr { grid-template-columns: minmax(0, 1fr); } }
 .dj-ring { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(64px, auto)); gap: 4px; }

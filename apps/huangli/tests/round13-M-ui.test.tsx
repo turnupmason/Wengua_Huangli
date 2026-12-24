@@ -167,7 +167,7 @@ describe('我的', () => {
   it('r14-I：先放着的那天列在定好的日子里，写哪天问；能去掉', async () => {
     holdDay('jiaqu', '2027-02-14', '领证', TODAY);
     render(<MineView user={null} state="free" />);
-    expect(text()).toContain('领证2月14日周日，还没定，2月7日问你'.replace(/ /g, ''));
+    expect(text()).toContain('领证2月14日周日，还没定，2月4日问你'.replace(/ /g, ''));
     await tap(/^去掉$/);
     await waitFor(() => expect(text()).not.toContain('还没定'));
   }, 30000);

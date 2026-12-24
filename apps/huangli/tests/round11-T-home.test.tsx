@@ -194,10 +194,10 @@ describe('首屏那句和分享同一句', () => {
       const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
       const f = leafAnswer(d);
       const page = dayLead(f);
-      const s = todayShare(f, undefined, undefined, false, undefined, { clock: { day: d, h: 9 }, say: pubSay(leafDay(f)) }).summary;
+      const s = todayShare(f, undefined, undefined, false, undefined, { say: pubSay(leafDay(f)) }).summary;
       if (!page || !/^今天[^；]*适合/.test(page) || /^[^，。]{2,5}：/.test(s)) continue;
       n++;
-      expect([d, s.split('。')[0]]).toEqual([d, page.split('。')[0]]);
+      expect([d, s.split(/。|，也适合/)[0]]).toEqual([d, page.split('。')[0].replace(/(去年|答应)今天/g, '$1这天').replace(/今天/g, '')]); // 发出去的不写「今天」（N25g-1）
     }
     expect(n).toBeGreaterThan(15);
   });

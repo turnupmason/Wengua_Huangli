@@ -9,7 +9,7 @@ import { todayShare } from './todayShare';
 
 const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
 export function leafDay(leaf: AlmanacLeafData): DigestDay {
-  const t = todayShare(leaf, [], undefined, false, undefined, { clock: { day: '', h: 0 } });
+  const t = todayShare(leaf);
   const yi = commonYi(t.yi), lead = festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel);
   const no = [...smallMissing(leaf.ji, leaf.tiers).map(showLabel), ...t.ji].slice(0, 2);
   // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）

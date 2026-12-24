@@ -116,7 +116,7 @@ describe('B 说法与显示（不改等级）', () => {
   it('9 坐向专忌印在家用版日课单（专业版客户单不印），候选卡、核对单照印', () => {
     const pv = src('src/ui/ProView.tsx');
     // 第八轮 F11（D-0035 A）：家用版照印，原词改一句白话、同一天几条合成一句（zxPlain）
-    expect(pv).toContain("{home && zxPlain(loreOf(it), placeOf(it))");
+    expect(pv).toContain("const lore = home ? zxPlain(loreOf(it), placeOf(it), true) : '';");
   });
   it('10 分享：安葬三丧不连出两行；「《剋择讲义》：」冒号不改逗号', () => {
     const t = shareText(build('anzang', '2026-12-17'));

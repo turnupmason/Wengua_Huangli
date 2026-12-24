@@ -37,8 +37,13 @@
 .app :is(.shun-year, .shun-key) i[data-v='0'] { background: var(--mo-3); opacity: .45; }
 .app :is(.shun-year, .shun-key) i[data-v='-1'] { border: 1px solid var(--mo); background: none; }
 .app .shun-page .home-rows li { grid-template-columns: 1fr; }
+.app .shun-page li:has(.shun-day) { position: relative; } /* 整行都能点 */
+.app .shun-day > a::after { content: ''; position: absolute; inset: 0; }
+.app .shun-page .home-rows .shun-day > a { min-height: 0; padding: 0; }
+.app .shun-page .home-rows li:has(.shun-day) { padding: 12px 0; }
+.app .shun-page .home-rows li b a { position: relative; z-index: 1; }
 .app .shun-day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 .app .shun-thing { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
-.app .shun-retry { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; text-decoration: underline; }
+.shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }

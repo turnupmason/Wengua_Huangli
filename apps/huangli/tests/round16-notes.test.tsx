@@ -47,7 +47,7 @@ describe('「别的」记还没到的日子（N38）', () => {
     expect(r.container.querySelector('[aria-label="提前几天说"] [aria-pressed="true"]')!.textContent).toBe('14 天');
     tap('30 天'); tap('记下');
     expect(readFamily()).toMatchObject([{ name: '车险到期', from: at, lead: 30 }]);
-    expect(text()).toContain('记好了。车险到期：');
+    expect(text()).toMatch(/车险到期.*记好了，.*\d+月\d+日（周.）。/);
   });
 });
 

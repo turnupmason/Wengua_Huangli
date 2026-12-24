@@ -41,7 +41,8 @@ describe('前一晚一定有一条，写上要备什么', () => {
     const xs = await plan('2026-12-24T08:20', WED, BASE);
     expect(on(xs, '2026-12-26T20:00')[0]).toMatchObject({ title: '明天是外婆头七', body: expect.stringMatching(/香、水果、清茶/) });
     expect(on(xs, '2027-01-09T20:00')[0].title).toBe('明天是外公的忌日');
-    expect(on(xs, '2027-01-30T20:00')[0].body).toMatch(/按估的日子，明天该看墙面/);
+    // 过年停工的二十来天不算：墙面瓷砖从 1月31日 排到 2月23日
+    expect(on(xs, '2027-02-22T20:00')[0]).toMatchObject({ title: '按估的日子，明天该看墙面和瓷砖了', body: expect.stringMatching(/没弄完就改日子。手电筒今晚找出来/) });
     expect(on(xs, '2027-01-15T20:00')[0]).toMatchObject({ title: '按估的日子，明天该量门和橱柜了', body: expect.stringMatching(/^先问工长是不是明天。.*今晚想好。$/) });
     // 同一个晚上只响一回：妈妈生日、水电验收撞在一起，并成一条，两件都说
     const [a, ...more] = on(xs, '2027-01-03T2');
