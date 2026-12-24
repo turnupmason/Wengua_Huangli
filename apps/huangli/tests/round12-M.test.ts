@@ -22,7 +22,7 @@ import { stays } from '../src/services/stays';
 
 const TODAY = '2026-12-22';
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
-vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
+vi.mock('../src/services/digest', async (o) => ({ ...(await o<object>()), digest: async () => [], myDigest: async () => [] })); // 只换这两个，别的照原样（homeNow、busyOn 排提醒要用）
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
 beforeEach(() => { localStorage.clear(); vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });
 const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));

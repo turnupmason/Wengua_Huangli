@@ -63,6 +63,28 @@ const reprint = async (page, x) => {
   if (a !== b) throw new Error('改了时辰以后，第 1 版的单子变了');
   if (!a.includes('未时') || a.includes('酉时')) throw new Error('第 1 版单子上的时辰不对');
 };
+/** 第三轮 2：选日子里定过的那天，筛日的候选卡上标一句；只标，不替人定（日子不在候选里了就只量版面）。 */
+const pickedMark = (date) => async (page, x) => {
+  await x.settle(page);
+  if (!(await page.locator(`#cand-banjia-${date}`).count())) return;
+  const say = await page.locator(`#cand-banjia-${date} .pro-d`).innerText();
+  if (!say.includes('选日子里定的是这天')) throw new Error(`选日子里定过的 ${date}，候选卡上没标`);
+  if ((await page.getByText('选日子里定的是这天').count()) !== 1) throw new Error('「选日子里定的是这天」不止标了一处');
+  const c = await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.pro.v1'))[0].choices);
+  if (c.banjia?.date) throw new Error('替客户出的单子，选日子里定的日子被自动定上了');
+};
+/** 第三轮 1：宅主的生日按农历填（闰月），表单写出换成公历是哪天。 */
+const lunarBirth = async (page, x) => {
+  const grp = page.getByRole('group', { name: /^宅主生日.*按公历还是农历$/ });
+  if (!(await grp.isVisible())) { await page.locator('details.pro-more > summary').first().click(); await x.settle(page); } // 选填的几栏平时收着
+  await grp.getByRole('button', { name: '农历' }).click(); await page.clock.runFor(400); await page.waitForTimeout(600);
+  const box = page.locator('.alm-jia-birth', { has: grp });
+  await box.getByLabel(/^农历年/).fill('1990'); await page.clock.runFor(200);
+  await box.getByLabel('农历月').selectOption({ label: '闰五月' }); await page.clock.runFor(200);
+  await box.getByLabel('农历日').selectOption({ label: '初三' }); await x.settle(page);
+  if (!(await box.locator('.alm-zhdate').innerText()).includes('换成公历是 1990年6月25日')) throw new Error('农历闰五月初三没换成 1990年6月25日');
+  await box.scrollIntoViewIfNeeded();
+};
 module.exports = [
   { name: '结果-日课单-装修入伙-排反了', ...at(C.排反), run: wrongOrder },
   { name: '结果-日课单-入宅-改后重印第一版', ...at(C.入宅), run: reprint },
@@ -81,6 +103,8 @@ module.exports = [
   { name: '结果-日课单-长名字-客户单', ...at(C.长), run: async (page, x) => { await sheet('客户日课表')(page, x); const t = await page.locator('.print-sheet').innerText(); if (!t.includes('男方女方都说好')) throw new Error('师傅自己写的理由被换了称呼'); const n = await page.locator('.ps-address > span').last().evaluate((e) => e.getClientRects().length); if (n !== 1) throw new Error('电话那块折成了两行'); } },
   { name: '结果-日课单-长名字-竖排红单', ...at(C.长), run: sheet('客户日课表', '竖排红单') },
   { name: '结果-日课单-长名字-核对单', ...at(C.长), run: sheet('师傅核对单') },
+  { name: '结果-日课单-入宅-选日子里定过', hash: '#/pro?c=20261224-0011', ls: { 'huangli.pro.v1': [{ ...C.入宅, id: '20261224-0011', choices: {} }], 'huangli.picked.v1': { banjia: ['2026-12-24'] } }, run: pickedMark('2026-12-24') },
+  { name: '结果-日课单-入宅-宅主农历生日', hash: '#/pro?c=20261224-0012', ls: { 'huangli.pro.v1': [{ ...C.入宅, id: '20261224-0012', zhuBirth: undefined, choices: {} }] }, run: lunarBirth },
   { name: '结果-日课单-样单', hash: '#/pro?sample=1', ls: {}, run: async () => {} },
 ];
 // e2e/pro-pdf.cjs 用同一批虚构委托出 PDF（result-audit 用 flatMap 读本文件，数组上多挂的这一项它看不到）

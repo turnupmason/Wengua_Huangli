@@ -9,7 +9,7 @@ import { familyLink, readFamily } from '../src/services/family';
 import { addPicked, readPicked } from '../src/services/picked';
 
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
-vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => [] }));
+vi.mock('../src/services/digest', async (o) => ({ ...(await o<object>()), digest: async () => [], myDigest: async () => [] })); // 只换这两个，别的照原样（homeNow、busyOn 排提醒要用）
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）', fetchOften: async (d: string, n: number, xs: object[]) => ({ days: Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(d) + i * 864e5).toISOString().slice(0, 10), tiers: xs.map(() => ({ tier: '平' })) })) }) }));
 beforeEach(() => { localStorage.clear(); location.hash = '#/wode'; });
 afterEach(cleanup);

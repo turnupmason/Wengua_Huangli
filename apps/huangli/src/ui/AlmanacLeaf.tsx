@@ -1,7 +1,7 @@
 // 今日和已选日期共用日签。未选日期的专题月历无需先下载或执行日签。
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../domain/almanacShared';
-import { Nw, sayPage, squeeze, tidy, tailUser, tidyUser } from './tidy';
+import { Nw, sayPage, squeeze, tidy, tailUser, tidyUser, tidyWords } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { southern } from '../services/deviceZone';
@@ -536,14 +536,14 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 <p className={`leaf-sum ${lead || PLAIN_DAY.test(s.text) ? 'is-mid' : s.good ? 'is-yi' : 'is-ji'}`}>
                   {/* D-0022 第 35 点（H-01）：节日当天先说节俗，再说宜忌 */}
                   {/* 回归 rg2 ios17-15：婚嫁没选生肖时撕页第一句先说婚嫁（会员、免费同；原来只在会员详情里，还因 ev 为空不出） */}
-                  {/* 第十轮复测 p35-N1、p06-N3：免费版没有这天的等级时，也先回答「照常去考」 */}{goAnyway(event, '', goName) && <b className="leaf-jieling">{tidy(`${goAnyway(event, '', goName)}。`)}</b>}
+                  {/* 第十轮复测 p35-N1、p06-N3：免费版没有这天的等级时，也先回答「照常去考」 */}{goAnyway(event, '', goName) && <b className="leaf-jieling">{tidyWords(`${goAnyway(event, '', goName)}。`)}</b>}
                   {event === 'jiaqu' && needCouple && <b className="leaf-jieling">{tidy('对「婚嫁」来说：要先在上面选新郎、新娘的生肖，才按两人看这天；下面先是不论办什么事的通用说法。')}</b>}
-                  {event === 'all' && fest && !(lead && (nian || due || said?.own)) && <b className="leaf-jieling">{tidy(fest)}</b>}
+                  {event === 'all' && fest && !(lead && (nian || due || said?.own)) && <b className="leaf-jieling">{tidyWords(fest)}</b>}
                   {event === 'all' && chigou && <b className="leaf-jieling">{tidy("正月初三俗称「赤狗日」：台湾、闽南习俗不访客、不办喜事。")}</b>}
                   {/* 第六轮 H-09：节日先说了节俗，后半句不再接「宜认亲结拜、学手艺等」冷门事 */}
                   {/* 第七轮 J4：后半句「理发、考试这天不宜」留着 */}
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
-                  {lead && <>{hair ? <HairNext lead={lead.slice(0, -1)} from={date} /> : tidy(ask ? lead : lead.slice(0, -tailOf(lead).length))}{ask && <button type="button" className="dj-inline" onClick={() => window.dispatchEvent(new CustomEvent('huangli:fin', { detail: `${ask.name}|${date}` }))}>{finWord(ask.name)}</button>}<span className="alm-nw">{squeeze(ask || hair ? '' : tailOf(lead)) /* 「为什么 ›」跟着句尾三个字，不单独掉到下一行（N14-新6） */}<span className="sp"> </span>{/* 空一格；掉到下一行时这一格自己收掉，不缩进 */}<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button></span></>}
+                  {lead && <>{hair ? <HairNext lead={lead.slice(0, -1)} from={date} /> : tidyWords(ask ? lead : lead.slice(0, -tailOf(lead).length)) /* 头一句最显眼：词不从中间折（「也适｜合」） */}{ask && <button type="button" className="dj-inline" onClick={() => window.dispatchEvent(new CustomEvent('huangli:fin', { detail: `${ask.name}|${date}` }))}>{finWord(ask.name)}</button>}<span className="alm-nw">{squeeze(ask || hair ? '' : tailOf(lead)) /* 「为什么 ›」跟着句尾三个字，不单独掉到下一行（N14-新6） */}<span className="sp"> </span>{/* 空一格；掉到下一行时这一格自己收掉，不缩进 */}<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button></span></>}
                   {lead && (due || said?.own) && fest && !nian && tidy(fest) /* 自己定的理发、付款也排在腊八、尾牙前面（N30f-4、N03f-4） */ /* 定好的事在前，节俗在后（N25-8） */}
                   {lead && (!own || !(due || nian || home?.yue?.(date))) /* 填了生日的一样有理由（N36-4） */ && sumWhy && <small>{asked && <><b>{tidy(asked.q.replace(/今天/g, day) /* 看的是明天，不写「今天逢月忌」（N10g-1） */)}</b>{tidy(`${asked.a}。`)}<br /></>}{tidy(noJob(home, whyDay(f, day, tg, { lead, q: asked?.q, me: meHit, hair: hairR.data ? noShousi(hairR.data) : undefined, ask: ((e) => { const n = e && tg?.[e] ? saidOf(e) || showLabel(EVENT_LIST.find((x) => x.id === e)!.label) : '', s = n ? eventState(e!, ymd(new Date())) : undefined; return s && !s.next && !s.rest /* 定了的、办过的不再说今天行不行（N19g-3） */ && !isSecret(n, e) ? { name: n, tier: tg![e!]! } : undefined; })(brief ? lastEvent() : undefined), tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: lead.includes('理发改天') })))}</small>}
                   {(!lead || (mineSay && sumWhy)) /* 四格打头的，上面那段已经把这天说全了 */ && ((t) => (lead ? <small>{due && tidy(`${isMemo(due) ? '' : '定好的照办，不用改。'}${dueHit.length ? `${dueHit.map((h) => h.name).join('、')}属${f.chong}，${day}冲到，当天稳着来就好。` : ''}`)}{t}</small> : t))(tidy(keepCareReminder(((x: string) => (due ? x.replace('大事最好另挑日子', '别的大事最好另挑日子') : lead ? x.replace(/大事小事都别专门挑（[^）]*）/, '大事别专门挑') /* 上面刚说哪件小事顺；凶神名看下面「吉神、凶神」（N10g-2） */ : x))(noJob(home, festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */)))))}

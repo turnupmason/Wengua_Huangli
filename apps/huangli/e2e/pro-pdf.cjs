@@ -4,6 +4,7 @@
  *   ① 落款（署名、依据那一块）整块在同一页，那一页上还有表格里的字——落款不独占一页；
  *   ② 一页放得下的只有一页；放不下的最多比「高度 ÷ 版心」多一页；
  *   ③ 没有空白页；④ 竖排一张纸一页（内容多的两页）。
+ *   ⑤ 第三轮 4：横排单等页面量完要不要收紧（data-fit）再出；收紧过的（只比整页多出一点的）不许再多印一页。
  * node e2e/pro-pdf.cjs <地址> [输出目录] [只看名字里含这几个字的]      要会员的开发服务器；chromium（page.pdf 只有它有）
  */
 const fs = require('fs'); const path = require('path'); const assert = require('assert');
@@ -42,6 +43,8 @@ const chunksOf = (page) => page.evaluate(() => {
       for (const red of [false, ...(await redBox.count() ? [true] : [])]) {
         if (red) { await redBox.check(); await settle(page); }
         const label = `${name}-${kind === 'client' ? '客户单' : '核对单'}-${red ? '竖排' : '横排'}`; n++;
+        // 横排单要等页面量完「收紧一点能不能少印一页」（printFit.ts，量完在单子上标 data-fit）
+        let fit = null; if (!red) for (let i = 0; i < 50 && !fit; i++) { await page.clock.runFor(200); await page.waitForTimeout(100); fit = await page.locator('.print-sheet').first().getAttribute('data-fit'); }
         await page.emulateMedia({ media: 'print' });
         // 不分页时整张有多高：窗口先收到版心那么宽（单子里有按宽度变字号的规则），量完放回去
         await page.setViewportSize({ width: PAGE_W, height: PAGE_H });
@@ -63,9 +66,11 @@ const chunksOf = (page) => page.evaluate(() => {
         const lost = ch.table.filter((t) => !on(t).length); if (lost.length) why.push(`表格里有字 PDF 上找不到：${lost.slice(0, 3).join('、')}`);
         if (red ? pages.length !== ch.sheets : pages.length > Math.ceil(h / PAGE_H) + (h > PAGE_H ? 1 : 0)) why.push(red ? `竖排 ${ch.sheets} 张纸出了 ${pages.length} 页` : `高 ${Math.round(h)}px（${(h / PAGE_H).toFixed(2)} 页）出了 ${pages.length} 页`);
         if (footAt >= 0 && footAt !== pages.length - 1) why.push(`落款在第 ${footAt + 1} 页，后面还有页`);
+        if (!red && !fit) why.push('页面没量出要不要收紧（单子上没有 data-fit）');
+        if (fit === 'tight' && pages.length > Math.ceil(h / PAGE_H)) why.push(`收紧了还是多印一页：高 ${(h / PAGE_H).toFixed(2)} 页出了 ${pages.length} 页`);
         pages.forEach((p, i) => { if (p.replace(/第\d+页共\d+页/, '').length < 20) why.push(`第 ${i + 1} 页几乎是空的（${p.length} 字）`); });
         if (errs.length) why.push(`页面报错：${errs[0]}`);
-        console.log(`${why.length ? '✗' : '✓'} ${label}：${pages.length} 页${red ? '' : `，高 ${(h / PAGE_H).toFixed(2)} 页`}；落款在第 ${footAt + 1} 页，同页表格里的字 ${beside.length} 段（如「${beside[beside.length - 1] ?? ''}」）${why.length ? `\n    ${why.join('\n    ')}` : ''}`);
+        console.log(`${why.length ? '✗' : '✓'} ${label}：${pages.length} 页${red ? '' : `，高 ${(h / PAGE_H).toFixed(2)} 页${fit === 'tight' ? '（收紧过）' : ''}`}；落款在第 ${footAt + 1} 页，同页表格里的字 ${beside.length} 段（如「${beside[beside.length - 1] ?? ''}」）${why.length ? `\n    ${why.join('\n    ')}` : ''}`);
         if (why.length) bad.push(label);
         if (red) { await redBox.uncheck(); await settle(page); }
       }

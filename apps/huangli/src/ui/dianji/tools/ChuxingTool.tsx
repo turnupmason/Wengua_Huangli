@@ -256,7 +256,7 @@ export default function ChuxingTool() {
                 <div className="dj-table">
                   <table>
                     <caption className="sr">这天八门所在方向</caption>
-                    <thead><tr><th>方向</th><th>门</th><th>《永宁通书》</th></tr></thead>
+                    <thead><tr><th>方向</th><th>门</th><th>{tidy('《永宁通书》')}</th></tr></thead>
                     <tbody>
                       {res.bamen.map((x) => <tr key={x.fang} aria-current={x.fang === ran.fang ? 'true' : undefined}><td>{tidy(x.fang === ran.fang ? <b>{tidy(x.fang)}</b> : x.fang)}</td><td>{tidy([x.men, "门"])}</td><td>{tidy(MEN_JI.has(x.men) ? '吉' : '凶')}</td></tr>)}
                     </tbody>

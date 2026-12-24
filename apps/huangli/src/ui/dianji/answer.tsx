@@ -42,7 +42,7 @@ export function Todo({ items: all, title = '可以这样用' }: { items: ReactNo
   if (!items.length) return null;
   return (
     <section className="dj-todo">
-      <h3>{title}</h3>
+      <h3>{tidy(title)}</h3>
       <ul>{items.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
     </section>
   );
@@ -140,7 +140,7 @@ export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) =>
   const r = at ? fangSay(at, spot, none) : undefined;
   return (
     <section className="dj-ask no-print">
-      <h3 className="dj-h">{ask}</h3>
+      <h3 className="dj-h">{tidy(ask)}</h3>
       <p className="dj-scope">{tidy('站在房子正中，用手机指南针看它在哪个方向，点一下：')}</p>
       <div className="alm-jia-eight" role="group" aria-label={ask}>
         {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}</button>)}

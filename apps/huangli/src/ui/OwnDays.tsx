@@ -23,7 +23,7 @@ import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
 import type { Season } from '../domain/season';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 
 interface Row { d: string; name: string; more: string }
@@ -59,8 +59,10 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
     <section className="next-thing own-days is-sang" aria-label={label}>
       <h3>{tidy(`${label}，${mdOf(date)}（${weekOf(date)}）`)}</h3>
       <p>{tidy(ji ? '忌日的日子是定的，照常办，不用另挑。' : '日子按过世那天数，是定的，照常办，不用另挑。')}</p>
-      {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" remind={from ? <KeepJi death={from} who="" /> : null} />}
+      {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" remind={from ? <KeepJi death={from} who="" /> : null} noCal={ji} />}
       <p>{ji ? <a href={FAMILY_HASH}>家里的日子<span className="go" aria-hidden="true"> ›</span></a> : <a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a>}</p>
+      {/* 这天另有别的事要看的，不走进死胡同（D-0047 第 89 条） */}
+      <p><a className="is-quiet" style={{ marginLeft: -4 } /* 这个类自带 4px 内边距：字和上面那行左边对齐 */} href={`#/today?d=${date}`}>{withGo('这天另外拜神、祈福的，看这天的宜忌')}</a></p>
     </section>
   );
 }
