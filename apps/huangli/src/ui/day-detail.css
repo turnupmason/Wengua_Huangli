@@ -9,6 +9,7 @@
 .app .alm-side .alm-hours > .alm-best-line { color: var(--mo); font-weight: 600; }
 .app .alm-book-go { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mo-3); }
 .app .alm-share-card { scroll-margin-top: 80px; }
+.app .alm-basis:has(> .alm-more:only-child:not([open])) { padding-block: 4px; } /* 只有一行可点开的，不留半张空卡 */
 /* 原在 src/almanac.css */
 .alm-xz { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule); }
 .alm-xz-hours { margin-top: 16px; }

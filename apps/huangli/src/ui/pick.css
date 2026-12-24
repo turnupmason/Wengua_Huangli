@@ -385,6 +385,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
   .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
+  .app .pick-layout-m ~ .alm-calnote { margin-top: 15px; }
   .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-sm) var(--sn); text-decoration: none; cursor: pointer; }
 }
 /* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */

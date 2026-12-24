@@ -1,12 +1,19 @@
 /** 第二十九批·界面：换了一页不冒「回到刚才」；日课单候选不等婚期就先列、资料到了又重排。资料均为虚构。 */
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import * as api from '../src/services/api';
+import { noShousi } from '../src/domain/booksSay';
 import { newCommission, saveCommission } from '../src/domain/pro';
 import { Feel } from '../src/ui/Feel';
 import { ProView } from '../src/ui/ProView';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} })); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+it('「受死」不念出来：和别的一起列时去掉它，不剩「凶日「月害」凶日」', () => {
+  expect(noShousi('理发这类小事也不宜（逢「受死」「月害」凶日）')).toBe('理发这类小事也不宜（逢「月害」凶日）');
+  expect(noShousi('逢「月害」「受死」凶日')).toBe('逢「月害」凶日');
+  expect(noShousi('这天逢受死日')).toBe('这天是凶日');
+});
 
 describe('「回到刚才」', () => {
   const jump = async (from: string, to: string) => {
@@ -17,6 +24,14 @@ describe('「回到刚才」', () => {
     return !!screen.queryByText(/回到刚才/);
   };
   it('同一页里跳远了给', async () => { expect(await jump('#/pick?e=titou', '#/pick?e=titou&d=2027-01-05')).toBe(true); });
+  it('慢机器：先冒出来再换页的，换了就收走', async () => {
+    location.hash = '#/pro?c=1'; vi.stubGlobal('innerHeight', 800); vi.stubGlobal('scrollY', 1500);
+    render(<><button onClick={() => vi.stubGlobal('scrollY', 0)}>定为此日</button><Feel /></>);
+    fireEvent.click(screen.getByText('定为此日'));
+    await screen.findByText(/回到刚才/);
+    history.replaceState(null, '', '#/pro?c=1&print=client&v=1'); // 不发 hashchange，同「那一下早过了」
+    await waitFor(() => expect(screen.queryByText(/回到刚才/)).toBeNull());
+  });
   it('打印预览、打开一份单子、换一件事，都是换了一页，不给', async () => {
     expect(await jump('#/pro?c=1', '#/pro?c=1&print=client&v=1')).toBe(false); cleanup();
     expect(await jump('#/pro', '#/pro?c=1')).toBe(false); cleanup();

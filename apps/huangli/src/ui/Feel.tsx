@@ -22,7 +22,7 @@ const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchP
 
 export function Feel() {
   const [gone, setGone] = useState<{ say: string; undo?: () => void } | null>(null);
-  const [back, setBack] = useState<number | null>(null);
+  const [back, setBack] = useState<{ y: number; at: string } | null>(null);
 
   useEffect(() => {
     let own = false; // 自己用手划过了，不算跳
@@ -44,7 +44,7 @@ export function Feel() {
       let n = 0;
       const look = () => {
         if (own || page() !== at) return;
-        if (Math.abs(scrollY - y) > innerHeight * 0.9) setBack(y); else if (n++ < 8) setTimeout(look, 120);
+        if (Math.abs(scrollY - y) > innerHeight * 0.9) setBack({ y, at }); else if (n++ < 8) setTimeout(look, 120);
       };
       setTimeout(look, 120);
     };
@@ -81,16 +81,17 @@ export function Feel() {
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);
   useEffect(() => {
     if (back === null) return;
-    const off = () => setBack(null), near = () => { if (Math.abs(scrollY - back) < innerHeight * 0.5) off(); };
+    const off = () => setBack(null), near = () => { if (Math.abs(scrollY - back.y) < innerHeight * 0.5) off(); };
     const t = setTimeout(off, 12000), t2 = setTimeout(() => window.addEventListener('scroll', near, { passive: true }), 900); // 还在滑的时候不算
+    const t3 = setInterval(() => { if (page() !== back.at) off(); }, 200); // 慢机器上换页那一下可能早过了这里开始听，记着是哪一页点的再比
     window.addEventListener('hashchange', off);
-    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('scroll', near); window.removeEventListener('hashchange', off); };
+    return () => { clearTimeout(t); clearTimeout(t2); clearInterval(t3); window.removeEventListener('scroll', near); window.removeEventListener('hashchange', off); };
   }, [back]);
 
   return (
     <div className="feel-box no-print">
       <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}{gone.undo && <button type="button" onClick={() => { gone.undo!(); setGone(null); }}>撤回</button>}</span>}</p>
-      {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back < scrollY ? '↑' : '↓'} 回到刚才</button>}
+      {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back.y, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back.y < scrollY ? '↑' : '↓'} 回到刚才</button>}
     </div>
   );
 }

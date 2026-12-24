@@ -102,6 +102,7 @@
 .pick-brief .pb-d { color: var(--mo); font: 600 var(--fs-xl)/1.4 var(--hd); }
 .pick-brief .pb-d > i { display: none; }
 .pick-brief .seal { padding: 1px 9px; font: 600 var(--fs-md)/1.5 var(--hd); }
+.pick-brief .pb-tag { order: 2; flex-basis: 100%; color: var(--mo-2); font-size: var(--fs-sm); }
 .pick-brief .pb-go { margin-left: auto; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .alm-pick > .pick-brief.is-good { padding: 10px 14px; border-color: color-mix(in srgb, var(--ji) 45%, transparent); }
 /* 一句话的说明不套灰框，几句挨着才像一段话；出错的仍有底色 */

@@ -637,6 +637,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app .today-page .leaf-yiji > div { padding-top: 10px; }
 .app .today-page .leaf-yiji > div i { margin-top: 0; }
 .app .today-page .leaf-yiji > div > div > p.none:first-child { padding-top: 6px; } /* 「没有特别宜办的大事」和「忌」栏第一行齐高 */
+.app .alm-pick { font-family: var(--sn); } /* 没写字体的（清空、换手机那句）不跟着整页变宋体 */
 .app .alm-search:has(button) { display: flex; align-items: center; gap: 8px; }
 .app .alm-search input { min-width: 0; font-size: max(16px, 1rem); }
 .app .alm-search button { min-width: 48px; min-height: 44px; }
