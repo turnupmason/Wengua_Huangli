@@ -30,8 +30,6 @@ const otherYear = (birth: string, gz?: string): number | undefined => {
   return gzOfYear(y) === gz ? undefined : y;
 };
 const lichunSay = (birth: string, gz: string, y: number) => `${gzOfYear(Number(birth.slice(0, 4))) === gz ? '立春后出生，老黄历按立春换年，算新的一年' : '立春前出生，老黄历按立春换年，算上一年'}；平常按正月初一算是${shu(gzOfYear(y))}`;
-/** 第三十批二轮：海外出生的，凡是看「哪一天生」的地方（虚岁、正月初一算属什么）都用换成北京时间的那一天——原来只有生年换，跨着除夕夜出生的虚岁差一岁、值年星差一颗。 */
-const bjDate = (f: Pick<F, 'birth' | 'time' | 'tz'>) => toBeijing(f.birth, f.time, f.tz)[0] ?? f.birth;
 /** 刑、害、破太岁都说成「轻微不合」（r15-5、r36-7：「你害太岁」读着像你害了别人）。 */
 const LIGHT_SAY = '和太岁轻微不合，不用怕';
 /** 第十轮复测 p32-N3：不好认的星名注上读音，同宿曜的宿名。 */
@@ -118,7 +116,7 @@ export default function BenmingTool() {
     setRan(form);
     noteBirth(form);
     const gz = gzNow!;
-    const lunarYear = form.birth ? Solar.fromYmd(...(bjDate(form).split('-').map(Number) as [number, number, number])).getLunar().getYear() : by;
+    const lunarYear = form.birth ? Solar.fromYmd(...(form.birth.split('-').map(Number) as [number, number, number])).getLunar().getYear() : by;
     const one: Jia = form.birth ? { single: true, birth: form.birth, time: form.time || undefined, tz: form.tz || undefined, nanName: '你' } : { single: true, elders: [{ name: '你', year: by }] };
     setRes({ r: benming(gz, y, lunarYear, form.sex || undefined), gz, one });
   };
@@ -144,7 +142,7 @@ export default function BenmingTool() {
             {people.map((p) => <button key={p.name} type="button" aria-pressed={form.who === p.name} onClick={() => setForm(formOf(p, form.year))}>{p.name}</button>)}
           </div>
         )}
-        <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}${otherYear(bjDate(form), gzNow) ? `（${lichunSay(bjDate(form), gzNow, otherYear(bjDate(form), gzNow)!)}）` : ''}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label>生日（公历，选填）<DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value, time: '', tz: '', who: '' })} /><ZhDate value={form.birth} extra={form.birth && gzNow ? `，${shu(gzNow)}${otherYear(form.birth, gzNow) ? `（${lichunSay(form.birth, gzNow, otherYear(form.birth, gzNow)!)}）` : ''}` : undefined} /></label></Bad>
         {/* 设计复审 g5：填了生日就不再摆「只知道出生年」 */}
         {!form.birth && <details className="dj-about pro-wide" open={!!form.byear || !!at('byear') || undefined}><summary><span className="tw">{/* summary 是 flex：两块得包成一项，才在逗号后折行、不各占一格撑出去 */}<span className="alm-nw">不知道生日，</span><span className="alm-nw">只填出生年</span></span></summary><Bad at={at('byear')}><label>出生年（公历）<Hint>按这一年立春后出生算；一月、二月初出生的，属相可能要往前算一年，能填生日最好。</Hint>
           <input type="number" inputMode="numeric" min={1901} max={Number(now.date.slice(0, 4))} placeholder="如 1985" value={form.byear} onChange={(e) => set({ byear: e.target.value, who: '' })} />
@@ -170,9 +168,11 @@ export default function BenmingTool() {
           const noDig = fangShort(r.nianDe);
           // 立春前的几天已在下一个公历年，带上年份
           const ymd = (d: string) => (d.slice(0, 4) === String(r.year) ? md(d) : `${Number(d.slice(0, 4))}年${md(d)}`);
-          const oy = otherYear(bjDate(ran), res.gz);
+          const oy = otherYear(ran.birth, res.gz);
+          // D-0047 第 54 条：农历生年（虚岁、正月初一算属什么）照填的那个公历日查，不按出生地换北京时间；属相按立春那一刻仍是全站的口径。海外出生的说一句
+          const ageNote = ran.tz ? '（农历生年照填的出生那天查，不换成北京时间）' : '';
           const alt: Jia | undefined = oy ? { single: true, elders: [{ name: '你', year: oy }] } : undefined;
-          const altSay = !alt ? '' : `${who}在${lichunSay(bjDate(ran), res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
+          const altSay = !alt ? '' : `${who}在${lichunSay(ran.birth, res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
           const adult = r.age === null || (r.age > 19 && r.age < 80);
           // 孩子、八十以上的老人：「办婚事的」「有身孕的」那几句不说（书上是对成年人说的；折叠里引书的原话照留）
           const life = (r.star ? lifeOf(r.star.name, ran.sex) : []).filter(([k]) => adult || k !== '感情').map(([k, v]) => [k, adult ? v : v.replace(/[；，]?有身孕的.*$/, '')] as [string, string]).filter(([, v]) => v);
@@ -215,12 +215,12 @@ export default function BenmingTool() {
                 <h4>值年星</h4>
                 {r.star ? (
                   <>
-                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${r.year}年${who}虚岁 ${r.age}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${r.star.say}`)}</p>
+                    <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${r.year}年${who}虚岁 ${r.age}${ageNote}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${r.star.say}`)}</p>
                     {r.star.yuan && <p>{tidy(`原话：「${r.star.yuan}」。`)}</p>}
                     <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。是旧时民俗，图个心安就好。`)}</p>
                   </>
                 ) : (
-                  <p>{tidy(!ran.sex ? '选了性别才能排值年星（男女排法不同）。' : `${r.year}年${who}虚岁 ${r.age}；《玉匣记》的值年星从 11 岁排到 99 岁。`)}</p>
+                  <p>{tidy(!ran.sex ? '选了性别才能排值年星（男女排法不同）。' : `${r.year}年${who}虚岁 ${r.age}${ageNote}；《玉匣记》的值年星从 11 岁排到 99 岁。`)}</p>
                 )}
               </More>
               <More title="每个月别动土的方位">

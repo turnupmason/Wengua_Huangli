@@ -15,4 +15,6 @@ module.exports = [
   { name: '结果-宿曜-闰月生看业日', hash: H, run: go('2020-06-01', undefined, '2026-12-30') },
   { name: '结果-宿曜-今日页带来的一天', hash: `${H}?d=2026-12-28`, ls: SEED.ME, run: async (page, { settle }) => { await settle(page); await openAll(page); } },
   { name: '结果-宿曜-生日填到今天以后', hash: H, run: go('2030-01-01') },
+  // 海外出生、夜里十一点后生的：本命宿只看填的那一天（家里填了时刻、出生地也不换），看的是明年的一天
+  { name: '结果-宿曜-海外出生看明年', hash: H, ls: { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1985-02-19', time: '23:30', tz: 'America/New_York' }] } }, run: go(undefined, undefined, '2027-01-05') },
 ];

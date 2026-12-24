@@ -7,7 +7,7 @@ import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, Basis, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { bjOf, isLichunDay, jiaNames, useJia, yearGz } from '../../../services/jia';
+import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
@@ -61,8 +61,7 @@ export default function WenchangTool() {
     ...(jia.nvBirth ? [{ name: n1, birth: jia.nvBirth, time: jia.nvTime }] : []),
   ])].filter((x) => x.birth <= now.date);
   const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
-  // 第三十批二轮：「我家」里填了出生地的大人，生年按换成北京时间以后的算，和今日页、本命同一个属相（海外立春当天出生的，原来这里不换，天干差一位，文昌位就不是同一方）
-  const gzOf = (birth: string, time: string) => (birth === jia.birth ? yearGz(...bjOf(jia)) : birth === jia.nvBirth ? yearGz(...bjOf(jia, true)) : undefined) ?? yearGz(birth, time);
+  // 生年干支用全站那一个算法（jia.ts 的 gzFor：家里人按填的时刻、大人还按出生地；不是家里人的按当天），和今日页、本命同一个属相
   const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
   // 选日子里定过考试的，日子带过来（N07-F、N29-8）
   const saved = useSaved<F>(), fixed = examDays().find((d) => d >= now.date);
@@ -94,7 +93,7 @@ export default function WenchangTool() {
     ok();
     setRan(form);
     noteBirth(form);
-    const gz = gzOf(form.birth, form.time)!;
+    const gz = gzFor(jia, form.birth)!;
     const r = wenchang(gz, now.date, form.exam || undefined);
     setRes(r);
     setGood(undefined);
@@ -142,7 +141,7 @@ export default function WenchangTool() {
           const m = mainZhi(res);
           const by = (book: string) => res.wenchang.find((x) => x.books.includes(book))!.zhis;
           const days = good?.days ?? [];
-          const chong = CHONG(gzOf(ran.birth, ran.time)![1]) === m.zhi;
+          const chong = CHONG(gzFor(jia, ran.birth)![1]) === m.zhi;
           const year = now.date.slice(0, 4);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;

@@ -20,4 +20,7 @@ module.exports = [
   { name: '结果-本命-家里的孩子', hash: H, ls: KIDS, run: pick('小明') },
   { name: '结果-本命-家里的老人', hash: H, ls: KIDS, run: pick('奶奶') },
   { name: '结果-本命-年份早于出生', hash: H, run: go('1996-06-15', '男', '1990') },
+  // 海外出生：属相按北京那一刻（2 月 20 日，属牛），农历生年照填的那天查（腊月三十，虚岁 44）；夜里十一点后生：1984 年立春在 23:18，23:30 生的属鼠
+  { name: '结果-本命-海外出生', hash: H, ls: { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1985-02-19', time: '12:00', tz: 'America/New_York' }] } }, run: go(undefined, undefined, '2027') },
+  { name: '结果-本命-夜里十一点后生', hash: H, ls: { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, sex: '女', nanName: '乙女士', birth: '1984-02-04', time: '23:30' }] } }, run: go(undefined, undefined, '2027') },
 ];

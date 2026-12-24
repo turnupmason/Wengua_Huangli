@@ -120,13 +120,28 @@ describe('神诞与斋日', () => {
     expect((await copy(wu))[1]).toBe('2027年2月10日：没有神诞，也不是斋日');
     expect(text(wu)).toContain('民间这天迎财神、店铺开市（习俗，《玉匣记》没记）'); // 和「找财神」说的正月初五对得上
     cleanup();
-    // 找神佛：关公最近的是五月十三「关圣帝君降神」，页面头一行那一天
+    // 找神佛：关公最近的是五月十三，书上那句是「关圣帝君降神」，名目叫「降神日」（和提醒、日历订阅同一个，D-0047 第 55 条）
     const g = await copy(await open(/找神佛/, '2026-12-24', '关公'));
-    expect(g.slice(1, 6)).toEqual(['关圣帝君降神：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', '还有 175 天', '一年有 2 个日子，这是最近的一个']);
+    expect(g.slice(1, 6)).toEqual(['关圣帝君降神日：2027年6月17日', '周四，农历五月十三', '出自《玉匣记》', '还有 175 天', '一年有 2 个日子，这是最近的一个']);
     cleanup();
     // 财神：头一行是民间的正月初五，照实说不出自书
     const cai = await copy(await open(/找神佛/, '2026-12-24', '财神'));
-    expect(cai[1]).toBe('接财神：2027年2月10日'); expect(cai[2]).toBe('周三，农历正月初五'); expect(cai[3]).toMatch(/^民间迎财神的习俗；《玉匣记》另记了 \d+ 个财神的日子$/);
+    expect(cai[1]).toBe('迎财神：2027年2月10日'); expect(cai[2]).toBe('周三，农历正月初五'); expect(cai[3]).toMatch(/^民间迎财神的习俗；《玉匣记》另记了 \d+ 个财神的日子$/);
+    cleanup();
+    // 观音六月十九是「成道日」，不叫圣诞：这一天的页面、复制出去的字都这么叫；书上那句照录
+    const dao = await open(/这一天/, '2027-07-22');
+    expect(dao.querySelector('.dj-ans-head')!.textContent).toContain('观音菩萨成道日');
+    expect(text(dao)).toContain('观音菩萨成道。'); expect(text(dao)).not.toContain('观音菩萨圣诞');
+    expect((await copy(dao)).slice(1, 3)).toEqual(['观音菩萨成道日：2027年7月22日', '周四，农历六月十九']);
+    cleanup();
+    // 小标签：成道、降神那天不标「神诞」；找神佛列出来的名目也带「日」
+    const liu = await open(/农历月/, '2027-07-22'), tags = [...liu.querySelectorAll('.dj-tt li')].map((x) => x.textContent ?? '');
+    expect(tags.find((x) => x.includes('观音菩萨成道'))).toMatch(/^神佛/); expect(tags.find((x) => x.includes('关圣帝君圣诞'))).toMatch(/^神诞/);
+    cleanup();
+    const gg = text(await open(/找神佛/, '2026-12-24', '关公')); expect(gg).toContain('关圣帝君降神日'); expect(gg).toContain('关圣帝君圣诞');
+    cleanup();
+    // 找财神、找关公的页面上也是这个叫法
+    expect(text(await open(/找神佛/, '2026-12-24', '财神'))).toMatch(/财神：正月初五迎财神.*民间迎财神/); expect(document.body.textContent).not.toContain('接财神');
     cleanup();
     // 分享图的大字只有两行、一行放九个字上下：写成「名目：日子」，冒号前后各自一行放得下（原来「…在2027年3月26日（周五）」图上被截成「2027年3月…」）
     for (const big of [g[1], cai[1], '观音菩萨圣诞：2027年3月26日']) big.split('：').forEach((half) => expect(half.replace(/\d/g, '').length + (half.match(/\d/g)?.length ?? 0) * 0.55).toBeLessThanOrEqual(9));
@@ -194,6 +209,26 @@ describe('宿曜本命宿', () => {
     cleanup();
     let d = '2028-06-01'; while (!dayFor('参', d).leap) d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10); // 2028 年闰五月
     expect(await go('1996-06-15', d)).toContain('这天在闰月，经书没说闰月怎么算，这里按所闰的那个月算。');
+  });
+  it('神诞的名目和提醒、日历订阅用的那份（lunarNext.ts 的 SHEN）逐个对上：书上不是圣诞的那天叫成道日、降神日', () => {
+    for (const [n, ds] of SHEN) for (const [m, d, what] of ds) {
+      const t = SHENDAN.filter(([sm, sd]) => sm === m && sd === d).map(([, , , , x]) => x).join('');
+      const mine = titleOf(t, n.replace(/（.*/, '').replace(/娘娘$/, ''));
+      if (what) expect(mine, `${n} ${m}/${d}`).toBe(what);
+      else expect(mine, `${n} ${m}/${d}`).toMatch(/圣诞/);
+    }
+    expect(titleOf('火神圣诞。关圣帝君圣诞。王灵官圣诞。马神圣诞。', '关公')).toBe('关圣帝君圣诞'); // 六月廿三还叫圣诞
+  });
+  it('出生日期照填的那天查农历，折叠里说一句；分享、复制里的日子不在今年的带年份（D-0047 第 54 条；第 5 组核图看到「1月5日：…」）', async () => {
+    const copied: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s: string) => { copied.push(s); } } });
+    const go = async (day: string) => { const { container: c } = render(<SuyaoTool />); const n = c.querySelectorAll('input[type=date]').length - 1; setDate(c, '1996-06-15'); setDate(c, '2026-12-30', n); setDate(c, day, n); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是')); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied.length).toBeGreaterThan(0)); const s = copied.pop()!; copied.length = 0; return { c, s }; };
+    const a = await go('2027-01-05');
+    expect(a.s).toMatch(/\n2027年1月5日：/); expect(a.s).not.toMatch(/\n1月5日：/);
+    expect(text(a.c)).toContain('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间');
+    cleanup();
+    const b = await go('2026-12-26'); // 今年的不写年份
+    expect(b.s).toMatch(/\n12月26日：/); expect(b.s).not.toContain('2026年');
   });
   it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折；「以选日子为准」不拆', async () => {
     const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是'));
@@ -286,18 +321,18 @@ describe('本命与流年', () => {
     await waitFor(() => expect(text(c)).toContain('2027年'));
     return c;
   };
-  it('海外出生、夜里出生：属相和虚岁都按换成北京时间的那一刻算（手算对过）', async () => {
+  it('海外出生、夜里出生：属相按换成北京时间的那一刻算（立春是一刻）；农历生年照填的那天查，不换北京时间（D-0047 第 54 条；手算对过）', async () => {
     // 1984 年立春在北京时间 2 月 4 日 23:18：夜里 23:10 生的还是癸亥（猪），23:30 生的是甲子（鼠）
     expect(birthGz('1984-02-04', '23:10')).toBe('癸亥'); expect(birthGz('1984-02-04', '23:30')).toBe('甲子');
     expect(birthGz(...toBeijing('1984-02-04', '10:30', 'America/New_York'))).toBe('甲子'); // 纽约上午 10:30 是北京 23:30
-    // 纽约 1985-02-19 中午生的男士：北京已是 2 月 20 日 01:00、乙丑年正月初一，2027 年虚岁 43，《玉匣记》男 43 岁值计都；照当地日期是腊月三十，会算成 44 岁太阴
+    // 纽约 1985-02-19 中午生的男士：当地那天是甲子年腊月三十，家里记的农历生日就是这天——2027 年虚岁 44，《玉匣记》男 44 岁值太阴；属相按北京 2 月 20 日 01:00（立春已过）属牛
     expect(toBeijing('1985-02-19', '12:00', 'America/New_York')).toEqual(['1985-02-20', '01:00']);
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1985-02-19', time: '12:00', tz: 'America/New_York' }] }));
     const { container: c } = render(<BenmingTool />);
     fireEvent.change(c.querySelector('input[type=number]')!, { target: { value: '2027' } }); fireEvent.click(btn(c, /看本命/));
     await waitFor(() => expect(text(c)).toContain('2027年'));
-    expect(text(c)).toMatch(/虚岁 43，男命值「计都」/); expect(text(c)).not.toContain('平常按正月初一算是属鼠'); // 北京已是正月初一，两种算法都属牛
-    setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 手改过生日的，时刻、出生地清掉：照当天，腊月三十
+    expect(text(c)).toMatch(/虚岁 44（农历生年照填的出生那天查，不换成北京时间），男命值「太阴」/); expect(text(c)).toContain('属牛'); expect(text(c)).toContain('平常按正月初一算是属鼠');
+    setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 手改过生日的，时刻、出生地清掉：一样是腊月三十，不用再说那一句
     await waitFor(() => expect(text(c)).toMatch(/虚岁 44，男命值「太阴」/));
     expect(text(c)).toContain('平常按正月初一算是属鼠');
   });
@@ -373,6 +408,7 @@ describe('文昌位与考试', () => {
     return text(c);
   };
   it('「我家」里海外出生的大人：生年按换成北京时间以后的，和本命、今日页同一个（纽约 1984-02-04 10:30 是北京 23:30，立春 23:18 已过）', async () => {
+    expect(root('src/ui/dianji/tools/WenchangTool.tsx')).toMatch(/gzFor\(jia, form\.birth\)/); expect(root('src/ui/dianji/tools/WenchangTool.tsx')).not.toMatch(/yearGz|bjOf/); // 用全站那一个算法，不另写一份
     expect(mainZhi(wenchang('甲子', '2026-12-24')).zhi).toBe('巳'); expect(mainZhi(wenchang('癸亥', '2026-12-24')).zhi).toBe('卯');
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1984-02-04', time: '10:30', tz: 'America/New_York' }] }));
     const { container: c } = render(<WenchangTool />);
@@ -455,7 +491,8 @@ describe('文昌位与考试', () => {
 
 describe('公共件的几处最小改动', () => {
   it('折叠里的表单栏（宿曜「对方生日」）不被出处那条旧规则染成金色小字', () => {
-    expect(root('src/dianji.css')).toMatch(/\.dj-about span:not\([^)]*\.alm-jia-label, \.zh-in-show\)/);
+    // 合主线后：那条旧规则（.dj-about span → 金色小字）主线整条删了，比本组原来往 :not() 里加两个类更干净；这里只守着它别再回来
+    expect(root('src/dianji.css')).not.toMatch(/\.dj-about span[^{]*\{[^}]*var\(--jin\)/);
   });
   it('「存进我家」那几颗按钮不再另用小一号的字；「怎么称呼」套上表单的样子', () => {
     expect(root('src/ui/dianji/toolResults.css')).not.toMatch(/\.dj-save \.dj-share > button \{[^}]*font-size/);

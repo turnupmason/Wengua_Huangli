@@ -161,7 +161,7 @@ export default function SuyaoTool() {
         <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} /* 设计复审 g5-35：别的推算都不标「必填」，没填时点「看本命宿」会提示 */ /></Bad>
         {famRow('a')}
         {/* 第十轮复测 p32-5：看一个人的最多，对方那一格收起来，按钮靠上 */}
-        <details className="dj-about pro-wide" open={!!form.b || !!at('b') || undefined}><summary>再看和另一个人合不合（选填）</summary>
+        <details className="dj-about pro-wide" open={!!form.b || !!at('b') || undefined}><summary><span className="tw">{tidy('再看和另一个人合不合（选填）') /* 320 宽＋超大字时「（选填）」折到下一行：过 tidy，行首的开括号才顶到左边线；summary 是 flex，包成一项 */}</span></summary>
         <Bad at={at('b')}><BirthInput label="对方生日" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
         {famRow('b')}
         </details>
@@ -217,7 +217,7 @@ export default function SuyaoTool() {
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
               <Todo items={[...todo, '搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。']} />
-              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1） */, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
+              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q }) => {
@@ -259,6 +259,8 @@ export default function SuyaoTool() {
               </More>
               <More title="本命宿怎么推出来的">
                 <p>{tidy(`古人把月亮在天上走一圈经过的星群分成若干段，每段叫一「宿」；《宿曜经》用二十七宿。本人生于${cn(res.a.date)}，农历${res.a.text}。${howSay(res.a)}`)}</p>
+                {/* D-0047 第 54 条：按填的公历日查农历，不换北京时间，不加开关 */}
+                <p>{tidy('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间：家里记的农历生日，就是出生那天黄历上的日子。')}</p>
                 <p>{tidy(`黄历上这天的值日宿是${d.xiu28}宿，那是二十八宿按天轮值的另一套；《宿曜经》按农历月日推，这天是${d.xiu}宿${d.xiu28 === d.xiu ? '，两边碰巧相同' : ''}。两套不要混看。`)}</p>
               </More>
               <Basis>{tidy('出处：《宿曜经》《选择》（清代《古今图书集成》所收）。')}</Basis>
