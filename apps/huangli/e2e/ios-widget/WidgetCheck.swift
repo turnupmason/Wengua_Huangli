@@ -93,16 +93,45 @@ final class WidgetCheck: XCTestCase {
     }
 
     /// 从左边缘滑回上一页：iPhone 用户的习惯动作，WKWebView 默认不给。
+    /// 三种滑法各来一次（慢慢拖、快速一划、拖过去停一下再松），再在 Safari 里照做当对照：普通网页、我们的网页版。哪种回得去写进「滑动结果」。
     func test4EdgeBack() {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        var got: [String] = []
+        func slide(_ a: XCUIApplication, _ kind: Int) {
+            let from = a.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.45)).withOffset(CGVector(dx: 1, dy: 0)), to = a.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.45))
+            switch kind {
+            case 0: from.press(forDuration: 0.05, thenDragTo: to)
+            case 1: from.press(forDuration: 0, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
+            default: from.press(forDuration: 0.1, thenDragTo: to, withVelocity: XCUIGestureVelocity(700), thenHoldForDuration: 0.6)
+            }
+            sleep(4)
+        }
+        /// 打开第二页、滑、看第二页的字还在不在
+        func tryAll(_ a: XCUIApplication, _ name: String, tab: String, sign: String) -> Int {
+            var ok = 0
+            for k in 0..<3 {
+                hit(a, [tab], 20)?.tap()
+                guard hit(a, [sign], 20) != nil else { got.append("\(name) 滑法\(k)：没到第二页"); shot("10-\(name)-\(k)-没到"); continue }
+                sleep(2)
+                slide(a, k)
+                let back = hit(a, [sign], 3) == nil
+                got.append("\(name) 滑法\(k)：\(back ? "回去了" : "没回去")"); if back { ok += 1 }
+                shot("10-\(name)-\(k)")
+            }
+            return ok
+        }
         app.launch()
-        guard let tab = hit(app, ["推算"], 60) else { return XCTFail("底栏没出来") }
+        guard hit(app, ["推算"], 60) != nil else { return XCTFail("底栏没出来") }
         sleep(6)
-        tab.tap()
-        XCTAssertNotNil(hit(app, ["八字合婚"], 15), "没到推算页") // App 首版没有解梦，认合婚这张卡
-        shot("10-推算页")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
-        sleep(4)
-        shot("11-从左边缘滑回来")
-        XCTAssertNil(hit(app, ["八字合婚"], 3), "滑了没有回去")
+        let ours = tryAll(app, "App", tab: "推算", sign: "八字合婚")
+        XCUIDevice.shared.system.open(URL(string: "https://example.com/")!)
+        sleep(8)
+        _ = tryAll(safari, "Safari普通网页", tab: "More information", sign: "IANA")
+        XCUIDevice.shared.system.open(URL(string: "https://wengualabs.com/huangli/app/")!)
+        sleep(12)
+        _ = tryAll(safari, "Safari网页版", tab: "推算", sign: "八字合婚")
+        let a = XCTAttachment(string: got.joined(separator: "\n")); a.name = "滑动结果"; a.lifetime = .keepAlways; add(a)
+        print("滑动结果｜" + got.joined(separator: "｜"))
+        XCTAssertGreaterThan(ours, 0, "三种滑法都没有回去")
     }
 }

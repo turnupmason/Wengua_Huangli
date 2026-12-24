@@ -89,7 +89,8 @@
   /* 日期底下有两行话的那天（过节又有宝宝第几天），再收一点 */
   .app .today-page .leaf-body:has(> p.leaf-extra ~ p.leaf-extra) > p.leaf-extra { line-height: 1.45; }
   .app .today-page .leaf-body > p.leaf-extra a { padding: 0; }
-  .app .today-page .leaf-body:has(> p.leaf-extra ~ p.leaf-extra) > .leaf-foryou + .leaf-hours { margin: -8px 0 -5px; }
+  html:not([data-fs='2']) .app .today-page .leaf-body:has(> p.leaf-extra ~ p.leaf-extra) > .leaf-foryou + .leaf-hours { margin: -8px 0 -5px; }
+  html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou + .leaf-hours { margin: 3px 0; } /* 特大字时这行排到「冲不冲」底下：留出空，点按区不伸进「改我家」 */
 }
 .app .fm-slow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
 .app .fm-slow > button { margin-right: 0; }

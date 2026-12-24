@@ -17,6 +17,7 @@ import type { Coming } from '../services/picked';
 import { CalBirth, DriveAsk, PickChanges } from './PickedDays';
 import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
+import { leftDays } from '../services/homeYear';
 import { NO_NOTIFY, permission, planned, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
@@ -24,6 +25,7 @@ import { dateLabel } from '../domain/calendarShare';
 import { copyWords } from './dianji/toolShare';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
+import './next.css';
 import './remind.css';
 
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
@@ -64,7 +66,7 @@ export function RemindView() {
 }
 
 /** 定好的日子：每一天后面能去掉（p37-N2：加到日历自动记下的也能删）。 */
-const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="remind-lines is-picks">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}>{tidy(`${x.name}：${short(x.date)}`)}</a><button type="button" aria-label={`去掉${x.name}${short(x.date)}`} onClick={x.drop}>去掉</button></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
+const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${leftDays(x.date, nowClock().day)}`)}</small></a><span className="mine-acts"><button type="button" aria-label={`去掉${x.name}${short(x.date)}`} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
 /** 我拜的神（p20-3）：App 排提醒、网页写进订阅，记在同一处。 */
 type When = (gods: string[]) => LunarDay[];
 function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾了当场写是哪天（N15-4） */ when: When; set: (v: string[], added: boolean) => void }) {

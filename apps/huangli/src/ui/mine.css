@@ -1,10 +1,7 @@
 /* 「我的」（#/wode）。卡片用 remind.css，日子一行用 next.css。 */
 .app .mine-acct { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.mine-acct small, .mine-page :is(.home-rows, .mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
-.mine-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
-.mine-page .home-rows small { font-weight: 400; }
-.app .mine-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.mine-acct small, .mine-page :is(.mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
 .app .mine-list a { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
 .app .mine-list .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }
@@ -35,11 +32,5 @@
   .mine-year li > a { min-height: 0; color: #000; text-decoration: none; }
   .mine-page .mine-year :is(li, small, p) { color: #000; }
 }
-.mine-page .mine-acts { display: flex; align-items: center; gap: 4px; }
-/* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
-.app .mine-page .mine-acts > button { position: relative; min-height: 34px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 8px; color: var(--mo); text-decoration: none; white-space: nowrap; }
-.app .mine-page .mine-acts > button::after { content: ''; position: absolute; inset: -6px -3px; }
-.app .mine-page .mine-acts > button:last-child { padding: 0 6px; border-color: transparent; color: var(--mo-3); }
-.mine-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 .mine-month .mine-rest { color: var(--mo); }
 .mine-asks li { grid-template-columns: minmax(0, 1fr); }

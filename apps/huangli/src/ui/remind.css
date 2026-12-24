@@ -36,13 +36,18 @@
 .remind-other[open] summary::after { transform: rotate(90deg); }
 .remind-other input:not([type='checkbox']) { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
 .remind-other p { margin: 6px 0 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-2); }
-/* 定好的日子一行一件，后面「去掉」 */
-.remind-lines.is-picks { padding: 0; list-style: none; }
-.remind-lines.is-picks a { display: flex; align-items: center; flex: 1; min-height: 44px; }
+/* 定好的日子、家里的日子一行一件：「提醒」「我的」同一个样子（行的格子在 next.css） */
+.remind-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.remind-page .home-rows small { font-weight: 400; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
+.app .remind-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.remind-page .mine-acts { display: flex; align-items: center; gap: 4px; }
+/* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
+.app .remind-page .mine-acts > button { position: relative; min-height: 34px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 8px; color: var(--mo); text-decoration: none; white-space: nowrap; }
+.app .remind-page .mine-acts > button::after { content: ''; position: absolute; inset: -6px -3px; }
+.app .remind-page .mine-acts > button:last-child { margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); }
+.remind-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 .app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
 .app .remind-note > a { position: relative; }
 .app .remind-note > a::after { content: ''; position: absolute; inset: -12px -6px; }
-.remind-lines.is-picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.remind-lines.is-picks button { flex: none; min-width: 52px; min-height: 44px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .remind-chips.is-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .remind-chips.is-week button { padding: 0; }
