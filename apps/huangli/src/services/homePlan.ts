@@ -105,7 +105,7 @@ export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, 
 /** 挑中的那天家里正好有什么，一句：忌日、做七的问一声要不要换，生日、纪念日、宝宝的日子提一声（N37g-1）；就是给他过生日的不说。set：已经定了。 */
 export function homeOn(event: EventId, date: string, name: string, set: boolean): string {
   const xs = homeAll(date).filter((h) => h.date === date && !h.god), ji = xs.find((h) => h.sang);
-  if (ji) return isSang(name) || event === 'jisi' || event === 'saomu' ? '' : event === 'kaoshi' || event === 'qiuyi' ? `这天也是${ji.title}。` : set ? `这天也是${ji.title}，上午先上香。想换的点「换一天」。` : `这天是${ji.title}，上午要上香，要不要换一天？`;
+  if (ji) return isSang(name) ? '' : event === 'jisi' || event === 'saomu' ? `这天是${ji.title}，日子是定的，照常办，不用另挑。` /* 刷新、从月历点到这天的，也说一声（N26f-4） */ : event === 'kaoshi' || event === 'qiuyi' ? `这天也是${ji.title}。` : set ? `这天也是${ji.title}，上午先上香。想换的点「换一天」。` : `这天是${ji.title}，上午要上香，要不要换一天？`;
   const x = xs.find((h) => !(h.birth && /生日|寿/.test(name)));
   return x ? `这天${x.kid ? '正' : '也'}是${x.title}。` : '';
 }

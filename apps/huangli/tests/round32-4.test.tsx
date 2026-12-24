@@ -248,7 +248,7 @@ describe('定好的那几天', () => {
     expect(homeOn('titou', '2027-01-23', '理发', false)).toBe('这天是外婆的忌日，上午要上香，要不要换一天？');
     expect(homeOn('titou', '2027-01-23', '理发', true)).toBe('这天也是外婆的忌日，上午先上香。想换的点「换一天」。');
     expect(homeOn('kaoshi', '2027-01-23', '考试', true)).toBe('这天也是外婆的忌日。');
-    expect(homeOn('jisi', '2027-01-23', '上香', true)).toBe('');
+    expect(homeOn('jisi', '2027-01-23', '上香', true)).toBe('这天是外婆的忌日，日子是定的，照常办，不用另挑。'); // 第三十一批乙（N26f-4）：刷新、从月历点到这天的也说一声
     expect(homeOn('titou', '2027-01-25', '理发', false)).toMatch(/^这天也是妈妈的(公历)?生日。$/);
     expect(homeOn('yanke', '2027-01-25', '妈妈生日', true)).toBe('');
     expect(homeOn('titou', '2027-01-24', '理发', false)).toBe('');

@@ -133,6 +133,15 @@ export function onlyHours(d: { cautions?: string[]; few?: string }, ev?: string)
 }
 export const lateHead = (cautions: string[]) => onlyHours({ cautions }) || (LATE_RE.exec(cautions.find((c) => LATE_RE.test(c)) ?? '')?.[1] ?? '');
 /** 最好的一天「只有几点能用」那一句：免费预告（App）、官网按月页同一份。 */
+/** 「只有 15–19 点能用」里最好的一段（「15–17 点」）：在那几段里面、又不是整段本身才给（N09f-5）。 */
+export const bestIn = (only: string, hour?: string): string | undefined => {
+  const [, a, b] = /^(\d+)–(\d+) 点$/.exec(hour ?? '') ?? [];
+  return a && /^只有 .+点能用$/.test(only) && only !== `只有 ${hour}能用` && [...only.matchAll(/(\d+)–(\d+)/g)].some(([, lo, hi]) => +lo <= +a && +b <= +hi) ? hour : undefined;
+};
+/** 两样都说的地方同一个写法：「只有 15–19 点能用，15–17 点最好」；只说一个钟点的地方都说最好的那段。 */
+export const onlyBest = (only: string, hour?: string): string => (bestIn(only, hour) ? `${only}，${hour}最好` : only);
+/** 这个月能办的日子都逢俗忌时页顶那句；只有闽台通书才避的，别处的人不用被它拦住（14g-D，排的先后不动）。say：「5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）」，几样用「；」隔开。 */
+export const sujiLead = (say: string): string => (say.split('；').every((x) => /闽台/.test(x)) ? `这个月能办的日子，只有闽南、台湾一带讲究避开（${say.replace(/（闽台[^）]*）/g, '')}），别处照用。` : `这个月能办的日子都碰上俗忌：${say}。`);
 export const lateSay = (j: { cautions: string[]; few?: string }, ev: string) => lateHead(j.cautions) || onlyHours(j, ev);
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。
