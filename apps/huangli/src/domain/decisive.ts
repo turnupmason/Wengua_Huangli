@@ -167,7 +167,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (ev === 'chuxing' && (!had || !calm || /夜|晚|凌晨/.test(hourLabel(calm)))) return { t: '', say: `${none}，按方便的钟点走` };
   if (calm) return { t: '', say: `${none}，${hourLabel(calm)}不凶，可以用` };
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
-  if (x) return { t: '', say: `白天的吉时都和新人${x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
+  if (x) return { t: '', say: `白天的吉时都和新人${x.all || x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
   if (u.after[0]) return { t: '', say: `${none}，${afterLabel(u.after[0])}可以用` };
   if (ev === 'titou') return { t: '', say: '按店里开门的时间去就行' }; // 只剩店没开门的钟点，不说（L03-6）
   const out = orderHours(ev === 'qiyue' ? u.out.filter((h) => '辰戌'.includes(h.zhi)) : u.out)[0];

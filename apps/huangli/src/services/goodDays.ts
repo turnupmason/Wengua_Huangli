@@ -5,12 +5,13 @@
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { goneToday } from '../domain/decisive';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
+import { dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
-import { bigOn } from './digest';
+import { bigOn, hitsZhi } from './digest';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
@@ -22,7 +23,8 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
   const parts = await Promise.all(Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items)));
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
-    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
+    const hit = e === 'titou' ? '' /* 理发另有 bigOn */ : hitsZhi(e, now.day);
+    const all = days.map(({ date, tiers }) => ({ d: date, ...tiers[i], none: tiers[i].none || (!!hit && dayGz(date)[1] === hit) || (yearEnd(e, date) && !isEve(date)) || (date === now.day && (now.h >= 20 /* 选日子也是晚上 8 点起不算今天 */ || goneToday(e, tiers[i], now.h))) }));
     const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none); // 除夕当天也列，写明店关得早：理发页写「今天上吉」，这里又说年前没有，是两个答案（r02f-1）
     const x = hair ? nearBest(all.filter((d) => !isEve(d.d))) : null;
     return [e, good.map((d): GoodDay => {

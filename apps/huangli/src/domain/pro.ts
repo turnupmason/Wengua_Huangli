@@ -177,6 +177,8 @@ export interface ItemChoice {
   from?: string;
   /** 师傅自定的日子（不在候选里；第三轮 G-01）：须写意见，定稿标「师傅自定」。 */
   custom?: boolean;
+  /** 点「定为此日」时上面推荐的是哪天（嫁娶）：推荐的那张不跟着他点的走（N39g-1）。 */
+  rec?: { date: string; tier: string };
   /** fix16 C2-34：原来从候选定的，资料（生日、朝向、以谁为主）改了以后不在候选里、自动算成自定的。 */
   fell?: true;
   /** 客户单理由（师傅删改过的，最多两条；没动过为 undefined，用 clientReasons 的建议；第三轮 G-09）。 */
@@ -1428,9 +1430,17 @@ export function orderTitle(c: Commission): string {
   const d = it && c.choices[it.id].date!;
   return `${c.client.trim() || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
 }
-/** 最近动过的几张单子（N39-6）：「我的」列一行用；点 hash 进那一张。空单子不列。 */
-export const recentSheets = (n = 3): { id: string; title: string; small: string; hash: string }[] =>
-  loadCommissions().filter((c) => !isBlank(c)).slice(0, n).map((c) => ({ id: c.id, title: orderTitle(c), small: `${KE_TYPES[c.type].label}，${c.finals.length ? `已定稿第 ${c.finals.length} 版` : '未定稿'}`, hash: `#/pro?c=${encodeURIComponent(c.id)}` }));
+/** 这张单子里今天起最近要办的那一件。 */
+const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.flatMap((it) => { const d = c.items.includes(it.id) && c.choices[it.id]?.date; return d && d >= today ? [{ it, d }] : []; }).sort((a, b) => a.d.localeCompare(b.d))[0];
+/** 最近要办的排前（N39g-3：后天就要纳采的那张沉在最底下），没有要办的照原来的次序接在后面。 */
+export const bySoon = (xs: Commission[], today = ymd(new Date())): Commission[] => [...xs].sort((a, b) => (soonest(a, today)?.d ?? '9').localeCompare(soonest(b, today)?.d ?? '9'));
+/** 单子名字里写的是主要那件，最近要办的是别的，补一句（不然看不出为什么排在前面）。 */
+export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近 ${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
+/** 要办的几张单子（N39-6）：「我的」列一行用；点 hash 进那一张。空单子不列；all 一共几张。 */
+export const recentSheets = (n = 3): { all: number; rows: { id: string; title: string; small: string; hash: string }[] } => {
+  const xs = bySoon(loadCommissions().filter((c) => !isBlank(c)));
+  return { all: xs.length, rows: xs.slice(0, n).map((c) => ({ id: c.id, title: orderTitle(c), small: [soonSay(c), KE_TYPES[c.type].label, c.finals.length ? `已定稿第 ${c.finals.length} 版` : '未定稿'].filter(Boolean).join('，'), hash: `#/pro?c=${encodeURIComponent(c.id)}` })) };
+};
 type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
 /** 上一张替客户出的单子上的馆号、署名、馆址、电话（N39-7）：新单子照着带，在新单子上改了、清了，再下一张就跟着新的。 */
 export function lastOffice(but?: string, list = loadCommissions()): Office {
@@ -1542,7 +1552,7 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
     const ch: Loose = { ...ch0 };
     const label = KE_TYPES[c.type].items.find((i) => i.id === id)?.label ?? id;
     if (ch.date !== undefined && !dayOk(ch.date)) (delete ch.date, bad(`${label}定的日子`));
-    const rest: [string, (x: unknown) => boolean][] = [['from', ymOk], ['hourFrom', (x) => x === 'pick' || x === 'hand'], ['custom', (x) => typeof x === 'boolean'], ['buyi', (x) => typeof x === 'boolean'], ['fell', (x) => x === true], ['reasons', strs], ['hourNote', isStr]];
+    const rest: [string, (x: unknown) => boolean][] = [['from', ymOk], ['hourFrom', (x) => x === 'pick' || x === 'hand'], ['custom', (x) => typeof x === 'boolean'], ['buyi', (x) => typeof x === 'boolean'], ['fell', (x) => x === true], ['rec', (x) => !!obj(x) && realDay(obj(x)!.date) && isStr(obj(x)!.tier)], ['reasons', strs], ['hourNote', isStr]];
     for (const [k, ok] of rest) if (ch[k] !== undefined && !ok(ch[k])) (delete ch[k], bad(`${label}的其他资料`));
     choices[id] = ch as ItemChoice;
   }
@@ -1640,7 +1650,8 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
 /** 新建后什么都没动过的委托（第五轮 G-65：点进去看看又退出，不留一份空委托）。 */
 export function isBlank(c0: Commission): boolean {
   // 从「选日子」带来、没改过的日子不算动过
-  const { fromPick, ...rest } = c0;
+  // 工期新建时自动填、下一张也跟着用，不算动过（N24g-3：装修入伙日课因此没带「我家」）
+  const { fromPick, gongqi: _gq, ...rest } = c0;
   const c: Commission = fromPick && Object.entries(rest.choices).every(([id, x]) => x.date === fromPick[id]) ? { ...rest, choices: {} } : rest;
   // 第八轮 F26：新建时自动从「我家」带入、之后什么都没动的，也算空（set 动过资料会去掉 jiaAuto）
   if (c.jiaAuto) return !c.finals.length && !Object.keys(c.choices).length;

@@ -72,12 +72,13 @@ const saveCommissions = (xs: Commission[]) => localStorage.setItem('huangli.pro.
 const order = (n: number, x: Partial<Commission> = {}): Commission => ({ ...newCommission('kaiye', '2027-04', new Date(`2026-12-${String(n).padStart(2, '0')}T02:00:00Z`)), id: `202612${String(n).padStart(2, '0')}-0001`, office: '某某堂', master: '某师傅', client: `客人${n}（虚构）`, items: ['kaiye'], ...x });
 
 describe('列表、馆号、提醒（N39-6、7、9，N40-3）', () => {
-  it('大字写客人和哪天办；「我的」取最近三张', () => {
+  it('大字写客人和哪天办；「我的」取三张，写明一共几张', () => {
     const c = order(3, { choices: { kaiye: { date: '2027-04-17' } } });
     expect(orderTitle(c)).toBe('客人3（虚构），2027年4月17日开业开张');
     saveCommissions([order(1), order(2), c, order(4)]);
-    expect(recentSheets()).toHaveLength(3);
-    expect(recentSheets().every((x) => x.hash.startsWith('#/pro?c='))).toBe(true);
+    expect(recentSheets().all).toBe(4);
+    expect(recentSheets().rows).toHaveLength(3);
+    expect(recentSheets().rows.every((x) => x.hash.startsWith('#/pro?c='))).toBe(true);
   });
   it('馆号几样带上一单的，家用版不算；只带了馆号的仍算空单', () => {
     const list = [order(1, { phone: '000' }), order(5, { office: '新馆' }), order(9, { home: true, office: '不算' })];

@@ -110,7 +110,7 @@ export const daysTo = (date: string, today: string) => Math.round((Date.parse(da
  * 别处定下的日子（第十轮复测 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）：日课单定稿的几天、做七排期。
  * 一张单子一组（group），再存一次整组换掉，空的就是删掉；sang：丧事，今日页、提醒用语素净；hash：点了去哪一页。
  */
-export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 每月这一号都记（发工资、还款） */ every?: true }
+export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true }
 const KEPT = 'huangli.kept.v1';
 export function readKept(): Record<string, KeptDate[]> {
   try {
@@ -139,7 +139,7 @@ export function monthly(date: string, today: string): string {
     if (x >= today) return x;
   }
 }
-export interface Coming { every?: true; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; /** 哪天定下的 */ set?: string; drop: () => void }
+export interface Coming { every?: true; /** 日课单里替客户定的（N39g-5）：备什么是客人家的事，不替师傅列 */ guest?: true; hour?: string; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; /** 哪天定下的 */ set?: string; drop: () => void }
 export function comingDates(today: string): Coming[] {
   const info = infos();
   const own: Coming[] = upcoming(readPicked(), today).map(([e, date]) => {
@@ -148,7 +148,7 @@ export function comingDates(today: string): Coming[] {
     return { key: `${e}|${date}`, name: n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
   const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.map((k) => ({ k, date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, date }) => ({
-    key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}),
+    key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));

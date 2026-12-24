@@ -9,7 +9,7 @@ import { fetchOften, fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
-import { bigOn } from './digest';
+import { bigOn, hitsZhi } from './digest';
 import { eventState, openDates, putAsk, readAsk } from './homeLine';
 import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
 import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
@@ -48,6 +48,8 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
     const spring = ZANG_EV.has(e) /* 丧事等不得 */ ? undefined : springSkip(e, from, 400) /* 选日子从这个月 1 日数起：十二月里只数 62 天，数不到二月的过年，推了正月初三（N23f-2） */;
     // 考试、手术、婚礼那天（和考前一天）不推去理发、约饭：首页小格、「往后几天」、理发页同一天（31d-1、r06-32-2）
     const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && bigOn(today, d)) : [];
+    const hit = LITTLE.has(e) ? '' : hitsZhi(e, today); // 签约、出远门：冲「你」的那天，首页写着「大事另挑」（N24f-2）
+    if (hit) big.push(...Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => dayGz(d)[1] === hit));
     if (ding && ding >= from) big.push(...Array.from({ length: 58 }, (_, i) => plus(from, i)).filter((d) => d <= ding));
     return big.length ? [...new Set([...(spring ?? []), ...big])] : spring;
   }
@@ -81,7 +83,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, bed?.to);
   let t: Teaser = await get('now');
   const office = work ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;
-  const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
+  const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(skip ? { skip } : {}), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
   // 这个月没有的、有好日子却不是上班日（周末）的，再问往后一年，和选日子页同一个条件
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
   return nearBetter(t, o) ?? null;

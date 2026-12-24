@@ -54,10 +54,10 @@ const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
 export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
-/** 两口子没说理发按谁算的，冲「你」那天不推（N24f-2：上面写「明天冲你」，下面写「理发挑明天」）；说过按谁算的，等级里已经算过，不另剔（D-0045 第 8 条）。 */
-const hitsMe = (today: string, d: string): boolean => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return !!b && b <= today && pickDefaults('titou', j, today).unpicked && CHONG(dayGz(d)[1]) === yearGz(b)?.[1]; };
+/** 两口子没说这件事按谁算的（理发、签约、出远门、入职），等级是通用的，冲「你」的那个日支另外躲开（N24f-2：上面写「明天冲你，大事另挑」，下面写「签约 30日平」）；说过按谁算的，等级里已经算过，不另剔（D-0045 第 8 条），给空。 */
+export const hitsZhi = (e: EventId, today: string): string => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return b && b <= today && pickDefaults(e, j, today).unpicked ? CHONG(yearGz(b)?.[1] ?? '') : ''; };
 /** 理发、约饭这类小事不往那天排的：考试、婚礼、手术那天（和考前一天），冲「你」那天。 */
-export const bigOn = (today: string, d: string): boolean => { if (hitsMe(today, d)) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
+export const bigOn = (today: string, d: string): boolean => { if (dayGz(d)[1] === hitsZhi('titou', today)) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();
@@ -69,7 +69,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest }))],
     kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),

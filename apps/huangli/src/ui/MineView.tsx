@@ -52,15 +52,15 @@ const favNames = (): string[] => {
   } catch { return []; }
 };
 
-/** 最近动过的日课单（N39-6）：存过单子的才去取，那一份模块大。 */
+/** 要办的日课单（N39-6），最近的在前：存过单子的才去取，那一份模块大。 */
 function Sheets() {
-  const [xs, setXs] = useState<{ id: string; title: string; small: string; hash: string }[]>([]);
+  const [{ all, rows: xs }, setXs] = useState<{ all: number; rows: { id: string; title: string; small: string; hash: string }[] }>({ all: 0, rows: [] });
   useEffect(() => {
     let on = true;
     try { if (localStorage.getItem('huangli.pro.v1')) void import('../domain/pro').then((m) => { if (on) setXs(m.recentSheets()); }, () => {}); } catch { /* 存不了东西的窗口：没有单子 */ }
     return () => { on = false; };
   }, []);
-  return xs.length ? <section className="remind-card"><h2>日课单</h2><ul className="mine-list">{xs.map((x) => <Line key={x.id} href={x.hash} name={x.title} say={x.small} />)}</ul></section> : null;
+  return xs.length ? <section className="remind-card"><h2>日课单</h2><ul className="mine-list">{xs.map((x) => <Line key={x.id} href={x.hash} name={x.title} say={x.small} />)}{all > xs.length && <li><a href="#/pro"><b>{go(`全部 ${all} 张`)}</b></a></li> /* N39g-3 */}</ul></section> : null;
 }
 
 export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
