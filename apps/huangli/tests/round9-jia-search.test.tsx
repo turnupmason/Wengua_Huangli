@@ -135,9 +135,10 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
 
 describe('第六轮 J 区', () => {
   it('J-03：「入宅 先后」的建议是拆开的词，说「分开搜」，不说「换成下面的说法」，也不建议原词换顺序', () => {
-    expect(suggestLead(['入宅', '先后'], ['先后', '入宅'])).toMatch(/^没查到同时含这些词的行，分开搜/);
-    expect(suggestLead(['先后入宅'], ['先后', '入宅'])).toMatch(/^没查到连写的「先后入宅」/);
-    expect(suggestLead(['结婚'], ['嫁娶'])).toBe('换成下面的说法查得到（点一下改搜）：');
+    expect(suggestLead(['入宅', '先后'], ['先后', '入宅'])).toBe('分开搜各有结果：');
+    expect(suggestLead(['先后入宅'], ['先后', '入宅'])).toBe('连着写的没有，拆开搜各有结果：');
+    expect(suggestLead(['哈哈哈'], ['哈哈'])).toBe('短一点的查得到：');
+    expect(suggestLead(['结婚'], ['嫁娶'])).toBe('换成下面的说法查得到：');
     expect(suggestCandidates(['入宅', '先后']).map((x) => x.replace(/\s/g, ''))).not.toContain('先后入宅');
     expect(suggestCandidates(['先后入宅'])).not.toContain('先后入宅');
   });

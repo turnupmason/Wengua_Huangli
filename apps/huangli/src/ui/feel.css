@@ -28,8 +28,6 @@
 
 /* 每页的大标题：一样的字号、字重，和下面卡片左边对齐 */
 .app :is(.remind-page, .home-days) > h1 { margin: 4px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: .04em; color: var(--mo); }
-.app .remind-page > .week-go { padding: 14px 38px 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
-.app .remind-page > .week-go .go { right: 16px; }
 
 /* 新来的：填生日那句是这一页最要紧的一步，给一整条 */
 .app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 46px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
@@ -142,8 +140,6 @@
 .app .alm-list li button { padding: 12px 10px; }
 .app .alm-list button.on { background: var(--zhu-soft); box-shadow: inset 3px 0 0 var(--mo); }
 .app .alm-list li:has(> button.on), .app .alm-list li:has(> button.on) + li { border-top-color: transparent; }
-.app .alm-pick > .week-go { margin-top: 10px; } /* 上面多半是一张卡片，线不贴着卡边 */
-.app .alm-pick:has(.next-ask a[href='#/guonian']) > .week-go { display: none; } /* 定好那张卡里已经在说过年 */
 /* 已定的那天：名目、还有几天，右边盖一个「定」；刚点「就定这天」时看着它盖下去 */
 .app .pick-fixed { position: relative; }
 .app .pick-fixed > :is(h3:has(+ .pick-stamp), .pick-stamp + p) { padding-right: 60px; }

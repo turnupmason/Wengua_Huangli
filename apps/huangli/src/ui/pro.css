@@ -277,7 +277,6 @@ div.pro-warn p { margin: 0; }
 /* 打印单：分金空栏、馆址电话与盖章处（第三轮 G-06、G-32） */
 .ps-fenjin { margin-top: 2mm; }
 .ps-fenjin span + span { margin-left: 6mm; }
-.ps-blank { display: inline-block; width: 28mm; border-bottom: 1px solid #444; vertical-align: bottom; }
 .ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
 .ps-seal { flex: none; margin-inline-end: 1px; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
 .print-tools .ps-style { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
@@ -296,7 +295,6 @@ div.pro-warn p { margin: 0; }
 .ps-red-body .ps-lat { text-orientation: mixed; }
 .print-sheet.ps-red h1 { margin: 0 0 0 6mm; font: 600 2em 'Noto Serif SC', serif; letter-spacing: 0.4em; }
 .ps-red-meta, .ps-red-body .ps-fenjin { margin: 0 0 0 4mm !important; font-size: max(0.83em, 12px); color: #000; }
-.ps-red-body .ps-blank { width: 1px; height: 28mm; border: 0; border-left: 1px solid #2a110c; }
 .ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
 .ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.2em; }

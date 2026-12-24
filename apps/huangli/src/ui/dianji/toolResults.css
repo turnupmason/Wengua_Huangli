@@ -159,7 +159,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 
 /* ===== 设计复审 2026-12-20（g4、g5 共性） ===== */
 /* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
-.dj-tintro-more > summary, .dj-tintro-read summary { font-size: var(--fs-md); }
+.dj-tintro-more > summary { font-size: var(--fs-md); }
 .dj-tintro-h { font-size: var(--fs-sm); }
 /* 结论卡左边色条加在 14px 圆角上弯成月牙：改成卡内一道直的色条，上下离开圆角 */
 .dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--rule-2); /* 第十一轮 r18-9：不分好坏的结果用中性色，褐条只留给要留意的 */ }
@@ -257,8 +257,6 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-ml .dj-cards li, .dj-ml .dj-cards li:is(.is-ji, .is-xiong) { padding: 12px 0; border: 0; border-radius: 0; background: none; }
 .dj-ml .dj-cards li + li { border-top: 1px solid var(--rule); }
 /* g4-40：「《周公解梦》没有对上」原是夹在折叠行中间的一句裸字：和折叠行同高同线，右边灰字 */
-.dj-more2.dj-none { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 0; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
-.dj-more2.dj-none small { margin-inline-start: auto; font: 400 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 /* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
 .app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
 .app .dj-tool .dj-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-sm)/1.4 var(--sn); cursor: pointer; }

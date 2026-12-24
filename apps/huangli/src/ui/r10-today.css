@@ -67,7 +67,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .today-page .leaf.today-tm { margin-bottom: 14px; padding: 6px 18px; }
 .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
-@media (max-width: 680px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-day-src { display: none; } } /* 大字号首屏紧，只留「›」 */
+@media (max-width: 680px) {  } /* 大字号首屏紧，只留「›」 */
 /* 胎神那句和「冲属鼠」同字号（p14-N2） */
 /* 小方向图（p04-3） */
 .app .fang-mark { width: 1.25em; height: 1.25em; margin: 0 .1em 0 .25em; vertical-align: -.25em; fill: none; stroke: var(--mo-3); stroke-width: 1.5; }

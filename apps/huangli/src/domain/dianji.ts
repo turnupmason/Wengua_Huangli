@@ -305,13 +305,14 @@ export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '
 export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.toLowerCase().includes(w)).map(([word, alts]) => ({ word, alts }));
 /**
  * 0 处时改搜建议前的一句（第六轮 J-03 y3：「入宅 先后」建议「先后」「入宅」，连着读像「先后入宅」，以为在推荐自己）：
- * 建议都是原来那几个字拆开的，就直说「没查到同时含这些词的行，分开搜」。
+ * 建议都是原来那几个字拆开的，就直说「分开搜」。
  */
 export function suggestLead(terms: string[], suggest: string[]): string {
   const joined = terms.join('');
   const split = suggest.length > 0 && suggest.every((s) => s.split(' ').every((p) => joined.includes(p)));
-  if (!split) return '换成下面的说法查得到（点一下改搜）：';
-  return terms.length > 1 ? `没查到同时含这些词的行，分开搜各有结果（点一下改搜）：` : `没查到连写的「${joined}」，分开搜各有结果（点一下改搜）：`;
+  if (!split) return '换成下面的说法查得到：';
+  // 上一行已说「没找到」，这里只说怎么换，不再说一遍没有
+  return terms.length > 1 ? '分开搜各有结果：' : suggest.length > 1 ? '连着写的没有，拆开搜各有结果：' : '短一点的查得到：';
 }
 export const searchNotes = (q: string) => [...new Set(Object.entries(SEARCH_NOTES).filter(([w]) => q.includes(w)).map(([, n]) => n))];
 

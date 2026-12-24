@@ -47,3 +47,8 @@
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
 .shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }
+/* 「这一周」「过年安排」那一行摆在提醒页、选日子页上（原在 feel.css） */
+.app .remind-page > .week-go { padding: 14px 38px 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.app .remind-page > .week-go .go { right: 16px; }
+.app .alm-pick > .week-go { margin-top: 10px; } /* 上面多半是一张卡片，线不贴着卡边 */
+.app .alm-pick:has(.next-ask a[href='#/guonian']) > .week-go { display: none; } /* 定好那张卡里已经在说过年 */

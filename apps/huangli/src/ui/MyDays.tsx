@@ -13,6 +13,7 @@ import { useRemote, WEEK } from './common';
 import { DateBox } from './DateBox';
 import { ShareButtons } from './ShareButtons';
 import { tidy } from './tidy';
+import './my-days.css';
 
 export const MINE_MAX = 60;
 /** 前几名才写钟点（每天要另取时辰），其余收起来只列等级。 */

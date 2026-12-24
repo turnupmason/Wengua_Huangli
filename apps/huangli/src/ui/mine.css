@@ -5,7 +5,6 @@
 .mine-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .mine-page .home-rows small { font-weight: 400; }
 .app .mine-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
-.mine-recap { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
 .app .mine-list a { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
 .app .mine-list .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }

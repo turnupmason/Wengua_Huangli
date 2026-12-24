@@ -3,7 +3,6 @@
 .app div.dj-hint > span:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .app div.dj-hint > span:has(a) > a:first-of-type { margin-left: 0; }
 .app .dj-hint a { border-radius: 10px; }
-.app .dj-zq-lunar { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
 /* 配名候选：不是「吉」的标记——浅边卡、名字宋体、序号墨三 */
 .app .qm-pz li { border-color: var(--rule-2); }
 .app .qm-pz-name .qm-rank { color: var(--mo-3); font-weight: 400; }
@@ -13,7 +12,6 @@
 .app .qm-wx.is-who { grid-template-columns: auto repeat(5, minmax(0, 1fr)); }
 .app .qm-wx.is-who > b { padding-right: 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .app .qm-wx span { padding: 4px 0; text-align: center; white-space: nowrap; border-radius: 4px; }
-.app details.dj-fold > .dj-hehun-item + .dj-hehun-item { margin-top: 12px; }
 /* 结果下面的分享、复制、打印：手机上排成整齐的两列，打印占一行 */
 @media (max-width: 560px) {
   .app .dj-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -21,7 +19,6 @@
   .app .dj-share button:nth-child(3):last-child { grid-column: 1 / -1; }
 }
 /* 房子朝向「最好的日子」：排名不等于吉——浅边、序号墨三（等级写在下一行字里） */
-.app .dj-zq-day { white-space: nowrap; }
 /* 第九轮 iOS 终版：典籍面包屑「›」和文字同一条中线，「典籍」后不再被 44px 最小宽撑出大空隙（点按区仍 44 高） */
 .app .dj-crumb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
 .app .dj-crumb a { min-width: 0; }
@@ -51,9 +48,6 @@ s a:active { background: var(--rule); }
 /* 五行缺的不是「凶」：虚线灰框，不用红 */
 .app .qm-wx .is-que { color: var(--mo-3); border: 1px dashed var(--mo-3); background: none; }
 /* 合婚、论日等的「吉／半吉／凶」也照等级色：吉＝浅绿底，半吉＝绿框，凶＝红框，参考＝灰（半吉原来是赭） */
-.app .v-吉 em { color: var(--ji); background: var(--ji-bg); border-color: var(--ji); }
-.app .v-中 em { color: var(--ji); background: none; border-color: var(--ji); }
-.app .dj-bar i.v-中 { background: color-mix(in srgb, var(--ji) 45%, var(--xuan)); }
 /* ---------- 典籍首页 ---------- */
 /* 门类横排可以左右滑：右边淡出，看得出后面还有 */
 .app .dj-jump { scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; scroll-padding-inline: 16px; } /* 吸附位置让出左右 16px 边距：否则一加载就把第一颗吸到屏幕边上 */
@@ -85,8 +79,6 @@ s a:active { background: var(--rule); }
 .app .qm-ge li.is-ji .qm-ge-head em, .app .qm-ge-head em.is-ji { background: var(--ji-bg); }
 .app .qm-ge li.is-xiong .qm-ge-head em, .app .qm-ge-head em.is-xiong { color: var(--xiong); border-color: var(--xiong); background: none; }
 .app .qm-ge-head .qm-num { font-family: var(--hd); }
-.app .qm-ge-head.qm-sc b { width: auto; white-space: nowrap; }
-.app .qm-ge-head.qm-sc { flex-wrap: wrap; }
 /* 推算结果的几张卡之间留出间隔（原来几乎贴在一起） */
 .app .dj-result { display: grid; gap: 12px; }
 .app .dj-result > .pro-card { margin: 0; }
@@ -273,7 +265,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 /* 检索：白话→古书用词提示、筛选 */
 .dj-note { margin: 6px 0 0; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.dj-hint { display: grid; gap: 4px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
+.dj-hint { display: grid; gap: 4px; margin: 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .dj-hint a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 4px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--zhu); color: var(--zhu); text-decoration: none; }
 .dj-filter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; max-width: 520px; }
 .dj-filter label { display: contents; font: var(--fs-md) var(--sn); color: var(--mo-2); }
@@ -287,7 +279,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-md ul, .dj-md ol { padding-left: 1.5em; }
 .dj-md blockquote { margin: 0.8em 0; padding: 8px 14px; border-left: 3px solid var(--jin); background: var(--rule); color: var(--mo-2); font: var(--fs-md)/1.8 var(--sn); }
 .dj-md code { padding: 0 4px; border-radius: 4px; background: var(--rule); font-size: 0.92em; }
-.dj-md pre, .dj-raw { overflow: auto; max-width: 100%; padding: 12px; border-radius: 10px; background: var(--rule); font: var(--fs-sm)/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+.dj-md pre { overflow: auto; max-width: 100%; padding: 12px; border-radius: 10px; background: var(--rule); font: var(--fs-sm)/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
 .dj-md pre code { padding: 0; background: none; }
 .dj-md a { color: var(--zhu); }
 .dj-deadlink { border-bottom: 1px dotted var(--mo-3); }
@@ -342,44 +334,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 /* 工具 */
 .dj-tool { display: grid; gap: 14px; }
-.dj-lr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 700px) { .dj-lr { grid-template-columns: minmax(0, 1fr); } }
-.dj-ring { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(64px, auto)); gap: 4px; }
-.dj-ring > div { display: grid; place-items: center; align-content: center; gap: 0; padding: 4px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); text-align: center; }
-.dj-ring b { font: 600 var(--fs-xl) var(--hd); }
-.dj-ring small { font: var(--fs-xs) var(--sn); color: var(--jin); }
-.dj-ring i { font: var(--fs-xs) var(--sn); font-style: normal; color: var(--mo-3); }
-.dj-ring .is-chuan { border-color: var(--zhu); box-shadow: inset 0 0 0 1.5px var(--zhu); }
-.dj-ring-c { border-style: dashed !important; background: none !important; }
-.dj-ring-c b { font-size: var(--fs-lg); color: var(--zhu); }
-.dj-ke, .dj-chuan { width: 100%; border-collapse: collapse; margin-bottom: 14px; text-align: center; font: var(--fs-md)/1.6 var(--sn); }
-.dj-ke caption, .dj-chuan caption { text-align: left; font: 600 var(--fs-md) var(--sn); color: var(--mo-2); padding-bottom: 4px; }
-.dj-ke td, .dj-chuan td, .dj-chuan th { padding: 4px 6px; border-bottom: 1px solid var(--rule); }
-.dj-ke b, .dj-chuan b { font: 600 var(--fs-xl) var(--hd); }
-.dj-rel { font-size: var(--fs-xs) !important; color: var(--mo-3); }
-.dj-kong { margin-left: 4px; padding: 0 5px; border-radius: 999px; border: 1px solid var(--mo-3); font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .dj-steps { margin: 0; padding-left: 1.4em; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
-.dj-keti, .dj-hehun { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.dj-keti li, .dj-hehun li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
-.dj-keti b, .dj-hehun b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
-.dj-keti small, .dj-hehun small { color: var(--mo-3); font-size: var(--fs-xs); }
-.dj-keti a { margin-left: auto; color: var(--zhu); font-size: var(--fs-sm); }
-.dj-keti .is-ji b { color: var(--ji); }
-.dj-keti .is-xiong b { color: var(--xiong); }
-.dj-hehun span { flex-basis: 100%; overflow-wrap: anywhere; }
-.dj-hehun em { padding: 0 8px; border-radius: 999px; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; border: 1px solid currentColor; }
-.dj-hehun .v-吉 em { color: var(--ji); }
-.dj-hehun .v-凶 em { color: var(--xiong); }
-.dj-hehun .v-中 em { color: var(--jin); }
-.dj-hehun .v-资料 em { color: var(--mo-3); }
-.dj-jiugong { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 560px; }
-.dj-jiugong > div { display: grid; gap: 1px; justify-items: center; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: var(--fs-sm)/1.45 var(--sn); text-align: center; }
-.dj-jiugong .is-fu { border-color: var(--zhu); box-shadow: inset 0 0 0 1.5px var(--zhu); }
-.dj-gn { font: var(--fs-xs) var(--sn); color: var(--mo-3); }
-.dj-gz { font: 600 var(--fs-xl) var(--hd); }
-.dj-shen { color: var(--jin); }
-.dj-men { font-weight: 600; color: var(--zhu); }
-.dj-di { color: var(--mo-3); }
 .dj-md li.dj-sub { list-style: '– '; margin-left: 1.2em; }
 .dj-tool .pro-form > label { min-width: 0; }
 .dj-tool select, .dj-tool input { width: 100%; min-width: 0; max-width: 100%; }
@@ -410,28 +365,14 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-cards li.is-xiong { border-color: var(--xiong); }
 .dj-cards b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
 .dj-cards p { margin: 6px 0 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
-.dj-cards em, .dj-res em { font-style: normal; font-weight: 600; color: var(--zhu); }
-.dj-tally { list-style: none; display: grid; gap: 0; margin: 12px 0 0; padding: 0; }
-.dj-tally li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--rule); font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.dj-tally li em { flex: none; }
-.dj-tally li b { margin-right: 8px; color: var(--mo); font-weight: 600; }
-.dj-tally li small { display: block; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3, var(--mo-2)); }
+.dj-cards em { font-style: normal; font-weight: 600; color: var(--zhu); }
 .dj-h4 { margin: 16px 0 4px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
-.dj-tally em, .dj-hehun-item h3 em { padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; }
-.v-吉 em { color: var(--ji); } .v-凶 em { color: var(--xiong); } .v-中 em { color: var(--jin); } .v-参考 em { color: var(--mo-3); }
+   
 /* 合婚小条图（第三轮 I-02）：几项吉、半吉、凶，按项数分段，不给百分比 */
-.dj-bar { margin: 12px 0 0; }
-.dj-bar div { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; }
-.dj-bar i.v-吉 { background: var(--ji); } .dj-bar i.v-中 { background: var(--jin); } .dj-bar i.v-凶 { background: var(--xiong); }
+  
 /* 第六轮 I-17：合婚里「留意」的一项用灰色，不比总评显眼 */
-.dj-tally .v-凶 em, .dj-bar p .v-凶 em, .dj-hehun-item.v-凶 h3 em { color: var(--mo-2); }
-.dj-bar i.v-凶 { background: var(--mo-3, var(--mo-2)); }
-.dj-bar p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
-.dj-bar p em { margin-right: 4px; padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; }
-.dj-hehun-item h3 { display: flex; align-items: center; gap: 10px; }
-.dj-about, .dj-res { display: grid; gap: 2px; margin: 10px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo-2); }
-.dj-res { color: var(--mo); }
-.dj-about span:not(.alm-nw, .tw, .pq-r, .pq-l), .dj-res span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
+.dj-about { display: grid; gap: 2px; margin: 10px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo-2); }
+.dj-about span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: 600 var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-src { display: block; margin-top: 8px; color: var(--mo-3); }
 .dj-more-rows { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--rule); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-more-blocks { display: block; margin: 16px auto 0; }
@@ -464,7 +405,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
   .dj-tool .pro-card * { color: #000 !important; }
 }
 
-.dj-res { margin: 8px 0 0; font: var(--fs-md)/1.85 var(--sn); color: var(--mo); }
 details.dj-about { margin-top: 8px; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 details.dj-about summary { min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; cursor: pointer; }
 details.dj-fold > summary { min-height: 44px; display: flex; align-items: center; font: 600 var(--fs-lg) var(--hd); color: var(--mo); cursor: pointer; }
@@ -526,11 +466,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .qm-ge li { padding: 10px 0; border-top: 1px solid var(--rule); }
 .qm-ge p { margin: 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .qm-ge .qm-ge-say { color: var(--mo-2); font-size: var(--fs-md); }
-.qm-sc { margin: 10px 0 0; }
-.qm-sc b { width: auto; font: 600 var(--fs-lg) var(--sn); }
-.qm-sc em { margin-left: auto; padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font: 600 var(--fs-sm)/1.7 var(--sn); font-style: normal; color: var(--jin); }
-.qm-sc em.is-ji { color: var(--ji); }
-.qm-sc em.is-xiong { color: var(--xiong); }
 .qm-pz-name .qm-rank { font: 600 var(--fs-sm) var(--sn); color: var(--ji); }
 .qm-ge-head { display: flex; align-items: baseline; gap: 10px; }
 .qm-ge-head b { width: 3em; font-weight: 600; }
@@ -549,8 +484,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .qm-wx { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .qm-wx span { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--rule-2); font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .qm-wx span.is-que { border-color: var(--xiong); color: var(--xiong); }
-.qm-combos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
-.qm-combos li { padding: 6px 8px; border-radius: 10px; border: 1px solid var(--ji); background: var(--leaf); text-align: center; font: 600 var(--fs-md) var(--sn); color: var(--ji); }
 .qm-zis .qm-yi { font-size: var(--fs-xs); line-height: 1.5; color: var(--mo-2); }
 .qm-pz .qm-yi { font-size: var(--fs-sm); color: var(--mo); }
 
@@ -565,7 +498,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .qm-eg span.is-bu { border-color: var(--ji); color: var(--ji); }
 
 /* 周公解梦：疑似错字旁注 */
-.zg-jiao { margin-left: 4px; font-size: var(--fs-sm); color: var(--mo-2); font-weight: normal; }
 
 /* 点按区域不小于 44px（第三轮 L-09，n4、m4、y4）：面包屑、门类胶囊、导读链接、目录、检索结果 */
 .dj-crumb a { min-height: 44px; line-height: 44px; }
@@ -585,7 +517,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 /* 第五轮 J-11：吉日表里的干支点了看下一个这天的黄历；J-03：门类里其余的书点开再列 */
 .dj-md a.dj-gzday { white-space: nowrap; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .dj-more-books { margin: 8px 0 0; }
-.dj-hun-count { color: var(--mo-2); }
 
 /* 只固定正文表格的短行名，长行名折行，留出右侧数据的位置。 */
 @media screen {
@@ -662,12 +593,12 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
 .dj-tintro-h { margin: 0 0 4px; font: 600 var(--fs-md) var(--hd); color: var(--zhu); }
 .dj-tintro ol, .dj-tintro ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
-.dj-tintro-more > summary, .dj-tintro-read summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font: 600 var(--fs-sm) var(--sn); color: var(--zhu); }
+.dj-tintro-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font: 600 var(--fs-sm) var(--sn); color: var(--zhu); }
 /* 2026-12-17：和别处折叠同一个 › 记号（原来是系统的 ▼▶） */
-.dj-tintro-more > summary::-webkit-details-marker, .dj-tintro-read summary::-webkit-details-marker { display: none; }
-.dj-tintro-more > summary::after, .dj-tintro-read summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; transition: transform .15s; }
-.dj-tintro-more[open] > summary::after, .dj-tintro-read[open] summary::after { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) { .dj-tintro-more > summary::after, .dj-tintro-read summary::after { transition: none; } }
+.dj-tintro-more > summary::-webkit-details-marker { display: none; }
+.dj-tintro-more > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; transition: transform .15s; }
+.dj-tintro-more[open] > summary::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .dj-tintro-more > summary::after { transition: none; } }
 .dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dl { margin: 4px 0 0; display: grid; gap: 8px; }
 .dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dt { font: 600 var(--fs-sm) var(--sn); color: var(--mo); }
 .dj-tintro :is(.dj-tintro-read, .dj-tintro-more) dd { margin: 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }

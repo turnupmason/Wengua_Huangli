@@ -9,6 +9,7 @@ import type { Jia } from '../services/jia';
 import { KID_EVENTS, pickDefaults, ZANG_EVENTS } from '../services/pickArgs';
 import { eventLabel, useRemote, WEEK } from './common';
 import { tidy } from './tidy';
+import './also.css';
 
 const MORE_MAX = 2;
 /** 常一起办的，先列出来点（第十轮复测 p03-N3：一百多项的下拉里难找）；按这个次序取前六件。 */

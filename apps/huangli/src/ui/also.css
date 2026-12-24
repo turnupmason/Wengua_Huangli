@@ -1,0 +1,8 @@
+/* 「同一天还能办」那张卡的样式，跟着选日子页一起加载 */
+/* 原在 src/ui/pick.css */
+.app .pick-also label { display: block; margin-top: 10px; }
+.app .pick-also select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.3 var(--sn); }
+.app .pick-also .pick-also-off { min-height: 44px; margin-right: 14px; }
+.app .pick-also li .t { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.app .pick-also-often { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.app .pick-also-often button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
