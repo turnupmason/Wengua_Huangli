@@ -53,6 +53,25 @@ export function Feel() {
     return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
+  // 填完一格接着点按钮：格子一失焦，页面多出一行字、按钮挪了位置，这一下就落在空白处。手指没动的，算按下时的那个
+  useEffect(() => {
+    let p: { el: HTMLElement; x: number; y: number } | null = null;
+    const down = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary, label');
+      p = el && document.activeElement?.matches('input, textarea, select') ? { el, x: e.clientX, y: e.clientY } : null;
+    };
+    const hit = (e: MouseEvent) => {
+      const q = p;
+      p = null;
+      if (!q?.el.isConnected || q.el.contains(e.target as Node) || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 12) return;
+      e.preventDefault(); e.stopPropagation();
+      q.el.click();
+    };
+    document.addEventListener('mousedown', down, true);
+    document.addEventListener('click', hit, true);
+    return () => { document.removeEventListener('mousedown', down, true); document.removeEventListener('click', hit, true); };
+  }, []);
+
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);
   useEffect(() => {
     if (back === null) return;

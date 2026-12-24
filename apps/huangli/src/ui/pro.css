@@ -265,7 +265,7 @@ div.pro-warn p { margin: 0; }
 .ps-fenjin span + span { margin-left: 6mm; }
 .ps-blank { display: inline-block; width: 28mm; border-bottom: 1px solid #444; vertical-align: bottom; }
 .ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
-.ps-seal { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
+.ps-seal { flex: none; margin-inline-end: 1px; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
 .print-tools .ps-style { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
 
 /* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
@@ -608,3 +608,29 @@ div.pro-warn p { margin: 0; }
 .app .pro-page button.keep-line > .tw { text-decoration: underline; text-decoration-thickness: 1px; }
 .app .pro-after { margin-top: 14px; }
 .app .pro-after p { margin: 0 0 4px; }
+/* 一到三件事的客户单：原来五栏小表缩在上半张（纸宽不到 800px，跟着手机规则成了 10pt），下面空一大片。改成一件一块、日子和时辰放大，长辈拿着也看得清；四件以上仍用表格，核对单、红单不变 */
+@media print, screen and (min-width: 601px) {
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) { font-size: 11.5pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) h1 { font-size: 25pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) .ps-office { font-size: 15pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) :is(.ps-meta, .ps-running td) { font-size: 10.5pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) footer p { font-size: 12pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) footer .ps-small { font-size: 9.5pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) :is(.ps-table, thead, tbody, .ps-running) { display: block; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) .ps-running td { display: block; padding-bottom: 2mm; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) :is(thead tr:not(.ps-running), colgroup) { display: none; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); margin-bottom: 4mm; border: 1px solid #999; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td { display: block; grid-column: span 10; border: 0; padding: 2mm 4mm 3mm; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td:is([data-k="用事"], [data-k="公历"], [data-k="时辰"]) { grid-column: span 7; margin-inline-end: -1px; padding-block: 2.2mm; background: #f3eee2; font-size: 13.5pt; font-weight: 600; line-height: 1.4; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td[data-k="用事"] { grid-column: span 5; padding-inline-end: 0; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td[data-k="公历"] { padding-inline: 2mm 0; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td[data-k="时辰"] { grid-area: 1 / 13 / auto / -1; margin: 0; text-align: end; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td:is([data-k="农历"], :last-child:not(:empty))::before { content: attr(data-k); display: block; color: #777; font: 9.5pt/1.6 'Noto Sans SC', sans-serif; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td[data-k="时辰"]::before { content: '时辰 '; color: #777; font: 9.5pt 'Noto Sans SC', sans-serif; }
+  /* 只有一件：再放大，上下排 */
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td { grid-column: 1 / -1; margin: 0; padding: 2mm 6mm 4mm; font-size: 13pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="用事"] { grid-column: 1 / -1; font-size: 17pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td:is([data-k="公历"], [data-k="时辰"]) { padding: 4mm 6mm 2mm; background: none; font-size: 18pt; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="公历"] { grid-column: 1 / 11; padding-inline-end: 0; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="时辰"] { grid-area: 2 / 11 / auto / -1; text-align: start; }
+}

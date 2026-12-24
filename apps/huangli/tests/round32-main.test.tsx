@@ -24,6 +24,26 @@ describe('「回到刚才」', () => {
   });
 });
 
+describe('填完一格接着点按钮', () => {
+  const setup = () => {
+    const ok = vi.fn(), card = vi.fn();
+    render(<><section data-testid="card" onClick={card}><input aria-label="时辰" /><button onClick={ok}>定稿</button></section><Feel /></>);
+    screen.getByLabelText('时辰').focus();
+    fireEvent.mouseDown(screen.getByText('定稿'), { clientX: 100, clientY: 400 });
+    return { ok, card };
+  };
+  it('页面挪了位置、这一下落在别处：照按下时的那个算，别处不算', () => {
+    const { ok, card } = setup();
+    fireEvent.click(screen.getByTestId('card'), { clientX: 100, clientY: 400 });
+    expect(ok).toHaveBeenCalledTimes(1);
+    expect(card).toHaveBeenCalledTimes(1); // 只有按钮那一下冒上来的，落空的那一下不算
+  });
+  it('正常点中只算一次；手指划开的不算', () => {
+    const a = setup(); fireEvent.click(screen.getByText('定稿'), { clientX: 100, clientY: 400 }); expect(a.ok).toHaveBeenCalledTimes(1); cleanup();
+    const b = setup(); fireEvent.click(screen.getByTestId('card'), { clientX: 100, clientY: 460 }); expect(b.ok).not.toHaveBeenCalled();
+  });
+});
+
 it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一次列好，不换次序', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T04:00:00Z'));
   const day = (date: string, level: '上吉' | '次吉') => ({ date, ganzhi: '庚子', lunarLabel: '四月十六', jianchu: '定', level, reasons: [], cautions: [], ji: [] });
