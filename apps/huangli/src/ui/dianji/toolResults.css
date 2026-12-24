@@ -285,3 +285,5 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--mo) 26%, transparent), transparent) right center / 14px 100% no-repeat scroll;
 }
 @media (max-width: 420px) { .app .dj-tool .dj-table :is(th, td) { padding-inline: 7px; } }
+/* f30-5：日期、时刻框里打了认不出的字（框下已说怎么写，框里回到原来的）——下面的结果标明还是按原来填的算的，不让人当成新填的那个；再打字，那句和这句一起收起。只认表单里的框（结果里「哪天出结果」那种框打错不算） */
+@media screen { .app .dj-tool:has(form.pro-form .zh-in-bad) .dj-result:has(> :not(.sr))::before { content: '上面有一格没认出来，下面还是按原来填的算的'; font: var(--fs-sm)/1.6 var(--sn); color: var(--zhu); } }

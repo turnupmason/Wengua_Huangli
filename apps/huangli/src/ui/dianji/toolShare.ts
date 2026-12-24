@@ -34,7 +34,7 @@ const SANG = '#4a4a46';
 export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: '#1d2c28', bg: '#fffcf4' });
 /** 折行，超过 maxRows 行截断加省略号（第八轮 U3：和今日、选日子的分享图同一个折行，数字、时辰、年份、括号短注不拆；末行不留孤字）。 */
 export function wrapRows(measure: (s: string) => number, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapLine(measure, text, width));
+  const rows = noWidow(wrapLine(measure, text, width), text);
   // f30-5：倒数第二行逗号后只剩一两个字（「…（三月十三），按农｜历过世那天算」）：挪到末行，从逗号后断
   const n = rows.length, a = rows[n - 2] ?? '', k = Math.max(a.lastIndexOf('，'), a.lastIndexOf('；')), tail = a.slice(k + 1);
   if (k > 0 && tail && tail.length <= 2) {
@@ -55,9 +55,11 @@ export const CARD_NOTE = '传统说法，只作民俗文化参考';
 export const cardLine = (s: string) => (/[。！？]/.test(s.slice(0, -1)) ? s.replace(/([^。！？…」』）》])$/, '$1。') : s.replace(/。$/, ''));
 /** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
 export const squeezed = (s: string) => s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
-/** 冒号前后各占一行时大字用多大：84 放不下就小一号，最小 64；再放不下返回 0，照老办法（结论两行、前半截放小字）。 */
+/** 大字两行从哪个字起换行：「左耳鸣：……；右耳鸣：……」两边各带冒号的在分号后（f30-5：原来在头一个冒号后断成「左耳鸣：｜留心不顺的事；右耳鸣：大吉」）；其余在冒号后。没有返回 0。 */
+export const bigCut = (big: string) => { const semi = big.indexOf('；') + 1; return semi && big.slice(0, semi).includes('：') && big.slice(semi).includes('：') ? semi : big.indexOf('：') + 1; };
+/** 冒号（或上面说的分号）前后各占一行时大字用多大：84 放不下就小一号，最小 64；再放不下返回 0，照老办法（结论两行、前半截放小字）。 */
 export function bigSize(measure: (s: string, size: number) => number, big: string, width: number): number {
-  const i = big.indexOf('：') + 1;
+  const i = bigCut(big);
   if (!i || i >= big.length) return 0;
   return [84, 76, 68, 64].find((s) => measure(big.slice(0, i - 1), s) <= width && measure(big.slice(i), s) <= width) ?? 0;
 }
@@ -76,16 +78,18 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const fit = wrapRows(m, x.big, bigW, 2);
   // 冒号后先断（「梦见被蛇追着咬：」「多半是有件事想躲」），再看逗号、顿号
   const cuts = [...x.big.matchAll(/[：，、；]/g)].map((c) => c.index! + 1).filter((i) => m(x.big.slice(0, i - 1)) <= bigW /* 行尾的标点悬在外面 */ && m(x.big.slice(i)) <= bigW && i < x.big.length);
-  const cut = cuts.find((i) => x.big[i - 1] === '：') ?? cuts.find((i) => x.big[i - 1] !== '、') /* 顿号后面不断，实在没有别的才断，断在最中间，不剩两个字单独一行（N11-新2） */ ?? cuts.sort((a, b) => Math.abs(2 * a - x.big.length) - Math.abs(2 * b - x.big.length))[0];
+  const cut = cuts.find((i) => i === bigCut(x.big)) ?? cuts.find((i) => x.big[i - 1] === '：') ?? cuts.find((i) => x.big[i - 1] !== '、') /* 顿号后面不断，实在没有别的才断，断在最中间，不剩两个字单独一行（N11-新2） */ ?? cuts.sort((a, b) => Math.abs(2 * a - x.big.length) - Math.abs(2 * b - x.big.length))[0];
   // 第十一轮 p21-N7：两行还放不下的，结论（冒号后）留作大字，前半截放小字，不截成「多半是…」
-  const colon = !cut && fit.at(-1)!.endsWith('…') && !x.big.endsWith('…') ? x.big.indexOf('：') : -1;
+  const colon = !cut && fit.at(-1)?.endsWith('…') && !x.big.endsWith('…') ? x.big.indexOf('：') : -1;
   const big = colon > 0 ? wrapRows(m, x.big.slice(colon + 1), bigW, 2) : fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
   ctx.font = `40px ${SANS}`;
   const sub = [colon > 0 ? x.big.slice(0, colon) : '', x.sub ?? ''].filter(Boolean).flatMap((s) => wrapRows(m, s, W - PAD * 2 - 160, 3));
   ctx.font = `38px ${SANS}`;
-  const items = x.lines.map((line) => noWidow(wrapRows(m, cardLine(line), W - PAD * 2 - 200, 10)));
+  const items = x.lines.map((line) => wrapRows(m, cardLine(line), W - PAD * 2 - 200, 10)); // 末行孤字 wrapRows 里已管
   const yBig = PAD + BAND + 150;
-  const yRule = yBig + (big.length - 1) * step + sub.length * 56 + 70 + (sub.length ? 12 : 0); // 小字离大字远一点（f30-5：原来贴着）
+  // 没有大字也没有小字的（f30-5：原来没大字时整张图画不出来）：不画那道虚线，几条话直接从顶条下面起
+  const bare = !big.length && !sub.length;
+  const yRule = bare ? PAD + BAND + 26 : yBig + (big.length - 1) * step + sub.length * 56 + 70 + (sub.length ? 12 : 0); // 小字离大字远一点（f30-5：原来贴着）
   const top = yRule + 84;
   const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
   canvas.height = top + need + footH(!!qrOf(x.qr?.url)) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
@@ -114,7 +118,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     center(r, y, `40px ${SANS}`, sub2);
     y += 56;
   }
-  rule(ctx, yRule);
+  if (!bare) rule(ctx, yRule);
   ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
   y = top;
@@ -137,6 +141,8 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: CARD_NOTE, accent: ink });
 }
 
+/** 给测试用：直接往一张画布上画。 */
+export { draw as drawToolCard };
 const paint = (x: ToolCard) => (x.sang ? (c: HTMLCanvasElement) => draw(c, x) : inNight((c) => draw(c, x)));
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */

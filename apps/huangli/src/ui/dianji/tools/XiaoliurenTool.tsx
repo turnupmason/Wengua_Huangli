@@ -36,6 +36,8 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: R
   return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
 }
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
+/** 分享图、复制文字上「哪天起的课」：不是今年的日子带上公历年月日（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
+export const whenLine = (r: Xlr, date: string, today: string) => (date.slice(0, 4) === today.slice(0, 4) ? `${when(r)}起的课` : `${mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起的课`);
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** 问的是要等结果的（考试、面试、体检报告）：选填哪天出结果，过了那天再问准不准（30 天验收 L01-1）。 */
@@ -147,7 +149,7 @@ export default function XiaoliurenTool() {
               <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
               {!friend && q && !helpKind(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
               {!friend && q && !helpKind(q) && <KeepNote />}
-              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, `${when(res)}起的课`]} />}
+              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
                   <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>

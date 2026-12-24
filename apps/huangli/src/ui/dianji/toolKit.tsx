@@ -334,12 +334,13 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
 export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
   const [shared, setShared] = useState('');
-  const url = `${shareBase()}#/tuisuan/${path}`; // App 里 location 不是网址，发出去的一律写官网
+  // App 里 location 不是网址，发出去的一律写官网；参数里直接写了汉字、空格的转成 %XX（f30-5：聊天软件认链接认到汉字就断），已经转过的不动
+  const url = `${shareBase()}#/tuisuan/${path.replace(/[^\x21-\x7e]+/g, encodeURIComponent)}`;
   return (
     <div className="dj-share no-print">
       {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
       <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), `（${CARD_NOTE}）`, url].join('\n')))}>复制文字</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), `（${CARD_NOTE}）`, url].filter(Boolean).join('\n')))}>复制文字</button>
       {shared && <span role="status">{shared}</span>}
     </div>
   );

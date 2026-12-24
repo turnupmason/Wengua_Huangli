@@ -1103,7 +1103,7 @@ html.preview-open { overflow: hidden; }
 /* 设计复审（g2、g3、g4）：日期、月份、时刻框没点进去时盖成中文（「1985年6月12日」「2026年12月」「14:30」），点进去编辑时露出原生的 */
 .app .zh-in { position: relative; display: block; min-width: 0; max-width: 100%; }
 .app .zh-in > input { width: 100%; }
-.app .zh-in-bad { color: var(--zhu); }
+.app .zh-in-bad { color: var(--zhu); line-height: 1.5; }
 .app .zh-in > input:not(:focus) { color: transparent; }
 .app .zh-in > input:not(:focus)::-webkit-datetime-edit { color: transparent; }
 /* z9-N7、v5-N8、p40-N4、p23-N4、p24-N4：把日期框当文本框的浏览器会显示「如 2021-05-12」，和盖的「年 月 日」叠字；没点进去时一律藏起 */

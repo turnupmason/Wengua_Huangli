@@ -389,18 +389,27 @@ export function drawBrand(ctx: CanvasRenderingContext2D, cx: number, y: number, 
   ctx.restore();
 }
 
-/** 最后一行只剩一个字（「等」「。」）时，从上一行挪一个字下来（2026-12-17：忌栏末行只剩「等」）。 */
-export function noWidow(rows: string[]): string[] {
+/**
+ * 最后一行只剩一个字（「等」「。」）时，从上一行挪一个字下来（2026-12-17：忌栏末行只剩「等」）。
+ * 挪的是折行用的那种整块（f30-5：「19日」「12 天」不拆成「19｜日起」）；一块占了半行以上的不挪。
+ */
+export function noWidow(rows: string[], text?: string): string[] {
   const n = rows.length;
   if (n < 2 || [...rows[n - 1]].length > 1 || [...rows[n - 2]].length < 4) return rows;
-  const prev = [...rows[n - 2]];
-  // 挪下来的字是标点就多挪一个（标点不落行首；折行本身已不让标点单独成行）
-  const move = NO_HEAD.includes(prev[prev.length - 1]) ? 2 : 1;
-  return [...rows.slice(0, -2), prev.slice(0, -move).join(''), prev.slice(-move).join('') + rows[n - 1]];
+  const toks = rows[n - 2].match(UNIT) ?? [];
+  // 挪下来的是标点就多挪一块（标点不落行首；折行本身已不让标点单独成行）；开引号、开括号不留在行尾
+  let k = toks.length - 1;
+  if (NO_HEAD.includes(toks[k]) || !toks[k].trim()) k--;
+  while (k > 0 && NO_TAIL.includes(toks[k - 1])) k--;
+  const tail = toks.slice(k).join('').trimStart(), last = rows[n - 1];
+  if (k < 1 || [...tail].length * 2 > [...rows[n - 2]].length) return rows;
+  // 原来断在空格上的（「共 3｜次」行尾的空格折行时去掉了）：给了原话就把空格补回去，不拼成「在家」（f30-5）
+  const gap = text && !text.includes(tail + last) && text.includes(`${tail} ${last}`) ? ' ' : '';
+  return [...rows.slice(0, -2), toks.slice(0, k).join('').trimEnd(), tail + gap + last];
 }
 /** 折行；超过 maxRows 行的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width));
+  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = rows[maxRows - 1].slice(0, -1) + '…';
@@ -810,7 +819,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     let y = 72;
     const say = (text: string, f: string, lh: number, color: string, x = X, w = R - X, mid = false) => {
       ctx.font = f;
-      const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w)) : [];
+      const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w), text) : [];
       if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x, y + k * lh)); }
       y += rows.length * lh;
     };

@@ -5,18 +5,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createElement } from 'react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import Tools from '../src/ui/dianji/Tools';
 import { toJian } from '../src/domain/fanti';
 import { SIGNS, calmOf, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { SHICHEN } from '../src/domain/zhanyanData';
 import { GONGS, lunarOf, xiaoliuren } from '../src/domain/xiaoliuren';
 import { STOP, TONGYI, dreamText, matchDream, westWord, type DreamSymbol } from '../src/domain/dream';
 import { dreamThemes } from '../src/domain/dreamPlain';
-import { CARD_NOTE, bigSize, cardLine, squeezed } from '../src/ui/dianji/toolShare';
+import { CARD_NOTE, bigCut, bigSize, cardLine, squeezed } from '../src/ui/dianji/toolShare';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import { BOOK_SHORT, bookSays } from '../src/domain/bookNames';
 import { KB_BODY_MS, KB_FIRST_MS, fetchDianjiData } from '../src/services/knowledge';
-import { wrapRows as wrapLine } from '../src/domain/shareImage';
-import { wrapRows as toolWrap } from '../src/ui/dianji/toolShare';
+import { noWidow, wrapRows as wrapLine } from '../src/domain/shareImage';
+import { drawToolCard, wrapRows as toolWrap } from '../src/ui/dianji/toolShare';
+import { ShareBar } from '../src/ui/dianji/toolKit';
+import { whenLine } from '../src/ui/dianji/tools/XiaoliurenTool';
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const src = (p: string) => readFileSync(resolve(process.cwd(), '../..', p), 'utf8');
@@ -130,6 +135,12 @@ describe('分享图和复制文字（二十项共用）', () => {
     expect(bigSize(w, '梦见蛇、水：多半是有事让你又怕又在意', 848)).toBe(68); // 12 个字 × 68 = 816
     expect(bigSize(w, '梦见蛇：这一句很长很长很长很长很长很长很长很长', 848)).toBe(0);
     expect(bigSize(w, '没有冒号的一句', 848)).toBe(0);
+    // 两边各有冒号的（眼跳、耳鸣分左右）：在分号后换行，按这样两行定字号
+    expect(bigCut('左耳鸣：留心不顺的事；右耳鸣：大吉')).toBe(11);
+    expect('左耳鸣：留心不顺的事；右耳鸣：大吉'.slice(0, 11)).toBe('左耳鸣：留心不顺的事；');
+    expect(bigCut('梦见掉牙：压力大；不用怕')).toBe(5); // 分号后面没有冒号：还是冒号后换
+    expect(bigCut('大安：偏顺，稳得住')).toBe(3);
+    expect(bigSize(w, '左耳鸣：留心不顺的事；右耳鸣：大吉', 800)).toBe(76); // 「左耳鸣：留心不顺的事」十个字 × 76
   });
   it('连着的两个标点挤紧：。「、」，、）， 各收半个字；单个标点不动', () => {
     expect(squeezed('不用怕。「水」那段')).toEqual(['不用怕。', '「水」那段']);
@@ -193,6 +204,46 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
       for (const n of ns) { const use = wrong(n); if (use) bad.push(`${f} ${n} → ${use}`); }
       if (bookSays('B091').every((n) => ns.has(n))) bad.push(`${f} 《铅弹子》和全名混用`); }
     expect(bad).toEqual([]);
+  });
+  it('正文里点了名的书，要么在这一项的页脚书目里，要么正文当场写明转引自哪本（「《×》引《×》」）', () => {
+    const REGP = (JSON.parse(readFileSync('tests/fixtures/cite-registry.json', 'utf8')) as { pian: Record<string, string> }).pian;
+    const idOf = (n: string) => REG[inner(n)] ?? REGP[inner(n)]; // 篇名算它那本书
+    const footRaw = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], m[2]]));
+    const T = read('src/ui/dianji/Tools.tsx').split(/\r?\n/);
+    const cut = (a: RegExp, b: RegExp) => T.slice(T.findIndex((l) => a.test(l)), T.findIndex((l) => b.test(l))).join('\n');
+    // 几项合写在 Tools.tsx 里的，各取自己那一段
+    const SLICE: Record<string, string> = { jiemeng: cut(/^function WestSay/, /^function loadBookTables/), riqi: cut(/^function loadBookTables/, /^function ZuoqiTool/), zuoqi: cut(/^function ZuoqiTool/, /^function YearTool/), nianjing: cut(/^function YearTool/, /^export function spanOf/), zuoxiang: cut(/^export function spanOf/, /^function MenshuiTool/), menshui: cut(/^function MenshuiTool/, /^export function SetPick/) };
+    // 各项自己的数据和说法（几项共用的 plain、say、hourSay 不在内；bookDay 是论日、论年合用的，另核）
+    const OWN: Record<string, string[]> = { qiming: ['qiming'], hehun: ['hehun'], jiemeng: ['dream', 'dreamPlain', 'menglin'], riqi: ['dayMore'], zuoxiang: [], nianjing: ['yearMore'], menshui: ['menshui', 'menshuiData'], zuoqi: ['zuoqi', 'zuoqiLabels'], xiaoliuren: ['xiaoliuren'], zhanyan: ['zhanyan', 'zhanyanData'], shendan: ['shendan', 'shendanData'], chuxing: ['chuxing'], yingqin: ['yingqin'], wenchang: ['wenchang'], suyao: ['suyao'], guansha: ['guansha'], anzao: ['anzao'], xiufang: ['xiufang', 'xiufangData'], donggong: [], benming: ['benming', 'benmingFei'] };
+    /** 神诞条目原文里提到要诵的经（「宜诵《救劫章》一遍」），不是出处。 */
+    const ORIGINAL = new Set(['《救劫章》', '《感应篇》']);
+    /** 正文当场写明了是哪本书录的，不进页脚：入梅出梅那段写着「《协纪辨方书》两说都录」。 */
+    const INPLACE: Record<string, string[]> = { riqi: ['《神枢经》', '《碎金》'] };
+    expect(read('src/domain/dayMore.ts')).toContain('《协纪辨方书》两说都录、没有定论：《神枢经》');
+    expect(Object.keys(OWN).sort()).toEqual(Object.keys(footRaw).sort());
+    const bad: string[] = [];
+    const check = (id: string, where: string, text: string, footText: string) => {
+      const footIds = new Set(names(footText).map(idOf).filter(Boolean));
+      for (const line of strip(text).split(/\r?\n/)) for (const n of names(line)) {
+        const b = idOf(n);
+        if (b ? footIds.has(b) : footText.includes(n)) continue;
+        if (ORIGINAL.has(n) || INPLACE[id]?.includes(n) || new RegExp(`[引录]${n}`).test(line)) continue;
+        bad.push(`${id} ${n} ← ${where}`);
+      }
+    };
+    for (const id of Object.keys(footRaw)) {
+      const cap = id[0].toUpperCase() + id.slice(1);
+      if (SLICE[id]) check(id, 'Tools.tsx', SLICE[id], footRaw[id]);
+      else expect(existsSync(`src/ui/dianji/tools/${cap}Tool.tsx`), id).toBe(true);
+      for (const f of [`src/ui/dianji/tools/${cap}Tool.tsx`, `src/ui/dianji/tools/${cap}Intro.ts`, ...OWN[id].map((d) => `src/domain/${d}.ts`)]) if (existsSync(f)) check(id, f, read(f), footRaw[id]);
+    }
+    check('riqi＋nianjing', 'src/domain/bookDay.ts', read('src/domain/bookDay.ts'), footRaw.riqi + footRaw.nianjing);
+    expect([...new Set(bad)]).toEqual([]);
+    // 这一轮补进页脚的四处：点名的书在，转引的当场说明录自哪本
+    expect(footRaw.menshui).toContain('《地理正宗》');
+    expect(footRaw.riqi).toContain('《宝宝起名实用宝典》');
+    expect(footRaw.chuxing).toContain('《碧玉经》（《玉匣记》出行篇所引）');
+    expect(footRaw.xiufang).toContain('《选择宗镜》（《协纪辨方书》所录）');
   });
   it('每一项结果里的出处行（「出处：……」）用的书名，和这一项页脚的是同一个叫法', () => {
     const src = (id: string) => { const cap = id[0].toUpperCase() + id.slice(1); const own = `src/ui/dianji/tools/${cap}Tool.tsx`; return strip(read(existsSync(own) ? own : 'src/ui/dianji/Tools.tsx')); };
@@ -292,5 +343,114 @@ describe('推算分享图：一条话折两行', () => {
     expect(toolWrap(m, '周年：2016年4月19日 周二（三月十三），按农历过世那天算', 250, 10)).toEqual(['周年：2016年4月19日 周二（三月十三），', '按农历过世那天算']);
     expect(toolWrap(m, '甲乙丙丁戊己庚辛，壬癸子丑寅卯辰巳午未申', 100, 10)).toEqual(['甲乙丙丁戊己庚辛，壬', '癸子丑寅卯辰巳午未申']); // 末行放不下挪下来的字：不动
     expect(toolWrap(m, '头七：5月7日 周四，共 3 次', 120, 10)).toEqual(['头七：5月7日 周四，', '共 3 次']); // 原来断在空格上的，挪下来时空格补回去
+  });
+});
+
+describe('分享图折行：末行只剩一个字时挪字（noWidow）', () => {
+  const m = (s: string) => [...s].length * 10;
+  it('挪的是整块：日期、带单位的数不拆；原来断在空格上的把空格补回去', () => {
+    expect(noWidow(['出行远行、搬家入宅', '等'])).toEqual(['出行远行、搬家入', '宅等']);
+    expect(noWidow(['搬家入宅、开业，', '等'])).toEqual(['搬家入宅、开', '业，等']);
+    expect(noWidow(['爷爷的头七定下来了，就在2027年1月19日', '起'])).toEqual(['爷爷的头七定下来了，就在', '2027年1月19日起']);
+    expect(noWidow(['头七定在2027年1月19日', '起'])).toEqual(['头七定在2027年1月19日', '起']); // 这一块占了半行以上：不挪（不知道行宽，挪了怕顶出去），也不拆成「19｜日起」
+    expect(noWidow(['一共要在那边住 12 天', '整'])).toEqual(['一共要在那边住', '12 天整']);
+    expect(noWidow(['他说「好', '吧'])).toEqual(['他说', '「好吧']); // 开引号不留在行尾，跟着挪下来
+    expect(noWidow(['2027年1月19日起', '算'])).toEqual(['2027年1月19日', '起算']); // 日期整块留在上一行
+    const say = '这几天先住在老家 A';
+    const rows = wrapLine(m, say, 90); // 「这几天先住在老家」9 个字一行，空格处断，「A」单独一行
+    expect(rows).toEqual(['这几天先住在老家', 'A']);
+    expect(noWidow(rows, say)).toEqual(['这几天先住在老', '家 A']);
+    expect(toolWrap(m, say, 90, 10)).toEqual(['这几天先住在老', '家 A']);
+  });
+  it('各种图宽下，推算图上的一条话：没有哪一行以数字结尾、以「日」「月」「点」「号」开头，字和空格一个不少（除了断行处的）', () => {
+    for (const say of ['头七在2027年1月19日（周二），上午 9 点到 11 点出门，还有 12 天起', '一共去 3 次，15–17 点别安排，过 12 个月再看 A', '周年：2016年4月19日 周二（三月十三），按农历过世那天算']) for (let w = 130; w <= 420; w += 10) {
+      const rows = toolWrap(m, say, w, 99), at = `宽 ${w}：${rows.join('｜')}`;
+      expect(rows.join('').replace(/\s/g, ''), at).toBe(say.replace(/\s/g, ''));
+      for (const r of rows) { expect(r, at).not.toMatch(/^[日月点号]|\d$|^\s|\s$/); }
+      for (const k of ['上午 9 点', '12 天', '3 次', '12 个月', '15–17 点']) if (say.includes(k)) expect(rows.some((r) => r.includes(k)), `${k} ${at}`).toBe(true);
+    }
+  });
+});
+
+describe('眼跳耳鸣占：原句带条件的，白话不丢条件', () => {
+  it('犬嚎寅、卯要「望天」嚎才应：白话里说「狗朝天叫的」；168 句里凡原句有「望天」的都带着', () => {
+    for (const z of '寅卯') { const y = zhanyan('犬嚎', z).yxj; expect(y).toContain('望天'); expect(calmOf(y)).toMatch(/^狗朝天叫的，/); }
+    expect(calmOf('望天嚎．必得财，大吉。')).toBe('狗朝天叫的，必得财，大吉');
+    for (const s of SIGNS) for (const z of ZHI) { const y = zhanyan(s.key, z).yxj; if (/望天/.test(y)) expect(calmOf(y), y).toContain('朝天'); }
+  });
+});
+
+describe('共用壳：日期框里打了认不出的字，下面的旧结果标明是按原来填的算的', () => {
+  it('做七：出了结果后把日期打成认不出的 → 框下说「没认出来」，结果还在、和它同在一个 .dj-tool 里（样式靠这个结构标一句）', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const view = render(createElement(Tools, { id: 'zuoqi' }));
+    const box = view.container.querySelector<HTMLInputElement>('form.pro-form input[type=date]')!;
+    fireEvent.change(box, { target: { value: '2015-05-01' } });
+    fireEvent.click(view.getByRole('button', { name: '排日期' }));
+    const result = view.container.querySelector<HTMLElement>('.dj-tool .dj-result')!;
+    await waitFor(() => expect(result.textContent).toContain('头七'));
+    expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
+    fireEvent.change(box, { target: { value: '0002-01-01' } });
+    fireEvent.blur(box);
+    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')!.textContent).toMatch(/没认出来/);
+    expect(box.value).toBe('2015-05-01'); // 框里回到原来的
+    expect(result.textContent).toContain('头七'); // 旧结果不收（收了再点没反应），由样式标一句
+    expect(result.querySelector(':scope > :not(.sr)')).toBeTruthy();
+    fireEvent.change(box, { target: { value: '2015-05-02' } }); // 再打字：那句收起，标的那句跟着没了
+    expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
+    view.unmount();
+  });
+  it('样式：只在屏幕上、只在有结果时标；话是这一句', () => {
+    const css = readFileSync('src/ui/dianji/toolResults.css', 'utf8');
+    expect(css).toMatch(/@media screen \{ \.app \.dj-tool:has\(form\.pro-form \.zh-in-bad\) \.dj-result:has\(> :not\(\.sr\)\)::before \{ content: '上面有一格没认出来，下面还是按原来填的算的';/);
+  });
+});
+
+describe('共用壳的分享条（ShareBar）：没有大字、条目很长、地址带参数都排得好', () => {
+  /** 只记下写了什么字的假画布：一个字按字号算宽。 */
+  const pen = () => {
+    const texts: string[] = [];
+    const base: Record<string, unknown> = { font: '10px x', fillText: (t: string) => texts.push(t) };
+    base.measureText = (t: string) => ({ width: [...t].length * parseInt(/(\d+)px/.exec(String(base.font))![1], 10) });
+    const ctx = new Proxy(base, { get: (t, k: string) => (k in t ? t[k] : () => undefined), set: (t, k: string, v) => { t[k] = v; return true; } });
+    return { texts, canvas: { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement };
+  };
+  it('没有大字：图画得出来（原来整张图出不来），几条话都在；比有大字的矮', () => {
+    const a = pen(), b = pen();
+    expect(() => drawToolCard(a.canvas, { tool: '迎亲方位', big: '', lines: ['新娘出门先往东南走', '回程别走原路'], file: 'a' })).not.toThrow();
+    expect(a.texts.join('｜')).toContain('新娘出门先往东南走');
+    expect(a.texts.join('｜')).toContain('回程别走原路');
+    drawToolCard(b.canvas, { tool: '迎亲方位', big: '往东南走', lines: ['新娘出门先往东南走', '回程别走原路'], file: 'a' });
+    expect(a.canvas.height).toBeGreaterThan(400);
+    expect(a.canvas.height).toBeLessThan(b.canvas.height);
+  });
+  it('条目很长：一条最多十行、截在省略号上；图随内容加高，后面的条目照样画出来', () => {
+    const long = '修山兼方论，忌大将军、大月建、小儿煞、破败五鬼、金神；太岁方带戊己时必不可修。'.repeat(12);
+    const p = pen();
+    drawToolCard(p.canvas, { tool: '修房动土方位', big: '东北方能修', lines: [long, '最后一条：2027年1月19日动工'], file: 'b' });
+    expect(toolWrap((t) => [...t].length * 38, long, 680, 10)).toHaveLength(10);
+    expect(p.texts.some((t) => t.endsWith('…'))).toBe(true);
+    expect(p.texts.join('')).toContain('2027年1月19日');
+    expect(p.canvas.height).toBeGreaterThan(1200);
+  });
+  it('复制文字：没有大字时不留空行；地址参数里直接写的汉字、空格转成 %XX，已经转过的不动', async () => {
+    const got: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { got.push(t); } } });
+    const view = render(createElement(ShareBar, { tool: '迎亲方位', big: '', lines: ['新娘出门先往东南走'], path: 'yingqin?from=1&to=东南&x=%E5%8D%97 北' }));
+    fireEvent.click(view.getByRole('button', { name: '复制文字' }));
+    await waitFor(() => expect(got).toHaveLength(1));
+    const rows = got[0].split('\n');
+    expect(rows).not.toContain('');
+    expect(rows.slice(0, 2)).toEqual(['迎亲方位（问卦•黄历）', '新娘出门先往东南走']);
+    expect(rows.at(-1)).toMatch(/#\/tuisuan\/yingqin\?from=1&to=%E4%B8%9C%E5%8D%97&x=%E5%8D%97%20%E5%8C%97$/);
+    view.unmount();
+  });
+});
+
+describe('小六壬分享图、复制文字上「哪天起的课」', () => {
+  it('今年的日子只写农历月日和时辰；不是今年的带上公历年月日（跨年的分得清是哪一年）', () => {
+    const at = (d: string, t: string) => { const l = lunarOf(d, t); return xiaoliuren(l.month, l.day, l.zhi, l.leap); };
+    expect(whenLine(at('2026-12-24', '10:05'), '2026-12-24', '2026-12-24')).toBe('农历冬月十六，巳时起的课');
+    expect(whenLine(at('2027-01-05', '10:05'), '2027-01-05', '2026-12-24')).toBe('2027年1月5日（农历冬月廿八），巳时起的课');
   });
 });
