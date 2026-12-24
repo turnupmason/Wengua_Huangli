@@ -417,7 +417,7 @@ export function sayLite(s: string): string {
   }
   t = oneParen(t);
   if (cacheable) {
-    if (shortLines.size >= 192) shortLines.delete(shortLines.keys().next().value!);
+    if (shortLines.size >= 4096) /* 今日页一屏就有几百句：原来只留 192 句，每次重画都从头算一遍（前后翻一天慢 0.1 秒多） */ shortLines.delete(shortLines.keys().next().value!);
     shortLines.set(s, t);
   }
   return t;

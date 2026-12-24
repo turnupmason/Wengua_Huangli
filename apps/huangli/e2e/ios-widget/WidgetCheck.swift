@@ -45,7 +45,8 @@ final class WidgetCheck: XCTestCase {
             sleep(3)
             shot("4-通知中心")
             XCTAssertTrue(banner.waitForExistence(timeout: 15), "通知中心里没有这条提醒")
-            banner.tap()
+            // 慢机器上通知中心还在滑就点，第一下常落空（2026-12-24）：没打开就再点那一条的正中
+            for _ in 0..<4 where app.state != .runningForeground { banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5) }
         }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点提醒没有打开 App")
         sleep(5)

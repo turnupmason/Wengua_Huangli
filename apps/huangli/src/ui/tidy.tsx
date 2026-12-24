@@ -97,7 +97,7 @@ function say1(t: string) {
   const hit = shortLines.get(line);
   if (hit !== undefined) return hit;
   const result = whoSay(sayLite(line), pageWho);
-  if (shortLines.size >= 96) shortLines.clear();
+  if (shortLines.size >= 4096) shortLines.clear();
   shortLines.set(line, result);
   return result;
 }
@@ -257,7 +257,7 @@ function wordStart(toks: string[], i: number, cacheable: boolean): number {
       }
     }
     if (!cacheable) return i - offset;
-    if (boundaries.size >= 128) boundaries.delete(boundaries.keys().next().value!);
+    if (boundaries.size >= 4096) boundaries.delete(boundaries.keys().next().value!);
     boundaries.set(key, offset);
   }
   return i - offset;
