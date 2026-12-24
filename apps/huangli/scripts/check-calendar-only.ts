@@ -8,12 +8,15 @@ import { loadEnv } from 'vite';
 
 if (loadEnv('app', process.cwd(), 'VITE_').VITE_CALENDAR_ONLY !== '1') process.exit(0);
 const dir = path.resolve(process.argv[2] ?? 'dist', 'assets');
-const WORD = /小六壬|掐指|六宫一览|眼跳|眼皮跳|耳鸣|(?<!周公)解梦(?!大全|灵书)|梦见/g;
+// 2026-12-24 补严：通到三项的地址、三项存下的东西的叫法（「问过的事」「我的梦」「占问」）、小六壬六宫的断语也查；连分包的文件名一起查
+const WORD = /小六壬|掐指|掐到|掐一课|六宫一览|大安事事昌|眼跳|眼皮跳|耳鸣|(?<!周公)解梦(?!大全|灵书)|梦见|问过的事|我的梦|占问|tuisuan\/(?:xiaoliuren|zhanyan|jiemeng)/g;
+const FILE = /xiaoliuren|zhanyan|jiemeng|Dream/i;
 // 搜这些词时要认得、好带去典籍的梦书或说清 App 里没有（N31-9），和典籍里那句「想梦」（N31-10）：只放行这几处原文
-const KNOWN = [/includes\("解梦"\)/g, /App 里没有解梦。/g, /\/小六壬\|掐指\|掷筊\|卜杯\|[^/]*\//g, /words:\["解梦","做梦","梦见","梦到"\]/g, /夜里就梦见谁，书里叫「想梦」/g];
+const KNOWN = [/\/占卜\|算卦\|卜卦\|起卦\|占问\|占一卦\|算一卦\|问事\|塔罗\//g /* 搜这些词时说「黄历只管哪天办」（searchAsk.ts） */, /includes\("解梦"\)/g, /App 里没有解梦。/g, /\/小六壬\|掐指\|掷筊\|卜杯\|[^/]*\//g, /words:\["解梦","做梦","梦见","梦到"\]/g, /夜里就梦见谁，书里叫「想梦」/g];
 const bad = readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => {
   const s = KNOWN.reduce((t, re) => t.replace(re, ''), readFileSync(path.join(dir, f), 'utf8'));
   return [...s.matchAll(WORD)].slice(0, 5).map((m) => `${f}：…${s.slice(Math.max(0, m.index - 20), m.index + 20)}…`);
 });
+bad.push(...readdirSync(dir).filter((f) => FILE.test(f)).map((f) => `${f}：三项的分包还在`));
 if (bad.length) throw new Error(`包里还有首版不带的三项：\n${bad.join('\n')}`);
 console.log('首版包：没有小六壬、眼跳耳鸣占、解梦');

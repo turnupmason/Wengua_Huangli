@@ -83,7 +83,7 @@ export function markToolTried(id: string, input?: unknown) {
 export function freeTag(id: string): string {
   const left = toolLeft(id);
   if (REDO_TOOLS.has(id)) return '每天免费';
-  if (DAILY_TOOLS.has(id)) return left === 0 ? '明天再来' : id === 'jiemeng' ? (left ? `今天还剩 ${left} 个` : `每天免费 ${DAILY_COUNT[id]} 个`) : `每天免费 ${DAILY_COUNT[id]} 次`;
+  if (DAILY_TOOLS.has(id)) return left === 0 ? '明天再来' : !CALENDAR_ONLY && id === 'jiemeng' ? (left ? `今天还剩 ${left} 个` : `每天免费 ${DAILY_COUNT[id]} 个`) : `每天免费 ${DAILY_COUNT[id]} 次`;
   return left === 0 ? '免费已用完' : left ? '今天随便改' : '免费 1 次';
 }
 /**
@@ -93,7 +93,7 @@ export function freeTag(id: string): string {
 export function trialNote(id: string, used: boolean, saved = false): string {
   if (REDO_TOOLS.has(id)) return `每天免费，当天随便${id === 'riqi' || id === 'shendan' ? '换日期' : '改'}。`;
   const left = toolLeft(id);
-  if (id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
+  if (!CALENDAR_ONLY && id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
   if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;
   if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
   if (left) return '今天随便改，之后再算要开通会员。';

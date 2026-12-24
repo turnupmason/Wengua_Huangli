@@ -4,6 +4,8 @@
 const { webkit } = require('playwright');
 const { deviceList } = require('./devices.cjs');
 // 第十一轮：真 Safari 里 17、17 Pro 屏高 714、底栏顶边 653，17 Pro Max 屏高 796、底栏 735（Playwright 自带的机型没这么矮），本机按这两个尺寸预筛；HL_DEVICES 另设的照设的
+// APP=1：量 App 那一版（e2e/app-serve.cjs 发的构建）。App 里没有 Safari 的地址栏，整屏都是页面；灵动岛 62、横条 34 由 app-serve 换进样式
+if (process.env.APP) process.env.HL_DEVICES ||= 'iPhone 17 和 17 Pro（App）=402x874x874,iPhone 17 Pro Max（App）=440x956x956';
 process.env.HL_DEVICES ||= 'iPhone 17 和 17 Pro=402x714x874,iPhone 17 Pro Max=440x796x956';
 const DEVS = Object.fromEntries(deviceList().map((d) => [d.name, d.desc]));
 const fs = require('fs');
@@ -37,7 +39,10 @@ const fails = [];
 const log = [];
 async function ctx(opts) {
   const browser = await webkit.launch();
-  const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai' });
+  const c = await browser.newContext({ ...(DEVS[opts.dev] || Object.values(DEVS)[0]), locale: 'zh-CN', timezoneId: opts.tz || 'Asia/Shanghai', ...(process.env.APP ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' } : {}) });
+  if (process.env.APP) await c.addInitScript(require('./screens.cjs').NATIVE, { notify: 'granted' });
+  // App 里头一天会就地问一次「每晚 9 点说一声…要不要」（TodayExtras.tsx 的 AskDaily），只那一天占地方。默认量平常的日子（当作早几天问过了）；HL_FIRSTDAY=1 量头一天
+  if (process.env.APP && !process.env.HL_FIRSTDAY) await c.addInitScript(() => { localStorage.getItem('huangli.askremind.v1') ?? localStorage.setItem('huangli.askremind.v1', JSON.stringify({ daily: '2026-01-01' })); });
   await c.addInitScript(([j, hol, fs, heavy, picked]) => { if (picked) localStorage.setItem('huangli.picked.v1', picked); localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY, PICKED]);
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(opts.time));

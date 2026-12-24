@@ -31,11 +31,12 @@ import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式�
 const Tools = lazyRetry(() => import('./Tools').then((m) => m.default), '推算工具');
 
 /** 推算首页最上面的四项（第十轮 p21-6、p22-8：解梦排第 18 个，要滑三屏）；下面分组里不再重复列。 */
-export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'benming'] : ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
+// App 首版少三项：文昌提到常用、本命留在「按生日看」，每一组都不止一张卡（读书考试那组在 App 里空了，不画）
+export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'wenchang'] : ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
 /** 推算首页分组：自己用得多的（按生日、日子）在前，婚嫁、房子在后（第十轮 p03-7）。 */
 export const TOOL_GROUPS = [
   { id: 'ming', label: '按生日看' },
-  { id: 'ri', label: '日子与兆头' },
+  { id: 'ri', label: CALENDAR_ONLY ? '日子' : '日子与兆头' }, // App 首版没有兆头那几项
   { id: 'xue', label: '读书考试' }, // 第十一轮 r06-8：考生不会去婚嫁里找文昌
   { id: 'jia', label: '婚嫁与孩子' },
   { id: 'fang', label: '房子与方位' },
@@ -803,7 +804,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}
       {group('top', '常用', top)}
-      {TOOL_GROUPS.map((g) => group(g.id, g.label, TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id))))}
+      {TOOL_GROUPS.map((g) => { const list = TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id)); return list.length > 0 && group(g.id, g.label, list); })}
     </div>
   );
 }
