@@ -1,6 +1,7 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tidy, tidyUser } from '../../tidy';
+import { openDates } from '../../../services/homeLine';
 import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
@@ -136,7 +137,7 @@ export default function HehunTool() {
   const [ta] = useState(readTa);
   // 不填示例生日：直接点「测算」会得出一份像真的结果（AI 用户 u3）
   // 出生地没选过是 undefined（第四轮 O-14：海外不默认北京时间）
-  const blank = { md: '', mt: '', mz: undefined as string | undefined, fd: '', ft: '', fz: undefined as string | undefined, noWengGu: false, noFumu: false, stage: '结婚' as Stage };
+  const blank = { md: '', mt: '', mz: undefined as string | undefined, fd: '', ft: '', fz: undefined as string | undefined, noWengGu: false, noFumu: false, stage: (jia.engaged ? '结婚' : '') as Stage | '' /* 没说过的一个都不勾，结果照恋爱中说（N17-10、N14f-5） */ };
   // 「我家」里的生日一键带入（第三轮试用 u3 m3 y3）：夫妻的丈夫、妻子；单身的按性别填一方。
   // 第五轮 I-25：带原来的生日、时刻和出生地（和出日课一样），排八字时才换成北京时间，不再把换算后的日期填进框里
   const man = { md: jia.birth ?? '', mt: jia.time ?? '', mz: jia.tz ?? '' };
@@ -147,6 +148,7 @@ export default function HehunTool() {
   const myBirth = !!jia.birth && ((!!jia.single && !jia.sex) || !!jia.yet);
   // 第五轮 I-37：「我家」两人的生日都填了，进来就带上（替别人看，改掉就行）
   const saved = useSaved<typeof blank>();
+  const wed = openDates(nowParts().date).find((x) => x.event === 'jiaqu' && x.name !== '领证')?.date;
   const [form, setForm] = useDraft('hehun', saved ?? (!jia.single && jia.birth && jia.nvBirth ? { ...blank, ...fromJia } : blank), JSON.stringify([jia.name, fromJia]));
   const [ran, setRan] = useState<typeof form | null>(null);
   const [res, setRes] = useState<HehunResult | 'bad' | 'net' | null>(null);
@@ -179,7 +181,7 @@ export default function HehunTool() {
   // 第六轮 I-24：手填两人生日的也能说「已经结婚」，同样不写「中下」这类等级字眼
   const jiaWed = !jia.single && !jia.engaged && mine;
   // 第十轮 p05-4：先问两人现在到哪一步；刚认识、恋爱中的不问长辈、不列婚期、不说「宜婚」
-  const stageOf = (f: typeof form): Stage => (jiaWed ? '已婚' : f.stage ?? ((f as { wed?: boolean }).wed ? '已婚' : '结婚'));
+  const stageOf = (f: typeof form): Stage => (jiaWed ? '已婚' : f.stage === '' ? '恋爱' : f.stage ?? ((f as { wed?: boolean }).wed ? '已婚' : '结婚'));
   const stage = stageOf(form);
   const married = stageOf(ran ?? form) === '已婚'; // 结果按测算时选的说
   const love = stageOf(ran ?? form) === '恋爱';
@@ -307,7 +309,7 @@ export default function HehunTool() {
       <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} note={keptParts().includes('home') ? '合婚只在这台设备上算。' : '生日只在这台设备上计算，不发给服务器。'} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>两人现在（刚认识的选「恋爱中」）</span>
-          {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v} onClick={() => set({ stage: v })}>{t}</button>)}
+          {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v && (jiaWed || form.stage !== '')} onClick={() => { set({ stage: v }); if (ran && res) void run({ ...form, stage: v }); /* 结果出来后才说准备结婚的，点了就换，不用再按一次测算 */ }}>{t}</button>)}
           {jiaWed && <small className="alm-src">{tidy('按「我家」的资料，已当作结婚了')}</small>}
         </p>
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
@@ -473,7 +475,8 @@ export default function HehunTool() {
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）
                 ...(n('凶') ? [tidy(`标「要留意」的不用破解：老书也说单凭一项不能说不合。${married ? '已经结婚的，照常过日子。' : love ? '照常相处就好。' : '想结婚照常结，婚期挑个好日子就行。'}`)] : []),
                 ...(love ? [<>{tidy('先处着，合得来最要紧。到了谈婚事的时候：')}<button type="button" className="dj-inline" onClick={() => { const f = { ...form, stage: '结婚' as Stage }; setForm(f); void run(f); }}>按准备结婚看，列出宜婚的日子</button></>] : []),
-                ...(married || love ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
+                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在 ${wed.slice(0, 4)}年${Number(wed.slice(5, 7))}月${Number(wed.slice(8))}日，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '在书里说也可以的月份' : '不在大利月里，这是老讲究，不讲究的照常办'}，不用再挑。`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>看那天的时辰</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
+                ...(married || love || wed ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),
                 tidy('想看得更细，请懂行的先生看两人完整的八字，看各自最需要哪种五行。'),

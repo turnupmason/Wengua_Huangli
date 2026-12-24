@@ -1,12 +1,14 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
-import { finWord, sameErrand } from '../domain/after';
+import { CAR, finWord, sameErrand } from '../domain/after';
 import { dayName } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
+import { saidOf } from '../services/pickArgs';
 import { readFamily } from '../services/family';
-import { driveDay, useDrive } from '../services/drive';
+import { useRemote } from './common';
+import { driveDay, goAt, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { hasNativeBridge } from '../services/platform';
 import { doneDates, dropHold, putAsk, readAsk, heldDates, holdDay, holdOn, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
@@ -29,7 +31,7 @@ export function AskFest({ today }: { today: string }) {
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const Drive = lazy(() => import('./DriveAsk').then((m) => ({ default: m.DriveAsk })));
 /** 常跑车的每周哪几天、平常几点走：出行远行页、提醒页、首页点开都有，换班了随时改得掉（N12-B）。date：那天定了出门，能单填几点走。 */
-export const DriveAsk = ({ date }: { date?: string }) => (useDrive().on || date ? <Suspense fallback={null}><div className="next-thing"><Drive date={date} /></div></Suspense> : null);
+export const DriveAsk = ({ date }: { date?: string }) => (useDrive().on !== undefined || date || /车|货|长途|带团/.test(saidOf('chuxing')) ? <Suspense fallback={null}><div className="next-thing"><Drive date={date} /></div></Suspense> : null);
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
@@ -107,6 +109,9 @@ export function PickChanges({ event }: { event?: EventId }) {
 export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
+  // 今天、明天要出车的，几点走、避开几点直接写在这一行，不用点开（N12f-2）
+  const go1 = l && daysTo(l.date || today, today) <= 1 && (l.first.key.startsWith('drive|') || l.first.event === 'chuxing') ? goAt(l.date) : undefined;
+  const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
   const [tap, setOpen] = useState<boolean>();
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
   const [back, setBack] = useState(false);
@@ -124,7 +129,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
     <>
       {lost ? <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{tidy(l.say)}</b> <small>{tidy(trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
       <Owed today={today} />
@@ -135,7 +140,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
 /** 车提了、过户还没定：提车那天说过一回，关掉就没了（r09e-1）。两个月里一直留一行，定了、办了、点了「不用」就收。 */
 function Owed({ today }: { today: string }) {
   const [no, setNo] = useState(false), xs = comingDates('');
-  const car = doneDates(today).find((x) => /提车|买车/.test(x.name) && daysTo(today, x.date) <= 60);
+  const car = doneDates(today).find((x) => CAR.test(x.name) && daysTo(today, x.date) <= 60);
   if (!car || no || readAsk().guohu === car.date || xs.some((x) => /过户|上牌/.test(x.name) && x.date >= car.date)) return null;
-  return <p className="today-next today-picked"><a href={`#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent('过户')}`}>{tidy('过户、上牌还没定日子，去挑')}<span aria-hidden="true"> ›</span></a> <button type="button" className="is-quiet" onClick={() => { putAsk('guohu', car.date); setNo(true); }}>不用了</button></p>;
+  return <p className="today-next today-picked"><a href={`#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent(/新/.test(car.name) ? '上牌' : '过户')}`}>{tidy(`${/新/.test(car.name) ? '' : '过户、'}上牌还没定日子，去挑`)}<span aria-hidden="true"> ›</span></a> <button type="button" className="is-quiet" onClick={() => { putAsk('guohu', car.date); setNo(true); }}>不用了</button></p>;
 }

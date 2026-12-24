@@ -130,6 +130,8 @@ export const endedBy = (h: number) => new Set([...'丑寅卯辰巳午未申酉�
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
 /** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
 export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : only))(nowClock());
+/** 理发只剩清早能剪的：店多半没开门，首句、提醒、小组件都不拿它打头；宜栏和理发页照写几点（N09f-3）。 */
+export const cutEarly = (ev: string, t: { only?: string; till?: number }) => ev === 'titou' && !!t.only && !!t.till && t.till <= 9;
 export const GONE = '今天的好钟点过了';
 /** 今天的好钟点是不是都过了（D-0042 第八节 2）：过了就不再推今天。till 是服务器给的最后一个好时辰到几点；没给的到这件事时段末尾。开席、看病、考试不挑钟点。 */
 export function goneToday(ev: string, d: { till?: number; tier?: string; zonghe?: { tier: string } }, h: number): boolean {

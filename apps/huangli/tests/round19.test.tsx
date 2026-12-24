@@ -44,7 +44,7 @@ describe('周末和 TA（r04）', () => {
   });
   it('都不合适也照说一声', () => {
     const me = days.map((d) => f(d, '照常'));
-    expect(duoWeekends(me, me, '阿楠')[0].title).toBe('周末和阿楠照常见');
+    expect(duoWeekends(me, me, '阿楠')[0].title).toMatch(/照常见$|随意就好$|不急着约阿楠$/); // 三句轮着说（N09f-1）
   });
   it('只留上午 9 点到晚上 9 点', () => expect(meetHour('5–7、9–11、21–23 点')).toBe('9–11'));
 });

@@ -38,7 +38,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
         {hours.map((h) => (
           <li key={h.zhi} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === go && h.zhi !== now && <><i className="zl-now is-far" style={{ color: 'var(--mo)' }} aria-hidden="true">你走时</i><span className="sr">（你走的时候）</span></>}
-            {h.zhi === now && <i className="zl-now">现在{h.zhi === go && '·你走'}{chong?.has(h.zhi) && `·冲${chong.get(h.zhi)}` /* 「冲你」不被「现在」盖掉（N10-2） */}</i>}
+            {h.zhi === now && <i className="zl-now">{h.zhi === go && far?.has(h.zhi) ? '你走·长途避' /* 你走的正是要避开的，不能盖掉（N12f-3） */ : `现在${h.zhi === go ? '·你走' : ''}`}{chong?.has(h.zhi) && `·冲${chong.get(h.zhi)}` /* 「冲你」不被「现在」盖掉（N10-2） */}</i>}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
                         {h.zhi !== now && h.zhi !== go && jieTag(h) && !preOff(h) && <i className="zl-now is-pre" aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
             {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i>}
@@ -52,7 +52,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
             {h.zhi === now && /* 同一格已写「长途避」的，写「近处照常」（L01-H） */ ((/凶/.test(h.verdict) && !preOff(h)) || farTag(h)) && <small className="zl-ok">{farTag(h) ? '近处行' : '可出门'}</small>}
-            {h.zhi === go && h.zhi !== now && !!far?.has(h.zhi) && <small className="zl-ok">照常走</small> /* 盘上大吉、下面又说要避开，这格给个准话（r08-32-6） */}
+            {h.zhi === go && !(h.zhi === now && /凶/.test(h.verdict)) && !!far?.has(h.zhi) && <small className="zl-ok">照常走</small> /* 盘上大吉、下面又说要避开，这格给个准话（r08-32-6） */}
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>

@@ -38,6 +38,7 @@ import { hasNativeBridge } from '../services/platform';
 import { safariWeb } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { CLEARED } from './KeepLine';
+import { setWorkDays, WORK, workDays } from '../services/ahead';
 import { answerOf } from '../services/homeLine';
 import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi } from '../domain/plain';
 import './pro.css';
@@ -642,7 +643,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     const c = newCommission(type, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, now);
     startedHomeId.current = home ? c.id : null;
     const got = home ? pickedChoices(type, ymd(now)) : {};
-    if (update(home ? { ...c, home: true, ...(Object.keys(got).length ? { fromPick: got, choices: Object.fromEntries(Object.entries(got).map(([id, date]) => [id, { date }])) } : {}) } : { ...c, ...lastOffice() })) down(proHash(c.id));
+    if (update(home ? { ...c, home: true, ...(type === 'zhuangxiu' ? { gongqi: workDays() } : {}) /* 和「搬家」页同一个数（N24f-1） */, ...(Object.keys(got).length ? { fromPick: got, choices: Object.fromEntries(Object.entries(got).map(([id, date]) => [id, { date }])) } : {}) } : { ...c, ...lastOffice() })) down(proHash(c.id));
   };
   // 第十轮 p19-7：别处「把后面几天也排好」直接进单子：#/pro?new=sangshi&chubin=2026-12-26（自家用；事项 id＝已定的日子）。过世的日子在做七那边填过的带来，过世的人生日、坟向由新单子自己带
   const fresh = new URLSearchParams(query).get('new');
@@ -1444,7 +1445,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {(c.type === 'zhuangxiu' || isShop(c.type)) && c.items.includes('dongtu') && c.items.some((x) => ['anmen', 'anzao', 'banjia', 'anchuang'].includes(x)) && (
             <label>
               <span>{hint('装修大约要多久（先填这一项；安门、安灶从工期一半以后排）')}</span>
-              <select aria-label="装修大约要多久" value={c.gongqi ?? ''} onChange={(e) => set({ gongqi: e.target.value ? Number(e.target.value) : undefined })}>
+              <select aria-label="装修大约要多久" value={c.gongqi ?? ''} onChange={(e) => { const n = Number(e.target.value); if (c.home && WORK.includes(n)) setWorkDays(n); set({ gongqi: n || undefined }); }}>
                 <option value="">还没定（先按约一个月排）</option>
                 {GONGQI.map((n) => <option key={n} value={n}>约 {gongqiText(n)}</option>)}
               </select>

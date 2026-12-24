@@ -349,9 +349,8 @@ describe('合并后别组转来的几条', () => {
 });
 
 describe('今日页两处（组 D 转来）', () => {
-  it('S4② 宜栏按我家加进的也注明调过；T11 胎神行「农历十一月」过 say', () => {
+  it('T11 胎神行「农历十一月」过 say', () => {
     const t = src('ui/TodayView.tsx');
-    expect(t).toContain('按我家加进宜的（通用不是吉、按我家是吉）也注明调过');
     expect(t).toContain('<dt>{tidy(sayLite(k))');
     expect(sayLite('农历十一月')).toBe('农历冬月');
   });

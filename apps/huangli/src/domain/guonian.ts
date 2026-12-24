@@ -23,12 +23,16 @@ export function guonian(today: string, zao?: '23' | '24'): Guonian {
   return { spring, eve: plus(spring, -1), open: today >= winter && today <= end, rows };
 }
 /** 首页入口那一句：下一个日子。 */
-export function guonianNext(today: string, zao?: '23' | '24'): string {
+/** shop：做生意、做牙的才拿尾牙打头（N19f-6、N22f-8、N33f-3）。 */
+export function guonianNext(today: string, zao?: '23' | '24', shop = false): string {
   const g = guonian(today, zao);
-  if (gap(g.eve, today) > 29) return `除夕还有 ${gap(g.eve, today)} 天`;
+  const eve = gap(g.eve, today);
+  if (eve > 29) return `除夕还有 ${eve} 天`;
   const s = g.rows.find((x) => x.date >= today && x.key !== 'weiya' /* 做生意的人过的，定过开业的首页另说 */)!;
-  const n = gap(s.date, today), w = g.rows.find((x) => x.key === 'weiya'), k = w ? gap(w.date, today) : -1;
-  if (k >= 0 && k <= 3) return `${k > 1 ? `尾牙还有 ${k} 天` : `${k ? '明天' : '今天'}尾牙`}，${s.name}还有 ${n} 天`; // 做生意的就等这天（r18-30-3）
+  const n = gap(s.date, today), w = shop ? g.rows.find((x) => x.key === 'weiya') : undefined, k = w ? gap(w.date, today) : -1;
+  // 除夕那个数一路数到底，近的在前（N34f-1、N22f-3）
+  if (k >= 0 && k <= 3) return `${k > 1 ? `尾牙还有 ${k} 天` : `${k ? '明天' : '今天'}尾牙`}，除夕还有 ${eve} 天`; // 做生意的就等这天（r18-30-3）
+  if (eve > 1 && s.key !== 'chuxi') return n > 1 ? `${s.name.split('，')[0]}还有 ${n} 天，除夕还有 ${eve} 天` : `${n ? '明天' : '今天'}是${s.name}，除夕还有 ${eve} 天`;
   return n > 1 ? `${s.name}还有 ${n} 天` : `${n ? '明天' : '今天'}是${s.name}`;
 }
 /** 摆什么、先拜谁。只写书上有的（初一据《四民月令》正日，docs/knowledge/suishi/B020）；没有的照实说，不编（N05-6）。 */
@@ -38,7 +42,8 @@ export const HOW: Record<string, string> = {
   chuyi: '《四民月令》写的老做法：先祭祖宗、敬上酒，再按长幼坐好，小辈给长辈敬酒贺寿，喝酒从年纪最小的开始。供什么没写，各家照自己的老规矩。',
 };
 /** 一天的做法带钟点：「拜年、派红包。出门拜年挑 9–11 点。」 */
-export const rowSay = (s: Season, h?: string) => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}`; };
+/** away：人在国外的，除夕带上国内零点是这边几点（N34f-2：日历里那条没有）。 */
+export const rowSay = (s: Season, h?: string, away = '') => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}${s.key === 'chuxi' && away ? `${away}。` : ''}`; };
 /** 发给家人的文字：还没过的每天一行。 */
 export const guonianText = (rows: Season[], hours: Record<string, string | undefined>) =>
   ['过年安排（照老习俗）', ...rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`)].join('\n');

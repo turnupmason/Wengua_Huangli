@@ -33,6 +33,8 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
   const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;
   const hr = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d))).data, key = JSON.stringify([t, hr]);
-  useEffect(() => { if (t) { keepTalk(t); onSay(hk && hr ? { ...t, say: t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) } : t); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 自己开了「带上出远门好不好走」的：不宜那天首句没提，补一句，免得当能走（N12f-9）
+  const far = t && car.far && t.road === 'no' && !t.own && !t.mute && !/出远门|出行/.test(t.say) ? '出远门另挑日子。' : '';
+  useEffect(() => { if (t) { keepTalk(t); onSay({ ...t, say: `${hk && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say}${far}` }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

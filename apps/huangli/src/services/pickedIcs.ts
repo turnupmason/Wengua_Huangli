@@ -16,6 +16,15 @@ import { pickDefaults } from './pickArgs';
 import { hourSay } from './homePlan';
 import { daysTo, type Coming } from './picked';
 
+/** 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 早上那条同一句（N11f-2、N06f-3）。eve：前一晚 8 点响，不然当天早上 8 点。只在这台设备上做成文件，不上传。 */
+export async function dailyIcs(eve: boolean): Promise<IcsDay[]> {
+  const [{ myDigest }, { myTalks }, { planned }] = await Promise.all([import('./digest'), import('./talk'), import('./remind')]);
+  const days = await myDigest();
+  return (await planned({ daily: '08:00' }, days, await myTalks(days, '08:00'))).filter((n) => n.daily).slice(0, 30).map((n) => {
+    const date = n.at.slice(0, 10), [head, ...rest] = n.body.split(/(?<=。)/);
+    return { title: head.replace(/^今天/, '').replace(/。$/, ''), date, note: rest.join(''), url: `${shareBase()}#/today?d=${date}`, uid: `${date.replace(/-/g, '')}-daily`, ...(eve ? {} : { late: true as const }) };
+  });
+}
 export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'>[], jia: Jia): Promise<IcsDay[]> => Promise.all(picks.map(async ({ name, date, event, hash }) => {
   const today = nowClock().day;
   const ahead = aheadOf(name, event, daysTo(date, today));

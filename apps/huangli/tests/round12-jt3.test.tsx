@@ -82,7 +82,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   it('12/13（月忌）、2/3（四绝）会员、免费：宜栏不说「日常照常」，总评不说「平常干活、买卖照常」', async () => {
     for (const free of [false, true]) for (const d of ['2026-12-13', '2027-02-03']) {
       const r = await today(d, { free });
-      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事；上班、做家务这些照常'); // D-0042（L02-2）：空着的宜栏写照常能做的
+      expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事；做家务、收拾屋子这些照常'); // D-0042（L02-2）：空着的宜栏写照常能做的
       expect(T(r)).not.toMatch(/日常照常/);
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍

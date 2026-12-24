@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { chongSay, dayHours, familyAll, familyIcs, homeDays, loadYan, type HomeEntry } from '../services/homePlan';
+import { chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
@@ -35,7 +35,7 @@ function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: str
   const [o] = homeDays([{ id: '', ...x }], today);
   const [tap, setTap] = useState<boolean>();
   const open = tap ?? at === o.date;
-  const hour = useRemote<string>(open && o.sang ? `home:${o.date}` : null, () => dayHours([o.date]).then((h) => h[o.date] ?? ''));
+  const hour = useRemote<string>(open && o.sang ? `home:${o.date}` : null, () => sangHours([o.date]).then((h) => { if (h[o.date] === undefined) throw new Error('net'); return h[o.date]!; }));
   const says = open ? [...careOf(o, hour.data ?? undefined, o.date === today), chongSay(o.date, today, false, true)].filter(Boolean) : [];
   return (
     <li className={o.sang ? 'is-sang' : undefined} data-at={o.date}>
@@ -90,7 +90,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   };
   return (
     <div className="home-form">
-      <div className="home-acts" role="group" aria-label="什么日子">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setErr(''); }}>{t}</button>)}</div>
+      <div className="home-acts" role="group" aria-label="什么日子">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setErr(''); }}>{t}</button>)}<button type="button" aria-pressed={kind === 'other' && name === '在一起'} onClick={() => { setKind('other'); setName('在一起'); setOften('每年'); setErr(''); }}>在一起</button></div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => setName(e.target.value)} /></label>
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
@@ -206,7 +206,7 @@ export function FamilyDays() {
         {said && <p role="status">{tidyUser(said)}{gone && <button type="button" className="is-quiet" onClick={() => { const { id: _, mine: _m, who: _w, ta: _t, ...x } = gone; if (addFamily([x])) { setGone(null); setSaid('放回来了。'); } }}>撤回</button>}</p>}
         {picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
-        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" /> : said && !gone && <KeepNote cal={cal} />)}
+        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && !gone && <KeepNote cal={cal} />)}
         {open === 'share' && <Share list={list} today={today} />}
         {list.length > 0 && (!said || !!gone || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再放一次</button></p>)}
       </section>

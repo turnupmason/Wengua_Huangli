@@ -12,6 +12,7 @@ import { homeTip, shopDay } from '../domain/homeSay';
 import { homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
 import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
+import { plus } from '../domain/familyDays';
 import { comingDates } from './picked';
 
 const TALK = 'huangli.talk.v1';
@@ -50,10 +51,10 @@ export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> =>
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), set = comingDates(today).some((v) => v.event === 'chuxing'), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  return (x: DigestDay) => ({ preg: h.preg?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
+  return (x: DigestDay) => ({ preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
 };
 
-const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
+const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
 /**
  * 往后每一天的话。daily 每天几点响：已经响过的那天照原话，不重挑；没开的，小组件只要头 8 天的四格（和今日页同一次取的）。
  * 四格没取到（断网、没填生日）的，从宜的事、小事说起。
@@ -90,6 +91,6 @@ export const tipNo = (d: string): string => { const t = readTalks().find((x) => 
 export const sharedTip = (d: string) => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? DAY_TIP[Number(m[1])] : undefined; };
 /** 分享图、分享文字开头那句：和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。 */
 export function shareSay(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): string {
-  const x = mineDay(leaf, tiers, { days: [] }), tip = readTalks().find((t) => t.d === x.d)?.tip;
+  const x = mineDay(leaf, tiers, { days: [] }), tip = sharedTip(x.d) ?? readTalks().find((t) => t.d === x.d)?.tip;
   return pubSay(x, tip && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? tip : x.p);
 }

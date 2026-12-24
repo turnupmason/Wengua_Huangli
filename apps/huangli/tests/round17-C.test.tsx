@@ -72,7 +72,7 @@ it('定了考试的那两天，往后几天不推别的（r06-N5、r07-N6）', (
 it('点「想每天看一眼」过去，第一眼是每天一句，拜的神收着（r04-30-3）', async () => {
   let open: boolean | undefined;
   const t = await face('#/tixing?to=day', { tag: 'r17c-day', act: async (c) => { for (let i = 0; i < 30 && !c.querySelector('.remind-feeds'); i++) await new Promise((r) => setTimeout(r, 100)); open = c.querySelector('.remind-feeds')?.closest('details')?.open; } });
-  expect(t).toMatch(/每天一句：今天宜什么、几点好/);
+  expect(t).toMatch(/每天写今天宜什么、几点好/);
   expect(open).toBe(false);
 });
 

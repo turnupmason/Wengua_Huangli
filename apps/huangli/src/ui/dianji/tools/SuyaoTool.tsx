@@ -9,7 +9,7 @@ import { people } from '../../../services/ta';
 import { jiaNames, meBirth, useJia } from '../../../services/jia';
 import { daySay } from '../../TodayExtras';
 import { useMyLeaf, useOften } from '../../common';
-import { type AlmanacLeafData as Leaf, type EventId } from '../../../domain/almanacShared';
+import { nowClock, type AlmanacLeafData as Leaf, type EventId } from '../../../domain/almanacShared';
 import { bigOkLabels, goodYi, laoJi } from '../../../domain/plain';
 import { leadLine } from '../../../domain/todayLead';
 import type { Talk } from '../../../domain/talk';
@@ -71,9 +71,9 @@ export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
   return { yi: keep(p.yi, (x) => has(x, /吉/) !== false, '照常过日子'), bu: keep(p.bu, (x) => has(x, /吉|平/) !== true, '没有特别要避的') };
 }
 /** 和今日页首句同一句（LeadSay 挑，D-0042、D-0044），后面大事那半句也同一份。 */
-export function huangliSay(t: Pick<Talk, 'say'>, l: Leaf, when: string, night: EventId[] = [], home?: Home): string {
+export function huangliSay(t: Pick<Talk, 'say'>, l: Leaf, when: string, night: EventId[] = [], home?: Home, h = 0): string {
   const yi = [...goodYi(l.yi, l.tiers), ...(l.ji.includes('诸事不宜') || laoJi(l.ji) ? bigOkLabels(l.tiers).filter((x) => !l.yi.includes(x)) : [])];
-  return `办事以黄历为准：${leadLine(t, l, yi, l.tiers, when, { night, home })}`;
+  return `办事以黄历为准：${leadLine(t, l, yi, l.tiers, when, { night, home, h })}`;
 }
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };
@@ -179,7 +179,7 @@ export default function SuyaoTool() {
             ['宿曜怎么说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}仅供参考，和黄历说反的没有列。`)}</small></>],
             ['宿曜说宜', wait ? '正在对照黄历……' : p.yi],
             ['宿曜说不宜', wait ? '正在对照黄历……' : p.bu],
-            ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date)))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
+            ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
           if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel)}这里讲的是平日来往；结婚合不合，以`)}<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>{tidy('为准')}</small></>]);

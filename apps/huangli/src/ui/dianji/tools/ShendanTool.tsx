@@ -3,6 +3,7 @@
  * 书上细节（北斗下降两说、闰月、设醮）收起。逻辑在 domain/shendan.ts。
  */
 import { useState, type ReactNode } from 'react';
+import { readFamily } from '../../../services/family';
 import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
@@ -157,7 +158,7 @@ export default function ShendanTool() {
               return (
                 <>
                   <Answer
-                    head={x.shen.length ? `${w}：${shortNames(x)}${x.zhai ? '，也是斋日' : ''}` : x.zhai ? (isBig(x.lunar.d) ? `${w}是${dayCn(x.lunar.d)}，也是斋日，宜吃素` : `${w}是十斋日，吃十斋的吃素`) : `${w}没有神诞，也不是斋日`}
+                    head={x.shen.length && !(isBig(x.lunar.d) && !/诞|成道/.test(shortNames(x))) /* 「念经一卷」不是哪位神的生日（N15f-3） */ ? `${w}：${isBig(x.lunar.d) ? `${dayCn(x.lunar.d)}，` : ''}${shortNames(x)}${x.zhai ? '，也是斋日' : ''}` : x.zhai ? (isBig(x.lunar.d) ? `${w}是${dayCn(x.lunar.d)}，也是斋日，宜吃素` : `${w}是十斋日，吃十斋的吃素`) : `${w}没有神诞，也不是斋日`}
                     say={tidy(x.shen.length
                       ? `「圣诞」就是神佛的生日。这天信众多到庙里上香、供花果，也可以在家敬香。${ten ? '逢十殿阎君的生日，旧时讲究虔诚设斋供奉。' : ''}`
                       : x.zhai ? ZHAI_SAY : '这天照常过就好。')}
@@ -291,7 +292,7 @@ export default function ShendanTool() {
                   tone="ping"
                   head={`这几部书里没有记「${res.q}」`} // 第十一轮 r18-8：说清是书里没收，不是查错了
                   say={tidy(/^老爷/.test(res.q) ? '「老爷」各村拜的不是同一位，写上是哪位再查一次，比如「三山国王」「玄天上帝」。书里没有的，照当地庙里的日子自己记一个，前一晚提醒你备香烛。' : '这一页的日子出自《玉匣记》，只收了一部分神佛，各地自己拜的神多半没有。知道是农历几月几日的，自己记一个，前一晚提醒你备香烛；不知道的，问问当地庙里。')}
-                  rows={[['自己记', <a className="dj-inline" href={`#/wode?shen=${encodeURIComponent(res.q)}`}>{tidyUser(`记下「${res.q}」是哪天`)}<span aria-hidden="true"> ›</span></a>]]}
+                  rows={[...readFamily().filter((d) => d.kind === 'god' && (d.name.includes(res.q) || res.q.includes(d.name))).map((d): [ReactNode, ReactNode] => ['你记过', <a className="dj-inline" href="#/wode">{tidyUser(`${d.name}：每年农历${monCn(d.m)}${dayCn(d.d)}`)}<span aria-hidden="true"> ›</span></a>]) /* 自己记过的也找得到（N15f-6） */, ['自己记', <a className="dj-inline" href={`#/wode?shen=${encodeURIComponent(res.q)}`}>{tidyUser(`记下「${res.q}」是哪天`)}<span aria-hidden="true"> ›</span></a>]]}
                 />
               )
             )}

@@ -76,10 +76,13 @@ export const dropPicked = (event: EventId, date: string): boolean => save(event,
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
 const LAST = 'huangli.last.v1';
 /** 上次点的那件：d 哪天点的，n 每件「接着看」在首页出过哪几天。以前只存名字的，照样认。 */
-interface Last { e: string; d?: string; n?: Record<string, string[]> }
+interface Last { e: string; d?: string; /** 最后翻到哪个月 */ m?: string; n?: Record<string, string[]> }
 const readLast = (): Last => { try { const s = localStorage.getItem(LAST) ?? ''; const x: unknown = s.startsWith('{') ? JSON.parse(s) : { e: s }; return x && typeof (x as Last).e === 'string' ? (x as Last) : { e: '' }; } catch { return { e: '' }; } };
 const writeLast = (x: Last) => { try { localStorage.setItem(LAST, JSON.stringify(x)); } catch { /* 存不了就不记 */ } };
-export const setLastEvent = (e: EventId) => writeLast({ ...readLast(), e, d: nowClock().day });
+export const setLastEvent = (e: EventId) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(x.e === e ? {} : { m: undefined }) }); };
+/** 在选日子翻到了哪个月：看的是十月的婚期，回来接着看的也是十月（N25f-5）。 */
+export const setLastMonth = (m: string) => writeLast({ ...readLast(), m });
+export const lastMonth = (): string => readLast().m ?? '';
 export const lastEvent = (): EventId | undefined => { const { e } = readLast(); return EVENT_LIST.find((v) => v.id === e)?.id; };
 /** 理发改天这一句跟谁说（N18-P、L01-EE、r02-Q）：还没看过哪件事的，看过、定过理发的；只看别的事的不念叨。 */
 export const caresHair = (): boolean => { const { e, n } = readLast(); return !e || e === 'titou' || !!n?.titou || !!readPicked().titou?.length; };
@@ -267,3 +270,5 @@ export function usePickChanges(): PickChange[] {
   }, [n]);
   return xs;
 }
+/** 做生意的：定过开业、年后开工的；尾牙只跟这些人（和开了「初二、十六做牙」的）说。 */
+export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || x.name === '年后开工');

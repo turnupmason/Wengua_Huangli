@@ -11,16 +11,16 @@ import { openDates } from '../services/homeLine';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
-export interface Few { name: string; date: string; hash: string }
+export interface Few { name: string; date: string; hash: string; /** 后面还有更好的一天 */ more?: string }
 export async function fewOf(today: string, jia: Parameters<typeof weekOfDays>[1], event?: string): Promise<Few[]> {
   const own = weekOwn(plus(today, 1), jia).filter((x) => (x.name !== '尾牙' || event === 'kaiye' || event === 'shoucai') /* 尾牙是老板请员工，考完试的不推（N07-O） */ && x.date > today && x.date <= plus(today, 7)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
   const w = await weekOfDays(today, jia).catch(() => null);
   const often = localStorage.getItem('huangli.often') ?? '', far = event === 'chuxing' && trips().length > 1; // 常出门的：下一趟哪天
   const busy = new Set(openDates(today).filter((x) => !(x.event && LITTLE.has(x.event))).map((x) => x.date));
   const things = (w?.things ?? []).flatMap((t): Few[] => {
-    const next = t.days.filter((x) => x.date > today), d = (next.find((x) => /^更好/.test(x.note ?? '')) /* 首页也说这天更好（r25d-4） */ ?? next[0])?.date;
+    const next = t.days.filter((x) => x.date > today), d = next[0]?.date, more = next.find((x) => x.date !== d && /^更好/.test(x.note ?? ''))?.date; // 和首页一样，最近的、更好的都写（r25d-4、N01f-1）
     if (!d || (t.event === event && !far) || (t.state && !(far && t.event === event && t.state.startsWith('last'))) || !(far && t.event === event) && !['titou', 'yanke'].includes(t.event) && !often.includes(`"${t.event}"`)) return [];
-    return [{ name: t.name, date: d, hash: t.own ? `#/today?d=${d}` : `#/pick?e=${t.event}&m=${d.slice(0, 7)}&d=${d}` }];
+    return [{ name: t.name, date: d, ...(more ? { more } : {}), hash: t.own ? `#/today?d=${d}` : `#/pick?e=${t.event}&m=${d.slice(0, 7)}&d=${d}` }];
   }).filter((x) => !busy.has(x.date) /* 那天定了返程，不推去理发（r07-N6） */).sort((a, b) => Number(b.hash.includes('=chuxing&')) - Number(a.hash.includes('=chuxing&')));
   return [...own.map(({ name, date, hash }) => ({ name, date, hash })), ...things].slice(0, 3).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -34,7 +34,7 @@ export function NextFew({ today, event }: { today: string; event?: string }) {
       {event === 'chuxing' && <DriveAsk />}
       {!!xs?.length && <div className="next-steps">
         <h3>往后几天</h3>
-        <ul>{xs.map((x) => <li key={x.name + x.date}><a href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b><span aria-hidden="true"> ›</span></a><time dateTime={x.date}>{tidy(`${dayOf(x.date, today)}（${weekOf(x.date)}）`)}</time></li>)}</ul>
+        <ul>{xs.map((x) => <li key={x.name + x.date}><a href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b><span aria-hidden="true"> ›</span></a><time dateTime={x.date}>{tidy(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}</time></li>)}</ul>
         <p><a href="#/zhou">看这一周<span aria-hidden="true"> ›</span></a></p>
       </div>}
     </>

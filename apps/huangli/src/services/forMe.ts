@@ -10,6 +10,7 @@ import { doneDates, isSmall } from './homeLine';
 import { readDrive } from './drive';
 import { loadStore, meBirth, type Jia, jiaDue } from './jia';
 import { daysTo } from './picked';
+import { dayNo } from '../domain/dayTip';
 import { pickDefaultsFor } from './pickArgs';
 import { closeTa } from './ta';
 import { readTalks } from './talk';
@@ -40,7 +41,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   // 存了 TA 的：TA 想静一静那天，「和人」那格不叫人约饭，说的多半就是 TA（N17-B）
   const ta = birth === meBirth(jia ?? curJia()) ? closeTa() : null;
   const quiet = ta && ta.birth !== birth ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;
-  const shy = (f: ForMe): ForMe => (!quiet?.has(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'ren' && x.word === '顺' ? { ...x, say: `见别的朋友正好，${ta!.name}改天再约` } : x)) });
+  const shy = (f: ForMe): ForMe => (!quiet?.has(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'ren' && x.word === '顺' ? { ...x, say: [`见别的朋友正好，${ta!.name}改天再约`, `约个老同学，让${ta!.name}歇歇`, `亲戚朋友都好见，${ta!.name}过两天再约`, `见谁都顺，今天先不约${ta!.name}`][dayNo(f.date) % 4] /* 一个月四回同一句（N06f-4） */ } : x)) });
   return all.map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy).map((f) => (!h.away?.(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' && x.word === '缓一缓' ? { ...x, word: '照常' as const, say: '人在外面，路上慢一点' } : x)) })) /* 已经在外面的不劝他别出门（r25f-5） */;
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见；每格的词和页面上一样（r04e-1：满 100 天当天，首页「和人照常」，图上「先听着，别急着表态」），词不同的那格换一句平常话。 */

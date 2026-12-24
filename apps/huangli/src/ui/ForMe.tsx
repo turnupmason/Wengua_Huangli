@@ -71,9 +71,10 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   // 今天、明天一起取 8 天，下面往前看的几句用同一份
   const near = date === today || date === tm;
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
-  const ta = !!useTa(), Ta = TaChunk.useChunk(ta && near).Component;
+  const taCal = /[?&]ta=1/.test(location.hash); // 从日历「周末约小林」点进来的，那天页上要有小林（N06f-1）
+  const ta = !!useTa(), Ta = TaChunk.useChunk(ta && (near || taCal)).Component;
   if (askSide(jia)) return <AskSide />;
-  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <SafariSay home />;
+  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <>{doneDates(today).length > 0 && <AskDaily plain />}<SafariSay home /></>;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);
@@ -105,7 +106,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
           <a href={`#/tuisuan/suyao?d=${date}${me.nv ? '&p=nv' : ''}`}>{me.name}是{f.xiu}宿，看怎么推的 ›</a>
         </div>
       )}
-      {ta && near && (Ta ? <Ta on={date} /> : <div style={{ minHeight: 96 }} />) /* 存了 TA 的，不用往下翻（N17-5） */}
+      {ta && (near || (taCal && date > today)) && (Ta ? <Ta on={date} /> : <div style={{ minHeight: 96 }} />) /* 存了 TA 的，不用往下翻（N17-5） */}
       {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <><AskDaily /><SafariSay /></>}
     </section>
   );

@@ -93,6 +93,8 @@ const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
     say: '想知道公历那天是农历几号，到「今日」点一下日期，选那天。只记得农历生日的，在「我家」的生日里选「农历」，会换成公历。',
     go: [TODAY, JIA, { href: '#/wode', label: '家里人的农历生日，每年提醒' }], hits: [{ id: 'yanke', note: '生日摆酒请客想挑一天，看「宴客开席」' }],
   })],
+  // 备孕的几样身体上的事，不拿「搬家」「出行」凑（N23f-6）
+  [/同房|排卵|验孕|受孕|备孕检查|测孕/, (q) => ({ say: `「${q}」听医生的，黄历不管这个。想去庙里求一求，看「求子嗣」。`, go: [], hits: [{ id: 'qiusi' }] })],
   [/化疗|放疗|透析|堕胎|打胎|人流|流产|引产|出院|转院|癌|肿瘤|抢救|急诊|病危|病重|生病|发烧|高烧|出血|骨折/, (q) => ({
     say: /抢救|急诊|病危|发烧|高烧|出血|骨折|生病|病重/.test(q) ? '身体的事别等，先去医院，急的打急救电话。不用看日子。' : `「${q}」听医生的，医院排哪天就哪天，不用挑日子。`, go: [],
   })],
@@ -135,12 +137,12 @@ export function askSearch(q: string, now: Date): Asked | null {
   if (hit) return hit[1](q, now);
   const f = FEST.find(([re]) => re.test(q));
   // 「中秋回老家」「端午搬家」说的是那件事，不是问哪天过节
-  if (!f || q.replace(f[0], '').replace(/节|过|今年|明年|是|哪天|几号|那天|什么时候|公司|宴|聚餐|吃/g, '')) return null;
+  if (!f || q.replace(f[0], '').replace(/节|过|今年|明年|是|哪天|几号|那天|什么时候|公司|宴|聚餐|吃|做|办|请|拜/g, '')) return null; // 「做尾牙」一样是问尾牙（N21f-4）
   const at = nextLunarDay(now, f[2], f[3]);
   const lunar = `${['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'][f[2] - 1]}月${f[3] < 11 ? `初${'一二三四五六七八九十'[f[3] - 1]}` : f[3] < 20 ? `十${'一二三四五六'[f[3] - 11]}` : `廿${'一二三四'[f[3] - 21]}`}`;
   return {
     say: `${f[1]}是农历${lunar}${at ? `，下一次是${at.slice(0, 4)}年${md(at)}` : ''}：${f[4]}照这天办，不用另挑。`,
-    go: at ? [{ href: `#/today?d=${at}`, label: `看${md(at)}的宜忌和时辰` }] : [],
-    ...(f[1] === '小年' ? { hits: [{ id: 'jizao' as EventId }] } : /牙/.test(f[1]) ? { hits: [{ id: 'yanke' as EventId, note: '改在别的日子请客，看「宴客开席」；拜土地公看「祭祀拜神」', said: f[1] }, { id: 'jisi' as EventId }] } : f[1] === '中元节' ? { hits: [{ id: 'jisi' as EventId }] } : {}),
+    go: at ? [{ href: `#/today?d=${at}`, label: `看${md(at)}的宜忌和时辰` }, ...(/牙/.test(f[1]) ? [{ href: `#/pick?e=yanke&m=${at.slice(0, 7)}`, label: `公司请客，看${Number(at.slice(5, 7))}月哪天合适` }] : [])] : [], // 直接开在尾牙那个月（N21f-8：12 月底来查，推的是阳历年前）
+    ...(f[1] === '小年' ? { hits: [{ id: 'jizao' as EventId }] } : /牙/.test(f[1]) ? { hits: [{ id: 'jisi' as EventId }] } : f[1] === '中元节' ? { hits: [{ id: 'jisi' as EventId }] } : {}),
   };
 }

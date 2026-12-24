@@ -14,7 +14,7 @@ import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { hasNativeBridge } from '../services/platform';
 import { ios } from '../services/stays';
-import { setLastEvent } from '../services/picked';
+import { monthly, setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { useEntitlement } from '../services/entitlement';
@@ -44,7 +44,13 @@ const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView)
 
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
+/** 手机日历里每月重复的那条，链接写的是头一个月：点开时换成眼前这个月的（N01f-3：每月发工资那天，点开写「已经过了」）。 */
+function thisMonth() {
+  const m = /^#\/today\?d=(\d{4}-\d\d-\d\d)&.*&every=1$/.exec(location.hash), day = nowClock().day;
+  if (m && m[1] < day) history.replaceState(history.state, '', location.hash.replace(m[1], monthly(m[1], new Date(Date.parse(day) - 7 * 864e5).toISOString().slice(0, 10))));
+}
 export async function prepareFirstPage() {
+  thisMonth();
   if (joinAsked()) void AccountContent.preload();
   const path = location.hash.split('?')[0];
   const view = path === '#/pick' ? PickView : !path || path === '#/today' ? TodayView : null;

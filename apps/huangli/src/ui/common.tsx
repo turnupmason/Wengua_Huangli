@@ -14,7 +14,7 @@ import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften,
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
-import { goneToday, onlyNow } from '../domain/decisive';
+import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
@@ -181,7 +181,7 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   const f = (label: string) => at(label, skip);
   // fix15 T9（k18）：等级取到了（或取不到、断网）才算好；慢网时今日总评先不按通用等级说
   // 今天好钟点已经过了的几件：首句不再叫人今天去（N36-A）
-  const now = nowClock(), gone = date === now.day ? yiIds.filter((id) => { const t = o.tierOn(id); return !!t && goneToday(id, t, now.h); }) : [];
+  const now = nowClock(), gone = yiIds.filter((id) => { const t = o.tierOn(id); return !!t && ((date === now.day && goneToday(id, t, now.h)) || cutEarly(id, t)); });
   // fix16 B1-22：all＝不跳过这页的事，「不论办什么事」那一句按它说（和今日页同一份，不随这页选的事、为谁办变）
   return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label), gone });
 }
@@ -358,7 +358,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
           }}>查看全部事项</button></p>}
           {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
-          {[found.link, ...(found.more ?? [])].map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
+          {[found.link, ...(found.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i) /* 同一个去处只留一行，换个词也不留下上一回的（N21f-6） */.map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
             {found.hits.map((h) => (

@@ -1003,6 +1003,7 @@ export function publicTopicMonth(month: string, event: EventId) {
 }
 
 // 专题页只展示三个月。不要为一张空月卡触发 eventMonth 的跨月查找或 eventYear 的全年统计。
+const bedChong = (d: AlmanacJudgedData) => !!d.zonghe?.back?.some((x) => /^冲/.test(x));
 function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId, couple: Couple | undefined, from: string | null | undefined,
   zhu: Zhu | undefined, tz: Tz | undefined, preg: boolean, today: string | undefined, due: string | undefined, scope: Exclude<TeaserScope, 'year'>, work?: (d: string) => boolean, skip?: ReadonlySet<string>): ReturnType<typeof teaserOf> {
   // 满月酒、剃胎头：from 是满月日，免费也给这一天的等级（D-0021 第 26 点，D-10）
@@ -1089,7 +1090,8 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // 每部书怎么说，免费只给一天（D-0038 第 2 条）：有第一行就给第一行那天
   const open = lead ?? b;
   return {
-    top: good.length - flat, flat, part,
+    // 安床冲到两位里谁的，同级已经让开了，不算进「有几天好日子」（N04-15：说有 2 天，另一天冲的就是我）
+    top: good.length - flat - (event === 'anchuang' && !bedChong(b) ? good.filter((d) => tierOf(d) !== '平' && bedChong(d)).length : 0), flat, part,
     best: {
       ...more(b), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, b) === 0).length, ...(before.length ? { before } : {}),
       // 第十轮复测 z7-N1：等级更好、只因当天胎神在床没推的那天，免费也说一句

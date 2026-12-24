@@ -70,18 +70,20 @@ const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });
 type Mine = NonNullable<ReturnType<typeof useMyLeaf>>;
 /** 页面上那句：等级按我家合看好了，交给 LeadSay 挑（撕页、「明天」那行、宿曜页都是这么用的）。 */
-function Say({ d, on, early }: { d: string; /** 好钟点还没过时那一句（响的时候） */ early?: boolean; on: (t: Talk, l: Mine) => void }) {
+function Say({ d, on }: { d: string; on: (t: Talk, l: Mine) => void }) {
   const l = useMyLeaf(d);
-  return l && <LeadSay leaf={{ ...l, tiers: l.all }} tiers={l.tiers} gone={early ? [] : l.gone} onSay={(t) => on(t, l)} />;
+  return l && <LeadSay leaf={{ ...l, tiers: l.all }} tiers={l.tiers} gone={l.gone} onSay={(t) => on(t, l)} />;
 }
-const sayOf = async (d: string, early = false) => {
+const sayOf = async (d: string) => {
   let got: { t: Talk; l: Mine } | undefined;
-  const r = render(<Say d={d} early={early} on={(t, l) => { got = { t, l }; }} />);
+  const r = render(<Say d={d} on={(t, l) => { got = { t, l }; }} />);
   await until(() => expect(got).toBeTruthy());
   r.unmount();
   return got!;
 };
 const goodOf = (who: string, d: string, h?: number) => { const hs = todayZiliao(d).hours; return goodHours(hs, new Set(hoursFor(hs, jiaOf(who)).off.map((o) => o.zhi)), h); };
+/** 好钟点还没过时那一句（响的时候）：拨到当天零点半再问一次。 */
+const sayEarly = async (d: string) => { const now = Date.now(); vi.setSystemTime(new Date(`${d}T00:30`)); const x = await sayOf(d); vi.setSystemTime(now); return x; };
 /** 不走 App 那份：本人生年地支对过去的那个时辰。 */
 const clashHour = (who: string) => { const b = meBirth(jiaOf(who)); return b ? CHONG(yearGz(b)![1]) : ''; /* 立春前生的算上一年 */ };
 
@@ -120,7 +122,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       if (rang && i) {
         bodies++;
         // 十七轮 N36-A：理发的好钟点过了，首页不再叫人今天去；提醒响的时候还没过，和那时的首页比
-        expect(rang, at).toContain(onDay((l.gone.length ? (await sayOf(d, true)).t : t).brief, night ? '明天' : '今天'));
+        expect(rang, at).toContain(onDay((l.gone.length ? (await sayEarly(d)).t : t).brief, night ? '明天' : '今天'));
         const said = /平常办事好时辰 ([^。]+)。/.exec(rang)?.[1] ?? '';
         if (said) { hours++; expect(said, at).toBe(night ? h : goodOf(who, d, 8).h); }
       }

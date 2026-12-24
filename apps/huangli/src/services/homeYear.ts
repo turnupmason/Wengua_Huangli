@@ -9,12 +9,12 @@ import { gap, mdOf, occurrences, weekendBefore, weekOf, zuoqiAhead } from '../do
 import { shenDays } from '../domain/lunarNext';
 import { seasonHour } from '../domain/season';
 import { zhiOf } from './family';
-import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, yanBad } from './homePlan';
+import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, sangHours, yanBad } from './homePlan';
 import { readRemind } from './remind';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
 import { openDates } from './homeLine';
 
-export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
+export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; /** 拜的神：哪天是公开的，免费也写几号（N15f-2） */ god?: true; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
 export interface YearMonth { ym: string; rows: YearRow[] }
 
 /** 明年这个月的最后一天：年底打印出来，正好盖住下一整年。 */
@@ -32,7 +32,7 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const fest = myFests(today, true).map((s): YearRow => { const at = taken.has(s.date) ? '' : seasonHour(s, hours[s.date]); return { date: s.date, title: s.name, kind: 'fest', says: [s.what.replace(/。$/, '')], ...(at ? { hour: at } : {}) }; });
   const pick = openDates(today).map((x): YearRow => ({ date: x.date, title: x.name, kind: 'pick', ...(x.sang ? { sang: true } : {}), says: [x.event ? chongSay(x.date, today, x.sang) : ''].filter(Boolean), ...(picks[x.key] ? { hour: picks[x.key] } : {}) }));
   // 勾过的神也排进来（N15-4）；拜天公那天节令里已经有了，不重说
-  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
+  const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
   // 车险续保这类替他排好的（N02-13）
   const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
   const by = new Map<string, YearRow[]>();
@@ -56,7 +56,9 @@ export function taisuiSay(today: string, j: Jia): string[] {
 export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<string, string | undefined>; picks: Record<string, string> }> {
   const ji = familyAll(today, j).filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date));
   await loadYan(familyAll(today, j), today);
-  const hours = await dayHours([...ji, ...myFests(today, true).filter((s) => s.hour).map((s) => s.date)].filter((d) => d <= yearEnd(today)));
+  const upTo = (xs: string[]) => xs.filter((d) => d <= yearEnd(today));
+  const [fest, sang] = await Promise.all([dayHours(upTo(myFests(today, true).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
+  const hours = { ...fest, ...sang };
   const own = await Promise.all(openDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
   return { hours, picks: Object.fromEntries(own) };
 }

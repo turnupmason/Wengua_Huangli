@@ -8,10 +8,11 @@ import { DateBox } from './DateBox';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
-const WHAT = ['过年红包', '结婚', '满月、百日', '生日', '搬家', '开业', '白事'];
+const hashParam = (k: string) => new URLSearchParams(location.hash.split('?')[1] ?? '').get(k);
+const WHAT = ['过年红包', '结婚', '满月、周岁', '订婚', '生日', '请客', '搬家', '开业', '白事'];
 export function GiftsView() {
   const today = nowClock().day, rows = byWho(useGifts());
-  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(WHAT[0]), [date, setDate] = useState(today);
+  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === hashParam('w')) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(hashParam('d') ?? ''));
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
   const name = who.trim(), num = n.trim() ? Number(n) : undefined;
   const save = () => {

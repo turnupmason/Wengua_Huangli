@@ -278,15 +278,13 @@ describe('J6：今日「好时辰」按我家去掉冲主事人的时辰（和�
     expect(hoursFor(hs, {} as Jia).off).toEqual([]);
   });
   for (const [name, d, jia, zhi] of [['x18 属虎 12-11', '2026-12-11', X18, '申'], ['阿杰 属牛 12-12', '2026-12-12', AJIE, '未'], ['阿杰 12-13', '2026-12-13', AJIE, '未']] as const) {
-    it(`今日页 ${name}：首屏好时辰、「最好」、分享都不推荐${zhi}时，写明冲谁`, async () => {
+    it(`今日页 ${name}：首屏好时辰、「最好」都不推荐${zhi}时，写明冲谁`, async () => {
       const r = await today(d, { jia });
       const top = T(r, '.leaf-hours');
       expect(top).not.toMatch(new RegExp(`（[^）]*${zhi}[^）]*时）`));
       // 第八轮 D2（w9）：去掉以后白天还有能用的，首屏不再报「X时冲某，避开」；D4：时辰盘上那一格标「冲某」
       if (todayZiliao(d).hours.some((h) => h.zhi === zhi && h.verdict === '大吉')) expect(T(r, '.zl-clock')).toMatch(new RegExp(`冲\\S{1,6}?${zhi}时`));
       expect(T(r, '.today-hours .zl-sum')).toMatch(new RegExp(`${zhi}时[，]?冲`)) // 2026-12-16 小白通读：先写几点，「13–15 点（未时，冲丈夫）」；第八轮 D2（n3）：连着的并成一段时写「（申酉戌亥时；申时冲你）」
-      const share = await shareOf(r);
-      expect(share.split('\n').find((l) => l.startsWith('好时辰')) ?? '').not.toContain(`${zhi}时`);
       r.unmount();
     }, 30000);
   }
@@ -335,16 +333,13 @@ describe('J9、J10：会员、免费总评同一句；分享的「宜」、总�
       f.unmount();
     }, 40000);
   }
-  it('x19 12-11：页面宜栏旁标了「按这件事合看：凶／平」的不进分享的「宜」，分享总评和页面同一句', async () => {
+  it('x19 12-11：分享照大家的算，和没填我家时一字不差（D-0045 第十二节，改 J9、J10 原来的「照我家」）', async () => {
     const r = await today('2026-12-11', { jia: X19 });
     const share = await shareOf(r);
     const yi = share.split('\n').find((l) => l.startsWith('宜：'))!;
-    for (const l of ['安门', '修厨房', '买房置产', '认亲结拜']) expect(yi).not.toContain(l);
-    expect(share).toContain('按我家的出生年');
-    const sum = T(r, '.leaf-sum').replace(/^总的来说：/, '');
-    const ex = /宜([^；]+?)(等)?；/.exec(sum)?.[1] ?? '';
-    expect(share.split('\n')[1]).toContain(ex.split('、')[0]);
+    expect(yi).toBeTruthy(); expect(share).not.toMatch(/按我家/);
     r.unmount();
+    const p = await today('2026-12-11'); expect(await shareOf(p)).toBe(share); p.unmount();
   }, 30000);
   it('不填我家：分享的宜照通用，不带「按我家调过」', async () => {
     const r = await today('2026-12-11');
@@ -492,15 +487,13 @@ describe('J14（第七轮 k6、主会话收窄）：理发等「为谁办」没�
   }
 });
 
-describe('J10、J7 补（第七轮 k9）：冲我的 12/14，今日总评、复制文字同一句，并说冲谁；常看后面不多出不带等级的按钮', () => {
+describe('J10、J7 补（第七轮 k9）：冲我的 12/14，页面说冲谁、复制文字不说；常看后面不多出不带等级的按钮', () => {
   const K9: Jia = { name: '我', single: true, sex: '男', birth: '2000-08-15', noHouse: true, places: [{ name: '工作室', shan: '子', shop: true, partner: { name: '老王', year: 1980 } }] } as Jia;
   for (const [name, jia, free] of [['k9 会员', K9, false], ['k9 免费', K9, true], ['x18 会员', X18, false], ['不填', undefined, false]] as const) {
-    it(`${name}：复制文字第二行＝页面总评；冲到我家的人，分享也说`, async () => {
+    it(`${name}：复制文字照大家的算，不写「冲我」`, async () => {
       const r = await today('2026-12-14', { jia, free });
       const share = await shareOf(r);
-      expect(noBig(share.split('\n')[1])).toBe(noBig(T(r, '.leaf-sum'))); // D-0042（L01-5）：页面整句换成首句＋原因，分享和页面比结论，不逐字比
-      if (/(今天|这天)(正)?冲你/.test(T(r, '.leaf-sum') + T(r, '.leaf-chong-top'))) /* 第十一轮：一个人的在总评那句说 */ expect(share).toMatch(/这天(正)?冲我/);
-      else expect(share).not.toMatch(/这天(正)?冲我/);
+      expect(share.split('\n')[1]).toBeTruthy(); expect(share).not.toMatch(/冲我|按我家/); // D-0045 第十二节：发给别人的照大家的算
       const btns = [...r.container.querySelectorAll('.today-hero .today-quick button')].map((b) => b.getAttribute('aria-description') ?? '');
       expect(btns.length).toBeGreaterThan(2); // 搬家看过、定过才摆（N07-7）
       expect(btns.filter((t) => !/合看是(上吉|次吉|平|凶|大凶|不宜)/.test(t))).toEqual([]);

@@ -5,8 +5,11 @@ export type Chain = 'cert' | 'engage' | 'bed' | 'wed' | 'baby' | 'move' | 'open'
  * 「记一下」的日子：出成绩、发工资、付款、交房、合同到期，只是记着哪天，不是要去办的那件事（L01-S、N01-23）。只在这里认；提醒、首句、四格、清单都问它。
  * at：提前几天说（0 当天早上，1 前一晚）；say：到时说的一句，不带句号。选日子定下的（带 event）、丧事不算。
  */
+/** 学校里的考试：没有准考证，也没有「过了吗」「下一场面试」（N22f-1）。 */
+export const SCHOOL = /期末|期中|月考/;
 export interface Memo { at: number[]; say: string }
 const MEMO: [RegExp, number[], string][] = [
+  [/(期末|期中|月考).*成绩$/, [1, 0], '考得怎样都先歇一歇，再看错题'],
   [/成绩$/, [1, 0], '查分要用的账号先找出来'], [/结果$/, [1, 0], '手机别静音，邮箱也看一眼'],
   [/^试用期到期$/, [7, 0], '转正的事，问一声主管'], [/到期$/, [30, 7, 0], '续还是退，和对方说定'],
   [/^开学$/, [7, 1, 0], '车票、要交的东西先看一眼'], // L01-Y
@@ -19,6 +22,8 @@ export function memoOf(x: { name: string; event?: string; sang?: boolean; every?
   const m = MEMO.find(([re]) => re.test(x.name));
   return m ? { at: m[1], say: m[2] } : x.every ? { at: [1, 0], say: '' } : undefined;
 }
+/** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
+export const memoDone = (name: string): string => (/成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
 const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
@@ -58,10 +63,12 @@ export function doneWord(name: string, event?: string): string {
 }
 /** 「办完了」那颗按钮：装修选的是开工那天，砸第一锤不叫办完（N24-1）。 */
 /** 同一个事项里另算一件的：过大礼不是订婚，过户不是买车（r11-B2、r09-A4）。word 是这会儿在挑的叫法，没说叫法的不分。 */
+/** 提车、买车，「提新车」「买辆二手车」都算（N02f-1：漏了「提新车」，过户挑到提车前头去）。 */
+export const CAR = /[提买](?!前).{0,4}车(?!位|库|票|站)|^新车$/;
 const OWN_ONE = /^(过大礼|下聘|送聘礼|彩礼|纳采)$|^(过户|上牌)/;
 export const isOwnOne = (word: string) => OWN_ONE.test(word);
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
-export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : '办完了');
+export const finWord = (name: string) => (/装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */

@@ -37,7 +37,7 @@ import { ZhDate, useWhereSwitchNote } from '../JiaCard';
 import { deliverIcs } from '../AddToCalendar';
 import { zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
 import { lunarMd } from '../../domain/familyDays';
-import { addFamily, cleanName, useFamily } from '../../services/family';
+import { addFamily, cleanName, readFamily, useFamily } from '../../services/family';
 import { hasNativeBridge } from '../../services/platform';
 import { turnOn } from '../../services/remind';
 import { RemindMe } from '../NextThing';
@@ -684,9 +684,9 @@ function DayTool() {
 /** 排完一下就记进「家里的日子」（N26-6：排好了首页还是「今天宜买房」，要去「我的」再填一遍）；记过的一直写在这儿，提醒没开的随时能开。 */
 function KeepJi({ death, who }: { death: string; who: string }) {
   const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
-  const [err, setErr] = useState('');
-  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span aria-hidden="true"> ›</span></a></p><RemindMe kind="birth" /></div>;
-  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
+  const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
+  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
+  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
   return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
 }
 function ZuoqiTool() {
@@ -694,7 +694,8 @@ function ZuoqiTool() {
   const [kept] = useState(() => { try { const d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""'); return typeof d === 'string' && inRange(d) && d <= nowParts().date ? d : ''; } catch { return ''; } });
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '', '', kept || undefined);
   // 第八轮二 pick#15（x20-W5、x20-RT4）：称呼（奶奶、外公）选填，印在图上、文字和日历里
-  const [who0, setWho] = useState('');
+  // 记下过的、这次开着填过的，回来称呼还在（N26-10）
+  const [who0, setWho] = useDraft('zuoqi-who', readFamily().find((x) => x.kind === 'ji' && !!kept && x.from === kept)?.name.replace(/^亲人$/, '') ?? '');
   const who = who0.trim();
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<ZuoqiDay[] | null>(null);

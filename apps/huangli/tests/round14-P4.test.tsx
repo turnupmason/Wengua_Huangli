@@ -49,7 +49,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
       localStorage.clear(); jiaLs({ single: true, birth });
       addPicked('titou', D0);
       const [n] = await cutNote('2026-12-22'), x = (await nextCut(D0))!;
-      expect(/&d=(.+)$/.exec(n.hash)?.[1]).toBe(x.date);
+      expect(/&d=([\d-]+)/.exec(n.hash)?.[1]).toBe(x.date);
       expect(x.tier).toMatch(/吉/);
     }
   });

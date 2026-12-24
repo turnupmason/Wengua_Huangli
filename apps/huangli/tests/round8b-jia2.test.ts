@@ -98,9 +98,8 @@ describe('today#6（D7-1，x2 阿凯）：按我家才不宜的小事单说是�
     expect(smallOwn({ titou: '凶' }, { titou: '凶' }, '阿凯')).toBeUndefined();
     expect(smallSay({ titou: '凶', muyu: '凶', qiuyi: '凶', kaoshi: '凶' }, { yueji: true })).toBe('小事也都不宜（另有老书说不宜）；真有病照常看医生'); // 第八轮三 today#6；第九轮 D3：前半句已说「大事逢月忌」，不再括号「不是月忌」
   });
-  it('页面总评、今日分享同一份', () => {
+  it('页面总评照我家；分享照大家的算（D-0045 第十二节）', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tg,/); // 第九轮：选日子「不论办什么事」那一句也按同一份（和今日页同一句）
-    expect(src('src/ui/TodayView.tsx')).toMatch(/own: zhuFor\(jia\) \? smallOwn\(f\.tiers, tiers,/);
   });
 });
 

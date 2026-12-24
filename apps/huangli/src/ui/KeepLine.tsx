@@ -4,7 +4,7 @@ import { nowClock } from '../domain/almanacShared';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { openDates } from '../services/homeLine';
-import { hasMine, markCount, sinceSaved } from '../services/keep';
+import { addedWhat, hasMine, markCount, sinceSaved } from '../services/keep';
 import { ios, iosSafari, safariWeb, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
@@ -50,7 +50,7 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 /** 「我的」和日课单列表同一句（N40-3）。 */
 export const CLEARED = '一周没来，Safari 会清掉这些';
 /** 「我的」里常驻的一行。 */
-export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后又添了 ${sinceSaved()!.n} 样，再存一份` : safariWeb() ? `${CLEARED}。怎么留住` : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
+export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? `${CLEARED}。怎么留住` : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
 export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;

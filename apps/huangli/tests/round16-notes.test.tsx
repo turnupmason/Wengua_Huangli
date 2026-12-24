@@ -59,7 +59,7 @@ describe('存过一份以后又添的（N37-2）', () => {
     expect(sinceSaved()).toEqual({ at: '2026-12-23', n: 0 });
     addFamily([{ kind: 'ji', name: '外婆', m: 12, d: 15 }, day({ from: '2027-01-04', lead: 30 })]);
     expect(sinceSaved()!.n).toBe(2);
-    render(<KeepLine />); expect(text()).toContain('上次存过以后又添了2样，再存一份');
+    render(<KeepLine />); expect(text()).toContain('上次存过以后，家里的日子有添改，再存一份');
     const file = exportAll(); localStorage.clear();
     const f = readKeepFile(file)!; expect(takeBack(f).ok).toBe(true);
     expect(readFamily().map((x) => [x.name, x.lead])).toEqual([['妈妈', undefined], ['外婆', undefined], ['车险到期', 30]]);

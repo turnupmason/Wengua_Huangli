@@ -104,7 +104,7 @@ describe('N05-2 周末提前过', () => {
       const x = { id: '', kind: 'birth' as const, name: '小周', m, d, solar: true as const };
       await loadYan([x], TODAY);
       const e = homeDays([x], TODAY)[0].early;
-      if (!e) continue;
+      if (!e || /就当天过/.test(e)) continue; // 前一个周末两天都不宜请客的，直说当天过（N14f-3）
       said++;
       const [, mo, da] = /选(\d+)月(\d+)日/.exec(e)!, at = `${mo === '12' ? 2026 : 2027}-${mo.padStart(2, '0')}-${da.padStart(2, '0')}`;
       expect((await fetchOften(at, 1, [{ e: 'yanke' }])).days[0].tiers[0].tier, e).not.toMatch(/凶/);

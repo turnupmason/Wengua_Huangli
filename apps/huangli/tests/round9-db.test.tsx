@@ -96,9 +96,8 @@ describe('D-0037 Q8：分享里不利的点名是谁；日课单开店、丧事�
     expect(line).toMatch(/这天是爸爸出生年的空亡日/);
     expect(line).not.toMatch(/家里人出生年的空亡日/);
   });
-  it('今日分享「按谁的出生年不宜」用以谁为主的那位（同页面），不说「家里人」', () => {
+  it('「按谁的出生年不宜」用以谁为主的那位，不说「家里人」；分享照大家的算，不点名（D-0045 第十二节）', () => {
     expect(smallSay({ titou: '凶' }, { own: { ids: ['titou'], who: '阿凯' } })).toMatch(/^理发按阿凯的出生年不宜/);
-    expect(src('ui/TodayView.tsx')).toMatch(/leadOfJia\(jia\) \?\? '家里人' \/\* D-0037 Q8 a/);
   });
   it('日课单带入：开店、丧事的家里人按「我家」称呼，宅类照叫女主人', () => {
     expect(src('ui/ProView.tsx')).toMatch(/j\.single \|\| j\.engaged [^?]*\|\| isShop\(c\.type\) \|\| c\.type === 'sangshi' [^?]*\? name : name === nvn \? '女主人'/);

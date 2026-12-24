@@ -215,10 +215,10 @@ describe('日历文件', () => {
     expect(h).toBe(`#/pick?e=kaoshi&m=2026-12&d=2026-12-24&from=cal&n=${encodeURIComponent('面试')}`);
     expect(calUrl('titou', '2026-12-24', '理发')).toMatch(/from=cal$/);
     const t = await face(h);
-    expect(t).toMatch(/明天面试\n照常去。这台手机上没存着这一天，可能清掉了/);
+    expect(t).toMatch(/明天面试\n照常去。这个网页里没存着这一天。加过主屏幕的，从图标打开，都在那边；没加过的，可能清掉了/);
     expect(t).toMatch(/前一晚\n衣服、简历备好/);
     expect(await face(h, { act: tap(/^再定一次$/) })).toMatch(/面试已定 12月24日/);
     // 已经记着的照旧
-    expect(await face(h, { ls: { 'huangli.picked.v1': { kaoshi: '2026-12-24' } } })).not.toMatch(/可能清掉了/);
+    expect(await face(h, { ls: { 'huangli.picked.v1': { kaoshi: '2026-12-24' } } })).not.toMatch(/没存着这一天/);
   });
 });

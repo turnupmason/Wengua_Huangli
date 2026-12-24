@@ -344,17 +344,26 @@ const SAVED = 'huangli.keep.saved';
 /** 每一条的短码：编号加内容，改过的也算新的。常看的几件、按哪一处挑，丢了不心疼，不算。 */
 const marks = () => [...[...readLocalItems()].map(([id, v]) => shortHash(id + JSON.stringify(v))), ...Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place').flatMap((k) => { const v = readMore(k); return v ? [shortHash(k + JSON.stringify(v))] : []; })];
 /** 刚存成文件（或刚从文件拿回来）记一笔。 */
-export function markSaved(at = ymd(new Date())) { try { localStorage.setItem(SAVED, JSON.stringify({ at, m: marks() })); } catch { /* 下次照旧不说 */ } }
+/** got：从文件拿回来的；那天以后在旧手机上记的，这台不知道（N37f-1）。 */
+export function markSaved(at = ymd(new Date()), got = false) { try { localStorage.setItem(SAVED, JSON.stringify({ at, m: marks(), ...(got ? { got } : {}) })); } catch { /* 下次照旧不说 */ } }
 /** 存了几样东西：多了就再说一次会被清掉（p05-新2）。 */
 export const markCount = () => { try { return marks().length; } catch { return 0; } };
 /** 上次存的那天，之后添改了几样；没存过给 null。 */
-export function sinceSaved(): { at: string; n: number } | null {
+export function sinceSaved(): { at: string; n: number; got?: boolean } | null {
   try {
     const x = json(SAVED);
     if (!own(x) || !day(x.at) || !Array.isArray(x.m)) return null;
     const had = new Set(x.m);
-    return { at: x.at as string, n: marks().filter((k) => !had.has(k)).length };
+    return { at: x.at as string, n: marks().filter((k) => !had.has(k)).length, ...(x.got ? { got: true } : {}) };
   } catch { return null; }
+}
+/** 添的是哪几样：「定好的日子、家里的日子」（N37f-3：数字自己变，不知道多了什么）。 */
+export function addedWhat(): string {
+  const x = json(SAVED), had = new Set(own(x) && Array.isArray(x.m) ? x.m : []);
+  const items = [...readLocalItems()].filter(([id, v]) => !had.has(shortHash(id + JSON.stringify(v))));
+  const more = Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place' && ((v) => !!v && !had.has(shortHash(k + JSON.stringify(v))))(readMore(k))).map((k) => MORE[k][0]);
+  const all = [...describe(items).map((s) => s.replace(/：.*$| \d+ .$/, '')), ...more];
+  return all.slice(0, 2).join('、') + (all.length > 2 ? '这些' : '');
 }
 
 export interface KeepFile { at: string; jia: string | null; items: Vals; more: [string, unknown][]; lines: string[] }

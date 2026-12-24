@@ -9,6 +9,7 @@ import { guonian } from '../domain/guonian';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
+import { bigOn } from './digest';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
@@ -34,7 +35,7 @@ const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu
 export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
 async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string }) | undefined> {
-  const all = (await goodDays(from, n, [itemOf('titou')])).titou ?? [], day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
+  const today = nowClock().day, all = ((await goodDays(from, n, [itemOf('titou')])).titou ?? []).filter((v) => !bigOn(today, v.date)), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
   const { publishedHoliday } = await import('../domain/holidayTables');
   const off = (d: string) => /[六日]/.test(weekOf(d)) && !publishedHoliday(d, holidayDefault() || 'cn')?.work;
   const x = xs.find((v) => v.date <= plus(xs[0].date, 7) && off(v.date)) ?? xs[0];
@@ -48,10 +49,12 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const x = x0 ?? await afterZheng(date);
   return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
-/** 首页「理发改天」后面跟的那天：「周日」「1月15日」；半个月里没有、取不到给空（r02-Q）。 */
+/** 首页「理发改天」后面跟的那天：「周日」「明天可以，周六也行」；半个月里没有、取不到给空（r02-Q）。最近那天和常看、「往后几天」同一处取（N11f-1）；七天内有周末也合适的，后面带上。 */
 export async function hairNext(today: string): Promise<string> {
-  const x = await firstCut(plus(today, 1), 14).catch(() => undefined);
-  return !x ? '' : x.date === plus(today, 1) ? '明天' : x.date < plus(today, 7) ? weekOf(x.date) : mdOf(x.date);
+  const s = loadStore(), say = (d: string) => (d === plus(today, 1) ? '明天' : d < plus(today, 7) ? weekOf(d) : mdOf(d));
+  const [near, cut] = await Promise.all([import('./ahead').then((m) => m.aheadDay(today, 'titou', s.sets[s.cur] ?? {}, plus(today, 1))).catch(() => null), firstCut(plus(today, 1), 14).catch(() => undefined)]);
+  const d = near && /吉/.test(near.t) && near.d < plus(today, 15) ? near.d : cut?.date;
+  return !d ? '' : `${say(d)}可以${cut && cut.date > d && cut.date < plus(today, 7) ? `，${say(cut.date)}也行` : ''}`;
 }
 /** 落在正月的，出了正月头一个合适的；不在正月、取不到给 undefined。 */
 async function afterZheng(date: string): Promise<GoodDay | undefined> {

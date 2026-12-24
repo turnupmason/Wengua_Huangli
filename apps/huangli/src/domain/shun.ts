@@ -53,21 +53,24 @@ export function shunTitle(all: Shuns, zhi = ''): string {
 export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = Object.values(all), n = xs.length;
   if (!n) return [];
+  const gap = (s: Side) => (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
   const more = n < FIRST ? `再记 ${FIRST - n} 天，先给你看一眼。` : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? `天数还少，准不准先不下结论，记到 ${ENOUGH} 天再对一次。` : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out = [`记了 ${n} 天：${[1, 0, -1].map((v) => `${SHUN_WORD[v]} ${count(xs, v)} 天`).join('，')}。`];
   const s = sideOf(xs, zhi);
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
   if (!s) out.push(n >= HALF ? '这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。' : '这几天黄历没说哪天特别好。');
-  else if (n >= HALF || count(s.on, 1)) /* 才记几天、一天没顺的，不念「顺了 0 天」（N31-6） */ out.push(`${full(s.name)} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
+  else if (n >= HALF || count(s.on, 1)) /* 才记几天、一天没顺的，不念「顺了 0 天」（N31-6） */ out.push(`${n >= HALF && n < ENOUGH && s.on.length > 1 && s.off.length > 1 ? ((d) => (d >= 0.3 ? '目前看，对得上一些：' : d > -0.3 ? '目前还看不出差别：' : '目前看，和说的不太一样：'))(gap(s)) : '' /* 先给一句话（L02f-2） */}${full(s.name)} ${s.on.length} 天，你顺了 ${count(s.on, 1)} 天${n >= HALF && s.off.length ? `；别的日子 ${s.off.length} 天，你顺了 ${count(s.off, 1)} 天` : ''}。`);
   if (n >= ENOUGH && s) {
     if (lack > 0) out.push(`天数还少，再记几天：${s.off.length < s.on.length ? '别的日子' : s.name.replace(/的$/, '的日子')}还差 ${lack} 天。`);
     else {
       // 相差一成半以内才叫差不多（1/3 对 9/16 差两成多，不叫差不多）
-      const d = (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
+      const d = gap(s);
       out.push(d >= 0.3 ? '对得上，对你说得挺准。' : d >= 0.15 ? '大致对得上。' : d > -0.15 ? '两边差不多，说不上准不准。' : '和说的反过来，对你说得不准。');
     }
   }
+  const lost = n - (s ? s.on.length + s.off.length : n);
+  if (n >= HALF && s && lost > 0) out.push(`另有 ${lost} 天是没填生日时记的，没算进来。`);
   const chong = zhi ? xs.filter((x) => x.c === zhi) : [];
   if (chong.length >= 3) out.push(`冲你属相的 ${chong.length} 天里，不顺的有 ${count(chong, -1)} 天。`);
   const week = [0, 1, 2, 3, 4, 5, 6].map((w) => ({ w, xs: Object.entries(all).filter(([d]) => new Date(`${d}T00:00:00Z`).getUTCDay() === w).map(([, x]) => x) })).filter((x) => x.xs.length >= 4);

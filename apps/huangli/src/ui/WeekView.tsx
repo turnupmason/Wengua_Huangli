@@ -1,7 +1,9 @@
 /** 「这一周」（#/zhou，D-0043 第四节）：常办的几件挑哪天，往后 7 天每天一行。7 天以内免费，按需加载。 */
+import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { useJia } from '../services/jia';
+import { NO_NOTIFY, turnOn, useRemind } from '../services/remind';
 import { hasNativeBridge } from '../services/platform';
 import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
 import { useRemote } from './common';
@@ -17,28 +19,35 @@ export function WeekView() {
   const r = useRemote<Week>(`week:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => weekOfDays(today, jia));
   const next = weekFrom(today) !== today;
   const w = r.data;
+  const things = !!w?.things.length && <section className="home-days is-card">
+    <h2>常办的事挑哪天</h2>
+    <ul className="home-rows">{w.things.map((t) => <Thing key={t.event} t={t} />)}</ul>
+  </section>;
   return (
     <div className="home-days shun-page">
       <h1>{next ? '下周怎么安排' : '这一周怎么安排'}</h1>
       {!w ? <p role="status">{r.error ? <>{tidy('暂时没查到，')}<button type="button" className="shun-retry" onClick={r.retry}>再试一次</button></> : '正在排…'}</p> : <>
-        <section className="home-days is-card">
-          <h2>常办的事挑哪天</h2>
-          <ul className="home-rows">{w.things.map((t) => <Thing key={t.event} t={t} />)}</ul>
-        </section>
+        {!w.sad && things}
         <section className="home-days is-card">
           <h2>每天</h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(`平常办事 ${d.hour}好`) /* 不是「宜理发」那件的钟点（N16-18） */)}</small>}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(/平常办事缓一缓/.test(d.say ?? '') ? `非办不可的，挑 ${d.hour}` /* 又说好又说缓（N34f-5） */ : `平常办事 ${d.hour}好`) /* 不是「宜理发」那件的钟点（N16-18） */)}</small>}</span>
               {d.own.map((x) => <b key={x.name}><a href={x.hash}>{tidyUser(x.name)}</a></b>)}
               {d.say && <span>{tidy(d.say)}</span>}
             </span></li>
           ))}</ul>
         </section>
-        {hasNativeBridge() && <p><a href="#/tixing?to=week">{tidy('每周日晚上提醒我看下周')}<span aria-hidden="true"> ›</span></a></p>}
+        {hasNativeBridge() && <WeekRemind />}
       </>}
     </div>
   );
+}
+/** 点了就开，不用到提醒页再点一下（N22-9）。 */
+function WeekRemind() {
+  const r = useRemind(), [no, setNo] = useState(false);
+  if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span aria-hidden="true"> ›</span></a></p>;
+  return no ? <p role="alert">{tidy(NO_NOTIFY)}</p> : <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
 }
 function Thing({ t }: { t: WeekThing }) {
   const [k, d] = t.state?.split(':') ?? [];

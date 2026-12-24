@@ -67,7 +67,7 @@ describe('理发按生日：几页一个结论（N03-12、L04-H、L02-J、L03-K�
     for (const birth of ['1996-08-17', '1998-04-12', '1993-11-02']) for (let i = 0; i < 28; i += 3) {
       localStorage.clear(); localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, birth }] }));
       const cut = plus('2026-12-23', i); addPicked('titou', cut);
-      const [n] = await cutNote('2026-12-22'), said = /&d=(.+)$/.exec(n.hash)?.[1];
+      const [n] = await cutNote('2026-12-22'), said = /&d=([\d-]+)/.exec(n.hash)?.[1];
       const good = (await goodDays(plus(cut, 21), 24, [{ e: 'titou', zhu: pickDefaults('titou', { single: true, birth }, '2026-12-22').zhu }])).titou!.filter((x, _i, xs) => x.date !== '2027-02-05' || xs.length === 1); // 除夕店关得早，有别的就不推它
       expect(said, `${birth} ${cut}`).toBe((good.find((x) => x.date <= plus(good[0].date, 7) && new Date(x.date).getUTCDay() % 6 === 0 && !['2027-02-14', '2027-02-20'].includes(x.date) /* 调休上班 */) ?? good[0])?.date); // 七天内有周末先给周末（r02-O）
     }
@@ -145,7 +145,7 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
   });
   it('冬至到元宵，选日子和「我的」有一行过年安排；平常没有', async () => {
     at('2027-01-21');
-    for (const h of ['#/pick', '#/pick?e=banjia', '#/wode']) expect(await face(h), h).toMatch(/过年安排：尾牙还有 2 天，北方小年还有 9 天/);
+    for (const h of ['#/pick', '#/pick?e=banjia', '#/wode']) expect(await face(h), h).toMatch(/过年安排：北方小年还有 9 天，除夕还有 15 天/);
   });
   it('过了元宵就没有那一行', async () => {
     at('2027-03-21');

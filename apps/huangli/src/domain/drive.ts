@@ -12,7 +12,7 @@ export function tripSay(tier: string | undefined, d: string, badAgo = 99, car = 
   if (tier === '次吉') return say(['今天出远门合适', '今天日子好，出远门合适']);
   if (tier === '平') return !car ? '' /* 不天天说出门（D-0044） */ : say(['今天出远门照常走', '今天出远门不好不坏，照常走', '今天跑长途照常']);
   if (!car) return badAgo < (tier === '大凶' ? 2 : 7) /* 大凶的那天不轻描淡写（N18-M） */ ? '' : ['今天不宜出远门，近处照常', '老黄历说今天不宜出远门', '今天不宜出远门，在近处转转', '今天不宜出远门，出差、旅行另挑'][Math.floor(dayNo(d) / 7) % 4]; // 七天一回、四句轮着，二十天里不重
-  return badAgo < 7 ? say(['今天不算好走，照常走，路上慢一点', '今天不算好走，照常出车，不赶时间', '今天不算好走，照常走，困了就进服务区']) : '老黄历说今天不宜出远门，定了的照常走，路上慢一点';
+  return badAgo < 7 ? say(['今天不算好走，照常走，路上慢一点', '今天不算好走，照常出车，不赶时间', '今天不算好走，照常走，困了就进服务区']) : ['老黄历说今天不宜出远门，定了的照常走，路上慢一点', '今天老黄历上不宜出远门，该出车照出，车距留大一点', '老黄历说今天不宜出远门，照常出车，头一段慢点开', '今天不宜出远门，出车的照常走，困了就进服务区'][Math.floor(dayNo(d) / 7) % 4]; // 每周同一天出车的，四周里不重（N12f-5）
 }
 /** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶，'back' 昨天刚出的远门，人多半在回来的路上。 */
 export interface Trip { s: string; road?: 'bad' | 'no' | 'back'; /** 不宜那天，往后头一个能走的日子（D-0045，N18） */ next?: string; /** 好日子还远，这两天里有个「平」也能走（N18-Z） */ soon?: string }
@@ -39,11 +39,11 @@ const spans = (h = '') => [...h.matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */
 /** 这个钟点在不在「5–7 点、19–21 点」里头；没给钟点的不算。 */
 export const inHours = (at: string, h: string): boolean => { const v = Number(at.slice(0, 2)) + Number(at.slice(3)) / 60; return spans(h).some(([a, b]) => v >= a && v < b); };
-export function goSay(at: string, bad: string | undefined, best = ''): string {
+export function goSay(at: string, bad: string | undefined, best = '', car = false): string {
   const h = Number(at.slice(0, 2)) + Number(at.slice(3)) / 60, clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);
   const no = inside(spans(bad)), yes = inside(spans(best));
-  if (no) return `你 ${clock}走，正赶上要避开的 ${no[0]}–${no[1]} 点：有票的照原来的点走，头一段慢一点；自己开车不赶的，过了 ${no[1]} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
+  if (no) return `你 ${clock}走，正赶上要避开的 ${no[0]}–${no[1]} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1]} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
   if (yes) return `你 ${clock}走，正在好钟点里`;
   if (bad === undefined) return `你 ${clock}走，近了再说要不要避开`;
   const next = spans(bad).filter(([a]) => a > h).sort((a, b) => a[0] - b[0])[0];

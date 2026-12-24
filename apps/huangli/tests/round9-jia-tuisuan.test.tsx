@@ -165,6 +165,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     unmount();
     render(<Tools id="hehun" />);
     fillHehun();
+    fireEvent.click(await screen.findByRole('button', { name: /准备结婚/ })); // 没说过的不替他勾（N17-10）
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(calls.some((c) => c.includes('/api/almanac'))).toBe(true));
   });

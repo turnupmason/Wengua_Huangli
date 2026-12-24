@@ -20,7 +20,7 @@ export function thenOf({ name, date, event }: { name: string; date: string; even
 /** 记一下的那天放进手机日历：提前几天响、写哪句和 App 的提醒同一处；链接照 calUrl 的写法带上叫法，点回来认得是哪件事。 */
 export function memoIcs(x: Pick<KeptDate, 'name' | 'date' | 'every'>): IcsDay {
   const m = memoOf(x), left = daysTo(x.date, nowClock().day), ahead = m?.at.filter((n) => n > 1 && n < left) ?? [];
-  return { title: x.name, date: x.date, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}`, ...(m?.say ? { note: `${m.say}。` } : {}), ...(ahead.length ? { ahead } : {}), ...(m && !m.at.includes(1) ? { morning: true } : {}), ...(/成绩$|结果$/.test(x.name) ? { dawn: true as const } : {}) /* 当天也响一次：点进来就是「接下来」（L01-Y） */, ...(x.every ? { monthly: Number(x.date.slice(8)) } : {}) };
+  return { title: x.name, date: x.date, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}${x.every ? '&every=1' : ''}`, ...(m?.say ? { note: `${m.say}。` } : {}), ...(ahead.length ? { ahead } : {}), ...(m && !m.at.includes(1) ? { morning: true } : {}), ...(/成绩$|结果$/.test(x.name) ? { dawn: true as const } : {}) /* 当天也响一次：点进来就是「接下来」（L01-Y） */, ...(x.every ? { monthly: Number(x.date.slice(8)) } : {}) };
 }
 /** 日历到点也上锁屏：辞职、看病、备孕这类，标题只写「你记下的事」，真名写进备注（N20-4、N23-2）。编号照原来的名字算，换了标题还是同一条。 */
 export const hushDay = (d: IcsDay, event?: string): IcsDay => {

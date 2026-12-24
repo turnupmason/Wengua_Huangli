@@ -41,6 +41,8 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 // ---------------------------------------------------------------- 文件
 
 const saveAll = () => { saveFile(exportAll(), `黄历资料-${ymd(new Date())}.json`); markSaved(); };
+/** 换手机的：存完那份以后又在旧手机上记的，不能说成「没有新添的」（N37f-1：外婆的忌日没带过来，到日子不响）。 */
+const OLD_PHONE = '那天以后在旧手机上记的不在里面；旧手机还在，就在那边再存一份，拿新的那份来放。';
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
@@ -48,7 +50,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(`上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { saveAll(); setMsg('选「存到文件」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。') /* r08-32-2 */; }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -65,9 +67,9 @@ function FileCard({ onDone }: { onDone: () => void }) {
         <div className="keep-ask" role="group" aria-label="文件里有什么">
           <p>{tidy(found.at ? `${dateLabel(found.at)}存的，里面有：` : '文件里有：')}</p>
           <Lines xs={found.lines} />
-          <p className="remind-note">{tidy('这台设备上已经有的不动，只添没有的。')}</p>
+          <p className="remind-note">{tidy(`这台设备上已经有的不动，只添没有的。${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" onClick={async () => { const fresh = !hasMine(); const r = takeBack(found); if (fresh && r.ok) markSaved(found.at || undefined); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
+            <button type="button" className="is-main" onClick={async () => { const fresh = !hasMine(); const r = takeBack(found); if (fresh && r.ok) markSaved(found.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>
         </div>

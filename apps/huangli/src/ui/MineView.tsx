@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
-import { finWord } from '../domain/after';
+import { finWord, memoDone, memoOf } from '../domain/after';
 import { joinLabel } from '../domain/products';
 import { plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -18,7 +18,7 @@ import { useFamily } from '../services/family';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, dropHold, heldDates, lineItems, nextDays, putAsk, readAsk, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { doneDates, dropHold, heldDates, lineItems, nextDays, putAsk, readAsk, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
@@ -68,6 +68,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
   const picks = useOpen(today), held = heldDates(today), debts = lineItems(today).filter((x) => x.ask === 'debt'); // 首页正问着的那件，这里也列（N32-17）
   // 点了「办完了」，那一行没有了，要说的话留在原处
   const [fin, setFin] = useState<LineItem | null>(null);
+  const [sure, setSure] = useState(''); // 每月都记的，去掉前问一声（N38f-2）
   const [jia] = useJia();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
@@ -91,7 +92,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={readAsk()[`历|${x.name}|${x.date}`] ? '已放进，再放一次' /* r04f-10 */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} done={() => putAsk(`历|${x.name}|${x.date}`, today)} />}<button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button></span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={readAsk()[`历|${x.name}|${x.date}`] ? '已放进，再放一次' /* r04f-10 */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} done={() => putAsk(`历|${x.name}|${x.date}`, today)} />}{sure === x.key ? <><button type="button" onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (
@@ -110,7 +111,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         <ul className="mine-list">
           <Line href="#/zhou" name={weekFrom(today) === today ? '这一周怎么安排' : '下周怎么安排'} say="理发、约人、签约各挑哪天" />
           <Line href="#/renqing" name="人情账" say="红包、随礼，谁送了多少" />
-          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，看黄历说的准不准'} />
+          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，满 7 天看哪样对得上'} />
         </ul>
       </section>
       <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
@@ -251,7 +252,7 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
       {ts.length > 0 && <p className="mine-ts">{tidyUser(ts.join('；'))}<small>{tidy('。老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
-        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => `${r.title.split('，').pop()}${r.kind === 'fest' ? ` ${Number(r.date.slice(8))}日` : ''}`).join('、'))}</dd></Fragment>)}</dl>
+        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => `${r.title.split('，').pop()}${r.kind === 'fest' || r.god ? ` ${Number(r.date.slice(8))}日` : ''}`).join('、'))}</dd></Fragment>)}</dl>
       )}
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       <div className="home-acts no-print">

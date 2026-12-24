@@ -1,18 +1,20 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
 import { isSecret } from '../domain/secret';
-import { goneToday } from '../domain/decisive';
+import { cutEarly, goneToday } from '../domain/decisive';
+import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { eveningAt } from '../domain/remind';
 import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
-import { awayDays, dueOn, type Home } from '../domain/homeSay';
+import { awayDays, dueOn, LITTLE, type Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { expecting, kidMarks, loadStore, zhuFor } from './jia';
+import { expecting, kidMarks, loadStore, meBirth, yearGz, zhuFor } from './jia';
+import { CHONG, dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
 import { caresHair, comingDates } from './picked';
 import { readRemind } from './remind';
@@ -52,8 +54,10 @@ const gapDays = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse
 const ID = new Map(EVENT_LIST.flatMap((e) => [[showLabel(e.label), e.id], [e.label, e.id]]));
 /** 那天已经有定好的正事（考试、回程、婚礼）：往后几天别再推别的事（r06-N5、r07-N6）。 */
 export const busyOn = (today: string, d: string): boolean => { const h = homeNow(today); return !!dueOn(h, d) || dueOn(h, new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))?.event === 'kaoshi' /* 考前一天（r06-31-4） */; };
-/** 考试、婚礼、手术那天（和考前一天）：别的事一件都不排。 */
-export const bigOn = (today: string, d: string): boolean => { const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
+/** 两口子没说理发按谁算的，冲「你」那天不推（N24f-2：上面写「明天冲你」，下面写「理发挑明天」）；说过按谁算的，等级里已经算过，不另剔（D-0045 第 8 条）。 */
+const hitsMe = (today: string, d: string): boolean => { const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j); return !!b && b <= today && pickDefaults('titou', j, today).unpicked && CHONG(dayGz(d)[1]) === yearGz(b)?.[1]; };
+/** 理发、约饭这类小事不往那天排的：考试、婚礼、手术那天（和考前一天），冲「你」那天。 */
+export const bigOn = (today: string, d: string): boolean => { if (hitsMe(today, d)) return true; const x = dueOn(homeNow(today), d); return x ? x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证') || !!x.sang || /术$|面试/.test(x.name) : busyOn(today, d); };
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
 export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
   const s = loadStore();
@@ -77,6 +81,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),
     again: kai.find((x) => x.date > today && isAgain(x))?.date,
+    fin: (d) => own.find((x) => x.date === d && x.event && !LITTLE.has(x.event) && answerOf(x) && answerOf(x) !== 'moved'),
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
     done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
@@ -114,10 +119,10 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
           const e = some[k].e;
           tier.set(`${d.date}|${some[k].l}`, /吉/.test(t.tier) && goneToday(e, t, d.date === now.day ? Math.max(ring, now.h) : ring) ? '平' : t.tier);
           if (e === 'banjia' && t.only) mv.set(d.date, t.only); // 平常办事的钟点不是搬家的（r33c-3）
-          if (e === 'titou' && t.only && t.till && t.till <= 9) cut.set(d.date, t.only);
+          if (cutEarly(e, t)) { cut.set(d.date, t.only!); if (/吉/.test(t.tier)) tier.set(`${d.date}|${some[k].l}`, '平'); }
         });
       }
     }
   } catch { /* 断网：照通用的，家里的事照说 */ }
-  return mineDays(days, (d, l) => tier.get(`${d}|${l}`), home).map((x) => ({ ...x, ...(cut.has(x.d) ? { cut: cut.get(x.d) } : {}), ...(mv.has(x.d) ? { mv: mv.get(x.d) } : {}) }));
+  return mineDays(southern() ? days.map(({ u: _, ...x }) => x) : days, (d, l) => tier.get(`${d}|${l}`), home).map((x) => ({ ...x, ...(cut.has(x.d) ? { cut: cut.get(x.d) } : {}), ...(mv.has(x.d) ? { mv: mv.get(x.d) } : {}) }));
 }

@@ -4,16 +4,17 @@
  */
 import { EVENT_LIST, showLabel, type AlmanacLeafData } from './almanacShared';
 import type { DayTip } from './dayTip';
-import { commonJi } from './digest';
+import { commonJi, nice } from './digest';
 import { bigOk, GLOSS, JIANCHU_SAY, laoJi, LEAF_EVENT } from './plain';
 
-const ID = new Map(EVENT_LIST.map((e) => [showLabel(e.label), e.id]));
+// 首句写「请客吃饭」「结婚」这类平常叫法的，一样认得（N14f-1）
+const ID = new Map([...EVENT_LIST.map((e) => [nice([showLabel(e.label)])[0] ?? '', e.id] as const), ...EVENT_LIST.map((e) => [showLabel(e.label), e.id] as const)]);
 /** 这天逢的月忌、杨公忌是什么；点「逢杨公忌」那块牌子也先讲这一句（N32-16、N36-L）。 */
 export const laoSay = (ji: string[], lunar: string, day: string): string[] => [
   ...(laoJi(ji) === '月忌' ? [`月忌是每月初五、十四、廿三，${day}${lunar.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，理发、看病不在内`] : []),
   ...(ji.includes('杨公忌日') ? [`杨公忌一年十三天，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`] : []),
 ];
-export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; off?: boolean; /** 首句原话：宜哪几件，先答这几件（N36-J） */ lead?: string } = {}): string {
+export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; off?: boolean; /** 首句原话：宜哪几件，先答这几件（N36-J） */ lead?: string; /** 他正在看的那件事：叫法和这天的等级（N19f-2） */ ask?: { name: string; tier: string } } = {}): string {
   const out: string[] = [];
   const named = (/(?:^|[^不忌多])宜([^，。；]+)/.exec(o.lead ?? '')?.[1] ?? '').split('、').filter((l) => /吉/.test(tiers?.[ID.get(l)!] ?? ''));
   if (named.length) out.push(`说宜${named.join('、')}，是几部书合起来看，${named.length > 1 ? '这几件' : '这件'}${day}是吉的`);
@@ -26,10 +27,12 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   const gloss = mark && GLOSS[mark.replace(/日?（.*$|日$/g, '')];
   if (gloss) out.push(`${day}逢${mark.replace(/（.*$/, '')}：${gloss}`);
   if (!out.length) {
-    const bad = commonJi(f.ji.map(showLabel)).slice(0, 3).join('、');
-    out.push(`${f.huangHei === '黑道' ? `${day}是黑道日，老说法里凶神当值，办大事差一些` : named.length ? `别的大事${day}没有特别合适的` : `${day}几部书合起来看，没有哪件大事特别合适`}${bad ? `；书上点名忌${bad}` : ''}`);
+    // 有宜办的先说宜办的，不说「没有哪件特别合适」：下一行就写着宜什么（N14f-1、N19f-2）
+    const bad = commonJi(f.ji.map(showLabel)).slice(0, 3).join('、'), good = nice(EVENT_LIST.filter((e) => /吉/.test(tiers?.[e.id] ?? '')).map((e) => showLabel(e.label))).slice(0, 3), dark = f.huangHei === '黑道' ? `${day}是黑道日，老说法里凶神当值，办大事差一些` : '';
+    out.push([dark, named.length || dark ? '' : good.length ? `${good.join('、')}${day}几部书合起来看是吉的` : `${day}几部书合起来看，没有哪件大事特别合适`, bad && `书上点名忌${bad}`].filter(Boolean).join('；') || `别的大事${day}没有特别合适的`);
   }
-  const ok = bigOk(tiers).filter((l) => !named.includes(l)).slice(0, 2);
+  if (o.ask && /吉|凶/.test(o.ask.tier) && !named.includes(o.ask.name)) out.unshift(`你在看的${o.ask.name}，${day}${o.ask.tier}`);
+  const ok = bigOk(tiers).filter((l) => !named.includes(l) && !out.some((x) => x.includes(`${l}`) && x.includes('是吉的'))).slice(0, 2);
   if (ok.length) out.push(`${ok.join('、')}几部书合起来看是吉的，所以还能办`);
   // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
   const flat = ([['qiyue', '签约'], ['banjia', '搬家'], ['kaiye', '开业']] as const).filter(([id]) => tiers?.[id] === '平').map(([, l]) => l);

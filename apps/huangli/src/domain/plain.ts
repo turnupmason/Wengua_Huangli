@@ -306,7 +306,7 @@ const dailySay = (tiers: Tiers | undefined, far: boolean, o: SmallOpt = {}) => {
 };
 /** 宜栏空时那一句（今日页、选日子页撕页同一句）：「日常照常」也只在四件小事都不凶时说（第二次回归 A-06、新发现 3）。 */
 // fix16 A10（x12）：月忌、诸事不宜的日子宜栏同一句开头（原来 12/13「没有特别宜办的大事」、12/22「没有宜办的事」，分享三天都是前者）
-export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事；上班、做家务这些照常' /* 30 天验收 L02-2：不只剩一句没有；花钱、见面归「今天对你」说，这里不提（r01-30-4、r04-30-4） */ : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
+export const yiNone = (ji: string[], tiers?: Tiers, o: SmallOpt = {}) => (smallOff(tiers, o).length ? '没有特别宜办的大事；做家务、收拾屋子这些照常' /* 30 天验收 L02-2：不只剩一句没有；花钱、见面归「今天对你」说，这里不提（r01-30-4、r04-30-4） */ : ji.includes('诸事不宜') ? '没有特别宜办的大事，日常小事照常' : '没有特别宜办的大事，日常照常');
 /** 总评「冲主事的人」那一句的开头（leafSummary o.me）；选日子这件事可以办时改说「别的事：这天冲×，别的大事另挑日子」（补做2 k19-B5）。 */
 export const meLead = /^总的来说：(这天|今天)冲(.+?)，没有特别宜.+?办的事，大事另挑日子；/;
 /** notYi：同一页「按我家另算」说不太合适的几项，总评不拿来举例（第二次回归 A-07、新发现 5）。 */
@@ -361,6 +361,8 @@ export function leafSummary(huangHei: string, yi0: string[], ji: string[], day: 
     const bad = yiTop(ji.filter((x) => LEAF_EVENT.has(x))).filter((x) => COMMON.includes(LABEL_ID.get(x)!) && !GO.has(LABEL_ID.get(x)!)).slice(0, 3).map(showLabel);
     return { text: `总的来说：${day}虽是黄道日，但宜的事少，只宜${top(yi)}${bad.length ? `；${bad.join('、')}这些都忌` : ''}。`, good: false };
   }
+  // 按家里算只剩丧事能办的，不说「吉利的一天，宜立碑、修坟改葬」（N13f-3：首页说大事另挑，发出去的图说吉利）
+  if (huang && yi.length && yi.every(isSang)) return { text: `总的来说：${day}上班、平常出门照常；没有特别宜办的大事；家里有丧事的，${top(yi)}可以办。`, good: true };
   // 第七轮 J4：吉利的一天里理发、洗澡、看病、考试有不宜的（如 2027 年春节），跟一句，不和常看的「凶」打架；等级不改
   if (huang && yi.length) {
     const off = smallOff(tiers, o), go = off.filter((x) => /看病|考试/.test(x)), no = off.filter((x) => !go.includes(x));

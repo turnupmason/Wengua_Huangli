@@ -63,8 +63,8 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
     expect(got('二手房过户')).toEqual(['maifang', 'qiyue']);
     expect(got('过户')).toEqual(['qiyue', 'maifang']);
     for (const q of ['换车牌', '二手车', '选号']) expect(got(q), q).toEqual(['qiyue']);
-    expect(got('尾牙')).toEqual(['yanke', 'jisi']);
-    expect(links('尾牙')).toEqual(['#/today?d=2027-01-23']);
+    expect(got('尾牙')).toEqual(['jisi']);
+    expect(links('尾牙')).toEqual(['#/today?d=2027-01-23', '#/pick?e=yanke&m=2027-01']);
     expect(got('激光')).toEqual(['qiuyi']);
     expect(got('并骨')).toContain('fuzang');
     expect(searchEvents('采访', NOW11).meet).toBe(true);

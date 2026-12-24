@@ -228,7 +228,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   );
   // 第十轮 p37-1、p07-12：选好日子先给「加到日历」（带好时辰、链接，前一晚提醒）；链接不带生肖，点开按自己这台设备上的资料算
   // 标题、好时辰、凶日提醒都在 calDay（选日子「我只有这几天能办」、提醒页同一处）
-  const cal = calDay({ ev: event, name: set?.name ?? (ev === 'kaoshi' && !word ? dayName(ev, evL) : evL), /* 定好的那天和上面那张卡同一个叫法，不一处「考试」一处「考试面试」 */ date, tier: j ? tierOf(j) : previewTier, zang: !!ev && ZANG_EVENTS.has(ev), set: !!j && !!fixedDay(j.cautions), hours: banquet || cert ? undefined : data?.hours, ban, win });
+  const cal = calDay({ ev: event, name: set?.name ?? (ev === 'kaoshi' && !word ? dayName(ev, evL) : evL === '上任入职' ? '入职' : evL), /* 定好的那天和上面那张卡同一个叫法，不一处「考试」一处「考试面试」 */ date, tier: j ? tierOf(j) : previewTier, zang: !!ev && ZANG_EVENTS.has(ev), set: !!j && !!fixedDay(j.cautions), hours: banquet || cert ? undefined : data?.hours, ban, win });
   // 分享按钮在长页最底下，上面这颗直接出图（D-0042 r02-8）；还出不了图的（丧事免费）带到下面去复制
   const shareGo = shareImage ? <ShareButtons key={'q' + date + event} quick="分享这天" disabled={needsLeaf || needsFamily} image={shareImage} text={() => ''} /> : <button type="button" className="dj-inline pick-share-go" onClick={() => document.querySelector('.alm-share-card')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })}>分享这天</button>;
   // 放日历的只留一颗：月历下面有位置就放那里，日签里不再放；已定的那天顶上那张卡里有（L01-T），App 的卡里没有，照留
