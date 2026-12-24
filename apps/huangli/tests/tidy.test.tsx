@@ -96,3 +96,16 @@ it('单个时辰名整块不拆（超大字今日页折成「亥｜时」）；�
   const q = html('午时辰光正好，未时候着也行，慢慢来不用着急赶路');
   expect([...q.querySelectorAll('.alm-nw')].map((x) => x.textContent).filter((t) => /^[午未]时$/.test(t ?? ''))).toEqual([]);
 });
+
+it('tidyWords：显眼短句里分词器认得的词各自不拆；文字不变；平常的 tidy 不受影响', async () => {
+  const { tidyWords } = await import('../src/ui/tidy');
+  const t = '今天日子平常，不赶时间的事照常办，也适合伸伸懒腰、收拾屋子，大事另挑日子。';
+  const { container: a } = render(<p>{tidyWords(t)}</p>);
+  expect(a.textContent).toBe(t);
+  const nw = [...a.querySelectorAll('.alm-nw')].map((x) => x.textContent);
+  expect(nw).toEqual(expect.arrayContaining(['也适合', '收拾'])); // 「也」跟着「适合」走，不留在上一行行尾
+  expect([...render(<p>{tidyWords('今天日子吉利，宜请客吃饭；签约、开业另挑日子。也适合拍张照。')}</p>).container.querySelectorAll('.alm-nw')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['签约', '另挑日子。']));
+  const { container: b } = render(<p>{tidy(t)}</p>);
+  expect(b.textContent).toBe(t);
+  expect([...b.querySelectorAll('.alm-nw')].map((x) => x.textContent)).not.toContain('适合');
+});
