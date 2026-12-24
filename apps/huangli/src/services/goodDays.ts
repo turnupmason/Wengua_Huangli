@@ -41,7 +41,7 @@ const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
 export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
 /** 同上，那天只有几点能用的照那几点说：理发页写「只有 15–19 点能用」，提醒里不另说 15–17 点（N37g-3）。 */
-const clockOf = async (e: EventId, { date, note }: GoodDay) => /只有 (.+?点)能用/.exec(note)?.[1] ?? clockAt(e, date);
+const clockOf = (e: EventId, { date }: GoodDay) => clockAt(e, date); // 只说一个钟点的，处处说最好的那段，和首句、提醒同一个（N09f-5）
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
 async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string; skip?: string }) | undefined> {
   const today = nowClock().day, raw = (await goodDays(from, n, [itemOf('titou')])).titou ?? [], all = raw.filter((v) => !noLittle(today, v.date, 'titou')), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）

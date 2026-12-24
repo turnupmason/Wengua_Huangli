@@ -9,7 +9,7 @@ const { webkit } = require('playwright'); const fs = require('fs'); const { STAT
 // 规矩：字号、字重、行距、圆角、按钮输入框只许这几种（月历格、印章、大日期、底栏在 measure 里已经不算）
 const ALLOW = {
   fs: /^(13|14|15|17) 黑$|^(15|17|20|24) 宋$/, fw: /^(400|600) [黑宋]$|^900 /, lh: /×1\.[0234568]0$/, radius: /^(4|10|12|16|99)$/,
-  btn: /^输入 400 16 圆10 高48$|^(实底|浅底|只框|只字) (400|600) 15 圆10 高44$|^实底 600 17 圆10 高52$|^实底 600 15 圆10 高48$|^只[字框] 400 14 圆10 高34$|^只框 400 14 圆4 高26$|^浅底 400 15 圆12 高5[02]$|^浅底 600 15 圆10 高46$/,
+  btn: /^输入 400 16 圆10 高48$|^(实底|浅底|只框|只字) (400|600) 15 圆10 高44$|^实底 600 17 圆10 高52$|^实底 600 15 圆10 高48$|^只[字框] 400 14 圆10 高34$|^只框 400 14 圆4 高26$|^浅底 400 15 圆12 高5[02]$|^浅底 600 15 圆10 高46$|^浅底 400 14 圆4 高24$/, // 最后一种：句子里的等级小标签（.leaf-yi-tier），跟着那行字走
 };
 const NAME = { fs: '字号', fw: '字重', lh: '折行的字块行距', radius: '圆角', btn: '按钮输入框' };
 const judge = (m) => [...Object.entries(ALLOW).flatMap(([k, rx]) => Object.entries(m[k] ?? {}).filter(([v]) => !rx.test(v)).map(([v, x]) => `${NAME[k]} ${v}：${x.at}`)), ...(m.clip ?? []).map((c) => '切掉出屏 ' + c)];
@@ -26,12 +26,12 @@ const measure = () => {
   const add = (bag, key, el, text) => { const at = `${path(el)} «${(text ?? el.textContent).trim().replace(/\s+/g, ' ').slice(0, 18)}»`, x = (bag[key] ??= { n: 0, at, ats: {} }); x.n++; const p = path(el); if (Object.keys(x.ats).length < 30) x.ats[p] ??= at.split(' «')[1]; };
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), firstOf = new Set(), lhSeen = new Set();
   for (let n; (n = w.nextNode());) {
-    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('.sr, [aria-hidden=true], script, style, textarea' /* 多行输入框和单行的一样是 16（不让 iPhone 放大整页），不算正文字号 */)) continue;
+    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('.sr, [aria-hidden=true], script, style, textarea' /* 多行输入框里打的字算输入框（16），在下面「按钮输入框」里量 */)) continue;
     const c = getComputedStyle(el), px = parseFloat(c.fontSize), serif = /Serif|Songti|STSong/.test(c.fontFamily.split(',')[0]);
-    if (!el.closest('.alm-grid, .seal, .seal-key, .leaf-yiji i, .leaf-day, .pick-stamp, .today-step')) add(out.fs, `${R(px, 0.5)}${serif ? ' 宋' : ' 黑'}`, el, t); /* 月历格、印章、大日期、箭头各成一套，不算进字号 */ add(out.fw, `${c.fontWeight}${serif ? ' 宋' : ' 黑'}`, el, t);
+    if (!el.closest('.alm-grid, .seal, .seal-key, .leaf-yiji i, .leaf-day, .pick-stamp, .today-step, .print-sheet' /* 打印的单子是纸上的一套字号（pt），e2e/results/pro.cjs 另量 */)) add(out.fs, `${R(px, 0.5)}${serif ? ' 宋' : ' 黑'}`, el, t); /* 月历格、印章、大日期、箭头各成一套，不算进字号 */ add(out.fw, `${c.fontWeight}${serif ? ' 宋' : ' 黑'}`, el, t);
     // 行距只量折成两行以上的字块：同一种字号，全站该是一种行距
     { let blk = el; while (blk !== root && /^inline/.test(getComputedStyle(blk).display)) blk = blk.parentElement; const bc = getComputedStyle(blk), lh = bc.lineHeight === 'normal' ? NaN : parseFloat(bc.lineHeight);
-      if (!lhSeen.has(blk) && !blk.closest('.alm-grid, .ps-sheet, table')) { lhSeen.add(blk); const rg = document.createRange(); rg.selectNodeContents(blk); if (new Set([...rg.getClientRects()].filter((q) => q.width > 2).map((q) => Math.round(q.top / 6))).size >= 2 && blk.children.length === [...blk.children].filter((x) => /^inline/.test(getComputedStyle(x).display)).length) add(out.lh, `${R(parseFloat(bc.fontSize), 0.5)}${/Serif|Songti/.test(bc.fontFamily.split(',')[0]) ? '宋' : '黑'} ×${lh ? (lh / parseFloat(bc.fontSize)).toFixed(2) : 'normal'}`, blk); } }
+      if (!lhSeen.has(blk) && !blk.closest('.alm-grid, .print-sheet, table')) { lhSeen.add(blk); const rg = document.createRange(); rg.selectNodeContents(blk); if (new Set([...rg.getClientRects()].filter((q) => q.width > 2).map((q) => Math.round(q.top / 6))).size >= 2 && blk.children.length === [...blk.children].filter((x) => /^inline/.test(getComputedStyle(x).display)).length) add(out.lh, `${R(parseFloat(bc.fontSize), 0.5)}${/Serif|Songti/.test(bc.fontFamily.split(',')[0]) ? '宋' : '黑'} ×${lh ? (lh / parseFloat(bc.fontSize)).toFixed(2) : 'normal'}`, blk); } }
     add(out.color, names[c.color] ?? c.color, el, t); if (c.letterSpacing !== 'normal' && c.letterSpacing !== '0px') add(out.ls, `${(parseFloat(c.letterSpacing) / px).toFixed(3)}em`, el, t);
     // 一块字的头一行从哪里起
     let blk = el; while (blk !== root && /^inline/.test(getComputedStyle(blk).display)) blk = blk.parentElement;

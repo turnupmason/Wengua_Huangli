@@ -72,7 +72,7 @@ export const kidsFor = (jia: Jia, event: EventId | 'all', today: string) => (LIV
   && (!BABY_EV.has(event) || k.birth >= shiftDay(today, -365)));
 const BABY_EV = new Set<EventId | 'all'>(['manyue', 'bairi', 'titai']);
 /** 网址、本机记的「为谁办」（孩子生年干支或生肖带序号；self；丈夫、妻子）→ 下标（-1 主事人，-2 另一位，≥0 孩子）。 */
-export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string }[]): number | null {
+export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth: string; time?: string }[]): number | null {
   if (!t) return null;
   if (t === 'self') return -1;
   if (t === '丈夫' || t === '妻子') return jia.single ? -1 : (t === '妻子') === wifeLead(jia) ? -1 : -2;
@@ -80,7 +80,7 @@ export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth
   const zo = ZHI12.includes(t[0]);
   const [g, n] = zo ? [t[0], Number(t.slice(1)) || 1] : [t.slice(0, 2), Number(t.slice(2)) || 1];
   let c = 0;
-  const i = kids.findIndex((k) => (zo ? yearGz(k.birth)?.[1] : yearGz(k.birth)) === g && ++c === n);
+  const i = kids.findIndex((k) => (zo ? yearGz(k.birth, k.time)?.[1] : yearGz(k.birth, k.time)) === g && ++c === n);
   return i >= 0 ? i : null;
 }
 /** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
@@ -142,7 +142,7 @@ export function pickArgs(i: PickInput) {
   const oneSelf = whoAsk && FOR_WHO.has(event) && !linkGz && !otherGz && (whoSel === null || (whoSel >= 0 && !(kids[whoSel]?.birth <= today)));
   const whoIdx = !whoAsk ? -1 : unpicked ? -3 : oneSelf ? -1 : whoSel === null || whoSel >= kids.length || whoSel < -2 || (whoSel < 0 && KID_EVENTS.has(event)) || (whoSel === -2 && !otherGz) ? kidDefault : whoSel;
   const kid = whoIdx >= 0 ? kids[whoIdx] : undefined;
-  const kidGz = kid ? yearGz(kid.birth) : linkGz;
+  const kidGz = kid ? yearGz(kid.birth, kid.time) : linkGz;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日；只发干支与坐山
   const zang = ZANG_EVENTS.has(event) && !LIVING_EV.has(event);
   const wangEv = WANG_EVENTS.has(event) && !LIVING_EV.has(event);

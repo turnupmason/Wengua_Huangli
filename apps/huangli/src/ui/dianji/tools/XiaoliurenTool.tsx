@@ -20,7 +20,7 @@ type F = { date: string; time: string; q?: string };
 /** 六宫的白话：一句结论、书上的比喻怎么理解，和常问的四件事（据《玉匣记》《鳌头通书》断语逐句归纳，不加书外的话）。 */
 const READ: Record<string, { tone: Tone; tag: string; head: string; say: string; ban: string; zhao: string; deng: string; cai: string; todo: string }> = {
   大安: { tone: 'ji', tag: '吉', head: '安稳，事事顺', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
-  留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「还没梳妆好」：事情没准备停当，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '还在路上，要多等些时候', cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
+  留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「还没梳妆好」：事情没准备停当，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '人还没往回走，要多等些时候' /* f30-5：原文「去者未回程」，不是已经在路上 */, cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
   速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，可以主动一点。' },
   赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '说话缓一缓，别急着拍板。' },
   小吉: { tone: 'ji', tag: '吉', head: '和和气气，好商量', say: '书上比作「有人来报喜」：诸事和顺，还会有女性亲友带来好消息。', ban: '好商量，谈得成', zhao: '往西南边找', deng: '马上就到', cai: '买卖、交易很顺', todo: '要谈的事，和和气气地谈。' },
@@ -36,6 +36,8 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: R
   return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
 }
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
+/** 分享图、复制文字上「哪天起的课」：不是今年的日子带上公历年月日（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
+export const whenLine = (r: Xlr, date: string, today: string) => (date.slice(0, 4) === today.slice(0, 4) ? `${when(r)}起的课` : `${mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起的课`);
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** 问的是要等结果的（考试、面试、体检报告）：选填哪天出结果，过了那天再问准不准（30 天验收 L01-1）。 */
@@ -147,7 +149,7 @@ export default function XiaoliurenTool() {
               <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
               {!friend && q && !helpKind(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
               {!friend && q && !helpKind(q) && <KeepNote />}
-              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, `${when(res)}起的课`]} />}
+              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
                   <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>
@@ -168,7 +170,7 @@ export default function XiaoliurenTool() {
                   {stepsSay(res).map((s) => <li key={s}>{tidy(s)}</li>)}
                 </ol>
                 <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
-                <p>{tidy(`这一宫应在${g.shuAlt ?? g.shu}这几个数，可看作几天、几个月或几件事。`)}</p>
+                <p>{tidy(`这一宫应在${g.shu}这几个数，可看作几天、几个月或几件事。${g.shuAlt ? `书上这样印，和大安、小吉一样；另有一说是${g.shuAlt}。` : '' /* f30-5：照《玉匣记》印的写，另一说也摆出来，不替书改 */}`)}</p>
               </More>
               <Basis>{tidy('出处：《玉匣记》《鳌头通书》。') /* 设计复审 g5-22：出处行只写出处 */}</Basis>
             </>

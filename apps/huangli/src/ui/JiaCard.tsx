@@ -114,7 +114,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): st
   const at = doors.find((p) => p.name === (place || '家'));
   const rest = doors.filter((p) => p !== at);
   const kids = (j.kids ?? []).map((k) => {
-    const g = yearGz(k.birth);
+    const g = yearGz(k.birth, k.time);
     return `${k.name}${g ? `属${animal(g)}` : ''}`;
   });
   // 第四轮 B-40：两个人的都写以谁为主（「爸妈家」没写）；D-0021 第 23 点：只填了一个人的写「只按一方算」

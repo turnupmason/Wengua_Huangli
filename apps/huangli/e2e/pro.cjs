@@ -15,6 +15,8 @@ const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('o
 const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); }; // 第十一轮 r30-5：选填的默认收起
 const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
+// 第三十批：「今天」钉在这一天。原来跟着真日期走，各段写死的月份（2026-12、2027-03）一过期整段就走不下去。
+const TODAY = '2026-12-24';
 const hash = (page) => page.evaluate(() => location.hash);
 // 有先后次序、冲新人主事人的提醒时，定稿前要先勾「已核对」（第四轮 G-13、G-08）
 // 第六轮 G-74：「已核对」紧挨定稿键
@@ -28,7 +30,7 @@ const dates = (t) => [...t.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map(
 
 // 免费版：委托资料能填、能切家用版、能导出；各项只见开通提示，没有候选、比较、定日；已定稿的单子照常能打印（要会员地址才测）
 async function freePro(page, ctx) {
-  const month = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date()).slice(0, 7);
+  const month = TODAY.slice(0, 7);
   await page.goto(base + '/#/today');
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + '/#/pro');
@@ -99,6 +101,7 @@ async function freePro(page, ctx) {
   const browser = await chromium.launch();
   // 第六轮 O-06：等级按设备时区判时段里能用的时辰，固定东八区，结果不随跑测试的机器所在地变
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai' });
+  await ctx.clock.install({ time: new Date(`${TODAY}T10:05:00+08:00`) }); // 「今天」钉住（同 e2e/screens.cjs），钟照常走
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -180,7 +183,7 @@ async function freePro(page, ctx) {
   const cell = await page.locator('.ps-table tbody td[data-k="农历"]').first().boundingBox();
   assert(cell.width > 120, `手机打印预览按卡片排，农历格宽 ${Math.round(cell.width)}px`);
   assert(!INTERNAL.test(sheet), '日课表不出内部用语');
-  const rowDates = dates(await page.locator('.ps-table tbody').textContent());
+  const rowDates = dates((await page.locator('.ps-table tbody tr:not(.ps-end)').allTextContents()).join(' ')); // 第三十批 7-8：落款成了表格最后一行（tr.ps-end），不算进各件事的日期
   assert(rowDates.join() === [...rowDates].sort().join(), `客户日课表按日期先后排：${rowDates.join(' ')}`);
   assert(/属\S [\d、]+ 岁者当天宜谨慎/.test(sheet) && !sheet.includes('先后次序'), '客户日课表印冲煞（宜谨慎），不印先后次序提醒');
   assert((await page.locator('.print-sheet').getByText('某师傅').count()) === 1, '署名只印一次');
@@ -223,7 +226,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
-  await field(page, '从哪个月起').fill('2026-12');
+  await field(page, '从哪个月起').fill('2027-03'); // 第三十批：原来写 2026-12，坐子山那个月只有 12月24日一天能办，太险
   await field(page, '看几个月').selectOption('1');
   assert((await page.locator('label:has-text("女方）生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
@@ -237,7 +240,7 @@ async function freePro(page, ctx) {
   await final(page);
   await page.click('text=客户日课表');
   const rzSheet = await page.textContent('.print-sheet');
-  assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
+  assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !/新[郎娘]属/.test(rzSheet) /* 第三十批：理由里会有「和宅主（属马）的生肖六合」，要查的是没有新人生肖那一栏 */, '入宅日课表只含入宅一项，无生肖栏');
   assert(rzSheet.includes('大门朝南（坐子山）') && rzSheet.includes('宅主庚午年生') && rzSheet.includes('女主人壬申年生'), '入宅日课表印朝向、宅主与女主人生年（快照里存了）');
   // 第八轮 F28（D-0035 C）：分金在资料区选填，没填不印空栏
   assert(!rzSheet.includes('分金：'), '没填分金的单子不印空的分金栏（F28）');

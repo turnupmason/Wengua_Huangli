@@ -127,9 +127,9 @@ describe('怀着的（L05-K）', () => {
 });
 
 describe('交节那天（10-L、r14-7、19-I）', () => {
-  it('傍晚五点以后说「今晚…交小寒，平常事照常」，白天那句不动', async () => {
+  it('傍晚五点以后说「今晚…才到小寒，今天不用挑钟点」，白天那句不动', async () => {
     let c = page('2027-01-05', '19:30');
-    await until(() => expect(T(c, '.leaf-hours')).toMatch(/今晚22:10交小寒，平常事照常/));
+    await until(() => expect(T(c, '.leaf-hours')).toMatch(/今晚22:10才到小寒，今天不用挑钟点/));
     cleanup();
     c = page('2027-01-05', '08:30');
     await until(() => expect(T(c, '.leaf-hours')).toMatch(/小寒|时/));

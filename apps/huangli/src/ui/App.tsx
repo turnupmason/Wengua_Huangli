@@ -526,12 +526,12 @@ export function App() {
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
-            <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
           <Suspense fallback={<Opening name="典籍" />}>
-            <DianjiView key={nav} hash={route.hash} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
           </Suspense>
         )}
       </PageBoundary></main>

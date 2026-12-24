@@ -140,7 +140,7 @@ describe('第二十三批：小鹿、小庄报的', () => {
   it('一句话里「大事」不说两遍（p16d-1）', async () => {
     const { talkOf } = await import('../src/domain/talk');
     const { digestOf } = await import('../server/digest');
-    const cells = [{ k: 'shi', name: '平常办事', word: '缓一缓', say: '大事不赶今天' }, { k: 'ren', name: '平常见面', word: '照常', say: '该见谁见谁' }] as never;
+    const cells = [{ k: 'shi', name: '办事', small: true, word: '缓一缓', say: '大事不赶今天' }, { k: 'ren', name: '和人', small: true, word: '照常', say: '该见谁见谁' }] as never;
     for (const t of digestOf('2027-01-05', 40).map((x) => talkOf(x, cells))) expect((t.say.match(/大事不赶/g) ?? []).length, `${t.d} ${t.say}`).toBeLessThan(2);
   });
   it('领完证，七天内不推办婚礼（p13d-4）', async () => {

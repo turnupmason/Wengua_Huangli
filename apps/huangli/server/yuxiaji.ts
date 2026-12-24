@@ -42,6 +42,7 @@ import { LunarMonth, Solar, ShouXingUtil } from 'lunar-javascript';
 import '../src/domain/lunarCache';
 import { EVENT_LIST, ymd, type Couple, type EventId, type Level } from '../src/domain/almanacShared';
 import { jieClock } from '../src/domain/jiaojie';
+import { TIANDE, YUEDE } from '../src/domain/ganzhi';
 // 《剋择讲义》六十女逐女列便吉凶总局（docs/sources/data/B050-60nv.json 的副本；tests/rule-1100.test.ts 校验两份一致）。
 import NV60 from './data/B050-60nv.json';
 
@@ -304,11 +305,7 @@ export function jiuxing(f: DayFacts) {
   return { star, ...JIUXING_TEXT[star], note: '以上九星，惟煞贡、直星、人专三星能解诸凶，百事大吉。' };
 }
 
-/** 天德、月德、月德合（节气月）。 */
-const TIANDE: Record<string, string> = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '巳', 丑: '庚' };
-// 月德二、六、十月（卯、未、亥月）取甲：《协纪辨方书》卷五引《历例》「二、六、十月在甲」，月表同；
-// 《玉匣记》正表作「申」，书内月德歌、月德合表都指向甲，「申」为误字（docs/sources/books/B018.md、B007.md 5.1）。
-const YUEDE: Record<string, string> = { 寅: '丙', 午: '丙', 戌: '丙', 亥: '甲', 卯: '甲', 未: '甲', 申: '壬', 子: '壬', 辰: '壬', 巳: '庚', 酉: '庚', 丑: '庚' };
+/** 天德、月德、月德合（节气月）。天德、月德两张表在 src/domain/ganzhi.ts（推算「小儿关煞」同用一份，第三十批）。 */
 const YUEDEHE: Record<string, string> = { 寅: '辛', 午: '辛', 戌: '辛', 亥: '己', 卯: '己', 未: '己', 申: '丁', 子: '丁', 辰: '丁', 巳: '乙', 酉: '乙', 丑: '乙' };
 export function deShen(f: DayFacts): string[] {
   const out: string[] = [];

@@ -12,5 +12,5 @@ export function GuonianGo({ today }: { today: string }) {
 }
 export function WeekGo({ today }: { today: string }) {
   const sun = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;
-  return <a className="week-go" href="#/zhou">{sun ? '下周怎么安排' : '这一周怎么安排'}<span className="go" aria-hidden="true"> ›</span></a>;
+  return <a className="week-go" href="#/zhou"><span><b>{sun ? '下周' : '这一周'}</b>怎么安排<span className="go" aria-hidden="true"> ›</span></span></a>; // 行头加粗，和上下几行一个样
 }

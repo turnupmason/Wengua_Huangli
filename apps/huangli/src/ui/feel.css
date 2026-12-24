@@ -23,7 +23,7 @@
 .app :is(.go-rows > :is(a, button, p), .week-go, .leaf .ta-add) { position: relative; display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn); text-align: left; text-decoration: none; }
 .app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) { padding-right: 22px; cursor: pointer; }
 .app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
-.app :is(.go-rows > *, .week-go > span) > b { margin-right: .5em; font-weight: 600; }
+.app :is(.go-rows > *, .week-go > span, .leaf .ta-add) > b { margin-right: .5em; font-weight: 600; }
 .app .today-next.go-rows { display: block; padding-block: 0; }
 .app .today-next.go-rows > :first-child { border-top: 0; }
 

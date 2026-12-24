@@ -169,3 +169,19 @@
 | 日课单 | 横排单子字大一号、一步一行；安葬单的做七列成一格一格，存成的图也有 | `ui/pro.css`、`domain/redSheetImage.ts` |
 | 解梦 | 分类改成一颗一颗；会员从链接进来直接出结果 | `ui/dianji/Tools.tsx` |
 | 小组件 | 和 App 同一张日签：大字日子、农历、宜忌、好钟点 | `ios/App/HuangliWidget/Almanac.swift` |
+
+### 2026-12-24 又加的（为什么见 D-0047；各组的在合并后补）
+
+| 哪里 | 改了什么 | 文件 |
+|---|---|---|
+| 全站 | `tidy(text, min, mid)` 多了第三个参数：这段字在一句话中间（前面还有字）时传 true，开头的开括号不当行首；句中一块不拆的引号、括号用新组件 `Nw`。同一句的字放进同一次 `tidy()`，别写「文字{tidy(…)}」 | `ui/tidy.tsx` |
+| 全站 | 不拆的块不以空格打头（空格留在块外），推算结果里「还有 12 天」的空格不再被吃 | `ui/tidy.tsx` |
+| 全站 | 几部书名挨着排的「》《」收半格；引号里六个字以内的词不拆两行 | `ui/day-detail.css`、`ui/tidy.tsx` |
+| 选日子 | 点「换一天」：回到顶上，多一行「××还定在×月×日。在下面另挑一天，点「换成这天」才换。」＋「不换了」（`.pick-swapping`，话在左、按钮在右）；顶上那张卡小字写「原来定的」 | `ui/PickView.tsx`、`ui/pick.css` |
+| 选日子 | 点「已经办完了」：问「哪天办的」那一句带回屏上；辞职、年后开工那张单子点「换一天」同样 | `ui/NextThing.tsx`、`ui/OwnDays.tsx` |
+| 选日子 | 进来看的这件事已经定了日子的，等定好的那张卡的内容到了再画（最多 2 秒），不先短后长 | `ui/PickView.tsx` 的 `ready()` |
+| 选日子 | 搜索认老黄历上的用事名（嫁娶、会亲友、订盟、作灶……），结果行先说这个词是什么、在这里看哪一件 | `domain/eventSearch.ts`、`ui/common.tsx` |
+| 今日 | 「今天对你」四格名字固定：和人、办事、花钱、出门；右边的「›」落在同一条线上 | `domain/forMe.ts`、`redesign.css` |
+| 典籍首页 | 「《历学会通》收在《选择》卷五，在这里读」自己一段（`.pro-intro.dj-intro-2`） | `ui/dianji/DianjiView.tsx`、`redesign.css` |
+| 检查 | 新脚本 `e2e/line-start.cjs`（行首开括号、行中贴字、引号短词拆行）；`e2e/press-audit.cjs` 加 `RESULTS=1` 连结果页的按钮一起量 | `e2e/` |
+| 选日子 | 搜索到得了每一样推算：搜名字或常说的叫法（论日、迎亲、灶口、水路、犯关……）给一条「推算 › ××」；对上了事项的，事在前、推算另给一条 | `domain/eventSearch.ts`、`domain/searchAsk.ts` |

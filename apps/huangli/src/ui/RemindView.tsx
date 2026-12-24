@@ -74,7 +74,7 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
   return <><div className="remind-chips" role="group" aria-label="我拜的神">
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
-  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
+  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what?.includes(x.name) ? x.what : x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
   <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，')}<span className="alm-nw">自己记一个<span className="go" aria-hidden="true"> ›</span></span></a></p></>;
 }
 const NO_PICK = <>{tidy('还没有定下的日子。')}<a className="alm-nw" href="#/pick">去选日子<span className="go" aria-hidden="true"> ›</span></a></>;

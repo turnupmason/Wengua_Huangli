@@ -20,6 +20,7 @@ import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
 import { doneDates, dropHold, heldDates, lineItems, nextDays, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { driveDay, driveRuns, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { renoNow } from '../services/reno';
@@ -198,16 +199,18 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
 /** 办过的事：一直留着，写事名、哪天、顺不顺利（D-0042 第二节第 2 条）。 */
 function DoneCard({ today }: { today: string }) {
   useOpen(today);
-  const xs = doneDates(today);
+  // 每周出车的那几天过了就算办完，合成一行；那几天里单独登记过的出远门是同一趟，不另列（N12-J）
+  const car = useDrive(), run = driveRuns(today, car);
+  const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.from && x.date >= run.from && driveDay(x.date, car)));
   const [all, setAll] = useState(false);
   const [ask, setAsk] = useState('');
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
-  if (!xs.length) return null;
+  if (!xs.length && !run.n) return null;
   return (
     <section ref={box} className="remind-card">
       <h2>办过的事</h2>
-      <ul className="home-rows">{xs.slice(0, all ? undefined : 6).map((x) => (
+      <ul className="home-rows">{run.n > 0 && run.last && <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
         <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
           <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
           <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>

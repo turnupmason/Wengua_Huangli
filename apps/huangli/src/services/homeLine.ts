@@ -220,7 +220,18 @@ export interface Soon { step?: Step; name: string; date: string; show: string; h
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
-export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
+export const soonSaid = (): Soon[] => { const s = soonSaved(), key = soonKey(), near = s?.key === key ? s.items : []; return far?.key.endsWith(`\n${key}`) ? [...near, ...far.items.filter((x) => !near.some((v) => v.name === x.name && v.date === x.date))] : near; };
+/** 翻到存的那 40 天以外的某一天（从「我的」点家里的日子进来）：那天和第二天的忌日、做七、生日另算一回，只留在这次打开里，首句、上香钟点那行照样说（g29：40 天以外的忌日首句不提）。 */
+let far: { key: string; items: Soon[] } | undefined;
+let farGo: { key: string; p: Promise<void> } | undefined;
+/** 那天不在存的那份里的，要另算。没记过家里人的不用。 */
+export const farDay = (d: string): boolean => { const s = soonSaved(); return !!localStorage.getItem('huangli.family.v1') && !(s?.key === soonKey() && daysTo(d, s.at) < 40 && d >= s.at); };
+export function withFar(d: string): Promise<void> {
+  const key = `${d}\n${soonKey()}`;
+  if (!farDay(d) || far?.key === key) return Promise.resolve();
+  if (farGo?.key !== key) farGo = { key, p: import('./homePlan').then((m) => m.soonDays(d)).then((xs) => { far = { key, items: xs.filter((x) => (x.sang || /生日$/.test(x.name)) && x.is && !x.fest && !x.due && !x.step && !x.reno && daysTo(x.date, d) >= 0 && daysTo(x.date, d) <= 1) }; }, () => {}) };
+  return farGo.p;
+}
 let going: { at: string; p: Promise<boolean> } | undefined;
 /** 农历的那些算好存本机；几处同时要的只算一回。存下了给 true：手机存满了的，不再一遍遍重算。 */
 export function loadSoon(today: string): Promise<boolean> {

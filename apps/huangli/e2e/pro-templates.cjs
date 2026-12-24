@@ -61,7 +61,7 @@ async function check(page, template, home, engine) {
   await page.locator('.pro-versions button').first().click();
   await page.waitForSelector('.print-sheet');
   const sheet = page.locator('.print-sheet');
-  assert.equal(await sheet.locator('tbody tr').count(), templates[template].length);
+  assert.equal(await sheet.locator('tbody tr:not(.ps-end):not(.ps-tail)').count(), templates[template].length); // 第三十批 7-8：落款行、拆下跟落款走的尾巴行不算一件事
   if (template === '入宅') {
     assert.deepEqual(await sheet.locator('td[data-k="用事"]').allTextContents(), ['安床', '入宅']);
     if (home) assert(!(await sheet.innerText()).includes('原项目顺序')); else assert.match(await sheet.innerText(), /原项目顺序为入宅、安床/);
