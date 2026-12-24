@@ -51,7 +51,7 @@ export function goSay(at: string, bad: string | undefined, best = '', car = fals
   const h = clockH(at), clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);
   const no = inside(spans(bad)), yes = inside(spans(best));
-  if (no) return `你 ${clock}走，正赶上要避开的 ${span(no)} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1]} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
+  if (no) return `你 ${clock}走，正赶上要避开的 ${span(cut(no, h))} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1]} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
   if (yes) return `你 ${clock}走，正在好钟点里`;
   if (bad === undefined) return `你 ${clock}走，近了再说要不要避开`;
   const next = spans(bad).filter(([a]) => a > h).sort((a, b) => a[0] - b[0])[0];

@@ -294,6 +294,11 @@ describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、
     expect(n).toBeGreaterThan(50);
     expect(cut).toBeGreaterThan(10);
   });
+  it('四格「出门」那一小格放得下：半夜那段不写，最多两段（N12f-1：1/19 大字号切掉 21–23 点）', () => {
+    const cells = [...digestOf('2026-12-24', 60), ...digestOf('2027-04-23', 60)].map((x) => leftOf(x.v ?? '', 5));
+    expect(leftOf(digestOf('2027-01-19', 1)[0].v!, 5)).toBe('9–11、21–23 点');
+    for (const v of cells) { expect((v.match(/–/g) ?? []).length, v).toBeLessThan(3); expect(v.length, v).toBeLessThan(15); }
+  });
   it('首页点开「今天出车」：往后八趟一趟一行；说不跑了，收走，留一句话', async () => {
     at('2026-12-29T05:40');
     let list = '';
