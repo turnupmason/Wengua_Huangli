@@ -10,11 +10,11 @@
 
 /* 表单与会员卡跟随账号内容加载。弹层外框、关闭按钮和载入提示保留在主样式。 */
 .acct-lede { color: var(--mo-2); margin-bottom: 14px !important; }
-.acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.7; }
+.acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.6; }
 .acct-fine a, .acct-legal a { color: var(--mo-2); }
 .acct-note { margin-top: 10px !important; padding: 9px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--mo); }
 .acct-note.is-bad { background: var(--xiong-bg); color: var(--xiong); }
-.acct-dev { margin-top: 10px !important; padding: 6px 10px; border-radius: 8px; border: 1px dashed var(--jin); color: var(--jin); font-size: var(--fs-xs); }
+.acct-dev { margin-top: 10px !important; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--jin); color: var(--jin); font-size: var(--fs-xs); }
 
 /* 登录 */
 .acct-social { display: grid; gap: 10px; }
@@ -58,14 +58,14 @@
 .acct-link.is-danger { min-height: 0; padding: 0; color: var(--mo-3); font-size: var(--fs-xs); }
 
 /* 为开通而来 */
-.acct-pitch { margin-bottom: 18px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(180deg, rgba(160, 135, 87, 0.12), rgba(160, 135, 87, 0.03)); border: 1px solid var(--rule); }
+.acct-pitch { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(160, 135, 87, 0.12), rgba(160, 135, 87, 0.03)); border: 1px solid var(--rule); }
 .acct-pitch-price { margin: 10px 0 4px !important; color: var(--jin); font-weight: 600; }
 
 /* 已登录 */
 .acct-who { display: flex; align-items: center; gap: 12px; padding: 6px 0 14px; }
 .acct-avatar { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-2xl) var(--hd); }
 .acct-name { font: 600 var(--fs-lg) var(--hd); }
-.acct-status { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule-2); background: var(--leaf); }
+.acct-status { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); }
 .acct-status.is-member { border-color: color-mix(in srgb, var(--ji) 45%, transparent); background: var(--ji-bg); }
 .acct-status.is-error { border-color: color-mix(in srgb, var(--xiong) 40%, transparent); }
 .acct-status .acct-muted { margin-top: 4px !important; }
@@ -78,11 +78,11 @@
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .acct-pitch .acct-perks { margin: 0; }
 .acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); word-break: keep-all; overflow-wrap: break-word; } /* 只在标点处折行，不拆「文昌位」 */
-.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--mo); font-weight: 700; }
+.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--mo); font-weight: 600; }
 
 .acct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .acct-plan {
-  position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 14px; border: 1.5px solid var(--rule-2);
+  position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 12px; border: 1.5px solid var(--rule-2);
   background: var(--leaf); color: var(--mo); text-align: left; cursor: pointer;
 }
 .acct-plan.is-best { border-color: var(--zhu); box-shadow: 0 10px 24px -18px var(--zhu); }
@@ -90,7 +90,7 @@
 .acct-plan:disabled { opacity: 0.6; cursor: default; }
 .acct-plan-tag { position: absolute; top: -10px; right: 10px; padding: 0 8px; border-radius: 999px; background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-xs)/1.8 var(--sn); }
 .acct-plan-name { font: 600 var(--fs-md) var(--hd); }
-.acct-plan-price { font: 700 var(--fs-lg) var(--sn); font-variant-numeric: tabular-nums; }
+.acct-plan-price { font: 600 var(--fs-lg) var(--sn); font-variant-numeric: tabular-nums; }
 .acct-plan-sub { color: var(--mo-3); font-size: var(--fs-xs); }
 .acct-plan.is-best .acct-plan-sub:first-of-type { color: var(--zhu); font-weight: 600; }
 @media (max-width: 340px) { .acct-plans { grid-template-columns: 1fr; } }
@@ -130,12 +130,12 @@
 .acct-trial { margin: 0 !important; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
 .acct-me .acct-trial { margin-top: 16px !important; }
 /* 第十一轮 r28-4：试用怎么收钱，三句 */
-.acct-steps { margin-top: 12px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.acct-steps { margin-top: 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .acct-steps ol { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.4em; }
 .acct-steps p { margin: 6px 0 0; }
 .acct-steps .add-cal { margin-top: 8px; }
 .app .acct-steps .add-cal > button { background: none; border-color: var(--rule-2); color: var(--mo); }
-.acct-plan-go { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-sm)/1.5 var(--sn); }
-.acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--leaf); border: 1px solid var(--rule-2); }
+.acct-plan-go { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-sm)/1.5 var(--sn); }
+.acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }

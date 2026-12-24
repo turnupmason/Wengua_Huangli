@@ -29,12 +29,12 @@
 .app .dj-books a > span:not(.alm-nw) { overflow-wrap: anywhere; }
 
 /* p26-1：书名下一眼看出有没有原文 */
-.dj-kind { margin: 8px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
+.dj-kind { margin: 8px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-kind .dj-tag { margin: 0 8px 0 0; }
 
 /* 第十一轮 r26-9、r26-10：原文的记号说明、简体对照、复制这一段 */
-.dj-signs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
-.dj-signs button, .dj-only { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
+.dj-signs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
+.dj-signs button, .dj-only { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-only { margin-top: 8px; }
 .dj-only[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); }
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }

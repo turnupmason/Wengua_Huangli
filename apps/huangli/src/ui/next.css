@@ -4,6 +4,7 @@
 .home-days.is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
 :is(.home-days, .next-thing) :is(h2, h3, p, ul) { margin: 0; }
 :is(.home-days, .next-thing) :is(h2, h3) { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
+:is(.home-days, .next-thing) h2 { font: 600 var(--fs-lg) / 1.4 var(--hd); } /* 卡片标题比下面每行的标签高一级 */
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
 .app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
@@ -27,7 +28,7 @@
 .home-form > label { display: grid; gap: 4px; }
 .home-form > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
-.home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-names label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .home-names input[type='checkbox'], .next-prep input { flex: none; width: 22px; height: 22px; margin: 0; }
@@ -39,6 +40,7 @@
 .next-steps li:first-child { border-top: 0; }
 .next-steps li > span { display: grid; }
 .next-steps li > :is(time, a, button) { white-space: nowrap; }
+.next-steps li > a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽 */
 .next-steps li > :is(.home-acts, .home-form, p) { grid-column: 1 / -1; margin-block: 6px; }
 .next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
 .alm-pick > .next-thing { margin: 12px 0; } /* 搜「出车」的，每周哪几天放在答案卡下面 */

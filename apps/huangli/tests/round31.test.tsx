@@ -23,6 +23,16 @@ describe('点了以后的回应', () => {
     expect(heard).toHaveBeenCalled();
     expect(screen.queryByText('撤回')).toBeNull();
   });
+  it('「取消定日」也一样能撤回（2026-12-24：原来点了就没，没有一句话）', async () => {
+    const was = '{"banjia":["2027-03-06"]}';
+    localStorage.setItem('huangli.picked.v1', was);
+    render(<><button onClick={() => localStorage.removeItem('huangli.picked.v1')}>取消定日</button><Feel /></>);
+    fireEvent.click(screen.getByText('取消定日'));
+    const back = await screen.findByText('撤回');
+    expect(back.closest('p')!.textContent).toContain('已取消定日');
+    fireEvent.click(back);
+    expect(localStorage.getItem('huangli.picked.v1')).toBe(was);
+  });
   it('没动资料的「去掉」不冒那一句', async () => {
     render(<><button aria-label="去掉">去掉</button><Feel /></>);
     fireEvent.click(screen.getByText('去掉'));

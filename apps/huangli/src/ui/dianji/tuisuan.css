@@ -1,7 +1,7 @@
 /* 推算首页（#/tuisuan）：第十轮 p22-8、p21-6——「常用」四项在最上，手机两列小卡，二十项两屏内看完 */
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
-.app .dj-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0 0 6px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
+.app .dj-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0 0 6px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
 .app .dj-tuisuan .dj-tools .alm-member-tag { display: block; width: fit-content; margin: 4px 0 0; } /* 「已用，可改 1 次」另起一行时不缩进 */
 @media (min-width: 681px) {
@@ -20,7 +20,7 @@
   .app .dj-tuisuan .dj-tools a { align-content: start; gap: 0; min-height: 64px; padding: 9px 12px; border: 1px solid var(--rule-2); border-radius: 12px; }
   .app .dj-tuisuan .dj-tools a::after { content: none; }
   .app .dj-tuisuan .dj-tools b { font-size: var(--fs-md); line-height: 1.5; }
-  .app .dj-tuisuan .dj-tools small { line-height: 1.45; }
+  .app .dj-tuisuan .dj-tools small { line-height: 1.5; }
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tuisuan .dj-tools { grid-template-columns: minmax(0, 1fr); }
 }
 /* 工具页顶上（第十轮 p32-5）：一行说明，右边「怎么用」，点开在下面铺满 */
@@ -28,9 +28,9 @@
 .app .dj-toolpage .dj-tintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 0; padding: 0; border: 0; background: none; }
 .app .dj-toolpage .dj-tintro-use { flex: 1 1 0; color: var(--mo-2); }
 .app .dj-toolpage .dj-tintro-more[open] { flex: 1 0 100%; padding-bottom: 8px; }
-.app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo); }
+.app .dj-toolpage .dj-tintro-more > p { margin: 0 0 10px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .app .dj-tool-back { margin: 12px 0 0; }
-.app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 500 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
+.app .dj-tool-back a { display: inline-block; min-height: 44px; line-height: 44px; font: 400 var(--fs-md)/44px var(--sn); color: var(--mo-2); text-decoration: none; }
 /* 解梦：《解梦大全》先露三行 */
 .app .dj-tool .dj-chips.dj-dream-parts { margin: 14px 0; }
 .app .dj-tool .dj-dream-parts button[aria-pressed="true"] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
@@ -44,7 +44,7 @@
 
 /* p36-7：结论下问一句要不要把生日存进「我家」 */
 .dj-save { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--rule-2); border-radius: 12px; }
-.dj-save p, p.dj-save { font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
+.dj-save p, p.dj-save { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .dj-save p { margin: 0; }
 .app .dj-save > button.dj-inline { display: block; min-height: 44px; margin: 0; padding: 0; white-space: normal; text-align: left; }
 .app .dj-save > button.dj-inline .alm-nw { display: inline; } /* 不断行的小段是 inline-block，下划线断成几截 */

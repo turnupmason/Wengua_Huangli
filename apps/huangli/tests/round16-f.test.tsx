@@ -177,7 +177,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-16 最近的好日子按 44px 行距', /\.app \.today-next:has\(button \+ button\) \{ line-height: 3; \}/],
     ['F-16 先看这几句与第一行链接隔开', /\.app \.alm-notes\[open\] > summary \{ margin-bottom: 10px; \}/],
     ['F-17 箭头在格子左上角里面', /\.app \.alm-cell \.alm-mv \{ top: 8px; left: 9px;/],
-    ['F-19 上香一句与两栏对齐', /\.app \.leaf-yiji > \.leaf-xiang \{ padding-inline: 18px; \}/],
+    ['F-19 上香一句与两栏对齐', /\.app \.leaf-yiji > \.leaf-xiang \{ padding-inline: 16px; \}/],
     ['F-20 日课单页不横向溢出', /\.app \.print-wrap \{ grid-template-columns: minmax\(0, 1fr\); \}/],
     ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest\[data-three\] \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));

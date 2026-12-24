@@ -7,6 +7,7 @@ const FULL = { ...TWO, 'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: 
 const N = '2026-12-24T10:05';
 const s = (name, hash, ls = {}, at = N) => ({ name, hash, ls: J(ls), at });
 const TOOLS = ['qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
+exports.SEED = { ME, TWO, FULL }; // 别的走查脚本也用这几份虚构资料
 exports.STATES = [
   s('今日-新来', '#/today'), s('今日-填了生日', '#/today', ME), s('今日-有事', '#/today', FULL), s('今日-半夜', '#/today', ME, '2027-01-04T01:15'), s('今日-别的日子', '#/today?d=2027-01-05', ME),
   s('选日子-没选事', '#/pick'), s('选日子-理发', '#/pick?e=titou', ME), s('选日子-搬家', '#/pick?e=banjia', FULL), s('选日子-婚嫁', '#/pick?e=jiaqu&m=2027-10', TWO), s('选日子-安葬', '#/pick?e=anzang', TWO), s('选日子-考试', '#/pick?e=kaoshi'), s('选日子-点开一天', '#/pick?e=qianyue&d=2026-12-29', ME),

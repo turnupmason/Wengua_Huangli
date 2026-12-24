@@ -4,8 +4,8 @@
 .app .today-page .leaf .today-hero { display: block; margin: 0 0 10px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 .app .today-page .leaf .today-hero:has(> .today-often-pick) { overflow: clip; }
 .app .today-page .leaf .today-hero > .today-often-head { display: flex; align-items: center; gap: 4px; margin: -6px 0 -8px; }
-.app .today-page .leaf .today-hero > .today-often-head > p { flex: 1 1 auto; display: block; min-width: 0; margin: 0; padding: 8px 0; text-align: left; line-height: 1.35; }
-.app .today-page .leaf .today-hero > .today-often-head > p b { display: inline; text-align: left; color: var(--mo); font: 600 var(--fs-md)/1.35 var(--sn); }
+.app .today-page .leaf .today-hero > .today-often-head > p { flex: 1 1 auto; display: block; min-width: 0; margin: 0; padding: 8px 0; text-align: left; line-height: 1.4; }
+.app .today-page .leaf .today-hero > .today-often-head > p b { display: inline; text-align: left; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); }
 .app .today-page .leaf .today-hero > .today-often-head > p b > span { display: inline; }
 .app .today-page .leaf .today-hero > .today-often-head > button { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font: 400 var(--fs-sm) var(--sn); }
 .app .today-page .leaf .today-hero > .today-often-head > button.more { color: var(--mo); font-weight: 600; padding-right: 0; }
@@ -14,14 +14,14 @@
 .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='6'], .app .today-page .leaf .today-hero .today-quick > div[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.app .today-page .leaf .today-hero .today-quick > div > .is-often { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 2px; font-size: var(--fs-md); line-height: 1.2; text-align: center; white-space: normal; }
+.app .today-page .leaf .today-hero .today-quick > div > .is-often { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 2px; font-size: var(--fs-md); line-height: 1.2; text-align: center; white-space: normal; }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { font-size: var(--fs-sm); }
 @media (max-width: 680px) {
   html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] { gap: 4px; }
   html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { padding-inline: 0; }
   html:not([data-fs='2'], [data-fs='3']) .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often > b { padding-inline: 1px; font-size: min(var(--fs-xs), 2.95vw); }
 }
-.app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: normal; max-width: 100%; box-sizing: border-box; padding-inline: min(6px, 1vw); line-height: 1.25; } /* 五格时「1月15日次吉」比格子宽，日期和等级分两行 */
+.app .today-page .leaf .today-hero .today-quick > div > .is-often > b { margin: 0; white-space: normal; max-width: 100%; box-sizing: border-box; padding-inline: min(6px, 1vw); line-height: 1.3; } /* 五格时「1月15日次吉」比格子宽，日期和等级分两行 */
 /* 不宜的用灰，不用一排红（p28-1、p39-4、p24-9）；详情里照旧写大凶 */
 .app .today-page .leaf .today-hero .today-quick > div > .is-often > b:not(.is-yi) { background: var(--rule); color: var(--mo-2); }
 .app .today-page .leaf .today-hero > .today-often-tip { margin: 2px 0 0 !important; text-align: left; font-size: var(--fs-sm); line-height: 1.4; }
@@ -64,7 +64,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* —— 第十轮复测 J 组 —— */
 /* 明天、接着看：宜忌正下面第一行，一件一行，44 高（p39-1、p33-N4） */
 /* 晚上 9 点以后先给明天的那张（D-0042，L02-1） */
-.app .today-page .leaf.today-tm { margin-bottom: 14px; padding: 6px 18px; }
+.app .today-page .leaf.today-tm { margin-bottom: 14px; padding: 6px 16px; }
 .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
 @media (max-width: 680px) {  } /* 大字号首屏紧，只留「›」 */
@@ -73,7 +73,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .fang-mark { width: 1.25em; height: 1.25em; margin: 0 .1em 0 .25em; vertical-align: -.25em; fill: none; stroke: var(--mo-3); stroke-width: 1.5; }
 .app .fang-mark .is-to { fill: var(--zhu); stroke: none; }
 /* 时辰盘「长途避」（p07-6） */
-.app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 6px; background: transparent; color: var(--xiong); font-size: var(--fs-xs); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
+.app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 4px; background: transparent; color: var(--xiong); font-size: var(--fs-xs); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
 /* 其余事项里的丧葬、农事、养殖（p03-6） */
 .app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
@@ -84,7 +84,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .zl-clock li .zl-now.is-pre.is-old { color: var(--mo-3); box-shadow: none; font-weight: 400; }
 /* 实底格子（大吉、大凶）上的小签垫卡片底，红字才看得清 */
 .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-now:is(.is-pre, .is-far) { background: var(--leaf); box-shadow: none; }
-.app .leaf-free-more { grid-column: 1 / -1; margin: 0; padding: 0 18px 10px; border-radius: 0; background: none; color: var(--mo-2); font-size: var(--fs-md); }
+.app .leaf-free-more { grid-column: 1 / -1; margin: 0; padding: 0 16px 10px; border-radius: 0; background: none; color: var(--mo-2); font-size: var(--fs-md); }
 .app .zl-clock li[data-lv]:not(.is-off) .zl-now:is(.is-pre, .is-far) span { color: inherit; }
 
 /* —— 第十一轮首屏版面（真 Safari 屏高 714、底栏 653） —— */
@@ -111,12 +111,13 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 有一格多出一两行时，各格的时辰名照样在一条线上；交节那天小标在名字上面，才从下面对齐 */
 .app .zl-clock:not(:has(> li.is-pre)) > li { align-content: start; }
 .app .zl-clock li .zl-ok.is-heed { color: var(--xiong); font-weight: 600; }
-.app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-ok { color: #f6efe3; }
+.app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-ok { color: var(--on-ji); }
+@media screen and (prefers-color-scheme: dark) { .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-ok { color: var(--mo); } }
 /* 日期旁的小三角、标签那行最右的「月历」（r36-3、r36-5） */
 .app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
-.app .leaf-tags .leaf-cal { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 1px 8px; border: 1px solid var(--rule-2); border-radius: 6px; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
+.app .leaf-tags .leaf-cal { position: relative; z-index: 3; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 1px 8px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
 .app .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
-.app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -11px -8px; }
+.app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -6px -8px -11px; }
 .app .leaf-tags .leaf-cal.is-mini { padding-inline: 5px; }
 .leaf-cal.is-mini > span { display: none; }
 .leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }

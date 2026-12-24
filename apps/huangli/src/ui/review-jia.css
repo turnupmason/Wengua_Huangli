@@ -24,7 +24,7 @@
 .app .alm-hours > .alm-hwhy-body { margin: 10px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); }
 
 /* 复审 g2-41：「按你家挑时辰」已在时辰区里，是小标题，不再是衬线大标题；「出处」带箭头，看得出能点 */
-.app .alm-hours .alm-xz-hours > p.alm-xz-head { margin: 0 0 4px; font: 600 var(--fs-sm)/1.6 var(--sn); letter-spacing: .04em; color: var(--mo-2); }
+.app .alm-hours .alm-xz-hours > p.alm-xz-head { margin: 0 0 4px; font: 600 var(--fs-sm)/1.6 var(--sn); letter-spacing: 0.04em; color: var(--mo-2); }
 .app .alm-xz-hours > details.alm-src > summary { gap: 6px; }
 .app .alm-xz-hours > details.alm-src > summary::after { content: '›'; color: var(--mo-3); font-size: var(--fs-lg); line-height: 1; transition: transform .15s; }
 .app .alm-xz-hours > details.alm-src[open] > summary::after { transform: rotate(90deg); }

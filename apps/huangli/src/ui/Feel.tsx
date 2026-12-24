@@ -31,7 +31,7 @@ export function Feel() {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary');
       if (!el) return;
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
-      const label = el.getAttribute('aria-label') ?? '', off = /^[去删]掉/.test(label) && !el.closest('.today-often');
+      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
       const was = mine(), y = scrollY, at = page();
       own = false;
       setTimeout(() => {

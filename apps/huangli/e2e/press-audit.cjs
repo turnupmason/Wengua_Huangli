@@ -31,8 +31,9 @@ const W = +(process.env.W || 402);
         const r = el.getBoundingClientRect(), p = el.parentElement;
         const inline = getComputedStyle(el).display.startsWith('inline') && [...p.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 1);
         // 一行里只有它、可点的地方靠伪元素撑大的，按点得到的范围算
-        const cy = r.top + scrollY, grow = [-1, 1].map((d) => { let g = 0; for (const s of [4, 8, 12, 16]) { window.scrollTo(0, cy - 300); const b = el.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, d < 0 ? b.top - s : b.bottom + s); if (h && (h === el || el.contains(h))) g = s; else break; } return g; });
-        out.push({ i: i++, k, w: Math.round(r.width), h: Math.round(r.height + grow[0] + grow[1]), inline, t: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) });
+        const cy = r.top + scrollY, grow = [-1, 1].map((d) => { let g = 0; for (let s = 1; s <= 16; s++) { window.scrollTo(0, cy - 300); const b = el.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, d < 0 ? b.top - s : b.bottom + s); if (h && (h === el || el.contains(h))) g = s; else break; } return g; });
+        const wide = [-1, 1].map((d) => { let g = 0; for (let s = 1; s <= 16; s++) { const b = el.getBoundingClientRect(); const h = document.elementFromPoint(d < 0 ? b.left - s : b.right + s, b.top + b.height / 2); if (h && (h === el || el.contains(h))) g = s; else break; } return g; }); // 横着也一样：窄的小圆钮靠伪元素撑宽
+        out.push({ i: i++, k, w: Math.round(r.width + wide[0] + wide[1]), h: Math.round(r.height + grow[0] + grow[1]), inline, t: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) });
       }
       window.scrollTo(0, 0);
       return out;
@@ -59,7 +60,8 @@ const W = +(process.env.W || 402);
         for (let i = 0; i < p.length; i += 4) { const e = Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])); if (e > 5) d++; m = Math.max(m, e); }
         return [d / (p.length / 4), m];
       }, [a.toString('base64'), b.toString('base64')]).catch(() => [0, 0]);
-      const dead = diff[0] < 0.08, small = !it.inline && (it.h < 40 || it.w < 40);
+      // 宜、忌那一列词条一行一个、行距 26：加到 40 首屏就装不下四样东西，按 WCAG 2.5.8 的 24 算（超大字时各 44）
+      const least = /leaf-yi-a/.test(it.k) ? 24 : 40, dead = diff[0] < 0.08, small = !it.inline && (it.h < least || it.w < least);
       seen.set(key, { ...it, page: st.name, dead, small, diff });
       if (dead && process.env.OUT) { fs.mkdirSync(process.env.OUT, { recursive: true }); fs.writeFileSync(path.join(process.env.OUT, `${n++}.png`), b); }
     }
