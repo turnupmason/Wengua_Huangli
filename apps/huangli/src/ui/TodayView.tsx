@@ -697,7 +697,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 做七没完、忌日当天和第二天：不问过得顺不顺、准不准（N26-5）
   const sad = !!home.sad?.(today) || !!home.sad?.(addDays(today, -1));
   const lineNear = line.some((x) => daysTo(x.date, today) <= 1);
-  const askBack = !sad && date === today && !asking && askDay !== today && <AskBack today={today} />;
+  const askBack = !CALENDAR_ONLY /* App 首版没有小六壬：存到账号、从文件拿回来的旧占问也不在今日页回访 */ && !sad && date === today && !asking && askDay !== today && <AskBack today={today} />;
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} member={member} />;
   const big = useBigHours(date, member, yiTier, date === clock.day ? clock.h : undefined);
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐

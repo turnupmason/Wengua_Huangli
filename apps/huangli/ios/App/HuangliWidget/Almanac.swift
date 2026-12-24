@@ -209,7 +209,7 @@ struct AlmanacView: View {
     private func lock(_ data: Almanac, _ day: Almanac.Day) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(data.countdown(date) ?? day.t).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-            Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
+            Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).lineLimit(1).minimumScaleFactor(0.7) // 闰月、节气又勾了财神时十五个字，折成两行会把下面钟点那行挤出去
             if !day.h.isEmpty { Text("\(data.say.hour) \(day.h)").font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -476,7 +476,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar > span { white-space: nowrap; ove
 html:is([data-fs='2'], [data-fs='3']) .alm-bar small { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .alm-bar b { font-size: var(--fs-lg); }
 /* 第五轮 L-08：特大、超大字时浮条只留「N 天」和按钮，靠右收成一颗胶囊，不再横着盖住整行正文 */
-html:is([data-fs='2'], [data-fs='3']) .alm-bar { left: auto; right: 12px; width: auto; max-width: calc(100% - 24px); transform: none; }
+html:is([data-fs='2'], [data-fs='3']) .alm-bar { left: auto; right: calc(env(safe-area-inset-right, 0px) + 12px); width: auto; max-width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); transform: none; } /* 横屏时让开灵动岛、圆角那一侧 */
 html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-08：月历角标、等级章不压格：格里的小字仍按 12px 算（随字号档放大），章不超出格子 */
 .alm-cell small { font-size: 0.75rem; }
