@@ -10,7 +10,7 @@ import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { nextSpring } from '../domain/nearBest';
 import { zuoqi } from '../domain/zuoqi';
 import { fetchOften } from '../services/api';
-import { addFamily, cleanName, useFamily } from '../services/family';
+import { FAMILY_HASH, addFamily, cleanName, useFamily } from '../services/family';
 import { answerOf, useOpen } from '../services/homeLine';
 import { chongSay, deathDay } from '../services/homePlan';
 import { holidayDefault } from '../services/holidayRegion';
@@ -54,12 +54,13 @@ export function KeepJi({ death, who }: { death: string; who: string }) {
 export function QiDay({ label, date, today }: { label: string; date: string; today: string }) {
   // 这天到时说不说，跟着「家里的日子」：没记下的先记，光开「定好的日子」那个开关不会响
   const from = [...useFamily().flatMap((x) => (x.kind === 'ji' && x.from ? [x.from] : [])), deathDay() ?? ''].find((d) => d && zuoqi(d).some((z) => z.label === label && z.date === date));
+  const ji = /忌日$/.test(label); // 家里记的每年的忌日，也走这一页
   return (
     <section className="next-thing own-days is-sang" aria-label={label}>
       <h3>{tidy(`${label}，${mdOf(date)}（${weekOf(date)}）`)}</h3>
-      <p>{tidy('日子按过世那天数，是定的，照常办，不用另挑。')}</p>
+      <p>{tidy(ji ? '忌日的日子是定的，照常办，不用另挑。' : '日子按过世那天数，是定的，照常办，不用另挑。')}</p>
       {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" remind={from ? <KeepJi death={from} who="" /> : null} />}
-      <p><a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a></p>
+      <p>{ji ? <a href={FAMILY_HASH}>家里的日子<span className="go" aria-hidden="true"> ›</span></a> : <a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a>}</p>
     </section>
   );
 }

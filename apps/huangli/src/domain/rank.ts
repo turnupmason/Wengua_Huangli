@@ -5,7 +5,7 @@
  */
 import { BOOKS_N, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
-import { guijiSay, hunPlain, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
+import { guijiSay, hunPlain, MINNAN_ONLY, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
 /** 第八轮 X5-3（z5）：说到的书只有一部（下面「每部书怎么说」写「1 部说可以」）时，不说「古书都说可以」，说「只有《某书》说到，说可以」（同日课单）。 */
 export const oneBook = (z: Pick<AlmanacJudgedData['zonghe'] & object, 'yes' | 'no' | 'slot'> | undefined, t: string) =>
@@ -141,7 +141,7 @@ export const bestIn = (only: string, hour?: string): string | undefined => {
 /** 两样都说的地方同一个写法：「只有 15–19 点能用，15–17 点最好」；只说一个钟点的地方都说最好的那段。 */
 export const onlyBest = (only: string, hour?: string): string => (bestIn(only, hour) ? `${only}，${hour}最好` : only);
 /** 这个月能办的日子都逢俗忌时页顶那句；只有闽台通书才避的，别处的人不用被它拦住（14g-D，排的先后不动）。say：「5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）」，几样用「；」隔开。 */
-export const sujiLead = (say: string): string => (say.split('；').every((x) => /闽台/.test(x)) ? `这个月能办的日子，只有闽南、台湾一带讲究避开（${say.replace(/（闽台[^）]*）/g, '')}），别处照用。` : `这个月能办的日子都碰上俗忌：${say}。`);
+export const sujiLead = (say: string): string => (say.split('；').every((x) => /闽台/.test(x)) ? `这个月能办的日子：${say.replace(/（闽台[^）]*）/g, '').replace(/：按闽台通书，(属.的新娘)这天/g, '$1')}。${MINNAN_ONLY}。` /* 先说哪几天、逢什么，再说谁才避（原来「能办的日子，只有…讲究避开」读着像能办的日子要避开） */ : `这个月能办的日子都碰上俗忌：${say}。`);
 export const lateSay = (j: { cautions: string[]; few?: string }, ev: string) => lateHead(j.cautions) || onlyHours(j, ev);
 /**
  * 列表、最吉卡上一眼要看到的小标（第五轮 F-04、F-06）：鬼月、中元、正月初一这类民俗（只提醒）；归忌、往亡（回家、出行、搬家最忌）。

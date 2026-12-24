@@ -50,12 +50,12 @@ export const driveDay = (d: string, x: Drive = readDrive()) => !!x.on && !!x.wd?
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 /**
  * 每周那几天已经跑过的（今天以前，过了自己算办完）：一共几趟、最近哪天、从哪天数起；「办过的事」用（N12-J：跑了一个月只记着单独登记的两趟）。
- * shortcut: 没有 from 的旧存档从登记过的头一趟数起，一趟都没登记过的数不出；App 上架前的存档才会这样，上架后不用管。
+ * 没有 from 的旧存档从登记过的头一趟数起；一趟都没登记过的，「办过的事」那张卡头一回画出来时从当天记起并存下（MineView DoneCard），页上写明从哪天记起。
  */
 export const driveRuns = (today: string, x: Drive = readDrive()): { n: number; last?: string; from?: string } => {
   const from = x.from ?? trips().map((t) => t.date).sort()[0], now = nowClock(), end = now.day === today && now.h >= 17 ? shift(today, 1) : today; // 傍晚车早开回来了，今天这趟也算（同 homeSay.ts late）
   const days = x.on && x.wd && from && from < end ? Array.from({ length: Math.min(3660, Math.round((Date.parse(end) - Date.parse(from)) / 864e5)) }, (_, i) => shift(from, i)).filter((d) => driveDay(d, x)) : [];
-  return { n: (x.ran ?? 0) + days.length, last: days.at(-1) ?? x.last, ...(days.length ? { from } : {}) };
+  return { n: (x.ran ?? 0) + days.length, last: days.at(-1) ?? x.last, ...(from ? { from } : {}) };
 };
 /** 往后 n 天里要出车的：每周那几天，加自己定的。 */
 export const driveDays = (today: string, n = 16): string[] => {

@@ -4,7 +4,7 @@
  */
 process.env.TZ = 'Asia/Shanghai';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { cellSay, forMe, shortSay } from '../src/domain/forMe';
+import { cellSay, forMe, saidOf, shortSay } from '../src/domain/forMe';
 import { homeSay, type Home } from '../src/domain/homeSay';
 import { HOURS_SAID, hoursSay } from '../src/domain/remind';
 import { driveRuns, putDrive, readDrive } from '../src/services/drive';
@@ -51,6 +51,17 @@ describe('首句引了哪一格，那一格换一句（N03f-3）', () => {
       }
     }
     expect(n).toBeGreaterThan(200);
+  });
+  it('两位同一天：四格的话连备的那句都不撞（N04-9）', () => {
+    const B = ['1996-08-17', '1997-08-14', '2001-08-14', '1988-02-20', '1990-07-15'], hit: string[] = [];
+    let alts = 0;
+    for (const a of B) for (const b of B) if (a !== b) for (let i = 0; i < 60; i++) {
+      const d = plus('2026-12-24', i), x = forMe(a, d, {})!, y = forMe(b, d, {}, { not: saidOf(x) })!, mine = saidOf(x);
+      alts += y.items.filter((v) => v.alt).length;
+      for (const s of saidOf(y)) if (mine.includes(s)) hit.push(`${a} ${b} ${d} ${s}`);
+    }
+    expect(hit).toEqual([]);
+    expect(alts).toBeGreaterThan(500);
   });
   it('晚上顶上那行说了「花钱顺：……」，下面四格那一格不再是同一句', async () => {
     at('2027-01-21T21:20');
@@ -137,9 +148,19 @@ describe('常跑车的（N12f-8、N12-I、N12-J、N12g-5 复查）', () => {
     expect(readDrive()).toMatchObject({ ran: 9, last: '2027-01-22', from: '2027-01-23' });
     at('2027-02-05T09:00'); expect(driveRuns('2027-02-05')).toMatchObject({ n: 11, last: '2027-02-03' });
     putDrive({ on: false, wd: '' });
-    expect(driveRuns('2027-03-01')).toEqual({ n: 11, last: '2027-02-03' });
+    expect(driveRuns('2027-03-01')).toEqual({ n: 11, last: '2027-02-03', from: '2027-02-05' });
     localStorage.clear();
   });
+  it('还没跑完头一趟的（连没有起点的旧存档）：写明从哪天记起，不写 0 趟、不空着', async () => {
+    at('2027-01-20T10:00'); // 周三，不是出车日
+    const { el } = await see('#/wode', { jia: me('1997-08-14'), ls: { 'huangli.drive.v1': CAR }, tag: 'old' });
+    const card = [...el.querySelectorAll('.remind-card')].find((s) => s.querySelector('h2')?.textContent === '办过的事');
+    expect(Z(card?.textContent).replace(/\s/g, '')).toContain('出车从1月20日周三记起，跑完一趟记一趟');
+    expect(Z(card?.textContent)).not.toMatch(/0 ?趟/);
+    expect(card?.querySelector('a')?.getAttribute('href')).toBe('#/tixing?to=drive');
+    expect(readDrive().from).toBe('2027-01-20'); // 起点补上了，往后数得出
+    at('2027-01-23T10:00'); expect(driveRuns('2027-01-23')).toMatchObject({ n: 1, last: '2027-01-22' });
+  }, 90000);
   it('「办过的事」里有一行出车几趟，那几天单独登记的出远门不另列', async () => {
     at('2027-01-22T20:05');
     const ls = { 'huangli.drive.v1': CAR, 'huangli.picked.v1': { chuxing: ['2026-12-25', '2026-12-29'] } };
@@ -180,10 +201,23 @@ describe('家里的日子（g29）', () => {
     const b = (await see('#/today?d=2027-02-21', { jia: me('1996-08-17'), member: true, ls, tag: 'far2' })).el;
     expect(Z(b.querySelector('.leaf-sum')?.textContent)).not.toContain('忌日');
   }, 120000);
-  it('大事都不宜的那天，宜栏引子只占一行字', async () => {
+  it('大事都不宜的那天，宜栏引子只占一行字，和「宜」字块并排（D-0047 第 71 条）', async () => {
     at('2027-01-12T10:00');
     const t = Z((await see('#/today', { jia: me('1998-05-16'), member: true, tag: 'yi' })).el.querySelector('.leaf-yiji .is-yi')?.textContent);
     expect(t).toContain('这几件可以办：');
     expect(t).not.toContain('下面这几件');
   }, 90000);
+  it('首句已说「今天冲你」、你不是正冲的：下面那块只说另外几位，不写两遍；你正冲的照旧写明（D-0047 第 71 条）', async () => {
+    const jia = { name: '我们家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '丈夫', self: '女', kids: [{ name: '老大', birth: '2014-06-01' }, { name: '老二', birth: '2018-03-09' }] } as Jia;
+    at('2027-01-21T10:00'); // 庚子日：正冲甲午年的老大，你（庚午年）只是同属相
+    const a = (await see('#/today', { jia, member: true, tag: 'chong1' })).el;
+    expect(Z(a.querySelector('.leaf-sum')?.textContent)).toContain('今天冲你');
+    const t = Z(a.querySelector('.leaf-chong-top')?.textContent);
+    expect(t).toContain('今天正冲老大（属马，甲午年生的，跟庚子日正好顶着）：当天留意即可');
+    expect(t).not.toContain('冲你');
+    at('2027-02-14T10:00'); // 甲子日：正冲庚午年的你，老大只是同属相
+    const u = Z((await see('#/today', { jia, member: true, tag: 'chong2' })).el.querySelector('.leaf-chong-top')?.textContent);
+    expect(u).toMatch(/正冲你（属马，庚午年生的，跟甲子日正好顶着）/);
+    expect(u).toContain('老大');
+  }, 120000);
 });
