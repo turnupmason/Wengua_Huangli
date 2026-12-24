@@ -665,4 +665,3 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-grid .alm-cell.is-out.is-today { opacity: 1; }
 .app .alm-grid .alm-cell.is-out.is-today b { color: var(--on-zhu); }
 /* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
-.app .pro-after .add-cal { margin-top: 10px; }

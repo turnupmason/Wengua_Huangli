@@ -44,6 +44,21 @@ describe('填完一格接着点按钮', () => {
   });
 });
 
+describe('键盘', () => {
+  it('按「完成」键盘收起；表单照常提交；拼音没选好字的回车不算', async () => {
+    const sent = vi.fn((e: Event) => e.preventDefault());
+    render(<><input aria-label="称呼" /><input type="search" aria-label="搜" /><form onSubmit={(e) => sent(e.nativeEvent)}><input aria-label="姓" /><button>算</button></form><Feel /></>);
+    const a = screen.getByLabelText('称呼') as HTMLInputElement, s = screen.getByLabelText('搜') as HTMLInputElement, f = screen.getByLabelText('姓') as HTMLInputElement;
+    a.focus(); expect(a.enterKeyHint).toBe('done');
+    fireEvent.keyDown(a, { key: 'Enter', isComposing: true }); fireEvent.keyDown(a, { key: 'Enter', keyCode: 229 });
+    await new Promise((r) => setTimeout(r, 10)); expect(document.activeElement).toBe(a);
+    fireEvent.keyDown(a, { key: 'Enter' }); await new Promise((r) => setTimeout(r, 10)); expect(document.activeElement).toBe(document.body);
+    s.focus(); expect(s.enterKeyHint).toBe('search');
+    f.focus(); fireEvent.keyDown(f, { key: 'Enter' }); fireEvent.submit(f.form!); await new Promise((r) => setTimeout(r, 10));
+    expect(sent).toHaveBeenCalledTimes(1); expect(document.activeElement).toBe(document.body);
+  });
+});
+
 it('婚嫁日课：婚期的资料没到，安床先说正在筛日；到了一次列好，不换次序', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T04:00:00Z'));
   const day = (date: string, level: '上吉' | '次吉') => ({ date, ganzhi: '庚子', lunarLabel: '四月十六', jianchu: '定', level, reasons: [], cautions: [], ji: [] });

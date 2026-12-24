@@ -67,9 +67,13 @@ export function Feel() {
       e.preventDefault(); e.stopPropagation();
       q.el.click();
     };
-    document.addEventListener('mousedown', down, true);
-    document.addEventListener('click', hit, true);
-    return () => { document.removeEventListener('mousedown', down, true); document.removeEventListener('click', hit, true); };
+    // 单行格子的回车键写「完成」（搜索的写「搜索」），按下去键盘收起，底下的结果露出来；拼音还没选好字的回车不算
+    const line = (t: EventTarget | null) => (t instanceof HTMLInputElement && !/^(checkbox|radio|button|submit|file|range)$/.test(t.type) ? t : null);
+    const focus = (e: FocusEvent) => { const i = line(e.target); if (i && !i.enterKeyHint) i.enterKeyHint = i.type === 'search' ? 'search' : 'done'; };
+    const enter = (e: KeyboardEvent) => { const i = line(e.target); if (i && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) setTimeout(() => i.blur()); }; // 等表单照常提交完
+    const all = [['mousedown', down], ['click', hit], ['focusin', focus], ['keydown', enter]] as [string, (e: Event) => void][];
+    for (const [t, f] of all) document.addEventListener(t, f, true);
+    return () => { for (const [t, f] of all) document.removeEventListener(t, f, true); };
   }, []);
 
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);

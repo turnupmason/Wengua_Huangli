@@ -279,8 +279,6 @@ ul.zl-explain li + li { margin-top: 4px; }
 .pro-form input:not([type='checkbox']), .pro-form select, .pro-form textarea { min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
 .pro-form .pro-wide { grid-column: 1 / -1; }
 .pro-why { margin: 4px 0 0; font: var(--fs-sm)/1.7 var(--sn); color: var(--mo-3); grid-column: 1 / -1; }
-.seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
-.seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }

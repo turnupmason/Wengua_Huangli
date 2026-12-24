@@ -1,3 +1,17 @@
+/* 只有日课单用的几条，从首屏样式里挪来 */
+/* 原在 src/ui/pick.css */
+.app .pro-after .add-cal { margin-top: 10px; }
+/* 原在 src/almanac.css */
+.alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.16em; color: var(--jin); }
+/* 原在 src/app.css */
+.seal-inline { display: inline-block; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 var(--fs-sm) var(--hd); }
+.seal-inline.is-top { background: var(--ji); color: var(--on-ji); }
+/* 原在 src/redesign.css */
+.app .pro-form .pro-door { display: grid; gap: 6px; }
+.app .pro-form .pro-door > span:first-child { font-weight: 600; }
+.app .alm-kicker { letter-spacing: 0.04em; overflow-wrap: normal; word-break: keep-all; }
+.app .alm-kicker { color: var(--mo-3); }
+.app .print-wrap { grid-template-columns: minmax(0, 1fr); }
 /* L-26：出日课推荐时辰按钮可以折行，不撑破版面 */
 .pro-hours button { max-width: 100%; white-space: normal; text-align: left; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
 /* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */

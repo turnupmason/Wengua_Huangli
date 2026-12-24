@@ -32,7 +32,6 @@
 
 /* 页头 */
 .alm-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.16em; color: var(--jin); }
 .alm-pagehead h2 { margin: 2px 0 0; font: 600 var(--fs-2xl)/1.2 var(--hd); letter-spacing: 0.12em; color: var(--mo); }
 
 /* 选事 */

@@ -340,8 +340,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .pro-form label { gap: 6px; font-weight: 600; color: var(--mo); }
 .app .pro-form label :is(input, select, textarea) { font-weight: 400; }
 .app .pro-form label small, .app .pro-form label .alm-jia-hint { font-weight: 400; }
-.app .pro-form .pro-door { display: grid; gap: 6px; }
-.app .pro-form .pro-door > span:first-child { font-weight: 600; }
 .app .pro-form .alm-jia-birth + label, .app .pro-form label + label { margin-top: 0; }
 .app .pro-form > .alm-jia-birth ~ .alm-jia-birth { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .app .pro-form :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { min-height: 48px; border-radius: 10px; border-color: var(--rule-2); background-color: var(--leaf); }
@@ -360,7 +358,6 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 /* 委托页头：「‹ 全部委托」放到标题上方当返回，不折行；委托号不拆开 */
 .app .alm-pagehead:has(> .pro-back) { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 500; }
-.app .alm-kicker { letter-spacing: 0.04em; overflow-wrap: normal; word-break: keep-all; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
 .app .pro-form label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; }
@@ -423,7 +420,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 标题折行时两行均匀，不剩一个字（只用在标题；正文不用，见上） */
 .app :is(h1, h2, h3) { text-wrap: balance; }
 /* 页眉小标是说明，不是提醒：墨三（赭色只给提醒） */
-.app .alm-kicker { color: var(--mo-3); }
 /* 「特大」「超大」字号的手机上，宜、忌两栏太窄（按钮折行、说明五六个字一行）：改上下排，各占整行，事项排两列 */
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji:has(> div + div) { grid-template-columns: 1fr; }
@@ -528,7 +524,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
 .app .alm-jia:not([open]) { padding-bottom: 4px; }
 /* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
-.app .print-wrap { grid-template-columns: minmax(0, 1fr); }
 /* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
 .app .zl-clock li > span { text-align: center; }
 /* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
@@ -576,7 +571,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
 @media (pointer: coarse), (max-width: 400px) {
-  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.alm-ym *), textarea) { font-size: max(16px, min(1rem, 5.4vw)); } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
+  .app :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.alm-ym *), textarea) { font-size: max(16px, min(1rem, 5.4vw)) !important; } /* 超大字号下拉框里的字跟着屏宽收一点，选中的整句看得全；不低于 16px，iPhone 点进去不会放大整页 */
 }
 @media (prefers-reduced-motion: reduce) {
   html, .app * { scroll-behavior: auto !important; }

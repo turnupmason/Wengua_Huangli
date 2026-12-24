@@ -59,6 +59,7 @@ class MainViewController: CAPBridgeViewController {
         #endif
         webView.backgroundColor = paper
         webView.scrollView.backgroundColor = paper
+        webView.allowsBackForwardNavigationGestures = true // 从左边缘滑回上一页，和 Safari 一样；页面自己的左右滑让开了边上 24 点（src/ui/swipe.ts）
 
         // WebKit 冷启动到 HTML 骨架出现之间，先给出原生反馈。只观察首次导航。
         let spinner = UIActivityIndicatorView(style: .medium)
