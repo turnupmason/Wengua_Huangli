@@ -3,12 +3,12 @@
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
 import { cutAfter } from '../../domain/cutAfter';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
-import { sqMarks, sqPiece, squeeze, tidy } from '../tidy';
+import { sqMarks, sqPad, sqPiece, squeeze, tidy, tuck } from '../tidy';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number }
@@ -81,41 +81,92 @@ export interface MdLinks {
   resolve(path: string): string | null;
 }
 
-function marked(text: string, terms: string[]): ReactNode {
-  if (!terms.length) return text;
+/** piece：每一小段文字怎么放（at 是它在 text 里的位置），默认原样。 */
+function marked(text: string, terms: string[], piece: (s: string, at: number) => ReactNode = (s) => s): ReactNode {
+  if (!terms.length) return piece(text, 0);
   const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-  return text.split(re).map((s, i) => (i % 2 ? <mark key={i}>{s}</mark> : s));
+  let at = 0;
+  return text.split(re).map((s, i) => { const x = piece(s, at); at += s.length; return i % 2 ? <mark key={i}>{x}</mark> : typeof x === 'string' ? x : <Fragment key={i}>{x}</Fragment>; });
 }
 
 /** 行内：`代码`、**粗体**、*斜体*、[文字](链接)。 */
 // 纯文字原样放进数组（不包 Fragment），tidy() 才认得出段尾文字
 const plain = (t: ReactNode, k: number) => (typeof t === 'string' ? t : <Fragment key={k}>{t}</Fragment>);
 /** 设计复审 g4-22、g4-26：「十二」「二十二」这类中文数字连着的不拆到两行（窄屏表格里出过「十｜二」）。 */
-const NUM_RUN = /([一二三四五六七八九十廿卅]{2,}[、，。；）]?)/; // 连后面一个标点：WebKit 在不断行小块后面会把「、」折到下一行行首
-const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string' && NUM_RUN.test(t) ? t.split(NUM_RUN).map((x, i) => (i % 2 ? <span key={`n${k}-${i}`} className="alm-nw">{x}</span> : x)).filter((x) => x !== '') : [plain(t, k)]);
+/** 时辰名「申时」连后面一个标点同样不拆（iPhone 上出过「申｜时」）；「时辰」「时候」「时间」「时刻」不算。检索结果的摘要也用。 */
+export const SHI_RUN = /([子丑寅卯辰巳午未申酉戌亥][时時](?![辰候间間刻])[、，。；）]?)/;
+// 另两种也包成不拆的小块，为的是开括号顶到左边线（公共的 tidy 管不到这两种）：
+// 「数字 量词（」（「18 局（阳九」：tidy 把数字、量词、括号当一块，不收这个括号；括号要是单落到行首就顶不到边）——连括号后一个字包住，括号到不了行首；
+// 开括号前面隔着空格的（原文拿空格当句读：「不避孤虛 《萬年曆》二月…」）——空格归前一块，括号照句中的办（numRuns）。
+const NUM_RUN = new RegExp(`([一二三四五六七八九十廿卅]{2,}[、，。；）]?|${SHI_RUN.source.slice(1, -1)}|\\d+(?:\\.\\d+)?[ \u00a0][\u4e00-\u9fff]{1,2}（[^\\s）]| +(?:《[^《》]{1,9}》|「[^「」]{1,6}」|[（「『《〈【][^\\s])[、，。；）]?)`); // 连后面一个标点：WebKit 在不断行小块后面会把「、」折到下一行行首
 
+/** 整块的东西（原句、链接）里的括号：tidy 不进块里看，在这里照它的规矩收（sqMarks）——开括号前面是字的补半格再收，折到行首时半格留在上一行、
+ *  括号顶到左边线；前面是标点的只收；一段话打头的记 pq-0、由样式顶格。块的头一个字就是开括号时，补的半格放在块外面（块可能被包成不拆的）。
+ *  返回［块外补的半格，块里的字］。 */
+function sqIn(s: string, before: string | undefined, terms: string[], k: number | string): [ReactNode, ReactNode] {
+  const off = before ? 1 : 0, sm = sqMarks((before ?? '') + s);
+  if (!sm) return [null, marked(s, terms)];
+  return [sqPad(sm, off) && <span key={`zh${k}`} className="zw zh" />, marked(s, terms, (t, at) => (at === 0 ? <>{sqPiece(t.slice(0, 1), off, sm, true)}{sqPiece(t.slice(1), off + 1, sm)}</> : sqPiece(t, off + at, sm)))];
+}
+/** 开括号前补的半格粘在前一个字上（和它、连同中间的空格 sp 包成不拆的一小块，或收进前面那个不拆的块）：单放的话，前面那块差不多占满一行时
+ *  半格会掉到下一行行首，括号就顶不到左边线（同 tidy 的 tuck）。 */
+function glue(out: ReactNode[], pad: ReactNode, k: number | string, sp = '') {
+  const p = out[out.length - 1];
+  if (!pad) { if (sp) { if (typeof p === 'string') out[out.length - 1] = p + sp; else out.push(sp); } return; }
+  const t = typeof p === 'string' ? p + sp : '', m = /[^\s] *$/u.exec(t);
+  if (m) out.splice(out.length - 1, 1, ...(m.index > 0 ? [t.slice(0, m.index)] : []), <span key={`g${k}`} className="alm-nw">{m[0]}{pad}</span>);
+  else if (isValidElement<{ className?: string; children?: ReactNode }>(p) && p.type === 'span' && p.props.className === 'alm-nw') out[out.length - 1] = cloneElement(p, undefined, p.props.children, sp, pad);
+  else out.push(...(sp ? [sp] : []), pad);
+}
+/** 中文数字、时辰名包成不拆的小块；紧挨在它前面的开括号一起包进去（单留在外面会孤零零落在行尾，打头时也顶不到左边线）。before：这段字前面那个字。 */
+function numRuns(t: ReactNode, k: number, before?: string): ReactNode[] {
+  if (typeof t !== 'string' || !NUM_RUN.test(t)) return [plain(t, k)];
+  const xs = t.split(NUM_RUN), out: ReactNode[] = [];
+  for (let i = 0, prev = before; i < xs.length; i++) {
+    let x = xs[i];
+    if (i % 2) {
+      const sp = /^ +/.exec(x)?.[0] ?? ''; x = x.slice(sp.length); // 括号前的空格归前一块
+      const [pad, body] = sqIn(x, prev, [], `${k}-${i}`);
+      glue(out, pad, `${k}-${i}`, sp);
+      out.push(<span key={`n${k}-${i}`} className="alm-nw">{body}</span>);
+    } else if (i + 1 < xs.length) { const open = /[（「『《〈【]+$/.exec(x)?.[0] ?? ''; if (open) { x = x.slice(0, -open.length); xs[i + 1] = open + xs[i + 1]; } if (x) out.push(x); }
+    else if (x) out.push(x);
+    if (x.trim()) prev = x.trim().slice(-1);
+  }
+  return out;
+}
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
   // 第三十批：『…』里是原书的字句，换个颜色，和白话分得开；表格格子里的 <br> 是换行，不照字面印出来
   const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*|(<br\s*\/?>)|(『[^『』]+』)/g;
   let last = 0;
   let k = 0;
+  // 第 i 个字前面那个字；一行的开头（整段开头、<br> 后面）没有
+  const before = (i: number) => (i === 0 || /<br\s*\/?>$/.test(text.slice(0, i)) ? undefined : text[i - 1]);
+  // 一段普通的字。<br> 后面另起的一行要是开括号打头，记成行首（pq-0，样式顶到左边线）：交给 tidy 的话它只知道前面还有东西，会照句中的办
+  const run = (t: string, from: number) => {
+    const head = from > 0 && before(from) === undefined && t.length > 1 && '（「『《〈【'.includes(t[0]) && !terms.length ? t[0] : '';
+    if (head) out.push(<span key={`o${k}`} className="pq-l pq-0">{head}</span>);
+    out.push(...numRuns(marked(t.slice(head.length), terms), k++, head || before(from)));
+  };
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m[5] !== undefined && /[*\w]/.test(text[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; } // 「3*4*5」不是斜体
-    if (m.index > last) out.push(...numRuns(marked(text.slice(last, m.index), terms), k++));
-    if (m[1] !== undefined) out.push(<code key={k++}>{marked(m[1], terms)}</code>);
-    else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms))}</b>);
+    if (m.index > last) run(text.slice(last, m.index), last);
+    if (m[1] !== undefined) { const [pad, body] = sqIn(m[1], before(m.index), terms, k); glue(out, pad, k); out.push(<code key={k++}>{body}</code>); } // 整理者拿它排一行行的说明，里面一样有括号
+    else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms), 6, before(m.index) !== undefined)}</b>); // 前面有字：打头的开括号照句中的办（补半格再收），不记成段首
     else if (m[3] !== undefined) {
       const href = m[4];
       const ext = /^https?:\/\//.test(href);
       const target = ext ? href : links.resolve(resolvePath(base, href.split('#')[0]));
-      out.push(target ? <a key={k++} href={target} {...(ext ? { target: '_blank', rel: 'noreferrer noopener' } : {})}>{marked(m[3], terms)}</a> : <span key={k++} className="dj-deadlink">{marked(m[3], terms)}</span>);
+      const [pad, body] = sqIn(m[3], before(m.index), terms, k);
+      glue(out, pad, k);
+      out.push(target ? <a key={k++} href={target} {...(ext ? { target: '_blank', rel: 'noreferrer noopener' } : {})}>{body}</a> : <span key={k++} className="dj-deadlink">{body}</span>);
     } else if (m[6] !== undefined) out.push(<br key={k++} />);
-    else if (m[7] !== undefined) out.push(<span key={k++} className="dj-yuan">{marked(m[7], terms)}</span>);
+    else if (m[7] !== undefined) { const [pad, body] = sqIn(m[7], before(m.index), terms, k); glue(out, pad, k); out.push(<span key={k++} className="dj-yuan">{body}</span>); }
     else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(...numRuns(marked(text.slice(last), terms), k++));
+  if (last < text.length) run(text.slice(last), last);
   return out;
 }
 
@@ -690,7 +741,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           }
   };
   // 折起的节（和节里的小节）的标题
-  const secHead = (b: Block, i: number) => (b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return cutAfter(t, '：、，；。）」').flatMap((s) => s.split(/(?=（)/)).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i));
+  const secHead = (b: Block, i: number) => (b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return tuck(cutAfter(t, '：、，；。）」').flatMap((s) => s.split(/(?=（)/)).flatMap((s, k) => { const nw = s.length <= 12, p = nw ? sqPad(m, at) : null, x = sqPiece(s, at, m, nw); at += s.length; return [p, nw ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>]; })); /* 开括号前补的半格放在不拆的块外面、收进前一块（和 tidy 一样）：放里面会跟着括号折到下一行，括号顶不到左边线 */ })(headShow(b.text))}</H>; })() : one(b, i));
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
       {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} />}
