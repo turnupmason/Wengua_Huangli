@@ -681,7 +681,7 @@ const tasks = {
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       if (w === 390) {
         check('N-02', !(await page.locator('.hero .hko').count()), (await page.locator('.hero .hko').count()) ? '首屏仍有历法核对一段' : '首屏不放历法核对，挪到「为什么可信」');
-        check('N-03', h < 9900, // 2026-12-22 改版后 9645，不许再长
+        check('N-03', h < 10700, // 2026-12-22 改版后 9645；2026-12-24 重排多了「出处」那份名单、典籍、替你记着三块，10,540 上下，不许再长
           `390 宽页高 ${h}px`);
         check('N-04', /胎神/.test(t) && /家有孕妇/.test(t.match(/[^\n]*胎神在哪一处[^\n]*/)?.[0] ?? ''), (t.match(/[^\n]*胎神在哪一处[^\n]*/) ?? [''])[0].slice(0, 80));
         check('N-07', /选大门朝向和一个日子，看这天对你家房子和家里人好不好/.test(t), (t.match(/房子朝向配日子 ›[^\n]*/) ?? [''])[0]);

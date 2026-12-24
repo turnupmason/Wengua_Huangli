@@ -4,7 +4,7 @@
 // 用法（在 apps/huangli 下，需 Playwright 与 Python 的 Pillow）：
 //   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5243
 //   HUANGLI_URL=http://127.0.0.1:5243 node ../../docs/site/site-shots.cjs <输出目录>      # ONLY=hero,la 只拍几张
-//   python -c "import sys,os;from PIL import Image;d=sys.argv[1];[Image.open(os.path.join(d,f)).convert('RGB').save('../../site/huangli/img/'+f[:-4]+'.webp','WEBP',quality=80,method=6) for f in os.listdir(d) if f.endswith('.png')]" <输出目录>
+//   python ../../docs/site/shots-to-webp.py <输出目录>      # 转 webp 放进 site/huangli/img/（分享图缩到 720 宽）；页面里 <img> 的宽高由 tests/site-facts.test.ts 核
 const { chromium } = require('playwright');
 const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
 const OUT = (process.argv[2] || '.') + '/';
@@ -47,7 +47,7 @@ const CARDS = [
     const c = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
     await c.addInitScript((z) => { try { localStorage.setItem('huangli.zt', z); } catch { /* 私密窗口 */ } }, zt);
     const p = await c.newPage();
-    await p.route('https://wengualabs.com/**', async (r) => { const u = new URL(r.request().url()); await r.fulfill({ response: await r.fetch({ url: B + u.pathname.replace(/^\/huangli\/app/, '') + u.search }) }); });
+    await p.route('https://wengualabs.com/**', async (r) => { const u = new URL(r.request().url()); try { await r.fulfill({ response: await r.fetch({ url: B + u.pathname.replace(/^\/huangli\/app/, '') + u.search }) }); } catch { /* 页面已经关了，在途的请求不管（原来整个脚本在这里退出） */ } });
     await p.clock.setFixedTime(new Date('2027-04-17T15:30:00+08:00'));
     await p.goto('https://wengualabs.com/huangli/app' + url); await p.waitForTimeout(4000); await prep(p); await p.waitForTimeout(1500);
     await p.getByRole('button', { name: /^分享[图圖]片/ }).first().click();
