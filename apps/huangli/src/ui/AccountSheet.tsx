@@ -376,7 +376,7 @@ function SignIn() {
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
       {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
-      <p className="acct-fine">{localNote().split(/(「我家」)/).map((x, i) => (i % 2 ? <span key={i} className="alm-nw">{x}</span> : x))}</p>
+      <p className="acct-fine">{tidy(localNote())}</p>
     </div>
   );
 }

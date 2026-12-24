@@ -54,6 +54,7 @@ module.exports = [
   } },
   { name: '结果-反馈-写了一句再复制', hash: '#/fankui', ls: SEED.ME, run: async (page, { settle }) => {
     await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=status]')), '空着没拦');
+    await page.context().grantPermissions(['clipboard-write']).catch(() => {}); // 按压自查用的 Chromium 无头时不让写剪贴板，先给上；WebKit 不认这一项，照旧
     await B(page, '看不懂').click(); await page.getByLabel('想说的').fill('今天这句看不懂'); await B(page, '复制这段话').click(); await settle(page);
     const t = await text(page); must(/复制好了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了');
   } },
