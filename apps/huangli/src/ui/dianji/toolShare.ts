@@ -22,6 +22,8 @@ export interface ToolCard {
   qr?: { url: string; caption: string };
   /** 白事（做七排期）：素色，不用红框红字（fix14 K12，x9：发家族群用红色长辈会说不吉利）。 */
   sang?: boolean;
+  /** 图底那句；不给就是 CARD_NOTE（f30-1：小儿关煞写「旧时民俗，和孩子的健康无关」）。 */
+  note?: string;
 }
 
 const W = 1080;
@@ -132,13 +134,13 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     ctx.fillStyle = main;
     for (const r of rows) {
       // 上吉、次吉用绿字，一眼挑得出（r33e-6）
-      let at = PAD + 120;
+      let at = PAD + 120 - (/^[「『（《]/.test(r) ? 19 : 0); // 行首的开括号顶到左边线，和页面上一样（f30-1：合婚图上「（次吉）」折到行首缩进半个字）
       for (const seg of squeezed(r)) { for (const s of seg.split(/(上吉|次吉)/)) { ctx.fillStyle = /^[上次]吉$/.test(s) && !x.sang ? (night ? '#9cc9a5' : '#2f6b4a') : main; ctx.fillText(s, at, y); at += m(s); } at -= 19; /* 半个字（38px） */ }
       y += 56;
     }
     y += 24;
   }
-  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: CARD_NOTE, accent: ink });
+  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: x.note ?? CARD_NOTE, accent: ink });
 }
 
 /** 给测试用：直接往一张画布上画。 */
