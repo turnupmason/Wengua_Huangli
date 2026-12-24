@@ -1,7 +1,7 @@
 // 今日和已选日期共用日签。未选日期的专题月历无需先下载或执行日签。
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../domain/almanacShared';
-import { sayPage, squeeze, tidy, tailUser, tidyUser } from './tidy';
+import { Nw, sayPage, squeeze, tidy, tailUser, tidyUser } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { southern } from '../services/deviceZone';
@@ -141,7 +141,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
               {sangHead && <li className="leaf-yi-grp" aria-hidden="true">{tidy('丧事：')}</li>}
               <li>
                 {href?.(x) ? <a className="leaf-yi-a" href={href(x)}>{showLabel(x)}</a> : showLabel(x)}
-                {!prayer && OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{tidy(OLD_NAME[x].split('、').map((w, i, a) => <span key={w} className="alm-nw">{i ? '' : '（'}{w}{i < a.length - 1 ? '、' : '）'}</span>))}</small>}
+                {!prayer && OLD_NAME[x] && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <Nw key={w}>{`${i ? '' : '（'}${w}${i < a.length - 1 ? '、' : '）'}`}</Nw>) /* 字号大了括号落到下一行行首时顶到左边线（Nw 给开括号留半格在上一行行尾） */}</small>}
                 {/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}
                 {/* 别名紧跟事项名，提醒放在后面，不夹在中间 */}
                 {((t) => t && <small className="leaf-yi-tip">{typeof t === 'string' ? tidy(t) : t}</small>)(tip?.(x))}
@@ -583,7 +583,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
             const quiet = (x: string) => (isQuiet(x) || (x === '扫墓祭墓' && f.jieqi !== '清明' && !homeSay(home, date))) && !(x === '祭灶' && /^腊月廿[三四]$/.test(f.lunarLabel));
             const yj = (
               <div className={`leaf-yiji${hold ? ' is-first' : ''}`} tabIndex={brief ? -1 : undefined}>
-                {event === 'pochou' && <p className="leaf-xiang">{tidy(["「破土动工」指建房打地基。墓地开挖属于", <span className="alm-nw">「斩草破土（葬）」</span>, "，两件事的宜忌分开看。"])}</p>}
+                {event === 'pochou' && <p className="leaf-xiang">{tidy(["「破土动工」指建房打地基。墓地开挖属于", <Nw key="z">「斩草破土（葬）」</Nw>, "，两件事的宜忌分开看。"])}</p>}
                 {/* 诸事不宜时宜栏不只画一道「—」（第二轮试用 n4、u1、u4：像没加载完） */}
                 {/* 2026-12-16：填了我家、按你家的等级还没取到时宜栏先不列，免得通用宜事先出来又被拿掉 */}
                 {/* 第九轮 D6（z13-B2、k23-B4、x2-B5）：按你家的等级没到之前不空着，先列通用的宜，说一句正在排（断网说连上网再排） */}
