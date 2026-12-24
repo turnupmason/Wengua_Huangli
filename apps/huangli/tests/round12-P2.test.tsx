@@ -99,9 +99,10 @@ describe('今天的好钟点过了（D-0042 第八节 2）', () => {
 describe('考试、面试、入职', () => {
   it('只说照常去，等级收进一颗按钮；面试和考试分开叫（N01-2、L01-A、N01-3）', async () => {
     const t = await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25');
-    expect(t).toMatch(/还能挑日子的点这里/);
+    expect(t).toMatch(/考试能自己挑哪天的，点这里/);
     expect(t).not.toMatch(/这天凶|：凶|大凶/);
-    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: tap(/^面试$/) })).toMatch(/面试的日子是定的，照常去。/);
+    expect(t).toMatch(/12月25日（周五）：还有 3 天，照常去考/);
+    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: tap(/^面试$/) })).toMatch(/哪天面试？[\s\S]*还有 3 天，照常去[；。]/);
     expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: async (c) => { await tap(/^面试$/)(c); await tap(/^就定这天$/)(c); } })).toMatch(/面试已定 12月25日[\s\S]*还有一轮的，翻到另一天[\s\S]*衣服、简历备好/);
     expect(doneSay('面试', false, 'kaoshi')).toMatch(/^面完就好/);
   });

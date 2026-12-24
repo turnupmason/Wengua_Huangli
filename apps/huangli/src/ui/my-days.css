@@ -18,3 +18,14 @@
   .app .pick-which label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app .alm-cal.is-askfirst > .pick-which { order: 1; }
 }
+/* 考试、面试：没定以前，先问哪天的那张卡（2026-12-24） */
+.app .pick-exam { scroll-margin-top: calc(var(--app-safe-top) + 64px); margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
+.app .pick-exam > * { margin: 0; }
+.app .pick-exam > * + * { margin-top: 10px; }
+.app .pick-exam > .pick-which label { font: 600 var(--fs-lg)/1.5 var(--sn); }
+.app .pick-exam > .pick-sang > button { flex: 1 1 0; }
+.app .pick-exam > .pick-sang > button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
+.app .pick-exam > .pick-this > button { flex: 1 1 auto; justify-content: center; }
+.app .pick-exam > small { display: block; margin-top: 0; line-height: 1.7; }
+.app .pick-exam > small > .dj-inline { display: block; margin: 0; padding: 12px 0 0; }
+.app .pick-exam > .pick-which label .zh-in { max-width: none; }

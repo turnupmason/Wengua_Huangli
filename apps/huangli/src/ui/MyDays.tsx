@@ -104,7 +104,7 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
   const show = found?.show;
   const q = useRemote(show && hour ? `near:${loadKey}:${show.date}` : null, () => load(show!.date));
   const h = show && hour && q.dataKey === `near:${loadKey}:${show.date}` && q.data ? hour(q.data) : null;
-  const at = !h ? '' : h.t ? `，${found?.kind === 'none' ? '' : '那天'}${act}挑${h.t}${act === '出门' ? '（按离开家门的时间算）' : ''}` /* 第十一轮 r29-1：说清是哪天的时辰；r08-7：几点出门按离家算 */ : `；${h.say}`; // 没有好时辰的，写最能用的那个
+  const at = !h ? '' : h.t ? `，${found?.kind === 'none' ? '' : '那天'}${act}挑${h.t}${act === '出门' ? '（按离开家门的时间算）' : ''}` /* 第十一轮 r29-1：说清是哪天的时辰；r08-7：几点出门按离家算 */ : h.say && `；${h.say}`; // 没有好时辰的，写最能用的那个
   const p3 = picked && `${cn(picked.date)}是${tierOf(picked)}，前后三天`;
   const btn = show && <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`}</button>;
   return (

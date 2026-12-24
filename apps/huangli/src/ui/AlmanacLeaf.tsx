@@ -47,11 +47,11 @@ function ElseNear({ event }: { event: EventId }) {
   const [jia] = useJia(), today = ymd(new Date());
   const r = useRemote(`else:${event}:${today}:${JSON.stringify(jia)}`, async () => { const m = await import('../services/ahead'), x = await m.aheadDay(today, event, jia, undefined, undefined, true), far = x ? (x.best && !x.best.after ? x.best : x) : null; return far && { ...far, soon: Date.parse(far.d) - Date.parse(today) > 14 * 864e5 ? await m.soonFlat(today, event, jia).catch(() => '') : '' }; });
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[weekday(d)]}）`;
-  return r.data ? tidy(`能挑的话，${r.data.soon ? `这两周里挑${md(r.data.soon)}，不好不坏，比别的强些；` : ''}最近${r.data.t === '平' ? '能去的' : '的好日子'}是${md(r.data.d)}；太远不用等，哪天都照常去。`) : tidy(r.data === null && r.dataKey ? '往后一年没有更合适的，哪天都照常去。' : r.error ? '没查到，哪天都照常去。' : '正在看往后哪天合适…');
+  return r.data ? tidy(`能挑的话，${r.data.soon ? `这两周里挑${md(r.data.soon)}，不好不坏，比别的强些；` : ''}上班日里最近${r.data.t === '平' ? '能去的' : '的好日子'}是${md(r.data.d)}；太远不用等，哪天都照常去。`) : tidy(r.data === null && r.dataKey ? '往后一年没有更合适的，哪天都照常去。' : r.error ? '没查到，哪天都照常去。' : '正在看往后哪天合适…');
 }
-export function ElseFold({ say, event, label = '还能挑日子的点这里' }: { say: string; event?: EventId; label?: string }) {
+export function ElseFold({ say, event, label = '还能挑日子的点这里', onToggle }: { say: string; event?: EventId; label?: string; onToggle?: (on: boolean) => void }) {
   const [on, setOn] = useState(false);
-  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{tidy(label)}<span className="go" aria-hidden="true"> ›</span></button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
+  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => { setOn(!on); onToggle?.(!on); }}>{tidy(label)}<span className="go" aria-hidden="true"> ›</span></button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
 }
 function keepCareReminder(text: string) {
   // 第八轮 U2（k13、k18、k19、k23、z6）：「真有病」一起不拆，「真」不挂在上一行行尾
