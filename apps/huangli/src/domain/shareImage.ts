@@ -337,7 +337,7 @@ const NO_TAIL = '（「『《〈';
 // 第九轮 S6（v2-U1）：「未时（13–15 点）」时辰连同后面的短钟点整块不拆
 // 第三十批（f30-5，第 2 组看到「1月｜19日」分在两行）：整个日期（「1月19日」「2027年1月19日」）、「上午 9 点」、「周四」不拆；
 // 数字连同后面的单位不拆，中间隔一个空格的也算（「12 天」「3 次」「15–17 点」「12 个月」）——数字后面跟着汉字的一律带上一个字，行尾不剩光秃秃的数字
-const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\s\S]/gu;
+const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[正东南西北][东南西北](?:偏[东南西北])?方?|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\s\S]/gu;
 /** 整个日期、「上午 9 点」比一行还宽时（很窄的栏）退回这样的小块：数字连同紧跟的一个单位。 */
 const UNIT_SMALL = /\d+(?:[–\-:.：]\d+)*(?:\s?[\u4e00-\u9fff])?|[\s\S]/gu;
 const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|${UNIT_BASE.source}`, 'gu');
@@ -346,9 +346,37 @@ const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1
  * 今日、选日子、推算各项的分享图同一个（第八轮 U3：原来两份，规则不一样）。
  */
 export function wrapRows(measure: (s: string) => number, text: string, width: number): string[] {
+  const plain = text.match(UNIT) ?? [], byWord = words(text, plain);
+  const a = lay(measure, [...byWord], width);
+  if (byWord.length === plain.length) return a;
+  // 按词排多出一行的退回逐字排：大字只许两行、每条只许两行的地方，多一行就要截成「…」
+  const b = lay(measure, plain, width);
+  return a.length > b.length ? b : a;
+}
+/**
+ * 词不从中间断（第三十批，第 2 组在方位几项的图上看到「西南｜偏西」「不｜碍事」）：用平台自带的分词（Intl.Segmenter），
+ * 它认得的词并成一块，「不」「没」「别」连着后面那个词；只并单个汉字——数字、时辰、括号短注那些小块各有各的规矩，不动。没有分词的环境照旧逐字排。
+ */
+let seg: Intl.Segmenter | null | undefined;
+const HAN = /^[\u4e00-\u9fff]+$/u;
+function words(text: string, toks: string[]): string[] {
+  if (seg === undefined) seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+  if (!seg) return toks;
+  const starts = new Set<number>();
+  for (const w of seg.segment(text)) starts.add(w.index);
+  const out: string[] = [];
+  let at = 0;
+  for (const t of toks) {
+    const prev = out[out.length - 1];
+    if (prev && t.length === 1 && HAN.test(t) && HAN.test(prev) && prev.length < 4 && (!starts.has(at) || /^[不没别]$/.test(prev))) out[out.length - 1] = prev + t;
+    else out.push(t);
+    at += t.length;
+  }
+  return out;
+}
+function lay(measure: (s: string) => number, toks: string[], width: number): string[] {
   const rows: string[] = [];
   let cur = '';
-  const toks = text.match(UNIT) ?? [];
   for (let i = 0; i < toks.length; i++) {
     const tok = toks[i];
     // 整个日期、「上午 9 点」比一行还宽：先拆回「2029年」「2月」「10日」这样的小块再排，不逐字拆，也不整块顶出边
@@ -407,6 +435,8 @@ export function noWidow(rows: string[], text?: string): string[] {
   const gap = text && !text.includes(tail + last) && text.includes(`${tail} ${last}`) ? ' ' : '';
   return [...rows.slice(0, -2), toks.slice(0, k).join('').trimEnd(), tail + gap + last];
 }
+/** 靠左排的一行，行首是开括号、开引号的往左挪半个字：全角开括号的墨在右半格，不挪看着像缩进了半个字（和页面上、推算的图 toolShare.ts 同一个做法）。 */
+export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
 /** 折行；超过 maxRows 行的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
   const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
@@ -500,7 +530,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
     ctx.restore();
     ctx.fillStyle = INK;
     for (const r of rows) {
-      ctx.fillText(r, PAD + 120, y);
+      ctx.fillText(r, PAD + 120 - hang(ctx, r), y);
       y += 56;
     }
     y += 24;
@@ -579,7 +609,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   ctx.fillStyle = INK;
   let y = ySum + 30 + 50;
   for (const r of sum) {
-    ctx.fillText(r, IL, y);
+    ctx.fillText(r, IL - hang(ctx, r), y);
     y += 60;
   }
   // 宜、忌两栏
@@ -628,7 +658,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     let yy = y + 58;
     for (const line of r.lines) {
       ctx.fillStyle = line.aside ? INK2 : INK;
-      ctx.fillText(line.t, IL + LW, yy);
+      ctx.fillText(line.t, IL + LW - hang(ctx, line.t), yy);
       yy += 56;
     }
     y += r.lines.length * 56 + 40;
@@ -746,7 +776,7 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
     ctx.restore();
     ctx.fillStyle = INK;
     ctx.font = `38px ${SANS}`;
-    for (const t of r) { ctx.fillText(t, IL + 36, y); y += 54; }
+    for (const t of r) { ctx.fillText(t, IL + 36 - hang(ctx, t), y); y += 54; }
   }
   shortFooter(ctx, yFoot, qrOf(x.qr), accent);
 }
@@ -820,7 +850,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     const say = (text: string, f: string, lh: number, color: string, x = X, w = R - X, mid = false) => {
       ctx.font = f;
       const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w), text) : [];
-      if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x, y + k * lh)); }
+      if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x - hang(ctx, t), y + k * lh)); }
       y += rows.length * lh;
     };
     const rule = (color: string, thick: number, x0 = X, x1 = R, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };

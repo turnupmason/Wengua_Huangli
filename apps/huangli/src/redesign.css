@@ -607,7 +607,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 
 .app .leaf-hours .today-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
 .app .leaf-hours .today-past button { margin: 0; padding: 0 3px 0 13px; min-height: 44px; } /* › 和上下几行的 › 落在同一条右边线（离卡片内容右边 3px） */
-@media (min-width: 390px) and (max-width: 480px) {
+@media (max-width: 480px) { /* 2026-12-24：原来只管 390 以上，375、360 宽（旧款 iPhone）那句和「查看明天」分成上下两行、中间空一截（高 82）；两样并排放得下，窄了那句自己折 */
   html:is([data-fs="0"], [data-fs="1"]) .app .today-page .leaf-hours:has(.today-past button) {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
   }
@@ -883,6 +883,7 @@ html.preview-open { overflow: hidden; }
   .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
   .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
   :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
+  .dj-tt li > span > b > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 推算的标签表：意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」） */
 }
 @supports (text-spacing-trim: normal) { .app { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -0.5em; } }
 /* .pq-x：「」（」「：《」这类收尾接开括号，Chrome 不挤，替它收前一个的右半；WebKit 收后一个的左半（.pq-l） */
