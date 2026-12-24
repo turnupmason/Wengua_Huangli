@@ -190,3 +190,60 @@ describe('第二轮', () => {
     expect(calIn(x)).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------- 第三轮（D-0047 第 89 条：专页留出口、不先闪普通页）
+describe('第三轮', () => {
+  const jia = { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia;
+  const until = (re: RegExp) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !re.test(c.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); };
+  it('做七、忌日的专页最底下留一条出口：去今日页的那一天，箭头和末尾几个字包在一块；忌日的专页不另给「放进手机日历」（家里的日子里已经能放）', async () => {
+    at('2027-01-10T10:00');
+    let href = '', tied = false;
+    const t = (await see('#/pick?e=jisi&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, tag: 'out', act: async (c) => { await until(/忌日的日子是定的/)(c); const a = [...c.querySelectorAll('a')].find((x) => /这天另外拜神/.test(x.textContent ?? '')); href = a?.getAttribute('href') ?? ''; tied = !!a?.querySelector('.alm-nw > .go'); } })).txt;
+    expect(t).toMatch(/家里的日子 ?›\n这天另外拜神、祈福的，看这天的宜忌 ?›/);
+    expect([href, tied]).toEqual(['#/today?d=2027-01-17', true]);
+    expect(t).not.toContain('放进手机日历');
+    at('2026-12-23T20:30');
+    expect((await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'out', act: until(/日子按过世那天数/) })).txt).toMatch(/回做七排期 ?›\n这天另外拜神、祈福的，看这天的宜忌 ?›/);
+  }, 120000);
+  it('从月历点到忌日那天：当场就是专页，屏上不先出一遍普通页（那天的结论卡、「就定这天」不闪）', async () => {
+    at('2027-01-10T10:00');
+    // 点下去以后每一次变动都看一眼：出过普通页那天的结论卡（「1月17日（周日）：凶」）就记下
+    const tap = async (ls: Record<string, unknown>, tag: string) => {
+      const normal: string[] = [];
+      const t = (await see('#/pick?e=jisi&m=2027-01', { jia, member: true, ls, tag, act: async (c) => {
+        await new Promise((ok) => setTimeout(ok, 300)); // 整月的忌日是翻到这个月时读的，等它读完
+        const look = () => { const x = c.textContent ?? ''; if (/1月17日（周日）：/.test(x)) normal.push(x.slice(0, 30)); };
+        const mo = new MutationObserver(look);
+        mo.observe(c, { subtree: true, childList: true, characterData: true });
+        (c.querySelector('[data-date="2027-01-17"]') as HTMLElement).click();
+        await until(/忌日的日子是定的|1月17日（周日）：/)(c);
+        await new Promise((ok) => setTimeout(ok, 200));
+        look(); mo.disconnect();
+      } })).txt;
+      return { t, normal };
+    };
+    const ji = await tap({ 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, 'tap');
+    expect(ji.t).toContain('外婆的忌日，1月17日（周日）');
+    expect(ji.t).not.toMatch(/就定这天/);
+    expect(ji.normal).toEqual([]);
+    // 对照：没记忌日的，同样点一下，出的就是普通页那张结论卡——上面那个「没出过」不是盯错了字
+    expect((await tap({}, 'tap0')).normal.length).toBeGreaterThan(0);
+  }, 120000);
+  it('名字里带空格的忌日也认得出，照样是专页', async () => {
+    at('2027-01-10T10:00');
+    const t = (await see('#/pick?e=saomu&m=2027-01&d=2027-01-17', { jia, ls: { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '阿 公', m: 12, d: 10 }] }, tag: 'sp', act: until(/忌日的日子是定的/) })).txt;
+    expect(t).toMatch(/阿 ?公的忌日，1月17日（周日）\n忌日的日子是定的，照常办，不用另挑。/);
+    expect(t).not.toMatch(/就定这天|最近的好日子/);
+  }, 120000);
+});
+
+describe('第三轮：免费口没有多给', () => {
+  it('预告里只有点了名的几天带钟点，没有逐日结论上的那一项，也没有十二个时辰；常看那天「最好的一段」就是本来免费给的那句钟点里的同一段', () => {
+    const t = teaser('chuxing', '2027-02', '2026-12-24'), s = JSON.stringify(t);
+    expect(t.best).toMatchObject({ late: '只有 5–7 点、17–19 点能用', hour: '17–19 点' });
+    expect(s).not.toMatch(/"best":"|"hours":\[\{/);
+    const x = oftenOf('2027-01-21', 1, [{ e: 'titou' }], undefined, true).days[0].tiers[0];
+    expect((x.j as { hours?: unknown[] } | undefined)?.hours).toEqual([]);
+    expect(x.hour).toContain(x.best!);
+  });
+});
