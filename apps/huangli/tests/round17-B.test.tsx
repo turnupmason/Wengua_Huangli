@@ -28,7 +28,7 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
     for (const d of ['2027-01-07', '2027-01-14']) for (const car of [true, false]) {
       const p = await at(`${d}T09:12`, '#/today', { jia: N18, ls: { ...ROAD, ...(car && { 'huangli.drive.v1': { on: true } }) } }), w = `${d} ${car}`;
       if (car) expect(p.txt, w).toMatch(/出门 ?\n?缓一缓 ?\n?(避开 \d|定了的照走)/); // 不跑车的，那格只说平常出门
-      expect(p.txt, w).toMatch(/不宜出远门|出远门不算好走/);
+      expect(p.txt, w).toMatch(/不宜出远门|不算好走/);
       expect(p.txt, w).not.toMatch(/跑长途避开 \d/);
     }
   }, 240_000);
@@ -80,7 +80,7 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
     const pre = cells.filter((x) => /交节前/.test(x.textContent!));
     expect(pre.length).toBeGreaterThan(8);
     for (const c of pre) { expect(c.querySelector('em')!.textContent).toMatch(/^不算/); expect(c.className).not.toMatch(/is-ji|is-xiong/); }
-    expect(p.txt).toMatch(/那以前的不算，不用看好坏/);
+    expect(p.txt).toMatch(/那以前的都不算；小字是按上个月排的/);
   }, 240_000);
   it('理发的好钟点过了：首页不叫人今天去，那格写明过了；理发页第一句先说今天', async () => {
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };

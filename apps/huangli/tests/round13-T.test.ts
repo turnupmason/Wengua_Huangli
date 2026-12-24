@@ -64,7 +64,7 @@ describe('定好的那天（N01-9、N01-15）', () => {
       expect(x.say).not.toMatch(/回家|不凑热闹|改天|隔天|缓|不急着|少跑|别跑|两种说法/);
     }
     const h: Home = { days: [{ name, date: FROM, event }] };
-    expect(homeSay(h, FROM, '今天')!.s).toMatch(new RegExp(`今天是${name}的日子`));
+    expect(homeSay(h, FROM, '今天')!.s).toMatch(new RegExp(event === 'qiuyi' ? '今天有件你记下的事' /* 首页不写名字（二十九批） */ : `今天是${name}的日子`));
     expect(homeSay(h, FROM, '今天')!.s).not.toMatch(/顺顺利利|歇/); // N02-9
   });
 });

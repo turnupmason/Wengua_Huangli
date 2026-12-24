@@ -256,7 +256,7 @@ describe('乙 8 到乙 13', () => {
       for (const k of [1, 7, 14]) { const d = plus('2026-12-20', k); expect(healing(d), `${n} ${k}`).toBe(n); for (const e of ['titou', 'muyu'] as const) expect(eventState(e, d)).toMatchObject({ rest: true, nurse: true }); }
       expect(healing('2027-01-04')).toBeUndefined(); expect(eventState('titou', '2027-01-04').rest).toBe(false);
       expect(afterCare(plus('2026-12-20', 3)), n).not.toBe('');
-      if (/术$/.test(n)) expect(afterCare(plus('2026-12-20', 14))).toMatch(/手术做完了/);
+      if (/术$/.test(n)) expect(afterCare(plus('2026-12-20', 14))).toMatch(/^(?!.*手术).*问医院/); // 首页不写名字（二十九批）
     }
   });
   it('允许过通知的，定了就排上；自己关掉过的不替他开', async () => {

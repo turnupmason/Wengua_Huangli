@@ -117,7 +117,7 @@ it('合适见面的日子换着说（r04-31-1）', async () => {
 it('考研还不知道的，网页给一条放日历（r06-31-1）；考完傍晚四格换话（r06-31-3）；宜栏没写的理发也提（N36-G）', async () => {
   const { talkOf } = await import('../src/domain/talk');
   const x = { d: '2027-01-09', w: '周六', l: '腊月初二', t: '适合看本书', s: '', yi: [], ji: [], c: '子', g: '戊子', k: true, p: { d: '2027-01-09', t: '适合看本书', s: '泡杯热茶，安静看几页书' } } as never;
-  expect(talkOf(x, undefined, []).say).toMatch(/理发|剪头发/);
+  expect(talkOf(x, undefined).say).toMatch(/理发/);
   at('2026-12-27', '18:30');
   localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaoshi: ['2026-12-27'] }));
   const { forMeDays } = await import('../src/services/forMe');

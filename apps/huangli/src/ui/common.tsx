@@ -180,10 +180,10 @@ export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, 
   };
   const f = (label: string) => at(label, skip);
   // fix15 T9（k18）：等级取到了（或取不到、断网）才算好；慢网时今日总评先不按通用等级说
-  // 今天好钟点已经过了的几件：首句不再叫人今天去（N36-A）
-  const now = nowClock(), gone = yiIds.filter((id) => { const t = o.tierOn(id); return !!t && ((date === now.day && goneToday(id, t, now.h)) || cutEarly(id, t)); });
+  // 今天好钟点已经过了的几件：首句不再叫人今天去（N36-A）；宜栏没写的理发、签约也看钟点（N34g-3）；本来就不宜的不在内
+  const now = nowClock(), gone = [...new Set<EventId>([...yiIds, 'titou', ...BIG_IDS])].filter((id) => { const t = o.tierOn(id); return !!t && /吉/.test(t.tier) && ((date === now.day && goneToday(id, t, now.h)) || cutEarly(id, t)); });
   // fix16 B1-22：all＝不跳过这页的事，「不论办什么事」那一句按它说（和今日页同一份，不随这页选的事、为谁办变）
-  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label), gone });
+  return Object.assign(f, { matched: !!o.ok, failed: o.failed, retry: o.retry, ready: !!o.ok || o.failed || !(date && leaf?.date === date), all: (label: string) => at(label), gone, /** 今天宜理发、只有清早能用，还没过的（N11g-12） */ cut: ((t) => (t && date === now.day && /吉/.test(t.tier) && cutEarly('titou', t) && !goneToday('titou', t, now.h) ? t.only : undefined))(o.tierOn('titou')) });
 }
 
 // 极小屏日签的跳转保留当前日期和 URL，也把读屏与键盘焦点移到正文。

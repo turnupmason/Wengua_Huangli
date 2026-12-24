@@ -161,6 +161,8 @@ export interface Item {
   why: string;
   /** 往后几天里可以挑它：这天写「顺」，或黄历说宜、书里不反对。 */
   open: boolean;
+  /** 这一格不拿来打头：存下的那位今天要缓一缓，首句不大声说见面顺（N11g-5） */
+  not?: true;
 }
 export interface ForMe { date: string; birth: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean }
 const WEEK = '日一二三四五六';
@@ -263,7 +265,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     const clash = !!x && !!y && x.w * y.w < 0;
     const lead = clash ? undefined : (src.find(([z]) => z.w) ?? src[0])?.[0];
     let w: number = lead && !ye ? lead.w : 0;
-    let say = clash ? `两种说法：看星宿${x!.w > 0 ? '合适' : '缓一天'}，看星期${y!.w > 0 ? '合适' : '缓一天'}` : lead && (!ye || own) ? choose(lead, k, own || lead === x ? turn : wk, i, t, plain, h.not) : `书里没说到，${plain}`;
+    let say = clash ? '两种说法：书上一条说合适，一条说缓一天' /* 星宿、星期看不懂（N23-7），写在出处里 */ : lead && (!ye || own) ? choose(lead, k, own || lead === x ? turn : wk, i, t, plain, h.not) : `书里没说到，${plain}`;
     let why = src.map(([z, where]) => `${where}，《宿曜经》${z.vol}${own ? '说' : z.w > 0 ? '说宜' : z.w < 0 ? '说忌' : '说'}「${z.q}」${z.but ? `，卷下又说「${z.but}」` : ''}`).join('；') || '《宿曜经》卷上、卷下今天都没说到这件事';
     if (ye) {
       if (!own) say = plain; // 两卷说法相反写在出处里，格子里不提（N06-7）
@@ -316,8 +318,11 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     if (small) why += `；按你算，这天不宜${k === 'ren' ? '摆酒请客' : k === 'qian' ? '签约成交' : big}，这里只说平常的事`;
     return { kind: k, name: small ? SMALL_NAME[k] : KIND_NAME[k], word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: go || byHome(k, w, say, no, h, w > 0 ? at(SHUN[k], i) : plain), why: `${why}。`, open: !chong && (w > 0 || leafYes) };
   });
+  // 花钱缓一缓的那天，别的格子不叫去买（N12g-2：一格「今天只看不买」，一格「路上要用的，今天去买齐」）
+  if (items[2].word === '缓一缓' && !h.yue && !h.late && !fix) for (const x of items) if (x.kind !== 'qian' && BUY.test(x.say)) x.say = h.pack && x.kind === 'men' ? '路上要用的，先列个单子' : (x.word === '顺' ? SHUN : PLAIN)[x.kind].filter((s) => !BUY.test(s))[no % 20];
   return { date, birth, xiu: me.xiu, pos: d.pos.name, items, tiers: t, chong };
 }
+const BUY = /买|礼物|添/;
 /** 首屏小格里的短句，最多 11 个字；整句和原文点开看。 */
 export function shortSay(s: string): string {
   if (s.startsWith('两种说法')) return s.split('；')[1]; // D-0042（L02-10、r14-7、L03-9）：先给能照做的一句，两种说法点开看
@@ -360,10 +365,10 @@ export function forMeLine(f: ForMe, day = '今天'): string {
 /** k：首句拿来打头的那一格，图上大字也是它（A5）；首句没拿四格说的，三样都缓就慢慢来，不然写顺的那几样，一样都没有就照平常过。 */
 const cardBig = (f: ForMe, day: string, k?: Kind) => { const x = f.items.find((i) => i.kind === k && i.word !== '照常'), a = f.items.filter((i) => i.word === '顺').map((i) => SHORT[i.kind]).join('、'); return f.items.every((i) => i.word === '顺') ? `${day}样样顺` /* 一个月里没几天（N11f-3） */ : x ? `${day}${SHORT[x.kind]}${x.word}` : mostSlow(f) ? `${day}慢慢来` /* 不写「不行」，写怎么过（N11-新2） */ : a ? `${a}顺` : `${day}照平常过`; };
 export const forMeCard = (f: ForMe, day = '今天', k?: Kind) => ({ tool: `${day}对我`, big: cardBig(f, day, k), sub: `${Number(f.date.slice(0, 4))}年${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日，我属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(birthGz(f.birth)![1])]}`, lines: f.items.map((x) => `${x.name}${mostSlow(f) && x.word === '缓一缓' ? '' : x.word}：${sayOn(shortSay(x.say), day)}`), file: `${f.date}-${day}对我` });
-/** 往后几天里最顺的一天：顺的件数最多，一样多的看缓的少，再看早。一件顺都没有给 undefined（L02-2、L04-4）。 */
+/** 往后几天挑一天：最近一个有三样顺的（L02g-2：后天就三样顺，却叫人多等四天）；都不到三样的，给顺得最多的、早的那天。一件顺都没有给 undefined（L02-2、L04-4）。days 近的在前。 */
 export function bestDay(days: ForMe[]): ForMe | undefined {
-  const n = (f: ForMe, w: Word) => f.items.filter((x) => x.word === w).length;
-  return days.filter((f) => n(f, '顺') && !f.chong).sort((a, b) => n(b, '顺') - n(a, '顺') || (a.date < b.date ? -1 : 1) /* 一样顺的给近的那天（L06f-5：明天就三样顺，叫人等到后天） */)[0];
+  const n = (f: ForMe, w: Word) => f.items.filter((x) => x.word === w).length, xs = days.filter((f) => n(f, '顺') && !f.chong);
+  return xs.find((f) => n(f, '顺') >= 3) ?? xs.sort((a, b) => n(b, '顺') - n(a, '顺') || (a.date < b.date ? -1 : 1) /* 一样顺的给近的那天（L06f-5：明天就三样顺，叫人等到后天） */)[0];
 }
 /** 四件全缓的那天，小事放哪天更顺：往后六天里最顺的（今晚看、明早响都在这六天里，不会说出两天，N23-6）。没有更顺的不说。 */
 export const slowTo = (f: ForMe, days: ForMe[]): ForMe | undefined => (allSlow(f) ? bestDay(days.filter((x) => { const n = (Date.parse(x.date) - Date.parse(f.date)) / 864e5; return n > 0 && n < 7; })) : undefined);
