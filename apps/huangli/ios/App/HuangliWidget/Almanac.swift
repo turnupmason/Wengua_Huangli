@@ -46,6 +46,11 @@ struct Almanac: Decodable {
               let n = calendar.dateComponents([.day], from: from, to: to).day else { return nil }
         return (p.name, n, p.d)
     }
+    /// 往后哪天的一句：那天定了事的写那件事；没定的写短题里「宜……」那半句，没有就写前半句（「春节」「适合理发」）。
+    func brief(_ day: Day) -> String {
+        let half = day.t.split(separator: "，")
+        return picks.first { $0.d == day.d }?.name ?? String(half.first { $0.hasPrefix("宜") } ?? half.first ?? "")
+    }
     /// 「离搬家还有 12 天」「明天搬家」「今天搬家」，和 App 今日页同一句。
     func countdown(_ date: Date) -> String? {
         next(date).map { $0.n == 0 ? "\(say.today)\($0.name)" : $0.n == 1 ? "\(say.tomorrow)\($0.name)" : "\(say.left)\($0.name)\(say.more) \($0.n) \(say.day)" }
@@ -170,13 +175,34 @@ struct AlmanacView: View {
         HStack(spacing: 14) {
             page(data, day, hours: false).frame(width: 126)
             Rectangle().fill(Color.rule).frame(width: 1)
-            VStack(alignment: .leading, spacing: 8) {
-                row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green)
-                if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red) }
-                Spacer(minLength: 0)
-                if !day.h.isEmpty { hour(data, day) }
+            // 空着的地方接着写往后两天；宜忌字多、放不下时少写一天，再不行不写
+            ViewThatFits(in: .vertical) {
+                right(data, day, 2)
+                right(data, day, 1)
+                right(data, day, 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private func right(_ data: Almanac, _ day: Almanac.Day, _ n: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green)
+            if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red) }
+            Spacer(minLength: 0)
+            if n > 0 {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(data.days.filter { $0.d > day.d }.prefix(n), id: \.d) { x in
+                        HStack(spacing: 6) {
+                            Text(x.w).foregroundStyle(Color.soft)
+                            Text(data.brief(x)).foregroundStyle(Color.ink)
+                        }
+                        .font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            if !day.h.isEmpty { hour(data, day) }
         }
     }
 
