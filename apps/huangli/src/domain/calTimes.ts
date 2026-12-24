@@ -29,11 +29,11 @@ export const calAm = <T extends Pick<IcsDay, 'hours' | 'at' | 'note'>>(d: T, eve
 
 /** 日历里那条带的链接：from=cal 让选日子知道是从日历点回来的，本机没有这一天时照定好的样子说；叫法不同的（面试、领证）带上名字（L01-B、N01-1）。 */
 export const calUrl = (ev: EventId, date: string, name: string) => `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}${name === '领证' ? '&lz=1' : ''}&from=cal${name === dayName(ev, showLabel(EVENT_LIST.find((e) => e.id === ev)!.label)) ? '' : `&n=${encodeURIComponent(name)}`}`;
-/** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事和凶日的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）；日子改不了的（考试、看病、报到、出行，D-0039）和 set（已定的、节令定死的、只有这几天能办的）不劝改（L01-Q）。链接不带生肖，点开按自己这台设备上的资料算。 */
+/** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事、凶日和「平」的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）；日子改不了的（考试、看病、报到、出行，D-0039）和 set（已定的、节令定死的、只有这几天能办的）不劝改（L01-Q）。链接不带生肖，点开按自己这台设备上的资料算。 */
 export function calDay(o: { ev: EventId | 'all'; name: string; date: string; tier?: string; zang?: boolean; hours?: ZiliaoHour[]; ban: Set<string>; win?: string; set?: boolean }): IcsDay & { warn?: string; set?: boolean } {
   const bad = !!o.tier && /凶/.test(o.tier);
   return calAm({
-    title: `${o.name}${o.tier && !bad && !o.zang ? `（${o.tier}）` : ''}`, date: o.date, ...calTimes(o.date, o.hours, o.ban, o.win),
+    title: `${o.name}${o.tier && o.tier !== '平' /* 锁屏上弹出「入职（平）」，只让人多想（N01-28） */ && !bad && !o.zang ? `（${o.tier}）` : ''}`, date: o.date, ...calTimes(o.date, o.hours, o.ban, o.win),
     url: o.ev === 'all' ? `${shareBase()}#/pick?e=all&m=${o.date.slice(0, 7)}&d=${o.date}` : calUrl(o.ev, o.date, o.name),
     ...(o.set ? { set: true } : {}),
     ...(bad && !o.zang && !o.set && !goAnyway(o.ev) ? { warn: `留意：黄历上这天对「${o.name}」是${o.tier}，能改日子的另挑一天。` } : {}),

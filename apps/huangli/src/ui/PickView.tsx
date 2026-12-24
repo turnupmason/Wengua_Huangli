@@ -381,6 +381,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const zqDeath = useMemo(() => readLocal<string>('huangli.zuoqi'), []);
   // 从手机日历里那条点回来：这台设备上没有这一天（多半被清掉了），照定好的样子说，能再定一次（L01-B、N01-1）
   const [cal0] = useState(() => (hashParam('from') === 'cal' && initial.date && initial.event !== 'all' && !/^该理发了/.test(hashParam('n') ?? '') /* 只是提醒该剪了，没定过：照平常列那天和前后的好日子（r02-R、N16-12） */ ? { date: initial.date, event: initial.event, name: cleanName(hashParam('n') ?? '').slice(0, 8) } : null));
+  const [jot] = useState(() => hashParam('jot') === '1'); // 地址马上会改写，进来时先记住
   const [cutDay] = useState(() => (hashParam('from') === 'cal' && initial.event === 'titou' ? initial.date : undefined) ?? undefined);
   useState(() => { if (hashParam('from') === 'cal' && initial.date) calFrom.add(`${initial.event}|${initial.date}`); if (cal0) markCal(cal0.event, cal0.date); }); // 从日历点回来的，日历里当然有，不再给「放进手机日历」（r02-M）
   // 分享卡收起后留一行，不再找不回（第四轮 E-19）
@@ -2206,7 +2207,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </div>}
         {/* 定过了又从头进来的：先说定的是哪天（03-D） */}
         {!!openDays.length && !snap && !calm && !pickerOpen && !fixedOne && <p className="alm-state" role="status">{tidyUser(`${openDays[0].name}已定 ${openDays.map((x) => md(x.date)).join('、')}。`)}<button type="button" className="dj-inline" onClick={() => showDay(openDays[0].date)}>去看<span className="go" aria-hidden="true"> ›</span></button>{quiet && <button type="button" className="dj-inline" onClick={pickAgain}>换一天</button>}</p>}
-        {doneOne && !finHere && !pickerOpen && <><section className="pick-fixed" tabIndex={-1} aria-label="办过的"><Suspense fallback={null}><DoneAsk key={doneOne.key} item={doneOne} today={todayStr} /></Suspense></section>
+        {doneOne && !finHere && !pickerOpen && <><section className="pick-fixed" tabIndex={-1} aria-label="办过的"><Suspense fallback={null}><DoneAsk key={doneOne.key} item={doneOne} today={todayStr} jot={jot && doneOne.date === cal0?.date} /></Suspense></section>
           <p className="alm-state">{tidy(`${doneOnce(doneOne.name, doneOne.sang)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={pickAgain}>再挑一天</button></p></>}
         {bed0 && !quiet && !pickerOpen && <p className="alm-state">{bed ? tidy(`婚礼定在${dayLabel(bed.wed)}，这里只给婚礼前一个月里的（${dayLabel(bed.from)}到${dayLabel(bed.to)}）${Object.keys(bed.hit).length ? '，冲新人属相的先让开' : ''}。`) : <>{tidy(`婚礼定在${dayLabel(bed0.wed)}，婚床挑婚礼前那几天。`)}<button type="button" className="dj-inline" onClick={() => goMonth(shiftDay(bed0.wed, -7).slice(0, 7))}>{tidy('看婚礼前的')}<span className="go" aria-hidden="true"> ›</span></button></>}</p>}
         {cut && !snap && !quiet && !pickerOpen && <p className="alm-state">{tidy(`上次 ${dayLabel(cut)}${cutDid(eventState('titou', todayStr).name)}，下面是 ${dayLabel(restTo)}以后的好日子。`)}</p>}

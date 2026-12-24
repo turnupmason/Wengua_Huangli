@@ -7,8 +7,8 @@ import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isSecret } from '../domain/secret';
 import { hasNativeBridge } from './platform';
-import { nextDays } from './homeLine';
-import { comingDates, daysTo, type KeptDate } from './picked';
+import { nextDays, readAsk } from './homeLine';
+import { comingDates, daysTo, inCal, type Coming, type KeptDate } from './picked';
 
 export { nextDays } from './homeLine';
 /** 网页发不了提醒，办完第二天要记的那条跟着放进手机日历；App 里自己会问，不放。 */
@@ -17,10 +17,12 @@ export function thenOf({ name, date, event }: { name: string; date: string; even
   if (!event || !xs.length) return undefined;
   return { title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
 }
+/** 这一天放进过手机日历没有；每月都记的，放过一回就是每个月都有了（N01g-2）。 */
+export const calIn = (x: Pick<Coming, 'name' | 'date' | 'event' | 'every'>): boolean => (x.event ? inCal(x.event, x.date) : Object.keys(readAsk()).some((k) => k === `历|${x.name}|${x.date}` || (!!x.every && k.startsWith(`历|${x.name}|`))));
 /** 记一下的那天放进手机日历：提前几天响、写哪句和 App 的提醒同一处；链接照 calUrl 的写法带上叫法，点回来认得是哪件事。 */
 export function memoIcs(x: Pick<KeptDate, 'name' | 'date' | 'every'>): IcsDay {
   const m = memoOf(x), left = daysTo(x.date, nowClock().day), ahead = m?.at.filter((n) => n > 1 && n < left) ?? [];
-  return { title: x.name, date: x.date, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}${x.every ? '&every=1' : ''}`, ...(m?.say ? { note: `${m.say}。` } : {}), ...(ahead.length ? { ahead } : {}), ...(m && !m.at.includes(1) ? { morning: true } : {}), ...(/成绩$|结果$/.test(x.name) ? { dawn: true as const } : {}) /* 当天也响一次：点进来就是「接下来」（L01-Y） */, ...(x.every ? { monthly: Number(x.date.slice(8)) } : {}) };
+  return { title: x.name, date: x.date, mark: `历|${x.name}|${x.date}`, ...(x.every ? { uid: uidOf({ title: x.name, date: `0000-00-${x.date.slice(8)}` }) } : {}) /* 下个月再放一次还是同一条 */, url: `${shareBase()}#/today?d=${x.date}&from=cal&n=${encodeURIComponent(x.name)}${x.every ? '&every=1' : ''}`, ...(m?.say ? { note: `${m.say}。` } : {}), ...(ahead.length ? { ahead } : {}), ...(m && !m.at.includes(1) ? { morning: true } : {}), ...(/成绩$|结果$/.test(x.name) ? { dawn: true as const } : {}) /* 当天也响一次：点进来就是「接下来」（L01-Y） */, ...(x.every ? { monthly: Number(x.date.slice(8)) } : {}) };
 }
 /** 日历到点也上锁屏：辞职、看病、备孕这类，标题只写「你记下的事」，真名写进备注（N20-4、N23-2）。编号照原来的名字算，换了标题还是同一条。 */
 export const hushDay = (d: IcsDay, event?: string): IcsDay => {

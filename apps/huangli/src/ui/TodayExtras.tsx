@@ -9,7 +9,8 @@ import { lazyRetry, useRemote } from './common';
 import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
 import type { Ask, askToReview } from '../domain/asks';
-import { openDates } from '../services/homeLine';
+import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
+import type { RemindSet } from '../domain/remind';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge } from '../services/platform';
@@ -115,9 +116,11 @@ const remind = () => import('../services/remind');
 /**
  * 「今天对你」下面（L02-A）：App 里头一回看到自己那几格，就地问一次要不要每晚说一声明天，点一下就开；只在头一天问，答没答都不再问，留一行小字。网页发不了，给去订日历的小字。开了每天一句的不出。
  * 从每天那条提醒点进来的（#/today?me=1），先停在「今天对你」（N14-3）。
+ * 说「不用」的只是不要每天这句：记着对象、家人的，接着问一声那两样要不要（N17g-5）。网页放进日历的快说完、说完了，在这里提一句（N34g-1）。
  */
 export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件的：问的是大家通用那句（N03f-1） */ plain?: boolean } = {}) {
   const today = nowClock().day;
+  const [other, setOther] = useState<{ say: string; set: Partial<RemindSet>; done?: true }>();
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
     if (stored('huangli.remind.v1').daily) return '';
     const { daily: was, see } = stored('huangli.askremind.v1');
@@ -131,12 +134,21 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
     const at = () => {
       if (!/^#\/today\?(.*&)?me=1/.test(location.hash)) return;
       document.querySelector('.leaf-foryou')?.scrollIntoView?.({ block: 'center' });
-      history.replaceState(history.state, '', '#/today');
+      const d = /[?&](d=\d{4}-\d\d-\d\d)/.exec(location.hash)?.[1]; // 日历里点进来看的是那天，重开还在那天
+      history.replaceState(history.state, '', `#/today${d ? `?${d}` : ''}`);
     };
     at();
     window.addEventListener('hashchange', at);
     return () => window.removeEventListener('hashchange', at);
   }, []);
+  const cal = !plain && !hasNativeBridge() ? readDailyCal() : undefined, left = cal ? dailyLeft(cal, today) : 99;
+  if (cal && left < 4 && left > -15) return <a className="fm-daily" href="#/tixing?to=day">{tidy(left < 0 ? '日历里每天那句说完了，再放 30 天' : `日历里每天那句放到 ${Number(cal.to.slice(5, 7))}月${Number(cal.to.slice(8))}日，再放 30 天`)}<span className="go" aria-hidden="true"> ›</span></a>;
+  if (other) return (
+    <div className="fm-remind" role={other.done ? 'status' : 'group'} aria-label={other.done ? undefined : '另外说一声'}>
+      <p>{tidyUser(other.done ? other.say : `好，每天那句不说。${other.say}，到时说一声？`)}</p>
+      {other.done ? <a href={`#/tixing?to=${other.set.ta ? 'ta' : 'birth'}`}>{withGo('看看、改改')}</a> : <><button type="button" className="is-main" onClick={() => void remind().then(async (m) => setOther({ ...other, done: true, say: (await m.turnOn(other.set)) ? '好，到时说一声。' : m.NO_NOTIFY }), () => {})}>好</button><button type="button" className="is-quiet" onClick={() => setOther(undefined)}>不用</button></>}
+    </div>
+  );
   if (!st) return null;
   if (plain && (st === 'link' || (st === 'ask' && !may))) return null;
   if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
@@ -144,7 +156,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   if (st === 'ask') return (
     <div className="fm-remind" role="group" aria-label="每天说一声">
       <p>{tidy(plain ? '每晚 9 点说一声明天宜什么，要不要？' : '每晚 9 点说一声明天对你怎样，要不要？')}</p>
-      <button type="button" className="is-main" onClick={() => on('21:00')}>好</button><button type="button" onClick={() => on('08:00')}>{tidy('早上 8 点说今天')}</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => m.setAsked('daily', 'x')); setSt(''); }}>不用</button>
+      <button type="button" className="is-main" onClick={() => on('21:00')}>好</button><button type="button" onClick={() => on('08:00')}>{tidy('早上 8 点说今天')}</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => { m.setAsked('daily', 'x'); setOther(m.otherAsk()); }, () => {}); setSt(''); }}>不用</button>
     </div>
   );
   return (

@@ -7,9 +7,13 @@ import { CAR, memoOf, SCHOOL, VAX } from './after';
 import { nowClock, type EventId } from './almanacShared';
 import { dayNo, plainTip, type DayTip } from './dayTip';
 
+/** 装修中间的一步：做什么、那天一句；est：日子是估的，自己改过的不算。 */
+export interface Step { do: string; tip: string; est?: true }
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
   days: { name: string; date: string; sang?: boolean; event?: EventId; every?: true }[];
+  /** 装修中间那几步，正好是哪天（homePlan.ts，N24g-7：明天要去工地，大字叫人挑照片） */
+  steps?: ({ date: string } & Step)[];
   /** 家里人的生日：倒数那行已经说了，不另起一句。 */
   born?: { name: string; date: string; child?: true }[];
   /** 这天还怀着。 */
@@ -68,7 +72,7 @@ export const dueOn = (h: Home | undefined, d: string) => h?.days.filter((x) => x
 /** 辞职、借钱和自己勾了「不写是什么事」的，当天大字也不写（r24-B：同事一眼看见）。看病照旧说，要叮嘱证件、忌口。 */
 const shy = (x: { name: string; event?: EventId }) => /辞职|离职/.test(x.name) || x.event === 'jiechu'; // 自己勾的「锁屏上不写」只管锁屏，App 里照平常说（r15-N6）
 /** 备孕、求子、分手这类，首页大字也只说「你记下的事」（N23f-1：上面一行替我藏了，下面更大的字又说出来）；点开倒数才写全。 */
-const own = (x: { name: string; event?: EventId }) => x.event === 'qiusi' || /备孕|求子|求嗣|试管|流产|人流|分手|离婚/.test(x.name);
+const own = (x: { name: string; event?: EventId }) => x.event === 'qiusi' || /备孕|求子|求嗣|试管|流产|人流|分手|离婚|约复查/.test(x.name);
 /** 就是今天，已经傍晚了。 */
 const late = (d: string) => ((n) => n.day === d && n.h >= 17)(nowClock());
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
@@ -79,7 +83,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const now = h.days.filter((x) => x.date === d).sort((a, b) => rank(a) - rank(b))[0];
   if (now) {
     const m = memoOf(now);
-    if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
+    if (m && !own(now)) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
     if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，上炷香，或者和家里人说说话` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，好好说，慢慢来` };
@@ -88,6 +92,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   }
   const k = h.kid?.(d);
   if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
+  const v = h.steps?.find((x) => x.date === d);
+  if (v) return { t: v.do, s: `${v.est ? `按估的日子，${day}该${v.do}了` : `${day}${v.do}`}，${v.tip}` };
   const e = next(d), eve = h.days.filter((x) => x.date === e && !(x.event && LITTLE.has(x.event)) && memoOf(x)?.at.includes(1) !== false).sort((a, b) => rank(a) - rank(b))[0];
   if (!eve) return null;
   const on = day === '今天' ? '明天' : md(e);

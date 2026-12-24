@@ -27,6 +27,8 @@
 .remind-feeds input { flex: none; width: 22px; height: 22px; margin: 0; }
 .remind-feeds label + label { border-top: 1px solid var(--rule); }
 .remind-feeds small { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
+.remind-turn { display: grid; gap: 8px; }
+.remind-turn p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .remind-other summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo-2); cursor: pointer; }
@@ -37,6 +39,7 @@
 /* 定好的日子一行一件，后面「去掉」 */
 .remind-lines.is-picks { padding: 0; list-style: none; }
 .remind-lines.is-picks a { display: flex; align-items: center; flex: 1; min-height: 44px; }
+.app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
 .app .remind-note > a { position: relative; }
 .app .remind-note > a::after { content: ''; position: absolute; inset: -12px -6px; }
 .remind-lines.is-picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }

@@ -5,6 +5,7 @@
 import { plus, weekOf } from './familyDays';
 import type { DigestDay } from './digest';
 import type { Notice } from './remind';
+import { HUSH } from './secret';
 
 export const WEEK_AT = '19:00';
 export function weekNotes(from: string, own: { name: string; date: string }[], days: DigestDay[]): Notice[] {
@@ -14,9 +15,9 @@ export function weekNotes(from: string, own: { name: string; date: string }[], d
   for (let sun = first; plus(sun, 7) <= end; sun = plus(sun, 7)) {
     const inWeek = (d: string) => d > sun && d <= plus(sun, 7);
     const mine = own.filter((x) => inWeek(x.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
-    const good = days.filter((x) => x.j && inWeek(x.d)).map((x) => weekOf(x.d));
+    const good = days.filter((x) => x.j && inWeek(x.d) && !mine.some((v) => v.date === x.d && /忌日|七$|百日$/.test(v.name)) /* 做七那天不叫人办事 */).map((x) => weekOf(x.d));
     const say = [
-      mine.length ? `${mine.slice(0, 3).map((x) => `${weekOf(x.date)}是${x.name}`).join('，')}${mine.length > 3 ? `，还有 ${mine.length - 3} 件` : ''}。` : '',
+      mine.length ? `${mine.slice(0, 3).map((x, i) => `${mine[i - 1]?.date === x.date ? '也' : weekOf(x.date)}${x.name === HUSH ? '有件' : '是'}${x.name}`).join('，')}${mine.length > 3 ? `，还有 ${mine.length - 3} 件` : ''}。` : '',
       good.length ? `${good.join('、')}日子好，要办事先挑这几天。`.replace('这几天', good.length > 1 ? '这几天' : '这天') : '',
     ].join('');
     if (say) out.push({ at: `${sun}T${WEEK_AT}`, title: '下周怎么安排', body: say, hash: '#/zhou' });

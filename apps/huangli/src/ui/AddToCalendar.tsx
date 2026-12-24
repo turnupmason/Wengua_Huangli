@@ -5,7 +5,7 @@ import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
 import { haptic } from '../services/haptic';
-import { fixDay, openDates } from '../services/homeLine';
+import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
 import { markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
@@ -17,7 +17,7 @@ const opensDirect = () => {
   return !ios || (/Version\/[\d.]+.*Safari\//.test(ua) && !(navigator as { standalone?: boolean }).standalone);
 };
 /** 前一天晚上 8 点已经过了的（晚上才定明天的）。 */
-const isLate = (d: IcsDay) => { const now = nowClock(), n = Math.round((Date.parse(d.date) - Date.parse(now.day)) / 864e5); return !d.morning && !d.quiet && (n <= 0 || (n === 1 && now.h >= 20)); };
+const isLate = (d: IcsDay) => { const now = nowClock(), n = Math.round((Date.parse(d.date) - Date.parse(now.day)) / 864e5); return !d.morning && !d.quiet && !d.every && (n <= 0 || (n === 1 && now.h >= 20)); };
 /** 黄历 App：系统自带的新建日程框（ios/App/App/AppleSignIn.swift 的 CalendarPlugin），标题、日期、提醒都填好，点「添加」就行。iOS 17 以前没有，回 null 改走分享。 */
 async function addNative(d: IcsDay): Promise<string | null> {
   if (!hasNativeBridge()) return null;
@@ -47,12 +47,12 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
 export async function deliverIcs(days: IcsDay[], name: string): Promise<string> {
   try {
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
-    const list = days.map((d) => ({ ...say(hushDay(d, pickOf(d.url).ev?.id)), ...(isLate(d) ? { late: true as const } : {}) }));
+    const list = days.map((d) => ({ ...say(d.every ? d : hushDay(d, pickOf(d.url).ev?.id)), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
-    const n = list.length === 1 ? [list[0].ahead || []].flat() : [];
-    const at = list.length > 1 && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : list.length > 1 && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : list.every((d) => d.morning) ? '当天上午 10 点' /* r06-32-5 */ : list.length === 1 && list[0].late ? (list[0].at ? '当天提前 2 小时' : '当天早上 8 点') : `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点${list.length === 1 && list[0].dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}${list.length === 1 && list[0].then ? '、第二天上午 10 点' : ''}`;
+    const one = list.length === 1 ? list[0] : undefined, n = [one?.ahead || []].flat(), some = list.some((d) => d.morning), all = list.every((d) => d.morning);
+    const at = list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
@@ -89,7 +89,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said);
       setMsg((ok ? warn : '') + said + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
       if (ok) done?.();
-      if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); }
+      if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); if (x.mark) putAsk(x.mark, nowClock().day); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
