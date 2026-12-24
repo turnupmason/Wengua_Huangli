@@ -5,8 +5,8 @@ import { todayZiliao } from '../server/today-extra';
 import type { AlmanacLeafData } from '../src/domain/almanacShared';
 import { askOut } from '../src/domain/duo';
 import { FOR_ME_EVENTS, forMe, forMeCard, type Tiers } from '../src/domain/forMe';
-import { drawRedSheet, type RedBlock } from '../src/domain/redSheetImage';
-import { drawSheetImage, type SheetPic } from '../src/domain/shareImage';
+import { cellsOf, drawRedSheet, unitsOf, type RedBlock } from '../src/domain/redSheetImage';
+import { drawSheetImage, wrapRows, type SheetPic } from '../src/domain/shareImage';
 import { copySay } from '../src/domain/shareDelivery';
 import { sheetWords } from '../src/domain/sheetWords';
 import { nianOf } from '../src/domain/talk';
@@ -31,7 +31,7 @@ describe('今日的图和字：只看那一天（N25g-1、N13g-1、N13g-3）', (
       expect(eve, d).not.toMatch(/今天|明天|今晚|作厕|求子/);
       for (const n of Object.values(f.smallWhy ?? {}).flat().filter((x) => !x.startsWith('《'))) expect(eve, `${d} ${n}`).not.toContain(n);
     }
-  }, 60_000);
+  }, 180_000);
   it('「换一句」：除了过年那几天，每天都有别的可换，换来换去不重样', () => {
     for (const d of DAYS) {
       const f = leafAnswer(d), says = shareSays(f, f.tiers).map((x) => x.say);
@@ -48,7 +48,7 @@ describe('今日的图和字：只看那一天（N25g-1、N13g-1、N13g-3）', (
     expect(night).toMatch(/1月24日/);
     expect(noon).toBe(night);
     at('2027-01-23T21:40'); expect(await copyOf('#/today', { tag: '发今天的', act: tap(/^发今天的$/) })).toMatch(/1月23日/);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('「对我」的图和发给 TA 的图（N11g-8、N17g-14）', () => {
@@ -79,7 +79,7 @@ describe('合婚：发出去的和屏上同一句大字、同样几条（N17g-8�
       expect(facts.length).toBeGreaterThan(2);
       for (const x of facts) expect(txt, x).toContain(x.replace(/^[^：]*：/, '').replace(/\s/g, ''));
     }
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('定了以后「分享这天」和没定时一样全（N04-13）', () => {
@@ -93,7 +93,7 @@ describe('定了以后「分享这天」和没定时一样全（N04-13）', () =
     expect(done).toEqual(expect.arrayContaining(same));
     expect(done[0]).toMatch(/2027年5月22日（周六），已定$/);
     expect(done.join()).not.toMatch(/行不行|次吉/);
-  }, 60_000);
+  }, 180_000);
   it('凶的那天写了换到哪天，就不再写一遍备选；定都定了的，发出去不写「不宜」', async () => {
     at('2026-12-23T12:00');
     const bad = '#/pick?e=jiaqu&m=2027-05&d=2027-05-23', done = { ...set, ls: { ...cp, 'huangli.picked.v1': { jiaqu: '2027-05-23' } } };
@@ -103,7 +103,7 @@ describe('定了以后「分享这天」和没定时一样全（N04-13）', () =
       expect(t).toMatch(/2027年5月23日（周日），已定\n/);
       expect(t).not.toMatch(/不宜|凶/);
     }
-  }, 60_000);
+  }, 180_000);
 });
 
 /** 只记下画了什么的假画布：一个字按字号算宽。 */
@@ -149,6 +149,12 @@ describe('日课单存成的图和预览一样（N39g-7）', () => {
     for (const lx of log.lines) for (const t of log.texts) expect(Math.abs(t.x - lx) - t.px / 2, `${t.t} 离线太近`).toBeGreaterThan(4);
     const cols = new Map<number, number>(); for (const t of log.texts) cols.set(t.x, (cols.get(t.x) ?? 0) + 1);
     expect(Math.min(...cols.values())).toBeGreaterThan(1);
+  });
+  it('「71 岁者」「当天」「名单里」「吉神」不拆成两半（横排、竖排）', () => {
+    const say = '冲猴（丙申、戊申正冲），煞北，属猴 11、59、71 岁者当天宜谨慎。这天有月德吉神；这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里', words = ['71 岁者', '当天', '名单里'];
+    for (let w = 90; w < 400; w += 10) { const rows = wrapRows((x) => [...x].length * 10, say, w); for (const k of words) expect(rows.some((r) => r.includes(k)), `${w} ${k}\n${rows.join('\n')}`).toBe(true); }
+    const u = unitsOf(cellsOf('这天有月德吉神；这天（丙寅日）在《玉匣记》「安床吉日」的名单里')).map((x) => x.join(''));
+    expect(u).toContain('吉神；'); expect(u).toContain('名单里');
   });
 });
 

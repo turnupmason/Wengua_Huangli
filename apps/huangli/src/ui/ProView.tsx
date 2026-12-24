@@ -27,7 +27,7 @@ import { follow } from '../domain/fanti';
 import { shareSheetImage } from '../domain/shareImage';
 import { copySay } from '../domain/shareDelivery';
 import { sheetWords } from '../domain/sheetWords';
-import { shareRedSheet, type RedBlock } from '../domain/redSheetImage';
+import { KEEP, shareRedSheet, type RedBlock } from '../domain/redSheetImage';
 import type { HolidayRegion } from '../domain/holidays';
 import { holidayDefault as holRegion } from '../services/holidayRegion';
 import { workAlt, workSay } from '../domain/altDay';
@@ -2631,8 +2631,8 @@ function CmpHours({ date, event, couple, zhu }: { date: string; event: EventId; 
 
 /** 竖排红单正文最小的缩放（12pt × 0.8125 ≈ 13px；第六轮 G-37：老人看得清）。 */
 const RED_K_MIN = 0.8125;
-/** 竖排不拆开（第六轮 G-15）：短括号整个、连着的汉字数字，字间加不断行的连接符。只用于网页竖排，存图另按 redSheetImage 的避头尾。 */
-const nobr = (s: string) => s.replace(/（[^（）]{1,6}）/g, (m) => [...m].join('\u2060')).replace(/[〇一二三四五六七八九十百]{2,}/g, (m) => [...m].join('\u2060')).replace(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][年月日时]?|不宜|北京/g, (m) => [...m].join('\u2060')); // 干支连「日」、「不宜」「北京」不拆列（「乙丑｜日」「不｜宜」）
+/** 竖排不拆开（第六轮 G-15）：短括号整个、连着的汉字数字、KEEP 里的词，字间加不断行的连接符。只用于网页竖排，存图另按 redSheetImage 的避头尾。 */
+const nobr = (s: string) => [/（[^（）]{1,6}）/g, /[〇一二三四五六七八九十百]{2,}/g, KEEP].reduce((t, re) => t.replace(re, (m) => [...m].join('\u2060')), s);
 
 /** A4 日课表：客户版（白话）与师傅核对单（详细依据）。预览即打印内容。 */
 function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /** 虚构的样单（第十一轮 r30-5）：只看，不给打印、存图 */ sample?: boolean; c: Commission; v: FinalVersion; kind: PrintKind; onClose: () => void; onStyle: (red: boolean) => void }) {

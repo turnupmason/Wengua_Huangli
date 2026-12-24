@@ -28,8 +28,10 @@ export const cellsOf = (s: string) => s.match(/[\x21-\x7e]+(?: [\x21-\x7e]+)*|./
 const NO_HEAD = new Set([...'。，、：；！？）」》…']);
 const NO_TAIL = new Set([...'（「《']);
 const NUM = /^[〇一二三四五六七八九十百]$/;
+/** 竖排不拆到两栏的词，网页竖排（ProView nobr）、存成的图同一份：干支连「日」（「乙丑｜日」）、「月德吉｜神」「名单｜里」。 */
+export const KEEP = /[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][年月日时]?|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?/g;
 /**
- * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格。
+ * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格；KEEP 里的词。
  * 返回一组组的格。
  */
 export function unitsOf(cells: string[]): string[][] {
@@ -39,6 +41,9 @@ export function unitsOf(cells: string[]): string[][] {
     const j = x === '（' ? cells.indexOf('）', i) : x === '《' ? cells.indexOf('》', i) : -1;
     if (j > i && j - i <= 8) for (let k = i + 1; k <= j; k++) glued.add(k);
   });
+  let n = 0;
+  const at = cells.map((x) => (n += x.length) - x.length);
+  for (const m of cells.join('').matchAll(KEEP)) at.forEach((p, i) => p > m.index && p < m.index + m[0].length && glued.add(i));
   const out: string[][] = [];
   let cur: string[] = [];
   for (let i = 0; i < cells.length; i++) {
