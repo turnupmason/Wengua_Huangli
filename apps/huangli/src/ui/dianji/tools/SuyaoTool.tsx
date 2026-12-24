@@ -43,7 +43,7 @@ const POS: Record<string, { tone: Tone; yi: string; bu: string }> = {
   荣: { tone: 'ji', yi: '新工作报到、拜见长辈领导、递交材料、谈生意、穿新衣服', bu: '没有特别要避的' },
   衰: { tone: 'xiong', yi: '看病、调养身体', bu: '出远门、搬家、谈生意、做新衣服、理发、剪指甲' },
   危: { tone: 'ping', yi: '交朋友、谈婚事、聚会请客', bu: '出远门、搬家、谈生意、做新衣服、理发、剪指甲' },
-  坏: { tone: 'xiong', yi: '没有特别宜的', bu: '出远门、搬家、谈生意、谈婚事、做新衣服、理发' },
+  坏: { tone: 'xiong', yi: '没有特别宜的', bu: '出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲' }, // 第三十批：卷上「衰危壞…剃頭剪甲」、卷下又一说都有剪指甲，原来漏了
   安: { tone: 'ji', yi: '收拾屋子、搬家入住、修整房子、安放新床', bu: '没有特别要避的' },
   成: { tone: 'ji', yi: '学习、拜师、看病配药', bu: '没有特别要避的' },
   友: { tone: 'ji', yi: '交朋友、谈婚事、聚会请客', bu: '没有特别要避的' },
@@ -130,6 +130,9 @@ export default function SuyaoTool() {
     if (!ok(form.a)) return bad('a', form.a ? `生日请选 ${RANGE_SAY}。` : '请先填本人的生日。');
     if (form.b && !ok(form.b)) return bad('b', `对方的生日请选 ${RANGE_SAY}，不看两人可以空着。`);
     if (!ok(form.day)) return bad('day', form.day ? `日期请选 ${RANGE_SAY}。` : '请选一个要看的日子。');
+    // 第三十批：生日填到今天以后的多半是年份点错了，原来照出结果、还问要不要存进「我家」
+    if (form.a > now.date) return bad('a', '本人的生日在今天以后，请再看一下年份。');
+    if (form.b > now.date) return bad('b', '对方的生日在今天以后，请再看一下年份；不看两人可以空着。');
     clear();
     setRan(form);
     noteBirth({ birth: form.a });
@@ -142,7 +145,7 @@ export default function SuyaoTool() {
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
-    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))]).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
+    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))].filter((_, i, all) => i !== all.findIndex((x) => x[1] === form.a)) /* 第三十批：「对方」那排不再摆本人自己（原来有一颗「你的生日」）；两口子同一天生的只去掉一颗 */).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
@@ -172,11 +175,13 @@ export default function SuyaoTool() {
           const p = settle(d.pos.name, tierOf(0));
           const todaySay = daySay(d.pos.name, (id) => /吉/.test(tierOf(0)(id) ?? ''));
           const wait = weekTiers.loading;
+          // 第三十批：断网又没存过时，下面列的只是经书的说法，不能再说「和黄历对过」
+          const off = weekTiers.failed;
           const when = d.date === now.date ? '今天' : md(d.date);
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）
-            ['宿曜怎么说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}仅供参考，和黄历说反的没有列。`)}</small></>],
+            ['宿曜怎么说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'}`)}</small></>],
             ['宿曜说宜', wait ? '正在对照黄历…' : p.yi],
             ['宿曜说不宜', wait ? '正在对照黄历…' : p.bu],
             ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
@@ -201,7 +206,7 @@ export default function SuyaoTool() {
                   if (q.tone === 'xiong' && q.bu.startsWith('没有')) Object.assign(q, { tone: 'ping' }); // 经里不宜的几件黄历都说好
                   return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
                 })} />
-                <p className="dj-scope">{tidy('理发、出远门、签约这类选日子里有的事，和黄历对过，说反的没有列；要办这些事，以选日子为准。')}</p>
+                <p className="dj-scope">{off ? <>{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></> : tidy('理发、出远门、签约这类选日子里有的事，和黄历对过，说反的没有列；要办这些事，以选日子为准。')}</p>
               </section>
               <More title={`${when}经书原话（卷上、卷下）`}>
                 <p>{tidy(`${cn(d.date)}，农历${d.text}，${yaoOf(d.week)}（七曜就是星期，${yaoOf(d.week)}是星期${WEEK[d.week]}）。`)}</p>

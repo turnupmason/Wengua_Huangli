@@ -3,7 +3,7 @@
  * 真禄马贵人、各月两书的说法、全年忌日都收在「展开」里。
  * 全部在手机上算（domain/benming.ts），不上传。犯太岁用「我家」同一套（services/jia.ts fanTaisui、taisuiLight）。
  */
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy } from '../../tidy';
 import { stays } from '../../../services/stays';
@@ -36,10 +36,10 @@ const LIGHT_SAY = '和太岁轻微不合，不用怕';
 const starSay = (n: string) => `${n}${n.includes('罗睺') ? '（睺读 hóu）' : ''}`;
 const fangShort = (g: string) => (g === '中' ? '正中' : GONG_FANG[g]);
 const JIRI_SAY = (who: string): Record<Benming['jiri'][number]['kind'], string> => ({
-  本命日: `本命日（日子的干支和${who}的生年干支一样）：《永宁通书》说也忌，入宅、动工、上任尽量避开。`,
-  天比地冲: '天比地冲（天干相同、地支相冲）：《永宁通书》《协纪辨方书》说忌，《永吉通书》说不必忌，介意的可避开。',
-  天克地冲: `天克地冲（日干克${who}的生年天干、地支相冲）：《永宁通书》列为本命忌日，大事都避开。`,
-  '天克地冲（反）': `天克地冲（${who}的生年天干克日干、地支相冲）：也是相冲的日子，大事都避开。`,
+  本命日: `日子的干支和${who}的生年干支一样。《永宁通书》说也忌，入宅、动工、上任尽量避开。`,
+  天比地冲: '天干相同、地支相冲。《永宁通书》《协纪辨方书》说忌，《永吉通书》说不必忌，介意的可避开。',
+  天克地冲: `日干克${who}的生年天干、地支相冲。《永宁通书》列为本命忌日，大事都避开。`,
+  '天克地冲（反）': `${who}的生年天干克日干、地支相冲。也是相冲的日子，大事都避开。`,
 });
 
 /**
@@ -173,6 +173,8 @@ export default function BenmingTool() {
           const altSay = !alt ? '' : `${who}在${lichunSay(ran.birth, res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
           const life = r.star ? lifeOf(r.star.name, ran.sex) : [];
           const adult = r.age === null || (r.age > 19 && r.age < 80);
+          // 第三十批：孩子、八十以上的老人不提「结婚」
+          const big = adult ? '搬家、动工、结婚' : '搬家、动工';
           const wedM = r.from.slice(0, 7) > now.date.slice(0, 7) ? r.from.slice(0, 7) : now.date.slice(0, 7);
           return (
             <>
@@ -186,13 +188,13 @@ export default function BenmingTool() {
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年）。老书讲流年只讲太岁、值年星和动土；${['工作', '感情', '钱'].filter((k) => !life.some(([x]) => x === k)).join('、')}书里没提到，这里不编`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下男女，就说工作、感情、身体要留意什么（老书男女排法不同）')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ...(adult ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>去选日子挑结婚的日子</a></small></>] as [string, ReactNode]] : []),
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相，${soon.length > 1 ? `这 ${soon.length} 天` : '这天'}冲得最重，${who === '你' ? '' : `${who}要办的`}搬家、动工、结婚避开；平常过日子照常`)}</small><CalendarButton label="这几天放进日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => soon.map((d) => ({ title: `小心的日子：${who === '你' ? '' : `${who}`}别办搬家、动工、结婚`, date: d, note: '和出生年相冲，平常过日子照常（问卦•黄历）', url: `${shareBase()}#/today?d=${d}` }))} /></>],
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相，${soon.length > 1 ? `这 ${soon.length} 天` : '这天'}冲得最重，${who === '你' ? '' : `${who}要办的`}${big}避开；平常过日子照常`)}</small><CalendarButton label="这几天放进日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => soon.map((d) => ({ title: `小心的日子：${who === '你' ? '' : `${who}`}别办${big}`, date: d, note: '和出生年相冲，平常过日子照常（问卦•黄历）', url: `${shareBase()}#/today?d=${d}` }))} /></>],
                 ]}
               />
               <SaveBirth me={ran} />
               <Todo
                 items={[
-                  tidy('搬家、开工、结婚这类大事，避开上面列的日子；哪天好，去「选日子」挑。'),
+                  tidy(`${big}这类大事，避开上面列的日子；哪天好，去「选日子」挑。`),
                   tidy('家里要挖地、大修的，才看下面「要动土大修的：家里哪边先别动」；租房、不装修的不用看。'),
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法放在结果下方）。`)] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
@@ -222,9 +224,9 @@ export default function BenmingTool() {
                 <p>{tidy(`各月：《造命宗镜集》用这个月的干支同样数一遍，本命落的那一方这个月不宜修（比年的轻）；《永吉通书》看这个月飞到年的那一方的干支，它的五行（纳音）克${who}的生年，这个月修那一方更要避开。下表第二列按《造命宗镜集》，第三列按《永吉通书》：`)}</p>
                 <div className="dj-table is-short1">
                   <table>
-                    <thead><tr><th>月份</th><th>这个月别修</th><th>{tidy(`${noDig}更要避开的月份`)}</th></tr></thead>
+                    <thead><tr><th>月份</th><th>这个月别修</th><th>{tidy(`${noDig}更要避开`)}</th>{/* 第三十批：原来「东北更要避开的月份」九个字，320 宽时这一列被切在屏外 */}</tr></thead>
                     <tbody>
-                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}<br /><small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td><td>{tidy(m.yongji.ke ? '更要避开' : '—')}</td></tr>)}
+                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}<br /><small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td><td>{tidy(m.yongji.ke ? '避开' : '—')}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
@@ -245,9 +247,8 @@ export default function BenmingTool() {
               </More>
               <More title="这一年全部要小心的日子">
                 <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次：`)}</p>
-                <ul className="dj-list">
-                  {r.jiri.map((j) => <li key={j.kind}>{tidy(`${j.gz}日：${j.dates.map((d) => `${d.slice(0, 4) === String(r.year) ? '' : `${d.slice(0, 4)}年`}${md(d)}`).join('、')}。${JIRI_SAY(who)[j.kind]}`)}</li>)}
-                </ul>
+                {/* 第三十批：原来一条里日期、名目、说明挤成一段；改成小标题＋说明＋日期，和上面「太岁、值年星」同一种写法 */}
+                {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(`${j.dates.map(ymd).join('、')}。`)}</p></Fragment>)}
               </More>
               <Basis>{tidy('出处：《玉匣记》《造命宗镜集》《永吉通书》《协纪辨方书》《永宁通书》。都是旧时的讲究。')}</Basis>
             </>

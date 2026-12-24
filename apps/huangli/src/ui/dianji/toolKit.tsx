@@ -319,7 +319,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
       <p>{tidyUser(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`)}</p>
-      <label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label>
+      <div className="pro-form"><label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label></div>{/* 第三十批：套上表单的样子（原来是浏览器默认的小输入框，高 30、圆角 5） */}
       <div className="dj-share">
         {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>

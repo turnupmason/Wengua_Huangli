@@ -23,7 +23,7 @@ type F = { mode: Mode; date: string; name: string };
 type Res =
   | { mode: 'day'; x: DayInfo; next: DayInfo[] }
   | { mode: 'month'; lunar: LunarDay; days: DayInfo[]; missed: string[] }
-  | { mode: 'name'; y: number; q: string; hits: (ReturnType<typeof findShen>[number] & { next?: true })[] };
+  | { mode: 'name'; y: number; q: string; hits: (ReturnType<typeof findShen>[number] & { next?: true; none?: true })[] };
 
 const MODES: [Mode, string][] = [['day', '这一天'], ['month', '农历月'], ['name', '找神佛']];
 const COMMON = ['观音', '关圣', '财神', '土地', '灶君', '文昌', '玉皇', '孔子'];
@@ -42,6 +42,10 @@ const LEAP_NOTE = '闰月里没有神佛生日；斋日、北斗下降照常。'
 const shiftDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 /** 查到的日子对上「提醒」里常拜的哪几位。 */
 const godsOf = (hits: { m: number; d: number; text: string }[]) => SHEN.filter(([n, ds]) => ds.some(([m, d]) => hits.some((h) => h.m === m && h.d === d && h.text.includes(n.replace(/娘娘.*|菩萨|帝君$/, '').slice(0, 2))))).map(([n]) => n);
+/** 找神佛：为什么给的是下一年的日子（已过；或这一年那个月没有三十）。 */
+const nextWhy = (hits: { m: number; next?: true; none?: true }[]) => [...new Set(hits.filter((h) => h.next).map((h) => (h.none ? `${monCn(h.m)}没有三十的` : '已过的')))].join('、');
+/** 公历日子带星期；中间用不断行空格（句尾防孤字的小块以普通空格开头时，空格会被吃掉，成「17日周四」）。 */
+const ymdCn = (date: string) => `${Number(date.slice(0, 4))}年${cn(date).replace(' ', '\u00a0')}`;
 const beidouSay = () => `北斗下降（北斗星君下凡的日子）：每月${daysSay(BEIDOU_MONTHLY)}；八月另加${daysSay(BEIDOU_BAYUE)}。`;
 
 /** 一条神诞原文里的神名（「某某圣诞」「某某成道」这几段）；没有就取第一段。 */
@@ -107,7 +111,9 @@ export default function ShendanTool() {
       const y = shendanDay(f.date).lunar.y;
       // 第八轮 P7（k23 m2 z2 z4 z6）：这一年已过（早于选的日子）的，给下一年的日子
       const next = findShen(f.name, y + 1);
-      const hits = findShen(f.name, y).map((h, i) => (h.date && h.date >= f.date) || !next[i]?.date ? h : { ...next[i], next: true as const });
+      // 第三十批：这一年那个月没有三十的（none）另说一句，不混在「已过」里；换成下一年的日子后按先后重排，前五个才是「最近的」
+      const hits = findShen(f.name, y).map((h, i) => (h.date && h.date >= f.date) || !next[i]?.date ? h : { ...next[i], next: true as const, ...(h.date ? {} : { none: true as const }) })
+        .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'));
       setRes({ mode: 'name', y, q: f.name.trim(), hits });
     }
   };
@@ -146,12 +152,17 @@ export default function ShendanTool() {
               const w = when(x.date);
               const ex = extras(x);
               const ten = x.shen.some((s) => s.ten);
+              // 第三十批：「念经一卷」「南斗下降」这类不是谁的生日，名目不叫「神佛生日」，也不解释「圣诞」
+              const dan = x.shen.some((s) => /诞/.test(s.text));
+              // 小月的月底：书上记在三十的那几条这个月没处放，说一声（农历月那一页原来就有）
+              const missed = x.hui && x.lunar.days === 29 ? shendanMonth(x.date).missed : [];
               // 设计复审 g5-29：没有神诞、也不是斋日时，大字已说，这两行「没有」「不是」不再写
               const rows: [ReactNode, ReactNode][] = [
                 ['农历', lunarSay(x.lunar).replace('农历', '')],
                 ...(x.shen.length || x.zhai ? [
-                  ['神佛生日', x.shen.length ? tidy(x.shen.map((s) => `${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')) : '没有'],
-                  ['斋日', x.zhai ? <>是<small>{tidy(isBig(x.lunar.d) ? '初一、十五，吃素上香的人最多' : '十斋日里的一天；只吃初一、十五的，这天不用吃')}</small></> : '不是'],
+                  [dan || !x.shen.length ? '神佛生日' : '书上记的', x.shen.length ? <>{x.shen.map((s) => <span key={s.text} style={{ display: 'block' }}>{tidy(`${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text}`)}</span>)}</> : '没有'],
+                  ['斋日', x.zhai ? <>是<small>{tidy(isBig(x.lunar.d) ? '初一、十五，吃素上香的人最多' : '十斋日里的一天；只吃初一、十五的，这天不用吃')}</small></> : x.shen.some((s) => /斋/.test(s.text)) ? <>不在十斋日里<small>{tidy('上面那条说这几天吃斋功德大，信的人照着吃素')}</small></> : '不是'],
+                  ...(missed.length ? [['记在三十的', <>{missed.join(' ')}<small>{tidy('这个月只有二十九天，没有三十；哪天办以当地庙里为准')}</small></>] as [ReactNode, ReactNode]] : []),
                 ] as [ReactNode, ReactNode][] : []),
               ];
               if (ex.length) rows.push(['另外', tidy(ex.join('；'))]);
@@ -160,7 +171,7 @@ export default function ShendanTool() {
                   <Answer
                     head={x.shen.length && !(isBig(x.lunar.d) && !/诞|成道/.test(shortNames(x))) /* 「念经一卷」不是哪位神的生日（N15f-3） */ ? `${w}：${isBig(x.lunar.d) ? `${dayCn(x.lunar.d)}，` : ''}${shortNames(x)}${x.zhai ? '，也是斋日' : ''}` : x.zhai ? (isBig(x.lunar.d) ? `${w}是${dayCn(x.lunar.d)}，也是斋日，宜吃素` : `${w}是十斋日，吃十斋的吃素`) : `${w}没有神诞，也不是斋日`}
                     say={tidy(x.shen.length
-                      ? `「圣诞」就是神佛的生日。这天信众多到庙里上香、供花果，也可以在家敬香。${ten ? '逢十殿阎君的生日，旧时讲究虔诚设斋供奉。' : ''}`
+                      ? `${dan ? '「圣诞」就是神佛的生日。' : ''}这天信众多到庙里上香、供花果，也可以在家敬香。${ten ? '逢十殿阎君的生日，旧时讲究虔诚设斋供奉。' : ''}`
                       : x.zhai ? ZHAI_SAY : '这天照常过就好。')}
                     rows={rows}
                   />
@@ -177,14 +188,14 @@ export default function ShendanTool() {
                     <section>
                       <h3 className="dj-h">接下来的日子</h3>
                       <TagTable caption="接下来的神佛生日和斋日" rows={res.next.map((d, i) => {
-                        // 第九轮 T7（z13-A3）：连着几天的同一条（「初八到十五」）只在第一天写，后面几天写「同上」
+                        // 第九轮 T7（z13-A3）：连着几天的同一条（「初八到十五」）后面几天注明「连着几天」；不写「同上」（上一行另有别的神时会读成那位神也连着）
                         const prev = res.next[i - 1];
                         const cont = !!prev && d.shen.length > 0 && d.shen.every((s) => s.range && prev.shen.some((t) => t.text === s.text));
                         return {
-                          tone: d.shen.length ? 'ji' : 'ping',
+                          tone: (isBig(d.lunar.d) ? /诞|成道/.test(shortNames(d)) : d.shen.length) ? 'ji' : 'ping', // 初一、十五只有「念经一卷」这类的不上绿底，和下一行说不说神名同一个条件
                           tag: isBig(d.lunar.d) ? dayCn(d.lunar.d) : d.shen.length ? '神诞' : '十斋',
                           main: `${cn(d.date)}，${lunarSay(d.lunar)}`,
-                          sub: tidy(isBig(d.lunar.d) ? `上香、吃素的人最多${/诞|成道/.test(shortNames(d)) ? `；${shortNames(d)}` : ''}` : d.shen.length ? `${cont ? '同上，连着几天' : shortNames(d)}${d.zhai ? '；也是斋日' : ''}` : '吃十斋的吃素'),
+                          sub: tidy(isBig(d.lunar.d) ? `上香、吃素的人最多${/诞|成道/.test(shortNames(d)) ? `；${shortNames(d)}` : ''}` : d.shen.length ? `${shortNames(d)}${cont ? '，连着几天' : ''}${d.zhai ? '；也是斋日' : ''}` : '吃十斋的吃素'),
                         };
                       })} />
                     </section>
@@ -268,10 +279,10 @@ export default function ShendanTool() {
                 <>
                   <Answer
                     head={/财神/.test(res.q) ? `${res.q}：正月初五接财神` /* 第十轮 p20-6：大家问的多是这一天 */ : res.hits.length === 1 ? `${res.q}：农历${monCn(res.hits[0].m)}${res.hits[0].to ? range(res.hits[0].d, res.hits[0].to) : dayCn(res.hits[0].d)}` : `${res.q}：一年有 ${res.hits.length} 个日子`}
-                    say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${res.hits.some((h) => h.next) ? `（农历 ${res.y} 年已过的，给的是下一年的日子）` : ''}。`)}
-                    rows={(/财神/.test(res.q) ? [['民间接财神', <>{`${jieCaishen(ran.date).slice(0, 4)}年${cn(jieCaishen(ran.date))}`}<small>{tidy('正月初五，迎财神、放鞭炮、店铺开市，各地最常见的习俗')}</small></>]] as [ReactNode, ReactNode][] : []).concat(res.hits.slice(0, 5).map((h) => [
+                    say={tidy(`神佛的日子按农历算，每年对应的公历日子不同；下面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${nextWhy(res.hits) ? `（农历 ${res.y} 年${nextWhy(res.hits)}，给的是下一年的日子）` : ''}。`)}
+                    rows={(/财神/.test(res.q) ? [['民间接财神', <>{ymdCn(jieCaishen(ran.date))}<small>{tidy('正月初五，迎财神、放鞭炮、店铺开市，各地最常见的习俗')}</small></>]] as [ReactNode, ReactNode][] : []).concat(res.hits.slice(0, 5).map((h) => [
                       `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}`,
-                      <>{h.date ? `${Number(h.date.slice(0, 4))}年${cn(h.date)}` : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
+                      <>{h.date ? ymdCn(h.date) : '这一年这个月没有三十'}<small>{tidy(`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, ''))}</small></>,
                     ] as [ReactNode, ReactNode]))}
                   />
                   <div className="dj-share no-print">
