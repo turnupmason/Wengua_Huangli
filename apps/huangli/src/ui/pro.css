@@ -250,13 +250,12 @@ div.pro-warn p { margin: 0; }
   @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font: 9pt sans-serif; color: #555; }
 }
 @media print {
-  .pro-print.print-wrap { display: block; }
+  /* justify-items 放回默认：新一点的 Chromium 对块级盒子也认「居中」，单子会缩成内容那么宽（只有一件事时整张窄一圈、时辰折行） */
+  .pro-print.print-wrap { display: block; justify-items: normal; }
   .pro-print .ps-table thead { break-inside: avoid; }
-  /* 横排客户单尽量让最后一项与签章同页。 */
-  .pro-print .print-sheet:not(.ps-check) .ps-table,
-  .pro-print .print-sheet:not(.ps-check) .ps-table tbody tr:last-child { break-after: avoid; }
-  /* 第三十批 7-5：表格和落款中间夹着做七时也一样，落款不单独落到下一页 */
-  .pro-print .print-sheet:not(.ps-check) .ps-qi { break-inside: avoid; break-after: avoid; }
+  /* 第三十批 7-8：落款（连做七、先后次序）是表格最后一行，和最后一件事（核对单是它的末两条）在同一个行组里，整组不拆页——落款那一页上面总有表格的内容。
+     原来靠 break-after: avoid 让最后一项和签章同页，真表格里浏览器不认。 */
+  .pro-print .ps-table tbody.ps-keep { break-inside: avoid; page-break-inside: avoid; }
   /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
   /* J-16：核对单一项的依据常常大半页，整行不拆就会把它推到下一页、上一页空出一大块；核对单允许跨页（表头每页重印） */
@@ -648,11 +647,11 @@ div.pro-warn p { margin: 0; }
   .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td:is([data-k="农历"], :last-child:not(:empty))::before { content: attr(data-k); display: block; color: #777; font: 9.5pt/1.6 'Noto Sans SC', sans-serif; }
   .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody td[data-k="时辰"]::before { content: '时辰 '; color: #777; font: 9.5pt 'Noto Sans SC', sans-serif; }
   /* 只有一件：再放大，上下排 */
-  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td { grid-column: 1 / -1; margin: 0; padding: 2mm 6mm 4mm; font-size: 13pt; }
-  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="用事"] { grid-column: 1 / -1; font-size: 17pt; }
-  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td:is([data-k="公历"], [data-k="时辰"]) { padding: 4mm 6mm 2mm; background: none; font-size: 18pt; }
-  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="公历"] { grid-column: 1 / 11; padding-inline-end: 0; }
-  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="时辰"] { grid-area: 2 / 11 / auto / -1; text-align: start; }
+  .pro-print.print-wrap .print-sheet.ps-one:not(.ps-check, .ps-red, .ps-many) tbody tr:not(.ps-end) td { grid-column: 1 / -1; margin: 0; padding: 2mm 6mm 4mm; font-size: 13pt; }
+  .pro-print.print-wrap .print-sheet.ps-one:not(.ps-check, .ps-red, .ps-many) tbody tr:not(.ps-end) td[data-k="用事"] { grid-column: 1 / -1; font-size: 17pt; }
+  .pro-print.print-wrap .print-sheet.ps-one:not(.ps-check, .ps-red, .ps-many) tbody tr:not(.ps-end) td:is([data-k="公历"], [data-k="时辰"]) { padding: 4mm 6mm 2mm; background: none; font-size: 18pt; }
+  .pro-print.print-wrap .print-sheet.ps-one:not(.ps-check, .ps-red, .ps-many) tbody tr:not(.ps-end) td[data-k="公历"] { grid-column: 1 / 11; padding-inline-end: 0; }
+  .pro-print.print-wrap .print-sheet.ps-one:not(.ps-check, .ps-red, .ps-many) tbody tr:not(.ps-end) td[data-k="时辰"] { grid-area: 2 / 11 / auto / -1; text-align: start; }
 }
 
 /* 第三十批（第 7 组） */
@@ -668,3 +667,31 @@ div.pro-warn p { margin: 0; }
 /* 7-10：句子后面的「改一下」「不比了」「修改备注」，点得到的范围上下各放大 */
 .app .pro-page .pro-why > button.dj-inline { position: relative; }
 .app .pro-page .pro-why > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
+/* 第三十批 7-8：落款那一行不是格子的样子——没有框线、内边距，字号行距跟整张单子，不跟表格；卡片排法里占满一行 */
+.pro-print.print-wrap .print-sheet .ps-table tbody.ps-keep > tr.ps-end { margin: 0; border: 0; }
+.pro-print.print-wrap .print-sheet .ps-table tbody.ps-keep > tr.ps-end > td { grid-column: 1 / -1; padding: 0; border: 0; background: none; font-size: inherit; line-height: inherit; font-weight: inherit; }
+.pro-print.print-wrap .print-sheet .ps-table tbody.ps-keep > tr.ps-end > td::before { content: none; }
+/* 落款的长句不参与算栏宽：自己报 0 宽，排的时候再占满这一格（不这样「公历」栏会被撑宽 8px，前面的行跟着变高、多出一页） */
+.pro-print.print-wrap .print-sheet .ps-table tr.ps-end > td > div { width: 0; min-width: 100%; }
+/* 做七、先后次序原来紧贴着表格的下框线 */
+.pro-print.print-wrap .print-sheet .ps-table tr.ps-end > td > div > :first-child:not(footer) { margin-top: 3mm; }
+/* 卡片排法里最后一张卡和落款之间照旧只隔落款自己的上边距（原来两个外边距叠在一起） */
+.pro-print.print-wrap .print-sheet .ps-table tbody.ps-keep > tr:nth-last-child(2) { margin-bottom: 0; }
+/* 最后一件拆下来跟落款走的那一段（核对单的末两条、客户单的长意见）：和上半行之间不画线、不留缝，看着还是同一行，栏名不再写一遍。
+   类名写两遍：要压过上面「只有一件」那套更长的选择器 */
+.pro-print.print-wrap .print-sheet .ps-table tbody tr.ps-cut.ps-cut { margin-bottom: 0; border-bottom: 0; }
+.pro-print.print-wrap .print-sheet .ps-table tbody tr.ps-cut.ps-cut > td { border-bottom-style: none; padding-bottom: 0; }
+.pro-print.print-wrap .print-sheet .ps-table tbody tr.ps-tail.ps-tail { border-top: 0; }
+.pro-print.print-wrap .print-sheet .ps-table tbody tr.ps-tail.ps-tail > td { border-top-style: none; padding-top: 0; }
+.pro-print.print-wrap .print-sheet .ps-table tbody tr.ps-tail.ps-tail > td:last-child::before { content: none; }
+/* 卡片排法（窄屏预览、一到三件的客户单）：拆下的那一段占满卡片的宽，前面四个空格子不占地方 */
+@media screen and (max-width: 600px) { .pro-print.print-wrap .print-sheet .ps-table tr.ps-tail > td:empty { display: none; } }
+@media print, screen and (min-width: 601px) {
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tr.ps-tail > td:empty { display: none; }
+  .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tr.ps-tail > td:last-child { grid-column: 1 / -1; }
+}
+/* 第三十批 7（第二轮）：320 宽超大字，「入宅（搬家入宅）」这样长的事名不拆行就比卡片宽，把下面的绿框顶出卡片 15px；两日比较里「戌时（19–21 点，晚上）、」也顶出格子。
+   整块放得下照旧不拆，放不下才在里面折 */
+.app .pro-page .alm-rank-head .alm-nw, .app .pro-page .pro-cmp p > .tw > .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
+/* 320 宽超大字：「打印或保存」半行宽里折成「打印或保／存」。内边距收回上面第 19 行本来要的 10px（被后面的 16px 盖掉了） */
+@media (max-width: 360px) { .app .print-tools > button:not(:first-child) { padding-inline: 10px; } }

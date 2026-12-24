@@ -120,8 +120,14 @@ const phrases = (xs: string[], table: [RegExp, string][], name?: XzName) => {
   return [...new Set(hit.sort((a, b) => a[0] - b[0]).map(([, p]) => p))];
 };
 /** 「和这天相克、和这天稍有相犯」→「和这天相克、稍有相犯」。 */
-const join2 = (ps: string[]) => ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p))
+const join2 = (ps: string[]) => sameWho(ps) ?? ps.slice(0, 2).map((p, i) => (i && p.startsWith('和这天') && ps[0].startsWith('和这天') ? p.slice(3) : p))
   .join(ps.slice(0, 2).some((p) => p.includes('，')) ? '；' : '、'); // 2026-12-17：带逗号的半句用顿号连着读不通
+/** 第三十批 7-15：同一位新人的两样不合只点一次名（原来「和新娘（属虎）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐」）；选日子、今日、日课单同一句。不是这种情况给 undefined。 */
+const NEW_WHO = /^(和新[郎娘]（属.）的生肖)(相.)(，婚嫁不推荐)?$/;
+function sameWho(ps: string[]): string | undefined {
+  const [a, b] = [NEW_WHO.exec(ps[0] ?? ''), NEW_WHO.exec(ps[1] ?? '')];
+  return a && b && a[1] === b[1] ? `${a[1]}${a[2]}、${b[2]}${a[3] ?? b[3] ?? ''}` : undefined;
+}
 
 /** 家里人：[称呼, 生年地支]（第六轮 C-02、B-16：时辰和「属牛的家人」相刑，属牛的就是本人，写「你（属牛）」或称呼）。 */
 export type HourPeople = [string, string][];

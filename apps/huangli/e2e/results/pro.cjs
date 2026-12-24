@@ -83,3 +83,5 @@ module.exports = [
   { name: '结果-日课单-长名字-核对单', ...at(C.长), run: sheet('师傅核对单') },
   { name: '结果-日课单-样单', hash: '#/pro?sample=1', ls: {}, run: async () => {} },
 ];
+// e2e/pro-pdf.cjs 用同一批虚构委托出 PDF（result-audit 用 flatMap 读本文件，数组上多挂的这一项它看不到）
+module.exports.seeds = C;

@@ -6,7 +6,7 @@ import { cutAfter } from '../domain/cutAfter';
 import { sameDays } from './AlsoEvents';
 import { Tidy, setPageWho, tidy, tidyUser, Zw } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
-import { Component, Fragment, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenMonthWarn, taishenPrefer, taishenWarn, youshenPreg } from '../domain/taishen';
 import { ownersOf, animal, bySoon, soonSay, tidyHour, lastOffice, orderTitle, proHourLabel, proTime, swapZhu, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, OPTIONAL, WED_GAP, freePlan, HUN_YEAR_RE, hunYearOf, plusDays, yearWord, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, shaWait, shaYears, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, pastKept, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, sinkTier, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu, importDiff, zhengChong } from '../domain/pro';
@@ -2656,6 +2656,20 @@ function CmpHours({ date, event, couple, zhu }: { date: string; event: EventId; 
 
 /** 竖排红单正文最小的缩放（12pt × 0.8125 ≈ 13px；第六轮 G-37：老人看得清）。 */
 const RED_K_MIN = 0.8125;
+/**
+ * 第三十批 7-8：落款不单独落到最后一页。横排单把落款（连做七、先后次序）做成表格最后一行，和最后一件事捆在同一个行组里不拆页；
+ * 核对单的「依据与所忌」常常大半页，整行捆会把上一页空出一大块，只捆它的末两条（前面正好是小标题的连小标题）。
+ */
+const flatKids = (n: ReactNode): ReactNode[] => Children.toArray(n).flatMap((x) => (isValidElement<{ children?: ReactNode }>(x) && x.type === Fragment ? flatKids(x.props.children) : x === '' ? [] /* {it.note && …} 没写意见时留下的空串，不算一条 */ : [x]));
+const kidLen = (n: ReactNode): number => (typeof n === 'string' || typeof n === 'number' ? String(n).length : Array.isArray(n) ? n.reduce((a: number, x) => a + kidLen(x), 0) : isValidElement<{ children?: ReactNode }>(n) ? kidLen(n.props.children) : 0);
+/** 核对单最后一件拆下几条跟落款走；0 = 不拆，整行跟着走。前面剩的估不到 18 行就不拆：左边几格比它高，拆开中间会空一截（一行约 26 个字）。 */
+export function tailCount(lines: ReactNode[]): number {
+  let n = Math.min(2, lines.length - 1);
+  while (n > 0 && n < lines.length && isValidElement<{ className?: string }>(lines[lines.length - n - 1]) && (lines[lines.length - n - 1] as { props: { className?: string } }).props.className === 'ps-grp') n++;
+  return n > 0 && lines.slice(0, lines.length - n).reduce((a: number, x) => a + Math.ceil(kidLen(x) / 26), 0) >= 18 ? n : 0;
+}
+/** 客户单最后一件的意见有这么多字起，只把意见那一段捆给落款（整行捆住，一页放不下时会连表头一起推到第二页） */
+const LONG_NOTE = 120;
 /** 竖排不拆开（第六轮 G-15）：短括号整个、连着的汉字数字、KEEP 里的词，字间加不断行的连接符。只用于网页竖排，存图另按 redSheetImage 的避头尾。 */
 // 第三十批 7-4：先在原文上把不拆的地方都记下再加连接符（原来一条条替换，「（乙巳、丁巳正冲）」里的干支先加了符号，括号就认不出了）；括号放到八个字，同存成的图；四柱中间的空格换成不断行的
 export const nobr = (s: string) => {
@@ -3006,7 +3020,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           ))}
         </div>
       ) : (
-      <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 || (items.length === 3 && qiDays.length > 0) /* 第三十批 7-5：丧事三件再加做七，一件一块排不进一页（落款独占第二页），用表格 */ ? ' ps-many' : ''}`} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
+      <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 || (items.length === 3 && qiDays.length > 0) /* 第三十批 7-5：丧事三件再加做七，一件一块排不进一页（落款独占第二页），用表格 */ ? ' ps-many' : ''}${items.length === 1 ? ' ps-one' : ''}`} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
         <header>
           <p className="ps-office">{tidyUser(v.office)}</p>
           <h1>{kind === 'client' ? title : `${title}（核对单）`}</h1>
@@ -3029,8 +3043,9 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
               <th>{tidy(kind === 'client' ? '简要理由' : '依据与所忌')}</th>
             </tr>
           </thead>
-          <tbody>
-            {items.map((it) => {
+          {(() => {
+            let kept: ReactNode = null;
+            const main = items.map((it) => {
               const j = it.judged;
               const xz = j?.zonghe?.xz;
               const grave = it.itemId === 'anzang';
@@ -3043,27 +3058,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
               const bigDe = j?.zonghe ? plainZonghe(j.zonghe).good.filter((g) => g.startsWith('这天逢')).join('') : '';
               // 《玉匣记》自己的等级说清是它单看的（第四轮 G-37）；大利月不当理由（G-12）；吉神已在综合里说过的不重复（G-48）
               const yxj = j && j.level !== '忌' ? j.reasons.filter((x) => !isDaliyue(x)).map((x) => upOff(c.type === 'marriage' ? unBuild(plainYxj(x)) : plainYxj(x), KE_TYPES[c.type].items.find((y) => y.id === it.itemId)?.ruleEvent ?? undefined).replace(/，([^，]*?)(上吉|次吉)$/, '（《玉匣记》单看：$1$2）')) /* 第六轮 F-46：核对单婚嫁也去掉「三年内升官」 */.filter((x) => { const mm = /^这天有([^，；（]+)/.exec(x); return !(mm && mm[1].split('、').every((n) => bigDe.includes(n))); }) : [];
-              return (
-              <tr key={it.itemId}>
-                <td data-k="用事">{follow(whatOf(it)).split(/(?=（)/) /* 第八轮 K14-6（m2-T5）：先整词转繁体再拆，横排竖排同一叫法 */.map((x, k) => <span key={k} className="ps-nw">{x}</span>) /* 「嫁娶」「（迎亲）」各自不拆，窄栏里不剩「嫁」一个字 */}</td>
-                <td data-k="公历">{tidy([dateLabel(it.date).split(/(?=（)/).map((x, k) => <span key={k} className="ps-nw">{x}</span>), dateText(it.date).slice(dateLabel(it.date).length)])}</td>
-                <td data-k="农历">
-                  {j ? <><span className="ps-nw">{j.lunarLabel}</span><span className="ps-nw">（{j.ganzhi}日）</span></> : '—'}
-                  {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
-                  {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
-                  {/* 设计复审 g3：交节那天月柱后的「几时几分交某节以后为某月」原来夹在干支中间，把一行干支撑成两截；另起一行小字 */}
-                  {(([pz, jn]) => <>
-                    <p>{tidy(pz.split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
-                    {jn && <p className="ps-sub">{tidy(jn)}</p>}
-                  </>)(zhuOf(it))}
-                  {(kind === 'client' ? dayOf(it) : [chongLine(it.date), jieText(it.date) && bjLocal(jieText(it.date), it.date, zone)].filter(Boolean)).map((x) => <p key={x}>{tidy(x)}</p>)}
-                </td>
-                <td data-k="时辰">
-                  {cutAfter(hourCell(it), '，').flatMap((x) => x.split(/(?=（)/)).map((x, k) => <span key={k} className={x.length > 10 ? undefined : 'ps-nw'}>{x}</span>) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
-                  {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
-                  {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
-                </td>
-                <td data-k={kind === 'client' ? '简要理由' : '依据与所忌'}>
+              const lines = flatKids(<>
                   {/* 「师傅自定」只印在核对单上（第四轮 G-06） */}
                   {kind === 'master' && it.dateSource === '师傅自定' && <p>{tidy(home ? '自定' : '师傅自定')}</p>}
                   {kind === 'client' ? (
@@ -3160,12 +3155,43 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                   )}
                   {it.buyi && <p>{tidy(buyiOf(it))}</p>}
                   {it.note && <p className="ps-note">{noteName(home)}：{tidyUser(it.note)}</p>}
+              </>);
+              const lastK = kind === 'client' ? '简要理由' : '依据与所忌';
+              const row = (last: ReactNode, cls?: string) => (
+              <tr key={it.itemId} className={cls}>
+                <td data-k="用事">{follow(whatOf(it)).split(/(?=（)/) /* 第八轮 K14-6（m2-T5）：先整词转繁体再拆，横排竖排同一叫法 */.map((x, k) => <span key={k} className="ps-nw">{x}</span>) /* 「嫁娶」「（迎亲）」各自不拆，窄栏里不剩「嫁」一个字 */}</td>
+                <td data-k="公历">{tidy([dateLabel(it.date).split(/(?=（)/).map((x, k) => <span key={k} className="ps-nw">{x}</span>), dateText(it.date).slice(dateLabel(it.date).length)])}</td>
+                <td data-k="农历">
+                  {j ? <><span className="ps-nw">{j.lunarLabel}</span><span className="ps-nw">（{j.ganzhi}日）</span></> : '—'}
+                  {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
+                  {/* 每一柱整体不拆行（手机预览半栏窄，曾断成「壬／寅日」） */}
+                  {/* 设计复审 g3：交节那天月柱后的「几时几分交某节以后为某月」原来夹在干支中间，把一行干支撑成两截；另起一行小字 */}
+                  {(([pz, jn]) => <>
+                    <p>{tidy(pz.split(' ').map((x, k) => <span key={k}>{k ? ' ' : ''}<span className="ps-nw">{x}</span></span>))}</p>
+                    {jn && <p className="ps-sub">{tidy(jn)}</p>}
+                  </>)(zhuOf(it))}
+                  {(kind === 'client' ? dayOf(it) : [chongLine(it.date), jieText(it.date) && bjLocal(jieText(it.date), it.date, zone)].filter(Boolean)).map((x) => <p key={x}>{tidy(x)}</p>)}
                 </td>
+                <td data-k="时辰">
+                  {cutAfter(hourCell(it), '，').flatMap((x) => x.split(/(?=（)/)).map((x, k) => <span key={k} className={x.length > 10 ? undefined : 'ps-nw'}>{x}</span>) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
+                  {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
+                  {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
+                </td>
+                <td data-k={lastK}>{last}</td>
               </tr>
               );
-            })}
-          </tbody>
-        </table>
+              if (it !== items[items.length - 1]) return row(lines);
+              const n = kind === 'master' ? tailCount(lines) : (it.note ?? '').length >= LONG_NOTE ? 1 : 0;
+              kept = n ? <tr className="ps-tail"><td /><td /><td /><td /><td data-k={lastK}>{lines.slice(-n)}</td></tr> : row(lines);
+              return n ? row(lines.slice(0, -n), 'ps-cut') : null;
+            });
+            return (
+              <>
+                <tbody>{main}</tbody>
+                <tbody className="ps-keep">
+                  {kept}
+                  <tr className="ps-end">
+                    <td colSpan={5}><div>{/* 这一层不参与算栏宽（pro.css），不然落款的长句会把各栏挤偏 */}
         {qiDays.length > 0 && <div className="ps-meta ps-qi"><p>{QI}</p><ul>{qiDays.map((x) => <li key={x}>{x}</li>)}</ul></div>}
         {kind === 'master' && warns.length > 0 && (
           <div className="ps-small">
@@ -3186,6 +3212,13 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           <p className="ps-small">{tidy(basis)}</p>
           {note && kind === 'master' && <p className="ps-small">{tidy(note)}</p>}
         </footer>
+                    </div></td>
+                  </tr>
+                </tbody>
+              </>
+            );
+          })()}
+        </table>
 
       </article>
       )}
@@ -3333,10 +3366,9 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const xingNote = (h: ZiliaoHour) => (/时\S相刑/.test(siZhuClash(date, `${h.zhi}时`)) ? '；这个时辰和年月日相刑，旧书说要有贵人、六合来解' : '');
   // 第十轮 p19-3：丧事不说财禄
   const sang = (s: string) => (URGENT_SANG.has(event) ? s.replace(/（主福气、财禄）/g, '').replace(/但主财禄(?!、)/, '但有吉神照着').replace(/、主财禄|主财禄、/g, '').replace(/，(?:又)?主财禄/g, '') : s);
-  // 第三十批 7-15：同一位新人的两样不合并成一句（原来「和新娘（属虎）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐」）
-  const once = (t: string) => t.replace(/和(新[郎娘]（属.）)的生肖(相.)，婚嫁不推荐；和\1的生肖(相.)，婚嫁不推荐/, '和$1的生肖$2、$3，婚嫁不推荐');
-  const say = (h: ZiliaoHour) => named(once(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h)))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
-  const badSay = (h: ZiliaoHour) => [named(once(hourBads(h))), ...(/只是(和\S+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
+  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
+  // 第三十批 7-15（第二轮）：只接「只是和某人相刑／破／害」这半句，不越过逗号分号——原来 \S 连标点也吃，「只是和这天稍有相犯，介意的可避开；这个时辰和年月日相刑」整段被接到「婚嫁不推荐、」后面
+  const badSay = (h: ZiliaoHour) => [named(hourBads(h)), ...(/只是(和[^，；。\s]+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
   const tz = hourZhi(typed);
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;
   // 第五轮 C-08：交节前的时辰不印「大吉」，说清仍属上个月、不能用（和选日子、坐向工具同一结论）

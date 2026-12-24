@@ -5,13 +5,16 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { eventMonth } from '../server/almanac';
 import { KE_TYPES, clientReasons, defaultReasons, hourText, newCommission, noCandWhy, proTime, shaWait, shaYears, zhuOfItemOf, type Commission } from '../src/domain/pro';
+import { hourBads } from '../src/domain/hourSay';
 import { KEEP, cellsOf, unitsOf } from '../src/domain/redSheetImage';
 import { zhuWire } from '../src/services/api';
-import { nobr } from '../src/ui/ProView';
+import { nobr, tailCount } from '../src/ui/ProView';
+import { tidyUser } from '../src/ui/tidy';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const day = (date: string, veto: string[]) => ({ date, zonghe: { tier: '凶', xz: { veto, minor: [], good: [], notes: [] } } }) as never;
@@ -52,11 +55,17 @@ describe('7-4：竖排不拆栏', () => {
     expect(glued('这天（戊寅日）在《玉匣记》', '这天（戊寅日）')).toBe(true);
     expect(glued('冲蛇（乙巳、丁巳正冲），煞东，', '（乙巳、丁巳正冲）')).toBe(true);
     expect(glued('冲蛇（乙巳、丁巳正冲），煞东，', '煞东')).toBe(true);
+    expect(glued('的名单里　冲蛇（乙巳、丁巳正冲），煞东，', '冲蛇（乙巳、丁巳正冲）')).toBe(true); // 第二轮：「冲蛇」不单独留在上一栏的末尾
     expect(glued('属猴二十三、三十五、八十三岁者当天宜谨慎', '八十三岁者当天宜谨慎')).toBe(true);
   });
   it('没要粘的地方不动；字没少', () => {
     expect(nobr('择日为传统民俗参考。')).toBe('择日为传统民俗参考。');
     expect(nobr('四柱：丁未年 壬寅月 癸酉日 辛酉时').replace(/\u2060/g, '').replace(/\u00a0/g, ' ')).toBe('四柱：丁未年 壬寅月 癸酉日 辛酉时');
+  });
+  it('第二轮：粘住的地方，整理标点时不再往里补断点（原来「四柱：」后面补了一个，四柱照样另起一栏）', () => {
+    const html = renderToStaticMarkup(<p>{tidyUser(nobr('农历正月十八　四柱：丁未年 壬寅月 癸酉日 辛酉时　这天（戊寅日）在《玉匣记》「安床吉日」的名单里；值日的壁宿古书说吉利　冲蛇（乙巳、丁巳正冲），煞东，属蛇二十三、三十五岁者当天宜谨慎'))}</p>);
+    expect(html).not.toMatch(/<span class="zw"><\/span>\u2060/);
+    expect(html).toMatch(/；<span class="zw"><\/span>值/); // 没粘的地方照旧能断
   });
   it('存成图片的那一份同一套（KEEP）', () => {
     const one = (s: string, part: string) => unitsOf(cellsOf(s)).some((u) => u.join('') === part);
@@ -71,7 +80,7 @@ describe('7-4：竖排不拆栏', () => {
 
 it('7-5：丧事三件再加做七用表格排；做七和落款不分到两页', () => {
   expect(src('src/ui/ProView.tsx')).toContain('items.length >= 4 || (items.length === 3 && qiDays.length > 0)');
-  expect(src('src/ui/pro.css')).toMatch(/\.print-sheet:not\(\.ps-check\) \.ps-qi \{ break-inside: avoid; break-after: avoid; \}/);
+  expect(src('src/ui/pro.css')).toContain('.pro-print .ps-table tbody.ps-keep { break-inside: avoid; page-break-inside: avoid; }'); // 第二轮 7-8：做七和落款一起进了表格最后一行
 });
 
 it('7-6：回避的岁数和冲煞的岁数一样写数字', () => expect(src('src/ui/ProView.tsx')).toContain(".replace('七、十六、二十五、三十四、四十三、五十二岁', '7、16、25、34、43、52 岁')"));
@@ -145,14 +154,14 @@ describe('7-13 至 7-16：师傅自己写的字照原样；时辰的写法说清
     expect(pv).toContain('{v.phone && <span>电话：{v.phone}</span>}');
     expect(src('src/ui/pro.css')).toContain('.print-sheet .ps-address > span { display: inline-block; }');
   });
-  it('7-15：同一位新人的两样不合并成一句', () => {
-    const once = /const once = \(t: string\) => t\.replace\((\/.+?\/), '(.+?)'\);/.exec(pv)!;
-    const re = new RegExp(once[1].slice(1, -1));
-    expect('和新娘（属虎）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐'.replace(re, once[2])).toBe('和新娘（属虎）的生肖相害、相刑，婚嫁不推荐');
-    // 两位新人各一样的不并
-    const two = '和新郎（属狗）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐';
-    expect(two.replace(re, once[2])).toBe(two);
-    expect(pv).toContain('named(once(hourBads(h)))');
+  it('7-15：同一位新人的两样不合并成一句（第二轮挪到公共的 hourSay，日课单本地那份去掉）', () => {
+    const bad = (...xs: string[]) => hourBads({ bad: xs, zhi: '巳' });
+    expect(bad('你家：巳时与新娘的生肖相害（属虎）：婚嫁不推荐', '你家：巳时与新娘的生肖相刑（属虎）：婚嫁不推荐')).toBe('和新娘（属虎）的生肖相害、相刑，婚嫁不推荐');
+    expect(bad('你家：申时冲新娘的生肖（属虎）', '你家：申时与新娘的生肖相刑（属虎）：婚嫁不推荐')).toBe('和新娘（属虎）的生肖相冲、相刑，婚嫁不推荐');
+    // 两位新人各一样的不并；只有一样的照旧
+    expect(bad('你家：巳时与新郎的生肖相害（属狗）：婚嫁不推荐', '你家：巳时与新娘的生肖相刑（属虎）：婚嫁不推荐')).toBe('和新郎（属狗）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐');
+    expect(bad('你家：巳时与新娘的生肖相害（属虎）：婚嫁不推荐')).toBe('和新娘（属虎）的生肖相害，婚嫁不推荐');
+    expect(pv).not.toContain('named(once(');
   });
   it('7-16：「子时」写明是前一晚 23 点起；「早子时」「晚子时」照师傅写的印，不替他补成整个子时', () => {
     expect(hourText('子时', '2026-12-24')).toBe('子时（12月23日 23 点到 12月24日 1 点，半夜）');
@@ -163,5 +172,55 @@ describe('7-13 至 7-16：师傅自己写的字照原样；时辰的写法说清
     for (const h of ['23:30', '23点', '早子时', '晚子時', '晚上十一点半', '夜里 11 点']) expect(re.test(h), h).toBe(true);
     for (const h of ['辰时', '08:00', '下午三点', '12:30', '2:30']) expect(re.test(h), h).toBe(false);
     expect(pv).toContain('要用这一段请直接写「子时」');
+  });
+});
+
+describe('第二轮 7-8：落款不独占一页（PDF 逐张数页在 e2e/pro-pdf.cjs）', () => {
+  const p = (t: string, cls?: string) => <p className={cls}>{t}</p>;
+  const long = Array.from({ length: 12 }, (_, i) => p(`· 第 ${i} 条：${'这天逢凶神，但对这件事不碍事；'.repeat(3)}`));
+  it('核对单最后一件够长：末两条跟落款走；前面正好是小标题的，连小标题一起', () => {
+    expect(tailCount(long)).toBe(2);
+    expect(tailCount([...long.slice(0, 9), p('提醒：', 'ps-grp'), p('· 甲'), p('· 乙')])).toBe(3);
+  });
+  it('不够长（前面估不到 18 行）：不拆，整行跟落款走', () => {
+    expect(tailCount([p('上吉，定日'), p('说到的 3 部古书都说可以'), p('✓ 这天是黄道日')])).toBe(0);
+    expect(tailCount([p('上吉，定日')])).toBe(0);
+    expect(tailCount([])).toBe(0);
+  });
+  it('落款是表格最后一行，和最后一件（或它的末两条）在同一个不拆页的行组里；没写意见留下的空串不算一条', () => {
+    const pv = src('src/ui/ProView.tsx');
+    expect(pv).toContain('<tbody className="ps-keep">');
+    expect(pv).toContain('<tr className="ps-end">');
+    expect(pv).toContain("x === '' ? []");
+    expect(pv).toContain("const n = kind === 'master' ? tailCount(lines) : (it.note ?? '').length >= LONG_NOTE ? 1 : 0;");
+  });
+  it('样式：行组不拆页；落款的长句不参与算栏宽；打印时单子不按内容收窄', () => {
+    const css = src('src/ui/pro.css');
+    expect(css).toContain('.pro-print .ps-table tbody.ps-keep { break-inside: avoid; page-break-inside: avoid; }');
+    expect(css).toContain('.ps-table tr.ps-end > td > div { width: 0; min-width: 100%; }');
+    expect(css).toContain('.pro-print.print-wrap { display: block; justify-items: normal; }');
+    expect(css).not.toMatch(/tbody tr:only-child/); // 「只有一件」改看 .ps-one：落款进了表格，那一行不再是独一行
+  });
+});
+
+describe('第二轮：320 宽超大字（截图在走查里看，这里守住那三处写法）', () => {
+  it('「2 个月内最该避开的一天」是一块，不成两栏', () => {
+    expect(src('src/ui/common.tsx')).toContain("<summary><span>{tidy([scope === '本月' ? '这个月' : <span className=\"alm-nw\">{scope}</span>, '最该避开的一天'])}</span>");
+  });
+  it('长事名、比较里的时辰放不下才在块里折；预览上方两颗半宽的键内边距收成 10px', () => {
+    const css = src('src/ui/pro.css');
+    expect(css).toContain('.app .pro-page .alm-rank-head .alm-nw, .app .pro-page .pro-cmp p > .tw > .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }');
+    expect(css).toContain('@media (max-width: 360px) { .app .print-tools > button:not(:first-child) { padding-inline: 10px; } }');
+  });
+});
+
+describe('第二轮 7-15：「不推荐」那行只接「只是和某人相刑」这半句', () => {
+  // 页面上的样子在走查里看（新娘属虎的巳时）；这里守住取那半句的写法不越过逗号、分号
+  const pick = /只是(和[^，；。\s]+?相[刑破害])/;
+  it('日课单用的就是这一条', () => expect(src('src/ui/ProView.tsx')).toContain(`...(${pick}.exec(say(h))?.slice(1) ?? [])`));
+  it('「只是和这天稍有相犯，介意的可避开；这个时辰和年月日相刑」不接；「只是和新娘（属虎）相刑」照接', () => {
+    expect(pick.exec('可以用，只是和这天稍有相犯，介意的可避开；这个时辰和年月日相刑')).toBeNull();
+    expect(pick.exec('一般，只是和新娘（属虎）相刑，不碍大事')?.[1]).toBe('和新娘（属虎）相刑');
+    expect(pick.exec('一般，只是和宅主（属牛）、女主人（属马）相害')?.[1]).toBe('和宅主（属牛）、女主人（属马）相害');
   });
 });
