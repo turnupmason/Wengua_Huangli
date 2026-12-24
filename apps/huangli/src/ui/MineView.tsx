@@ -257,7 +257,7 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
       {ts.length > 0 && <p className="mine-ts">{tidyUser(ts.join('；'))}<small>{tidy('。老说法，做事稳当些就好。')}</small></p>}
       <div className="mine-months">{(open ? months : months.slice(0, free)).map((m) => <Month key={m.ym} m={m} today={today} />)}</div>
       {!open && months.length > free && (
-        <dl className="mine-rest">{months.slice(free).map((m) => <Fragment key={m.ym}><dt>{tidy(monthName(m.ym, today))}</dt><dd>{tidyUser(m.rows.map((r) => `${r.title.split('，').pop()}${r.kind === 'fest' || r.god ? ` ${Number(r.date.slice(8))}日` : ''}`).join('、'))}</dd></Fragment>)}</dl>
+        <dl className="mine-rest">{months.slice(free).map((m, k) => <Fragment key={m.ym}><dt>{tidy(m.ym.slice(0, 4) === months[free + k - 1]!.ym.slice(0, 4) ? `${Number(m.ym.slice(5))}月` : monthName(m.ym, today))}</dt><dd>{m.rows.map((r, i, xs) => <span key={r.date + r.title}>{tidyUser(`${r.date === xs[i - 1]?.date ? '' : `${Number(r.date.slice(8))}日 `}${r.title.split('，').pop()}${xs[i + 1] ? '、' : ''}`)}</span>)}</dd></Fragment>)}</dl>
       )}
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       <div className="home-acts no-print">
