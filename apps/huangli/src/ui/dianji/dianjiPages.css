@@ -81,3 +81,8 @@
 .app .dj-md .dj-table.is-short1 th.is-fit:first-child { white-space: nowrap; }
 /* 面包屑最后一格是书名：书名号左半格是空的，「›」到书名的缝看着比前面几格宽半个字。不认 text-spacing-trim 的内核（iOS／Safari）上收掉；认的那边由行首挤压管（和 redesign.css 标点挤压同一个办法） */
 @supports not (text-spacing-trim: normal) { .app .dj-crumb .dj-q0 { display: inline-block; line-height: normal; margin-inline-start: -0.5em; } } /* inline-block：下划线不画到收掉的那半格空白底下去（不然一直伸到「›」跟前）；行高 normal：这一格只有字那么高，不是 44px 一整条（量行距的工具会把它当成另起一行） */
+/* 节里再折的小节（第三十批第三轮）：缩进一点，最后一条不重复画底线 */
+.app .dj-sec > .dj-sub { margin-inline-start: 0.75em; }
+.app .dj-sec > .dj-sub:last-of-type { border-bottom: 0; }
+/* 折起的标题整条只有一小段的（十二个字以内）：不用包成一块。包成一块时打头是书名号的会少算半个字的宽，末一个字掉到第二行（「《奥义书》说／梦」） */
+.app .dj-sec > summary .alm-nw:only-child { display: inline; }

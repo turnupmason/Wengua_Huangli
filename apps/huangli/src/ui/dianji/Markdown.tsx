@@ -154,6 +154,34 @@ export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: numbe
   return { level, owner };
 }
 
+/** 一节里有这么多个小标题、段数过了 FOLD_BLOCKS（或表格行数过了 FOLD_ROWS）的，节里按小标题再折一层。 */
+const SUB_HEADS = 5;
+/**
+ * 节里再折一层（第三十批第三轮）：《解梦大全》上篇一节 168 条、389 段，一点开十三万多像素。
+ * 返回每段属于哪个小标题（小标题所在的下标）；-1 是不折的（节不大，或者是节里头一个小标题之前的话）。
+ */
+export function foldSub(blocks: Block[], fold: { level: number; owner: number[] }, min = FOLD_BLOCKS, heads = SUB_HEADS): number[] {
+  const n = new Map<number, [number, number, number]>(); // 节 → [段数, 小标题数, 表格行数加列表条数]
+  blocks.forEach((b, i) => {
+    const o = fold.owner[i];
+    if (o < 0 || o === i) return;
+    const c = n.get(o) ?? [0, 0, 0];
+    c[0]++;
+    if (b.t === 'h' && b.level === fold.level + 1) c[1]++;
+    if (b.t === 'table') c[2] += b.rows.length;
+    else if (b.t === 'list') c[2] += b.items.length; // 《解梦大全》下篇一节九百多条都是列表，段数不多
+    n.set(o, c);
+  });
+  let cur = -1;
+  return blocks.map((b, i) => {
+    const o = fold.owner[i];
+    const c = n.get(o);
+    if (o < 0 || o === i || !c || (c[0] <= min && c[2] <= FOLD_ROWS) || c[1] < heads) return (cur = -1); // 大不大和整篇折不折同一把尺
+    if (b.t === 'h' && b.level === fold.level + 1) cur = i;
+    return cur;
+  });
+}
+
 const GZ_CELL = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:[\s、，,]+[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])*$/;
 /** 本机的今天（YYYY-MM-DD）。 */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -550,12 +578,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   // 长篇按节折叠（第三轮 J-26）：要跳到的那一节先打开；没有目标时打开第一节。折起的只是不显示，内容都在
   const fold = useMemo(() => foldSections(blocks), [blocks]);
   const secs = fold ? blocks.flatMap((_, i) => (fold.owner[i] === i ? [i] : [])) : [];
+  const sub = useMemo(() => (fold ? foldSub(blocks, fold) : []), [blocks, fold]);
   const [open, setOpen] = useState<Set<number>>(() => {
     if (!fold) return new Set();
     if (again) return new Set(again.dj.open);
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
     const t = lineAt >= 0 ? lineAt : secAt;
-    return new Set([t >= 0 ? fold.owner[t] : secs[0]]);
+    return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
   });
   useEffect(() => {
     try { history.replaceState({ ...(history.state ?? {}), dj: { path, open: [...open], limit } }, '', location.href); } catch { /* 频率超限：这次不记 */ }
@@ -578,7 +607,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     return () => { cancelAnimationFrame(f); clearTimeout(t); };
   }, [queue]);
   const jump = (i: number) => {
-    if (fold) toggle(fold.owner[i], true);
+    if (fold) toggle(fold.owner[i], true), sub[i] >= 0 && toggle(sub[i], true);
     else if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
     setGoto(i);
   };
@@ -659,6 +688,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return <hr key={i} {...at} />;
           }
   };
+  // 折起的节（和节里的小节）的标题
+  const secHead = (b: Block, i: number) => (b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return cutAfter(t, '：、，；。）」').flatMap((s) => s.split(/(?=（)/)).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i));
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
       {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} />}
@@ -693,8 +724,19 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
-                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return cutAfter(t, '：、，；。）」').flatMap((s) => s.split(/(?=（)/)).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i)}</summary>
-                  {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
+                  <summary>{secHead(b, i)}</summary>
+                  {on && blocks.map((x, j) => {
+                    if (j <= i || fold.owner[j] !== i) return null;
+                    if (sub[j] < 0) return one(x, j);
+                    if (sub[j] !== j) return null;
+                    const son = open.has(j);
+                    return (
+                      <details key={j} className="dj-sec dj-sub" open={son} onToggle={(e) => { e.stopPropagation(); toggle(j, e.currentTarget.open); }}>
+                        <summary>{secHead(x, j)}</summary>
+                        {son && blocks.map((y, k) => (k > j && sub[k] === j ? one(y, k) : null))}
+                      </details>
+                    );
+                  })}
                   {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
                   {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}
                 </details>

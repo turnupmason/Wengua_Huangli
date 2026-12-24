@@ -24,7 +24,7 @@ const DRAFT_SECTION =
   /取用神算法|回归测试|可编程程度|更正|疑点|机读|校记|不确定|回验|问题的回答|本段未见|逐题|(?:^|、)Q\d|检查规则|页码换算|对勘|分段稿|图核|【?j\d|建议改|脚本|争议点|扫描|影像|差异|书目事实|版本信息|页面|疑误|疑字|订正表|改正表|校字|书末附页|版权页|^\(?[a-d]\)|^[a-d]\d\s/;
 /** 知识稿里这些小标题改名：书的内容保留，只换掉编辑口吻的标题。 */
 const DRAFT_HEADING: [RegExp, string][] = [
-  [/^.*(?:遗漏|漏记|未收|未记|缺|未载|没有)的知识点.*$/, '补记'],
+  [/^.*(?:(?:遗漏|漏记|漏掉|未收|未记|缺|未载|没有)的知识点|补充知识点).*$/, '补记'],
   [/^注译者知识点.*$/, '今人注'],
   [/本段要点/, '要点'],
   [/^复算记录/, '例课推算'],
@@ -35,6 +35,36 @@ const DRAFT_HEADING: [RegExp, string][] = [
   // 括注里除了页码、页上位置再没别的（「（p.341 首段，书 p.318）」「（p1 左 – p6 左）」）：整个不要。原先只去掉页码，剩下「（首段，书）」「（左 – 左）」。带着别的话的（「（p180，14 层）」）不归这条
   [/[（(]\s*p\.?\s*\d[\s\dpPDFLR.–\-—~～、，,/／→←书页第左右上下首末中段行至起止＝=；;栏半叶面]*[）)]/g, ''],
 ];
+
+/**
+ * 第三十批第三轮（D-0047 第 74 条）：《解梦灵书》卷二逐叶录的一栏原文。
+ * 录入时记的接续（「（下接 p38R）」「（竈卜法续）」）、原书换行（｜）、行号（c9）、位置话（「标题」「（小字）」）去掉；
+ * 一条（○）一行，逐时、逐日、逐符的一项一行；确定接到下一叶的，叶末留一句「（接下一叶）」。字是原书的字，不改、不加标点。
+ */
+export function registerText(t: string): string {
+  return t
+    .replace(/[（(]下接\s*p\d+[LR](?:；([^（）()]*))?[）)]/g, (_, n?: string) => `${n ? `（${n}）` : ''}\u0003`)
+    .replace(/[（(](?:下接|上接|承)[^（）()]*[）)]/g, '') // 拿不准接哪儿的（「（下接 p47L？见备注）」）不说
+    .replace(/[（(][^（）()「」]*续(?:\s*p\d+[LR])?(?:「[^」]*」)?[^（）()「」]*[）)]/g, '')
+    .replace(/[（(][^（）()]*(?:完|日条)[）)]/g, '')
+    .replace(/([右左]段)\s*[（(][^（）()]*[）)]/g, '$1')
+    .replace(/[（(](?:小字|四角大字)[）)]/g, '')
+    .replace(/–?\bc\d+\s*/g, '')
+    .replace(/(^|　)标题\s*/g, '$1')
+    .replace(/｜(?=[子丑寅卯辰巳午未申酉戌亥]　|泊[乾坎艮震巽離坤兌])/g, '<br>')
+    .replace(/｜/g, '')
+    .replace(/　(左段|图[（(：:]|文[：:])/g, '<br>$1')
+    .replace(/[ 　]*符 (?=\S)/g, '<br>') // 「符 鎮床帳怪符［符］書一道佩吉」：打头那个「符」是录入时的栏目名
+    .replace(/[ 　]*(图 (?=\S))/g, '<br>$1')
+    .replace(/([右左]段)\s*/g, '$1　')
+    .replace(/([^○>])○/g, '$1<br>○')
+    .replace(/([^>])((?:初[一二三四五六七八九十]|十[一二三四五六七八九]|二十|廿[一二三四五六七八九]|三十)日［符］)/g, '$1<br>$2')
+    .replace(/([^>])(符[一二三四五六七八九十]+[ （(])/g, '$1<br>$2')
+    .replace(/\u0003/g, '（接下一叶）')
+    .replace(/[ 　]*(?:<br>[ 　]*)+/g, '<br>')
+    .replace(/^<br>|<br>$/g, '')
+    .trim();
+}
 
 /**
  * 第三十批：按页分节的知识稿（《择吉术》《中华择吉》《解梦大全》），标题只留小节名——
@@ -59,7 +89,7 @@ export function pageHead(h: string): string {
 }
 
 /** 这些标题下的整节不显示。 */
-const INTERNAL_SECTION = /复现|覆盖|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
+const INTERNAL_SECTION = /复现|覆盖|推算比对|规则比对|检查结果|OCR\s*校正|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
 
 const ENG_WORD: Record<string, string> = { 步骤: '推法', 流程: '推法', 算法: '推法', 规则: '规则', 要点: '要点', 表: '表', 判据: '判据', 含义: '含义', 线索: '线索', 条目: '条目' };
 /**
@@ -360,6 +390,16 @@ export function dropWorkNotes(l: string, path: string): string {
 export function cleanDoc(src: string, titles: Record<string, string> = {}, path = ''): string {
   const strict = path.startsWith('knowledge/');
   const lines = cleanMarkdown(src, strict).split('\n');
+  // 《解梦灵书》卷二只有逐叶录的原文，没有标点，一行就是一「句」，原先整行被当录入稿去掉（99 行只显示 5 行）。
+  // 这些行单独收拾（registerText），用一个私用区的字占位，躲开下面按句去内部话的几道，最后放回
+  const kept: string[] = [];
+  if (/\/B101-解梦灵书-卷二/.test(path))
+    for (let i = 0; i < lines.length; i++) {
+      const m = /^\*\*([上中下]栏)(?:[（(][^（）()]*[）)])?\*\*[：:]\s*(.+)$/.exec(lines[i]);
+      if (m) lines[i] = String.fromCharCode(0xe000 + kept.push(`**${m[1]}**<br>${registerText(m[2])}`));
+      // 标题下面先交代怎么读、几种记号是什么（原稿写在篇首的整理说明里，页面上不显示那一段）
+      else if (/^## .*逐叶全文/.test(lines[i]) && lines[i + 1] === '') lines[i + 1] = String.fromCharCode(0xe000 + kept.push('原书每半叶分上下两栏，两栏各是各的文章，一栏的话接到下一叶的同一栏；上栏有时再分右段、左段，也是各接各的。〔字?〕是模糊、照字形推出来的字，〔?〕是认不出的字，［符］是原书画着符的地方。'));
+    }
   if (strict) {
     dropErrata(lines);
     dropTocPages(lines);
@@ -367,6 +407,16 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   }
   // 第三十批：《择吉术》原书的章节记号 □○●（「**□民间禁忌**」「「○ 说"命"」」）不带——页面上的图例说「□ 是认不出的字」，带着会读错
   if (/\/B083-择吉术-/.test(path)) for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/(\*\*|「)[□○●]\s*/g, '$1');
+  // 整行是整理时自己验算的话（「（验：时禽每 4 时辰前进 48 ≡ 20 ≡ −8 宿…）」）：不是书里的话，也读不通，和上面「校验」那行一样不显示
+  if (strict) for (let i = 0; i < lines.length; i++) if (/^\s*[（(]验[：:]/.test(lines[i])) lines[i] = '';
+  // 《协纪》月表附录按月分段，段头「【m06】」是录入时的编号，去掉以后十几个「补记」分不出是哪个月：标上月份
+  if (/\/B007\/20-31-/.test(path)) {
+    const raw = src.replace(/\r/g, '').split('\n');
+    for (let i = 0, m = ''; i < lines.length; i++) {
+      m = /^#{1,6}\s*【m(\d\d)】/.exec(raw[i] ?? '')?.[1] ?? m;
+      if (m && /^#{1,6}\s/.test(lines[i])) lines[i] = lines[i].replace(/^(#{1,6}\s+)(?:[一二三四五〇]、)?(补记|与推算(?:[（(].*[）)])?不合者)\s*$/, (_, h: string, t: string) => `${h}${['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'][+m - 1]}月${t === '补记' ? '补记' : '与推算不合的几处'}`);
+    }
+  }
   // 《六壬大全》逐段稿的表头「段｜知识点」：两格都会被去掉，表就没了表头；后一格显示成「内容」
   if (strict) for (let i = 0; i < lines.length; i++) if (/^\|\s*段\s*\|\s*知识点\s*\|$/.test(lines[i])) lines[i] = '| 段 | 内容 |';
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
@@ -374,7 +424,8 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   const loc = (h: string) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h));
   eachTable(
     lines,
-    (h, body) => loc(h) || (strict && lineRefCol(h, body)) || (!!h && !cleanText(h, titles, strict)),
+    // 「#」栏整栏只有一条的（「1a」「1b」拆成两行：显示出来是「1」和一个空格）没有可看的，去掉
+    (h, body) => loc(h) || (strict && lineRefCol(h, body)) || (!!h && !cleanText(h, titles, strict)) || (h === '#' && new Set(body.map((c) => c.replace(/[a-z]$/, ''))).size === 1),
     (head) => strict && head.includes('实现'),
     // 「#」栏里的「4a」「4b」是同一条拆成的两行：头一行显示「4」，接着的照旧空着（像合并的格）。原先两行都被当成叶次（「13c」）去掉，序号从 3 跳到 5（《开元占经》九百多格）
     (h, c) => (h === '#' ? c.replace(/^(\s*\d{1,4})a(\s*)$/, '$1$2') : strict && h === '出处' ? sourceCell(c) : /页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
@@ -456,7 +507,8 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     if (out[i].startsWith('```')) code = !code;
     else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
   }
-  return out.join('\n');
+  // 「**动物**｜p187：…」去掉页码以后剩一个「｜」顶在冒号前（《解梦大全》下篇四百多条）
+  return out.join('\n').replace(/｜(?=\s*[：:])/g, '').replace(/[\ue001-\uefff]/g, (c) => kept[c.charCodeAt(0) - 0xe001] ?? '');
 }
 
 const CN = '〇一二三四五六七八九十';
