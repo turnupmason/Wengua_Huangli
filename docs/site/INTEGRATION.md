@@ -140,13 +140,15 @@
 - 排版只有一套（照 D-0046 第七节，写在页面样式开头的注释里）：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；字重 400、600；圆角 4／10／12／16；能点的不小于 44。`tests/site-facts.test.ts` 对着样式表核，`docs/site/intro-audit.cjs` 对着画出来的页面核（另量孤字、行首标点、出屏、键盘、页面跳动）。
 - 数字和说法：件数、典籍部数在 `tests/site-count.test.ts`；示例那天在 `tests/site-examples.test.ts`；价钱（含给搜索引擎的那段数据、英文段）、推算项数与免费次数、13 类的名字、能查多少天、八部书的年代、《玉匣记》那份名单、「替你记着」六条各对 App 哪一句、每张图的宽高、本页链接有没有落点，都在 `tests/site-facts.test.ts`。
 - 本机照线上地址看这一页：`node docs/site/intro-serve.cjs 6431 http://127.0.0.1:6432`（后一个是开发服务器）；分段截图 `docs/site/intro-shots.cjs`，体检 `docs/site/intro-audit.cjs`，首屏预告的端到端 `apps/huangli/e2e/intro-preview.cjs`。
+- 大字有两种，拍的时候都要让窄屏样式真的触发，不用 `body{zoom}` 那种只放大画面的：`ZOOM=1.5 W=375 node docs/site/intro-shots.cjs <目录>` 是 Safari「页面缩放」150%（视口真的变成 250 宽；125%、175%、200% 同理，对应 300、214、188）；`TEXT=1.3 W=375 …` 是只放大字（微信里调字号、安卓系统字号），视口不变、每个字乘 1.3。体检同样按视口宽跑：`W=188,214,250,268,282,300,320,375,390,402,768,1024,1280 CHECK=1 node docs/site/intro-audit.cjs`（282 起要「都合规矩」；268 以下只剩「图比用的大」「/月 单独一行」这类缩放口径的提示，不出横向滚动）。两个脚本关掉 `pretty` 的那条覆盖不带 `!important`，问答标题、宽屏导语的 `balance` 照旧生效，和真 Safari 的层叠一样。
 - 页面上的日子只用 2027-04-17（搬家上吉、出远门次吉、签约平、理发凶；好时辰未时；洛杉矶下午 13–15 点是北京次日 4–6 点）和日课单样张五个日子，由 `tests/site-examples.test.ts`、`tests/web-qa.test.tsx` 按现行规则核对。
 - 首屏开业逢清明另给一天、出行分年前年后，用的都是选日子免费预告同一份（`best.qm`、`spring`）。
 - 对外只说「八部择日古书」；典籍 58 部（古籍 48、当代著作 10），由 `tests/site-count.test.ts` 按 App 书目核对。
 - 对照表「提醒」一行依赖 App 的「加到日历」；该功能没上线就先删这一行。
 - 配色与主按钮照 `apps/huangli/src/app.css`：顶栏、首屏、页脚墨绿 `#1d2c28`；主按钮浅底上墨绿底米白字，墨绿底与深色里米白底墨字，圆角 10。官网（原仓库）同一套，改色要两边一起改。
-- 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/shots-to-webp.py`（转 webp，分享图缩到 720 宽）→ `docs/site/og-shot.cjs`（分享卡）→ 繁体字表（`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体；要在字表之后，繁体字也收进去；旧哈希的 woff2 手动删）。
+- 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/shots-to-webp.py`（转 webp，分享图缩到 720 宽）→ `docs/site/og-shot.cjs`（分享卡）→ 繁体字表（`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体；要在字表之后，繁体字也收进去；旧哈希的 woff2 手动删；2026-12-24 起字体里不写当前时间，页面用字没变时重跑，文件名里的哈希不变）。
 - 分享图三张 `card-*.webp`（就是 App 里点「分享图片」出来的那张）也由 `site-shots.cjs` 拍：分享图样式改了要重拍，`ONLY=card-xiaoliuren,card-jiemeng,card-today`。产品名中间的「•」是单独的小字体 `dot-*.woff2`（`docs/site/make-dot-font.py`），介绍页和按事看吉日页共用。
+- 分享卡 `img/og.png`（1200×630；介绍页、`apps/huangli/index.html`、按事看吉日页 `server/zeri.ts` 共用一张，改了三处的 `og:image:alt` 要跟着看一眼）：`cd apps/huangli && node ../../docs/site/og-shot.cjs <官网仓库>/apps/mobile/public/fonts`。要两样字体：标题宋体 `wengua-serif-heading.woff2` 从传入的官网 fonts 目录读（不进本仓库）；产品名中间的「•」读本仓库 `site/huangli/dot-*.woff2`（原来要官网目录里的 `wengua-dot-heading.woff2`，那一份本来就是从这里抄过去的，旧基线的官网检出里没有，所以改成直接读本仓库的）。出完亲眼看一遍图。2026-12-24 起图上多一行「八部古书合看，每个结论都有出处」。
 
 
 | 文案 | 依据 |
@@ -164,6 +166,7 @@
 ### 公司首页要配合的（原仓库 `WebWelcome.tsx`，这里不改，第十轮复测 p31-N1、p32-N2）
 
 - 首页手机图直接用本目录的 `hero.webp`（第十一轮起图上只写 4 月 17 日、不写「今天」；深色是 `hero-dark.webp`），黄历 Worker 一部署就是现版截图，不用另传。首页、条款、隐私要改的逐条写在 [R11-shouye-jianyi.md](R11-shouye-jianyi.md)。
+- `hero.webp` 这一套四张（`hero.webp`、`hero-dark.webp`、`hero-fan.webp`、`hero-fan-dark.webp`）是介绍页首屏和公司首页**共用**的（D-0047 第 64 条）：重拍、换图两边一起变，接入或单独部署哪一边都要四张一起带，别只带浅色简体那一张；图是 780×1600 的两倍图，`<img>` 上写的是 `width="390" height="800"`，换了尺寸两边都要改。
 - 首页手机菜单里补一项「价格」→ `/huangli#price`。
 
 ## 7. 价格核对（原问卦，只记录，不改）

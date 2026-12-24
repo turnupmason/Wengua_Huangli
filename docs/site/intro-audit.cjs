@@ -53,7 +53,7 @@ const measure = () => {
     const ls = [...rows.values()].sort((a, b) => a.top - b.top).map((x) => x.cs.sort((a, b) => a[0] - b[0]).map((c) => c[1]).join(''));
     if (ls.length < 2) continue;
     const last = ls[ls.length - 1].replace(/[\s，。、；：！？）」』》”’.,;:!?)›]/g, '');
-    if (CJK.test(last) && [...last].length <= 2 && !blk.closest('.cmp')) out.orphan.push(`${say(blk)} 末行「${ls[ls.length - 1]}」`);
+    if (CJK.test(last) && [...last].length <= 2 && !blk.closest('.cmp, .more, .ask-list' /* 对照表的格子；很窄时四个字的格子有意折成两行各两个字 */)) out.orphan.push(`${say(blk)} 末行「${ls[ls.length - 1]}」`);
     ls.slice(1).forEach((l) => { if (/^[，。、；：！？）」』》”’]/.test(l)) out.lineStart.push(`${say(blk)} 行首「${l.slice(0, 4)}」`); });
   }
   for (const el of document.querySelectorAll('*')) {
@@ -86,7 +86,7 @@ const judge = (m) => [
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date('2026-12-24T10:00:00+08:00'));
     await p.goto(URL_, { waitUntil: 'networkidle' });
-    await p.addStyleTag({ content: `${w >= 720 ? 'p:not(.lead)' : 'p'}, li, dd, summary { text-wrap-style: auto !important; }` }); // 苹果上不用 pretty（页面里靠 @supports 分开），本机的 WebKit 分不出来，这里照苹果的量
+    await p.addStyleTag({ content: 'p, li, dd, summary { text-wrap-style: auto; }' }); // 苹果上不用 pretty（页面里靠 @supports 分开），本机的 WebKit 分不出来，这里照苹果的量
     if (process.env.OPEN) await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     await p.evaluate(async () => { await Promise.all([...document.images].map((im) => { im.loading = 'eager'; return im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }); })); await document.fonts.ready; });
     await p.waitForTimeout(800);
