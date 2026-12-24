@@ -7,6 +7,7 @@ import { addFamily, readFamily } from '../src/services/family';
 import { readGifts } from '../src/services/gifts';
 import { FamilyDays } from '../src/ui/FamilyDays';
 import { GiftsView } from '../src/ui/GiftsView';
+import { stepLine, trialSteps } from '../src/ui/AccountSheet';
 import { ShunView } from '../src/ui/ShunView';
 
 process.env.TZ = 'Asia/Shanghai';
@@ -72,5 +73,26 @@ describe('过得顺不顺', () => {
     const r = render(<ShunView />);
     const parts = [...r.container.querySelectorAll('p > .nobr')].map((x) => text(x));
     expect(parts).toEqual(expect.arrayContaining(['记了9天：', '顺3天，', '平常3天，', '不顺3天。']));
+  });
+});
+
+describe('开通卡：试用怎么收钱那几步', () => {
+  it('窄屏大字下只在该断的地方断：字一个不改；「12月31日以前到」连着、路径每一段是一整块，「当天不扣钱」「24 小时」「苹果账户」「30 天内」「取消，」不拆，邮箱只在 @ 后面断', () => {
+    const WJ = '\u2060', glued = (w: string) => [...w].join(WJ);
+    const show = (x: string) => { const li = render(<ol><li>{stepLine(x)}</li></ol>).container.querySelector('li')!; return { li, raw: li.textContent!, nw: [...li.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[\u2060\u200b]/g, '')) }; };
+    for (const native of [false, true]) for (const x of trialSteps(7, native, '2026-12-31')) expect(show(x).raw.replace(/[\u2060\u200b]/g, ''), x).toBe(x); // 只垫不断行的零宽字、加断点，字照原样
+    const web = trialSteps(7, false, '2026-12-31'), app = trialSteps(7, true, '2026-12-31');
+    expect(show(web[0]).raw).toContain(glued('当天不扣钱'));
+    // 320 宽超大字原来「…以前｜到「我的」›｜「我的账号」›｜「管理订阅」取消，」路径占三行：「以前到」连着，路径才从行头起；路径每一段 tidy 照旧包成一整块
+    const cancel = show(web[2]); expect(cancel.raw).toContain(`12月31日${WJ}${glued('以前到')}`); expect(cancel.raw).toContain(glued('取消，'));
+    expect(cancel.nw).toEqual(expect.arrayContaining(['12月31日', '「我的」›', '「我的账号」›', '「管理订阅」']));
+    for (const w of ['当天不扣钱', '苹果账户']) expect(show(app[0]).raw, w).toContain(glued(w));
+    for (const w of [`24 小${WJ}时`, glued('苹果账户'), glued('取消，')]) expect(show(app[2]).raw, w).toContain(w);
+    expect(show(app[2]).nw.some((v) => v.startsWith('24 小')), '「24 小」tidy 照旧包成一块，后面的「时」垫字粘住').toBe(true);
+    expect(show(app[2]).nw, 'App 里的「设置」「订阅」也各是一整块（拆成小段交给 tidy 时出过「订｜阅」）').toEqual(expect.arrayContaining(['「设置」', '「订阅」']));
+    const mail = show(web[3]); expect(mail.raw).toContain(`30 天${WJ}内`); expect(mail.nw).toEqual(expect.arrayContaining(['support@', 'wengualabs.com']));
+    expect(mail.raw, '邮箱里不能垫看不见的字：复制出去要能直接用').toContain('support@wengualabs.com');
+    const domain = [...mail.li.querySelectorAll('.alm-nw')].find((e) => e.textContent === 'wengualabs.com')!;
+    expect(domain.previousElementSibling?.className, '邮箱 @ 后面要有一个断点').toBe('zw');
   });
 });

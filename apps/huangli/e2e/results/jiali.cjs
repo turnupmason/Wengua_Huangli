@@ -61,4 +61,19 @@ module.exports = [
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
     const t = await page.getByRole('dialog').innerText(); must(/邮箱地址好像不对/.test(t) && /换设备前请先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
   } },
+  { name: '结果-账号-开通卡收钱那几步', hash: '#/wode?join=1', ls: SEED.FULL, run: async (page, { settle }) => {
+    // 没登录、没开会员的人点「开通」：试用怎么收钱那几步，逐字量落在哪一行。路径「我的」›「我的账号」›「管理订阅」两行以内、每一段不拆；几个短词、邮箱不从中间断
+    await page.route('**/api/entitlement', (r) => r.fulfill({ json: { status: 'free', signedIn: false } })); await page.reload(); await settle(page);
+    const steps = await page.locator('.acct-steps ol li').evaluateAll((lis) => lis.map((li) => { const out = []; const w = document.createTreeWalker(li, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) for (let i = 0; i < n.nodeValue.length; i++) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width > 0) { const y = Math.round(b.top); (out.find((x) => Math.abs(x.y - y) < 6) || out[out.push({ y, s: '' }) - 1]).s += n.nodeValue[i]; } } return out.map((x) => x.s.replace(/[\u2060\u200b]/g, '')); }));
+    must(steps.length >= 3, `开通卡没出那几步（${steps.length}）`);
+    const whole = (rows, word) => rows.some((r) => r.includes(word));
+    for (const rows of steps) for (const word of ['当天不扣钱', '以前到', '「我的」›', '「我的账号」›', '「管理订阅」', '24 小时', '苹果账户', '30 天内', '取消，', 'support@', 'wengualabs.com']) if (rows.join('').includes(word)) must(whole(rows, word), `「${word}」从中间折了：${rows.join('／')}`);
+    const path = steps.find((rows) => rows.join('').includes('「管理订阅」'));
+    if (path) { const used = path.filter((r) => /「我的」›|「我的账号」›|「管理订阅」/.test(r)).length; must(used <= 2, `取消续费的路径占了 ${used} 行：${path.join('／')}`); }
+    must(await page.getByRole('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1), '开通卡被撑宽');
+    // 两张卡（先试 7 天、会员有什么）里的字都在卡片里面：320 宽超大字「本月逐日吉凶与入选理由」把那一列撑宽过，七处伸到边框外
+    const out = await page.getByRole('dialog').evaluate((d) => { const bad = []; const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const card = n.parentElement.closest('.acct-pitch, .acct-more'); if (!card || !n.nodeValue.trim() || !n.parentElement.checkVisibility()) continue; const cs = getComputedStyle(card), inner = card.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some((b) => b.width > 0 && b.right > inner + 0.5)) bad.push(n.nodeValue.trim().slice(0, 12)); } return bad; });
+    must(out.length === 0, `开通卡里有字伸到卡片外：${out.join('、')}`);
+    must((await page.locator('.acct-more .acct-perks li').count()) >= 5, '开通卡没出「会员有什么」');
+  } },
 ];

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { dayFacts } from '../server/yuxiaji';
 import { feedAnswer } from '../server/ical';
 import { folkFixedOf } from '../src/domain/almanacShared';
-import { bigSay, yaName } from '../src/domain/remind';
+import { bigSay, HOURS_SAID, yaName } from '../src/domain/remind';
 import { askSearch } from '../src/domain/searchAsk';
 import { isYa } from '../src/domain/ya';
 import { jielingOf } from '../src/ui/common';
@@ -176,7 +176,8 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       expect(n!.body, `${who} ${day}`).not.toMatch(/凶|诸事不宜|不吉/);
       // 要紧的在前：紧跟头一句，在好时辰、「点开看」前面
       const m = /[^。；]+(另挑日子|换一天|往后放一放|不赶今天|别排今天)，(别的不受影响|不用多想|过平常的一天就好|别的不用操心)。/.exec(n!.body);
-      if (m && /好时辰/.test(n!.body)) expect(n!.body.indexOf('好时辰'), `${who} ${day}`).toBeGreaterThan(m.index);
+      const hrs = HOURS_SAID.exec(n!.body); // 好时辰那半句主线改成七种说法轮着说，照它认
+      if (m && hrs) expect(hrs.index, `${who} ${day}`).toBeGreaterThan(m.index);
       if (m) all.push(m[0]);
     }
     // 换着说：这 60 天里说法不止一两种
