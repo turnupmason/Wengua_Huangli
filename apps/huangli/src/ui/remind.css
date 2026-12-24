@@ -1,7 +1,7 @@
 /* 提醒页（#/tixing）。字号、颜色用全站变量，卡片同今日页。 */
 .app .remind-page { display: grid; gap: 14px; max-width: 680px; margin: 0 auto; padding-bottom: 24px; }
 .remind-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
-.remind-card h2 { margin: 0; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
+.app .remind-card h2 { margin: 0; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); text-wrap: wrap; } /* 两行时在逗号后断，不拆成「30 天｜了，」 */
 .remind-note { margin: 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-3); }
 .remind-page a { color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
 .remind-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); cursor: pointer; }
@@ -12,7 +12,7 @@
 .remind-switch input:checked::after { transform: translateX(20px); }
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
-.remind-time { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
+.remind-time { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
 .remind-time input, .remind-other input:not([type='checkbox']) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
@@ -27,6 +27,8 @@
 .remind-feeds input { flex: none; width: 22px; height: 22px; margin: 0; }
 .remind-feeds label + label { border-top: 1px solid var(--rule); }
 .remind-feeds small { display: block; font-size: var(--fs-sm); color: var(--mo-3); }
+.remind-turn { display: grid; gap: 8px; }
+.remind-turn p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .remind-other summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo-2); cursor: pointer; }
@@ -37,6 +39,7 @@
 /* 定好的日子一行一件，后面「去掉」 */
 .remind-lines.is-picks { padding: 0; list-style: none; }
 .remind-lines.is-picks a { display: flex; align-items: center; flex: 1; min-height: 44px; }
+.app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
 .app .remind-note > a { position: relative; }
 .app .remind-note > a::after { content: ''; position: absolute; inset: -12px -6px; }
 .remind-lines.is-picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }

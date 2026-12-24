@@ -15,6 +15,7 @@
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .home-acts > small { flex: 1 0 100%; }
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
+.app .next-thing .add-cal > small:first-child { padding-bottom: 8px; } /* 「会放进去 2 条……」和按钮原来贴在一起 */
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 几样里选一样的用实心，能开能关的用浅底 */
@@ -80,7 +81,7 @@
 .next-quick > .keep-note { padding: 0; background: none; }
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
-.next-ask > p { flex: 1 1 12em; }
+.next-ask > p { flex: 1 1 12em; margin: 0; }
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .keep-note .add-cal, > .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }

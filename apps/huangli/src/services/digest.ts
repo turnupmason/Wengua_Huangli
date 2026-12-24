@@ -7,7 +7,7 @@ import { BIG4, mineDays, type DigestDay } from '../domain/digest';
 import { eveningAt } from '../domain/remind';
 import { leafDay } from '../domain/leafDay';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
-import { awayDays, dueOn, LITTLE, type Home } from '../domain/homeSay';
+import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, healing, jiPast, soonSaid, ticked } from './homeLine';
@@ -61,7 +61,7 @@ export const bigOn = (today: string, d: string, e?: EventId): boolean => { if (h
 /** 那天是忌日、做七：给叫法（「外婆的忌日」「六七」）；四十天以内的。挑日子的几排都写一声，不加粗、不当最近的推（N37g-1、N26g-3）。 */
 export const sangOn = (today: string, d: string): string => homeNow(today).days.find((x) => x.date === d && x.sang)?.name ?? '';
 /** 家里的情况，每天一句和今日页首句都照它说（domain/homeSay.ts）。memo：忌日、做七这些要翻农历算的，首页用存好的那份（homeLine.ts）。 */
-export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean }[] = soonSaid()): Home {
+export function homeNow(today: string, memo: { name: string; date: string; sang?: boolean; step?: Step }[] = soonSaid()): Home {
   const s = loadStore();
   const j = s.sets[s.cur] ?? {};
   const own = comingDates('');
@@ -72,6 +72,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every }) => ({ name, date, sang, event, every }))],
+    steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
     kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
@@ -106,7 +107,7 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
   const m = await import('./homePlan').catch(() => null);
-  const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
+  const home = homeNow(today, m ? [...m.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })), ...m.followRows(today).filter((x) => x.step)] : undefined);
   if (quiet) home.days = home.days.filter((x) => !isSecret(x.name, x.event));
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);

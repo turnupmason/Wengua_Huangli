@@ -73,7 +73,7 @@ describe('按生日的一份日历（N11f-2、N06f-3）', () => {
     expect(xs.length).toBeGreaterThan(25);
     expect(xs.every((x) => !/^今天|。$/.test(x.title) && x.title.length > 2)).toBe(true);
     expect(new Set(xs.map((x) => x.date)).size).toBe(xs.length);
-    expect(icsCalendar(xs)).toMatch(/TRIGGER:-PT4H/);
+    expect(icsCalendar(xs)).toMatch(/DTSTART:20261223T200000[\s\S]*TRIGGER:PT0S/); // 前一晚 8 点那一刻响，写的是明天（N06g-3）
     expect(icsCalendar(await dailyIcs(false))).toMatch(/TRIGGER:PT8H/);
     expect(icsCalendar(xs)).not.toContain('1996'); // 生日不进文件
   }, 60_000);

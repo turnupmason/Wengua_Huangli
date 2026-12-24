@@ -62,8 +62,9 @@ describe('办完以后', () => {
     picked({ qiuyi: ['2027-01-18', '2027-01-19'] }, { 'qiuyi|2027-01-18': { n: '近视手术', t: '平' }, 'qiuyi|2027-01-19': { n: '复查', t: '平' } });
     const c = page('2027-01-21', '10:30');
     await until(() => expect(T(c, '.today-quick')).toMatch(/理发先养着/));
-    expect(afterCare('2027-01-21')).toBe('近视手术做完了，眼睛别进水，几天能洗头问医院。');
-    expect(c.textContent!.match(/近视手术做完了/g)).toHaveLength(1);
+    expect(afterCare('2027-01-21')).toBe('眼睛先别进水，几天能洗头问医院。'); // 首页不写是什么手术（10g）
+    expect(c.textContent!.match(/眼睛先别进水/g)).toHaveLength(1);
+    expect(T(c, '.leaf')).not.toMatch(/近视手术/);
     expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
     expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);
     await until(() => expect(T(c, '.leaf-ahead')).toMatch(/明天周五，十五。/));

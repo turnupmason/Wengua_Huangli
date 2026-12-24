@@ -3,10 +3,10 @@
  * 这里不碰历法库：农历那些由 homePlan.ts 按需算好，存在本机，下次打开首帧就有。
  */
 import { useEffect, useState } from 'react';
-import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
+import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
-import { LITTLE } from '../domain/homeSay';
+import { LITTLE, type Step } from '../domain/homeSay';
 import { yearEnd } from '../domain/nearBest';
 import { hushLeft, isSecret } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
@@ -101,8 +101,10 @@ export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap(
   if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(付款|还款|尾款|首付)$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
   return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: a === 'ok' ? '顺利' as const : '有点小插曲' as const } : {}) }];
 }).reverse();
-/** 自家办完酒席、谁随了多少还一笔没记的：首页三天内留一行，人情账打开先选好它（N19g-1）。只写「请客」的多半是约朋友，不算。 */
-export const giftDue = (today: string, n: number): DoneItem | undefined => doneDates(today).find((x) => x.name !== '请客' && !!giftOf(x.name, x.sang) && x.date < today && daysTo(today, x.date) <= n && !giftsOn(x.date));
+/** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
+export const owesGift = (x: { name: string; date: string; sang?: boolean }): boolean => x.name !== '请客' && !!giftOf(x.name, x.sang) && !giftsOn(x.date);
+/** 首页三天内留一行，人情账打开先选好它（N19g-1）。 */
+export const giftDue = (today: string, n: number): DoneItem | undefined => doneDates(today).find((x) => owesGift(x) && x.date < today && daysTo(today, x.date) <= n);
 /** 已经办完了（r16-1）：换成真办的那天，叫法照旧，记下不再倒数。日课单、做七定的没有 event，只记答案。存不了给 false。 */
 export function markDone(x: { name: string; date: string; event?: EventId }, on: string, a: Answer = 'seen'): boolean {
   if (x.event && on !== x.date) {
@@ -142,6 +144,18 @@ export function healing(d: string): string | undefined {
 }
 
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** 手术后的复查：from 那天以后定过的，点过「不用复查」的，不再问、不再响。 */
+export const fuSet = (x: Coming, from: string) => readAsk()[`复查|${x.date}`] === 'x' || comingDates('').some((y) => y.event === 'qiuyi' && y.date > x.date && y.date >= from && answerOf(y) !== 'moved');
+/** 手术过后满一周、一个月、三个月，复查还没定的是哪一件（10g-B）。on：从那条提醒点进来的，手术那天。 */
+export const FU_LATER = '约复查';
+export const fuAsk = (today: string, on = ''): Coming | undefined => !on && comingDates(today).some((x) => x.name === FU_LATER) /* 说了过几天再提的，先不催 */ ? undefined : comingDates('').filter((x) => isOp(x) && x.date < today && answerOf(x) !== 'moved' && (on ? x.date === on : daysTo(today, x.date) >= 7 && daysTo(today, x.date) <= 120)).reverse().find((x) => !fuSet(x, shift(x.date, [90, 30, 7].find((n) => daysTo(today, x.date) >= n) ?? 0)));
+/** 「每天一句」放进手机日历放到哪天（只记在这台设备）：eve 前一晚响的，picks 是放的时候定好的那几件。提醒页写着，快放完首页提一句（N34g-1、L06g-3）。 */
+export interface DailyCal { eve: boolean; to: string; picks: string[] }
+const DAILY_CAL = 'huangli.dailycal.v1';
+export const readDailyCal = (): DailyCal | undefined => { const x = read<unknown>(DAILY_CAL) as Partial<DailyCal>; return /^\d{4}-\d\d-\d\d$/.test(x.to ?? '') ? { eve: !!x.eve, to: x.to!, picks: Array.isArray(x.picks) ? x.picks : [] } : undefined; };
+export const putDailyCal = (x: DailyCal) => { try { localStorage.setItem(DAILY_CAL, JSON.stringify(x)); } catch { /* 记不下，只是下回不写放到哪天 */ } };
+/** 今天以后还响几回；负数是说完了。 */
+export const dailyLeft = (x: DailyCal, today: string) => daysTo(x.to, today) - (x.eve ? 1 : 0);
 /** 办完了还没答的（往前看 7 天），刚办完的在前；点过「已经办完了」、没说顺不顺利就走开的，从点的那天起接着问三天（16-G）。 */
 export const askList = (today: string): Coming[] => comingDates('').filter((x) => {
   const a = answerOf(x);
@@ -201,7 +215,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  */
 export interface LineItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 手术、婚礼、考试 */ big?: true; /** 过节、应景的，不是他自己的事 */ fest?: true; /** 装修那条线上的：点开给整条线 */ reno?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
-export interface Soon { name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; child?: true; reno?: true }
+export interface Soon { step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; child?: true; reno?: true }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };

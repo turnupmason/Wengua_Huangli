@@ -19,7 +19,7 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, dropHold, heldDates, lineItems, nextDays, putAsk, readAsk, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { doneDates, dropHold, heldDates, lineItems, nextDays, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { renoNow } from '../services/reno';
@@ -27,13 +27,14 @@ import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, 
 import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge } from '../services/platform';
-import { memoIcs } from '../services/nextAsk';
+import { calIn, memoIcs } from '../services/nextAsk';
 import { daysTo, examDays, resultDays, useComing } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
+import { FromNote } from './FromNote';
 import { iosSafari, keepSay, LostLine } from './KeepLine';
 import { Anniv, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
@@ -86,6 +87,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       </button>
 
       <PickChanges />
+      {/[?&](fu|ban)=/.test(location.hash) && <FromNote key={location.hash} today={today} top />}
       <GuonianGo today={today} />
       <section className="remind-card">
         <h2>定好的日子</h2>
@@ -95,7 +97,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={readAsk()[`历|${x.name}|${x.date}`] ? '已放进，再放一次' /* r04f-10 */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} done={() => putAsk(`历|${x.name}|${x.date}`, today)} />}{sure === x.key ? <><button type="button" onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (
@@ -109,6 +111,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         {!picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>
 
+      <FromNote key={`${location.hash}-`} today={today} />
       <FamilyDays />
       <section className="remind-card">
         <ul className="mine-list">

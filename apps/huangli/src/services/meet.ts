@@ -3,7 +3,7 @@
  * 存了 TA 的说约 TA，和「今天和 TA」同一天（N17-6）；没存的照自己那格「和人」。
  */
 import { atHome, duoDays } from '../domain/duo';
-import { occurrences, plus } from '../domain/familyDays';
+import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
 import { openDays, type ForMe } from '../domain/forMe';
 import { awayDays } from '../domain/homeSay';
 import { readFamily } from './family';
@@ -22,7 +22,9 @@ export function isMate(name: string): boolean {
   return PAIR.test(name) || (t?.name === name && (!!t.mate || (!j.single && t.birth !== meBirth(j) && [j.birth, j.nvBirth].includes(t.birth))));
 }
 const ownBig = (d: string) => comingDates('').find((x) => x.date === d && !!x.event && ['dinghun', 'jiaqu', 'banjia', 'kaiye', 'kaoshi', 'zhuangxiu'].includes(x.event) && answerOf(x) !== 'moved');
-export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if (b && !bigDay(d)) return true; /* 自己有大事那天不劝约人（N25f-4） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
+/** 忌日、做七、安葬那天：上香的上香、回去的回去，不劝约人。 */
+export const sangOn = (d: string): boolean => comingDates('').some((x) => x.sang && x.date === d) || readFamily().some((x) => x.kind === 'ji' && [...zuoqiAhead(x, d), ...occurrences(x, d)].some((o) => o.date === d));
+export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if ((b && !bigDay(d)) || sangOn(d)) return true; /* 自己有大事那天不劝约人（N25f-4） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
 /** 两人自己记的在一起、结婚、领证；写着谁的（「爸妈结婚周年」）不算。 */
 const ours = () => readFamily().filter((x) => (x.kind === 'other' ? /^(我们)?(在一起|恋爱)/.test(x.name) : (x.kind === 'wed' || x.kind === 'cert') && !x.name));
 /** 这天是在一起满 100 天、在一起或结婚的周年，给叫法；不是给空。 */
@@ -36,6 +38,6 @@ export async function meetOf(all: ForMe[]): Promise<{ name: string; days: string
   const ta = closeTa(), me = all.filter((x) => !outOn(x.date));
   if (!ta || !me.length) return { name: '约人', days: openDays(me, 'ren'), best: [] };
   const b = await forMeDays(ta.birth, all[0].date, all.length, {}); // TA 不套我家的生肖、坐向
-  const xs = duoDays(me, b);
+  const xs = duoDays(me, b, atHome(ta.name));
   return { name: atHome(ta.name) ? `和${ta.name}出门` : `约${ta.name}`, days: xs.map((x) => x.d), best: xs.filter((x) => x.best).map((x) => x.d) };
 }

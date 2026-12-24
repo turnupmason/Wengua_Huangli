@@ -146,11 +146,15 @@ describe('提醒最多 60 条：家里的日子、定好的日子先占位', () 
     expect([...xs].sort((a, b) => a.at.localeCompare(b.at))).toEqual(xs);
     expect(xs.every((x) => !('rank' in x))).toBe(true);
   });
-  it('位子不够时先保当天，再给提前几天的', () => {
+  it('位子不够时先保前一晚和当天，再给提前几天的（前一晚要备东西，N26g-1）；近的先占，远的下回打开再排', () => {
     const home = Array.from({ length: 45 }, (_, i) => ({ title: `家人${i}的农历生日`, date: plus('2027-01-10', i * 7), tell: plus('2027-01-07', i * 7), birth: true }));
     const xs = notices({ birth: true, daily: '08:00' }, `${TODAY}T09:00`, { days: [], picked: [], home });
-    expect(xs.filter((x) => /^今天是/.test(x.title))).toHaveLength(45);
-    expect(xs.filter((x) => /还有/.test(x.title))).toHaveLength(15);
+    expect(xs).toHaveLength(MAX_NOTICES);
+    const of = (re: RegExp) => xs.filter((x) => re.test(x.title)).map((x) => x.title.replace(/^(今天|明天)是|还有.*$/g, ''));
+    expect(of(/^今天是/)).toEqual(home.slice(0, of(/^今天是/).length).map((h) => h.title));
+    expect(of(/^明天是/).length - of(/^今天是/).length).toBeLessThan(2);
+    expect(of(/还有/)).toEqual(home.slice(0, of(/还有/).length).map((h) => h.title));
+    expect(of(/还有/).length).toBeLessThan(6);
   });
   it('忌日说得稳重；定好的日子前一晚带钟点、冲谁、没打勾的准备', async () => {
     addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 24, from: '2024-01-05' }, { kind: 'birth', name: '奶奶', m: 12, d: 20, from: '1950-02-06' }]);

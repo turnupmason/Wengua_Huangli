@@ -135,13 +135,13 @@ describe('提醒里别的几条', () => {
     const t = xs.find((x) => /拜天公/.test(x.title))!;
     expect([t.at, t.title]).toEqual(['2027-02-13T20:00', '明天是正月初九，拜天公']);
     expect(t.body).toMatch(/福建、台湾、南洋的福建人.*今晚就备供。$/);
-    expect(xs.find((x) => /小年/.test(x.title))!.body).toMatch(/谢灶/);
+    expect(xs.filter((x) => /小年/.test(x.title)).map((x) => x.body).join()).toMatch(/谢灶/); // 三天前那条说老习俗，前一晚只说今晚备什么
     const year = homeYear('2027-01-10', {}).flatMap((m) => m.rows.map((r) => r.title));
     for (const r of guonian('2027-01-10').rows) expect(year).toContain(r.name);
     expect(xs.map((x) => x.title).join()).not.toMatch(/初二|初三|初七/); // 只列不响
   });
   it('N02-7、N28-3：开了「过节」的，过了腊八、腊月十九各说一次过年安排，点了直达；没开的不说', () => {
-    expect(moreNotices({ fest: true }, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-16T10:00', '2027-01-26T10:00']);
+    expect(moreNotices({ fest: true }, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-01T10:00' /* 离除夕还有 35 天（N34） */, '2027-01-16T10:00', '2027-01-26T10:00']);
     for (const r of [{}, { moon: true }, { daily: '08:00' }, { gods: ['观音诞'] }, { birth: true }]) expect(moreNotices(r, TODAY, []).filter((x) => x.hash === '#/guonian')).toEqual([]);
   });
   it('N05-2：我们家的一年也先看宜不宜请客', async () => {

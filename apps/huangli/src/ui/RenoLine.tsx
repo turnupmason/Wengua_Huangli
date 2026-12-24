@@ -1,7 +1,7 @@
 /** 装修到哪了（N24 要什么）：整条线一眼看完，工地上的几步能说「验过了」「拖了一周」、能改日子，后面跟着挪。首页倒数点开、开工以后那张卡、「我的」同一份。 */
 import { useEffect, useState } from 'react';
 import { dayOf, mdOf, plus, weekOf } from '../domain/familyDays';
-import { FOLLOW_EVT, putFollow } from '../services/follow';
+import { FOLLOW_EVT, putFollow, readFollow } from '../services/follow';
 import { AFTER_EVT } from '../services/homeLine';
 import { daysTo } from '../services/picked';
 import { renoDone, renoGuess, renoLater, renoLine, renoMove, type RenoStep } from '../services/reno';
@@ -43,7 +43,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
             <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => tell(s, renoMove(s, on), '改好了，后面几步跟着挪。')}>改好了</button><button type="button" onClick={() => putFollow(s.key!, 'x')}>不用提醒这步</button></div>
           </div> : s === now && daysTo(s.date, today) <= 3 && <div className="home-acts">
             <button type="button" onClick={() => tell(s, renoDone(s, today), '')}>{s.act}</button>
-            <button type="button" onClick={() => tell(s, renoLater(s, today), '好，往后挪了一周，后面几步跟着挪。')}>拖了一周</button>
+            <button type="button" onClick={() => tell(s, renoLater(s, today), ((d) => `好，${daysTo(d, today) > 14 ? '过年停工不算，' : ''}挪到${dayOf(d, today)}，后面几步跟着挪。`)(readFollow()[s.key!] ?? today))}>拖了一周</button>
           </div>}
         </li>
       ))}</ul>

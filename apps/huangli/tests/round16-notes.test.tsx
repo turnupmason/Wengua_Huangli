@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { occurrences, type FamilyDay } from '../src/domain/familyDays';
 import { familyAll, homeDays } from '../src/services/homePlan';
 import { closeTa, exName, putTa, readTa } from '../src/services/ta';
@@ -81,10 +81,16 @@ describe('存下的是前任，或自己冲日（N31-3、4、5）', () => {
   });
   it('存的时候写明会记生日、会提醒，能选只记着', async () => {
     const r = render(<SaveTa me={{ birth: '1999-05-05' } as never} ta={{ birth: '1998-03-02' } as never} call="他" />);
-    expect(text()).toMatch(/生日也记进「家里的日子」，到日子、合适见面的前一晚会提醒/);
+    expect(text()).toMatch(/生日也记进「家里的日子」。/); // 网页响不了，不写「会提醒」（N17g-5）
+    expect(text()).not.toMatch(/会提醒/);
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '只记着，不提醒')!);
     expect(readTa()).toMatchObject({ birth: '1998-03-02', quiet: true });
     await waitFor(() => expect(text()).toContain('只记着，不提醒'));
+    cleanup(); localStorage.clear(); localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '21:00', birth: true }));
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    render(<SaveTa me={{ birth: '1999-05-05' } as never} ta={{ birth: '1998-03-02' } as never} call="他" />);
+    expect(text()).toMatch(/生日也记进「家里的日子」，到日子、合适见面的前一晚会提醒/); // App 里真开着才写
+    vi.stubGlobal('Capacitor', undefined);
   });
 });
 

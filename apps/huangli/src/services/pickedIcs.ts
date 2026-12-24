@@ -5,27 +5,40 @@ import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { hourPlan, NO_HOUR } from '../domain/decisive';
 import type { IcsDay } from '../domain/ics';
+import { memoOf } from '../domain/after';
+import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
 import { aheadOf, prepOf } from '../domain/nextThing';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { fetchBasis } from './api';
-import type { Jia } from './jia';
+import { loadStore, type Jia } from './jia';
 import { clockOf } from '../domain/drive';
 import { goAt } from './drive';
-import { thenOf } from './nextAsk';
+import { calIn, memoIcs, thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
+import { readAsk } from './homeLine';
 import { hourSay } from './homePlan';
-import { daysTo, type Coming } from './picked';
+import { comingDates, daysTo, type Coming } from './picked';
 
-/** 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 早上那条同一句（N11f-2、N06f-3）。eve：前一晚 8 点响，不然当天早上 8 点。只在这台设备上做成文件，不上传。 */
-export async function dailyIcs(eve: boolean): Promise<IcsDay[]> {
-  const [{ myDigest }, { myTalks }, { planned }] = await Promise.all([import('./digest'), import('./talk'), import('./remind')]);
-  const days = await myDigest();
-  return (await planned({ daily: '08:00' }, days, await myTalks(days, '08:00'))).filter((n) => n.daily).slice(0, 30).map((n) => {
-    const date = n.at.slice(0, 10), [head, ...rest] = n.body.split(/(?<=。)/);
-    return { title: head.replace(/^今天/, '').replace(/。$/, ''), date, note: rest.join(''), url: `${shareBase()}#/today?d=${date}`, uid: `${date.replace(/-/g, '')}-daily`, ...(eve ? {} : { late: true as const }) };
-  });
+/**
+ * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
+ * eve：前一晚 8 点响，说的是明天，就放在前一晚那一格，几时看都不指错天（N01g-3、N06g-3）；不然放在当天，早上 8 点响。after：上回放到哪天，接着往后放。
+ * 链接带 me=1（那天「对你」）、from=cal（手机里没存着生日的，先说从图标打开），不带任何个人资料。最后一条说放完了，点开再放（N06g-1）。
+ */
+export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
+  const [{ myDigest }, { myTalks }, { planned }, { familyAll }] = await Promise.all([import('./digest'), import('./talk'), import('./remind'), import('./homePlan')]);
+  const daily = eve ? '20:00' : '08:00', today = nowClock().day, days = await myDigest(true) /* 日历到点也亮在锁屏上，和提醒一样不写是什么手术 */, s = loadStore();
+  // 前一晚响的：那天自己已经放进日历的，同一个钟点会响，不说两遍
+  const put = (readAsk()['历家'] ?? '').split('|'), own = new Set(!eve ? [] : [...comingDates(today).filter(calIn).map((x) => x.date), ...familyAll(today, s.sets[s.cur] ?? {}).filter((x) => put.includes(`${x.name}${x.m}-${x.d}`)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
+  const at = (d: string) => ({ uid: `${d.replace(/-/g, '')}-daily`, ...(eve ? { date: plus(d, -1), at: [20, 21] as [number, number], every: '晚上' as const } : { date: d, every: '早上' as const }) });
+  const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days, daily))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
+  if (!xs.length) return [];
+  return [...xs.map(({ n, d }): IcsDay => {
+    const [head, ...rest] = n.daily ? n.body.replace('往后的，打开一下 App 才接着说。', '').split(/(?<=。)/) : [n.title, n.body]; // 出车那天是另一条
+    return { ...at(d), title: (!eve ? head.replace(/^今天(?![是冲])/, '') : /明天|后天/.test(head) ? head : `明天${head}`).replace(/。$/, ''), note: rest.join(''), url: `${shareBase()}${n.hash.startsWith('#/pick') ? n.hash : `#/today?d=${d}&from=cal&me=1${n.hash.includes('why=1') ? '&why=1' : ''}`}` };
+  }), { ...at(plus(xs.at(-1)!.d, 1)), title: `这 ${xs.length} 句说完了，点开再放 30 天`, url: `${shareBase()}#/tixing?to=day&from=cal` }];
 }
-export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'>[], jia: Jia): Promise<IcsDay[]> => Promise.all(picks.map(async ({ name, date, event, hash }) => {
+export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash' | 'every'>[], jia: Jia): Promise<IcsDay[]> => Promise.all(picks.map(async ({ name, date, event, hash, every }) => {
+  if (memoOf({ name, event, every }) && /^#\/today\?d=/.test(hash)) return memoIcs({ name, date, every }); // 发工资、出成绩：和首页那颗放的是同一条
   const today = nowClock().day;
   const ahead = aheadOf(name, event, daysTo(date, today));
   const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const } : {}), then: thenOf({ name, date, event }) };
