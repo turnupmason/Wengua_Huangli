@@ -464,6 +464,7 @@ function DreamTool() {
           {mine.length > 5 && <button type="button" className="pro-back" onClick={() => setAllMine(!allMine)}>{allMine ? '收起' : `看全部 ${mine.length} 个`}</button>}
         </section>
       )}
+      {all === null && <p className="dj-wait" aria-hidden="true" /> /* 给「按类别浏览」留着地方，页脚不先露出来又被顶下去 */}
       {Array.isArray(all) && (
         <section className="pro-card">
           <h3 ref={browse} tabIndex={-1}>按类别浏览<small>{tidy(["《解梦大全》", list.length, " 个梦中象征"])}</small></h3>

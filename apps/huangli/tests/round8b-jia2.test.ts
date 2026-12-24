@@ -110,7 +110,7 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
     expect(src('src/ui/TodayView.tsx')).toMatch(/今天还能用：/); // 第十四轮：挑法全在 goodHours.ts
     expect(src('src/ui/TodayView.tsx')).toMatch(/goodHours\(z\.hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
-    expect(src('src/ui/common.tsx')).toMatch(/switched \? setTimeout\(go, 300\)/);
+    expect(src('src/ui/common.tsx')).toMatch(/quick \? setTimeout\(go, 300\)/); // 2026-12-24：隔一会儿翻一下的马上取，连着翻的才等（round35）
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
   });
 });

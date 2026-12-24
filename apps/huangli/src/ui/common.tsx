@@ -10,7 +10,7 @@ import { helpKind, isUnsure } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { sayPage, squeeze, tidy, tidyUser } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
-import { fetchLeaf, fetchOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
+import { fetchLeaf, fetchOften, peekKeptOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
@@ -81,7 +81,7 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
     key: hit == null ? null : key, data: hit, error: null, dk: hit == null ? null : key,
   }));
   const [tries, setTries] = useState(0);
-  const prevKey = useRef<string | null>(null);
+  const prevKey = useRef<string | null>(null), switchedAt = useRef(0);
   const failed = state.key === key && !!state.error;
   useEffect(() => {
     if (!failed) return;
@@ -103,10 +103,12 @@ export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: 
         (error) => live && setState((s) => ({ key, data: s.data, error, dk: s.dk })),
       );
     // fix16 A20（x12）：从一个 key 换到另一个（连点「后一天」）等 0.15 秒再取；还没取就又换了的，这一个不发请求（原来连点 25 次发 133 个）
-    const switched = prevKey.current !== null && prevKey.current !== key;
+    // 2026-12-24：隔了一会儿才换的（翻一天、换一件事）头一下马上取，0.6 秒里接着换的才等
+    const switched = prevKey.current !== null && prevKey.current !== key, quick = switched && Date.now() - switchedAt.current < 600;
+    if (switched) switchedAt.current = Date.now();
     prevKey.current = key;
     // 第八轮二 today#14（U8-3，x12）：WebKit 上连点一下要一百多毫秒，0.15 秒常在两下之间就发出去了；放宽到 0.3 秒（缓存里有的首帧照样先显示）
-    const t = switched ? setTimeout(go, 300) : (go(), undefined);
+    const t = quick ? setTimeout(go, 300) : (go(), undefined);
     return () => {
       live = false;
       if (t) clearTimeout(t);
@@ -148,7 +150,7 @@ export function useOften(date: string, ids: EventId[], n = 8) {
   const today = ymd(new Date());
   const items = oftenItems(jia, today, ids);
   const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
-  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items));
+  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items) ?? peekKeptOften(date, n, items));
   const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
   const cached = useMemo(() => r.loading ? peekOften(date, items) : null, [key, r.loading]);
   const tierOn = (id: EventId, k = 0) => {
@@ -170,11 +172,12 @@ export function useYiTier(date: string | null, onPick: (e: EventId, date: string
   return useLeafTiers(useLeaf(date).data, date, onPick, skip);
 }
 
+/** 撕页上要按这位算等级的几件：宜栏每一项（第七轮 J9：原来只取前 12 项，后面的收蜂割蜜、建牛栏按通用等级算，免费、会员总评举的宜事不一样），再加常说的小事、大事。 */
+export const leafIds = (leaf: AlmanacLeafData): EventId[] => [...new Set([...yiOrder(leaf.yi).flatMap((l) => EVENT_LIST.find((e) => e.label === l)?.id ?? []), ...SMALL_IDS, ...BIG_IDS])];
 // 选日历的日签、宜栏与复制由详情区共用同一份数据，避免三处各自订阅和重排月历。
 export function useLeafTiers(leaf: AlmanacLeafData | null, date: string | null, onPick: (e: EventId, date: string) => void, skip?: EventId | 'all') {
-  // 第七轮 J9：宜栏每一项都取（原来只取前 12 项，后面的收蜂割蜜、建牛栏按通用等级算，免费、会员总评举的宜事不一样）
   const yiIds = date && leaf?.date === date ? yiOrder(leaf.yi).map((l) => EVENT_LIST.find((e) => e.label === l)?.id).filter((x): x is EventId => !!x) : [];
-  const o = useOften(date ?? '', date && leaf?.date === date ? [...new Set([...yiIds, ...SMALL_IDS, ...BIG_IDS])] : [], 1);
+  const o = useOften(date ?? '', date && leaf?.date === date ? leafIds(leaf) : [], 1);
   const at = (label: string, sk?: EventId | 'all') => {
     const id = EVENT_LIST.find((e) => e.label === label)?.id;
     const t = id && id !== sk && o.tierOn(id);
@@ -846,7 +849,8 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
  */
 const reload = () => location.reload();
 /** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string) {
+/** wait：这一块到之前先占着的位置，和它本身一样高（不给就写「正在打开…」），免得到了以后把下面顶开。 */
+export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string, wait?: ReactNode) {
   // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
   let pending: Promise<void> | undefined;
@@ -877,7 +881,7 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
   function Retry(props: P) {
     const { Component: R, error } = useChunk();
     if (R) return <R {...props} />;
-    return error ?? <Opening name={name ?? '页面'} />;
+    return error ?? wait ?? <Opening name={name ?? '页面'} />;
   }
   Retry.useChunk = useChunk;
   Retry.preload = () => ready ? Promise.resolve() : request().catch(() => {});

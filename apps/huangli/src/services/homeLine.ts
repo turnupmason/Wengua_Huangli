@@ -215,7 +215,7 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  */
 export interface LineItem { /** 替客户定的，只列一行 */ guest?: true; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 手术、婚礼、考试 */ big?: true; /** 过节、应景的，不是他自己的事 */ fest?: true; /** 装修那条线上的：点开给整条线 */ reno?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
-export interface Soon { step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; child?: true; reno?: true }
+export interface Soon { step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; child?: true; reno?: true; /** 装修那步过了还没说办没办 */ ask?: 'after' }
 /** 家里的日子、我家一改就重算。 */
 const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
@@ -266,6 +266,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
+  asked.push(...soon.filter((x) => x.ask).map(({ show: _, ...x }): LineItem => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: false })));
   const own = openDates(today).filter((x) => !after.some((y) => y.key === x.key) && !(x.name === DEBT && x.date === today) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [today, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）

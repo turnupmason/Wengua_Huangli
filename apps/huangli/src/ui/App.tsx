@@ -17,7 +17,7 @@ import { ios } from '../services/stays';
 import { monthly, setLastEvent } from '../services/picked';
 import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
-import { useEntitlement } from '../services/entitlement';
+import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening } from './common';
@@ -28,8 +28,9 @@ import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
 const PickView = lazyRetry(async () => {
+  const whole = async (m: typeof import('./PickView')) => (await m.ready(), m.PickView);
   try {
-    return (await import('./PickView')).PickView;
+    return await whole(await import('./PickView'));
   } catch (error) {
     // 分包被截断时，同一 URL 的 import 可能一直返回第一次的解析错误。
     // 只为当前选日页补取一次，不刷新、不改地址，离线或已切页仍走常规恢复。
@@ -37,7 +38,7 @@ const PickView = lazyRetry(async () => {
     const retry = boot.__huangliRetryPick;
     if (!retry || navigator.onLine === false || location.hash.split('?')[0] !== '#/pick') throw error;
     delete boot.__huangliRetryPick;
-    return (await retry()).PickView;
+    return whole(await retry());
   }
 }, '选日子');
 const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView), '今日黄历');
@@ -64,7 +65,7 @@ export async function prepareFirstPage() {
   const loading = view.preload();
   let timer: number | undefined;
   try {
-    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 80); })]);
+    await Promise.race([loading, new Promise<void>(done => { timer = window.setTimeout(done, 140); })]);
   } finally {
     window.clearTimeout(timer);
   }
@@ -502,7 +503,7 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
-            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={ent.state === 'member'} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (

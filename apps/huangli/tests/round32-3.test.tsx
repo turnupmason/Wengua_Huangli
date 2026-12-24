@@ -178,7 +178,7 @@ describe('每天一句放进手机日历（N06g、N11g、N34g、L06g）', () => 
     expect(eve.slice(0, -1).every((x) => /明天|后天/.test(x.title))).toBe(true);
     expect(eve.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/今天/);
     expect(am.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/「?明天(周|宜|平常|见面)/);
-    expect(eve.map((x) => x.title)).toContain('明天是搬家的日子，要带的再看一眼，慢慢来');
+    expect(eve.map((x) => x.title)).toContain('明天是搬家的日子，贵重的自己拿着，慢慢搬');
     const ics = icsCalendar(eve);
     expect(ics).toMatch(/DTSTART:20261224T200000/);
     expect(icsCalendar(am)).toMatch(/TRIGGER:PT8H/);

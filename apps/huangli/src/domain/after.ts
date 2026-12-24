@@ -77,7 +77,7 @@ export const CAR = /[提买](?!前).{0,4}车(?!位|库|票|站)|^新车$/;
 const OWN_ONE = /^(过大礼|下聘|送聘礼|彩礼|纳采)$|^(过户|上牌)/;
 export const isOwnOne = (word: string) => OWN_ONE.test(word);
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
-export const STEP_NAME: Record<string, string> = { 头一次出远门: 'chuxing', 暖房: 'yanke' };
+export const STEP_NAME: Record<string, string> = { 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
 export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */

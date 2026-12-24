@@ -30,7 +30,7 @@ import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia'
 import { pickDefaults } from './pickArgs';
 import { badPicks, biz, comingDates, monthly, type Coming } from './picked';
 import { readFollow } from './follow';
-import { renoGuess, renoLine } from './reno';
+import { renoGuess, renoLeft, renoLine, renoNow } from './reno';
 import { giftBack } from './gifts';
 import { beforeLeft } from './guonian';
 import { familyBirths, readRemind } from './remind';
@@ -133,14 +133,14 @@ const FIT: Record<string, { tip: string; tail?: string; ask: string; eve: string
   水电验收: { tip: '封墙前把管线拍下来', ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
   量门和橱柜: { tip: '先约人上门量', tail: '日子是估的，工地快了慢了点开改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
   墙面瓷砖验收: { tip: '看墙平不平，砖有没有空响', tail: '这天也是估的，哪天去看先问工长。', ask: '跟工长约个钟点，没弄完就改日子。', eve: '手电筒今晚找出来，斜着照墙面，平不平一眼看出。' },
-  约保洁清垃圾: { tip: '搬家的车也可以先问价', tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
+  约保洁清垃圾: { tip: '' /* reno.ts 照搬家挑没挑定 */, tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
 };
 function follows(x: Coming): Follows[] {
   // 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）
   if (x.event === 'zhuangxiu') return renoLine(x).flatMap((s) => {
     if (!s.key || s.done) return [];
     const { tip, tail, ...say } = FIT[s.name], est = s.est && { est: s.est };
-    return [{ name: s.name, date: s.date, lead: 3, note: s.note!, ...say, ...(est ? { guess: renoGuess(x), tail } : {}), step: { do: s.eve!, tip, ...est }, reno: true as const, key: s.key, of: x.name }];
+    return [{ name: s.name, date: s.date, lead: 3, note: s.note!, ...say, ...(est ? { guess: renoGuess(x), tail } : {}), step: { do: s.eve!, tip: s.tip ?? tip, ...est }, reno: true as const, key: s.key, of: x.name }];
   });
   const own = readFollow();
   return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v } : {}) }]; });
@@ -191,7 +191,7 @@ export const jiBefore = (today: string): string[] => homeDays(familyAll(today), 
 /** 上首页那一行的：家里的日子提前 14 天（N05-8；最晚从该说的那天起），应景的提前 3 天，回门提前 3 天，车险、预产期提前 14 天。 */
 export async function soonDays(today: string): Promise<Soon[]> {
   const days = await digest().catch((): DigestDay[] => []);
-  await loadYan(familyAll(today), today);
+  await loadYan(familyAll(today).filter((x) => occurrences(x, today).some((o) => gap(o.date, today) <= 40)), today); // 只问这份里会写到的：首页第一句等着它，半年以后的生日不在这里问
   // 宝宝满月、百日撕页里已经说了，这里不重说（homeLine.ts lineItems）
   const hours = await sangHours(homeDays(familyAll(today), today).filter((h) => h.sang && gap(h.date, today) <= 40).map((h) => h.date));
   const home = homeAll(today, jiaNow(), hours).filter((h) => !h.kid && !h.god /* 拜的神在日期下面那行说（bai.ts） */ && gap(h.date, today) <= 40).map((h): Soon => ({
@@ -202,7 +202,13 @@ export async function soonDays(today: string): Promise<Soon[]> {
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
   const shop = biz();
   const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
-  const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? ''), ...(x.step ? { step: x.step } : {}), ...(x.reno ? { reno: true as const } : {}) }));
+  const next = followRows(today).map((x): Soon => ({ name: x.reno ? x.step!.do : x.name /* 「明天验水电」，不说「明天是量门和橱柜」 */, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: !x.reno, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? ''), ...(x.step ? { step: x.step } : {}), ...(x.reno ? { reno: true as const } : {}) }));
+  // 估的那天过了、没点「验过了」的接着问，不问的话后面几步都照估的往下排
+  const site = renoNow(today), over = site && renoLine(site).find((s) => s.key && !s.done && gap(today, s.date) <= ASK_DAYS);
+  if (over && over.date < today) next.push({ name: `${over.it}${over.act}吗？`, date: over.date, show: over.date, hash: '#/wode', reno: true, ask: 'after' });
+  // 工地上的都办完了、最后那步还没挑的，说两个礼拜；点开就在那条线上挑
+  const left = site && renoLeft(site);
+  if (left && gap(today, left.since) <= 14) next.push({ name: `${left.step.name}的日子还没挑`, date: today, show: today, hash: '#/wode', reno: true, ask: 'after' });
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];
   return [...home, ...fest, ...next, ...baby];

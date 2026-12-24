@@ -33,6 +33,8 @@ const savedState = (): 'free' | 'member' | null => {
 };
 // 仅供查询期间估算占位高度，不能据此解锁内容或跳过服务器校验。
 export const wasMember = () => savedState() === 'member';
+/** 版面照会员的排：确认了的，或正在核对、上次是会员的。会员内容仍由服务器核过才给。 */
+export const looksMember = (s: EntitlementState) => s === 'member' || (s === 'checking' && wasMember());
 
 const saveState = (s: 'free' | 'member') => {
   try {

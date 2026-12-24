@@ -1,7 +1,7 @@
 /** 2026-12-24：考试页重排（合并后再改.md A），和第二十九批几条「高」。 */
 process.env.TZ = 'Asia/Shanghai';
 import { hourUse } from '../src/domain/decisive';
-import { see, setup, tap } from './one-voice/kit';
+import { add, copyOf, see, setup, tap } from './one-voice/kit';
 
 beforeAll(setup);
 beforeEach(() => { localStorage.clear(); vi.setSystemTime(new Date('2026-12-24T10:05:00+08:00')); });
@@ -33,4 +33,26 @@ describe('考试、面试', () => {
     expect(hourUse('kaoshi', null, hs('辰申')).say).toBe('上午考就 7–9 点出门，下午考的照常走');
     expect(hourUse('kaoshi', null, hs('申酉')).say).toBe('');
   });
+});
+
+describe('第二十九批的几条「高」', () => {
+  const NAMES = /受死|天瘟|灾煞|劫煞|月煞|死神|死气|往亡|归忌|天罡|河魁|月厌|大煞|血支|血忌/;
+  it('发出去的字和图上不写凶神的名字（N13g-1）：点名过的五天真的点「复制文字」，往后 60 天逐日看图上要用的字', async () => {
+    for (const d of ['2026-12-31', '2027-01-10', '2027-01-12', '2027-01-13', '2027-01-22']) {
+      vi.setSystemTime(new Date(`${d}T18:30:00+08:00`));
+      const t = await copyOf('#/today', { tag: `复制 ${d}` });
+      expect(t, d).toMatch(new RegExp(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`));
+      expect(t, d).not.toMatch(NAMES);
+    }
+    const { leafAnswer } = await import('../server/almanac'), { todayShare } = await import('../src/domain/todayShare');
+    for (let i = 0; i < 60; i++) { const d = add('2026-12-24', i); expect(JSON.stringify(todayShare(leafAnswer(d))), d).not.toMatch(NAMES); }
+  }, 90_000);
+  it('求子这类不写出来的事，点「今天日子怎样」也不写名字、不写凶（N23g-1）', async () => {
+    for (const [d, picked] of [['2026-12-25', '2026-12-26'], ['2027-01-03', ''], ['2027-01-21', ''], ['2027-01-26', '']]) {
+      vi.setSystemTime(new Date(`${d}T21:05:00+08:00`));
+      const x = await see('#/today', { member: true, ls: { ...JIA, 'huangli.last.v1': { e: 'qiusi', d }, ...(picked ? { 'huangli.picked.v1': { qiusi: [picked] } } : {}) }, tag: `求子 ${d}`, act: async (c) => { await tap(/^(今天日子怎样|为什么)/)(c); } });
+      const sum = x.el.querySelector('.leaf-sum')!.textContent!;
+      expect(sum, d).not.toMatch(/求子|凶。/);
+    }
+  }, 90_000);
 });

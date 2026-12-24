@@ -59,7 +59,7 @@ describe('页面', () => {
     if (jia) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] }));
     for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
     const r = render(<PickView entitlement="member" onRetryEntitlement={() => {}} initial={{ event: ev, month, date: date ?? null, bride: '', groom: '', ...route }} onRoute={() => {}} />);
-    await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(/本月|没有宜/), { timeout: 15000 });
+    await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(/本月|月(\d+日起)?(宜|能用来)|没有宜/), { timeout: 15000 });
     return r;
   };
   const note = async (r: ReturnType<typeof render>, re: RegExp) => {
@@ -108,7 +108,7 @@ describe('页面', () => {
   it('K2 k14：准备结婚（我们俩）男方改「请选择」只按女方（属牛）算，2027-02 写的是 2/26 披麻日，不是春节鬼月', async () => {
     const K14 = { name: '我们俩', engaged: true, nanName: '阿杰', nvName: 'Amy', birth: '1995-03-12', nvBirth: '1997-06-18', lead: '妻子', elders: [{ name: '妈妈', year: 1968 }], noHouse: true };
     const r = await open('jiaqu', '2027-02', K14, {}, { bride: '丑', groom: '' });
-    const t = await note(r, /本月宜/);
+    const t = await note(r, /月宜/);
     // 只按一方时 2/26 次吉，这天确实是闽台通书的披麻日（sujiDay）；说法照实写，不举本月没有的春节鬼月
     if (t.includes('俗忌')) expect(t).toMatch(/2月26日逢披麻日/);
     expect(t).not.toMatch(/春节|鬼月|^。|。。/); // 审图 2026-12-21：「…1 天。」句号在上一行末，下一行不以「。」起头

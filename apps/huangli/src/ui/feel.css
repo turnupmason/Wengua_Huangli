@@ -152,3 +152,9 @@
 @keyframes stamp { from { opacity: 0; scale: 1.6; /* 再大就撑宽页面，底栏跟着沉一下 */ rotate: -22deg; } 55% { opacity: 1; scale: .92; rotate: -8deg; } }
 @media (prefers-reduced-motion: reduce) { .app .pick-fixed > .pick-stamp.is-new { animation: none; } }
 .pick-left b { margin: 0 2px; font: 600 var(--fs-2xl)/1.2 var(--hd); vertical-align: -.06em; }
+/* 头一回摆这一天，按你排的那几样还没到：下面的先不摆，最多等 1.2 秒；省得摆了又换、又往上挪 */
+.app .today-page .leaf-yiji.is-first { animation: hold 1.2s step-end; }
+.app .today-page .leaf:has(.fm-four.is-first) :is(.leaf-hours, .leaf-yiji) { animation: hold 1.2s step-end; }
+@keyframes hold { from { visibility: hidden; } }
+/* 页面还在打开：页脚先不露，内容到了再一起出来 */
+.app:has(:is(.app-main, .dj-toolpage) > .alm-state[role='status']:not(.is-error), .dj-wait) :is(.app-foot, .dj-tintro-foot, .dj-tool-back) { visibility: hidden; }

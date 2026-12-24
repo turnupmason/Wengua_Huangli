@@ -33,7 +33,7 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   const gap = (Date.parse(d) - Date.parse(today)) / 864e5, near = gap >= 0 && gap <= 1, n = near ? 16 : 35;
   const { days, failed } = useDays(birth, near ? today : d, 8, jia);
   const car = useDrive(), tk = gap >= 0 && gap < n && farOn(today)(d) ? `trip:${today}:${n}:${car.wd ?? ''}` : null, trip = useRemote(tk, () => tripsOf(today, n));
-  const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error) || o.loading || soon.loading;
+  const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error) || (o.loading && !mine /* 手机上存着的先用 */) || soon.loading;
   const x0 = mineDay(leaf, tiers, home ?? homeNow(today)), st = sharedTip(d, x0.b), x = st && !birth && !x0.own && !x0.p.k ? { ...x0, p: { ...x0.p, t: st.t, s: st.s } } : x0 /* 朋友发来的那天，先看到他说的那一句（38d-3） */, t = talkOn(x, f, days, wait, trip.data ?? undefined);
   // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
   const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;

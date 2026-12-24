@@ -13,7 +13,7 @@ import { moonDays } from '../domain/lunarNext';
 import { readDreams } from '../domain/myDreams';
 import { monthRows } from '../domain/recap';
 import { displayName, type CloudUser } from '../services/accounts';
-import type { EntitlementState } from '../services/entitlement';
+import { looksMember, type EntitlementState } from '../services/entitlement';
 import { useFamily } from '../services/family';
 import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
@@ -155,7 +155,8 @@ function Follows({ today }: { today: string }) {
   const [at, setAt] = useState('');
   const [on, setOn] = useState('');
   useEffect(() => { const f = () => tick((n) => n + 1); window.addEventListener(FOLLOW_EVT, f); return () => window.removeEventListener(FOLLOW_EVT, f); }, []);
-  const xs = followRows(today).filter((x) => !x.reno), reno = renoNow(today);
+  const [was] = useState(() => renoNow(today)); // 点了「不用挑了」，那句回话还在原处，离开这页再收
+  const xs = followRows(today).filter((x) => !x.reno), reno = renoNow(today) ?? was;
   return (<>
     {reno && <div className="next-thing"><RenoLine x={reno} today={today} /></div>}
     {xs.length > 0 && <ul className="home-rows">{xs.map((x) => (
@@ -248,11 +249,11 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
   const [all, setAll] = useState(false);
   useEffect(() => { let live = true; void yearHours(today, jia).then((x) => { if (live) setT(x); }, () => { if (live) setT({ hours: {}, picks: {} }); }); return () => { live = false; }; }, [today, jia]);
   const months = homeYear(today, jia, t?.hours, t?.picks);
-  const member = state === 'member';
+  const member = looksMember(state);
   const ts = taisuiSay(today, jia);
   // 免费看最近一个月；这个月剩下的不到三个，连下个月一起给
   const free = (months[0]?.rows.length ?? 0) < 3 ? 2 : 1;
-  const open = member && all;
+  const open = state === 'member' && all;
   return (
     <section className="remind-card mine-year">
       <h2>我们家的一年</h2>

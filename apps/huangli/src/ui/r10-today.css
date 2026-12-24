@@ -90,6 +90,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* —— 第十一轮首屏版面（真 Safari 屏高 714、底栏 653） —— */
 /* 冲不冲那一段：两颗小链接接在句末，字小一号、点按区往外扩，不撑高行 */
 .app .today-page .leaf .leaf-chong-top button:is(.leaf-chong-more, .leaf-chong-edit) { position: relative; display: inline; min-height: 0; margin: 0 0 0 .7em; padding: 0; font: 400 var(--fs-sm)/1.4 var(--sn); white-space: nowrap; }
+.app .today-page .leaf .leaf-chong-top.is-bare > button:first-child { margin-left: 0; } /* 前面没有那句话的，不缩进 */
 .app .today-page .leaf .leaf-chong-top button:is(.leaf-chong-more, .leaf-chong-edit)::after { content: ''; position: absolute; inset: -12px -6px; }
 .app .today-page button.dj-inline { position: relative; z-index: 1; }
 .app .today-page button.dj-inline::after { content: ''; position: absolute; inset: -10px -4px; }

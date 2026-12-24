@@ -7,7 +7,7 @@ import { dateLabel } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { saidOf } from '../services/pickArgs';
 import { readFamily } from '../services/family';
-import { useRemote } from './common';
+import { lazyRetry, useRemote } from './common';
 import { driveDay, goAt, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { loadStore, meBirth } from '../services/jia';
@@ -18,7 +18,9 @@ import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange
 import { tidy, tidyUser } from './tidy';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
-const NextThing = lazy(() => import('./NextThing').then((m) => ({ default: m.NextThing })));
+const NextThing = lazyRetry(() => import('./NextThing').then((m) => m.NextThing), '要备的东西', <p aria-hidden="true" style={{ minHeight: '60vh' }} />);
+/** 定过日子的：选日子页画出来以前先把这一块取好，卡片一次画全，不先矮后高。 */
+export const pickedReady = () => (comingDates('').length ? NextThing.preload() : undefined);
 export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
 export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const CalBirth = lazy(() => import('./NextThing').then((m) => ({ default: m.CalBirth })));

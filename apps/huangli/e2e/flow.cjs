@@ -64,8 +64,8 @@ async function freeFlow(page, name) {
   const lock = page.locator('.alm-lock');
   assert((await lock.count()) === 1 && /每天为什么好/.test(await lock.textContent()) && (await lock.getByRole('button', { name: '免费试 7 天' }).isVisible()), `${name}: 免费：点开「会员可看」，开通卡写会员多看什么、有「免费试 7 天」按钮`);
   await page.waitForSelector('.alm-cell', { timeout: 15000 });
-  // 第十轮复测 p02-N2：手机上本月过去的整周先收起，点「看月初」展开
-  const early = page.getByRole('button', { name: /看月初/ });
+  // 第十轮复测 p02-N2：手机上本月过去的整周先收起，点「看 1–20日」展开
+  const early = page.getByRole('button', { name: /^看 ?1–\d+日/ });
   if (await early.count()) await early.first().click();
   await page.waitForFunction(() => document.querySelectorAll('.alm-cell').length >= 28, null, { timeout: 15000 }).catch(() => {});
   assert((await count(page, '.alm-cell')) >= 28, `${name}: 免费：月历照常有`);

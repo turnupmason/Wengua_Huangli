@@ -5,6 +5,7 @@
 import type { Memo } from './after';
 import { aheadOf, callHome } from './callHome';
 import { avoidLeft, leftOf, ringAt, roadSay, saidAvoid, type Trip } from './drive';
+import { EVE_TIPS } from './homeSay';
 import { hushLeft } from './secret';
 import { FAR_DAYS, leftSay } from './countdown';
 import { caiFang } from './ganzhi';
@@ -48,8 +49,9 @@ const slot = (at: string) => `${at.slice(0, 10)}${eveningAt(at.slice(11)) ? '晚
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
 /** 一周换一句的，照第几周轮：隔天重排还是那一句，三句一轮，二十一天才碰上同一句。 */
 const turn = (xs: readonly string[], d: string) => xs[Math.floor(Date.parse(d) / 6048e5) % xs.length];
+const eveTip = new RegExp(EVE_TIPS.join('|'));
 /** 晚上说后天的事：明天还有一整天，不叫人今晚就备好；第二天晚上那条再说「今晚先备好」。 */
-const early = (s: string) => s.replace('要备的先备好', '要买要备的，明天抽空办好').replace('要带的先备齐', '要带的、要买的，明天备齐');
+export const early = (s: string) => s.replace('要备的先备好', '要买要备的，明天抽空办好').replace('要带的先备齐', '要带的、要买的，明天备齐').replace(eveTip, '要备的明天抽空办好');
 /** 不写是什么事的：七天前、前一晚、当天各说各的，不是一字不差三遍「点开看」（10g-A、10g-D）。 */
 const HIDDEN: Record<number, readonly string[]> = {
   7: ['要先备的、先约的，点开看。', '要先办什么，点开看一眼。', '不急，先点开看一眼要备什么。'],

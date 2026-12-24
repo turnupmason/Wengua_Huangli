@@ -632,7 +632,9 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-teaser .pick-sum-row .seal { margin-left: 4px; }
 .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 600 var(--fs-xl)/1.35 var(--hd); }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.45; }
-.app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.55 var(--sn); }
+.app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { color: var(--mo-2); font: var(--fs-sm)/1.55 var(--sn); }
+.app .pick-sum > .pick-sum-wait { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; }
+.app .pick-sum > .pick-sum-say { padding-top: 8px; }
 .app .pick-sum-foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0 12px; font-size: var(--fs-sm); }
 .app .pick-sum-foot > details[open] { flex-basis: 100%; }
 .app .pick-sum-foot p { margin: 0 0 8px; }

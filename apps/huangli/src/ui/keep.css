@@ -32,5 +32,4 @@
 .app .keep-note p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .keep-note > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .app .keep-note :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.app .keep-note .add-cal > button { padding: 0 16px; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); text-decoration: none; }
 .app .keep-note > div > button { color: var(--mo-2); font-weight: 400; }

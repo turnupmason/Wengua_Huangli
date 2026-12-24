@@ -2,7 +2,7 @@
  * 今天对你（D-0040 第二节第 1 条、第六节；D-0042 第二节第 4、5 条）：首屏一块四件（ForMe），宜忌下面往前看的几句与往后一览（ForMeAhead）。
  * 每件点开看出自《宿曜经》哪一卷哪一句。免费：今天、明天四件，往后 7 天每天四个词；别的日子一句。会员：往后 30 天、家里每个人。
  */
-import { Fragment, useEffect, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
 import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { busyOn, homeNow, noLittle } from '../services/digest';
@@ -73,11 +73,13 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
   const { days, failed } = useDays(me?.birth, near ? today : date, near ? 8 : 1, jia);
   const taCal = /[?&]ta=1/.test(location.hash); // 从日历「周末约小林」点进来的，那天页上要有小林（N06f-1）
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && (near || taCal)).Component;
+  const had = useRef(''); // 这天摆过四格的：改了资料重算时，下面的照旧摆着
   if (askSide(jia)) return <AskSide />;
   if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <>{doneDates(today).length > 0 && <AskDaily plain />}<SafariSay home /></>;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);
+  if (f) had.current = date;
   // 四件全缓的、刚填完生日的，说最近哪天顺（L04-4、L05-12、L06-5、L02-2）
   const best = near && f && days ? bestOf(f, days) : undefined;
   const only = day === '这天' && !member; // 别的日子免费仍是一句，和原来「给你的一句」一样
@@ -92,7 +94,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
         <p className="fm-slow">{tidy(best ? ['四件都缓一缓。', '四件都不急。', '四件都慢慢来。'][Number(date.slice(8)) % 3] /* 连着几天别一个字不变（p16c-3） */ : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
       ) : (
-        <div className="fm-four" aria-busy={!f}>
+        <div className={`fm-four${!f && !fresh && had.current !== date ? ' is-first' : ''}`} aria-busy={!f}>
           {items ? items.map((x) => (
             <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${calm ? '' : `${x.word}。`}${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
               <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />

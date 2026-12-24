@@ -92,5 +92,5 @@
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; margin: 0; }
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
-.app .next-thing:has(> .keep-note .add-cal, > .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
+.app .next-thing:has(> .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }

@@ -224,6 +224,7 @@ function dayHint(mode: string): Plugin {
                 if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
                   '__JIA_MODULES__'.forEach(function (name) { preload('./assets/' + name); });
                 }
+                if (localStorage.getItem('huangli.picked.v1')) '__NEXT_MODULES__'.forEach(function (name) { preload('./assets/' + name); });
               } catch (_) { /* 存储不可用仍预载日历 */ }
             }
           } catch (_) { /* 不支持预载，仍可由页面动态加载 */ }
@@ -486,6 +487,7 @@ const swAssets: Plugin = {
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
+      .replace("'__NEXT_MODULES__'", paths(modulesFor('NextThing').filter(file => !pick.includes(file))))
       .replace("'__TODAY_MODULES__'", paths(today));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
     const sw = join(dir, 'sw.js');

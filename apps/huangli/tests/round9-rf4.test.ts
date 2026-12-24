@@ -40,7 +40,7 @@ describe('N11、N-C：括号连括号、括号套括号合成一个括号，用�
     expect(pro).toContain("oneParen(`（${pushedSay(pushed)}，有别的日子时不排第一；不讲究的可以直接用更早的）`)"); // 第十轮 p18-6
     expect(pro).toContain("oneParen(`${door}朝${menXiang(v.shan.shan).dir}（${shanText(v.shan)}）`)");
     expect(pick).toContain("ngMd(flatAlso).replace(/）$/, '，平）')"); // iOS 终版：括号里用逗号
-    expect(pick).toContain("点哪一天都能看这天「"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
+    expect(pick).toContain("点哪天都能看「"); // 「子时（23–1、丑时（1–3」这种拆坏的半截括号
   });
 });
 

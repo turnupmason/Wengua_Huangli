@@ -435,6 +435,37 @@ describe('装修那条线（N24g-1、N24g-2、N24g-6）', () => {
     expect((await line())[0].done).toBeUndefined();
     expect(doneDates('2027-01-21').map((x) => x.name)).not.toContain('水电验收');
   });
+  it('工地上的都办完了，搬家还没挑：线还在，首页说两个礼拜；挑了、点了「不用挑了」就收；搬家那天过了整条收', async () => {
+    const { renoDone, renoNow } = await import('../src/services/reno'), { soonDays } = await import('../src/services/homePlan');
+    const base = picked(['zhuangxiu', OPEN, '装修']);
+    put(base); at('2027-01-09');
+    expect((await line()).find((s) => s.key?.startsWith('约保洁'))).toMatchObject({ note: '柜子装完再打扫，搬家哪天也该挑了。', tip: '搬家哪天也该挑了' });
+    at('2027-03-13');
+    for (const s of (await line()).filter((x) => x.key)) renoDone(s, '2027-03-13');
+    const ask = async (d: string) => { at(d); return (await soonDays(d)).filter((x) => x.reno).map((x) => x.name); };
+    expect(await ask('2027-03-13')).toEqual(['搬家的日子还没挑']);
+    expect(await ask('2027-03-27')).toEqual(['搬家的日子还没挑']);
+    expect(await ask('2027-03-28')).toEqual([]);
+    expect(renoNow('2027-04-10')?.date).toBe(OPEN); // 首页不催了，「我的」里还在
+    expect(renoNow('2027-05-20')).toBeUndefined();
+    const ls = Object.fromEntries(Object.entries({ ...localStorage })) as Record<string, string>, raw = Object.fromEntries(Object.entries(ls).map(([k, v]) => { try { return [k, JSON.parse(v) as unknown]; } catch { return [k, v]; } }));
+    let t = '', after = '';
+    await page('#/wode', '2027-03-14', { ...HOME, ...raw }, { act: async (c) => {
+      const li = () => c.querySelector<HTMLElement>('.next-steps li:last-child')!;
+      t = li().textContent!; await tap(/^不用挑了$/)(li()); await settle(c); after = li().textContent!;
+    } });
+    expect(t).toMatch(/搬家大约3月中，还没定去挑/);
+    expect(after).toContain('好，不再提。要挑的时候，去「选日子」。');
+    expect(after).not.toMatch(/去挑|不用挑了/);
+    expect(renoNow('2027-03-14')).toBeUndefined();
+    put({ ...picked(['zhuangxiu', OPEN, '装修'], ['banjia', '2027-04-02', '搬家']) }); at('2027-03-14');
+    expect([renoNow('2027-04-02')?.date, renoNow('2027-04-03')]).toEqual([OPEN, undefined]);
+    expect((await line()).find((s) => s.key?.startsWith('约保洁'))!.tip).toBe('搬家的车也可以先问价');
+    // 店面后面是开业，不说搬家的车
+    const { renoLine } = await import('../src/services/reno');
+    put(picked(['zhuangxiu', OPEN, '店面装修'], ['kaiye', '2027-05-01', '开业']));
+    expect(renoLine({ name: '店面装修', date: OPEN }).map((s) => s.note ?? '').join('')).not.toContain('搬家');
+  }, 60_000);
   it('首页点开就是整条线：说「不对就改」的地方有「改日子」；点「验过了」那行收走', async () => {
     const ls = { ...HOME, ...picked(['zhuangxiu', OPEN, '装修']) };
     let t = '', first: string[] = [];
@@ -449,11 +480,30 @@ describe('装修那条线（N24g-1、N24g-2、N24g-6）', () => {
     });
     expect(t).toContain('装修到哪了');
     expect(t).toContain('不对就改日子');
-    expect(first[0]).toContain('水电验收');
-    expect(first[1]).not.toContain('水电验收');
+    expect(first[0]).toContain('今天验水电');
+    expect(first[1]).not.toContain('水电');
     expect(first[2]).toContain('1月9日水电验过了');
     const mine = await page('#/wode', '2027-01-09', ls);
     expect(mine.txt).toContain('装修到哪了');
     expect(mine.txt).not.toContain('还没有。挑到合适的一天');
+  }, 60_000);
+  it('估的那天过了、没点「验过了」的，首页接着问，七天以后不再问；点开就能答', async () => {
+    const ls = { ...HOME, ...picked(['zhuangxiu', OPEN, '装修']) };
+    const strip = async (d: string) => (await page('#/today', d, ls)).el.querySelector('.today-picked')?.textContent ?? '';
+    expect(await strip('2027-01-08')).toContain('明天验水电'); // 不说「明天是水电验收」
+    expect(await strip('2027-01-10')).toContain('水电验过了吗？');
+    expect(await strip('2027-01-17')).not.toContain('水电');
+    let t = '';
+    await page('#/today', '2027-01-10', ls, { tag: '答', act: async (c) => { await openLine(c); await tap(/^验过了$/)(c); await settle(c); t = c.querySelector('.next-more')!.textContent!; } });
+    expect(t).toContain('1月9日水电验过了'); // 过了才点的算原来那天
+  }, 90_000);
+  it('从那条线去挑装门：一路叫装门，说明从哪天列起，前面几天不盖章；说能早办的就从今天挑', async () => {
+    const hash = `#/pick?e=anmen&m=2027-03&af=2027-03-23&n=${encodeURIComponent('装门')}`, ls = { ...HOME, ...picked(['zhuangxiu', '2027-01-14', '装修']) };
+    const cell = (c: HTMLElement, d: string) => c.querySelector(`[data-date="${d}"]`)!.className;
+    let a: string[] = [], b: string[] = [];
+    const p = await page(hash, '2027-03-08', ls, { act: async (c) => { a = [cell(c, '2027-03-09'), cell(c, '2027-03-27')]; await tap(/能早办的，看近的/)(c); await settle(c); b = [cell(c, '2027-03-09')]; } });
+    expect(p.txt).toContain('装门');
+    expect(a[0]).toContain('is-past'); expect(a[0]).not.toMatch(/lv-/); expect(a[1]).toMatch(/lv-/);
+    expect(b[0]).toMatch(/lv-top/);
   }, 60_000);
 });

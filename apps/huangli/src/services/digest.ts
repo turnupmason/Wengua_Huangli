@@ -29,9 +29,14 @@ export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: st
 }
 /** 往后 35 天每天一句，钟点已按我家；还够 28 天就用手机里存的，约一周取一次。 */
 export const digest = async (): Promise<DigestDay[]> => (await stored()).map(mineHours);
-async function stored(): Promise<DigestDay[]> {
-  const today = nowClock().day;
-  const tzn = tzName(today) ?? '';
+// 同时有几处要的，只问一遍
+let going: { at: string; p: Promise<DigestDay[]> } | undefined;
+function stored(): Promise<DigestDay[]> {
+  const today = nowClock().day, tzn = tzName(today) ?? '', at = `${today}|${tzn}`;
+  if (going?.at !== at) { const p = load(today, tzn).finally(() => { if (going?.p === p) going = undefined; }); going = { at, p }; }
+  return going.p;
+}
+async function load(today: string, tzn: string): Promise<DigestDay[]> {
   let left: DigestDay[] = [];
   try {
     const x = JSON.parse(localStorage.getItem(DIGEST) ?? 'null') as { tzn: string; rules: string; days: DigestDay[] } | null;

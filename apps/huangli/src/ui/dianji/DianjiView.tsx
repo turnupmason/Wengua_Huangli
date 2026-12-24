@@ -14,7 +14,7 @@ import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
-import { wasMember, type EntitlementState } from '../../services/entitlement';
+import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, type MdLinks, headShow } from './Markdown';
@@ -235,15 +235,19 @@ function Home({ ctx }: { ctx: Ctx }) {
         <h1>典籍</h1>
         <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解；标「有原文」的还能读到原书的字句，标「白话讲解」的只讲意思和要点。')}</p>
         <SearchBox />
-        {ctx.ent !== 'member' && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
-        {idx && <ContinueReading index={idx} />}
-        {idx && <p className="dj-note">{tidy(bookCount(idx))}</p>}
-        {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
+        {!looksMember(ctx.ent) && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
       </header>
       <p className="pro-intro">
         要动手算，例如合婚、看房子朝向配日子，<span className="nobr">请到「<a className="dj-inline" href="#/tuisuan">推算</a>{squeeze('」。')}</span>
       </p>
-      {!idx && <IndexWait ctx={ctx} />}
+      {/* 书目到了才有的都排在这句后面：放在上面会把它往下顶 */}
+      {idx ? (
+        <div className="dj-head">
+          <ContinueReading index={idx} />
+          <p className="dj-note">{tidy(bookCount(idx))}</p>
+          <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>
+        </div>
+      ) : <IndexWait ctx={ctx} />}
       {fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
@@ -715,7 +719,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const [tried] = useState(() => toolTried(id));
   // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
   // 已开通会员的点「重试」取到状态后就不限次数
-  // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的照旧等
+  // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的也先开着，要服务器给的那几步照旧由服务器核
   const trial = (ctx.ent === 'free' || ctx.ent === 'error' || (ctx.ent === 'checking' && !tried && !wasMember())) && TRIAL_TOOLS.has(id);
   if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
@@ -732,7 +736,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
           <button type="button" onClick={ctx.retry}>重试</button>
         </p>
       )}
-      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial}>
+      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial || looksMember(ctx.ent)}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（domain/dianji.ts trialNote），只说一次 */}
         <Suspense fallback={<p className="alm-state dj-wait" role="status">{tidy("正在打开工具，第一次要几秒。")}</p>}>
           <Tools id={t.id} trial={trial} spent={tried} />
@@ -768,10 +772,11 @@ export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { 
 export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会员');
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
+  const full = looksMember(ent); // 上次是会员的，核对时就不写「免费几次」（写了又撤，整页往上跳）
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
     <a key={t.id} href={`#/tuisuan/${t.id}`}>
       {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费 */}
-      <b>{tidy([t.label, ent !== 'member' && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
+      <b>{tidy([t.label, !full && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
       <small>{tidy(phrases(t.text))}</small>
     </a>
   ));
@@ -794,7 +799,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${ent !== 'member' ? `${TOOL_FREE}。` : ''}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : `${TOOL_FREE}。`}`)}</p>
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}
       {group('top', '常用', top)}

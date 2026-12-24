@@ -338,14 +338,16 @@ export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
  * 联网时把往后几天的撕页与时辰先存下（每天约 1KB、6KB），明天断网打开也有今天的宜忌（第三轮 M-02，y4）。
  * 只在空闲时、联网时做，失败不管。
  */
-export function prefetchDays(dates: string[]) {
+/** more：撕页取到后顺手备的（按这位算的等级），翻过去不用先看通用的再变。 */
+export function prefetchDays(dates: string[], more?: (leaf: AlmanacLeafData) => unknown) {
   const delay = backgroundDelay(400);
   if (delay === null || offline()) return;
   let cancelled = false;
   const run = async () => {
     for (const d of dates) {
       if (cancelled || offline()) break;
-      await Promise.allSettled([fetchLeaf(d, 'low'), fetchZiliao(d, 'low')]);
+      const [leaf] = await Promise.allSettled([fetchLeaf(d, 'low'), fetchZiliao(d, 'low')]);
+      if (leaf.status === 'fulfilled') await Promise.resolve(more?.(leaf.value)).catch(() => {});
     }
   };
   const timer = setTimeout(() => {
@@ -451,9 +453,31 @@ export const fetchOften = async (date: string, n: number, items: OftenItem[]): P
   const at = zones.map((z, i) => [uniq.indexOf(z), zones.slice(0, i).filter((y) => y === z).length] as const);
   return { days: parts[0].days.slice(0, Math.min(...parts.map((p) => p.days.length))).map((d, k) => ({ date: d.date, tiers: at.map(([p, i]) => parts[p].days[k].tiers[i]) })) };
 };
+/** 手机上存齐了的首帧就给；有的事单选了办事地，等 fetchOften 拼。 */
+export function peekKeptOften(date: string, n: number, items: OftenItem[]): OftenAnswer | null {
+  const zone = tzName(date), days = items.some((y) => zoneOfEvent(y.e, date) !== zone) ? [] : keptOften(date, n, oftenKeys(items, zone).sig, items.length);
+  return n > 0 && days.length === n ? { days } : null;
+}
+/** 手机上存着的，从 date 起连着有的几天。 */
+const keptOften = (date: string, n: number, sig: (d: string, i: number) => string, items: number): OftenAnswer['days'] => {
+  const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY), days: OftenAnswer['days'] = [];
+  for (let k = 0; k < n; k++) {
+    const d = new Date(`${date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + k);
+    const ds = d.toISOString().slice(0, 10), tiers = Array.from({ length: items }, (_, i) => all[sig(ds, i)]);
+    if (!tiers.length || tiers.some((t) => !t)) break;
+    days.push({ date: ds, tiers });
+  }
+  return days;
+};
+/** 这次打开以后问过服务器的（键同本机存的）。 */
+const asked = new Set<string>();
 // 等待响应时可能已经切换城市；写入和断网读取都用发起请求时的时区。
 const oftenIn = (date: string, n: number, items: OftenItem[], zone: string | null) => {
   const { wire, sig } = oftenKeys(items, zone);
+  // 手机上存齐了的先给（键里带规则版本和时区），早上点开、往后翻都不用等；这次还没问过的照旧问一遍，新的存着下次用
+  const had = keptOften(date, n, sig, wire.length), whole = n > 0 && had.length === n;
+  if (whole && had.every((d) => wire.every((_, i) => asked.has(sig(d.date, i))))) return Promise.resolve<OftenAnswer>({ days: had });
   const body = { d: date, n, ...(zone ? { tzn: zone } : {}), items: wire };
   const load = async (): Promise<OftenAnswer> => {
     if (earlyDay(date)?.snapshot && wire.every(item => !item.zhu && !item.couple)) {
@@ -463,13 +487,14 @@ const oftenIn = (date: string, n: number, items: OftenItem[], zone: string | nul
     }
     return postFree<OftenAnswer>('/api/almanac/often', body);
   };
-  return once(`often:${JSON.stringify(body)}`, () =>
+  const ask = once(`often:${JSON.stringify(body)}`, () =>
     load().then(
       (x) => {
         try {
           const all = { ...kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY) };
           for (const d of x.days) d.tiers.forEach((t, i) => {
             const key = sig(d.date, i);
+            asked.add(key);
             delete all[key];
             all[key] = t;
           });
@@ -480,21 +505,13 @@ const oftenIn = (date: string, n: number, items: OftenItem[], zone: string | nul
       },
       (e) => {
         // 断网：存过的照给（从 date 起连着有的几天）；一天都没有才报错
-        const all = kept<OftenAnswer['days'][number]['tiers'][number]>(OFTEN_KEY);
-        const days: OftenAnswer['days'] = [];
-        for (let k = 0; k < n; k++) {
-          const d = new Date(`${date}T12:00:00Z`);
-          d.setUTCDate(d.getUTCDate() + k);
-          const ds = d.toISOString().slice(0, 10);
-          const tiers = wire.map((_, i) => all[sig(ds, i)]);
-          if (!tiers.length || tiers.some((t) => !t)) break;
-          days.push({ date: ds, tiers });
-        }
+        const days = keptOften(date, n, sig, wire.length);
         if (days.length) return { days };
         throw e;
       },
     ),
   );
+  return whole ? (ask.catch(() => {}), Promise.resolve<OftenAnswer>({ days: had })) : ask;
 };
 /** 月历按月份结果固定，存在本机（第四轮 M-06：断网时看过的月份还能看）。 */
 const MONTH_KEY = 'huangli.month.v1';
@@ -594,7 +611,7 @@ export async function fetchEntitlement(): Promise<EntitlementAnswer> {
 export function forgetMemberAlmanac() {
   for (const k of [...cache.keys()]) if (k.startsWith('m:')) cache.delete(k);
   try {
-    localStorage.removeItem(EVENT_KEY);
+    for (const k of [EVENT_KEY, LEAFZ_KEY]) localStorage.removeItem(k);
   } catch {
     /* 私密窗口 */
   }
@@ -673,8 +690,10 @@ export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: b
 export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
   postFree<{ basis: AlmanacBasisAnswer; month: AlmanacEventAnswer }>('/api/almanac/trial', { kind: 'zuoxiang', date, event, zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }) });
 
-/** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。 */
-export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }));
+/** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。存最近 8 天，早上点开首帧就有；登出、不是会员了就清掉。 */
+export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }).then((x) => (keep(LEAFZ_KEY, leafzAt(date, zhu), x, 8), x)));
+const LEAFZ_KEY = 'huangli.leafz.v1', leafzAt = (date: string, zhu: Zhu) => ruleKey(`${date}|${zhuKey(zhu)}`);
+export const peekLeafZhu = (date: string, zhu: Zhu) => kept<AlmanacLeafData>(LEAFZ_KEY)[leafzAt(date, zhu)] ?? null;
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));

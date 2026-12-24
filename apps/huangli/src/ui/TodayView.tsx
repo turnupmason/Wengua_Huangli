@@ -22,7 +22,7 @@ import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
-import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
+import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, fetchLeafZhu, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, runLabel } from '../domain/hourSay';
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
@@ -35,7 +35,7 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, WEST } from './AlmanacLeaf';
-import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, useRemote, useYiTier } from './common';
+import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
@@ -649,22 +649,30 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => {
     if (!ready) return;
     const dates = [...new Set([addDays(date, -1), addDays(date, 1), ...[1, 2, 3, 4, 5, 6].map((n) => addDays(today, n))])];
-    return prefetchDays(dates.filter((d) => d !== date && d >= MIN_DAY && d <= MAX_DAY));
-  }, [date, today, ready]);
+    // 前后一天连按这位算的等级也备着，翻过去不先列通用的再变
+    return prefetchDays(dates.filter((d) => d !== date && d >= MIN_DAY && d <= MAX_DAY), (leaf) => {
+      const z = Math.abs(daysTo(leaf.date, date)) === 1 && zhuFor(jia);
+      return z && Promise.all([fetchOften(leaf.date, 1, oftenItems(jia, today, leafIds(leaf))), member && fetchLeafZhu(leaf.date, z)]);
+    });
+  }, [date, today, ready, jia, member]);
   // 第十一轮 r29-5：翻到别天，网页标题跟着换（App 换页时先写「今日黄历」，等它写完）
   useEffect(() => {
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
   const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component;
+  // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
+  const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
+  const [later, setLater] = useState(false);
+  useEffect(() => afterFirstView(() => setLater(true)), []);
+  // 看完今天，顺手把后面 16 天也备好：明早点开、往后翻，第一句都不用等
+  useEffect(() => { for (const d of mine8 ? [mine8, ...(later && date === today ? [addDays(today, 1), addDays(today, 9)] : [])] : []) void import('../services/forMe').then((m) => m.forMeTiers(d, 8, jia)).catch(() => {}); }, [mine8, jia, later, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [talk, setTalk] = useState<Talk>();
   const line = useLine(today);
   // 晚上 9 点以后先给明天（D-0042 第二节第 4 条，L02-1：睡前看的是明天）；今天的在下面照旧，子时、换日的算法不动
   const tm = addDays(today, 1);
   const eve = date === today && date === clock.day && (clock.h >= 21 || (evening && clock.h >= 18)) && tm <= MAX_DAY && !/[?&]off=/.test(location.hash) /* 朋友发来的，先看发的那天（N17f-6） */;
   const ztr = useRemote<AlmanacZiliao>(eve ? `ziliao:${tm}` : null, () => fetchZiliao(tm), () => peekZiliao(tm)), zt = ztr.data;
-  const [later, setLater] = useState(false);
-  useEffect(() => afterFirstView(() => setLater(true)), []);
   const [tmLeaf, setTmTalk, tmSay] = useTomorrow(today, date === today && (eve || later), region ? peekHoliday(tm, region)?.split('，')[0] : undefined, eve);
   const [back, setBack] = useState(false);
   // 点了「填生日」就地只问生日（L01-4）；填完留在原处，不挪到上面去。没点过是 undefined
