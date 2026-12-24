@@ -36,7 +36,7 @@ export function DriveAsk({ date }: { date?: string }) {
         <div className="home-acts"><button type="button" onClick={() => put({ on: true })}>是</button><button type="button" className="is-quiet" onClick={() => put({ on: false })}>不是</button></div>
       </div>}
       {/* 点错了「不跑车了」、搜「出车」进来的，都有地方加回来（N12f-4、N12f-8） */}
-      {!x.on && !(ask && x.on === undefined) && (x.on === false || /车|货|长途|带团/.test(saidOf('chuxing'))) && <p><button type="button" className="next-link" onClick={() => put({ on: true })}>常跑车的，选每周哪几天出车<span aria-hidden="true"> ›</span></button></p>}
+      {!x.on && !(ask && x.on === undefined) && (x.on === false || /车|货|长途|带团/.test(saidOf('chuxing'))) && <p><button type="button" className="next-link" onClick={() => put({ on: true })}>常跑车的，选每周哪几天出车<span className="go" aria-hidden="true"> ›</span></button></p>}
       {x.on && <div className="next-prep">
         <h3>每周哪几天出车</h3>
         <div className="remind-chips is-week" role="group" aria-label="每周哪几天出车">{[...'一二三四五六日'].map((w, i) => {

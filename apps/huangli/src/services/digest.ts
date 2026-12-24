@@ -16,7 +16,7 @@ import { hoursFor } from './hours';
 import { expecting, kidMarks, loadStore, meBirth, yearGz, zhuFor } from './jia';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
-import { caresHair, comingDates } from './picked';
+import { askedNone, caresHair, comingDates, toldHair } from './picked';
 import { readRemind } from './remind';
 
 const DIGEST = 'huangli.digest.v5';
@@ -88,6 +88,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     rest: (l, d) => { const e = ID.get(l); return !!e && eventState(e, d).rest; },
     zao: readRemind().zao,
     noHair: !caresHair(),
+    hairRare: askedNone(),
+    hairOn: toldHair,
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }

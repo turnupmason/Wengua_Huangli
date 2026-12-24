@@ -75,7 +75,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     <details className="alm-jia-fine">
       <summary>{tidy("换手机：导出、导入「我家」")}</summary>
       {/* N37-4：写着「换手机」，照着走只带「我家」，妈妈的生日就漏了 */}
-      <p><a href="#/cunfen">{tidy('换手机：去「存一份资料」，全部一起带走')}<span aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/cunfen">{tidy('换手机：去「存一份资料」，全部一起带走')}<span className="go" aria-hidden="true"> ›</span></a></p>
       <p className="alm-jia-small">{tidy([`${stays('home', '「我家」')}。下面两个按钮只带「我家」，家里的日子、定好的日子都不带。`, '文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ', MAX_SETS, " 套。"])}</p>
       {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
@@ -417,8 +417,8 @@ export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; 
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
-      {/* 第五轮 B-41：换算后直接说属什么。这一行固定占位，选出生地、填时刻时下面的框不跳 */}
-      <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>
+      {/* 第五轮 B-41：换算后直接说属什么。选了海外的，这一行固定占位，填时刻时下面的框不跳；在国内的不留空行 */}
+      {(tz || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
     </label>
   );
 }

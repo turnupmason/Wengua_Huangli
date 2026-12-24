@@ -52,14 +52,16 @@ const four = (p) => p.evaluate(() => {
   const yi = document.querySelector('.leaf-yiji .is-yi li') || document.querySelector('.leaf-yiji .is-yi .none');
   let yiLine = null;
   if (yi) { const r = document.createRange(); r.selectNodeContents(yi.firstChild || yi); const rs = r.getClientRects(); yiLine = Math.round((rs[0] || yi.getBoundingClientRect()).bottom); }
-  return { H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
+  return { H: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')) ?? (/冲/.test(document.querySelector('.leaf-sum')?.textContent || '') ? b(document.querySelector('.leaf-sum')) : null) /* 冲你的那天，总评那句先说了 */, 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
 });
 (async () => {
-  for (const dev of Object.keys(DEVS)) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) {
-    const { browser, p } = await ctx({ dev, jia, time: `${d}T${h}:00+08:00` });
+  const jobs = [];
+  for (const dev of Object.keys(DEVS)) for (const [jn, jia] of Object.entries(JIAS)) for (const d of DAYS) for (const h of ['10:00', '01:30']) jobs.push([dev, jn, jia, d, h]);
+  const one = async ([dev, jn, jia, d, h], browser, p) => {
     await go(p, `#/today?d=${d}`);
+    if (!(await p.waitForSelector('.leaf-hours', { timeout: 20000 }).then(() => true, () => false))) throw new Error('没载入'); // 本机接口忙，连不上：重开，不当成「看不到」
     // 填了生日的，「今天对你」要真的出来了才量
-    if (jia && !(await p.locator('.fm-four button').first().waitFor({ timeout: 8000 }).then(() => true, () => false))) fails.push(`${dev} ${jn} ${d} ${h} 「今天对你」没出来`);
+    if (jia && !(await p.locator('.fm-four button, .fm-slow, .fm-side' /* 四件都不急的那天只有一句；夫妻没说谁拿手机的，先问 */).first().waitFor({ timeout: 8000 }).then(() => true, () => false))) fails.push(`${dev} ${jn} ${d} ${h} 「今天对你」没出来`);
     const f = await four(p);
     // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
     const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });
@@ -72,8 +74,19 @@ const four = (p) => p.evaluate(() => {
     // 常看的几件：U-2 起一件不收，四件＋编辑、全部在手机上折成两行；超过两行算错
     const rows = await p.evaluate(() => { const bs = [...document.querySelectorAll('.today-hero .today-quick > div > button')].filter((b) => !b.hidden && b.getClientRects().length); return new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size; });
     if (rows > (FS === '超大' ? 3 : 2)) fails.push(`${dev} ${jn} ${d} 常看的一排折成 ${rows} 行`);
-    await browser.close();
-  }
+  };
+  const run = async (j) => {
+    for (let k = 1; k <= 3; k++) {
+      let c, t;
+      try {
+        c = await ctx({ dev: j[0], jia: j[2], time: `${j[3]}T${j[4]}:00+08:00` });
+        return await Promise.race([one(j, c.browser, c.p), new Promise((_, no) => { t = setTimeout(() => no(new Error('一分半没量完')), 90000); })]);
+      } catch (e) { if (k === 3) fails.push(`${j[0]} ${j[1]} ${j[3]} ${j[4]} 三次都没打开：${String(e.message).split('\n')[0]}`); }
+      finally { clearTimeout(t); void c?.browser.close().catch(() => {}); }
+    }
+  };
+  await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift()); ) await run(j); })); // 五个一起跑，一个一个来要二十分钟；再多，本机的接口会连不上
+  log.sort(); fails.sort();
   // O-02、O-04：洛杉矶看冬至；时辰盘下说「当地」指你所在地
   {
     const { browser, p } = await ctx({ tz: 'America/Los_Angeles', time: '2026-12-21T19:00:00-08:00' });

@@ -1,7 +1,7 @@
 /**
  * 推算「小六壬」：填公历日期、时刻（默认此刻），换成农历月日与时辰，掐指数六宫；先答问的那件事，再说这一宫，别的几样和两部书原话收起。逻辑在 domain/xiaoliuren.ts。
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
@@ -52,6 +52,7 @@ export default function XiaoliurenTool() {
   const [friend, setFriend] = useState(() => { const p = friendLink(), d = p?.get('d') ?? '', t = p?.get('t') ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1901-01-01' && d <= '2099-12-31' && okTime(t) ? { date: d, time: t, q: '' } : null; });
   const [form, setForm] = useDraft<F>('xiaoliuren', useSaved<F>() ?? { ...now, q: '' });
   const [asks, setAsks] = useState(readAsks);
+  useEffect(() => { const on = () => setAsks(readAsks()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []); // 撤回以后重读（Feel.tsx）
   const [ran, setRan] = useState<F | null>(friend);
   const cast = (f: F) => { const l = lunarOf(f.date, f.time); return xiaoliuren(l.month, l.day, l.zhi, l.leap); };
   const [res, setRes] = useState<Xlr | null>(() => (friend ? cast(friend) : null));

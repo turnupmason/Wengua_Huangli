@@ -1,0 +1,70 @@
+/**
+ * 点了以后的回应，一处管全站（2026-12-23，创始人：使用感觉、反馈也是留人的要紧事）。首屏出完再下载。
+ * 1. 「去掉」「删掉」点了就没：底栏上面冒一句，7 秒内能撤回。比对点之前、点之后的本机资料，不用每颗按钮各写一遍。
+ * 2. 点一下跳出去一屏多的：给「回到刚才」。
+ * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
+ * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
+ */
+import { useEffect, useState } from 'react';
+import { haptic } from '../services/haptic';
+import { kindOfKey } from '../services/keep';
+import { tidyUser } from './tidy';
+import './feel-more.css';
+
+type Store = Record<string, string>;
+const mine = (): Store => Object.fromEntries(Object.keys(localStorage).filter((k) => ['mine', 'near'].includes(kindOfKey(k) ?? '')).map((k) => [k, localStorage.getItem(k)!]));
+/** 撤回以后，开着的页面自己重读。 */
+const EVTS = ['picked', 'after', 'follow', 'family', 'gifts', 'shun', 'ta', 'drive', 'remind', 'jia'].map((x) => `huangli:${x}`).concat('storage');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
+const page = () => location.hash.split('?')[0];
+
+export function Feel() {
+  const [gone, setGone] = useState<{ say: string; undo: () => void } | null>(null);
+  const [back, setBack] = useState<number | null>(null);
+
+  useEffect(() => {
+    let own = false; // 自己用手划过了，不算跳
+    const moved = () => { own = true; };
+    const on = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary');
+      if (!el) return;
+      if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
+      const label = el.getAttribute('aria-label') ?? '', off = /^[去删]掉/.test(label) && !el.closest('.today-often');
+      const was = mine(), y = scrollY, at = page();
+      own = false;
+      setTimeout(() => {
+        const now = mine(), keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
+        if (!keys.length) return;
+        if (!off) { if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
+        haptic('off');
+        setGone({ say: `已${label}`, undo: () => { for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]); for (const x of EVTS) window.dispatchEvent(new Event(x)); } });
+      }, 30);
+      let n = 0;
+      const look = () => {
+        if (own || page() !== at) return;
+        if (Math.abs(scrollY - y) > innerHeight * 0.9) setBack(y); else if (n++ < 8) setTimeout(look, 120);
+      };
+      setTimeout(look, 120);
+    };
+    document.addEventListener('click', on, true);
+    for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
+    return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+  }, []);
+
+  useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);
+  useEffect(() => {
+    if (back === null) return;
+    const off = () => setBack(null), near = () => { if (Math.abs(scrollY - back) < innerHeight * 0.5) off(); };
+    const t = setTimeout(off, 12000), t2 = setTimeout(() => window.addEventListener('scroll', near, { passive: true }), 900); // 还在滑的时候不算
+    window.addEventListener('hashchange', off);
+    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('scroll', near); window.removeEventListener('hashchange', off); };
+  }, [back]);
+
+  return (
+    <div className="feel-box no-print">
+      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}<button type="button" onClick={() => { gone.undo(); setGone(null); }}>撤回</button></span>}</p>
+      {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back < scrollY ? '↑' : '↓'} 回到刚才</button>}
+    </div>
+  );
+}

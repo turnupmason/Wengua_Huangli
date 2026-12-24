@@ -29,7 +29,7 @@ import './remind.css';
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
 const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
 /** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
-const TO_MINE = <a href="#/wode">去「我的」记和看<span aria-hidden="true"> ›</span></a>;
+const TO_MINE = <a href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
 
 /** 从哪儿点进来的就把那一格放最上面（N08-4、N09-4、N11-5：要「每天说一句」，得滚过十四位神）：day、birth、picked、week、cut、desk。 */
 const useTo = () => {
@@ -73,7 +73,7 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
   {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
-  <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，自己记一个')}<span aria-hidden="true"> ›</span></a></p></>;
+  <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，自己记一个')}<span className="go" aria-hidden="true"> ›</span></a></p></>;
 }
 const NO_PICK = <>{tidy('还没有定下的日子。')}<a href="#/pick">去选日子 ›</a></>;
 
@@ -140,7 +140,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         {r.fest && <ZaoPick />}
       </Row>],
       ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排">
-        <p className="remind-note">{tidy('周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。')}<a href="#/zhou">先看这一周<span aria-hidden="true"> ›</span></a></p>
+        <p className="remind-note">{tidy('周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。')}<a href="#/zhou">先看这一周<span className="go" aria-hidden="true"> ›</span></a></p>
       </Row>],
       ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
         <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
@@ -205,6 +205,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制，请长按上面的地址自己复制。'); box.current?.select(); };
+  const [went, setWent] = useState(false);
   const subbed = () => { if (ks.includes('day')) setAsked('daily', 'x'); }; // 订了每天一句的，首页不再天天问（r04f-10）
   const only = ask === 'day';
   const feeds = <>
@@ -231,9 +232,10 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
         {ks.length || gods.length ? (
           <>
             <div className="remind-acts">
-              <a className="is-main" href={webcal} onClick={subbed}>{tidy('苹果手机、电脑：订阅')}</a>
+              <a className="is-main" href={webcal} onClick={() => { subbed(); setWent(true); }}>{tidy('苹果手机、电脑：订阅')}</a>
               <a href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer" onClick={subbed}>{tidy('用 Google 日历：订阅')}</a>
             </div>
+            {went && <p role="status">{tidy('跳出来的窗口里点「订阅」就好。没跳出来的，点下面「别的日历」复制地址。')}</p>}
             <details className="remind-other">
               <summary>别的日历：复制地址</summary>
               <input ref={box} readOnly aria-label="订阅地址" value={url} />

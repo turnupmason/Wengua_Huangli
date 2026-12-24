@@ -62,10 +62,13 @@ export interface Occ { date: string; title: string; lunar?: string; note?: strin
 const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed: '结婚', cert: '领证', move: '搬家', open: '开业', other: '', god: '圣诞' };
 /** 「三山国王圣诞」；自己写了「天公生」「妈祖诞」的不再加。 */
 const godTitle = (n: string) => (/[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
+/** 自己把「生日」「结婚纪念日」也写进名字里的，不重说一遍（「结婚结婚纪念日」）。 */
+const bare = (x: FamilyDay) => x.name.replace(x.kind === 'birth' ? /的?(农历|公历)?生日$/ : x.kind === 'ji' ? /的?忌日$/ : x.kind === 'other' ? /$^/ : new RegExp(`(${WORD[x.kind]})?(纪念日|周年)?$`), '');
 /** 往后 count 次。从 today 起（当天也算）；那件事本身那天不算。 */
 export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   const out: Occ[] = [];
   let from = x.from && x.from >= today ? (x.kind === 'other' ? x.from : plus(x.from, 1)) : today; // 「别的」能记还没到的日子，那天就是头一回（N38-1）
+  const who = bare(x), of = (w: string) => (who ? `${who}的${w}` : w);
   while (out.length < count) {
     if (byLunar(x)) {
       const { date, lunar } = nextLunar(x.m, x.d, from);
@@ -73,14 +76,14 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       const short = x.d === 30 && !lunar.endsWith('三十');
       const leap = x.from && lunarOf(x.from).getMonth() < 0;
       const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `那年${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
-      out.push({ date, title: x.kind === 'god' ? godTitle(x.name) : `${x.name}的${WORD[x.kind]}`, lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'god' ? godTitle(x.name) : of(WORD[x.kind]), lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     } else {
       const md = `-${pad(x.m)}-${pad(x.d)}`;
       let date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 2000);
       if (date < from) date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 1999);
       const n = x.from ? Number(date.slice(0, 4)) - Number(x.from.slice(0, 4)) : 0;
-      out.push({ date, title: x.kind === 'birth' ? `${x.name}的生日` : `${x.name}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有 2 月 29 日，按 28 日算' } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有 2 月 29 日，按 28 日算' } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     }
   }

@@ -20,7 +20,7 @@ export async function yearRows(event: EventId, today: string): Promise<{ line: s
 }
 
 export function YearImage({ event, name, today, auto = false }: { event: EventId; name: string; today: string; /** 从按事页「存成长图」点进来的，停在这里 */ auto?: boolean }) {
-  const [say, setSay] = useState(''), box = useRef<HTMLParagraphElement>(null), y = yearOfTable(today);
+  const [say, setSay] = useState(''), box = useRef<HTMLElement>(null), y = yearOfTable(today);
   useEffect(() => { if (auto) box.current?.scrollIntoView({ block: 'center' }); }, [auto]);
   const go = async () => {
     setSay('正在排全年的日子…');
@@ -30,5 +30,5 @@ export function YearImage({ event, name, today, auto = false }: { event: EventId
       setSay('');
     } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };
-  return <p className="alm-state" ref={box}><button type="button" className="dj-inline" onClick={() => void go()}>{tidy(`${y}年全年一览，存成一张图`)}<span aria-hidden="true"> ›</span></button>{say && <span role="status"> {tidy(say)}</span>}</p>;
+  return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成一张图`)}</button><small role="status">{tidy(say || '每个月最好的一天，排在一张图上。')}</small></section>;
 }

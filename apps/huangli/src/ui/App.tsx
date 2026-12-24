@@ -96,7 +96,7 @@ export class PageBoundary extends Component<{ children: ReactNode; nav: number }
   componentDidUpdate(prev: { nav: number }) { if (prev.nav !== this.props.nav && this.state.failed) this.setState({ failed: false }); }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <p className="alm-state is-error" role="alert">这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button></p>;
+    return <p className="alm-state is-error" role="alert">这一页没打开：网络可能断了或太慢。<button type="button" onClick={() => location.reload()}>重试</button> <a href="#/fankui?t=3">一直打不开，告诉我们</a></p>;
   }
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
@@ -109,9 +109,10 @@ const ShunView = lazyRetry(() => import('./ShunView').then((m) => m.ShunView), '
 const WeekView = lazyRetry(() => import('./WeekView').then((m) => m.WeekView), '这一周');
 const GiftsView = lazyRetry(() => import('./GiftsView').then((m) => m.GiftsView), '人情账');
 const GuonianView = lazyRetry(() => import('./GuonianView').then((m) => m.GuonianView), '过年安排');
+const FankuiView = lazyRetry(() => import('./FankuiView').then((m) => m.FankuiView), '告诉我们');
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -134,6 +135,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
   if (path === '/cunfen') return { page: 'cunfen' };
   if (path === '/guonian') return { page: 'guonian' };
   if (path === '/renqing') return { page: 'renqing' };
+  if (path === '/fankui') return { page: 'fankui' };
   if (path === '/shun') return { page: 'shun' };
   if (path === '/zhou') return { page: 'zhou' };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
@@ -306,6 +308,7 @@ function Display() {
           <ZoneSelect />
           <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
           <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
+          <a className="app-fs-link" href="#/fankui">哪里不好，告诉我们<span className="go" aria-hidden="true"> ›</span></a>
           <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
@@ -337,6 +340,7 @@ export function App() {
   // fix15 T1（u3）：从官网链接一打开就弹的开通卡不放淡入动画——iPhone WebKit 页面还在加载时动画迟迟不走，开通卡在 DOM 里却几秒都看不见
   const [still, setStill] = useState(() => !!joinAsked());
   const sheetPushed = useRef(false);
+  const from = useRef(''); // 上一页的地址：「告诉我们」写上是从哪一页来的
   useEffect(() => {
     // 2026-12-14（交互自查）：按钮打开的账号页，浏览器「返回」（iPhone 右滑）先关它，不退回上一页（同分享预览：压一条同地址记录）
     const on = (e: Event) => {
@@ -394,6 +398,7 @@ export function App() {
     };
     const on = (e: HashChangeEvent) => {
       cancelNavigation();
+      from.current = e.oldURL.split('#')[1] ?? '';
       const next = parseRoute(location.hash);
       if (next.page === 'pick') {
         void PickView.preload();
@@ -456,9 +461,12 @@ export function App() {
   useEffect(() => {
     if (!hasNativeBridge() && ios()) afterFirstView(() => void import('./KeepLine').then((m) => setTip(() => m.KeepTip), () => {}));
   }, []);
+  // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
+  const [More, setMore] = useState<ComponentType | null>(null);
+  useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
   // 标签页标题随页面变（第四轮 L-41）
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', zhou: '这一周' }[tab]} - 问卦•黄历`;
+    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', zhou: '这一周', fankui: '告诉我们' }[tab]} - 问卦•黄历`;
   }, [tab]);
   return (
     <div className="app">
@@ -508,6 +516,7 @@ export function App() {
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}
         {route.page === 'zhou' && <Suspense fallback={<Opening name="这一周" />}><WeekView /></Suspense>}
         {route.page === 'renqing' && <Suspense fallback={<Opening name="人情账" />}><GiftsView /></Suspense>}
+        {route.page === 'fankui' && <Suspense fallback={<Opening name="「告诉我们」" />}><FankuiView from={from.current} /></Suspense>}
         {route.page === 'guonian' && <Suspense fallback={<Opening name="过年安排" />}><GuonianView /></Suspense>}
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
@@ -522,6 +531,7 @@ export function App() {
         )}
       </PageBoundary></main>
       {Tip && <Tip />}
+      {More && <More />}
       {/* 手机：频道放到屏幕底部（顶栏有 backdrop-filter，fixed 子元素会相对顶栏定位，所以另放一份在顶栏外） */}
       <nav className="app-tabbar" aria-label="主要">
         <TabLinks tab={tab} icons />
@@ -538,7 +548,7 @@ export function App() {
         <span>传统民俗文化，仅供参考。</span>{/* 走查 2026-12-20：推算、典籍页不全是择日；「不替代专业意见」没说哪种专业 */}{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
         <span className="app-site-foot">Wengua Labs LLC</span>
-        <a className="app-site-foot" href="mailto:support@wengualabs.com?subject=问卦•黄历">联系我们</a>
+        <a className="app-site-foot" href="#/fankui">联系我们</a>
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
         {/* 第四轮 L-16：页尾会员状态是一句话，不画成像按钮的圆章 */}
         <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '现在是免费版', member: '现在是会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>

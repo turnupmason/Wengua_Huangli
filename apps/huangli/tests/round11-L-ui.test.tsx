@@ -136,7 +136,7 @@ describe('iPhone 的 Safari 只说一次', () => {
   it('存下东西才说；说过不再说；电脑、微信里、主屏幕图标打开的不说这句', async () => {
     vi.useFakeTimers();
     try {
-      ua(IPHONE); localStorage.clear();
+      ua(IPHONE); localStorage.clear(); location.hash = '#/pick?e=banjia';
       const v = render(<KeepTip />);
       act(() => { vi.advanceTimersByTime(4000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
@@ -146,6 +146,14 @@ describe('iPhone 的 Safari 只说一次', () => {
       v.unmount(); render(<KeepTip />);
       act(() => { vi.advanceTimersByTime(9000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
+      // 停在今日页顶上的，让他先把第一屏看完：往下翻了、或过了二十秒才说
+      cleanup(); localStorage.removeItem('huangli.keep.told'); location.hash = '#/today'; render(<KeepTip />);
+      act(() => { vi.advanceTimersByTime(12000); });
+      expect(document.querySelector('.keep-tip')).toBeNull();
+      Object.defineProperty(window, 'scrollY', { value: 300, configurable: true });
+      act(() => { vi.advanceTimersByTime(3100); });
+      expect(document.querySelector('.keep-tip')).not.toBeNull();
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
       for (const x of ['Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36', IPHONE + ' MicroMessenger/8.0', IPHONE.replace('Version/26.0', 'CriOS/140')]) {
         cleanup(); vi.restoreAllMocks(); ua(x); localStorage.removeItem('huangli.keep.told'); render(<KeepTip />);
         act(() => { vi.advanceTimersByTime(7000); });

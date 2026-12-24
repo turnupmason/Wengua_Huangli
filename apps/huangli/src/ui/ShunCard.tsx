@@ -63,8 +63,8 @@ export function ShunCard() {
       <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>
       {err && <p role="alert">{tidy(err)}</p>}
       {x && <ShunNote key={day} day={day} />}
-      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '')}`)}<span aria-hidden="true"> ›</span></a>}
-      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span aria-hidden="true"> ›</span></a>}
+      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${shunTitle(all, birth ? yearGz(birth)?.[1] ?? '' : '')}`)}<span className="go" aria-hidden="true"> ›</span></a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span className="go" aria-hidden="true"> ›</span></a>}
     </section>
   );
 }

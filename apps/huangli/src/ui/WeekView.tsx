@@ -46,7 +46,7 @@ export function WeekView() {
 /** 点了就开，不用到提醒页再点一下（N22-9）。 */
 function WeekRemind() {
   const r = useRemind(), [no, setNo] = useState(false);
-  if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span aria-hidden="true"> ›</span></a></p>;
+  if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span className="go" aria-hidden="true"> ›</span></a></p>;
   return no ? <p role="alert">{tidy(NO_NOTIFY)}</p> : <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
 }
 function Thing({ t }: { t: WeekThing }) {
@@ -56,7 +56,7 @@ function Thing({ t }: { t: WeekThing }) {
       {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}刚办过`)}</span>
         : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}>{tidy(`${weekOf(x.date)} ${mdOf(x.date)}`)}</a>{x.note && <small>{tidy(whole(x.note))}</small>}</span>)}</span>
           : t.event === 'yanke' ? <span>{tidy('哪天都行，大家有空就好。')}</span> /* 吃顿饭不用等日子（r02-F） */
-          : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span aria-hidden="true"> ›</span></a></span>}
+          : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
     </span></li>
   );
 }

@@ -42,6 +42,9 @@
 .app .pick-this > p { flex-basis: 100%; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .app .pick-this > p:empty { display: none; }
 .app .pick-this .dj-inline { min-height: 44px; margin-left: 6px; color: var(--mo-3); }
+/* 「先放着，到时问我」跟在「就定这天」右边，放不下才另起一行、左边对齐 */
+.app .pick-this > .pick-main + .pick-small { flex: 0 1 auto; margin-left: 8px; }
+.app .pick-this > .pick-main + .pick-small > .dj-inline { margin: 0; padding: 0; }
 /* 定了日子以后改「我家」、等级变了（D-0039）：今日、提醒、选日子同一段 */
 .app .pick-change p { margin: 8px 0; padding: 10px 14px 0; border: 1px solid var(--rule); border-radius: 12px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-change p.is-worse { border-color: var(--xiong); }

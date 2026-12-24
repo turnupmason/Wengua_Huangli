@@ -74,7 +74,7 @@ export function PickThis({ event, date, label, swapTo, onDone }: { event: EventI
   const finBtn = (cls: string) => it && <button type="button" className={cls} onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>;
   const btn = (text: string, go: () => boolean, msg: string) => <button type="button" onClick={() => done(go(), msg)}>{text}</button>;
   if (fin) return <section ref={box} className="pick-this" aria-label="定下这一天"><Suspense fallback={null}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></Suspense></section>;
-  if (past && answerOf(past) !== 'moved') return <section ref={box} className="pick-this" aria-label="定下这一天"><p role="status">{tidyUser(`${past.name}，${daysTo(today, date) ? '这天' : '今天'}办过了。`)}<a href="#/wode?done=1">办过的事<span aria-hidden="true"> ›</span></a></p></section>;
+  if (past && answerOf(past) !== 'moved') return <section ref={box} className="pick-this" aria-label="定下这一天"><p role="status">{tidyUser(`${past.name}，${daysTo(today, date) ? '这天' : '今天'}办过了。`)}<a href="#/wode?done=1">办过的事<span className="go" aria-hidden="true"> ›</span></a></p></section>;
   return (
     <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
       {it ? !swapTo && <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
@@ -100,7 +100,7 @@ export function PickChanges({ event }: { event?: EventId }) {
   return xs.length ? <div className="pick-change" role="status">{xs.map((x) => (
     <p key={`${x.event}|${x.date}`} className={x.worse ? 'is-worse' : undefined}>
       <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}{x.worse && calHour(x.event, x.date) && !calSwapped(x.event, x.date) && tidy('手机日历里那条还是原来的钟点，点「看看原因」去换掉。') /* r36c-1 */}
-      <span className="pick-acts"><a href={x.hash}>{x.swap ? '看看原因' : '看这天'}<span aria-hidden="true"> ›</span></a>{x.worse && <a href={x.swap}>换一天<span aria-hidden="true"> ›</span></a>}<button type="button" onClick={() => keepChange(x)}>知道了</button></span>
+      <span className="pick-acts"><a href={x.hash}>{x.swap ? '看看原因' : '看这天'}<span className="go" aria-hidden="true"> ›</span></a>{x.worse && <a href={x.swap}>换一天<span className="go" aria-hidden="true"> ›</span></a>}<button type="button" onClick={() => keepChange(x)}>知道了</button></span>
     </p>
   ))}</div> : null;
 }
@@ -142,5 +142,5 @@ function Owed({ today }: { today: string }) {
   const [no, setNo] = useState(false), xs = comingDates('');
   const car = doneDates(today).find((x) => CAR.test(x.name) && daysTo(today, x.date) <= 60);
   if (!car || no || readAsk().guohu === car.date || xs.some((x) => /过户|上牌/.test(x.name) && x.date >= car.date)) return null;
-  return <p className="today-next today-picked"><a href={`#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent(/新/.test(car.name) ? '上牌' : '过户')}`}>{tidy(`${/新/.test(car.name) ? '' : '过户、'}上牌还没定日子，去挑`)}<span aria-hidden="true"> ›</span></a> <button type="button" className="is-quiet" onClick={() => { putAsk('guohu', car.date); setNo(true); }}>不用了</button></p>;
+  return <p className="today-next today-picked"><a href={`#/pick?e=qiyue&m=${today.slice(0, 7)}&n=${encodeURIComponent(/新/.test(car.name) ? '上牌' : '过户')}`}>{tidy(`${/新/.test(car.name) ? '' : '过户、'}上牌还没定日子，去挑`)}<span className="go" aria-hidden="true"> ›</span></a> <button type="button" className="is-quiet" onClick={() => { putAsk('guohu', car.date); setNo(true); }}>不用了</button></p>;
 }

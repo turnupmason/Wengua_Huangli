@@ -39,7 +39,7 @@ describe('定日子', () => {
     at('2027-01-05', 21);
     const t = await face('#/pick?e=banjia&m=2027-01&d=2027-01-23', { ls: { 'huangli.picked.v1': { banjia: '2027-01-23' } }, act: async (c) => { await tap(/：已经办完了$/)(c); await tap(/^记下$/)(c); } });
     expect(t).toMatch(/搬家，顺利吗？/);
-    expect(t).not.toMatch(/天好日子|已经定了的那天圈着/);
+    expect(t).not.toMatch(/天好日子|已定的那天圈着/);
   });
   it('定过了又从头进来，先说定的是哪天（03-D）；卡上叫自己的叫法（10-E）', async () => {
     const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };

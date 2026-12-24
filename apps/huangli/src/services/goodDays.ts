@@ -6,6 +6,7 @@ import { nowClock, type EventId } from '../domain/almanacShared';
 import { goneToday } from '../domain/decisive';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
+import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
@@ -49,12 +50,14 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const x = x0 ?? await afterZheng(date);
   return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
-/** 首页「理发改天」后面跟的那天：「周日」「明天可以，周六也行」；半个月里没有、取不到给空（r02-Q）。最近那天和常看、「往后几天」同一处取（N11f-1）；七天内有周末也合适的，后面带上。 */
-export async function hairNext(today: string): Promise<string> {
-  const s = loadStore(), say = (d: string) => (d === plus(today, 1) ? '明天' : d < plus(today, 7) ? weekOf(d) : mdOf(d));
+/** 首页「理发改天」后面跟的那天：「周日可以」「明天可以，周六也行」；半个月里没有、取不到给空（r02-Q）。最近那天和常看、「往后几天」同一处取（N11f-1）、日子写法也同一个（N11g-9、N13g-6）；最近的是「平」，照实说能理，再给更好的那天（N17g-7）；七天内有周末也合适的，后面带上。 */
+export async function hairNext(today: string): Promise<{ say: string; /** 说可以的那几天，到时候首句提一声（N11g-12） */ dates: string[] } | null> {
+  const s = loadStore(), say = (d: string) => (d < plus(today, 8) ? weekday(d, today) : mdOf(d));
   const [near, cut] = await Promise.all([import('./ahead').then((m) => m.aheadDay(today, 'titou', s.sets[s.cur] ?? {}, plus(today, 1))).catch(() => null), firstCut(plus(today, 1), 14).catch(() => undefined)]);
-  const d = near && /吉/.test(near.t) && near.d < plus(today, 15) ? near.d : cut?.date;
-  return !d ? '' : `${say(d)}可以${cut && cut.date > d && cut.date < plus(today, 7) ? `，${say(cut.date)}也行` : ''}`;
+  const at = near && near.d < plus(today, 15) ? near : undefined;
+  if (at && !/吉/.test(at.t)) { const up = at.best?.d ?? cut?.date; return { say: `${say(at.d)}能理${up ? `，${say(up)}更好` : ''}`, dates: up ? [up] : [] }; }
+  const d = at?.d ?? cut?.date, more = d && cut && cut.date > d && cut.date < plus(today, 7) ? cut.date : '';
+  return !d ? null : { say: `${say(d)}可以${more ? `，${say(more)}也行` : ''}`, dates: more ? [d, more] : [d] };
 }
 /** 落在正月的，出了正月头一个合适的；不在正月、取不到给 undefined。 */
 async function afterZheng(date: string): Promise<GoodDay | undefined> {

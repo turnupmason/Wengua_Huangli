@@ -42,6 +42,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(WechatSignInPlugin())
         bridge?.registerPluginInstance(CalendarPlugin())
         bridge?.registerPluginInstance(WidgetDataPlugin())
+        bridge?.registerPluginInstance(HapticPlugin())
         // 与 HTML 首屏和下拉回弹区使用同一张纸，深浅色切换时由 UIKit 更新。
         let paper = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -245,6 +246,27 @@ public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
         guard let call = pending else { return }
         pending = nil
         if let code { call.resolve(["code": code]) } else { call.reject(error ?? "微信登录未完成。", canceled ? "canceled" : nil) }
+    }
+}
+
+/// 轻震（src/services/haptic.ts）：选中、拿掉、撕一页、办成、没成各一种。系统设置里关了触感的，系统自己不震。
+class HapticPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "HapticPlugin"
+    let jsName = "Haptic"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise)]
+
+    @objc func play(_ call: CAPPluginCall) {
+        let kind = call.getString("kind")
+        DispatchQueue.main.async {
+            switch kind {
+            case "ok": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "bad": UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            case "off": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case "tear": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            default: UISelectionFeedbackGenerator().selectionChanged()
+            }
+            call.resolve()
+        }
     }
 }
 

@@ -45,7 +45,7 @@ export function ShunView() {
         <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>
         {err && <p role="alert">{tidy(err)}</p>}
         {all[at] && <ShunNote key={at} day={at} />}
-        {all[at] && <div className="home-acts"><button type="button" onClick={() => putShun(at, null)}>去掉这天</button></div>}
+        {all[at] && <div className="home-acts"><button type="button" aria-label={`去掉${Number(at.slice(5, 7))}月${Number(at.slice(8))}日记的`} onClick={() => putShun(at, null)}>去掉这天</button></div>}
       </section>
       <section className="home-days is-card">
         <h2>你的规律</h2>

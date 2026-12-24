@@ -223,7 +223,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); text-decoration: none; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
 .dj-files a[aria-current='page'] { font-weight: 700; }
-.dj-tag { margin-left: 8px; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+.dj-tag { display: inline-block; margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 .dj-tag.is-free { border-color: var(--ji); color: var(--ji); }
 .dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
 .dj-sections a { color: var(--mo-2); font-size: var(--fs-md); }
@@ -710,3 +710,9 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .pro-form .dj-2col .bm-sex { grid-template-columns: 1fr 1fr; }
 .app .dj-tool .pro-form .dj-2col .bm-sex button { flex: 1; min-height: 48px; }
 .app .dj-tool .pro-form > details.dj-about:not([open]) { margin-block: -8px; }
+/* 2026-12-23 界面逐屏：解梦的类别一颗一颗；合婚的说明占一整行；出处和正文左边对齐；「谁来看」不贴着上面的框 */
+.app .dj-tool .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
+.app .dj-tool .alm-groups button { min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font-size: var(--fs-md); }
+.app .sd-pick > small { grid-column: 1 / -1; margin: 0; }
+.app .dj-tintro-foot { padding-inline: 0; }
+.app .dj-tool .pro-form > p.dj-chips { margin-top: -6px; align-items: center; }

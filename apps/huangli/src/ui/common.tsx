@@ -333,6 +333,15 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return null;
+  // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
+  const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
+  const goes = (links.length > 0 || none) && <div className="go-rows">
+    {links.map((l) => l && <a key={l.href} href={l.href}>{tidy(l.label)}<span className="go" aria-hidden="true"> ›</span></a>)}
+    {none && <button type="button" onClick={() => {
+      setQ('');
+      requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
+    }}>查看全部事项<span className="go" aria-hidden="true"> ›</span></button>}
+  </div>;
   return (
     <>
       {search && (
@@ -353,12 +362,9 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
-          {found.none && <p className="alm-why-note">{found.none} <button type="button" className="dj-inline" onClick={() => {
-            setQ('');
-            requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
-          }}>查看全部事项</button></p>}
+          {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
-          {[found.link, ...(found.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i) /* 同一个去处只留一行，换个词也不留下上一回的（N21f-6） */.map((l) => l && <p key={l.href} className="alm-why-note"><a href={l.href}>{l.label}<span className="go" aria-hidden="true"> ›</span></a></p>)}
+          {!found.none && goes}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
             {found.hits.map((h) => (
@@ -368,6 +374,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             ))}
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{1,7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part))}</p>)}
+          {found.none && goes}
         </div>
       ) : (
       <>

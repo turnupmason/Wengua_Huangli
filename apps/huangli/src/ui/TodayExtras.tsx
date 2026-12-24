@@ -150,7 +150,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   return (
     <div className="fm-remind" role="status">
       <p>{tidy(st === 'no' ? '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。' : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}</p>
-      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span aria-hidden="true"> ›</span></a>
+      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a>
     </div>
   );
 }
@@ -184,7 +184,7 @@ export function AskBack({ today }: { today: string }) {
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
   return (
     <div className="today-ask-back" role="status">
-      {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
+      {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span className="go" aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
         <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
         <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}

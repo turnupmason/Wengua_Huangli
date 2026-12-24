@@ -2,17 +2,13 @@
 .app .leaf-foryou { margin: 0; padding: 4px 0; font-family: var(--sn); color: var(--mo); text-align: left; }
 .app .leaf-foryou > .fm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 1.4rem; }
 .app .leaf-foryou > .fm-head > b { font: 600 var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
-.app .leaf-foryou > .fm-head > button { position: relative; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
+.app .leaf-foryou > .fm-head > button { position: relative; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
 .app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -8px; }
 .app .leaf-foryou > .fm-head > button { z-index: 1; }
 .app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-.app .fm-four > * { display: block; min-width: 0; height: 2.3rem; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.35 var(--sn); text-align: left; cursor: pointer; }
-/* 格子 37 高，点按区往标题、往下各借 7，凑足 44，不撑高 */
-.app .fm-four > button { position: relative; }
-.app .fm-four > button::after { content: ''; position: absolute; inset: 0 0 -7px; }
-.app .fm-four > button:nth-child(-n + 2)::after { inset: -7px 0 0; }
+.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.35 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
-.app .fm-four > * > span:first-child { color: var(--mo); font-weight: 600; }
+.app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
 .app .is-one .fm-four { grid-template-columns: minmax(0, 1fr); }
 .app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
@@ -21,7 +17,7 @@
 .app .fm-why { margin: 6px 0 2px; padding: 10px 12px; border-radius: 10px; background: var(--zhu-soft); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .app .fm-why p { margin: 0; }
 .app .fm-why p + p { margin-top: 4px; color: var(--mo-2); }
-.app .fm-why > :is(a, .fm-go) { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: none; color: var(--ji); font: inherit; }
+.app .fm-why > :is(a, .fm-go) { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; }
 .app .fm-why > div + div { margin-top: 8px; }
 /* 大事看上面，平常小事看这里：放不下就省掉后半 */
 .app .leaf-foryou > .fm-head > b { flex: none; }
@@ -29,7 +25,7 @@
 .app .leaf-foryou > .fm-head > button { flex: none; }
 /* 四件都缓的合成一句；最近哪天顺 */
 .app .fm-slow { margin: 2px 0 6px; font: var(--fs-sm)/1.9 var(--sn); color: var(--mo); }
-.app :is(.fm-best, .fm-slow > button) { position: relative; margin: 0 14px 0 0; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-sm)/1.9 var(--sn); text-align: left; cursor: pointer; }
+.app :is(.fm-best, .fm-slow > button) { position: relative; margin: 0 14px 0 0; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.9 var(--sn); text-align: left; cursor: pointer; }
 .app :is(.fm-best, .fm-slow > button)::after { content: ''; position: absolute; inset: -9px -6px; }
 .app .fm-ask { display: grid; gap: 10px; margin-top: 8px; }
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -40,12 +36,6 @@
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
 /* 往前看 */
 .app .fm-ahead { padding: 0; font: var(--fs-md)/1.55 var(--sn); color: var(--mo); text-align: left; }
-.app .fm-ahead > :is(p, button) { display: flex; gap: 10px; width: 100%; margin: 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.app .fm-ahead > p { cursor: auto; }
-.app .fm-ahead > :is(p, button) > b { flex: none; min-width: 4em; font-weight: 600; }
-.app .fm-ahead > :is(p, button) > span { flex: 1 1 auto; min-width: 0; }
-.app .fm-ahead > button { min-height: 44px; align-items: center; }
-.app .fm-ahead > .fm-more { gap: 0; align-items: center; font-weight: 600; }
 .app .fm-30 { margin: 4px 0 8px; }
 .app .fm-30 > p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .app .fm-30 > p > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -63,7 +53,8 @@
 /* 「大」：半句最多 11 个字，用 14px 正好一行；整块仍是 104 */
 @media (max-width: 999px) {
   html[data-fs='1'] .app .leaf-foryou > .fm-head { height: 22px; }
-  html[data-fs='1'] .app .fm-four > * { height: 37px; line-height: 1.25; }
+  html[data-fs='1'] .app .fm-four > * { height: 45px; line-height: 1.25; } /* 37 时第二行字压在下一格的细线上 */
+  html[data-fs='1'] .app .today-page:has(.today-picked) .fm-daily { display: none; } /* 大字一屏紧，已经有定好的日子的，提醒跟着那件走 */
   html[data-fs='1'] .app .fm-four > * > span + span { font-size: .77rem; }
 }
 /* 电脑上不赶高度，松开排 */
@@ -79,11 +70,11 @@ html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { white-sp
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; }
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { flex: 1 0 100%; order: 1; white-space: normal; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
-.app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
+.app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
 /* 每晚说一声要不要（只问一次）；点了就开 */
 .app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
-.app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--ji); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }
+.app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }

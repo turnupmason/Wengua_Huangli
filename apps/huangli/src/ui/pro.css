@@ -555,6 +555,7 @@ div.pro-warn p { margin: 0; }
 }
 /* p17-11：丧事单列一块 */
 .app .pro-page .pro-start-sep { grid-column: 1 / -1; margin: 0; padding: 18px 16px 6px; border-top: 1px solid var(--rule-2); font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
+@media (min-width: 681px) { .app .pro-page .pro-start-sep { padding-inline: 0; } } /* 宽屏每件一张卡，和卡边对齐 */
 /* v10-N2：一天都没有时数字用灰，按钮各占一行 */
 .pro-count.is-none b { color: var(--mo-3); }
 .app .pro-page .pro-card > button.pro-later { display: block; }
@@ -603,6 +604,7 @@ div.pro-warn p { margin: 0; }
 /* N39-9、N40-3：列表上的搜索、存一份那行，定稿后的提醒 */
 .app .pro-find { display: block; margin: 0 0 10px; }
 .app .pro-find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
-.app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; cursor: pointer; }
+.app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; text-align: start; text-decoration: none; cursor: pointer; }
+.app .pro-page button.keep-line > .tw { text-decoration: underline; text-decoration-thickness: 1px; }
 .app .pro-after { margin-top: 14px; }
 .app .pro-after p { margin: 0 0 4px; }

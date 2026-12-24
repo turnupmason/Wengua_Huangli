@@ -6,7 +6,7 @@
  */
 import { Fragment, useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
-import { tidy } from '../../tidy';
+import { tidy, Zw } from '../../tidy';
 import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
@@ -275,7 +275,7 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text.split('：')[0])).join('、')}；详见下面「这一方为什么这样说」`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<wbr />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo

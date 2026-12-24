@@ -52,7 +52,9 @@ describe('今日首屏：冲不冲一行与好时辰（F-01、F-05、F-06）', (
       const p = r.container.querySelector('.leaf-chong-top')!;
       const edit = p.querySelector('.leaf-chong-edit')!;
       for (let x = edit.nextElementSibling; x; x = x.nextElementSibling) expect(x.tagName, p.textContent ?? '').toBe('SMALL');
-      expect(r.container.querySelector('.leaf-hours button')!.textContent).toMatch(/[^\s] ›$/);
+      const go = r.container.querySelector('.leaf-hours button')!.lastElementChild!; // 「›」固定在这一行最右，不会自己掉一行
+      expect([go.className, go.textContent, /\s$/.test(go.previousSibling?.textContent ?? '')]).toEqual(['go', ' ›', false]);
+      expect(readFileSync('src/ui/feel.css', 'utf8')).toMatch(/\.leaf-hours > button \.go \{ position: absolute; right:/);
     });
   }
   it('宜栏「按我家不太合适」前面有读屏、复制用的停顿；宜栏不挂等级按钮（2026-12-16 起只列吉的）', async () => {

@@ -15,8 +15,8 @@ import { dueOn, isMemo, LITTLE, noJob, notMyZao } from '../domain/homeSay';
 import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { bigOn, digest, homeNow } from '../services/digest';
-import { swipe } from './swipe';
-import { tidy, tidyUser, squeeze, withGo } from './tidy';
+import { swipe, tear } from './swipe';
+import { tidy, tidyUser, squeeze, withGo, Zw } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -226,20 +226,20 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
               const { next, name, rest, nurse, last } = st.get(id)!;
               const did = nurse ? '先养着' : id === 'titou' && last && daysTo(date, last) >= 14 ? (/[染烫]/.test(name ?? '') ? '快该打理了' : '快该剪了') /* 手机刚说该理发了，这里还写刚剪过（r01d-1） */ : doneWord(name ?? '', id);
               const n = name && name.length < 5 ? name : short(id);
-              return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <><span className="alm-nw">{shortDay(next, date)}</span><wbr /><span className="alm-nw">定了</span></> : did}</b></button>;
+              return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <><span className="alm-nw">{shortDay(next, date)}</span><Zw /><span className="alm-nw">定了</span></> : did}</b></button>;
             }
             // 日子定死的考试、看病不劝改天（第十轮复测 p01-N2）
             if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
             const gd = allOff && !early(id) ? goodDay(id) : undefined;
             if (allOff && !early(id)) return (
               <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}按这件事合看是${tierWord(t!.tier, id)}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
-                {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? <><span className="alm-nw">{shortDay(gd.d, date)}</span><wbr /><span className="alm-nw">{gd.t}</span></> : gd === null ? '半年内没有' : failed || soon.failed ? '看别天' : '…'}</b>
+                {short(id)}<b className={gd && GOOD.has(gd.t) ? 'is-yi' : ''}>{gd ? <><span className="alm-nw">{shortDay(gd.d, date)}</span><Zw /><span className="alm-nw">{gd.t}</span></> : gd === null ? '半年内没有' : failed || soon.failed ? '看别天' : '…'}</b>
               </button>
             );
             return (
               <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${tierWord(t.tier, id)}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
                 {/* 第九轮 D1（ios17-1）：白天没有能用时辰的不单标「平」「次吉」（下面一句又说没时辰，读着打架），标「无时辰」 */}
-                {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : t && (t.none && id !== 'kaoshi' && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) && !past(id, t) ? 'is-yi' : ''}>{past(id, t) ? <><span className="alm-nw">{t.tier}，</span><wbr /><span className="alm-nw">钟点过了</span></> : id === 'titou' && GOOD.has(t.tier) && t.only?.match(/\d+–\d+ 点/g)?.length === 1 ? <><span className="alm-nw">{t.tier}</span><wbr /><span className="alm-nw">{tidy(/\d+–\d+ 点/.exec(t.only)![0])}</span></> : tidy(id === 'kaoshi' ? '照常考' /* 考试的日子是定的，不写凶（N11-新3） */ : id === 'yanke' && off(id) ? '照常约' /* 平常见面吃饭不用挑，摆酒席才挑（L03-3：「约饭 大凶」和「和人 顺」打架） */ : tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
+                {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : t && (t.none && id !== 'kaoshi' && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) && !past(id, t) ? 'is-yi' : ''}>{past(id, t) ? <><span className="alm-nw">{t.tier}，</span><Zw /><span className="alm-nw">钟点过了</span></> : id === 'titou' && GOOD.has(t.tier) && t.only?.match(/\d+–\d+ 点/g)?.length === 1 ? <><span className="alm-nw">{t.tier}</span><Zw /><span className="alm-nw">{tidy(/\d+–\d+ 点/.exec(t.only)![0])}</span></> : tidy(id === 'kaoshi' ? '照常考' /* 考试的日子是定的，不写凶（N11-新3） */ : id === 'yanke' && off(id) ? '照常约' /* 平常见面吃饭不用挑，摆酒席才挑（L03-3：「约饭 大凶」和「和人 顺」打架） */ : tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
               </button>
             );
           })}
@@ -412,8 +412,8 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   const awake = date === clock.day && clock.h < 5 && hours && !own && !quiet && !due && !jie ? spanSay(z.hours.filter((h) => '丑寅卯'.includes(h.zhi) && h.verdict === '大吉' && !hourGone(h.zhi, clock.h) && !hoursFor(z.hours, jia).off.some((o) => o.zhi === h.zhi)).map((h) => h.zhi)) : '';
   // 要拜财神的，方位放在头一屏（p04-2）
   const cai = readRemind().gods?.includes('财神') ? `财神在${caiFang(date)}` : '';
-  return <p className="leaf-hours"><button type="button" onClick={() => (pre ? go(date) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{said.startsWith(pre) ? '' : pre}{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(said) ? said : /（(?=\d)/.test(said) ? said.replace(/（(?=\d)/, `（${zone} `) : `${said}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}{awake && tidy(`；夜里忙着的，${awake}也行`)}{/* fix16 F-01：「›」不单独掉到下一行 */}{' '}›</button>
-    {cai && <a className="leaf-cai" href="#/today?to=fang">{tidy(cai)}<span aria-hidden="true"> ›</span></a>}
+  return <p className="leaf-hours"><button type="button" onClick={() => (pre ? go(date) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{said.startsWith(pre) ? '' : pre}{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(said) ? said : /（(?=\d)/.test(said) ? said.replace(/（(?=\d)/, `（${zone} `) : `${said}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}{awake && tidy(`；夜里忙着的，${awake}也行`)}<span className="go" aria-hidden="true"> ›</span></button>
+    {cai && <a className="leaf-cai" href="#/today?to=fang">{tidy(cai)}<span className="go" aria-hidden="true"> ›</span></a>}
     {!hours && !own && !due && date === clock.day && date < MAX_DAY && <small className="today-past"><button type="button" onClick={() => go(addDays(date, 1))}>查看明天<span className="go" aria-hidden="true"> ›</span></button></small>}
   </p>;
 }
@@ -507,7 +507,10 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const [y, m, dd] = d.split('-').map(Number);
     if (new Date(y, m - 1, dd).getDate() !== dd) return setNote('没有这一天，请重选。');
     setNote('');
-    if (d !== date) setDirection(d > date ? 'next' : 'prev');
+    if (d !== date) {
+      setDirection(d > date ? 'next' : 'prev');
+      tear(document.querySelector<HTMLElement>('.today-main > article.leaf'), d > date ? 1 : -1);
+    }
     setDate(d);
     onDate(d);
   };
@@ -713,7 +716,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       {tmLeaf && talk?.d === today && Ls && <Ls leaf={{ ...tmLeaf, tiers: tmLeaf.all }} tiers={tmLeaf.tiers} onSay={setTmTalk} />}
       <p className="sr" role="status">{direction && [relative, cnDate(date)].filter(Boolean).join('，')}</p>
       {/* 第十一轮 r40-10：日卡左右滑换天，和选日子的日签同一个手势；表单、时辰盘上不换 */}
-      <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)))}>
+      <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)), (el) => el.closest<HTMLElement>('article.leaf'))}>
         {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), sent && /宜/.test(sent) ? ` 的黄历：${sent}` : " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
@@ -721,7 +724,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 字放大时日期、星期折成两行，不截字（第三轮 L-01） */}
           <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
             {/* 翻到明天写「明天」（第四轮 H-23）；今年的日子不写年份，「今天」按钮不把一行挤成两行（L-21） */}
-            <span aria-hidden="true">{[relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <span key={t} className={t[4] === '年' ? 'today-y' : undefined}>{t[4] === '年' ? <>{t.slice(0, 5)}<wbr />{t.slice(5)}</> : t}</span>))}</span>
+            <span aria-hidden="true">{[relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <span key={t} className={t[4] === '年' ? 'today-y' : undefined}>{t[4] === '年' ? <>{t.slice(0, 5)}<Zw />{t.slice(5)}</> : t}</span>))}</span>
             {/* 第六轮 H-37：手输 2100-01-01 这类越界日期，浏览器把值判为无效（不触发或给空），也要提示 */}
             <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => (e.target.value ? go(e.target.value) : e.target.validity.badInput || e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow ? setNote(RANGE) : undefined)} onBlur={(e) => { if (e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow || e.target.validity.badInput) setNote(RANGE); }} />
           </label>
@@ -729,20 +732,21 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 第五轮 H-09：一下翻到周末；窄屏大字时和「今天」一起放到下一行，「›」不掉行（L-14） */}
           <span className="today-jump">
             {/* 第六轮 H-02：只写「周六」看着像在说今天星期几，写成动作 */}
-            {weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}<span aria-hidden="true"> ›</span></button>}
+            {/* 右边只放一颗：今天是「看周六」，翻到别的日子换成「今天」。日期排得下一行，箭头也不跟着挪，能一直点（2026-12-23） */}
+            {date === today && weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}<span className="go" aria-hidden="true"> ›</span></button>}
             {differentDay && date !== clock.day && <button type="button" className="today-back" onClick={() => go(clock.day)}>{cityName(chosenZone()!)}今天</button>}
             {date !== today && <button type="button" className="today-back" onClick={() => go(today)} aria-label={differentDay ? '回到我这边的今天' : '回到今天'}>{differentDay ? `回到我这边的今天（${cnDay(today, true)[0]}）` : '今天'}</button>}
           </span>
         </div>
+        {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
+        {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
+        {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
+        {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
         <PickedDays today={today} onPick={onPick} />
         {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
         {/* 离得远的倒数让一让，到期要问的那句留在首屏（r22f-1：它是回来看的头一个理由）；今天、明天就有事的还挪下面 */}
         {!lineNear && askBack}
-        {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
-        {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
-        {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
-        {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
         {eve && (
           <section className="leaf today-tm" aria-label="明天">
@@ -761,7 +765,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第十轮 p38-9：紧跟日期卡 */}
         <TodayShare waiting={zr.loading} date={date} z={z} yiTier={yiTier} />
         <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
-        {date === today && <p className="today-next"><a href="#/wode">家里的日子、到日子提醒 ›</a>{!born && <a href="#/tixing?to=day">每天说一句 ›</a> /* 没填生日的第 1 天也找得到（N09-4） */}</p>}
+        {date === today && <nav className="today-next go-rows" aria-label="我的日子"><a href="#/wode">{withGo('家里的日子、到日子提醒')}</a>{!born && <a href="#/tixing?to=day">{withGo('每天说一句')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
         {!wide && ask}
         {/* 第四轮 B-38：今日页也能切按哪一套「我家」看；D-0022 第 28 点（H-18）：免费版也能切（今日本来免费） */}
         {/* 第七轮 J8：点了「改我家 ›」展开的我家卡里自带切换条，这里不再放第二条 */}
@@ -1079,9 +1083,10 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
-  const To = ({ onClick, children }: { onClick: () => void; children: string }) => <button type="button" onClick={onClick}>{withGo(children)}</button>;
+  // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
+  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b}</b>}{withGo(children.slice(b.length))}</button>; };
   return (
-    <div className="leaf-ahead">
+    <div className="leaf-ahead go-rows">
       {!up && To({ onClick: () => onDay(tm), children: say })}
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${due === 'titou' ? cutDid(eventState(due, today).name) /* r25f-3、r01f-3 */ : DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}

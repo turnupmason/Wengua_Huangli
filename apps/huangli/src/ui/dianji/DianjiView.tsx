@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy, squeeze } from '../tidy';
+import { tidy, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
@@ -124,6 +124,7 @@ function SearchBox({ initial = '' }: { initial?: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
+        else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
       }}
     >
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
@@ -263,7 +264,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><wbr /><span className="nobr">按要办的事先读这几篇</span></h3>
+          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={() => setGuide(g.id)}>{g.label}</button>)}

@@ -1,5 +1,6 @@
 // 选中具体日期后才需要的时辰、依据、对照和分享。与月历共用同一套判定和说明。
 import { sayPage, tidy } from './tidy';
+import './day-detail.css';
 import './review-jia.css'; // 复审 g2：「我家」卡与当天详情的复审样式单放一个文件，不动别的会话正在改的样式表
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bookHref } from '../domain/dianji';
@@ -626,7 +627,7 @@ function Duizhao({ d, ev, yxjNo, sb, why = '', list, rows, open }: { rows?: Book
               {b.grade && ev !== 'qiuyi' /* 「受死」「天和」这些分档名看病的不看（r10-11），说好说坏右边照写 */ && <span className="alm-tag">{tidy(/死/.test(b.grade) ? '说这天不好' : `列为「${b.grade.replace(/（.*）$/, '')}」`)}</span>}
               <span className={`alm-tag ${votes[i] === 'no' ? 'is-ji' : votes[i] === 'yes' ? 'is-yi' : ''}`}>{tidy(tag(b, votes[i]))}</span>
             </p>
-            {b.note && <p className="alm-src">{tidy(noteNoJuan(b.note))}</p>}
+            {b.note && <p className="alm-src">{tidy(noteNoJuan(b.note).replace(/[^。！？]$/, '$&。'))}</p>}
             {origLines(b).length > 0 && (
               <details className="alm-orig">
                 <summary><Shut t="这部书当天还说了什么" /></summary>

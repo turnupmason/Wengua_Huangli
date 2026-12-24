@@ -30,7 +30,7 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   const last = lastTrip(date), r = useRemote(open ? `trip:${today}|${last.stay ?? ''}` : null, () => nextTrips(today, last.stay));
   if (readDrive().on) return null; // 常跑车的有自己的一套
   if (said) return <p role="status">{tidy(said)}</p>;
-  if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span aria-hidden="true"> ›</span></button>;
+  if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span className="go" aria-hidden="true"> ›</span></button>;
   if (!r.data) return <p role="status">{tidy(r.error ? '网络断了，连上再看下一趟哪天好走。' : '正在看下一趟哪天好走…')}</p>;
   /** 照上回那个钟点走，那天行不行（N18-R） */
   const same = (h: string) => !!last.at && inHours(last.at, h);
@@ -44,7 +44,7 @@ export function TripNext({ date, today }: { date: string; today: string }) {
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
       <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${!x.h || r.data!.every((v) => same(v.h)) ? '' : same(x.h) ? `，照上回 ${clockOf(last.at!)}走` : `，${x.h}`}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
       {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定 ${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
-      <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span aria-hidden="true"> ›</span></a></p>
+      <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span className="go" aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}
     </div>
   );
@@ -80,7 +80,7 @@ export function NianNext({ today }: { today: string }) {
       {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
       {!eve && hasNativeBridge() && !readRemind().fest && !set && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => { if (ok) setSet(true); })}>小年、除夕前说一声</button></div>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}
-      <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span className="go" aria-hidden="true"> ›</span></a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
     </div>
   );
@@ -114,7 +114,7 @@ export function Together({ name, today = nowClock().day, once }: { name: string;
   );
   return (
     <div className="next-quick">
-      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(home ? `和${name}哪天结的婚？记一下，周年提前告诉你` : `和${name}在一起了的，记一下哪天？满 100 天、周年提前告诉你`)}<span aria-hidden="true"> ›</span></button>
+      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(home ? `和${name}哪天结的婚？记一下，周年提前告诉你` : `和${name}在一起了的，记一下哪天？满 100 天、周年提前告诉你`)}<span className="go" aria-hidden="true"> ›</span></button>
       {st === 'form' && <div className="home-form"><label><span>{home ? '哪天结的婚' : '哪天在一起的'}</span><DateBox type="date" max={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
         <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today} onClick={save}>记下</button></div></div>}
       <button type="button" className="is-quiet" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不用了</button>

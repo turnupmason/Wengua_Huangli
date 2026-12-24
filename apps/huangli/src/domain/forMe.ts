@@ -367,8 +367,8 @@ export function bestDay(days: ForMe[]): ForMe | undefined {
 }
 /** 四件全缓的那天，小事放哪天更顺：往后六天里最顺的（今晚看、明早响都在这六天里，不会说出两天，N23-6）。没有更顺的不说。 */
 export const slowTo = (f: ForMe, days: ForMe[]): ForMe | undefined => (allSlow(f) ? bestDay(days.filter((x) => { const n = (Date.parse(x.date) - Date.parse(f.date)) / 864e5; return n > 0 && n < 7; })) : undefined);
-/** 「周五（12月25日）见面、办事顺」。 */
-export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
+/** 「周五（12月25日）见面、办事顺」；四样都顺的写「四件都顺」，一行放得下。 */
+export const bestSay = (f: ForMe, today: string) => `${weekday(f.date, today)}（${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日），${f.items.every((x) => x.word === '顺') ? '四件都' : namesOf(f, '顺').replace(/^(平常|日常)/, '')}顺`;
 
 export interface Pick { name: string; date: string; /** 还有更好的一天（nearBest.ts） */ best?: string }
 /** 「往后几天」和「这一周」同一处挑（D-0043）：哪几天合适，近的在前。 */

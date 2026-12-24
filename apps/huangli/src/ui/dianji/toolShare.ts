@@ -3,6 +3,7 @@
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
+import { haptic } from '../../services/haptic';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
 import { BAND, PAD, footH, inNight, isNight, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
 
@@ -130,8 +131,10 @@ export const toolCardFile = (x: ToolCard) => renderPng(paint(x), follow(`问卦�
 export async function copyWords(text: string): Promise<string> {
   try {
     await navigator.clipboard.writeText(follow(text));
+    haptic('ok');
     return '已复制，可以粘贴了';
   } catch {
+    haptic('bad');
     return '没能复制，请检查剪贴板权限后重试。';
   }
 }

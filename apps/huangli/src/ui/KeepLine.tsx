@@ -39,7 +39,7 @@ export function KeepNote({ cal }: { cal?: { auto?: boolean; label?: string; name
   return (
     <div ref={box} className="keep-note no-print" role="note">
       <p>{tidy(ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。')}{tidy(!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。')}</p>
-      <div>{cal && <CalendarButton label="放进手机日历" {...cal} />}<a href="#/cunfen">{ios() ? '怎么加到主屏幕' : '存一份'}<span aria-hidden="true"> ›</span></a>
+      <div>{cal && <CalendarButton label="放进手机日历" {...cal} />}<a href="#/cunfen">{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>
   );
@@ -49,11 +49,12 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 
 /** 「我的」和日课单列表同一句（N40-3）。 */
 export const CLEARED = '一周没来，Safari 会清掉这些';
-/** 「我的」里常驻的一行。 */
-export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? `${CLEARED}。怎么留住` : '存一份、拿回来')}<span aria-hidden="true"> ›</span></a>;
+/** 该存一份的缘故：上次存过以后又添了、Safari 会清掉；没有的是空的。「我的」里常驻的一行也说这句。 */
+export const keepSay = () => (sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? CLEARED : '');
+export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(keepSay() ? `${keepSay()}${sinceSaved()?.n ? '' : '。怎么留住'}` : '存一份、拿回来')}<span className="go" aria-hidden="true"> ›</span></a>;
 
 /** 填生日的表下面：以前填过、回来却是空的，多半是 Safari 清掉的（30 天验收 N11-1）。头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
-export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span aria-hidden="true"> ›</span></a>;
+export const LostLine = ({ say = '以前存过的，在这里拿回来' }: { say?: string }) => <a className="keep-line" href="#/cunfen">{tidy(say)}<span className="go" aria-hidden="true"> ›</span></a>;
 
 /** 首页「填生日」下面（N07-2、L01-K）：iPhone 的 Safari、App（N37-3）里什么都没存着才有。 */
 /** 网页的收进「我的」：头一回来的人没有「以前」，占一整行（r02、N16、L01、r04 都提了）。 */
@@ -68,7 +69,7 @@ export function KeepTip() {
     let hit = 0;
     if (told() || times() /* 存下的那一行旁边已经说过，不再弹一遍（N07-2） */ || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !filling() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > 1 /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14） */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !filling() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > (/^#\/(today|$)|^$/.test(location.hash) && window.scrollY < 60 ? 7 : 1) /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14）；停在今日页顶上的，让他先把第一屏看完 */) { window.clearInterval(t); setShow('safari'); } };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);
@@ -83,8 +84,8 @@ export function KeepTip() {
   if (!show) return null;
   return (
     <div className="keep-tip no-print" role="status">
-      <p>{tidy(show === 'safari' ? '存好了。只是一周没来，Safari 会清掉网页存的东西；加到主屏幕就不会，存的一起带过去。' : '在 Safari 里存过东西？可以拿回来。')}</p>
-      <a href="#/cunfen">{show === 'safari' ? '怎么加' : '拿回来'}</a>
+      <p>{tidy(show === 'safari' ? '一周没来，Safari 会清掉你存的东西。' : '在 Safari 里存过东西？可以拿回来。')}</p>
+      <a href="#/cunfen">{show === 'safari' ? '怎么留住' : '拿回来'}</a>
       <button type="button" onClick={() => setShow('')}>知道了</button>
     </div>
   );

@@ -21,11 +21,11 @@ import { tidy, tidyUser, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 只有 iPhone、iPad 的 Safari 要说：7 天没打开，存的会被清掉（N11-新1）。下载不到就不说。home：首页「填生日」下面那句，什么都没存着才有（N07-2）。 */
-function SafariSay({ lost, home }: { lost?: boolean; home?: boolean }) {
+/** 填生日那里的一句「拿回来」。下载不到就不说。home：首页「填生日」下面那句，什么都没存着才有（N07-2）。会被清掉的那段不放在这里：它把好时辰、宜忌挤出首屏，改由底下弹一次（KeepTip），「我的」里常驻。 */
+function SafariSay({ home }: { home?: boolean }) {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
   useEffect(() => { if (iosSafari() || (home && hasNativeBridge())) void import('./KeepLine').then(setM, () => {}); }, []);
-  return m && (home ? <m.LostHome /> : lost ? <m.LostLine /> : <m.KeepNote />);
+  return m && (home ? <m.LostHome /> : <m.LostLine />);
 }
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -107,7 +107,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip 
         </div>
       )}
       {ta && (near || (taCal && date > today)) && (Ta ? <Ta on={date} /> : <div style={{ minHeight: 96 }} />) /* 存了 TA 的，不用往下翻（N17-5） */}
-      {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <><AskDaily /><SafariSay /></>}
+      {(day === '今天' || flip) /* 夜里先给明天的，也要问（L02-F） */ && <AskDaily />}
     </section>
   );
 }
@@ -141,7 +141,7 @@ export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: ()
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
-          <SafariSay lost />
+          <SafariSay />
         </form>
     </section>
   );
@@ -165,7 +165,7 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
   const meet = met.dataKey === key ? met.data?.days.find((d) => d > today && !busyOn(today, d)) : undefined, better = met.data?.best.find((d) => d > today && !busyOn(today, d));
   const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !bigOn(today, x.date))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
-    <div className="fm-ahead">
+    <div className="fm-ahead go-rows">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 || top.includes(x.slice(1)) ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
       {week && <p><b>往后几天</b><span>{tidy(week)}</span></p>}
       <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>

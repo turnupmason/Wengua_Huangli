@@ -32,7 +32,7 @@ import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
-import { iosSafari, KeepLine, LostLine } from './KeepLine';
+import { iosSafari, keepSay, LostLine } from './KeepLine';
 import { Anniv, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
@@ -41,7 +41,7 @@ import './remind.css';
 import './next.css';
 import './mine.css';
 
-const go = (t: string) => <>{t}<span aria-hidden="true"> ›</span></>;
+const go = (t: string) => <>{t}<span className="go" aria-hidden="true"> ›</span></>;
 /** 一行一个去处，整行都能点。 */
 const Line = ({ href, name, say }: { href: string; name: string; say: string }) => <li><a href={href}><b>{go(name)}</b><small>{tidyUser(say)}</small></a></li>;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
@@ -135,8 +135,9 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         <ul className="mine-list">
           <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
+          <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || '换手机、换浏览器以前，先存一份'} />
+          <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>
-        <KeepLine />
       </section>
     </div>
   );
@@ -148,18 +149,19 @@ function Follows({ today }: { today: string }) {
   const [at, setAt] = useState('');
   const [on, setOn] = useState('');
   useEffect(() => { const f = () => tick((n) => n + 1); window.addEventListener(FOLLOW_EVT, f); return () => window.removeEventListener(FOLLOW_EVT, f); }, []);
-  const xs = followRows(today);
+  const xs = followRows(today), guess = xs.find((x) => x.guess);
   if (!xs.length) return null;
-  return (
+  return (<>
+    {guess && <p className="remind-note">{tidyUser(`${guess.of}这几步是${guess.guess}`)}</p>}
     <ul className="home-rows">{xs.map((x) => (
       <li key={x.key}>
-        <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}。${x.note}`)}</small></a>
+        <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${year(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small><small>{tidyUser(x.note)}</small></a>
         <span className="mine-acts"><button type="button" aria-expanded={at === x.key} aria-label={`改${x.name}的日子`} onClick={() => { setAt(at === x.key ? '' : x.key); setOn(x.date); }}>改日子</button><button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={() => putFollow(x.key, 'x')}>去掉</button></span>
         {at === x.key && <div className="home-form"><label><span>{tidyUser(`${x.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => { if (putFollow(x.key, on)) setAt(''); }}>改好了</button></div></div>}
       </li>
     ))}</ul>
-  );
+  </>);
 }
 
 const year = (d: string, today: string) => (d.slice(0, 4) === today.slice(0, 4) || leftOver(d, today) < 180 ? '' : `${d.slice(0, 4)}年`);

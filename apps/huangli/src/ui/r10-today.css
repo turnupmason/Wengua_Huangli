@@ -1,7 +1,7 @@
 /* 第十轮 F1 组：今日页与「我家」表单。旧的「常看」样式按机型、字号写了很多份（redesign.css、app.css），这里用更长的选择器一次压过，各机型同一个样子。 */
 
 /* 常看：在日期卡里、好时辰下面；标题一行，下面等宽格子，名字在上、等级在下（p31-8、p36-10） */
-.app .today-page .leaf .today-hero { display: block; margin: 0; padding: 0; overflow: visible; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.app .today-page .leaf .today-hero { display: block; margin: 0 0 10px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 .app .today-page .leaf .today-hero:has(> .today-often-pick) { overflow: clip; }
 .app .today-page .leaf .today-hero > .today-often-head { display: flex; align-items: center; gap: 4px; margin: -6px 0 -8px; }
 .app .today-page .leaf .today-hero > .today-often-head > p { flex: 1 1 auto; display: block; min-width: 0; margin: 0; padding: 8px 0; text-align: left; line-height: 1.35; }
@@ -49,9 +49,9 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
 .app .leaf .leaf-below { padding-block: 10px; }
 .app .leaf .leaf-below:empty { display: none; }
-.app .leaf .leaf-fang { min-height: 44px; margin: 0 0 -10px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
+.app .leaf .leaf-fang { min-height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 
-.app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -10px; border-top: 1px solid var(--rule); }
 .app .leaf .leaf-fang-row > .leaf-extra { margin: 0; }
 .app .leaf .leaf-fang-row > button { min-width: 44px; margin-left: auto; text-align: right; color: var(--mo); font-weight: 600; }
 
@@ -63,10 +63,9 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 
 /* —— 第十轮复测 J 组 —— */
 /* 明天、接着看：宜忌正下面第一行，一件一行，44 高（p39-1、p33-N4） */
-.app .leaf .leaf-ahead { display: flex; flex-direction: column; align-items: flex-start; }
 /* 晚上 9 点以后先给明天的那张（D-0042，L02-1） */
 .app .today-page .leaf.today-tm { margin-bottom: 14px; padding: 6px 18px; }
-.app .leaf .leaf-ahead button, .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
 @media (max-width: 680px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app .leaf-day-src { display: none; } } /* 大字号首屏紧，只留「›」 */
 /* 胎神那句和「冲属鼠」同字号（p14-N2） */
@@ -96,7 +95,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .today-page button.dj-inline::after { content: ''; position: absolute; inset: -10px -4px; }
 /* 和下一行叠着的几颗：整颗都点得着（J 组走查） */
 .app .today-page :is(.today-often-edit, .today-hero .more, .today-hours a.dj-inline) { position: relative; z-index: 1; }
-.app .today-page .leaf .leaf-sum .dj-inline { margin-left: .5em; font-family: var(--sn); font-size: var(--fs-sm); }
+.app .today-page .leaf .leaf-sum .dj-inline { margin-left: 0; padding-inline: 0; font-family: var(--sn); font-size: var(--fs-sm); }
+.app .leaf-sum .sp { word-spacing: .5em; }
 /* 没有宜的日子：「宜」占一整行，不挤成窄窄一栏（r01-13） */
 @media (max-width: 680px) {
   .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji) { grid-template-columns: minmax(0, 1fr); }
@@ -110,9 +110,10 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']):not(.is-off) .zl-ok { color: #f6efe3; }
 /* 日期旁的小三角、标签那行最右的「月历」（r36-3、r36-5） */
 .app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
-.app .leaf-tags .leaf-cal { position: relative; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
-.app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -11px -6px; }
-.app .leaf-tags .leaf-cal.is-mini { min-width: 24px; justify-content: flex-end; }
+.app .leaf-tags .leaf-cal { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 1px 8px; border: 1px solid var(--rule-2); border-radius: 6px; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
+.app .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
+.app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -11px -8px; }
+.app .leaf-tags .leaf-cal.is-mini { padding-inline: 5px; }
 .leaf-cal.is-mini > span { display: none; }
 .leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 /* 小标签、宜忌里的字：点按范围撑大（r29-7） */
@@ -131,3 +132,5 @@ html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-n
 @media (max-width: 480px) { .app .today-date .today-y { flex: 0 0 100%; text-align: center; } }
 /* 超大字：第一屏只留几号、初几、拜不拜神、今天好不好、对你怎样；干支、黄道黑道的牌、钟点排到下面（N15-6） */
 html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }
+/* 特大：几点好先说，四件小事排在它下面，头一屏三样都看得到 */
+html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou { order: 1; }

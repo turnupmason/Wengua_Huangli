@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';
 import { hasNativeBridge } from './services/platform';
+import { haptic } from './services/haptic';
 import { App, prepareFirstPage } from './ui/App';
 // 选日子和今日共享布局，保留既有样式层叠顺序。
 import './ui/pick.css';
@@ -11,6 +12,8 @@ import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
 import { ios, iosSafari, keptParts, standalone } from './services/stays';
 import './redesign.css';
+// 手感：按下去的反应、撕页、盖章，压在各处样式之后
+import './ui/feel.css';
 // 选日与今日都用到这个按钮。分包单独带样式会让 Vite 等额外一次 CSS 往返才显示月历。
 import './ui/AddToCalendar.css';
 
@@ -26,7 +29,11 @@ if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView((
   requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
 });
 startAccounts(import.meta.env.MODE === 'site');
-if (hasNativeBridge()) afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
+if (hasNativeBridge()) {
+  afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
+  // 选中一格、一颗，轻轻震一下，和系统自带的转轮、开关一样；办成、没成各处自己震（services/haptic.ts）
+  document.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('[aria-pressed], [aria-selected], [role=radio], [role=switch], .alm-cell, input[type=checkbox], input[type=radio]')) haptic('tick'); }, true);
+}
 // 打开过「存到账号」的才下载、才联网（D-0041）
 if (keptParts().length) afterFirstView(() => void import('./services/keepSync').then((m) => m.startKeep(), () => {}));
 

@@ -8,7 +8,7 @@ import './shun.css';
 /** 冬至到元宵，今日页、选日子、「我的」都有这一行（N05-3）。 */
 export function GuonianGo({ today }: { today: string }) {
   const { zao, ya } = useRemind();
-  return guonian(today).open ? <a className="week-go" href="#/guonian"><span>{withGo(`过年安排：${guonianNext(today, zao, !!ya || biz())}`)}</span></a> : null;
+  return guonian(today).open ? <a className="week-go" href="#/guonian"><span><b>过年安排</b>{withGo(guonianNext(today, zao, !!ya || biz()))}</span></a> : null;
 }
 export function WeekGo({ today }: { today: string }) {
   const sun = new Date(`${today}T00:00:00Z`).getUTCDay() === 0;

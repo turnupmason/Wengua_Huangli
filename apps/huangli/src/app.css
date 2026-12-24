@@ -86,7 +86,6 @@ html[data-fs='3'] { font-size: 150%; }
   .app .app-main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
   .app .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
   .app .alm-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
-  .app .alm-toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 }
 /* 320 宽：品牌名收小但不藏（第三轮 L-11，y4） */
 /* 「官网」只在页脚和账号页底部（第三轮 L-11） */
@@ -138,18 +137,9 @@ html[data-fs='3'] { font-size: 150%; }
 @media screen and (prefers-color-scheme: dark) { .alm-bar { background: #2a261f; color: var(--mo); border: 1px solid var(--rule-2); } .alm-bar b { color: var(--ji); } }
 
 /* 详情：通用与专项、展开细节、分享 */
-.alm-scope { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); color: var(--mo-2); }
-.alm-scope:empty { display: none; } /* 条件都不成立时不留一个空框（走查 2026-12-20） */
-.alm-scope p { margin: 0; }
-.alm-scope p + p { margin-top: 6px; }
-.alm-scope b { color: var(--mo); }
 .alm-more { margin: 4px 0 8px; }
 .alm-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 var(--fs-md) var(--sn); color: var(--jin); }
-.alm-share { width: 100%; min-height: 46px; margin: 8px 0 10px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 分享图上加一行字（第四轮 E-07） */
-.alm-share-note { display: grid; gap: 4px; margin: 12px 0 8px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.alm-share-note input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
-.alm-share-note small.is-over { color: var(--xiong); } /* 第六轮 E-34 */
 .alm-empty-detail { margin: 0; padding: 20px; border-radius: 18px; border: 1px dashed var(--rule-2); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .alm-list { scroll-margin-top: 72px; }
 
@@ -188,7 +178,6 @@ html[data-fs='3'] { font-size: 150%; }
 .today-ziliao { padding: 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-ziliao h2 { margin: 0; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.06em; color: var(--mo); }
 .zl-lead { margin: 2px 0 12px; font-size: var(--fs-sm); line-height: 1.6; color: var(--mo-3); }
-.alm-hours { margin: 12px 0 4px; font: var(--fs-md)/1.75 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 十二时辰格 */
 .zl-cap { margin: 0 0 6px; font: 600 var(--fs-md) var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .zl-cap b { color: var(--jin); }
@@ -401,10 +390,6 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .app summary:focus-visible { outline: 3px solid var(--jin); outline-offset: 2px; border-radius: 6px; }
 /* 「和你家的配合」各行不再跟着卡片底色变绿或变红（n4 B3：坏消息是绿字；m3：大凶卡里「有利」也是红字）。
    PickView 给各行加上 is-warn／is-good／is-bad 后按下面上色：△ 琥珀，✕ 红，✓ 绿；没加之前一律中性字色。 */
-.alm-xz p:not(.alm-why-note) { color: var(--mo); }
-.alm-xz p.is-warn { color: var(--amber); }
-.alm-xz p.is-good { color: var(--ji); }
-.alm-xz p.is-bad { color: var(--xiong); }
 /* 全年视图「只看周末」：原生 13×13 复选框放大（n4） */
 .alm-year-wk input { width: 22px; height: 22px; accent-color: var(--ji); }
 /* 放大字号时候选列表改上下排，文字栏不只剩五六个字宽（L-03） */
@@ -623,6 +608,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
+.zw::before { content: '\200B'; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }
 .alm-year-wk button { white-space: nowrap; }
@@ -633,7 +619,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-24：页内跳转、点「更多 ›」「看十二时辰 ›」后，小标题不被吸顶的顶栏盖住 */
 .app :is(h2, h3, .today-ask, .alm-list, .alm-jia, .today-hero, .alm-picked, details, .leaf-yiji) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 /* L-25：「时段外还有几个吉时」点按区不小于 44px（出日课复选框 .pro-check 已是 44 高） */
-.app .alm-xz-hours details > summary { min-height: 44px; display: flex; align-items: center; }
 /* L-20（u4）：桌面、平板上最小的说明字也不小于 14px */
 @media (min-width: 681px) { .app { --fs-xs: 0.875rem; } }
 /* L-43：邻月格、占位字、简繁分隔符对比度 */
@@ -775,7 +760,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-24：「不论办什么事」一句不再半透明（对比度不够 4.5）；「换」按钮宽也到 44；行内小链接点按区（原规则只在典籍样式里，选日子页没载入） */
 .leaf-sum small { opacity: 1; }
 .today-often-edit { min-width: 44px; min-height: 44px; }
-.app a.dj-inline, .app .alm-pick > .alm-src > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* 行内小链接和会员说明里的按钮；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
+.app a.dj-inline, .app :is(.alm-pick > .alm-src, .pick-sang-foot) > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* 行内小链接和会员说明里的按钮；按钮式的（日历上方那一句里）不跟着拉负边距，免得叠在一起 */
 /* L-20、L-03：日期、时间框（WebKit 下是文本框）用站内字体与字号，随字号档放大；不再是衬线白框 */
 :where(.app) input:where([type='date'], [type='time']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .alm-zang input:where([type='date'], [type='time'], [type='text']) { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -818,11 +803,13 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 .alm-notes > summary::before { content: '▸ '; white-space: pre; color: var(--zhu); }
 .alm-notes[open] > summary::before { content: '▾ '; }
 .alm-notes > p:first-of-type { margin-top: 0; }
-@media (max-width: 680px) {
-  /* L-12：选好了事以后，手机上不再留「按事选日 / 要看什么事？」两行大标题 */
-  .alm-page[data-folded] > .alm-pagehead { display: none; }
+/* L-12：选好了事以后，不再留「按事选日 / 要看什么事？」两行大标题；平板（681–999）原来漏了，两个标题叠着 */
+.app .alm-page[data-folded] > .alm-pagehead { display: none; }
+@media (max-width: 999px) {
   /* 标题藏了，它那一行的网格还在，下面多出 16px 空行（选日子比今日页低 20px，U-3）：去掉 head 这一行 */
   .alm-page[data-folded] { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
+}
+@media (max-width: 680px) {
   /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
   .app .alm-bar { display: none; }
 }
@@ -859,7 +846,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(44px, 2.2em);
@@ -872,7 +859,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
 }
 /* ---------- 第九轮 修7 U1（F41 B，D-0035）：大、特大、超大字号的手机今日首屏收紧，宜第一行回到底栏以上 ---------- */
 @media (max-width: 680px) {
@@ -896,7 +883,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 }
 @container (max-width: 327px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) body .app .today-nav .today-jump:has(.today-back) { grid-column: 1 / -1; justify-content: center; } }
 /* 「填生日」是独立按钮，保留完整点按区，不让扩展的伪元素盖住下一行的好时辰。 */
-body .app .today-page .leaf-chong-top.is-fill > button { min-height: 44px; margin: 0; padding: 0; font: inherit; }
 /* ---------- 第九轮 修7 U6：界面细节 ---------- */
 /* ios17-11：出行「能改期的挑个好日子；日子定了的，挑个好时辰。」折两行时行距太紧 */
 .app .alm-fixed-lead { line-height: 1.5; }

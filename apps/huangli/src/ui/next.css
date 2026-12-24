@@ -5,7 +5,7 @@
 :is(.home-days, .next-thing) :is(h2, h3) { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
-.app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--ji); font-weight: 600; text-underline-offset: 3px; }
+.app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
 .home-rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
@@ -16,11 +16,13 @@
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
-.app .home-acts button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--mo); }
+.app .home-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 几样里选一样的用实心，能开能关的用浅底 */
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .home-acts button:disabled { opacity: 0.45; cursor: default; }
 .home-form { display: grid; gap: 12px; padding: 12px; border-radius: 10px; background: var(--rule); }
+.is-card > .home-form:first-child { padding: 0; background: none; } /* 整张卡就是一张表的，不再套一层灰底 */
 .home-form > label { display: grid; gap: 4px; }
+.home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-names label { display: flex; align-items: center; gap: 12px; min-height: 48px; }
@@ -35,16 +37,19 @@
 .next-steps li > :is(time, a) { white-space: nowrap; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
-.next-more .is-sang :is(a, h3) { color: var(--mo); }
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
-.guonian h1 { margin: 0; padding: 0; font-size: var(--fs-xl, 22px); line-height: 1.4; }
+@media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 680px; margin-inline: auto; } } /* 电脑上和「提醒」「我的」一样宽，不拉满 */
 .guonian-day { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
 .guonian .home-rows li { grid-template-columns: 1fr; }
-.guonian .home-rows a + small { margin-left: 8px; }
+/* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
+.guonian .home-rows span:has(> a + small) { display: flex; align-items: baseline; gap: 10px; }
+.guonian .home-rows span > a:has(+ small) { flex: none; min-width: 7.6em; }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */
 .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); }
 .app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
 .home-open > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.home-turn { flex: none; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.home-open[aria-expanded='true'] > .home-turn { transform: rotate(90deg); }
 .home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
 .home-more .home-acts { align-items: center; gap: 0 16px; }
 .app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
@@ -58,12 +63,17 @@
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */
 .next-hush { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .next-hush input { flex: none; width: 22px; height: 22px; margin: 0; } /* r15-N10、r35f-5 */
-.next-quick { display: grid; gap: 4px; justify-items: start; padding: 4px 12px; border-radius: 10px; background: var(--rule); }
+.next-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; justify-items: start; padding: 6px 12px; border-radius: 10px; background: var(--zhu-soft); }
+.next-quick > * { grid-column: 1 / -1; }
+.next-quick > .next-link:has(~ .is-quiet) { grid-column: 1; }
+.next-quick > .is-quiet { grid-area: 1 / 2; }
+.next-quick.is-row { padding: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.app .next-quick.is-row > .next-link { position: relative; width: 100%; padding-right: 22px; font-weight: 400; }
+.app .next-quick.is-row > .next-link .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
 .next-quick > .home-form { width: 100%; box-sizing: border-box; padding-inline: 0; background: none; }
 .next-quick > .keep-note { padding: 0; background: none; }
-.app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ji); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
-.app .next-thing.is-sang :is(a, .next-link), .app .home-rows .is-sang a { color: var(--mo); }
-.next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 12px; border-radius: 10px; background: var(--rule); }
+.app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
+.next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; }
 .app .next-thing:has(> .keep-note .add-cal, > .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }

@@ -114,6 +114,7 @@ function DreamTool() {
   /** 只看不算次数的：朋友分享来的梦（r38-2）、「我的梦」里的（r21-7）。 */
   const [look, setLook] = useState<'friend' | 'mine' | null>(null);
   const [mine, setMine] = useState(readDreams);
+  useEffect(() => { const on = () => setMine(readDreams()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []); // 撤回以后重读（Feel.tsx）
   // 从「我的」点「我的梦」来的，停在清单上（p21c-3）
   const myRef = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]my=1/.test(location.hash)) requestAnimationFrame(() => myRef.current?.scrollIntoView?.({ block: 'start' })); }, []);
@@ -449,7 +450,7 @@ function DreamTool() {
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{tidy('存一份，清掉了也拿得回来')}<span aria-hidden="true"> ›</span></a> /* r08-31-3 */}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{tidy('存一份，清掉了也拿得回来')}<span className="go" aria-hidden="true"> ›</span></a> /* r08-31-3 */}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>
@@ -685,7 +686,7 @@ function DayTool() {
 function KeepJi({ death, who }: { death: string; who: string }) {
   const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
   const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
-  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
+  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
   const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
   return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
 }

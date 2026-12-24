@@ -78,7 +78,7 @@ describe('按月看吉日', () => {
 describe('分享链接', () => {
   it('网址：标题要用的放问号后，其余留在井号后不发给服务器', () => {
     const q = new URLSearchParams('e=banjia&m=2027-01&d=2027-01-23&v=上吉&off=-480&w=妈妈&s=abc');
-    expect(decodeURIComponent(shareHref('https://wengualabs.com/huangli/app/', 'banjia', '2027-01-23', q))).toBe('https://wengualabs.com/huangli/app/s/banjia/2027-01-23?v=上吉&off=-480#w=妈妈&s=abc');
+    expect(decodeURIComponent(shareHref('https://wengualabs.com/huangli/app/', 'banjia', '2027-01-23', q))).toBe('https://wengualabs.com/huangli/app/s/banjia/2027-01-23?v=1&off=-480#w=妈妈&s=abc'); // 等级写短代号（round30）
     expect(shareHref('http://127.0.0.1:6061/index.html#/today', 'today', '2026-12-24')).toBe('http://127.0.0.1:6061/s/today/2026-12-24');
   });
   it('标题写日期、星期、事、等级，和页面同一等级', () => {

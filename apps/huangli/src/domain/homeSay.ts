@@ -46,6 +46,10 @@ export interface Home {
   zao?: '23' | '24';
   /** 从来不看理发的：不说「理发改天」。 */
   noHair?: boolean;
+  /** 一件事都没问过的：只在周末说。 */
+  hairRare?: boolean;
+  /** 前几天说过「这天可以」的。 */
+  hairOn?: (d: string) => boolean;
 }
 /** 腊月廿三、廿四里不是他家送灶的那天，不提小年（乙 2、N15-5）。 */
 export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^腊月廿[三四]$/.test(lunar) && lunar.endsWith('三') !== (h.zao === '23');

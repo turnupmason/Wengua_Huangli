@@ -42,9 +42,9 @@ function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: str
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setTap(!open)}>
         <span><b>{tidyUser(o.title)}</b><span>{tidy(`${dayOf(o.date, today)}（${weekOf(o.date)}），${left(o.date, today)}`)}</span>
           {(o.lunar || o.note) && <small>{tidy([o.lunar && `农历${o.lunar}`, o.note].filter(Boolean).join('，'))}</small>}
-          {o.early && <small>{tidy(o.early)}</small>}</span><span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          {o.early && <small>{tidy(o.early)}</small>}</span><span className="home-turn" aria-hidden="true">›</span>
       </button>
-      {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span aria-hidden="true"> ›</span></a>{act}</div></div>}
+      {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
     </li>
   );
 }
@@ -177,7 +177,6 @@ export function FamilyDays() {
   useEffect(() => { if (wantJi() || wantShen() !== null) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
   const [said, setSaid] = useState('');
   const [picked, setPicked] = useState(false);
-  const [gone, setGone] = useState<HomeEntry | null>(null);
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
   // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
   const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));
@@ -193,7 +192,7 @@ export function FamilyDays() {
   };
   const acts = (x: HomeEntry) => <>
     {x.kind === 'birth' && x.from && !x.ta && (!x.mine || x.who !== undefined) && <button type="button" aria-label={`${x.name}的生日改过${x.solar ? '农历' : '公历'}`} onClick={() => swap(x)}>{x.solar ? '改过农历' : '改过公历'}</button>}
-    {x.ta ? <button type="button" aria-label={`去掉${x.name}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`改${x.name}的生日`}>去改</a> : <button type="button" aria-label={`去掉${x.name}`} onClick={() => { dropFamily(x.id); setGone(x); setPicked(false); setSaid(`去掉了：${x.name || '这个日子'}。`); }}>去掉</button>}
+    {x.ta ? <button type="button" aria-label={`去掉${x.name}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`改${x.name}的生日`}>去改</a> : <button type="button" aria-label={`去掉${x.name}`} onClick={() => { dropFamily(x.id); setPicked(false); setSaid(''); }}>去掉</button>}
   </>;
   return (
     <>
@@ -202,13 +201,13 @@ export function FamilyDays() {
         <h2>家里的日子</h2>
         <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。${stays('home')}。`)}</small></p>
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} />)}</ul>}
-        {open === 'add' ? <AddForm today={today} done={(s, p) => { setOpen(''); setGone(null); setPicked(!!p); setSaid(s); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); setSaid(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
-        {said && <p role="status">{tidyUser(said)}{gone && <button type="button" className="is-quiet" onClick={() => { const { id: _, mine: _m, who: _w, ta: _t, ...x } = gone; if (addFamily([x])) { setGone(null); setSaid('放回来了。'); } }}>撤回</button>}</p>}
+        {open === 'add' ? <AddForm today={today} done={(s, p) => { setOpen(''); setPicked(!!p); setSaid(s); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); setSaid(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
+        {said && <p role="status">{tidyUser(said)}</p>}
         {picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
-        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && !gone && <KeepNote cal={cal} />)}
+        {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
         {open === 'share' && <Share list={list} today={today} />}
-        {list.length > 0 && (!said || !!gone || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再放一次</button></p>)}
+        {list.length > 0 && (!said || hasNativeBridge()) && (fresh.length ? <CalendarButton key={cal.label} {...cal} /> : <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad([])}>再放一次</button></p>)}
       </section>
       <BabyDays today={today} />
     </>

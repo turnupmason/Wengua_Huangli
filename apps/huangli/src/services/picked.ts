@@ -86,6 +86,12 @@ export const lastMonth = (): string => readLast().m ?? '';
 export const lastEvent = (): EventId | undefined => { const { e } = readLast(); return EVENT_LIST.find((v) => v.id === e)?.id; };
 /** 理发改天这一句跟谁说（N18-P、L01-EE、r02-Q）：还没看过哪件事的，看过、定过理发的；只看别的事的不念叨。 */
 export const caresHair = (): boolean => { const { e, n } = readLast(); return !e || e === 'titou' || !!n?.titou || !!readPicked().titou?.length; };
+/** 一件事都没问过的：理发改天只在周末说，不天天念（N13g-4）。 */
+export const askedNone = (): boolean => !readLast().e && !readPicked().titou?.length;
+/** 说过「周六可以」的那几天：到了那天首句提一声（N11g-12）。 */
+const HAIR = 'huangli.hair';
+export const tellHair = (ds: string[]) => { try { localStorage.setItem(HAIR, ds.join()); } catch { /* 到那天不提 */ } };
+export const toldHair = (d: string): boolean => { try { return (localStorage.getItem(HAIR) ?? '').split(',').includes(d); } catch { return false; } };
 /** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
 export function following(today: string): EventId | undefined {
   const { e, d, n } = readLast(), seen = n?.[e] ?? [];

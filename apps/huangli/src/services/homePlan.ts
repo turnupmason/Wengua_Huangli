@@ -110,7 +110,7 @@ export function nextSang(today: string): { name: string; date: string } | undefi
 export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${mdOf(x.date)}（${weekOf(x.date)}）` : ''; };
 
 /** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
-interface Follows { name: string; date: string; lead: number; note: string; key: string; of: string }
+interface Follows { name: string; date: string; lead: number; note: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; key: string; of: string }
 function follows(x: Coming): Follows[] {
   const own = readFollow();
   return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v } : {}) }]; });
@@ -122,7 +122,7 @@ function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。' }));
   // 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）；日子是估的，能改
-  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return ([['水电验收', 0.25, '水管打压、开关插座逐个试，封墙前把管线拍下来。'], ['量门、量橱柜', 0.45, '门和橱柜先约人上门量，做好多半还要三四周。'], ['墙面、瓷砖验收', 0.7, '刷漆前看一遍：墙平不平，砖有没有空响。'], ['约保洁、清垃圾', 0.92, '柜子装完再打扫，搬家的车也可以先问价。']] as const).map(([name, k, note]) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note: `${note}${guess}` })); }
+  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return ([['水电验收', 0.25, '水管打压、开关插座逐个试，封墙前把管线拍下来。'], ['量门和橱柜', 0.45, '门和橱柜先约人上门量，做好多半还要三四周。'], ['墙面瓷砖验收', 0.7, '刷漆前看一遍：墙平不平，砖有没有空响。'], ['约保洁清垃圾', 0.92, '柜子装完再打扫，搬家的车也可以先问价。']] as const).map(([name, k, note]) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note, guess })); }
   return [];
 }
 /** 往回 n 天到往后定好的，去掉改期的。 */
@@ -174,7 +174,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
   const shop = biz();
   const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
-  const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note }));
+  const next = followRows(today).map((x): Soon => ({ name: x.name, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: true, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? '') }));
   const due = jiaDue(jiaNow(), today);
   const baby = due ? [{ name: '预产期', date: due, show: plus(due, -14), is: true, hash: FAMILY_HASH, note: BAG, due: true }] : [];
   return [...home, ...fest, ...next, ...baby];
@@ -299,7 +299,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     }
     for (const [at, x] of ms) out.push({ rank: 1, at: `${at}T10:00`, title: `${x.who.join('、')}满${x.n}个月了`, body: '翻一下接种本，这个月有针要打的先约好；没有的，量量身高体重，记一笔。', hash: `#/today?d=${at}` });
   }
-  if (r.picked) for (const f of followRows(today)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}`, hash: `#/today?d=${f.date}` });
+  if (r.picked) for (const f of followRows(today)) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T${f.lead > 1 ? '10:00' : '20:00'}`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}${f.guess ?? ''}`, hash: `#/today?d=${f.date}` });
   // 「先放着，到时问我」的（r14-C）
   if (r.picked) for (const x of heldDates(today)) out.push(isSecret(x.name, x.event) ? { rank: 1, at: `${x.at}T10:00`, title: '你先放着的那天，定不定？', body: '点开再看一眼。', hash: x.hash } : { rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
   if (r.picked) for (const x of past(today, 366)) for (const f of afterNotes(x)) out.push(isSecret(x.name, x.event) ? { rank: 1, at: `${f.at}T10:00`, title: hushLeft(0), body: '点开看。', hash: f.hash } : { rank: 1, at: `${f.at}T10:00`, title: f.title, body: f.body, hash: f.hash });

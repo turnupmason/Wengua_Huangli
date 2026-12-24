@@ -44,7 +44,7 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
       <h3>{tidy(`${label}，${mdOf(date)}（${weekOf(date)}）`)}</h3>
       <p>{tidy('日子按过世那天数，是定的，照常办，不用另挑。')}</p>
       {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" />}
-      <p><a href="#/tuisuan/zuoqi">回做七排期<span aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a></p>
     </section>
   );
 }
@@ -104,7 +104,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
       </li>)}</ul>
       <div className="home-form"><label><span>{tidy('别的日子，自己填')}</span><DateBox type="date" min={today} value={rows.some((r) => r.d === sel) ? '' : sel} onChange={(e) => setSel(e.target.value >= today ? e.target.value : '')} /></label>{!rows.some((r) => r.d === sel) && pick}</div>
       {err && <p role="alert">{tidy(err)}</p>}
-      <p>{!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{tidy('填上生日，冲你的那天替你去掉')}<span aria-hidden="true"> ›</span></a>} {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span aria-hidden="true"> ›</span></a>} <a href="#/pick">换一件事<span aria-hidden="true"> ›</span></a></p>
+      <p>{!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{tidy('填上生日，冲你的那天替你去掉')}<span className="go" aria-hidden="true"> ›</span></a>} {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span className="go" aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span className="go" aria-hidden="true"> ›</span></a>} <a href="#/pick">换一件事<span className="go" aria-hidden="true"> ›</span></a></p>
     </section>
   );
 }

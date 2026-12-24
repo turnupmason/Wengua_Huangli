@@ -5,7 +5,7 @@
  * 每个月的原因、三奇紫白与《永吉通书》星表都收进「展开」。
  */
 import { useContext, useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, Zw } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
@@ -30,7 +30,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const ymd = (d: string) => `${Number(d.slice(0, 4))}年${md(d)}`;
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
-const Ymd = ({ d }: { d: string }) => <Keep>{Number(d.slice(0, 4))}年<wbr />{md(d)}</Keep>;
+const Ymd = ({ d }: { d: string }) => <Keep>{Number(d.slice(0, 4))}年<Zw />{md(d)}</Keep>;
 type F = { shan: string; place: string; jian: string; birth: string; year: string };
 
 /** 月份四档：服务器给「书上看好／平／不宜」；「平」里有整月稍有不利（年克、月克、五黄等）的另标「稍差」。 */

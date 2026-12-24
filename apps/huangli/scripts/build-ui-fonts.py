@@ -20,8 +20,10 @@ sample = {'400': '\u3000丁上丑丙业乘买事井交产亲任修借做像入�
 tools = ''.join(re.findall(r"label: '([^']+)'", Path('src/ui/dianji/DianjiView.tsx').read_text('utf8')))
 # 第九轮 iOS 终版（真 Safari 截图）：首屏、详情页顶几句加粗的固定说法，缺字回落到别的字体时同一句粗细不一；把这几句的字补进 600
 bold = '对「」来说：要先在上面选新郎、新娘的生肖，才按两人看这天；下面先是不论办什么事的通用说法（不影响）这类大事最好另挑日子不知从哪读起？按要办的事先读这几篇自己家用还是替客户出单'
+# 2026-12-23：每页大标题统一成 600（「我的」「提醒」「过年安排」……），一行里不能一半回落
+titles = '我的提醒与小组件过年安排这一下周怎么安排人情账过得顺不顺存一份资料'
 for weight in (400, 600, 900):
-    want = {ord(ch) for ch in common + sample[str(weight)] + (labels if weight != 900 else '') + (tools + bold if weight == 600 else '') if ch != ' '}
+    want = {ord(ch) for ch in common + sample[str(weight)] + (labels if weight != 900 else '') + (tools + bold + titles if weight == 600 else '') if ch != ' '}
     font = make_serif(source, weight, want)
     dest = out / f'ui-{weight}.woff2'
     font.save(dest)

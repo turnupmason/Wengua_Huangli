@@ -315,7 +315,7 @@ export default function HehunTool() {
         {/* 第五轮 I-38：存了几套「我家」时可以切（替女儿合婚） */}
         <SetPick />
         {/* 2026-12-16：哪一套填了生日就一直留这一行，切到没填的那套时按钮变灰，下面不跳 */}
-        {myBirth ? <p className="dj-chips pro-wide"><b>{tidy('你的生日填到')}</b><button type="button" onClick={() => set(man)}>男方</button><button type="button" onClick={() => set(woman)}>女方</button></p> : store.sets.some((x) => x.birth || x.nvBirth) && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
+        {myBirth ? <p className="dj-chips pro-wide"><b>{tidy('你的生日填到')}</b><button type="button" onClick={() => set(man)}>男方</button><button type="button" onClick={() => set(woman)}>女方</button></p> : store.sets.some((x) => x.birth || x.nvBirth) && !(hasJia && Object.entries(jiaFill).every(([k, v]) => (form as Record<string, unknown>)[k] === v)) /* 已经是我家的生日，点了什么也不会变 */ && <p className="dj-share pro-wide"><button type="button" style={WIDE} disabled={!hasJia} onClick={() => set(jiaFill)}>{hasJia ? '用我家的生日' : '这一套没有填生日'}</button></p>}
         {/* N17-4：存过的 TA 点一下就填，不再打一遍 */}
         {ta && <p className="dj-chips pro-wide"><b>{tidyUser(`${ta.name}的生日填到`)}</b><button type="button" onClick={() => set({ md: ta.birth, mt: '', mz: undefined })}>男方</button><button type="button" onClick={() => set({ fd: ta.birth, ft: '', fz: undefined })}>女方</button></p>}
         {/* 第十轮 p24-10：男方、女方各一块，标题写在上面，填到一半分得清 */}

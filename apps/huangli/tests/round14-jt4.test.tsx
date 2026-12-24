@@ -432,7 +432,7 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const share = await shareOf(r);
       expect(noBig(share.split('\n')[1])).toBe(noBig(T(r, '.leaf-sum'))); // D-0042（L01-5）：页面整句换成首句＋原因，分享和页面比结论，不逐字比
       if (!/吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
-      expect(sum).toMatch(/理发[^。]*(不宜|都忌|改天)|小事也都不宜/); // 合并 pk5 K11：穿耳洞可选为谁办，小马一个人默认按本人（J14），这天穿耳洞也只到平，总评落到「小事也都不宜」
+      expect(sum).toMatch(/大事最好另挑日子/); expect(sum).not.toMatch(/理发/); // 2026-12-23：除夕到初三理发店都关着，首句不提；忌栏、格子照列
       r.unmount();
     }, 30000);
   }

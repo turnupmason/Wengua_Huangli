@@ -21,8 +21,8 @@ describe('首页与提醒', () => {
     at('2027-01-05'); put({ 'huangli.picked.v1': { zhuangxiu: ['2027-01-04'] } });
     const { followRows } = await import('../src/services/homePlan');
     const xs = followRows('2027-01-05');
-    expect(xs.map((x) => x.name)).toEqual(['水电验收', '量门、量橱柜', '墙面、瓷砖验收', '约保洁、清垃圾']);
-    expect(xs.every((x) => /哪天跟工长对一下/.test(x.note))).toBe(true);
+    expect(xs.map((x) => x.name)).toEqual(['水电验收', '量门和橱柜', '墙面瓷砖验收', '约保洁清垃圾']);
+    expect(xs.every((x) => /哪天跟工长对一下/.test(x.guess ?? ''))).toBe(true);
     expect(xs[0].date).toBe('2027-01-19');
     put({ 'huangli.nextask.v1': { 工期: '30' } });
     expect(followRows('2027-01-05')[0].date < '2027-01-19').toBe(true);
@@ -121,8 +121,8 @@ describe('页面', () => {
   it('装修完才搬的：那个月没有好日子，直接停在最近的好日子；自己翻回去的不动（N24f-5）', async () => {
     at('2026-12-30', 21);
     const ls = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1990-08-14', nvBirth: '1992-03-03' }] }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-25'] } };
-    expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/当前 3月6日（周六）：次吉[\s\S]*从2月23日列起/);
-    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls, act: tap(/^‹$|上个?月/) })).txt).toMatch(/当前 2月23日/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/当前\s*3月6日（周六）：次吉[\s\S]*从2月23日列起/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls, act: tap(/^‹$|上个?月/) })).txt).toMatch(/当前\s*2月23日/);
   }, 90_000);
   it('没填生日、刚办完一件的，App 里问要不要每晚说一声（N03f-1）', async () => {
     at('2026-12-24', 18); vi.stubGlobal('Capacitor', { isNativePlatform: () => true });

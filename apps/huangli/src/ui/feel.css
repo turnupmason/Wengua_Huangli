@@ -1,0 +1,152 @@
+/* 手感（2026-12-23，创始人：使用感觉、反馈也是留人的要紧事）。一处管全站；e2e/press-audit.cjs 逐个量，没反应的算错。 */
+
+/* 按下去立刻浅一层、缩一点，松手慢慢回来，快点一下也看得见。iPhone 自带的灰方块不要。 */
+.app { -webkit-tap-highlight-color: transparent; --press: color-mix(in srgb, var(--mo) 9%, transparent); }
+.app :where(button, a, summary, select, input, label) { touch-action: manipulation; } /* 连着点「›」不会把页面放大 */
+.app :where(button, summary, .app-tabbar a, .app-tabs a) { -webkit-user-select: none; user-select: none; }
+.app :where(button, a, summary, label, select) { transition: opacity .3s ease-out, scale .3s cubic-bezier(.2, 1.4, .4, 1); }
+.app :is(button:enabled, a[href], summary, select, label:has(input:enabled)):active:not(:has(:is(button, a[href], select):active)) { opacity: .5; scale: .97; box-shadow: inset 0 0 0 100vmax var(--press); transition-duration: .04s; } /* 整行都有一层底色：字少的宽行只淡几个字看不出来 */
+.app :is(summary, .app-main a[href]:has(> div, > p)):active { scale: .985; }
+
+/* 点开的那一段淡淡出来，不是一下子蹦出来；收起不等 */
+.app details::details-content { opacity: 0; }
+.app details[open]::details-content { opacity: 1; transition: opacity .28s ease-out; }
+
+/* 撕页、翻月（ui/swipe.ts） */
+.app :is(.leaf, .alm-grid:not(.as-list)) { touch-action: pan-y pinch-zoom; }
+.is-torn { position: fixed !important; z-index: 15; margin: 0 !important; overflow: hidden; pointer-events: none; will-change: transform; transform-origin: 50% 0; }
+
+@media (prefers-reduced-motion: reduce) { .app :is(button, a, summary, select, label):active { scale: none !important; } }
+
+/* 去处：一行一件，箭头靠右，细线隔开。全站只这一种写法；夹在一句话里的才带下划线 */
+.app :is(.go-rows > :is(a, button, p), .week-go, .leaf .ta-add) { position: relative; display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn); text-align: left; text-decoration: none; }
+.app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) { padding-right: 22px; cursor: pointer; }
+.app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
+.app :is(.go-rows > *, .week-go > span) > b { margin-right: .5em; font-weight: 600; }
+.app .today-next.go-rows { display: block; padding-block: 0; }
+.app .today-next.go-rows > :first-child { border-top: 0; }
+
+/* 每页的大标题：一样的字号、字重，和下面卡片左边对齐 */
+.app :is(.remind-page, .home-days) > h1 { margin: 4px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: .04em; color: var(--mo); }
+.app .remind-page > .week-go { padding: 14px 38px 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.app .remind-page > .week-go .go { right: 16px; }
+
+/* 新来的：填生日那句是这一页最要紧的一步，给一整条 */
+.app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 46px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
+.app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
+/* 好时辰：整行能点，不画下划线 */
+.app .today-page .leaf-hours > button { position: relative; width: calc(100% + 8px); padding-right: 24px; text-align: left; text-decoration: none; }
+.app .today-page .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+
+/* 分享那几颗排满一行，剩下的一颗自己占一行 */
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+
+/* 日期一行：左右箭头、几号周几、「看周六」 */
+@media (max-width: 680px) {
+  .app .today-nav { margin-inline: -10px -4px; column-gap: 0; }
+  .app .today-nav .today-jump:not(:empty):not(:has(.today-back + .today-back)) { min-width: 4.9rem; }
+  .app .today-nav .today-jump button:not(.today-back) { border-color: transparent; padding-inline: 6px; }
+
+  /* 宜忌：印章在上，事项用满一栏，老叫法接在后面不另起一行；两颗「展开」都在栏底，一样高 */
+  .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px; padding: 8px 6px 6px 14px; }
+  .app .today-page .leaf-yiji > .is-yi { padding-left: 18px; }
+  .app .today-page .leaf > .leaf-yiji > .leaf-below { padding-inline: 18px; }
+  /* 没有宜的日子上下排：「宜」和那句话并一行，忌的几件排两列 */
+  .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji { padding-left: 18px; }
+  .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .today-page .leaf-yiji > .is-yi:has(.none) { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+  .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) > i { width: 30px; height: 30px; font-size: 18px; }
+  .app .leaf-yiji > :is(.is-yi, .is-ji) > div { display: flex; flex-direction: column; align-items: flex-start; }
+  .app .today-page .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; margin: auto 0 0; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }
+}
+.app .leaf-yiji > .leaf-ji-note.is-foot { grid-column: 1 / -1; margin: 0; padding: 10px 18px; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--mo-2); }
+/* 时辰格上的小签（冲你、长途避）和「现在」一样骑在上边线上，格子里不留一截空；交节那天的字长，仍在格子里 */
+.app .zl-clock li:not(.is-pre) { position: relative; }
+.app .zl-clock li[data-lv]:not(.is-pre) .zl-now:is(.is-pre, .is-far) { position: absolute; top: -.85em; left: 50%; transform: translateX(-50%); max-width: none; margin: 0; padding: 0 5px; border-radius: 999px; background: var(--leaf); font-size: var(--fs-xs); line-height: 1.3; box-shadow: inset 0 0 0 1px currentColor; white-space: nowrap; }
+/* 设置面板：打开时底下压暗一层，一眼看出现在在改设置；从按钮那头展开 */
+.app .app-fs-menu { box-shadow: 0 18px 40px -16px rgba(31, 28, 23, 0.45), 0 0 0 100vmax rgba(31, 28, 23, 0.3); transform-origin: 80% 0; animation: panel-in 0.18s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.app .app-aa[aria-expanded='true'] { color: var(--mo); font-weight: 600; background: var(--zhu-soft); }
+@keyframes panel-in { from { opacity: 0; scale: 0.96; } }
+@media (prefers-reduced-motion: reduce) { .app .app-fs-menu { animation: none; } }
+/* 「查看明天」旁边不并排两个箭头 */
+.app .today-page .leaf-hours:has(.today-past button) > button { padding-right: 4px; }
+.app .today-page .leaf-hours:has(.today-past button) > button .go { display: none; }
+
+/* 首屏四样要在底栏以上（e2e/today-fold.cjs）：重复的、空着的都收掉 */
+@media (max-width: 680px) {
+  .app .today-page .leaf-week { min-height: 1.4em; }
+  .app .today-page .leaf-week .leaf-wk { display: none; } /* 正上面那排已写周几 */
+  .app .today-nav + .today-night { margin: -13px 0 1px; line-height: 1.3; font-size: var(--fs-xs); } /* 贴着日期，不另占一行 */
+  .app .today-nav:has(+ .today-night) .today-date > span { translate: 0 -7px; }
+  .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
+  .app .today-page .leaf-body { padding-bottom: 1px; }
+  .app .today-page .leaf-foryou > .fm-daily { min-height: 36px; margin-block: 0 -6px; }
+  .app .today-page .leaf-foryou + .leaf-hours { margin-top: -4px; }
+  .app .today-page .leaf-foryou + .leaf-hours > button, .app .today-page .leaf-foryou + .leaf-hours .today-past button { min-height: 38px; }
+  .app .today-page .today-picked button { min-height: 40px; }
+  .app .today-page .leaf-tags { margin-block: 1px 0; }
+  /* 日期底下有两行话的那天（过节又有宝宝第几天），再收一点 */
+  .app .today-page .leaf-body:has(> p.leaf-extra ~ p.leaf-extra) > p.leaf-extra { line-height: 1.45; }
+  .app .today-page .leaf-body > p.leaf-extra a { padding: 0; }
+  .app .today-page .leaf-body:has(> p.leaf-extra ~ p.leaf-extra) > .leaf-foryou + .leaf-hours { margin: -8px 0 -5px; }
+}
+.app .fm-slow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.app .fm-slow > button { margin-right: 0; }
+.app .fm-slow > .fm-best { order: 1; flex: 1 1 100%; } /* 「一件件看」跟在那句后面，不另占一行 */
+
+/* ---- 选日子 ---- */
+/* 页顶的结论：哪天、好不好，一眼看到；「查看依据」小一号靠右 */
+.app .alm-pick > .pick-brief > button:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1 1 100%; text-align: left; font: 400 var(--fs-md)/1.5 var(--sn); }
+.pick-brief .pb-k { flex-basis: 100%; color: var(--mo-2); font-size: var(--fs-sm); line-height: 1.4; }
+.pick-brief .pb-d { color: var(--mo); font: 600 var(--fs-xl)/1.4 var(--hd); }
+.pick-brief .pb-d > i { display: none; }
+.pick-brief .seal { padding: 1px 9px; font: 600 var(--fs-md)/1.5 var(--hd); }
+.pick-brief .pb-go { margin-left: auto; color: var(--mo-2); font-size: var(--fs-sm); }
+.app .alm-pick > .pick-brief.is-good { padding: 10px 14px; border-color: color-mix(in srgb, var(--ji) 45%, transparent); }
+/* 一句话的说明不套灰框，几句挨着才像一段话；出错的仍有底色 */
+.app .alm-state:not(.is-error) { padding: 0; border-radius: 0; background: none; }
+.app .alm-state:not(.is-error) button:not(.dj-inline) { border-color: var(--rule-2); color: var(--mo); }
+/* 月历下面的几样工具：收着时是整行可点的一条，不再框里套框 */
+.app .pick-mine:has(> small) { position: relative; margin: 0; padding: 12px 28px 12px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
+.app .pick-mine:has(> small) > .pick-mine-go { display: block; min-height: 0; padding: 0; border: 0; text-align: left; }
+.app .pick-mine:has(> small) > .pick-mine-go::before { content: ''; position: absolute; inset: 0; }
+.app .pick-mine:has(> small)::after { content: '›'; content: '›' / ''; position: absolute; right: 4px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+.app .pick-mine:has(> small) > small { margin-top: 2px; }
+.app :is(.alm-state, .leaf-sum) > small > button.dj-inline { position: relative; }
+.app :is(.alm-state, .leaf-sum) > small > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
+.app .alm-state .dj-inline { min-height: 0; margin-left: 0; padding: 0; border: 0; }
+.app .alm-state > .dj-inline + .dj-inline { margin-left: 14px; }
+.app .alm-state .pick-sang button { margin: 0; }
+.app .alm-state .pick-sang button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
+@media (max-width: 680px) {
+  /* 页顶一列一个起点：结论一整张卡，说明一整行；「我家」和「更换事项」并排 */
+  .app .alm-pick.is-folded > .pick-brief { grid-column: 1 / -1; margin-top: 8px; padding: 10px 14px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); }
+  .app .alm-pick.is-folded > .pick-brief.is-good { border-color: color-mix(in srgb, var(--ji) 45%, transparent); background: color-mix(in srgb, var(--ji) 8%, transparent); }
+  .app .alm-pick.is-folded:has(> .pick-brief ~ .alm-jia:not([open])) > .alm-picked { grid-column: 1; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) { grid-column: 1 / -1; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary { justify-content: space-between; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about-s { display: none; }
+}
+/* 选中那天下面的四颗按钮，两两一样宽 */
+@media (max-width: 680px) {
+  .app .pick-now-row + .pick-cal-slot { gap: 8px; margin-bottom: 14px; }
+  .app .pick-cal-slot.is-minor > .leaf-fang:only-child { padding: 0; text-align: left; } /* 已定的那天只剩一颗，和下面几行左边对齐 */
+  .app .pick-now-row + .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { flex: 1 1 calc(50% - 4px); justify-content: center; font-size: var(--fs-md); }
+}
+/* 候选：选中的那天铺一层底色，左边一道，字不贴框；字和标题左边对齐 */
+.app .alm-list h3 { margin-inline: 0; }
+.app .alm-list > ul { margin-inline: -10px; }
+.app .alm-list li button { padding: 12px 10px; }
+.app .alm-list button.on { background: var(--zhu-soft); box-shadow: inset 3px 0 0 var(--mo); }
+.app .alm-list li:has(> button.on), .app .alm-list li:has(> button.on) + li { border-top-color: transparent; }
+.app .alm-pick > .week-go { margin-top: 10px; } /* 上面多半是一张卡片，线不贴着卡边 */
+.app .alm-pick:has(.next-ask a[href='#/guonian']) > .week-go { display: none; } /* 定好那张卡里已经在说过年 */
+/* 已定的那天：名目、还有几天，右边盖一个「定」；刚点「就定这天」时看着它盖下去 */
+.app .pick-fixed { position: relative; }
+.app .pick-fixed > h3:has(+ .pick-stamp) { padding-right: 60px; }
+.app .pick-fixed > .pick-stamp { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--mo); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px var(--mo); color: var(--mo); font: 600 24px/1 var(--hd); rotate: -8deg; opacity: .82; }
+.app .pick-fixed > .pick-stamp.is-new { animation: stamp .34s cubic-bezier(.2, .9, .3, 1.15) .1s backwards; }
+@keyframes stamp { from { opacity: 0; scale: 1.6; /* 再大就撑宽页面，底栏跟着沉一下 */ rotate: -22deg; } 55% { opacity: 1; scale: .92; rotate: -8deg; } }
+@media (prefers-reduced-motion: reduce) { .app .pick-fixed > .pick-stamp.is-new { animation: none; } }
+.pick-left b { margin: 0 2px; font: 600 var(--fs-2xl)/1.2 var(--hd); vertical-align: -.06em; }

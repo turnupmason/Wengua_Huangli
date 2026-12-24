@@ -18,21 +18,21 @@ export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './share
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 /**
  * 二维码边长（像素）。第六轮 E-05、E-17：微信压缩（缩到一半宽、JPEG）后也要扫得出，模块不小于 6 像素。
+ * 网址长时换低一档纠错，格子不低于 6 像素（2026-12-23：原来码比预留的格子大，短版压出了纸边）；再长也不出 box。
  * 改版（2026-12-17 创始人：「分享的东西 UI 不太好看，而且很空」）：码放进底部撕页栏左边，旁边写品牌、网址，不再孤零零一块白方居中、上面空一大截。
  */
 const QR = 300;
 /** 在 (x, y) 左上角画二维码（白底含四格静区），返回边长。 */
 export function drawQr(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, box = QR): number {
-  const q = qrcode(0, 'M');
-  q.addData(text);
-  q.make();
-  const n = q.getModuleCount();
-  const cell = Math.max(5, Math.floor(box / (n + 8)));
+  const make = (level: 'M' | 'L') => { const q = qrcode(0, level); q.addData(text); q.make(); return { q, n: q.getModuleCount(), cell: Math.floor(box / (q.getModuleCount() + 8)) }; };
+  let c = make('M');
+  if (c.cell < 6) c = make('L');
+  const { q, n, cell } = c;
   const size = cell * (n + 8);
   ctx.fillStyle = '#fffcf4'; // 直接印在纸上，不贴一块白方；深色图也留浅底，不然扫不出
   ctx.fillRect(x, y, size, size);
   ctx.fillStyle = '#1f1c17';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x + (c + 4) * cell, y + (r + 4) * cell, cell, cell);
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) ctx.fillRect(x + (k + 4) * cell, y + (r + 4) * cell, cell, cell);
   return size;
 }
 
@@ -671,7 +671,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
 function shortFooter(ctx: CanvasRenderingContext2D, yFoot: number, qr: string | undefined, ink: string) {
   const IL = PAD + 64, IR = W - PAD - 64;
   rule(ctx, yFoot, true);
-  const size = qr ? drawQr(ctx, qr, IL - 20, yFoot + 24, 270) : 0;
+  const size = qr ? drawQr(ctx, qr, IL - 20, yFoot + 10, 296) : 0;
   const tx = IL + (size ? size + 20 : 0);
   drawBrand(ctx, tx, yFoot + 118, `600 54px ${SERIF}`, ink, 'left');
   ctx.textAlign = 'left';

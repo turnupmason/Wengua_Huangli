@@ -4,6 +4,7 @@ import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
+import { haptic } from '../services/haptic';
 import { fixDay, openDates } from '../services/homeLine';
 import { loadStore } from '../services/jia';
 import { markCal } from '../services/picked';
@@ -48,7 +49,7 @@ export async function deliverIcs(days: IcsDay[], name: string): Promise<string> 
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
     const list = days.map((d) => ({ ...say(hushDay(d, pickOf(d.url).ev?.id)), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
-    if (native !== null) return native;
+    if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const n = list.length === 1 ? [list[0].ahead || []].flat() : [];
     const at = list.length > 1 && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : list.length > 1 && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : list.every((d) => d.morning) ? '当天上午 10 点' /* r06-32-5 */ : list.length === 1 && list[0].late ? (list[0].at ? '当天提前 2 小时' : '当天早上 8 点') : `${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}前一天晚上 8 点${list.length === 1 && list[0].dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}${list.length === 1 && list[0].then ? '、第二天上午 10 点' : ''}`;

@@ -7,6 +7,7 @@
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIAC, showLabel, tierOf, type Couple, type EventId, type ZongTier } from '../src/domain/almanacShared';
 import { chongZhi, dateLabel, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
+import { full } from '../src/domain/shareLink';
 import { todayShare } from '../src/domain/todayShare';
 import { leafAnswer, oftenOf } from './almanac';
 import { gengxinPage } from './gengxin';
@@ -44,13 +45,13 @@ function dayCard(date: string) {
 
 function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   const name = { jiaqu: '结婚', banjia: '搬家', chuxing: '出行', kaiye: '开业', qiyue: '签约' }[ev as string] ?? showLabel(EVENT_LIST.find((e) => e.id === ev)!.label);
-  const zhi = (k: string) => { const z = q.get(k) ?? ''; return ZODIAC.some((x) => x.zhi === z) ? z : undefined; };
+  const zhi = (k: string) => { const z = full(k, q.get(k) ?? ''); return ZODIAC.some((x) => x.zhi === z) ? z : undefined; };
   const couple: Couple | undefined = zhi('b') || zhi('g') ? { ...(zhi('b') ? { bride: zhi('b') } : {}), ...(zhi('g') ? { groom: zhi('g') } : {}) } : undefined;
   const off = /^-?\d{1,3}$/.test(q.get('off') ?? '') && Math.abs(Number(q.get('off'))) <= 840 ? Number(q.get('off')) - 480 : 0;
   // 婚嫁规则要至少一方生肖才能判
   const got = ev === 'jiaqu' && !couple ? undefined : oftenOf(date, 1, [{ e: ev, couple }], off ? () => off : undefined).days[0].tiers[0];
   // 分享人按自己家算的等级和通用的不同：不照抄网址里那一等（谁都能改），也不拿通用的去打架，标题只写日子和事
-  const said = q.get('v');
+  const said = full('v', q.get('v') ?? '');
   const tier: ZongTier | undefined = got && (!said || said === got.tier) && TIERS.includes(got.tier) ? got.tier : undefined;
   const leaf = leafAnswer(date);
   const chong = ZODIAC.find((z) => z.zhi === chongZhi(leaf.ganzhi))!.animal;
@@ -95,8 +96,16 @@ function landing(title: string, desc: string, own: string, path: string, hant: b
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (function () {
-  var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^(lang|e|m|d)=/.test(x); });
-  var h = location.hash.slice(1);
+  // 短代号换回原来的字（src/domain/shareLink.ts 的 full，同一套）；旧链接里是整字的，原样过
+  var Z = '子丑寅卯辰巳午未申酉戌亥', T = ['', '上吉', '次吉', '平', '凶', '大凶'];
+  function full(x) {
+    var i = x.indexOf('='), k = x.slice(0, i), v = x.slice(i + 1), w = v;
+    if (/^v0?$/.test(k) && T[+v]) w = T[+v];
+    else if (/^(hs|b|g|w)$/.test(k) && /^[a-l]+[2-9]?$/.test(v) && v !== 'self') w = v.replace(/[a-l]/g, function (c) { return Z['abcdefghijkl'.indexOf(c)]; });
+    return w === v ? x : k + '=' + encodeURIComponent(w);
+  }
+  var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^(lang|e|m|d)=/.test(x); }).map(full);
+  var h = location.hash.slice(1).split('&').map(full).join('&');
   // 网址前面有没有 /huangli 都回到同一个 App（本机预览没有前缀）
   location.replace(location.pathname.replace(/\\/s\\/.*$/, '/') + ${JSON.stringify(path)} + (q.length ? '&' + q.join('&') : '') + (h ? '&' + h : ''));
 })();
