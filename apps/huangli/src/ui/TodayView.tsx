@@ -419,7 +419,7 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   // 大事不宜的日子写「非办不可」，不然不知道到底能不能办（p16-9）；收短，一行放得下
   // 当天有定好的那件：说它的钟点，没有钟点的照约好的来，不推别的时辰（C1、N20-8）；忌日、做七不挑钟点
   const said = own || (due ? (isMemo(due) ? (xiang ? `上香、上坟挑 ${xiang}` : '上香照家里平常的时间，不用挑钟点') : `${day}照定好的时间来`) : hours ? `${still ? `${badDay ? '非办不可的，' : ''}今天还能用：` : badDay && !trip /* 出车那天紧挨着「避开 11–13 点」，写「非办不可」像是说开车（N12g-3） */ ? '非办不可就挑' : '平常办事挑'}${hours}`
-    : quiet ? (eveAt || `${day}照常过，不用挑时辰`) : jieNext ? `明天凌晨 ${jie!.at.slice(3)} 交${jie!.name}，平常事照常` : jieEve ? `今晚 ${jie.at} 交${jie.name}，平常事照常` : still ? leftSay(g) : date === clock.day && clock.h >= 17 && z.hours.some(jieClock) ? '今天的好钟点过了，平常事照常' /* 晚上不再讲早上交节的事（r12-N6） */ : `${jieHoursSay(z.hours, day)}${jie ? '，钟点不用挑，照原来的时间' : ''}`) + (own || quiet || due ? '' : bigSay(big));
+    : quiet ? (eveAt || `${day}照常过，不用挑时辰`) : jieNext ? `明天凌晨 ${jie!.at.slice(3)} 才到${jie!.name}，今天不用挑钟点` : jieEve ? `今晚 ${jie.at} 才到${jie.name}，今天不用挑钟点` /* 「交小寒」年轻人看不懂（10-L、r14-7）：说成「才到小寒」，后半句直说不用挑 */ : still ? leftSay(g) : date === clock.day && clock.h >= 17 && z.hours.some(jieClock) ? '今天的好钟点过了，平常事照常' /* 晚上不再讲早上交节的事（r12-N6） */ : `${jieHoursSay(z.hours, day)}${jie ? '，钟点不用挑，照原来的时间' : ''}`) + (own || quiet || due ? '' : bigSay(big));
   // 半夜还醒着的（上夜班）：好钟点全是白天的，也说眼前到清早这几个钟头，23 点起看的是明天那张盘（N10-3）；和 23 点响的那条同一份。先说明天的、再说夜里的（D-0042 第二节第 4 条），眼前这个时辰就好的才放前面；白天的只写钟点：一行写得下，不把宜忌挤出首屏
   const awake = (date === clock.day ? clock.h < 5 : !!pre && clock.h === 23) && !own && !quiet && !due && !jie ? nightHours(z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi)), clock.h, true) : '', light = `${date === clock.day ? '天亮后' : '明天'}${good.length ? `挑 ${spanSay(good.map((x) => x.zhi))}` : '不用挑钟点'}`, line = awake ? (clock.h === 23 && !awake.startsWith('这会儿') ? `${light}；${awake}` : `${awake}；${light}`) : said.startsWith(pre) ? said : `${pre}${said}`;
   // 要拜财神的，方位放在头一屏（p04-2）
@@ -675,7 +675,9 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const line = useLine(today);
   // 晚上 9 点以后先给明天（D-0042 第二节第 4 条，L02-1：睡前看的是明天）；今天的在下面照旧，子时、换日的算法不动
   const tm = addDays(today, 1);
-  const eve = date === today && date === clock.day && (clock.h >= 21 || (evening && clock.h >= 18)) && tm <= MAX_DAY && !/[?&]off=/.test(location.hash) /* 朋友发来的，先看发的那天（N17f-6） */;
+  // 明天有定好的事、要出车的，8 点起就先给明天（N12-I：顶上那行已经说「明天出车」，下面还在讲今天；清早就走的人 8 点多看完就睡）。别人照旧 9 点
+  const tmDue = !!dueOn(homeNow(today), tm) || line.some((x) => x.date === tm && x.key.startsWith('drive|'));
+  const eve = date === today && date === clock.day && (clock.h >= 21 || (clock.h >= 20 && tmDue) || (evening && clock.h >= 18)) && tm <= MAX_DAY && !/[?&]off=/.test(location.hash) /* 朋友发来的，先看发的那天（N17f-6） */;
   const ztr = useRemote<AlmanacZiliao>(eve ? `ziliao:${tm}` : null, () => fetchZiliao(tm), () => peekZiliao(tm)), zt = ztr.data;
   const [tmLeaf, setTmTalk, tmSay] = useTomorrow(today, date === today && (eve || later), region ? peekHoliday(tm, region)?.split('，')[0] : undefined, eve);
   const [back, setBack] = useState(false);
@@ -777,7 +779,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {eve && (
           <section className="leaf today-tm" aria-label="明天">
             <button type="button" onClick={() => goTop(tm)}>{withGo(tmSay)}</button>
-            {born && !meHere && Fm && <Fm date={back ? today : tm} member={member} onDay={goTop} flip={{ say: back ? '看明天的' : '看今天的', go: () => setBack(!back) }} />}
+            {born && !meHere && Fm && <Fm date={back ? today : tm} member={member} onDay={goTop} said={back ? (talk?.d === today ? talk.say : '') : tmSay} flip={{ say: back ? '看明天的' : '看今天的', go: () => setBack(!back) }} />}
             {zt?.date === tm && <TopHours pre="明天" z={zt} date={tm} clock={clock} go={goTop} big={null} />}
             {Shun && <Shun />}
           </section>
@@ -786,7 +788,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {!born && !askMe && date === today && Fm && <Fm date={date} /> /* iPhone 的 Safari 里空着回来的：「以前填过，现在没了？」（N07-2） */}
-          {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
+          {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} said={eve ? tmSay : talk?.d === date ? talk.say : ''} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
         </>} />
         {/* 第十轮 p38-9：紧跟日期卡 */}

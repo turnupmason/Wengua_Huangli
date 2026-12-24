@@ -113,12 +113,14 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   if (!h) return null;
   const is = day && `${day}是`;
   const rank = (x: Home['days'][number]) => (isMemo(x) ? 0 : memoOf(x) ? 2 : 1);
+  // 同一天两位的忌日、做七：两件都说到，不只说排前面的那件（g29：外公忌日和外婆三七同一天，大字、日历只说一件）
+  const both = (x: Home['days'][number]) => [x, ...h.days.filter((v) => v.date === x.date && v.name !== x.name && isMemo(v))].slice(0, 2).map((v) => v.name).join('、'); // 和顶上那行一个写法：「外婆三七、外公的忌日」
   const now = h.days.filter((x) => x.date === d).sort((a, b) => rank(a) - rank(b))[0];
   if (now) {
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${quit(now) ? '好好说' : '放宽心'}，慢慢来` };
     const m = memoOf(now);
     if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
-    if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，${qi(now.name, 0)}` };
+    if (isMemo(now)) return { t: both(now), s: `${is}${both(now)}，${qi(now.name, 0)}` };
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${now.name}`, s: `${day}${now.name}，${((n) => n.day === d && n.h >= 20)(nowClock()) ? '忙完早点歇' : '菜和碗筷再看一眼'}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
@@ -134,7 +136,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   if (shy(eve)) return { t: `${md(e)}${HUSH}` /* 前一天的小组件，不当成今天 */, s: `${on}有件${HUSH}，${quit(eve) ? '先想好怎么说，别熬夜' : '放宽心'}` };
   const m = memoOf(eve);
   if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.say].filter(Boolean).join('，') };
-  if (isMemo(eve)) return { t: `${md(e)}${eve.name}`, s: `${on}是${eve.name}，${qi(eve.name, 1)}` };
+  if (isMemo(eve)) return { t: `${md(e)}${both(eve)}`, s: `${on}是${both(eve)}，${qi(eve.name, 1)}` };
   return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : VAX.test(eve.name) ? '接种本先找出来，别着凉' : SCHOOL.test(eve.name) ? '笔、橡皮、水杯先装好，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : /^装修/.test(eve.name) ? '要留的家具搬开、盖好' /* N24-9 */ : /满 ?\d+ ?天|周年|纪念/.test(eve.name) ? '想想怎么过，说一声' /* r04e-2 */ : /约会|相亲/.test(eve.name) ? '想想去哪吃、穿哪件' : eve.event === 'anchuang' ? '床底先扫干净，找好搭把手的人' /* 床在自己家挪，没有要带的（r17-N6） */ : eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : tipOf(eve.event, 1)}` };
 }
 

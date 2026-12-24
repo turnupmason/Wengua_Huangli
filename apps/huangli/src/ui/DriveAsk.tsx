@@ -42,10 +42,10 @@ export function Trips({ today, date }: { today: string; date: string }) {
     <ul>{xs.map((v) => <li key={v.date}><a href={`#/pick?e=chuxing&m=${v.date.slice(0, 7)}&d=${v.date}`}><b>{`${mdOf(v.date)}（${weekOf(v.date)}）`}</b><span className="go" aria-hidden="true"> ›</span></a><span><Phrases s={(same ? v.say.replace(/^[^，]*走，?/, '') : v.say) || '照常走'} /></span></li>)}</ul>
   </div>;
 }
-/** date 给了：这一天定了出远门，能填几点走；clocked：那一格上面已经有了；up：每周哪几天那一块顶上已经有了。onQuit：说了不跑车，外面那一行要收走的，这句话由外面说。 */
-export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked?: boolean; up?: boolean; onQuit?: () => void }) {
+/** date 给了：这一天定了出远门，能填几点走；clocked：那一格上面已经有了；up：每周哪几天那一块顶上已经有了。onQuit：说了不跑车，外面那一行要收走的，这句话交给外面说。 */
+export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked?: boolean; up?: boolean; onQuit?: (say: string) => void }) {
   const x = useDrive();
-  const [quit, setQuit] = useState(false), [bye, setBye] = useState(false), [deny, setDeny] = useState(false);
+  const [quit, setQuit] = useState(false), [bye, setBye] = useState(''), [deny, setDeny] = useState(false);
   const [ask] = useState(askDrive); // 答完那句话留在原处
   const [err, setErr] = useState(''), [no, setNo] = useState(false), [yes, setYes] = useState(false);
   const put = (p: Parameters<typeof putDrive>[0]) => setErr(putDrive(p) ? '' : NO_SAVE);
@@ -54,7 +54,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
   const day = r.daily && !eveningAt(r.daily) ? r.daily : undefined, rings = hasNativeBridge() && (r.picked || !!r.daily);
   return (
     <>
-      {!up && bye && !x.on && <p role="status">{tidy('好，不再提醒出车。')}</p>}
+      {!up && bye && !x.on && <p role="status">{tidy(bye)}</p>}
       {!up && ask && x.on === undefined && <div className="next-ask" role="group" aria-label="常跑车吗">
         <p>{tidy('常跑车、常带团吗？答「是」，再加一天就记成「出车」，过了自己算办完，不用一趟趟登记。')}</p>
         <div className="home-acts"><button type="button" onClick={() => put({ on: true })}>是</button><button type="button" className="is-quiet" onClick={() => put({ on: false })}>不是</button></div>
@@ -74,7 +74,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
         <label><span>平常几点出家门（选填）</span><DateBox type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
         <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '那几天打开「今日」，头一句就说行不行、避开几点。')}</small></p>
         {!quit && <button type="button" className="is-quiet" onClick={() => setQuit(true)}>不跑车了</button>}
-        {quit && <div className="next-ask" role="group" aria-label="不跑车了"><p>{tidy('以后不再按出车提醒，每周那几天也清掉，对吗？')}</p><div className="home-acts"><button type="button" onClick={() => { put({ on: false, wd: '' }); setQuit(false); setBye(true); onQuit?.(); }}>对，不跑了</button><button type="button" className="is-quiet" onClick={() => setQuit(false)}>还跑</button></div></div>}
+        {quit && <div className="next-ask" role="group" aria-label="不跑车了"><p>{tidy('以后不再按出车提醒，每周那几天也清掉，对吗？')}</p><div className="home-acts"><button type="button" onClick={() => { const say = `好，不再提醒出车。${x.far ? '每天那句也不带跑长途了。' : ''}`; /* 不跑了，每天打头那句「跑长途避开几点」跟着停，不再问（N12g-5 复查） */ if (x.far) putAsk('far', 'x'); put({ on: false, wd: '', far: undefined }); setQuit(false); setBye(say); onQuit?.(say); }}>对，不跑了</button><button type="button" className="is-quiet" onClick={() => setQuit(false)}>还跑</button></div></div>}
       </div>}
       {/* 定了出远门、每天那句开着的，问一回要不要带上跑长途避开几点（N18-T：头一趟定好就问；r03g-1）；答过、自己关过的不再问 */}
       {date && date >= nowClock().day && !x.on && x.far === undefined && hasNativeBridge() && !!r.daily && !(ask && x.on === undefined) && readAsk().far !== 'x' && !no && <div className="next-ask" role="group" aria-label="每天带上避开几点">

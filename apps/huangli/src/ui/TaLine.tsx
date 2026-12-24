@@ -62,7 +62,7 @@ export function TaLine({ on }: { on?: string }) {
   const flat = x?.b[i] && ta?.quiet ? aloneSay(x.b[i], ta.name, when) : '';
   // 在一起满 100 天、周年当天，不说「照平常来往」、不劝改天约（r04e-2、r04f-3）；晚上改说明天了，图也还留着（r04f-5）
   const big = bigDay(day), fest = bigDay(today);
-  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${atHome(ta!.name) ? `忙完和${ta!.name}吃顿好的` : '忙完再约'}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x ? `你${when}在外面，${atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
+  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${!atHome(ta!.name) ? '忙完再约' : mine.startsWith('你记下的') ? '别的不急' /* 手术、看病那天不叫人「吃顿好的」（g29） */ : `忙完和${ta!.name}吃顿好的`}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x ? `你${when}在外面，${atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
   // 这天就合适的不再列别的日子，只有更好的才提一句
   const now = x?.a[i] && x.b[i] ? duoDays([x.a[i]], [x.b[i]], atHome(ta!.name))[0] : undefined; // 这天本身合不合适，不从字面上猜
   const xs = x ? duoDays(x.a, x.b, atHome(ta!.name)).filter((v) => v.d > day && !outOn(v.d) && !bigDay(v.d) /* 订婚、纪念日本来就在一起（N25f-4） */) : [], better = xs.find((v) => v.best);

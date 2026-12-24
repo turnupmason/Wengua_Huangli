@@ -30,6 +30,7 @@ import { lineItems, lineOf } from '../src/services/homeLine';
 import { hoursFor } from '../src/services/hours';
 import { meBirth, yearGz, type Jia } from '../src/services/jia';
 import { syncRemind } from '../src/services/remind';
+import { HOURS_SAID } from '../src/domain/remind';
 import { dayFacts } from '../src/services/shun';
 import { meetOf } from '../src/services/meet';
 import { cellCode } from '../src/domain/shun';
@@ -74,6 +75,8 @@ const deskHour = (who: string, d: string, mute: boolean | undefined, h: string) 
 const flat = (s: string) => s.replace(/[\s\u2060\u200b\u00a0]/g, '');
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(x.textContent ?? '')).join('|');
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });
+/** 四格里有这一格的话：首句已经引了它的，格子里是备的那一句（N03f-3）。 */
+const cellOn = (c: Element, x: { say: string; alt?: string }) => [x.say, x.alt ?? x.say].some((s) => T(c, '.leaf-foryou').includes(flat(shortSay(s))));
 type Mine = NonNullable<ReturnType<typeof useMyLeaf>>;
 /** 页面上那句：等级按我家合看好了，交给 LeadSay 挑（撕页、「明天」那行、宿曜页都是这么用的）。 */
 function Say({ d, on }: { d: string; on: (t: Talk, l: Mine) => void }) {
@@ -129,7 +132,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
         bodies++;
         // 十七轮 N36-A：理发的好钟点过了，首页不再叫人今天去；提醒响的时候还没过，和那时的首页比
         expect(rang, at).toContain(onDay((l.gone.length ? (await sayEarly(d)).t : t).brief, night ? '明天' : '今天'));
-        const said = /平常办事好时辰 ([^。]+)。/.exec(rang)?.[1] ?? '';
+        const said = HOURS_SAID.exec(rang)?.[1] ?? '';
         if (said) { hours++; expect(said, at).toBe(night ? h : goodOf(who, d, 8).h); }
       }
       await syncRemind();
@@ -260,7 +263,7 @@ it('没说是哪一方的，先问一句，不拿新郎当本人；选了新娘�
   expect(T(c, '.fm-ahead')).toBe('');
   [...c.querySelectorAll<HTMLButtonElement>('.leaf-foryou button')].find((x) => /新娘/.test(x.textContent!))!.click();
   const [her] = await forMeDays('2000-09-18', '2027-01-08', 1);
-  await until(() => expect(T(c, '.leaf-foryou')).toContain(flat(shortSay(her.items[0].say))));
+  await until(() => expect(cellOn(c, her.items[0])).toBe(true));
   expect(T(c, '.leaf-foryou')).toContain('今天对你');
 }, 60_000);
 it('求子这类，首页倒数不写是什么（N23-2）', () => {
@@ -286,7 +289,7 @@ describe('甲组各条，一条一句', () => {
       const duo = duoSay(her[0], hers, ta.name, '今天');
       const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />), c = r.container;
       await until(() => { expect(T(c, '.leaf-foryou')).toContain(flat(her[0].items[0].word)); expect(T(c, '.ta-line')).toContain(flat(duo)); });
-      for (const x of her[0].items) expect(T(c, '.leaf-foryou'), d).toContain(flat(shortSay(x.say)));
+      for (const x of her[0].items) expect(cellOn(c, x), `${d} ${x.say}`).toBe(true);
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
       const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from && x < plus(d, 7));

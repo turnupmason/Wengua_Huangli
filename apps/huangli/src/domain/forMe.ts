@@ -163,6 +163,8 @@ export interface Item {
   open: boolean;
   /** 这一格不拿来打头：存下的那位今天要缓一缓，首句不大声说见面顺（N11g-5） */
   not?: true;
+  /** 同一个词的另一句：同一屏的首句已经引了 say 的，小格里换它（cellSay，N03f-3）。首句、提醒、小组件、图一律还用 say。 */
+  alt?: string;
 }
 export interface ForMe { date: string; birth: string; /** 按出生时刻算好的生年干支，有才带 */ gz?: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean }
 const WEEK = '日一二三四五六';
@@ -233,6 +235,8 @@ const FIX_LITTLE: Partial<Record<EventId, Kind>> = { titou: 'men', muyu: 'men', 
 const PACK_SAY = ['行李先理出来，路上慢慢添', '证件、票再看一眼', '路上要用的，今天去买齐', '充电器、常用药先装上'];
 /** 怀着孩子不说的：修搬、打鼓跳舞、往远处跑（撕页写着胎神在哪、别搬别钉）。 */
 const HEAVY = /修|装家具|搬|柜|储物|仓|床铺|跳舞|鼓|换个盆/;
+/** 家里这情况说不得的：周末、开店的不说找领导，忌日前后不说热闹，怀着不说修搬，成了家不说约会。 */
+const unfit = (say: string, h: Now) => ((h.open || h.shop || h.again || h.rest) && JOB.test(say)) || (h.mourn && GAY.test(say)) || (h.preg && HEAVY.test(say)) || (h.wed && /约会|见家长/.test(say));
 function byHome(k: Kind, w: number, say: string, no: number, h: Now, plain: string): string {
   if (h.yue) return at(YUE_SAY[k], no);
   if (h.late) return at(LATE_SAY[k], no);
@@ -257,6 +261,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   const no = Math.round(Date.parse(date) / 864e5);
   const moon = lunarOf(date), turn = moon.d > 27 ? -1 : Math.floor(no / 9) /* 同一位九天来一回，来一回换一句（r04-32-5）；月底和月初是同一宿，用补的 */, wk = Math.floor((no + 4) / 7);
   const ye = d.pos.name === '业'; // 两卷对「所有的事」说法相反：别的事也不说顺、不说缓
+  const held = new Set<Kind>(); // 跟着定好的那件事说的格子，不备另一句
   const items = KINDS.map((k): Item => {
     const i = no + (h.not ? 7 : 0), plain = at(PLAIN[k], i);
     const own = POS_SAY[d.pos.name][k];
@@ -309,6 +314,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     // 这天有定好的事：跟着它说，不说缓
     const go = fix ? fix[KINDS.indexOf(k)] : little === k && w <= 0 ? (h.fix!.event === 'yanke' && !/^约|饭|聚/.test(h.fix!.name) ? '定好的照常请' : '约好的照去') : '';
     if (go) {
+      held.add(k);
       if (w < 0) why += h.fix!.eve ? `；第二天${h.fix!.name}，先顾那件` : `；这天${h.fix!.name}是定好的，照常`;
       w = h.fix!.sang ? 0 : Math.max(w, 0);
       say = go;
@@ -320,9 +326,19 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   });
   // 花钱缓一缓的那天，别的格子不叫去买（N12g-2：一格「今天只看不买」，一格「路上要用的，今天去买齐」）
   if (items[2].word === '缓一缓' && !h.yue && !h.late && !fix) for (const x of items) if (x.kind !== 'qian' && BUY.test(x.say)) x.say = h.pack && x.kind === 'men' ? '路上要用的，先列个单子' : at((x.word === '顺' ? SHUN : PLAIN)[x.kind], no + (h.not ? 7 : 0)) /* 当天自己那句：一个月轮一圈，不会和别天撞；这三格的备用句都不说买 */;
+  // 备的那句（N03f-3）：同一个词那一池里隔半个月的一句，前后半个月都轮不到它；家里说不得的、花钱缓那天叫人买的、另一位今天说了的不要
+  const j = no + (h.not ? 7 : 0) + 15, noBuy = items[2].word === '缓一缓';
+  for (const x of items) if (x.word !== '照常' && !held.has(x.kind)) {
+    const pool = h.yue ? YUE_SAY[x.kind] : h.late ? LATE_SAY[x.kind] : h.pack && x.kind === 'men' ? PACK_SAY : (x.word === '顺' ? SHUN : HUAN)[x.kind];
+    const alt = Array.from({ length: 5 }, (_, n) => at(pool, j + n)).find((s) => shortSay(s) !== shortSay(x.say) && (h.yue || h.late || !unfit(s, h)) && !(noBuy && x.kind !== 'qian' && BUY.test(s)) && !h.not?.includes(shortSay(s)));
+    if (alt) x.alt = alt;
+  }
   return { date, birth, ...(h.gz ? { gz: h.gz } : {}), xiu: me.xiu, pos: d.pos.name, items, tiers: t, chong };
 }
 const BUY = /买|礼物|添/;
+const sameDay = (s: string) => s.replace(/明天|这天/g, '今天');
+/** 小格里写哪一句：同一屏的首句（said，晚上是顶上「明天…」那行）已经一字不差引了这一格的，换备的那句，一屏不写两遍（N03f-3）。 */
+export const cellSay = (x: Item, said = ''): string => (x.alt && sameDay(said).includes(`：${sameDay(shortSay(x.say))}`) ? x.alt : x.say);
 /** 首屏小格里的短句，最多 11 个字；整句和原文点开看。 */
 export function shortSay(s: string): string {
   if (s.startsWith('两种说法')) return s.split('；')[1]; // D-0042（L02-10、r14-7、L03-9）：先给能照做的一句，两种说法点开看
