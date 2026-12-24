@@ -395,7 +395,7 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
     if (mark()) setOk(true);
   };
   return (
-    <div className="next-thing">
+    <div ref={box} className="next-thing">{/* 第三十批：问「哪天办的」这一屏原来没挂 box，卡片从两屏长收成一行后，问句留在屏幕上方八百多像素外 */}
       <div className="home-form">
         <label><span>{tidyUser(`${name}，哪天办的`)}</span><DateBox type="date" max={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
         {err && <p role="alert">{tidy(err)}</p>}

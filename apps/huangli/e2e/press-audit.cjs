@@ -3,7 +3,7 @@
  *   1. 强制 :active，前后各截一次，像素没变的列「按下没反应」；
  *   2. 不在一句话里的按钮、链接，高或宽不到 40px 的列「太小」。
  *   node e2e/press-audit.cjs http://127.0.0.1:5961/huangli/app
- * 环境变量：ONLY（只跑名字含此字串的页）、W（默认 402）、OUT（截图目录，留下没反应的那几处）。有问题退出码 1。需要 Playwright（Chromium）。
+ * 环境变量：ONLY（只跑名字含此字串的页）、W（默认 402）、OUT（截图目录，留下没反应的那几处）、RESULTS=1（连 e2e/results/ 里每个功能「出了结果」的那一屏也量：分享、复制、存下这些按钮只在结果页上有）。有问题退出码 1。需要 Playwright（Chromium）。
  */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -14,8 +14,10 @@ const W = +(process.env.W || 402);
 (async () => {
   const browser = await chromium.launch();
   const seen = new Map(); let n = 0;
-  for (const st of STATES.filter((s) => !process.env.ONLY || s.name.includes(process.env.ONLY))) {
-    const { page, ctx } = await open(browser, BASE, st, { width: W });
+  const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
+  for (const st of [...STATES, ...(R ? R.cases : [])].filter((s) => !process.env.ONLY || s.name.includes(process.env.ONLY))) {
+    const { page, ctx } = await open(browser, BASE, st.run ? { name: st.name, hash: st.hash, ls: R.J(st.ls), at: st.at ?? '2026-12-24T10:05' } : st, { width: W });
+    if (st.run) await st.run(page, R).then(() => R.settle(page)).catch((e) => console.log(`走不到结果 [${st.name}] ${String(e.message).split('\n')[0]}`));
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
     const list = await page.evaluate(() => {

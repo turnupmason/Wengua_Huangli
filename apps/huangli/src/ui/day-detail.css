@@ -32,7 +32,10 @@
   .alm-row-head > b:first-child > .alm-book-go:first-child > .tw:first-child > .alm-nw:has(> .pq-0:first-child):first-child,
   .alm-row-head > b:first-child > .pq-0:first-child,
   .alm-listquote > summary > span:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
-  .alm-listquote > summary > span:first-child > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+  .alm-listquote > summary > span:first-child > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  /* 几部书名挨着排（「》《」）：后一个书名号也收半格，和相邻标点一个规矩；折到第二行时正好顶到左边线 */
+  .alm-book-go + .alm-book-go > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .alm-book-go + .alm-book-go > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
 }
 .alm-tag { padding: 0 9px; border-radius: 999px; font: 600 var(--fs-sm)/1.6 var(--sn); }
 .alm-tag.is-yi { background: var(--ji-bg); color: var(--ji); }

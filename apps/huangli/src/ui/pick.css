@@ -524,7 +524,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-li, .pick-fixed) { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 .app .alm-toast-inline.is-worse { background: var(--zhu-soft); color: var(--mo); } /* p16-N4：变差的不用绿底 */
 .app :is(.pick-li, .pick-fixed) > :is(h3, p) { margin: 0 0 6px; }
-.app .pick-fixed { outline: none; }
+.app :is(.pick-fixed, .pick-swapping) { outline: none; }
+.app .pick-swapping { display: flex; align-items: center; gap: 12px; scroll-margin-top: calc(var(--app-safe-top) + 76px); } /* 换一天：话在左、「不换了」在右，两行字的行距不被按钮撑开 */
+.app .pick-swapping > span { flex: 1; min-width: 0; }
+.app .pick-swapping > button { flex: none; margin-left: 0; }
 .app :is(.pick-fixed, .alm-duizhao, .leaf-sum, .alm-basis) { scroll-margin-top: calc(var(--app-safe-top) + 64px); } /* 停在这儿时不被页头盖住；App 里页头还要加上刘海那一截 */
 .app :is(.alm-calwrap, .alm-side) > .alm-infoline { margin-top: 0; border-radius: 16px; }
 .app .pick-fixed > h3 { font: 600 var(--fs-lg)/1.5 var(--hd); }

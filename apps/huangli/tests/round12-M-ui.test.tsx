@@ -124,8 +124,10 @@ describe('已定这天（PickThis）', () => {
   it('r16-1：已经办完了，选哪天，照样恭喜、给接下来几件；看病只说一句收尾', async () => {
     addPicked('jiaqu', '2027-01-08', '领证');
     await show('jiaqu', '2027-01-08', '领证');
+    const into = vi.fn(); Element.prototype.scrollIntoView = into; // 第三十批：卡片从两屏长收成一行，问「哪天办的」那一句要跟着回到屏上（原来留在上方八百多像素外）
     fireEvent.click(btn(/：已经办完了$/));
     await waitFor(() => expect(screen.getByLabelText(/领证，哪天办的/)).toBeTruthy());
+    expect(into.mock.contexts.some((el) => (el as Element).matches?.('.home-form'))).toBe(true);
     fireEvent.change(screen.getByLabelText(/领证，哪天办的/), { target: { value: '2026-12-20' } });
     fireEvent.click(btn('记下'));
     expect(readPicked().jiaqu).toEqual(['2026-12-20']);

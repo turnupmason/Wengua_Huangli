@@ -401,6 +401,17 @@ const TOOL_WORDS: { words: string[]; href: string; label: string }[] = [
   CALENDAR_ONLY ? { words: ['解梦', '做梦', '梦见', '梦到'], href: '#/dianji/book?b=B097', label: '典籍 › 《周公解梦》' } /* App 首版没有解梦工具，梦书在典籍里（N31-9） */ : { words: ['解梦', '做梦', '梦见', '梦到'], href: '#/tuisuan/jiemeng', label: '推算 › 解梦' },
   { words: ['做七', '作七', '头七', '二七', '三七', '四七', '五七', '六七', '烧七', '七七', '尾七', '满七', /* fix15 T11（w6）：二七到六七也到做七排期 */ '百日祭', '做百日', '做旬', '周年', '三周年', '周年祭', '对年', '忌日', /* 第八轮 U12-13 */ '三年', '做三年', '三年祭'], href: '#/tuisuan/zuoqi', label: '推算 › 做七排期' },
 ];
+/** 第三十批：每样推算，搜它的名字或常说的叫法都到得了（原来论日、论年、出行、迎亲、安灶、修房、动工这几样搜名字到不了）。对上了事项的，另给一条去推算的路；没对上的，说一句、直接指过去。 */
+const TOOL_ALSO: { id: string; label: string; re: RegExp; say: string }[] = [
+  { id: 'riqi', label: '古书论日：几部老书怎么说某一天', re: /论日|禽星|人神/, say: '某一天几部老书各怎么说，在推算里按日子查。' },
+  { id: 'nianjing', label: '古书论年：属相、年景、年俗', re: /论年|年景|地母经/, say: '哪一年的属相、年景、年俗，在推算里按年份查。' },
+  { id: 'yingqin', label: '迎亲方位：接亲方向、婚床摆法', re: /迎亲|接亲|婚床/, say: '接亲朝哪边走、婚床怎么摆，在推算里查。' },
+  { id: 'anzao', label: '安灶方位：灶口朝哪、灶放哪边', re: /灶口|灶台|灶位|安灶|作灶|打灶/, say: '灶口朝哪、灶放哪边，在推算里查。' },
+  { id: 'donggong', label: '哪年哪月动工：三年里哪个月适合动工', re: /哪[年月].{0,4}动工|动工.{0,3}哪[年月]|几月动工|什么时候动工/, say: '这几年里哪个月适合动工，在推算里照房子坐向查。' },
+  { id: 'xiufang', label: '修房动土方位：今年房子哪一方能动工', re: /动土方位|修房|修方|哪一?方能动|三煞方|太岁方|太岁头上动土/, say: '今年房子哪一方能动、哪一方不宜动，在推算里查。' },
+  { id: 'chuxing', label: '出行看日子：哪天走、朝哪边走', re: /出行|出远门|远行/, say: '哪天走、朝哪边走，在推算里查。' },
+  { id: 'menshui', label: '大门与水路方位：大门开哪边、水从哪来', re: /大门|水路|水口|来水|开门方位|门朝哪|门开哪/, say: '大门开哪边、水从哪边来，在推算里照房子坐向查。' },
+];
 /** fix16 E-01：问钟点的（几点出门、什么时辰）另给今日页的好时辰。 */
 const HOUR_RE = /几点|几时|吉时|好时辰|什么时辰|哪个时辰/;
 /** fix16 E-03c：只说挑日子、没说哪件事的。 */
@@ -574,7 +585,7 @@ for (const [id, terms] of Object.entries(EVENT_TERMS)) {
   for (const term of terms) plainIndex.set(term, id as EventId);
 }
 
-export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5） */ meet?: true }
+export interface EventSearch { hits: EventHit[]; none?: string; link?: { href: string; label: string }; /** 另给的去处排在找到的事后面（事在前、推算在后） */ tail?: true; /** 另外能去的地方（第十轮 p04-4、p05-5） */ more?: { href: string; label: string }[]; /** 第十轮 p14-6：另列往后 14 天胎神在哪 */ taishen?: true; /** 两个人见面：今天和最近周末几点合适（p05-5） */ meet?: true }
 const CAI = ['财位', '财神', '手气', '打麻将', '麻将', '打牌', '斗地主', '彩票', '刮刮乐', '抽奖', '中奖', '求财', '财运', '招财'];
 /** 没对上时另给的去处。 */
 const LUCK = CALENDAR_ONLY ? { href: '#/today', label: '看今天的黄历' } : { href: '#/tuisuan/xiaoliuren', label: '心里有事拿不定，掐一课小六壬' };
@@ -638,6 +649,12 @@ function search1(q0: string, now: Date): EventSearch {
   if (/过大礼|聘|彩礼|纳采/.test(q) && r.hits[0]?.id === 'dinghun') return { ...r, link: { href: '#/pro?new=marriage', label: '几件一起排：订婚、过大礼、安床、婚礼' } };
   // 第十一轮：读书考试的，另给书桌朝哪边（考驾照的不给）
   if (!r.link && r.hits[0]?.id === 'kaoshi' && /[高中]考|考[研公编证级试]|[国省月会]考|公务员|事业编|教资|四六级|雅思|托福|期末|[笔初复]试/.test(q)) return { ...r, link: WENCHANG };
+  const also = TOOL_ALSO.find((t) => t.re.test(q));
+  if (also) {
+    const go = { href: `#/tuisuan/${also.id}`, label: `推算 › ${also.label}` };
+    if (r.link?.href === go.href || r.more?.some((x) => x.href === go.href)) return r;
+    return r.hits.length && !/还没有单独的一条|没有找到/.test(r.none ?? '') ? { ...r, more: [...(r.more ?? []), go], ...(r.link ? {} : { tail: true as const }) } : { hits: [], none: also.say, link: go };
+  }
   return r;
 }
 /** D-0023 第 23 点给今日、出行两个出口；第十一轮 r04-10 嫌按钮抢眼，改成底下一条链接 */

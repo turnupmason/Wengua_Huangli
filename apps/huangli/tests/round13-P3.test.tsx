@@ -217,6 +217,18 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     expect(hit(this1, REC)).toEqual([]);
     expect(await face('#/pick?e=chuxing&m=2027-01', { ls, act: tap(/^换一天$/) })).toMatch(/这个月(还有|往后)|最近的好日子/);
   });
+  it('点「换一天」：先说原来那天还定着、怎么才算换，给一条「不换了」回去的路（第三十批：原来点了只见整屏换了样）', async () => {
+    at('2027-01-05', 7);
+    const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
+    const swap = await face('#/pick?e=chuxing', { ls, act: tap(/^换一天$/) });
+    expect(swap).toMatch(/回老家还定在2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
+    expect(swap).toMatch(/不换了/);
+    expect(swap).not.toMatch(/回老家已定 2月5日/); // 盖章那张卡收起来了，日子没动
+    expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ chuxing: '2027-02-05' });
+    const back = await face('#/pick?e=chuxing', { ls, act: async (c) => { await tap(/^换一天$/)(c); await tap(/^不换了$/)(c); } });
+    expect(back).toMatch(/回老家已定 2月5日/);
+    expect(back).not.toMatch(/还定在/);
+  });
   it('点了「已经办完了」没答就走：选日子、首页接着问三天；不再推下一天，别的日子不写「办完了」', async () => {
     at('2027-01-05', 21);
     const ls = { 'huangli.picked.v1': { banjia: '2027-01-02' }, 'huangli.after.v1': { '搬家|2027-01-02': 'done:2027-01-05' } };
