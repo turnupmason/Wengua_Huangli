@@ -18,7 +18,7 @@ import { holidayDefault } from '../../../services/holidayRegion';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange } from '../Tools';
 import { DateBox } from '../../DateBox';
@@ -355,7 +355,7 @@ export default function HehunTool() {
             ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,
             // 第七轮 C6：立春当天出生的提醒，和「我家」同一句
             ...([['男方', ran.md, ran.mt], ['女方', ran.fd, ran.ft]] as const).map(([w, d, t]) => isLichunDay(d) && !t && LICHUN_NOTE(w)),
-            (ran.mt >= '23:00' || ran.ft >= '23:00') && '23 点以后出生的（夜里的子时），日子按当天、时辰按子时看；也有老先生算作第二天。',
+            (ran.mt >= '23:00' || ran.ft >= '23:00') && LATE_ZI,
           ].filter(Boolean) as string[];
           const p = res.plan;
           // 2026-12-16 创始人：婚期以「选日子 › 婚嫁」逐日的等级为准（两人生肖、婚凶年、对新人不利的月份都已算进去），列具体日子；书里的大利月只作说明
@@ -367,6 +367,8 @@ export default function HehunTool() {
             main: <a className="dj-inline" href={`#/pick?e=jiaqu&m=${d.date.slice(0, 7)}&d=${d.date}${hunQuery(res, ran)}`}>{cnDate(d.date)}</a>,
             sub: [
               monthSay(d),
+              // f30-1：上面说「2026 年新人宜缓」、列的却是 2027 年 1 月的日子：还没到立春，行里写明算哪一年
+              hunDown(p, [d.date]).length > 0 && jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算 ${jieYear(d.date)} 年`,
               // 第十轮复测 p11-N3：上面已说过的那一年，不再每行重复
               !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)} 年有老讲究说新人宜缓`,
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
@@ -394,12 +396,14 @@ export default function HehunTool() {
           const late = start > nowParts().date;
           const list = f ? (f.days.length ? f.days : f.flat) : [];
           const picked = f && hunPick(f);
-          const noClash = list.find((d) => !d.hour && !monthHeed(d)) ?? list.find((d) => !d.hour);
+          const noClash = list.find((d) => !d.hour && !monthHeed(d) && !d.heed && !guiyueOf(d.date)) /* f30-1：先找一点讲究都没有的，不把介意时辰的人指到鬼月、披麻日 */ ?? list.find((d) => !d.hour && !monthHeed(d)) ?? list.find((d) => !d.hour);
           const downHit = hunDown(p, picked ? picked.shown.map((d) => d.date) : [...(near ? [`${near}-28`] : near === undefined ? p.soonAt.map((m) => `${m}-28`) : []), ...p.bestAt.slice(0, 3).map((m) => `${m}-28`)]);
           const shown = picked ? picked.shown.map(dayRow) : bookRows;
           const since = late ? '从那天起' : '从这个月起';
           const free1 = downHit.length ? p.years.find((y) => y > downHit[0].y) : undefined;
           const moreDays = picked ? picked.rest.map(dayRow) : [];
+          // f30-1：「老书说新人宜缓的年份」「新人宜缓的年份」两个小标题说一件事，书上怎么定的并到年份单子下面
+          const slowRule = p.down.length ? res.items.find((i) => i.verdict === '参考' && i.method === '新人宜缓的年份') : undefined;
           const planHead = checking
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
             : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
@@ -429,7 +433,7 @@ export default function HehunTool() {
               tone={good ? 'ji' : 'ping'}
               head={head}
               /* 数字和「项」用不断行空格连着（第十轮 p05-8 p33-10） */
-              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}${((k) => (k ? `另有 ${k}\u00a0条老说法只看各人自己的生日，和对方是谁没有关系，不算两人不合，在下面「各种合婚法怎么说」里。` : ''))(res.items.filter((i) => i.personal && i.verdict === '凶').length)}`)}
+              say={tidy(`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常，不冲不克' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}${((k) => (k ? `另有 ${k}\u00a0条老说法只看各人自己的生日，和对方是谁没有关系，不算两人不合，下面讲各种合婚法时另说。` /* f30-1：原来引折叠标题「各种合婚法怎么说」，八个字的引号在行尾被拆成两行 */ : ''))(res.items.filter((i) => i.personal && i.verdict === '凶').length)}`)}
               rows={rows}
             />
             {love ? <SaveTa call="对象" pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} /> : <SaveBirth pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} couple={married ? '已婚' : '准备结婚'} />}
@@ -487,10 +491,10 @@ export default function HehunTool() {
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
-              {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('老书另有一说，仅供参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
+              {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('老书另有一说，仅供参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{slowRule && <p>{tidy(slowRule.text)}</p>}{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
-              {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
+              {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' && i !== slowRule /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (
                 <div key={it.method} className="dj-plan-item">
                   <h4 className="dj-h4">{it.method}</h4>
                   <p>{tidy(it.text)}</p>

@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, BadTime, Form, Live, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { ANIMALS, Bad, BadTime, Form, Live, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
 import { Answer, Basis, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -19,6 +19,8 @@ type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
 const BOOK = { a: '《鳌头通书》', q: '《臞仙肘后神枢》' } as const;
 const hours = (z: string) => [...z].map((c) => PERIOD[c]).join('、');
 /** 书里缺字印作「□」（如「□胸关」），页面上不显示这个方框。 */
+/** 夜里（19 点到早上 5 点）的时辰。 */
+const NIGHT = '戌亥子丑寅';
 const nm = (label: string) => label.replace(/□/g, '');
 const short = (label: string) => nm(label).replace(/（.*）$/, '');
 /** 每个关用大白话说是什么意思（2026-12-16 创始人「犯到的那些都需要白话文解释」）：照书上的俗忌与名字本意说，不说吓人的话、不涉疾病。 */
@@ -151,7 +153,8 @@ export default function GuanshaTool() {
                   tone: 'ping' as const,
                   tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label),
                   main: PLAIN[r.key] ?? '旧时的叫法，意思是小时候多照看些。',
-                  sub: r.a?.hit && r.q?.hit ? '两部老书都有' : r.a?.hit ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》',
+                  // f30-1：《鳌头》鸡飞关自己说「夜生无妨」，夜里生的在结论旁就说，不只收在折叠里
+                  sub: `${r.a?.hit && r.q?.hit ? '两部老书都有' : r.a?.hit ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》'}${r.key === '鸡飞关' && r.a?.hit && NIGHT.includes(res.bz.tZhi ?? '-') ? '；书里说夜里出生的无妨' : ''}`,
                 }))} />
               </section>
             )}
@@ -163,7 +166,7 @@ export default function GuanshaTool() {
             />
             <More title="书里怎么说">
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
-              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。`)}</p>
+              <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
               {(hits.length > 0 || fixRows.length > 0) && <ul className="dj-list">

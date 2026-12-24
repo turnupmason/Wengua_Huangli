@@ -7,7 +7,7 @@ import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { ZhDate } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh } from '../toolKit';
+import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI } from '../toolKit';
 import { Answer, Basis, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
@@ -589,6 +589,7 @@ export default function QimingTool() {
             {/* 第六轮 I-10：填的是还没到的日子（预产期），说清只作参考、生了以后按真实生日再算；靠近交节的，月柱会变 */}
             {rf.date > nowParts().date && <p>{tidy([<b>这是预产期</b>, "：按预产期排的八字只作参考，预产期不等于生日，生了以后请按真实的出生日期、时刻再算一次。", jieNear(rf.date)])}</p>}
             <p>{tidy(["出生时间排出「", bazi.pillars.join(' '), "」", bazi.withTime ? '' : '（年、月、日三柱）' /* 推算 C2：没填时刻上面提示框已说 */, "，数每个字的五行："])}</p>
+            {bazi.withTime && rf.time >= '23:00' && <p>{tidy(LATE_ZI)}</p>}
             <p className="qm-wx">{tidy(WX5.map((x) => <span key={x} className={bazi.count[x] === 0 ? 'is-que' : ''}>{x} {bazi.count[x]}</span>))}</p>
             {que.length ? (
               <p>{tidy([queSay, que.join('、'), "。起名书的做法是用名字补上：用五行属", que.join('、'), "的字（靠字补），或让人格、地格、总格属", que.join('、'), "（靠格补）。配名字时，能补上的排在前面。"])}</p>

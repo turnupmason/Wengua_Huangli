@@ -37,3 +37,5 @@
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
 .app .qm-pz .qm-yi .qm-tags { display: inline-flex; vertical-align: middle; }
+/* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
+.app .qm-zis .qm-py { line-height: 1.3; }

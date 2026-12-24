@@ -43,7 +43,7 @@ describe('八字合婚（B080）', () => {
     const by = (m: string) => r.items.find((i) => i.method === m)!;
     expect(by('纳音合婚').verdict).toBe('吉'); // 男金女木：吉（p038）
     expect(by('属相合婚').verdict).toBe('中'); // 戌子无合冲害刑
-    expect(by('吕才九宫合婚').text).toContain('「游魂」，属于中婚'); // 3-8（女 5 寄艮）
+    expect(by('吕才九宫合婚').text).toContain('「游魂」，属于中等婚'); // 3-8（女 5 寄艮）
     expect(by('新人宜缓的年份').text).toContain('男方是兔年'); // D-0040：和选日子同一轻重，不出「婚凶年」当标题
     expect(by('适合出嫁的月份').text).toContain('六月、十二月最好');
     expect(r.items.find((i) => i.method === '新娘择日要点')).toBeUndefined(); // 与「适合出嫁的月份」大利月相同，不重复列（AI 用户 u3）

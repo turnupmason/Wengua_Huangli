@@ -48,6 +48,8 @@ export const split = (date: string, time: string) => {
   const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
   return { y, m, d, hh, mm };
 };
+/** 夜里 23 点后出生的归哪天：合婚、起名、小儿关煞同一句（f30-1）。 */
+export const LATE_ZI = '23 点以后出生的（夜里的子时），日子按当天、时辰按子时看；也有老先生算作第二天。';
 export const ZHI_HOUR: Record<string, string> = { 子: '23–1 点', 丑: '1–3 点', 寅: '3–5 点', 卯: '5–7 点', 辰: '7–9 点', 巳: '9–11 点', 午: '11–13 点', 未: '13–15 点', 申: '15–17 点', 酉: '17–19 点', 戌: '19–21 点', 亥: '21–23 点' };
 export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 
@@ -319,7 +321,8 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
       <p>{tidyUser(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`)}</p>
-      <label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label>
+      {/* f30-1：这一格原来是没样式的小框（高 30、圆 5），套上表单的类，和别的输入框一个样 */}
+      <div className="pro-form"><label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label></div>
       <div className="dj-share">
         {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
