@@ -63,6 +63,14 @@ describe('人情账', () => {
     expect(put('老板', '-5')).toMatch(/多少钱只写数字/);
     expect(Object.values(readGifts()).map((g) => g.n).sort()).toEqual([1000, 1200, 500]);
   });
+
+  it('「多少元（送东西的不用填）」：括号里那句是一整块折下去，开括号过了 tidy（折到行首才顶得到左边线）', () => {
+    const lab = [...render(<GiftsView />).container.querySelectorAll('.home-form label > span')].find((x) => /多少元/.test(x.textContent!))!;
+    expect(lab.textContent!.replace(/\u2060/g, '')).toBe('多少元（送东西的不用填）');
+    expect(lab.textContent).toContain('送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）'); // 中间没有能断的地方：不剩「填）」单独一行
+    expect(lab.querySelector('.pq-l')?.textContent).toBe('（'); // 原来手工包一层 .alm-nw，括号没收：320 宽超大字折到行首时左边空半格
+    expect(lab.querySelector('.pq-l')!.previousElementSibling?.className).toBe('zw zh'); // 断点在括号前
+  });
 });
 
 describe('过得顺不顺', () => {
