@@ -30,7 +30,7 @@
 .app .alm-xz-hours > details.alm-src[open] > summary::after { transform: rotate(90deg); }
 
 /* 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不挂在「细节」「依据」卡底下 */
-.app .alm-share-card { margin-top: 12px; padding: 4px 16px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
+.app .alm-share-card { padding: 4px 16px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
 .app .alm-share-card > .alm-share-note { margin-top: 10px; }
 .app .alm-share-card > .alm-src + .today-share { margin-top: 10px; }
 .app .alm-share-card > .today-share:first-child { margin-top: 10px; }

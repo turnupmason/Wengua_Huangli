@@ -2370,7 +2370,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'qifu' && !snap && !pickerOpen && <p className="pick-both pick-chuyi">{tidy('初一、十五上香照常去，不用挑日子。')}<CalendarButton label="往后半年的初一、十五加到日历" name="初一十五" days={async () => (await import('../domain/lunarManyue')).chuyiShiwu(todayStr).map((d) => ({ ...d, url: `${shareBase()}#/today?d=${d.date}` }))} /></p> /* 第十轮 p20-3 前一晚提醒；复测 p20-N4：不藏在折叠里 */}
         {bothDays.length > 0 && !needKid && <p className="pick-both">{tidy('同一天剃胎头也行的：')}{bothDays.slice(0, 4).map((d) => <button key={d.date} type="button" className="dj-inline" onClick={() => showDay(d.date)}>{md(d.date).replace(/）$/, `，${d.also}）`)}</button>)}</p>}
         </>}
-        {((n) => n <= 47 && n >= -14)(daysTo(nextSpring(todayStr, 15), todayStr)) && !snap && <Suspense fallback={null}><GuonianGo today={todayStr} /></Suspense>}
+        {((n) => n <= 47 && n >= -14)(daysTo(nextSpring(todayStr, 15), todayStr)) && !snap && !SANG.has(event) /* 办丧事的页上不摆过年 */ && <Suspense fallback={null}><GuonianGo today={todayStr} /></Suspense>}
         {toast && !pinSay && <p className={`alm-toast-inline${/从「(上吉|次吉)」变成「(平|凶|大凶)」|从「平」变成「(凶|大凶)」/.test(/：?(\d+月\d+日从[^；]*)/.exec(toast)?.[1] ?? '') ? ' is-worse' : ''}`} role="status">{tidy(toast)}</p>}
       </div>
 

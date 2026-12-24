@@ -311,7 +311,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 
 /* 今日页第二批（第二轮试用 F）：桌面两栏、时辰一句话、看依据、分享 */
-.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; } /* 续十六：单列网格默认 auto 列宽会被横滑的分组行撑到 950px（手机上点开「要办什么事？」整页变宽） */
+.today-main, .today-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; } /* 续十六：单列网格默认 auto 列宽会被横滑的分组行撑到 950px（手机上点开「要办什么事？」整页变宽） */
 @media (min-width: 1000px) {
   .today-page { max-width: 1120px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .today-hero { grid-column: 1 / -1; }

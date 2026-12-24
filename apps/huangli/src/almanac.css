@@ -7,7 +7,7 @@
   --hd: 'WenguaSerifHeading', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
   --bd: 'WenguaSerif', 'Noto Serif SC', 'Songti SC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'pick' 'cal' 'side' 'foot'; gap: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'pick' 'cal' 'side' 'foot'; gap: 14px;
   color: var(--mo); font-family: var(--bd); padding: 4px 2px 24px;
 }
 .alm-page > .alm-pagehead { grid-area: head; }
@@ -222,7 +222,7 @@
 .sq-today { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--zhu); }
 
 /* 本月吉日 */
-.alm-rank { grid-template-columns: minmax(0, 1fr); display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); margin-bottom: 12px; font: var(--fs-md)/1.7 var(--sn); overflow-wrap: anywhere; }
+.alm-rank { grid-template-columns: minmax(0, 1fr); display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--rule); font: var(--fs-md)/1.7 var(--sn); overflow-wrap: anywhere; }
 .alm-rank-row { display: grid; gap: 6px; }
 .alm-rank-head { margin: 0; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .alm-rank-head i { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 6px; font: 600 var(--fs-sm)/1.8 var(--sn); color: var(--on-ji); vertical-align: 1px; }
@@ -261,7 +261,6 @@
 .alm-list .seal { font-size: var(--fs-sm); padding: 1px 7px; }
 .alm-list .t small.is-jj { white-space: normal; }
 /* 全年可办的日子（D-0019 第 6 条）与整月无好日子时「最不坏的一天」（第 10 条） */
-.alm-year { margin-top: 14px; }
 .alm-year summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 0 4px; cursor: pointer; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .alm-year summary small { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .alm-year-wk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 4px; font: var(--fs-md) var(--sn); color: var(--mo-2); }

@@ -182,8 +182,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .leaf-foot dd small { display: block; margin-top: 4px; font: 400 var(--fs-sm)/1.7 var(--sn); color: var(--mo-2); }
 
 /* ---------- 圆角三档：页面大卡 16、卡内小块 12、按钮 10（原来 12/14/16/18/20/22 混用） ---------- */
-.app :is(.alm-cal, .alm-rank, .alm-list, .leaf, .alm-basis, .today-ask, .today-ziliao, .pro-card, .alm-empty-detail, .today-hero, .alm) { border-radius: 16px; }
-.app :is(.acct-pitch, .acct-status, .today-basis, .today-jiesu, .today-next, .alm-couple, .alm-jia, .alm-lock, .alm-zang, .alm-picked, .alm-snap, .dj-books a, .dj-tools a, .pro-start button, .alm-teaser) { border-radius: 12px; }
+.app :is(.alm-cal, .alm-rank, .alm-list, .leaf, .alm-basis, .today-ask, .today-ziliao, .pro-card, .alm-empty-detail, .today-hero, .alm, .alm-couple, .alm-zang) { border-radius: 16px; } /* 整块的卡 16、卡与卡隔 14；一行高的窄条 12 */
+.app :is(.acct-pitch, .acct-status, .today-basis, .today-jiesu, .today-next, .alm-jia, .alm-lock, .alm-picked, .alm-snap, .dj-books a, .dj-tools a, .pro-start button, .alm-teaser) { border-radius: 12px; }
 .app :is(.pro-list button, .alm-rank-row button, .today-ask .alm-events button, .dj-pager a) { border-radius: 10px; }
 
 /* ---------- 点开看的一行：标题一行墨色，说明另起一行小字（原来灰色小签后面跟着折行的说明） ---------- */

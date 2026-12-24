@@ -39,7 +39,8 @@
 .app .today-page .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
-@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+@media (max-width: 680px) and (max-height: 770px) { .app .today-main > .leaf ~ * { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
 
 /* 日期一行：左右箭头、几号周几、「看周六」 */
 @media (max-width: 680px) {

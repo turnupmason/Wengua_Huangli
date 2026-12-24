@@ -1,6 +1,7 @@
 /* 家里的日子、接下一件（按需加载，跟着组件走）。字号、颜色用全站变量。 */
 .home-days, .next-thing { display: grid; gap: 10px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
-.home-days.is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.app .home-days:is(.shun-page, .guonian) { gap: 14px; }
+.home-days.is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
 :is(.home-days, .next-thing) :is(h2, h3, p, ul) { margin: 0; }
 :is(.home-days, .next-thing) :is(h2, h3) { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }

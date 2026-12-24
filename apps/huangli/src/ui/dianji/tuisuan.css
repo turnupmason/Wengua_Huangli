@@ -24,6 +24,7 @@
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tuisuan .dj-tools { grid-template-columns: minmax(0, 1fr); }
 }
 /* 工具页顶上（第十轮 p32-5）：一行说明，右边「怎么用」，点开在下面铺满 */
+.dj-tool > .dj-result:empty { position: absolute; } /* 还没结果时不占一道间距；不用 display:none，读屏要在这里报结果 */
 .app .dj-toolpage .dj-tintro { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 0; padding: 0; border: 0; background: none; }
 .app .dj-toolpage .dj-tintro-use { flex: 1 1 0; color: var(--mo-2); }
 .app .dj-toolpage .dj-tintro-more[open] { flex: 1 0 100%; padding-bottom: 8px; }
