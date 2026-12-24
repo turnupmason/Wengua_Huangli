@@ -45,8 +45,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     if (!at) rows.push({ day, tags: [tag], ...(pre ? { pre } : {}) });
     else if (!at.tags.includes(tag)) at.tags.push(tag);
   };
-  // 要对方上班的事，这个月的好日子只剩除夕这类不推的：头一行给往后的上班日，除夕那天照样列着
-  const lead0 = t.lead ?? yr?.lead, lead = o.office && lead0 && !free(lead0) && !o.office(lead0.date) && good(yr?.office) ? yr!.office : lead0, before = t.spring?.before ?? yr?.before, near = t.near ?? yr?.near;
+  const lead = t.lead ?? yr?.lead, before = t.spring?.before ?? yr?.before, near = t.near ?? yr?.near;
   const wk = [t.weekend, yr?.weekend].find(good) ?? t.weekend;
   const sooner = (d?: { date: string; tier: string } | null) => !!lead && good(d) && d!.date < lead.date;
   const far = !!t.lead && !now; // 翻到后面的月份：更早的月份也许就有，不说「最近」
