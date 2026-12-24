@@ -81,7 +81,8 @@ enum Serif {
     }
 }
 
-/// 一张日签：墨色抬头、大日期、当天那句，和 App 今日页那张一样。
+/// 一张日签：墨色抬头、大日期、当天那句，和 App 今日页那张一样。这个文件 App 也编一份（写资料用），App 从 iOS 15 起，画面这部分只给小组件（iOS 16 起）。
+@available(iOS 16.0, *)
 struct AlmanacView: View {
     @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.colorScheme) private var scheme
