@@ -2,6 +2,7 @@
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../../AccountFrame';
 import { shareCard, copyWords } from '../toolShare';
+import { shareBase } from '../../../domain/calendarShare';
 import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -387,7 +388,7 @@ export default function QimingTool() {
           {shown.map((p, i) => <li key={p.ming} data-ming={p.show}>{nameRow(p, `第 ${i + 1}`)}</li>)}
         </ul>
         {left > 0 ? (
-          <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个（还有 {left} 个）</button></p>
+          <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个<span className="alm-nw">（还有 {left} 个）</span></button></p>
         ) : (
           <p className="dj-lead">{tidy([pz.length, " 个都列在这里了。", rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
@@ -408,7 +409,7 @@ export default function QimingTool() {
           ))}
         </ul>
         {ran.pairs.length > (page + 1) * 6
-          ? <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看几对（还有 {ran.pairs.length - (page + 1) * 6} 对）</button></p>
+          ? <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看几对<span className="alm-nw">（还有 {ran.pairs.length - (page + 1) * 6} 对）</span></button></p>
           : <p className="dj-lead">{tidy(`${ran.pairs.length} 对都列在这里了。想多看，可以在「想要的字」里填一个字再测。`)}</p>}
         {stale && <p className="dj-lead" role="status">{tidy('填的内容改了，重新点「测算」再看名字。')}</p>}
       </>
@@ -440,18 +441,20 @@ export default function QimingTool() {
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
     const allJi = !!w && [w.ren, w.di, w.zong].every((n) => grade(n) === '吉');
+    // 笔画或三才有凶、读音用字都没毛病：大字先说好的，条也不用提醒色（不分好坏）
+    const plainOk = (bad > 0 || sancaiBad) && !(putonghua && yin.length) && !yong.length;
     const nw = ran.noWant;
     const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const head = hasMing
-      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (!(putonghua && yin.length) && !yong.length ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
+      ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
       : ran.pairs?.length ? `${rf.xing}姓双胞胎：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓双胞胎：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
-    const yinRow = <>{yin.length ? '可斟酌' : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
-    const yongRow = <>{yong.length ? '可斟酌' : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x]; const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>;
+    const yinRow = <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
+    const yongRow = <>{yong.length ? <span className="dj-heed">可斟酌</span> : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x]; const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>;
     const ming = hasMing && (
       <>
         <Answer
-          tone={!w ? 'ping' : bad || sancaiBad ? 'ping' : 'ji'}
+          tone={!w ? 'ping' : plainOk ? undefined : bad || sancaiBad ? 'ping' : 'ji'}
           head={head}
           say={tidy(sancaiBad && !bad
             // 第十一轮 r23-5：两样合起来先说，不只报「都是吉数」；怎么取舍照两本起名书（下面「三才」一节）
@@ -475,7 +478,8 @@ export default function QimingTool() {
         ]} />
         {missing.length > 0 && <p className="alm-state is-error" role="alert">{tidy(["字库里还没有「", missing.join('、'), "」", theseZi(missing.length), "，算不了笔画。这类生僻字，起名书都建议不用。"])}</p>}
         <section>
-          <h3 className="dj-h">每个字的读音、笔画、五行和字义</h3>
+          {/* 窄屏超大字会折行：只在顿号后面折，不把「笔画」拆成两行 */}
+          <h3 className="dj-h">{['每个字的读音、', '笔画、', '五行和字义'].map((x) => <span key={x} className="alm-nw">{x}</span>)}</h3>
           <ul className="qm-zis">
             {chars.map((c, i) => {
               const e = ents[i];
@@ -524,7 +528,7 @@ export default function QimingTool() {
           <div className="dj-share no-print">
             <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
             <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [verdict, mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')].filter(Boolean), file: `起名-${mineFav.name}` })}>分享图片</button>
-            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `${shareBase()}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
             {shared && <span role="status">{shared}</span>}
           </div>
         )}
@@ -693,7 +697,7 @@ export default function QimingTool() {
             </div>
             <div className="dj-share no-print">
               <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏' })}>分享图片</button>
-              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `${location.origin}${location.pathname}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `${shareBase()}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
               {favCopied && <span role="status">{favCopied}</span>}
             </div>
           </section>

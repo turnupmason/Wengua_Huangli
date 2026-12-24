@@ -8,7 +8,7 @@
  * 坐栏轿日时（是挑坐栏日子用的，不是孩子犯的关）、《鳌头》金锁关的数法（起点「戊」不像宫位，不代算）、各关「主」什么（多吓人，又涉疾病，页面不列）。
  */
 import { Solar } from 'lunar-javascript';
-import { ZHI, zi } from './ganzhi';
+import { TIANDE, YUEDE, ZHI, zi } from './ganzhi';
 import { birthGz } from './lichun';
 
 export interface Bz { yGan: string; yZhi: string; mZhi: string; dGan: string; dZhi: string; tZhi: string | null; nayin: string; lm: number; ld: number; /** 月干、时干：只有李广箭看「八字有没有相冲」时用 */ mGan?: string; tGan?: string | null }
@@ -36,6 +36,19 @@ function chongIn(b: Bz): { zhi?: string; gan?: string } {
   for (let i = 0; i < zs.length; i++) for (let j = i + 1; j < zs.length; j++) if ((zi(zs[i]) + 6) % 12 === zi(zs[j])) return { zhi: `${zs[i]}、${zs[j]}` };
   for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) if (GAN_CHONG.some((p) => p.includes(gs[i]) && p.includes(gs[j]) && gs[i] !== gs[j])) return { gan: `${gs[i]}、${gs[j]}` };
   return {};
+}
+
+/**
+ * 雷公打脑关「解：天月二德」：不自动免（各家看哪几柱说法不一），只把事实列出来——按出生月天德、月德各是哪个字，四柱（没填时辰只看三柱）里哪几柱带了（D-0047 第三轮）。
+ */
+export function deSay(b: Bz): string {
+  const td = TIANDE[b.mZhi], yd = YUEDE[b.mZhi];
+  const cols = [['年柱', b.yGan + b.yZhi], ['月柱', (b.mGan ?? '') + b.mZhi], ['日柱', b.dGan + b.dZhi], ...(b.tZhi ? [['时柱', (b.tGan ?? '') + b.tZhi]] : [])];
+  const has = (c: string) => cols.filter(([, gz]) => gz.includes(c)).map(([n]) => n).join('、');
+  const [a, d] = [has(td), has(yd)];
+  const where = b.tZhi ? '四柱里' : '没填出生时辰，只看年、月、日三柱：';
+  const found = td === yd ? (a ? `${where}${a}带这个字` : `${where}没有这个字`) : a || d ? `${where}${[a && `${a}带天德`, d && `${d}带月德`].filter(Boolean).join('，')}` : `${where}没有这两个字`;
+  return `书里说带「天德」「月德」的可以化解；按出生月，${td === yd ? `天德、月德都是${td}` : `天德是${td}、月德是${yd}`}，${found}；算不算化解，各家看哪几柱说法不一，这里只列出来`;
 }
 
 /** 《鳌头通书》（B013-v3-guansha.json「關」） */
@@ -68,7 +81,7 @@ const A: Record<string, Rule> = {
   },
   流霞: { label: '流霞', zhis: (b) => pick({ 甲: '酉', 乙: '戌', 丙: '未', 丁: '申', 戊: '巳', 己: '午', 庚: '辰', 辛: '卯', 壬: '亥', 癸: '寅' }, b.dGan) },
   白虎关: { label: '白虎关', zhis: (b) => pick({ 火: '子', 金: '卯', 水土: '午', 木: '酉' }, b.nayin) },
-  雷公关: { label: '雷公打脑关', zhis: (b) => pick({ 甲: '丑', 乙: '午', 丙丁: '子', 戊己: '戌', 庚辛: '寅', 壬: '酉', 癸: '亥' }, b.dGan), fix: '生辰里有天德、月德可解。', free: (b) => (b.tZhi ? { off: false, say: '书里说生辰里带「天德」「月德」两位吉神的可以化解；带没带请懂行的先生看' } : undefined) },
+  雷公关: { label: '雷公打脑关', zhis: (b) => pick({ 甲: '丑', 乙: '午', 丙丁: '子', 戊己: '戌', 庚辛: '寅', 壬: '酉', 癸: '亥' }, b.dGan), fix: '生辰里有天德、月德可解。', free: (b) => ({ off: false, say: deSay(b) }) },
   天狗关: { label: '天狗关', zhis: (b) => ZHI[(zi(b.yZhi) + 10) % 12] },
   浴盆关: { label: '浴盆关', zhis: (b) => pick({ 春: '辰', 夏: '未', 秋: '戌', 冬: '丑' }, SEASON(b.mZhi)), fix: '旧俗出生时不用脚盆洗，改用铁锅、火盆；满一个月以后不忌。',
     free: (_b, days) => (days == null ? undefined : days >= 30 ? { off: true, say: '书里说满月以后不忌，已经满月' } : { off: false, say: '书里说满月以后就不忌' }),

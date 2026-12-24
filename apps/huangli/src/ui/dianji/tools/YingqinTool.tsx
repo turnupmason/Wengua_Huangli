@@ -12,7 +12,8 @@ import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, Basis, More, Todo } from '../answer';
-import { ANIMALS, Bad, Form, Hint, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { cnDate } from '../Tools';
+import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 type F = { zhi: string; date: string };
@@ -85,19 +86,24 @@ export default function YingqinTool() {
           // 第十轮 p11-6：备选方向正好是太白那边时说清——站着朝一下可以，车别往那边开
           const both = (f: string) => (f === tbFang ? `；这天太白也在${f}，站着朝一下可以，车别迎着那边开` : '');
           const shu = ANIMALS[ZHI.indexOf(res.zhi)];
+          // 页面上那几行，发出去的也从这里取：[哪一样, 结论, 小字说明]
+          const head1 = `新娘上下车面朝${res.jiao}`;
+          const rows: [string, string, string][] = [
+            res.xishen === res.jiao ? ['喜神方', `也在${res.xishen}`, '婚期这天老书说的吉方，正好同一边'] : ['不方便时', `改朝${res.xishen}也行`, `婚期这天的喜神方（老书说的吉方）${both(res.xishen)}` /* 设计复审 g5-32：「不是一回事」只在「拜堂避开」那一行说一次 */],
+            ['婚床', `床头靠${dirOf(res.chuang.zuo)}`, `床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`],
+            ['拜堂避开', `屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`, `老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）${[dirOf(head.zhi), dirOf(tail.zhi)].includes(res.jiao) ? `；这是屋里的位置，和上面上下车面朝${res.jiao}不是一回事` : ''}` /* 推算 A5 */],
+            ['迎亲路上', tbFang ? `别迎着${tbFang}走` : '这天哪边都可以', tbFang ? '这天「太白」在这边，老书说迎亲不宜迎着它' : '老书说的「太白」这天不在八方，不忌'],
+          ];
+          // 发出去的只带哪天、方位、要留心的：婚期、婚床、拜堂避开、迎亲路上（备选的喜神方不带；D-0047 第 45 条）
+          const shareLines = [`婚期 ${cnDate(ran.date)}，新娘属${shu}`, ...rows.slice(1).map(([k, v]) => `${k}：${v}`)];
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone="ji"
-                head={`新娘上下车面朝${res.jiao}`}
+                head={head1}
                 say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。说的是人面朝哪边，和婚车往哪边开不是一回事。`)}
-                rows={[
-                  res.xishen === res.jiao ? ['喜神方', <>{`也在${res.xishen}`}<small>{tidy("婚期这天老书说的吉方，正好同一边")}</small></>] : ['不方便时', <>{`改朝${res.xishen}也行`}<small>{tidy(`婚期这天的喜神方（老书说的吉方）${both(res.xishen)}`) /* 设计复审 g5-32：「不是一回事」只在「拜堂避开」那一行说一次 */}</small></>],
-                  ['婚床', <>{`床头靠${dirOf(res.chuang.zuo)}`}<small>{tidy(`床尾朝${dirOf(res.chuang.xiang)}。${ROOMS[res.chuang.rooms]}`)}</small></>],
-                  ['拜堂避开', <>{`屋里${dirOf(head.zhi)}、${dirOf(tail.zhi)}两处`}<small>{tidy(`老说法叫「天狗头、尾」，新人进门、拜堂别踩这两处（从屋子正中看）${[dirOf(head.zhi), dirOf(tail.zhi)].includes(res.jiao) ? `；这是屋里的位置，和上面上下车面朝${res.jiao}不是一回事` : ''}`) /* 推算 A5 */}</small></>],
-                  ['迎亲路上', tbFang ? <>{`别迎着${tbFang}走`}<small>{tidy("这天「太白」在这边，老书说迎亲不宜迎着它")}</small></> : <>这天哪边都可以<small>{tidy("老书说的「太白」这天不在八方，不忌")}</small></>],
-                ]}
+                rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo
                 items={[
@@ -107,6 +113,7 @@ export default function YingqinTool() {
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
                 ]}
               />
+              <ShareBar key={JSON.stringify(ran)} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
               <More title="这些方向是怎么定的（书上的说法）">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>

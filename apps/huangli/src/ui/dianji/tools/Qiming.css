@@ -39,3 +39,5 @@
 .app .qm-pz .qm-yi .qm-tags { display: inline-flex; vertical-align: middle; }
 /* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
 .app .qm-zis .qm-py { line-height: 1.3; }
+/* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */
+@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }

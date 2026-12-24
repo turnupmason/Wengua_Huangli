@@ -10,9 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
 import { LATE_ZI } from '../src/ui/dianji/toolKit';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
-import { bzOf, counts, guansha } from '../src/domain/guansha';
+import { bzOf, counts, deSay, guansha } from '../src/domain/guansha';
+import { TIANDE, YUEDE } from '../src/domain/ganzhi';
+import { deShen } from '../server/yuxiaji';
 import { KX_SAY } from '../src/ui/dianji/tools/QimingTool';
-import { MONTH_SAY } from '../src/ui/dianji/tools/HehunTool';
+import { MONTH_SAY, hehunHead, hehunTone } from '../src/ui/dianji/tools/HehunTool';
 import { yingqin } from '../src/domain/yingqin';
 import { baziCount, wuge, wxOfNum } from '../src/domain/qiming';
 
@@ -146,6 +148,39 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
     for (let day = 1; day <= 28 && !found; day++) for (const t of ['06:00', '14:00', '00:30']) { const h = row(`2026-06-${String(day).padStart(2, '0')}`, t, '李广箭').a!; if (h.hit && h.off) { found = `${day} ${t}`; expect(h.freeSay).toBe('书里说八字里有相冲才算（有箭无弓不算），这个生辰四柱没有相冲'); break; } }
     expect(found).not.toBe('');
   });
+  it('天德、月德按月的表（选日子和关煞同用一份）：十二个月逐月对', () => {
+    const M = '寅卯辰巳午未申酉戌亥子丑'; // 正月到十二月
+    // 《协纪辨方书》卷五引《堪舆经》：正月丁，二月坤（申），三月壬，四月辛，五月乾（亥），六月甲，七月癸，八月艮（寅），九月丙，十月乙，十一月巽（巳），十二月庚
+    expect([...M].map((z) => TIANDE[z]).join('')).toBe('丁申壬辛亥甲癸寅丙乙巳庚');
+    // 月德：寅午戌月丙，亥卯未月甲，申子辰月壬，巳酉丑月庚（《协纪》卷五引《历例》）
+    expect([...M].map((z) => YUEDE[z]).join('')).toBe('丙甲壬庚丙甲壬庚丙甲壬庚');
+    expect(Object.keys(TIANDE).length + Object.keys(YUEDE).length).toBe(24);
+    // 选日子用的就是这一份（没有另抄），判法不变：寅月丁日值天德、丙日值月德，卯月申日值天德
+    const s = src('server/yuxiaji.ts');
+    expect(s).toContain("import { TIANDE, YUEDE } from '../src/domain/ganzhi';");
+    expect(s).not.toMatch(/const (TIANDE|YUEDE)\b/);
+    const f = (monthZhi: string, gan: string, zhi: string) => deShen({ monthZhi, gan, zhi } as never);
+    expect([f('寅', '丁', '未'), f('寅', '丙', '午'), f('卯', '甲', '申'), f('寅', '戊', '子')]).toEqual([['天德'], ['月德'], ['天德', '月德'], []]);
+  });
+  it('雷公打脑关「解：天月二德」：不自动免，列出天德、月德是哪个字、哪一柱带了；没带照实说没有', () => {
+    const say = (d: string, t?: string) => deSay(bzOf(d, t));
+    const tail = '；算不算化解，各家看哪几柱说法不一，这里只列出来';
+    // 正例：乙巳年戊寅月丁未日庚子时，寅月天德丁、月德丙，日干丁
+    expect(say('2025-02-07', '00:30')).toBe(`书里说带「天德」「月德」的可以化解；按出生月，天德是丁、月德是丙，四柱里日柱带天德${tail}`);
+    // 正例：乙巳年辛巳月丁丑日庚子时，巳月天德辛、月德庚
+    expect(say('2025-05-08', '00:30')).toContain('天德是辛、月德是庚，四柱里月柱带天德，时柱带月德');
+    // 天德落在地支的月份（卯月申）：乙巳年己卯月甲申日
+    expect(say('2025-03-16', '02:30')).toContain('天德是申、月德是甲，四柱里日柱带天德，日柱带月德');
+    // 天德、月德同一个字的月份（丑月庚）
+    expect(say('2025-01-11', '04:30')).toContain('天德、月德都是庚，四柱里日柱带这个字');
+    // 反例：甲辰年丙子月庚午日戊寅时，子月天德巳、月德壬，四柱都没有
+    expect(say('2025-01-01', '04:30')).toContain('天德是巳、月德是壬，四柱里没有这两个字');
+    // 没填时辰：只看三柱并写明
+    expect(say('2025-02-07')).toContain('没填出生时辰，只看年、月、日三柱：日柱带天德');
+    // 犯关个数不变：这几例雷公关都照算
+    for (const [d, t] of [['2025-02-07', '00:30'], ['2025-05-08', '00:30'], ['2025-01-01', '04:30']]) { const h = row(d, t, '雷公关').a!; expect([h.hit, h.off, counts(h), h.freeSay]).toEqual([true, false, true, say(d, t)]); }
+    expect(row('2025-02-07', undefined, '雷公关').a).toMatchObject({ hit: null, freeSay: say('2025-02-07') });
+  });
   it('条件说不准的（日干旺、天月德）：照算，把书上那句写在旁边', () => {
     const lei = row('2026-06-01', '23:30', '雷公关').a!;
     expect([lei.hit, lei.off]).toEqual([true, false]);
@@ -206,6 +241,100 @@ describe('这一批改的', () => {
     expect(mid).toContain('两部老书都有；书里说只忌出生后一百天，也有说忌到周岁；满了百日的可以不算');
     expect(mid).not.toContain('百日关：按生日有这一关');
     vi.useRealTimers();
+  });
+  it('关煞、迎亲能「复制文字」「分享图片」（共用的那一条）：发出去的有结论那一句、要紧的两三句，没有生日', async () => {
+    const got: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void got.push(t) } });
+    look('2026-06-01', '23:30');
+    expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
+    await waitFor(() => expect(document.querySelector('.dj-share [role=status]')!.textContent).toBe('已复制，可以粘贴了'));
+    const head = document.querySelector('.dj-ans-head')!.textContent!;
+    expect(head).toBe('老书的意思：小时候多照看些就好');
+    expect(got[0].split('\n').slice(0, -1)).toEqual([
+      '小儿关煞（问卦•黄历）', head,
+      '老书把「小时候哪样多留心」叫作「关」，孩子对上了 5 个；过了童年就不再论，和健康无关。',
+      '对上的：磕碰、大响声、学走路、戴的东西、胸关',
+      '鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。',
+      '（传统说法，仅作参考）',
+    ]);
+    expect(got[0].split('\n').at(-1)).toMatch(/#\/tuisuan\/guansha$/); // 地址里不带生日
+    expect(got[0]).not.toMatch(/2026|6月1日|06-01|子时|23[:：]30|出生：/); // 家里人的生日不发出去
+    expect(got[0]).not.toMatch(/鳌头|臞仙/); // 页面头几句不提书名，复制的也不提
+    for (const tag of ['磕碰', '大响声', '学走路', '戴的东西', '胸关']) expect([...document.querySelectorAll('.dj-tt .dj-t2')].map((x) => x.textContent)).toContain(tag); // 名目就是页面上那几个
+    cleanup();
+    render(<Tools id="yingqin" />);
+    fireEvent.change(screen.getByLabelText('新娘属相'), { target: { value: '子' } });
+    fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: '2027-05-20' } });
+    fireEvent.click(screen.getByRole('button', { name: '看方位' }));
+    expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '复制文字' }));
+    await waitFor(() => expect(got.length).toBe(2));
+    const yq = document.querySelector('.dj-result')!.textContent!;
+    const yqHead = document.querySelector('.dj-ans-head')!.textContent!;
+    const lines = got[1].split('\n');
+    expect(lines.slice(0, 3)).toEqual(['迎亲方位（问卦•黄历）', yqHead, '婚期 2027年5月20日，新娘属鼠']);
+    expect(yqHead).toBe('新娘上下车面朝正南');
+    expect(lines.slice(3, 6).map((x) => x.split('：')[0])).toEqual(['婚床', '拜堂避开', '迎亲路上']);
+    for (const line of lines.slice(3, 6)) { const [k, v] = line.split('：'); expect(yq).toContain(k + v); } // 都是页面上的原话
+    expect(lines.slice(6)).toEqual(['（传统说法，仅作参考）', expect.stringMatching(/#\/tuisuan\/yingqin$/)]);
+  });
+  it('结论卡左边那条的颜色跟着大字走：合婚全是平常的不用吉色；有相合的才用；要留意的不少于相合的用提醒色', () => {
+    for (let n = 0; n <= 6; n++) for (let g = 0; g <= n; g++) for (let b = 0; g + b <= n; b++) for (const noWed of [true, false]) {
+      const head = hehunHead(g, n, b, noWed); const tone = hehunTone(g, b);
+      expect(tone, head).toBe(/平常，没有冲克/.test(head) ? undefined : /处得来最要紧$/.test(head) ? 'ping' : 'ji');
+      if (tone === 'ji') expect(head).toMatch(/相合|还不错/);
+    }
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toContain("tone={hehunTone(n('吉'), n('凶'))}");
+  });
+  it('合婚（渲染）：两人八字平常的那一对，结论卡不带吉色、也不带提醒色', async () => {
+    render(<Tools id="hehun" />);
+    // 男 1994-06-15（属狗）、女 1996-03-03（属鼠）：五样都是平常
+    const r = hehun(P('1994-06-15'), P('1996-03-03'), tables);
+    expect(r.items.filter((i) => ['属相合婚', '纳音合婚', '吕才九宫合婚', '八字对看', '配婚年表'].includes(i.method)).map((i) => i.verdict)).toEqual(['中', '中', '中', '中', '中']);
+    fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1994-06-15' } });
+    fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-03-03' } });
+    fireEvent.click(screen.getByRole('button', { name: '已经结婚' }));
+    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    await waitFor(() => expect(document.querySelector('.dj-ans-head')!.textContent).toBe('两人八字平常，没有冲克'), { timeout: 15000 });
+    expect(document.querySelector('.dj-ans')!.className).toBe('dj-ans');
+  }, 30000);
+  it('关煞：要多照看的用提醒色；大人的生日（长大了不论）、没填时刻看不全的不分好坏；一个都没对上的用吉色', () => {
+    const cls = () => document.querySelector('.dj-ans')!.className;
+    look('2026-06-01', '23:30');
+    expect([document.querySelector('.dj-ans-head')!.textContent, cls()]).toEqual(['老书的意思：小时候多照看些就好', 'dj-ans is-ping']);
+    expect(document.querySelector('.dj-result')!.textContent).toContain('孩子身体上有什么事，听医生的。');
+    cleanup();
+    look('1990-07-10', '06:00');
+    expect(document.querySelector('.dj-ans-head')!.textContent).toMatch(/长大了就不论$/);
+    expect(cls()).toBe('dj-ans');
+    expect(document.querySelector('.dj-result')!.textContent).not.toContain('孩子身体上有什么事'); // 大人的生日不说带孩子的话
+    // 一个都没对上的：往回逐天找一个（带时刻的），不写死日期
+    const none = (() => { for (let i = 1; i < 700; i++) { const d = new Date(Date.UTC(2026, 11, 24) - i * 864e5).toISOString().slice(0, 10); for (const t of ['10:30', '14:30', '08:30']) { const rows = guansha(bzOf(d, t), i); if (!rows.some((r) => counts(r.a) || counts(r.q))) return [d, t, rows.some((r) => r.a?.off || r.q?.off)] as const; } } return null; })();
+    if (none) { // 两部书六十来条，逐天都对上一两条的也有；找得到才验
+      cleanup(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-24T10:00:00+08:00'));
+      look(none[0], none[1]);
+      expect(document.querySelector('.dj-ans-head')!.textContent).toMatch(none[2] ? /没有要算的关$/ : /没有关煞$/);
+      expect(cls()).toBe('dj-ans is-ji');
+    }
+    const s = src('src/ui/dianji/tools/GuanshaTool.tsx');
+    expect(s).toContain("const tone = hits.length ? (grown ? undefined : 'ping') : res?.bz.tZhi ? 'ji' : undefined;");
+  });
+  it('起名：大字说「读着顺口、用字没问题」的（笔画有凶、读音用字都没毛病），条不用提醒色；大字和颜色同一个条件', () => {
+    const s = src('src/ui/dianji/tools/QimingTool.tsx');
+    expect(s).toContain("bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题'");
+    expect(s).toContain("tone={!w ? 'ping' : plainOk ? undefined : bad || sancaiBad ? 'ping' : 'ji'}");
+    // 读音、用字「可斟酌」和合婚「要留意」同一个提醒色
+    expect(s.match(/<span className="dj-heed">可斟酌<\/span>/g)!.length).toBe(2);
+  });
+  it('合婚「两人现在（刚认识的选「恋爱中」）」走 tidy：引号里的短词不拆在两行（D-0047 第 40 条）', () => {
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toContain("<span>{tidy('两人现在（刚认识的选「恋爱中」）')");
+    render(<Tools id="hehun" />);
+    const nw = [...document.querySelectorAll('.sd-pick > span .alm-nw')].map((x) => x.textContent);
+    expect(nw.some((x) => x!.includes('「恋爱中」'))).toBe(true);
+  });
+  it('起名小标题：窄屏超大字只在顿号后面折行，不拆「笔画」', () => {
+    expect(src('src/ui/dianji/tools/QimingTool.tsx')).toContain("{['每个字的读音、', '笔画、', '五行和字义'].map((x) => <span key={x} className=\"alm-nw\">{x}</span>)}");
   });
   it('关煞：没填时辰的，在「书里怎么说」里写「填了出生时辰再看」', () => {
     render(<Tools id="guansha" />);
@@ -278,5 +407,15 @@ describe('这一批改的', () => {
     expect(src('src/ui/dianji/toolResults.css')).toContain('.app .dj-tool .dj-share > button { line-height: 1.3; }');
     expect(src('src/ui/dianji/tools/Qiming.css')).toContain('.app .qm-zis .qm-py { line-height: 1.3; }');
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-todo li > button.dj-inline { white-space: normal; text-align: start; }');
+  });
+  it('320 宽超大字（第三轮逐页看出来的）：合婚折叠里独占一段的链接能折行；起名每个字那一格跟着字号变宽；「再看」按钮括号里的不拆', () => {
+    expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }');
+    expect(src('src/ui/dianji/tools/Qiming.css')).toContain('@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }');
+    const qm = src('src/ui/dianji/tools/QimingTool.tsx');
+    expect(qm).toContain('个<span className="alm-nw">（还有 {left} 个）</span>');
+    expect(qm).toMatch(/再看几对<span className="alm-nw">（还有 /);
+  });
+  it('发出去的地址不照当前页面拼（iPhone 版在 capacitor://localhost 里）：四样都走 shareBase()', () => {
+    for (const f of ['HehunTool', 'QimingTool', 'GuanshaTool', 'YingqinTool']) expect(src(`src/ui/dianji/tools/${f}.tsx`), f).not.toMatch(/location\.(origin|host|pathname)/);
   });
 });
