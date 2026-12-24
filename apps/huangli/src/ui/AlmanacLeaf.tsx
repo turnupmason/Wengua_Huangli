@@ -704,7 +704,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
     return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).map(showLabel).join('、')}；农事、畜牧：${farm.map(showLabel).join('、')}` : xs.map(showLabel).join('、');
   };
   // 第八轮 D5（k9）：句中举例不夹「农事、畜牧：」分组名
-  const plainList = (xs: string[]) => (!all && xs.length > 4 ? `${exampleOf(xs).map(showLabel).join('、')}等 ${xs.length} 项` : xs.map(showLabel).join('、'));
+  const plainList = (xs: string[]) => (xs.length > 4 ? /* 展开以后前一句已列全，说原因时不再列第二遍 */ `${exampleOf(xs).map(showLabel).join('、')}等 ${xs.length} 项` : xs.map(showLabel).join('、'));
   // 全面检查 2026-12-15：列举的最后一项整块不断行，段尾不只剩「亲。」两个字
   const listNw = (xs: string[]) => { const t = list(xs); const k = Math.max(t.lastIndexOf('、'), t.lastIndexOf('：')); return <>{t.slice(0, k + 1)}<span className="alm-nw">{t.slice(k + 1)}</span></>; };
   // 第七轮 C3（core4，k13）＋J5（jt4）：正冲写这个人自己的生年干支（chongFamily 的 gz），口气同今日页顶上、冲煞栏——一律走 chongSay
@@ -722,6 +722,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
   const personWhys = whys.filter((w) => !isHouseWhy(w) && !(noChong && hit.length && /相冲/.test(w)));
   const why = personWhys.join('；') || houseWhys[0] || '';
   const yearWhy = houseWhys.length > 0;
+  const tuck = long || yearWhy; // 说得长的（一串事、房子朝向那套）先只留一句，原因和全部几件点「为什么」再看
   const alsoHit = why ? hit.filter((h) => !why.includes(h.name)).map((h) => h.name).join('、') : '';
   const work = (x: string) => { const id = EVENT_LIST.find((e) => e.label === x)?.id; return !!id && needsHouse(id) && !['banjia', 'anchuang', 'anzao'].includes(ruleOf(id)); };
   const lessWork = yearWhy ? less.filter(work) : [];
@@ -755,7 +756,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}
             {/* 第七轮 N14（y3）：朝向整年的讲究只管动工的事；不太适合里不看朝向的（开业、出行等）另说是按出生年算的，不再一句里「主要因为朝向」又「开门营业不受影响」 */}
-            {why && less.length > 0 && (yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${plainList(lessWork)}`}主要因为{house}的朝向今年有讲究，只影响在这处动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响{tidy(`（${houseWhys[0].replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11：括号里不再套括号；第八轮 D5（k7、n2）：不再夹「坐乾、亥、酉、丁的年克按冬至前后分开算」 */}）。`)}</>}{lessOther.length > 0 && (personWhys.length ? <>{plainList(lessOther)}主要因为{tidy(`${personWhys.join('；')}。`, 6)}</> : <>{plainList(lessOther)}不看朝向，是按{jia.single ? jiaNames(jia)[0] /* 第八轮 D5（k6）：不说「按『出租屋』的出生年」 */ : '家里人'}的出生年另算的，{tidy('为什么在「选日子」里点这件事看。') /* 走查 2026-12-20：768 宽繁体段尾剩「看。」 */}</>)}</> : <>主要因为{alsoHit ? <>{why}；这天也<span className="alm-nw">冲{alsoHit}。</span></> : tidy(`${why}。`, 6)}</>)}
+            {why && less.length > 0 && <span hidden={tuck && !all}>{yearWhy ? <>{lessWork.length > 0 && <>{lessOther.length > 0 && `其中${plainList(lessWork)}`}主要因为{house}的朝向今年有讲究，只影响在这处动土、立柱、盖房这类动工的事，开门营业、搬进去住不受影响{tidy(`（${houseWhys[0].replace(/^(房子|「[^」]+」)坐的那一方（[^）]*背后）/, '').replace(YEAR_TAIL_RE, '').replace(/（([^（）]*)）/g, '，$1') /* fix16 A11：括号里不再套括号；第八轮 D5（k7、n2）：不再夹「坐乾、亥、酉、丁的年克按冬至前后分开算」 */}）。`)}</>}{lessOther.length > 0 && (personWhys.length ? <>{plainList(lessOther)}主要因为{tidy(`${personWhys.join('；')}。`, 6)}</> : <>{plainList(lessOther)}不看朝向，是按{jia.single ? jiaNames(jia)[0] /* 第八轮 D5（k6）：不说「按『出租屋』的出生年」 */ : '家里人'}的出生年另算的，{tidy('为什么在「选日子」里点这件事看。') /* 走查 2026-12-20：768 宽繁体段尾剩「看。」 */}</>)}</> : <>主要因为{alsoHit ? <>{why}；这天也<span className="alm-nw">冲{alsoHit}。</span></> : tidy(`${why}。`, 6)}</>}</span>}
             {/* 第六轮 H-32：上面宜栏已逐项标「不太合适」，这里不再说第三遍 */}
             {xiang && <>日常上香不受影响。</>}
           </>
@@ -765,7 +766,7 @@ function MineLine({ f, mine, who, detail, hit, day, skip, noChong, whys: whys0 =
         )}
         {personal.length > 0 && <>{personal.map(showLabel).join('、')}是一个人的事：只对和这天不合的那一位不太合适，家里其他人照常。</>}
         {softFest.length > 0 && <>节日一家人聚餐、拜神照常。</>}
-        {long && any ? <button type="button" className="leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : '看全部' /* 2026-12-21：不说「点开看」 */}</button> : null /* 按钮放在段尾，不夹在两句中间 */}
+        {tuck && any ? <button type="button" className="dj-inline leaf-mine-more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? '收起' : <>{why && less.length ? '为什么' : '看全部'}<span className="go" aria-hidden="true"> ›</span></>}</button> : null /* 按钮放在段尾，不夹在两句中间 */}
       </p>
       {/* 第五轮 B-45：冲到的孩子、长辈不在括号里，说清冲不冲是逐个人看的 */}
       {/* 第八轮 D6（k12、n1、z10）：一个人时 detail 也以名字开头，不说「按小美（小美属蛇）」 */}

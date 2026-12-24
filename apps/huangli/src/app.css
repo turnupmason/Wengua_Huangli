@@ -417,7 +417,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .leaf-mine.is-warn { background: var(--amber-bg); }
 .leaf-mine-chong { color: var(--amber); font-weight: 600; }
 .leaf-mine small { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--mo-2); }
-.leaf-mine-more { min-height: 44px; margin-left: 6px; padding: 0 8px; border: 0; background: none; color: var(--jin); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
 /* L-34：档外字号收回六档 */
 .leaf-sum small { font-size: var(--fs-sm); }
 .alm-duizhao details > .alm-why-note { font: var(--fs-md)/1.7 var(--sn); }
@@ -573,7 +572,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-yiji li .leaf-yi-tip { display: block; margin: 0; color: var(--amber); font: var(--fs-sm)/1.5 var(--sn); opacity: 1; }
 .leaf-yi-mark { margin-left: 4px; padding: 0 6px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font: normal 600 var(--fs-xs)/1.6 var(--sn); white-space: nowrap; }
 /* L-44：「点开看全部」点按区仍 44 高，不把那一行撑开 */
-.leaf-mine-more { margin-top: -12px; margin-bottom: -12px; }
+.app .leaf-mine-more { margin: -12px 0 -12px 6px; white-space: nowrap; }
 /* H-14：今日页填「我家」 */
 .today-jia .alm-jia { margin-top: 0; }
 /* H-03：手机今日页再收紧，宜忌第一行回到第一屏 */
