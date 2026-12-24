@@ -107,10 +107,10 @@ final class WidgetCheck: XCTestCase {
             sleep(4)
         }
         /// 打开第二页、滑、看第二页的字还在不在
-        func tryAll(_ a: XCUIApplication, _ name: String, tab: String, sign: String) -> Int {
+        func tryAll(_ a: XCUIApplication, _ name: String, tab: [String], sign: String) -> Int {
             var ok = 0
             for k in 0..<3 {
-                hit(a, [tab], 20)?.tap()
+                hit(a, tab, 20)?.tap()
                 guard hit(a, [sign], 20) != nil else { got.append("\(name) 滑法\(k)：没到第二页"); shot("10-\(name)-\(k)-没到"); continue }
                 sleep(2)
                 slide(a, k)
@@ -123,13 +123,17 @@ final class WidgetCheck: XCTestCase {
         app.launch()
         guard hit(app, ["推算"], 60) != nil else { return XCTFail("底栏没出来") }
         sleep(6)
-        let ours = tryAll(app, "App", tab: "推算", sign: "八字合婚")
+        let ours = tryAll(app, "App", tab: ["推算"], sign: "八字合婚")
         XCUIDevice.shared.system.open(URL(string: "https://example.com/")!)
         sleep(8)
-        _ = tryAll(safari, "Safari普通网页", tab: "More information", sign: "IANA")
+        _ = tryAll(safari, "Safari普通网页", tab: ["Learn more", "More information"], sign: "IANA") // 头一次点多半只关掉 Safari 的新手提示
         XCUIDevice.shared.system.open(URL(string: "https://wengualabs.com/huangli/app/")!)
         sleep(12)
-        _ = tryAll(safari, "Safari网页版", tab: "推算", sign: "八字合婚")
+        _ = tryAll(safari, "Safari网页版", tab: ["推算"], sign: "八字合婚")
+        let prefs = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        prefs.launch()
+        sleep(3)
+        _ = tryAll(prefs, "系统设置", tab: ["General", "通用"], sign: "About") // 原生页面：手指本身灵不灵
         let a = XCTAttachment(string: got.joined(separator: "\n")); a.name = "滑动结果"; a.lifetime = .keepAlways; add(a)
         print("滑动结果｜" + got.joined(separator: "｜"))
         XCTAssertGreaterThan(ours, 0, "三种滑法都没有回去")
