@@ -125,13 +125,16 @@ describe('第 7 条：房子朝向配日子的日期从 1901 年 2 月 19 日起
 });
 
 describe('第 8 条：会员状态取不到时，推算照样能用（按免费试用算）', () => {
-  it('做七排期在会员状态出错时能排，并给「重试」', async () => {
+  it('做七排期天天免费：会员状态出错时照样排，不提会员；要会员的合婚说一句、给「重试」', async () => {
     const retry = vi.fn();
     vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [], docCount: 0 });
-    render(<DianjiView hash="#/tuisuan/zuoqi" entitlement="error" onRetryEntitlement={retry} />);
-    expect(screen.getByText(/会员状态没取到，先按免费试用算/)).toBeTruthy();
+    const hehun = render(<DianjiView hash="#/tuisuan/hehun" entitlement="error" onRetryEntitlement={retry} />);
+    expect(screen.getByText(/刚才没连上，先按免费的算/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '重试' }));
     expect(retry).toHaveBeenCalled();
+    hehun.unmount();
+    render(<DianjiView hash="#/tuisuan/zuoqi" entitlement="error" onRetryEntitlement={retry} />);
+    expect(screen.queryByText(/刚才没连上/)).toBeNull();
     const run = await screen.findByRole('button', { name: '排日期' }, { timeout: 10000 });
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
     fireEvent.click(run);

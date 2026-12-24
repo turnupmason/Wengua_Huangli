@@ -20,10 +20,12 @@ exports.open = async (browser, base, st, { width = 402, height = 874, dark, fs, 
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.clock.install({ time: new Date(`${st.at}:00+08:00`) });
   await page.addInitScript(([o, f]) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); if (f) localStorage.setItem('huangli.fs', f); } catch { /* 无痕 */ } }, [{ ...st.ls, ...extra }, fs]);
+  // NOAPI=1 取不到资料、NOAPI=wait 一直没回：看各屏断网、慢网时什么样
+  const off = process.env.NOAPI; if (off) await page.route(/\/(api|kb)\//, (r) => (off === 'wait' ? undefined : r.abort()));
   await page.goto(`${base}/${st.hash}`);
   // 还写着「正在算、正在按你排、正在打开……」的不算好了
   const len = () => page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0));
   await page.waitForTimeout(400);
-  for (let i = 0, last = -1, same = 0; i < 240 && same < 4; i++) { await page.clock.runFor(400); await page.waitForTimeout(150); const l = await len(); same = l === last ? same + 1 : 0; last = l; }
+  for (let i = 0, last = -1, same = 0; i < (off ? 60 : 240) && same < 4; i++) { await page.clock.runFor(400); await page.waitForTimeout(150); const l = await len(); same = l === last ? same + 1 : 0; last = l; }
   return { page, ctx, errs };
 };

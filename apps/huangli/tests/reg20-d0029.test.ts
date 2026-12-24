@@ -186,7 +186,7 @@ describe('L2、L5、L7–L9、L11、L12 说法', () => {
   it('L5 两套都是黑道时依据只说一次', () => expect(p).toMatch(/c === '黑道日' && !!j\.zonghe\?\.why\.some\(\(w\) => \/\^黑道，\/\.test\(w\)\)/));
   it('L7 L8 L9', () => {
     const c = src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx');
-    expect(c).toMatch(/\{'，'\}<span className="alm-nw">农历/); // 走查 2026-12-20：「·」改逗号
+    expect(c).toMatch(/\{lun && '，'\}<\/span>\{lun && <span className="alm-nw">农历/); // 走查 2026-12-20：「·」改逗号；2026-12-23 逗号跟着「周几」走，不单独落行
     expect(c).toMatch(/tidy\('金符九星、日家紫白、旺相（老说法）'\)/);
     expect(src('src/ui/TodayView.tsx')).toMatch(/你的设备按\$\{/);
   });

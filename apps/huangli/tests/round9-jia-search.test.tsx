@@ -44,9 +44,9 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     render(<EventPicker value={null} onPick={() => {}} search />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '约会' } });
     await screen.findByLabelText('搜「约会」找到的事');
-    expect(screen.getByRole('link', { name: /今天宜不宜出门见人/ }).getAttribute('href')).toBe('#/today');
+    expect(screen.getByRole('link', { name: (n) => n.replace(/\s/g, '').includes('今天宜不宜出门见人') }).getAttribute('href')).toBe('#/today');
     expect(screen.queryByRole('button', { name: '出行远行' })).toBeNull();
-    expect(screen.getByRole('link', { name: /出行远行/ }).getAttribute('href')).toBe('#/pick?e=chuxing');
+    expect(screen.getByRole('link', { name: (n) => n.replace(/\s/g, '').includes('「出行远行」') }).getAttribute('href')).toBe('#/pick?e=chuxing');
   });
 });
 

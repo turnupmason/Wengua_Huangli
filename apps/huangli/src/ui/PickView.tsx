@@ -63,7 +63,7 @@ import { TRIAL_NOTE, joinLabel } from '../domain/products';
 import { PickJiaCard, BirthInput } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
-import { DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
+import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
@@ -1606,7 +1606,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   };
   // 第五轮 F-79：本月没有好日子时，一键打开下面的「全年可办」
   const openYear = () => { const el = document.querySelector<HTMLDetailsElement>('.alm-year'); if (el) (el.open = true), el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); };
-  const retryBtn = <button type="button" onClick={() => setRetry((r) => r + 1)}>重试</button>;
+  const retryBtn = <button type="button" onClick={() => { setRetry((r) => r + 1); retryAll(); }}>重试</button>;
   // fix16 D-01：替亲友开的一套写「『姐姐家』大门朝北」「阿媽家」，不写「你家」
   const placeLabel = placeName ? `「${placeName}」` : jia.noHouse ? '' : jia.single ? (jia.alias ? `${jia.alias}家` : '我家') : famWho(jia);
   const placeAsk = placeAsks(jia, event);
@@ -2221,14 +2221,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {evOn && entitlement === 'checking' && (
           <>
             <p className={reservePreview ? 'alm-teaser is-waiting' : 'pick-summary-space'} role="status">
-              {tidy(["正在确认会员资格……确认后自动标出", evL, "的日子，不用重新选。"])}
+              {tidy(["正在确认会员资格，好了就标出", evL, "的日子，不用重新选。"])}
             </p>
             {reservePreview && (!SANG.has(event) && <div className="pick-summary-space" aria-hidden="true" />)}
           </>
         )}
         {evOn && entitlement === 'error' && (
           <p className="alm-state is-error" role="alert">
-            {/* 没开会员的看不懂「会员资格」（r08-N7） */}刚才没连上，先看免费的；开过会员的，点重试。<button type="button" onClick={onRetryEntitlement}>重试</button>
+            {/* 没开会员的看不懂「会员资格」（r08-N7）；日历也没取到的一起说、一起重试 */}{monthData.error && !fetchedSame ? '没连上网，哪天好还标不出来；农历、节气照画。' : '刚才没连上，先看免费的；开过会员的，点重试。'}<button type="button" onClick={() => { onRetryEntitlement(); setRetry((r) => r + 1); retryAll(); }}>重试</button>
           </p>
         )}
         {!quiet && <>{/* 已定的不再推别的日子、不说差在哪（D-0042 ①） */}
@@ -2509,7 +2509,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             }
           }}>
             {/* 未取得服务器月历时，明确本机能显示的内容。 */}
-            {!fetchedSame && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : evL + '日期'}…`)}</p>}
+            {!fetchedSame && ((calNet && !(evOn && entitlement === 'error')) || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : evL + '日期'}…`)}</p>}
             {foldTo && <button type="button" className="pick-early" onClick={() => setEarlier(true)}>{tidy(`看月初（1–${Number(shiftDay(foldTo, -1).slice(8))}日，已过）`)}</button>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {publicDays ?? renderDays()}

@@ -41,4 +41,4 @@
 .app .shun-thing { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
-.app .shun-retry { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; text-decoration: underline; }
+.shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }

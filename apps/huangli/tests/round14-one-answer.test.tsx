@@ -161,8 +161,8 @@ describe.each(Object.keys(WHO).map((w, i) => [w, i] as const))('今日页画出�
       expect(T(c, '.leaf-yiji .is-ji li'), at).not.toMatch(/考试|看病|求医/);
       const tiers = leafAnswer(d).tiers ?? {};
       if ((['titou', 'yanke', 'chuxing', 'qiyue', 'banjia'] as EventId[]).some((e) => /吉/.test(tiers[e] ?? ''))) expect(T(c, '.leaf-tags') + T(c, '.leaf-sum') + T(c, '.leaf-yiji'), at).not.toContain('诸事不宜');
-      // 今天不宜理发，首句或忌栏看得到（A3）
-      if (!t.mute && (/理发(不宜|大?凶)/.test(T(c, 'button.is-often')) || (!jiaOf(who).birth && /凶/.test(tiers.titou ?? '')))) { seen++; expect(T(c, '.leaf-sum') + T(c, '.leaf-yiji > .is-ji'), at).toContain('理发'); }
+      // 今天不宜理发，首句或忌栏看得到（A3）；一件事都没问过的（这里都是）平日不念叨，周末才说（N13g-4）
+      if (!t.mute && new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && (/理发(不宜|大?凶)/.test(T(c, 'button.is-often')) || (!jiaOf(who).birth && /凶/.test(tiers.titou ?? '')))) { seen++; expect(T(c, '.leaf-sum') + T(c, '.leaf-yiji > .is-ji'), at).toContain('理发'); }
       // 常看那几格推的哪天，「这一周」也列着；约人两页同一天
       const w = await weekOfDays(d, jiaOf(who)), cells = T(c, 'button.is-often'), end = plus(w.from, 7);
       for (const [name, e] of [['理发', 'titou'], ['出远门', 'chuxing'], ['签约', 'qiyue']] as const) {

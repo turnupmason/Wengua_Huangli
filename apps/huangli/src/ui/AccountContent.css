@@ -51,7 +51,7 @@
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
 @media (hover: hover) { .acct-primary:not(:disabled):hover { background: var(--zhu-2); } }
 /* 设计复审 g3-31：没填邮箱时是描边次按钮 */
-@media (hover: hover) { .app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); } }
+.app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); transition: background .2s, color .2s; }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -111,7 +111,14 @@
 .acct-plan-price { max-width: 100%; }
 .acct-badge { flex-shrink: 0; }
 .acct-help { margin-top: 12px; border-block: 1px solid var(--rule); font-size: var(--fs-sm); }
-.acct-help summary { padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); }
+.acct-help summary { display: flex; align-items: center; padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); list-style: none; }
+.acct-help summary::-webkit-details-marker { display: none; }
+.acct-help summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.acct-help[open] summary::after { transform: rotate(90deg); }
+.acct-fine a { white-space: nowrap; }
+/* 只是「免费版」三个字的，不画成像能点的框 */
+.app .acct-status.is-free:not(:has(.acct-badge, button)) { padding: 0; border: 0; background: none; }
+.app .acct-status.is-free .acct-status-line { font-weight: 400; color: var(--mo-3); }
 .acct-help p { margin: 0 0 10px !important; }
 .acct-help a { display: inline-block; max-width: 100%; color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .acct-help .acct-email { display: flex; align-items: center; min-height: 44px; width: fit-content; font-size: var(--fs-sm); }

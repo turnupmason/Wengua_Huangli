@@ -82,7 +82,7 @@ function Before({ today, eve, jia }: { today: string; eve: string; jia: Paramete
         if (next && next <= eve) return <li key={e}><span><b>{name}</b><span><a href={`#/pick?e=${e}&m=${next.slice(0, 7)}&d=${next}`}>{tidy(`已定 ${mdOf(next)}（${weekOf(next)}）`)}</a></span></span></li>; // 定了的写已定，不再给最近的（N19f-7）
         return <li key={e}><span><b>{name}</b>{cut && <span>{tidy(`${mdOf(cut)}刚剪过${ds.length ? '，年前要再剪的：' : '，年前不用再剪。'}`)}</span>}{ds.length ? topDays(ds, e === 'titou' ? 99 : 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
           : !cut && <span>{tidy(e === 'titou' ? '除夕以前没有特别合适的，平常日子照常理。' : '除夕以前没有好日子，已定好的照常去。')}</span>}</span></li>;
-      })}</ul> : <p role="status">{r.error ? <>{tidy('暂时没查到，')}<button type="button" onClick={r.retry}>再试一次</button></> : '正在查…'}</p>}
+      })}</ul> : r.error ? <p className="alm-state is-error" role="alert">{tidy('没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status" style={{ minHeight: '36em' }}>正在查…</p>}
     </section>
   );
 }

@@ -142,6 +142,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick[data-preview='plain'] > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
+  border-color: var(--rule-2);
+  background: var(--card); /* 绿是「宜」，还在等的不用 */
   color: var(--mo-2);
 }
 .app .alm-pick[data-preview="dates"] > .alm-teaser.is-waiting::after {

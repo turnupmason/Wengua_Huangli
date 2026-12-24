@@ -201,7 +201,7 @@ function HairNext({ lead, from }: { lead: string; from: string }) {
 export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, event = 'all', chongEv, evName, evSay = '', goName, member = false, free = false, freeTier, freeNone, freeOnly, goHour, freeWhy, freeWg, slow, zhu: zhuIn, brief, placeName, owners, after, wayOut, only, foldYiji, hol, onJia, yiTier, jiaWord, leads = [], underDate, below, home, onAsk }: { /** 首句挑好了（今日页接着挑「明天」那行） */ onTalk?: (t: Talk) => void; /** 没填自己生日的，点「填生日」就地只问生日（今日页传） */ onAsk?: () => void; /** 家里的情况（今日页传）：首句、宜的事照它改写 */ home?: Home; /** 婚嫁在婚凶年里：灰字一行（plain.ts yearSlow） */ slow?: string; /** 这件事在这一页叫什么（只是去领证的叫「领证」，第十轮复测 p13-2） */ evName?: string; /** 自己的叫法：提新车、入职，只换「对「…」来说」那几个字 */ evSay?: string; /** 考试还是面试：照常去那句照他选的叫 */ goName?: string; /** 这天不宜办选的那件事时，总评下面接一行最近的好日子（第十轮 p08-1）。 */ wayOut?: ReactNode; /** 日期行下面、宜忌两栏下面各放什么（今日页） */ underDate?: ReactNode; below?: ReactNode; needCouple?: boolean; eventLookup?: 'pending' | (() => void); chongEv?: EventId; leads?: string[]; jiaWord?: string; date: string; judged?: AlmanacJudgedData | null; event?: EventId | 'all'; member?: boolean; free?: boolean; freeNone?: boolean; /** 免费：好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ freeOnly?: string; /** 日子改不了的事：「，出门挑 9–11 点」 */ goHour?: string; /** 免费：差在哪的一句（D-0039） */ freeWhy?: string; freeTier?: string; freeWg?: string[]; zhu?: Zhu | null; brief?: boolean; placeName?: string; owners?: Record<string, string>; after?: ReactNode; only?: string[]; foldYiji?: boolean; hol?: string; onJia?: () => void; yiTier?: ((label: string) => { tier: string; go: () => void; none?: true } | undefined) & { ready?: boolean; gone?: EventId[]; all?: (label: string) => { tier: string; none?: true } | undefined } }) {
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
-  const netShow = useNetOnce(error, 3);
+  const netShow = useNetOnce(error, 3), local = useRemote(error ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
   const [gzWhy, setGzWhy] = useState(false); // 干支、黄道、建日是什么（2026-12-16 小白通读）
   const [tagWhy, setTagWhy] = useState(false);
   const [sumWhy, setSumWhy] = useState(() => /[?&]why=1/.test(location.hash) /* 锁屏上那一问点进来的 */); // 今日页首屏那一句的「为什么」
@@ -210,6 +210,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   // 第九轮回归（k21-B1、z10-B2）：家里到这天还没有孩子，宜栏、总评不列宝宝的事（分享同一份，TodayView leafFor）
   const f = raw?.date === date ? (event === 'all' && noBabyYet(jia, date) ? { ...raw, yi: raw.yi.filter((x) => !KID_LABELS.has(x)) } : raw) : null;
+  const lun = f?.lunarLabel ?? local?.localLunar(date);
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const zhu = member ? (zhuIn === undefined ? zhuFor(jia) : zhuIn ?? undefined) : undefined;
   const zk = zhu ? `leafz:${date}:${zhuKey(zhu)}` : null;
@@ -402,7 +403,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
             <button type="button" onClick={() => jumpToLeaf(document.getElementById('today-hours-h'))}>时辰</button>
           </div>
         )}
-        <p className="leaf-week"><span className="alm-nw leaf-wk">周{WEEK[wd] /* 复审 g1-10：全站一律「周几」 */}{f && '，'}</span>{f && <><span className="alm-nw">农历{f.lunarLabel}</span></>}{brief && f && (() => {
+        <p className="leaf-week"><span className="alm-nw leaf-wk">周{WEEK[wd] /* 复审 g1-10：全站一律「周几」 */}{lun && '，'}</span>{lun && <span className="alm-nw">农历{lun}</span>}{brief && f && (() => {
           // 第十轮 p01-10、p20-9、p39-9：前面已写「农历冬月十五」，后面不再跟一个「十五」；是望日的只补「望日」
           const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel).replace(/^初一$|^十五$/, '').replace('十五（望日）', '望日').replace('望日（月圆）', '月圆') /* 短一点，不单把「周四，」挤成一行 */ : '';
           // 交节当天写明几点交（N36-B）；换算到当地不是这一天的只写节气名
@@ -658,7 +659,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           )}
         </>
       ) : (
-        <p className="leaf-wait">{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
+        <p className={error ? 'leaf-wait' : 'leaf-wait is-load'}>{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
       )}
     </article>
   );

@@ -106,16 +106,16 @@ describe('第六轮 M-16：断网时本机画的农历、节气与服务器一�
 });
 
 describe('第六轮 M-07：断网时同一页只说一次', () => {
-  function Block({ rank, name }: { rank: number; name: string }) {
-    return <p>{useNetOnce(new Error('offline'), rank) ? `网络断了，${name}暂时打不开` : `${name}：连上网后自动显示。`}</p>;
+  function Block({ rank, name, msg = 'offline' }: { rank: number; name: string; msg?: string }) {
+    return <p>{useNetOnce(new Error(msg), rank) ? `网络断了，${name}暂时打不开` : `${name}：连上网后自动显示。`}</p>;
   }
-  it('日历先说，黄历、时辰不再各说一遍；联网时的出错各说各的', () => {
+  it('日历先说，黄历、时辰不再各说一遍；联网时日期不对这类出错各说各的', () => {
     const on = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const { unmount } = render(<><Block rank={3} name="黄历" /><Block rank={0} name="日历" /><Block rank={4} name="时辰" /></>);
     expect(screen.getAllByText(/网络断了/).map((e) => e.textContent)).toEqual(['网络断了，日历暂时打不开']);
     unmount();
     on.mockReturnValue(true);
-    render(<><Block rank={3} name="黄历" /><Block rank={0} name="日历" /></>);
+    render(<><Block rank={3} name="黄历" msg="almanac 400" /><Block rank={0} name="日历" msg="almanac 400" /></>);
     expect(screen.getAllByText(/网络断了/)).toHaveLength(2);
     on.mockRestore();
   });

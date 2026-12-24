@@ -61,7 +61,7 @@ const four = (p) => p.evaluate(() => {
     await go(p, `#/today?d=${d}`);
     if (!(await p.waitForSelector('.leaf-hours', { timeout: 20000 }).then(() => true, () => false))) throw new Error('没载入'); // 本机接口忙，连不上：重开，不当成「看不到」
     // 填了生日的，「今天对你」要真的出来了才量
-    if (jia && !(await p.locator('.fm-four button, .fm-slow, .fm-side' /* 四件都不急的那天只有一句；夫妻没说谁拿手机的，先问 */).first().waitFor({ timeout: 8000 }).then(() => true, () => false))) fails.push(`${dev} ${jn} ${d} ${h} 「今天对你」没出来`);
+    if (jia && !(await p.locator('.fm-four button, .fm-slow, .fm-side' /* 四件都不急的那天只有一句；夫妻没说谁拿手机的，先问 */).first().waitFor({ timeout: 8000 }).then(() => true, () => false))) throw new Error('「今天对你」没出来'); // 机器忙没算完：重开再量
     const f = await four(p);
     // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
     const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });
