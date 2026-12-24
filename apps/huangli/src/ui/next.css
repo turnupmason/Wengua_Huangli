@@ -7,6 +7,7 @@
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
 .app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
+.app :is(.home-days, .next-thing) p > span ~ a { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距 */
 .home-rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }

@@ -272,6 +272,8 @@ export function writeLocalItems(patch: Vals): string[] {
 // ---------------------------------------------------------------- 说给人听：里面有什么
 
 /** 「我家：我家、爸妈家」「定好的日子 3 个」……一行一样，没有的不列。 */
+/** 只有一套、又没起别的名字的，不写成「我家：我家」。 */
+const jiaLine = (xs: string[]) => (xs.length === 1 && xs[0] === '我家' ? '我家的资料' : `我家：${xs.join('、')}`);
 export function describe(vals: Iterable<[string, unknown]>): string[] {
   const by = new Map<string, string[][]>();
   // 和「我的」一样分开数：办过了的不算「定好的日子」（30 天验收 r16-10）
@@ -286,7 +288,7 @@ export function describe(vals: Iterable<[string, unknown]>): string[] {
   const n = (k: string) => by.get(k)?.length ?? 0;
   const sets = (by.get('jia') ?? []).filter((p) => p.length === 1).map(([x]) => x);
   return [
-    sets.length && `我家：${sets.join('、')}`, open && `定好的日子 ${open} 个`, past && `办过的事 ${past} 件`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
+    sets.length && jiaLine(sets), open && `定好的日子 ${open} 个`, past && `办过的事 ${past} 件`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
     n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`,
   ].filter((x): x is string => !!x);
 }
@@ -380,7 +382,7 @@ export function readKeepFile(text: string): KeepFile | null {
   if (!sets.length && !items.size && !more.length) return null;
   return {
     at: day(r.at) ? (r.at as string) : '', jia: sets.length ? JSON.stringify({ kind: 'jia', cur: j!.cur, sets: j!.sets }) : null, items, more,
-    lines: [...(sets.length ? [`我家：${sets.map((x, i) => x.name || `第${i + 1}套`).join('、')}`] : []), ...describe(items), ...more.map(([k]) => MORE[k][0])],
+    lines: [...(sets.length ? [jiaLine(sets.map((x, i) => x.name || `第${i + 1}套`))] : []), ...describe(items), ...more.map(([k]) => MORE[k][0])],
   };
 }
 /** 合进这台设备：已有的不动，只添没有的。返回说给人听的几句。 */

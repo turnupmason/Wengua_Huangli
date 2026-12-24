@@ -4,7 +4,7 @@ import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
 import { homeNow } from '../services/digest';
-import { meBirth, useJia, yearGz } from '../services/jia';
+import { askSide, meBirth, useJia, yearGz } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
 import { tidy, tidyUser } from './tidy';
@@ -65,7 +65,7 @@ export function ShunCard() {
       {!had && <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>}
       {err && <p role="alert">{tidy(err)}</p>}
       {x && !had && <ShunNote key={day} day={day} />}
-      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? '填上生日才对得出准不准' /* 头一天就说（N03g-1） */ : title}`)}<span className="go" aria-hidden="true"> ›</span></a>}
+      {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}<span className="go" aria-hidden="true"> ›</span></a>}
       {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{tidy('好时辰可以放到桌面，不打开也看得到')}<span className="go" aria-hidden="true"> ›</span></a>}
     </section>
   );

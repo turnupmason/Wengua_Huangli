@@ -59,7 +59,7 @@ describe('存到账号的开关', () => {
     fireEvent.click(sw);
     const ask = await screen.findByRole('group', { name: '打开存到账号' });
     expect(within(ask).getAllByRole('checkbox').map((x) => (x as HTMLInputElement).checked)).toEqual([true, false]);
-    expect(ask.textContent).toMatch(/我家：我家/); expect(ask.textContent).not.toMatch(/我的梦 1/);
+    expect(ask.textContent).toMatch(/我家的资料/); expect(ask.textContent).not.toMatch(/我的梦 1/);
     fireEvent.click(within(ask).getByRole('button', { name: '存上去' }));
     await screen.findByText(whole(/^上次存：今天 \d\d:\d\d$/));
     expect([...cloud.box('dev-user').data.keys()].sort()).toEqual(['home', 'seen', 'uid']);

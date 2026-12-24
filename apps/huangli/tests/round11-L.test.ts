@@ -97,7 +97,7 @@ describe('一个文件带走，另一台拿回来', () => {
     const old = exportJia(loadStore(), { wang: '2020-02-03', fen: '子' } as never);
     localStorage.clear();
     const f = readKeepFile(old)!;
-    expect(f.lines).toEqual(['我家：我家', '过世的人的生日', '坟的朝向']);
+    expect(f.lines).toEqual(['我家的资料', '过世的人的生日', '坟的朝向']);
     takeBack(f);
     expect(loadStore().sets[0].birth).toBe('1990-03-04');
     expect(get('huangli.wang')).toBe('2020-02-03');

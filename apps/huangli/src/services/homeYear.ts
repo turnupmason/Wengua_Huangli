@@ -44,12 +44,14 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
 export function taisuiSay(today: string, j: Jia): string[] {
   const from = (y: number) => Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable()['立春'].toYmd() as string;
   const y0 = Number(today.slice(0, 4)) - (today < from(Number(today.slice(0, 4))) ? 1 : 0);
-  return [y0, y0 + 1].flatMap((y) => {
+  const out = [y0, y0 + 1].map((y) => {
     const zhi = yearGz(`${y}-06-01`)![1];
     const at = y === y0 ? today : from(y);
     const all = [...fanTaisui(j, zhi, at).map((x) => `${x.name}${x.kind === '值' ? '是本命年' : '冲太岁'}`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}和太岁轻微不合（${x.kind}）` /* 「刑、破太岁」两个字吓人（r01-30-7） */)];
-    return all.length ? [`${y === y0 ? `${mdOf(from(y + 1))}立春以前` : `${y}年${mdOf(from(y))}立春以后`}：${all.join('，')}`] : [];
+    return all.join('，');
   });
+  // 两段都有的，后一段不再写一遍是哪天
+  return [out[0] && `${mdOf(from(y0 + 1))}立春以前：${out[0]}`, out[1] && `${out[0] ? '' : `${y0 + 1}年${mdOf(from(y0 + 1))}`}立春以后：${out[1]}`].filter(Boolean);
 }
 
 /** 节令、定好的日子要用的钟点。断网就不写钟点，日子照排。 */
