@@ -73,6 +73,12 @@ export const dueOn = (h: Home | undefined, d: string) => h?.days.filter((x) => x
 const shy = (x: { name: string; event?: EventId }) => /辞职|离职/.test(x.name) || x.event === 'jiechu'; // 自己勾的「锁屏上不写」只管锁屏，App 里照平常说（r15-N6）
 /** 备孕、求子、分手这类，首页大字也只说「你记下的事」（N23f-1：上面一行替我藏了，下面更大的字又说出来）；点开倒数才写全。 */
 const own = (x: { name: string; event?: EventId }) => x.event === 'qiusi' || /备孕|求子|求嗣|试管|流产|人流|分手|离婚|约复查/.test(x.name);
+/** 做七一个礼拜一回：当天一句、前一天一句，二七到七七各说各的，不连着几个礼拜只换一个字（和 familyDays.ts 那几句老习俗一个意思）；头七、忌日、百日照通用的。 */
+const QI: Record<string, [string, string]> = {
+  二: ['上炷香，摆点水果、清茶', '香、水果先买好'], 三: ['供一碗生前爱吃的，说说近况', '生前爱吃的那样先备好'], 四: ['上炷香，一家人吃顿饭', '谁来、几点到，先说好'],
+  五: ['上炷香，翻翻老照片', '怎么办，先问问长辈'], 六: ['做两样生前爱吃的，供上', '香烛看看还够不够'], 七: ['做七最后一回，好好上炷香', '最后一回，要用的备齐'],
+};
+const qi = (name: string, eve: 0 | 1) => QI[/([二三四五六七])七$/.exec(name)?.[1] ?? '']?.[eve] ?? ['上炷香，或者和家里人说说话', '要备的先备好'][eve];
 /** 就是今天，已经傍晚了。 */
 const late = (d: string) => ((n) => n.day === d && n.h >= 17)(nowClock());
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
@@ -84,7 +90,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   if (now) {
     const m = memoOf(now);
     if (m && !own(now)) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
-    if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，上炷香，或者和家里人说说话` };
+    if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，${qi(now.name, 0)}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，好好说，慢慢来` };
     if (own(now)) return { t: HUSH, s: `${day}有件${HUSH}，放宽心，慢慢来` };
@@ -99,7 +105,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const on = day === '今天' ? '明天' : md(e);
   const m = memoOf(eve);
   if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.say].filter(Boolean).join('，') };
-  if (isMemo(eve)) return { t: `${md(e)}${eve.name}`, s: `${on}是${eve.name}，要备的先备好` };
+  if (isMemo(eve)) return { t: `${md(e)}${eve.name}`, s: `${on}是${eve.name}，${qi(eve.name, 1)}` };
   if (shy(eve)) return { t: HUSH, s: `${on}有件${HUSH}，先想好怎么说，别熬夜` };
   if (own(eve)) return { t: HUSH, s: `${on}有件${HUSH}，放宽心` };
   return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : VAX.test(eve.name) ? '接种本先找出来，别着凉' : eve.event === 'qiuyi' ? '证件、病历先找出来，别熬夜' : SCHOOL.test(eve.name) ? '笔、橡皮、水杯先装好，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : eve.name === '辞职' ? '想好怎么说，别熬夜' : /^装修/.test(eve.name) ? '要留的家具搬开、盖好' /* N24-9 */ : /满 ?\d+ ?天|周年|纪念/.test(eve.name) ? '想想怎么过，说一声' /* r04e-2 */ : /约会|相亲/.test(eve.name) ? '想想去哪吃、穿哪件' : eve.event === 'anchuang' ? '床底先扫干净，找好搭把手的人' /* 床在自己家挪，没有要带的（r17-N6） */ : '日子定好了，要带的先备齐'}` };

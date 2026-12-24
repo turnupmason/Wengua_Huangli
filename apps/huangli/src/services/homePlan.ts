@@ -117,14 +117,14 @@ export function nextSang(today: string): { name: string; date: string } | undefi
 export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${mdOf(x.date)}（${weekOf(x.date)}）` : ''; };
 
 /** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
-interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾（空的用 guess）、前一晚头一句，几步换着说 */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; key: string; of: string }
-/** 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）；日子是估的，能改。k：工期走到几成。 */
-const FIT = [
-  { name: '水电验收', k: 0.25, do: '验水电', tip: '封墙前把管线拍下来', note: '水管打压、开关插座逐个试，封墙前把管线拍下来。', tail: '', ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
-  { name: '量门和橱柜', k: 0.45, do: '量门和橱柜', tip: '先约人上门量', note: '门和橱柜先约人上门量，做好多半还要三四周。', tail: '日子是估的，工地快了慢了点开改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
-  { name: '墙面瓷砖验收', k: 0.7, do: '看墙面和瓷砖', tip: '看墙平不平，砖有没有空响', note: '刷漆前看一遍：墙平不平，砖有没有空响。', tail: '这天也是估的，哪天去看先问工长。', ask: '跟工长约个钟点，没弄完就改日子。', eve: '手电筒今晚找出来，斜着照墙面，平不平一眼看出。' },
-  { name: '约保洁清垃圾', k: 0.92, do: '约保洁、清垃圾', tip: '搬家的车也可以先问价', note: '柜子装完再打扫，搬家的车也可以先问价。', tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
-] as const;
+interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾、前一晚头一句（FIT） */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; key: string; of: string }
+/** 装修四步各说各的，二十天里没有一句一样。step：那天首页大字；tail：提前三天那条的末尾，没有的说怎么估的；ask、eve：前一晚，先问一声、今晚备什么。 */
+const FIT: Record<string, Required<Pick<Follows, 'step' | 'ask' | 'eve'>> & Pick<Follows, 'tail'>> = {
+  水电验收: { step: { do: '验水电', tip: '封墙前把管线拍下来' }, ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
+  量门和橱柜: { step: { do: '量门和橱柜', tip: '先约人上门量' }, tail: '日子是估的，工地快了慢了点开改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
+  墙面瓷砖验收: { step: { do: '看墙面和瓷砖', tip: '看墙平不平，砖有没有空响' }, tail: '这天也是估的，哪天去看先问工长。', ask: '跟工长约个钟点，没弄完就改日子。', eve: '手电筒今晚找出来，斜着照墙面，平不平一眼看出。' },
+  约保洁清垃圾: { step: { do: '约保洁、清垃圾', tip: '搬家的车也可以先问价' }, tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
+};
 function follows(x: Coming): Follows[] {
   const own = readFollow();
   return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v, guess: undefined, tail: undefined /* 自己改过的，不再说「按估的日子」 */ } : {}), ...(f.step ? { step: { ...f.step, ...(v ? {} : { est: true as const }) } } : {}) }]; });
@@ -135,7 +135,8 @@ function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
   const c = chainOf(x.name);
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。', eve: '还没续的，今晚就办；新保单收好。' }));
-  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return FIT.map(({ name, k, note, tail, ask, eve, tip, do: act }) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note, guess, tail, ask, eve, step: { do: act, tip } })); }
+  // 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）；日子是估的，能改
+  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return ([['水电验收', 0.25, '水管打压、开关插座逐个试，封墙前把管线拍下来。'], ['量门和橱柜', 0.45, '门和橱柜先约人上门量，做好多半还要三四周。'], ['墙面瓷砖验收', 0.7, '刷漆前看一遍：墙平不平，砖有没有空响。'], ['约保洁清垃圾', 0.92, '柜子装完再打扫，搬家的车也可以先问价。']] as const).map(([name, k, note]) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note, guess, ...FIT[name] })); }
   return [];
 }
 /** 往回 n 天到往后定好的，去掉改期的。 */

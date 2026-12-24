@@ -177,6 +177,28 @@ describe('每天一句放进手机日历（N06g、N11g、N34g、L06g）', () => 
     const next = await dailyIcs(false, '2027-01-23');
     expect(next[0].date).toBe('2027-01-24');
   }, 60_000);
+  it('做七那七个礼拜，前一天、当天都各说各的，不是只换一个字', async () => {
+    at('2026-12-24T11:05'); put({ ...ME, 'huangli.family.v1': [FAM[2]] });
+    const { dailyIcs } = await import('../src/services/pickedIcs'), a = await dailyIcs(false);
+    at('2027-01-20T11:05');
+    const xs = [...a, ...await dailyIcs(false, '2027-01-23')].map((x) => x.title).filter((t) => /外婆.七/.test(t)).map((t) => t.replace(/外婆.七/, ''));
+    expect(xs).toHaveLength(14);
+    expect(new Set(xs).size, xs.join('\n')).toBe(14);
+  }, 60_000);
+  it('不想让旁人看见的，日历里一样不写名字：到点亮在锁屏上（10g-A）', async () => {
+    at('2026-12-24T11:05');
+    const { dailyIcs, pickedIcs } = await import('../src/services/pickedIcs'), { hushDay } = await import('../src/services/nextAsk');
+    for (const [e, n, hush] of [['qiuyi', '近视手术'], ['qiuyi', '看病'], ['qiusi', '求子'], ['jiechu', '辞职'], ['jiaqu', '领证', true]] as const) {
+      put({ ...ME, 'huangli.picked.v1': { [e]: ['2027-01-12'] }, 'huangli.picked.info.v1': { [`${e}|2027-01-12`]: { n, a: '2026-12-22' } }, ...(hush ? { 'huangli.hush.v1': [n] } : {}) });
+      for (const eve of [false, true]) expect((await dailyIcs(eve)).filter((x) => (x.title + x.note).includes(n)).map((x) => x.title), `${n} ${eve}`).toEqual([]);
+    }
+    // 辞职第二天上午接着问的那条，原来标题就是「新工作哪天入职？」
+    put({ ...ME, 'huangli.picked.v1': { jiechu: ['2027-01-12'] }, 'huangli.picked.info.v1': { 'jiechu|2027-01-12': { n: '辞职', a: '2026-12-22' } } });
+    const d = hushDay((await pickedIcs([{ event: 'jiechu', name: '辞职', date: '2027-01-12', hash: '' }], {}))[0], 'jiechu'), shown = icsCalendar([d, d.then!]).replace(/\r\n /g, '').split('\r\n').filter((l) => /^SUMMARY|^DESCRIPTION:(明天|今天|还有|昨天)/.test(l));
+    expect(shown).toContain('SUMMARY:昨天那件事，办得怎么样？');
+    expect(shown.join()).not.toMatch(/辞职|入职/);
+    expect(d.then!.note).toMatch(/^新工作哪天入职？记一下。/);
+  }, 90_000);
   it('每月发工资放过一回，下个月不再叫人放（N01g-2）；提前响几回照日子的性质', async () => {
     at('2026-12-24T11:05'); put({ ...ME, 'huangli.nextask.v1': { '历|发工资|2027-01-05': '1' } });
     const { calIn, memoIcs } = await import('../src/services/nextAsk');

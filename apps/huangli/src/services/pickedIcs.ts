@@ -26,7 +26,7 @@ import { comingDates, daysTo, type Coming } from './picked';
  */
 export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const [{ myDigest }, { myTalks }, { planned }, { familyAll }] = await Promise.all([import('./digest'), import('./talk'), import('./remind'), import('./homePlan')]);
-  const daily = eve ? '20:00' : '08:00', today = nowClock().day, days = await myDigest(), s = loadStore();
+  const daily = eve ? '20:00' : '08:00', today = nowClock().day, days = await myDigest(true) /* 日历到点也亮在锁屏上，和提醒一样不写是什么手术 */, s = loadStore();
   // 前一晚响的：那天自己已经放进日历的，同一个钟点会响，不说两遍
   const put = (readAsk()['历家'] ?? '').split('|'), own = new Set(!eve ? [] : [...comingDates(today).filter(calIn).map((x) => x.date), ...familyAll(today, s.sets[s.cur] ?? {}).filter((x) => put.includes(`${x.name}${x.m}-${x.d}`)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
   const at = (d: string) => ({ uid: `${d.replace(/-/g, '')}-daily`, ...(eve ? { date: plus(d, -1), at: [20, 21] as [number, number], every: '晚上' as const } : { date: d, every: '早上' as const }) });
