@@ -143,8 +143,7 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     const e = await ctxOf('chromium', null, 390);
     await e.page.addInitScript((j) => localStorage.setItem('huangli.jia.v2', j), JSON.stringify({ cur: 0, sets: [{ name: '我们家', engaged: true, birth: '1994-08-12', nvBirth: '1996-03-15' }] }));
     await e.page.goto(M + '/#/tuisuan/hehun');
-    await btn(e.page, '用我家的生日').click();
-    await e.page.locator('button[type=submit]').first().click();
+    await e.page.locator('button[type=submit]').first().click(); // 「我家」填过两人生日的，打开就已经填好
     // 第六轮回归 E-11：合婚页也先出预览，点「保存图片」才下载；u2：下载后不说「已保存」
     await btn(e.page, '分享图片').click();
     await e.page.waitForSelector('.share-preview img');
